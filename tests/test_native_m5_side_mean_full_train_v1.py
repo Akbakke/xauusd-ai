@@ -208,3 +208,36 @@ def test_technical_tail_rejects_unqualified_mechanics(scalar_flow,monkeypatch,mu
     monkeypatch.setattr(r.core,'future_cuda_step',native)
     with pytest.raises(ValueError,match='ACTUAL_B22_LEARNED_TAIL_MECHANICS'):run_tail(f)
     assert not f.state['checkpoint_receipts']and not all(f.state['tail_mechanics_checks'].values())
+
+
+@pytest.mark.parametrize('changed',['observed_utc','gpu','library_versions','source_commit','wsl_boot_id','physical_windows_boot_id'])
+def test_bind_runtime_observation_vs_identity_before_clock(monkeypatch,changed):
+    """Exercise the real binder and runtime validator, without reaching context IO."""
+    import datetime
+    design=r.read(r.DESIGN);parent=r.read(design['basis']['full_INITIAL_plan'])
+    planned=copy.deepcopy(parent['physical_metadata']['runtime']);r.core.future_cuda_require_runtime(planned)
+    live=copy.deepcopy(planned)
+    if changed=='observed_utc':live[changed]=(datetime.datetime.fromisoformat(planned[changed])+datetime.timedelta(seconds=1)).isoformat()
+    elif changed=='gpu':live[changed]['name']+=' changed'
+    elif changed=='library_versions':live[changed]['torch']+=' changed'
+    elif changed=='source_commit':live[changed]='0'*40 if planned[changed]!='0'*40 else '1'*40
+    elif changed=='wsl_boot_id':live[changed]+='-changed'
+    else:live[changed]+=1
+    r.core.future_cuda_require_runtime(live)
+    physical=copy.deepcopy(parent['physical_metadata']);physical['runtime']=copy.deepcopy(planned)
+    plan={'training_objective':'M5_side_mean','backbone_gradient_policy':None,'model_contract':parent['model_contract'],'physical_input_identity':parent['physical_input_identity'],'physical_metadata':physical,'recipe':copy.deepcopy(parent['training_recipe']),'metadata':{'runtime':copy.deepcopy(planned),'target_contract':physical['target_contract']}}
+    binding={'path':'unit-runtime-plan.json','sha256':'0'*64};clock_reads=[];real_read=r.read
+    class ClockReadReached(Exception):pass
+    def read_until_clock(reference):
+        if reference==design['basis']['full_clock_seal']:
+            clock_reads.append(reference);raise ClockReadReached()
+        return real_read(reference)
+    monkeypatch.setattr(r,'require_admission',lambda scope,plan,binding:{'path':'unit-policy.json','sha256':'1'*64})
+    monkeypatch.setattr(r,'read',read_until_clock)
+    if changed=='observed_utc':
+        with pytest.raises(ClockReadReached):r.bind_engine('technical_tail',plan,binding,live)
+        assert clock_reads==[design['basis']['full_clock_seal']]
+    else:
+        with pytest.raises(ValueError,match='FUTURE_CUDA_CURRENT_RUNTIME_PROOF'):r.bind_engine('technical_tail',plan,binding,live)
+        assert clock_reads==[]
+    assert plan['physical_metadata']['runtime']==plan['metadata']['runtime']==planned

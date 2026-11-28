@@ -43,7 +43,7 @@ def require_admission(scope,plan,binding):
 def bind_engine(scope,plan,binding,live):
     policy_ref=require_admission(scope,plan,binding);design=read(DESIGN);parent_ref=design['basis']['full_INITIAL_plan'];parent=read(parent_ref)
     need(design['status']=='SOURCE_PREPARATION_ONLY_NO_LAUNCH_PLAN'and design['training_objective']==plan.get('training_objective')=='M5_side_mean'and plan.get('backbone_gradient_policy')is None and plan.get('model_contract')==parent['model_contract']==design['model_contract']and plan.get('physical_input_identity')==parent['physical_input_identity'],'M5_FULL_CURRENT_MODEL_IDENTITY')
-    physical=copy.deepcopy(parent['physical_metadata']);physical['runtime']=copy.deepcopy(live)
+    physical=copy.deepcopy(parent['physical_metadata']);physical['runtime']=copy.deepcopy(plan['metadata']['runtime'])
     need(plan.get('physical_metadata')==physical and plan.get('recipe')==parent['training_recipe']and plan['recipe']['train_batch_rows']==96 and plan['recipe']['eval_batch_rows']==256 and plan['recipe']['passes']==1 and plan['recipe']['checkpoint_every_optimizer_updates']==256 and plan['metadata'].get('target_contract')==physical['target_contract'],'M5_FULL_REAL_FULL_METADATA_RECIPE')
     core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
     clock=read(design['basis']['full_clock_seal']);canonical=read(clock['qualified_clock_plan'])['schedule']

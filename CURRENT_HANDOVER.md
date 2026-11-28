@@ -14,160 +14,70 @@
 
 ## Gjeldende status og neste arbeid
 
-Aktuell NN er avsluttet/lukket0: NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002,
-COMPLETE/indre+ytre0 på501.936332s. Frystkilde567eec16a; plan-SHA
-`1b3467a7c1b28363986dc5bef7583c03fe8e5ea3d0c372daa581e6b33714c9b4`.
-Genuine egen FINAL216/full10/AdamW/fullRNG ble restaurert og kontrollert før
-barnetrajektorien.216nye steg gir432 totalt. Alle25tellere/seksbookends PASS;
-297FW/216OBS/81EVAL/1load+restore/2CP. PRE_EVAL432 og FINAL432 er publisert med
-full10/outside/IO/EVAL-bevis uten cleanupreload. PID1612132/start52413202 er
-bekreftet borte. Alle seks globale flaggfalse. Ingen ny trening er åpnet.
+Aktuell engangsplan NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_001 er
+FAILED_CONSUMED/indre+ytre1 etter5.854371s. Den må ALDRI relanseres. Plan-SHA
+92c3a49fe16bca50d071a3b99c760880407172c567443b6d79c52158f09e053b, kilde6f45cc6cc,
+snapshot4cf12ad9. PID1640351/start53366803 er borte; alle6bookendsTRUE. Alle6
+globale flaggfalse/rem0. FullMAIN, fullVAL, TEST, live/paper/broker/ordre/spending
+ogpromotion er ikke åpnet. NEXT_RUN_POLICY er eneste løpende autoritet.
 
-Dette er bare to lokale epoker på20727av354550TRAIN-rader,41454radeksponeringer;
-ingen full354550-treningsepoke er kjørt. Full354550INITIAL er allerede kvalifisert.
-M5AUC økte0.525223→0.538809 og i alle fem år, men meanUP falt49.7946%→47.5582%
-vedtruth50.8831%. M5Brier ble0.250250550 motprior0.249922011. Øvrige fire TF
-slår samletprior underbeggevektinger. All5TRAIN/proper/årsstabilitet er fortsatt
-FAIL; seneregeneralisering NOT_MEASURED/økonomi UNKNOWN. Dette er ingen generell
-dom over tilstrekkelig trent modell. Ingen fittedkalibrator/nyloss/terskel er brukt.
+Feilen var M5_FULL_REAL_FULL_METADATA_RECIPE i backendbinder før context/cache/
+fabrikk. Den kopierte fersk live-runtime inn i forventet fysisk metadata og krevde
+hel-dict-likhet med planen. observed_utc endres mellom forberedelse og oppstart;
+den eksisterende runtime-matcheren ignorerer allerede KUN denne observasjonsklokken.
+Én metadata-linje er nå rettet: forventet physical.runtime bruker plan.metadata.runtime.
+Full fysisk metadata-likhet og streng actual-runtime-matcher er beholdt. Ingen ONLINE-
+input/modell/loss/optimizer/norm/prior/target-endring; fersk INITIAL er ikke nødvendig
+for akkurat denne rettelsen. Kvaled7ec7a0:29fokuserte CPUtester PASS, inkl.UTC-only-
+aksept og GPU/bibliotek/source/WSL/Windowsdrift-avvisning førclock. Alle6forbudstellere0.
+Dette er source-only; ekte B22/steg/checkpoint er fortsatt IKKE kvalifisert.
 
-Brukeren prioriterer nå ALLE354550rader og fulltrening KUN når alt teknisk er klart.
-Aktuelt policyfelt native_v3_m5_side_mean_full_train_readiness_20261128_001 er
-CLOSED_READINESS_REVIEW_ONLY/rem0/mainfalse. Ingen ny liten cohort-epoch. Root
-har verifisert fysiskFINALbackup og faktiskkonsum av ALLE genuine indikatorer.
-FullV3-14feltadapter, masker og gjeldende taps-/prior-/scoringeiere er gjennomgått;
-nativeB22 og den konkretefullruten er ikke nativekvalifisert. Eksisterende fullINITIAL
-og bestått mekanikk gjenbrukes deridentisk.
-Konkret observert fullruterisiko: generic training.load_context/packet er fortsatt
-legacyTRUTH12; kvalifisert provider_hlc_baseline.load_context/packet har ektefull354550
-med14V3felt. Ingen mainplan kan åpnes ved bare å øke cohortrows. Gamle mainprofiler
-kan ogsåhaandrevarme-/effektgrenser; dagens75/80C/250W/20G/512M/12GiB/CPU/host/
-maintenancevakter måbevares. Ny fullplan/admisjon kreves etter dokumentert readiness.
+Original001 har ærlig unavailable-STATE: counts/model/optimizer=null, ingen checkpoint.
+Ingen antatte nulltellere erstatter manglende runtimebevis. Guard hadde10signerte
+målinger/ingenstop/fatal; peaksGPU34C/mem40C/23.06W/79MiB,CPU37C/23.669088W.
+Feilreview/runtimefix/RESULT/TERMINAL/claim og backupref står på det lukkede
+native_v3_m5_side_mean_full_tail_mechanics_20261128_001-feltet. SOURCE375medlemmer/
+34904739bytes og FINAL394medlemmer/37389741bytes er på separatMac medF_FULLFSYNC og
+uavhengigallemedlemmer-readback. Arkiv-SHA henholdsvis be365e6e… og2c0d6a69…;
+fullmanifest/kvitteringer er bundet i policy. Originaler, snapshot og plan bevares.
 
-Fullpopulasjons-/maskekontroll er nå PASS (9551a0cd),clockseal6fbdf54a publisert
-FØR maskelesing.354550unikeissues/3694B96batcher/siste22/dropFalse; alle14V3felt,
-fulltruth36be ogsamtlige maskemedlemskap/klassestøtter matcher frossetfullprior.
-2targetNPZ-opens/15feltlesinger/53537050bytes;0featurecache/modeller/optimizer/
-PT/CUDA/NN/fits/VAL/TEST. IngenA0-/M5side0-batcher; minA50/minM5side11/max83.
-Halen22 haractivityN[21,19,10,0,0],sideN[11,9,10,0,0]. B22TRAIN/backward er
-fortsatt ikke nativekvalifisert. Fysisk source_rows9fa/batchhasher er gjenbrukt fra
-kvalifisertfullclock, ikke konstruertfra ordinalranger; runtimefullcontext måreverifisere.
+Neste: egenisolert002-design, aktuell kildegenerasjon og source-/guard-kvalifisering
+må binde metadatarettelsen før nyplan/preflight/SOURCEbackup/separatadmisjon. Gammel
+001, gammel snapshot eller manglende tekniske vekter kan ikke brukes på nytt.
+Planlagt mekanikk er fortsatt bare fullbatch0B96→fulltail3693B22:2FW/back/updates/
+OBS,1POST_TAIL002.pt/0EVAL/118rader; full354550context og alle3694fysiske batchhashes
+måkontrolleres førsubsett. Dette er ingen nycohortepoch, fullpass ellerMAINinitializer.
+B22kreverA50/M5side11/supportactivity[21,19,10,0,0]/side[11,9,10,0,0], backbonegrad>0
+og observerteAdamW1→2 utenekstraprober. Gjenbruk kvalifisertINITIAL/R1/COLD deridentisk.
 
-Full readinessreview er publisert i policy og sier NOT_MAIN_READY. Gjeldende
-nødvendigekrav om verdier/kildeversjoner før faktiskbruk består: macroevidence
-d326/OANDAreviewdc5d kreverknown-by-use. Apr1nominal10y2.39 før faktiskApr3
-22:05Z erfortsattUNKNOWN; arkiv viser2.38. Dettebeviserikkeselvaktivlekkasje,
-menbetinget 'fullhvistekniskklart' giringenautomatiskdatawaiver. Dagensobservedmask
-betyrfinite, ikkehistoriskavailability-known. Ingenhelgruppemaskering/NaN/fielddrop
-eller source-statusoppgradering er gjennomført. Ikke alle61er likeukvalifisert;
-punktbevis/felt-/kildebegrensningerbeholdes. FullMAIN erikkeåpnet. Tekniskfullrute/
-B22/CP256/resume/fullEVAL/strengtlongprofile og nødvendigdatakvalifisering stårigjen.
+Fulltreningsmålet er ALLE354550TRAIN-rader ved M5-takt med M15/H1/H4/D1 somlært
+kontekst. Fullpopulasjon/klokke/masker/prior er PASS9551a0cd:3694B96/siste22/dropFalse,
+14V3truthfelt, ingenA0-/M5side0-batcher. Alledeklarerteaktive indikatorer nårmodellen:
+318signal/132ctx/5x256TF/61makro/25scalaraliases (audit a101b2f7). Full354550INITIAL
+c334 er kvalifisert oggjenbrukes ved uendretfunksjon. Faktisklæring hittil er bare
+to20727-cohortpass/432steg, ingenfull354550-epoke. SisteM5AUC0.538809, Brier0.250250550
+motprior0.249922011, meanUP47.5582% vedtruth50.8831%; all5TRAIN/årsstabilitetFAIL,
+seneregeneraliseringNOT_MEASURED/økonomiUNKNOWN. Dette er ingen generell dom over
+modellen etter tilstrekkeligfulltrening og beviser ikke økonomiskedge.
 
-Kobling av eksisterende punktbevis til eksakte konsumerte rånøkler er ferdig:
-policy macro_primitive_evidence_join binder b542d714.94unikepunkter(93før
-deklarertgrense+May18førmåltbruk) treffer5Treasuryfelt;325felt–nøkkelkanter
-perflate er delteavhengigheter, ikke325uavhengigebevis. Treasuryunionen er3752ctx/
-3755signal;94harpunktbevis i detteutvalget.153aktiveverdier i4hashbundneCSV er
-fersktDecimal-kontrollert mot152sluttledgerceller+May18; allematcher.32inputs/
-14226828bytes/0.149s/72MiBRSS;0HTTP/NPZ/PT/modell/NN/fits/VAL/TEST. Uavhengig
-stdlibrejoin bekrefter tellingene. Detteer IKKE permodellradKNOWN, alle61PIT,
-korreksjonsfinalitet ellerMAINklarering; øvrigeOANDA/COT/klokkebevis beholdes.
-SOURCE_KEYS lagrer unionssett/indekshasher, ikkeperissueradkart. Ingen nyverdi-/
-maske-/inputendring erbegrunnet av joinen. Ikke bruk flere bredecoverageauditer
-eller gjenta lukkedearkivforsøk: neste nyttigearbeid er minste kildeklargjøring av
-fullruten, meddatagatenstengt. Bindeksaktinput/scope før ny nativekvalifisering.
+Frystfullbackend508 introduserte eksplisitt M5_side_mean-opt-in i eksisterendefullmotor,
+fullV3adapter/review og eagerfull10/outside rundtCP/EVAL.114source-testerPASS;
+fullscope5079FW/3694updates/1385EVAL/17CP er IKKE nativekjørt. Gammel fullresume har
+fortsattlegacyselector; current-candidate checkpoint/strictresume og strenglongprofile
+må kvalifiseres førMAIN. Metadatarettelsen over er eneste senere backendendring.
+Tynn001launch/guard hadde78nye testerPASS og realbuilder→privateguard med28ekteJSON-
+reads; bareupublisertplan/policy blevirtualisert. HistoriskPASS2old116/113sourceproof
+er ikke dagens125/120proof: learningengine hadde allerede endretseg i508. Original
+141testrunde(140pass/1historiskinapplicable) bevares; gamle negativebridgeutfall brukes
+ikke som ferskbyteproof. Nye125/120positive/målrettedenegativer er source-onlybevis.
 
-Kildearbeidets eksakte grense er bundet i policy full_source_preparation_design.
-Den tillater kunminste eksplisitteopt-in i eksisterendefullmotor/tynneier; ingen
-MAIN-/tailNN-admisjon. Modell/loss/optimizer/inputs er uendret. Kildefunksjonen er
-nåimplementert og source-onlykvalifisert; detteerikke native-/MAINreadiness.
-
-Eksakt neste tekniskewave er nå bundet i policyfelt
-native_v3_m5_side_mean_full_tail_mechanics_20261128_001: SOURCE_QUALIFIED_PLAN_PENDING/
-rem0/ingenNN; technical_tail_execution_design binderd9a8005b.
-Det er bare2FW/back/updates/OBS påfullbatch0B96→fulltail3693B22,1CP/0EVAL/118rader,
-medfull354550context ogalle3694fysiskehashes førsubsett. TynnnyCLI/plan/guard bygges
-rundtfrystbackend508; ingenfullMAIN/nycohortepoch. FørNN kreves kildekval/frys,
-eksaktplan, kanoniskpreflight, separatSOURCEbackup og snapshot-førstadmisjon.
-
-Tynn technical-tail-lifecycle/guard/profil er nå source-onlykvalifisert:78nye
-kontroller(13leaf+65guard) PASS,125kildeeiere/120gamlenonGuardbyteuendret; guard/
-shellprojeksjon er byte/AST-eksakt til508. Sourcekval0020e2566b2 gjenbrukerdisse
-alleredebeståttetestene fra001 utennykodeendring, og ektebuilder→ekteprivateguard
-bestårmed28ekteJSONreads/bareupublisertplan+policyvirtualisert. Alle6forbudstellere
-(modell/optimizer/PT/NPZ/CUDA/Module)0; virkeligpolicyall6false/ingenplan/ROOT/CLAIM.
-
-Førsterunde001 er bevartFAIL:140av141testerbestod, éninkluderteldrePASS2whole-tree-
-proof for116/113eiere gjelderikkedagensgenerasjon. Den påståruendretlearningengine
-75ad8d32, mens508 alleredeharbevisst7e362e48. HistoriskkontraktbleIKKEslakket;
-eldrenegativebridgeutfallbrukesikke somnykildeproof. Dagens125/120bridge har
-egenpositivkontroll ogmålrettedenegativer. Fullbackends114beståttetester gjenbrukes
-veduendredebackend/engine/scientificbytes. Nesteer kildefrys/eksaktplan/kanonisk
-preflight/verifisertSOURCEbackup/separatsnapshot-førstadmisjon. IngenNNåpnet.
-
-Fullbackendens source-onlykvalifisering er nå PASS:114CPUtester(78eksisterende,
-13engine+23thinowner) i capped4G/512M,8CPU/1numerisktråd/tasks64. Kval002
-4206c31c ogakseptfelt full_backend_source_acceptance binderallekilder. Første001
-beholdesFAIL: énfixturemangletcontractfelt, og gammelallTFsourcebridge hadde
-alleredeV3projeksjonsdrift påc5d. Fixturebleminimaltrettet; metadatabridgengjenbruker
-eksisterendedevelopment_reverse_source førgammelAllTFkontroll ogbevarerærligråSHA.
-Negativdrifttest oghelefilbyte/AST-projeksjontilc5d PASS.118av119gamlekildeeiere
-erbyteuendret; barelearningengine+nythinowner/to tester gir122eiere. Ingen numeriske
-modell/loss/optimizer/norm/target/prior-eiereendres. NyownerharingenCLI/planbygger.
-
-Alle6forbudstellere var0: modell/optimizer/PT/NPZ/CUDA/Module-konstruksjon. Ekte
-INITIAL/receipt/STATE/fullclock/spec blelest/hashkontrollert gjennomnybinder; bare
-upublisertdraftplan/policycopy/snapshot varvirtualisert.9ekte/4virtuelle reads;
-virkeligpolicyvaruendret/all6false, ingenplan/output/snapshotopprettet. Detteer
-IKKE realbuilder→boundguard, dagenshostpreflight ellerfullclock-byte-replay.
-
-Opt-invalidereralle3694fysiskehashes førsubsett, brukerM5_side_mean/fca/fullV3adapter,
-oggjørCP0+14periodiske+PRE+FINAL=17 i fullmodus; technical_tail erkun2steg/118rader/
-1CP/0EVAL. B22steg2assertererA50/M5side11/H4D1ukjent/backbonegrad>0/AdamW1→2 fra
-eksisterendeobserver utenekstraprobe. CP/evalueringhar eagerfull10/outside-vakter,
-1385progresscallbacks førcleanup ogfullV3review. Disseer source-fake-testet,
-IKKE faktiskNN-kvalifisert. Steg/CP/EVALfeil bevarer originalexception ogSTATE;
-precontext/factoryfeil måhåndteresærligi senere launch-lifecycle. Gammelresume
-harfortsattlegacyselector; fullcurrentcheckpoint/strictresume måkvalifiseres førMAIN.
-Neste er minsteeksaktetilleggfor technical-tail-plan/guard/profile/lifecycle,
-medfrysteinputs og separatsourcebackup/preflight/admisjon førnoeNN. MAINknown-by-use
-ogsamtligeøvrigegater stårstengt; ingenfulltrening ellernycohortepoch erstartet.
-
-Fullrutens tidligere kildekart er bevart i policy full_driver_source_review.
-Blokkene detpåviste er rettet i den eksplisitteopt-in-ruten ovenfor; gammeldefault
-ogdensV2-quality_panels bevares. Sisteaksept overstyrer kartets historiske
-'ikkeimplementert'-status. Ingen MAIN-/tailNN eradmittert; eventualny kausalinput-
-rettelse krever fortsatt ferskINITIAL og ny relevantnativekvalifisering.
-
-96fokuserte002tester PASS; gamle16defaulttester gjenbrukt med samme95617170-engine.
-119kildeeiere/113gamle byteuendret og faktisk metadata-builder→guardtrace PASS med
-femforbudstellere0. Bare upublisert plan/policy var virtualisert;15andre metadatareads
-var ekte. Publisert bound-guard og kanonisk preflight bestod også. Første preflight
-avviste utilgjengeligtelemetri førCLAIM; samme2squery ogpreflight002 bestod, ingen
-frister/vakter/OS/service/scheduler erendret. SOURCE436filer/41126798bytes er
-F_FULLFSYNC/uavhengigallemedlemmer-verifisert på separatMac, arkiv-SHA
-`e9760560f5855d8be080d57d7b7e6a9a99f96817019f5f0f91e2599c5f44d2ae`.
-SnapshotførpolicyadmisjonSHA78a9dd60; source/HEAD/policy varfryst underNN. Oppstart
-og ett15min-kontrollvindu ble brukt; signertmaskinvarevakt overvåket heleforløpet.
-323målinger, ingen stop/fatal/hostflag; peaksGPU61/68C/186.77W/9772MiB,CPU44C/
-36.886162W,fysisk200W; minhost54.775GB/commitmargin49.589GB. Alleoriginalkvitteringer
-og checkpoints beholdes. Uavhengig review er JSON/hash/lagret-runtimebevis, ikke
-uavhengig tensorreload/NPZ-dekoding. FINALbackup er ferdig:467medlemmer/220080675arkivbytes på separatMac,
-F_FULLFSYNC/allemedlemmer uavhengiglest og hashverifisert. Arkiv-SHA
-`e7217aa0b762b79fcfaad6201a95589e8b82125c2cfffbffb51d3ba567b4c6fe`.
-Begge egnePTcheckpoints og alle119kilder/sluttkvitteringer/review er manifestbundet.
-
-Indikatorrevisjon a101b2f7 er publisert med50stdlibJSON/AST/sourcechecks PASS:
-318signalnavn/132ctx/5x256TFfelt/61makro/25scalaraliases uten frakoblede deklarerte
-aktive felt. Fire målte konstante informasjons-/klokkefelt er ikke slettet. Full
-354550INITIAL konsumerte alle disse flatene; marginalgradient/nytte og historisk
-vintage/asof-validitet er fortsatt UNKNOWN. Dette oppgraderer ikke13/3/4-status.
-
-Forrige PASS2-plan001 er CLOSED_UNCLAIMED_GUARD_REJECTED/rem0 og bevart urørt:
-virkeligguard brukte phase i stedetfor originalplanens lane. Ingen ROOT/CLAIM/NN/
-admisjon fantes. Feilfixture/felt ble rettet og002fik egenkvalifisering; ikke relanser001.
-Tidligere FIT216-001/002 er fortsatt FAILED_CONSUMED etterhostvedlikehold med
-verifiserte415/423FINALbackuper; FIT216-003 og dens447FINALbackup er bevart.
+MAINdatagaten er fortsatt NOT_QUALIFIED_KNOWN_BY_USE (d326macro/dc5dproviderreview).
+Apr1Treasury10yaktiv2.39 før faktiskApr3T22:05Z er ubevist; arkiv viser2.38. Dette
+beviser ikke aktivlekkasje. Dagensobserved=finite er ikke availability-known. Ingen
+helgruppemaskering/NaN/feltdropp ellerdatawaiver er gitt. Eksisterende punktbevisjoin
+b542d714 har94unikeTreasurypunkter og153fersktCSV-kontrollerteverdier; det kvalifiserer
+ikkealle61/permodellrad/finality og oppheverikkeandreOANDA/COT/klokkebevis. Ikke gjenta
+lukkedearkivforsøk eller bredecoverageauditer. Bevar allegenuinefelt, masker, TF ogvakter.
 
 ## Gjenoppretting003: samme program, identitet kvalifisert
 
