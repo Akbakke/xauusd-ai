@@ -710,11 +710,18 @@ def all_tf_resume_gate(binding,admitted=False,cursor=None):
 
 def all_tf_source_bridge():
  before=subprocess.check_output(['git','show',ALL_TF_ANCHOR+':'+SELF],cwd=REPO);after=(REPO/SELF).read_bytes()
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 LEGACY_V3_BRIDGE
+ live_after=after
+ if b'# BEGIN GX1 V3 BOUNDED DEVELOPMENT 20261127\n'in after:after=development_reverse_source(after)
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 LEGACY_V3_BRIDGE
  start=b'# All-TF learning authority: additive orchestration only.\n';end=b'# End all-TF learning authority.\n\n'
  need(after.count(start)==after.count(end)==1,'ALL_TF_SINGLE_ADDITIVE_BLOCK');first,tail=after.split(start);_,last=tail.split(end)
  for dispatch in (b" if sys.argv[1:2]==['--all-tf-learning-plan-sha256']:return main_all_tf()\n",b" if sys.argv[1:2]==['--all-tf-learning-resume-plan-sha256']:return main_all_tf_resume()\n"):
   need(first.count(dispatch)==1,'ALL_TF_EXACT_MAIN_DISPATCH');first=first.replace(dispatch,b'')
  need(before==first+last,'ALL_TF_OLD_OWNER_BYTES_UNCHANGED_EXCEPT_DISPATCH')
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 LEGACY_V3_BRIDGE_METADATA
+ after=live_after
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 LEGACY_V3_BRIDGE_METADATA
  return {'anchor':ALL_TF_ANCHOR,'owner':SELF,'original_sha256':hashlib.sha256(before).hexdigest(),'current_sha256':hashlib.sha256(after).hexdigest(),'old_numeric_bytes_and_AST_preserved':True,'old_main_only_change':'two_exact_first_token_all_tf_dispatches'}
 
 def all_tf_sources(*plans):
@@ -829,10 +836,14 @@ def inspect_all_tf_resume(sha,admitted):
  original_gate=policy[ALL_TF_STAGE];need(original_gate['plan']==plan['metadata']['original_plan']and original_gate['remaining_invocations']==0 and all(original_gate[key]is False for key in ('execution_authorized','full_epoch_training_allowed','additional_epochs_allowed','test_authorized','relaunch_allowed')),'ALL_TF_RECOVERY_ORIGINAL_GATE_CONSUMED')
  need(not output.exists()and not output.is_symlink(),'ALL_TF_RECOVERY_FRESH_OUTPUT');live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live);return plan,binding,pref,live
 
-def physical_all_tf(plan,binding,pref,live,*,order_scope=None):
+def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope=None):
  import torch
  from gx1.contracts.market_state_ta_integrated_model_v1 import build_native_future_state_model
  from gx1.contracts.market_state_ta_integrated_objective_v1 import _native_future_state_truth
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 SCOPE_CHECK
+ need(m5_side_mean_scope is None or order_scope is None,'M5_FULL_SCOPE_ORDER_EXCLUSIVE')
+ m5_owner=None;m5_state=None;m5_error=None;m5_completed=False
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 SCOPE_CHECK
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_SCOPE
  order_root=ALL_TF_ROOT;canonical_schedule=plan['schedule']
  if order_scope is not None:
@@ -843,9 +854,19 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None):
 # END GX1 ROW MEMBERSHIP ENGINE 20261125 001 MAIN_MODULE
   order_root=order.require_engine_scope(order_scope,plan,binding,'main');canonical_schedule=plan['schedule']['canonical_schedule']
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_SCOPE
- began=time.monotonic();counts=dict.fromkeys(plan['limits'],0);context=adapter.load_context(plan['metadata']);counts['feature_cache_payload_loads']=counts['target_archive_loads']=1
- batches=core.all_score_batches(np.arange(len(context['source_rows']),dtype=np.int64),plan['recipe']['train_batch_rows']);need(len(batches)==plan['schedule']['logical_batches'],'FULL_CLOCK_BATCHES')
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 BIND
+ if m5_side_mean_scope is not None:
+  from gx1.audit import native_future_state_m5_side_mean_full_train_v1 as m5_owner
+  m5_state=m5_owner.bind_engine(m5_side_mean_scope,plan,binding,live);order_root=Path(m5_state['root']);canonical_schedule=m5_state['canonical_schedule']
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 BIND
+ began=time.monotonic();counts=dict.fromkeys(plan['limits'],0);context=adapter.load_context(m5_state['physical_metadata']if m5_state is not None else plan['metadata']);counts['feature_cache_payload_loads']=counts['target_archive_loads']=1
+ batches=core.all_score_batches(np.arange(len(context['source_rows']),dtype=np.int64),plan['recipe']['train_batch_rows']);need(len(batches)==(canonical_schedule['logical_batches']if m5_state is not None else plan['schedule']['logical_batches']),'FULL_CLOCK_BATCHES')
  for j,take in enumerate(batches):need(core.digest(context['source_rows'][take])==canonical_schedule['batch_source_rows_sha256'][j]and core.digest(context['truth']['issue_ns'][take])==canonical_schedule['batch_issue_ns_sha256'][j],'WHOLE_CLOCK_BINDING')
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 SELECT
+ if m5_state is not None:
+  need(len(batches)==3694 and len(context['source_rows'])==354550,'M5_FULL_ACTUAL_WHOLE_CLOCK');m5_state['actual_full_clock_validated']=True
+  batches=[batches[i]for i in m5_state['full_batch_indices']];need(len(batches)==m5_state['schedule']['logical_batches']==plan['schedule']['logical_batches'],'M5_FULL_SELECTED_SCHEDULE')
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 SELECT
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_BATCHES
 # BEGIN GX1 ROW MEMBERSHIP ENGINE 20261125 001 MAIN_BATCHES
  if order_scope is not None:
@@ -854,26 +875,37 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None):
 # END GX1 ROW MEMBERSHIP ENGINE 20261125 001 MAIN_BATCHES
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_BATCHES
  core.future_cuda_seed_and_runtime({'recipe':plan['recipe'],'metadata':{'runtime':live}})
- model=build_native_future_state_model(input_normalization=context['normalization'],input_binding=context['input_binding'],architecture=plan['metadata']['architecture'],device=torch.device('cuda'),train_prior=context['prior'],target_contract=context['target_contract'],backbone_gradient_policy=None);counts['model_constructions']=1
- initial=plan['initial_reference'];need(model.research_objective==plan['model_contract']and core.state_sha(model.state_dict())==initial['model_state_sha256']and core.state_sha(core.training_rng())==initial['rng_sha256'],'FRESH_QUALIFIED_INITIAL_STATE_RNG')
- optimizer=torch.optim.AdamW(model.parameters(),**plan['recipe']['optimizer']);counts['optimizer_constructions']=1;need(not optimizer.state,'EMPTY_FRESH_OPTIMIZER');traj=trajectory(plan);steps=[];scores={'INITIAL':{'reused_qualified_result':plan['inputs']['baseline_result'],'no_repeated_initial_forwards':True}};receipts=[]
+ model=build_native_future_state_model(input_normalization=context['normalization'],input_binding=context['input_binding'],architecture=m5_state['physical_metadata']['architecture']if m5_state is not None else plan['metadata']['architecture'],device=torch.device('cuda'),train_prior=context['prior'],target_contract=context['target_contract'],backbone_gradient_policy=None,**({'training_objective':'M5_side_mean'}if m5_state is not None else{}));counts['model_constructions']=1
+ initial=m5_state['initial_reference']if m5_state is not None else plan['initial_reference'];need(model.research_objective==plan['model_contract']and core.state_sha(model.state_dict())==initial['model_state_sha256']and core.state_sha(core.training_rng())==initial['rng_sha256'],'FRESH_QUALIFIED_INITIAL_STATE_RNG')
+ optimizer=torch.optim.AdamW(model.parameters(),**plan['recipe']['optimizer']);counts['optimizer_constructions']=1;need(not optimizer.state,'EMPTY_FRESH_OPTIMIZER');traj=m5_state['trajectory']if m5_state is not None else trajectory(plan);steps=m5_state['steps']if m5_state is not None else[];scores=m5_state['scores']if m5_state is not None else{'INITIAL':{'reused_qualified_result':plan['inputs']['baseline_result'],'no_repeated_initial_forwards':True}};receipts=[]
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 STATE
+ if m5_state is not None:
+  if 'truth_fields_decoded'in counts:counts['truth_fields_decoded']=14
+  m5_state.update(model=model,optimizer=optimizer,counts=counts)
+  def make_checkpoint(cursor):return train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=binding,lane=m5_state['lane'],cursor=cursor,steps=copy.deepcopy(steps),scores=copy.deepcopy(scores),producer_runtime=live)
+  m5_state['make_checkpoint']=make_checkpoint
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 STATE
  def count(key):
   def hook(*args):counts[key]+=1;need(counts[key]<=plan['limits'][key],'FORWARD_BUDGET')
   return hook
  hooks=[model.register_forward_pre_hook(count('model_forwards')),model.backbone.register_forward_pre_hook(count('backbone_forwards')),model.readout.register_forward_pre_hook(count('readout_forwards'))]
  def checkpoint(cursor,name):
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 CHECKPOINT
+  if m5_state is not None:
+   r=m5_owner.checkpoint(model=model,optimizer=optimizer,make_checkpoint=make_checkpoint,cursor=cursor,name=name,root=order_root,counts=counts,binding=binding,state=m5_state);receipts.append(r);return r
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 CHECKPOINT
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_CHECKPOINT
   if order_scope is not None:order.validate_prefix(plan['schedule'],steps,cursor)
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_CHECKPOINT
   cp=train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=binding,lane='main',cursor=cursor,steps=list(steps),scores=copy.deepcopy(scores),producer_runtime=live);r=train.publish_checkpoint_receipt(order_root/name,cp,counts,execution_ref=binding);receipts.append(r);return r
  try:
-  checkpoint(0,'INITIAL.pt')
+  if m5_state is None or m5_state['lane']=='main':checkpoint(0,'INITIAL.pt')
   for j,take in enumerate(batches):
    packet=adapter.packet(context,take);masks=_native_future_state_truth(packet['truth'],rows=len(take),fold_upper_ns=train.UPPER,target_contract=context['target_contract']);need(bool(masks['activity'].any())==plan['schedule']['update_flags'][j],'ACTUAL_BATCH_SUPPORT')
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_PACKET
    if order_scope is not None:order_record=order.step_binding(context,plan['schedule'],j,take,packet)
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_PACKET
-   steps.append(train.training_step(model,optimizer,packet,plan,counts,j));cursor=j+1;need(counts['optimizer_steps']==train.position(plan['schedule'],cursor)['optimizer_updates']and counts['skipped_batches']==0,'EXACT_LOGICAL_CURSOR');del packet,masks
+   steps.append(m5_owner.step(model=model,optimizer=optimizer,packet=packet,plan=plan,counts=counts,logical_index=j,full_batch_index=m5_state['full_batch_indices'][j],state=m5_state)if m5_state is not None else train.training_step(model,optimizer,packet,plan,counts,j));cursor=j+1;need(counts['optimizer_steps']==train.position(plan['schedule'],cursor)['optimizer_updates']and counts['skipped_batches']==0,'EXACT_LOGICAL_CURSOR');del packet,masks
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_JOURNAL
    if order_scope is not None:steps[-1]['order_binding']=order_record
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_JOURNAL
@@ -886,6 +918,14 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None):
    need(model.training is True and scores=={'INITIAL':{'reused_qualified_result':plan['inputs']['baseline_result'],'no_repeated_initial_forwards':True}},'ORDER_TRAIN_END_INITIAL_ONLY')
    train_end_receipt=checkpoint(len(batches),'TRAIN_END.pt')
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_TRAIN_END
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 FINAL
+  if m5_state is not None:
+   cursor=len(batches);checkpoint(cursor,'POST_TAIL002.pt'if m5_state['lane']=='technical_tail'else'PRE_EVAL3694.pt')
+   if m5_state['lane']=='technical_tail':
+    report={'counts':counts,'trajectory':traj,'full_context_rows':len(context['source_rows']),'selected_full_batch_indices':list(m5_state['full_batch_indices']),'starting_cursor':0,'ending_cursor':cursor,'new_optimizer_updates':counts['optimizer_steps'],'all_checkpoint_receipts':m5_state['checkpoint_receipts'],'technical_weights_never_initializer':True,'new_scoring_forwards':0,'later_generalization':'UNKNOWN','economic_edge':'UNKNOWN'}
+   else:report=m5_owner.score_final(model=model,optimizer=optimizer,context=context,plan=plan,root=order_root,counts=counts,make_checkpoint=make_checkpoint,cursor=cursor,state=m5_state)
+   need(counts==plan['limits'],'M5_FULL_EXACT_COUNTS');need(torch.cuda.max_memory_reserved()<=plan['execution']['cuda_peak_reserved_bytes_max'],'M5_FULL_VRAM_CAP');m5_state['report']=report;m5_completed=True;return report
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 FINAL
   boundary=train.release_phase_allocator_cache(model,optimizer,label='TRAIN_TO_FULL_V2_FINAL_SCORE')
   scores['PASS1'],outputs=adapter.score_final(model,context,batch_rows=plan['recipe']['eval_batch_rows'],device='cuda')
   quality=quality_panels(context,outputs)
@@ -903,8 +943,20 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None):
   if order_scope is not None:report.update(train_end_checkpoint_receipt=train_end_receipt,order_cursor=order.cursor_binding(plan['schedule'],len(batches)),actual_order_journal_verified=True)
   return report
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_REPORT
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 ERROR
+ except BaseException as error:
+  m5_error=error;raise
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 ERROR
  finally:
   for hook in hooks:hook.remove()
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 FINISH
+  if m5_state is not None:
+   try:m5_owner.finish(model=model,optimizer=optimizer,counts=counts,completed=m5_completed,error=m5_error,state=m5_state)
+   except BaseException as finish_error:
+    if m5_error is None:raise
+    m5_state['finish_error']={'type':type(finish_error).__name__,'message':str(finish_error)}
+    if hasattr(m5_error,'add_note'):m5_error.add_note('M5 full STATE publication also failed: '+str(finish_error))
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 FINISH
 
 def physical_all_tf_resume(plan,binding,pref,live,*,order_scope=None):
  output=all_tf_recovery_root(binding['sha256']);phase_recovery=plan['schema_version']=='gx1_native_provider_hlc_all_tf_remaining_epoch_plan_v2'

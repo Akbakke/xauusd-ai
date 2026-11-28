@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T19:47:19.591725+00:00",
+  "observed_utc": "2026-11-28T20:07:49.234902+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Saved point material cannot qualify full MAIN. Prepare only the mapped minimal current-M5 full-driver opt-in/V3 review/checkpoint/EVAL/strict profile with MAIN closed. Bind the input/scope decision before native qualification; changed ONLINE inputs require fresh full INITIAL. No repeated closed archive probes, broad coverage audits or further cohort epoch.",
+  "next_action": "Use qualified source backend to bind minimum exact technical-tail lifecycle/plan/guard/profile on unchanged full inputs, then qualify only missing nativeB22/checkpoint/resume mechanics under separate bounded admission. Keep full MAIN closed until exact full campaign and known-by-use clearance; no new cohort learning epoch or repeated broad audits.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111862,18 +111862,19 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
       "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
     },
-    "next_action": "Saved point material cannot qualify full MAIN. Prepare only the mapped minimal current-M5 full-driver opt-in/V3 review/checkpoint/EVAL/strict profile with MAIN closed. Bind the input/scope decision before native qualification; changed ONLINE inputs require fresh full INITIAL. No repeated closed archive probes, broad coverage audits or further cohort epoch.",
+    "next_action": "Use qualified source backend to bind minimum exact technical-tail lifecycle/plan/guard/profile on unchanged full inputs, then qualify only missing nativeB22/checkpoint/resume mechanics under separate bounded admission. Keep full MAIN closed until exact full campaign and known-by-use clearance; no new cohort learning epoch or repeated broad audits.",
     "indicator_consumption_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
       "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
     },
     "input_consumption_qualified": true,
     "pending_technical_gates": [
-      "Native current-candidate B96-to-B22 tail mechanics; no extra cohort-learning epoch",
-      "Explicit M5_side_mean opt-in in qualified full V3 adapter route; V3 full-population review instead of V2 quality_panels",
-      "CP0/256/PRE_EVAL/FINAL eager full10/outside durability and full1385 precleanup EVAL state checks",
-      "New exact long profile preserving all current strict hardware guards",
-      "Necessary value/source-version availability by actual use before full MAIN admission"
+      "Exact bounded technical-tail plan/builder/canonical bound guard/profile and one-use launch lifecycle",
+      "Native current-candidate B96-to-B22 tail mechanics; no extra cohort learning epoch",
+      "Native durable full-trajectory checkpoint plus current-candidate strict resume; old resume selector remains legacy",
+      "Full1385 precleanup EVAL checks are source-tested only, not a native full fit result",
+      "Exact strict full-duration profile/source freeze/backups/signed host preflight",
+      "Necessary historical value/source-version availability before actual use and full MAIN admission"
     ],
     "full_clock_seal": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_CLOCK_SEAL_20261128_001.json",
@@ -111917,6 +111918,19 @@
     "full_source_preparation_design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_DESIGN_20261128_001.json",
       "sha256": "2e3e3e7c0be71e94d7c5abcf841111f982a7b456f62f1f4b82367d9e889f31e9"
-    }
+    },
+    "full_backend_source_qualified": true,
+    "full_backend_source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_QUALIFICATION_20261128_002.json",
+      "sha256": "4206c31c14a7d040f5f73a75a27aecd96575d898afb77bff6806fc518e5bd244"
+    },
+    "full_backend_source_acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_ACCEPTANCE_20261128_001.json",
+      "sha256": "f5a518ad34ca6ea751ab366ab426f848b8993793394ffc0f93ccdff8ece23d00"
+    },
+    "combined_source_owner_count": 122,
+    "native_B22_qualified": false,
+    "full_campaign_launch_qualified": false,
+    "current_candidate_full_resume_qualified": false
   }
 }

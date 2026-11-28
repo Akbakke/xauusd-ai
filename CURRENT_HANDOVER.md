@@ -36,7 +36,7 @@ Aktuelt policyfelt native_v3_m5_side_mean_full_train_readiness_20261128_001 er
 CLOSED_READINESS_REVIEW_ONLY/rem0/mainfalse. Ingen ny liten cohort-epoch. Root
 har verifisert fysiskFINALbackup og faktiskkonsum av ALLE genuine indikatorer.
 FullV3-14feltadapter, masker og gjeldende taps-/prior-/scoringeiere er gjennomgått;
-nativeB22 og den konkretefullruten er ikke kvalifisert. Eksisterende fullINITIAL
+nativeB22 og den konkretefullruten er ikke nativekvalifisert. Eksisterende fullINITIAL
 og bestått mekanikk gjenbrukes deridentisk.
 Konkret observert fullruterisiko: generic training.load_context/packet er fortsatt
 legacyTRUTH12; kvalifisert provider_hlc_baseline.load_context/packet har ektefull354550
@@ -79,20 +79,42 @@ fullruten, meddatagatenstengt. Bindeksaktinput/scope før ny nativekvalifisering
 
 Kildearbeidets eksakte grense er bundet i policy full_source_preparation_design.
 Den tillater kunminste eksplisitteopt-in i eksisterendefullmotor/tynneier; ingen
-MAIN-/tailNN-admisjon. Modell/loss/optimizer/inputs endresikke. Ingen kildereparasjon
-erimplementert eller kildekvalifisert ennå.
+MAIN-/tailNN-admisjon. Modell/loss/optimizer/inputs er uendret. Kildefunksjonen er
+nåimplementert og source-onlykvalifisert; detteerikke native-/MAINreadiness.
 
-Fullrutens kildekart er nå lagret i policy (full_driver_source_review): faktisk
-physical_all_tf har ikke eksplisittM5_side_mean og kaller V2-quality_panels, som
-kreveringenproviderobservasjonutenomD1. Dette villeavvist ekteallTFV3 ettertrening;
-bruk eksisterendeV3review/fullspec/fullprior i en avgrensetopt-in, bevargammeldefault.
-Scoreadapterens eksisterendeprogress_callback kan kontrollere1385EVAL førcleanup;
-ingen ny EVALmotor trengs. CP0+14periodiske256+PRE3694+FINAL3694 gir17publiseringer.
-Minste foreslåtte B22mekanikk er ferskfullbatch0B96→fulltail3693B22,2lokalesteg,
-ingenEVAL/ekstraprober/fullpass eller MAINinitializer. Alle3694fysiskehashes må
-valideres før et teknisksubsett. Ingen slikimplementasjon ellerNN erutført nå.
-Avklar nødvendigkausalinputrettelse før ny nativekvalifisering som den eventuelt
-villeugyldiggjøre; beståttINITIAL/mekanikk gjenbrukes bare ved uendretfunksjon.
+Fullbackendens source-onlykvalifisering er nå PASS:114CPUtester(78eksisterende,
+13engine+23thinowner) i capped4G/512M,8CPU/1numerisktråd/tasks64. Kval002
+4206c31c ogakseptfelt full_backend_source_acceptance binderallekilder. Første001
+beholdesFAIL: énfixturemangletcontractfelt, og gammelallTFsourcebridge hadde
+alleredeV3projeksjonsdrift påc5d. Fixturebleminimaltrettet; metadatabridgengjenbruker
+eksisterendedevelopment_reverse_source førgammelAllTFkontroll ogbevarerærligråSHA.
+Negativdrifttest oghelefilbyte/AST-projeksjontilc5d PASS.118av119gamlekildeeiere
+erbyteuendret; barelearningengine+nythinowner/to tester gir122eiere. Ingen numeriske
+modell/loss/optimizer/norm/target/prior-eiereendres. NyownerharingenCLI/planbygger.
+
+Alle6forbudstellere var0: modell/optimizer/PT/NPZ/CUDA/Module-konstruksjon. Ekte
+INITIAL/receipt/STATE/fullclock/spec blelest/hashkontrollert gjennomnybinder; bare
+upublisertdraftplan/policycopy/snapshot varvirtualisert.9ekte/4virtuelle reads;
+virkeligpolicyvaruendret/all6false, ingenplan/output/snapshotopprettet. Detteer
+IKKE realbuilder→boundguard, dagenshostpreflight ellerfullclock-byte-replay.
+
+Opt-invalidereralle3694fysiskehashes førsubsett, brukerM5_side_mean/fca/fullV3adapter,
+oggjørCP0+14periodiske+PRE+FINAL=17 i fullmodus; technical_tail erkun2steg/118rader/
+1CP/0EVAL. B22steg2assertererA50/M5side11/H4D1ukjent/backbonegrad>0/AdamW1→2 fra
+eksisterendeobserver utenekstraprobe. CP/evalueringhar eagerfull10/outside-vakter,
+1385progresscallbacks førcleanup ogfullV3review. Disseer source-fake-testet,
+IKKE faktiskNN-kvalifisert. Steg/CP/EVALfeil bevarer originalexception ogSTATE;
+precontext/factoryfeil måhåndteresærligi senere launch-lifecycle. Gammelresume
+harfortsattlegacyselector; fullcurrentcheckpoint/strictresume måkvalifiseres førMAIN.
+Neste er minsteeksaktetilleggfor technical-tail-plan/guard/profile/lifecycle,
+medfrysteinputs og separatsourcebackup/preflight/admisjon førnoeNN. MAINknown-by-use
+ogsamtligeøvrigegater stårstengt; ingenfulltrening ellernycohortepoch erstartet.
+
+Fullrutens tidligere kildekart er bevart i policy full_driver_source_review.
+Blokkene detpåviste er rettet i den eksplisitteopt-in-ruten ovenfor; gammeldefault
+ogdensV2-quality_panels bevares. Sisteaksept overstyrer kartets historiske
+'ikkeimplementert'-status. Ingen MAIN-/tailNN eradmittert; eventualny kausalinput-
+rettelse krever fortsatt ferskINITIAL og ny relevantnativekvalifisering.
 
 96fokuserte002tester PASS; gamle16defaulttester gjenbrukt med samme95617170-engine.
 119kildeeiere/113gamle byteuendret og faktisk metadata-builder→guardtrace PASS med
