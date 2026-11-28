@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T12:23:50.754885+00:00",
+  "observed_utc": "2026-11-28T12:40:01.877979+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_PRIMARY_SIDE_MEAN_CLOSED_DESIGN",
+  "status": "M5_PRIMARY_SIDE_MEAN_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify minimal opt-in objective/identity wiring and focused nativeF32/mask/gradient tests. Then ownfreshINITIAL+coldreplay under separate exact gated plans before any216updatefit. Do not dropTF/features or changeNone/sharedcontext.",
+  "next_action": "Build own exact freshINITIAL plan for candidate model/physical identity using qualified existingfullTRAIN/cohort/cache/score owners. No NN/optimizer/fitadmission. Then owncold/full10 before216updatefit.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111301,7 +111301,7 @@
     }
   },
   "native_v3_m5_primary_side_mean_20261128_001": {
-    "status": "CLOSED_DESIGN_SOURCE_PREPARATION_ONLY",
+    "status": "SOURCE_QUALIFIED_INITIAL_PLAN_PENDING",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json",
       "sha256": "d02836f9580baeed534db7a866a0a8e6c0c2f8bf7d448b2a7c48d036c696413b"
@@ -111317,6 +111317,19 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_FIXED_CONTINUATION_FINAL_BACKUP_20261128_004.json",
       "sha256": "189ae0ddd004ee18bd0da92e83ccdefea3d5900eb2d4f107f62a89f40f4e01d2"
     },
-    "next_action": "Qualify minimal opt-in objective/identity wiring and focused nativeF32/mask/gradient tests. Then ownfreshINITIAL+coldreplay under separate exact gated plans before any216updatefit. Do not dropTF/features or changeNone/sharedcontext."
+    "next_action": "Build own exact freshINITIAL plan for candidate model/physical identity using qualified existingfullTRAIN/cohort/cache/score owners. No NN/optimizer/fitadmission. Then owncold/full10 before216updatefit.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_PRIMARY_SIDE_MEAN_SOURCE_QUALIFICATION_20261128_001.json",
+      "sha256": "63618c171cdfa0869887cfeb9210a8e63a6335ee18bb98b0063fc1970f0e5683"
+    },
+    "initial_plan_preparation_authorized": true,
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_PRIMARY_SIDE_MEAN_SOURCE_BACKUP_20261128_001.json",
+      "sha256": "71b6b281923411bb5a8d8be5200dc934ba698d71b9544c9e5d8eb11d0ec5350a"
+    },
+    "source_binding": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_PRIMARY_SIDE_MEAN_SOURCE_BINDING_20261128_001.json",
+      "sha256": "3b4daf94e6a07e55cbc8b571855fb8674729c21b36db681c26f5b288d80e0cf2"
+    }
   }
 }

@@ -4,7 +4,7 @@ import math
 import numpy as np
 import torch
 from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
-from gx1.audit.qualify_native_m5_full_gc_direction_v1 import FUTURE_CPU_TRAIN_UPPER
+from gx1.audit.qualify_native_m5_full_gc_direction_v1 import FUTURE_CPU_TRAIN_UPPER,future_cuda_training_objective_kwargs
 
 TF=('M5','M15','H1','H4','D1')
 
@@ -64,6 +64,10 @@ class NativeFutureStateStepObserver:
         need(phase==self._next_phase and type(index)is int and index>=0,'PHASE_ORDER_LOGICAL_INDEX')
         if phase=='forward_loss':
             need(self._pending is None and (not self.reports or index==self.reports[-1]['logical_index']+1),'CONTIGUOUS_OBSERVED_STEPS')
+            # BEGIN GX1 M5 PRIMARY SIDE MEAN OBSERVER IDENTITY 20261128
+            training_kwargs=future_cuda_training_objective_kwargs(model,plan)
+            if training_kwargs:need(loss['contract_sha256']==model.research_objective['objective_contract_sha256'],'TRAINING_LOSS_IDENTITY')
+            # END GX1 M5 PRIMARY SIDE MEAN OBSERVER IDENTITY 20261128
             z=output['side_logits'];need(z.dtype==torch.float32 and z.ndim==2 and z.shape[1]==5 and bool(torch.isfinite(z.detach()).all()),'ACTUAL_TRAIN_F32_OUTPUT')
             masks=objective._native_future_state_truth(truth,rows=len(z),fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,target_contract=plan['metadata']['target_contract'])
             A=int(masks['activity'].sum());need(A==loss['count']and A>0,'ALL5_ACTIVITY_DENOMINATOR')
@@ -71,8 +75,18 @@ class NativeFutureStateStepObserver:
             for j,tf in enumerate(TF):
                 mask=masks['side'][:,j];y=truth['side_up'][mask,j];p=probability[mask,j];count=int(mask.sum())
                 need(int(loss['counts']['side'][j])==count and int(loss['counts']['activity'][j])==int(masks['activity'][:,j].sum()),'ACTUAL_LOSS_KNOWN_COUNTS')
-                cells[tf]={'activity_known':int(masks['activity'][:,j].sum()),'side_known':count,'UP':int(y.sum()),'A_b':A,'mean_logit':float(logits[mask,j].astype(np.float64).mean())if count else None,'mean_probability_UP':float(p.astype(np.float64).mean())if count else None,'UP_fraction':float(y.mean())if count else None,'raw_side_bias_gradient_check':f32_bias_gradient_bound(p,y,A)}
-            self._pending={'schema_version':'gx1_native_actual_step_observation_v1','logical_index':index,'logical_step':index+1,'rows':len(z),'A_b':A,'per_tf':cells,'gradient_clip_norm':float(plan['recipe']['gradient_clip_norm']),'mode':'actual_TRAIN','scope':'Same-step detached observations; not reconstruction of historical steps, later generalization or economic edge.'};self._next_phase='backward';return
+                # BEGIN GX1 M5 PRIMARY SIDE MEAN OBSERVER DENOMINATOR 20261128
+                denominator=max(count,1)if training_kwargs and tf=='M5'else A
+                # END GX1 M5 PRIMARY SIDE MEAN OBSERVER DENOMINATOR 20261128
+                cells[tf]={'activity_known':int(masks['activity'][:,j].sum()),'side_known':count,'UP':int(y.sum()),'A_b':A,'mean_logit':float(logits[mask,j].astype(np.float64).mean())if count else None,'mean_probability_UP':float(p.astype(np.float64).mean())if count else None,'UP_fraction':float(y.mean())if count else None,'raw_side_bias_gradient_check':f32_bias_gradient_bound(p,y,denominator)}
+                # BEGIN GX1 M5 PRIMARY SIDE MEAN OBSERVER DENOMINATOR RECORD 20261128
+                if training_kwargs:cells[tf].update(side_bias_gradient_denominator=denominator,side_bias_gradient_denominator_rule='max(N_side_M5,1)'if tf=='M5'else'A_b')
+                # END GX1 M5 PRIMARY SIDE MEAN OBSERVER DENOMINATOR RECORD 20261128
+            self._pending={'schema_version':'gx1_native_actual_step_observation_v1','logical_index':index,'logical_step':index+1,'rows':len(z),'A_b':A,'per_tf':cells,'gradient_clip_norm':float(plan['recipe']['gradient_clip_norm']),'mode':'actual_TRAIN','scope':'Same-step detached observations; not reconstruction of historical steps, later generalization or economic edge.'}
+            # BEGIN GX1 M5 PRIMARY SIDE MEAN OBSERVER RECORD IDENTITY 20261128
+            if training_kwargs:self._pending.update(training_objective=training_kwargs['training_objective'],training_objective_contract_sha256=loss['contract_sha256'])
+            # END GX1 M5 PRIMARY SIDE MEAN OBSERVER RECORD IDENTITY 20261128
+            self._next_phase='backward';return
         need(self._pending is not None and self._pending['logical_index']==index,'SAME_STEP_BOUNDARIES');record=self._pending
         if phase=='backward':
             for tf in TF:

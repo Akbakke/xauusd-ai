@@ -463,9 +463,11 @@ def _native_future_state_spec(target_contract):
     return spec
 
 
-def native_future_state_objective_contract(*, target_contract):
+def native_future_state_objective_contract(*, target_contract, training_objective=None):
+    _native_future_state_need(training_objective is None or (type(training_objective) is str
+        and training_objective == 'M5_side_mean'), 'TRAINING_OBJECTIVE')
     spec = _native_future_state_spec(target_contract)
-    return _native_prior_seal({
+    value = {
         'schema_version': 'gx1_native_m5_fully_future_state_objective_v1',
         'target_contract_sha256': spec['contract_sha256'],
         'timeframes': list(TIMEFRAMES), 'class_order': ['DOWN', 'FLAT', 'UP'],
@@ -480,7 +482,18 @@ def native_future_state_objective_contract(*, target_contract):
         'empty_support': 'zero_loss_anchored_to_both_logits_skip_update',
         'future_target_metadata_as_forward_input': False,
         'role': 'research_only_no_training_or_trading_authority',
-    })
+    }
+    if training_objective is not None:
+        legacy = _native_prior_seal(value)['contract_sha256']
+        value.update(schema_version='gx1_native_m5_primary_side_mean_objective_v1',
+            training_objective=training_objective,
+            loss='known_M5_side_BCE_mean_plus_other_nine_known_BCE_sums_over_known_activity_count',
+            primary_task='side.M5', primary_denominator='max(certified_M5_side_known_count,1)',
+            auxiliary_denominator='max(all_TF_known_activity_count,1)',
+            zero_primary_support='graph_connected_zero_M5_side_term_and_gradient_other_supported_terms_continue',
+            skip_update='only_zero_all_TF_known_activity_count',
+            legacy_prior_and_score_objective_contract_sha256=legacy)
+    return _native_prior_seal(value)
 
 
 def _native_future_state_output(model_output):
@@ -605,8 +618,11 @@ def native_future_state_truth_sha256(truth, *, target_contract):
         'target_observation_certificate_ref': certificate})['contract_sha256']
 
 
-def native_future_state_loss(*, model_output, truth, fold_upper_ns, target_contract):
+def native_future_state_loss(*, model_output, truth, fold_upper_ns, target_contract,
+                             training_objective=None):
     """Partial likelihood uses known activity and only certified conditional side."""
+    _native_future_state_need(training_objective is None or (type(training_objective) is str
+        and training_objective == 'M5_side_mean'), 'TRAINING_OBJECTIVE')
     activity, side = _native_future_state_output(model_output)
     masks = _native_future_state_truth(truth, rows=len(activity),
         fold_upper_ns=fold_upper_ns, target_contract=target_contract)
@@ -620,10 +636,16 @@ def native_future_state_loss(*, model_output, truth, fold_upper_ns, target_contr
     total = sums['activity'].sum() + sums['side'].sum()
     count = counts['activity'].sum()
     _native_future_state_need(bool(torch.isfinite(total)), 'NONFINITE')
-    result = {'loss': total / count.clamp(min=1), 'loss_sums': sums, 'counts': counts,
+    if training_objective is None:
+        loss = total / count.clamp(min=1)
+    else:
+        loss = sums['side'][0] / counts['side'][0].clamp(min=1) + (
+            sums['activity'].sum() + sums['side'][1:].sum()) / count.clamp(min=1)
+        _native_future_state_need(bool(torch.isfinite(loss)), 'NONFINITE')
+    result = {'loss': loss, 'loss_sums': sums, 'counts': counts,
         'count': int(count), 'skip_update': not bool(count),
         'contract_sha256': native_future_state_objective_contract(
-            target_contract=target_contract)['contract_sha256']}
+            target_contract=target_contract, training_objective=training_objective)['contract_sha256']}
     if target_contract['schema_version'] in _PROVIDER_HLC_SCHEMAS:
         result.update(truth_sha256=native_future_state_truth_sha256(truth, target_contract=target_contract),
                       target_observation_certificate_ref=dict(truth['target_observation_certificate_ref']))

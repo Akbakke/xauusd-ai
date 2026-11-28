@@ -5370,12 +5370,39 @@ def future_cuda_gradient_probe(model,packet,plan,counts):
         need(state_sha(training_rng())==state_sha(rng),'FUTURE_CUDA_PROBE_ALL_RNG')
 
 
+# BEGIN GX1 M5 PRIMARY SIDE MEAN OBJECTIVE DISPATCH 20261128
+def future_cuda_training_objective_kwargs(model,plan):
+    """Bind the one opt-in training loss; legacy callers keep their exact call."""
+    selector=getattr(model,'training_objective',None);declared=plan.get('training_objective');plan_model=plan.get('model_contract')
+    plan_marker=plan_model.get('training_objective')if type(plan_model)is dict else None
+    if selector is None and declared is None and plan_marker is None:return {}
+    need(type(selector)is str and selector=='M5_side_mean'and type(declared)is str and declared==selector
+        and plan_marker==selector,'FUTURE_CUDA_TRAINING_OBJECTIVE')
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import native_future_state_objective_contract
+    expected=native_future_state_objective_contract(target_contract=plan['metadata']['target_contract'],training_objective=selector)
+    bound=model.research_objective
+    need(type(bound)is dict and bound==plan_model and bound.get('training_objective')==selector
+        and type(bound.get('readout'))is dict and bound['readout'].get('training_objective')==selector
+        and bound.get('objective_contract_sha256')==bound['readout'].get('objective_contract_sha256')==expected['contract_sha256'],
+        'FUTURE_CUDA_TRAINING_OBJECTIVE_MODEL_BINDING')
+    return {'training_objective':selector}
+# END GX1 M5 PRIMARY SIDE MEAN OBJECTIVE DISPATCH 20261128
+
+
 def future_cuda_step(model,optimizer,packet,plan,counts,index,*,observer=None):
     import torch
     from gx1.contracts.market_state_ta_integrated_objective_v1 import native_future_state_loss
+    training_kwargs=future_cuda_training_objective_kwargs(model,plan)
     optimizer.zero_grad(set_to_none=True);model.train();output,_,_=future_cuda_forward(model,packet['features'])
-    loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,
-        target_contract=plan['metadata']['target_contract'])
+    # BEGIN GX1 M5 PRIMARY SIDE MEAN STEP LOSS 20261128
+    if training_kwargs:
+        loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,
+            target_contract=plan['metadata']['target_contract'],**training_kwargs)
+        need(loss['contract_sha256']==model.research_objective['objective_contract_sha256'],'FUTURE_CUDA_TRAINING_LOSS_IDENTITY')
+    else:
+        loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,
+            target_contract=plan['metadata']['target_contract'])
+    # END GX1 M5 PRIMARY SIDE MEAN STEP LOSS 20261128
     need(not loss['skip_update']and bool(torch.isfinite(loss['loss'])),'FUTURE_CUDA_TRAIN_SUPPORT')
     # BEGIN GX1 V3 ACTUAL STEP OBSERVER FORWARD_LOSS 20261128
     if observer is not None:observer('forward_loss',model=model,optimizer=optimizer,output=output,truth=packet['truth'],loss=loss,plan=plan,index=index)
@@ -5406,6 +5433,9 @@ def future_cuda_step(model,optimizer,packet,plan,counts,index,*,observer=None):
             weight_decay=plan['recipe']['optimizer']['weight_decay'],
             interpretation='data_gradient_before_clip_separate_from_AdamW_decay_actual_parameter_delta')
         need(any(bool(torch.count_nonzero(h.weight))for h in model.readout.activity_heads.values()),'FUTURE_CUDA_HEAD_DATA_UPDATE')
+    # BEGIN GX1 M5 PRIMARY SIDE MEAN STEP IDENTITY 20261128
+    if training_kwargs:data.update(training_objective=training_kwargs['training_objective'],training_objective_contract_sha256=loss['contract_sha256'])
+    # END GX1 M5 PRIMARY SIDE MEAN STEP IDENTITY 20261128
     optimizer.zero_grad(set_to_none=True)
     return {'logical_step':index+1,'loss':float(loss['loss'].detach()),'gradient_norm_pre_clip':float(clipped),
         'support':{k:v.detach().cpu().tolist()for k,v in loss['counts'].items()},

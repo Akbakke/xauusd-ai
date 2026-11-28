@@ -513,7 +513,8 @@ def build_native_bar_direction_model(*, input_normalization, input_binding, arch
         backbone_gradient_policy=backbone_gradient_policy,target_contract=target_spec).to(device)
 
 
-def native_future_state_readout_contract(*, d_model, target_contract, train_prior):
+def native_future_state_readout_contract(*, d_model, target_contract, train_prior,
+                                        training_objective=None):
     """Bind a hidden-only component; no backbone, label recipe or fit authority."""
     from gx1.contracts.native_future_state_provider_hlc_v1 import require_future_state_observation_contract
     from gx1.contracts.market_state_ta_integrated_objective_v1 import (
@@ -531,7 +532,7 @@ def native_future_state_readout_contract(*, d_model, target_contract, train_prio
         'output': ['activity_logits', 'side_logits'],
         'target_contract_sha256': target['contract_sha256'],
         'objective_contract_sha256': native_future_state_objective_contract(
-            target_contract=target)['contract_sha256'],
+            target_contract=target, training_objective=training_objective)['contract_sha256'],
         'train_prior_sha256': prior['contract_sha256'],
         'initial_weights': 'exact_zero',
         'initial_biases': 'exact_frozen_TRAIN_binary_prior_float32_logits',
@@ -539,6 +540,9 @@ def native_future_state_readout_contract(*, d_model, target_contract, train_prio
         'feature_backbone_forward_qualified': False,
         'production_training_admitted': False,
     }
+    if training_objective is not None:
+        value.update(training_objective=training_objective,
+            scoring_objective_contract_sha256=prior['objective_contract_sha256'])
     raw = json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
     return {**value, 'contract_sha256': hashlib.sha256(raw).hexdigest()}
 
@@ -546,11 +550,12 @@ def native_future_state_readout_contract(*, d_model, target_contract, train_prio
 class NativeFutureStateReadout(nn.Module):
     """Actual two-coordinate heads on supplied TF hidden states, without a backbone."""
 
-    def __init__(self, *, d_model, target_contract, train_prior):
+    def __init__(self, *, d_model, target_contract, train_prior, training_objective=None):
         super().__init__()
         from gx1.contracts.market_state_ta_integrated_objective_v1 import native_future_state_train_prior_logits
         bound = native_future_state_readout_contract(d_model=d_model,
-            target_contract=target_contract, train_prior=train_prior)
+            target_contract=target_contract, train_prior=train_prior, training_objective=training_objective)
+        self.training_objective = training_objective
         self.d_model = d_model
         self._readout_contract = bound
         self._identity_hex = {
@@ -582,6 +587,8 @@ class NativeFutureStateReadout(nn.Module):
         return json.loads(json.dumps(self._readout_contract))
 
     def _require_binding(self):
+        _need(self.training_objective == self._readout_contract.get('training_objective'),
+              'FUTURE_READOUT_TRAINING_OBJECTIVE_BINDING')
         for name, digest in self._identity_hex.items():
             value = getattr(self, name)
             _need(isinstance(value, torch.Tensor) and value.dtype == torch.uint8
@@ -652,7 +659,7 @@ def native_future_state_backbone_gradient_policy_contract(policy):
 
 
 def native_future_state_model_contract(input_binding, *, architecture, train_prior, target_contract,
-                                       backbone_gradient_policy=None):
+                                       backbone_gradient_policy=None, training_objective=None):
     """Full native forward identity; fit admission remains separate."""
     from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import CtxModelConfig
     from gx1.contracts.native_future_state_provider_hlc_v1 import require_future_state_observation_contract
@@ -673,7 +680,7 @@ def native_future_state_model_contract(input_binding, *, architecture, train_pri
     # The existing factory leaves this field to its sole backbone owner.
     width = CtxModelConfig.__dataclass_fields__['d_model'].default
     readout = native_future_state_readout_contract(d_model=width,
-        target_contract=target, train_prior=prior)
+        target_contract=target, train_prior=prior, training_objective=training_objective)
     value = {
         'schema_version': 'gx1_native_future_state_forward_model_v1',
         'role': 'native_forward_qualification_only_no_fit_or_trade_authority',
@@ -694,6 +701,10 @@ def native_future_state_model_contract(input_binding, *, architecture, train_pri
         'gradient_routing_and_task_weights': 'unqualified_requires_separate_admission',
         'production_training_admitted': False,
     }
+    if training_objective is not None:
+        _need(backbone_gradient_policy is None, 'FUTURE_MODEL_M5_SIDE_MEAN_NONE_COUPLING')
+        value.update(training_objective=training_objective,
+            scoring_objective_contract_sha256=prior['objective_contract_sha256'])
     if backbone_gradient_policy is not None:
         value['backbone_gradient_policy'] = native_future_state_backbone_gradient_policy_contract(
             backbone_gradient_policy)
@@ -704,7 +715,7 @@ class NativeFutureStateModel(nn.Module):
     """One genuine native encode followed by the independent state readout."""
 
     def __init__(self, backbone, *, input_binding, architecture, train_prior, target_contract,
-                 backbone_gradient_policy=None):
+                 backbone_gradient_policy=None, training_objective=None):
         super().__init__()
         from gx1.contracts.native_future_state_provider_hlc_v1 import require_future_state_observation_contract
         from gx1.contracts.market_state_ta_integrated_objective_v1 import require_native_future_state_train_prior
@@ -712,6 +723,7 @@ class NativeFutureStateModel(nn.Module):
         self.input_binding = require_native_bar_input_binding(input_binding)
         self._architecture = json.loads(json.dumps(architecture))
         self._backbone_gradient_policy = backbone_gradient_policy
+        self.training_objective = training_objective
         self._target_contract = require_future_state_observation_contract(target_contract)
         self._train_prior = require_native_future_state_train_prior(train_prior,
             target_contract=self._target_contract)
@@ -719,7 +731,8 @@ class NativeFutureStateModel(nn.Module):
         spec = self.research_objective
         _need(backbone.cfg.d_model == spec['readout']['d_model'], 'FUTURE_MODEL_BACKBONE_WIDTH')
         self.readout = NativeFutureStateReadout(d_model=backbone.cfg.d_model,
-            target_contract=self._target_contract, train_prior=self._train_prior).to(
+            target_contract=self._target_contract, train_prior=self._train_prior,
+            training_objective=self.training_objective).to(
                 backbone.entry_q_joint_in.weight.device)
         self.register_buffer('future_state_model_sha256', torch.tensor(
             list(bytes.fromhex(spec['contract_sha256'])), dtype=torch.uint8,
@@ -731,7 +744,8 @@ class NativeFutureStateModel(nn.Module):
         return native_future_state_model_contract(self.input_binding,
             architecture=self._architecture, train_prior=self._train_prior,
             target_contract=self._target_contract,
-            backbone_gradient_policy=self._backbone_gradient_policy)
+            backbone_gradient_policy=self._backbone_gradient_policy,
+            training_objective=self.training_objective)
 
     def _require_binding(self):
         binding = require_native_bar_input_binding(self.input_binding)
@@ -757,6 +771,8 @@ class NativeFutureStateModel(nn.Module):
             and pop['issue_ns_sha256'] == fitted['selected_issue_ns_sha256'],
             'FUTURE_MODEL_PRIOR_NORMALIZATION_POPULATION')
         spec = self.research_objective
+        _need(self.readout.training_objective == self.training_objective,
+              'FUTURE_MODEL_TRAINING_OBJECTIVE_BINDING')
         _need(self.readout.readout_contract == spec['readout'], 'FUTURE_MODEL_READOUT_BINDING')
         self.readout._require_binding()
         expected = torch.tensor(list(bytes.fromhex(spec['contract_sha256'])),
@@ -802,14 +818,15 @@ class NativeFutureStateModel(nn.Module):
 
 
 def build_native_future_state_model(*, input_normalization, input_binding, architecture,
-                                    device, train_prior, target_contract, backbone_gradient_policy=None):
+                                    device, train_prior, target_contract, backbone_gradient_policy=None,
+                                    training_objective=None):
     """Fresh body from the existing factory; never construct unused raw heads."""
     native_future_state_model_contract(input_binding, architecture=architecture,
         train_prior=train_prior, target_contract=target_contract,
-        backbone_gradient_policy=backbone_gradient_policy)
+        backbone_gradient_policy=backbone_gradient_policy, training_objective=training_objective)
     backbone = build_native_bar_direction_model(input_normalization=input_normalization,
         input_binding=input_binding, architecture=architecture, device=device,
         return_backbone_only=True)
     return NativeFutureStateModel(backbone, input_binding=input_binding,
         architecture=architecture, train_prior=train_prior, target_contract=target_contract,
-        backbone_gradient_policy=backbone_gradient_policy).to(device)
+        backbone_gradient_policy=backbone_gradient_policy, training_objective=training_objective).to(device)
