@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T20:07:49.234902+00:00",
+  "observed_utc": "2026-11-28T20:31:20.116487+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "FULL354550_TECHNICAL_READINESS_REVIEW_ONLY",
+  "status": "M5_SIDE_MEAN_FULL_TAIL_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Use qualified source backend to bind minimum exact technical-tail lifecycle/plan/guard/profile on unchanged full inputs, then qualify only missing nativeB22/checkpoint/resume mechanics under separate bounded admission. Keep full MAIN closed until exact full campaign and known-by-use clearance; no new cohort learning epoch or repeated broad audits.",
+  "next_action": "Freeze125qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111931,6 +111931,36 @@
     "combined_source_owner_count": 122,
     "native_B22_qualified": false,
     "full_campaign_launch_qualified": false,
-    "current_candidate_full_resume_qualified": false
+    "current_candidate_full_resume_qualified": false,
+    "technical_tail_execution_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_DESIGN_20261128_001.json",
+      "sha256": "d9a8005b88dec5194a7af9c78a1ef1f0b9daaf83ddd862b8d3f14b8a2ea58607"
+    }
+  },
+  "native_v3_m5_side_mean_full_tail_mechanics_20261128_001": {
+    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_DESIGN_20261128_001.json",
+      "sha256": "d9a8005b88dec5194a7af9c78a1ef1f0b9daaf83ddd862b8d3f14b8a2ea58607"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_DESIGN_20261128_001.json",
+      "sha256": "2e3e3e7c0be71e94d7c5abcf841111f982a7b456f62f1f4b82367d9e889f31e9"
+    },
+    "lane": "technical_tail",
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "main_fit_authorized": false,
+    "next_action": "Freeze125qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_SOURCE_QUALIFICATION_20261128_002.json",
+      "sha256": "0e2566b2edd64c5c0dec120dc831cbb6c8639911006fa4878672ee02ffd29efc"
+    }
   }
 }

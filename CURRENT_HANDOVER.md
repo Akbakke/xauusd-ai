@@ -82,6 +82,29 @@ Den tillater kunminste eksplisitteopt-in i eksisterendefullmotor/tynneier; ingen
 MAIN-/tailNN-admisjon. Modell/loss/optimizer/inputs er uendret. Kildefunksjonen er
 nåimplementert og source-onlykvalifisert; detteerikke native-/MAINreadiness.
 
+Eksakt neste tekniskewave er nå bundet i policyfelt
+native_v3_m5_side_mean_full_tail_mechanics_20261128_001: SOURCE_QUALIFIED_PLAN_PENDING/
+rem0/ingenNN; technical_tail_execution_design binderd9a8005b.
+Det er bare2FW/back/updates/OBS påfullbatch0B96→fulltail3693B22,1CP/0EVAL/118rader,
+medfull354550context ogalle3694fysiskehashes førsubsett. TynnnyCLI/plan/guard bygges
+rundtfrystbackend508; ingenfullMAIN/nycohortepoch. FørNN kreves kildekval/frys,
+eksaktplan, kanoniskpreflight, separatSOURCEbackup og snapshot-førstadmisjon.
+
+Tynn technical-tail-lifecycle/guard/profil er nå source-onlykvalifisert:78nye
+kontroller(13leaf+65guard) PASS,125kildeeiere/120gamlenonGuardbyteuendret; guard/
+shellprojeksjon er byte/AST-eksakt til508. Sourcekval0020e2566b2 gjenbrukerdisse
+alleredebeståttetestene fra001 utennykodeendring, og ektebuilder→ekteprivateguard
+bestårmed28ekteJSONreads/bareupublisertplan+policyvirtualisert. Alle6forbudstellere
+(modell/optimizer/PT/NPZ/CUDA/Module)0; virkeligpolicyall6false/ingenplan/ROOT/CLAIM.
+
+Førsterunde001 er bevartFAIL:140av141testerbestod, éninkluderteldrePASS2whole-tree-
+proof for116/113eiere gjelderikkedagensgenerasjon. Den påståruendretlearningengine
+75ad8d32, mens508 alleredeharbevisst7e362e48. HistoriskkontraktbleIKKEslakket;
+eldrenegativebridgeutfallbrukesikke somnykildeproof. Dagens125/120bridge har
+egenpositivkontroll ogmålrettedenegativer. Fullbackends114beståttetester gjenbrukes
+veduendredebackend/engine/scientificbytes. Nesteer kildefrys/eksaktplan/kanonisk
+preflight/verifisertSOURCEbackup/separatsnapshot-førstadmisjon. IngenNNåpnet.
+
 Fullbackendens source-onlykvalifisering er nå PASS:114CPUtester(78eksisterende,
 13engine+23thinowner) i capped4G/512M,8CPU/1numerisktråd/tasks64. Kval002
 4206c31c ogakseptfelt full_backend_source_acceptance binderallekilder. Første001
