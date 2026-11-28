@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T11:56:45.534255+00:00",
+  "observed_utc": "2026-11-28T12:23:50.754885+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_JOINT_GRADIENT_SOURCE_QUALIFIED_CLOSED",
+  "status": "M5_PRIMARY_SIDE_MEAN_CLOSED_DESIGN",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Freeze qualified101sources/125focusedchecks, then fresh exactplan/runtime/CLIhardwarepreflight and physicalSOURCEbackup before ownpaired-gradientexecution-onlysnapshot-firstadmission. All6flagsfalse; noNNyet.",
+  "next_action": "Qualify minimal opt-in objective/identity wiring and focused nativeF32/mask/gradient tests. Then ownfreshINITIAL+coldreplay under separate exact gated plans before any216updatefit. Do not dropTF/features or changeNone/sharedcontext.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111230,7 +111230,7 @@
     }
   },
   "native_v3_m5_shared_objective_gradient_20261128_001": {
-    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "status": "CLOSED_CONSUMED_COMPLETE",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_DESIGN_20261128_001.json",
       "sha256": "d4d22278a9848c770f8f2430cf80daa5de1d63364e31e1d4104b7820a06c040b"
@@ -111246,10 +111246,77 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_FIXED_CONTINUATION_FINAL_BACKUP_20261128_004.json",
       "sha256": "189ae0ddd004ee18bd0da92e83ccdefea3d5900eb2d4f107f62a89f40f4e01d2"
     },
-    "next_action": "Freeze qualified101sources/125focusedchecks, then fresh exactplan/runtime/CLIhardwarepreflight and physicalSOURCEbackup before ownpaired-gradientexecution-onlysnapshot-firstadmission. All6flagsfalse; noNNyet.",
+    "next_action": "Qualify minimal opt-in objective/identity wiring and focused nativeF32/mask/gradient tests. Then ownfreshINITIAL+coldreplay under separate exact gated plans before any216updatefit. Do not dropTF/features or changeNone/sharedcontext.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_SOURCE_QUALIFICATION_20261128_001.json",
       "sha256": "61dd491a249bbca8865ffc240609f1159a6ac0521138360a7a097ef9fedd596c"
+    },
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_20261128_001.json",
+      "sha256": "6c22985eb54f3c496bd314d66355806dc342eca4a720bf6518a8518302d67e87"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_PREFLIGHT_20261128_001.json",
+      "sha256": "6ca232649ee677ce3f2478244a0225ddced4ec73fa8de06300ec512063ed01b5"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_SOURCE_BACKUP_20261128_001.json",
+      "sha256": "07db7ac2a892da65fcfb73258c61400ce0e13210a48e2bd23d65cb57a60f648e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_20261128_001/RESULT.json",
+      "sha256": "ffa1715f002d713cb13d262856a471268b74e3e12e3597993a4321675b2cc118"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_20261128_001/TERMINAL.json",
+      "sha256": "863f9bc85a589201ad590c38bb9a66c359c8a71d6f6d0db767643e5e28235e20"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_ACCEPTANCE_20261128_001.json",
+      "sha256": "84b4df0b0c8e4d056193069e49b925d5e2b6bccbf1d23b8c11c4e65f72383410"
+    },
+    "actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_ACTUAL_REVIEW_20261128_001.json",
+      "sha256": "ae682c76bf5d5e58f613ee38154e255cafa409964beb362660ef9366ca3540f4"
+    },
+    "assessment": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_ASSESSMENT_20261128_001.json",
+      "sha256": "3af6ab5e091a9746d946b505c4f079960f1ba055e453125ec273a928b9e95ef1"
+    },
+    "normalization_algebra": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_NORMALIZATION_ALGEBRA_20261128_001.json",
+      "sha256": "247d46e0c50ede5763010d61ae315e481f01226f17768eec947ee8d257bd3b88"
+    },
+    "next_closed_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json",
+      "sha256": "d02836f9580baeed534db7a866a0a8e6c0c2f8bf7d448b2a7c48d036c696413b"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_FINAL_BACKUP_20261128_001.json",
+      "sha256": "fdee1dd494a775302038b00cabf27bfbac5a4c7d09d494e06a4f2507c4d39b55"
+    },
+    "final_binding": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SHARED_OBJECTIVE_GRADIENT_FINAL_BINDING_20261128_001.json",
+      "sha256": "aaf551200b3cbfea9e183a6f638d5a0906c93407fd88a324ea8360e97c9fa10b"
     }
+  },
+  "native_v3_m5_primary_side_mean_20261128_001": {
+    "status": "CLOSED_DESIGN_SOURCE_PREPARATION_ONLY",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json",
+      "sha256": "d02836f9580baeed534db7a866a0a8e6c0c2f8bf7d448b2a7c48d036c696413b"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "verified_FINAL1080_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_FIXED_CONTINUATION_FINAL_BACKUP_20261128_004.json",
+      "sha256": "189ae0ddd004ee18bd0da92e83ccdefea3d5900eb2d4f107f62a89f40f4e01d2"
+    },
+    "next_action": "Qualify minimal opt-in objective/identity wiring and focused nativeF32/mask/gradient tests. Then ownfreshINITIAL+coldreplay under separate exact gated plans before any216updatefit. Do not dropTF/features or changeNone/sharedcontext."
   }
 }
