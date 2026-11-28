@@ -21,13 +21,38 @@ har fysisk FINAL-backup; R1 har egen verifisert SOURCE/FINAL-backup. COLD er
 faktisk kjørt, råreview og fysisk FINAL-backup216medlemmer PASS.
 Ingen av engangsplanene kan relanseres. Edge-målet er aktivt og uoppfylt.
 
-Neste felt er `native_v3_m5_side_mean_fit216_20261128_001`, kun lukket
-kildeklargjøring etter `V3_M5_SIDE_MEAN_FIT216_DESIGN_20261128_001.json`.
+Neste felt er `native_v3_m5_side_mean_fit216_20261128_001`,
+SOURCE_QUALIFIED_PLAN_PENDING/remaining0, execution/training/optimizer=false,
+etter `V3_M5_SIDE_MEAN_FIT216_DESIGN_20261128_001.json`.
 Kvalifiser kun én egen fersk216stegs TRAIN-fit fra
 akseptert INITIALs fabrikkidentitet etter vedtatt enkeltkandidatdesign003.
 Tekniske CP1/CP2 brukes aldri som MAIN-initialisator. Ny kilde/eksakt plan,
 CLI-host-preflight, SOURCE-backup og egen admission kreves før fit. Ingen
 216stegsfit eller senere generalisering er ennå kjørt eller innrømmet.
+
+## Egen216-fit: kilde kvalifisert, ennå ikke kjørt
+
+Ny avgrenset eier `gx1/audit/native_future_state_m5_side_mean_fit216_v1.py`
+gjenbruker de kvalifiserte numeriske eierne.113eiere:110fra faktisk COLD + ny
+eier/to tester.108gamle ikke-guard-eiere er byte-uendret; guard/shell-tillegg
+reverseres byteeksakt tilf56f6d6fe.92fokuserte tester PASS i003.001/002 stoppet
+på manglende syntetiske kontekst-/hookfelt i testmodellen; bare testfixture ble
+rettet, produksjonskoden uendret. Originale feillogger/XML beholdes. Tidligere
+115+110+120beståtte kontroller gjenbrukes. AST/bash-syntaks/stale-CLI/diff PASS.
+
+Faktisk metadata/planbygger etter installasjon av fem forbuds-tellere før
+prosjektimport:0modeller/optimizer/PT-/NPZ-dekoding/CUDA-init. Eksakt samme egen
+INITIAL, fysisk input/normalisering, B96-recipe og20727-raders førstegangsskjema;
+kort87-raders take111, siste take96. Ingen ROOT/CLAIM/plan eller NN-admisjon.
+Source-qualification SHA
+`7949d394f40840911cfb1f9a62bbd2b7543438c1dd817f7dab7d03b9dbce3e97`.
+
+Fake-flow kontrollerer216sealed takes/81EVAL via faktiske registrerte tellere,
+full10 før FINAL-skårmappe og én terminalcheckpoint. Skjult RNG-mutasjon før
+scorercleanup og optimizer-mutasjon avviser sluttpublisering. Egen opprinnelig
+INITIAL og tekniske CPs kan hashes som bevis, men dekodes aldri til fit. Eksakt
+kanonisk CLI/plan, fersk host-preflight, fysisk SOURCE-backup og snapshot-først
+engangsadmisjon kreves etter kildefrys. Alle seks globale flagg er fortsatt false.
 
 ## Faktisk egen INITIAL
 
