@@ -36,12 +36,44 @@ arkiv-SHA `bc79ab2ac870c5f5c9e79c00208cd92c001d889f8573a8083ad594ec723734bd`.
 Sluttbindingen bekrefter113kilder og alle feilterminaler/tilstander/observasjoner/
 vedlikeholdsvitne mot manifestet. Ingen trent checkpoint finnes i arkivet.
 
-Neste steg er egen lukket002design og bare minste operative rettelse,
+Neste felt er `native_v3_m5_side_mean_fit216_20261128_002`, kun
+SOURCE_QUALIFIED_PLAN_PENDING/remaining0, execution/training/optimizer=false,
+kun kildeklargjøring autorisert. Design `V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_002.json`,
+SHA `c7dc30436c33ebe16d277e633b9f7cce107ab90d4e332d022aa2968e6ab08d55`. Bare minste operative rettelse,
 checkpoint etter216oppdateringer FØR EVAL, med full10-likhet før/etter lagring.
 Numerisk modell/loss/seed/skjema/referanser beholdes. En eventuell fersk plan002
 krever egen kilde/plan/hostpreflight/SOURCEbackup/snapshot-først-admisjon; gammel
 admisjon åpner ingenting. Gjeldende vedlikeholdsstatus må måles på nytt før NN.
 Ingen Windows-/service-/sikkerhetsvakt endres. Ingen ny NN er innrømmet nå.
+
+## Gjenoppretting002: kilde kvalifisert, ennå ingen ny NN
+
+Kvalifisert endring er bare keyword-only `pre_eval_checkpoint=None` og ett
+markert kall etter216OBS/før allocatorfrigjøring/EVAL i eksisterende fit-eier,
+pluss tynn002livssykluseier. DefaultNone bevarer001. Numeriske modell-/loss-/
+forward-/optimizer-/skåringseiere er uendret. Eksakt råbyte/AST-projeksjon av
+hook og guard/shell gir99f98f43c; øvrige110gamle eiere er byte-uendret.
+113gamle +3nye gir116kildeeiere.93fokuserte kontroller bestod første001kjøring,
+inkl.gamle16default-kontroller,17nye operative og60guardtilfeller. Tidligere
+115/110/120/76guardkontroller gjenbrukes. AST/bash/stale-CLI/diff PASS.
+
+Faktisk metadata/planbygger hadde fem forbuds-tellere installert før prosjekt-
+import:0modeller/optimizer/PT-/NPZ-dekoding/CUDA-init. Eksakte25tellere beholder
+297forwards/216oppdateringer/81EVAL/216OBS/0initializerloads-restores. Bare fire
+checkpointtellere øker1til2. Nytt PRE_EVAL216.pt/JSON og eagerfull10/625TRAIN/
+60NP/gradNone-likhetsbevis publiseres før observasjonsreplaykontroll og EVAL.
+Ferdig checkpoint/proof beholdes ved replaymismatch eller senere EVAL-feil;
+mutasjon i IO/RNG/modell/optimizer/buffere/modi/grad avvises før EVAL.
+
+Alle216OBS, hel stream og take-/RNG-grenser må treffe001 eksakt. Dette er
+observerbar deterministisk gjentakelse;001s tapte fulle modell/full10 gjenskapes
+ikke. Ingen ekstra INITIAL-/cold-NN er nødvendig: numerisk funksjon er uendret,
+kvalifisert publisher gjenbrukes og egen fabrikkstate6e9f/RNG343 kontrolleres
+ferskt før optimizer. Kvalifiserings-SHA
+`cefd521c968784633eb1b19770fb9a428fb448859af74e3f3617c26dc9a1f1b0`.
+Ingen002plan/ROOT/CLAIM eller NN-admisjon ble opprettet i kvalifiseringen.
+Neste: kildefrys, eksakt002plan/runtime/kanonisk fersk hostpreflight, egen fysisk
+SOURCE-backup og separat snapshot-først-admisjon. Alle seks globale flagg false.
 
 ## Egen216-fit: kvalifisert kilde brukt i forbrukt001
 

@@ -70,7 +70,7 @@ def compare_scores(initial,original,current):
     return {'actual_phase':'FINAL216','numeric_owner_phase':'PASS1','versus_own_INITIAL':first,'versus_original_same_budget_PASS1':matched,'M5_primary_improvement_witnesses':witnesses,'all5_TRAIN_verdict':current['review']['fixed_phase_comparison_verdict'],'numeric_owner_candidate_phase':current['review']['candidate_phase'],'numeric_owner_candidate_verdict':current['review']['candidate_TRAIN_comparison_verdict'],'equal_target_AUC':'NOT_IMPLEMENTED','later_generalization':'NOT_MEASURED','economic_edge':'UNKNOWN'}
 
 
-def physical(plan,binding,root,live):
+def physical(plan,binding,root,live,*,pre_eval_checkpoint=None):
     import torch
     from gx1.contracts.market_state_ta_integrated_model_v1 import build_native_future_state_model
     from gx1.audit.native_future_state_step_observer_v1 import NativeFutureStateStepObserver
@@ -84,7 +84,11 @@ def physical(plan,binding,root,live):
     try:
         for index,take_list in enumerate(plan['schedule']['cohort_takes']):
             require_outside(fresh,outside_state(model));take=o.np.asarray(take_list,o.np.int64);need(len(take)==plan['schedule']['logical_step_rows'][index],'M5_SIDE_MEAN_FIT216_ACTUAL_TAKE_ROWS');rng_before=core.state_sha(core.training_rng());record=core.future_cuda_step(model,optimizer,o.adapter.packet(context,take),plan,counts,index,observer=observer);record['skip_update']=False;record['issue_mix_binding']=o.issue_mix_step_binding(plan['schedule'],stream,index);steps.append(record);checks=require_outside(fresh,outside_state(model));rng_after=core.state_sha(core.training_rng());need(rng_after!=rng_before,'M5_SIDE_MEAN_FIT216_TRAIN_RNG_ADVANCE');boundaries.append({'logical_index':index,'rows':len(take),'outside_checks':checks,'RNG_before':rng_before,'RNG_after':rng_after,'issue_mix_binding':record['issue_mix_binding']})
-        need(len(steps)==len(observer.reports)==216 and observer._pending is None,'M5_SIDE_MEAN_FIT216_ALL_STEPS_OBSERVATIONS');counts['observer_records']=216;observations=o.development_publish(root,'OBSERVATIONS.json',{'actual_start':'INITIAL','actual_end':'FINAL216','reports':observer.reports,'all216_steps_all5TF':True,'new_diagnostic_forwards':0});train.release_phase_allocator_cache(model,optimizer,label='M5_SIDE_MEAN_FIT216_TRAIN_TO_EVAL');before_eval=outside_state(model);before_proof=train.checkpoint_proof(make(216));expected={'named_modes':before_eval['named_modes'],'nonpersistent_buffers_sha256':before_eval['nonpersistent_buffers_sha256'],'RNG_sha256':before_proof['rng_state'],'model_state_sha256':before_proof['model_state']};persistent_keys=set(model.state_dict());namespace=root/'FINAL216';namespace.mkdir(exist_ok=False);before_count=counts['model_forwards']
+        need(len(steps)==len(observer.reports)==216 and observer._pending is None,'M5_SIDE_MEAN_FIT216_ALL_STEPS_OBSERVATIONS');counts['observer_records']=216;observations=o.development_publish(root,'OBSERVATIONS.json',{'actual_start':'INITIAL','actual_end':'FINAL216','reports':observer.reports,'all216_steps_all5TF':True,'new_diagnostic_forwards':0});
+        # BEGIN GX1 M5 FIT216 PRE EVAL CHECKPOINT 20261128
+        if pre_eval_checkpoint is not None:pre_eval_checkpoint(model=model,optimizer=optimizer,make_checkpoint=make,counts=counts,step_boundaries=boundaries,observations=observations,stream_binding=stream_ref)
+        # END GX1 M5 FIT216 PRE EVAL CHECKPOINT 20261128
+        train.release_phase_allocator_cache(model,optimizer,label='M5_SIDE_MEAN_FIT216_TRAIN_TO_EVAL');before_eval=outside_state(model);before_proof=train.checkpoint_proof(make(216));expected={'named_modes':before_eval['named_modes'],'nonpersistent_buffers_sha256':before_eval['nonpersistent_buffers_sha256'],'RNG_sha256':before_proof['rng_state'],'model_state_sha256':before_proof['model_state']};persistent_keys=set(model.state_dict());namespace=root/'FINAL216';namespace.mkdir(exist_ok=False);before_count=counts['model_forwards']
         def eval_capture(*_):eval_checks.append(cold.initial_owner.forward_state_checks(model,expected,persistent_keys,check_model=counts['model_forwards']-before_count==81))
         hook=model.register_forward_hook(eval_capture)
         try:numeric_score=o.development_score(model,context,plan,namespace,'PASS1',counts)
