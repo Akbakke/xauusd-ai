@@ -5156,6 +5156,7 @@ _V3_FROZEN_BLOCK_ATTRIBUTION_SHELL_ADDITIONS = (('NATIVE_V3_FIXED_CONTINUATION=f
 
 
 def _native_v3_frozen_block_attribution_without_additions(current):
+    current=_native_v3_m5_side_mean_initial_without_additions(current)
     current=_native_v3_m5_shared_objective_gradient_without_additions(current)
     require = _native_v3_development_require; current = dict(current)
     name = 'gx1/contracts/gx1_capped_execution_v1.py'
@@ -5648,6 +5649,187 @@ def _main() -> int:
         return 75
     return 0
 
+
+# BEGIN GX1 V3 M5 SIDE MEAN INITIAL GUARDS 20261128 001
+_V3_M5_SIDE_MEAN_INITIAL_PARENT = 'f465f445d3c08d58d4be4ba499f05de4662dc4c8'
+_V3_M5_SIDE_MEAN_INITIAL_NAME = 'NATIVE_V3_M5_SIDE_MEAN_INITIAL_20261128_001'
+_V3_M5_SIDE_MEAN_INITIAL_STAGE = _V3_M5_SIDE_MEAN_INITIAL_NAME.lower()
+_V3_M5_SIDE_MEAN_INITIAL_PROFILE = 'gx1_v3_m5_side_mean_initial_trainer20g_v1'
+_V3_M5_SIDE_MEAN_INITIAL_DESIGN_SHA256 = 'cfe2c0b4a5b424a5b1e8eb3aa5f23ee1556b1850d354eb6cee0de05eef9264c4'
+_V3_M5_SIDE_MEAN_INITIAL_SHELL_ADDITIONS = (('NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT=false\nNATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_PLAN_SHA256=\n', 'before', 'NATIVE_V3_M5_SIDE_MEAN_INITIAL=false\nNATIVE_V3_M5_SIDE_MEAN_INITIAL_PLAN_SHA256=\n'), ('# BEGIN GX1 V3 M5 SHARED OBJECTIVE GRADIENT ROUTE 20261128 001\nmatches_bound_native_v3_m5_shared_objective_gradient() {\n  if [[ $# -eq 6 ]]; then\n    [[ "$6" == --preflight ]] || return 1\n    set -- "${@:1:5}"\n  fi\n  [[ $# -eq 5 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_m5_shared_objective_gradient_v1 \\\n    && "$4" == --v3-m5-shared-objective-gradient-plan-sha256 && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_20261128_001.json"\n  [[ -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$5" ]]\n}\nconfigure_native_v3_m5_shared_objective_gradient() {\n  matches_bound_native_v3_m5_shared_objective_gradient "$@" || { echo \'FATAL: exact V3 M5 shared objective gradient CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: V3 M5 shared objective gradient requires canonical trainer containment\' >&2; exit 75;\n  }\n  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_20261128_001"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: V3 M5 shared objective gradient output must be fresh and canonical\' >&2; exit 75;\n  }\n  NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT=true\n  NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_PLAN_SHA256="$5"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=1800\n  TRAINER_MODEL_MAX_WALL_SECONDS=1770\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 V3 M5 SHARED OBJECTIVE GRADIENT ROUTE 20261128 001\n\n', 'before', '# BEGIN GX1 V3 M5 SIDE MEAN INITIAL ROUTE 20261128 001\nmatches_bound_native_v3_m5_side_mean_initial() {\n  if [[ $# -eq 6 ]]; then\n    [[ "$6" == --preflight ]] || return 1\n    set -- "${@:1:5}"\n  fi\n  [[ $# -eq 5 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_m5_side_mean_initial_v1 \\\n    && "$4" == --v3-m5-side-mean-initial-plan-sha256 && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_SIDE_MEAN_INITIAL_20261128_001.json"\n  [[ -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$5" ]]\n}\nconfigure_native_v3_m5_side_mean_initial() {\n  matches_bound_native_v3_m5_side_mean_initial "$@" || { echo \'FATAL: exact V3 M5 side mean INITIAL CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: V3 M5 side mean INITIAL requires canonical trainer containment\' >&2; exit 75;\n  }\n  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_INITIAL_20261128_001"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: V3 M5 side mean INITIAL output must be fresh and canonical\' >&2; exit 75;\n  }\n  NATIVE_V3_M5_SIDE_MEAN_INITIAL=true\n  NATIVE_V3_M5_SIDE_MEAN_INITIAL_PLAN_SHA256="$5"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=3600\n  TRAINER_MODEL_MAX_WALL_SECONDS=3570\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 V3 M5 SIDE MEAN INITIAL ROUTE 20261128 001\n\n'), ('# BEGIN GX1 V3 M5 SHARED OBJECTIVE GRADIENT DISPATCH 20261128 001\n  local m5_shared_objective_gradient_arg\n  for m5_shared_objective_gradient_arg in "$@"; do\n    case "$m5_shared_objective_gradient_arg" in\n      --v3-m5-shared-objective-gradient-plan-sha256|--v3-m5-shared-objective-gradient-plan-sha256=*) configure_native_v3_m5_shared_objective_gradient "$@"; return ;;\n    esac\n  done\n# END GX1 V3 M5 SHARED OBJECTIVE GRADIENT DISPATCH 20261128 001\n', 'before', '# BEGIN GX1 V3 M5 SIDE MEAN INITIAL DISPATCH 20261128 001\n  local m5_side_mean_initial_arg\n  for m5_side_mean_initial_arg in "$@"; do\n    case "$m5_side_mean_initial_arg" in\n      --v3-m5-side-mean-initial-plan-sha256|--v3-m5-side-mean-initial-plan-sha256=*) configure_native_v3_m5_side_mean_initial "$@"; return ;;\n    esac\n  done\n# END GX1 V3 M5 SIDE MEAN INITIAL DISPATCH 20261128 001\n'), ('  --setenv=GX1_NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT="$NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT" \\\n  --setenv=GX1_NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_PLAN_SHA256="$NATIVE_V3_M5_SHARED_OBJECTIVE_GRADIENT_PLAN_SHA256" \\\n', 'before', '  --setenv=GX1_NATIVE_V3_M5_SIDE_MEAN_INITIAL="$NATIVE_V3_M5_SIDE_MEAN_INITIAL" \\\n  --setenv=GX1_NATIVE_V3_M5_SIDE_MEAN_INITIAL_PLAN_SHA256="$NATIVE_V3_M5_SIDE_MEAN_INITIAL_PLAN_SHA256" \\\n'))
+
+
+def _native_v3_m5_side_mean_initial_without_additions(current):
+    require = _native_v3_development_require; current = dict(current)
+    name = 'gx1/contracts/gx1_capped_execution_v1.py'
+    begin = '# BEGIN GX1 V3 M5 SIDE MEAN INITIAL GUARDS 20261128 001\n'
+    end = '# END GX1 V3 M5 SIDE MEAN INITIAL GUARDS 20261128 001\n\n'
+    text = current[name]; require(text.count(begin) == text.count(end) == 1, 'ONE_M5_SIDE_MEAN_INITIAL_BLOCK')
+    first, tail = text.split(begin); _, last = tail.split(end); text = first + last
+    hook = '    current=_native_v3_m5_side_mean_initial_without_additions(current)\n'
+    require(text.count(hook) == 1, 'ONE_M5_SIDE_MEAN_INITIAL_BRIDGE_HOOK'); current[name] = text.replace(hook, '', 1)
+    shell = current['scripts/gx1_capped_run.sh']
+    for anchor, position, fragment in _V3_M5_SIDE_MEAN_INITIAL_SHELL_ADDITIONS:
+        require(position == 'before' and shell.count(fragment + anchor) == 1 and shell.count(fragment) == 1,
+                'EXACT_M5_SIDE_MEAN_INITIAL_SHELL_ADDITION')
+        shell = shell.replace(fragment + anchor, anchor, 1)
+    current['scripts/gx1_capped_run.sh'] = shell
+    return current
+
+
+def _native_v3_m5_side_mean_initial_source_reference():
+    evidence = Path('/home/andre2/GX1_RUNS')/'GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001'
+    binding = {'path': str(evidence / 'V3_M5_PRIMARY_SIDE_MEAN_SOURCE_QUALIFICATION_20261128_001.json'),
+               'sha256': '63618c171cdfa0869887cfeb9210a8e63a6335ee18bb98b0063fc1970f0e5683'}
+    return binding, _native_v3_development_read(binding['path'], binding['sha256'])
+
+
+def native_v3_m5_side_mean_initial_guard_source_bridge(producer_hashes, *, producer_commit=_V3_M5_SIDE_MEAN_INITIAL_PARENT):
+    import hashlib, subprocess
+    require = _native_v3_development_require; repo = Path(__file__).resolve().parents[2]
+    require(producer_commit == _V3_M5_SIDE_MEAN_INITIAL_PARENT, 'M5_SIDE_MEAN_INITIAL_BRIDGE_PARENT')
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    before = {n: subprocess.check_output(['git', 'show', producer_commit + ':' + n], cwd=repo).decode() for n in names}
+    original = {n: hashlib.sha256(v.encode()).hexdigest() for n, v in before.items()}
+    require(producer_hashes == original, 'M5_SIDE_MEAN_INITIAL_BRIDGE_PRODUCER_HASHES')
+    current = {n: (repo / n).read_text() for n in names}
+    require(_native_v3_m5_side_mean_initial_without_additions(current) == before, 'M5_SIDE_MEAN_INITIAL_OLD_GUARDS_BYTE_EXACT')
+    binding, source = _native_v3_m5_side_mean_initial_source_reference(); owners = source['source_owners']; proof = {}
+    require(type(owners) is dict and len(owners) == 104 and set(names) <= set(owners), 'M5_SIDE_MEAN_INITIAL_AUTHENTIC_104_SOURCE_OWNERS')
+    for name, digest in owners.items():
+        path = repo / name; old = subprocess.check_output(['git', 'show', producer_commit + ':' + name], cwd=repo)
+        require(hashlib.sha256(old).hexdigest() == digest and path.is_file() and not path.is_symlink() and path.resolve() == path,
+                'M5_SIDE_MEAN_INITIAL_SOURCE_REFERENCE_IDENTITY')
+        require(name in names or path.read_bytes() == old, 'M5_SIDE_MEAN_INITIAL_OLD_NON_GUARD_SOURCE_BYTE_UNCHANGED'); proof[name] = digest
+    return {'producer_commit': producer_commit, 'checked_guard_owners': 2, 'old_guard_routes_preserved': True,
+        'old_numeric_resource_environment_function_unchanged': True, 'source_reference_qualification': binding,
+        'old_104_source_owners_byte_unchanged': proof, 'new_INITIAL_requires_exact_admission': True,
+        'owners': {n: {'original_sha256': original[n], 'current_sha256': hashlib.sha256(current[n].encode()).hexdigest()} for n in names}}
+
+
+def _native_v3_m5_side_mean_initial_execution():
+    return {'class':'trainer','device':'cuda:0','memory':'20G','swap':'512M','tasks_max':128,'numerical_threads':8,
+        'cpu_affinity':list(range(19)),'outer_seconds':3600,'internal_seconds':3570,'kill_after_seconds':10,
+        'cuda_peak_reserved_bytes_max':12884901888,'GPU_power_limit_W':250,'GPU_power_draw_stop_W':250,
+        'GPU_core_stop_C':75,'GPU_memory_stop_C':80,'host_CPU_stop_C':80,'host_CPU_package_stop_W':125,
+        'host_min_available_bytes':8589934592,'host_min_commit_headroom_bytes':8589934592,'watchdog_interval_seconds':1}
+
+
+def _native_v3_m5_side_mean_initial_bound_plan(plan_sha256):
+    import hashlib, json, subprocess
+    require = _native_v3_development_require; repo = Path(__file__).resolve().parents[2]
+    def same(a,b):return json.dumps(a,sort_keys=True,separators=(',',':'),allow_nan=False)==json.dumps(b,sort_keys=True,separators=(',',':'),allow_nan=False)
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'M5_SIDE_MEAN_INITIAL_PLAN_SHA')
+    args=['--v3-m5-side-mean-initial-plan-sha256',plan_sha256];preflight=sys.argv[-1:]==['--preflight']
+    if preflight:args+=['--preflight']
+    require(Path.cwd().resolve()==repo and Path(sys.argv[0]).resolve()==repo/'gx1/audit/native_future_state_m5_side_mean_initial_v1.py'
+        and Path(sys.executable).absolute()==repo/'.venv/bin/python' and sys.argv[1:]==args,'M5_SIDE_MEAN_INITIAL_EXACT_ARGV')
+    path=repo/'configs/research'/(_V3_M5_SIDE_MEAN_INITIAL_NAME+'.json');plan=_native_v3_development_read(path,plan_sha256)
+    output=Path('/home/andre2/GX1_RUNS')/_V3_M5_SIDE_MEAN_INITIAL_NAME
+    require(plan.get('schema_version')=='gx1_native_v3_m5_side_mean_initial_plan_v1' and plan.get('stage')==_V3_M5_SIDE_MEAN_INITIAL_STAGE
+        and plan.get('output_root')==str(output),'M5_SIDE_MEAN_INITIAL_PLAN_IDENTITY')
+    require(not output.exists() and not output.is_symlink() and output.parent.is_dir() and not output.parent.is_symlink()
+        and output.parent.resolve()==output.parent,'M5_SIDE_MEAN_INITIAL_FRESH_OUTPUT')
+    require(plan.get('source_commit')==subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip(),'M5_SIDE_MEAN_INITIAL_SOURCE_COMMIT')
+    require(same(plan.get('execution'),_native_v3_m5_side_mean_initial_execution())
+        and plan.get('execution_profile')==_V3_M5_SIDE_MEAN_INITIAL_PROFILE,'M5_SIDE_MEAN_INITIAL_EXACT_EXECUTION')
+    evidence=Path('/home/andre2/GX1_RUNS')/'GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001'
+    design_ref={'path':str(evidence/'V3_M5_SIDE_MEAN_INITIAL_DESIGN_20261128_001.json'),'sha256':_V3_M5_SIDE_MEAN_INITIAL_DESIGN_SHA256}
+    require(plan.get('design')==design_ref,'M5_SIDE_MEAN_INITIAL_EXACT_DESIGN');design=_native_v3_development_read(design_ref['path'],design_ref['sha256'])
+    require(design.get('experiment_id')==_V3_M5_SIDE_MEAN_INITIAL_NAME and design.get('stage')==_V3_M5_SIDE_MEAN_INITIAL_STAGE
+        and design.get('execution_owner')=={'module':'gx1.audit.native_future_state_m5_side_mean_initial_v1','CLI':['--v3-m5-side-mean-initial-plan-sha256','EXACT_PLAN_SHA256']},'M5_SIDE_MEAN_INITIAL_DESIGN_IDENTITY')
+    numbers={'full_TRAIN_rows':354550,'cohort_rows':20727,'batch_rows':256,'full_TRAIN_forwards':1385,'cohort_extra_forwards':0,
+        'model_forwards':1385,'optimizer_constructions':0,'optimizer_steps':0,'backward_calls':0,'autograd_calls':0,
+        'existing_checkpoint_loads':0,'model_restores':0,'own_INITIAL_checkpoint_writes':1,'logit_archive_writes':2,
+        'new_normalization_fits':0,'new_prior_fits':0,'genuine_families':8,'seed':20260911}
+    scope=design.get('scope',{})
+    require(same(plan.get('scope'),scope) and all(type(scope.get(k))is int and scope[k]==v for k,v in numbers.items())
+        and scope.get('timeframes')==['M5','M15','H1','H4','D1'] and scope.get('years')==[2021,2022,2023,2024,2025]
+        and scope.get('D1_macro_preserved')is True and scope.get('EVAL_only')is True and scope.get('no_grad')is True
+        and scope.get('TEST')=='SEALED' and 'backbone_gradient_policy'in scope and scope['backbone_gradient_policy']is None,'M5_SIDE_MEAN_INITIAL_EXACT_SCOPE')
+    source_ref,qualified=_native_v3_m5_side_mean_initial_source_reference()
+    candidate_design={'path':str(evidence/'V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json'),'sha256':'d02836f9580baeed534db7a866a0a8e6c0c2f8bf7d448b2a7c48d036c696413b'}
+    original_ref={'path':str(repo/'configs/research/NATIVE_ALL_TF_PROVIDER_HLC_V3_DIRECTION_ISSUE_MIX_20261128_001_FIT.json'),'sha256':'25ca4cc9d780f5d16376a765ec58f6d84c58a1f16f55d48033d11168fda2d4a8'}
+    require(plan.get('source_qualification')==plan.get('source_reference_qualification')==design.get('candidate_source_qualification')==source_ref
+        and design.get('candidate_design')==candidate_design and design.get('original_plan')==plan.get('original_producer_plan')==original_ref,'M5_SIDE_MEAN_INITIAL_QUALIFIED_REFS')
+    meta=plan.get('metadata',{});require(type(meta)is dict and set(meta)=={'candidate_design','original_plan','runtime'}
+        and meta['candidate_design']==candidate_design and meta['original_plan']==original_ref,'M5_SIDE_MEAN_INITIAL_THIN_METADATA')
+    original_producer=_native_v3_development_read(original_ref['path'],original_ref['sha256']);original=original_producer['metadata']['original'];physical=dict(original['metadata']);physical['runtime']=meta['runtime']
+    require(same(plan.get('physical_metadata'),physical) and meta['runtime'].get('source_commit')==plan['source_commit'],'M5_SIDE_MEAN_INITIAL_PHYSICAL_METADATA')
+    fields={'model_contract':'candidate_model_contract','training_objective_contract':'candidate_training_objective_contract',
+        'legacy_prior_and_score_objective_contract':'legacy_prior_and_score_objective_contract','physical_input_identity':'candidate_physical_input_identity','training_recipe':'training_recipe'}
+    require(all(same(plan.get(k),qualified[v])for k,v in fields.items()) and plan.get('training_objective')=='M5_side_mean'
+        and plan.get('initial_reference','MISSING')is None and plan.get('backbone_gradient_policy','MISSING')is None
+        and same(plan.get('legacy_model_contract'),original['model_contract']) and same(plan.get('legacy_initial_reference'),original['initial_reference'])
+        and same(plan.get('selection'),original['selection']) and plan.get('schedule',{}).get('contract_sha256')==qualified['first_pass_schedule_sha256'],
+        'M5_SIDE_MEAN_INITIAL_CANDIDATE_NOT_LEGACY_INITIALIZER')
+    recipe={'seed':20260911,'batch_rows':256,'batches':1385,'last_rows':246,'rows':354550,'shuffle':False,'drop_last':False,'backbone_gradient_policy':None,'no_optimization':True}
+    require(same(plan.get('recipe'),recipe)and same(design.get('recipe'),recipe),'M5_SIDE_MEAN_INITIAL_EXACT_FORWARD_RECIPE')
+    limits={'autograd_calls':0,'backbone_forwards':1385,'backward_calls':0,'checkpoint_loads':0,'checkpoint_prepublication_loads':1,'checkpoint_readbacks':1,
+        'checkpoint_receipt_writes':1,'checkpoint_writes':1,'diagnostic_skips':0,'feature_cache_payload_loads':1,'logit_archive_readbacks':2,'logit_archive_writes':2,
+        'model_constructions':1,'model_forwards':1385,'model_restores':0,'normalization_fits':0,'optimizer_constructions':0,'optimizer_steps':0,'prior_fits':0,
+        'readout_forwards':1385,'skipped_batches':0,'target_archive_loads':1,'truth_fields_decoded':14,'full_TRAIN_rows_forwarded':354550,'cohort_rows_gathered':20727,'CONTROL_VAL_TEST_rows':0}
+    require(same(plan.get('limits'),limits)and same(design.get('limits'),limits),'M5_SIDE_MEAN_INITIAL_EXACT_FORWARD_ONLY_COUNTS')
+    inputs=plan.get('inputs');require(type(inputs)is dict and all(inputs.get(k)==v for k,v in original['inputs'].items())
+        and all(k in original['inputs']or k.startswith('m5_side_mean_initial_')for k in inputs),'M5_SIDE_MEAN_INITIAL_ORIGINAL_INPUTS')
+    require(inputs.get('m5_side_mean_initial_design')==design_ref,'M5_SIDE_MEAN_INITIAL_DESIGN_INPUT')
+    for key,binding in design.items():
+        if type(binding)is dict and set(binding)=={'path','sha256'}:require(inputs.get('m5_side_mean_initial_'+key)==binding,'M5_SIDE_MEAN_INITIAL_DESIGN_INPUT_REFS')
+    owners=plan.get('source_owners');new={'gx1/audit/native_future_state_m5_side_mean_initial_v1.py','tests/test_native_m5_side_mean_initial_v1.py','tests/test_native_m5_side_mean_initial_guard_v1.py'};guards={'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh'}
+    require(type(owners)is dict and set(owners)==set(qualified['source_owners'])|new and len(owners)==107,'M5_SIDE_MEAN_INITIAL_EXACT_107_SOURCE_OWNERS')
+    for owner,digest in owners.items():
+        p=repo/owner;require(type(owner)is str and not Path(owner).is_absolute()and '..'not in Path(owner).parts and p.is_file()and not p.is_symlink()
+            and p.resolve()==p and type(digest)is str and re.fullmatch('[0-9a-f]{64}',digest)is not None and hashlib.sha256(p.read_bytes()).hexdigest()==digest,'M5_SIDE_MEAN_INITIAL_SOURCE_SHA')
+        if owner not in new|guards:require(digest==qualified['source_owners'][owner],'M5_SIDE_MEAN_INITIAL_OLD_NUMERICAL_SOURCES_UNCHANGED')
+    bridge=plan.get('guard_source_bridge',{});hashes={n:v['original_sha256']for n,v in bridge.get('owners',{}).items()}
+    require(bridge==native_v3_m5_side_mean_initial_guard_source_bridge(hashes,producer_commit=bridge.get('producer_commit')),'M5_SIDE_MEAN_INITIAL_STRICT_ADDITIVE_BRIDGE')
+    policy_path=repo/'NEXT_RUN_POLICY.json';policy=_native_v3_development_read(policy_path);flags=('training_enabled','native_training_enabled','native_launch_authorized','full_epoch_training_allowed','full_val_allowed','exit_training_and_evaluation_this_wave')
+    require(all(policy.get(k)is False for k in flags),'M5_SIDE_MEAN_INITIAL_ALL_SIX_GLOBAL_FLAGS_FALSE')
+    for name,prior in policy.items():
+        if name.startswith('native_')and name!=_V3_M5_SIDE_MEAN_INITIAL_STAGE and type(prior)is dict:
+            require(all(k not in prior or prior[k]is False for k in('execution_authorized','training_authorized','optimizer_authorized','relaunch_allowed'))
+                and('remaining_invocations'not in prior or type(prior['remaining_invocations'])is int and prior['remaining_invocations']==0),'M5_SIDE_MEAN_INITIAL_OLD_NATIVE_ROUTES_CLOSED')
+            grouped=prior.get('lane_gates',prior.get('phase_gates',{}));require(type(grouped)is dict,'M5_SIDE_MEAN_INITIAL_TYPED_OLD_LANES')
+            for value in list(grouped.values())+([prior['aggregation_completion']]if'aggregation_completion'in prior else[]):
+                require(type(value)is dict and type(value.get('remaining_invocations'))is int and value['remaining_invocations']==0
+                    and all(value.get(k)is False for k in('execution_authorized','training_authorized','relaunch_allowed')),'M5_SIDE_MEAN_INITIAL_OLD_LANES_CLOSED')
+    parent=policy.get('native_v3_m5_primary_side_mean_20261128_001',{})
+    require(parent.get('design')==candidate_design and parent.get('source_qualification')==source_ref and parent.get('initial_plan_preparation_authorized')is True,'M5_SIDE_MEAN_INITIAL_QUALIFIED_PARENT')
+    backup_ref=design.get('candidate_source_backup');require(type(backup_ref)is dict and set(backup_ref)=={'path','sha256'}and parent.get('source_backup')==backup_ref,'M5_SIDE_MEAN_INITIAL_SOURCE_BACKUP_REF')
+    backup=_native_v3_development_read(backup_ref['path'],backup_ref['sha256']);require(all(backup.get(k)is True for k in('F_FULLFSYNC','separate_mac_disk','independent_member_readback'))
+        and backup.get('candidate_checkpoint_produced')is False and backup.get('manifest',{}).get('sha256')==backup.get('manifest_sha256'),'M5_SIDE_MEAN_INITIAL_VERIFIED_SOURCE_BACKUP')
+    manifest=_native_v3_development_read(backup['manifest']['path'],backup['manifest']['sha256']);members={(v['path'],v['sha256'])for v in manifest['files']}
+    coverage=[source_ref,candidate_design,*[{'path':str(repo/n),'sha256':d}for n,d in qualified['source_owners'].items()],qualified['tests']['xml'],qualified['tests']['log']]
+    require(all((v['path'],v['sha256'])in members for v in coverage),'M5_SIDE_MEAN_INITIAL_104_SOURCE_BACKUP_COVERAGE')
+    gate={'status':'PREPARED_CLOSED_NOT_ADMITTED'if preflight else'ADMITTED_EXACT_V3_M5_SIDE_MEAN_INITIAL','plan':{'path':str(path),'sha256':plan_sha256},
+        'execution_authorized':not preflight,'remaining_invocations':int(not preflight),'relaunch_allowed':False,'training_authorized':False,'optimizer_authorized':False,'test_authorized':False,'spending_authorized':False}
+    own=policy.get(_V3_M5_SIDE_MEAN_INITIAL_STAGE,{})
+    require(own.get('design')==design_ref and own.get('source_preparation_authorized')is True and type(own.get('remaining_invocations'))is int
+        and all(type(own.get(k))is bool for k in('execution_authorized','training_authorized','optimizer_authorized','test_authorized','spending_authorized','relaunch_allowed'))
+        and all(own.get(k)==v for k,v in gate.items()),'M5_SIDE_MEAN_INITIAL_EXACT_FORWARD_ONLY_GATE')
+    if not preflight:
+        snapshot=evidence/'V3_M5_SIDE_MEAN_INITIAL_ADMITTED_POLICY_20261128_001.json'
+        require(_native_v3_development_read(snapshot,hashlib.sha256(policy_path.read_bytes()).hexdigest())==policy,'M5_SIDE_MEAN_INITIAL_EXACT_POLICY_SNAPSHOT')
+    return {'plan':{'path':str(path),'sha256':plan_sha256},'output_root':str(output),'preflight':preflight,'execution':plan['execution']}
+
+
+def _native_v3_m5_side_mean_initial_environment(plan_sha256):
+    require=_native_v3_development_require;prefix='GX1_NATIVE_V3_M5_SIDE_MEAN_INITIAL'
+    expected={prefix:'true',prefix+'_PLAN_SHA256':plan_sha256,'GX1_POWER_BENCHMARK_SCOPE_JSON':'','GX1_POWER_BENCHMARK_SCOPE_SHA256':''}
+    require(all(not k.startswith(prefix)or k in expected for k in os.environ),'UNKNOWN_M5_SIDE_MEAN_INITIAL_ENV')
+    require(all(v in('false','')for k,v in os.environ.items()if k.startswith('GX1_NATIVE_')and not k.startswith(prefix)),'M5_SIDE_MEAN_INITIAL_MIXED_LEGACY_ENV')
+    fields={'MAX_WALL_SECONDS':3600,'MODEL_MAX_WALL_SECONDS':3570,'ATTENDED_STAGE_REQUIRED':'false','GPU_INDEX':0,'GPU_MAX_POWER_LIMIT_W':250,'GPU_MAX_POWER_DRAW_W':250,
+        'GPU_MAX_CORE_TEMP_C':75,'GPU_MAX_MEMORY_TEMP_C':80,'GPU_MAX_MEMORY_USED_MIB':12288,'GPU_MONITOR_INTERVAL_SECONDS':1,'CPU_MAX_TEMP_C':80,'CPU_MAX_PACKAGE_POWER_W':125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES':8589934592,'HOST_MIN_COMMIT_HEADROOM_BYTES':8589934592}
+    expected.update({'GX1_TRAINER_'+k:str(v)for k,v in fields.items()});require(all(os.environ.get(k)==v for k,v in expected.items()),'M5_SIDE_MEAN_INITIAL_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_native_v3_m5_side_mean_initial_execution(*,plan_sha256):
+    bound=_native_v3_m5_side_mean_initial_bound_plan(plan_sha256);proof=_native_v3_m5_side_mean_initial_environment(plan_sha256)
+    return {**proof,**bound,'kind':'provider_hlc_v3_m5_side_mean_initial','resource_proof_only':True,'training_authority_granted':False,'optimizer_authority_granted':False}
+
+# END GX1 V3 M5 SIDE MEAN INITIAL GUARDS 20261128 001
 
 if __name__ == "__main__":
     raise SystemExit(_main())

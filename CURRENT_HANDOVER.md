@@ -14,20 +14,56 @@
 
 ## Gjeldende status og neste arbeid
 
-`native_v3_m5_primary_side_mean_20261128_001` er
-SOURCE_QUALIFIED_INITIAL_PLAN_PENDING. Kun INITIAL-planlegging er åpnet;
-execution_authorized=false, training_authorized=false, remaining_invocations=0,
-relaunch_allowed=false. Alle seks globale flagg er false. Edge-målet er aktivt
-og uoppfylt. Ingen ny modellkjøring mot markedsdata, INITIAL, optimizer-replay
-eller fit er innrømmet. Siste faktiske NN-jobb er den fullførte, forbrukte
-`native_v3_m5_shared_objective_gradient_20261128_001` (6forwards/60autograd/0updates).
-Ingen NN-jobb kjører. Originale planer, kvitteringer og checkpoints er uendret.
+Nyeste felt er `native_v3_m5_side_mean_initial_20261128_001`:
+SOURCE_QUALIFIED_PLAN_PENDING, execution/training/optimizer=false,
+remaining_invocations=0/relaunch=false. Alle seks globale flagg er false.
+Forelderen `native_v3_m5_primary_side_mean_20261128_001` har kvalifisert
+M5-side-mean-kode; egne INITIAL/cold/fit-bevis finnes ennå ikke. Edge er uoppfylt.
+Siste faktiske NN-jobb er fortsatt forbrukt shared-objective-gradient001;
+ingen ny NN-root/CLAIM er opprettet ved kildefrysing. ROOT/TERMINAL og prosess
+avgjør eventuell senere kjørestatus; NEXT_RUN_POLICY er eneste arbeidsstatus.
 
-Neste: bygg egen eksakt fresh INITIAL-plan for den nye modell-/inputidentiteten,
-med eksisterende whole-TRAIN-/kohort-/cache-/skåringseiere. Ingen omstart av gammel
-INITIAL eller renaming av gammelt bevis. Før ny NN kreves fryst kildecommit,
-egen plan/tellere/runtime, CLI-/host-preflight, fysisk SOURCE-backup og egen
-snapshot-først engangsadmisjon. Alle trening-/TEST-/ordre-/spendingporter består.
+Neste: fryst107kilders commit, eksakt ny plan/runtime, faktisk CLI-/host-
+preflight og fysisk SOURCE-backup før egen snapshot-først engangsadmisjon.
+Kun INITIAL-forwards og egen uoppdatert modellsnapshot kan innrømmes her;
+ingen optimizer, ny fit eller automatisk neste NN. Gamle planer relanseres ikke.
+
+INITIAL-design `V3_M5_SIDE_MEAN_INITIAL_DESIGN_20261128_001.json`, SHA
+`cfe2c0b4a5b424a5b1e8eb3aa5f23ee1556b1850d354eb6cee0de05eef9264c4`,
+låser1385faktiske EVAL/no_grad/equal-TF-forwards, batch256/siste246, alle354550
+TRAIN-rader.20727kohortrader hentes fra samme faktiske F32-capture ved eksakt
+V3 searchsorted(full_context.positions,selected_positions), tids-/kilde-/rang-
+hasher og frossent medlemskap. Ingen81ekstraforwards eller målbasert utvalg.
+Full og kohort skåres av uendrede legacy-prior-/proper-/review-eiere med begge
+vektinger og alle25TF×målår. Ny faktisk modellidentitet merkes separat.
+
+Én fersk kandidat bygges, ingen gamle parametercheckpoints lastes. Kun tre
+identitetsbuffere erstattes i en separat state-dict-visning; hash må være lik
+autentisk gammel INITIAL og fullRNG identisk. Kandidatens egen fullmodellhash
+lagres separat. Ingen modellmutasjon eller ekstra modellkonstruksjon for denne
+kontrollen. Egen INITIAL.pt+JSON skrives før forward med weights_only trygg
+prepublication-/diskreadback og fullstate/RNG-proof; optimizer=None/updates0.
+To F32-logitarkiver publiseres og leses tilbake. Alle26tellere er låst;
+14V3-targetarrays dekodes én gang, ikke16 (sertifikat er JSON-metadata).
+
+Hverforward kontrollerer625EVAL-modi,fullRNG,60ikke-persistente buffere oggradNone.
+Fullmodellhash kontrolleres før/etter og ved sisteforward før gammel scorers
+mode/RNG-cleanup; ingen1385fulle modellhashinger. Full egen state etter cleanup
+kreves; ingen parameter-/optimizerreload kan skjule endring. Eksisterende
+20G/512M/GPU12GiB/CPU-/temperatur-/effekt-/hostvakter og INITIAL3600/3570s består.
+
+107eiere = kvalifiserte104 + ny INITIAL-eier og to tester. Alle102gamle ikke-
+guard-eiere er byte-uendret; guard/shell-tillegg reverseres byteeksakt tilf465f445d.
+110nye fokuserte CPU-kontroller PASS; tidligere115 gjenbrukes uten ny kjøring.
+Første nye pakke stoppet på korrekt avdekket produksjonsfeil: gammel gradient-
+CLI stod i ny matcher/dispatch. Bare disse nye fragmentene og bridgekopiene
+ble rettet; gamle ruter/strenge krav er uendret. Feilkvittering001 beholdes,
+ny110PASS er002. AST/bash-n/diff/stale-CLI-kontroller PASS.
+Fersk reell metadata-/planbuilderkontroll inkl.prosjektimport: null modeller,
+optimizer, PT-/NPZ-dekoding og CUDA-init;107kilder/26tellere/SEG-oppsett/ny modell-
+identitet/fysisk binding/all6false verifisert. Runtime/fysiske metadata/modell-
+kontrakt er eksakte innebygde typer, ikke TorchVersion-subklasser.
+Dette er kildekvalifisering, ikke actual INITIAL eller læringsgevinst.
 
 ## Implementert og kontrollert denne bølgen
 
@@ -198,6 +234,8 @@ generalisering må måles som utfall, ikke antas bevist før første fit.
 E = /home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001.
 Policy binder eksakte SHA og originalkvitteringer.
 
+- V3_M5_SIDE_MEAN_INITIAL_SOURCE_QUALIFICATION_20261128_001.json:
+ 107eiere/110nye tester/0metadata-modeller eller payload; INITIAL ennå ikke kjørt.
 - V3_M5_PRIMARY_SIDE_MEAN_SOURCE_QUALIFICATION_20261128_001.json:
  104eiere/115fokuserte tester/ferske metadata/0payload-model-CUDA/ny identitet.
 - V3_M5_PRIMARY_SIDE_MEAN_SOURCE_BACKUP/SOURCE_BINDING_20261128_001.json:
