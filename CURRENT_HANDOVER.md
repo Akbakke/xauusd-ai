@@ -21,7 +21,7 @@ og råreview, FINAL-backup og sluttbinding er verifisert i policy før videre NN
 Edge-målet er aktivt og uoppfylt. Denne INITIAL har null vektoppdateringer.
 
 Neste felt er `native_v3_m5_side_mean_cold_qualification_20261128_001`, kun
-CLOSED_SOURCE_PREPARATION_ONLY/remaining0, execution/training/optimizer=false.
+SOURCE_QUALIFIED_REFERENCE_PLAN_PENDING/remaining0, execution/training/optimizer=false.
 Design `V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json`, SHA
 `1b10885407e98ea07f639c50524997b894d4cc0bdb6cdb0b319dbbfeb8bee714`.
 Etter verifisert INITIAL-FINAL-backup: gjenbruk step-/checkpoint-/observer-/
@@ -103,6 +103,31 @@ metodebevis,107kilder og lukket neste cold-design. Arkiv-SHA
 `1b5c3542dd92566c26e27f97409b9cf6093b940c60b809864dd4c3bdad65c80b`.
 Sluttbindingen kontrollerte alle filer/kilder mot manifestet; etterfølgende
 policy-/overleveringsbinding beholdes i Git uten selvrefererende arkivhash.
+
+## Kald replay: kilde kvalifisert, ennå ikke kjørt
+
+Ny eier `gx1/audit/native_future_state_m5_side_mean_cold_v1.py`, kun egen R1/C2.
+110kildeeiere:107fra akseptert INITIAL + denne eieren og to tester. Alle105
+ikke-guard-eiere er byte-uendret; guard/shell-tillegg reverseres byteeksakt til
+ca47a5014.120nye fokuserte CPU-tester PASS på første kjøring; tidligere115+110
+beståtte kontroller gjenbrukes. AST/bash-n/stale-CLI/diff-kontroller bestått.
+Fersk faktisk reference-metadata-/planbuilderkontroll inkl.prosjektimport har
+0modeller/optimizer/PT-/NPZ-dekoding/CUDA-init, alle6globale flagg false, ingen
+ROOT/CLAIM. Ny COLD-parentmetadata kan først kvalifiseres etter faktisk egen R1;
+syntetiske tester er ikke denne faktiske kvitteringen.
+
+Begge baner binder nøyaktig25forhåndsvalgte tellere. B96-recipe er akseptert
+INITIAL.training_recipe; INITIAL.recipeB256 er bare EVAL. Decoder-wrapper tillater
+kun to inputNPZ og egne nye checkpoint-readbacks; COLD får i tillegg bare egen
+R1C1. INITIAL.pt kan hashes for integritet, men dekodes aldri; R1C2 dekodes ikke
+for cold-sammenligning. Ingen gammel IO-/modelleier endret. Begge ferske fabrikker
+må også matche akseptert INITIALs625modi/60NP/navn/gradNone før optimizer, i tillegg
+til egen full modellstate/RNG. Full10 og eksterne step-observasjoner holdes adskilt.
+
+Foreldrens active_lane settes bare ved faktisk admission, ellers None; toppens
+autorisasjoner/teller speiler aktuell lane. Andre lane beholdes deaktivert0.
+Referanse må være avsluttet og dens egne CP1/CP2 fysisk FINAL-backupverifisert
+før COLD-planen kan bindes. Ingen kodeendring mellom de to kjøringene.
 
 ## Egen kald replay før læring
 
@@ -215,6 +240,8 @@ Policy binder eksakte SHA/originalkvitteringer.
   faktisk COMPLETE/all26/all6, kilder/F32/stater/egen INITIAL, ingen læring.
 - V3_M5_SIDE_MEAN_INITIAL_SOURCE/FINAL_BACKUP_20261128_001.json:
   separate fysiske Mac-backuper; aktuell fullføringsstatus/manifest i policy.
+- V3_M5_SIDE_MEAN_COLD_SOURCE_QUALIFICATION_20261128_001.json:
+ 110eiere/120nye tester/faktiskreference-metadata/0payload-model-CUDA; ingen R1 ennå.
 - V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json:
   lukket kildeklargjøring for R1OFF2/COLDON1, ingen ny NN-admisjon.
 - V3_M5_SIDE_MEAN_INITIAL_SOURCE_QUALIFICATION/PREFLIGHT_20261128_001.json:

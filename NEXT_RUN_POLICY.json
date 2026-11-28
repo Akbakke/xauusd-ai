@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T13:54:16.121480+00:00",
+  "observed_utc": "2026-11-28T14:16:44.482894+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_INITIAL_QUALIFIED_COLD_PREPARATION_ONLY",
+  "status": "M5_SIDE_MEAN_COLD_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "OnlynewclosedcoldR1/C2sourcepreparation afteracceptedownINITIAL+physicalFINALbackup; noNN/optimizer/fitadmitted.",
+  "next_action": "Freezequalified110sources thenexactreferenceplan/runtime/preflight/SOURCEbackup beforeoneuse2updatetechnicaladmission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111425,7 +111425,7 @@
     }
   },
   "native_v3_m5_side_mean_cold_qualification_20261128_001": {
-    "status": "CLOSED_SOURCE_PREPARATION_ONLY",
+    "status": "SOURCE_QUALIFIED_REFERENCE_PLAN_PENDING",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json",
       "sha256": "1b10885407e98ea07f639c50524997b894d4cc0bdb6cdb0b319dbbfeb8bee714"
@@ -111439,11 +111439,17 @@
     "remaining_invocations": 0,
     "relaunch_allowed": false,
     "requires_initial_FINAL_backup": true,
-    "next_action": "ReusequalifiedINITIAL/recipe/step/checkpoint helpers; source-qualifyownfreshR1two-step/referenceOFF andone-stepCOLDobserverON full10. NoNNadmission untilfullsource/plan/preflight/backups/snapshotgates.",
+    "next_action": "Freezequalified110sources thenexactreferenceplan/runtime/preflight/SOURCEbackup beforeoneuse2updatetechnicaladmission.",
     "initial_FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_INITIAL_FINAL_BACKUP_20261128_001.json",
       "sha256": "96885938c4fa33825479b83777a2b69b012e8362b38f89472b7c55dfdec0e799"
     },
-    "initial_backup_requirement_satisfied": true
+    "initial_backup_requirement_satisfied": true,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_COLD_SOURCE_QUALIFICATION_20261128_001.json",
+      "sha256": "ba1f0ef3789a9fbc14d9f66f1b241d1d40e34cc056d45ffcb3bb563f0ac2cbb3"
+    },
+    "lane_gates": {},
+    "active_lane": null
   }
 }
