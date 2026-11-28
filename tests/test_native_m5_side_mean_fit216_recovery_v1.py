@@ -138,3 +138,60 @@ def test_standard_recovery_preflight_cli_has_no_lane_and_no_model_or_payload(mon
     assert seen==[{'plan_sha256':'a'*64}]and value['status']==r.STATUS_PREFLIGHT
     assert value['models']==value['optimizers']==value['payloads_decoded']==0
     assert value['CUDA_initialized']is value['CLAIM_created']is False
+
+
+def test_identity_rebind_preserves_all_execution_and_callback_bodies():
+    old=ast.parse(subprocess.check_output(['git','show','31339c2b21db0d5898463d1a541bec09aeccdfb1:'+r.SELF],cwd=r.REPO,text=True));current=ast.parse((r.REPO/r.SELF).read_text());functions={n.name:n for n in current.body if isinstance(n,ast.FunctionDef)}
+    assert r.NAME=='NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_003'and r.PLAN.name==r.NAME+'.json'and r.ROOT.name==r.NAME
+    for before in old.body:
+        if not isinstance(before,ast.FunctionDef):continue
+        after=copy.deepcopy(functions[before.name])
+        if before.name=='final_metadata':
+            calls=[n for n in after.body if isinstance(n,ast.Expr)and isinstance(n.value,ast.Call)and isinstance(n.value.func,ast.Name)and n.value.func.id=='require_consumed002']
+            assert len(calls)==1
+            after.body.remove(calls[0])
+        assert ast.dump(after)==ast.dump(before),before.name
+
+
+def _consumed002_metadata(monkeypatch,tmp_path):
+    limits=r.operation_limits();name='NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_002';root=tmp_path/name;root.mkdir();monkeypatch.setattr(r,'ROOT',tmp_path/r.NAME)
+    names={'CLAIM.json','RESULT.json','TERMINAL.json','STATE_INVARIANTS.json','STREAM_BINDING.json'}
+    for n in names:(root/n).write_text('{}')
+    roles=('plan','result','terminal','claim','state','stream','acceptance','actual_review','host_witness','final_backup','final_binding');basis={'consumed002_'+k:{'path':'/saved002/'+k+'.json','sha256':'a'*64}for k in roles};basis.update(consumed001_plan={'path':'/001.json','sha256':'b'*64},previous_recovery_design002={'path':'/002design.json','sha256':'c'*64})
+    design={'basis':basis,'source':{'identity_rebind_from_qualified_source_commit':'31339c2b21db0d5898463d1a541bec09aeccdfb1'},'model_contract':{'identity':'new'},'physical_input_identity':{'identity':'same'},'recipe':{'seed':20260911},'limits':limits,'schedule':{'contract_sha256':'schedule'}}
+    previous={**{k:copy.deepcopy(design[k])for k in('model_contract','physical_input_identity','recipe','limits','schedule')},'stage':name.lower(),'output_root':str(root),'design':basis['previous_recovery_design002'],'source_commit':design['source']['identity_rebind_from_qualified_source_commit'],'source_reference_plan':basis['consumed001_plan'],'source_owners':{str(i):'d'*64 for i in range(116)}}
+    gate={'status':'CLOSED_CONSUMED_FAILED_CONSUMED','remaining_invocations':0,**{k:False for k in('execution_authorized','training_authorized','optimizer_authorized','relaunch_allowed')},**{k:basis['consumed002_'+k]for k in('plan','acceptance','final_backup','final_binding')}};policy={name.lower():gate}
+    result={'status':'FAILED_CONSUMED','report':None,'plan':basis['consumed002_plan'],'claim':basis['consumed002_claim'],'bookends':{k:True for k in('HEAD','boots','inputs','plan','policy','sources')}}
+    claim={'plan':basis['consumed002_plan'],'remaining_invocations':0,'relaunch_allowed':False,'process_identity':{'pid':123,'start_ticks':456,'boot_id':'old'}}
+    terminal={'status':'FAILED_CONSUMED','exit_code':1,'remaining_invocations':0,'relaunch_allowed':False,**{k:basis['consumed002_'+k]for k in('plan','result','claim')}}
+    acceptance={'status':'FAILED_CONSUMED',**{k:basis['consumed002_'+k]for k in('plan','result','terminal','claim')},'actual_process_gone':True,'all_bookends_pass':True,'hardware_guard_accepted':False,'hardware_guard_log':{'path':'/guard.log','sha256':'e'*64}}
+    counts={k:0 for k in limits};counts.update(model_constructions=1,optimizer_constructions=1,feature_cache_payload_loads=1,target_archive_loads=1,truth_fields_decoded=14,model_forwards=144,backbone_forwards=144,readout_forwards=144,backward_calls=143,optimizer_steps=143)
+    state={'status':'FAILED_CONSUMED','counts':counts,'step_boundaries':[{}for _ in range(143)],'checks':{'grad_none':False,'completed':False},'model_optimizer_RNG_reloaded_as_cleanup':False,'final_full10_proof':None,'eval_invariants':None};stream={'batches':[{}for _ in range(216)]}
+    actual={'status':'CONSUMED_HOST_MAINTENANCE_BEFORE_BOUNDARY','completed_training_updates':143,'model_forward_entries':144,'incomplete_step_index':143,'actual_counts':copy.deepcopy(counts),**{k:False for k in('final_grad_none','published_OBS','trained_checkpoint_available','trained_full10_available','final_logits_or_score_available','old_plan_relaunch_allowed')},**{k:True for k in('old001_first143_take_RNG_prefix_exact','complete_stream_exact001','actual_process_gone','all6bookends_PASS','all6globalflags_false')},'recorded_stop_reason':'host_maintenance_active',**{k:basis['consumed002_'+k]for k in('plan','result','terminal','acceptance')},'state_invariants':basis['consumed002_state'],'stream_binding':basis['consumed002_stream'],'host_maintenance_witness':basis['consumed002_host_witness'],'hardware_guard_log':acceptance['hardware_guard_log']}
+    final={'status':'FAILED_ATTEMPT_PRESERVED','preservation_verification':'PASS',**{k:True for k in('all116_current_source_hashes_and_required_files_covered','all6globalflags_false','actual_process_gone')},'final_trained_checkpoint_available':False,'old_plan_relaunch_allowed':False,'archive_members_verified':423,**{k:basis['consumed002_'+k]for k in('plan','result','terminal','acceptance','actual_review','host_witness','final_backup')}}
+    backup={'run_id':name,'label':'FINAL','members_verified':423,'candidate_checkpoint_produced':False};docs=dict(plan=previous,result=result,terminal=terminal,claim=claim,acceptance=acceptance,state=state,stream=stream,actual_review=actual,final_binding=final,host_witness={'maintenance_active':True},final_backup=backup);seen=[]
+    monkeypatch.setattr(r,'read',lambda binding:docs[Path(binding['path']).stem]);monkeypatch.setattr(r.core,'future_cpu_parent_stopped',lambda identity:seen.append(('stopped',identity)))
+    def require_backup(binding,required,owners):
+        assert binding==basis['consumed002_final_backup']and owners==previous['source_owners']
+        assert required==[basis['consumed002_'+k]for k in('plan','result','terminal','claim','state','stream','acceptance','actual_review','host_witness')]
+        seen.append(('backup',binding));return backup
+    monkeypatch.setattr(r.cold,'require_backup',require_backup)
+    return design,policy,docs,seen,root
+
+
+@pytest.mark.parametrize('defect',[None,'gate_open','report','counts','raw_ref','preservation','extra_artifact','backup_count','process_alive'])
+def test_consumed002_metadata_requires_closed_partial_attempt_and_physical_preservation(monkeypatch,tmp_path,defect):
+    design,policy,docs,seen,root=_consumed002_metadata(monkeypatch,tmp_path)
+    if defect=='gate_open':next(iter(policy.values()))['remaining_invocations']=1
+    elif defect=='report':docs['result']['report']={}
+    elif defect=='counts':docs['state']['counts']['optimizer_steps']=144
+    elif defect=='raw_ref':docs['actual_review']['state_invariants']={'path':'/different.json','sha256':'f'*64}
+    elif defect=='preservation':docs['final_binding']['all116_current_source_hashes_and_required_files_covered']=False
+    elif defect=='extra_artifact':(root/'PRE_EVAL216.pt').write_bytes(b'synthetic forbidden checkpoint')
+    elif defect=='backup_count':docs['final_backup']['members_verified']=422
+    elif defect=='process_alive':monkeypatch.setattr(r.core,'future_cpu_parent_stopped',lambda identity:(_ for _ in()).throw(ValueError('synthetic live predecessor')))
+    if defect is None:
+        r.require_consumed002(design,policy)
+        assert [x[0]for x in seen]==['stopped','backup']
+    else:
+        with pytest.raises(ValueError):r.require_consumed002(design,policy)

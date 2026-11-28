@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T16:38:37.803718+00:00",
+  "observed_utc": "2026-11-28T16:48:59.634767+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_FIT216_RECOVERY003_SOURCE_PREPARATION",
+  "status": "M5_SIDE_MEAN_FIT216_RECOVERY_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Identity-only003rebindandsamequalified116sourceprogram;noNNuntilfreshplan-host-PF-SOURCEbackup-ownsnapshotadmission.",
+  "next_action": "Freeze116qualifiedsources;ownexactplan/runtime/CLIhostpreflight/SOURCEbackupbeforeoneuse216cohortfitadmission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111688,7 +111688,7 @@
     "spending_authorized": false,
     "test_authorized": false,
     "training_authorized": false,
-    "status": "CLOSED_SOURCE_PREPARATION_ONLY",
+    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_003.json",
       "sha256": "47e69fdad94a9cb1bd83b451e5eb0d134bb7c7d65e8f4a01a10f51b3aa06fd95"
@@ -111701,6 +111701,10 @@
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_002.json",
       "sha256": "09fb338165ccce8e5f580e80e2770a5aab93543d29bb31983c246f50204f0e7d"
     },
-    "next_action": "Identity-only003rebindandsamequalified116sourceprogram;noNNuntilfreshplan-host-PF-SOURCEbackup-ownsnapshotadmission."
+    "next_action": "Freeze116qualifiedsources;ownexactplan/runtime/CLIhostpreflight/SOURCEbackupbeforeoneuse216cohortfitadmission.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_SOURCE_QUALIFICATION_20261128_003.json",
+      "sha256": "bfa29a9dd34a8104ca37031be49bc48ce8c00839697ac1b08907ac8d8847d5a1"
+    }
   }
 }

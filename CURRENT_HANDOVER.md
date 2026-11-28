@@ -39,13 +39,33 @@ er F_FULLFSYNC/allemedlemmer-verifisert på separat Mac, SHA
 Etter backup: kun ny separat003identitet/design/plan/admisjon i samme kvalifiserte
 recovery-program; engine/hook/modell/loss/seed/data/skjema beholdes. Ingen ny
 modul, ny treningsmotor eller periodisk checkpointbygging er nødvendig nå.
-003er nå kun CLOSED_SOURCE_PREPARATION_ONLY/remaining0, kildeklargjøringtrue,
+003er nå SOURCE_QUALIFIED_PLAN_PENDING/remaining0, kildeklargjøringtrue,
 alle execution/training/optimizer/relaunchfalse og globale6false. Design
 `V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_003.json`, SHA
 `47e69fdad94a9cb1bd83b451e5eb0d134bb7c7d65e8f4a01a10f51b3aa06fd95`. Samme module/flag/profile/116stier; bare aktive identiteter
 og metadataautentisering av002endres. Engine/hook/callback/numerikk beholdes.
 Ny003NN krever egen kvalifisering/plan/hostpreflight/SOURCEbackup/snapshot.
 INITIAL/R1/COLD er uendret avsluttet.
+
+## Gjenoppretting003: samme program, identitet kvalifisert
+
+Samme recovery-modul/flag/profile og116kildestier beholdes. Bare aktiv NAME/
+SNAP/DESIGN/guard-/shell-identitet er flyttet til egen003, med metadataautentisering
+av forbrukt002/143steg/144forward/gradNonefalse/ingenCP/423failurebackup. Engine
+har samme ee23a5a3-bytehash; alle16tidligere funksjoner er AST-uendret etter
+projeksjon av ett nytt metadatakall. Callback/physical/replay/skåring/numerikk
+beholdes. Guard/shell og operative hook projiseres fremdeles eksakt til99f.
+
+99fokuserte kontroller bestod første001kjøring:27leaf+72guard. Gamle16default-
+kontroller gjenbrukes fra93PASS fordi enginehash er identisk. Faktisk metadata/
+planbygger installerte fem forbuds-tellere før prosjektimport:0modell/optimizer/
+PT-/NPZ-dekoding/CUDA-init,116kilder/110gamle uendret/25samme tellere med2CP.
+Kvalifiserings-SHA
+`bfa29a9dd34a8104ca37031be49bc48ce8c00839697ac1b08907ac8d8847d5a1`.
+Ingen003plan/ROOT/CLAIM/NN-admisjon ble opprettet i kvalifiseringen. Neste er
+kildefrys/egen plan/hostpreflight/SOURCEbackup/snapshot-først-admisjon. Alle6
+flagg er fortsatt false. Observert timeavstand i MoUso-starter er kun inferens;
+aktuell klarstatus må måles og alle kontinuerlige vakter beholdes.
 
 ## Gjenoppretting002: kvalifisert kilde brukt i forbrukt002
 
