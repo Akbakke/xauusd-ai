@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T18:41:45.092555+00:00",
+  "observed_utc": "2026-11-28T19:39:45.549390+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Reuse qualified inputconsumption/fullINITIAL; complete only missing fullpopulation/tail/driver/longrun/admission gates. No further smallcohortfit or MAIN before readiness.",
+  "next_action": "Resolve necessary causal input/data scope before new native qualification; then reuse the mapped minimum full route and qualify B22/CP/fullEVAL/strict duration. Full MAIN stays closed; no further cohort epoch.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111862,18 +111862,40 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
       "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
     },
-    "next_action": "Reuse qualified inputconsumption/fullINITIAL; complete only missing fullpopulation/tail/driver/longrun/admission gates. No further smallcohortfit or MAIN before readiness.",
+    "next_action": "Resolve necessary causal input/data scope before new native qualification; then reuse the mapped minimum full route and qualify B22/CP/fullEVAL/strict duration. Full MAIN stays closed; no further cohort epoch.",
     "indicator_consumption_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
       "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
     },
     "input_consumption_qualified": true,
     "pending_technical_gates": [
-      "Full354550 clock/V3mask audit,3694B96/last22/no droppedrows",
-      "Currentcandidate genuineB22 TRAIN/backward if absent from reused proof",
-      "FullV3driver and periodicCP/resume/full1385EVAL state guards",
-      "New main longprofile preserving current strict hardware limits",
-      "Explicit current source/calendar/vintage/main admission scope review"
-    ]
+      "Native current-candidate B96-to-B22 tail mechanics; no extra cohort-learning epoch",
+      "Explicit M5_side_mean opt-in in qualified full V3 adapter route; V3 full-population review instead of V2 quality_panels",
+      "CP0/256/PRE_EVAL/FINAL eager full10/outside durability and full1385 precleanup EVAL state checks",
+      "New exact long profile preserving all current strict hardware guards",
+      "Necessary value/source-version availability by actual use before full MAIN admission"
+    ],
+    "full_clock_seal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_CLOCK_SEAL_20261128_001.json",
+      "sha256": "6fbdf54a0d9d8c5d36db788be590811ef84216fccfdf377cd8aaea4ce0d3d413"
+    },
+    "full_driver_source_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_READINESS_SOURCE_SUPPLEMENT_20261128_001.json",
+      "sha256": "96e51a62d4aeb215c99bd18ff21e3f4151af893ca7db3b98109bf504d11a3773"
+    },
+    "full_population_and_masks_qualified": true,
+    "main_data_scope_clearance": "NOT_QUALIFIED_KNOWN_BY_USE",
+    "population_audit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_POPULATION_AUDIT_20261128_001.json",
+      "sha256": "9551a0cd4871545086fd3c72160861e8038af62185a0eb90e071e8b50b382fee"
+    },
+    "population_audit_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_POPULATION_AUDIT_DESIGN_20261128_001.json",
+      "sha256": "b0645ac73a89b15c6705f2525ff2551e0262e398c30824ae5a1072266444f88b"
+    },
+    "readiness_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_READINESS_REVIEW_20261128_001.json",
+      "sha256": "92c853972f8d44f1de2cbbb5b703d7067a00190bd3e8511781035b3e4d3901de"
+    }
   }
 }

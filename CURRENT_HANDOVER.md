@@ -34,14 +34,46 @@ dom over tilstrekkelig trent modell. Ingen fittedkalibrator/nyloss/terskel er br
 Brukeren prioriterer nå ALLE354550rader og fulltrening KUN når alt teknisk er klart.
 Aktuelt policyfelt native_v3_m5_side_mean_full_train_readiness_20261128_001 er
 CLOSED_READINESS_REVIEW_ONLY/rem0/mainfalse. Ingen ny liten cohort-epoch. Root
-sikrer nå fysiskFINALbackup og reviderer faktiskkonsum av ALLE genuine indikatorer,
-fullV3-14feltadapter, støtte/tap/gradient/prior/scoring, fullB96hale22 og kaldrestore/
-ressursvakter. Eksisterende fullINITIAL og beståtte mekanikk gjenbrukes deridentisk.
+har verifisert fysiskFINALbackup og faktiskkonsum av ALLE genuine indikatorer.
+FullV3-14feltadapter, masker og gjeldende taps-/prior-/scoringeiere er gjennomgått;
+nativeB22 og den konkretefullruten er ikke kvalifisert. Eksisterende fullINITIAL
+og bestått mekanikk gjenbrukes deridentisk.
 Konkret observert fullruterisiko: generic training.load_context/packet er fortsatt
 legacyTRUTH12; kvalifisert provider_hlc_baseline.load_context/packet har ektefull354550
 med14V3felt. Ingen mainplan kan åpnes ved bare å øke cohortrows. Gamle mainprofiler
 kan ogsåhaandrevarme-/effektgrenser; dagens75/80C/250W/20G/512M/12GiB/CPU/host/
 maintenancevakter måbevares. Ny fullplan/admisjon kreves etter dokumentert readiness.
+
+Fullpopulasjons-/maskekontroll er nå PASS (9551a0cd),clockseal6fbdf54a publisert
+FØR maskelesing.354550unikeissues/3694B96batcher/siste22/dropFalse; alle14V3felt,
+fulltruth36be ogsamtlige maskemedlemskap/klassestøtter matcher frossetfullprior.
+2targetNPZ-opens/15feltlesinger/53537050bytes;0featurecache/modeller/optimizer/
+PT/CUDA/NN/fits/VAL/TEST. IngenA0-/M5side0-batcher; minA50/minM5side11/max83.
+Halen22 haractivityN[21,19,10,0,0],sideN[11,9,10,0,0]. B22TRAIN/backward er
+fortsatt ikke nativekvalifisert. Fysisk source_rows9fa/batchhasher er gjenbrukt fra
+kvalifisertfullclock, ikke konstruertfra ordinalranger; runtimefullcontext måreverifisere.
+
+Full readinessreview er publisert i policy og sier NOT_MAIN_READY. Gjeldende
+nødvendigekrav om verdier/kildeversjoner før faktiskbruk består: macroevidence
+d326/OANDAreviewdc5d kreverknown-by-use. Apr1nominal10y2.39 før faktiskApr3
+22:05Z erfortsattUNKNOWN; arkiv viser2.38. Dettebeviserikkeselvaktivlekkasje,
+menbetinget 'fullhvistekniskklart' giringenautomatiskdatawaiver. Dagensobservedmask
+betyrfinite, ikkehistoriskavailability-known. Ingenhelgruppemaskering/NaN/fielddrop
+eller source-statusoppgradering er gjennomført. Ikke alle61er likeukvalifisert;
+punktbevis/felt-/kildebegrensningerbeholdes. FullMAIN erikkeåpnet. Tekniskfullrute/
+B22/CP256/resume/fullEVAL/strengtlongprofile og nødvendigdatakvalifisering stårigjen.
+
+Fullrutens kildekart er nå lagret i policy (full_driver_source_review): faktisk
+physical_all_tf har ikke eksplisittM5_side_mean og kaller V2-quality_panels, som
+kreveringenproviderobservasjonutenomD1. Dette villeavvist ekteallTFV3 ettertrening;
+bruk eksisterendeV3review/fullspec/fullprior i en avgrensetopt-in, bevargammeldefault.
+Scoreadapterens eksisterendeprogress_callback kan kontrollere1385EVAL førcleanup;
+ingen ny EVALmotor trengs. CP0+14periodiske256+PRE3694+FINAL3694 gir17publiseringer.
+Minste foreslåtte B22mekanikk er ferskfullbatch0B96→fulltail3693B22,2lokalesteg,
+ingenEVAL/ekstraprober/fullpass eller MAINinitializer. Alle3694fysiskehashes må
+valideres før et teknisksubsett. Ingen slikimplementasjon ellerNN erutført nå.
+Avklar nødvendigkausalinputrettelse før ny nativekvalifisering som den eventuelt
+villeugyldiggjøre; beståttINITIAL/mekanikk gjenbrukes bare ved uendretfunksjon.
 
 96fokuserte002tester PASS; gamle16defaulttester gjenbrukt med samme95617170-engine.
 119kildeeiere/113gamle byteuendret og faktisk metadata-builder→guardtrace PASS med
