@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T17:16:06.702291+00:00",
+  "observed_utc": "2026-11-28T17:41:02.674170+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_FIT216_RECOVERY_COMPLETE",
+  "status": "M5_SIDE_MEAN_PASS2_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Complete003 preserved/reviewed/backedup; diagnose measured all5/year regressions before any new separately qualified design. No automatic continuation, relaunch, TEST, live or promotion.",
+  "next_action": "Freeze119qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111701,7 +111701,7 @@
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_002.json",
       "sha256": "09fb338165ccce8e5f580e80e2770a5aab93543d29bb31983c246f50204f0e7d"
     },
-    "next_action": "Complete003 preserved/reviewed/backedup; diagnose measured all5/year regressions before any new separately qualified design. No automatic continuation, relaunch, TEST, live or promotion.",
+    "next_action": "Consumed003 preserved. Next work is source-only in native_v3_m5_side_mean_pass2_20261128_001. No relaunch.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_SOURCE_QUALIFICATION_20261128_003.json",
       "sha256": "bfa29a9dd34a8104ca37031be49bc48ce8c00839697ac1b08907ac8d8847d5a1"
@@ -111740,6 +111740,34 @@
     "final_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_FINAL_BACKUP_20261128_003.json",
       "sha256": "0c9a6985b4b918ee22197d80fa4dacb0f8f0747cbc28009b7c6f8ac9b26d1b31"
+    },
+    "postfit_moment_diagnosis": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_POSTFIT_MOMENTS_20261128_001.json",
+      "sha256": "be427c3cf3929d900b7b1d8d2405a8737a515a416db1d4928192f0c65313dadf"
+    },
+    "next_closed_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_DESIGN_20261128_001.json",
+      "sha256": "3db8a861c87945340dfaa8378811217e066becdd7f2b32d92df6b5ab924288a6"
+    }
+  },
+  "native_v3_m5_side_mean_pass2_20261128_001": {
+    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_DESIGN_20261128_001.json",
+      "sha256": "3db8a861c87945340dfaa8378811217e066becdd7f2b32d92df6b5ab924288a6"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "next_action": "Freeze119qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_SOURCE_QUALIFICATION_20261128_001.json",
+      "sha256": "1b4479aa907dbecf4eb8fe30842f99e250b43c33c91d5bf1ae216a9c77798467"
     }
   }
 }

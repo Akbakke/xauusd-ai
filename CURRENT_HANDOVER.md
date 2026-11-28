@@ -49,6 +49,40 @@ separat kvalifisert design. Ingen videre trening er åpnet. Hele
 Ingen OS/service/scheduler/vakt/2s-frist er endret. Observerte MoUso-starter
 med timeavstand gir ingen garanti om fremtidig vedlikeholdsvindu.
 
+### Neste lukkede avgrensning: uendret andrepass til432
+
+Ny metadata-only momentdiagnose brukte7JSON/0NPZ/PT/NN/oppdateringer/fits.
+M52024 Brier-regresjon motCOHORTprior0.000477401436 består av økt kvadrert
+middelavvik0.000286853144 og varians-minus-2kovarians0.000190548292. AUC er
+0.495385; rangeringen bedres ikke mot originalPASS1. H1prior-regresjon
+0.000131368892 består av0.000125049192 middelavvik og0.000006319699 øvrigledd;
+motoriginalPASS1 svekkes også rangeringen. Dette er en beskrivende radvektet
+momentidentitet, ikke Murphy/kausal attribusjon eller fittet kalibrator.
+Equal-target momentdekomponering er UNKNOWN; begge proper-scorevektinger består.
+135/216steg ble klippet, median førnorm1.169265/max3.831617. Det er ingen
+målt fullparameterårsak som begrunner endret klipping/AdamW/loss.
+
+Aktuelt nytt policyfelt `native_v3_m5_side_mean_pass2_20261128_001` er kun
+CLOSED_SOURCE_PREPARATION_ONLY. Eksakt design er hashbundet i policy. Én ny
+måling foreslås: genuine egen FINAL216 med full10/AdamW/RNG videreføres én gang
+med originaltakes216:432 tilSTOP432. Samme modell/loss/recipe/klipp;216OBS+81EVAL,
+PRE_EVAL432 førEVAL og FINAL432 etterallebevis. Ingen tekniskCP217/ekstraNN.
+OriginalPASS2 ved432 er autentisert, og første216takes er eksakt samme prefix;
+recipe er identisk bortsett fra passbudsjett1→2. Hele20727/all5TF/25år/begge
+vektinger rapporteres mot egenINITIAL/216/prior/originalPASS2. Ingen automatisk
+tredje gjennomgang, endepunktvalg eller parametersøk. Alle seks globale flagg
+false, remaining0; ingen ny plan/ROOT/CLAIM/NN er opprettet/admittert.
+
+Kilden er nå kvalifisert med103fokuserte tester PASS i første001kjøring:
+16gamle defaultflyttester,25nye restore/cursor/IO/fasekontroller og62guardtilfeller.
+Faktisk planbygger med fem forbudstellere før prosjektimport:0modeller/optimizer/
+PT-/NPZ-dekoding/CUDA-init.119kildeeiere,113av116gamle byteuendret; bare engine-
+optin/guard/shell endret. Ny eksplisitt pass2=False bevarer standardbanen via
+eksakt reversert råbyte/AST-projeksjon; numeriske eiere er uendret. Kvalifisering:
+`1b4479aa907dbecf4eb8fe30842f99e250b43c33c91d5bf1ae216a9c77798467`.
+Aktuell status er SOURCE_QUALIFIED_PLAN_PENDING. Neste er kildefrys/eksaktplan/
+kanonisk fersk hostpreflight/fysiskSOURCEbackup før separat snapshot-admisjon.
+
 ## Gjenoppretting003: samme program, identitet kvalifisert
 
 Samme recovery-modul/flag/profile og116kildestier beholdes. Bare aktiv NAME/
