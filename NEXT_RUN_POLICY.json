@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T17:41:02.674170+00:00",
+  "observed_utc": "2026-11-28T17:53:07.282827+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -111751,7 +111751,7 @@
     }
   },
   "native_v3_m5_side_mean_pass2_20261128_001": {
-    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "status": "CLOSED_UNCLAIMED_GUARD_REJECTED",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_DESIGN_20261128_001.json",
       "sha256": "3db8a861c87945340dfaa8378811217e066becdd7f2b32d92df6b5ab924288a6"
@@ -111764,10 +111764,46 @@
     "relaunch_allowed": false,
     "test_authorized": false,
     "spending_authorized": false,
-    "next_action": "Freeze119qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "next_action": "Unclaimed immutable plan001 retired after metadata-schema guard rejection; never launch or rewrite. Replacement002 is separately source-qualified.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_SOURCE_QUALIFICATION_20261128_001.json",
       "sha256": "1b4479aa907dbecf4eb8fe30842f99e250b43c33c91d5bf1ae216a9c77798467"
+    },
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_001.json",
+      "sha256": "1b6604ee6940337adf26b560a78e1c85a227b674bc0313820035b98be206abce"
+    },
+    "guard_rejection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_UNCLAIMED_GUARD_REJECTION_20261128_001.json",
+      "sha256": "d1f9f696baf61614c605d3edd1a5b641add2c201d7214a07d4d09387b285b5e8"
+    }
+  },
+  "native_v3_m5_side_mean_pass2_20261128_002": {
+    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_DESIGN_20261128_002.json",
+      "sha256": "007d238ae896a1da2aa8b8c18f55c32fb3751b013331418f9236d65c3fbd024e"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "rejected_unclaimed_previous_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_001.json",
+      "sha256": "1b6604ee6940337adf26b560a78e1c85a227b674bc0313820035b98be206abce"
+    },
+    "guard_rejection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_UNCLAIMED_GUARD_REJECTION_20261128_001.json",
+      "sha256": "d1f9f696baf61614c605d3edd1a5b641add2c201d7214a07d4d09387b285b5e8"
+    },
+    "next_action": "Freeze119qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_SOURCE_QUALIFICATION_20261128_002.json",
+      "sha256": "ecff9f9aedd6fa9607aa7e12e75974a43adef28eff4e54f1fd8e71e82fb8f99e"
     }
   }
 }

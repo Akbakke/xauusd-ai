@@ -171,3 +171,38 @@ def test_real_strict_restore_uses_parent216_all10_before_child_and_never_mutates
         with pytest.raises(ValueError):r.restore_parent(model,optimizer,plan,{},counts,fresh)
         assert float(model.readout.weight.detach())==1. and not optimizer.state and 'parent_all10'not in seen
     assert r.core.state_sha(checkpoint)==parent_hash and checkpoint['steps'][0]['logical_step']==1 and set(checkpoint['scores'])=={'INITIAL','FINAL216'}and plan['metadata']['trajectory']is child
+
+
+def test_identity_rebind_only_adds_unclaimed_rejection_metadata_to_existing_owner():
+    old=ast.parse(subprocess.check_output(['git','show','6ab147dac6abbbc5637146c757a7de572339a56e:'+r.SELF],cwd=r.REPO,text=True));current=ast.parse((r.REPO/r.SELF).read_text());functions={n.name:n for n in current.body if isinstance(n,ast.FunctionDef)}
+    assert r.NAME=='NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002'and r.PLAN.name==r.NAME+'.json'and r.ROOT.name==r.NAME
+    for before in old.body:
+        if not isinstance(before,ast.FunctionDef):continue
+        after=copy.deepcopy(functions[before.name])
+        if before.name=='final_metadata':
+            added=[n for n in after.body if isinstance(n,ast.Assign)and isinstance(n.value,ast.Call)and isinstance(n.value.func,ast.Name)and n.value.func.id=='require_rejected001'];assert len(added)==1;after.body.remove(added[0])
+            refs=next(n.value for n in after.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='refs'for t in n.targets));indices=[i for i,(k,v)in enumerate(zip(refs.keys,refs.values))if k is None and isinstance(v,ast.Name)and v.id=='rejected_refs'];assert len(indices)==1;refs.keys.pop(indices[0]);refs.values.pop(indices[0])
+        assert ast.dump(after)==ast.dump(before),before.name
+
+
+def _rejected001_metadata(monkeypatch,tmp_path):
+    name='NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_001';plan_ref={'path':'/unclaimed001.json','sha256':'a'*64};rejection_ref={'path':'/rejected001.json','sha256':'b'*64};old_design={'path':'/design001.json','sha256':'c'*64};saved_ref={'path':'/prepared001.json','sha256':'d'*64};log_ref={'path':'/prepare001.log','sha256':'e'*64};basis={'unclaimed_rejected001_plan':plan_ref,'unclaimed_rejected001_guard_rejection':rejection_ref,**{k:{'path':'/'+k+'.json','sha256':'f'*64}for k in('completed_own216_plan','completed_own216_FINAL_receipt','completed_own216_FINAL_checkpoint','matched_original_PASS2','original432_plan')}};design={'basis':basis,'model_contract':{'candidate':True},'physical_input_identity':{'same':True},'recipe':{'passes':2},'limits':{},'execution':{}};oldroot=tmp_path/name;oldsnapshot=tmp_path/'V3_M5_SIDE_MEAN_PASS2_ADMITTED_POLICY_20261128_001.json';monkeypatch.setattr(r,'ROOT',tmp_path/r.NAME);monkeypatch.setattr(r,'SNAP',tmp_path/'V3_M5_SIDE_MEAN_PASS2_ADMITTED_POLICY_20261128_002.json')
+    previous={**{k:copy.deepcopy(design[k])for k in('model_contract','physical_input_identity','recipe','limits','execution')},'stage':name.lower(),'output_root':str(oldroot),'schema_version':'gx1_native_v3_m5_side_mean_pass2_plan_v1','source_owners':{r.engine.SELF:'95617170bb0a08ef150e247bc110871ec4bbd8b205387c158f0285c5bbc9a55b',**{'owner'+str(i):'0'*64 for i in range(118)}},'source_commit':'qualified001','parent_plan':basis['completed_own216_plan'],'parent_receipt':basis['completed_own216_FINAL_receipt'],'parent_checkpoint':basis['completed_own216_FINAL_checkpoint'],'matched_original_PASS2':basis['matched_original_PASS2'],'design':old_design}
+    gate={'remaining_invocations':0,**{k:False for k in('execution_authorized','training_authorized','optimizer_authorized','relaunch_allowed')},'plan':plan_ref,'design':old_design};closed={**gate,'status':'CLOSED_UNCLAIMED_GUARD_REJECTED','guard_rejection':rejection_ref};saved={name.lower():{**gate,'status':'PREPARED_CLOSED_NOT_ADMITTED'},**{k:False for k in('training_enabled','native_training_enabled','native_launch_authorized','full_epoch_training_allowed','full_val_allowed','exit_training_and_evaluation_this_wave')}};policy={name.lower():closed}
+    rejection={'policy_at_rejection':saved_ref,'source_commit':'qualified001','status':'CLOSED_UNCLAIMED_GUARD_REJECTED','plan':plan_ref,'design':old_design,'remaining_invocations':0,**{k:False for k in('relaunch_allowed','ROOT_exists','CLAIM_exists','NN_run_entrypoint_called','admitted_policy_snapshot_exists','model_target_loss_recipe_changes')},'published_plan_preserved_without_rewrite':True,'original432_plan':basis['original432_plan'],'observed_schema':{'lane':'fit','phase_present':False},'prepare_log':log_ref};docs={plan_ref['path']:previous,rejection_ref['path']:rejection,saved_ref['path']:saved};monkeypatch.setattr(r,'read',lambda binding:docs[binding['path']]);monkeypatch.setattr(r,'ref',lambda path:log_ref);return design,policy,rejection,oldroot,oldsnapshot,log_ref
+
+
+@pytest.mark.parametrize('defect',[None,'open_gate','claimed','root','snapshot','phase_only','log'])
+def test_rejected001_metadata_requires_closed_unclaimed_identity_and_absent_artifacts(monkeypatch,tmp_path,defect):
+    design,policy,rejection,oldroot,oldsnapshot,log_ref=_rejected001_metadata(monkeypatch,tmp_path);original={'lane':'fit'}
+    if defect=='open_gate':next(iter(policy.values()))['remaining_invocations']=1
+    elif defect=='claimed':rejection['CLAIM_exists']=True
+    elif defect=='root':oldroot.mkdir()
+    elif defect=='snapshot':oldsnapshot.write_text('{}')
+    elif defect=='phase_only':original={'phase':'fit'}
+    elif defect=='log':monkeypatch.setattr(r,'ref',lambda path:{**log_ref,'sha256':'0'*64})
+    if defect is None:
+        refs=r.require_rejected001(design,policy,original)
+        assert refs=={r.PREFIX+'rejected001_policy_at_rejection':rejection['policy_at_rejection'],r.PREFIX+'rejected001_prepare_log':log_ref}
+    else:
+        with pytest.raises(ValueError):r.require_rejected001(design,policy,original)

@@ -49,39 +49,37 @@ separat kvalifisert design. Ingen videre trening er åpnet. Hele
 Ingen OS/service/scheduler/vakt/2s-frist er endret. Observerte MoUso-starter
 med timeavstand gir ingen garanti om fremtidig vedlikeholdsvindu.
 
-### Neste lukkede avgrensning: uendret andrepass til432
+### Aktuell avgrensning: uendret andrepass til432, identitet002
 
-Ny metadata-only momentdiagnose brukte7JSON/0NPZ/PT/NN/oppdateringer/fits.
-M52024 Brier-regresjon motCOHORTprior0.000477401436 består av økt kvadrert
-middelavvik0.000286853144 og varians-minus-2kovarians0.000190548292. AUC er
-0.495385; rangeringen bedres ikke mot originalPASS1. H1prior-regresjon
-0.000131368892 består av0.000125049192 middelavvik og0.000006319699 øvrigledd;
-motoriginalPASS1 svekkes også rangeringen. Dette er en beskrivende radvektet
-momentidentitet, ikke Murphy/kausal attribusjon eller fittet kalibrator.
-Equal-target momentdekomponering er UNKNOWN; begge proper-scorevektinger består.
-135/216steg ble klippet, median førnorm1.169265/max3.831617. Det er ingen
-målt fullparameterårsak som begrunner endret klipping/AdamW/loss.
+Momentdiagnosen er hashbundet i policy (7JSON/0NPZ/PT/NN/fits). M52024-feilen
+har både middelavvik og svak rangering; H1 mister også rangering.135/216steg
+ble klippet, men ingen målt fullparameterårsak begrunner endret klipp/AdamW/loss.
+Dette begrunner ett forhåndslåst andrepass til432, ikke forventet PASS.
 
-Aktuelt nytt policyfelt `native_v3_m5_side_mean_pass2_20261128_001` er kun
-CLOSED_SOURCE_PREPARATION_ONLY. Eksakt design er hashbundet i policy. Én ny
-måling foreslås: genuine egen FINAL216 med full10/AdamW/RNG videreføres én gang
-med originaltakes216:432 tilSTOP432. Samme modell/loss/recipe/klipp;216OBS+81EVAL,
-PRE_EVAL432 førEVAL og FINAL432 etterallebevis. Ingen tekniskCP217/ekstraNN.
-OriginalPASS2 ved432 er autentisert, og første216takes er eksakt samme prefix;
-recipe er identisk bortsett fra passbudsjett1→2. Hele20727/all5TF/25år/begge
-vektinger rapporteres mot egenINITIAL/216/prior/originalPASS2. Ingen automatisk
-tredje gjennomgang, endepunktvalg eller parametersøk. Alle seks globale flagg
-false, remaining0; ingen ny plan/ROOT/CLAIM/NN er opprettet/admittert.
+001-kilden bestod103fokuserte CPUtester og planbyggeren hadde fem forbuds-
+tellere0. Virkelig bound-plan-kontroll av den publiserte001-planen avviste
+imidlertid feil guard-/fixturefelt: original432-plan har lane=fit, ikke phase.
+Original001-plan/logg/policy er bevart og hashbundet i guard_rejection.001 er
+CLOSED_UNCLAIMED_GUARD_REJECTED/rem0; ingen ROOT/CLAIM/NN/admisjon/snapshot
+ble opprettet. Planen kan verken omskrives eller startes. Dette var en
+metadata-/testfixturefeil, ikke et læringsresultat eller en modellfeil.
 
-Kilden er nå kvalifisert med103fokuserte tester PASS i første001kjøring:
-16gamle defaultflyttester,25nye restore/cursor/IO/fasekontroller og62guardtilfeller.
-Faktisk planbygger med fem forbudstellere før prosjektimport:0modeller/optimizer/
-PT-/NPZ-dekoding/CUDA-init.119kildeeiere,113av116gamle byteuendret; bare engine-
-optin/guard/shell endret. Ny eksplisitt pass2=False bevarer standardbanen via
-eksakt reversert råbyte/AST-projeksjon; numeriske eiere er uendret. Kvalifisering:
-`1b4479aa907dbecf4eb8fe30842f99e250b43c33c91d5bf1ae216a9c77798467`.
-Aktuell status er SOURCE_QUALIFIED_PLAN_PENDING. Neste er kildefrys/eksaktplan/
-kanonisk fersk hostpreflight/fysiskSOURCEbackup før separat snapshot-admisjon.
+Aktuelt policyfelt native_v3_m5_side_mean_pass2_20261128_002 er kun
+SOURCE_QUALIFIED_PLAN_PENDING/rem0, alle seks globale flaggfalse. Nytt eksakt
+design er hashbundet i policy. Samme modul/CLI/profile og95617170-engine skal
+beholdes; bare metadatafeltet/fixture/aktividentitet er rettet.96fokuserte tester
+bestod første002_001kjøring (33leaf+63guard). De16gamle defaulttestene gjenbrukes
+med identisk95617170-engine. Faktisk builder/guardtrace brukte alle ekte metadata,
+kun upublisert plan og preparedpolicy ble virtuelt lest i kvalifiseringen. Alle
+fem forbudstellere0; ingen fysisk plan/ROOT/policy ble endret i tracen.
+Kvalifiserings-SHA `ecff9f9aedd6fa9607aa7e12e75974a43adef28eff4e54f1fd8e71e82fb8f99e`.
+119kilder/113gamle byteuendret og25tellere er kontrollert. Ingen002plan/ROOT/CLAIM/NN.
+Neste er kildefrys/eksaktplan/kanonisk hostpreflight/fysiskSOURCEbackup før
+separat snapshot-først-admisjon.
+Samme egne FINAL216/full10/AdamW/RNG videreføres med originaltakes216:432 én
+gang tilSTOP432,216nyeOBS/81EVAL/2CP. Samme familier/TF/loss/recipe/klipp og
+all5/25år/begge vektinger mot INITIAL/216/prior/originalPASS2. Ingen ekstra
+baseline/cold-NN, CP217, endepunktvalg, tredje pass eller parametersøk.
 
 ## Gjenoppretting003: samme program, identitet kvalifisert
 
