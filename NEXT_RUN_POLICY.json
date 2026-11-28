@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T19:39:45.549390+00:00",
+  "observed_utc": "2026-11-28T19:47:19.591725+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Resolve necessary causal input/data scope before new native qualification; then reuse the mapped minimum full route and qualify B22/CP/fullEVAL/strict duration. Full MAIN stays closed; no further cohort epoch.",
+  "next_action": "Saved point material cannot qualify full MAIN. Prepare only the mapped minimal current-M5 full-driver opt-in/V3 review/checkpoint/EVAL/strict profile with MAIN closed. Bind the input/scope decision before native qualification; changed ONLINE inputs require fresh full INITIAL. No repeated closed archive probes, broad coverage audits or further cohort epoch.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111862,7 +111862,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
       "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
     },
-    "next_action": "Resolve necessary causal input/data scope before new native qualification; then reuse the mapped minimum full route and qualify B22/CP/fullEVAL/strict duration. Full MAIN stays closed; no further cohort epoch.",
+    "next_action": "Saved point material cannot qualify full MAIN. Prepare only the mapped minimal current-M5 full-driver opt-in/V3 review/checkpoint/EVAL/strict profile with MAIN closed. Bind the input/scope decision before native qualification; changed ONLINE inputs require fresh full INITIAL. No repeated closed archive probes, broad coverage audits or further cohort epoch.",
     "indicator_consumption_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
       "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
@@ -111896,6 +111896,27 @@
     "readiness_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_READINESS_REVIEW_20261128_001.json",
       "sha256": "92c853972f8d44f1de2cbbb5b703d7067a00190bd3e8511781035b3e4d3901de"
+    },
+    "macro_primitive_evidence_join": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_MACRO_PRIMITIVE_EVIDENCE_JOIN_20261128_001.json",
+      "sha256": "b542d714d9a582dcbba75e3ea120b2042d852043dc339954be5e18fce625088c"
+    },
+    "selected_point_evidence_coverage": {
+      "distinct_point_witnesses": 94,
+      "pre_declared_bound": 93,
+      "additional_pre_actual_use": 1,
+      "active_CSV_cells_verified": 153,
+      "hit_fields": 5,
+      "Treasury_raw_keys_context": 3752,
+      "Treasury_raw_keys_signal": 3755,
+      "point_witness_unique_keys_each_surface": 94,
+      "per_model_row_known": "NOT_EVALUATED",
+      "all61_historical_asof_qualified": false,
+      "scope_limit": "Only the selected Treasury point sample. Other OANDA/COT/source-clock evidence is retained; no uncovered-as-unavailable inference."
+    },
+    "full_source_preparation_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_DESIGN_20261128_001.json",
+      "sha256": "2e3e3e7c0be71e94d7c5abcf841111f982a7b456f62f1f4b82367d9e889f31e9"
     }
   }
 }

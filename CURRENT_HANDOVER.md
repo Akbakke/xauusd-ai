@@ -63,6 +63,25 @@ eller source-statusoppgradering er gjennomført. Ikke alle61er likeukvalifisert;
 punktbevis/felt-/kildebegrensningerbeholdes. FullMAIN erikkeåpnet. Tekniskfullrute/
 B22/CP256/resume/fullEVAL/strengtlongprofile og nødvendigdatakvalifisering stårigjen.
 
+Kobling av eksisterende punktbevis til eksakte konsumerte rånøkler er ferdig:
+policy macro_primitive_evidence_join binder b542d714.94unikepunkter(93før
+deklarertgrense+May18førmåltbruk) treffer5Treasuryfelt;325felt–nøkkelkanter
+perflate er delteavhengigheter, ikke325uavhengigebevis. Treasuryunionen er3752ctx/
+3755signal;94harpunktbevis i detteutvalget.153aktiveverdier i4hashbundneCSV er
+fersktDecimal-kontrollert mot152sluttledgerceller+May18; allematcher.32inputs/
+14226828bytes/0.149s/72MiBRSS;0HTTP/NPZ/PT/modell/NN/fits/VAL/TEST. Uavhengig
+stdlibrejoin bekrefter tellingene. Detteer IKKE permodellradKNOWN, alle61PIT,
+korreksjonsfinalitet ellerMAINklarering; øvrigeOANDA/COT/klokkebevis beholdes.
+SOURCE_KEYS lagrer unionssett/indekshasher, ikkeperissueradkart. Ingen nyverdi-/
+maske-/inputendring erbegrunnet av joinen. Ikke bruk flere bredecoverageauditer
+eller gjenta lukkedearkivforsøk: neste nyttigearbeid er minste kildeklargjøring av
+fullruten, meddatagatenstengt. Bindeksaktinput/scope før ny nativekvalifisering.
+
+Kildearbeidets eksakte grense er bundet i policy full_source_preparation_design.
+Den tillater kunminste eksplisitteopt-in i eksisterendefullmotor/tynneier; ingen
+MAIN-/tailNN-admisjon. Modell/loss/optimizer/inputs endresikke. Ingen kildereparasjon
+erimplementert eller kildekvalifisert ennå.
+
 Fullrutens kildekart er nå lagret i policy (full_driver_source_review): faktisk
 physical_all_tf har ikke eksplisittM5_side_mean og kaller V2-quality_panels, som
 kreveringenproviderobservasjonutenomD1. Dette villeavvist ekteallTFV3 ettertrening;
