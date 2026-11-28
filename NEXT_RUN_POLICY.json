@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T20:53:37.797919+00:00",
+  "observed_utc": "2026-11-28T21:09:05.950074+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_FULL_TAIL_FAILED_CONSUMED",
+  "status": "M5_SIDE_MEAN_FULL_TAIL_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "A new isolated002 design/source binding/qualification/preflight/backups/admission is required; no use of consumed001 plan or nonexistent technical weights as initializer.",
+  "next_action": "Freeze125qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111862,7 +111862,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
       "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
     },
-    "next_action": "A new isolated002 design/source binding/qualification/preflight/backups/admission is required; no use of consumed001 plan or nonexistent technical weights as initializer.",
+    "next_action": "Bind runtime-qualified metadata overlay and consumed001 closure in existing thin owner/guard; qualify source/real two-observation metadata before any plan or native admission.",
     "indicator_consumption_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
       "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
@@ -111943,6 +111943,10 @@
     "runtime_timestamp_fix_original_failure_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_FAILURE_RUNTIME_REVIEW_20261128_001.json",
       "sha256": "e81b36c5e8a73c5ee10eca26e0ed42853d7f3fa5abf95349b9598eb33a09a6da"
+    },
+    "technical_tail002_execution_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_DESIGN_20261128_002.json",
+      "sha256": "428b623ab74593e643f1d32fc0f23d2fa782c0810f48eecf22409524674fd3b3"
     }
   },
   "native_v3_m5_side_mean_full_tail_mechanics_20261128_001": {
@@ -112007,6 +112011,32 @@
     "runtime_fix_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_FULL_RUNTIME_BINDING_FIX_SOURCE_QUALIFICATION_20261128_001.json",
       "sha256": "ed7ec7a0099850e0b6291cd44fab955644ad88058e3c46dd60c23d95d2bbeecb"
+    }
+  },
+  "native_v3_m5_side_mean_full_tail_mechanics_20261128_002": {
+    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_DESIGN_20261128_002.json",
+      "sha256": "428b623ab74593e643f1d32fc0f23d2fa782c0810f48eecf22409524674fd3b3"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_DESIGN_20261128_001.json",
+      "sha256": "2e3e3e7c0be71e94d7c5abcf841111f982a7b456f62f1f4b82367d9e889f31e9"
+    },
+    "lane": "technical_tail",
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "main_fit_authorized": false,
+    "next_action": "Freeze125qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL002_SOURCE_QUALIFICATION_20261128_001.json",
+      "sha256": "bf8e0a4997bd27d410e5297afa90c95390f862abb380cb3434ddc2e308d903a0"
     }
   }
 }

@@ -1411,7 +1411,7 @@ matches_bound_native_v3_m5_side_mean_full_tail() {
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
     && "$3" == gx1.audit.native_future_state_m5_side_mean_full_tail_v1 \
     && "$4" == --v3-m5-side-mean-full-tail-plan-sha256 && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1
-  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_001.json"
+  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_002.json"
   [[ -f "$expected_plan" && ! -L "$expected_plan" \
     && "$(readlink -f "$expected_plan")" == "$expected_plan" \
     && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$5" ]]
@@ -1423,7 +1423,7 @@ configure_native_v3_m5_side_mean_full_tail() {
     && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
     echo 'FATAL: V3 M5 side mean FULL TAIL requires canonical trainer containment' >&2; exit 75;
   }
-  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_001"
+  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_002"
   [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
     && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
     echo 'FATAL: V3 M5 side mean FULL TAIL output must be fresh and canonical' >&2; exit 75;

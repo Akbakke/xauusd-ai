@@ -150,3 +150,51 @@ def test_bookend_failure_cannot_become_complete(workflow,monkeypatch):
     root,_,_=workflow;monkeypatch.setattr(r,'bookends',lambda *args:({'plan':True,'sources':True,'inputs':False,'policy':True,'boots':True,'HEAD':True},{'check_errors':{'inputs':{'message':'snapshot changed'}}}))
     with pytest.raises(RuntimeError,match='BOOKEND_FAILED'):r.run('a'*64)
     result=json.loads((root/'RESULT.json').read_text());assert result['status']=='FAILED_CONSUMED'and result['bookend_evidence']['check_errors']['inputs']['message']=='snapshot changed'
+
+
+def test_runtime_fix_overrides_are_exact_declared_metadata_changes():
+    design=r.read(r.DESIGN);source=design['source'];fix=r.read(design['basis']['runtime_fix_source_qualification']);original=source['original_122_source_owners'];accepted=source['accepted_122_source_owners'];overrides=source['qualified_runtime_metadata_overrides']
+    assert len(original)==len(accepted)==122 and set(overrides)=={r.backend.SELF,r.backend.TEST}
+    assert {n for n in original if original[n]!=accepted[n]}==set(overrides)
+    assert fix['source_owners']=={n:p['after_sha256']for n,p in overrides.items()}
+    for name,proof in overrides.items():assert original[name]==proof['before_sha256']and accepted[name]==proof['after_sha256']==r.ref(r.REPO/name)['sha256']
+    assert source['unchanged_original_non_guard_count']==118 and source['accepted_current_non_guard_count']==120
+
+
+@pytest.fixture
+def closed001(monkeypatch,tmp_path):
+    design=r.read(r.DESIGN);basis=design['basis'];roles=('consumed001_plan','consumed001_result','consumed001_terminal','consumed001_claim','consumed001_STATE','consumed001_acceptance','consumed001_failure_runtime_review','runtime_fix_source_qualification');values={role:r.read(basis[role])for role in roles};backup=r.read(basis['consumed001_final_backup']);policy=r.read(r.ref(r.o.POLICY));oldroot=values['consumed001_plan']['output_root'];fakeroot=tmp_path/'consumed001';fakeroot.mkdir()
+    for name in('CLAIM.json','RESULT.json','STATE_INVARIANTS.json','TERMINAL.json'):(fakeroot/name).write_text('{}')
+    def relocate(value):return json.loads(json.dumps(value).replace(oldroot,str(fakeroot)))
+    design=relocate(design);values=relocate(values);policy=relocate(policy);basis=design['basis'];mapping={basis[role]['path']:value for role,value in values.items()};mapping[str(r.o.POLICY)]=policy;dead=[]
+    monkeypatch.setattr(r,'read',lambda reference:copy.deepcopy(mapping[reference['path']]))
+    monkeypatch.setattr(r,'ref',lambda path:{'path':str(path),'sha256':'f'*64})
+    monkeypatch.setattr(r.core,'future_cpu_parent_stopped',lambda identity:dead.append(identity))
+    def require_backup(binding,required,owners):
+        assert binding==basis['consumed001_final_backup']and len(required)==5 and len(owners)==125
+        return copy.deepcopy(backup)
+    monkeypatch.setattr(r.cold,'require_backup',require_backup)
+    return design,values,policy,backup,fakeroot,dead
+
+
+def test_closed001_preservation_authenticates_unknown_state_and_metadata_fix(closed001):
+    design,values,_,backup,_,dead=closed001;proof=r.require_closed001(design)
+    assert proof['runtime_fix']==values['runtime_fix_source_qualification']
+    assert proof['refs']=={r.PREFIX+'consumed001_final_manifest':backup['manifest']}
+    assert dead==[values['consumed001_claim']['process_identity']]
+    assert values['consumed001_STATE']['counts']is None
+
+
+@pytest.mark.parametrize('mutation',['bool_remaining','reopen','report','bookend','guess_counts','checkpoint','backup393','fix_attempt','extra_PT'])
+def test_closed001_rejects_scope_or_preservation_gaps(closed001,mutation):
+    design,values,policy,backup,root,_=closed001;closed=policy[values['consumed001_plan']['stage']]
+    if mutation=='bool_remaining':closed['remaining_invocations']=False
+    elif mutation=='reopen':closed['optimizer_authorized']=True
+    elif mutation=='report':values['consumed001_result']['report']={}
+    elif mutation=='bookend':values['consumed001_result']['bookends']['inputs']=False
+    elif mutation=='guess_counts':values['consumed001_STATE']['counts']={}
+    elif mutation=='checkpoint':values['consumed001_failure_runtime_review']['checkpoint_produced']=True
+    elif mutation=='backup393':backup['members_verified']=393
+    elif mutation=='fix_attempt':values['runtime_fix_source_qualification']['forbidden_attempt_counts']['model_constructions']=1
+    else:(root/'POST_TAIL002.pt').write_text('synthetic forbidden output')
+    with pytest.raises(ValueError,match='M5_FULL_TAIL_'):r.require_closed001(design)
