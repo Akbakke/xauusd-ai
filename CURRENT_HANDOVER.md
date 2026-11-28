@@ -9,161 +9,138 @@
   prosessobservasjon og hashbundne kvitteringer overstyrer prosa.
 - Overtakelse: branch/log, `bash scripts/gx1_handover.sh --check`, dette
   dokumentet og aktuelle policyfelt. Eldre bevis åpnes bare ved konkret behov.
-- Root eier policy, launch og integrasjon. Andre agenter har avgrenset eierskap.
-  Historikk ligger i Git og originalkvitteringer, uten nye historikkmapper.
+- Root eier policy, launch og integrasjon; agenter har avgrenset fileierskap.
+  Historikk ligger i Git/originalkvitteringer, uten nye historikkmapper.
 
 ## Gjeldende status og neste arbeid
 
-Nyeste felt er `native_v3_m5_side_mean_initial_20261128_001`:
-SOURCE_QUALIFIED_PLAN_PENDING, execution/training/optimizer=false,
-remaining_invocations=0/relaunch=false. Alle seks globale flagg er false.
-Forelderen `native_v3_m5_primary_side_mean_20261128_001` har kvalifisert
-M5-side-mean-kode; egne INITIAL/cold/fit-bevis finnes ennå ikke. Edge er uoppfylt.
-Siste faktiske NN-jobb er fortsatt forbrukt shared-objective-gradient001;
-ingen ny NN-root/CLAIM er opprettet ved kildefrysing. ROOT/TERMINAL og prosess
-avgjør eventuell senere kjørestatus; NEXT_RUN_POLICY er eneste arbeidsstatus.
+`native_v3_m5_side_mean_initial_20261128_001` er CLOSED_CONSUMED_COMPLETE,
+remaining_invocations=0, relaunch/execution/training/optimizer=false. Alle seks
+globale flagg er false. Ingen NN-jobb kjører. Egen full INITIAL er faktisk kjørt
+og råreview, FINAL-backup og sluttbinding er verifisert i policy før videre NN. Originale planer og kvitteringer beholdes; ingen relansering.
+Edge-målet er aktivt og uoppfylt. Denne INITIAL har null vektoppdateringer.
 
-Neste: fryst107kilders commit, eksakt ny plan/runtime, faktisk CLI-/host-
-preflight og fysisk SOURCE-backup før egen snapshot-først engangsadmisjon.
-Kun INITIAL-forwards og egen uoppdatert modellsnapshot kan innrømmes her;
-ingen optimizer, ny fit eller automatisk neste NN. Gamle planer relanseres ikke.
+Neste felt er `native_v3_m5_side_mean_cold_qualification_20261128_001`, kun
+CLOSED_SOURCE_PREPARATION_ONLY/remaining0, execution/training/optimizer=false.
+Design `V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json`, SHA
+`1b10885407e98ea07f639c50524997b894d4cc0bdb6cdb0b319dbbfeb8bee714`.
+Etter verifisert INITIAL-FINAL-backup: gjenbruk step-/checkpoint-/observer-/
+inputeiere til egen R1/C2-kald kvalifisering. Ingen ny NN eller216stegsfit er
+innrømmet. Neste source/plan/CLI-host-preflight/backup/snapshot må kvalifiseres.
 
-INITIAL-design `V3_M5_SIDE_MEAN_INITIAL_DESIGN_20261128_001.json`, SHA
-`cfe2c0b4a5b424a5b1e8eb3aa5f23ee1556b1850d354eb6cee0de05eef9264c4`,
-låser1385faktiske EVAL/no_grad/equal-TF-forwards, batch256/siste246, alle354550
-TRAIN-rader.20727kohortrader hentes fra samme faktiske F32-capture ved eksakt
-V3 searchsorted(full_context.positions,selected_positions), tids-/kilde-/rang-
-hasher og frossent medlemskap. Ingen81ekstraforwards eller målbasert utvalg.
-Full og kohort skåres av uendrede legacy-prior-/proper-/review-eiere med begge
-vektinger og alle25TF×målår. Ny faktisk modellidentitet merkes separat.
+## Faktisk egen INITIAL
 
-Én fersk kandidat bygges, ingen gamle parametercheckpoints lastes. Kun tre
-identitetsbuffere erstattes i en separat state-dict-visning; hash må være lik
-autentisk gammel INITIAL og fullRNG identisk. Kandidatens egen fullmodellhash
-lagres separat. Ingen modellmutasjon eller ekstra modellkonstruksjon for denne
-kontrollen. Egen INITIAL.pt+JSON skrives før forward med weights_only trygg
-prepublication-/diskreadback og fullstate/RNG-proof; optimizer=None/updates0.
-To F32-logitarkiver publiseres og leses tilbake. Alle26tellere er låst;
-14V3-targetarrays dekodes én gang, ikke16 (sertifikat er JSON-metadata).
+Frosset kildecommit `ac542b58a`, plan-SHA
+`c3341341fc8f03cdd0e62d2491d80fb1bbca3b22f5e61c583962b1e89669d41b`.
+Faktisk1003.892618s, indre/ytreexit0, COMPLETE og alle seks bookends PASS.
+Alle26tellere eksakt:1385model/backbone/readout-forwards over354550TRAIN-rader,
+20727kohortrader samlet fra samme capture, én modell/cache/targetload og14truth-
+arrays. Null optimizerkonstruksjoner/-steg, backward/autograd, gamleCPloads,
+modelrestores, fits, skips eller CONTROL/VAL/TEST-rader. Én egen INITIAL.pt/
+JSON med prepublication- og diskreadback; to F32-logitarkiver/readbacks.
 
-Hverforward kontrollerer625EVAL-modi,fullRNG,60ikke-persistente buffere oggradNone.
-Fullmodellhash kontrolleres før/etter og ved sisteforward før gammel scorers
-mode/RNG-cleanup; ingen1385fulle modellhashinger. Full egen state etter cleanup
-kreves; ingen parameter-/optimizerreload kan skjule endring. Eksisterende
-20G/512M/GPU12GiB/CPU-/temperatur-/effekt-/hostvakter og INITIAL3600/3570s består.
+Alle8genuine familier, M5/M15/H1/H4/D1 og D1/makro inngår. M5 får høyere-TF-
+hjelp før sitt head gjennom familie-/TF-attention, kryss-TF-blanding og delt
+representasjon. `backbone_gradient_policy=None` består. Egne outputs betyr
+ikke uavhengige modeller. Ny `training_objective='M5_side_mean'` gir M5-side
+middelverdi over kjent støtte og beholder de andre ni oppgavenes A_b-nevner.
+Ved null M5-støtte bevares grafkoblet nullgradient, øvrige oppgaver fortsetter;
+bare A_b=0 skipper en hel batch. Ingen feature-/TF-fjerning eller terskelfit.
 
-107eiere = kvalifiserte104 + ny INITIAL-eier og to tester. Alle102gamle ikke-
-guard-eiere er byte-uendret; guard/shell-tillegg reverseres byteeksakt tilf465f445d.
-110nye fokuserte CPU-kontroller PASS; tidligere115 gjenbrukes uten ny kjøring.
-Første nye pakke stoppet på korrekt avdekket produksjonsfeil: gammel gradient-
-CLI stod i ny matcher/dispatch. Bare disse nye fragmentene og bridgekopiene
-ble rettet; gamle ruter/strenge krav er uendret. Feilkvittering001 beholdes,
-ny110PASS er002. AST/bash-n/diff/stale-CLI-kontroller PASS.
-Fersk reell metadata-/planbuilderkontroll inkl.prosjektimport: null modeller,
-optimizer, PT-/NPZ-dekoding og CUDA-init;107kilder/26tellere/SEG-oppsett/ny modell-
-identitet/fysisk binding/all6false verifisert. Runtime/fysiske metadata/modell-
-kontrakt er eksakte innebygde typer, ikke TorchVersion-subklasser.
-Dette er kildekvalifisering, ikke actual INITIAL eller læringsgevinst.
+Egen kandidatmodell har SHA`fca8f06b...`, egen stateSHA`6e9f38dd...` og fullRNG
+`343bc9e441680c73e99ed7fe89595ed2d423ac91b7f2071cb19d74043494305d`.
+Før forward ble bare tre identitetsbuffere erstattet i en separat dict-visning;
+legacyview traff autentisk gammel INITIAL-state`be5b6266...`, mens kandidaten
+var uendret. Ingen gammel parametercheckpoint eller ekstra modell ble lastet.
+Egen INITIAL.pt SHA`c0734c006812721f718a6d800ff5666c6464d078ac4fce9f1b0d313bda50ab18`
+og receipt`99c0c591...` bevarer de faktiske nye vektene/identitetene og RNG.
 
-## Implementert og kontrollert denne bølgen
+Faktisk EVAL/no_grad/equalTF B256/siste246 gjennom alle354550rader, ingen ekstra
+81NN-forwards. Kohortjoin bruker eksakt V3 searchsorted mot provider-globale
+full_context.positions, med ranger/issue-/kildehash og frossent medlemskap.
+Alle625EVAL-modi/fullRNG/60ikke-persistente buffere/gradNone ble kontrollert per
+forward; fullmodellhash før/etter og sisteforward før scorercleanup. Bare modi/
+RNG restaureres; ingen parameter-/optimizerreload. STATE PASS og alle egne
+start-/sluttilstander er uendret. Konstruktør-/parameterparitet er runtimeattestert;
+uavhengig review lastet ikke tensorcheckpointet på nytt.
 
-Den vedtatte enkeltkandidaten er `training_objective='M5_side_mean'`:
+Uavhengig review verifiserte alle107kilder/26tellere/seksbookends og1385batch-
+F32hasher. Bare to egne NPZ/seksarrays/18013296bytes ble dekodet på cappedCPU;
+null modeller/optimizer/PT/target-/gammelNPZ/autograd/CUDA-aktivitet, også under
+prosjektimport. Full tidsakse354550 og kohort20727,1377kildevalgte22h-buckets,
+frosne linspace-ranger og byteeksakt delmengde ble gjenberegnet fra issueklokken.
+Dette er ikke offisiell markedskalender- eller vintagekompletthet.
 
-`L = S_side_M5/N_side_M5 + (sum S_activity + sum øvrige S_side)/A_b`.
+Alle faktiske F32logits er byteeksakte frosne fabrikkprior-logits. Nytt kohort-
+arkiv SHA`4401733dc4dc86851e662413f83b96cde7ad0c4287c819df7b66360ed92cd69b`
+er identisk med original INITIAL. Canonical/pooled/år/støtte/låste verdicts er
+eksakt gammel INITIAL-JSON; ingen target-/gammelNPZ-dekoding for denne kontrollen.
+Full/kohort bruker uendret legacy-prior-/proper-/review-matematikk; faktisk ny
+modellidentitet er merket separat. Review.candidate_phase=PASS2 er det gamle
+låste statistikkfeltet, ikke faktisk ny PASS2. Faktisk fase er INITIAL/0updates.
+Lik startbaseline er ikke bevis for læringsgevinst av det nye tapet.
 
-M5-side får egen middelverdi over sertifisert støtte; de andre ni oppgavene
-beholder sine masker og A_b-nevner. Ved N_side_M5=0 er M5-leddet og direkte
-gradient null, fortsatt koblet til logits. M5-head får gradienttensor, slik at
-AdamW-slotsteg følger øvrige heads; momentum kan fremdeles flytte vekten.
-Bare A_b=0 gir opprinnelig whole-batch-skip. Ingen nye terskler/kalibratorer,
-lambda-grid, feature-/TF-fjerning eller endret optimizer/klipp er innført.
+642signerte maskinvaremålinger,34telemetrirader og guardexit0; ingen stop/fatal
+eller vedlikehold/rebootflag. PeaksGPU62C/minne70C/189.31W/1924MiB, CPU45C/
+31.120573W. Minhostledig54516748288bytes, commitmargin57211318272bytes; fysisk
+200W. Alle20G/512M/GPU12GiB/CPU-/temperatur-/effekt-/hostvakter og INITIAL3600/
+3570s uendret. Windowsboot4 og WSLboot5e297a5c-dffd-4219-9c59-a944fe992542
+uendret; PID1505389/start50704085 er bekreftet borte. Oppstart og senere første
+manuelle15min-kontroll ble brukt; maskinvarevakten overvåket hele tiden.
 
-M5 bruker fortsatt M15/H1/H4/D1, alle åtte familier og D1/makro før sitt head:
-familie-/TF-attention, kryss-TF-blanding og delt representasjon. Egne outputs
-er ikke uavhengige modeller. `backbone_gradient_policy=None` er bevart;
-kandidaten kan ikke kombineres med den gamle detach-referansen M5_primary.
+107eiere/110nye fokuserte CPU-tester PASS; tidligere115 gjenbrukes. Alle102
+ikke-guard-eiere er byte-uendret fra den kvalifiserte M5-side-mean-funksjonen;
+guard/shell-tillegg reverseres byteeksakt tilf465f445d. Før110PASS stoppet første
+pakke på gammel CLI i ny matcher/dispatch; bare disse nye fragmentene/bridge-
+kopiene ble rettet. Original feil001 beholdes. Faktisk preflight001 avviste min
+relative Python-sti;002 stoppet før CLAIM ved utilgjengelig signert telemetri.
+Ny samme2s-måling og faktisk kanonisk003 bestod uten vakt-/timeoutendring.
+SOURCE-backup158filer/3475786bytes er F_FULLFSYNC/allemedlemmer-verifisert på
+separat Mac. Alle seks globale flagg var false ved admission, CLAIM og lukking.
+FINAL-backup187filer/42749557arkivbytes er fysisk F_FULLFSYNC/allemedlemmer-
+verifisert på separat Mac, med egen INITIAL.pt, begge F32-arkiver, alle ROOT-/
+metodebevis,107kilder og lukket neste cold-design. Arkiv-SHA
+`1b5c3542dd92566c26e27f97409b9cf6093b940c60b809864dd4c3bdad65c80b`.
+Sluttbindingen kontrollerte alle filer/kilder mot manifestet; etterfølgende
+policy-/overleveringsbinding beholdes i Git uten selvrefererende arkivhash.
 
-Fem eksisterende eiere har minste opt-in-endring: objective/model,
-core.future_cuda_step, faktisk step-observer og training_step sin A=0-rute.
-Den gamle None-ruten beholder kontraktdict/hash, statekeys, prior-/skåringseiere,
-initialisering/RNG og numerikk. Kandidaten har egen objektiv-/readout-/modell-
-identitet og endrede identitetsbuffere; gammel state avvises før parametercopy.
-Legacy physical_input_identity er bare referanse: ny modell-SHA bindes til de
-samme input-/normaliserings-/målkomponentene. Prior-/skåringsidentitet er fortsatt
-legacy; den er ikke retagget eller refittet som ny treningsidentitet.
+## Egen kald replay før læring
 
-Core krever eksplisitt plan.training_objective og full model_contract som
-stemmer med faktisk modell/readout før zero_grad/forward. Feil legacy/candidate-
-kobling avvises begge veier. Observatøren bruker N_side_M5 for kandidatens
-M5-biasgradient, A_b for andre TF, og merker kandidattelemetri eksplisitt.
-Gamle rapporters form og nevner er uendret.
+Neste R1 bygger én fersk kandidat, verifiserer egen akseptert INITIAL-state/RNG,
+konstruerer egen AdamW og tar nøyaktig originale takes0+1 (96rader hver), med
+observer OFF og egne CP1/CP2. COLD bygger fersk kandidat i ny prosess, verifiserer
+samme INITIAL, laster bare egen R1CP1 gjennom full10/header/slot-prechecks og
+replayer kun take1 med observer ON til eksakt egen C2full10 før ny publisering.
+Det gir også faktisk OFF/ON-nonmutasjon og NativeF32 M5-denominatorvitne.
+Totalt3forwards/backward/tekniske oppdateringer; ingen ekstra skåring/logit-
+forwards, autogradprober eller læringspåstand. INITIAL.pt har INITIAL-onlyschema,
+ikke trenings-checkpointschema; bruk ikke train.strict_restore direkte på den.
 
-104 kildeeiere: de gamle101 minus5 endrede + de samme5 + ny metadataeier og
-to testfiler. Alle96 øvrige gamle eiere er byte-uendret. Ingen guard/shell-
-eller datakode er endret. Metadataeier:
-`gx1/audit/native_future_state_m5_primary_side_mean_v1.py`.
-Den binder design003, eksakt gammel source-plan-SHA6c22985e..., ny modell-/
-inputidentitet, frosne priors og den originale første issue-mix-passeringen.
+Bruk B96/AdamW/klipp1 fra INITIALplan.training_recipe, aldri B256EVAL-recipe.
+Felles teknisk prefiks har2batcher men batches_per_pass216:completed_passes0,
+next_batch2 ved cursor2. COLD kopierer autentisk R1trajektorie eksakt; ikke
+rekonstruer den fra COLDs ekstra inputreferanser. Begge bruker R1originalplanref,
+samme numeriske steps/takebindings og frossen egen INITIAL-kohortskårmappe.
+Full10 suppleres med625modes/60NP/gradNone; tekniske CP1/CP2 blir aldri MAIN-
+initialisator. Senere216stegsfit starter fra fersk egen INITIAL-factoryproof.
 
-115 fokuserte CPU-kontroller PASS på første kjøring:37nye (22tap/modell +15step)
-og78 relevante gamle objective/model/observer/core-cases. Eksisterende capped
-4G/512M/CPU0–7/én numerisk tråd, CUDA eksplisitt sperret. Dekker uavhengig F32-
-taps-/gradientuttrykk, masker/støtte, N=0/A=0, faktiske step-/observerkoblinger,
-AdamW-slotsteg, observer on/off state/RNG og gamle default-/restoregarantier.
-AST, syntaks og avgrenset diff--check PASS. Ingen bred fullsuite er gjentatt.
+Alle seks globale flagg er false under forberedelse og etter lukking. Før en
+kvalifisert faktisk teknisk optimizerkjøring må training_enabled og
+native_training_enabled være TRUE i dens egen eksakte admission; øvrige fire
+forblir FALSE, som eksisterende validate_training_flags/development_validate_flags.
+Ingen optimizer-unntaksrute rundt training_enabled=false. Hvert R1/COLD-løp får
+egen fryst plan/runtime/CLI-host-preflight/backup/snapshot og engangsadmisjon;
+R1 må være avsluttet før COLD. Ingen automatisk MAIN, TEST, Entry/Exit eller handel.
 
-Fersk kontroll mot faktiske JSON-metadata PASS, også gjennom prosjektimport:
-null model-/optimizerkonstruksjoner, checkpoint-/NPZ-dekoding eller CUDA-init.
-Gammelt defaultmodelcontract er eksakt originalt; ny kandidatmodell og fysisk
-identitet er forskjellige som vedtatt. Prior-/skårings-/truth-funksjoner er
-AST-identiske. Input/norm/target/prior og alle TF består. Kandidaten har ingen
-INITIAL-reference eller gjenbrukt parametercheckpoint. Det er kilde- og
-syntetisk CPU-kvalifisering, ikke ny produksjonsgradient, CUDA-replay eller læring.
+Første senere læringsbudsjett forblir låst til én20727kohortpassering/216steg,
+originale takes0..215/batch96/samme AdamW/klipp. Alle5TF vurderes med rad-/målbar-
+NLL/Brier, kalibrering/rangering/aktivitet/25målår/spec/masker/UNKNOWN. Egen INITIAL,
+frosne priors og autentisert originalPASS1 ved samme216budsjett er referanser.
+Aldri1080 som matchet216referanse. Ingen automatisk andre passering/viderefit.
 
-SOURCE-backup138filer/3491259arkivbytes er fysisk F_FULLFSYNC og allemedlemmer-
-verifisert på separat Mac. Alle104kilder,115testers råXML/logg, kvalifisering og
-design er kontrollert mot manifestet. Arkiv-SHA
-`09c1672cb22adaca12b79c0fe7709988baf6c8d37810f6b7d5a657f2ac513012`.
-Ingen kandidatcheckpoint er produsert eller gjenbrukt; gammel kildebackup er
-bare referanse. Etterfølgende policy-/overleveringsbinding beholdes i Git.
-
-## Låst neste INITIAL, replay og læring
-
-Gjeldende design: `V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json` SHA
-`d02836f9580baeed534db7a866a0a8e6c0c2f8bf7d448b2a7c48d036c696413b`.
-Egen fresh INITIAL kreves på354550input-TRAIN-rader og20727kohort med samme
-seed20260911. Gjenbruk kvalifisert featurecache, whole-TRAIN-normalisering,
-fabrikk-/kohortprior og skåringsmatematikk. Ingen ny norm-/priorfit. Ny modell-
-state/RNG-proof bindes; gammel full model-state-SHA er ikke ny kandidatproof.
-Deretter kreves egen kald optimizer/disk-readback/full10-kvalifisering med den
-endrede treningsfunksjonen, via eksisterende R/C2-metode og egne eksakte porter.
-
-Første senere læringsbudsjett er én passering,216oppdateringer, batch96,
-originale issue-mix-takes0..215:20727rader én gang, uendret AdamW/klipp.
-Metadata har kontrollert alle216take-hasher og full disjunkt medlemskap; ingen
-ny shuffle eller målbasert reseleksjon. Sammenlign mot egen fresh INITIAL,
-frosne priors og autentisert originalPASS1 ved samme216budsjett; aldri1080.
-OriginalPASS1 er bundet til egen RESULT/TERMINAL og scoring etter216steg i
-original issue_mix_physical. Det finnes/kreves ingen216checkpoint/full10.
-Original/current scoringfunksjon var AST-identisk ved siste kontroll.
-
-Full20727kohort på alle5TF: rad-/målbar-NLL/Brier, kalibrering/rangering,
-aktivitet, alle25TF×UTC-målår og eksisterende spec/masker/UNKNOWN. Målbar-AUC
-forblir NOT_IMPLEMENTED der eksisterende spec mangler implementasjon.
-M5-forbedring må måles; bedre hjelpetall/lokal cosine erstatter ikke dette.
-Ingen automatisk andre passering, viderefit eller justering etter TEST.
-
-## Målt begrunnelse og ubeviste grenser
-
-Den fullførte, frosne1080diagnosen hadde én lokal motrettet samlet rågradient
-av tre TRAIN-pakker; EVAL hadde ingen av tre. Gram-algebra for én vedtatt
-middelverdiregel støttet å studere kandidaten, ikke optimalitet eller effekt
-av faktisk AdamW/klipping/momentum. Alle inputs/TF ble beholdt. Kun288disjunkte
-TRAIN-rader og én TRAIN-dropoutrealisasjon per pakke; ingen kohortprevalens.
-
-Ekte FINAL1080 er fortsatt M5TRAINFAIL på proper scores. Ny kandidat har ingen
-læringsresultater. Ny INITIAL/cold/fit er ikke startet. Ingen senere kronologisk
-generalisering eller økonomisk edge er målt. TEST er fortsatt forseglet.
+Ekte FINAL1080 er fortsatt M5TRAINFAIL på proper scores. Ny kandidat har kun
+bekreftet startbaseline; cold og læring gjenstår. Senere kronologisk generalisering
+og økonomisk edge er ikke målt; TEST er forseglet og juni2026 gjenbrukt utviklingsVAL.
 
 ## Kvalifisert datagrunnlag og funksjon
 
@@ -232,23 +209,19 @@ generalisering må måles som utfall, ikke antas bevist før første fit.
 ## Bevis som åpnes ved konkret behov
 
 E = /home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001.
-Policy binder eksakte SHA og originalkvitteringer.
+Policy binder eksakte SHA/originalkvitteringer.
 
-- V3_M5_SIDE_MEAN_INITIAL_SOURCE_QUALIFICATION_20261128_001.json:
- 107eiere/110nye tester/0metadata-modeller eller payload; INITIAL ennå ikke kjørt.
-- V3_M5_PRIMARY_SIDE_MEAN_SOURCE_QUALIFICATION_20261128_001.json:
- 104eiere/115fokuserte tester/ferske metadata/0payload-model-CUDA/ny identitet.
-- V3_M5_PRIMARY_SIDE_MEAN_SOURCE_BACKUP/SOURCE_BINDING_20261128_001.json:
- 138fysisk verifiserte medlemmer, alle104kilder og115tester bundet; ingen ny NN.
+- V3_M5_SIDE_MEAN_INITIAL_ACCEPTANCE/ACTUAL_REVIEW_20261128_001.json:
+  faktisk COMPLETE/all26/all6, kilder/F32/stater/egen INITIAL, ingen læring.
+- V3_M5_SIDE_MEAN_INITIAL_SOURCE/FINAL_BACKUP_20261128_001.json:
+  separate fysiske Mac-backuper; aktuell fullføringsstatus/manifest i policy.
+- V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json:
+  lukket kildeklargjøring for R1OFF2/COLDON1, ingen ny NN-admisjon.
+- V3_M5_SIDE_MEAN_INITIAL_SOURCE_QUALIFICATION/PREFLIGHT_20261128_001.json:
+ 107eiere/110nye tester/0metadata-model/payload og faktisk host/CLI-preflight.
 - V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json:
-  egen INITIAL/replay kreves; første fit er låst216steg, ikke innrømmet.
-- V3_M5_SHARED_OBJECTIVE_GRADIENT_ACTUAL_REVIEW/ASSESSMENT_20261128_001.json:
-  forbrukt6forwards/60autograd/0updates og lokale state/RNG/Gram-bevisgrenser.
-- V3_M5_SHARED_OBJECTIVE_GRADIENT_FINAL_BACKUP_20261128_001.json:
- 193fysisk verifiserte medlemmer på separat Mac, inkludert gamle kilder/bevis.
-- V3_FIXED_CONTINUATION_FINAL_BACKUP_20261128_004.json:
- 186medlemmer/ekte1080råvektbackup utenfor Git; bare historisk referanse.
+  enkeltkandidat/låst216budsjett, egen INITIAL/cold kreves før fit.
 
-Aktuell kandidat har ingen NN-root/CLAIM/admission. Eldre fullførte/avbrutte
-planer relanseres aldri; gamle byte-/funksjonsvakter svekkes ikke for å kjøre
-dem med ny kilde. Åpne eldre bevis bare ved konkret avvik/gatebehov via policy/Git.
+ROOT /home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_INITIAL_20261128_001 har
+COMPLETE-terminal og er forbrukt. Alle originaler beholdes. Eldre bevis åpnes
+bare ved konkret avvik eller ny gatekontroll via policy/Git, aldri for relansering.
