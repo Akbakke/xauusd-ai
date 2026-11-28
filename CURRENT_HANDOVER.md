@@ -14,23 +14,36 @@
 
 ## Gjeldende status og neste arbeid
 
-Egen M5-side-mean INITIAL og begge R1/COLD-baner er CLOSED_CONSUMED_COMPLETE,
-remaining_invocations=0 og execution/training/optimizer/relaunch=false. Alle
-seks globale flagg er false, active_lane=None, ingen NN-jobb kjører. INITIAL
-har fysisk FINAL-backup; R1 har egen verifisert SOURCE/FINAL-backup. COLD er
-faktisk kjørt, råreview og fysisk FINAL-backup216medlemmer PASS.
-Ingen av engangsplanene kan relanseres. Edge-målet er aktivt og uoppfylt.
+Egen INITIAL og R1/COLD er fullført og lukket0 med fysiske FINAL-backuper.
+Egen216-fit001 er FAILED_CONSUMED, policy lukket0 og alle seks globale flagg
+false. Eksakt claimet PID1556435/start51348317 er borte. Ingen NN-jobb kjører.
+Plan001 kan aldri relanseres. Edge-målet er aktivt og uoppfylt.
 
-Neste felt er `native_v3_m5_side_mean_fit216_20261128_001`,
-SOURCE_QUALIFIED_PLAN_PENDING/remaining0, execution/training/optimizer=false,
-etter `V3_M5_SIDE_MEAN_FIT216_DESIGN_20261128_001.json`.
-Kvalifiser kun én egen fersk216stegs TRAIN-fit fra
-akseptert INITIALs fabrikkidentitet etter vedtatt enkeltkandidatdesign003.
-Tekniske CP1/CP2 brukes aldri som MAIN-initialisator. Ny kilde/eksakt plan,
-CLI-host-preflight, SOURCE-backup og egen admission kreves før fit. Ingen
-216stegsfit eller senere generalisering er ennå kjørt eller innrømmet.
+Fryst kilde99f98f43c/plan5182a1f8 ga216faktiske oppdateringer og216observasjoner,
+men signert maskinvarevakt stoppet jobben15:12:57Z da MoUsoCoreWorker.exe PID6620
+ble registrert som aktivt vedlikehold.407.976s indre, ytreexit75; seksbookends PASS.
+Alle216batcher/sealed20727-raders dekning/625TRAINmodi/60NP/gradNone og1080
+rapporterte nativeF32-sidegradientgrenser er verifisert. Ressursgrensene ble holdt.
 
-## Egen216-fit: kilde kvalifisert, ennå ikke kjørt
+EVAL rakk14ferdige forwards og inngang til15.; tellere231/230/230inkl216TRAIN.
+scoring_forwards0 er ufullført funksjonsteller. Ingen logits/skår/checkpoint ble
+publisert; FINAL216-mappen er tom, sluttfull10 utilgjengelig. Trente vekter kan
+ikke rekonstrueres fra JSON. Kvalitet/læring motINITIAL/prior er UNKNOWN, ingen
+senere generalisering/edgepåstand. Originale terminaler/STATE/OBS og eksakt
+vedlikeholds-journalvitne beholdes. Fysisk FAILED-FINAL-backup415medlemmer/
+39743619arkivbytes er F_FULLFSYNC/allemedlemmer-verifisert på separat Mac, med
+arkiv-SHA `bc79ab2ac870c5f5c9e79c00208cd92c001d889f8573a8083ad594ec723734bd`.
+Sluttbindingen bekrefter113kilder og alle feilterminaler/tilstander/observasjoner/
+vedlikeholdsvitne mot manifestet. Ingen trent checkpoint finnes i arkivet.
+
+Neste steg er egen lukket002design og bare minste operative rettelse,
+checkpoint etter216oppdateringer FØR EVAL, med full10-likhet før/etter lagring.
+Numerisk modell/loss/seed/skjema/referanser beholdes. En eventuell fersk plan002
+krever egen kilde/plan/hostpreflight/SOURCEbackup/snapshot-først-admisjon; gammel
+admisjon åpner ingenting. Gjeldende vedlikeholdsstatus må måles på nytt før NN.
+Ingen Windows-/service-/sikkerhetsvakt endres. Ingen ny NN er innrømmet nå.
+
+## Egen216-fit: kvalifisert kilde brukt i forbrukt001
 
 Ny avgrenset eier `gx1/audit/native_future_state_m5_side_mean_fit216_v1.py`
 gjenbruker de kvalifiserte numeriske eierne.113eiere:110fra faktisk COLD + ny
@@ -43,7 +56,8 @@ rettet, produksjonskoden uendret. Originale feillogger/XML beholdes. Tidligere
 Faktisk metadata/planbygger etter installasjon av fem forbuds-tellere før
 prosjektimport:0modeller/optimizer/PT-/NPZ-dekoding/CUDA-init. Eksakt samme egen
 INITIAL, fysisk input/normalisering, B96-recipe og20727-raders førstegangsskjema;
-kort87-raders take111, siste take96. Ingen ROOT/CLAIM/plan eller NN-admisjon.
+kort87-raders take111, siste take96. Ved kvalifiseringen:ingen ROOT/CLAIM/plan
+eller NN-admisjon.
 Source-qualification SHA
 `7949d394f40840911cfb1f9a62bbd2b7543438c1dd817f7dab7d03b9dbce3e97`.
 
@@ -52,7 +66,8 @@ full10 før FINAL-skårmappe og én terminalcheckpoint. Skjult RNG-mutasjon før
 scorercleanup og optimizer-mutasjon avviser sluttpublisering. Egen opprinnelig
 INITIAL og tekniske CPs kan hashes som bevis, men dekodes aldri til fit. Eksakt
 kanonisk CLI/plan, fersk host-preflight, fysisk SOURCE-backup og snapshot-først
-engangsadmisjon kreves etter kildefrys. Alle seks globale flagg er fortsatt false.
+engangsadmisjon kreves etter kildefrys. Ved kildekvalifiseringen var alle seks
+globale flagg false; aktuell tilstand eies av policy/originalkvitteringer.
 
 ## Faktisk egen INITIAL
 
