@@ -14,19 +14,20 @@
 
 ## Gjeldende status og neste arbeid
 
-`native_v3_m5_side_mean_initial_20261128_001` er CLOSED_CONSUMED_COMPLETE,
-remaining_invocations=0, relaunch/execution/training/optimizer=false. Alle seks
-globale flagg er false. Ingen NN-jobb kjører. Egen full INITIAL er faktisk kjørt
-og råreview, FINAL-backup og sluttbinding er verifisert i policy før videre NN. Originale planer og kvitteringer beholdes; ingen relansering.
-Edge-målet er aktivt og uoppfylt. Denne INITIAL har null vektoppdateringer.
+Egen M5-side-mean INITIAL og begge R1/COLD-baner er CLOSED_CONSUMED_COMPLETE,
+remaining_invocations=0 og execution/training/optimizer/relaunch=false. Alle
+seks globale flagg er false, active_lane=None, ingen NN-jobb kjører. INITIAL
+har fysisk FINAL-backup; R1 har egen verifisert SOURCE/FINAL-backup. COLD er
+faktisk kjørt, råreview og fysisk FINAL-backup216medlemmer PASS.
+Ingen av engangsplanene kan relanseres. Edge-målet er aktivt og uoppfylt.
 
-Neste felt er `native_v3_m5_side_mean_cold_qualification_20261128_001`, kun
-SOURCE_QUALIFIED_REFERENCE_PLAN_PENDING/remaining0, execution/training/optimizer=false.
-Design `V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json`, SHA
-`1b10885407e98ea07f639c50524997b894d4cc0bdb6cdb0b319dbbfeb8bee714`.
-Etter verifisert INITIAL-FINAL-backup: gjenbruk step-/checkpoint-/observer-/
-inputeiere til egen R1/C2-kald kvalifisering. Ingen ny NN eller216stegsfit er
-innrømmet. Neste source/plan/CLI-host-preflight/backup/snapshot må kvalifiseres.
+Neste felt er `native_v3_m5_side_mean_fit216_20261128_001`, kun lukket
+kildeklargjøring etter `V3_M5_SIDE_MEAN_FIT216_DESIGN_20261128_001.json`.
+Kvalifiser kun én egen fersk216stegs TRAIN-fit fra
+akseptert INITIALs fabrikkidentitet etter vedtatt enkeltkandidatdesign003.
+Tekniske CP1/CP2 brukes aldri som MAIN-initialisator. Ny kilde/eksakt plan,
+CLI-host-preflight, SOURCE-backup og egen admission kreves før fit. Ingen
+216stegsfit eller senere generalisering er ennå kjørt eller innrømmet.
 
 ## Faktisk egen INITIAL
 
@@ -104,68 +105,57 @@ metodebevis,107kilder og lukket neste cold-design. Arkiv-SHA
 Sluttbindingen kontrollerte alle filer/kilder mot manifestet; etterfølgende
 policy-/overleveringsbinding beholdes i Git uten selvrefererende arkivhash.
 
-## Kald replay: kilde kvalifisert, ennå ikke kjørt
+## Faktisk egen R1/COLD-kvalifisering
 
-Ny eier `gx1/audit/native_future_state_m5_side_mean_cold_v1.py`, kun egen R1/C2.
-110kildeeiere:107fra akseptert INITIAL + denne eieren og to tester. Alle105
-ikke-guard-eiere er byte-uendret; guard/shell-tillegg reverseres byteeksakt til
-ca47a5014.120nye fokuserte CPU-tester PASS på første kjøring; tidligere115+110
-beståtte kontroller gjenbrukes. AST/bash-n/stale-CLI/diff-kontroller bestått.
-Fersk faktisk reference-metadata-/planbuilderkontroll inkl.prosjektimport har
-0modeller/optimizer/PT-/NPZ-dekoding/CUDA-init, alle6globale flagg false, ingen
-ROOT/CLAIM. Ny COLD-parentmetadata kan først kvalifiseres etter faktisk egen R1;
-syntetiske tester er ikke denne faktiske kvitteringen.
+Frosset kildecommit `f56f6d6fe`,110kildeeiere,120nye fokuserte CPU-tester PASS;
+tidligere115+110tester gjenbrukt.105tidligere ikke-guard-eiere er byte-uendret;
+ny guard/shell-bridge reverseres byteeksakt til ca47a5014. Faktisk metadata
+for både reference og autentisk avsluttet R1 som COLD-forelder: null modeller,
+optimizer/PT-/NPZ-dekoding/CUDA-init, også under prosjektimport.
 
-Begge baner binder nøyaktig25forhåndsvalgte tellere. B96-recipe er akseptert
-INITIAL.training_recipe; INITIAL.recipeB256 er bare EVAL. Decoder-wrapper tillater
-kun to inputNPZ og egne nye checkpoint-readbacks; COLD får i tillegg bare egen
-R1C1. INITIAL.pt kan hashes for integritet, men dekodes aldri; R1C2 dekodes ikke
-for cold-sammenligning. Ingen gammel IO-/modelleier endret. Begge ferske fabrikker
-må også matche akseptert INITIALs625modi/60NP/navn/gradNone før optimizer, i tillegg
-til egen full modellstate/RNG. Full10 og eksterne step-observasjoner holdes adskilt.
+R1-planSHA `0e8b9ca94c1cc5b86e8ae150e26eb183899adb1d4bae88604e98aee3c0db7ac8`:
+fersk kandidat med egen INITIAL-state/RNG, to takes0+1 à96rader, observerOFF,
+tooppdateringer/egneCP1+CP2. COLD-planSHA
+`cfe9c15b6f47c171882ce903a92c89ce6da6378c593b581e28b4979d7905f72a`:
+ny prosess/samme ferske INITIAL-proof, bare autentisk egen R1CP1 lastet/restaurert,
+én take1/oppdatering med observerON. B96/AdamW/klipp1 beholdt. Teknisk cursor2
+er completed_passes0/next_batch2 av216, aldri en full pass.
 
-Foreldrens active_lane settes bare ved faktisk admission, ellers None; toppens
-autorisasjoner/teller speiler aktuell lane. Andre lane beholdes deaktivert0.
-Referanse må være avsluttet og dens egne CP1/CP2 fysisk FINAL-backupverifisert
-før COLD-planen kan bindes. Ingen kodeendring mellom de to kjøringene.
+Begge COMPLETE, indre/ytreexit0, alle25tellere/seksbookends eksakt. COLDs C2
+er bitidentisk med R1 på alle10fulltilstandsbevis, også optimizer/RNG/steps/
+scores/trajektorie. Autentisk C1restore og OFF/ON-nonmutasjon er faktisk målt.
+Full10 er supplert med625TRAINmodi/60ikke-persistente buffere/gradNone, uendret
+uten cleanup-reload. Totalt3forwards/backward/tekniske oppdateringer, ingen
+skåringsforward/autogradprobe/nyttprior-/normaliseringsfit/CONTROL/VAL/TEST.
 
-## Egen kald replay før læring
+Én faktisk NativeF32-observasjon: M5 side-known59/nevner59, øvrige4 side-nevnere
+A_b=480, alle fem nativegradienter innen sine F32-feilgrenser. Dette er korrekt
+losskonsum, ikke målt prediksjonsforbedring. Uavhengig metadata/rålogreview
+bekrefter kvitteringer/full10/tilstander; ingen nye PT-/NPZ-dekodinger eller NN.
+Tekniske CP1/CP2 blir aldri MAIN-initialisator;216fit starter ferskt.
 
-Neste R1 bygger én fersk kandidat, verifiserer egen akseptert INITIAL-state/RNG,
-konstruerer egen AdamW og tar nøyaktig originale takes0+1 (96rader hver), med
-observer OFF og egne CP1/CP2. COLD bygger fersk kandidat i ny prosess, verifiserer
-samme INITIAL, laster bare egen R1CP1 gjennom full10/header/slot-prechecks og
-replayer kun take1 med observer ON til eksakt egen C2full10 før ny publisering.
-Det gir også faktisk OFF/ON-nonmutasjon og NativeF32 M5-denominatorvitne.
-Totalt3forwards/backward/tekniske oppdateringer; ingen ekstra skåring/logit-
-forwards, autogradprober eller læringspåstand. INITIAL.pt har INITIAL-onlyschema,
-ikke trenings-checkpointschema; bruk ikke train.strict_restore direkte på den.
+Begge kjørte separat gjennom20G/512M-profil og uendrede maskinvarevakter.
+R1preflight001 stoppet før CLAIM ved utilgjengelig signert telemetri; samme2s
+måling og faktisk002 bestod uten endrede grenser. COLDpreflight001 bestod.
+Bare training_enabled/native_training_enabled var true under hver egen eksakte
+admission; øvrige fire var false. Etter lukking er alle seks false. Ingen
+kilde-/policyendring under kjøring, begge claimede prosesser er borte.
 
-Bruk B96/AdamW/klipp1 fra INITIALplan.training_recipe, aldri B256EVAL-recipe.
-Felles teknisk prefiks har2batcher men batches_per_pass216:completed_passes0,
-next_batch2 ved cursor2. COLD kopierer autentisk R1trajektorie eksakt; ikke
-rekonstruer den fra COLDs ekstra inputreferanser. Begge bruker R1originalplanref,
-samme numeriske steps/takebindings og frossen egen INITIAL-kohortskårmappe.
-Full10 suppleres med625modes/60NP/gradNone; tekniske CP1/CP2 blir aldri MAIN-
-initialisator. Senere216stegsfit starter fra fersk egen INITIAL-factoryproof.
+COLD-FINAL:216medlemmer/83093790arkivbytes, F_FULLFSYNC og uavhengig full
+medlemsreadback på separat Mac. Arkiv-SHA
+`f24a8168c327c873942b391ee04570f8358dc77ac0ca54ba96a825a35b5c5414`.
+Sluttbindingen bekrefter egen plan/resultat/terminal/claim/checkpoints/review og
+alle110kilder mot manifestet. Siste policy-/overleveringsbinding finnes i Git.
 
-Alle seks globale flagg er false under forberedelse og etter lukking. Før en
-kvalifisert faktisk teknisk optimizerkjøring må training_enabled og
-native_training_enabled være TRUE i dens egen eksakte admission; øvrige fire
-forblir FALSE, som eksisterende validate_training_flags/development_validate_flags.
-Ingen optimizer-unntaksrute rundt training_enabled=false. Hvert R1/COLD-løp får
-egen fryst plan/runtime/CLI-host-preflight/backup/snapshot og engangsadmisjon;
-R1 må være avsluttet før COLD. Ingen automatisk MAIN, TEST, Entry/Exit eller handel.
-
-Første senere læringsbudsjett forblir låst til én20727kohortpassering/216steg,
-originale takes0..215/batch96/samme AdamW/klipp. Alle5TF vurderes med rad-/målbar-
-NLL/Brier, kalibrering/rangering/aktivitet/25målår/spec/masker/UNKNOWN. Egen INITIAL,
-frosne priors og autentisert originalPASS1 ved samme216budsjett er referanser.
-Aldri1080 som matchet216referanse. Ingen automatisk andre passering/viderefit.
-
-Ekte FINAL1080 er fortsatt M5TRAINFAIL på proper scores. Ny kandidat har kun
-bekreftet startbaseline; cold og læring gjenstår. Senere kronologisk generalisering
-og økonomisk edge er ikke målt; TEST er forseglet og juni2026 gjenbrukt utviklingsVAL.
+Ny216design låser25tellere:216TRAIN+81EVAL=297forwards,216backward/oppdateringer/
+observerrecords, én FINAL216checkpoint/readback, ett logitarkiv/readback og null
+checkpointloads/restores/ekstraINITIALforwards/fits/VAL/TEST. Originale takes0–215
+brukes én gang med eksakte radtall:215batcher à96 og én à87 i original rekkefølge;
+sistebatch er96. Faktisk skårfase PASS1 pakkes som FINAL216, aldri faktiskPASS2.
+Eget INITIAL/prior og autentisk originalPASS1 ved216 er referanser; ingen ikke-
+eksisterende CP216 eller1080substitutt. Alle5TF/25årsceller og regresjoner
+rapporteres. EVAL må bevare full10/625modi/60NP/RNG/grad før FINAL-skårref legges
+til. Ingen216modell eller senere generalisering er kjørt.
 
 ## Kvalifisert datagrunnlag og funksjon
 
@@ -241,9 +231,9 @@ Policy binder eksakte SHA/originalkvitteringer.
 - V3_M5_SIDE_MEAN_INITIAL_SOURCE/FINAL_BACKUP_20261128_001.json:
   separate fysiske Mac-backuper; aktuell fullføringsstatus/manifest i policy.
 - V3_M5_SIDE_MEAN_COLD_SOURCE_QUALIFICATION_20261128_001.json:
- 110eiere/120nye tester/faktiskreference-metadata/0payload-model-CUDA; ingen R1 ennå.
+ 110eiere/120nye tester/faktiskreference-metadata/0payload-model-CUDA.
 - V3_M5_SIDE_MEAN_COLD_QUALIFICATION_DESIGN_20261128_001.json:
-  lukket kildeklargjøring for R1OFF2/COLDON1, ingen ny NN-admisjon.
+  vedtatt R1OFF2/COLDON1; begge nå faktisk forbrukt og lukket.
 - V3_M5_SIDE_MEAN_INITIAL_SOURCE_QUALIFICATION/PREFLIGHT_20261128_001.json:
  107eiere/110nye tester/0metadata-model/payload og faktisk host/CLI-preflight.
 - V3_M5_PRIMARY_SIDE_MEAN_DESIGN_20261128_003.json:
