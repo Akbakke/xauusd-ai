@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T17:53:07.282827+00:00",
+  "observed_utc": "2026-11-28T18:41:45.092555+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_PASS2_SOURCE_QUALIFIED",
+  "status": "FULL354550_TECHNICAL_READINESS_REVIEW_ONLY",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Freeze119qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+  "next_action": "Reuse qualified inputconsumption/fullINITIAL; complete only missing fullpopulation/tail/driver/longrun/admission gates. No further smallcohortfit or MAIN before readiness.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111779,7 +111779,7 @@
     }
   },
   "native_v3_m5_side_mean_pass2_20261128_002": {
-    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "status": "CLOSED_CONSUMED_COMPLETE",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_DESIGN_20261128_002.json",
       "sha256": "007d238ae896a1da2aa8b8c18f55c32fb3751b013331418f9236d65c3fbd024e"
@@ -111800,10 +111800,80 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_UNCLAIMED_GUARD_REJECTION_20261128_001.json",
       "sha256": "d1f9f696baf61614c605d3edd1a5b641add2c201d7214a07d4d09387b285b5e8"
     },
-    "next_action": "Freeze119qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "next_action": "Complete432 reviewed and physicalFINAL467 backedup. Next work is full354550 technicalreadiness; no relaunch or furthercohortfit.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_SOURCE_QUALIFICATION_20261128_002.json",
       "sha256": "ecff9f9aedd6fa9607aa7e12e75974a43adef28eff4e54f1fd8e71e82fb8f99e"
+    },
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002.json",
+      "sha256": "1b3467a7c1b28363986dc5bef7583c03fe8e5ea3d0c372daa581e6b33714c9b4"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_PREFLIGHT_20261128_002.json",
+      "sha256": "6dd13d7bd2e28d86e4513e59dbb3bf4cac9fbae4c9f564dac27bce4ff479a8c6"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_SOURCE_BACKUP_20261128_002.json",
+      "sha256": "1221252f2fac083a88299ebbe3f8e6378882f8cfef5dd8c8ea8ff29825e257e6"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002/RESULT.json",
+      "sha256": "1933bd2217b88391783a68329466f9c9766578d4152603ae1dac61c1b522b07a"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002/TERMINAL.json",
+      "sha256": "66d1399b9778b039f3ed34c28ca6aaf5ce44fa0219324c6cf6677378be055843"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACCEPTANCE_20261128_002.json",
+      "sha256": "8f65fdda51e9d6cd7bacd0333e22a511a3096b8d777cc0976402b4047ae268f5"
+    },
+    "actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
+      "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
+    },
+    "all5_TRAIN_verdict": "FAIL",
+    "later_generalization": "NOT_MEASURED",
+    "economic_edge": "UNKNOWN",
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_FINAL_BACKUP_20261128_002.json",
+      "sha256": "38901ba19e129282ce809c8b851d95eb1580da3ce16191029a3a196837740922"
     }
+  },
+  "native_v3_m5_side_mean_full_train_readiness_20261128_001": {
+    "status": "CLOSED_READINESS_REVIEW_ONLY",
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "requested_TRAIN_rows": 354550,
+    "user_condition": "Full training only when technically ready and all genuine indicators/context are actually connected.",
+    "basis_completed_cohort_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002.json",
+      "sha256": "1b3467a7c1b28363986dc5bef7583c03fe8e5ea3d0c372daa581e6b33714c9b4"
+    },
+    "basis_completed_cohort_actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
+      "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
+    },
+    "next_action": "Reuse qualified inputconsumption/fullINITIAL; complete only missing fullpopulation/tail/driver/longrun/admission gates. No further smallcohortfit or MAIN before readiness.",
+    "indicator_consumption_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
+      "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
+    },
+    "input_consumption_qualified": true,
+    "pending_technical_gates": [
+      "Full354550 clock/V3mask audit,3694B96/last22/no droppedrows",
+      "Currentcandidate genuineB22 TRAIN/backward if absent from reused proof",
+      "FullV3driver and periodicCP/resume/full1385EVAL state guards",
+      "New main longprofile preserving current strict hardware limits",
+      "Explicit current source/calendar/vintage/main admission scope review"
+    ]
   }
 }

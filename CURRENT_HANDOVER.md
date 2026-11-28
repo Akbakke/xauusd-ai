@@ -14,72 +14,64 @@
 
 ## Gjeldende status og neste arbeid
 
-003 er COMPLETE/indre og ytre exit0 på494.771643s. Fryst kilde5aa44efb7,
-plan-SHA `c160e08ba7f09d87fe7553929939c28525e7c54ae7ec97468782ba3913f09328`.
-Aktuelt felt `native_v3_m5_side_mean_fit216_20261128_003` er
-CLOSED_CONSUMED_COMPLETE, remaining_invocations=0 og alle seks globale flaggfalse.
-Claimet prosess er bekreftet borte; ingen ny jobb eller automatisk fortsettelse.
-001/002 er fortsatt forbrukt/lukket0 etter signert hostvedlikehold, med fysiske
-FINAL-backuper415/423filer. Tapte vekter i disse er ikke gjenskapt fra JSON.
+Aktuell NN er avsluttet/lukket0: NATIVE_V3_M5_SIDE_MEAN_PASS2_20261128_002,
+COMPLETE/indre+ytre0 på501.936332s. Frystkilde567eec16a; plan-SHA
+`1b3467a7c1b28363986dc5bef7583c03fe8e5ea3d0c372daa581e6b33714c9b4`.
+Genuine egen FINAL216/full10/AdamW/fullRNG ble restaurert og kontrollert før
+barnetrajektorien.216nye steg gir432 totalt. Alle25tellere/seksbookends PASS;
+297FW/216OBS/81EVAL/1load+restore/2CP. PRE_EVAL432 og FINAL432 er publisert med
+full10/outside/IO/EVAL-bevis uten cleanupreload. PID1612132/start52413202 er
+bekreftet borte. Alle seks globale flaggfalse. Ingen ny trening er åpnet.
 
-003 fullførte216oppdateringer/20727TRAIN-rader og81EVAL=297forwards. Alle25
-planlagte tellere og seksbookends PASS. PRE_EVAL216 og FINAL216.pt/JSON er
-publisert med fysisk readback. PRE-EVAL IO og EVAL bevarte fullmodell/optimizer/
-RNG/modi/NPbuffere/grad uten cleanuprestore.216OBS, stream og take-/RNG-grenser
-matcher lagrede001-observabler eksakt; dette rekonstruerer ikke001s fullmodell.
-Uavhengig metadatareview kontrollerte JSON/hashrefs/observabler; ingen ny NN,
-PT-/NPZ-dekoding eller uavhengig tensorrestore i review.
+Dette er bare to lokale epoker på20727av354550TRAIN-rader,41454radeksponeringer;
+ingen full354550-treningsepoke er kjørt. Full354550INITIAL er allerede kvalifisert.
+M5AUC økte0.525223→0.538809 og i alle fem år, men meanUP falt49.7946%→47.5582%
+vedtruth50.8831%. M5Brier ble0.250250550 motprior0.249922011. Øvrige fire TF
+slår samletprior underbeggevektinger. All5TRAIN/proper/årsstabilitet er fortsatt
+FAIL; seneregeneralisering NOT_MEASURED/økonomi UNKNOWN. Dette er ingen generell
+dom over tilstrekkelig trent modell. Ingen fittedkalibrator/nyloss/terskel er brukt.
 
-Låst all5 TRAIN-verdict FAIL: primary proper og tidsblokkstabilitet FAIL.
-M5 forbedrer både NLL/Brier mot egen INITIAL og originalPASS1 ved samme216steg,
-med både rad-/målbarvekting. M5 samlet NLL0.692646880611, Brier0.249749898393,
-rad-AUC0.525223006019; COHORTprior0.692991194087/0.249922010819.
-Dette er liten forbedring på brukt TRAIN-utvalg, ikke senere generalisering.
-M15/H1-regresjoner og H4-vektingsforskjell består; alle5TF/25årsceller beholdes.
-Senere generalisering NOT_MEASURED og økonomisk edge UNKNOWN. TEST er uberørt.
+Brukeren prioriterer nå ALLE354550rader og fulltrening KUN når alt teknisk er klart.
+Aktuelt policyfelt native_v3_m5_side_mean_full_train_readiness_20261128_001 er
+CLOSED_READINESS_REVIEW_ONLY/rem0/mainfalse. Ingen ny liten cohort-epoch. Root
+sikrer nå fysiskFINALbackup og reviderer faktiskkonsum av ALLE genuine indikatorer,
+fullV3-14feltadapter, støtte/tap/gradient/prior/scoring, fullB96hale22 og kaldrestore/
+ressursvakter. Eksisterende fullINITIAL og beståtte mekanikk gjenbrukes deridentisk.
+Konkret observert fullruterisiko: generic training.load_context/packet er fortsatt
+legacyTRUTH12; kvalifisert provider_hlc_baseline.load_context/packet har ektefull354550
+med14V3felt. Ingen mainplan kan åpnes ved bare å øke cohortrows. Gamle mainprofiler
+kan ogsåhaandrevarme-/effektgrenser; dagens75/80C/250W/20G/512M/12GiB/CPU/host/
+maintenancevakter måbevares. Ny fullplan/admisjon kreves etter dokumentert readiness.
 
-Aktuell faktisk review/akseptanse/skåring/terminal er hashbundet i policy.
-Fysisk FINAL-backup er ferdig:447medlemmer/216550046arkivbytes på separat Mac,
-F_FULLFSYNC og alle medlemmer uavhengig lest/hashverifisert. Arkiv-SHA
-`192ab89b5d3a87e4abbe65c75504872186ee4d392beeddec36a1415aba797712`.
-Begge egne PTcheckpoints og alle116kilder/sluttkvitteringer/review er bundet
-til manifestet. Neste er gjennomgang av målte all5/år-regresjoner før noen ny
-separat kvalifisert design. Ingen videre trening er åpnet. Hele
-354550TRAIN er bare målt som INITIAL, ikke trent av denne216stegskohorttesten.
-Ingen OS/service/scheduler/vakt/2s-frist er endret. Observerte MoUso-starter
-med timeavstand gir ingen garanti om fremtidig vedlikeholdsvindu.
+96fokuserte002tester PASS; gamle16defaulttester gjenbrukt med samme95617170-engine.
+119kildeeiere/113gamle byteuendret og faktisk metadata-builder→guardtrace PASS med
+femforbudstellere0. Bare upublisert plan/policy var virtualisert;15andre metadatareads
+var ekte. Publisert bound-guard og kanonisk preflight bestod også. Første preflight
+avviste utilgjengeligtelemetri førCLAIM; samme2squery ogpreflight002 bestod, ingen
+frister/vakter/OS/service/scheduler erendret. SOURCE436filer/41126798bytes er
+F_FULLFSYNC/uavhengigallemedlemmer-verifisert på separatMac, arkiv-SHA
+`e9760560f5855d8be080d57d7b7e6a9a99f96817019f5f0f91e2599c5f44d2ae`.
+SnapshotførpolicyadmisjonSHA78a9dd60; source/HEAD/policy varfryst underNN. Oppstart
+og ett15min-kontrollvindu ble brukt; signertmaskinvarevakt overvåket heleforløpet.
+323målinger, ingen stop/fatal/hostflag; peaksGPU61/68C/186.77W/9772MiB,CPU44C/
+36.886162W,fysisk200W; minhost54.775GB/commitmargin49.589GB. Alleoriginalkvitteringer
+og checkpoints beholdes. Uavhengig review er JSON/hash/lagret-runtimebevis, ikke
+uavhengig tensorreload/NPZ-dekoding. FINALbackup er ferdig:467medlemmer/220080675arkivbytes på separatMac,
+F_FULLFSYNC/allemedlemmer uavhengiglest og hashverifisert. Arkiv-SHA
+`e7217aa0b762b79fcfaad6201a95589e8b82125c2cfffbffb51d3ba567b4c6fe`.
+Begge egnePTcheckpoints og alle119kilder/sluttkvitteringer/review er manifestbundet.
 
-### Aktuell avgrensning: uendret andrepass til432, identitet002
+Indikatorrevisjon a101b2f7 er publisert med50stdlibJSON/AST/sourcechecks PASS:
+318signalnavn/132ctx/5x256TFfelt/61makro/25scalaraliases uten frakoblede deklarerte
+aktive felt. Fire målte konstante informasjons-/klokkefelt er ikke slettet. Full
+354550INITIAL konsumerte alle disse flatene; marginalgradient/nytte og historisk
+vintage/asof-validitet er fortsatt UNKNOWN. Dette oppgraderer ikke13/3/4-status.
 
-Momentdiagnosen er hashbundet i policy (7JSON/0NPZ/PT/NN/fits). M52024-feilen
-har både middelavvik og svak rangering; H1 mister også rangering.135/216steg
-ble klippet, men ingen målt fullparameterårsak begrunner endret klipp/AdamW/loss.
-Dette begrunner ett forhåndslåst andrepass til432, ikke forventet PASS.
-
-001-kilden bestod103fokuserte CPUtester og planbyggeren hadde fem forbuds-
-tellere0. Virkelig bound-plan-kontroll av den publiserte001-planen avviste
-imidlertid feil guard-/fixturefelt: original432-plan har lane=fit, ikke phase.
-Original001-plan/logg/policy er bevart og hashbundet i guard_rejection.001 er
-CLOSED_UNCLAIMED_GUARD_REJECTED/rem0; ingen ROOT/CLAIM/NN/admisjon/snapshot
-ble opprettet. Planen kan verken omskrives eller startes. Dette var en
-metadata-/testfixturefeil, ikke et læringsresultat eller en modellfeil.
-
-Aktuelt policyfelt native_v3_m5_side_mean_pass2_20261128_002 er kun
-SOURCE_QUALIFIED_PLAN_PENDING/rem0, alle seks globale flaggfalse. Nytt eksakt
-design er hashbundet i policy. Samme modul/CLI/profile og95617170-engine skal
-beholdes; bare metadatafeltet/fixture/aktividentitet er rettet.96fokuserte tester
-bestod første002_001kjøring (33leaf+63guard). De16gamle defaulttestene gjenbrukes
-med identisk95617170-engine. Faktisk builder/guardtrace brukte alle ekte metadata,
-kun upublisert plan og preparedpolicy ble virtuelt lest i kvalifiseringen. Alle
-fem forbudstellere0; ingen fysisk plan/ROOT/policy ble endret i tracen.
-Kvalifiserings-SHA `ecff9f9aedd6fa9607aa7e12e75974a43adef28eff4e54f1fd8e71e82fb8f99e`.
-119kilder/113gamle byteuendret og25tellere er kontrollert. Ingen002plan/ROOT/CLAIM/NN.
-Neste er kildefrys/eksaktplan/kanonisk hostpreflight/fysiskSOURCEbackup før
-separat snapshot-først-admisjon.
-Samme egne FINAL216/full10/AdamW/RNG videreføres med originaltakes216:432 én
-gang tilSTOP432,216nyeOBS/81EVAL/2CP. Samme familier/TF/loss/recipe/klipp og
-all5/25år/begge vektinger mot INITIAL/216/prior/originalPASS2. Ingen ekstra
-baseline/cold-NN, CP217, endepunktvalg, tredje pass eller parametersøk.
+Forrige PASS2-plan001 er CLOSED_UNCLAIMED_GUARD_REJECTED/rem0 og bevart urørt:
+virkeligguard brukte phase i stedetfor originalplanens lane. Ingen ROOT/CLAIM/NN/
+admisjon fantes. Feilfixture/felt ble rettet og002fik egenkvalifisering; ikke relanser001.
+Tidligere FIT216-001/002 er fortsatt FAILED_CONSUMED etterhostvedlikehold med
+verifiserte415/423FINALbackuper; FIT216-003 og dens447FINALbackup er bevart.
 
 ## Gjenoppretting003: samme program, identitet kvalifisert
 
