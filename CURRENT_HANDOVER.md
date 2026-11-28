@@ -14,39 +14,40 @@
 
 ## Gjeldende status og neste arbeid
 
-Egen INITIAL og R1/COLD er fullført og lukket0 med fysiske FINAL-backuper.
-Egen216-fit001 er FAILED_CONSUMED, policy lukket0 og alle seks globale flagg
-false. Eksakt claimet PID1556435/start51348317 er borte. Ingen NN-jobb kjører.
-Plan001 kan aldri relanseres. Edge-målet er aktivt og uoppfylt.
+001 og002 er FAILED_CONSUMED/lukket0 etter to separate signerte vedlikeholds-
+avbrudd. Alle seks globale flagg er false; eksakt002PID1574824/start51721584 er
+borte, ingen NN-jobb kjører. Ingen av planene kan relanseres. Edge er uoppfylt.
 
-Fryst kilde99f98f43c/plan5182a1f8 ga216faktiske oppdateringer og216observasjoner,
-men signert maskinvarevakt stoppet jobben15:12:57Z da MoUsoCoreWorker.exe PID6620
-ble registrert som aktivt vedlikehold.407.976s indre, ytreexit75; seksbookends PASS.
-Alle216batcher/sealed20727-raders dekning/625TRAINmodi/60NP/gradNone og1080
-rapporterte nativeF32-sidegradientgrenser er verifisert. Ressursgrensene ble holdt.
+002plan09fb3381/kilde31339c2b2 ble stoppet16:12:56Z etter273.8688s.143ferdige
+oppdateringer/13719radeksponeringer matcher001s take-/RNG-prefiks eksakt; stream
+matcherhel001.144.model/backbone/readout-entry ble avbrutt i backward. Ingen
+OBS/checkpoint/EVAL/skår ble publisert; observer_records0 er hel-løps-teller.
+grad_none=false bevarer avbrutt backward ærlig.625TRAIN/60NP/buffer-/paramnavn-
+invarianter og alle143ferdige grensekontroller/seksbookends PASS; fullmodell/
+sluttfull10 og kvalitet UNKNOWN. PRE_EVAL-punktet ble ikke nådd; ingen numerisk
+eller persistence-endring er begrunnet av dette andre vedlikeholdsavbruddet.
 
-EVAL rakk14ferdige forwards og inngang til15.; tellere231/230/230inkl216TRAIN.
-scoring_forwards0 er ufullført funksjonsteller. Ingen logits/skår/checkpoint ble
-publisert; FINAL216-mappen er tom, sluttfull10 utilgjengelig. Trente vekter kan
-ikke rekonstrueres fra JSON. Kvalitet/læring motINITIAL/prior er UNKNOWN, ingen
-senere generalisering/edgepåstand. Originale terminaler/STATE/OBS og eksakt
-vedlikeholds-journalvitne beholdes. Fysisk FAILED-FINAL-backup415medlemmer/
-39743619arkivbytes er F_FULLFSYNC/allemedlemmer-verifisert på separat Mac, med
-arkiv-SHA `bc79ab2ac870c5f5c9e79c00208cd92c001d889f8573a8083ad594ec723734bd`.
-Sluttbindingen bekrefter113kilder og alle feilterminaler/tilstander/observasjoner/
-vedlikeholdsvitne mot manifestet. Ingen trent checkpoint finnes i arkivet.
+Eksakt002journalvitne viser MoUsoCoreWorker.exe PID10168 opprettet16:12:55.786Z,
+nesten én time etter001PID6620. Dette er observert gjentakelse, ingen garanti
+om fremtidig tidsvindu. Bruk fersk signert klarstatus og målte oppgavestatus;
+behold alle vakter/2s-frister og ingen OS-/service-/schedulerendring.
 
-Neste felt er `native_v3_m5_side_mean_fit216_20261128_002`, kun
-SOURCE_QUALIFIED_PLAN_PENDING/remaining0, execution/training/optimizer=false,
-kun kildeklargjøring autorisert. Design `V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_002.json`,
-SHA `c7dc30436c33ebe16d277e633b9f7cce107ab90d4e332d022aa2968e6ab08d55`. Bare minste operative rettelse,
-checkpoint etter216oppdateringer FØR EVAL, med full10-likhet før/etter lagring.
-Numerisk modell/loss/seed/skjema/referanser beholdes. En eventuell fersk plan002
-krever egen kilde/plan/hostpreflight/SOURCEbackup/snapshot-først-admisjon; gammel
-admisjon åpner ingenting. Gjeldende vedlikeholdsstatus må måles på nytt før NN.
-Ingen Windows-/service-/sikkerhetsvakt endres. Ingen ny NN er innrømmet nå.
+001har verifisert fysisk failurebackup415filer.002råkvitteringer/STATE/stream/
+vedlikeholdsvitne beholdes. Fysisk002FAILED-FINAL-backup423filer/40038363bytes
+er F_FULLFSYNC/allemedlemmer-verifisert på separat Mac, SHA
+`5be9d6f6878713f446cfbbd2bb74fdc6a891c8604e0a8bb899c5653e7c524b9b`.
+Etter backup: kun ny separat003identitet/design/plan/admisjon i samme kvalifiserte
+recovery-program; engine/hook/modell/loss/seed/data/skjema beholdes. Ingen ny
+modul, ny treningsmotor eller periodisk checkpointbygging er nødvendig nå.
+003er nå kun CLOSED_SOURCE_PREPARATION_ONLY/remaining0, kildeklargjøringtrue,
+alle execution/training/optimizer/relaunchfalse og globale6false. Design
+`V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_003.json`, SHA
+`47e69fdad94a9cb1bd83b451e5eb0d134bb7c7d65e8f4a01a10f51b3aa06fd95`. Samme module/flag/profile/116stier; bare aktive identiteter
+og metadataautentisering av002endres. Engine/hook/callback/numerikk beholdes.
+Ny003NN krever egen kvalifisering/plan/hostpreflight/SOURCEbackup/snapshot.
+INITIAL/R1/COLD er uendret avsluttet.
 
-## Gjenoppretting002: kilde kvalifisert, ennå ingen ny NN
+## Gjenoppretting002: kvalifisert kilde brukt i forbrukt002
 
 Kvalifisert endring er bare keyword-only `pre_eval_checkpoint=None` og ett
 markert kall etter216OBS/før allocatorfrigjøring/EVAL i eksisterende fit-eier,
