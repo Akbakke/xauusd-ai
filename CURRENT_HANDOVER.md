@@ -19,8 +19,26 @@ NEXT_RUN_POLICY.json er eneste arbeidsstatus. Siste faktiske jobb er frozen864/
 1080block001, CLOSED_CONSUMED_COMPLETE/remaining0/relaunchfalse, execution/
 trainingfalse. Alle6globale flagg varfalse ved admission/CLAIM/lukking.
 Edge-målet er aktivt/uoppfylt; ingen ny NN, trening eller patch er innrømmet.
-Neste felt native_v3_m5_shared_objective_gradient_design_20261128_001 er bare
-DESIGN_PREPARATION_ONLY_CLOSED/executionfalse/trainingfalse/remaining0.
+Neste felt native_v3_m5_shared_objective_gradient_20261128_001 er bare
+SOURCE_QUALIFIED_PLAN_PENDING/executionfalse/trainingfalse/remaining0.
+Eksaktnyttdesign låser EVAL_GRAD[216,323,430],deretterTRAIN_GRADsamme3pakker:
+6forwards/60autograd/0updates,288disjunkte rader/258av1377utvalgsdøgn. Begge
+gradmodus bruker equal_tf=False; EVAL-grad er ikke lagret EVAL/no_grad-path.
+Én forwardgraph per10native-scaledtasks; ALLTENGram av gamlegruppedots/normer,
+ingen11.gradient. TRAINRNGsekvens uten reset; EVALRNG uendret. Kun modier/RNG
+restaureresetteralleimmutablekontroller, ingenCP/modellreload somcleanup.
+Fortsattkun kildeklargjøring, ingen nyNN/admisjon.101eiere/125fokuserte
+kontroller(38eier+87guard) PASS. Fersk egen1080lineage/modell/input,0metadata-
+modeller/optimizer/PT/NPZ/CUDAinit inkl.prosjektimport;9foreldrebindinger og
+lagretpanelstøtte er dekket av fysisk rehashet identisk1080Macbackup. Gamle98
+ikke-guard-kilder byte-uendret; guard/shell-tillegg reverseres eksakt til75bd.
+Originale10task-/45par-loop AST-identiske; ny kode er kun mode/RNG/state-
+binding og Gramrapportering. F64gamma/Cauchy/ULP-marginer dekker rapportert
+Gramreduksjon/algebra, ikke nativeF32jointbackward eller AdamW. UNKNOWN bevares.
+Før første test ble foreldetCLI, manglende precleanup-modegate og syntetisk
+87raders fixturetail rettet i nyeeiere; ingen gammel numerisk eier endret.
+Neste: fryst commit, eksakt ny plan/CLIhardware-preflight/SOURCEbackup før
+egen snapshot-først engangsadmisjon; alle6globale flagg false heleveien.
 
 Bruker presiserte at M5 skal bruke øvrigeTF som hjelp. Verifisert faktiskforward:
 familie-/TF-attention, kryss-TF-blanding og felles/global D1makro-kontekst inngår
