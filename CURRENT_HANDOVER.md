@@ -14,38 +14,40 @@
 
 ## Gjeldende status og neste arbeid
 
-001 og002 er FAILED_CONSUMED/lukket0 etter to separate signerte vedlikeholds-
-avbrudd. Alle seks globale flagg er false; eksakt002PID1574824/start51721584 er
-borte, ingen NN-jobb kjører. Ingen av planene kan relanseres. Edge er uoppfylt.
+003 er COMPLETE/indre og ytre exit0 på494.771643s. Fryst kilde5aa44efb7,
+plan-SHA `c160e08ba7f09d87fe7553929939c28525e7c54ae7ec97468782ba3913f09328`.
+Aktuelt felt `native_v3_m5_side_mean_fit216_20261128_003` er
+CLOSED_CONSUMED_COMPLETE, remaining_invocations=0 og alle seks globale flaggfalse.
+Claimet prosess er bekreftet borte; ingen ny jobb eller automatisk fortsettelse.
+001/002 er fortsatt forbrukt/lukket0 etter signert hostvedlikehold, med fysiske
+FINAL-backuper415/423filer. Tapte vekter i disse er ikke gjenskapt fra JSON.
 
-002plan09fb3381/kilde31339c2b2 ble stoppet16:12:56Z etter273.8688s.143ferdige
-oppdateringer/13719radeksponeringer matcher001s take-/RNG-prefiks eksakt; stream
-matcherhel001.144.model/backbone/readout-entry ble avbrutt i backward. Ingen
-OBS/checkpoint/EVAL/skår ble publisert; observer_records0 er hel-løps-teller.
-grad_none=false bevarer avbrutt backward ærlig.625TRAIN/60NP/buffer-/paramnavn-
-invarianter og alle143ferdige grensekontroller/seksbookends PASS; fullmodell/
-sluttfull10 og kvalitet UNKNOWN. PRE_EVAL-punktet ble ikke nådd; ingen numerisk
-eller persistence-endring er begrunnet av dette andre vedlikeholdsavbruddet.
+003 fullførte216oppdateringer/20727TRAIN-rader og81EVAL=297forwards. Alle25
+planlagte tellere og seksbookends PASS. PRE_EVAL216 og FINAL216.pt/JSON er
+publisert med fysisk readback. PRE-EVAL IO og EVAL bevarte fullmodell/optimizer/
+RNG/modi/NPbuffere/grad uten cleanuprestore.216OBS, stream og take-/RNG-grenser
+matcher lagrede001-observabler eksakt; dette rekonstruerer ikke001s fullmodell.
+Uavhengig metadatareview kontrollerte JSON/hashrefs/observabler; ingen ny NN,
+PT-/NPZ-dekoding eller uavhengig tensorrestore i review.
 
-Eksakt002journalvitne viser MoUsoCoreWorker.exe PID10168 opprettet16:12:55.786Z,
-nesten én time etter001PID6620. Dette er observert gjentakelse, ingen garanti
-om fremtidig tidsvindu. Bruk fersk signert klarstatus og målte oppgavestatus;
-behold alle vakter/2s-frister og ingen OS-/service-/schedulerendring.
+Låst all5 TRAIN-verdict FAIL: primary proper og tidsblokkstabilitet FAIL.
+M5 forbedrer både NLL/Brier mot egen INITIAL og originalPASS1 ved samme216steg,
+med både rad-/målbarvekting. M5 samlet NLL0.692646880611, Brier0.249749898393,
+rad-AUC0.525223006019; COHORTprior0.692991194087/0.249922010819.
+Dette er liten forbedring på brukt TRAIN-utvalg, ikke senere generalisering.
+M15/H1-regresjoner og H4-vektingsforskjell består; alle5TF/25årsceller beholdes.
+Senere generalisering NOT_MEASURED og økonomisk edge UNKNOWN. TEST er uberørt.
 
-001har verifisert fysisk failurebackup415filer.002råkvitteringer/STATE/stream/
-vedlikeholdsvitne beholdes. Fysisk002FAILED-FINAL-backup423filer/40038363bytes
-er F_FULLFSYNC/allemedlemmer-verifisert på separat Mac, SHA
-`5be9d6f6878713f446cfbbd2bb74fdc6a891c8604e0a8bb899c5653e7c524b9b`.
-Etter backup: kun ny separat003identitet/design/plan/admisjon i samme kvalifiserte
-recovery-program; engine/hook/modell/loss/seed/data/skjema beholdes. Ingen ny
-modul, ny treningsmotor eller periodisk checkpointbygging er nødvendig nå.
-003er nå SOURCE_QUALIFIED_PLAN_PENDING/remaining0, kildeklargjøringtrue,
-alle execution/training/optimizer/relaunchfalse og globale6false. Design
-`V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_003.json`, SHA
-`47e69fdad94a9cb1bd83b451e5eb0d134bb7c7d65e8f4a01a10f51b3aa06fd95`. Samme module/flag/profile/116stier; bare aktive identiteter
-og metadataautentisering av002endres. Engine/hook/callback/numerikk beholdes.
-Ny003NN krever egen kvalifisering/plan/hostpreflight/SOURCEbackup/snapshot.
-INITIAL/R1/COLD er uendret avsluttet.
+Aktuell faktisk review/akseptanse/skåring/terminal er hashbundet i policy.
+Fysisk FINAL-backup er ferdig:447medlemmer/216550046arkivbytes på separat Mac,
+F_FULLFSYNC og alle medlemmer uavhengig lest/hashverifisert. Arkiv-SHA
+`192ab89b5d3a87e4abbe65c75504872186ee4d392beeddec36a1415aba797712`.
+Begge egne PTcheckpoints og alle116kilder/sluttkvitteringer/review er bundet
+til manifestet. Neste er gjennomgang av målte all5/år-regresjoner før noen ny
+separat kvalifisert design. Ingen videre trening er åpnet. Hele
+354550TRAIN er bare målt som INITIAL, ikke trent av denne216stegskohorttesten.
+Ingen OS/service/scheduler/vakt/2s-frist er endret. Observerte MoUso-starter
+med timeavstand gir ingen garanti om fremtidig vedlikeholdsvindu.
 
 ## Gjenoppretting003: samme program, identitet kvalifisert
 
@@ -248,7 +250,7 @@ sistebatch er96. Faktisk skårfase PASS1 pakkes som FINAL216, aldri faktiskPASS2
 Eget INITIAL/prior og autentisk originalPASS1 ved216 er referanser; ingen ikke-
 eksisterende CP216 eller1080substitutt. Alle5TF/25årsceller og regresjoner
 rapporteres. EVAL må bevare full10/625modi/60NP/RNG/grad før FINAL-skårref legges
-til. Ingen216modell eller senere generalisering er kjørt.
+til. 003 har nå216modell og låst TRAIN-FAIL; senere generalisering er ikke kjørt.
 
 ## Kvalifisert datagrunnlag og funksjon
 

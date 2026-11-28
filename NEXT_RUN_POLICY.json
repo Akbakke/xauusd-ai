@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T16:48:59.634767+00:00",
+  "observed_utc": "2026-11-28T17:16:06.702291+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_FIT216_RECOVERY_SOURCE_QUALIFIED",
+  "status": "M5_SIDE_MEAN_FIT216_RECOVERY_COMPLETE",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Freeze116qualifiedsources;ownexactplan/runtime/CLIhostpreflight/SOURCEbackupbeforeoneuse216cohortfitadmission.",
+  "next_action": "Complete003 preserved/reviewed/backedup; diagnose measured all5/year regressions before any new separately qualified design. No automatic continuation, relaunch, TEST, live or promotion.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111688,7 +111688,7 @@
     "spending_authorized": false,
     "test_authorized": false,
     "training_authorized": false,
-    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "status": "CLOSED_CONSUMED_COMPLETE",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_DESIGN_20261128_003.json",
       "sha256": "47e69fdad94a9cb1bd83b451e5eb0d134bb7c7d65e8f4a01a10f51b3aa06fd95"
@@ -111701,10 +111701,45 @@
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_002.json",
       "sha256": "09fb338165ccce8e5f580e80e2770a5aab93543d29bb31983c246f50204f0e7d"
     },
-    "next_action": "Freeze116qualifiedsources;ownexactplan/runtime/CLIhostpreflight/SOURCEbackupbeforeoneuse216cohortfitadmission.",
+    "next_action": "Complete003 preserved/reviewed/backedup; diagnose measured all5/year regressions before any new separately qualified design. No automatic continuation, relaunch, TEST, live or promotion.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_SOURCE_QUALIFICATION_20261128_003.json",
       "sha256": "bfa29a9dd34a8104ca37031be49bc48ce8c00839697ac1b08907ac8d8847d5a1"
+    },
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_003.json",
+      "sha256": "c160e08ba7f09d87fe7553929939c28525e7c54ae7ec97468782ba3913f09328"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_PREFLIGHT_20261128_003.json",
+      "sha256": "86fcec44464c641898471c790687a06e73771e4013cc4b11b38a5a984afb9eac"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_SOURCE_BACKUP_20261128_003.json",
+      "sha256": "a1ea990320c45e7755820bd5cac96eed4deaf7aa3d2a9ba12cd6a98bd1c781cb"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_003/RESULT.json",
+      "sha256": "2ceaf1b7685097452fb6964ca52e80855a114c6f99b56e8b594be0ca1725fc1e"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FIT216_20261128_003/TERMINAL.json",
+      "sha256": "13a42169321fe4fb48a2623b84f54e8bb582b01ef4d20194d883091f700c2205"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_ACCEPTANCE_20261128_003.json",
+      "sha256": "b131e6e233d40cdd6c6b31c942953588655c5c00dec31687acbf880eef9872d1"
+    },
+    "actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_ACTUAL_REVIEW_20261128_003.json",
+      "sha256": "c675a0631907fea1046c005c3ae983cd4799efa208ec5c98e009d0fcfe9858cd"
+    },
+    "all5_TRAIN_verdict": "FAIL",
+    "later_generalization": "NOT_MEASURED",
+    "economic_edge": "UNKNOWN",
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FIT216_RECOVERY_FINAL_BACKUP_20261128_003.json",
+      "sha256": "0c9a6985b4b918ee22197d80fa4dacb0f8f0747cbc28009b7c6f8ac9b26d1b31"
     }
   }
 }
