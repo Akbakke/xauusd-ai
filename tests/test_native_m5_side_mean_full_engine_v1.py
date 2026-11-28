@@ -37,6 +37,7 @@ def legacy_projection(source):
         ("(canonical_schedule['logical_batches']if m5_state is not None else plan['schedule']['logical_batches'])", "plan['schedule']['logical_batches']"),
         ("m5_state['physical_metadata']['architecture']if m5_state is not None else plan['metadata']['architecture']", "plan['metadata']['architecture']"),
         (",**({'training_objective':'M5_side_mean'}if m5_state is not None else{})", ''),
+        ("-(m5_state.get('starting_cursor',0)if m5_state is not None else 0)", ''),
         ("m5_state['initial_reference']if m5_state is not None else plan['initial_reference']", "plan['initial_reference']"),
         ("m5_state['trajectory']if m5_state is not None else trajectory(plan)", "trajectory(plan)"),
         ("m5_state['steps']if m5_state is not None else[]", '[]'),
@@ -45,8 +46,9 @@ def legacy_projection(source):
         ("m5_owner.step(model=model,optimizer=optimizer,packet=packet,plan=plan,counts=counts,logical_index=j,full_batch_index=m5_state['full_batch_indices'][j],state=m5_state)if m5_state is not None else train.training_step(model,optimizer,packet,plan,counts,j)", "train.training_step(model,optimizer,packet,plan,counts,j)"),
     ]
     for current, original in replacements:
-        assert result.count(current) == 1, current
-        result = result.replace(current, original, 1)
+        expected = 2 if current == ',m5_side_mean_scope=None' else 1
+        assert result.count(current) == expected, current
+        result = result.replace(current, original, expected)
     return result
 
 
@@ -67,7 +69,7 @@ def test_one_constructor_default_none_and_explicit_keyword_only_scope():
     policy = next(x.value for x in calls[0].keywords if x.arg == 'backbone_gradient_policy')
     assert isinstance(policy, ast.Constant) and policy.value is None
     resume = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'physical_all_tf_resume')
-    assert [x.arg for x in resume.args.kwonlyargs] == ['order_scope']
+    assert [x.arg for x in resume.args.kwonlyargs] == ['order_scope', 'm5_side_mean_scope']
 
 
 def digest(value):
@@ -121,7 +123,7 @@ class Optimizer:
         pass
 
 
-def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failure=False, bad_clock=False):
+def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failure=False, bad_clock=False, starting_cursor=0):
     events = []
     rows = np.arange(354550, dtype=np.int64)
     issues = rows * np.int64(300000000000) + np.int64(1609459200000000000)
@@ -132,10 +134,11 @@ def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failu
             'update_flags': [True] * 3694}
     if bad_clock:
         full['batch_issue_ns_sha256'][-1] = 'wrong'
-    is_main = scope in ('main', None)
-    n = 3694 if is_main else 2
+    is_main = scope in ('main', 'main_resume', None)
+    assert scope == 'main_resume' or starting_cursor == 0
+    n = 3694 - starting_cursor if is_main else 2
     schedule = full if is_main else {'logical_batches': 2, 'batches_per_pass': 2, 'optimizer_updates': 2, 'update_flags': [True, True]}
-    cp_count = (16 if scope is None else 17) if is_main else 1
+    cp_count = (sum(i > starting_cursor for i in range(256, 3694, 256)) + 2 if scope == 'main_resume' else (16 if scope is None else 17)) if is_main else 1
     limits = dict(model_forwards=n + (1385 if is_main else 0), backbone_forwards=n + (1385 if is_main else 0),
                   readout_forwards=n + (1385 if is_main else 0), backward_calls=n, optimizer_steps=n,
                   model_constructions=1, optimizer_constructions=1, feature_cache_payload_loads=1, target_archive_loads=1,
@@ -143,6 +146,8 @@ def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failu
                   checkpoint_receipt_writes=cp_count, skipped_batches=0)
     if scope is not None:
         limits.update(truth_fields_decoded=14, observer_records=n, scoring_forwards=1385 if is_main else 0)
+    if scope == 'main_resume':
+        limits.update(checkpoint_loads=1, model_restores=1)
     plan = {'metadata': {'architecture': 'legacy', 'target_contract': {}}, 'model_contract': {'same': 'contract'},
             'initial_reference': {'model_state_sha256': state_sha({'synthetic': 'factory'}), 'rng_sha256': state_sha({'rng': 343})},
             'recipe': {'train_batch_rows': 96, 'eval_batch_rows': 256, 'optimizer': {}, 'checkpoint_every_optimizer_updates': 256},
@@ -153,6 +158,8 @@ def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failu
              'physical_metadata': {'architecture': 'candidate'}, 'trajectory': {'schedule': schedule}, 'initial_reference': plan['initial_reference'],
              'scores': {'INITIAL': 'own-full-initial'}, 'schedule': schedule, 'lane': scope, 'steps': [], 'boundaries': [],
              'checkpoint_receipts': [], 'actual_full_clock_validated': False, 'report': None}
+    if scope == 'main_resume':
+        state.update(starting_cursor=starting_cursor, original_binding={'path': 'synthetic-original-main.json', 'sha256': 'original'})
     holder = {}
 
     def need(ok, why):
@@ -181,7 +188,7 @@ def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failu
         return {'logical_step': index + 1, 'skip_update': False}
 
     def make_checkpoint(model, optimizer, **kwargs):
-        return {'cursor': kwargs['cursor'], 'steps': copy.deepcopy(kwargs['steps']), 'scores': copy.deepcopy(kwargs['scores']), 'trajectory': kwargs['trajectory']}
+        return {'cursor': kwargs['cursor'], 'steps': copy.deepcopy(kwargs['steps']), 'scores': copy.deepcopy(kwargs['scores']), 'trajectory': kwargs['trajectory'], 'original_plan_ref': kwargs['original_plan_ref']}
 
     def publish_cp(name, cp, counts):
         for key in ('checkpoint_writes', 'checkpoint_prepublication_loads', 'checkpoint_readbacks', 'checkpoint_receipt_writes'):
@@ -191,7 +198,7 @@ def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failu
 
     def bind_engine(selected, p, binding, live):
         events.append(('bind', selected))
-        assert selected in ('technical_tail', 'main')
+        assert selected in ('technical_tail', 'main', 'main_resume')
         return state
 
     def observed_step(**kw):
@@ -246,7 +253,16 @@ def fake_flow(monkeypatch, *, scope='technical_tail', failure=None, finish_failu
             model.forward_once()
         return {'scores': {'per_tf': {tf: {task: {'count': 0} for task in ('activity', 'side')} for tf in ('M5', 'M15', 'H1', 'H4', 'D1')}}}, {}
 
-    fake_owner = SimpleNamespace(bind_engine=bind_engine, step=observed_step, checkpoint=checkpoint, score_final=score_final, finish=finish)
+    def restore_engine(**kw):
+        assert scope == 'main_resume' and state['actual_full_clock_validated']
+        state['steps'].extend({'logical_step': i + 1, 'skip_update': False, 'restored_original_prefix': True} for i in range(starting_cursor))
+        kw['counts']['checkpoint_loads'] += 1
+        kw['counts']['model_restores'] += 1
+        events.append(('restore', starting_cursor))
+        if failure == 'restore':
+            raise ValueError('ORIGINAL_RESTORE_FAILURE')
+
+    fake_owner = SimpleNamespace(bind_engine=bind_engine, step=observed_step, checkpoint=checkpoint, score_final=score_final, finish=finish, restore_engine=restore_engine)
     fake_torch = SimpleNamespace(optim=SimpleNamespace(AdamW=Optimizer), device=lambda x: x, cuda=SimpleNamespace(max_memory_reserved=lambda: 0))
     original_import = builtins.__import__
 

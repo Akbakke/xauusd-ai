@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-28T21:09:05.950074+00:00",
+  "observed_utc": "2026-11-28T21:25:11.981462+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_SIDE_MEAN_FULL_TAIL_SOURCE_QUALIFIED",
+  "status": "M5_SIDE_MEAN_FULL_TAIL_COMPLETE",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Freeze125qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+  "next_action": "Source-qualified only. Necessary known-by-use proof absent; no MAIN plan/admission. After data qualification: freeze, exact plan, physical SOURCE backup and signed host preflight, then one-use admission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111862,19 +111862,17 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
       "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
     },
-    "next_action": "Bind runtime-qualified metadata overlay and consumed001 closure in existing thin owner/guard; qualify source/real two-observation metadata before any plan or native admission.",
+    "next_action": "Source-qualified only. Necessary known-by-use proof absent; no MAIN plan/admission. After data qualification: freeze, exact plan, physical SOURCE backup and signed host preflight, then one-use admission.",
     "indicator_consumption_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
       "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
     },
     "input_consumption_qualified": true,
     "pending_technical_gates": [
-      "Exact bounded technical-tail plan/builder/canonical bound guard/profile and one-use launch lifecycle",
-      "Native current-candidate B96-to-B22 tail mechanics; no extra cohort learning epoch",
-      "Native durable full-trajectory checkpoint plus current-candidate strict resume; old resume selector remains legacy",
-      "Full1385 precleanup EVAL checks are source-tested only, not a native full fit result",
-      "Exact strict full-duration profile/source freeze/backups/signed host preflight",
-      "Necessary historical value/source-version availability before actual use and full MAIN admission"
+      "Necessary historical value/source-version availability before actual use remains NOT_QUALIFIED_KNOWN_BY_USE.",
+      "After necessary data qualification: frozen source/exact MAIN plan, physical SOURCE backup, signed canonical host preflight and one-use snapshot-first admission.",
+      "Current full resume is source-supported only and failclosed: a future authentic MAIN checkpoint/recovery needs its own canonical guard, exact new lifecycle/admission and runtime acceptance; no current native full-resume claim.",
+      "Full3694 training trajectory and1385 after-learning EVAL remain runtime outcomes of the first admitted full fit; no full epoch/edge is claimed."
     ],
     "full_clock_seal": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_CLOCK_SEAL_20261128_001.json",
@@ -111929,7 +111927,7 @@
       "sha256": "f5a518ad34ca6ea751ab366ab426f848b8993793394ffc0f93ccdff8ece23d00"
     },
     "combined_source_owner_count": 122,
-    "native_B22_qualified": false,
+    "native_B22_qualified": true,
     "full_campaign_launch_qualified": false,
     "current_candidate_full_resume_qualified": false,
     "technical_tail_execution_design": {
@@ -111947,6 +111945,27 @@
     "technical_tail002_execution_design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_DESIGN_20261128_002.json",
       "sha256": "428b623ab74593e643f1d32fc0f23d2fa782c0810f48eecf22409524674fd3b3"
+    },
+    "native_B22_actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_ACTUAL_REVIEW_20261128_002.json",
+      "sha256": "c80aa005e36e09134fad8752401d06f546c0cd8acc6a13db5be772fb0dc0b215"
+    },
+    "native_B22_final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_FINAL_BACKUP_20261128_002.json",
+      "sha256": "cf3e554e21e21dd508727a05fde26fbd09215c991bf45ec1fbee12f743e95f86"
+    },
+    "current_candidate_durable_technical_checkpoint_qualified": true,
+    "full_execution_source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_EXECUTION_DESIGN_20261128_001.json",
+      "sha256": "cbb1636470dc64e37675c7b0f82b431c0f2e211c0dc7eb745856c53ceb9eba9a"
+    },
+    "full_campaign_launch_source_qualified": true,
+    "current_candidate_full_resume_source_supported": true,
+    "current_candidate_full_resume_canonical_guard_implemented": false,
+    "full_MAIN_ready": false,
+    "full_run_source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_RUN_SOURCE_QUALIFICATION_20261128_001.json",
+      "sha256": "a9792a1006dcb1d55f50496e1c4eb665c6d96a54f0705b63c6b495e91f9b5090"
     }
   },
   "native_v3_m5_side_mean_full_tail_mechanics_20261128_001": {
@@ -112014,7 +112033,7 @@
     }
   },
   "native_v3_m5_side_mean_full_tail_mechanics_20261128_002": {
-    "status": "SOURCE_QUALIFIED_PLAN_PENDING",
+    "status": "CLOSED_CONSUMED_COMPLETE",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_DESIGN_20261128_002.json",
       "sha256": "428b623ab74593e643f1d32fc0f23d2fa782c0810f48eecf22409524674fd3b3"
@@ -112033,10 +112052,69 @@
     "test_authorized": false,
     "spending_authorized": false,
     "main_fit_authorized": false,
-    "next_action": "Freeze125qualifiedsources;prepareexactnewplan/runtime/canonicalhostpreflight/physicalSOURCEbackupbeforeanyadmission.",
+    "next_action": "Complete and physically backed up. Never relaunch consumed002; technical weights never initialize MAIN.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL002_SOURCE_QUALIFICATION_20261128_001.json",
       "sha256": "bf8e0a4997bd27d410e5297afa90c95390f862abb380cb3434ddc2e308d903a0"
+    },
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_002.json",
+      "sha256": "b5562c70b79d64cea7efe9db6d4e7edb1ad21e1fb5b6b5b93f6c74c71fecb814"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_PREFLIGHT_20261128_002.json",
+      "sha256": "9d9db87e9a749b9273c4d5fd10ee0d1540b6e6536deeb0dc164bd805e36ab0b6"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_SOURCE_BACKUP_20261128_002.json",
+      "sha256": "8ee48403f4676f079a25ab2243f46bb4c29ac371ccb8d4d68827dd39f50bfad0"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_002/RESULT.json",
+      "sha256": "2605fe6d13058c5925f42d9750f094de287ad974ce5eeaa22d3f07435f4ec569"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL_MECHANICS_20261128_002/TERMINAL.json",
+      "sha256": "33d1ca34807da5dc3f6ec596480f8107b6169420a6fed4101521e4b14556502a"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_ACCEPTANCE_20261128_002.json",
+      "sha256": "9fea3c8c1fb1e110ea03cfcf36f1012e112a6ce2e771c84cb2dff90021d47548"
+    },
+    "actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_ACTUAL_REVIEW_20261128_002.json",
+      "sha256": "c80aa005e36e09134fad8752401d06f546c0cd8acc6a13db5be772fb0dc0b215"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TAIL_FINAL_BACKUP_20261128_002.json",
+      "sha256": "cf3e554e21e21dd508727a05fde26fbd09215c991bf45ec1fbee12f743e95f86"
+    }
+  },
+  "native_v3_m5_side_mean_full_train_20261128_001": {
+    "status": "SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_EXECUTION_DESIGN_20261128_001.json",
+      "sha256": "cbb1636470dc64e37675c7b0f82b431c0f2e211c0dc7eb745856c53ceb9eba9a"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_SOURCE_DESIGN_20261128_001.json",
+      "sha256": "2e3e3e7c0be71e94d7c5abcf841111f982a7b456f62f1f4b82367d9e889f31e9"
+    },
+    "lane": "main",
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "known_by_use_data_clearance": null,
+    "next_action": "Source-qualified only. Necessary known-by-use proof absent; no MAIN plan/admission. After data qualification: freeze, exact plan, physical SOURCE backup and signed host preflight, then one-use admission.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_RUN_SOURCE_QUALIFICATION_20261128_001.json",
+      "sha256": "a9792a1006dcb1d55f50496e1c4eb665c6d96a54f0705b63c6b495e91f9b5090"
     }
   }
 }

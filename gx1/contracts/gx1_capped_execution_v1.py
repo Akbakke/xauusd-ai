@@ -6331,6 +6331,7 @@ _V3_M5_SIDE_MEAN_FULL_TAIL_SHELL_ADDITIONS=(('NATIVE_V3_M5_SIDE_MEAN_PASS2=false
 
 
 def _native_v3_m5_side_mean_full_tail_without_additions(current):
+    current=_native_v3_m5_side_mean_full_train_without_additions(current)
     require=_native_v3_development_require;current=dict(current);name='gx1/contracts/gx1_capped_execution_v1.py';value=current[name]
     begin='# BEGIN GX1 V3 M5 SIDE MEAN FULL TAIL GUARDS 20261128 001\n';end='# END GX1 V3 M5 SIDE MEAN FULL TAIL GUARDS 20261128 001\n\n'
     require(value.count(begin)==value.count(end)==1,'ONE_M5_FULL_TAIL_BLOCK');first,tail=value.split(begin);_,last=tail.split(end);value=first+last
@@ -6433,6 +6434,119 @@ def require_native_v3_m5_side_mean_full_tail_execution(*,plan_sha256):
     bound=_native_v3_m5_side_mean_full_tail_bound_plan(plan_sha256);proof=_native_v3_m5_side_mean_full_tail_environment(plan_sha256);return {**proof,**bound,'kind':'provider_hlc_v3_m5_side_mean_full_tail','resource_proof_only':True,'training_authority_granted':not bound['preflight'],'optimizer_authority_granted':not bound['preflight'],'main_fit_authority_granted':False}
 
 # END GX1 V3 M5 SIDE MEAN FULL TAIL GUARDS 20261128 001
+
+# BEGIN GX1 V3 M5 SIDE MEAN FULL TRAIN GUARDS 20261128 001
+_V3_M5_SIDE_MEAN_FULL_TRAIN_PARENT='dea7fcf0726fafb247447b4a807dc8fa6c14d0f7'
+_V3_M5_SIDE_MEAN_FULL_TRAIN_NAME='NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_20261128_001'
+_V3_M5_SIDE_MEAN_FULL_TRAIN_STAGE=_V3_M5_SIDE_MEAN_FULL_TRAIN_NAME.lower()
+_V3_M5_SIDE_MEAN_FULL_TRAIN_PROFILE='gx1_v3_m5_side_mean_full_train_trainer20g_v1'
+_V3_M5_SIDE_MEAN_FULL_TRAIN_SHELL_ADDITIONS=(('NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL=false\n', 'before', 'NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN=false\nNATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_PLAN_SHA256=\n'), ('# BEGIN GX1 V3 M5 SIDE MEAN FULL TAIL ROUTE 20261128 001\n', 'before', '# BEGIN GX1 V3 M5 SIDE MEAN FULL TRAIN ROUTE 20261128 001\nmatches_bound_native_v3_m5_side_mean_full_train() {\n  if [[ $# -eq 6 ]]; then\n    [[ "$6" == --preflight ]] || return 1\n    set -- "${@:1:5}"\n  fi\n  [[ $# -eq 5 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_m5_side_mean_full_run_v1 \\\n    && "$4" == --v3-m5-side-mean-full-train-plan-sha256 && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_20261128_001.json"\n  [[ -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$5" ]]\n}\nconfigure_native_v3_m5_side_mean_full_train() {\n  matches_bound_native_v3_m5_side_mean_full_train "$@" || { echo \'FATAL: exact V3 M5 side mean FULL TRAIN CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: V3 M5 side mean FULL TRAIN requires canonical trainer containment\' >&2; exit 75;\n  }\n  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_20261128_001"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: V3 M5 side mean FULL TRAIN output must be fresh and canonical\' >&2; exit 75;\n  }\n  NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN=true\n  NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_PLAN_SHA256="$5"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=12000\n  TRAINER_MODEL_MAX_WALL_SECONDS=11970\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 V3 M5 SIDE MEAN FULL TRAIN ROUTE 20261128 001\n\n'), ('# BEGIN GX1 V3 M5 SIDE MEAN FULL TAIL DISPATCH 20261128 001\n', 'before', '# BEGIN GX1 V3 M5 SIDE MEAN FULL TRAIN DISPATCH 20261128 001\n  local m5_side_mean_full_train_arg\n  for m5_side_mean_full_train_arg in "$@"; do\n    case "$m5_side_mean_full_train_arg" in\n      --v3-m5-side-mean-full-train-plan-sha256|--v3-m5-side-mean-full-train-plan-sha256=*) configure_native_v3_m5_side_mean_full_train "$@"; return ;;\n    esac\n  done\n# END GX1 V3 M5 SIDE MEAN FULL TRAIN DISPATCH 20261128 001\n'), ('  --setenv=GX1_NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL="$NATIVE_V3_M5_SIDE_MEAN_FULL_TAIL" \\\n', 'before', '  --setenv=GX1_NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN="$NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN" \\\n  --setenv=GX1_NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_PLAN_SHA256="$NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN_PLAN_SHA256" \\\n'))
+
+
+def _native_v3_m5_side_mean_full_train_execution():
+    value=_native_v3_development_execution('warm')
+    value.update(outer_seconds=12000,internal_seconds=11970)
+    return value
+
+
+def _native_v3_m5_side_mean_full_train_without_additions(current):
+    require=_native_v3_development_require;current=dict(current)
+    name='gx1/contracts/gx1_capped_execution_v1.py';value=current[name]
+    begin='# BEGIN GX1 V3 M5 SIDE MEAN FULL TRAIN GUARDS 20261128 001\n'
+    end='# END GX1 V3 M5 SIDE MEAN FULL TRAIN GUARDS 20261128 001\n\n'
+    require(value.count(begin)==value.count(end)==1,'ONE_M5_FULL_TRAIN_BLOCK')
+    first,tail=value.split(begin);_,last=tail.split(end);value=first+last
+    hook='    current=_native_v3_m5_side_mean_full_train_without_additions(current)\n'
+    require(value.count(hook)==1,'ONE_M5_FULL_TRAIN_HOOK');current[name]=value.replace(hook,'',1)
+    shell=current['scripts/gx1_capped_run.sh']
+    for anchor,position,fragment in _V3_M5_SIDE_MEAN_FULL_TRAIN_SHELL_ADDITIONS:
+        require(position=='before'and shell.count(fragment)==shell.count(fragment+anchor)==1,'EXACT_M5_FULL_TRAIN_SHELL_ADDITION')
+        shell=shell.replace(fragment+anchor,anchor,1)
+    current['scripts/gx1_capped_run.sh']=shell
+    return current
+
+
+def native_v3_m5_side_mean_full_train_guard_source_bridge(producer_hashes,*,producer_commit=_V3_M5_SIDE_MEAN_FULL_TRAIN_PARENT):
+    import ast,hashlib,subprocess
+    require=_native_v3_development_require;repo=Path(__file__).resolve().parents[2]
+    names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh')
+    require(producer_commit==_V3_M5_SIDE_MEAN_FULL_TRAIN_PARENT,'M5_FULL_TRAIN_BRIDGE_PARENT')
+    before={n:subprocess.check_output(['git','show',producer_commit+':'+n],cwd=repo)for n in names}
+    original={n:hashlib.sha256(v).hexdigest()for n,v in before.items()}
+    require(producer_hashes==original,'M5_FULL_TRAIN_BRIDGE_HASHES')
+    now={n:(repo/n).read_text()for n in names};projected=_native_v3_m5_side_mean_full_train_without_additions(now)
+    require(all(projected[n].encode()==before[n]for n in names)and ast.dump(ast.parse(projected[names[0]]),include_attributes=False)==ast.dump(ast.parse(before[names[0]].decode()),include_attributes=False),'M5_FULL_TRAIN_OLD_GUARDS_BYTE_AST_EXACT')
+    return {'producer_commit':producer_commit,'old_guard_routes_preserved':True,'old_numeric_resource_environment_function_unchanged':True,'new_lane_requires_separate_admission':True,'owners':{n:{'original_sha256':original[n],'current_sha256':hashlib.sha256(now[n].encode()).hexdigest()}for n in names}}
+
+
+def _native_v3_m5_side_mean_full_train_bound_plan(plan_sha256):
+    """Independent execution boundary plus the metadata-only canonical builder."""
+    import hashlib,json,subprocess
+    from gx1.audit import native_future_state_m5_side_mean_full_run_v1 as run
+    require=_native_v3_development_require;repo=Path(__file__).resolve().parents[2]
+    name=_V3_M5_SIDE_MEAN_FULL_TRAIN_NAME;stage=_V3_M5_SIDE_MEAN_FULL_TRAIN_STAGE
+    def same(a,b):return json.dumps(a,sort_keys=True,separators=(',',':'),allow_nan=False)==json.dumps(b,sort_keys=True,separators=(',',':'),allow_nan=False)
+    def read(v):
+        require(type(v)is dict and set(v)=={'path','sha256'}and type(v['path'])is str and Path(v['path']).is_absolute()and '..'not in Path(v['path']).parts and type(v['sha256'])is str and re.fullmatch('[0-9a-f]{64}',v['sha256'])is not None,'M5_FULL_TRAIN_TYPED_REF')
+        return _native_v3_development_read(v['path'],v['sha256'])
+    require(type(plan_sha256)is str and re.fullmatch('[0-9a-f]{64}',plan_sha256)is not None,'M5_FULL_TRAIN_SHA')
+    preflight=sys.argv[-1:]==['--preflight'];args=['--v3-m5-side-mean-full-train-plan-sha256',plan_sha256]+(['--preflight']if preflight else[])
+    require(Path.cwd().resolve()==repo and Path(sys.argv[0]).resolve()==repo/'gx1/audit/native_future_state_m5_side_mean_full_run_v1.py'and Path(sys.executable).absolute()==repo/'.venv/bin/python'and sys.argv[1:]==args,'M5_FULL_TRAIN_EXACT_ARGV')
+    binding={'path':str(repo/'configs/research'/(name+'.json')),'sha256':plan_sha256};plan=read(binding)
+    output=Path('/home/andre2/GX1_RUNS')/name;evidence=output.parent/'GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001'
+    require(plan.get('schema_version')=='gx1_native_v3_m5_side_mean_full_train_plan_v1'and plan.get('run_id')==name and plan.get('stage')==stage and plan.get('lane')=='main'and plan.get('output_root')==str(output),'M5_FULL_TRAIN_IDENTITY')
+    require(not output.exists()and not output.is_symlink()and output.parent.is_dir()and not output.parent.is_symlink()and output.parent.resolve()==output.parent,'M5_FULL_TRAIN_FRESH_OUTPUT')
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
+    require(plan.get('source_commit')==head and same(plan.get('execution'),_native_v3_m5_side_mean_full_train_execution())and plan.get('execution_profile')==_V3_M5_SIDE_MEAN_FULL_TRAIN_PROFILE,'M5_FULL_TRAIN_FROZEN_EXECUTION')
+    canonical=run.build_plan(plan['metadata']['runtime'],source_commit=head,known_by_use_data_clearance=plan.get('known_by_use_data_clearance'))
+    require(same(plan,canonical),'M5_FULL_TRAIN_CANONICAL_METADATA_PLAN')
+    design=read(plan['design']);require(design.get('schema_version')=='gx1_m5_full_train_execution_design_v1'and design.get('experiment_id')==name and design.get('stage')==stage and plan['design']==run.DESIGN,'M5_FULL_TRAIN_EXACT_DESIGN')
+    owners=plan.get('source_owners');require(type(owners)is dict and len(owners)==129,'M5_FULL_TRAIN_129_OWNERS')
+    for n,h in owners.items():
+        require(type(n)is str and not Path(n).is_absolute()and '..'not in Path(n).parts and type(h)is str and re.fullmatch('[0-9a-f]{64}',h)is not None,'M5_FULL_TRAIN_TYPED_SOURCE')
+        path=repo/n;require(path.is_file()and not path.is_symlink()and path.resolve()==path and hashlib.sha256(path.read_bytes()).hexdigest()==h,'M5_FULL_TRAIN_SOURCE_SHA')
+    bridge=plan.get('guard_source_bridge',{});require(bridge==native_v3_m5_side_mean_full_train_guard_source_bridge({n:v['original_sha256']for n,v in bridge.get('owners',{}).items()},producer_commit=bridge.get('producer_commit')),'M5_FULL_TRAIN_ADDITIVE_SOURCE_BRIDGE')
+    qref=plan.get('main_source_qualification');require(type(qref)is dict and qref.get('path')==str(evidence/'V3_M5_SIDE_MEAN_FULL_RUN_SOURCE_QUALIFICATION_20261128_001.json'),'M5_FULL_TRAIN_FIXED_QUALIFICATION')
+    q=read(qref);fields={'CUDA_initializations','Module_constructions','NPZ_payload_decodes','PT_checkpoint_decodes','model_constructions','optimizer_constructions'}
+    require(q.get('status')=='PASS_SOURCE_ONLY_NOT_MAIN_READY'and q.get('design')==plan['design']and q.get('source_design')==plan['source_design']and same(q.get('source_owners'),owners)and type(q.get('forbidden_attempt_counts'))is dict and set(q['forbidden_attempt_counts'])==fields and all(type(v)is int and v==0 for v in q['forbidden_attempt_counts'].values())and q.get('all6_flags_false')is True and q.get('no_new_plan_or_NATIVE_admission')is True,'M5_FULL_TRAIN_QUALIFIED_SOURCE')
+    clearance=plan.get('known_by_use_data_clearance');proof=read(clearance)
+    require(proof.get('status')=='PASS'and proof.get('known_by_use_qualified')is True and proof.get('data_scope_waiver_granted')is False and same(proof.get('physical_input_identity'),plan['physical_input_identity'])and same(proof.get('source_snapshot'),plan['physical_metadata']['source_snapshot']),'M5_FULL_TRAIN_DATA_CLEARANCE_NOT_WAIVER')
+    policy_path=repo/'NEXT_RUN_POLICY.json';policy=_native_v3_development_read(policy_path)
+    flags=('training_enabled','native_training_enabled','native_launch_authorized','full_epoch_training_allowed','full_val_allowed','exit_training_and_evaluation_this_wave')
+    require(all(policy.get(k)is(not preflight and k in flags[:4])for k in flags),'M5_FULL_TRAIN_EXACT_GLOBAL_FLAGS')
+    for n,v in policy.items():
+        if n.startswith('native_')and n!=stage and type(v)is dict:
+            require(all(k not in v or v[k]is False for k in('execution_authorized','training_authorized','optimizer_authorized','relaunch_allowed','main_fit_authorized'))and('remaining_invocations'not in v or type(v['remaining_invocations'])is int and v['remaining_invocations']==0),'M5_FULL_TRAIN_OLD_ROUTES_CLOSED')
+            group=v.get('lane_gates',v.get('phase_gates',{}));require(type(group)is dict,'M5_FULL_TRAIN_OLD_GROUP_TYPED')
+            for old in list(group.values())+([v['aggregation_completion']]if'aggregation_completion'in v else[]):
+                require(type(old)is dict and type(old.get('remaining_invocations'))is int and old['remaining_invocations']==0 and all(old.get(k)is False for k in('execution_authorized','training_authorized','relaunch_allowed'))and('optimizer_authorized'not in old or old['optimizer_authorized']is False),'M5_FULL_TRAIN_OLD_GROUP_CLOSED')
+    own=policy.get(stage,{});expected={'status':'PREPARED_CLOSED_NOT_ADMITTED'if preflight else'ADMITTED_EXACT_V3_M5_SIDE_MEAN_FULL_TRAIN','plan':binding,'lane':'main','source_design':plan['source_design'],'design':plan['design'],'execution_authorized':not preflight,'training_authorized':not preflight,'optimizer_authorized':not preflight,'main_fit_authorized':not preflight,'remaining_invocations':int(not preflight),'relaunch_allowed':False,'test_authorized':False,'spending_authorized':False,'known_by_use_data_clearance':clearance,'source_qualification':qref}
+    require(own.get('source_preparation_authorized')is True and type(own.get('remaining_invocations'))is int and all(type(own.get(k))is bool for k in('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','relaunch_allowed','test_authorized','spending_authorized'))and all(same(own.get(k),v)for k,v in expected.items()),'M5_FULL_TRAIN_EXACT_ONE_USE_GATE')
+    if not preflight:
+        require(_native_v3_development_read(evidence/(name+'_ADMITTED_POLICY.json'),hashlib.sha256(policy_path.read_bytes()).hexdigest())==policy,'M5_FULL_TRAIN_EXACT_ADMITTED_SNAPSHOT')
+        require(type(own.get('preflight'))is dict,'M5_FULL_TRAIN_PREFLIGHT_REQUIRED');backup=read(own['source_backup']);manifest=read(backup['manifest']);files=manifest['files'];members={(v['path'],v['sha256'])for v in files}
+        required=[binding,plan['design'],plan['source_design'],qref,clearance,own['preflight']]+list(design['basis'].values())+[{'path':str(repo/n),'sha256':h}for n,h in owners.items()]
+        require(backup.get('run_id')==name and backup.get('label')=='SOURCE'and all(backup.get(k)is True for k in('F_FULLFSYNC','independent_member_readback','separate_mac_disk'))and backup['manifest']['sha256']==backup.get('manifest_sha256')and type(backup.get('members_verified'))is int and backup['members_verified']==len(files)==len(members)and all((v['path'],v['sha256'])in members for v in required),'M5_FULL_TRAIN_SOURCE_BACKUP_COVERAGE')
+    return {'plan':binding,'output_root':str(output),'preflight':preflight,'execution':plan['execution'],'lane':'main'}
+
+
+def _native_v3_m5_side_mean_full_train_environment(plan_sha256):
+    require=_native_v3_development_require;prefix='GX1_NATIVE_V3_M5_SIDE_MEAN_FULL_TRAIN'
+    expected={prefix:'true',prefix+'_PLAN_SHA256':plan_sha256,'GX1_POWER_BENCHMARK_SCOPE_JSON':'','GX1_POWER_BENCHMARK_SCOPE_SHA256':''}
+    require(all(not k.startswith(prefix)or k in expected for k in os.environ),'UNKNOWN_M5_FULL_TRAIN_ENV')
+    require(all(v in('false','')for k,v in os.environ.items()if k.startswith('GX1_NATIVE_')and not k.startswith(prefix)),'M5_FULL_TRAIN_MIXED_ENV')
+    fields={'MAX_WALL_SECONDS':12000,'MODEL_MAX_WALL_SECONDS':11970,'ATTENDED_STAGE_REQUIRED':'false','GPU_INDEX':0,'GPU_MAX_POWER_LIMIT_W':250,'GPU_MAX_POWER_DRAW_W':250,'GPU_MAX_CORE_TEMP_C':75,'GPU_MAX_MEMORY_TEMP_C':80,'GPU_MAX_MEMORY_USED_MIB':12288,'GPU_MONITOR_INTERVAL_SECONDS':1,'CPU_MAX_TEMP_C':80,'CPU_MAX_PACKAGE_POWER_W':125,'HOST_MIN_AVAILABLE_MEMORY_BYTES':8589934592,'HOST_MIN_COMMIT_HEADROOM_BYTES':8589934592}
+    expected.update({'GX1_TRAINER_'+k:str(v)for k,v in fields.items()})
+    require(all(os.environ.get(k)==v for k,v in expected.items()),'M5_FULL_TRAIN_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_native_v3_m5_side_mean_full_train_execution(*,plan_sha256):
+    bound=_native_v3_m5_side_mean_full_train_bound_plan(plan_sha256)
+    proof=_native_v3_m5_side_mean_full_train_environment(plan_sha256)
+    return {**proof,**bound,'kind':'provider_hlc_v3_m5_side_mean_full_train','resource_proof_only':True,'training_authority_granted':not bound['preflight'],'optimizer_authority_granted':not bound['preflight'],'main_fit_authority_granted':not bound['preflight']}
+
+# END GX1 V3 M5 SIDE MEAN FULL TRAIN GUARDS 20261128 001
 
 if __name__ == "__main__":
     raise SystemExit(_main())

@@ -882,7 +882,7 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
  if m5_state is not None:
   if 'truth_fields_decoded'in counts:counts['truth_fields_decoded']=14
   m5_state.update(model=model,optimizer=optimizer,counts=counts)
-  def make_checkpoint(cursor):return train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=binding,lane=m5_state['lane'],cursor=cursor,steps=copy.deepcopy(steps),scores=copy.deepcopy(scores),producer_runtime=live)
+  def make_checkpoint(cursor):return train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=m5_state.get('original_binding',binding),lane='main'if m5_state['lane']=='main_resume'else m5_state['lane'],cursor=cursor,steps=copy.deepcopy(steps),scores=copy.deepcopy(scores),producer_runtime=live)
   m5_state['make_checkpoint']=make_checkpoint
 # END GX1 M5 SIDE MEAN FULL ENGINE 20261128 STATE
  def count(key):
@@ -899,13 +899,19 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_CHECKPOINT
   cp=train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=binding,lane='main',cursor=cursor,steps=list(steps),scores=copy.deepcopy(scores),producer_runtime=live);r=train.publish_checkpoint_receipt(order_root/name,cp,counts,execution_ref=binding);receipts.append(r);return r
  try:
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_RESTORE
+  if m5_state is not None and m5_state['lane']=='main_resume':m5_owner.restore_engine(model=model,optimizer=optimizer,counts=counts,state=m5_state)
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_RESTORE
   if m5_state is None or m5_state['lane']=='main':checkpoint(0,'INITIAL.pt')
   for j,take in enumerate(batches):
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_PREFIX
+   if m5_state is not None and j<m5_state.get('starting_cursor',0):continue
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_PREFIX
    packet=adapter.packet(context,take);masks=_native_future_state_truth(packet['truth'],rows=len(take),fold_upper_ns=train.UPPER,target_contract=context['target_contract']);need(bool(masks['activity'].any())==plan['schedule']['update_flags'][j],'ACTUAL_BATCH_SUPPORT')
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_PACKET
    if order_scope is not None:order_record=order.step_binding(context,plan['schedule'],j,take,packet)
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_PACKET
-   steps.append(m5_owner.step(model=model,optimizer=optimizer,packet=packet,plan=plan,counts=counts,logical_index=j,full_batch_index=m5_state['full_batch_indices'][j],state=m5_state)if m5_state is not None else train.training_step(model,optimizer,packet,plan,counts,j));cursor=j+1;need(counts['optimizer_steps']==train.position(plan['schedule'],cursor)['optimizer_updates']and counts['skipped_batches']==0,'EXACT_LOGICAL_CURSOR');del packet,masks
+   steps.append(m5_owner.step(model=model,optimizer=optimizer,packet=packet,plan=plan,counts=counts,logical_index=j,full_batch_index=m5_state['full_batch_indices'][j],state=m5_state)if m5_state is not None else train.training_step(model,optimizer,packet,plan,counts,j));cursor=j+1;need(counts['optimizer_steps']==train.position(plan['schedule'],cursor)['optimizer_updates']-(m5_state.get('starting_cursor',0)if m5_state is not None else 0)and counts['skipped_batches']==0,'EXACT_LOGICAL_CURSOR');del packet,masks
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_JOURNAL
    if order_scope is not None:steps[-1]['order_binding']=order_record
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_JOURNAL
@@ -958,7 +964,12 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
     if hasattr(m5_error,'add_note'):m5_error.add_note('M5 full STATE publication also failed: '+str(finish_error))
 # END GX1 M5 SIDE MEAN FULL ENGINE 20261128 FINISH
 
-def physical_all_tf_resume(plan,binding,pref,live,*,order_scope=None):
+def physical_all_tf_resume(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope=None):
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_DISPATCH
+ if m5_side_mean_scope is not None:
+  need(m5_side_mean_scope=='main_resume'and order_scope is None,'M5_FULL_EXACT_RESUME_OPT_IN')
+  return physical_all_tf(plan,binding,pref,live,m5_side_mean_scope=m5_side_mean_scope)
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_DISPATCH
  output=all_tf_recovery_root(binding['sha256']);phase_recovery=plan['schema_version']=='gx1_native_provider_hlc_all_tf_remaining_epoch_plan_v2'
  import torch
  from gx1.contracts.market_state_ta_integrated_model_v1 import build_native_future_state_model
