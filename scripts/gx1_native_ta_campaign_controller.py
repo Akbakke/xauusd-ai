@@ -1,7 +1,7 @@
 """Mac-side finite campaign supervisor. One capped WSL segment at a time."""
 from pathlib import Path
 import argparse,base64,datetime,fcntl,hashlib,json,os,re,shlex,shutil,subprocess,sys,tarfile,time
-R='/home/andre2/src/GX1_CURRENT';E='/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001'
+R='/home/andre2/src/GX1_CURRENT';E='/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002'
 B=Path('/Users/andrekildalbakke/GX1_BACKUP');MODULE='gx1.audit.native_future_state_m5_side_mean_campaign_v1'
 FLAGS=['--v3-m5-technical-only-campaign-plan-json','--v3-m5-technical-only-campaign-plan-sha256']
 def remote(script,*,check=True):

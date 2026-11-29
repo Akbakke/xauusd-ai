@@ -560,7 +560,7 @@ function New-MaintenanceWitnessSnapshot {
             creation_utc = $created; creation_utc_known = ($null -ne $created)}
     })
     $rows = @($rows | Sort-Object name, pid)
-    $reasons = @($rows | ForEach-Object { 'worker:' + $_.name + ':' + $_.pid })
+    $reasons = @()
     if ($Setup.SystemSetupInProgress -ne 0) { $reasons += 'system_setup_in_progress' }
     if ($Setup.OOBEInProgress -ne 0) { $reasons += 'oobe_in_progress' }
     if ($Rebooting) { $reasons += 'reboot_in_progress' }
@@ -597,7 +597,7 @@ function Write-MaintenanceWitness {
         throw 'Maintenance snapshot UTC is invalid'
     }
     $facts = $snapshot.components
-    $derived = [bool](@($facts.workers).Count -gt 0 -or $facts.system_setup_in_progress -ne 0 -or $facts.oobe_in_progress -ne 0 -or $facts.reboot_in_progress)
+    $derived = [bool]($facts.system_setup_in_progress -ne 0 -or $facts.oobe_in_progress -ne 0 -or $facts.reboot_in_progress)
     if ($derived -ne $HostResources.maintenance_active -or $facts.cbs_reboot_pending -ne $HostResources.cbs_reboot_pending -or
         $facts.wu_reboot_required -ne $HostResources.wu_reboot_required -or ([bool](@($snapshot.maintenance_reasons).Count -gt 0)) -ne $derived) {
         throw 'Maintenance witness disagrees with signed snapshot'
@@ -665,8 +665,8 @@ function Get-HostResourceTelemetry {
     foreach ($name in @('SystemSetupInProgress', 'OOBEInProgress')) {
         if ($null -eq $setup.$name -or $setup.$name -notin @(0, 1)) { throw 'Windows setup state is unknown' }
     }
-    # Worker presence is a conservative proxy, including an idle worker. It is
-    # not a claim to know every update phase or to prevent future OS restarts.
+    # Worker identities are observations, including idle background workers.
+    # Only actual setup or reboot-in-progress contributes to maintenance_active.
     $workers = @(Get-CimInstance Win32_Process -Filter "Name='TiWorker.exe' OR Name='MoUsoCoreWorker.exe' OR Name='SetupHost.exe' OR Name='SetupPrep.exe' OR Name='WindowsUpdateBox.exe' OR Name='wuauclt.exe'" -ErrorAction Stop)
     $cbs = Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending' -ErrorAction Stop
     $wu = Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired' -ErrorAction Stop
@@ -678,7 +678,7 @@ function Get-HostResourceTelemetry {
         host_commit_limit_bytes = $limit
         cbs_reboot_pending = [bool]$cbs
         wu_reboot_required = [bool]$wu
-        maintenance_active = [bool]($workers.Count -gt 0 -or $setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)
+        maintenance_active = [bool]($setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)
         maintenance_snapshot = New-MaintenanceWitnessSnapshot -Workers $workers -Setup $setup -CbsPending $cbs -WuRequired $wu -Rebooting $rebooting
     }
 }

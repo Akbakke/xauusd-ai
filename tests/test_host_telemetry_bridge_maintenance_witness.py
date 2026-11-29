@@ -16,8 +16,11 @@ def service_source():
     return INSTALLER.read_text().split("$serviceSource = @'\n", 1)[1].split("\n'@\n", 1)[0]
 
 
-def test_logging_preserves_every_existing_installer_statement_and_wire_byte():
+def test_classification_changes_only_declared_predicates_and_preserves_other_installer_wire_bytes():
     source = INSTALLER.read_text()
+    for before, after in (("    $reasons = @($rows | ForEach-Object { 'worker:' + $_.name + ':' + $_.pid })", '    $reasons = @()'), ('    $derived = [bool](@($facts.workers).Count -gt 0 -or $facts.system_setup_in_progress -ne 0 -or $facts.oobe_in_progress -ne 0 -or $facts.reboot_in_progress)', '    $derived = [bool]($facts.system_setup_in_progress -ne 0 -or $facts.oobe_in_progress -ne 0 -or $facts.reboot_in_progress)'), ('    # Worker presence is a conservative proxy, including an idle worker. It is\n    # not a claim to know every update phase or to prevent future OS restarts.', '    # Worker identities are observations, including idle background workers.\n    # Only actual setup or reboot-in-progress contributes to maintenance_active.'), ('        maintenance_active = [bool]($workers.Count -gt 0 -or $setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)', '        maintenance_active = [bool]($setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)')):
+        assert source.count(after) == 1
+        source = source.replace(after, before, 1)
     before = subprocess.check_output(['git', 'show', '5a5cbd37e:scripts/windows/Install-GX1-HostTelemetryBridge.ps1'], cwd=REPO, text=True)
     start = source.index('function New-MaintenanceWitnessSnapshot {\n')
     stop = source.index('function Get-HostResourceTelemetry {\n', start)
@@ -41,7 +44,7 @@ def test_logging_preserves_every_existing_installer_statement_and_wire_byte():
     assert {name: hashlib.sha256(value.encode()).hexdigest() for name, value in parts.items()} == {
         'payload': '657ace5e0fbe84d4e415ada9a97d7055f064a6bcf36c8b65d53014858936c7ec',
         'wire': 'e349312f5ba66b539cf54ab6b86137dab1eb491256f1f99fdd1a7af4bd8289d3',
-        'predicate': '46cb473a145d00feb2f8ce98acce6fbfa74789ae5da8b8b0f82e3b69fab29172',
+        'predicate': '0426bcca1246edf057b79059a92d5251ccad71c826d35f4dc2a0a1838f8ccb3e',
         'workers': '832bf36adce6b6af5bc0df7c213157b9ff2357a3da9e2d98f915a1aeb9a78b1e',
     }
 
@@ -148,10 +151,11 @@ try {
     foreach($name in @('TiWorker.exe','MoUsoCoreWorker.exe','SetupHost.exe','SetupPrep.exe','WindowsUpdateBox.exe','wuauclt.exe')){
         $case=New-Case;$case.Workers=@(New-Worker $name);Invoke-Case $case ('worker-'+$name)
         $records=@(Read-Journal);$worker=$records[0].components.workers[0]
-        Assert-Test ($records[0].maintenance_active -and $worker.name -ceq $name -and $worker.pid -eq 123 -and $worker.parent_pid -eq 4 -and $worker.creation_utc_known -and $worker.creation_utc -eq '2026-11-27T17:44:40.0000000Z') 'worker cause lost'
-        Invoke-Case $case ('active-exact-request-'+$name) 200 $true
+        Assert-Test (-not (ConvertFrom-Json $script:ResponseBody).maintenance_active) 'ordinary worker set signed maintenance flag'
+        Assert-Test (-not $records[0].maintenance_active -and @($records[0].maintenance_reasons).Count -eq 0 -and $worker.name -ceq $name -and $worker.pid -eq 123 -and $worker.parent_pid -eq 4 -and $worker.creation_utc_known -and $worker.creation_utc -eq '2026-11-27T17:44:40.0000000Z') 'worker cause lost'
+        Invoke-Case $case ('observation-only-repeat-'+$name) 200 $true
         $records=@(Read-Journal)
-        Assert-Test ($records.Count -eq 2) 'active exact request was deduplicated'
+        Assert-Test ($records.Count -eq 1) 'unchanged observation-only worker was not deduplicated'
     }
     foreach($flag in @('setup','oobe','reboot','cbs','wu')){
         $case=New-Case
@@ -159,6 +163,14 @@ try {
         Invoke-Case $case ('flag-'+$flag)
         $record=@(Read-Journal)[0]
         Assert-Test ($record.maintenance_active -eq ($flag -in @('setup','oobe','reboot'))) 'flag changed maintenance predicate'
+        Assert-Test ((ConvertFrom-Json $script:ResponseBody).maintenance_active -eq $record.maintenance_active) 'signed maintenance predicate differs'
+        Assert-Test ((ConvertFrom-Json $script:ResponseBody).cbs_reboot_pending -eq $case.Cbs -and (ConvertFrom-Json $script:ResponseBody).wu_reboot_required -eq $case.Wu) 'pending reboot flags changed'
+        if($flag -in @('setup','oobe','reboot')) {
+            $case.Workers=@(New-Worker 'MoUsoCoreWorker.exe')
+            Invoke-Case $case ('real-maintenance-with-worker-'+$flag) 200 $true
+            $again=@(Read-Journal)
+            Assert-Test ($again.Count -eq 2 -and $again[-1].maintenance_active -and $again[-1].components.workers.Count -eq 1) 'real maintenance lost behind worker observation'
+        }
     }
     foreach($bad in @('cbs-null','wu-string','reboot-null','setup-null','setup-2','setup-string','worker-name','worker-pid0','worker-pidnegative','worker-parent','worker-created','worker-duplicate')){
         $case=New-Case;$worker=New-Worker
@@ -234,3 +246,4 @@ def test_actual_powershell_snapshot_and_request_handler_with_synthetic_sources(t
     assert report['case_count'] >= 35 and len(set(report['cases'])) == report['case_count']
     assert report['actual_CIM_registry_or_key_queries'] == report['live_workers_spawned'] == 0
     assert report['service_or_installer_launched'] is False
+    print(json.dumps(report, sort_keys=True))

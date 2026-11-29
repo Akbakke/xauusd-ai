@@ -4,13 +4,13 @@ import argparse,copy,hashlib,json,re,signal,subprocess,sys,time
 from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as previous
 o=previous.o;core=previous.core;cold=previous.cold;need=previous.need;read=o.read;ref=o.ref
 REPO=previous.REPO
-E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001')
-DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'4cc3629ce5631d41544518110541861279b5c818e68be46f24cc801b1fe27b9b'}
+E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002')
+DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'1c421e19e6d09a8580a27263580f87083b31d47063c96e7bf16925bf049eb8f5'}
 SCHEMA='gx1_native_m5_technical_only_campaign_plan_v1'
 FLAGS=('--v3-m5-technical-only-campaign-plan-json','--v3-m5-technical-only-campaign-plan-sha256')
 GLOBAL_FLAGS=previous.GLOBAL_FLAGS
-ROLES=('epoch','resume','qualification_reference','qualification_interrupted','qualification_cold')
-CAMPAIGN='NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_001'
+ROLES=('epoch','resume')
+CAMPAIGN='NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002'
 EARLY={'metric':'development_VAL_M5_certified_side_mean_BCE','mode':'min','patience':3,'min_delta':0.0001}
 SELF='gx1/audit/native_future_state_m5_side_mean_campaign_v1.py'
 
@@ -19,27 +19,86 @@ def canonical_json(value):
     return (json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n').encode()
 
 
+def source_compatibility_bridge(design=None,prior=None):
+    design=read(DESIGN)if design is None else design
+    prior=read(design['previous_source_qualification'])if prior is None else prior
+    allowed=set(design['permitted_operational_source_changes'])
+    need(allowed==set(design['operational_source_before']),'CAMPAIGN_OPERATIONAL_BEFORE_INVENTORY')
+    result={}
+    for name in sorted(allowed):
+        before=design['operational_source_before'][name]
+        need(ref(before['path'])==before and before['sha256']==prior['source_owners'][name],'CAMPAIGN_AUTHENTIC_OPERATIONAL_BEFORE')
+        result[name]={'before_sha256':before['sha256'],'after_sha256':ref(REPO/name)['sha256']}
+    return result
+
+
+def campaign_authority_projection():
+    """Prove every runtime/engine-binding function outside the three edits unchanged."""
+    import ast
+    design=read(DESIGN);before=design['operational_source_before'][SELF]
+    need(ref(before['path'])==before,'CAMPAIGN_AUTHORITY_BEFORE')
+    old=ast.parse(Path(before['path']).read_text());current=ast.parse((REPO/SELF).read_text())
+    changed={'source_qualification','require_validation_manifest','build_campaign_plan'}
+    added={'source_compatibility_bridge','campaign_authority_projection','require_reused_gpu_qualification'}
+    globals_changed={'E','DESIGN','ROLES','CAMPAIGN'}
+    def key(node):
+        if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):return ('definition',node.name)
+        if isinstance(node,ast.Assign):
+            return ('assignment',tuple(ast.dump(t,include_attributes=False)for t in node.targets))
+        return ('other',ast.dump(node,include_attributes=False))
+    prior={key(n):n for n in old.body};now={key(n):n for n in current.body}
+    need(set(now)-set(prior)=={('definition',name)for name in added}and set(prior)<=set(now),'CAMPAIGN_EXACT_ADDED_HELPERS')
+    checked=0
+    for token,node in prior.items():
+        if isinstance(node,ast.FunctionDef)and node.name in changed:continue
+        if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id in globals_changed for t in node.targets):continue
+        need(ast.dump(node,include_attributes=False)==ast.dump(now[token],include_attributes=False),
+            'CAMPAIGN_UNCHANGED_AUTHORITY_AST:'+str(token));checked+=1
+    return {'schema_version':'gx1_fresh_campaign_authority_projection_v1','before':before,'after':ref(REPO/SELF),
+        'permitted_function_changes':sorted(changed),'added_helpers':sorted(added),
+        'permitted_global_changes':sorted(globals_changed),'unchanged_AST_nodes':checked,
+        'runtime_guard_claim_snapshot_backup_and_launch_AST_unchanged':True}
+
+
 def source_qualification(binding):
-    design=read(DESIGN);q=read(binding)
+    design=read(DESIGN);q=read(binding);prior=read(design['previous_source_qualification'])
     need(binding['path']==str(E/'SOURCE_QUALIFICATION.json')and q.get('schema_version')=='gx1_native_ta_campaign_source_qualification_v1'
-        and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==DESIGN,'CAMPAIGN_SOURCE_QUALIFICATION')
+        and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==DESIGN
+        and q.get('predecessor_source_qualification')==design['previous_source_qualification']
+        and q.get('reused_GPU_proof')==design['previous_recovery']
+        and design['campaign_id']==CAMPAIGN,'CAMPAIGN_SOURCE_QUALIFICATION')
     tests=q.get('focused_tests',{})
     need(type(tests.get('passed'))is int and tests['passed']>0 and tests.get('failed')==0 and tests.get('exit_code')==0,'CAMPAIGN_SOURCE_TESTS')
-    owners=q.get('source_owners',{})
-    need(type(owners)is dict and set(design['unchanged_numerical_owners'])<=set(owners)
-        and set(design['new_source_owners'])<=set(owners)and set(design['source_before'])<=set(owners),'CAMPAIGN_SOURCE_INVENTORY')
+    owners=q.get('source_owners',{});allowed=set(design['permitted_operational_source_changes'])
+    need(type(owners)is dict and set(owners)==set(prior['source_owners'])|set(design['new_source_owners'])
+        and set(design['unchanged_numerical_owners'])<=set(owners),'CAMPAIGN_SOURCE_INVENTORY')
+    for name,h in prior['source_owners'].items():
+        if name not in allowed:need(owners.get(name)==h,'CAMPAIGN_PRIOR_NONOPERATIONAL_OWNER:'+name)
     for name,h in design['unchanged_numerical_owners'].items():need(owners[name]==h,'CAMPAIGN_UNCHANGED_NUMERICAL_OWNER:'+name)
     for name,h in owners.items():
         p=REPO/name
         need(type(name)is str and not Path(name).is_absolute()and '..'not in Path(name).parts
             and p.is_file()and not p.is_symlink()and p.resolve()==p and ref(p)['sha256']==h,'CAMPAIGN_CURRENT_SOURCE:'+name)
+    need(q.get('source_compatibility_bridge')==source_compatibility_bridge(design,prior),'CAMPAIGN_EXACT_OPERATIONAL_BRIDGE')
+    need(q.get('authority_projection')==campaign_authority_projection(),'CAMPAIGN_EXACT_AUTHORITY_PROJECTION')
     from gx1.contracts import gx1_capped_execution_v1 as guard
-    bridge=guard.native_v3_m5_side_mean_campaign_guard_source_bridge({n:b['sha256']for n,b in design['source_before'].items()})
+    original_design=read(design['reused_input_design'])
+    bridge=guard.native_v3_m5_side_mean_campaign_guard_source_bridge({n:b['sha256']for n,b in original_design['source_before'].items()})
     need(q.get('guard_bridge')==bridge,'CAMPAIGN_EXACT_GUARD_BRIDGE')
+    projection=read(design['maintenance_source_projection'])
+    need(q.get('maintenance_source_projection')==design['maintenance_source_projection']
+        and projection['status']=='PASS_EXACT_FOUR_LITERAL_FRAGMENTS_ONLY'
+        and projection['installer_reverse_projection_equals_original']is True
+        and projection['setup_OOBE_active_reboot_stop_preserved']is True
+        and projection['signed_wire_schema_payload_fields_CPU_GPU_RAM_CBS_WU_cert_ports_task_unchanged']is True
+        and projection['worker_identity_observations_preserved']is True,'CAMPAIGN_MAINTENANCE_SOURCE_PROJECTION')
     counters=q.get('forbidden_attempt_counts',{})
     expected={'CUDA_initializations','Module_constructions','NPZ_payload_decodes','PT_checkpoint_decodes','model_constructions','optimizer_constructions'}
     need(set(counters)==expected and all(type(x)is int and x==0 for x in counters.values()),'CAMPAIGN_METADATA_ZERO_FORBIDDEN')
     for b in tests.get('receipts',[]):read(b)if Path(b['path']).suffix=='.json'else need(ref(b['path'])==b,'CAMPAIGN_TEST_RECEIPT')
+    need(q['development_VAL_producer']==design['development_VAL']['producer']==prior['development_VAL_producer']
+        and q['development_VAL_manifest']==design['development_VAL']['manifest']==prior['development_VAL_manifest'],
+        'CAMPAIGN_REUSED_VAL_INPUT_BINDINGS')
     materialized=read(q['development_VAL_producer']);v=materialized.get('report',{})
     need(materialized.get('status')=='COMPLETE'and materialized.get('error')is None
         and v.get('status')=='PASS_ACTUAL_CPU_DEVELOPMENT_VAL_MATERIALIZATION'and v.get('rows')==34934
@@ -54,7 +113,7 @@ def source_qualification(binding):
 
 def require_validation_manifest(binding):
     v=read(binding);d=read(DESIGN)
-    need(binding['path']==str(E/'DEVELOPMENT_VAL/DEVELOPMENT_VAL_MANIFEST.json')and v.get('source_design')==DESIGN
+    need(binding==d['development_VAL']['manifest']and v.get('source_design')==d['reused_input_design']
         and v.get('status')=='COMPLETE_DEVELOPMENT_VAL_MATERIALIZATION'and type(v.get('rows'))is int and v['rows']==34934
         and v.get('issue_start_inclusive')=='2026-01-01'and v.get('issue_end_exclusive')=='2026-07-01','CAMPAIGN_EXACT_DEVELOPMENT_VAL')
     for key in('feature_archive','target_arrays','truth_review','normalization','prior'):
@@ -63,6 +122,20 @@ def require_validation_manifest(binding):
         and v['feature_archive']==d['development_VAL']['feature_archive'],'CAMPAIGN_VAL_TRAIN_FROZEN_REFERENCES')
     return v
 
+
+def require_reused_gpu_qualification(binding,source_qualification_ref,design,q):
+    value=read(binding);previous_proof=read(design['previous_recovery']);old_design=read(design['reused_input_design'])
+    need(binding['path']==str(E/'QUALIFICATION_ACCEPTANCE.json')and value.get('status')=='PASS_SOURCE_COMPATIBLE_FRESH_CAMPAIGN'
+        and value.get('source_design')==DESIGN and value.get('source_qualification')==source_qualification_ref
+        and value.get('reused_GPU_proof')==design['previous_recovery']and value.get('campaign_id')==CAMPAIGN
+        and value.get('numerical_owners_unchanged')is True,'CAMPAIGN_FRESH_SOURCE_COMPATIBILITY_REQUIRED')
+    need(previous_proof.get('status')=='PASS_CURRENT_TA_CAMPAIGN_RECOVERY'
+        and previous_proof.get('source_qualification')==design['previous_source_qualification']
+        and previous_proof.get('all10_cold_next_batch_equal')is True
+        and previous_proof.get('campaign_control_state_equal')is True
+        and design['model_contract']==old_design['model_contract']
+        and q['reused_GPU_proof']==design['previous_recovery'],'CAMPAIGN_REUSED_NUMERICAL_GPU_IDENTITY')
+    return value
 
 def require_checkpoint(binding,*,production):
     """Authenticate JSON envelope and producer before any PT decode or model IO."""
@@ -205,9 +278,7 @@ def build_campaign_plan(role,runtime,source_qualification_ref,validation_manifes
         inputs['campaign_state']=receipt['campaign_state']
     qualification=None
     if production:
-        qa=ref(E/'QUALIFICATION_ACCEPTANCE.json');qual=read(qa)
-        need(qual.get('status')=='PASS_CURRENT_TA_CAMPAIGN_RECOVERY'and qual.get('source_qualification')==source_qualification_ref
-            and qual.get('all10_cold_next_batch_equal')is True,'CAMPAIGN_ACTUAL_RECOVERY_REQUIRED')
+        qa=ref(E/'QUALIFICATION_ACCEPTANCE.json');require_reused_gpu_qualification(qa,source_qualification_ref,design,q)
         qualification=qa;inputs['campaign_qualification']=qa
     execution=copy.deepcopy(design['execution'])
     if not production:execution.update(outer_seconds=1800,internal_seconds=1770)

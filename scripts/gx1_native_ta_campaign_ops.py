@@ -67,7 +67,7 @@ def main():
   print(json.dumps({'registry':r.campaign_registry(p),'next_sequence':max(seq,default=0)+1}));return
  if v.action=='prepare':
   assert v.role and stage not in p and not root.exists();parent=ref(v.parent)if v.parent else None
-  plan=r.build_campaign_plan(v.role,r.core.collect_future_cuda_runtime_metadata(),ref(E/'SOURCE_QUALIFICATION.json'),ref(E/'DEVELOPMENT_VAL/DEVELOPMENT_VAL_MANIFEST.json'),run_id=v.run_id,parent_checkpoint=parent)
+  plan=r.build_campaign_plan(v.role,r.core.collect_future_cuda_runtime_metadata(),ref(E/'SOURCE_QUALIFICATION.json'),read(r.DESIGN)['development_VAL']['manifest'],run_id=v.run_id,parent_checkpoint=parent)
   binding=put(R/'configs/research'/(v.run_id+'.json'),plan);p[stage]=r.gate_campaign(binding)
   p['status']='CURRENT_TA_CAMPAIGN_PREPARED_CLOSED';p['current_work']['current_execution_mode']='current_ta_campaign_prepared_closed';replace(p);inspect(binding);print(json.dumps({'plan':binding,'role':v.role}));return
  g=p[stage];binding=g['plan'];plan=read(binding);assert plan['run_id']==v.run_id

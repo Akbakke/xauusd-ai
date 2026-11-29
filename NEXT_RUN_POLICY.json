@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "CURRENT_TA_MAX30_VAL_EARLY_STOP_QUALIFIED_READY",
+  "status": "FRESH_CAMPAIGN_002_QUALIFIED_MAINTENANCE_WORKER_FIX_DEPLOYED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Authorized max30epoch developmentVAL early-stop campaign controller: each segment requires exact fresh runtime/preflight/SOURCEbackup/snapshot admission and FINALbackup after closure. Use registered LAST only, stop at patience3/min_delta0.0001 or30. TEST sealed. No oldplan relaunch or source/policy edits under NN. Monitor stable jobs about15-30minutes.",
+  "next_action": "StartauthorizedNEWfactorycampaign002epoch1,max30/earlystop3/delta0.0001; old001abandonedandFINALpreserved,nooldweights/state. Exactpreflight/SOURCE/snapshotgates remainmandatory. RoutineWindowsworkers arenolongercriticalmaintenance; actualsetup/reboot/resourceguards retained. Nooldplanrelaunch.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7357,7 +7357,7 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Current completed block-order TERMINAL20883e0b source_unchanged=true and result binding matches genuine RESULTaea92e30. Full source/input/claimpolicy/handover/boot and completed training evidence remain in original receipts. Latest frozenCPUaudits separately recorded0NN/0optimizerupdates; they do not replace actual completed epoch evidence.",
     "source_unchanged_at_result": true,
-    "active_stage": "native_v3_m5_technical_only_30epoch_preparation_20261129_001",
+    "active_stage": "native_v3_m5_technical_only_30epoch_preparation_20261129_002",
     "latest_native_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001/RESULT.json",
       "sha256": "e051eada0b2311b760ec09cbbac34bd32c40eb4f3402878fe01e7be1442a845d"
@@ -7401,7 +7401,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "native_v3_m5_technical_only_30epoch_preparation_20261129_001",
+    "current_research_id": "native_v3_m5_technical_only_30epoch_preparation_20261129_002",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -23096,7 +23096,7 @@
       "technical_milestones_do_not_complete_main_goal": true,
       "main_goal_not_completed_by_coverage_audits": true
     },
-    "active_readiness_generation": "156qualifiedsources/229CPUtests plusactual4-update/sharedINITIAL/SIGTERM/WindowsWSLcrossboot/full10+controlstatePASS. FullTRAIN354550/VAL34934 inputsqualified. FreshMAIN usesnewfactory andmax30/patience3/min_delta0.0001. Per-rungate+CLAIM/TERMINAL override root descriptive stage.",
+    "active_readiness_generation": "Fresh002explicituserrestart.159currentqualifiedowners;151priorownersunchanged,model/engine/dataexact.137applicableCPUtests+45PSscenarios;oldphysicalGPUproofreused. Freshfactorycursor0/0restores,full354550TRAIN+34934VAL,old001CPforbidden.",
     "read_only_oanda_terms_20261019": {
       "status": "COMPLETE_CONSUMED_EXACT_TWO_READS_NO_REMAINING_AUTHORITY",
       "authorized_utc_recorded": "2026-10-19T04:32:07.684970+00:00",
@@ -28630,7 +28630,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Observed completed MAINsegments; active firstsegment must be determined from per-rungate plus authentic liveCLAIM. Updated atclosedsegment proof.",
-    "current_execution_mode": "current_ta_max30_campaign_ready_closed",
+    "current_execution_mode": "fresh002_qualified_ready_closed",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -113465,5 +113465,67 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_QUAL_COLD_20261129_001_FINAL_BACKUP.json",
       "sha256": "47fc618f4ea4de3a532db8a27d495939ae062499b17b2145bc01e73ae5b46bee"
     }
+  },
+  "native_v3_m5_technical_only_campaign_epoch_20261129_001": {
+    "status": "CLOSED_FAILED_ABANDONED_FOR_NEW_USER_CAMPAIGN",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_EPOCH_20261129_001.json",
+      "sha256": "44de14803c6341cdc5a9ca30b5a1cfe1727ef2e7e1a703e34063e50d7203cb93"
+    },
+    "role": "epoch",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/SOURCE_DESIGN.json",
+      "sha256": "4cc3629ce5631d41544518110541861279b5c818e68be46f24cc801b1fe27b9b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/SOURCE_QUALIFICATION.json",
+      "sha256": "f9f8dc9a859c1256c320f7df33d9a023c5feec63383f00e6134e6c2708140950"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_EPOCH_20261129_001_PREFLIGHT.json",
+      "sha256": "bf16dd087d9028c909470dea10499602a4fe7fd729fd88f229ba373febea9dd1"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_EPOCH_20261129_001_SOURCE_BACKUP.json",
+      "sha256": "cdd93afd91c35c6d3f6e1a9e0b7613c0900c8fd667c7e6232834b49b843c01e1"
+    },
+    "abandoned_for_campaign": "NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002",
+    "preserved_FAILED_FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAINTENANCE_RESTART_20261129_001/OLD001_FINAL_MAC_RECEIPT.json",
+      "sha256": "1a151ea2ec2415d7a6a9ce01226b860580ebee3c6743512d57c6ebd5049dea05"
+    },
+    "old_weights_discarded_for_new_campaign": true,
+    "raw_optimizer_updates_observed": 524,
+    "last_durable_optimizer_updates": 512
+  },
+  "native_v3_m5_technical_only_30epoch_preparation_20261129_002": {
+    "status": "QUALIFIED_READY_FRESH_FACTORY_002",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_DESIGN.json",
+      "sha256": "1c421e19e6d09a8580a27263580f87083b31d47063c96e7bf16925bf049eb8f5"
+    },
+    "remaining_invocations": 0,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "max_epochs": 30,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_QUALIFICATION.json",
+      "sha256": "51d3ac993d3d2901c6400843f5c4a11bd9d6091728bf3806933e4ceced3aee2e"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/QUALIFICATION_ACCEPTANCE.json",
+      "sha256": "649370d8537c7353279569eec0c64437e00ea960aed94a028c9905a855966e64"
+    },
+    "fresh_factory_only": true,
+    "old001_weights_forbidden": true
   }
 }

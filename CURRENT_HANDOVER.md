@@ -8,76 +8,59 @@ Regel-SHA `78243d84403f94f4d00aac3cb674387a08ca529444cb8439086768d21b77dc89`.
 `NEXT_RUN_POLICY.json` er eneste arbeidsstatus. Originale terminaler, kvitteringer
 og faktiske prosesser overstyrer prosa. Historikk finnes i Git.
 
-**CURRENT_TA_MAX30_VAL_EARLY_STOP_QUALIFIED — KONTROLLEREN ER AUTORISERT.**
-Brukeren har bestilt maks 30 epoker med early stopping og videreføring etter
-PC-omstart. Det nye opplegget er implementert og kvalifisert. Det er en ny
-kampanje; eldre én-epoke-/performance-/recoveryplaner relanseres aldri.
-Numerisk modell, tap, AdamW, normalisering, prior, targets og features er bevart.
+**MAINTENANCE_WORKER_FIX_DEPLOYED — FRESH CAMPAIGN 002 AUTHORIZED.**
+Siste brukerordre er å starte epoke1 på nytt og kjøre en NY kampanje med maks30
+og samme early stop. Kampanje001 er avsluttet, ikke gjenopptatt. Original FAILED-
+terminal,524 observerte optimizersteg og siste varige CP512 er bevart. Alle tre
+produserte PT og26bevisfiler er FINAL-kopiert til separat Mac-disk med F_FULLFSYNC,
+arkiv-SHA og uavhengig medlemskontroll: `NATIVE_TA_FAILED_MAIN_FINAL_20261129_001`.
+Gamle001-vekter/AdamW/RNG/BEST/teller brukes aldri til002.
 
-Autoritativt bevis:
-`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/QUALIFICATION_ACCEPTANCE.json`,
-SHA `ceb2db01d71c183b7e046e8e33e158b12a1ec3f64339c087b9f33d6acefc30e6`.
-229 aktuelle fokuserte CPU-tester: 32 motor,24 VAL-data,36 autoritet,14 operatør/
-controller,45 kampanjelinje og78 guard. Kildekvalifisering dekker156 eiere;
-143 numeriske eiere er byte-uendret. Faktisk metadata-bygger bestod med0 CUDA/
-modell/optimizer/NPZ/PT-dekodinger.
+Stoppårsaken var bare at MoUsoCoreWorker.exe dukket opp; ingen faktisk setup,
+OOBE eller omstart pågikk. Temperaturene varGPU62/mem70/CPU44C innenfor takene.
+Den kvalifiserte Windows-signeren er nå minimalt rettet: ordinære workerprosesser
+beholdes som vitneobservasjoner og gir ingen kritisk maintenance-bit. Faktisk
+SystemSetup/OOBE/RebootInProgress og separate CBS/WU-rebootflagg beholdes, sammen
+med alle CPU/GPU/RAM/VRAM/effektgrenser. Ingen WindowsUpdate-tjeneste er deaktivert.
+Signerens sertifikat, ACL, oppgavedefinisjon, brannmur og porter er uendret.
+Installert service-SHA `b1272b79105f320ba86e1ba97d253f06128395ed45383ad7325decd16f5f52e4`.
 
-Fysisk kontroll: REFERENCE2; INTERRUPTED restaurerte samme faktiske INITIAL,
-kjørte1update og ble avsluttet med ROOT-pidfd-SIGTERM etter varig C1. Original
-FAILED_CONSUMED/exit1 er bevart. Etter fysisk Windowsboot5→6 og ny WSL-boot
-restaurerte COLD C1 og kjørte bare neste batch. Alle10 C2-hasher og hele kampanje-
-tilstanden matchet uavbrutt referanse bit for bit. Totalt4updates/3modeller/
-2restores,16 VAL-raders teknisk baseline, ingen MAIN-epoch. Alle tre roller har
-verifiserte SOURCE-/FINAL-kopier på separat Mac-disk. Prøvevekter er sperret fra MAIN.
+Kampanje002: `NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002`.
+Ny kilde-/datakontrakt:
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_DESIGN.json`,
+SHA `1c421e19e6d09a8580a27263580f87083b31d47063c96e7bf16925bf049eb8f5`.
+SourceQ2-SHA `51d3ac993d3d2901c6400843f5c4a11bd9d6091728bf3806933e4ceced3aee2e`.
+137 aktuelle fokuserte CPU-tester og45 faktiske syntetiske PowerShell-scenarioer
+bestod. Fire historiske kolliderende/utgåtte testtilfeller er eksplisitt erstattet;
+original failed-testkvittering beholdes. 151 av gamle156 kildeeiere er byte-uendret;
+endringene gjelder operasjonell metadata,002-identitet og worker-klassifisering.
+Modell, engine, normalisering/prior, targetmatematikk og data er uendret. Den
+fysiske full10-/WindowsWSL-recoveryprøven fra001 gjenbrukes med eksakt numerisk
+kildeidentitet; ny002-GPUreplay er ikke kjørt eller hevdet. Kvalifisering649370d8…
+under samme002-bevisrot binder dette. Faktisk metadata-bygger hadde0 NN/CUDA/NPZ/PT.
 
-TRAIN: alle354550 lagrede rader2021–2025, B96/3694updates per epoke.
-Utviklings-VAL: alle34934 rader01.01–30.06.2026, B256/137forwards. Hele VAL er
-fysisk materialisert med uavhengig NumPy-kontroll og eksakte cached provider-HLC;
-0 TEST/M1/GC/nettverk/modell/optimizer/CUDA/refits i materialiseringen. Feature-
-cachen gjenbrukes og dekodes én gang per segment; TRAIN-normalisering og prior
-forblir frosne. VAL er gjenbrukt utviklingsgrunnlag, ikke urørt bekreftelse.
+Fabrikkstart på nytt, globalcursor0 og ingencheckpointrestore. Alle354550 lagrede
+TRAIN-rader2021–2025 brukes per epoke, B96/3694updates. Hele34934 utviklings-VAL-
+rader Jan–Jun2026 brukes til fersk fabrikkbaseline og deretter hver epoke(B256/137).
+TRAIN-statistikk/prior og teknisk featurecache gjenbrukes. VAL er gjenbrukt utvikling,
+ikke urørt bekreftelse. TEST fra juli er forseglet; ingen M1/GC/ekstern makro/handel.
+M5 sertifisert-side middel-BCE, patience3/min_delta0.0001, maks30. Fabrikkbaseline
+blir BESTepoke0; LAST videreføres. Ingen tidligere/BEST-checkpoint eller ny run-ID
+kan omgå stoppen eller fabrikkgrensen innen002.001-identitet blokkerer ikke den
+nye uttrykkelig bestilte002, og gamle001-checkpoints avvises som002-initialisering.
 
-Early stop er forhåndsvalgt: lavere middel-BCE for sertifisert M5-side på VAL,
-patience3/min_delta0.0001/maks30. Faktisk full VAL-fabrikkbaseline blir første
-BEST(epoke0). BEST velges, LAST videreføres; beste vekter lastes ikke under fit.
-Beste checkpoint, teller, VAL-historikk, fase og globalposisjon følger full10.
-Kun siste registrerte LAST kan fortsette. Nye kjøre-IDer, eldre/BEST-checkpoints
-eller terminal kampanje kan ikke omgå early-stop-/30-grensen. Tom/ikke-endelig
-score feiler og er ingen normal early stop. TEST fra juli forblir forseglet.
+Én capped epoke/rest per jobb;12000/11970s. Temperatur-/effekt-/CPU-/minnevakter
+uendret;250W er vakttak og faktisk keepergrense200W. Ingen automatisk PC-restart.
+Baseline/generalisering/økonomi holdes atskilt; faktisk hel ny epoketid er ennå
+ikke målt. Ingen fast tapsgrense eller handels-holdetid er introdusert.
 
-Én capped epoke/rest per jobb; fortsatt12000s ytre/11970s indre tak. Samme lærte
-vekter/AdamW/RNG videreføres etter hvert segment. Hele VAL evalueres etter hver
-epoke; egen full TRAIN-INITIAL002 gjenbrukes. Vi kjører ikke1385 ekstra TRAIN-
-evalueringsforwards per epoke. Kompakt steghistorikk i CP og fulle diagnostikk-
-spor én gang per segment. Ingen garanti om maks2t; faktisk ny epoketid må måles.
-Tidligere ekte hele epoke tok1t34m24s med samme grunnarkitektur/batcher/datamengde,
-men eldre input-/mål-/tapsoppsett. Dagens gamle1t57m-anslag inkluderte TRAIN-EVAL.
-
-Windows-oppstarten avdekket manglende38128-portproxylytter etter WSL-start.
-Eksisterende enkeltbinding172.30.224.1:38128→127.0.0.1:38127 ble gjenskapt med
-identiske adresser/porter; Tailscale, brannmur, sertifikat og kilde ble ikke endret.
-Signert telemetri og COLD-preflight bestod etterpå. Ved senere PC-omstart må den
-signerte forbindelsen verifiseres før neste plan. Ingen telemetriomgåelse eller
-full reinstallasjon. Omstart bare ved helt avsluttede jobber og varig backup.
-Ingen automatisk restarttimer. Brått strømbrudd uten terminal er ikke kvalifisert.
-
-250 W er vaktens treningstak; original idle-keeper står på200 W. Ingen ny effekt-
-overstyring er åpnet i denne bølgen. Alle temperatur-/minne-/CPU-/effektvakter er
-bevart. Fysisk reboot og gjenopptak er nå prøvd for dette opplegget.
-
-Kontroller: `scripts/gx1_native_ta_campaign_controller.py` kjøres fra Mac,
-varig kopi i `/Users/andrekildalbakke/GX1_BACKUP/NATIVE_TA_30EPOCH_OPERATORS_20261129_001/`.
-Den gjør fersk preflight→SOURCEbackup→snapshot/admisjon→én capped NN→lukking→
-FINALbackup for hvert segment. `--campaign` fortsetter kun registrert LAST og
-returnerer uten ny fit etter terminal tilstand. Feilet produsent får original-
-kvitteringer og FINAL-backup; ingen automatisk retry. Alle kildefiler fryses under NN.
-
-Ved denne publiseringen er NN-porter lukket; kontrolleren kan deretter starte
-kampanjen på brukerens ordre. Aktuell admisjon står i per-run-gaten i NEXT_RUN_POLICY,
-faktisk kjøring i autentisk CLAIM/prosess og avslutning i TERMINAL. Overordnet
-status/`training_started` oppdateres ved segmentlukking og kan etterslepe første
-aktive segment. Ikke tolk dette som tillatelse til manuell relansering. Kontroller
-stabil langkjøring omtrent hvert15.–30.minutt; ingen minuttvis modellpolling.
+Kontroller: scripts/gx1_native_ta_campaign_controller.py, nå002-bevisrot.
+Den tar preflight/SOURCEbackup/snapshot før hver NN og lukker/FINAL-kopierer etter
+segment. Mac må holdes våken mens supervisor kjører; scoped caffeinate stopper
+med prosessen. Aktuell gate og CLAIM/prosess/TERMINAL overstyrer overordnet
+status. Ingen kilde-/policy-/HEAD-endring under NN. Ingen relansering av001.
+Ved publisering er alle6flagg lukket; kontrolleren er autorisert til fersk002.
+Kontroller stabil drift omtrent hvert15.–30.minutt, ingen minuttvis modellpolling.
 
 Start med branch/log, `bash scripts/gx1_handover.sh --check` og dette dokumentet
 samt aktive policyfelt. Scriptets store observasjonsutskrift kan sendes til `/tmp`.

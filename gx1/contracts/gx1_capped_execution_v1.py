@@ -7048,7 +7048,9 @@ def _native_v3_m5_side_mean_campaign_identity(repo, plan_path):
 def _native_v3_m5_side_mean_campaign_bounds(plan, role):
     require = _native_v3_development_require
     campaign = plan.get('campaign')
-    require(type(campaign) is dict and campaign.get('campaign_id') == 'NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_001'
+    require(type(campaign) is dict and type(campaign.get('campaign_id')) is str
+        and campaign['campaign_id'] in frozenset({'NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_001',
+            'NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002'})
         and type(campaign.get('max_epochs')) is int and campaign['max_epochs'] == 30
         and type(campaign.get('batches_per_epoch')) is int and campaign['batches_per_epoch'] == 3694
         and type(campaign.get('TRAIN_rows')) is int and campaign['TRAIN_rows'] == 354550

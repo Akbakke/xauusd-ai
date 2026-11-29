@@ -251,3 +251,21 @@ def test_phase_forbidden_transitions_fail_before_kernel(monkeypatch, role, phase
     with pytest.raises(RuntimeError, match='TA_CAMPAIGN_'):
         guard.require_native_v3_m5_side_mean_campaign_execution(plan_sha256=SHA)
     assert ('kernel',) not in events
+
+
+@pytest.mark.parametrize('preflight', [False, True])
+def test_exact_fresh_campaign_002_uses_existing_guard_caps_and_admission(monkeypatch, preflight):
+    bound, events, _ = fixture(monkeypatch, 'epoch', preflight)
+    bound['plan_value']['campaign']['campaign_id'] = 'NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002'
+    result = guard.require_native_v3_m5_side_mean_campaign_execution(plan_sha256=SHA)
+    assert events[-1] == ('kernel',)
+    assert result['optimizer_updates'] == 3694 and result['training_authority_granted'] is (not preflight)
+
+
+@pytest.mark.parametrize('campaign_id', ['NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_003', True, False])
+def test_unapproved_campaign_003_or_boolean_identity_fails_before_kernel(monkeypatch, campaign_id):
+    bound, events, _ = fixture(monkeypatch)
+    bound['plan_value']['campaign']['campaign_id'] = campaign_id
+    with pytest.raises(RuntimeError, match='TA_CAMPAIGN_FIXED_BUDGET_AND_TEST_SEAL'):
+        guard.require_native_v3_m5_side_mean_campaign_execution(plan_sha256=SHA)
+    assert ('kernel',) not in events
