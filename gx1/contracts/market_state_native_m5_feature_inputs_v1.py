@@ -75,9 +75,11 @@ def _owned(value, dtype):
     return np.frombuffer(array.tobytes(), dtype=array.dtype).reshape(array.shape)
 
 
-def native_m5_feature_provider_contract():
-    profile = owners.compile_full_ta_entry_execution_profile()
-    return _seal({
+def native_m5_feature_provider_contract(*, technical_only=False):
+    _need(type(technical_only) is bool, 'TYPED_TECHNICAL_ONLY_SCOPE')
+    profile = (owners.compile_technical_only_entry_execution_profile() if technical_only
+               else owners.compile_full_ta_entry_execution_profile())
+    value = {
         'schema_version':'gx1_native_m5_feature_provider_v2',
         'source_clock_contract':CLOCK_CONTRACT, 'source_bar_seconds':300,
         'execution_profile':{'name':profile['name'],'contract_sha256':profile['contract_sha256']},
@@ -90,12 +92,23 @@ def native_m5_feature_provider_contract():
             'local_trendline':'gx1.features.trendline_registry_v1.compute_trendline_registry_features_v1',
             'closed_context':'gx1.features.htf_features', 'session':'gx1.features.basic_v1.add_session_features',
             'calendar':'gx1.scripts.materialize_canonical_v3_augment.add_cyclic_time_features'},
-        'macro_contract':macro.d1_macro_context_contract(),
+        **({} if technical_only else {'macro_contract':macro.d1_macro_context_contract()}),
         'missing_values':'physical_NaN_and_explicit_observed_arrays_never_imputed',
         'materialization':'full_causal_owner_prefix_then_declared_issue_window_and_consumed_window_unions_v1',
         'input_selection':'calibration_known_at_issue_and_observed_local_and_five_TF_windows_only_no_target_metadata',
         'gc_scope':'separate_retained_GC_owner_not_in_full_TA_profile',
-    })
+    }
+    if technical_only:
+        value.update(schema_version='gx1_native_m5_technical_only_feature_provider_v1',
+            d1_technical_contract=native_xau_d1_technical_contract(),
+            input_scope='native_XAU_technical_only_external_macro_deferred',
+            external_macro_inputs_consumed=False)
+    return _seal(value)
+
+
+def _technical_only_profile(execution_profile):
+    _need(isinstance(execution_profile, Mapping), 'EXECUTION_PROFILE')
+    return execution_profile.get('name') == owners.TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME
 
 
 def require_native_m5_input_binding(value):
@@ -103,7 +116,8 @@ def require_native_m5_input_binding(value):
     _need(set(value) == {'schema_version','source_bar_seconds','timeframes','source_clock_contract',
         'feature_provider_contract_sha256','source_axes_sha256','input_normalization_sha256',
         'execution_profile','warmstart_used','contract_sha256'}, 'INPUT_BINDING_KEYS')
-    contract = native_m5_feature_provider_contract()
+    contract = native_m5_feature_provider_contract(
+        technical_only=_technical_only_profile(value['execution_profile']))
     _need(value['schema_version'] == BINDING_SCHEMA and value['source_bar_seconds'] == 300
           and value['timeframes'] == list(TIMEFRAMES) and value['source_clock_contract'] == CLOCK_CONTRACT
           and value['execution_profile'] == contract['execution_profile']
@@ -175,8 +189,69 @@ def _native_m5_alias_vector(m5,per_bar):
     return m5.attrs['feats_np'][:,m5.columns.get_loc(per_bar)].astype(np.float32,copy=False)
 
 
+
+def native_xau_d1_technical_contract():
+    return _seal({
+        'schema_version':'gx1_native_xau_d1_technical_context_v1',
+        'fields':list(owners.NATIVE_XAU_D1_TECHNICAL_FIELDS),
+        'instrument':'XAU_USD','source':'same_bound_native_M5_OHLC',
+        'daily_owner':'gx1.features.htf_features._resample_ohlc_for_model_native_scalars',
+        'daily_clock':dict(htf.MULTI_TF_RESAMPLE_ORIGIN_CONTRACT),
+        'log_return':'natural_log_close_minus_nth_previous_observed_D1_log_close',
+        'return_observed_bars':[1,5,20],
+        'rv':'sample_std_of20_one_bar_log_returns_ddof1_not_annualized',
+        'availability':'last_observed_D1_label_plus1day_le_M5_issue_inclusive',
+        'join':'backward_asof_only_no_future_or_gap_price_fabrication',
+        'specialist_owner':'session_regime_encoder',
+        'external_source_dependencies':[],
+    })
+
+
+def build_native_xau_d1_technical_context(native_m5, decision_times, *, source_binding):
+    """Four genuine own-price fields; no research/macro materializer is called."""
+    _sealed(source_binding,'D1_TECHNICAL_SOURCE_BINDING')
+    times=pd.DatetimeIndex(decision_times)
+    _need(times.tz is not None and str(times.tz)=='UTC'and len(times)>0 and
+          times.is_monotonic_increasing and not times.has_duplicates,
+          'D1_TECHNICAL_ISSUE_CLOCK')
+    _need(isinstance(native_m5,pd.DataFrame)and isinstance(native_m5.index,pd.DatetimeIndex)
+          and native_m5.index.tz is not None and str(native_m5.index.tz)=='UTC'
+          and native_m5.index.is_monotonic_increasing and not native_m5.index.has_duplicates,
+          'D1_TECHNICAL_NATIVE_CLOCK')
+    bars=htf._resample_ohlc_for_model_native_scalars(native_m5,'D1')
+    close=bars['close']
+    _need(len(close)>0 and np.isfinite(close.to_numpy(np.float64)).all()
+          and np.all(close.to_numpy(np.float64)>0),'D1_TECHNICAL_NATIVE_CLOSE')
+    log_close=np.log(close)
+    daily=pd.DataFrame(index=bars.index)
+    for days in(1,5,20):
+        daily['XAU_USD_logret_%dD'%days]=log_close-log_close.shift(days)
+    daily['XAU_USD_rv_20D']=log_close.diff().rolling(20).std(ddof=1)
+    available=bars.index.as_unit('ns').asi8+int(htf.MULTI_TF_SHIFT['D1'].value)
+    issue=times.as_unit('ns').asi8
+    at=np.searchsorted(available,issue,side='right')-1
+    values=np.full((len(issue),4),np.nan,dtype=np.float64)
+    present=at>=0
+    values[present]=daily.to_numpy(np.float64)[at[present]]
+    _need(np.all(available[at[present]]<=issue[present])and not np.isinf(values).any(),
+          'D1_TECHNICAL_CAUSAL_JOIN')
+    frame=pd.DataFrame(values,index=times,columns=owners.NATIVE_XAU_D1_TECHNICAL_FIELDS)
+    binding={'schema_version':'gx1_native_xau_d1_technical_binding_v1',
+        'contract':native_xau_d1_technical_contract(),
+        'native_m5_manifest':source_binding['native_m5_manifest'],
+        'source_binding_sha256':source_binding['contract_sha256'],
+        'rows':len(issue),'decision_clock_sha256':_array_sha(issue,'<i8'),
+        'd1_bar_labels_sha256':_array_sha(bars.index.as_unit('ns').asi8,'<i8'),
+        'd1_close_values_sha256':_array_sha(close.to_numpy(np.float64),'<f8'),
+        'values_sha256':_array_sha(values,'<f8'),
+        'stored_float32_values_sha256':_array_sha(values,'<f4'),
+        'all4_observed_rows':int(np.isfinite(values).all(axis=1).sum()),
+        'external_macro_sources_read':False}
+    return frame,{**binding,'binding_sha256':_sha(binding)}
+
 def build_native_m5_feature_surfaces(native_m5, *, source_binding, v29_registry_constants,
-                                      volatility_squeeze_artifacts,issue_start_ns,issue_end_ns):
+                                      volatility_squeeze_artifacts,issue_start_ns,issue_end_ns,
+                                      technical_only=False):
     """Compute all full-TA fields from native M5 and declared as-of macro sources."""
     _sealed(source_binding,'SOURCE_BINDING_HASH')
     _need(source_binding.get('schema_version')==SOURCE_SCHEMA
@@ -238,16 +313,26 @@ def build_native_m5_feature_surfaces(native_m5, *, source_binding, v29_registry_
     from gx1.features.basic_v1 import add_session_features
     from gx1.scripts.materialize_canonical_v3_augment import add_cyclic_time_features
     context=add_cyclic_time_features(add_session_features(context,decision_delay_seconds=300))
-    macro_spec=macro.load_d1_macro_context_source_spec(Path(__file__).resolve().parents[2])
-    macro_components=macro.d1_macro_context_components(macro_spec)
-    macro_frame=macro.build_d1_macro_context(context.index+pd.Timedelta(minutes=5),macro_components)
-    for name in macro.D1_MACRO_CONTEXT_FIELDS:context[name]=macro_frame[name].to_numpy(np.float64)
-    profile=owners.compile_full_ta_entry_execution_profile();fields=profile['physical_field_names']
+    _need(type(technical_only) is bool, 'TYPED_TECHNICAL_ONLY_SCOPE')
+    if technical_only:
+        own_frame, d1_binding = build_native_xau_d1_technical_context(
+            source, context.index+pd.Timedelta(minutes=5), source_binding=source_binding)
+        for name in owners.NATIVE_XAU_D1_TECHNICAL_FIELDS:
+            context[name]=own_frame[name].to_numpy(np.float64)
+        profile=owners.compile_technical_only_entry_execution_profile()
+    else:
+        macro_spec=macro.load_d1_macro_context_source_spec(Path(__file__).resolve().parents[2])
+        macro_components=macro.d1_macro_context_components(macro_spec)
+        macro_frame=macro.build_d1_macro_context(context.index+pd.Timedelta(minutes=5),macro_components)
+        for name in macro.D1_MACRO_CONTEXT_FIELDS:context[name]=macro_frame[name].to_numpy(np.float64)
+        profile=owners.compile_full_ta_entry_execution_profile()
+    fields=profile['physical_field_names']
     for name in fields['signal']:
         if name not in values:
             _need(name.startswith('ctx_cont.') and name[9:] in context,'UNOWNED_FIELD:'+name)
             values[name]=context[name[9:]].to_numpy(np.float32)
-            lineage[name]=('asof_macro:'+name[9:] if name[9:] in macro.D1_MACRO_CONTEXT_FIELDS
+            lineage[name]=('closed_native_XAU_D1:'+name[9:] if technical_only and name[9:] in owners.NATIVE_XAU_D1_TECHNICAL_FIELDS
+                           else 'asof_macro:'+name[9:] if name[9:] in macro.D1_MACRO_CONTEXT_FIELDS
                            else 'closed_context_or_session:'+name[9:])
     signal=np.column_stack([values[n] for n in fields['signal']])
     _need(signal.dtype==np.float32,'LOCAL_STORAGE_DTYPE')
@@ -259,7 +344,10 @@ def build_native_m5_feature_surfaces(native_m5, *, source_binding, v29_registry_
               for si,ci in zip(signal_aliases,context_aliases)),'CONTEXT_ALIAS_ORDER')
     cat=context.loc[:,list(fields['ctx_cat'])].to_numpy(np.int64)
     _need(not np.isinf(signal).any(),'INFINITE_FEATURE')
-    macro_binding=macro.d1_macro_context_binding(macro_spec,macro_frame)
+    context_binding = ({'d1_technical_binding':d1_binding} if technical_only else
+                       {'macro_binding':macro.d1_macro_context_binding(macro_spec,macro_frame)})
+    context_hash = ({'d1_technical_binding_sha256':d1_binding['binding_sha256']} if technical_only else
+                    {'macro_binding_sha256':context_binding['macro_binding']['binding_sha256']})
     squeeze_binding=squeeze.binding()
     tf_retention={}
     for tf,frame in multi_tf.items():
@@ -277,7 +365,7 @@ def build_native_m5_feature_surfaces(native_m5, *, source_binding, v29_registry_
             'scalar_values_sha256':_array_sha(scalar,'<f4')}
     axes=_seal({'source_binding_sha256':source_binding['contract_sha256'],
         'registry_contract_sha256':registry['contract_sha256'],
-        'squeeze_binding_sha256':_sha(squeeze_binding),'macro_binding_sha256':macro_binding['binding_sha256'],
+        'squeeze_binding_sha256':_sha(squeeze_binding),**context_hash,
         'parameter_available_ns':parameter_available_ns,
         'issue_start_ns':issue_start_ns,'issue_end_ns':issue_end_ns,
         'retained_source_rows_sha256':_array_sha(local_rows,'<i8'),
@@ -286,7 +374,7 @@ def build_native_m5_feature_surfaces(native_m5, *, source_binding, v29_registry_
         'rows':len(starts),'source_row_sha256':_array_sha(np.arange(len(starts)),'<i8'),
         'bar_start_ns_sha256':_array_sha(starts,'<i8'),'issue_ns_sha256':_array_sha(starts+BAR_NS,'<i8')})
     return {'schema_version':SURFACES_SCHEMA,'source_binding':source_binding,
-        'provider_contract':native_m5_feature_provider_contract(),'axes':axes,
+        'provider_contract':native_m5_feature_provider_contract(technical_only=technical_only),'axes':axes,
         'bar_start_ns':_owned(starts,np.int64),
         'retained_source_rows':_owned(local_rows,np.int64),'retained_issue_rows':_owned(issue_rows,np.int64),
         'signal':_owned(signal,np.float32),
@@ -294,14 +382,79 @@ def build_native_m5_feature_surfaces(native_m5, *, source_binding, v29_registry_
         'observed':_owned(np.isfinite(signal),np.bool_),
         'field_lineage':{name:lineage[name] for name in fields['signal']},
         'registry_contract_sha256':registry['contract_sha256'],'squeeze_binding':squeeze_binding,
-        'macro_binding':macro_binding,'parameter_available_ns':parameter_available_ns}
+        **context_binding,'parameter_available_ns':parameter_available_ns}
+
+
+def project_native_m5_technical_only_surfaces(parent_surfaces, *, native_m5, source_binding):
+    """Reuse cached technical arrays; replace only four native-D1 own-price fields.
+
+    The legacy macro values, their observation flags and source binding do not
+    participate. A new provider/axis identity is published by the caller.
+    """
+    _need(isinstance(parent_surfaces,Mapping)and
+          parent_surfaces.get('schema_version')==SURFACES_SCHEMA and
+          parent_surfaces['provider_contract']==native_m5_feature_provider_contract(),
+          'TECHNICAL_PROJECTION_PARENT')
+    _sealed(source_binding,'TECHNICAL_PROJECTION_SOURCE_BINDING')
+    rebound=bind_native_m5_feature_source(native_m5,
+        native_m5_manifest=source_binding['native_m5_manifest'],source_spec=source_binding['source_spec'])
+    _need(rebound==source_binding==parent_surfaces['source_binding'],
+          'TECHNICAL_PROJECTION_SAME_NATIVE_SOURCE')
+    _sealed(parent_surfaces['axes'],'TECHNICAL_PROJECTION_PARENT_AXES')
+    base=owners.compile_full_ta_entry_execution_profile()
+    profile=owners.compile_technical_only_entry_execution_profile()
+    old=base['physical_field_names'];new=profile['physical_field_names']
+    takes={k:[list(old[k]).index(n) for n in new[k]]for k in('signal','ctx_cont')}
+    retained=parent_surfaces['retained_source_rows']
+    _need(isinstance(retained,np.ndarray)and retained.dtype==np.int64 and retained.ndim==1
+          and len(retained)>0 and np.all(np.diff(retained)==1),'TECHNICAL_PROJECTION_RETAINED')
+    for key in('signal','ctx_cont'):
+        matrix=parent_surfaces[key]
+        _need(isinstance(matrix,np.ndarray)and matrix.dtype==np.float32
+              and matrix.shape==(len(retained),len(old[key])),'TECHNICAL_PROJECTION_SURFACE:'+key)
+    keep_context=[n for n in new['ctx_cont']if n not in owners.NATIVE_XAU_D1_TECHNICAL_FIELDS]
+    _need(np.array_equal(parent_surfaces['signal'][:,[list(old['signal']).index('ctx_cont.'+n)for n in keep_context]],
+          parent_surfaces['ctx_cont'][:,[list(old['ctx_cont']).index(n)for n in keep_context]],equal_nan=True),
+          'TECHNICAL_PROJECTION_RETAINED_ALIAS_VALUES')
+    issues=pd.to_datetime(parent_surfaces['bar_start_ns'][retained]+BAR_NS,utc=True)
+    own,binding=build_native_xau_d1_technical_context(native_m5,issues,source_binding=source_binding)
+    signal=np.ascontiguousarray(parent_surfaces['signal'][:,takes['signal']])
+    for name in owners.NATIVE_XAU_D1_TECHNICAL_FIELDS:
+        signal[:,list(new['signal']).index('ctx_cont.'+name)]=own[name].to_numpy(np.float32)
+    context=np.empty((len(signal),len(new['ctx_cont'])),dtype=np.float32)
+    context[:,list(profile['temporal_alias_ctx_cont_indices'])]=signal[:,list(profile['temporal_alias_signal_indices'])]
+    _need(all(new['signal'][si]=='ctx_cont.'+new['ctx_cont'][ci] for si,ci in zip(
+          profile['temporal_alias_signal_indices'],profile['temporal_alias_ctx_cont_indices'])),
+          'TECHNICAL_PROJECTION_ALIAS_ORDER')
+    axes={k:v for k,v in parent_surfaces['axes'].items()
+          if k not in('contract_sha256','macro_binding_sha256')}
+    axes['d1_technical_binding_sha256']=binding['binding_sha256']
+    result={k:v for k,v in parent_surfaces.items()if k not in
+            ('signal','ctx_cont','observed','macro_binding','field_lineage','provider_contract','axes')}
+    result.update(signal=_owned(signal,np.float32),ctx_cont=_owned(context,np.float32),
+        observed=_owned(np.isfinite(signal),np.bool_),
+        provider_contract=native_m5_feature_provider_contract(technical_only=True),
+        axes=_seal(axes),d1_technical_binding=binding,
+        field_lineage={n:('closed_native_XAU_D1:'+n[9:]if n[9:]in owners.NATIVE_XAU_D1_TECHNICAL_FIELDS
+                         else parent_surfaces['field_lineage'][n])for n in new['signal']})
+    _need(result['multi_tf_sources']is parent_surfaces['multi_tf_sources']and
+          'macro_binding'not in result and 'macro_binding_sha256'not in result['axes'],
+          'TECHNICAL_PROJECTION_NO_MACRO_DEPENDENCY')
+    return result
 
 
 class NativeM5FeatureProvider:
     """Exact raw forward inputs for closed M5 rows, without target-derived axes."""
     def __init__(self,surfaces):
         _need(isinstance(surfaces,Mapping) and surfaces.get('schema_version')==SURFACES_SCHEMA,'SURFACES')
-        _need(surfaces['provider_contract']==native_m5_feature_provider_contract(),'PROVIDER_IDENTITY')
+        technical_only=_technical_only_profile(surfaces['provider_contract']['execution_profile'])
+        _need(surfaces['provider_contract']==native_m5_feature_provider_contract(technical_only=technical_only),'PROVIDER_IDENTITY')
+        binding_key='d1_technical_binding' if technical_only else 'macro_binding'
+        context_binding=surfaces[binding_key]
+        _need((not technical_only) or ('macro_binding' not in surfaces and
+            context_binding['contract']==native_xau_d1_technical_contract() and
+            context_binding.get('binding_sha256')==_sha({k:v for k,v in context_binding.items()if k!='binding_sha256'})),
+            'TECHNICAL_ONLY_CONTEXT_BINDING')
         self.surfaces=dict(surfaces);self.bar_start_ns=surfaces['bar_start_ns']
         self.issue_ns=_owned(self.bar_start_ns+BAR_NS,np.int64)
         self.source_row=_owned(np.arange(len(self.issue_ns)),np.int64)
@@ -315,10 +468,11 @@ class NativeM5FeatureProvider:
               and surfaces['axes']['source_binding_sha256']==surfaces['source_binding']['contract_sha256']
               and surfaces['axes']['registry_contract_sha256']==surfaces['registry_contract_sha256']
               and surfaces['axes']['squeeze_binding_sha256']==_sha(surfaces['squeeze_binding'])
-              and surfaces['axes']['macro_binding_sha256']==surfaces['macro_binding']['binding_sha256']
+              and surfaces['axes'][binding_key+'_sha256']==context_binding['binding_sha256']
               and surfaces['axes']['parameter_available_ns']==surfaces['parameter_available_ns'],
               'SOURCE_AXES_VALUES')
-        profile=owners.compile_full_ta_entry_execution_profile();self.profile=profile
+        profile=(owners.compile_technical_only_entry_execution_profile() if technical_only
+                 else owners.compile_full_ta_entry_execution_profile());self.profile=profile
         fields=profile['physical_field_names'];n=len(self.issue_ns)
         self.retained_source_rows=surfaces['retained_source_rows']
         retained=self.retained_source_rows
@@ -337,6 +491,16 @@ class NativeM5FeatureProvider:
         _need(np.array_equal(surfaces['signal'][:,list(profile['temporal_alias_signal_indices'])],
                             surfaces['ctx_cont'][:,list(profile['temporal_alias_ctx_cont_indices'])],equal_nan=True),'CONTEXT_ALIAS_VALUES')
         _need(np.array_equal(surfaces['observed'],np.isfinite(surfaces['signal'])),'OBSERVED_VALUES')
+        if technical_only:
+            own=surfaces['ctx_cont'][:,[list(fields['ctx_cont']).index(n)for n in owners.NATIVE_XAU_D1_TECHNICAL_FIELDS]]
+            _need(context_binding['source_binding_sha256']==surfaces['source_binding']['contract_sha256']
+                  and context_binding['native_m5_manifest']==surfaces['source_binding']['native_m5_manifest']
+                  and context_binding['rows']==len(retained)
+                  and context_binding['decision_clock_sha256']==_array_sha(self.issue_ns[retained],'<i8')
+                  and context_binding['stored_float32_values_sha256']==_array_sha(own,'<f4')
+                  and context_binding['all4_observed_rows']==int(np.isfinite(own).all(axis=1).sum())
+                  and context_binding['external_macro_sources_read']is False,
+                  'TECHNICAL_ONLY_NATIVE_D1_VALUES_AND_CLOCK')
         for j,name in enumerate(fields['ctx_cat']):
             _need(np.isin(surfaces['ctx_cat'][:,j],norm.CTX_CAT_DOMAINS[name]).all(),'CONTEXT_CATEGORY')
         observed=np.isfinite(surfaces['signal']).all(axis=1)
@@ -539,4 +703,6 @@ def fit_native_m5_feature_normalization(provider,*,fit_source_rows,cutoff_ns):
         native_m5_manifest=raw['source_binding']['native_m5_manifest'],
         feature_provider_contract_sha256=raw['provider_contract']['contract_sha256'],
         source_axes_sha256=provider.source_axes_sha256,fit_population=population,surfaces=surfaces,
-        ctx_cat=cat,temporal_aliases=aliases)
+        ctx_cat=cat,temporal_aliases=aliases,
+        **({'execution_profile':raw['provider_contract']['execution_profile']}
+           if _technical_only_profile(raw['provider_contract']['execution_profile']) else {}))

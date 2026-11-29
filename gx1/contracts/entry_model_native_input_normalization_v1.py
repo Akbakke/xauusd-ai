@@ -2332,8 +2332,16 @@ def require_native_m5_input_normalization_contract(
     expected_entry_training_phase=None, _native_gc_history=None,
 ):
     """Validate fresh native M5 statistics without historical Entry/Exit lineage."""
-    from gx1.features.entry_specialist_feature_groups_v1 import compile_full_ta_entry_execution_profile
-    if _native_gc_history is None:
+    from gx1.features.entry_specialist_feature_groups_v1 import (
+        compile_full_ta_entry_execution_profile, compile_technical_only_entry_execution_profile)
+    technical = isinstance(value, Mapping) and 'execution_profile' in value
+    if technical:
+        _native_m5_need(_native_gc_history is None, 'TECHNICAL_GC_FORBIDDEN')
+        profile = compile_technical_only_entry_execution_profile()
+        _native_m5_need(value['execution_profile'] == {
+            'name': profile['name'], 'contract_sha256': profile['contract_sha256']},
+            'TECHNICAL_EXECUTION_PROFILE')
+    elif _native_gc_history is None:
         profile = compile_full_ta_entry_execution_profile()
     else:
         from gx1.features.entry_specialist_feature_groups_v1 import compile_native_m5_full_gc_entry_execution_profile
@@ -2341,7 +2349,7 @@ def require_native_m5_input_normalization_contract(
     names = profile['physical_field_names']
     canonical = {'signal': list(names['signal']), 'ctx_cont': list(names['ctx_cont']),
                  **{'mtf_' + tf.lower(): list(names['mtf']) for tf in EXPECTED_TFS}}
-    keys = _NATIVE_M5_NORMALIZATION_KEYS | ({'gc_mtf_history','native_gc_source_binding_sha256','native_gc_domain_contract_sha256'} if _native_gc_history is not None else set())
+    keys = _NATIVE_M5_NORMALIZATION_KEYS | ({'gc_mtf_history','native_gc_source_binding_sha256','native_gc_domain_contract_sha256'} if _native_gc_history is not None else set()) | ({'execution_profile'} if technical else set())
     _native_m5_need(type(value) is dict and set(value) == keys, 'KEYS')
     data = dict(value)
     _native_m5_need(data['semantic_domain_contract_sha256'] == native_m5_input_domain_contract()['contract_sha256'], 'DOMAIN_POLICY')
@@ -2422,7 +2430,7 @@ def require_native_m5_input_normalization_contract(
 
 def build_native_m5_input_normalization_contract(
     *, native_m5_manifest, feature_provider_contract_sha256, source_axes_sha256,
-    fit_population, surfaces, ctx_cat, temporal_aliases,
+    fit_population, surfaces, ctx_cat, temporal_aliases, execution_profile=None,
 ):
     payload = {
         'schema_version': NATIVE_M5_NORMALIZATION_SCHEMA,
@@ -2433,6 +2441,8 @@ def build_native_m5_input_normalization_contract(
         'surfaces': surfaces, 'ctx_cat': ctx_cat, 'temporal_aliases': temporal_aliases,
         'semantic_domain_contract_sha256': native_m5_input_domain_contract()['contract_sha256'],
     }
+    if execution_profile is not None:
+        payload['execution_profile'] = json.loads(json.dumps(execution_profile))
     return require_native_m5_input_normalization_contract(
         {**payload, 'contract_sha256': _canonical_sha256(payload)})
 

@@ -5,6 +5,34 @@ og NEXT_RUN_POLICY.json. Dette er metodekrav, ikke en launchordre eller
 historikk over daglige forsøk. Bruk eksisterende eiere og genuine resultater;
 ikke relanser ferdige inputs, kapasitetstester eller engangsplaner.
 
+## Aktiv forberedelsesprofil 29.11.2026: tekniske indikatorer først
+
+Brukerens vedtak 29.11 styrer den aktive profilen foran eldre profilbeskrivelser
+nedenfor. Alle åtte genuine tekniske XAUUSD-familier og M5/M15/H1/H4/D1 beholdes,
+inkludert teknisk D1-kontekst. GC og 57 eksterne makrofelt utsettes til en senere,
+separat kvalifisert utvidelse. Kilder, kode og originale resultater bevares.
+
+Fire egne XAUUSD-felt beholdes som teknisk D1-kontekst: logavkastning over 1, 5 og 20
+dager og 20-dagers realisert volatilitet. De skal avledes på nytt fra den bundne
+native M5-kilden via kausalt lukkede D1-barer. Den gamle kryssmarkeds-/makro-
+providerens verdier kvalifiserer ikke denne nye kildeidentiteten.
+Profilkontrakten omfatter 261 signalfelt, 75 kontinuerlige kontekstfelt, ett
+kategorisk kontekstfelt og 256 sekvensfelt på hver av de fem tidsrammene.
+
+Utsatt ekstern makro skal være frakoblet alle aktive verdier, aliaser og
+observasjonsmetadata gjennom den bundne input-/normaliserings-/modellkjeden.
+Den tidligere historiske makrotilgjengeligheten forblir uavklart; frakobling
+av en kilde er ikke et nytt PASS for dens gamle data. Endret ONLINE-funksjon
+krever egen materialisering, normaliseringsidentitet og fersk initialbaseline
+for den tekniske profilen. Tidligere makroaktiverte INITIAL-/replay-resultater
+bevares med sitt opprinnelige omfang.
+
+Bestillingen omfatter klargjøring; stor trening overlates til neste agent.
+Alle 354 550 TRAIN-rader og den faktiske delvise siste batch skal inngå i den
+avgrensede fulltreningsplanen. TEST-forsegling, M1-forbud, alle kapasitets- og
+maskinvarevakter samt eksakt engangsadmisjon består. Gjeldende faktisk beredskap
+og neste handling eies fortsatt bare av CURRENT_HANDOVER og NEXT_RUN_POLICY.
+
 ## Prognosemål før Entry
 
 Retningsarbeidet bruker native M5 og kausalt lukkede M15/H1/H4/D1-barer.

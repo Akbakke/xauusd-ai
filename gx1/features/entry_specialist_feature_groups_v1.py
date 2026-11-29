@@ -1861,6 +1861,68 @@ def compile_full_ta_entry_execution_profile() -> dict[str, object]:
     return {**payload, "contract_sha256": _canonical_sha256(payload)}
 
 
+TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME = "entry_only_native_xau_technical_mtf_v1"
+NATIVE_XAU_D1_TECHNICAL_FIELDS = (
+    "XAU_USD_logret_1D", "XAU_USD_logret_5D", "XAU_USD_logret_20D", "XAU_USD_rv_20D",
+)
+
+
+def compile_technical_only_entry_execution_profile() -> dict[str, object]:
+    """All genuine XAU technical fields; external context is explicitly deferred.
+
+    The four own-XAU daily fields retain their names, but their value authority
+    is native M5 aggregated by the canonical closed-D1 owner, never the panel.
+    """
+    base = compile_full_ta_entry_execution_profile()
+    own = set(NATIVE_XAU_D1_TECHNICAL_FIELDS)
+    deferred = set(_D1_MACRO_CONTEXT_FIELDS) - own
+    if len(deferred) != 57 or not own.issubset(_D1_MACRO_CONTEXT_FIELDS):
+        raise RuntimeError("TECHNICAL_ONLY_CONTEXT_CATALOG")
+    source = base["source_field_names"]
+    signal_take = tuple(i for i in base["source_signal_indices"]
+                        if source["signal"][i].removeprefix("ctx_cont.") not in deferred)
+    ctx_take = tuple(i for i in base["source_ctx_cont_indices"]
+                     if source["ctx_cont"][i] not in deferred)
+    fields = {"signal": tuple(source["signal"][i] for i in signal_take),
+              "ctx_cont": tuple(source["ctx_cont"][i] for i in ctx_take),
+              "ctx_cat": tuple(source["ctx_cat"]), "mtf": tuple(source["mtf"])}
+    if {k: len(v) for k, v in fields.items()} != {"signal": 261, "ctx_cont": 75, "ctx_cat": 1, "mtf": 256}:
+        raise RuntimeError("TECHNICAL_ONLY_WIDTHS")
+    families = tuple(base["local_specialists"])
+    local = {f: tuple(i for i, n in enumerate(fields["signal"])
+                     if classify_entry_specialist_feature(n) == f) for f in families}
+    context = {f: tuple(i for i, n in enumerate(fields["ctx_cont"])
+                       if classify_entry_specialist_feature("ctx_cont." + n) == f) for f in families}
+    mtf = base["mtf_indices_by_specialist"]
+    for names, routes in ((fields["signal"], local), (fields["ctx_cont"], context), (fields["mtf"], mtf)):
+        if sorted(i for indices in routes.values() for i in indices) != list(range(len(names))):
+            raise RuntimeError("TECHNICAL_ONLY_PARTITION")
+    if len(families) != 8 or any(not local[f] or not mtf[f] for f in families):
+        raise RuntimeError("TECHNICAL_ONLY_ALL_EIGHT_FAMILIES")
+    signal_map = {n: i for i, n in enumerate(fields["signal"])}
+    aliases = tuple(sorted((signal_map["ctx_cont." + n], i) for i, n in enumerate(fields["ctx_cont"])))
+    alias_signal = tuple(a for a, _ in aliases)
+    payload = {**{k: v for k, v in base.items() if k != "contract_sha256"},
+        "schema_version": "gx1_native_xau_technical_only_entry_research_profile_v1",
+        "name": TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME,
+        "source_signal_indices": signal_take, "source_ctx_cont_indices": ctx_take,
+        "physical_field_names": fields, "active_field_names": dict(fields),
+        "physical_widths": {k: len(v) for k, v in fields.items()},
+        "signal_indices": tuple(range(len(fields["signal"]))),
+        "ctx_cont_indices": tuple(range(len(fields["ctx_cont"]))),
+        "generic_snap_signal_indices": tuple(i for i in range(len(fields["signal"])) if i not in set(alias_signal)),
+        "temporal_alias_signal_indices": alias_signal,
+        "temporal_alias_ctx_cont_indices": tuple(b for _, b in aliases),
+        "local_signal_indices_by_specialist": local,
+        "ctx_cont_indices_by_specialist": context,
+        "macro_context_fields": (), "native_xau_d1_context_fields": NATIVE_XAU_D1_TECHNICAL_FIELDS,
+        "deferred_external_context_fields": tuple(n for n in _D1_MACRO_CONTEXT_FIELDS if n in deferred),
+        "own_d1_value_authority": "native_M5_to_canonical_closed_D1_log_returns_and_sample_std_v1",
+        "external_macro_inputs_consumed": False,
+    }
+    return {**payload, "contract_sha256": _canonical_sha256(payload)}
+
+
 def require_compact_entry_execution_profile_reference(
     value: object, *, context: str = "ENTRY_EXECUTION_PROFILE",
     gc_mtf_history: Mapping[str, object] | None = None,
@@ -1877,7 +1939,11 @@ def require_compact_entry_execution_profile_reference(
         raise RuntimeError(f"{context}_COMPACT_ENTRY_EXECUTION_PROFILE_REFERENCE_INVALID")
     units_kwargs = ({} if unobserved_units_profile is None
                     else {"unobserved_units_profile": unobserved_units_profile})
-    if value["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME:
+    if value["name"] == TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME:
+        if gc_mtf_history is not None or unobserved_units_profile is not None:
+            raise RuntimeError(f"{context}_TECHNICAL_ONLY_GC_HISTORY_FORBIDDEN")
+        compiled = compile_technical_only_entry_execution_profile()
+    elif value["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME:
         if gc_mtf_history is not None or unobserved_units_profile is not None:
             raise RuntimeError(f"{context}_TA_GC_HISTORY_FORBIDDEN")
         compiled = compile_full_ta_entry_execution_profile()

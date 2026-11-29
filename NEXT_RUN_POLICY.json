@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Source-qualified only. Necessary known-by-use proof absent; no MAIN plan/admission. After data qualification: freeze, exact plan, physical SOURCE backup and signed host preflight, then one-use admission.",
+  "next_action": "Source137/374tests qualified; freeze and materialize pureTA261/75 on exact354550TRAIN; then freshINITIAL and bounded2+1mechanics. Largefit nextagentonly.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -111842,8 +111842,8 @@
     }
   },
   "native_v3_m5_side_mean_full_train_readiness_20261128_001": {
-    "status": "CLOSED_READINESS_REVIEW_ONLY",
-    "source_preparation_authorized": true,
+    "status": "CLOSED_SUPERSEDED_UNCLAIMED_BY_TECHNICAL_ONLY_SCOPE",
+    "source_preparation_authorized": false,
     "execution_authorized": false,
     "training_authorized": false,
     "optimizer_authorized": false,
@@ -111862,7 +111862,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_PASS2_ACTUAL_REVIEW_20261128_002.json",
       "sha256": "3fcc312d9fe9a83b0f882c80dd4b13cebb2bb4c9c8f1474a4dc525466810b660"
     },
-    "next_action": "Source-qualified only. Necessary known-by-use proof absent; no MAIN plan/admission. After data qualification: freeze, exact plan, physical SOURCE backup and signed host preflight, then one-use admission.",
+    "next_action": "Historical macro-enabled candidate only. Preserve unresolvedmacroPIT and originalreceipts. Activepreparation is technicalonly newidentity; never relaunch oldplans.",
     "indicator_consumption_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_INDICATOR_CONSUMPTION_REVIEW_20261128_001.json",
       "sha256": "a101b2f79540053b0b03255670fb5809baf5ea485e19d9d54cf6fee98b9f1d8b"
@@ -111966,7 +111966,8 @@
     "full_run_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_RUN_SOURCE_QUALIFICATION_20261128_001.json",
       "sha256": "a9792a1006dcb1d55f50496e1c4eb665c6d96a54f0705b63c6b495e91f9b5090"
-    }
+    },
+    "superseded_by": "native_v3_m5_technical_only_preparation_20261129_001"
   },
   "native_v3_m5_side_mean_full_tail_mechanics_20261128_001": {
     "status": "CLOSED_CONSUMED_FAILED_CONSUMED",
@@ -112091,7 +112092,7 @@
     }
   },
   "native_v3_m5_side_mean_full_train_20261128_001": {
-    "status": "SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION",
+    "status": "CLOSED_SUPERSEDED_UNCLAIMED_BY_TECHNICAL_ONLY_SCOPE",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_EXECUTION_DESIGN_20261128_001.json",
       "sha256": "cbb1636470dc64e37675c7b0f82b431c0f2e211c0dc7eb745856c53ceb9eba9a"
@@ -112101,7 +112102,7 @@
       "sha256": "2e3e3e7c0be71e94d7c5abcf841111f982a7b456f62f1f4b82367d9e889f31e9"
     },
     "lane": "main",
-    "source_preparation_authorized": true,
+    "source_preparation_authorized": false,
     "execution_authorized": false,
     "training_authorized": false,
     "optimizer_authorized": false,
@@ -112111,10 +112112,54 @@
     "test_authorized": false,
     "spending_authorized": false,
     "known_by_use_data_clearance": null,
-    "next_action": "Source-qualified only. Necessary known-by-use proof absent; no MAIN plan/admission. After data qualification: freeze, exact plan, physical SOURCE backup and signed host preflight, then one-use admission.",
+    "next_action": "Historical macro-enabled candidate only. Preserve unresolvedmacroPIT and originalreceipts. Activepreparation is technicalonly newidentity; never relaunch oldplans.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_RUN_SOURCE_QUALIFICATION_20261128_001.json",
       "sha256": "a9792a1006dcb1d55f50496e1c4eb665c6d96a54f0705b63c6b495e91f9b5090"
+    },
+    "superseded_by": "native_v3_m5_technical_only_preparation_20261129_001"
+  },
+  "native_v3_m5_technical_only_preparation_20261129_001": {
+    "status": "SOURCE_PREPARATION_ONLY_NO_LARGE_TRAINING",
+    "scope_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/NATIVE_TECHNICAL_ONLY_PREPARATION_SCOPE_20261129_001.json",
+      "sha256": "ecd0f8e2e1d665b5c505b8733f97441c6f882764cc410d443b0ad992ac8f455a"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "TRAIN_rows": 354550,
+    "large_training_owner": "next_agent",
+    "next_action": "Source137/374tests qualified; freeze and materialize pureTA261/75 on exact354550TRAIN; then freshINITIAL and bounded2+1mechanics. Largefit nextagentonly.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_001.json",
+      "sha256": "c6318ab7d52ac04e518d6b849f6265df4855c1cc522d862a4701469ccb5835ec"
     }
+  },
+  "native_v3_m5_technical_only_initial_20261129_001": {
+    "status": "SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_DESIGN_20261129_003.json",
+      "sha256": "4a1bae9e94e067cf9db238b8667f5034a2fb6bff1c2d1ad4c5106d36bd597a9c"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_001.json",
+      "sha256": "c6318ab7d52ac04e518d6b849f6265df4855c1cc522d862a4701469ccb5835ec"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false
   }
 }

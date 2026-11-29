@@ -15,6 +15,31 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørpresisering29.11.2026: rene tekniske indikatorer først
+
+Brukeren utsetter GC og ekstern makro til en senere separat vurdering. Aktiv
+forberedelse skal bruke genuine tekniske XAUUSD-indikatorer på M5 med kausal
+M15/H1/H4/D1-kontekst og alle åtte tekniske spesialistfamilier. D1-tidsrammen
+og egne XAUUSD-pris-/volatilitetsindikatorer beholdes. Fire egne D1-logret-/
+volatilitetsfelt som tidligere lå i makrogruppen avledes nå fra bundet native
+M5 og den eksisterende lukkede D1-klokken; de skal ikke fjernes sammen med
+57 eksterne felt. Eksterne verdier, aliaser og observasjonsavhengigheter skal
+faktisk ut av den aktive profilen, aldri bare omdøpes eller NaN-fylles.
+
+Dette er en eksplisitt profilavgrensning som avløser kravet om ekstern makro
+i den aktive første fasen. GC-/makrokilde, kode og originale bevis beholdes
+for senere kvalifisert sammenligning. Historisk ukjent makrotilgjengelighet
+omklassifiseres ikke til PASS. Ny inputfunksjon krever egen materialisering,
+input-/normaliseringsidentitet, fersk INITIAL og nødvendig mekanikkbevis.
+Uendrede targets, prior, TRAIN-populasjon og klokke kan gjenbrukes med bevis.
+
+Brukeren bestiller oppdatert overlevering, nødvendig opprydding og full
+klargjøring; stor trening skal utføres av neste agent. Ingen stor fit eller
+full epoke startes av denne forberedelsen. Nullstegs INITIAL og nødvendige
+avgrensede mekanikkontroller følger fortsatt egne eksakte engangsporter og
+alle eksisterende vakter. TEST, M1, Entry/Exit, broker, handel og spending
+forblir stengt. DATA/RUNS-opprydding følger fortsatt regel9.
+
 ## Varig prosjektmål og arbeidsmåte
 
 Operatørpresiseringen21.11 om M5-hovedklokke, nyttig samarbeid og neste

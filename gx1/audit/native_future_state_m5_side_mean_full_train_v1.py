@@ -26,6 +26,7 @@ def operation_limits(scope):
 
 def require_admission(scope,plan,binding):
     """Metadata-only and fail closed before the engine can load its context."""
+    if type(plan)is dict and plan.get('input_scope')=='native_XAU_technical_only':return require_technical_admission(scope,plan,binding)
     need(type(scope)is str and scope in SCOPES and type(plan)is dict and plan.get('schema_version')==SCHEMA and plan.get('lane')==scope and plan.get('source_design')==DESIGN,'M5_FULL_PLAN_SCOPE')
     need(type(binding)is dict and set(binding)=={'path','sha256'}and type(binding['sha256'])is str and len(binding['sha256'])==64,'M5_FULL_PLAN_BINDING')
     path=Path(binding['path']);run_id=path.stem
@@ -42,6 +43,7 @@ def require_admission(scope,plan,binding):
 
 def bind_engine(scope,plan,binding,live):
     if scope=='main_resume':return bind_resume_engine(plan,binding,live)
+    if type(plan)is dict and plan.get('input_scope')=='native_XAU_technical_only':return bind_technical_engine(scope,plan,binding,live)
     policy_ref=require_admission(scope,plan,binding);design=read(DESIGN);parent_ref=design['basis']['full_INITIAL_plan'];parent=read(parent_ref)
     need(design['status']=='SOURCE_PREPARATION_ONLY_NO_LAUNCH_PLAN'and design['training_objective']==plan.get('training_objective')=='M5_side_mean'and plan.get('backbone_gradient_policy')is None and plan.get('model_contract')==parent['model_contract']==design['model_contract']and plan.get('physical_input_identity')==parent['physical_input_identity'],'M5_FULL_CURRENT_MODEL_IDENTITY')
     physical=copy.deepcopy(parent['physical_metadata']);physical['runtime']=copy.deepcopy(plan['metadata']['runtime'])
@@ -66,7 +68,9 @@ def bind_engine(scope,plan,binding,live):
 def require_fresh(model,optimizer,state):
     if state['fresh']is not None:return state['fresh']
     fresh=outside_state(model);initial=state['initial_reference'];saved=state['saved_initial_outside'];plan=state['plan']
-    need(model.research_objective==plan['model_contract']and model.training_objective=='M5_side_mean'and core.state_sha(model.state_dict())==initial['model_state_sha256']and core.state_sha(core.training_rng())==initial['rng_sha256']and not optimizer.state and len(fresh['named_modes'])==625 and len(fresh['nonpersistent_buffer_names'])==60 and all(fresh[k]==saved[k]for k in('named_modes','nonpersistent_buffer_names','nonpersistent_buffers_sha256','parameter_names_sha256','grad_none')),'M5_FULL_FRESH_FACTORY_NOT_CHECKPOINT_INITIALIZER');require_outside(fresh,fresh);state['fresh']=fresh
+    expected_modes=len(saved['named_modes'])if state.get('technical_only')is True else 625
+    expected_buffers=len(saved['nonpersistent_buffer_names'])if state.get('technical_only')is True else 60
+    need(expected_modes>0 and model.research_objective==plan['model_contract']and model.training_objective=='M5_side_mean'and core.state_sha(model.state_dict())==initial['model_state_sha256']and core.state_sha(core.training_rng())==initial['rng_sha256']and not optimizer.state and len(fresh['named_modes'])==expected_modes and len(fresh['nonpersistent_buffer_names'])==expected_buffers and all(fresh[k]==saved[k]for k in('named_modes','nonpersistent_buffer_names','nonpersistent_buffers_sha256','parameter_names_sha256','grad_none')),'M5_FULL_FRESH_FACTORY_NOT_CHECKPOINT_INITIALIZER');require_outside(fresh,fresh);state['fresh']=fresh
     from gx1.audit.native_future_state_step_observer_v1 import NativeFutureStateStepObserver
     state['observer']=NativeFutureStateStepObserver();return fresh
 
@@ -212,3 +216,22 @@ def restore_engine(*,model,optimizer,counts,state):
     state['restore_proof']=o.development_publish(state['root'],'RESTORE%06d_PROOF.json'%state['starting_cursor'],proof)
     need(train.checkpoint_proof(state['make_checkpoint'](state['starting_cursor']))==receipt['proof'],'M5_FULL_RESUME_REBUILT_ORIGINAL_FULL10')
     return proof
+
+
+# Explicit technical-only scope. Legacy macro admission above remains unchanged.
+def require_technical_admission(scope,plan,binding):
+    from gx1.audit import native_future_state_m5_side_mean_full_run_v1 as run
+    need(type(scope)is str and scope=='main'and type(plan)is dict and plan.get('schema_version')==SCHEMA and plan.get('lane')=='main'and plan.get('input_scope')==run.INPUT_SCOPE and plan.get('source_design')==run.source_design()and plan.get('design')==run.execution_design(),'M5_TA_FULL_PLAN_SCOPE')
+    run.require_ref(binding,'M5_TA_FULL_TYPED_BINDING');need(binding['path']==str(run.PLAN)and plan.get('run_id')==run.NAME and plan.get('stage')==run.STAGE and plan.get('output_root')==str(run.ROOT)and read(binding)==plan,'M5_TA_FULL_CANONICAL_BOUND_PLAN')
+    pref=ref(o.POLICY);policy=read(pref);need(ref(run.SNAP)['sha256']==pref['sha256']and read(ref(run.SNAP))==policy,'M5_TA_FULL_EXACT_ADMITTED_SNAPSHOT');train.validate_training_flags(policy,main=True,admitted=True);need(policy.get('exit_training_and_evaluation_this_wave')is False,'M5_TA_FULL_EXIT_CLOSED')
+    run.require_gate(policy.get(run.STAGE),binding,True,scope_clearance=plan.get('scope_clearance'),source_qualification=plan.get('main_source_qualification'));run.require_scope_clearance(plan['scope_clearance'],plan['physical_metadata']);need('known_by_use_data_clearance'not in plan,'M5_TA_FULL_NO_MACRO_PROOF_RELABEL');return pref
+
+
+def bind_technical_engine(scope,plan,binding,live):
+    from gx1.audit import native_future_state_m5_side_mean_full_run_v1 as run
+    pref=require_technical_admission(scope,plan,binding);value=run.final_metadata();physical=copy.deepcopy(value['physical_metadata']);physical['runtime']=copy.deepcopy(plan['metadata']['runtime']);canonical=value['canonical_schedule'];clock=read(value['design']['basis']['full_clock_seal'])
+    need(plan.get('physical_metadata')==physical and plan.get('training_objective')=='M5_side_mean'and plan.get('backbone_gradient_policy')is None and plan.get('model_contract')==value['model_contract']and plan.get('physical_input_identity')==value['physical_input_identity']and plan.get('recipe')==value['design']['recipe']and plan['recipe']['train_batch_rows']==96 and plan['recipe']['eval_batch_rows']==256 and plan['recipe']['passes']==1 and plan['recipe']['checkpoint_every_optimizer_updates']==256 and plan['metadata'].get('target_contract')==physical['target_contract'],'M5_TA_FULL_CURRENT_MODEL_INPUT_RECIPE');core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    need(train.seal({k:v for k,v in canonical.items()if k!='contract_sha256'})==canonical and canonical['rows']==354550 and canonical['logical_batches']==canonical['batches_per_pass']==3694 and canonical['batch_rows']==96 and canonical['drop_last']is False and canonical['shuffle']is False and len(clock['batches'])==3694 and all(type(x)is bool and x is True for x in canonical['update_flags'])and all(b['batch']==i and b['start']==i*96 and b['stop']==min((i+1)*96,354550)and b['rows']==b['stop']-b['start']and b['issue_ns_sha256']==canonical['batch_issue_ns_sha256'][i]and b['qualified_source_rows_sha256_reused']==canonical['batch_source_rows_sha256'][i]for i,b in enumerate(clock['batches'])),'M5_TA_FULL_AUTHENTIC_FULL_CLOCK')
+    need(plan.get('schedule')==canonical and plan.get('limits')==operation_limits('main')and all(type(n)is int for n in plan['limits'].values())and plan.get('initial_reference')==value['initial_receipt']and plan.get('initial_plan')==value['initial_plan']and plan.get('initial_score')==value['initial_score']and plan.get('whole_review_spec')==value['whole_review_spec']and plan.get('scope_clearance')==value['scope_clearance']and plan.get('mechanics_qualification')==value['mechanics_qualification'],'M5_TA_FULL_FIXED_CLOCK_COUNTS_OWN_INITIAL')
+    trajectory=plan['metadata']['trajectory'];need(train.seal({k:v for k,v in trajectory.items()if k!='contract_sha256'})==trajectory and all(trajectory.get(k)==v for k,v in {'source_design':value['source_design'],'initial_plan':value['initial_plan'],'schedule':canonical,'recipe':plan['recipe'],'model_contract':plan['model_contract'],'physical_input_identity':plan['physical_input_identity'],'lane':'main','input_scope':run.INPUT_SCOPE,'source_owners':plan['source_owners']}.items()),'M5_TA_FULL_SEALED_TRAJECTORY')
+    return {'lane':'main','technical_only':True,'plan':plan,'binding':binding,'live':live,'root':Path(plan['output_root']),'canonical_schedule':canonical,'full_batch_indices':list(range(3694)),'physical_metadata':physical,'trajectory':trajectory,'initial_reference':value['initial_receipt'],'saved_initial_outside':value['saved_initial_outside'],'scores':{'INITIAL':value['initial_score']},'schedule':canonical,'steps':[],'boundaries':[],'checkpoint_receipts':[],'checkpoint_proofs':[],'eval_checks':[],'fresh':None,'observer':None,'actual_full_clock_validated':False,'report':None,'completed':False,'policy_at_binding':pref}

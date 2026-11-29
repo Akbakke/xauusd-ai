@@ -314,6 +314,74 @@ def load_snapshot(snapshot_ref):
     return features.NativeM5FeatureProvider(_decode_snapshot_surfaces(snapshot_ref))
 
 
+
+def project_technical_only_snapshot(parent_snapshot_ref, *, native_m5, source_binding):
+    """Project authenticated cached TA; recompute only the four native D1 fields.
+
+    This helper owns no publication, policy, launch or model construction. The
+    caller must use the canonical capped producer and bind all physical inputs.
+    """
+    parent = _decode_snapshot_surfaces(parent_snapshot_ref)
+    projected = features.project_native_m5_technical_only_surfaces(parent,
+        native_m5=native_m5, source_binding=source_binding)
+    provider = features.NativeM5FeatureProvider(projected)
+    profile = features.owners.compile_technical_only_entry_execution_profile()
+    need(provider.profile == profile and not profile['macro_context_fields'],
+        'TECHNICAL_ONLY_PROFILE')
+    before = parent['provider_contract']['field_names'];after = profile['physical_field_names']
+    own = set(profile['native_xau_d1_context_fields']);preserved = {}
+    for surface in ('signal', 'ctx_cont'):
+        checks = []
+        for j,name in enumerate(after[surface]):
+            if name.removeprefix('ctx_cont.') in own:
+                continue
+            need(name in before[surface], 'TECHNICAL_RETAINED_FIELD:'+name)
+            i = before[surface].index(name)
+            checks.append(np.array_equal(parent[surface][:,i].view(np.uint32),
+                projected[surface][:,j].view(np.uint32)))
+        need(all(checks), 'TECHNICAL_RETAINED_BITS:'+surface)
+        preserved[surface] = len(checks)
+    need(np.array_equal(parent['ctx_cat'], projected['ctx_cat'])
+        and all(np.array_equal(parent[key],projected[key]) for key in
+            ('bar_start_ns','retained_source_rows','retained_issue_rows')),
+        'TECHNICAL_LOCAL_AXES_AND_CATEGORIES')
+    tf_checks = {}
+    for tf in features.TIMEFRAMES:
+        old = parent['multi_tf_sources'][tf];new = projected['multi_tf_sources'][tf]
+        checks = {key:(old.attrs[key].dtype == new.attrs[key].dtype
+            and old.attrs[key].shape == new.attrs[key].shape
+            and np.array_equal(old.attrs[key].view(np.uint8),new.attrs[key].view(np.uint8)))
+            for key in ('ts_int64','feats_np','owner_row_indices','model_native_mtf_scalars_np_v4')}
+        need(list(old.columns)==list(new.columns) and all(checks.values()),
+            'TECHNICAL_UNCHANGED_MTF:'+tf)
+        tf_checks[tf] = checks
+    report = {'scope':'native_XAU_technical_only_no_external_macro_no_GC_no_M1',
+        'parent_snapshot':parent_snapshot_ref,'execution_profile':{
+            'name':profile['name'],'contract_sha256':profile['contract_sha256']},
+        'preserved_non_macro_columns_bit_exact':preserved,
+        'native_XAU_D1_fields_recomputed':list(profile['native_xau_d1_context_fields']),
+        'deferred_external_macro_fields':list(profile['deferred_external_context_fields']),
+        'all_local_axes_and_categories_unchanged':True,'all_five_TF_unchanged':tf_checks,
+        'rows':len(projected['retained_issue_rows']),
+        'normalization_reused_without_requalification':False,
+        'old_INITIAL_or_checkpoint_qualifies_new_function':False,
+        'model_constructions':0,'optimizer_steps':0}
+    return provider,report
+
+
+def fit_technical_only_normalization(provider, *, fit_source_rows, cutoff_ns):
+    """Fresh statistics on the caller's sealed earlier TRAIN population only."""
+    profile = features.owners.compile_technical_only_entry_execution_profile()
+    need(type(provider) is features.NativeM5FeatureProvider and provider.profile == profile
+        and not profile['macro_context_fields'], 'TECHNICAL_NORMALIZATION_PROVIDER')
+    value = features.fit_native_m5_feature_normalization(provider,
+        fit_source_rows=fit_source_rows,cutoff_ns=cutoff_ns)
+    need(value.get('execution_profile') == {
+        'name':profile['name'],'contract_sha256':profile['contract_sha256']},
+        'TECHNICAL_NORMALIZATION_BOUND_PROFILE')
+    return value
+
+
 def yearly_readiness(provider):
     rows=provider.surfaces['retained_issue_rows'];times=provider.issue_ns[rows]
     years=pd.to_datetime(times,utc=True).year.to_numpy();reports={}

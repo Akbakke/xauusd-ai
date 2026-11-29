@@ -87,6 +87,7 @@ from gx1.features.entry_specialist_feature_groups_v1 import (
     compile_gc_mtf_geometry_entry_execution_profile, GC_MTF_GEOMETRY_ENTRY_EXECUTION_PROFILE_NAME,
     compile_full_gc_mtf_entry_execution_profile, FULL_GC_MTF_ENTRY_EXECUTION_PROFILE_NAME,
     compile_full_ta_entry_execution_profile, FULL_TA_ENTRY_EXECUTION_PROFILE_NAME,
+    compile_technical_only_entry_execution_profile, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME,
     compile_native_m5_full_gc_entry_execution_profile, NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME,
 )
 from gx1.features.entry_direction_momentum_profile_v1 import (
@@ -552,6 +553,8 @@ class EntryV10CtxHybridTransformer(nn.Module):
         compiled_profile = (
             compile_native_m5_full_gc_entry_execution_profile(gc_mtf_history)
             if profile_reference is not None and profile_reference['name']==NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME else
+            compile_technical_only_entry_execution_profile()
+            if profile_reference is not None and profile_reference["name"] == TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME else
             compile_full_ta_entry_execution_profile()
             if profile_reference is not None and profile_reference["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME else
             compile_full_gc_mtf_entry_execution_profile(
@@ -695,7 +698,7 @@ class EntryV10CtxHybridTransformer(nn.Module):
         expected_ctx_cont_dim = (
             compiled_profile["physical_widths"]["ctx_cont"]
             if profile_reference is not None
-            and profile_reference["name"] in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME,
+            and profile_reference["name"] in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME,
                                                NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME)
             else MODEL_NATIVE_CTX_CONT_DIM)
         if (
@@ -831,7 +834,7 @@ class EntryV10CtxHybridTransformer(nn.Module):
             for surface in INPUT_NORMALIZATION_SURFACES
         }
         ta_only = (profile_reference is not None
-                   and profile_reference["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME)
+                   and profile_reference["name"] in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME))
         native_m5_norm = (isinstance(input_normalization, Mapping)
             and input_normalization.get("schema_version") == NATIVE_M5_NORMALIZATION_SCHEMA)
         if ta_only != (isinstance(input_normalization, Mapping)
@@ -1919,7 +1922,7 @@ class EntryV10CtxHybridTransformer(nn.Module):
                 raise RuntimeError("ENTRY_MODEL_EXECUTION_PROFILE_STATE_BINDING_INVALID")
         contract = self._input_normalization_contract
         if (self.entry_execution_profile is not None
-                and self.entry_execution_profile["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME):
+                and self.entry_execution_profile["name"] in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME)):
             if self.gc_mtf_history is not None:
                 raise RuntimeError("TA_GC_MODEL_STATE_FORBIDDEN")
             contract = require_input_normalization_contract(

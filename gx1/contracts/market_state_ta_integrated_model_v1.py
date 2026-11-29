@@ -461,7 +461,9 @@ def build_native_bar_direction_model(*, input_normalization, input_binding, arch
         profile = owners.compile_native_m5_full_gc_entry_execution_profile(gc_mtf_history)
     else:
         _need(gc_mtf_history is None,'NATIVE_TA_GC_FACTORY_FORBIDDEN')
-        profile = owners.compile_full_ta_entry_execution_profile()
+        profile = (owners.compile_technical_only_entry_execution_profile()
+            if binding['execution_profile']['name'] == owners.TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME
+            else owners.compile_full_ta_entry_execution_profile())
     expected = {'dropout', 'multi_tf_num_layers', 'multi_tf_scale',
                 'specialist_num_layers', 'specialist_fusion_scale', 'cross_family_fusion_scale'}
     _need(type(architecture) is dict and set(architecture) == expected, 'NATIVE_ARCHITECTURE')
@@ -701,6 +703,11 @@ def native_future_state_model_contract(input_binding, *, architecture, train_pri
         'gradient_routing_and_task_weights': 'unqualified_requires_separate_admission',
         'production_training_admitted': False,
     }
+    from gx1.features.entry_specialist_feature_groups_v1 import TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME
+    if binding['execution_profile']['name'] == TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME:
+        value['backbone'] = 'same_fresh_native_eight_family_native_XAU_D1_five_post_cross_TF_representation'
+        value['external_macro_inputs'] = False
+        value['native_XAU_D1_technical_context'] = True
     if training_objective is not None:
         _need(backbone_gradient_policy is None, 'FUTURE_MODEL_M5_SIDE_MEAN_NONE_COUPLING')
         value.update(training_objective=training_objective,

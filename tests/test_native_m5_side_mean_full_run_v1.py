@@ -1,147 +1,212 @@
-"""Metadata negatives and lifecycle fakes; no arrays, models or CUDA work."""
-import copy,json,sys
-from pathlib import Path
+"""Technical-only MAIN preparation/admission, never an NN or payload run."""
+import copy
+from types import SimpleNamespace
 import pytest
-from gx1.audit import native_future_state_m5_side_mean_full_run_v1 as r
+from gx1.audit import native_future_state_m5_side_mean_full_run_v1 as run
+from gx1.audit import native_future_state_m5_side_mean_full_train_v1 as backend
 
 
-def binding(name='proof'):
-    return {'path':'/tmp/'+name+'.json','sha256':'a'*64}
+def _ref(path):return {'path':str(path),'sha256':'a'*64}
 
 
-def test_execution_identity_full_counts_and_checkpoint_coverage():
-    d=r.read(r.DESIGN)
-    assert d['experiment_id']==r.NAME and d['stage']==r.STAGE and d['plan']['canonical_plan_path']==str(r.PLAN)
-    assert d['plan']['flag']==r.FLAG and d['plan']['execution_profile']==r.PROFILE and d['plan']['admitted_policy_snapshot_path']==str(r.SNAP)
-    c=r.operation_limits();assert len(c)==25 and c['optimizer_steps']==c['observer_records']==3694
-    assert c['model_forwards']==c['backbone_forwards']==c['readout_forwards']==5079 and c['scoring_forwards']==1385
-    assert c['checkpoint_writes']==c['checkpoint_prepublication_loads']==c['checkpoint_readbacks']==c['checkpoint_receipt_writes']==17
-    assert c['checkpoint_loads']==c['model_restores']==c['CONTROL_VAL_TEST_rows']==0
-    assert len(r.CHECKPOINT_NAMES)==len(r.CHECKPOINT_CURSORS)==17 and r.CHECKPOINT_CURSORS[-2:]==[3694,3694]
-    assert r.CHECKPOINT_NAMES[-2:]==['PRE_EVAL3694.pt','FINAL3694.pt']
-    assert d['execution']['outer_seconds']==12000 and d['execution']['internal_seconds']==11970
+def _designs(monkeypatch):
+    d=_ref(run.EXECUTION_DESIGN_PATH);s=_ref(run.SOURCE_DESIGN_PATH)
+    monkeypatch.setattr(run,'execution_design',lambda:d)
+    monkeypatch.setattr(run,'source_design',lambda:s)
+    return d,s
+
+
+def _scope():
+    p={'source_snapshot':_ref('/tmp/technical_snapshot.json'),
+        'input_binding':{'execution_profile':{'name':run.FEATURE_PROFILE,'contract_sha256':'b'*64},
+            'contract_sha256':'c'*64,'input_normalization_sha256':'d'*64}}
+    s={'status':'PASS_TECHNICAL_ONLY_SCOPE','execution_profile':p['input_binding']['execution_profile'],
+        'source_snapshot':p['source_snapshot'],'input_binding_sha256':'c'*64,
+        'normalization_sha256':'d'*64,'TRAIN_rows':354550,'external_macro_fields_consumed':0,
+        'GC_consumed':False,'M1_consumed':False,'own_XAU_D1_fields4_native_derived':True,
+        'previous_macro_known_by_use_status':'UNKNOWN_PRESERVED_NOT_APPLICABLE_TO_EXCLUDED_FIELDS'}
+    return p,s
+
+
+def test_full_scope_is_all_rows_and_same_25_counts_without_initializer():
+    n=run.operation_limits()
+    assert len(n)==25 and n['optimizer_steps']==n['observer_records']==3694
+    assert n['scoring_forwards']==1385 and n['model_forwards']==5079
+    assert n['checkpoint_writes']==n['checkpoint_readbacks']==17
+    assert n['checkpoint_loads']==n['model_restores']==n['CONTROL_VAL_TEST_rows']==0
+    assert len(run.CHECKPOINT_NAMES)==len(run.CHECKPOINT_CURSORS)==17
+    assert run.CHECKPOINT_NAMES[-2:]==['PRE_EVAL3694.pt','FINAL3694.pt']
+    assert run.NAME=='NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001'
+    assert run.FLAG=='--v3-m5-technical-only-full-train-plan-sha256'
+
+
+@pytest.mark.parametrize('stage',[None,{}, {'status':'SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION'},
+    {'status':'CLOSED_CONSUMED_COMPLETE','remaining_invocations':True},
+    {'status':'CLOSED_CONSUMED_COMPLETE','remaining_invocations':1}])
+def test_pending_own_initial_stops_before_design_model_or_output(monkeypatch,stage):
+    calls=[];policy={}if stage is None else{run.initial.STAGE:stage}
+    monkeypatch.setattr(run,'ref',lambda p:_ref(p))
+    def read(binding):
+        calls.append(binding['path']);assert binding['path']==str(run.o.POLICY)
+        return policy
+    monkeypatch.setattr(run,'read',read)
+    with pytest.raises(ValueError,match='TA_FULL_MISSING_OWN_INITIAL'):
+        run.build_plan({})
+    assert calls==[str(run.o.POLICY)]
+
+
+@pytest.mark.parametrize('key,path',[('design',run.EXECUTION_DESIGN_PATH),('source_design',run.SOURCE_DESIGN_PATH)])
+def test_design_reference_is_exact_stage_owned_canonical_path(monkeypatch,key,path):
+    binding=_ref(path);policy={run.STAGE:{key:binding}}
+    monkeypatch.setattr(run,'ref',lambda p:_ref(p));monkeypatch.setattr(run,'read',lambda b:policy)
+    accessor=run.execution_design if key=='design'else run.source_design
+    assert accessor()==binding
+    policy[run.STAGE][key]=_ref('/tmp/other.json')
+    with pytest.raises(ValueError,match='CANONICAL'):accessor()
+
+
+@pytest.mark.parametrize('change',['status','profile','snapshot','normalization','external','GC','M1','nativeD1','unknown_relabel'])
+def test_technical_scope_cannot_be_macro_waiver_or_other_inputs(monkeypatch,change):
+    physical,proof=_scope();binding=_ref('/tmp/scope.json')
+    if change=='status':proof.update(status='PASS',known_by_use_qualified=True)
+    elif change=='profile':proof['execution_profile']={**proof['execution_profile'],'name':'full_macro'}
+    elif change=='snapshot':proof['source_snapshot']=_ref('/tmp/other.json')
+    elif change=='normalization':proof['normalization_sha256']='e'*64
+    elif change=='external':proof['external_macro_fields_consumed']=False
+    elif change=='GC':proof['GC_consumed']=True
+    elif change=='M1':proof['M1_consumed']=True
+    elif change=='nativeD1':proof['own_XAU_D1_fields4_native_derived']=False
+    else:proof['previous_macro_known_by_use_status']='PASS'
+    monkeypatch.setattr(run,'read',lambda r:proof)
+    with pytest.raises(ValueError,match='TA_FULL_GENUINE_TECHNICAL_SCOPE'):
+        run.require_scope_clearance(binding,physical)
+
+
+def test_technical_scope_accepts_genuine_exclusion_contract(monkeypatch):
+    physical,proof=_scope();monkeypatch.setattr(run,'read',lambda r:copy.deepcopy(proof))
+    assert run.require_scope_clearance(_ref('/tmp/scope.json'),physical)==proof
 
 
 @pytest.mark.parametrize('admitted',[False,True])
-def test_typed_main_gate_and_flags(admitted):
-    refs={'known_by_use_data_clearance':binding(),'source_qualification':binding('q')};g=r.gate(binding('plan'),admitted,**refs)
-    assert r.require_gate(g,binding('plan'),admitted,**refs)==g and g['main_fit_authorized']is admitted
-    for key,value in [('remaining_invocations',admitted),('optimizer_authorized',int(admitted)),('main_fit_authorized',int(admitted)),('relaunch_allowed',True),('lane','technical_tail')]:
-        bad=copy.deepcopy(g);bad[key]=value
-        with pytest.raises(ValueError,match='TYPED_GATE'):r.require_gate(bad,binding('plan'),admitted,**refs)
-    flags=copy.deepcopy(r.read(r.DESIGN)['lifecycle']['admitted_global_flags'if admitted else'prepared_global_flags']);r.validate_flags(flags,admitted)
-    flags['full_val_allowed']=True
-    with pytest.raises(ValueError,match='EXACT_MODE_TRAINING_AUTHORITY'):r.validate_flags(flags,admitted)
+def test_typed_one_use_gate_and_exact_global_flags(monkeypatch,admitted):
+    _designs(monkeypatch);b=_ref(run.PLAN);scope=_ref('/tmp/scope.json');q=_ref(run.SOURCE_QUALIFICATION_PATH)
+    gate=run.gate(b,admitted,scope_clearance=scope,source_qualification=q)
+    assert gate['input_scope']==run.INPUT_SCOPE and gate['main_fit_authorized']is admitted
+    assert run.require_gate(gate,b,admitted,scope_clearance=scope,source_qualification=q)==gate
+    policy=dict.fromkeys(run.o.DEV_FLAGS,False)
+    if admitted:
+        for k in('training_enabled','native_training_enabled','native_launch_authorized','full_epoch_training_allowed'):policy[k]=True
+    run.validate_flags(policy,admitted)
+    gate['remaining_invocations']=bool(gate['remaining_invocations'])
+    with pytest.raises(ValueError,match='TA_FULL_TYPED_GATE'):
+        run.require_gate(gate,b,admitted,scope_clearance=scope,source_qualification=q)
 
 
-def test_missing_clearance_fails_before_any_metadata_or_output(monkeypatch,tmp_path):
-    calls=[];monkeypatch.setattr(r,'read',lambda *a:calls.append(a));monkeypatch.setattr(r,'ROOT',tmp_path/'absent')
-    with pytest.raises(ValueError,match='DATA_CLEARANCE_REQUIRED'):r.build_plan({})
-    assert calls==[] and not r.ROOT.exists()
+def test_payload_allowlist_only_current_inputs_and_own_full_checkpoints(tmp_path):
+    plan={'inputs':{'feature_archive':_ref(tmp_path/'technical_inputs.npz'),
+        'target_arrays':_ref(tmp_path/'truth.npz')}}
+    allowed=run.payload_allowlist(plan,tmp_path)
+    assert len(allowed)==20
+    assert str(run.initial.ROOT/'INITIAL.pt')not in allowed
+    assert str(tmp_path/'POST_TAIL002.pt')not in allowed
+    assert str(tmp_path/'PRE_EVAL3694.pt')in allowed
 
 
-@pytest.mark.parametrize('field,value',[('status','UNKNOWN'),('known_by_use_qualified',1),('known_by_use_qualified',False),('data_scope_waiver_granted',True),('physical_input_identity',{'other':True}),('source_snapshot',{'other':True})])
-def test_actual_clearance_rejects_unknown_waiver_or_other_inputs(monkeypatch,field,value):
-    proof={'status':'PASS','known_by_use_qualified':True,'data_scope_waiver_granted':False,'physical_input_identity':{'physical':True},'source_snapshot':{'source':True}};proof[field]=value;monkeypatch.setattr(r,'read',lambda x:proof)
-    with pytest.raises(ValueError,match='DATA_CLEARANCE_NOT_WAIVER'):r.require_data_clearance(binding(),{'physical':True},{'source':True})
+def test_technical_admission_cannot_use_tail_lane(monkeypatch):
+    with pytest.raises(ValueError,match='M5_TA_FULL_PLAN_SCOPE'):
+        backend.require_admission('technical_tail',{'input_scope':run.INPUT_SCOPE},_ref(run.PLAN))
 
 
-def test_clearance_requires_exact_json_reference(monkeypatch):
-    proof={'status':'PASS','known_by_use_qualified':True,'data_scope_waiver_granted':False,'physical_input_identity':{},'source_snapshot':{}};seen=[];monkeypatch.setattr(r,'read',lambda x:seen.append(x)or proof)
-    assert r.require_data_clearance(binding(),{},{})==proof and seen==[binding()]
-    for bad in [None,{'path':'/tmp/a.pt','sha256':'a'*64},{'path':'relative.json','sha256':'a'*64},{'path':'/tmp/a.json','sha256':'G'*64}]:
-        with pytest.raises(ValueError,match='DATA_CLEARANCE_REQUIRED'):r.require_data_clearance(bad,{},{})
-
-
-@pytest.fixture
-def source_q(monkeypatch):
-    d=r.read(r.DESIGN);original=d['source']['original_125_source_owners'];owners=copy.deepcopy(original);owners.update({n:'d'*64 for n in d['source']['new_paths']});changed=r.backend.SELF;owners[changed]='e'*64
-    q={'status':'PASS_SOURCE_ONLY_NOT_MAIN_READY','design':r.DESIGN,'source_design':r.backend.DESIGN,'source_owners':owners,'original_125_source_owners':original,'qualified_source_overrides':{changed:{'before_sha256':original[changed],'after_sha256':owners[changed]}},'focused_tests':{'exit_code':0,'passed':1,'failed':0},'forbidden_attempt_counts':dict.fromkeys(r.FORBIDDEN_KEYS,0),'all6_flags_false':True,'no_new_plan_or_NATIVE_admission':True}
-    def refs(path):
-        if Path(path)==r.SOURCE_QUALIFICATION_PATH:return binding('q')
-        return {'path':str(path),'sha256':owners[str(Path(path).relative_to(r.REPO))]}
-    monkeypatch.setattr(r,'ref',refs);monkeypatch.setattr(r,'read',lambda b:q)
-    return d,q
-
-
-def test_source_q_requires_exact_current129_and_only_observed_overrides(source_q):
-    d,q=source_q;ref,actual=r.source_qualification(d);assert ref==binding('q')and actual==q
-    q['source_owners'][r.SELF]='f'*64
-    assert r.source_qualification(d)[1]['source_owners'][r.SELF]=='f'*64
-    q['qualified_source_overrides']={}
-    with pytest.raises(ValueError,match='QUALIFIED_CURRENT129'):r.source_qualification(d)
-
-
-@pytest.mark.parametrize('mutation',['extra_old_change','bad_trap','missing_trap','failed_test','false_scope'])
-def test_source_q_rejects_unqualified_or_native_activity(source_q,mutation):
-    d,q=source_q
-    if mutation=='extra_old_change':
-        key=next(k for k in d['source']['original_125_source_owners']if k not in d['source']['permitted_old_changes']);q['source_owners'][key]='f'*64;q['qualified_source_overrides'][key]={'before_sha256':d['source']['original_125_source_owners'][key],'after_sha256':'f'*64}
-    elif mutation=='bad_trap':q['forbidden_attempt_counts']['Module_constructions']=1
-    elif mutation=='missing_trap':q['forbidden_attempt_counts'].pop('PT_checkpoint_decodes')
-    elif mutation=='failed_test':q['focused_tests']['failed']=1
-    else:q['no_new_plan_or_NATIVE_admission']=False
-    with pytest.raises(ValueError,match='QUALIFIED_CURRENT129'):r.source_qualification(d)
-
-
-@pytest.fixture
-def builder(monkeypatch):
-    d=r.read(r.DESIGN);parent=r.read(d['basis']['own_full_INITIAL_plan']);clock=r.read(r.read(d['basis']['full_clock_seal'])['qualified_clock_plan'])['schedule'];owners=copy.deepcopy(d['source']['original_125_source_owners']);owners.update({n:'d'*64 for n in d['source']['new_paths']});v={'parent':parent,'source_owners':owners,'schedule':clock,'physical_metadata':parent['physical_metadata'],'model_contract':parent['model_contract'],'physical_input_identity':parent['physical_input_identity'],'initial_receipt':{'model_state_sha256':'fresh','rng_sha256':'rng'},'main_source_qualification':binding('q'),'known_by_use_data_clearance':binding(),'refs':{r.PREFIX+'design':r.DESIGN,r.PREFIX+'source_qualification':binding('q'),r.PREFIX+'known_by_use_data_clearance':binding()}}
-    head='f'*40;runtime={'source_commit':head,'gpu':{'fake':True},'library_versions':{'fake':True}}
-    monkeypatch.setattr(r,'final_metadata',lambda clearance:copy.deepcopy(v));monkeypatch.setattr(r,'ref',lambda path:{'path':str(path),'sha256':owners[str(Path(path).relative_to(r.REPO))]});monkeypatch.setattr(r.subprocess,'check_output',lambda args,**kw:head+'\n'if args[1]=='rev-parse'else b'frozen guards');monkeypatch.setattr(r.core,'future_cuda_require_runtime',lambda x:None);monkeypatch.setattr(r.train,'runtime_compatible',lambda *a:None);monkeypatch.setattr(r.guard,'native_v3_m5_side_mean_full_train_guard_source_bridge',lambda old,**kw:{'old':old,**kw},raising=False)
-    return v,runtime
-
-
-def test_builder_keeps_every_full_row_and_only_own_payloads(builder):
-    v,runtime=builder;p=r.build_plan(runtime,known_by_use_data_clearance=binding())
-    assert p['lane']=='main'and p['schema_version']==r.backend.SCHEMA and p['schedule']==v['schedule']and p['schedule']['rows']==354550
-    assert p['schedule']['logical_batches']==3694 and p['schedule']['batch_rows']==96 and p['schedule']['drop_last']is False and p['schedule']['shuffle']is False
-    assert p['ending_cursor']==3694 and p['starting_cursor']==0 and p['checkpoint_names']==r.CHECKPOINT_NAMES
-    assert p['metadata']['trajectory']['lane']=='main'and p['metadata']['trajectory']['source_owners']==p['source_owners']and len(p['source_owners'])==129
-    assert p['physical_metadata']['runtime']==runtime and p['initial_score']==r.read(r.DESIGN)['basis']['own_full_INITIAL_whole_score']
-    assert p['known_by_use_data_clearance']==binding()and p['main_source_qualification']==binding('q')
-    payloads={k:v for k,v in p['inputs'].items()if Path(v['path']).suffix in r.PAYLOAD_SUFFIXES};assert set(payloads)=={'feature_archive','target_arrays'}
-    allowed=r.payload_allowlist(p,r.ROOT);assert len(allowed)==20 and str(r.ROOT/'PRE_EVAL3694.pt')in allowed and str(r.ROOT/'FINAL3694_LOGITS.npz')in allowed
-    assert str(Path(r.read(r.DESIGN)['basis']['completed_tail002_checkpoint']['path']))not in allowed
-
-
-def test_builder_rejects_runtime_head_or_source_drift(builder,monkeypatch):
-    _,runtime=builder;bad=copy.deepcopy(runtime);bad['source_commit']='0'*40
-    with pytest.raises(ValueError,match='FROZEN_HEAD_RUNTIME'):r.build_plan(bad,known_by_use_data_clearance=binding())
-    original=r.ref
-    monkeypatch.setattr(r,'ref',lambda path:{**original(path),'sha256':'0'*64})
-    with pytest.raises(ValueError,match='CURRENT_SOURCE_HASHES'):r.build_plan(runtime,known_by_use_data_clearance=binding())
-
-
-@pytest.mark.parametrize('argv_style',['canonical','reordered'])
-def test_preflight_cli_only_metadata_no_claim(monkeypatch,tmp_path,capsys,argv_style):
-    root=tmp_path/'absent';monkeypatch.setattr(r,'ROOT',root);monkeypatch.setattr(r.guard,'require_native_v3_m5_side_mean_full_train_execution',lambda **kw:{'preflight':True},raising=False);monkeypatch.setattr(r,'inspect',lambda *a:({'physical_input_identity':{}},binding('plan'),binding('policy'),{}))
-    import torch
-    monkeypatch.setattr(torch.cuda,'is_initialized',lambda:False)
-    args=[r.FLAG,'a'*64,'--preflight']if argv_style=='canonical'else['--preflight',r.FLAG,'a'*64];monkeypatch.setattr(sys,'argv',['module',*args])
-    if argv_style=='reordered':
-        with pytest.raises(ValueError,match='EXACT_CLI'):r.main()
+@pytest.mark.parametrize('technical',[False,True])
+def test_technical_fresh_state_uses_actual_own_initial_counts_only(monkeypatch,technical):
+    fresh={'named_modes':{'':True,'body':True},'nonpersistent_buffer_names':['body.mask'],
+        'nonpersistent_buffers_sha256':'a'*64,'parameter_names_sha256':'b'*64,'grad_none':True}
+    model=SimpleNamespace(research_objective={'new':'technical'},training_objective='M5_side_mean',state_dict=lambda:{})
+    optimizer=SimpleNamespace(state={});state={'fresh':None,'technical_only':technical,
+        'saved_initial_outside':copy.deepcopy(fresh),'initial_reference':{'model_state_sha256':'c'*64,'rng_sha256':'c'*64},
+        'plan':{'model_contract':model.research_objective}}
+    monkeypatch.setattr(backend,'outside_state',lambda m:copy.deepcopy(fresh));monkeypatch.setattr(backend,'require_outside',lambda a,b:{})
+    monkeypatch.setattr(backend.core,'state_sha',lambda value:'c'*64);monkeypatch.setattr(backend.core,'training_rng',lambda:{})
+    from gx1.audit import native_future_state_step_observer_v1 as observer
+    monkeypatch.setattr(observer,'NativeFutureStateStepObserver',lambda:SimpleNamespace(reports=[]))
+    if technical:
+        assert backend.require_fresh(model,optimizer,state)==fresh
+        assert state['observer'].reports==[]
     else:
-        r.main();v=json.loads(capsys.readouterr().out);assert v['models']==v['optimizers']==v['payloads_decoded']==0 and v['CUDA_initialized']is v['CLAIM_created']is False
-    assert not root.exists()
+        with pytest.raises(ValueError,match='M5_FULL_FRESH_FACTORY_NOT_CHECKPOINT_INITIALIZER'):
+            backend.require_fresh(model,optimizer,state)
 
 
-@pytest.fixture
-def workflow(monkeypatch,tmp_path):
-    root=tmp_path/'run';p={'limits':r.operation_limits(),'execution':{'internal_seconds':11970}};calls=[]
-    monkeypatch.setattr(r,'ROOT',root);monkeypatch.setattr(r.guard,'require_native_v3_m5_side_mean_full_train_execution',lambda **kw:{'exact':True},raising=False);monkeypatch.setattr(r,'inspect',lambda *a:(p,binding('plan'),binding('policy'),{'physical_windows_boot_id':'boot','wsl_boot_id':'wsl'}));monkeypatch.setattr(r,'snapshot',lambda *a:binding('snapshot'));monkeypatch.setattr(r.core,'future_cpu_process_identity',lambda:{'pid':'fake'});monkeypatch.setattr(r,'install_payload_checks',lambda *a:calls.append('IO'));monkeypatch.setattr(r.o,'recovery_check_inputs',lambda *a,**kw:calls.append('inputs'));monkeypatch.setattr(r.core.common,'firewall_state',lambda:{'denied_attempts':0});monkeypatch.setattr(r,'bookends',lambda *a:({k:True for k in('plan','sources','inputs','policy','boots','HEAD')},{}));monkeypatch.setattr(r.signal,'getsignal',lambda *a:None);monkeypatch.setattr(r.signal,'signal',lambda *a:None);monkeypatch.setattr(r.signal,'setitimer',lambda *a:None)
-    def physical(*a,**kw):
-        assert kw=={'m5_side_mean_scope':'main'};calls.append('backend');r.o.development_publish(root,'STATE_INVARIANTS.json',{'status':'PASS','counts':p['limits']});return {'counts':p['limits']}
-    monkeypatch.setattr(r.o,'physical_all_tf',physical);return root,p,calls
+def _engine_fixture(monkeypatch):
+    sd=_ref(run.SOURCE_DESIGN_PATH);ip=_ref(run.initial.PLAN);score=_ref('/tmp/new_initial_score.json')
+    schedule=backend.train.seal({'rows':354550,'logical_batches':3694,'batches_per_pass':3694,
+        'batch_rows':96,'drop_last':False,'shuffle':False,'update_flags':[True]*3694,
+        'batch_issue_ns_sha256':['a'*64]*3694,'batch_source_rows_sha256':['b'*64]*3694})
+    batches=[{'batch':i,'start':i*96,'stop':min((i+1)*96,354550),'rows':min(96,354550-i*96),
+        'issue_ns_sha256':'a'*64,'qualified_source_rows_sha256_reused':'b'*64}for i in range(3694)]
+    recipe={'train_batch_rows':96,'eval_batch_rows':256,'passes':1,'checkpoint_every_optimizer_updates':256}
+    physical={'runtime':{'observed_utc':'planned'},'target_contract':{'contract_sha256':'c'*64}}
+    value={'physical_metadata':physical,'model_contract':{'new':'technical'},'physical_input_identity':{'new':'identity'},
+        'initial_receipt':{'new':'own_INITIAL'},'initial_plan':ip,'initial_score':score,
+        'saved_initial_outside':{'named_modes':{}},'canonical_schedule':schedule,'whole_review_spec':_ref('/tmp/new_spec.json'),
+        'scope_clearance':_ref('/tmp/scope.json'),'mechanics_qualification':_ref('/tmp/mechanics.json'),'source_design':sd,'design':{'recipe':recipe,'basis':{'full_clock_seal':_ref('/tmp/clock.json')}}}
+    plan={'input_scope':run.INPUT_SCOPE,'output_root':str(run.ROOT),'physical_metadata':copy.deepcopy(physical),
+        'training_objective':'M5_side_mean','backbone_gradient_policy':None,'model_contract':value['model_contract'],
+        'physical_input_identity':value['physical_input_identity'],'recipe':recipe,'metadata':{'runtime':physical['runtime'],
+            'target_contract':physical['target_contract']},'schedule':schedule,'limits':backend.operation_limits('main'),
+        'initial_reference':value['initial_receipt'],'initial_plan':ip,'initial_score':score,
+        'whole_review_spec':value['whole_review_spec'],'scope_clearance':value['scope_clearance'],'mechanics_qualification':value['mechanics_qualification'],'source_owners':{'x':'d'*64}}
+    plan['metadata']['trajectory']=backend.train.seal({'source_design':sd,'initial_plan':ip,'schedule':schedule,
+        'recipe':recipe,'model_contract':plan['model_contract'],'physical_input_identity':plan['physical_input_identity'],
+        'lane':'main','input_scope':run.INPUT_SCOPE,'source_owners':plan['source_owners']})
+    monkeypatch.setattr(backend,'require_technical_admission',lambda *a:_ref('/tmp/policy.json'))
+    monkeypatch.setattr(run,'final_metadata',lambda:value)
+    monkeypatch.setattr(backend,'read',lambda b:{'batches':batches})
+    monkeypatch.setattr(backend.core,'future_cuda_runtime_matches',lambda planned,live:None)
+    return value,plan,batches
 
 
-def test_run_delegates_full_main_once_and_closes_terminal(workflow):
-    root,p,calls=workflow;out=r.run('a'*64);result=r.read(out['result']);term=r.read(out['terminal']);assert calls==['IO','inputs','backend']and result['status']==r.STATUS_COMPLETE and result['report']['counts']==p['limits']and term['exit_code']==0 and term['remaining_invocations']==0 and term['relaunch_allowed']is False
+def test_technical_engine_binds_entire_clock_and_own_initial_without_payload(monkeypatch):
+    value,plan,batches=_engine_fixture(monkeypatch)
+    state=backend.bind_engine('main',plan,_ref(run.PLAN),{'observed_utc':'live'})
+    assert state['technical_only']is True and state['full_batch_indices']==list(range(3694))
+    assert state['initial_reference']==value['initial_receipt']
+    assert state['actual_full_clock_validated']is False and state['fresh']is None
 
 
-def test_run_metadata_failure_preserves_unknown_partial_state(workflow,monkeypatch):
-    root,_,_=workflow
-    def fail(*a,**kw):raise RuntimeError('SYNTHETIC_BEFORE_CONTEXT')
-    monkeypatch.setattr(r.o,'physical_all_tf',fail)
-    with pytest.raises(RuntimeError,match='SYNTHETIC_BEFORE_CONTEXT'):r.run('a'*64)
-    state=r.read(r.ref(root/'STATE_INVARIANTS.json'));result=r.read(r.ref(root/'RESULT.json'));assert state['state_available']is False and state['counts']is state['full_final_state_proof']is None and result['status']=='FAILED_CONSUMED'and result['report']is None
+@pytest.mark.parametrize('change',['tail_rows','count','model','initial','trajectory'])
+def test_technical_engine_rejects_clock_count_or_reference_drift(monkeypatch,change):
+    value,plan,batches=_engine_fixture(monkeypatch)
+    if change=='tail_rows':batches[-1]['rows']=21
+    elif change=='count':plan['limits']['optimizer_steps']=3693
+    elif change=='model':plan['model_contract']={'old':'macro'}
+    elif change=='initial':plan['initial_reference']={'old':'macro_INITIAL'}
+    else:plan['metadata']['trajectory']['input_scope']='macro'
+    with pytest.raises(ValueError):backend.bind_engine('main',plan,_ref(run.PLAN),{})
+
+
+@pytest.mark.parametrize('change',[None,'missing','path','initial','binding','model','snapshot','all10','outside','reference_count','cold_count','initializer'])
+def test_main_requires_actual_current_technical_gradient_and_cold_proof(monkeypatch,change):
+    binding=_ref(run.E/'V3_M5_TECHNICAL_ONLY_MECHANICS_QUALIFICATION_20261129_001.json')
+    design={'basis':{'mechanics_qualification':binding,'own_INITIAL_plan':_ref(run.initial.PLAN)}}
+    physical={'input_binding':{'contract_sha256':'b'*64},'source_snapshot':_ref('/tmp/snapshot.json')}
+    model={'contract_sha256':'c'*64};proof={'status':'PASS_TECHNICAL_ONLY_MECHANICS',
+        'initial_plan':design['basis']['own_INITIAL_plan'],'input_binding_sha256':'b'*64,
+        'model_contract_sha256':'c'*64,'source_snapshot':physical['source_snapshot'],
+        'all10_bit_exact':True,'outside_preserved':True,'reference_optimizer_updates':2,
+        'cold_optimizer_updates':1,'technical_weights_never_MAIN_initializer':True}
+    if change=='missing':del design['basis']['mechanics_qualification']
+    elif change=='path':design['basis']['mechanics_qualification']=_ref('/tmp/old_mechanics.json')
+    elif change=='initial':proof['initial_plan']=_ref('/tmp/old_INITIAL.json')
+    elif change=='binding':proof['input_binding_sha256']='d'*64
+    elif change=='model':proof['model_contract_sha256']='d'*64
+    elif change=='snapshot':proof['source_snapshot']=_ref('/tmp/old_snapshot.json')
+    elif change=='all10':proof['all10_bit_exact']=False
+    elif change=='outside':proof['outside_preserved']=False
+    elif change=='reference_count':proof['reference_optimizer_updates']=1
+    elif change=='cold_count':proof['cold_optimizer_updates']=True
+    elif change=='initializer':proof['technical_weights_never_MAIN_initializer']=False
+    monkeypatch.setattr(run,'read',lambda b:proof)
+    if change is None:assert run.require_mechanics_qualification(design,physical,model)==binding
+    else:
+        with pytest.raises(ValueError):run.require_mechanics_qualification(design,physical,model)
