@@ -1639,3 +1639,143 @@ def test_active_qualification_replay_observation_cannot_invent_witnesses_or_inhe
     monkeypatch.setattr('scripts.collect_gx1_handover_readonly.next_run_readiness', forbidden)
     with pytest.raises(ValueError, match='ALL_TF_REPLAY_OBSERVATION_'):
         current_status(fixture)
+
+
+def _technical_closed_fixture(repo):
+    from scripts import collect_gx1_handover_readonly as reader
+    path,policy=_policy(repo)
+    _,addition,review=_twenty_review(repo,state='PASS',complete=False)
+    for ident in('03','07','09','19'):review['steps'][ident]={'status':'UNKNOWN','evidence':[]}
+    for ident in('11','12','15'):review['steps'][ident]={'status':'FAIL','evidence':[]}
+    policy.update(addition)
+    def write(path,body):
+        path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(body,sort_keys=True))
+        return {'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+    main=reader.TECHNICAL_MAIN_STAGE;cold=reader.TECHNICAL_COLD_STAGE
+    root=repo.parent/'runs'/cold.upper();evidence=repo.parent/'runs'/'GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001'
+    plan=write(repo/'configs/research'/(cold.upper()+'.json'),{'run_id':cold.upper(),'stage':cold,'lane':'cold','output_root':str(root)})
+    claim=write(root/'CLAIM.json',{'plan':plan,'run_id':cold.upper(),'remaining_invocations':0,'relaunch_allowed':False})
+    result={'status':'COMPLETE_V3_M5_TECHNICAL_ONLY_COLD','plan':plan,'claim':claim,'error':None,
+        'bookends':dict.fromkeys(('HEAD','boots','inputs','plan','policy','sources'),True),'test_data_used':False}
+    result_ref=write(root/'RESULT.json',result)
+    terminal={'status':'COMPLETE','exit_code':0,'plan':plan,'claim':claim,'result':result_ref,
+        'remaining_invocations':0,'relaunch_allowed':False}
+    terminal_ref=write(root/'TERMINAL.json',terminal)
+    closed={k:False for k in('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','relaunch_allowed','test_authorized','spending_authorized')}
+    policy[cold]={**closed,'status':'CLOSED_CONSUMED_COMPLETE','remaining_invocations':0,
+        'plan':plan,'result':result_ref,'terminal':terminal_ref}
+    source_owners={}
+    for i in range(137):
+        name=f'qualified_source/owner_{i:03d}.py';source=repo/name;source.parent.mkdir(exist_ok=True)
+        source.write_text(f'# owner {i}\n');source_owners[name]=hashlib.sha256(source.read_bytes()).hexdigest()
+    design=write(evidence/'execution_design.json',{'scope':'technical_only'})
+    source_design=write(evidence/'source_design.json',{'scope':'technical_only'})
+    scope=write(evidence/'scope_clearance.json',{'status':'PASS_TECHNICAL_ONLY_SCOPE'})
+    q=write(evidence/'source_qualification.json',{'status':'PASS_SOURCE_ONLY','source_owners':source_owners,
+        'design':design,'source_design':source_design})
+    ready={'status':'READY_CLOSED_FOR_NEXT_AGENT_FULL_TRAINING','all6_flags_false':True,
+        'remaining_MAIN_invocations':0,'MAIN_plan_ROOT_or_CLAIM_created':False,'full_epoch_trained':False,
+        'large_training_this_agent_authorized':False,'design':design,'source_design':source_design,
+        'scope_clearance':scope,'source_qualification':q,'source_owners':source_owners,
+        'TRAIN_rows':354550,'TRAIN_batch_rows':96,'logical_batches':3694,'last_TRAIN_batch_rows':22,
+        'FINAL_EVAL_forwards':1385,'EVAL_batch_rows':256,'last_EVAL_batch_rows':246,'checkpoint_publications':17}
+    readiness=write(evidence/reader.TECHNICAL_CLOSED_READINESS_NAME,ready)
+    policy[main]={**closed,'status':'SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION','source_preparation_authorized':True,
+        'remaining_invocations':0,'readiness':readiness,'readiness_status':ready['status'],
+        'no_MAIN_plan_created':True,'design':design,'source_design':source_design,'scope_clearance':scope,
+        'source_qualification':q,'source_owners':source_owners}
+    for flag in('training_enabled','native_training_enabled','native_launch_authorized','full_epoch_training_allowed','full_val_allowed','exit_training_and_evaluation_this_wave'):policy[flag]=False
+    policy['current_work'].update(active_stage=main,current_research_id=main,latest_terminal=terminal_ref,
+        latest_native_result=result_ref,terminal_exit_code=0,source_unchanged_at_terminal=True,
+        training_started=False,current_function_main_started=False)
+    path.write_text(json.dumps(policy));return path,policy,ready,write
+
+
+def test_technical_closed_preparation_reports_both_scopes_without_approval(fixture,monkeypatch):
+    path,policy,ready,write=_technical_closed_fixture(fixture)
+    before=json.loads(json.dumps(policy['native_twenty_step_qualification_20261123_001']))
+    monkeypatch.setattr('scripts.collect_gx1_handover_readonly._current_processes',lambda _:[])
+    monkeypatch.setattr('scripts.collect_gx1_handover_readonly.next_run_readiness',lambda _: {'decision':'BLOCKED','blocked_reasons':['legacy_entry_scope']})
+    out=current_status(fixture)
+    assert out['next_run']['decision']=='PREPARED_CLOSED_NOT_ADMITTED'
+    assert out['next_run']['run_authority']is False and out['next_run']['training_started']is False
+    assert out['next_run']['blocked_reasons']==['current_plan_not_admitted']
+    assert out['qualification_review']['counts']['PASS']==13
+    assert out['qualification_review']['counts']['FAIL']==3
+    assert out['qualification_review']['counts']['UNKNOWN']==4
+    assert out['qualification_review']['open_steps']==['03','07','09','11','12','15','19']
+    assert out['qualification_review']['qualification_complete']is False
+    assert policy['native_twenty_step_qualification_20261123_001']==before
+    assert out['latest_terminal_observation_witness']['source_unchanged']is True
+    assert out['latest_terminal_observation_witness']['original_terminal_unchanged']is True
+    assert 'source_unchanged'not in out['latest_terminal_receipt']
+
+
+@pytest.mark.parametrize('fault',['source','flag','gate','root','plan','readiness_hash','readiness_scope','qualification','selectors','terminal_binding'])
+def test_technical_closed_preparation_rejects_stale_or_open_states(fixture,monkeypatch,fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    path,policy,ready,write=_technical_closed_fixture(fixture);stage=reader.TECHNICAL_MAIN_STAGE;gate=policy[stage]
+    if fault=='source':(fixture/next(iter(gate['source_owners']))).write_text('# changed\n')
+    elif fault=='flag':policy['training_enabled']=True
+    elif fault=='gate':gate['remaining_invocations']=True
+    elif fault=='root':(Path(gate['readiness']['path']).parent.parent/stage.upper()).mkdir()
+    elif fault=='plan':(fixture/'configs/research'/(stage.upper()+'.json')).write_text('{}')
+    elif fault=='readiness_hash':Path(gate['readiness']['path']).write_text('{}')
+    elif fault=='readiness_scope':
+        ready['TRAIN_rows']=354549;gate['readiness']=write(Path(gate['readiness']['path']),ready)
+    elif fault=='qualification':
+        q=json.loads(Path(gate['source_qualification']['path']).read_text());q['status']='FAIL_SOURCE_ONLY'
+        gate['source_qualification']=write(Path(gate['source_qualification']['path']),q)
+        ready['source_qualification']=gate['source_qualification'];gate['readiness']=write(Path(gate['readiness']['path']),ready)
+    elif fault=='selectors':policy['current_work']['active_stage']='native_twenty_step_qualification_20261123_001'
+    else:policy['current_work']['latest_terminal']={'path':str(fixture/'old.json'),'sha256':'a'*64}
+    path.write_text(json.dumps(policy))
+    with pytest.raises(ValueError):reader.prepared_technical_only_observation(fixture,policy)
+
+
+@pytest.mark.parametrize('fault',['result_sha','claim_plan','source_bookend','TEST','cold_open','plan_sha'])
+def test_technical_cold_witness_is_exact_closed_result_claim_and_plan(fixture,fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    path,policy,ready,write=_technical_closed_fixture(fixture);gate=policy[reader.TECHNICAL_COLD_STAGE]
+    terminal=json.loads(Path(gate['terminal']['path']).read_text())
+    if fault=='result_sha':Path(gate['result']['path']).write_text('{}')
+    elif fault=='cold_open':gate['optimizer_authorized']=True
+    elif fault=='plan_sha':Path(gate['plan']['path']).write_text('{}')
+    elif fault=='claim_plan':
+        claim=json.loads(Path(terminal['claim']['path']).read_text());claim['plan']={'path':'/tmp/wrong.json','sha256':'a'*64}
+        terminal['claim']=write(Path(terminal['claim']['path']),claim)
+    else:
+        result=json.loads(Path(gate['result']['path']).read_text())
+        if fault=='source_bookend':result['bookends']['sources']=False
+        else:result['test_data_used']=True
+        terminal['result']=write(Path(gate['result']['path']),result);gate['result']=terminal['result']
+    with pytest.raises(ValueError):reader.completed_technical_only_terminal_observation(policy,gate['terminal'],terminal)
+
+
+def test_later_main_status_does_not_inherit_closed_readiness_or_run_authority(fixture):
+    from scripts import collect_gx1_handover_readonly as reader
+    _,policy,_,_=_technical_closed_fixture(fixture)
+    policy[reader.TECHNICAL_MAIN_STAGE]['status']='ADMITTED_EXACT_V3_M5_TECHNICAL_ONLY_FULL_TRAIN'
+    policy['training_enabled']=True
+    observed=reader.prepared_technical_only_observation(fixture,policy)
+    assert observed['decision']=='BLOCKED'and observed['run_authority']is False
+    assert observed['recorded_status']=='ADMITTED_EXACT_V3_M5_TECHNICAL_ONLY_FULL_TRAIN'
+    assert observed['recorded_flags']['training_enabled']is True
+
+
+
+def test_later_closed_main_terminal_can_be_observed_without_inheriting_preparation(fixture):
+    from scripts import collect_gx1_handover_readonly as reader
+    _,policy,_,write=_technical_closed_fixture(fixture);stage=reader.TECHNICAL_MAIN_STAGE
+    root=fixture.parent/'runs'/stage.upper()
+    plan=write(fixture/'configs/research'/(stage.upper()+'.json'),{'run_id':stage.upper(),'stage':stage,'lane':'main','output_root':str(root)})
+    claim=write(root/'CLAIM.json',{'run_id':stage.upper(),'plan':plan,'remaining_invocations':0,'relaunch_allowed':False})
+    result=write(root/'RESULT.json',{'status':'COMPLETE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN','plan':plan,'claim':claim,'error':None,
+        'bookends':dict.fromkeys(('HEAD','boots','inputs','plan','policy','sources'),True),'test_data_used':False})
+    terminal={'status':'COMPLETE','exit_code':0,'plan':plan,'claim':claim,'result':result,'remaining_invocations':0,'relaunch_allowed':False}
+    binding=write(root/'TERMINAL.json',terminal)
+    policy[stage].update(status='CLOSED_CONSUMED_COMPLETE',plan=plan,result=result,terminal=binding)
+    observed=reader.completed_technical_only_terminal_observation(policy,binding,terminal)
+    assert observed['scope']==stage and observed['run_authority']is False
+    assert observed['source_unchanged']is True and observed['test_data_used']is False
+    assert reader.prepared_technical_only_observation(fixture,policy)['decision']=='BLOCKED'

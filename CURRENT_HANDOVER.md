@@ -19,6 +19,16 @@ samt aktive policyfelt. Scriptets store observasjonsutskrift kan sendes til `/tm
 Åpne eldre bevis bare ved konkret avvik eller nødvendig gatekontroll. Root eier
 policy, launch og integrasjon; ingen kildeendring under fryst NN-kjøring.
 
+Beredskapen gjelder den avtalte retrospektive TRAIN-kjøringen på det nøyaktig
+lagrede provider-datasettet. Den er ikke samlet prognose-/markedsgodkjenning.
+20-punktsoversikten står fortsatt åpen:13 PASS,3 FAIL,4 UNKNOWN;03/07/09/11/12/15/19
+beholdes uendret.17 870 nominelle klokke-fravær er fortsatt ikke klassifisert som
+historisk åpent/stengt marked.354550 betyr alle lagrede TRAIN-rader, ikke en
+påstand om komplett markedskalender eller alle quotes. Gjenbrukte masker/
+kildegap endres ikke. Makrofrakobling oppgraderer ingen gammel UNKNOWN/FAIL.
+Statusverktøyet viser dette ved siden av den nye lukkede TRAIN-beredskapen;
+observasjon er aldri engangsadmisjon eller kjøreautoritet.
+
 ## Aktiv teknisk profil
 
 GC og makro er ulike featuregrupper. GC var allerede utsatt. Nå utsettes også57
@@ -86,6 +96,15 @@ Kildekontrollen fant også at mekanikk/MAIN pekte på INITIALs forward-oppskrift
 Egen `training_recipe` er nå bundet til den autentiske gamle fulltreningsoppskriften;
 INITIAL beholder `no_optimization`. B96/optimizer/clip/seed og matematikk er uendret.
 Mekanikk/MAIN kontrollerer korrekt oppskriftsidentitet før modellkonstruksjon.
+
+Sluttkontrollen fant også en foreldet `current_work`-peker til den gamle20-punktsrunden.
+Statusvisningen rettes til den nye tekniske forberedelsen og autentisk COLD-terminal;
+hele den gamle kvalifiseringsoversikten og dens åpne vitenskapelige punkter beholdes.
+55 fokuserte collectortester bestod, og ekte `gx1_handover.sh --check` viser nå
+`PREPARED_CLOSED_NOT_ADMITTED` for TA-MAIN/run_authority=false samtidig som hele
+20-punktsoversikten fortsatt står åpen. Kun observer/observasjonstest ble endret
+etter NN-bevisene; begge ligger utenfor de137 modellkildene. Junit-beviset er
+`V3_M5_TECHNICAL_ONLY_HANDOVER_COLLECTOR_TESTS_20261129_001.xml` i E.
 
 ## Neste agent: full trening
 

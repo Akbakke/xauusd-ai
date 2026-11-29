@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-29T09:52:17.863171+00:00",
+  "observed_utc": "2026-11-29T10:10:27.350088+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -7357,10 +7357,10 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Current completed block-order TERMINAL20883e0b source_unchanged=true and result binding matches genuine RESULTaea92e30. Full source/input/claimpolicy/handover/boot and completed training evidence remain in original receipts. Latest frozenCPUaudits separately recorded0NN/0optimizerupdates; they do not replace actual completed epoch evidence.",
     "source_unchanged_at_result": true,
-    "active_stage": "native_twenty_step_qualification_20261123_001",
+    "active_stage": "native_v3_m5_technical_only_full_train_20261129_001",
     "latest_native_result": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_ALL_TF_BLOCK_ORDER_20261124_001/RECOVERY_d86d0da312a2147d4d59db6af1cfaa10286ab94df0b0a8fd45b0979a1deba89a/RESULT.json",
-      "sha256": "aea92e30f804c66628671d548cdca5dc07a2a0799f0e78fa094a4aa9fa954118"
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001/RESULT.json",
+      "sha256": "e051eada0b2311b760ec09cbbac34bd32c40eb4f3402878fe01e7be1442a845d"
     },
     "latest_external_process_exit": {
       "exit_code": 0,
@@ -7401,18 +7401,18 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "native_provider_hlc_all_tf_block_order_20261124_001_recovery",
+    "current_research_id": "native_v3_m5_technical_only_full_train_20261129_001",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
-    "training_started": true,
-    "latest_terminal_role": "CURRENT_BLOCK_ORDER_COMPLETE_CONSUMED",
-    "runtime_root": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_ALL_TF_BLOCK_ORDER_20261124_001/RECOVERY_d86d0da312a2147d4d59db6af1cfaa10286ab94df0b0a8fd45b0979a1deba89a",
+    "training_started": false,
+    "latest_terminal_role": "Latest completed technicalCOLD witness for preparedTAprofile; notMAINfit",
+    "runtime_root": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001",
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_ALL_TF_BLOCK_ORDER_20261124_001/RECOVERY_d86d0da312a2147d4d59db6af1cfaa10286ab94df0b0a8fd45b0979a1deba89a/TERMINAL.json",
-      "sha256": "20883e0bd2091bdfdfdb031e47042b7eef7de12f902d08dfc74070b4ae1251e1"
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001/TERMINAL.json",
+      "sha256": "cf58f25caffd44eadad1139576c2806cb8a77f847db5a1b254f682882659319d"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": true,
@@ -28196,7 +28196,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "V2_NONE_GEOMETRY_AND_BACKUPS_COMPLETE_ORDER_DESIGN_PENDING",
+    "status": "TECHNICAL_ONLY_MAIN_PREPARED_CLOSED_NO_FULL_FIT",
     "observed_utc": "2026-11-24T21:51:47.912870+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -28542,7 +28542,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_FUTURE_STATE_QUALIFICATION_20261121_001/FINAL_QUALIFICATION_DECISION001.json",
       "sha256": "dc3f030f8447f9dd957a9bc80ff9996b2e369ea42a477341ab5d4a2de0f51f5a"
     },
-    "current_function_main_started": true,
+    "current_function_main_started": false,
     "one_epoch_assessment": {
       "path": "/home/andre2/GX1_RUNS/GX1_FUTURE_STATE_ONE_EPOCH_FOLLOWUP_20261121_001/ONE_EPOCH_ASSESSMENT001.json",
       "sha256": "eebbf742c5735761513bb27d754c82f8c0fcf80c3f5200dfb40b993f7508056a"
@@ -28629,12 +28629,12 @@
       },
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
-    "training_started_scope": "Current None original epoch physically completed through exact suffix3584; no extraepoch.",
+    "training_started_scope": "full_MAIN_fit_only; technicalREFERENCE2+COLD1 completed separately",
     "current_execution_plan": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_ALL_TF_ONE_EPOCH_20261124_002/RECOVERY_PLANS/2e43b9ffd52bb1dd5fd485d2cbb837b11a008f5842e309ef54a2d905f675d89c.json",
-      "sha256": "2e43b9ffd52bb1dd5fd485d2cbb837b11a008f5842e309ef54a2d905f675d89c"
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001.json",
+      "sha256": "794d7d94135aaad53d7fa564a70028ec0bd6588b250cfcb60254fc90f7b73fec"
     },
-    "current_execution_mode": "complete_consumed",
+    "current_execution_mode": "technical_complete_main_prepared_closed",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -28717,7 +28717,8 @@
     "latest_row_membership_completed_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V2_NONE_SOURCE_ROW_MEMBERSHIP_COMPLETED_BACKUP001.json",
       "sha256": "21f317d2d9c42a4180a4b5ae8410b2f0b0dd27d5cda415d49d2f1d8e722bb0fe"
-    }
+    },
+    "technical_optimizer_updates_completed": 3
   },
   "gc_order_flow_research_20261006": {
     "research_id": "GC_ORDER_FLOW_RESEARCH_001",
@@ -83262,7 +83263,7 @@
     "unresolved_campaign_marker_preserved": true,
     "standard_campaign_receipt_available": false
   },
-  "active_stage": "native_twenty_step_qualification_20261123_001",
+  "active_stage": "native_v3_m5_technical_only_full_train_20261129_001",
   "market_state_ta_m5_c171_short_learning_20261111_002": {
     "decision": "CLOSED",
     "status": "COMPLETE_CONSUMED",
@@ -112183,7 +112184,23 @@
     },
     "large_training_started": false,
     "full_epoch_trained": false,
-    "MAIN_plan_created": false
+    "MAIN_plan_created": false,
+    "qualification_scope": "Ready closed retrospective TRAIN preparation on the exact stored observed-provider snapshot; not full-market calendar/all-quotes/asof/forecast/generalization approval. All original20 statuses retained; no data-quality waiver.",
+    "global_twenty_step_qualification_complete": false,
+    "global_open_step_ids": [
+      "03",
+      "07",
+      "09",
+      "11",
+      "12",
+      "15",
+      "19"
+    ],
+    "handover_observer_tests": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_HANDOVER_COLLECTOR_TESTS_20261129_001.xml",
+      "sha256": "3771e193cfcf966d17c840a1e946b7c0235405abb51d5a1f4c48f4bd855ac08c"
+    },
+    "handover_observer_test_cases_passed": 55
   },
   "native_v3_m5_technical_only_initial_20261129_001": {
     "status": "CLOSED_CONSUMED_FAILED_CONSUMED",
@@ -112598,6 +112615,17 @@
       "F_FULLFSYNC": true,
       "independent_readback": true,
       "AST_checked_only_no_MAIN_execution": true
-    }
+    },
+    "qualification_scope": "Ready closed retrospective TRAIN preparation on the exact stored observed-provider snapshot; not full-market calendar/all-quotes/asof/forecast/generalization approval. All original20 statuses retained; no data-quality waiver.",
+    "global_twenty_step_qualification_complete": false,
+    "global_open_step_ids": [
+      "03",
+      "07",
+      "09",
+      "11",
+      "12",
+      "15",
+      "19"
+    ]
   }
 }

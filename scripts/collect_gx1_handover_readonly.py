@@ -546,6 +546,125 @@ def completed_all_tf_replay_observation(policy: dict, binding: dict, terminal: d
             "test_witness": "RESULT.test_data_used", "original_terminal_unchanged": True}
 
 
+
+TECHNICAL_MAIN_STAGE = 'native_v3_m5_technical_only_full_train_20261129_001'
+TECHNICAL_COLD_STAGE = 'native_v3_m5_technical_only_cold_20261129_001'
+TECHNICAL_CLOSED_READINESS_NAME = 'V3_M5_TECHNICAL_ONLY_FULL_TRAIN_CLOSED_READINESS_20261129_001.json'
+
+
+def _technical_preparation_json(binding, label):
+    if (not isinstance(binding, dict) or set(binding) != {'path', 'sha256'}
+            or not isinstance(binding['path'], str) or Path(binding['path']).suffix != '.json'
+            or not isinstance(binding['sha256'], str) or len(binding['sha256']) != 64
+            or any(c not in '0123456789abcdef' for c in binding['sha256'])):
+        raise ValueError('CURRENT_TECHNICAL_REFERENCE_' + label)
+    path = _regular_file(binding['path'], label=label)
+    if _sha256(path) != binding['sha256']:
+        raise ValueError('CURRENT_TECHNICAL_SHA_' + label)
+    return json.loads(path.read_text())
+
+
+def completed_technical_only_terminal_observation(policy, binding, terminal):
+    """Observe exact closed TA COLD/MAIN RESULT witnesses, never rewrite TERMINAL."""
+    root = Path(binding['path']).parent
+    stages = {TECHNICAL_COLD_STAGE:('COMPLETE_V3_M5_TECHNICAL_ONLY_COLD','cold'),
+        TECHNICAL_MAIN_STAGE:('COMPLETE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN','main')}
+    stage = root.name.lower()
+    if stage not in stages or root.name != stage.upper() or Path(binding['path']).name != 'TERMINAL.json':
+        return None
+    completed_status,lane = stages[stage]
+    gate = policy.get(stage, {})
+    result_ref = terminal.get('result');claim_ref = terminal.get('claim')
+    result = _technical_preparation_json(result_ref, 'cold_result')
+    plan = _technical_preparation_json(terminal.get('plan'), 'cold_plan')
+    claim = _technical_preparation_json(claim_ref, 'cold_claim')
+    expected_plan = str(Path(policy['canonical_source_repo']) / 'configs/research' / (stage.upper() + '.json'))
+    if (gate.get('status') != 'CLOSED_CONSUMED_COMPLETE' or gate.get('terminal') != binding
+            or gate.get('result') != result_ref or gate.get('plan') != terminal.get('plan')
+            or terminal.get('plan', {}).get('path') != expected_plan
+            or plan.get('run_id') != stage.upper() or plan.get('stage') != stage
+            or plan.get('lane') != lane or plan.get('output_root') != str(root)
+            or result_ref['path'] != str(root / 'RESULT.json') or claim_ref['path'] != str(root / 'CLAIM.json')
+            or type(gate.get('remaining_invocations')) is not int or gate['remaining_invocations'] != 0
+            or any(gate.get(k) is not False for k in ('execution_authorized', 'training_authorized',
+                'optimizer_authorized', 'main_fit_authorized', 'relaunch_allowed', 'test_authorized', 'spending_authorized'))
+            or terminal.get('status') != 'COMPLETE' or type(terminal.get('exit_code')) is not int
+            or terminal['exit_code'] != 0 or type(terminal.get('remaining_invocations')) is not int
+            or terminal['remaining_invocations'] != 0 or terminal.get('relaunch_allowed') is not False
+            or result.get('status') != completed_status or result.get('error') is not None
+            or result.get('plan') != terminal['plan'] or result.get('claim') != claim_ref
+            or claim.get('run_id') != stage.upper() or claim.get('plan') != terminal['plan']
+            or type(claim.get('remaining_invocations')) is not int or claim['remaining_invocations'] != 0
+            or claim.get('relaunch_allowed') is not False
+            or set(result.get('bookends', {})) != {'HEAD', 'boots', 'inputs', 'plan', 'policy', 'sources'}
+            or any(v is not True for v in result['bookends'].values()) or result.get('test_data_used') is not False
+            or any(k in terminal and terminal[k] is not v for k,v in (('source_unchanged', True), ('test_data_used', False)))):
+        raise ValueError('CURRENT_TECHNICAL_COLD_RESULT_WITNESS')
+    return {'scope': stage, 'result': result_ref, 'claim': claim_ref,
+        'source_unchanged': True, 'test_data_used': False, 'run_authority': False,
+        'source_witness': 'Exact closed technical RESULT.bookends.sources with all six bookends true',
+        'test_witness': 'Exact closed technical RESULT.test_data_used', 'original_terminal_unchanged': True}
+
+
+def prepared_technical_only_observation(repo, policy):
+    """Current scoped TRAIN preparation; broader scientific qualification remains separate."""
+    work = policy.get('current_work', {})
+    selectors = (work.get('active_stage'), work.get('current_research_id'))
+    if TECHNICAL_MAIN_STAGE not in selectors:
+        return None
+    if selectors != (TECHNICAL_MAIN_STAGE, TECHNICAL_MAIN_STAGE):
+        raise ValueError('CURRENT_TECHNICAL_ACTIVE_SCOPE_MISMATCH')
+    gate = policy.get(TECHNICAL_MAIN_STAGE, {})
+    flags = {k:policy.get(k) for k in ('training_enabled', 'native_training_enabled', 'native_launch_authorized',
+        'full_epoch_training_allowed', 'full_val_allowed', 'exit_training_and_evaluation_this_wave')}
+    if gate.get('status') != 'SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION':
+        return {'decision':'BLOCKED', 'scope':TECHNICAL_MAIN_STAGE, 'run_authority':False,
+            'recorded_status':gate.get('status'), 'recorded_flags':flags,
+            'blocked_reasons':['active_technical_scope_requires_new_plan_or_runtime_observation']}
+    if (any(v is not False for v in flags.values())
+            or type(gate.get('remaining_invocations')) is not int or gate['remaining_invocations'] != 0
+            or gate.get('source_preparation_authorized') is not True
+            or any(gate.get(k) is not False for k in ('execution_authorized','training_authorized',
+                'optimizer_authorized','main_fit_authorized','relaunch_allowed','test_authorized','spending_authorized'))):
+        raise ValueError('CURRENT_TECHNICAL_PREPARATION_GATE_NOT_CLOSED')
+    binding = gate.get('readiness');ready = _technical_preparation_json(binding, 'closed_readiness')
+    readiness_path = Path(binding['path']);main_root = readiness_path.parent.parent / TECHNICAL_MAIN_STAGE.upper()
+    if readiness_path.name != TECHNICAL_CLOSED_READINESS_NAME:
+        raise ValueError('CURRENT_TECHNICAL_READINESS_IDENTITY')
+    if (ready.get('status') != 'READY_CLOSED_FOR_NEXT_AGENT_FULL_TRAINING'
+            or gate.get('readiness_status') != ready['status'] or gate.get('no_MAIN_plan_created') is not True
+            or ready.get('all6_flags_false') is not True or type(ready.get('remaining_MAIN_invocations')) is not int
+            or ready['remaining_MAIN_invocations'] != 0 or ready.get('MAIN_plan_ROOT_or_CLAIM_created') is not False
+            or ready.get('full_epoch_trained') is not False or ready.get('large_training_this_agent_authorized') is not False
+            or (repo / 'configs/research' / (TECHNICAL_MAIN_STAGE.upper() + '.json')).exists()
+            or (repo / 'configs/research' / (TECHNICAL_MAIN_STAGE.upper() + '.json')).is_symlink()
+            or main_root.exists() or main_root.is_symlink()
+            or any(ready.get(k) != gate.get(k) for k in ('design','source_design','scope_clearance'))
+            or ready.get('source_qualification') != gate.get('source_qualification')
+            or any(ready.get(k) != v for k,v in {'TRAIN_rows':354550,'TRAIN_batch_rows':96,'logical_batches':3694,
+                'last_TRAIN_batch_rows':22,'FINAL_EVAL_forwards':1385,'EVAL_batch_rows':256,
+                'last_EVAL_batch_rows':246,'checkpoint_publications':17}.items())):
+        raise ValueError('CURRENT_TECHNICAL_READINESS_STATE_MISMATCH')
+    q = _technical_preparation_json(gate['source_qualification'], 'source_qualification')
+    owners = ready.get('source_owners')
+    if (not isinstance(owners, dict) or len(owners) != 137 or owners != gate.get('source_owners')
+            or owners != q.get('source_owners') or q.get('status') != 'PASS_SOURCE_ONLY'
+            or q.get('design') != gate['design'] or q.get('source_design') != gate['source_design']):
+        raise ValueError('CURRENT_TECHNICAL_SOURCE_QUALIFICATION')
+    for name,digest in owners.items():
+        if (not isinstance(name,str) or Path(name).is_absolute() or '..' in Path(name).parts or Path(name).suffix not in ('.py','.sh')
+                or not isinstance(digest,str) or _sha256(_regular_file(str(repo / name),label='technical_source')) != digest):
+            raise ValueError('CURRENT_TECHNICAL_SOURCE_SHA')
+    if work.get('latest_terminal') != policy.get(TECHNICAL_COLD_STAGE, {}).get('terminal'):
+        raise ValueError('CURRENT_TECHNICAL_LATEST_TERMINAL_BINDING')
+    return {'decision':'PREPARED_CLOSED_NOT_ADMITTED','scope':TECHNICAL_MAIN_STAGE,
+        'recorded_status':gate['status'],'recorded_flags':flags,'training_readiness':binding,
+        'run_authority':False,'training_started':False,'blocked_reasons':['current_plan_not_admitted'],
+        'pending_before_launch':['fresh source/runtime','new exact MAIN plan','signed hardware preflight',
+            'physical SOURCE backup','snapshot-first one-use admission by next agent'],
+        'scientific_scope':'Retrospective technical-only TRAIN preparation; broader forecast/calendar/generalization qualification is not approved.'}
+
+
 def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object]:
     """Read the sole current policy; never choose a historical run/checkpoint."""
     repo = _repo(str(repo))
@@ -642,6 +761,8 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
     test_witness = terminal.get("TEST_accessed" if p0_terminal else
                                 "test_accessed" if research_terminal else "test_data_used")
     replay_observation = completed_all_tf_replay_observation(policy, binding, terminal)
+    if replay_observation is None:
+        replay_observation = completed_technical_only_terminal_observation(policy, binding, terminal)
     source_witness = terminal.get("source_unchanged")
     if replay_observation is not None:
         out["latest_terminal_observation_witness"] = replay_observation
@@ -670,8 +791,12 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
     qualification_key = "native_twenty_step_qualification_20261123_001"
     active_qualification = qualification is not None and qualification_key in (
         work.get("active_stage"), work.get("current_research_id"))
-    active_preparation = None if active_qualification else prepared_five_year_observation(repo, policy)
-    if active_qualification:
+    active_technical = prepared_technical_only_observation(repo, policy)
+    active_preparation = None if active_qualification or active_technical is not None else prepared_five_year_observation(repo, policy)
+    if active_technical is not None:
+        out["legacy_native_campaign_readiness"] = {**legacy_readiness, "scope":"legacy_native_entry_window_campaign"}
+        out["next_run"] = active_technical
+    elif active_qualification:
         out["legacy_native_campaign_readiness"] = {
             **legacy_readiness, "scope": "legacy_native_entry_window_campaign",
         }
@@ -723,7 +848,7 @@ def handover_view(status: dict[str, object]) -> dict[str, object]:
     work = status.get("current_work")
     if isinstance(work, dict):
         visible = (
-            "current_activity", "current_research_id", "latest_terminal", "latest_terminal_role",
+            "current_activity", "active_stage", "current_research_id", "latest_terminal", "latest_terminal_role",
             "latest_terminal_evidence_scope", "latest_terminal_evidence_gaps",
             "pre_smoke_goal_preparation_complete", "full_benchmark_completed",
             "sampler_selected", "physical_native_preprocessing_complete",
