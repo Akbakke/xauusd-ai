@@ -44,6 +44,8 @@ def head_and_clean():
 
 
 def main():
+    """Retain original receipts/helpers; this consumed historical CLI never relaunches."""
+    raise RuntimeError("TA_INTEGRATED_PREFLIGHT_CONSUMED_HISTORICAL_CLI")
     import numpy as np
     import torch
     from gx1.audit import qualify_market_state_mature_prefix_normalization_v1 as mature

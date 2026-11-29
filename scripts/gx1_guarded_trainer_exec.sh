@@ -200,6 +200,26 @@ done
 [[ "$GX1_TRAINER_HOST_TELEMETRY_TIMEOUT_SECONDS" =~ ^[1-5]$ ]] \
   || die "signed host telemetry timeout must be one through five seconds"
 [[ $# -ge 1 ]] || die "missing canonical trainer command"
+# Native TA metadata preflight validates its live scope without consuming it.
+benchmark_preflight=false
+benchmark_expected_power="$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W"
+if [[ "${GX1_NATIVE_TA_PERFORMANCE:-false}" == true ]]; then
+  [[ "${GX1_NATIVE_TA_PERFORMANCE_POWER_W:-}" == 200 || "${GX1_NATIVE_TA_PERFORMANCE_POWER_W:-}" == 250 ]] \
+    || die "invalid native TA benchmark treatment"
+  [[ "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" == 250 && "$GX1_TRAINER_GPU_MAX_POWER_DRAW_W" == 250 \
+    && -n "$benchmark_scope" && -n "$benchmark_sha" \
+    && ( $# == 5 || $# == 6 ) ]] || die "incomplete native TA benchmark command or scope"
+  [[ "$1" == "$benchmark_python" && "$2" == -m \
+    && "$3" == gx1.audit.measure_native_future_state_throughput_v1 \
+    && "$4" == --v3-m5-technical-only-performance-plan-sha256 \
+    && "$5" == "${GX1_NATIVE_TA_PERFORMANCE_PLAN_SHA256:-}" \
+    && "$5" =~ ^[0-9a-f]{64}$ ]] || die "native TA benchmark requires exact protected command"
+  if [[ $# == 6 ]]; then
+    [[ "$6" == --preflight ]] || die "unexpected native TA benchmark argument"
+    benchmark_preflight=true
+  fi
+  benchmark_expected_power="$GX1_NATIVE_TA_PERFORMANCE_POWER_W"
+fi
 if [[ -n "$guard_log_path" ]]; then
   [[ "$guard_log_path" == /* && -f "$guard_log_path" && ! -L "$guard_log_path" ]] \
     || die "guard log path is not an existing absolute regular file"
@@ -378,7 +398,8 @@ assert_safe_telemetry() {
   [[ -z "$host_breach" ]] || die "host resource safety threshold breached: $host_breach during $phase"
   float_gt "$power_limit" "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" \
     && die "configured GPU power limit ${power_limit}W exceeds ${GX1_TRAINER_GPU_MAX_POWER_LIMIT_W}W during $phase"
-  if [[ "$benchmark_claimed" == true ]] && float_gt "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" "$power_limit"; then
+  if [[ "$benchmark_claimed" == true || "$benchmark_preflight" == true ]] \
+    && { float_gt "$benchmark_expected_power" "$power_limit" || float_gt "$power_limit" "$benchmark_expected_power"; }; then
     die "configured GPU power limit differs from the exact benchmark treatment during $phase"
   fi
   float_gt "$core_temp" "$GX1_TRAINER_GPU_MAX_CORE_TEMP_C" \
@@ -509,8 +530,12 @@ trap 'terminate_child_group signal; cleanup_stage_notification; exit 130' INT TE
 
 if [[ -n "$benchmark_scope" || -n "$benchmark_sha" ]]; then
   [[ -n "$benchmark_scope" && -n "$benchmark_sha" ]] || die "incomplete power benchmark scope"
-  benchmark_action claim -- "$@" >/dev/null || die "power benchmark claim rejected"
-  benchmark_claimed=true
+  if [[ "$benchmark_preflight" == true ]]; then
+    benchmark_action inspect -- "$@" >/dev/null || die "power benchmark preflight inspection rejected"
+  else
+    benchmark_action claim -- "$@" >/dev/null || die "power benchmark claim rejected"
+    benchmark_claimed=true
+  fi
 fi
 if [[ "$GX1_TRAINER_DEVICE" == cuda ]]; then
   assert_safe_telemetry preflight
@@ -614,7 +639,8 @@ while child_process_exists; do
     breach=
     breach_kind=GPU
     float_gt "$power_limit" "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" && breach=power_limit
-    if [[ "$benchmark_claimed" == true ]] && float_gt "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" "$power_limit"; then
+    if [[ "$benchmark_claimed" == true || "$benchmark_preflight" == true ]] \
+      && { float_gt "$benchmark_expected_power" "$power_limit" || float_gt "$power_limit" "$benchmark_expected_power"; }; then
       breach=benchmark_treatment_changed
     fi
     float_gt "$power_draw" "$GX1_TRAINER_GPU_MAX_POWER_DRAW_W" && breach=power_draw

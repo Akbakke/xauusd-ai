@@ -2,6 +2,74 @@
 # scope or change hardware. The Linux guard independently verifies source and
 # recipe content; this parser verifies the identical first-point JSON policy.
 
+# Separate current TA timing policy. Legacy smoke/candidate scope values stay
+# unchanged; no scope authorizes a model launch or a permanent power change.
+function ConvertFrom-Gx1NativeTaPowerScope {
+    param([Parameter(Mandatory = $true)][psobject]$Value,
+          [Parameter(Mandatory = $true)][datetime]$NowUtc,
+          [Parameter(Mandatory = $true)][string]$ExpectedSourceCommit,
+          [Parameter(Mandatory = $true)][string]$ExpectedRecipeSha256)
+    if ($NowUtc.Kind -ne [DateTimeKind]::Utc -or
+        $Value.target_power_limit_w -isnot [int] -or $Value.target_power_limit_w -notin @(200,250)) {
+        throw 'Native TA timing requires UTC and exact 200/250 W treatment'
+    }
+    $run = 'NATIVE_V3_M5_TECHNICAL_ONLY_PERF_' + $Value.target_power_limit_w + 'W_20261129_004'
+    $fixed = [ordered]@{
+        schema_version='gx1_native_ta_power_scope_v1';scope_kind='native_ta_timing'
+        gpu_uuid='GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29'
+        baseline_power_limit_w=200;target_power_limit_w=$Value.target_power_limit_w
+        draw_stop_w=250;core_stop_c=75;memory_junction_stop_c=80;vram_stop_mib=12288
+        train_batch_rows=96;eval_batch_rows=256;optimizer_updates=9;model_forwards=16
+        checkpoint_samples=17;outer_seconds=1800;inner_seconds=1770
+        baseline_restore_required=$true;run_id=$run
+    }
+    $variable=@('authority','protocol','scope_id','operator_action_id','created_utc','expires_utc',
+                'source_commit','recipe_sha256','plan')
+    $actual=@($Value.PSObject.Properties.Name);$expected=@($fixed.Keys)+$variable
+    if($actual.Count -ne $expected.Count -or @($actual|Where-Object{$expected -cnotcontains $_}).Count -ne 0){
+        throw 'Native TA power scope fields differ'
+    }
+    foreach($key in $fixed.Keys){
+        $want=$fixed[$key];$got=$Value.$key
+        if($null -eq $got -or $got.GetType() -ne $want.GetType() -or $got -cne $want){
+            throw "Native TA power fixed field differs: $key"
+        }
+    }
+    $authority=[ordered]@{short_power_comparison=$true;candidate_continuation=$false;
+        test_access=$false;promotion=$false;permanent_power_change=$false}
+    $keys=@($Value.authority.PSObject.Properties.Name)
+    if($keys.Count -ne $authority.Count -or @($keys|Where-Object{@($authority.Keys) -cnotcontains $_}).Count -ne 0){throw 'Native TA authority fields differ'}
+    foreach($key in $authority.Keys){if($Value.authority.$key -isnot [bool] -or $Value.authority.$key -ne $authority[$key]){throw 'Native TA authority differs'}}
+    foreach($key in @('scope_id','operator_action_id')){
+        if($Value.$key -isnot [string] -or $Value.$key -cnotmatch '\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z'){throw 'Native TA canonical operator/scope identity required'}
+    }
+    if($Value.scope_id -ceq $Value.operator_action_id){throw 'Native TA scope is not its operator action'}
+    foreach($row in @(@('source_commit',40,$ExpectedSourceCommit),@('recipe_sha256',64,$ExpectedRecipeSha256))){
+        $key=[string]$row[0];$length=[int]$row[1]
+        if($Value.$key -isnot [string] -or $Value.$key -cnotmatch "\A[0-9a-f]{$length}\z" -or $Value.$key -cne [string]$row[2]){throw 'Native TA source/plan digest differs'}
+    }
+    foreach($pair in @(
+        @('plan',('/home/andre2/src/GX1_CURRENT/configs/research/'+$run+'.json'),$ExpectedRecipeSha256),
+        @('protocol','/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PROTOCOL.json','049146f8bb16ac0d765643b47145d11ae65ff3a610f08be4546e958af68e4f07')
+    )){
+        $key=[string]$pair[0];$binding=$Value.$key;$keys=@($binding.PSObject.Properties.Name)
+        if($keys.Count -ne 2 -or @($keys|Where-Object{$_ -cnotin @('path','sha256')}).Count -ne 0 -or
+           $binding.path -isnot [string] -or $binding.sha256 -isnot [string] -or
+           $binding.path -cne [string]$pair[1] -or $binding.sha256 -cne [string]$pair[2]){throw 'Native TA plan/protocol binding differs'}
+    }
+    $times=@{}
+    foreach($key in @('created_utc','expires_utc')){
+        if($Value.$key -isnot [string] -or $Value.$key -cnotmatch '\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\z'){throw 'Native TA canonical UTC timestamp required'}
+        $times[$key]=[datetime]::ParseExact($Value.$key,"yyyy-MM-dd'T'HH:mm:ss'Z'",[Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::AssumeUniversal -bor [Globalization.DateTimeStyles]::AdjustToUniversal)
+    }
+    $duration=($times.expires_utc-$times.created_utc).TotalSeconds
+    if($duration -le 0 -or $duration -gt 1800 -or $times.created_utc -gt $NowUtc.AddSeconds(2) -or $NowUtc -ge $times.expires_utc){throw 'Native TA power scope is future-dated, expired or too long'}
+    return [pscustomobject]@{scope=($Value|ConvertTo-Json -Depth 8 -Compress|ConvertFrom-Json);
+        validation_only=$true;operator_action_verified=$false;physical_power_changed=$false;
+        source_and_recipe_content_verified=$false;linux_guard_integrated=$false;windows_keeper_integrated=$false}
+}
+
 function ConvertFrom-Gx1PowerBenchmarkScope {
     param(
         [Parameter(Mandatory = $true)][psobject]$Value,
@@ -10,6 +78,10 @@ function ConvertFrom-Gx1PowerBenchmarkScope {
         [Parameter(Mandatory = $true)][string]$ExpectedRecipeSha256,
         [Parameter(Mandatory = $true)][string]$ExpectedBaselineReportSha256
     )
+    if ($Value.scope_kind -ceq 'native_ta_timing') {
+        return ConvertFrom-Gx1NativeTaPowerScope -Value $Value -NowUtc $NowUtc `
+            -ExpectedSourceCommit $ExpectedSourceCommit -ExpectedRecipeSha256 $ExpectedRecipeSha256
+    }
     if ($NowUtc.Kind -ne [DateTimeKind]::Utc) {
         throw 'Verified current UTC time required'
     }
@@ -153,7 +225,8 @@ function Restore-Gx1BenchmarkBaseline {
     param(
         [Parameter(Mandatory = $true)][psobject]$BaselineConfig,
         [Parameter(Mandatory = $true)][string]$ScopeId,
-        [Parameter(Mandatory = $true)][string]$Reason
+        [Parameter(Mandatory = $true)][string]$Reason,
+        [ValidateSet(160,200)][int]$ExpectedBaselinePowerLimitW = 160
     )
 
     # This helper closes the physical treatment only. Its caller must first
@@ -165,8 +238,8 @@ function Restore-Gx1BenchmarkBaseline {
         throw 'benchmark restoration identity/reason invalid'
     }
     if ($BaselineConfig.power_limit_w -isnot [int] -or
-        $BaselineConfig.power_limit_w -ne 160) {
-        throw 'benchmark restoration requires the unchanged integer 160 W baseline'
+        $BaselineConfig.power_limit_w -ne $ExpectedBaselinePowerLimitW) {
+        throw 'benchmark restoration requires the unchanged exact scoped integer baseline'
     }
 
     $lastFailure = ''
@@ -179,10 +252,10 @@ function Restore-Gx1BenchmarkBaseline {
                 $sample.power_limit_w -isnot [double] -or
                 [double]::IsNaN($sample.power_limit_w) -or
                 [double]::IsInfinity($sample.power_limit_w) -or
-                $sample.power_limit_w -ne 160.0) {
+                $sample.power_limit_w -ne [double]$ExpectedBaselinePowerLimitW) {
                 throw 'benchmark baseline restoration observation mismatch'
             }
-            Write-Gx1GuardLog "BENCHMARK_BASELINE_RESTORED scope_id=$ScopeId reason=$Reason power_limit_w=160 attempt=$attempt"
+            Write-Gx1GuardLog "BENCHMARK_BASELINE_RESTORED scope_id=$ScopeId reason=$Reason power_limit_w=$ExpectedBaselinePowerLimitW attempt=$attempt"
             return [pscustomobject]@{
                 schema_version = 'gx1_power_benchmark_baseline_restoration_v1'
                 decision = 'PASS_BASELINE_PHYSICALLY_RESTORED'
@@ -222,7 +295,8 @@ function Get-Gx1BenchmarkLoopDecision {
     # caller-facing overrides. No result itself sets hardware or starts training.
     param(
         [Parameter(Mandatory = $true)][ValidateSet('baseline','arming','active','closing','closed')][string]$Phase,
-        [ValidateSet(160,200)][int]$TargetPowerLimit = 200,
+        [ValidateSet(160,200,250)][int]$TargetPowerLimit = 200,
+        [ValidateSet(160,200)][int]$BaselinePowerLimit = 160,
         [bool]$ScopeValidated = $false,
         [bool]$FreshOperatorTokenConsumed = $false,
         [bool]$KeeperRestarted = $false,
@@ -260,7 +334,7 @@ function Get-Gx1BenchmarkLoopDecision {
     elseif ($Phase -eq 'arming') { $next = 'active' }
     return [pscustomobject]@{
         previous_phase = $Phase; next_phase = $next; reason = $reason
-        requested_power_limit_w = $(if ($next -eq 'active') { $TargetPowerLimit } else { 160 })
+        requested_power_limit_w = $(if ($next -eq 'active') { $TargetPowerLimit } else { $BaselinePowerLimit })
         must_durably_close_before_restore = ($next -eq 'closing')
         restoration_required = ($next -eq 'closing')
         physical_closure_proven = ($next -eq 'closed' -and $BaselineRestorationVerified)
@@ -303,7 +377,7 @@ function Write-Gx1BenchmarkReceipt {
         run_id = $Context.Scope.run_id; phase = $Phase; reason = $Reason
         expires_utc = $Context.Scope.expires_utc
         observed_utc = (Get-Gx1BenchmarkUtcNow).ToString('o')
-        keeper_pid = $PID; requested_power_limit_w = $(if ($Phase -eq 'active') { $Context.Scope.target_power_limit_w } else { 160 })
+        keeper_pid = $PID; requested_power_limit_w = $(if ($Phase -eq 'active') { $Context.Scope.target_power_limit_w } else { $Context.Scope.baseline_power_limit_w })
         baseline_restoration = $Restoration; training_launch_authority = $false
     })
 }
@@ -313,7 +387,7 @@ function New-Gx1BenchmarkKeeperContext {
           [Parameter(Mandatory = $true)][string]$ScopeSha256,
           [Parameter(Mandatory = $true)][string]$GuardRoot,
           [Parameter(Mandatory = $true)][psobject]$BaselineConfig)
-    if ($BaselineConfig.power_limit_w -isnot [int] -or $BaselineConfig.power_limit_w -ne 160 -or
+    if ($BaselineConfig.power_limit_w -isnot [int] -or $BaselineConfig.power_limit_w -notin @(160,200) -or
         $ScopeSha256 -cnotmatch '\A[0-9a-f]{64}\z' -or
         $BaselineConfig.sample_seconds -isnot [int] -or $BaselineConfig.sample_seconds -lt 1 -or
         $BaselineConfig.sample_seconds -gt 5) { throw 'Exact baseline, scope digest and at-most-five-second polling required' }
@@ -330,8 +404,11 @@ function New-Gx1BenchmarkKeeperContext {
     # source-bound Linux guard must independently match the actual invocation.
     $validated = ConvertFrom-Gx1PowerBenchmarkScope -Value $scope -NowUtc (Get-Gx1BenchmarkUtcNow) `
         -ExpectedSourceCommit $scope.source_commit -ExpectedRecipeSha256 $scope.recipe_sha256 `
-        -ExpectedBaselineReportSha256 $scope.baseline_reference_report_sha256
+        -ExpectedBaselineReportSha256 $(if ($scope.scope_kind -ceq 'native_ta_timing') { $scope.protocol.sha256 } else { $scope.baseline_reference_report_sha256 })
     $scope = $validated.scope
+    if ($BaselineConfig.power_limit_w -ne $scope.baseline_power_limit_w) {
+        throw 'Benchmark requires the unchanged current scoped baseline config'
+    }
     $benchmarkRoot = Join-Path $GuardRoot 'Benchmarks'
     $directory = Join-Path $benchmarkRoot $scope.scope_id
     $expectedPath = Join-Path $directory 'scope.json'
@@ -363,7 +440,7 @@ function New-Gx1BenchmarkKeeperContext {
         return $context
     }
     $sample = Get-Gx1GpuSample -Config $BaselineConfig
-    if ($sample.gpu_uuid -cne $scope.gpu_uuid -or $sample.power_limit_w -ne 160 -or
+    if ($sample.gpu_uuid -cne $scope.gpu_uuid -or $sample.power_limit_w -ne $scope.baseline_power_limit_w -or
         -not (Test-Gx1NormalIdleSample -Sample $sample -Config $BaselineConfig)) {
         throw 'Benchmark requires verified baseline and idle GPU before token consumption'
     }
@@ -411,7 +488,7 @@ function Close-Gx1BenchmarkKeeperContext {
     }
     # Always attempt restoration, including after a disk/receipt failure.
     $restoration = Restore-Gx1BenchmarkBaseline -BaselineConfig $BaselineConfig `
-        -ScopeId $Context.Scope.scope_id -Reason $Reason
+        -ScopeId $Context.Scope.scope_id -Reason $Reason -ExpectedBaselinePowerLimitW $Context.Scope.baseline_power_limit_w
     if ($null -ne $closureFailure) { throw "Baseline restored but closure persistence failed: $closureFailure" }
     Write-Gx1BenchmarkReceipt -Context $Context -Phase closed -Reason $Reason -Restoration $restoration
     $Context.Phase = 'closed'
@@ -437,7 +514,7 @@ function Sync-Gx1BenchmarkKeeperContext {
     }
     $expired = ((Get-Gx1BenchmarkUtcNow) -ge [datetime]::Parse($Context.Scope.expires_utc).ToUniversalTime()) -or
         ((Get-Gx1BenchmarkMonotonicSeconds) - $Context.StartedMonotonicSeconds -ge $Context.MaximumRemainingSeconds)
-    $decision = Get-Gx1BenchmarkLoopDecision -Phase $Context.Phase -TargetPowerLimit $Context.Scope.target_power_limit_w -ScopeValidated (-not $changed) `
+    $decision = Get-Gx1BenchmarkLoopDecision -Phase $Context.Phase -TargetPowerLimit $Context.Scope.target_power_limit_w -BaselinePowerLimit $Context.Scope.baseline_power_limit_w -ScopeValidated (-not $changed) `
         -FreshOperatorTokenConsumed $Context.FreshOperatorTokenConsumed -Expired $expired `
         -ClosureRequested (Test-Path -LiteralPath $Context.ClosePath) -ScopeChanged $changed
     if ($decision.next_phase -eq 'closing') {

@@ -306,3 +306,248 @@ def test_003_consumer_rejects_old_three_training_candidates(monkeypatch):
     report['train']['128']=copy.deepcopy(report['train']['96'])
     with pytest.raises(ValueError,match='COMPLETE_CANDIDATES'):
         o.require_throughput_result(binding('result.json'),binding('terminal.json'))
+
+# BEGIN GX1 CURRENT TA PERFORMANCE TESTS 20261129 001
+def test_current_ta_performance_counts_include_genuine_updates_and_all_IO():
+    limits=o.current_ta_performance_limits()
+    assert limits['model_forwards']==limits['backbone_forwards']==limits['readout_forwards']==16
+    assert limits['optimizer_steps']==limits['backward_calls']==limits['observer_records']==9
+    assert limits['scoring_forwards']==7
+    assert all(limits[k]==17 for k in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_loads','checkpoint_receipt_writes'))
+    assert all(limits[k]==0 for k in('checkpoint_loads','model_restores','normalization_fits','prior_fits','CONTROL_VAL_TEST_rows'))
+
+
+def _current_ta_synthetic_axis():
+    count=70910
+    return np.concatenate([np.datetime64(str(year)+'-01-01T00:05','ns').astype(np.int64)
+        +np.arange(count,dtype=np.int64)*300_000_000_000 for year in range(2021,2026)])
+
+
+def test_current_ta_selection_uses_entire_year_batches_and_real_tails_not_labels():
+    issues=_current_ta_synthetic_axis();source=np.arange(len(issues),dtype=np.int64)
+    batches=o.c.all_score_batches(source,96)
+    canonical={'rows':354550,'batch_issue_ns_sha256':[o.c.digest(issues[t])for t in batches],
+        'batch_source_rows_sha256':[o.c.digest(source[t])for t in batches]}
+    selected=o.current_ta_performance_selection(issues,source,canonical)
+    assert selected['training_order'][:2]==[0,1] and len(selected['training_order'])==9
+    for width,tail in(('96',22),('256',246)):
+        cells=selected[width]
+        assert len(cells['selected_indices'])==6 and cells['bindings'][-1]['rows']==tail
+        assert sum(cells['canonical_full_batches_by_issue_year'].values())==(3693 if width=='96' else 1384)
+        for year,j in zip(range(2021,2026),cells['selected_indices'][:5]):
+            observed=issues[cells['batches'][j]].astype('datetime64[ns]').astype('datetime64[Y]').astype(np.int64)+1970
+            assert np.all(observed==year)
+    canonical['batch_issue_ns_sha256'][-1]='0'*64
+    with pytest.raises(ValueError,match='ALL_CLOCK_HASHES'):o.current_ta_performance_selection(issues,source,canonical)
+
+
+def test_current_ta_projection_weights_actual_clock_counts_and_keeps_limitations():
+    train=[{'rows':96,'issue_year':y,'wall_seconds':float(y-2020)}for y in range(2021,2026)]
+    train.append({'rows':22,'issue_year':2025,'wall_seconds':.2})
+    evaluate=[{'rows':256,'issue_year':y,'wall_seconds':float(y-2020)/2}for y in range(2021,2026)]
+    evaluate.append({'rows':246,'issue_year':2025,'wall_seconds':.45})
+    cp=[{'wall_seconds':.1}for _ in range(17)]
+    counts={'96':dict(zip(map(str,range(2021,2026)),[1000,900,800,600,393])),
+        '256':dict(zip(map(str,range(2021,2026)),[400,350,300,200,134]))}
+    result=o.current_ta_performance_projection(train,evaluate,cp,10.,counts)
+    expected=sum(r['wall_seconds']*counts['96'][str(r['issue_year'])]for r in train[:-1])+.2
+    assert result['TRAIN_seconds_estimate']==pytest.approx(expected)
+    assert result['17_checkpoint_IO_sample_seconds']==pytest.approx(1.7)
+    assert result['observed_full_batch_minmax_extrapolation_seconds'][0]<result['total_seconds_estimate']<result['observed_full_batch_minmax_extrapolation_seconds'][1]
+    assert 'not measured whole epoch' in result['scope']
+    with pytest.raises(ValueError,match='PROJECTION_MEASUREMENTS'):
+        o.current_ta_performance_projection(train[:-1],evaluate,cp,10.,counts)
+
+
+def test_current_ta_metadata_rejects_numerical_drift_before_current_source_IO(monkeypatch):
+    protocol={'parent_MAIN_plan':binding('parent.json'),'parent_source_owners':{'gx1/contracts/model.py':'a'*64}}
+    parent={'source_owners':protocol['parent_source_owners']}
+    q={'status':'PASS_SOURCE_ONLY','protocol':o.CTP_PROTOCOL,'parent_MAIN_plan':protocol['parent_MAIN_plan'],
+        'permitted_parent_changes':list(o.CTP_CHANGED),'focused_tests':{'passed':1,'failed':0,'exit_code':0},
+        'source_owners':{'gx1/contracts/model.py':'b'*64}}
+    qref={'path':str(o.CTP_E/'SOURCE_QUALIFICATION.json'),'sha256':'c'*64}
+    monkeypatch.setattr(o,'current_ta_performance_protocol',lambda:protocol)
+    monkeypatch.setattr(o,'read',lambda r:parent if r==protocol['parent_MAIN_plan'] else q)
+    monkeypatch.setattr(o.c,'ref',lambda *_:pytest.fail('source IO before numerical drift refusal'))
+    with pytest.raises(ValueError,match='NUMERICAL_SOURCE_UNCHANGED'):o.current_ta_performance_metadata(qref)
+
+
+def test_current_ta_source_bridge_preserves_exact_legacy_owner_and_tests():
+    bridge=o.current_ta_performance_source_bridge()
+    assert set(bridge)=={'gx1/audit/measure_native_future_state_throughput_v1.py','tests/test_native_future_state_throughput_v1.py'}
+    assert all(v['before_sha256']!=v['after_sha256']for v in bridge.values())
+
+
+@pytest.mark.parametrize('flag',list(o.CTP_FLAGS))
+def test_current_ta_admission_cannot_inherit_open_flags(monkeypatch,flag):
+    policy=dict.fromkeys(o.CTP_FLAGS,False);policy[flag]=True
+    with pytest.raises(ValueError,match='GLOBAL_FLAGS'):o.current_ta_performance_validate_flags(policy,False,'trial')
+
+
+def test_current_ta_other_trial_and_legacy_lanes_must_be_closed():
+    policy={k:j<3 for j,k in enumerate(o.CTP_FLAGS)}
+    policy['native_old']={'remaining_invocations':1,'execution_authorized':True}
+    with pytest.raises(ValueError,match='OLD_ROUTES_CLOSED'):o.current_ta_performance_validate_flags(policy,True,'trial')
+    policy['native_old']={'remaining_invocations':0,'execution_authorized':False,
+        'lane_gates':{'old':{'remaining_invocations':1,'execution_authorized':True}}}
+    with pytest.raises(ValueError,match='OLD_LANES_CLOSED'):o.current_ta_performance_validate_flags(policy,True,'trial')
+
+
+@pytest.fixture
+def current_ta_lifecycle(monkeypatch,tmp_path):
+    from gx1.audit import native_provider_hlc_learning_v1 as owner
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import native_future_state_m5_side_mean_cold_v1 as cold
+    from gx1.contracts import market_state_ta_integrated_model_v1 as models
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    torch.manual_seed(19)
+    class Tiny(nn.Module):
+        def __init__(self):
+            super().__init__();self.backbone=nn.Linear(1,1);self.readout=nn.Linear(1,10)
+            self.research_objective={'tiny':'current'};self.training_objective='M5_side_mean'
+        def forward(self,seq_x):
+            z=self.readout(self.backbone(seq_x))
+            return {'activity_logits':z[:,:5],'side_logits':z[:,5:]}
+    model=Tiny();rng=[0];events=[]
+    monkeypatch.setattr(o.c,'training_rng',lambda:{'rng':rng[0]})
+    issues=_current_ta_synthetic_axis();source=np.arange(len(issues),dtype=np.int64)
+    context={'truth':{'issue_ns':issues},'source_rows':source,'normalization':{},'input_binding':{},
+        'prior':{},'target_contract':{}}
+    selected={'96':{'selected_indices':[0,739,1478,2216,2955,3693],
+        'batches':o.c.all_score_batches(source,96),'bindings':[],
+        'canonical_full_batches_by_issue_year':dict(zip(map(str,range(2021,2026)),[739,739,738,739,738]))},
+        '256':{'selected_indices':[0,278,555,831,1109,1384],
+        'batches':o.c.all_score_batches(source,256),'bindings':[],
+        'canonical_full_batches_by_issue_year':dict(zip(map(str,range(2021,2026)),[277,277,277,277,276]))}}
+    # Compute first full batch in each year instead of guessing membership in the lifecycle fake.
+    years=issues.astype('datetime64[ns]').astype('datetime64[Y]').astype(np.int64)+1970
+    for key in('96','256'):
+        width=int(key);bs=selected[key]['batches']
+        selected[key]['selected_indices']=[next(j for j,t in enumerate(bs)if len(t)==width and np.all(years[t]==y))for y in range(2021,2026)]+[len(bs)-1]
+        selected[key]['bindings']=[{'batch_index':j,'rows':len(bs[j])}for j in selected[key]['selected_indices']]
+        selected[key]['canonical_full_batches_by_issue_year']={str(y):int(sum(len(t)==width and years[t[0]]==y for t in bs))for y in range(2021,2026)}
+    selected['training_order']=[0,1,*selected['96']['selected_indices'],0]
+    monkeypatch.setattr(o,'current_ta_performance_selection',lambda *_:selected)
+    monkeypatch.setattr(owner.adapter,'load_context',lambda _:context)
+    def packet(ctx,take):
+        events.append(('packet',len(take)))
+        return {'features':{'seq_x':torch.ones((len(take),1))},'truth':{'issue_ns':issues[take]}}
+    monkeypatch.setattr(owner.adapter,'packet',packet)
+    monkeypatch.setattr(models,'build_native_future_state_model',lambda **_:model)
+    monkeypatch.setattr(o.c,'future_cuda_seed_and_runtime',lambda _:None)
+    monkeypatch.setattr(torch.cuda,'synchronize',lambda:None)
+    monkeypatch.setattr(torch.cuda,'max_memory_reserved',lambda:0)
+    monkeypatch.setattr(train,'release_phase_allocator_cache',lambda *a,**k:{'label':k['label'],'applied':False})
+    def forward(model,features,**kwargs):
+        events.append(('forward',model.training))
+        return model(**features),None,{'synthetic':True}
+    monkeypatch.setattr(o.c,'future_cuda_forward',forward)
+    def step(model,optimizer,packet,plan,counts,index,observer):
+        model.train();optimizer.zero_grad(set_to_none=True);out,_,_=forward(model,packet['features'])
+        loss=out['activity_logits'].mean()+out['side_logits'].mean();loss.backward();optimizer.step()
+        optimizer.zero_grad(set_to_none=True);rng[0]+=1;counts['backward_calls']+=1;counts['optimizer_steps']+=1
+        observer.reports.append({'logical_index':index});observer._pending=None
+        return {'logical_step':index+1,'loss':float(loss.detach())}
+    monkeypatch.setattr(o.c,'future_cuda_step',step)
+    monkeypatch.setattr(objective,'native_future_state_loss',lambda **kw:{'count':len(kw['truth']['issue_ns'])*5,'loss':torch.tensor(0.)})
+    class Profile:
+        def __enter__(self):return self
+        def __exit__(self,*_):return False
+        def export_chrome_trace(self,p):Path(p).write_text('{}')
+        def key_averages(self):return [SimpleNamespace(key='tiny',count=1,cpu_time_total=1.,self_cpu_time_total=1.,device_time_total=0.)]
+    monkeypatch.setattr(torch.profiler,'profile',lambda **_:Profile())
+    fresh=cold.outside_state(model);initial={'model_state_sha256':o.c.state_sha(model.state_dict()),'rng_sha256':o.c.state_sha({'rng':0})}
+    plan={'limits':o.current_ta_performance_limits(),'physical_metadata':{'architecture':{}},'canonical_schedule':{},
+        'recipe':{'optimizer':{'lr':.001}},'initial_reference':initial,'initial_state':binding('state.json'),
+        'model_contract':model.research_objective,'parent_MAIN_plan':binding('parent.json'),'physical_input_identity':{},
+        'initial_score':binding('initial_score.json'),'schedule':{},'power_w':200,'metadata':{'target_contract':{}},
+        'execution':{'cuda_peak_reserved_bytes_max':12884901888}}
+    # Actual INITIAL002 STATE.before contains model/RNG/optimizer metadata beyond
+    # cold.outside_state's comparable fields. Preserve that superset in this fake.
+    saved_initial={**fresh,'model_state_sha256':initial['model_state_sha256'],
+        'RNG_sha256':initial['rng_sha256'],'optimizer_exists':False}
+    original_read=o.read
+    monkeypatch.setattr(o,'read',lambda b:{'before':saved_initial}if b==plan['initial_state']else original_read(b))
+    root=tmp_path/'run';root.mkdir()
+    live={'gpu':{'id':'tiny'},'library_versions':{'torch':'tiny'}}
+    return SimpleNamespace(run=lambda:o.current_ta_performance_physical(plan,binding(),root,live),
+        events=events,root=root,model=model,owner=owner,plan=plan,saved_initial=saved_initial)
+
+
+def test_current_ta_lifecycle_has_exact_counts_and_no_CP_forwards(current_ta_lifecycle):
+    f=current_ta_lifecycle
+    assert {'model_state_sha256','RNG_sha256','optimizer_exists'}<=set(f.saved_initial)
+    result=f.run()
+    assert result['counts']==o.current_ta_performance_limits()
+    assert len(result['checkpoint_IO_samples'])==17
+    assert len([v for v in f.events if v[0]=='forward'])==16
+    assert len(result['unprofiled_training'])==len(result['unprofiled_evaluation'])==6
+    assert result['unprofiled_training'][-1]['rows']==22 and result['unprofiled_evaluation'][-1]['rows']==246
+    assert result['technical_checkpoint_never_MAIN_initializer']is True and result['full_epoch_trained']is False
+    assert json.loads((f.root/'STATE_INVARIANTS.json').read_text())['completed']is True
+    assert f.model.training is True and all(p.grad is None for p in f.model.parameters())
+
+
+@pytest.mark.parametrize('state_publication_fails',[False,True])
+def test_current_ta_checkpoint_failure_preserves_actual_error_and_partial_evidence(current_ta_lifecycle,monkeypatch,state_publication_fails):
+    f=current_ta_lifecycle
+    monkeypatch.setattr(f.owner,'development_checkpoint',lambda *_:(_ for _ in()).throw(ValueError('ACTUAL_IO_FAILURE')))
+    original=f.owner.development_publish
+    if state_publication_fails:
+        def publish(root,name,value):
+            if name=='STATE_INVARIANTS.json':raise RuntimeError('SECONDARY_STATE_FAILURE')
+            return original(root,name,value)
+        monkeypatch.setattr(f.owner,'development_publish',publish)
+    with pytest.raises(ValueError,match='ACTUAL_IO_FAILURE'):f.run()
+    assert not any(e[0]=='forward'for e in f.events)
+    if not state_publication_fails:
+        state=json.loads((f.root/'STATE_INVARIANTS.json').read_text())
+        assert state['completed']is False and state['optimizer_steps_completed']==0
+
+
+def test_current_ta_dispatch_rejects_equals_form_and_mixed_legacy_before_guard(monkeypatch):
+    monkeypatch.setattr('sys.argv',['owner',o.CTP_FLAG+'='+'a'*64])
+    with pytest.raises(ValueError,match='EXACT_CLI'):o.current_ta_performance_dispatch()
+
+
+@pytest.mark.parametrize('fault',['binding','normalization','model'])
+def test_current_ta_actual_bound_identity_is_recomputed_without_model_or_payload(monkeypatch,fault):
+    from gx1.contracts import market_state_ta_integrated_model_v1 as model_owner
+    bound={'contract_sha256':'binding','input_normalization_sha256':'normalization','execution_profile':{'name':'TA'}}
+    norm={'contract_sha256':'normalization','execution_profile':bound['execution_profile']}
+    physical={'input_binding_ref':binding('input.json'),'normalization':binding('norm.json'),
+        'prior':binding('prior.json'),'input_binding':copy.deepcopy(bound),'architecture':{},'target_contract':{}}
+    model={'contract_sha256':'model'}
+    parent={'physical_metadata':physical,'model_contract':model,'initial_reference':{'model_contract_sha256':'model'}}
+    values={physical['input_binding_ref']['path']:bound,physical['normalization']['path']:norm,physical['prior']['path']:{}}
+    monkeypatch.setattr(o,'read',lambda b:values[b['path']])
+    calls=[]
+    def recompute(actual,**kwargs):
+        calls.append((actual,kwargs));return model
+    monkeypatch.setattr(model_owner,'native_future_state_model_contract',recompute)
+    assert o.current_ta_performance_input_identity(parent)==model
+    assert calls[0][1]['training_objective']=='M5_side_mean'and calls[0][1]['backbone_gradient_policy']is None
+    if fault=='binding':physical['input_binding']={'wrong':True}
+    elif fault=='normalization':norm['contract_sha256']='changed'
+    else:parent['model_contract']={'contract_sha256':'changed'}
+    with pytest.raises(ValueError,match='IDENTITY'):o.current_ta_performance_input_identity(parent)
+
+
+def test_current_ta_protocol004_requires_the_fixed_global_wrapper_in_source_qualification(monkeypatch):
+    assert o.CTP_E.name=='GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004'
+    assert o.CTP_PROTOCOL['sha256']=='049146f8bb16ac0d765643b47145d11ae65ff3a610f08be4546e958af68e4f07'
+    original={'gx1/contracts/model.py':'a'*64}
+    protocol={'parent_MAIN_plan':binding('parent.json'),'parent_source_owners':original}
+    parent={'source_owners':original}
+    owners={**original,**dict.fromkeys(('gx1/contracts/local_power_benchmark_v1.py','scripts/windows/GX1-PowerBenchmarkScope.ps1',
+        'scripts/windows/GX1-GpuPowerAndIdleGuard.ps1','tests/test_local_power_benchmark_scope.py',
+        'tests/test_native_ta_performance_execution_guard_v1.py'),'b'*64)}
+    q={'status':'PASS_SOURCE_ONLY','protocol':o.CTP_PROTOCOL,'parent_MAIN_plan':protocol['parent_MAIN_plan'],
+        'permitted_parent_changes':list(o.CTP_CHANGED),'focused_tests':{'passed':1,'failed':0,'exit_code':0},
+        'source_owners':owners}
+    qref={'path':str(o.CTP_E/'SOURCE_QUALIFICATION.json'),'sha256':'c'*64}
+    monkeypatch.setattr(o,'current_ta_performance_protocol',lambda:protocol)
+    monkeypatch.setattr(o,'read',lambda r:parent if r==protocol['parent_MAIN_plan']else q)
+    monkeypatch.setattr(o.c,'ref',lambda *_:pytest.fail('source IO before required wrapper refusal'))
+    with pytest.raises(ValueError,match='POWER_SOURCE_DEPENDENCIES'):o.current_ta_performance_metadata(qref)
+# END GX1 CURRENT TA PERFORMANCE TESTS 20261129 001

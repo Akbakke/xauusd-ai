@@ -314,6 +314,14 @@ sluttproof. Main/resume har egne porter og opprinnelig én-epokesgrense;
 private prøver åpner ingen hovedfit. Én epoke vurderes før eventuell senere
 fortsettelse. Ingen automatisk femepokerserie eller CONTROL-basert early stop.
 
+Dagens rene tekniske profil har egen kanonisk plan-/admisjonsmodul
+`gx1.audit.native_future_state_m5_side_mean_full_resume_v1`. Den bruker
+`--v3-m5-technical-only-full-resume-plan-json`, den tilsvarende
+`--v3-m5-technical-only-full-resume-plan-sha256` og `--preflight` før admisjon.
+29.11-kvalifiseringen målte faktisk SIGTERM, fysisk Windows-/WSL-omstart og
+identisk neste MAIN-batch på alle ti tilstandshasher fra originalt checkpoint.
+Aktivt bevis og lukkede flagg eies av CURRENT_HANDOVER/NEXT_RUN_POLICY. Fire
+tekniske updates er ikke en hel MAIN-epoch eller en generell tids-/edgegaranti.
 
 En teknisk optimizerprøve med whole-TRAIN-statistikk/prior er et avgrenset
 prefiks av denne trajektorien, ikke en uavhengig liten FIT-sammenligning.

@@ -2,6 +2,11 @@
 
 Dette dokumentet beskriver beholdte datakontrakter, ikke kjøreautorisasjon.
 Gjeldende input-/recipebindinger står bare i NEXT_RUN_POLICY.json.
+Aktiv fase er native M5/MTF-tilstandsprognose før Entry/Exit. Profilvalget29.11
+beholder åtte tekniske XAUUSD-familier, femTF og fire egne nativeD1-felt;
+GC/57eksterne makrofelt er utsatt. M1-/Entry-/Exit-kontraktene nedenfor gjelder
+beholdte senere ruter, aldri den aktive retningskjeden. Ukjent historisk
+kalender/kilde beholder sanne masker; det blir ikke en gjettet stengt bar.
 
 ## Native kilder og tilgjengelighet
 

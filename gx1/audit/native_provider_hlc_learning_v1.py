@@ -882,7 +882,7 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
  if m5_state is not None:
   if 'truth_fields_decoded'in counts:counts['truth_fields_decoded']=14
   m5_state.update(model=model,optimizer=optimizer,counts=counts)
-  def make_checkpoint(cursor):return train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=m5_state.get('original_binding',binding),lane='main'if m5_state['lane']=='main_resume'else m5_state['lane'],cursor=cursor,steps=copy.deepcopy(steps),scores=copy.deepcopy(scores),producer_runtime=live)
+  def make_checkpoint(cursor):return train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=m5_state.get('original_binding',binding),lane=m5_state.get('producer_lane','main'if m5_state['lane']=='main_resume'else m5_state['lane']),cursor=cursor,steps=copy.deepcopy(steps),scores=copy.deepcopy(scores),producer_runtime=live)
   m5_state['make_checkpoint']=make_checkpoint
 # END GX1 M5 SIDE MEAN FULL ENGINE 20261128 STATE
  def count(key):
@@ -900,8 +900,11 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
   cp=train.make_checkpoint(model,optimizer,trajectory=traj,original_plan_ref=binding,lane='main',cursor=cursor,steps=list(steps),scores=copy.deepcopy(scores),producer_runtime=live);r=train.publish_checkpoint_receipt(order_root/name,cp,counts,execution_ref=binding);receipts.append(r);return r
  try:
 # BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_RESTORE
-  if m5_state is not None and m5_state['lane']=='main_resume':m5_owner.restore_engine(model=model,optimizer=optimizer,counts=counts,state=m5_state)
+  if m5_state is not None and (m5_state['lane']=='main_resume'or m5_state.get('qualification_restore')is True):m5_owner.restore_engine(model=model,optimizer=optimizer,counts=counts,state=m5_state)
 # END GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_RESTORE
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RECOVERY_QUAL_INITIAL
+  if m5_state is not None and m5_state.get('qualification_reference')is True:checkpoint(0,'INITIAL.pt')
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 RECOVERY_QUAL_INITIAL
   if m5_state is None or m5_state['lane']=='main':checkpoint(0,'INITIAL.pt')
   for j,take in enumerate(batches):
 # BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RESUME_PREFIX
@@ -915,6 +918,13 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
 # BEGIN GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_JOURNAL
    if order_scope is not None:steps[-1]['order_binding']=order_record
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_JOURNAL
+# BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 RECOVERY_QUAL_C1
+   if m5_state is not None and m5_state.get('qualification_reference')is True and cursor==1:
+    receipt=checkpoint(1,'CURSOR001.pt')
+    if m5_state.get('qualification_interrupted')is True:
+     from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as resume_owner
+     resume_owner.wait_for_controlled_interruption(m5_state,receipt)
+# END GX1 M5 SIDE MEAN FULL ENGINE 20261128 RECOVERY_QUAL_C1
    if cursor%plan['recipe']['checkpoint_every_optimizer_updates']==0 and cursor<len(batches):
     receipt=checkpoint(cursor,'UPDATE%06d.pt'%cursor);pub(order_root,'PROGRESS_%06d.json'%cursor,{'cursor':cursor,'rows_done':min(cursor*96,354550),'rows_total':354550,'checkpoint_receipt':receipt,'last_step':steps[-1],'policy':pref,'elapsed_training_scope_seconds':time.monotonic()-began})
   optimizer.zero_grad(set_to_none=True)
@@ -926,6 +936,14 @@ def physical_all_tf(plan,binding,pref,live,*,order_scope=None,m5_side_mean_scope
 # END GX1 BLOCK ORDER ENGINE 20261124 001 MAIN_TRAIN_END
 # BEGIN GX1 M5 SIDE MEAN FULL ENGINE 20261128 FINAL
   if m5_state is not None:
+   # CURRENT TA RECOVERY QUAL FINAL BEGIN
+   if m5_state.get('qualification_only')is True:
+    cursor=len(batches);final=checkpoint(cursor,'REPLAYED_CURSOR002.pt'if m5_state.get('qualification_restore')is True else'CURSOR002.pt')
+    report={'counts':dict(counts),'full_context_rows':len(context['source_rows']),'starting_cursor':m5_state.get('starting_cursor',0),
+     'ending_cursor':cursor,'new_optimizer_updates':counts['optimizer_steps'],'checkpoint_receipts':m5_state['checkpoint_receipts'],
+     'final_checkpoint_receipt':final,'technical_weights_never_MAIN_initializer':True,'full_epoch_trained':False,'scoring_forwards':0}
+    need(counts==plan['limits'],'RECOVERY_QUAL_EXACT_COUNTS');peak=int(torch.cuda.max_memory_reserved());need(peak<=plan['execution']['cuda_peak_reserved_bytes_max'],'M5_FULL_VRAM_CAP');report['cuda_peak_reserved_bytes']=peak;m5_state['report']=report;m5_completed=True;return report
+   # CURRENT TA RECOVERY QUAL FINAL END
    cursor=len(batches);checkpoint(cursor,'POST_TAIL002.pt'if m5_state['lane']=='technical_tail'else'PRE_EVAL3694.pt')
    if m5_state['lane']=='technical_tail':
     report={'counts':counts,'trajectory':traj,'full_context_rows':len(context['source_rows']),'selected_full_batch_indices':list(m5_state['full_batch_indices']),'starting_cursor':0,'ending_cursor':cursor,'new_optimizer_updates':counts['optimizer_steps'],'all_checkpoint_receipts':m5_state['checkpoint_receipts'],'technical_weights_never_initializer':True,'new_scoring_forwards':0,'later_generalization':'UNKNOWN','economic_edge':'UNKNOWN'}

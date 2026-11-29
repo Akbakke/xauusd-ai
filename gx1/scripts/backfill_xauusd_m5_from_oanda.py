@@ -991,14 +991,8 @@ def materialize_native_xau_snapshot(
             event_observer("bundle_published", publication)
         return manifest
     except Exception:
-        # Observed partial evidence is retained for the explicit retention owner.
-        if (
-            event_observer is None
-            and stage.exists()
-            and stage.parent == output_arg.parent
-            and stage.name.startswith(f".{output_arg.name}.staging.")
-        ):
-            shutil.rmtree(stage)
+        # Preserve failed source evidence even without an observer. Only the
+        # explicit retention owner may remove a staged DATA/RUNS publication.
         raise
 
 
@@ -1505,14 +1499,8 @@ def materialize_native_xau_successor(
             event_observer("bundle_published", publication)
         return manifest
     except Exception:
-        # Observed partial evidence is retained for the explicit retention owner.
-        if (
-            event_observer is None
-            and stage.exists()
-            and stage.parent == output_arg.parent
-            and stage.name.startswith(f".{output_arg.name}.staging.")
-        ):
-            shutil.rmtree(stage)
+        # Preserve failed source evidence even without an observer. Only the
+        # explicit retention owner may remove a staged DATA/RUNS publication.
         raise
 
 

@@ -1,5 +1,23 @@
 # GX1: effektivitet og kortere treningstid
 
+## Aktiv profil og gjenbruk
+
+Dette dokumentets daterte20.11-målinger nedenfor gjelder en historisk
+B64-/TRAIN+utviklings-VAL-generasjon. De er ikke dagens MAIN-plan eller ETA.
+Aktiv TA-plan binder354550TRAIN-rader2021–2025, B96/siste22,3694updates,
+1385B256FINAL-EVAL-forwards og17checkpoints. GC/ekstern makro er utsatt.
+
+Eksisterende fungerende optimaliseringer gjenbrukes: engangsmaterialiserte
+features/targets/normalisering/prior, én arkivlasting, basisarray-gather og
+kvalifisert B256/equal-length-TF ved scoring. Ingen ny fit, featurefjerning,
+presisjonsendring eller svekkede vakter følger av ytelsesarbeidet.
+Aktiv INITIAL002 målte1038,93s for1385eval-forwards med0updates; dette er
+ikke fulltreningstid. Full-MAIN-varighet og restartbar fortsettelse må skilles
+fra lokal kald replay og varige checkpointfiler. Gjeldende status står bare
+i CURRENT_HANDOVER.md/NEXT_RUN_POLICY.json.
+
+## Historisk kvalifisering20.11.2026
+
 Dato:20.11.2026. Gjennomført i CURRENT, branch `work/gx1-current`,
 fryst kodebase `1a03fa47`. Hovedplan002 er klargjort; hovedtrening er ikke startet.
 

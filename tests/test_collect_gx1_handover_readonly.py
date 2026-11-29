@@ -880,19 +880,20 @@ def test_current_handover_separates_new_rebuild_from_consumed_preprocessing():
     current = work['native_d1_rebuild_20261011_003']
     # Historical native rebuilds retain their identity; the exact newer TA
     # preparation owns current status and never inherits their launch authority.
-    assert work['current_research_id'] == 'native_m5_five_year_preparation_goal_20261120'
+    from scripts.collect_gx1_handover_readonly import TECHNICAL_MAIN_STAGE, PERFORMANCE_STAGE, RECOVERY_STAGE
+    assert work['current_research_id'] in (TECHNICAL_MAIN_STAGE, PERFORMANCE_STAGE, RECOVERY_STAGE)
     goal = policy[work['current_research_id']]
-    assert goal['status'] == 'COMPLETE_AT_STARTING_LINE_MAIN_NOT_STARTED'
-    assert goal['main_training_authorized'] is False
-    assert goal['native_TEST_authorized'] is False
+    assert goal['source_preparation_authorized'] is True
+    assert goal['main_fit_authorized'] is False
+    assert goal['test_authorized'] is False
     assert Path(current['run_root']).name == 'NATIVE_D1_REBUILD_20261011_003'
     native_terminal = work['native_preprocessing_terminal_20261013']
     assert native_terminal['path'].startswith(current['run_root'] + '/')
     assert not native_terminal['path'].startswith(repair['run_root'] + '/')
     assert not work['latest_terminal']['path'].startswith(current['run_root'] + '/')
-    latest = policy['native_m5_ta_atr03_five_year_mechanics_20261120_001']
+    latest = policy[Path(work['latest_terminal']['path']).parent.name.lower()]
     assert work['latest_terminal'] == latest['terminal']
-    assert latest['claimed_invocations'] == latest['completed_invocations'] == 1
+    assert latest['status'] == 'CLOSED_CONSUMED_COMPLETE'
     assert latest['remaining_invocations'] == 0
     assert latest['execution_authorized'] is False
     assert latest['training_authorized'] is False
@@ -1779,3 +1780,166 @@ def test_later_closed_main_terminal_can_be_observed_without_inheriting_preparati
     assert observed['scope']==stage and observed['run_authority']is False
     assert observed['source_unchanged']is True and observed['test_data_used']is False
     assert reader.prepared_technical_only_observation(fixture,policy)['decision']=='BLOCKED'
+
+
+def _technical_published_fixture(repo, *, preflight=True, backup=True):
+    from scripts import collect_gx1_handover_readonly as reader
+    path,policy,ready,write=_technical_closed_fixture(repo);stage=reader.TECHNICAL_MAIN_STAGE;gate=policy[stage]
+    root=Path(gate['readiness']['path']).parent.parent/stage.upper()
+    plan={'schema_version':'gx1_native_v3_m5_side_mean_full_train_plan_v1','run_id':stage.upper(),'stage':stage,
+        'lane':'main','output_root':str(root),'source_commit':reader._git(repo,'rev-parse','HEAD'),
+        'source_owners':ready['source_owners'],'design':gate['design'],'source_design':gate['source_design'],
+        'scope_clearance':gate['scope_clearance'],'main_source_qualification':gate['source_qualification'],
+        'metadata_input_roles':['scope'],'inputs':{'scope':gate['scope_clearance']},'physical_input_identity':{'exact':'identity'}}
+    plan['metadata']={'runtime':{'source_commit':plan['source_commit'],'status':'VERIFIED_IDLE_RUNTIME_CURRENT_BOOT',
+        'cuda_initialized':False,'no_model_or_checkpoint_opened':True,
+        'idle':{'gpu_compute_processes':[],'current_project_model_processes':[]},'observed_utc':'2026-11-29T10:00:00Z',
+        'wsl_boot_id':'boot-id','physical_windows_boot_id':123}}
+    gate.update(status='PREPARED_CLOSED_NOT_ADMITTED',no_MAIN_plan_created=False,lane='main',
+        readiness_status='PREPARED_CLOSED_PLAN_PREFLIGHT_SOURCE_BACKUP_VERIFIED',
+        plan=write(repo/'configs/research'/(stage.upper()+'.json'),plan))
+    if preflight:
+        proof={'status':'PREFLIGHT_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_METADATA_ONLY','plan':gate['plan'],
+            'physical_input_identity':plan['physical_input_identity'],'models':0,'optimizers':0,'payloads_decoded':0,
+            'CUDA_initialized':False,'CLAIM_created':False}
+        receipt={'status':'PASS_METADATA_ONLY','canonical_outer_exit0':True,'preflight':proof,
+            'hardware':{'accepted':True,'child_exit_code':0,'stop_or_fatal':False}}
+        for key in ('hardware_guard_log','stdio_log','launch_log'):receipt[key]=write(root.parent/(key+'.log'),{'log':key})
+        gate['preflight']=write(root.parent/'preflight.json',receipt)
+    if backup:
+        required=[gate[k]for k in('plan','design','source_design','source_qualification','scope_clearance','preflight')]
+        required += [{'path':str(repo/n),'sha256':h}for n,h in ready['source_owners'].items()]
+        required={v['path']:v for v in required}
+        manifest=write(root.parent/'source_manifest.json',{'run_id':stage.upper(),'label':'SOURCE','files':list(required.values())})
+        gate['source_backup']=write(root.parent/'source_backup.json',{'run_id':stage.upper(),'label':'SOURCE','manifest':manifest,
+            'manifest_sha256':manifest['sha256'],'members_verified':len(required),'separate_mac_disk':True,
+            'F_FULLFSYNC':True,'independent_member_readback':True})
+    path.write_text(json.dumps(policy));return policy,gate,plan,write
+
+
+@pytest.mark.parametrize('preflight,backup',[(False,False),(True,False),(True,True)])
+def test_published_technical_main_reports_only_completed_prerequisites(fixture,monkeypatch,preflight,backup):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy,gate,_,_=_technical_published_fixture(fixture,preflight=preflight,backup=backup)
+    monkeypatch.setattr(reader,'_current_processes',lambda _:[])
+    monkeypatch.setattr(reader,'next_run_readiness',lambda _: {'decision':'BLOCKED','blocked_reasons':['legacy_entry_scope']})
+    out=current_status(fixture);observed=out['next_run']
+    assert observed['decision']=='PREPARED_CLOSED_NOT_ADMITTED' and observed['run_authority']is False
+    assert observed['training_started']is False and observed['plan']==gate['plan']
+    assert ('signed hardware preflight'not in observed['pending_before_launch'])is preflight
+    assert ('physical SOURCE backup'not in observed['pending_before_launch'])is backup
+    assert 'snapshot-first one-use admission by next agent'in observed['pending_before_launch']
+    assert out['qualification_review']['counts']=={'PASS':13,'FAIL':3,'UNKNOWN':4,'REVIEWING':0,'NOT_REVIEWED':0}
+
+
+@pytest.mark.parametrize('fault',['plan_sha','runtime','flag','claimed_root','snapshot','preflight_sha','preflight_claim','backup_missing_member'])
+def test_published_technical_main_rejects_stale_or_open_preparation(fixture,fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy,gate,plan,write=_technical_published_fixture(fixture)
+    root=Path(plan['output_root'])
+    if fault=='plan_sha':Path(gate['plan']['path']).write_text('{}')
+    elif fault=='runtime':
+        plan['metadata']['runtime']['source_commit']='0'*40;gate['plan']=write(Path(gate['plan']['path']),plan)
+    elif fault=='flag':policy['training_enabled']=True
+    elif fault=='claimed_root':write(root/'CLAIM.json',{'claimed':True})
+    elif fault=='snapshot':write(Path(gate['readiness']['path']).parent/(reader.TECHNICAL_MAIN_STAGE.upper()+'_ADMITTED_POLICY.json'),{})
+    elif fault=='preflight_sha':Path(gate['preflight']['path']).write_text('{}')
+    elif fault=='preflight_claim':
+        receipt=json.loads(Path(gate['preflight']['path']).read_text());receipt['preflight']['CLAIM_created']=True
+        gate['preflight']=write(Path(gate['preflight']['path']),receipt)
+    else:
+        receipt=json.loads(Path(gate['source_backup']['path']).read_text())
+        manifest=json.loads(Path(receipt['manifest']['path']).read_text());manifest['files']=manifest['files'][1:]
+        receipt['manifest']=write(Path(receipt['manifest']['path']),manifest)
+        receipt['manifest_sha256']=receipt['manifest']['sha256'];receipt['members_verified']=len(manifest['files'])
+        gate['source_backup']=write(Path(gate['source_backup']['path']),receipt)
+    with pytest.raises(ValueError):reader.prepared_technical_only_observation(fixture,policy)
+
+
+def _performance_policy_fixture(repo):
+    from scripts import collect_gx1_handover_readonly as reader
+    def binding(name,value):
+        path=repo/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value))
+        return {'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+    parent=binding('configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json',{'output_root':str(repo/'not-created-MAIN')})
+    protocol=binding('PROTOCOL.json',{'schema_version':'gx1_native_ta_performance_protocol_v1','stage':reader.PERFORMANCE_STAGE,'powers_w':[200,250],'baseline_restore_w':200,'parent_MAIN_plan':parent})
+    p={'current_work':{'active_stage':reader.PERFORMANCE_STAGE,'current_research_id':reader.PERFORMANCE_STAGE},reader.PERFORMANCE_STAGE:{'status':'SOURCE_PREPARATION_ONLY_NOT_ADMITTED','protocol':protocol,'parent_MAIN_plan':parent},reader.TECHNICAL_MAIN_STAGE:{'status':'SUPERSEDED_CLOSED_UNCLAIMED_FOR_PERFORMANCE','plan':parent,'remaining_invocations':0,'execution_authorized':False},'full_epoch_training_allowed':False,'full_val_allowed':False,'exit_training_and_evaluation_this_wave':False}
+    return p
+
+
+def test_current_performance_preparation_never_reports_MAIN_authority(fixture):
+    from scripts import collect_gx1_handover_readonly as reader
+    p=_performance_policy_fixture(fixture);out=reader.performance_qualification_observation(fixture,p)
+    assert out['decision']=='TECHNICAL_PERFORMANCE_QUALIFICATION_ONLY'and out['run_authority']is out['training_started']is False
+    assert [v['recorded_status']for v in out['trials']]==['NOT_PREPARED','NOT_PREPARED']
+
+
+@pytest.mark.parametrize('defect',['parent_exists','parent_open','full_epoch_open','wrong_protocol_hash'])
+def test_current_performance_observation_rejects_wrong_scope(fixture,defect):
+    from scripts import collect_gx1_handover_readonly as reader
+    p=_performance_policy_fixture(fixture)
+    if defect=='parent_exists':(fixture/'not-created-MAIN').mkdir()
+    elif defect=='parent_open':p[reader.TECHNICAL_MAIN_STAGE]['execution_authorized']=True
+    elif defect=='full_epoch_open':p['full_epoch_training_allowed']=True
+    else:p[reader.PERFORMANCE_STAGE]['protocol']['sha256']='0'*64
+    with pytest.raises(ValueError):reader.performance_qualification_observation(fixture,p)
+
+
+def test_actual_current_performance_observation_matches_bound_protocol():
+    repo = Path(__file__).resolve().parents[1]
+    policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
+    from scripts.collect_gx1_handover_readonly import PERFORMANCE_STAGE, performance_qualification_observation
+    policy['current_work'] = {**policy['current_work'], 'active_stage':PERFORMANCE_STAGE, 'current_research_id':PERFORMANCE_STAGE}
+    protocol = json.loads(Path(policy[PERFORMANCE_STAGE]['protocol']['path']).read_text())
+    expected = [protocol['trial_run_ids'][str(w)].lower() for w in (200, 250)]
+    observed = performance_qualification_observation(repo, policy)
+    assert [v['scope'] for v in observed['trials']] == expected
+    assert [v['plan'] for v in observed['trials'] if 'plan' in v] == [policy[n]['plan'] for n in expected if 'plan' in policy.get(n, {})]
+    assert observed['run_authority'] is False
+
+
+def _recovery_policy_fixture(repo):
+    from scripts import collect_gx1_handover_readonly as reader
+    def binding(name, value):
+        path=repo/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value))
+        return {'path':str(path), 'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+    roles={r:{'run_id':'NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_'+r.upper()+'_20261129_001', 'updates':n} for r,n in (('reference',2),('interrupted',1),('cold',1))}
+    design={'schema_version':'gx1_native_ta_main_recovery_source_design_v1', 'stage':reader.RECOVERY_STAGE, 'qualification_total_updates':4, 'qualification_roles':roles}
+    ref=binding('recovery_design.json',design)
+    p={'current_work':{'active_stage':reader.RECOVERY_STAGE,'current_research_id':reader.RECOVERY_STAGE}, reader.RECOVERY_STAGE:{'status':'SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION','source_design':ref}, 'full_epoch_training_allowed':False,'full_val_allowed':False,'exit_training_and_evaluation_this_wave':False}
+    return p, design, binding
+
+
+def test_recovery_display_has_no_MAIN_authority(fixture):
+    from scripts import collect_gx1_handover_readonly as reader
+    p,_,_=_recovery_policy_fixture(fixture)
+    out=reader.recovery_qualification_observation(fixture,p)
+    assert out['run_authority'] is out['full_MAIN_started'] is out['full_epoch_training_allowed'] is False
+    assert [v['role'] for v in out['trials']] == ['reference','interrupted','cold']
+    assert all(v['recorded_status']=='NOT_PREPARED' for v in out['trials'])
+
+
+@pytest.mark.parametrize('fault',['design_hash','full_epoch','selector','boolean_budget','wrong_plan'])
+def test_recovery_display_rejects_scope_drift(fixture,fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    p,design,binding=_recovery_policy_fixture(fixture)
+    if fault=='design_hash':p[reader.RECOVERY_STAGE]['source_design']['sha256']='0'*64
+    elif fault=='full_epoch':p['full_epoch_training_allowed']=True
+    elif fault=='selector':p['current_work']['active_stage']='other'
+    elif fault=='boolean_budget':
+        design['qualification_roles']['cold']['updates']=True
+        p[reader.RECOVERY_STAGE]['source_design']=binding('recovery_design.json',design)
+    else:
+        name=design['qualification_roles']['cold']['run_id']
+        p[name.lower()]={'plan':binding('configs/research/'+name+'.json',{'run_id':name,'stage':name.lower(),'output_root':'wrong','limits':{'optimizer_steps':1}})}
+    with pytest.raises(ValueError):reader.recovery_qualification_observation(fixture,p)
+
+
+def test_actual_current_recovery_observation_matches_bound_design():
+    from scripts import collect_gx1_handover_readonly as reader
+    repo=Path(__file__).resolve().parents[1];p=json.loads((repo/'NEXT_RUN_POLICY.json').read_text())
+    out=reader.recovery_qualification_observation(repo,p)
+    design=json.loads(Path(p[reader.RECOVERY_STAGE]['source_design']['path']).read_text())
+    assert out['source_design']==p[reader.RECOVERY_STAGE]['source_design']
+    assert [x['scope'] for x in out['trials']]==[design['qualification_roles'][r]['run_id'].lower() for r in ('reference','interrupted','cold')]
+    assert out['run_authority'] is False

@@ -8,11 +8,53 @@ Regel-SHA `78243d84403f94f4d00aac3cb674387a08ca529444cb8439086768d21b77dc89`.
 `NEXT_RUN_POLICY.json` er eneste arbeidsstatus. Originale terminaler, kvitteringer
 og faktiske prosesser overstyrer prosa. Historikk finnes i Git.
 
-**READY_CLOSED_FOR_NEXT_AGENT_FULL_TRAINING.** Klargjøringen er ferdig; stor
-trening er ikke startet. Alle seks globale treningsflagg er false. MAIN har ingen
-plan, ROOT, CLAIM eller snapshot; kildegaten er lukket/rem0. Neste agent eier den
-avtalte fulltreningen etter fersk runtime-/preflight-/SOURCE-kontroll og eksakt
-engangsadmisjon. Ingen ny generell tillatelsessamtale trengs for denne bestillingen.
+**CURRENT_TA_INTERRUPTION_AND_PHYSICAL_REBOOT_RECOVERY_QUALIFIED — ALLE 6 FLAGG LUKKET.**
+Kvalifisert gjenopptak er nå gjennomført for dagens rene tekniske modell.
+Eksisterende checkpoint-/AdamW-/RNG-motor er gjenbrukt. Den konkrete mangelen
+var dagens kanoniske FULL_RESUME-vakt og profilbinding, nå rettet uten endret
+modell-, taps-, optimizer-, normaliserings- eller targetmatematikk.
+
+Faktisk kontroll: REFERENCE kjørte MAIN-batch 0→1; INTERRUPTED kjørte batch 0,
+skrev varig C1 og ble avsluttet med faktisk SIGTERM. Original FAILED_CONSUMED-
+terminal er bevart. Etter fysisk Windows- og WSL-omstart restaurerte COLD C1 og
+kjørte bare neste batch 1. Alle ti tilstandshasher, inkludert AdamW, RNG og cursor,
+matchet uavbrutt referanse C2 bit for bit. Totalt 4 updates, 3 modeller, 1 restore,
+0 evaluering. Ingen MAIN-epoch eller TEST/VAL/GC/M1/Entry/Exit/handel ble kjørt.
+
+Autoritativt bevis: `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json`,
+SHA `e605c6d997337335d2d5f4d8c9fb5bb78e44a4fb2d50027cf2a8cde06e34d797`.
+Status `PASS_CURRENT_TA_MAIN_RECOVERY`; kildekvalifisering dekker 145 eiere og
+151 fokuserte tester. Alle tre roller har separate SOURCE-/FINAL-sikkerhetskopier
+på Mac-disken. Teknisk prøvevekter er aldri MAIN-initialisering. En gammel
+beskrivende restoreproof-etikett er forklart i ROLE_LABEL_ANNOTATION; originalen
+bevares, og den kan ikke åpne noen kjøreport. Tidlig COLD-maskinvareavvisning
+skjedde uten ROOT/CLAIM/modellkall; ubrukt admisjon og senere bestått kjøring er
+bundet separat i beviset.
+
+WSL-/tmp ble tømt ved omstart. Operatørhjelpere og originale testkvitteringer er
+nå også bevart med eksakte hasher i samme bevisrots `PERSISTENT_OPERATOR_CONTEXT/`.
+Etter ny boot: kjør `python3 /home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/PERSISTENT_OPERATOR_CONTEXT/restore_context.py`
+før bruk av de bevarte operatørhjelperne. Den sporede FULL_RESUME-modulen har
+ingen avhengighet til disse /tmp-hjelperne. Manglende filer gjenskapes bare fra
+autentiserte kopier; avvik skal stoppe, aldri skjules med ny kildekvalifisering.
+
+Tidsavklaringen: 21.11 ble en annen profil, full_xau_ta_mtf_entry_research_v1,
+faktisk kjørt én hel 354550-raders/3694-updates-epoch på 5664,22 s (1t34m24s),
+COMPLETE/exit0. Terminal: `/home/andre2/GX1_RUNS/NATIVE_FUTURE_STATE_ONE_EPOCH_20261121_001/TERMINAL.json`.
+Den er en annen modell enn dagens rene TA335a1117. Dagens 250W004-anslag 7042,23 s
+(1t57m22s) gjelder hele lagrede TRAIN 2021–2025, men er ekstrapolert fra
+9 updates/7 eval per arm, ikke målt med en hel kjøring. Ingen garanti om maks 2t
+eller målt 12t→2t-fullfit for dagens profil.
+
+250 W er brukerens treningstak; normal idle er 200 W, og alle vakter er bevart.
+Recovery-prøven gikk innen taket med fysisk 200 W. Original maskinvarehelper,
+konfigurasjon og normaloppgave er tilbake; CPU-boostoppsettet er uendret.
+Ingen automatisk restarttimer er aktiv. Omstart skjer bare ved sikret checkpoint
+og helt avsluttede jobber etter kontroll av andre prosjektlåser/vertens arbeid.
+Original MAIN27984741 er fortsatt SUPERSEDED, uendret og uten ROOT/CLAIM. Ny MAIN,
+eller gjenopptak av dens ekte checkpoint, krever fersk eksakt plan, runtime-,
+kilde- og engangsadmisjon. Gjenopptaksruten er kvalifisert på et faktisk prefiks;
+en lang MAIN-historikk, ny full-epoch-tid, generalisering og edge er ikke bevist.
 
 Start med branch/log, `bash scripts/gx1_handover.sh --check` og dette dokumentet
 samt aktive policyfelt. Scriptets store observasjonsutskrift kan sendes til `/tmp`.
@@ -46,6 +88,57 @@ felt, samt fem TF-sekvenser à256 felt. Alle354550 TRAIN-rader/issue-/kildeakser
 bevart; ingen helrad-dropping eller NaN-fylling skjuler utsatte felt. Fersk
 normalisering bruker samme fulle TRAIN-fitpopulasjon2021–2025. Target, prior,
 sannhetsmasker og fullklokke er gjenbrukt uendret. Modellkontrakt `335a1117…`.
+
+## Prosjektgjennomgang og treningsoptimalisering
+
+Hele repoet er inventert:2455filer etter ny regresjonstest.1545opprinnelige
+Python-filer AST-/kompilert,821JSON strict-parset for duplikatnøkler/nonfinite,
+9shellskript og9PowerShell-filer syntakskontrollert. Endrede/nye kilder har
+fersk syntakskontroll; øvrige kildehasher gjenbruker uendrede resultater.
+Alle interne Markdown-lenker finnes. Alle711kilde-/script-/hookstier er
+fordelt og eksplisitt dekket i agentinventarene;54filer har navngitt manuell
+funksjons-/grensegjennomgang. Dette er ikke manuell revisjon av enhver
+historisk funksjon eller atferdstesting av hele den beholdte testsuiten.
+
+To konkrete feil utenfor MAINs137fryste kilder er rettet:
+
+- `backfill_xauusd_m5_from_oanda.py`: begge feilstier bevarer nå staging uten
+  observer; direkte sletting uten retention-eier er fjernet.143tester bestod.
+- `qualify_market_state_ta_integrated_preflight_v1.py`: forbrukt historisk CLI
+  manglet eksakt engangsport og er nå eksplisitt sperret før modell-/kildeimport,
+  ROOT/CLAIM/payload. Tre regresjonstester bestod;18søsterruter har egne porter.
+
+De to rutene er parkert og er ikke dagens MAIN-avhengigheter. Ingen prosjekt-
+eller DATA/RUNS-filer er slettet. README/SYSTEM_MAP/DATA_CONTRACT/LEARNING_GATE,
+FEATURE_AUDIT og den daterte effektivitetsrapporten skiller nå aktiv teknisk
+profil/tilstandsprognose fra historisk Entry/makro/B64/TRAIN+VAL-evidens.
+Alle75normaliseringsaliaser og femTFs256felt er avstemt mot faktiske bundne
+metadata;354550kontekst-/354645lokale fit-rader stemmer. Ingen ny aktiv
+mål-/maske-/normaliserings-/gradient-/optimizer-/RNG-feil er påvist.
+
+21Ruffvarsler er kildevurdert:11utsatte typeannotasjoner,2soft-keyword-parser-
+feil i Ruff og8kontrollflyt-/closure-falske positiver; ingen bevist udefinert
+runtimevariabel.11direkte avhengighetspinner matcher installert miljø; pipcheck
+bestod.188uendrede collectortester fra klargjøringen er gjenbrukt, ikke kjørt
+på nytt.146berørte tester i denne revisjonen bestod.
+
+Eksisterende kvalifisert optimalisering beholdes: ferdig cache/target/norm/prior/
+egen INITIAL, engangsarkivlasting, basisarray-gather, B96/siste22 og B256/grouped
+FINAL-EVAL. Ingen nye modeller/fits, presisjonskutt, feature-/TF-fjerning eller
+vaktendring. Ingen ny speedup eller isolert flaskehals er målt. INITIAL002s
+1038,93s er bare1385eval-forwards, ikke fulltreningstid;12000/11970s er hardstopp,
+ikke ETA. Et ubrukt pooled-projeksjonsresultat er kun en umålt profilkandidat.
+
+Samlet rapport og inventar:
+`/home/andre2/GX1_RUNS/GX1_WHOLE_PROJECT_AUDIT_20261129_001/REPORT.json`,
+SHA `fba246af…`; FINAL_FILE_INVENTORY og FINAL_CANONICAL_PREFLIGHT samme sted.
+Rapport/kilder/bevis er fysisk sikret på separat Mac i
+`/Users/andrekildalbakke/GX1_BACKUP/GX1_WHOLE_PROJECT_AUDIT_20261129_001`:44medlemmer,
+F_FULLFSYNC og full uavhengig readback. PHYSICAL_BACKUP_RECEIPT samme E binder
+arkiv-SHA `e4b97aee…`. Ingen rådata eller vekter kopiert.
+Fersk ekte kanonisk preflight i revisjonen bestod outer-exit0/signert hardware,
+0modeller/optimizere/payloaddekoding/CUDA/CLAIM. MAIN-plan27984741, HEADfe5b507f
+og alle137kildehasher er uendret; alle seks flagg false, rem0, ingen MAIN-root.
 
 ## Faktisk fullført og kvalifisert
 
@@ -106,65 +199,86 @@ hele den gamle kvalifiseringsoversikten og dens åpne vitenskapelige punkter beh
 etter NN-bevisene; begge ligger utenfor de137 modellkildene. Junit-beviset er
 `V3_M5_TECHNICAL_ONLY_HANDOVER_COLLECTOR_TESTS_20261129_001.xml` i E.
 
-## Neste agent: full trening
+## Klar MAIN-plan og neste kjøreagent
 
-MAIN-navn `NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001`.
-Eksisterende eier gjenbrukes:
-`gx1.audit.native_future_state_m5_side_mean_full_run_v1`, flagg
-`--v3-m5-technical-only-full-train-plan-sha256`.
+MAIN `NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001` er nå faktisk publisert:
+`configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json`,
+SHA `27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6`.
+Plan og fersk runtime binder HEAD `fe5b507f881fc46dd1a4ffb8202d84fb8f956447`,
+Windows-boot4 og WSL-boot `5e297a5c-dffd-4219-9c59-a944fe992542`.
+**Ikke kjør prepare på nytt eller commit/endre HEAD før planen er konsumert.**
+Dokument-/policy- og statusobserverendringer ligger utenfor de137 fryste kildene;
+alle137 er fysisk hashkontrollert og uendret. Arbeidstreet bevares for denne planen.
 
-Avtalt oppsett: én passering av alle354550 TRAIN-rader,3694 B96-oppdateringer,
-siste22, uten shuffle/drop. Deretter1385 FINAL-EVAL B256-forwards, siste246.
-Totalt5079 forwards og17 varige checkpoints, inkludert PRE_EVAL3694 og FINAL3694.
-Ingen ny tapsfunksjon, hyperparameter, prior-fit, normalisering-fit eller utvalg.
-Start med fersk fabrikk som matcher egen INITIAL002, aldri REF/COLD-vektene.
+Omfanget er alle354550 kvalifiserte lagrede TRAIN-rader i2021–2025, cutoff
+2026-01-01; det er ikke hele råarkivet fra2009 eller en komplett markedskalender.
+Én passering,3694 B96-oppdateringer, siste22, uten shuffle/drop. Deretter1385
+FINAL-EVAL B256-forwards, siste246. Totalt5079 forwards og17 checkpoints med
+PRE_EVAL3694/FINAL3694. Ingen CONTROL/VAL/TEST, refit, ny hyperparameter eller
+automatisk ekstra epoke. Start fra fersk fabrikk som matcher egen INITIAL002;
+REF/COLD-vekter er aldri MAIN-initialisator.
 
-Kanonisk MAIN-plan skal bygges **av neste agent** med fersk nåværende HEAD/runtime.
-Ingen gammel observed_utc/runtime kopieres inn som ny. Etter planbygging:
-kanonisk signert host-/hardware-preflight, verifisert separat fysisk SOURCE-backup,
-eksakt snapshot-først-engangsadmisjon, deretter én capped launch med20G/512M.
-Alle eksisterende vakter beholdes.12000s ytre/11970s indre tak er en stoppgrense,
-ikke et løfte om fullføringstid. Stabil kjøring kontrolleres ca.hvert15.–30.minutt.
+Faktisk kanonisk preflight002 bestod med outer-exit0 og akseptert hardwareguard.
+Den rapporterte0 modeller/optimizere/payload-dekodinger, CUDA_initialized=false
+og CLAIM_created=false. Kvittering i E:
+`V3_M5_TECHNICAL_ONLY_FULL_TRAIN_PREFLIGHT_20261129_001.json`, SHA `ca206718…`.
+Første forsøk001 stoppet med exit75 før modell på utilgjengelig signert telemetri.
+Originale launch-/guardlogger er bevart. Direkte signert forespørsel og neste
+kanoniske preflight bestod; ingen tjeneste, kilde eller vakt ble endret. Årsaken
+til den første transportfeilen er ikke fastslått.
 
-Gjenbruk ferdige cache/normalisering/target/prior/INITIAL/mekanikk og beståtte
-kontroller. Ingen relansering av forbrukte eller avbrutte engangsplaner. Ved reelt
-avvik: bevar originalterminal/CLAIM/checkpoints, lukk porter og rett minste årsak.
+SOURCE er fysisk verifisert på separat Mac:192 medlemmer/4 810 377 bytes,
+F_FULLFSYNC og uavhengig full medlemsreadback. Mappe:
+`/Users/andrekildalbakke/GX1_BACKUP/V3_M5_TECHNICAL_ONLY_MAIN_OPS_20261129_001_SOURCE`.
+Kvittering i E `V3_M5_TECHNICAL_ONLY_FULL_TRAIN_SOURCE_BACKUP_20261129_001.json`,
+SHA `8b87460e…`; arkiv-SHA `14497505…`. Kilder, plan, nødvendig metadata,
+faktiske preflightlogger og statusobserver/testbevis er inkludert. Ingen rådata
+eller treningsvekter ble kopiert. SOURCE inneholder dokument-/policysnapshot
+fra før selve backupkvitteringen ble registrert; alle gatekrevde bindinger bestod.
 
-## Konkrete driftsverktøy for neste agent
+Statusobserveren forstod først bare tilstanden før MAIN-plan. Minste rettelse
+lar den kontrollere faktisk lukket plan/preflight/SOURCE uten launchautoritet;
+alle gamle vitenskapelige statusverdier er bevart. Hele collector-testfilen
+bestod188/188 under capped audit4G/512M; AST og diff --check bestod.
+JUnit `/tmp/gx1_technical_published_collector_20261129_003.xml` ligger også i SOURCE.
+En foreldet aktiv-statusassertion fra20.11 ble rettet til nåværende TA-scope;
+historiske rebuild-/repairkontroller er bevart.
 
-ROOT-operatorhjelpere er kun AST-kontrollert og lest; ingen MAIN-handling er
-utført med dem. Modelleiervakter, kildebevis og faktisk lukket MAIN-metadata er
-kvalifisert separat som beskrevet ovenfor. Neste agent bruker fersk liveplan og
-kanonisk preflight før admisjon; hjelperne er ikke selv launchautoritet.
+Den generelle source_identity-visningen viser BLOCK_DIRTY_WORKTREE fordi den
+nye planen, policy, dokumentrettelser, statusobserver og de to parkerte
+feilstirettelsene er ukommittert.
+Dette omgås eller omskrives ikke. MAINs eksakte HEAD-/137-kilde-/input-/
+preflight-/SOURCE-gater er separat kontrollert og bestått; de krever samme HEAD,
+ikke et generelt rent arbeidstre. Commit/push utsettes til planen er konsumert,
+slik at fryst source_commit ikke blir ugyldig. Før admisjon må faktisk idle
+runtime/boot/hardware kontrolleres på nytt; ingen admisjon eller trening her.
 
-WSL: `/tmp/gx1_technical_only_main_ops_controller_20261129_001.py` har handlingene
-`prepare`, `preflightreceipt --launch-log LOG --outer-exit-code 0`, `admit` og
-`close --launch-log LOG --outer-exit-code CODE`. Registrer faktisk observert
-outer-exit, aldri gjettet0. Kjør handlingene gjennom capped audit4G/512M.
-
-Første konkrete steg etter overtakelseskontrollen:
+WSL-operatørhjelper `/tmp/gx1_technical_only_main_ops_controller_20261129_001.py`
+har prepare/preflightreceipt/admit/close. prepare og preflightreceipt er allerede
+utført; disse gjentas ikke. Før launch: kontroller branch/log, handover og policy;
+kontroller fersk idle runtime/boot/hardware via eksakt kanonisk kommando med
+`--preflight` og en ny loggsti. Ikke overskriv tidligere logger/kvitteringer.
+Ved endret HEAD/boot/kilde eller reelt avvik: stopp og bevar planen; ikke omskriv
+immutabel plan eller omgå gaten.
 
 ```bash
-PYTHONPATH=. bash scripts/gx1_capped_run.sh --class audit --mem 4G --swap 512M -- .venv/bin/python /tmp/gx1_technical_only_main_ops_controller_20261129_001.py prepare
+PYTHONPATH=. bash scripts/gx1_capped_run.sh --class trainer --mem 20G --swap 512M -- /home/andre2/src/GX1_CURRENT/.venv/bin/python -m gx1.audit.native_future_state_m5_side_mean_full_run_v1 --v3-m5-technical-only-full-train-plan-sha256 27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6 --preflight
 ```
 
-Ta plan-SHA fra resultatet. Kjør deretter den eksisterende MAIN-modulen med
-kanonisk trainer20G/512M og eksakt flagg/SHA først med `--preflight`. Registrer
-preflight før SOURCE-pakking. `/tmp/gx1_technical_only_main_ops_pack_20261129_001.py`
-kjøres i samme capped audit-ramme med `SOURCE` eller `FINAL`.
+Etter fersk godkjent livekontroll og verifisert SOURCE: kjør controllerens `admit`
+i capped audit4G/512M. Den lager eksakt admisjonssnapshot før policy åpner bare
+fire MAIN-flagg; VAL/Exit forblir false. Deretter samme kanoniske kommando/SHA
+uten `--preflight`, én gang. Denne klargjøringen utfører verken admit eller launch.
+12000s ytre/11970s indre tak er en stoppgrense, ikke målt fullføringstid. Stabil
+langkjøring kontrolleres omtrent hvert15.–30.minutt.
 
-På Mac kjøres `/tmp/gx1_technical_only_main_ops_backup_20261129_001.py SOURCE|FINAL`,
-deretter `/tmp/gx1_technical_only_main_ops_record_backup_20261129_001.py SOURCE|FINAL`.
-Når SOURCE er fysisk verifisert og registrert, bruker neste agent `admit`, så
-samme kanoniske MAIN-kommando/SHA uten `--preflight`. Bare fire MAIN-flagg åpnes;
-VAL-/Exit-flagg forblir false. Etter ekte terminal og prosessavslutning: `close`,
-faktisk resultatvurdering og fysisk FINAL. Ingen automatisk ekstra epoke/refit.
-
-Ni eksakte små støtte-/operatorskript er dessuten varig kopiert til
-`/Users/andrekildalbakke/GX1_BACKUP/TECHNICAL_ONLY_NEXT_AGENT_OPS_20261129_001`.
-Manifest `595b61ae…`, kvittering `a0f45d28…`; F_FULLFSYNC, AST og uavhengig
-fil-readback bestod. Manifestet angir opprinnelig vert og sti for gjenoppretting
-hvis `/tmp` er tømt. Ingen modellvekter, rådata eller evidenspayload inngår.
+Etter ekte terminal og prosessavslutning: controller `close --launch-log LOG
+--outer-exit-code CODE` med faktisk observert kode, resultatvurdering og fysisk
+FINAL via eksisterende pack/backup/record-hjelpere. Alle eksisterende vakter,
+originalkvitteringer og checkpoints beholdes; ingen automatisk relansering.
+De ni opprinnelige operatorskriptene finnes varig i
+`/Users/andrekildalbakke/GX1_BACKUP/TECHNICAL_ONLY_NEXT_AGENT_OPS_20261129_001`;
+MAIN-SOURCE inkluderer også aktuell packhjelper, statusobserver og fokuserte tester.
 
 ## Aktive bevis og grenser
 
@@ -172,7 +286,7 @@ Bevisbase E:
 `/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001`.
 Aktiv prep-policy `native_v3_m5_technical_only_preparation_20261129_001` binder
 alle faktiske refs. MAIN-policy `native_v3_m5_technical_only_full_train_20261129_001`
-binder lukket design/kildekvalifisering og beredskap; ingen launchadmisjon er gitt.
+binder faktisk lukket plan, preflight og SOURCE-beredskap; ingen launchadmisjon er gitt.
 
 - Readiness: `V3_M5_TECHNICAL_ONLY_FULL_TRAIN_CLOSED_READINESS_20261129_001.json`,
   `2f650ddf…`, READY_CLOSED_FOR_NEXT_AGENT_FULL_TRAINING.
@@ -182,7 +296,7 @@ binder lukket design/kildekvalifisering og beredskap; ingen launchadmisjon er gi
 - Ny V3-spec i `configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_COMPARISON_SPEC_20261129_001.json`,
   filhash `e57aeedb…`. Hele eksakte SHAer står i policy/immutabelt bevis.
 
-Full fit, dens kjøretid, senere generalisering, indikatorers prediktive nytte og
+Full fit, dens fullføringstid, senere generalisering, indikatorers prediktive nytte og
 økonomisk Edge er fortsatt ubevist. De tre tekniske oppdateringene er mekanikk,
 ikke en kandidat eller full epoke. Makro-known-by-use forblir UNKNOWN utenfor
 aktiv profil. Juni2026 er gjenbrukt utviklings-VAL; TEST fra juli2026 er forseglet.

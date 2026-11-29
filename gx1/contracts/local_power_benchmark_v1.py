@@ -110,6 +110,9 @@ def validate_scope(
     value, *, now_utc, expected_source_commit, expected_recipe_sha256,
     expected_baseline_report_sha256,
 ):
+    if isinstance(value,dict)and value.get('scope_kind')==NATIVE_TA_KIND:
+        return validate_native_ta_scope(value,now_utc=now_utc,
+            expected_source_commit=expected_source_commit,expected_plan_sha256=expected_recipe_sha256)
     if not isinstance(value, dict):
         raise ValueError("Power scope must be an object")
     kind = value.get("scope_kind")
@@ -198,6 +201,119 @@ RECEIPT_KEYS = frozenset(('schema_version','scope_id','operator_action_id','scop
 MAX_RECEIPT_AGE_SECONDS = 15.0
 
 
+# The current native TA timing experiment is separate from the retained 160 W
+# smoke/candidate contract. The receipt's historical recipe_sha256 key carries
+# the exact timing-plan digest; the typed scope also names that plan explicitly.
+NATIVE_TA_KIND = 'native_ta_timing'
+NATIVE_TA_SCHEMA = 'gx1_native_ta_power_scope_v1'
+NATIVE_TA_FLAG = '--v3-m5-technical-only-performance-plan-sha256'
+NATIVE_TA_MODULE = 'gx1.audit.measure_native_future_state_throughput_v1'
+NATIVE_TA_PROTOCOL = {
+    'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PROTOCOL.json',
+    'sha256': '049146f8bb16ac0d765643b47145d11ae65ff3a610f08be4546e958af68e4f07',
+}
+NATIVE_TA_RUNS = {power:'NATIVE_V3_M5_TECHNICAL_ONLY_PERF_%dW_20261129_004'%power
+                  for power in (200,250)}
+NATIVE_TA_PARENT = {
+    'path':'/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json',
+    'sha256':'27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6',
+}
+NATIVE_TA_AUTHORITY = {'short_power_comparison':True,'candidate_continuation':False,
+    'test_access':False,'promotion':False,'permanent_power_change':False}
+
+
+def native_ta_scope_fixed(power_w):
+    if type(power_w)is not int or power_w not in NATIVE_TA_RUNS:
+        raise ValueError('Native TA timing permits only 200 or 250 W')
+    return {'schema_version':NATIVE_TA_SCHEMA,'scope_kind':NATIVE_TA_KIND,
+        'gpu_uuid':GPU_UUID,'baseline_power_limit_w':200,
+        'target_power_limit_w':power_w,'draw_stop_w':250,'core_stop_c':75,
+        'memory_junction_stop_c':80,'vram_stop_mib':12288,
+        'train_batch_rows':96,'eval_batch_rows':256,'optimizer_updates':9,
+        'model_forwards':16,'checkpoint_samples':17,'outer_seconds':1800,
+        'inner_seconds':1770,'baseline_restore_required':True,
+        'authority':deepcopy(NATIVE_TA_AUTHORITY),'protocol':deepcopy(NATIVE_TA_PROTOCOL),
+        'run_id':NATIVE_TA_RUNS[power_w]}
+
+
+def validate_native_ta_scope(value, *, now_utc, expected_source_commit,
+                             expected_plan_sha256):
+    if type(value)is not dict:
+        raise ValueError('Native TA power scope must be an object')
+    fixed=native_ta_scope_fixed(value.get('target_power_limit_w'))
+    variable={'scope_id','operator_action_id','created_utc','expires_utc',
+              'source_commit','recipe_sha256','plan'}
+    if set(value)!=set(fixed)|variable:
+        raise ValueError('Native TA power scope fields differ')
+    for key,expected in fixed.items():
+        if type(value[key])is not type(expected)or value[key]!=expected:
+            raise ValueError('Native TA power fixed field differs: '+key)
+    if set(value['authority'])!=set(NATIVE_TA_AUTHORITY)or any(
+            type(value['authority'][k])is not bool for k in NATIVE_TA_AUTHORITY):
+        raise ValueError('Native TA power authority must use exact booleans')
+    for key in ('scope_id','operator_action_id'):
+        if type(value[key])is not str or not UUID_RE.fullmatch(value[key]):
+            raise ValueError('Native TA canonical operator/scope identity required')
+    if value['scope_id']==value['operator_action_id']:
+        raise ValueError('Native TA scope is not its operator action')
+    if _hex(value['source_commit'],40,'source commit')!=expected_source_commit:
+        raise ValueError('Native TA source commit differs')
+    if _hex(value['recipe_sha256'],64,'timing plan SHA')!=expected_plan_sha256:
+        raise ValueError('Native TA timing plan digest differs')
+    plan=value['plan'];expected_path='/home/andre2/src/GX1_CURRENT/configs/research/'+fixed['run_id']+'.json'
+    if type(plan)is not dict or set(plan)!={'path','sha256'}or plan!={
+            'path':expected_path,'sha256':expected_plan_sha256}:
+        raise ValueError('Native TA canonical timing plan binding required')
+    if not isinstance(now_utc,datetime)or now_utc.tzinfo is None or now_utc.utcoffset()!=timedelta(0):
+        raise ValueError('Verified current UTC time required')
+    created,expires=_utc(value['created_utc']),_utc(value['expires_utc'])
+    if not timedelta(0)<expires-created<=timedelta(seconds=1800)or created>now_utc+timedelta(seconds=2)or now_utc>=expires:
+        raise ValueError('Native TA power scope is future-dated, expired or too long')
+    return {'scope':deepcopy(value),'validation_only':True,'operator_action_verified':False,
+        'physical_power_changed':False,'source_and_recipe_content_verified':False,
+        'linux_guard_integrated':False,'windows_keeper_integrated':False,
+        'required_runtime_closure':'Durably close before exact current 200 W baseline restoration.'}
+
+
+def require_native_ta_plan_geometry(scope,plan):
+    power=scope['target_power_limit_w']
+    expected={'schema_version':'gx1_native_ta_performance_benchmark_v1',
+        'run_id':NATIVE_TA_RUNS[power],'stage':NATIVE_TA_RUNS[power].lower(),
+        'lane':'performance','power_w':power,'source_commit':scope['source_commit'],
+        'protocol':NATIVE_TA_PROTOCOL,'parent_MAIN_plan':NATIVE_TA_PARENT,
+        'output_root':'/home/andre2/GX1_RUNS/'+NATIVE_TA_RUNS[power]}
+    if type(plan)is not dict or any(type(plan.get(k))is not type(v)or plan[k]!=v for k,v in expected.items()):
+        raise ValueError('Native TA timing plan identity differs from its power scope')
+    execution=plan.get('execution',{})
+    for key,value in {'outer_seconds':1800,'internal_seconds':1770,
+            'GPU_power_limit_W':250,'GPU_draw_stop_W':250,'GPU_core_stop_C':75,
+            'GPU_memory_stop_C':80,'cuda_peak_reserved_bytes_max':12884901888,
+            'CPU_stop_C':80,'CPU_package_stop_W':125,
+            'host_min_available_bytes':8589934592,'host_min_commit_headroom_bytes':8589934592}.items():
+        if type(execution.get(key))is not int or execution[key]!=value:
+            raise ValueError('Native TA timing execution differs: '+key)
+
+
+def read_active_native_ta_benchmark(scope_path,scope_sha256,*,plan_path,plan_sha256,
+                                    now_utc,scope_root=WINDOWS_SCOPE_ROOT,
+                                    expected_keeper_pid=None):
+    value=read_active_benchmark(scope_path,scope_sha256,recipe_path=plan_path,
+        recipe_sha256=plan_sha256,now_utc=now_utc,scope_root=scope_root,
+        expected_keeper_pid=expected_keeper_pid)
+    if value[0]['scope_kind']!=NATIVE_TA_KIND or value[0]['plan']!={
+            'path':str(plan_path),'sha256':plan_sha256}:
+        raise ValueError('Native TA power scope does not bind the supplied timing plan')
+    return value
+
+
+def require_native_ta_command(command,*,scope,plan_path,plan_sha256,plan,repo):
+    expected=[str(Path(repo)/'.venv/bin/python'),'-m',NATIVE_TA_MODULE,NATIVE_TA_FLAG,plan_sha256]
+    if list(command)not in (expected,expected+['--preflight'])or scope['plan']!={
+            'path':str(plan_path),'sha256':plan_sha256}:
+        raise ValueError('Native TA power scope requires its exact canonical CLI/plan')
+    require_native_ta_plan_geometry(scope,plan)
+
+
 def _unique_object(items):
     result={}
     for key,value in items:
@@ -232,6 +348,8 @@ def _require_scope_path(scope_path, scope, *, scope_root=WINDOWS_SCOPE_ROOT):
 
 def require_benchmark_recipe_geometry(scope, recipe):
     """Match the power scope to the complete immutable training geometry."""
+    if scope['scope_kind']==NATIVE_TA_KIND:
+        return require_native_ta_plan_geometry(scope,recipe)
     kind = scope["scope_kind"]
     geometry = _SCOPE_KINDS[kind]
     if (
@@ -262,6 +380,9 @@ def require_benchmark_command(
 ):
     args = list(command)
     repo = Path(repo)
+    if scope['scope_kind']==NATIVE_TA_KIND:
+        return require_native_ta_command(args,scope=scope,plan_path=recipe_path,
+            plan_sha256=recipe_sha256,plan=recipe,repo=repo)
     if args[:3] != [
         str(repo / ".venv/bin/python"), "-m",
         "gx1.models.entry_v10.entry_v10_ctx_train_v3",
@@ -371,7 +492,7 @@ def read_active_benchmark(scope_path, scope_sha256, *, recipe_path, recipe_sha25
     recipe=_read_json(recipe_path,recipe_sha256)
     validate_scope(scope,now_utc=now_utc,expected_source_commit=recipe['source_commit'],
         expected_recipe_sha256=recipe_sha256,
-        expected_baseline_report_sha256=scope['baseline_reference_report_sha256'])
+        expected_baseline_report_sha256=scope.get('baseline_reference_report_sha256'))
     require_benchmark_recipe_geometry(scope,recipe)
     if (path.parent/'close.json').exists():raise ValueError('Operator scope is already closed')
     receipt=_read_json(path.parent/'receipt.json')
@@ -398,8 +519,30 @@ def read_active_benchmark(scope_path, scope_sha256, *, recipe_path, recipe_sha25
     return scope,recipe,receipt
 
 
-def require_clean_benchmark_source(repo, scope):
+def require_clean_benchmark_source(repo, scope, *, preflight=False):
     repo=Path(repo)
+    if scope['scope_kind']==NATIVE_TA_KIND:
+        # The canonical wrapper executes this owner with -I. Bootstrap only
+        # this resolved owner repository; ambient PYTHONPATH/CWD is not used.
+        import sys
+        trusted=Path(__file__).resolve().parents[2]
+        if repo!=trusted or trusted!=Path('/home/andre2/src/GX1_CURRENT'):
+            raise ValueError('Native TA power owner requires its exact canonical repository')
+        if str(trusted)not in sys.path:sys.path.insert(0,str(trusted))
+        import gx1
+        if Path(gx1.__file__).resolve()!=trusted/'gx1/__init__.py':
+            raise ValueError('Native TA package origin differs from the trusted owner repository')
+        from gx1.audit import measure_native_future_state_throughput_v1 as native
+        inspected=native.current_ta_performance_inspect(scope['plan']['sha256'],admitted=not preflight)
+        if (type(inspected)is not dict or inspected.get('plan')!=scope['plan']
+                or inspected.get('preflight')is not preflight):
+            raise ValueError('Native TA exact source/gate plan differs')
+        require_native_ta_plan_geometry(scope,inspected['plan_value'])
+        binding=inspected['power_scope']
+        _require_scope_path(binding['path'],scope)
+        if _read_json(binding['path'],binding['sha256'])!=scope:
+            raise ValueError('Native TA source gate binds a different power scope')
+        return
     head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
     if head!=scope['source_commit'] or subprocess.check_output(['git','status','--porcelain'],cwd=repo,text=True).strip():
         raise ValueError('Power benchmark requires its exact clean committed source')
@@ -413,7 +556,7 @@ def require_prepared_benchmark_scope(scope_path, scope_sha256, *, recipe_path,
     recipe = _read_json(recipe_path, recipe_sha256)
     validate_scope(scope, now_utc=now_utc, expected_source_commit=recipe['source_commit'],
         expected_recipe_sha256=recipe_sha256,
-        expected_baseline_report_sha256=scope['baseline_reference_report_sha256'])
+        expected_baseline_report_sha256=scope.get('baseline_reference_report_sha256'))
     require_benchmark_recipe_geometry(scope, recipe)
     return scope, recipe
 
@@ -426,7 +569,10 @@ def require_installed_benchmark_sources(recipe, *, install_root=WINDOWS_SCOPE_RO
     if not root.is_absolute() or root.is_symlink():
         raise ValueError('Canonical Windows installation root required')
     for key, filename in paths.items():
-        expected = recipe['source_bindings'][key]['sha256']
+        expected = (recipe['source_owners']['scripts/windows/'+
+            ('GX1-GpuPowerAndIdleGuard.ps1'if key=='windows_power_keeper'else'GX1-PowerBenchmarkScope.ps1')]
+            if recipe.get('schema_version')=='gx1_native_ta_performance_benchmark_v1'
+            else recipe['source_bindings'][key]['sha256'])
         path = root / filename
         if path.is_symlink() or not stat.S_ISREG(path.stat().st_mode) or path.stat().st_size > 1024**2:
             raise ValueError('Regular bounded installed Windows owner required')
@@ -465,9 +611,9 @@ def _require_guard_admission(repo, scope, scope_path, scope_sha256):
     expected = {
         'GX1_POWER_BENCHMARK_SCOPE_JSON': str(scope_path),
         'GX1_POWER_BENCHMARK_SCOPE_SHA256': scope_sha256,
-        'GX1_TRAINER_GPU_MAX_POWER_LIMIT_W': str(scope['target_power_limit_w']),
+        'GX1_TRAINER_GPU_MAX_POWER_LIMIT_W': str(250 if scope['scope_kind']==NATIVE_TA_KIND else scope['target_power_limit_w']),
         'GX1_TRAINER_GPU_MAX_POWER_DRAW_W': str(scope['draw_stop_w']),
-        'GX1_TRAINER_GPU_MAX_CORE_TEMP_C': '65',
+        'GX1_TRAINER_GPU_MAX_CORE_TEMP_C': str(scope['core_stop_c']),
         'GX1_TRAINER_GPU_MAX_MEMORY_TEMP_C': '80',
         'GX1_TRAINER_GPU_MAX_MEMORY_USED_MIB': '12288',
         'GX1_TRAINER_GPU_MONITOR_INTERVAL_SECONDS': '1',
@@ -542,12 +688,17 @@ def benchmark_cli(argv=None):
         path, digest = options.scope_json, options.scope_sha256
         now = datetime.now(timezone.utc)
         if options.action in ('inspect', 'claim'):
-            recipe_path, recipe_digest = _command_recipe(command)
+            declared=_read_json(path,digest)
+            if declared.get('scope_kind')==NATIVE_TA_KIND:
+                recipe_path,recipe_digest=Path(declared['plan']['path']),declared['plan']['sha256']
+            else:recipe_path, recipe_digest = _command_recipe(command)
             scope, recipe, receipt = read_active_benchmark(path, digest,
                 recipe_path=recipe_path, recipe_sha256=recipe_digest, now_utc=now)
             require_benchmark_command(command, scope=scope, recipe_path=recipe_path,
                 recipe_sha256=recipe_digest, recipe=recipe, repo=repo)
-            require_clean_benchmark_source(repo, scope)
+            if scope['scope_kind']==NATIVE_TA_KIND:
+                require_clean_benchmark_source(repo,scope,preflight=command[-1:]==['--preflight'])
+            else:require_clean_benchmark_source(repo, scope)
             require_installed_benchmark_sources(recipe)
             if options.action == 'claim':
                 identity = _require_guard_admission(repo, scope, path, digest)
@@ -556,7 +707,7 @@ def benchmark_cli(argv=None):
                     now_utc=datetime.now(timezone.utc), expected_keeper_pid=receipt['keeper_pid'])
                 # Calculate the deadline from a fresh clock after source checks.
                 remaining = (_utc(scope['expires_utc']) - datetime.now(timezone.utc)).total_seconds()
-                maximum = _SCOPE_KINDS[scope["scope_kind"]]["max_scope_seconds"]
+                maximum = 1800 if scope["scope_kind"]==NATIVE_TA_KIND else _SCOPE_KINDS[scope["scope_kind"]]["max_scope_seconds"]
                 if not 0 < remaining <= maximum:
                     raise ValueError('Scope expired while claiming')
                 claim = {'schema_version': 'gx1_power_benchmark_linux_claim_draft_v1',

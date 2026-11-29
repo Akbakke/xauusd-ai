@@ -906,7 +906,7 @@ def test_native_successor_rejects_overlap_rewrite_and_publishes_nothing(
 
     assert len(client.requests) == 1
     assert not child.exists()
-    assert not list(tmp_path.glob(".native_m5_child.staging.*"))
+    assert len(list(tmp_path.glob(".native_m5_child.staging.*"))) == 1
 
 
 def test_native_successor_descriptor_revalidates_parent_manifest_cas(
@@ -1088,7 +1088,7 @@ def test_native_successor_parent_change_before_publish_fails_closed(
         )
 
     assert not child.exists()
-    assert not list(tmp_path.glob(".native_m5_child.staging.*"))
+    assert len(list(tmp_path.glob(".native_m5_child.staging.*"))) == 1
 
 
 def test_native_successor_incomplete_refetch_publishes_nothing(
@@ -1121,7 +1121,7 @@ def test_native_successor_incomplete_refetch_publishes_nothing(
         )
 
     assert not child.exists()
-    assert not list(tmp_path.glob(".native_m5_child.staging.*"))
+    assert len(list(tmp_path.glob(".native_m5_child.staging.*"))) == 1
 
 
 def test_native_request_failure_publishes_nothing(
@@ -1142,7 +1142,13 @@ def test_native_request_failure_publishes_nothing(
         )
 
     assert not output.exists()
-    assert not list(tmp_path.glob(".native_m5.staging.*"))
+    retained_stage, = tmp_path.glob(".native_m5.staging.*")
+    # The failed publication is not an output, but its exact producer sources
+    # remain available to the retention/evidence owner rather than disappearing.
+    assert (retained_stage / "producer_source").is_dir()
+    assert len(list((retained_stage / "producer_source").rglob("*.py"))) == len(
+        tape_contract.CANONICAL_NATIVE_PRODUCER_SOURCE_FILES
+    )
 
 
 @pytest.mark.parametrize(
@@ -1195,7 +1201,7 @@ def test_native_mixed_complete_response_fails_before_publication(
         )
 
     assert not output.exists()
-    assert not list(tmp_path.glob(".native_m5_mixed_completion.staging.*"))
+    assert len(list(tmp_path.glob(".native_m5_mixed_completion.staging.*"))) == 1
 
 
 def test_native_validator_requires_zero_incomplete_candles(

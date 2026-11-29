@@ -42,6 +42,11 @@ def require_admission(scope,plan,binding):
 
 
 def bind_engine(scope,plan,binding,live):
+    # BEGIN GX1 CURRENT TA RECOVERY ENGINE 20261129 QUAL_BIND
+    if scope in('ta_recovery_reference','ta_recovery_interrupted','ta_recovery_cold'):
+        from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as resume
+        return resume.bind_qualification_engine(scope,plan,binding,live)
+    # END GX1 CURRENT TA RECOVERY ENGINE 20261129 QUAL_BIND
     if scope=='main_resume':return bind_resume_engine(plan,binding,live)
     if type(plan)is dict and plan.get('input_scope')=='native_XAU_technical_only':return bind_technical_engine(scope,plan,binding,live)
     policy_ref=require_admission(scope,plan,binding);design=read(DESIGN);parent_ref=design['basis']['full_INITIAL_plan'];parent=read(parent_ref)
@@ -89,8 +94,17 @@ def step(*,model,optimizer,packet,plan,counts,logical_index,full_batch_index,sta
 def checkpoint(*,model,optimizer,make_checkpoint,cursor,name,root,counts,binding,state):
     need(state['actual_full_clock_validated']is True and Path(root)==state['root']and binding==state['binding']and type(cursor)is int and cursor==len(state['steps']),'M5_FULL_CHECKPOINT_SCOPE')
     allowed=({'INITIAL.pt':0,'PRE_EVAL3694.pt':3694,'FINAL3694.pt':3694,**{'UPDATE%06d.pt'%i:i for i in range(256,3694,256)}}if state['lane']in('main','main_resume')else{'POST_TAIL002.pt':2})
+    # BEGIN GX1 CURRENT TA RECOVERY ENGINE 20261129 QUAL_CP
+    if state.get('qualification_only')is True:
+        allowed={'REPLAYED_CURSOR002.pt':2}if state.get('qualification_restore')is True else{'INITIAL.pt':0,'CURSOR001.pt':1,'CURSOR002.pt':2}
+    # END GX1 CURRENT TA RECOVERY ENGINE 20261129 QUAL_CP
     need(allowed.get(name)==cursor and all(read(r)['checkpoint']['path']!=str(Path(root)/name)for r in state['checkpoint_receipts']),'M5_FULL_FIXED_CHECKPOINT_NAMES')
     require_fresh(model,optimizer,state);state['make_checkpoint']=make_checkpoint;before=train.checkpoint_proof(make_checkpoint(cursor));outside_before=outside_state(model);require_outside(state['fresh'],outside_before);receipt=None;error=None
+    # BEGIN GX1 CURRENT TA RECOVERY ENGINE 20261129 QUAL_NEXT_PROOF
+    if state.get('qualification_restore')is True:
+        need(cursor==2 and before==read(state['plan']['inputs']['reference_cursor2_receipt'])['proof'],
+            'TA_RECOVERY_COLD_AFTER_STEP_ALL10_BEFORE_IO')
+    # END GX1 CURRENT TA RECOVERY ENGINE 20261129 QUAL_NEXT_PROOF
     try:receipt=o.development_checkpoint(root,name,make_checkpoint(cursor),counts,binding)
     except BaseException as exc:error=exc
     after=train.checkpoint_proof(make_checkpoint(cursor));outside_after=outside_state(model);checks={'full10_before_after_IO':before==after,'outside_before_after_IO':outside_before==outside_after,'grad_none':outside_after['grad_none']};proof={'checkpoint_name':name,'cursor':cursor,'before':before,'after':after,'outside_before':outside_before,'outside_after':outside_after,'checks':checks,'receipt':receipt,'error':None if error is None else type(error).__name__+':'+str(error)}
@@ -126,7 +140,7 @@ def score_final(*,model,optimizer,context,plan,root,counts,make_checkpoint,curso
 def finish(*,model,optimizer,counts,completed,error,state):
     """Durable partial-state evidence only; never restore model/optimizer/modes/RNG."""
     observations=None;final=None;proof=None;checks={'completed':completed is True,'no_error':error is None,'all_actual_full_clock_hashes_checked':state['actual_full_clock_validated']is True};observer=state.get('observer');reports=[]if observer is None else observer.reports
-    observations=o.development_publish(state['root'],'OBSERVATIONS.json',{'reports':reports,'pending_observation':observer is not None and observer._pending is not None,'logical_full_batch_indices':state['full_batch_indices'][state.get('starting_cursor',0):state.get('starting_cursor',0)+len(reports)],'new_diagnostic_forwards':0,'technical_only':state['lane']=='technical_tail'})
+    observations=o.development_publish(state['root'],'OBSERVATIONS.json',{'reports':reports,'pending_observation':observer is not None and observer._pending is not None,'logical_full_batch_indices':state['full_batch_indices'][state.get('starting_cursor',0):state.get('starting_cursor',0)+len(reports)],'new_diagnostic_forwards':0,'technical_only':state['lane']=='technical_tail'or state.get('qualification_only')is True})
     if model is not None:
         final=outside_state(model);fresh=state.get('fresh');checks.update({'outside_'+k:fresh is not None and fresh[k]==final[k]for k in final});checks['grad_none']=final['grad_none']
     maker=state.get('make_checkpoint')
@@ -134,7 +148,7 @@ def finish(*,model,optimizer,counts,completed,error,state):
     required=len(state['full_batch_indices']);new_required=required-state.get('starting_cursor',0);checks.update(exact_counts=counts==state['plan']['limits'],all_steps=len(state['steps'])==required and len(state['boundaries'])==len(reports)==new_required,all_step_checks=len(state['boundaries'])==new_required and all(all(b['outside_checks'].values())for b in state['boundaries']),all_checkpoint_IO_checks=len(state['checkpoint_proofs'])==state['plan']['limits']['checkpoint_writes']and all(all(read(r)['checks'].values())for r in state['checkpoint_proofs']))
     if state['lane']=='technical_tail':checks['actual_B22_tail_mechanics']=bool(state.get('tail_mechanics_checks'))and all(state['tail_mechanics_checks'].values())
     if state['lane']in('main','main_resume'):checks['full_EVAL_before_cleanup']=len(state['eval_checks'])==1385 and all(all(x.values())for x in state['eval_checks'])and state.get('eval_invariants',{}).get('before')==state.get('eval_invariants',{}).get('after')
-    state_ref=o.development_publish(state['root'],'STATE_INVARIANTS.json',{'status':'PASS'if all(checks.values())else'FAILED_CONSUMED','checks':checks,'fresh':state.get('fresh'),'final':final,'full_final_state_proof':proof,'checkpoint_IO_proofs':state['checkpoint_proofs'],'checkpoint_receipts':state['checkpoint_receipts'],'step_boundaries':state['boundaries'],'tail_mechanics_checks':state.get('tail_mechanics_checks'),'eval_invariants':state.get('eval_invariants'),'eval_failure':state.get('eval_failure'),'allocator_boundary':state.get('allocator_boundary'),'observations':observations,'counts':counts,'error':None if error is None else type(error).__name__+':'+str(error),'model_optimizer_modes_RNG_reloaded_as_cleanup':False,'technical_weights_never_MAIN_initializer':state['lane']=='technical_tail'})
+    state_ref=o.development_publish(state['root'],'STATE_INVARIANTS.json',{'status':'PASS'if all(checks.values())else'FAILED_CONSUMED','checks':checks,'fresh':state.get('fresh'),'final':final,'full_final_state_proof':proof,'checkpoint_IO_proofs':state['checkpoint_proofs'],'checkpoint_receipts':state['checkpoint_receipts'],'step_boundaries':state['boundaries'],'tail_mechanics_checks':state.get('tail_mechanics_checks'),'eval_invariants':state.get('eval_invariants'),'eval_failure':state.get('eval_failure'),'allocator_boundary':state.get('allocator_boundary'),'observations':observations,'counts':counts,'error':None if error is None else type(error).__name__+':'+str(error),'model_optimizer_modes_RNG_reloaded_as_cleanup':False,'technical_weights_never_MAIN_initializer':state['lane']=='technical_tail'or state.get('qualification_only')is True})
     state.update(completed=all(checks.values()),state_invariants=state_ref,observations=observations)
     if state.get('report')is not None:state['report'].update(state_invariants=state_ref,observations=observations,full_final_state_proof=proof)
     if error is None:need(all(checks.values()),'M5_FULL_FINAL_STATE')
@@ -159,6 +173,11 @@ def resume_operation_limits(start):
 
 
 def require_checkpoint_metadata(original,original_binding,receipt):
+    # BEGIN GX1 CURRENT TA RECOVERY ENGINE 20261129 TA_CP_METADATA
+    if original.get('input_scope')=='native_XAU_technical_only':
+        from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as resume
+        return resume.require_current_ta_checkpoint_metadata(original,original_binding,receipt)
+    # END GX1 CURRENT TA RECOVERY ENGINE 20261129 TA_CP_METADATA
     need(type(original)is dict and original.get('schema_version')==SCHEMA and original.get('source_design')==DESIGN and original.get('training_objective')=='M5_side_mean'and original.get('backbone_gradient_policy')is None and original.get('lane')in('main','technical_tail'),'M5_FULL_RESTORE_ORIGINAL_MODEL')
     trajectory=original['metadata']['trajectory'];schedule=original['schedule'];cursor=receipt.get('logical_cursor')
     need(train.seal({k:v for k,v in trajectory.items()if k!='contract_sha256'})==trajectory and trajectory.get('schedule')==schedule and trajectory.get('model_contract')==original['model_contract']and trajectory.get('physical_input_identity')==original['physical_input_identity']and trajectory.get('lane')==original['lane'],'M5_FULL_RESTORE_SEALED_ORIGINAL_TRAJECTORY')
@@ -176,7 +195,7 @@ def restore_current_checkpoint(*,model,optimizer,checkpoint,receipt,original_pla
     cursor=require_checkpoint_metadata(original_plan,original_binding,receipt);trajectory=original_plan['metadata']['trajectory'];initial=original_plan['initial_reference']
     need(model.research_objective==original_plan['model_contract']and model.training_objective=='M5_side_mean'and core.state_sha(model.state_dict())==initial['model_state_sha256']and core.state_sha(core.training_rng())==initial['rng_sha256']and not optimizer.state,'M5_FULL_RESTORE_FACTORY_BEFORE_COPY');require_outside(fresh,outside_state(model))
     need(checkpoint.get('producer')=={'original_plan':original_binding,'lane':receipt['producer_lane'],'runtime':receipt['producer_runtime']}and checkpoint.get('trajectory')==trajectory and checkpoint.get('position')==train.position(original_plan['schedule'],cursor)and train.checkpoint_proof(checkpoint)==receipt['proof']and checkpoint.get('scores')=={'INITIAL':original_plan['initial_score']},'M5_FULL_RESTORE_PRODUCER_AND_FULL10_BEFORE_COPY')
-    indices=list(range(original_plan['schedule']['logical_batches']))if original_plan['lane']=='main'else original_plan['schedule']['selected_full_batch_indices']
+    indices=list(range(original_plan['schedule']['logical_batches']))if original_plan['lane']=='main'or original_plan.get('role')in('reference','interrupted')else original_plan['schedule']['selected_full_batch_indices']
     canonical_sha=original_plan['schedule'].get('full_schedule_sha256',original_plan['schedule']['contract_sha256'])
     schedule=original_plan['schedule'];need(len(checkpoint['steps'])==cursor and all(record.get('full_clock_binding')=={'logical_index':i,'full_batch_index':indices[i],'rows':min(96,354550-indices[i]*96),'full_schedule_sha256':canonical_sha,'source_rows_sha256':schedule['batch_source_rows_sha256'][i],'issue_ns_sha256':schedule['batch_issue_ns_sha256'][i]}and record.get('skip_update')is False for i,record in enumerate(checkpoint['steps'])),'M5_FULL_RESTORE_ORIGINAL_STEP_PREFIX')
     before=copy.deepcopy(receipt['proof']);outside_before=outside_state(model)
@@ -189,6 +208,11 @@ def restore_current_checkpoint(*,model,optimizer,checkpoint,receipt,original_pla
 def bind_resume_engine(plan,binding,live):
     """Fail closed until a fixed canonical full-resume guard is implemented."""
     from gx1.contracts import gx1_capped_execution_v1 as guard
+    # BEGIN GX1 CURRENT TA RECOVERY ENGINE 20261129 TA_MAIN_BIND
+    if plan.get('input_scope')=='native_XAU_technical_only':
+        from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as resume
+        return resume.bind_current_main_resume_engine(plan,binding,live)
+    # END GX1 CURRENT TA RECOVERY ENGINE 20261129 TA_MAIN_BIND
     require_guard=getattr(guard,'require_native_v3_m5_side_mean_full_resume_execution',None)
     need(callable(require_guard),'M5_FULL_RESUME_CANONICAL_GUARD_NOT_IMPLEMENTED')
     execution=require_guard(plan_sha256=binding['sha256']);need(execution.get('plan')==binding and execution.get('output_root')==plan.get('output_root')and execution.get('training_authority_granted')is True,'M5_FULL_RESUME_EXACT_CANONICAL_EXECUTION')

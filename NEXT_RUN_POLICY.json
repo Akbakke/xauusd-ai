@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-11-29T10:10:27.350088+00:00",
+  "observed_utc": "2026-11-29T17:52:30.780253+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "TECHNICAL_ONLY_READY_CLOSED_FOR_NEXT_AGENT_FULL_TRAINING",
+  "status": "CURRENT_TA_INTERRUPTION_AND_PHYSICAL_REBOOT_RECOVERY_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Next agent executes agreed full TRAIN from fresh factory: verify same137sources/currentHEAD, build one fresh closed MAIN plan/live runtime, canonical preflight, verified separate-disk SOURCEbackup, then exact snapshot-first one-use admission and capped launch. Do not rerun consumed cache/INITIAL/REFERENCE/COLD. No MAIN launched in this preparation.",
+  "next_action": "Recovery qualification complete; keep all6 flags closed. Original MAIN remains superseded/unclaimed. A later fresh MAIN, or resume of its genuine checkpoint, requires a new exact plan/runtime/source qualification and admission. No automatic restart timer or extra NN.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7357,7 +7357,7 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Current completed block-order TERMINAL20883e0b source_unchanged=true and result binding matches genuine RESULTaea92e30. Full source/input/claimpolicy/handover/boot and completed training evidence remain in original receipts. Latest frozenCPUaudits separately recorded0NN/0optimizerupdates; they do not replace actual completed epoch evidence.",
     "source_unchanged_at_result": true,
-    "active_stage": "native_v3_m5_technical_only_full_train_20261129_001",
+    "active_stage": "native_v3_m5_technical_only_main_recovery_20261129_001",
     "latest_native_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001/RESULT.json",
       "sha256": "e051eada0b2311b760ec09cbbac34bd32c40eb4f3402878fe01e7be1442a845d"
@@ -7379,7 +7379,7 @@
       "observation": "Latest technicalwarm/cold3+1 bothCOMPLETE_CONSUMED; all10C3bitexact, no active modeljob. RetainedfullTRAIN blockorder fit/result/terminal refs remainunchanged and itsH1/H4/D1score/stabilityFAILpersists."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "RequestedcrossTFweaknesscoverageandhandovercompletedusingactualstoredJSONreceipts:fullpopulationmask/cause/score/batchaccountingall5TF,explicitD1-onlyproviderproof/118packet/3+1technicallimits. Newfullfit360sourcecasesPASSonly;no actualnewplanmetadata/preflight/model/admission. Trainingclosed;handovertonewagent.",
+    "current_activity": "CurrentTArecoveryqualified: REF2, actualcheckpointedSIGTERM1, realWindows4→5/WSLnewboot, COLD1nextbatch1all10matchesREF. Fourtechnicalupdates/3models; allSOURCE/FINALbackupssecured,all6flagsclosed. FullcurrentMAINnotstarted.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7401,7 +7401,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "native_v3_m5_technical_only_full_train_20261129_001",
+    "current_research_id": "native_v3_m5_technical_only_main_recovery_20261129_001",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -7432,7 +7432,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "Scientific13PASS3FAIL4UNKNOWN unchanged. Fullinternalmask/causeaudit alreadycoversall5TF(unknownmature0/65/366/23424/0);rawprovider/calendar/asof/vintageandmarketrepresentationnotproved. CurrentwholeTRAINmodelH1/H4/D1proper-score/groupstabilityFAIL, H4/D1UPonly. Newbatchcandidatehasnotcompletedwholeepoch. Fullfitcode360casesdoesnotreplaceactualnewmetadata/report/CLIpreflight/oneuseadmission. No source/targetrelabelingjustifiedbyunknowncounts alone.",
+    "current_blocker": "No active recovery blocker. Current TA interruption/physical-reboot resume qualified; original MAIN superseded and unclaimed. Fresh MAIN needs its own exact plan/source/runtime qualification and admission. Current-profile full-epoch duration and learning/generalization remain unmeasured.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -14903,7 +14903,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "TakeoverfromCURRENT_HANDOVERcrossTFcoverageandCROSS_TF_WEAKNESS_COVERAGE_HANDOVER_REVIEW001. Reusefull354550x5censusand07880storedcauseaudit;no repeat22arraydecodeorforcedunknown-toFLAT. Distinguish1290D1providerbars/1289maturedates/875knownsidetargets/927batches. Externalcalendar/quoteavailability/asof/vintage/representation/generalization andUPbias remainopen. NewrowmembershipfullfitSOURCEONLY360cases/94owners;actualnewmainplanNOTpublished,metadata/receipt/report/exactCLIpreflights/backups/freshhardware/newoneuseadmissionrequired beforeonecomparison. Helper7548/protocol5f4/designc97frozen;technicalCPneverinitializer. Ifinputs/targets/prior/onlinefunctionchangeuseversionednewcontracts+matchedfreshbaseline. All6globalflagsfalse/noactiveNN;13PASS3FAIL4UNKNOWN; preserveallgenuinefeatures/5TF/macro/GC-M1-TESTboundaries.",
+    "next_action": "Audit/preparation complete; report status without training. Preserve current HEAD and plan27984741. A later launch requires fresh idle runtime/boot/hardware preflight, snapshot-first exact admission and one capped uninterrupted MAIN invocation. Interrupted continuation needs a separately qualified TA recovery route/new exact plan after original process ends; never relaunch original MAIN.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -23096,7 +23096,7 @@
       "technical_milestones_do_not_complete_main_goal": true,
       "main_goal_not_completed_by_coverage_audits": true
     },
-    "active_readiness_generation": "Pure native XAU technical profilea0fdaf47 /model335a1117 /137frozen sources7e3e43b4e. Full354550cache+freshnorm+actual INITIAL002+independentCPUreview+2+1gradient/replay qualified/backed. READYclosed MAINmetadata2f650ddf; all6flagsfalse/noMAINplan. Fullfit/runtime/generalization/edge unproven; nextagent owns exact fullfit.",
+    "active_readiness_generation": "Pure native XAU technical profile/model retained; 145 qualified recovery source owners. All 354550 stored TRAIN rows (2021-2025), own INITIAL002 reused. Actual 4-update interruption/physical-reboot proof passes all10; no MAIN started. Original27984741 superseded/unclaimed, all6 flags false. 250W current-profile epoch estimate7042.23s remains extrapolated.",
     "read_only_oanda_terms_20261019": {
       "status": "COMPLETE_CONSUMED_EXACT_TWO_READS_NO_REMAINING_AUTHORITY",
       "authorized_utc_recorded": "2026-10-19T04:32:07.684970+00:00",
@@ -28196,7 +28196,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "TECHNICAL_ONLY_MAIN_PREPARED_CLOSED_NO_FULL_FIT",
+    "status": "CURRENT_TA_PERFORMANCE_PRECLAIM_WRAPPER_CORRECTION",
     "observed_utc": "2026-11-24T21:51:47.912870+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -28629,12 +28629,8 @@
       },
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
-    "training_started_scope": "full_MAIN_fit_only; technicalREFERENCE2+COLD1 completed separately",
-    "current_execution_plan": {
-      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_COLD_20261129_001.json",
-      "sha256": "794d7d94135aaad53d7fa564a70028ec0bd6588b250cfcb60254fc90f7b73fec"
-    },
-    "current_execution_mode": "technical_complete_main_prepared_closed",
+    "training_started_scope": "full_MAIN_fit_only; separate recovery qualification REFERENCE2+INTERRUPTED1+COLD1 completed",
+    "current_execution_mode": "current_ta_recovery_qualified_closed",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -28718,7 +28714,88 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V2_NONE_SOURCE_ROW_MEMBERSHIP_COMPLETED_BACKUP001.json",
       "sha256": "21f317d2d9c42a4180a4b5ae8410b2f0b0dd27d5cda415d49d2f1d8e722bb0fe"
     },
-    "technical_optimizer_updates_completed": 3
+    "technical_optimizer_updates_completed": 4,
+    "whole_project_audit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_WHOLE_PROJECT_AUDIT_20261129_001/REPORT.json",
+      "sha256": "fba246af5bc5b148cace29661ace29dda1cca059c64691ef32deb23abc6b8306"
+    },
+    "latest_performance_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PERFORMANCE_COMPARISON_REVIEW.json",
+      "sha256": "28087d67325a4d202c08e0e7de68cb6cb15fcbc25d84700b505a6d938710ff4b"
+    },
+    "training_operating_policy_20261129": {
+      "status": "USER_SELECTED_250W_CEILING_CURRENT_PROFILE_RECOVERY_QUALIFIED",
+      "observed_utc": "2026-11-29T17:57:24.803017+00:00",
+      "user_direction": "250Wmaximum for training; avoidPCfreezes and arrange occasionalsafePCrestarts. Useraskedwhether2h isprovenforallTRAINyears.",
+      "maximum_training_gpu_power_limit_w": 250,
+      "maximum_training_gpu_power_draw_w": 250,
+      "idle_gpu_power_limit_w": 200,
+      "hardware_safety_limits_unchanged": true,
+      "immediate_hardware_or_clock_change_made": false,
+      "reboot_policy": {
+        "requested_periodic_restarts": true,
+        "automatic_reboot_timer_enabled": false,
+        "mid_training_reboot_authorized": false,
+        "current_MAIN_recovery_executable": true,
+        "safe_boundary": "Between fullyclosedjobs only, after authenticcheckpointreadback, durableFINAL/evidencebackup and verifiedidleCURRENT/otherhostwork; freshboot/runtime/exactplanqualification before nextNN.",
+        "reason": "CurrentprofilerecoveryprovenafteractualinterruptionandWindows/WSLrestart. Restartonlyatsafeclosedcheckpointboundary; nextactualMAIN/resume stillrequiresnewexactadmission.",
+        "recovery_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json",
+          "sha256": "e605c6d997337335d2d5f4d8c9fb5bb78e44a4fb2d50027cf2a8cde06e34d797"
+        },
+        "actual_crossboot_verified": true
+      },
+      "TRAIN_scope": {
+        "issue_start_inclusive": "2021-01-01",
+        "issue_end_exclusive": "2026-01-01",
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "stored_observed_provider_TRAIN_rows": 354550,
+        "full_epoch_updates": 3694,
+        "full_epoch_FINAL_EVAL_forwards": 1385,
+        "benchmark_only_updates_per_arm": 9,
+        "benchmark_only_EVAL_forwards_per_arm": 7,
+        "full_epoch_completed_or_timed": false,
+        "estimated_250W_full_epoch_seconds": 7042.2346119401045,
+        "hard_two_hour_maximum_proven": false
+      },
+      "all_training_optimizations_complete": false,
+      "unimplemented_profile_candidate": "Batch exact all-finite predicates to reduce smallGPUlaunches; gainunmeasured.",
+      "new_MAIN_execution_authorized": false,
+      "existing_global_training_flags_remain_false": true
+    },
+    "prior_whole_epoch_timing_reference": {
+      "terminal": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_FUTURE_STATE_ONE_EPOCH_20261121_001/TERMINAL.json",
+        "sha256": "33208cabd2448a67130d4121d9cb246b7671df123fe641163d6eccfd489d4353"
+      },
+      "result": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_FUTURE_STATE_ONE_EPOCH_20261121_001/RESULT.json",
+        "sha256": "dcc87287713ba1fb93095cb19026ad4d2cfc08b71229de63d46152bcf79446ef"
+      },
+      "status": "COMPLETE",
+      "elapsed_seconds": 5664.220404021,
+      "TRAIN_rows": 354550,
+      "optimizer_updates": 3694,
+      "model_forwards": 5079,
+      "profile": "full_xau_ta_mtf_entry_research_v1",
+      "model_contract_sha256": "8b087d873ba11862866eb718a8e10d02e238baf901b2e80f4f31d950f03558cf",
+      "same_as_current_technical_profile": false,
+      "current_technical_epoch_time_still_extrapolated": true
+    },
+    "current_execution_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001.json",
+      "sha256": "64ab352c29c54722c47733cc07e415bdb553d46b280e24ef631bf791f6b016e1"
+    },
+    "latest_recovery_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json",
+      "sha256": "e605c6d997337335d2d5f4d8c9fb5bb78e44a4fb2d50027cf2a8cde06e34d797"
+    }
   },
   "gc_order_flow_research_20261006": {
     "research_id": "GC_ORDER_FLOW_RESEARCH_001",
@@ -83263,7 +83340,7 @@
     "unresolved_campaign_marker_preserved": true,
     "standard_campaign_receipt_available": false
   },
-  "active_stage": "native_v3_m5_technical_only_full_train_20261129_001",
+  "active_stage": "native_v3_m5_technical_only_recovery_cold_20261129_001",
   "market_state_ta_m5_c171_short_learning_20261111_002": {
     "decision": "CLOSED",
     "status": "COMPLETE_CONSUMED",
@@ -112121,7 +112198,7 @@
     "superseded_by": "native_v3_m5_technical_only_preparation_20261129_001"
   },
   "native_v3_m5_technical_only_preparation_20261129_001": {
-    "status": "COMPLETE_TECHNICAL_ONLY_PREPARATION_READY_CLOSED",
+    "status": "COMPLETE_TECHNICAL_ONLY_MAIN_PLAN_PREFLIGHT_SOURCE_BACKUP_READY_CLOSED",
     "scope_design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/NATIVE_TECHNICAL_ONLY_PREPARATION_SCOPE_20261129_001.json",
       "sha256": "ecd0f8e2e1d665b5c505b8733f97441c6f882764cc410d443b0ad992ac8f455a"
@@ -112137,7 +112214,7 @@
     "spending_authorized": false,
     "TRAIN_rows": 354550,
     "large_training_owner": "next_agent",
-    "next_action": "Next agent executes agreed full TRAIN from fresh factory: verify same137sources/currentHEAD, build one fresh closed MAIN plan/live runtime, canonical preflight, verified separate-disk SOURCEbackup, then exact snapshot-first one-use admission and capped launch. Do not rerun consumed cache/INITIAL/REFERENCE/COLD. No MAIN launched in this preparation.",
+    "next_action": "Audit/preparation complete; report status without training. Preserve current HEAD and plan27984741. A later launch requires fresh idle runtime/boot/hardware preflight, snapshot-first exact admission and one capped uninterrupted MAIN invocation. Interrupted continuation needs a separately qualified TA recovery route/new exact plan after original process ends; never relaunch original MAIN.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_002.json",
       "sha256": "795ade1b84fc2541c63540e9d1c8214f33866a1266b022cbbb4e8541ae64efb5"
@@ -112184,7 +112261,7 @@
     },
     "large_training_started": false,
     "full_epoch_trained": false,
-    "MAIN_plan_created": false,
+    "MAIN_plan_created": true,
     "qualification_scope": "Ready closed retrospective TRAIN preparation on the exact stored observed-provider snapshot; not full-market calendar/all-quotes/asof/forecast/generalization approval. All original20 statuses retained; no data-quality waiver.",
     "global_twenty_step_qualification_complete": false,
     "global_open_step_ids": [
@@ -112433,7 +112510,7 @@
     }
   },
   "native_v3_m5_technical_only_full_train_20261129_001": {
-    "status": "SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION",
+    "status": "SUPERSEDED_CLOSED_UNCLAIMED_FOR_CURRENT_TA_PERFORMANCE_QUALIFICATION",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_FULL_TRAIN_EXECUTION_DESIGN_20261129_001.json",
       "sha256": "02b27c0b6424f15368227a20a9279e9373506c33174b1bb443f4c6f82f5e3fa9"
@@ -112460,8 +112537,8 @@
     "test_authorized": false,
     "spending_authorized": false,
     "large_training_owner": "next_agent",
-    "no_MAIN_plan_created": true,
-    "readiness_status": "READY_CLOSED_FOR_NEXT_AGENT_FULL_TRAINING",
+    "no_MAIN_plan_created": false,
+    "readiness_status": "SUPERSEDED_NO_LAUNCH_SOURCE_BINDINGS_TO_CHANGE",
     "readiness": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_FULL_TRAIN_CLOSED_READINESS_20261129_001.json",
       "sha256": "2f650ddf6b6aaa6abdbb3d385527b016973a4f7648577ed589483904d99747a6"
@@ -112606,7 +112683,7 @@
       "tests/test_qualify_native_m5_full_gc_direction_v1.py": "0862380ef22fc878dfd61f0d0e1e85079025062a40c582f293d16296946b3bcb"
     },
     "full_epoch_trained": false,
-    "next_action": "Next agent executes agreed full TRAIN from fresh factory: verify same137sources/currentHEAD, build one fresh closed MAIN plan/live runtime, canonical preflight, verified separate-disk SOURCEbackup, then exact snapshot-first one-use admission and capped launch. Do not rerun consumed cache/INITIAL/REFERENCE/COLD. No MAIN launched in this preparation.",
+    "next_action": "Audit/preparation complete; report status without training. Preserve current HEAD and plan27984741. A later launch requires fresh idle runtime/boot/hardware preflight, snapshot-first exact admission and one capped uninterrupted MAIN invocation. Interrupted continuation needs a separately qualified TA recovery route/new exact plan after original process ends; never relaunch original MAIN.",
     "operator_helper_backup": {
       "mac_directory": "/Users/andrekildalbakke/GX1_BACKUP/TECHNICAL_ONLY_NEXT_AGENT_OPS_20261129_001",
       "manifest_sha256": "595b61ae58405444478a723a3150ddb9dc7e2def95dde59e1d388162a1ad78d8",
@@ -112626,6 +112703,594 @@
       "12",
       "15",
       "19"
-    ]
+    ],
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json",
+      "sha256": "27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6"
+    },
+    "lane": "main",
+    "input_scope": "native_XAU_technical_only",
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_FULL_TRAIN_PREFLIGHT_20261129_001.json",
+      "sha256": "ca20671898cbd5c47888ab3802c4e3cff3ff26d0b209ecd56e964f68f85a5f87"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_FULL_TRAIN_SOURCE_BACKUP_20261129_001.json",
+      "sha256": "8b87460e91a4f43a245d21e33b88f55f31108a4a42d8c5676994d0b276e37740"
+    },
+    "pending_before_launch": [
+      "fresh live idle runtime/boot/hardware recheck",
+      "snapshot-first exact one-use admission",
+      "one canonical capped MAIN launch"
+    ],
+    "preparation_complete_without_admission": true,
+    "whole_project_audit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_WHOLE_PROJECT_AUDIT_20261129_001/REPORT.json",
+      "sha256": "fba246af5bc5b148cace29661ace29dda1cca059c64691ef32deb23abc6b8306"
+    },
+    "current_MAIN_recovery_executable": true,
+    "full_fit_duration_measured": false,
+    "superseded_by": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_001/PROTOCOL.json",
+      "sha256": "d4b8121ad22c8f52e3c197794751be26d369d0961ce1a1faf9648911f0a9935e"
+    },
+    "original_plan_preserved_unclaimed": true,
+    "recovery_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json",
+      "sha256": "e605c6d997337335d2d5f4d8c9fb5bb78e44a4fb2d50027cf2a8cde06e34d797"
+    },
+    "recovery_scope_note": "Currentprofilecode/guard/restorequalified. ThisoriginalMAINplanissuperseded/unclaimedandhasnoactualcheckpoint; nooldplanlaunchorresumeadmitted."
+  },
+  "whole_project_audit_20261129_001": {
+    "status": "COMPLETE_SINGLE_PASS_PREPARATION_WITH_EXPLICIT_RECOVERY_LIMIT",
+    "report": {
+      "path": "/home/andre2/GX1_RUNS/GX1_WHOLE_PROJECT_AUDIT_20261129_001/REPORT.json",
+      "sha256": "fba246af5bc5b148cace29661ace29dda1cca059c64691ef32deb23abc6b8306"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "physical_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_WHOLE_PROJECT_AUDIT_20261129_001/PHYSICAL_BACKUP_RECEIPT.json",
+      "sha256": "94ca0b8ee02e4a3d7f4568cd62df118fd6eea394aac8ba75f45dbe083bb4173a"
+    }
+  },
+  "native_v3_m5_technical_only_performance_20261129_001": {
+    "status": "SUPERSEDED_UNCLAIMED_ISOLATED_CLI_IMPORT_CORRECTION",
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_001/PROTOCOL.json",
+      "sha256": "d4b8121ad22c8f52e3c197794751be26d369d0961ce1a1faf9648911f0a9935e"
+    },
+    "parent_MAIN_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json",
+      "sha256": "27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_001/SOURCE_QUALIFICATION.json",
+      "sha256": "2a04eb89f5639217c9ba5968fb94c54aa3e39f1622f558bc8939e3885da3f71e"
+    },
+    "superseded_by": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_002/PROTOCOL.json",
+      "sha256": "d4f9bcd2a3df0afcd6ffc6eb57ce7d5aea8be6f189fca6e79f33863799ed3052"
+    }
+  },
+  "native_v3_m5_technical_only_perf_200w_20261129_001": {
+    "status": "SUPERSEDED_UNCLAIMED_ISOLATED_CLI_IMPORT_CORRECTION",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_001.json",
+      "sha256": "271eb570bd7123c490b852742e0793e0be3302c3b2bab542f4db010cd8d2d5d7"
+    },
+    "power_scope": {
+      "path": "/mnt/c/ProgramData/GX1/GpuPowerLimit/Benchmarks/8241d777-ded0-4dcf-a3d7-cd6192b517cb/scope.json",
+      "sha256": "ca9f7fe2bfe271ce6bf34826705ad36f92d2e84c49a971b7bebc8de693405a39"
+    },
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_001/PROTOCOL.json",
+      "sha256": "d4b8121ad22c8f52e3c197794751be26d369d0961ce1a1faf9648911f0a9935e"
+    },
+    "lane": "performance",
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "superseded_by": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_002/PROTOCOL.json",
+      "sha256": "d4f9bcd2a3df0afcd6ffc6eb57ce7d5aea8be6f189fca6e79f33863799ed3052"
+    }
+  },
+  "native_v3_m5_technical_only_performance_20261129_002": {
+    "status": "SUPERSEDED_UNCLAIMED_ISOLATED_CLI_IMPORT_CORRECTION",
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_002/PROTOCOL.json",
+      "sha256": "d4f9bcd2a3df0afcd6ffc6eb57ce7d5aea8be6f189fca6e79f33863799ed3052"
+    },
+    "parent_MAIN_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json",
+      "sha256": "27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_002/SOURCE_QUALIFICATION.json",
+      "sha256": "4d889a90e16d5aaa943d96b66a1fd299cb9683527d82539f4083fe9357b35714"
+    }
+  },
+  "native_v3_m5_technical_only_perf_200w_20261129_002": {
+    "status": "SUPERSEDED_UNCLAIMED_ISOLATED_CLI_IMPORT_CORRECTION",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_002.json",
+      "sha256": "cbb5c38b2c43bf3981667b8cd928ea341f2c63b252f7332024d37b434e351855"
+    },
+    "power_scope": {
+      "path": "/mnt/c/ProgramData/GX1/GpuPowerLimit/Benchmarks/288bfeff-dbba-485c-932b-3069cda415c2/scope.json",
+      "sha256": "f469d90e66bb066e2f9d1e99351b05b5fc5efe292ec2cfd47d057b721ac4db8c"
+    },
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_002/PROTOCOL.json",
+      "sha256": "d4f9bcd2a3df0afcd6ffc6eb57ce7d5aea8be6f189fca6e79f33863799ed3052"
+    },
+    "lane": "performance",
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false
+  },
+  "native_v3_m5_technical_only_performance_20261129_003": {
+    "status": "200W_COMPLETE_250W_FAILED_CONSUMED_NO_AUTOMATIC_RETRY",
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/PROTOCOL.json",
+      "sha256": "952e7758bac98862b417606e8edbb9ea9511e60d4261f09fa4e15570fa583b4f"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "source_preparation_authorized": true,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "parent_MAIN_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json",
+      "sha256": "27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/SOURCE_QUALIFICATION.json",
+      "sha256": "dbaa51a853a788ffd0a10fbea21a9a659a730d842aed0a97efebea84e1f1b0db"
+    },
+    "review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/PERFORMANCE_REVIEW.json",
+      "sha256": "10c92adefa7b9f461b2e1474358d0bd65b15e07222f14ca13a2c5a4e40583fe5"
+    },
+    "proposed_fresh_250W_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/PROPOSED_FRESH_250W_SCOPE.json",
+      "sha256": "9385511fa3ea4072b11d639922f15d9f5356a5471803aecfa1cb470609205706"
+    },
+    "final_checks": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/FINAL_OBSERVATION_CHECKS.json",
+      "sha256": "4712cc3a2aaea2a8f20cb7f1e4ffb01735dfe84fedbb88bcb4644c4438fe7b4a"
+    },
+    "user_instruction_sync": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/USER_INSTRUCTION_SYNC.json",
+      "sha256": "da7bf95ffe9753cb053a7dd8b5b5324f00798b761bd92e7a38c2d0d72436d9a7"
+    }
+  },
+  "native_v3_m5_technical_only_perf_200w_20261129_003": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003.json",
+      "sha256": "04a9536e198109bdff35c4a04676c0dd47f090235b4e7419c0b6440e920bec95"
+    },
+    "power_scope": {
+      "path": "/mnt/c/ProgramData/GX1/GpuPowerLimit/Benchmarks/2a12fd84-099a-446d-b1c3-448737870bd1/scope.json",
+      "sha256": "7065fca03bfdeaf0b71df35e139eec583a01044c0eaf4455547d84cca4dfa50e"
+    },
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/PROTOCOL.json",
+      "sha256": "952e7758bac98862b417606e8edbb9ea9511e60d4261f09fa4e15570fa583b4f"
+    },
+    "lane": "performance",
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_PREFLIGHT.json",
+      "sha256": "ef2f914197416065f27b2f8c0d70d8b393faf215476a682c75fa4c3bbe552b4d"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_SOURCE_BACKUP.json",
+      "sha256": "d90b44db8653205b605b80b26af164fe6f56dbcb4a064cf97aae46d538905e66"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003/RESULT.json",
+      "sha256": "fb48b8942337483ab7b25a1d9b8a951dc8ef71e22576918a741d7dd485c345f6"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003/TERMINAL.json",
+      "sha256": "092970a289edf28c455423a5337bac5059630e0d8213197966ea9c5cf25f2eac"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_ACCEPTANCE.json",
+      "sha256": "ccd1fafba2bff06b166d7d702bf3b6a621a28d9e2a3c522a42d86485baa10e29"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_FINAL_BACKUP.json",
+      "sha256": "377c961d0d61e89985f34ed939802afafc7093c06e7b6358849d785537ed2d5e"
+    }
+  },
+  "native_v3_m5_technical_only_perf_250w_20261129_003": {
+    "status": "CLOSED_CONSUMED_FAILED_CONSUMED",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003.json",
+      "sha256": "74786346e99584d500fc1b06aab1cbd23c9b15940b949403c761aaf98bacaa8d"
+    },
+    "power_scope": {
+      "path": "/mnt/c/ProgramData/GX1/GpuPowerLimit/Benchmarks/4086de61-87cf-4792-a1ab-dc15079349cd/scope.json",
+      "sha256": "7a15683355577f6045993a2a85a70c81bd68db7fd59cf8f74f159f865f722152"
+    },
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/PROTOCOL.json",
+      "sha256": "952e7758bac98862b417606e8edbb9ea9511e60d4261f09fa4e15570fa583b4f"
+    },
+    "lane": "performance",
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003_PREFLIGHT.json",
+      "sha256": "6c634de560fefa60a3e2bc14800d0378a2f3ec8c9b230537cf5a37eb7cc52169"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003_SOURCE_BACKUP.json",
+      "sha256": "4145be72bd0f13b1fa1ee8e9a913cef643e577e9917ec44a4197e908aca3a7c0"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003/RESULT.json",
+      "sha256": "58b745a0551ac84df01982c7b0521b190df8b9dc3271978aa9443bffdad44308"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003/TERMINAL.json",
+      "sha256": "c1eaec56a3aca5780fc27727e04dd958c24cbb9f8b265b9450da3a751e40eb11"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003_ACCEPTANCE.json",
+      "sha256": "ab124205dfb4071c4fec96bb8fc9ed6feaa68c32e037716e7fc18fe4270f9c9a"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_003_FINAL_BACKUP.json",
+      "sha256": "2d08860f0079bb420896b105270d178979130896998f8d9e4087f7ef9f384f3e"
+    }
+  },
+  "native_v3_m5_technical_only_performance_20261129_004": {
+    "status": "COMPLETE_MATCHED_200W003_250W004_NO_NN_AUTHORITY",
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PROTOCOL.json",
+      "sha256": "049146f8bb16ac0d765643b47145d11ae65ff3a610f08be4546e958af68e4f07"
+    },
+    "parent_MAIN_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json",
+      "sha256": "27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "fresh_user_authorization": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/FRESH_USER_AUTHORIZATION.json",
+      "sha256": "d337fa96fab8970cb70f1d5f34411633fd4424a048b2ce0c95cacfe1e92afa21"
+    },
+    "fresh_invocations_authorized": {
+      "200": 0,
+      "250": 1
+    },
+    "reused_200W_baseline": {
+      "plan": {
+        "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003.json",
+        "sha256": "04a9536e198109bdff35c4a04676c0dd47f090235b4e7419c0b6440e920bec95"
+      },
+      "result": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003/RESULT.json",
+        "sha256": "fb48b8942337483ab7b25a1d9b8a951dc8ef71e22576918a741d7dd485c345f6"
+      },
+      "terminal": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003/TERMINAL.json",
+        "sha256": "092970a289edf28c455423a5337bac5059630e0d8213197966ea9c5cf25f2eac"
+      },
+      "acceptance": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_ACCEPTANCE.json",
+        "sha256": "ccd1fafba2bff06b166d7d702bf3b6a621a28d9e2a3c522a42d86485baa10e29"
+      },
+      "source_backup": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_SOURCE_BACKUP.json",
+        "sha256": "d90b44db8653205b605b80b26af164fe6f56dbcb4a064cf97aae46d538905e66"
+      },
+      "final_backup": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_003/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_200W_20261129_003_FINAL_BACKUP.json",
+        "sha256": "377c961d0d61e89985f34ed939802afafc7093c06e7b6358849d785537ed2d5e"
+      }
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/SOURCE_QUALIFICATION.json",
+      "sha256": "c8684424c360c8e4e0f47f99d1522e88f8f53d549ed55a7754788e65604df5af"
+    },
+    "review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PERFORMANCE_COMPARISON_REVIEW.json",
+      "sha256": "28087d67325a4d202c08e0e7de68cb6cb15fcbc25d84700b505a6d938710ff4b"
+    },
+    "final_verification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/FINAL_VERIFICATION.json",
+      "sha256": "77c69cffebc3a1cce94525844614edb8165f82efd6a6dd5a03b5f2d977a4f8b7"
+    }
+  },
+  "native_v3_m5_technical_only_perf_250w_20261129_004": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004.json",
+      "sha256": "baa67ab3fbda82def21c0a7cef2864de22d48dd886714246a49f2558dc98a5e3"
+    },
+    "power_scope": {
+      "path": "/mnt/c/ProgramData/GX1/GpuPowerLimit/Benchmarks/d2fac68d-03f7-44e0-b13a-14a65aa4940f/scope.json",
+      "sha256": "e657e76399ae5dc793155fb6c71b81e1d110d0ee719c9963a08fd87057340fc9"
+    },
+    "protocol": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PROTOCOL.json",
+      "sha256": "049146f8bb16ac0d765643b47145d11ae65ff3a610f08be4546e958af68e4f07"
+    },
+    "lane": "performance",
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004_PREFLIGHT.json",
+      "sha256": "c155371b3315ba0a50aa201350e65d1192193e98e6f93029c126eb92628d14ef"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004_SOURCE_BACKUP.json",
+      "sha256": "cb303d15bbfd803d52ac8196739ea6fa3b928f1aed930097b36b7a9b9f89041e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004/RESULT.json",
+      "sha256": "cdc76e28a5b3c26294d6e19f9b57f39d7c1b61e9f1c4fadb570415057fafa4a6"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004/TERMINAL.json",
+      "sha256": "7a6dbd19f64a56166b12aec4cf07c73f9cec2d42c08c39bc000ece1351db0686"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004_ACCEPTANCE.json",
+      "sha256": "437c5f30b1fb86a8fe214e5e5f4139c7805725edfcba9312e12767bbf54d857a"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_250W_20261129_004_FINAL_BACKUP.json",
+      "sha256": "bb3fc36213050464a2866fa1d541e58fbcb24b10c9ba7889813a36ff68335fe4"
+    }
+  },
+  "native_v3_m5_technical_only_main_recovery_20261129_001": {
+    "status": "PASS_CURRENT_TA_MAIN_RECOVERY_CLOSED",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_DESIGN.json",
+      "sha256": "b897989b4bf4c85c126d3da0ddb53fe2886b45f2c47d84624e88f195e01cda2d"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "qualification_updates_budget": 4,
+    "own_INITIAL_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_002.json",
+      "sha256": "a87251006be28b622e72291dfbb4819af189623cbc6a3c901d6a949387767317"
+    },
+    "parent_MAIN_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN_20261129_001.json",
+      "sha256": "27984741be79da5e4a94a40a862a82706aada844ba28ec97334daf62f61d42e6"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_QUALIFICATION.json",
+      "sha256": "1756373f9fb1a92cb766060bad10f1b9a393160d9dc47779e3b835f6420b8bd0"
+    },
+    "qualification_acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json",
+      "sha256": "e605c6d997337335d2d5f4d8c9fb5bb78e44a4fb2d50027cf2a8cde06e34d797"
+    },
+    "current_profile_recovery_route_qualified": true,
+    "actual_crossboot_qualified": true
+  },
+  "native_v3_m5_technical_only_recovery_reference_20261129_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001.json",
+      "sha256": "95706d921b4167879881563244302b552d532a194ffdb878d3577c2b06b98027"
+    },
+    "role": "reference",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_DESIGN.json",
+      "sha256": "b897989b4bf4c85c126d3da0ddb53fe2886b45f2c47d84624e88f195e01cda2d"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_QUALIFICATION.json",
+      "sha256": "1756373f9fb1a92cb766060bad10f1b9a393160d9dc47779e3b835f6420b8bd0"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001_PREFLIGHT.json",
+      "sha256": "40c120a768a064a4948181cce1e944a5920fcc8c74180e1fe3d0de4f85f4e542"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001_SOURCE_BACKUP.json",
+      "sha256": "efe7873a846b501ce17fc0b9baf7c555ddd5cd923b4dfe3b00d6e5fb44930706"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001/RESULT.json",
+      "sha256": "ddb8723b7078ca2021b62e7fb387a661f6edf6cd85f0549e53dd7d69502ee9b9"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001/TERMINAL.json",
+      "sha256": "9ec1c7a6c82c6363d4e46db58f348f1146e6a3771d1c94757aca0d8618c4d837"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001_ACCEPTANCE.json",
+      "sha256": "f0f257f3651175fee8e97c4b09967bb1e0e1034b8f5c33bd1fae195d54b8bd97"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001_FINAL_BACKUP.json",
+      "sha256": "c8ca3f2a037df0aefcdec13a1f7a47e9185ae7c70a94946ebdf6810a51c7cc47"
+    }
+  },
+  "native_v3_m5_technical_only_recovery_interrupted_20261129_001": {
+    "status": "CLOSED_CONSUMED_EXPECTED_INTERRUPTED",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001.json",
+      "sha256": "f6ba167b2639b215ad616c3cb5c76add1e7e6f294fd7eb12385b753889eb3125"
+    },
+    "role": "interrupted",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_DESIGN.json",
+      "sha256": "b897989b4bf4c85c126d3da0ddb53fe2886b45f2c47d84624e88f195e01cda2d"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_QUALIFICATION.json",
+      "sha256": "1756373f9fb1a92cb766060bad10f1b9a393160d9dc47779e3b835f6420b8bd0"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001_PREFLIGHT.json",
+      "sha256": "02d4ee65aa9e719167f1edf3d7c5b62812ca08bc2ef5405c2791d0d6f2cb4990"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001_SOURCE_BACKUP.json",
+      "sha256": "905d9a55d6daec97d800251727c1615e95ddb9c717133f35f11e27d61c3e0364"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001/RESULT.json",
+      "sha256": "0c4f2688a7f51775d9f79b9e474a016c3d2456346b4a0f12cb70dd216d2a0d82"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001/TERMINAL.json",
+      "sha256": "2b9a35d9cfdcabda7abee68496520687b74c128bd56636a1248399fec4a88d77"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001_ACCEPTANCE.json",
+      "sha256": "72c0277bc2f3ae376bdcd41a800c7090405ae079b61fbabaa67255d62db53b7c"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001_FINAL_BACKUP.json",
+      "sha256": "5492948f34cf2f3520063aa72139c1701ab377ce4a81f253ecf591f769846663"
+    }
+  },
+  "native_v3_m5_technical_only_recovery_cold_20261129_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001.json",
+      "sha256": "64ab352c29c54722c47733cc07e415bdb553d46b280e24ef631bf791f6b016e1"
+    },
+    "role": "cold",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_DESIGN.json",
+      "sha256": "b897989b4bf4c85c126d3da0ddb53fe2886b45f2c47d84624e88f195e01cda2d"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_QUALIFICATION.json",
+      "sha256": "1756373f9fb1a92cb766060bad10f1b9a393160d9dc47779e3b835f6420b8bd0"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001_PREFLIGHT.json",
+      "sha256": "578e1ef2dc67daea6b39e72d4525446c6c8996a217ae9516c907bbb46f712ea1"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001_SOURCE_BACKUP.json",
+      "sha256": "a488b15c9f802855a35ee7efc17bd104bfbc6bc55d7e6d0900aff6da3980020e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001/RESULT.json",
+      "sha256": "bf5e463ccf3d083a19abfc09318914597da0e8c9a05ddf7fb26e7c68d9394895"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001/TERMINAL.json",
+      "sha256": "44d711b7766d373a94287e2cef5fe93f1af2cde80ec83e506c05e8b275a3ae83"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001_ACCEPTANCE.json",
+      "sha256": "3730617ca1fabd7033576728b94accabc1446317138b90c32d7eeecf17e4cc36"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001_FINAL_BACKUP.json",
+      "sha256": "2ecfc66291c69aebde1b69c7822da71f0200093ec0fe4dc4083cac53973688df"
+    }
   }
 }

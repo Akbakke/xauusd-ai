@@ -2,33 +2,31 @@
 
 Gjeldende bindinger eies av NEXT_RUN_POLICY.json; dokumentet er ikke en recipe.
 
-Aktiv fase er prognose av åpnings-/sluttretning (lavere/lik/høyere)
-på M5, M15, H1, H4 og D1
-ved hver lukkede M5-bar. Fasit sammenligner hver TF-bars åpning med
-forrige åpning og slutt med forrige slutt, med kjente likhetsutfall. Entry, Entry-Q og Exit
-kommer senere. Siste kjørte kontroll brukte TA-profilen med åtte
-spesialistfamilier og D1/makro via global kontekst. Native GC-retning
-har en egen beholdt modellrute. Barprognosen bruker egne treklassehoder
-for åpning og slutt på hver TF; den arver ingen S/F-aktivitetsmaske.
-Full-TA-profilen omfatter de kanoniske tekniske feltene og makro, mens
-felles fysisk GC MBP-1-komposisjon krever egen kvalifisering.
+Aktiv fase er prognose av neste helt framtidige TF-bars markedstilstand,
+med high–low-aktivitet og konservativ endpoint-side på M5/M15/H1/H4/D1.
+M5 er prognoseklokke. Aktiviteten bruker issue-kausal0,5ATR14; ukjent side
+eller kilde er ikke FLAT. Åpnings-/sluttfortegn beholdes separat som råfakta.
+Entry, Entry-Q og Exit kommer senere.
+
+Profilvalget29.11.2026 beholder åtte genuine XAUUSD-tekniske familier, alle
+fem tidsrammer og fire egne native D1-logret-/volatilitetsfelt. GC og57 eksterne
+makro-/kryssmarkedsfelt er utsatt. Deres kilde/kode/bevis beholdes; historisk
+makrotilgjengelighet er fortsatt uavklart utenfor den aktive profilen.
 
 ```text
-native XAUUSD M5-priser og kausalt lukkede M15/H1/H4/D1-barer
-  → indikatorer, observasjonsmasker, native signalmanifest og FIT-statistikk
-  → åtte spesialistfamilier og D1/makro-kontekst
-  → familie- og tidsrammeoppmerksomhet, separat blanding innen hver tidsramme
-  → per-TF representasjon og egne prognoser for åpnings- og sluttretning
-  → egen skåring av framtidig sluttretning og allerede observerbar åpning
+native XAUUSD M5 og kausalt lukkede M15/H1/H4/D1
+  → genuine indikatorer/masker, fire native D1-felt og TRAIN-normalisering
+  → åtte spesialistfamilier, TF-representasjoner og MTF-kontekst
+  → NativeFutureStateModel/Readout: aktivitet og betinget side per TF
+  → samsvarende mål/masker, M5-side-mean-trening og egne proper scores mot frossen prior
 ```
 
 Retningsinputs, fasit, masker, akser, priorer, tap og evaluering bygges
 fra native M5/høyere med egen kildeidentitet. M1 er for senere oppfølging
 av åpne handler. Eldre M1-baserte mål og dataklargjøring er sperret.
 
-GC-kjeden beholder MBP-1 trades/BBO, prisgrid, footprint, kontrakt og faktisk
-dekning i egen native feature- og modellrute. Åpnings-/sluttfasit og observerbarhet
-går til tap og skåring.
+Den utsatte GC-kjeden beholder MBP-1 trades/BBO, prisgrid, footprint, kontrakt og
+faktisk dekning i egen native feature- og modellrute; den er ikke TA-input.
 
 ## Eiere
 
@@ -48,10 +46,16 @@ går til tap og skåring.
   aldri en separat handelsregel.
 - Normalisering: entry_model_native_input_normalization_v1 og eksisterende
   unified_exit-native/composite normalization-eiere.
-- Aktiv barprognose: NativeM5BarDirectionModel i market_state_ta_integrated_model_v1,
-  med native_bar_direction_loss/score_sums i market_state_ta_integrated_objective_v1.
-  Felles encoder beholder fem TF, åtte familier og makro; gamle minuttqueryer
-  konstrueres ikke. Eldre S/F-eiere er historiske kontrakter.
+- Aktiv tilstandsprognose: NativeFutureStateModel/NativeFutureStateReadout i
+  market_state_ta_integrated_model_v1, med matchet aktivitet-/sideobjektiv i
+  market_state_ta_integrated_objective_v1 og native_future_state_provider_hlc_v1.
+  NativeM5BarDirectionModel og råbarhoder er beholdte separate referanser.
+- Teknisk fulltreningslivsløp: native_future_state_m5_side_mean_full_run_v1,
+  native_future_state_m5_side_mean_full_train_v1 og eksisterende fit-/observer-
+  eiere. native_future_state_m5_side_mean_full_resume_v1 eier dagens tekniske
+  FULL_RESUME-plan og metadata-/admisjonsport. Ruten er separat kvalifisert med
+  faktisk avbrudd, fysisk omstart og identisk neste batch; se CURRENT_HANDOVER.
+  Dette åpner ingen ny MAIN-plan eller hovedfit.
 - Fysisk ny native rute: qualify_market_state_native_m5_pipeline_v1,
   med eksakte ferske parameterplaner og uavhengig priskontroll før modellbaseline.
 - Entry-observerte markedsmål: entry_observed_market_horizons_v1; aktuelt

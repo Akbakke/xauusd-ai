@@ -17,21 +17,14 @@ Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt
   Les øvrige metode-/designdokumenter bare når den aktuelle oppgaven trenger dem.
   Ingen daglige historikkvedlegg eller gjentatt gjennomgang av uendrede steg.
   Prosessobservasjon og eksakte terminalkvitteringer overstyrer prosa.
-- Ikke relanser fullførte, claimede eller avbrutte engangsplaner.
-  Små lokale, lesende CPU-kontroller (høyst audit 4G/512M/900s, uten betalte
-  kall, modellfit, TEST, broker eller handel) kan innrømmes av integrator med
-  eksakt policybinding og ressursvakter. Brukerens stående autorisasjon for
-  det aktive ikke-GC M5/MTF-målet gjelder også store lokale 0 USD-kjøringer;
-  integrator innrømmer hver ny hashbundet engangsplan i NEXT_RUN_POLICY uten
-  nytt operatør-ja. training_enabled=false stenger fortsatt trening fram til
-  eksakt plan er kvalifisert og innrømmet. Full GC, TEST, broker, handel og
-  spending er utenfor denne autorisasjonen.
+- Ikke relanser fullførte, claimede eller avbrutte engangsplaner. En ny plan er
+  ikke autorisert av en gammel godkjenning. training_enabled=false stenger trening.
 - Én tung jobb innen CURRENT, alltid gjennom scripts/gx1_capped_run.sh og
   eksisterende maskinvarevakter. Separate prosjekter har separate prosjektlåser;
   dette svekker ingen kapasitets-, minne-, CPU-, effekt- eller temperaturgrense.
 - Gjenbruk ferdige inputs, targets, outputs og beståtte kontroller. Stabil
-  langkjøring kontrolleres omtrent én gang i timen; ingen minuttvis
-  modellpolling.
+  langkjøring kontrolleres omtrent hver15.–30.minutt, gjerne sjeldnere ved
+  stabil drift; ingen minuttvis modellpolling.
 - Modell-/treningskode endres bare for en konkret observert blokkering eller
   vedtatt designendring. Begrunn minste rettelse før implementasjon. Ingen
   forebyggende refaktorering, brede søk, nye rammeverk eller gjentatte fullsuiter.

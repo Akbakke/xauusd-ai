@@ -1,5 +1,28 @@
 # Læringsport for GX1
 
+## Aktiv prognosefase
+
+Gjeldende fase er native M5/MTF-tilstandsprognose før Entry/Exit, med den
+tekniske XAUUSD-profilen valgt29.11.2026. De historiske Entry-målingene nedenfor
+beholder sitt opprinnelige omfang; de er ikke den aktive profilens baseline
+eller kjøreautoritet. Aktuell funksjon, exact TRAIN-plan og terminalbevis eies
+av NEXT_RUN_POLICY.json og CURRENT_HANDOVER.md.
+
+Aktivitet, FLAT og sertifisert side må bruke samme masker/sannsynlighet i
+fasit, prior, loss og proper scores. M5-side-mean-trening har egen
+objektivhash og denominator; prior/proper scoring beholder sine matchede
+referansekontrakter. Ukjent side blir aldri FLAT. Sammenlign
+samme kvalifiserte TRAIN-rader med egen fersk INITIAL og frossen matchet prior;
+mål senere kronologisk generalisering separat. En kald teknisk replay er
+mekanikkbevis. Dagens FULL_RESUME-rute er separat kvalifisert 29.11 med faktisk
+SIGTERM, fysisk Windows-/WSL-omstart og identisk neste MAIN-batch på alle ti
+tilstandshasher. Se CURRENT_HANDOVER.md og aktiv policy for beviset. Prøven er
+et prefiks, ikke en full MAIN-kjøring, TRAIN-læringsmåling eller edge.
+Ingen blind ekstra epoke, TEST-tilpasning, Entry/Exit eller handel følger av
+teknisk klargjøring. Hele20-punktskvalifiseringen beholder sine åpne krav.
+
+## Historisk Entry-kvalifisering
+
 Det uavhengige Entry-målet fra 09.10 er målt før/etter 256 native optimizersteg.
 NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001 feilet læringsporten: alle 256 TRAIN-
 og 256 CONTROL-rader gir FLAT, og CONTROL slår ikke TRAIN-konstantene.

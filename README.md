@@ -7,15 +7,18 @@ mange timer; dager er støtte. LONG/SHORT/FLAT og avståtte muligheter skal
 kunne etterprøves. M30 vurderes når tilført verdi kan måles.
 Arbeidet nå er offline datakvalifisering og læring; handel er ikke lansert.
 
-Først brukes de eksisterende26månedene med GC MBP-1 sammen med XAUUSD-priser.
-Alle genuine indikatorer skal kontrolleres individuelt og følges gjennom
-samtlige tidsrammer til faktisk modellkonsum. Åtte spesialistencodere og
-niende D1/makro-kontekst samarbeider i samme native modell. Denne bølgen
-bygger og kvalifiserer Entry; Exit vurderes eller trenes ikke. Separate
-SMC-/MBP-modeller eller ensemble krever målt merverdi i samme tidsordnede
-out-of-fold-oppsett før de eventuelt erstatter hovedsporet.
-MBP-1 bidrar med observerte trades, BBO, order counts, flow, volumprofil og
-footprint. Manglende dybde, aggressor eller historikk konstrueres aldri.
+Aktiv første fase er prognose av framtidig OPP/NED/FLAT før Entry. Native
+XAUUSD M5 er prognoseklokke, med kausalt lukkede M15/H1/H4/D1 og alle åtte
+tekniske spesialistfamilier. Fire egne XAUUSD-D1-felt beholdes. GC og de57
+eksterne makrofeltene er utsatt etter brukerens profilvalg29.11.2026.
+Åpnings-/sluttfortegn beholdes som separate rå prisfakta; de er ikke alene den
+aktive high–low-/aktivitets-/sidefasiten. Entry, Entry-Q og Exit kommer senere.
+Alle genuine indikatorer skal kontrolleres til faktisk modellkonsum.
+
+Den beholdte GC-kjeden omfatter26måneder MBP-1 med trades, BBO, order counts,
+flow, volumprofil og footprint. Ukjent aggressor, dybde eller historikk
+konstrueres aldri. Kilder og originale målinger beholdes for senere separat
+kvalifisert sammenligning; de er ikke aktive inputs i den tekniske profilen.
 
 Eneste arbeidsrepo er /home/andre2/src/GX1_CURRENT, branch work/gx1-current.
 Les AGENTS.md og GX1_RULES.md før arbeid. Start med:

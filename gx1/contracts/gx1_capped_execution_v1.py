@@ -6729,3 +6729,292 @@ def require_native_v3_m5_technical_only_mechanics_execution(*,plan_sha256,scope)
 
 if __name__ == "__main__":
     raise SystemExit(_main())
+
+# BEGIN GX1 NATIVE TA PERFORMANCE GUARDS 20261129 004
+_TA_PERFORMANCE_PARENT = 'fe5b507f881fc46dd1a4ffb8202d84fb8f956447'
+_TA_PERFORMANCE_PROTOCOL = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_PERFORMANCE_QUALIFICATION_20261129_004/PROTOCOL.json', 'sha256': '049146f8bb16ac0d765643b47145d11ae65ff3a610f08be4546e958af68e4f07'}
+_TA_PERFORMANCE_FLAG = '--v3-m5-technical-only-performance-plan-sha256'
+_TA_PERFORMANCE_PREFIX = 'GX1_NATIVE_TA_PERFORMANCE'
+_TA_PERFORMANCE_SHELL_ADDITIONS = (('NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS=false\n', 'NATIVE_TA_PERFORMANCE=false\nNATIVE_TA_PERFORMANCE_PLAN_SHA256=\nNATIVE_TA_PERFORMANCE_POWER_W=\n'), ('# BEGIN GX1 V3 M5 TECHNICAL ONLY MECHANICS ROUTE 20261129 001\n', '# BEGIN GX1 NATIVE TA PERFORMANCE ROUTE 20261129 004\nmatches_bound_native_ta_performance() {\n  if [[ $# -eq 6 ]]; then\n    [[ "$6" == --preflight ]] || return 1\n    set -- "${@:1:5}"\n  fi\n  [[ $# -eq 5 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.measure_native_future_state_throughput_v1 \\\n    && "$4" == --v3-m5-technical-only-performance-plan-sha256 \\\n    && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local power expected_plan matches=0\n  for power in 200 250; do\n    expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_${power}W_20261129_004.json"\n    if [[ -f "$expected_plan" && ! -L "$expected_plan" \\\n      && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n      && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$5" ]]; then\n      NATIVE_TA_PERFORMANCE_POWER_W="$power"\n      matches=$((matches + 1))\n    fi\n  done\n  [[ "$matches" == 1 ]]\n}\nconfigure_native_ta_performance() {\n  matches_bound_native_ta_performance "$@" || { echo \'FATAL: exact current TA performance CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -n "$POWER_BENCHMARK_SCOPE_JSON" && "$POWER_BENCHMARK_SCOPE_SHA256" =~ ^[0-9a-f]{64}$ ]] || {\n    echo \'FATAL: current TA performance requires canonical containment and exact power scope\' >&2; exit 75;\n  }\n  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_${NATIVE_TA_PERFORMANCE_POWER_W}W_20261129_004"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: current TA performance requires fresh canonical output\' >&2; exit 75;\n  }\n  NATIVE_TA_PERFORMANCE=true\n  NATIVE_TA_PERFORMANCE_PLAN_SHA256="$5"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=1800\n  TRAINER_MODEL_MAX_WALL_SECONDS=1770\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 NATIVE TA PERFORMANCE ROUTE 20261129 004\n\n'), ('# BEGIN GX1 V3 M5 TECHNICAL ONLY MECHANICS DISPATCH 20261129 001\n', '# BEGIN GX1 NATIVE TA PERFORMANCE DISPATCH 20261129 004\n  local ta_performance_arg\n  for ta_performance_arg in "$@"; do\n    case "$ta_performance_arg" in\n      --v3-m5-technical-only-performance-plan-sha256|--v3-m5-technical-only-performance-plan-sha256=*) configure_native_ta_performance "$@"; return ;;\n    esac\n  done\n# END GX1 NATIVE TA PERFORMANCE DISPATCH 20261129 004\n'), ('  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS="$NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS" \\\n', '  --setenv=GX1_NATIVE_TA_PERFORMANCE="$NATIVE_TA_PERFORMANCE" \\\n  --setenv=GX1_NATIVE_TA_PERFORMANCE_PLAN_SHA256="$NATIVE_TA_PERFORMANCE_PLAN_SHA256" \\\n  --setenv=GX1_NATIVE_TA_PERFORMANCE_POWER_W="$NATIVE_TA_PERFORMANCE_POWER_W" \\\n'), ("    '160 170') TRAINER_GPU_MAX_POWER_LIMIT_W=160; TRAINER_GPU_MAX_POWER_DRAW_W=170 ;;\n", '    \'200 250\'|\'250 250\')\n      [[ "$NATIVE_TA_PERFORMANCE" == true && "$benchmark_limits" == "$NATIVE_TA_PERFORMANCE_POWER_W 250" ]] || { echo \'FATAL: native TA power scope differs from exact trial\' >&2; exit 75; }\n      TRAINER_GPU_MAX_POWER_LIMIT_W=250; TRAINER_GPU_MAX_POWER_DRAW_W=250 ;;\n'))
+
+
+def _native_ta_performance_without_additions(current):
+    require = _native_v3_development_require
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    result = dict(current)
+    begin = '\n# BEGIN GX1 NATIVE TA PERFORMANCE GUARDS 20261129 004\n'
+    end = '# END GX1 NATIVE TA PERFORMANCE GUARDS 20261129 004\n'
+    text = result[names[0]]
+    require(text.count(begin) == 1 and text.endswith(end), 'TA_PERFORMANCE_EXACT_GUARD_APPEND')
+    result[names[0]] = text[:text.index(begin)]
+    text = result[names[1]]
+    for anchor, fragment in _TA_PERFORMANCE_SHELL_ADDITIONS:
+        require(text.count(fragment) == text.count(fragment + anchor) == 1, 'TA_PERFORMANCE_EXACT_SHELL_ADDITION')
+        text = text.replace(fragment + anchor, anchor, 1)
+    result[names[1]] = text
+    return result
+
+
+def native_ta_performance_guard_source_bridge(producer_hashes, *, producer_commit=_TA_PERFORMANCE_PARENT):
+    import hashlib, subprocess
+    require = _native_v3_development_require
+    require(producer_commit == _TA_PERFORMANCE_PARENT, 'TA_PERFORMANCE_BRIDGE_PARENT')
+    repo = Path(__file__).resolve().parents[2]
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    before = {n: subprocess.check_output(['git', 'show', producer_commit + ':' + n], cwd=repo).decode() for n in names}
+    original = {n: hashlib.sha256(v.encode()).hexdigest() for n, v in before.items()}
+    require(producer_hashes == original, 'TA_PERFORMANCE_BRIDGE_PRODUCER_HASHES')
+    current = {n: (repo / n).read_text() for n in names}
+    require(_native_ta_performance_without_additions(current) == before, 'TA_PERFORMANCE_PREDECESSOR_UNCHANGED')
+    return {'producer_commit': producer_commit, 'checked_guard_owners': 2,
+        'old_guard_routes_preserved': True, 'old_numeric_resource_environment_function_unchanged': True,
+        'new_benchmark_requires_separate_admission': True,
+        'owners': {n: {'original_sha256': original[n], 'current_sha256': hashlib.sha256(current[n].encode()).hexdigest()} for n in names},
+        'runtime_wrapper_bridge': native_ta_performance_wrapper_source_bridge('7692f63d9ccea82d96de31428a5422fee6a1426d79f230c9bc631216efe14afc', producer_commit=producer_commit)}
+
+
+_TA_PERFORMANCE_WRAPPER_CHANGES = (('[[ $# -ge 1 ]] || die "missing canonical trainer command"\n', '[[ $# -ge 1 ]] || die "missing canonical trainer command"\n# Native TA metadata preflight validates its live scope without consuming it.\nbenchmark_preflight=false\nbenchmark_expected_power="$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W"\nif [[ "${GX1_NATIVE_TA_PERFORMANCE:-false}" == true ]]; then\n  [[ "${GX1_NATIVE_TA_PERFORMANCE_POWER_W:-}" == 200 || "${GX1_NATIVE_TA_PERFORMANCE_POWER_W:-}" == 250 ]] \\\n    || die "invalid native TA benchmark treatment"\n  [[ "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" == 250 && "$GX1_TRAINER_GPU_MAX_POWER_DRAW_W" == 250 \\\n    && -n "$benchmark_scope" && -n "$benchmark_sha" \\\n    && ( $# == 5 || $# == 6 ) ]] || die "incomplete native TA benchmark command or scope"\n  [[ "$1" == "$benchmark_python" && "$2" == -m \\\n    && "$3" == gx1.audit.measure_native_future_state_throughput_v1 \\\n    && "$4" == --v3-m5-technical-only-performance-plan-sha256 \\\n    && "$5" == "${GX1_NATIVE_TA_PERFORMANCE_PLAN_SHA256:-}" \\\n    && "$5" =~ ^[0-9a-f]{64}$ ]] || die "native TA benchmark requires exact protected command"\n  if [[ $# == 6 ]]; then\n    [[ "$6" == --preflight ]] || die "unexpected native TA benchmark argument"\n    benchmark_preflight=true\n  fi\n  benchmark_expected_power="$GX1_NATIVE_TA_PERFORMANCE_POWER_W"\nfi\n'), ('  if [[ "$benchmark_claimed" == true ]] && float_gt "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" "$power_limit"; then\n    die "configured GPU power limit differs from the exact benchmark treatment during $phase"\n  fi\n', '  if [[ "$benchmark_claimed" == true || "$benchmark_preflight" == true ]] \\\n    && { float_gt "$benchmark_expected_power" "$power_limit" || float_gt "$power_limit" "$benchmark_expected_power"; }; then\n    die "configured GPU power limit differs from the exact benchmark treatment during $phase"\n  fi\n'), ('  benchmark_action claim -- "$@" >/dev/null || die "power benchmark claim rejected"\n  benchmark_claimed=true\n', '  if [[ "$benchmark_preflight" == true ]]; then\n    benchmark_action inspect -- "$@" >/dev/null || die "power benchmark preflight inspection rejected"\n  else\n    benchmark_action claim -- "$@" >/dev/null || die "power benchmark claim rejected"\n    benchmark_claimed=true\n  fi\n'), ('    if [[ "$benchmark_claimed" == true ]] && float_gt "$GX1_TRAINER_GPU_MAX_POWER_LIMIT_W" "$power_limit"; then\n      breach=benchmark_treatment_changed\n    fi\n', '    if [[ "$benchmark_claimed" == true || "$benchmark_preflight" == true ]] \\\n      && { float_gt "$benchmark_expected_power" "$power_limit" || float_gt "$power_limit" "$benchmark_expected_power"; }; then\n      breach=benchmark_treatment_changed\n    fi\n'))
+
+def native_ta_performance_wrapper_source_bridge(producer_hash, *, producer_commit=_TA_PERFORMANCE_PARENT):
+    # Prove the exact native-only correction preserves predecessor bytes.
+    import hashlib, json, subprocess
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    name = 'scripts/gx1_guarded_trainer_exec.sh'
+    require(producer_commit == _TA_PERFORMANCE_PARENT, 'TA_PERFORMANCE_WRAPPER_PARENT')
+    before = subprocess.check_output(['git', 'show', producer_commit + ':' + name], cwd=repo).decode()
+    require(hashlib.sha256(before.encode()).hexdigest() == producer_hash, 'TA_PERFORMANCE_WRAPPER_PRODUCER_HASH')
+    protocol_raw = Path(_TA_PERFORMANCE_PROTOCOL['path']).read_bytes()
+    require(hashlib.sha256(protocol_raw).hexdigest() == _TA_PERFORMANCE_PROTOCOL['sha256'], 'TA_PERFORMANCE_WRAPPER_PROTOCOL_SHA')
+    before_ref = json.loads(protocol_raw)['global_wrapper_source_before']
+    before_path = Path(before_ref['path'])
+    require(before_ref['sha256'] == producer_hash and before_path.is_file() and not before_path.is_symlink()
+        and before_path.read_bytes() == before.encode(), 'TA_PERFORMANCE_WRAPPER_BEFORE_REFERENCE')
+    current = (repo / name).read_text()
+    stripped = current
+    for old, new in _TA_PERFORMANCE_WRAPPER_CHANGES:
+        require(stripped.count(new) == 1, 'TA_PERFORMANCE_EXACT_WRAPPER_CHANGE')
+        stripped = stripped.replace(new, old, 1)
+    require(stripped == before, 'TA_PERFORMANCE_PREDECESSOR_WRAPPER_UNCHANGED')
+    return {'path': name, 'producer_commit': producer_commit, 'original_sha256': producer_hash,
+        'current_sha256': hashlib.sha256(current.encode()).hexdigest(), 'old_wrapper_routes_preserved': True,
+        'source_before': before_ref, 'exact_known_changes': len(_TA_PERFORMANCE_WRAPPER_CHANGES)}
+
+
+def _native_ta_performance_bound_plan(plan_sha256):
+    from gx1.audit import measure_native_future_state_throughput_v1 as run
+    require = _native_v3_development_require
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'TA_PERFORMANCE_PLAN_SHA')
+    repo = Path(__file__).resolve().parents[2]
+    preflight = sys.argv[-1:] == ['--preflight']
+    args = [_TA_PERFORMANCE_FLAG, plan_sha256] + (['--preflight'] if preflight else [])
+    require(Path.cwd().resolve() == repo and Path(sys.executable).absolute() == repo / '.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo / 'gx1/audit/measure_native_future_state_throughput_v1.py'
+        and sys.argv[1:] == args, 'TA_PERFORMANCE_EXACT_ARGV')
+    bound = run.current_ta_performance_inspect(plan_sha256, admitted=not preflight)
+    require(type(bound) is dict and bound.get('preflight') is preflight, 'TA_PERFORMANCE_BOUND_PREFLIGHT')
+    plan = bound['plan_value']; power = plan.get('power_w')
+    require(type(power) is int and power in (200, 250) and plan.get('protocol') == _TA_PERFORMANCE_PROTOCOL, 'TA_PERFORMANCE_PROTOCOL_POWER')
+    name = 'NATIVE_V3_M5_TECHNICAL_ONLY_PERF_%dW_20261129_004' % power
+    require(bound['plan'] == {'path': str(repo / 'configs/research' / (name + '.json')), 'sha256': plan_sha256}
+        and bound['output_root'] == str(Path('/home/andre2/GX1_RUNS') / name), 'TA_PERFORMANCE_EXACT_PLAN_OUTPUT')
+    return bound
+
+
+def _native_ta_performance_environment(plan_sha256, bound):
+    require = _native_v3_development_require
+    scope_ref = bound['power_scope']; power = bound['plan_value']['power_w']
+    require(type(scope_ref) is dict and set(scope_ref) == {'path', 'sha256'}
+        and type(scope_ref['path']) is str and Path(scope_ref['path']).is_absolute()
+        and type(scope_ref['sha256']) is str and re.fullmatch('[0-9a-f]{64}', scope_ref['sha256']) is not None, 'TA_PERFORMANCE_POWER_SCOPE_REF')
+    expected = {_TA_PERFORMANCE_PREFIX: 'true', _TA_PERFORMANCE_PREFIX + '_PLAN_SHA256': plan_sha256,
+        _TA_PERFORMANCE_PREFIX + '_POWER_W': str(power), 'GX1_POWER_BENCHMARK_SCOPE_JSON': scope_ref['path'],
+        'GX1_POWER_BENCHMARK_SCOPE_SHA256': scope_ref['sha256']}
+    require(all(not k.startswith(_TA_PERFORMANCE_PREFIX) or k in expected for k in os.environ), 'TA_PERFORMANCE_UNKNOWN_ENV')
+    require(all(v in ('false', '') for k, v in os.environ.items()
+        if k.startswith('GX1_NATIVE_') and not k.startswith(_TA_PERFORMANCE_PREFIX)), 'TA_PERFORMANCE_MIXED_NATIVE_ENV')
+    fields = {'MAX_WALL_SECONDS': 1800, 'MODEL_MAX_WALL_SECONDS': 1770, 'ATTENDED_STAGE_REQUIRED': 'false',
+        'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288,
+        'GPU_MONITOR_INTERVAL_SECONDS': 1, 'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    expected.update({'GX1_TRAINER_' + k: str(v) for k, v in fields.items()})
+    require(all(os.environ.get(k) == v for k, v in expected.items()), 'TA_PERFORMANCE_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def _native_ta_performance_power_proof(bound):
+    import csv, hashlib, math, subprocess
+    from datetime import datetime, timezone
+    from gx1.contracts import local_power_benchmark_v1 as power_owner
+    require = _native_v3_development_require
+    reference = bound['plan']; scope_ref = bound['power_scope']; target = bound['plan_value']['power_w']
+    scope, plan, receipt = power_owner.read_active_native_ta_benchmark(scope_ref['path'], scope_ref['sha256'],
+        plan_path=reference['path'], plan_sha256=reference['sha256'], now_utc=datetime.now(timezone.utc))
+    require(scope.get('target_power_limit_w') == target and scope.get('baseline_power_limit_w') == 200
+        and scope.get('baseline_restore_required') is True and scope.get('protocol') == _TA_PERFORMANCE_PROTOCOL,
+        'TA_PERFORMANCE_ACTIVE_POWER_SCOPE')
+    repo = Path(__file__).resolve().parents[2]
+    helper = repo / 'scripts/gx1_host_telemetry_bridge_query.sh'
+    require(os.environ.get('GX1_TRAINER_HOST_TELEMETRY_QUERY_PATH') == str(helper)
+        and helper.is_file() and not helper.is_symlink() and helper.resolve() == helper, 'TA_PERFORMANCE_SIGNED_QUERY_OWNER')
+    keys = ('URL', 'CERT_PATH', 'CERT_SHA256', 'GPU_UUID', 'TIMEOUT_SECONDS')
+    values = [os.environ.get('GX1_TRAINER_HOST_TELEMETRY_' + k) for k in keys]
+    require(all(type(v) is str and v for v in values) and values[3] == scope['gpu_uuid'], 'TA_PERFORMANCE_SIGNED_QUERY_BINDING')
+    signed = subprocess.check_output([str(helper), *values, '--host-resources'], text=True, timeout=7).strip()
+    fields = next(csv.reader([signed]))
+    require(len(fields) == 14 and '\n' not in signed and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', fields[3].strip()) is not None,
+        'TA_PERFORMANCE_SIGNED_POWER_FIELDS')
+    observed = float(fields[3].strip())
+    require(math.isfinite(observed) and observed == target, 'TA_PERFORMANCE_SIGNED_EXACT_POWER')
+    nvml_raw = subprocess.check_output(['nvidia-smi', '--id=' + scope['gpu_uuid'], '--query-gpu=uuid,power.limit',
+        '--format=csv,noheader,nounits'], text=True, timeout=7).strip()
+    nvml = list(csv.reader(nvml_raw.splitlines()))
+    require(len(nvml) == 1 and len(nvml[0]) == 2 and nvml[0][0].strip() == scope['gpu_uuid']
+        and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', nvml[0][1].strip()) is not None, 'TA_PERFORMANCE_NVML_GPU_IDENTITY')
+    watts = float(nvml[0][1].strip())
+    require(math.isfinite(watts) and watts == target, 'TA_PERFORMANCE_NVML_EXACT_POWER')
+    return {'observed_utc': datetime.now(timezone.utc).isoformat(), 'target_power_limit_w': target,
+        'gpu_uuid': scope['gpu_uuid'], 'signed_host_query': signed,
+        'signed_query_source_sha256': hashlib.sha256(helper.read_bytes()).hexdigest(),
+        'nvidia_smi': nvml_raw, 'scope': scope_ref, 'keeper_pid': receipt['keeper_pid'],
+        'exact_power_verified_before_NN': True}
+
+
+def require_native_ta_performance_benchmark_execution(*, plan_sha256):
+    bound = _native_ta_performance_bound_plan(plan_sha256)
+    resource = _native_ta_performance_environment(plan_sha256, bound)
+    power = _native_ta_performance_power_proof(bound)
+    return {**resource, **bound, 'kind': 'native_ta_performance_benchmark', 'power_proof': power,
+        'resource_proof_only': True, 'training_authority_granted': not bound['preflight'],
+        'optimizer_authority_granted': not bound['preflight'], 'main_fit_authority_granted': False}
+# END GX1 NATIVE TA PERFORMANCE GUARDS 20261129 004
+
+# BEGIN GX1 CURRENT TA FULL RESUME GUARDS 20261129 001
+_V3_M5_TECHNICAL_ONLY_FULL_RESUME_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/SOURCE_DESIGN.json', 'sha256': 'b897989b4bf4c85c126d3da0ddb53fe2886b45f2c47d84624e88f195e01cda2d'}
+_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PREFIX = 'GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME'
+_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PATH_FLAG = '--v3-m5-technical-only-full-resume-plan-json'
+_V3_M5_TECHNICAL_ONLY_FULL_RESUME_SHA_FLAG = '--v3-m5-technical-only-full-resume-plan-sha256'
+_V3_M5_TECHNICAL_ONLY_FULL_RESUME_MODULE = 'gx1.audit.native_future_state_m5_side_mean_full_resume_v1'
+_V3_M5_TECHNICAL_ONLY_FULL_RESUME_SHELL_ADDITIONS = (('NATIVE_TA_PERFORMANCE=false\n', 'NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME=false\nNATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON=\nNATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256=\nNATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=\n'), ('# BEGIN GX1 NATIVE TA PERFORMANCE ROUTE 20261129 004\n', '# BEGIN GX1 CURRENT TA FULL RESUME ROUTE 20261129 001\nmatches_bound_native_v3_m5_technical_only_full_resume() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_m5_side_mean_full_resume_v1 \\\n    && "$4" == --v3-m5-technical-only-full-resume-plan-json \\\n    && "$6" == --v3-m5-technical-only-full-resume-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local run_id="${5##*/}"\n  run_id="${run_id%.json}"\n  case "$run_id" in\n    NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001) NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=reference ;;\n    NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001) NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=interrupted ;;\n    NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001) NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=cold ;;\n    *)\n      [[ "$run_id" =~ ^NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_[0-9]{8}_[0-9]{3}$ ]] || return 1\n      NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=main_resume ;;\n  esac\n  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"\n  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_v3_m5_technical_only_full_resume() {\n  matches_bound_native_v3_m5_technical_only_full_resume "$@" || { echo \'FATAL: exact current TA full-resume CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: current TA full-resume requires canonical trainer containment\' >&2; exit 75;\n  }\n  local run_id="${5##*/}"\n  local output="/home/andre2/GX1_RUNS/${run_id%.json}"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: current TA full-resume requires fresh canonical output\' >&2; exit 75;\n  }\n  NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME=true\n  NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON="$5"\n  NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=1800\n  TRAINER_MODEL_MAX_WALL_SECONDS=1770\n  if [[ "$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE" == main_resume ]]; then\n    TRAINER_MAX_WALL_SECONDS=12000\n    TRAINER_MODEL_MAX_WALL_SECONDS=11970\n  fi\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 CURRENT TA FULL RESUME ROUTE 20261129 001\n\n'), ('# BEGIN GX1 NATIVE TA PERFORMANCE DISPATCH 20261129 004\n', '# BEGIN GX1 CURRENT TA FULL RESUME DISPATCH 20261129 001\n  local current_ta_full_resume_arg\n  for current_ta_full_resume_arg in "$@"; do\n    case "$current_ta_full_resume_arg" in\n      --v3-m5-technical-only-full-resume-plan-json|--v3-m5-technical-only-full-resume-plan-json=*|--v3-m5-technical-only-full-resume-plan-sha256|--v3-m5-technical-only-full-resume-plan-sha256=*) configure_native_v3_m5_technical_only_full_resume "$@"; return ;;\n    esac\n  done\n# END GX1 CURRENT TA FULL RESUME DISPATCH 20261129 001\n'), ('  --setenv=GX1_NATIVE_TA_PERFORMANCE="$NATIVE_TA_PERFORMANCE" \\\n', '  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME" \\\n  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256" \\\n  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE" \\\n'))
+
+
+def _native_v3_m5_side_mean_full_resume_execution(role):
+    _native_v3_development_require(role in ('reference', 'interrupted', 'cold', 'main_resume'), 'TA_FULL_RESUME_ROLE')
+    return (_native_v3_m5_technical_only_full_train_execution() if role == 'main_resume'
+        else _native_v3_development_execution('warm'))
+
+
+def _native_v3_m5_side_mean_full_resume_identity(repo, plan_path):
+    require = _native_v3_development_require
+    require(type(plan_path) is str, 'TA_FULL_RESUME_TYPED_PATH')
+    path = Path(plan_path)
+    names = {'NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_' + name.upper() + '_20261129_001': name
+        for name in ('reference', 'interrupted', 'cold')}
+    name = path.stem
+    role = names.get(name)
+    if role is None:
+        require(re.fullmatch('NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_[0-9]{8}_[0-9]{3}', name) is not None,
+            'TA_FULL_RESUME_CANONICAL_RUN_ID')
+        role = 'main_resume'
+    require(path == repo / 'configs/research' / (name + '.json'), 'TA_FULL_RESUME_CANONICAL_PLAN_PATH')
+    return name, role
+
+
+def _native_v3_m5_side_mean_full_resume_without_additions(current):
+    require = _native_v3_development_require
+    result = dict(current)
+    name = 'gx1/contracts/gx1_capped_execution_v1.py'
+    begin = '\n# BEGIN GX1 CURRENT TA FULL RESUME GUARDS 20261129 001\n'
+    end = '# END GX1 CURRENT TA FULL RESUME GUARDS 20261129 001\n'
+    value = result[name]
+    require(value.count(begin) == 1 and value.endswith(end), 'TA_FULL_RESUME_EXACT_APPEND')
+    result[name] = value[:value.index(begin)]
+    name = 'scripts/gx1_capped_run.sh'
+    value = result[name]
+    for anchor, fragment in _V3_M5_TECHNICAL_ONLY_FULL_RESUME_SHELL_ADDITIONS:
+        require(value.count(fragment) == value.count(fragment + anchor) == 1, 'TA_FULL_RESUME_EXACT_SHELL_ADDITION')
+        value = value.replace(fragment + anchor, anchor, 1)
+    result[name] = value
+    return result
+
+
+def native_v3_m5_side_mean_full_resume_guard_source_bridge(producer_hashes):
+    import hashlib
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    design = _native_v3_development_read(_V3_M5_TECHNICAL_ONLY_FULL_RESUME_DESIGN['path'],
+        _V3_M5_TECHNICAL_ONLY_FULL_RESUME_DESIGN['sha256'])
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    before = {}
+    for name in names:
+        binding = design['source_before'][name]
+        path = Path(_V3_M5_TECHNICAL_ONLY_FULL_RESUME_DESIGN['path']).parent / 'SOURCE_BEFORE' / name
+        require(type(binding) is dict and set(binding) == {'path', 'sha256'} and binding['path'] == str(path)
+            and path.is_file() and not path.is_symlink() and path.resolve() == path, 'TA_FULL_RESUME_CANONICAL_SOURCE_BEFORE')
+        raw = path.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == binding['sha256'], 'TA_FULL_RESUME_SOURCE_BEFORE_SHA')
+        before[name] = raw.decode()
+    original = {name: hashlib.sha256(value.encode()).hexdigest() for name, value in before.items()}
+    require(producer_hashes == original, 'TA_FULL_RESUME_PREDECESSOR_HASHES')
+    current = {name: (repo / name).read_text() for name in names}
+    require(_native_v3_m5_side_mean_full_resume_without_additions(current) == before,
+        'TA_FULL_RESUME_PREDECESSOR_UNCHANGED')
+    return {'source_design': _V3_M5_TECHNICAL_ONLY_FULL_RESUME_DESIGN,
+        'old_guard_routes_preserved': True, 'new_resume_requires_exact_admission': True,
+        'owners': {name: {'original_sha256': original[name],
+            'current_sha256': hashlib.sha256(current[name].encode()).hexdigest()} for name in names}}
+
+
+def _native_v3_m5_side_mean_full_resume_environment(plan_sha256, bound):
+    require = _native_v3_development_require
+    role = bound['role']
+    execution = _native_v3_m5_side_mean_full_resume_execution(role)
+    prefix = _V3_M5_TECHNICAL_ONLY_FULL_RESUME_PREFIX
+    expected = {prefix: 'true', prefix + '_PLAN_JSON': bound['plan']['path'],
+        prefix + '_PLAN_SHA256': plan_sha256, prefix + '_ROLE': role,
+        'GX1_POWER_BENCHMARK_SCOPE_JSON': '', 'GX1_POWER_BENCHMARK_SCOPE_SHA256': ''}
+    fields = {'MAX_WALL_SECONDS': execution['outer_seconds'], 'MODEL_MAX_WALL_SECONDS': execution['internal_seconds'],
+        'ATTENDED_STAGE_REQUIRED': 'false', 'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288,
+        'GPU_MONITOR_INTERVAL_SECONDS': 1, 'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    expected.update({'GX1_TRAINER_' + key: str(value) for key, value in fields.items()})
+    require(all(not key.startswith(prefix) or key in expected for key in os.environ), 'TA_FULL_RESUME_UNKNOWN_ENV')
+    require(all(value in ('', 'false') for key, value in os.environ.items()
+        if key.startswith('GX1_NATIVE_') and not key.startswith(prefix)), 'TA_FULL_RESUME_MIXED_NATIVE_ENV')
+    require(all(os.environ.get(key) == value for key, value in expected.items()), 'TA_FULL_RESUME_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_native_v3_m5_side_mean_full_resume_execution(*, plan_sha256):
+    # Metadata owner must establish source/parent/boot/snapshot/one-use authority before any NN.
+    from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as owner
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'TA_FULL_RESUME_TYPED_SHA')
+    preflight = sys.argv[-1:] == ['--preflight']
+    require(len(sys.argv) == (6 if preflight else 5), 'TA_FULL_RESUME_EXACT_ARGV')
+    plan_path = sys.argv[2]
+    expected = [_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PATH_FLAG, plan_path,
+        _V3_M5_TECHNICAL_ONLY_FULL_RESUME_SHA_FLAG, plan_sha256] + (['--preflight'] if preflight else [])
+    require(Path.cwd().resolve() == repo and Path(sys.executable).absolute() == repo / '.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo / 'gx1/audit/native_future_state_m5_side_mean_full_resume_v1.py'
+        and sys.argv[1:] == expected, 'TA_FULL_RESUME_EXACT_ARGV')
+    name, role = _native_v3_m5_side_mean_full_resume_identity(repo, plan_path)
+    bound = owner.require_current_ta_full_resume_metadata(plan_path=plan_path,
+        plan_sha256=plan_sha256, admitted=not preflight)
+    require(type(bound) is dict and bound.get('role') == role and bound.get('preflight') is preflight
+        and bound.get('plan') == {'path': plan_path, 'sha256': plan_sha256}
+        and bound.get('output_root') == str(Path('/home/andre2/GX1_RUNS') / name), 'TA_FULL_RESUME_CANONICAL_METADATA_BINDING')
+    plan = bound['plan_value']
+    require(type(plan) is dict and plan.get('run_id') == name and plan.get('role') == plan.get('lane') == role
+        and plan.get('output_root') == bound['output_root'] and plan.get('input_scope') == 'native_XAU_technical_only',
+        'TA_FULL_RESUME_EXACT_PLAN_ROLE')
+    proof = _native_v3_m5_side_mean_full_resume_environment(plan_sha256, bound)
+    return {**proof, 'plan': bound['plan'], 'output_root': bound['output_root'], 'role': role,
+        'preflight': preflight, 'training_authority_granted': not preflight,
+        'optimizer_authority_granted': not preflight,
+        'main_fit_authority_granted': not preflight and role == 'main_resume',
+        'kind': 'native_v3_m5_side_mean_full_resume', 'metadata_owner_verified_before_NN': True}
+# END GX1 CURRENT TA FULL RESUME GUARDS 20261129 001

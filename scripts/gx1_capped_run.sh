@@ -148,6 +148,13 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 # END GX1 PROVIDER HLC ALL TF ROUTES 20261124 001 STATE
 # BEGIN GX1 PROVIDER HLC INITIAL ROUTE 20261123 001 STATE
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
+NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME=false
+NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON=
+NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256=
+NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=
+NATIVE_TA_PERFORMANCE=false
+NATIVE_TA_PERFORMANCE_PLAN_SHA256=
+NATIVE_TA_PERFORMANCE_POWER_W=
 NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS=false
 NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS_PLAN_SHA256=
 NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS_MODE=
@@ -1409,6 +1416,128 @@ configure_native_provider_hlc_learning_resume() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
+
+# BEGIN GX1 CURRENT TA FULL RESUME ROUTE 20261129 001
+matches_bound_native_v3_m5_technical_only_full_resume() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_future_state_m5_side_mean_full_resume_v1 \
+    && "$4" == --v3-m5-technical-only-full-resume-plan-json \
+    && "$6" == --v3-m5-technical-only-full-resume-plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local run_id="${5##*/}"
+  run_id="${run_id%.json}"
+  case "$run_id" in
+    NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_REFERENCE_20261129_001) NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=reference ;;
+    NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_INTERRUPTED_20261129_001) NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=interrupted ;;
+    NATIVE_V3_M5_TECHNICAL_ONLY_RECOVERY_COLD_20261129_001) NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=cold ;;
+    *)
+      [[ "$run_id" =~ ^NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_[0-9]{8}_[0-9]{3}$ ]] || return 1
+      NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE=main_resume ;;
+  esac
+  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"
+  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \
+    && "$(readlink -f "$expected_plan")" == "$expected_plan" \
+    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_native_v3_m5_technical_only_full_resume() {
+  matches_bound_native_v3_m5_technical_only_full_resume "$@" || { echo 'FATAL: exact current TA full-resume CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: current TA full-resume requires canonical trainer containment' >&2; exit 75;
+  }
+  local run_id="${5##*/}"
+  local output="/home/andre2/GX1_RUNS/${run_id%.json}"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
+    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: current TA full-resume requires fresh canonical output' >&2; exit 75;
+  }
+  NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME=true
+  NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON="$5"
+  NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=1800
+  TRAINER_MODEL_MAX_WALL_SECONDS=1770
+  if [[ "$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE" == main_resume ]]; then
+    TRAINER_MAX_WALL_SECONDS=12000
+    TRAINER_MODEL_MAX_WALL_SECONDS=11970
+  fi
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 CURRENT TA FULL RESUME ROUTE 20261129 001
+
+# BEGIN GX1 NATIVE TA PERFORMANCE ROUTE 20261129 004
+matches_bound_native_ta_performance() {
+  if [[ $# -eq 6 ]]; then
+    [[ "$6" == --preflight ]] || return 1
+    set -- "${@:1:5}"
+  fi
+  [[ $# -eq 5 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.measure_native_future_state_throughput_v1 \
+    && "$4" == --v3-m5-technical-only-performance-plan-sha256 \
+    && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local power expected_plan matches=0
+  for power in 200 250; do
+    expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_${power}W_20261129_004.json"
+    if [[ -f "$expected_plan" && ! -L "$expected_plan" \
+      && "$(readlink -f "$expected_plan")" == "$expected_plan" \
+      && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$5" ]]; then
+      NATIVE_TA_PERFORMANCE_POWER_W="$power"
+      matches=$((matches + 1))
+    fi
+  done
+  [[ "$matches" == 1 ]]
+}
+configure_native_ta_performance() {
+  matches_bound_native_ta_performance "$@" || { echo 'FATAL: exact current TA performance CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -n "$POWER_BENCHMARK_SCOPE_JSON" && "$POWER_BENCHMARK_SCOPE_SHA256" =~ ^[0-9a-f]{64}$ ]] || {
+    echo 'FATAL: current TA performance requires canonical containment and exact power scope' >&2; exit 75;
+  }
+  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_PERF_${NATIVE_TA_PERFORMANCE_POWER_W}W_20261129_004"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
+    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: current TA performance requires fresh canonical output' >&2; exit 75;
+  }
+  NATIVE_TA_PERFORMANCE=true
+  NATIVE_TA_PERFORMANCE_PLAN_SHA256="$5"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=1800
+  TRAINER_MODEL_MAX_WALL_SECONDS=1770
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 NATIVE TA PERFORMANCE ROUTE 20261129 004
 
 # BEGIN GX1 V3 M5 TECHNICAL ONLY MECHANICS ROUTE 20261129 001
 matches_bound_native_v3_m5_technical_only_mechanics() {
@@ -3407,6 +3536,22 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 CURRENT TA FULL RESUME DISPATCH 20261129 001
+  local current_ta_full_resume_arg
+  for current_ta_full_resume_arg in "$@"; do
+    case "$current_ta_full_resume_arg" in
+      --v3-m5-technical-only-full-resume-plan-json|--v3-m5-technical-only-full-resume-plan-json=*|--v3-m5-technical-only-full-resume-plan-sha256|--v3-m5-technical-only-full-resume-plan-sha256=*) configure_native_v3_m5_technical_only_full_resume "$@"; return ;;
+    esac
+  done
+# END GX1 CURRENT TA FULL RESUME DISPATCH 20261129 001
+# BEGIN GX1 NATIVE TA PERFORMANCE DISPATCH 20261129 004
+  local ta_performance_arg
+  for ta_performance_arg in "$@"; do
+    case "$ta_performance_arg" in
+      --v3-m5-technical-only-performance-plan-sha256|--v3-m5-technical-only-performance-plan-sha256=*) configure_native_ta_performance "$@"; return ;;
+    esac
+  done
+# END GX1 NATIVE TA PERFORMANCE DISPATCH 20261129 004
 # BEGIN GX1 V3 M5 TECHNICAL ONLY MECHANICS DISPATCH 20261129 001
   local technical_only_mechanics_arg
   for technical_only_mechanics_arg in "$@"; do
@@ -4562,6 +4707,9 @@ if [[ -n "$POWER_BENCHMARK_SCOPE_JSON" || -n "$POWER_BENCHMARK_SCOPE_SHA256" ]];
     --scope-json "$POWER_BENCHMARK_SCOPE_JSON" --scope-sha256 "$POWER_BENCHMARK_SCOPE_SHA256" \
     -- "$@") || exit 75
   case "$benchmark_limits" in
+    '200 250'|'250 250')
+      [[ "$NATIVE_TA_PERFORMANCE" == true && "$benchmark_limits" == "$NATIVE_TA_PERFORMANCE_POWER_W 250" ]] || { echo 'FATAL: native TA power scope differs from exact trial' >&2; exit 75; }
+      TRAINER_GPU_MAX_POWER_LIMIT_W=250; TRAINER_GPU_MAX_POWER_DRAW_W=250 ;;
     '160 170') TRAINER_GPU_MAX_POWER_LIMIT_W=160; TRAINER_GPU_MAX_POWER_DRAW_W=170 ;;
     '200 210') TRAINER_GPU_MAX_POWER_LIMIT_W=200; TRAINER_GPU_MAX_POWER_DRAW_W=210 ;;
     *) echo "FATAL: invalid validated benchmark limits" >&2; exit 75 ;;
@@ -5570,6 +5718,13 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_ROLE" \
+  --setenv=GX1_NATIVE_TA_PERFORMANCE="$NATIVE_TA_PERFORMANCE" \
+  --setenv=GX1_NATIVE_TA_PERFORMANCE_PLAN_SHA256="$NATIVE_TA_PERFORMANCE_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_TA_PERFORMANCE_POWER_W="$NATIVE_TA_PERFORMANCE_POWER_W" \
   --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS="$NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS" \
   --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS_PLAN_SHA256="$NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS_PLAN_SHA256" \
   --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS_MODE="$NATIVE_V3_M5_TECHNICAL_ONLY_MECHANICS_MODE" \

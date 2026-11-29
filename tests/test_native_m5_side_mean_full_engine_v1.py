@@ -419,3 +419,54 @@ def test_composed_legacy_bridge_authenticates_old_anchor_and_rejects_external_dr
     live.raw = live.raw.replace(old, b'Unauthorized drift outside the approved additive blocks.', 1)
     with pytest.raises(ValueError, match='ALL_TF_OLD_OWNER_BYTES_UNCHANGED_EXCEPT_DISPATCH'):
         env['all_tf_source_bridge']()
+
+# BEGIN GX1 CURRENT TA RECOVERY TESTS 20261129 001
+def current_ta_qualification_fake(monkeypatch, role):
+    """Reuse the full-clock fake; change only bounded recovery control metadata."""
+    start = int(role == 'cold')
+    selected = 'main_resume' if start else 'technical_tail'
+    run, plan, state, events = fake_flow(monkeypatch, scope=selected, starting_cursor=start)
+    n = 2 if role == 'reference' else 1
+    cp = {'reference': 3, 'interrupted': 2, 'cold': 1}[role]
+    for key in ('model_forwards', 'backbone_forwards', 'readout_forwards', 'backward_calls', 'optimizer_steps', 'observer_records'):
+        plan['limits'][key] = n
+    for key in ('checkpoint_writes', 'checkpoint_prepublication_loads', 'checkpoint_readbacks', 'checkpoint_receipt_writes'):
+        plan['limits'][key] = cp
+    plan['limits']['scoring_forwards'] = 0
+    plan['schedule'] = dict(logical_batches=2, batches_per_pass=3694, optimizer_updates=2, update_flags=[True, True])
+    state.update(lane=role, qualification_only=True, qualification_reference=role != 'cold',
+                 qualification_interrupted=role == 'interrupted', qualification_restore=role == 'cold',
+                 producer_lane='interrupted' if role == 'cold' else role,
+                 full_batch_indices=[0, 1], schedule=plan['schedule'], trajectory={'schedule': plan['schedule']})
+    return run, plan, state, events, selected
+
+
+@pytest.mark.parametrize('role', ['reference', 'cold'])
+def test_current_ta_recovery_uses_actual_main_clock_prefix_and_no_eval(monkeypatch, role):
+    run, plan, state, events, selected = current_ta_qualification_fake(monkeypatch, role)
+    result = run(plan, {}, {}, {}, m5_side_mean_scope=selected)
+    assert [event[1:] for event in events if event[0] == 'step'] == ([(0, 0, 96), (1, 1, 96)] if role == 'reference' else [(1, 1, 96)])
+    assert result['counts'] == plan['limits'] and result['ending_cursor'] == 2
+    assert result['full_context_rows'] == 354550 and result['full_epoch_trained'] is False
+    assert result['technical_weights_never_MAIN_initializer'] is True and result['scoring_forwards'] == 0
+    assert [Path(event[1]).name for event in events if event[0] == 'checkpoint'] == (
+        ['INITIAL.pt', 'CURSOR001.pt', 'CURSOR002.pt'] if role == 'reference' else ['REPLAYED_CURSOR002.pt'])
+    assert not any(event[0] in ('owner_score', 'legacy_score') for event in events)
+    assert events[-1] == ('finish', True, None)
+
+
+def test_current_ta_interrupted_stops_after_durable_c1_before_second_step(monkeypatch):
+    from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as resume
+    run, plan, state, events, selected = current_ta_qualification_fake(monkeypatch, 'interrupted')
+    def stop(observed, receipt):
+        assert observed is state and receipt['path'].endswith('CURSOR001.pt')
+        assert [Path(e[1]).name for e in events if e[0] == 'checkpoint'] == ['INITIAL.pt', 'CURSOR001.pt']
+        raise InterruptedError('CURRENT_TA_RECOVERY_CONTROLLED_SIGTERM')
+    monkeypatch.setattr(resume, 'wait_for_controlled_interruption', stop)
+    with pytest.raises(InterruptedError, match='CURRENT_TA_RECOVERY_CONTROLLED_SIGTERM'):
+        run(plan, {}, {}, {}, m5_side_mean_scope=selected)
+    assert [event[1:] for event in events if event[0] == 'step'] == [(0, 0, 96)]
+    assert events[-1][0:2] == ('finish', False)
+    assert isinstance(events[-1][2], InterruptedError)
+    assert state['report'] is None
+# END GX1 CURRENT TA RECOVERY TESTS 20261129 001

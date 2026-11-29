@@ -1,11 +1,41 @@
-# Aktuell feature- og konsumrevisjon
+# Feature- og konsumrevisjon
 
-Verifisert 20.11.2026 i `/home/andre2/src/GX1_CURRENT`, `work/gx1-current`.
-Dette dokumentet oppsummerer ferdige kontroller. `NEXT_RUN_POLICY.json` er
-arbeidsstatus; `CURRENT_HANDOVER.md` er overleveringen. En teknisk PASS beviser
-ikke bedre retning, generalisering eller økonomisk edge.
+`NEXT_RUN_POLICY.json` er arbeidsstatus; `CURRENT_HANDOVER.md` er overleveringen.
+En teknisk PASS beviser ikke bedre retning, generalisering eller økonomisk edge.
 
-## Dekning og modellkobling
+## Aktiv teknisk profil 29.11.2026
+
+Profilen er `entry_only_native_xau_technical_mtf_v1`, kontrakt
+`a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a`.
+Den faktiske bundne `NORMALIZATION.json` og `SCOPE_CLEARANCE.json` i
+`/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001` bekrefter
+261 signalfelt, 75 kontinuerlige kontekstfelt, ett kategorisk felt og 256 felt
+på hver av M5/M15/H1/H4/D1: 1617 feltposter. Alle 75 kontekstaliaser er
+registrert i normaliseringen; øvrige 186 signalfelt følger generisk snapshotbane.
+
+Alle åtte spesialistfamilier beholdes: struktur/swing, SMC/likviditet, trend/EMA,
+volatilitet/kompresjon, momentum/flow, sesjon/regime, chartgeometri og
+prisaksjon/candles. Den eksakte profil- og partisjonseieren er
+[`compile_technical_only_entry_execution_profile`](../gx1/features/entry_specialist_feature_groups_v1.py).
+Fire egne XAU-D1-felt beholdes og beregnes fra bundet native M5 på lukket D1-klokke:
+logavkastning 1/5/20d og 20d realisert volatilitet. GC og 57 eksterne makrofelt
+inngår ikke. Ingen indikatorers prediktive nytte er bevist av kildekoblingen.
+
+Ny materialisering og fersk normalisering dekker alle 354550 valgte TRAIN-rader
+fra 2021–2025, med cutoff 2026-01-01. Target/prior/populasjon er uendret.
+Aktuell INITIAL002 er en separat teknisk nullstegsmåling: 1385 B256-forwards
+på hele TRAIN, null CONTROL/VAL/TEST og null optimizersteg. Kvalifisert REF/COLD
+har bare 2+1 tekniske oppdateringer og er aldri MAIN-initialisatorer.
+Bindinger, faktiske terminaler og begrensninger står i siste overlevering.
+Denne oppdateringen kontrollerer metadata/kilde og gjenbruker uendrede
+numeriske bevis; den er ingen ny arraydekoding, fit eller verdimåling.
+
+## Gjenbrukt foreldreprofil og historiske målinger
+
+Følgende inventar, 318/132/61-feltprofil og målinger ble verifisert
+20.11.2026 i `/home/andre2/src/GX1_CURRENT`, `work/gx1-current`.
+Tallene beskriver foreldreprofilen før ekstern makro ble utsatt; de er ikke
+nåværende feltbredder, kildefiltall eller en ny kvalifikasjon av TA-profilen.
 
 CURRENT har 1402 Python-filer og 20251 funksjonsdefinisjoner. Hele kilden er
 AST-inventert med import-/kallgraf og dynamiske koblingskandidater. Featureeierne
@@ -122,9 +152,9 @@ krever gyldig tidligere tilstand; første varme rad er ikke en release.
 Faktisk konsum av disse tvetydige tilfellene er ikke målt i denne kilde-
 gjennomgangen. Ingen ny inputbit eller numerisk rettelse er begrunnet ennå.
 
-## Faktisk kjøring og ubeviste grenser
+## Historisk kjøring og ubeviste grenser
 
-Den gjenbrukte ferske initialbaselinen kjørte én modell og 6086 forwards over
+Foreldreprofilens initialbaseline kjørte én modell og 6086 forwards over
 hele TRAIN/utviklings-VAL, uten optimizersteg. Initiallogits var lik ny TRAIN-
 prior. Dette beviser kjøring gjennom profilen; nullstilte sluttvekter gjør det
 uegnet som per-felt sensitivitetsbevis. Den kvalifiserte mekanikkprøven beviser
