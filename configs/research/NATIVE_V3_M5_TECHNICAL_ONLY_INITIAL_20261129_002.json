@@ -1,0 +1,750 @@
+{
+  "backbone_gradient_policy": null,
+  "design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_DESIGN_20261129_004.json",
+    "sha256": "8e5068ef69ae707f0e5020ebb30984912588be90e3ae822b689c7e4d3cc75182"
+  },
+  "execution": {
+    "GPU_core_stop_C": 75,
+    "GPU_memory_stop_C": 80,
+    "GPU_power_draw_stop_W": 250,
+    "GPU_power_limit_W": 250,
+    "class": "trainer",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "cuda_peak_reserved_bytes_max": 12884901888,
+    "device": "cuda:0",
+    "host_CPU_package_stop_W": 125,
+    "host_CPU_stop_C": 80,
+    "host_min_available_bytes": 8589934592,
+    "host_min_commit_headroom_bytes": 8589934592,
+    "internal_seconds": 3570,
+    "kill_after_seconds": 10,
+    "memory": "20G",
+    "numerical_threads": 8,
+    "outer_seconds": 3600,
+    "swap": "512M",
+    "tasks_max": 128,
+    "watchdog_interval_seconds": 1
+  },
+  "execution_profile": "gx1_v3_m5_technical_only_initial_trainer20g_v1",
+  "feature_execution_profile": {
+    "contract_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+    "name": "entry_only_native_xau_technical_mtf_v1"
+  },
+  "guard_source_bridge": {
+    "new_INITIAL_requires_exact_admission": true,
+    "old_guard_routes_preserved": true,
+    "old_numeric_resource_environment_function_unchanged": true,
+    "owners": {
+      "gx1/contracts/gx1_capped_execution_v1.py": {
+        "current_sha256": "45efcd91094850be0f63ed11b23c9f8836fdbd13ec3ee7b51324c63f7a40b423",
+        "original_sha256": "b1512ca0ae0064afafeb18e20fdd9eff89a1ee797c97168dacb19eaa15ba2172"
+      },
+      "scripts/gx1_capped_run.sh": {
+        "current_sha256": "68cc32c90d2667798620ec6440727188f0e24dd79a0fc22c7854d75fe1fec6d6",
+        "original_sha256": "35c6f99a3949b3537a7f6b8b16e97812294cefcf10beeb166c59b666c9476722"
+      }
+    },
+    "producer_commit": "030289879ae45f3ff9b2a5dee8c032117c5fdc38"
+  },
+  "initial_reference": null,
+  "inputs": {
+    "dataset": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_DATASET001.json",
+      "sha256": "a2090061047f9befcca7befcf645aa9084e51cd2922b66836db2014efcba089d"
+    },
+    "feature_archive": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz",
+      "sha256": "5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b"
+    },
+    "feature_snapshot": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+      "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+    },
+    "input_binding": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_BINDING.json",
+      "sha256": "99f7623880b32ae4f72d99a9309bde1a3b8b9b8562723abe6d825e4f4cbf38a3"
+    },
+    "input_scope_witness": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_SCOPE_WITNESS.json",
+      "sha256": "2f5ca8e9698bb369f92cce2eb104ce0cc80e2dda9f40af95f813cb380908397a"
+    },
+    "materialization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/MATERIALIZATION.json",
+      "sha256": "aaaf24201658b496a5cc975e55928f54b510285dc7228a150fed4f33ccfe7a60"
+    },
+    "native_manifest": {
+      "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+      "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+    },
+    "normalization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/NORMALIZATION.json",
+      "sha256": "d9483e66e2db7575feb237aa2d3479216aa512938a43d242629a333b73f01157"
+    },
+    "prior": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/MATCHED_TRAIN_PRIOR001.json",
+      "sha256": "d8119d79c58d9fc02ddc2b9365f5e4836558e09371f7fcad3037658a2b5ad050"
+    },
+    "projection": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/PROJECTION.json",
+      "sha256": "23886cc1ffb72def8849ef270772dce5f4104828c5bbd9abec0e37127d6ff57c"
+    },
+    "scope_clearance": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/SCOPE_CLEARANCE.json",
+      "sha256": "a28963e4f203128f7907f2425a02afeb80bc8618fcd6e195e5da8b02e6e90f25"
+    },
+    "target_arrays": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_TARGETS001.npz",
+      "sha256": "16928433b769b53935a5ca6ad5a04e7d903063f6f01b1c0f8736f8ec7af3fcee"
+    },
+    "technical_only_initial_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_DESIGN_20261129_004.json",
+      "sha256": "8e5068ef69ae707f0e5020ebb30984912588be90e3ae822b689c7e4d3cc75182"
+    },
+    "technical_only_initial_failed_INITIAL_STATE": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001/STATE_INVARIANTS.json",
+      "sha256": "06582daa5f25dd4cc98308f0056248aa84c3dce645404173ef76c1219a398afe"
+    },
+    "technical_only_initial_failed_INITIAL_acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_ACCEPTANCE_20261129_001.json",
+      "sha256": "3b6b2247e86941eab928ea5c8acaf880057b3e21b88fc83919a25861c610fab9"
+    },
+    "technical_only_initial_failed_INITIAL_backup_manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_FINAL_BACKUP_MANIFEST_20261129_001.json",
+      "sha256": "f361c4cba5dd51c8105ae9d2a83aac1a85bb72f81c1bcdfbe03da88721789d99"
+    },
+    "technical_only_initial_failed_INITIAL_claim": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001/CLAIM.json",
+      "sha256": "a4affb26b194d34130a6b62981edd7eeebe2925efa4daae96c5923a3c6f589f1"
+    },
+    "technical_only_initial_failed_INITIAL_final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_FINAL_BACKUP_20261129_001.json",
+      "sha256": "851c58a089a3cb3e126068c7ccb53a315f37d690d7dab27c569dd5ebb755e09a"
+    },
+    "technical_only_initial_failed_INITIAL_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001.json",
+      "sha256": "bd750b026d887f8ca3a768648fa16dbbc9c0ca429d996b4bf86ddc2608f0c3c8"
+    },
+    "technical_only_initial_failed_INITIAL_result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001/RESULT.json",
+      "sha256": "50607d1dfb08e8f3134724abe60f11562e52778bf078aa5ec733d6c685e479b8"
+    },
+    "technical_only_initial_failed_INITIAL_terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001/TERMINAL.json",
+      "sha256": "b825f02f3cf3f63e341f2530033da7339544d68d8c8ea8b48817bc2105217280"
+    },
+    "technical_only_initial_full_clock_seal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_SIDE_MEAN_FULL_TRAIN_CLOCK_SEAL_20261128_001.json",
+      "sha256": "6fbdf54a0d9d8c5d36db788be590811ef84216fccfdf377cd8aaea4ce0d3d413"
+    },
+    "technical_only_initial_physical_parent_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_SIDE_MEAN_INITIAL_20261128_001.json",
+      "sha256": "c3341341fc8f03cdd0e62d2491d80fb1bbca3b22f5e61c583962b1e89669d41b"
+    },
+    "technical_only_initial_preparation": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/PREPARATION.json",
+      "sha256": "b293b1999d41245def18ba0eedf6cc5bfea4ad3768cd07c6f4df703557e36ab6"
+    },
+    "technical_only_initial_scope_clearance": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/SCOPE_CLEARANCE.json",
+      "sha256": "a28963e4f203128f7907f2425a02afeb80bc8618fcd6e195e5da8b02e6e90f25"
+    },
+    "technical_only_initial_source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_002.json",
+      "sha256": "795ade1b84fc2541c63540e9d1c8214f33866a1266b022cbbb4e8541ae64efb5"
+    },
+    "technical_only_initial_technical_only_scope_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/NATIVE_TECHNICAL_ONLY_PREPARATION_SCOPE_20261129_001.json",
+      "sha256": "ecd0f8e2e1d665b5c505b8733f97441c6f882764cc410d443b0ad992ac8f455a"
+    }
+  },
+  "limits": {
+    "CONTROL_VAL_TEST_rows": 0,
+    "autograd_calls": 0,
+    "backbone_forwards": 1385,
+    "backward_calls": 0,
+    "checkpoint_loads": 0,
+    "checkpoint_prepublication_loads": 1,
+    "checkpoint_readbacks": 1,
+    "checkpoint_receipt_writes": 1,
+    "checkpoint_writes": 1,
+    "cohort_rows_gathered": 0,
+    "diagnostic_skips": 0,
+    "feature_cache_payload_loads": 1,
+    "full_TRAIN_rows_forwarded": 354550,
+    "logit_archive_readbacks": 1,
+    "logit_archive_writes": 1,
+    "model_constructions": 1,
+    "model_forwards": 1385,
+    "model_restores": 0,
+    "normalization_fits": 0,
+    "optimizer_constructions": 0,
+    "optimizer_steps": 0,
+    "prior_fits": 0,
+    "readout_forwards": 1385,
+    "skipped_batches": 0,
+    "target_archive_loads": 1,
+    "truth_fields_decoded": 14
+  },
+  "metadata": {
+    "runtime": {
+      "cuda_initialized": false,
+      "gpu": {
+        "driver_version": "610.88",
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3090",
+        "total_memory_bytes": 25769803776,
+        "uuid": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29"
+      },
+      "idle": {
+        "current_project_model_processes": [],
+        "gpu_compute_processes": []
+      },
+      "library_versions": {
+        "cudnn": 90100,
+        "numpy": "2.2.6",
+        "python": "3.10.12",
+        "torch": "2.6.0+cu124",
+        "torch_cuda": "12.4"
+      },
+      "no_model_or_checkpoint_opened": true,
+      "observed_utc": "2026-11-29T09:20:18.526095+00:00",
+      "physical_windows_boot_id": 4,
+      "schema_version": "gx1_native_future_state_cuda_runtime_proof_v1",
+      "source_commit": "7e3e43b4e212844280c339b72f1de74da8a62edc",
+      "status": "VERIFIED_IDLE_RUNTIME_CURRENT_BOOT",
+      "wsl_boot_id": "5e297a5c-dffd-4219-9c59-a944fe992542"
+    }
+  },
+  "metadata_input_roles": [
+    "dataset",
+    "feature_snapshot",
+    "input_binding",
+    "input_scope_witness",
+    "materialization",
+    "native_manifest",
+    "normalization",
+    "prior",
+    "projection",
+    "scope_clearance",
+    "technical_only_initial_design",
+    "technical_only_initial_failed_INITIAL_STATE",
+    "technical_only_initial_failed_INITIAL_acceptance",
+    "technical_only_initial_failed_INITIAL_backup_manifest",
+    "technical_only_initial_failed_INITIAL_claim",
+    "technical_only_initial_failed_INITIAL_final_backup",
+    "technical_only_initial_failed_INITIAL_plan",
+    "technical_only_initial_failed_INITIAL_result",
+    "technical_only_initial_failed_INITIAL_terminal",
+    "technical_only_initial_full_clock_seal",
+    "technical_only_initial_physical_parent_plan",
+    "technical_only_initial_preparation",
+    "technical_only_initial_scope_clearance",
+    "technical_only_initial_source_qualification",
+    "technical_only_initial_technical_only_scope_design"
+  ],
+  "model_contract": {
+    "architecture": {
+      "cross_family_fusion_scale": 0.25,
+      "dropout": 0.05,
+      "multi_tf_num_layers": 2,
+      "multi_tf_scale": 0.5,
+      "specialist_fusion_scale": 0.25,
+      "specialist_num_layers": 1
+    },
+    "backbone": "same_fresh_native_eight_family_native_XAU_D1_five_post_cross_TF_representation",
+    "backbone_geometry": {
+      "D1": 252,
+      "H1": 96,
+      "H4": 96,
+      "M15": 64,
+      "M5": 16,
+      "local": 96
+    },
+    "contract_sha256": "335a1117d5a68837fd8002bab2531496649f46fcd845bd9bb9fca26bfbe1e444",
+    "d_model_owner": "CtxModelConfig.d_model_used_by_existing_native_factory",
+    "external_macro_inputs": false,
+    "forward_inputs": [
+      "ctx_cat",
+      "ctx_cont",
+      "seq_d1",
+      "seq_h1",
+      "seq_h4",
+      "seq_m15",
+      "seq_m5",
+      "seq_x",
+      "snap_x"
+    ],
+    "gradient_routing_and_task_weights": "unqualified_requires_separate_admission",
+    "input_binding_sha256": "76fbba8400def6dc66b7d6da45200635d8bfe621df69c778226068e170ee40be",
+    "input_normalization_sha256": "1a47a693edd2fbefd151c66d89e2d3bab3888d1203d3464667d9ccc9c85c54a2",
+    "native_XAU_D1_technical_context": true,
+    "nonparameter_checkpoint_state": "immutable_exact_match_before_any_parameter_copy",
+    "objective_contract_sha256": "86485f7fec39e4bfcb83f0be6ef8dd5bdd4f2938c1920e28349686c38790f4b1",
+    "outputs": [
+      "activity_logits",
+      "side_logits"
+    ],
+    "production_training_admitted": false,
+    "raw_open_close_heads_constructed": false,
+    "readout": {
+      "backbone_routing_and_task_weights": "not_defined_by_this_component",
+      "contract_sha256": "bbfd26b5c86a50ab254db3c6dbd4535e366df0bfa444449d7308cdc7edaa08e9",
+      "d_model": 128,
+      "feature_backbone_forward_qualified": false,
+      "heads": "independent_per_TF_Linear_d_model_to_1_for_activity_and_conditional_side",
+      "hidden": "float32_N_by_5_by_explicit_d_model",
+      "initial_biases": "exact_frozen_TRAIN_binary_prior_float32_logits",
+      "initial_weights": "exact_zero",
+      "objective_contract_sha256": "86485f7fec39e4bfcb83f0be6ef8dd5bdd4f2938c1920e28349686c38790f4b1",
+      "output": [
+        "activity_logits",
+        "side_logits"
+      ],
+      "production_training_admitted": false,
+      "role": "hidden_only_component_not_full_native_model_or_production_fit",
+      "schema_version": "gx1_native_future_state_readout_component_v1",
+      "scoring_objective_contract_sha256": "d6023c4a4ae016b2e5d0e0d3c5ad31e1b258c0420e5bba085882eac6a512d317",
+      "target_contract_sha256": "58fd7f15bdf35646680829a718caa2991f2029ed99f48030e3a85c86aae380c5",
+      "timeframes": [
+        "M5",
+        "M15",
+        "H1",
+        "H4",
+        "D1"
+      ],
+      "train_prior_sha256": "42b2b7bb4d5fb7fd16e9a251da7eff6663ef4cd8ee844688488e7ff1afdc9c71",
+      "training_objective": "M5_side_mean"
+    },
+    "role": "native_forward_qualification_only_no_fit_or_trade_authority",
+    "schema_version": "gx1_native_future_state_forward_model_v1",
+    "scoring_objective_contract_sha256": "d6023c4a4ae016b2e5d0e0d3c5ad31e1b258c0420e5bba085882eac6a512d317",
+    "target_contract_sha256": "58fd7f15bdf35646680829a718caa2991f2029ed99f48030e3a85c86aae380c5",
+    "target_metadata_as_model_input": false,
+    "timeframes": [
+      "M5",
+      "M15",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "train_prior_sha256": "42b2b7bb4d5fb7fd16e9a251da7eff6663ef4cd8ee844688488e7ff1afdc9c71",
+    "training_objective": "M5_side_mean"
+  },
+  "output_root": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_002",
+  "payload_stat": {
+    "feature_archive": {
+      "mtime_ns": 1795941818108254301,
+      "size": 561138985
+    },
+    "target_arrays": {
+      "mtime_ns": 1795616341928013492,
+      "size": 33857992
+    }
+  },
+  "physical_input_identity": {
+    "actual_metadata_contract_recomputed": true,
+    "input_binding_ref": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_BINDING.json",
+      "sha256": "99f7623880b32ae4f72d99a9309bde1a3b8b9b8562723abe6d825e4f4cbf38a3"
+    },
+    "model_contract_sha256": "335a1117d5a68837fd8002bab2531496649f46fcd845bd9bb9fca26bfbe1e444",
+    "normalization_ref": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/NORMALIZATION.json",
+      "sha256": "d9483e66e2db7575feb237aa2d3479216aa512938a43d242629a333b73f01157"
+    },
+    "payloads_decoded": 0,
+    "target_contract_sha256": "58fd7f15bdf35646680829a718caa2991f2029ed99f48030e3a85c86aae380c5"
+  },
+  "physical_metadata": {
+    "TRAIN_issue_ns_sha256": "c0805f39affb9bd80e679e0b41f69a558ea975d0e479ddeee815c7dd370997ea",
+    "TRAIN_rows": 354550,
+    "architecture": {
+      "cross_family_fusion_scale": 0.25,
+      "dropout": 0.05,
+      "multi_tf_num_layers": 2,
+      "multi_tf_scale": 0.5,
+      "specialist_fusion_scale": 0.25,
+      "specialist_num_layers": 1
+    },
+    "dataset": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_DATASET001.json",
+      "sha256": "a2090061047f9befcca7befcf645aa9084e51cd2922b66836db2014efcba089d"
+    },
+    "input_binding": {
+      "contract_sha256": "76fbba8400def6dc66b7d6da45200635d8bfe621df69c778226068e170ee40be",
+      "execution_profile": {
+        "contract_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+        "name": "entry_only_native_xau_technical_mtf_v1"
+      },
+      "feature_provider_contract_sha256": "5f8de5fb95886bae085c1cace16dbfc5ccc13a347b13561144f57c1b1edb062b",
+      "input_normalization_sha256": "1a47a693edd2fbefd151c66d89e2d3bab3888d1203d3464667d9ccc9c85c54a2",
+      "schema_version": "gx1_native_m5_bar_direction_inputs_v1",
+      "source_axes_sha256": "df8bd3b8fda1b432b4e651b5f10cab77c8c4eb5f31f15b55a1936369dfe11862",
+      "source_bar_seconds": 300,
+      "source_clock_contract": "native_m5_and_closed_higher_no_m1_v1",
+      "timeframes": [
+        "M5",
+        "M15",
+        "H1",
+        "H4",
+        "D1"
+      ],
+      "warmstart_used": false
+    },
+    "input_binding_ref": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_BINDING.json",
+      "sha256": "99f7623880b32ae4f72d99a9309bde1a3b8b9b8562723abe6d825e4f4cbf38a3"
+    },
+    "native_manifest": {
+      "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+      "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+    },
+    "normalization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/NORMALIZATION.json",
+      "sha256": "d9483e66e2db7575feb237aa2d3479216aa512938a43d242629a333b73f01157"
+    },
+    "prior": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/MATCHED_TRAIN_PRIOR001.json",
+      "sha256": "d8119d79c58d9fc02ddc2b9365f5e4836558e09371f7fcad3037658a2b5ad050"
+    },
+    "runtime": {
+      "cuda_initialized": false,
+      "gpu": {
+        "driver_version": "610.88",
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3090",
+        "total_memory_bytes": 25769803776,
+        "uuid": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29"
+      },
+      "idle": {
+        "current_project_model_processes": [],
+        "gpu_compute_processes": []
+      },
+      "library_versions": {
+        "cudnn": 90100,
+        "numpy": "2.2.6",
+        "python": "3.10.12",
+        "torch": "2.6.0+cu124",
+        "torch_cuda": "12.4"
+      },
+      "no_model_or_checkpoint_opened": true,
+      "observed_utc": "2026-11-29T09:20:18.526095+00:00",
+      "physical_windows_boot_id": 4,
+      "schema_version": "gx1_native_future_state_cuda_runtime_proof_v1",
+      "source_commit": "7e3e43b4e212844280c339b72f1de74da8a62edc",
+      "status": "VERIFIED_IDLE_RUNTIME_CURRENT_BOOT",
+      "wsl_boot_id": "5e297a5c-dffd-4219-9c59-a944fe992542"
+    },
+    "source_snapshot": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+      "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+    },
+    "target_contract": {
+      "M5_observation_basis": "unchanged_native_mature_state_window_complete_and_reused_raw_proof_no_fresh_provider_flag",
+      "activity_known": "mature_and_observed_HLC_or_explicit_partial_positive_range_certificate",
+      "activity_rule": "positive_observed_range_ge_scale_proves_ACTIVE_complete_range_below_scale_or_exact_zero_proves_FLAT",
+      "activity_scale": "0.5_times_TF_Wilder_ATR14_last_closed_at_issue_no_future_scale",
+      "ambiguous_side": "both_or_neither_material_endpoint_excursions_remain_unknown_no_extrema_order_assumed",
+      "base_state_contract_sha256": "f680c6972ebb9b920770cfc68db7ae717b1ea48149fddf061f17f29f193dad5f",
+      "class_order": [
+        "DOWN",
+        "FLAT",
+        "UP"
+      ],
+      "contract_sha256": "58fd7f15bdf35646680829a718caa2991f2029ed99f48030e3a85c86aae380c5",
+      "coverage_owner": "gx1.contracts.xau_tape_provenance_v1.scheduled_weekly_closure_mask",
+      "future_bar_contract_sha256": "104cb5991b2f3ec65835e6d3e029c1e51164ed63d157e3b07f1b9852afd926d9",
+      "local_window": "high_low_of_next_entirely_future_TF_bar_operator_choice_20261121",
+      "missing_ATR": "nonzero_range_unknown_no_guessed_scale",
+      "nominal_complete": "retained_strict_calendar_clock_fact_never_overwritten",
+      "observation_fields": [
+        "activity_known",
+        "activity",
+        "side_known",
+        "side_up",
+        "provider_hlc_observed",
+        "state_hlc_observed"
+      ],
+      "partial_range_active": "unchanged_ACTIVE_and_not_state_window_complete_M5_clock_fact_not_HLC_unknown",
+      "probability_limits": "proper_scores_on_observed_support_do_not_establish_unconditional_calibration_or_utility",
+      "production_training_admitted": false,
+      "provider_close": "last_reported_provider_bar_close_no_nominal_end_second_or_publication_time_assertion",
+      "provider_hlc_certificate_schema": "gx1_native_all_TF_provider_hlc_certificate_v1",
+      "provider_hlc_limits": "no_input_restoration_calendar_tradeability_firstvintage_firsthitorder_or_learning_claim",
+      "provider_hlc_reference": {
+        "path": "/home/andre2/GX1_RUNS/RESTORED_NATIVE_BAR_OBSERVATIONS_20261125_001/RESULT.json",
+        "sha256": "f66327bb2a26aec5e35fc0343be416392e7bf52244c0e4dd298adc1aebac5e21"
+      },
+      "provider_hlc_scope": "original_whole_TRAIN_M15_H1_H4_D1_exact_parent_HLC_M5_native_complete_only",
+      "provider_hlc_source_binding_sha256": "e52cf0feb80c6f5ee09fdac758f3b1ac227dfee827f28aae59e1f5f941e7fddd",
+      "qualification": "all_five_TF_observed_HLC_only_new_generation_and_fresh_initial_required",
+      "schema_version": "gx1_native_m5_fully_future_state_dataset_v3_all_tf_provider_hlc",
+      "side_boundary": "positive_scale_ge_is_material_zero_scale_requires_strict_positive_excursion",
+      "side_certificate": "observed_HLC_unique_material_endpoint_excursion_C_minus_L_vs_H_minus_C_same_scale",
+      "side_known": "requires_known_ACTIVE_observed_HLC_and_exclusive_endpoint_excursion_certificate",
+      "source_closure_contract": "oanda_complete_true_scheduled_weekly_closure_excluded_v2",
+      "state_endpoint": "complete_window_last_expected_open_M5_close_incomplete_window_last_observed_close_only_no_invented_nominal_end_price",
+      "state_hlc_observed": "state_window_complete_OR_authenticated_provider_hlc_observed",
+      "state_window_complete": "every_expected_M5_start_outside_declared_weekly_closure_present_no_other_missing_bar_excused",
+      "target_arrays_and_metadata_as_model_input": false,
+      "tf_duration_ns": {
+        "D1": 86400000000000,
+        "H1": 3600000000000,
+        "H4": 14400000000000,
+        "M15": 900000000000,
+        "M5": 300000000000
+      },
+      "tf_origin_ns": {
+        "D1": 79200000000000,
+        "H1": 0,
+        "H4": 7200000000000,
+        "M15": 0,
+        "M5": 0
+      },
+      "timeframes": [
+        "M5",
+        "M15",
+        "H1",
+        "H4",
+        "D1"
+      ],
+      "unknown_storage": "false_boolean_payload_is_not_an_observed_class",
+      "zero_range": "observed_HLC_exact_zero_is_FLAT_even_zero_or_missing_ATR_no_epsilon"
+    },
+    "truth_sha256": "36be8f78a95bb95126d2df487f19ee3c7c88d15d1b47f661640087acea96c40c"
+  },
+  "preparation": {
+    "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/PREPARATION.json",
+    "sha256": "b293b1999d41245def18ba0eedf6cc5bfea4ad3768cd07c6f4df703557e36ab6"
+  },
+  "recipe": {
+    "backbone_gradient_policy": null,
+    "batch_rows": 256,
+    "batches": 1385,
+    "drop_last": false,
+    "last_rows": 246,
+    "no_optimization": true,
+    "rows": 354550,
+    "seed": 20260911,
+    "shuffle": false
+  },
+  "run_id": "NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_002",
+  "schema_version": "gx1_native_v3_m5_technical_only_initial_plan_v1",
+  "scope": {
+    "GC": false,
+    "M1": false,
+    "TRAIN_only": true,
+    "TRAIN_rows": 354550,
+    "V3_comparison_spec_after_own_INITIAL_only": true,
+    "batch_rows": 256,
+    "batches": 1385,
+    "external_macro_fields_deferred": 57,
+    "last_rows": 246,
+    "new_model_factory_no_old_checkpoint_initializer": true,
+    "optimizer_steps": 0,
+    "own_XAU_D1_fields_native_derived": 4,
+    "raw_full_TRAIN_logits": true
+  },
+  "scope_clearance": {
+    "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/SCOPE_CLEARANCE.json",
+    "sha256": "a28963e4f203128f7907f2425a02afeb80bc8618fcd6e195e5da8b02e6e90f25"
+  },
+  "source_commit": "7e3e43b4e212844280c339b72f1de74da8a62edc",
+  "source_owners": {
+    "gx1/audit/assemble_native_m5_gc_inputs_v1.py": "1ec8a0f2de2db90552e56c7eca055c3d2c8f3f06ca05e067b78b50c61e7ca9e1",
+    "gx1/audit/build_native_m5_direction_targets_v1.py": "161f9751f8648d01ff620a71c071f1ac3062a4ee99d2420b65d0c933c7306f42",
+    "gx1/audit/build_native_m5_gc_raw_components_v1.py": "db2c57e60ed9acbc2b7f00f32c00586e8f0984f9480b6c9d355b7a703c1f5931",
+    "gx1/audit/build_native_m5_ta_feature_cache_v1.py": "160cbb8ac670b5d584bb3be1d0498d06703ab6f0c240fb32e3cc1f3dc45b2a7e",
+    "gx1/audit/measure_native_future_state_throughput_v1.py": "e1e2989a4bd3dc03452251eadfc5b0771aaf6cc4057dbac7ff689748a2dfc6a3",
+    "gx1/audit/native_all_tf_provider_hlc_review_v3.py": "18349e17bbeb028bc723dbfefa31ae6f6d21e54213ba5bbe45f23c4b44515ffc",
+    "gx1/audit/native_future_state_fixed_continuation_v1.py": "2ae57f708df3961c1c4c663351b2c27152a3e6500a182809258622a0fe724623",
+    "gx1/audit/native_future_state_frozen_block_attribution_v1.py": "c2ccb01574df533287baedc0b8489111404fd04a106a26c9b13448d23506dea3",
+    "gx1/audit/native_future_state_frozen_final864_mode_gap_v1.py": "e8addb38f65c5477679c603975c5cce187ac4291c4c8c99a7818a774e33db5b3",
+    "gx1/audit/native_future_state_m5_primary_side_mean_v1.py": "726caa8ce32c9aeafb5d527d5a58402a09cea37e5ade352b504bb02667f42037",
+    "gx1/audit/native_future_state_m5_shared_objective_gradient_v1.py": "0d832fdb1b7cb6a796e0ef94942b5fe9ca3347a34e56405c0e6913e70d20df16",
+    "gx1/audit/native_future_state_m5_side_mean_cold_v1.py": "0839e25ca70d171f283dc3dafdc79565b09fa4b752914358b98b0892434bd34f",
+    "gx1/audit/native_future_state_m5_side_mean_fit216_recovery_v1.py": "6664e995c594a03ac10f2aee8e639a0a8114ad39a4e0f75ab241b99569602090",
+    "gx1/audit/native_future_state_m5_side_mean_fit216_v1.py": "95617170bb0a08ef150e247bc110871ec4bbd8b205387c158f0285c5bbc9a55b",
+    "gx1/audit/native_future_state_m5_side_mean_full_run_v1.py": "b7ecf86b1bee9530bb01b8f40a2d7a332a0e2ba3d3b06babc5e342c0773e56b7",
+    "gx1/audit/native_future_state_m5_side_mean_full_tail_v1.py": "0e7e88ffe444b8c69969b376b80fd4c5e381187c2c2797932471b981b3bfae75",
+    "gx1/audit/native_future_state_m5_side_mean_full_train_v1.py": "7c83a7ef465aeaf7317954f5797cfa5eb8eb10b04820497a0ff00d26b038de15",
+    "gx1/audit/native_future_state_m5_side_mean_initial_v1.py": "3c0f57381040b907d3d2b08d98446ea9470f436162909ba6c37504581b36a26c",
+    "gx1/audit/native_future_state_m5_side_mean_pass2_v1.py": "67edad040d35fccaeccd6cce0ac2d8342134f8aeeee63a7b0884baade0c86445",
+    "gx1/audit/native_future_state_observed_train_continuation_002_v1.py": "2f3b779ed16e9f8a1850cc2ac010e29ac4860b45ed6be9236be4b0bdeb7a3a6a",
+    "gx1/audit/native_future_state_observed_train_continuation_v1.py": "1a68218785517499a40e5850fd8e72a4be78bba01db8e615a65d3a3d1595c120",
+    "gx1/audit/native_future_state_provider_hlc_baseline_v1.py": "e1dca6cb4a7ad9a0e6e5c06bf7fe95f52ce26c5ac40ceb031b145342ef8466b0",
+    "gx1/audit/native_future_state_provider_hlc_initial_v1.py": "5955a16f7a5369a7810129c011f2bffccec4dcf2e3862024474280276f1d774b",
+    "gx1/audit/native_future_state_step_observer_cold_recovery_v1.py": "14317e25c96c3b7b308565b59af97a6d6db234cae77d1ef18ff69dfeede53547",
+    "gx1/audit/native_future_state_step_observer_qualify_v1.py": "3cbd802986d458acb9193911987addfe65d37ebb21bd6ed9f594f5d424d5f80e",
+    "gx1/audit/native_future_state_step_observer_v1.py": "9eb6925cd4deaa41f22239360757ff9e64cb00159b84f066a5340429a4699b08",
+    "gx1/audit/native_future_state_technical_only_initial_v1.py": "3b2c86819594d0f62d2fc9a4c9b6cf21a787b4dcb4ae43529337a0acc4dde1e6",
+    "gx1/audit/native_future_state_technical_only_mechanics_v1.py": "8b0bdcbd9501efae4c883310ead0fe40ba8948acba441299d9daaf24db4db983",
+    "gx1/audit/native_future_state_training_v1.py": "d48e5adb4431c219fcef8a5a8433df163d3fa3cc9b203efdfb702a2f80923a6b",
+    "gx1/audit/native_provider_hlc_learning_v1.py": "12e257e0f55ca135bea46064911a3891c9269742f6f35b3b0eaaaec079beebaf",
+    "gx1/audit/native_provider_hlc_replay_v1.py": "95cc78902b0085709c9503b522c24e7bf98c06ef4c7dd2f428a43a453a16fc2e",
+    "gx1/audit/qualify_market_state_native_m5_pipeline_v1.py": "65f520c8cc9c6e3cb57dc2e6db030fc8b4dc6568b0a94a8616f60b01fcb104bd",
+    "gx1/audit/qualify_native_m5_full_gc_direction_v1.py": "e2cd306b43696fc86b0fdf07b4907cdce32966078ca1087b860b55fc9fbcafc5",
+    "gx1/contracts/entry_exit_production_architecture_v1.py": "1b50abe785ebb888aad9693695eb61b80a2f0d2fe8f68c21eacb08e4384947cf",
+    "gx1/contracts/entry_gc_mtf_history_v1.py": "7e44f6d16c065366a26867e5fb67aff9bbfc47fea4d975db4f4706611244f29b",
+    "gx1/contracts/entry_model_native_input_normalization_v1.py": "ca4c0eac45990c3b7a794f5a1fa5a2bfe96b13424ebc6c3e031f18ac7b15f034",
+    "gx1/contracts/entry_model_native_signal_v1.py": "69a819484762dad28194942fd98319be060297dd262c30711e2795515d2f4598",
+    "gx1/contracts/gc_continuous_source_v1.py": "f80ac338e1467788792ee729ff54b309646940fb8eebc7243126eb5ac75cfcb9",
+    "gx1/contracts/gc_native_m5_source_inputs_v1.py": "bc3c53380bc6d7b5b4af1eecae7fe72ac71591a798da808ae59e765849e0e040",
+    "gx1/contracts/gc_order_flow_source_v1.py": "162adee10585e498e8a5f1745a1f753e8a3f6d9d46dec8bf28c61c69ce7baa1f",
+    "gx1/contracts/gc_source_disposition_v1.py": "b2ebde8204e842062a23f9484c2ccdfbd384779c7d7d1389dfaa67b9beb95aae",
+    "gx1/contracts/gx1_capped_execution_v1.py": "45efcd91094850be0f63ed11b23c9f8836fdbd13ec3ee7b51324c63f7a40b423",
+    "gx1/contracts/immutable_event_authority_v1.py": "d3e9f17e71bd953894d2bf12e0358b3b43749d055bd6562b0bd5cb85aea5ed01",
+    "gx1/contracts/market_state_native_m5_feature_inputs_v1.py": "f7b5577b6f497c944a08a46e2a9d17a9426ca4e0866f16e8af62d668f7bfca78",
+    "gx1/contracts/market_state_native_m5_gc_feature_inputs_v1.py": "c6f4fdacea58b9abbf2b9e18526127b94a0ae08f252cdd4a29c77aaacd878e66",
+    "gx1/contracts/market_state_native_m5_targets_v1.py": "1d83e4c04a1e14f067b72a6c4ac2a81af245c77dcb82c3e6320fcbee113c9d4e",
+    "gx1/contracts/market_state_ta_integrated_model_v1.py": "7b1ced952f73aee1ba94b4ab51368a2df93b4c084c3782037a8e594218a2cd1e",
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "6739bb4cacb9a0b134d00abdab5533186081c34e79f11710e3ea81d60b15f505",
+    "gx1/contracts/model_state_digest_v1.py": "f5d362079bb61bd61919bdea56e7f782d2461499691f2d588cc9a6a078e487e4",
+    "gx1/contracts/native_future_state_provider_hlc_v1.py": "955732b2cf881d19c75e314a2fdbecd79131465d58c28bfc3ec476b3c2264b0d",
+    "gx1/contracts/native_m5_direction_io_firewall_v1.py": "4ebe5d7a49a8fd719e82f62a5d04ca45489af1dfdc1022475e6044723c170739",
+    "gx1/contracts/registry_hyperparameter_fit_v1.py": "214fa54194e42fe43c94fa022dc87ec0ea1eb16558b092dda0e0cb37b815b197",
+    "gx1/features/basic_v1.py": "30ef4e4e6dc5a0011b13eeb7e11227dbeaa3a44b78c35405e64f7ca655bad220",
+    "gx1/features/d1_macro_context_v1.py": "1d61f70381a912a275115a35bb97b103919bc23515d79faed7016f0985ae3d56",
+    "gx1/features/entry_candle_primitives_v1.py": "3f5a5e4fa3f12233aa5f9e5cc43d00d5cd5d5069fb7625a6690ce606eec4b0d0",
+    "gx1/features/entry_foundation_structure_v1.py": "c3c91476051b2e6552fc3089ca50980a38a5a20060af74b802435c786325e558",
+    "gx1/features/entry_model_native_feature_layers_v1.py": "db85c4c365cac9bf7d89b5f36cd7ea6112f020b7eb26d2ae4d0462659b3c3a1b",
+    "gx1/features/entry_specialist_feature_groups_v1.py": "05dba4312ea1bc58f04c85488f273254cb1658de7305a08323b7bd578b33306d",
+    "gx1/features/event_age_v1.py": "7c20d98c26f5c94885d9defdfc070eb19df81d6344f0457acdf903b4f6712ef5",
+    "gx1/features/gc_native_context_v1.py": "072819223bb13d970cc349650f608367858500ea1a8989e2833a0bbb7ed464ff",
+    "gx1/features/gc_native_field_catalog_v1.py": "c24d1ce880d55dbff6fe346eac4a21529d9dd906fa56a6e55c417edde5a80b8a",
+    "gx1/features/gc_native_m5_features_v1.py": "6f453e531d37a5238aae4a8d9bfb97fe07e10628dd60cb699c1f3064cb654dc2",
+    "gx1/features/gc_order_flow_v1.py": "8daec9fecc135e1ed510494c31ca993f1757f53e9a73689d97afeeb6771a2a10",
+    "gx1/features/htf_features.py": "3d13c1705c95ddd0e57d93e5c902ef33ed2e6cd24c59cafb24852023e0d0377b",
+    "gx1/features/level_registry_v1.py": "e7304de96c211678f9c6d4a7513d267b1f974c7718fe3a33b8103c71f3a39e02",
+    "gx1/features/micro_structure_v1.py": "761533b9ae31fd268dbe4c075bb7e73f1436076af8372a8efc08fa2d8c1800dd",
+    "gx1/features/model_native_market_context_v1.py": "69f61a52c79711ea58a4c7b2d0e743c01cff6dd3af1e1f1e5f2b4864a12826c2",
+    "gx1/features/smc_v1.py": "56b9fe479e1cdb7dc524179b65e585d890cdd2fef128d47a6cada00692b94d9a",
+    "gx1/features/swing_structure_v1.py": "c46ab4413e5bd5dd7114625fa3539e21ab39f9100341092b73d17e6efdd101e0",
+    "gx1/features/technical_indicators_v1.py": "3a81bec825639e57a3071cc28d4dc2d3d394fef031dc89d71da3b468ca28ecad",
+    "gx1/features/trendline_registry_v1.py": "24c12e8d4c6f597a331dacecbdc5e9a9ed8fdf6c0b6798ee7c543884d04aee58",
+    "gx1/features/volatility_squeeze_state_v1.py": "652b999a4b058026568b72018be2cf5cf0820d30b12e4f557830986ddeed05dc",
+    "gx1/features/volume_features.py": "31433e540ada7808142805aca353c36fa8de566c88724e7f046aed8f03aef493",
+    "gx1/models/entry_v10/entry_v10_ctx_hybrid_transformer.py": "7a825995dc516e56a74e84c07c821fcebf7256b6cf6e41f946bc6d945f816447",
+    "gx1/scripts/augment_forward_outcome_v2.py": "347e0d7b6235302c4afd8fabd10f9075e25a142a7b49fd5f18c3ed41f730a2c6",
+    "gx1/scripts/fit_volatility_squeeze_artifacts_v1.py": "3b67e8454ef39542dd8a2775e6b7677b1f727335d5474587c08a8f0753831e08",
+    "gx1/scripts/materialize_build_canonical_features_v1.py": "b84ce141598294d2449f9f40b49b7ef8c2563ff8ad832e80664a2f1eb15a1a75",
+    "gx1/scripts/materialize_canonical_v3_augment.py": "f09ec727cac68e8a1a033362fe87276a254b249275fed993ba092afa9be53bae",
+    "gx1/scripts/research_ta_campaign_v1.py": "146d58e5242501827d671341cf5b99ec97b747c56d5e8e1e013b42f3ca03b7e2",
+    "gx1/time/session_detector.py": "ed0189b74ec72a80c9667c470e59c37719e59e549d683cc4b50759855c8e03d8",
+    "scripts/gx1_capped_run.sh": "68cc32c90d2667798620ec6440727188f0e24dd79a0fc22c7854d75fe1fec6d6",
+    "tests/test_build_native_m5_ta_feature_cache_v1.py": "82d218ea64fe1bb8bdc28131213e8140633e11b8c6bf1db7fd3b24adabc56bd0",
+    "tests/test_native_all_tf_provider_hlc_v3_development_guard_v1.py": "ba71a4961971cc8b83777a2339c289098e1159981f2b49642ddd24a887e58a18",
+    "tests/test_native_all_tf_provider_hlc_v3_guard_v1.py": "c7a00670a2dafc91525e4e84b19362a9fd81e8cc7db6055973bd8713a7de4ae2",
+    "tests/test_native_fixed_continuation_guard_v1.py": "a6e2caea2c7106086ea108f5d8c294fe74e4f0fb3767cde269b1299865c6f339",
+    "tests/test_native_frozen_block_attribution_guard_v1.py": "d7ecc6b46dfe43ba5e2415144a533476b354798b9a3be5af20b30c043c5deeaf",
+    "tests/test_native_frozen_final864_mode_gap_guard_v1.py": "e857ddbc6bfaf10a828ad7db654286f57d8843b0a21f1364cba60c9d6896daac",
+    "tests/test_native_future_state_cpu_mechanics_v1.py": "a3d8208ceb4f34ce50f5693a34bb7bbd48016dce075baa1ec9c82d4ab514af0f",
+    "tests/test_native_future_state_cuda_qualification_v1.py": "9f75e04f642dbe8bf607c0963e34955ef00967435737f13af33868f7fdc23b68",
+    "tests/test_native_future_state_fixed_continuation_v1.py": "607d6d46f7c475ccac2dc5a5b49a7e0e9760c7ae51ece2015ed0ff84a0cfb127",
+    "tests/test_native_future_state_frozen_block_attribution_v1.py": "075e83a252283373cb03809618182bf873839da36f622627752621a14e4dfd0d",
+    "tests/test_native_future_state_frozen_final864_mode_gap_v1.py": "7733b780b5efc49ce573f73f679d2bdb250a9d8eea0d60223da5a0a51bd7e09c",
+    "tests/test_native_future_state_m5_shared_objective_gradient_v1.py": "306c6f3f2456ab8f30ffa0511450d28159ca8e82ea1fbde858ba65003cc95297",
+    "tests/test_native_future_state_observed_train_continuation_002_v1.py": "731ee028f702dde04ba1221ae8eed845cbff8d8316b60310a722ebca14e18501",
+    "tests/test_native_future_state_observed_train_continuation_v1.py": "97d71b67968fb735f970fd6a402b5ae381e6d19ad148c53943a60a91411f4c7d",
+    "tests/test_native_future_state_provider_hlc_all_tf_v3.py": "215979bcb2639462e37f05119e9c1cb0e1665766b2bd6f5a4ee85e14fc1f6aee",
+    "tests/test_native_future_state_provider_hlc_baseline_guard_v1.py": "1ca0b21b9ca97c9ef277b149068fe10cf092e4406fd6c5ed883fff212e214ee8",
+    "tests/test_native_future_state_provider_hlc_baseline_v1.py": "d9a25018d290de1af57c0b336378517a4487f35b39d83e3ffdad2bd953d6ad51",
+    "tests/test_native_future_state_provider_hlc_initial_v1.py": "0ad691653f40bca9d0db149d7f037f77a77ac33d64109cbdb7c6ec6fd4eba7e3",
+    "tests/test_native_future_state_provider_hlc_v3_adapters.py": "6e6eca1e2685feb9f9d9851439282524e86f34cee04fc01ecc0d176778073e45",
+    "tests/test_native_future_state_step_observer_cold_recovery_v1.py": "3a3680df079cc0a6dd7fe296fb0c893a3e47d42ca08b7a566ffd062fc009f1c7",
+    "tests/test_native_future_state_step_observer_v1.py": "cfb68bd3f011b81274879bed12b8b9e46be7519f59cfd814e6b75841cf526c35",
+    "tests/test_native_future_state_throughput_v1.py": "445757b11f5224dda4618d32d1187eb1ca31cf83e017c39ea068be3a4ef077ca",
+    "tests/test_native_future_state_training_v1.py": "7c8565c3f489a5099c0a55d14e38479f2efb40199c9f4fb3f6a4b003ea649201",
+    "tests/test_native_m5_primary_side_mean_objective_v1.py": "481a7885f4b442d265ff750803c9e5c62e03ab0806d94dd66423922202bd4676",
+    "tests/test_native_m5_primary_side_mean_step_v1.py": "99a8cf8b3287b8fa82af0c5f5ec1c268f137e0b188b26132d92c31b83a7e96a6",
+    "tests/test_native_m5_shared_objective_gradient_guard_v1.py": "d415694a052aab81766f58460dd960168f51e61aa02a8e79aa951e2fdfde15c3",
+    "tests/test_native_m5_side_mean_cold_guard_v1.py": "d46bd0e4c3ad1f11df5cead0d161cd2e69d70859fb358d2f70e7d80e59335fad",
+    "tests/test_native_m5_side_mean_cold_v1.py": "eb44703a9433f4e6305d28fc730a56ffd0a600e1c1c0418b33596783ae91814c",
+    "tests/test_native_m5_side_mean_fit216_guard_v1.py": "4e7a6be09a190fda5e34c96ca53336cbc1df52839cfe66dc5026c5b67c5fd8aa",
+    "tests/test_native_m5_side_mean_fit216_recovery_guard_v1.py": "f9d61a5c21685bf6e18f88deb8acf1ddb6a19b142c61d4d3697c8dba9f15c367",
+    "tests/test_native_m5_side_mean_fit216_recovery_v1.py": "9948b7955e69e96f351de594f2d13f75b53013d34866fc0ae41af7c3244552c4",
+    "tests/test_native_m5_side_mean_fit216_v1.py": "a97f82bb9cb6e29dcacf2230973dc8f5077d642ea93f7fb1459d93dea9ef354d",
+    "tests/test_native_m5_side_mean_full_engine_v1.py": "b923550aa6e97fd2c6b41c92e5857d20a2f170b1699c42c014abbf3b711d6382",
+    "tests/test_native_m5_side_mean_full_resume_v1.py": "191ff432b606f6b6975c68f4839b8a8d4073d2d9b611efeb2757c7cdc964402e",
+    "tests/test_native_m5_side_mean_full_run_guard_v1.py": "41fcb6a7ab442029d917fb367ebc6903ff3853519afc255854767a9acd6c1614",
+    "tests/test_native_m5_side_mean_full_run_v1.py": "f9b9b11688c7711473f00f042b7438a5a2ec5e6b9d2a124518eff9ec8f03b440",
+    "tests/test_native_m5_side_mean_full_tail_guard_v1.py": "0a1386403c5c9fc36ef2bf12531d4692e0deff836035b38cf9efbc92038dc4c1",
+    "tests/test_native_m5_side_mean_full_tail_v1.py": "da312046ed9a7573859f533556922e0c0a2e9f6e5cdc6f1b142c56bc4c7af283",
+    "tests/test_native_m5_side_mean_full_train_v1.py": "4233c4a19dec57647ca4f74b3122fda853e2cfdddaedba7831495d9f88f24887",
+    "tests/test_native_m5_side_mean_initial_guard_v1.py": "c4785f854752f4a2eef06fc5104f892aebd1da272861ab2fb599628cb434fe89",
+    "tests/test_native_m5_side_mean_initial_v1.py": "ab75cd9228c2f6368751a83d677fdcc7dbf7969589f24ca8d2c303198f756656",
+    "tests/test_native_m5_side_mean_pass2_guard_v1.py": "d96099deb2225d9218d8fc579fc8b114903c4c0204c2b3d73c2c78e68abac9e8",
+    "tests/test_native_m5_side_mean_pass2_v1.py": "2cf7093e208e7cfce75b43e5760b4b513bb0898cf74f649fbbd9355735494fec",
+    "tests/test_native_m5_technical_only_inputs_v1.py": "4850a7a3aaadb126c1394d8e5966b55ec1b1240dfe3dd854395e82c03e437175",
+    "tests/test_native_m5_technical_only_model_cache_v1.py": "4f3b4bfab94ba5f2d94fa64a6960c79a17222d309e9efe986759283b695d3860",
+    "tests/test_native_observed_train_continuation_002_guard_v1.py": "2590ac8bd0b440d8e0fecd1476e01f01ea61df9439f70d0be60b223669cf2923",
+    "tests/test_native_observed_train_continuation_guard_v1.py": "1b181274bad72b6978dde0b1cdbc7dff6c6165ccba26596ca855c5666e1a1afb",
+    "tests/test_native_provider_hlc_replay_guard_v1.py": "c8959f6557f160c8899c262c0962dd7a7bf72e34ccc3e1826197277bdfd8c3e3",
+    "tests/test_native_provider_hlc_replay_v1.py": "da5f343310e5c7c462f6dbc9c2cfecc3a25993ca4c84bdf6dfb4708402be12e5",
+    "tests/test_native_provider_hlc_v3_development_v1.py": "5d7c5af899b97a5671119b602561b5008a7802f12cffc38fb87b0e44c18e3b4d",
+    "tests/test_native_technical_only_initial_guard_v1.py": "69e3331b1b922f6615b0d63f2ff6512c7275229df7edbfc55bb43b29dbaacf47",
+    "tests/test_native_technical_only_initial_v1.py": "28db81e7d73ef766084cda55f2cb5626adbc0cf8078a3ab2c994ed1c06f4e7be",
+    "tests/test_native_technical_only_mechanics_guard_v1.py": "5714e09e1d4a6351e33a2de3704421e32f0f605be8de601bbcb33bcc60157ecd",
+    "tests/test_native_technical_only_mechanics_v1.py": "6264b977cf84ed174a47fb0f074adde8ddb07bd15fbb5541af34535aa70b9404",
+    "tests/test_qualify_market_state_native_m5_pipeline_v1.py": "95f24b5fbb09531dc19c36a42a533a43d6651b838f7f23ac7a46c410835966e8",
+    "tests/test_qualify_native_m5_full_gc_direction_v1.py": "0862380ef22fc878dfd61f0d0e1e85079025062a40c582f293d16296946b3bcb"
+  },
+  "source_qualification": {
+    "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_002.json",
+    "sha256": "795ade1b84fc2541c63540e9d1c8214f33866a1266b022cbbb4e8541ae64efb5"
+  },
+  "stage": "native_v3_m5_technical_only_initial_20261129_002",
+  "training_objective": "M5_side_mean",
+  "training_recipe": {
+    "allocator_phase_policy": {
+      "boundaries": "score_to_train_train_to_score_score_to_final_diagnostics_and_changed_diagnostic_shape",
+      "function": "release_phase_allocator_cache",
+      "peak_reset": false,
+      "per_step": false,
+      "unused_cache_only": true
+    },
+    "checkpoint_every_optimizer_updates": 256,
+    "eval_batch_rows": 256,
+    "gradient_clip_norm": 1.0,
+    "optimizer": {
+      "amsgrad": false,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "capturable": false,
+      "differentiable": false,
+      "eps": 1e-08,
+      "foreach": null,
+      "fused": null,
+      "lr": 0.0001,
+      "maximize": false,
+      "weight_decay": 0.0001
+    },
+    "passes": 1,
+    "scheduler": null,
+    "seed": 20260911,
+    "train_batch_rows": 96
+  }
+}
