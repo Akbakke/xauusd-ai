@@ -1,0 +1,385 @@
+"""Exact current-TA multi-epoch campaign authority; no numerical model changes."""
+from pathlib import Path
+import argparse,copy,hashlib,json,re,signal,subprocess,sys,time
+from gx1.audit import native_future_state_m5_side_mean_full_resume_v1 as previous
+o=previous.o;core=previous.core;cold=previous.cold;need=previous.need;read=o.read;ref=o.ref
+REPO=previous.REPO
+E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001')
+DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'4cc3629ce5631d41544518110541861279b5c818e68be46f24cc801b1fe27b9b'}
+SCHEMA='gx1_native_m5_technical_only_campaign_plan_v1'
+FLAGS=('--v3-m5-technical-only-campaign-plan-json','--v3-m5-technical-only-campaign-plan-sha256')
+GLOBAL_FLAGS=previous.GLOBAL_FLAGS
+ROLES=('epoch','resume','qualification_reference','qualification_interrupted','qualification_cold')
+CAMPAIGN='NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_001'
+EARLY={'metric':'development_VAL_M5_certified_side_mean_BCE','mode':'min','patience':3,'min_delta':0.0001}
+SELF='gx1/audit/native_future_state_m5_side_mean_campaign_v1.py'
+
+
+def canonical_json(value):
+    return (json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n').encode()
+
+
+def source_qualification(binding):
+    design=read(DESIGN);q=read(binding)
+    need(binding['path']==str(E/'SOURCE_QUALIFICATION.json')and q.get('schema_version')=='gx1_native_ta_campaign_source_qualification_v1'
+        and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==DESIGN,'CAMPAIGN_SOURCE_QUALIFICATION')
+    tests=q.get('focused_tests',{})
+    need(type(tests.get('passed'))is int and tests['passed']>0 and tests.get('failed')==0 and tests.get('exit_code')==0,'CAMPAIGN_SOURCE_TESTS')
+    owners=q.get('source_owners',{})
+    need(type(owners)is dict and set(design['unchanged_numerical_owners'])<=set(owners)
+        and set(design['new_source_owners'])<=set(owners)and set(design['source_before'])<=set(owners),'CAMPAIGN_SOURCE_INVENTORY')
+    for name,h in design['unchanged_numerical_owners'].items():need(owners[name]==h,'CAMPAIGN_UNCHANGED_NUMERICAL_OWNER:'+name)
+    for name,h in owners.items():
+        p=REPO/name
+        need(type(name)is str and not Path(name).is_absolute()and '..'not in Path(name).parts
+            and p.is_file()and not p.is_symlink()and p.resolve()==p and ref(p)['sha256']==h,'CAMPAIGN_CURRENT_SOURCE:'+name)
+    from gx1.contracts import gx1_capped_execution_v1 as guard
+    bridge=guard.native_v3_m5_side_mean_campaign_guard_source_bridge({n:b['sha256']for n,b in design['source_before'].items()})
+    need(q.get('guard_bridge')==bridge,'CAMPAIGN_EXACT_GUARD_BRIDGE')
+    counters=q.get('forbidden_attempt_counts',{})
+    expected={'CUDA_initializations','Module_constructions','NPZ_payload_decodes','PT_checkpoint_decodes','model_constructions','optimizer_constructions'}
+    need(set(counters)==expected and all(type(x)is int and x==0 for x in counters.values()),'CAMPAIGN_METADATA_ZERO_FORBIDDEN')
+    for b in tests.get('receipts',[]):read(b)if Path(b['path']).suffix=='.json'else need(ref(b['path'])==b,'CAMPAIGN_TEST_RECEIPT')
+    materialized=read(q['development_VAL_producer']);v=materialized.get('report',{})
+    need(materialized.get('status')=='COMPLETE'and materialized.get('error')is None
+        and v.get('status')=='PASS_ACTUAL_CPU_DEVELOPMENT_VAL_MATERIALIZATION'and v.get('rows')==34934
+        and v.get('manifest')==q['development_VAL_manifest']and v.get('independent_numpy_truth_checks')is True
+        and v.get('frozen_normalization')==design['development_VAL']['TRAIN_frozen_normalization']
+        and v.get('frozen_prior')==design['development_VAL']['TRAIN_frozen_prior'],'CAMPAIGN_ACTUAL_VAL_INPUT_QUALIFICATION')
+    zero=('CUDA_initializations','GC_read_attempts','M1_read_attempts','PT_checkpoint_decodes','TEST_read_attempts','model_constructions',
+        'network_attempts','normalization_fits','optimizer_constructions','prior_fits','unbound_payload_read_attempts')
+    need(all(type(materialized['counts'].get(k))is int and materialized['counts'][k]==0 for k in zero),'CAMPAIGN_VAL_NO_FORBIDDEN')
+    return design,q
+
+
+def require_validation_manifest(binding):
+    v=read(binding);d=read(DESIGN)
+    need(binding['path']==str(E/'DEVELOPMENT_VAL/DEVELOPMENT_VAL_MANIFEST.json')and v.get('source_design')==DESIGN
+        and v.get('status')=='COMPLETE_DEVELOPMENT_VAL_MATERIALIZATION'and type(v.get('rows'))is int and v['rows']==34934
+        and v.get('issue_start_inclusive')=='2026-01-01'and v.get('issue_end_exclusive')=='2026-07-01','CAMPAIGN_EXACT_DEVELOPMENT_VAL')
+    for key in('feature_archive','target_arrays','truth_review','normalization','prior'):
+        b=v[key];need(type(b)is dict and set(b)=={'path','sha256'}and ref(b['path'])==b,'CAMPAIGN_VAL_AUTHENTIC_INPUT:'+key)
+    need(v['normalization']==d['development_VAL']['TRAIN_frozen_normalization']and v['prior']==d['development_VAL']['TRAIN_frozen_prior']
+        and v['feature_archive']==d['development_VAL']['feature_archive'],'CAMPAIGN_VAL_TRAIN_FROZEN_REFERENCES')
+    return v
+
+
+def require_checkpoint(binding,*,production):
+    """Authenticate JSON envelope and producer before any PT decode or model IO."""
+    receipt=read(binding)
+    need(receipt.get('schema_version')=='gx1_native_m5_campaign_checkpoint_receipt_v1','CAMPAIGN_CHECKPOINT_RECEIPT_SCHEMA')
+    # The engine owns this envelope; never infer state from filenames or discover checkpoints.
+    generic=read(receipt['generic_receipt']);capsule=read(receipt['campaign_state'])
+    from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as engine
+    base=read(read(DESIGN)['parent_MAIN_plan'])
+    expected_contract=read(ref(E/('CAMPAIGN_CONTRACT.json'if production else'QUALIFICATION_CAMPAIGN_CONTRACT.json')))
+    checked=engine.require_campaign_checkpoint_envelope(binding,initial_score=base['initial_score'],trajectory=expected_contract['trajectory'])
+    state=engine.require_capsule(capsule)
+    checkpoint=generic['checkpoint'];need(ref(checkpoint['path'])==checkpoint,'CAMPAIGN_CHECKPOINT_BYTES')
+    need(state['campaign_id']==CAMPAIGN and receipt['campaign_state_sha256']==capsule['contract_sha256']
+        and receipt['proof']==generic['proof']and receipt['checkpoint']==checkpoint
+        and receipt['phase']==state['phase'],'CAMPAIGN_CHECKPOINT_CAMPAIGN')
+    root=Path(checkpoint['path']).parent
+    need(root.parent==Path('/home/andre2/GX1_RUNS')and root.name.startswith('NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_')
+        and binding['path'].startswith(str(root)+'/'),'CAMPAIGN_CHECKPOINT_PRODUCER_ROOT')
+    claim=read(ref(root/'CLAIM.json'));producer=read(claim['plan'])
+    need(producer['output_root']==str(root)and producer['campaign']['campaign_id']==CAMPAIGN
+        and producer['model_contract']==read(DESIGN)['model_contract']
+        and receipt['execution_plan']==claim['plan']and receipt['original_plan']==(producer['campaign_binding']or claim['plan'])
+        and producer['metadata']['trajectory']==expected_contract['trajectory'],'CAMPAIGN_CHECKPOINT_PRODUCER')
+    core.future_cpu_parent_stopped(claim['process_identity'])
+    result=read(ref(root/'RESULT.json'));terminal=read(ref(root/'TERMINAL.json'))
+    need(terminal['plan']==result['plan']==claim['plan']and terminal['result']==ref(root/'RESULT.json')
+        and terminal.get('remaining_invocations')==0 and terminal.get('relaunch_allowed')is False,'CAMPAIGN_CHECKPOINT_STOPPED_TERMINAL')
+    need(set(result.get('bookends',{}))=={'HEAD','boots','inputs','plan','policy','sources'}
+        and all(v is True for v in result['bookends'].values())and type(result.get('firewall_denied_attempts'))is int
+        and result['firewall_denied_attempts']==0 and result.get('test_data_used')is False,'CAMPAIGN_PARENT_CLEAN_BOOKENDS')
+    policy=read(ref(o.POLICY));gate=policy.get(producer['stage'],{})
+    need(gate.get('plan')==claim['plan']and type(gate.get('remaining_invocations'))is int and gate['remaining_invocations']==0
+        and all(gate.get(k)is False for k in('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','development_VAL_authorized','relaunch_allowed')),
+        'CAMPAIGN_PARENT_EXACT_CLOSED_GATE')
+    need(producer.get('source_qualification')==ref(E/'SOURCE_QUALIFICATION.json')
+        and producer.get('source_owners')==read(producer['source_qualification'])['source_owners'],'CAMPAIGN_PARENT_CURRENT_SOURCE_QUALIFICATION')
+    acceptance=read(gate['acceptance'])
+    need(acceptance['plan']==claim['plan']and acceptance['claim']==ref(root/'CLAIM.json')
+        and acceptance['result']==ref(root/'RESULT.json')and acceptance['terminal']==ref(root/'TERMINAL.json')
+        and acceptance['hardware']['stop_or_fatal']is False,'CAMPAIGN_PARENT_ACCEPTANCE')
+    if producer['role']=='qualification_interrupted':
+        signal_ref=ref(E/(producer['run_id']+'_ROOT_SIGTERM.json'));sent=read(signal_ref)
+        need(gate['status']=='CLOSED_CONSUMED_EXPECTED_INTERRUPTED'and acceptance['status']=='EXPECTED_INTERRUPTED'
+            and terminal['status']==result['status']=='FAILED_CONSUMED'and terminal['exit_code']==1
+            and acceptance['hardware']['child_exit_code']==1 and sent['actual_pidfd_SIGTERM']is True
+            and sent['claim']==ref(root/'CLAIM.json'),'CAMPAIGN_PARENT_ACTUAL_QUAL_INTERRUPTION')
+    elif terminal['status']=='FAILED_CONSUMED':
+        need(production and gate['status']=='CLOSED_CONSUMED_FAILED_INTERRUPTED'
+            and acceptance['status']=='FAILED_STOPPED_RECOVERABLE_CHECKPOINT','CAMPAIGN_PARENT_ACCEPTED_FAILED_PRODUCER')
+    else:
+        need(gate['status']=='CLOSED_CONSUMED_COMPLETE'and acceptance['status']=='PASS'
+            and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and result['error']is None
+            and acceptance['hardware']['accepted']is True,'CAMPAIGN_PARENT_SUCCESSFUL_SEGMENT')
+    backup=cold.require_backup(gate['final_backup'],[binding,receipt['generic_receipt'],receipt['campaign_state'],checkpoint,
+        claim['plan'],ref(root/'CLAIM.json'),ref(root/'RESULT.json'),ref(root/'TERMINAL.json'),gate['acceptance']],producer['source_owners'])
+    need(backup['run_id']==producer['run_id']and backup['label']=='FINAL','CAMPAIGN_PARENT_SEPARATE_FINAL_BACKUP')
+    if production:
+        need(producer['role']in('epoch','resume')and producer.get('qualification_only')is False
+            and capsule.get('qualification_only')is False,'CAMPAIGN_NEVER_TECHNICAL_INITIALIZER')
+        need(capsule.get('phase')not in('EARLY_STOP','MAX_EPOCHS'),'CAMPAIGN_ALREADY_TERMINAL')
+        require_registry_parent(policy,binding,receipt['original_plan'])
+    else:need(producer.get('qualification_only')is True,'CAMPAIGN_QUAL_PARENT_ONLY')
+    need(state['global_optimizer_updates']==receipt['locator']['cursor'],'CAMPAIGN_CHECKPOINT_CURSOR')
+    need(generic['proof']['scores']==core.state_sha({'INITIAL':producer['initial_score'],'campaign_state':capsule}),'CAMPAIGN_CHECKPOINT_CONTROL_PROOF')
+    return receipt,state,producer
+
+
+def segment_bounds(role,parent_state=None):
+    need(role in ROLES,'CAMPAIGN_ROLE')
+    if role.startswith('qualification_'):
+        start=0 if role!='qualification_cold'else 1;end=1 if role=='qualification_interrupted'else 2
+        return start,end,'BASELINE_VAL_PENDING'if role=='qualification_reference'else'TRAIN'
+    start=0 if parent_state is None else parent_state['global_optimizer_updates']
+    need(type(start)is int and 0<=start<=30*3694,'CAMPAIGN_GLOBAL_CURSOR')
+    phase='BASELINE_VAL_PENDING'if parent_state is None else parent_state['phase']
+    if parent_state is not None:
+        need(parent_state.get('phase')not in('EARLY_STOP','MAX_EPOCHS'),'CAMPAIGN_TERMINAL_STATE')
+        if parent_state['phase']=='VAL_PENDING':
+            need(start>0 and start%3694==0,'CAMPAIGN_PENDING_EPOCH_BOUNDARY')
+            return start,start,parent_state['phase']
+    need(start<30*3694,'CAMPAIGN_MAX_EPOCHS_TRAIN_CLOSED')
+    return start,((start//3694)+1)*3694,phase
+
+
+def campaign_registry(policy):
+    registry=policy.get(read(DESIGN)['stage'],{}).get('campaign_registry')
+    if registry is None:return None
+    need(type(registry)is dict,'CAMPAIGN_REGISTRY_SCHEMA')
+    for k in('origin_plan','latest_segment','latest_checkpoint'):
+        b=registry.get(k)
+        need(type(b)is dict and set(b)=={'path','sha256'}and type(b['path'])is str and Path(b['path']).is_absolute()
+            and type(b['sha256'])is str and re.fullmatch('[0-9a-f]{64}',b['sha256'])is not None,'CAMPAIGN_REGISTRY_TYPED_BINDING')
+    for k in('completed_epochs','global_optimizer_updates','last_sequence'):
+        need(type(registry.get(k))is int,'CAMPAIGN_REGISTRY_TYPED_COUNTER')
+    need(0<=registry['completed_epochs']<=30 and 0<=registry['global_optimizer_updates']<=110820
+        and 1<=registry['last_sequence']<=999 and registry.get('phase')in('TRAIN','VAL_PENDING','EPOCH_COMPLETE','EARLY_STOP','MAX_EPOCHS'),
+        'CAMPAIGN_REGISTRY_LIMITS')
+    return registry
+
+
+def require_registry_parent(policy,parent_ref,producer_origin):
+    registry=campaign_registry(policy)
+    need(registry is not None and registry['latest_checkpoint']==parent_ref and registry['origin_plan']==producer_origin
+        and registry['phase']not in('EARLY_STOP','MAX_EPOCHS'),'CAMPAIGN_ONLY_CURRENT_NONTERMINAL_LAST')
+
+
+def require_unique_factory(policy,run_id,*,claimed=False):
+    """A new segment ID never grants another factory start for this campaign."""
+    need(campaign_registry(policy)is None,'CAMPAIGN_FACTORY_ALREADY_INITIALIZED')
+    for name,gate in policy.items():
+        if not(name.startswith('native_v3_m5_technical_only_campaign_epoch_')and type(gate)is dict and gate.get('role')=='epoch'):continue
+        producer=read(gate['plan'])
+        if producer.get('campaign',{}).get('campaign_id')!=CAMPAIGN:continue
+        path=Path(producer['output_root'])/'CLAIM.json'
+        if not path.exists():continue
+        need(claimed and producer['run_id']==run_id,'CAMPAIGN_FACTORY_ALREADY_CLAIMED')
+        claim=read(ref(path))
+        need(claim['plan']==gate['plan']and claim['process_identity']==core.future_cpu_process_identity(),'CAMPAIGN_ONLY_OWN_LIVE_FACTORY_CLAIM')
+
+
+def build_campaign_plan(role,runtime,source_qualification_ref,validation_manifest,*,run_id,parent_checkpoint=None,qualification_reference=None,_claimed=False):
+    design,q=source_qualification(source_qualification_ref);v=require_validation_manifest(validation_manifest)
+    need(validation_manifest==q['development_VAL_manifest'],'CAMPAIGN_QUALIFIED_VAL_BINDING')
+    need(type(role)is str and role in ROLES and type(run_id)is str,'CAMPAIGN_TYPED_ROLE')
+    token={'epoch':'EPOCH','resume':'RESUME','qualification_reference':'QUAL_REFERENCE','qualification_interrupted':'QUAL_INTERRUPTED','qualification_cold':'QUAL_COLD'}[role]
+    need(re.fullmatch('NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_'+token+r'_20261129_[0-9]{3}',run_id)is not None,'CAMPAIGN_EXACT_RUN_ID')
+    production=role in('epoch','resume');state=parent=None
+    if role=='epoch':require_unique_factory(read(ref(o.POLICY)),run_id,claimed=_claimed)
+    if parent_checkpoint is not None:_,state,parent=require_checkpoint(parent_checkpoint,production=production)
+    need((parent_checkpoint is None)==(role in('epoch','qualification_reference')),'CAMPAIGN_EXPLICIT_PARENT')
+    if role=='qualification_interrupted':need(state['global_optimizer_updates']==0,'CAMPAIGN_SHARED_QUAL_INITIAL')
+    if role=='qualification_cold':need(state['global_optimizer_updates']==1,'CAMPAIGN_QUAL_COLD_C1')
+    start,end,phase=segment_bounds(role,state)
+    base=read(design['parent_MAIN_plan']);plan=copy.deepcopy(base)
+    inputs=plan['inputs'];inputs.update(development_VAL_manifest=validation_manifest,development_VAL_targets=v['target_arrays'],development_VAL_truth_review=v['truth_review'])
+    if parent_checkpoint is not None:
+        receipt=read(parent_checkpoint);inputs['campaign_checkpoint_receipt']=parent_checkpoint
+        inputs['checkpoint_receipt']=receipt['generic_receipt'];inputs['checkpoint']=receipt['checkpoint']
+        inputs['campaign_state']=receipt['campaign_state']
+    qualification=None
+    if production:
+        qa=ref(E/'QUALIFICATION_ACCEPTANCE.json');qual=read(qa)
+        need(qual.get('status')=='PASS_CURRENT_TA_CAMPAIGN_RECOVERY'and qual.get('source_qualification')==source_qualification_ref
+            and qual.get('all10_cold_next_batch_equal')is True,'CAMPAIGN_ACTUAL_RECOVERY_REQUIRED')
+        qualification=qa;inputs['campaign_qualification']=qa
+    execution=copy.deepcopy(design['execution'])
+    if not production:execution.update(outer_seconds=1800,internal_seconds=1770)
+    from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as engine
+    campaign_binding=ref(E/('CAMPAIGN_CONTRACT.json'if production else'QUALIFICATION_CAMPAIGN_CONTRACT.json'))
+    contract=read(campaign_binding)
+    need(contract['source_design']==DESIGN and contract['source_qualification']==source_qualification_ref
+        and contract['qualification_only']is(not production)and contract['validation_manifest']==validation_manifest,'CAMPAIGN_LOGICAL_CONTRACT')
+    plan.update(schema_version=SCHEMA,run_id=run_id,stage=run_id.lower(),role=role,lane='campaign',
+        output_root=str(Path('/home/andre2/GX1_RUNS')/run_id),source_design=DESIGN,source_qualification=source_qualification_ref,
+        source_owners=q['source_owners'],source_commit=runtime['source_commit'],metadata={'runtime':runtime,'target_contract':base['metadata']['target_contract'],'trajectory':contract['trajectory']},
+        campaign={'campaign_id':CAMPAIGN,'max_epochs':30,'batches_per_epoch':3694,'TRAIN_rows':354550,'TEST_read_allowed':False,
+            'early_stopping':copy.deepcopy(EARLY),'development_VAL':{'start_inclusive':'2026-01-01','end_exclusive':'2026-07-01','rows':34934,'manifest':validation_manifest}},
+        starting_cursor=start,ending_cursor=end,resume_phase=phase,execution=execution,
+        qualification_only=not production,technical_weights_never_MAIN_initializer=not production,
+        parent_campaign_checkpoint=parent_checkpoint,qualification_reference=qualification_reference,
+        campaign_qualification=qualification,validation_manifest=validation_manifest,
+        canonical_schedule=base['schedule'],initial_score=base['initial_score'],initial_reference=base['initial_reference'],
+        initial_state=base['inputs']['technical_only_full_train_own_INITIAL_STATE'],
+        parent_MAIN_plan=design['parent_MAIN_plan'],campaign_id=CAMPAIGN,campaign_contract=copy.deepcopy(engine.CONTRACT),
+        campaign_binding=read(parent_checkpoint)['original_plan']if parent_checkpoint else None,
+        qualification_VAL_rows=16,schedule=contract['trajectory']['schedule'])
+    inputs['validation_manifest']=validation_manifest
+    inputs['campaign_contract']=campaign_binding
+    plan['metadata_input_roles']=sorted(k for k,b in inputs.items()if Path(b['path']).suffix=='.json')
+    plan['payload_stat']={k:{'size':Path(inputs[k]['path']).stat().st_size,'mtime_ns':Path(inputs[k]['path']).stat().st_mtime_ns}for k in('feature_archive','target_arrays','development_VAL_targets')+ (('checkpoint',)if 'checkpoint'in inputs else())}
+    # Limits bind permissions; actual engine counters are additionally checked at completion.
+    plan['limits']=engine.operation_limits(plan)
+    plan['execution_profile']='gx1_v3_m5_technical_only_campaign_trainer20g_v1'
+    plan['scope']={'TRAIN_rows':354550,'development_VAL_context_rows':plan['limits']['development_VAL_context_rows'],
+        'development_VAL_forward_rows':plan['limits']['development_VAL_forward_rows'],'TEST_rows':0,'GC_consumed':False,
+        'M1_consumed':False,'external_macro_fields_consumed':0,'native_XAU_D1_technical_fields':4,'max_epochs':30,
+        'batches_per_epoch':3694,'segment_optimizer_steps':end-start,'evaluation_population':'development_VAL',
+        'qualification_only':not production,'factory_start_never_technical_initializer':True,
+        'full_current_epoch_duration_proven':False,'economic_edge_proven':False}
+    plan['checkpoint_names']=engine.checkpoint_names(plan)
+    plan.pop('checkpoint_cursors',None)
+    return plan
+
+
+def gate_campaign(binding,admitted=False):
+    need(type(admitted)is bool,'CAMPAIGN_TYPED_ADMISSION');p=read(binding);production=p['role']in('epoch','resume')
+    return {'status':'ADMITTED_EXACT_CURRENT_TA_CAMPAIGN'if admitted else'PREPARED_CLOSED_NOT_ADMITTED',
+        'plan':binding,'role':p['role'],'source_design':DESIGN,'source_qualification':p['source_qualification'],
+        'execution_authorized':admitted,'training_authorized':admitted,'optimizer_authorized':admitted and p['ending_cursor']>p['starting_cursor'],
+        'main_fit_authorized':admitted and production and p['ending_cursor']>p['starting_cursor'],
+        'development_VAL_authorized':admitted and production,'remaining_invocations':int(admitted),'relaunch_allowed':False,
+        'test_authorized':False,'spending_authorized':False}
+
+
+def require_current_ta_campaign_metadata(*,plan_path,plan_sha256,admitted=False,_claimed=False):
+    need(type(admitted)is bool and type(_claimed)is bool,'CAMPAIGN_TYPED_INSPECTION')
+    path=Path(plan_path);binding={'path':str(path),'sha256':plan_sha256};plan=read(binding)
+    need(Path.cwd()==REPO and path.parent==REPO/'configs/research'and path.name==plan['run_id']+'.json'
+        and path.resolve()==path and not path.is_symlink()and plan['stage']==plan['run_id'].lower()
+        and plan['output_root']==str(Path('/home/andre2/GX1_RUNS')/plan['run_id']),'CAMPAIGN_CANONICAL_PATHS')
+    root=Path(plan['output_root']);need(not root.is_symlink(),'CAMPAIGN_NO_ROOT_SYMLINK')
+    if _claimed:
+        need(admitted and root.is_dir(),'CAMPAIGN_CLAIMED_ROOT');claim=read(ref(root/'CLAIM.json'))
+        need(claim['plan']==binding and claim['process_identity']==core.future_cpu_process_identity(),'CAMPAIGN_OWN_LIVE_CLAIM')
+    else:need(not root.exists(),'CAMPAIGN_FRESH_ROOT')
+    rebuilt=build_campaign_plan(plan['role'],plan['metadata']['runtime'],plan['source_qualification'],plan['validation_manifest'],
+        run_id=plan['run_id'],parent_checkpoint=plan['parent_campaign_checkpoint'],qualification_reference=plan['qualification_reference'],_claimed=_claimed)
+    need(plan==rebuilt and subprocess.check_output(['git','branch','--show-current'],text=True,cwd=REPO).strip()=='work/gx1-current','CAMPAIGN_CANONICAL_PLAN')
+    policy_ref=ref(o.POLICY);policy=read(policy_ref);production=plan['role']in('epoch','resume')
+    selected=read(DESIGN)['stage'];work=policy.get('current_work',{})
+    need(work.get('active_stage')==work.get('current_research_id')==selected,'CAMPAIGN_ACTIVE_SELECTION')
+    expected={k:admitted and(i<3 or i<5 and production)for i,k in enumerate(GLOBAL_FLAGS)}
+    need(all(policy.get(k)is v for k,v in expected.items()),'CAMPAIGN_GLOBAL_FLAGS')
+    for name,g in policy.items():
+        if not(name.startswith('native_')and name!=plan['stage']and type(g)is dict):continue
+        need(all(k not in g or g[k]is False for k in('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','development_VAL_authorized','relaunch_allowed'))
+            and('remaining_invocations'not in g or type(g['remaining_invocations'])is int and g['remaining_invocations']==0),'CAMPAIGN_OTHER_ROUTES_CLOSED')
+        for lane in g.get('lane_gates',g.get('phase_gates',{})).values():
+            need(type(lane)is dict and type(lane.get('remaining_invocations'))is int and lane['remaining_invocations']==0
+                and all(lane.get(k)is False for k in('execution_authorized','training_authorized','relaunch_allowed')),'CAMPAIGN_OTHER_LANES_CLOSED')
+    gate=policy.get(plan['stage'],{});expected_gate=gate_campaign(binding,admitted)
+    need(type(gate.get('remaining_invocations'))is int and all(gate.get(k)is v if type(v)is bool else gate.get(k)==v for k,v in expected_gate.items()),'CAMPAIGN_EXACT_ONE_USE_GATE')
+    snap=E/(plan['run_id']+'_ADMITTED_POLICY.json')
+    if admitted:
+        need(ref(snap)==policy_ref or ref(snap)['sha256']==policy_ref['sha256'],'CAMPAIGN_SNAPSHOT_FIRST')
+        proof=read(gate['preflight']);preflight=proof['preflight']
+        need(proof.get('status')=='PASS_METADATA_ONLY'and proof.get('canonical_outer_exit0')is True
+            and preflight.get('status')=='PREFLIGHT_CURRENT_TA_CAMPAIGN_METADATA_ONLY'and preflight.get('plan')==binding
+            and all(type(preflight.get(k))is int and preflight[k]==0 for k in('models','optimizers','payloads_decoded'))
+            and preflight.get('CUDA_initialized')is preflight.get('CLAIM_created')is False,'CAMPAIGN_EXACT_PREFLIGHT')
+        for k in('hardware_guard_log','stdio_log','launch_log'):need(ref(proof[k]['path'])==proof[k],'CAMPAIGN_PREFLIGHT_LOG')
+        need(proof['hardware']['accepted']is True and proof['hardware']['stop_or_fatal']is False and proof['hardware']['child_exit_code']==0,'CAMPAIGN_PREFLIGHT_HARDWARE')
+        required=[binding,DESIGN,plan['source_qualification'],gate['preflight']]+[plan['inputs'][k]for k in plan['metadata_input_roles']]
+        backup=cold.require_backup(gate['source_backup'],required,plan['source_owners'])
+        need(backup['run_id']==plan['run_id']and backup['label']=='SOURCE','CAMPAIGN_SOURCE_BACKUP')
+    else:need(not snap.exists(),'CAMPAIGN_PREFLIGHT_NO_SNAPSHOT')
+    for k in plan['metadata_input_roles']:read(plan['inputs'][k])
+    for k,s in plan['payload_stat'].items():
+        p=Path(plan['inputs'][k]['path']);st=p.stat()
+        need(p.resolve()==p and not p.is_symlink()and {'size':st.st_size,'mtime_ns':st.st_mtime_ns}==s,'CAMPAIGN_PAYLOAD_STAT')
+    live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    return {'plan':binding,'plan_value':plan,'output_root':plan['output_root'],'preflight':not admitted,'policy':policy_ref,'live_runtime':live,'role':plan['role']}
+
+
+def bookends(plan,binding,policy,live):
+    checks={};errors={}
+    predicates={'plan':lambda:ref(binding['path'])==binding,'policy':lambda:ref(o.POLICY)==policy,
+        'HEAD':lambda:subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip()==plan['source_commit'],
+        'sources':lambda:all(ref(REPO/n)['sha256']==h for n,h in plan['source_owners'].items()),
+        'inputs':lambda:all(ref(b['path'])==b for b in plan['inputs'].values()),
+        'boots':lambda:core.physical_windows_boot_id()==live['physical_windows_boot_id']and Path('/proc/sys/kernel/random/boot_id').read_text().strip()==live['wsl_boot_id']}
+    for k,f in predicates.items():
+        try:checks[k]=bool(f())
+        except BaseException as exc:checks[k]=False;errors[k]=type(exc).__name__+':'+str(exc)[:1200]
+    return checks,errors
+
+
+def run(plan_path,plan_sha256):
+    from gx1.contracts.gx1_capped_execution_v1 import require_native_v3_m5_side_mean_campaign_execution
+    from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as engine
+    execution=require_native_v3_m5_side_mean_campaign_execution(plan_sha256=plan_sha256)
+    observed=require_current_ta_campaign_metadata(plan_path=plan_path,plan_sha256=plan_sha256,admitted=True)
+    p=observed['plan_value'];binding=observed['plan'];live=observed['live_runtime'];policy=observed['policy'];root=Path(p['output_root']);root.mkdir(exist_ok=False)
+    claim=o.development_publish(root,'CLAIM.json',{'plan':binding,'run_id':p['run_id'],'role':p['role'],'policy_at_claim':policy,
+        'execution':execution,'process_identity':core.future_cpu_process_identity(),'remaining_invocations':0,'relaunch_allowed':False})
+    began=time.monotonic();report=error=None
+    def stop(sig,*_):raise InterruptedError('CURRENT_TA_CAMPAIGN_SIGNAL_'+str(sig))
+    handlers={s:signal.getsignal(s)for s in(signal.SIGALRM,signal.SIGTERM,signal.SIGINT)}
+    for s in handlers:signal.signal(s,stop)
+    signal.setitimer(signal.ITIMER_REAL,p['execution']['internal_seconds'])
+    try:
+        allowed={str(Path(b['path']).resolve())for b in p['inputs'].values()if Path(b['path']).suffix in('.npz','.pt')}
+        # Output payloads are finite explicit names supplied by the segment engine.
+        allowed.update(str(root/n)for n in engine.checkpoint_names(p))
+        sys.addaudithook(lambda event,args:o.development_io_audit(allowed,event,args))
+        for b in p['inputs'].values():need(ref(b['path'])==b,'CAMPAIGN_BEFORE_INPUT_SHA')
+        from gx1.audit import native_future_state_technical_only_development_val_v1 as validation
+        def validator(plan,plan_ref,runtime,path):
+            current=require_current_ta_campaign_metadata(plan_path=plan_ref['path'],plan_sha256=plan_ref['sha256'],admitted=True,_claimed=True)
+            core.future_cuda_runtime_matches(runtime,current['live_runtime'])
+            need(current['plan_value']==plan and str(path)==plan['output_root'],'CAMPAIGN_LIVE_ENGINE_BINDING')
+        def checkpoint_event(locator,envelope,state):
+            if p['role']=='qualification_interrupted'and locator['cursor']==1:
+                o.development_publish(root,'INTERRUPTION_READY.json',{'plan':binding,'claim':claim,'checkpoint':envelope,'locator':locator,'process_identity':core.future_cpu_process_identity()})
+                while True:time.sleep(2)
+        report=engine.run_segment(p,binding,live,root=root,validation_owner=validation,
+            parent_checkpoint=p['inputs'].get('checkpoint'),parent_receipt=p['parent_campaign_checkpoint'],
+            binding_validator=validator,checkpoint_event=checkpoint_event)
+        need(core.common.firewall_state()['denied_attempts']==0,'CAMPAIGN_ZERO_FIREWALL_DENIALS')
+    except BaseException as exc:error=type(exc).__name__+': '+str(exc)[:2400]
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0);checks,observations=bookends(p,binding,policy,live);denied=None
+        try:denied=core.common.firewall_state()['denied_attempts'];need(denied==0,'CAMPAIGN_ZERO_FIREWALL_DENIALS')
+        except BaseException as exc:error=error or type(exc).__name__+':'+str(exc)[:1200]
+        error=error or(None if all(checks.values())else'CAMPAIGN_BOOKEND_FAILED')
+        result=o.development_publish(root,'RESULT.json',{'status':'COMPLETE_CURRENT_TA_CAMPAIGN_SEGMENT'if error is None else'FAILED_CONSUMED',
+            'plan':binding,'claim':claim,'report':report,'error':error,'bookends':checks,'bookend_errors':observations,
+            'elapsed_seconds':time.monotonic()-began,'test_data_used':False,'firewall_denied_attempts':denied,'technical_weights_never_MAIN_initializer':p['qualification_only']})
+        terminal=o.development_publish(root,'TERMINAL.json',{'status':'COMPLETE'if error is None else'FAILED_CONSUMED','exit_code':0 if error is None else 1,
+            'plan':binding,'claim':claim,'result':result,'remaining_invocations':0,'relaunch_allowed':False})
+        for s,h in handlers.items():signal.signal(s,h)
+    if error:raise RuntimeError(error)
+    return {'result':result,'terminal':terminal}
+
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument(FLAGS[0],required=True);p.add_argument(FLAGS[1],required=True);p.add_argument('--preflight',action='store_true');a=p.parse_args()
+    path=a.v3_m5_technical_only_campaign_plan_json;sha=a.v3_m5_technical_only_campaign_plan_sha256
+    need(sys.argv[1:]==[FLAGS[0],path,FLAGS[1],sha]+(['--preflight']if a.preflight else[]),'CAMPAIGN_EXACT_CLI')
+    if a.preflight:
+        from gx1.contracts.gx1_capped_execution_v1 import require_native_v3_m5_side_mean_campaign_execution
+        require_native_v3_m5_side_mean_campaign_execution(plan_sha256=sha)
+        v=require_current_ta_campaign_metadata(plan_path=path,plan_sha256=sha,admitted=False)
+        print(json.dumps({'status':'PREFLIGHT_CURRENT_TA_CAMPAIGN_METADATA_ONLY','plan':v['plan'],'policy':v['policy'],'role':v['role'],
+            'models':0,'optimizers':0,'payloads_decoded':0,'CUDA_initialized':False,'CLAIM_created':False}))
+    else:print(json.dumps(run(path,sha),sort_keys=True))
+
+
+if __name__=='__main__':main()

@@ -314,6 +314,16 @@ sluttproof. Main/resume har egne porter og opprinnelig én-epokesgrense;
 private prøver åpner ingen hovedfit. Én epoke vurderes før eventuell senere
 fortsettelse. Ingen automatisk femepokerserie eller CONTROL-basert early stop.
 
+Nytt brukerbestilt opplegg 29.11: en separat ren teknisk kampanje med maks30
+hele TRAIN-epoker og forhåndsdefinert utviklings-VAL-early-stop. Det er en ny
+admisjon, ikke en relansering av eldre planer. VAL er Jan–Jun2026, TRAIN slutter
+01.01.2026 og TEST fra juli forblir forseglet. M5 sertifisert-side middel-BCE,
+patience3/min_delta0.0001, faktisk fabrikkbaseline som BEST epoke0. Epoke/fase,
+VAL-historikk, BEST og stoppteller inngår i checkpointproof. LAST videreføres;
+BEST lastes ikke under fit. Én capped epoke/rest per jobb; kilde- og fysisk
+kvalifisering samt aktiv status står i CURRENT_HANDOVER/NEXT_RUN_POLICY.
+
+
 Dagens rene tekniske profil har egen kanonisk plan-/admisjonsmodul
 `gx1.audit.native_future_state_m5_side_mean_full_resume_v1`. Den bruker
 `--v3-m5-technical-only-full-resume-plan-json`, den tilsvarende

@@ -7018,3 +7018,178 @@ def require_native_v3_m5_side_mean_full_resume_execution(*, plan_sha256):
         'main_fit_authority_granted': not preflight and role == 'main_resume',
         'kind': 'native_v3_m5_side_mean_full_resume', 'metadata_owner_verified_before_NN': True}
 # END GX1 CURRENT TA FULL RESUME GUARDS 20261129 001
+
+# BEGIN GX1 CURRENT TA CAMPAIGN GUARDS 20261129 001
+_V3_M5_TECHNICAL_ONLY_CAMPAIGN_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_001/SOURCE_DESIGN.json', 'sha256': '4cc3629ce5631d41544518110541861279b5c818e68be46f24cc801b1fe27b9b'}
+_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PREFIX = 'GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN'
+_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PATH_FLAG = '--v3-m5-technical-only-campaign-plan-json'
+_V3_M5_TECHNICAL_ONLY_CAMPAIGN_SHA_FLAG = '--v3-m5-technical-only-campaign-plan-sha256'
+_V3_M5_TECHNICAL_ONLY_CAMPAIGN_SHELL_ADDITIONS = (('NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME=false\n', 'NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN=false\nNATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON=\nNATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256=\nNATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=\n'), ('# BEGIN GX1 CURRENT TA FULL RESUME ROUTE 20261129 001\n', '# BEGIN GX1 CURRENT TA CAMPAIGN ROUTE 20261129 001\nmatches_bound_native_v3_m5_technical_only_campaign() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_m5_side_mean_campaign_v1 \\\n    && "$4" == --v3-m5-technical-only-campaign-plan-json \\\n    && "$6" == --v3-m5-technical-only-campaign-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local run_id="${5##*/}"\n  run_id="${run_id%.json}"\n  [[ "$run_id" =~ ^NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_(EPOCH|RESUME|QUAL_REFERENCE|QUAL_INTERRUPTED|QUAL_COLD)_20261129_[0-9]{3}$ ]] || return 1\n  case "${BASH_REMATCH[1]}" in\n    EPOCH) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=epoch ;;\n    RESUME) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=resume ;;\n    QUAL_REFERENCE) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=qualification_reference ;;\n    QUAL_INTERRUPTED) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=qualification_interrupted ;;\n    QUAL_COLD) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=qualification_cold ;;\n  esac\n  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"\n  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_v3_m5_technical_only_campaign() {\n  matches_bound_native_v3_m5_technical_only_campaign "$@" || { echo \'FATAL: exact current TA campaign CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: current TA campaign requires canonical trainer containment\' >&2; exit 75;\n  }\n  local run_id="${5##*/}"\n  local output="/home/andre2/GX1_RUNS/${run_id%.json}"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: current TA campaign requires fresh canonical output\' >&2; exit 75;\n  }\n  NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN=true\n  NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON="$5"\n  NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=12000\n  TRAINER_MODEL_MAX_WALL_SECONDS=11970\n  if [[ "$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE" == qualification_* ]]; then\n    TRAINER_MAX_WALL_SECONDS=1800\n    TRAINER_MODEL_MAX_WALL_SECONDS=1770\n  fi\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 CURRENT TA CAMPAIGN ROUTE 20261129 001\n\n'), ('# BEGIN GX1 CURRENT TA FULL RESUME DISPATCH 20261129 001\n', '# BEGIN GX1 CURRENT TA CAMPAIGN DISPATCH 20261129 001\n  local current_ta_campaign_arg\n  for current_ta_campaign_arg in "$@"; do\n    case "$current_ta_campaign_arg" in\n      --v3-m5-technical-only-campaign-plan-json|--v3-m5-technical-only-campaign-plan-json=*|--v3-m5-technical-only-campaign-plan-sha256|--v3-m5-technical-only-campaign-plan-sha256=*) configure_native_v3_m5_technical_only_campaign "$@"; return ;;\n    esac\n  done\n# END GX1 CURRENT TA CAMPAIGN DISPATCH 20261129 001\n'), ('  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME" \\\n', '  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN" \\\n  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256" \\\n  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE" \\\n'))
+
+
+def _native_v3_m5_side_mean_campaign_execution(role):
+    _native_v3_development_require(role in ('epoch', 'resume', 'qualification_reference',
+        'qualification_interrupted', 'qualification_cold'), 'TA_CAMPAIGN_ROLE')
+    return (_native_v3_development_execution('warm') if role.startswith('qualification_')
+        else _native_v3_m5_technical_only_full_train_execution())
+
+
+def _native_v3_m5_side_mean_campaign_identity(repo, plan_path):
+    require = _native_v3_development_require
+    require(type(plan_path) is str, 'TA_CAMPAIGN_TYPED_PATH')
+    path = Path(plan_path)
+    match = re.fullmatch('NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_(EPOCH|RESUME|QUAL_REFERENCE|QUAL_INTERRUPTED|QUAL_COLD)_20261129_[0-9]{3}', path.stem)
+    require(match is not None and path == repo / 'configs/research' / (path.stem + '.json'), 'TA_CAMPAIGN_CANONICAL_PLAN_PATH')
+    token = match.group(1)
+    role = ('qualification_' + token[5:].lower()) if token.startswith('QUAL_') else token.lower()
+    return path.stem, role
+
+
+def _native_v3_m5_side_mean_campaign_bounds(plan, role):
+    require = _native_v3_development_require
+    campaign = plan.get('campaign')
+    require(type(campaign) is dict and campaign.get('campaign_id') == 'NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_001'
+        and type(campaign.get('max_epochs')) is int and campaign['max_epochs'] == 30
+        and type(campaign.get('batches_per_epoch')) is int and campaign['batches_per_epoch'] == 3694
+        and type(campaign.get('TRAIN_rows')) is int and campaign['TRAIN_rows'] == 354550
+        and campaign.get('TEST_read_allowed') is False, 'TA_CAMPAIGN_FIXED_BUDGET_AND_TEST_SEAL')
+    stopping = campaign.get('early_stopping')
+    require(type(stopping) is dict and stopping.get('metric') == 'development_VAL_M5_certified_side_mean_BCE'
+        and stopping.get('mode') == 'min' and type(stopping.get('patience')) is int and stopping['patience'] == 3
+        and type(stopping.get('min_delta')) in (int, float) and stopping['min_delta'] == 0.0001,
+        'TA_CAMPAIGN_FIXED_EARLY_STOP')
+    val = campaign.get('development_VAL')
+    require(type(val) is dict and val.get('start_inclusive') == '2026-01-01'
+        and val.get('end_exclusive') == '2026-07-01' and type(val.get('rows')) is int and val['rows'] == 34934,
+        'TA_CAMPAIGN_EXACT_DEVELOPMENT_VAL_ALLOWLIST')
+    manifest = val.get('manifest')
+    require(type(manifest) is dict and set(manifest) == {'path', 'sha256'}
+        and type(manifest['path']) is str and Path(manifest['path']).is_absolute()
+        and '..' not in Path(manifest['path']).parts and type(manifest['sha256']) is str
+        and re.fullmatch('[0-9a-f]{64}', manifest['sha256']) is not None, 'TA_CAMPAIGN_TYPED_VAL_MANIFEST')
+    start, end = plan.get('starting_cursor'), plan.get('ending_cursor')
+    phase = plan.get('resume_phase')
+    require(type(start) is int and type(end) is int and 0 <= start <= end <= 30 * 3694,
+        'TA_CAMPAIGN_TYPED_GLOBAL_CURSORS')
+    if role.startswith('qualification_'):
+        expected_phase = 'BASELINE_VAL_PENDING' if role == 'qualification_reference' else 'TRAIN'
+        require(phase == expected_phase and start < end <= 2
+            and (role != 'qualification_reference' or start == 0), 'TA_CAMPAIGN_BOUNDED_QUALIFICATION_PREFIX')
+    elif phase == 'BASELINE_VAL_PENDING':
+        require(role == 'epoch' and start == 0 and end == 3694, 'TA_CAMPAIGN_FRESH_BASELINE_PHASE')
+    elif phase == 'EPOCH_COMPLETE':
+        require(role == 'resume' and start > 0 and start % 3694 == 0 and end == start + 3694,
+            'TA_CAMPAIGN_NEXT_EPOCH_SEGMENT')
+    elif phase == 'TRAIN':
+        require(role == 'resume' and start < end and end == ((start // 3694) + 1) * 3694
+            and end - start <= 3694, 'TA_CAMPAIGN_ONE_EPOCH_SEGMENT')
+    else:
+        require(role == 'resume' and phase == 'VAL_PENDING'
+            and start == end and end > 0 and end % 3694 == 0, 'TA_CAMPAIGN_EXACT_PENDING_PHASE')
+    return {'starting_cursor': start, 'ending_cursor': end, 'optimizer_updates': end - start,
+        'resume_phase': phase, 'development_VAL_manifest': manifest}
+
+
+def _native_v3_m5_side_mean_campaign_without_additions(current):
+    require = _native_v3_development_require
+    result = dict(current)
+    name = 'gx1/contracts/gx1_capped_execution_v1.py'
+    begin = '\n# BEGIN GX1 CURRENT TA CAMPAIGN GUARDS 20261129 001\n'
+    end = '# END GX1 CURRENT TA CAMPAIGN GUARDS 20261129 001\n'
+    value = result[name]
+    require(value.count(begin) == 1 and value.endswith(end), 'TA_CAMPAIGN_EXACT_APPEND')
+    result[name] = value[:value.index(begin)]
+    name = 'scripts/gx1_capped_run.sh'
+    value = result[name]
+    for anchor, fragment in _V3_M5_TECHNICAL_ONLY_CAMPAIGN_SHELL_ADDITIONS:
+        require(value.count(fragment) == value.count(fragment + anchor) == 1, 'TA_CAMPAIGN_EXACT_SHELL_ADDITION')
+        value = value.replace(fragment + anchor, anchor, 1)
+    result[name] = value
+    return result
+
+
+def native_v3_m5_side_mean_campaign_guard_source_bridge(expected_before):
+    import hashlib
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    design = _native_v3_development_read(_V3_M5_TECHNICAL_ONLY_CAMPAIGN_DESIGN['path'],
+        _V3_M5_TECHNICAL_ONLY_CAMPAIGN_DESIGN['sha256'])
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    require(type(expected_before) is dict and set(expected_before) >= set(names), 'TA_CAMPAIGN_BEFORE_PROJECTION')
+    before = {}
+    projection = {}
+    for name in names:
+        binding = design['source_before'][name]
+        expected = expected_before[name]
+        digest = expected.get('sha256') if type(expected) is dict else expected
+        path = Path(_V3_M5_TECHNICAL_ONLY_CAMPAIGN_DESIGN['path']).parent / 'SOURCE_BEFORE' / name
+        require(type(binding) is dict and binding.get('path') == str(repo / name)
+            and digest == binding.get('sha256') and path.is_file() and not path.is_symlink()
+            and path.resolve() == path, 'TA_CAMPAIGN_CANONICAL_SOURCE_BEFORE')
+        raw = path.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == digest, 'TA_CAMPAIGN_SOURCE_BEFORE_SHA')
+        before[name] = raw.decode()
+        projection[name] = digest
+    current = {name: (repo / name).read_text() for name in names}
+    require(_native_v3_m5_side_mean_campaign_without_additions(current) == before,
+        'TA_CAMPAIGN_PREDECESSOR_UNCHANGED')
+    return {'source_design': _V3_M5_TECHNICAL_ONLY_CAMPAIGN_DESIGN, 'baseline_projection': projection,
+        'old_guard_routes_preserved': True, 'new_campaign_requires_exact_admission': True,
+        'owners': {name: {'original_sha256': projection[name],
+            'current_sha256': hashlib.sha256(current[name].encode()).hexdigest()} for name in names}}
+
+
+def _native_v3_m5_side_mean_campaign_environment(plan_sha256, bound):
+    require = _native_v3_development_require
+    role = bound['role']
+    execution = _native_v3_m5_side_mean_campaign_execution(role)
+    prefix = _V3_M5_TECHNICAL_ONLY_CAMPAIGN_PREFIX
+    expected = {prefix: 'true', prefix + '_PLAN_JSON': bound['plan']['path'],
+        prefix + '_PLAN_SHA256': plan_sha256, prefix + '_ROLE': role,
+        'GX1_POWER_BENCHMARK_SCOPE_JSON': '', 'GX1_POWER_BENCHMARK_SCOPE_SHA256': ''}
+    fields = {'MAX_WALL_SECONDS': execution['outer_seconds'], 'MODEL_MAX_WALL_SECONDS': execution['internal_seconds'],
+        'ATTENDED_STAGE_REQUIRED': 'false', 'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288,
+        'GPU_MONITOR_INTERVAL_SECONDS': 1, 'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    expected.update({'GX1_TRAINER_' + key: str(value) for key, value in fields.items()})
+    require(all(not key.startswith(prefix) or key in expected for key in os.environ), 'TA_CAMPAIGN_UNKNOWN_ENV')
+    require(all(value in ('', 'false') for key, value in os.environ.items()
+        if key.startswith('GX1_NATIVE_') and not key.startswith(prefix)), 'TA_CAMPAIGN_MIXED_NATIVE_ENV')
+    require(all(os.environ.get(key) == value for key, value in expected.items()), 'TA_CAMPAIGN_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_native_v3_m5_side_mean_campaign_execution(*, plan_sha256):
+    from gx1.audit import native_future_state_m5_side_mean_campaign_v1 as owner
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'TA_CAMPAIGN_TYPED_SHA')
+    preflight = sys.argv[-1:] == ['--preflight']
+    require(len(sys.argv) == (6 if preflight else 5), 'TA_CAMPAIGN_EXACT_ARGV')
+    plan_path = sys.argv[2]
+    expected = [_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PATH_FLAG, plan_path,
+        _V3_M5_TECHNICAL_ONLY_CAMPAIGN_SHA_FLAG, plan_sha256] + (['--preflight'] if preflight else [])
+    require(Path.cwd().resolve() == repo and Path(sys.executable).absolute() == repo / '.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo / 'gx1/audit/native_future_state_m5_side_mean_campaign_v1.py'
+        and sys.argv[1:] == expected, 'TA_CAMPAIGN_EXACT_ARGV')
+    name, role = _native_v3_m5_side_mean_campaign_identity(repo, plan_path)
+    bound = owner.require_current_ta_campaign_metadata(plan_path=plan_path,
+        plan_sha256=plan_sha256, admitted=not preflight)
+    require(type(bound) is dict and bound.get('role') == role and bound.get('preflight') is preflight
+        and bound.get('plan') == {'path': plan_path, 'sha256': plan_sha256}
+        and bound.get('output_root') == str(Path('/home/andre2/GX1_RUNS') / name), 'TA_CAMPAIGN_CANONICAL_METADATA_BINDING')
+    plan = bound['plan_value']
+    require(type(plan) is dict and plan.get('run_id') == name and plan.get('role') == role
+        and plan.get('output_root') == bound['output_root'] and plan.get('input_scope') == 'native_XAU_technical_only',
+        'TA_CAMPAIGN_EXACT_PLAN_ROLE')
+    limits = _native_v3_m5_side_mean_campaign_bounds(plan, role)
+    proof = _native_v3_m5_side_mean_campaign_environment(plan_sha256, bound)
+    production = role in ('epoch', 'resume')
+    return {**proof, **limits, 'plan': bound['plan'], 'output_root': bound['output_root'], 'role': role,
+        'preflight': preflight, 'training_authority_granted': not preflight,
+        'optimizer_authority_granted': not preflight and limits['optimizer_updates'] > 0,
+        'main_fit_authority_granted': not preflight and production and limits['optimizer_updates'] > 0,
+        'development_VAL_authority_granted': not preflight and production,
+        'kind': 'native_v3_m5_side_mean_campaign', 'metadata_owner_verified_before_NN': True}
+# END GX1 CURRENT TA CAMPAIGN GUARDS 20261129 001

@@ -148,6 +148,10 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 # END GX1 PROVIDER HLC ALL TF ROUTES 20261124 001 STATE
 # BEGIN GX1 PROVIDER HLC INITIAL ROUTE 20261123 001 STATE
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
+NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN=false
+NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON=
+NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256=
+NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=
 NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME=false
 NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON=
 NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256=
@@ -1416,6 +1420,72 @@ configure_native_provider_hlc_learning_resume() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
+
+# BEGIN GX1 CURRENT TA CAMPAIGN ROUTE 20261129 001
+matches_bound_native_v3_m5_technical_only_campaign() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_future_state_m5_side_mean_campaign_v1 \
+    && "$4" == --v3-m5-technical-only-campaign-plan-json \
+    && "$6" == --v3-m5-technical-only-campaign-plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local run_id="${5##*/}"
+  run_id="${run_id%.json}"
+  [[ "$run_id" =~ ^NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_(EPOCH|RESUME|QUAL_REFERENCE|QUAL_INTERRUPTED|QUAL_COLD)_20261129_[0-9]{3}$ ]] || return 1
+  case "${BASH_REMATCH[1]}" in
+    EPOCH) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=epoch ;;
+    RESUME) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=resume ;;
+    QUAL_REFERENCE) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=qualification_reference ;;
+    QUAL_INTERRUPTED) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=qualification_interrupted ;;
+    QUAL_COLD) NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE=qualification_cold ;;
+  esac
+  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"
+  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \
+    && "$(readlink -f "$expected_plan")" == "$expected_plan" \
+    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_native_v3_m5_technical_only_campaign() {
+  matches_bound_native_v3_m5_technical_only_campaign "$@" || { echo 'FATAL: exact current TA campaign CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: current TA campaign requires canonical trainer containment' >&2; exit 75;
+  }
+  local run_id="${5##*/}"
+  local output="/home/andre2/GX1_RUNS/${run_id%.json}"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
+    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: current TA campaign requires fresh canonical output' >&2; exit 75;
+  }
+  NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN=true
+  NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON="$5"
+  NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=12000
+  TRAINER_MODEL_MAX_WALL_SECONDS=11970
+  if [[ "$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE" == qualification_* ]]; then
+    TRAINER_MAX_WALL_SECONDS=1800
+    TRAINER_MODEL_MAX_WALL_SECONDS=1770
+  fi
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 CURRENT TA CAMPAIGN ROUTE 20261129 001
 
 # BEGIN GX1 CURRENT TA FULL RESUME ROUTE 20261129 001
 matches_bound_native_v3_m5_technical_only_full_resume() {
@@ -3536,6 +3606,14 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 CURRENT TA CAMPAIGN DISPATCH 20261129 001
+  local current_ta_campaign_arg
+  for current_ta_campaign_arg in "$@"; do
+    case "$current_ta_campaign_arg" in
+      --v3-m5-technical-only-campaign-plan-json|--v3-m5-technical-only-campaign-plan-json=*|--v3-m5-technical-only-campaign-plan-sha256|--v3-m5-technical-only-campaign-plan-sha256=*) configure_native_v3_m5_technical_only_campaign "$@"; return ;;
+    esac
+  done
+# END GX1 CURRENT TA CAMPAIGN DISPATCH 20261129 001
 # BEGIN GX1 CURRENT TA FULL RESUME DISPATCH 20261129 001
   local current_ta_full_resume_arg
   for current_ta_full_resume_arg in "$@"; do
@@ -5718,6 +5796,10 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_JSON" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_ROLE" \
   --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME" \
   --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_JSON" \
   --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256="$NATIVE_V3_M5_TECHNICAL_ONLY_FULL_RESUME_PLAN_SHA256" \
