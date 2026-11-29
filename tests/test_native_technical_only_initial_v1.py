@@ -7,6 +7,20 @@ import pytest
 from gx1.audit import native_future_state_technical_only_initial_v1 as r
 
 
+def failed_predecessor_fixture(monkeypatch,virtual,values):
+    name='NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001';root=Path('/home/andre2/GX1_RUNS')/name
+    plan={'run_id':name,'stage':name.lower(),'schema_version':r.SCHEMA,'output_root':str(root),'source_owners':{}}
+    pr=virtual(r.REPO/'configs/research'/(name+'.json'),plan);claim={'run_id':name,'plan':pr,'remaining_invocations':0,'relaunch_allowed':False,'process_identity':{'pid':123}}
+    cr=virtual(root/'CLAIM.json',claim);state={'status':'FAILED_CONSUMED','state_unavailable':True,'counts':None,'before':None,'after':None,'error':'RuntimeError:NATIVE_M5_NORMALIZATION_ARCHITECTURE_SCOPE'};sr=virtual(root/'STATE_INVARIANTS.json',state)
+    result={'status':'FAILED_CONSUMED','error':state['error'],'report':None,'optimizer_updates':0,'plan':pr,'claim':cr,'state_invariants':sr,'bookends':dict.fromkeys(('HEAD','boots','inputs','plan','policy','sources'),True)};rr=virtual(root/'RESULT.json',result)
+    terminal={'status':'FAILED_CONSUMED','exit_code':1,'plan':pr,'result':rr,'claim':cr,'remaining_invocations':0,'relaunch_allowed':False};tr=virtual(root/'TERMINAL.json',terminal)
+    accept={'status':'FAILED_CONSUMED','optimizer_updates':0,'plan':pr,'result':rr,'claim':cr,'terminal':tr,'actual_process_gone':True,'all_bookends_pass':True,'counts':None,'counts_match':False,'hardware_guard_accepted':False};ar=virtual('/tmp/failed_acceptance.json',accept)
+    mr=virtual('/tmp/failed_final_manifest.json',{});backup={'run_id':name,'label':'FINAL','candidate_checkpoint_produced':False,'legacy_checkpoint_initializer_used':False,'manifest':mr};br=virtual('/tmp/failed_final_backup.json',backup)
+    closed={'status':'CLOSED_CONSUMED_FAILED_CONSUMED','remaining_invocations':0,**dict.fromkeys(('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','relaunch_allowed','test_authorized','spending_authorized'),False),'plan':pr,'result':rr,'terminal':tr,'acceptance':ar,'final_backup':br};virtual(r.o.POLICY,{name.lower():closed});stopped=[];monkeypatch.setattr(r.core,'future_cpu_parent_stopped',lambda identity:stopped.append(identity));monkeypatch.setattr(r.cold,'require_backup',lambda binding,required,owners:backup)
+    basis={'failed_INITIAL_'+k:v for k,v in [('plan',pr),('result',rr),('terminal',tr),('STATE',sr),('acceptance',ar),('final_backup',br)]}
+    return SimpleNamespace(plan=plan,claim=claim,state=state,result=result,terminal=terminal,accept=accept,backup=backup,closed=closed,basis=basis,stopped=stopped)
+
+
 def fixture(monkeypatch):
     from gx1.features import entry_specialist_feature_groups_v1 as groups
     from gx1.contracts import market_state_ta_integrated_model_v1 as model_owner
@@ -16,14 +30,15 @@ def fixture(monkeypatch):
     refs={};values={}
     def virtual(path,value):
         b={'path':str(path),'sha256':hashlib.sha256(repr(value).encode()).hexdigest()};refs[str(path)]=b;values[str(path)]=value;return b
-    parent_ref=virtual('/tmp/parent.json',{'physical_metadata':parent});sr=virtual('/tmp/scope.json',scope);prep={'status':'COMPLETE_TECHNICAL_ONLY_PREPARATION','physical_metadata':physical,'inputs':{'feature_archive':{'path':'/tmp/features.npz','sha256':'5'*64},'target_arrays':{'path':'/tmp/targets.npz','sha256':'6'*64},'scope_clearance':sr},'scope_clearance':sr};pr=virtual(r.PREPARATION_MANIFEST_PATH,prep)
-    design={'schema_version':'gx1_native_v3_m5_technical_only_initial_design_v1','status':'SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION','experiment_id':r.NAME,'stage':r.STAGE,'preparation_manifest_path':str(r.PREPARATION_MANIFEST_PATH),'execution_profile':r.PROFILE,'feature_execution_profile':profile,'basis':{'physical_parent_plan':parent_ref}}
+    training_recipe={'seed':r.owner.initial_owner.SEG_RECIPE['seed'],'train_batch_rows':96,'eval_batch_rows':256,'passes':1,'optimizer':{'lr':0.0001},'gradient_clip_norm':1.0};parent_plan={'physical_metadata':parent,'training_recipe':training_recipe};parent_ref=virtual('/tmp/parent.json',parent_plan);sr=virtual('/tmp/scope.json',scope);prep={'status':'COMPLETE_TECHNICAL_ONLY_PREPARATION','physical_metadata':physical,'inputs':{'feature_archive':{'path':'/tmp/features.npz','sha256':'5'*64},'target_arrays':{'path':'/tmp/targets.npz','sha256':'6'*64},'scope_clearance':sr},'scope_clearance':sr};pr=virtual(r.PREPARATION_MANIFEST_PATH,prep)
+    design={'schema_version':'gx1_native_v3_m5_technical_only_initial_design_v1','status':'SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION','experiment_id':r.NAME,'stage':r.STAGE,'preparation_manifest_path':str(r.PREPARATION_MANIFEST_PATH),'execution_profile':r.PROFILE,'feature_execution_profile':profile,'recipe':copy.deepcopy(r.owner.initial_owner.SEG_RECIPE),'basis':{'physical_parent_plan':parent_ref}}
+    predecessor=failed_predecessor_fixture(monkeypatch,virtual,values);design['basis'].update(predecessor.basis)
     dr=virtual('/tmp/design.json',design);monkeypatch.setattr(r,'DESIGN',dr);values[physical['input_binding_ref']['path']]=binding;values[physical['normalization']['path']]={'execution_profile':profile,'contract_sha256':'n'};values[parent['prior']['path']]={'prior':True}
     monkeypatch.setattr(r,'ref',lambda p:refs[str(p)]);monkeypatch.setattr(r,'read',lambda b:values[b['path']]);monkeypatch.setattr(groups,'compile_technical_only_entry_execution_profile',lambda:profile)
     calls=[]
     def contract(binding,**kwargs):calls.append((binding,kwargs));return {'contract_sha256':'own-model'}
     monkeypatch.setattr(model_owner,'native_future_state_model_contract',contract);qr={'path':'/tmp/q.json','sha256':'7'*64};monkeypatch.setattr(r,'source_metadata',lambda d:(qr,{}))
-    return SimpleNamespace(parent=parent,physical=physical,scope=scope,prep=prep,design=design,values=values,profile=profile,calls=calls,call=r.final_metadata)
+    return SimpleNamespace(parent=parent,physical=physical,scope=scope,prep=prep,design=design,values=values,profile=profile,calls=calls,predecessor=predecessor,parent_plan=parent_plan,training_recipe=training_recipe,call=r.final_metadata)
 
 
 def test_metadata_uses_new_binding_and_own_model_contract_without_legacy_state(monkeypatch):
@@ -154,3 +169,46 @@ def test_precleanup_failure_preserves_own_checkpoint_and_original_error(monkeypa
     with pytest.raises(ValueError)as caught:f.call()
     assert caught.value is f.error and 'INITIAL.json'in f.published and 'WHOLE_TRAIN_INITIAL_LOGITS.npz'not in f.published and f.published['STATE_INVARIANTS.json']['status']=='FAILED_CONSUMED'
     assert f.published['STATE_INVARIANTS.json']['counts']['optimizer_steps']==0 and not f.model.post
+
+
+@pytest.mark.parametrize('bad',('wrong_plan','open_gate','bool_invocations','relaunch','bookend','live_process','guessed_zero_counts','fake_factory_state','different_failure','not_failed','exit_zero','accept_counts','missing_backup','checkpoint_backup'))
+def test_new_attempt_requires_authentic_closed_unavailable_failed001(monkeypatch,bad):
+    f=fixture(monkeypatch);p=f.predecessor
+    if bad=='wrong_plan':p.plan['run_id']=r.NAME
+    elif bad=='open_gate':p.closed['execution_authorized']=True
+    elif bad=='bool_invocations':p.closed['remaining_invocations']=False
+    elif bad=='relaunch':p.claim['relaunch_allowed']=True
+    elif bad=='bookend':p.result['bookends']['sources']=False
+    elif bad=='live_process':monkeypatch.setattr(r.core,'future_cpu_parent_stopped',lambda identity:(_ for _ in ()).throw(ValueError('still alive')))
+    elif bad=='guessed_zero_counts':p.state['counts']={'model_constructions':0}
+    elif bad=='fake_factory_state':p.state['before']={}
+    elif bad=='different_failure':p.result['error']='another error'
+    elif bad=='not_failed':p.terminal['status']='COMPLETE'
+    elif bad=='exit_zero':p.terminal['exit_code']=0
+    elif bad=='accept_counts':p.accept['counts_match']=True
+    elif bad=='missing_backup':monkeypatch.setattr(r.cold,'require_backup',lambda*a:(_ for _ in ()).throw(ValueError('no physical backup')))
+    elif bad=='checkpoint_backup':p.backup['candidate_checkpoint_produced']=True
+    with pytest.raises((ValueError,KeyError)):f.call()
+
+
+def test_failed001_closure_inputs_follow_new002_without_guessing_counts(monkeypatch):
+    f=fixture(monkeypatch);v=f.call();assert f.predecessor.stopped==[f.predecessor.claim['process_identity']]and set(v['predecessor_refs'])=={'failed_INITIAL_claim','failed_INITIAL_backup_manifest'}
+    assert f.predecessor.state['counts']is None and f.predecessor.plan['run_id'].endswith('_001')and r.NAME.endswith('_002')and r.PLAN.stem==r.NAME and r.SNAPSHOT.name==r.NAME+'_ADMITTED_POLICY.json'
+
+
+def test_initial_forward_recipe_and_preserved_training_recipe_are_distinct(monkeypatch):
+    f=fixture(monkeypatch);v=f.call();assert v['training_recipe']==f.parent_plan['training_recipe']and v['training_recipe']is not f.parent_plan['training_recipe']
+    assert v['training_recipe']['train_batch_rows']==96 and v['training_recipe']['eval_batch_rows']==256 and v['training_recipe']['gradient_clip_norm']==1.0 and v['training_recipe']['optimizer']
+    assert f.design['recipe']==r.owner.initial_owner.SEG_RECIPE and f.design['recipe']['no_optimization']is True and f.design['recipe']['batch_rows']==256 and 'optimizer'not in f.design['recipe']
+
+
+@pytest.mark.parametrize('bad',('seed','train_batch','eval_batch','passes','optimizer','clip'))
+def test_preserved_full_training_recipe_rejects_initial_recipe_or_scope_drift(monkeypatch,bad):
+    f=fixture(monkeypatch)
+    if bad=='seed':f.training_recipe['seed']+=1
+    elif bad=='train_batch':f.training_recipe['train_batch_rows']=256
+    elif bad=='eval_batch':f.training_recipe['eval_batch_rows']=96
+    elif bad=='passes':f.training_recipe['passes']=2
+    elif bad=='optimizer':f.training_recipe['optimizer']={}
+    elif bad=='clip':f.training_recipe['gradient_clip_norm']=2.0
+    with pytest.raises(ValueError):f.call()

@@ -28,29 +28,39 @@ M5/M15/H1/H4/D1 beholdes. D1-teknikk fjernes ikke.57 eksterne makro-/kryssmarked
 utsettes. Fire egne XAUUSD-D1-logret-/volatilitetsfelt beholdes og avledes på nytt
 fra bundet native M5 gjennom samme lukkede D1-klokke og eksisterende formler.
 
-Kildeavgrensningen gir261 signal-/75 kontinuerlige kontekst-/1 kategorisk felt og
-fem TF-sekvenser à256 felt. Dette er foreløpig kildeavledet forventet omfang;
-faktisk ny materialisering, byteparitet, eksklusjon og konsum må dokumenteres før
-profilen kan kalles kvalifisert. Ingen NaN-fylling eller bortfall av hele rader
-brukes for å skjule eksterne felt. Gamle makroverdier/aliaser/observasjoner må ikke
-påvirke den nye profilen. Nye egne XAU-D1-felt bruker ikke H1-makroprovider.
+Den nye cachen er faktisk materialisert på alle354550 TRAIN-rader med samme
+issue-/kildeakse,261 signal-/75 kontinuerlige kontekst-/1 kategorisk felt og fem
+TF-sekvenser à256 felt. Fersk normalisering og scope-bevis er publisert.57 eksterne
+felt er fysisk frakoblet; fire egne D1-felt er native avledet. Makro-known-by-use
+forblir UNKNOWN og er ikke ommerket til PASS. Aktiv profilhash er `a0fdaf47…`;
+modellkontrakt `335a1117…`. Ferdige inputs/targets/prior/klokke gjenbrukes.
 
-Modell/provider/normalisering/cache-eier er utvidet med eksplisitt profilvalg.
-137 kilder er fryst og374 fokuserte tester bestått (qualification `c6318ab7…`).
-Kanonisk aliasrekkefølge og invers kontekstprojeksjon er kontrollert med faktisk
-normaliseringsfit i syntetisk test. Aktiv profilhash er `a0fdaf47…`; nullstegs
-INITIAL-design003 er `4a1bae9e…`. Ingen ny cache eller NN er kjørt ennå.
-Eksisterende eiere og fullprofilens historiske sannhet beholdes. Online-funksjonen
-endres, så gammel INITIAL/R1/COLD kan ikke ommerkes til ny TA-baseline. Før stor
-trening trengs egen fysisk input-/normaliseringsidentitet, fersk profilbundet
-INITIAL og nødvendig konsum-/gradient-/resume-/maskinvarekvalifisering.
+INITIAL001 er FAILED_CONSUMED/exit1 etter32s: arkitektureieren avviste ny profil
+for nativeM5-normalisering før modelltilstanden ble opprettet. Null optimizer-
+oppdateringer; STATE er utilgjengelig, ikke et oppdiktet PASS. Alle seks bookends
+bestod, originalprosess er borte og FINAL187 medlemmer er verifisert på separat
+Mac med F_FULLFSYNC/readback. Plan001/CLAIM/terminal beholdes og relanseres aldri.
 
-Neste konkrete steg: fullfør og test kildeprofilen; projiser ferdige genuine
-tekniske felt fra eksisterende cache og beregn egne fire D1-felt fra native råkilde;
-verifiser samme354550 TRAIN-rader/issue-/kildeakse, fit fersk normalisering;
-kvalifiser egen nullstegs INITIAL; klargjør lukket eksakt fulltreningsoppsett og
-endelig overlevering til neste agent. Bruk én capped jobb om gangen, ingen
-modellrunder for å fylle ventetid.
+Den konkrete rettelsen utvider tre profilgrener i eksisterende arkitektureier:
+forventet bredde, observert bredde og nativeM5-normaliseringsscope. Ny separat
+INITIAL002 binder lukket feil001, eksakte nye kilder og design004. Kilde-/CPU-
+kvalifisering, preflight og fysisk SOURCE-backup må være godkjent før egen
+nullstegsadmisjon. Ressurser, modellmatematikk, cache og normalisering endres ikke.
+Ingen stor trening er startet; full fit tilhører neste agent.
+
+Kildekontrollen avdekket også at ny mekanikk/MAIN pekte på INITIAL.recipe (kun
+forwards). INITIAL har nå separat training_recipe fra den hashbundne originale
+fulltreningsplanen; mekanikk/MAIN bruker denne og kontrollerer proveniens/seed.
+Forward-baseline beholder sin egen no_optimization-oppskrift. Ingen optimizer-
+parameter, tap eller treningsmatematikk er endret.412 fokuserte
+kildetester er kvalifisert: uendrede003-tilfeller gjenbrukes og alle135 berørte
+metadata-/oppskriftstilfeller bestod004. Alle seks kildeforbudstellerne var0;
+ny source qualification002 er `795ade1b…` på137 kildefiler.
+
+Neste konkrete steg: kvalifiser den minste rettelsen, frys kilder, kjør egen
+INITIAL002 med1385 B256-forwards/null oppdateringer, deretter nødvendig avgrenset
+resume-/gradientmekanikk og lukket fulltreningsoppsett. Endelig readiness skal bygge
+på faktiske originalterminaler, ikke bare beståtte kildetester.
 
 ## Gjenbruk og bevarte grenser
 

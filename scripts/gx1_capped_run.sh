@@ -1521,7 +1521,7 @@ matches_bound_native_v3_m5_technical_only_initial() {
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
     && "$3" == gx1.audit.native_future_state_technical_only_initial_v1 \
     && "$4" == --v3-m5-technical-only-initial-plan-sha256 && "$5" =~ ^[0-9a-f]{64}$ ]] || return 1
-  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001.json"
+  local expected_plan="$REPO_ROOT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_002.json"
   [[ -f "$expected_plan" && ! -L "$expected_plan" \
     && "$(readlink -f "$expected_plan")" == "$expected_plan" \
     && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$5" ]]
@@ -1533,7 +1533,7 @@ configure_native_v3_m5_technical_only_initial() {
     && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
     echo 'FATAL: V3 M5 technical-only INITIAL requires canonical trainer containment' >&2; exit 75;
   }
-  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001"
+  local output="/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_002"
   [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
     && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
     echo 'FATAL: V3 M5 technical-only INITIAL output must be fresh and canonical' >&2; exit 75;

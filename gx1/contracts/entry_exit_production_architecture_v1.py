@@ -37,6 +37,7 @@ from gx1.features.entry_specialist_feature_groups_v1 import (
     compile_gc_mtf_geometry_entry_execution_profile, GC_MTF_GEOMETRY_ENTRY_EXECUTION_PROFILE_NAME,
     compile_full_gc_mtf_entry_execution_profile, FULL_GC_MTF_ENTRY_EXECUTION_PROFILE_NAME,
     compile_full_ta_entry_execution_profile, FULL_TA_ENTRY_EXECUTION_PROFILE_NAME,
+    compile_technical_only_entry_execution_profile, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME,
     require_compact_entry_execution_profile_reference,
     compile_native_m5_full_gc_entry_execution_profile, NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME,
 )
@@ -144,8 +145,10 @@ def entry_exit_production_architecture_contract(
     }
     if profile is not None:
         result["entry_execution_profile"] = profile
-        if profile["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME:
-            widths = compile_full_ta_entry_execution_profile()["physical_widths"]
+        if profile["name"] in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME):
+            widths = (compile_technical_only_entry_execution_profile()
+                if profile["name"] == TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME
+                else compile_full_ta_entry_execution_profile())["physical_widths"]
             result["shared_surface"] = {
                 "signal_dim": widths["signal"], "snap_dim": widths["signal"],
                 "ctx_cont_dim": widths["ctx_cont"], "ctx_cat_dim": widths["ctx_cat"],
@@ -198,8 +201,10 @@ def current_entry_exit_architecture_observation(
         "ctx_cat_dim": MODEL_NATIVE_CTX_CAT_DIM,
     }
     if (entry_execution_profile is not None
-            and entry_execution_profile["name"] == FULL_TA_ENTRY_EXECUTION_PROFILE_NAME):
-        widths = compile_full_ta_entry_execution_profile()["physical_widths"]
+            and entry_execution_profile["name"] in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME, TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME)):
+        widths = (compile_technical_only_entry_execution_profile()
+            if entry_execution_profile["name"] == TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME
+            else compile_full_ta_entry_execution_profile())["physical_widths"]
         observed["shared_surface"] = {
             "signal_dim": widths["signal"], "snap_dim": widths["signal"],
             "ctx_cont_dim": widths["ctx_cont"], "ctx_cat_dim": widths["ctx_cat"],
@@ -302,7 +307,7 @@ def require_entry_exit_production_architecture(
     )
     if type(native_m5_normalization) is not bool or (native_m5_normalization and (
             not isinstance(profile, Mapping)
-            or profile.get('name') not in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME,NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME)
+            or profile.get('name') not in (FULL_TA_ENTRY_EXECUTION_PROFILE_NAME,TECHNICAL_ONLY_ENTRY_EXECUTION_PROFILE_NAME,NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME)
             or (gc_mtf_history is not None) != (profile.get('name')==NATIVE_M5_FULL_GC_ENTRY_EXECUTION_PROFILE_NAME)
             or unobserved_units_profile is not None)):
         raise RuntimeError("NATIVE_M5_NORMALIZATION_ARCHITECTURE_SCOPE")

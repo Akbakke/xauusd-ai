@@ -136,3 +136,73 @@ def test_cache_projection_rejects_unrelated_changes(monkeypatch,change):
     with pytest.raises(ValueError):
         cache.project_technical_only_snapshot({'path':'/tmp/source','sha256':'a'*64},
             native_m5=None,source_binding={})
+
+
+@pytest.mark.parametrize('technical',[False,True])
+def test_real_native_factory_reaches_first_module_boundary_after_actual_architecture(monkeypatch,technical):
+    """Real production factory+constructor+gate, stopped before any Module state.
+
+    No architecture validator or constructor class is mocked. The sentinel
+    replaces only the first Module base initializer, which must never execute.
+    This is source/metadata-path evidence, not a completed model or forward.
+    """
+    import torch
+    from gx1.contracts import market_state_native_m5_feature_inputs_v1 as inputs
+    provider=inputs.native_m5_feature_provider_contract(technical_only=technical)
+    binding=inputs._seal({'schema_version':inputs.BINDING_SCHEMA,'source_bar_seconds':300,
+        'timeframes':list(inputs.TIMEFRAMES),'source_clock_contract':inputs.CLOCK_CONTRACT,
+        'feature_provider_contract_sha256':provider['contract_sha256'],'source_axes_sha256':'a'*64,
+        'input_normalization_sha256':'b'*64,'execution_profile':provider['execution_profile'],
+        'warmstart_used':False})
+    assert inputs.require_native_m5_input_binding(binding)==binding
+    class ModuleBoundaryReached(Exception):pass
+    reached=[]
+    def stop_before_module_state(self,*args,**kwargs):
+        reached.append(type(self).__name__)
+        raise ModuleBoundaryReached()
+    monkeypatch.setattr(torch.nn.Module,'__init__',stop_before_module_state)
+    architecture={'dropout':.05,'multi_tf_num_layers':2,'multi_tf_scale':.5,
+        'specialist_num_layers':1,'specialist_fusion_scale':.25,'cross_family_fusion_scale':.25}
+    before_cuda=torch.cuda.is_initialized()
+    with pytest.raises(ModuleBoundaryReached):
+        model.build_native_bar_direction_model(
+            input_normalization={'schema_version':norm.NATIVE_M5_NORMALIZATION_SCHEMA},
+            input_binding=binding,architecture=architecture,device=torch.device('cpu'),
+            return_backbone_only=True)
+    assert reached==['EntryV10CtxHybridTransformer']
+    assert torch.cuda.is_initialized()==before_cuda
+
+
+@pytest.mark.parametrize('technical',[False,True])
+def test_architecture_contract_and_observation_use_exact_profile_widths(technical):
+    from gx1.contracts import entry_exit_production_architecture_v1 as architecture
+    profile=(groups.compile_technical_only_entry_execution_profile()if technical
+        else groups.compile_full_ta_entry_execution_profile())
+    reference={'name':profile['name'],'contract_sha256':profile['contract_sha256']}
+    declared=architecture.entry_exit_production_architecture_contract(entry_execution_profile=reference)
+    observed=architecture.current_entry_exit_architecture_observation(entry_execution_profile=reference)
+    widths=profile['physical_widths'];expected={'signal_dim':widths['signal'],
+        'snap_dim':widths['signal'],'ctx_cont_dim':widths['ctx_cont'],'ctx_cat_dim':widths['ctx_cat']}
+    assert declared['shared_surface']==observed['shared_surface']==expected
+    observed['schemas']['input_normalization']=norm.NATIVE_M5_NORMALIZATION_SCHEMA
+    assert architecture.require_entry_exit_production_architecture(observed,
+        context='PURE_TA_SCOPE_TEST',native_m5_normalization=True)['shared_surface']==expected
+    observed['shared_surface']['ctx_cont_dim']+=1
+    with pytest.raises(RuntimeError,match='shared_surface.ctx_cont_dim'):
+        architecture.require_entry_exit_production_architecture(observed,
+            context='PURE_TA_SCOPE_TEST',native_m5_normalization=True)
+
+
+def test_native_architecture_scope_still_rejects_nonbool_flag_and_research_units():
+    from gx1.contracts import entry_exit_production_architecture_v1 as architecture
+    profile=groups.compile_technical_only_entry_execution_profile()
+    reference={'name':profile['name'],'contract_sha256':profile['contract_sha256']}
+    observed=architecture.current_entry_exit_architecture_observation(entry_execution_profile=reference)
+    observed['schemas']['input_normalization']=norm.NATIVE_M5_NORMALIZATION_SCHEMA
+    with pytest.raises(RuntimeError,match='NATIVE_M5_NORMALIZATION_ARCHITECTURE_SCOPE'):
+        architecture.require_entry_exit_production_architecture(observed,
+            context='PURE_TA_SCOPE_TEST',native_m5_normalization=1)
+    with pytest.raises(RuntimeError):
+        architecture.require_entry_exit_production_architecture(observed,
+            context='PURE_TA_SCOPE_TEST',native_m5_normalization=True,
+            unobserved_units_profile={'not':'an admitted native profile'})

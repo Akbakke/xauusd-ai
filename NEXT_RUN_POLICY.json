@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Source137/374tests qualified; freeze and materialize pureTA261/75 on exact354550TRAIN; then freshINITIAL and bounded2+1mechanics. Largefit nextagentonly.",
+  "next_action": "Consumed001closed/physicallybacked; smallestarchitecturefixqualified. Fresh002INITIALmetadata/preflight/SOURCEbackup/admission; largefitnextagent.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -112136,14 +112136,33 @@
     "spending_authorized": false,
     "TRAIN_rows": 354550,
     "large_training_owner": "next_agent",
-    "next_action": "Source137/374tests qualified; freeze and materialize pureTA261/75 on exact354550TRAIN; then freshINITIAL and bounded2+1mechanics. Largefit nextagentonly.",
+    "next_action": "Consumed001closed/physicallybacked; smallestarchitecturefixqualified. Fresh002INITIALmetadata/preflight/SOURCEbackup/admission; largefitnextagent.",
     "source_qualification": {
-      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_001.json",
-      "sha256": "c6318ab7d52ac04e518d6b849f6265df4855c1cc522d862a4701469ccb5835ec"
-    }
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_002.json",
+      "sha256": "795ade1b84fc2541c63540e9d1c8214f33866a1266b022cbbb4e8541ae64efb5"
+    },
+    "materialization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/MATERIALIZATION.json",
+      "sha256": "aaaf24201658b496a5cc975e55928f54b510285dc7228a150fed4f33ccfe7a60"
+    },
+    "preparation": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/PREPARATION.json",
+      "sha256": "b293b1999d41245def18ba0eedf6cc5bfea4ad3768cd07c6f4df703557e36ab6"
+    },
+    "scope_clearance": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/SCOPE_CLEARANCE.json",
+      "sha256": "a28963e4f203128f7907f2425a02afeb80bc8618fcd6e195e5da8b02e6e90f25"
+    },
+    "metadata_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_PREPARATION_METADATA_20261129_001.json",
+      "sha256": "6126f83d559cebdfcdfaeb2dac6db59e218f9d33bd59fc73e36b65f94725887a"
+    },
+    "technical_materialization_qualified": true,
+    "fresh_normalization_qualified": true,
+    "fresh_INITIAL_qualified": false
   },
   "native_v3_m5_technical_only_initial_20261129_001": {
-    "status": "SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION",
+    "status": "CLOSED_CONSUMED_FAILED_CONSUMED",
     "design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_DESIGN_20261129_003.json",
       "sha256": "4a1bae9e94e067cf9db238b8667f5034a2fb6bff1c2d1ad4c5106d36bd597a9c"
@@ -112151,6 +112170,86 @@
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_001.json",
       "sha256": "c6318ab7d52ac04e518d6b849f6265df4855c1cc522d862a4701469ccb5835ec"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001.json",
+      "sha256": "bd750b026d887f8ca3a768648fa16dbbc9c0ca429d996b4bf86ddc2608f0c3c8"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_PREFLIGHT_20261129_001.json",
+      "sha256": "dcac834a816e715d3b6c95e417876bafe1341a56a8e08990a55b784b16e57cf6"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_BACKUP_20261129_001.json",
+      "sha256": "da0fd324b3d6916cb61411206120e0ed67598a06e98df3c1a4479aabf83f776d"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001/RESULT.json",
+      "sha256": "50607d1dfb08e8f3134724abe60f11562e52778bf078aa5ec733d6c685e479b8"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_INITIAL_20261129_001/TERMINAL.json",
+      "sha256": "b825f02f3cf3f63e341f2530033da7339544d68d8c8ea8b48817bc2105217280"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_ACCEPTANCE_20261129_001.json",
+      "sha256": "3b6b2247e86941eab928ea5c8acaf880057b3e21b88fc83919a25861c610fab9"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_FINAL_BACKUP_20261129_001.json",
+      "sha256": "851c58a089a3cb3e126068c7ccb53a315f37d690d7dab27c569dd5ebb755e09a"
+    }
+  },
+  "native_m5_technical_only_cache_20261129_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001.json",
+      "sha256": "fe89d0347a0d64f1ed364b019eecfc1a3e1196a823cac31532d7dd9136e8f1d2"
+    },
+    "source_preparation_authorized": true,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/TECHNICAL_ONLY_CACHE_PREFLIGHT_20261129_001.json",
+      "sha256": "69b56c770082ae3e90c09e56fcd7c9a1d691007e437ed7d0a1e2be607fcfffba"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/RESULT.json",
+      "sha256": "0062bb4da89b357688bbdd4bb14d93964a34b613c723407965ca9d8d3ef8281a"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/TERMINAL.json",
+      "sha256": "a0d4e1d68132634ecfcbf495f758840ccdb8ec1ad65736fa5800ea704d36f440"
+    },
+    "materialization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/MATERIALIZATION.json",
+      "sha256": "aaaf24201658b496a5cc975e55928f54b510285dc7228a150fed4f33ccfe7a60"
+    }
+  },
+  "native_v3_m5_technical_only_initial_20261129_002": {
+    "status": "SOURCE_PREPARATION_ONLY_NO_NN_ADMISSION",
+    "design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_DESIGN_20261129_004.json",
+      "sha256": "8e5068ef69ae707f0e5020ebb30984912588be90e3ae822b689c7e4d3cc75182"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/V3_M5_TECHNICAL_ONLY_INITIAL_SOURCE_QUALIFICATION_20261129_002.json",
+      "sha256": "795ade1b84fc2541c63540e9d1c8214f33866a1266b022cbbb4e8541ae64efb5"
     },
     "source_preparation_authorized": true,
     "execution_authorized": false,

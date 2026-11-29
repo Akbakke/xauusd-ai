@@ -208,3 +208,54 @@ def test_exact_metadata_preflight_cli(monkeypatch,capsys,tmp_path,scope):
     r.main();value=json.loads(capsys.readouterr().out)
     assert calls==[{'plan_sha256':'f'*64,'scope':scope}]
     assert value['models']==value['optimizers']==value['payloads_decoded']==0 and value['CUDA_initialized']is value['CLAIM_created']is False
+
+
+def _genuine_training_recipe():
+    return {'seed':20260911,'train_batch_rows':96,'eval_batch_rows':256,'passes':1,
+        'gradient_clip_norm':1.0,'checkpoint_every_optimizer_updates':256,'scheduler':None,
+        'optimizer':{'amsgrad':False,'betas':[.9,.999],'capturable':False,'differentiable':False,
+            'eps':1e-8,'foreach':None,'fused':None,'lr':.0001,'maximize':False,'weight_decay':.0001},
+        'allocator_phase_policy':{'boundaries':'score_to_train_train_to_score_score_to_final_diagnostics_and_changed_diagnostic_shape',
+            'function':'release_phase_allocator_cache','peak_reset':False,'per_step':False,'unused_cache_only':True}}
+
+
+def _recipe_builder(monkeypatch):
+    _,canonical=_clock();head='a'*40;recipe=_genuine_training_recipe()
+    runtime={'source_commit':head,'gpu':{'same':True},'library_versions':{'same':True}}
+    basis={k:{'path':'/fixture/'+k+'.json','sha256':'b'*64}for k in
+        ('accepted_INITIAL_plan','own_INITIAL_receipt','own_full_INITIAL_score','own_INITIAL_STATE','INITIAL_final_backup')}
+    dr={'path':str(r.DESIGN_PATH),'sha256':'c'*64};physical={'target_contract':{'target':'V3'},'runtime':copy.deepcopy(runtime)}
+    parent={'metadata':{'runtime':copy.deepcopy(runtime)},'physical_metadata':physical,
+        'recipe':{'seed':recipe['seed'],'batch_rows':256,'no_optimization':True},
+        'training_recipe':copy.deepcopy(recipe),'model_contract':{'fresh_TA':True},
+        'physical_input_identity':{'input':'TA'},'feature_execution_profile':{'TA':True},'inputs':{}}
+    v={'parent':parent,'training_recipe':copy.deepcopy(recipe),'design':{'basis':basis,'recipe':copy.deepcopy(recipe)},'design_ref':dr,
+        'canonical':canonical,'source_owners':{n:'e'*64 for n in r.o.GUARDS},'refs':{},
+        'source_qualification':{'path':'/fixture/q.json','sha256':'f'*64},
+        'scope_clearance':{'path':'/fixture/scope.json','sha256':'f'*64},'initial_reference':{}}
+    monkeypatch.setattr(r,'final_metadata',lambda scope:v)
+    monkeypatch.setattr(r,'ref',lambda path:{'path':str(path),'sha256':'e'*64})
+    monkeypatch.setattr(r.subprocess,'check_output',lambda *a,**kw:head+'\n'if kw.get('text')else b'old guard bytes')
+    monkeypatch.setattr(r.core,'future_cuda_require_runtime',lambda runtime:None)
+    monkeypatch.setattr(r.guard,'native_v3_m5_technical_only_mechanics_guard_source_bridge',lambda *a,**kw:{'PASS':True})
+    return runtime,v
+
+
+def test_production_builder_uses_bound_training_recipe_and_preserves_initial_forward_recipe(monkeypatch):
+    runtime,v=_recipe_builder(monkeypatch);before=copy.deepcopy(v['parent']);p=r.build_plan('reference',runtime)
+    assert p['recipe']==p['metadata']['trajectory']['recipe']==_genuine_training_recipe()
+    assert p['recipe']!=v['parent']['recipe']and v['parent']==before
+    assert p['recipe']['train_batch_rows']==96 and p['recipe']['optimizer']['lr']==.0001
+    assert p['recipe']['seed']==v['parent']['recipe']['seed']
+
+
+@pytest.mark.parametrize('defect',('SEG_as_training','missing_optimizer','missing_training','wrong_seed','changed_optimizer'))
+def test_production_builder_rejects_forward_only_or_unbound_training_recipe(monkeypatch,defect):
+    runtime,v=_recipe_builder(monkeypatch);parent=v['parent']
+    if defect=='SEG_as_training':parent['training_recipe']=copy.deepcopy(parent['recipe'])
+    elif defect=='missing_optimizer':del parent['training_recipe']['optimizer']
+    elif defect=='missing_training':del parent['training_recipe']
+    elif defect=='wrong_seed':parent['training_recipe']['seed']+=1
+    else:parent['training_recipe']['optimizer']['lr']*=2
+    with pytest.raises(ValueError,match='BOUND_TRAINING_RECIPE_NOT_INITIAL_FORWARD_ONLY'):
+        r.build_plan('reference',runtime)

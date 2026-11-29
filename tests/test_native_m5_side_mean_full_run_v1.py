@@ -210,3 +210,25 @@ def test_main_requires_actual_current_technical_gradient_and_cold_proof(monkeypa
     if change is None:assert run.require_mechanics_qualification(design,physical,model)==binding
     else:
         with pytest.raises(ValueError):run.require_mechanics_qualification(design,physical,model)
+
+
+@pytest.mark.parametrize('change',[None,'SEG_as_training','missing_optimizer','source_drift','seed_drift'])
+def test_production_training_recipe_keeps_initial_forward_recipe_separate(change):
+    segment={'batch_rows':256,'batches':1385,'no_optimization':True,'seed':20260911}
+    training={'train_batch_rows':96,'eval_batch_rows':256,'passes':1,
+        'checkpoint_every_optimizer_updates':256,'seed':20260911,
+        'optimizer':{'lr':.0001,'weight_decay':.0001},'gradient_clip_norm':1.}
+    parent={'recipe':copy.deepcopy(segment),'training_recipe':copy.deepcopy(training)}
+    design={'recipe':copy.deepcopy(training)};source={'recipe':copy.deepcopy(training)}
+    if change=='SEG_as_training':
+        parent['training_recipe']=copy.deepcopy(segment);design['recipe']=copy.deepcopy(segment);source['recipe']=copy.deepcopy(segment)
+    elif change=='missing_optimizer':
+        del parent['training_recipe']['optimizer'];design['recipe']=copy.deepcopy(parent['training_recipe']);source['recipe']=copy.deepcopy(parent['training_recipe'])
+    elif change=='source_drift':source['recipe']['optimizer']['lr']=.001
+    elif change=='seed_drift':parent['recipe']['seed']+=1
+    if change is None:
+        assert run.require_training_recipe(design,parent,source)==training
+        assert parent['recipe']==segment and parent['recipe']!=training
+    else:
+        with pytest.raises(ValueError,match='TA_FULL_AUTHENTIC_TRAINING_RECIPE_NOT_INITIAL_FORWARD_RECIPE'):
+            run.require_training_recipe(design,parent,source)
