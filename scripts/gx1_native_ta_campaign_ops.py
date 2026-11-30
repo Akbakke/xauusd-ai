@@ -67,7 +67,7 @@ def main():
   print(json.dumps({'registry':r.campaign_registry(p),'next_sequence':max(seq,default=0)+1}));return
  if v.action=='prepare':
   assert v.role and stage not in p and not root.exists();parent=ref(v.parent)if v.parent else None
-  plan=r.build_campaign_plan(v.role,r.core.collect_future_cuda_runtime_metadata(),ref(E/'SOURCE_QUALIFICATION.json'),read(r.DESIGN)['development_VAL']['manifest'],run_id=v.run_id,parent_checkpoint=parent)
+  plan=r.build_campaign_plan(v.role,r.core.collect_future_cuda_runtime_metadata(),ref(E/'SOURCE_QUALIFICATION_003.json'),read(r.DESIGN)['development_VAL']['manifest'],run_id=v.run_id,parent_checkpoint=parent)
   binding=put(R/'configs/research'/(v.run_id+'.json'),plan);p[stage]=r.gate_campaign(binding)
   p['status']='CURRENT_TA_CAMPAIGN_PREPARED_CLOSED';p['current_work']['current_execution_mode']='current_ta_campaign_prepared_closed';replace(p);inspect(binding);print(json.dumps({'plan':binding,'role':v.role}));return
  g=p[stage];binding=g['plan'];plan=read(binding);assert plan['run_id']==v.run_id
@@ -98,15 +98,24 @@ def main():
    g['status']='CLOSED_REJECTED_UNUSED_ADMISSION';replace(p);raise RuntimeError('No CLAIM; NN not consumed. Preserve rejection, do not auto-retry.')
   claim=read(ref(root/'CLAIM.json'));r.core.future_cpu_parent_stopped(claim['process_identity']);x=logs(v.launch_log,v.run_id);hw=hardware(x['guard']);result=read(ref(root/'RESULT.json'));terminal=read(ref(root/'TERMINAL.json'))
   assert result['plan']==terminal['plan']==binding and terminal['result']==ref(root/'RESULT.json')and result['claim']==terminal['claim']==ref(root/'CLAIM.json')
-  assert all(result['bookends'].values())and result['firewall_denied_attempts']==0 and result['test_data_used']is False and hw['stop_or_fatal']is False
+  assert all(result['bookends'].values())and result['firewall_denied_attempts']==0 and result['test_data_used']is False
+  invariants=ref(root/'CAMPAIGN_STATE_INVARIANTS.json');iv=read(invariants);resource_evidence=None
+  if hw['stop_or_fatal']is True:
+   assert iv['checkpoint_receipts'];latest=iv['checkpoint_receipts'][-1]
+   value=r.power_guard_checkpoint_evidence(binding,ref(root/'RESULT.json'),ref(root/'TERMINAL.json'),ref(x['guard']),latest)
+   resource_evidence=put(E/(v.run_id+'_POWER_GUARD_RECOVERY.json'),value)
+  else:assert hw['stop_or_fatal']is False
   expected=plan['role']=='qualification_interrupted'
   recoverable=not expected and plan['role']in('epoch','resume')and terminal['status']=='FAILED_CONSUMED'and result['error']in tuple('InterruptedError: CURRENT_TA_CAMPAIGN_SIGNAL_'+str(s)for s in(2,14,15))
   if expected:
    assert v.exit_code!=0 and terminal['exit_code']==1 and terminal['status']==result['status']=='FAILED_CONSUMED'and read(ref(E/(v.run_id+'_ROOT_SIGTERM.json')))['actual_pidfd_SIGTERM']is True
-  elif recoverable:assert v.exit_code!=0 and terminal['exit_code']==1 and result['status']=='FAILED_CONSUMED'and hw['child_exit_code']!=0
+  elif recoverable:
+   assert v.exit_code!=0 and terminal['exit_code']==1 and result['status']=='FAILED_CONSUMED'
+   if resource_evidence is None:assert hw['child_exit_code']!=0
   else:assert v.exit_code==0 and terminal['exit_code']==0 and terminal['status']=='COMPLETE'and hw['accepted']and result['error']is None
   invariants=ref(root/'CAMPAIGN_STATE_INVARIANTS.json');iv=read(invariants);assert iv['firewall_denied_attempts']==0
   acceptance={'status':'EXPECTED_INTERRUPTED'if expected else'FAILED_STOPPED_RECOVERABLE_CHECKPOINT'if recoverable else'PASS','plan':binding,'claim':ref(root/'CLAIM.json'),'result':ref(root/'RESULT.json'),'terminal':ref(root/'TERMINAL.json'),'invariants':invariants,'counts':iv['counts'],'hardware':hw,'hardware_guard_log':ref(x['guard']),'stdio_log':ref(x['stdio']),'launch_log':ref(v.launch_log),'raw_failure_preserved':expected or recoverable,'source_backup':g['source_backup']}
+  if resource_evidence is not None:acceptance['resource_guard_checkpoint_evidence']=resource_evidence
   g['acceptance']=put(E/(v.run_id+'_ACCEPTANCE.json'),acceptance);g['status']='CLOSED_CONSUMED_EXPECTED_INTERRUPTED'if expected else'CLOSED_CONSUMED_FAILED_INTERRUPTED'if recoverable else'CLOSED_CONSUMED_COMPLETE';p['status']='CURRENT_TA_CAMPAIGN_SEGMENT_CLOSED'
   if plan['role']in('epoch','resume')and result['report']is not None:
    state=result['report']['state'];p['current_work'].update(training_started=state['global_optimizer_updates']>0,current_function_main_started=True,current_execution_mode='current_ta_campaign_segment_closed',campaign_epoch=state['completed_epochs'],campaign_state=state)
@@ -130,13 +139,18 @@ def main():
   b=put(E/(v.run_id+'_'+v.label+'_BACKUP.json'),registered);g[v.label.lower()+'_backup']=b;replace(p);print(json.dumps({'backup':b}));return
  assert v.action=='pack'and v.label
  if v.label=='SOURCE':inspect(binding);require_preflight(g,binding)
- else:assert g['status']in('CLOSED_CONSUMED_COMPLETE','CLOSED_CONSUMED_EXPECTED_INTERRUPTED')
+ else:assert g['status']in('CLOSED_CONSUMED_COMPLETE','CLOSED_CONSUMED_EXPECTED_INTERRUPTED','CLOSED_CONSUMED_FAILED_INTERRUPTED')
  files={};binary={'.pt','.npz','.npy','.parquet','.safetensors','.pth','.pyc'}
- def add(path,own=False):
-  path=Path(path);assert path.is_file()and not path.is_symlink()and path.resolve()==path
+ def add(path,own=False,expected_sha=None):
+  path=Path(path);logical=path
+  if expected_sha is not None and ref(path)['sha256']!=expected_sha:
+   relative=str(path.relative_to(R));before=read(r.POWER_RECOVERY_WITNESS)['before_source'].get(relative)
+   assert before is not None and before['sha256']==expected_sha and ref(before['path'])==before
+   path=Path(before['path'])
+  assert path.is_file()and not path.is_symlink()and path.resolve()==path
   if path.suffix in binary:assert own and path.parent==root and path.name in engine.checkpoint_names(plan)
-  files[str(path)]=path
- for n in plan['source_owners']:add(R/n)
+  files[str(logical)]=path
+ for n in plan['source_owners']:add(R/n,expected_sha=plan['source_owners'][n])
  for b in [binding,r.DESIGN,plan['source_qualification'],g['preflight']]+[plan['inputs'][k]for k in plan['metadata_input_roles']]:add(b['path'])
  for n in ['AGENTS.md','GX1_RULES.md','CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json']:add(R/n)
  for f in E.iterdir():
@@ -144,6 +158,10 @@ def main():
  for f in (E/'SOURCE_BEFORE').rglob('*'):
   if f.is_file():add(f)
  if v.label=='FINAL':
+  acceptance=read(g['acceptance'])
+  for key in('hardware_guard_log','stdio_log','launch_log','resource_guard_checkpoint_evidence'):
+   if key in acceptance:
+    b=acceptance[key];assert ref(b['path'])==b;add(b['path'])
   for f in root.iterdir():
    if f.is_file()and f.suffix in('.json','.pt'):add(f,own=f.suffix=='.pt')
   add(E/(v.run_id+'_ADMITTED_POLICY.json'))
@@ -152,7 +170,7 @@ def main():
  raw=(json.dumps(manifest,indent=2,sort_keys=True)+'\n').encode();prefix=Path('/tmp')/('gx1_'+v.run_id+'_'+v.label);archive=Path(str(prefix)+'.tar.gz');assert not archive.exists()
  with tarfile.open(archive,'x:gz',compresslevel=1)as t:
   h=tarfile.TarInfo('MANIFEST.json');h.size=len(raw);h.mode=0o444;t.addfile(h,io.BytesIO(raw))
-  for item in items:t.add(item['path'],arcname=item['member'],recursive=False)
+  for item in items:t.add(files[item['path']],arcname=item['member'],recursive=False)
  fd=os.open(archive,os.O_RDONLY);os.fsync(fd);os.close(fd)
  pack=put(Path(str(prefix)+'_PACK.json'),{'archive':str(archive),'run_id':v.run_id,'label':v.label,'files':len(items),'archive_bytes':archive.stat().st_size,'sha256':ref(archive)['sha256'],'manifest_sha256':hashlib.sha256(raw).hexdigest()});print(json.dumps({'pack':pack}))
 if __name__=='__main__':main()
