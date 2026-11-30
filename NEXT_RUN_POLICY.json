@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "CAMPAIGN_COMPLETE_EARLY_STOP_5EPOCHS_NO_ACTIVE_TRAINING",
+  "status": "ACCURACY_BIAS_EVALUATION_SOURCE_QUALIFIED_NO_TRAINING",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -7357,7 +7357,7 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Epoch2 RESULT/TERMINAL all6bookends true; all160 Q3 sourceowners rehashed unchanged at idleaudit. No modelengine/loss/features/recipe change.",
     "source_unchanged_at_result": true,
-    "active_stage": "native_v3_m5_technical_only_30epoch_preparation_20261129_002",
+    "active_stage": "native_ta_accuracy_bias_preparation_20261130_001",
     "latest_native_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012/RESULT.json",
       "sha256": "4d1c44aed40c7ad58d69f110e995f060d5d7f9d95986c8144877b9d4b4a71e4b"
@@ -7395,7 +7395,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "native_v3_m5_technical_only_30epoch_preparation_20261129_002",
+    "current_research_id": "native_ta_accuracy_bias_preparation_20261130_001",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Do not resume or relaunch terminal campaign. Preserve LAST/BEST/checkpoints/original receipts. Investigate probability calibration/classbias from saved evidence before any separately qualified new fit.",
+    "next_action": "Prepare exact1796-forward read-only evaluation plan, fresh guarded preflight, separate Mac SOURCE backup and one-use evaluation-only admission. All global training flags remain false. Diagnose fixed TRAIN/VAL ranks/calibration before any new fit.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28636,7 +28636,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Campaign002 completed2full epochs and7388 logicaloptimizerupdates; LAST/BESTepoch2 physicallyFINALverified. Prior418actual/256durablepowerstop is historical interruption before these completed epochs.",
-    "current_execution_mode": "idle_campaign_complete_early_stop",
+    "current_execution_mode": "accuracy_bias_diagnosis_no_active_model",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -28920,6 +28920,22 @@
     "campaign_terminal_status": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_REPORTING_PREPARATION_20261130_001/CAMPAIGN_EARLY_STOP_STATUS.json",
       "sha256": "675600390d75748fd7f69f950a396360b430cc3356ed41c2e207bdd87fae398d"
+    },
+    "accuracy_bias_goal": {
+      "status": "ACTIVE",
+      "source_design": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_DESIGN.json",
+        "sha256": "f4addbf1751a19a535dddfb7f3ac01060f81141e96af8ec7e29715a8c2d42698"
+      },
+      "starting_campaign": "NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002",
+      "baseline_epoch5_M5_accuracy": 0.5380829934385529,
+      "baseline_epoch5_M5_balanced_accuracy": 0.5335390448269873,
+      "training_authorized": false,
+      "TEST_allowed": false,
+      "source_qualification": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_QUALIFICATION.json",
+        "sha256": "8f958dfc032b497644ee5282fe0b8caf9af9828567e2567863d37d24ebaf354f"
+      }
     }
   },
   "gc_order_flow_research_20261006": {
@@ -114202,5 +114218,34 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012_FINAL_BACKUP.json",
       "sha256": "c46f2b7863407bf4f052c4c08be5e19f8ffcde6435140c6fad440a269c5d2fe8"
     }
+  },
+  "native_ta_accuracy_bias_preparation_20261130_001": {
+    "status": "READ_ONLY_SCORER_SOURCE_QUALIFIED_CLOSED_NOT_ADMITTED",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_DESIGN.json",
+      "sha256": "f4addbf1751a19a535dddfb7f3ac01060f81141e96af8ec7e29715a8c2d42698"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "goal": "Improve actual accuracy and reduce UP/ACTIVE skew across all five TF; no forced quotas or unknown-label guesses.",
+    "next_action": "Prepare exact1796-forward read-only evaluation plan, fresh guarded preflight, separate Mac SOURCE backup and one-use evaluation-only admission. All global training flags remain false. Diagnose fixed TRAIN/VAL ranks/calibration before any new fit.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_QUALIFICATION.json",
+      "sha256": "8f958dfc032b497644ee5282fe0b8caf9af9828567e2567863d37d24ebaf354f"
+    },
+    "actual_metadata_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/FINAL_METADATA_PROOF.json",
+      "sha256": "c1845b60d8e848e4e6866adf95ac3b133e6ebcd1e4a3b4d17ec30b4b78eb4f44"
+    },
+    "objective_bias_diagnosis": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/TRAIN_OBJECTIVE_BIAS_DIAGNOSIS.json",
+      "sha256": "90a3db2951f6d0290b4cfb5aab1f7ed68ec804ddaedf36f018c19e91900c9e69"
+    },
+    "focused_unique_CPU_cases_passed": 88
   }
 }

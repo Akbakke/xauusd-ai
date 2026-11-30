@@ -7195,3 +7195,146 @@ def require_native_v3_m5_side_mean_campaign_execution(*, plan_sha256):
         'development_VAL_authority_granted': not preflight and production,
         'kind': 'native_v3_m5_side_mean_campaign', 'metadata_owner_verified_before_NN': True}
 # END GX1 CURRENT TA CAMPAIGN GUARDS 20261129 001
+
+# BEGIN GX1 ACCURACY BIAS EVALUATION GUARDS 20261130 001
+_ACCURACY_BIAS_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_DESIGN.json', 'sha256': 'f4addbf1751a19a535dddfb7f3ac01060f81141e96af8ec7e29715a8c2d42698'}
+_ACCURACY_BIAS_NAME = 'NATIVE_TA_ACCURACY_BIAS_EVALUATION_20261130_001'
+_ACCURACY_BIAS_PREFIX = 'GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION'
+_ACCURACY_BIAS_PATH_FLAG = '--accuracy-bias-plan-json'
+_ACCURACY_BIAS_SHA_FLAG = '--accuracy-bias-plan-sha256'
+_ACCURACY_BIAS_SHELL_ADDITIONS = (('NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN=false\n', '# BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001\nNATIVE_TA_ACCURACY_BIAS_EVALUATION=false\nNATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON=\nNATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256=\n# END GX1 ACCURACY BIAS EVALUATION STATE 20261130 001\n'), ('# BEGIN GX1 CURRENT TA CAMPAIGN ROUTE 20261129 001\n', '# BEGIN GX1 ACCURACY BIAS EVALUATION ROUTE 20261130 001\nmatches_bound_native_ta_accuracy_bias_evaluation() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_accuracy_bias_evaluation_v1 \\\n    && "$4" == --accuracy-bias-plan-json && "$6" == --accuracy-bias-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local run_id=NATIVE_TA_ACCURACY_BIAS_EVALUATION_20261130_001\n  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"\n  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_ta_accuracy_bias_evaluation() {\n  matches_bound_native_ta_accuracy_bias_evaluation "$@" || { echo \'FATAL: exact accuracy evaluation CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: accuracy evaluation requires canonical trainer containment only\' >&2; exit 75;\n  }\n  local output=/home/andre2/GX1_RUNS/NATIVE_TA_ACCURACY_BIAS_EVALUATION_20261130_001\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: accuracy evaluation requires fresh canonical output\' >&2; exit 75;\n  }\n  NATIVE_TA_ACCURACY_BIAS_EVALUATION=true\n  NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON="$5"\n  NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=12000\n  TRAINER_MODEL_MAX_WALL_SECONDS=11970\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 ACCURACY BIAS EVALUATION ROUTE 20261130 001\n\n'), ('# BEGIN GX1 CURRENT TA CAMPAIGN DISPATCH 20261129 001\n', '# BEGIN GX1 ACCURACY BIAS EVALUATION DISPATCH 20261130 001\n  local accuracy_bias_arg\n  for accuracy_bias_arg in "$@"; do\n    case "$accuracy_bias_arg" in\n      --accuracy-bias-plan-json|--accuracy-bias-plan-json=*|--accuracy-bias-plan-sha256|--accuracy-bias-plan-sha256=*) configure_native_ta_accuracy_bias_evaluation "$@"; return ;;\n    esac\n  done\n# END GX1 ACCURACY BIAS EVALUATION DISPATCH 20261130 001\n'), ('  --setenv=GX1_NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN="$NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN" \\\n', '  --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION="$NATIVE_TA_ACCURACY_BIAS_EVALUATION" \\\n  --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON="$NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256="$NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256" \\\n'))
+
+
+def native_ta_accuracy_bias_evaluation_guard_source_bridge(expected_before):
+    """Remove only this new route, restoring both authenticated Q5 owner bytes."""
+    import hashlib
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    design = _native_v3_development_read(_ACCURACY_BIAS_DESIGN['path'], _ACCURACY_BIAS_DESIGN['sha256'])
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    require(type(expected_before) is dict and set(expected_before) == set(names), 'ACCURACY_BIAS_EXACT_BEFORE_INVENTORY')
+    before = {}; current = {}; owners = {}
+    for name in names:
+        b = design['before_source'][name]
+        expected = expected_before[name]
+        digest = expected.get('sha256') if type(expected) is dict else expected
+        path = Path(b['path'])
+        require(path == Path(_ACCURACY_BIAS_DESIGN['path']).parent / 'SOURCE_BEFORE' / name
+            and path.is_file() and not path.is_symlink() and path.resolve() == path
+            and b['sha256'] == digest, 'ACCURACY_BIAS_AUTHENTIC_BEFORE')
+        raw = path.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == digest, 'ACCURACY_BIAS_BEFORE_SHA')
+        before[name] = raw.decode(); current[name] = (repo / name).read_text()
+        owners[name] = {'before_sha256': digest, 'after_sha256': hashlib.sha256(current[name].encode()).hexdigest()}
+    projection = dict(current); name = names[0]
+    begin = '\n# BEGIN GX1 ACCURACY BIAS EVALUATION GUARDS 20261130 001\n'
+    end = '# END GX1 ACCURACY BIAS EVALUATION GUARDS 20261130 001\n'
+    value = projection[name]
+    require(value.count(begin) == 1 and value.endswith(end), 'ACCURACY_BIAS_EXACT_GUARD_APPEND')
+    projection[name] = value[:value.index(begin)]
+    name = names[1]; value = projection[name]
+    for anchor, fragment in _ACCURACY_BIAS_SHELL_ADDITIONS:
+        require(value.count(fragment) == value.count(fragment + anchor) == 1, 'ACCURACY_BIAS_EXACT_SHELL_FRAGMENT')
+        value = value.replace(fragment + anchor, anchor, 1)
+    projection[name] = value
+    require(projection == before, 'ACCURACY_BIAS_Q5_GUARDS_BYTE_EXACT')
+    return {'source_design': _ACCURACY_BIAS_DESIGN, 'owners': owners,
+        'old_guard_routes_preserved': True, 'new_route_evaluation_only': True, 'shell_fragments': 4}
+
+
+def _native_ta_accuracy_bias_evaluation_environment(plan_sha256, bound):
+    require = _native_v3_development_require
+    prefix = _ACCURACY_BIAS_PREFIX
+    expected = {prefix: 'true', prefix + '_PLAN_JSON': bound['plan']['path'], prefix + '_PLAN_SHA256': plan_sha256,
+        'GX1_POWER_BENCHMARK_SCOPE_JSON': '', 'GX1_POWER_BENCHMARK_SCOPE_SHA256': ''}
+    fields = {'MAX_WALL_SECONDS': 12000, 'MODEL_MAX_WALL_SECONDS': 11970,
+        'ATTENDED_STAGE_REQUIRED': 'false', 'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288,
+        'GPU_MONITOR_INTERVAL_SECONDS': 1, 'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    expected.update({'GX1_TRAINER_' + key: str(value) for key, value in fields.items()})
+    require(all(not key.startswith(prefix) or key in expected for key in os.environ), 'ACCURACY_BIAS_UNKNOWN_ENV')
+    require(all(value in ('', 'false') for key, value in os.environ.items()
+        if key.startswith('GX1_NATIVE_') and not key.startswith(prefix)), 'ACCURACY_BIAS_MIXED_NATIVE_ENV')
+    require(all(os.environ.get(key) == value for key, value in expected.items()), 'ACCURACY_BIAS_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def _native_ta_accuracy_bias_evaluation_power_proof(bound):
+    """Fresh signed host and NVML power evidence; no scope reuse or sensor fallback."""
+    import csv, hashlib, math, subprocess
+    from datetime import datetime, timezone
+    require = _native_v3_development_require
+    design = _native_v3_development_read(_ACCURACY_BIAS_DESIGN['path'], _ACCURACY_BIAS_DESIGN['sha256'])
+    target = design['GPU_power_target_W']
+    require(type(target) is int and target == 200, 'ACCURACY_BIAS_FIXED_200W_TARGET')
+    gpu = bound['plan_value']['metadata']['runtime']['gpu']
+    require(type(gpu) is dict and bound['live_runtime']['gpu'] == gpu
+        and type(gpu.get('uuid')) is str and re.fullmatch('GPU-[0-9a-fA-F-]{36}', gpu['uuid']) is not None,
+        'ACCURACY_BIAS_POWER_GPU_BINDING')
+    repo = Path(__file__).resolve().parents[2]
+    helper = repo / 'scripts/gx1_host_telemetry_bridge_query.sh'
+    require(os.environ.get('GX1_TRAINER_HOST_TELEMETRY_QUERY_PATH') == str(helper)
+        and helper.is_file() and not helper.is_symlink() and helper.resolve() == helper,
+        'ACCURACY_BIAS_SIGNED_QUERY_OWNER')
+    keys = ('URL', 'CERT_PATH', 'CERT_SHA256', 'GPU_UUID', 'TIMEOUT_SECONDS')
+    values = [os.environ.get('GX1_TRAINER_HOST_TELEMETRY_' + k) for k in keys]
+    require(all(type(v) is str and v for v in values) and values[3] == gpu['uuid'] and values[4] == '2',
+        'ACCURACY_BIAS_SIGNED_QUERY_BINDING')
+    signed = subprocess.check_output([str(helper), *values, '--host-resources'], text=True, timeout=7).strip()
+    fields = next(csv.reader([signed]))
+    require(len(fields) == 14 and '\n' not in signed
+        and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', fields[3].strip()) is not None,
+        'ACCURACY_BIAS_SIGNED_POWER_FIELDS')
+    observed = float(fields[3].strip())
+    require(math.isfinite(observed) and observed == target, 'ACCURACY_BIAS_SIGNED_EXACT_POWER')
+    nvml_raw = subprocess.check_output(['nvidia-smi', '--id=' + gpu['uuid'], '--query-gpu=uuid,power.limit',
+        '--format=csv,noheader,nounits'], text=True, timeout=7).strip()
+    rows = list(csv.reader(nvml_raw.splitlines()))
+    require(len(rows) == 1 and len(rows[0]) == 2 and rows[0][0].strip() == gpu['uuid']
+        and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', rows[0][1].strip()) is not None,
+        'ACCURACY_BIAS_NVML_GPU_IDENTITY')
+    watts = float(rows[0][1].strip())
+    require(math.isfinite(watts) and watts == target, 'ACCURACY_BIAS_NVML_EXACT_POWER')
+    return {'observed_utc': datetime.now(timezone.utc).isoformat(), 'target_power_limit_w': target,
+        'gpu_uuid': gpu['uuid'], 'signed_host_query': signed,
+        'signed_query_source_sha256': hashlib.sha256(helper.read_bytes()).hexdigest(),
+        'nvidia_smi': nvml_raw, 'exact_power_verified_before_NN': True}
+
+
+def require_native_ta_accuracy_bias_evaluation_execution(*, plan_sha256):
+    """Trainer containment is resource geometry, never training permission."""
+    from gx1.audit import native_future_state_accuracy_bias_evaluation_v1 as owner
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'ACCURACY_BIAS_TYPED_SHA')
+    preflight = sys.argv[-1:] == ['--preflight']
+    require(len(sys.argv) == (6 if preflight else 5), 'ACCURACY_BIAS_EXACT_ARGV')
+    path = str(repo / 'configs/research' / (_ACCURACY_BIAS_NAME + '.json'))
+    argv = [_ACCURACY_BIAS_PATH_FLAG, path, _ACCURACY_BIAS_SHA_FLAG, plan_sha256] + (['--preflight'] if preflight else [])
+    require(Path.cwd().resolve() == repo and Path(sys.executable).absolute() == repo / '.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo / 'gx1/audit/native_future_state_accuracy_bias_evaluation_v1.py'
+        and sys.argv[1:] == argv, 'ACCURACY_BIAS_EXACT_ARGV')
+    bound = owner.inspect(plan_path=path, plan_sha256=plan_sha256, admitted=not preflight)
+    root = str(Path('/home/andre2/GX1_RUNS') / _ACCURACY_BIAS_NAME)
+    require(type(bound) is dict and bound.get('preflight') is preflight
+        and bound.get('plan') == {'path': path, 'sha256': plan_sha256}
+        and bound.get('output_root') == root, 'ACCURACY_BIAS_METADATA_BINDING')
+    plan = bound['plan_value']
+    require(type(plan) is dict and plan.get('run_id') == _ACCURACY_BIAS_NAME and plan.get('role') == 'evaluation'
+        and plan.get('source_design') == _ACCURACY_BIAS_DESIGN
+        and plan.get('input_scope') == 'native_XAU_technical_only' and plan.get('output_root') == root,
+        'ACCURACY_BIAS_EXACT_EVALUATION_IDENTITY')
+    expected = {'model_forwards': 1796, 'checkpoint_loads': 3, 'model_restores': 3, 'model_constructions': 1,
+        'optimizer_constructions': 1, 'optimizer_steps': 0, 'backward_calls': 0}
+    limits = plan.get('limits')
+    require(type(limits) is dict and all(type(limits.get(k)) is int and limits[k] == v for k, v in expected.items()),
+        'ACCURACY_BIAS_FIXED_ZERO_UPDATE_BUDGET')
+    require(plan.get('execution') == _native_v3_m5_technical_only_full_train_execution(), 'ACCURACY_BIAS_RESOURCE_CONTRACT')
+    proof = _native_ta_accuracy_bias_evaluation_environment(plan_sha256, bound)
+    power = _native_ta_accuracy_bias_evaluation_power_proof(bound)
+    return {**proof, **expected, 'power_proof': power, 'plan': bound['plan'], 'output_root': root, 'preflight': preflight,
+        'kind': 'native_ta_accuracy_bias_evaluation', 'metadata_owner_verified_before_NN': True,
+        'evaluation_authority_granted': not preflight, 'training_authority_granted': False,
+        'optimizer_authority_granted': False, 'main_fit_authority_granted': False}
+# END GX1 ACCURACY BIAS EVALUATION GUARDS 20261130 001

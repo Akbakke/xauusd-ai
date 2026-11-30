@@ -1,5 +1,47 @@
 # CURRENT HANDOVER — GX1, 30.11.2026
 
+## Aktivt nytt mål: bedre accuracy og mindre skjevhet
+
+Brukeren bestilte30.11 et nytt mål for bedre prognosekvalitet og mindre
+UP-/ACTIVE-skjevhet på M5/M15/H1/H4/D1. Målet er opprettet og aktivt.
+Ingen ny fit er startet. Alle seks globale flagg erfalse; terminalkampanjen
+nedenfor beholdes avsluttet. Aktiv policy-stage er
+`native_ta_accuracy_bias_preparation_20261130_001`.
+
+Første avgrensede arbeid er lesende diagnose av ekteTRAIN-priorer, objektiv,
+gradienter og batchrekkefølge, samt kvalifisering av én ny score-onlyplan:
+BEST2 på hele354550TRAIN-rader2021–2025, og samme34934utviklings-VAL-rader
+for opprinneligBEST2/epoke4/epoke5.1796forwards, null optimizersteg/backwards,
+null nye targets/normalisering/priorer, ingen TEST. Den må binde originale
+checkpoints/full10/eksakt kilde og ha egen engangsadmisjon før kjøring.
+AUC, balansertaccuracy, klassevisrecall, log-tap, Brier og kalibrering skal
+skille rangering fra terskel og ekte klasseskift. Ingen klassekvoter eller
+ukjent→FLAT. En eventuell ny fit krever først en falsifiserbar minste endring
+og separat kvalifisering; den terminale kampanjen relanseres aldri.
+Design/bevis samles i
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001`.
+Root eier policy/launch; avgrensede agenter undersøker diagnose og score-onlyrute.
+
+
+Måleruten er nå kildekvalifisert:169eiere,88unike fokuserte CPUtester PASS
+(14metrics+28nyeste livssyklus+46uendrede vakter;26eldre overlapp teller ikke).
+SOURCE_QUALIFICATION.json SHA8f958dfc032b497644ee5282fe0b8caf9af9828567e2567863d37d24ebaf354f;
+FINAL_METADATA_PROOF.json SHAc1845b60d8e848e4e6866adf95ac3b133e6ebcd1e4a3b4d17ec30b4b78eb4f44.
+Ekte fullmetadatabygger validerte alle tre opprinnelige checkpoints/produsenter/
+fysiske FINAL med seks forbudte API-er fanget:nullCUDA/Module/NPZ/PT/modell/
+optimizer-konstruksjon. Ingen plan/ROOT/CLAIM/admisjon ble skapt av beviset.
+Bare nye score-onlyeiere og en eksakt egen vaktrute er lagt til. De to gamle
+vaktfilene kan reverseres byteeksakt til Q5; numerisk modell/treningskode,
+terminalkampanje og opprinnelige kvitteringer er uendret. Egen ny admisjon
+kreves fortsatt. Aktuelt effekttarget200W må bekreftes både signert og medNVML;
+250W-nødstopp og alle gamle varme-/minne-/tidsgrenser beholdes.
+
+Diagnosen fant ekte positiveTRAIN-priorer og M5-prioriterttap, ingen påvist
+frakoblet gren eller maskeringsfeil. D1s238858TRAIN-siderader deler875targets;
+målingen er radvektet, ikke uavhengige markedsutfall eller likt vektede targets.
+Kronologisk hale er merUP-tung; rekkefølgeeffekt er en testbar hypotese, ingen
+bevist årsak. FullTRAIN og identisk utviklingsVAL scores før valg av én endring.
+
 ## Seneste status: kampanjen avsluttet med EARLY_STOP
 
 Kampanje `NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002` er fullført og
