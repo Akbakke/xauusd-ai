@@ -149,6 +149,12 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 # BEGIN GX1 PROVIDER HLC INITIAL ROUTE 20261123 001 STATE
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
 # BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001
+# BEGIN GX1 BATCH ORDER STATE 20261130 001
+NATIVE_TA_BATCH_ORDER=false
+NATIVE_TA_BATCH_ORDER_PLAN_JSON=
+NATIVE_TA_BATCH_ORDER_PLAN_SHA256=
+NATIVE_TA_BATCH_ORDER_ROLE=
+# END GX1 BATCH ORDER STATE 20261130 001
 NATIVE_TA_ACCURACY_BIAS_EVALUATION=false
 NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON=
 NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256=
@@ -1425,6 +1431,71 @@ configure_native_provider_hlc_learning_resume() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
+
+# BEGIN GX1 BATCH ORDER ROUTE 20261130 001
+matches_bound_native_ta_batch_order() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_future_state_batch_order_campaign_v1 \
+    && "$4" == --batch-order-plan-json && "$6" == --batch-order-plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local run_id="${5##*/}"
+  run_id="${run_id%.json}"
+  case "$run_id" in
+    NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_reference ;;
+    NATIVE_TA_BATCH_ORDER_QUAL_INTERRUPTED_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_interrupted ;;
+    NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_cold ;;
+    *)
+      [[ "$run_id" =~ ^NATIVE_TA_BATCH_ORDER_(EPOCH|RESUME)_20261130_[0-9]{3}$ ]] || return 1
+      case "${BASH_REMATCH[1]}" in EPOCH) NATIVE_TA_BATCH_ORDER_ROLE=epoch ;; RESUME) NATIVE_TA_BATCH_ORDER_ROLE=resume ;; esac ;;
+  esac
+  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"
+  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \
+    && "$(readlink -f "$expected_plan")" == "$expected_plan" \
+    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_native_ta_batch_order() {
+  matches_bound_native_ta_batch_order "$@" || { echo 'FATAL: exact batch order CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: batch order requires canonical trainer containment' >&2; exit 75;
+  }
+  local run_id="${5##*/}"
+  local output="/home/andre2/GX1_RUNS/${run_id%.json}"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
+    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: batch order requires fresh canonical output' >&2; exit 75;
+  }
+  NATIVE_TA_BATCH_ORDER=true
+  NATIVE_TA_BATCH_ORDER_PLAN_JSON="$5"
+  NATIVE_TA_BATCH_ORDER_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=12000
+  TRAINER_MODEL_MAX_WALL_SECONDS=11970
+  if [[ "$NATIVE_TA_BATCH_ORDER_ROLE" == qualification_* ]]; then
+    TRAINER_MAX_WALL_SECONDS=1800
+    TRAINER_MODEL_MAX_WALL_SECONDS=1770
+  fi
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 BATCH ORDER ROUTE 20261130 001
 
 # BEGIN GX1 ACCURACY BIAS EVALUATION ROUTE 20261130 001
 matches_bound_native_ta_accuracy_bias_evaluation() {
@@ -3662,6 +3733,14 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 BATCH ORDER DISPATCH 20261130 001
+  local batch_order_arg
+  for batch_order_arg in "$@"; do
+    case "$batch_order_arg" in
+      --batch-order-plan-json|--batch-order-plan-json=*|--batch-order-plan-sha256|--batch-order-plan-sha256=*) configure_native_ta_batch_order "$@"; return ;;
+    esac
+  done
+# END GX1 BATCH ORDER DISPATCH 20261130 001
 # BEGIN GX1 ACCURACY BIAS EVALUATION DISPATCH 20261130 001
   local accuracy_bias_arg
   for accuracy_bias_arg in "$@"; do
@@ -5860,6 +5939,10 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_TA_BATCH_ORDER="$NATIVE_TA_BATCH_ORDER" \
+  --setenv=GX1_NATIVE_TA_BATCH_ORDER_PLAN_JSON="$NATIVE_TA_BATCH_ORDER_PLAN_JSON" \
+  --setenv=GX1_NATIVE_TA_BATCH_ORDER_PLAN_SHA256="$NATIVE_TA_BATCH_ORDER_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_TA_BATCH_ORDER_ROLE="$NATIVE_TA_BATCH_ORDER_ROLE" \
   --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION="$NATIVE_TA_ACCURACY_BIAS_EVALUATION" \
   --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON="$NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_JSON" \
   --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256="$NATIVE_TA_ACCURACY_BIAS_EVALUATION_PLAN_SHA256" \

@@ -46,7 +46,7 @@ def checkpoint_names(plan):
     return names
 
 
-def operation_limits(plan):
+def operation_limits(plan,*,validation_archive_count=0):
     baseline=plan['resume_phase']=='BASELINE_VAL_PENDING';qualification=plan['qualification_only']
     updates=plan['ending_cursor']-plan['starting_cursor']
     baseline_forwards=(plan['qualification_VAL_rows']+255)//256 if qualification and baseline else 137 if baseline else 0
@@ -65,6 +65,10 @@ def operation_limits(plan):
     limits.update(development_VAL_context_rows=34934*int(val_context),
         development_VAL_forward_rows=(plan['qualification_VAL_rows']if qualification and baseline else 34934*int(baseline))
             +(0 if qualification else 34934),TEST_rows=0,GC_rows=0,M1_rows=0)
+    # BEGIN GX1 BATCH ORDER OPT IN 20261130
+    need(type(validation_archive_count)is int and 0<=validation_archive_count<=2,'CAMPAIGN_VALIDATION_ARCHIVE_BOUND')
+    limits['logit_archive_writes']=limits['logit_archive_readbacks']=validation_archive_count
+    # END GX1 BATCH ORDER OPT IN 20261130
     return limits
 
 
@@ -231,9 +235,14 @@ def require_campaign_checkpoint(checkpoint,receipt,capsule,*,trajectory,original
     return state
 
 
-def validate_step_prefix(checkpoint,canonical):
+def validate_step_prefix(checkpoint,canonical,*,batch_order=None):
+    # BEGIN GX1 BATCH ORDER OPT IN 20261130
+    if batch_order is not None:
+        require_batch_order(batch_order,canonical)
+        need(len(checkpoint['steps'])<=len(batch_order['logical_original_batch_ids']),'CAMPAIGN_ORDER_PREFIX_BOUND')
+    # END GX1 BATCH ORDER OPT IN 20261130
     for j,record in enumerate(checkpoint['steps']):
-        index=j%3694;expected={'logical_index':j,'full_batch_index':index,'rows':min(96,354550-index*96),
+        index=j%3694 if batch_order is None else batch_order['logical_original_batch_ids'][j];expected={'logical_index':j,'full_batch_index':index,'rows':min(96,354550-index*96),
             'full_schedule_sha256':canonical['contract_sha256'],'source_rows_sha256':canonical['batch_source_rows_sha256'][index],
             'issue_ns_sha256':canonical['batch_issue_ns_sha256'][index]}
         need(record.get('full_clock_binding')==expected and record.get('skip_update')is False,'CAMPAIGN_ORIGINAL_GLOBAL_PREFIX')
@@ -331,16 +340,23 @@ def evaluate_validation(model,context,validation_owner,*,make_checkpoint,cursor,
 
 
 def run_segment(plan,binding,live,*,root,validation_owner,parent_checkpoint=None,parent_receipt=None,
-        binding_validator=None,checkpoint_event=None):
+        binding_validator=None,checkpoint_event=None,batch_order=None,validation_evaluator=None,validation_archive_count=0):
     """Authorized launcher entry; this owner never opens policy or grants admission."""
     need(callable(binding_validator),'CAMPAIGN_EXTERNAL_BINDING_VALIDATOR_REQUIRED')
     binding_validator(plan,binding,live,root)
-    need(plan['campaign_contract']==CONTRACT and plan['training_objective']=='M5_side_mean'
+    need(plan['campaign_contract']==(CONTRACT if batch_order is None else{**CONTRACT,'shuffle':True}) and plan['training_objective']=='M5_side_mean'
         and plan['recipe']['train_batch_rows']==96 and plan['recipe']['eval_batch_rows']==256
         and plan['schedule']['logical_batches']==30*3694 and plan['schedule']['batches_per_pass']==3694
         and plan['schedule']['passes']==30 and all(type(x)is bool and x for x in plan['schedule']['update_flags']),
         'CAMPAIGN_FIXED_CONTRACT')
-    need(plan['limits']==operation_limits(plan),'CAMPAIGN_EXACT_OPERATION_BUDGET')
+    need(plan['limits']==operation_limits(plan,validation_archive_count=validation_archive_count),'CAMPAIGN_EXACT_OPERATION_BUDGET')
+    # BEGIN GX1 BATCH ORDER OPT IN 20261130
+    if batch_order is not None:
+        require_batch_order(batch_order,plan['canonical_schedule'])
+        need(plan['metadata']['trajectory'].get('batch_order')==batch_order
+            and plan.get('batch_order')==batch_order and 0<=plan['starting_cursor']<=plan['ending_cursor']<=7388,'CAMPAIGN_ORDER_TRAJECTORY_AND_BOUND')
+    need(validation_evaluator is None or callable(validation_evaluator),'CAMPAIGN_VALIDATION_EVALUATOR')
+    # END GX1 BATCH ORDER OPT IN 20261130
     import torch
     from gx1.contracts.market_state_ta_integrated_model_v1 import build_native_future_state_model
     from gx1.audit.native_future_state_step_observer_v1 import NativeFutureStateStepObserver
@@ -388,7 +404,7 @@ def run_segment(plan,binding,live,*,root,validation_owner,parent_checkpoint=None
         campaign=require_campaign_checkpoint(cp,envelope,capsule,trajectory=trajectory,original_binding=original,
             initial_score=plan['initial_score'],expected_cursor=plan['starting_cursor'])
         need(campaign['qualification_only']is plan['qualification_only'],'CAMPAIGN_TECHNICAL_NEVER_MAIN_INITIALIZER')
-        validate_step_prefix(cp,canonical)
+        validate_step_prefix(cp,canonical,batch_order=batch_order)
         train.strict_restore(model,optimizer,cp,trajectory=trajectory,original_plan_ref=original,
             expected_cursor=plan['starting_cursor'],current_runtime=live,expected_state_proof=envelope['proof'])
         counts['model_restores']+=1;steps.extend(copy.deepcopy(cp['steps']))
@@ -396,7 +412,7 @@ def run_segment(plan,binding,live,*,root,validation_owner,parent_checkpoint=None
         authenticate_selected_checkpoint(campaign,envelope['locator'],parent_receipt);del cp
     else:need(plan['starting_cursor']==0 and plan['resume_phase']=='BASELINE_VAL_PENDING','CAMPAIGN_FRESH_ONLY')
     need(campaign['phase']==plan['resume_phase']and campaign['global_optimizer_updates']==plan['starting_cursor'],'CAMPAIGN_EXACT_RESUME_PHASE')
-    state.update(starting_cursor=plan['starting_cursor'],full_batch_indices=list(range(3694))*30,canonical_schedule=canonical,
+    state.update(starting_cursor=plan['starting_cursor'],full_batch_indices=list(range(3694))*30 if batch_order is None else batch_order['logical_original_batch_ids'],canonical_schedule=canonical,
         actual_full_clock_validated=True,boundaries=[],schedule=plan['schedule'])
     hooks=[]
     def bounded():
@@ -408,6 +424,9 @@ def run_segment(plan,binding,live,*,root,validation_owner,parent_checkpoint=None
     hooks=[model.register_forward_pre_hook(counter('model_forwards')),model.backbone.register_forward_pre_hook(counter('backbone_forwards')),
         model.readout.register_forward_pre_hook(counter('readout_forwards'))]
     def step(j,index):
+        # BEGIN GX1 BATCH ORDER OPT IN 20261130
+        if batch_order is not None:index=batch_order['logical_original_batch_ids'][j]
+        # END GX1 BATCH ORDER OPT IN 20261130
         packet=o.adapter.packet(context,batches[index])
         record=qualified.step(model=model,optimizer=optimizer,packet=packet,plan=plan,counts=counts,
             logical_index=j,full_batch_index=index,state=state)
@@ -426,6 +445,12 @@ def run_segment(plan,binding,live,*,root,validation_owner,parent_checkpoint=None
         result=o.development_publish(root,Path(name).stem+'_CAMPAIGN.json',envelope)
         proofs.append({'before':before,'after':after,'receipt':result});receipts.append(result);bounded();return result
     def validate(baseline):
+        # BEGIN GX1 BATCH ORDER OPT IN 20261130
+        if validation_evaluator is not None:
+            return validation_evaluator(model,validation,validation_owner,make_checkpoint=make,cursor=campaign['global_optimizer_updates'],
+                counts=counts,root=root,label='BASELINE'if baseline else'EPOCH%03d'%campaign['epoch'],
+                qualification_rows=plan['qualification_VAL_rows']if plan['qualification_only']else None)
+        # END GX1 BATCH ORDER OPT IN 20261130
         return evaluate_validation(model,validation,validation_owner,make_checkpoint=make,cursor=campaign['global_optimizer_updates'],
             counts=counts,root=root,label='BASELINE'if baseline else'EPOCH%03d'%campaign['epoch'],
             qualification_rows=plan['qualification_VAL_rows']if plan['qualification_only']else None)
@@ -454,3 +479,35 @@ def run_segment(plan,binding,live,*,root,validation_owner,parent_checkpoint=None
         try:o.development_publish(root,'CAMPAIGN_STATE_INVARIANTS.json',evidence)
         except BaseException:
             if error is None:raise
+# BEGIN GX1 BATCH ORDER OPT IN 20261130
+
+def require_batch_order(order,canonical):
+    """Validate one frozen permutation repeated twice without touching global RNG."""
+    need(type(order)is dict and order==train.seal({k:v for k,v in order.items()if k!='contract_sha256'})
+        and order.get('schema_version')=='gx1_native_m5_fixed_whole_batch_order_v1'
+        and order.get('canonical_schedule_sha256')==canonical['contract_sha256']
+        and order.get('private_seed')==20261130 and order.get('authorized_passes')==2,'CAMPAIGN_BATCH_ORDER_CONTRACT')
+    ids=order.get('logical_original_batch_ids');n=canonical['batches_per_pass']
+    need(n==3694 and canonical['rows']==354550 and type(ids)is list and len(ids)==2*n
+        and all(type(i)is int for i in ids)and sorted(ids[:n])==list(range(n))and ids[:n]==ids[n:],'CAMPAIGN_BATCH_ORDER_BIJECTION_REPEAT')
+    expected=np.random.Generator(np.random.PCG64(20261130)).permutation(n).tolist()
+    need(ids[:n]==expected,'CAMPAIGN_BATCH_ORDER_EXACT_PRIVATE_SEED')
+    return order
+
+
+def batch_order_engine_source_bridge(before):
+    """Strip only the opt-in insertions and restore the qualified source bytes."""
+    import hashlib,re
+    need(ref(before['path'])==before,'CAMPAIGN_BATCH_ORDER_AUTHENTIC_ENGINE_BEFORE')
+    raw=Path(__file__).read_bytes()
+    pattern=rb'(?m)^([ \t]*)# BEGIN GX1 BATCH ORDER OPT IN 20261130\n.*?^\1# END GX1 BATCH ORDER OPT IN 20261130\n'
+    restored,n=re.subn(pattern,b'',raw,flags=re.S)
+    need(n==6,'CAMPAIGN_BATCH_ORDER_EXACT_INSERTED_BLOCKS')
+    replacements=[('def operation_limits(plan):', 'def operation_limits(plan,*,validation_archive_count=0):'), ('def validate_step_prefix(checkpoint,canonical):', 'def validate_step_prefix(checkpoint,canonical,*,batch_order=None):'), ('index=j%3694;expected=', "index=j%3694 if batch_order is None else batch_order['logical_original_batch_ids'][j];expected="), ('binding_validator=None,checkpoint_event=None):', 'binding_validator=None,checkpoint_event=None,batch_order=None,validation_evaluator=None,validation_archive_count=0):'), ("plan['campaign_contract']==CONTRACT and", "plan['campaign_contract']==(CONTRACT if batch_order is None else{**CONTRACT,'shuffle':True}) and"), ("need(plan['limits']==operation_limits(plan),'CAMPAIGN_EXACT_OPERATION_BUDGET')", "need(plan['limits']==operation_limits(plan,validation_archive_count=validation_archive_count),'CAMPAIGN_EXACT_OPERATION_BUDGET')"), ('validate_step_prefix(cp,canonical)', 'validate_step_prefix(cp,canonical,batch_order=batch_order)'), ('full_batch_indices=list(range(3694))*30,canonical_schedule=canonical,', "full_batch_indices=list(range(3694))*30 if batch_order is None else batch_order['logical_original_batch_ids'],canonical_schedule=canonical,")]
+    for old,new in replacements:
+        old=old.encode();new=new.encode();need(restored.count(new)==1,'CAMPAIGN_BATCH_ORDER_EXACT_SIGNATURE_FRAGMENT')
+        restored=restored.replace(new,old,1)
+    need(restored==Path(before['path']).read_bytes(),'CAMPAIGN_BATCH_ORDER_ENGINE_REVERSE_BYTE_EXACT')
+    return {'before_sha256':before['sha256'],'after_sha256':hashlib.sha256(raw).hexdigest(),
+        'inserted_blocks':n,'default_legacy_engine_reverse_byte_exact':True,'model_step_loss_optimizer_and_original_validation_unchanged':True}
+# END GX1 BATCH ORDER OPT IN 20261130

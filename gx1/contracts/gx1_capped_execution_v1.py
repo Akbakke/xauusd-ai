@@ -7338,3 +7338,179 @@ def require_native_ta_accuracy_bias_evaluation_execution(*, plan_sha256):
         'evaluation_authority_granted': not preflight, 'training_authority_granted': False,
         'optimizer_authority_granted': False, 'main_fit_authority_granted': False}
 # END GX1 ACCURACY BIAS EVALUATION GUARDS 20261130 001
+
+# BEGIN GX1 BATCH ORDER GUARDS 20261130 001
+_BATCH_ORDER_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/SOURCE_DESIGN.json', 'sha256': 'bb696d93b93beeb300e4d339591551a7daa9627afc39c507fdb8383d98f047f4'}
+_BATCH_ORDER_PREFIX = 'GX1_NATIVE_TA_BATCH_ORDER'
+_BATCH_ORDER_PATH_FLAG = '--batch-order-plan-json'
+_BATCH_ORDER_SHA_FLAG = '--batch-order-plan-sha256'
+_BATCH_ORDER_EXPERIMENT = 'NATIVE_V3_M5_TECHNICAL_ONLY_BATCH_ORDER_TWO_PASS_20261130_001'
+_BATCH_ORDER_SHELL_ADDITIONS = (('NATIVE_TA_ACCURACY_BIAS_EVALUATION=false\n', '# BEGIN GX1 BATCH ORDER STATE 20261130 001\nNATIVE_TA_BATCH_ORDER=false\nNATIVE_TA_BATCH_ORDER_PLAN_JSON=\nNATIVE_TA_BATCH_ORDER_PLAN_SHA256=\nNATIVE_TA_BATCH_ORDER_ROLE=\n# END GX1 BATCH ORDER STATE 20261130 001\n'), ('# BEGIN GX1 ACCURACY BIAS EVALUATION ROUTE 20261130 001\n', '# BEGIN GX1 BATCH ORDER ROUTE 20261130 001\nmatches_bound_native_ta_batch_order() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_batch_order_campaign_v1 \\\n    && "$4" == --batch-order-plan-json && "$6" == --batch-order-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local run_id="${5##*/}"\n  run_id="${run_id%.json}"\n  case "$run_id" in\n    NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_reference ;;\n    NATIVE_TA_BATCH_ORDER_QUAL_INTERRUPTED_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_interrupted ;;\n    NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_cold ;;\n    *)\n      [[ "$run_id" =~ ^NATIVE_TA_BATCH_ORDER_(EPOCH|RESUME)_20261130_[0-9]{3}$ ]] || return 1\n      case "${BASH_REMATCH[1]}" in EPOCH) NATIVE_TA_BATCH_ORDER_ROLE=epoch ;; RESUME) NATIVE_TA_BATCH_ORDER_ROLE=resume ;; esac ;;\n  esac\n  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"\n  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_ta_batch_order() {\n  matches_bound_native_ta_batch_order "$@" || { echo \'FATAL: exact batch order CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: batch order requires canonical trainer containment\' >&2; exit 75;\n  }\n  local run_id="${5##*/}"\n  local output="/home/andre2/GX1_RUNS/${run_id%.json}"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: batch order requires fresh canonical output\' >&2; exit 75;\n  }\n  NATIVE_TA_BATCH_ORDER=true\n  NATIVE_TA_BATCH_ORDER_PLAN_JSON="$5"\n  NATIVE_TA_BATCH_ORDER_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=12000\n  TRAINER_MODEL_MAX_WALL_SECONDS=11970\n  if [[ "$NATIVE_TA_BATCH_ORDER_ROLE" == qualification_* ]]; then\n    TRAINER_MAX_WALL_SECONDS=1800\n    TRAINER_MODEL_MAX_WALL_SECONDS=1770\n  fi\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 BATCH ORDER ROUTE 20261130 001\n\n'), ('# BEGIN GX1 ACCURACY BIAS EVALUATION DISPATCH 20261130 001\n', '# BEGIN GX1 BATCH ORDER DISPATCH 20261130 001\n  local batch_order_arg\n  for batch_order_arg in "$@"; do\n    case "$batch_order_arg" in\n      --batch-order-plan-json|--batch-order-plan-json=*|--batch-order-plan-sha256|--batch-order-plan-sha256=*) configure_native_ta_batch_order "$@"; return ;;\n    esac\n  done\n# END GX1 BATCH ORDER DISPATCH 20261130 001\n'), ('  --setenv=GX1_NATIVE_TA_ACCURACY_BIAS_EVALUATION="$NATIVE_TA_ACCURACY_BIAS_EVALUATION" \\\n', '  --setenv=GX1_NATIVE_TA_BATCH_ORDER="$NATIVE_TA_BATCH_ORDER" \\\n  --setenv=GX1_NATIVE_TA_BATCH_ORDER_PLAN_JSON="$NATIVE_TA_BATCH_ORDER_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_TA_BATCH_ORDER_PLAN_SHA256="$NATIVE_TA_BATCH_ORDER_PLAN_SHA256" \\\n  --setenv=GX1_NATIVE_TA_BATCH_ORDER_ROLE="$NATIVE_TA_BATCH_ORDER_ROLE" \\\n'))
+
+
+def native_ta_batch_order_guard_source_bridge(expected_before):
+    """Restore both captured owners exactly; the former scorer stays historical."""
+    import hashlib
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    design = _native_v3_development_read(_BATCH_ORDER_DESIGN['path'], _BATCH_ORDER_DESIGN['sha256'])
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    require(type(expected_before) is dict and set(expected_before) == set(names), 'BATCH_ORDER_EXACT_BEFORE_INVENTORY')
+    before = {}; current = {}; owners = {}
+    for name in names:
+        b = design['before_source'][name]; expected = expected_before[name]
+        digest = expected.get('sha256') if type(expected) is dict else expected
+        path = Path(b['path'])
+        require(path == Path(_BATCH_ORDER_DESIGN['path']).parent / 'SOURCE_BEFORE' / name
+            and path.is_file() and not path.is_symlink() and path.resolve() == path
+            and b['sha256'] == digest, 'BATCH_ORDER_AUTHENTIC_BEFORE')
+        raw = path.read_bytes(); require(hashlib.sha256(raw).hexdigest() == digest, 'BATCH_ORDER_BEFORE_SHA')
+        before[name] = raw.decode(); current[name] = (repo / name).read_text()
+        owners[name] = {'before_sha256': digest, 'after_sha256': hashlib.sha256(current[name].encode()).hexdigest()}
+    projection = dict(current); name = names[0]
+    begin = '\n# BEGIN GX1 BATCH ORDER GUARDS 20261130 001\n'
+    end = '# END GX1 BATCH ORDER GUARDS 20261130 001\n'
+    value = projection[name]
+    require(value.count(begin) == 1 and value.endswith(end), 'BATCH_ORDER_EXACT_GUARD_APPEND')
+    projection[name] = value[:value.index(begin)]
+    name = names[1]; value = projection[name]
+    for anchor, fragment in _BATCH_ORDER_SHELL_ADDITIONS:
+        require(value.count(fragment) == value.count(fragment + anchor) == 1, 'BATCH_ORDER_EXACT_SHELL_FRAGMENT')
+        value = value.replace(fragment + anchor, anchor, 1)
+    projection[name] = value
+    require(projection == before, 'BATCH_ORDER_PREDECESSOR_GUARDS_BYTE_EXACT')
+    return {'source_design': _BATCH_ORDER_DESIGN, 'owners': owners, 'old_guard_routes_preserved': True,
+        'new_route_requires_exact_two_pass_admission': True, 'shell_fragments': 4}
+
+
+def _native_ta_batch_order_identity(repo, path):
+    require = _native_v3_development_require
+    require(type(path) is str, 'BATCH_ORDER_TYPED_PATH')
+    p = Path(path); name = p.stem
+    qualified = {'NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001': 'qualification_reference',
+        'NATIVE_TA_BATCH_ORDER_QUAL_INTERRUPTED_20261130_001': 'qualification_interrupted',
+        'NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_001': 'qualification_cold'}
+    role = qualified.get(name)
+    if role is None:
+        matched = re.fullmatch('NATIVE_TA_BATCH_ORDER_(EPOCH|RESUME)_20261130_[0-9]{3}', name)
+        require(matched is not None, 'BATCH_ORDER_FIXED_ROLE_IDENTITY')
+        role = matched.group(1).lower()
+    require(p == repo / 'configs/research' / (name + '.json'), 'BATCH_ORDER_CANONICAL_PLAN_PATH')
+    return name, role
+
+
+def _native_ta_batch_order_execution(role):
+    return (_native_v3_development_execution('warm') if role.startswith('qualification_')
+        else _native_v3_m5_technical_only_full_train_execution())
+
+
+def _native_ta_batch_order_bounds(plan, role):
+    require = _native_v3_development_require
+    campaign = plan.get('campaign')
+    require(type(plan.get('authorized_passes')) is int and plan['authorized_passes'] == 2
+        and type(plan.get('authorized_optimizer_updates')) is int and plan['authorized_optimizer_updates'] == 7388
+        and type(campaign) is dict and campaign.get('campaign_id') == _BATCH_ORDER_EXPERIMENT
+        and type(campaign.get('max_epochs')) is int and campaign['max_epochs'] == 30
+        and type(campaign.get('batches_per_epoch')) is int and campaign['batches_per_epoch'] == 3694
+        and type(campaign.get('TRAIN_rows')) is int and campaign['TRAIN_rows'] == 354550
+        and campaign.get('TEST_read_allowed') is False, 'BATCH_ORDER_TWO_PASSES_AND_TEST_SEAL')
+    stopping = campaign.get('early_stopping')
+    require(type(stopping) is dict and stopping.get('metric') == 'development_VAL_M5_certified_side_mean_BCE'
+        and stopping.get('mode') == 'min' and type(stopping.get('patience')) is int and stopping['patience'] == 3
+        and type(stopping.get('min_delta')) in (int, float) and stopping['min_delta'] == 0.0001,
+        'BATCH_ORDER_UNCHANGED_EARLY_STOP')
+    val = campaign.get('development_VAL')
+    require(type(val) is dict and val.get('start_inclusive') == '2026-01-01'
+        and val.get('end_exclusive') == '2026-07-01' and type(val.get('rows')) is int and val['rows'] == 34934,
+        'BATCH_ORDER_EXACT_DEVELOPMENT_VAL')
+    manifest = val.get('manifest')
+    require(type(manifest) is dict and set(manifest) == {'path', 'sha256'}
+        and type(manifest['path']) is str and Path(manifest['path']).is_absolute()
+        and '..' not in Path(manifest['path']).parts and type(manifest['sha256']) is str
+        and re.fullmatch('[0-9a-f]{64}', manifest['sha256']) is not None, 'BATCH_ORDER_TYPED_VAL_MANIFEST')
+    start, end, phase = plan.get('starting_cursor'), plan.get('ending_cursor'), plan.get('resume_phase')
+    require(type(start) is int and type(end) is int and 0 <= start <= end <= 7388, 'BATCH_ORDER_EXACT_GLOBAL_BOUND')
+    qualified = role.startswith('qualification_')
+    require(plan.get('qualification_only') is qualified, 'BATCH_ORDER_QUALIFICATION_IDENTITY')
+    if qualified:
+        expected = {'qualification_reference': (0, 2, 'BASELINE_VAL_PENDING'),
+            'qualification_interrupted': (0, 1, 'TRAIN'), 'qualification_cold': (1, 2, 'TRAIN')}[role]
+        require((start, end, phase) == expected, 'BATCH_ORDER_EXACT_QUALIFICATION_PREFIX')
+    elif role == 'epoch':
+        require((start, end, phase) == (0, 3694, 'BASELINE_VAL_PENDING'), 'BATCH_ORDER_FRESH_FIRST_PASS_ONLY')
+    elif phase == 'EPOCH_COMPLETE':
+        require(start > 0 and start % 3694 == 0 and end == start + 3694, 'BATCH_ORDER_EXACT_NEXT_PASS')
+    elif phase == 'TRAIN':
+        require(start < end and end == ((start // 3694) + 1) * 3694 and end - start <= 3694,
+            'BATCH_ORDER_EXACT_TRAIN_SUFFIX')
+    else:
+        require(phase == 'VAL_PENDING' and start == end and end > 0 and end % 3694 == 0,
+            'BATCH_ORDER_AUTHENTIC_VAL_PENDING_ONLY')
+    updates = end - start
+    scoring = (1 if role == 'qualification_reference' else 0) if qualified else (274 if role == 'epoch' else 137)
+    counters = {'model_constructions': 1, 'optimizer_constructions': 1, 'optimizer_steps': updates,
+        'backward_calls': updates, 'model_forwards': updates + scoring, 'backbone_forwards': updates + scoring,
+        'readout_forwards': updates + scoring, 'scoring_forwards': scoring,
+        'checkpoint_loads': int(role not in ('epoch', 'qualification_reference')),
+        'model_restores': int(role not in ('epoch', 'qualification_reference')),
+        'TEST_rows': 0, 'GC_rows': 0, 'M1_rows': 0, 'normalization_fits': 0, 'prior_fits': 0}
+    limits = plan.get('limits')
+    require(type(limits) is dict and all(type(limits.get(k)) is int and limits[k] == v for k, v in counters.items()),
+        'BATCH_ORDER_EXACT_OPERATION_COUNTS')
+    return {'starting_cursor': start, 'ending_cursor': end, 'optimizer_updates': updates,
+        'resume_phase': phase, 'development_VAL_manifest': manifest}
+
+
+def _native_ta_batch_order_environment(plan_sha256, bound, role):
+    require = _native_v3_development_require
+    prefix = _BATCH_ORDER_PREFIX; execution = _native_ta_batch_order_execution(role)
+    expected = {prefix: 'true', prefix + '_PLAN_JSON': bound['plan']['path'], prefix + '_PLAN_SHA256': plan_sha256,
+        prefix + '_ROLE': role, 'GX1_POWER_BENCHMARK_SCOPE_JSON': '', 'GX1_POWER_BENCHMARK_SCOPE_SHA256': ''}
+    fields = {'MAX_WALL_SECONDS': execution['outer_seconds'], 'MODEL_MAX_WALL_SECONDS': execution['internal_seconds'],
+        'ATTENDED_STAGE_REQUIRED': 'false', 'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288,
+        'GPU_MONITOR_INTERVAL_SECONDS': 1, 'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    expected.update({'GX1_TRAINER_' + k: str(v) for k, v in fields.items()})
+    require(all(not key.startswith(prefix) or key in expected for key in os.environ), 'BATCH_ORDER_UNKNOWN_ENV')
+    require(all(value in ('', 'false') for key, value in os.environ.items()
+        if key.startswith('GX1_NATIVE_') and not key.startswith(prefix)), 'BATCH_ORDER_MIXED_NATIVE_ENV')
+    require(all(os.environ.get(key) == value for key, value in expected.items()), 'BATCH_ORDER_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_native_ta_batch_order_execution(*, plan_sha256):
+    from gx1.audit import native_future_state_batch_order_campaign_v1 as owner
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'BATCH_ORDER_TYPED_SHA')
+    preflight = sys.argv[-1:] == ['--preflight']
+    require(len(sys.argv) == (6 if preflight else 5), 'BATCH_ORDER_EXACT_ARGV')
+    path = sys.argv[2]; name, role = _native_ta_batch_order_identity(repo, path)
+    argv = [_BATCH_ORDER_PATH_FLAG, path, _BATCH_ORDER_SHA_FLAG, plan_sha256] + (['--preflight'] if preflight else [])
+    require(Path.cwd().resolve() == repo and Path(sys.executable).absolute() == repo / '.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo / 'gx1/audit/native_future_state_batch_order_campaign_v1.py'
+        and sys.argv[1:] == argv, 'BATCH_ORDER_EXACT_ARGV')
+    bound = owner.inspect(plan_path=path, plan_sha256=plan_sha256, admitted=not preflight)
+    root = str(Path('/home/andre2/GX1_RUNS') / name)
+    require(type(bound) is dict and bound.get('role') == role and bound.get('preflight') is preflight
+        and bound.get('plan') == {'path': path, 'sha256': plan_sha256}
+        and bound.get('output_root') == root, 'BATCH_ORDER_METADATA_BINDING')
+    plan = bound['plan_value']
+    require(type(plan) is dict and plan.get('run_id') == name and plan.get('role') == role
+        and plan.get('source_design') == _BATCH_ORDER_DESIGN and plan.get('input_scope') == 'native_XAU_technical_only'
+        and plan.get('output_root') == root and plan.get('execution') == _native_ta_batch_order_execution(role),
+        'BATCH_ORDER_EXACT_PLAN_IDENTITY')
+    design = _native_v3_development_read(_BATCH_ORDER_DESIGN['path'], _BATCH_ORDER_DESIGN['sha256'])
+    require(type(design.get('GPU_power_target_W')) is int and design['GPU_power_target_W'] == 200
+        and design.get('experiment_id') == _BATCH_ORDER_EXPERIMENT, 'BATCH_ORDER_FIXED_SOURCE_DESIGN')
+    limits = _native_ta_batch_order_bounds(plan, role)
+    resource = _native_ta_batch_order_environment(plan_sha256, bound, role)
+    power = _native_ta_accuracy_bias_evaluation_power_proof(bound)
+    production = role in ('epoch', 'resume')
+    return {**resource, **limits, 'plan': bound['plan'], 'output_root': root, 'role': role, 'preflight': preflight,
+        'kind': 'native_ta_batch_order', 'metadata_owner_verified_before_NN': True, 'power_proof': power,
+        'training_authority_granted': not preflight, 'optimizer_authority_granted': not preflight and limits['optimizer_updates'] > 0,
+        'main_fit_authority_granted': not preflight and production and limits['optimizer_updates'] > 0,
+        'development_VAL_authority_granted': not preflight and production}
+# END GX1 BATCH ORDER GUARDS 20261130 001

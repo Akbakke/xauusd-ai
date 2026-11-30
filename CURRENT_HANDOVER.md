@@ -1,46 +1,61 @@
 # CURRENT HANDOVER — GX1, 30.11.2026
 
-## Aktivt nytt mål: bedre accuracy og mindre skjevhet
+## Aktivt mål: bedre accuracy og mindre UP-/ACTIVE-skjevhet
 
-Brukeren bestilte30.11 et nytt mål for bedre prognosekvalitet og mindre
-UP-/ACTIVE-skjevhet på M5/M15/H1/H4/D1. Målet er opprettet og aktivt.
-Ingen ny fit er startet. Alle seks globale flagg erfalse; terminalkampanjen
-nedenfor beholdes avsluttet. Aktiv policy-stage er
-`native_ta_accuracy_bias_preparation_20261130_001`.
+Brukerens nye mål30.11 er aktivt. Første ekte checkpointmåling er fullført,
+CLOSED_CONSUMED_COMPLETE og fysisk FINAL-verifisert på separat Mac. Ingen
+modellprosess er aktiv; alle seks globale treningsflagg er false. Den gamle
+30-epokerskampanjen nedenfor er fortsatt terminal og skal aldri relanseres.
+Aktiv stage: `native_ta_batch_order_preparation_20261130_001`.
 
-Første avgrensede arbeid er lesende diagnose av ekteTRAIN-priorer, objektiv,
-gradienter og batchrekkefølge, samt kvalifisering av én ny score-onlyplan:
-BEST2 på hele354550TRAIN-rader2021–2025, og samme34934utviklings-VAL-rader
-for opprinneligBEST2/epoke4/epoke5.1796forwards, null optimizersteg/backwards,
-null nye targets/normalisering/priorer, ingen TEST. Den må binde originale
-checkpoints/full10/eksakt kilde og ha egen engangsadmisjon før kjøring.
-AUC, balansertaccuracy, klassevisrecall, log-tap, Brier og kalibrering skal
-skille rangering fra terskel og ekte klasseskift. Ingen klassekvoter eller
-ukjent→FLAT. En eventuell ny fit krever først en falsifiserbar minste endring
-og separat kvalifisering; den terminale kampanjen relanseres aldri.
-Design/bevis samles i
+Scorer001 evaluerte opprinnelig BEST2 på alle354550 TRAIN-rader2021–2025,
+og opprinnelig BEST2/4/5 på identiske34934 utviklings-VAL-rader Jan–Jun2026.
+1796 ekte forwards, tre full10-restores, fire parvise arkiver, null optimizer-
+steg/backwards/TEST. Alle seks bookends og original checkpoint-immutabilitet
+bestod; firewall0. Målingen tok1393.647s. GPU topp62C/minne70C/draw189.63W,
+200W-limit; ingen stopp. FINAL er registrert i policy. Ingen ny fit er startet.
+88 unike fokuserte CPUtester og ekte seks-API metadataprobe bestod før kjøring.
+En første ikke-konsumerende maskinvarepreflight fikk2s telemetritimeout uten
+Pythonbarn/ROOT/CLAIM/admisjon. Originale logger er bevart. Friske signerte
+svar og ny preflight bestod; ingen tjeneste-/PCrestart eller vaktendring.
+
+Nå faktisk målt for valgt BEST2: M5 VAL accuracy54.0920%, balansert53.9421%,
+AUC.554388, Brier.247510 mot frossenTRAIN-prior.249755. Activity-AUC.742205
+selv om fast.5-terskel sier100%ACTIVE; dette er egne binære oppgaver, ikke
+samlet markeds-/handelsaccuracy. H4/D1 side er svake også på frosset TRAIN:
+AUC.49825/.50752 og Brier.26782/.25756 mot prior.24715/.24798. MeanpUP er
+12.80/9.47 prosentpoeng over faktisk TRAIN-prevalens. Dette er ikke bare
+VAL-skift. Online TRAIN-tall var skiftende vekter, ikke endelig modell.
+
+Neste vedtatte, avgrensede hypotese er bare batchrekkefølge: to fulle passer
+fra samme genuine fabrikk-INITIAL, samme tap/AdamW/B96 og alle femTF, med en
+forhåndsbestemt etikettuavhengig permutasjon av hele3694 batcher, gjentatt
+som samme P||P i begge pass; privat PCG64-frø20261130.
+Bevar radrekkefølge inne i batch/vinduer og den ekte22-radersbatchen. Sammenlign
+7388 updates med opprinnelig BEST2, samme masker/VAL og accuracy/balansert
+accuracy/klassevis recall/AUC/Brier/log-tap/meanbias. Årsak og forbedring er
+ennå ubevist. Ingen klassekvoter, VAL-tilpasset terskel eller ny fitadmisjon.
+Gjenbruk eksisterende steg/full10/INITIAL og kvalifiser minste plan/kildeendring.
+Design og autentiske før-snapshots ligger i
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001`;
+SOURCE_DESIGN SHA bb696d93b93beeb300e4d339591551a7daa9627afc39c507fdb8383d98f047f4.
+Genuin REF2/INT1/COLD1-kvalifisering er fire tekniske updates, aldri MAIN-vekter.
+Ny kilde er fryst med172 eiere og118 fokuserte CPUtester PASS. Seks-API
+aktuell metadataprobe på ekte REF-planbygger bestod, null CUDA/Module/NPZ/PT/
+modell/optimizer-konstruksjon; ingen plan/ROOT/CLAIM/admisjon ble skrevet.
+SOURCE_QUALIFICATION SHA4e868a8e68b6864f02bd3ab78aebc3047f82317a2c21606250918619f38662ca;
+FINAL_METADATA_PROOF SHA7e175ae191940b25c845a56cacc3e7cdf0292a4239a1c8b927f0310dab638b85.
+Ekte fire-stegs kvalifisering er fortsatt PENDING, ikke et ferdig PASS.
+COMPARISON_SPEC SHA4c1469d4b74d42da521de3304a549f079d6d21b65481da349ff99a1665131e11
+er fryst før NN: bedre side-makro accuracy/balansert/AUC/Brier og mindre
+meanbias, behold M5 og aktivitetskvalitet; kalibrering alene fullfører ikke målet.
+
+Design, kvitteringer, diagnose og originale feillogger:
 `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001`.
-Root eier policy/launch; avgrensede agenter undersøker diagnose og score-onlyrute.
-
-
-Måleruten er nå kildekvalifisert:169eiere,88unike fokuserte CPUtester PASS
-(14metrics+28nyeste livssyklus+46uendrede vakter;26eldre overlapp teller ikke).
-SOURCE_QUALIFICATION.json SHA8f958dfc032b497644ee5282fe0b8caf9af9828567e2567863d37d24ebaf354f;
-FINAL_METADATA_PROOF.json SHAc1845b60d8e848e4e6866adf95ac3b133e6ebcd1e4a3b4d17ec30b4b78eb4f44.
-Ekte fullmetadatabygger validerte alle tre opprinnelige checkpoints/produsenter/
-fysiske FINAL med seks forbudte API-er fanget:nullCUDA/Module/NPZ/PT/modell/
-optimizer-konstruksjon. Ingen plan/ROOT/CLAIM/admisjon ble skapt av beviset.
-Bare nye score-onlyeiere og en eksakt egen vaktrute er lagt til. De to gamle
-vaktfilene kan reverseres byteeksakt til Q5; numerisk modell/treningskode,
-terminalkampanje og opprinnelige kvitteringer er uendret. Egen ny admisjon
-kreves fortsatt. Aktuelt effekttarget200W må bekreftes både signert og medNVML;
-250W-nødstopp og alle gamle varme-/minne-/tidsgrenser beholdes.
-
-Diagnosen fant ekte positiveTRAIN-priorer og M5-prioriterttap, ingen påvist
-frakoblet gren eller maskeringsfeil. D1s238858TRAIN-siderader deler875targets;
-målingen er radvektet, ikke uavhengige markedsutfall eller likt vektede targets.
-Kronologisk hale er merUP-tung; rekkefølgeeffekt er en testbar hypotese, ingen
-bevist årsak. FullTRAIN og identisk utviklingsVAL scores før valg av én endring.
+Faktiske parvise resultater/score:
+`/home/andre2/GX1_RUNS/NATIVE_TA_ACCURACY_BIAS_EVALUATION_20261130_001`.
+`FIXED_CHECKPOINT_DIAGNOSIS.json` og eksakte refs eies av policy. Ingen løfte
+om bedre læring, senere generalisering eller økonomisk edge følger av PASS.
 
 ## Seneste status: kampanjen avsluttet med EARLY_STOP
 
@@ -64,7 +79,8 @@ Dette er Jan–Jun2026utviklingsVAL, ikkehandelsaccuracy ellerbekreftetedge.
 BEST erfortsattepoke2, BCE.6881483640838206. Ep4varrawlavere(.6880763886),
 menforbedretikkevalgtBESTmedmin_delta.0001 ogoppdaterte derforikkeBEST.
 Epoke3/4/5 gaingenkvalifisertforbedring→bad3→EARLY_STOP, sombestilt.
-BESTs historiskeaccuracy bleikkelagret; ep5accuracy tilordnesaldriBEST2.
+BESTs historiskeaccuracy ble ikke lagret i kampanjen. Ny, autentisk score-only
+måling ovenfor gir nå BEST2s egne tall; ep5accuracy tilordnes aldri BEST2.
 BESTlastesikke tilbakeunderfit; originalBEST-/LAST-vekterogallekvitteringerbeholdes.
 
 TerminalLAST:012/EPOCH005_COMPLETE_CAMPAIGN.json SHA
