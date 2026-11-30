@@ -43,10 +43,21 @@ optimizer-konstruksjon og ingen plan/ROOT/CLAIM/admisjon publisert.
 E2 SOURCE_QUALIFICATION SHA
 faa6112c84f1a903e69f955a4ccf538c74f548035e4b8dfaee176d25c3566e4f.
 
-Neste er genuine REF2/INT1/COLD1 med nye kvalifiserings-IDer002, fire tekniske
-updates og fysisk SOURCE/FINAL for hver; kvalifiseringsvekter er aldri MAIN-
-initialisering. Faktisk all10-paritet må bestå før eksakt MAIN-admisjon.
-Gjenbruk eksisterende heleTRAIN-INITIAL; ingen ny fullINITIAL-TRAIN-sweep.
+Genuine002 REF2/INT1/COLD1 er nå faktisk PASS: fire optimizerupdates,
+tre nye modeller/to restores, kontrollert egenpidfd-SIGTERM ved C1. Alle ti
+REF-C2/COLD-C2-delbevis er bit-identiske, inkl modell/optimizer/RNG/trace/
+posisjon/scores. Faktisk fysisk batch1176→359 er bundet til source-/issueSHA.
+Alle tre SOURCE/FINAL er fysisk verifisert på separat Mac og registrert.
+QA SHAa2ad137b1066a32f847028f4de1c5ea4f7ce88f0b415ff63c1572e9ddb95da41.
+Ingen hardreset påstås kvalifisert; tidligere crossboot-mekanikk gjenbrukes
+kun innen uendret numerisk omfang. Kvalifiseringsvekter brukes aldri i MAIN.
+Aktuell faktisk MAIN-planbygger er også prøvd med seks forbudte API-er fanget:
+null CUDA/Module/NPZ/PT/modell/optimizer, riktig target_contract og3694updates/
+3968forwards i første pass, ingen plan/ROOT/CLAIM/admisjon publisert.
+MAIN_METADATAPROOF SHAe3e1b9581672f60c19a7238d1b3169eaf17df40731e9ccbc4cb1e51c3560de7e.
+Neste er eksakt MAIN-admisjon etter frisk preflight og separat SOURCE-backup;
+fersk fabrikk, to hele passer/7388updates, ikke tredje pass. Gjenbruk original
+heleTRAIN-INITIAL; ingen ny fullINITIAL-TRAIN-sweep. MAIN er ennå ikke startet.
 Første signerte sensorlesning har to ganger gitt2s-timeout før barn/CLAIM;
 originale feil beholdes. Friske svar/genuine preflight kreves fortsatt. Én
 signert lesediagnose før canonicalguard gir ingen autoritet og endrer ingen
