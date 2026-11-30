@@ -8,8 +8,8 @@ from gx1.audit import native_future_state_m5_side_mean_campaign_v1 as previous
 from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as engine
 from gx1.audit import native_future_state_accuracy_bias_evaluation_v1 as evaluation
 core=previous.core;o=previous.o;cold=previous.cold;need=previous.need;read=o.read;ref=o.ref;REPO=previous.REPO
-E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001')
-DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'bb696d93b93beeb300e4d339591551a7daa9627afc39c507fdb8383d98f047f4'}
+E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002')
+DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'15a2246b085d2911cf53c029477eb6796f8ce2e024ea75638198ea1dab9c733c'}
 CAMPAIGN='NATIVE_V3_M5_TECHNICAL_ONLY_BATCH_ORDER_TWO_PASS_20261130_001'
 GLOBAL_FLAGS=previous.GLOBAL_FLAGS
 ROLES=('qualification_reference','qualification_interrupted','qualification_cold','epoch','resume')
@@ -191,7 +191,7 @@ def build_plan(role,runtime,source_qualification_ref,*,run_id,parent_checkpoint=
     d,q=source_qualification(source_qualification_ref);need(role in ROLES,'ORDER_ROLE');production=role in('epoch','resume')
     token={'qualification_reference':'QUAL_REFERENCE','qualification_interrupted':'QUAL_INTERRUPTED','qualification_cold':'QUAL_COLD','epoch':'EPOCH','resume':'RESUME'}[role]
     need(re.fullmatch('NATIVE_TA_BATCH_ORDER_'+token+r'_20261130_[0-9]{3}',run_id)is not None
-        and(production or run_id.endswith('_001')),'ORDER_EXACT_RUN_ID')
+        and(production or run_id==d['qualification']['run_ids'][token]),'ORDER_EXACT_RUN_ID')
     base=read(d['parent_MAIN_plan']);canonical=base['schedule'];order=batch_order(canonical);engine.require_batch_order(order,canonical)
     state=parent=None
     if parent_checkpoint is not None:_,state,parent=require_checkpoint(parent_checkpoint,production=production)
@@ -220,7 +220,7 @@ def build_plan(role,runtime,source_qualification_ref,*,run_id,parent_checkpoint=
     if not production:execution.update(outer_seconds=1800,internal_seconds=1770)
     plan=copy.deepcopy(base);plan.update(schema_version='gx1_native_ta_batch_order_campaign_plan_v1',run_id=run_id,stage=run_id.lower(),role=role,lane='batch_order',
         output_root=str(Path('/home/andre2/GX1_RUNS')/run_id),source_design=DESIGN,source_qualification=source_qualification_ref,source_owners=q['source_owners'],
-        source_commit=runtime['source_commit'],metadata={'runtime':runtime,'trajectory':trajectory},schedule=schedule,canonical_schedule=canonical,
+        source_commit=runtime['source_commit'],metadata={'runtime':runtime,'target_contract':base['metadata']['target_contract'],'trajectory':trajectory},schedule=schedule,canonical_schedule=canonical,
         campaign_id=CAMPAIGN,campaign={'campaign_id':CAMPAIGN,'max_epochs':30,'batches_per_epoch':3694,'TRAIN_rows':354550,'TEST_read_allowed':False,
             'early_stopping':copy.deepcopy(previous.EARLY),'development_VAL':{'start_inclusive':'2026-01-01','end_exclusive':'2026-07-01','rows':34934,'manifest':d['development_VAL_manifest']}},
         authorized_passes=2,authorized_optimizer_updates=7388,batch_order=order,campaign_contract={**engine.CONTRACT,'shuffle':True},

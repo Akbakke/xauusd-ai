@@ -1446,9 +1446,9 @@ matches_bound_native_ta_batch_order() {
   local run_id="${5##*/}"
   run_id="${run_id%.json}"
   case "$run_id" in
-    NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_reference ;;
-    NATIVE_TA_BATCH_ORDER_QUAL_INTERRUPTED_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_interrupted ;;
-    NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_001) NATIVE_TA_BATCH_ORDER_ROLE=qualification_cold ;;
+    NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_002) NATIVE_TA_BATCH_ORDER_ROLE=qualification_reference ;;
+    NATIVE_TA_BATCH_ORDER_QUAL_INTERRUPTED_20261130_002) NATIVE_TA_BATCH_ORDER_ROLE=qualification_interrupted ;;
+    NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_002) NATIVE_TA_BATCH_ORDER_ROLE=qualification_cold ;;
     *)
       [[ "$run_id" =~ ^NATIVE_TA_BATCH_ORDER_(EPOCH|RESUME)_20261130_[0-9]{3}$ ]] || return 1
       case "${BASH_REMATCH[1]}" in EPOCH) NATIVE_TA_BATCH_ORDER_ROLE=epoch ;; RESUME) NATIVE_TA_BATCH_ORDER_ROLE=resume ;; esac ;;

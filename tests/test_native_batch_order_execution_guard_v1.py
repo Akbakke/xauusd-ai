@@ -14,7 +14,7 @@ TOKENS={'epoch':'EPOCH','resume':'RESUME','qualification_reference':'QUAL_REFERE
     'qualification_interrupted':'QUAL_INTERRUPTED','qualification_cold':'QUAL_COLD'}
 
 
-def name(role):return'NATIVE_TA_BATCH_ORDER_'+TOKENS[role]+'_20261130_001'
+def name(role):return'NATIVE_TA_BATCH_ORDER_'+TOKENS[role]+'_20261130_'+('002'if role.startswith('qualification_')else'001')
 
 
 def counters(plan):
@@ -120,7 +120,7 @@ def test_exact_CLI_and_role_binding_required(monkeypatch,bad):
     elif bad=='wrong_module':sys.argv[0]=str(REPO/'gx1/audit/native_future_state_m5_side_mean_campaign_v1.py')
     elif bad=='wrong_hash':sys.argv[4]='b'*64
     elif bad=='role':b['role']='resume'
-    else:sys.argv[2]=str(REPO/'configs/research/NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_002.json')
+    else:sys.argv[2]=str(REPO/'configs/research/NATIVE_TA_BATCH_ORDER_QUAL_COLD_20261130_001.json')
     with pytest.raises(RuntimeError,match='BATCH_ORDER_'):guard.require_native_ta_batch_order_execution(plan_sha256=SHA)
     assert('kernel',)not in events
 

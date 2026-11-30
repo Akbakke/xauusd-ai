@@ -101,7 +101,7 @@ def test_actual_metadata_builds_only_bounded_reference_without_payloads(monkeypa
     d=r.read(r.DESIGN);base=r.read(d['parent_MAIN_plan']);runtime=base['metadata']['runtime'];q={'source_owners':{}}
     monkeypatch.setattr(r,'source_qualification',lambda binding:(d,q))
     monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('payload decode'))
-    p=r.build_plan('qualification_reference',runtime,typed('q'),run_id='NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001')
+    p=r.build_plan('qualification_reference',runtime,typed('q'),run_id='NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_002')
     assert p['starting_cursor']==0 and p['ending_cursor']==2 and p['qualification_only']is True
     assert p['limits']['model_forwards']==3 and p['limits']['optimizer_steps']==2 and p['limits']['checkpoint_writes']==3
     assert p['validation_archive_count']==0 and p['archive_names']==[]and p['authorized_optimizer_updates']==7388
@@ -145,3 +145,48 @@ def test_same_forward_validation_callback_writes_real_paired_archive_and_preserv
         assert pairs['side_logits'].shape==(3,5)and np.array_equal(pairs['side_mask'],known)
     report=json.loads((tmp_path/'BASELINE_PAIRED_METRICS.json').read_text());assert report['metrics']['conditional_side_metrics']['per_TF']['M5']['known_count']==3
 
+
+
+@pytest.fixture
+def actual_reference_metadata(monkeypatch):
+    d=r.read(r.DESIGN);base=r.read(d['parent_MAIN_plan'])
+    monkeypatch.setattr(r,'source_qualification',lambda binding:(d,{'source_owners':{}}))
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('payload decode'))
+    p=r.build_plan('qualification_reference',base['metadata']['runtime'],typed('q'),run_id=d['qualification']['run_ids']['QUAL_REFERENCE'])
+    return p,base
+
+
+def test_actual_core_step_entry_binds_target_from_real_plan_before_any_forward(actual_reference_metadata,monkeypatch):
+    p,base=actual_reference_metadata;calls=[]
+    model=SimpleNamespace(training_objective='M5_side_mean',research_objective=p['model_contract'],train=lambda:calls.append('train'))
+    optimizer=SimpleNamespace(zero_grad=lambda **kw:calls.append('zero_grad'))
+    class ReachedActualForward(Exception):pass
+    def forward(*a,**kw):
+        calls.append('forward_boundary')
+        assert p['metadata']['target_contract']==base['metadata']['target_contract']==p['physical_metadata']['target_contract']
+        raise ReachedActualForward
+    monkeypatch.setattr(r.core,'future_cuda_forward',forward)
+    with pytest.raises(ReachedActualForward):r.core.future_cuda_step(model,optimizer,{'features':{},'truth':{}},p,{},0)
+    assert calls==['zero_grad','train','forward_boundary']
+    # Exact failed001 shape must fail before even zero_grad/forward, never pass via mocks.
+    bad=copy.deepcopy(p);del bad['metadata']['target_contract'];calls.clear()
+    with pytest.raises(KeyError,match='target_contract'):r.core.future_cuda_step(model,optimizer,{'features':{},'truth':{}},bad,{},0)
+    assert calls==[]
+
+
+def test_actual_step_observer_entry_receives_target_from_real_plan(actual_reference_metadata,cpu_rng,monkeypatch):
+    from gx1.audit import native_future_state_step_observer_v1 as observed
+    p,base=actual_reference_metadata;seen=[]
+    model=SimpleNamespace(training_objective='M5_side_mean',research_objective=p['model_contract'])
+    class ReachedActualMaskOwner(Exception):pass
+    def masks(*a,**kw):
+        seen.append(kw['target_contract']);assert kw['target_contract']==base['metadata']['target_contract'];raise ReachedActualMaskOwner
+    monkeypatch.setattr(observed.objective,'_native_future_state_truth',masks)
+    output={'side_logits':cpu_rng.zeros((2,5),dtype=cpu_rng.float32)}
+    loss={'contract_sha256':p['model_contract']['objective_contract_sha256']}
+    owner=observed.NativeFutureStateStepObserver()
+    with pytest.raises(ReachedActualMaskOwner):owner('forward_loss',model=model,optimizer=None,index=0,output=output,truth={},loss=loss,plan=p)
+    assert seen==[base['metadata']['target_contract']]and owner.reports==[]and owner._pending is None
+    bad=copy.deepcopy(p);del bad['metadata']['target_contract'];seen.clear()
+    with pytest.raises(KeyError,match='target_contract'):observed.NativeFutureStateStepObserver()('forward_loss',model=model,optimizer=None,index=0,output=output,truth={},loss=loss,plan=bad)
+    assert seen==[]

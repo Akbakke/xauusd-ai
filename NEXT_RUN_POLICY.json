@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "BATCH_ORDER_SOURCE_CPU_QUALIFIED_NO_ACTIVE_TRAINING",
+  "status": "BATCH_ORDER_METADATA_REPAIR_SOURCE_QUALIFIED_NO_ACTIVE_MODEL",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -7357,7 +7357,7 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Epoch2 RESULT/TERMINAL all6bookends true; all160 Q3 sourceowners rehashed unchanged at idleaudit. No modelengine/loss/features/recipe change.",
     "source_unchanged_at_result": true,
-    "active_stage": "native_ta_batch_order_preparation_20261130_001",
+    "active_stage": "native_ta_batch_order_preparation_20261130_002",
     "latest_native_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012/RESULT.json",
       "sha256": "4d1c44aed40c7ad58d69f110e995f060d5d7f9d95986c8144877b9d4b4a71e4b"
@@ -7395,7 +7395,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "native_ta_batch_order_preparation_20261130_001",
+    "current_research_id": "native_ta_batch_order_preparation_20261130_002",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Run finite REF2/INT1/COLD1 qualification with physical SOURCE/FINAL and genuine full10 comparison before admitting MAIN; no full INITIAL TRAIN rerun, no third pass.",
+    "next_action": "Run NEW qualification reference002, interrupted002, cold002; preserve each SOURCE/FINAL; compare all10 genuine REF2/COLD2 proofs before MAIN. Never relaunch failed001.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28636,7 +28636,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Campaign002 completed2full epochs and7388 logicaloptimizerupdates; LAST/BESTepoch2 physicallyFINALverified. Prior418actual/256durablepowerstop is historical interruption before these completed epochs.",
-    "current_execution_mode": "batch_order_source_qualified_genuine_cold_qualification_pending",
+    "current_execution_mode": "batch_order_metadata_repair_qualified_genuine002_pending",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -28936,7 +28936,7 @@
         "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_QUALIFICATION.json",
         "sha256": "8f958dfc032b497644ee5282fe0b8caf9af9828567e2567863d37d24ebaf354f"
       },
-      "phase": "FIXED_CHECKPOINT_DIAGNOSED_NEXT_ORDER_ONLY_DESIGN",
+      "phase": "METADATA_REPAIR_NEW_GENUINE_QUALIFICATION_PENDING",
       "baseline_checkpoint": "BEST2_EPOCH2",
       "baseline_M5_accuracy": 0.5409203759531832,
       "baseline_M5_balanced_accuracy": 0.5394209776138372,
@@ -28945,12 +28945,12 @@
         "sha256": "e22ae4890a60921058d8036392a7a6c5dbd8622ef64ffbeb082ce2355eebbe2d"
       },
       "next_experiment_design": {
-        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/SOURCE_DESIGN.json",
-        "sha256": "bb696d93b93beeb300e4d339591551a7daa9627afc39c507fdb8383d98f047f4"
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002/SOURCE_DESIGN.json",
+        "sha256": "15a2246b085d2911cf53c029477eb6796f8ce2e024ea75638198ea1dab9c733c"
       },
       "comparison_spec": {
-        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/COMPARISON_SPEC.json",
-        "sha256": "4c1469d4b74d42da521de3304a549f079d6d21b65481da349ff99a1665131e11"
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002/COMPARISON_SPEC.json",
+        "sha256": "5e8c0914c2cd7338f5e136d03e00be48787c77430f1ead9c7b0957aec1827e97"
       }
     },
     "accuracy_bias_evaluation_acceptance": {
@@ -114344,5 +114344,71 @@
       "sha256": "7e175ae191940b25c845a56cacc3e7cdf0292a4239a1c8b927f0310dab638b85"
     },
     "focused_CPU_cases_passed": 118
+  },
+  "native_ta_batch_order_qual_reference_20261130_001": {
+    "status": "CLOSED_CONSUMED_FAILED_UNQUALIFIED",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001.json",
+      "sha256": "819e5ddcc0b95d6a06cb9011b21f6cb80a18a99a0c9e1352bae07608138c4e30"
+    },
+    "role": "qualification_reference",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/SOURCE_DESIGN.json",
+      "sha256": "bb696d93b93beeb300e4d339591551a7daa9627afc39c507fdb8383d98f047f4"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001_PREFLIGHT.json",
+      "sha256": "01c584e5b0060040fd7ba01b06d5d7521843b5a8a96006f0b8166ea30507add8"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001_SOURCE_BACKUP.json",
+      "sha256": "1ab7a10acfd43ab0e44f00d3b6d450b2de63a01b9a1ff44e59971394095774a7"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001_ACCEPTANCE.json",
+      "sha256": "097feb07dd45fa4964a2e4f8a375670d3c1c9311b5423d26010c15d435ed1fc8"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_001/NATIVE_TA_BATCH_ORDER_QUAL_REFERENCE_20261130_001_FINAL_BACKUP.json",
+      "sha256": "a6bc873e69f3354aebb34668dcae83ad6fa51754042fae3a17c4bba4bb55a142"
+    }
+  },
+  "native_ta_batch_order_preparation_20261130_002": {
+    "status": "METADATA_REPAIR_SOURCE_QUALIFIED_GENUINE002_PENDING",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002/SOURCE_DESIGN.json",
+      "sha256": "15a2246b085d2911cf53c029477eb6796f8ce2e024ea75638198ea1dab9c733c"
+    },
+    "comparison_spec": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002/COMPARISON_SPEC.json",
+      "sha256": "5e8c0914c2cd7338f5e136d03e00be48787c77430f1ead9c7b0957aec1827e97"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "next_action": "Run NEW qualification reference002, interrupted002, cold002; preserve each SOURCE/FINAL; compare all10 genuine REF2/COLD2 proofs before MAIN. Never relaunch failed001.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002/SOURCE_QUALIFICATION.json",
+      "sha256": "faa6112c84f1a903e69f955a4ccf538c74f548035e4b8dfaee176d25c3566e4f"
+    },
+    "actual_metadata_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002/FINAL_METADATA_PROOF.json",
+      "sha256": "e37094ba28d0e51ddbbbe5e0a4b61e6e106222ec5e0e1567bde962baa08b8537"
+    },
+    "fresh_affected_CPU_cases": 88,
+    "reused_unchanged_engine_CPU_cases": 32
   }
 }
