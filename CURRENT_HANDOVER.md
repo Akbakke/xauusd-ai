@@ -1,65 +1,61 @@
 # CURRENT HANDOVER — GX1, 30.11.2026
 
-## Seneste grense: fire epoker og faktiske modellmålinger
+## Seneste status: kampanjen avsluttet med EARLY_STOP
 
-Samme kampanje002 har fullført4epoker/14776logiskeoptimizeroppdateringer.
-011 ble COMPLETE/exit0 med eksakte440resterendeTRAIN+137VAL-forwards,
-34934VAL-rader/22556sertifiserteM5-sider, alle6bookendstrue/firewall0,
-full10 uendret og TESTubrukt. Prosessen er borte; FINAL er fysisk verifisert
-på separat Mac og registrert. LAST er011/EPOCH004_COMPLETE_CAMPAIGN.json;
-eksaktref står i NEXT_RUN_POLICY. Alle seks flagg erfalse ved dette snapshotet.
+Kampanje `NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002` er fullført og
+TERMINAL: EARLY_STOP etter5epoker/18470logiskeoptimizeroppdateringer,
+bad_epochs3. Maks30 var et tak; avtaltpatience3/min_delta.0001 avgjorde stopp.
+Ingen videre trening eller relansering av denne terminale kampanjen.
+Alle seks globale flagg erfalse,012CLOSED_CONSUMED_COMPLETE/rem0/relaunchfalse,
+modellprosessen er borte. RESULT/TERMINAL erCOMPLETE/exit0/errornull,alle6bookends
+true/firewall0. Ingen GPU-/host-/telemetristopp i denne siste kjøringen.
+Epoke5 brukte6705.736s=1t51m46s inklusivefullTRAIN+VAL, før operator/FINAL-overhead.
 
-Første faktiske accuracy fra ordinær Jan–Jun2026 utviklings-VAL:
+011/EPOKE4→012/EPOKE5: M5utviklingsVALBCE.6880763886→.6884049752;
+sideaccuracy53.8837%→53.8083%, motalltidUP51.6537% på22556sertifiserteetiketter.
+Ep5balansertM5accuracy53.3539%, Brier.2476360560. Fire→fem eringenforbedring.
+M5activityforutsierfortsatt100%ACTIVE vedfastterskel; accuracy92.0820%
+matcherklassereferansen/balansert50%. Brier.06968361 viseratsannsynligheter
+måvurderesseparatfraklasseved0.5. HøyereTFharfortsattsterkUP-/ACTIVE-skjevhet.
+Dette er Jan–Jun2026utviklingsVAL, ikkehandelsaccuracy ellerbekreftetedge.
 
-| TF | Side-accuracy | Alltid UP | Predikert UP |
-|---|---:|---:|---:|
-| M5 |53.8837%|51.6537%|61.4870%|
-| M15 |53.5086%|51.9829%|71.8455%|
-| H1 |53.5858%|53.2380%|96.1938%|
-| H4 |53.8089%|53.8979%|96.0032%|
-| D1 |52.0180%|52.0180%|100%|
+BEST erfortsattepoke2, BCE.6881483640838206. Ep4varrawlavere(.6880763886),
+menforbedretikkevalgtBESTmedmin_delta.0001 ogoppdaterte derforikkeBEST.
+Epoke3/4/5 gaingenkvalifisertforbedring→bad3→EARLY_STOP, sombestilt.
+BESTs historiskeaccuracy bleikkelagret; ep5accuracy tilordnesaldriBEST2.
+BESTlastesikke tilbakeunderfit; originalBEST-/LAST-vekterogallekvitteringerbeholdes.
 
-Dette er conditional-side på egne sertifiserte masker, ikke samlettreklasse-
-ellerhandelsaccuracy. M5balansertaccuracy53.5076%, Brier0.2474747. M5activity
-vedfast0.5 velger100%ACTIVE:accuracy92.0820%==alltidACTIVE,balansert50%.
-Dette beviser ingen faktiskFLATklassifisering. Samtidig eraktivitetensBrier
-0.0690399 bedre enn selv beste konstante sannsynlighet på sammeVAL0.0729106;
-ikke konkluder at sannsynlighetene er uteninformasjon fra terskelen alene.
-AUC er ikke målt; TEST/generalisering og økonomiskedge erikke bevist.
-H4/D1 erfortsattsterktUP-skjeve og oppfyllerikke alene målet omnyttigealleTF.
+TerminalLAST:012/EPOCH005_COMPLETE_CAMPAIGN.json SHA
+`b689aaddd6059f85d5d203b7966ce12d41aafc46a0ebda4b215d23ebc63ccddd`.
+ValgtBEST:005/EPOCH002_COMPLETE_CAMPAIGN.json SHA
+`a04129badce0c64be4e9f4d90ebb6c5ee2b0b68d562092db1fe11546a206e78e`.
+012FINALerfysiskverifisertpåseparatMac ogregistrert; eksaktefulle refs står i
+NEXT_RUN_POLICY. IngenPCrestart, fabrikkinitialisering eller nykampanje her.
 
-BCE: baseline0.69265761 →ep1 .68861084 →ep2 .68814836 →ep3 .68818639
-→ep4 .68807639. Ep4errawlavest, men forbedringen.00007198 fraBEST2 erunder
-forhåndsvalgtmin_delta.0001; derforBEST2/bad_epochs2. Detteerikke en portfeil.
-Nesteepoke måslå valgtBEST medavtaltminimum, ellerspatience3 girEARLY_STOP.
-Ingen etterfølgende terskel-/taps-/oppskriftsjustering foråjage nye målinger.
+Rapportering bleutelatt da kampanjeVAL blelaget i017e53c94;det varenrapport-
+mangel, ikkeenbrukerbestiltdeaktivering. Q5s3rapportblokker girpåsamme137VAL-
+forwards alle5TFs conditional-sideUP/DOWN ogkjentactivityACTIVE/FLAT:
+accuracy/confusion/klassefordeling/fastekonstantreferanser/Brier/middelsannsynlighet.
+Egnemasker,fastlogit>=0/tiepositiv,ukjentaldriFLAT. Ikke samlet3klasseaccuracy.
+97faktiskeCPUtesterbestod;Q5binder164eiere. Strippes3blokkeneerheleengine
+byte-identiskmedoriginal4830089d; ONLINE/BCE/earlystop/full10/forwards/trening
+bleikkeforandret. De to ekte VAL-passene4/5 bestodfull10 ogallekildebookends.
 
-Rapportering bleutelatt da kampanje-VAL blelaget i017e53c94;det varingen
-senereav/på-deaktivering. Q5 legger3beskrivenderapportblokker i sammeVAL-pass:
-sideUP/DOWN og separatkjentactivityACTIVE/FLAT,accuracy/confusion/sann+predikert
-klassefordeling/fastklassereferanse/Brier/middelsannsynlighet påalle5TF.
-Ukjent bliraldriFLAT; fastlogit>=0/tiepositiv. IngenekstraNN-forwards.
-Strippesblokker erengine byte-identiskmedoriginal4830089d. BCE/modus/full10/
-tellere/retur/trening/ONLINE erbevart.97faktiskeCPUtesterbestod; Q5binder164eiere.
-Kvalifisering/metadataprobe målte0CUDA/Module/NPZ/PT/modell/optimizer og ingenplan.
+AktuelleQ5-kvalifiseringer heterSOURCE_QUALIFICATION_005/QUALIFICATION_ACCEPTANCE_005/
+CAMPAIGN_CONTRACT_005.json i
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002`.
+Siste status/sammendrag:
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_REPORTING_PREPARATION_20261130_001`:
+CAMPAIGN_EARLY_STOP_STATUS.json og EPOCH005_VALIDATION_BEHAVIOR_SUMMARY.json.
+Samme mappe under separatMac GX1_BACKUP harfysisksikre metadata, originalVAL,
+oppdaterteoverleveringerogektesammendrag. Eldrebytes/projeksjoner/FINAL beholdes.
 
-Q5 SOURCE_QUALIFICATION_005/QUALIFICATION_ACCEPTANCE_005/CAMPAIGN_CONTRACT_005
-ligger i `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002`.
-Nye bevis/CPUtester/projeksjoner/pause/ekteVAL/sammendrag/tolkning ligger i
-`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_REPORTING_PREPARATION_20261130_001`.
-FIRST_REAL_VALIDATION_BEHAVIOR_SUMMARY.json SHA
-`e7ff829269b6e35e5ba9d3a3d134d17b9744d1c42b804a383cb0dcb2c96af249`.
-Samme mappe under separatMac GX1_BACKUP harfull metadataarkiv/manifest/F_FULLFSYNC
-og uavhengigmedlemsreadback. Originale162Q4-sourcebytes erbevart iSOURCE_BEFORE
-og009FINAL; nye raporteringskilder/checkpoints/VAL er i011SOURCE/FINAL.
-010bleavvistførCLAIMpåsignerttelemetritimeout ogpensjonert;aldri relanser010.
-Treetterfølgendeferske2sforespørslerbestod og011sin egen signertepreflightbestod.
-Rawavvisningen erbevart; ingen vakt/timeout bleomgått.
-
-Neste:commit/pushdenneeksakteoppdateringen ogvidereføre LAST14776 gjennomfersk
-plan012ogvanligpreflight/SOURCE/snapshot/admit, samecampaign/max30/patience3.
-BarefaktiskCLAIM/prosess/guard viser livekjøring; ingenkilde/HEAD/policyendring
-underNN. Metadatakonsistens erstatterikke måltprognosekvalitet.
+Neste arbeid erlesendeanalyse avlagrede sannsynligheter/klassebias ogopprinnelige
+TRAIN-/VAL-referanser før eventuellny begrunnetogseparatkvalifisertfit.
+Statusforespørsel eller gammel30-epokersadgang åpnerikketerminalkampanjen.
+Startmedbranch/log og `bash scripts/gx1_handover.sh --check` til/tmp;
+lesdennesisteoverleveringogaktuellepolicyfelt. Rooterintegrator;eksaktterminal/
+prosessoverstyrerprosa. Ingenlive/paper/handel/promotion eråpnet.
 
 ## Andre bevarte grenser
 
