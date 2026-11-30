@@ -337,6 +337,15 @@ Forgjengerrutene `native_future_state_m5_side_mean_full_run_v1`,
 `native_future_state_m5_side_mean_full_resume_v1` beholdes; den aktive kampanjen
 gjenbruker kvalifiserte primitiver.
 
+Den ordinære VAL-rapporten inkluderer beskrivende målinger fra de samme
+foroverpasseringene på alle fem TF: conditional-side UP/DOWN på sertifisert
+side-maske og separat kjent ACTIVE/FLAT på aktivitetsmasken. Accuracy,
+forvekslingsmatrise, klasse-/prediksjonsantall, faste klassereferanser, Brier
+og middel-sannsynlighet rapporteres uten nye forwards. Terskelen er fast
+logit>=0 (positiv ved eksakt0). Ukjent er ekskludert, aldri ommerket til FLAT.
+Dette er ikke samlet treklasse-/handelsaccuracy; AUC inngår ikke. M5 middel-BCE
+styrer fortsatt modellvalg/early stop. Eldre BCE-only-rapporter endres ikke.
+
 29.11-kvalifiseringen publiserte varig checkpoint, fanget kontrollert SIGTERM
 og skrev autentiske RESULT/TERMINAL før lukking og FINAL-backup. Først deretter
 kom fysisk Windows-/WSL-omstart; en ny prosess gjenskapte neste hele MAIN-batch

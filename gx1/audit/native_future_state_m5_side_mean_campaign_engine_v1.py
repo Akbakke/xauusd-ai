@@ -243,6 +243,14 @@ def evaluate_validation(model,context,validation_owner,*,make_checkpoint,cursor,
     """One genuine ordered VAL sweep; no optimizer, RNG or buffer cleanup."""
     import torch
     from gx1.contracts.market_state_ta_integrated_objective_v1 import _native_future_state_truth
+    # BEGIN GX1 CONDITIONAL SIDE VAL METRICS 20261130
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import TIMEFRAMES
+    metric_tasks=(('conditional_side','side_logits','side','side_up','UP','DOWN'),
+        ('activity','activity_logits','activity','activity','ACTIVE','FLAT'))
+    metric_confusion=np.zeros((len(metric_tasks),len(TIMEFRAMES),4),dtype=np.int64)
+    metric_brier_sums=np.zeros((len(metric_tasks),len(TIMEFRAMES)),dtype=np.float64)
+    metric_probability_sums=np.zeros((len(metric_tasks),len(TIMEFRAMES)),dtype=np.float64)
+    # END GX1 CONDITIONAL SIDE VAL METRICS 20261130
     rows=len(context['source_rows']);take_rows=np.arange(rows,dtype=np.int64)
     if qualification_rows is not None:
         need(type(qualification_rows)is int and 0<qualification_rows<=rows,'CAMPAIGN_QUAL_VAL_BOUND')
@@ -266,6 +274,24 @@ def evaluate_validation(model,context,validation_owner,*,make_checkpoint,cursor,
                 loss=torch.nn.functional.binary_cross_entropy_with_logits(logits[:,0],truth,reduction='none')
                 need(bool(torch.isfinite(loss).all()),'CAMPAIGN_VAL_NONFINITE')
                 total+=float(loss[known].double().sum());support+=int(known.sum())
+                # BEGIN GX1 CONDITIONAL SIDE VAL METRICS 20261130
+                # Same forward, fixed thresholds, each task's own known-label mask.
+                for q,(_task,output_key,mask_key,truth_key,_positive,_negative)in enumerate(metric_tasks):
+                    task_logits=output[output_key]
+                    task_known=torch.as_tensor(masks[mask_key],device=task_logits.device)
+                    task_true=torch.as_tensor(packet['truth'][truth_key],device=task_logits.device)
+                    predicted_positive=task_logits>=0
+                    confusion=torch.stack(((task_known&predicted_positive&task_true).sum(dim=0),
+                        (task_known&~predicted_positive&~task_true).sum(dim=0),
+                        (task_known&predicted_positive&~task_true).sum(dim=0),
+                        (task_known&~predicted_positive&task_true).sum(dim=0)),dim=1)
+                    probability=torch.sigmoid(task_logits)
+                    brier=torch.where(task_known,(probability.double()-task_true.double()).square(),0.0).sum(dim=0)
+                    probability_sum=torch.where(task_known,probability.double(),0.0).sum(dim=0)
+                    panel=torch.cat((confusion.double(),brier[:,None],probability_sum[:,None]),dim=1).cpu().numpy()
+                    metric_confusion[q]+=panel[:,:4].astype(np.int64);metric_brier_sums[q]+=panel[:,4];metric_probability_sums[q]+=panel[:,5]
+                    del task_logits,task_known,task_true,predicted_positive,confusion,probability,brier,probability_sum,panel
+                # END GX1 CONDITIONAL SIDE VAL METRICS 20261130
                 checks.append(qualified.cold.initial_owner.forward_state_checks(model,expected,persistent,check_model=j+1==len(batches)))
                 del packet,output,loss,logits,known,truth
         need(support>0,'CAMPAIGN_VAL_ZERO_M5_SIDE_SUPPORT')
@@ -280,6 +306,27 @@ def evaluate_validation(model,context,validation_owner,*,make_checkpoint,cursor,
     report={'metric':total/support,'BCE_sum':total,'certified_M5_side_count':support,'rows':len(take_rows),
         'batches':len(batches),'metric_name':CONTRACT['metric'],'checkpoint_full10_unchanged':True,
         'forward_state_checks':checks,'qualification_only':qualification_rows is not None,'TEST_used':False}
+    # BEGIN GX1 CONDITIONAL SIDE VAL METRICS 20261130
+    for q,(task,_output,_mask,_truth,positive,negative)in enumerate(metric_tasks):
+        per_tf={}
+        for k,tf in enumerate(TIMEFRAMES):
+            tp,tn,fp,fn=(int(v)for v in metric_confusion[q,k]);n=tp+tn+fp+fn
+            true_positive=tp+fn;true_negative=tn+fp
+            per_tf[tf]={'known_count':n,'true_'+positive:true_positive,'true_'+negative:true_negative,
+                'predicted_'+positive:tp+fp,'predicted_'+negative:tn+fn,'TP':tp,'TN':tn,'FP':fp,'FN':fn,
+                'correct_count':tp+tn,'accuracy':(tp+tn)/n if n else None,
+                'always_'+positive+'_accuracy':true_positive/n if n else None,
+                'always_'+negative+'_accuracy':true_negative/n if n else None,
+                'majority_class_fraction':max(true_positive,true_negative)/n if n else None,
+                'mean_probability_'+positive:float(metric_probability_sums[q,k])/n if n else None,
+                'Brier_sum':float(metric_brier_sums[q,k]),'Brier_mean':float(metric_brier_sums[q,k])/n if n else None}
+        report[task+'_metrics']={'schema_version':'gx1_native_m5_campaign_'+task+'_metrics_v1',
+            'population':('same certified side_known mask; unknown side and FLAT excluded'if task=='conditional_side'
+                else'same activity_known mask; unknown activity excluded; negative class is genuinely known FLAT'),
+            'prediction_rule':task+'_logit>=0 means '+positive+'; exact zero ties are '+positive+'; no fitted threshold',
+            'Brier_probability':'sigmoid of actual F32 logits, then F64 squared error and accumulation',
+            'scope':'descriptive development VAL only; BCE selection and early stopping unchanged','per_TF':per_tf}
+    # END GX1 CONDITIONAL SIDE VAL METRICS 20261130
     return {'metric':report['metric'],'report':o.development_publish(root,label+'_VAL.json',report)}
 
 

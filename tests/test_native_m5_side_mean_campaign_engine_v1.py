@@ -222,16 +222,16 @@ def test_real_cpu_val_forward_preserves_modes_rng_buffers_and_optimizer_or_rejec
     from types import SimpleNamespace
     from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
     t=cpu_rng;h=TinyCampaign(t);counts={'model_forwards':0,'scoring_forwards':0,'development_VAL_forward_rows':0}
-    truth={'side_up':np.zeros((3,5),np.bool_)};known=np.zeros((3,5),np.bool_);known[[0,2],0]=True
+    truth={'side_up':np.zeros((3,5),np.bool_),'activity':np.ones((3,5),np.bool_)};known=np.zeros((3,5),np.bool_);known[[0,2],0]=True
     context={'source_rows':np.arange(3),'fold_upper_ns':1782864000000000000,'target_contract':{}}
     owner=SimpleNamespace(packet=lambda ctx,take:{'features':{'x':t.tensor([[1.,.5],[.5,1.],[1.,1.]])[take]},'truth':truth})
-    monkeypatch.setattr(objective,'_native_future_state_truth',lambda *a,**k:{'side':known})
+    monkeypatch.setattr(objective,'_native_future_state_truth',lambda *a,**k:{'side':known,'activity':np.ones((3,5),np.bool_)})
     def forward(model,features):
         counts['model_forwards']+=1;logit=model(features['x']).expand(-1,5)
         if mutation=='RNG':t.rand(1)
         if mutation=='buffer':model.identity.add_(1)
         if mutation=='optimizer':h.optimizer.param_groups[0]['lr']*=2
-        return {'side_logits':logit},None,None
+        return {'side_logits':logit,'activity_logits':logit},None,None
     monkeypatch.setattr(r.core,'future_cuda_forward',forward)
     monkeypatch.setattr(r.o,'development_publish',lambda root,name,value:typed(name))
     before_modes={n:m.training for n,m in h.model.named_modules()}

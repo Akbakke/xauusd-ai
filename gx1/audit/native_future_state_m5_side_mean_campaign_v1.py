@@ -16,6 +16,9 @@ SELF='gx1/audit/native_future_state_m5_side_mean_campaign_v1.py'
 POWER_RECOVERY_WITNESS={'path':'/home/andre2/GX1_RUNS/GX1_NATIVE_TA_POWER_RECOVERY_20261130_001/FAILED_WITNESS.json','sha256':'d11216c50af8435a94d48bd595860897fb39a3b0c7889b52c3f8202a30578276'}
 TELEMETRY_RECOVERY_WITNESS={'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_TELEMETRY_RECOVERY_20261130_001/FAILED_WITNESS.json', 'sha256': '35a304b96568793deaea71da9587df0228966d239fbbb47f7b9f42bd015b5691'}
 
+REPORTING_WITNESS={'path':'/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_REPORTING_PREPARATION_20261130_001/PAUSE_WITNESS.json','sha256':'7745704cb337e62e55073a819e016bccd77fd9ed2a5d3fdcddfb555eb6e468b8'}
+REPORTING_BLOCKS={'path':'/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_REPORTING_PREPARATION_20261130_001/REPORTING_BLOCKS_002.json','sha256':'c0ac4213730505274e68bf413d57de1d6cd342b1b1841049d498f3f50e7d19ee'}
+
 
 def canonical_json(value):
     return (json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n').encode()
@@ -199,6 +202,9 @@ def operational_telemetry_source_bridge():
     import ast
     witness=read(TELEMETRY_RECOVERY_WITNESS);prior=read(witness['source_qualification'])
     names={SELF,'scripts/gx1_native_ta_campaign_ops.py'};owners={}
+    reporting=read(REPORTING_WITNESS);q4=read(reporting['source_qualification']);snapshots=reporting['before_source']
+    for name in names|{'scripts/gx1_guarded_trainer_exec.sh'}:
+        need(ref(snapshots[name]['path'])==snapshots[name]and snapshots[name]['sha256']==q4['source_owners'][name],'TELEMETRY_RECOVERY_AUTHENTIC_Q4_SNAPSHOT')
     changed={'operational_power_source_bridge','power_guard_checkpoint_evidence','source_qualification',
         'require_reused_gpu_qualification','require_checkpoint','build_campaign_plan'}
     added={'operational_telemetry_source_bridge','telemetry_recovery_source_qualification'}
@@ -210,7 +216,7 @@ def operational_telemetry_source_bridge():
             else:key=('other',ast.dump(n,include_attributes=False))
             need(key not in result,'TELEMETRY_RECOVERY_DUPLICATE_SOURCE_NODE');result[key]=n
         return result
-    before=witness['before_source'][SELF];old=nodes(before['path']);current=nodes(REPO/SELF)
+    before=witness['before_source'][SELF];old=nodes(before['path']);current=nodes(snapshots[SELF]['path'])
     extra={('definition',n)for n in added}
     extra.add(next(k for k,n in current.items()if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='TELEMETRY_RECOVERY_WITNESS'for t in n.targets)))
     need(set(current)-set(old)==extra and set(old)<=set(current),'TELEMETRY_RECOVERY_EXACT_ADDED_METADATA')
@@ -221,14 +227,14 @@ def operational_telemetry_source_bridge():
     for name in sorted(names):
         b=witness['before_source'][name]
         need(ref(b['path'])==b and prior['source_owners'][name]==b['sha256'],'TELEMETRY_RECOVERY_AUTHENTIC_Q3_SOURCE')
-        owners[name]={'before_sha256':b['sha256'],'after_sha256':ref(REPO/name)['sha256']}
+        owners[name]={'before_sha256':b['sha256'],'after_sha256':snapshots[name]['sha256']}
     wrapper='scripts/gx1_guarded_trainer_exec.sh';b=witness['before_source'][wrapper]
     need(ref(b['path'])==b and prior['source_owners'][wrapper]==b['sha256'],'TELEMETRY_RECOVERY_AUTHENTIC_WRAPPER_BEFORE')
     raw=Path(b['path']).read_bytes();lines=[line for line in raw.splitlines(keepends=True)if b'--host-resources'in line and b' 2>/dev/null'in line]
     need(len(lines)==1 and lines[0].count(b' 2>/dev/null')==1,'TELEMETRY_RECOVERY_EXACT_STDERR_PROJECTION')
     expected=raw.replace(lines[0],lines[0].replace(b' 2>/dev/null',b'',1),1)
-    need((REPO/wrapper).read_bytes()==expected,'TELEMETRY_RECOVERY_WRAPPER_ONLY_STDERR_CHANGE')
-    owners[wrapper]={'before_sha256':b['sha256'],'after_sha256':ref(REPO/wrapper)['sha256']}
+    need(Path(snapshots[wrapper]['path']).read_bytes()==expected,'TELEMETRY_RECOVERY_WRAPPER_ONLY_STDERR_CHANGE')
+    owners[wrapper]={'before_sha256':b['sha256'],'after_sha256':snapshots[wrapper]['sha256']}
     return {'schema_version':'gx1_campaign_telemetry_operational_source_bridge_v1','recovery_witness':TELEMETRY_RECOVERY_WITNESS,
         'owners':owners,'permitted_authority_function_changes':sorted(changed),'added_metadata_helpers':sorted(added),
         'unchanged_authority_AST_nodes':count,'numerical_engine_unchanged':True,'historical_power_bridge':operational_power_source_bridge()}
@@ -262,7 +268,101 @@ def telemetry_recovery_source_qualification(binding):
     return design,q
 
 
+def operational_reporting_source_bridge():
+    """Exact reporting insertions and metadata dispatch; preserve the entire old engine."""
+    import ast
+    witness=read(REPORTING_WITNESS);prior=read(witness['source_qualification']);snapshots=witness['before_source']
+    need(witness['schema_version']=='gx1_accuracy_reporting_controlled_pause_witness_v1'
+        and witness['source_qualification']==ref(E/'SOURCE_QUALIFICATION_004.json')
+        and set(snapshots)==set(prior['source_owners']),'REPORTING_AUTHENTIC_Q4_INVENTORY')
+    for name,b in snapshots.items():
+        need(ref(b['path'])==b and b['sha256']==prior['source_owners'][name],'REPORTING_AUTHENTIC_BEFORE:'+name)
+    changed={'operational_telemetry_source_bridge','source_qualification','require_reused_gpu_qualification','require_checkpoint','build_campaign_plan'}
+    added={'operational_reporting_source_bridge','reporting_source_qualification'}
+    def nodes(path):
+        result={}
+        for n in ast.parse(Path(path).read_text()).body:
+            if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):key=('definition',n.name)
+            elif isinstance(n,ast.Assign):key=('assignment',tuple(ast.dump(t,include_attributes=False)for t in n.targets))
+            else:key=('other',ast.dump(n,include_attributes=False))
+            need(key not in result,'REPORTING_DUPLICATE_SOURCE_NODE');result[key]=n
+        return result
+    before=nodes(snapshots[SELF]['path']);after=nodes(REPO/SELF)
+    extra={('definition',name)for name in added}
+    for name in('REPORTING_WITNESS','REPORTING_BLOCKS'):
+        extra.add(next(k for k,n in after.items()if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id==name for t in n.targets)))
+    need(set(after)-set(before)==extra and set(before)<=set(after),'REPORTING_EXACT_METADATA_ADDITIONS')
+    count=0
+    for key,n in before.items():
+        if isinstance(n,ast.FunctionDef)and n.name in changed:continue
+        need(ast.dump(n,include_attributes=False)==ast.dump(after[key],include_attributes=False),'REPORTING_UNCHANGED_AUTHORITY_AST:'+str(key));count+=1
+    ops='scripts/gx1_native_ta_campaign_ops.py';raw=Path(snapshots[ops]['path']).read_bytes()
+    edits=((b"SOURCE_QUALIFICATION_004.json",b"SOURCE_QUALIFICATION_005.json"),
+        (b"getattr(r,'TELEMETRY_RECOVERY_WITNESS',None)):",b"getattr(r,'TELEMETRY_RECOVERY_WITNESS',None),getattr(r,'REPORTING_WITNESS',None)):"))
+    for old,new in edits:
+        need(raw.count(old)==1,'REPORTING_EXACT_OPS_FRAGMENT');raw=raw.replace(old,new,1)
+    need((REPO/ops).read_bytes()==raw,'REPORTING_OPS_ONLY_QUALIFIER_AND_BACKUP_ALIAS')
+    engine='gx1/audit/native_future_state_m5_side_mean_campaign_engine_v1.py'
+    descriptor=read(REPORTING_BLOCKS);raw=(REPO/engine).read_bytes()
+    need(descriptor['schema_version']=='gx1_exact_campaign_validation_reporting_blocks_v1'
+        and descriptor['projection_byte_exact']is True and descriptor['engine_before_sha256']==snapshots[engine]['sha256']
+        and descriptor['engine_after_sha256']==hashlib.sha256(raw).hexdigest()
+        and len(descriptor['blocks'])==3,'REPORTING_EXACT_ENGINE_DESCRIPTOR')
+    need(raw.count(b'# BEGIN GX1 CONDITIONAL SIDE VAL METRICS 20261130')==raw.count(b'# END GX1 CONDITIONAL SIDE VAL METRICS 20261130')==3,'REPORTING_EXACT_THREE_BLOCKS')
+    for index,block in enumerate(descriptor['blocks'],1):
+        text=block['text'].encode()
+        need(block['index']==index and hashlib.sha256(text).hexdigest()==block['sha256']and raw.count(text)==1,'REPORTING_AUTHENTIC_LITERAL_BLOCK')
+        raw=raw.replace(text,b'',1)
+    need(raw==Path(snapshots[engine]['path']).read_bytes(),'REPORTING_ENGINE_REVERSE_BYTE_EXACT')
+    fixture='tests/test_native_m5_side_mean_campaign_engine_v1.py';raw=Path(snapshots[fixture]['path']).read_bytes()
+    edits=((b"truth={'side_up':np.zeros((3,5),np.bool_)}",b"truth={'side_up':np.zeros((3,5),np.bool_),'activity':np.ones((3,5),np.bool_)}"),
+        (b"lambda *a,**k:{'side':known}",b"lambda *a,**k:{'side':known,'activity':np.ones((3,5),np.bool_)}"),
+        (b"return {'side_logits':logit},None,None",b"return {'side_logits':logit,'activity_logits':logit},None,None"))
+    for old,new in edits:
+        need(raw.count(old)==1,'REPORTING_EXACT_FIXTURE_FRAGMENT');raw=raw.replace(old,new,1)
+    need((REPO/fixture).read_bytes()==raw,'REPORTING_FIXTURE_ONLY_ACTUAL_ACTIVITY_SHAPE')
+    historical=operational_telemetry_source_bridge()
+    need(historical==prior['source_compatibility_bridge'],'REPORTING_IMMUTABLE_Q4_BRIDGE')
+    owners={name:{'before_sha256':snapshots[name]['sha256'],'after_sha256':ref(REPO/name)['sha256']}for name in sorted({SELF,ops,engine,fixture})}
+    return {'schema_version':'gx1_campaign_reporting_source_bridge_v1','reporting_witness':REPORTING_WITNESS,
+        'reporting_blocks':REPORTING_BLOCKS,'owners':owners,'permitted_authority_function_changes':sorted(changed),
+        'added_metadata_helpers':sorted(added),'unchanged_authority_AST_nodes':count,'engine_reporting_blocks':3,
+        'engine_reverse_projection_byte_exact':True,'fixture_replacements':3,'historical_telemetry_bridge':historical,
+        'ONLINE_function_unchanged':True,'BCE_and_early_stopping_unchanged':True,
+        'training_restore_checkpoint_state_and_forward_counts_unchanged':True}
+
+
+def reporting_source_qualification(binding):
+    design=read(DESIGN);witness=read(REPORTING_WITNESS);prior=read(witness['source_qualification']);q=read(binding)
+    need(binding['path']==str(E/'SOURCE_QUALIFICATION_005.json')
+        and q.get('schema_version')=='gx1_native_ta_campaign_reporting_source_qualification_v1'
+        and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==DESIGN
+        and q.get('reporting_witness')==REPORTING_WITNESS and q.get('reporting_blocks')==REPORTING_BLOCKS
+        and q.get('predecessor_source_qualification')==witness['source_qualification']
+        and q.get('reused_GPU_proof')==design['previous_recovery'],'REPORTING_SOURCE_QUALIFICATION')
+    allowed={SELF,'scripts/gx1_native_ta_campaign_ops.py','gx1/audit/native_future_state_m5_side_mean_campaign_engine_v1.py',
+        'tests/test_native_m5_side_mean_campaign_engine_v1.py'}
+    extra={'tests/test_native_m5_campaign_validation_metrics_v1.py','tests/test_native_campaign_reporting_source_v1.py'}
+    owners=q['source_owners'];need(set(owners)==set(prior['source_owners'])|extra,'REPORTING_EXACT_OWNER_INVENTORY')
+    for name,digest in prior['source_owners'].items():
+        if name not in allowed:need(owners[name]==digest,'REPORTING_UNCHANGED_OWNER:'+name)
+    for name,digest in owners.items():
+        path=REPO/name
+        need(type(name)is str and not Path(name).is_absolute()and '..'not in Path(name).parts
+            and path.is_file()and not path.is_symlink()and path.resolve()==path and ref(path)['sha256']==digest,'REPORTING_CURRENT_OWNER:'+name)
+    need(q.get('source_compatibility_bridge')==operational_reporting_source_bridge(),'REPORTING_EXACT_SOURCE_BRIDGE')
+    tests=q.get('focused_tests',{});need(type(tests.get('passed'))is int and tests['passed']>0 and tests.get('failed')==0
+        and tests.get('exit_code')==0 and tests.get('receipts'),'REPORTING_FOCUSED_TESTS')
+    keys={'CUDA_initializations','Module_constructions','NPZ_payload_decodes','PT_checkpoint_decodes','model_constructions','optimizer_constructions'}
+    need(set(q.get('forbidden_attempt_counts',{}))==keys and all(type(v)is int and v==0 for v in q['forbidden_attempt_counts'].values()),'REPORTING_METADATA_ONLY')
+    for b in tests['receipts']:need(ref(b['path'])==b,'REPORTING_TEST_RECEIPT')
+    need(q['development_VAL_manifest']==prior['development_VAL_manifest']==design['development_VAL']['manifest']
+        and q['development_VAL_producer']==prior['development_VAL_producer']==design['development_VAL']['producer'],'REPORTING_FROZEN_VAL_INPUTS')
+    return design,q
+
+
 def source_qualification(binding):
+    if binding['path']==str(E/'SOURCE_QUALIFICATION_005.json'):return reporting_source_qualification(binding)
     if binding['path']==str(E/'SOURCE_QUALIFICATION_004.json'):return telemetry_recovery_source_qualification(binding)
     if binding['path']==str(E/'SOURCE_QUALIFICATION_003.json'):return power_recovery_source_qualification(binding)
     design=read(DESIGN);q=read(binding);prior=read(design['previous_source_qualification'])
@@ -329,14 +429,17 @@ def require_validation_manifest(binding):
 
 def require_reused_gpu_qualification(binding,source_qualification_ref,design,q):
     value=read(binding);previous_proof=read(design['previous_recovery']);old_design=read(design['reused_input_design'])
+    reporting=q.get('schema_version')=='gx1_native_ta_campaign_reporting_source_qualification_v1'
     telemetry=q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
     recovery=telemetry or q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
-    expected_name='QUALIFICATION_ACCEPTANCE_004.json'if telemetry else'QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'
-    expected_status='PASS_SOURCE_COMPATIBLE_OPERATIONAL_RECOVERY'if recovery else'PASS_SOURCE_COMPATIBLE_FRESH_CAMPAIGN'
+    expected_name='QUALIFICATION_ACCEPTANCE_005.json'if reporting else'QUALIFICATION_ACCEPTANCE_004.json'if telemetry else'QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'
+    expected_status='PASS_SOURCE_COMPATIBLE_REPORTING_ONLY'if reporting else'PASS_SOURCE_COMPATIBLE_OPERATIONAL_RECOVERY'if recovery else'PASS_SOURCE_COMPATIBLE_FRESH_CAMPAIGN'
     need(binding['path']==str(E/expected_name)and value.get('status')==expected_status
         and value.get('source_design')==DESIGN and value.get('source_qualification')==source_qualification_ref
         and value.get('reused_GPU_proof')==design['previous_recovery']and value.get('campaign_id')==CAMPAIGN
-        and value.get('numerical_owners_unchanged')is True,'CAMPAIGN_FRESH_SOURCE_COMPATIBILITY_REQUIRED')
+        and (reporting or value.get('numerical_owners_unchanged')is True),'CAMPAIGN_FRESH_SOURCE_COMPATIBILITY_REQUIRED')
+    if reporting:need(value.get('reporting_witness')==REPORTING_WITNESS and value.get('trajectory_unchanged')is True
+        and value.get('ONLINE_function_unchanged')is True and value.get('BCE_and_early_stopping_unchanged')is True,'REPORTING_UNCHANGED_NUMERICAL_BEHAVIOR')
     need(previous_proof.get('status')=='PASS_CURRENT_TA_CAMPAIGN_RECOVERY'
         and previous_proof.get('source_qualification')==design['previous_source_qualification']
         and previous_proof.get('all10_cold_next_batch_equal')is True
@@ -380,7 +483,7 @@ def require_checkpoint(binding,*,production):
     need(gate.get('plan')==claim['plan']and type(gate.get('remaining_invocations'))is int and gate['remaining_invocations']==0
         and all(gate.get(k)is False for k in('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','development_VAL_authorized','relaunch_allowed')),
         'CAMPAIGN_PARENT_EXACT_CLOSED_GATE')
-    allowed_sources=(ref(E/'SOURCE_QUALIFICATION.json'),ref(E/'SOURCE_QUALIFICATION_003.json'),ref(E/'SOURCE_QUALIFICATION_004.json'))
+    allowed_sources=(ref(E/'SOURCE_QUALIFICATION.json'),ref(E/'SOURCE_QUALIFICATION_003.json'),ref(E/'SOURCE_QUALIFICATION_004.json'),ref(E/'SOURCE_QUALIFICATION_005.json'))
     need(producer.get('source_qualification')in allowed_sources
         and producer.get('source_owners')==read(producer['source_qualification'])['source_owners'],'CAMPAIGN_PARENT_CURRENT_SOURCE_QUALIFICATION')
     acceptance=read(gate['acceptance'])
@@ -495,17 +598,23 @@ def build_campaign_plan(role,runtime,source_qualification_ref,validation_manifes
         inputs['campaign_state']=receipt['campaign_state']
     qualification=None
     if production:
+        reporting=q.get('schema_version')=='gx1_native_ta_campaign_reporting_source_qualification_v1'
         telemetry=q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
         recovery=telemetry or q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
-        qa=ref(E/('QUALIFICATION_ACCEPTANCE_004.json'if telemetry else'QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'));require_reused_gpu_qualification(qa,source_qualification_ref,design,q)
+        qa=ref(E/('QUALIFICATION_ACCEPTANCE_005.json'if reporting else'QUALIFICATION_ACCEPTANCE_004.json'if telemetry else'QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'));require_reused_gpu_qualification(qa,source_qualification_ref,design,q)
         qualification=qa;inputs['campaign_qualification']=qa
     execution=copy.deepcopy(design['execution'])
     if not production:execution.update(outer_seconds=1800,internal_seconds=1770)
     from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as engine
+    reporting=q.get('schema_version')=='gx1_native_ta_campaign_reporting_source_qualification_v1'
     telemetry=q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
     recovery=telemetry or q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
-    campaign_binding=ref(E/('CAMPAIGN_CONTRACT_004.json'if telemetry else'CAMPAIGN_CONTRACT_003.json'if recovery else'CAMPAIGN_CONTRACT.json'if production else'QUALIFICATION_CAMPAIGN_CONTRACT.json'))
+    campaign_binding=ref(E/('CAMPAIGN_CONTRACT_005.json'if reporting else'CAMPAIGN_CONTRACT_004.json'if telemetry else'CAMPAIGN_CONTRACT_003.json'if recovery else'CAMPAIGN_CONTRACT.json'if production else'QUALIFICATION_CAMPAIGN_CONTRACT.json'))
     contract=read(campaign_binding)
+    if reporting:
+        need(contract['trajectory']==read(ref(E/'CAMPAIGN_CONTRACT.json'))['trajectory'],'REPORTING_EXACT_ORIGINAL_TRAJECTORY')
+        inputs['reporting_witness']=REPORTING_WITNESS;inputs['reporting_blocks']=REPORTING_BLOCKS
+        inputs['reporting_predecessor_source_qualification']=read(REPORTING_WITNESS)['source_qualification']
     if recovery:
         need(contract['trajectory']==read(ref(E/'CAMPAIGN_CONTRACT.json'))['trajectory'],'POWER_RECOVERY_EXACT_ORIGINAL_TRAJECTORY')
         recovery_witness=TELEMETRY_RECOVERY_WITNESS if telemetry else POWER_RECOVERY_WITNESS
