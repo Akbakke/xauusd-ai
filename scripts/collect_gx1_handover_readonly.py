@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -567,12 +568,15 @@ def _technical_preparation_json(binding, label):
 
 
 def completed_technical_only_terminal_observation(policy, binding, terminal):
-    """Observe exact closed TA COLD/MAIN RESULT witnesses, never rewrite TERMINAL."""
+    """Observe exact closed TA RESULT/acceptance witnesses, never rewrite TERMINAL."""
     root = Path(binding['path']).parent
     stages = {TECHNICAL_COLD_STAGE:('COMPLETE_V3_M5_TECHNICAL_ONLY_COLD','cold'),
         TECHNICAL_MAIN_STAGE:('COMPLETE_V3_M5_TECHNICAL_ONLY_FULL_TRAIN','main')}
     stages.update({stage:('COMPLETE_NATIVE_TA_PERFORMANCE_BENCHMARK','performance') for stage in PERFORMANCE_TRIAL_STAGES})
     stage = root.name.lower()
+    campaign = re.fullmatch(r'native_v3_m5_technical_only_campaign_(epoch|resume)_[0-9]{8}_[0-9]{3}', stage)
+    if campaign:
+        stages[stage] = ('COMPLETE_CURRENT_TA_CAMPAIGN_SEGMENT', 'campaign')
     if stage not in stages or root.name != stage.upper() or Path(binding['path']).name != 'TERMINAL.json':
         return None
     completed_status,lane = stages[stage]
@@ -581,9 +585,22 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
     result = _technical_preparation_json(result_ref, 'cold_result')
     plan = _technical_preparation_json(terminal.get('plan'), 'cold_plan')
     claim = _technical_preparation_json(claim_ref, 'cold_claim')
+    witness = gate
+    if campaign:
+        witness = _technical_preparation_json(gate.get('acceptance'), 'campaign_acceptance')
+        hardware = witness.get('hardware', {})
+        if (witness.get('status') != 'PASS' or witness.get('plan') != terminal.get('plan')
+                or witness.get('claim') != claim_ref or hardware.get('accepted') is not True
+                or hardware.get('stop_or_fatal') is not False or type(hardware.get('child_exit_code')) is not int
+                or hardware['child_exit_code'] != 0 or gate.get('development_VAL_authorized') is not False
+                or plan.get('schema_version') != 'gx1_native_m5_technical_only_campaign_plan_v1'
+                or plan.get('input_scope') != 'native_XAU_technical_only' or plan.get('qualification_only') is not False
+                or any(value != campaign.group(1) for value in (plan.get('role'), claim.get('role'), gate.get('role')))
+                or type(result.get('firewall_denied_attempts')) is not int or result['firewall_denied_attempts'] != 0):
+            raise ValueError('CURRENT_TECHNICAL_CAMPAIGN_ACCEPTANCE')
     expected_plan = str(Path(policy['canonical_source_repo']) / 'configs/research' / (stage.upper() + '.json'))
-    if (gate.get('status') != 'CLOSED_CONSUMED_COMPLETE' or gate.get('terminal') != binding
-            or gate.get('result') != result_ref or gate.get('plan') != terminal.get('plan')
+    if (gate.get('status') != 'CLOSED_CONSUMED_COMPLETE' or witness.get('terminal') != binding
+            or witness.get('result') != result_ref or gate.get('plan') != terminal.get('plan')
             or terminal.get('plan', {}).get('path') != expected_plan
             or plan.get('run_id') != stage.upper() or plan.get('stage') != stage
             or plan.get('lane') != lane or plan.get('output_root') != str(root)

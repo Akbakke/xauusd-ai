@@ -310,9 +310,9 @@ ikke en gjenopprettingsløsning.
 
 En egen fysisk recovery-prøve krever dokumentert ny Windows- og WSL-boot,
 kompatibel GPU/bibliotek/funksjon, original checkpointkvittering og eksakt
-sluttproof. Main/resume har egne porter og opprinnelig én-epokesgrense;
-private prøver åpner ingen hovedfit. Én epoke vurderes før eventuell senere
-fortsettelse. Ingen automatisk femepokerserie eller CONTROL-basert early stop.
+sluttproof. Forgjengernes Main/resume hadde egne porter og én-epokesgrense;
+private prøver åpnet ingen hovedfit eller automatisk epokeserie. Disse eldre
+prøvene ga ingen adgang til CONTROL-basert early stop.
 
 Nytt brukerbestilt opplegg 29.11: en separat ren teknisk kampanje med maks30
 hele TRAIN-epoker og forhåndsdefinert utviklings-VAL-early-stop. Det er en ny
@@ -324,14 +324,27 @@ BEST lastes ikke under fit. Én capped epoke/rest per jobb; kilde- og fysisk
 kvalifisering samt aktiv status står i CURRENT_HANDOVER/NEXT_RUN_POLICY.
 
 
-Dagens rene tekniske profil har egen kanonisk plan-/admisjonsmodul
-`gx1.audit.native_future_state_m5_side_mean_full_resume_v1`. Den bruker
-`--v3-m5-technical-only-full-resume-plan-json`, den tilsvarende
-`--v3-m5-technical-only-full-resume-plan-sha256` og `--preflight` før admisjon.
-29.11-kvalifiseringen målte faktisk SIGTERM, fysisk Windows-/WSL-omstart og
-identisk neste MAIN-batch på alle ti tilstandshasher fra originalt checkpoint.
-Aktivt bevis og lukkede flagg eies av CURRENT_HANDOVER/NEXT_RUN_POLICY. Fire
-tekniske updates er ikke en hel MAIN-epoch eller en generell tids-/edgegaranti.
+Aktiv kanonisk plan-/admisjonsmodul er
+`gx1.audit.native_future_state_m5_side_mean_campaign_v1`, med
+`--v3-m5-technical-only-campaign-plan-json`,
+`--v3-m5-technical-only-campaign-plan-sha256` og `--preflight` før admisjon.
+`gx1.audit.native_future_state_m5_side_mean_campaign_engine_v1` eier epoke/cursor,
+VAL/BEST/early stop og varig tilstand. `scripts/gx1_native_ta_campaign_ops.py`
+eier preflight/admisjon/lukking/backup; `scripts/gx1_native_ta_campaign_controller.py`
+kjører segmentene serialt fra registrert LAST med en ny engangsplan per segment.
+Forgjengerrutene `native_future_state_m5_side_mean_full_run_v1`,
+`native_future_state_m5_side_mean_full_train_v1` og
+`native_future_state_m5_side_mean_full_resume_v1` beholdes; den aktive kampanjen
+gjenbruker kvalifiserte primitiver.
+
+29.11-kvalifiseringen publiserte varig checkpoint, fanget kontrollert SIGTERM
+og skrev autentiske RESULT/TERMINAL før lukking og FINAL-backup. Først deretter
+kom fysisk Windows-/WSL-omstart; en ny prosess gjenskapte neste hele MAIN-batch
+med alle ti tilstandshasher og kampanjetilstanden identiske. Omstarten avbrøt
+ikke en aktiv treningsprosess. Hardreset/strømbrudd uten gyldig terminalbevis
+er fortsatt ikke kvalifisert og avvises av dagens metadata-/admisjonsport.
+Aktivt bevis og flagg eies av CURRENT_HANDOVER/NEXT_RUN_POLICY. Fire tekniske
+updates er et prefiksbevis, ikke alle avbruddspunkter eller en tids-/edgegaranti.
 
 En teknisk optimizerprøve med whole-TRAIN-statistikk/prior er et avgrenset
 prefiks av denne trajektorien, ikke en uavhengig liten FIT-sammenligning.

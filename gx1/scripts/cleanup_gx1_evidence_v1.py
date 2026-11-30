@@ -23,6 +23,10 @@ from gx1.contracts.evidence_retention_v1 import (
     sha256_file,
     validate_cleanup_plan,
 )
+from gx1.contracts.gx1_capped_execution_v1 import (
+    require_capped_cpu_audit_execution,
+    require_capped_lock_ancestry,
+)
 from gx1.contracts.immutable_event_authority_v1 import (
     require_newest_immutable_event,
     write_immutable_json_event,
@@ -1411,6 +1415,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
+    require_capped_cpu_audit_execution()
+    require_capped_lock_ancestry()
     return int(args.handler(args))
 
 

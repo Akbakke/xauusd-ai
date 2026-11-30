@@ -50,12 +50,18 @@ faktisk dekning i egen native feature- og modellrute; den er ikke TA-input.
   market_state_ta_integrated_model_v1, med matchet aktivitet-/sideobjektiv i
   market_state_ta_integrated_objective_v1 og native_future_state_provider_hlc_v1.
   NativeM5BarDirectionModel og råbarhoder er beholdte separate referanser.
-- Teknisk fulltreningslivsløp: native_future_state_m5_side_mean_full_run_v1,
-  native_future_state_m5_side_mean_full_train_v1 og eksisterende fit-/observer-
-  eiere. native_future_state_m5_side_mean_full_resume_v1 eier dagens tekniske
-  FULL_RESUME-plan og metadata-/admisjonsport. Ruten er separat kvalifisert med
-  faktisk avbrudd, fysisk omstart og identisk neste batch; se CURRENT_HANDOVER.
-  Dette åpner ingen ny MAIN-plan eller hovedfit.
+- Aktiv teknisk kampanje: native_future_state_m5_side_mean_campaign_v1 eier
+  plan-/admisjonsport og CLI; native_future_state_m5_side_mean_campaign_engine_v1
+  eier epoke/cursor, VAL/BEST/early stop og checkpoint/resume.
+  scripts/gx1_native_ta_campaign_ops.py eier preflight/admisjon/lukking/backup;
+  scripts/gx1_native_ta_campaign_controller.py kjører segmentene serialt.
+  native_future_state_m5_side_mean_full_run_v1,
+  native_future_state_m5_side_mean_full_train_v1 og
+  native_future_state_m5_side_mean_full_resume_v1 beholdes som forgjengere og
+  kvalifiserte byggeklosser.
+  Recovery-prøven beviste kontrollert SIGTERM med varig checkpoint og terminal
+  før fysisk omstart, deretter identisk neste batch. Hardreset uten terminal
+  er ikke kvalifisert. Aktuell plan/status eies av CURRENT_HANDOVER/NEXT_RUN_POLICY.
 - Fysisk ny native rute: qualify_market_state_native_m5_pipeline_v1,
   med eksakte ferske parameterplaner og uavhengig priskontroll før modellbaseline.
 - Entry-observerte markedsmål: entry_observed_market_horizons_v1; aktuelt

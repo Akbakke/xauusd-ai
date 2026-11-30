@@ -33,6 +33,25 @@ CREATED_UTC = "2026-07-20T10:00:00+00:00"
 
 
 @pytest.fixture(autouse=True)
+def _isolated_current_documents(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> Path:
+    """Use real document guards on tiny test docs, never the live repo by default."""
+    real_repo = Path(__file__).resolve().parents[1]
+    documents = tmp_path / "current_documents"
+    documents.mkdir()
+    for name in ("NEXT_RUN_POLICY.json", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md"):
+        (documents / name).write_text("{}" if name.endswith(".json") else "clean")
+    real_scan = retention_contract.current_document_named_paths
+
+    def scan(repo_root: Path = real_repo) -> dict[str, tuple[str, ...]]:
+        return real_scan(documents if repo_root == real_repo else repo_root)
+
+    monkeypatch.setattr(retention_contract, "current_document_named_paths", scan)
+    return documents
+
+
+@pytest.fixture(autouse=True)
 def _isolated_proc_for_retention_tests(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Synthetic cleanup tests must not depend on the host's process table."""
     proc = tmp_path / "proc"
@@ -2287,7 +2306,15 @@ def test_protected_leaves_guard_without_descent_and_undeclared_strings_are_text(
         _published_plan(tmp_path, target=other, registry=registry, launch=launch)
 
 
-def test_targets_named_by_current_documents_are_refused(tmp_path: Path) -> None:
+def test_targets_named_by_current_documents_are_refused(
+    tmp_path: Path, _isolated_current_documents: Path,
+) -> None:
+    # The default-root injection must still run the real named-path rejection.
+    named = Path("/home/andre2/GX1_RUNS/SYNTHETIC_RETENTION_DEFAULT_DOCS")
+    _write_json(_isolated_current_documents / "NEXT_RUN_POLICY.json", {"input_path": str(named)})
+    with pytest.raises(EvidenceRetentionError, match="named by current document"):
+        retention_contract.require_targets_unnamed_in_current_documents([named])
+    _write_json(_isolated_current_documents / "NEXT_RUN_POLICY.json", {})
     docs = tmp_path / "repo"
     (docs / "docs").mkdir(parents=True)
     (docs / "configs" / "research").mkdir(parents=True)
@@ -2477,3 +2504,116 @@ def test_current_json_document_storage_binding_blocks_exact_target(tmp_path: Pat
     _write_json(document, {"status": "HISTORICAL_COMPLETE_CONSUMED_STORAGE_BINDING_RETIRED",
                            "original_proof": {"git_blob": "synthetic-original-retained-in-git"}})
     retention_contract.require_targets_unnamed_in_current_documents([target], repo_root=repo)
+
+
+# CLI containment is separate from the synthetic library-level retention tests above.
+def _retention_cli_guard_args(command: str) -> list[str]:
+    common = [
+        "--plan-json", "/must-not-open/retention-plan.json",
+        "--plan-sha256", "0" * 64, "--vedtak", VEDTAK,
+    ]
+    approval = [
+        "--approval-json", "/must-not-open/retention-approval.json",
+        "--approval-sha256", "1" * 64,
+    ]
+    if command == "plan":
+        return ["plan", "--target", "/must-not-open/obsolete.bin",
+                "--reason", "CLI guard must reject before target IO", "--vedtak", VEDTAK]
+    if command == "approve":
+        return ["approve", *common, "--approved-by", "test-operator", "--approve"]
+    if command in ("dryrun", "execute"):
+        return ["execute", *common] + (
+            [*approval, "--execute"] if command == "execute" else []
+        )
+    if command == "resume":
+        return ["resume", *common, *approval,
+                "--staged-json", "/must-not-open/staged.json",
+                "--staged-sha256", "2" * 64, "--resume"]
+    assert command == "recover"
+    return ["recover", *common, *approval,
+            "--started-json", "/must-not-open/started.json",
+            "--started-sha256", "3" * 64, "--recover"]
+
+
+def _retention_cli_forbid_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail("uncapped retention handler reached before containment proof")
+    for name in ("_plan", "_approve", "_execute", "_resume", "_recover"):
+        monkeypatch.setattr(cleanup_script, name, forbidden)
+
+
+@pytest.mark.parametrize("command", ["plan", "approve", "dryrun", "execute", "resume", "recover"])
+def test_retention_cli_rejects_uncapped_before_target_io(
+    monkeypatch: pytest.MonkeyPatch, command: str,
+) -> None:
+    import sys
+    _retention_cli_forbid_dispatch(monkeypatch)
+    monkeypatch.setenv("GX1_CAPPED_CLASS", "uncapped")
+    def forbidden_lock() -> None:
+        pytest.fail("lock proof reached after CPU audit proof already failed")
+    monkeypatch.setattr(cleanup_script, "require_capped_lock_ancestry", forbidden_lock)
+    monkeypatch.setattr(sys, "argv", ["cleanup_gx1_evidence_v1", *_retention_cli_guard_args(command)])
+    # Keep the real CPU guard: a missing audit envelope fails before kernel/target reads.
+    with pytest.raises(RuntimeError, match="GX1_CPU_AUDIT_GX1_CAPPED_CLASS_INVALID"):
+        cleanup_script.main()
+
+
+@pytest.mark.parametrize("command", ["plan", "approve", "dryrun", "execute", "resume", "recover"])
+def test_retention_cli_rejects_unproven_lock_before_target_io(
+    monkeypatch: pytest.MonkeyPatch, command: str,
+) -> None:
+    import sys
+    calls = []
+    _retention_cli_forbid_dispatch(monkeypatch)
+    def audit() -> dict[str, object]:
+        calls.append("audit")
+        return {}
+    def no_lock() -> None:
+        calls.append("lock")
+        raise RuntimeError("[GX1_CAPPED_LOCK_PROOF_INVALID] synthetic missing owner")
+    monkeypatch.setattr(cleanup_script, "require_capped_cpu_audit_execution", audit)
+    monkeypatch.setattr(cleanup_script, "require_capped_lock_ancestry", no_lock)
+    monkeypatch.setattr(sys, "argv", ["cleanup_gx1_evidence_v1", *_retention_cli_guard_args(command)])
+    with pytest.raises(RuntimeError, match="GX1_CAPPED_LOCK_PROOF_INVALID"):
+        cleanup_script.main()
+    assert calls == ["audit", "lock"]
+
+
+def test_retention_cli_dispatches_after_both_existing_proofs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+    calls = []
+    def audit() -> dict[str, object]:
+        calls.append("audit")
+        return {}
+    def lock() -> dict[str, object]:
+        calls.append("lock")
+        return {}
+    def dispatch(args: object) -> int:
+        assert args.execute is True
+        calls.append("handler")
+        return 23
+    monkeypatch.setattr(cleanup_script, "require_capped_cpu_audit_execution", audit)
+    monkeypatch.setattr(cleanup_script, "require_capped_lock_ancestry", lock)
+    monkeypatch.setattr(cleanup_script, "_execute", dispatch)
+    monkeypatch.setattr(sys, "argv", ["cleanup_gx1_evidence_v1", *_retention_cli_guard_args("execute")])
+    assert cleanup_script.main() == 23
+    assert calls == ["audit", "lock", "handler"]
+
+
+@pytest.mark.parametrize("arguments", [["--help"], ["execute", "--help"]])
+def test_retention_cli_help_requires_no_containment_or_target_io(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], arguments: list[str],
+) -> None:
+    import sys
+    _retention_cli_forbid_dispatch(monkeypatch)
+    def forbidden() -> None:
+        pytest.fail("read-only argparse help must not require containment")
+    monkeypatch.setattr(cleanup_script, "require_capped_cpu_audit_execution", forbidden)
+    monkeypatch.setattr(cleanup_script, "require_capped_lock_ancestry", forbidden)
+    monkeypatch.setattr(sys, "argv", ["cleanup_gx1_evidence_v1", *arguments])
+    with pytest.raises(SystemExit) as exited:
+        cleanup_script.main()
+    assert exited.value.code == 0
+    assert "usage:" in capsys.readouterr().out

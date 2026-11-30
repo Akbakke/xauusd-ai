@@ -1943,3 +1943,86 @@ def test_actual_current_recovery_observation_matches_bound_design():
     assert out['source_design']==p[reader.RECOVERY_STAGE]['source_design']
     assert [x['scope'] for x in out['trials']]==[design['qualification_roles'][r]['run_id'].lower() for r in ('reference','interrupted','cold')]
     assert out['run_authority'] is False
+
+def _completed_campaign_fixture(repo):
+    _, policy, _, write = _technical_closed_fixture(repo)
+    stage = 'native_v3_m5_technical_only_campaign_resume_20261129_005'
+    root = repo.parent / 'runs' / stage.upper()
+    plan = {'schema_version':'gx1_native_m5_technical_only_campaign_plan_v1',
+        'run_id':stage.upper(),'stage':stage,'lane':'campaign','role':'resume',
+        'input_scope':'native_XAU_technical_only','qualification_only':False,'output_root':str(root)}
+    claim = {'run_id':stage.upper(),'role':'resume','remaining_invocations':0,'relaunch_allowed':False}
+    result = {'status':'COMPLETE_CURRENT_TA_CAMPAIGN_SEGMENT','error':None,
+        'bookends':dict.fromkeys(('HEAD','boots','inputs','plan','policy','sources'),True),
+        'test_data_used':False,'firewall_denied_attempts':0}
+    acceptance = {'status':'PASS','hardware':{'accepted':True,'stop_or_fatal':False,'child_exit_code':0}}
+    gate = dict.fromkeys(('execution_authorized','training_authorized','optimizer_authorized',
+        'main_fit_authorized','development_VAL_authorized','relaunch_allowed','test_authorized','spending_authorized'),False)
+    gate.update(status='CLOSED_CONSUMED_COMPLETE',remaining_invocations=0,role='resume')
+    policy[stage] = gate
+    policy['current_work'].update(active_stage='native_v3_m5_technical_only_30epoch_preparation_20261129_002',
+        current_research_id='native_v3_m5_technical_only_30epoch_preparation_20261129_002',
+        terminal_exit_code=0,source_unchanged_at_terminal=True)
+
+    def publish():
+        plan_ref = write(repo/'configs/research'/(stage.upper()+'.json'),plan)
+        claim['plan'] = plan_ref
+        claim_ref = write(root/'CLAIM.json',claim)
+        result.update(plan=plan_ref,claim=claim_ref)
+        result_ref = write(root/'RESULT.json',result)
+        terminal = {'status':'COMPLETE','exit_code':0,'plan':plan_ref,'claim':claim_ref,
+            'result':result_ref,'remaining_invocations':0,'relaunch_allowed':False}
+        binding = write(root/'TERMINAL.json',terminal)
+        acceptance.update(plan=plan_ref,claim=claim_ref,result=result_ref,terminal=binding)
+        gate.update(plan=plan_ref,acceptance=write(root.parent/'campaign_acceptance.json',acceptance))
+        policy['current_work'].update(latest_terminal=binding,latest_native_result=result_ref)
+        return binding, terminal
+
+    publish()
+    return policy, plan, result, acceptance, gate, write, publish
+
+
+@pytest.mark.parametrize('next_training_active',[False,True])
+def test_completed_campaign_observed_via_acceptance_without_new_admission(
+    fixture,monkeypatch,next_training_active,
+):
+    policy,_,_,_,gate,_,publish = _completed_campaign_fixture(fixture)
+    for flag in ('training_enabled','native_training_enabled','native_launch_authorized',
+                 'full_epoch_training_allowed','full_val_allowed'):
+        policy[flag] = next_training_active
+    binding,terminal = publish()
+    original_terminal = Path(binding['path']).read_bytes()
+    (fixture/'NEXT_RUN_POLICY.json').write_text(json.dumps(policy))
+    monkeypatch.setattr('scripts.collect_gx1_handover_readonly._current_processes',lambda _:[])
+    monkeypatch.setattr('scripts.collect_gx1_handover_readonly.next_run_readiness',
+                        lambda _:{'decision':'BLOCKED','blocked_reasons':['legacy_scope']})
+    out = current_status(fixture)
+    witness = out['latest_terminal_observation_witness']
+    assert witness['source_unchanged']is True and witness['test_data_used']is False
+    assert witness['run_authority']is False and witness['original_terminal_unchanged']is True
+    assert out['latest_terminal_receipt']==terminal and out['training_enabled']is next_training_active
+    assert 'result'not in gate and 'terminal'not in gate
+    assert out['qualification_review']['qualification_complete']is False
+    assert Path(binding['path']).read_bytes()==original_terminal
+
+
+@pytest.mark.parametrize('fault',['acceptance_sha','acceptance_terminal','gate_open','development_VAL_open',
+    'source_bookend','TEST','firewall','role','hardware','qualification'])
+def test_completed_campaign_witness_rejects_nonexact_or_open_metadata(fixture,fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy,plan,result,acceptance,gate,write,publish = _completed_campaign_fixture(fixture)
+    if fault=='gate_open':gate['optimizer_authorized']=True
+    elif fault=='development_VAL_open':gate['development_VAL_authorized']=True
+    elif fault=='source_bookend':result['bookends']['sources']=False
+    elif fault=='TEST':result['test_data_used']=True
+    elif fault=='firewall':result['firewall_denied_attempts']=1
+    elif fault=='role':plan['role']='epoch'
+    elif fault=='hardware':acceptance['hardware']['accepted']=False
+    elif fault=='qualification':plan['qualification_only']=True
+    binding,terminal = publish()
+    if fault=='acceptance_sha':Path(gate['acceptance']['path']).write_text('{}')
+    elif fault=='acceptance_terminal':
+        acceptance['terminal']={'path':'/wrong/TERMINAL.json','sha256':'f'*64}
+        gate['acceptance']=write(Path(gate['acceptance']['path']),acceptance)
+    with pytest.raises(ValueError):
+        reader.completed_technical_only_terminal_observation(policy,binding,terminal)
