@@ -1665,3 +1665,35 @@ def test_native_m5_full_gc_trainer_exact_command(
     ])
     result = subprocess.run(["bash", "-c", command], capture_output=True, text=True)
     assert (result.returncode == 0) == (variant in {"valid", "preflight"}), result.stderr
+
+
+@pytest.mark.parametrize("failure", ["curl: (28) timed out", "FATAL: response signature verification failed"])
+def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout(tmp_path, failure):
+    """Execute the real reader: failed queries cannot turn plausible stdout into samples."""
+    signature = "read_gpu_telemetry() {"
+    source = TRAINER_GUARD.read_text()
+    reader = signature + source.split(signature, 1)[1].split("\n}\n", 1)[0] + "\n}\n"
+    helper = tmp_path / "failed_signed_query.sh"
+    helper.write_text("#!/bin/bash\n" +
+                      "printf '%s\\n' " + shlex.quote(failure) + " >&2\n" +
+                      "printf '%s\\n' '40,50,160,200,1000,40,30,64000,32000,32000,64000,false,false,false'\n" +
+                      "exit 75\n")
+    helper.chmod(0o700)
+    env = os.environ.copy()
+    env.update({
+        "GX1_TRAINER_HOST_TELEMETRY_QUERY_PATH": str(helper),
+        "GX1_TRAINER_HOST_TELEMETRY_URL": "http://127.0.0.1:38128/gx1/v1/telemetry/",
+        "GX1_TRAINER_HOST_TELEMETRY_CERT_PATH": "/unused-test-certificate.pem",
+        "GX1_TRAINER_HOST_TELEMETRY_CERT_SHA256": "0" * 64,
+        "GX1_TRAINER_HOST_TELEMETRY_GPU_UUID": "GPU-00000000-0000-0000-0000-000000000000",
+        "GX1_TRAINER_HOST_TELEMETRY_TIMEOUT_SECONDS": "2",
+    })
+    script = "\n".join([
+        "set -u", "telemetry_values=(previous_sample)", reader,
+        "read_gpu_telemetry", "status=$?",
+        'printf "%s\\n" "${telemetry_values[@]}"', 'exit "$status"',
+    ]) + "\n"
+    result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=10)
+    assert result.returncode == 1
+    assert failure in result.stderr
+    assert result.stdout == "previous_sample\n"

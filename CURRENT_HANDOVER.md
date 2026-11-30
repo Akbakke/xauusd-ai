@@ -1,5 +1,50 @@
 # CURRENT HANDOVER — GX1, 30.11.2026
 
+## Seneste grense: telemetristopp i epoke3, kvalifisert videreføring
+
+007 stoppet11:35:42UTC med `telemetry_unavailable`/fangetSIGTERM15, ekte
+FAILED_CONSUMED RESULT/TERMINAL, outer75/terminal1 og seks rene bookends.
+997 nye steg ble fullført: globalt8385. Siste varige checkpoint er8192,
+epoke3 batch804;193 nyere steg må beregnes igjen. To epoker er fullført.
+Registrert LAST er007/UPDATE008192_CAMPAIGN.json, SHA
+`a698ca6cfe165e04d713e21291d221c212d1f31269c5486088227615d971c505`.
+Originalt failed007 er lukket/rem0 og har fysisk verifisert FINAL på separat Mac.
+Ingen relansering av007; fersk008 skal fullføre2890 steg mot11082 og heleVAL.
+
+Tre nye signerte2s-kall fikk timeout i idle. Omstart av eksakt eksisterende
+GX1HostTelemetryBridge-task, PID9844→12128, ga12/12 ferske signerte svar
+(median0.55s, maksimum1.45s). Sertifikat, konfigurasjon og serviceskript er uendret.
+Historisk trigger for heng er UKJENT; ingen garanti om framtidig fravær av feil.
+
+Minste kilderetting utvider eksisterende checkpointkontroll til autentisk
+telemetri-SIGTERM og bevarer faktisk feilstatus/telemetriUKJENT/hardwareacceptedfalse.
+Bare siste full10-verifiserte checkpoint kvalifiseres; fersk signert preflight,
+SOURCE, snapshot og eksakt admisjon er fortsatt obligatorisk. Guardens helper-
+stderr skjules ikke lenger. Samme2s-timeout, nonce/signatur, alle ressurstak og
+fail-closed-stopp består. Ingen modell/engine/data/loss/recipe/trajectory-endring.
+68 faktiske fokuserte CPU-tester bestod (29 beholdte resource,37 nye recovery,
+2 faktiske queryfeil-injeksjoner).157/160 Q3-eiere er uendret; kun authority,
+ops og én stderr-linje er rettet. Q4 binder162 eiere, inklusive to nye testeiere.
+Metadatakvalifisering målte0CUDA/Module/NPZ/PT/modell/optimizer-konstruksjon.
+
+Q4 `SOURCE_QUALIFICATION_004.json` SHA
+`96c2eb0e6d1b1d1fa69854775d7496047248ff4c1a1a8a150504f6f034d5b41d`;
+QA004 `574a9750c0deaef696fcb0febbfe7c60c425c310745ca40b910bb9cfb5b58b34`;
+CONTRACT004 `a896ee8bb1c4770b33f32eea30916e4c0308e959319b16d8aeaee86fba56442b`.
+Disse ligger i `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002`.
+Nye årsaks-/test-/original-/peer-/kvalifiseringsbevis ligger i
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_TELEMETRY_RECOVERY_20261130_001`.
+
+Ved dette snapshotet er alle seks flagg false/ingen NN. Etter sjekket commit/push:
+bruk uendret Mac-controller med fersk plan fra registrert8192. Kun faktisk CLAIM/
+prosess/guard viser livekjøring. Ingen kilde/HEAD/policyendring under NN.
+200W target/250W nødstopp, maks30/patience3/min_delta0.0001 og TEST-segl beholdes.
+Hardreset uten autentisk RESULT/TERMINAL er fortsatt ukvalifisert og sperret.
+Accuracy/klassefordeling er fortsatt ikke lagret i VAL; BCEforbedring er ikke
+bevist treffrate/handelsedge. Den separate rapporteringsmangelen er ikke løst her.
+
+## Bevarte resultater og fullført revisjon
+
 Arbeidssted er `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 Les GX1_RULES.md fullt. Start med branch/log og `bash scripts/gx1_handover.sh --check`
 til `/tmp`. Les denne siste overleveringen og aktuelle felt i NEXT_RUN_POLICY.json.
@@ -24,8 +69,8 @@ B256/137 forwards/siste118. Faktisk NN-tid inkludert hele VAL var6615.359s,
 Alle tellere var eksakte, alle seks bookends true, kildefirewall0. Ingen TEST/M1/GC.
 Original RESULT/TERMINAL, LAST/BEST og full FINAL på separat Mac er beholdt.
 
-Aktuelt segment er `NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005`.
-Registrert LAST er segmentets `EPOCH002_COMPLETE_CAMPAIGN.json`, SHA
+Siste fullførte epokesegment er `NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005`.
+Siste fullførte epokes checkpoint er segmentets `EPOCH002_COMPLETE_CAMPAIGN.json`, SHA
 `a04129badce0c64be4e9f4d90ebb6c5ee2b0b68d562092db1fe11546a206e78e`.
 FINAL322 medlemmer er fysisk sikret på separat Mac med F_FULLFSYNC og full
 uavhengig medlemsreadback. REGISTER/SOURCE/FINAL-refs står i kampanjepolicyen.
@@ -112,15 +157,8 @@ faktisk draw. GPUcore75C/mem80C/VRAM12GiB, CPU80C/125W, hostminne/commit8GiB,
 20G/512M,8tråder/CPU0–18/tasks128 og12000/11970s per epoke/rest beholdes.
 Ingen automatisk omstart eller vanlig Windows-vedlikehold som oppdiktet treningsstopp.
 
-Ved dette lukkede audit-snapshotet kjører ingen NN, alle seks flagg er false.
-Original Mac-supervisor ble holdt etter ekte epoch2/FINAL og pensjonert uten signal
-til WSL/treneren. PREPARED plan006 fikk ingen CLAIM og er pensjonert/rem0; aldri
-relanser den. Etter sjekket commit/push skal uendret eksisterende Mac-controller
-starte fersk sekvens007 fra registrert LAST7388, mot epoke3-slutt11082. Egen ny
-preflight, fysisk SOURCE/register og eksakt admisjon må bestå før NN. Bare aktuell
-policy/CLAIM/ekte prosess viser livekjøring; denne teksten er et boundary-snapshot.
-Ingen kilde/HEAD/policy-endring under fryst NN. Stabil langkjøring kontrolleres
-omtrent hver15.–30.minutt; ingen minuttvis modellpolling eller ekstra modellrunder.
+Den fullførte auditens boundary-snapshot er avløst av seneste grense øverst.
+Stabil NN-kjøring kontrolleres omtrent hvert15.–30.minutt uten ekstra modellrunder.
 
 Aktiv profil beholder åtte genuine XAU-familier og M5/M15/H1/H4/D1, fire egne
 native tekniske D1-felt,261 signal-/75 kontinuerlige kontekst-/1 kategorisk felt.

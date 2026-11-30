@@ -14,6 +14,7 @@ CAMPAIGN='NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002'
 EARLY={'metric':'development_VAL_M5_certified_side_mean_BCE','mode':'min','patience':3,'min_delta':0.0001}
 SELF='gx1/audit/native_future_state_m5_side_mean_campaign_v1.py'
 POWER_RECOVERY_WITNESS={'path':'/home/andre2/GX1_RUNS/GX1_NATIVE_TA_POWER_RECOVERY_20261130_001/FAILED_WITNESS.json','sha256':'d11216c50af8435a94d48bd595860897fb39a3b0c7889b52c3f8202a30578276'}
+TELEMETRY_RECOVERY_WITNESS={'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_TELEMETRY_RECOVERY_20261130_001/FAILED_WITNESS.json', 'sha256': '35a304b96568793deaea71da9587df0228966d239fbbb47f7b9f42bd015b5691'}
 
 
 def canonical_json(value):
@@ -72,7 +73,12 @@ def operational_power_source_bridge():
     names={SELF,'scripts/gx1_native_ta_campaign_ops.py'}
     need(set(witness['before_source'])==names,'POWER_RECOVERY_SOURCE_SCOPE')
     owners={}
-    old=ast.parse(Path(witness['before_source'][SELF]['path']).read_text());current=ast.parse((REPO/SELF).read_text())
+    # Historical Q2->Q3 proof uses authenticated Q3 bytes, never current bytes relabelled as old.
+    telemetry=read(TELEMETRY_RECOVERY_WITNESS);q3=read(telemetry['source_qualification'])
+    snapshots=telemetry['before_source']
+    for name in names:
+        need(ref(snapshots[name]['path'])==snapshots[name]and snapshots[name]['sha256']==q3['source_owners'][name],'POWER_RECOVERY_AUTHENTIC_Q3_SNAPSHOT')
+    old=ast.parse(Path(witness['before_source'][SELF]['path']).read_text());current=ast.parse(Path(snapshots[SELF]['path']).read_text())
     changed={'source_qualification','require_checkpoint','build_campaign_plan','require_reused_gpu_qualification','campaign_authority_projection'}
     added={'operational_power_source_bridge','power_recovery_source_qualification','power_guard_checkpoint_evidence'}
     def key(node):
@@ -90,7 +96,7 @@ def operational_power_source_bridge():
     for name in sorted(names):
         before=witness['before_source'][name]
         need(ref(before['path'])==before and prior['source_owners'][name]==before['sha256'],'POWER_RECOVERY_AUTHENTIC_BEFORE')
-        owners[name]={'before_sha256':before['sha256'],'after_sha256':ref(REPO/name)['sha256']}
+        owners[name]={'before_sha256':before['sha256'],'after_sha256':snapshots[name]['sha256']}
     return {'schema_version':'gx1_campaign_power_operational_source_bridge_v1','recovery_witness':POWER_RECOVERY_WITNESS,
         'owners':owners,'permitted_authority_function_changes':sorted(changed),'added_metadata_helpers':sorted(added),
         'unchanged_authority_AST_nodes':count,'numerical_engine_and_hardware_guards_unchanged':True}
@@ -143,8 +149,11 @@ def power_guard_checkpoint_evidence(plan_ref,result_ref,terminal_ref,guard_ref,c
         and ref(path)==guard_ref and not path.is_symlink(),'POWER_RECOVERY_AUTHENTIC_GUARD')
     lines=path.read_text().splitlines();stops=[x for x in lines if re.search(r'\bevent=stop\b',x)]
     fatals=[x for x in lines if re.search(r'\bevent=fatal\b',x)]
-    need(len(stops)==len(fatals)==1 and re.findall(r'\breason=([A-Za-z0-9_]+)',stops[0])==['power_draw']
-        and 'message=GPU safety threshold breached: power_draw telemetry_samples='in fatals[0]
+    need(len(stops)==len(fatals)==1,'POWER_RECOVERY_EXACT_POWER_STOP')
+    reasons=re.findall(r'\breason=([A-Za-z0-9_]+)',stops[0]);need(len(reasons)==1,'POWER_RECOVERY_EXACT_POWER_STOP')
+    reason=reasons[0];telemetry=reason=='telemetry_unavailable'
+    message='CUDA telemetry became unavailable'if telemetry else'GPU safety threshold breached: power_draw'
+    need(reason in('power_draw','telemetry_unavailable')and 'message='+message+' telemetry_samples='in fatals[0]
         and re.findall(r'\bpid=(\d+)\b',stops[0])==[str(claim['process_identity']['pid'])],'POWER_RECOVERY_EXACT_POWER_STOP')
     def value(name):
         values=re.findall(r'\b'+re.escape(name)+r'=(-?\d+(?:\.\d+)?)\b',fatals[0])
@@ -152,7 +161,9 @@ def power_guard_checkpoint_evidence(plan_ref,result_ref,terminal_ref,guard_ref,c
         return float(values[0])
     limits=plan['execution'];actual={k:value(k)for k in('peak_core_temp_c','peak_memory_temp_c','peak_power_draw_w',
         'peak_memory_used_mib','peak_cpu_temp_c','peak_cpu_package_power_w','min_host_available_bytes','min_host_commit_headroom_bytes','telemetry_samples')}
-    need(actual['telemetry_samples']>0 and actual['peak_power_draw_w']>limits['GPU_draw_stop_W']
+    # These are historical observed samples, never a claim of current hardware readiness.
+    draw_ok=(0<=actual['peak_power_draw_w']<=limits['GPU_draw_stop_W'])if telemetry else actual['peak_power_draw_w']>limits['GPU_draw_stop_W']
+    need(actual['telemetry_samples']>0 and draw_ok
         and actual['peak_core_temp_c']<limits['GPU_core_stop_C']and actual['peak_memory_temp_c']<limits['GPU_memory_stop_C']
         and actual['peak_memory_used_mib']*1024**2<limits['cuda_peak_reserved_bytes_max']
         and actual['peak_cpu_temp_c']<limits['CPU_stop_C']and actual['peak_cpu_package_power_w']<limits['CPU_package_stop_W']
@@ -170,14 +181,89 @@ def power_guard_checkpoint_evidence(plan_ref,result_ref,terminal_ref,guard_ref,c
     proofs=[v for v in iv['checkpoint_IO_proofs']if v['receipt']==checkpoint_ref]
     need(len(proofs)==1 and proofs[0]['before']==proofs[0]['after']==checked['envelope']['proof'],'POWER_RECOVERY_DURABLE_FULL10_IO')
     need(all(iv['counts'][k]==0 for k in('normalization_fits','prior_fits','TEST_rows','GC_rows','M1_rows')),'POWER_RECOVERY_FORBIDDEN_COUNTERS')
-    return {'schema_version':'gx1_campaign_verified_power_stop_checkpoint_v1','status':'FAILED_POWER_GUARD_WITH_RECOVERABLE_LAST',
+    evidence={'schema_version':'gx1_campaign_verified_power_stop_checkpoint_v1','status':'FAILED_POWER_GUARD_WITH_RECOVERABLE_LAST',
         'plan':plan_ref,'result':result_ref,'terminal':terminal_ref,'claim':result['claim'],'hardware_guard_log':guard_ref,
         'invariants':iv_ref,'checkpoint':checkpoint_ref,'durable_cursor':state['global_optimizer_updates'],
         'actual_optimizer_updates':plan['starting_cursor']+iv['counts']['optimizer_steps'],
         'actual_segment_optimizer_updates':iv['counts']['optimizer_steps'],'raw_stop_reason':'power_draw','raw_stop_or_fatal':True,
         'raw_failure_preserved':True,'other_observed_bounds_healthy':actual,'future_fresh_preflight_required':True}
+    if telemetry:
+        evidence.update(schema_version='gx1_campaign_verified_telemetry_stop_checkpoint_v1',status='FAILED_TELEMETRY_GUARD_WITH_RECOVERABLE_LAST',
+            raw_stop_reason=reason,telemetry_available_at_stop=False,hardware_accepted=False,recovery_scope='checkpoint_eligibility_only',
+            future_fresh_signed_preflight_required=True)
+    return evidence
+
+
+def operational_telemetry_source_bridge():
+    """Exact Q3 operational source delta; immutable numerical owners remain Q3."""
+    import ast
+    witness=read(TELEMETRY_RECOVERY_WITNESS);prior=read(witness['source_qualification'])
+    names={SELF,'scripts/gx1_native_ta_campaign_ops.py'};owners={}
+    changed={'operational_power_source_bridge','power_guard_checkpoint_evidence','source_qualification',
+        'require_reused_gpu_qualification','require_checkpoint','build_campaign_plan'}
+    added={'operational_telemetry_source_bridge','telemetry_recovery_source_qualification'}
+    def nodes(path):
+        result={}
+        for n in ast.parse(Path(path).read_text()).body:
+            if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):key=('definition',n.name)
+            elif isinstance(n,ast.Assign):key=('assignment',tuple(ast.dump(t,include_attributes=False)for t in n.targets))
+            else:key=('other',ast.dump(n,include_attributes=False))
+            need(key not in result,'TELEMETRY_RECOVERY_DUPLICATE_SOURCE_NODE');result[key]=n
+        return result
+    before=witness['before_source'][SELF];old=nodes(before['path']);current=nodes(REPO/SELF)
+    extra={('definition',n)for n in added}
+    extra.add(next(k for k,n in current.items()if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='TELEMETRY_RECOVERY_WITNESS'for t in n.targets)))
+    need(set(current)-set(old)==extra and set(old)<=set(current),'TELEMETRY_RECOVERY_EXACT_ADDED_METADATA')
+    count=0
+    for k,n in old.items():
+        if isinstance(n,ast.FunctionDef)and n.name in changed:continue
+        need(ast.dump(n,include_attributes=False)==ast.dump(current[k],include_attributes=False),'TELEMETRY_RECOVERY_UNCHANGED_AUTHORITY_AST:'+str(k));count+=1
+    for name in sorted(names):
+        b=witness['before_source'][name]
+        need(ref(b['path'])==b and prior['source_owners'][name]==b['sha256'],'TELEMETRY_RECOVERY_AUTHENTIC_Q3_SOURCE')
+        owners[name]={'before_sha256':b['sha256'],'after_sha256':ref(REPO/name)['sha256']}
+    wrapper='scripts/gx1_guarded_trainer_exec.sh';b=witness['before_source'][wrapper]
+    need(ref(b['path'])==b and prior['source_owners'][wrapper]==b['sha256'],'TELEMETRY_RECOVERY_AUTHENTIC_WRAPPER_BEFORE')
+    raw=Path(b['path']).read_bytes();lines=[line for line in raw.splitlines(keepends=True)if b'--host-resources'in line and b' 2>/dev/null'in line]
+    need(len(lines)==1 and lines[0].count(b' 2>/dev/null')==1,'TELEMETRY_RECOVERY_EXACT_STDERR_PROJECTION')
+    expected=raw.replace(lines[0],lines[0].replace(b' 2>/dev/null',b'',1),1)
+    need((REPO/wrapper).read_bytes()==expected,'TELEMETRY_RECOVERY_WRAPPER_ONLY_STDERR_CHANGE')
+    owners[wrapper]={'before_sha256':b['sha256'],'after_sha256':ref(REPO/wrapper)['sha256']}
+    return {'schema_version':'gx1_campaign_telemetry_operational_source_bridge_v1','recovery_witness':TELEMETRY_RECOVERY_WITNESS,
+        'owners':owners,'permitted_authority_function_changes':sorted(changed),'added_metadata_helpers':sorted(added),
+        'unchanged_authority_AST_nodes':count,'numerical_engine_unchanged':True,'historical_power_bridge':operational_power_source_bridge()}
+
+
+def telemetry_recovery_source_qualification(binding):
+    design=read(DESIGN);witness=read(TELEMETRY_RECOVERY_WITNESS);prior=read(witness['source_qualification']);q=read(binding)
+    need(binding['path']==str(E/'SOURCE_QUALIFICATION_004.json')
+        and q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
+        and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==DESIGN
+        and q.get('recovery_witness')==TELEMETRY_RECOVERY_WITNESS
+        and q.get('predecessor_source_qualification')==witness['source_qualification']
+        and q.get('reused_GPU_proof')==design['previous_recovery'],'TELEMETRY_RECOVERY_SOURCE_QUALIFICATION')
+    allowed={SELF,'scripts/gx1_native_ta_campaign_ops.py','scripts/gx1_guarded_trainer_exec.sh','tests/test_gx1_capped_run_contract.py'}
+    extra={'tests/test_native_campaign_telemetry_recovery_v1.py','tests/test_gx1_capped_run_contract.py'};owners=q['source_owners']
+    need(set(owners)==set(prior['source_owners'])|extra,'TELEMETRY_RECOVERY_EXACT_OWNER_INVENTORY')
+    for name,digest in prior['source_owners'].items():
+        if name not in allowed:need(owners[name]==digest,'TELEMETRY_RECOVERY_UNCHANGED_NUMERICAL_OWNER:'+name)
+    for name,digest in owners.items():
+        path=REPO/name
+        need(type(name)is str and not Path(name).is_absolute()and '..'not in Path(name).parts
+            and path.is_file()and not path.is_symlink()and path.resolve()==path and ref(path)['sha256']==digest,'TELEMETRY_RECOVERY_CURRENT_OWNER:'+name)
+    need(q.get('source_compatibility_bridge')==operational_telemetry_source_bridge(),'TELEMETRY_RECOVERY_EXACT_SOURCE_BRIDGE')
+    tests=q.get('focused_tests',{});need(type(tests.get('passed'))is int and tests['passed']>0 and tests.get('failed')==0
+        and tests.get('exit_code')==0,'TELEMETRY_RECOVERY_FOCUSED_TESTS')
+    keys={'CUDA_initializations','Module_constructions','NPZ_payload_decodes','PT_checkpoint_decodes','model_constructions','optimizer_constructions'}
+    need(set(q.get('forbidden_attempt_counts',{}))==keys and all(type(v)is int and v==0 for v in q['forbidden_attempt_counts'].values()),'TELEMETRY_RECOVERY_METADATA_ONLY')
+    for b in tests.get('receipts',[]):need(ref(b['path'])==b,'TELEMETRY_RECOVERY_TEST_RECEIPT')
+    need(q['development_VAL_manifest']==prior['development_VAL_manifest']==design['development_VAL']['manifest']
+        and q['development_VAL_producer']==prior['development_VAL_producer']==design['development_VAL']['producer'],'TELEMETRY_RECOVERY_FROZEN_VAL_INPUTS')
+    return design,q
+
 
 def source_qualification(binding):
+    if binding['path']==str(E/'SOURCE_QUALIFICATION_004.json'):return telemetry_recovery_source_qualification(binding)
     if binding['path']==str(E/'SOURCE_QUALIFICATION_003.json'):return power_recovery_source_qualification(binding)
     design=read(DESIGN);q=read(binding);prior=read(design['previous_source_qualification'])
     need(binding['path']==str(E/'SOURCE_QUALIFICATION.json')and q.get('schema_version')=='gx1_native_ta_campaign_source_qualification_v1'
@@ -243,8 +329,9 @@ def require_validation_manifest(binding):
 
 def require_reused_gpu_qualification(binding,source_qualification_ref,design,q):
     value=read(binding);previous_proof=read(design['previous_recovery']);old_design=read(design['reused_input_design'])
-    recovery=q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
-    expected_name='QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'
+    telemetry=q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
+    recovery=telemetry or q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
+    expected_name='QUALIFICATION_ACCEPTANCE_004.json'if telemetry else'QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'
     expected_status='PASS_SOURCE_COMPATIBLE_OPERATIONAL_RECOVERY'if recovery else'PASS_SOURCE_COMPATIBLE_FRESH_CAMPAIGN'
     need(binding['path']==str(E/expected_name)and value.get('status')==expected_status
         and value.get('source_design')==DESIGN and value.get('source_qualification')==source_qualification_ref
@@ -256,7 +343,7 @@ def require_reused_gpu_qualification(binding,source_qualification_ref,design,q):
         and previous_proof.get('campaign_control_state_equal')is True
         and design['model_contract']==old_design['model_contract']
         and q['reused_GPU_proof']==design['previous_recovery'],'CAMPAIGN_REUSED_NUMERICAL_GPU_IDENTITY')
-    if recovery:need(value.get('recovery_witness')==POWER_RECOVERY_WITNESS and value.get('trajectory_unchanged')is True,'POWER_RECOVERY_UNCHANGED_TRAJECTORY')
+    if recovery:need(value.get('recovery_witness')==(TELEMETRY_RECOVERY_WITNESS if telemetry else POWER_RECOVERY_WITNESS)and value.get('trajectory_unchanged')is True,'POWER_RECOVERY_UNCHANGED_TRAJECTORY')
     return value
 
 def require_checkpoint(binding,*,production):
@@ -293,7 +380,7 @@ def require_checkpoint(binding,*,production):
     need(gate.get('plan')==claim['plan']and type(gate.get('remaining_invocations'))is int and gate['remaining_invocations']==0
         and all(gate.get(k)is False for k in('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized','development_VAL_authorized','relaunch_allowed')),
         'CAMPAIGN_PARENT_EXACT_CLOSED_GATE')
-    allowed_sources=(ref(E/'SOURCE_QUALIFICATION.json'),ref(E/'SOURCE_QUALIFICATION_003.json'))
+    allowed_sources=(ref(E/'SOURCE_QUALIFICATION.json'),ref(E/'SOURCE_QUALIFICATION_003.json'),ref(E/'SOURCE_QUALIFICATION_004.json'))
     need(producer.get('source_qualification')in allowed_sources
         and producer.get('source_owners')==read(producer['source_qualification'])['source_owners'],'CAMPAIGN_PARENT_CURRENT_SOURCE_QUALIFICATION')
     acceptance=read(gate['acceptance'])
@@ -408,19 +495,22 @@ def build_campaign_plan(role,runtime,source_qualification_ref,validation_manifes
         inputs['campaign_state']=receipt['campaign_state']
     qualification=None
     if production:
-        recovery=q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
-        qa=ref(E/('QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'));require_reused_gpu_qualification(qa,source_qualification_ref,design,q)
+        telemetry=q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
+        recovery=telemetry or q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
+        qa=ref(E/('QUALIFICATION_ACCEPTANCE_004.json'if telemetry else'QUALIFICATION_ACCEPTANCE_003.json'if recovery else'QUALIFICATION_ACCEPTANCE.json'));require_reused_gpu_qualification(qa,source_qualification_ref,design,q)
         qualification=qa;inputs['campaign_qualification']=qa
     execution=copy.deepcopy(design['execution'])
     if not production:execution.update(outer_seconds=1800,internal_seconds=1770)
     from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as engine
-    recovery=q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
-    campaign_binding=ref(E/('CAMPAIGN_CONTRACT_003.json'if recovery else'CAMPAIGN_CONTRACT.json'if production else'QUALIFICATION_CAMPAIGN_CONTRACT.json'))
+    telemetry=q.get('schema_version')=='gx1_native_ta_campaign_telemetry_recovery_source_qualification_v1'
+    recovery=telemetry or q.get('schema_version')=='gx1_native_ta_campaign_operational_recovery_source_qualification_v1'
+    campaign_binding=ref(E/('CAMPAIGN_CONTRACT_004.json'if telemetry else'CAMPAIGN_CONTRACT_003.json'if recovery else'CAMPAIGN_CONTRACT.json'if production else'QUALIFICATION_CAMPAIGN_CONTRACT.json'))
     contract=read(campaign_binding)
     if recovery:
         need(contract['trajectory']==read(ref(E/'CAMPAIGN_CONTRACT.json'))['trajectory'],'POWER_RECOVERY_EXACT_ORIGINAL_TRAJECTORY')
-        inputs['operational_recovery_witness']=POWER_RECOVERY_WITNESS
-        inputs['operational_predecessor_source_qualification']=read(POWER_RECOVERY_WITNESS)['original_source_qualification']
+        recovery_witness=TELEMETRY_RECOVERY_WITNESS if telemetry else POWER_RECOVERY_WITNESS
+        inputs['operational_recovery_witness']=recovery_witness
+        inputs['operational_predecessor_source_qualification']=read(recovery_witness)['source_qualification'if telemetry else'original_source_qualification']
     need(contract['source_design']==DESIGN and contract['source_qualification']==source_qualification_ref
         and contract['qualification_only']is(not production)and contract['validation_manifest']==validation_manifest,'CAMPAIGN_LOGICAL_CONTRACT')
     plan.update(schema_version=SCHEMA,run_id=run_id,stage=run_id.lower(),role=role,lane='campaign',

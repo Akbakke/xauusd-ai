@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "WHOLE_PROJECT_AUDIT_COMPLETE_EPOCH2_LAST7388_READY_FRESH_RESUME_200W",
+  "status": "TELEMETRY_REPAIR_QUALIFIED_READY_EPOCH3_RESUME_LAST8192_200W",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Continue existing campaign002 from registered epoch2 LAST7388 with new exact resume plan; max30/earlystop3/delta0.0001; target200W and all existing guards. Retired006 must not relaunch.",
+  "next_action": "Continue samecampaign002 epoch3 fromdurable8192 withfreshnewplan008 aftercanonicalpreflight/SOURCE/exactadmission. 193unsavedupdatesrecompute. Neverrelaunch007.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Campaign002 completed2epochs/7388updates and entireVAL; epoch2 wholeTRAIN+VAL6615.359s. Userrequested wholeprojectaudit and exactowner cleanup complete at safe closedboundary. Freshresume pending.",
+    "current_activity": "Epoch3 segment007 stopped ontelemetry_unavailable after997actualupdates; durable8192. Exactbridge taskrestart restored12/12freshsignedqueries; source/Q4recoveryqualified, FINALseparatelyverified, new008admissionpending.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7402,7 +7402,7 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "LATEST_COMPLETED_CAMPAIGN002_EPOCH2_FULL_TRAIN_PLUS_DEVELOPMENT_VAL",
+    "latest_terminal_role": "LATEST_COMPLETED_EPOCH2; interrupted007 tracked separately in latest_interruption",
     "runtime_root": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005",
     "latest_terminal": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005/TERMINAL.json",
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Continue existing campaign002 from registered epoch2 LAST7388 with new exact resume plan; max30/earlystop3/delta0.0001; target200W and all existing guards. Retired006 must not relaunch.",
+    "next_action": "Continue samecampaign002 epoch3 fromdurable8192 withfreshnewplan008 aftercanonicalpreflight/SOURCE/exactadmission. 193unsavedupdatesrecompute. Neverrelaunch007.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -25004,8 +25004,15 @@
       "chat_id": "01a18c19-1a49-7f61-a8b3-282834dd1518"
     },
     "latest_interruption": {
-      "path": "/home/andre2/GX1_RUNS/DIRECTION_FAMILY_ADDED_VALUE_20261030_01a18c19/FIT_SESSION_REGIME_001/UNEXPECTED_INTERRUPTION_INTEGRITY_001.json",
-      "sha256": "a24c10b0873f8c94ea086c8c79083d390092521a9aabf77523c3624e2ecfe020"
+      "run_id": "NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007",
+      "report": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_TELEMETRY_RECOVERY_20261130_001/RECOVERY_REPORT.json",
+        "sha256": "0b5473aba7991a2a5bf7a021df75e9c642a1ecb13e08c911597dcbdea8b1a3f9"
+      },
+      "raw_failure_preserved": true,
+      "actual_global_updates": 8385,
+      "durable_global_updates": 8192,
+      "unsaved_updates": 193
     },
     "current_native_launch_scope": null,
     "current_host_interruption": {
@@ -27802,8 +27809,8 @@
       "sha256": "9c86d96a64816c7ff660a2afe47bf378b708006187cd1c8792cf2fbf9c586bee"
     },
     "latest_source_qualification": {
-      "path": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_M5_NEXT_NATIVE_PASS_20261109_001/SOURCE_REVIEW.json",
-      "sha256": "ee95497cfee657394819d0d4a9c46af3a48d9e8f44ccb71f699d1fbd71b33fef"
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_QUALIFICATION_004.json",
+      "sha256": "96c2eb0e6d1b1d1fa69854775d7496047248ff4c1a1a8a150504f6f034d5b41d"
     },
     "latest_original_cuda_trace_review": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/TA_M5_ORIGINAL_TRACE_REVIEW.json",
@@ -28191,8 +28198,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "WHOLE_PROJECT_AUDIT_COMPLETE_EPOCH2_LAST7388_READY_FRESH_RESUME_200W",
-    "observed_utc": "2026-11-30T10:55:56.414392+00:00",
+    "status": "TELEMETRY_REPAIR_QUALIFIED_READY_EPOCH3_RESUME_LAST8192_200W",
+    "observed_utc": "2026-11-30T13:42:35.496451+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -28628,7 +28635,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Campaign002 completed2full epochs and7388 logicaloptimizerupdates; LAST/BESTepoch2 physicallyFINALverified. Prior418actual/256durablepowerstop is historical interruption before these completed epochs.",
-    "current_execution_mode": "idle_audit_complete_registered_epoch2_resume_ready",
+    "current_execution_mode": "idle_telemetry_repair_qualified_fresh_epoch3_resume_ready",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -28815,8 +28822,8 @@
       "current_technical_epoch_time_still_extrapolated": true
     },
     "current_execution_plan": {
-      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005.json",
-      "sha256": "abd471c07baee61510b66a64ff4fdc27cf4e6ac09962c1afcef11bbfa0d2f07b"
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007.json",
+      "sha256": "b53ba2608253361ec04740a422267a8002b6dbbe574cc3f0bb4c20665d104a33"
     },
     "latest_recovery_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json",
@@ -28827,8 +28834,8 @@
       "sha256": "ceb2db01d71c183b7e046e8e33e158b12a1ec3f64339c087b9f33d6acefc30e6"
     },
     "campaign_epoch": 2,
-    "last_observed_optimizer_updates": 7388,
-    "last_durable_optimizer_updates": 7388,
+    "last_observed_optimizer_updates": 8385,
+    "last_durable_optimizer_updates": 8192,
     "campaign_state": {
       "VAL_history": [
         {
@@ -28858,7 +28865,7 @@
       ],
       "bad_epochs": 0,
       "baseline_metric": 0.6926576095753939,
-      "batch_in_epoch": 3694,
+      "batch_in_epoch": 804,
       "best_checkpoint": {
         "locator": {
           "cursor": 7388,
@@ -28874,10 +28881,11 @@
       "best_metric": 0.6881483640838206,
       "campaign_id": "NATIVE_V3_M5_TECHNICAL_ONLY_30EPOCH_20261129_002",
       "completed_epochs": 2,
-      "epoch": 2,
-      "global_optimizer_updates": 7388,
+      "contract_sha256": "9f654e338e1ec5500fd6adac0def281a0467c0aaa30263e7a3d95cd47a767a22",
+      "epoch": 3,
+      "global_optimizer_updates": 8192,
       "latest_metric": 0.6881483640838206,
-      "phase": "EPOCH_COMPLETE",
+      "phase": "TRAIN",
       "qualification_only": false
     },
     "current_training_active": false
@@ -31454,7 +31462,7 @@
     "source_bindings_sha256": "f2295cb9fc6ec02fa3763de367a96af9becee08ee73f89ae8aa04f204d142f83",
     "test_data_used": false
   },
-  "updated_utc": "2026-11-30T10:55:56.414392+00:00",
+  "updated_utc": "2026-11-30T13:42:35.496451+00:00",
   "dynamic_m5_loss_scale_fit_run": {
     "status": "COMPLETE_WHOLE_TRAIN_RMS_ARTIFACT_PUBLISHED_NO_NATIVE_ADMISSION",
     "execution_authorized": false,
@@ -113574,7 +113582,7 @@
     "last_durable_optimizer_updates": 512
   },
   "native_v3_m5_technical_only_30epoch_preparation_20261129_002": {
-    "status": "QUALIFIED_READY_REGISTERED_LAST_RESUME_200W",
+    "status": "QUALIFIED_READY_REGISTERED_LAST8192_TELEMETRY_RECOVERY_200W",
     "source_design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_DESIGN.json",
       "sha256": "1c421e19e6d09a8580a27263580f87083b31d47063c96e7bf16925bf049eb8f5"
@@ -113584,12 +113592,12 @@
     "training_authorized": false,
     "max_epochs": 30,
     "source_qualification": {
-      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_QUALIFICATION_003.json",
-      "sha256": "e1a0721c3e01e7d28f792ea8d8a5e4d83d35fc7d52bd06329b951ce4d90bcf24"
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_QUALIFICATION_004.json",
+      "sha256": "96c2eb0e6d1b1d1fa69854775d7496047248ff4c1a1a8a150504f6f034d5b41d"
     },
     "qualification": {
-      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/QUALIFICATION_ACCEPTANCE_003.json",
-      "sha256": "8cbd25bd7369af716727d1f434e3da689dfe2edd5405f48e2912ae53a5e14c00"
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/QUALIFICATION_ACCEPTANCE_004.json",
+      "sha256": "574a9750c0deaef696fcb0febbfe7c60c425c310745ca40b910bb9cfb5b58b34"
     },
     "fresh_factory_only": true,
     "old001_weights_forbidden": true,
@@ -113599,35 +113607,38 @@
         "sha256": "0cda2a223a36d7070f07101661ad3fbc65f8187da6a88cbc478881c86613118a"
       },
       "latest_segment": {
-        "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005.json",
-        "sha256": "abd471c07baee61510b66a64ff4fdc27cf4e6ac09962c1afcef11bbfa0d2f07b"
+        "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007.json",
+        "sha256": "b53ba2608253361ec04740a422267a8002b6dbbe574cc3f0bb4c20665d104a33"
       },
       "latest_checkpoint": {
-        "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005/EPOCH002_COMPLETE_CAMPAIGN.json",
-        "sha256": "a04129badce0c64be4e9f4d90ebb6c5ee2b0b68d562092db1fe11546a206e78e"
+        "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007/UPDATE008192_CAMPAIGN.json",
+        "sha256": "a698ca6cfe165e04d713e21291d221c212d1f31269c5486088227615d971c505"
       },
-      "phase": "EPOCH_COMPLETE",
+      "phase": "TRAIN",
       "completed_epochs": 2,
-      "global_optimizer_updates": 7388,
-      "last_sequence": 5,
+      "global_optimizer_updates": 8192,
+      "last_sequence": 7,
       "best_checkpoint": {
         "locator": {
           "cursor": 7388,
           "name": "EPOCH002_COMPLETE.pt",
           "run_id": "NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005"
         },
-        "receipt": null
+        "receipt": {
+          "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005/EPOCH002_COMPLETE_CAMPAIGN.json",
+          "sha256": "a04129badce0c64be4e9f4d90ebb6c5ee2b0b68d562092db1fe11546a206e78e"
+        }
       }
     },
     "factory_start_consumed": true,
-    "next_action": "RESUME_ONLY_REGISTERED_EPOCH2_LAST7388_WITH_FRESH_PLAN",
+    "next_action": "FRESH_RESUME_PLAN_FROM_REGISTERED_LAST8192",
     "resume_only_from": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005/EPOCH002_COMPLETE_CAMPAIGN.json",
-      "sha256": "a04129badce0c64be4e9f4d90ebb6c5ee2b0b68d562092db1fe11546a206e78e"
+      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007/UPDATE008192_CAMPAIGN.json",
+      "sha256": "a698ca6cfe165e04d713e21291d221c212d1f31269c5486088227615d971c505"
     },
     "recovery_metadata_proof": {
-      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_POWER_RECOVERY_20261130_001/RESUME_METADATA_IDENTITY_001.json",
-      "sha256": "e66c8ed6317a7ef20d73e8f42462642f18fed2b03d3b874925556f82efc5eabd"
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_TELEMETRY_RECOVERY_20261130_001/Q4_PREPARATION_PROOF_001.json",
+      "sha256": "5f7814eb7c65f4a3adb22bad83ae3bfb17365e55a82bb503a06dafb565572122"
     }
   },
   "native_v3_m5_technical_only_campaign_epoch_20261129_002": {
@@ -113851,5 +113862,64 @@
     "relaunch_allowed": false,
     "deleted_allocated_bytes": 1332080640,
     "original_data_checkpoints_receipts_preserved": true
+  },
+  "native_v3_m5_technical_only_campaign_resume_20261129_007": {
+    "status": "CLOSED_CONSUMED_FAILED_INTERRUPTED",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007.json",
+      "sha256": "b53ba2608253361ec04740a422267a8002b6dbbe574cc3f0bb4c20665d104a33"
+    },
+    "role": "resume",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_DESIGN.json",
+      "sha256": "1c421e19e6d09a8580a27263580f87083b31d47063c96e7bf16925bf049eb8f5"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_QUALIFICATION_003.json",
+      "sha256": "e1a0721c3e01e7d28f792ea8d8a5e4d83d35fc7d52bd06329b951ce4d90bcf24"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007_PREFLIGHT.json",
+      "sha256": "142da3f3a0be18d8a657ad07d5a14ce785349307eeb727bc24bcb5792566b7b2"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007_SOURCE_BACKUP.json",
+      "sha256": "64f50c82b17d71f6d68d03bbe67c26168c3c52348632a371eacc96926b4fa714"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007_ACCEPTANCE.json",
+      "sha256": "39a5b172f5fcd8dfb0dbcfbe05a8c880212f887ca9508aab1ebf2a84b9191111"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_007_FINAL_BACKUP.json",
+      "sha256": "8ddac47ec8d4dbe15553917347d8626822fbd331d80f2d10e605ffc851b4fe03"
+    }
+  },
+  "native_ta_telemetry_recovery_20261130_001": {
+    "status": "COMPLETE_SOURCE_AND_CHECKPOINT_QUALIFICATION_FRESH_LAUNCH_PENDING",
+    "report": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_TELEMETRY_RECOVERY_20261130_001/RECOVERY_REPORT.json",
+      "sha256": "0b5473aba7991a2a5bf7a021df75e9c642a1ecb13e08c911597dcbdea8b1a3f9"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/SOURCE_QUALIFICATION_004.json",
+      "sha256": "96c2eb0e6d1b1d1fa69854775d7496047248ff4c1a1a8a150504f6f034d5b41d"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002/QUALIFICATION_ACCEPTANCE_004.json",
+      "sha256": "574a9750c0deaef696fcb0febbfe7c60c425c310745ca40b910bb9cfb5b58b34"
+    },
+    "remaining_invocations": 0,
+    "execution_authorized": false,
+    "training_authorized": false
   }
 }

@@ -261,7 +261,7 @@ read_gpu_telemetry() {
       "$GX1_TRAINER_HOST_TELEMETRY_CERT_PATH" \
       "$GX1_TRAINER_HOST_TELEMETRY_CERT_SHA256" \
       "$GX1_TRAINER_HOST_TELEMETRY_GPU_UUID" \
-      "$GX1_TRAINER_HOST_TELEMETRY_TIMEOUT_SECONDS" --host-resources 2>/dev/null
+      "$GX1_TRAINER_HOST_TELEMETRY_TIMEOUT_SECONDS" --host-resources
   ) || return 1
   # A GPU-only or truncated row must never silently disable the host guards.
   commas=${output//[^,]/}

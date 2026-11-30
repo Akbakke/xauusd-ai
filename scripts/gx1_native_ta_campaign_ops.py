@@ -67,7 +67,7 @@ def main():
   print(json.dumps({'registry':r.campaign_registry(p),'next_sequence':max(seq,default=0)+1}));return
  if v.action=='prepare':
   assert v.role and stage not in p and not root.exists();parent=ref(v.parent)if v.parent else None
-  plan=r.build_campaign_plan(v.role,r.core.collect_future_cuda_runtime_metadata(),ref(E/'SOURCE_QUALIFICATION_003.json'),read(r.DESIGN)['development_VAL']['manifest'],run_id=v.run_id,parent_checkpoint=parent)
+  plan=r.build_campaign_plan(v.role,r.core.collect_future_cuda_runtime_metadata(),ref(E/'SOURCE_QUALIFICATION_004.json'),read(r.DESIGN)['development_VAL']['manifest'],run_id=v.run_id,parent_checkpoint=parent)
   binding=put(R/'configs/research'/(v.run_id+'.json'),plan);p[stage]=r.gate_campaign(binding)
   p['status']='CURRENT_TA_CAMPAIGN_PREPARED_CLOSED';p['current_work']['current_execution_mode']='current_ta_campaign_prepared_closed';replace(p);inspect(binding);print(json.dumps({'plan':binding,'role':v.role}));return
  g=p[stage];binding=g['plan'];plan=read(binding);assert plan['run_id']==v.run_id
@@ -103,7 +103,7 @@ def main():
   if hw['stop_or_fatal']is True:
    assert iv['checkpoint_receipts'];latest=iv['checkpoint_receipts'][-1]
    value=r.power_guard_checkpoint_evidence(binding,ref(root/'RESULT.json'),ref(root/'TERMINAL.json'),ref(x['guard']),latest)
-   resource_evidence=put(E/(v.run_id+'_POWER_GUARD_RECOVERY.json'),value)
+   resource_evidence=put(E/(v.run_id+('_TELEMETRY_GUARD_RECOVERY.json'if value['raw_stop_reason']=='telemetry_unavailable'else'_POWER_GUARD_RECOVERY.json')),value)
   else:assert hw['stop_or_fatal']is False
   expected=plan['role']=='qualification_interrupted'
   recoverable=not expected and plan['role']in('epoch','resume')and terminal['status']=='FAILED_CONSUMED'and result['error']in tuple('InterruptedError: CURRENT_TA_CAMPAIGN_SIGNAL_'+str(s)for s in(2,14,15))
@@ -144,8 +144,13 @@ def main():
  def add(path,own=False,expected_sha=None):
   path=Path(path);logical=path
   if expected_sha is not None and ref(path)['sha256']!=expected_sha:
-   relative=str(path.relative_to(R));before=read(r.POWER_RECOVERY_WITNESS)['before_source'].get(relative)
-   assert before is not None and before['sha256']==expected_sha and ref(before['path'])==before
+   relative=str(path.relative_to(R));before=None
+   for witness in(r.POWER_RECOVERY_WITNESS,getattr(r,'TELEMETRY_RECOVERY_WITNESS',None)):
+    if witness is None:continue
+    candidate=read(witness)['before_source'].get(relative)
+    if candidate is not None and candidate['sha256']==expected_sha:
+     assert ref(candidate['path'])==candidate;before=candidate;break
+   assert before is not None
    path=Path(before['path'])
   assert path.is_file()and not path.is_symlink()and path.resolve()==path
   if path.suffix in binary:assert own and path.parent==root and path.name in engine.checkpoint_names(plan)
