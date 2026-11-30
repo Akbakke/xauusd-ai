@@ -1,61 +1,65 @@
 # CURRENT HANDOVER — GX1, 30.11.2026
 
-## Seneste grense: manglende modellrapportering rettet
+## Seneste grense: fire epoker og faktiske modellmålinger
 
-Kampanjens VAL-rute ble laget i017e53c94 med bare BCE-rapportering. Accuracy
-ble ikke slått av senere; den ble aldri koblet inn i denne nye ruten. Dette
-var en reell rapporteringsmangel og skulle ha blitt fanget før hovedtrening.
-Modellens fem side-/aktivitetshoder og genuine indikatorer var fortsatt aktive.
+Samme kampanje002 har fullført4epoker/14776logiskeoptimizeroppdateringer.
+011 ble COMPLETE/exit0 med eksakte440resterendeTRAIN+137VAL-forwards,
+34934VAL-rader/22556sertifiserteM5-sider, alle6bookendstrue/firewall0,
+full10 uendret og TESTubrukt. Prosessen er borte; FINAL er fysisk verifisert
+på separat Mac og registrert. LAST er011/EPOCH004_COMPLETE_CAMPAIGN.json;
+eksaktref står i NEXT_RUN_POLICY. Alle seks flagg erfalse ved dette snapshotet.
 
-På brukerens krav ble009 kontrollert stanset med pidfdSIGTERM. RESULT/TERMINAL
-er autentisk FAILED_CONSUMED, alle seks bookends true, firewall0. Normale
-ressursvakter rapporterte ingen stopp/fatal.009 er lukket/rem0/FINAL-verifisert
-på separat Mac; aldri relanser009. Siste varige punkt er global14336,
-epoke4 batch3254/3694.14361 steg var observert;25 ulagrede steg må gjentas.
-Tre hele epoker er fullført. Det gjenstår440 TRAIN-steg mot14776 og heleVAL.
-Registrert LAST er009/UPDATE014336_CAMPAIGN.json SHA
-`384859254353cc9ac998d074c7142d21d2f8e4627d211ff9de1b7805fbe700bd`.
+Første faktiske accuracy fra ordinær Jan–Jun2026 utviklings-VAL:
 
-Q5 legger tre rapportblokker i eksisterende evaluate_validation. De gir per TF
-M5/M15/H1/H4/D1: conditional-side UP/DOWN og separat kjent activity ACTIVE/FLAT,
-accuracy/TP/TN/FP/FN, sanne/predikerte klasseantall, konstante klassereferanser,
-Brier og gjennomsnittlig positiv sannsynlighet. Hver oppgave bruker egen ekte
-maske; ukjent side gjøres aldri FLAT. Fast logit>=0;0 er positivklasse. Dette
-er to binære diagnostikker, ikke samlet treklasse-/handelsaccuracy. AUC måles ikke.
+| TF | Side-accuracy | Alltid UP | Predikert UP |
+|---|---:|---:|---:|
+| M5 |53.8837%|51.6537%|61.4870%|
+| M15 |53.5086%|51.9829%|71.8455%|
+| H1 |53.5858%|53.2380%|96.1938%|
+| H4 |53.8089%|53.8979%|96.0032%|
+| D1 |52.0180%|52.0180%|100%|
 
-Alle137 vanlige VAL-forwards gjenbrukes; ingen ekstra modellpasseringer. Når
-rapportblokkene fjernes er hele motorfilen byte-identisk med original4830089d.
-BCE/full10/modus/tellere/retur og all trening/ONLINE-funksjon er bevart.97 faktiske
-CPU-tester bestod (32 eksisterende motor,6 nye metrics,23 ny kvalifisering og
-36 beholdte telemetritester). Én foreldet Q4-prepareassertion er eksplisitt
-ersattet av Q5-test; ingen skjult generell testutelatelse. Første Brier-test-
-orakelfeil er bevart; referansen er rettet til deklarert faktisk F32-sigmoid.
-Metadatabyggeren målte0CUDA/Module/NPZ/PT/modell/optimizer og skapte ingen plan.
+Dette er conditional-side på egne sertifiserte masker, ikke samlettreklasse-
+ellerhandelsaccuracy. M5balansertaccuracy53.5076%, Brier0.2474747. M5activity
+vedfast0.5 velger100%ACTIVE:accuracy92.0820%==alltidACTIVE,balansert50%.
+Dette beviser ingen faktiskFLATklassifisering. Samtidig eraktivitetensBrier
+0.0690399 bedre enn selv beste konstante sannsynlighet på sammeVAL0.0729106;
+ikke konkluder at sannsynlighetene er uteninformasjon fra terskelen alene.
+AUC er ikke målt; TEST/generalisering og økonomiskedge erikke bevist.
+H4/D1 erfortsattsterktUP-skjeve og oppfyllerikke alene målet omnyttigealleTF.
 
-Q5 binder164 eiere og den eksakte rapporteringsprojeksjonen. Ingen ny INITIAL,
-normalisering, prior, target, modell-/tapsoppskrift eller treningstrajektorie.
-Kvalifiseringen heter SOURCE_QUALIFICATION_005.json/QUALIFICATION_ACCEPTANCE_005.json/
-CAMPAIGN_CONTRACT_005.json i
-`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002`.
-Nye kode-/test-/pause-/projeksjonsbevis og rapport ligger i
+BCE: baseline0.69265761 →ep1 .68861084 →ep2 .68814836 →ep3 .68818639
+→ep4 .68807639. Ep4errawlavest, men forbedringen.00007198 fraBEST2 erunder
+forhåndsvalgtmin_delta.0001; derforBEST2/bad_epochs2. Detteerikke en portfeil.
+Nesteepoke måslå valgtBEST medavtaltminimum, ellerspatience3 girEARLY_STOP.
+Ingen etterfølgende terskel-/taps-/oppskriftsjustering foråjage nye målinger.
+
+Rapportering bleutelatt da kampanje-VAL blelaget i017e53c94;det varingen
+senereav/på-deaktivering. Q5 legger3beskrivenderapportblokker i sammeVAL-pass:
+sideUP/DOWN og separatkjentactivityACTIVE/FLAT,accuracy/confusion/sann+predikert
+klassefordeling/fastklassereferanse/Brier/middelsannsynlighet påalle5TF.
+Ukjent bliraldriFLAT; fastlogit>=0/tiepositiv. IngenekstraNN-forwards.
+Strippesblokker erengine byte-identiskmedoriginal4830089d. BCE/modus/full10/
+tellere/retur/trening/ONLINE erbevart.97faktiskeCPUtesterbestod; Q5binder164eiere.
+Kvalifisering/metadataprobe målte0CUDA/Module/NPZ/PT/modell/optimizer og ingenplan.
+
+Q5 SOURCE_QUALIFICATION_005/QUALIFICATION_ACCEPTANCE_005/CAMPAIGN_CONTRACT_005
+ligger i `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_30EPOCH_PREPARATION_20261129_002`.
+Nye bevis/CPUtester/projeksjoner/pause/ekteVAL/sammendrag/tolkning ligger i
 `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_REPORTING_PREPARATION_20261130_001`.
-Eksakte SHAer står i NEXT_RUN_POLICY. Alle162 originale Q4-kilder er bevart i
-SOURCE_BEFORE og i009s fysiske FINAL. Originale kvitteringer/checkpoints beholdes.
+FIRST_REAL_VALIDATION_BEHAVIOR_SUMMARY.json SHA
+`e7ff829269b6e35e5ba9d3a3d134d17b9744d1c42b804a383cb0dcb2c96af249`.
+Samme mappe under separatMac GX1_BACKUP harfull metadataarkiv/manifest/F_FULLFSYNC
+og uavhengigmedlemsreadback. Originale162Q4-sourcebytes erbevart iSOURCE_BEFORE
+og009FINAL; nye raporteringskilder/checkpoints/VAL er i011SOURCE/FINAL.
+010bleavvistførCLAIMpåsignerttelemetritimeout ogpensjonert;aldri relanser010.
+Treetterfølgendeferske2sforespørslerbestod og011sin egen signertepreflightbestod.
+Rawavvisningen erbevart; ingen vakt/timeout bleomgått.
 
-Ved dette snapshotet er alle seks flagg false/ingen NN. Etter commit/push skal
-fersk Q5-plan010 videreføre14336→14776, samme kampanje002, og produsere første
-faktiske accuracy i EPOCH004_VAL.json. Tallene er ikke målt ennå i dette snapshotet.
-Ingen endring av fryst kilde/HEAD/policy under NN. Resterende normaliserings-/
-preflight-/SOURCE-/snapshot-/admisjons-/maskinvarekrav består uendret.
-Maks30/patience3/min_delta0.0001 på M5 sertifisert-side middel-BCE er uendret.
-
-Siste komplette utviklings-VAL: baseline0.6926576095753939,
-ep1 0.6886108415196351, ep2/BEST 0.6881483640838206,
-ep3 0.6881863880393183 og bad_epochs1. Historisk trent accuracy ble ikke lagret
-og kan ikke finnes på i ettertid. Første ekte nye måling må leses fra faktiskVAL.
-200W target/250W nødstopp, samme alle åtte familier/femTF/egne D1-felt og TEST-segl.
-Hardreset uten RESULT/TERMINAL forblir ukvalifisert. Korrekte tekniske tall er
-ikke bevist generell prognoseverdi eller handelsedge.
+Neste:commit/pushdenneeksakteoppdateringen ogvidereføre LAST14776 gjennomfersk
+plan012ogvanligpreflight/SOURCE/snapshot/admit, samecampaign/max30/patience3.
+BarefaktiskCLAIM/prosess/guard viser livekjøring; ingenkilde/HEAD/policyendring
+underNN. Metadatakonsistens erstatterikke måltprognosekvalitet.
 
 ## Andre bevarte grenser
 
