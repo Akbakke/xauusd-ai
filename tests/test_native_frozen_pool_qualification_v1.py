@@ -58,6 +58,7 @@ def test_actual_past_metadata_build_is_payload_free_and_plan_is_compact(monkeypa
     assert 'logical_original_batch_ids'not in json.dumps(p)
     assert len(json.dumps(p))<100000
     assert p['limits']==q.limits('cpu_review')
+    assert p['native_forward_protocols']==d['native_forward_protocols']=={'TRAIN':{'grouped':True,'equal_tf':True},'VAL':{'grouped':True,'equal_tf':False}}
 
 def test_actual_six_owner_source_bridge_is_minimal():
     b=q.operational_source_bridge()
@@ -105,6 +106,7 @@ def inspect_fixture(tmp_path,monkeypatch,kind='cpu_review',admitted=False):
     name=q.KINDS[kind];path=repo/'configs/research'/(name+'.json')
     plan={'kind':kind,'run_id':name,'stage':name.lower(),'output_root':str(runs/name),'metadata':{'runtime':{}},'source_commit':'HEAD',
         'source_qualification':{'path':'/synthetic/q.json','sha256':'b'*64},'source_owners':{},'inputs':inputs,'metadata_input_roles':[],'payload_stat':{},
+        'native_forward_protocols':{'TRAIN':{'grouped':True,'equal_tf':True},'VAL':{'grouped':True,'equal_tf':False}},
         'limits':q.limits(kind),'execution':{'internal_seconds':5}}
     binding=publish(path,plan)
     monkeypatch.setattr(q,'build_plan',lambda *a:copy.deepcopy(plan))

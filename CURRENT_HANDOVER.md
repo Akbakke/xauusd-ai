@@ -1,28 +1,34 @@
 # CURRENT HANDOVER — GX1, 01.12.2026
 
-## Fire forbedringer under implementasjon — ingen ny trening
+## Fire forbedringer — CPU ferdig, native002-kvalifisering gjenstår
 
-Brukeren har autorisert fire konkrete leveranser fra prosjektrevisjonen:
-F64/profilmåling med per-målbar/tidsblokk/UP-DOWN-FLAT, atomisk no-replace-
-metadata, ekte feature→to fryste NN→pool-paritet med latency/VRAM, og en
-kronologisk TRAIN-OOF-plan med egne tidligere statistikker/fabrikkmodeller.
-Mål01a22717-150b-78a1-bf7a-ce0767d5e218 er aktivt. Integrator eier policy/launch;
-tre agenter har avgrenset kode/test/OOF-eierskap. Ingen payloadjobb startet.
+Brukeren har autorisert F64-/målbar-/tidsblokk-/treklassemåling, atomisk
+metadata, ekte to-NN-paritet/kostnad og kronologisk TRAIN-OOF-plan. Mål
+01a22717-150b-78a1-bf7a-ce0767d5e218 er fortsatt aktivt. CPU001 er COMPLETE
+med fysiskFINAL: alle354550TRAIN/34934VAL, gamle metrics bitlike, genuine
+modningstider og0NN/fit/TEST.407aktuelleCPUtester/190kildefiler kvalifisert.
 
-Design: `/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_001/SOURCE_DESIGN.json`
-SHA87104553d8f49877a0e5d5e516dedf5bbb4f84e120b452c94199ed0ce72e2f30.
-Eksakt status er i NEXT_RUN_POLICY.current_work.four_improvements_goal.
-Koden er implementert og407unike aktuelle CPUtester består;190kildefiler
-er bundet i SOURCE_QUALIFICATION.json, SHAf28fba7ac5a8fb435793dc38048bb7aa242964f4f1658df20b4830d1ee1eda30.
-CPU001s16fixturefeil er bevart; bare de to rettede testfilene ble omkjørt.
-Ekte inputmetadatakontroll under7API-feller PASS uten payload/model/fit.
-Faktisk F64-avlesning/nativeparitet/latency/VRAM og modne OOF-tellinger gjenstår. Alle6globale treningsflagg false; alle eldre engangsplaner lukket.
-OOF leverer kvalifisert plan/budsjett, ikke automatiske OOF-fits. TEST forseglet.
-Genuine inputfamilier/5TF, modell/loss/recipe og200W/vakter beholdes.
+Ny måling viser M5joint accuracy48.6810%/BA36.5494% på25322kjente rader;
+FLATrecall1.2654%. Dette er ikke54.5265%conditionalSIDE. D1FLATrecall0.
+Dette er en bekreftet kvalitetsgrense, ikke en ny handels-/edgegodkjenning.
+OOF-plan er QUALIFIED_PLAN_ONLY_EXECUTION_CLOSED, modne fitrader
+70579/141460/212144/283352. Proxy F1toNN/to pass1t48m10s; allefold17t21m15s,
+reserve26t40m pluss eksplisitt overhead. Prefix/egne norm/prior/fabrikker,
+variableprefixloader og metaproducerproveniens gjenstår før egenfitautoritet.
 
-Neste: fokuserte CPUtester, kilde-/metadatakvalifisering, fersk hardwarepreflight,
-fysisk SOURCE, separat engangsgate for CPUreview og liten ekteNN-kvalifisering,
-RESULT/TERMINAL/FINAL og konkret OOF-plan. Ingen sletting eller promotion.
+Native001 er FAILED_CONSUMED med originalRESULT/TERM/FINAL bevart. Begge
+TRAIN-pakker var bitlike; første VAL feilet strictbitparitet. Konkret kildeårsak:
+gamle TRAINscoring bruker equal_tf=True, gammel VAL equal_tf=False, men ny
+adapter tvangTrue for begge. Minste rettelse bevarer original protokoll per
+populasjon (B1 bruker VALFalse), ingen toleranse eller modellkode endres.
+Rettelsen har126berørteCPUtester PASS og415unike aktuelle tester totalt;
+190kildeeiere i ny SOURCE_QUALIFICATION, SHA75225b3174199b1c37e4d441c6c3955f9f1f7ca311b4b39a953be11f64bfdd75.
+Ny engangsplan native002 skal nå kvalifiseres;001 blir aldri relansert.
+
+Aktuellpreparering: `/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_002`
+SOURCE_DESIGN SHA0b917cea44a8b82dcf5bb7c8b7691af468e1fff4d02a0a94062de316d4ca1052.
+Eksakt status/ref i NEXT_RUN_POLICY.current_work.four_improvements_goal.
+Alle6globale treningsflagg false; ingen OOF/mainfit/TEST/sletting/promotion.
 
 ## Prosjektrevisjon fullført — forslag, ikke implementasjon
 

@@ -8,9 +8,9 @@ from gx1.audit import native_future_state_m5_side_mean_campaign_engine_v1 as eng
 campaign=old.campaign;core=old.core;o=old.o;cold=old.cold
 need=old.need;read=o.read;ref=o.ref;REPO=old.REPO
 RUNS=Path('/home/andre2/GX1_RUNS')
-E=RUNS/'GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_001'
-DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'87104553d8f49877a0e5d5e516dedf5bbb4f84e120b452c94199ed0ce72e2f30'}
-KINDS={'cpu_review':'NATIVE_TA_F64_PROFILE_REVIEW_20261201_001','native_parity':'NATIVE_TA_TWO_NN_PARITY_20261201_001'}
+E=RUNS/'GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_002'
+DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'0b917cea44a8b82dcf5bb7c8b7691af468e1fff4d02a0a94062de316d4ca1052'}
+KINDS={'cpu_review':'NATIVE_TA_F64_PROFILE_REVIEW_20261201_001','native_parity':'NATIVE_TA_TWO_NN_PARITY_20261201_002'}
 GLOBAL_FLAGS=campaign.GLOBAL_FLAGS
 FLAGS=('--pool-qualification-plan-json','--pool-qualification-plan-sha256')
 SOURCE_SCHEMA='gx1_native_frozen_pool_source_qualification_v1'
@@ -161,7 +161,7 @@ def build_plan(runtime,source_qualification_ref,kind):
         'recipe':base['recipe'],'architecture':base['physical_metadata']['architecture'],
         'normalization':inputs['normalization'],'prior':inputs['prior'],'input_binding_ref':inputs['input_binding_ref'],
         'execution':execution(kind),'limits':limits(kind),'output_root':str(RUNS/name),
-        'native_packets':d['native_packets'],'B1':d['B1'],'archive_names':[],'training_authorized':False,'calibration_fit_authorized':False,'relaunch_allowed':False}
+        'native_forward_protocols':d['native_forward_protocols'],'native_packets':d['native_packets'],'B1':d['B1'],'archive_names':[],'training_authorized':False,'calibration_fit_authorized':False,'relaunch_allowed':False}
 
 
 def gate_plan(binding,kind,admitted=False):

@@ -51,8 +51,9 @@ class FrozenPair:
         _need(set(sessions) == {'control', 'candidate'}, 'PAIR_ROLES')
         self.sessions = sessions; self.profile = profile; self.core = core; self.pool = pool
 
-    def predict(self, features):
+    def predict(self, features, *, equal_tf=False):
         import torch
+        _need(type(equal_tf) is bool, 'TYPED_EQUAL_TF_PROTOCOL')
         caller_rng = self.core.training_rng(); raw = {}
         try:
             for label in ('control', 'candidate'):
@@ -61,7 +62,7 @@ class FrozenPair:
                 self.core.restore_training_rng(s['rng']); model.eval()
                 try:
                     with torch.no_grad():
-                        output, _, _ = self.core.future_cuda_forward(model, features, grouped=True, equal_tf=True, capture=False)
+                        output, _, _ = self.core.future_cuda_forward(model, features, grouped=True, equal_tf=equal_tf, capture=False)
                     raw[label] = {k: output[k].detach().cpu().numpy().copy() for k in KEYS}
                     _need(self.core.state_sha(self.core.training_rng()) == s['rng_sha'], 'FORWARD_RNG_MUTATION')
                 finally:
@@ -164,15 +165,18 @@ def qualify_native(plan, root, live, counts):
 
             for spec in design['native_packets']:
                 population, start, rows = spec['population'], spec['start'], spec['rows']
-                packet = gather(population, start, rows); raw, pooled = pair.predict(packet['features'])
+                packet = gather(population, start, rows); raw, pooled = pair.predict(packet['features'], equal_tf=design['native_forward_protocols'][population]['equal_tf'])
                 comparisons = {}; expected = {}
                 for label in ('control', 'candidate'):
                     archive = references[population + '_' + label]
                     expected[label] = {k: archive[k][start:start + rows] for k in KEYS}
-                    comparisons[label] = compare_outputs(raw[label], expected[label], require_bitexact=True)
+                    comparisons[label] = compare_outputs(raw[label], expected[label], require_bitexact=False)
                 ref_pool = pool.apply(profile, candidate_logits=expected['candidate'], control_logits=expected['control'], **profile['provenance'])
-                comparisons['pooled'] = compare_outputs(pooled, ref_pool, require_bitexact=True)
-                parity.append({'packet': spec, 'comparisons': comparisons, 'output_sha256': _digest(pooled)})
+                comparisons['pooled'] = compare_outputs(pooled, ref_pool, require_bitexact=False)
+                entry = {'packet': spec, 'forward_protocol': design['native_forward_protocols'][population], 'comparisons': comparisons, 'output_sha256': _digest(pooled)}
+                entry_ref = owner.development_publish(root, spec['label'] + '_PARITY.json', entry)
+                _need(all(cell['bitexact'] for producer in comparisons.values() for cell in producer.values()), 'ORIGINAL_SHAPE_BITEXACT')
+                parity.append({**entry, 'receipt': entry_ref})
                 if spec['label'] == 'VAL_FIRST':
                     first_val_raw = {label: {k: v[:1].copy() for k, v in values.items()} for label, values in raw.items()}
                     first_val_pool = {k: v[:1].copy() for k, v in pooled.items()}
@@ -183,7 +187,7 @@ def qualify_native(plan, root, live, counts):
                 torch.cuda.synchronize(); started = time.perf_counter_ns()
                 packet = gather(b1['population'], b1['row'], 1); gathered = time.perf_counter_ns()
                 begin = torch.cuda.Event(enable_timing=True); end = torch.cuda.Event(enable_timing=True)
-                begin.record(); raw, pooled = pair.predict(packet['features']); end.record(); torch.cuda.synchronize()
+                begin.record(); raw, pooled = pair.predict(packet['features'], equal_tf=design['native_forward_protocols'][b1['population']]['equal_tf']); end.record(); torch.cuda.synchronize()
                 finished = time.perf_counter_ns()
                 if b1_reference is None:
                     b1_reference = (raw, pooled)
@@ -201,7 +205,7 @@ def qualify_native(plan, root, live, counts):
             timed = [x['end_to_end_ms'] for x in samples if not x['warmup']]
             report = {'schema_version': 'gx1_native_frozen_pool_runtime_qualification_v1', 'status': 'PASS',
                 'profile_model': plan['inputs']['profile_model'], 'producers': plan['producers'], 'counts': dict(counts),
-                'original_shape_parity': parity, 'B1_shape_delta_against_B256': shape_delta, 'B1_samples': samples,
+                'native_forward_protocols': design['native_forward_protocols'], 'original_shape_parity': parity, 'B1_shape_delta_against_B256': shape_delta, 'B1_samples': samples,
                 'B1_end_to_end_ms': {'min': min(timed), 'median': float(np.median(timed)), 'max': max(timed)},
                 'timing_scope': 'genuine CPU feature gather, two RNG/mode-preserving CUDA model forwards, GPU-to-CPU logits, F64 pool, synchronization; excludes disk/provider load, restore and full10 hashes',
                 'CUDA_stream_timing_scope': 'wall elapsed on CUDA default stream around both forwards and intervening host work; not pure GPU kernel time',

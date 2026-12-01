@@ -1461,7 +1461,7 @@ matches_bound_native_frozen_pool_qualification() {
     && "$4" == --pool-qualification-plan-json && "$6" == --pool-qualification-plan-sha256 \
     && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   case "$5" in
-    "$REPO_ROOT/configs/research/NATIVE_TA_F64_PROFILE_REVIEW_20261201_001.json"|"$REPO_ROOT/configs/research/NATIVE_TA_TWO_NN_PARITY_20261201_001.json") ;;
+    "$REPO_ROOT/configs/research/NATIVE_TA_F64_PROFILE_REVIEW_20261201_001.json"|"$REPO_ROOT/configs/research/NATIVE_TA_TWO_NN_PARITY_20261201_002.json") ;;
     *) return 1 ;;
   esac
   [[ -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
@@ -1485,7 +1485,7 @@ configure_native_frozen_pool_qualification() {
       TRAINER_MODEL_MAX_WALL_SECONDS=270 ;;
     *)
       [[ "$JOB_CLASS" == trainer && "$MEM" == 20G ]] || { echo 'FATAL: frozen-pool native parity requires trainer20G' >&2; exit 75; }
-      name=NATIVE_TA_TWO_NN_PARITY_20261201_001
+      name=NATIVE_TA_TWO_NN_PARITY_20261201_002
       NATIVE_FROZEN_POOL_QUALIFICATION_KIND=native_parity
       TRAINER_DEVICE=cuda
       TRAINER_MAX_WALL_SECONDS=900
