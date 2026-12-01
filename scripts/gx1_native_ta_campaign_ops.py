@@ -8,11 +8,20 @@ o=r.o;E=r.E;R=r.REPO
 def ref(p):return r.ref(Path(p))
 def read(b):return r.read(b)
 def put(p,value):
- p=Path(p);raw=value if type(value)is bytes else (json.dumps(value,indent=2,sort_keys=True,allow_nan=False)+'\n').encode()
- if p.exists():assert p.read_bytes()==raw;return ref(p)
- p.parent.mkdir(parents=True,exist_ok=True)
- with p.open('xb')as f:f.write(raw);f.flush();os.fsync(f.fileno())
- return ref(p)
+ p=Path(p).absolute();raw=value if type(value)is bytes else (json.dumps(value,indent=2,sort_keys=True,allow_nan=False)+'\n').encode()
+ assert not p.is_symlink()and p.resolve()==p,'NONCANONICAL_IMMUTABLE_PATH'
+ if p.suffix.lower()=='.json':
+  from gx1.contracts.immutable_event_authority_v1 import _unique_json_object,_reject_json_constant,_finite_json_float
+  json.loads(raw.decode('utf-8'),object_pairs_hook=_unique_json_object,parse_constant=_reject_json_constant,parse_float=_finite_json_float)
+ expected={'path':str(p),'sha256':hashlib.sha256(raw).hexdigest()}
+ if p.exists():
+  assert p.is_file()and p.read_bytes()==raw
+  binding=ref(p)
+ else:
+  p.parent.mkdir(parents=True,exist_ok=True)
+  binding=o.development_publish(p.parent,p.name,raw)
+ assert not p.is_symlink()and p.resolve()==p and binding==expected,'IMMUTABLE_PHYSICAL_REFERENCE'
+ return binding
 def policy():return json.loads(Path(o.POLICY).read_text())
 def replace(p):
  path=Path(o.POLICY);raw=(json.dumps(p,indent=2,ensure_ascii=False,allow_nan=False)+'\n').encode();tmp=path.with_name('.'+path.name+'.campaign.tmp');assert not tmp.exists()

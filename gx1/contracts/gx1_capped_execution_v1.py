@@ -7713,3 +7713,99 @@ def require_native_ta_structured_calibration_execution(*,plan_sha256):
         'kind':'native_ta_fixed_pool_CPU_only','evaluation_authority_granted':not preflight,'calibration_fit_authority_granted':False,
         'training_authority_granted':False,'neural_training_authority_granted':False,'optimizer_authority_granted':False,'main_fit_authority_granted':False}
 # END GX1 STRUCTURED CALIBRATION GUARDS 20261201 001
+
+# BEGIN GX1 FROZEN POOL QUALIFICATION GUARDS 20261201 001
+_FROZEN_POOL_QUALIFICATION_BEFORE = {'path':'/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_001/POOL_QUALIFICATION_GUARD_SOURCE_BEFORE.json','sha256':'01073240b8e21a5d6e36e950f7e18b818d68607a49154d698237f6533c584288'}
+_FROZEN_POOL_QUALIFICATION_NAMES = {'cpu_review':'NATIVE_TA_F64_PROFILE_REVIEW_20261201_001','native_parity':'NATIVE_TA_TWO_NN_PARITY_20261201_001'}
+_FROZEN_POOL_QUALIFICATION_PREFIX = 'GX1_NATIVE_FROZEN_POOL_QUALIFICATION'
+_FROZEN_POOL_QUALIFICATION_CPU_FLAG = 'GX1_NATIVE_FROZEN_POOL_CPU_REVIEW'
+_FROZEN_POOL_QUALIFICATION_SHELL_INSERTIONS = (('# BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 STATE\n', '# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 STATE\nNATIVE_FROZEN_POOL_QUALIFICATION=false\nNATIVE_FROZEN_POOL_QUALIFICATION_KIND=\nNATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON=\nNATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256=\nNATIVE_FROZEN_POOL_CPU_REVIEW=false\n# END GX1 FROZEN POOL QUALIFICATION 20261201 001 STATE\n'), ('# BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 ROUTE\n', '# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 ROUTE\nmatches_bound_native_frozen_pool_qualification() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_frozen_pool_qualification_v1 \\\n    && "$4" == --pool-qualification-plan-json && "$6" == --pool-qualification-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  case "$5" in\n    "$REPO_ROOT/configs/research/NATIVE_TA_F64_PROFILE_REVIEW_20261201_001.json"|"$REPO_ROOT/configs/research/NATIVE_TA_TWO_NN_PARITY_20261201_001.json") ;;\n    *) return 1 ;;\n  esac\n  [[ -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \\\n    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_frozen_pool_qualification() {\n  matches_bound_native_frozen_pool_qualification "$@" || { echo \'FATAL: exact frozen-pool qualification CLI/plan required\' >&2; exit 75; }\n  [[ "$SWAP" == 512M && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: frozen-pool qualification forbids alternate capacity/power scopes\' >&2; exit 75;\n  }\n  local name\n  case "$5" in\n    */NATIVE_TA_F64_PROFILE_REVIEW_20261201_001.json)\n      [[ "$JOB_CLASS" == producer && "$MEM" == 4G ]] || { echo \'FATAL: frozen-pool CPU review requires producer4G\' >&2; exit 75; }\n      name=NATIVE_TA_F64_PROFILE_REVIEW_20261201_001\n      NATIVE_FROZEN_POOL_QUALIFICATION_KIND=cpu_review\n      NATIVE_FROZEN_POOL_CPU_REVIEW=true\n      TRAINER_DEVICE=cpu\n      TRAINER_MAX_WALL_SECONDS=300\n      TRAINER_MODEL_MAX_WALL_SECONDS=270 ;;\n    *)\n      [[ "$JOB_CLASS" == trainer && "$MEM" == 20G ]] || { echo \'FATAL: frozen-pool native parity requires trainer20G\' >&2; exit 75; }\n      name=NATIVE_TA_TWO_NN_PARITY_20261201_001\n      NATIVE_FROZEN_POOL_QUALIFICATION_KIND=native_parity\n      TRAINER_DEVICE=cuda\n      TRAINER_MAX_WALL_SECONDS=900\n      TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;\n  esac\n  local output="/home/andre2/GX1_RUNS/$name"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \\\n    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo \'FATAL: frozen-pool qualification requires fresh ROOT\' >&2; exit 75; }\n  NATIVE_FROZEN_POOL_QUALIFICATION=true\n  NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON="$5"\n  NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256="$7"\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 FROZEN POOL QUALIFICATION 20261201 001 ROUTE\n\n'), ('# BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 DISPATCH\n', '# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 DISPATCH\n  local frozen_pool_qualification_arg\n  for frozen_pool_qualification_arg in "$@"; do\n    case "$frozen_pool_qualification_arg" in\n      --pool-qualification-plan-json|--pool-qualification-plan-json=*|--pool-qualification-plan-sha256|--pool-qualification-plan-sha256=*) configure_native_frozen_pool_qualification "$@"; return ;;\n    esac\n  done\n# END GX1 FROZEN POOL QUALIFICATION 20261201 001 DISPATCH\n'), ('  --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION="$NATIVE_TA_STRUCTURED_CALIBRATION" \\\n', '  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION="$NATIVE_FROZEN_POOL_QUALIFICATION" \\\n  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION_KIND="$NATIVE_FROZEN_POOL_QUALIFICATION_KIND" \\\n  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON="$NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256="$NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256" \\\n  --setenv=GX1_NATIVE_FROZEN_POOL_CPU_REVIEW="$NATIVE_FROZEN_POOL_CPU_REVIEW" \\\n'))
+_FROZEN_POOL_QUALIFICATION_SHELL_CONDITIONS = (('"$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true', '"$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true', 6), ('"$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true', '"$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$GX1_NATIVE_FROZEN_POOL_CPU_REVIEW" == true', 1), ('&& ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ) ]]; then', '&& ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ) ]]; then', 1))
+_FROZEN_POOL_QUALIFICATION_WRAPPER_CHANGES = (('if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true ]]; then', 'if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true ]]; then', 3), ('&& ! ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical )', '&& ! ( ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true ) && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical )', 1))
+
+
+def native_frozen_pool_qualification_source_bridge(expected_before):
+    import hashlib
+    need=_native_v3_development_require;repo=Path(__file__).resolve().parents[2]
+    capture=_native_v3_development_read(_FROZEN_POOL_QUALIFICATION_BEFORE['path'],_FROZEN_POOL_QUALIFICATION_BEFORE['sha256'])
+    before=capture['before_source'];need(type(expected_before)is dict and set(expected_before)==set(before),'POOL_QUAL_EXACT_BEFORE_INVENTORY')
+    old={};current={};owners={}
+    for name,binding in before.items():
+        path=Path(binding['path']);value=expected_before[name];digest=value.get('sha256')if type(value)is dict else value
+        need(not path.is_symlink()and path.resolve()==path and hashlib.sha256(path.read_bytes()).hexdigest()==binding['sha256']==digest,'POOL_QUAL_AUTHENTIC_BEFORE')
+        old[name]=path.read_text();current[name]=(repo/name).read_text()
+        owners[name]={'before_sha256':digest,'after_sha256':hashlib.sha256(current[name].encode()).hexdigest()}
+    restored=dict(current);name='gx1/contracts/gx1_capped_execution_v1.py'
+    begin='\n# BEGIN GX1 FROZEN POOL QUALIFICATION GUARDS 20261201 001\n';end='# END GX1 FROZEN POOL QUALIFICATION GUARDS 20261201 001\n'
+    raw=restored[name];need(raw.count(begin)==1 and raw.endswith(end),'POOL_QUAL_EXACT_GUARD_APPEND');restored[name]=raw[:raw.index(begin)]
+    name='scripts/gx1_capped_run.sh';raw=restored[name]
+    for anchor,fragment in _FROZEN_POOL_QUALIFICATION_SHELL_INSERTIONS:
+        need(raw.count(fragment)==1 and raw.count(fragment+anchor)==1,'POOL_QUAL_EXACT_SHELL_INSERTION');raw=raw.replace(fragment+anchor,anchor,1)
+    for before_value,after_value,count in _FROZEN_POOL_QUALIFICATION_SHELL_CONDITIONS:
+        need(raw.count(after_value)==count,'POOL_QUAL_EXACT_CPU_DISPATCH');raw=raw.replace(after_value,before_value)
+    restored[name]=raw;name='scripts/gx1_guarded_trainer_exec.sh';raw=restored[name]
+    for before_value,after_value,count in _FROZEN_POOL_QUALIFICATION_WRAPPER_CHANGES:
+        need(raw.count(after_value)==count,'POOL_QUAL_EXACT_CPU_MONITOR');raw=raw.replace(after_value,before_value)
+    restored[name]=raw;need(restored==old,'POOL_QUAL_THREE_PREDECESSOR_OWNERS_BYTE_EXACT')
+    return {'before_capture':_FROZEN_POOL_QUALIFICATION_BEFORE,'owners':owners,'old_routes_preserved':True,
+        'shell_insertions':4,'shell_dispatch_condition_counts':[x[2]for x in _FROZEN_POOL_QUALIFICATION_SHELL_CONDITIONS],
+        'wrapper_monitor_conditions':3,'wrapper_producer_exception':1,'CPU_monitor_authority_is_new_owner_only':True}
+
+
+def _native_frozen_pool_qualification_execution(kind):
+    _native_v3_development_require(kind in _FROZEN_POOL_QUALIFICATION_NAMES,'POOL_QUAL_KNOWN_KIND')
+    if kind=='cpu_review':return _native_ta_structured_calibration_execution()
+    return {**_native_v3_development_execution('warm'),'outer_seconds':900,'internal_seconds':870}
+
+
+def _native_frozen_pool_qualification_environment(kind,plan_sha256,bound):
+    need=_native_v3_development_require;prefix=_FROZEN_POOL_QUALIFICATION_PREFIX;cpu=kind=='cpu_review'
+    expected={prefix:'true',prefix+'_KIND':kind,prefix+'_PLAN_JSON':bound['plan']['path'],prefix+'_PLAN_SHA256':plan_sha256,
+        _FROZEN_POOL_QUALIFICATION_CPU_FLAG:str(cpu).lower(),'GX1_CAPPED_CLASS':'producer'if cpu else'trainer',
+        'GX1_CUDA_PRODUCER_GUARD':'false','GX1_TRAINER_DEVICE':'cpu'if cpu else'cuda','GX1_TRAINER_EXECUTION_MODE':'canonical',
+        'GX1_POWER_BENCHMARK_SCOPE_JSON':'','GX1_POWER_BENCHMARK_SCOPE_SHA256':''}
+    fields={'MAX_WALL_SECONDS':300 if cpu else 900,'MODEL_MAX_WALL_SECONDS':270 if cpu else 870,'ATTENDED_STAGE_REQUIRED':'false','GPU_INDEX':0,
+        'GPU_MAX_POWER_LIMIT_W':250,'GPU_MAX_POWER_DRAW_W':250,'GPU_MAX_CORE_TEMP_C':75,'GPU_MAX_MEMORY_TEMP_C':80,
+        'GPU_MAX_MEMORY_USED_MIB':12288,'GPU_MONITOR_INTERVAL_SECONDS':1,'CPU_MAX_TEMP_C':80,'CPU_MAX_PACKAGE_POWER_W':125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES':8589934592,'HOST_MIN_COMMIT_HEADROOM_BYTES':8589934592}
+    expected.update({'GX1_TRAINER_'+k:str(v)for k,v in fields.items()})
+    need(all(not k.startswith(prefix)or k in expected for k in os.environ),'POOL_QUAL_UNKNOWN_ENV')
+    need(all(v in('','false')for k,v in os.environ.items()if k.startswith('GX1_NATIVE_')and not k.startswith(prefix)and k!=_FROZEN_POOL_QUALIFICATION_CPU_FLAG),'POOL_QUAL_MIXED_NATIVE_ENV')
+    if cpu:
+        expected.update({'GX1_CAPPED_MEMORY_BYTES':str(4*1024**3),'GX1_CAPPED_SWAP_BYTES':str(512*1024**2),'GX1_CAPPED_TASKS_MAX':'64'})
+        expected.update({k:'1'for k in('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS','VECLIB_MAXIMUM_THREADS','BLIS_NUM_THREADS','ARROW_NUM_THREADS','POLARS_MAX_THREADS')})
+    need(all(os.environ.get(k)==v for k,v in expected.items()),'POOL_QUAL_EXACT_RESOURCE_ENV')
+    if not cpu:return require_guarded_cuda_trainer_execution()
+    need(os.sched_getaffinity(0)==set(range(8)),'POOL_QUAL_EXACT_CPU_AFFINITY')
+    proof=_require_capped_cgroup_limits(environ=os.environ,read_text=None,max_memory_bytes=4*1024**3,max_pids=64,error_prefix='GX1_FROZEN_POOL_CPU')
+    need(proof['memory_max']==proof['memory_high']==4*1024**3 and proof['swap']==512*1024**2 and proof['pids']==64,'POOL_QUAL_EXACT_CPU_KERNEL')
+    return {**proof,'lock':require_capped_lock_ancestry(),'cpu_affinity':list(range(8)),'numerical_threads':1,'existing_signed_host_monitor':True}
+
+
+def require_native_frozen_pool_qualification_execution(*,plan_sha256):
+    from gx1.audit import native_frozen_pool_qualification_v1 as owner
+    need=_native_v3_development_require;repo=Path(__file__).resolve().parents[2];preflight=sys.argv[-1:]==['--preflight']
+    need(type(plan_sha256)is str and re.fullmatch('[0-9a-f]{64}',plan_sha256)is not None,'POOL_QUAL_TYPED_SHA')
+    need(len(sys.argv)==(6 if preflight else 5),'POOL_QUAL_EXACT_CLI')
+    path=sys.argv[2];args=['--pool-qualification-plan-json',path,'--pool-qualification-plan-sha256',plan_sha256]+(['--preflight']if preflight else[])
+    candidates={str(repo/'configs/research'/(name+'.json')):kind for kind,name in _FROZEN_POOL_QUALIFICATION_NAMES.items()}
+    need(path in candidates and Path.cwd()==repo and Path(sys.executable).absolute()==repo/'.venv/bin/python'
+        and Path(sys.argv[0]).resolve()==repo/'gx1/audit/native_frozen_pool_qualification_v1.py'and sys.argv[1:]==args,'POOL_QUAL_EXACT_CLI')
+    kind=candidates[path];name=_FROZEN_POOL_QUALIFICATION_NAMES[kind]
+    bound=owner.inspect(plan_path=path,plan_sha256=plan_sha256,admitted=not preflight);plan=bound['plan_value']
+    need(bound['plan']=={'path':path,'sha256':plan_sha256}and bound['preflight']is preflight and bound['role']=='evaluation'
+        and bound['output_root']==str(Path('/home/andre2/GX1_RUNS')/name),'POOL_QUAL_EXACT_METADATA_BINDING')
+    need(plan['kind']==kind and plan['run_id']==name and plan['role']=='evaluation'and plan['output_root']==bound['output_root']
+        and plan['source_design']==owner.DESIGN and plan['execution']==owner.execution(kind)==_native_frozen_pool_qualification_execution(kind),'POOL_QUAL_EXACT_PLAN')
+    limits=owner.limits(kind);need(type(limits)is dict and type(plan['limits'])is dict and plan['limits']==limits and all(type(v)is int and v>=0 for v in list(limits.values())+list(plan['limits'].values())),'POOL_QUAL_EXACT_COUNTS')
+    for k in('optimizer_steps','backward_calls','checkpoint_writes','calibration_fits','normalization_fits','prior_fits','TEST_rows','GC_rows','M1_rows'):
+        need(k in limits and limits[k]==0,'POOL_QUAL_ZERO_FIT_TEST')
+    proof=_native_frozen_pool_qualification_environment(kind,plan_sha256,bound);power=None
+    if kind=='native_parity':
+        design=_native_v3_development_read(owner.DESIGN['path'],owner.DESIGN['sha256'])
+        need(design['GPU_power_target_W']==200 and type(design['GPU_power_target_W'])is int,'POOL_QUAL_EXACT_200W_DESIGN')
+        power=_native_ta_accuracy_bias_evaluation_power_proof(bound)
+    return {**proof,'plan':bound['plan'],'output_root':bound['output_root'],'role':'evaluation','kind':kind,'preflight':preflight,
+        'power_proof':power,'evaluation_authority_granted':not preflight,'training_authority_granted':False,
+        'calibration_fit_authority_granted':False,'optimizer_authority_granted':False,'main_fit_authority_granted':False}
+# END GX1 FROZEN POOL QUALIFICATION GUARDS 20261201 001

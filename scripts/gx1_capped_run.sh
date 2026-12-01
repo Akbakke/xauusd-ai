@@ -150,6 +150,13 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
 # BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001
 # BEGIN GX1 BATCH ORDER STATE 20261130 001
+# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 STATE
+NATIVE_FROZEN_POOL_QUALIFICATION=false
+NATIVE_FROZEN_POOL_QUALIFICATION_KIND=
+NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON=
+NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256=
+NATIVE_FROZEN_POOL_CPU_REVIEW=false
+# END GX1 FROZEN POOL QUALIFICATION 20261201 001 STATE
 # BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 STATE
 NATIVE_TA_STRUCTURED_CALIBRATION=false
 NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON=
@@ -1441,6 +1448,70 @@ configure_native_provider_hlc_learning_resume() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
+
+# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 ROUTE
+matches_bound_native_frozen_pool_qualification() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_frozen_pool_qualification_v1 \
+    && "$4" == --pool-qualification-plan-json && "$6" == --pool-qualification-plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  case "$5" in
+    "$REPO_ROOT/configs/research/NATIVE_TA_F64_PROFILE_REVIEW_20261201_001.json"|"$REPO_ROOT/configs/research/NATIVE_TA_TWO_NN_PARITY_20261201_001.json") ;;
+    *) return 1 ;;
+  esac
+  [[ -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_native_frozen_pool_qualification() {
+  matches_bound_native_frozen_pool_qualification "$@" || { echo 'FATAL: exact frozen-pool qualification CLI/plan required' >&2; exit 75; }
+  [[ "$SWAP" == 512M && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: frozen-pool qualification forbids alternate capacity/power scopes' >&2; exit 75;
+  }
+  local name
+  case "$5" in
+    */NATIVE_TA_F64_PROFILE_REVIEW_20261201_001.json)
+      [[ "$JOB_CLASS" == producer && "$MEM" == 4G ]] || { echo 'FATAL: frozen-pool CPU review requires producer4G' >&2; exit 75; }
+      name=NATIVE_TA_F64_PROFILE_REVIEW_20261201_001
+      NATIVE_FROZEN_POOL_QUALIFICATION_KIND=cpu_review
+      NATIVE_FROZEN_POOL_CPU_REVIEW=true
+      TRAINER_DEVICE=cpu
+      TRAINER_MAX_WALL_SECONDS=300
+      TRAINER_MODEL_MAX_WALL_SECONDS=270 ;;
+    *)
+      [[ "$JOB_CLASS" == trainer && "$MEM" == 20G ]] || { echo 'FATAL: frozen-pool native parity requires trainer20G' >&2; exit 75; }
+      name=NATIVE_TA_TWO_NN_PARITY_20261201_001
+      NATIVE_FROZEN_POOL_QUALIFICATION_KIND=native_parity
+      TRAINER_DEVICE=cuda
+      TRAINER_MAX_WALL_SECONDS=900
+      TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;
+  esac
+  local output="/home/andre2/GX1_RUNS/$name"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \
+    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo 'FATAL: frozen-pool qualification requires fresh ROOT' >&2; exit 75; }
+  NATIVE_FROZEN_POOL_QUALIFICATION=true
+  NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON="$5"
+  NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256="$7"
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 FROZEN POOL QUALIFICATION 20261201 001 ROUTE
 
 # BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 ROUTE
 matches_bound_native_ta_structured_calibration() {
@@ -3842,6 +3913,14 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 DISPATCH
+  local frozen_pool_qualification_arg
+  for frozen_pool_qualification_arg in "$@"; do
+    case "$frozen_pool_qualification_arg" in
+      --pool-qualification-plan-json|--pool-qualification-plan-json=*|--pool-qualification-plan-sha256|--pool-qualification-plan-sha256=*) configure_native_frozen_pool_qualification "$@"; return ;;
+    esac
+  done
+# END GX1 FROZEN POOL QUALIFICATION 20261201 001 DISPATCH
 # BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 DISPATCH
   local structured_calibration_arg
   for structured_calibration_arg in "$@"; do
@@ -5130,7 +5209,7 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     echo "FATAL: nested capped job parent scope proof failed" >&2
     exit 75
   }
-  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ]]; then
+  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ]]; then
     [[ "${GX1_TRAINER_DEVICE:-}" == "$TRAINER_DEVICE" ]] || {
       echo "FATAL: nested guarded CUDA device differs from protected parent scope" >&2
       exit 75
@@ -5846,7 +5925,7 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
       exit 75
     }
   fi
-  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ]]; then
+  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ]]; then
     exec "$GPU_GUARD_PATH" "$@"
   fi
   if [[ "$NATIVE_FUTURE_STATE_CPU_MECHANICS" == true ]]; then
@@ -5918,11 +5997,11 @@ fi
 for helper in /usr/bin/taskset /usr/bin/ionice /usr/bin/nice /bin/bash; do
   [[ -x "$helper" ]] || { echo "FATAL: required capacity helper is missing: $helper" >&2; exit 75; }
 done
-if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ) && ! -x "$GPU_GUARD_PATH" ]]; then
+if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ) && ! -x "$GPU_GUARD_PATH" ]]; then
   echo "FATAL: guarded CUDA safety owner is unavailable: $GPU_GUARD_PATH" >&2
   exit 75
 fi
-if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ) && ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ) ]]; then
+if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ) && ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ) ]]; then
   [[ -x "$TRAINER_HOST_TELEMETRY_QUERY_PATH" && ! -L "$TRAINER_HOST_TELEMETRY_QUERY_PATH" ]] || {
     echo "FATAL: signed host telemetry query is unavailable: $TRAINER_HOST_TELEMETRY_QUERY_PATH" >&2
     exit 75
@@ -5963,7 +6042,7 @@ echo "[capped_run] Class=$JOB_CLASS MemoryMax=$MEM MemoryHigh=$MEM MemorySwapMax
 echo "[capped_run] cmd: $*" >&2
 TRAINER_GUARD_LOG_PATH=
 TRAINER_STDIO_LOG_PATH=
-if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ) && -n "$TRAINER_OUT_BUNDLE_DIR" ]]; then
+if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ) && -n "$TRAINER_OUT_BUNDLE_DIR" ]]; then
   TRAINER_GUARD_LOG_PARENT="${TRAINER_OUT_BUNDLE_DIR%/*}"
   TRAINER_GUARD_LOG_BASENAME="${TRAINER_OUT_BUNDLE_DIR##*/}"
   [[ -d "$TRAINER_GUARD_LOG_PARENT" && ! -L "$TRAINER_GUARD_LOG_PARENT" ]] || {
@@ -5997,7 +6076,7 @@ if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA
   echo "[capped_run_trainer_guard_log] path=$TRAINER_GUARD_LOG_PATH" >&2
   echo "[capped_run_trainer_stdio_log] path=$TRAINER_STDIO_LOG_PATH" >&2
 fi
-if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ]]; then
+if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ]]; then
 echo "[capped_run_trainer_safety] execution_mode=$TRAINER_EXECUTION_MODE device=$TRAINER_DEVICE data_preflight_max_wall_seconds=$TRAINER_MAX_WALL_SECONDS model_max_wall_seconds=$TRAINER_MODEL_MAX_WALL_SECONDS attended_stage_required=$TRAINER_ATTENDED_STAGE_REQUIRED gpu_index=$TRAINER_GPU_INDEX max_core_temp_c=$TRAINER_GPU_MAX_CORE_TEMP_C max_memory_temp_c=$TRAINER_GPU_MAX_MEMORY_TEMP_C max_power_limit_w=$TRAINER_GPU_MAX_POWER_LIMIT_W max_power_draw_w=$TRAINER_GPU_MAX_POWER_DRAW_W max_memory_used_mib=$TRAINER_GPU_MAX_MEMORY_USED_MIB monitor_interval_seconds=$TRAINER_GPU_MONITOR_INTERVAL_SECONDS telemetry_owner=signed_windows_bridge telemetry_url=$TRAINER_HOST_TELEMETRY_URL" >&2
 fi
 
@@ -6020,7 +6099,7 @@ shift 2
 echo "[capped_run_scope_verified] memory.max=$GX1_EXPECTED_MEMORY_BYTES memory.high=$GX1_EXPECTED_MEMORY_BYTES memory.swap.max=$GX1_EXPECTED_SWAP_BYTES pids.max=$GX1_EXPECTED_TASKS" >&2
 verified_cpu_affinity="$GX1_CPU_AFFINITY"
 unset GX1_EXPECTED_MEMORY_BYTES GX1_EXPECTED_SWAP_BYTES GX1_EXPECTED_TASKS GX1_CPU_AFFINITY
-if [[ "$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true ]]; then
+if [[ "$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$GX1_NATIVE_FROZEN_POOL_CPU_REVIEW" == true ]]; then
   [[ -x "$GX1_GPU_GUARD_PATH" ]] || { echo "FATAL: guarded CUDA safety owner unavailable inside scope" >&2; exit 75; }
   if [[ "$GX1_CAPPED_CLASS" == trainer ]]; then
     exec /usr/bin/taskset -c "$verified_cpu_affinity" /usr/bin/ionice -c 2 -n 4 /usr/bin/nice -n 0 "$GX1_GPU_GUARD_PATH" "$@"
@@ -6064,6 +6143,11 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION="$NATIVE_FROZEN_POOL_QUALIFICATION" \
+  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION_KIND="$NATIVE_FROZEN_POOL_QUALIFICATION_KIND" \
+  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON="$NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_JSON" \
+  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256="$NATIVE_FROZEN_POOL_QUALIFICATION_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_FROZEN_POOL_CPU_REVIEW="$NATIVE_FROZEN_POOL_CPU_REVIEW" \
   --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION="$NATIVE_TA_STRUCTURED_CALIBRATION" \
   --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON="$NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON" \
   --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_SHA256="$NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_SHA256" \
