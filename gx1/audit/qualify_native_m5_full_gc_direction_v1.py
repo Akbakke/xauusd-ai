@@ -5389,18 +5389,24 @@ def future_cuda_training_objective_kwargs(model,plan):
 # END GX1 M5 PRIMARY SIDE MEAN OBJECTIVE DISPATCH 20261128
 
 
-def future_cuda_step(model,optimizer,packet,plan,counts,index,*,observer=None):
+def future_cuda_step(model,optimizer,packet,plan,counts,index,*,observer=None,fold_upper_ns=FUTURE_CPU_TRAIN_UPPER):
     import torch
     from gx1.contracts.market_state_ta_integrated_objective_v1 import native_future_state_loss
+    # BEGIN GX1 OOF PREFIX CUTOFF STEP 20261201
+    need(type(fold_upper_ns)is int and 0<fold_upper_ns<=FUTURE_CPU_TRAIN_UPPER
+        and fold_upper_ns%300_000_000_000==0,'FUTURE_CUDA_EXPLICIT_FOLD_CUTOFF')
+    if observer is not None and hasattr(observer,'fold_upper_ns'):
+        need(observer.fold_upper_ns==fold_upper_ns,'FUTURE_CUDA_OBSERVER_FOLD_CUTOFF')
+    # END GX1 OOF PREFIX CUTOFF STEP 20261201
     training_kwargs=future_cuda_training_objective_kwargs(model,plan)
     optimizer.zero_grad(set_to_none=True);model.train();output,_,_=future_cuda_forward(model,packet['features'])
     # BEGIN GX1 M5 PRIMARY SIDE MEAN STEP LOSS 20261128
     if training_kwargs:
-        loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,
+        loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=fold_upper_ns,
             target_contract=plan['metadata']['target_contract'],**training_kwargs)
         need(loss['contract_sha256']==model.research_objective['objective_contract_sha256'],'FUTURE_CUDA_TRAINING_LOSS_IDENTITY')
     else:
-        loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,
+        loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=fold_upper_ns,
             target_contract=plan['metadata']['target_contract'])
     # END GX1 M5 PRIMARY SIDE MEAN STEP LOSS 20261128
     need(not loss['skip_update']and bool(torch.isfinite(loss['loss'])),'FUTURE_CUDA_TRAIN_SUPPORT')

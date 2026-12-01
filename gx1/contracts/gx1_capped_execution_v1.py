@@ -7809,3 +7809,112 @@ def require_native_frozen_pool_qualification_execution(*,plan_sha256):
         'power_proof':power,'evaluation_authority_granted':not preflight,'training_authority_granted':False,
         'calibration_fit_authority_granted':False,'optimizer_authority_granted':False,'main_fit_authority_granted':False}
 # END GX1 FROZEN POOL QUALIFICATION GUARDS 20261201 001
+
+# BEGIN GX1 NATIVE TA OOF CAMPAIGN GUARDS 20261201 001
+_NATIVE_TA_OOF_DESIGN={'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_DESIGN.json', 'sha256': '1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a'}
+_NATIVE_TA_OOF_PREFIXES={'c1': 'NATIVE_TA_OOF_F1_C_PASS1', 'c2': 'NATIVE_TA_OOF_F1_C_PASS2', 'cold': 'NATIVE_TA_OOF_F1_COLD', 'data': 'NATIVE_TA_OOF_PREFIX_DATA', 'initial': 'NATIVE_TA_OOF_F1_INITIAL', 'o1': 'NATIVE_TA_OOF_F1_O_PASS1', 'o2': 'NATIVE_TA_OOF_F1_O_PASS2', 'warm': 'NATIVE_TA_OOF_F1_WARM'}
+_NATIVE_TA_OOF_ENV_PREFIX='GX1_NATIVE_TA_OOF_CAMPAIGN'
+_NATIVE_TA_OOF_CPU_FLAG='GX1_NATIVE_OOF_CPU_DATA'
+_NATIVE_TA_OOF_SHELL_INSERTIONS=(('# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 STATE\n', '# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 STATE\nNATIVE_TA_OOF_CAMPAIGN=false\nNATIVE_TA_OOF_CAMPAIGN_KIND=\nNATIVE_TA_OOF_CAMPAIGN_PLAN_JSON=\nNATIVE_TA_OOF_CAMPAIGN_PLAN_SHA256=\nNATIVE_OOF_CPU_DATA=false\n# END GX1 NATIVE TA OOF CAMPAIGN 20261201 001 STATE\n'), ('# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 ROUTE\n', '# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE\nnative_ta_oof_kind_for_name() {\n  [[ "$1" != *_000 ]] || return 1\n  case "$1" in\n    NATIVE_TA_OOF_F1_C_PASS1_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' c1 ;;\n    NATIVE_TA_OOF_F1_C_PASS2_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' c2 ;;\n    NATIVE_TA_OOF_F1_COLD_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' cold ;;\n    NATIVE_TA_OOF_PREFIX_DATA_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' data ;;\n    NATIVE_TA_OOF_F1_INITIAL_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' initial ;;\n    NATIVE_TA_OOF_F1_O_PASS1_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' o1 ;;\n    NATIVE_TA_OOF_F1_O_PASS2_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' o2 ;;\n    NATIVE_TA_OOF_F1_WARM_20261201_[0-9][0-9][0-9]) printf \'%s\\n\' warm ;;\n    *) return 1 ;;\n  esac\n}\nmatches_bound_native_ta_oof_campaign() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_oof_campaign_v1 \\\n    && "$4" == --oof-plan-json && "$6" == --oof-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local name="${5##*/}"\n  name="${name%.json}"\n  [[ "$5" == "$REPO_ROOT/configs/research/$name.json" ]] || return 1\n  native_ta_oof_kind_for_name "$name" >/dev/null || return 1\n  [[ -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \\\n    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_ta_oof_campaign() {\n  matches_bound_native_ta_oof_campaign "$@" || { echo \'FATAL: exact OOF campaign CLI/plan required\' >&2; exit 75; }\n  [[ "$MEM" == 20G && "$SWAP" == 512M && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: OOF campaign requires exact20G/512M without alternate modes\' >&2; exit 75;\n  }\n  local name="${5##*/}"\n  name="${name%.json}"\n  NATIVE_TA_OOF_CAMPAIGN_KIND="$(native_ta_oof_kind_for_name "$name")" || exit 75\n  if [[ "$NATIVE_TA_OOF_CAMPAIGN_KIND" == data ]]; then\n    [[ "$JOB_CLASS" == producer ]] || { echo \'FATAL: OOF data requires producer\' >&2; exit 75; }\n    NATIVE_OOF_CPU_DATA=true\n    TASKS_MAX=128\n    TRAINER_DEVICE=cpu\n  else\n    [[ "$JOB_CLASS" == trainer ]] || { echo \'FATAL: OOF numerical qualification/fit requires trainer\' >&2; exit 75; }\n    TRAINER_DEVICE=cuda\n  fi\n  case "$NATIVE_TA_OOF_CAMPAIGN_KIND" in\n    data|initial) TRAINER_MAX_WALL_SECONDS=1800; TRAINER_MODEL_MAX_WALL_SECONDS=1740 ;;\n    warm|cold) TRAINER_MAX_WALL_SECONDS=900; TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;\n    c1|o1) TRAINER_MAX_WALL_SECONDS=2400; TRAINER_MODEL_MAX_WALL_SECONDS=2340 ;;\n    c2|o2) TRAINER_MAX_WALL_SECONDS=2700; TRAINER_MODEL_MAX_WALL_SECONDS=2640 ;;\n    *) exit 75 ;;\n  esac\n  local output="/home/andre2/GX1_RUNS/$name"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \\\n    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo \'FATAL: OOF campaign requires fresh ROOT\' >&2; exit 75; }\n  NATIVE_TA_OOF_CAMPAIGN=true\n  NATIVE_TA_OOF_CAMPAIGN_PLAN_JSON="$5"\n  NATIVE_TA_OOF_CAMPAIGN_PLAN_SHA256="$7"\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE\n\n'), ('# BEGIN GX1 FROZEN POOL QUALIFICATION 20261201 001 DISPATCH\n', '# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 DISPATCH\n  local oof_campaign_arg\n  for oof_campaign_arg in "$@"; do\n    case "$oof_campaign_arg" in\n      --oof-plan-json|--oof-plan-json=*|--oof-plan-sha256|--oof-plan-sha256=*) configure_native_ta_oof_campaign "$@"; return ;;\n    esac\n  done\n# END GX1 NATIVE TA OOF CAMPAIGN 20261201 001 DISPATCH\n'), ('  --setenv=GX1_NATIVE_FROZEN_POOL_QUALIFICATION="$NATIVE_FROZEN_POOL_QUALIFICATION" \\\n', '  --setenv=GX1_NATIVE_TA_OOF_CAMPAIGN="$NATIVE_TA_OOF_CAMPAIGN" \\\n  --setenv=GX1_NATIVE_TA_OOF_CAMPAIGN_KIND="$NATIVE_TA_OOF_CAMPAIGN_KIND" \\\n  --setenv=GX1_NATIVE_TA_OOF_CAMPAIGN_PLAN_JSON="$NATIVE_TA_OOF_CAMPAIGN_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_TA_OOF_CAMPAIGN_PLAN_SHA256="$NATIVE_TA_OOF_CAMPAIGN_PLAN_SHA256" \\\n  --setenv=GX1_NATIVE_OOF_CPU_DATA="$NATIVE_OOF_CPU_DATA" \\\n'))
+_NATIVE_TA_OOF_SHELL_CONDITIONS=(('"$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true', '"$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true', 6), ('"$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$GX1_NATIVE_FROZEN_POOL_CPU_REVIEW" == true', '"$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$GX1_NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$GX1_NATIVE_OOF_CPU_DATA" == true', 1), ('&& ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true ) ]]; then', '&& ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ) ]]; then', 1))
+_NATIVE_TA_OOF_WRAPPER_CHANGES=(('if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true ]]; then', 'if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true ]]; then', 3), ('&& ! ( ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true ) && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical )', '&& ! ( ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true ) && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical )', 1))
+
+
+def _native_ta_oof_execution(kind):
+    need=_native_v3_development_require
+    need(type(kind)is str and kind in _NATIVE_TA_OOF_PREFIXES,'OOF_KNOWN_KIND')
+    outer={'data':1800,'initial':1800,'warm':900,'cold':900,'c1':2400,'c2':2700,'o1':2400,'o2':2700}[kind]
+    inner=outer-(30 if kind in('warm','cold')else 60)
+    value={**_native_v3_development_execution('warm'),'outer_seconds':outer,'internal_seconds':inner}
+    if kind=='data':value.update({'class':'producer','device':'cpu','numerical_threads':1,'cpu_affinity':list(range(8)),'tasks_max':128})
+    return value
+
+
+def native_ta_oof_campaign_source_bridge(expected_before):
+    """Reverse only this route to the exact three captured predecessor files."""
+    import hashlib
+    need=_native_v3_development_require;repo=Path(__file__).resolve().parents[2]
+    design=_native_v3_development_read(_NATIVE_TA_OOF_DESIGN['path'],_NATIVE_TA_OOF_DESIGN['sha256'])
+    scope=_native_v3_development_read(design['source_scope']['path'],design['source_scope']['sha256'])
+    names={'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh'}
+    need(type(expected_before)is dict and set(expected_before)==names,'OOF_BRIDGE_EXACT_OWNERS')
+    old={};current={};owners={}
+    for name in names:
+        binding=scope['before_source'][name];p=Path(binding['path']);value=expected_before[name];digest=value.get('sha256')if type(value)is dict else value
+        need(p.resolve()==p and not p.is_symlink()and p.is_file()and hashlib.sha256(p.read_bytes()).hexdigest()==binding['sha256']==digest,'OOF_BRIDGE_AUTHENTIC_BEFORE')
+        old[name]=p.read_text();current[name]=(repo/name).read_text();owners[name]={'before_sha256':digest,'after_sha256':hashlib.sha256(current[name].encode()).hexdigest()}
+    restored=dict(current);name='gx1/contracts/gx1_capped_execution_v1.py'
+    begin='\n# BEGIN GX1 NATIVE TA OOF CAMPAIGN GUARDS 20261201 001\n';end='# END GX1 NATIVE TA OOF CAMPAIGN GUARDS 20261201 001\n'
+    raw=restored[name];need(raw.count(begin)==1 and raw.endswith(end),'OOF_BRIDGE_EXACT_GUARD_APPEND');restored[name]=raw[:raw.index(begin)]
+    name='scripts/gx1_capped_run.sh';raw=restored[name]
+    for anchor,fragment in _NATIVE_TA_OOF_SHELL_INSERTIONS:
+        need(raw.count(fragment)==1 and raw.count(fragment+anchor)==1,'OOF_BRIDGE_EXACT_SHELL_INSERTION');raw=raw.replace(fragment+anchor,anchor,1)
+    for before,after,count in _NATIVE_TA_OOF_SHELL_CONDITIONS:
+        need(raw.count(after)==count,'OOF_BRIDGE_EXACT_CPU_DISPATCH');raw=raw.replace(after,before)
+    restored[name]=raw;name='scripts/gx1_guarded_trainer_exec.sh';raw=restored[name]
+    for before,after,count in _NATIVE_TA_OOF_WRAPPER_CHANGES:
+        need(raw.count(after)==count,'OOF_BRIDGE_EXACT_CPU_MONITOR');raw=raw.replace(after,before)
+    restored[name]=raw;need(restored==old,'OOF_BRIDGE_OLD_THREE_FILES_BYTE_EXACT')
+    return {'source_design':_NATIVE_TA_OOF_DESIGN,'source_scope':design['source_scope'],'owners':owners,'old_routes_preserved':True,'separate_CPU_data_flag':True}
+
+
+def _native_ta_oof_environment(kind,plan_sha256,bound):
+    need=_native_v3_development_require;prefix=_NATIVE_TA_OOF_ENV_PREFIX;cpu=kind=='data';execution=_native_ta_oof_execution(kind)
+    expected={prefix:'true',prefix+'_KIND':kind,prefix+'_PLAN_JSON':bound['plan']['path'],prefix+'_PLAN_SHA256':plan_sha256,
+        _NATIVE_TA_OOF_CPU_FLAG:str(cpu).lower(),'GX1_CAPPED_CLASS':'producer'if cpu else'trainer','GX1_CUDA_PRODUCER_GUARD':'false',
+        'GX1_TRAINER_DEVICE':'cpu'if cpu else'cuda','GX1_TRAINER_EXECUTION_MODE':'canonical','GX1_POWER_BENCHMARK_SCOPE_JSON':'','GX1_POWER_BENCHMARK_SCOPE_SHA256':'',
+        'GX1_CAPPED_MEMORY_BYTES':str(20*1024**3),'GX1_CAPPED_SWAP_BYTES':str(512*1024**2),'GX1_CAPPED_TASKS_MAX':'128'}
+    fields={'MAX_WALL_SECONDS':execution['outer_seconds'],'MODEL_MAX_WALL_SECONDS':execution['internal_seconds'],'ATTENDED_STAGE_REQUIRED':'false','GPU_INDEX':0,
+        'GPU_MAX_POWER_LIMIT_W':250,'GPU_MAX_POWER_DRAW_W':250,'GPU_MAX_CORE_TEMP_C':75,'GPU_MAX_MEMORY_TEMP_C':80,
+        'GPU_MAX_MEMORY_USED_MIB':12288,'GPU_MONITOR_INTERVAL_SECONDS':1,'CPU_MAX_TEMP_C':80,'CPU_MAX_PACKAGE_POWER_W':125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES':8589934592,'HOST_MIN_COMMIT_HEADROOM_BYTES':8589934592}
+    expected.update({'GX1_TRAINER_'+k:str(v)for k,v in fields.items()})
+    for key in('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS','VECLIB_MAXIMUM_THREADS','BLIS_NUM_THREADS'):expected[key]='1'if cpu else'8'
+    expected.update({'ARROW_NUM_THREADS':'1','POLARS_MAX_THREADS':'1'})
+    need(all(not k.startswith(prefix)or k in expected for k in os.environ),'OOF_UNKNOWN_ENV')
+    need(all(v in('','false')for k,v in os.environ.items()if k.startswith('GX1_NATIVE_')and not k.startswith(prefix)and k!=_NATIVE_TA_OOF_CPU_FLAG),'OOF_MIXED_NATIVE_ENV')
+    need(all(os.environ.get(k)==v for k,v in expected.items()),'OOF_EXACT_RESOURCE_ENV')
+    if not cpu:return require_guarded_cuda_trainer_execution()
+    need(os.sched_getaffinity(0)==set(range(8)),'OOF_EXACT_CPU_AFFINITY')
+    proof=_require_capped_cgroup_limits(environ=os.environ,read_text=None,max_memory_bytes=20*1024**3,max_pids=128,error_prefix='GX1_OOF_CPU_DATA')
+    need(proof['memory_max']==proof['memory_high']==20*1024**3 and proof['swap']==512*1024**2 and proof['pids']==128,'OOF_EXACT_CPU_KERNEL')
+    return {**proof,'lock':require_capped_lock_ancestry(),'cpu_affinity':list(range(8)),'numerical_threads':1,'existing_signed_host_monitor':True}
+
+
+def require_native_ta_oof_campaign_execution(*,plan_sha256):
+    from gx1.audit import native_future_state_oof_campaign_v1 as owner
+    need=_native_v3_development_require;repo=Path(__file__).resolve().parents[2];preflight=sys.argv[-1:]==['--preflight']
+    need(type(plan_sha256)is str and re.fullmatch('[0-9a-f]{64}',plan_sha256)is not None,'OOF_TYPED_SHA')
+    need(len(sys.argv)==(6 if preflight else 5),'OOF_EXACT_CLI')
+    path=sys.argv[2];args=['--oof-plan-json',path,'--oof-plan-sha256',plan_sha256]+(['--preflight']if preflight else[])
+    p=Path(path);name=p.stem
+    candidates=[kind for kind,prefix in _NATIVE_TA_OOF_PREFIXES.items()if re.fullmatch(re.escape(prefix)+r'_20261201_(?!000)[0-9]{3}',name)]
+    need(len(candidates)==1 and p==repo/'configs/research'/(name+'.json')and Path.cwd()==repo
+        and Path(sys.executable).absolute()==repo/'.venv/bin/python'
+        and Path(sys.argv[0]).resolve()==repo/'gx1/audit/native_future_state_oof_campaign_v1.py'and sys.argv[1:]==args,'OOF_EXACT_CLI')
+    kind=candidates[0];bound=owner.inspect(plan_path=path,plan_sha256=plan_sha256,admitted=not preflight);plan=bound['plan_value']
+    need(bound['plan']=={'path':path,'sha256':plan_sha256}and bound['preflight']is preflight and bound['role']==owner.role(kind)
+        and bound['output_root']==str(Path('/home/andre2/GX1_RUNS')/name),'OOF_EXACT_METADATA_BINDING')
+    need(owner.DESIGN==_NATIVE_TA_OOF_DESIGN and plan['source_design']==owner.DESIGN and plan['kind']==kind and plan['run_id']==name
+        and plan['role']==owner.role(kind)and plan['output_root']==bound['output_root']
+        and plan['execution']==owner.execution(kind)==_native_ta_oof_execution(kind),'OOF_EXACT_PLAN')
+    limits=owner.limits(plan)
+    need(type(limits)is dict and type(plan['limits'])is dict and limits==plan['limits']
+        and all(type(v)is int and v>=0 for v in list(limits.values())+list(plan['limits'].values())),'OOF_EXACT_OPERATION_COUNTS')
+    for key in('TEST_rows','M1_rows','GC_rows','calibration_fits'):
+        need(key in limits and limits[key]==0,'OOF_ZERO_FORBIDDEN_WORK')
+    for key in('normalization_fits','prior_fits'):
+        need(key in limits and limits[key]==(4 if kind=='data'else 0),'OOF_EXACT_PREFIX_STATISTICS')
+    cap=3 if kind=='warm'else 1 if kind=='cold'else 736 if kind in('c1','c2','o1','o2')else 0
+    need('optimizer_steps'in limits and limits['optimizer_steps']<=cap,'OOF_FINITE_OPTIMIZER_BOUND')
+    proof=_native_ta_oof_environment(kind,plan_sha256,bound)
+    design=_native_v3_development_read(_NATIVE_TA_OOF_DESIGN['path'],_NATIVE_TA_OOF_DESIGN['sha256'])
+    need(design['run_prefixes']==_NATIVE_TA_OOF_PREFIXES and type(design['GPU_power_target_W'])is int and design['GPU_power_target_W']==200,'OOF_EXACT_DESIGN_AND_200W')
+    power=_native_ta_accuracy_bias_evaluation_power_proof(bound)
+    training=kind not in('data','initial')and not preflight;science=kind in('c1','c2','o1','o2')and not preflight
+    return {**proof,'plan':bound['plan'],'output_root':bound['output_root'],'role':bound['role'],'kind':kind,'preflight':preflight,
+        'power_proof':power,'training_authority_granted':training,'optimizer_authority_granted':training,
+        'scientific_fit_authority_granted':science,'main_fit_authority_granted':False,
+        'prefix_statistics_fit_authority_granted':kind=='data'and not preflight,'calibration_fit_authority_granted':False,
+        'evaluation_authority_granted':kind=='initial'and not preflight}
+# END GX1 NATIVE TA OOF CAMPAIGN GUARDS 20261201 001

@@ -1,5 +1,21 @@
 # CURRENT HANDOVER — GX1, 01.12.2026
 
+## Nytt arbeid: OOF-prefix og første genuine F1-pilot
+
+Brukeren har bedt om neste punkter og retting av konkrete mangler. Aktivscope:
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_SCOPE.json`.
+Arbeidsstatus eies av NEXT_RUN_POLICY.current_work.oof_prefix_work.
+Kilden er kvalifisert:201eiere,351nye/berørteCPUtester PASS og412uendrede
+PASS gjenbrukt (763unikeaktuelle). Treeldre FrozenPool-lastappend-bridgecaser
+er eksplisittavløst avnyeksaktseks-eier-reversering, ikke hevdetaktuellePASS.
+SOURCE_QUALIFICATION SHA f28b10dc6a925f6688c9997ee8a048c98bc81d635fbeffd0414cdd3575c1144e.
+Egne targetprefix/norm/prior, variable cutoff-loader/
+score/step/observer og typet OOF-proveniens. Egen full-prefixINITIAL og
+warm/cold/ekte tail kvalifiseres før F1s to genuine grener/to pass hver.
+Ingen datafit/NN/trening er ennå admitted. Alle6globale flagg false.
+Ingen automatisk F2–F4-skalering; F1 har forhåndslåst ROOT-review/stoppgrense.
+Eksisterende mål/tap/arkitektur/terskler/vakter og TEST-forsegling beholdes.
+
 ## Fire avtalte leveranser fullført — alle porter lukket
 
 Mål01a22717-150b-78a1-bf7a-ce0767d5e218 har levert F64/profilmåling,

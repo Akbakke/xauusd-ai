@@ -57,7 +57,12 @@ class NativeFutureStateStepObserver:
     Pass one instance as observer=. reports contains only completed JSON-native
     records. No tensor graph, optimizer slot or module hook is retained.
     """
-    def __init__(self):
+    def __init__(self,*,fold_upper_ns=FUTURE_CPU_TRAIN_UPPER):
+        # BEGIN GX1 OOF PREFIX CUTOFF OBSERVER 20261201
+        need(type(fold_upper_ns)is int and 0<fold_upper_ns<=FUTURE_CPU_TRAIN_UPPER
+            and fold_upper_ns%300_000_000_000==0,'EXPLICIT_FOLD_CUTOFF')
+        self.fold_upper_ns=fold_upper_ns
+        # END GX1 OOF PREFIX CUTOFF OBSERVER 20261201
         self.reports=[];self._pending=None;self._next_phase='forward_loss'
 
     def __call__(self,phase,*,model,optimizer,index,output=None,truth=None,loss=None,plan=None,global_norm=None):
@@ -69,7 +74,7 @@ class NativeFutureStateStepObserver:
             if training_kwargs:need(loss['contract_sha256']==model.research_objective['objective_contract_sha256'],'TRAINING_LOSS_IDENTITY')
             # END GX1 M5 PRIMARY SIDE MEAN OBSERVER IDENTITY 20261128
             z=output['side_logits'];need(z.dtype==torch.float32 and z.ndim==2 and z.shape[1]==5 and bool(torch.isfinite(z.detach()).all()),'ACTUAL_TRAIN_F32_OUTPUT')
-            masks=objective._native_future_state_truth(truth,rows=len(z),fold_upper_ns=FUTURE_CPU_TRAIN_UPPER,target_contract=plan['metadata']['target_contract'])
+            masks=objective._native_future_state_truth(truth,rows=len(z),fold_upper_ns=self.fold_upper_ns,target_contract=plan['metadata']['target_contract'])
             A=int(masks['activity'].sum());need(A==loss['count']and A>0,'ALL5_ACTIVITY_DENOMINATOR')
             probability=torch.sigmoid(z.detach()).to('cpu').numpy().copy();logits=z.detach().to('cpu').numpy().copy();cells={}
             for j,tf in enumerate(TF):

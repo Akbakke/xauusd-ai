@@ -1,0 +1,181 @@
+"""Eight exact prefix stages; metadata/resource boundaries without any real job."""
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+from types import ModuleType
+import pytest
+import gx1.audit as audit_package
+from gx1.contracts import gx1_capped_execution_v1 as g
+
+REPO = Path(__file__).resolve().parents[1]
+MODULE = 'gx1.audit.native_future_state_oof_campaign_v1'
+PREFIX = g._NATIVE_TA_OOF_ENV_PREFIX
+CPU_FLAG = g._NATIVE_TA_OOF_CPU_FLAG
+SHA = 'a' * 64
+KINDS = tuple(g._NATIVE_TA_OOF_PREFIXES)
+REAL_GPU = g.require_guarded_cuda_trainer_execution
+
+
+def role(kind):
+    return 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
+
+
+def limits(kind):
+    updates = 3 if kind == 'warm' else 1 if kind == 'cold' else 736 if kind in ('c1', 'c2', 'o1', 'o2') else 0
+    return {'optimizer_steps': updates, 'backward_calls': updates, 'normalization_fits': 4 if kind == 'data' else 0,
+        'prior_fits': 4 if kind == 'data' else 0, 'calibration_fits': 0, 'TEST_rows': 0, 'M1_rows': 0, 'GC_rows': 0}
+
+
+def fixture(monkeypatch, kind='data', preflight=False, sequence=1):
+    name = g._NATIVE_TA_OOF_PREFIXES[kind] + '_20261201_%03d' % sequence
+    path = str(REPO / 'configs/research' / (name + '.json')); root = '/home/andre2/GX1_RUNS/' + name
+    plan = {'kind': kind, 'run_id': name, 'role': role(kind), 'source_design': copy.deepcopy(g._NATIVE_TA_OOF_DESIGN),
+        'output_root': root, 'execution': g._native_ta_oof_execution(kind), 'limits': limits(kind)}
+    bound = {'plan': {'path': path, 'sha256': SHA}, 'plan_value': plan, 'preflight': preflight, 'output_root': root, 'role': role(kind)}
+    events = []; owner = ModuleType(MODULE); owner.DESIGN = copy.deepcopy(g._NATIVE_TA_OOF_DESIGN)
+    owner.role = role; owner.execution = g._native_ta_oof_execution; owner.limits = lambda p: limits(p['kind'])
+    def inspect(**kw): events.append(('metadata', kw)); return bound
+    owner.inspect = inspect
+    monkeypatch.setitem(sys.modules, MODULE, owner); monkeypatch.setattr(audit_package, MODULE.rsplit('.', 1)[1], owner, raising=False)
+    monkeypatch.chdir(REPO); monkeypatch.setattr(sys, 'executable', str(REPO / '.venv/bin/python'))
+    monkeypatch.setattr(sys, 'argv', [str(REPO / 'gx1/audit/native_future_state_oof_campaign_v1.py'), '--oof-plan-json', path, '--oof-plan-sha256', SHA] + (['--preflight'] if preflight else []))
+    for key in list(os.environ):
+        if key.startswith(('GX1_NATIVE_', 'GX1_TRAINER_', 'GX1_POWER_BENCHMARK_')): monkeypatch.delenv(key)
+    cpu = kind == 'data'; ex = g._native_ta_oof_execution(kind)
+    env = {PREFIX: 'true', PREFIX + '_KIND': kind, PREFIX + '_PLAN_JSON': path, PREFIX + '_PLAN_SHA256': SHA,
+        CPU_FLAG: str(cpu).lower(), 'GX1_CAPPED_CLASS': 'producer' if cpu else 'trainer', 'GX1_CUDA_PRODUCER_GUARD': 'false',
+        'GX1_TRAINER_DEVICE': 'cpu' if cpu else 'cuda', 'GX1_TRAINER_EXECUTION_MODE': 'canonical',
+        'GX1_CAPPED_MEMORY_BYTES': str(20 * 1024**3), 'GX1_CAPPED_SWAP_BYTES': str(512 * 1024**2), 'GX1_CAPPED_TASKS_MAX': '128',
+        'GX1_POWER_BENCHMARK_SCOPE_JSON': '', 'GX1_POWER_BENCHMARK_SCOPE_SHA256': ''}
+    fields = {'MAX_WALL_SECONDS': ex['outer_seconds'], 'MODEL_MAX_WALL_SECONDS': ex['internal_seconds'],
+        'ATTENDED_STAGE_REQUIRED': 'false', 'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288, 'GPU_MONITOR_INTERVAL_SECONDS': 1,
+        'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125, 'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    env.update({'GX1_TRAINER_' + k: str(v) for k, v in fields.items()})
+    for key in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUMEXPR_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS', 'BLIS_NUM_THREADS'): env[key] = '1' if cpu else '8'
+    env.update({'ARROW_NUM_THREADS': '1', 'POLARS_MAX_THREADS': '1'})
+    for key, value in env.items(): monkeypatch.setenv(key, value)
+    kernel = {'memory_max': 20 * 1024**3, 'memory_high': 20 * 1024**3, 'swap': 512 * 1024**2, 'pids': 128}
+    def cgroup(**kw): events.append(('kernel', kw['max_memory_bytes'], kw['max_pids'])); return kernel
+    monkeypatch.setattr(g, '_require_capped_cgroup_limits', cgroup)
+    monkeypatch.setattr(g, 'require_capped_lock_ancestry', lambda: events.append(('FD9',)) or {'verified': True})
+    monkeypatch.setattr(os, 'sched_getaffinity', lambda pid: set(range(8 if cpu else 19)))
+    monkeypatch.setattr(g, 'require_guarded_cuda_trainer_execution', lambda: events.append(('GPU_owner',)) or {'verified': True})
+    actual_read = g._native_v3_development_read
+    def read(path, digest=None):
+        if path == g._NATIVE_TA_OOF_DESIGN['path']: return {'run_prefixes': dict(g._NATIVE_TA_OOF_PREFIXES), 'GPU_power_target_W': 200}
+        return actual_read(path, digest)
+    monkeypatch.setattr(g, '_native_v3_development_read', read)
+    monkeypatch.setattr(g, '_native_ta_accuracy_bias_evaluation_power_proof', lambda b: events.append(('signed_and_NVML_200W',)) or {'exact_power_verified_before_NN': True, 'target_power_limit_w': 200})
+    return bound, events, owner, kernel
+
+
+@pytest.mark.parametrize('kind', KINDS)
+@pytest.mark.parametrize('preflight', [False, True])
+def test_exact_stage_role_count_authority_and_existing_power_guard(monkeypatch, kind, preflight):
+    bound, events, _, _ = fixture(monkeypatch, kind, preflight)
+    proof = g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert events[0][0] == 'metadata' and events[0][1]['admitted'] is (not preflight)
+    assert proof['kind'] == kind and proof['role'] == role(kind)
+    assert proof['training_authority_granted'] is (kind not in ('data', 'initial') and not preflight)
+    assert proof['prefix_statistics_fit_authority_granted'] is (kind == 'data' and not preflight)
+    assert proof['scientific_fit_authority_granted'] is (kind in ('c1', 'c2', 'o1', 'o2') and not preflight)
+    assert proof['main_fit_authority_granted'] is proof['calibration_fit_authority_granted'] is False
+    assert events[-1] == ('signed_and_NVML_200W',)
+    if kind == 'data': assert events[1:3] == [('kernel', 20 * 1024**3, 128), ('FD9',)]
+    else: assert events[1] == ('GPU_owner',)
+
+
+@pytest.mark.parametrize('sequence', [1, 7, 999])
+def test_only_positive_three_digit_sequence_is_accepted(monkeypatch, sequence):
+    fixture(monkeypatch, 'initial', sequence=sequence)
+    assert g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)['kind'] == 'initial'
+
+
+@pytest.mark.parametrize('fault', ['extra', 'relative', 'wrong_module', 'old_flag', 'wrong_SHA', 'zero_sequence', 'four_digit_sequence', 'other_prefix', 'role', 'kind', 'design', 'output', 'resource'])
+def test_CLI_identity_role_design_and_exact_resource_reject_before_capacity(monkeypatch, fault):
+    b, events, _, _ = fixture(monkeypatch)
+    if fault == 'extra': sys.argv.append('--continue')
+    elif fault == 'relative': sys.argv[2] = 'configs/research/' + Path(sys.argv[2]).name
+    elif fault == 'wrong_module': sys.argv[0] = str(REPO / 'gx1/audit/native_frozen_pool_qualification_v1.py')
+    elif fault == 'old_flag': sys.argv[1] = '--pool-qualification-plan-json'
+    elif fault == 'wrong_SHA': sys.argv[4] = 'b' * 64
+    elif fault == 'zero_sequence': sys.argv[2] = sys.argv[2].replace('_001.json', '_000.json')
+    elif fault == 'four_digit_sequence': sys.argv[2] = sys.argv[2].replace('_001.json', '_0001.json')
+    elif fault == 'other_prefix': sys.argv[2] = str(REPO / 'configs/research/NATIVE_TA_TWO_NN_PARITY_20261201_002.json')
+    elif fault == 'role': b['role'] = 'scientific_fit'
+    elif fault == 'kind': b['plan_value']['kind'] = 'c1'
+    elif fault == 'design': b['plan_value']['source_design'] = {'path': '/tmp/other', 'sha256': SHA}
+    elif fault == 'output': b['output_root'] = '/tmp/other'
+    else: b['plan_value']['execution']['outer_seconds'] += 1
+    with pytest.raises(RuntimeError, match='OOF_'): g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert not any(x[0] in ('kernel', 'FD9', 'GPU_owner', 'signed_and_NVML_200W') for x in events)
+
+
+@pytest.mark.parametrize('kind', ['data', 'initial', 'warm', 'cold', 'c1'])
+@pytest.mark.parametrize('key,value', [('TEST_rows', 1), ('M1_rows', 1), ('GC_rows', 1), ('calibration_fits', 1),
+    ('optimizer_steps', True), ('optimizer_steps', 0.0), ('normalization_fits', 5), ('prior_fits', 5)])
+def test_wrong_counts_types_or_forbidden_work_reject_before_capacity(monkeypatch, kind, key, value):
+    b, events, _, _ = fixture(monkeypatch, kind); b['plan_value']['limits'][key] = value
+    with pytest.raises(RuntimeError, match='OOF_'): g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert len(events) == 1
+
+
+@pytest.mark.parametrize('kind', KINDS)
+def test_optimizer_ceiling_still_blocks_even_if_metadata_owner_repeats_a_bad_budget(monkeypatch, kind):
+    b, events, owner, _ = fixture(monkeypatch, kind)
+    owner.limits = lambda p: dict(p['limits'])
+    b['plan_value']['limits']['optimizer_steps'] += 1
+    with pytest.raises(RuntimeError, match='FINITE_OPTIMIZER_BOUND'):
+        g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert len(events) == 1
+
+
+@pytest.mark.parametrize('key,value', [(PREFIX + '_UNKNOWN', 'false'), (PREFIX + '_KIND', 'c1'), (CPU_FLAG, 'false'),
+    ('GX1_NATIVE_FROZEN_POOL_CPU_REVIEW', 'true'), ('GX1_NATIVE_TA_STRUCTURED_CALIBRATION', 'true'),
+    ('GX1_NATIVE_TA_BATCH_ORDER', 'true'), ('GX1_CUDA_PRODUCER_GUARD', 'true'), ('GX1_CAPPED_TASKS_MAX', '256'),
+    ('GX1_CAPPED_MEMORY_BYTES', str(21 * 1024**3)), ('OMP_NUM_THREADS', '8'), ('GX1_TRAINER_MAX_WALL_SECONDS', '1801'),
+    ('GX1_TRAINER_CPU_MAX_TEMP_C', '81'), ('GX1_TRAINER_GPU_MAX_POWER_DRAW_W', '251'), ('GX1_POWER_BENCHMARK_SCOPE_JSON', '/tmp/scope')])
+def test_data_exception_cannot_borrow_old_flag_or_relax_capacity_vitals(monkeypatch, key, value):
+    _, events, _, _ = fixture(monkeypatch); monkeypatch.setenv(key, value)
+    with pytest.raises(RuntimeError, match='OOF_'): g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert len(events) == 1
+
+
+@pytest.mark.parametrize('fault', ['affinity', 'kernel', 'lock', 'power'])
+def test_actual_cpu_kernel_lock_and_fresh_power_proof_remain_required(monkeypatch, fault):
+    _, _, _, kernel = fixture(monkeypatch)
+    def reject(*a, **kw): raise RuntimeError('EXPLICIT_' + fault)
+    if fault == 'affinity': monkeypatch.setattr(os, 'sched_getaffinity', lambda _: set(range(19)))
+    elif fault == 'kernel': kernel['pids'] = 64
+    elif fault == 'lock': monkeypatch.setattr(g, 'require_capped_lock_ancestry', reject)
+    else: monkeypatch.setattr(g, '_native_ta_accuracy_bias_evaluation_power_proof', reject)
+    with pytest.raises(RuntimeError): g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+
+
+def test_cuda_still_uses_exact_existing_canonical_environment(monkeypatch):
+    fixture(monkeypatch, 'initial'); monkeypatch.setattr(g, 'require_guarded_cuda_trainer_execution', REAL_GPU)
+    assert g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)['kind'] == 'initial'
+    monkeypatch.setenv('OMP_NUM_THREADS', '1')
+    with pytest.raises(RuntimeError): g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+
+
+@pytest.mark.parametrize('kind', KINDS)
+@pytest.mark.parametrize('preflight', [False, True])
+def test_shell_matcher_uses_same_exact_prefixes_and_canonical_file_hash(tmp_path, kind, preflight):
+    script = (REPO / 'scripts/gx1_capped_run.sh').read_text(); begin = '# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE\n'
+    fragment = script.split(begin, 1)[1].split('configure_native_ta_oof_campaign()', 1)[0]
+    name = g._NATIVE_TA_OOF_PREFIXES[kind] + '_20261201_001'; folder = tmp_path / 'configs/research'; folder.mkdir(parents=True)
+    path = folder / (name + '.json'); path.write_text('{}\n'); digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    argv = [str(tmp_path / '.venv/bin/python'), '-m', MODULE, '--oof-plan-json', str(path), '--oof-plan-sha256', digest] + (['--preflight'] if preflight else [])
+    prefix = 'set -eu\nREPO_ROOT=' + shlex.quote(str(tmp_path)) + '\nCANONICAL_TRAINER_PYTHON=' + shlex.quote(str(tmp_path / '.venv/bin/python')) + '\n' + fragment
+    result = subprocess.run(['bash', '-c', prefix + '\nmatches_bound_native_ta_oof_campaign ' + shlex.join(argv)], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    path.write_text('{"changed":true}\n')
+    result = subprocess.run(['bash', '-c', prefix + '\nmatches_bound_native_ta_oof_campaign ' + shlex.join(argv)], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode != 0

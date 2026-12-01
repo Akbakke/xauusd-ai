@@ -500,9 +500,9 @@ def paired_final_deltas(joint,primary):
         'point':'fixed_final_after_two_passes','automatic_policy_winner':False,'generalization_or_edge_proven':False}
 
 
-def training_step(model,optimizer,packet,plan,counts,logical_index):
+def training_step(model,optimizer,packet,plan,counts,logical_index,*,fold_upper_ns=UPPER):
     from gx1.contracts.market_state_ta_integrated_objective_v1 import _native_future_state_truth
-    masks=_native_future_state_truth(packet['truth'],rows=len(packet['truth']['issue_ns']),fold_upper_ns=UPPER,
+    masks=_native_future_state_truth(packet['truth'],rows=len(packet['truth']['issue_ns']),fold_upper_ns=fold_upper_ns,
         target_contract=plan['metadata']['target_contract'])
     if not masks['activity'].any():
         import torch
@@ -514,10 +514,10 @@ def training_step(model,optimizer,packet,plan,counts,logical_index):
         from gx1.contracts.market_state_ta_integrated_objective_v1 import native_future_state_loss
         # BEGIN GX1 M5 PRIMARY SIDE MEAN EMPTY BATCH LOSS 20261128
         if training_kwargs:
-            loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=UPPER,target_contract=plan['metadata']['target_contract'],**training_kwargs)
+            loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=fold_upper_ns,target_contract=plan['metadata']['target_contract'],**training_kwargs)
             need(loss['contract_sha256']==model.research_objective['objective_contract_sha256'],'TRAINING_LOSS_IDENTITY')
         else:
-            loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=UPPER,target_contract=plan['metadata']['target_contract'])
+            loss=native_future_state_loss(model_output=output,truth=packet['truth'],fold_upper_ns=fold_upper_ns,target_contract=plan['metadata']['target_contract'])
         # END GX1 M5 PRIMARY SIDE MEAN EMPTY BATCH LOSS 20261128
         need(loss['skip_update']and float(loss['loss'])==0.,'UNKNOWN_BATCH_NO_GUESSED_CLASS')
         counts['skipped_batches']+=1
@@ -527,7 +527,7 @@ def training_step(model,optimizer,packet,plan,counts,logical_index):
         if training_kwargs:result.update(training_objective=training_kwargs['training_objective'],training_objective_contract_sha256=loss['contract_sha256'])
         # END GX1 M5 PRIMARY SIDE MEAN EMPTY BATCH IDENTITY 20261128
         return result
-    result=core.future_cuda_step(model,optimizer,packet,plan,counts,logical_index)
+    result=core.future_cuda_step(model,optimizer,packet,plan,counts,logical_index,fold_upper_ns=fold_upper_ns)
     return {**result,'skip_update':False}
 
 

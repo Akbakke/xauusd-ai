@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "FOUR_IMPROVEMENTS_COMPLETE_ALL_GATES_CLOSED",
+  "status": "OOF_PREFIX_SOURCE_PREPARATION_ALL_TRAINING_CLOSED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Noautomaticlaunch. FutureOOFfitsneedprefix/statistics/factory/variableloader/metaprovenance qualificationandownexactplans. Modelqualityremainsunproven, FLATrecallweak; TESTsealed.",
+  "next_action": "Pushqualifiedsource,actual7trapDATAbuilderproof,canonicalpreflight/SOURCE/admit/materialize4prefixes. ThenownfullF1INITIAL/warm/cold andonlygenuinetwo-branch/two-passF1pilotafterallgatespass; noautomaticF2scale.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7357,7 +7357,7 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Epoch2 RESULT/TERMINAL all6bookends true; all160 Q3 sourceowners rehashed unchanged at idleaudit. No modelengine/loss/features/recipe change.",
     "source_unchanged_at_result": true,
-    "active_stage": "gx1_four_improvements_preparation_20261201_002",
+    "active_stage": "gx1_native_ta_oof_prefix_preparation_20261201_001",
     "latest_native_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012/RESULT.json",
       "sha256": "4d1c44aed40c7ad58d69f110e995f060d5d7f9d95986c8144877b9d4b4a71e4b"
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Four scoped deliverables complete: full frozen TRAIN/VAL F64 reporting, atomicmetadata, genuine twoNNboundedparity/latency, chronologicalOOFplan only. Noactivejob/all6flagsfalse; weakFLAT is measuredqualitylimit.",
+    "current_activity": "OOFprefix/data/cutoff/provenance adapters sourcequalified201owners; 351new/relevantCPUtestsPASS plus412unchangedPASSreused. Noactualprefixfit/NNjobadmittedyet.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7395,7 +7395,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "gx1_four_improvements_preparation_20261201_002",
+    "current_research_id": "gx1_native_ta_oof_prefix_preparation_20261201_001",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Noautomaticlaunch. FutureOOFfitsneedprefix/statistics/factory/variableloader/metaprovenance qualificationandownexactplans. Modelqualityremainsunproven, FLATrecallweak; TESTsealed.",
+    "next_action": "Pushqualifiedsource,actual7trapDATAbuilderproof,canonicalpreflight/SOURCE/admit/materialize4prefixes. ThenownfullF1INITIAL/warm/cold andonlygenuinetwo-branch/two-passF1pilotafterallgatespass; noautomaticF2scale.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -29068,6 +29068,28 @@
         "path": "/home/andre2/GX1_RUNS/NATIVE_TA_TWO_NN_PARITY_20261201_002/NATIVE_TWO_NN_QUALIFICATION.json",
         "sha256": "1d5c367649e0e53e1c5d74b96aa1eb8aa346133b2e04e75a876927bcb292f54c"
       }
+    },
+    "oof_prefix_work": {
+      "status": "SOURCE_QUALIFIED_DATA_JOB_PENDING",
+      "scope": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_SCOPE.json",
+        "sha256": "c9bc7fa08fd9c400a5cfc689f480f3e017c56cc5196e4915a0c160acdc1fa5fe"
+      },
+      "phase": "prefix_data_and_variable_mechanics",
+      "training_admitted": false,
+      "F1_scientific_fit_admitted": false,
+      "TEST_authorized": false,
+      "source_design": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+        "sha256": "1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a"
+      },
+      "source_qualification": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_QUALIFICATION.json",
+        "sha256": "f28b10dc6a925f6688c9997ee8a048c98bc81d635fbeffd0414cdd3575c1144e"
+      },
+      "current_unique_passed_tests": 763,
+      "current_executed_tests": 351,
+      "source_owners": 201
     }
   },
   "gc_order_flow_research_20261006": {

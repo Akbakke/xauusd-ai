@@ -1,0 +1,287 @@
+"""Synthetic orchestration checks, not genuine NN/checkpoint qualification.
+
+Metadata cases use the exact F1 dimensions. Pipeline cases use tiny CPU modules,
+in-memory publications and a fake step; native mathematics/restoration remains
+covered by its existing owners and must still be qualified on genuine inputs.
+"""
+import copy
+import hashlib
+import io
+import json
+from pathlib import Path
+import types
+import numpy as np
+import pytest
+from gx1.audit import native_future_state_oof_campaign_runtime_v1 as runtime
+
+FIT_ROWS = 70579
+SCORE_ROWS = 70881
+BATCHES = 736
+
+
+def ref(name):
+    return {'path': '/synthetic/OOF_RUNTIME/' + name, 'sha256': hashlib.sha256(name.encode()).hexdigest()}
+
+
+def metadata_plan(kind, *, start=None, end=None, order=None, restore=None):
+    bounds = {'initial': (0, 0), 'warm': (0, 3), 'cold': (2, 3),
+              'c1': (0, 736), 'c2': (736, 1472), 'o1': (0, 736), 'o2': (736, 1472)}
+    a, b = bounds[kind]
+    if start is not None: a = start
+    if end is not None: b = end
+    if order is None:
+        if kind in ('warm', 'cold'): order = [0, 735, 0]
+        elif kind in ('o1', 'o2'):
+            permutation = np.random.Generator(np.random.PCG64(20261130)).permutation(736).tolist()
+            order = permutation + permutation
+        else: order = list(range(736)) * 2
+    p = {'kind': kind, 'starting_cursor': a, 'ending_cursor': b, 'batch_order': order,
+         'fold_metadata': {'manifest_value': {'fit': {'rows': FIT_ROWS}, 'score': {'rows': SCORE_ROWS}}},
+         'inputs': {}}
+    if restore if restore is not None else a > 0:
+        p['inputs']['restore_checkpoint'] = ref('RESTORE.pt')
+    return p
+
+
+@pytest.mark.parametrize('kind,updates,forwards,train_rows,score_rows,checkpoints,archives', [
+    ('initial', 0, 276, 70579, 0, 1, 1),
+    ('warm', 3, 3, 211, 0, 3, 0),
+    ('cold', 1, 1, 96, 0, 1, 0),
+    ('c1', 736, 736, 70579, 0, 4, 0),
+    ('c2', 736, 1289, 141158, 70881, 5, 2),
+    ('o1', 736, 736, 70579, 0, 4, 0),
+    ('o2', 736, 1289, 141158, 70881, 5, 2),
+])
+def test_exact_f1_operation_limits(kind, updates, forwards, train_rows, score_rows, checkpoints, archives):
+    p = metadata_plan(kind); n = runtime.limits(p)
+    assert n['optimizer_steps'] == n['backward_calls'] == n['observer_records'] == updates
+    assert n['model_forwards'] == n['backbone_forwards'] == n['readout_forwards'] == forwards
+    assert n['feature_packet_gathers'] == forwards
+    assert n['TRAIN_forward_rows'] == train_rows and n['OOF_forward_rows'] == score_rows
+    assert n['TRAIN_context_rows'] == FIT_ROWS
+    assert n['OOF_context_rows'] == (SCORE_ROWS if kind in ('c2', 'o2') else 0)
+    assert n['target_archive_loads'] == (2 if kind in ('c2', 'o2') else 1)
+    assert n['truth_fields_decoded'] == (28 if kind in ('c2', 'o2') else 14)
+    assert n['checkpoint_loads'] == n['model_restores'] == int(p['starting_cursor'] > 0)
+    assert all(n[k] == checkpoints for k in ('checkpoint_writes', 'checkpoint_prepublication_loads', 'checkpoint_readbacks', 'checkpoint_receipt_writes'))
+    assert n['logit_archive_writes'] == n['logit_archive_readbacks'] == archives
+    assert all(n[k] == 0 for k in ('normalization_fits', 'prior_fits', 'calibration_fits', 'TEST_rows', 'GC_rows', 'M1_rows'))
+
+
+def test_private_p_is_consumed_unchanged_and_contains_real_tail_in_both_passes():
+    p = metadata_plan('o1'); order = p['batch_order']; before = list(order)
+    assert len(order) == 1472 and sorted(order[:736]) == list(range(736)) and order[:736] == order[736:]
+    n = runtime.limits(p)
+    assert p['batch_order'] is order and order == before
+    assert min(96, FIT_ROWS - order[order.index(735)] * 96) == 19
+    assert n['TRAIN_forward_rows'] == FIT_ROWS
+
+
+@pytest.mark.parametrize('kind,start,end,rows,names', [
+    ('c1', 256, 736, 46003, ['UPDATE000512.pt', 'PASS1_COMPLETE.pt']),
+    ('o1', 512, 736, None, ['PASS1_COMPLETE.pt']),
+    ('c2', 1460, 1472, 71654, ['PRE_SCORE.pt', 'PASS2_COMPLETE.pt']),
+])
+def test_partial_resume_counts_only_remaining_batches(kind, start, end, rows, names):
+    p = metadata_plan(kind, start=start, end=end)
+    expected = sum(min(96, FIT_ROWS - p['batch_order'][i] * 96) for i in range(start, end))
+    if kind == 'c2': expected += FIT_ROWS
+    n = runtime.limits(p)
+    assert n['optimizer_steps'] == end - start and n['TRAIN_forward_rows'] == expected
+    if rows is not None: assert expected == rows
+    assert runtime.checkpoint_names(p) == names
+    assert 'INITIAL.pt' not in runtime.archive_names(p)
+
+
+@pytest.mark.parametrize('kind', ['c2', 'o2'])
+def test_zero_update_postscore_resume_keeps_both_complete_readouts(kind):
+    p = metadata_plan(kind, start=1472, end=1472)
+    n = runtime.limits(p)
+    assert n['optimizer_steps'] == n['backward_calls'] == n['observer_records'] == 0
+    assert n['model_forwards'] == n['scoring_forwards'] == 276 + 277
+    assert n['TRAIN_forward_rows'] == FIT_ROWS and n['OOF_forward_rows'] == SCORE_ROWS
+    assert runtime.archive_names(p) == ['PRE_SCORE.pt', 'PASS2_COMPLETE.pt', 'POSTFIT_LOGITS.npz', 'OOF_LOGITS.npz']
+
+
+def test_binary_output_inventory_has_no_unplanned_weights_or_logits():
+    assert runtime.archive_names(metadata_plan('initial')) == ['FACTORY_INITIAL.pt', 'INITIAL_LOGITS.npz']
+    assert runtime.archive_names(metadata_plan('warm')) == ['INITIAL.pt', 'CURSOR002.pt', 'CURSOR003.pt']
+    assert runtime.archive_names(metadata_plan('cold')) == ['REPLAYED_CURSOR003.pt']
+    assert runtime.archive_names(metadata_plan('c1')) == ['INITIAL.pt', 'UPDATE000256.pt', 'UPDATE000512.pt', 'PASS1_COMPLETE.pt']
+    assert runtime.operation_limits is runtime.limits
+
+
+def test_data_operation_budget_and_projection_inventory(monkeypatch):
+    from gx1.audit import native_future_state_oof_prefix_data_v1 as data
+    names = [f'F{i}_{role}.npz' for i in range(1, 5) for role in ('FIT', 'SCORE')]
+    monkeypatch.setattr(data, 'artifact_names', lambda: names + ['META.json', 'RULES.txt'])
+    assert runtime.archive_names({'kind': 'data'}) == names
+    n = runtime.limits({'kind': 'data'})
+    assert all(n[k] == v for k, v in runtime.DATA_COUNTS.items())
+    assert all(n[k] == 0 for k in runtime.EXTRA_COUNTS)
+
+
+@pytest.fixture
+def pipeline(monkeypatch):
+    import torch
+    from gx1.audit import native_future_state_accuracy_bias_evaluation_v1 as old
+    from gx1.audit import native_future_state_oof_prefix_data_v1 as data
+    from gx1.audit import native_future_state_oof_prefix_mechanics_v1 as mechanics
+    from gx1.audit import native_future_state_step_observer_v1 as observer
+    from gx1.contracts import market_state_ta_integrated_model_v1 as factory
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    core, train, owner = old.core, old.train, old.o
+    registry = {}; rng = {'token': 0}; options = {'mutate_checkpoint': False, 'corrupt_restore': False}; created = []
+
+    def plain(value):
+        if isinstance(value, torch.Tensor): return {'dtype': str(value.dtype), 'shape': list(value.shape), 'values': value.detach().cpu().tolist()}
+        if isinstance(value, np.ndarray): return {'dtype': str(value.dtype), 'shape': list(value.shape), 'values': value.tolist()}
+        if isinstance(value, dict): return {str(k): plain(v) for k, v in value.items()}
+        if isinstance(value, (tuple, list)): return [plain(v) for v in value]
+        return value
+
+    def sha(value):
+        return hashlib.sha256(json.dumps(plain(value), sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+    def publish(root, name, value):
+        path = str(Path(root) / name); assert path not in registry
+        stored = copy.deepcopy(value); binding = {'path': path, 'sha256': hashlib.sha256(value).hexdigest() if type(value) is bytes else sha(value)}
+        registry[path] = stored; return binding
+
+    def read(binding): return copy.deepcopy(registry[binding['path']])
+
+    class Provider:
+        def gather(self, source_rows, *, max_rows):
+            assert len(source_rows) == max_rows
+            return {'x': torch.zeros((max_rows, 1), dtype=torch.float32)}
+
+    provider = Provider(); source = np.arange(FIT_ROWS, dtype=np.int64) + 100
+    issues = 1609459200000000000 + np.arange(FIT_ROWS, dtype=np.int64) * 300_000_000_000
+    context = {'rows': FIT_ROWS, 'population_role': 'FIT', 'source_rows': source, 'fold_upper_ns': 1640995200000000000,
+        'truth': {'issue_ns': issues, 'target_start_ns': np.broadcast_to(issues[:, None], (FIT_ROWS, 5)),
+                  'side_up': np.zeros((FIT_ROWS, 5), np.bool_), 'activity': np.ones((FIT_ROWS, 5), np.bool_)},
+        'provider': provider, 'normalization': {}, 'input_binding': {}, 'prior': {}, 'target_contract': {}, 'manifest': ref('F1_MANIFEST.json')}
+    canonical = {'contract_sha256': 'a' * 64, 'batch_source_rows_sha256': [], 'batch_issue_ns_sha256': []}
+    for left in range(0, FIT_ROWS, 96):
+        canonical['batch_source_rows_sha256'].append(train.array_sha(source[left:left+96]))
+        canonical['batch_issue_ns_sha256'].append(train.array_sha(issues[left:left+96]))
+
+    class Body(torch.nn.Module):
+        def __init__(self): super().__init__(); self.weight = torch.nn.Parameter(torch.zeros(1))
+        def forward(self, x): return x + self.weight
+    class Readout(Body):
+        def forward(self, x):
+            z = (x + self.weight).expand(-1, 5)
+            return {'side_logits': z, 'activity_logits': z}
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__(); self.backbone = Body(); self.readout = Readout(); self.research_objective = {'contract_sha256': 'm' * 64}
+        def forward(self, **features): return self.readout(self.backbone(features['x']))
+    class Optimizer:
+        def __init__(self, parameters, **kw): self.state = {}; self.updates = 0
+        def state_dict(self): return {'updates': self.updates}
+    def outside(model): return {'named_modes': {n: m.training for n, m in model.named_modules()}, 'grad_none': all(p.grad is None for p in model.parameters())}
+    def build(**kw):
+        assert kw['training_objective'] == 'M5_side_mean' and kw['train_prior'] is context['prior']
+        model = Model(); created.append(model); return model
+    def seed(_): rng['token'] = 0
+    def checkpoint(root, name, cp, counts, binding):
+        cp = copy.deepcopy(cp); cr = publish(root, name, cp)
+        for key in ('checkpoint_writes', 'checkpoint_prepublication_loads', 'checkpoint_readbacks', 'checkpoint_receipt_writes'): counts[key] += 1
+        receipt = {'checkpoint': cr, 'original_plan': cp['producer']['original_plan'], 'proof': train.checkpoint_proof(cp)}
+        rr = publish(root, Path(name).with_suffix('.json').name, receipt)
+        if options['mutate_checkpoint']: rng['token'] += 1
+        return rr
+    real_load = np.load
+    def load(file, *args, **kwargs):
+        assert str(file) in registry and type(registry[str(file)]) is bytes
+        return real_load(io.BytesIO(registry[str(file)]), *args, **kwargs)
+    def packet(ctx, take): return {'features': provider.gather(ctx['source_rows'][take], max_rows=len(take)), 'truth': {}}
+    def step(model, optimizer, packet, plan, counts, index, **kw):
+        assert kw['fold_upper_ns'] == context['fold_upper_ns']
+        with torch.no_grad(): model(**packet['features']); model.readout.weight.add_(1)
+        optimizer.updates += 1; rng['token'] += 1
+        counts['optimizer_steps'] += 1; counts['backward_calls'] += 1
+        return {'logical_step': index+1, 'backbone_data_gradient_l2': int(index != 0), 'loss': .5}
+    def score(model, ctx, *, initial, batch_rows):
+        before = model.training; model.eval(); outputs = {k: np.empty((ctx['rows'], 5), np.float32) for k in ('side_logits', 'activity_logits')}
+        with torch.no_grad():
+            for left in range(0, ctx['rows'], batch_rows):
+                right = min(left+batch_rows, ctx['rows']); current = packet(ctx, np.arange(left, right, dtype=np.int64)); out = model(**current['features'])
+                for key in outputs: outputs[key][left:right] = out[key].numpy()
+        model.train(before); return {'rows': ctx['rows'], 'synthetic_only': True}, outputs
+    def restore(model, optimizer, cp, **kw):
+        assert train.checkpoint_proof(cp) == kw['expected_state_proof'] and cp['producer']['original_plan'] == kw['original_plan_ref']
+        assert cp['position']['logical_cursor'] == kw['expected_cursor'] and cp['trajectory'] == kw['trajectory']
+        model.load_state_dict(cp['model_state']); optimizer.updates = cp['optimizer_state']['updates']; rng.update(cp['rng_state'])
+        if options['corrupt_restore']: rng['token'] += 1
+
+    monkeypatch.setattr(core, 'state_sha', sha); monkeypatch.setattr(core, 'training_rng', lambda: dict(rng)); monkeypatch.setattr(core, 'future_cuda_seed_and_runtime', seed)
+    monkeypatch.setattr(core, 'future_cuda_step', step); monkeypatch.setattr(factory, 'build_native_future_state_model', build)
+    monkeypatch.setattr(torch.optim, 'AdamW', Optimizer); monkeypatch.setattr(torch.cuda, 'max_memory_reserved', lambda: 0); monkeypatch.setattr(torch.cuda, 'max_memory_allocated', lambda: 0)
+    monkeypatch.setattr(torch, 'load', lambda path, **kw: copy.deepcopy(registry[str(path)]))
+    monkeypatch.setattr(data, 'load_context', lambda manifest, *, population, **kw: context)
+    monkeypatch.setattr(data, 'packet', packet); monkeypatch.setattr(mechanics, 'make_schedule', lambda ctx: canonical); monkeypatch.setattr(mechanics, 'score', score)
+    monkeypatch.setattr(observer, 'NativeFutureStateStepObserver', lambda **kw: types.SimpleNamespace(_pending=None))
+    monkeypatch.setattr(owner, 'development_publish', publish); monkeypatch.setattr(owner, 'development_checkpoint', checkpoint); monkeypatch.setattr(owner, 'read', read)
+    monkeypatch.setattr(old.engine.qualified, 'outside_state', outside); monkeypatch.setattr(train, 'strict_restore', restore); monkeypatch.setattr(np, 'load', load)
+    monkeypatch.setattr(objective, '_native_future_state_truth', lambda truth, **kw: {'side': np.ones((kw['rows'], 5), np.bool_), 'activity': np.ones((kw['rows'], 5), np.bool_)})
+
+    def plan(kind):
+        p = metadata_plan(kind); p.update(fold_manifest=context['manifest'], canonical_schedule=canonical,
+            recipe={'optimizer': {}, 'gradient_clip_norm': 1}, architecture={}, model_contract={'contract_sha256': 'm' * 64},
+            execution={'cuda_peak_reserved_bytes_max': 12*1024**3})
+        schedule = {'logical_batches': 3, 'batches_per_pass': 2, 'update_flags': [True]*3}
+        p['trajectory'] = {'contract_sha256': 't'*64, 'schedule': schedule}
+        p['initial_score'] = ref('FACTORY_SCORE.json'); p['initial_reference'] = ref('FACTORY_REFERENCE.json')
+        fresh = Model()
+        registry[p['initial_reference']['path']] = {'fit_manifest': context['manifest'], 'model_contract_sha256': 'm'*64,
+            'model_state_sha256': sha(fresh.state_dict()), 'rng_sha256': sha({'token': 0}), 'outside': outside(fresh)}
+        p['limits'] = runtime.limits(p); return p
+    return types.SimpleNamespace(plan=plan, registry=registry, options=options, context=context, created=created,
+        run=lambda p, name: runtime.run_nn(p, ref(name+'_PLAN.json'), Path('/synthetic/OOF_RUNTIME')/name, {}, dict.fromkeys(p['limits'], 0)))
+
+
+def test_fake_initial_pipeline_counts_entire_prefix_without_cuda_or_optimizer(pipeline):
+    p = pipeline.plan('initial'); report = pipeline.run(p, 'INITIAL')
+    assert report['counts'] == p['limits'] and report['counts']['model_forwards'] == 276
+    assert report['counts']['TRAIN_forward_rows'] == FIT_ROWS and report['counts']['optimizer_steps'] == 0
+    body = pipeline.registry[report['initial_reference']['path']]
+    assert body['whole_prefix_rows'] == FIT_ROWS and body['actual_full_prefix_NN_forwards'] == 276
+    assert len(report['state_proofs']) == 1 and report['qualification_only'] is True
+    assert str(next(pipeline.created[0].parameters()).device) == 'cpu'
+
+
+def test_fake_warm_then_cold_replays_same_full10_step_and_actual_tail(pipeline):
+    warm = pipeline.plan('warm'); warm_report = pipeline.run(warm, 'WARM')
+    cold = pipeline.plan('cold'); cold['original_plan'] = ref('WARM_PLAN.json')
+    cold['inputs']['restore_receipt'] = warm_report['checkpoint_receipts']['CURSOR002.pt']
+    cold['inputs']['restore_checkpoint'] = pipeline.registry[cold['inputs']['restore_receipt']['path']]['checkpoint']
+    cold['inputs']['reference_receipt'] = warm_report['checkpoint_receipts']['CURSOR003.pt']
+    cold['limits'] = runtime.limits(cold)
+    report = pipeline.run(cold, 'COLD')
+    assert warm_report['counts'] == warm['limits'] and warm_report['counts']['TRAIN_forward_rows'] == 211
+    assert report['counts'] == cold['limits'] and report['counts']['TRAIN_forward_rows'] == 96
+    original = pipeline.registry[warm_report['last_checkpoint']['path']]['proof']
+    replay = pipeline.registry[report['last_checkpoint']['path']]['proof']
+    assert original == replay and report['original_plan'] == cold['original_plan']
+
+
+def test_fake_checkpoint_rng_mutation_fails_instead_of_cleanup(pipeline):
+    p = pipeline.plan('warm'); pipeline.options['mutate_checkpoint'] = True
+    with pytest.raises(ValueError, match='CHECKPOINT_FULL10_OUTSIDE_IO'): pipeline.run(p, 'BAD_CHECKPOINT')
+
+
+def test_fake_fresh_factory_mismatch_fails_before_restoring_weights(pipeline):
+    p = pipeline.plan('warm'); pipeline.registry[p['initial_reference']['path']]['rng_sha256'] = '0'*64
+    with pytest.raises(ValueError, match='OWN_FOLD_INITIAL_NOT_CHECKPOINT_INITIALIZER'): pipeline.run(p, 'BAD_INITIAL')
+
+
+def test_fake_cold_restore_corruption_is_detected_before_next_forward(pipeline):
+    warm = pipeline.plan('warm'); reference = pipeline.run(warm, 'WARM_REFERENCE')
+    cold = pipeline.plan('cold'); cold['original_plan'] = ref('WARM_REFERENCE_PLAN.json')
+    cold['inputs']['restore_receipt'] = reference['checkpoint_receipts']['CURSOR002.pt']
+    cold['inputs']['restore_checkpoint'] = pipeline.registry[cold['inputs']['restore_receipt']['path']]['checkpoint']
+    cold['inputs']['reference_receipt'] = reference['checkpoint_receipts']['CURSOR003.pt']
+    cold['limits'] = runtime.limits(cold); pipeline.options['corrupt_restore'] = True
+    with pytest.raises(ValueError, match='RESTORED_FULL10_EXACT'): pipeline.run(cold, 'BAD_COLD')
