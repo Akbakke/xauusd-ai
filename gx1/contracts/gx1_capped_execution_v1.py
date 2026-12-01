@@ -7619,3 +7619,97 @@ def require_native_ta_frozen_train_readout_execution(*, plan_sha256):
         'evaluation_authority_granted': not preflight, 'training_authority_granted': False,
         'optimizer_authority_granted': False, 'main_fit_authority_granted': False, 'development_VAL_authority_granted': False}
 # END GX1 FROZEN TRAIN READOUT GUARDS 20261201 001
+
+# BEGIN GX1 STRUCTURED CALIBRATION GUARDS 20261201 001
+_STRUCTURED_CALIBRATION_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001/SOURCE_DESIGN.json', 'sha256': '53b0573c60ef548d116f211848795284a0cb2d59f4acb89fda2a4ae16cd85ef9'}
+_STRUCTURED_CALIBRATION_CAPTURE = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001/SOURCE_BEFORE_CAPTURE.json', 'sha256': 'ba728529affcf266c1127f08802adf5d55e6916c257240dd32022daf9b291563'}
+_STRUCTURED_CALIBRATION_NAME = 'NATIVE_TA_STRUCTURED_CALIBRATION_20261201_001'
+_STRUCTURED_CALIBRATION_PREFIX = 'GX1_NATIVE_TA_STRUCTURED_CALIBRATION'
+_STRUCTURED_CALIBRATION_SHELL_INSERTIONS = (('# BEGIN GX1 FROZEN TRAIN READOUT STATE 20261201 001\n', '# BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 STATE\nNATIVE_TA_STRUCTURED_CALIBRATION=false\nNATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON=\nNATIVE_TA_STRUCTURED_CALIBRATION_PLAN_SHA256=\n# END GX1 STRUCTURED CALIBRATION 20261201 001 STATE\n'), ('# BEGIN GX1 FROZEN TRAIN READOUT ROUTE 20261201 001\n', '# BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 ROUTE\nmatches_bound_native_ta_structured_calibration() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_frozen_logit_calibration_experiment_v1 \\\n    && "$4" == --calibration-plan-json && "$6" == --calibration-plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local expected_plan="$REPO_ROOT/configs/research/NATIVE_TA_STRUCTURED_CALIBRATION_20261201_001.json"\n  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_ta_structured_calibration() {\n  matches_bound_native_ta_structured_calibration "$@" || { echo \'FATAL: exact CPU calibration CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == producer && "$MEM" == 4G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: CPU calibration requires producer4G/512M only\' >&2; exit 75;\n  }\n  local output=/home/andre2/GX1_RUNS/NATIVE_TA_STRUCTURED_CALIBRATION_20261201_001\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \\\n    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo \'FATAL: CPU calibration requires fresh ROOT\' >&2; exit 75; }\n  NATIVE_TA_STRUCTURED_CALIBRATION=true\n  NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON="$5"\n  NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cpu\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=300\n  TRAINER_MODEL_MAX_WALL_SECONDS=270\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 STRUCTURED CALIBRATION 20261201 001 ROUTE\n\n'), ('# BEGIN GX1 FROZEN TRAIN READOUT DISPATCH 20261201 001\n', '# BEGIN GX1 STRUCTURED CALIBRATION 20261201 001 DISPATCH\n  local structured_calibration_arg\n  for structured_calibration_arg in "$@"; do\n    case "$structured_calibration_arg" in\n      --calibration-plan-json|--calibration-plan-json=*|--calibration-plan-sha256|--calibration-plan-sha256=*) configure_native_ta_structured_calibration "$@"; return ;;\n    esac\n  done\n# END GX1 STRUCTURED CALIBRATION 20261201 001 DISPATCH\n'), ('  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT="$NATIVE_TA_FROZEN_TRAIN_READOUT" \\\n', '  --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION="$NATIVE_TA_STRUCTURED_CALIBRATION" \\\n  --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON="$NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_SHA256="$NATIVE_TA_STRUCTURED_CALIBRATION_PLAN_SHA256" \\\n'))
+_STRUCTURED_CALIBRATION_SHELL_CONDITIONS = (('"$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true', '"$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true', 6), ('"$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true', '"$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true', 1), ('&& "$TRAINER_DEVICE" == cuda ]]; then', '&& ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true ) ]]; then', 1))
+_STRUCTURED_CALIBRATION_WRAPPER_CONDITION = ('if [[ "$GX1_TRAINER_DEVICE" == cuda ]]; then', 'if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true ]]; then', 3)
+_STRUCTURED_CALIBRATION_WRAPPER_EXCEPTION = ('if [[ "$GX1_CAPPED_CLASS" == producer \\\n  && ( "$GX1_TRAINER_EXECUTION_MODE" != cuda_producer || "$GX1_TRAINER_DEVICE" != cuda ) ]]; then', 'if [[ "$GX1_CAPPED_CLASS" == producer \\\n  && ( "$GX1_TRAINER_EXECUTION_MODE" != cuda_producer || "$GX1_TRAINER_DEVICE" != cuda ) \\\n  && ! ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical ) ]]; then')
+
+
+def _native_ta_structured_calibration_execution():
+    return {'class':'producer','device':'cpu','memory':'4G','swap':'512M','cpu_affinity':list(range(8)),
+        'numerical_threads':1,'tasks_max':64,'outer_seconds':300,'internal_seconds':270,'kill_after_seconds':10,
+        'GPU_power_limit_W':250,'GPU_draw_stop_W':250,'GPU_core_stop_C':75,'GPU_memory_stop_C':80,
+        'GPU_memory_used_stop_MiB':12288,'CPU_stop_C':80,'CPU_package_stop_W':125,
+        'host_min_available_bytes':8589934592,'host_min_commit_headroom_bytes':8589934592,'watchdog_interval_seconds':1}
+
+
+def native_ta_structured_calibration_source_bridge(expected_before):
+    """Restore the three exact pre-fit guard owners; no legacy route is changed."""
+    import hashlib
+    require=_native_v3_development_require
+    capture=_native_v3_development_read(_STRUCTURED_CALIBRATION_CAPTURE['path'],_STRUCTURED_CALIBRATION_CAPTURE['sha256'])
+    before=capture['before_source'];repo=Path(__file__).resolve().parents[2]
+    require(type(expected_before)is dict and set(expected_before)==set(before),'CALIBRATION_EXACT_BEFORE_INVENTORY')
+    old={};now={};owners={}
+    for name,b in before.items():
+        expected=expected_before[name];digest=expected.get('sha256')if type(expected)is dict else expected
+        path=Path(b['path']);require(path.is_file()and not path.is_symlink()and path.resolve()==path and digest==b['sha256'],'CALIBRATION_AUTHENTIC_BEFORE')
+        old[name]=path.read_text();require(hashlib.sha256(old[name].encode()).hexdigest()==digest,'CALIBRATION_BEFORE_SHA')
+        now[name]=(repo/name).read_text();owners[name]={'before_sha256':digest,'after_sha256':hashlib.sha256(now[name].encode()).hexdigest()}
+    restored=dict(now);name='gx1/contracts/gx1_capped_execution_v1.py';begin='\n# BEGIN GX1 STRUCTURED CALIBRATION GUARDS 20261201 001\n';end='# END GX1 STRUCTURED CALIBRATION GUARDS 20261201 001\n'
+    value=restored[name];require(value.count(begin)==1 and value.endswith(end),'CALIBRATION_EXACT_GUARD_APPEND');restored[name]=value[:value.index(begin)]
+    name='scripts/gx1_capped_run.sh';value=restored[name]
+    for anchor,fragment in _STRUCTURED_CALIBRATION_SHELL_INSERTIONS:
+        require(value.count(fragment+anchor)==1 and value.count(fragment)==1,'CALIBRATION_EXACT_SHELL_INSERTION');value=value.replace(fragment+anchor,anchor,1)
+    for before_value,after_value,count in _STRUCTURED_CALIBRATION_SHELL_CONDITIONS:
+        require(value.count(after_value)==count,'CALIBRATION_EXACT_MONITOR_DISPATCH');value=value.replace(after_value,before_value)
+    restored[name]=value;name='scripts/gx1_guarded_trainer_exec.sh';before_value,after_value,count=_STRUCTURED_CALIBRATION_WRAPPER_CONDITION
+    require(restored[name].count(after_value)==count,'CALIBRATION_EXACT_CPU_MONITOR_CONDITIONS');restored[name]=restored[name].replace(after_value,before_value)
+    before_value,after_value=_STRUCTURED_CALIBRATION_WRAPPER_EXCEPTION
+    require(restored[name].count(after_value)==1,'CALIBRATION_EXACT_CPU_PRODUCER_EXCEPTION');restored[name]=restored[name].replace(after_value,before_value,1)
+    require(restored==old,'CALIBRATION_PREDECESSOR_THREE_OWNERS_BYTE_EXACT')
+    return {'source_design':_STRUCTURED_CALIBRATION_DESIGN,'before_capture':_STRUCTURED_CALIBRATION_CAPTURE,'owners':owners,
+        'old_routes_preserved':True,'CPU_fit_uses_existing_signed_host_monitor':True,'wrapper_conditions':3,
+        'shell_insertions':4,'wrapper_CPU_producer_exception':1,'shell_dispatch_condition_counts':[x[2]for x in _STRUCTURED_CALIBRATION_SHELL_CONDITIONS]}
+
+
+def _native_ta_structured_calibration_environment(plan_sha256,bound):
+    require=_native_v3_development_require;prefix=_STRUCTURED_CALIBRATION_PREFIX
+    expected={prefix:'true',prefix+'_PLAN_JSON':bound['plan']['path'],prefix+'_PLAN_SHA256':plan_sha256,
+        'GX1_CAPPED_CLASS':'producer','GX1_CUDA_PRODUCER_GUARD':'false','GX1_TRAINER_DEVICE':'cpu','GX1_TRAINER_EXECUTION_MODE':'canonical',
+        'GX1_CAPPED_MEMORY_BYTES':str(4*1024**3),'GX1_CAPPED_SWAP_BYTES':str(512*1024**2),'GX1_CAPPED_TASKS_MAX':'64',
+        'GX1_POWER_BENCHMARK_SCOPE_JSON':'','GX1_POWER_BENCHMARK_SCOPE_SHA256':''}
+    for name in('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS','VECLIB_MAXIMUM_THREADS','BLIS_NUM_THREADS','ARROW_NUM_THREADS','POLARS_MAX_THREADS'):expected[name]='1'
+    fields={'MAX_WALL_SECONDS':300,'MODEL_MAX_WALL_SECONDS':270,'ATTENDED_STAGE_REQUIRED':'false','GPU_INDEX':0,
+        'GPU_MAX_POWER_LIMIT_W':250,'GPU_MAX_POWER_DRAW_W':250,'GPU_MAX_CORE_TEMP_C':75,'GPU_MAX_MEMORY_TEMP_C':80,'GPU_MAX_MEMORY_USED_MIB':12288,
+        'GPU_MONITOR_INTERVAL_SECONDS':1,'CPU_MAX_TEMP_C':80,'CPU_MAX_PACKAGE_POWER_W':125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES':8589934592,'HOST_MIN_COMMIT_HEADROOM_BYTES':8589934592}
+    expected.update({'GX1_TRAINER_'+key:str(value)for key,value in fields.items()})
+    require(all(not key.startswith(prefix)or key in expected for key in os.environ),'CALIBRATION_UNKNOWN_ENV')
+    require(all(value in('','false')for key,value in os.environ.items()if key.startswith('GX1_NATIVE_')and not key.startswith(prefix)),'CALIBRATION_MIXED_NATIVE_ENV')
+    require(all(os.environ.get(k)==v for k,v in expected.items()),'CALIBRATION_EXACT_CPU_RESOURCE_ENV')
+    require(os.sched_getaffinity(0)==set(range(8)),'CALIBRATION_EXACT_CPU_AFFINITY')
+    proof=_require_capped_cgroup_limits(environ=os.environ,read_text=None,max_memory_bytes=4*1024**3,max_pids=64,error_prefix='GX1_CPU_CALIBRATION')
+    require(proof['memory_max']==proof['memory_high']==4*1024**3 and proof['swap']==512*1024**2 and proof['pids']==64,'CALIBRATION_EXACT_KERNEL_LIMITS')
+    return {**proof,'lock':require_capped_lock_ancestry(),'cpu_affinity':list(range(8)),'numerical_threads':1,'host_monitor':'existing_signed_windows_bridge_CPU_opt_in'}
+
+
+def require_native_ta_structured_calibration_execution(*,plan_sha256):
+    from gx1.audit import native_frozen_logit_calibration_experiment_v1 as owner
+    require=_native_v3_development_require;repo=Path(__file__).resolve().parents[2];preflight=sys.argv[-1:]==['--preflight']
+    require(type(plan_sha256)is str and re.fullmatch('[0-9a-f]{64}',plan_sha256)is not None,'CALIBRATION_TYPED_SHA')
+    path=str(repo/'configs/research'/(_STRUCTURED_CALIBRATION_NAME+'.json'))
+    args=['--calibration-plan-json',path,'--calibration-plan-sha256',plan_sha256]+(['--preflight']if preflight else[])
+    require(Path.cwd()==repo and Path(sys.executable).absolute()==repo/'.venv/bin/python'
+        and Path(sys.argv[0]).resolve()==repo/'gx1/audit/native_frozen_logit_calibration_experiment_v1.py'and sys.argv[1:]==args,'CALIBRATION_EXACT_CLI')
+    bound=owner.inspect(plan_path=path,plan_sha256=plan_sha256,admitted=not preflight);plan=bound['plan_value']
+    require(bound['plan']=={'path':path,'sha256':plan_sha256}and bound['preflight']is preflight and bound['role']=='calibration'
+        and bound['output_root']==str(Path('/home/andre2/GX1_RUNS')/_STRUCTURED_CALIBRATION_NAME),'CALIBRATION_EXACT_METADATA_BINDING')
+    require(plan['run_id']==_STRUCTURED_CALIBRATION_NAME and plan['role']=='calibration'and plan['output_root']==bound['output_root']
+        and plan['input_scope']=='frozen_logits_TRAIN_fit_then_frozen_development_VAL_score'
+        and plan['source_design']==owner.DESIGN==_STRUCTURED_CALIBRATION_DESIGN and plan['method']==owner.METHOD
+        and plan['execution']==_native_ta_structured_calibration_execution(),'CALIBRATION_EXACT_PLAN_SCOPE')
+    limits={'calibration_fits':1,'neural_forwards':0,'model_constructions':0,'optimizer_constructions':0,'optimizer_steps':0,'backward_calls':0,
+        'PT_checkpoint_loads':0,'TRAIN_rows':354550,'development_VAL_rows':34934,'TEST_rows':0,'GC_rows':0,'M1_rows':0,'input_logit_archives':2,'fitted_parameters':35}
+    require(all(type(plan['limits'].get(k))is int and plan['limits'][k]==v for k,v in limits.items()),'CALIBRATION_EXACT_FINITE_COUNTS')
+    proof=_native_ta_structured_calibration_environment(plan_sha256,bound)
+    return {**proof,'plan':bound['plan'],'output_root':bound['output_root'],'role':'calibration','preflight':preflight,
+        'kind':'native_ta_structured_calibration_CPU_only','calibration_fit_authority_granted':not preflight,
+        'training_authority_granted':not preflight,'neural_training_authority_granted':False,'optimizer_authority_granted':False,'main_fit_authority_granted':False}
+# END GX1 STRUCTURED CALIBRATION GUARDS 20261201 001

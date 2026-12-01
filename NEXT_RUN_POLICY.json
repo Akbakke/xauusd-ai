@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "FROZEN_TRAIN_READOUT_SOURCE_QUALIFIED_NO_ACTIVE_MODEL",
+  "status": "ACCURACY_BIAS_STRUCTURED_CALIBRATION_PREPARATION_CLOSED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Do not resume or relaunch terminal campaign. Preserve LAST/BEST/checkpoints/original receipts. Investigate probability calibration/classbias from saved evidence before any separately qualified new fit.",
+  "next_action": "Qualifyone35parameterTRAIN-onlyfrozenlogitcalibrationwithfreshidentityINITIALbaseline; fullsameJanJunassessmentaftercoefficientssealed. NoNNrelaunch/TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7357,7 +7357,7 @@
     "monitor_interval_minutes": 30,
     "source_bookend_witness": "Epoch2 RESULT/TERMINAL all6bookends true; all160 Q3 sourceowners rehashed unchanged at idleaudit. No modelengine/loss/features/recipe change.",
     "source_unchanged_at_result": true,
-    "active_stage": "native_ta_frozen_train_readout_preparation_20261201_001",
+    "active_stage": "gx1_native_ta_structured_calibration_preparation_20261201_001",
     "latest_native_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012/RESULT.json",
       "sha256": "4d1c44aed40c7ad58d69f110e995f060d5d7f9d95986c8144877b9d4b4a71e4b"
@@ -7395,7 +7395,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "native_ta_frozen_train_readout_preparation_20261201_001",
+    "current_research_id": "gx1_native_ta_structured_calibration_preparation_20261201_001",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Run one exact frozenTRAINreadout after fresh signed/NVMLpreflight and separateSOURCE; no fit/VAL/TEST. Then diagnose fullTRAIN probabilities before choosing next bounded correction.",
+    "next_action": "Observe one finite1385-forward TRAIN-only scorer; preserve RESULT/TERMINAL/paired outputs and FINAL before any new fit. All six global training flags remain false.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28636,7 +28636,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Campaign002 completed2full epochs and7388 logicaloptimizerupdates; LAST/BESTepoch2 physicallyFINALverified. Prior418actual/256durablepowerstop is historical interruption before these completed epochs.",
-    "current_execution_mode": "frozenTRAIN_source_qualified_closed",
+    "current_execution_mode": "structured_calibration_source_preparation_closed",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -28936,7 +28936,7 @@
         "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_QUALIFICATION.json",
         "sha256": "8f958dfc032b497644ee5282fe0b8caf9af9828567e2567863d37d24ebaf354f"
       },
-      "phase": "FIXED2_FAIL_FROZEN_TRAIN_READOUT_READY",
+      "phase": "STRUCTURED_CALIBRATION_SOURCE_QUALIFIED_NO_FIT",
       "baseline_checkpoint": "BEST2_EPOCH2",
       "baseline_M5_accuracy": 0.5409203759531832,
       "baseline_M5_balanced_accuracy": 0.5394209776138372,
@@ -28959,11 +28959,23 @@
       "next_readout_design": {
         "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/SOURCE_DESIGN.json",
         "sha256": "0b74a8ca9f261a80e4b5f2800b713ed75e215ded908fe60c61730a6c8aabd702"
+      },
+      "frozen_TRAIN_diagnosis": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/FROZEN_TRAIN_DIAGNOSIS_001.json",
+        "sha256": "0720d5deadf4dfc6aa758b76ec63a395a2f237774d7b1a871386008a2aa25401"
+      },
+      "frozen_TRAIN_readout_score": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001/CANDIDATE_TRAIN_SCORE.json",
+        "sha256": "f4a21871f1497d11103f2a0cb9a130bca9f444688e2dd5141368ae55c2d76914"
+      },
+      "next_calibration_design": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+        "sha256": "53b0573c60ef548d116f211848795284a0cb2d59f4acb89fda2a4ae16cd85ef9"
       }
     },
     "accuracy_bias_evaluation_acceptance": {
-      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/NATIVE_TA_ACCURACY_BIAS_EVALUATION_20261130_001_ACCEPTANCE.json",
-      "sha256": "f06811f4902e4ba2d6a82bd57e50f27842037d7b05d3769d218b9e01d2fc4431"
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001_ACCEPTANCE.json",
+      "sha256": "977f227cef617a8a305efbeacc77faa8d32bb0dc591d87751d31b7e1a5982f22"
     }
   },
   "gc_order_flow_research_20261006": {
@@ -31538,7 +31550,7 @@
     "source_bindings_sha256": "f2295cb9fc6ec02fa3763de367a96af9becee08ee73f89ae8aa04f204d142f83",
     "test_data_used": false
   },
-  "updated_utc": "2026-11-30T19:58:00.751574+00:00",
+  "updated_utc": "2026-12-01T03:52:57.163226+00:00",
   "dynamic_m5_loss_scale_fit_run": {
     "status": "COMPLETE_WHOLE_TRAIN_RMS_ARTIFACT_PUBLISHED_NO_NATIVE_ADMISSION",
     "execution_authorized": false,
@@ -114683,7 +114695,7 @@
     }
   },
   "native_ta_frozen_train_readout_preparation_20261201_001": {
-    "status": "FROZEN_TRAIN_READOUT_SOURCE_QUALIFIED_CLOSED",
+    "status": "COMPLETED_FROZEN_TRAIN_READOUT",
     "source_design": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/SOURCE_DESIGN.json",
       "sha256": "0b74a8ca9f261a80e4b5f2800b713ed75e215ded908fe60c61730a6c8aabd702"
@@ -114696,7 +114708,7 @@
     "development_VAL_authorized": false,
     "remaining_invocations": 0,
     "relaunch_allowed": false,
-    "next_action": "Run one exact frozenTRAINreadout after fresh signed/NVMLpreflight and separateSOURCE; no fit/VAL/TEST. Then diagnose fullTRAIN probabilities before choosing next bounded correction.",
+    "next_action": "ReadoutcompletedandphysicallyFINALbacked. PrepareoneboundedTRAIN-only35paramcalibration; nofurtherreadoutoroldplanrelaunch.",
     "source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/SOURCE_QUALIFICATION.json",
       "sha256": "b08d98f4735934d0c42f2dd7253cc406ed769791b7a1f81f27183e68e5967366"
@@ -114705,6 +114717,73 @@
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/FINAL_METADATA_PROOF.json",
       "sha256": "2b0a7288b501ab8defd3a2db584f0d693c9c00d8fdfb5f95dc13b7eb20e575d0"
     },
-    "current_unique_CPU_cases": 65
+    "current_unique_CPU_cases": 65,
+    "score": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001/CANDIDATE_TRAIN_SCORE.json",
+      "sha256": "f4a21871f1497d11103f2a0cb9a130bca9f444688e2dd5141368ae55c2d76914"
+    },
+    "diagnosis": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/FROZEN_TRAIN_DIAGNOSIS_001.json",
+      "sha256": "0720d5deadf4dfc6aa758b76ec63a395a2f237774d7b1a871386008a2aa25401"
+    }
+  },
+  "native_ta_frozen_train_readout_20261201_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001.json",
+      "sha256": "44a663201b3b9330f7adc96b01f449c6fd0df8d286cab2666c8618a964325064"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+      "sha256": "0b74a8ca9f261a80e4b5f2800b713ed75e215ded908fe60c61730a6c8aabd702"
+    },
+    "execution_authorized": false,
+    "evaluation_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001_PREFLIGHT.json",
+      "sha256": "513aca7a4b41f0bf476418d8e8e32b975aa7430f95b4fca74d2696a086994da3"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001_SOURCE_BACKUP.json",
+      "sha256": "a572cc4d8ae631acf0bb5ca61acb7c1a5af83d7f9e32ad3a4f54dc4fe2561f7f"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001_ACCEPTANCE.json",
+      "sha256": "977f227cef617a8a305efbeacc77faa8d32bb0dc591d87751d31b7e1a5982f22"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001_FINAL_BACKUP.json",
+      "sha256": "ca32971d7e5c9147f3f1e37e312628393cf015636c6323332740755bc7bf31cf"
+    }
+  },
+  "native_ta_structured_calibration_preparation_20261201_001": {
+    "status": "SOURCE_QUALIFIED_CLOSED_PENDING_METADATA_PREFLIGHT_SOURCE",
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+      "sha256": "53b0573c60ef548d116f211848795284a0cb2d59f4acb89fda2a4ae16cd85ef9"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "calibration_fit_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "next_action": "FocusedCPUtests+actualmetadataproof/freshINITIALcontract; thenfreshsignedpreflight/physicalSOURCE beforeoneexactTRAIN-onlyCPUfit.",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001/SOURCE_QUALIFICATION.json",
+      "sha256": "17f7b0b6df957db3cd1b42e07fe8ac72c807a4d01887874da1c0987a08ad8e2f"
+    },
+    "unique_focused_CPU_cases": 93,
+    "source_owners": 180
   }
 }

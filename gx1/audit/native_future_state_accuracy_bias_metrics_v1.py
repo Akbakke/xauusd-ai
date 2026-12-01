@@ -35,8 +35,8 @@ def exact_auc(logits, positive):
 
 
 def binary_summary(logits, positive, *, train_positive_prior):
-    """F32 stored logits -> F64 stable probabilities and proper scores."""
-    need(logits.dtype == np.float32 and logits.ndim == 1 and positive.dtype == np.bool_
+    """F32 or F64 supplied logits -> stable F64 probabilities and proper scores."""
+    need(logits.dtype in (np.float32, np.float64) and logits.ndim == 1 and positive.dtype == np.bool_
          and positive.shape == logits.shape and np.isfinite(logits).all(), 'BINARY_INPUT')
     q = train_positive_prior
     need(type(q) in (float, int) and np.isfinite(q) and 0 < q < 1, 'TRAIN_PRIOR')
@@ -97,7 +97,7 @@ def summarize(*, logits, truth, masks, issue_ns, prior, target_start_ns=None):
          and len(issue_ns) > 0 and np.all(np.diff(issue_ns) > 0), 'ISSUE_CLOCK')
     rows = len(issue_ns); shape = (rows, len(TIMEFRAMES))
     for group, dtype in ((logits, np.float32), (truth, np.bool_), (masks, np.bool_)):
-        need(all(isinstance(x, np.ndarray) and x.shape == shape and x.dtype == dtype
+        need(all(isinstance(x, np.ndarray) and x.shape == shape and (x.dtype == dtype or (group is logits and x.dtype == np.float64))
                  for x in group.values()), 'SHAPE_DTYPE')
     need(all(np.isfinite(x).all() for x in logits.values()), 'NONFINITE_LOGITS')
     need(not np.any(masks['side'] & ~(masks['activity'] & truth['activity'])), 'SIDE_REQUIRES_ACTIVE')
@@ -129,7 +129,9 @@ def summarize(*, logits, truth, masks, issue_ns, prior, target_start_ns=None):
     return {'schema_version': 'gx1_native_future_state_paired_accuracy_bias_metrics_v1',
             'rows': rows, 'issue_ns_sha256': digest(issue_ns),
             'prediction_rule': 'logit>=0; zero ties positive; fixed, not fitted',
-            'probability_score_precision': 'F32 stored logits, stable F64 sigmoid/logaddexp and accumulation',
+            'probability_score_precision': ('F32 stored logits, stable F64 sigmoid/logaddexp and accumulation'
+                if all(x.dtype == np.float32 for x in logits.values()) else
+                'F64 supplied logits, stable F64 sigmoid/logaddexp and accumulation'),
             'AUC_definition': 'exact logit ranks; half credit for ties; null without both classes',
             'population': 'own certified known mask for each binary task; unknown excluded, never FLAT',
             'reference': 'original frozen TRAIN prior, never refitted to VAL',

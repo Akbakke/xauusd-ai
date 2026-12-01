@@ -77,3 +77,21 @@ def test_correct_confident_logloss_does_not_cancel():
                        train_positive_prior=.5)
     assert 0 < r['log_loss_mean'] < 1e-16
     assert r['log_loss_mean'] == pytest.approx(math.log1p(math.exp(-40)), rel=1e-14, abs=0)
+
+
+def test_f64_input_preserves_promoted_f32_results_and_honest_precision():
+    a = fixture(); old = summarize(**a)
+    a['logits'] = {k: v.astype(np.float64) for k, v in a['logits'].items()}
+    new = summarize(**a)
+    assert new['probability_score_precision'].startswith('F64 supplied')
+    assert old['probability_score_precision'] == 'F32 stored logits, stable F64 sigmoid/logaddexp and accumulation'
+    new['probability_score_precision'] = old['probability_score_precision']
+    assert new == old
+    z = np.array([-2., -1., 1., 2.], np.float32); y = np.array([0, 1, 0, 1], bool)
+    assert binary_summary(z, y, train_positive_prior=.6) == binary_summary(z.astype(np.float64), y, train_positive_prior=.6)
+
+
+def test_f64_rank_is_not_recast_to_f32_or_rounded_probabilities():
+    z = np.array([1., 1. + 2e-8], np.float64); y = np.array([False, True])
+    assert binary_summary(z, y, train_positive_prior=.5)['AUC'] == 1.
+    assert binary_summary(z.astype(np.float32), y, train_positive_prior=.5)['AUC'] == .5
