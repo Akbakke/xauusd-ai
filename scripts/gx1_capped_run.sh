@@ -1460,14 +1460,16 @@ configure_native_provider_hlc_learning_resume() {
 native_ta_oof_kind_for_name() {
   [[ "$1" != *_000 ]] || return 1
   case "$1" in
-    NATIVE_TA_OOF_F[12]_C_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' c1 ;;
-    NATIVE_TA_OOF_F[12]_C_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' c2 ;;
-    NATIVE_TA_OOF_F[12]_COLD_20261201_[0-9][0-9][0-9]) printf '%s\n' cold ;;
+    NATIVE_TA_OOF_F[1234]_C_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' c1 ;;
+    NATIVE_TA_OOF_F[1234]_C_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' c2 ;;
+    NATIVE_TA_OOF_F[1234]_COLD_20261201_[0-9][0-9][0-9]) printf '%s\n' cold ;;
     NATIVE_TA_OOF_PREFIX_DATA_20261201_[0-9][0-9][0-9]) printf '%s\n' data ;;
-    NATIVE_TA_OOF_F[12]_INITIAL_20261201_[0-9][0-9][0-9]) printf '%s\n' initial ;;
-    NATIVE_TA_OOF_F[12]_O_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' o1 ;;
-    NATIVE_TA_OOF_F[12]_O_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' o2 ;;
-    NATIVE_TA_OOF_F[12]_WARM_20261201_[0-9][0-9][0-9]) printf '%s\n' warm ;;
+    NATIVE_TA_OOF_F[1234]_INITIAL_20261201_[0-9][0-9][0-9]) printf '%s\n' initial ;;
+    NATIVE_TA_OOF_F[1234]_O_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' o1 ;;
+    NATIVE_TA_OOF_F[1234]_O_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' o2 ;;
+    NATIVE_TA_OOF_F[1234]_WARM_20261201_[0-9][0-9][0-9]) printf '%s\n' warm ;;
+    NATIVE_TA_OOF_F[34]_READOUT_20261201_[0-9][0-9][0-9]) printf '%s\n' readout ;;
+    NATIVE_TA_OOF_META_FIT_20261201_001) printf '%s\n' meta ;;
     *) return 1 ;;
   esac
 }
@@ -1497,8 +1499,8 @@ configure_native_ta_oof_campaign() {
   local name="${5##*/}"
   name="${name%.json}"
   NATIVE_TA_OOF_CAMPAIGN_KIND="$(native_ta_oof_kind_for_name "$name")" || exit 75
-  if [[ "$NATIVE_TA_OOF_CAMPAIGN_KIND" == data ]]; then
-    [[ "$JOB_CLASS" == producer ]] || { echo 'FATAL: OOF data requires producer' >&2; exit 75; }
+  if [[ "$NATIVE_TA_OOF_CAMPAIGN_KIND" == data || "$NATIVE_TA_OOF_CAMPAIGN_KIND" == meta || "$NATIVE_TA_OOF_CAMPAIGN_KIND" == readout ]]; then
+    [[ "$JOB_CLASS" == producer ]] || { echo 'FATAL: OOF CPU data/meta/readout requires producer' >&2; exit 75; }
     NATIVE_OOF_CPU_DATA=true
     TASKS_MAX=128
     TRAINER_DEVICE=cpu
@@ -1507,7 +1509,7 @@ configure_native_ta_oof_campaign() {
     TRAINER_DEVICE=cuda
   fi
   case "$NATIVE_TA_OOF_CAMPAIGN_KIND" in
-    data|initial) TRAINER_MAX_WALL_SECONDS=1800; TRAINER_MODEL_MAX_WALL_SECONDS=1740 ;;
+    data|initial|meta|readout) TRAINER_MAX_WALL_SECONDS=1800; TRAINER_MODEL_MAX_WALL_SECONDS=1740 ;;
     warm|cold) TRAINER_MAX_WALL_SECONDS=900; TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;
     c1|o1) TRAINER_MAX_WALL_SECONDS=2400; TRAINER_MODEL_MAX_WALL_SECONDS=2340 ;;
     c2|o2) TRAINER_MAX_WALL_SECONDS=2700; TRAINER_MODEL_MAX_WALL_SECONDS=2640 ;;
@@ -1519,6 +1521,25 @@ configure_native_ta_oof_campaign() {
       warm|cold) TRAINER_MAX_WALL_SECONDS=900; TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;
       c1|o1) TRAINER_MAX_WALL_SECONDS=4860; TRAINER_MODEL_MAX_WALL_SECONDS=4800 ;;
       c2|o2) TRAINER_MAX_WALL_SECONDS=5460; TRAINER_MODEL_MAX_WALL_SECONDS=5400 ;;
+      *) exit 75 ;;
+    esac
+  fi
+  if [[ "$name" == NATIVE_TA_OOF_F3_* ]]; then
+    case "$NATIVE_TA_OOF_CAMPAIGN_KIND" in
+      initial) TRAINER_MAX_WALL_SECONDS=5460; TRAINER_MODEL_MAX_WALL_SECONDS=5400 ;;
+      warm|cold) TRAINER_MAX_WALL_SECONDS=900; TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;
+      c1|o1) TRAINER_MAX_WALL_SECONDS=7260; TRAINER_MODEL_MAX_WALL_SECONDS=7200 ;;
+      c2|o2) TRAINER_MAX_WALL_SECONDS=8160; TRAINER_MODEL_MAX_WALL_SECONDS=8100 ;;
+      readout) TRAINER_MAX_WALL_SECONDS=1800; TRAINER_MODEL_MAX_WALL_SECONDS=1740 ;;
+      *) exit 75 ;;
+    esac
+  elif [[ "$name" == NATIVE_TA_OOF_F4_* ]]; then
+    case "$NATIVE_TA_OOF_CAMPAIGN_KIND" in
+      initial) TRAINER_MAX_WALL_SECONDS=7260; TRAINER_MODEL_MAX_WALL_SECONDS=7200 ;;
+      warm|cold) TRAINER_MAX_WALL_SECONDS=900; TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;
+      c1|o1) TRAINER_MAX_WALL_SECONDS=9660; TRAINER_MODEL_MAX_WALL_SECONDS=9600 ;;
+      c2|o2) TRAINER_MAX_WALL_SECONDS=10860; TRAINER_MODEL_MAX_WALL_SECONDS=10800 ;;
+      readout) TRAINER_MAX_WALL_SECONDS=1800; TRAINER_MODEL_MAX_WALL_SECONDS=1740 ;;
       *) exit 75 ;;
     esac
   fi

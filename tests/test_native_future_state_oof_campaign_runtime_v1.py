@@ -374,3 +374,136 @@ def test_fake_f2_warm_cold_replays_true_52_row_tail(monkeypatch,request):
     assert replay['counts']==cold['limits']and replay['counts']['TRAIN_forward_rows']==96
     assert pipeline.registry[reference['last_checkpoint']['path']]['proof']==pipeline.registry[replay['last_checkpoint']['path']]['proof']
     assert pipeline.phase_events==[]and pipeline.forward_rows==[96,52,96,96]
+
+
+@pytest.mark.parametrize('kind,folds,parameters,fits,profiles',[('meta',2,35,1,0),('readout',1,0,0,4)])
+def test_cpu_limits_have_exact_archives_parameters_and_zero_nn(kind,folds,parameters,fits,profiles):
+    p={'kind':kind};limits=runtime.limits(p)
+    assert limits['raw_OOF_archive_loads']==2*folds and limits['target_archive_loads']==folds
+    assert limits['raw_logit_arrays_decoded']==4*folds and limits['raw_axis_truth_mask_arrays_decoded']==14*folds
+    assert limits['truth_fields_decoded']==14*folds and limits['fitted_parameters']==parameters
+    assert limits['calibration_fits']==fits and limits['profile_readout_passes']==profiles
+    assert all(limits[k]==0 for k in('model_constructions','optimizer_constructions','model_forwards',
+      'backbone_forwards','readout_forwards','scoring_forwards','optimizer_steps','backward_calls',
+      'checkpoint_loads','model_restores','feature_cache_payload_loads','feature_packet_gathers',
+      'TRAIN_forward_rows','OOF_forward_rows','normalization_fits','prior_fits','TEST_rows','M1_rows','GC_rows'))
+    assert runtime.archive_names(p)==[]
+
+
+@pytest.mark.parametrize('fault',[None,'axis','dtype','inventory'])
+def test_cpu_population_reads_only_exact_raw_and_projected_truth(tmp_path,monkeypatch,fault):
+    from gx1.audit import native_future_state_oof_prefix_data_v1 as data
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    n=3;issue=np.arange(n,dtype=np.int64)*300_000_000_000+1704067200000000000
+    truth={'issue_ns':issue,'target_start_ns':np.broadcast_to(issue[:,None],(n,5)).copy(),
+      'side_up':np.zeros((n,5),np.bool_),'activity':np.ones((n,5),np.bool_)}
+    source=np.arange(n,dtype=np.int64);masks={'side':np.ones((n,5),np.bool_),'activity':np.ones((n,5),np.bool_)}
+    arrays={'side_logits':np.zeros((n,5),np.float32),'activity_logits':np.ones((n,5),np.float32),
+      'issue_ns':issue,'source_rows':source,'target_start_ns':truth['target_start_ns'],
+      'side_up':truth['side_up'],'activity':truth['activity'],'side_mask':masks['side'],'activity_mask':masks['activity']}
+    def physical(path):return {'path':str(path),'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+    inputs={'F3_O_fold_manifest':ref('F3_MANIFEST.json')};pair={'fold_id':'F3'}
+    for branch,role in(('C','control'),('O','candidate')):
+        values={k:v.copy()for k,v in arrays.items()}
+        if branch=='C':
+            if fault=='axis':values['source_rows'][0]=99
+            if fault=='dtype':values['side_logits']=values['side_logits'].astype(np.float64)
+            if fault=='inventory':values['future_input']=np.zeros(1)
+        path=tmp_path/(branch+'.npz');np.savez(path,**values);binding=physical(path)
+        inputs['F3_'+branch+'_raw_archive']=binding;pair[role]={'raw_archive':binding}
+    metadata={'manifest_value':{'fold_id':'F3','score':{'upper_ns':1735689600000000000},'target_contract':{}},
+      'qualified_plan':{},'fold':{},'certificates':{'score':{}}}
+    def forbidden(*a,**kw):raise AssertionError('CPU_ROUTE_LOADED_FEATURES')
+    monkeypatch.setattr(data,'load_context',forbidden)
+    monkeypatch.setattr(data,'metadata',lambda binding:metadata)
+    owner=types.SimpleNamespace(ref=lambda path:physical(Path(path)))
+    train=types.SimpleNamespace(all_tf_provider_hlc_truth_fields=lambda target:tuple(range(14)))
+    objective=types.SimpleNamespace(_native_future_state_truth=lambda *a,**kw:masks)
+    monkeypatch.setattr(data,'_owners',lambda:(owner,train,objective,None))
+    monkeypatch.setattr(data,'_helper',lambda *a:None)
+    monkeypatch.setattr(data,'_read_projection',lambda *a:(truth,source))
+    monkeypatch.setattr(profile,'_population',lambda population,pair:population)
+    p={'kind':'readout','inputs':inputs};p['limits']=runtime.limits(p);counts=dict.fromkeys(p['limits'],0)
+    if fault:
+        with pytest.raises(ValueError,match='CPU_'):runtime._cpu_population(p,pair,counts)
+    else:
+        population,_=runtime._cpu_population(p,pair,counts)
+        assert population['truth']['side_up']is truth['side_up']
+        assert counts['target_archive_loads']==1 and counts['raw_OOF_archive_loads']==2
+        assert counts['feature_cache_payload_loads']==counts['model_forwards']==0
+
+
+@pytest.fixture
+def cpu_pipeline(monkeypatch):
+    from gx1.audit import native_future_state_oof_campaign_v1 as campaign
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    from gx1.audit import native_future_state_accuracy_bias_metrics_v1 as metrics
+    registry={};events=[];options={'F32':False}
+    manifest={'fit_rows':141565,'pairs':[{'fold_id':'F1'},{'fold_id':'F2'}]}
+    model={'model_sha256':'f'*64,'fit':{'status':'CONVERGED_OOF_META_TRAIN_ONLY'}}
+    modelref=ref('CALIBRATION_MODEL.json');manifestref=ref('OOF_TRAINING_MANIFEST.json');sealref=ref('META_SEAL.json')
+    registry[manifestref['path']]=manifest;registry[modelref['path']]=model
+    registry[sealref['path']]={'calibration_model':modelref,'calibration_model_sha256':model['model_sha256']}
+    def read(binding):return copy.deepcopy(registry[binding['path']])
+    def publish(root,name,value):
+        path=str(Path(root)/name);assert path not in registry;registry[path]=copy.deepcopy(value)
+        return {'path':path,'sha256':hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()}
+    def population(plan,pair,counts):
+        counts['target_archive_loads']+=1;counts['truth_fields_decoded']+=14
+        counts['raw_OOF_archive_loads']+=2;counts['raw_logit_arrays_decoded']+=4;counts['raw_axis_truth_mask_arrays_decoded']+=14
+        z=np.zeros((3,5),np.float32);issue=np.arange(3,dtype=np.int64)
+        pop={'candidate_logits':{'side_logits':z,'activity_logits':z.copy()},
+          'control_logits':{'side_logits':z.copy(),'activity_logits':z.copy()},
+          'truth':{'side_up':np.zeros((3,5),np.bool_),'activity':np.ones((3,5),np.bool_)},
+          'masks':{'side':np.ones((3,5),np.bool_),'activity':np.ones((3,5),np.bool_)},
+          'issue_ns':issue,'target_start_ns':np.zeros((3,5),np.int64)}
+        extra={'metadata':{'manifest_value':{'score':{'upper_ns':1735689600000000000},
+          'normalization':ref('NORM.json'),'prior':ref('PRIOR.json')},'prior':{}},
+          'truth':{'validity_ns':np.ones((3,5),np.int64)}}
+        return pop,extra
+    def fit(**kw):events.append('fit');assert set(kw['populations'])=={'F1','F2'};return copy.deepcopy(model)
+    def apply(model,**kw):
+        events.append('apply')
+        dtype=np.float32 if options['F32']else np.float64
+        return {k:v.astype(dtype)for k,v in kw['candidate_logits'].items()}
+    def review(**kw):
+        assert all(v.dtype==np.float64 for v in kw['logits'].values())
+        assert kw['fold_upper_ns']==1735689600000000000
+        events.append('metrics');return {'score_precision':'F64','rows':3}
+    monkeypatch.setattr(campaign.o,'read',read);monkeypatch.setattr(campaign.o,'development_publish',publish)
+    monkeypatch.setattr(campaign,'canonical_meta_training_manifest',lambda:manifest)
+    monkeypatch.setattr(profile,'fit_model',fit);monkeypatch.setattr(profile,'_parameters',lambda model:(np.zeros(5),np.zeros((5,5)),np.zeros(5)))
+    monkeypatch.setattr(profile,'_context',lambda *a:True);monkeypatch.setattr(profile,'apply_calibration',apply);monkeypatch.setattr(profile,'apply_pool',apply)
+    monkeypatch.setattr(runtime,'_cpu_population',population);monkeypatch.setattr(metrics,'review_frozen_profile',review)
+    def plan(kind):
+        p={'kind':kind,'fold_id':None if kind=='meta'else'F3','source_design':ref('DESIGN.json'),
+          'source_qualification':ref('Q004.json'),'training_manifest':manifestref,'meta_model_contract':profile.model_contract(),
+          'inputs':{'meta_model':modelref},'meta_seal':sealref,'prediction_pair':{'fold_id':'F3'},
+          'prediction_context':{'synthetic':True},'fold_manifest':ref('F3_MANIFEST.json')}
+        p['limits']=runtime.limits(p);return p
+    return types.SimpleNamespace(plan=plan,registry=registry,events=events,options=options)
+
+
+def test_meta_runtime_fits_once35_without_nn_or_checkpoints(cpu_pipeline):
+    p=cpu_pipeline.plan('meta');counts=dict.fromkeys(p['limits'],0)
+    out=runtime.run_meta(p,ref('META_PLAN.json'),Path('/synthetic/META'),counts)
+    assert out['counts']==p['limits']and cpu_pipeline.events==['fit']
+    seal=cpu_pipeline.registry[out['meta_seal']['path']]
+    assert seal['parameter_count']==35 and seal['fit_fold_ids']==['F1','F2']and seal['later_fold_ids']==['F3','F4']
+    assert seal['calibration_model']==out['calibration_model']and seal['refit_allowed']is False
+
+
+def test_readout_runtime_keeps_four_f64_profiles_and_never_refits(cpu_pipeline):
+    p=cpu_pipeline.plan('readout');counts=dict.fromkeys(p['limits'],0)
+    out=runtime.run_readout(p,ref('READOUT_PLAN.json'),Path('/synthetic/READOUT'),counts)
+    assert out['counts']==p['limits']and cpu_pipeline.events.count('metrics')==4
+    assert 'fit'not in cpu_pipeline.events
+    report=cpu_pipeline.registry[out['profile_report']['path']]
+    assert set(report['profiles'])=={'raw_C','raw_O','calibrated_O','pooled'}
+    assert report['calibration_fits']==report['NN_forwards']==0
+
+
+def test_readout_rejects_f32_calibration_recast(cpu_pipeline):
+    p=cpu_pipeline.plan('readout');cpu_pipeline.options['F32']=True
+    with pytest.raises(ValueError,match='READOUT_PRESERVE_F64'):
+        runtime.run_readout(p,ref('BAD_PLAN.json'),Path('/synthetic/BAD'),dict.fromkeys(p['limits'],0))

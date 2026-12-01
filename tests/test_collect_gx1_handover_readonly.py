@@ -2034,17 +2034,21 @@ _OOF_CLOSED_PREFIXES = {'data':'PREFIX_DATA', 'initial':'F1_INITIAL', 'warm':'F1
 
 def _completed_oof_fixture(repo, kind='o2', fold_id='F1'):
     _, policy, _, write = _technical_closed_fixture(repo)
-    assert fold_id in ('F1', 'F2') and (fold_id == 'F1' or kind != 'data')
-    name = 'NATIVE_TA_OOF_' + _OOF_CLOSED_PREFIXES[kind].replace('F1_', fold_id + '_', 1) + '_20261201_001'
+    assert fold_id in ('F1', 'F2', 'F3', 'F4', None) and (kind == 'meta') == (fold_id is None)
+    assert kind != 'data' or fold_id == 'F1'
+    assert kind != 'readout' or fold_id in ('F3', 'F4')
+    token = 'META_FIT' if kind == 'meta' else fold_id + '_READOUT' if kind == 'readout' else _OOF_CLOSED_PREFIXES[kind].replace('F1_', fold_id + '_', 1)
+    name = 'NATIVE_TA_OOF_' + token + '_20261201_001'
     stage = name.lower(); root = repo.parent/'runs'/name
-    role = 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
+    role = 'producer' if kind == 'data' else 'calibration_fit' if kind == 'meta' else 'evaluation' if kind in ('initial', 'readout') else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
     f1_design = write(root.parent/'oof_f1_design.json', {'scope':'closed_oof_fixture_F1'})
     f2_design = write(root.parent/'oof_f2_design.json', {'scope':'closed_oof_fixture_F2', 'fold_id':'F2'})
-    design = f1_design if fold_id == 'F1' else f2_design
+    gen4_design = write(root.parent/'oof_gen4_design.json', {'scope':'closed_oof_fixture_META_F3_F4'})
+    design = {'F1':f1_design, 'F2':f2_design, 'F3':gen4_design, 'F4':gen4_design, None:gen4_design}[fold_id]
     plan = {'schema_version':'gx1_native_ta_oof_campaign_plan_v1', 'run_id':name, 'stage':stage,
         'kind':kind, 'role':role, 'source_design':design, 'output_root':str(root),
-        'TEST_read_allowed':False, 'calibration_fit_authorized':False}
-    if fold_id == 'F2': plan['fold_id'] = fold_id
+        'TEST_read_allowed':False, 'calibration_fit_authorized':kind == 'meta'}
+    if fold_id != 'F1': plan['fold_id'] = fold_id
     claim = {'remaining_invocations':0, 'relaunch_allowed':False,
         'execution':{'kind':kind, 'role':role, 'output_root':str(root), 'preflight':False}}
     result = {'status':'COMPLETE_NATIVE_TA_OOF_PREFIX', 'kind':kind, 'error':None,
@@ -2054,13 +2058,14 @@ def _completed_oof_fixture(repo, kind='o2', fold_id='F1'):
         'hardware':{'accepted':True, 'stop_or_fatal':False, 'child_exit_code':0}}
     gate = dict.fromkeys(('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized',
         'development_VAL_authorized','relaunch_allowed','test_authorized','spending_authorized'), False)
-    gate.update(status='CLOSED_CONSUMED_COMPLETE', remaining_invocations=0, kind=kind, role=role, source_design=design)
+    gate.update(status='CLOSED_CONSUMED_COMPLETE', remaining_invocations=0, kind=kind, role=role,
+        source_design=design, calibration_fit_authorized=False)
     policy[stage] = gate
     policy['current_work'].update(terminal_exit_code=0, source_unchanged_at_terminal=True,
         active_stage='gx1_native_ta_oof_prefix_preparation_20261201_001',
         current_research_id='gx1_native_ta_oof_prefix_preparation_20261201_001',
         oof_prefix_work={'status':'F2_PREPARATION_WITH_F1_COMPLETE',
-            'source_design':f2_design, 'F1_source_design':f1_design})
+            'source_design':gen4_design, 'F1_source_design':f1_design, 'F2_source_design':f2_design})
 
     def publish():
         plan_ref = write(repo/'configs/research'/(name+'.json'), plan)
@@ -2082,7 +2087,8 @@ def _completed_oof_fixture(repo, kind='o2', fold_id='F1'):
 
 
 @pytest.mark.parametrize('fold_id,kind', [('F1', kind) for kind in _OOF_CLOSED_PREFIXES]
-    + [('F2', kind) for kind in _OOF_CLOSED_PREFIXES if kind != 'data'])
+    + [(fold, kind) for fold in ('F2', 'F3', 'F4') for kind in _OOF_CLOSED_PREFIXES if kind != 'data']
+    + [(None, 'meta'), ('F3', 'readout'), ('F4', 'readout')])
 def test_completed_oof_observes_all_exact_closed_kinds_without_payloads_or_authority(fixture, kind, fold_id):
     from scripts import collect_gx1_handover_readonly as reader
     policy, _, claim, _, _, _, _, publish = _completed_oof_fixture(fixture, kind, fold_id)
@@ -2095,8 +2101,9 @@ def test_completed_oof_observes_all_exact_closed_kinds_without_payloads_or_autho
     assert Path(binding['path']).read_bytes() == before
 
 
-def test_completed_oof_current_status_uses_result_witness_without_changing_terminal(fixture, monkeypatch):
-    policy, _, _, _, _, _, _, publish = _completed_oof_fixture(fixture)
+@pytest.mark.parametrize('fold_id,kind', [('F1', 'o2'), ('F2', 'o2'), (None, 'meta'), ('F3', 'readout'), ('F4', 'o2')])
+def test_completed_oof_current_status_uses_result_witness_without_changing_terminal(fixture, monkeypatch, fold_id, kind):
+    policy, _, _, _, _, _, _, publish = _completed_oof_fixture(fixture, kind, fold_id)
     binding, terminal = publish(); before = Path(binding['path']).read_bytes()
     (fixture/'NEXT_RUN_POLICY.json').write_text(json.dumps(policy))
     monkeypatch.setattr('scripts.collect_gx1_handover_readonly._current_processes', lambda _: [])
@@ -2158,25 +2165,25 @@ def test_completed_oof_rejects_tampered_or_open_witnesses(fixture, fault):
         reader.completed_technical_only_terminal_observation(policy, binding, terminal)
 
 
-@pytest.mark.parametrize('fold_id', ['F1', 'F2'])
+@pytest.mark.parametrize('fold_id', ['F1', 'F2', 'F3', 'F4', None])
 @pytest.mark.parametrize('fault', ['missing_design', 'wrong_fold_design', 'design_hash', 'design_bytes', 'plan_design'])
 def test_completed_oof_requires_own_fold_policy_design_and_exact_hash(fixture, fold_id, fault):
     from scripts import collect_gx1_handover_readonly as reader
-    policy, plan, _, _, _, _, _, publish = _completed_oof_fixture(fixture, fold_id=fold_id)
+    policy, plan, _, _, _, _, _, publish = _completed_oof_fixture(fixture, kind='meta' if fold_id is None else 'o2', fold_id=fold_id)
     work = policy['current_work']['oof_prefix_work']
-    key = 'F1_source_design' if fold_id == 'F1' else 'source_design'
+    key = {'F1':'F1_source_design', 'F2':'F2_source_design', 'F3':'source_design', 'F4':'source_design', None:'source_design'}[fold_id]
     if fault == 'missing_design': del work[key]
-    elif fault == 'wrong_fold_design': work[key] = work['source_design' if fold_id == 'F1' else 'F1_source_design']
+    elif fault == 'wrong_fold_design': work[key] = work['source_design' if fold_id in ('F1', 'F2') else 'F1_source_design']
     elif fault == 'design_hash': work[key] = dict(work[key], sha256='0'*64)
     elif fault == 'design_bytes': Path(work[key]['path']).write_text('{}')
-    elif fault == 'plan_design': plan['source_design'] = work['source_design' if fold_id == 'F1' else 'F1_source_design']
+    elif fault == 'plan_design': plan['source_design'] = work['source_design' if fold_id in ('F1', 'F2') else 'F1_source_design']
     binding, terminal = publish()
     with pytest.raises(ValueError):
         reader.completed_technical_only_terminal_observation(policy, binding, terminal)
 
 
-@pytest.mark.parametrize('fold_id', ['F3', 'F4'])
-def test_completed_oof_later_unqualified_folds_are_not_recognized(fixture, fold_id):
+@pytest.mark.parametrize('fold_id', ['F0', 'F5'])
+def test_completed_oof_unsupported_folds_are_not_recognized(fixture, fold_id):
     from scripts import collect_gx1_handover_readonly as reader
     policy, _, _, _, _, _, _, publish = _completed_oof_fixture(fixture)
     binding, terminal = publish()
@@ -2184,12 +2191,40 @@ def test_completed_oof_later_unqualified_folds_are_not_recognized(fixture, fold_
     assert reader.completed_technical_only_terminal_observation(policy, binding, terminal) is None
 
 
-@pytest.mark.parametrize('fold_id', [None, 'F1', 'F3'])
-def test_completed_oof_F2_plan_must_identify_F2(fixture, fold_id):
+@pytest.mark.parametrize('expected_fold', ['F2', 'F3', 'F4'])
+@pytest.mark.parametrize('fold_id', [None, 'F1', 'F5'])
+def test_completed_oof_plan_must_identify_own_fold(fixture, fold_id, expected_fold):
     from scripts import collect_gx1_handover_readonly as reader
-    policy, plan, _, _, _, _, _, publish = _completed_oof_fixture(fixture, fold_id='F2')
+    policy, plan, _, _, _, _, _, publish = _completed_oof_fixture(fixture, fold_id=expected_fold)
     if fold_id is None: del plan['fold_id']
     else: plan['fold_id'] = fold_id
     binding, terminal = publish()
     with pytest.raises(ValueError, match='CURRENT_TECHNICAL_OOF_ACCEPTANCE'):
         reader.completed_technical_only_terminal_observation(policy, binding, terminal)
+
+
+@pytest.mark.parametrize('fold_id,kind', [(None, 'meta'), ('F3', 'readout'), ('F4', 'readout')])
+@pytest.mark.parametrize('fault', ['plan_role', 'gate_role', 'execution_role', 'plan_calibration', 'open_calibration_gate', 'plan_fold', 'missing_fold'])
+def test_completed_oof_meta_readout_require_exact_closed_roles_and_fold(fixture, fold_id, kind, fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy, plan, claim, _, _, gate, _, publish = _completed_oof_fixture(fixture, kind, fold_id)
+    if fault == 'plan_role': plan['role'] = 'scientific_fit'
+    elif fault == 'gate_role': gate['role'] = 'scientific_fit'
+    elif fault == 'execution_role': claim['execution']['role'] = 'scientific_fit'
+    elif fault == 'plan_calibration': plan['calibration_fit_authorized'] = kind != 'meta'
+    elif fault == 'open_calibration_gate': gate['calibration_fit_authorized'] = True
+    elif fault == 'plan_fold': plan['fold_id'] = 'F1'
+    elif fault == 'missing_fold': del plan['fold_id']
+    binding, terminal = publish()
+    with pytest.raises(ValueError, match='CURRENT_TECHNICAL_OOF_ACCEPTANCE'):
+        reader.completed_technical_only_terminal_observation(policy, binding, terminal)
+
+
+@pytest.mark.parametrize('token,sequence', [('META_FIT', '002'), ('F1_READOUT', '001'), ('F2_READOUT', '001'), ('F3_DATA', '001'), ('F4_DATA', '001')])
+def test_completed_oof_rejects_undeclared_META_sequence_and_readout_folds(fixture, token, sequence):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy, _, _, _, _, _, _, publish = _completed_oof_fixture(fixture)
+    binding, terminal = publish()
+    path = Path(binding['path'])
+    binding = dict(binding, path=str(path.parent.parent / ('NATIVE_TA_OOF_' + token + '_20261201_' + sequence) / 'TERMINAL.json'))
+    assert reader.completed_technical_only_terminal_observation(policy, binding, terminal) is None

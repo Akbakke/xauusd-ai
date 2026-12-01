@@ -35,6 +35,19 @@ def checkpoint_names(p):
 def limits(p):
  out=dict.fromkeys(tuple(DATA_COUNTS)+EXTRA_COUNTS,0);k=p['kind']
  if k=='data':out.update(DATA_COUNTS);return out
+ if k in('meta','readout'):
+  out.update(dict.fromkeys(('fitted_parameters','raw_OOF_archive_loads','raw_logit_arrays_decoded',
+   'raw_axis_truth_mask_arrays_decoded','calibration_model_writes','calibration_model_readbacks',
+   'meta_seal_writes','meta_seal_readbacks','profile_readout_passes','profile_report_writes',
+   'profile_report_readbacks','prediction_context_writes','prediction_context_readbacks'),0))
+  folds=2 if k=='meta'else 1
+  out.update(target_archive_loads=folds,truth_fields_decoded=14*folds,
+   raw_OOF_archive_loads=2*folds,raw_logit_arrays_decoded=4*folds,raw_axis_truth_mask_arrays_decoded=14*folds)
+  if k=='meta':out.update(calibration_fits=1,fitted_parameters=35,calibration_model_writes=1,
+   calibration_model_readbacks=1,meta_seal_writes=1,meta_seal_readbacks=1)
+  else:out.update(profile_readout_passes=4,profile_report_writes=1,profile_report_readbacks=1,
+   prediction_context_writes=1,prediction_context_readbacks=1)
+  return out
  m=p['fold_metadata']['manifest_value'];fit=m['fit'];score=m['score'];n=fit['rows'];b=(n+255)//256
  update=p['ending_cursor']-p['starting_cursor'];second=k in('c2','o2');scoring=b if k=='initial'else b+(score['rows']+255)//256 if second else 0
  out.update(feature_cache_payload_loads=1,target_archive_loads=1+int(second),truth_fields_decoded=14*(1+int(second)),
@@ -198,10 +211,115 @@ def run_nn(plan,binding,root,live,counts):
 def archive_names(plan):
  """Exact own binary outputs, used by IO and physical FINAL owners."""
  kind=plan['kind']
+ if kind in('meta','readout'):return []
  if kind=='data':
   from gx1.audit.native_future_state_oof_prefix_data_v1 import artifact_names
   return [n for n in artifact_names()if Path(n).suffix=='.npz']
  return checkpoint_names(plan)+(['INITIAL_LOGITS.npz']if kind=='initial'else['POSTFIT_LOGITS.npz','OOF_LOGITS.npz']if kind in('c2','o2')else[])
+
+
+
+def _cpu_bounded(plan,counts):
+ need(set(counts)==set(plan['limits'])and all(type(v)is int and 0<=v<=plan['limits'][k]for k,v in counts.items()),'CPU_EXACT_OPERATION_BOUND')
+
+
+def _cpu_population(plan,pair,counts):
+ """Six/fewer declared archives only; reuse certified projection loader, no cache."""
+ from gx1.audit import native_future_state_oof_prefix_data_v1 as data
+ from gx1.models import native_chronological_oof_profile_v1 as profile
+ owner,train,objective,_=data._owners()
+ fold=pair['fold_id'];manifest_ref=plan['inputs'][fold+'_O_fold_manifest'];checked=data.metadata(manifest_ref)
+ m=checked['manifest_value'];need(m['fold_id']==fold,'CPU_OWN_SCORE_FOLD')
+ helper=data._helper(owner,checked['qualified_plan'])
+ truth,rows=data._read_projection(owner,train,objective,helper,checked['qualified_plan'],checked['fold'],
+  'score',m['score'],checked['certificates']['score'],m['target_contract'])
+ need(len(train.all_tf_provider_hlc_truth_fields(m['target_contract']))==14,'EXACT_14_PROJECTED_TRUTH_FIELDS')
+ counts['target_archive_loads']+=1;counts['truth_fields_decoded']+=14;_cpu_bounded(plan,counts)
+ masks=objective._native_future_state_truth(truth,rows=len(rows),fold_upper_ns=m['score']['upper_ns'],target_contract=m['target_contract'])
+ arrays={}
+ expected={'side_logits','activity_logits','issue_ns','source_rows','target_start_ns','side_up','activity','side_mask','activity_mask'}
+ axis={'issue_ns':truth['issue_ns'],'source_rows':rows,'target_start_ns':truth['target_start_ns'],
+  'side_up':truth['side_up'],'activity':truth['activity'],'side_mask':masks['side'],'activity_mask':masks['activity']}
+ for branch,role in(('C','control'),('O','candidate')):
+  desc=pair[role];binding=plan['inputs'][fold+'_'+branch+'_raw_archive']
+  need(binding==desc['raw_archive']and owner.ref(binding['path'])==binding,'CPU_DECLARED_RAW_ARCHIVE')
+  with np.load(binding['path'],allow_pickle=False)as archive:
+   need(set(archive.files)==expected,'CPU_EXACT_RAW_ARCHIVE_INVENTORY')
+   raw={k:archive[k]for k in archive.files}
+  need(owner.ref(binding['path'])==binding and all(raw[k].dtype==v.dtype and np.array_equal(raw[k],v)for k,v in axis.items()),'CPU_GENUINE_PAIRED_TRUTH_MASK_AXES')
+  need(all(raw[k].dtype==np.float32 and raw[k].shape==(len(rows),5)and np.isfinite(raw[k]).all()for k in('side_logits','activity_logits')),'CPU_RAW_F32_LOGITS')
+  arrays[role]={k:raw[k]for k in('side_logits','activity_logits')}
+  counts['raw_OOF_archive_loads']+=1;counts['raw_logit_arrays_decoded']+=2;counts['raw_axis_truth_mask_arrays_decoded']+=7
+  _cpu_bounded(plan,counts)
+ population={'candidate_logits':arrays['candidate'],'control_logits':arrays['control'],
+  'truth':{k:truth[k]for k in('side_up','activity')},'masks':{k:masks[k]for k in('side','activity')},
+  'issue_ns':truth['issue_ns'],'source_rows':rows,'target_start_ns':truth['target_start_ns']}
+ profile._population(population,pair)
+ return population,{'truth':truth,'metadata':checked}
+
+
+def run_meta(plan,binding,root,counts):
+ from gx1.audit import native_future_state_oof_campaign_v1 as campaign
+ from gx1.models import native_chronological_oof_profile_v1 as profile
+ owner=campaign.o;began=time.monotonic();manifest=owner.read(plan['training_manifest'])
+ need(plan['kind']=='meta'and plan['fold_id']is None and plan['meta_model_contract']==profile.model_contract()
+  and manifest==campaign.canonical_meta_training_manifest(),'EXACT_META_MANIFEST')
+ populations={}
+ for pair in manifest['pairs']:
+  population,_=_cpu_population(plan,pair,counts);populations[pair['fold_id']]=population
+ counts['calibration_fits']+=1;_cpu_bounded(plan,counts)
+ model=profile.fit_model(training_manifest=manifest,training_manifest_ref=plan['training_manifest'],populations=populations)
+ parameters=profile._parameters(model);need(sum(x.size for x in parameters)==35,'EXACT_35_META_PARAMETERS')
+ counts['fitted_parameters']=35
+ modelref=owner.development_publish(root,'CALIBRATION_MODEL.json',model);counts['calibration_model_writes']+=1
+ reloaded=owner.read(modelref);profile._parameters(reloaded);need(reloaded==model,'META_MODEL_JSON_READBACK');counts['calibration_model_readbacks']+=1
+ seal={'schema_version':'gx1_native_ta_oof_meta_seal_v1','source_plan':binding,'source_design':plan['source_design'],
+  'source_qualification':plan['source_qualification'],'training_manifest':plan['training_manifest'],
+  'calibration_model':modelref,'calibration_model_sha256':model['model_sha256'],'parameter_count':35,
+  'fit_fold_ids':['F1','F2'],'later_fold_ids':['F3','F4'],'OOF_rows':manifest['fit_rows'],
+  'NN_forwards':0,'NN_parameter_updates':0,'normalization_fits':0,'prior_fits':0,
+  'fixed_activity_probability_weight':.5,'TEST_rows':0,'refit_allowed':False}
+ sealref=owner.development_publish(root,'META_SEAL.json',seal);counts['meta_seal_writes']+=1
+ need(owner.read(sealref)==seal,'META_SEAL_JSON_READBACK');counts['meta_seal_readbacks']+=1
+ _cpu_bounded(plan,counts);need(counts==plan['limits'],'CPU_EXACT_COMPLETE_COUNTS')
+ return {'training_manifest':plan['training_manifest'],'calibration_model':modelref,'meta_seal':sealref,
+  'counts':dict(counts),'elapsed_seconds':time.monotonic()-began,'TEST_rows':0,
+  'new_normalization_or_prior_fits':0,'scope':'One35parameter fit only on sealed F1/F2 raw OOF; no NN operation or later-fold adaptation'}
+
+
+def run_readout(plan,binding,root,counts):
+ from gx1.audit import native_future_state_oof_campaign_v1 as campaign
+ from gx1.models import native_chronological_oof_profile_v1 as profile
+ from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import review_frozen_profile
+ owner=campaign.o;began=time.monotonic();model=owner.read(plan['inputs']['meta_model']);seal=owner.read(plan['meta_seal'])
+ need(plan['kind']=='readout'and plan['fold_id']in('F3','F4')and seal['calibration_model']==plan['inputs']['meta_model']
+  and seal['calibration_model_sha256']==model['model_sha256'],'READOUT_PREBOUND_META')
+ profile._parameters(model);profile._context(plan['prediction_context'],model)
+ population,extra=_cpu_population(plan,plan['prediction_pair'],counts)
+ outputs={'raw_C':{k:v.astype(np.float64)for k,v in population['control_logits'].items()},
+  'raw_O':{k:v.astype(np.float64)for k,v in population['candidate_logits'].items()},
+  'calibrated_O':profile.apply_calibration(model,candidate_logits=population['candidate_logits'],prediction_context=plan['prediction_context']),
+  'pooled':profile.apply_pool(model,candidate_logits=population['candidate_logits'],control_logits=population['control_logits'],prediction_context=plan['prediction_context'])}
+ m=extra['metadata']['manifest_value'];reports={}
+ for label,logits in outputs.items():
+  need(all(v.dtype==np.float64 and np.isfinite(v).all()for v in logits.values()),'READOUT_PRESERVE_F64')
+  metrics=review_frozen_profile(logits=logits,truth=population['truth'],masks=population['masks'],
+   issue_ns=population['issue_ns'],prior=extra['metadata']['prior'],target_start_ns=population['target_start_ns'],
+   target_validity_ns=extra['truth']['validity_ns'],fold_upper_ns=m['score']['upper_ns'])
+  reports[label]={'metrics':metrics,'output_sha256':{k:profile._array_sha(v)for k,v in logits.items()},
+   'dtype':'float64','new_fit':False};counts['profile_readout_passes']+=1;_cpu_bounded(plan,counts)
+ contextref=owner.development_publish(root,'PREDICTION_CONTEXT.json',plan['prediction_context']);counts['prediction_context_writes']+=1
+ need(owner.read(contextref)==plan['prediction_context'],'READOUT_CONTEXT_JSON_READBACK');counts['prediction_context_readbacks']+=1
+ value={'schema_version':'gx1_native_ta_oof_later_frozen_profile_readout_v1','fold_id':plan['fold_id'],
+  'source_plan':binding,'meta_seal':plan['meta_seal'],'prediction_context':contextref,
+  'normalization':m['normalization'],'prior':m['prior'],'fold_manifest':plan['fold_manifest'],
+  'profiles':reports,'calibration_fits':0,'NN_forwards':0,'NN_parameter_updates':0,'TEST_rows':0,
+  'scope':'Locked raw C/O, calibratedO and0.5activitypool on later internal chronological development; no recipe or threshold selection'}
+ reportref=owner.development_publish(root,'PROFILE_READOUT.json',value);counts['profile_report_writes']+=1
+ need(owner.read(reportref)==value,'READOUT_METRICS_JSON_READBACK');counts['profile_report_readbacks']+=1
+ _cpu_bounded(plan,counts);need(counts==plan['limits'],'CPU_EXACT_COMPLETE_COUNTS')
+ return {'profile_report':reportref,'prediction_context':contextref,'meta_seal':plan['meta_seal'],
+  'counts':dict(counts),'elapsed_seconds':time.monotonic()-began,'TEST_rows':0,'new_normalization_or_prior_fits':0}
 
 
 operation_limits=limits

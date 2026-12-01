@@ -7,7 +7,7 @@ av denne overleveringen.
 ## Overtakelse og faktisk tilstand
 
 Arbeid bare i `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-SSH-alias fra Mac: `gx1-3090`; kommandoskallet på PC-en er WSL/Linux.
+SSH-alias fra Mac: `gx1-3090`; SSH starter i Windows; bruk eksplisitt WSL Ubuntu-22.04 som andre2.
 Mac-prosjektet og andre worktrees er lagring, aldri arbeidssteder.
 
 Ved oppstart i CURRENT:
@@ -25,12 +25,19 @@ Les så denne filen og aktuelle felt i `NEXT_RUN_POLICY.json`:
 `current_work.next_action` (samsvarer med global `next_action`) og de seks globale treningsflaggene.
 Status fra prosess og autentiserte kvitteringer overstyrer prosa.
 
-Verifisert ved F2-overtakelsen: ingen aktiv CURRENT-modell-/treningsjobb.
-Alle seks globale flagg er false. F1s åtte porter er lukket og konsumert.
-Aktiv status er nå `F2_SOURCE_QUALIFIED_NO_NN_ADMISSION`: minimal F2-rute
-er implementert og kvalifisert, men egen INITIAL/tail/restore og F2-fit er
-ennå ikke kjørt eller innrømmet. F3/F4 og metafit er fortsatt stengt.
-Eldre campaign-/current_generation-felt er lineage, aldri kjøreautoritet.
+Verifisert etter F2: begge C/O-grener har fullført to pass,
+5896vitenskapelige oppdateringer totalt, med eksakte tellere, seks bokstøtter
+og fysisk SOURCE/FINAL. Ingen aktiv CURRENT-jobb; alle seks treningsflaggfalse.
+F2 har egen INITIAL141460/553/0 og WARM96+52+96/COLDfull10, begge uavhengig
+kontrollert. F2 består låst full-FIT M5SIDEkapasitetsregel i begge grener.
+Senere2023 er blandet, ikke dokumentert edge.
+
+Aktiv status er `GEN4_SOURCE_QUALIFIED_NO_META_OR_F3_F4_ADMISSION`.
+`GEN4_SOURCE_SCOPE.json`/`GEN4_SOURCE_DESIGN.json` binder nødvendig neste
+kildearbeid: én35parameterCPUmetafit på råF1/F2-OOF, deretter F3/F4 med
+metaseal før execution og fast F64readout etter begge grener. GEN4-kilde er kvalifisert; ingen META/F3/F4-plan er innrømmet nå.
+F1/F2originale kildegenerasjoner og kvitteringer bevares. Ingen data-/stats-
+rebuild, ny oppskrift, HPO, TEST, M1 eller GC åpnes.
 
 F1-kjøringenes fryste kildecommit var `a15e34342`. Senere commits har oppdatert
 status/overlevering; kontroller aktuell HEAD med kommandoene over.
@@ -55,7 +62,7 @@ bevart; foldprojeksjoner har egne sertifikater og strengt modenhetscutoff.
 | Fold | FIT-år | FIT-rader | SCORE-år | SCORE-rader | NN-status |
 |---|---|---:|---:|---:|---|
 | F1 | 2021 | 70 579 | 2022 | 70 881 | Begge grener, to pass, COMPLETE |
-| F2 | 2021–2022 | 141 460 | 2023 | 70 684 | Kilde Q003; egen INITIAL/restore neste |
+| F2 | 2021–2022 | 141 460 | 2023 | 70 684 | Begge grener, to pass, COMPLETE |
 | F3 | 2021–2023 | 212 144 | 2024 | 71 208 | Kun data materialisert |
 | F4 | 2021–2024 | 283 352 | 2025 | 70 922 | Kun data materialisert |
 
@@ -157,57 +164,77 @@ bundet i den enkelte stagegate.
 Metadata og kilder er hash-/F_FULLFSYNC-verifisert. Vekter/rådata/private
 fitstatistikker skal ikke pushes; bruk eksplisitte Git-stier ved commit.
 
-## F2-overtakelse og neste arbeid
+## F2 fullført; GEN4 kvalifisert, ingen admisjon
 
-Brukerens nye bestilling01.12: «Les current handover i wsl, ta over stor
-trening og kontroller f2-4». Original30-epokerskampanje er terminal EARLY_STOP
-etter fem epoker; ingen gammel hoved-/resumeplan relanseres.
+F2 INITIAL002:141460rader/553forwards/0updates og bitlik egen prior.
+WARM001:96+52+96rader. COLD001 gjenopptok etter52-halen og gjenskapte
+neste steg med alle ti tilstandsbevis bitlike. Ingen tekniske vekter
+initialiserte vitenskapelig trening. C2/O2 gjenopptok bare eget pass1.
+De fire segmentene fullførte5896oppdateringer på11583,768s(3t13m04),
+uten operator/preflight/SOURCE/FINAL, med eksakte tellere/seks bokstøtter,
+firewall0/forbidden0/TESTM1GC0 og separate fysisk verifiserte backuper.
 
-`E/F2_SOURCE_SCOPE.json` og `E/F2_SOURCE_DESIGN.json` binder én F2-generasjon.
-Bare sju kildeeiere er endret: campaign/runtime, Python-/shell-vakt og deres
-tre testeiere. Modell, targets, loss, recipe, features og alle hardwarevakter
-er uendret. Wrapperen er byteidentisk. Q002s allocatorbro/originalkvitteringer
-er bevart; Q003 binder egne syv førbilder og194uendrede eiere.
+INITIAL001 ble avvist før CLAIM fordi signert telemetri timet ut.
+Eksisterende Windows-oppgave GX1HostTelemetryBridge ble startet på nytt;
+fersk signert måling bestod. Ingen guard-/grenseendring, ingen relaunch av001.
+Originale feilkvitteringer bevares. F2s kildecommit var44d504c0a.
 
-280aktuelle fokuserte tester består;585uendrede tidligere PASS gjenbrukes
-innen opprinnelig scope. Dette er ingen ny865test-fullkjøring. Første kjøring
-hadde én testfixture-feil (framtidig, ikke-eksisterende Q003-sti); kun fixture
-ble rettet og alle76tester i den berørte testfilen kjørt på nytt med PASS.
-Mislykket testkvittering er bevart. Syntaks, shellsyntaks og diffkontroll består.
+Begge grener består låst full-FIT M5 SIDE-kapasitet under rad-/målbarvekting:
+NLL INITIAL0,693121815 → C0,690723858/O0,690986015,
+Brier0,249987317 → C0,248791786/O0,248921462.
+Senere2023 SIDEaccuracy C51,8183%/O51,7344%, jointaccuracy44,9827%/45,3199%,
+FLATrecall5,9082%/14,2571%, predUP på kjentSIDE50,8225%/70,7611%.
+KjentSIDE45289/joint52787 av70684;17897uløste blir aldri FLAT.
+C forbedrer senere M5 proper scores mot prior; O gjør det ikke.
+D1FLATrecall er0begge. Ingen oppskrift/vinner/kvote/terskel er valgt.
+Dette er intern kronologisk forskningseksponert TRAIN-OOF, ikke urørt TEST
+eller dokumentert økonomisk edge.
 
-En konkret handoverfeil ble også rettet i leseren og dens direkte tester,
-utenfor de201 NN-kildeeierne: siste lukkede F1-terminal må kontrolleres mot
-eksplisitt F1_source_design, mens F2-terminaler bruker aktiv F2-design.
-Begge JSON-identiteter autentiseres; ingen fallback eller kjøreautoritet
-innføres.63fokuserte terminaltester og faktisk handover-kontroll består.
+Gjeldende typedrefs til F2_RESULT_SUMMARY.json, F2_CAPACITY_REVIEW.json,
+F2_INDEPENDENT_MECHANICAL_REVIEW.json og alle individuelle SOURCE/FINAL
+ligger i policy. Eksisterende F1-data/resultater og Q002-allocatorbro bevares.
 
+GEN4_SOURCE_SCOPE.json, GEN4_SOURCE_DESIGN.json og SOURCE_QUALIFICATION_004.json
+binder nødvendige nye ruter i eksisterende campaign/runtime/cap-eiere.
+Nøyaktig sju NN-kildeeiere er endret,194av201uendret; underliggende modell,
+targets, loss, optimizer, recipe, projeksjon og F64-eiere er uendret.
+Wrapperen er byteidentisk.479aktuelle NN-fokustester og131handovertester
+består;585gamle uendrede PASS gjenbrukes innen opprinnelig scope.
+Dette er ingen ny1064test-fullsuite. Første runde hadde én gammel F2-fixture
+som kolliderte med faktisk fullført INITIAL002; kun fixturen ble isolert,
+hele95case-campaignfila rerun med PASS. Mislykket testkvittering er bevart.
+GEN4_INDEPENDENT_SOURCE_REVIEW_001.json bestod; syntaks/shell/diffkontroll består.
 
-Uavhengig fysisk JSON-kontroll av F2–F4-manifester, sertifikater,
-normalisering/prior og inputbindinger bestod. Ingen payloaddekoding eller
-ny data-/normaliserings-/priorfit ble utført. Se
-`F2_F4_INDEPENDENT_METADATA_REVIEW_001.json`,
-`F2_SOURCE_INDEPENDENT_REVIEW_001.json` og
-`F2_TEST_FIXTURE_CORRECTION_001.json`; aktuelle typedrefs eies av policy.
+Readeren utenfor201eiere bruker eksplisitte historiske F1/F2-design og
+aktiv GEN4-design med SHA, closedgate/acceptance/bookends og run_authority=false.
+META001, F3/F4 og readout gjenkjennes; ingen fallback eller runautoritet.
 
-Neste steg er egen F2 INITIAL på alle141460rader/553B256 og ekte
-WARM96+52+96, der COLD gjenopptar etter52-radershalen og beviser bitlikt
-neste steg med full10. Bare original DATA-forelder kan gjenbrukes; F1-vekter
-og alle F1-nevrale foreldre avvises. Hver ny plan trenger faktisk
-metadatafelle, canonical preflight, fysisk SOURCE og eksakt engangsadmisjon.
+OOF_TRAINING_MANIFEST.json er atomisk forseglet fra fire genuine C/O-output:
+141565OOF-rader2022–23,0NN/0fit ved manifestbygging. Eksisterende puremodel
+eier nøyaktig35metaparametre og fast0,5ACT-pool. Neste eksakte steg:
 
-Etter teknisk kontroll: bare F2s låste C/O-grener, to pass hver,
-1474oppdateringer/pass. F2s veggbudsjett er3660s INITIAL,900s WARM/COLD,
-4860s pass1 og5460s pass2, utledet fra kvalifisert F1-budsjett og målt
-FIT-radforhold (opp til neste60s). Modellbudsjettet beholder30/60s margin.
-Grov F2-vitenskapelig tid er ca3t21m ved lineær F1/F2-radskalering,
-uten operator/preflight/SOURCE/FINAL og teknisk kvalifisering; ingen garanti.
+1. META_FIT001 trenger faktisk metadatafelle, canonical CPU-preflight,
+   fysisk SOURCE og engangscalibration-admisjon. Identitet måles, fit én gang,
+   strict JSON-readback/seal og fysisk FINAL.0NN/norm/prior og alle6NNflaggfalse.
+2. Ingen F3/F4-execution før samme lukkede META-resultat/aksept/fysiske FINAL
+   og faktiske metaseal er bundet i produsentplanen før preflight/CLAIM.
+3. Egne INITIALer:F3 212144rader/829forwards, F4 283352/1107. Egne80-/56-haler
+   og COLDfull10 før begge C/O to pass. Ingen gamle/tekniske vekter som initializer.
+4. Etter begge grener: én fast F64-readout rawC/rawO/calibratedO/pooled, ingen fit.
+   Root kontrollerer låst full-FIT-kapasitet før neste fold; ingen automatisk
+   videreføring fra gamle planer eller nytt oppskriftsutvalg.
+5. Ingen METAfit/oppskriftsutvalg på2024/2025. F4s forhåndsvalgte NN-FIT inkluderer
+   2024, slik foldtabellen krever; dette endrer ikke metakoeffisientene.
 
-F3/F4-dispatch er fortsatt stengt. Før deres faktiske execution (ikke bare
-rapport) skal F1+F2 råOOF være forseglet, de låste35metaparametrene fittet
-én gang med eksisterende eier, og meta-seal bundet i produsentplanene.
-Ingen fit på2024–25 eller gamle fullTRAIN-/VAL-kalibratorer tillates.
-Integrator kvalifiserer nye eksakte lokale planer innen stående autorisasjon;
-denne teksten er ingen launchkommando.
+F3 har2210oppdateringer/pass/hale80, F4 2952/hale56. Nye eksakte veggbudsjetter
+er bundet i GEN4-design fra kvalifisert F1-budsjett skalert med ekte FIT-radforhold
+og avrundet opp60s. CPUmeta/readout bruker eksisterende20Gproducertransport,
+1800/1740s og alle hardwarevakter. Ingen ny råfeature-/stats-/priorbuild.
+
+Private NN-planer inneholder fitstatistikk/initialbiaser. Behold på eksakte
+stier og aldri push dem. Commit bare eksplisitte kode-/dokument-/policystier.
+Integrator kan innrømme kvalifiserte lokale engangsplaner innen stående
+brukerautorisasjon; denne teksten er ingen launchkommando.
 
 ## Drift og ubeviste grenser
 

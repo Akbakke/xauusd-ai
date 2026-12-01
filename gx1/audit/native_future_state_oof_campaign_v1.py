@@ -17,7 +17,10 @@ E=RUNS/'GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001'
 DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a'}
 F2_DESIGN={'path':str(E/'F2_SOURCE_DESIGN.json'),'sha256':'b75709e9f5c81c55720fcf6c002744399867b39b66231d6d92cc8b1ee0f11ce9'}
 F2_PREVIOUS_QUALIFICATION={'path':str(E/'SOURCE_QUALIFICATION_002.json'),'sha256':'d189eb62b126ca187eecf23449d4f544463c85715203085a334e24a43dba4288'}
-KINDS=('data','initial','warm','cold','c1','c2','o1','o2')
+GEN4_DESIGN={'path':str(E/'GEN4_SOURCE_DESIGN.json'),'sha256':'64067a2b505557c361da2c4b11a379a51b2b3760689d680634a9f82f9c0b732d'}
+GEN4_PREVIOUS_QUALIFICATION={'path':str(E/'SOURCE_QUALIFICATION_003.json'),'sha256':'7254dbe801d8bb34e5c4dc3385f847f9281d1644af582b0510a717ab70b43dec'}
+F1_KINDS=('data','initial','warm','cold','c1','c2','o1','o2')
+KINDS=F1_KINDS+('meta','readout')
 GLOBAL_FLAGS=campaign.GLOBAL_FLAGS
 FLAGS=('--oof-plan-json','--oof-plan-sha256')
 COMPLETE='COMPLETE_NATIVE_TA_OOF_PREFIX'
@@ -31,7 +34,7 @@ NEW_OWNERS={'gx1/audit/native_future_state_oof_prefix_data_v1.py','tests/test_na
  'gx1/audit/native_future_state_oof_campaign_v1.py','tests/test_native_future_state_oof_campaign_v1.py',
  'gx1/audit/native_future_state_oof_campaign_runtime_v1.py','tests/test_native_future_state_oof_campaign_runtime_v1.py',
  'tests/test_native_oof_campaign_execution_guard_v1.py'}
-PARENT_KINDS={'initial':('data',),'warm':('initial',),'cold':('warm',),'c1':('cold',),'c2':('c1',),'o1':('c2',),'o2':('o1',)}
+PARENT_KINDS={'initial':('data',),'warm':('initial',),'cold':('warm',),'c1':('cold',),'c2':('c1',),'o1':('c2',),'o2':('o1',),'readout':('o2',)}
 AUTHORITY_FLAGS=('execution_authorized','evaluation_authorized','training_authorized','optimizer_authorized','main_fit_authorized','development_VAL_authorized','normalization_fit_authorized','prior_fit_authorized','calibration_fit_authorized','relaunch_allowed')
 PROOF_KEYS=('trajectory','position','model_state','optimizer_state','scheduler_state','rng_state','training','optimizer_parameter_names','steps','scores')
 OLD_SOURCE_QUALIFICATION={'path':str(E/'SOURCE_QUALIFICATION.json'),'sha256':'f28b10dc6a925f6688c9997ee8a048c98bc81d635fbeffd0414cdd3575c1144e'}
@@ -57,24 +60,37 @@ def _runtime():
 
 def role(kind):
     need(type(kind)is str and kind in KINDS,'OOF_KIND')
-    return 'producer'if kind=='data'else'evaluation'if kind=='initial'else'technical_fit'if kind in('warm','cold')else'scientific_fit'
+    return 'producer'if kind=='data'else'calibration_fit'if kind=='meta'else'evaluation'if kind in('initial','readout')else'technical_fit'if kind in('warm','cold')else'scientific_fit'
 
 
 def design_for_fold(fold_id='F1'):
-    need(type(fold_id)is str and fold_id in('F1','F2'),'OOF_QUALIFIED_FOLD_ONLY')
-    return DESIGN if fold_id=='F1'else F2_DESIGN
+    need(fold_id is None or type(fold_id)is str and fold_id in('F1','F2','F3','F4'),'OOF_QUALIFIED_FOLD_ONLY')
+    return DESIGN if fold_id=='F1'else F2_DESIGN if fold_id=='F2'else GEN4_DESIGN
 
 
 def run_prefixes(fold_id='F1'):
     design_for_fold(fold_id)
+    if fold_id is None:return {'meta':'NATIVE_TA_OOF_META_FIT'}
     prefixes={k:'NATIVE_TA_OOF_'+fold_id+'_'+v for k,v in
         {'initial':'INITIAL','warm':'WARM','cold':'COLD','c1':'C_PASS1','c2':'C_PASS2','o1':'O_PASS1','o2':'O_PASS2'}.items()}
     if fold_id=='F1':prefixes['data']='NATIVE_TA_OOF_PREFIX_DATA'
+    if fold_id in('F3','F4'):prefixes['readout']='NATIVE_TA_OOF_'+fold_id+'_READOUT'
     return prefixes
 
 
+def _design_route(d,fold_id):
+    if 'run_prefixes_by_fold'not in d:return d
+    result=copy.deepcopy(d)
+    result['run_prefixes']=run_prefixes(fold_id);result['fold_id']=fold_id
+    if fold_id is not None:
+        need(result['run_prefixes']==d['run_prefixes_by_fold'][fold_id],'OOF_GEN4_EXACT_FOLD_PREFIXES')
+        result['expected_geometry']=d['expected_geometry_by_fold'][fold_id]
+    return result
+
+
 def execution(kind,fold_id='F1'):
-    role(kind);design_for_fold(fold_id);need(fold_id=='F1'or kind!='data','OOF_F2_DATA_ALREADY_MATERIALIZED')
+    role(kind);design_for_fold(fold_id)
+    need((kind=='meta'and fold_id is None)or(kind in run_prefixes(fold_id)and kind!='meta'),'OOF_EXACT_EXECUTION_ROUTE')
     from gx1.contracts.gx1_capped_execution_v1 import _native_ta_oof_execution
     return _native_ta_oof_execution(kind,fold_id)
 
@@ -128,8 +144,8 @@ def allocator_generation_bridge(source_owners):
 
 def parent_source_compatible(parent,qref,q):
     design=q['source_design']
-    if design==F2_DESIGN:
-        if parent.get('source_design')==F2_DESIGN:
+    if design in(F2_DESIGN,GEN4_DESIGN):
+        if parent.get('source_design')==design:
             need(parent.get('source_qualification')==qref and parent.get('source_owners')==q['source_owners'],'OOF_F2_PARENT_EXACT_CURRENT_SOURCE')
             return True
         old=read(OLD_SOURCE_QUALIFICATION)
@@ -190,8 +206,49 @@ def _f2_source_qualification(binding,q):
     return d,q
 
 
+
+def gen4_generation_bridge(source_owners):
+    d=read(GEN4_DESIGN);old=read(GEN4_PREVIOUS_QUALIFICATION)
+    allowed={'gx1/audit/native_future_state_oof_campaign_v1.py','gx1/audit/native_future_state_oof_campaign_runtime_v1.py',
+        'tests/test_native_future_state_oof_campaign_v1.py','tests/test_native_future_state_oof_campaign_runtime_v1.py',
+        'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','tests/test_native_oof_campaign_execution_guard_v1.py'}
+    need(old['status']=='PASS_SOURCE_ONLY'and old['source_design']==F2_DESIGN
+        and d['previous_source_qualification']==GEN4_PREVIOUS_QUALIFICATION and set(d['before_source'])==allowed
+        and type(source_owners)is dict and len(source_owners)==len(old['source_owners'])==201
+        and set(source_owners)==set(old['source_owners']),'OOF_GEN4_EXACT_201_INVENTORY')
+    changed={n for n,h in source_owners.items()if h!=old['source_owners'][n]}
+    need(changed==allowed,'OOF_GEN4_EXACT_SEVEN_DELTAS')
+    for n,b in d['before_source'].items():
+        need(b['sha256']==old['source_owners'][n]and ref(b['path'])==b,'OOF_GEN4_AUTHENTIC_BEFORE:'+n)
+    return {'schema_version':'gx1_native_ta_oof_gen4_source_generation_bridge_v1',
+        'previous_source_qualification':GEN4_PREVIOUS_QUALIFICATION,'source_design':GEN4_DESIGN,
+        'changed_owners':sorted(changed),'unchanged_owner_count':194,'before_source':d['before_source']}
+
+
+def _gen4_source_qualification(binding,q):
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    d=read(GEN4_DESIGN);previous=read(F2_DESIGN);path=Path(binding['path'])
+    need(path==E/'SOURCE_QUALIFICATION_004.json'and path.resolve()==path and not path.is_symlink()
+        and q.get('schema_version')=='gx1_native_ta_oof_source_qualification_v1'and q.get('status')=='PASS_SOURCE_ONLY'
+        and q.get('source_design')==GEN4_DESIGN and q.get('previous_source_qualification')==GEN4_PREVIOUS_QUALIFICATION
+        and d['run_prefixes_by_fold']=={f:run_prefixes(f)for f in('F3','F4')}
+        and d['meta_run_prefix']==run_prefixes(None)['meta']and d['meta_run_id']=='NATIVE_TA_OOF_META_FIT_20261201_001'
+        and d['meta_model_contract']==profile.model_contract(),'OOF_GEN4_BOUND_DESIGN')
+    for key in('recipe','architecture','target_contract','procedure'):
+        need(d[key]==previous[key],'OOF_GEN4_UNCHANGED_NUMERIC_CONTRACT:'+key)
+    need(q.get('generation_source_bridge')==gen4_generation_bridge(q['source_owners']),'OOF_GEN4_SOURCE_BRIDGE')
+    for b in(d['source_scope'],d['procedure']):need(ref(b['path'])==b,'OOF_GEN4_BOUND_SCOPE_PROCEDURE')
+    for n,h in q['source_owners'].items():
+        p=REPO/n;need(type(n)is str and not Path(n).is_absolute()and '..'not in Path(n).parts
+            and p.resolve()==p and p.is_file()and not p.is_symlink()and ref(p)['sha256']==h,'OOF_GEN4_CURRENT_SOURCE:'+n)
+    t=q['focused_tests'];need(type(t.get('passed'))is int and t['passed']>0 and t.get('failed')==0 and t.get('exit_code')==0 and t.get('receipts'),'OOF_GEN4_FOCUSED_TESTS')
+    for b in t['receipts']:need(ref(b['path'])==b,'OOF_GEN4_TEST_RECEIPT')
+    return d,q
+
+
 def source_qualification(binding):
     q=read(binding)
+    if q.get('source_design')==GEN4_DESIGN:return _gen4_source_qualification(binding,q)
     if q.get('source_design')==F2_DESIGN:return _f2_source_qualification(binding,q)
     d=read(DESIGN);prior=read(d['previous_source_qualification'])
     path=Path(binding['path']);suffix=re.fullmatch(r'SOURCE_QUALIFICATION(?:_([0-9]{3}))?\.json',path.name)
@@ -217,22 +274,25 @@ def source_qualification(binding):
 
 
 def _run_id(d,kind,name):
-    role(kind);prefix=d['run_prefixes'][kind]+'_'+d['run_date']+'_'
+    role(kind);need(kind in d['run_prefixes'],'OOF_FOLD_KIND');prefix=d['run_prefixes'][kind]+'_'+d['run_date']+'_'
     name=prefix+('%03d'%d['first_sequence'])if name is None else name
     need(type(name)is str and re.fullmatch(re.escape(prefix)+r'[0-9]{3}',name)is not None and int(name[-3:])>=d['first_sequence']>0,'OOF_EXACT_RUN_ID')
+    if kind=='meta':need(name==d['meta_run_id'],'OOF_EXACT_META_RUN_ID')
     return name
 
 
 def run_name(kind, sequence=1,fold_id='F1'):
-    d=read(design_for_fold(fold_id));need(kind in d['run_prefixes'],'OOF_FOLD_KIND')
+    d=_design_route(read(design_for_fold(fold_id)),fold_id);need(kind in d['run_prefixes'],'OOF_FOLD_KIND')
     need(type(sequence)is int and d['first_sequence']<=sequence<=999,'OOF_TYPED_SEQUENCE')
     return _run_id(d,kind,d['run_prefixes'][kind]+'_'+d['run_date']+'_'+('%03d'%sequence))
 
 
 def fold_for_run_id(name):
     need(type(name)is str,'OOF_TYPED_RUN_ID')
-    if name.startswith('NATIVE_TA_OOF_F2_'):return 'F2'
-    need(not re.match(r'NATIVE_TA_OOF_F[0-9]+_',name)or name.startswith('NATIVE_TA_OOF_F1_'),'OOF_QUALIFIED_FOLD_ONLY')
+    if name.startswith('NATIVE_TA_OOF_META_FIT_'):return None
+    found=re.match(r'NATIVE_TA_OOF_(F[0-9]+)_',name)
+    if found:
+        need(found.group(1)in('F1','F2','F3','F4'),'OOF_QUALIFIED_FOLD_ONLY');return found.group(1)
     return 'F1'
 
 
@@ -241,7 +301,7 @@ def design_for_run_id(name):
 
 
 def kind_for_run_id(name):
-    d=read(design_for_fold(fold_for_run_id(name)));need(type(name)is str,'OOF_TYPED_RUN_ID')
+    d=_design_route(read(design_for_run_id(name)),fold_for_run_id(name));need(type(name)is str,'OOF_TYPED_RUN_ID')
     matches=[k for k in d['run_prefixes'] if re.fullmatch(re.escape(d['run_prefixes'][k]+'_'+d['run_date']+'_')+r'[0-9]{3}',name)]
     need(len(matches)==1,'OOF_DECLARED_RUN_ID');_run_id(d,matches[0],name);return matches[0]
 
@@ -250,7 +310,7 @@ def _reject_completed_kind(kind, name,design_ref=None):
     design_ref=DESIGN if design_ref is None else design_ref
     policy=read(ref(o.POLICY));candidate=str(REPO/'configs/research'/(name+'.json'))
     for g in policy.values():
-        if type(g)is dict and g.get('kind')==kind and g.get('source_design')==design_ref and g.get('status')=='CLOSED_CONSUMED_COMPLETE':
+        if type(g)is dict and g.get('kind')==kind and g.get('source_design')==design_ref and g.get('status')=='CLOSED_CONSUMED_COMPLETE'and fold_for_run_id(Path(g['plan']['path']).stem)==fold_for_run_id(name):
             need(g.get('plan',{}).get('path')==candidate,'OOF_COMPLETED_KIND_REUSE_NOT_RETRAIN')
 
 
@@ -289,6 +349,8 @@ def _closed_parent(binding,allowed,qref,q):
             checked=data.metadata(b);m=checked['manifest_value'];need(m['fold_id']==f,'OOF_PREFIX_IDENTITY')
             required.extend([b,m['normalization'],m['prior'],m['input_binding_ref']])
             for pop in('fit','score'):required.extend([m[pop]['certificate'],m[pop]['arrays']])
+    elif kind in('meta','readout'):
+        required.extend(report[k]for k in(('training_manifest','calibration_model','meta_seal')if kind=='meta'else('profile_report','prediction_context')))
     else:
         for key in('initial_reference','initial_score','initial_logits','postfit_score','postfit_logits','OOF_score','OOF_logits'):
             if key in report:required.append(report[key])
@@ -301,7 +363,7 @@ def _closed_parent(binding,allowed,qref,q):
 
 
 def _ancestors(parent,kind,qref,q):
-    if kind=='data':need(parent is None,'OOF_DATA_NO_PARENT');return {},None
+    if kind in('data','meta'):need(parent is None,'OOF_DATA_NO_PARENT');return {},None
     need(type(parent)is dict and set(parent)=={'path','sha256'},'OOF_REQUIRED_PARENT')
     checked=_closed_parent(parent,PARENT_KINDS[kind],qref,q);ancestors=dict(checked['plan'].get('ancestors',{}));ancestors[checked['plan']['kind']]=parent
     return ancestors,checked
@@ -345,16 +407,132 @@ def _trajectory(p,q):
         'initial_reference':p.get('initial_reference'),'training_objective':'M5_side_mean','qualification_only':kind in('initial','warm','cold')})
 
 
+
+def historical_oof_producer(binding,fold_id,branch,procedure_ref):
+    """Original closed raw-OOF provenance only; never an NN initializer."""
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    raw=read(binding);plan=read(raw['plan']);kind='c2'if branch=='C'else'o2'
+    need(branch in('C','O')and plan['kind']==kind,'OOF_RAW_PRODUCER_BRANCH')
+    original_q=read(plan['source_qualification'])
+    closed=_closed_parent(binding,(kind,),plan['source_qualification'],original_q)
+    checked=_fold_metadata(plan['fold_manifest']);m=checked['manifest_value'];report=raw['report']
+    score=read(report['OOF_score']);receipt=_checkpoint_refs(report['last_checkpoint']);factory=read(report['initial_reference'])
+    n=m['fit']['geometry']['schedule']['batches_per_pass']
+    need(m['fold_id']==fold_id and plan['starting_cursor']==n and plan['ending_cursor']==2*n
+        and receipt['logical_cursor']==receipt['optimizer_updates']==2*n
+        and report['last_checkpoint']==report['checkpoint_receipts']['PASS2_COMPLETE.pt']
+        and report['OOF_logits']==score['logits']and score['fold_manifest']==plan['fold_manifest']
+        and score['population_role']=='SCORE'and score['initial']is False
+        and score['rows']==m['score']['rows']and score['truth_sha256']==m['score']['truth_sha256']
+        and score['issue_ns_sha256']==m['score']['issue_ns_sha256']and score['source_rows_sha256']==m['score']['source_rows_sha256']
+        and score['prior_contract_sha256']==checked['prior']['contract_sha256']
+        and score['model_contract_sha256']==plan['model_contract']['contract_sha256']
+        and factory['fit_manifest']==plan['fold_manifest']and factory['initial_score']==report['initial_score']
+        and factory['model_contract_sha256']==plan['model_contract']['contract_sha256'],'OOF_AUTHENTIC_RAW_ENDPOINT')
+    proc=read(procedure_ref)
+    need(plan['recipe']==proc['recipe']and plan['architecture']==proc['architecture']
+        and plan['metadata']['target_contract']==proc['target_contract'],'OOF_RAW_FIXED_PROCEDURE')
+    fitkeys=('lower_ns','upper_ns','rows','max_issue_ns','max_validity_ns','issue_ns_sha256','source_rows_sha256','all_TF_maturity_sha256')
+    scorekeys=('lower_ns','upper_ns','rows','issue_ns_sha256','source_rows_sha256','target_start_ns_sha256',
+        'side_mask_sha256','activity_mask_sha256','side_up_sha256','activity_sha256')
+    desc={'fold_id':fold_id,'branch':branch,'procedure':procedure_ref,
+        'fit':{k:m['fit'][k]for k in fitkeys},'score':{k:m['score'][k]for k in scorekeys},
+        'normalization':m['normalization'],'prior':m['prior'],'input_binding':m['input_binding_ref'],
+        'factory_INITIAL':report['initial_reference'],'checkpoint':receipt['checkpoint'],
+        'producer_plan':raw['plan'],'result':binding,'terminal':closed['refs']['terminal'],
+        'acceptance':closed['refs']['acceptance'],'physical_FINAL':closed['refs']['physical_FINAL'],
+        'source_qualification':plan['source_qualification'],'raw_archive':report['OOF_logits'],
+        'logit_sha256':score['output_sha256'],'meta_seal':plan.get('meta_seal')}
+    profile._producer(desc)
+    return {'descriptor':desc,'closed':closed,'fold_metadata':checked,'score':score}
+
+
+def canonical_meta_training_manifest():
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    d=read(GEN4_DESIGN);pairs=[]
+    need(d['meta_model_contract']==profile.model_contract()and set(d['meta_producers'])=={'F1','F2'},'OOF_EXACT_META_METHOD')
+    for fold in('F1','F2'):
+        capacity=read(d['meta_capacity_reviews'][fold])
+        need(capacity['both_branches_capacity_pass']is True,'OOF_META_REQUIRES_CAPACITY_'+fold)
+        need(set(d['meta_producers'][fold])=={'C','O'},'OOF_EXACT_PAIRED_META_PRODUCERS')
+        producers={branch:historical_oof_producer(d['meta_producers'][fold][branch],fold,branch,d['procedure'])for branch in('C','O')}
+        pairs.append(profile.make_pair(control=producers['C']['descriptor'],candidate=producers['O']['descriptor']))
+    return profile.make_training_manifest(procedure_ref=d['procedure'],pairs=pairs)
+
+
+def _metadata_inputs_for_producer(prefix,producer):
+    desc=producer['descriptor'];m=producer['fold_metadata']['manifest_value'];report=producer['closed']['result']['report']
+    values={k:v for k,v in producer['closed']['refs'].items()}
+    values.update(fold_manifest=producer['closed']['plan']['fold_manifest'],normalization=m['normalization'],prior=m['prior'],
+        input_binding=m['input_binding_ref'],factory_INITIAL=desc['factory_INITIAL'],checkpoint_receipt=report['last_checkpoint'],
+        OOF_score=report['OOF_score'],raw_archive=desc['raw_archive'],score_targets=m['score']['arrays'],
+        score_certificate=m['score']['certificate'],producer_source_qualification=desc['source_qualification'])
+    return {prefix+'_'+k:v for k,v in values.items()}
+
+
+def build_meta_metadata(plan,d,q):
+    manifest_ref=ref(E/'OOF_TRAINING_MANIFEST.json');manifest=read(manifest_ref)
+    need(manifest==canonical_meta_training_manifest(),'OOF_CANONICAL_META_TRAINING_MANIFEST')
+    # No feature cache, FIT arrays or PT input is admitted to this CPU route.
+    keep={k:v for k,v in plan['inputs'].items()if k in('source_scope','source_design','source_qualification','procedure','generation_previous_qualification')or k.startswith('fold_generation_before_')}
+    keep['training_manifest']=manifest_ref
+    for fold in('F1','F2'):
+        keep[fold+'_capacity_review']=d['meta_capacity_reviews'][fold]
+        for branch in('C','O'):
+            producer=historical_oof_producer(d['meta_producers'][fold][branch],fold,branch,d['procedure'])
+            keep.update(_metadata_inputs_for_producer(fold+'_'+branch,producer))
+    plan.update(inputs=keep,training_manifest=manifest_ref,meta_model_contract=d['meta_model_contract'],
+        calibration_fit_authorized=True)
+    return plan
+
+
+def _closed_meta(d,qref,q):
+    policy=read(ref(o.POLICY));gate=policy[d['meta_run_id'].lower()]
+    need(gate['kind']=='meta'and gate['status']=='CLOSED_CONSUMED_COMPLETE','OOF_META_COMPLETE_BEFORE_LATER_PRODUCER')
+    acceptance=read(gate['acceptance']);closed=_closed_parent(acceptance['result'],('meta',),qref,q)
+    plan=closed['plan'];report=closed['result']['report'];seal=read(report['meta_seal']);model=read(report['calibration_model'])
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    profile._parameters(model)
+    need(plan['run_id']==d['meta_run_id']and plan['training_manifest']==report['training_manifest']
+        and read(report['training_manifest'])==canonical_meta_training_manifest()
+        and seal['schema_version']=='gx1_native_ta_oof_meta_seal_v1'
+        and seal['training_manifest']==report['training_manifest']and seal['calibration_model']==report['calibration_model']
+        and seal['calibration_model_sha256']==model['model_sha256']and seal['source_plan']==closed['plan_ref']
+        and seal['parameter_count']==35 and model['fit']['status']=='CONVERGED_OOF_META_TRAIN_ONLY'
+        and seal['fit_fold_ids']==['F1','F2']and seal['later_fold_ids']==['F3','F4'],'OOF_AUTHENTIC_SEALED_META')
+    return closed
+
+
+def build_readout_metadata(plan,d,q,previous):
+    need(previous is not None and previous['plan']['kind']=='o2','OOF_READOUT_OWN_O2_PARENT')
+    fold=plan['fold_id'];need(fold in('F3','F4')and previous['plan']['fold_id']==fold,'OOF_READOUT_OWN_LATER_FOLD')
+    c2=previous['plan']['ancestors']['c2'];o2=previous['result_ref']
+    producers={b:historical_oof_producer(r,fold,b,d['procedure'])for b,r in(('C',c2),('O',o2))}
+    from gx1.models import native_chronological_oof_profile_v1 as profile
+    pair=profile.make_pair(control=producers['C']['descriptor'],candidate=producers['O']['descriptor'])
+    need(pair['control']['meta_seal']==pair['candidate']['meta_seal']==plan['meta_seal'],'OOF_READOUT_SAME_PREBOUND_META')
+    model=read(plan['inputs']['meta_model'])
+    context=profile.make_prediction_context(training_manifest_ref=plan['inputs']['meta_training_manifest'],
+        meta_seal_ref=plan['meta_seal'],calibration_model_sha256=model['model_sha256'],pair=pair)
+    keep={k:v for k,v in plan['inputs'].items()if k in('source_scope','source_design','source_qualification','procedure','generation_previous_qualification')
+        or k.startswith(('meta_','fold_generation_before_'))}
+    for branch,producer in producers.items():keep.update(_metadata_inputs_for_producer(fold+'_'+branch,producer))
+    plan.update(inputs=keep,prediction_pair=pair,prediction_context=context,
+        fold_manifest=producers['O']['closed']['plan']['fold_manifest'],fold_metadata=producers['O']['fold_metadata'])
+    return plan
+
+
 def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
     role(kind);d,q=source_qualification(source_qualification_ref);design_ref=q['source_design']
-    fold_id='F1'if design_ref==DESIGN else d['fold_id']
+    fold_id=fold_for_run_id(run_id)if design_ref==GEN4_DESIGN and run_id is not None else None if kind=='meta'else'F1'if design_ref==DESIGN else d['fold_id']
+    d=_design_route(d,fold_id)
     need(design_ref==design_for_fold(fold_id)and kind in d['run_prefixes'],'OOF_EXACT_FOLD_KIND_DESIGN')
     name=_run_id(d,kind,run_id);_reject_completed_kind(kind,name,design_ref)
-    if fold_id=='F2'and kind=='initial':need(parent==d['inputs']['data_result'],'OOF_F2_EXACT_REUSED_DATA_RESULT')
+    if fold_id in('F2','F3','F4')and kind=='initial':need(parent==d['inputs']['data_result'],'OOF_F2_EXACT_REUSED_DATA_RESULT')
     inputs=copy.deepcopy(d['inputs']);ancestors,previous=_ancestors(parent,kind,source_qualification_ref,q)
     inputs.update(source_scope=d['source_scope'],source_design=design_ref,source_qualification=source_qualification_ref)
-    if fold_id=='F2':
-        inputs['generation_previous_qualification']=F2_PREVIOUS_QUALIFICATION
+    if design_ref in(F2_DESIGN,GEN4_DESIGN):
+        inputs['generation_previous_qualification']=F2_PREVIOUS_QUALIFICATION if design_ref==F2_DESIGN else GEN4_PREVIOUS_QUALIFICATION
         for i,b in enumerate(d['before_source'].values()):inputs['fold_generation_before_'+str(i)]=b
     if 'allocator_generation_bridge'in q:
         inputs.update(generation_previous_qualification=OLD_SOURCE_QUALIFICATION,allocator_generation_capture=ALLOCATOR_SOURCE_CAPTURE)
@@ -367,8 +545,18 @@ def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
        'training_objective':'M5_side_mean','backbone_gradient_policy':None,'parent':parent,'ancestors':ancestors,
        'execution':execution(kind,fold_id),'starting_cursor':0,'ending_cursor':0,'batch_order':[],
        'TEST_read_allowed':False,'calibration_fit_authorized':False,'F2_auto_scaling':False}
-    if fold_id=='F2':p['fold_id']=fold_id
-    if previous is not None:
+    if design_ref in(F2_DESIGN,GEN4_DESIGN):p['fold_id']=fold_id
+    if design_ref==GEN4_DESIGN and kind=='meta':
+        p=build_meta_metadata(p,d,q)
+    elif design_ref==GEN4_DESIGN:
+        sealed=_closed_meta(d,source_qualification_ref,q)
+        p['meta_seal']=sealed['result']['report']['meta_seal']
+        inputs.update(meta_seal=p['meta_seal'],meta_model=sealed['result']['report']['calibration_model'],
+            meta_training_manifest=sealed['result']['report']['training_manifest'])
+        for key,b in sealed['refs'].items():inputs['meta_'+key]=b
+    if kind=='readout':
+        p=build_readout_metadata(p,d,q,previous)
+    elif previous is not None:
         for key,b in previous['refs'].items():inputs['parent_'+key]=b
         for key,b in ancestors.items():inputs['ancestor_'+key+'_result']=b
         if kind=='initial':fold_manifest=previous['result']['report']['folds'][fold_id]
@@ -407,6 +595,7 @@ def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
             p['trajectory']=copy.deepcopy(previous_plan['trajectory'])
             need(previous_plan['batch_order']==p['batch_order']and previous_plan['model_contract']==p['model_contract'],'OOF_IDENTICAL_RESTORED_FUNCTION')
         else:p['trajectory']=_trajectory(p,q)
+    inputs=p['inputs']
     for k,b in inputs.items():
         need(type(b)is dict and set(b)=={'path','sha256'},'OOF_TYPED_INPUT:'+k)
         f=Path(b['path']);need(f.is_absolute()and f.resolve()==f and f.is_file()and not f.is_symlink(),'OOF_CANONICAL_INPUT:'+k)
@@ -419,18 +608,18 @@ def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
 
 def gate_plan(binding,kind,admitted=False,fold_id='F1'):
     need(type(admitted)is bool,'OOF_TYPED_GATE');design_ref=design_for_fold(fold_id)
-    need(fold_id=='F1'or kind!='data','OOF_F2_DATA_ALREADY_MATERIALIZED');r=role(kind);fit=r in('technical_fit','scientific_fit')
+    need(kind in run_prefixes(fold_id),'OOF_EXACT_GATE_ROUTE');r=role(kind);fit=r in('technical_fit','scientific_fit')
     return {'status':'ADMITTED_EXACT_NATIVE_TA_OOF_PREFIX'if admitted else'PREPARED_CLOSED_NOT_ADMITTED',
         'kind':kind,'role':r,'plan':binding,'source_design':design_ref,'execution_authorized':admitted,
         'evaluation_authorized':admitted,'training_authorized':admitted and fit,'optimizer_authorized':admitted and fit,
         'main_fit_authorized':admitted and r=='scientific_fit','development_VAL_authorized':False,
         'normalization_fit_authorized':admitted and kind=='data','prior_fit_authorized':admitted and kind=='data',
-        'calibration_fit_authorized':False,'test_authorized':False,'spending_authorized':False,
+        'calibration_fit_authorized':admitted and kind=='meta','test_authorized':False,'spending_authorized':False,
         'remaining_invocations':int(admitted),'relaunch_allowed':False}
 
 
 def inspect(*,plan_path,plan_sha256,admitted=False):
-    need(type(admitted)is bool,'OOF_TYPED_INSPECTION');path=Path(plan_path);binding={'path':str(path),'sha256':plan_sha256};p=read(binding);kind=p['kind'];d=read(p['source_design']);fold_id=fold_for_run_id(p['run_id']);need(p['source_design']==design_for_fold(fold_id),'OOF_RUN_DESIGN_IDENTITY');name=_run_id(d,kind,p['run_id']);root=Path(p['output_root'])
+    need(type(admitted)is bool,'OOF_TYPED_INSPECTION');path=Path(plan_path);binding={'path':str(path),'sha256':plan_sha256};p=read(binding);kind=p['kind'];fold_id=fold_for_run_id(p['run_id']);d=_design_route(read(p['source_design']),fold_id);need(p['source_design']==design_for_fold(fold_id),'OOF_RUN_DESIGN_IDENTITY');name=_run_id(d,kind,p['run_id']);root=Path(p['output_root'])
     need(Path.cwd()==REPO and path==REPO/'configs/research'/(name+'.json')and path.resolve()==path and not path.is_symlink()
         and root==RUNS/name and not root.exists()and not root.is_symlink(),'OOF_FRESH_CANONICAL_PATHS')
     need(p==build_plan(p['metadata']['runtime'],p['source_qualification'],kind,run_id=name,parent=p['parent']),'OOF_CANONICAL_PLAN')
@@ -495,15 +684,17 @@ def run(plan_path,plan_sha256):
         for b in p['inputs'].values():need(ref(b['path'])==b,'OOF_BEFORE_INPUT_SHA')
         targets=[(calibration,'fit_model','calibration_fit')]
         if p['kind']!='data':targets.extend([(features,'fit_native_m5_feature_normalization','normalization_fit'),(objective,'fit_native_future_state_train_prior','prior_fit')])
-        if p['kind']in('data','initial'):
+        if p['kind']in('data','initial','meta','readout'):
             targets.extend([(torch.optim.AdamW,'step','optimizer_step'),(torch.optim.Optimizer,'step','optimizer_step'),
                 (torch.Tensor,'backward','backward'),(torch.autograd,'backward','backward'),(torch.autograd,'grad','autograd')])
-        if p['kind']=='data':targets.extend([(torch.cuda,'init','CUDA'),(torch.cuda,'_lazy_init','CUDA'),(torch.nn.Module,'__init__','model'),(torch.optim.Optimizer,'__init__','optimizer'),(torch,'load','PT')])
+        if p['kind']in('data','meta','readout'):targets.extend([(torch.cuda,'init','CUDA'),(torch.cuda,'_lazy_init','CUDA'),(torch.nn.Module,'__init__','model'),(torch.optim.Optimizer,'__init__','optimizer'),(torch,'load','PT')])
         with ExitStack()as stack:
             for owner,name,label in targets:stack.enter_context(patch.object(owner,name,deny(label)))
             if p['kind']=='data':
                 from gx1.audit import native_future_state_oof_prefix_data_v1 as data
                 report=data.materialize(p,root,counts)
+            elif p['kind']=='meta':report=_runtime().run_meta(p,binding,root,counts)
+            elif p['kind']=='readout':report=_runtime().run_readout(p,binding,root,counts)
             else:report=_runtime().run_nn(p,binding,root,seen['live_runtime'],counts)
         need(counts==p['limits']and all(type(v)is int for v in counts.values())and not forbidden,'OOF_EXACT_COMPLETE_COUNTS')
         need(core.common.firewall_state()['denied_attempts']==0,'OOF_ZERO_FIREWALL')

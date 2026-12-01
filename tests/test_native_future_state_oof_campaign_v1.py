@@ -17,7 +17,7 @@ def publish(path,value):
 def configure(tmp_path,monkeypatch,kind='data',admitted=False):
     repo=tmp_path/'repo';repo.mkdir(parents=True);runs=tmp_path/'RUNS';runs.mkdir();prep=tmp_path/'PREP';prep.mkdir()
     monkeypatch.setattr(q,'REPO',repo);monkeypatch.setattr(q,'RUNS',runs);monkeypatch.setattr(q,'E',prep);monkeypatch.chdir(repo)
-    prefixes={k:'NATIVE_TEST_OOF_'+k.upper()for k in q.KINDS}
+    prefixes={k:'NATIVE_TEST_OOF_'+k.upper()for k in q.F1_KINDS}
     meta=publish(prep/'META.json',{'synthetic':True});payload=publish(prep/'SOURCE.npz',b'synthetic-unread')
     inputs={k:meta for k in('OOF_plan','OOF_count_helper','OOF_draft','dataset','native_manifest','procedure','source_snapshot')}
     inputs.update(feature_archive=payload,target_arrays=payload)
@@ -66,7 +66,7 @@ def rewrite(path,value):
     Path(path).write_text(json.dumps(value,indent=2,sort_keys=True)+'\n')
 
 
-@pytest.mark.parametrize('kind',q.KINDS)
+@pytest.mark.parametrize('kind',q.F1_KINDS)
 @pytest.mark.parametrize('admitted',[False,True])
 def test_all_eight_roles_and_distinct_path_snapshot_inspect(tmp_path,monkeypatch,kind,admitted):
     x=configure(tmp_path,monkeypatch,kind,admitted)
@@ -79,7 +79,7 @@ def test_all_eight_roles_and_distinct_path_snapshot_inspect(tmp_path,monkeypatch
         assert x.policy[x.p['stage']]['actual_metadata_proof']in x.backups[0]
 
 
-@pytest.mark.parametrize('kind',q.KINDS)
+@pytest.mark.parametrize('kind',q.F1_KINDS)
 def test_exact_flags_and_typed_one_use_gate(kind):
     for admitted in(False,True):
         flags=q.global_flags(kind,admitted);fit=admitted and kind not in('data','initial')
@@ -116,7 +116,7 @@ def test_inspect_rejects_concrete_metadata_mutations(tmp_path,monkeypatch,fault)
 
 def test_names_reject_zero_sequence_and_undeclared_route(tmp_path,monkeypatch):
     x=configure(tmp_path,monkeypatch)
-    for kind in q.KINDS:
+    for kind in q.F1_KINDS:
         assert q.kind_for_run_id(q.run_name(kind,2))==kind
     for value in(0,True,1000):
         with pytest.raises(ValueError):q.run_name('data',value)
@@ -287,7 +287,7 @@ def test_actual_f2_run_names_and_only_qualified_fold_dispatch():
         assert q.fold_for_run_id(name)=='F2'and q.kind_for_run_id(name)==kind
         assert q.design_for_run_id(name)==q.F2_DESIGN
         assert q.gate_plan({'path':'/synthetic/p.json','sha256':'a'*64},kind,fold_id='F2')['source_design']==q.F2_DESIGN
-    for fold in('F3','F4','F0'):
+    for fold in('F0','F5'):
         with pytest.raises(ValueError):q.design_for_fold(fold)
         with pytest.raises(ValueError):q.kind_for_run_id('NATIVE_TA_OOF_'+fold+'_INITIAL_20261201_001')
     with pytest.raises(ValueError):q.run_name('data',fold_id='F2')
@@ -299,6 +299,9 @@ def test_actual_f2_initial_builder_reads_bound_metadata_without_payloads(tmp_pat
     import torch
     from gx1.audit import native_future_state_oof_prefix_data_v1 as data
     d=q.read(q.F2_DESIGN);old=q.read(q.F2_PREVIOUS_QUALIFICATION)
+    # Isolate the metadata-builder fixture from later real completed F2 jobs.
+    # The dedicated completed-kind tests retain the real production gate.
+    monkeypatch.setattr(q,'_reject_completed_kind',lambda *args:None)
     data_result=d['inputs']['data_result'];fold=q.read(data_result)['report']['folds']['F2']
     genuine=data.metadata(fold)
     def forbidden(*args,**kwargs):raise AssertionError('F2_METADATA_DECODED_PAYLOAD_OR_MODEL')
@@ -361,3 +364,134 @@ def test_actual_f2_generation_bridge_accepts_only_seven_declared_deltas(monkeypa
         assert bridge['unchanged_owner_count']==194 and len(bridge['changed_owners'])==7
         assert bridge['previous_source_qualification']==q.F2_PREVIOUS_QUALIFICATION
         assert bridge['source_design']==q.F2_DESIGN
+
+
+def test_actual_gen4_run_names_and_typed_cpu_authority():
+    d=q.read(q.GEN4_DESIGN)
+    assert q.design_for_fold(None)==q.design_for_fold('F3')==q.design_for_fold('F4')==q.GEN4_DESIGN
+    assert q.run_name('meta',fold_id=None)==d['meta_run_id']
+    assert q.kind_for_run_id(d['meta_run_id'])=='meta'and q.fold_for_run_id(d['meta_run_id'])is None
+    assert q.role('meta')=='calibration_fit'and q.role('readout')=='evaluation'
+    for fold in('F3','F4'):
+        assert q.run_prefixes(fold)==d['run_prefixes_by_fold'][fold]
+        for kind in q.run_prefixes(fold):
+            name=q.run_name(kind,fold_id=fold)
+            assert q.fold_for_run_id(name)==fold and q.kind_for_run_id(name)==kind
+            assert q.design_for_run_id(name)==q.GEN4_DESIGN
+    for kind,fold in(('meta','F3'),('data','F3'),('readout','F2'),('initial',None)):
+        with pytest.raises(ValueError):q.execution(kind,fold)
+    with pytest.raises(ValueError):q.run_name('meta',2,fold_id=None)
+    for kind,fold in(('meta',None),('readout','F3'),('readout','F4')):
+        for admitted in(False,True):
+            assert all(v is False for v in q.global_flags(kind,admitted).values())
+            gate=q.gate_plan({'path':'/synthetic/PLAN.json','sha256':'a'*64},kind,admitted,fold)
+            assert gate['calibration_fit_authorized']is(admitted and kind=='meta')
+            assert gate['evaluation_authorized']is admitted
+            assert gate['training_authorized']is gate['optimizer_authorized']is gate['main_fit_authorized']is False
+
+
+@pytest.mark.parametrize('kind',['initial','warm','cold','c1','c2','o1','o2'])
+def test_gen4_nn_parent_does_not_accept_old_f1_f2_weights(kind):
+    for design,qualifier in((q.DESIGN,q.F2_PREVIOUS_QUALIFICATION),(q.F2_DESIGN,q.GEN4_PREVIOUS_QUALIFICATION)):
+        original=q.read(qualifier)
+        parent={'kind':kind,'source_design':design,'source_qualification':qualifier,'source_owners':original['source_owners']}
+        qualified={'source_design':q.GEN4_DESIGN,'source_owners':original['source_owners']}
+        with pytest.raises(ValueError,match='ONLY_ORIGINAL_DATA_REUSE'):
+            q.parent_source_compatible(parent,{'path':'/synthetic/Q004.json','sha256':'c'*64},qualified)
+
+
+def test_completed_kind_is_scoped_to_own_fold(tmp_path,monkeypatch):
+    x=configure(tmp_path,monkeypatch)
+    design={'path':'/synthetic/GEN4.json','sha256':'a'*64}
+    name='NATIVE_TA_OOF_F3_INITIAL_20261201_001'
+    x.policy['native_f3']={'kind':'initial','source_design':design,'status':'CLOSED_CONSUMED_COMPLETE',
+        'plan':{'path':str(x.repo/'configs/research'/(name+'.json')),'sha256':'b'*64}}
+    rewrite(x.policy_path,x.policy)
+    q._reject_completed_kind('initial','NATIVE_TA_OOF_F4_INITIAL_20261201_001',design)
+    with pytest.raises(ValueError,match='COMPLETED_KIND'):
+        q._reject_completed_kind('initial','NATIVE_TA_OOF_F3_INITIAL_20261201_002',design)
+
+
+@pytest.mark.parametrize('fault',[None,'extra','another','missing','before'])
+def test_gen4_generation_has_only_exact_declared_seven_deltas(monkeypatch,fault):
+    previous=q.read(q.GEN4_PREVIOUS_QUALIFICATION)
+    owners={n:q.ref(q.REPO/n)['sha256']for n in previous['source_owners']}
+    before=q.read(q.GEN4_DESIGN)['before_source']
+    if fault=='extra':owners['unqualified_extra.py']='0'*64
+    if fault=='another':owners[next(n for n in owners if n not in before)]='0'*64
+    if fault=='missing':
+        n=next(iter(before));owners[n]=previous['source_owners'][n]
+    if fault=='before':
+        read=q.read;changed=copy.deepcopy(read(q.GEN4_DESIGN));n=next(iter(before))
+        changed['before_source'][n]['sha256']='0'*64
+        monkeypatch.setattr(q,'read',lambda binding:changed if binding==q.GEN4_DESIGN else read(binding))
+    if fault:
+        with pytest.raises(ValueError,match='OOF_GEN4_'):q.gen4_generation_bridge(owners)
+    else:
+        bridge=q.gen4_generation_bridge(owners)
+        assert bridge['unchanged_owner_count']==194 and len(bridge['changed_owners'])==7
+
+
+def test_actual_meta_manifest_builder_only_reads_metadata(monkeypatch):
+    import torch
+    def forbidden(*a,**kw):raise AssertionError('META_METADATA_READ_PAYLOAD_OR_MODEL')
+    monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(torch,'load',forbidden)
+    monkeypatch.setattr(torch.nn.Module,'__init__',forbidden);monkeypatch.setattr(torch.cuda,'_lazy_init',forbidden)
+    result=q.canonical_meta_training_manifest()
+    assert result['fit_fold_ids']==['F1','F2']and result['fit_rows']==70881+70684
+    assert [p['fold_id']for p in result['pairs']]==['F1','F2']
+    assert all(p[b]['meta_seal']is None for p in result['pairs']for b in('control','candidate'))
+    assert len({p[b]['raw_archive']['path']for p in result['pairs']for b in('control','candidate')})==4
+
+
+def test_later_fold_build_cannot_skip_closed_meta(monkeypatch):
+    d=q.read(q.GEN4_DESIGN)
+    empty={'current_work':{},**q.global_flags('meta',False)}
+    read=q.read
+    monkeypatch.setattr(q,'read',lambda binding:empty if binding['path']==str(q.o.POLICY)else read(binding))
+    with pytest.raises((KeyError,ValueError)):q._closed_meta(d,{'path':'/synthetic/Q004.json','sha256':'a'*64},{'source_design':q.GEN4_DESIGN})
+
+
+def test_actual_meta_plan_builder_uses_sealed_manifest_without_payloads(tmp_path,monkeypatch):
+    import torch
+    d=q.read(q.GEN4_DESIGN);original=q.read(q.GEN4_PREVIOUS_QUALIFICATION)
+    qualifier=publish(tmp_path/'SYNTHETIC_Q004.json',{'synthetic_qualification_only':True})
+    monkeypatch.setattr(q,'source_qualification',lambda binding:(d,{'source_design':q.GEN4_DESIGN,'source_owners':original['source_owners']}))
+    def forbidden(*a,**kw):raise AssertionError('META_BUILDER_DECODED_PAYLOAD_OR_MODEL')
+    monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(torch,'load',forbidden)
+    monkeypatch.setattr(torch.nn.Module,'__init__',forbidden);monkeypatch.setattr(torch.cuda,'_lazy_init',forbidden)
+    runtime={'source_commit':'a'*40,'library_versions':{},'gpu':{}}
+    p=q.build_plan(runtime,qualifier,'meta',run_id=d['meta_run_id'])
+    assert p['fold_id']is None and p['role']=='calibration_fit'and p['calibration_fit_authorized']is True
+    assert q.read(p['training_manifest'])==q.canonical_meta_training_manifest()
+    assert p['training_manifest']==q.ref(q.E/'OOF_TRAINING_MANIFEST.json')
+    assert p['limits']['calibration_fits']==1 and p['limits']['fitted_parameters']==35
+    assert p['limits']['raw_OOF_archive_loads']==4 and p['limits']['target_archive_loads']==2
+    assert p['limits']['model_constructions']==p['limits']['model_forwards']==p['limits']['optimizer_steps']==0
+    assert all(Path(b['path']).suffix!='.pt'for b in p['inputs'].values())
+    assert all('feature_archive'not in k for k in p['inputs'])
+    assert not Path(p['output_root']).exists()
+
+
+@pytest.mark.parametrize('fold,forwards,rows',[('F3',829,212144),('F4',1107,283352)])
+def test_actual_later_initial_builder_binds_meta_before_execution(tmp_path,monkeypatch,fold,forwards,rows):
+    import torch
+    d=q.read(q.GEN4_DESIGN);old=q.read(q.GEN4_PREVIOUS_QUALIFICATION)
+    qualifier=publish(tmp_path/'SYNTHETIC_Q004.json',{'synthetic_qualification_only':True})
+    seed=publish(tmp_path/'SYNTHETIC_META.json',{'synthetic_meta_only':True})
+    manifest=q.read(d['inputs']['data_result'])['report']['folds'][fold]
+    monkeypatch.setattr(q,'source_qualification',lambda binding:(d,{'source_design':q.GEN4_DESIGN,'source_owners':old['source_owners']}))
+    monkeypatch.setattr(q,'_ancestors',lambda *a:({'data':d['inputs']['data_result']},
+        {'refs':{},'result':{'report':{'folds':{fold:manifest}}}}))
+    monkeypatch.setattr(q,'_closed_meta',lambda *a:{'result':{'report':{'meta_seal':seed,'calibration_model':seed,
+        'training_manifest':q.ref(q.E/'OOF_TRAINING_MANIFEST.json')}},'refs':{'result':seed,'terminal':seed,'acceptance':seed,'physical_FINAL':seed}})
+    def forbidden(*a,**kw):raise AssertionError('LATER_INITIAL_BUILDER_READ_PAYLOAD_OR_MODEL')
+    monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(torch,'load',forbidden)
+    monkeypatch.setattr(torch.nn.Module,'__init__',forbidden);monkeypatch.setattr(torch.cuda,'_lazy_init',forbidden)
+    runtime={'source_commit':'a'*40,'library_versions':{},'gpu':{}}
+    name=q.run_name('initial',fold_id=fold)
+    p=q.build_plan(runtime,qualifier,'initial',run_id=name,parent=d['inputs']['data_result'])
+    assert p['fold_id']==fold and p['meta_seal']==p['inputs']['meta_seal']==seed
+    assert p['fold_metadata']['manifest_value']['fit']['rows']==rows and p['limits']['model_forwards']==forwards
+    assert p['limits']['optimizer_steps']==p['limits']['normalization_fits']==p['limits']['prior_fits']==0
+    assert not Path(p['output_root']).exists()

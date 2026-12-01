@@ -577,13 +577,22 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
     campaign = re.fullmatch(r'native_v3_m5_technical_only_campaign_(epoch|resume)_[0-9]{8}_[0-9]{3}', stage)
     if campaign:
         stages[stage] = ('COMPLETE_CURRENT_TA_CAMPAIGN_SEGMENT', 'campaign')
-    oof = re.fullmatch(r'native_ta_oof_(prefix_data|f[12]_(?:initial|warm|cold|c_pass[12]|o_pass[12]))_20261201_(?!000)[0-9]{3}', stage)
+    oof = re.fullmatch(r'native_ta_oof_(prefix_data|meta_fit|f[12]_(?:initial|warm|cold|c_pass[12]|o_pass[12])|f[34]_(?:initial|warm|cold|c_pass[12]|o_pass[12]|readout))_20261201_(?!000)[0-9]{3}', stage)
     if oof:
         token = oof.group(1)
-        oof_fold = 'F1' if token == 'prefix_data' else token[:2].upper()
-        kind = {'prefix_data':'data', 'initial':'initial', 'warm':'warm', 'cold':'cold',
-            'c_pass1':'c1', 'c_pass2':'c2', 'o_pass1':'o1', 'o_pass2':'o2'}[token if token == 'prefix_data' else token[3:]]
-        role = 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
+        if token == 'meta_fit':
+            if stage != 'native_ta_oof_meta_fit_20261201_001':
+                return None
+            oof_fold, kind = None, 'meta'
+        elif token == 'prefix_data':
+            oof_fold, kind = 'F1', 'data'
+        else:
+            oof_fold = token[:2].upper()
+            kind = {'initial':'initial', 'warm':'warm', 'cold':'cold', 'readout':'readout',
+                'c_pass1':'c1', 'c_pass2':'c2', 'o_pass1':'o1', 'o_pass2':'o2'}[token[3:]]
+        role = {'data':'producer', 'initial':'evaluation', 'warm':'technical_fit', 'cold':'technical_fit',
+            'c1':'scientific_fit', 'c2':'scientific_fit', 'o1':'scientific_fit', 'o2':'scientific_fit',
+            'meta':'calibration_fit', 'readout':'evaluation'}[kind]
         stages[stage] = ('COMPLETE_NATIVE_TA_OOF_PREFIX', 'oof')
     if stage not in stages or root.name != stage.upper() or Path(binding['path']).name != 'TERMINAL.json':
         return None
@@ -608,17 +617,20 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
             raise ValueError('CURRENT_TECHNICAL_CAMPAIGN_ACCEPTANCE')
     if oof:
         execution = claim.get('execution', {})
-        design_key = {'F1':'F1_source_design', 'F2':'source_design'}[oof_fold]
+        design_key = {'F1':'F1_source_design', 'F2':'F2_source_design',
+            'F3':'source_design', 'F4':'source_design', None:'source_design'}[oof_fold]
         design = policy.get('current_work', {}).get('oof_prefix_work', {}).get(design_key)
-        _technical_preparation_json(design, 'oof_' + oof_fold + '_design')
+        _technical_preparation_json(design, 'oof_' + ('META' if oof_fold is None else oof_fold) + '_design')
         if (plan.get('schema_version') != 'gx1_native_ta_oof_campaign_plan_v1'
-                or (oof_fold == 'F2' and plan.get('fold_id') != 'F2')
+                or ('fold_id' in plan and plan['fold_id'] != oof_fold)
+                or (oof_fold != 'F1' and 'fold_id' not in plan)
                 or plan.get('source_design') != design or gate.get('source_design') != design
                 or any(obj.get('kind') != kind for obj in (plan, gate, result, witness, execution))
                 or any(obj.get('role') != role for obj in (plan, gate, execution))
                 or execution.get('plan') != terminal.get('plan') or execution.get('output_root') != str(root)
                 or execution.get('preflight') is not False or plan.get('TEST_read_allowed') is not False
-                or plan.get('calibration_fit_authorized') is not False or result.get('forbidden_attempts') != {}
+                or plan.get('calibration_fit_authorized') is not (kind == 'meta')
+                or gate.get('calibration_fit_authorized') is not False or result.get('forbidden_attempts') != {}
                 or witness.get('exact_operation_counts') is not True or witness.get('all6_global_flags_false') is not True):
             raise ValueError('CURRENT_TECHNICAL_OOF_ACCEPTANCE')
     expected_plan = str(Path(policy['canonical_source_repo']) / 'configs/research' / (stage.upper() + '.json'))
