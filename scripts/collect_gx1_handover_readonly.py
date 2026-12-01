@@ -577,6 +577,12 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
     campaign = re.fullmatch(r'native_v3_m5_technical_only_campaign_(epoch|resume)_[0-9]{8}_[0-9]{3}', stage)
     if campaign:
         stages[stage] = ('COMPLETE_CURRENT_TA_CAMPAIGN_SEGMENT', 'campaign')
+    oof = re.fullmatch(r'native_ta_oof_(prefix_data|f1_initial|f1_warm|f1_cold|f1_c_pass1|f1_c_pass2|f1_o_pass1|f1_o_pass2)_20261201_(?!000)[0-9]{3}', stage)
+    if oof:
+        kind = {'prefix_data':'data', 'f1_initial':'initial', 'f1_warm':'warm', 'f1_cold':'cold',
+            'f1_c_pass1':'c1', 'f1_c_pass2':'c2', 'f1_o_pass1':'o1', 'f1_o_pass2':'o2'}[oof.group(1)]
+        role = 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
+        stages[stage] = ('COMPLETE_NATIVE_TA_OOF_PREFIX', 'oof')
     if stage not in stages or root.name != stage.upper() or Path(binding['path']).name != 'TERMINAL.json':
         return None
     completed_status,lane = stages[stage]
@@ -586,24 +592,37 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
     plan = _technical_preparation_json(terminal.get('plan'), 'cold_plan')
     claim = _technical_preparation_json(claim_ref, 'cold_claim')
     witness = gate
-    if campaign:
+    if campaign or oof:
         witness = _technical_preparation_json(gate.get('acceptance'), 'campaign_acceptance')
         hardware = witness.get('hardware', {})
         if (witness.get('status') != 'PASS' or witness.get('plan') != terminal.get('plan')
                 or witness.get('claim') != claim_ref or hardware.get('accepted') is not True
                 or hardware.get('stop_or_fatal') is not False or type(hardware.get('child_exit_code')) is not int
                 or hardware['child_exit_code'] != 0 or gate.get('development_VAL_authorized') is not False
-                or plan.get('schema_version') != 'gx1_native_m5_technical_only_campaign_plan_v1'
-                or plan.get('input_scope') != 'native_XAU_technical_only' or plan.get('qualification_only') is not False
-                or any(value != campaign.group(1) for value in (plan.get('role'), claim.get('role'), gate.get('role')))
+                or (campaign and (plan.get('schema_version') != 'gx1_native_m5_technical_only_campaign_plan_v1'
+                    or plan.get('input_scope') != 'native_XAU_technical_only' or plan.get('qualification_only') is not False
+                    or any(value != campaign.group(1) for value in (plan.get('role'), claim.get('role'), gate.get('role')))))
                 or type(result.get('firewall_denied_attempts')) is not int or result['firewall_denied_attempts'] != 0):
             raise ValueError('CURRENT_TECHNICAL_CAMPAIGN_ACCEPTANCE')
+    if oof:
+        execution = claim.get('execution', {})
+        design = policy.get('current_work', {}).get('oof_prefix_work', {}).get('source_design')
+        if (plan.get('schema_version') != 'gx1_native_ta_oof_campaign_plan_v1'
+                or not isinstance(design, dict) or set(design) != {'path', 'sha256'}
+                or plan.get('source_design') != design or gate.get('source_design') != design
+                or any(obj.get('kind') != kind for obj in (plan, gate, result, witness, execution))
+                or any(obj.get('role') != role for obj in (plan, gate, execution))
+                or execution.get('plan') != terminal.get('plan') or execution.get('output_root') != str(root)
+                or execution.get('preflight') is not False or plan.get('TEST_read_allowed') is not False
+                or plan.get('calibration_fit_authorized') is not False or result.get('forbidden_attempts') != {}
+                or witness.get('exact_operation_counts') is not True or witness.get('all6_global_flags_false') is not True):
+            raise ValueError('CURRENT_TECHNICAL_OOF_ACCEPTANCE')
     expected_plan = str(Path(policy['canonical_source_repo']) / 'configs/research' / (stage.upper() + '.json'))
     if (gate.get('status') != 'CLOSED_CONSUMED_COMPLETE' or witness.get('terminal') != binding
             or witness.get('result') != result_ref or gate.get('plan') != terminal.get('plan')
             or terminal.get('plan', {}).get('path') != expected_plan
             or plan.get('run_id') != stage.upper() or plan.get('stage') != stage
-            or plan.get('lane') != lane or plan.get('output_root') != str(root)
+            or (not oof and plan.get('lane') != lane) or plan.get('output_root') != str(root)
             or result_ref['path'] != str(root / 'RESULT.json') or claim_ref['path'] != str(root / 'CLAIM.json')
             or type(gate.get('remaining_invocations')) is not int or gate['remaining_invocations'] != 0
             or any(gate.get(k) is not False for k in ('execution_authorized', 'training_authorized',
@@ -613,7 +632,7 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
             or terminal['remaining_invocations'] != 0 or terminal.get('relaunch_allowed') is not False
             or result.get('status') != completed_status or result.get('error') is not None
             or result.get('plan') != terminal['plan'] or result.get('claim') != claim_ref
-            or claim.get('run_id') != stage.upper() or claim.get('plan') != terminal['plan']
+            or (not oof and claim.get('run_id') != stage.upper()) or claim.get('plan') != terminal['plan']
             or type(claim.get('remaining_invocations')) is not int or claim['remaining_invocations'] != 0
             or claim.get('relaunch_allowed') is not False
             or set(result.get('bookends', {})) != {'HEAD', 'boots', 'inputs', 'plan', 'policy', 'sources'}
@@ -622,8 +641,8 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
         raise ValueError('CURRENT_TECHNICAL_COLD_RESULT_WITNESS')
     return {'scope': stage, 'result': result_ref, 'claim': claim_ref,
         'source_unchanged': True, 'test_data_used': False, 'run_authority': False,
-        'source_witness': 'Exact closed technical RESULT.bookends.sources with all six bookends true',
-        'test_witness': 'Exact closed technical RESULT.test_data_used', 'original_terminal_unchanged': True}
+        'source_witness': 'Exact closed '+('OOF' if oof else 'technical')+' RESULT.bookends.sources with all six bookends true',
+        'test_witness': 'Exact closed '+('OOF' if oof else 'technical')+' RESULT.test_data_used', 'original_terminal_unchanged': True}
 
 
 def _prepared_technical_main_observation(repo, gate, ready, main_root):

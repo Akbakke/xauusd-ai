@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-01T14:52:54.179375+00:00",
+  "observed_utc": "2026-12-01T15:51:32.377726+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "ROOT review closed F1. F2-F4 and35parameter OOF meta-fit are not admitted by this closeout; require own next exact scoped plans.",
+  "next_action": "Prepare narrowly scoped F2 fold/run/guard execution support using existing mature F2 inputs, focused tests and fresh source qualification. Then own INITIAL/restore/preflight/SOURCE and exact admission; no launch from this handover. After genuine F1+F2 outputs, seal OOF2022-23 meta-fit before F3/F4 reporting.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "All4ownprefixes/norms/priors COMPLETE physicalFINAL, 8targetsprojected. ActualF1factoryINITIALprepared70579rows; noNNtrainingyet.",
+    "current_activity": "All4 own mature prefix datasets/statistics materialized. Genuine F1 C/O each2passes COMPLETE:2944updates, ownINITIAL/warm/cold/full10 and independent reviews PASS. F2-F4 execution routes and OOF meta-fit are not implemented/admitted.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7402,11 +7402,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "LATEST_COMPLETE_EPOCH5_AND_CAMPAIGN_EARLY_STOP",
+    "latest_terminal_role": "LATEST_GENUINE_F1_O_PASS2_COMPLETE_ALL_OOF_GATES_CLOSED",
     "runtime_root": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012",
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012/TERMINAL.json",
-      "sha256": "830b5229ae8048eadb0d9452d2037a0688cc62af64e291555873b34090590ee0"
+      "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_F1_O_PASS2_20261201_001/TERMINAL.json",
+      "sha256": "36742a9c1c2d4467d649907e6bc2a1a24f66f1fcefddbe8e8dd92b83604d2b2f"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": true,
@@ -7426,7 +7426,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": null,
+    "current_blocker": "Next F2-F4 execution needs qualified fold/run/parent/guard support; current source dispatch/caps remain F1-only.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Pushqualifiedsource,actual7trapDATAbuilderproof,canonicalpreflight/SOURCE/admit/materialize4prefixes. ThenownfullF1INITIAL/warm/cold andonlygenuinetwo-branch/two-passF1pilotafterallgatespass; noautomaticF2scale.",
+    "next_action": "Prepare narrowly scoped F2 fold/run/guard execution support using existing mature F2 inputs, focused tests and fresh source qualification. Then own INITIAL/restore/preflight/SOURCE and exact admission; no launch from this handover. After genuine F1+F2 outputs, seal OOF2022-23 meta-fit before F3/F4 reporting.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -24593,7 +24593,7 @@
       "sha256": "ab1a21e50ee7f1a403c0c910295ab608aada0775c2a7173618cf8d69599f5a76"
     },
     "current_native_launch_authorized": false,
-    "current_training_scope": "All354550storedTRAINrows2021–2025 per epoch, B96/3694updates; whole34934developmentVALJan–Jun2026/B256/137forwards; TESTsealed. Samecampaign002 max30/earlystop3.",
+    "current_training_scope": "No active training. Completed F1 only:70579mature FIT2021 rows/pass,736updates/pass,2passes per fresh C/O branch; each scores70881issues2022. F2-F4 inputs exist, no fits/admission. TESTsealed.",
     "latest_reference_TRAIN_fit_diagnosis": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_M5_GC_SIX_QUARTER_SAVED_TRAIN_SCORING_20261023_212/DECISION.json",
       "sha256": "38f0bea856432fcc70d758209959a1cc04516b68f29426a8541b91095fb28948"
@@ -25015,7 +25015,7 @@
       "unsaved_updates": 25,
       "FINAL_verified": true
     },
-    "current_native_launch_scope": "NO_ACTIVE_LAUNCH_CAMPAIGN_TERMINAL",
+    "current_native_launch_scope": "NO_ACTIVE_LAUNCH_F1_COMPLETE_F2_F4_NOT_ADMITTED",
     "current_host_interruption": {
       "path": "/home/andre2/GX1_RUNS/DIRECTION_FAMILY_ADDED_VALUE_20261030_01a18c19/FIT_CHART_GEOMETRY_001/CONNECTION_LOSS_OBSERVATION_001.json",
       "sha256": "b399a59dc7af1e8b0af84c8c135d5b4efe96ac3eaa74aa4f7fb54ee8a3ce9882"
@@ -28199,7 +28199,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "CAMPAIGN_COMPLETE_EARLY_STOP_5EPOCHS_NO_ACTIVE_TRAINING",
+    "status": "COMPLETE_F1_PILOT_NO_F2_F4_ADMISSION",
     "observed_utc": "2026-11-30T19:58:00.751574+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -28823,8 +28823,8 @@
       "current_technical_epoch_time_still_extrapolated": true
     },
     "current_execution_plan": {
-      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_012.json",
-      "sha256": "a04968314682e070bf379910927379b92a3e667b87e5dcae34e99773f8d47d35"
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_TA_OOF_F1_O_PASS2_20261201_001.json",
+      "sha256": "d105e31a9fa572e7af9fb3de3ce5d050d8bfb5ef1ddf2196f946f4f2292ffb9b"
     },
     "latest_recovery_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_MAIN_RECOVERY_QUALIFICATION_20261129_001/QUALIFICATION_ACCEPTANCE.json",
@@ -29193,6 +29193,38 @@
           "sha256": "b0c1ba8128a182ebee15dfa59975bc924ed057a2140dca337dc448858cf65360"
         },
         "directory": "/Users/andrekildalbakke/GX1_BACKUP/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/F1_FINAL_REVIEW_001"
+      }
+    },
+    "handover_ready": {
+      "document": "CURRENT_HANDOVER.md",
+      "verified_at_utc": "2026-12-01T15:51:32.377726+00:00",
+      "state": "READY_FOR_NEXT_AGENT_NO_TRAINING_ADMISSION",
+      "active_state_owner": "current_work.oof_prefix_work",
+      "known_git_state": "8untracked immutable/private generated OOF plans; preserve exactpaths, never push or delete to clean status",
+      "reader_validation": {
+        "executed_latest_passed": 41,
+        "unchanged_legacy_passed_reused": 21,
+        "receipts": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/HANDOVER_OOF_READER_TESTS_002.xml",
+            "sha256": "03c138256844c2834e784a1cfbae314a263662802f50816ea68872991012a933"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/HANDOVER_OOF_READER_TESTS_002.log",
+            "sha256": "e03f1737bed75b5d888d637f7b34678795bd781d452ec2026d6883af1b1d68dc"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/HANDOVER_OOF_READER_TESTS_002_EXIT.json",
+            "sha256": "ff70b5ce4d84db195635e6f1145c5767f3ae597f37bd5e108fb88f75fb8e9309"
+          }
+        ],
+        "legacy_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/HANDOVER_OOF_READER_TESTS_001.xml",
+          "sha256": "9495fb2331b37c82b52b84709d0019a36e47fbd63ee2a78b0804a812436f16de"
+        },
+        "original_failed_fixture_receipt_preserved": true,
+        "NN_source201_unchanged": true,
+        "observation_only_no_launch_authority": true
       }
     }
   },

@@ -2026,3 +2026,127 @@ def test_completed_campaign_witness_rejects_nonexact_or_open_metadata(fixture,fa
         gate['acceptance']=write(Path(gate['acceptance']['path']),acceptance)
     with pytest.raises(ValueError):
         reader.completed_technical_only_terminal_observation(policy,binding,terminal)
+
+
+_OOF_CLOSED_PREFIXES = {'data':'PREFIX_DATA', 'initial':'F1_INITIAL', 'warm':'F1_WARM', 'cold':'F1_COLD',
+    'c1':'F1_C_PASS1', 'c2':'F1_C_PASS2', 'o1':'F1_O_PASS1', 'o2':'F1_O_PASS2'}
+
+
+def _completed_oof_fixture(repo, kind='o2'):
+    _, policy, _, write = _technical_closed_fixture(repo)
+    name = 'NATIVE_TA_OOF_' + _OOF_CLOSED_PREFIXES[kind] + '_20261201_001'
+    stage = name.lower(); root = repo.parent/'runs'/name
+    role = 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
+    design = write(root.parent/'oof_design.json', {'scope':'closed_oof_fixture'})
+    plan = {'schema_version':'gx1_native_ta_oof_campaign_plan_v1', 'run_id':name, 'stage':stage,
+        'kind':kind, 'role':role, 'source_design':design, 'output_root':str(root),
+        'TEST_read_allowed':False, 'calibration_fit_authorized':False}
+    claim = {'remaining_invocations':0, 'relaunch_allowed':False,
+        'execution':{'kind':kind, 'role':role, 'output_root':str(root), 'preflight':False}}
+    result = {'status':'COMPLETE_NATIVE_TA_OOF_PREFIX', 'kind':kind, 'error':None,
+        'bookends':dict.fromkeys(('HEAD','boots','inputs','plan','policy','sources'), True),
+        'test_data_used':False, 'firewall_denied_attempts':0, 'forbidden_attempts':{}}
+    acceptance = {'status':'PASS', 'kind':kind, 'exact_operation_counts':True, 'all6_global_flags_false':True,
+        'hardware':{'accepted':True, 'stop_or_fatal':False, 'child_exit_code':0}}
+    gate = dict.fromkeys(('execution_authorized','training_authorized','optimizer_authorized','main_fit_authorized',
+        'development_VAL_authorized','relaunch_allowed','test_authorized','spending_authorized'), False)
+    gate.update(status='CLOSED_CONSUMED_COMPLETE', remaining_invocations=0, kind=kind, role=role, source_design=design)
+    policy[stage] = gate
+    policy['current_work'].update(terminal_exit_code=0, source_unchanged_at_terminal=True,
+        active_stage='gx1_native_ta_oof_prefix_preparation_20261201_001',
+        current_research_id='gx1_native_ta_oof_prefix_preparation_20261201_001',
+        oof_prefix_work={'status':'COMPLETE_F1_PILOT_NO_F2_F4_ADMISSION', 'source_design':design})
+
+    def publish():
+        plan_ref = write(repo/'configs/research'/(name+'.json'), plan)
+        claim['plan'] = plan_ref
+        claim['execution'].setdefault('plan', plan_ref)
+        claim_ref = write(root/'CLAIM.json', claim)
+        result.update(plan=plan_ref, claim=claim_ref)
+        result_ref = write(root/'RESULT.json', result)
+        terminal = {'status':'COMPLETE', 'exit_code':0, 'plan':plan_ref, 'claim':claim_ref,
+            'result':result_ref, 'remaining_invocations':0, 'relaunch_allowed':False}
+        binding = write(root/'TERMINAL.json', terminal)
+        acceptance.update(plan=plan_ref, claim=claim_ref, result=result_ref, terminal=binding)
+        gate.update(plan=plan_ref, acceptance=write(root.parent/(name+'_ACCEPTANCE.json'), acceptance))
+        policy['current_work'].update(latest_terminal=binding, latest_native_result=result_ref)
+        return binding, terminal
+
+    publish()
+    return policy, plan, claim, result, acceptance, gate, write, publish
+
+
+@pytest.mark.parametrize('kind', tuple(_OOF_CLOSED_PREFIXES))
+def test_completed_oof_observes_all_exact_closed_kinds_without_payloads_or_authority(fixture, kind):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy, _, claim, _, _, _, _, publish = _completed_oof_fixture(fixture, kind)
+    binding, terminal = publish(); before = Path(binding['path']).read_bytes()
+    assert 'run_id' not in claim and 'source_unchanged' not in terminal and 'test_data_used' not in terminal
+    witness = reader.completed_technical_only_terminal_observation(policy, binding, terminal)
+    assert witness['source_unchanged'] is True and witness['test_data_used'] is False
+    assert witness['run_authority'] is False and witness['original_terminal_unchanged'] is True
+    assert 'OOF RESULT.bookends.sources' in witness['source_witness']
+    assert Path(binding['path']).read_bytes() == before
+
+
+def test_completed_oof_current_status_uses_result_witness_without_changing_terminal(fixture, monkeypatch):
+    policy, _, _, _, _, _, _, publish = _completed_oof_fixture(fixture)
+    binding, terminal = publish(); before = Path(binding['path']).read_bytes()
+    (fixture/'NEXT_RUN_POLICY.json').write_text(json.dumps(policy))
+    monkeypatch.setattr('scripts.collect_gx1_handover_readonly._current_processes', lambda _: [])
+    monkeypatch.setattr('scripts.collect_gx1_handover_readonly.next_run_readiness',
+        lambda _: {'decision':'BLOCKED', 'blocked_reasons':['legacy_scope']})
+    observed = current_status(fixture)
+    assert observed['latest_terminal_receipt'] == terminal
+    assert observed['latest_terminal_observation_witness']['run_authority'] is False
+    assert observed['latest_terminal_observation_witness']['source_unchanged'] is True
+    assert observed['latest_terminal_observation_witness']['test_data_used'] is False
+    assert Path(binding['path']).read_bytes() == before
+
+
+@pytest.mark.parametrize('fault', ['acceptance_sha','acceptance_terminal','acceptance_result','acceptance_kind',
+    'counts_attestation','gate_open','gate_kind','gate_role','gate_design','development_VAL_open','plan_schema',
+    'plan_kind','plan_role','plan_TEST','plan_calibration','claim_plan','claim_execution_plan','claim_execution_kind',
+    'claim_execution_role','claim_execution_root','claim_preflight','source_bookend','TEST','firewall','forbidden',
+    'hardware','terminal_source_conflict','terminal_TEST_conflict','result_kind','remaining_bool','exit_bool','result_sha'])
+def test_completed_oof_rejects_tampered_or_open_witnesses(fixture, fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy, plan, claim, result, acceptance, gate, write, publish = _completed_oof_fixture(fixture)
+    wrong = {'path':'/wrong/ref.json', 'sha256':'f'*64}
+    if fault == 'acceptance_kind': acceptance['kind'] = 'c2'
+    elif fault == 'counts_attestation': acceptance['exact_operation_counts'] = False
+    elif fault == 'gate_open': gate['optimizer_authorized'] = True
+    elif fault == 'gate_kind': gate['kind'] = 'c2'
+    elif fault == 'gate_role': gate['role'] = 'technical_fit'
+    elif fault == 'gate_design': gate['source_design'] = wrong
+    elif fault == 'development_VAL_open': gate['development_VAL_authorized'] = True
+    elif fault == 'plan_schema': plan['schema_version'] = 'other'
+    elif fault == 'plan_kind': plan['kind'] = 'c2'
+    elif fault == 'plan_role': plan['role'] = 'technical_fit'
+    elif fault == 'plan_TEST': plan['TEST_read_allowed'] = True
+    elif fault == 'plan_calibration': plan['calibration_fit_authorized'] = True
+    elif fault == 'claim_execution_plan': claim['execution']['plan'] = wrong
+    elif fault == 'claim_execution_kind': claim['execution']['kind'] = 'c2'
+    elif fault == 'claim_execution_role': claim['execution']['role'] = 'technical_fit'
+    elif fault == 'claim_execution_root': claim['execution']['output_root'] = '/wrong/root'
+    elif fault == 'claim_preflight': claim['execution']['preflight'] = True
+    elif fault == 'source_bookend': result['bookends']['sources'] = False
+    elif fault == 'TEST': result['test_data_used'] = True
+    elif fault == 'firewall': result['firewall_denied_attempts'] = 1
+    elif fault == 'forbidden': result['forbidden_attempts'] = {'TEST':1}
+    elif fault == 'hardware': acceptance['hardware']['accepted'] = False
+    elif fault == 'result_kind': result['kind'] = 'c2'
+    elif fault == 'remaining_bool': gate['remaining_invocations'] = False
+    binding, terminal = publish()
+    if fault == 'acceptance_sha': Path(gate['acceptance']['path']).write_text('{}')
+    elif fault in ('acceptance_terminal', 'acceptance_result'):
+        acceptance['terminal' if fault == 'acceptance_terminal' else 'result'] = wrong
+        gate['acceptance'] = write(Path(gate['acceptance']['path']), acceptance)
+    elif fault == 'claim_plan':
+        claim['plan'] = wrong; terminal['claim'] = write(Path(terminal['claim']['path']), claim)
+    elif fault == 'terminal_source_conflict': terminal['source_unchanged'] = False
+    elif fault == 'terminal_TEST_conflict': terminal['test_data_used'] = True
+    elif fault == 'exit_bool': terminal['exit_code'] = False
+    elif fault == 'result_sha': Path(terminal['result']['path']).write_text('{}')
+    with pytest.raises(ValueError):
+        reader.completed_technical_only_terminal_observation(policy, binding, terminal)
