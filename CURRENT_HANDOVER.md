@@ -1,31 +1,71 @@
 # CURRENT HANDOVER — GX1, 01.12.2026
 
-## Nytt arbeid: OOF-prefix og første genuine F1-pilot
+## OOF-prefix og ekte F1-pilot fullført — alle porter lukket
 
-Brukeren har bedt om neste punkter og retting av konkrete mangler. Aktivscope:
-`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_SCOPE.json`.
-Arbeidsstatus eies av NEXT_RUN_POLICY.current_work.oof_prefix_work.
-DATA001, F1INITIAL001 og F1WARM001 er COMPLETE med eksakte tellinger,
-seks bookends og fysisk uavhengig Mac-FINAL. Fire egne prefixnormer/priorer,
-åtte sertifiserte projeksjoner/32artefakter er laget. INITIAL dekker hele
-F1-prefixet70579rader/276genuine NN-forwards og bitlik egenprior. WARM har
-3ekte oppdateringer96+19+96rader og tre full10-readback checkpoints; ingen
-vitenskapelig F1-fit er startet. Ingen fullført engangsplan relanseres.
+Brukerens «kjør neste punkter og rett opp i alt» er gjennomført innen den
+konkrete prefix/F1-scopen. NEXT_RUN_POLICY.current_work.oof_prefix_work er
+arbeidsstatus. Ingen aktiv CURRENT-NN-jobb eller automatisk F2–F4-kjøring.
+Samlerapport: `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/F1_RESULT_SUMMARY.json`
+SHA7f727216b184e911f3cdf56a49c895fb653e4098bce933a27a06300381f6968d.
 
-En konkret manglende kobling til oppskriftens eksisterende allocatorpolicy
-rettes før scoring: frigjør bare ubrukt CUDA-cache før/etter score med
-eksisterende state/RNG/AdamW/gradNone-kontroll; ingen nullstilling av peak.
-Bare runtime, authority og deres to tester endres. En eksakt avgrenset
-kildebro skal bevare DATA/INITIAL/WARM fra kvalifisering001; øvrige197eiere
-og numeriske primitiver er uendret. Sourcekvalifisering002 er PASS:779unikeaktuelle tester (79kjørt nå,
-700uendrede PASS gjenbrukt),201eiere; SHA
-d189eb62b126ca187eecf23449d4f544463c85715203085a334e24a43dba4288.
-Policy har autentisert gjeldende referanse.
-Alle6globale treningsflagg er false mens korreksjonen kvalifiseres.
-Neste konkrete steg er kald replay fra WARMcursor2 til cursor3/full10,
-deretter F1s to genuine grener/to pass hver. Ingen automatisk F2–F4-
-skalering; F1 har forhåndslåst ROOT-review/stoppgrense.
-Eksisterende mål/tap/arkitektur/terskler/vakter og TEST-forsegling beholdes.
+Fire egne modne TRAIN-prefixer med norm/prior og åtte sertifiserte target-
+projeksjoner/32artefakter er materialisert. F1 fit bruker hele2021-prefixet
+70579rader; begge grener skårer hele2022s70881rader. F2–F4 er materialisert,
+men ikke trent. Ingen ny råfeaturekopi eller tidligere fullTRAIN-vekter.
+
+Egen full-prefix INITIAL/276forwards er bitlik egenprior. WARM96+19+96 og
+COLD fra cursor2 til3 er genuine; alle10checkpointbevis er bitlike. En
+konkret manglende allocatorpolicy-kobling før/etter scoring er rettet med
+uendret eksisterende cache-only-eier. Åtte faktiske frigjøringer bevarte
+modell/AdamW/RNG/liveallokering og peak. DATA/INITIAL/WARM ble gjenbrukt med
+originale kilder via eksakt avgrenset fire-eierbro;197øvrige eiere uendret.
+Source002:201eiere,779unikeaktuelle PASS (79kjørt sist,700uendrede gjenbrukt),
+SHAd189eb62b126ca187eecf23449d4f544463c85715203085a334e24a43dba4288.
+
+Begge genuine C/O-grener har to fulle pass/1472updates hver,2944totalt.
+C1/O1 er egne ferske fabrikker; C2/O2 gjenopptar bare eget pass1. Alle fire
+engangsplaner er COMPLETE med eksakte tellinger, seks bookends og fysiske
+SOURCE/FINAL på uavhengig Mac-disk. Fryst kilde-HEAD for dem var a15e34342.
+Ingen norm/prior/metafit/TEST/M1/GC i de vitenskapelige segmentene.
+
+F1_CAPACITY_REVIEW SHA640e7b2ccf3a7a7cf0a1b1b76a0b08fed039bd7ae32ec501417f89b0d4e09c04:
+begge grener består alle forhåndsvalgte M5SIDE NLL/Brier-forbedringer mot
+egen INITIAL/prior, både rad- og målbarvekting. FullFIT SIDE NLL er C0.6899963/
+O0.6885479 motINITIAL0.6929996; dette viser egen fitkapasitet.
+
+2022 M5 (samme populasjoner og faste oppskrifter, ingen vinnerutvelgelse):
+
+| Metrikk | C | O |
+|---|---:|---:|
+| Conditional SIDE accuracy | 51.1646% | 51.9582% |
+| Joint DOWN/FLAT/UP accuracy | 44.8226% | 45.5727% |
+| Joint balansert accuracy | 37.7447% | 39.2473% |
+| FLAT recall | 14.0257% | 18.2165% |
+
+SIDE har46241kjente etiketter; joint53328=46241SIDE+7087FLAT av70881issues.
+17553er uløste og aldri relabeltFLAT. O er mindre retningsskjev:50.1892%UP
+motCs75.9953% på kjentSIDE. OOFsannsynlighetsscore er bare svakt bedre enn
+prior for O og svakere for C. H1/H4/D1SIDE proper scores er svakere ennprior
+for begge; D1FLATrecall er0. FLAT er fortsatt underpredikert. Ingen generell
+lærings-/kalibrerings-/handelsgevinst er bevist.2022 er intern kronologisk
+TRAIN-utvikling med tidligere forskningseksponering, ikke urørt TEST.
+
+Uavhengig numerisk og mekanisk sluttkontroll PASS; originalrefs er i
+samlerapport/policy.200W signert/NVML i alle fire segmenter, faktisk topp
+196.19W/core63C/minne72C/driver10374MiB/CUDAreserved10089398272bytes(9.40GiB).
+Segmentene tok samlet6022.917s(1t40m23), uten operator/preflight/SOURCE/FINAL.
+Et fullt F1-pass tok omtrent21.5min; en hel354550-raders epoke/2tgaranti er
+ikke målt her. Alle6globale flagg og alle8OOF-engangsporter er lukket.
+
+Neste grense er egne konkrete F2–F4-planer og deretter den forhåndsvalgte
+OOF-metafiten på2022–23, med segl før2024–25. Dette er ikke admitted av
+F1-closeout. Ingen OOF-metafit, ny terskel/kvote eller recipevalgrett fra2022.
+Genererte F1-planer inneholder egne fitstatistikker/readout-initialbiaser og
+bevares i originale artefakter/fysiske backups; de skal ikke pushes til Git.
+Kun kilde/dokumentasjon/refs/aggregerte bevis er publisert.
+Sluttrapporter/operatørkilde og policy-snapshot er også F_FULLFSYNC-/hash-
+verifisert på Mac i GX1_BACKUP/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/
+F1_FINAL_REVIEW_001. Kvittering og manifest er bundet i gjeldende policy.
 
 ## Fire avtalte leveranser fullført — alle porter lukket
 
@@ -74,8 +114,7 @@ Uavhengig sluttkontroll PASS; eksakte originale refs finnes i samlerapport/polic
 
 M5VALjoint accuracy48.6810%/balansert36.5494% på25322kjente rader(72.49%),
 motfrystTRAINprior46.0114%. FLATrecall35/2766=1.2654%; D1FLATrecall0.
-Tidligere54.5265% er conditionalSIDE med annen støtte/mål. Ingen ny
-modellkvalitetsforbedring hevdes i dette målet. Jan–JunVAL er gjenbrukt
+Tidligere54.5265% er conditionalSIDE med annen støtte/mål. Den forrige fryste VAL-målingen er ikke et nytt urørt kvalitetsbevis. Jan–JunVAL er gjenbrukt
 utvikling; generalisering/Entry/Exit/økonomi/edge er fortsatt ubevist.
 
 F1-piloten har fast70579rader,736oppdateringer/pass og to pass pergren
@@ -115,5 +154,5 @@ Ingen nyDATA/RUNS-opprydding: bare retention-eier etterGX1_RULES9;
 målinger, ikke nytt lagringsbevis. Prosjektrevisjonens øvrige forslag står i
 GX1_PROJECT_REVIEW_20261201_001/REPORT.json; historikken finnes i Git.
 
-Aktuell OOF-prefix/F1-scope er konkret autorisert av siste brukerbeskjed;
-se øverst og policy. Gamle fullførte mål gir ingen ny launcherautoritet.
+Prefix/F1-scopen er fullført; se øverst og policy for gjort, kvalitetsgrenser
+og neste ikke-admitted etappe. Gamle fullførte mål gir ingen ny launcherautoritet.
