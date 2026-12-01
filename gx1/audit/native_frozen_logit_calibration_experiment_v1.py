@@ -6,9 +6,9 @@ from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_d
 if __name__=='__main__':install_native_m5_direction_io_firewall()
 from gx1.audit import native_future_state_m5_side_mean_campaign_v1 as campaign
 core=campaign.core;o=campaign.o;cold=campaign.cold;need=campaign.need;read=o.read;ref=o.ref;REPO=campaign.REPO
-E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001')
-DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'53b0573c60ef548d116f211848795284a0cb2d59f4acb89fda2a4ae16cd85ef9'}
-RUN_ID='NATIVE_TA_STRUCTURED_CALIBRATION_20261201_001'
+E=Path('/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_002')
+DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'8f8b49094a81f8a8bb2831615cd4b64fb6edea436d3964b3859c0891bcf23b9b'}
+RUN_ID='NATIVE_TA_STRUCTURED_CALIBRATION_20261201_002'
 FLAGS=('--calibration-plan-json','--calibration-plan-sha256')
 METHOD=read(DESIGN)['method']
 GLOBAL_FLAGS=campaign.GLOBAL_FLAGS
@@ -97,6 +97,10 @@ def gate_plan(binding,admitted):
         'neural_training_authorized':False,'test_authorized':False,'spending_authorized':False,'remaining_invocations':1 if admitted else 0,'relaunch_allowed':False}
 
 
+def require_policy_snapshot(snapshot,policy_ref):
+    need(ref(snapshot)['sha256']==policy_ref['sha256'],'CALIBRATION_EXACT_POLICY_SNAPSHOT')
+
+
 def inspect(*,plan_path,plan_sha256,admitted=False):
     path=Path(plan_path);binding={'path':str(path),'sha256':plan_sha256};p=read(binding);root=Path(p['output_root']);policy_ref=ref(o.POLICY);policy=read(policy_ref)
     need(Path.cwd()==REPO and path==REPO/'configs/research'/(RUN_ID+'.json') and path.resolve()==path and not path.is_symlink()
@@ -117,7 +121,7 @@ def inspect(*,plan_path,plan_sha256,admitted=False):
         and all(type(v)is int and v==0 for v in proof['forbidden_attempt_counts'].values()) and len(proof['forbidden_attempt_counts'])==7,'CALIBRATION_METADATA_PROOF')
     snap=E/(RUN_ID+'_ADMITTED_POLICY.json')
     if admitted:
-        need(ref(snap)==policy_ref,'CALIBRATION_EXACT_POLICY_SNAPSHOT')
+        require_policy_snapshot(snap,policy_ref)
         pre=read(g['preflight']);x=pre['preflight']
         need(pre['status']=='PASS_METADATA_ONLY' and pre['canonical_outer_exit0']is True and x['status']=='PREFLIGHT_NATIVE_TA_STRUCTURED_CALIBRATION_METADATA_ONLY'
             and x['plan']==binding and all(type(x[k])is int and x[k]==0 for k in ['models','optimizers','payloads_decoded','calibration_fits'])

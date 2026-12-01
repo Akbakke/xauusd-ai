@@ -36,3 +36,17 @@ def test_side_unknown_cannot_become_negative_activity(tmp_path):
 def test_test_boundary_is_excluded_from_development(tmp_path):
     with pytest.raises(ValueError,match='CALIBRATION_EXACT_DATE_SCOPE'):
         e.population(archive(tmp_path,['2026-07-01']),rows=1,train=False)
+
+
+def test_policy_snapshot_matches_content_across_distinct_paths(tmp_path):
+    policy=tmp_path/'policy.json';snapshot=tmp_path/'snapshot.json'
+    policy.write_bytes(b'{"fit":true}\n');snapshot.write_bytes(policy.read_bytes())
+    assert e.ref(policy)['path']!=e.ref(snapshot)['path']
+    e.require_policy_snapshot(snapshot,e.ref(policy))
+
+
+def test_policy_snapshot_rejects_changed_contents(tmp_path):
+    policy=tmp_path/'policy.json';snapshot=tmp_path/'snapshot.json'
+    policy.write_bytes(b'{"fit":true}\n');snapshot.write_bytes(b'{"fit":false}\n')
+    with pytest.raises(ValueError,match='CALIBRATION_EXACT_POLICY_SNAPSHOT'):
+        e.require_policy_snapshot(snapshot,e.ref(policy))

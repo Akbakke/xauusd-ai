@@ -29,7 +29,9 @@ H4+2.943/D1+3.563pp. Det støtter TRAIN-basert kalibrering, men endrer ikke VAL-
 feilen. Ren offset bevarer AUC og kan ikke reparere aktivitetsrangeringen alene.
 Neste vedtatte kandidat er ett35parameterlag:5sideoffsets og5×5ACT-logitvekter
 +5ACTbias, perhodeegenmaske properBCE og fastACT-ridge.01 rundtidentitet.
-Ingen fit er åpnet. Kilden er kvalifisert med180eiere/93aktuelleCPUtester PASS i `GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_001`.
+Ingen fit er åpnet. Første001-admisjon ble avvist før ROOT/CLAIM/NPZ/fit
+på grunn av en path-vs-SHA-feil i snapshotkontrollen. Plan/SOURCE/snapshot er
+bevart og lukket; minste SHA-rettelse og2regresjonstester ligger i ny002. Kilden er kvalifisert med180eiere/95aktuelleCPUtester PASS i `GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_002`.
 Actualfullmetadatabygger, ferskpreflight og fysiskSOURCE gjenstår. Nyidentity-
 INITIAL publiseres og fullTRAIN-paritet verifiseres før fit i samme avgrensede jobb; koeffisienter forsegles før én fullsammeJan–Jun-
 avlesning. Ingen VAL-fit, kvoter, terskelsøk, HPO eller nye NN-pass. In-sample
