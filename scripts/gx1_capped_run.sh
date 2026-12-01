@@ -1453,7 +1453,7 @@ matches_bound_native_ta_structured_calibration() {
     && "$3" == gx1.audit.native_frozen_logit_calibration_experiment_v1 \
     && "$4" == --calibration-plan-json && "$6" == --calibration-plan-sha256 \
     && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
-  local expected_plan="$REPO_ROOT/configs/research/NATIVE_TA_STRUCTURED_CALIBRATION_20261201_002.json"
+  local expected_plan="$REPO_ROOT/configs/research/NATIVE_TA_FIXED_POOL_20261201_001.json"
   [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \
     && "$(readlink -f "$expected_plan")" == "$expected_plan" \
     && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$7" ]]
@@ -1465,7 +1465,7 @@ configure_native_ta_structured_calibration() {
     && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
     echo 'FATAL: CPU calibration requires producer4G/512M only' >&2; exit 75;
   }
-  local output=/home/andre2/GX1_RUNS/NATIVE_TA_STRUCTURED_CALIBRATION_20261201_002
+  local output=/home/andre2/GX1_RUNS/NATIVE_TA_FIXED_POOL_20261201_001
   [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \
     && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo 'FATAL: CPU calibration requires fresh ROOT' >&2; exit 75; }
   NATIVE_TA_STRUCTURED_CALIBRATION=true

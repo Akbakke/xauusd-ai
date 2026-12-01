@@ -17,18 +17,18 @@ SHA='a'*64
 
 
 def limits():
-    return {'calibration_fits':1,'neural_forwards':0,'model_constructions':0,'optimizer_constructions':0,
+    return {'calibration_fits':0,'neural_forwards':0,'model_constructions':0,'optimizer_constructions':0,
         'optimizer_steps':0,'backward_calls':0,'PT_checkpoint_loads':0,'TRAIN_rows':354550,
-        'development_VAL_rows':34934,'TEST_rows':0,'GC_rows':0,'M1_rows':0,'input_logit_archives':2,'fitted_parameters':35}
+        'development_VAL_rows':34934,'TEST_rows':0,'GC_rows':0,'M1_rows':0,'input_logit_archives':4,'fitted_parameters':0}
 
 
 def fixture(monkeypatch,preflight=False):
     path=str(REPO/'configs/research'/(NAME+'.json'));root='/home/andre2/GX1_RUNS/'+NAME
     method={'synthetic_method':'finite35'}
-    plan={'run_id':NAME,'role':'calibration','input_scope':'frozen_logits_TRAIN_fit_then_frozen_development_VAL_score',
+    plan={'run_id':NAME,'role':'evaluation','input_scope':'frozen_logits_no_fit_probability_pool_full_TRAIN_then_VAL',
         'output_root':root,'source_design':dict(guard._STRUCTURED_CALIBRATION_DESIGN),'method':method,
         'execution':guard._native_ta_structured_calibration_execution(),'limits':limits()}
-    bound={'plan':{'path':path,'sha256':SHA},'plan_value':plan,'output_root':root,'preflight':preflight,'role':'calibration'};events=[]
+    bound={'plan':{'path':path,'sha256':SHA},'plan_value':plan,'output_root':root,'preflight':preflight,'role':'evaluation'};events=[]
     owner=ModuleType(MODULE);owner.DESIGN=dict(guard._STRUCTURED_CALIBRATION_DESIGN);owner.METHOD=dict(method)
     def inspect(*,plan_path,plan_sha256,admitted=False):
         events.append(('metadata',plan_path,plan_sha256,admitted));return bound
@@ -61,11 +61,12 @@ def fixture(monkeypatch,preflight=False):
 
 
 @pytest.mark.parametrize('preflight',[False,True])
-def test_exact_CPU_fit_authority_after_metadata_kernel_and_normal_FD9(monkeypatch,preflight):
+def test_exact_CPU_evaluation_authority_after_metadata_kernel_and_normal_FD9(monkeypatch,preflight):
     b,events,_,_=fixture(monkeypatch,preflight)
     p=guard.require_native_ta_structured_calibration_execution(plan_sha256=SHA)
     assert events==[('metadata',b['plan']['path'],SHA,not preflight),('kernel',4*1024**3,64),('FD9',)]
-    assert p['calibration_fit_authority_granted']is p['training_authority_granted']is(not preflight)
+    assert p['calibration_fit_authority_granted']is p['training_authority_granted']is False
+    assert p['evaluation_authority_granted']is(not preflight)
     assert p['neural_training_authority_granted']is p['optimizer_authority_granted']is p['main_fit_authority_granted']is False
     assert p['cpu_affinity']==list(range(8))and p['numerical_threads']==1
 
@@ -85,7 +86,7 @@ def test_exact_CLI_role_design_method_and_resources(monkeypatch,fault):
     elif fault=='relative':sys.argv[2]='configs/research/'+NAME+'.json'
     elif fault=='module':sys.argv[0]=str(REPO/'gx1/audit/native_future_state_batch_order_train_evaluation_v1.py')
     elif fault=='SHA':sys.argv[4]='b'*64
-    elif fault=='role':b['role']='evaluation'
+    elif fault=='role':b['role']='calibration'
     elif fault=='output':b['output_root']='/tmp/wrong'
     elif fault=='design':b['plan_value']['source_design']={'path':'/tmp/wrong','sha256':SHA}
     elif fault=='method':b['plan_value']['method']={'other':1}
