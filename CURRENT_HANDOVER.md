@@ -1,60 +1,63 @@
 # CURRENT HANDOVER — GX1, 01.12.2026
 
-## Aktivt mål: accuracy og UP-/ACTIVE-skjevhet — 10 av11 krav, ufullført
+## Accuracy-/skjevhetsmålet: målt forbedring,11 av11 utviklingskrav PASS
 
-Siste002-kalibreringsforsøk er faktisk COMPLETE og terminalt. Root eier
-policy/launch. Ingen fit/modell aktiv; alle6globale flaggfalse og ingen gammel
-plan kan relanseres. TEST er fortsatt forseglet. OriginalNN-kampanje og to-pass
-NN-forsøk er terminale; ingen tredje pass eller nyGPU-epoke er kjørt.
+Målet er gjennomført på de fryste utviklingspopulasjonene. Root eier policy/launch;
+alle6globaleflaggfalse, ingen fit/modellaktiv og alle engangsplaner lukket/0/rem.
+Ingen ny trening, tilpasning, TEST, live/paper eller promotion er åpnet. Dette er
+utviklingsforbedring, ikke uavhengig generalisering, handelsaccuracy eller profitt.
 
-På samme34934 Jan–Jun2026utviklingsVAL-issues/masker er M5accuracy54.0920→
-54.5265%, balansert53.9421→54.2220%, AUC.554388→.561664, Brier.247510→.246883.
-Alle5tidsrammers sideaccuracy/balansertaccuracy/AUC/Brier er bedre enn original
-BEST2. Makroaccuracy53.4638→54.4861%, balansert51.5178→53.2415%,
-AUC.530887→.569105, Brier.251215→.245420 (under TRAIN-prior.249445).
-Maks abs(meanUP−faktiskandel)8.228→2.019pp. M5predUP er59.35% mot faktisk51.65%;
-M15/H1/H4 har fremdeles tydelig UP-terskelskjevhet. Ikke kall skjevhet løst.
+På samme34934 Jan–Jun2026VAL-issues/masker som originalBEST2:
 
-ACT-makroBrier.092047→.091385, maksprobabilitetsbias7.649→4.145pp og balansert
-accuracy50.1917→51.8729%, men ACT-AUC.720167→.717909 feiler fortsatt. Dette er
-ENESTE av11 frosne krav som feiler. M5/D1 er fortsatt100%ACTIVE ved fast0.5;
-ACTaccuracy88.875% er lavere enn kontroll89.017%. Streng samletFAIL beholdes.
-Resultatet er reell utviklingsforbedring, ikke uavhengig generalisering/edge.
+- SIDE: M5accuracy54.0920→54.5265%, balansert53.9421→54.2220%, AUC.554388→.561664.
+- SIDE alle5TF: accuracy53.4638→54.4861%, balansert51.5178→53.2415%, AUC.530887→
+  .569105, Brier.251215→.245420 (underfrystTRAINprior.249445).
+- Alle5TFs SIDEaccuracy/balansert/AUC/Brier er bedre enn originalBEST2.
+  Maksabs(meanUP−faktiskandel)8.228→2.019prosentpoeng.
+- ACT makro: AUC.720167→.724749, Brier.092047→.090622,
+  accuracy89.0170→89.0468%, balansert50.1917→50.6525%; maksprobias7.649→5.897pp.
 
-35parametere ble tilpasset én gang på alle354550 lagrede TRAIN-rader2021–2025:
-5sideoffsets +5×5ACT-logitvekter/5bias, fastACT-ridge.01, egnefasitmasker.
-Koeffisientene ble forseglet før én fullVAL-avlesning. NycompositeINITIAL
-verifiserte fullTRAIN-identitet førfit og VAL-identitet etterseal. Reload/full/
-256-chunk-prediksjoner er bitidentiske. Ingen kvoter/terskelsøk/HPO/VAL-fit.
-Faktisk11.198s CPU-jobb,0NN-forwards/optimizer/backward/PT-load/TEST, alle6
-bookends true/firewall0/forbudteNNforsøk0/exit0/errornull.95aktuelleCPUtester
-+obligatoriskEntry-commitkontroll PASS. SOURCE ogFINAL er fysisk verifisert på
-separatMac/registrert; FINAL SHA
- d4510b906eccec9addb7b486510380cd48ac1456e4b77d88fecf164dbad693a8.
-Host/GPU-vakter bestod: CPU40C/24.98W, GPU37C/minne44C/draw31.82W.200W-target
-og alle eksisterende grenser er uendret. Ingen PC-/tjenesterestart her.
+Uavhengig29refs/JSON-kontroll bekrefter modell/seal/populasjoner/reproduksjon og
+alle11 uendrede krav. Alle11forhåndslåste krav er PASS; originaleps/kriterier/kohorter er uendret.
+109aktuelleCPUtester og obligatoriskeEntry-commitkontroller PASS. NySIDE-rangering
+kom fra fastto-passNN, ikke kalibrering; sideoffsets bevarer AUC. Endelig profil
+beholder002SIDE bitlikt og bruker fast0.5/0.5 sannsynlighetssnitt av original
+BEST2ACT og002-kalibrertnyACT. Ingen vektsøk/nyfit/terskler/kvoter. Dettevalget er
+DEV-informert; settutviklingsdata er ingen uavhengig bekreftelse.
 
-Arbeid/evidens:
-`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_STRUCTURED_CALIBRATION_PREPARATION_20261201_002`
-og `NATIVE_TA_STRUCTURED_CALIBRATION_20261201_002` (modell, INITIAL/seal, scores,
-FIXED_COMPARISON og PREDICTION_REPRODUCTION). Eksakte refs i NEXT_RUN_POLICY.
-Første001-admisjon feilet før ROOT/CLAIM/NPZ/fit på path-vs-SHA-snapshotfeil;
-originalplan/SOURCE/snapshot/feil er bevart og lukket. MinimalSHA-rettelse og
-2regresjonstester ble kvalifisert i ny002 før faktiskfit. Ingen gammel relaunch.
+Begrensninger: H4ACTAUC.731909→.724099 og Brier.092357→.093053 er svakere selv
+om makrokravene består. M5/D1 er fortsatt100%ACTIVE ved0.5, H4SIDE93.80%UP.
+Klasseterskelskjevheten er ikke løst. To genuine fryste backbones kreves;
+fremtidig NN-inferenskostnad er umålt. Gamle hoder er ikke flyttet til nye states.
+Alle åttegenuineXAU-familier/5TF/fireD1-felt/kausalitet beholdes i grunnmodellene.
 
-Neste og faste kandidat er et0-fit sannsynlighetssnitt:002-SIDE beholdes
-bitlikt; ACT er0.5×genuinoriginalBEST2-sannsynlighet +0.5×002-kalibrertnyACT.
-Vektene er låst før avlesning; ingen nye offsets, VAL-fit eller vektsøk. Ny
-ONLINE-profil krever to fryste backbones; fremtidig inferenskostnad er umålt.
-Én helTRAIN-baseline før samme fulleVAL,0NN/fit/TEST, alle6globaleflaggfalse.
-Kilde/matematikk/proveniens er peerreviewet;182eiere/109aktuelleCPUtester PASS i
-`GX1_NATIVE_TA_FIXED_POOL_PREPARATION_20261201_001`. Ingennyavlesning er åpnet.
-Dette bruker settutviklingsresultater til design og er ingen uavhengig bekreftelse.
+Endelig avlesning `NATIVE_TA_FIXED_POOL_20261201_001` er COMPLETE/exit0/errornull,
+6.504711s CPU,354550TRAIN-rader2021–2025 +34934VAL,4autentiskeparvisarkiver,
+0NN-forwards/fit/optimizer/backward/PT-load/TEST. Alle6bookends true/firewall0/
+forbudteforsøk0. NyfrystcompositeINITIAL ble forseglet førpayload, fullTRAIN-
+baseline/reload/chunkbevis førVAL. SIDE/inputs er uendret og heleprofilens
+reload/full/256chunk-prediksjoner er bitidentiske. Beregningsår er de lagrede
+provider-radene; ikke komplett råmarkedskalender.
 
-Den forutgående2-passNN-kandidaten brukte hele354550rader2021–2025/pass ved200W;
-uavbrutt pass2+VAL tok1t50m41s. Lagringen er ikke komplett råmarkedskalender.
-Den genuine frosneTRAIN-avlesningen etterpå hadde1385forwards/1075.753s og
-fysiskFINALca32971d...; alleoriginalinputs/vekter/kvitteringer beholdes.
+FysiskSOURCE ogFINAL er separatMac-verifisert og registrert; FINAL SHA
+02fea5a9c2bb89372ac7d7f6b51e382c90d5706b61e4dc73061f4cee6623e04f.
+Sisteguard: GPU37C/minne44C/29.05W, CPU39C/25W; 200W-target og alle vakter
+uendret, ingen PC-/tjenesterestart. Resultatsammendrag/modell/kontroller:
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FIXED_POOL_PREPARATION_20261201_001/RESULT_SUMMARY.json`
+og `NATIVE_TA_FIXED_POOL_20261201_001`; eksakte refs i NEXT_RUN_POLICY.
+
+Original30-epokerskampanje stoppet gyldig ved5epoker/EARLY_STOP; valgtBEST2 er
+kontroll. Fastto-passNN gav forbedretSIDE men strengFAIL4krav;002TRAIN-kalibrering
+på alle354550rader gav10/11, ACT-rangering gjenstod. Den faste poolen løste dette
+makrokravet utenmerfit. Alleoriginalfeil/vekter/checkpoints/kvitteringer beholdes.
+FørsteCPU001-admisjon feilet førROOT/CLAIM/NPZ/fit på snapshotpath-vs-SHA og er
+lukket, SOURCE/snapshot bevart. MinimalSHA-fix+2regresjonstester ble kvalifisert
+før faktisk002fit; ingen gammelplanrelaunch. Ingen5ACT-offsetprøve ble kjørt.
+
+FullNN-pass2+VAL tok1t50m41s ved200W på hele354550TRAIN-rader2021–2025.
+Operatør-/SOURCE-/FINAL-overhead kommer i tillegg; ingen generell2t-maksgaranti.
+Målet er nå avsluttet. Senere uavhengig bekreftelse/inferenstiming eller nyfit er
+separate oppgaver; ingen engangsplan kan relanseres fra dette ferdige målet.
 
 ## Seneste status: kampanjen avsluttet med EARLY_STOP
 
