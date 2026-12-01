@@ -1,72 +1,65 @@
 # CURRENT HANDOVER — GX1, 30.11.2026
 
-## Aktivt mål: bedre accuracy og mindre UP-/ACTIVE-skjevhet
+## Aktivt mål: accuracy og UP-/ACTIVE-skjevhet — ufullført
 
-Brukerens mål30.11 er aktivt. Ingen full ny fit er startet. Alle seks globale
-flagg er false og ingen modellprosess er aktiv. Aktuell stage:
-`native_ta_batch_order_preparation_20261130_002`. Root eier policy/launch.
-Den gamle30-epokerskampanjen nedenfor er terminal og relanseres aldri.
+Det faste to-pass-forsøket er COMPLETE og forbrukt; målet er fortsatt aktivt
+og IKKE oppnådd. Alle6globale treningsflagg er false, ingen modell er aktiv.
+Aktiv stage: `native_ta_frozen_train_readout_preparation_20261201_001`.
+Root eier policy/launch. Ingen tredje pass eller relansering av gamle planer.
 
-Den ekte score-only001 er COMPLETE/CLOSED og fysisk FINAL på separat Mac:
-BEST2 på354550TRAIN-rader2021–2025; opprinnelig BEST2/4/5 på samme34934
-Jan–Jun2026 utviklingsVAL-rader.1796 forwards,3full10-restores,4parvise arkiver,
-0updates/backward/TEST,6bookends true/firewall0;1393.647s,200W-limit,
-GPU-topp62C/minne70C/draw189.63W uten stopp. BEST2 er nå faktisk målt:
-M5accuracy54.0920%, balansert53.9421%, AUC.554388, Brier.247510 mot
-TRAIN-prior.249755. Activity-AUC.742205 selv om.5-terskel sier100%ACTIVE.
-Dette er egne binære oppgaver, ikke samlet markeds-/handelsaccuracy.
-H4/D1 side er svake også på fastTRAIN: AUC.49825/.50752, Brier.26782/.25756
-mot prior.24715/.24798 og meanpUP12.80/9.47prosentpoeng over faktisk prevalens.
-OnlineTRAIN var skiftende vekter og kan ikke erstatte disse endpoint-tallene.
-Diagnose: FIXED_CHECKPOINT_DIAGNOSIS.json i accuracy/bias-forberedelsen001.
+Fast EPOCH002/cursor7388 er evaluert på samme34934 Jan–Jun2026utviklingsVAL-
+issues/masker/støtte som opprinnelig BEST2. To fulle TRAIN-pass2021–2025 med
+354550rader/pass, alle5TF/åttefamilier/frosneinputs, eneste treningsendring P||P
+(privatPCG64-frø20261130, hele3694B96-batcher inkl22rader, intakt rad-/vindusorden).
+Faktisk fysisk7406updates omfatter18gjentatte etter telemetristopp; logisk7388.
 
-Vedtatt enkeltkandidat: samme privatePCG64-permutasjon P med frø20261130
-gjentatt P||P i to fabrikkpass. Alle3694 heleB96-batcher inkl ekte22-radersbatch,
-radrekkefølge/vinduer,354550rader,modell,INITIAL,tap,AdamW og alle5TF beholdes.
-Fast endpoint7388updates/EPOCH002 sammenlignes med opprinnelig BEST2,
-uansett intern BEST. Ingen frø-/checkpoint-/terskelsøk eller tredje pass.
-Eksakte krav er fryst før NN i E2/COMPARISON_SPEC.json SHA
-5e8c0914c2cd7338f5e136d03e00be48787c77430f1ead9c7b0957aec1827e97:
-bedre makroaccuracy/balansert/AUC/Brier og mindre bias, behold M5 og
-aktivitetskvalitet. Kalibreringsgevinst alene fullfører ikke målet.
+Fryst COMPARISON_SPEC E2 SHA5e8c0914c2cd7338f5e136d03e00be48787c77430f1ead9c7b0957aec1827e97
+og FIXED_ENDPOINT_COMPARISON_002.json gir samlet FAIL, bekreftet uavhengig.
+Side makroaccuracy53.4638→53.6695%, balansert51.5178→51.8046%,
+AUC.530887→.569105, Brier.251215→.246169; maksimal absmeanbias8.23→4.96pp.
+Men M5accuracy54.0920→53.7418%, balansert53.9421→52.9014%, og predictedUP
+54.6639→75.5054%. M5-AUC/Brier bedres, men terskeltreff/skjevhet er ikke løst.
+Activity makroAUC.720167→.717892 og Brier.092047→.093740 regresserer også.
+Ingen påstand om generell UP-/ACTIVE-forbedring eller endret PASS-grense.
 
-Genuin REF001 ble FAILED_CONSUMED før første TRAIN-forward fordi nyplanen
-manglet metadata.target_contract:1baselineVAL-forward/16rader,0updates/backwards.
-Alle6bookends true/hardware frisk. Original INITIAL/feil/172kilder er fysisk
-FINAL-verifisert, bindinga6bc873e69f3354aebb34668dcae83ad6fa51754042fae3a17c4bba4bb55a142.
-001 er forbrukt og relanseres aldri. Minste rettelse bevarer opprinnelig
-base.metadata.target_contract; faktiske step-/observer-innganger har regresjon.
-172eiere,88 berørte CPUtester PASS og32 uendrede motortester gjenbrukt.
-Motor522b253e er uendret; ingen modell-/loss-/optimizerkode endret i rettelsen.
-Ekte seks-API REF002-metadatabygger bestod med null CUDA/Module/NPZ/PT/modell/
-optimizer-konstruksjon og ingen plan/ROOT/CLAIM/admisjon publisert.
-E2 SOURCE_QUALIFICATION SHA
-faa6112c84f1a903e69f955a4ccf538c74f548035e4b8dfaee176d25c3566e4f.
+Sluttsegment003 COMPLETE/exit0/errornull/6bookends true/firewall0/TEST0,
+3694updates+137VALforwards, all10 uendret på VAL.6641.196s=1t50m41s ved200W.
+PeakGPU64C/minne72C/draw191.06W/VRAM10831MiB; ingen stopp i siste segment.
+FINAL394medlemmer fysisk verifisert på separatMac og registrert, SHA
+8df505672c73d7dd8882207ff299ae9c590c9d7535795ad6816eca1f89c3cd27.
+Første segment001 fikk signertquerytimeout2s/0bytes, SIG15/all6bookends true;
+LAST3072 ble kvalifisert og fysisk sikret før ny002 gjenopptok622updates.
+Ingen restart, alle feil beholdt. Faktisk3090+622+3694updates; ingen hardreset-
+gjenopptak påstått. Historiskquerytrigger er UNKNOWN; frisk tjeneste og
+signatur/nonce/2s/7s/allevakter bestod før nye ROOT/CLAIM.
 
-Genuine002 REF2/INT1/COLD1 er nå faktisk PASS: fire optimizerupdates,
-tre nye modeller/to restores, kontrollert egenpidfd-SIGTERM ved C1. Alle ti
-REF-C2/COLD-C2-delbevis er bit-identiske, inkl modell/optimizer/RNG/trace/
-posisjon/scores. Faktisk fysisk batch1176→359 er bundet til source-/issueSHA.
-Alle tre SOURCE/FINAL er fysisk verifisert på separat Mac og registrert.
-QA SHAa2ad137b1066a32f847028f4de1c5ea4f7ce88f0b415ff63c1572e9ddb95da41.
-Ingen hardreset påstås kvalifisert; tidligere crossboot-mekanikk gjenbrukes
-kun innen uendret numerisk omfang. Kvalifiseringsvekter brukes aldri i MAIN.
-Aktuell faktisk MAIN-planbygger er også prøvd med seks forbudte API-er fanget:
-null CUDA/Module/NPZ/PT/modell/optimizer, riktig target_contract og3694updates/
-3968forwards i første pass, ingen plan/ROOT/CLAIM/admisjon publisert.
-MAIN_METADATAPROOF SHAe3e1b9581672f60c19a7238d1b3169eaf17df40731e9ccbc4cb1e51c3560de7e.
-Neste er eksakt MAIN-admisjon etter frisk preflight og separat SOURCE-backup;
-fersk fabrikk, to hele passer/7388updates, ikke tredje pass. Gjenbruk original
-heleTRAIN-INITIAL; ingen ny fullINITIAL-TRAIN-sweep. MAIN er ennå ikke startet.
-Første signerte sensorlesning har to ganger gitt2s-timeout før barn/CLAIM;
-originale feil beholdes. Friske svar/genuine preflight kreves fortsatt. Én
-signert lesediagnose før canonicalguard gir ingen autoritet og endrer ingen
-2s/7s-, varme-, minne-, effekt- eller tidsgrense. Ingen PC-/tjenesterestart.
+Neste konkrete mangel er frosne endelige TRAIN-logits for ny CP2: de online
+TRAIN-tallene under skiftende vekter er ingen erstatning. Én ny score-onlyplan
+skal måle alle354550TRAIN-rader/1385B256-forwards,1restore/1parvisarkiv,
+0updates/backward/VAL-model-forwards/VAL-truthdekoding/TEST. Den delte genuine
+featurecachen inneholder også VAL-rader; bare TRAIN-packets og TRAIN-fasit brukes.
+Ingen kalibreringsfit er åpnet. Eldre BEST2s ekte TRAIN-logits er allerede lagret.
+Eventuell senere kalibrering må velges fra TRAIN og måles på samme fulle
+Jan–Jun-kohort; ingen snevrere kohort eller VAL-tilpasset terskel. Monoton
+kalibrering endrer ikke AUC og kan alene ikke reparere aktivitets-AUC-fallet.
+Gamle hoder kan ikke flyttes til nye hiddenstates og kalles gamle outputs.
 
-E2: `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_BATCH_ORDER_PREPARATION_20261130_002`,
-SOURCE_DESIGN SHA15a2246b085d2911cf53c029477eb6796f8ce2e024ea75638198ea1dab9c733c.
-Kausal rekkefølgeeffekt, faktisk kvalitetsforbedring, senere generalisering og
-økonomisk edge er fortsatt ubevist. TEST fra juli brukes ikke.
+E3 `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001`,
+SOURCE_DESIGN SHA0b74a8ca9f261a80e4b5f2800b713ed75e215ded908fe60c61730a6c8aabd702.
+Kun separat read-onlyautoritet og valgfri batch_order i eksisterende restore-
+validator/eksakt vaktrute er nå kildekvalifisert; modell/step/loss/optimizer er
+uendret.175eiere/65aktuelleCPUtester PASS (ny18 +vakt40 +legacyrestore7).
+Første nye CPUjobb fant manglende training_objective-profilmerking; den ble
+rettet før NN og opprinnelig1FAIL er bevart, supersedert uten dobbelttelling.
+Aktuell seks-API ekte fullmetadatabygger bestod uten CUDA/Module/NPZ/PT/modell/
+optimizer; ingen plan/ROOT/CLAIM/admisjon publisert. QSHA
+b08d98f4735934d0c42f2dd7253cc406ed769791b7a1f81f27183e68e5967366,
+METAPROOFSHA2b0a7288b501ab8defd3a2db584f0d693c9c00d8fdfb5f95dc13b7eb20e575d0.
+Egenfriskpreflight, fysiskSOURCE og evaluering-onlyadmisjon gjenstår; alle seks
+globale flagg og egenVAL-/trening-/optimizeradgang beholdesfalse.
+E2s gyldige metadatafix bevarer target_contract. Forbrukt mislykket REF001 er
+fysisk bevart; ekte002 REF2/INT1/COLD1 gav4updates og bitidentiske all10bevis.
+Original30-epokerskampanje nedenfor forblir terminal. TEST er forseglet.
 
 ## Seneste status: kampanjen avsluttet med EARLY_STOP
 

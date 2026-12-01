@@ -170,13 +170,17 @@ def inspect(*,plan_path,plan_sha256,admitted=False,_claimed=False):
     return {'plan':b,'plan_value':p,'output_root':str(root),'preflight':not admitted,'policy':policy_ref,'live_runtime':live,'role':'evaluation'}
 
 
-def restore_for_scoring(model,optimizer,checkpoint,checked,plan,live):
+def restore_for_scoring(model,optimizer,checkpoint,checked,plan,live,*,batch_order=None):
     envelope=checked['envelope'];need(train.checkpoint_proof(checkpoint)==envelope['proof'],'ACCURACY_AUTHENTIC_FULL10_BEFORE_RESTORE')
     need(checkpoint['scores']=={'INITIAL':plan['initial_score'],'campaign_state':checked['capsule']}
         and checkpoint['trajectory']==plan['metadata']['trajectory']and checkpoint['producer']['original_plan']==envelope['original_plan']
         and checkpoint['position']==train.position(checkpoint['trajectory']['schedule'],checked['state']['global_optimizer_updates'])
         and checked['state']['qualification_only']is False,'ACCURACY_IMMUTABLE_SCORING_CHECKPOINT')
-    engine.validate_step_prefix(checkpoint,plan['canonical_schedule'])
+    if batch_order is None:
+        engine.validate_step_prefix(checkpoint,plan['canonical_schedule'])
+    else:
+        need(batch_order==plan.get('batch_order')==checkpoint['trajectory'].get('batch_order'),'ACCURACY_EXACT_SCORING_BATCH_ORDER')
+        engine.validate_step_prefix(checkpoint,plan['canonical_schedule'],batch_order=batch_order)
     train.strict_restore(model,optimizer,checkpoint,trajectory=checkpoint['trajectory'],original_plan_ref=envelope['original_plan'],
         expected_cursor=checked['state']['global_optimizer_updates'],current_runtime=live,expected_state_proof=envelope['proof'])
     def make(cursor):

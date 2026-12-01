@@ -7514,3 +7514,108 @@ def require_native_ta_batch_order_execution(*, plan_sha256):
         'main_fit_authority_granted': not preflight and production and limits['optimizer_updates'] > 0,
         'development_VAL_authority_granted': not preflight and production}
 # END GX1 BATCH ORDER GUARDS 20261130 001
+
+# BEGIN GX1 FROZEN TRAIN READOUT GUARDS 20261201 001
+_FROZEN_TRAIN_READOUT_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PREPARATION_20261201_001/SOURCE_DESIGN.json', 'sha256': '0b74a8ca9f261a80e4b5f2800b713ed75e215ded908fe60c61730a6c8aabd702'}
+_FROZEN_TRAIN_READOUT_NAME = 'NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001'
+_FROZEN_TRAIN_READOUT_PREFIX = 'GX1_NATIVE_TA_FROZEN_TRAIN_READOUT'
+_FROZEN_TRAIN_READOUT_PATH_FLAG = '--batch-order-train-evaluation-plan-json'
+_FROZEN_TRAIN_READOUT_SHA_FLAG = '--batch-order-train-evaluation-plan-sha256'
+_FROZEN_TRAIN_READOUT_SHELL_ADDITIONS = (('NATIVE_TA_BATCH_ORDER=false\n', '# BEGIN GX1 FROZEN TRAIN READOUT STATE 20261201 001\nNATIVE_TA_FROZEN_TRAIN_READOUT=false\nNATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON=\nNATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256=\n# END GX1 FROZEN TRAIN READOUT STATE 20261201 001\n'), ('# BEGIN GX1 BATCH ORDER ROUTE 20261130 001\n', '# BEGIN GX1 FROZEN TRAIN READOUT ROUTE 20261201 001\nmatches_bound_native_ta_frozen_train_readout() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_future_state_batch_order_train_evaluation_v1 \\\n    && "$4" == --batch-order-train-evaluation-plan-json \\\n    && "$6" == --batch-order-train-evaluation-plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local run_id=NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001\n  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"\n  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \\\n    && "$(readlink -f "$expected_plan")" == "$expected_plan" \\\n    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_native_ta_frozen_train_readout() {\n  matches_bound_native_ta_frozen_train_readout "$@" || { echo \'FATAL: exact frozen TRAIN readout CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: frozen TRAIN readout requires canonical trainer containment only\' >&2; exit 75;\n  }\n  local output=/home/andre2/GX1_RUNS/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \\\n    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {\n    echo \'FATAL: frozen TRAIN readout requires fresh canonical output\' >&2; exit 75;\n  }\n  NATIVE_TA_FROZEN_TRAIN_READOUT=true\n  NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON="$5"\n  NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=1800\n  TRAINER_MODEL_MAX_WALL_SECONDS=1770\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 FROZEN TRAIN READOUT ROUTE 20261201 001\n\n'), ('# BEGIN GX1 BATCH ORDER DISPATCH 20261130 001\n', '# BEGIN GX1 FROZEN TRAIN READOUT DISPATCH 20261201 001\n  local frozen_train_readout_arg\n  for frozen_train_readout_arg in "$@"; do\n    case "$frozen_train_readout_arg" in\n      --batch-order-train-evaluation-plan-json|--batch-order-train-evaluation-plan-json=*|--batch-order-train-evaluation-plan-sha256|--batch-order-train-evaluation-plan-sha256=*) configure_native_ta_frozen_train_readout "$@"; return ;;\n    esac\n  done\n# END GX1 FROZEN TRAIN READOUT DISPATCH 20261201 001\n'), ('  --setenv=GX1_NATIVE_TA_BATCH_ORDER="$NATIVE_TA_BATCH_ORDER" \\\n', '  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT="$NATIVE_TA_FROZEN_TRAIN_READOUT" \\\n  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON="$NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256="$NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256" \\\n'))
+
+
+def native_ta_frozen_train_readout_guard_source_bridge(expected_before):
+    """Remove only this finite readout route, restoring both captured guard owners."""
+    import hashlib
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    design = _native_v3_development_read(_FROZEN_TRAIN_READOUT_DESIGN['path'], _FROZEN_TRAIN_READOUT_DESIGN['sha256'])
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    require(type(expected_before) is dict and set(expected_before) == set(names), 'FROZEN_TRAIN_EXACT_BEFORE_INVENTORY')
+    before = {}; current = {}; owners = {}
+    for name in names:
+        b = design['before_source'][name]; expected = expected_before[name]
+        digest = expected.get('sha256') if type(expected) is dict else expected
+        path = Path(b['path'])
+        require(path == Path(_FROZEN_TRAIN_READOUT_DESIGN['path']).parent / 'SOURCE_BEFORE' / name
+            and path.is_file() and not path.is_symlink() and path.resolve() == path
+            and b['sha256'] == digest, 'FROZEN_TRAIN_AUTHENTIC_BEFORE')
+        raw = path.read_bytes(); require(hashlib.sha256(raw).hexdigest() == digest, 'FROZEN_TRAIN_BEFORE_SHA')
+        before[name] = raw.decode(); current[name] = (repo / name).read_text()
+        owners[name] = {'before_sha256': digest, 'after_sha256': hashlib.sha256(current[name].encode()).hexdigest()}
+    projection = dict(current); name = names[0]
+    begin = '\n# BEGIN GX1 FROZEN TRAIN READOUT GUARDS 20261201 001\n'
+    end = '# END GX1 FROZEN TRAIN READOUT GUARDS 20261201 001\n'
+    value = projection[name]
+    require(value.count(begin) == 1 and value.endswith(end), 'FROZEN_TRAIN_EXACT_GUARD_APPEND')
+    projection[name] = value[:value.index(begin)]
+    name = names[1]; value = projection[name]
+    for anchor, fragment in _FROZEN_TRAIN_READOUT_SHELL_ADDITIONS:
+        require(value.count(fragment) == value.count(fragment + anchor) == 1, 'FROZEN_TRAIN_EXACT_SHELL_FRAGMENT')
+        value = value.replace(fragment + anchor, anchor, 1)
+    projection[name] = value
+    require(projection == before, 'FROZEN_TRAIN_PREDECESSOR_GUARDS_BYTE_EXACT')
+    return {'source_design': _FROZEN_TRAIN_READOUT_DESIGN, 'owners': owners, 'old_guard_routes_preserved': True,
+        'new_route_frozen_TRAIN_evaluation_only': True, 'shell_fragments': 4}
+
+
+def _native_ta_frozen_train_readout_environment(plan_sha256, bound):
+    require = _native_v3_development_require
+    prefix = _FROZEN_TRAIN_READOUT_PREFIX
+    expected = {prefix: 'true', prefix + '_PLAN_JSON': bound['plan']['path'], prefix + '_PLAN_SHA256': plan_sha256,
+        'GX1_POWER_BENCHMARK_SCOPE_JSON': '', 'GX1_POWER_BENCHMARK_SCOPE_SHA256': ''}
+    fields = {'MAX_WALL_SECONDS': 1800, 'MODEL_MAX_WALL_SECONDS': 1770,
+        'ATTENDED_STAGE_REQUIRED': 'false', 'GPU_INDEX': 0, 'GPU_MAX_POWER_LIMIT_W': 250, 'GPU_MAX_POWER_DRAW_W': 250,
+        'GPU_MAX_CORE_TEMP_C': 75, 'GPU_MAX_MEMORY_TEMP_C': 80, 'GPU_MAX_MEMORY_USED_MIB': 12288,
+        'GPU_MONITOR_INTERVAL_SECONDS': 1, 'CPU_MAX_TEMP_C': 80, 'CPU_MAX_PACKAGE_POWER_W': 125,
+        'HOST_MIN_AVAILABLE_MEMORY_BYTES': 8589934592, 'HOST_MIN_COMMIT_HEADROOM_BYTES': 8589934592}
+    expected.update({'GX1_TRAINER_' + key: str(value) for key, value in fields.items()})
+    require(all(not key.startswith(prefix) or key in expected for key in os.environ), 'FROZEN_TRAIN_UNKNOWN_ENV')
+    require(all(value in ('', 'false') for key, value in os.environ.items()
+        if key.startswith('GX1_NATIVE_') and not key.startswith(prefix)), 'FROZEN_TRAIN_MIXED_NATIVE_ENV')
+    require(all(os.environ.get(key) == value for key, value in expected.items()), 'FROZEN_TRAIN_EXACT_RESOURCE_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_native_ta_frozen_train_readout_execution(*, plan_sha256):
+    """Only frozen TRAIN scoring; no fit, optimizer step or development VAL authority."""
+    from gx1.audit import native_future_state_batch_order_train_evaluation_v1 as owner
+    require = _native_v3_development_require
+    repo = Path(__file__).resolve().parents[2]
+    require(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}', plan_sha256) is not None, 'FROZEN_TRAIN_TYPED_SHA')
+    preflight = sys.argv[-1:] == ['--preflight']
+    require(len(sys.argv) == (6 if preflight else 5), 'FROZEN_TRAIN_EXACT_ARGV')
+    path = str(repo / 'configs/research' / (_FROZEN_TRAIN_READOUT_NAME + '.json'))
+    argv = [_FROZEN_TRAIN_READOUT_PATH_FLAG, path, _FROZEN_TRAIN_READOUT_SHA_FLAG, plan_sha256] + (['--preflight'] if preflight else [])
+    require(Path.cwd().resolve() == repo and Path(sys.executable).absolute() == repo / '.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo / 'gx1/audit/native_future_state_batch_order_train_evaluation_v1.py'
+        and sys.argv[1:] == argv, 'FROZEN_TRAIN_EXACT_ARGV')
+    bound = owner.inspect(plan_path=path, plan_sha256=plan_sha256, admitted=not preflight)
+    root = str(Path('/home/andre2/GX1_RUNS') / _FROZEN_TRAIN_READOUT_NAME)
+    require(type(bound) is dict and bound.get('preflight') is preflight and bound.get('role') == 'evaluation'
+        and bound.get('plan') == {'path': path, 'sha256': plan_sha256}
+        and bound.get('output_root') == root, 'FROZEN_TRAIN_METADATA_BINDING')
+    plan = bound['plan_value']
+    require(type(plan) is dict and plan.get('run_id') == _FROZEN_TRAIN_READOUT_NAME and plan.get('role') == 'evaluation'
+        and plan.get('source_design') == _FROZEN_TRAIN_READOUT_DESIGN and plan.get('input_scope') == 'native_XAU_technical_only'
+        and plan.get('output_root') == root and plan.get('execution') == _native_v3_development_execution('warm'),
+        'FROZEN_TRAIN_EXACT_PLAN_IDENTITY')
+    design = _native_v3_development_read(_FROZEN_TRAIN_READOUT_DESIGN['path'], _FROZEN_TRAIN_READOUT_DESIGN['sha256'])
+    require(type(design.get('GPU_power_target_W')) is int and design['GPU_power_target_W'] == 200,
+        'FROZEN_TRAIN_FIXED_200W_TARGET')
+    expected = {'model_forwards': 1385, 'backbone_forwards': 1385, 'readout_forwards': 1385, 'scoring_forwards': 1385,
+        'model_constructions': 1, 'optimizer_constructions': 1, 'checkpoint_loads': 1, 'model_restores': 1,
+        'optimizer_steps': 0, 'backward_calls': 0, 'checkpoint_writes': 0, 'development_VAL_forward_rows': 0,
+        'development_VAL_context_rows': 0, 'CONTROL_VAL_TEST_rows': 0, 'TEST_rows': 0, 'GC_rows': 0, 'M1_rows': 0,
+        'normalization_fits': 0, 'prior_fits': 0, 'logit_archive_writes': 1, 'logit_archive_readbacks': 1,
+        'feature_cache_payload_loads': 1, 'target_archive_loads': 1, 'truth_fields_decoded': 14, 'TRAIN_forward_rows': 354550}
+    limits = plan.get('limits')
+    require(type(limits) is dict and all(type(limits.get(k)) is int and limits[k] == v for k, v in expected.items()),
+        'FROZEN_TRAIN_EXACT_ZERO_UPDATE_COUNTS')
+    resource = _native_ta_frozen_train_readout_environment(plan_sha256, bound)
+    power = _native_ta_accuracy_bias_evaluation_power_proof(bound)
+    return {**resource, **expected, 'plan': bound['plan'], 'output_root': root, 'preflight': preflight,
+        'kind': 'native_ta_frozen_train_readout', 'metadata_owner_verified_before_NN': True, 'power_proof': power,
+        'evaluation_authority_granted': not preflight, 'training_authority_granted': False,
+        'optimizer_authority_granted': False, 'main_fit_authority_granted': False, 'development_VAL_authority_granted': False}
+# END GX1 FROZEN TRAIN READOUT GUARDS 20261201 001

@@ -150,6 +150,11 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
 # BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001
 # BEGIN GX1 BATCH ORDER STATE 20261130 001
+# BEGIN GX1 FROZEN TRAIN READOUT STATE 20261201 001
+NATIVE_TA_FROZEN_TRAIN_READOUT=false
+NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON=
+NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256=
+# END GX1 FROZEN TRAIN READOUT STATE 20261201 001
 NATIVE_TA_BATCH_ORDER=false
 NATIVE_TA_BATCH_ORDER_PLAN_JSON=
 NATIVE_TA_BATCH_ORDER_PLAN_SHA256=
@@ -1431,6 +1436,57 @@ configure_native_provider_hlc_learning_resume() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
+
+# BEGIN GX1 FROZEN TRAIN READOUT ROUTE 20261201 001
+matches_bound_native_ta_frozen_train_readout() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_future_state_batch_order_train_evaluation_v1 \
+    && "$4" == --batch-order-train-evaluation-plan-json \
+    && "$6" == --batch-order-train-evaluation-plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local run_id=NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001
+  local expected_plan="$REPO_ROOT/configs/research/$run_id.json"
+  [[ "$5" == "$expected_plan" && -f "$expected_plan" && ! -L "$expected_plan" \
+    && "$(readlink -f "$expected_plan")" == "$expected_plan" \
+    && "$(/usr/bin/sha256sum "$expected_plan" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_native_ta_frozen_train_readout() {
+  matches_bound_native_ta_frozen_train_readout "$@" || { echo 'FATAL: exact frozen TRAIN readout CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: frozen TRAIN readout requires canonical trainer containment only' >&2; exit 75;
+  }
+  local output=/home/andre2/GX1_RUNS/NATIVE_TA_FROZEN_TRAIN_READOUT_20261201_001
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" \
+    && ! -L "${output%/*}" && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: frozen TRAIN readout requires fresh canonical output' >&2; exit 75;
+  }
+  NATIVE_TA_FROZEN_TRAIN_READOUT=true
+  NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON="$5"
+  NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=1800
+  TRAINER_MODEL_MAX_WALL_SECONDS=1770
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 FROZEN TRAIN READOUT ROUTE 20261201 001
 
 # BEGIN GX1 BATCH ORDER ROUTE 20261130 001
 matches_bound_native_ta_batch_order() {
@@ -3733,6 +3789,14 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 FROZEN TRAIN READOUT DISPATCH 20261201 001
+  local frozen_train_readout_arg
+  for frozen_train_readout_arg in "$@"; do
+    case "$frozen_train_readout_arg" in
+      --batch-order-train-evaluation-plan-json|--batch-order-train-evaluation-plan-json=*|--batch-order-train-evaluation-plan-sha256|--batch-order-train-evaluation-plan-sha256=*) configure_native_ta_frozen_train_readout "$@"; return ;;
+    esac
+  done
+# END GX1 FROZEN TRAIN READOUT DISPATCH 20261201 001
 # BEGIN GX1 BATCH ORDER DISPATCH 20261130 001
   local batch_order_arg
   for batch_order_arg in "$@"; do
@@ -5939,6 +6003,9 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT="$NATIVE_TA_FROZEN_TRAIN_READOUT" \
+  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON="$NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_JSON" \
+  --setenv=GX1_NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256="$NATIVE_TA_FROZEN_TRAIN_READOUT_PLAN_SHA256" \
   --setenv=GX1_NATIVE_TA_BATCH_ORDER="$NATIVE_TA_BATCH_ORDER" \
   --setenv=GX1_NATIVE_TA_BATCH_ORDER_PLAN_JSON="$NATIVE_TA_BATCH_ORDER_PLAN_JSON" \
   --setenv=GX1_NATIVE_TA_BATCH_ORDER_PLAN_SHA256="$NATIVE_TA_BATCH_ORDER_PLAN_SHA256" \
