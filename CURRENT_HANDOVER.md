@@ -5,15 +5,26 @@
 Brukeren har bedt om neste punkter og retting av konkrete mangler. Aktivscope:
 `/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_SCOPE.json`.
 Arbeidsstatus eies av NEXT_RUN_POLICY.current_work.oof_prefix_work.
-Kilden er kvalifisert:201eiere,351nye/berørteCPUtester PASS og412uendrede
-PASS gjenbrukt (763unikeaktuelle). Treeldre FrozenPool-lastappend-bridgecaser
-er eksplisittavløst avnyeksaktseks-eier-reversering, ikke hevdetaktuellePASS.
-SOURCE_QUALIFICATION SHA f28b10dc6a925f6688c9997ee8a048c98bc81d635fbeffd0414cdd3575c1144e.
-Egne targetprefix/norm/prior, variable cutoff-loader/
-score/step/observer og typet OOF-proveniens. Egen full-prefixINITIAL og
-warm/cold/ekte tail kvalifiseres før F1s to genuine grener/to pass hver.
-Ingen datafit/NN/trening er ennå admitted. Alle6globale flagg false.
-Ingen automatisk F2–F4-skalering; F1 har forhåndslåst ROOT-review/stoppgrense.
+DATA001, F1INITIAL001 og F1WARM001 er COMPLETE med eksakte tellinger,
+seks bookends og fysisk uavhengig Mac-FINAL. Fire egne prefixnormer/priorer,
+åtte sertifiserte projeksjoner/32artefakter er laget. INITIAL dekker hele
+F1-prefixet70579rader/276genuine NN-forwards og bitlik egenprior. WARM har
+3ekte oppdateringer96+19+96rader og tre full10-readback checkpoints; ingen
+vitenskapelig F1-fit er startet. Ingen fullført engangsplan relanseres.
+
+En konkret manglende kobling til oppskriftens eksisterende allocatorpolicy
+rettes før scoring: frigjør bare ubrukt CUDA-cache før/etter score med
+eksisterende state/RNG/AdamW/gradNone-kontroll; ingen nullstilling av peak.
+Bare runtime, authority og deres to tester endres. En eksakt avgrenset
+kildebro skal bevare DATA/INITIAL/WARM fra kvalifisering001; øvrige197eiere
+og numeriske primitiver er uendret. Sourcekvalifisering002 er PASS:779unikeaktuelle tester (79kjørt nå,
+700uendrede PASS gjenbrukt),201eiere; SHA
+d189eb62b126ca187eecf23449d4f544463c85715203085a334e24a43dba4288.
+Policy har autentisert gjeldende referanse.
+Alle6globale treningsflagg er false mens korreksjonen kvalifiseres.
+Neste konkrete steg er kald replay fra WARMcursor2 til cursor3/full10,
+deretter F1s to genuine grener/to pass hver. Ingen automatisk F2–F4-
+skalering; F1 har forhåndslåst ROOT-review/stoppgrense.
 Eksisterende mål/tap/arkitektur/terskler/vakter og TEST-forsegling beholdes.
 
 ## Fire avtalte leveranser fullført — alle porter lukket
@@ -67,12 +78,12 @@ Tidligere54.5265% er conditionalSIDE med annen støtte/mål. Ingen ny
 modellkvalitetsforbedring hevdes i dette målet. Jan–JunVAL er gjenbrukt
 utvikling; generalisering/Entry/Exit/økonomi/edge er fortsatt ubevist.
 
-OOF er plan, ikke fitklart: prefixmaterialisering/-sertifikater, egne norm/
-prior/fabrikker, variableprefix-loader/restore og multi-producer-metaproveniens
-må kvalifiseres før egne engangsplaner. Ingen OOF-fit startet. Samme målte
-proxies gir F1toNN×topass2944updates/1t48m10s, allefold29488updates/17t21m15s;
-segmentreserver/caps26t40m. Prefix/kvalifisering/SOURCE/FINAL/operator/meta-fit
-kommer utenom. Ingen måltOOF-throughput eller generell2t-epokegaranti.
+F1-piloten har fast70579rader,736oppdateringer/pass og to pass pergren
+(2944oppdateringer totalt). Begge egne full-prefix postfit M5SIDE NLL og
+Brier må slå egen INITIAL/prior under både rad- og målbarvekting før
+skalering vurderes. OOF2022 er rapport, ikke valg av oppskrift. Senere
+metafit krever genuine F1+F2-output og segl før2024–25. Ingen målt ny
+accuracygevinst eller generell2t-epokegaranti foreligger ennå.
 
 ## Bevarte feil og minste rettelse
 
@@ -104,5 +115,5 @@ Ingen nyDATA/RUNS-opprydding: bare retention-eier etterGX1_RULES9;
 målinger, ikke nytt lagringsbevis. Prosjektrevisjonens øvrige forslag står i
 GX1_PROJECT_REVIEW_20261201_001/REPORT.json; historikken finnes i Git.
 
-Neste arbeid krever egen konkret OOF-prefix-/kvalifiseringsplan. Ingen
-automatisk videreføring eller overvåking er nødvendig for de fullførte jobbene.
+Aktuell OOF-prefix/F1-scope er konkret autorisert av siste brukerbeskjed;
+se øverst og policy. Gamle fullførte mål gir ingen ny launcherautoritet.

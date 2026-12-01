@@ -132,6 +132,7 @@ def pipeline(monkeypatch):
     from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
     core, train, owner = old.core, old.train, old.o
     registry = {}; rng = {'token': 0}; options = {'mutate_checkpoint': False, 'corrupt_restore': False}; created = []
+    phase_events = []; forward_rows = []
 
     def plain(value):
         if isinstance(value, torch.Tensor): return {'dtype': str(value.dtype), 'shape': list(value.shape), 'values': value.detach().cpu().tolist()}
@@ -176,7 +177,9 @@ def pipeline(monkeypatch):
     class Model(torch.nn.Module):
         def __init__(self):
             super().__init__(); self.backbone = Body(); self.readout = Readout(); self.research_objective = {'contract_sha256': 'm' * 64}
-        def forward(self, **features): return self.readout(self.backbone(features['x']))
+        def forward(self, **features):
+            forward_rows.append(int(features['x'].shape[0]))
+            return self.readout(self.backbone(features['x']))
     class Optimizer:
         def __init__(self, parameters, **kw): self.state = {}; self.updates = 0
         def state_dict(self): return {'updates': self.updates}
@@ -203,13 +206,29 @@ def pipeline(monkeypatch):
         optimizer.updates += 1; rng['token'] += 1
         counts['optimizer_steps'] += 1; counts['backward_calls'] += 1
         return {'logical_step': index+1, 'backbone_data_gradient_l2': int(index != 0), 'loss': .5}
+    real_release = train.release_phase_allocator_cache
+    def release_cache(model, optimizer, *, label):
+        # Exercise the real owner's CPU no-op branch, with call-order/state spies.
+        assert next(model.parameters()).device.type == 'cpu'
+        before = (sha(model.state_dict()), sha(optimizer.state_dict()), sha(dict(rng)))
+        report = real_release(model, optimizer, label=label)
+        after = (sha(model.state_dict()), sha(optimizer.state_dict()), sha(dict(rng)))
+        assert before == after
+        phase_events.append({'event': 'allocator', 'label': label, 'model_id': id(model),
+                             'optimizer_id': id(optimizer), 'forwards': len(forward_rows), 'report': copy.deepcopy(report)})
+        return report
+    def forbidden_cuda_cache_or_peak_reset(*args, **kwargs):
+        raise AssertionError('RUNTIME_MUST_USE_EXISTING_ALLOCATOR_OWNER_WITHOUT_RESET')
     def score(model, ctx, *, initial, batch_rows):
+        phase_events.append({'event': 'score_begin', 'rows': ctx['rows'], 'forwards': len(forward_rows)})
         before = model.training; model.eval(); outputs = {k: np.empty((ctx['rows'], 5), np.float32) for k in ('side_logits', 'activity_logits')}
         with torch.no_grad():
             for left in range(0, ctx['rows'], batch_rows):
                 right = min(left+batch_rows, ctx['rows']); current = packet(ctx, np.arange(left, right, dtype=np.int64)); out = model(**current['features'])
                 for key in outputs: outputs[key][left:right] = out[key].numpy()
-        model.train(before); return {'rows': ctx['rows'], 'synthetic_only': True}, outputs
+        model.train(before)
+        phase_events.append({'event': 'score_end', 'rows': ctx['rows'], 'forwards': len(forward_rows)})
+        return {'rows': ctx['rows'], 'synthetic_only': True}, outputs
     def restore(model, optimizer, cp, **kw):
         assert train.checkpoint_proof(cp) == kw['expected_state_proof'] and cp['producer']['original_plan'] == kw['original_plan_ref']
         assert cp['position']['logical_cursor'] == kw['expected_cursor'] and cp['trajectory'] == kw['trajectory']
@@ -220,6 +239,9 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(core, 'future_cuda_step', step); monkeypatch.setattr(factory, 'build_native_future_state_model', build)
     monkeypatch.setattr(torch.optim, 'AdamW', Optimizer); monkeypatch.setattr(torch.cuda, 'max_memory_reserved', lambda: 0); monkeypatch.setattr(torch.cuda, 'max_memory_allocated', lambda: 0)
     monkeypatch.setattr(torch, 'load', lambda path, **kw: copy.deepcopy(registry[str(path)]))
+    monkeypatch.setattr(train, 'release_phase_allocator_cache', release_cache)
+    for name in ('empty_cache', 'reset_peak_memory_stats', 'reset_max_memory_allocated', 'reset_max_memory_cached'):
+        if hasattr(torch.cuda, name): monkeypatch.setattr(torch.cuda, name, forbidden_cuda_cache_or_peak_reset)
     monkeypatch.setattr(data, 'load_context', lambda manifest, *, population, **kw: context)
     monkeypatch.setattr(data, 'packet', packet); monkeypatch.setattr(mechanics, 'make_schedule', lambda ctx: canonical); monkeypatch.setattr(mechanics, 'score', score)
     monkeypatch.setattr(observer, 'NativeFutureStateStepObserver', lambda **kw: types.SimpleNamespace(_pending=None))
@@ -239,6 +261,7 @@ def pipeline(monkeypatch):
             'model_state_sha256': sha(fresh.state_dict()), 'rng_sha256': sha({'token': 0}), 'outside': outside(fresh)}
         p['limits'] = runtime.limits(p); return p
     return types.SimpleNamespace(plan=plan, registry=registry, options=options, context=context, created=created,
+        phase_events=phase_events, forward_rows=forward_rows,
         run=lambda p, name: runtime.run_nn(p, ref(name+'_PLAN.json'), Path('/synthetic/OOF_RUNTIME')/name, {}, dict.fromkeys(p['limits'], 0)))
 
 
@@ -250,6 +273,22 @@ def test_fake_initial_pipeline_counts_entire_prefix_without_cuda_or_optimizer(pi
     assert body['whole_prefix_rows'] == FIT_ROWS and body['actual_full_prefix_NN_forwards'] == 276
     assert len(report['state_proofs']) == 1 and report['qualification_only'] is True
     assert str(next(pipeline.created[0].parameters()).device) == 'cpu'
+    assert len(pipeline.created) == 1 and len(pipeline.forward_rows) == 276
+    assert sum(pipeline.forward_rows) == FIT_ROWS
+    events = pipeline.phase_events
+    assert [event['event'] for event in events] == ['allocator', 'score_begin', 'score_end', 'allocator']
+    first, last = events[0], events[-1]
+    assert first['label'] == 'OOF_INITIAL_BEFORE_SCORE' and last['label'] == 'OOF_INITIAL_AFTER_SCORE'
+    assert first['forwards'] == 0 and last['forwards'] == 276
+    assert first['model_id'] == last['model_id'] == id(pipeline.created[0])
+    assert first['optimizer_id'] == last['optimizer_id']
+    score = pipeline.registry[report['initial_score']['path']]
+    assert score['allocator_boundaries'] == [first['report'], last['report']]
+    assert score['allocator_boundaries'] == [
+        {'label': 'OOF_INITIAL_BEFORE_SCORE', 'applied': False, 'reason': 'MODEL_NOT_CUDA'},
+        {'label': 'OOF_INITIAL_AFTER_SCORE', 'applied': False, 'reason': 'MODEL_NOT_CUDA'},
+    ]
+
 
 
 def test_fake_warm_then_cold_replays_same_full10_step_and_actual_tail(pipeline):
@@ -265,6 +304,8 @@ def test_fake_warm_then_cold_replays_same_full10_step_and_actual_tail(pipeline):
     original = pipeline.registry[warm_report['last_checkpoint']['path']]['proof']
     replay = pipeline.registry[report['last_checkpoint']['path']]['proof']
     assert original == replay and report['original_plan'] == cold['original_plan']
+    # No per-step, checkpoint or restore cache release: these runs do no scoring.
+    assert pipeline.phase_events == [] and pipeline.forward_rows == [96, 19, 96, 96]
 
 
 def test_fake_checkpoint_rng_mutation_fails_instead_of_cleanup(pipeline):

@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "OOF_PREFIX_SOURCE_PREPARATION_ALL_TRAINING_CLOSED",
+  "status": "OOF_PREFIX_COLD_READY_CLOSED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "OOFprefix/data/cutoff/provenance adapters sourcequalified201owners; 351new/relevantCPUtestsPASS plus412unchangedPASSreused. Noactualprefixfit/NNjobadmittedyet.",
+    "current_activity": "All4ownprefixes/norms/priors COMPLETE physicalFINAL, 8targetsprojected. ActualF1factoryINITIALprepared70579rows; noNNtrainingyet.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -28636,7 +28636,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Campaign002 completed2full epochs and7388 logicaloptimizerupdates; LAST/BESTepoch2 physicallyFINALverified. Prior418actual/256durablepowerstop is historical interruption before these completed epochs.",
-    "current_execution_mode": "four_improvements_complete_all_gates_closed",
+    "current_execution_mode": "oof_cold_ready_closed",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -29070,12 +29070,12 @@
       }
     },
     "oof_prefix_work": {
-      "status": "SOURCE_QUALIFIED_DATA_JOB_PENDING",
+      "status": "DATA_INITIAL_WARM_COMPLETE_ALLOCATOR_CORRECTION_QUALIFIED",
       "scope": {
         "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_SCOPE.json",
         "sha256": "c9bc7fa08fd9c400a5cfc689f480f3e017c56cc5196e4915a0c160acdc1fa5fe"
       },
-      "phase": "prefix_data_and_variable_mechanics",
+      "phase": "F1_cold_replay_pending",
       "training_admitted": false,
       "F1_scientific_fit_admitted": false,
       "TEST_authorized": false,
@@ -29084,12 +29084,42 @@
         "sha256": "1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a"
       },
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_QUALIFICATION.json",
-        "sha256": "f28b10dc6a925f6688c9997ee8a048c98bc81d635fbeffd0414cdd3575c1144e"
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_QUALIFICATION_002.json",
+        "sha256": "d189eb62b126ca187eecf23449d4f544463c85715203085a334e24a43dba4288"
       },
-      "current_unique_passed_tests": 763,
-      "current_executed_tests": 351,
-      "source_owners": 201
+      "current_unique_passed_tests": 779,
+      "current_executed_tests": 79,
+      "source_owners": 201,
+      "data_result": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_PREFIX_DATA_20261201_001/RESULT.json",
+        "sha256": "e2b3c1a94c6248bed196e9257128828374dfbd6fe311d3920cd918bfed074b60"
+      },
+      "data_FINAL": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_PREFIX_DATA_20261201_001_FINAL_BACKUP.json",
+        "sha256": "e93ba2b8d9d67b8d744aa9d2e8a78383023e28e2f55c24b5453af5b6dc2a1ef9"
+      },
+      "data_no_NN_updates": true,
+      "initial_result": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_F1_INITIAL_20261201_001/RESULT.json",
+        "sha256": "e5a0f3f686fec29bbaf189c90aeb5de8f73d2cbd03804c79bc6b80db0e5d1a8b"
+      },
+      "initial_FINAL": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_INITIAL_20261201_001_FINAL_BACKUP.json",
+        "sha256": "85eea0a6afc0de2c26225e4d24cc1440b8c2336d008c6f064ad0593a3d8383e1"
+      },
+      "warm_result": {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_F1_WARM_20261201_001/RESULT.json",
+        "sha256": "1c2af93823cf27ef032e01d7ae1b9482f43bac0a4f43afc0db7043803bdc9d77"
+      },
+      "warm_FINAL": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_WARM_20261201_001_FINAL_BACKUP.json",
+        "sha256": "7b83d69fc3ece65043c3a2391af5e0f502eb3b5fd4bfba545ef1caf969c6850f"
+      },
+      "unchanged_passing_tests_reused": 700,
+      "allocator_correction": "Existing fixed cache-only phase release before/after scoring; model/AdamW/RNG unchanged, no peak resets",
+      "qualified_inputs_reused_without_rebuild": true,
+      "F1_capacity_stop_review_required": true,
+      "no_automatic_F2_F4": true
     }
   },
   "gc_order_flow_research_20261006": {
@@ -115273,6 +115303,144 @@
     "final_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_002/NATIVE_TA_TWO_NN_PARITY_20261201_002_FINAL_BACKUP.json",
       "sha256": "92a42eb1907bd790f6af5e2d3ad3753a9ca8a1334c7e0756fb321da885386dcd"
+    }
+  },
+  "native_ta_oof_prefix_data_20261201_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "kind": "data",
+    "role": "producer",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_TA_OOF_PREFIX_DATA_20261201_001.json",
+      "sha256": "cd9a30967bafccd2ae5bda2c173fa96f0a66b474e52bcb613f973e265253774e"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+      "sha256": "1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a"
+    },
+    "execution_authorized": false,
+    "evaluation_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "normalization_fit_authorized": false,
+    "prior_fit_authorized": false,
+    "calibration_fit_authorized": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "actual_metadata_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_PREFIX_DATA_20261201_001_ACTUAL_METADATA_PROOF.json",
+      "sha256": "4f2db808b3d614f2c080795beecafa6be31a3450058ee2d3fcc640786a992dba"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_PREFIX_DATA_20261201_001_PREFLIGHT.json",
+      "sha256": "afd7d84ba5dd20f9ee3d12aeaf64b624082adf10cfacdb8f50bcd870667d8f3c"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_PREFIX_DATA_20261201_001_SOURCE_BACKUP.json",
+      "sha256": "9024c071ee993ab6d6fddf954d65715fa4bc035ca418e35180a91c9375b53194"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_PREFIX_DATA_20261201_001_ACCEPTANCE.json",
+      "sha256": "f97e07726e7a4bf8cf17c233aa8a39ac29d262bb11ce8ec79dbee75ecd2f5a7c"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_PREFIX_DATA_20261201_001_FINAL_BACKUP.json",
+      "sha256": "e93ba2b8d9d67b8d744aa9d2e8a78383023e28e2f55c24b5453af5b6dc2a1ef9"
+    }
+  },
+  "native_ta_oof_f1_initial_20261201_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "kind": "initial",
+    "role": "evaluation",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_TA_OOF_F1_INITIAL_20261201_001.json",
+      "sha256": "3a6f17f83c3187f03bb967de6e4c42ea54170218e810f6e7b8393361cd751052"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+      "sha256": "1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a"
+    },
+    "execution_authorized": false,
+    "evaluation_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "normalization_fit_authorized": false,
+    "prior_fit_authorized": false,
+    "calibration_fit_authorized": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "actual_metadata_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_INITIAL_20261201_001_ACTUAL_METADATA_PROOF.json",
+      "sha256": "defe549391ca832c1855bd8f0e2ece4fcf666edb67ab7a349b9b2bf913bac167"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_INITIAL_20261201_001_PREFLIGHT.json",
+      "sha256": "8bb1313af477ba55393a58f9d4325d1089052e8854decb51a2f903d972fce1dd"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_INITIAL_20261201_001_SOURCE_BACKUP.json",
+      "sha256": "c883e9f12b0891130f9deffe261b8868130a8bdf80708b97d71f42ec612055ad"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_INITIAL_20261201_001_ACCEPTANCE.json",
+      "sha256": "cc8fbad1da3d762d3de0b9a2ab384f12ee64d3130870071dfad87d723d38a406"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_INITIAL_20261201_001_FINAL_BACKUP.json",
+      "sha256": "85eea0a6afc0de2c26225e4d24cc1440b8c2336d008c6f064ad0593a3d8383e1"
+    }
+  },
+  "native_ta_oof_f1_warm_20261201_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "kind": "warm",
+    "role": "technical_fit",
+    "plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_TA_OOF_F1_WARM_20261201_001.json",
+      "sha256": "e0e10f1e51a8c9d0743cdc91d90d13cf4dc2cc94147d2b34006e38f596245cec"
+    },
+    "source_design": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/SOURCE_DESIGN.json",
+      "sha256": "1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a"
+    },
+    "execution_authorized": false,
+    "evaluation_authorized": false,
+    "training_authorized": false,
+    "optimizer_authorized": false,
+    "main_fit_authorized": false,
+    "development_VAL_authorized": false,
+    "normalization_fit_authorized": false,
+    "prior_fit_authorized": false,
+    "calibration_fit_authorized": false,
+    "test_authorized": false,
+    "spending_authorized": false,
+    "remaining_invocations": 0,
+    "relaunch_allowed": false,
+    "actual_metadata_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_WARM_20261201_001_ACTUAL_METADATA_PROOF.json",
+      "sha256": "64b39167b141d0da6fe13d78800335ab0275cdc860f9b9119b8f4ab4ee23711c"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_WARM_20261201_001_PREFLIGHT.json",
+      "sha256": "5dc53d6a5560b3c317f34243cff12c403965324ac2b27fba577b4dec487f70a2"
+    },
+    "source_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_WARM_20261201_001_SOURCE_BACKUP.json",
+      "sha256": "d3233eda219fb0c33e84fd597e4f56e43f74521fe99215657ff03c45b23d1084"
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_WARM_20261201_001_ACCEPTANCE.json",
+      "sha256": "317a08ebe68b61e4294cba498b524a20552b1d40f490b9661b68663ffc6b28ba"
+    },
+    "final_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F1_WARM_20261201_001_FINAL_BACKUP.json",
+      "sha256": "7b83d69fc3ece65043c3a2391af5e0f502eb3b5fd4bfba545ef1caf969c6850f"
     }
   }
 }

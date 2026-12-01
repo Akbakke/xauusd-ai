@@ -32,6 +32,20 @@ NEW_OWNERS={'gx1/audit/native_future_state_oof_prefix_data_v1.py','tests/test_na
 PARENT_KINDS={'initial':('data',),'warm':('initial',),'cold':('warm',),'c1':('cold',),'c2':('c1',),'o1':('c2',),'o2':('o1',)}
 AUTHORITY_FLAGS=('execution_authorized','evaluation_authorized','training_authorized','optimizer_authorized','main_fit_authorized','development_VAL_authorized','normalization_fit_authorized','prior_fit_authorized','calibration_fit_authorized','relaunch_allowed')
 PROOF_KEYS=('trajectory','position','model_state','optimizer_state','scheduler_state','rng_state','training','optimizer_parameter_names','steps','scores')
+OLD_SOURCE_QUALIFICATION={'path':str(E/'SOURCE_QUALIFICATION.json'),'sha256':'f28b10dc6a925f6688c9997ee8a048c98bc81d635fbeffd0414cdd3575c1144e'}
+ALLOCATOR_SOURCE_CAPTURE={'path':str(E/'ALLOCATOR_GENERATION_SOURCE_BEFORE.json'),'sha256':'a3ebac24f5d2e6a1e83717b13ee11e66254d5db6c79c68f41057373521940faa'}
+ALLOCATOR_CHANGED_OWNERS={'gx1/audit/native_future_state_oof_campaign_runtime_v1.py','gx1/audit/native_future_state_oof_campaign_v1.py',
+ 'tests/test_native_future_state_oof_campaign_runtime_v1.py','tests/test_native_future_state_oof_campaign_v1.py'}
+ALLOCATOR_PARENT_KINDS=('data','initial','warm')
+ALLOCATOR_RUNTIME='gx1/audit/native_future_state_oof_campaign_runtime_v1.py'
+ALLOCATOR_BLOCKS=(
+ "  # BEGIN OOF ALLOCATOR BEFORE SCORE 20261201\n"
+ "  allocator_before=train.release_phase_allocator_cache(model,optimizer,label='OOF_'+label+'_BEFORE_SCORE')\n"
+ "  # END OOF ALLOCATOR BEFORE SCORE 20261201\n",
+ "  # BEGIN OOF ALLOCATOR AFTER SCORE 20261201\n"
+ "  allocator_after=train.release_phase_allocator_cache(model,optimizer,label='OOF_'+label+'_AFTER_SCORE')\n"
+ "  report['allocator_boundaries']=[allocator_before,allocator_after]\n"
+ "  # END OOF ALLOCATOR AFTER SCORE 20261201\n")
 
 
 def _runtime():
@@ -70,9 +84,49 @@ def operational_source_bridge():
             'guards':native_ta_oof_campaign_source_bridge({n:b[n]['sha256']for n in GUARDS})}
 
 
+def allocator_generation_bridge(source_owners):
+    capture=read(ALLOCATOR_SOURCE_CAPTURE);old=read(OLD_SOURCE_QUALIFICATION)
+    need(capture['old_source_qualification']==OLD_SOURCE_QUALIFICATION
+        and capture['allowed_parent_kinds']==list(ALLOCATOR_PARENT_KINDS)
+        and set(capture['before_source'])==ALLOCATOR_CHANGED_OWNERS,'OOF_ALLOCATOR_BOUND_CAPTURE')
+    need(old['schema_version']=='gx1_native_ta_oof_source_qualification_v1'and old['status']=='PASS_SOURCE_ONLY'
+        and old['source_design']==DESIGN and type(source_owners)is dict
+        and len(source_owners)==len(old['source_owners'])==201
+        and set(source_owners)==set(old['source_owners']),'OOF_ALLOCATOR_EXACT_201_INVENTORY')
+    changed={n for n,h in source_owners.items()if h!=old['source_owners'][n]}
+    need(changed==ALLOCATOR_CHANGED_OWNERS,'OOF_ALLOCATOR_EXACT_FOUR_DELTAS')
+    for n,b in capture['before_source'].items():
+        need(b['sha256']==old['source_owners'][n]and ref(b['path'])==b,'OOF_ALLOCATOR_AUTHENTIC_BEFORE:'+n)
+    runtime=REPO/ALLOCATOR_RUNTIME;raw=runtime.read_bytes();projected=raw
+    need(ref(runtime)['sha256']==source_owners[ALLOCATOR_RUNTIME],'OOF_ALLOCATOR_CURRENT_RUNTIME')
+    for block in ALLOCATOR_BLOCKS:
+        value=block.encode();need(projected.count(value)==1,'OOF_ALLOCATOR_EXACT_BOUNDARY_BLOCK')
+        projected=projected.replace(value,b'',1)
+    before=capture['before_source'][ALLOCATOR_RUNTIME]
+    need(projected==Path(before['path']).read_bytes(),'OOF_ALLOCATOR_RUNTIME_ONLY_BOUNDARY_ADDITION')
+    return {'schema_version':'gx1_native_ta_oof_allocator_generation_bridge_v1',
+        'old_source_qualification':OLD_SOURCE_QUALIFICATION,'source_capture':ALLOCATOR_SOURCE_CAPTURE,
+        'changed_owners':sorted(changed),'unchanged_owner_count':197,'allowed_parent_kinds':list(ALLOCATOR_PARENT_KINDS),
+        'runtime_owner':ALLOCATOR_RUNTIME,'runtime_before_sha256':before['sha256'],
+        'runtime_after_sha256':source_owners[ALLOCATOR_RUNTIME],'removed_exact_boundary_blocks':2,'runtime_reverse_byte_exact':True}
+
+
+def parent_source_compatible(parent,qref,q):
+    need(parent.get('source_design')==DESIGN,'OOF_PARENT_SAME_DESIGN')
+    if parent.get('source_qualification')==qref and parent.get('source_owners')==q['source_owners']:return True
+    need(qref!=OLD_SOURCE_QUALIFICATION and parent.get('kind')in ALLOCATOR_PARENT_KINDS
+        and parent.get('source_qualification')==OLD_SOURCE_QUALIFICATION
+        and q.get('generation_previous_qualification')==OLD_SOURCE_QUALIFICATION
+        and q.get('allocator_generation_bridge')==allocator_generation_bridge(q['source_owners'])
+        and parent.get('source_owners')==read(OLD_SOURCE_QUALIFICATION)['source_owners'],'OOF_PARENT_EXACT_ALLOCATOR_COMPATIBILITY')
+    return True
+
+
 def source_qualification(binding):
     d=read(DESIGN);prior=read(d['previous_source_qualification']);q=read(binding)
-    need(binding['path']==str(E/'SOURCE_QUALIFICATION.json')and q.get('schema_version')=='gx1_native_ta_oof_source_qualification_v1'
+    path=Path(binding['path']);suffix=re.fullmatch(r'SOURCE_QUALIFICATION(?:_([0-9]{3}))?\.json',path.name)
+    need(path.parent==E and path.resolve()==path and not path.is_symlink()and suffix is not None
+        and(suffix.group(1)is None or int(suffix.group(1))>0)and q.get('schema_version')=='gx1_native_ta_oof_source_qualification_v1'
         and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==DESIGN
         and q.get('previous_source_qualification')==d['previous_source_qualification'],'OOF_SOURCE_QUALIFICATION')
     need(len(prior['source_owners'])==190 and len(q['source_owners'])==201
@@ -84,6 +138,9 @@ def source_qualification(binding):
     for n,h in q['source_owners'].items():
         p=REPO/n;need(type(n)is str and not Path(n).is_absolute()and '..'not in Path(n).parts and p.resolve()==p and p.is_file()and not p.is_symlink()and ref(p)['sha256']==h,'OOF_CURRENT_SOURCE:'+n)
     need(q['operational_source_bridge']==operational_source_bridge(),'OOF_EXACT_SOURCE_BRIDGE')
+    if path.name!='SOURCE_QUALIFICATION.json':
+        need(q.get('generation_previous_qualification')==OLD_SOURCE_QUALIFICATION
+            and q.get('allocator_generation_bridge')==allocator_generation_bridge(q['source_owners']),'OOF_CURRENT_ALLOCATOR_GENERATION_BRIDGE')
     t=q['focused_tests'];need(type(t.get('passed'))is int and t['passed']>0 and t.get('failed')==0 and t.get('exit_code')==0 and t.get('receipts'),'OOF_FOCUSED_TESTS')
     for b in t['receipts']:need(ref(b['path'])==b,'OOF_TEST_RECEIPT')
     return d,q
@@ -123,8 +180,7 @@ def _checkpoint_refs(binding):
 
 def _closed_parent(binding,allowed,qref,q):
     r=read(binding);p=read(r['plan']);root=Path(p['output_root']);kind=p['kind']
-    need(kind in allowed and p['source_design']==DESIGN and p['source_qualification']==qref
-        and p['source_owners']==q['source_owners']and binding==ref(root/'RESULT.json')
+    need(kind in allowed and parent_source_compatible(p,qref,q)and binding==ref(root/'RESULT.json')
         and p['run_id']==root.name and root.parent==RUNS,'OOF_PARENT_SOURCE_KIND_ROOT')
     claimref=ref(root/'CLAIM.json');terminalref=ref(root/'TERMINAL.json');claim=read(claimref);terminal=read(terminalref)
     need(r['status']==COMPLETE and r['kind']==kind and r['error']is None
@@ -210,6 +266,9 @@ def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
     role(kind);d,q=source_qualification(source_qualification_ref);name=_run_id(d,kind,run_id);_reject_completed_kind(kind,name)
     inputs=copy.deepcopy(d['inputs']);ancestors,previous=_ancestors(parent,kind,source_qualification_ref,q)
     inputs.update(source_scope=d['source_scope'],source_design=DESIGN,source_qualification=source_qualification_ref)
+    if 'allocator_generation_bridge'in q:
+        inputs.update(generation_previous_qualification=OLD_SOURCE_QUALIFICATION,allocator_generation_capture=ALLOCATOR_SOURCE_CAPTURE)
+        for i,b in enumerate(read(ALLOCATOR_SOURCE_CAPTURE)['before_source'].values()):inputs['allocator_generation_before_'+str(i)]=b
     p={'schema_version':'gx1_native_ta_oof_campaign_plan_v1','run_id':name,'stage':name.lower(),'kind':kind,'role':role(kind),
        'output_root':str(RUNS/name),'source_design':DESIGN,'source_qualification':source_qualification_ref,
        'source_owners':q['source_owners'],'source_commit':runtime['source_commit'],'inputs':inputs,

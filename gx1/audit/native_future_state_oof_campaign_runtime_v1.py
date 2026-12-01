@@ -125,7 +125,14 @@ def run_nn(plan,binding,root,live,counts):
  def scoring(label,context,initial):
   nonlocal phase
   phase={'role':context['population_role'],'score':True};before=train.checkpoint_proof(make(cursor));outside=old.engine.qualified.outside_state(model)
+  # BEGIN OOF ALLOCATOR BEFORE SCORE 20261201
+  allocator_before=train.release_phase_allocator_cache(model,optimizer,label='OOF_'+label+'_BEFORE_SCORE')
+  # END OOF ALLOCATOR BEFORE SCORE 20261201
   report,outputs=mechanics.score(model,context,initial=initial,batch_rows=256)
+  # BEGIN OOF ALLOCATOR AFTER SCORE 20261201
+  allocator_after=train.release_phase_allocator_cache(model,optimizer,label='OOF_'+label+'_AFTER_SCORE')
+  report['allocator_boundaries']=[allocator_before,allocator_after]
+  # END OOF ALLOCATOR AFTER SCORE 20261201
   need(before==train.checkpoint_proof(make(cursor))and outside==old.engine.qualified.outside_state(model),'SCORE_FULL10_NONMUTATION')
   logits=archive(label,context,outputs);b=owner.development_publish(root,label+'_SCORE.json',{**report,'logits':logits,'label':label,'fold_manifest':plan['fold_manifest']})
   phase={'role':'FIT','score':False};return b,logits

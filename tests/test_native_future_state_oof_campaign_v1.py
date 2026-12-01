@@ -200,3 +200,74 @@ def test_lifecycle_keeps_exact_result_terminal_and_consumed_failures(tmp_path,mo
         assert result['status']=='FAILED_CONSUMED'and terminal['exit_code']==1
         if fault=='helper':assert'SYNTHETIC_HELPER_FAILURE'in result['error']
         if fault=='forbidden':assert result['forbidden_attempts']=={'optimizer_step':1}
+
+
+@pytest.fixture
+def allocator_generation():
+    """Authenticate real source-only before-images; never load market/model data."""
+    old=q.read(q.OLD_SOURCE_QUALIFICATION)
+    owners={n:q.ref(q.REPO/n)['sha256']for n in old['source_owners']}
+    bridge=q.allocator_generation_bridge(owners)
+    qualified={'source_owners':owners,'generation_previous_qualification':q.OLD_SOURCE_QUALIFICATION,
+               'allocator_generation_bridge':bridge}
+    binding={'path':str(q.E/'SOURCE_QUALIFICATION_002.json'),'sha256':'a'*64}
+    return SimpleNamespace(old=old,owners=owners,bridge=bridge,q=qualified,binding=binding)
+
+
+def test_actual_allocator_generation_has_only_four_bound_deltas(allocator_generation):
+    x=allocator_generation
+    assert set(x.bridge['changed_owners'])==q.ALLOCATOR_CHANGED_OWNERS
+    assert x.bridge['unchanged_owner_count']==197 and x.bridge['runtime_reverse_byte_exact']is True
+    assert x.bridge['removed_exact_boundary_blocks']==2
+    assert x.bridge['old_source_qualification']==q.OLD_SOURCE_QUALIFICATION
+    assert x.bridge['source_capture']==q.ALLOCATOR_SOURCE_CAPTURE
+
+
+@pytest.mark.parametrize('kind',q.ALLOCATOR_PARENT_KINDS)
+def test_exact_old_data_initial_warm_sources_reused_without_refit(allocator_generation,kind):
+    x=allocator_generation
+    parent={'kind':kind,'source_design':q.DESIGN,'source_qualification':q.OLD_SOURCE_QUALIFICATION,
+            'source_owners':x.old['source_owners']}
+    assert q.parent_source_compatible(parent,x.binding,x.q)is True
+    assert parent['source_qualification']==q.OLD_SOURCE_QUALIFICATION # never rewritten as generation002
+
+
+@pytest.mark.parametrize('kind',['cold','c1','c2','o1','o2'])
+def test_generation_compatibility_does_not_grandfather_other_jobs(allocator_generation,kind):
+    x=allocator_generation
+    parent={'kind':kind,'source_design':q.DESIGN,'source_qualification':q.OLD_SOURCE_QUALIFICATION,
+            'source_owners':x.old['source_owners']}
+    with pytest.raises(ValueError,match='EXACT_ALLOCATOR_COMPATIBILITY'):
+        q.parent_source_compatible(parent,x.binding,x.q)
+
+
+@pytest.mark.parametrize('fault',['another_owner','inventory','runtime_outside_blocks','runtime_inside_block'])
+def test_allocator_bridge_rejects_any_unqualified_source_change(tmp_path,monkeypatch,allocator_generation,fault):
+    x=allocator_generation;owners=copy.deepcopy(x.owners)
+    if fault=='another_owner':
+        name=next(n for n in owners if n not in q.ALLOCATOR_CHANGED_OWNERS);owners[name]='0'*64
+    if fault=='inventory':owners['unqualified_extra.py']='0'*64
+    if fault.startswith('runtime_'):
+        raw=(q.REPO/q.ALLOCATOR_RUNTIME).read_bytes();fake=tmp_path/q.ALLOCATOR_RUNTIME;fake.parent.mkdir(parents=True)
+        if fault=='runtime_outside_blocks':raw+=b'\n# unqualified change outside allocator blocks\n'
+        else:raw=raw.replace(b'allocator_before=train.release_phase_allocator_cache(',b'allocator_before=unqualified_other_operation(',1)
+        fake.write_bytes(raw);owners[q.ALLOCATOR_RUNTIME]=q.ref(fake)['sha256'];monkeypatch.setattr(q,'REPO',tmp_path)
+    with pytest.raises(ValueError,match='OOF_ALLOCATOR_'):q.allocator_generation_bridge(owners)
+
+
+@pytest.mark.parametrize('fault',['owners','design'])
+def test_old_parent_requires_exact_original_owners_and_design(allocator_generation,fault):
+    x=allocator_generation
+    parent={'kind':'warm','source_design':q.DESIGN,'source_qualification':q.OLD_SOURCE_QUALIFICATION,
+            'source_owners':copy.deepcopy(x.old['source_owners'])}
+    if fault=='owners':parent['source_owners'][q.ALLOCATOR_RUNTIME]='0'*64
+    else:parent['source_design']={'path':'/other/source-design.json','sha256':q.DESIGN['sha256']}
+    with pytest.raises(ValueError):q.parent_source_compatible(parent,x.binding,x.q)
+
+
+def test_new_generation_parent_still_requires_exact_current_owners(allocator_generation):
+    x=allocator_generation
+    parent={'kind':'cold','source_design':q.DESIGN,'source_qualification':x.binding,'source_owners':x.owners}
+    assert q.parent_source_compatible(parent,x.binding,x.q)is True
+    parent['source_owners']=x.old['source_owners']
+    with pytest.raises(ValueError):q.parent_source_compatible(parent,x.binding,x.q)
