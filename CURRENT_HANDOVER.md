@@ -1,146 +1,92 @@
 # CURRENT HANDOVER — GX1, 01.12.2026
 
-## Fire forbedringer — CPU ferdig, native002-kvalifisering gjenstår
+## Fire avtalte leveranser fullført — alle porter lukket
 
-Brukeren har autorisert F64-/målbar-/tidsblokk-/treklassemåling, atomisk
-metadata, ekte to-NN-paritet/kostnad og kronologisk TRAIN-OOF-plan. Mål
-01a22717-150b-78a1-bf7a-ce0767d5e218 er fortsatt aktivt. CPU001 er COMPLETE
-med fysiskFINAL: alle354550TRAIN/34934VAL, gamle metrics bitlike, genuine
-modningstider og0NN/fit/TEST.407aktuelleCPUtester/190kildefiler kvalifisert.
+Mål01a22717-150b-78a1-bf7a-ce0767d5e218 har levert F64/profilmåling,
+atomisk metadata, ekte fryst to-NN-kvalifisering og kronologisk TRAIN-OOF-plan.
+Ingen nyfit/TEST/sletting/promotion. Alle6globale treningsflagg false;
+CPU001/native001/native002 er terminale, ingen aktivCURRENTjobb.
+NEXT_RUN_POLICY.current_work.four_improvements_goal er eneste arbeidsstatus.
 
-Ny måling viser M5joint accuracy48.6810%/BA36.5494% på25322kjente rader;
-FLATrecall1.2654%. Dette er ikke54.5265%conditionalSIDE. D1FLATrecall0.
-Dette er en bekreftet kvalitetsgrense, ikke en ny handels-/edgegodkjenning.
-OOF-plan er QUALIFIED_PLAN_ONLY_EXECUTION_CLOSED, modne fitrader
-70579/141460/212144/283352. Proxy F1toNN/to pass1t48m10s; allefold17t21m15s,
-reserve26t40m pluss eksplisitt overhead. Prefix/egne norm/prior/fabrikker,
-variableprefixloader og metaproducerproveniens gjenstår før egenfitautoritet.
+Samlerapport: `/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_002/RESULT_SUMMARY.json`
+SHA5893da2baf4a68fb0d50d0a0f07eecd5f2ac6678999a19e6cb3a8defcae01274.
+415unike aktuelle CPUtester PASS/190kildeeiere; siste source/gate-kontroll
+bekrefter alle190hashersamsvar, null åpne nativeporter og alle6flaggfalse.
+Uavhengig sluttkontroll PASS; eksakte originale refs finnes i samlerapport/policy.
 
-Native001 er FAILED_CONSUMED med originalRESULT/TERM/FINAL bevart. Begge
-TRAIN-pakker var bitlike; første VAL feilet strictbitparitet. Konkret kildeårsak:
-gamle TRAINscoring bruker equal_tf=True, gammel VAL equal_tf=False, men ny
-adapter tvangTrue for begge. Minste rettelse bevarer original protokoll per
-populasjon (B1 bruker VALFalse), ingen toleranse eller modellkode endres.
-Rettelsen har126berørteCPUtester PASS og415unike aktuelle tester totalt;
-190kildeeiere i ny SOURCE_QUALIFICATION, SHA75225b3174199b1c37e4d441c6c3955f9f1f7ca311b4b39a953be11f64bfdd75.
-Ny engangsplan native002 skal nå kvalifiseres;001 blir aldri relansert.
+## Gjort og målt
 
-Aktuellpreparering: `/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_002`
-SOURCE_DESIGN SHA0b917cea44a8b82dcf5bb7c8b7691af468e1fff4d02a0a94062de316d4ca1052.
-Eksakt status/ref i NEXT_RUN_POLICY.current_work.four_improvements_goal.
-Alle6globale treningsflagg false; ingen OOF/mainfit/TEST/sletting/promotion.
+1. Hele354550TRAIN2021–2025 og34934Jan–Jun2026utviklings-VAL er avlest med
+   tapsfriF64, UTC-issueår/-måneder, perTF/rad-/målbarvekting og faktoriserte
+   DOWN/FLAT/UP. Alle20gamle binære paneler er eksaktlike. Ekte validity/
+   maturitet er brukt; ukjentSIDE er aldriFLAT.0NN/fit/featureprovider/TEST.
+2. Bare campaign_ops.put er endret til eksisterende atomiske no-replace-
+   publisher, med uendret kanoniskJSON/SHA, fsync/idempotens/avvisning.
+   26fokuserte feil-/suksesscaser og14eksisterende operatørcaser PASS.
+3. Native002 bruker genuinefeatures og begge originale full10-restorerte
+   checkpoints. Fire originale batchpakker er F32-/F64-bitlike referansene.
+   20faktiske NN/backbone/readout-forwards,0optimizer/backward/fit/TEST;
+   full10/moduser/buffere/RNG uendret, seks bookends true, firewall0.
+   Seks B1-kjøringer er innbyrdesbitlike, femtimede: median924.477ms,
+   maks931.956ms. PeakCUDAreserved1713373184bytes(1.60GiB); driver2363MiB.
+   Signert/NVML200W-grense, peakdraw171.02W/core51C/memory50C. B1motB256
+   er ikke bitlikt: maksF32absavvik2.384e-7,0binære beslutningsavvik på
+   den faste prøven. Dette er avgrenset inferenskvalifisering, ikke full-
+   populasjon/B1-serving-SLA eller hel epoke. SOURCE/FINAL fysiskMac-verifisert;
+   nativeFINALSHA92a42eb1907bd790f6af5e2d3ad3753a9ca8a1334c7e0756fb321da885386dcd.
+4. OOF_PLAN_QUALIFIED i preparering001, SHAaea6e788d493fce68bed7a31224ca3bf3bffb361a702cc02db160eec997afb92:
+   QUALIFIED_PLAN_ONLY_EXECUTION_CLOSED. Fit2021→score2022, deretter voksende
+   tidligere prefix→2023/2024/2025. Faktisk modnefitrader70579/141460/212144/
+   283352;276umodnegrensrader utelatt per fold. Egen norm/prior/fabrikk per
+   fold. Meta-fitOOF2022–23, koeffisientsegl før2024–25-rapport. Tidligere
+   forskning brukte hele2021–25; dette er intern kronologisk utvikling,
+   ikke urørt generalisering/TEST. Obligatorisk perTF/joint/mask/maturity/
+   rad-/målbarrapport, ingen nye VAL-tilpassede terskler/kvoter.
 
-## Prosjektrevisjon fullført — forslag, ikke implementasjon
+## Målte kvalitetsgrenser og ikke gjort
 
-Brukeren bestilte grundig gjennomgang og konkrete forbedringsforslag. Målet
-har levert12prioriterte forslag med kilde/bevis, nytte, kostnad, risiko og
-minste måleplan, pluss25overlappende fagfunn i fire delrapporter. Root eier
-policy/launch. Ingen programkode, targets, modeller eller vakter er endret;
-ingen nyfit/NN-avlesning/TEST/sletting/promotion er gjort eller åpnet.
-Alle6globale treningsflaggfalse, alle gamle engangsplaner forblir lukket.
+M5VALjoint accuracy48.6810%/balansert36.5494% på25322kjente rader(72.49%),
+motfrystTRAINprior46.0114%. FLATrecall35/2766=1.2654%; D1FLATrecall0.
+Tidligere54.5265% er conditionalSIDE med annen støtte/mål. Ingen ny
+modellkvalitetsforbedring hevdes i dette målet. Jan–JunVAL er gjenbrukt
+utvikling; generalisering/Entry/Exit/økonomi/edge er fortsatt ubevist.
 
-Rapport: `/home/andre2/GX1_RUNS/GX1_PROJECT_REVIEW_20261201_001/REPORT.json`
-SHAf03bfb60566387fee47c7d6f6b1e94eb364b1fbe490c6451245285e9a03833c2.
-Eksakte scope-/delrapport-/sourcebindinger står i NEXT_RUN_POLICY.
+OOF er plan, ikke fitklart: prefixmaterialisering/-sertifikater, egne norm/
+prior/fabrikker, variableprefix-loader/restore og multi-producer-metaproveniens
+må kvalifiseres før egne engangsplaner. Ingen OOF-fit startet. Samme målte
+proxies gir F1toNN×topass2944updates/1t48m10s, allefold29488updates/17t21m15s;
+segmentreserver/caps26t40m. Prefix/kvalifisering/SOURCE/FINAL/operator/meta-fit
+kommer utenom. Ingen måltOOF-throughput eller generell2t-epokegaranti.
 
-Dekning:2527sporede filer/283737177bytes kartlagt, alle1583Python-filer AST-
-kontrollert uten syntaksfeil eller statiske manglende lokale importkandidater.
-182/182aktuelle kvalifiserte kildehashersamsvar; treavgrensede agenter reviderte
-kritiske funksjoner i læring/evaluering, data/kausalitet og drift/lagring.
-Femlokale.claude-kontrollfiler er registrert; ingen ekstra ignorertekontroller
-ble funnet. Dette er ikke manuell linjevis verifikasjon av2527filer eller ny
-numerisk retest av hele prosjektet. Ingen ny råDATA-/TEST-payload ble lest.
-Tidligere numeriske/retention-bevis er gjenbrukt innen uendret kilde/omfang.
+## Bevarte feil og minste rettelse
 
-## Anbefalt neste arbeid, uten ny kjøreautoritet
+Native001 FAILED_CONSUMED er bevart med originalRESULT/TERM/FINAL. TRAIN-
+paritet bestod, VAL feilet fordi adapteren tvang TRAINs equal_tf=True på
+originalVALs equal_tf=False. Bare originalprotokoll perpopulasjon er rettet;
+B1 bruker VALFalse. Nyplan002 bestod;001 relanseres aldri. CPU001s16
+syntetiskefixturefeil og første signerttelemetri-timeout er også bevart;
+rettede caser/ferskpreflight bestod uten endrede toleranser eller vakter.
 
-1. **R02: målevisning på fryste outputs.** Kvalifiser eksplisittF64/profiladapter
-   til eksisterende equal-target-review; rapporter målbar-/tidsblokkvisning,
-   kjent/ukjent støtte og faktoriserte DOWN/FLAT/UP. D1VAL har21160SIDE-rader,
-   men78ulike målbarer. F64 skal ikke recastes tilF32; ukjent side er aldriFLAT.
-2. **R03: ekte to-NN-paritet og kostnad.** Kvalifiser en liten råinput→begge
-   originale checkpoints→eksisterende pool-adapter. Cached6.50s beviser ikke
-   NN-latency/VRAM eller servingparitet. Ingen nyfit/hodetransplantasjon.
-3. **R01: kronologisk OOF før videre kvalitetsfits.** Modne mål og foldens egne
-   tidligere norm/prior/fabrikkmodeller; helTRAIN-norm eller fullTRAIN-checkpoint
-   kan ikke gjenbrukes bakover. Gjentatt Jan–JunDEV-valg er ikke generalisering.
-4. **R09: liten operatørrettelse før ny publisering.** campaign_ops.put()åpner
-   endeligsti førwrite/fsync og mangler directoryfsync. Ingen falskaksept er
-   påvist; crash/leserrace kan blokkere immutable navn. Gjenbruk eksisterende
-   development_publish/_publish_bytes, bevar serialisering/SHA/idempotens og
-   kvalifiser feil-/suksessvei. Ikke implementert i denne revisjonen.
+## Varige rammer og neste steg
 
-Øvrige rapportforslag: synlig perTF-/klasseregresjon før nye kriterier(R04),
-klassifisering av17870historiske råklokkehull uten prisfylling(R05), faktiske
-M5-primary/aux-/familiegradienter før eventuell objectiveendring(R06),
-provider-timing ved neste signerte telemetriforstyrrelse(R07), skill kontrollert
-resume fra ukvalifisert hardreset(R08), profiler faktisk packet/step/VAL/IO før
-hastighetsendring(R10), kompakt lesende aktivt kontraktuttrekk og mindre
-kodeavhengighet tilRUNS(R11), målrettet retentionplan via eksisterendeeier(R12).
-Ingen bred vaktrefaktor, klassekvoter, terskelsøk eller ny fitserie er foreslått.
+Arbeid bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
+GX1_RULES er bindende; prosess/kvitteringer overstyrer prosa. Én tungCURRENT-
+jobb gjennom capped/vakter, ingen frystkildeendring. Stabil langkjøring ses
+omtrent15–30min eller sjeldnere.200Wtarget/250Wnødstopp, GPU75C/minne80C/
+VRAM12GiB,CPU80C/125W, hostminne-/commitheadroom8GiB beholdes.
 
-## Siste målte modellprofil — tidligere accuracy-mål fullført
+8genuineXAU-familier, M5/M15/H1/H4/D1 og4egneD1felt beholdes; GC/57eksterne
+makrofelt utsatt, M1 ikke i retning. TEST fra juli2026 forseglet. Ingen live/
+paper/broker/ordre/spending/promotion eller fast taps-/holdetidsregel.
+354550TRAIN er lagretproviderhistorikk;17870råklokkehull/sourcekalender/vintage
+og historisk20punkts13PASS/3FAIL/4UNKNOWN er ikke løst av dette målet.
 
-Fryst profil `NATIVE_TA_FIXED_POOL_20261201_001` består11/11forhåndslåste
-utviklingskrav på de samme34934 Jan–Jun2026VAL-issues/masker. Dette er
-utviklingsforbedring, ikke uavhengig generalisering, handelsaccuracy ellerprofitt.
+Originalmax30-kampanje er terminalEARLY_STOP5epoker/18470updates/patience3,
+BEST2kontroll; fasttopassNN er ogsåterminal. Ingen gamleplanrelauncher.
+Ingen nyDATA/RUNS-opprydding: bare retention-eier etterGX1_RULES9;
+365.09GBgammeltinventar/1.33GBslettet/29.39GBhardlinkaliaser er historiske
+målinger, ikke nytt lagringsbevis. Prosjektrevisjonens øvrige forslag står i
+GX1_PROJECT_REVIEW_20261201_001/REPORT.json; historikken finnes i Git.
 
-- SIDE M5accuracy54.0920→54.5265%, balansert53.9421→54.2220%.
-- SIDE femTF: accuracy53.4638→54.4861%, AUC.530887→.569105,
-  Brier.251215→.245420; maksabs(meanUP−faktiskandel)8.228→2.019pp.
-- ACT makroAUC.720167→.724749, Brier.092047→.090622.
-- H4ACT regresserer individuelt: AUC.731909→.724099/Brier.092357→.093053.
-  M5/D1ACT er fortsatt100%ACTIVE ved0.5; H4SIDE93.80%UP.
-
-Profilen bruker to genuine fryste backbones: originalBEST2ACT og ny002-
-kalibrertACT i fast0.5/0.5 sannsynlighetssnitt, mens002SIDE beholdes bitlikt.
-Ingen vektsøk/nyfit/terskler/kvoter. De to ekte NN-veiene samlet er ikke
-inferenskvalifisert/tidsmålt ennå; gamle hoder er ikke flyttet til nye states.
-Genuine familier/5TF/kausalitet beholdes i grunnmodellene.
-
-Siste CPU-avlesning COMPLETE6.504711s/354550TRAIN2021–2025 +34934VAL,
-4autentiskeparvisarkiver,0NN/fit/PT-load/TEST. Alle6bookends true/firewall0/
-forbudteforsøk0; reload/full/256chunk-prediksjoner bitidentiske.109aktuelle
-CPUtester og obligatoriskeEntry-commitkontroller PASS. FysiskSOURCE/FINAL er
-separatMac-verifisert og registrert; FINALSHA
-02fea5a9c2bb89372ac7d7f6b51e382c90d5706b61e4dc73061f4cee6623e04f.
-Profil/resultater: `GX1_NATIVE_TA_FIXED_POOL_PREPARATION_20261201_001` og
-`NATIVE_TA_FIXED_POOL_20261201_001` under GX1_RUNS; eksakte refs i policy.
-
-## Varige aktive grenser
-
-Arbeidssted bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-Startbranch/log og `bash scripts/gx1_handover.sh --check`; faktisk prosess/
-terminal/kvittering overstyrer prosa. Én tungCURRENTjobb, alltid capped og med
-bundne vakter; ingen kilde-/policyendring under fryst NN. Stabil kjøring ses
-omtrent15–30min eller sjeldnere; ingen minuttvise modellrunder.
-
-Tekniskprofil:8genuineXAU-familier, M5/M15/H1/H4/D1 og4egneD1felt.
-261signal+75kontinuerligcontext+1kategori+5×256MTF=1617feltinstanser,
-ikke1617selvstendige indikatorformler.57eksternemakrofelt ogGC er utsatt;
-M1 inngår ikke i retning. NativeTEST fra juli2026 er forseglet. Ingen Entry/
-Exit/live/paper/broker/ordre/spending/promotion eller fast taps-/holdetidsregel.
-
-Alle389484deklarerte2021–juni2026issues er inputready;389579lokalrader inkluderer
-95forutgående warmup-rader.1215513M5fullakse inkluderer2009–2020forhistorie.
-354550TRAIN-rader er lagret provider-historikk, ikke komplett råmarkedskalender.
-17870forventedeTRAINslots mangler også i råkilden,0lokaledropp. Historisk
-20punkts13PASS/3FAIL/4UNKNOWN er uendret; source/calendar/vintage er ikke løst.
-
-Originalmax30-kampanje er terminalEARLY_STOP ved5epoker/18470updates/patience3;
-valgtBEST2 er kontroll, ikkeep5. Fastto-passNN er også terminal. Alleoriginale
-checkpoints/feil/kvitteringer bevares; ingen gammelplanrelaunch. Ny profil-
-eller treningsfunksjon trenger ferskINITIAL og egen eksakt kvalifisert plan.
-
-200W-target/250Wnødstopp og GPU75C/minne80C/VRAM12GiB,CPU80C/125W,
-hostledigminne/commit8GiB beholdes. FullNN-pass2+VAL tok1t50m41s ved200W;
-operator/SOURCE/FINAL kommer utenom, ingen generell2t-maksgaranti.
-KontrollertSIGTERM/full10/FINAL/coldresume er kvalifisert; hardreset uten
-RESULT/TERMINAL er ikke. Telemetrihengtrigger er fortsattukjent; stderr,
-fersknonce/signatur og2s-grense beholdes. Ingen restart gjort i revisjonen.
-
-Siste lagringsinventar målte365.09GBnavngittXAU;1.33GBfaktiskslettet og29.39GB
-hardlinkaliaser er ikke ekstra kopier. Ingen nye500GBscan/sletting i revisjonen.
-Resterende lagring er ikke erklært nødvendig eller frigjørbar. DATA/RUNS ryddes
-bare med retention-eieren og ny eksakt akseptert plan etter regel9. Tidligere
-retentioneier/kontrakt/test er uendret fra185-casebeviset; ingen ny suite kjørt.
+Neste arbeid krever egen konkret OOF-prefix-/kvalifiseringsplan. Ingen
+automatisk videreføring eller overvåking er nødvendig for de fullførte jobbene.
