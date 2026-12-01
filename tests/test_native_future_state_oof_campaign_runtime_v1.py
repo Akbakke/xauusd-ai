@@ -25,16 +25,17 @@ def ref(name):
 
 def metadata_plan(kind, *, start=None, end=None, order=None, restore=None):
     bounds = {'initial': (0, 0), 'warm': (0, 3), 'cold': (2, 3),
-              'c1': (0, 736), 'c2': (736, 1472), 'o1': (0, 736), 'o2': (736, 1472)}
+              'c1': (0, BATCHES), 'c2': (BATCHES, 2*BATCHES),
+              'o1': (0, BATCHES), 'o2': (BATCHES, 2*BATCHES)}
     a, b = bounds[kind]
     if start is not None: a = start
     if end is not None: b = end
     if order is None:
-        if kind in ('warm', 'cold'): order = [0, 735, 0]
+        if kind in ('warm', 'cold'): order = [0, BATCHES-1, 0]
         elif kind in ('o1', 'o2'):
-            permutation = np.random.Generator(np.random.PCG64(20261130)).permutation(736).tolist()
+            permutation = np.random.Generator(np.random.PCG64(20261130)).permutation(BATCHES).tolist()
             order = permutation + permutation
-        else: order = list(range(736)) * 2
+        else: order = list(range(BATCHES)) * 2
     p = {'kind': kind, 'starting_cursor': a, 'ending_cursor': b, 'batch_order': order,
          'fold_metadata': {'manifest_value': {'fit': {'rows': FIT_ROWS}, 'score': {'rows': SCORE_ROWS}}},
          'inputs': {}}
@@ -162,7 +163,7 @@ def pipeline(monkeypatch):
         'truth': {'issue_ns': issues, 'target_start_ns': np.broadcast_to(issues[:, None], (FIT_ROWS, 5)),
                   'side_up': np.zeros((FIT_ROWS, 5), np.bool_), 'activity': np.ones((FIT_ROWS, 5), np.bool_)},
         'provider': provider, 'normalization': {}, 'input_binding': {}, 'prior': {}, 'target_contract': {}, 'manifest': ref('F1_MANIFEST.json')}
-    canonical = {'contract_sha256': 'a' * 64, 'batch_source_rows_sha256': [], 'batch_issue_ns_sha256': []}
+    canonical = {'contract_sha256': 'a' * 64, 'batches_per_pass': BATCHES, 'batch_source_rows_sha256': [], 'batch_issue_ns_sha256': []}
     for left in range(0, FIT_ROWS, 96):
         canonical['batch_source_rows_sha256'].append(train.array_sha(source[left:left+96]))
         canonical['batch_issue_ns_sha256'].append(train.array_sha(issues[left:left+96]))
@@ -326,3 +327,50 @@ def test_fake_cold_restore_corruption_is_detected_before_next_forward(pipeline):
     cold['inputs']['reference_receipt'] = reference['checkpoint_receipts']['CURSOR003.pt']
     cold['limits'] = runtime.limits(cold); pipeline.options['corrupt_restore'] = True
     with pytest.raises(ValueError, match='RESTORED_FULL10_EXACT'): pipeline.run(cold, 'BAD_COLD')
+
+
+@pytest.mark.parametrize('kind,updates,forwards,train_rows,score_rows,checkpoints',[
+    ('initial',0,553,141460,0,1),
+    ('warm',3,3,244,0,3),
+    ('cold',1,1,96,0,1),
+    ('c1',1474,1474,141460,0,7),
+    ('o1',1474,1474,141460,0,7),
+    ('c2',1474,2304,282920,70684,8),
+    ('o2',1474,2304,282920,70684,8)])
+def test_exact_f2_operation_limits_and_true_tail(kind,updates,forwards,train_rows,score_rows,checkpoints):
+    n=141460;batches=1474
+    a,b={'initial':(0,0),'warm':(0,3),'cold':(2,3),
+         'c1':(0,batches),'o1':(0,batches),'c2':(batches,2*batches),'o2':(batches,2*batches)}[kind]
+    order=[0,batches-1,0]if kind in('warm','cold')else list(range(batches))*2
+    if kind in('o1','o2'):order=np.random.Generator(np.random.PCG64(20261130)).permutation(batches).tolist()*2
+    p={'kind':kind,'starting_cursor':a,'ending_cursor':b,'batch_order':order,'inputs':{},
+       'fold_metadata':{'manifest_value':{'fit':{'rows':n},'score':{'rows':70684}}}}
+    if a:p['inputs']['restore_checkpoint']=ref('F2_RESTORE.pt')
+    limits=runtime.limits(p)
+    assert n-(batches-1)*96==52
+    assert limits['optimizer_steps']==updates and limits['model_forwards']==forwards
+    assert limits['TRAIN_forward_rows']==train_rows and limits['OOF_forward_rows']==score_rows
+    assert all(limits[k]==checkpoints for k in('checkpoint_writes','checkpoint_prepublication_loads','checkpoint_readbacks','checkpoint_receipt_writes'))
+    assert limits['checkpoint_loads']==int(a>0)
+    assert all(limits[k]==0 for k in('normalization_fits','prior_fits','calibration_fits','TEST_rows','M1_rows','GC_rows'))
+
+
+def test_fake_f2_warm_cold_replays_true_52_row_tail(monkeypatch,request):
+    import sys
+    module=sys.modules[__name__]
+    monkeypatch.setattr(module,'FIT_ROWS',141460)
+    monkeypatch.setattr(module,'SCORE_ROWS',70684)
+    monkeypatch.setattr(module,'BATCHES',1474)
+    pipeline=request.getfixturevalue('pipeline')
+    pipeline.context['manifest']=ref('F2_MANIFEST.json')
+    warm=pipeline.plan('warm');reference=pipeline.run(warm,'F2_WARM')
+    cold=pipeline.plan('cold');cold['original_plan']=ref('F2_WARM_PLAN.json')
+    cold['inputs']['restore_receipt']=reference['checkpoint_receipts']['CURSOR002.pt']
+    cold['inputs']['restore_checkpoint']=pipeline.registry[cold['inputs']['restore_receipt']['path']]['checkpoint']
+    cold['inputs']['reference_receipt']=reference['checkpoint_receipts']['CURSOR003.pt']
+    cold['limits']=runtime.limits(cold)
+    replay=pipeline.run(cold,'F2_COLD')
+    assert reference['counts']==warm['limits']and reference['counts']['TRAIN_forward_rows']==244
+    assert replay['counts']==cold['limits']and replay['counts']['TRAIN_forward_rows']==96
+    assert pipeline.registry[reference['last_checkpoint']['path']]['proof']==pipeline.registry[replay['last_checkpoint']['path']]['proof']
+    assert pipeline.phase_events==[]and pipeline.forward_rows==[96,52,96,96]

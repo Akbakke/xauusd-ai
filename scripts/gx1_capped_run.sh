@@ -1460,14 +1460,14 @@ configure_native_provider_hlc_learning_resume() {
 native_ta_oof_kind_for_name() {
   [[ "$1" != *_000 ]] || return 1
   case "$1" in
-    NATIVE_TA_OOF_F1_C_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' c1 ;;
-    NATIVE_TA_OOF_F1_C_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' c2 ;;
-    NATIVE_TA_OOF_F1_COLD_20261201_[0-9][0-9][0-9]) printf '%s\n' cold ;;
+    NATIVE_TA_OOF_F[12]_C_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' c1 ;;
+    NATIVE_TA_OOF_F[12]_C_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' c2 ;;
+    NATIVE_TA_OOF_F[12]_COLD_20261201_[0-9][0-9][0-9]) printf '%s\n' cold ;;
     NATIVE_TA_OOF_PREFIX_DATA_20261201_[0-9][0-9][0-9]) printf '%s\n' data ;;
-    NATIVE_TA_OOF_F1_INITIAL_20261201_[0-9][0-9][0-9]) printf '%s\n' initial ;;
-    NATIVE_TA_OOF_F1_O_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' o1 ;;
-    NATIVE_TA_OOF_F1_O_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' o2 ;;
-    NATIVE_TA_OOF_F1_WARM_20261201_[0-9][0-9][0-9]) printf '%s\n' warm ;;
+    NATIVE_TA_OOF_F[12]_INITIAL_20261201_[0-9][0-9][0-9]) printf '%s\n' initial ;;
+    NATIVE_TA_OOF_F[12]_O_PASS1_20261201_[0-9][0-9][0-9]) printf '%s\n' o1 ;;
+    NATIVE_TA_OOF_F[12]_O_PASS2_20261201_[0-9][0-9][0-9]) printf '%s\n' o2 ;;
+    NATIVE_TA_OOF_F[12]_WARM_20261201_[0-9][0-9][0-9]) printf '%s\n' warm ;;
     *) return 1 ;;
   esac
 }
@@ -1513,6 +1513,15 @@ configure_native_ta_oof_campaign() {
     c2|o2) TRAINER_MAX_WALL_SECONDS=2700; TRAINER_MODEL_MAX_WALL_SECONDS=2640 ;;
     *) exit 75 ;;
   esac
+  if [[ "$name" == NATIVE_TA_OOF_F2_* ]]; then
+    case "$NATIVE_TA_OOF_CAMPAIGN_KIND" in
+      initial) TRAINER_MAX_WALL_SECONDS=3660; TRAINER_MODEL_MAX_WALL_SECONDS=3600 ;;
+      warm|cold) TRAINER_MAX_WALL_SECONDS=900; TRAINER_MODEL_MAX_WALL_SECONDS=870 ;;
+      c1|o1) TRAINER_MAX_WALL_SECONDS=4860; TRAINER_MODEL_MAX_WALL_SECONDS=4800 ;;
+      c2|o2) TRAINER_MAX_WALL_SECONDS=5460; TRAINER_MODEL_MAX_WALL_SECONDS=5400 ;;
+      *) exit 75 ;;
+    esac
+  fi
   local output="/home/andre2/GX1_RUNS/$name"
   [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \
     && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo 'FATAL: OOF campaign requires fresh ROOT' >&2; exit 75; }

@@ -25,20 +25,25 @@ def role(kind):
     return 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
 
 
-def limits(kind):
-    updates = 3 if kind == 'warm' else 1 if kind == 'cold' else 736 if kind in ('c1', 'c2', 'o1', 'o2') else 0
+def limits(kind, fold_id='F1'):
+    updates = 3 if kind == 'warm' else 1 if kind == 'cold' else (736 if fold_id == 'F1' else 1474) if kind in ('c1', 'c2', 'o1', 'o2') else 0
     return {'optimizer_steps': updates, 'backward_calls': updates, 'normalization_fits': 4 if kind == 'data' else 0,
         'prior_fits': 4 if kind == 'data' else 0, 'calibration_fits': 0, 'TEST_rows': 0, 'M1_rows': 0, 'GC_rows': 0}
 
 
-def fixture(monkeypatch, kind='data', preflight=False, sequence=1):
-    name = g._NATIVE_TA_OOF_PREFIXES[kind] + '_20261201_%03d' % sequence
+def fixture(monkeypatch, kind='data', preflight=False, sequence=1, fold_id='F1'):
+    prefixes = g._NATIVE_TA_OOF_PREFIXES if fold_id == 'F1' else g._NATIVE_TA_OOF_F2_PREFIXES
+    design = g._NATIVE_TA_OOF_DESIGN if fold_id == 'F1' else g._NATIVE_TA_OOF_F2_DESIGN
+    name = prefixes[kind] + '_20261201_%03d' % sequence
     path = str(REPO / 'configs/research' / (name + '.json')); root = '/home/andre2/GX1_RUNS/' + name
-    plan = {'kind': kind, 'run_id': name, 'role': role(kind), 'source_design': copy.deepcopy(g._NATIVE_TA_OOF_DESIGN),
-        'output_root': root, 'execution': g._native_ta_oof_execution(kind), 'limits': limits(kind)}
+    plan = {'kind': kind, 'run_id': name, 'role': role(kind), 'source_design': copy.deepcopy(design),
+        'output_root': root, 'execution': g._native_ta_oof_execution(kind, fold_id), 'limits': limits(kind, fold_id)}
+    if fold_id == 'F2': plan['fold_id'] = fold_id
     bound = {'plan': {'path': path, 'sha256': SHA}, 'plan_value': plan, 'preflight': preflight, 'output_root': root, 'role': role(kind)}
     events = []; owner = ModuleType(MODULE); owner.DESIGN = copy.deepcopy(g._NATIVE_TA_OOF_DESIGN)
-    owner.role = role; owner.execution = g._native_ta_oof_execution; owner.limits = lambda p: limits(p['kind'])
+    owner.F2_DESIGN = copy.deepcopy(g._NATIVE_TA_OOF_F2_DESIGN)
+    owner.run_prefixes = lambda fold: dict(g._NATIVE_TA_OOF_PREFIXES if fold == 'F1' else g._NATIVE_TA_OOF_F2_PREFIXES)
+    owner.role = role; owner.execution = g._native_ta_oof_execution; owner.limits = lambda p: limits(p['kind'], p.get('fold_id', 'F1'))
     def inspect(**kw): events.append(('metadata', kw)); return bound
     owner.inspect = inspect
     monkeypatch.setitem(sys.modules, MODULE, owner); monkeypatch.setattr(audit_package, MODULE.rsplit('.', 1)[1], owner, raising=False)
@@ -46,7 +51,7 @@ def fixture(monkeypatch, kind='data', preflight=False, sequence=1):
     monkeypatch.setattr(sys, 'argv', [str(REPO / 'gx1/audit/native_future_state_oof_campaign_v1.py'), '--oof-plan-json', path, '--oof-plan-sha256', SHA] + (['--preflight'] if preflight else []))
     for key in list(os.environ):
         if key.startswith(('GX1_NATIVE_', 'GX1_TRAINER_', 'GX1_POWER_BENCHMARK_')): monkeypatch.delenv(key)
-    cpu = kind == 'data'; ex = g._native_ta_oof_execution(kind)
+    cpu = kind == 'data'; ex = g._native_ta_oof_execution(kind, fold_id)
     env = {PREFIX: 'true', PREFIX + '_KIND': kind, PREFIX + '_PLAN_JSON': path, PREFIX + '_PLAN_SHA256': SHA,
         CPU_FLAG: str(cpu).lower(), 'GX1_CAPPED_CLASS': 'producer' if cpu else 'trainer', 'GX1_CUDA_PRODUCER_GUARD': 'false',
         'GX1_TRAINER_DEVICE': 'cpu' if cpu else 'cuda', 'GX1_TRAINER_EXECUTION_MODE': 'canonical',
@@ -68,7 +73,7 @@ def fixture(monkeypatch, kind='data', preflight=False, sequence=1):
     monkeypatch.setattr(g, 'require_guarded_cuda_trainer_execution', lambda: events.append(('GPU_owner',)) or {'verified': True})
     actual_read = g._native_v3_development_read
     def read(path, digest=None):
-        if path == g._NATIVE_TA_OOF_DESIGN['path']: return {'run_prefixes': dict(g._NATIVE_TA_OOF_PREFIXES), 'GPU_power_target_W': 200}
+        if path == design['path']: return {'run_prefixes': dict(prefixes), 'GPU_power_target_W': 200, 'fold_id': fold_id}
         return actual_read(path, digest)
     monkeypatch.setattr(g, '_native_v3_development_read', read)
     monkeypatch.setattr(g, '_native_ta_accuracy_bias_evaluation_power_proof', lambda b: events.append(('signed_and_NVML_200W',)) or {'exact_power_verified_before_NN': True, 'target_power_limit_w': 200})
@@ -165,12 +170,13 @@ def test_cuda_still_uses_exact_existing_canonical_environment(monkeypatch):
     with pytest.raises(RuntimeError): g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
 
 
-@pytest.mark.parametrize('kind', KINDS)
+@pytest.mark.parametrize('fold_id,kind', [('F1', k) for k in KINDS] + [('F2', k) for k in g._NATIVE_TA_OOF_F2_PREFIXES])
 @pytest.mark.parametrize('preflight', [False, True])
-def test_shell_matcher_uses_same_exact_prefixes_and_canonical_file_hash(tmp_path, kind, preflight):
+def test_shell_matcher_uses_same_exact_prefixes_and_canonical_file_hash(tmp_path, kind, preflight, fold_id):
     script = (REPO / 'scripts/gx1_capped_run.sh').read_text(); begin = '# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE\n'
     fragment = script.split(begin, 1)[1].split('configure_native_ta_oof_campaign()', 1)[0]
-    name = g._NATIVE_TA_OOF_PREFIXES[kind] + '_20261201_001'; folder = tmp_path / 'configs/research'; folder.mkdir(parents=True)
+    prefixes = g._NATIVE_TA_OOF_PREFIXES if fold_id == 'F1' else g._NATIVE_TA_OOF_F2_PREFIXES
+    name = prefixes[kind] + '_20261201_001'; folder = tmp_path / 'configs/research'; folder.mkdir(parents=True)
     path = folder / (name + '.json'); path.write_text('{}\n'); digest = hashlib.sha256(path.read_bytes()).hexdigest()
     argv = [str(tmp_path / '.venv/bin/python'), '-m', MODULE, '--oof-plan-json', str(path), '--oof-plan-sha256', digest] + (['--preflight'] if preflight else [])
     prefix = 'set -eu\nREPO_ROOT=' + shlex.quote(str(tmp_path)) + '\nCANONICAL_TRAINER_PYTHON=' + shlex.quote(str(tmp_path / '.venv/bin/python')) + '\n' + fragment
@@ -179,3 +185,78 @@ def test_shell_matcher_uses_same_exact_prefixes_and_canonical_file_hash(tmp_path
     path.write_text('{"changed":true}\n')
     result = subprocess.run(['bash', '-c', prefix + '\nmatches_bound_native_ta_oof_campaign ' + shlex.join(argv)], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode != 0
+
+
+@pytest.mark.parametrize('kind', tuple(g._NATIVE_TA_OOF_F2_PREFIXES))
+@pytest.mark.parametrize('preflight', [False, True])
+def test_F2_exact_stage_fold_resources_and_authority(monkeypatch, kind, preflight):
+    bound, events, _, _ = fixture(monkeypatch, kind, preflight, fold_id='F2')
+    proof = g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert proof['fold_id'] == 'F2' and proof['kind'] == kind
+    assert proof['scientific_fit_authority_granted'] is (kind in ('c1', 'c2', 'o1', 'o2') and not preflight)
+    assert proof['prefix_statistics_fit_authority_granted'] is False
+    assert events[1] == ('GPU_owner',)
+    assert bound['plan_value']['execution']['outer_seconds'] == {
+        'initial': 3660, 'warm': 900, 'cold': 900, 'c1': 4860, 'o1': 4860, 'c2': 5460, 'o2': 5460}[kind]
+
+
+@pytest.mark.parametrize('kind', tuple(g._NATIVE_TA_OOF_F2_PREFIXES))
+def test_F2_optimizer_ceiling_is_independent_of_metadata_owner(monkeypatch, kind):
+    b, events, owner, _ = fixture(monkeypatch, kind, fold_id='F2')
+    owner.limits = lambda p: dict(p['limits'])
+    b['plan_value']['limits']['optimizer_steps'] += 1
+    with pytest.raises(RuntimeError, match='FINITE_OPTIMIZER_BOUND'):
+        g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert len(events) == 1
+
+
+@pytest.mark.parametrize('fault', ['F1_fold', 'missing_fold', 'wrong_design', 'old_wall', 'F3_name', 'F4_name'])
+def test_F2_cannot_borrow_F1_metadata_or_open_later_folds(monkeypatch, fault):
+    b, events, _, _ = fixture(monkeypatch, 'c1', fold_id='F2')
+    p = b['plan_value']
+    if fault == 'F1_fold': p['fold_id'] = 'F1'
+    elif fault == 'missing_fold': del p['fold_id']
+    elif fault == 'wrong_design': p['source_design'] = copy.deepcopy(g._NATIVE_TA_OOF_DESIGN)
+    elif fault == 'old_wall': p['execution'] = g._native_ta_oof_execution('c1')
+    else: sys.argv[2] = sys.argv[2].replace('_F2_', '_' + fault[:2] + '_')
+    with pytest.raises(RuntimeError, match='OOF_'):
+        g.require_native_ta_oof_campaign_execution(plan_sha256=SHA)
+    assert not any(x[0] in ('GPU_owner', 'signed_and_NVML_200W') for x in events)
+
+
+@pytest.mark.parametrize('kind,fold_id', [('data', 'F2'), ('initial', 'F3'), ('initial', 'F4')])
+def test_no_F2_data_rebuild_or_unqualified_later_fold_execution(kind, fold_id):
+    with pytest.raises(RuntimeError, match='OOF_'):
+        g._native_ta_oof_execution(kind, fold_id)
+
+
+@pytest.mark.parametrize('fold_id', ['F1', 'F2'])
+@pytest.mark.parametrize('kind', ['initial', 'warm', 'cold', 'c1', 'c2', 'o1', 'o2'])
+def test_shell_configuration_keeps_matching_walls_and_hardware(tmp_path, fold_id, kind):
+    script = (REPO / 'scripts/gx1_capped_run.sh').read_text()
+    fragment = script.split('# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE\n', 1)[1].split('# END GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE', 1)[0]
+    output_parent = tmp_path / 'outputs'; output_parent.mkdir()
+    fragment = fragment.replace('local output="/home/andre2/GX1_RUNS/$name"', 'local output="' + str(output_parent) + '/$name"')
+    prefixes = g._NATIVE_TA_OOF_PREFIXES if fold_id == 'F1' else g._NATIVE_TA_OOF_F2_PREFIXES
+    name = prefixes[kind] + '_20261201_001'
+    folder = tmp_path / 'configs/research'; folder.mkdir(parents=True)
+    path = folder / (name + '.json'); path.write_text('{}\n')
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    python = str(tmp_path / '.venv/bin/python')
+    setup = 'set -eu\nREPO_ROOT=' + shlex.quote(str(tmp_path)) + '\nCANONICAL_TRAINER_PYTHON=' + shlex.quote(python)
+    setup += '\nMEM=20G; SWAP=512M; ATTENDED_SMOKE=false; CUDA_PRODUCER_GUARD=false; POWER_BENCHMARK_SCOPE_JSON=; POWER_BENCHMARK_SCOPE_SHA256=; JOB_CLASS=trainer\n'
+    argv = [python, '-m', MODULE, '--oof-plan-json', str(path), '--oof-plan-sha256', digest]
+    suffix = '\nconfigure_native_ta_oof_campaign ' + shlex.join(argv)
+    suffix += '\nprintf "%s %s %s %s %s %s %s" "$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_DRAW_W" "$TRAINER_GPU_MAX_CORE_TEMP_C" "$TRAINER_GPU_MAX_MEMORY_USED_MIB" "$TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES" "$TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES"'
+    result = subprocess.run(['bash', '-c', setup + '\n' + fragment + suffix], cwd=tmp_path, capture_output=True, text=True)
+    expected = g._native_ta_oof_execution(kind, fold_id)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == f"{expected['outer_seconds']} {expected['internal_seconds']} 250 75 12288 8589934592 8589934592"
+
+
+@pytest.mark.parametrize('name', ['NATIVE_TA_OOF_F2_DATA_20261201_001', 'NATIVE_TA_OOF_F3_INITIAL_20261201_001', 'NATIVE_TA_OOF_F4_C_PASS1_20261201_001'])
+def test_shell_rejects_data_rebuild_and_unqualified_later_fold_names(name):
+    script = (REPO / 'scripts/gx1_capped_run.sh').read_text()
+    fragment = script.split('# BEGIN GX1 NATIVE TA OOF CAMPAIGN 20261201 001 ROUTE\n', 1)[1].split('matches_bound_native_ta_oof_campaign()', 1)[0]
+    result = subprocess.run(['bash', '-c', fragment + '\nnative_ta_oof_kind_for_name ' + shlex.quote(name)], capture_output=True, text=True)
+    assert result.returncode != 0 and not result.stdout

@@ -577,10 +577,12 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
     campaign = re.fullmatch(r'native_v3_m5_technical_only_campaign_(epoch|resume)_[0-9]{8}_[0-9]{3}', stage)
     if campaign:
         stages[stage] = ('COMPLETE_CURRENT_TA_CAMPAIGN_SEGMENT', 'campaign')
-    oof = re.fullmatch(r'native_ta_oof_(prefix_data|f1_initial|f1_warm|f1_cold|f1_c_pass1|f1_c_pass2|f1_o_pass1|f1_o_pass2)_20261201_(?!000)[0-9]{3}', stage)
+    oof = re.fullmatch(r'native_ta_oof_(prefix_data|f[12]_(?:initial|warm|cold|c_pass[12]|o_pass[12]))_20261201_(?!000)[0-9]{3}', stage)
     if oof:
-        kind = {'prefix_data':'data', 'f1_initial':'initial', 'f1_warm':'warm', 'f1_cold':'cold',
-            'f1_c_pass1':'c1', 'f1_c_pass2':'c2', 'f1_o_pass1':'o1', 'f1_o_pass2':'o2'}[oof.group(1)]
+        token = oof.group(1)
+        oof_fold = 'F1' if token == 'prefix_data' else token[:2].upper()
+        kind = {'prefix_data':'data', 'initial':'initial', 'warm':'warm', 'cold':'cold',
+            'c_pass1':'c1', 'c_pass2':'c2', 'o_pass1':'o1', 'o_pass2':'o2'}[token if token == 'prefix_data' else token[3:]]
         role = 'producer' if kind == 'data' else 'evaluation' if kind == 'initial' else 'technical_fit' if kind in ('warm', 'cold') else 'scientific_fit'
         stages[stage] = ('COMPLETE_NATIVE_TA_OOF_PREFIX', 'oof')
     if stage not in stages or root.name != stage.upper() or Path(binding['path']).name != 'TERMINAL.json':
@@ -606,9 +608,11 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
             raise ValueError('CURRENT_TECHNICAL_CAMPAIGN_ACCEPTANCE')
     if oof:
         execution = claim.get('execution', {})
-        design = policy.get('current_work', {}).get('oof_prefix_work', {}).get('source_design')
+        design_key = {'F1':'F1_source_design', 'F2':'source_design'}[oof_fold]
+        design = policy.get('current_work', {}).get('oof_prefix_work', {}).get(design_key)
+        _technical_preparation_json(design, 'oof_' + oof_fold + '_design')
         if (plan.get('schema_version') != 'gx1_native_ta_oof_campaign_plan_v1'
-                or not isinstance(design, dict) or set(design) != {'path', 'sha256'}
+                or (oof_fold == 'F2' and plan.get('fold_id') != 'F2')
                 or plan.get('source_design') != design or gate.get('source_design') != design
                 or any(obj.get('kind') != kind for obj in (plan, gate, result, witness, execution))
                 or any(obj.get('role') != role for obj in (plan, gate, execution))

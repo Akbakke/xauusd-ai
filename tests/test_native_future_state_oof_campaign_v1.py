@@ -154,8 +154,8 @@ def test_actual_data_builder_is_metadata_only(tmp_path,monkeypatch):
     # Reconfigure while retaining the real builder, not the inspection fixture stub.
     real_builder=q.build_plan
     x=configure(tmp_path/'second',monkeypatch)
-    monkeypatch.setattr(q,'source_qualification',lambda b:(x.d,{'source_owners':{}}))
-    monkeypatch.setattr(q,'execution',lambda kind:{'internal_seconds':30})
+    monkeypatch.setattr(q,'source_qualification',lambda b:(x.d,{'source_owners':{},'source_design':q.DESIGN}))
+    monkeypatch.setattr(q,'execution',lambda kind,fold_id='F1':{'internal_seconds':30})
     def forbidden(*args,**kwargs):raise AssertionError('METADATA_CALLED_PAYLOAD_OR_MODEL')
     monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(torch,'load',forbidden)
     monkeypatch.setattr(torch.cuda,'_lazy_init',forbidden);monkeypatch.setattr(torch.nn.Module,'__init__',forbidden)
@@ -203,12 +203,18 @@ def test_lifecycle_keeps_exact_result_terminal_and_consumed_failures(tmp_path,mo
 
 
 @pytest.fixture
-def allocator_generation():
+def allocator_generation(tmp_path,monkeypatch):
     """Authenticate real source-only before-images; never load market/model data."""
     old=q.read(q.OLD_SOURCE_QUALIFICATION)
-    owners={n:q.ref(q.REPO/n)['sha256']for n in old['source_owners']}
+    # The old allocator proof remains scoped to its authenticated Q002 bytes.
+    # A later fold generation must not be mistaken for the old current source.
+    owners=q.read(q.F2_PREVIOUS_QUALIFICATION)['source_owners']
+    before=q.read(q.F2_DESIGN)['before_source'][q.ALLOCATOR_RUNTIME]
+    raw=Path(before['path']).read_bytes();assert q.ref(before['path'])==before
+    runtime=tmp_path/q.ALLOCATOR_RUNTIME;runtime.parent.mkdir(parents=True);runtime.write_bytes(raw)
+    monkeypatch.setattr(q,'REPO',tmp_path)
     bridge=q.allocator_generation_bridge(owners)
-    qualified={'source_owners':owners,'generation_previous_qualification':q.OLD_SOURCE_QUALIFICATION,
+    qualified={'source_owners':owners,'source_design':q.DESIGN,'generation_previous_qualification':q.OLD_SOURCE_QUALIFICATION,
                'allocator_generation_bridge':bridge}
     binding={'path':str(q.E/'SOURCE_QUALIFICATION_002.json'),'sha256':'a'*64}
     return SimpleNamespace(old=old,owners=owners,bridge=bridge,q=qualified,binding=binding)
@@ -248,7 +254,7 @@ def test_allocator_bridge_rejects_any_unqualified_source_change(tmp_path,monkeyp
         name=next(n for n in owners if n not in q.ALLOCATOR_CHANGED_OWNERS);owners[name]='0'*64
     if fault=='inventory':owners['unqualified_extra.py']='0'*64
     if fault.startswith('runtime_'):
-        raw=(q.REPO/q.ALLOCATOR_RUNTIME).read_bytes();fake=tmp_path/q.ALLOCATOR_RUNTIME;fake.parent.mkdir(parents=True)
+        raw=(q.REPO/q.ALLOCATOR_RUNTIME).read_bytes();fake=tmp_path/q.ALLOCATOR_RUNTIME;fake.parent.mkdir(parents=True,exist_ok=True)
         if fault=='runtime_outside_blocks':raw+=b'\n# unqualified change outside allocator blocks\n'
         else:raw=raw.replace(b'allocator_before=train.release_phase_allocator_cache(',b'allocator_before=unqualified_other_operation(',1)
         fake.write_bytes(raw);owners[q.ALLOCATOR_RUNTIME]=q.ref(fake)['sha256'];monkeypatch.setattr(q,'REPO',tmp_path)
@@ -271,3 +277,87 @@ def test_new_generation_parent_still_requires_exact_current_owners(allocator_gen
     assert q.parent_source_compatible(parent,x.binding,x.q)is True
     parent['source_owners']=x.old['source_owners']
     with pytest.raises(ValueError):q.parent_source_compatible(parent,x.binding,x.q)
+
+
+def test_actual_f2_run_names_and_only_qualified_fold_dispatch():
+    d=q.read(q.F2_DESIGN)
+    assert d['fold_id']=='F2'and d['run_prefixes']==q.run_prefixes('F2')
+    for kind in d['run_prefixes']:
+        name=q.run_name(kind,fold_id='F2')
+        assert q.fold_for_run_id(name)=='F2'and q.kind_for_run_id(name)==kind
+        assert q.design_for_run_id(name)==q.F2_DESIGN
+        assert q.gate_plan({'path':'/synthetic/p.json','sha256':'a'*64},kind,fold_id='F2')['source_design']==q.F2_DESIGN
+    for fold in('F3','F4','F0'):
+        with pytest.raises(ValueError):q.design_for_fold(fold)
+        with pytest.raises(ValueError):q.kind_for_run_id('NATIVE_TA_OOF_'+fold+'_INITIAL_20261201_001')
+    with pytest.raises(ValueError):q.run_name('data',fold_id='F2')
+    with pytest.raises(ValueError):q.execution('data','F2')
+
+
+@pytest.mark.parametrize('fault',[None,'wrong_parent','wrong_fold','wrong_tail'])
+def test_actual_f2_initial_builder_reads_bound_metadata_without_payloads(tmp_path,monkeypatch,fault):
+    import torch
+    from gx1.audit import native_future_state_oof_prefix_data_v1 as data
+    d=q.read(q.F2_DESIGN);old=q.read(q.F2_PREVIOUS_QUALIFICATION)
+    data_result=d['inputs']['data_result'];fold=q.read(data_result)['report']['folds']['F2']
+    genuine=data.metadata(fold)
+    def forbidden(*args,**kwargs):raise AssertionError('F2_METADATA_DECODED_PAYLOAD_OR_MODEL')
+    monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(torch,'load',forbidden)
+    monkeypatch.setattr(torch.cuda,'_lazy_init',forbidden);monkeypatch.setattr(torch.nn.Module,'__init__',forbidden)
+    monkeypatch.setattr(q,'source_qualification',lambda binding:(d,{'source_design':q.F2_DESIGN,'source_owners':old['source_owners']}))
+    previous={'refs':{},'result':{'report':{'folds':{'F2':fold}}}}
+    monkeypatch.setattr(q,'_ancestors',lambda *args:({'data':data_result},previous))
+    if fault in('wrong_fold','wrong_tail'):
+        changed=copy.deepcopy(genuine)
+        if fault=='wrong_fold':changed['manifest_value']['fold_id']='F1'
+        else:changed['manifest_value']['fit']['geometry']['tail_rows']=19
+        monkeypatch.setattr(q,'_fold_metadata',lambda binding:changed)
+    runtime={'source_commit':'a'*40,'library_versions':{},'gpu':{}}
+    qualifier=publish(tmp_path/'SYNTHETIC_SOURCE_QUALIFICATION.json',{'synthetic_qualifier_only':True})
+    parent=data_result if fault!='wrong_parent'else q.OLD_SOURCE_QUALIFICATION
+    if fault:
+        with pytest.raises(ValueError):q.build_plan(runtime,qualifier,'initial',parent=parent)
+    else:
+        p=q.build_plan(runtime,qualifier,'initial',parent=parent)
+        assert p['fold_id']=='F2'and p['source_design']==q.F2_DESIGN and p['fold_manifest']==fold
+        assert p['fold_metadata']==genuine and p['limits']['model_forwards']==553
+        assert p['limits']['optimizer_steps']==p['limits']['checkpoint_loads']==0
+        assert p['limits']['TRAIN_forward_rows']==141460
+        assert p['execution']==q.execution('initial','F2')
+        assert not Path(p['output_root']).exists()
+
+
+@pytest.mark.parametrize('kind',['initial','warm','cold','c1','c2','o1','o2'])
+def test_f2_transition_never_reuses_f1_neural_weights(kind):
+    old=q.read(q.OLD_SOURCE_QUALIFICATION)
+    parent={'kind':kind,'source_design':q.DESIGN,'source_qualification':q.OLD_SOURCE_QUALIFICATION,
+            'source_owners':old['source_owners']}
+    qualified={'source_design':q.F2_DESIGN,'source_owners':old['source_owners']}
+    with pytest.raises(ValueError,match='ONLY_ORIGINAL_DATA_REUSE'):
+        q.parent_source_compatible(parent,{'path':'/synthetic/Q003.json','sha256':'c'*64},qualified)
+    parent['kind']='data'
+    assert q.parent_source_compatible(parent,{'path':'/synthetic/Q003.json','sha256':'c'*64},qualified)
+
+
+@pytest.mark.parametrize('fault',[None,'another_owner','extra_owner','missing_delta','before_hash'])
+def test_actual_f2_generation_bridge_accepts_only_seven_declared_deltas(monkeypatch,fault):
+    previous=q.read(q.F2_PREVIOUS_QUALIFICATION)
+    owners={n:q.ref(q.REPO/n)['sha256']for n in previous['source_owners']}
+    if fault=='another_owner':
+        name=next(n for n in owners if n not in q.read(q.F2_DESIGN)['before_source'])
+        owners[name]='0'*64
+    if fault=='extra_owner':owners['unqualified_owner.py']='0'*64
+    if fault=='missing_delta':
+        name=next(iter(q.read(q.F2_DESIGN)['before_source']))
+        owners[name]=previous['source_owners'][name]
+    if fault=='before_hash':
+        real_read=q.read;changed=copy.deepcopy(real_read(q.F2_DESIGN))
+        name=next(iter(changed['before_source']));changed['before_source'][name]['sha256']='0'*64
+        monkeypatch.setattr(q,'read',lambda binding:changed if binding==q.F2_DESIGN else real_read(binding))
+    if fault:
+        with pytest.raises(ValueError,match='OOF_F2_'):q.f2_generation_bridge(owners)
+    else:
+        bridge=q.f2_generation_bridge(owners)
+        assert bridge['unchanged_owner_count']==194 and len(bridge['changed_owners'])==7
+        assert bridge['previous_source_qualification']==q.F2_PREVIOUS_QUALIFICATION
+        assert bridge['source_design']==q.F2_DESIGN

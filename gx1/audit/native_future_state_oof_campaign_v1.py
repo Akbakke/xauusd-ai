@@ -1,4 +1,4 @@
-"""Exact one-use OOF prefix preparation and F1 campaign authority.
+"""Exact one-use OOF prefix preparation and qualified F1/F2 campaign authority.
 
 Numerical data/model/step/restore/scoring remain in their existing owners. This
 module owns source, ancestry, metadata, admission and immutable lifecycle only.
@@ -15,6 +15,8 @@ need=campaign.need; read=o.read; ref=o.ref; REPO=campaign.REPO
 RUNS=Path('/home/andre2/GX1_RUNS')
 E=RUNS/'GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001'
 DESIGN={'path':str(E/'SOURCE_DESIGN.json'),'sha256':'1a4391df60196de5230d3ef9beccf2eeaf8ff8aec821a2bd58cb42baec0d749a'}
+F2_DESIGN={'path':str(E/'F2_SOURCE_DESIGN.json'),'sha256':'b75709e9f5c81c55720fcf6c002744399867b39b66231d6d92cc8b1ee0f11ce9'}
+F2_PREVIOUS_QUALIFICATION={'path':str(E/'SOURCE_QUALIFICATION_002.json'),'sha256':'d189eb62b126ca187eecf23449d4f544463c85715203085a334e24a43dba4288'}
 KINDS=('data','initial','warm','cold','c1','c2','o1','o2')
 GLOBAL_FLAGS=campaign.GLOBAL_FLAGS
 FLAGS=('--oof-plan-json','--oof-plan-sha256')
@@ -58,10 +60,23 @@ def role(kind):
     return 'producer'if kind=='data'else'evaluation'if kind=='initial'else'technical_fit'if kind in('warm','cold')else'scientific_fit'
 
 
-def execution(kind):
-    role(kind)
+def design_for_fold(fold_id='F1'):
+    need(type(fold_id)is str and fold_id in('F1','F2'),'OOF_QUALIFIED_FOLD_ONLY')
+    return DESIGN if fold_id=='F1'else F2_DESIGN
+
+
+def run_prefixes(fold_id='F1'):
+    design_for_fold(fold_id)
+    prefixes={k:'NATIVE_TA_OOF_'+fold_id+'_'+v for k,v in
+        {'initial':'INITIAL','warm':'WARM','cold':'COLD','c1':'C_PASS1','c2':'C_PASS2','o1':'O_PASS1','o2':'O_PASS2'}.items()}
+    if fold_id=='F1':prefixes['data']='NATIVE_TA_OOF_PREFIX_DATA'
+    return prefixes
+
+
+def execution(kind,fold_id='F1'):
+    role(kind);design_for_fold(fold_id);need(fold_id=='F1'or kind!='data','OOF_F2_DATA_ALREADY_MATERIALIZED')
     from gx1.contracts.gx1_capped_execution_v1 import _native_ta_oof_execution
-    return _native_ta_oof_execution(kind)
+    return _native_ta_oof_execution(kind,fold_id)
 
 
 def limits(plan):
@@ -112,7 +127,17 @@ def allocator_generation_bridge(source_owners):
 
 
 def parent_source_compatible(parent,qref,q):
-    need(parent.get('source_design')==DESIGN,'OOF_PARENT_SAME_DESIGN')
+    design=q['source_design']
+    if design==F2_DESIGN:
+        if parent.get('source_design')==F2_DESIGN:
+            need(parent.get('source_qualification')==qref and parent.get('source_owners')==q['source_owners'],'OOF_F2_PARENT_EXACT_CURRENT_SOURCE')
+            return True
+        old=read(OLD_SOURCE_QUALIFICATION)
+        need(parent.get('kind')=='data'and parent.get('source_design')==DESIGN
+            and parent.get('source_qualification')==OLD_SOURCE_QUALIFICATION
+            and parent.get('source_owners')==old['source_owners'],'OOF_F2_ONLY_ORIGINAL_DATA_REUSE')
+        return True
+    need(design==DESIGN and parent.get('source_design')==DESIGN,'OOF_PARENT_SAME_DESIGN')
     if parent.get('source_qualification')==qref and parent.get('source_owners')==q['source_owners']:return True
     need(qref!=OLD_SOURCE_QUALIFICATION and parent.get('kind')in ALLOCATOR_PARENT_KINDS
         and parent.get('source_qualification')==OLD_SOURCE_QUALIFICATION
@@ -122,8 +147,53 @@ def parent_source_compatible(parent,qref,q):
     return True
 
 
+def f2_generation_bridge(source_owners):
+    d=read(F2_DESIGN);old=read(F2_PREVIOUS_QUALIFICATION)
+    changed_allowed={'gx1/audit/native_future_state_oof_campaign_v1.py',
+        'gx1/audit/native_future_state_oof_campaign_runtime_v1.py',
+        'tests/test_native_future_state_oof_campaign_v1.py',
+        'tests/test_native_future_state_oof_campaign_runtime_v1.py',
+        'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh',
+        'tests/test_native_oof_campaign_execution_guard_v1.py'}
+    need(old['status']=='PASS_SOURCE_ONLY'and old['source_design']==DESIGN
+        and d['previous_source_qualification']==F2_PREVIOUS_QUALIFICATION
+        and set(d['before_source'])==changed_allowed
+        and type(source_owners)is dict and len(source_owners)==len(old['source_owners'])==201
+        and set(source_owners)==set(old['source_owners']),'OOF_F2_EXACT_SOURCE_INVENTORY')
+    changed={n for n,h in source_owners.items()if h!=old['source_owners'][n]}
+    need(changed==changed_allowed,'OOF_F2_EXACT_SEVEN_DELTAS')
+    for n,b in d['before_source'].items():
+        need(b['sha256']==old['source_owners'][n]and ref(b['path'])==b,'OOF_F2_AUTHENTIC_BEFORE:'+n)
+    return {'schema_version':'gx1_native_ta_oof_f2_source_generation_bridge_v1',
+        'previous_source_qualification':F2_PREVIOUS_QUALIFICATION,'source_design':F2_DESIGN,
+        'changed_owners':sorted(changed),'unchanged_owner_count':194,'before_source':d['before_source']}
+
+
+def _f2_source_qualification(binding,q):
+    d=read(F2_DESIGN);old_design=read(DESIGN);path=Path(binding['path'])
+    need(path==E/'SOURCE_QUALIFICATION_003.json'and path.resolve()==path and not path.is_symlink()
+        and q.get('schema_version')=='gx1_native_ta_oof_source_qualification_v1'
+        and q.get('status')=='PASS_SOURCE_ONLY'and q.get('source_design')==F2_DESIGN
+        and q.get('previous_source_qualification')==F2_PREVIOUS_QUALIFICATION
+        and d['fold_id']=='F2'and d['run_prefixes']==run_prefixes('F2')
+        and d['expected_geometry']=={'fold_id':'F2','fit_rows':141460,'score_rows':70684,'batches_per_pass':1474,'tail_rows':52,'initial_forwards':553},
+        'OOF_F2_BOUND_DESIGN')
+    for k in('recipe','architecture','target_contract','procedure'):
+        need(d[k]==old_design[k],'OOF_F2_UNCHANGED_NUMERIC_CONTRACT:'+k)
+    need(q.get('generation_source_bridge')==f2_generation_bridge(q['source_owners']),'OOF_F2_SOURCE_GENERATION_BRIDGE')
+    need(ref(d['source_scope']['path'])==d['source_scope']and ref(d['procedure']['path'])==d['procedure'],'OOF_F2_BOUND_SCOPE_PROCEDURE')
+    for n,h in q['source_owners'].items():
+        p=REPO/n;need(type(n)is str and not Path(n).is_absolute()and '..'not in Path(n).parts and p.resolve()==p
+            and p.is_file()and not p.is_symlink()and ref(p)['sha256']==h,'OOF_F2_CURRENT_SOURCE:'+n)
+    t=q['focused_tests'];need(type(t.get('passed'))is int and t['passed']>0 and t.get('failed')==0 and t.get('exit_code')==0 and t.get('receipts'),'OOF_F2_FOCUSED_TESTS')
+    for b in t['receipts']:need(ref(b['path'])==b,'OOF_F2_TEST_RECEIPT')
+    return d,q
+
+
 def source_qualification(binding):
-    d=read(DESIGN);prior=read(d['previous_source_qualification']);q=read(binding)
+    q=read(binding)
+    if q.get('source_design')==F2_DESIGN:return _f2_source_qualification(binding,q)
+    d=read(DESIGN);prior=read(d['previous_source_qualification'])
     path=Path(binding['path']);suffix=re.fullmatch(r'SOURCE_QUALIFICATION(?:_([0-9]{3}))?\.json',path.name)
     need(path.parent==E and path.resolve()==path and not path.is_symlink()and suffix is not None
         and(suffix.group(1)is None or int(suffix.group(1))>0)and q.get('schema_version')=='gx1_native_ta_oof_source_qualification_v1'
@@ -153,21 +223,34 @@ def _run_id(d,kind,name):
     return name
 
 
-def run_name(kind, sequence=1):
-    d=read(DESIGN);need(type(sequence)is int and d['first_sequence']<=sequence<=999,'OOF_TYPED_SEQUENCE')
+def run_name(kind, sequence=1,fold_id='F1'):
+    d=read(design_for_fold(fold_id));need(kind in d['run_prefixes'],'OOF_FOLD_KIND')
+    need(type(sequence)is int and d['first_sequence']<=sequence<=999,'OOF_TYPED_SEQUENCE')
     return _run_id(d,kind,d['run_prefixes'][kind]+'_'+d['run_date']+'_'+('%03d'%sequence))
 
 
+def fold_for_run_id(name):
+    need(type(name)is str,'OOF_TYPED_RUN_ID')
+    if name.startswith('NATIVE_TA_OOF_F2_'):return 'F2'
+    need(not re.match(r'NATIVE_TA_OOF_F[0-9]+_',name)or name.startswith('NATIVE_TA_OOF_F1_'),'OOF_QUALIFIED_FOLD_ONLY')
+    return 'F1'
+
+
+def design_for_run_id(name):
+    return design_for_fold(fold_for_run_id(name))
+
+
 def kind_for_run_id(name):
-    d=read(DESIGN);need(type(name)is str,'OOF_TYPED_RUN_ID')
-    matches=[k for k in KINDS if re.fullmatch(re.escape(d['run_prefixes'][k]+'_'+d['run_date']+'_')+r'[0-9]{3}',name)]
+    d=read(design_for_fold(fold_for_run_id(name)));need(type(name)is str,'OOF_TYPED_RUN_ID')
+    matches=[k for k in d['run_prefixes'] if re.fullmatch(re.escape(d['run_prefixes'][k]+'_'+d['run_date']+'_')+r'[0-9]{3}',name)]
     need(len(matches)==1,'OOF_DECLARED_RUN_ID');_run_id(d,matches[0],name);return matches[0]
 
 
-def _reject_completed_kind(kind, name):
+def _reject_completed_kind(kind, name,design_ref=None):
+    design_ref=DESIGN if design_ref is None else design_ref
     policy=read(ref(o.POLICY));candidate=str(REPO/'configs/research'/(name+'.json'))
     for g in policy.values():
-        if type(g)is dict and g.get('kind')==kind and g.get('source_design')==DESIGN and g.get('status')=='CLOSED_CONSUMED_COMPLETE':
+        if type(g)is dict and g.get('kind')==kind and g.get('source_design')==design_ref and g.get('status')=='CLOSED_CONSUMED_COMPLETE':
             need(g.get('plan',{}).get('path')==candidate,'OOF_COMPLETED_KIND_REUSE_NOT_RETRAIN')
 
 
@@ -254,7 +337,7 @@ def _trajectory(p,q):
             flags=[canonical['known_activity_by_batch'][i]>0 for i in order]
             value.update(update_flags=flags,optimizer_updates=sum(flags),skipped_batches=len(flags)-sum(flags),shuffle=kind.startswith('o'))
         schedule=train.seal(value)
-    return train.seal({'schema_version':'gx1_native_ta_oof_f1_training_trajectory_v1','fold_manifest':p['fold_manifest'],
+    return train.seal({'schema_version':'gx1_native_ta_oof_'+p.get('fold_id','F1').lower()+'_training_trajectory_v1','fold_manifest':p['fold_manifest'],
         'model_contract':p['model_contract'],'target_contract':p['metadata']['target_contract'],'architecture':p['architecture'],
         'recipe':p['recipe'],'schedule':schedule,'canonical_schedule':canonical,'batch_order':order,
         'runtime_compatibility':{k:p['metadata']['runtime'][k]for k in('library_versions','gpu')},
@@ -263,31 +346,43 @@ def _trajectory(p,q):
 
 
 def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
-    role(kind);d,q=source_qualification(source_qualification_ref);name=_run_id(d,kind,run_id);_reject_completed_kind(kind,name)
+    role(kind);d,q=source_qualification(source_qualification_ref);design_ref=q['source_design']
+    fold_id='F1'if design_ref==DESIGN else d['fold_id']
+    need(design_ref==design_for_fold(fold_id)and kind in d['run_prefixes'],'OOF_EXACT_FOLD_KIND_DESIGN')
+    name=_run_id(d,kind,run_id);_reject_completed_kind(kind,name,design_ref)
+    if fold_id=='F2'and kind=='initial':need(parent==d['inputs']['data_result'],'OOF_F2_EXACT_REUSED_DATA_RESULT')
     inputs=copy.deepcopy(d['inputs']);ancestors,previous=_ancestors(parent,kind,source_qualification_ref,q)
-    inputs.update(source_scope=d['source_scope'],source_design=DESIGN,source_qualification=source_qualification_ref)
+    inputs.update(source_scope=d['source_scope'],source_design=design_ref,source_qualification=source_qualification_ref)
+    if fold_id=='F2':
+        inputs['generation_previous_qualification']=F2_PREVIOUS_QUALIFICATION
+        for i,b in enumerate(d['before_source'].values()):inputs['fold_generation_before_'+str(i)]=b
     if 'allocator_generation_bridge'in q:
         inputs.update(generation_previous_qualification=OLD_SOURCE_QUALIFICATION,allocator_generation_capture=ALLOCATOR_SOURCE_CAPTURE)
         for i,b in enumerate(read(ALLOCATOR_SOURCE_CAPTURE)['before_source'].values()):inputs['allocator_generation_before_'+str(i)]=b
     p={'schema_version':'gx1_native_ta_oof_campaign_plan_v1','run_id':name,'stage':name.lower(),'kind':kind,'role':role(kind),
-       'output_root':str(RUNS/name),'source_design':DESIGN,'source_qualification':source_qualification_ref,
+       'output_root':str(RUNS/name),'source_design':design_ref,'source_qualification':source_qualification_ref,
        'source_owners':q['source_owners'],'source_commit':runtime['source_commit'],'inputs':inputs,
        'metadata':{'runtime':copy.deepcopy(runtime),'target_contract':copy.deepcopy(d['target_contract'])},
        'recipe':copy.deepcopy(d['recipe']),'architecture':copy.deepcopy(d['architecture']),
        'training_objective':'M5_side_mean','backbone_gradient_policy':None,'parent':parent,'ancestors':ancestors,
-       'execution':execution(kind),'starting_cursor':0,'ending_cursor':0,'batch_order':[],
+       'execution':execution(kind,fold_id),'starting_cursor':0,'ending_cursor':0,'batch_order':[],
        'TEST_read_allowed':False,'calibration_fit_authorized':False,'F2_auto_scaling':False}
+    if fold_id=='F2':p['fold_id']=fold_id
     if previous is not None:
         for key,b in previous['refs'].items():inputs['parent_'+key]=b
         for key,b in ancestors.items():inputs['ancestor_'+key+'_result']=b
-        if kind=='initial':fold_manifest=previous['result']['report']['folds']['F1']
+        if kind=='initial':fold_manifest=previous['result']['report']['folds'][fold_id]
         else:fold_manifest=previous['plan']['fold_manifest']
-        metadata=_fold_metadata(fold_manifest);m=metadata['manifest_value'];need(m['fold_id']=='F1','OOF_FIRST_FOLD_ONLY')
+        metadata=_fold_metadata(fold_manifest);m=metadata['manifest_value'];need(m['fold_id']==fold_id,'OOF_EXACT_PLANNED_FOLD')
         p.update(fold_manifest=fold_manifest,fold_metadata=metadata,canonical_schedule=m['fit']['geometry']['schedule'],model_contract=_model_contract(metadata,d))
         inputs.update(fold_manifest=fold_manifest,normalization=m['normalization'],prior=m['prior'],input_binding_ref=m['input_binding_ref'],
                       fit_arrays=m['fit']['arrays'],fit_certificate=m['fit']['certificate'])
         if kind in('c2','o2'):inputs.update(score_arrays=m['score']['arrays'],score_certificate=m['score']['certificate'])
-        n=p['canonical_schedule']['batches_per_pass'];need(m['fit']['rows']==70579 and n==736 and m['fit']['geometry']['tail_rows']==19,'OOF_QUALIFIED_F1_GEOMETRY')
+        n=p['canonical_schedule']['batches_per_pass']
+        expected={'fold_id':'F1','fit_rows':70579,'score_rows':70881,'batches_per_pass':736,'tail_rows':19,'initial_forwards':276}if fold_id=='F1'else d['expected_geometry']
+        actual={'fold_id':m['fold_id'],'fit_rows':m['fit']['rows'],'score_rows':m['score']['rows'],'batches_per_pass':n,
+            'tail_rows':m['fit']['geometry']['tail_rows'],'initial_forwards':(m['fit']['rows']+255)//256}
+        need(actual==expected,'OOF_QUALIFIED_FOLD_GEOMETRY')
         if kind!='initial':
             initial_parent=_closed_parent(ancestors['initial'],('initial',),source_qualification_ref,q)
             initial=initial_parent['result']['report'];p.update(initial_reference=initial['initial_reference'],initial_score=initial['initial_score'])
@@ -322,10 +417,11 @@ def build_plan(runtime,source_qualification_ref,kind,run_id=None,parent=None):
     return p
 
 
-def gate_plan(binding,kind,admitted=False):
-    need(type(admitted)is bool,'OOF_TYPED_GATE');r=role(kind);fit=r in('technical_fit','scientific_fit')
+def gate_plan(binding,kind,admitted=False,fold_id='F1'):
+    need(type(admitted)is bool,'OOF_TYPED_GATE');design_ref=design_for_fold(fold_id)
+    need(fold_id=='F1'or kind!='data','OOF_F2_DATA_ALREADY_MATERIALIZED');r=role(kind);fit=r in('technical_fit','scientific_fit')
     return {'status':'ADMITTED_EXACT_NATIVE_TA_OOF_PREFIX'if admitted else'PREPARED_CLOSED_NOT_ADMITTED',
-        'kind':kind,'role':r,'plan':binding,'source_design':DESIGN,'execution_authorized':admitted,
+        'kind':kind,'role':r,'plan':binding,'source_design':design_ref,'execution_authorized':admitted,
         'evaluation_authorized':admitted,'training_authorized':admitted and fit,'optimizer_authorized':admitted and fit,
         'main_fit_authorized':admitted and r=='scientific_fit','development_VAL_authorized':False,
         'normalization_fit_authorized':admitted and kind=='data','prior_fit_authorized':admitted and kind=='data',
@@ -334,7 +430,7 @@ def gate_plan(binding,kind,admitted=False):
 
 
 def inspect(*,plan_path,plan_sha256,admitted=False):
-    need(type(admitted)is bool,'OOF_TYPED_INSPECTION');path=Path(plan_path);binding={'path':str(path),'sha256':plan_sha256};p=read(binding);kind=p['kind'];d=read(DESIGN);name=_run_id(d,kind,p['run_id']);root=Path(p['output_root'])
+    need(type(admitted)is bool,'OOF_TYPED_INSPECTION');path=Path(plan_path);binding={'path':str(path),'sha256':plan_sha256};p=read(binding);kind=p['kind'];d=read(p['source_design']);fold_id=fold_for_run_id(p['run_id']);need(p['source_design']==design_for_fold(fold_id),'OOF_RUN_DESIGN_IDENTITY');name=_run_id(d,kind,p['run_id']);root=Path(p['output_root'])
     need(Path.cwd()==REPO and path==REPO/'configs/research'/(name+'.json')and path.resolve()==path and not path.is_symlink()
         and root==RUNS/name and not root.exists()and not root.is_symlink(),'OOF_FRESH_CANONICAL_PATHS')
     need(p==build_plan(p['metadata']['runtime'],p['source_qualification'],kind,run_id=name,parent=p['parent']),'OOF_CANONICAL_PLAN')
@@ -347,7 +443,7 @@ def inspect(*,plan_path,plan_sha256,admitted=False):
         need(all(k not in g or g[k]is False for k in AUTHORITY_FLAGS)
             and('remaining_invocations'not in g or type(g['remaining_invocations'])is int and g['remaining_invocations']==0),'OOF_OTHER_ROUTES_CLOSED')
         for lane in g.get('lane_gates',g.get('phase_gates',{})).values():need(type(lane)is dict and lane.get('remaining_invocations')==0 and all(lane.get(k)is False for k in('execution_authorized','training_authorized','relaunch_allowed')),'OOF_OTHER_LANES_CLOSED')
-    g=policy[p['stage']];expected=gate_plan(binding,kind,admitted)
+    g=policy[p['stage']];expected=gate_plan(binding,kind,admitted,fold_id)
     need(type(g.get('remaining_invocations'))is int and all((g.get(k)is v)if type(v)is bool else g.get(k)==v for k,v in expected.items()),'OOF_EXACT_ONE_USE_GATE')
     proofref=g['actual_metadata_proof'];need(proofref['path']==str(E/(name+'_ACTUAL_METADATA_PROOF.json')),'OOF_METADATA_PROOF_PATH');proof=read(proofref);z=proof['forbidden_attempt_counts']
     need(proof['status']=='PASS_ACTUAL_BUILDER_METADATA_ONLY'and proof['kind']==kind and proof['run_id']==name and proof['plan_sha256']==plan_sha256

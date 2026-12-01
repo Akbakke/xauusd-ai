@@ -25,12 +25,12 @@ Les så denne filen og aktuelle felt i `NEXT_RUN_POLICY.json`:
 `current_work.next_action` (samsvarer med global `next_action`) og de seks globale treningsflaggene.
 Status fra prosess og autentiserte kvitteringer overstyrer prosa.
 
-Verifisert ved denne oppdateringen: ingen aktiv CURRENT-modell-/treningsjobb.
-Alle seks globale flagg er false, og alle åtte DATA/INITIAL/WARM/COLD/C1/C2/O1/O2-
-porter er `CLOSED_CONSUMED_COMPLETE`, med null gjenstående invokasjoner.
-Aktiv status er `COMPLETE_F1_PILOT_NO_F2_F4_ADMISSION`.
-Det finnes ingen F2–F4-admisjon eller startet OOF-metafit. Eldre campaign- og
-`current_generation_*`-felt i policy bevares for lineage; de er ikke F2-autoritet.
+Verifisert ved F2-overtakelsen: ingen aktiv CURRENT-modell-/treningsjobb.
+Alle seks globale flagg er false. F1s åtte porter er lukket og konsumert.
+Aktiv status er nå `F2_SOURCE_QUALIFIED_NO_NN_ADMISSION`: minimal F2-rute
+er implementert og kvalifisert, men egen INITIAL/tail/restore og F2-fit er
+ennå ikke kjørt eller innrømmet. F3/F4 og metafit er fortsatt stengt.
+Eldre campaign-/current_generation-felt er lineage, aldri kjøreautoritet.
 
 F1-kjøringenes fryste kildecommit var `a15e34342`. Senere commits har oppdatert
 status/overlevering; kontroller aktuell HEAD med kommandoene over.
@@ -55,7 +55,7 @@ bevart; foldprojeksjoner har egne sertifikater og strengt modenhetscutoff.
 | Fold | FIT-år | FIT-rader | SCORE-år | SCORE-rader | NN-status |
 |---|---|---:|---:|---:|---|
 | F1 | 2021 | 70 579 | 2022 | 70 881 | Begge grener, to pass, COMPLETE |
-| F2 | 2021–2022 | 141 460 | 2023 | 70 684 | Kun data materialisert |
+| F2 | 2021–2022 | 141 460 | 2023 | 70 684 | Kilde Q003; egen INITIAL/restore neste |
 | F3 | 2021–2023 | 212 144 | 2024 | 71 208 | Kun data materialisert |
 | F4 | 2021–2024 | 283 352 | 2025 | 70 922 | Kun data materialisert |
 
@@ -157,39 +157,57 @@ bundet i den enkelte stagegate.
 Metadata og kilder er hash-/F_FULLFSYNC-verifisert. Vekter/rådata/private
 fitstatistikker skal ikke pushes; bruk eksplisitte Git-stier ved commit.
 
-## Konkret neste arbeid — ikke en startkommando
+## F2-overtakelse og neste arbeid
 
-F2–F4-data finnes; kjørerutene er ennå ikke implementert eller kvalifisert.
-Det er ikke nok å endre run-ID, dato eller sekvensnummer i F1-planene.
+Brukerens nye bestilling01.12: «Les current handover i wsl, ta over stor
+trening og kontroller f2-4». Original30-epokerskampanje er terminal EARLY_STOP
+etter fem epoker; ingen gammel hoved-/resumeplan relanseres.
 
-1. Les låst OOF-prosedyre og eksisterende F2-manifest. Definer én konkret
-   F2-kildescope med falsifiserbart spørsmål, stopregel og tidsbudsjett basert
-   på målt throughput. Ikke refitt ferdige prefixstats eller bruk F1-vekter.
-2. Utvid eksisterende eiere minimalt: `gx1/audit/native_future_state_oof_campaign_v1.py`
-   (`build_plan`, `_reject_completed_kind`, fold/run-/parentbinding), eksisterende
-   `native_future_state_oof_campaign_runtime_v1.py` (WARM har tail19-literal),
-   `gx1/contracts/gx1_capped_execution_v1.py`, `scripts/gx1_capped_run.sh` og
-   `scripts/gx1_guarded_trainer_exec.sh`. Nåværende dispatch, cap736 og tidsgrenser
-   gjelder F1. Gjenbruk prefix-loader, `make_schedule/step/score` og checkpoint-
-   eierne; ingen nytt rammeverk eller forebyggende refaktorering.
-3. Kvalifiser ny kildegenerasjon med fokuserte tester og ekte metadatafeller;
-   behold201-kildebevis/F1-output som originalhistorikk. Q002s eksakte
-   allocatorbro skal ikke omskrives for å gjøre ny kilde gyldig.
-4. F2 trenger egen full-prefix INITIAL og nødvendig ekte tail-/restorebevis,
-   ferske engangsplaner, faktisk preflight, fysisk SOURCE-backup og eksakt
-   policyadmisjon før NN. Gamle F1-engangsplaner er konsumert og skal aldri relanseres; gjenbruk
-   fungerende operatørfunksjoner ved ny kildekvalifisering. Den gamle F1-
-   supervisoren er ikke en F2-launcher. Dokumentoppdateringen starter ingen jobb.
-5. Etter genuine F1+F2 C/O-output: forsegl rå OOF2022–23, kvalifiser egen
-   engangsrute for de forhåndsvalgte35 metaparametrene og forsegl koeffisientene
-   før F3/F4-rapport på2024–25. Dagens `KINDS` har ingen metafitautoritet.
-   Gjenbruk `gx1/models/native_chronological_oof_profile_v1.py`; ingen gammel
-   fullTRAIN-/VAL-kalibrator på tidligere folds, ingen tilpasning på2024–25.
+`E/F2_SOURCE_SCOPE.json` og `E/F2_SOURCE_DESIGN.json` binder én F2-generasjon.
+Bare sju kildeeiere er endret: campaign/runtime, Python-/shell-vakt og deres
+tre testeiere. Modell, targets, loss, recipe, features og alle hardwarevakter
+er uendret. Wrapperen er byteidentisk. Q002s allocatorbro/originalkvitteringer
+er bevart; Q003 binder egne syv førbilder og194uendrede eiere.
 
-Integratoren kan kvalifisere lokale planer innen eksisterende brukerautorisasjon
-etter GX1_RULES; en ny brukerbekreftelse kreves ikke rutinemessig. Ingen fit er
-likevel admitted nå. Original30-epokerskampanje er terminal EARLY_STOP etter fem
-epoker; gamle hoved-/resumeplaner er heller ikke startpunkter.
+280aktuelle fokuserte tester består;585uendrede tidligere PASS gjenbrukes
+innen opprinnelig scope. Dette er ingen ny865test-fullkjøring. Første kjøring
+hadde én testfixture-feil (framtidig, ikke-eksisterende Q003-sti); kun fixture
+ble rettet og alle76tester i den berørte testfilen kjørt på nytt med PASS.
+Mislykket testkvittering er bevart. Syntaks, shellsyntaks og diffkontroll består.
+
+En konkret handoverfeil ble også rettet i leseren og dens direkte tester,
+utenfor de201 NN-kildeeierne: siste lukkede F1-terminal må kontrolleres mot
+eksplisitt F1_source_design, mens F2-terminaler bruker aktiv F2-design.
+Begge JSON-identiteter autentiseres; ingen fallback eller kjøreautoritet
+innføres.63fokuserte terminaltester og faktisk handover-kontroll består.
+
+
+Uavhengig fysisk JSON-kontroll av F2–F4-manifester, sertifikater,
+normalisering/prior og inputbindinger bestod. Ingen payloaddekoding eller
+ny data-/normaliserings-/priorfit ble utført. Se
+`F2_F4_INDEPENDENT_METADATA_REVIEW_001.json`,
+`F2_SOURCE_INDEPENDENT_REVIEW_001.json` og
+`F2_TEST_FIXTURE_CORRECTION_001.json`; aktuelle typedrefs eies av policy.
+
+Neste steg er egen F2 INITIAL på alle141460rader/553B256 og ekte
+WARM96+52+96, der COLD gjenopptar etter52-radershalen og beviser bitlikt
+neste steg med full10. Bare original DATA-forelder kan gjenbrukes; F1-vekter
+og alle F1-nevrale foreldre avvises. Hver ny plan trenger faktisk
+metadatafelle, canonical preflight, fysisk SOURCE og eksakt engangsadmisjon.
+
+Etter teknisk kontroll: bare F2s låste C/O-grener, to pass hver,
+1474oppdateringer/pass. F2s veggbudsjett er3660s INITIAL,900s WARM/COLD,
+4860s pass1 og5460s pass2, utledet fra kvalifisert F1-budsjett og målt
+FIT-radforhold (opp til neste60s). Modellbudsjettet beholder30/60s margin.
+Grov F2-vitenskapelig tid er ca3t21m ved lineær F1/F2-radskalering,
+uten operator/preflight/SOURCE/FINAL og teknisk kvalifisering; ingen garanti.
+
+F3/F4-dispatch er fortsatt stengt. Før deres faktiske execution (ikke bare
+rapport) skal F1+F2 råOOF være forseglet, de låste35metaparametrene fittet
+én gang med eksisterende eier, og meta-seal bundet i produsentplanene.
+Ingen fit på2024–25 eller gamle fullTRAIN-/VAL-kalibratorer tillates.
+Integrator kvalifiserer nye eksakte lokale planer innen stående autorisasjon;
+denne teksten er ingen launchkommando.
 
 ## Drift og ubeviste grenser
 

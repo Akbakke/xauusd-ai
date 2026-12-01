@@ -1,4 +1,4 @@
-"""Bounded F1 execution helpers; caller owns exact plan/admission and lifecycle.
+"""Bounded qualified-fold execution helpers; caller owns exact plan/admission and lifecycle.
 
 All model, loss, optimizer-step, checkpoint/full10 and scoring mathematics are
 owned by existing native modules. No prior fullTRAIN weights initialize OOF.
@@ -179,7 +179,7 @@ def run_nn(plan,binding,root,live,counts):
     if kind=='cold':
      target=owner.read(plan['inputs']['reference_receipt']);need(train.checkpoint_proof(make(cursor))==target['proof'],'COLD_NEXT_STEP_FULL10_BITEXACT');last=checkpoint('REPLAYED_CURSOR003.pt')
     elif kind=='warm':
-     need(steps[1]['full_clock_binding']['rows']==19 and steps[1]['backbone_data_gradient_l2']>0,'LEARNED_REAL_TAIL_19');last=receipts['CURSOR003.pt']
+     need(steps[1]['full_clock_binding']['rows']==ctx['rows']-96*(plan['canonical_schedule']['batches_per_pass']-1) and steps[1]['backbone_data_gradient_l2']>0,'LEARNED_REAL_FOLD_TAIL');last=receipts['CURSOR003.pt']
     elif kind in('c1','o1'):last=checkpoint('PASS1_COMPLETE.pt')
     else:
      checkpoint('PRE_SCORE.pt');post,postlogits=scoring('POSTFIT',ctx,False);oof,ooflogits=scoring('OOF',val,False)
