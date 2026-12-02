@@ -29605,7 +29605,7 @@
       }
     },
     "twelve_point_research": {
-      "status": "ONE_LINEAR_F1_PILOT_COMPLETE_READOUT_ONLY",
+      "status": "PILOT_READOUT_COMPLETE_SIMPLE_VOL_CONTROL_BETTER_NO_FURTHER_FIT",
       "operator_authorization": {
         "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
         "date": "2026-12-02",
@@ -30111,7 +30111,7 @@
           "normalization_fits": 0
         }
       },
-      "next_action": "F1 own whole-FIT INITIAL and genuine separate-process mechanics for matched controls; bounded extension probes; all scientific fits require exact fresh gates.",
+      "next_action": "Read-only diagnosis: distinguish volatility/activity skill from direction; inspect task learning/gradients and true episode/quote capture. No automatic new model or F2/F3/F4 training.",
       "execution_scope": {
         "status": "ONE_DEVELOPMENT_PILOT_ONLY_NO_AUTOMATIC_F1_F4_RETRAIN",
         "user_steering": "Men kjører du f1 til f4 en gang til nå? Er det noe vits i da?",
@@ -30132,7 +30132,7 @@
           "all fixed head axes"
         ],
         "D1_scope": "conditional diagnostics only; historical daily-session authority unqualified",
-        "larger_campaign_requires": "Written measured pilot readout: proper losses and ranking/event-capture versus fixed references, unknown/censor support and resource review; no automatic run authority.",
+        "larger_campaign_requires": "Measured incremental value over simple causal volatility controls plus directional/event-capture and resource evidence. Current pilot does not satisfy this; no further fit admitted.",
         "all_twelve_items_still_required": true,
         "TEST_used": false,
         "economic_edge_proven": false,
@@ -30938,7 +30938,86 @@
             ]
           }
         },
-        "source_policy_input_bookends": true
+        "source_policy_input_bookends": true,
+        "frozen_score_readout": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_LINEAR_PILOT_SCORE_001.json",
+          "sha256": "ef1aab65cf5a6eaac62c483754b9436740c2092793f4368b57b17d409c2e356a"
+        },
+        "causal_volatility_control": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_LINEAR_CAUSAL_VOL_CONTROL_001.json",
+          "sha256": "b9541cfa751678a9940c0fc5fb1e365baed693d1a9066eab2e701d251b26e00a"
+        },
+        "verdict": "NO_CROSS_FOLD_EXPANSION_MODEL_DOES_NOT_BEAT_SIMPLE_CAUSAL_VOL_CONTROL_DIRECTION_UNPROVEN",
+        "control_summary": {
+          "H1": {
+            "all_issue_counts": {
+              "DOWN_only": 6044,
+              "UP_only": 6830,
+              "at_least_one_unknown": 2591,
+              "both_hit": 328,
+              "neither": 55088
+            },
+            "any_hit_ranking": {
+              "causal_ATR_ratio_AUC": 0.7495545654044822,
+              "known": 68316,
+              "linear_sum_P_score_AUC": 0.716895215504109,
+              "sum_P_is_union_probability": false
+            },
+            "exclusive_one_barrier_hit_diagnostic": {
+              "always_UP_accuracy": 0.5305266428460463,
+              "first_hit_or_trade_direction_claim": false,
+              "known": 12874,
+              "logit_difference_AUC": 0.5161641132427596,
+              "logit_difference_accuracy": 0.4694733571539537
+            },
+            "marginals": {
+              "DOWN": {
+                "causal_ATR_ratio_AUC": 0.7282353772855522,
+                "known": 68308,
+                "linear_AUC": 0.7111455286336854
+              },
+              "UP": {
+                "causal_ATR_ratio_AUC": 0.724166739090088,
+                "known": 68298,
+                "linear_AUC": 0.6794464809238899
+              }
+            }
+          },
+          "H4": {
+            "all_issue_counts": {
+              "DOWN_only": 4885,
+              "UP_only": 7143,
+              "at_least_one_unknown": 10162,
+              "both_hit": 279,
+              "neither": 48412
+            },
+            "any_hit_ranking": {
+              "causal_ATR_ratio_AUC": 0.6772847746386004,
+              "known": 61162,
+              "linear_sum_P_score_AUC": 0.6142614503291195,
+              "sum_P_is_union_probability": false
+            },
+            "exclusive_one_barrier_hit_diagnostic": {
+              "always_UP_accuracy": 0.5938643165946126,
+              "first_hit_or_trade_direction_claim": false,
+              "known": 12028,
+              "logit_difference_AUC": 0.5255075758259655,
+              "logit_difference_accuracy": 0.4061356834053874
+            },
+            "marginals": {
+              "DOWN": {
+                "causal_ATR_ratio_AUC": 0.6606754455836519,
+                "known": 60953,
+                "linear_AUC": 0.597505074346779
+              },
+              "UP": {
+                "causal_ATR_ratio_AUC": 0.6565940875815542,
+                "known": 60928,
+                "linear_AUC": 0.6080723638142945
+              }
+            }
+          }
+        }
       }
     }
   },

@@ -17,7 +17,7 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: ONE_LINEAR_F1_PILOT_COMPLETE_READOUT_ONLY.
+Status: PILOT_READOUT_COMPLETE_SIMPLE_VOL_CONTROL_BETTER_NO_FURTHER_FIT.
 
 Brukerbestilling 02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
 Ny presisering fra brukeren: ingen automatisk ny F1–F4-serie er begrunnet.
@@ -32,6 +32,22 @@ H1-q90 UP/DOWN, sekundært H4/M5 og alle faste akser uten valgt vinner. Flere
 modeller/folds må begrunnes i målt pilotreadout og ressursnytte; ingen automatisk
 utvidelse eller ny F2/F3/F4-fit er admitted. Alle12 punkter består som forskningsmål,
 men krever ikke fire nye treningsserier. Alle seks globale NN-flagg er false.
+
+Frossen0fit pilotreadout er nå utført på70881 SCORE2022-rader, uten nyfit,
+NN-forward eller normalisering. H1-q90 UP/DOWN: modell-AUC0,67945/0,71115,
+men enkel issue-kausal ATR14_M5/ATR14_H1 rangerer bedre:0,72417/0,72824.
+For minst ett stortH1treff er rangering0,71690 mot ATR-ratio0,74955; summen
+avmarginal-P brukes bare som rankingscore, ikke union-sannsynlighet.
+Blant12874 rader med kjent ensidigH1treff er UP-minus-DOWN-logit-AUC0,51616,
+diagnostisk accuracy46,947% mot alltidUP53,053%. Dette er ikke trade-/førstetreff-
+sidebevis. H4tilsvarendeAUC0,52551. Alle både/neither/unknowncounts er bevart.
+ATR-kontrollen ble valgt somforklarende0fit-diagnose etterpiloten, ikke som urørt
+konfirmasjonstest. Bare observerte utfall er skåret; ingen økonomiskedgepåstand.
+Resultatene begrunner ingen ny firefold-serie ogavviser ikke alle andre modeller.
+Neste steg er årsaksdiagnose ogfangst mot enkle referanser; alle viderefitsstengt.
+Typedreports og fulle faste75akser ligger i policy. De to0fit-auditene tok
+2,54s og1,98s. Den vitenskapelige lineærberegningen tok44,95s; øvrig tid var
+input-/sikkerhets-/backuparbeid. Ingen av de gamle F1–F4-jobbene er relansert.
 
 Målet er aktivt. current_work.twelve_point_research er eneste status for denne
 nye forskningen. Ingen ny NN-fit er admitted eller gjennomført. Statefasit,
