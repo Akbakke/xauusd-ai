@@ -5,6 +5,10 @@ Every real-data action requires its exact source-bound plan and policy gate.
 """
 from __future__ import annotations
 
+if __name__ == '__main__':
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    install_native_m5_direction_io_firewall()
+
 import argparse
 import ast
 import dataclasses
@@ -47,7 +51,15 @@ NEW_SOURCES = ('gx1/audit/native_m5_price_path_research_v1.py',
                'gx1/audit/native_m5_price_path_model_study_v1.py',
                'tests/test_native_m5_price_path_model_study_v1.py',
                'gx1/audit/native_m5_price_path_readout_v1.py',
-               'tests/test_native_m5_price_path_readout_v1.py')
+               'tests/test_native_m5_price_path_readout_v1.py',
+               'gx1/models/native_m5_price_path_survival_v1.py',
+               'tests/test_native_m5_price_path_survival_v1.py',
+               'gx1/audit/native_m5_price_path_study_campaign_v1.py',
+               'tests/test_native_m5_price_path_study_campaign_v1.py',
+               'gx1/models/native_m5_price_path_representation_v1.py',
+               'tests/test_native_m5_price_path_representation_v1.py',
+               'gx1/audit/native_m5_price_path_episode_v1.py',
+               'tests/test_native_m5_price_path_episode_v1.py')
 
 
 def need(ok, reason):
@@ -192,12 +204,249 @@ def build_raw_dataset_plan(sequence):
     return plan
 
 
+def _closed_evidence(name, kind, stage):
+    """Authenticate a closed physical parent without reopening its consumed gate."""
+    policy = json.loads(POLICY.read_text()); gate = policy.get(stage, {})
+    need(gate.get('status') == 'CLOSED_CONSUMED_COMPLETE'
+         and gate.get('execution_authorized') is False and gate.get('relaunch_authorized') is False
+         and gate.get('training_authorized') is False and gate.get('TEST_authorized') is False
+         and all(type(gate.get(key)) is int and gate[key] == value for key, value in
+                 (('remaining_invocations', 0), ('max_invocations', 1),
+                  ('claimed_invocations', 1), ('completed_invocations', 1)))
+         and gate.get('FINAL_backup_verified') is True, 'CLOSED_' + kind.upper() + '_PARENT')
+    terminal_ref = ref(EVIDENCE / name / 'TERMINAL.json')
+    need(gate.get('terminal') == terminal_ref, 'PARENT_TERMINAL_GATE')
+    terminal = read(terminal_ref)
+    result_ref = terminal['result']; result = read(result_ref)
+    plan_ref = terminal['plan']; parent_plan = read(plan_ref)
+    claim_ref = terminal['claim']; claim = read(claim_ref)
+    need(terminal['status'] == 'COMPLETE' and type(terminal['exit_code']) is int and terminal['exit_code'] == 0
+         and terminal.get('source_unchanged') is True and terminal.get('test_data_used') is False
+         and result_ref == gate.get('result') and plan_ref == gate.get('plan')
+         and Path(result_ref['path']) == EVIDENCE / name / 'RESULT.json'
+         and parent_plan['kind'] == kind and parent_plan['name'] == name and parent_plan['stage'] == stage
+         and result.get('plan') == claim.get('plan') == plan_ref and result.get('claim') == claim_ref
+         and all(result.get(key) is True for key in ('source_unchanged', 'policy_unchanged', 'all_input_bookends'))
+         and all(type(result.get(key)) is int and result[key] == 0 for key in
+                 ('NN_forwards', 'model_fits', 'normalization_fits', 'prior_fits', 'optimizer_updates'))
+         and result.get('TEST_accessed') is False and result.get('M1_used') is False, 'PHYSICAL_CLOSED_PARENT')
+    if kind == 'events_probe':
+        need(result.get('stage') == parent_plan['stage'] and result.get('source_owners') == parent_plan['source_owners']
+             and type(result.get('firewall_denied_attempts')) is int and result['firewall_denied_attempts'] == 0
+             and result.get('firewall_denied_operations') == {},
+             'PARENT_PROBE_SOURCE_METADATA')
+    final_refs = gate['FINAL_backup']
+    receipt, manifest = read(final_refs['receipt']), read(final_refs['manifest'])
+    need(receipt.get('label') == manifest.get('label') == 'FINAL'
+         and receipt.get('plan') == manifest.get('plan') == plan_ref
+         and all(receipt.get(key) is True for key in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+         and receipt.get('manifest_sha256') == final_refs['manifest']['sha256'], 'PHYSICAL_PARENT_FINAL')
+    files = {entry['path']: entry for entry in manifest['files']}
+    need(len(files) == len(manifest['files']), 'UNIQUE_FINAL_MEMBERS')
+    refs = {'terminal': terminal_ref, 'result': result_ref, 'plan': plan_ref, 'claim': claim_ref,
+            'FINAL_receipt': final_refs['receipt'], 'FINAL_manifest': final_refs['manifest']}
+    for binding in (terminal_ref, result_ref, plan_ref, claim_ref):
+        need(files.get(binding['path'], {}).get('sha256') == binding['sha256'], 'CLOSED_PARENT_FINAL_CONTENTS')
+    return result, parent_plan, refs, files
+
+
+def _events_base_plan(sequence):
+    from gx1.audit import native_m5_price_path_dataset_v1 as dataset
+    plan = build_qualification_plan(sequence)
+    plan['inputs']['reference_source_plan'] = ref(REFERENCE_PLAN)
+    raw, raw_plan, refs, final_files = _closed_evidence('RAW_001', 'raw', STAGE + '_raw_001')
+    need(raw['status'] == 'COMPLETE_FULL_POPULATION_RAW_TARGET_MEASUREMENT'
+         and raw['materialization_stage'] == 'raw' and raw['raw_continuous_gathers'] == 1
+         and raw['event_projections'] == 0 and raw['statistical_level_fit_populations'] == 4
+         and raw['target_contract'] == plan['target_contract']
+         and raw['cutoff_ns'] == dataset.CUTOFF_NS and raw['logical_original_rows'] == 991230,
+         'GENUINE_RAW_PARENT')
+    complete_ref = raw['phase_completion']; complete = read(complete_ref)
+    parent = read(raw['dataset']); certificate = read(raw['raw_certificate']); headers = read(raw['raw_array_headers'])
+    need(complete['schema_version'] == dataset.SCHEMA + '_phase_complete'
+         and complete['status'] == 'COMPLETE' and complete['materialization_stage'] == 'raw'
+         and complete['dataset'] == raw['dataset']
+         and raw['rows'] == parent['rows'] == complete['rows']
+         and raw['issue_ns_sha256'] == parent['issue_ns_sha256'] == complete['issue_ns_sha256']
+         and all(complete[key] == raw[key] == parent[key] for key in
+                 ('raw_targets', 'raw_array_headers', 'raw_certificate', 'coverage'))
+         and certificate['arrays'] == raw['raw_targets'] and certificate['array_headers'] == raw['raw_array_headers']
+         and certificate['native_manifest'] == plan['inputs']['native_manifest']
+         and certificate['raw_tape'] == plan['inputs']['raw_tape']
+         and certificate['source_dataset'] == plan['inputs']['state_dataset']
+         and headers['issue_ns']['shape'] == [raw['rows']]
+         and headers['issue_ns']['sha256'] == raw['issue_ns_sha256'], 'RAW_COMPLETION_IDENTITY')
+    source = read(plan['inputs']['state_dataset']); canonical = source['array_headers']['issue_ns']
+    need(canonical == headers['issue_ns'] and canonical['shape'] == [354550]
+         and canonical['sha256'] == source['TRAIN_issue_ns_sha256'], 'CANONICAL_RAW_UNION')
+    for key, binding in refs.items(): plan['inputs']['raw_parent_' + key] = binding
+    plan['inputs']['raw_parent'] = complete_ref
+    for name, key in (('dataset', 'raw_parent_dataset'), ('raw_targets', 'raw_parent_targets'),
+                      ('raw_array_headers', 'raw_parent_headers'), ('raw_certificate', 'raw_parent_certificate'),
+                      ('coverage', 'raw_parent_coverage')):
+        plan['inputs'][key] = raw[name]
+    generated = [complete_ref, raw['dataset'], raw['raw_targets'], raw['raw_array_headers'],
+                 raw['raw_certificate'], raw['coverage']]
+    logical = 0; probe_rows = 0
+    for fold in dataset.FOLDS:
+        original = read(plan['inputs'][fold + '_manifest'])
+        out = complete['fold_outputs'][fold]; actual = parent['folds'][fold]
+        need(out['index_arrays'] == actual['index_arrays'] and out['levels'] == actual['levels']
+             and actual['old_fold_manifest'] == plan['inputs'][fold + '_manifest'], 'SAME_RAW_FOLD')
+        plan['inputs'][fold + '_raw_index_arrays'] = out['index_arrays']
+        plan['inputs'][fold + '_fit_levels'] = out['levels']
+        generated += [out['index_arrays'], out['levels']]
+        for population in ('fit', 'score'):
+            descriptor = original[population]
+            need(actual['populations'][population]['original_arrays'] == descriptor['arrays']
+                 and actual['populations'][population]['original_certificate'] == descriptor['certificate'],
+                 'SAME_ORIGINAL_POPULATION')
+            logical += descriptor['rows']; probe_rows += min(descriptor['rows'], 2 * BATCH_ROWS)
+    need(logical == raw['logical_original_rows'] == 991230, 'FULL_EVENT_LOGICAL_POPULATION')
+    for binding in generated:
+        need(final_files.get(binding['path'], {}).get('sha256') == binding['sha256'], 'RAW_FINAL_GENERATED_CONTENTS')
+    plan.update(cutoff_ns=dataset.CUTOFF_NS, parent_raw_terminal=refs['terminal'],
+        parent_raw_FINAL={'receipt': refs['FINAL_receipt'], 'manifest': refs['FINAL_manifest']},
+        expected_union_rows=raw['rows'], expected_union_issue_ns_sha256=raw['issue_ns_sha256'],
+        expected_logical_rows=logical, expected_probe_rows=probe_rows,
+        fits=0, max_statistical_level_fit_populations=0, statistical_level_fit_populations=0,
+        model_fits=0, normalization_fits=0, prior_fits=0, raw_continuous_gathers=0)
+    plan.pop('query_rule'); plan.pop('batch_rows')
+    return plan
+
+
+def build_events_probe_plan(sequence):
+    plan = _events_base_plan(sequence)
+    name = 'EVENTS_PROBE_' + format(sequence, '03d')
+    plan.update(schema_version='gx1_native_m5_price_path_events_probe_plan_v1', kind='events_probe', name=name, stage=STAGE + '_events_probe_' + format(sequence, '03d'),
+        materialization_stage='events_probe', output_root=str(EVIDENCE / name),
+        query_rule='first_and_last_B96_each_original_F1_F4_FIT_SCORE_own_cutoff_no_cross_cutoff_dedup',
+        batch_rows=BATCH_ROWS, generic_target_scope='OBSERVED_CASE_REFERENCE_NOT_UNCONDITIONAL_PROBABILITY')
+    plan['execution']['internal_seconds'] = QUALIFICATION_SECONDS
+    return plan
+
+
+def build_events_plan(sequence):
+    plan = _events_base_plan(sequence)
+    probe, probe_plan, refs, final_files = _closed_evidence('EVENTS_PROBE_001', 'events_probe', STAGE + '_events_probe_001')
+    phase_ref = probe['phase_completion']; phase = read(phase_ref)
+    need(phase.get('status') == 'COMPLETE' and phase.get('materialization_stage') == 'events_probe'
+         and phase.get('raw_parent') == plan['inputs']['raw_parent']
+         and phase.get('logical_query_rows') == probe['logical_query_rows']
+         and phase.get('projection_seconds') == probe.get('projection_seconds')
+         and final_files.get(phase_ref['path'], {}).get('sha256') == phase_ref['sha256'], 'CLOSED_EVENT_PROBE_COMPLETION')
+    seconds = probe.get('projection_seconds')
+    need(probe['status'] == 'COMPLETE_GENUINE_EVENT_PROJECTION_PROBE'
+         and type(seconds) in (int, float) and math.isfinite(seconds) and seconds > 0
+         and type(probe.get('logical_query_rows')) is int
+         and probe['logical_query_rows'] == plan['expected_probe_rows']
+         and probe['expected_logical_rows'] == plan['expected_logical_rows']
+         and probe['raw_continuous_gathers'] == probe['statistical_level_fit_populations'] == 0
+         and probe['target_contract'] == plan['target_contract']
+         and probe_plan['source_owners'] == plan['source_owners']
+         and probe_plan.get('runtime_versions') == plan.get('runtime_versions')
+         and probe_plan['inputs']['raw_parent'] == probe['raw_parent'] == plan['inputs']['raw_parent']
+         and probe_plan['inputs'] == plan['inputs'], 'MEASURED_SAME_SOURCE_EVENT_PROBE')
+    plan['inputs']['events_probe_parent_phase_completion'] = phase_ref
+    for key, binding in refs.items(): plan['inputs']['events_probe_parent_' + key] = binding
+    name = 'EVENTS_' + format(sequence, '03d')
+    budget = math.ceil(seconds * plan['expected_logical_rows'] / probe['logical_query_rows']) + QUALIFICATION_SECONDS
+    plan.update(schema_version='gx1_native_m5_price_path_events_plan_v1', kind='events', name=name, stage=STAGE + '_events_' + format(sequence, '03d'),
+        materialization_stage='events', output_root=str(EVIDENCE / name),
+        parent_events_probe_terminal=refs['terminal'],
+        parent_events_probe_FINAL={'receipt': refs['FINAL_receipt'], 'manifest': refs['FINAL_manifest']},
+        runtime_budget_basis={'measured_projection_seconds': seconds, 'measured_logical_rows': probe['logical_query_rows'],
+            'projected_logical_rows': plan['expected_logical_rows'],
+            'qualification_allowance_seconds': QUALIFICATION_SECONDS, 'completion_guarantee': False},
+        generic_target_scope='OBSERVED_CASE_REFERENCE_NOT_UNCONDITIONAL_PROBABILITY')
+    plan['execution']['internal_seconds'] = budget
+    return plan
+
+
+def _require_closed_gate(policy, stage, terminal, final_refs):
+    gate = policy.get(stage, {})
+    need(gate.get('status') == 'CLOSED_CONSUMED_COMPLETE' and gate.get('execution_authorized') is False
+         and gate.get('training_authorized') is False and gate.get('TEST_authorized') is False
+         and gate.get('relaunch_authorized') is False
+         and all(type(gate.get(key)) is int and gate[key] == value for key, value in
+                 (('remaining_invocations', 0), ('max_invocations', 1), ('claimed_invocations', 1), ('completed_invocations', 1)))
+         and gate.get('FINAL_backup_verified') is True and gate.get('terminal') == terminal
+         and gate.get('FINAL_backup') == final_refs, 'CLOSED_EVENT_PARENT_GATE')
+
+
+def events_probe(plan, root, tape):
+    """Genuine event-only first/last-B96 probe of all eight own-cutoff populations."""
+    from gx1.audit import native_m5_price_path_dataset_v1 as dataset
+    parent, raw, source_rows = dataset._load_raw_parent(plan, tape)
+    _, manifests, axes, union, canonical_rows = dataset._axes(plan)
+    need(np.array_equal(union, raw['issue_ns']) and np.array_equal(canonical_rows, source_rows), 'PROBE_RAW_AXES')
+    clock = dataset._clock(tape, union)
+    groups = {}; queries = []; seconds = 0.
+    for fold in dataset.FOLDS:
+        manifest = manifests[fold]; fit = axes[fold + '_fit']
+        expected = {**{key: manifest['fit'][key] for key in
+                       ('rows', 'lower_ns', 'upper_ns', 'issue_ns_sha256', 'source_rows_sha256')},
+                    'arrays': fit['arrays'], 'certificate': fit['certificate']}
+        document, levels, level_known = dataset._load_levels(plan['inputs'][fold + '_fit_levels'], expected=expected)
+        need(document['native_source_ref'] == dict(tape.source_ref)
+             and document['fit_cutoff_ns'] == manifest['fit']['upper_ns']
+             and document['fit_issue_ns_sha256'] == manifest['fit']['issue_ns_sha256']
+             and document['target_contract_sha256'] == plan['target_contract']['contract_sha256'], 'PROBE_FROZEN_LEVELS')
+        schema = dataset.model_schema(fold, plan['inputs'][fold + '_fit_levels'])
+        for population in ('fit', 'score'):
+            ax = axes[fold + '_' + population]
+            ids = np.unique(np.concatenate((np.arange(min(BATCH_ROWS, len(ax['issue_ns'])), dtype=np.int64),
+                       np.arange(max(0, len(ax['issue_ns']) - BATCH_ROWS), len(ax['issue_ns']), dtype=np.int64))))
+            selected = ax['union_rows'][ids]
+            start = time.monotonic()
+            path = dataset.project_raw(raw, selected, cutoff_ns=ax['descriptor']['upper_ns'], tape=tape, clock=clock)
+            path['_cutoff_ns'] = ax['descriptor']['upper_ns']
+            events = dataset.project_events(path, tape, levels, level_known)
+            generic = dataset._generic(path, events, schema); dataset.model_targets(generic, schema)
+            elapsed = time.monotonic() - start; seconds += elapsed
+            need(np.array_equal(path['issue_ns'], ax['issue_ns'][ids])
+                 and np.all(generic['regression_available_ns'][generic['regression_mask']] < path['_cutoff_ns'])
+                 and np.all(generic['event_available_ns'][generic['event_mask']] < path['_cutoff_ns']), 'PROBE_OWN_CUTOFF')
+            arrays = {**generic, **{'path_event_' + key: value for key, value in events.items()}}
+            groups[fold + '_' + population] = {
+                'fold_id': fold, 'population_role': population.upper(), 'fold_upper_ns': path['_cutoff_ns'],
+                'query_rows': len(ids), 'issue_ns_sha256': digest(path['issue_ns']),
+                'original_source_rows_sha256': digest(ax['source_rows'][ids]),
+                'first_batch_sha256': digest(ax['issue_ns'][:BATCH_ROWS]),
+                'last_batch_sha256': digest(ax['issue_ns'][-BATCH_ROWS:]), 'projection_seconds': elapsed,
+                'array_headers': dataset._headers(arrays),
+                'regression_support': generic['regression_mask'].sum(axis=0).tolist(),
+                'event_support': generic['event_mask'].sum(axis=0).tolist(),
+                'level_known': level_known.tolist()}
+            queries.append(path['issue_ns'])
+            print(json.dumps({'phase': 'EVENTS_PROBE_GROUP_COMPLETE', 'group': fold + '_' + population,
+                              'rows': len(ids), 'projection_seconds': elapsed}, sort_keys=True), flush=True)
+    logical = sum(group['query_rows'] for group in groups.values())
+    need(logical == plan['expected_probe_rows'] and seconds > 0, 'MEASURED_EVENT_PROBE_ROWS')
+    report = {'status': 'COMPLETE_GENUINE_EVENT_PROJECTION_PROBE', 'materialization_stage': 'events_probe',
+        'groups': groups, 'logical_query_rows': logical, 'unique_native_query_rows': len(np.unique(np.concatenate(queries))),
+        'projection_seconds': seconds, 'expected_logical_rows': plan['expected_logical_rows'],
+        'raw_parent': plan['inputs']['raw_parent'], 'target_contract': plan['target_contract'],
+        'raw_continuous_gathers': 0, 'statistical_level_fit_populations': 0, 'fits': 0,
+        'model_fits': 0, 'normalization_fits': 0, 'prior_fits': 0, 'NN_forwards': 0, 'optimizer_updates': 0,
+        'feature_payloads_copied': 0, 'TEST_accessed': False, 'M1_used': False,
+        'generic_target_scope': 'OBSERVED_CASE_REFERENCE_NOT_UNCONDITIONAL_PROBABILITY',
+        'forecast_or_economic_edge_proven': False}
+    completion = publish_json(root, 'EVENTS_PROBE_PHASE_COMPLETE.json', {
+        'schema_version': 'gx1_native_m5_event_probe_phase_complete_v1', 'status': 'COMPLETE', 'materialization_stage': 'events_probe',
+        'raw_parent': plan['inputs']['raw_parent'], 'logical_query_rows': logical,
+        'projection_seconds': seconds, 'group_issue_sha256': {key: value['issue_ns_sha256'] for key, value in groups.items()}})
+    return {**report, 'phase_completion': completion}
+
+
 def inspect(plan_path, plan_sha256, *, admitted):
     need(Path.cwd().resolve() == REPO and git('branch', '--show-current') == 'work/gx1-current', 'CURRENT')
     plan_ref = {'path': str(plan_path), 'sha256': plan_sha256}
     plan = read(plan_ref)
-    need(re.fullmatch('(QUALIFICATION|RAW)_[0-9]{3}', plan.get('name', '')) is not None, 'EXACT_KIND')
-    builder = build_qualification_plan if plan['name'].startswith('QUALIFICATION_') else build_raw_dataset_plan
+    need(re.fullmatch('(QUALIFICATION|RAW|EVENTS_PROBE|EVENTS)_[0-9]{3}', plan.get('name', '')) is not None, 'EXACT_KIND')
+    prefix = plan['name'].rsplit('_', 1)[0]
+    builder = {'QUALIFICATION': build_qualification_plan, 'RAW': build_raw_dataset_plan,
+               'EVENTS_PROBE': build_events_probe_plan, 'EVENTS': build_events_plan}[prefix]
     need(Path(plan_path) == EVIDENCE / (plan['name'] + '_PLAN.json')
          and json.dumps(plan, sort_keys=True, allow_nan=False) == json.dumps(
              builder(int(plan['name'][-3:])), sort_keys=True, allow_nan=False), 'CANONICAL_PLAN')
@@ -224,6 +473,10 @@ def inspect(plan_path, plan_sha256, *, admitted):
              and parent_gate.get('FINAL_backup_verified') is True
              and parent_gate.get('terminal') == plan['parent_qualification_terminal']
              and parent_gate.get('FINAL_backup') == plan['parent_qualification_FINAL'], 'CLOSED_QUALIFIED_PARENT')
+    if plan['kind'] in ('events_probe', 'events'):
+        _require_closed_gate(policy, STAGE + '_raw_001', plan['parent_raw_terminal'], plan['parent_raw_FINAL'])
+    if plan['kind'] == 'events':
+        _require_closed_gate(policy, STAGE + '_events_probe_001', plan['parent_events_probe_terminal'], plan['parent_events_probe_FINAL'])
     qualification = read(gate['source_qualification'])
     need(qualification.get('schema_version') == 'gx1_native_m5_price_path_source_qualification_v1'
          and qualification.get('status') == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
@@ -302,12 +555,27 @@ def qualification(plan):
             'target_contract': plan['target_contract'], 'price_path_not_realized_PnL': True}
 
 
+def _firewall_state():
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    return install_native_m5_direction_io_firewall()
+
+
+def _firewall_fields(state):
+    return {'firewall_denied_attempts': state['denied_attempts'],
+            'firewall_denied_operations': dict(state['denied_operations']), 'firewall_contract': state['contract'],
+            'clean_process_io_firewall': {'denied_attempts': state['denied_attempts'],
+                'denied_operations': dict(state['denied_operations']), 'contract': state['contract']}}
+
+
 def run(plan_path, plan_sha256, *, preflight=False):
+    firewall = _firewall_state()
+    need(type(firewall['denied_attempts']) is int and firewall['denied_attempts'] == 0
+         and firewall['denied_operations'] == {}, 'INITIAL_ZERO_IO_FIREWALL')
     from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_producer_execution
     execution = require_capped_cpu_research_producer_execution()
     plan, plan_ref, policy_ref = inspect(plan_path, plan_sha256, admitted=not preflight)
     if preflight:
-        return {'status': 'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD', 'plan': plan_ref, 'execution': execution}
+        return {'status': 'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD', 'plan': plan_ref, 'execution': execution, **_firewall_fields(firewall)}
     root = Path(plan['output_root']); root.mkdir()
     claim_ref = publish_json(root, 'CLAIM.json', {'plan': plan_ref, 'policy': policy_ref, 'pid': os.getpid(),
                              'observed_utc': datetime.now(timezone.utc).isoformat(), 'execution': execution})
@@ -318,18 +586,37 @@ def run(plan_path, plan_sha256, *, preflight=False):
     try:
         if plan['kind'] == 'qualification':
             report = qualification(plan)
+        elif plan['kind'] == 'events_probe':
+            report = events_probe(plan, root, load_tape(plan))
         else:
             from gx1.audit import native_m5_price_path_dataset_v1 as dataset
-            report = dataset.materialize(plan, root, load_tape(plan))
+            report = (dataset.materialize_events(plan, root, load_tape(plan)) if plan['kind'] == 'events'
+                      else dataset.materialize(plan, root, load_tape(plan)))
+        if plan['kind'] in ('events_probe', 'events'):
+            phase = read(report['phase_completion'])
+            need(phase.get('status') == 'COMPLETE' and phase.get('materialization_stage') == plan['materialization_stage']
+                 and phase.get('raw_parent') == plan['inputs']['raw_parent']
+                 and all(type(report.get(key)) is int and report[key] == 0 for key in
+                         ('raw_continuous_gathers', 'statistical_level_fit_populations', 'model_fits',
+                          'normalization_fits', 'prior_fits', 'NN_forwards', 'optimizer_updates')),
+                 'EVENT_PHASE_COMPLETION_AND_ZERO_FIT')
+            if plan['kind'] == 'events':
+                need(phase.get('dataset') == report['dataset'] and report['event_projections'] == 8, 'FULL_EVENTS_PHASE_COMPLETION')
+                report['logical_original_rows'] = plan['expected_logical_rows']
         need(ref(POLICY) == policy_ref and all(sha(REPO / name) == h for name, h in plan['source_owners'].items()), 'FINAL_SOURCE_POLICY_BOOKEND')
         need(all(ref(binding['path']) == binding for binding in plan['inputs'].values()), 'FINAL_ALL_INPUT_BOOKEND')
-        result = publish_json(root, 'RESULT.json', {**report, 'plan': plan_ref, 'claim': claim_ref,
+        firewall = _firewall_state()
+        need(type(firewall['denied_attempts']) is int and firewall['denied_attempts'] == 0
+             and firewall['denied_operations'] == {}, 'FINAL_ZERO_IO_FIREWALL')
+        result_metadata = ({'stage': plan['stage'], 'source_owners': plan['source_owners'], 'test_data_used': False}
+                           if plan['kind'] in ('events_probe', 'events') else {})
+        result = publish_json(root, 'RESULT.json', {**report, **result_metadata, **_firewall_fields(firewall), 'plan': plan_ref, 'claim': claim_ref,
                               'source_unchanged': True, 'policy_unchanged': True, 'all_input_bookends': True, 'elapsed_seconds': time.monotonic() - started})
         terminal = {'status': 'COMPLETE', 'exit_code': 0, 'plan': plan_ref, 'claim': claim_ref,
                     'result': result, 'source_unchanged': True, 'test_data_used': False}
     except BaseException as exc:
         publish_json(root, 'TERMINAL.json', {'status': 'FAILED_CONSUMED', 'exit_code': 1,
-                     'plan': plan_ref, 'claim': claim_ref, 'error_type': type(exc).__name__, 'error': str(exc), 'test_data_used': False})
+                     'plan': plan_ref, 'claim': claim_ref, 'error_type': type(exc).__name__, 'error': str(exc), 'test_data_used': False, **_firewall_fields(_firewall_state())})
         raise
     finally:
         signal.alarm(0)

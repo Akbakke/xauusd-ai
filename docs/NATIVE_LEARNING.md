@@ -1428,3 +1428,32 @@ Disse prognosene har ingen Entry-Q-, Exit-, ordre- eller servingautoritet.
 GC, MBP-1 og ekstern makro trenger separat faktisk as-of/roll/basis/dekning;
 metadata eller gammel kildekobling gir ingen automatisk aktiv integrasjon.
 Alle statuser, gjennomførte jobber og bevis står i policy og handover.
+
+### Sensurbevisst timing og separate kontrollspor (02.12)
+
+Full RAW-måling viste D1-fullpath67930/354550, konsentrert Thu/Fri;
+D1-terminalstøtten er en annen populasjon. Kjent-utfall-BCE er derfor bare
+betinget referanse. FIT-nivåene er positive-komplette størrelsesreferanser,
+ikke ubetingede markedsfordelinger. Ingen missingness-uavhengighet antas.
+
+Timing bruker genuine observerte risikoprefixer fram til første uavklarte gap
+eller streng split. Pertrajectory summeres first-hit NLL før middelverdien;
+hele FIT-score vekter batchsummer med faktisk trajectory-antall. Separate
+UP/DOWN-marginaler og ACT/SIDE competing-risk er en multitask composite,
+ikke felles prisbanelikelihood. Samme-M5-sideorden er fortsatt ukjent.
+Prognosen ser bare issue-tilgjengelige features og erklært forecastlead/
+weeklycalendar; faktisk framtidig observasjonsmaske er kun lossmetadata.
+Fullledger valideres/indekseres én gang; faktiske B96/haler brukes under fit.
+CDF/hazards må også streames B96, ingen full16GB leadtensor i RAM.
+
+Helepisodekontrollen bruker close-bekreftede directional-change-forløp på
+alle fem egne FIT-q90/ATR-skalaer, uten valgt vinner. Ekstremer bruker kausal
+ATR, første tie beholdes; gap/bootstrap/tail sensureres eksplisitt. HLC-bounds
+og ownhit-assosiasjon er separate; ownhit-P er ikke episode-P eller trade.
+
+Past-onlykontrollen rekonstruerer bare genuine egne normaliserte inputs;
+ingen framtidige target-/maske-/tilgjengelighetsfelt tas imot. To encoderpass
+pluss to ferske frosne-headpass sammenlignes med TCN-to-pass og har eksplisitt
+ulik compute og ekstra sessionbottleneck. Ingen ren kausal pretrainingeffekt
+kan tilskrives denne sammenligningen. Genuine INITIAL/cold/fit/resultater må
+måles separat; syntaks og syntetiske tester er ingen slik gjennomføring.

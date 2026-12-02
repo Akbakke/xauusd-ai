@@ -145,14 +145,47 @@ def _plan(plan, prepared, role):
     need(plan["kind"] != "lightgbm" or plan["device"] == "cpu", "GBDT_CPU_ONLY")
 
 
+def attach_qualified_views(prepared, qualification_ref, bindings):
+    """Reuse immutable own-normalized F32 views; never refit or infer categories."""
+    qualification = read(qualification_ref)
+    need(qualification["identity"] == prepared["identity"] and qualification["full_population_checked"] is True
+         and type(bindings) is dict and set(bindings) == {"fit", "score"}, "CACHED_VIEW_IDENTITY")
+    views = {}
+    for population in ("fit", "score"):
+        entry = bindings[population]
+        need(set(entry) == {"flat", "category"}, "CACHED_VIEW_BINDINGS")
+        for binding in entry.values(): need(ref(binding["path"]) == binding, "CACHED_VIEW_BYTES")
+        flat = np.load(entry["flat"]["path"], mmap_mode="r", allow_pickle=False)
+        category = np.load(entry["category"]["path"], mmap_mode="r", allow_pickle=False)
+        expected = qualification["populations"][population]
+        need(isinstance(flat, np.memmap) and flat.dtype == np.float32 and list(flat.shape) == expected["shape"]
+             and category.dtype == np.int64 and category.shape == (len(flat), len(prepared["view"]["ctx_cat_names"])),
+             "CACHED_VIEW_AXES")
+        h = hashlib.sha256()
+        for start in range(0, len(flat), models.BATCH_ROWS): h.update(flat[start:start+models.BATCH_ROWS].tobytes())
+        need(h.hexdigest() == expected["flat_array_sha256"], "CACHED_VIEW_ARRAY_SHA")
+        views[population] = (flat, category)
+    prepared["qualified_views"] = views
+    prepared["qualified_view_bindings"] = copy.deepcopy(bindings)
+
+
 def _reader(prepared, population):
     data = prepared["populations"][population]
     def gather(rows):
         rows = np.asarray(rows)
         need(rows.dtype == np.int64 and rows.ndim == 1 and 0 < len(rows) <= models.BATCH_ROWS
              and rows.min() >= 0 and rows.max() < len(data["rows"]) and len(np.unique(rows)) == len(rows), "BOUNDED_FEATURE_ROWS")
-        packet = prepared["provider"].gather(data["source_rows"][rows], max_rows=models.BATCH_ROWS)
-        value = models.take(packet, profile_binding=prepared["view"]["profile_binding"], input_normalization=prepared["normalization"])
+        if "qualified_views" in prepared:
+            flat, category = prepared["qualified_views"][population]
+            part = np.array(flat[rows], dtype=np.float32, copy=True)
+            shape = prepared["view"]["sequence_shape"]; width = int(np.prod(shape))
+            value = {"flat_f32": part, "sequence_f32": part[:, :width].reshape(len(rows), *shape),
+                "static_onehot_f32": part[:, width:], "static_cat_i64": np.array(category[rows], copy=True),
+                "contract_sha256": prepared["view"]["contract_sha256"],
+                "normalization_sha256": prepared["normalization"]["contract_sha256"]}
+        else:
+            packet = prepared["provider"].gather(data["source_rows"][rows], max_rows=models.BATCH_ROWS)
+            value = models.take(packet, profile_binding=prepared["view"]["profile_binding"], input_normalization=prepared["normalization"])
         models._view(value, prepared["view"], prepared["normalization"]["contract_sha256"])
         prepared["feature_gathers"] += 1; prepared["feature_rows"] += len(rows)
         return value
