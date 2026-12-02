@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-02T18:09:40.878804+00:00",
+  "observed_utc": "2026-12-02T22:18:45.580508+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "FROZEN_QUOTES_DISTRIBUTION_C_O_STABILITY_MEASURED_NO_FURTHER_FIT",
+  "status": "ZERO_UPDATE_BASELINES_COMPLETE_EXACT_F1_FIRST_HIT_DIAGNOSTIC_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Fresh read-only native B1 repair for measured Numba cache path blocker; then separate F1 SURV capacity and AE FIT-only withholding probes with zero NN fit. No automatic fold rerun or further scientific fit. Assess actual support/resource evidence before any fit proposal.",
+  "next_action": "Prepare and bind exact F1 survival WARM/COLD/scientific plans one at a time with source preflight/SOURCE/one-use gates. Two fixed scientific passes only; no old state or F2-F4 rerun. GBDT capacity and other planned research remain unmeasured.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -29605,7 +29605,7 @@
       }
     },
     "twelve_point_research": {
-      "status": "FROZEN_QUOTES_DISTRIBUTION_C_O_STABILITY_MEASURED_NO_FURTHER_FIT",
+      "status": "ZERO_UPDATE_BASELINES_COMPLETE_EXACT_F1_FIRST_HIT_DIAGNOSTIC_PREPARATION",
       "operator_authorization": {
         "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
         "date": "2026-12-02",
@@ -30147,6 +30147,81 @@
             "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/RESULT.json",
             "sha256": "a48c2311e3ae6139799f33e0df99471999683f839ef2dd373551380efe1cde70"
           }
+        },
+        "NATIVE_F4_B1_CONSUMPTION_003": {
+          "status": "CLOSED_CONSUMED_FAILED",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003/TERMINAL.json",
+            "sha256": "31772694817bded2c87771770743024cb4461b6f3dd682cc77f49f7e889a2e41"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003/CLAIM.json",
+            "sha256": "946f1195acd269436ba15a355038182b4c5add72a57c6becf3a3cd45574458be"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003/RESULT.json",
+            "sha256": "a1b265e21d834944a3725ada50a861d03d161a1904fb685f0ce87e21926f375b"
+          }
+        },
+        "EXT_F1_SURVIVAL_TCN_PROBE_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001/TERMINAL.json",
+            "sha256": "c63a132014dc3c62f718eabc1d67caf0bdc992a2ef797742980109405a1878b8"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001/CLAIM.json",
+            "sha256": "b0937ed48b8c0785a9247895be47f1671e22545047b1611b99281f60eb7bc644"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001/RESULT.json",
+            "sha256": "c5151ec47e0a6bf5d5c668783dda3faa6639cae55f7f4e116f74ab168b76c810"
+          }
+        },
+        "EXT_F1_PAST_AUTOENCODER_PROBE_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001/TERMINAL.json",
+            "sha256": "057a854b9adba6d01c03a39b9ffa8fba0358eca834c520919dca0dcb892f9800"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001/CLAIM.json",
+            "sha256": "cdbc23ff4d28f3003a821fbfadc9decd9bdb3d5561ad87a391efb20d5e8d4bd5"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001/RESULT.json",
+            "sha256": "7551db898ce5b5a4c740867782440330d6080a1bac94463950f59c4e910b8a79"
+          }
+        },
+        "EXT_F1_SURVIVAL_TCN_INITIAL_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/TERMINAL.json",
+            "sha256": "53af124740d40364ba4c16538a25fac42cfdf7a921d62e869c7ef536f4cae1e4"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/CLAIM.json",
+            "sha256": "a853eb3c775194f27ae65c64eb7c6aeeb03c53023004270f15965e120991bba8"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/RESULT.json",
+            "sha256": "770eaccb05e0d1eb9ceb806dc1ad1a7d3a8a72ba65f543d54cc70bcf51c04422"
+          }
+        },
+        "EXT_F1_PAST_AUTOENCODER_INITIAL_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/TERMINAL.json",
+            "sha256": "9ff9b279e66d22e0c3ec688060a8c8439b4be7b85b0f2c3892fc7ca852bfd3b3"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/CLAIM.json",
+            "sha256": "6826a647d8dc51bb2dbce6b2e9963de42522fa5a6e1894f0251ffa42e6bf4ee1"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/RESULT.json",
+            "sha256": "146ce7580cab9e8250bb30baf647dacab09497272920965652b20e7c6da65160"
+          }
         }
       },
       "events_probe_plan": {
@@ -30276,7 +30351,7 @@
           "normalization_fits": 0
         }
       },
-      "next_action": "Fresh read-only native B1 repair for measured Numba cache path blocker; then separate F1 SURV capacity and AE FIT-only withholding probes with zero NN fit. No automatic fold rerun or further scientific fit. Assess actual support/resource evidence before any fit proposal.",
+      "next_action": "Prepare and bind exact F1 survival WARM/COLD/scientific plans one at a time with source preflight/SOURCE/one-use gates. Two fixed scientific passes only; no old state or F2-F4 rerun. GBDT capacity and other planned research remain unmeasured.",
       "execution_scope": {
         "status": "ONE_DEVELOPMENT_PILOT_ONLY_NO_AUTOMATIC_F1_F4_RETRAIN",
         "user_steering": "Men kjører du f1 til f4 en gang til nå? Er det noe vits i da?",
@@ -30306,7 +30381,60 @@
         "zero_NN_fit_F1_probes_authorized": [
           "survival_tcn probe",
           "past_autoencoder probe"
-        ]
+        ],
+        "targeted_first_hit_authorization": {
+          "status": "ACTIVE_EXACT_F1_FIRST_HIT_DIAGNOSTIC",
+          "authorization": "Current user goal: fullfor ALLE disse12punktene; bounded by later user steering against automatic F1-F4 reruns. This is a new explicitly documented first-hit target diagnostic, not reuse of old state-campaign launch approval.",
+          "purpose": "Falsifiable first-hit/time/side likelihood versus own measured zero-update/global-risk reference. Marginal known-outcome BCE and p>=0.5 episode counts do not answer first-hit direction.",
+          "fold": "F1",
+          "FIT": "2021",
+          "SCORE": "2022 development already exposed",
+          "kind": "survival_tcn",
+          "allowed_plan_names": [
+            "EXT_F1_SURVIVAL_TCN_WARM_001",
+            "EXT_F1_SURVIVAL_TCN_COLD_001",
+            "EXT_F1_SURVIVAL_TCN_SCIENTIFIC_001"
+          ],
+          "bound_plans": {},
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+            "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+          },
+          "full_FIT_INITIAL": {
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_PLAN.json",
+              "sha256": "e92bef7422ac7b93ebdfa441ad1532a18dba3f928462180751db60241aebfa27"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/RESULT.json",
+              "sha256": "770eaccb05e0d1eb9ceb806dc1ad1a7d3a8a72ba65f543d54cc70bcf51c04422"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/TERMINAL.json",
+              "sha256": "53af124740d40364ba4c16538a25fac42cfdf7a921d62e869c7ef536f4cae1e4"
+            },
+            "FINAL_backup": {
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_FINAL_RECEIPT.json",
+                "sha256": "b4204c2eb0c8b19b52736d0a025b29a3bd88efbc680304d98b900a007a59be19"
+              },
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_FINAL_MANIFEST.json",
+                "sha256": "8da6f2a4de1df3c04099839e5507203ab52b0d9213dea800b700a737dcd9e8ea"
+              }
+            }
+          },
+          "scientific_passes": 2,
+          "scientific_updates": 1472,
+          "technical_updates_separate": true,
+          "scientific_factory_fresh": true,
+          "reuse_technical_weights_for_science": false,
+          "parameter_or_threshold_search": false,
+          "automatic_cross_fold_expansion": false,
+          "FIT_failure_stop": "No additional survival epochs/fits if fixed two passes do not improve own whole-FIT P0 NLL; report negative result.",
+          "SCORE_scope": "one frozen evaluation/readout; no selection, no TEST, no economic edge claim",
+          "new_fit_currently_admitted": false
+        }
       },
       "pilot": {
         "fold": "F1",
@@ -31476,7 +31604,7 @@
         "economic_edge_proven": false
       },
       "native_consumption": {
-        "status": "TWO_TECHNICAL_PREMODEL_FAILURES_PRESERVED_MINIMAL_CACHE_REPAIR_READY",
+        "status": "GENUINE_B1_PROBE_MEASURED_WITH_SEPARATE_METADATA_RECOVERY_ORIGINAL_FAILED_PRESERVED",
         "failed_jobs": [
           {
             "plan": {
@@ -31527,7 +31655,7 @@
             }
           }
         ],
-        "model_forwards": 0,
+        "model_forwards": 50,
         "fits": 0,
         "first_failure": "Installed venv code misclassified as GX1 source. V004 separates read-only installed code/metadata; data and writes remain guarded.",
         "second_failure": "Numba cache enable probes writability under GX1 __pycache__; no readonly directory exception granted.",
@@ -31539,7 +31667,240 @@
           "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_AUDIT_001_DESCRIPTOR_V005.json",
           "sha256": "7dbbc8de6c2670dd92927718238e0f7e80ddbea3fe83bda6cc38baf5f2cfa0c8"
         },
-        "repair_scope": "Runtime NUMBA_CACHE_DIR points to fresh own output/_numba_cache before library import. Same fixed first F4 SCORE row and original O state; no model/target/source guard changed."
+        "repair_scope": "Runtime NUMBA_CACHE_DIR points to fresh own output/_numba_cache before library import. Same fixed first F4 SCORE row and original O state; no model/target/source guard changed.",
+        "metadata_recovery": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_METADATA_RECOVERY_001.json",
+          "sha256": "eac59d462719e72d9f8bd6fb1c2c61ba6cdad1870b97504de151360ef837a308"
+        },
+        "autograd_calls": 1,
+        "route_blocks_nonzero": 88,
+        "intervention_arms_output_changed": 49,
+        "reported_field_coordinates": 1877,
+        "nonzero_field_coordinates": 1795,
+        "zero_field_coordinates": 82,
+        "individual_categorical_utility_proven": false,
+        "local_sensitivity_is_predictive_utility": false,
+        "metadata_recovery_physical_backup": {
+          "folder": "/Users/andrekildalbakke/GX1_BACKUP/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_METADATA_RECOVERY_001",
+          "manifest_sha256": "6c9a227ad3e9c7954adb4998781fcf85a7420e5071a6439762a13c351e76856b",
+          "files": 12,
+          "F_FULLFSYNC": true,
+          "independent_readback": true
+        }
+      },
+      "survival_zero_update_INITIAL": {
+        "refs": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_PLAN.json",
+            "sha256": "e92bef7422ac7b93ebdfa441ad1532a18dba3f928462180751db60241aebfa27"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/RESULT.json",
+            "sha256": "770eaccb05e0d1eb9ceb806dc1ad1a7d3a8a72ba65f543d54cc70bcf51c04422"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/TERMINAL.json",
+            "sha256": "53af124740d40364ba4c16538a25fac42cfdf7a921d62e869c7ef536f4cae1e4"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_FINAL_RECEIPT.json",
+              "sha256": "b4204c2eb0c8b19b52736d0a025b29a3bd88efbc680304d98b900a007a59be19"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_FINAL_MANIFEST.json",
+              "sha256": "8da6f2a4de1df3c04099839e5507203ab52b0d9213dea800b700a737dcd9e8ea"
+            }
+          }
+        },
+        "full_FIT_rows": 70579,
+        "NN_forwards": 736,
+        "full_FIT_NLL": {
+          "NLL_mean": 1.5645478577704908,
+          "NLL_sum": 6600295.465662058,
+          "reduction": "sum_NLL_over_observed_trajectories_divided_by_trajectory_count",
+          "risk_cells_used": 108188807,
+          "rows": 70579,
+          "status": "MEASURED",
+          "supports": {
+            "D1.q0.COMPETING": 70311,
+            "D1.q0.DOWN": 70311,
+            "D1.q0.UP": 70311,
+            "D1.q1.COMPETING": 70311,
+            "D1.q1.DOWN": 70311,
+            "D1.q1.UP": 70311,
+            "D1.q2.COMPETING": 70311,
+            "D1.q2.DOWN": 70311,
+            "D1.q2.UP": 70311,
+            "D1.q3.COMPETING": 70311,
+            "D1.q3.DOWN": 70311,
+            "D1.q3.UP": 70311,
+            "H1.q0.COMPETING": 70311,
+            "H1.q0.DOWN": 70311,
+            "H1.q0.UP": 70311,
+            "H1.q1.COMPETING": 70311,
+            "H1.q1.DOWN": 70311,
+            "H1.q1.UP": 70311,
+            "H1.q2.COMPETING": 70311,
+            "H1.q2.DOWN": 70311,
+            "H1.q2.UP": 70311,
+            "H1.q3.COMPETING": 70311,
+            "H1.q3.DOWN": 70311,
+            "H1.q3.UP": 70311,
+            "H4.q0.COMPETING": 70311,
+            "H4.q0.DOWN": 70311,
+            "H4.q0.UP": 70311,
+            "H4.q1.COMPETING": 70311,
+            "H4.q1.DOWN": 70311,
+            "H4.q1.UP": 70311,
+            "H4.q2.COMPETING": 70311,
+            "H4.q2.DOWN": 70311,
+            "H4.q2.UP": 70311,
+            "H4.q3.COMPETING": 70311,
+            "H4.q3.DOWN": 70311,
+            "H4.q3.UP": 70311,
+            "M15.q0.COMPETING": 70311,
+            "M15.q0.DOWN": 70311,
+            "M15.q0.UP": 70311,
+            "M15.q1.COMPETING": 70311,
+            "M15.q1.DOWN": 70311,
+            "M15.q1.UP": 70311,
+            "M15.q2.COMPETING": 70311,
+            "M15.q2.DOWN": 70311,
+            "M15.q2.UP": 70311,
+            "M15.q3.COMPETING": 70311,
+            "M15.q3.DOWN": 70311,
+            "M15.q3.UP": 70311,
+            "M5.q0.COMPETING": 70311,
+            "M5.q0.DOWN": 70311,
+            "M5.q0.UP": 70311,
+            "M5.q1.COMPETING": 70311,
+            "M5.q1.DOWN": 70311,
+            "M5.q1.UP": 70311,
+            "M5.q2.COMPETING": 70311,
+            "M5.q2.DOWN": 70311,
+            "M5.q2.UP": 70311,
+            "M5.q3.COMPETING": 70311,
+            "M5.q3.DOWN": 70311,
+            "M5.q3.UP": 70311
+          },
+          "trajectory_count": 4218660
+        },
+        "constant_full_FIT_NLL": {
+          "NLL_mean": 1.564547846069793,
+          "NLL_sum": 6600295.416300793,
+          "reduction": "sum_NLL_over_observed_trajectories_divided_by_trajectory_count",
+          "risk_cells_used": 108188807,
+          "rows": 70579,
+          "status": "MEASURED",
+          "supports": {
+            "D1.q0.COMPETING": 70311,
+            "D1.q0.DOWN": 70311,
+            "D1.q0.UP": 70311,
+            "D1.q1.COMPETING": 70311,
+            "D1.q1.DOWN": 70311,
+            "D1.q1.UP": 70311,
+            "D1.q2.COMPETING": 70311,
+            "D1.q2.DOWN": 70311,
+            "D1.q2.UP": 70311,
+            "D1.q3.COMPETING": 70311,
+            "D1.q3.DOWN": 70311,
+            "D1.q3.UP": 70311,
+            "H1.q0.COMPETING": 70311,
+            "H1.q0.DOWN": 70311,
+            "H1.q0.UP": 70311,
+            "H1.q1.COMPETING": 70311,
+            "H1.q1.DOWN": 70311,
+            "H1.q1.UP": 70311,
+            "H1.q2.COMPETING": 70311,
+            "H1.q2.DOWN": 70311,
+            "H1.q2.UP": 70311,
+            "H1.q3.COMPETING": 70311,
+            "H1.q3.DOWN": 70311,
+            "H1.q3.UP": 70311,
+            "H4.q0.COMPETING": 70311,
+            "H4.q0.DOWN": 70311,
+            "H4.q0.UP": 70311,
+            "H4.q1.COMPETING": 70311,
+            "H4.q1.DOWN": 70311,
+            "H4.q1.UP": 70311,
+            "H4.q2.COMPETING": 70311,
+            "H4.q2.DOWN": 70311,
+            "H4.q2.UP": 70311,
+            "H4.q3.COMPETING": 70311,
+            "H4.q3.DOWN": 70311,
+            "H4.q3.UP": 70311,
+            "M15.q0.COMPETING": 70311,
+            "M15.q0.DOWN": 70311,
+            "M15.q0.UP": 70311,
+            "M15.q1.COMPETING": 70311,
+            "M15.q1.DOWN": 70311,
+            "M15.q1.UP": 70311,
+            "M15.q2.COMPETING": 70311,
+            "M15.q2.DOWN": 70311,
+            "M15.q2.UP": 70311,
+            "M15.q3.COMPETING": 70311,
+            "M15.q3.DOWN": 70311,
+            "M15.q3.UP": 70311,
+            "M5.q0.COMPETING": 70311,
+            "M5.q0.DOWN": 70311,
+            "M5.q0.UP": 70311,
+            "M5.q1.COMPETING": 70311,
+            "M5.q1.DOWN": 70311,
+            "M5.q1.UP": 70311,
+            "M5.q2.COMPETING": 70311,
+            "M5.q2.DOWN": 70311,
+            "M5.q2.UP": 70311,
+            "M5.q3.COMPETING": 70311,
+            "M5.q3.DOWN": 70311,
+            "M5.q3.UP": 70311
+          },
+          "trajectory_count": 4218660
+        },
+        "peak_RSS_bytes": 5637525504,
+        "elapsed_seconds": 155.68431193596916,
+        "optimizer_updates": 0,
+        "censoring_independence_proven": false,
+        "unconditional_calibration_proven": false
+      },
+      "autoencoder_zero_update_INITIAL": {
+        "refs": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_PLAN.json",
+            "sha256": "2a0b4b9143fe69ed32b02388e96f488bdc3b52b76bccf7808560f00f9f3d8bda"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/RESULT.json",
+            "sha256": "146ce7580cab9e8250bb30baf647dacab09497272920965652b20e7c6da65160"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/TERMINAL.json",
+            "sha256": "9ff9b279e66d22e0c3ec688060a8c8439b4be7b85b0f2c3892fc7ca852bfd3b3"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_FINAL_RECEIPT.json",
+              "sha256": "292534eba86a9237508d21f4b125339d0c00c521dd475ad7ba4593a2bd0b31d4"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_FINAL_MANIFEST.json",
+              "sha256": "431c6883010cdd99040622caceda479b952388384c642690bfe7f1c43c97db12"
+            }
+          }
+        },
+        "full_FIT_rows": 70579,
+        "metrics": {
+          "coordinate_weighted_MSE": 0.41137157008435576,
+          "future_labels_used": false,
+          "genuine_coordinates": 442106856,
+          "unknown_values_imputed": 0,
+          "whole_FIT_rows": 70579
+        },
+        "elapsed_seconds": 19.088103719986975,
+        "peak_RSS_bytes": 2447114240,
+        "optimizer_updates": 0,
+        "future_labels_used": false,
+        "forecast_value_proven": false
       }
     }
   },
@@ -120457,6 +120818,301 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_FINAL_MANIFEST.json",
         "sha256": "38562027497619b29df3b8a447f83fe6eeec2b548525dbbcfbe4dee4bc845a03"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_native_f4_b1_consumption_003": {
+    "status": "CLOSED_CONSUMED_FAILED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_PLAN.json",
+      "sha256": "5a7be332582bf19bb3949e20eab90886d7efacee9fc41b7365f02f07c7225e51"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_QUALIFICATION.json",
+      "sha256": "644ea8a0d23ea0d111be5efbaf943adbd2d3971c75d0b60cf1f3ada0e5f121d3"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 0,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_SOURCE_RECEIPT.json",
+        "sha256": "1a4ab3cf70e2cdba9dbb97094283d3ccd5e0d9064e3c911d67e4416009e42d1e"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_SOURCE_MANIFEST.json",
+        "sha256": "fab4163f9c8c77961ac85c0ece77bf3664eec0ff5a06fbde2acf48780303dda1"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003/TERMINAL.json",
+      "sha256": "31772694817bded2c87771770743024cb4461b6f3dd682cc77f49f7e889a2e41"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003/CLAIM.json",
+      "sha256": "946f1195acd269436ba15a355038182b4c5add72a57c6becf3a3cd45574458be"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_ACTUAL_LAUNCH.log",
+      "sha256": "3cdbcf612cbb3ac7c47c81700baf5ae3ddca94f862f92ac7a0f20e26f35f3f17"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003/RESULT.json",
+      "sha256": "a1b265e21d834944a3725ada50a861d03d161a1904fb685f0ce87e21926f375b"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_FINAL_RECEIPT.json",
+        "sha256": "6ae7f09aa75f50c796939265f58dcd46dca29135de401ea93b9c4627d85a0ffe"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_003_FINAL_MANIFEST.json",
+        "sha256": "178ab9ca9e5f0b33cd35a07d275c5ee0b73ce0771acc3ecb8fb9927de8324d60"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_survival_tcn_probe_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001_PLAN.json",
+      "sha256": "48021bc69e1c5969d3c7575718e13a45bd634ec946307e761b15d6b4f4422136"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001_SOURCE_RECEIPT.json",
+        "sha256": "c221b6153ee8040465a266165898827f39a11bd1314ae4bd54fc42e32ccdf2da"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001_SOURCE_MANIFEST.json",
+        "sha256": "3306ff52f399817dd4cccd2356ead864181c3a39408142307b2f44a6f0d2a98f"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001/TERMINAL.json",
+      "sha256": "c63a132014dc3c62f718eabc1d67caf0bdc992a2ef797742980109405a1878b8"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001/CLAIM.json",
+      "sha256": "b0937ed48b8c0785a9247895be47f1671e22545047b1611b99281f60eb7bc644"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001_ACTUAL_LAUNCH.log",
+      "sha256": "e9615784020dc290440f00044b8001bb72d9e88db6fd7504c53f3f9a61f9e919"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001/RESULT.json",
+      "sha256": "c5151ec47e0a6bf5d5c668783dda3faa6639cae55f7f4e116f74ab168b76c810"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001_FINAL_RECEIPT.json",
+        "sha256": "efc9bcd474c9281a518456ab8a87c4ae75c592d16c0236a0f052ea8f945fbc47"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_PROBE_001_FINAL_MANIFEST.json",
+        "sha256": "336350ab765074ed00553c67f0b0235de342c5c78a269958c4f1e586b7b78ac5"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_past_autoencoder_probe_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001_PLAN.json",
+      "sha256": "e55927fac588561fcdb56a6247758f77da5cdf02786414782542b4a253b39baf"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001_SOURCE_RECEIPT.json",
+        "sha256": "7f1422fbacf41d974eae1d39f3abc8002b14bb1ca1c4c60d93d6c699fd22e7f9"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001_SOURCE_MANIFEST.json",
+        "sha256": "63e266093f2d77d9e4f5ae80878ac504b586bf8e37955aaea3bd1ef343277e80"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001/TERMINAL.json",
+      "sha256": "057a854b9adba6d01c03a39b9ffa8fba0358eca834c520919dca0dcb892f9800"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001/CLAIM.json",
+      "sha256": "cdbc23ff4d28f3003a821fbfadc9decd9bdb3d5561ad87a391efb20d5e8d4bd5"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001_ACTUAL_LAUNCH.log",
+      "sha256": "3702ffaec3cfe952bd680aeb20db9ca4b8eb7f75e0454e828e7ab23051f538f2"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001/RESULT.json",
+      "sha256": "7551db898ce5b5a4c740867782440330d6080a1bac94463950f59c4e910b8a79"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001_FINAL_RECEIPT.json",
+        "sha256": "66b5cf1daac8c74e77f007bca24471428fd2f9256e3502699939e025ab3f602e"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_PROBE_001_FINAL_MANIFEST.json",
+        "sha256": "7f95bf30ee525c793a50b99a0d8d8b70d057c80fa249b1d4c85213c434d11f0f"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_survival_tcn_initial_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_PLAN.json",
+      "sha256": "e92bef7422ac7b93ebdfa441ad1532a18dba3f928462180751db60241aebfa27"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_SOURCE_RECEIPT.json",
+        "sha256": "4207f2aea95afd66d0787f892c3471d835b28659f624f9f7570ccc68ce4672aa"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_SOURCE_MANIFEST.json",
+        "sha256": "11428a8ddaf9816bbdb9d877b57167ee568a444052835482baa12e44c3adb9f3"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/TERMINAL.json",
+      "sha256": "53af124740d40364ba4c16538a25fac42cfdf7a921d62e869c7ef536f4cae1e4"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/CLAIM.json",
+      "sha256": "a853eb3c775194f27ae65c64eb7c6aeeb03c53023004270f15965e120991bba8"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_ACTUAL_LAUNCH.log",
+      "sha256": "cac2ce5b6919ee8caf8503eeedabaf9b796a76e5f3ca0da909c4ab51e84f7e33"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001/RESULT.json",
+      "sha256": "770eaccb05e0d1eb9ceb806dc1ad1a7d3a8a72ba65f543d54cc70bcf51c04422"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_FINAL_RECEIPT.json",
+        "sha256": "b4204c2eb0c8b19b52736d0a025b29a3bd88efbc680304d98b900a007a59be19"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_SURVIVAL_TCN_INITIAL_001_FINAL_MANIFEST.json",
+        "sha256": "8da6f2a4de1df3c04099839e5507203ab52b0d9213dea800b700a737dcd9e8ea"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_past_autoencoder_initial_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_PLAN.json",
+      "sha256": "2a0b4b9143fe69ed32b02388e96f488bdc3b52b76bccf7808560f00f9f3d8bda"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_SOURCE_RECEIPT.json",
+        "sha256": "5c48bbfa1e078cbb90fb11c73307c3c4288ffa6bb4b183d91c12f9bf70206925"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_SOURCE_MANIFEST.json",
+        "sha256": "231eb1329270b4c243e13ce69356ffa298c768587604c286610aa23ed27daf27"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/TERMINAL.json",
+      "sha256": "9ff9b279e66d22e0c3ec688060a8c8439b4be7b85b0f2c3892fc7ca852bfd3b3"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/CLAIM.json",
+      "sha256": "6826a647d8dc51bb2dbce6b2e9963de42522fa5a6e1894f0251ffa42e6bf4ee1"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_ACTUAL_LAUNCH.log",
+      "sha256": "9f5f8407df2b71f00ce434cce46c57b1d9b9bc0dae423c066c36611738a53530"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001/RESULT.json",
+      "sha256": "146ce7580cab9e8250bb30baf647dacab09497272920965652b20e7c6da65160"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_FINAL_RECEIPT.json",
+        "sha256": "292534eba86a9237508d21f4b125339d0c00c521dd475ad7ba4593a2bd0b31d4"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_PAST_AUTOENCODER_INITIAL_001_FINAL_MANIFEST.json",
+        "sha256": "431c6883010cdd99040622caceda479b952388384c642690bfe7f1c43c97db12"
       }
     },
     "FINAL_backup_verified": true

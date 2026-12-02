@@ -17,91 +17,80 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: FROZEN_QUOTES_DISTRIBUTION_C_O_STABILITY_MEASURED_NO_FURTHER_FIT.
+Status: ZERO_UPDATE_BASELINES_COMPLETE_EXACT_F1_FIRST_HIT_DIAGNOSTIC_PREPARATION.
 
-Brukerbestilling 02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
-Ny presisering fra brukeren: ingen automatisk ny F1–F4-serie er begrunnet.
-Den gamle statekampanjen er ferdig. Ny forskning avgrenses først til én F1-pilot
-på allerede ferdige nye targets og F32-views. Hel-FIT lineær INITIAL er
-COMPLETE/FINAL med70579rader og0updates. Deretter bestod egen WARM/COLD med
-bitlikt neste steg fra en separat stoppet prosess. Én liten lineær F1-pilot er nå
-COMPLETE/FINAL: to ferske pass/1472 vitenskapelige updates, FIT2021/SCORE2022.
-Frosne prognoser er nå målt mot faste FIT-referanser og hele forløp;
-ingen videre fit er admitted. Neste steg er kun avgrensede 0fit-auditer. Primært rapporteres
-H1-q90 UP/DOWN, sekundært H4/M5 og alle faste akser uten valgt vinner. Flere
-modeller/folds må begrunnes i målt pilotreadout og ressursnytte; ingen automatisk
-utvidelse eller ny F2/F3/F4-fit er admitted. Alle12 punkter består som forskningsmål,
-men krever ikke fire nye treningsserier. Alle seks globale NN-flagg er false.
+Målet «fullfør ALLE disse12punktene» er aktivt og ikke fullført. Den gamle
+F1–F4 statekampanjen er ferdig og skal aldri relanseres. Etter brukerens
+presisering avgrenses nye forsøk til konkrete F1-spørsmål; ingen automatisk
+F2/F3/F4-fit. current_work.twelve_point_research er eneste arbeidsstatus.
+Alle seks globale NN-flagg er false og ingen tung jobb kjører ved oppdateringen.
 
-Frossen0fit pilotreadout er nå utført på70881 SCORE2022-rader, uten nyfit,
-NN-forward eller normalisering. H1-q90 UP/DOWN: modell-AUC0,67945/0,71115,
-men enkel issue-kausal ATR14_M5/ATR14_H1 rangerer bedre:0,72417/0,72824.
-For minst ett stortH1treff er rangering0,71690 mot ATR-ratio0,74955; summen
-avmarginal-P brukes bare som rankingscore, ikke union-sannsynlighet.
-Blant12874 rader med kjent ensidigH1treff er UP-minus-DOWN-logit-AUC0,51616,
-diagnostisk accuracy46,947% mot alltidUP53,053%. Dette er ikke trade-/førstetreff-
-sidebevis. H4tilsvarendeAUC0,52551. Alle både/neither/unknowncounts er bevart.
-ATR-kontrollen ble valgt somforklarende0fit-diagnose etterpiloten, ikke som urørt
-konfirmasjonstest. Bare observerte utfall er skåret; ingen økonomiskedgepåstand.
-Resultatene begrunner ingen ny firefold-serie ogavviser ikke alle andre modeller.
-Neste steg er årsaksdiagnose ogfangst mot enkle referanser; alle viderefitsstengt.
-Typedreports og fulle faste75akser ligger i policy. De to0fit-auditene tok
-2,54s og1,98s. Den vitenskapelige lineærberegningen tok44,95s; øvrig tid var
-input-/sikkerhets-/backuparbeid. Ingen av de gamle F1–F4-jobbene er relansert.
+Ny lineær F1-pilot er COMPLETE/FINAL: FIT2021/SCORE2022, to ferske pass/1472
+vitenskapelige updates etter egen INITIAL/WARM/COLD. H1-q90 UP/DOWN-AUC er
+0,67945/0,71115, mens enkel issue-kausal ATR14_M5/ATR14_H1 er0,72417/0,72824.
+Minst ett stortH1treff: rangering0,71690 mot ATR0,74955; summen av marginal-P
+er bare rankingscore, ikke P(union). Blant12874 kjente ensidigeH1treff er
+UP-minus-DOWN-logit-AUC0,51616; accuracy46,947% mot alltidUP53,053%.
+Dette er ikke førstetreff-side eller økonomi. ATR-kontrollen er ettersett
+forklarende diagnostikk, ikke urørt bekreftelse. Alle utfall/UNKNOWN er bevart.
 
-Målet er aktivt. current_work.twelve_point_research er eneste status for denne
-nye forskningen. Ingen videre NN-fit er admitted eller gjennomført etter F1-piloten. Statefasit,
-TEST-forsegling, alle fem TF, åtte familier og originalkvitteringer bevares.
-Ukjente kostnader, fyllinger og intrabarrekkefølge oppfinnes ikke.
+Frosne0fit-auditer er COMPLETE/forbrukt/fysisk FINAL-verifisert:
+- Læring på samme FIT: alle35 MSE/40 NLL forbedres, median relativ gevinst
+  0,5991%/0,04364%. Lineære hoder har separate parameterblokker; null kryssdotter
+  beviser ingen konfliktfri delt encoder. Panelklippfaktor0,279–0,312 er ikke
+  hel-fit-klippfrekvens. Ingen nye lossvekter/epoker er valgt.
+- Hele SCORE2022:70881 issues,12275 komplette close-forløp; M5/M15/H1/H4/D1
+  7766/3452/954/100/3.1889 øvrige fragmenter bevares;219 gap-reset per skala.
+  Fast diagnostikk p>=0,5 fanger0. Dette er ingen handelsregel/tålmodighets-
+  eller edgebevis. H1-assosiasjons-AUC0,72237/0,72184 er ikke P(episode).
+- MBA quotegrenser:354550 issues, issuequotes alle kjent; fullpath/terminal
+  matcher MID-støtte på alle fem TF.1166,731s, peak RSS636874752bytes.
+  Stabil16:47-kontroll: én arbeider99,8% CPU, peakcgroup1,225GB, ingen grense/OOM.
+  Ask/bid-OHLC-marks er ikke fills/netto. Fees/finansiering/slippage/latens/
+  likviditet/impact/fill_probability og intrabarrekkefølge er UNKNOWN.
+- Prognosekonsistens:70881 issues,30 q-nabopar/2126430 sammenligninger;
+  0 q-, mean-geometri- eller truth-brudd. D1-terminal/fullpath bruker ulike
+  FIT-populasjoner og har0 felles kjente SCORE-envelope-truth-rader.
+  Headspesifikk known-outcome-BCE er fortsatt ingen kvalifisert ubetinget CDF.
+- Gamle C/O/cal/pool: alle originale profil-SHA reprodusert; feiloverlapp,
+  proper scores og år/måned/session/egenFIT-volatilitet målt uten refit/valg.
+  Rå O taper mot C i alle8 M5/H1-ATR-bins i2024; vinner2/4 M5- og3/4 H1-bins
+  i2025. F4 H1 Q1 har bare17 kjente SIDE-rader. Ingen stabil profilvinner.
+  Volatilitetsanalysen er ettersett/deskriptiv, med uendret prior og masker.
 
-Samme FIT-populasjon i INITIAL/pass1/pass2 viser liten faktisk læring: alle35
-MSE og40 NLL forbedres; median relativ gevinst0,5991% og0,04364%.
-Regresjon står for88,53–91,64% av norm² i de målte gradientpanelene;
-beregnet global klippfaktor0,279–0,312 er ikke målt klippfrekvens for hele fit.
-Null kryssdotter følger separate lineære headblokker og sier ikke at en delt
-encoder er fri for konflikt. Ingen ny epoke/lossvekt/terskel ble valgt.
+Fullnative F4 B1-probe er målt med separat metadata-recovery. To feiljobber
+stoppet før modellen: venv-kodeklassifisering og Numba-cacheprobe i kildeområdet.
+Minste rettelser beholdt guards og flyttet bare runtime-cache til egen output.
+Tredje jobb gjennomførte50forwards/1autograd,88/88 ruter og49/49 endrede armer,
+med uendret modell/buffere/modes/grads/RNG og source/input/policy-bookends.
+Deretter feilet modulfilinventering på Torch-virtuelle _ops.py/_classes.py.
+Original FAILED og avbrutt inventering er bevart; metadata-recovery binder
+installert Torch-kilde og fysisk FINAL. Ingen ny forward ble kjørt for recovery.
+1877 rapporterte feltkoordinater er1795 nonzero/82zero;75zero er kontekstaliaser,
+7 er kategorisk swing-state, ikke bevist frakobling. Native D1 har4/4 derivater
+i kontekst/sekvens. Dette er lokal B1-sensitivitet, ikke unik/prediktiv verdi.
 
-Hele SCORE2022 er nå episodebehandlet:70881 native closes, ekte kausal ATR-
-paritet på alle fem TF,0NN/fit.13,50s kontekst og15,69s frossen readout.
-Komplette forløp M5/M15/H1/H4/D1:7766/3452/954/100/3;1889 øvrige fragmenter
-beholdes med sensurstatus.219 gap-reset per skala gjør særlig D1 begrenset.
-Alle12275 komplette forløp og alle70881 prognoser inngår. Fast diagnostikk
-p>=0,5 fanger0; dette er ingen handelsregel, tålmodighets- eller edgebevis.
-Deskriptiv H1 UP/DOWN-assosiasjons-AUC0,72237/0,72184 er heller ikke
-kalibrert P(episode), førstetreff-side eller realisert økonomi. Alle skalaer og
-full rangeringskurve er bevart uten valgt terskel. Egen context/readout-probe,
-full context og full readout er COMPLETE/forbrukt/fysisk FINAL-verifisert.
+F1 SURV/AE-prober og egne hele-FIT INITIAL er COMPLETE/forbrukt/FINAL,0updates:
+- SURV:70579 rader/736forwards,4218660 trajectories/108188807 risikoceller.
+  Fabrikk-NLL1,56454785777 mot globalFIT-risk1,56454784607 (F32/F64-forskjell,
+  ingen læring).155,684s/peak5,638GB. Én egen statistisk risikoprior og én
+  ubrukt generisk identitetsstatistikkpassasje er skilt fra NN-fit.
+- AE:70579 rader/442106856 koordinater, MSE0,411371570084;19,088s/peak2,447GB.
+  Bare fem FIT-inputnøkler, ingen Y/SCORE/availability-arrays. Null decoder
+  hevdes ikke å være FIT-mean-optimum. Læring/prognoseverdi er ubevist.
+Sensuruavhengighet, ubetinget kalibrering og full felles prisbane er ubevist.
 
-Nye 0fit-auditer er COMPLETE/forbrukt/fysisk FINAL-verifisert. Native MBA
-quotegrenser dekker alle354550 issues; fullpath og terminal har eksakt samme
-støtte som MID på alle fem TF.1166,731s totalt, peak RSS636874752bytes.
-16:47-kontroll: én arbeider99,8% CPU, cgrouppeak1,225GB, ingen high/max/OOMevents.
-Dette er hypotetiske ask/bid-OHLC-prismerker, ikke fyllinger eller nettoøkonomi.
-Fees/finansiering/slippage/latens/likviditet/impact/fill_probability er UNKNOWN.
-
-F1 prognosekonsistens:70881 issues,30 q-nabopar/2126430 sammenligninger,
-0 brudd i q-rekkefølge, mean-geometri og originale truth-invarianter.3,692s.
-D1-terminal/fullpath har ulike FIT-populasjoner og0 felles kjente SCORE-truth-
-rader for envelope. Headspesifikk known-outcome-BCE er fortsatt ingen kvalifisert
-ubetinget CDF; disse tekniske resultatene beviser ikke modellkvalitet/edge.
-
-Gamle frosne C/O/cal/pool-profiler er reprodusert med alle originale array-SHA.
-Feiloverlapp, proper scores og år/måned/session er målt. Ny separat0fit-audit
-har fire egne FIT-ATR14-kvartilsett M5/H1, eksakte FIT/SCORE-indexjoins,
-0 ATR-UNKNOWN/degenererte og uendret prefixprior. Rå O taper begge proper scores
-mot C i alle8 volatilitetspartisjoner i2024; i2025 vinner O i2/4 M5- og3/4
-H1-bins. F4 H1 Q1 har bare17 kjente SIDE-rader. Ingen stabil profilvinner er
-påvist. Volatilitetsauditen tok27,205s,9NPZ og0fit/NN/PT/features/Torch/TEST.
-Dette er ettersett deskriptiv utviklingsanalyse, ikke urørt bekreftelsestest.
-
-Fullnative B1-konsum er ennå ikke målt. To separate jobber stoppet før modell,
-features eller forwards; begge er lukket/forbrukt/FINAL og bookends bestod.
-Første jobb avdekket at bibliotekskode under .venv ble feilklassifisert som
-prosjektkilde; dette er rettet uten å åpne datalesing eller skriving. Neste jobb
-ble korrekt stoppet da Numba ville prøve å skrive cache i kildeområdets
-__pycache__. Minste ferdige repair flytter bare denne jobbens NUMBA_CACHE_DIR
-til fersk egen output/_numba_cache. Alle guards, første SCORErad, CP, kontrakter
-og modell er bevart. Ingen av de to feilplanene skal relanseres.
+Neste konkrete test er én F1 førstetreffmodell mot egen INITIAL/globalrisk:
+egen WARM/COLD og to ferske vitenskapelige pass/1472updates. Formålet er
+førstetreff/tid/side, som marginal known-outcome-BCE ikke besvarer. Hver
+admisjon må matche ny eksakt planref i targeted_first_hit_authorization og
+fersk preflight/SOURCE. Tekniske vekter brukes aldri til vitenskapelig start.
+Ingen ekstra SURV-epoker/fits hvis de to faste passene ikke forbedrer hel-FIT
+P0-NLL. SCORE2022 leses frosset uten utvalg; TEST forblir forseglet.
+GBDT-kapasitet/integrasjon, andre matchede modellkontroller, lært AE/probe og
+samlede12punktkonklusjoner gjenstår. Ingen modell-/terskelvinner, live/paper,
+Entry/Exit, broker/ordre/spending/promotion eller økonomiskedge er kvalifisert.
+Alle8familier,5TF og4nativeD1-felt beholdes; GC/57eksterne makrofelt er utsatt.
 
 Fullført og forbrukt; ingen av engangsplanene skal relanseres:
 - QUALIFICATION001: 1536 logiske /1248 unike native queries på alle åtte
@@ -172,16 +161,8 @@ IO-vakt0; énPath-vs-typedref-feil i første smoke ble rettet ogkvittering bevar
 SOURCE_QUALIFICATION004 binder440 unike scopedcases med eksplisitt gjenbruk;
 ingen ny fullsuite. Nye kjøreruter er ikke gjennomførte vitenskapelige fits.
 
-Neste steg er fersk0fit native B1-repair og deretter egne F1 SURV-kapasitets-
-og AE FIT-only withholding-prober med0NN-fit. SURV regner én egen statistisk
-FIT-risikoprior, tydelig skilt fra modellfit. Ingen ny vitenskapelig fit eller
-F2/F3/F4-utvidelse er admitted. GBDT/andre matchede kontroller, ekte SURV/AE-
-læring og samlede forskningskonklusjoner gjenstår. AE får kun egne FIT-inputs,
-ingen framtidige target-/availability-/outcomemask-arrays. Enhver senere fit
-må ha konkret målt begrunnelse, fersk kvalifisert plan, fysisk SOURCE og eksakt
-engangsadmisjon. Ingen modell, nivå, cut eller profil er valgt som vinner.
-Alle seks globale NN-flagg er false; ingen aktiv tung CURRENT-jobb ved denne
-oppdateringen. Målet med alle12punkter er fortsatt aktivt.
+Aktuell neste handling står øverst og i policy; komponentkvalifisering alene
+fullfører ingen lærings-/edgepåstand. Originalene og alle engangsporter bevares.
 
 Følgende beskriver den avsluttede F2–F4-kampanjen:
 Alle forespurte F2–F4-jobber er fullført. Ingen aktiv CURRENT-modelljobb;
