@@ -17,57 +17,67 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: SOURCE_QUALIFIED_READY_FOR_EVENTS_PROBE_PLAN.
+Status: EVENTS_COMPLETE_GENUINE_MATCHED_FEATURE_PROBE_PREPARATION.
 
-Ny bestilling02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
-Målet er aktivt; current_work.twelve_point_research eier de tolv statusene og
-bevisene. Ingen ny modellfit er admitted. Statefasit og originalkvitteringer
-bevares; kostnad, fylling og ukjent intrabarrekkefølge gjettes ikke.
+Brukerbestilling 02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
+Målet er aktivt. current_work.twelve_point_research er eneste status for denne
+nye forskningen. Ingen ny NN-fit er admitted eller gjennomført. Statefasit,
+TEST-forsegling, alle fem TF, åtte familier og originalkvitteringer bevares.
+Ukjente kostnader, fyllinger og intrabarrekkefølge oppfinnes ikke.
 
-QUALIFICATION001 er COMPLETE/forbrukt:1536logiske/1248unike nativequeries,
-alle8FIT/SCORE-grupper med egnecutoffs,7,853s totalt/6,272s targetberegning.
-0fit/NN/updates, alle kilde-/policy-/inputbookends sanne. FysiskSOURCE og
-FINAL på separatMac er verifisert. Ingen av engangsplanene skal relanseres.
-SOURCE_QUALIFICATION002 binder214eiere og244unike scopedcases med
-avgrenset gjenbruk, ingen fullsuite. Tidligere feilkvitteringer er bevart;
-JSON-serde/enum-/hashdomene-feil ble rettet uten endret prisalgebra/hash.
+Fullført og forbrukt; ingen av engangsplanene skal relanseres:
+- QUALIFICATION001: 1536 logiske /1248 unike native queries på alle åtte
+  FIT/SCORE-grupper med egne cutoffs; 7,853s totalt. Separat SOURCE/FINAL verifisert.
+- RAW001: 354550 unike issues fra 991230 logiske rader; 207,275s råberegning /
+  227,313s hele jobben. Fire egne FIT-nivåpopulasjoner, ingen modell-/inputnorm-
+  eller priorfit. Alle 40 nivåer per fold har støtte. Separat FINAL verifisert.
+- EVENTS_PROBE001: 1536 logiske queries; 0,713708s projeksjon /7,636863s totalt.
+  Første backupkvittering manglet planbinding. Neste metadata-plan ble korrekt
+  avvist; ny fysisk FINAL_V002 bestod. Originalene er bevart, datajobben ble
+  ikke relansert. Probe/RAW-gatene er lukket og konsumert.
+- EVENTS001: alle åtte egne FIT/SCORE-populasjoner, 991230 logiske /354550 unike
+  issues; 516,272s innen målt budsjett 1361s. Ingen regather, nivårefit, modell-,
+  inputnorm- eller priorfit. Alle source/policy/input-bookends bestod, IO-vakt0.
+  Alle fem TF har 35 regresjons- og40 separate UP/DOWN-eventakser med sanne
+  masker. Genererte NPZ: 4316927738 bytes. Fysisk FINAL: 977252662 bytes,
+  F_FULLFSYNC og uavhengig medlemsreadback. Typedrefs står i policy.
 
-RAW001 er COMPLETE/forbrukt og fysiskFINAL-verifisert:354550unike TRAINissues
-fra991230logiske originalrader;207,275s råberegning/227,313s helejobben.
-Fire egne FIT-nivåpopulasjoner,0modell/NN/inputnorm/priorfit, allebookends sanne.
-RAW_PHASE_COMPLETE SHA a526c887bb159de9064a7233579e1a15ecffd1f01106e5f072ed2828f40c0c2c.
-Fullpathstøtte M5/M15/H1/H4/D1=353230/351107/341589/303767/67930.
-D1terminal=281482, men fullpath er bareThu4642/Fri63288 og terminalFredag0.
-Dette er selektiv kalenderdekning; missingness kan ikke antas tilfeldig.
-De fire nivåsettene er størrelsesreferanser fra positive komplette egneFIT-rader,
-ikke ubetingede populasjonskvartiler. Alle40nivåer er støttet i hverfold.
-Kjent-utfall-BCE er betinget referanse, ikke ubetinget storbevegelses-P.
-AlleTF/ukjentmasker beholdes; ingen gaputfylling eller TF-fjerning.
-RAW FINAL arkiv211239340bytes/23medlemmer, SHA
-8b8eac533f5ddeb1660312591316ff439d3e9a9227c9ddead37345d9f673afb5.
-Typedreceipt/manifest liggeripolicy. Senerebruk krever full RAW-terminal,
-RESULTbookends ogfysiskFINAL, ikke en løs phase-completionfil.
+Målt datagrense: full prisbane M5/M15/H1/H4/D1 har støtte
+353230/351107/341589/303767/67930 av354550 issues. D1-terminal er kjent for
+281482. D1-fullpath ligger bare torsdag4642/fredag63288; terminal fredag0.
+Nivåene er positive-komplette FIT-referanser, ikke ubetingede markedskvartiler.
+Kjent-utfall-BCE er dermed en betinget referanse, ikke ubetinget storbevegelses-P.
+Alle TF og UNKNOWN-masker beholdes; ingen gapfylling eller TF-fjerning.
 
-Gen3 er kilde-/fokuskvalifisert: SOURCE_QUALIFICATION003 binder222eiere,
-346unike scopedcases dekket med eksplisitt gjenbruk fra forrige generasjon.
-150aktuellecases ble kjørt:149PASS/1FAIL. Feilen var en ekte planbuilder-feil:
-fullEVENTS la til egenframtidigcompletion før likhetmedprobeinputs ble sjekket.
-Én linje ble flyttet, alle3berørtecases bestod, fixturen/kravene uendret.
-Ingen nyfullsuite. Syntaks, stale-path-scan ogdiffcheckPASS; produksjons-
-pris/statealgebra uendret. Metadata-smoke mot ekteRAW/FINAL/prefix:
-222sourceeiere/46inputs,354550union/991230logiske/1536probequeries,
-900sprobebudsjett,0payload/CLAIM/fit ogIO-firewall0.
+Kalender-QA bekrefter OANDA Practice v20 native MBA. Den bundne repo-kontrakten
+utelukker bare fredag17–søndag18 i America/New_York. Dagens offisielle økter
+støtter en daglig stengningshypotese, men historisk autoritet for2021–25,
+riktig divisjon, effective dates og helligdager mangler. APIcomplete=true er
+ikke bevis for gapfri dekning. Ingen utelatt daily-kontrakt/sourcebug ble funnet
+i de eksakte eierne. Øvrige hull forblir UNKNOWN. Den nye OANDA-auditen binder
+kilder og grenser og bevarer ett mislykket NPZ-tekstleseforsøk uten arraydekoding
+eller avledninger. Dette endret ingen data, kilde eller labels.
 
-Klare komponenter: separate EVENTS_PROBE/EVENTS-engangsporter; sensurbevisst
-first-hit/composite-likelihood med immutable B96-ledgerbatching; hele close-
-bekreftede forløp; past-onlyAE/frossenprobe; matched feature/INITIAL/WARM/
-COLD/scientific-ruter forlineær/TCN/patch. Ekte featureviews/INITIAL/cold,
-modellfits ogsamlede resultater gjenstår. Gjenbrukbare F32-views verifiserer
-egen normalisering, ekte kategorier ogbåde fysisk/arraySHA. IO-vakt installeres
-førCLI-modelimports, ogbrukteparentartefakters FINAL-medlemskap kreves.
-Neste steg er kvalifisert ferskEVENTS_PROBE-plan, preflight/SOURCE/admisjon,
-såegenmåltbudsjettbundetEVENTS. Ingen nyfit admitted/utvelgelse/vinner.
-Alle seks globale NN-flagg erfalse; ingen aktiv tung CURRENT-jobb.
+Gen3 source qualification binder222 eiere og346 unike scopedcases med
+uttrykkelig gjenbruk. 150 aktuelle cases ble kjørt:149PASS/1FAIL. En ekte
+planbuilder-feil la til egen framtidig completion før inputlikheten ble sjekket.
+Én linje ble flyttet; alle tre berørte cases bestod, fixture og krav uendret.
+Syntaks, stale-path-scan og diffcheck bestod. Ingen ny fullsuite eller edgepåstand.
+Kildecommit88e826e83 er pushet. SRC/RAW/Events-kvitteringer er immutable.
+
+Klare komponenter: sensurbevisst first-hit/composite-likelihood med immutable
+B96-ledgerbatcher; hele close-bekreftede forløp; past-only AE/frossen probe;
+matchede feature/INITIAL/WARM/COLD/scientific-ruter for lineær/TCN/patch.
+F32-views gjenbruker eksakt egen normalisering, ekte kategorier og både fysisk/
+arraySHA. Native IO-vakt installeres før CLI-modelimports. Parentartefakters
+fysiske FINAL-medlemskap kontrolleres. Dette er testet kilde, ikke gjennomført
+modellforskning.
+
+Neste steg: genuin feature-/forwardprobe, full featureview, egen hel-FIT INITIAL,
+separat WARM/COLD og ferske vitenskapelige kontroller. Survival/episoder,
+representasjonsutility, quotes og konsum/stabilitet trenger egne faktiske målinger.
+Ingen modell, nivå, cut eller profil er valgt som vinner. Alle seks globale
+NN-flagg er false; ingen aktiv tung CURRENT-jobb.
 
 Følgende beskriver den avsluttede F2–F4-kampanjen:
 Alle forespurte F2–F4-jobber er fullført. Ingen aktiv CURRENT-modelljobb;
