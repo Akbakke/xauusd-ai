@@ -29605,7 +29605,7 @@
       }
     },
     "twelve_point_research": {
-      "status": "EXTENSION_SOURCE_QUALIFIED_F1_BASELINE_AND_MECHANICS_PREPARATION",
+      "status": "BOUNDED_F1_PILOT_ONLY_NO_AUTOMATIC_CROSS_FOLD_EXPANSION",
       "operator_authorization": {
         "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
         "date": "2026-12-02",
@@ -29922,6 +29922,21 @@
               "sha256": "5b1b72339edf41cc233cd9b42e761a980b9329a5199fe10f4e6088b8bbe7e1fd"
             }
           }
+        },
+        "STUDY_F1_LINEAR_LOGISTIC_INITIAL_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/TERMINAL.json",
+            "sha256": "994e9e39bcc0c6cf9c8fd4ff3276b498244c691b56cea9c651a6ee7e8b41c0ed"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/CLAIM.json",
+            "sha256": "18c8c9e4fa79b7dfbef87f9ab13367d9af92d62e47adb78bc9b160f044ae51ac"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/RESULT.json",
+            "sha256": "1e180f94bee67c5afed20b0977c7d0853099f3a06a53a369c187607608e16131"
+          }
         }
       },
       "events_probe_plan": {
@@ -30051,7 +30066,32 @@
           "normalization_fits": 0
         }
       },
-      "next_action": "F1 own whole-FIT INITIAL and genuine separate-process mechanics for matched controls; bounded extension probes; all scientific fits require exact fresh gates."
+      "next_action": "F1 own whole-FIT INITIAL and genuine separate-process mechanics for matched controls; bounded extension probes; all scientific fits require exact fresh gates.",
+      "execution_scope": {
+        "status": "ONE_DEVELOPMENT_PILOT_ONLY_NO_AUTOMATIC_F1_F4_RETRAIN",
+        "user_steering": "Men kjører du f1 til f4 en gang til nå? Er det noe vits i da?",
+        "old_F1_F4_state_campaign": "COMPLETE_DO_NOT_RELAUNCH",
+        "new_task": "issue-relative path magnitude/adverse/event/timing research; not old state-direction rerun",
+        "pilot_fold": "F1",
+        "rationale": "Reuse already completed genuine F1 views and whole-FIT zero-update baseline; cheap falsifiable control before more prefix preprocessing or fits.",
+        "F2_F3_F4_new_fit_admitted": false,
+        "automatic_cross_fold_expansion": false,
+        "next_minimum_step": "One qualified linear pilot with fresh scientific weights after own WARM/COLD. Inspect full FIT learning and later SCORE versus fixed FIT priors before admitting further model or fold work.",
+        "primary_large_move_targets": [
+          "H1.UP.q90",
+          "H1.DOWN.q90"
+        ],
+        "secondary_report_without_selection": [
+          "H4 q90 both directions",
+          "M5 q90 both directions",
+          "all fixed head axes"
+        ],
+        "D1_scope": "conditional diagnostics only; historical daily-session authority unqualified",
+        "larger_campaign_requires": "Written measured pilot readout: proper losses and ranking/event-capture versus fixed references, unknown/censor support and resource review; no automatic run authority.",
+        "all_twelve_items_still_required": true,
+        "TEST_used": false,
+        "economic_edge_proven": false
+      }
     }
   },
   "gc_order_flow_research_20261006": {
@@ -118083,6 +118123,65 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_TCN_FEATURES_001_FINAL_MANIFEST.json",
         "sha256": "5b1b72339edf41cc233cd9b42e761a980b9329a5199fe10f4e6088b8bbe7e1fd"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_study_f1_linear_logistic_initial_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_PLAN.json",
+      "sha256": "f01b7a1a8148d7ce18f802153c40405c4e69436009f958953d76e9eb0acc8168"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_003.json",
+      "sha256": "87552a5ba11a262ca0c741de368312401463a44e6cfef026656363422730f202"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_SOURCE_RECEIPT.json",
+        "sha256": "af1c5475ab1c77d725d101473c94fa9bb4aafa72888ae37810acc519ab94fa12"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_SOURCE_MANIFEST.json",
+        "sha256": "197875db06b7a1e5aa5ed1da9e6e3a05a2983610ab6f49d16c93031f98357e1e"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/TERMINAL.json",
+      "sha256": "994e9e39bcc0c6cf9c8fd4ff3276b498244c691b56cea9c651a6ee7e8b41c0ed"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/CLAIM.json",
+      "sha256": "18c8c9e4fa79b7dfbef87f9ab13367d9af92d62e47adb78bc9b160f044ae51ac"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_ACTUAL_LAUNCH.log",
+      "sha256": "25c5924ef114fd69a30ab53934ad9391152de22377db30c4047a79ba2feee898"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/RESULT.json",
+      "sha256": "1e180f94bee67c5afed20b0977c7d0853099f3a06a53a369c187607608e16131"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_FINAL_RECEIPT.json",
+        "sha256": "c21b09b87b160a148b5614c290febeecb6a3304a6a6c1aa95768f0a82eb01eba"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_FINAL_MANIFEST.json",
+        "sha256": "9138d5711511348a8f7160d19968fb7f41f3ed95589178da5d9a40ef3cde3e7c"
       }
     },
     "FINAL_backup_verified": true

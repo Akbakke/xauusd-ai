@@ -17,9 +17,19 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: EXTENSION_SOURCE_QUALIFIED_F1_BASELINE_AND_MECHANICS_PREPARATION.
+Status: BOUNDED_F1_PILOT_ONLY_NO_AUTOMATIC_CROSS_FOLD_EXPANSION.
 
 Brukerbestilling 02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
+Ny presisering fra brukeren: ingen automatisk ny F1–F4-serie er begrunnet.
+Den gamle statekampanjen er ferdig. Ny forskning avgrenses først til én F1-pilot
+på allerede ferdige nye targets og F32-views. Hel-FIT lineær INITIAL er faktisk
+COMPLETE/FINAL med70579rader og0updates; ingen ny vitenskapelig NN-fit er startet.
+Neste minste steg er én lineær kontroll etter egen WARM/COLD. Primært rapporteres
+H1-q90 UP/DOWN, sekundært H4/M5 og alle faste akser uten valgt vinner. Flere
+modeller/folds må begrunnes i målt pilotreadout og ressursnytte; ingen automatisk
+utvidelse eller ny F2/F3/F4-fit er admitted. Alle12 punkter består som forskningsmål,
+men krever ikke fire nye treningsserier. Alle seks globale NN-flagg er false.
+
 Målet er aktivt. current_work.twelve_point_research er eneste status for denne
 nye forskningen. Ingen ny NN-fit er admitted eller gjennomført. Statefasit,
 TEST-forsegling, alle fem TF, åtte familier og originalkvitteringer bevares.
