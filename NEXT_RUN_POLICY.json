@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-02T16:27:52.074401+00:00",
+  "observed_utc": "2026-12-02T17:25:57.708061+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Commit qualified research source; prepare/preflight and separately back up one exact 0fit/0NN native path qualification. Then measure complete path targets, matched models, consumption/stability and bid/ask source under fresh exact plans.",
+  "next_action": "Commit gen2 source; prepare/preflight/source-backup RAW001 with new214-owner qualification and physical Q001 FINAL ancestry, then admit it once. Complete full raw/mask/levels/calendar measurement before any model-fit admission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Twelve-point source components and scoped tests qualified; genuine native path qualification is next. No new fit or model job active.",
+    "current_activity": "Generation2 RAW/EVENTS/worker/readout source and scoped tests qualified; canonical native metadata smoke PASS for354550issues. No active job or new model fit. Full RAW preparation next.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7426,7 +7426,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "No execution blocker. Must qualify new target/support/loss/score and exact bounded plans before any new fit. Native source is mid OHLC; executable bid/ask and historical costs are not yet qualified for this research population.",
+    "current_blocker": "No execution blocker. New path contract passed genuine boundary qualification. Full population/calendar support must be measured before fit: D1 full-path support is zero in the FIT boundary samples despite known terminal prices; preserve true gap/censor masks and all five TF. Cost/fill and unrestricted economic value remain unqualified.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Commit qualified research source; prepare/preflight and separately back up one exact 0fit/0NN native path qualification. Then measure complete path targets, matched models, consumption/stability and bid/ask source under fresh exact plans.",
+    "next_action": "Commit gen2 source; prepare/preflight/source-backup RAW001 with new214-owner qualification and physical Q001 FINAL ancestry, then admit it once. Complete full raw/mask/levels/calendar measurement before any model-fit admission.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28200,7 +28200,7 @@
       }
     },
     "status": "PREPARING_TWELVE_POINT_NATIVE_M5_PRICE_PATH_RESEARCH",
-    "observed_utc": "2026-12-02T16:27:52.074401+00:00",
+    "observed_utc": "2026-12-02T17:25:57.708061+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -29605,7 +29605,7 @@
       }
     },
     "twelve_point_research": {
-      "status": "SCOPED_SOURCE_QUALIFIED_GENUINE_TARGET_QUALIFICATION_NEXT",
+      "status": "RAW_FULL_POPULATION_SOURCE_QUALIFIED_PREPARATION",
       "operator_authorization": {
         "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
         "date": "2026-12-02",
@@ -29636,13 +29636,13 @@
           "number": 4,
           "id": "first_hit_time",
           "scope": "Competing first hits, time and true censoring",
-          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+          "status": "FIRST_HIT_TARGET_CODE_TESTED_TRAINED_TIMING_STUDY_PENDING"
         },
         {
           "number": 5,
           "id": "event_capture",
           "scope": "Event-level capture, lead time, missed and abstained outcomes",
-          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+          "status": "WHOLE_EPISODE_DEFINITION_AND_GENUINE_MEASUREMENT_PENDING"
         },
         {
           "number": 6,
@@ -29684,7 +29684,7 @@
           "number": 12,
           "id": "representations_and_sources",
           "scope": "Past-only representation and explicit GC/MBP1/macro feasibility/coverage assessment",
-          "status": "SOURCE_FEASIBILITY_RECORDED_REPRESENTATION_UTILITY_NOT_YET_MEASURED"
+          "status": "SOURCE_FEASIBILITY_RECORDED_PAST_ONLY_REPRESENTATION_MEASUREMENT_PENDING"
         }
       ],
       "new_fit_admitted": false,
@@ -29706,9 +29706,43 @@
         "orchestrator": "gx1/audit/native_m5_price_path_research_v1.py"
       },
       "source_qualification": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_002.json",
+        "sha256": "5b35884d9b9223cb4916a866869c8a1709862ae8ae5814491551974e1d6bba80"
+      },
+      "target_qualification_plan": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_PLAN.json",
+        "sha256": "dee76952e02a0e5792fb0f402aa26bb615ad1ce7947fe64a9a6cebe78fc95261"
+      },
+      "target_qualification_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001/RESULT.json",
+        "sha256": "6716b466bbe7d2d162dae08b7a4e8d15b48c0a91ef6b4b15924d9098c034747c"
+      },
+      "target_qualification_terminal": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001/TERMINAL.json",
+        "sha256": "6b6a350ef91ddae4ee507ce54522d2e1c3261a5b56040270d9734120d8687975"
+      },
+      "target_qualification_FINAL": {
+        "receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_FINAL_RECEIPT.json",
+          "sha256": "28da5d3ff7a1cc8c77d2ac8cad12e5f33fd554f7d8fe33e379db70c31ef805f7"
+        },
+        "manifest": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_FINAL_MANIFEST.json",
+          "sha256": "c806678e7c9260aadf739252b83218e4cf75c5d62b8ac5397162899c20c9ebcb"
+        }
+      },
+      "source_qualification_gen1": {
         "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_001.json",
         "sha256": "e89fe4333a420eb09e9dd9395c0d7f6a200f53a97d125e87007498aa7f1bb04c"
-      }
+      },
+      "further_required_before_goal_complete": [
+        "Full-population RAW and EVENTS with all five TF/calendar/censor support",
+        "Actual matched feature view, own INITIAL, genuine separate-process WARM/COLD and scientific controls",
+        "Censor-aware trained timing/survival investigation; occurrence heads alone are insufficient",
+        "Defined whole-price-episode evaluation beyond deduplicating observed bars",
+        "Measured past-only representation control; source feasibility alone is insufficient",
+        "Actual all-family/TF consumption, C/O stability readout and bid/ask spread-aware qualification"
+      ]
     }
   },
   "gc_order_flow_research_20261006": {
@@ -32283,7 +32317,7 @@
     "source_bindings_sha256": "f2295cb9fc6ec02fa3763de367a96af9becee08ee73f89ae8aa04f204d142f83",
     "test_data_used": false
   },
-  "updated_utc": "2026-12-02T16:27:52.074401+00:00",
+  "updated_utc": "2026-12-02T17:25:57.708061+00:00",
   "dynamic_m5_loss_scale_fit_run": {
     "status": "COMPLETE_WHOLE_TRAIN_RMS_ARTIFACT_PUBLISHED_NO_NATIVE_ADMISSION",
     "execution_authorized": false,
@@ -117398,6 +117432,54 @@
     "final_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_OOF_F4_READOUT_20261201_001_FINAL_BACKUP.json",
       "sha256": "d71828ac12c045ead55b763a88d712049e6de6e4352934f245ee20b2801fbad9"
+    }
+  },
+  "native_m5_price_path_research_20261202_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "execution_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "training_authorized": false,
+    "TEST_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_PLAN.json",
+      "sha256": "dee76952e02a0e5792fb0f402aa26bb615ad1ce7947fe64a9a6cebe78fc95261"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_001.json",
+      "sha256": "e89fe4333a420eb09e9dd9395c0d7f6a200f53a97d125e87007498aa7f1bb04c"
+    },
+    "output_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001",
+    "SOURCE_backup_verified": true,
+    "SOURCE_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_SOURCE_RECEIPT.json",
+      "sha256": "25984db67c1e613db2bebec500a9aba867d2ae7162135b806ca43a3824a18868"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_PREFLIGHT.log",
+      "sha256": "59144aac42be6d681c56cce6e5dc8950bf1c192840536d12ca207157439425f0"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001/RESULT.json",
+      "sha256": "6716b466bbe7d2d162dae08b7a4e8d15b48c0a91ef6b4b15924d9098c034747c"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001/TERMINAL.json",
+      "sha256": "6b6a350ef91ddae4ee507ce54522d2e1c3261a5b56040270d9734120d8687975"
+    },
+    "FINAL_backup_verified": true,
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_FINAL_RECEIPT.json",
+        "sha256": "28da5d3ff7a1cc8c77d2ac8cad12e5f33fd554f7d8fe33e379db70c31ef805f7"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/QUALIFICATION_001_FINAL_MANIFEST.json",
+        "sha256": "c806678e7c9260aadf739252b83218e4cf75c5d62b8ac5397162899c20c9ebcb"
+      }
     }
   }
 }

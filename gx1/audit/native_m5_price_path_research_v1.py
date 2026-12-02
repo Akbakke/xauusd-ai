@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -40,7 +41,13 @@ NEW_SOURCES = ('gx1/audit/native_m5_price_path_research_v1.py',
                'tests/test_native_m5_issue_path_targets_v1.py',
                'tests/test_native_m5_price_path_research_models_v1.py',
                'tests/test_native_ta_feature_evidence_v1.py',
-               'tests/test_native_m5_price_path_research_v1.py')
+               'tests/test_native_m5_price_path_research_v1.py',
+               'gx1/audit/native_m5_price_path_dataset_v1.py',
+               'tests/test_native_m5_price_path_dataset_v1.py',
+               'gx1/audit/native_m5_price_path_model_study_v1.py',
+               'tests/test_native_m5_price_path_model_study_v1.py',
+               'gx1/audit/native_m5_price_path_readout_v1.py',
+               'tests/test_native_m5_price_path_readout_v1.py')
 
 
 def need(ok, reason):
@@ -133,19 +140,72 @@ def build_qualification_plan(sequence):
             'Entry_or_trading_authority': False}
 
 
+def build_raw_dataset_plan(sequence):
+    """New consumed-parent-bound plan; never reopen the qualification gate."""
+    plan = build_qualification_plan(sequence)
+    parent_terminal_ref = ref(EVIDENCE / 'QUALIFICATION_001/TERMINAL.json')
+    terminal = read(parent_terminal_ref); result = read(terminal['result'])
+    need(terminal['status'] == 'COMPLETE' and type(terminal['exit_code']) is int
+         and terminal['exit_code'] == 0 and result['fits'] == result['NN_forwards'] == result['updates'] == 0
+         and result['source_unchanged'] is True and result['policy_unchanged'] is True
+         and result['all_input_bookends'] is True and result['target_contract'] == plan['target_contract'],
+         'COMPLETED_GENUINE_TARGET_PARENT')
+    parent_gate = json.loads(POLICY.read_text())[STAGE]
+    final_refs = parent_gate['FINAL_backup']
+    final_receipt, final_manifest = read(final_refs['receipt']), read(final_refs['manifest'])
+    need(parent_gate.get('FINAL_backup_verified') is True and final_receipt.get('label') == 'FINAL'
+         and all(final_receipt.get(key) is True for key in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+         and final_receipt.get('manifest_sha256') == final_refs['manifest']['sha256'], 'PHYSICAL_PARENT_FINAL')
+    final_files = {entry['path']: entry for entry in final_manifest['files']}
+    need(final_files[parent_terminal_ref['path']]['sha256'] == parent_terminal_ref['sha256']
+         and final_files[terminal['result']['path']]['sha256'] == terminal['result']['sha256'], 'PARENT_FINAL_CONTENTS')
+    # Reuse the existing metadata-only certificate/statistics validator before
+    # admitting any payload work. It never decodes feature/target archives.
+    from gx1.audit.native_future_state_oof_prefix_data_v1 import metadata as prefix_metadata
+    for fold in ('F1', 'F2', 'F3', 'F4'):
+        checked = prefix_metadata(plan['inputs'][fold + '_manifest'])
+        need(checked['manifest_value']['source_dataset'] == plan['inputs']['state_dataset'],
+             'PREFLIGHT_QUALIFIED_PREFIX_' + fold)
+    source = read(plan['inputs']['state_dataset'])
+    header = source['array_headers']['issue_ns']
+    need(header['dtype'] == '<i8' and len(header['shape']) == 1 and header['shape'][0] > 0,
+         'CANONICAL_TRAIN_UNION')
+    name = 'RAW_' + format(sequence, '03d')
+    # Measured full qualification wall/row rate plus its existing 900s setup
+    # allowance. It is an explicit budget, never a completion-time guarantee.
+    budget = math.ceil(result['elapsed_seconds'] * header['shape'][0] / result['logical_query_rows']) + QUALIFICATION_SECONDS
+    plan.update(kind='raw', name=name, stage=STAGE + '_raw_' + format(sequence, '03d'),
+                materialization_stage='raw', output_root=str(EVIDENCE / name),
+                fits=4, max_statistical_level_fit_populations=4, model_fits=0, normalization_fits=0, prior_fits=0,
+                expected_union_rows=header['shape'][0], expected_union_issue_ns_sha256=header['sha256'],
+                cutoff_ns=source['cutoff_ns'], parent_qualification_FINAL=final_refs,
+                parent_qualification_terminal=parent_terminal_ref,
+                runtime_budget_basis={'measured_wall_seconds': result['elapsed_seconds'],
+                    'measured_logical_rows': result['logical_query_rows'], 'projected_union_rows': header['shape'][0],
+                    'qualification_allowance_seconds': QUALIFICATION_SECONDS, 'completion_guarantee': False})
+    plan['inputs']['parent_qualification_terminal'] = parent_terminal_ref
+    plan['inputs']['parent_qualification_result'] = terminal['result']
+    plan['inputs']['parent_FINAL_receipt'] = final_refs['receipt']
+    plan['inputs']['parent_FINAL_manifest'] = final_refs['manifest']
+    plan['execution']['internal_seconds'] = budget
+    plan.pop('query_rule'); plan.pop('batch_rows')
+    return plan
+
+
 def inspect(plan_path, plan_sha256, *, admitted):
     need(Path.cwd().resolve() == REPO and git('branch', '--show-current') == 'work/gx1-current', 'CURRENT')
     plan_ref = {'path': str(plan_path), 'sha256': plan_sha256}
     plan = read(plan_ref)
-    need(re.fullmatch('QUALIFICATION_[0-9]{3}', plan.get('name', '')) is not None, 'EXACT_KIND')
+    need(re.fullmatch('(QUALIFICATION|RAW)_[0-9]{3}', plan.get('name', '')) is not None, 'EXACT_KIND')
+    builder = build_qualification_plan if plan['name'].startswith('QUALIFICATION_') else build_raw_dataset_plan
     need(Path(plan_path) == EVIDENCE / (plan['name'] + '_PLAN.json')
          and json.dumps(plan, sort_keys=True, allow_nan=False) == json.dumps(
-             build_qualification_plan(int(plan['name'][-3:])), sort_keys=True, allow_nan=False), 'CANONICAL_PLAN')
+             builder(int(plan['name'][-3:])), sort_keys=True, allow_nan=False), 'CANONICAL_PLAN')
     changed = set(git('diff', '--name-only').splitlines()) | set(git('diff', '--cached', '--name-only').splitlines())
     need(changed <= {'NEXT_RUN_POLICY.json', 'CURRENT_HANDOVER.md'}, 'FROZEN_SOURCE_NAMES')
     root = Path(plan['output_root'])
     need(not root.exists() and root.parent.resolve() == EVIDENCE and not root.is_symlink(), 'FRESH_OUTPUT')
-    policy_ref = ref(POLICY); policy = read(policy_ref); gate = policy.get(STAGE, {})
+    policy_ref = ref(POLICY); policy = read(policy_ref); gate = policy.get(plan['stage'], {})
     need(all(policy.get(key) is False for key in CLOSED_FLAGS), 'GLOBAL_FLAGS')
     expected = ('ADMITTED_ONE_USE', True, 1) if admitted else ('PREPARED_NOT_ADMITTED', False, 0)
     need(gate.get('status') == expected[0] and gate.get('execution_authorized') is expected[1]
@@ -155,6 +215,15 @@ def inspect(plan_path, plan_sha256, *, admitted):
          and gate.get('claimed_invocations') == gate.get('completed_invocations') == 0
          and gate.get('relaunch_authorized') is False and gate.get('training_authorized') is False
          and gate.get('TEST_authorized') is False, 'EXACT_ONE_USE_GATE')
+    if plan['kind'] == 'raw':
+        parent_gate = policy.get(STAGE, {})
+        need(parent_gate.get('status') == 'CLOSED_CONSUMED_COMPLETE'
+             and type(parent_gate.get('remaining_invocations')) is int and parent_gate['remaining_invocations'] == 0
+             and type(parent_gate.get('claimed_invocations')) is int and parent_gate['claimed_invocations'] == 1
+             and type(parent_gate.get('completed_invocations')) is int and parent_gate['completed_invocations'] == 1
+             and parent_gate.get('FINAL_backup_verified') is True
+             and parent_gate.get('terminal') == plan['parent_qualification_terminal']
+             and parent_gate.get('FINAL_backup') == plan['parent_qualification_FINAL'], 'CLOSED_QUALIFIED_PARENT')
     qualification = read(gate['source_qualification'])
     need(qualification.get('schema_version') == 'gx1_native_m5_price_path_source_qualification_v1'
          and qualification.get('status') == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
@@ -247,7 +316,11 @@ def run(plan_path, plan_sha256, *, preflight=False):
     signal.signal(signal.SIGALRM, timeout); signal.alarm(plan['execution']['internal_seconds'])
     started = time.monotonic()
     try:
-        report = qualification(plan)
+        if plan['kind'] == 'qualification':
+            report = qualification(plan)
+        else:
+            from gx1.audit import native_m5_price_path_dataset_v1 as dataset
+            report = dataset.materialize(plan, root, load_tape(plan))
         need(ref(POLICY) == policy_ref and all(sha(REPO / name) == h for name, h in plan['source_owners'].items()), 'FINAL_SOURCE_POLICY_BOOKEND')
         need(all(ref(binding['path']) == binding for binding in plan['inputs'].values()), 'FINAL_ALL_INPUT_BOOKEND')
         result = publish_json(root, 'RESULT.json', {**report, 'plan': plan_ref, 'claim': claim_ref,

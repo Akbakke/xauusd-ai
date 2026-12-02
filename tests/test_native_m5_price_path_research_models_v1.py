@@ -179,3 +179,45 @@ def test_gbdt_rejects_future_fit_before_library_or_model_creation(monkeypatch):
     with pytest.raises(ValueError, match="STRICT_TRAIN_MATURITY"):
         m.fit_lightgbm(synthetic_view(4)["flat_f32"], t, rows, cutoff_ns=int(t["issue_ns"][-1] + 300_000_000_000),
                        view_contract=m.contract(), normalization_sha256=NORM)
+
+
+def test_factory_observer_sees_fresh_zero_weights_and_stops_before_updates(monkeypatch):
+    t = targets(); rows = np.arange(4, dtype=np.int64); calls = []
+    def observed(model, stats):
+        assert all(p.grad is None for p in model.parameters())
+        assert torch.count_nonzero(model.output.weight).item() == 0
+        calls.append({"cursor": 0, "stats": stats["stats_sha256"]})
+        raise RuntimeError("EXPLICIT_FACTORY_STOP")
+    monkeypatch.setattr(m, "_optimizer", lambda model: pytest.fail("optimizer reached before observer passed"))
+    with pytest.raises(RuntimeError, match="EXPLICIT_FACTORY_STOP"):
+        m.fit_model("tcn", reader(synthetic_view(4)), t, rows, ending_updates=1,
+                    factory_observer=observed, **fit_args(t))
+    assert len(calls) == 1 and calls[0]["cursor"] == 0
+
+
+def test_factory_observer_cannot_change_weights_or_rng():
+    t = targets(); rows = np.arange(4, dtype=np.int64)
+    def mutate(model, stats):
+        with torch.no_grad(): model.output.bias.add_(1)
+    with pytest.raises(ValueError, match="FACTORY_OBSERVER_NONMUTATION"):
+        m.fit_model("tcn", reader(synthetic_view(4)), t, rows, ending_updates=1,
+                    factory_observer=mutate, **fit_args(t))
+
+
+
+def test_noop_factory_observer_preserves_original_math_and_checkpoint():
+    t = targets(); rows = np.arange(4, dtype=np.int64); read = reader(synthetic_view(4))
+    original = m.fit_model("linear_logistic", read, t, rows, ending_updates=1, **fit_args(t))
+    observed = m.fit_model("linear_logistic", read, t, rows, ending_updates=1,
+                           factory_observer=lambda model, stats: None, **fit_args(t))
+    assert observed["checkpoint_proof"] == original["checkpoint_proof"]
+    assert observed["curves"] == original["curves"]
+
+
+def test_factory_observer_cannot_mutate_stats_or_view():
+    t = targets(); rows = np.arange(4, dtype=np.int64)
+    def mutate(model, stats):
+        model.view_contract["research_only"] = False
+    with pytest.raises(ValueError, match="FACTORY_OBSERVER_NONMUTATION"):
+        m.fit_model("linear_logistic", reader(synthetic_view(4)), t, rows, ending_updates=1,
+                    factory_observer=mutate, **fit_args(t))

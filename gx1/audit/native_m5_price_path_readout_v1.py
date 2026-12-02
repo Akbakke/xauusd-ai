@@ -1,0 +1,458 @@
+"""Bounded supplied-array readouts; no file IO, constructor, fit, CLI or launch.
+
+Hit-bar/peak/endpoint groups are observation identities, not price episodes.
+Quote-side paths are hypothetical marks, never fills or all-in net economics.
+"""
+from __future__ import annotations
+import hashlib
+import json
+from pathlib import PurePosixPath
+import re
+import numpy as np
+from gx1.audit import native_ta_feature_evidence_v1 as evidence
+from gx1.audit import native_future_state_accuracy_bias_metrics_v1 as metrics
+
+TF = evidence.TIMEFRAMES
+TICK_NS = evidence.TICK_NS
+SIDES = ('UP', 'DOWN')
+PROFILE_NAMES = ('raw_C', 'raw_O', 'calibrated_O', 'pooled')
+
+
+def _need(ok, reason):
+    if not bool(ok):
+        raise ValueError('NATIVE_PATH_READOUT_' + reason)
+
+
+def _ref(value):
+    _need(type(value) is dict and set(value) == {'path', 'sha256'}, 'TYPEDREF')
+    p, h = value['path'], value['sha256']
+    _need(type(p) is str and PurePosixPath(p).is_absolute() and str(PurePosixPath(p)) == p
+        and '..' not in PurePosixPath(p).parts and type(h) is str
+        and re.fullmatch('[0-9a-f]{64}', h) is not None, 'TYPEDREF')
+    return dict(value)
+
+
+def _clock(issue_ns, max_rows):
+    _need(type(max_rows) is int and max_rows > 0 and isinstance(issue_ns, np.ndarray)
+        and issue_ns.dtype == np.int64 and issue_ns.ndim == 1 and 0 < len(issue_ns) <= max_rows
+        and np.all(issue_ns > 0) and np.all(issue_ns % TICK_NS == 0)
+        and np.all(np.diff(issue_ns) > 0), 'BOUNDED_ISSUE_CLOCK')
+
+
+def _array(value, shape, dtype, name):
+    _need(isinstance(value, np.ndarray) and value.shape == shape and value.dtype == dtype, name)
+    return value
+
+
+def _scopes():
+    return {'trained_timing_model': False, 'whole_episode_capture_proven': False,
+        'trading_authority': False, 'economic_edge_proven': False,
+        'online_timeliness_proven': False}
+
+
+def causal_calendar_strata(*, issue_ns, volatility, volatility_available_ns,
+                           volatility_edges, volatility_edges_binding, max_rows):
+    """UTC calendar/session owner and explicit own-FIT volatility bins; no fit.
+
+    Volatility units/source and previous FIT edge bytes are caller-authenticated.
+    Missing/zero volatility remain separate strata, never ordinary low volatility.
+    """
+    import pandas as pd
+    from gx1.time.session_detector import get_session_id_vectorized, SESSION_ID_INV
+    _clock(issue_ns, max_rows); shape = (len(issue_ns), len(TF))
+    _array(volatility, shape, np.float64, 'VOLATILITY_AXIS')
+    _array(volatility_available_ns, shape, np.int64, 'VOLATILITY_AVAILABILITY_AXIS')
+    b = volatility_edges_binding
+    _need(type(b) is dict and set(b) == {'source_ref', 'fit_cutoff_ns', 'units', 'edges_sha256'}
+        and type(b['fit_cutoff_ns']) is int and b['fit_cutoff_ns'] % TICK_NS == 0
+        and 0 < b['fit_cutoff_ns'] <= int(issue_ns.min())
+        and type(b['units']) is str and bool(b['units']), 'OWN_FIT_VOLATILITY_BINDING')
+    _ref(b['source_ref'])
+    _need(type(volatility_edges) is dict and set(volatility_edges) == set(TF), 'VOLATILITY_EDGES')
+    h = hashlib.sha256()
+    for tf in TF:
+        z = volatility_edges[tf]
+        _need(isinstance(z, np.ndarray) and z.dtype == np.float64 and z.ndim == 1 and len(z) > 0
+            and np.isfinite(z).all() and np.all(z >= 0) and np.all(np.diff(z) >= 0), 'FIT_EDGES:' + tf)
+        h.update(tf.encode()); h.update(z.tobytes())
+    _need(h.hexdigest() == b['edges_sha256'], 'FIT_EDGES_SHA')
+    known = np.isfinite(volatility) & (volatility_available_ns >= 0)
+    _need(np.array_equal(np.isfinite(volatility), volatility_available_ns >= 0)
+        and np.isnan(volatility[~known]).all() and np.all(volatility_available_ns[~known] == -1)
+        and np.all(volatility[known] >= 0)
+        and np.all(volatility_available_ns[known] <= np.broadcast_to(issue_ns[:, None], shape)[known]),
+        'VOLATILITY_CAUSAL_AVAILABILITY')
+    dt = issue_ns.astype('datetime64[ns]'); hours = (dt.astype('datetime64[h]').astype(np.int64) % 24)
+    weekdays = (dt.astype('datetime64[D]').astype(np.int64) + 3) % 7
+    sessions = np.asarray(get_session_id_vectorized(pd.to_datetime(issue_ns, utc=True)), np.int64)
+    def broadcast(v): return np.broadcast_to(v[:, None], shape).copy()
+    strata = {'UTC_hour_' + str(k): broadcast(hours == k) for k in range(24)}
+    strata.update({'UTC_weekday_' + str(k): broadcast(weekdays == k) for k in range(7)})
+    strata.update({'session_' + label: broadcast(sessions == k) for k, label in SESSION_ID_INV.items()})
+    strata['volatility_missing'] = ~known
+    strata['volatility_zero_degenerate'] = known & (volatility == 0)
+    support = {}
+    for j, tf in enumerate(TF):
+        edges = volatility_edges[tf]; positive = known[:, j] & (volatility[:, j] > 0)
+        for i in range(len(edges) + 1):
+            take = positive.copy()
+            if i: take &= volatility[:, j] >= edges[i - 1]
+            if i < len(edges): take &= volatility[:, j] < edges[i]
+            mask = np.zeros(shape, bool); mask[:, j] = take
+            strata['volatility.' + tf + '.bin_' + str(i)] = mask
+        support[tf] = {'known_positive': int(positive.sum()), 'zero': int((known[:, j] & ~positive).sum()),
+            'unknown': int((~known[:, j]).sum())}
+    return {'strata': strata, 'metadata': {'clock': 'known_UTC_issue_timestamp',
+        'session_owner': 'gx1.time.session_detector.get_session_id_vectorized',
+        'volatility_edges_binding': b, 'volatility_support': support,
+        'selection_scope': 'causal pre-outcome strata; no score-selected bins or calendar tradeability claim'}}
+
+
+def review_frozen_oof_profiles(*, fold_id, profiles, profile_bindings, truth, masks, issue_ns,
+                              prior, target_start_ns, target_validity_ns, fold_upper_ns,
+                              target_contract, target_observation_certificate_ref,
+                              lead_edges_ns, causal_strata, strata_metadata, max_rows):
+    """All four fixed historical profiles; no winner, threshold or refit."""
+    _clock(issue_ns, max_rows)
+    _need(fold_id in ('F3', 'F4') and type(profiles) is dict and set(profiles) == set(PROFILE_NAMES)
+        and type(profile_bindings) is dict and set(profile_bindings) == set(PROFILE_NAMES), 'EXACT_FROZEN_PROFILES')
+    for binding in profile_bindings.values(): _ref(binding)
+    shared = dict(truth=truth, masks=masks, issue_ns=issue_ns, target_start_ns=target_start_ns,
+        target_validity_ns=target_validity_ns, fold_upper_ns=fold_upper_ns,
+        target_contract=target_contract, target_observation_certificate_ref=target_observation_certificate_ref,
+        lead_edges_ns=lead_edges_ns, causal_strata=causal_strata)
+    pairs = {}
+    for left, right in [('raw_C', 'raw_O'), ('raw_O', 'calibrated_O'), ('raw_O', 'pooled')]:
+        pair = evidence.review_frozen_pair(logits_C=profiles[left], logits_O=profiles[right], **shared)
+        pairs[left + '__vs__' + right] = {'C_field_profile': left, 'O_field_profile': right,
+            'difference_sign': right + '_minus_' + left, 'metrics': pair}
+    individual = {name: metrics.review_frozen_profile(logits=profiles[name], truth=truth, masks=masks,
+        issue_ns=issue_ns, prior=prior, target_start_ns=target_start_ns,
+        target_validity_ns=target_validity_ns, fold_upper_ns=fold_upper_ns) for name in PROFILE_NAMES}
+    return {'schema_version': 'gx1_native_frozen_oof_readout_v1', 'fold_id': fold_id,
+        'profiles': individual, 'fixed_paired_contrasts': pairs, 'profile_bindings': profile_bindings,
+        'causal_strata_metadata': strata_metadata, 'provenance_scope': 'caller authenticates original producer/certificate/model/seal bytes',
+        'profile_selection_performed': False, 'fits': 0, 'NN_forwards': 0, **_scopes()}
+
+
+def fixed_diagnostic_rule():
+    return {'owner': 'gx1.audit.native_future_state_accuracy_bias_metrics_v1.binary_summary',
+        'rule': 'logit>=0; exact-zero ties positive', 'probability_threshold': .5,
+        'logit_threshold': 0., 'scope': 'fixed diagnostic classification only; no action veto or threshold selection'}
+
+
+def _group_ledger(keys, eligible, lower, upper, issue, predicted, prediction_valid, positive):
+    take = np.flatnonzero(eligible); ids, inverse = np.unique(keys[take], return_inverse=True)
+    names = ('observation_id', 'interval_lower_ns', 'interval_upper_ns', 'members', 'first_issue_ns',
+        'last_issue_ns', 'valid_forecasts', 'positive_forecasts', 'positive_outcomes', 'negative_outcomes',
+        'earliest_positive_forecast_ns', 'lead_lower_ns', 'lead_upper_ns')
+    table = np.empty(len(ids), dtype=[(k, '<i8') for k in names])
+    for k in names: table[k] = 0
+    table['observation_id'] = ids
+    huge = np.iinfo(np.int64).max
+    for k in ('interval_lower_ns', 'first_issue_ns', 'earliest_positive_forecast_ns'): table[k] = huge
+    if len(ids):
+        np.minimum.at(table['interval_lower_ns'], inverse, lower[take]); np.maximum.at(table['interval_upper_ns'], inverse, upper[take])
+        _need(np.all(lower[take] == table['interval_lower_ns'][inverse])
+            and np.all(upper[take] == table['interval_upper_ns'][inverse]), 'SAME_OBSERVATION_INTERVAL')
+        np.minimum.at(table['first_issue_ns'], inverse, issue[take]); np.maximum.at(table['last_issue_ns'], inverse, issue[take])
+        for key, values in [('members', np.ones(len(take), np.int64)),
+            ('valid_forecasts', prediction_valid[take].astype(np.int64)),
+            ('positive_forecasts', predicted[take].astype(np.int64)),
+            ('positive_outcomes', positive[take].astype(np.int64)),
+            ('negative_outcomes', (~positive[take]).astype(np.int64))]: np.add.at(table[key], inverse, values)
+        selected = predicted[take]
+        np.minimum.at(table['earliest_positive_forecast_ns'], inverse[selected], issue[take[selected]])
+    signaled = table['positive_forecasts'] > 0; opportunity = table['positive_outcomes'] > 0
+    captured = signaled & opportunity
+    _need(np.all(table['earliest_positive_forecast_ns'][signaled] <= table['interval_lower_ns'][signaled]), 'FORECAST_AFTER_EVENT_INTERVAL')
+    table['earliest_positive_forecast_ns'][~signaled] = -1
+    table['lead_lower_ns'] = np.where(captured, table['interval_lower_ns'] - table['earliest_positive_forecast_ns'], -1)
+    table['lead_upper_ns'] = np.where(captured, table['interval_upper_ns'] - table['earliest_positive_forecast_ns'], -1)
+    def summary(values):
+        return {'count': len(values), 'min': int(values.min()) if len(values) else None,
+            'mean': float(values.mean()) if len(values) else None, 'max': int(values.max()) if len(values) else None}
+    return table, {'unique_observation_groups': len(table), 'positive_opportunity_groups': int(opportunity.sum()),
+        'captured_positive_groups': int(captured.sum()),
+        'missed_with_some_valid_forecast': int((opportunity & ~signaled & (table['valid_forecasts'] > 0)).sum()),
+        'opportunity_groups_all_forecasts_unavailable': int((opportunity & (table['valid_forecasts'] == 0)).sum()),
+        'conflicting_issue_outcome_groups': int(((table['positive_outcomes'] > 0) & (table['negative_outcomes'] > 0)).sum()),
+        'captured_lead_lower_ns': summary(table['lead_lower_ns'][captured]),
+        'captured_lead_upper_ns': summary(table['lead_upper_ns'][captured]),
+        'ledger_dtype': table.dtype.descr, 'ledger_rows': len(table), 'ledger_sha256': metrics.digest(table)}
+
+
+def review_event_capture(*, issue_ns, forecast_asof_ns, event_logits, prediction_valid, event_names,
+                         target_packet, fit_levels_document, fold_id, fold_upper_ns, population_role, frozen_rule_binding,
+                         max_rows, include_group_records):
+    """Unique observed-result-bar proxies; every issue remains in row accounting.
+
+    A gap-censored positive proves occurrence, not its first observed event time.
+    First-hit proxies give no capture credit to those intervals. Same-bar opposite
+    occurrences never imply an intrabar order or whole-episode capture.
+    """
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    from gx1.audit.native_m5_price_path_dataset_v1 import LEVEL_UNSUPPORTED_CENSOR_CODE, SCHEMA as DATASET_SCHEMA
+    _clock(issue_ns, max_rows); n = len(issue_ns); spec = issue_path_contract(); levels = spec['event_level_names']
+    shape = (n, len(TF), 2, len(levels)); matrix = (n, len(TF) * 2 * len(levels))
+    _array(forecast_asof_ns, (n,), np.int64, 'FORECAST_CLOCK')
+    _need(np.array_equal(forecast_asof_ns, issue_ns), 'HISTORICAL_ASOF_NOT_ISSUE')
+    _array(event_logits, matrix, np.float64, 'LOGIT_AXIS'); _array(prediction_valid, matrix, np.bool_, 'PREDICTION_VALID_AXIS')
+    names = tuple('hit.' + tf + '.' + side + '.' + level for tf in TF for side in SIDES for level in levels)
+    _need(type(event_names) is tuple and event_names == names, 'ORDERED_EVENT_NAMES')
+    _need(np.isfinite(event_logits[prediction_valid]).all() and np.isnan(event_logits[~prediction_valid]).all(), 'PREDICTION_MASK_STORAGE')
+    _need(type(frozen_rule_binding) is dict and set(frozen_rule_binding) == {'plan', 'rule'}
+        and frozen_rule_binding['rule'] == fixed_diagnostic_rule(), 'FROZEN_DIAGNOSTIC_RULE')
+    _ref(frozen_rule_binding['plan'])
+    _need(type(include_group_records) is bool and population_role in ('FIT', 'SCORE')
+        and type(fold_upper_ns) is int and fold_upper_ns % TICK_NS == 0 and int(issue_ns.max()) < fold_upper_ns
+        and fold_upper_ns <= int(np.datetime64('2026-07-01', 'ns').astype(np.int64)), 'READOUT_SCOPE')
+    p = target_packet
+    _need(type(p) is dict and evidence._sha(p['issue_path_contract']) == evidence._sha(spec)
+        and np.array_equal(p['issue_ns'], issue_ns), 'TARGET_CONTRACT_AND_ISSUES')
+    source = _ref(p['source_ref']); ev = p['events']; _need(type(ev) is dict, 'EVENT_PROJECTION_REQUIRED')
+    _ref(ev['levels_ref'])
+    doc = fit_levels_document
+    _need(type(doc) is dict and fold_id in ('F1', 'F2', 'F3', 'F4') and doc['fold_id'] == fold_id
+        and doc['schema_version'] == DATASET_SCHEMA + '_fit_levels'
+        and doc['contract_sha256'] == evidence._sha({k: v for k, v in doc.items() if k != 'contract_sha256'})
+        and doc['target_contract_sha256'] == spec['contract_sha256'] and doc['native_source_ref'] == source
+        and doc['timeframes'] == list(TF) and doc['side_order'] == list(SIDES)
+        and doc['level_names'] == levels and doc['quantiles'] == spec['event_quantiles']
+        and doc['domain'] == 'strictly_positive_mfe_atr' and doc['score_labels_used'] is False,
+        'FIT_LEVEL_DOCUMENT')
+    level_known = np.asarray(doc['level_known'])
+    level_values = np.asarray(doc['levels_atr'], np.float64)
+    _need(level_known.dtype == np.bool_ and level_known.shape == level_values.shape == shape[1:]
+        and np.isfinite(level_values[level_known]).all() and np.all(level_values[level_known] > 0)
+        and np.isnan(level_values[~level_known]).all()
+        and all(np.all(np.diff(level_values[j, side][level_known[j, side]]) >= 0) for j in range(len(TF)) for side in range(2))
+        and metrics.digest(level_values) == doc['levels_array_sha256']
+        and metrics.digest(level_known) == doc['level_known_sha256'], 'FIT_LEVEL_VALUES')
+    _need(ev['fit_cutoff_ns'] == doc['fit_cutoff_ns'] == doc['original_population']['upper_ns'], 'LEVEL_FIT_CUTOFF')
+    _need(type(ev['fit_cutoff_ns']) is int and 0 < ev['fit_cutoff_ns'] <= fold_upper_ns
+        and ev['fit_cutoff_ns'] % TICK_NS == 0
+        and (fold_upper_ns == ev['fit_cutoff_ns'] if population_role == 'FIT' else ev['fit_cutoff_ns'] <= int(issue_ns.min())), 'OWN_EARLIER_FIT_LEVELS')
+    for k in ('hit', 'hit_known', 'first_hit_bar_known'): _array(ev[k], shape, np.bool_, 'EVENT_' + k)
+    for k in ('first_hit_interval_lower_ns', 'first_hit_interval_upper_ns', 'first_observed_hit_source_row', 'right_censor_ns', 'event_available_ns'):
+        _array(ev[k], shape, np.int64, 'EVENT_' + k)
+    _array(ev['censor_reason'], shape, np.int8, 'EVENT_CENSOR_AXIS')
+    _array(ev['opposite_hit_order_code'], (n, len(TF), len(levels)), np.int8, 'OPPOSITE_ORDER_AXIS')
+    # JSON contract maps have canonical string keys; payload codes are int8.
+    reason_codes = tuple(int(code) for code in spec['first_hit_codes']) + (LEVEL_UNSUPPORTED_CENSOR_CODE,)
+    opposite_codes = tuple(int(code) for code in spec['opposite_hit_order_codes'])
+    _need(np.isin(ev['censor_reason'], reason_codes).all()
+        and np.isin(ev['opposite_hit_order_code'], opposite_codes).all(), 'CENSOR_CODE')
+    endpoints = _array(p['endpoint_ns'], (n, len(TF)), np.int64, 'ENDPOINT_AXIS')
+    duration = np.asarray(spec['horizon_minutes'], np.int64) * 60_000_000_000
+    _need(np.array_equal(endpoints, issue_ns[:, None] + duration), 'RELATIVE_HORIZON_ENDPOINT')
+    full = _array(p['path_observed'], (n, len(TF)), np.bool_, 'FULL_PATH_AXIS')
+    terminal = _array(p['terminal_observed'], (n, len(TF)), np.bool_, 'TERMINAL_AXIS')
+    mature = _array(p['path_mature'], (n, len(TF)), np.bool_, 'MATURITY_AXIS')
+    _need(np.array_equal(mature, endpoints < fold_upper_ns) and not np.any((full | terminal) & ~mature), 'OWN_FOLD_MATURITY')
+    peaks = _array(p['peak_source_row'], (n, len(TF), 2), np.int64, 'PEAK_ROW_AXIS')
+    peak_low = _array(p['peak_bar_start_ns'], peaks.shape, np.int64, 'PEAK_START_AXIS')
+    peak_high = _array(p['peak_available_ns'], peaks.shape, np.int64, 'PEAK_AVAILABILITY_AXIS')
+    peak_known = np.broadcast_to(full[:, :, None], peaks.shape)
+    _need(np.all(peaks[peak_known] >= 0) and np.all(peaks[~peak_known] == -1)
+        and np.all(peak_low[~peak_known] == -1) and np.all(peak_high[~peak_known] == -1)
+        and np.all(peak_high[peak_known] - peak_low[peak_known] == TICK_NS)
+        and np.all(peak_low[peak_known] >= np.broadcast_to(issue_ns[:, None, None], peaks.shape)[peak_known])
+        and np.all(peak_high[peak_known] <= np.broadcast_to(endpoints[:, :, None], peaks.shape)[peak_known]), 'FULL_PATH_PEAK_SUPPORT')
+    known, hit, first = ev['hit_known'], ev['hit'], ev['first_hit_bar_known']
+    _need(not np.any(hit & ~known) and not np.any(first & ~(known & hit)), 'HIT_MASKS')
+    positive = known & hit; negative = known & ~hit
+    unsupported = np.broadcast_to(~level_known, shape)
+    available = ev['event_available_ns']; reason = ev['censor_reason']
+    _need(np.array_equal(known, np.isin(reason, (0, 1, 2)))
+        and np.array_equal(first, positive & (reason == 0))
+        and np.all(np.isin(reason[positive], (0, 1))) and np.all(reason[negative] == 2)
+        and not np.any(known & unsupported) and np.array_equal(reason == LEVEL_UNSUPPORTED_CENSOR_CODE, unsupported)
+        and np.all(available[known] < fold_upper_ns) and np.all(available[~known] == -1)
+        and np.all(full[np.any(negative, axis=(2, 3))])
+        and np.all(available[negative] == np.broadcast_to(endpoints[:, :, None, None], shape)[negative]),
+        'EVENT_AVAILABILITY_OR_CENSOR_MASKS')
+    lo = ev['first_hit_interval_lower_ns']; hi = ev['first_hit_interval_upper_ns']
+    _need(np.all(ev['first_observed_hit_source_row'][~positive] == -1)
+        and np.all(lo[~positive] == -1) and np.all(hi[~positive] == -1)
+        and np.all(ev['right_censor_ns'][unsupported] == -1)
+        and np.all(available[positive] == hi[positive]) and np.all(ev['right_censor_ns'][positive] == -1)
+        and np.all(lo[positive] % TICK_NS == 0) and np.all(hi[positive] % TICK_NS == 0)
+        and np.all(hi[positive] <= np.broadcast_to(endpoints[:, :, None, None], shape)[positive]), 'EVENT_AVAILABILITY_INTERVAL')
+    broadcast_issue = np.broadcast_to(issue_ns[:, None, None, None], shape)
+    _need(np.all(ev['first_observed_hit_source_row'][positive] >= 0)
+        and np.all(lo[positive] >= broadcast_issue[positive]) and np.all(hi[positive] > lo[positive])
+        and np.all(hi[positive] < fold_upper_ns) and np.all(hi[first] - lo[first] == TICK_NS), 'HIT_INTERVAL')
+    pred_valid = prediction_valid.reshape(shape)
+    _need(not np.any(pred_valid & unsupported), 'UNSUPPORTED_LEVEL_CANNOT_HAVE_VALID_HEAD')
+    predicted = pred_valid & (event_logits.reshape(shape) >= 0.)
+    expected_order = np.full((n, len(TF), len(levels)), -1, np.int8)
+    both_known = known.all(axis=2); both_hit = hit.all(axis=2)
+    expected_order[both_known & ~hit.any(axis=2)] = 0
+    expected_order[both_known & hit[:, :, 0] & ~hit[:, :, 1]] = 4
+    expected_order[both_known & ~hit[:, :, 0] & hit[:, :, 1]] = 5
+    ordered = both_known & both_hit & first.all(axis=2)
+    up_row, down_row = ev['first_observed_hit_source_row'][:, :, 0], ev['first_observed_hit_source_row'][:, :, 1]
+    expected_order[ordered] = np.where(up_row == down_row, 3, np.where(up_row < down_row, 1, 2))[ordered]
+    _need(np.array_equal(ev['opposite_hit_order_code'], expected_order), 'OPPOSITE_HIT_ORDER_PROOF')
+    cells = {}; ledgers = {}
+    for j, tf in enumerate(TF):
+        for s, side in enumerate(SIDES):
+            for k, level in enumerate(levels):
+                token = tf + '.' + side + '.' + level; kk = known[:, j, s, k]; yy = hit[:, j, s, k]
+                vv = pred_valid[:, j, s, k]; pp = predicted[:, j, s, k]
+                counts = {prediction + '__' + outcome: int((pm & om).sum())
+                    for prediction, pm in [('event', pp), ('non_event', vv & ~pp), ('unavailable', ~vv)]
+                    for outcome, om in [('known_hit', kk & yy), ('known_no_hit', kk & ~yy), ('unknown', ~kk)]}
+                _need(sum(counts.values()) == n, 'ALL_ISSUES_ACCOUNTED')
+                masks = {'first_hit_bar': first[:, j, s, k],
+                    'peak_bar': kk & yy & full[:, j] & (peaks[:, j, s] >= 0),
+                    'endpoint': kk & terminal[:, j]}
+                identity = {'first_hit_bar': ev['first_observed_hit_source_row'][:, j, s, k],
+                    'peak_bar': peaks[:, j, s], 'endpoint': endpoints[:, j]}
+                lower = {'first_hit_bar': lo[:, j, s, k], 'peak_bar': peak_low[:, j, s], 'endpoint': endpoints[:, j]}
+                upper = {'first_hit_bar': hi[:, j, s, k], 'peak_bar': peak_high[:, j, s], 'endpoint': endpoints[:, j]}
+                grouped = {}
+                for view in masks:
+                    if view == 'peak_bar':
+                        take = masks[view]
+                        _need(np.all(upper[view][take] - lower[view][take] == TICK_NS)
+                            and np.all(lower[view][take] >= issue_ns[take]), 'PEAK_INTERVAL')
+                    table, grouped[view] = _group_ledger(identity[view], masks[view], lower[view], upper[view], issue_ns, pp, vv, yy)
+                    if include_group_records: ledgers[token + '.' + view] = table
+                cells[token] = {'issues': n, 'all_issue_counts': counts,
+                    'known_positive_with_unknown_first_hit_bar': int((kk & yy & ~first[:, j, s, k]).sum()),
+                    'opposite_order_counts': {str(c): int((expected_order[:, j, k] == c).sum()) for c in opposite_codes},
+                    'censor_counts': {str(c): int((ev['censor_reason'][:, j, s, k] == c).sum()) for c in reason_codes},
+                    'deduplicated_observation_views': grouped}
+    return {'schema_version': 'gx1_native_issue_path_observation_capture_proxy_v1',
+        'population_role': population_role, 'fold_id': fold_id, 'source_ref': source, 'level_ref': ev['levels_ref'],
+        'fit_levels_document_sha256': evidence._sha(doc),
+        'unsupported_level_code_owner': 'native_m5_price_path_dataset_v1.LEVEL_UNSUPPORTED_CENSOR_CODE',
+        'frozen_diagnostic_rule': frozen_rule_binding, 'cells': cells, 'group_ledgers': ledgers,
+        'issue_ns_sha256': metrics.digest(issue_ns), 'forecast_asof_ns_sha256': metrics.digest(forecast_asof_ns),
+        'event_logits_sha256': metrics.digest(event_logits), 'prediction_valid_sha256': metrics.digest(prediction_valid),
+        'dedup_scope': 'per TF/side/level and native source; unique observed first-hit/peak bars or exact endpoints, not unique price episodes or independent trades; issue-relative barriers may differ',
+        'timing_scope': 'historical forecast-asof and observed target intervals only; no fitted timing/survival head or physical online punctuality',
+        'diagnostic_non_event_scope': 'predicted non-event and unavailable output reported separately; neither is a native WAIT/trade decision',
+        'intrabar_order_scope': 'same-M5 opposite hits have unknown order; no assumed first-touch winner', **_scopes()}
+
+
+def probe_loaded_native_F4(*, model, feature_packet, issue_ns, source_rows, fold_manifest,
+                           truth, target_contract, packet_provenance, max_batch_rows):
+    """One supplied genuine B96; the caller alone loads its F4 checkpoint/cache."""
+    from gx1.audit.native_m5_price_path_research_v1 import BATCH_ROWS
+    _need(type(max_batch_rows) is int and max_batch_rows == BATCH_ROWS, 'EXPLICIT_NATIVE_B96')
+    _clock(issue_ns, max_batch_rows); _need(len(issue_ns) == max_batch_rows, 'GENUINE_FULL_B96')
+    _array(source_rows, issue_ns.shape, np.int64, 'SOURCE_ROWS')
+    _need(np.all(source_rows >= 0) and np.all(np.diff(source_rows) > 0), 'SOURCE_ROWS')
+    _need(type(fold_manifest) is dict and fold_manifest['fold_id'] == 'F4'
+        and fold_manifest['input_binding'] == model.input_binding, 'OWN_F4_INPUT_BINDING')
+    norm_ref = _ref(fold_manifest['normalization'])
+    _need(norm_ref['sha256'] == fold_manifest['normalization_sha256'], 'OWN_F4_NORMALIZATION_FILE_BINDING')
+    _need(model.backbone._input_normalization_contract['contract_sha256']
+        == model.input_binding['input_normalization_sha256'], 'OWN_F4_NORMALIZATION_CONTRACT')
+    _need(np.array_equal(truth['issue_ns'], issue_ns) and np.all(issue_ns >= fold_manifest['fit']['lower_ns'])
+        and np.all(issue_ns < fold_manifest['fit']['upper_ns']), 'OWN_F4_TRAIN_ISSUES')
+    layout = evidence.compile_technical_evidence_layout(input_normalization=model.backbone._input_normalization_contract)
+    result = evidence.probe_technical_model_path(model, feature_packet, layout=layout, truth=truth,
+        fold_upper_ns=fold_manifest['fit']['upper_ns'], target_contract=target_contract,
+        arms=list(layout['arms']), evidence_class='genuine_bound_packet', packet_provenance=packet_provenance,
+        max_batch_rows=max_batch_rows)
+    result['readout_scope'] = {'fold_id': 'F4', 'issues': len(issue_ns), 'issue_ns_sha256': metrics.digest(issue_ns),
+        'source_rows_sha256': metrics.digest(source_rows), 'genuine_packet_authentication_owner': 'caller source-bound checkpoint/cache loader',
+        **_scopes()}
+    return result
+
+
+def mba_quote_path_bounds(*, raw_columns, bar_start_ns, source_rows, raw_mba, quote_observed,
+                          target_packet, fold_upper_ns, source_binding, max_query_rows):
+    """Native thirteen-column MBA quote marks; no costs/fills or midpoint substitution.
+
+    UP uses issue ask-close and future bid OHLC; DOWN uses issue bid-close and
+    future ask OHLC. Owner excursion bounds preserve same-bar ordering unknown.
+    Returned arrays are private target/readout outputs, never model inputs.
+    """
+    from gx1.contracts.market_state_native_m5_feature_inputs_v1 import RAW_COLUMNS
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract, issue_path_excursion_bounds
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+    import pandas as pd
+    p = target_packet; issues = p['issue_ns']; _clock(issues, max_query_rows); n = len(issues)
+    _need(tuple(raw_columns) == RAW_COLUMNS
+        and evidence._sha(p['issue_path_contract']) == evidence._sha(issue_path_contract()), 'NATIVE_13_COLUMN_SOURCE')
+    _clock(bar_start_ns + TICK_NS, len(bar_start_ns))
+    _array(source_rows, bar_start_ns.shape, np.int64, 'QUOTE_SOURCE_ROWS')
+    _need(np.all(source_rows >= 0) and np.all(np.diff(source_rows) > 0), 'QUOTE_SOURCE_ROWS')
+    _array(raw_mba, (len(bar_start_ns), len(RAW_COLUMNS)), np.float64, 'MBA_SHAPE_DTYPE')
+    _array(quote_observed, bar_start_ns.shape, np.bool_, 'QUOTE_OBSERVED')
+    _need(type(source_binding) is dict and set(source_binding) == {'native_manifest', 'raw_parts', 'raw_columns'}, 'MBA_SOURCE_BINDING')
+    native = _ref(source_binding['native_manifest']); _need(native == p['source_ref'] and tuple(source_binding['raw_columns']) == RAW_COLUMNS, 'SAME_NATIVE_SOURCE')
+    _need(type(source_binding['raw_parts']) in (list, tuple) and len(source_binding['raw_parts']) > 0, 'BOUND_OLD_NATIVE_PARTS')
+    for binding in source_binding['raw_parts']:
+        _need(type(binding) is dict and set(binding) == {'path', 'sha256', 'row_groups'}, 'OLD_NATIVE_PART_BINDING')
+        _ref({k: binding[k] for k in ('path', 'sha256')})
+        groups = binding['row_groups']
+        _need(type(groups) is list and len(groups) > 0 and all(type(x) is int and x >= 0 for x in groups)
+            and all(a < b for a, b in zip(groups, groups[1:])), 'NATIVE_PART_ROW_GROUPS')
+    _need(type(fold_upper_ns) is int and fold_upper_ns % TICK_NS == 0 and int(issues.max()) < fold_upper_ns
+        and fold_upper_ns <= int(np.datetime64('2026-07-01', 'ns').astype(np.int64)), 'QUOTE_CUTOFF')
+    observed = raw_mba[quote_observed]
+    _need(not np.isinf(raw_mba).any() and np.isfinite(observed).all() and np.all(observed[:, :12] > 0) and np.all(observed[:, 12] >= 0), 'OBSERVED_MBA_VALUES')
+    for offset in (0, 4, 8):
+        q = observed[:, offset:offset + 4]
+        _need(np.all(q[:, 1] >= np.maximum(q[:, 0], q[:, 3]))
+            and np.all(q[:, 2] <= np.minimum(q[:, 0], q[:, 3])), 'QUOTE_OHLC')
+    _need(np.all(observed[:, 4:8] <= observed[:, :4]) and np.all(observed[:, :4] <= observed[:, 8:12]), 'BID_MID_ASK_ORDER')
+    endpoints = _array(p['endpoint_ns'], (n, len(TF)), np.int64, 'QUOTE_ENDPOINTS')
+    duration = np.asarray(p['issue_path_contract']['horizon_minutes'], np.int64) * 60_000_000_000
+    _need(np.array_equal(endpoints, issues[:, None] + duration), 'QUOTE_RELATIVE_HORIZONS')
+    full = _array(p['path_observed'], endpoints.shape, np.bool_, 'QUOTE_PATH_MASK')
+    terminal = _array(p['terminal_observed'], endpoints.shape, np.bool_, 'QUOTE_TERMINAL_MASK')
+    close = bar_start_ns + TICK_NS
+    _need(np.all(close < int(np.datetime64('2026-07-01', 'ns').astype(np.int64))), 'NO_SEALED_QUOTE_BARS')
+    _array(p['source_row'], (n,), np.int64, 'QUERY_SOURCE_ROW_AXIS')
+    _array(p['reference_price'], (n,), np.float64, 'QUERY_REFERENCE_AXIS')
+    at = np.searchsorted(close, issues)
+    _need(np.all(at < len(close)) and np.array_equal(close[at], issues)
+        and np.array_equal(source_rows[at], p['source_row']), 'QUOTE_ISSUE_SOURCE_JOIN')
+    arrays = {k: np.full((n, len(TF), 2), np.nan, np.float64) for k in
+        ['terminal_quote_mark_price', 'mfe_quote_mark_price', 'mae_quote_mark_price', 'pre_mfe_mae_lower_quote_mark_price', 'pre_mfe_mae_upper_quote_mark_price']}
+    arrays['path_quote_observed'] = np.zeros(endpoints.shape, bool); arrays['terminal_quote_observed'] = np.zeros(endpoints.shape, bool)
+    arrays['issue_quote_observed'] = quote_observed[at].copy()
+    arrays['issue_spread_price'] = np.where(quote_observed[at], raw_mba[at, 11] - raw_mba[at, 7], np.nan)
+    for i, issue in enumerate(issues):
+        anchor = int(at[i])
+        if not quote_observed[anchor]: continue
+        _need(raw_mba[anchor, 3] == p['reference_price'][i], 'SAME_NATIVE_MID_REFERENCE')
+        asks, bids = raw_mba[anchor, 11], raw_mba[anchor, 7]
+        for j, endpoint in enumerate(endpoints[i]):
+            stop = np.searchsorted(close, endpoint); exact = stop < len(close) and close[stop] == endpoint
+            if terminal[i, j]:
+                _need(endpoint < fold_upper_ns and exact, 'EXACT_TERMINAL_SOURCE')
+                if quote_observed[stop]:
+                    arrays['terminal_quote_observed'][i, j] = True
+                    arrays['terminal_quote_mark_price'][i, j] = [raw_mba[stop, 7] - asks, bids - raw_mba[stop, 11]]
+            first = int(np.searchsorted(bar_start_ns, issue))
+            last = int(np.searchsorted(close, min(int(endpoint), fold_upper_ns - TICK_NS), side='right'))
+            rows = np.arange(first, max(first, last), dtype=np.int64)
+            if not full[i, j]: continue
+            expected = np.arange(issue, endpoint, TICK_NS, dtype=np.int64)
+            expected = expected[~scheduled_weekly_closure_mask(pd.to_datetime(expected, utc=True))]
+            _need(endpoint < fold_upper_ns and np.array_equal(bar_start_ns[rows], expected) and len(rows) > 0, 'FULL_EXPECTED_QUOTE_PATH')
+            if not quote_observed[rows].all(): continue
+            arrays['path_quote_observed'][i, j] = True
+            for side, direction, offset, reference in [(0, 1, 4, float(asks)), (1, -1, 8, float(bids))]:
+                q = np.ascontiguousarray(raw_mba[rows, offset:offset + 4])
+                fact = issue_path_excursion_bounds(q, reference, direction=direction)
+                arrays['mfe_quote_mark_price'][i, j, side] = fact['mfe_price']
+                adverse = reference - q[:, 2] if direction == 1 else q[:, 1] - reference
+                arrays['mae_quote_mark_price'][i, j, side] = max(0., float(adverse.max()))
+                for key in ['pre_mfe_mae_lower', 'pre_mfe_mae_upper']:
+                    arrays[key + '_quote_mark_price'][i, j, side] = fact[key + '_price']
+    return {'schema_version': 'gx1_native_MBA_quote_path_bounds_v1', 'arrays': arrays,
+        'source_binding': source_binding, 'issue_ns_sha256': metrics.digest(issues),
+        'source_row_axis_sha256': metrics.digest(source_rows), 'raw_mba_sha256': metrics.digest(raw_mba),
+        'quote_observed_sha256': metrics.digest(quote_observed), 'reference': 'actual observed ask/bid close at issue',
+        'units': 'quote price differences, UP/DOWN order', 'all_in_net_or_fills_proven': False,
+        'limits': 'displayed quote OHLC marks; no fill, liquidity, fees, financing or slippage assumption; same-M5 extreme order unknown',
+        **_scopes()}

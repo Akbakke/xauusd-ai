@@ -212,3 +212,12 @@ def test_level_fit_argument_is_explicit_and_no_unknown_query_is_substituted():
     with pytest.raises(ValueError, match='ISSUE_PATH_QUERY'):
         source.gather_issue_path(np.array([ISSUE, ISSUE], np.int64),
                                 fold_upper_ns=CUTOFF, fit_levels=None)
+
+
+
+def test_issue_path_contract_is_stable_through_json_receipts():
+    import json
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    value = issue_path_contract()
+    assert json.loads(json.dumps(value, sort_keys=True)) == value
+    assert all(type(key) is str for key in value['first_hit_codes'])

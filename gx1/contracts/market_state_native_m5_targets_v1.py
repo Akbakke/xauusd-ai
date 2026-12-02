@@ -255,7 +255,7 @@ def issue_path_contract():
         'state_labels_modified': False, 'training_or_trade_authority': False,
     }
     raw = json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
-    return {**value, 'contract_sha256': hashlib.sha256(raw).hexdigest()}
+    return {**json.loads(raw), 'contract_sha256': hashlib.sha256(raw).hexdigest()}
 
 
 def issue_path_excursion_bounds(ohlc, reference_price, *, direction):

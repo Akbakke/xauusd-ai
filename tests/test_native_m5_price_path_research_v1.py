@@ -42,7 +42,7 @@ def test_reference_rejects_changed_bytes_and_symlinks(tmp_path):
 def gate_context(tmp_path, monkeypatch):
     evidence = tmp_path / 'evidence'; evidence.mkdir()
     output = evidence / 'QUALIFICATION_001'
-    plan = {'name': 'QUALIFICATION_001', 'output_root': str(output), 'source_owners': {'synthetic.py': 'c' * 64}}
+    plan = {'name': 'QUALIFICATION_001', 'kind': 'qualification', 'stage': r.STAGE, 'output_root': str(output), 'source_owners': {'synthetic.py': 'c' * 64}}
     plan_path = evidence / 'QUALIFICATION_001_PLAN.json'
     plan_path.write_text(json.dumps(plan))
     plan_ref = r.ref(plan_path)
@@ -148,7 +148,7 @@ def test_qualification_keeps_each_fold_cutoff(tmp_path, monkeypatch):
 def test_failed_payload_job_publishes_consumed_terminal(tmp_path, monkeypatch):
     from gx1.contracts import gx1_capped_execution_v1 as cap
     monkeypatch.setattr(cap, 'require_capped_cpu_research_producer_execution', lambda: {'scope': 'synthetic'})
-    plan = {'output_root': str(tmp_path / 'output'), 'execution': {'internal_seconds': 900}}
+    plan = {'kind': 'qualification', 'output_root': str(tmp_path / 'output'), 'execution': {'internal_seconds': 900}}
     binding = {'path': str(tmp_path / 'PLAN.json'), 'sha256': 'a' * 64}
     policy = {'path': str(tmp_path / 'POLICY.json'), 'sha256': 'b' * 64}
     monkeypatch.setattr(r, 'inspect', lambda *args, **kwargs: (plan, binding, policy))
@@ -221,3 +221,27 @@ def test_unqualified_or_other_source_generation_blocks_before_payload(gate_conte
     path.write_text(json.dumps(policy))
     with pytest.raises(ValueError, match='SOURCE_QUALIFICATION_SCOPE'):
         r.inspect(binding['path'], binding['sha256'], admitted=False)
+
+
+@pytest.mark.parametrize('parent_complete', [False, True])
+def test_raw_uses_new_gate_and_requires_consumed_physical_parent(gate_context, monkeypatch, parent_complete):
+    import copy
+    plan, old_binding, policy_path, policy, _ = gate_context
+    parent_terminal = {'path': str(policy_path.parent / 'OLD_TERMINAL.json'), 'sha256': 'e' * 64}
+    raw = copy.deepcopy(plan); raw.update(name='RAW_001', kind='raw', stage=r.STAGE + '_raw_001',
+        output_root=str(r.EVIDENCE / 'RAW_001'), parent_qualification_terminal=parent_terminal,
+        parent_qualification_FINAL={'receipt': {'path': '/synthetic/final.json', 'sha256': 'f' * 64}})
+    path = r.EVIDENCE / 'RAW_001_PLAN.json'; path.write_text(json.dumps(raw)); binding = r.ref(path)
+    gate = copy.deepcopy(policy[r.STAGE]); gate['plan'] = binding; policy[raw['stage']] = gate
+    policy[r.STAGE].update(status='CLOSED_CONSUMED_COMPLETE' if parent_complete else 'ADMITTED_ONE_USE',
+        remaining_invocations=0 if parent_complete else 1, claimed_invocations=1, completed_invocations=1,
+        FINAL_backup_verified=parent_complete, terminal=parent_terminal, FINAL_backup=raw['parent_qualification_FINAL'])
+    policy_path.write_text(json.dumps(policy))
+    monkeypatch.setattr(r, 'build_raw_dataset_plan', lambda sequence: raw)
+    if parent_complete:
+        checked, _, _ = r.inspect(binding['path'], binding['sha256'], admitted=False)
+        assert checked['kind'] == 'raw'
+        assert json.loads(policy_path.read_text())[r.STAGE]['plan'] == old_binding
+    else:
+        with pytest.raises(ValueError, match='CLOSED_QUALIFIED_PARENT'):
+            r.inspect(binding['path'], binding['sha256'], admitted=False)

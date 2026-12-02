@@ -447,15 +447,25 @@ def restore_checkpoint(value, *, profile_binding, stats, normalization_sha256, d
 
 
 def fit_model(kind, read_batch, targets, train_rows, *, cutoff_ns, profile_binding,
-              normalization_sha256, device, ending_updates=None, resume=None):
+              normalization_sha256, device, ending_updates=None, resume=None, factory_observer=None):
     """Exactly two fixed passes, or an explicit bounded technical prefix; no IO."""
     rows = np.asarray(train_rows); stats = fit_stats(targets, rows, cutoff_ns=cutoff_ns)
     batches = [rows[i:i+BATCH_ROWS] for i in range(0, len(rows), BATCH_ROWS)]
     maximum = PASSES * len(batches)
     ending = maximum if ending_updates is None else ending_updates
     _need(type(ending) is int and 0 < ending <= maximum, "FINITE_EXACT_UPDATE_BUDGET")
+    _need(factory_observer is None or callable(factory_observer) and resume is None, "FACTORY_OBSERVER_FRESH_ONLY")
     if resume is None:
         model = build_model(kind, profile_binding=profile_binding, stats=stats, normalization_sha256=normalization_sha256, device=device)
+        if factory_observer is not None:
+            def factory_state():
+                return {"model": model.state_dict(), "RNG": _rng(), "stats": model.stats, "view": model.view_contract,
+                        "normalization_sha256": model.normalization_sha256,
+                        "modes": {name: module.training for name, module in model.named_modules()}}
+            before = state_proof(factory_state())
+            factory_observer(model, stats)
+            _need(state_proof(factory_state()) == before and stats == model.stats,
+                  "FACTORY_OBSERVER_NONMUTATION")
         optimizer = _optimizer(model); cursor = 0; curves = []
         curves.append({"updates": 0, "pass": 0, "role": "same_whole_FIT_INITIAL",
                        "metrics": score_predictions(predict_model(model, read_batch, rows), targets, rows, stats)})

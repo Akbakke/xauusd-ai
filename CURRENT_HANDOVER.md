@@ -27,10 +27,29 @@ bevares; kostnad/eksekverbarhet og ukjent intrabarrekkefølge gjettes ikke.
 Nye prisbane-/modell-/evidenskomponenter har bestått186 unike fokuserte
 case med dokumentert gjenbruk etter to fixture-rettelser, ingen fullsuite.
 SOURCE_QUALIFICATION_001.json under den nye evidensroten binder faktisk kilde.
-Ingen genuine nye mål-/modellresultater er målt ennå. Neste steg er én
-eksakt0fit/0NN raw-target-kvalifisering med hver folds egen cutoff gjennom
-eksisterende producer12G/512M-vakt, etter preflight og separat SOURCEbackup.
+QUALIFICATION001 er nå COMPLETE:1536 logiske/1248 unike native issue-spørringer,
+alle8FIT/SCORE-grupper med egne cutoffs,7,853s totalt/6,272s targetberegning.
+0fit/NN/updates, alle kilde-/policy-/inputbookends sanne. SOURCE på separat
+Mac-disk verifisert; originalplan ogterminal er konsumert og skal aldri relanseres.
+Første/sisteB96 er mekanikk-/grensekontroll, ingen populasjonskvalitet.
+D1fullpath har0/192 påFIT-grenseutvalgene, mens eksakte terminaler og skala
+er observert; noenSCORE-grupper har95/192fullpath. Dette krever full
+populasjons-/kalenderstøtte før fit, ingen gjettet gaputfylling eller TF-fjerning.
+Neste steg er full target-/maskemåling og egen preregistrert modellstudie.
 Ingen ny fit er admitted.
+
+Gen2-komponenter for RAW/EVENTS, modellworker og readout er nå kilde-/
+fokuskvalifisert:244 unike scopedcases dekket over to generasjoner, ikke
+ny fullsuite. SOURCE_QUALIFICATION_002 binder214eiere. JSON-rundtur og
+code-map/hashdomene-feil er rettet uten å endre prisalgebra eller kontrakthash.
+Metadata-smoke mot ekte gamle manifests/certs/stats bekrefter354550
+kanoniske TRAIN-issues, SHA c0805f39affb9bd80e679e0b41f69a558ea975d0e479ddeee815c7dd370997ea.
+RAW001 er ennå ikke admitted. Budsjett2713s bygger på måltQwall/row-rate
+pluss eksisterende900s qualification-allowance, ingen ferdigtidsgaranti.
+RAW teller4statistiske nivåfitpopulasjoner,0modell/NN/norm/priorfit.
+Modellkontrollene er kode/test, ennå ikke genuine INITIAL/cold/fits.
+Timingmodell, helepisodeevaluering og past-only-representasjonskontroll
+gjenstår eksplisitt; 40hitlogits og peak-dedup er ingen erstatning.
 
 Følgende beskriver den avsluttede F2–F4-kampanjen:
 Alle forespurte F2–F4-jobber er fullført. Ingen aktiv CURRENT-modelljobb;
