@@ -29605,7 +29605,7 @@
       }
     },
     "twelve_point_research": {
-      "status": "BOUNDED_F1_PILOT_ONLY_NO_AUTOMATIC_CROSS_FOLD_EXPANSION",
+      "status": "ONE_LINEAR_F1_PILOT_COMPLETE_READOUT_ONLY",
       "operator_authorization": {
         "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
         "date": "2026-12-02",
@@ -29937,6 +29937,51 @@
             "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001/RESULT.json",
             "sha256": "1e180f94bee67c5afed20b0977c7d0853099f3a06a53a369c187607608e16131"
           }
+        },
+        "STUDY_F1_LINEAR_LOGISTIC_WARM_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001/TERMINAL.json",
+            "sha256": "4b5a5f306251728024dd5a05a390f690e2112002fadee75dcee286f845c64812"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001/CLAIM.json",
+            "sha256": "e5a5e314031121f492826dd620e3815df1bd912a25d8b8447d0840568475eebf"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001/RESULT.json",
+            "sha256": "0b8c8c1a554bb5dfa1ae848155bb0bb5ff61df65b052b9a8096674f05212ce8b"
+          }
+        },
+        "STUDY_F1_LINEAR_LOGISTIC_COLD_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001/TERMINAL.json",
+            "sha256": "82a79f84199229cb843c80912e7cb1d54ed878276f7548e48dc1a03119f0230a"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001/CLAIM.json",
+            "sha256": "76a2d13800db7931f92654559e9d2bcc11e87f1498778a2195d08c70da1de83b"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001/RESULT.json",
+            "sha256": "f03611e88e447b2b55f7436e03cc39aa9a236930cecf747d141ab25cf48b1f1e"
+          }
+        },
+        "STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/TERMINAL.json",
+            "sha256": "23f08acef18b61fa7b2dae6b4443f6543497fa9257faa7ba5940d2f13dc65582"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/CLAIM.json",
+            "sha256": "c3d68faa8c06c81f322c167fd5f32f83d46d249f5bb0f0d8fb3f09faeb20ad7d"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/RESULT.json",
+            "sha256": "adafda25945081458f852494e113cda9b85234279611f203d252cdfbc5f4823d"
+          }
         }
       },
       "events_probe_plan": {
@@ -30076,7 +30121,7 @@
         "rationale": "Reuse already completed genuine F1 views and whole-FIT zero-update baseline; cheap falsifiable control before more prefix preprocessing or fits.",
         "F2_F3_F4_new_fit_admitted": false,
         "automatic_cross_fold_expansion": false,
-        "next_minimum_step": "One qualified linear pilot with fresh scientific weights after own WARM/COLD. Inspect full FIT learning and later SCORE versus fixed FIT priors before admitting further model or fold work.",
+        "next_minimum_step": "READOUT_ONLY: score frozen F1 linear predictions versus frozen FIT references before any further fit.",
         "primary_large_move_targets": [
           "H1.UP.q90",
           "H1.DOWN.q90"
@@ -30090,7 +30135,810 @@
         "larger_campaign_requires": "Written measured pilot readout: proper losses and ranking/event-capture versus fixed references, unknown/censor support and resource review; no automatic run authority.",
         "all_twelve_items_still_required": true,
         "TEST_used": false,
-        "economic_edge_proven": false
+        "economic_edge_proven": false,
+        "pilot_fitting_complete": true,
+        "further_fit_admitted": false
+      },
+      "pilot": {
+        "fold": "F1",
+        "kind": "linear_logistic",
+        "status": "COMPLETE_FINAL_VERIFIED_AWAITING_FROZEN_READOUT",
+        "scientific_updates": 1472,
+        "scientific_passes": 2,
+        "training_uses": "2021 FIT only",
+        "later_score": "2022 development SCORE",
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/RESULT.json",
+          "sha256": "adafda25945081458f852494e113cda9b85234279611f203d252cdfbc5f4823d"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/TERMINAL.json",
+          "sha256": "23f08acef18b61fa7b2dae6b4443f6543497fa9257faa7ba5940d2f13dc65582"
+        },
+        "FINAL": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_FINAL_RECEIPT.json",
+            "sha256": "98006d2fd64241c4f70a55e8fac6b42c53a7bc456ae4c1294a3e4b697b334e5c"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_FINAL_MANIFEST.json",
+            "sha256": "049ce71c4c2b37fe36cadffbd6da02215ec98cc069025cea96956c89eeb1da05"
+          }
+        },
+        "SCORE_predictions": {
+          "arrays": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/SCORE_PREDICTIONS.npz",
+            "sha256": "8f8690b41bf93e65fc08d9fd17776a2b221fa5539565dd56743b7a6e2c855710"
+          },
+          "metadata": {
+            "event_names": [
+              "hit.M5.UP.q25",
+              "hit.M5.UP.q50",
+              "hit.M5.UP.q75",
+              "hit.M5.UP.q90",
+              "hit.M5.DOWN.q25",
+              "hit.M5.DOWN.q50",
+              "hit.M5.DOWN.q75",
+              "hit.M5.DOWN.q90",
+              "hit.M15.UP.q25",
+              "hit.M15.UP.q50",
+              "hit.M15.UP.q75",
+              "hit.M15.UP.q90",
+              "hit.M15.DOWN.q25",
+              "hit.M15.DOWN.q50",
+              "hit.M15.DOWN.q75",
+              "hit.M15.DOWN.q90",
+              "hit.H1.UP.q25",
+              "hit.H1.UP.q50",
+              "hit.H1.UP.q75",
+              "hit.H1.UP.q90",
+              "hit.H1.DOWN.q25",
+              "hit.H1.DOWN.q50",
+              "hit.H1.DOWN.q75",
+              "hit.H1.DOWN.q90",
+              "hit.H4.UP.q25",
+              "hit.H4.UP.q50",
+              "hit.H4.UP.q75",
+              "hit.H4.UP.q90",
+              "hit.H4.DOWN.q25",
+              "hit.H4.DOWN.q50",
+              "hit.H4.DOWN.q75",
+              "hit.H4.DOWN.q90",
+              "hit.D1.UP.q25",
+              "hit.D1.UP.q50",
+              "hit.D1.UP.q75",
+              "hit.D1.UP.q90",
+              "hit.D1.DOWN.q25",
+              "hit.D1.DOWN.q50",
+              "hit.D1.DOWN.q75",
+              "hit.D1.DOWN.q90"
+            ],
+            "head_status": {
+              "event": [
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 21423,
+                  "FIT_positive": 48888,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.695310833297777,
+                  "name": "hit.M5.UP.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 37719,
+                  "FIT_positive": 32592,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.46354055553185136,
+                  "name": "hit.M5.UP.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 54015,
+                  "FIT_positive": 16296,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.23177027776592568,
+                  "name": "hit.M5.UP.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 63792,
+                  "FIT_positive": 6519,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.09271664462175193,
+                  "name": "hit.M5.UP.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 21340,
+                  "FIT_positive": 48971,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.6964913029255735,
+                  "name": "hit.M5.DOWN.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 37663,
+                  "FIT_positive": 32648,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.4643370169674731,
+                  "name": "hit.M5.DOWN.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 53987,
+                  "FIT_positive": 16324,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.23216850848373655,
+                  "name": "hit.M5.DOWN.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70311,
+                  "FIT_negative": 63781,
+                  "FIT_positive": 6530,
+                  "FIT_unknown": 268,
+                  "empirical_FIT_positive_probability": 0.09287309240374905,
+                  "name": "hit.M5.DOWN.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70064,
+                  "FIT_negative": 19584,
+                  "FIT_positive": 50480,
+                  "FIT_unknown": 515,
+                  "empirical_FIT_positive_probability": 0.7204841287965289,
+                  "name": "hit.M15.UP.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 69941,
+                  "FIT_negative": 36346,
+                  "FIT_positive": 33595,
+                  "FIT_unknown": 638,
+                  "empirical_FIT_positive_probability": 0.48033342388584666,
+                  "name": "hit.M15.UP.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 69882,
+                  "FIT_negative": 53108,
+                  "FIT_positive": 16774,
+                  "FIT_unknown": 697,
+                  "empirical_FIT_positive_probability": 0.24003319882086946,
+                  "name": "hit.M15.UP.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 69872,
+                  "FIT_negative": 63166,
+                  "FIT_positive": 6706,
+                  "FIT_unknown": 707,
+                  "empirical_FIT_positive_probability": 0.0959754980535837,
+                  "name": "hit.M15.UP.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 70054,
+                  "FIT_negative": 19554,
+                  "FIT_positive": 50500,
+                  "FIT_unknown": 525,
+                  "empirical_FIT_positive_probability": 0.7208724698090044,
+                  "name": "hit.M15.DOWN.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 69941,
+                  "FIT_negative": 36326,
+                  "FIT_positive": 33615,
+                  "FIT_unknown": 638,
+                  "empirical_FIT_positive_probability": 0.4806193791910324,
+                  "name": "hit.M15.DOWN.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 69887,
+                  "FIT_negative": 53098,
+                  "FIT_positive": 16789,
+                  "FIT_unknown": 692,
+                  "empirical_FIT_positive_probability": 0.24023065806230057,
+                  "name": "hit.M15.DOWN.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 69874,
+                  "FIT_negative": 63162,
+                  "FIT_positive": 6712,
+                  "FIT_unknown": 705,
+                  "empirical_FIT_positive_probability": 0.09605861980135673,
+                  "name": "hit.M15.DOWN.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 68641,
+                  "FIT_negative": 17982,
+                  "FIT_positive": 50659,
+                  "FIT_unknown": 1938,
+                  "empirical_FIT_positive_probability": 0.7380282921286112,
+                  "name": "hit.H1.UP.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 68086,
+                  "FIT_negative": 34621,
+                  "FIT_positive": 33465,
+                  "FIT_unknown": 2493,
+                  "empirical_FIT_positive_probability": 0.4915107364215845,
+                  "name": "hit.H1.UP.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 67939,
+                  "FIT_negative": 51261,
+                  "FIT_positive": 16678,
+                  "FIT_unknown": 2640,
+                  "empirical_FIT_positive_probability": 0.24548492029614802,
+                  "name": "hit.H1.UP.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 67912,
+                  "FIT_negative": 61245,
+                  "FIT_positive": 6667,
+                  "FIT_unknown": 2667,
+                  "empirical_FIT_positive_probability": 0.09817116268111674,
+                  "name": "hit.H1.UP.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 68764,
+                  "FIT_negative": 17942,
+                  "FIT_positive": 50822,
+                  "FIT_unknown": 1815,
+                  "empirical_FIT_positive_probability": 0.7390785876330638,
+                  "name": "hit.H1.DOWN.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 68130,
+                  "FIT_negative": 34595,
+                  "FIT_positive": 33535,
+                  "FIT_unknown": 2449,
+                  "empirical_FIT_positive_probability": 0.4922207544400411,
+                  "name": "hit.H1.DOWN.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 67972,
+                  "FIT_negative": 51248,
+                  "FIT_positive": 16724,
+                  "FIT_unknown": 2607,
+                  "empirical_FIT_positive_probability": 0.24604248808332843,
+                  "name": "hit.H1.DOWN.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 67935,
+                  "FIT_negative": 61239,
+                  "FIT_positive": 6696,
+                  "FIT_unknown": 2644,
+                  "empirical_FIT_positive_probability": 0.0985648045926253,
+                  "name": "hit.H1.DOWN.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 65685,
+                  "FIT_negative": 15481,
+                  "FIT_positive": 50204,
+                  "FIT_unknown": 4894,
+                  "empirical_FIT_positive_probability": 0.7643145314759838,
+                  "name": "hit.H4.UP.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 61925,
+                  "FIT_negative": 30392,
+                  "FIT_positive": 31533,
+                  "FIT_unknown": 8654,
+                  "empirical_FIT_positive_probability": 0.5092127573677836,
+                  "name": "hit.H4.UP.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 60627,
+                  "FIT_negative": 45303,
+                  "FIT_positive": 15324,
+                  "FIT_unknown": 9952,
+                  "empirical_FIT_positive_probability": 0.25275867187886586,
+                  "name": "hit.H4.UP.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 60374,
+                  "FIT_negative": 54250,
+                  "FIT_positive": 6124,
+                  "FIT_unknown": 10205,
+                  "empirical_FIT_positive_probability": 0.10143439228807102,
+                  "name": "hit.H4.UP.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 65317,
+                  "FIT_negative": 15438,
+                  "FIT_positive": 49879,
+                  "FIT_unknown": 5262,
+                  "empirical_FIT_positive_probability": 0.7636449928808733,
+                  "name": "hit.H4.DOWN.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 61921,
+                  "FIT_negative": 30363,
+                  "FIT_positive": 31558,
+                  "FIT_unknown": 8658,
+                  "empirical_FIT_positive_probability": 0.509649391967184,
+                  "name": "hit.H4.DOWN.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 60743,
+                  "FIT_negative": 45289,
+                  "FIT_positive": 15454,
+                  "FIT_unknown": 9836,
+                  "empirical_FIT_positive_probability": 0.2544161467164941,
+                  "name": "hit.H4.DOWN.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 60432,
+                  "FIT_negative": 54244,
+                  "FIT_positive": 6188,
+                  "FIT_unknown": 10147,
+                  "empirical_FIT_positive_probability": 0.10239608154620068,
+                  "name": "hit.H4.DOWN.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 63567,
+                  "FIT_negative": 3338,
+                  "FIT_positive": 60229,
+                  "FIT_unknown": 7012,
+                  "empirical_FIT_positive_probability": 0.9474884767253449,
+                  "name": "hit.D1.UP.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 49893,
+                  "FIT_negative": 6558,
+                  "FIT_positive": 43335,
+                  "FIT_unknown": 20686,
+                  "empirical_FIT_positive_probability": 0.8685587156514942,
+                  "name": "hit.D1.UP.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 31500,
+                  "FIT_negative": 9781,
+                  "FIT_positive": 21719,
+                  "FIT_unknown": 39079,
+                  "empirical_FIT_positive_probability": 0.6894920634920635,
+                  "name": "hit.D1.UP.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 18685,
+                  "FIT_negative": 11713,
+                  "FIT_positive": 6972,
+                  "FIT_unknown": 51894,
+                  "empirical_FIT_positive_probability": 0.3731335295691731,
+                  "name": "hit.D1.UP.q90",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 64660,
+                  "FIT_negative": 3313,
+                  "FIT_positive": 61347,
+                  "FIT_unknown": 5919,
+                  "empirical_FIT_positive_probability": 0.9487627590473244,
+                  "name": "hit.D1.DOWN.q25",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 53359,
+                  "FIT_negative": 6542,
+                  "FIT_positive": 46817,
+                  "FIT_unknown": 17220,
+                  "empirical_FIT_positive_probability": 0.8773965029329636,
+                  "name": "hit.D1.DOWN.q50",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 30771,
+                  "FIT_negative": 9772,
+                  "FIT_positive": 20999,
+                  "FIT_unknown": 39808,
+                  "empirical_FIT_positive_probability": 0.6824282603750285,
+                  "name": "hit.D1.DOWN.q75",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_known": 20439,
+                  "FIT_negative": 11710,
+                  "FIT_positive": 8729,
+                  "FIT_unknown": 50140,
+                  "empirical_FIT_positive_probability": 0.4270756886344733,
+                  "name": "hit.D1.DOWN.q90",
+                  "status": "SUPPORTED"
+                }
+              ],
+              "regression": [
+                {
+                  "FIT_RMS": 0.7380390138109558,
+                  "FIT_known": 70311,
+                  "FIT_mean": -0.002379605446213257,
+                  "FIT_unknown": 268,
+                  "name": "terminal.M5.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7107176368611059,
+                  "FIT_known": 70311,
+                  "FIT_mean": 0.4944974816535978,
+                  "FIT_unknown": 268,
+                  "name": "mfe.M5.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.04281414872520675,
+                  "FIT_known": 70311,
+                  "FIT_mean": 0.026861403101845427,
+                  "FIT_unknown": 268,
+                  "name": "pre_mfe_mae_lower.M5.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7424838354356494,
+                  "FIT_known": 70311,
+                  "FIT_mean": 0.5107315332648549,
+                  "FIT_unknown": 268,
+                  "name": "pre_mfe_mae_upper.M5.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7426430498064557,
+                  "FIT_known": 70311,
+                  "FIT_mean": 0.5075205386122295,
+                  "FIT_unknown": 268,
+                  "name": "mfe.M5.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.04177808485204348,
+                  "FIT_known": 70311,
+                  "FIT_mean": 0.02573741176115325,
+                  "FIT_unknown": 268,
+                  "name": "pre_mfe_mae_lower.M5.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7105481787859694,
+                  "FIT_known": 70311,
+                  "FIT_mean": 0.49781373693997905,
+                  "FIT_unknown": 268,
+                  "name": "pre_mfe_mae_upper.M5.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7516028180688556,
+                  "FIT_known": 69794,
+                  "FIT_mean": -0.0033646028238989443,
+                  "FIT_unknown": 785,
+                  "name": "terminal.M15.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7256596457653741,
+                  "FIT_known": 69871,
+                  "FIT_mean": 0.49799673854834875,
+                  "FIT_unknown": 708,
+                  "name": "mfe.M15.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.28377118040062216,
+                  "FIT_known": 69871,
+                  "FIT_mean": 0.15622710668667217,
+                  "FIT_unknown": 708,
+                  "name": "pre_mfe_mae_lower.M15.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.4807828190800921,
+                  "FIT_known": 69871,
+                  "FIT_mean": 0.3241169472722282,
+                  "FIT_unknown": 708,
+                  "name": "pre_mfe_mae_upper.M15.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7870284571612651,
+                  "FIT_known": 69871,
+                  "FIT_mean": 0.5191033211384409,
+                  "FIT_unknown": 708,
+                  "name": "mfe.M15.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.26944189452608247,
+                  "FIT_known": 69871,
+                  "FIT_mean": 0.15088748516408326,
+                  "FIT_unknown": 708,
+                  "name": "pre_mfe_mae_lower.M15.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.46111545122891023,
+                  "FIT_known": 69871,
+                  "FIT_mean": 0.31656392990998594,
+                  "FIT_unknown": 708,
+                  "name": "pre_mfe_mae_upper.M15.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7777132971617988,
+                  "FIT_known": 67486,
+                  "FIT_mean": -0.004626669166770657,
+                  "FIT_unknown": 3093,
+                  "name": "terminal.H1.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7424199224876017,
+                  "FIT_known": 67901,
+                  "FIT_mean": 0.5022844948888343,
+                  "FIT_unknown": 2678,
+                  "name": "mfe.H1.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.3226791777100374,
+                  "FIT_known": 67901,
+                  "FIT_mean": 0.1900842172831415,
+                  "FIT_unknown": 2678,
+                  "name": "pre_mfe_mae_lower.H1.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.35970062597959157,
+                  "FIT_known": 67901,
+                  "FIT_mean": 0.23506924038357024,
+                  "FIT_unknown": 2678,
+                  "name": "pre_mfe_mae_upper.H1.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.8345278818043842,
+                  "FIT_known": 67901,
+                  "FIT_mean": 0.5351242755327349,
+                  "FIT_unknown": 2678,
+                  "name": "mfe.H1.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.2890624881256184,
+                  "FIT_known": 67901,
+                  "FIT_mean": 0.1797564343998454,
+                  "FIT_unknown": 2678,
+                  "name": "pre_mfe_mae_lower.H1.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.3377382935767906,
+                  "FIT_known": 67901,
+                  "FIT_mean": 0.22660929676903172,
+                  "FIT_unknown": 2678,
+                  "name": "pre_mfe_mae_upper.H1.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.741867387903809,
+                  "FIT_known": 65429,
+                  "FIT_mean": -0.007781909613533998,
+                  "FIT_unknown": 5150,
+                  "name": "terminal.H4.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.7402113944297397,
+                  "FIT_known": 60215,
+                  "FIT_mean": 0.5225091820045987,
+                  "FIT_unknown": 10364,
+                  "name": "mfe.H4.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.3236599625809883,
+                  "FIT_known": 60215,
+                  "FIT_mean": 0.20657773649081343,
+                  "FIT_unknown": 10364,
+                  "name": "pre_mfe_mae_lower.H4.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.3301543280859188,
+                  "FIT_known": 60215,
+                  "FIT_mean": 0.21957525773813602,
+                  "FIT_unknown": 10364,
+                  "name": "pre_mfe_mae_upper.H4.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.8273686692805919,
+                  "FIT_known": 60215,
+                  "FIT_mean": 0.5673543484068558,
+                  "FIT_unknown": 10364,
+                  "name": "mfe.H4.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.30589903589117,
+                  "FIT_known": 60215,
+                  "FIT_mean": 0.19691428112628942,
+                  "FIT_unknown": 10364,
+                  "name": "pre_mfe_mae_lower.H4.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.32100018027466004,
+                  "FIT_known": 60215,
+                  "FIT_mean": 0.21244265503126677,
+                  "FIT_unknown": 10364,
+                  "name": "pre_mfe_mae_upper.H4.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.6120466087813788,
+                  "FIT_known": 56483,
+                  "FIT_mean": -0.016152668324804473,
+                  "FIT_unknown": 14096,
+                  "name": "terminal.D1.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.4946916046866878,
+                  "FIT_known": 13002,
+                  "FIT_mean": 0.3603224085887498,
+                  "FIT_unknown": 57577,
+                  "name": "mfe.D1.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.20115291017981984,
+                  "FIT_known": 13002,
+                  "FIT_mean": 0.12753825573773642,
+                  "FIT_unknown": 57577,
+                  "name": "pre_mfe_mae_lower.D1.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.20258357947403266,
+                  "FIT_known": 13002,
+                  "FIT_mean": 0.13148717062001136,
+                  "FIT_unknown": 57577,
+                  "name": "pre_mfe_mae_upper.D1.UP.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.6398764875383078,
+                  "FIT_known": 13002,
+                  "FIT_mean": 0.4071724774527106,
+                  "FIT_unknown": 57577,
+                  "name": "mfe.D1.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.23466193759369353,
+                  "FIT_known": 13002,
+                  "FIT_mean": 0.1343333439015253,
+                  "FIT_unknown": 57577,
+                  "name": "pre_mfe_mae_lower.D1.DOWN.ATR",
+                  "status": "SUPPORTED"
+                },
+                {
+                  "FIT_RMS": 0.23637541258003833,
+                  "FIT_known": 13002,
+                  "FIT_mean": 0.1388066024772392,
+                  "FIT_unknown": 57577,
+                  "name": "pre_mfe_mae_upper.D1.DOWN.ATR",
+                  "status": "SUPPORTED"
+                }
+              ]
+            },
+            "identity": {
+              "fit_stats_sha256": "2823f1424127afb70a68dbc78b6b7b41d4fd618d94fd1183f18b6ad8786744c9",
+              "fold_id": "F1",
+              "head_profile_sha256": "2667226dd93c930407ee1ea5441320df76002a6d0b8bf9fd604ef9430a7b954c",
+              "identity_sha256": "f8d9cfcc259f0f778b177029c10f0f837af053e780c0e999b761a23e93b8dce7",
+              "inputs": {
+                "fit_population_certificate": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F1_FIT_CERTIFICATE.json",
+                  "sha256": "b0b4694c3ae66a28ff960a63caf87e6d6ac07a23360d7374594d20742f528ada"
+                },
+                "old_fold_manifest": {
+                  "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_PREFIX_DATA_20261201_001/F1_MANIFEST.json",
+                  "sha256": "cdf3017bbdd44b91914180258639fc1e5b4972f1317a395cf7c49c3d41bcbeb5"
+                },
+                "score_population_certificate": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F1_SCORE_CERTIFICATE.json",
+                  "sha256": "3e09a0bd79f8afa168d243e1d3000ce6c97a4a2665764cf28ce0aac0b8c6d7b2"
+                }
+              },
+              "normalization_sha256": "347bd61360b348585a768c38a7c3409b1d8a1bf805da465e4b84dbf500c5af88",
+              "populations": {
+                "fit": {
+                  "issue_ns_sha256": "0909b6652dfd485090217b87b68f49f999b802fac17ac5362e0602afdbf771c0",
+                  "lower_ns": 1609459200000000000,
+                  "rows": 70579,
+                  "source_rows_sha256": "8e14249ece09d9aca0c2e794d75e9dbeb46ae6595a8371b5dd69453a3c3f9eac",
+                  "upper_ns": 1640995200000000000
+                },
+                "score": {
+                  "issue_ns_sha256": "1eb17c108add9d8a84324462f328c78177865f4d9de09a9eab39ed894bd6eec1",
+                  "lower_ns": 1640995200000000000,
+                  "rows": 70881,
+                  "source_rows_sha256": "b19dc66169da124c1e2697b5989a01148104758983ae30489c09562d2cc07951",
+                  "upper_ns": 1672531200000000000
+                }
+              },
+              "recipe_sha256": "3d25c63215e70761c07d5adab17c69654bfa0e9d8216aca7b7b15e7b9eee2736",
+              "target_contract_sha256": "6a8177f4ae30c25966ebb4b9fb510f27e0a306a0e08196653d820f92e4202b23",
+              "view_contract_sha256": "2774290cd66ae647c44cabdb8ebeb33f8824943a27bf3ba3fa38dd2241cd3e3a"
+            },
+            "regression_names": [
+              "terminal.M5.ATR",
+              "mfe.M5.UP.ATR",
+              "pre_mfe_mae_lower.M5.UP.ATR",
+              "pre_mfe_mae_upper.M5.UP.ATR",
+              "mfe.M5.DOWN.ATR",
+              "pre_mfe_mae_lower.M5.DOWN.ATR",
+              "pre_mfe_mae_upper.M5.DOWN.ATR",
+              "terminal.M15.ATR",
+              "mfe.M15.UP.ATR",
+              "pre_mfe_mae_lower.M15.UP.ATR",
+              "pre_mfe_mae_upper.M15.UP.ATR",
+              "mfe.M15.DOWN.ATR",
+              "pre_mfe_mae_lower.M15.DOWN.ATR",
+              "pre_mfe_mae_upper.M15.DOWN.ATR",
+              "terminal.H1.ATR",
+              "mfe.H1.UP.ATR",
+              "pre_mfe_mae_lower.H1.UP.ATR",
+              "pre_mfe_mae_upper.H1.UP.ATR",
+              "mfe.H1.DOWN.ATR",
+              "pre_mfe_mae_lower.H1.DOWN.ATR",
+              "pre_mfe_mae_upper.H1.DOWN.ATR",
+              "terminal.H4.ATR",
+              "mfe.H4.UP.ATR",
+              "pre_mfe_mae_lower.H4.UP.ATR",
+              "pre_mfe_mae_upper.H4.UP.ATR",
+              "mfe.H4.DOWN.ATR",
+              "pre_mfe_mae_lower.H4.DOWN.ATR",
+              "pre_mfe_mae_upper.H4.DOWN.ATR",
+              "terminal.D1.ATR",
+              "mfe.D1.UP.ATR",
+              "pre_mfe_mae_lower.D1.UP.ATR",
+              "pre_mfe_mae_upper.D1.UP.ATR",
+              "mfe.D1.DOWN.ATR",
+              "pre_mfe_mae_lower.D1.DOWN.ATR",
+              "pre_mfe_mae_upper.D1.DOWN.ATR"
+            ]
+          }
+        },
+        "source_policy_input_bookends": true
       }
     }
   },
@@ -118182,6 +119030,183 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_INITIAL_001_FINAL_MANIFEST.json",
         "sha256": "9138d5711511348a8f7160d19968fb7f41f3ed95589178da5d9a40ef3cde3e7c"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_study_f1_linear_logistic_warm_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001_PLAN.json",
+      "sha256": "4a8afc38ff663fae73b9c91f5e1793307262f5d6e7cabe888a8d496a8e1a87bc"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_003.json",
+      "sha256": "87552a5ba11a262ca0c741de368312401463a44e6cfef026656363422730f202"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001_SOURCE_RECEIPT.json",
+        "sha256": "2292960f6c8afe0c84e90211173f47694e1201da4ce22b0ed7d925cc0f257cef"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001_SOURCE_MANIFEST.json",
+        "sha256": "be835db6c029a1d078be2f819e3fc309d59b9d3cc20f08716dfd66db758182df"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001/TERMINAL.json",
+      "sha256": "4b5a5f306251728024dd5a05a390f690e2112002fadee75dcee286f845c64812"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001/CLAIM.json",
+      "sha256": "e5a5e314031121f492826dd620e3815df1bd912a25d8b8447d0840568475eebf"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001_ACTUAL_LAUNCH.log",
+      "sha256": "9a3825e09be283579d927b4d7edd58ead3ce4596396d1bf8357b6d4920efafdc"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001/RESULT.json",
+      "sha256": "0b8c8c1a554bb5dfa1ae848155bb0bb5ff61df65b052b9a8096674f05212ce8b"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001_FINAL_RECEIPT.json",
+        "sha256": "6b3509f4db199616b5226e35122eb773b08e218c938d341da994d953dac6acce"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_WARM_001_FINAL_MANIFEST.json",
+        "sha256": "6e7dbfbe10524bcf2ed18209a477473d533777aa426db3463823535dd3316b6b"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_study_f1_linear_logistic_cold_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001_PLAN.json",
+      "sha256": "4548c8510755048c3c6d1bc6a323e1d0c2b2b4ee8253e62a07176d570bd3981c"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_003.json",
+      "sha256": "87552a5ba11a262ca0c741de368312401463a44e6cfef026656363422730f202"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001_SOURCE_RECEIPT.json",
+        "sha256": "b2757475e5f73676396736651a4545fe959f4560f9142e0810021b2510b777d0"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001_SOURCE_MANIFEST.json",
+        "sha256": "bffd25216e23f593b5af7942381ab72ab9b021ffc8a2092d3d20b2e071802d30"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001/TERMINAL.json",
+      "sha256": "82a79f84199229cb843c80912e7cb1d54ed878276f7548e48dc1a03119f0230a"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001/CLAIM.json",
+      "sha256": "76a2d13800db7931f92654559e9d2bcc11e87f1498778a2195d08c70da1de83b"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001_ACTUAL_LAUNCH.log",
+      "sha256": "612fd0e6e4d8bb5edf76979cb808d21dc043d262d7a71e82dc042b9c2ed781e1"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001/RESULT.json",
+      "sha256": "f03611e88e447b2b55f7436e03cc39aa9a236930cecf747d141ab25cf48b1f1e"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001_FINAL_RECEIPT.json",
+        "sha256": "876d89f7791c1f3d75b1fe689825ac932ba14bc8a9063fef409ca95768478184"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_COLD_001_FINAL_MANIFEST.json",
+        "sha256": "930c0efdbe568933c776bacfad8e64e2196660dfb715a5c56a827c03671553d4"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_study_f1_linear_logistic_scientific_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_PLAN.json",
+      "sha256": "1bde96ea05cbedba4c9d01df160b2fb0f45ad7eff8ec60b39b2ecf08db5216ab"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_003.json",
+      "sha256": "87552a5ba11a262ca0c741de368312401463a44e6cfef026656363422730f202"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_SOURCE_RECEIPT.json",
+        "sha256": "752b1c031080125b47544fe635dc64715cf80134527d8e3270a1aadcfeb04a1e"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_SOURCE_MANIFEST.json",
+        "sha256": "bcc86dd301c42c97a71cc6f7b05de41669c4dd0201fa5f584a838baa870b31aa"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/TERMINAL.json",
+      "sha256": "23f08acef18b61fa7b2dae6b4443f6543497fa9257faa7ba5940d2f13dc65582"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/CLAIM.json",
+      "sha256": "c3d68faa8c06c81f322c167fd5f32f83d46d249f5bb0f0d8fb3f09faeb20ad7d"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_ACTUAL_LAUNCH.log",
+      "sha256": "15304d25e8f6f7813555c39fe99b357edb4e2d0d575011324b0ae0133639f849"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/RESULT.json",
+      "sha256": "adafda25945081458f852494e113cda9b85234279611f203d252cdfbc5f4823d"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_FINAL_RECEIPT.json",
+        "sha256": "98006d2fd64241c4f70a55e8fac6b42c53a7bc456ae4c1294a3e4b697b334e5c"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_FINAL_MANIFEST.json",
+        "sha256": "049ce71c4c2b37fe36cadffbd6da02215ec98cc069025cea96956c89eeb1da05"
       }
     },
     "FINAL_backup_verified": true

@@ -17,14 +17,17 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: BOUNDED_F1_PILOT_ONLY_NO_AUTOMATIC_CROSS_FOLD_EXPANSION.
+Status: ONE_LINEAR_F1_PILOT_COMPLETE_READOUT_ONLY.
 
 Brukerbestilling 02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
 Ny presisering fra brukeren: ingen automatisk ny F1–F4-serie er begrunnet.
 Den gamle statekampanjen er ferdig. Ny forskning avgrenses først til én F1-pilot
-på allerede ferdige nye targets og F32-views. Hel-FIT lineær INITIAL er faktisk
-COMPLETE/FINAL med70579rader og0updates; ingen ny vitenskapelig NN-fit er startet.
-Neste minste steg er én lineær kontroll etter egen WARM/COLD. Primært rapporteres
+på allerede ferdige nye targets og F32-views. Hel-FIT lineær INITIAL er
+COMPLETE/FINAL med70579rader og0updates. Deretter bestod egen WARM/COLD med
+bitlikt neste steg fra en separat stoppet prosess. Én liten lineær F1-pilot er nå
+COMPLETE/FINAL: to ferske pass/1472 vitenskapelige updates, FIT2021/SCORE2022.
+Neste minste steg er kun readout av frosne prognoser mot faste FIT-referanser;
+ingen videre fit er admitted før dette er vurdert. Primært rapporteres
 H1-q90 UP/DOWN, sekundært H4/M5 og alle faste akser uten valgt vinner. Flere
 modeller/folds må begrunnes i målt pilotreadout og ressursnytte; ingen automatisk
 utvidelse eller ny F2/F3/F4-fit er admitted. Alle12 punkter består som forskningsmål,
