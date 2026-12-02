@@ -15,6 +15,35 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørbestilling02.12.2026: tolv forskningspunkter
+
+Brukeren bestiller: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene»
+på anbefalingene om issue-relativ prisbane, størrelse/preMAE, multilevel,
+første treff/tid, hendelsesfangst, kausal storhendelsesprognose, separate
+opp/ned-hendelser, matchede modeller, læring/gradienter, alle familier/TF,
+C/O-komplementaritet/stabilitet og representasjon/nye datakilder.
+
+Dette åpner nødvendig ny kode, datakvalifisering og individuelt kvalifiserte
+lokale offline forskningsplaner. Integrator registrerer eksakt engangsadmisjon;
+brukte F1–F4/META-planer gjenåpnes aldri. Ingen brede hyperparametersøk eller
+valg av terskel/modell på senere score følger. Målte negative resultater
+bevares; hvert punkt trenger faktisk bevis eller presis ekstern begrensning.
+
+Issue-relativ prisbane er et separat forskningsmål som bevarer gjeldende
+fem-TF-tilstandsfasit og alle genuine tekniske familier. De fem eksisterende
+TF-varighetene brukes som beregningsdomene, ingen holdetidsregel. Signert MFE,
+konservativ preMFE-MAE, terminal/prisbane-/hendelsesmasker og ukjent
+intrabarrekkefølge skal ha egne sanne betydninger. Direkte middelverdiprognoser
+bruker middelverdikonsistent tap; forskningsprognoser får ingen Entry-Q- eller
+handlingsautoritet. Bid/ask kan kvalifiseres fra allerede bundet native kilde;
+spreadjustert quote-markout er ikke fyllinger eller komplett nettoøkonomi.
+
+GC/MBP-1/ekstern makro vurderes med faktisk as-of/roll/basis/dekning; de blir
+ikke automatisk aktive inputs. Alle åtte familier, M5/M15/H1/H4/D1 og fire
+native D1-felt, M1-forbud, forseglet TEST, én tung jobb, kildefrys og eksisterende
+maskinvare-/ressursvakter består. Entry/Exit/broker/ordre/spending/promotion
+forblir stengt. Faktisk status og bevis eies av NEXT_RUN_POLICY og handover.
+
 ## Operatørpresisering29.11.2026: rene tekniske indikatorer først
 
 Brukeren utsetter GC og ekstern makro til en senere separat vurdering. Aktiv

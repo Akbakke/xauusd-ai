@@ -1356,3 +1356,75 @@ Dette estimerer forventet konservativ kostet banekvalitet, ikke realisert
 PnL eller bevist Edge. Beregningshorisonten er ingen holdetidsregel.
 Dette er et kontraktkrav for senere Entry, ingen v3-implementasjon,
 fit- eller handelsadmisjon i den aktive S/F-fasen.
+
+
+## Issue-relativ native M5-prisbane som separat forskningsmål
+
+Bestillingen02.12 gjelder tolv konkrete forskningspunkter. Den opt-in
+`issue_path_contract()` i `market_state_native_m5_targets_v1` bevarer
+bar-/fully-future-/state-kontraktene og deres eksisterende metoder. Prisbanen
+forankres i native M5-close som er observert ved prognosens utstedelse. Den
+må ikke ommerkes til en fylling eller erstatte lokal markedstilstand.
+
+Beregningsdomenet er de fem eksisterende TF-varighetene M5/M15/H1/H4/D1.
+Disse varighetene er ingen handels-, taps- eller maksimal holdetidsregel.
+Terminal pris krever eksakt framtidig native close. Mellomliggende prisbane
+og terminal har separate masker: en ekte endpoint kan være kjent over et
+gap mens MAE/MFE er ukjent; planlagt ukestenging oppfinner ingen endpoint.
+Bare den eksisterende manifestbundne weekly-closure-eieren kan unnta en
+kildestart fra forventet klokke. Ufullstendige vinduer fylles aldri.
+
+MFE er signert for hver side. Den kan være negativ når hele det observerte
+framtidige vinduet er ugunstig. MAE er ikke-negativ med issue-ankeret som
+kjent null. Første MFE-bar gir et preMFE-MAE-intervall: tidligere barer og
+peak-barens open er nedre bevis, hele peak-barens ugunstige ekstremum er
+konservativ øvre grense. Samme bars ekstremarekkefølge forblir ukjent.
+Verdier rapporteres i pris, bps av issue-referansen og hver tilsvarende TFs
+kausalt lukkede ATR14. Ukjent eller null ATR gir ingen gjettet ATR-enhet.
+
+Hendelsesnivåene q25/q50/q75/q90 er en på forhånd valgt fordelingsbeskrivelse,
+ikke en terskelsøking på senere score. Hver folds positive observerte
+FIT-MFE/ATR-populasjon tilpasser sine egne nivåer per side og horisont.
+Negative/null-MFE-rader beholdes i kontinuerlige mål og som negative
+hendelseseksempler; total/positiv/null/negativ/ukjent støtte rapporteres.
+Null/ugyldige nivåer håndteres eksplisitt uten epsilon. Gather fitter ingen
+statistikk: raw-only krever eksplisitt `fit_levels=None`, mens hendelser
+krever en forseglet level-/FIT-/kilde-/kontraktbinding.
+
+Et observert positivt treff kan bevise forekomst på en ufullstendig bane.
+Det beviser ikke første tid eller rekkefølge før et tidligere ukjent gap.
+Negativt utfall krever hele det modne vinduet. Første treff registreres som
+et M5-tidsintervall; motsatte treff i samme bar får ukjent innbyrdes orden.
+Censorreasons skiller split, gap, tom kilde, manglende endpoint og ATR.
+Framtidige tidsstempler, masker, priser og nivåutfall er aldri modellinputs.
+
+Matchede kontrollmodeller bruker samme eksplisitte view og targetakse.
+`native_m5_price_path_research_v1` i modelleieren beholder alle genuine felt
+og fem TF på fire ekte tidsstigende landmarks per eksisterende vindu.
+Fire kommer fra den gjenbrukte TCN-oppskriftens receptive field. Samtlige
+kontrollmodeller får denne samme informasjonen; historikktapet mot full
+native sekvens er eksplisitt. Signal/context-aliaser må være bitidentiske
+før gjenbruk; sanne kategorier har eierbundne domener. Native egen-prefix
+inputnormalisering kan bare gjenbrukes på eksakt samme FIT-populasjon.
+
+Direkte regresjon bruker masked MSE i positive FIT-faste RMS-enheter;
+normalisering av loss endrer ikke rå prognoseenheter eller betinget
+middelverdi. Binære hendelser bruker proper BCE på egne sanne masker.
+INITIAL og passgrenser måler samme frosne FIT-populasjon. Senere kronologisk
+score rapporteres separat, uten modell-/terskelvalg eller HPO. En kort
+kontroll kan kvalifisere mekanikk og avgrenset læring, aldri full kapasitet
+eller generell mangel på signal. Syntetisk coldproof erstatter ikke neste
+stegs bitbevis fra en egen ekte prosess.
+
+Familie-/TF-konsum, ledetid, unike målbarer, C/O-feiloverlapp og stabilitet
+måles via `native_ta_feature_evidence_v1`. Hook/gradient/perturbasjon viser
+kontakt og følsomhet; prediktiv merverdi krever egen senere måling. Verken
+antall gjentatte D1-issues eller høy ACT-prior er uavhengige kvalitetsbevis.
+
+Mid-path er gross prisforskning. Genuin bid/ask finnes i den bundne native
+råkilden og kan kvalifiseres separat for spreadjustert quote-markout.
+Ukjente fyllinger, øvrige historiske kostnader og nettoøkonomi oppfinnes ikke.
+Disse prognosene har ingen Entry-Q-, Exit-, ordre- eller servingautoritet.
+GC, MBP-1 og ekstern makro trenger separat faktisk as-of/roll/basis/dekning;
+metadata eller gammel kildekobling gir ingen automatisk aktiv integrasjon.
+Alle statuser, gjennomførte jobber og bevis står i policy og handover.

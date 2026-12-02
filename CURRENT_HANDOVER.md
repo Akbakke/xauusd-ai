@@ -17,7 +17,22 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: COMPLETE_F2_F4_AND_FROZEN_META_NO_FURTHER_TRAINING_ADMITTED.
+Status: PREPARING_TWELVE_POINT_NATIVE_M5_PRICE_PATH_RESEARCH.
+
+Ny bestilling02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
+Målet er opprettet. current_work.twelve_point_research eier de tolv punktenes
+status og bevis. Ny opt-in prisbaneforskning og matchede kontroller forberedes;
+ingen ny fit er ennå kvalifisert/admitted. Statefasit og originalkvitteringer
+bevares; kostnad/eksekverbarhet og ukjent intrabarrekkefølge gjettes ikke.
+Nye prisbane-/modell-/evidenskomponenter har bestått186 unike fokuserte
+case med dokumentert gjenbruk etter to fixture-rettelser, ingen fullsuite.
+SOURCE_QUALIFICATION_001.json under den nye evidensroten binder faktisk kilde.
+Ingen genuine nye mål-/modellresultater er målt ennå. Neste steg er én
+eksakt0fit/0NN raw-target-kvalifisering med hver folds egen cutoff gjennom
+eksisterende producer12G/512M-vakt, etter preflight og separat SOURCEbackup.
+Ingen ny fit er admitted.
+
+Følgende beskriver den avsluttede F2–F4-kampanjen:
 Alle forespurte F2–F4-jobber er fullført. Ingen aktiv CURRENT-modelljobb;
 alle seks globale NN-flagg er false. Alle brukte engangsporter er lukket,
 konsumert og har remaining_invocations=0. Ingen ny epoke/refit er admitted.
@@ -136,7 +151,7 @@ Loss har ingen direkte gevinststørrelses-/MAE-/nettooperand.
 En høyere aktivitetsgrense endrer også SIDE/UNKNOWN-populasjonen;
 gammel52% kan ikke uten videre sammenlignes med ny oppgave.
 
-## Neste arbeid — forslag, ingen ny fit/admisjon
+## Tolvpunktsarbeid — nå bestilt, ny fit krever kvalifisert eksakt plan
 
 1. Bruk målt størrelse-/labeldiagnose til én falsifiserbar targetkandidat
    for nyttig nativeM5-prisbane: signert bevegelse, gunstig/ugunstig utslag

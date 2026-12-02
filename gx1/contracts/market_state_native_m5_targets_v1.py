@@ -204,6 +204,123 @@ def require_fully_future_state_contract(value):
           'FULLY_FUTURE_STATE_CONTRACT')
     return fully_future_state_contract()
 
+
+def issue_path_contract():
+    """Opt-in issue-relative native M5 path; existing state contracts are unchanged."""
+    value = {
+        'schema_version': 'gx1_native_m5_issue_path_targets_v1',
+        'native_bar_contract_sha256': contract()['contract_sha256'],
+        'state_contract_sha256_preserved': fully_future_state_contract()['contract_sha256'],
+        'timeframes': list(TIMEFRAMES),
+        'horizon_minutes': [int(MULTI_TF_SHIFT[tf].value // 60_000_000_000) for tf in TIMEFRAMES],
+        'side_order': ['UP', 'DOWN'],
+        'reference': 'observed_last_closed_native_M5_mid_close_available_at_issue_not_an_executable_fill',
+        'future_window': 'native_M5_bars_start_ge_issue_and_close_le_issue_plus_horizon_and_strictly_before_fold_cutoff',
+        'terminal': 'exact_native_M5_close_at_issue_plus_horizon_no_next_or_previous_quote_substitution',
+        'signed_terminal': 'future_close_minus_issue_close',
+        'signed_MFE': 'UP_max_future_high_minus_reference_DOWN_reference_minus_min_future_low_no_zero_clamp',
+        'MAE': 'nonnegative_adverse_excursion_with_issue_anchor_zero',
+        'pre_MFE_MAE_lower': 'all_bars_before_first_MFE_bar_plus_that_bars_open',
+        'pre_MFE_MAE_upper': 'all_bars_before_and_entire_first_MFE_bar_no_intrabar_order_assumed',
+        'scale': 'corresponding_TF_WilderATR14_last_closed_available_le_issue_zero_scale_unknown_for_ATR_units',
+        'units': ['price', 'bps_of_issue_reference', 'issue_causal_TF_ATR14'],
+        'path_observed': 'mature_nonempty_window_and_every_expected_open_M5_bar_observed',
+        'closure_owner': 'gx1.contracts.xau_tape_provenance_v1.scheduled_weekly_closure_mask',
+        'closure_contract': 'oanda_complete_true_scheduled_weekly_closure_excluded_v2',
+        'weekly_closure': 'only_declared_closed_bars_excluded_from_path_grid_wall_horizon_unchanged_terminal_still_exact',
+        'unknown_gaps': 'first_missing_expected_open_bar_censors_first_hit_no_price_filling',
+        'positive_partial_event': 'observed_hit_proves_occurrence_first_time_interval_widens_if_prior_gap',
+        'negative_event': 'no_hit_known_only_on_complete_mature_nonempty_path',
+        'same_bar_opposite_hits': 'both_occurrences_known_order_unknown',
+        'event_level_names': ['q25', 'q50', 'q75', 'q90'],
+        'event_quantiles': [.25, .5, .75, .9],
+        'event_level_fit': 'explicit_earlier_FIT_binding_no_fit_in_gather_positive_monotone_levels_zero_is_explicit_degeneracy',
+        'raw_only': 'fit_levels_None_explicitly_disables_event_projection',
+        'censor_codes': {0: 'complete_or_observed', 1: 'split_right_censor',
+                         2: 'missing_expected_open_bar', 3: 'empty_future_observation',
+                         4: 'exact_terminal_close_missing', 5: 'ATR_unknown_or_zero'},
+        'first_hit_codes': {0: 'hit_in_known_first_M5_bar', 1: 'hit_interval_censored_by_prior_gap',
+                            2: 'complete_no_hit', 3: 'right_censored_at_missing_bar',
+                            4: 'split_right_censor', 5: 'empty_future_observation',
+                            6: 'ATR_unknown_or_zero'},
+        'opposite_hit_order_codes': {-1: 'unknown', 0: 'neither_hit_known', 1: 'UP_before_DOWN',
+                                     2: 'DOWN_before_UP', 3: 'same_M5_bar_order_unknown',
+                                     4: 'UP_only_other_known_no_hit', 5: 'DOWN_only_other_known_no_hit'},
+        'extrema_order_codes': {-1: 'unknown', 0: 'same_M5_bar_order_unknown',
+                               1: 'MAE_before_MFE', 2: 'MFE_before_MAE', 3: 'no_adverse_excursion'},
+        'costs': 'not_supplied_gross_mid_price_research_only_no_net_return_or_fill_claim',
+        'native_TEST_read_end_exclusive': '2026-07-01T00:00:00Z',
+        'target_metadata_as_model_input': False,
+        'holding_time_limit': False, 'stop_loss_rule': False,
+        'state_labels_modified': False, 'training_or_trade_authority': False,
+    }
+    raw = json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    return {**value, 'contract_sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def issue_path_excursion_bounds(ohlc, reference_price, *, direction):
+    """Pure price algebra, reusable with a separately qualified quote-side anchor."""
+    _need(isinstance(ohlc, np.ndarray) and ohlc.dtype == np.float64
+          and ohlc.ndim == 2 and ohlc.shape[1] == 4 and len(ohlc) > 0
+          and np.isfinite(ohlc).all() and np.all(ohlc > 0)
+          and np.all(ohlc[:, 1] >= np.maximum(ohlc[:, 0], ohlc[:, 3]))
+          and np.all(ohlc[:, 2] <= np.minimum(ohlc[:, 0], ohlc[:, 3]))
+          and type(reference_price) in (int, float) and np.isfinite(reference_price)
+          and reference_price > 0 and type(direction) is int and direction in (-1, 1),
+          'ISSUE_PATH_EXCURSION_ARGUMENTS')
+    if direction == 1:
+        favorable = ohlc[:, 1] - reference_price
+        adverse = reference_price - ohlc[:, 2]
+        adverse_open = reference_price - ohlc[:, 0]
+    else:
+        favorable = reference_price - ohlc[:, 2]
+        adverse = ohlc[:, 1] - reference_price
+        adverse_open = ohlc[:, 0] - reference_price
+    peak = int(np.argmax(favorable))
+    before = max(0., float(adverse[:peak].max())) if peak else 0.
+    lower = max(before, 0., float(adverse_open[peak]))
+    upper = max(before, 0., float(adverse[peak]))
+    worst = int(np.argmax(adverse))
+    order = 3 if float(adverse[worst]) <= 0 else 0 if worst == peak else 1 if worst < peak else 2
+    return {'mfe_price': float(favorable[peak]), 'pre_mfe_mae_lower_price': lower,
+            'pre_mfe_mae_upper_price': upper, 'first_peak_index': peak,
+            'first_worst_adverse_index': worst, 'extrema_order_code': order}
+
+
+def _issue_path_levels(value, *, source_ref, fold_upper_ns):
+    spec = issue_path_contract()
+    keys = {'schema_version', 'target_contract_sha256', 'native_source_ref',
+            'fit_cutoff_ns', 'fit_issue_ns_sha256', 'level_names', 'quantiles',
+            'domain', 'levels_atr', 'levels_sha256', 'source_ref'}
+    _need(type(value) is dict and set(value) == keys
+          and value['schema_version'] == 'gx1_native_m5_issue_path_fit_levels_v1'
+          and value['target_contract_sha256'] == spec['contract_sha256']
+          and value['native_source_ref'] == dict(source_ref)
+          and type(value['fit_cutoff_ns']) is int and 0 < value['fit_cutoff_ns'] <= fold_upper_ns
+          and value['fit_cutoff_ns'] % TICK_NS == 0
+          and value['level_names'] == spec['event_level_names']
+          and value['quantiles'] == spec['event_quantiles']
+          and value['domain'] in ('all_observed_signed_mfe_atr', 'strictly_positive_mfe_atr'),
+          'ISSUE_PATH_FIT_LEVEL_BINDING')
+    for key in ('fit_issue_ns_sha256', 'levels_sha256'):
+        h = value[key]
+        _need(type(h) is str and len(h) == 64 and all(c in '0123456789abcdef' for c in h),
+              'ISSUE_PATH_LEVEL_HASH')
+    binding = value['source_ref']
+    _need(type(binding) is dict and set(binding) == {'path', 'sha256'}
+          and type(binding['path']) is str and Path(binding['path']).is_absolute()
+          and '..' not in Path(binding['path']).parts and Path(binding['path']).suffix == '.json'
+          and type(binding['sha256']) is str and len(binding['sha256']) == 64
+          and all(c in '0123456789abcdef' for c in binding['sha256']), 'ISSUE_PATH_LEVEL_SOURCE_REF')
+    levels = value['levels_atr']
+    _need(isinstance(levels, np.ndarray) and levels.dtype == np.float64
+          and levels.shape == (len(TIMEFRAMES), 2, len(spec['event_level_names']))
+          and np.isfinite(levels).all() and np.all(levels > 0)
+          and np.all(np.diff(levels, axis=-1) >= 0), 'ISSUE_PATH_DEGENERATE_OR_INVALID_LEVELS')
+    _need(hashlib.sha256(np.ascontiguousarray(levels).tobytes()).hexdigest() == value['levels_sha256'],
+          'ISSUE_PATH_LEVEL_VALUES_SHA')
+    return levels
+
 def _owned(array):
     return np.frombuffer(np.ascontiguousarray(array).tobytes(),
                          dtype=array.dtype).reshape(array.shape)
@@ -424,6 +541,213 @@ class NativeM5Targets:
             'activity_known': known, 'activity': active,
             'side_known': side_known, 'side_up': side_known & up_material,
         })
+        return out
+
+
+
+    def gather_issue_path(self, issue_ns, *, fold_upper_ns, fit_levels):
+        """Raw issue-close path, optionally projected to explicitly FIT-bound events.
+
+        No IO, fitted statistics, class selection or price interpolation occurs.
+        A known partial hit and an unknown first-hit time are separate facts.
+        """
+        from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+        spec = issue_path_contract()
+        durations = np.asarray([int(MULTI_TF_SHIFT[tf].value) for tf in TIMEFRAMES], np.int64)
+        sealed = int(np.datetime64('2026-07-01', 'ns').astype(np.int64))
+        _need(isinstance(issue_ns, np.ndarray) and issue_ns.dtype == np.int64
+              and issue_ns.ndim == 1 and len(issue_ns) > 0 and np.all(np.diff(issue_ns) > 0)
+              and type(fold_upper_ns) is int and 0 < fold_upper_ns <= self.cutoff_ns <= sealed
+              and fold_upper_ns % TICK_NS == 0 and np.all(issue_ns < fold_upper_ns)
+              and np.all(issue_ns > 0) and np.all(issue_ns % TICK_NS == 0)
+              and np.all(issue_ns <= np.iinfo(np.int64).max - int(durations.max())),
+              'ISSUE_PATH_QUERY')
+        _need(self.issue_ns.dtype == np.int64 and self.issue_ns.ndim == 1
+              and len(self.issue_ns) > 0 and np.all(np.diff(self.issue_ns) > 0)
+              and self.ohlc.dtype == np.float64 and self.ohlc.shape == (len(self.issue_ns), 4)
+              and self.source_row.dtype == np.int64 and self.source_row.shape == self.issue_ns.shape,
+              'ISSUE_PATH_NATIVE_TAPE')
+        at = np.searchsorted(self.issue_ns, issue_ns)
+        _need(np.all(at < len(self.issue_ns)) and np.array_equal(self.issue_ns[at], issue_ns),
+              'ISSUE_PATH_ISSUE_AXIS')
+        reference = self.ohlc[at, 3].copy()
+        _need(np.isfinite(reference).all() and np.all(reference > 0), 'ISSUE_PATH_REFERENCE')
+        levels = None if fit_levels is None else _issue_path_levels(
+            fit_levels, source_ref=self.source_ref, fold_upper_ns=fold_upper_ns)
+        n, t = len(issue_ns), len(TIMEFRAMES)
+        shape, sided = (n, t), (n, t, 2)
+        end = issue_ns[:, None] + durations[None]
+        out = {'issue_path_contract': spec, 'issue_ns': issue_ns.copy(),
+               'source_row': self.source_row[at].copy(), 'source_ref': dict(self.source_ref),
+               'reference_price': reference, 'reference_available_ns': issue_ns.copy(),
+               'horizon_minutes': np.asarray(spec['horizon_minutes'], np.int64),
+               'endpoint_ns': end, 'events': None, 'event_labels_generated': levels is not None}
+        for key in ('terminal_observed', 'path_observed', 'path_mature', 'scale_known',
+                    'scale_degenerate', 'observed_path_nonempty'):
+            out[key] = np.zeros(shape, np.bool_)
+        out['cost_observed'] = np.zeros(sided, np.bool_)
+        for key in ('terminal_censor_reason', 'path_censor_reason'):
+            out[key] = np.full(shape, 3, np.int8)
+        for key in ('expected_open_bars', 'observed_bars', 'missing_open_bars'):
+            out[key] = np.zeros(shape, np.int64)
+        for key in ('first_missing_open_ns', 'prefix_observed_until_ns', 'atr_asof_available_ns'):
+            out[key] = np.full(shape, -1, np.int64)
+        for key in ('atr_asof', 'terminal_move_price', 'terminal_move_bps', 'terminal_move_atr'):
+            out[key] = np.full(shape, np.nan, np.float64)
+        for key in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+            for unit in ('price', 'bps', 'atr'):
+                out[key + '_' + unit] = np.full(sided, np.nan, np.float64)
+        out['observed_mfe_lower_bound_price'] = np.full(sided, np.nan, np.float64)
+        for key in ('peak_bar_start_ns', 'peak_available_ns', 'peak_source_row'):
+            out[key] = np.full(sided, -1, np.int64)
+        out['extrema_order_code'] = np.full(sided, -1, np.int8)
+        for j, tf in enumerate(TIMEFRAMES):
+            bars = self.bars_by_timeframe[tf]
+            closed = np.searchsorted(bars.available_ns, issue_ns, side='right') - 1
+            known = closed >= 0
+            if known.any():
+                prefix = bars.ohlc[:int(closed[known].max()) + 1]
+                frame = pd.DataFrame(prefix, columns=('open', 'high', 'low', 'close'), copy=False)
+                atr = wilder_atr(frame['high'], frame['low'], frame['close'],
+                                 EMA50_200_ATR_PERIOD).to_numpy(np.float64)
+                out['atr_asof'][known, j] = atr[closed[known]]
+                out['atr_asof_available_ns'][known, j] = bars.available_ns[closed[known]]
+        scale = out['atr_asof']
+        out['scale_known'] = np.isfinite(scale) & (scale > 0)
+        out['scale_degenerate'] = np.isfinite(scale) & (scale == 0)
+        # Construct the declared expected clock once, not once per issue/window.
+        grid_end = min(int(end.max()), fold_upper_ns - TICK_NS)
+        grid = np.arange(int(issue_ns[0]), max(int(issue_ns[0]), grid_end), TICK_NS, dtype=np.int64)
+        if len(grid):
+            expected = grid[~scheduled_weekly_closure_mask(pd.to_datetime(grid, utc=True))]
+        else:
+            expected = grid
+        source_starts = self.issue_ns - TICK_NS
+        found = np.searchsorted(source_starts, expected)
+        exists = found < len(source_starts)
+        if exists.any():
+            loc = np.flatnonzero(exists)
+            exists[loc] &= source_starts[found[loc]] == expected[loc]
+        missing = expected[~exists]
+        events = None
+        if levels is not None:
+            event_shape = (n, t, 2, levels.shape[-1])
+            events = {'levels_ref': dict(fit_levels['source_ref']),
+                      'fit_cutoff_ns': fit_levels['fit_cutoff_ns'],
+                      'domain': fit_levels['domain'],
+                      'levels_atr': levels.copy(), 'levels_sha256': fit_levels['levels_sha256'],
+                      'fit_issue_ns_sha256': fit_levels['fit_issue_ns_sha256'],
+                      'level_names': list(fit_levels['level_names']),
+                      'quantiles': list(fit_levels['quantiles'])}
+            for key in ('hit', 'hit_known', 'first_hit_bar_known'):
+                events[key] = np.zeros(event_shape, np.bool_)
+            for key in ('first_hit_interval_lower_ns', 'first_hit_interval_upper_ns',
+                        'first_observed_hit_source_row', 'right_censor_ns'):
+                events[key] = np.full(event_shape, -1, np.int64)
+            events['censor_reason'] = np.full(event_shape, 5, np.int8)
+            events['opposite_hit_order_code'] = np.full((n, t, levels.shape[-1]), -1, np.int8)
+            out['events'] = events
+        for i, issue in enumerate(issue_ns):
+            lo = int(np.searchsorted(self.issue_ns, issue, side='right'))
+            p0 = float(reference[i])
+            for j, endpoint in enumerate(end[i]):
+                mature = bool(endpoint < fold_upper_ns)
+                out['path_mature'][i, j] = mature
+                terminal_at = int(np.searchsorted(self.issue_ns, endpoint))
+                terminal = mature and terminal_at < len(self.issue_ns) and self.issue_ns[terminal_at] == endpoint
+                out['terminal_censor_reason'][i, j] = 0 if terminal else 1 if not mature else 4
+                if terminal:
+                    delta = float(self.ohlc[terminal_at, 3]) - p0
+                    _need(np.isfinite(delta), 'ISSUE_PATH_TERMINAL_VALUE')
+                    out['terminal_observed'][i, j] = True
+                    out['terminal_move_price'][i, j] = delta
+                    out['terminal_move_bps'][i, j] = 10000. * delta / p0
+                    if out['scale_known'][i, j]:
+                        out['terminal_move_atr'][i, j] = delta / scale[i, j]
+                observed_until = min(int(endpoint), fold_upper_ns - TICK_NS)
+                hi = int(np.searchsorted(self.issue_ns, observed_until, side='right'))
+                rows = np.arange(lo, max(lo, hi), dtype=np.int64)
+                left, right = np.searchsorted(expected, [issue, observed_until])
+                ml, mr = np.searchsorted(missing, [issue, observed_until])
+                expected_count = int(right - left)
+                missing_count = int(mr - ml)
+                _need(len(rows) == expected_count - missing_count, 'ISSUE_PATH_SOURCE_CLOSURE_OR_CLOCK')
+                gap = int(missing[ml]) if missing_count else -1
+                out['expected_open_bars'][i, j] = expected_count
+                out['observed_bars'][i, j] = len(rows)
+                out['missing_open_bars'][i, j] = missing_count
+                out['first_missing_open_ns'][i, j] = gap
+                out['prefix_observed_until_ns'][i, j] = gap if gap >= 0 else observed_until
+                full = mature and len(rows) > 0 and missing_count == 0
+                out['path_observed'][i, j] = full
+                out['observed_path_nonempty'][i, j] = len(rows) > 0
+                out['path_censor_reason'][i, j] = 0 if full else 1 if not mature else 2 if missing_count else 3
+                if not len(rows):
+                    if events is not None:
+                        events['right_censor_ns'][i, j] = out['prefix_observed_until_ns'][i, j]
+                        events['censor_reason'][i, j] = 4 if not mature else 5
+                    continue
+                prices = self.ohlc[rows]
+                facts = [issue_path_excursion_bounds(prices, p0, direction=direction)
+                         for direction in (1, -1)]
+                for side, fact in enumerate(facts):
+                    out['observed_mfe_lower_bound_price'][i, j, side] = fact['mfe_price']
+                    if full:
+                        for key in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+                            price = fact[key + '_price']
+                            out[key + '_price'][i, j, side] = price
+                            out[key + '_bps'][i, j, side] = 10000. * price / p0
+                            if out['scale_known'][i, j]:
+                                out[key + '_atr'][i, j, side] = price / scale[i, j]
+                        peak = rows[fact['first_peak_index']]
+                        out['peak_bar_start_ns'][i, j, side] = source_starts[peak]
+                        out['peak_available_ns'][i, j, side] = self.issue_ns[peak]
+                        out['peak_source_row'][i, j, side] = self.source_row[peak]
+                        out['extrema_order_code'][i, j, side] = fact['extrema_order_code']
+                if events is None:
+                    continue
+                events['right_censor_ns'][i, j] = out['prefix_observed_until_ns'][i, j]
+                if not out['scale_known'][i, j]:
+                    events['censor_reason'][i, j] = 6
+                    continue
+                for side, favorable in enumerate((prices[:, 1] - p0, p0 - prices[:, 2])):
+                    price_levels = levels[j, side] * scale[i, j]
+                    _need(np.isfinite(price_levels).all() and np.all(price_levels > 0),
+                          'ISSUE_PATH_LEVEL_PRICE_RANGE')
+                    for k, level in enumerate(price_levels):
+                        hits = np.flatnonzero(favorable >= level)
+                        if len(hits):
+                            row = int(rows[int(hits[0])])
+                            before_gap = gap < 0 or gap >= int(source_starts[row])
+                            events['hit'][i, j, side, k] = True
+                            events['hit_known'][i, j, side, k] = True
+                            events['right_censor_ns'][i, j, side, k] = -1
+                            events['first_hit_bar_known'][i, j, side, k] = before_gap
+                            events['first_hit_interval_lower_ns'][i, j, side, k] = int(source_starts[row]) if before_gap else gap
+                            events['first_hit_interval_upper_ns'][i, j, side, k] = int(self.issue_ns[row])
+                            events['first_observed_hit_source_row'][i, j, side, k] = int(self.source_row[row])
+                            events['censor_reason'][i, j, side, k] = 0 if before_gap else 1
+                        elif full:
+                            events['hit_known'][i, j, side, k] = True
+                            events['censor_reason'][i, j, side, k] = 2
+                        else:
+                            events['censor_reason'][i, j, side, k] = 3 if missing_count else 4 if not mature else 5
+                for k in range(levels.shape[-1]):
+                    hit = events['hit'][i, j, :, k]
+                    known = events['hit_known'][i, j, :, k]
+                    first = events['first_hit_bar_known'][i, j, :, k]
+                    code = -1
+                    if known.all():
+                        if not hit.any():
+                            code = 0
+                        elif hit[0] and not hit[1]:
+                            code = 4
+                        elif hit[1] and not hit[0]:
+                            code = 5
+                        elif first.all():
+                            rows_hit = events['first_observed_hit_source_row'][i, j, :, k]
+                            code = 3 if rows_hit[0] == rows_hit[1] else 1 if rows_hit[0] < rows_hit[1] else 2
+                    events['opposite_hit_order_code'][i, j, k] = code
         return out
 
 

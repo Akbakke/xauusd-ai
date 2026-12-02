@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-02T10:12:51.040897+00:00",
+  "observed_utc": "2026-12-02T16:27:52.074401+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "COMPLETE_F2_F4_AND_FROZEN_META_NO_FURTHER_TRAINING_ADMITTED",
+  "status": "PREPARING_TWELVE_POINT_NATIVE_M5_PRICE_PATH_RESEARCH",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "No training or newthreshold/profile admitted. Review fixedOOF move-size/label findings; qualify ONE nativeM5 useful-price-path/large-event target against currentstate semantics and causal simplebaselines before anynewfit. Preserve all5TF/8families, genuine masks,TESTseal, source/initial/cold/guards. CurrentF1-F4/METAplans remainconsumed.",
+  "next_action": "Commit qualified research source; prepare/preflight and separately back up one exact 0fit/0NN native path qualification. Then measure complete path targets, matched models, consumption/stability and bid/ask source under fresh exact plans.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "F2-F4complete26544scientificNNupdates+one35parameterMETA+two0fitF64readouts, mechanical/numericreviewsPASS. Additional0fitrangeauditCOMPLETE: big-M5range-decileSIDEnotqualified. No active job, no nextfit admitted.",
+    "current_activity": "Twelve-point source components and scoped tests qualified; genuine native path qualification is next. No new fit or model job active.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7426,7 +7426,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "No execution blocker remains for the consumed F2-F4/META campaign. Research remains unqualified: current state-target has weak M5 direction on large realized ranges, all-five-TF quality and economic edge are unproven. A useful issue-relative native price-path/large-event target and matched causal baselines must be qualified before any new fit; all training ports remain closed.",
+    "current_blocker": "No execution blocker. Must qualify new target/support/loss/score and exact bounded plans before any new fit. Native source is mid OHLC; executable bid/ask and historical costs are not yet qualified for this research population.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -14897,7 +14897,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "No training or newthreshold/profile admitted. Review fixedOOF move-size/label findings; qualify ONE nativeM5 useful-price-path/large-event target against currentstate semantics and causal simplebaselines before anynewfit. Preserve all5TF/8families, genuine masks,TESTseal, source/initial/cold/guards. CurrentF1-F4/METAplans remainconsumed.",
+    "next_action": "Commit qualified research source; prepare/preflight and separately back up one exact 0fit/0NN native path qualification. Then measure complete path targets, matched models, consumption/stability and bid/ask source under fresh exact plans.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -24593,7 +24593,7 @@
       "sha256": "ab1a21e50ee7f1a403c0c910295ab608aada0775c2a7173618cf8d69599f5a76"
     },
     "current_native_launch_authorized": false,
-    "current_training_scope": "All6NNflagsfalse; allrequestedstagegatesCLOSED_CONSUMED_COMPLETE/remaining0. No newepoch/refit/threshold/modelselection/EntryExit/TEST/broker/spending/promotion. All2021-2025areexposedinternaldevelopment.",
+    "current_training_scope": "All global NN flags remain false during preparation. Prior F1-F4/META plans stay consumed. New offline research only via exact qualified capped one-shot plans; preserve all5TF/8families/4nativeD1, TEST seal, M1 exclusion and existing guards.",
     "latest_reference_TRAIN_fit_diagnosis": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_M5_GC_SIX_QUARTER_SAVED_TRAIN_SCORING_20261023_212/DECISION.json",
       "sha256": "38f0bea856432fcc70d758209959a1cc04516b68f29426a8541b91095fb28948"
@@ -28199,8 +28199,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "COMPLETE_F2_F4_AND_FROZEN_META_NO_FURTHER_TRAINING_ADMITTED",
-    "observed_utc": "2026-12-02T10:12:51.040897+00:00",
+    "status": "PREPARING_TWELVE_POINT_NATIVE_M5_PRICE_PATH_RESEARCH",
+    "observed_utc": "2026-12-02T16:27:52.074401+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -28636,7 +28636,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Campaign002 completed2full epochs and7388 logicaloptimizerupdates; LAST/BESTepoch2 physicallyFINALverified. Prior418actual/256durablepowerstop is historical interruption before these completed epochs.",
-    "current_execution_mode": "oof_complete_all_ports_closed",
+    "current_execution_mode": "twelve_point_research_source_preparation",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -29602,6 +29602,112 @@
         "original_failed_fixture_receipt_preserved": true,
         "NN_source201_unchanged": true,
         "observation_only_no_launch_authority": true
+      }
+    },
+    "twelve_point_research": {
+      "status": "SCOPED_SOURCE_QUALIFIED_GENUINE_TARGET_QUALIFICATION_NEXT",
+      "operator_authorization": {
+        "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
+        "date": "2026-12-02",
+        "scope": "All twelve recommendations in prior reply; new individually qualified offline research plans, no consumed plan reuse"
+      },
+      "evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
+      "integrator": "root",
+      "items": [
+        {
+          "number": 1,
+          "id": "issue_relative_path",
+          "scope": "Issue-relative native M5 path target; preserve state facts",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 2,
+          "id": "size_and_adverse_path",
+          "scope": "Magnitude, favorable excursion and conservative adverse excursion; mean-consistent direct forecast",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 3,
+          "id": "multi_level_distribution",
+          "scope": "FIT-only quartile/upper-decile levels and magnitude distribution",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 4,
+          "id": "first_hit_time",
+          "scope": "Competing first hits, time and true censoring",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 5,
+          "id": "event_capture",
+          "scope": "Event-level capture, lead time, missed and abstained outcomes",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 6,
+          "id": "causal_large_event",
+          "scope": "Forecast large events with issue-available genuine features",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 7,
+          "id": "separate_up_down",
+          "scope": "Separate up/down events with true masks",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 8,
+          "id": "matched_models",
+          "scope": "Matched persistence/trend/linear-logistic/GBDT and sequence/patch controls",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 9,
+          "id": "learning_and_gradients",
+          "scope": "Fixed-population learning curves and task-gradient conflict",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 10,
+          "id": "feature_timeframe_consumption",
+          "scope": "All genuine families and five timeframes: support, target uniqueness, lead time, measured consumption",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 11,
+          "id": "complementarity_stability",
+          "scope": "C/O error overlap, chronological calibration and year/session/volatility stability",
+          "status": "SOURCE_COMPONENTS_SCOPED_TESTED_INTEGRATION_AND_MEASUREMENT_PENDING"
+        },
+        {
+          "number": 12,
+          "id": "representations_and_sources",
+          "scope": "Past-only representation and explicit GC/MBP1/macro feasibility/coverage assessment",
+          "status": "SOURCE_FEASIBILITY_RECORDED_REPRESENTATION_UTILITY_NOT_YET_MEASURED"
+        }
+      ],
+      "new_fit_admitted": false,
+      "state_target_unchanged": true,
+      "TEST_authorized": false,
+      "M1_authorized": false,
+      "GC_or_external_macro_active_inputs": false,
+      "Entry_Exit_broker_orders_spending_promotion_authorized": false,
+      "unobserved_costs_or_extrema_order_imputed": false,
+      "no_model_or_threshold_winner_selected": true,
+      "data_representation_evidence": {
+        "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/NATIVE_TA_DATA_REPRESENTATION_EVIDENCE_001.json",
+        "sha256": "dfc1579b9e0fd12825530f21a9d18822cbc40e0ff87f20c74f02cf5763d51093"
+      },
+      "source_mapping": {
+        "targets": "gx1/contracts/market_state_native_m5_targets_v1.py",
+        "models": "gx1/models/native_m5_price_path_research_v1.py",
+        "feature_pair_evidence": "gx1/audit/native_ta_feature_evidence_v1.py",
+        "orchestrator": "gx1/audit/native_m5_price_path_research_v1.py"
+      },
+      "source_qualification": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_001.json",
+        "sha256": "e89fe4333a420eb09e9dd9395c0d7f6a200f53a97d125e87007498aa7f1bb04c"
       }
     }
   },
@@ -32177,7 +32283,7 @@
     "source_bindings_sha256": "f2295cb9fc6ec02fa3763de367a96af9becee08ee73f89ae8aa04f204d142f83",
     "test_data_used": false
   },
-  "updated_utc": "2026-12-02T10:12:51.040897+00:00",
+  "updated_utc": "2026-12-02T16:27:52.074401+00:00",
   "dynamic_m5_loss_scale_fit_run": {
     "status": "COMPLETE_WHOLE_TRAIN_RMS_ARTIFACT_PUBLISHED_NO_NATIVE_ADMISSION",
     "execution_authorized": false,
