@@ -17,7 +17,7 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: EVENTS_COMPLETE_GENUINE_MATCHED_FEATURE_PROBE_PREPARATION.
+Status: EXTENSION_SOURCE_QUALIFIED_F1_BASELINE_AND_MECHANICS_PREPARATION.
 
 Brukerbestilling 02.12: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene».
 Målet er aktivt. current_work.twelve_point_research er eneste status for denne
@@ -73,11 +73,34 @@ arraySHA. Native IO-vakt installeres før CLI-modelimports. Parentartefakters
 fysiske FINAL-medlemskap kontrolleres. Dette er testet kilde, ikke gjennomført
 modellforskning.
 
-Neste steg: genuin feature-/forwardprobe, full featureview, egen hel-FIT INITIAL,
-separat WARM/COLD og ferske vitenskapelige kontroller. Survival/episoder,
-representasjonsutility, quotes og konsum/stabilitet trenger egne faktiske målinger.
-Ingen modell, nivå, cut eller profil er valgt som vinner. Alle seks globale
-NN-flagg er false; ingen aktiv tung CURRENT-jobb.
+F1 PROBE001 er COMPLETE/forbrukt med fysisk FINAL:384 genuine rader,
+3,285s inputarbeid; lineær/TCN/patch-forward0,030/0,036/0,012s. Peak RSS2,51GB,
+0 modellfit/updates, én egen statistikkpassasje. Dette er ikke hel-FIT INITIAL.
+F1 FEATURES001 er COMPLETE/forbrukt med fysisk FINAL: alle70579 FIT +70881
+SCORE-rader, full F32view/ekte kategorier og arraySHA.1232,553s viewarbeid /
+1260,890s totalt, peak RSS2,987GB,0 nyinputnorm/modellfit/updates.
+20-minutterskontroll: stabil éntrådsdrift, cgrouppeak2,75GB,0 grense/OOMevents.
+Fysisk FINAL1032965524bytes er readback-/F_FULLFSYNC-verifisert. Dette
+mellomlageret skal gjenbrukes; ingen ny gather på hver modellpassasje.
+
+Gen4 er kilde-/fokuskvalifisert: bundle230 eiere, hver ny worker-scopedplan226
+(222 uendrede gamle +nyroot/test +valgtworker/test). Gamle NEW_SOURCES og
+alle222 kilde-SHAer er byteuendret.94 nye cases er dekket:93PASS/1FAIL først.
+Feilen var en faktisk mutable-ref-alias i SURVpreparedidentity; deepcopy før
+forsegling rettet det uten matematikkendring, ogalle6SURVcases bestod etterpå.
+Root/REP inputprojeksjon, separate steptider ogEPfelt/rulebinding ble kontrollert.
+Ekte metadata-smoke forAE/SURV/EPprober bestod med0payload/CLAIM/modeller og
+IO-vakt0; énPath-vs-typedref-feil i første smoke ble rettet ogkvittering bevart.
+SOURCE_QUALIFICATION004 binder440 unike scopedcases med eksplisitt gjenbruk;
+ingen ny fullsuite. Nye kjøreruter er ikke gjennomførte vitenskapelige fits.
+
+Neste steg: F1 egen hel-FIT INITIAL, separat WARM/COLD og ferske vitenskapelige
+kontroller; egne avgrensede AE/SURV/episodeprober. Quotes, GBDT, konsum/stabilitet
+ogsamlede forskningskonklusjoner gjenstår. AEprosessen får kunegneFITinputs,
+ingen framtidige target-/availability-/outcomemask-arrays. Hver ny fit må ha
+fersk kvalifisert plan, fysisk SOURCE og eksakt engangsadmisjon. Ingen modell,
+nivå, cut eller profil er valgt som vinner. Alle seks globale NN-flagg erfalse;
+ingen aktiv tung CURRENT-jobb. Målet med alle12punkter er fortsatt aktivt.
 
 Følgende beskriver den avsluttede F2–F4-kampanjen:
 Alle forespurte F2–F4-jobber er fullført. Ingen aktiv CURRENT-modelljobb;
