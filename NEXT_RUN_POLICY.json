@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "TWELVE_POINT_RAW_COMPLETE_EVENTS_PREPARATION",
+  "status": "FROZEN_QUOTES_DISTRIBUTION_C_O_STABILITY_MEASURED_NO_FURTHER_FIT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Register physical RAW FINAL, qualify EVENTS reuse/probe and censor-aware survival source. Keep observed-case model controls explicitly conditional; then actual feature/INITIAL/cold/scientific and whole-episode/representation work. No model fit admitted.",
+  "next_action": "Fresh read-only native B1 repair for measured Numba cache path blocker; then separate F1 SURV capacity and AE FIT-only withholding probes with zero NN fit. No automatic fold rerun or further scientific fit. Assess actual support/resource evidence before any fit proposal.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -29605,7 +29605,7 @@
       }
     },
     "twelve_point_research": {
-      "status": "PILOT_READOUT_COMPLETE_SIMPLE_VOL_CONTROL_BETTER_NO_FURTHER_FIT",
+      "status": "FROZEN_QUOTES_DISTRIBUTION_C_O_STABILITY_MEASURED_NO_FURTHER_FIT",
       "operator_authorization": {
         "verbatim": "Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene",
         "date": "2026-12-02",
@@ -29618,19 +29618,19 @@
           "number": 1,
           "id": "issue_relative_path",
           "scope": "Issue-relative native M5 path target; preserve state facts",
-          "status": "RAW_AND_EIGHT_OWN_CUTOFF_TARGET_POPULATIONS_MEASURED_MODEL_LEARNING_PENDING"
+          "status": "REAL_ISSUE_RELATIVE_TARGETS_AND_F1_LINEAR_LEARNING_MEASURED_FURTHER_MODEL_CONTROLS_PENDING"
         },
         {
           "number": 2,
           "id": "size_and_adverse_path",
           "scope": "Magnitude, favorable excursion and conservative adverse excursion; mean-consistent direct forecast",
-          "status": "SIGNED_MFE_PREMAE_PROJECTED_BIDASK_QUALIFICATION_PENDING"
+          "status": "REAL_NATIVE_MBA_QUOTE_EXCURSION_BOUNDS_MEASURED_ALL354550_FILLS_ALLIN_COSTS_UNKNOWN"
         },
         {
           "number": 3,
           "id": "multi_level_distribution",
           "scope": "FIT-only quartile/upper-decile levels and magnitude distribution",
-          "status": "FOUR_FROZEN_FIT_LEVEL_SETS_AND_EIGHT_EVENT_POPULATIONS_COMPLETE_MODEL_DISTRIBUTION_PENDING"
+          "status": "FOUR_OWN_FIT_LEVELS_F1_35_40_HEADS_MONOTONICITY_AND_GEOMETRY_CHECKED_CONDITIONAL_NOT_UNCONDITIONAL_CDF"
         },
         {
           "number": 4,
@@ -29642,43 +29642,43 @@
           "number": 5,
           "id": "event_capture",
           "scope": "Event-level capture, lead time, missed and abstained outcomes",
-          "status": "EPISODE_CONTEXT_READOUT_RUNTIME_SOURCE_TESTED_GENUINE_CONTEXT_AND_FORECASTS_PENDING"
+          "status": "FULL_F1_SCORE_CLOSE_EPISODE_CONTEXT_AND_FROZEN_FORECAST_ASSOCIATION_MEASURED_NO_CAPTURE_AT_FIXED_DIAGNOSTIC_P05"
         },
         {
           "number": 6,
           "id": "causal_large_event",
           "scope": "Forecast large events with issue-available genuine features",
-          "status": "GENUINE_TARGETS_READY_CAUSAL_FEATURE_AND_MODEL_PROBE_PENDING"
+          "status": "F1_CAUSAL_PILOT_AND_VOLATILITY_CONTROL_MEASURED_SIMPLE_CONTROL_BETTER_DIRECTION_UNPROVEN"
         },
         {
           "number": 7,
           "id": "separate_up_down",
           "scope": "Separate up/down events with true masks",
-          "status": "SEPARATE_UP_DOWN_40_EVENT_AND35_REGRESSION_AXES_PROJECTED_ALL_FIVE_TF"
+          "status": "SEPARATE_UP_DOWN_PILOT_AND_ALL_OUTCOME_COUNTS_MEASURED_FIRST_HIT_SIDE_MODEL_UNMEASURED"
         },
         {
           "number": 8,
           "id": "matched_models",
           "scope": "Matched persistence/trend/linear-logistic/GBDT and sequence/patch controls",
-          "status": "F1_GENUINE_PROBE_AND_FULL_QUALIFIED_VIEWS_COMPLETE_INITIAL_COLD_FITS_PENDING"
+          "status": "ONE_F1_LINEAR_PILOT_COMPLETE_NO_AUTOMATIC_F1_F4_EXPANSION_OTHER_MATCHED_CONTROLS_UNMEASURED"
         },
         {
           "number": 9,
           "id": "learning_and_gradients",
           "scope": "Fixed-population learning curves and task-gradient conflict",
-          "status": "FIXED_POPULATION_CURVES_AND_GRADIENT_MECHANICS_TESTED_GENUINE_MEASUREMENT_PENDING"
+          "status": "F1_LINEAR_SAME_POPULATION_CURVES_AND_HEAD_BLOCK_GRADIENT_PANELS_MEASURED_SHARED_ENCODER_CONFLICT_UNMEASURED"
         },
         {
           "number": 10,
           "id": "feature_timeframe_consumption",
           "scope": "All genuine families and five timeframes: support, target uniqueness, lead time, measured consumption",
-          "status": "TRUE_MASK_CALENDAR_SUPPORT_MEASURED_DAILY_OANDA_HISTORICAL_AUTHORITY_UNKNOWN_MODEL_CONSUMPTION_PENDING"
+          "status": "CALENDAR_AND_SUPPORT_MEASURED_NATIVE_CONSUMPTION_TWO_PREMODEL_TECHNICAL_FAILURES_MINIMAL_REPAIR_READY"
         },
         {
           "number": 11,
           "id": "complementarity_stability",
           "scope": "C/O error overlap, chronological calibration and year/session/volatility stability",
-          "status": "PAIRED_STRATA_READOUT_TESTED_FIXED_OUTPUT_MEASUREMENT_PENDING"
+          "status": "FROZEN_C_O_CALIBRATED_POOLED_ERRORS_YEAR_MONTH_SESSION_OWN_FIT_VOLATILITY_MEASURED_NO_STABLE_DOMINANCE"
         },
         {
           "number": 12,
@@ -29982,6 +29982,171 @@
             "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/RESULT.json",
             "sha256": "adafda25945081458f852494e113cda9b85234279611f203d252cdfbc5f4823d"
           }
+        },
+        "EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001/TERMINAL.json",
+            "sha256": "9f4d2b6dd8bac7a314f16b7777131edfdee3a844a2c8860c07e8c6369c6a237a"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001/CLAIM.json",
+            "sha256": "22d7e6992970210df782792155412aa76ce37c46ef483e1e8aaa28b29e1b6235"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001/RESULT.json",
+            "sha256": "52c628d4cd05cdee2b223d201ea26424033def9ca6f6b82a8c7bc3cd9aa24ec5"
+          }
+        },
+        "EXT_F1_EPISODE_CONTEXT_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/TERMINAL.json",
+            "sha256": "bdd4a46829d6a772588a6caebf6ec2d3124c539688b7a09fda2f90fcad7cf0f0"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/CLAIM.json",
+            "sha256": "e0d8f056bb9dc6ab93ce85c85e2cf6073e25cb26a148ad6a4902b68678020c12"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/RESULT.json",
+            "sha256": "ff9d9827490694f036c88c2dedea96123a380c20dd6c52b185901bf4a03ed075"
+          }
+        },
+        "EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/TERMINAL.json",
+            "sha256": "862b40fda19bd94dd4310e520b60026607cd55cc308e6fc34f4e52d34012b1d9"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/CLAIM.json",
+            "sha256": "ff012b7db7c6eb9c32985daef35246b044e338160afd3e8f2e2682aa74df65ed"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/RESULT.json",
+            "sha256": "00e7b3ae580efb1fb46c8b39d52fd129a08c00424b6eccc6fa009080ad77af3b"
+          }
+        },
+        "EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/TERMINAL.json",
+            "sha256": "217a6ec6cad903a4a2ca973515dda31867f9400b65670381141be074fe0a3643"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/CLAIM.json",
+            "sha256": "e332310f73729cb047a92e6142962264df641c15ec260855e01e4ed5f316aacd"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/RESULT.json",
+            "sha256": "974bee6c9a721d36f4c7d88f636209705ec0b871294ea3f4f82a13aa1bd38407"
+          }
+        },
+        "FROZEN_PAIR_AUDIT_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/TERMINAL.json",
+            "sha256": "77f02149d6806cfcac6a3951c79f0a58a018ce6854a3eccb386df56721f4d9bd"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/CLAIM.json",
+            "sha256": "4d8aab494238ffb4a8ef6359c4ee29de1e69e7299f36fc8b48ba4f58dda1b637"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/RESULT.json",
+            "sha256": "c45defbd11b21ab2d22f5444a279474bf138a093d914b039282034ed79aa4a82"
+          }
+        },
+        "NATIVE_MBA_QUOTE_PROBE_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/TERMINAL.json",
+            "sha256": "db5415999e66ad9066b25c5b4148a471758e947c546b8278e32820d643b0b5ce"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/CLAIM.json",
+            "sha256": "4b7db4230c92b224cf4448e1610effe26f1aedd171c1f22321f51b57e06c056e"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/RESULT.json",
+            "sha256": "cc6c7d47d410f26c4ae71949bc85ad53a4db2dc9c85b0a4d13204ecd4398ad73"
+          }
+        },
+        "NATIVE_F4_B1_CONSUMPTION_001": {
+          "status": "CLOSED_CONSUMED_FAILED",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/TERMINAL.json",
+            "sha256": "700d95c5cb866563885e9592e5c5513335528a5df30245b418e20b7c7cf8eebc"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/CLAIM.json",
+            "sha256": "8646600b2195d5e2783a7844accf16ea815ba35d6d1b3cac68c09930a5eedab9"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/RESULT.json",
+            "sha256": "85703a725eb8e9a7e0abcd7f82ad0a21bcc09fc1b62b4eff23c28905eec9afb1"
+          }
+        },
+        "NATIVE_MBA_QUOTE_FULL_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/TERMINAL.json",
+            "sha256": "84b8ccefd0f52fe37bc7863261fe1bcbc622c6cb0e9affc7f14094b39c17120e"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/CLAIM.json",
+            "sha256": "14869b6632d59bc89df35ecb427cee0b485d520961f903798f17f4bdc45473c0"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/RESULT.json",
+            "sha256": "1b1dc7e885eed27e3de8cecc93ec4dbe5b8589477534251ecb5152ba6e435e1c"
+          }
+        },
+        "NATIVE_F4_B1_CONSUMPTION_002": {
+          "status": "CLOSED_CONSUMED_FAILED",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/TERMINAL.json",
+            "sha256": "2bd4da2eab9ee97fb4407d73f228b112628a0b96f81fc15d4f0ff99dce6baed7"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/CLAIM.json",
+            "sha256": "4ef9f08cdf9bb6798d3f8b95c1ef1a9656c6e4166b36fada533b53033622a2eb"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/RESULT.json",
+            "sha256": "9fb584a6c99f491cbd96b94fed22bacc1a7b4ca4eadce442898dc4bee9460664"
+          }
+        },
+        "F1_DISTRIBUTION_CONSISTENCY_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/TERMINAL.json",
+            "sha256": "990b159fb8419ad4270502ce1ab093eaebab4ca698c69bbab9766d1ccbe89d04"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/CLAIM.json",
+            "sha256": "21b440f2744e1a7d1f0ced24464f149304f77919feaf8c258bb7c477bb7604e7"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/RESULT.json",
+            "sha256": "dd78e494467f0e545ea008d398ac03b77d103d3d4cfebe3e105f80d7ccc0f7dd"
+          }
+        },
+        "FROZEN_PAIR_AUDIT_002": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/TERMINAL.json",
+            "sha256": "07d600783813f0acbddc3c9aa6f0f9725997b84c41f11c519cf45ddf2b8ca8c2"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/CLAIM.json",
+            "sha256": "ac1457ca38a520a2b3d3f048530043d8b026a616d2f0e61afb1116a347bf000f"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/RESULT.json",
+            "sha256": "a48c2311e3ae6139799f33e0df99471999683f839ef2dd373551380efe1cde70"
+          }
         }
       },
       "events_probe_plan": {
@@ -30111,7 +30276,7 @@
           "normalization_fits": 0
         }
       },
-      "next_action": "Read-only diagnosis: distinguish volatility/activity skill from direction; inspect task learning/gradients and true episode/quote capture. No automatic new model or F2/F3/F4 training.",
+      "next_action": "Fresh read-only native B1 repair for measured Numba cache path blocker; then separate F1 SURV capacity and AE FIT-only withholding probes with zero NN fit. No automatic fold rerun or further scientific fit. Assess actual support/resource evidence before any fit proposal.",
       "execution_scope": {
         "status": "ONE_DEVELOPMENT_PILOT_ONLY_NO_AUTOMATIC_F1_F4_RETRAIN",
         "user_steering": "Men kjører du f1 til f4 en gang til nå? Er det noe vits i da?",
@@ -30121,7 +30286,7 @@
         "rationale": "Reuse already completed genuine F1 views and whole-FIT zero-update baseline; cheap falsifiable control before more prefix preprocessing or fits.",
         "F2_F3_F4_new_fit_admitted": false,
         "automatic_cross_fold_expansion": false,
-        "next_minimum_step": "READOUT_ONLY: score frozen F1 linear predictions versus frozen FIT references before any further fit.",
+        "next_minimum_step": "Fresh read-only native B1 repair for measured Numba cache path blocker; then separate F1 SURV capacity and AE FIT-only withholding probes with zero NN fit. No automatic fold rerun or further scientific fit. Assess actual support/resource evidence before any fit proposal.",
         "primary_large_move_targets": [
           "H1.UP.q90",
           "H1.DOWN.q90"
@@ -30137,7 +30302,11 @@
         "TEST_used": false,
         "economic_edge_proven": false,
         "pilot_fitting_complete": true,
-        "further_fit_admitted": false
+        "further_fit_admitted": false,
+        "zero_NN_fit_F1_probes_authorized": [
+          "survival_tcn probe",
+          "past_autoencoder probe"
+        ]
       },
       "pilot": {
         "fold": "F1",
@@ -31018,6 +31187,359 @@
             }
           }
         }
+      },
+      "learning_gradient_readout": {
+        "report": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_LINEAR_LEARNING_GRADIENT_AUDIT_001.json",
+          "sha256": "834e6bdac5e3c301c02a6170395a896651a0513354b39e28d37bb85f6b0b9837"
+        },
+        "scope": "F1 linear INITIAL/pass1/pass2 same own FIT; tiny proper-score gains; gradient panel only; separate head blocks imply structural zero cross-head dot products",
+        "regression_median_relative_MSE_gain_percent": 0.59909,
+        "event_median_relative_NLL_gain_percent": 0.04364,
+        "equal_head_diagnostic_relative_gain_percent": 0.30848,
+        "panel_regression_gradient_norm_squared_percent_range": [
+          88.53,
+          91.64
+        ],
+        "panel_hypothetical_clip_factor_range": [
+          0.27894,
+          0.31189
+        ],
+        "full_training_clip_frequency_measured": false,
+        "shared_encoder_conflict_measured": false
+      },
+      "whole_episode_readout": {
+        "refs": {
+          "context": {
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_PLAN.json",
+              "sha256": "b142d2613fdd54ed2acdf313ffaa421bdbadefc74ce1ba6590d28c08bc3bf337"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/RESULT.json",
+              "sha256": "ff9d9827490694f036c88c2dedea96123a380c20dd6c52b185901bf4a03ed075"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/TERMINAL.json",
+              "sha256": "bdd4a46829d6a772588a6caebf6ec2d3124c539688b7a09fda2f90fcad7cf0f0"
+            },
+            "FINAL": {
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_FINAL_RECEIPT.json",
+                "sha256": "e778249186eb907f0a557d34b4a06ad18cd529baa5423dd3e0207bbfc8d7bacf"
+              },
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_FINAL_MANIFEST.json",
+                "sha256": "c4aabd482e64f14c45bae6582699065fb209fe09dd951674ea1f8ca44ae35940"
+              }
+            }
+          },
+          "readout": {
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_PLAN.json",
+              "sha256": "5ff66e78f843d77bd847e89db6db3e391cfea45fab0e325a727b442a8c124471"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/RESULT.json",
+              "sha256": "974bee6c9a721d36f4c7d88f636209705ec0b871294ea3f4f82a13aa1bd38407"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/TERMINAL.json",
+              "sha256": "217a6ec6cad903a4a2ca973515dda31867f9400b65670381141be074fe0a3643"
+            },
+            "FINAL": {
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_FINAL_RECEIPT.json",
+                "sha256": "ff8c444e28da5311bf0eed194742fdf5b70b56c643a690ded4cad15c69e06f4c"
+              },
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_FINAL_MANIFEST.json",
+                "sha256": "84e04134774d7828e802bcb5d5abc8f3fa07575f36ca3bee983f3b582a1a4f79"
+              }
+            }
+          }
+        },
+        "summary": {
+          "SCORE_year": 2022,
+          "SCORE_issues": 70881,
+          "complete_legs": 12275,
+          "noncomplete_fragments": 1889,
+          "per_scale_complete": {
+            "D1": 3,
+            "H1": 954,
+            "H4": 100,
+            "M15": 3452,
+            "M5": 7766
+          },
+          "fixed_diagnostic_rule_capture_before_origin": 0,
+          "fixed_diagnostic_rule_capture_at_or_after_origin": 0,
+          "fixed_diagnostic_rule_missed_or_unavailable": 12275,
+          "rule_scope": "p>=0.5 diagnostic only; not a trading threshold, no selected cut; zero capture does not prove patience or reject all ranking signal",
+          "H1_UP_association_AUC_descriptive": 0.7223725754375219,
+          "H1_DOWN_association_AUC_descriptive": 0.7218359146608933,
+          "no_P_episode_reinterpretation": true,
+          "context_seconds": 13.49834825299331,
+          "readout_seconds": 15.693461374001345,
+          "model_fits": 0,
+          "NN_forwards": 0,
+          "trained_timing_model": false,
+          "economic_edge_proven": false
+        }
+      },
+      "native_MBA_quote_bounds": {
+        "refs": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_PLAN.json",
+            "sha256": "c93bd84715986a158988382ba5a50706d5e8edfa7c9c76d90ea5127f44e103be"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/RESULT.json",
+            "sha256": "1b1dc7e885eed27e3de8cecc93ec4dbe5b8589477534251ecb5152ba6e435e1c"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/TERMINAL.json",
+            "sha256": "84b8ccefd0f52fe37bc7863261fe1bcbc622c6cb0e9affc7f14094b39c17120e"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_FINAL_RECEIPT.json",
+              "sha256": "7a46636840152a57cd481a2b1615159318c79b3a2fe244494e3a44a46e34f4da"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_FINAL_MANIFEST.json",
+              "sha256": "a2134a7fc45dd01c44430dfba715460a7a5ff036781c96c07fadc620cb173fab"
+            }
+          }
+        },
+        "summary": {
+          "rows": 354550,
+          "issue_quote_observed": 354550,
+          "path_quote_observed": [
+            353230,
+            351107,
+            341589,
+            303767,
+            67930
+          ],
+          "terminal_quote_observed": [
+            353230,
+            350645,
+            339037,
+            328483,
+            281482
+          ],
+          "timeframes": [
+            "M5",
+            "M15",
+            "H1",
+            "H4",
+            "D1"
+          ],
+          "MID_quote_support_equal": true,
+          "seconds": 1166.7313145009684,
+          "peak_RSS_bytes": 636874752,
+          "all_in_net_or_fills_proven": false,
+          "cost_unknown": [
+            "fees",
+            "financing",
+            "slippage",
+            "latency",
+            "liquidity",
+            "impact",
+            "fill_probability"
+          ],
+          "model_fits": 0,
+          "NN_forwards": 0
+        },
+        "health_check": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_HEALTH_001.json",
+          "sha256": "3d72ebce11db373d9def8817880fb43af32b42731c6661aff36001dc984a5774"
+        },
+        "probe": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_PLAN.json",
+            "sha256": "581b3d89944b9b0edd431188adebb84d1a87fb01a7921477d04c9f4af2ed6206"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/RESULT.json",
+            "sha256": "cc6c7d47d410f26c4ae71949bc85ad53a4db2dc9c85b0a4d13204ecd4398ad73"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/TERMINAL.json",
+            "sha256": "db5415999e66ad9066b25c5b4148a471758e947c546b8278e32820d643b0b5ce"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_FINAL_RECEIPT.json",
+              "sha256": "5fe8f1c3741c40b554c773241bdeac0c2347191a422101afdbc852dee2958a19"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_FINAL_MANIFEST.json",
+              "sha256": "eaf0a73f3cc5e69354b08b30ee70e89172696ece476575828f7070b9fbe8b7c7"
+            }
+          }
+        }
+      },
+      "distribution_consistency": {
+        "refs": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_PLAN.json",
+            "sha256": "ef274bf64cd13515783f3d588086f40bb8caad4b1fe3579a275ebac2e4dd8945"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/RESULT.json",
+            "sha256": "dd78e494467f0e545ea008d398ac03b77d103d3d4cfebe3e105f80d7ccc0f7dd"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/TERMINAL.json",
+            "sha256": "990b159fb8419ad4270502ce1ab093eaebab4ca698c69bbab9766d1ccbe89d04"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_FINAL_RECEIPT.json",
+              "sha256": "e42e1ba3275465b539549e1ad4d4bd8b996710802cd920b84b7087690ca926c8"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_FINAL_MANIFEST.json",
+              "sha256": "1cdcac84f4a9307a8e85854898392c50e925959d3bc635f050b79bcaf8b9b77d"
+            }
+          }
+        },
+        "rows": 70881,
+        "truth_invariant_violations": 0,
+        "adjacent_q_pairs": 30,
+        "forecast_q_comparisons": 2126430,
+        "forecast_q_violations": 0,
+        "forecast_mean_geometry_violations": 0,
+        "conditional_terminal_envelope_violations": 0,
+        "D1_terminal_envelope_common_truth_rows": 0,
+        "scope": "Different head-specific known-outcome populations; not one qualified unconditional CDF. No clipping/refit/threshold selection."
+      },
+      "frozen_pair_stability": {
+        "refs": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_PLAN.json",
+            "sha256": "b2c26100bd6c817ee1d5ef22cc784573289735be61851de92543989e0d084690"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/RESULT.json",
+            "sha256": "c45defbd11b21ab2d22f5444a279474bf138a093d914b039282034ed79aa4a82"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/TERMINAL.json",
+            "sha256": "77f02149d6806cfcac6a3951c79f0a58a018ce6854a3eccb386df56721f4d9bd"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_FINAL_RECEIPT.json",
+              "sha256": "821ac1be07485984d606f0570b6e21524561aadf47aeab29a7efea180107da7c"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_FINAL_MANIFEST.json",
+              "sha256": "0c54f75b5bfd693ca52dafec96b92c09e7c4556b4b9a639b5590c01b1d695f26"
+            }
+          }
+        },
+        "volatility_refs": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_PLAN.json",
+            "sha256": "1e89cce7b952e44d88d2c9453321155d7c954939a9a69d6f22e22a8bbc57a4f2"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/RESULT.json",
+            "sha256": "a48c2311e3ae6139799f33e0df99471999683f839ef2dd373551380efe1cde70"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/TERMINAL.json",
+            "sha256": "07d600783813f0acbddc3c9aa6f0f9725997b84c41f11c519cf45ddf2b8ca8c2"
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_FINAL_RECEIPT.json",
+              "sha256": "a6923f5f430d11fc5ae5e60cb9031423c0433ad37fd97d0249ed5cff93e4dbd3"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_FINAL_MANIFEST.json",
+              "sha256": "38562027497619b29df3b8a447f83fe6eeec2b548525dbbcfbe4dee4bc845a03"
+            }
+          }
+        },
+        "scope": "Old frozen state C/O functions; four original profile arrays reproduced in both 2024/2025, no refit or model/profile/threshold selection. Post-outcome descriptive ownFIT ATR14 M5/H1 quartiles; original masks and own prefix priors unchanged.",
+        "M5_SIDE_raw_O_vs_C_volatility_bins_better_NLL_and_Brier": {
+          "2024_M5_ATR_bins": 0,
+          "2024_H1_ATR_bins": 0,
+          "2025_M5_ATR_bins": 2,
+          "2025_H1_ATR_bins": 3,
+          "bins_per_axis": 4
+        },
+        "stable_profile_dominance_proven": false,
+        "economic_edge_proven": false
+      },
+      "native_consumption": {
+        "status": "TWO_TECHNICAL_PREMODEL_FAILURES_PRESERVED_MINIMAL_CACHE_REPAIR_READY",
+        "failed_jobs": [
+          {
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_PLAN.json",
+              "sha256": "f2a107d434ffde970ee98e68fce334455140b3b4943996ec586c3a7c86bc739d"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/RESULT.json",
+              "sha256": "85703a725eb8e9a7e0abcd7f82ad0a21bcc09fc1b62b4eff23c28905eec9afb1"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/TERMINAL.json",
+              "sha256": "700d95c5cb866563885e9592e5c5513335528a5df30245b418e20b7c7cf8eebc"
+            },
+            "FINAL_backup": {
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_FINAL_RECEIPT.json",
+                "sha256": "b5a8f7a0e244134449e458444095fe97524ad13852a5b004370305abf97fe362"
+              },
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_FINAL_MANIFEST.json",
+                "sha256": "16c07fe353d4231ec8a711a0da8b2813407781a6a123266c6ff4e9da45c4c526"
+              }
+            }
+          },
+          {
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_PLAN.json",
+              "sha256": "135aa6c56fd09ddfae8ba6b6a76c8010bacba7a66129d7173d80d7bfc2392e56"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/RESULT.json",
+              "sha256": "9fb584a6c99f491cbd96b94fed22bacc1a7b4ca4eadce442898dc4bee9460664"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/TERMINAL.json",
+              "sha256": "2bd4da2eab9ee97fb4407d73f228b112628a0b96f81fc15d4f0ff99dce6baed7"
+            },
+            "FINAL_backup": {
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_FINAL_RECEIPT.json",
+                "sha256": "34951dfd587b2981826bc004d2ab21dd5cfd697132e5c9c293245fbc386a7172"
+              },
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_FINAL_MANIFEST.json",
+                "sha256": "763b2badea7574d3ac465bd614678446587f06cd454015c9f790a6cc1d3eb160"
+              }
+            }
+          }
+        ],
+        "model_forwards": 0,
+        "fits": 0,
+        "first_failure": "Installed venv code misclassified as GX1 source. V004 separates read-only installed code/metadata; data and writes remain guarded.",
+        "second_failure": "Numba cache enable probes writability under GX1 __pycache__; no readonly directory exception granted.",
+        "repair_script": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_AUDIT_001_V005.py",
+          "sha256": "94cc3f2e34ca4d0997763c2bb9480a6227b79d9e66fb0f63287eacfe2da3b21f"
+        },
+        "repair_descriptor": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_AUDIT_001_DESCRIPTOR_V005.json",
+          "sha256": "7dbbc8de6c2670dd92927718238e0f7e80ddbea3fe83bda6cc38baf5f2cfa0c8"
+        },
+        "repair_scope": "Runtime NUMBA_CACHE_DIR points to fresh own output/_numba_cache before library import. Same fixed first F4 SCORE row and original O state; no model/target/source guard changed."
       }
     }
   },
@@ -119286,6 +119808,655 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_FINAL_MANIFEST.json",
         "sha256": "049ce71c4c2b37fe36cadffbd6da02215ec98cc069025cea96956c89eeb1da05"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_episode_probe_context_only_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001_PLAN.json",
+      "sha256": "958efaac39f59654b6d9cd3606c17b3a2b6233ec18f1621d3c0962a6ccd3c2d6"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001_SOURCE_RECEIPT.json",
+        "sha256": "bcebf1e8ab790a817899cb1c501e920378ebb8c2b31e6900857d9b8e3dc07ca7"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001_SOURCE_MANIFEST.json",
+        "sha256": "9a20bb7e291dc8e243888e1ccf06c6014f0549909e742045b26af5af6522e93a"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001/TERMINAL.json",
+      "sha256": "9f4d2b6dd8bac7a314f16b7777131edfdee3a844a2c8860c07e8c6369c6a237a"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001/CLAIM.json",
+      "sha256": "22d7e6992970210df782792155412aa76ce37c46ef483e1e8aaa28b29e1b6235"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001_ACTUAL_LAUNCH.log",
+      "sha256": "fbbff4668c93977f36914ded0a47083a2f2b01517adc7af0a03b8e251f2060a5"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001/RESULT.json",
+      "sha256": "52c628d4cd05cdee2b223d201ea26424033def9ca6f6b82a8c7bc3cd9aa24ec5"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001_FINAL_RECEIPT.json",
+        "sha256": "4a0502c8bd75b91275ff30a496e422880d97436e7fae2d353dc15e9e13093411"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_CONTEXT_ONLY_001_FINAL_MANIFEST.json",
+        "sha256": "e251e259314268f9b46ae069ceb9708e1032285443617506b1459071a1966336"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_episode_context_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_PLAN.json",
+      "sha256": "b142d2613fdd54ed2acdf313ffaa421bdbadefc74ce1ba6590d28c08bc3bf337"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_SOURCE_RECEIPT.json",
+        "sha256": "6a769a9c724295ffd28538142fbd6eab3c34f4842eb96eb16b70bd3fac44b341"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_SOURCE_MANIFEST.json",
+        "sha256": "4d3526a9185d23a49da79d9ca62083a2d7fcc100cbc56b6aa85806ce6d0bae5a"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/TERMINAL.json",
+      "sha256": "bdd4a46829d6a772588a6caebf6ec2d3124c539688b7a09fda2f90fcad7cf0f0"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/CLAIM.json",
+      "sha256": "e0d8f056bb9dc6ab93ce85c85e2cf6073e25cb26a148ad6a4902b68678020c12"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_ACTUAL_LAUNCH.log",
+      "sha256": "4fbb197d586e70a73718c9a8f33d93bf24cf54ff43cd934a62187198e97a7c79"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001/RESULT.json",
+      "sha256": "ff9d9827490694f036c88c2dedea96123a380c20dd6c52b185901bf4a03ed075"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_FINAL_RECEIPT.json",
+        "sha256": "e778249186eb907f0a557d34b4a06ad18cd529baa5423dd3e0207bbfc8d7bacf"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_CONTEXT_001_FINAL_MANIFEST.json",
+        "sha256": "c4aabd482e64f14c45bae6582699065fb209fe09dd951674ea1f8ca44ae35940"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_episode_probe_readout_study_f1_linear_logistic_scientific_001_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_PLAN.json",
+      "sha256": "0e5e551aa1fb7bb146b94da6e945ffb7d9fd6bf5fff3253233e51b7efe8f2340"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_SOURCE_RECEIPT.json",
+        "sha256": "fe4e1c3d5204cd013089b450e49cd1c15868628403b2a09b18ee361b44eb1011"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_SOURCE_MANIFEST.json",
+        "sha256": "f607284e39e7cb68b77c2540c3f12b0d0903a74fe52c624f70d9a958c90cb74a"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/TERMINAL.json",
+      "sha256": "862b40fda19bd94dd4310e520b60026607cd55cc308e6fc34f4e52d34012b1d9"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/CLAIM.json",
+      "sha256": "ff012b7db7c6eb9c32985daef35246b044e338160afd3e8f2e2682aa74df65ed"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_ACTUAL_LAUNCH.log",
+      "sha256": "7ff0d9e3af17324479394a558021c885181e63473b05940bdd0b96d0f6dedac6"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/RESULT.json",
+      "sha256": "00e7b3ae580efb1fb46c8b39d52fd129a08c00424b6eccc6fa009080ad77af3b"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_FINAL_RECEIPT.json",
+        "sha256": "0bd3a59abeebd2018aaab65c2fb26f4c9c02cb78612643b15d31e226c4c8120a"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_PROBE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_FINAL_MANIFEST.json",
+        "sha256": "506a0cda984ab8068f8a2b68f6a2868dd6e643f6e785b3297d0502596d8801f5"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_ext_f1_episode_readout_study_f1_linear_logistic_scientific_001_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_PLAN.json",
+      "sha256": "5ff66e78f843d77bd847e89db6db3e391cfea45fab0e325a727b442a8c124471"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/SOURCE_QUALIFICATION_004.json",
+      "sha256": "778682a48598f505fd26c49860ffa6ed410363ce8405fde7eb6b4c788cef9216"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_SOURCE_RECEIPT.json",
+        "sha256": "0c37ff343e6f4fa05ad88bd255b4fefcf1e0de2b4de77136b712e73a539eb798"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_SOURCE_MANIFEST.json",
+        "sha256": "cceb359591b6ea8a9aecfed0b0c58357fab4f89ec7902e915e5a8a0bfa8e9132"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/TERMINAL.json",
+      "sha256": "217a6ec6cad903a4a2ca973515dda31867f9400b65670381141be074fe0a3643"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/CLAIM.json",
+      "sha256": "e332310f73729cb047a92e6142962264df641c15ec260855e01e4ed5f316aacd"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_ACTUAL_LAUNCH.log",
+      "sha256": "fd13ddbdbeb36c5c3d0818dae9eafaef13dfc617105dcd9a152da6b5901ff9d1"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001/RESULT.json",
+      "sha256": "974bee6c9a721d36f4c7d88f636209705ec0b871294ea3f4f82a13aa1bd38407"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_FINAL_RECEIPT.json",
+        "sha256": "ff8c444e28da5311bf0eed194742fdf5b70b56c643a690ded4cad15c69e06f4c"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EXT_F1_EPISODE_READOUT_STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001_001_FINAL_MANIFEST.json",
+        "sha256": "84e04134774d7828e802bcb5d5abc8f3fa07575f36ca3bee983f3b582a1a4f79"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_frozen_pair_audit_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_PLAN.json",
+      "sha256": "b2c26100bd6c817ee1d5ef22cc784573289735be61851de92543989e0d084690"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_QUALIFICATION.json",
+      "sha256": "78a458112907503fed21695c8014074c2a57fdd71703e31ada12df70ed2bad41"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_SOURCE_RECEIPT.json",
+        "sha256": "51b6b4e5a747a4d9c8bce76505613ac3ac20423b2f8de68b47baf404e22e6d49"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_SOURCE_MANIFEST.json",
+        "sha256": "13c56b4bfa2e5055f20e504f78e455d7aa77401464f89e36390d454352a0c6a6"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/TERMINAL.json",
+      "sha256": "77f02149d6806cfcac6a3951c79f0a58a018ce6854a3eccb386df56721f4d9bd"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/CLAIM.json",
+      "sha256": "4d8aab494238ffb4a8ef6359c4ee29de1e69e7299f36fc8b48ba4f58dda1b637"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_ACTUAL_LAUNCH.log",
+      "sha256": "7c02777f42edd50f34001aa2fb59446f1fb4fda63d01b038ff1c0d318f1bec9b"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001/RESULT.json",
+      "sha256": "c45defbd11b21ab2d22f5444a279474bf138a093d914b039282034ed79aa4a82"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_FINAL_RECEIPT.json",
+        "sha256": "821ac1be07485984d606f0570b6e21524561aadf47aeab29a7efea180107da7c"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_001_FINAL_MANIFEST.json",
+        "sha256": "0c54f75b5bfd693ca52dafec96b92c09e7c4556b4b9a639b5590c01b1d695f26"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_native_mba_quote_probe_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_PLAN.json",
+      "sha256": "581b3d89944b9b0edd431188adebb84d1a87fb01a7921477d04c9f4af2ed6206"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_QUALIFICATION.json",
+      "sha256": "a0e5b290bbfb366d42ddebdeaada64a562695ab5b8ad6ed1307a12570ca93583"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_SOURCE_RECEIPT.json",
+        "sha256": "a214a9cce88f9328a245fac168fc5ada730b61175fc1bacfd988defd2b85e933"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_SOURCE_MANIFEST.json",
+        "sha256": "abc75c1a6377b4b5373801095c9c74aaac8c9595c6a31025293aac39e594f214"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/TERMINAL.json",
+      "sha256": "db5415999e66ad9066b25c5b4148a471758e947c546b8278e32820d643b0b5ce"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/CLAIM.json",
+      "sha256": "4b7db4230c92b224cf4448e1610effe26f1aedd171c1f22321f51b57e06c056e"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_ACTUAL_LAUNCH.log",
+      "sha256": "8a7046eaa8ec98343711b0121aeea4a3afe69bef02099820e2e1d711f6201e42"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001/RESULT.json",
+      "sha256": "cc6c7d47d410f26c4ae71949bc85ad53a4db2dc9c85b0a4d13204ecd4398ad73"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_FINAL_RECEIPT.json",
+        "sha256": "5fe8f1c3741c40b554c773241bdeac0c2347191a422101afdbc852dee2958a19"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_PROBE_001_FINAL_MANIFEST.json",
+        "sha256": "eaf0a73f3cc5e69354b08b30ee70e89172696ece476575828f7070b9fbe8b7c7"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_native_f4_b1_consumption_001": {
+    "status": "CLOSED_CONSUMED_FAILED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_PLAN.json",
+      "sha256": "f2a107d434ffde970ee98e68fce334455140b3b4943996ec586c3a7c86bc739d"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_QUALIFICATION.json",
+      "sha256": "4bb35ce6dc5f79e1dfc4b0087ba028135b3ef7902f5b5a91500ad496cc73f8a2"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 0,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_SOURCE_RECEIPT.json",
+        "sha256": "ef15e97f18c3b57ad9cda1a5bc8e89f8f68a324b3ffa1724694b90ee04384f9a"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_SOURCE_MANIFEST.json",
+        "sha256": "7accd01a58df422fb9da6df3a716996a78405ea43b8d3566b7ddceb474c02d2b"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/TERMINAL.json",
+      "sha256": "700d95c5cb866563885e9592e5c5513335528a5df30245b418e20b7c7cf8eebc"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/CLAIM.json",
+      "sha256": "8646600b2195d5e2783a7844accf16ea815ba35d6d1b3cac68c09930a5eedab9"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_ACTUAL_LAUNCH.log",
+      "sha256": "a59e498114b5b415cc0ce8abcc3abef2969b663f14e1d85341a467a4ef71bebc"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001/RESULT.json",
+      "sha256": "85703a725eb8e9a7e0abcd7f82ad0a21bcc09fc1b62b4eff23c28905eec9afb1"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_FINAL_RECEIPT.json",
+        "sha256": "b5a8f7a0e244134449e458444095fe97524ad13852a5b004370305abf97fe362"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_001_FINAL_MANIFEST.json",
+        "sha256": "16c07fe353d4231ec8a711a0da8b2813407781a6a123266c6ff4e9da45c4c526"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_native_mba_quote_full_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_PLAN.json",
+      "sha256": "c93bd84715986a158988382ba5a50706d5e8edfa7c9c76d90ea5127f44e103be"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_QUALIFICATION.json",
+      "sha256": "a0e5b290bbfb366d42ddebdeaada64a562695ab5b8ad6ed1307a12570ca93583"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_SOURCE_RECEIPT.json",
+        "sha256": "9ee71be560c70fe48600d366fbde4da22692b1f05661cc718675eaf40f94b44d"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_SOURCE_MANIFEST.json",
+        "sha256": "513e607e80f984e855e30253a2d85801903187e714d7b191054d86b9762df44a"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/TERMINAL.json",
+      "sha256": "84b8ccefd0f52fe37bc7863261fe1bcbc622c6cb0e9affc7f14094b39c17120e"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/CLAIM.json",
+      "sha256": "14869b6632d59bc89df35ecb427cee0b485d520961f903798f17f4bdc45473c0"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_ACTUAL_LAUNCH.log",
+      "sha256": "2690133802fda4ed07ee52486227014334675babde94dfa19fd471627fbd1305"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001/RESULT.json",
+      "sha256": "1b1dc7e885eed27e3de8cecc93ec4dbe5b8589477534251ecb5152ba6e435e1c"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_FINAL_RECEIPT.json",
+        "sha256": "7a46636840152a57cd481a2b1615159318c79b3a2fe244494e3a44a46e34f4da"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_MBA_QUOTE_FULL_001_FINAL_MANIFEST.json",
+        "sha256": "a2134a7fc45dd01c44430dfba715460a7a5ff036781c96c07fadc620cb173fab"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_native_f4_b1_consumption_002": {
+    "status": "CLOSED_CONSUMED_FAILED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_PLAN.json",
+      "sha256": "135aa6c56fd09ddfae8ba6b6a76c8010bacba7a66129d7173d80d7bfc2392e56"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_QUALIFICATION.json",
+      "sha256": "3862fd73a4a1310e61220af42b02914d3f82d0acc15d42d184dd2b8bb4be1623"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 0,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_SOURCE_RECEIPT.json",
+        "sha256": "45f9fc4eef3301b994d6d874720ef3536a3b16c3a322ec52491770f0c797d0bd"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_SOURCE_MANIFEST.json",
+        "sha256": "b3dd56693365c82f36ce76c3264af0c916c402b67268d6550a8e129372143842"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/TERMINAL.json",
+      "sha256": "2bd4da2eab9ee97fb4407d73f228b112628a0b96f81fc15d4f0ff99dce6baed7"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/CLAIM.json",
+      "sha256": "4ef9f08cdf9bb6798d3f8b95c1ef1a9656c6e4166b36fada533b53033622a2eb"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_ACTUAL_LAUNCH.log",
+      "sha256": "e7581d611fa3e06aa3b55c9a9c48cb0f9c4158f180c066bba958cbddcf17c9db"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002/RESULT.json",
+      "sha256": "9fb584a6c99f491cbd96b94fed22bacc1a7b4ca4eadce442898dc4bee9460664"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_FINAL_RECEIPT.json",
+        "sha256": "34951dfd587b2981826bc004d2ab21dd5cfd697132e5c9c293245fbc386a7172"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/NATIVE_F4_B1_CONSUMPTION_002_FINAL_MANIFEST.json",
+        "sha256": "763b2badea7574d3ac465bd614678446587f06cd454015c9f790a6cc1d3eb160"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_f1_distribution_consistency_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_PLAN.json",
+      "sha256": "ef274bf64cd13515783f3d588086f40bb8caad4b1fe3579a275ebac2e4dd8945"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_QUALIFICATION.json",
+      "sha256": "8fdbce3f681a6baf47f1cb88de5050939c98a3e24835cbfc80f28eb1000119ef"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_SOURCE_RECEIPT.json",
+        "sha256": "bee9d9753b707ad8c420bb3c5b9c27c7c418b30c1163351ddefcd8151293b878"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_SOURCE_MANIFEST.json",
+        "sha256": "4db81e86b7dcf1b1146385c9ed806036a8118af4f67b7c53a5005f7de289c303"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/TERMINAL.json",
+      "sha256": "990b159fb8419ad4270502ce1ab093eaebab4ca698c69bbab9766d1ccbe89d04"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/CLAIM.json",
+      "sha256": "21b440f2744e1a7d1f0ced24464f149304f77919feaf8c258bb7c477bb7604e7"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_ACTUAL_LAUNCH.log",
+      "sha256": "d137ac370afa698b1021a7087b291bab82dff206a782ebb14ad5d7e2e6cc6595"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001/RESULT.json",
+      "sha256": "dd78e494467f0e545ea008d398ac03b77d103d3d4cfebe3e105f80d7ccc0f7dd"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_FINAL_RECEIPT.json",
+        "sha256": "e42e1ba3275465b539549e1ad4d4bd8b996710802cd920b84b7087690ca926c8"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/F1_DISTRIBUTION_CONSISTENCY_001_FINAL_MANIFEST.json",
+        "sha256": "1cdcac84f4a9307a8e85854898392c50e925959d3bc635f050b79bcaf8b9b77d"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_m5_price_path_research_20261202_001_frozen_pair_audit_002": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_PLAN.json",
+      "sha256": "1e89cce7b952e44d88d2c9453321155d7c954939a9a69d6f22e22a8bbc57a4f2"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_QUALIFICATION.json",
+      "sha256": "dda3e863c0e284ac25da2e84a4b4fa017e8d5dcf2ebcc0eb333ed27d7878e6af"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_SOURCE_RECEIPT.json",
+        "sha256": "ee5a07db51ac14acac58612be1b7b7af97860a52dda82d358142f569a7aaeeae"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_SOURCE_MANIFEST.json",
+        "sha256": "fddbafe57f091de092ba6a3a05a769c63327172f8d46110c1f8bcde3d860b659"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/TERMINAL.json",
+      "sha256": "07d600783813f0acbddc3c9aa6f0f9725997b84c41f11c519cf45ddf2b8ca8c2"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/CLAIM.json",
+      "sha256": "ac1457ca38a520a2b3d3f048530043d8b026a616d2f0e61afb1116a347bf000f"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_ACTUAL_LAUNCH.log",
+      "sha256": "76512425e242ec7dbf2a12c9396a618ba31cac67e8e332c7bfd0d186b24ad516"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002/RESULT.json",
+      "sha256": "a48c2311e3ae6139799f33e0df99471999683f839ef2dd373551380efe1cde70"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_FINAL_RECEIPT.json",
+        "sha256": "a6923f5f430d11fc5ae5e60cb9031423c0433ad37fd97d0249ed5cff93e4dbd3"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/FROZEN_PAIR_AUDIT_002_FINAL_MANIFEST.json",
+        "sha256": "38562027497619b29df3b8a447f83fe6eeec2b548525dbbcfbe4dee4bc845a03"
       }
     },
     "FINAL_backup_verified": true
