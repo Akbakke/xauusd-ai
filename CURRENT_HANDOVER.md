@@ -45,6 +45,9 @@ Ny output-only diagnose001 og korrigert kohort-/vektingsdiagnose002 er COMPLETE,
 konsumert og har fysisk verifiserte SOURCE/FINAL på separat Mac-disk.
 Ingen modellforward, fit, optimizersteg, featuregather eller TEST-lesing.
 Aktuelle eksakte refs står i policyens `latest_readout` og `jobs`.
+Terminalen har ikke eget `source_unchanged`-felt; den eksakt bundne RESULT
+beviser source/policy/input-bookends. Policyens terminalfelt er derfor ukjent
+(`null`), mens `source_bookend_witness` peker til faktisk resultatbevis.
 58 integrasjonstester bestått før001;14 endrede conditional-tester bestått før002.
 Uendrede runner-/episode-/path-kontroller ble gjenbrukt. Syntaks/diff bestått.
 

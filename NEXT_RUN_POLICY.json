@@ -7355,7 +7355,28 @@
     },
     "selected_short_fit_completed": true,
     "monitor_interval_minutes": 30,
-    "source_bookend_witness": "Epoch2 RESULT/TERMINAL all6bookends true; all160 Q3 sourceowners rehashed unchanged at idleaudit. No modelengine/loss/features/recipe change.",
+    "source_bookend_witness": {
+      "role": "EXACT_TERMINAL_BOUND_RESULT_NOT_DIRECT_TERMINAL_FIELD",
+      "terminal": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
+        "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+      },
+      "result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/RESULT.json",
+        "sha256": "3730e5de4264b1f30023e3c775522ee19c8577a941cbd862e9774f81994320e1"
+      },
+      "plan": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
+        "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
+      },
+      "claim": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/CLAIM.json",
+        "sha256": "febde2860fa9ce84c3ac28e74403c6c8fe173172040158fe20abb0df97600e68"
+      },
+      "source_unchanged": true,
+      "policy_unchanged": true,
+      "all_input_bookends": true
+    },
     "source_unchanged_at_result": true,
     "active_stage": null,
     "latest_native_result": {
@@ -7364,13 +7385,13 @@
     },
     "latest_external_process_exit": {
       "exit_code": 0,
-      "native_terminal_present": true,
-      "role": "LATEST_CAMPAIGN002_FULL_EPOCH2_AND_DEVELOPMENT_VAL",
+      "role": "LATEST_DIRECTION_LOW_ADVERSE_ZERO_FIT_READOUT",
       "terminal": {
-        "path": "/home/andre2/GX1_RUNS/NATIVE_V3_M5_TECHNICAL_ONLY_CAMPAIGN_RESUME_20261129_005/TERMINAL.json",
-        "sha256": "528ca37b6973ecec8ac0615fa40cac813b1c0c33e6e24d5edf92edb06dd83a54"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
+        "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
       },
-      "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
+      "native_training_started": false,
+      "observation": "Exactcappedrunexit0,COMPLETEterminal,RESULTsource/policy/inputbookendsTRUE;noNN/model/optimizerwork. Directterminalomits source_unchanged,so source_unchanged_at_terminal is unknown; boundRESULT is explicitwitness."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
     "current_activity": "Zero-fit direction/path diagnosis complete and physically backed up; one fullnative research candidate to qualify, no model plan or active job.",
@@ -7409,7 +7430,7 @@
       "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
     },
     "terminal_exit_code": 0,
-    "source_unchanged_at_terminal": true,
+    "source_unchanged_at_terminal": null,
     "full_benchmark_completed": false,
     "sampler_selection_measured": true,
     "selected_sampler_published": true,
