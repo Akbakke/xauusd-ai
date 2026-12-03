@@ -237,6 +237,8 @@ def inspect(path, sha256, *, admitted):
         return inspect_relative_path_fit_data(path, sha256, admitted=admitted)
     if plan.get('kind') == 'relative_path_fit_diagnostic':
         return inspect_relative_path_fit_diagnostic(path, sha256, admitted=admitted)
+    if plan.get('kind') == 'fit_mtf_target_audit':
+        return inspect_fit_mtf_target_audit(path, sha256, admitted=admitted)
     need(plan.get('schema_version') == SCHEMA + '_plan' and plan.get('kind') == 'probe'
          and plan.get('source_commit') == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH} <= set(plan['source_owners']), 'EXACT_SOURCE_KIND')
@@ -385,12 +387,15 @@ def run(path, sha256, *, preflight=False):
              patch.object(torch.Tensor, 'backward', no_numerical_training), \
              patch.object(torch.autograd, 'grad', no_numerical_training), \
              patch.object(torch.autograd, 'backward', no_numerical_training):
-            if plan.get('kind') in ('relative_path_fit_data', 'relative_path_fit_diagnostic'):
+            if plan.get('kind') in ('relative_path_fit_data', 'relative_path_fit_diagnostic', 'fit_mtf_target_audit'):
                 def no_model(*args, **kwargs):
                     raise RuntimeError('FULL_DIRECTION_RELATIVE_DATA_MODEL_FORBIDDEN')
                 with patch.object(torch.nn.Module, '__init__', no_model):
-                    result = (relative_path_fit_diagnostic(plan, binding, root) if plan['kind'] == 'relative_path_fit_diagnostic'
-                              else relative_path_fit_data(plan, binding, root))
+                    if plan['kind'] == 'fit_mtf_target_audit':
+                        result = fit_mtf_target_audit(plan, binding, root)
+                    else:
+                        result = (relative_path_fit_diagnostic(plan, binding, root) if plan['kind'] == 'relative_path_fit_diagnostic'
+                                  else relative_path_fit_data(plan, binding, root))
             else:
                 result = probe(plan)
         need(base.ref(base.POLICY) == policy_ref
@@ -2735,6 +2740,85 @@ def _relative_scientific_fit_decomposition(plan, binding, root, target, certific
     return base.publish_json(root, 'FIT_ERROR_DECOMPOSITION.json', {'schema_version': SCHEMA + '_whole_batch_reverse_FIT_comparison',
         'decomposition': report, 'reference_decomposition': plan['inputs']['order_reference_decomposition'], 'reverse_minus_reference': comparison,
         'scope': 'same fixed FIT targets/mask/statistics; descriptive order comparison, no forecast correction or causal attribution'})
+
+
+# Original FIT target observability/geometry only; no new targets or model work.
+def build_fit_mtf_target_audit_plan(*, name, source_owners, source_commit=None):
+    need(type(name) is str and re.fullmatch(r'FIT_MTF_TARGET_AUDIT_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'FIT_MTF_AUDIT_NAME')
+    head = base.git('rev-parse', 'HEAD'); need(source_commit is None or source_commit == head, 'FIT_MTF_AUDIT_SOURCE')
+    with metadata_only():
+        policy = json.loads(base.POLICY.read_text()); inputs, parents, documents, _ = _relative_fit_inputs(policy)
+        scope = policy['current_work'][WORK_KEY]['next_FIT_MTF_target_audit']
+        need(scope['inputs'] == {'original_FIT_arrays': inputs['fit_arrays'], 'original_FIT_certificate': inputs['fit_certificate'],
+             'original_model_schema': inputs['source_schema']} and scope['fixed_timeframes'] == ['M5', 'M15', 'H1', 'H4', 'D1']
+             and scope['full_FIT_rows'] == 70579 and scope['source_array_keys'] == list(RELATIVE_SOURCE_KEYS), 'FIT_MTF_AUDIT_EXACT_SCOPE')
+        inputs['coverage'] = documents[parents['events']['result']]['coverage']
+        documents['coverage'] = base.read(inputs['coverage'])
+        parent_metadata_witness(inputs, parents, documents, policy)
+        cert = documents['fit_certificate']; headers = cert['array_headers']
+    limits = dict.fromkeys(('model_constructions', 'NN_forwards', 'optimizer_constructions', 'optimizer_updates', 'backward_calls',
+        'target_statistics_fits', 'normalization_fits', 'provider_packet_gathers', 'raw_feature_materializations', 'SCORE_rows', 'TEST_rows'), 0)
+    limits.update(input_npz_decodes=1, source_arrays_decoded=12, input_rows=70579, timeframes=5, diagnostic_calls=1)
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'fit_mtf_target_audit', 'name': name, 'stage': name.lower(),
+        'source_commit': head, 'source_owners': source_owners, 'inputs': inputs, 'parents': parents,
+        'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'metadata': {'FIT_rows': cert['rows'], 'fit_cutoff_ns': cert['upper_ns'], 'issue_ns_sha256': cert['issue_ns_sha256'],
+            'source_rows_sha256': cert['source_rows_sha256'], 'source_array_keys': list(RELATIVE_SOURCE_KEYS),
+            'source_member_count': len(headers), 'source_decoded_bytes': sum(int(np.prod(headers[k]['shape'])) * np.dtype(headers[k]['dtype']).itemsize for k in RELATIVE_SOURCE_KEYS)},
+        'timeframes': scope['fixed_timeframes'], 'path_summary_quantiles': SCI_QUANTILES,
+        'payload_stat': {'fit_arrays': payload_stat(inputs['fit_arrays'])}, 'execution': dict(EXECUTION), 'max_invocations': 1, 'limits': limits,
+        'training_authorized': False, 'scientific_fit_authorized': False, 'target_statistics_authorized': False,
+        'input_normalization_refit': False, 'SCORE_read_allowed': False, 'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False,
+        'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def inspect_fit_mtf_target_audit(path, sha256, *, admitted):
+    import torch
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'FIT_MTF_AUDIT_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; plan = base.read(binding); root = Path(plan['output_root'])
+    need(plan['schema_version'] == SCHEMA + '_plan' and plan['kind'] == 'fit_mtf_target_audit'
+         and plan['source_commit'] == base.git('rev-parse', 'HEAD')
+         and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_ta_feature_evidence_v1.py', 'tests/test_native_ta_feature_evidence_v1.py'} <= set(plan['source_owners']), 'FIT_MTF_AUDIT_SOURCE_KIND')
+    need(root.is_absolute() and root.resolve() == root and root.name == plan['name']
+         and root.parent == Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') and not root.exists(), 'FIT_MTF_AUDIT_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'} and all(base.sha(base.REPO / key) == value for key, value in plan['source_owners'].items()), 'FIT_MTF_AUDIT_FROZEN_SOURCE')
+    pref = base.ref(base.POLICY); policy = base.read(pref); validate_gate(policy, plan, binding, admitted=admitted)
+    need(policy[plan['stage']].get('target_statistics_authorized') is False, 'FIT_MTF_AUDIT_NO_STAT_FIT')
+    guard = ancestry.payload_guard({'inputs': plan['inputs'], 'payloads': {'fit_arrays': {'input_key': 'fit_arrays'}}})
+    rebuilt = build_fit_mtf_target_audit_plan(name=plan['name'], source_owners=plan['source_owners'], source_commit=plan['source_commit'])
+    need(plan == rebuilt and not torch.cuda.is_initialized(), 'FIT_MTF_AUDIT_CANONICAL_NO_CUDA')
+    return plan, binding, pref, guard
+
+
+def fit_mtf_target_audit(plan, binding, root):
+    import torch
+    from gx1.audit.native_ta_feature_evidence_v1 import review_fit_mtf_path_geometry
+    inputs = plan['inputs']; cert = base.read(inputs['fit_certificate']); headers = cert['array_headers']
+    need(base.ref(inputs['fit_arrays']['path']) == inputs['fit_arrays'], 'FIT_MTF_AUDIT_ARCHIVE_SHA')
+    with np.load(inputs['fit_arrays']['path'], allow_pickle=False) as archive:
+        need(len(archive.files) == len(headers) and set(archive.files) == set(headers), 'FIT_MTF_AUDIT_ARCHIVE_INVENTORY')
+        arrays = {key: archive[key] for key in RELATIVE_SOURCE_KEYS}
+    for key, array in arrays.items():
+        header = headers[key]
+        need(not array.dtype.hasobject and array.dtype.str == header['dtype'] and list(array.shape) == header['shape']
+             and base.digest(array) == header['sha256'], 'FIT_MTF_AUDIT_VIEW_BYTES:' + key)
+    def no_statistics(*args, **kwargs): raise RuntimeError('FIT_MTF_AUDIT_STAT_FIT_FORBIDDEN')
+    with patch.object(model_owner(), 'fit_relative_path_statistics', no_statistics):
+        report = review_fit_mtf_path_geometry(source_arrays=arrays, source_certificate=cert,
+            source_schema=base.read(inputs['source_schema']), coverage=base.read(inputs['coverage']),
+            path_summary_quantiles=plan['path_summary_quantiles'], max_rows=plan['metadata']['FIT_rows'],
+            provenance={'plan': binding, 'events_result': inputs['events_result'], 'source_arrays': inputs['fit_arrays'],
+                'source_certificate': inputs['fit_certificate'], 'source_schema': inputs['source_schema'], 'coverage': inputs['coverage']})
+    need(report['full_rows'] == len(arrays['issue_ns']) and report['timeframes'] == plan['timeframes']
+         and all(report[key] == 0 for key in ('target_statistics_fits', 'model_constructions', 'NN_forwards', 'optimizer_updates', 'SCORE_rows', 'TEST_rows', 'new_target_materializations')),
+         'FIT_MTF_AUDIT_PURE_SCOPE')
+    counts = dict.fromkeys(plan['limits'], 0)
+    counts.update(input_npz_decodes=1, source_arrays_decoded=len(arrays), input_rows=len(arrays['issue_ns']), timeframes=len(report['timeframes']), diagnostic_calls=1)
+    need(counts == plan['limits'] and not torch.cuda.is_initialized(), 'FIT_MTF_AUDIT_EXACT_COUNTS_NO_CUDA')
+    diagnostic = base.publish_json(root, 'FIT_MTF_TARGET_AUDIT.json', report)
+    return {'complete': True, 'kind': 'fit_mtf_target_audit', 'counts': counts, 'diagnostic': diagnostic,
+        'CUDA_initialized': False, 'scientific_fit_authorized': False, 'target_statistics_fits': 0}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

@@ -19,7 +19,7 @@ Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
 ## Aktuell tilstand
 
-Status: `DIRECTION_LOW_ADVERSE_SCI004_REVIEWED_NOT_QUALIFIED_FIT_MTF_TARGET_AUDIT_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT`.
 SCI003, SCI004 og cachedFIT-diagnosen er COMPLETE/konsumert/fysisk SOURCE+FINAL/
 uavhengig review PASS. Begge H1-varianter er IKKE kvalifisert for lav-MAE-edge.
 Ingen aktiv eller forberedt plan; alle seks globale treningsflagg false.
@@ -110,10 +110,21 @@ Vis alltidUP/DOWN og ekte MFE/konservativ MAEupper-geometri på samme TRAIN-kjen
 kohort perTF. Framtidig fasit brukes bare til mål-/observabilitetsdiagnose.
 Ingen horisont eller terskel velges fra SCORE; dette beviser ikke prediktiv verdi.
 
+Eksisterende COVERAGE er allerede gjenbrukt, nullpayload: kjent/UNKNOWN
+M570311/268, M1569871/708, H167901/2678, H460215/10364, D113002/57577.
+Alle70579 er modne/skalakjente; D1kjent12107fredag/895torsdag, ingenman-ons.
+D1fredagsterminaler0; kalender-/manglendeprisårsak fortsattUNKNOWN.
+FIT_MTF_METADATA_REUSE_001.json dokumenterer dette. Ikke dekodpånyttfor tellinger.
+Resterende: jointsekskoordinatidentitet ogsamme-kohort MFE/MAEupper/Pareto-geometri.
+
 Eksakte originale FITarrays/cert/schema og12arrayviews er bundet i
 next_FIT_MTF_target_audit. Gjenbruk én eksisterende original NPZ og CPU/evidence-eiere;
 ingen ny prisbygger, NN, statistikkfit, transform, forecast eller SCORE/TEST-lesing.
-Source/plan/preflight/fysiskSOURCE før engangsadmisjon. Audit er ennå ikke innrømmet.
+Source/plan/preflight/fysiskSOURCE før engangsadmisjon. Auditkilde er kvalifisert, engangsplan er ennå ikke innrømmet.
+305fokusertePASS(worker138/pure167), syntaks4filer/stalepaths/diffcheck/
+metadata-only230kilder ogoriginalSOURCE+FINAL PASS. BareCPU inspect/run fikk
+kinddispatch; modell/ONLINE/scientific/data-numerikk uendret. Kvitteringer i
+next_FIT_MTF_target_audit.source_qualification/source_metadata.
 Alle genuine familier/historier/TF består; minutter til dager er fortsatt målet.
 
 ## Drift og faste grenser

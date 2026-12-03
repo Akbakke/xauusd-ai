@@ -1169,7 +1169,7 @@ def test_relative_bad_projection(monkeypatch, tmp_path, failure):
     assert not (root / 'FIT_CONTRAST_TARGETS.npz').exists()
 
 
-@pytest.mark.parametrize('kind', ['relative_path_fit_data', 'relative_path_fit_diagnostic'])
+@pytest.mark.parametrize('kind', ['relative_path_fit_data', 'relative_path_fit_diagnostic', 'fit_mtf_target_audit'])
 def test_relative_cpu_run_dispatch_preflight_and_model_prohibition(monkeypatch, tmp_path, kind):
     p, binding = fake_run(monkeypatch, tmp_path); p['kind'] = kind
     calls = []
@@ -2137,3 +2137,77 @@ def test_relative_scientific_unknown_order_variant_rejected_before_runtime(monke
     with pytest.raises(ValueError, match='RELATIVE_SCI_VARIANT'):
         x.build_relative_scientific_plan(name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_004', source_owners={}, runtime={},
             acceptance=ref('/acceptance.json'), variant='random_shuffle')
+
+
+def test_fit_mtf_audit_builder_metadata_only_exact_scope_and_coverage_witness(monkeypatch, tmp_path):
+    policy, cert, docs, _, _, head = relative_metadata_fixture(monkeypatch, tmp_path)
+    event = policy['native_m5_price_path_research_20261202_001_events_001']; coverage = ref('/synthetic/COVERAGE.json')
+    docs[event['result']['path']] = {'coverage': coverage}; docs[coverage['path']] = {'own_fold_populations': {'F1_FIT': {'existing': True}}}
+    scope = {'inputs': {'original_FIT_arrays': cert['arrays'], 'original_FIT_certificate': ref('/synthetic/F1_FIT_CERTIFICATE.json'),
+        'original_model_schema': cert['model_schema']}, 'fixed_timeframes': ['M5', 'M15', 'H1', 'H4', 'D1'],
+        'full_FIT_rows': 70579, 'source_array_keys': list(x.RELATIVE_SOURCE_KEYS)}
+    policy['current_work'][x.WORK_KEY]['next_FIT_MTF_target_audit'] = scope
+    x.base.POLICY.write_text(json.dumps(policy))
+    witnessed = []; monkeypatch.setattr(x, 'parent_metadata_witness', lambda *args: witnessed.append(args))
+    monkeypatch.setattr(np, 'load', lambda *a, **kw: pytest.fail('metadata decoded target payload'))
+    p = x.build_fit_mtf_target_audit_plan(name='FIT_MTF_TARGET_AUDIT_20261203_001', source_owners={})
+    assert p['kind'] == 'fit_mtf_target_audit' and p['source_commit'] == head and p['inputs']['coverage'] == coverage
+    assert len(witnessed) == 1 and witnessed[0][0]['coverage'] == coverage and witnessed[0][2]['coverage'] is docs[coverage['path']]
+    assert p['payload_stat'].keys() == {'fit_arrays'} and p['path_summary_quantiles'] == x.SCI_QUANTILES
+    assert p['limits']['input_npz_decodes'] == 1 and p['limits']['source_arrays_decoded'] == 12
+    assert p['limits']['timeframes'] == 5 and p['limits']['input_rows'] == 70579 and p['limits']['diagnostic_calls'] == 1
+    assert all(p['limits'][key] == 0 for key in ('model_constructions', 'NN_forwards', 'optimizer_updates', 'target_statistics_fits', 'SCORE_rows', 'TEST_rows'))
+    assert not any(p[key] for key in ('training_authorized', 'target_statistics_authorized', 'scientific_fit_authorized', 'SCORE_read_allowed'))
+    scope['inputs']['original_FIT_arrays'] = ref('/forbidden_SCORE.npz'); x.base.POLICY.write_text(json.dumps(policy))
+    with pytest.raises(ValueError, match='FIT_MTF_AUDIT_EXACT_SCOPE'):
+        x.build_fit_mtf_target_audit_plan(name='FIT_MTF_TARGET_AUDIT_20261203_001', source_owners={})
+    assert len(witnessed) == 1
+
+
+def test_fit_mtf_audit_decodes_only_twelve_views_with_strict_inventory_bytes_and_no_statfit(monkeypatch, tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    source = {key: np.arange(4, dtype=np.int64) for key in x.RELATIVE_SOURCE_KEYS}
+    source['unselected_member'] = np.arange(2, dtype=np.float32)
+    path = tmp_path / 'ORIGINAL.npz'; np.savez(path, **source)
+    inputs = {'fit_arrays': x.base.ref(path), **{key: ref('/' + key + '.json') for key in ('fit_certificate', 'source_schema', 'coverage', 'events_result')}}
+    cert = {'array_headers': {key: {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': x.base.digest(value)} for key, value in source.items()}}
+    docs = {inputs['fit_certificate']['path']: cert, inputs['source_schema']['path']: {'original_schema': True}, inputs['coverage']['path']: {'original_coverage': True}}
+    monkeypatch.setattr(x.base, 'read', lambda value: docs[value['path']])
+    with np.load(path, allow_pickle=False) as opened: archive_class = type(opened)
+    get = archive_class.__getitem__; decoded = []
+    def tracked(archive, key): decoded.append(key); return get(archive, key)
+    monkeypatch.setattr(archive_class, '__getitem__', tracked)
+    owner = SimpleNamespace(fit_relative_path_statistics=lambda *a: pytest.fail('statistics fitting escaped guard'))
+    monkeypatch.setattr(x, 'model_owner', lambda: owner)
+    report = {'full_rows': 4, 'timeframes': ['M5', 'M15', 'H1', 'H4', 'D1'], **dict.fromkeys(('target_statistics_fits', 'model_constructions',
+        'NN_forwards', 'optimizer_updates', 'SCORE_rows', 'TEST_rows', 'new_target_materializations'), 0)}
+    calls = []
+    def review(**kw):
+        assert set(kw['source_arrays']) == set(x.RELATIVE_SOURCE_KEYS) and kw['source_certificate'] is cert
+        assert kw['coverage'] is docs[inputs['coverage']['path']] and kw['path_summary_quantiles'] == x.SCI_QUANTILES
+        assert kw['provenance']['source_arrays'] == inputs['fit_arrays'] and kw['provenance']['coverage'] == inputs['coverage']
+        with pytest.raises(RuntimeError, match='FIT_MTF_AUDIT_STAT_FIT_FORBIDDEN'): owner.fit_relative_path_statistics()
+        calls.append(kw); return report
+    monkeypatch.setattr(evidence, 'review_fit_mtf_path_geometry', review)
+    zero = ('model_constructions', 'NN_forwards', 'optimizer_constructions', 'optimizer_updates', 'backward_calls', 'target_statistics_fits',
+        'normalization_fits', 'provider_packet_gathers', 'raw_feature_materializations', 'SCORE_rows', 'TEST_rows')
+    limits = dict.fromkeys(zero, 0); limits.update(input_npz_decodes=1, source_arrays_decoded=12, input_rows=4, timeframes=5, diagnostic_calls=1)
+    p = {'inputs': inputs, 'metadata': {'FIT_rows': 4}, 'timeframes': report['timeframes'], 'path_summary_quantiles': x.SCI_QUANTILES, 'limits': limits}
+    result = x.fit_mtf_target_audit(p, ref('/PLAN.json'), tmp_path)
+    assert decoded == list(x.RELATIVE_SOURCE_KEYS) and len(calls) == 1 and result['counts'] == limits
+    assert json.loads((tmp_path / 'FIT_MTF_TARGET_AUDIT.json').read_text()) == report
+    extra = cert['array_headers'].pop('unselected_member'); decoded.clear()
+    with pytest.raises(ValueError, match='FIT_MTF_AUDIT_ARCHIVE_INVENTORY'):
+        x.fit_mtf_target_audit(p, ref('/PLAN.json'), tmp_path)
+    assert not decoded and len(calls) == 1
+    cert['array_headers']['unselected_member'] = extra; cert['array_headers']['issue_ns']['sha256'] = '0' * 64
+    with pytest.raises(ValueError, match='FIT_MTF_AUDIT_VIEW_BYTES:issue_ns'):
+        x.fit_mtf_target_audit(p, ref('/PLAN.json'), tmp_path)
+    assert len(calls) == 1 and not torch.cuda.is_initialized()
+
+
+def test_fit_mtf_audit_inspect_dispatch_before_any_old_model_requirements(monkeypatch):
+    monkeypatch.setattr(x.base, 'REPO', Path.cwd().resolve()); monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current')
+    monkeypatch.setattr(x.base, 'read', lambda _: {'kind': 'fit_mtf_target_audit'})
+    expected = object(); monkeypatch.setattr(x, 'inspect_fit_mtf_target_audit', lambda *a, **kw: expected)
+    assert x.inspect(Path('/fit_audit.json'), 'a' * 64, admitted=False) is expected

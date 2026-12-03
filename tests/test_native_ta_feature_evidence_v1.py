@@ -1137,3 +1137,137 @@ def test_relative_fit_decomposition_rejects_broken_population_statistics_or_repo
     if bad == 'nonfinite_report': a['reported_fit_metrics']['FIT_PASS001']['raw_ATR_MSE_per_target'][0] = float('nan')
     if bad == 'provenance': a['provenance'] = {}
     with pytest.raises(ValueError): e.relative_path_fit_error_decomposition(**a)
+
+
+
+def fit_mtf_geometry_fixture():
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    spec = issue_path_contract(); n = 5
+    issue = np.arange(n, dtype=np.int64) * e.TICK_NS + 1609459200000000000
+    rows = np.arange(100, 100 + n, dtype=np.int64)
+    endpoint = issue[:, None] + np.asarray(spec['horizon_minutes'], np.int64)[None] * 60_000_000_000
+    a = {'issue_ns': issue, 'source_rows': rows, 'endpoint_ns': endpoint,
+        'path_observed': np.ones((n, 5), bool), 'path_mature': np.ones((n, 5), bool), 'scale_known': np.ones((n, 5), bool),
+        'regression': np.full((n, 35), np.nan, np.float64), 'regression_mask': np.zeros((n, 35), bool),
+        'regression_available_ns': np.full((n, 35), -1, np.int64)}
+    a['path_observed'][4] = False; a['scale_known'][4, 4] = False
+    fields = ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')
+    values = {'mfe': ([3., 1., 2., -1.], [1., 3., 2., 3.]),
+        'pre_mfe_mae_lower': ([.5] * 4, [.5] * 4), 'pre_mfe_mae_upper': ([1., 3., 2., 1.], [3., 1., 2., 3.])}
+    for field in fields:
+        a[field + '_atr'] = np.full((n, 5, 2), np.nan, np.float64)
+        for side in (0, 1): a[field + '_atr'][:4, :, side] = np.asarray(values[field][side])[:, None]
+    coordinates = []
+    for j, tf in enumerate(e.TIMEFRAMES):
+        coordinates.append({'name': 'terminal.' + tf + '.ATR', 'field': 'terminal_move_atr',
+            'index': [j], 'mask': 'terminal_observed&scale_known', 'unit': 'issue_causal_TF_ATR'})
+        for side, label in enumerate(('UP', 'DOWN')):
+            for field in fields:
+                col = len(coordinates)
+                coordinates.append({'name': field + '.' + tf + '.' + label + '.ATR', 'field': field + '_atr',
+                    'index': [j, side], 'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'})
+                a['regression'][:4, col] = a[field + '_atr'][:4, j, side]
+                a['regression_mask'][:4, col] = True; a['regression_available_ns'][:4, col] = endpoint[:4, j]
+    schema = e._seal({'fold_id': 'F1', 'base_target_contract_sha256': spec['contract_sha256'],
+        'timeframes': list(e.TIMEFRAMES), 'side_order': ['UP', 'DOWN'], 'model_input': False,
+        'unknown_float': 'NaN_with_false_mask', 'regression': coordinates, 'regression_names': [c['name'] for c in coordinates]})
+    refs = {k: {'path': '/synthetic/' + f, 'sha256': h * 64} for k, f, h in
+        [('source_arrays', 'FIT.npz', '1'), ('source_certificate', 'FIT_CERT.json', '2'),
+         ('source_schema', 'SCHEMA.json', '3'), ('coverage', 'COVERAGE.json', '4')]}
+    cert = {'fold_id': 'F1', 'population_role': 'FIT', 'M1_used': False, 'TEST_rows': 0, 'rows': n,
+        'lower_ns': int(issue[0]), 'upper_ns': 1640995200000000000, 'arrays': refs['source_arrays'], 'model_schema': refs['source_schema'],
+        'target_contract_sha256': schema['contract_sha256'], 'issue_ns_sha256': e.metrics.digest(issue),
+        'source_rows_sha256': e.metrics.digest(rows), 'array_headers': _relative_score_headers(a)}
+    panel = {tf: {'issue_rows': n, 'path_mature': 5, 'path_observed': 4, 'scale_known': 4 if tf == 'D1' else 5,
+        'full_path_unknown': 1, 'full_path_ATR_usable': 4} for tf in e.TIMEFRAMES}
+    coverage = {'schema_version': 'gx1_native_m5_price_path_dataset_v1_event_coverage', 'own_fold_populations': {'F1_FIT': {
+        'whole_population': panel, 'calendar': {'weekday_UTC_Monday0': {'4': {'D1': {'issue_rows': n, 'full_path_ATR_usable': 4}}}}}}}
+    return dict(source_arrays=a, source_certificate=cert, source_schema=schema, coverage=coverage,
+        provenance=refs, max_rows=n, path_summary_quantiles=[0, .5, .9, .95, .99, 1])
+
+
+def test_fit_mtf_geometry_five_timeframe_hand_oracle_signed_MFE_and_hindsight_partition():
+    a = fit_mtf_geometry_fixture(); r = e.review_fit_mtf_path_geometry(**a)
+    assert r['full_rows'] == 5 and r['timeframes'] == list(e.TIMEFRAMES) and r['population_role'] == 'FIT'
+    assert r['source_refs'] == a['provenance'] and r['existing_coverage_pointer'] == ['own_fold_populations', 'F1_FIT', 'whole_population']
+    for j, tf in enumerate(e.TIMEFRAMES):
+        v = r['per_timeframe'][tf]
+        assert (v['known_rows'], v['unknown_rows']) == (4, 1)
+        assert v['source_coordinate_columns'] == list(range(j * 7 + 1, j * 7 + 7))
+        assert v['unit'] == 'issue_causal_' + tf + '_ATR14'
+        assert {k: q['count'] for k, q in v['hindsight_geometry'].items()} == {'UP': 1, 'DOWN': 1, 'tie': 1, 'disagreement': 1, 'UNKNOWN': 1}
+        assert sum(q['count'] for q in v['hindsight_geometry'].values()) == 5
+        assert v['always_UP']['mfe']['negative_count'] == 1 and v['always_UP']['mfe']['min'] == -1
+        assert v['always_UP']['mfe']['mean'] == 1.25 and v['always_DOWN']['mfe']['mean'] == 2.25
+        assert v['always_UP']['pre_mfe_mae_upper']['mean'] == 1.75
+        assert v['always_UP']['pre_mfe_mae_upper']['quantiles'][2]['value'] == pytest.approx(2.7)
+        assert v['always_UP']['pre_mfe_mae_lower']['mean'] == .5
+    assert r['D1_existing_coverage_weekday_known_Monday0'] == {'4': 4}
+    assert r['per_timeframe']['D1']['nonexclusive_missingness'] == {
+        'not_mature': 0, 'not_path_observed': 1, 'scale_unknown': 1, 'any_six_coordinate_nonfinite': 1}
+    assert r['target_statistics_fits'] == r['new_target_materializations'] == r['NN_forwards'] == r['SCORE_rows'] == r['TEST_rows'] == 0
+    assert json.dumps(r, allow_nan=False)
+
+
+def test_fit_mtf_geometry_no_payload_io_mutation_or_other_population_access(monkeypatch):
+    a = fit_mtf_geometry_fixture(); a['coverage']['own_fold_populations']['F4_SCORE'] = {'must_not_be_used': True}
+    before = copy.deepcopy(a)
+    monkeypatch.setattr(np, 'load', lambda *args, **kw: pytest.fail('payload IO'))
+    r = e.review_fit_mtf_path_geometry(**a)
+    assert r['full_rows'] == 5 and 'F4_SCORE' not in r
+    for k, v in a['source_arrays'].items(): np.testing.assert_array_equal(v, before['source_arrays'][k])
+    for k in ('source_certificate', 'source_schema', 'coverage', 'provenance'): assert a[k] == before[k]
+
+
+def test_fit_mtf_geometry_empty_known_timeframe_keeps_unknown_and_other_timeframes():
+    a = fit_mtf_geometry_fixture(); x = a['source_arrays']; x['path_observed'][:, 0] = False
+    for field in ('mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr'): x[field][:, 0] = np.nan
+    x['regression'][:, 1:7] = np.nan; x['regression_mask'][:, 1:7] = False; x['regression_available_ns'][:, 1:7] = -1
+    a['source_certificate']['array_headers'] = _relative_score_headers(x)
+    a['coverage']['own_fold_populations']['F1_FIT']['whole_population']['M5'].update(path_observed=0, full_path_unknown=5, full_path_ATR_usable=0)
+    r = e.review_fit_mtf_path_geometry(**a); m5 = r['per_timeframe']['M5']
+    assert m5['known_rows'] == 0 and m5['unknown_rows'] == 5
+    assert m5['hindsight_geometry']['UNKNOWN']['count'] == 5 and m5['always_UP']['mfe']['mean'] is None
+    assert all(q['value'] is None for q in m5['always_UP']['mfe']['quantiles'])
+    assert all(r['per_timeframe'][tf]['known_rows'] == 4 for tf in e.TIMEFRAMES[1:])
+
+
+@pytest.mark.parametrize('bad', ['SCORE', 'M1', 'TEST', 'row_bound', 'endpoint', 'maturity', 'own_cutoff', 'generic_mask',
+    'generic_value', 'availability', 'partial_six', 'unknown_payload', 'negative_MAE', 'unordered_MAE', 'direct_f32',
+    'source_digest', 'source_axis', 'schema_coordinate', 'schema_base', 'provenance_ref', 'coverage_count',
+    'weekday_count', 'quantiles_missing', 'quantiles_boolean', 'quantiles_repeated'])
+def test_fit_mtf_geometry_rejects_broken_original_clocks_masks_domains_or_coverage(bad):
+    a = fit_mtf_geometry_fixture(); x = a['source_arrays']; cert = a['source_certificate']
+    if bad == 'SCORE': cert['population_role'] = 'SCORE'
+    if bad == 'M1': cert['M1_used'] = True
+    if bad == 'TEST': cert['TEST_rows'] = 1
+    if bad == 'row_bound': a['max_rows'] = 4
+    if bad == 'endpoint': x['endpoint_ns'][0, 4] += e.TICK_NS
+    if bad == 'maturity': x['path_mature'][0, 4] = False
+    if bad == 'own_cutoff': cert['upper_ns'] = int(x['endpoint_ns'][0, 2])
+    if bad == 'generic_mask': x['regression_mask'][0, 29] = False
+    if bad == 'generic_value': x['regression'][0, 29] += 1
+    if bad == 'availability': x['regression_available_ns'][0, 29] -= e.TICK_NS
+    if bad == 'partial_six': x['mfe_atr'][0, 4, 0] = np.nan
+    if bad == 'unknown_payload': x['mfe_atr'][4, 4, 0] = 0.
+    if bad == 'negative_MAE':
+        x['pre_mfe_mae_lower_atr'][0, 4, 0] = -.1; x['regression'][0, 30] = -.1
+    if bad == 'unordered_MAE':
+        x['pre_mfe_mae_upper_atr'][0, 4, 0] = .1; x['regression'][0, 31] = .1
+    if bad == 'direct_f32': x['mfe_atr'] = x['mfe_atr'].astype(np.float32)
+    if bad == 'source_digest': x['mfe_atr'][0, 4, 0] += 1
+    if bad == 'source_axis': x['source_rows'][1] = x['source_rows'][0]
+    if bad == 'schema_coordinate': a['source_schema']['regression'][29]['index'] = [3, 0]
+    if bad == 'schema_base': a['source_schema']['base_target_contract_sha256'] = '0' * 64
+    if bad.startswith('schema_'):
+        a['source_schema'] = e._seal({k: v for k, v in a['source_schema'].items() if k != 'contract_sha256'})
+        cert['target_contract_sha256'] = a['source_schema']['contract_sha256']
+    if bad == 'provenance_ref': a['provenance']['source_arrays'] = {'path': '/other/FIT.npz', 'sha256': '0' * 64}
+    if bad == 'coverage_count': a['coverage']['own_fold_populations']['F1_FIT']['whole_population']['D1']['full_path_ATR_usable'] += 1
+    if bad == 'weekday_count': a['coverage']['own_fold_populations']['F1_FIT']['calendar']['weekday_UTC_Monday0']['4']['D1']['full_path_ATR_usable'] += 1
+    if bad == 'quantiles_missing': a['path_summary_quantiles'] = None
+    if bad == 'quantiles_boolean': a['path_summary_quantiles'] = [False, 1]
+    if bad == 'quantiles_repeated': a['path_summary_quantiles'] = [0, .5, .5, 1]
+    if bad != 'source_digest': cert['array_headers'] = _relative_score_headers(x)
+    if bad == 'source_axis': cert['source_rows_sha256'] = e.metrics.digest(x['source_rows'])
+    with pytest.raises(ValueError): e.review_fit_mtf_path_geometry(**a)

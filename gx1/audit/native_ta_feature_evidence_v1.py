@@ -1283,3 +1283,109 @@ def relative_path_fit_error_decomposition(*, targets, target_certificate, fit_ta
             'No offset correction, recalibration, collapse threshold or recency-causality claim',
             'The decomposition diagnoses this fixed FIT function/population only; no general capacity or trading conclusion'],
         'scientific_fit_authorized': False, 'economic_edge_proven': False})
+
+
+
+def review_fit_mtf_path_geometry(*, source_arrays, source_certificate, source_schema, coverage,
+        provenance, max_rows, path_summary_quantiles):
+    """One original FIT view: outcome geometry only, never forecast labels/selection."""
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    from gx1.audit import native_m5_price_path_readout_v1 as readout
+    keys = ('issue_ns', 'source_rows', 'regression', 'regression_mask', 'regression_available_ns',
+        'endpoint_ns', 'path_observed', 'path_mature', 'scale_known', 'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+    _need(set(source_arrays) == set(keys) and type(provenance) is dict, 'FIT_MTF_SOURCE_VIEWS')
+    refs = {k: readout._ref(provenance[k]) for k in ('source_arrays', 'source_certificate', 'source_schema', 'coverage')}
+    cert, schema = source_certificate, source_schema; spec = issue_path_contract()
+    _need(cert['fold_id'] == schema['fold_id'] == 'F1' and cert['population_role'] == 'FIT'
+        and cert['M1_used'] is False and cert['TEST_rows'] == 0
+        and cert['arrays'] == refs['source_arrays'] and cert['model_schema'] == refs['source_schema']
+        and schema['contract_sha256'] == _sha({k: v for k, v in schema.items() if k != 'contract_sha256'})
+        and cert['target_contract_sha256'] == schema['contract_sha256']
+        and schema['base_target_contract_sha256'] == spec['contract_sha256']
+        and schema['timeframes'] == spec['timeframes'] == list(TIMEFRAMES) and schema['side_order'] == ['UP', 'DOWN']
+        and schema['model_input'] is False and schema['unknown_float'] == 'NaN_with_false_mask', 'FIT_MTF_ORIGINAL_IDENTITY')
+    _need(type(cert['lower_ns']) is int and type(cert['upper_ns']) is int
+        and 0 < cert['lower_ns'] < cert['upper_ns'] and cert['lower_ns'] % TICK_NS == cert['upper_ns'] % TICK_NS == 0,
+        'FIT_MTF_OWN_CUTOFF')
+    _need(type(path_summary_quantiles) in (list, tuple) and len(path_summary_quantiles) > 0
+        and all(type(p) in (int, float) and np.isfinite(p) and 0 <= p <= 1 for p in path_summary_quantiles)
+        and all(a < b for a, b in zip(path_summary_quantiles, path_summary_quantiles[1:])), 'FIT_MTF_EXPLICIT_QUANTILES')
+    _direction_bound_arrays(source_arrays, cert['array_headers'], keys)
+    issue, rows = source_arrays['issue_ns'], source_arrays['source_rows']; readout._clock(issue, max_rows); n = len(issue)
+    duration = np.asarray(spec['horizon_minutes'], np.int64) * 60_000_000_000
+    _need(type(cert['rows']) is int and cert['rows'] == n and rows.dtype == np.int64 and rows.shape == (n,)
+        and np.all(rows >= 0) and np.all(np.diff(rows) > 0) and np.all(issue >= cert['lower_ns']) and np.all(issue < cert['upper_ns'])
+        and np.all(issue <= np.iinfo(np.int64).max - int(duration.max()))
+        and metrics.digest(issue) == cert['issue_ns_sha256'] and metrics.digest(rows) == cert['source_rows_sha256'], 'FIT_MTF_FULL_AXIS')
+    endpoint = source_arrays['endpoint_ns']; shape = (n, len(TIMEFRAMES))
+    _need(endpoint.dtype == np.int64 and endpoint.shape == shape and np.array_equal(endpoint, issue[:, None] + duration), 'FIT_MTF_EXACT_ENDPOINTS')
+    path, mature, scale = (source_arrays[k] for k in ('path_observed', 'path_mature', 'scale_known'))
+    _need(all(x.dtype == np.bool_ and x.shape == shape for x in (path, mature, scale))
+        and np.array_equal(mature, endpoint < cert['upper_ns']) and not np.any(path & ~mature), 'FIT_MTF_OWN_MATURITY')
+    regression, mask, available = (source_arrays[k] for k in ('regression', 'regression_mask', 'regression_available_ns'))
+    _need(regression.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+        and regression.shape == mask.shape == available.shape == (n, 35)
+        and len(schema['regression_names']) == len(set(schema['regression_names'])) == len(schema['regression']) == 35
+        and schema['regression_names'] == [x['name'] for x in schema['regression']], 'FIT_MTF_GENERIC_SCHEMA_AXES')
+    _need(coverage['schema_version'] == 'gx1_native_m5_price_path_dataset_v1_event_coverage', 'FIT_MTF_ORIGINAL_COVERAGE')
+    prior = coverage['own_fold_populations']['F1_FIT']; panel = prior['whole_population']
+    _need(set(panel) == set(TIMEFRAMES), 'FIT_MTF_COVERAGE_TIMEFRAMES')
+    result = {}
+    for j, tf in enumerate(TIMEFRAMES):
+        direct, columns = [], []
+        for side, side_name in enumerate(('UP', 'DOWN')):
+            for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+                name = field + '.' + tf + '.' + side_name + '.ATR'; col = schema['regression_names'].index(name)
+                _need(schema['regression'][col] == {'name': name, 'field': field + '_atr', 'index': [j, side],
+                    'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'}, 'FIT_MTF_COORDINATE')
+                a = source_arrays[field + '_atr']
+                _need(a.dtype == np.float64 and a.shape == shape + (2,), 'FIT_MTF_DIRECT_ARRAY_AXES')
+                direct.append(a[:, j, side]); columns.append(col)
+        direct = np.column_stack(direct); finite = np.isfinite(direct)
+        known6 = (path[:, j] & scale[:, j])[:, None] & finite; known = known6[:, 0]
+        _need(columns == list(range(j * 7 + 1, j * 7 + 7)) and np.all(known6 == known6[:, :1])
+            and np.array_equal(mask[:, columns], known6)
+            and np.array_equal(regression[:, columns], np.where(known6, direct, np.nan), equal_nan=True)
+            and np.isnan(direct[~known6]).all()
+            and np.array_equal(available[:, columns], np.where(known6, endpoint[:, j, None], -1))
+            and np.all(available[:, columns][known6] < cert['upper_ns'])
+            and np.all(direct[known][:, [1, 4]] >= 0) and np.all(direct[known][:, [2, 5]] >= direct[known][:, [1, 4]]),
+            'FIT_MTF_SIX_MASK_VALUE_AVAILABILITY_DOMAIN')
+        c = panel[tf]; k = int(known.sum())
+        measured = {'issue_rows': n, 'path_mature': int(mature[:, j].sum()), 'path_observed': int(path[:, j].sum()),
+            'scale_known': int(scale[:, j].sum()), 'full_path_unknown': int((~path[:, j]).sum()), 'full_path_ATR_usable': k}
+        _need(all(type(c[key]) is int and c[key] == value for key, value in measured.items()), 'FIT_MTF_COVERAGE_COUNTS')
+        up = known & (direct[:, 0] > direct[:, 3]) & (direct[:, 2] < direct[:, 5])
+        down = known & (direct[:, 0] < direct[:, 3]) & (direct[:, 2] > direct[:, 5])
+        tie = known & ((direct[:, 0] == direct[:, 3]) | (direct[:, 2] == direct[:, 5]))
+        disagree = known & ~(up | down | tie)
+        groups = {'UP': up, 'DOWN': down, 'tie': tie, 'disagreement': disagree, 'UNKNOWN': ~known}
+        _need(np.all(np.sum(np.stack(list(groups.values())), axis=0) == 1), 'FIT_MTF_GEOMETRY_PARTITION')
+        result[tf] = {'full_rows': n, 'known_rows': k, 'unknown_rows': n - k, 'known_mask_sha256': metrics.digest(known),
+            'endpoint_ns_sha256': metrics.digest(endpoint[:, j]), 'source_coordinate_columns': columns,
+            'unit': 'issue_causal_' + tf + '_ATR14', 'existing_coverage_counts_crosschecked': measured,
+            'nonexclusive_missingness': {'not_mature': int((~mature[:, j]).sum()), 'not_path_observed': int((~path[:, j]).sum()),
+                'scale_unknown': int((~scale[:, j]).sum()), 'any_six_coordinate_nonfinite': int((~finite.all(axis=1)).sum())},
+            **{'always_' + side: {field: _direction_summary(direct[known, offset + index], path_summary_quantiles)
+                for index, field in enumerate(('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'))}
+               for side, offset in (('UP', 0), ('DOWN', 3))},
+            'hindsight_geometry': {name: {'count': int(take.sum()), 'mask_sha256': metrics.digest(take)} for name, take in groups.items()}}
+    weekdays = prior['calendar']['weekday_UTC_Monday0']
+    d1_weekdays = {key: value['D1']['full_path_ATR_usable'] for key, value in weekdays.items()}
+    _need(sum(d1_weekdays.values()) == result['D1']['known_rows']
+        and sum(value['D1']['issue_rows'] for value in weekdays.values()) == n, 'FIT_MTF_EXISTING_D1_CALENDAR_COUNTS')
+    return _seal({'schema_version': 'gx1_original_FIT_five_TF_path_geometry_v1', 'population_role': 'FIT', 'fold_id': 'F1',
+        'full_rows': n, 'timeframes': list(TIMEFRAMES), 'lower_ns': cert['lower_ns'], 'upper_ns': cert['upper_ns'],
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+        'original_target_contract_sha256': schema['contract_sha256'], 'issue_path_contract_sha256': spec['contract_sha256'],
+        'source_refs': refs, 'existing_coverage_pointer': ['own_fold_populations', 'F1_FIT', 'whole_population'],
+        'path_summary_quantiles': list(path_summary_quantiles), 'per_timeframe': result,
+        'D1_existing_coverage_weekday_known_Monday0': d1_weekdays,
+        'provenance': provenance, 'target_statistics_fits': 0, 'new_target_materializations': 0,
+        'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
+        'limits': ['All quantities are true FIT outcomes, never predictions, new training labels or causal selection masks',
+            'MFE stays signed; nonnegative preMAE lower/upper retain unknown intrabar order',
+            'Each TF uses its own issue-causal ATR; raw ATR distributions must not rank timeframes',
+            'Existing D1 weekday concentration and missing-calendar physical cause remain unresolved; no imputation or retargeting',
+            'No horizon/threshold winner, predictability, profitability or trading authority follows'],
+        'scientific_fit_authorized': False, 'economic_edge_proven': False})

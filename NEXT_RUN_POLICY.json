@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T20:00:37.643908+00:00",
+  "observed_utc": "2026-12-03T20:27:16.691405+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_SCI004_REVIEWED_NOT_QUALIFIED_FIT_MTF_TARGET_AUDIT_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "No furtherH1order/seed/epochfit. Qualifyone boundedFIT-only read ofexistingoriginal5TFtargets: exactclocks/availability/knownUNKNOWN/UPDOWNpathgeometry onM5/M15/H1/H4/D1, with no newmodel/statfit/forecasts/SCORE/TEST. Preserveallgenuineinputfamilies/histories; measurelonger-horizon targetquality beforeonejustifiedlearningdesign. Newsource/plan/physicalSOURCE/preflight requiredbeforepayload; alltrainingflagsclosed.",
+  "next_action": "CommitqualifiedFIT-only5TFaudit source; freshexactplan, metadata-onlypreflight, physicalSOURCE thenoneuseCPUread. Onlymissingjoint6identity/knownpathgeometry; metadataCOVERAGE countsreused. Alltrainingflagsclosed/no newmodel/statfit/SCORE/TEST/calendarimputation.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "SCI004 COMPLETE/FINALverified/reviewed; order-sensitivefit butlow-adversecandidate notqualified. FIT-only5TFtargetquality next.",
+    "current_activity": "FIT5TFaudit sourcequalified305focusedPASS, metadata-only planbuilder230sources/originalparent PASS; freshgate next.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "No furtherH1order/seed/epochfit. Qualifyone boundedFIT-only read ofexistingoriginal5TFtargets: exactclocks/availability/knownUNKNOWN/UPDOWNpathgeometry onM5/M15/H1/H4/D1, with no newmodel/statfit/forecasts/SCORE/TEST. Preserveallgenuineinputfamilies/histories; measurelonger-horizon targetquality beforeonejustifiedlearningdesign. Newsource/plan/physicalSOURCE/preflight requiredbeforepayload; alltrainingflagsclosed.",
+    "next_action": "CommitqualifiedFIT-only5TFaudit source; freshexactplan, metadata-onlypreflight, physicalSOURCE thenoneuseCPUread. Onlymissingjoint6identity/knownpathgeometry; metadataCOVERAGE countsreused. Alltrainingflagsclosed/no newmodel/statfit/SCORE/TEST/calendarimputation.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_SCI004_REVIEWED_NOT_QUALIFIED_FIT_MTF_TARGET_AUDIT_NEXT",
-    "observed_utc": "2026-12-03T20:00:37.643908+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT",
+    "observed_utc": "2026-12-03T20:27:16.691405+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_SCI004_REVIEWED_NOT_QUALIFIED_FIT_MTF_TARGET_AUDIT_NEXT",
-      "observed_utc": "2026-12-03T20:00:37.643908+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT",
+      "observed_utc": "2026-12-03T20:27:16.691405+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "No furtherH1order/seed/epochfit. Qualifyone boundedFIT-only read ofexistingoriginal5TFtargets: exactclocks/availability/knownUNKNOWN/UPDOWNpathgeometry onM5/M15/H1/H4/D1, with no newmodel/statfit/forecasts/SCORE/TEST. Preserveallgenuineinputfamilies/histories; measurelonger-horizon targetquality beforeonejustifiedlearningdesign. Newsource/plan/physicalSOURCE/preflight requiredbeforepayload; alltrainingflagsclosed.",
+      "next_action": "CommitqualifiedFIT-only5TFaudit source; freshexactplan, metadata-onlypreflight, physicalSOURCE thenoneuseCPUread. Onlymissingjoint6identity/knownpathgeometry; metadataCOVERAGE countsreused. Alltrainingflagsclosed/no newmodel/statfit/SCORE/TEST/calendarimputation.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "DESIGN_FIT_ONLY_FIVE_TF_TARGET_OBSERVABILITY",
+      "current_stage": "PREPARE_FIT_MTF_TARGET_AUDIT_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -39868,7 +39868,7 @@
         "sha256": "3e47b83d78e99dd3a1c3410b51834da64c7a375debb198a5c30ecb88a34e55ce"
       },
       "next_FIT_MTF_target_audit": {
-        "status": "DESIGN_NEXT_SOURCE_NOT_QUALIFIED_NOT_ADMITTED",
+        "status": "SOURCE_QUALIFIED_NOT_PREPARED_NOT_ADMITTED",
         "reason": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/REVERSE_BATCH_SCI004_COMPARATIVE_REVIEW_001.json",
           "sha256": "3e47b83d78e99dd3a1c3410b51834da64c7a375debb198a5c30ecb88a34e55ce"
@@ -39928,7 +39928,33 @@
         "NN_forwards": 0,
         "SCORE_rows": 0,
         "TEST_rows": 0,
-        "next_step": "Minimumextension ofexisting CPU target/evidenceowners usingcachedsingleoriginalFITNPZ; preflight/frozenrefs/physicalSOURCE/oneusegate beforepayload. No newscientificfit now."
+        "next_step": "Minimumextension ofexisting CPU target/evidenceowners usingcachedsingleoriginalFITNPZ; preflight/frozenrefs/physicalSOURCE/oneusegate beforepayload. No newscientificfit now.",
+        "metadata_reuse": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_METADATA_REUSE_001.json",
+          "sha256": "231db5e98359dafa05ce4bd9d5664ec5ca51eaf2cb91c0b6346e0d7a15f47c33"
+        },
+        "existing_coverage": {
+          "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/COVERAGE.json",
+          "sha256": "18b44d9747383a2a44f722b7c417180868faafbc530b69eb54c9f0386d87caa7"
+        },
+        "existing_coverage_population_path": [
+          "own_fold_populations",
+          "F1_FIT"
+        ],
+        "remaining_measurements": [
+          "jointall6finitecoordinate value/mask/availability vsoriginalTFendpoint identity",
+          "matchedsameknownUP/DOWNMFE/preMFE-MAEupper distributions",
+          "trueParetoUP/DOWN/tie/disagreementgeometry, hindsightonlynotforecastselection"
+        ],
+        "source_qualified": true,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_SOURCE_QUALIFICATION_001.json",
+          "sha256": "642abd392350d4a56e6dd12790a460640ddf149f84db7c5e5157940d3dd55387"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_SOURCE_METADATA_001.json",
+          "sha256": "03f0a934e0738ad1b07d1f09f13c3a9873040e73244169b63f1b8f084c80f0b5"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
