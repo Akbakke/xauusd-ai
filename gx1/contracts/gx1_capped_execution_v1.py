@@ -8065,3 +8065,104 @@ def require_full_direction_cuda_probe_execution(*, plan_sha256):
         'main_fit_authority_granted':False,'evaluation_authority_granted':not preflight,
         'forward_limit':2,'forward_row_limit':97,'bound_metadata':bound}
 # END GX1 FULL DIRECTION CUDA PROBE GUARDS 20261203
+
+# BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION GUARDS 20261203
+_FULL_DIRECTION_CUDA_QUALIFICATION_SHELL_INSERTIONS = (('# BEGIN GX1 FULL DIRECTION CUDA PROBE STATE 20261203\n', '# BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION STATE 20261203\nNATIVE_FULL_DIRECTION_CUDA_QUALIFICATION=false\nNATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE=\nNATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON=\nNATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_SHA256=\n# END GX1 FULL DIRECTION CUDA QUALIFICATION STATE 20261203\n'), ('# BEGIN GX1 FULL DIRECTION CUDA PROBE ROUTE 20261203\n', '# BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION ROUTE 20261203\nmatches_bound_full_direction_cuda_qualification() {\n  if [[ $# -eq 8 ]]; then\n    [[ "$8" == --preflight ]] || return 1\n    set -- "${@:1:7}"\n  fi\n  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \\\n    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \\\n    && "$3" == gx1.audit.native_m5_full_direction_study_v1 \\\n    && "$4" == --plan-json && "$6" == --plan-sha256 \\\n    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1\n  local name="${5##*/}"\n  name="${name%_PLAN.json}"\n  [[ "$name" =~ ^NATIVE_FULL_DIRECTION_CUDA_(INITIAL|WARM|COLD)_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \\\n    && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \\\n    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \\\n    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk \'{print $1}\')" == "$7" ]]\n}\nconfigure_full_direction_cuda_qualification() {\n  matches_bound_full_direction_cuda_qualification "$@" || { echo \'FATAL: exact full-direction CUDA probe CLI/plan required\' >&2; exit 75; }\n  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \\\n    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \\\n    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {\n    echo \'FATAL: full-direction CUDA probe requires unchanged canonical trainer resources\' >&2; exit 75;\n  }\n  local output="${5%_PLAN.json}"\n  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \\\n    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo \'FATAL: full-direction CUDA probe requires fresh canonical ROOT\' >&2; exit 75; }\n  local qualification_role="${output##*/}"\n  qualification_role="${qualification_role#NATIVE_FULL_DIRECTION_CUDA_}"\n  qualification_role="${qualification_role%%_*}"\n  NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE="${qualification_role,,}"\n  NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION=true\n  NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON="$5"\n  NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_SHA256="$7"\n  TRAINER_DEVICE=cuda\n  TRAINER_EXECUTION_MODE=canonical\n  TRAINER_OUT_BUNDLE_DIR="$output"\n  TRAINER_MAX_WALL_SECONDS=900\n  TRAINER_MODEL_MAX_WALL_SECONDS=870\n  TRAINER_GPU_INDEX=0\n  TRAINER_GPU_MAX_POWER_LIMIT_W=250\n  TRAINER_GPU_MAX_POWER_DRAW_W=250\n  TRAINER_GPU_MAX_CORE_TEMP_C=75\n  TRAINER_GPU_MAX_MEMORY_TEMP_C=80\n  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288\n  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1\n  TRAINER_CPU_MAX_TEMP_C=80\n  TRAINER_CPU_MAX_PACKAGE_POWER_W=125\n  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592\n  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592\n}\n# END GX1 FULL DIRECTION CUDA QUALIFICATION ROUTE 20261203\n\n'), ('# BEGIN GX1 FULL DIRECTION CUDA PROBE DISPATCH 20261203\n', '# BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION DISPATCH 20261203\n  local full_direction_qualification_arg\n  for full_direction_qualification_arg in "$@"; do\n    case "$full_direction_qualification_arg" in\n      gx1.audit.native_m5_full_direction_study_v1|*/gx1/audit/native_m5_full_direction_study_v1.py|gx1/audit/native_m5_full_direction_study_v1.py)\n        case "${5##*/}" in\n          NATIVE_FULL_DIRECTION_CUDA_INITIAL_*|NATIVE_FULL_DIRECTION_CUDA_WARM_*|NATIVE_FULL_DIRECTION_CUDA_COLD_*)\n            configure_full_direction_cuda_qualification "$@"; return ;;\n        esac ;;\n    esac\n  done\n# END GX1 FULL DIRECTION CUDA QUALIFICATION DISPATCH 20261203\n'), ('# BEGIN GX1 FULL DIRECTION CUDA PROBE NESTED 20261203\n', '# BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION NESTED 20261203\n  [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION:-false}" == "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION" ]] || {\n    echo \'FATAL: nested full-direction CUDA probe mode differs from protected parent\' >&2; exit 75;\n  }\n  if [[ "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION" == true ]]; then\n    [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE:-}" == "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE" \\\n      && "${GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON:-}" == "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON" \\\n      && "${GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_SHA256:-}" == "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_SHA256" \\\n      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \\\n      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == 900 \\\n      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == 870 ]] || {\n      echo \'FATAL: nested full-direction CUDA probe binding differs from protected parent\' >&2; exit 75;\n    }\n  fi\n# END GX1 FULL DIRECTION CUDA QUALIFICATION NESTED 20261203\n'), ('  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_PROBE="$NATIVE_FULL_DIRECTION_CUDA_PROBE" \\\n', '  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE" \\\n  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION" \\\n  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON" \\\n  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_SHA256="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_SHA256" \\\n'))
+
+_FULL_DIRECTION_CUDA_QUALIFICATION_PREFIX = 'GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION'
+_FULL_DIRECTION_CUDA_QUALIFICATION_BEFORE = '9d522d73074f5d1792e0e481f778f5a1c0e7a09c'
+
+
+def full_direction_cuda_qualification_execution(role):
+    """Three bounded qualification scopes; scientific training is not a role."""
+    _native_v3_development_require(type(role) is str and role in ('initial','warm','cold'),
+        'FULL_DIRECTION_CUDA_QUALIFICATION_ROLE')
+    return full_direction_cuda_probe_execution()
+
+
+def full_direction_cuda_qualification_source_bridge(expected_before):
+    """Reverse this append and five insertions to the exact completed GPU probe."""
+    import hashlib, subprocess
+    need = _native_v3_development_require; repo = Path(__file__).resolve().parents[2]
+    names = {'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh'}
+    need(type(expected_before) is dict and set(expected_before) == names,'FULL_DIRECTION_QUALIFICATION_BRIDGE_OWNERS')
+    old = {}; current = {}
+    for name in names:
+        raw = subprocess.check_output(['git','show',_FULL_DIRECTION_CUDA_QUALIFICATION_BEFORE+':'+name],cwd=repo)
+        need(hashlib.sha256(raw).hexdigest() == expected_before[name],'FULL_DIRECTION_QUALIFICATION_BRIDGE_SHA')
+        p = repo/name; need(p.is_file() and not p.is_symlink() and p.resolve() == p,'FULL_DIRECTION_QUALIFICATION_BRIDGE_PATH')
+        old[name] = raw.decode(); current[name] = p.read_text()
+    restored = dict(current); name = 'gx1/contracts/gx1_capped_execution_v1.py'
+    begin = '\n# BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION GUARDS 20261203\n'
+    end = '# END GX1 FULL DIRECTION CUDA QUALIFICATION GUARDS 20261203\n'
+    need(restored[name].count(begin) == 1 and restored[name].endswith(end),'FULL_DIRECTION_QUALIFICATION_BRIDGE_APPEND')
+    restored[name] = restored[name][:restored[name].index(begin)]
+    name = 'scripts/gx1_capped_run.sh'
+    for anchor,fragment in _FULL_DIRECTION_CUDA_QUALIFICATION_SHELL_INSERTIONS:
+        need(restored[name].count(fragment+anchor) == 1,'FULL_DIRECTION_QUALIFICATION_BRIDGE_INSERTION')
+        restored[name] = restored[name].replace(fragment+anchor,anchor,1)
+    need(restored == old,'FULL_DIRECTION_QUALIFICATION_BRIDGE_OLD_BYTES')
+    return {'before_commit':_FULL_DIRECTION_CUDA_QUALIFICATION_BEFORE,'old_routes_preserved':True,
+        'telemetry_wrapper_unchanged':True,'source_before_sha256':dict(expected_before),
+        'source_after_sha256':{n:hashlib.sha256(v.encode()).hexdigest() for n,v in current.items()}}
+
+
+def _full_direction_cuda_qualification_environment(path,sha256,role):
+    need = _native_v3_development_require; prefix = _FULL_DIRECTION_CUDA_QUALIFICATION_PREFIX
+    expected = {prefix:'true',prefix+'_ROLE':role,prefix+'_PLAN_JSON':path,prefix+'_PLAN_SHA256':sha256,
+        'GX1_CAPPED_CLASS':'trainer','GX1_CUDA_PRODUCER_GUARD':'false','GX1_TRAINER_DEVICE':'cuda',
+        'GX1_TRAINER_EXECUTION_MODE':'canonical','GX1_CAPPED_MEMORY_BYTES':str(20*1024**3),
+        'GX1_CAPPED_SWAP_BYTES':str(512*1024**2),'GX1_CAPPED_TASKS_MAX':'128',
+        'GX1_POWER_BENCHMARK_SCOPE_JSON':'','GX1_POWER_BENCHMARK_SCOPE_SHA256':''}
+    fields = {'MAX_WALL_SECONDS':900,'MODEL_MAX_WALL_SECONDS':870,'ATTENDED_STAGE_REQUIRED':'false','GPU_INDEX':0,
+        'GPU_MAX_POWER_LIMIT_W':250,'GPU_MAX_POWER_DRAW_W':250,'GPU_MAX_CORE_TEMP_C':75,
+        'GPU_MAX_MEMORY_TEMP_C':80,'GPU_MAX_MEMORY_USED_MIB':12288,'GPU_MONITOR_INTERVAL_SECONDS':1,
+        'CPU_MAX_TEMP_C':80,'CPU_MAX_PACKAGE_POWER_W':125,'HOST_MIN_AVAILABLE_MEMORY_BYTES':8589934592,
+        'HOST_MIN_COMMIT_HEADROOM_BYTES':8589934592}
+    expected.update({'GX1_TRAINER_'+k:str(v) for k,v in fields.items()})
+    need(all(not k.startswith(prefix) or k in expected for k in os.environ),'FULL_DIRECTION_QUALIFICATION_UNKNOWN_ENV')
+    need(all(v in ('','false') for k,v in os.environ.items() if k.startswith('GX1_NATIVE_') and not k.startswith(prefix)),
+        'FULL_DIRECTION_QUALIFICATION_MIXED_ROUTE')
+    need(all(os.environ.get(k) == v for k,v in expected.items()),'FULL_DIRECTION_QUALIFICATION_EXACT_ENV')
+    return require_guarded_cuda_trainer_execution()
+
+
+def require_full_direction_cuda_qualification_execution(*,plan_sha256,role):
+    """Own INITIAL or exact two/one-step mechanics; never a scientific fit."""
+    from gx1.audit import native_m5_full_direction_study_v1 as owner
+    need = _native_v3_development_require; repo = Path(__file__).resolve().parents[2]
+    execution = full_direction_cuda_qualification_execution(role); preflight = sys.argv[-1:] == ['--preflight']
+    need(type(plan_sha256) is str and re.fullmatch('[0-9a-f]{64}',plan_sha256) is not None,'FULL_DIRECTION_QUALIFICATION_SHA')
+    need(len(sys.argv) == (6 if preflight else 5),'FULL_DIRECTION_QUALIFICATION_ARGC')
+    path = Path(sys.argv[2]); suffix = '_PLAN.json'; name = path.name[:-len(suffix)]
+    args = ['--plan-json',str(path),'--plan-sha256',plan_sha256]+(['--preflight'] if preflight else [])
+    need(re.fullmatch('NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+r'_[0-9]{8}_(?!000)[0-9]{3}',name) is not None
+        and path == _FULL_DIRECTION_CUDA_PROBE_ROOT/(name+suffix) and Path.cwd() == repo
+        and Path(sys.executable).absolute() == repo/'.venv/bin/python'
+        and Path(sys.argv[0]).resolve() == repo/'gx1/audit/native_m5_full_direction_study_v1.py'
+        and sys.argv[1:] == args,'FULL_DIRECTION_QUALIFICATION_CLI')
+    bound = owner.inspect_qualification(path,plan_sha256,admitted=not preflight)
+    need(type(bound) is dict and bound['plan'] == {'path':str(path),'sha256':plan_sha256}
+        and bound['preflight'] is preflight,'FULL_DIRECTION_QUALIFICATION_METADATA')
+    p = bound['plan_value']; limits = p['limits']; output = str(_FULL_DIRECTION_CUDA_PROBE_ROOT/name)
+    technical = role in ('warm','cold')
+    need(p['kind'] == 'cuda_qualification' and p['role'] == role and p['name'] == name and p['stage'] == name.lower()
+        and p['output_root'] == bound['output_root'] == output and p['execution'] == execution
+        and type(p['max_invocations']) is int and p['max_invocations'] == 1 and p['training_authorized'] is technical
+        and p['M1_used'] is p['GC_used'] is p['TEST_read_allowed'] is False
+        and p['Entry_Exit_broker_orders_spending_promotion_authority'] is False,'FULL_DIRECTION_QUALIFICATION_PLAN')
+    forwards,rows,updates = {'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}[role]
+    required = {'model_constructions':1,'NN_forwards':forwards,'provider_packet_gathers':forwards,'forward_rows':rows,
+        'optimizer_constructions':int(technical),'optimizer_updates':updates,'backward_calls':updates,
+        'normalization_fits':0,'raw_feature_materializations':0,'SCORE_rows':0,'TEST_rows':0}
+    need(type(limits) is dict and all(type(v) is int and v >= 0 for v in limits.values())
+        and all(type(limits.get(k)) is int and limits[k] == v for k,v in required.items()),'FULL_DIRECTION_QUALIFICATION_COUNTS')
+    for key in ('model_fits','prior_fits','calibration_fits','M1_rows','GC_rows'):
+        need(key not in limits or limits[key] == 0,'FULL_DIRECTION_QUALIFICATION_FORBIDDEN_COUNT')
+    proof = _full_direction_cuda_qualification_environment(str(path),plan_sha256,role)
+    power = _native_ta_accuracy_bias_evaluation_power_proof(bound)
+    return {**proof,'plan':bound['plan'],'output_root':output,'preflight':preflight,'role':role,'power_proof':power,
+        'training_authority_granted':technical and not preflight,'optimizer_authority_granted':technical and not preflight,
+        'scientific_fit_authority_granted':False,'main_fit_authority_granted':False,'evaluation_authority_granted':not preflight,
+        'forward_limit':forwards,'forward_row_limit':rows,'optimizer_update_limit':updates,'bound_metadata':bound}
+# END GX1 FULL DIRECTION CUDA QUALIFICATION GUARDS 20261203

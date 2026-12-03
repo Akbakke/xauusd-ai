@@ -347,3 +347,210 @@ def test_cuda_backward_is_forbidden_inside_real_runtime_boundary(monkeypatch, tm
     with pytest.raises(RuntimeError, match='CUDA_PROBE_OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
         x.run_cuda(Path(b['path']), b['sha256'])
     assert json.loads((Path(p['output_root']) / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
+
+@pytest.mark.parametrize('role', ['initial', 'warm', 'cold'])
+@pytest.mark.parametrize('admitted', [False, True])
+def test_qualification_flags_are_role_and_admission_exact(monkeypatch, role, admitted):
+    p, b, policy = gate(monkeypatch, admitted); p['role'] = role
+    enabled = admitted and role != 'initial'
+    policy['probe']['training_authorized'] = enabled
+    for key in ('training_enabled', 'native_training_enabled'): policy[key] = enabled
+    x.validate_qualification_gate(policy, p, b, admitted=admitted)
+    for key in x.base.CLOSED_FLAGS:
+        bad = copy.deepcopy(policy); bad[key] = not bad[key]
+        with pytest.raises(ValueError, match='QUALIFICATION_EXACT_GLOBAL_FLAGS'):
+            x.validate_qualification_gate(bad, p, b, admitted=admitted)
+    if admitted:
+        policy['probe']['SOURCE_backup_verified'] = False
+        with pytest.raises(ValueError, match='QUALIFICATION_SOURCE_REQUIRED'):
+            x.validate_qualification_gate(policy, p, b, admitted=True)
+
+
+def test_qualification_guard_real_npz_pt_and_bytesio_roundtrips(tmp_path):
+    # Audit hooks cannot be removed; exercise actual open events in one child.
+    import subprocess, sys
+    code = r"""
+import io, json, sys
+from pathlib import Path
+import numpy as np
+import torch
+from gx1.audit import native_m5_full_direction_study_v1 as x
+from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+root=Path(sys.argv[1]);root.mkdir()
+inputs={k:{'path':str(root/(k+'.npz'))} for k in x.PAYLOAD_KEYS}
+state=x.qualification_payload_guard({'role':'initial','output_root':str(root),'inputs':inputs})
+assert state['model_payloads_authorized'] and not state['unbound_model_payloads_authorized']
+core.training_rng=lambda:{'torch_cpu':torch.get_rng_state()}
+a=x._publish_qualification_npz(root,'INITIAL_LOGITS.npz',{'x':np.arange(3,dtype=np.int64)})
+b=core.publish_checkpoint(root/'INITIAL.pt',{'x':torch.arange(3)})
+assert torch.equal(torch.load(b['path'],weights_only=True)['x'],torch.arange(3))
+stream=io.BytesIO();torch.save({'x':torch.ones(1)},stream);stream.seek(0)
+assert torch.load(stream,weights_only=True)['x'].item()==1
+for path in (root/'UNDECLARED.pt',root/'REFERENCE_CURSOR002.pt',root.parent/'INITIAL.pt'):
+ try:
+  with open(path,'wb') as f:f.write(b'x')
+ except PermissionError:pass
+ else:raise AssertionError('unbound path allowed')
+assert state['denied_attempts']==3
+print(json.dumps({'allowed':len(state['allowed_array_paths']),'denied':state['denied_attempts']}))
+"""
+    done = subprocess.run([sys.executable, '-c', code, str(tmp_path/'guarded')], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)['denied'] == 3
+
+
+@pytest.mark.parametrize('role,names', [('initial',['INITIAL_LOGITS.npz','INITIAL.pt']),
+    ('warm',['CURSOR001.pt','REFERENCE_CURSOR002.pt']),('cold',['REPLAYED_CURSOR002.pt'])])
+def test_qualification_payload_role_allowlist(monkeypatch, tmp_path, role, names):
+    captured=[]
+    monkeypatch.setattr(x.ancestry, 'payload_guard', lambda value: captured.append(value) or {})
+    inputs={k:ref(tmp_path/(k+'.npz')) for k in x.PAYLOAD_KEYS}
+    if role=='cold':inputs['restore_checkpoint']=ref(tmp_path/'original'/'CURSOR001.pt')
+    x.qualification_payload_guard({'role':role,'inputs':inputs,'output_root':str(tmp_path/'out')})
+    p=captured[0];allowed={p['inputs'][v['input_key']]['path'] for v in p['payloads'].values()}
+    assert allowed=={v['path'] for v in inputs.values()}|{str(tmp_path/'out'/name) for name in names}
+
+
+def tiny_qualification_fixture(monkeypatch, tmp_path):
+    import random
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    contract={'contract_sha256':'c'*64}; probability=.4
+    class Tiny(torch.nn.Module):
+        def __init__(self):
+            super().__init__();self.backbone=torch.nn.Module()
+            self.backbone.projection=torch.nn.Linear(2,3);self.backbone.dropout=torch.nn.Dropout(.2)
+            self.backbone.excluded=torch.nn.Linear(3,2)
+            for p in self.backbone.excluded.parameters():p.requires_grad_(False)
+            self.readout=torch.nn.Linear(3,1)
+            self.register_buffer('identity',torch.arange(2))
+            self.register_buffer('nonpersistent',torch.arange(2.),persistent=False)
+            with torch.no_grad():self.readout.weight.zero_();self.readout.bias.fill_(np.log(probability)-np.log1p(-probability))
+            self.research_objective=contract
+        def trainable_named_parameters(self):return tuple((n,p)for n,p in self.named_parameters()if p.requires_grad)
+        def trainable_parameters(self):return tuple(p for _,p in self.trainable_named_parameters())
+        def forward(self,seq_x):
+            h=self.backbone.dropout(torch.tanh(self.backbone.projection(seq_x)))
+            z=self.readout(h)
+            return {'conditional_side_logits':z,'conditional_side_prediction_valid':torch.ones_like(z,dtype=torch.bool)}
+    active=np.array([0,1,2,4,6],np.int64)
+    target={'issue_ns':np.arange(7,dtype=np.int64)*300_000_000_000,'source_rows':np.arange(7,dtype=np.int64)+100,
+            'event':np.array([[0],[0],[1],[0],[1],[0],[1]],bool),
+            'event_mask':np.isin(np.arange(7),active)[:,None]}
+    ctx={'rows':7};recipe={'gradient_clip_norm':1.,'optimizer':{'lr':.01,'weight_decay':.0001}}
+    runtime={'library_versions':{'synthetic':'CPU'},'gpu':{'synthetic':True}}
+    constructed=[]
+    def build(_):
+        random.seed(7);np.random.seed(7);torch.random.default_generator.manual_seed(7)
+        m=Tiny();constructed.append(m)
+        return m,ctx,target,{'positive_probability':probability},active,recipe,runtime,0.
+    monkeypatch.setattr(x,'_qualification_model',build)
+    monkeypatch.setattr(x,'cuda_state',x.cpu_state)
+    monkeypatch.setattr(x.data,'packet',lambda ctx,take:{'features':{'seq_x':torch.as_tensor(np.column_stack([take+1,take+2]),dtype=torch.float32)}})
+    monkeypatch.setattr(torch.cuda,'get_rng_state_all',lambda:[])
+    monkeypatch.setattr(torch.cuda,'device_count',lambda:0)
+    monkeypatch.setattr(torch.cuda,'set_rng_state_all',lambda values:None)
+    monkeypatch.setattr(core,'future_cuda_require_runtime',lambda _:None)
+    identities=iter([{'pid':111,'start_ticks':1},{'pid':222,'start_ticks':2}])
+    monkeypatch.setattr(core,'checkpoint_process_identity',lambda:next(identities))
+    stopped=[];monkeypatch.setattr(core,'require_checkpoint_parent_stopped',lambda value:stopped.append(value))
+    def plan(role):
+        n,forwards,updates=(7,4,0)if role=='initial'else((3,2,2)if role=='warm'else(1,1,1))
+        cps=2 if role=='warm'else 1
+        return {'role':role,'inputs':{k:ref(tmp_path/(k+'.json'))for k in ('normalization','fit_prior','task_contract')},
+            'factory':None,'metadata':{'model_contract':contract,'forward_batch_rows':[1,2],'runtime':runtime},
+            'qualification_batch_order':[]if role=='initial'else[0,2],
+            'limits':{'model_constructions':1,'NN_forwards':forwards,'provider_packet_gathers':forwards,'forward_rows':n,
+                'optimizer_constructions':int(role!='initial'),'optimizer_updates':updates,'backward_calls':updates,
+                'normalization_fits':0,'raw_feature_materializations':0,'SCORE_rows':0,'TEST_rows':0,
+                'checkpoint_writes':cps,'checkpoint_readbacks':cps,'checkpoint_loads':int(role=='cold'),
+                'model_restores':int(role in ('initial','cold'))}}
+    return plan,constructed,stopped
+
+
+def test_initial_full_axis_prior_outputs_checkpoint_and_state(monkeypatch,tmp_path):
+    plan,models,_=tiny_qualification_fixture(monkeypatch,tmp_path);p=plan('initial')
+    root=tmp_path/'INITIAL';root.mkdir()
+    def no_optimizer(*a,**k):pytest.fail('INITIAL optimizer/backward')
+    monkeypatch.setattr(torch.optim.Optimizer,'__init__',no_optimizer)
+    monkeypatch.setattr(torch.Tensor,'backward',no_optimizer)
+    result=x.qualification_initial(p,ref(tmp_path/'plan.json'),root)
+    assert result['counts']==p['limits'] and result['counts']['forward_rows']==7
+    assert result['whole_state_before']==result['whole_state_after']
+    with np.load(root/'INITIAL_LOGITS.npz')as z:
+        assert z['conditional_side_logits'].shape==(7,1) and z['conditional_side_prediction_valid'].all()
+    score=x.base.read(result['initial_score']);assert [v['rows']for v in score['batches']]==[2,2,2,1]
+    cp=torch.load(root/'INITIAL.pt',weights_only=True)
+    assert cp['optimizer_state'] is None and cp['scheduler_state'] is None and cp['optimizer_updates']==0
+    assert all(p.grad is None for p in models[0].parameters()) and not torch.cuda.is_initialized()
+
+
+def test_two_genuine_steps_publish_before_mutation_and_cold_replays_full10(monkeypatch,tmp_path):
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    make,models,stopped=tiny_qualification_fixture(monkeypatch,tmp_path)
+    initial=make('initial');ri=tmp_path/'initial';ri.mkdir()
+    ir=x.qualification_initial(initial,ref(tmp_path/'initial_plan.json'),ri)
+    warm=make('warm');warm['factory']=x.base.read(ir['factory_reference'])
+    warm['inputs'].update(factory_reference=ir['factory_reference'],initial_score=ir['initial_score'])
+    warm['qualification_parent']={'plan':'parent_plan'}
+    warm['inputs']['parent_plan']=x.base.publish_json(tmp_path,'initial_plan.json',initial)
+    wb=x.base.publish_json(tmp_path,'warm_plan.json',warm);rw=tmp_path/'warm';rw.mkdir()
+    wr=x.qualification_mechanics(warm,wb,rw)
+    assert wr['counts']==warm['limits'] and [s['rows']for s in wr['steps']]==[2,1]
+    assert wr['steps'][0]['gradient_witness']['encoder_data_gradient_L2']==0
+    assert wr['steps'][1]['gradient_witness']['encoder_data_gradient_L2']>0
+    c1=x.base.read(wr['checkpoints']['CURSOR001']['receipt']);c2=x.base.read(wr['checkpoints']['REFERENCE_CURSOR002']['receipt'])
+    stored=torch.load(c1['checkpoint']['path'],weights_only=True)
+    assert train.checkpoint_proof(stored)==c1['proof'] and c1['proof']['model_state']!=c2['proof']['model_state']
+    assert c1['proof']['rng_state']!=c2['proof']['rng_state'] # actual training dropout
+    cold=make('cold');cold['factory']=warm['factory'];cold['qualification_parent']={'plan':'parent_plan'}
+    cold['inputs'].update(factory_reference=ir['factory_reference'],initial_score=ir['initial_score'],parent_plan=wb,
+        restore_checkpoint=c1['checkpoint'],restore_receipt=wr['checkpoints']['CURSOR001']['receipt'],
+        reference_receipt=wr['checkpoints']['REFERENCE_CURSOR002']['receipt'])
+    rc=tmp_path/'cold';rc.mkdir();cr=x.qualification_mechanics(cold,ref(tmp_path/'cold_plan.json'),rc)
+    assert cr['counts']==cold['limits'] and cr['counts']['optimizer_updates']==1
+    assert cr['cold_replay']['full10_bitexact'] and cr['cold_replay']['outside_bitexact'] and cr['cold_replay']['fresh_process']
+    assert cr['restored_full10_proof']==c1['proof'] and stopped==[c1['parent_process']]
+    for m in models:
+        names=[n for n,_ in m.trainable_named_parameters()]
+        assert not any('excluded' in n for n in names)
+        assert x._qualification_outside(m)['frozen_parameters_sha256']==warm['factory']['outside']['frozen_parameters_sha256']
+        assert all(mod.training for mod in m.modules()) and all(p.grad is None for p in m.parameters())
+    assert not torch.cuda.is_initialized()
+
+
+def fake_qualification_run(monkeypatch,tmp_path,role,preflight=False):
+    import gx1.contracts.gx1_capped_execution_v1 as capped
+    import gx1.audit.native_future_state_step_observer_cold_recovery_v1 as recovery
+    plan,b,bound,order=fake_cuda_run(monkeypatch,tmp_path,preflight)
+    plan['role']=role;plan['execution']['cuda_peak_reserved_bytes_max']=1024
+    monkeypatch.setattr(capped,'require_full_direction_cuda_qualification_execution',lambda **kwargs:order.append('guard')or{'bound_metadata':bound})
+    monkeypatch.setattr(torch.cuda,'synchronize',lambda:None)
+    monkeypatch.setattr(torch.cuda,'max_memory_allocated',lambda:1)
+    monkeypatch.setattr(torch.cuda,'max_memory_reserved',lambda:2)
+    return plan,b,order
+
+
+@pytest.mark.parametrize('role',['initial','warm','cold'])
+def test_qualification_preflight_no_claim_or_numerical_work(monkeypatch,tmp_path,role):
+    p,b,order=fake_qualification_run(monkeypatch,tmp_path,role,True)
+    monkeypatch.setattr(x,'qualification_initial',lambda *a:pytest.fail('INITIAL at preflight'))
+    monkeypatch.setattr(x,'qualification_mechanics',lambda *a:pytest.fail('steps at preflight'))
+    result=x.run_qualification(Path(b['path']),b['sha256'],role=role,preflight=True)
+    assert result['status']=='PREFLIGHT_QUALIFICATION_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL'
+    assert order==['guard'] and not Path(p['output_root']).exists()
+
+
+def test_qualification_success_and_forbidden_initial_backward_failure(monkeypatch,tmp_path):
+    p,b,order=fake_qualification_run(monkeypatch,tmp_path,'warm')
+    monkeypatch.setattr(x,'qualification_mechanics',lambda *args:order.append('steps')or{'complete':True})
+    result=x.run_qualification(Path(b['path']),b['sha256'],role='warm')
+    assert result['status']=='COMPLETE' and order==['guard','steps']
+    assert json.loads((Path(p['output_root'])/'RESULT.json').read_text())['CUDA_peak_reserved_bytes']==2
+    p,b,order=fake_qualification_run(monkeypatch,tmp_path/'second','initial')
+    Path(p['output_root']).parent.mkdir()
+    def wrong(*args):torch.tensor(1.,requires_grad=True).backward()
+    monkeypatch.setattr(x,'qualification_initial',wrong)
+    with pytest.raises(RuntimeError,match='INITIAL_OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
+        x.run_qualification(Path(b['path']),b['sha256'],role='initial')
+    assert json.loads((Path(p['output_root'])/'TERMINAL.json').read_text())['status']=='FAILED_CONSUMED'

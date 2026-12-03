@@ -361,12 +361,37 @@ def position(schedule,cursor):
         'skipped_batches':cursor-sum(schedule['update_flags'][:cursor])}
 
 
-def make_checkpoint(model,optimizer,*,trajectory,original_plan_ref,lane,cursor,steps,scores,producer_runtime):
+def _checkpoint_optimizer_membership(model,optimizer,trajectory,optimizer_parameter_names):
+    """Explicit subsets bind every trainable parameter; None retains legacy all."""
+    named=list(model.named_parameters())
+    if optimizer_parameter_names is None:
+        need('optimizer_parameter_names'not in trajectory,'EXPLICIT_OPTIMIZER_MEMBERSHIP_REQUIRED')
+        selected=named
+    else:
+        need(type(optimizer_parameter_names)in(list,tuple)and len(optimizer_parameter_names)>0
+            and all(type(n)is str for n in optimizer_parameter_names),'OPTIMIZER_PARAMETER_NAMES')
+        names=list(optimizer_parameter_names)
+        need(len(set(names))==len(names)
+            and names==[n for n,p in named if p.requires_grad], 'OPTIMIZER_EXACT_TRAINABLE_NAMES')
+        need(type(trajectory.get('optimizer_parameter_names'))is list
+            and trajectory['optimizer_parameter_names']==names,'OPTIMIZER_TRAJECTORY_MEMBERSHIP')
+        selected=[(n,p)for n,p in named if p.requires_grad]
+    groups=optimizer.param_groups
+    need(type(groups)is list and len(groups)==1,'OPTIMIZER_SINGLE_PARAMETER_GROUP')
+    parameters=groups[0]['params'];expected=[p for _,p in selected]
+    need(len(parameters)==len(expected)and len({id(p)for p in parameters})==len(parameters)
+        and all(actual is bound for actual,bound in zip(parameters,expected)),
+        'OPTIMIZER_EXACT_PARAMETER_OBJECTS')
+    return selected
+
+
+def make_checkpoint(model,optimizer,*,trajectory,original_plan_ref,lane,cursor,steps,scores,producer_runtime,optimizer_parameter_names=None):
+    selected=_checkpoint_optimizer_membership(model,optimizer,trajectory,optimizer_parameter_names)
     return {'schema_version':'gx1_native_future_state_training_checkpoint_v1','trajectory':trajectory,
         'producer':{'original_plan':original_plan_ref,'lane':lane,'runtime':producer_runtime},
         'position':position(trajectory['schedule'],cursor),'model_state':model.state_dict(),
         'optimizer_state':optimizer.state_dict(),'scheduler_state':None,'rng_state':core.training_rng(),
-        'training':model.training,'optimizer_parameter_names':[n for n,_ in model.named_parameters()],
+        'training':model.training,'optimizer_parameter_names':[n for n,_ in selected],
         'steps':steps,'scores':scores}
 
 
@@ -376,7 +401,7 @@ def checkpoint_proof(checkpoint):
     return {k:core.state_sha(checkpoint[k])for k in keys}
 
 
-def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None):
+def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None,optimizer_parameter_names=None):
     """Validate authentic original trajectory before any parameter copy.
 
     A new execution may have a new boot/policy/plan. Its admission must bind the
@@ -398,7 +423,8 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     if driver_requalification is not None:
         need(original_plan_ref==runtime_binding['original_plan']and expected_cursor==runtime_binding['expected_cursor']
             and expected_state_proof==runtime_binding['expected_state_proof'],'EXACT_DRIVER_REQUALIFICATION_RESTORE_SCOPE')
-    need(checkpoint['optimizer_parameter_names']==[n for n,_ in model.named_parameters()],
+    selected=_checkpoint_optimizer_membership(model,optimizer,trajectory,optimizer_parameter_names)
+    need(checkpoint['optimizer_parameter_names']==[n for n,_ in selected],
         'CHECKPOINT_PARAMETER_NAMES')
     expected=model.state_dict();state=checkpoint['model_state']
     from collections.abc import Mapping
@@ -408,7 +434,7 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
             and value.device.type!='meta'and bool(torch.isfinite(value).all()),'CHECKPOINT_MODEL_HEADER')
     for name,value in model.named_buffers():
         if name in expected:need(torch.equal(state[name].detach().cpu(),value.detach().cpu()),'CHECKPOINT_MODEL_IDENTITY')
-    opt=checkpoint['optimizer_state'];fresh=optimizer.state_dict();parameters=list(model.parameters())
+    opt=checkpoint['optimizer_state'];fresh=optimizer.state_dict();parameters=[p for _,p in selected]
     need(type(opt)is dict and set(opt)=={'state','param_groups'}and len(opt['param_groups'])==1
         and opt['param_groups']==fresh['param_groups'],'CHECKPOINT_OPTIMIZER_GROUPS')
     ids=opt['param_groups'][0]['params'];updates=checkpoint['position']['optimizer_updates']
@@ -424,7 +450,7 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
             and all(item[k].shape==parameter.shape and item[k].dtype==parameter.dtype for k in ('exp_avg','exp_avg_sq')),
             'CHECKPOINT_OPTIMIZER_SLOTS')
         need(bool((item['exp_avg_sq']>=0).all()),'CHECKPOINT_NONNEGATIVE_SECOND_MOMENT')
-    heads={ids[i]for i,(name,p)in enumerate(model.named_parameters())if name.startswith('readout.')}
+    heads={ids[i]for i,(name,p)in enumerate(selected)if name.startswith('readout.')}
     need((not updates and not opt['state'])or(heads and heads<=set(opt['state'])
         and all(float(opt['state'][i]['step'])==updates for i in heads)),'CHECKPOINT_READOUT_STEP_POSITION')
     rng=checkpoint['rng_state'];before=core.training_rng()

@@ -128,12 +128,12 @@ def test_failed_metadata_or_power_stays_closed(monkeypatch):
 
 def test_reversible_bridge_retains_old_three_files_and_signed_telemetry_wrapper():
     names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
-    before={n:hashlib.sha256(subprocess.check_output(['git','show',g._FULL_DIRECTION_CUDA_PROBE_BEFORE+':'+n],cwd=REPO)).hexdigest()for n in names}
-    proof=g.full_direction_cuda_probe_source_bridge(before)
+    before={n:hashlib.sha256(subprocess.check_output(['git','show',g._FULL_DIRECTION_CUDA_QUALIFICATION_BEFORE+':'+n],cwd=REPO)).hexdigest()for n in names}
+    proof=g.full_direction_cuda_qualification_source_bridge(before)
     assert proof['old_routes_preserved']is proof['telemetry_wrapper_unchanged']is True
     assert proof['source_after_sha256'][names[2]]==before[names[2]]
     bad=dict(before);bad[names[0]]='0'*64
-    with pytest.raises(RuntimeError):g.full_direction_cuda_probe_source_bridge(bad)
+    with pytest.raises(RuntimeError):g.full_direction_cuda_qualification_source_bridge(bad)
 
 
 def shell_probe(tmp_path,change='success'):
@@ -180,3 +180,103 @@ def test_shell_dispatch_keeps_existing_cpu_probe_route_unhijacked():
     code+='probe_dispatch python -m '+MODULE+' --plan-json /tmp/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json --plan-sha256 '+SHA
     r=subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
     assert r.returncode==0 and r.stdout.strip()=='CPU_PASSTHROUGH'
+
+
+
+def qualification_fixture(monkeypatch,role='initial',preflight=False):
+    p,bound,events,owner=guarded_fixture(monkeypatch,preflight)
+    name='NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261203_001'
+    path=g._FULL_DIRECTION_CUDA_PROBE_ROOT/(name+'_PLAN.json')
+    p.update(kind='cuda_qualification',role=role,name=name,stage=name.lower(),
+        output_root=str(g._FULL_DIRECTION_CUDA_PROBE_ROOT/name),training_authorized=role!='initial',
+        execution=g.full_direction_cuda_qualification_execution(role))
+    forwards,rows,updates={'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}[role]
+    p['limits'].update(NN_forwards=forwards,provider_packet_gathers=forwards,forward_rows=rows,
+        optimizer_constructions=int(role!='initial'),optimizer_updates=updates,backward_calls=updates)
+    bound.update(plan={'path':str(path),'sha256':SHA},output_root=p['output_root'])
+    owner.inspect_qualification=owner.inspect_cuda
+    sys.argv[2]=str(path)
+    for key in list(os.environ):
+        if key.startswith(PREFIX):monkeypatch.delenv(key)
+    prefix=g._FULL_DIRECTION_CUDA_QUALIFICATION_PREFIX
+    for key,value in {prefix:'true',prefix+'_ROLE':role,prefix+'_PLAN_JSON':str(path),prefix+'_PLAN_SHA256':SHA}.items():
+        monkeypatch.setenv(key,value)
+    return p,bound,events,owner
+
+
+@pytest.mark.parametrize('role',['initial','warm','cold'])
+@pytest.mark.parametrize('preflight',[False,True])
+def test_qualification_scopes_have_exact_finite_authority_and_same_hardware(monkeypatch,role,preflight):
+    p,bound,events,_=qualification_fixture(monkeypatch,role,preflight)
+    r=g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role=role)
+    assert r['bound_metadata']is bound and events[0][0]=='metadata'
+    assert events[0][-1]is (not preflight)
+    assert events[1:]==[('unchanged_cgroup_lock_owner',),('unchanged_signed_NVML_200W_owner',)]
+    assert r['training_authority_granted']is r['optimizer_authority_granted']is (role!='initial'and not preflight)
+    assert r['scientific_fit_authority_granted']is r['main_fit_authority_granted']is False
+    assert r['optimizer_update_limit']=={'initial':0,'warm':2,'cold':1}[role]
+    assert r['forward_limit']=={'initial':736,'warm':2,'cold':1}[role]
+    assert g.full_direction_cuda_qualification_execution(role)==g.full_direction_cuda_probe_execution()
+
+
+@pytest.mark.parametrize('role',['initial','warm','cold'])
+@pytest.mark.parametrize('change',['wrong_role','extra_step','extra_forward','training_flag','SCORE','TEST','old_probe_env','wrong_role_env'])
+def test_qualification_cannot_alias_probe_fit_or_expand_budget(monkeypatch,role,change):
+    p,bound,events,_=qualification_fixture(monkeypatch,role)
+    if change=='wrong_role':p['role']='cold'if role!='cold'else'warm'
+    elif change=='extra_step':p['limits']['optimizer_updates']+=1
+    elif change=='extra_forward':p['limits']['NN_forwards']+=1
+    elif change=='training_flag':p['training_authorized']=not p['training_authorized']
+    elif change=='SCORE':p['limits']['SCORE_rows']=1
+    elif change=='TEST':p['limits']['TEST_rows']=1
+    elif change=='old_probe_env':monkeypatch.setenv(PREFIX,'true')
+    else:monkeypatch.setenv(g._FULL_DIRECTION_CUDA_QUALIFICATION_PREFIX+'_ROLE','fit')
+    with pytest.raises(RuntimeError):g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role=role)
+    assert len(events)==1 and events[0][0]=='metadata'
+
+
+def test_qualification_unknown_role_and_old_probe_cli_fail_before_inspection(monkeypatch):
+    _,_,events,_=qualification_fixture(monkeypatch)
+    with pytest.raises(RuntimeError):g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role='fit')
+    assert events==[]
+    sys.argv[2]=sys.argv[2].replace('CUDA_INITIAL','CUDA_PROBE')
+    with pytest.raises(RuntimeError):g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role='initial')
+    assert events==[]
+
+
+def qualification_shell_probe(tmp_path,role,change):
+    root=tmp_path/'qualification';root.mkdir()
+    name='NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261203_001';path=root/(name+'_PLAN.json')
+    path.write_text('{"synthetic":true}\n');sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    if change=='old_probe':path.rename(root/(NAME+'_PLAN.json'));path=root/(NAME+'_PLAN.json')
+    elif change=='sha':sha='0'*64
+    args=[str(REPO/'.venv/bin/python'),'-m',MODULE,'--plan-json',str(path),'--plan-sha256',sha]
+    if change=='preflight':args+=['--preflight']
+    fragment=g._FULL_DIRECTION_CUDA_QUALIFICATION_SHELL_INSERTIONS[1][1]
+    assert fragment.count(str(g._FULL_DIRECTION_CUDA_PROBE_ROOT))==1
+    fragment=fragment.replace(str(g._FULL_DIRECTION_CUDA_PROBE_ROOT),str(root))
+    prelude='\n'.join(['set -euo pipefail','REPO_ROOT='+shlex.quote(str(REPO)),
+        'CANONICAL_TRAINER_PYTHON='+shlex.quote(str(REPO/'.venv/bin/python')),
+        'JOB_CLASS=trainer','MEM=20G','SWAP=512M','ATTENDED_SMOKE=false','CUDA_PRODUCER_GUARD=false',
+        'POWER_BENCHMARK_SCOPE_JSON=','POWER_BENCHMARK_SCOPE_SHA256='])+'\n'
+    code=prelude+fragment+'\nconfigure_full_direction_cuda_qualification '+shlex.join(args)
+    code+='\necho "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE/$TRAINER_DEVICE/$TRAINER_MAX_WALL_SECONDS/$TRAINER_MODEL_MAX_WALL_SECONDS/$TRAINER_GPU_MAX_POWER_DRAW_W"\n'
+    return subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
+
+
+@pytest.mark.parametrize('role',['initial','warm','cold'])
+@pytest.mark.parametrize('change',['success','preflight','old_probe','sha'])
+def test_qualification_shell_binds_new_role_only_and_preserves_limits(tmp_path,role,change):
+    r=qualification_shell_probe(tmp_path,role,change)
+    if change in ('old_probe','sha'):assert r.returncode==75 and 'FATAL:'in r.stderr
+    else:assert r.returncode==0 and r.stdout.strip()==role+'/cuda/900/870/250',r.stderr
+
+
+@pytest.mark.parametrize('plan',['/tmp/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json',
+    '/tmp/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001_PLAN.json'])
+def test_qualification_dispatch_keeps_both_existing_probe_routes_unhijacked(plan):
+    fragment=g._FULL_DIRECTION_CUDA_QUALIFICATION_SHELL_INSERTIONS[2][1]
+    code='configure_full_direction_cuda_qualification(){ exit 99; }\ndispatch(){\n'+fragment+"echo OLD_ROUTE_PASSTHROUGH\n}\n"
+    code+='dispatch python -m '+MODULE+' --plan-json '+shlex.quote(plan)+' --plan-sha256 '+SHA
+    r=subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
+    assert r.returncode==0 and r.stdout.strip()=='OLD_ROUTE_PASSTHROUGH'
