@@ -415,3 +415,263 @@ def probe_technical_model_path(model, features, *, layout, truth, fold_upper_ns,
     result['RNG_state_bookends'] = {k: {'before_sha256': v, 'after_sha256': rng_after[k]} for k, v in rng_before.items()}
     result['RNG_scope'] = 'Python random, NumPy global, Torch CPU and every visible CUDA generator only if CUDA was already initialized; no fresh CUDA initialization permitted'
     return result
+
+
+CONDITIONAL_DIRECTION_CONTROLS = ('linear_logistic', 'tcn', 'patch', 'frozen_probe', 'lightgbm_side')
+
+
+def _direction_bound_arrays(packet, headers, names):
+    for name in names:
+        a = packet[name]; h = headers[name]
+        _need(isinstance(a, np.ndarray) and list(a.shape) == h['shape']
+            and a.dtype.str == h['dtype'] and metrics.digest(a) == h['sha256'],
+            'CONDITIONAL_ARRAY:' + name)
+
+
+def _direction_summary(values):
+    return {'count': len(values), 'mean': float(values.mean()) if len(values) else None,
+        'min': float(values.min()) if len(values) else None,
+        'max': float(values.max()) if len(values) else None,
+        'negative_count': int((values < 0).sum()), 'zero_count': int((values == 0).sum()),
+        'positive_count': int((values > 0).sum())}
+
+
+def review_conditional_direction_outputs(*, targets, target_certificate, task_contract, fit_prior,
+        predictions, prediction_metadata, fit_aggregates, events, event_certificate, episode_context,
+        max_rows, max_legs, causal_strata=None, causal_strata_metadata=None):
+    """Supplied, bound SCORE packets only; no IO, model inference, fit or selection.
+
+    Five direct H1/q90 controls retain the entire issue axis. First-cause scoring
+    stays conditional on the original known-side mask. All-five-TF path readouts
+    use each model's issued non-tie sign on ALL valid issues, never the known-side
+    event cohort. A close-leg association does not turn own-hit P into episode P.
+    Caller authenticates immutable file bytes, parent ancestry and optional causal
+    strata; this function verifies consumed arrays against their bound headers.
+    """
+    from gx1.audit import native_m5_price_path_episode_v1 as episode
+    from gx1.audit import native_m5_price_path_readout_v1 as readout
+    import pandas as pd
+    from gx1.time.session_detector import get_session_id_vectorized, SESSION_ID_INV
+    head = 'first_cause.H1.q90.UP_given_first_any_event'
+    _need(task_contract['head_name'] == head and task_contract['supervised_timeframe'] == 'H1'
+        and task_contract['quantile'] == 'q90' and task_contract['binary_classes'] == {'0': 'DOWN', '1': 'UP'}
+        and task_contract['input_timeframes'] == list(TIMEFRAMES)
+        and task_contract['contract_sha256'] == _sha({k:v for k,v in task_contract.items() if k != 'contract_sha256'}),
+        'CONDITIONAL_TASK_CONTRACT')
+    _need(fit_prior['contract_sha256'] == _sha({k:v for k,v in fit_prior.items() if k != 'contract_sha256'})
+        and fit_prior['both_classes_known'] is True and fit_prior['epsilon_used'] is False
+        and fit_prior['statistical_class_prior_fit_populations'] == 1
+        and fit_prior['FIT_known'] == fit_prior['FIT_UP_positive'] + fit_prior['FIT_DOWN_negative']
+        and fit_prior['positive_probability'] == fit_prior['FIT_UP_positive'] / fit_prior['FIT_known']
+        and 0 < fit_prior['positive_probability'] < 1, 'CONDITIONAL_FROZEN_PRIOR')
+    for key in ('task_contract', 'model_schema'):
+        _need(target_certificate[key] == fit_prior[key], 'CONDITIONAL_PRIOR_BINDING:' + key)
+    _need(target_certificate['fit_class_prior'] == prediction_metadata['tcn']['fit_class_prior']
+        and target_certificate['population_role'] == event_certificate['population_role'] == 'SCORE'
+        and target_certificate['fold_id'] == event_certificate['fold_id'] == 'F1'
+        and target_certificate['source_event_arrays'] == event_certificate['arrays']
+        and target_certificate['levels'] == event_certificate['levels'] == task_contract['source_FIT_levels']
+        and target_certificate['source_dataset'] == event_certificate['source_dataset']
+        and target_certificate['upper_ns'] == event_certificate['upper_ns'], 'CONDITIONAL_PARENT_BINDINGS')
+    keys = ('issue_ns', 'source_rows', 'event', 'event_mask', 'event_available_ns')
+    _direction_bound_arrays(targets, target_certificate['array_headers'], keys)
+    issue, source_rows = targets['issue_ns'], targets['source_rows']; n = len(issue)
+    readout._clock(issue, max_rows)
+    _need(n == target_certificate['rows'] == event_certificate['rows']
+        and source_rows.dtype == np.int64 and source_rows.shape == (n,)
+        and np.all(np.diff(source_rows) > 0), 'CONDITIONAL_FULL_AXIS')
+    shape = (n, 1)
+    y, known, available = (targets[k] for k in ('event', 'event_mask', 'event_available_ns'))
+    _need(y.shape == known.shape == available.shape == shape and y.dtype == known.dtype == np.bool_
+        and available.dtype == np.int64 and np.all(available[~known] == -1)
+        and np.all(available[known] > np.broadcast_to(issue[:,None], shape)[known])
+        and np.all(available[known] < target_certificate['upper_ns'])
+        and fit_prior['fit_cutoff_ns'] <= int(issue.min()), 'CONDITIONAL_KNOWN_MASK')
+    y, known = y[:,0], known[:,0]
+    reasons = ('same_bar_both_SIDE_UNKNOWN', 'no_first_any_event_fullpath_conditional_SIDE_undefined',
+        'no_first_any_event_censored_prefix_UNKNOWN', 'no_risk_or_ineligible_no_ledger_row')
+    coverage = target_certificate['coverage']
+    _need(coverage['rows'] == n and coverage['known_first_cause'] == int(known.sum())
+        and coverage['UP_positive'] == int((known & y).sum())
+        and coverage['DOWN_negative'] == int((known & ~y).sum())
+        and coverage['UNKNOWN_total'] == int((~known).sum())
+        and sum(coverage[k] for k in reasons) == int((~known).sum()), 'CONDITIONAL_UNKNOWN_ACCOUNTING')
+    event_keys = ('issue_ns','source_rows','endpoint_ns','path_mature','path_observed','terminal_observed',
+        'scale_known','terminal_move_bps','terminal_move_atr','mfe_bps','mfe_atr',
+        'pre_mfe_mae_lower_bps','pre_mfe_mae_upper_bps','pre_mfe_mae_lower_atr','pre_mfe_mae_upper_atr',
+        'path_event_hit','path_event_hit_known','path_event_first_hit_bar_known',
+        'path_event_first_hit_interval_lower_ns','path_event_first_hit_interval_upper_ns',
+        'path_event_first_observed_hit_source_row','path_event_event_available_ns')
+    _direction_bound_arrays(events, event_certificate['array_headers'], event_keys)
+    _need(np.array_equal(issue, events['issue_ns']) and np.array_equal(source_rows, events['source_rows']),
+        'CONDITIONAL_EVENT_SAME_AXIS')
+    h = TIMEFRAMES.index('H1'); q = 3; selected_side = np.where(y, 0, 1); rows = np.arange(n)
+    def cause(field): return events['path_event_' + field][rows,h,selected_side,q]
+    lo, hi, hit_rows = (cause(k) for k in ('first_hit_interval_lower_ns','first_hit_interval_upper_ns','first_observed_hit_source_row'))
+    _need(np.all(cause('hit')[known] & cause('hit_known')[known] & cause('first_hit_bar_known')[known])
+        and np.array_equal(cause('event_available_ns')[known], available[:,0][known])
+        and np.all(lo[known] >= issue[known]) and np.all(hi[known] - lo[known] == TICK_NS)
+        and np.all(hi[known] < target_certificate['upper_ns'])
+        and np.all(hit_rows[known] > source_rows[known]), 'CONDITIONAL_FIRST_HIT_PROVENANCE')
+    legs = episode._validated_legs(episode_context, max_legs)
+    _need(episode_context['identity']['fold_id'] == 'F1'
+        and episode_context['identity']['population_role'] == 'SCORE'
+        and episode_context['identity']['read_end_exclusive_ns'] == target_certificate['upper_ns'],
+        'CONDITIONAL_EPISODE_IDENTITY')
+    ids = np.flatnonzero((legs['scale'] == h) & (legs['status'] == 0))
+    ids = ids[np.argsort(legs['origin_ns'][ids], kind='stable')]
+    _need(not len(ids) or np.all(legs['extreme_ns'][ids[:-1]] <= legs['origin_ns'][ids[1:]]),
+        'CONDITIONAL_EPISODE_NONOVERLAP')
+    assigned = np.full(n, -1, np.int64)
+    if len(ids):
+        at = np.searchsorted(legs['origin_ns'][ids], lo, side='right') - 1
+        chosen = ids[np.maximum(at,0)]
+        inside = known & (at >= 0) & (hi <= legs['extreme_ns'][chosen])
+        _need(np.all((hit_rows[inside] > legs['origin_row'][chosen[inside]])
+            & (hit_rows[inside] <= legs['extreme_row'][chosen[inside]])), 'CONDITIONAL_EPISODE_ROW_JOIN')
+        assigned[inside] = chosen[inside]
+    associated_rows = np.flatnonzero(assigned >= 0)
+    order = associated_rows[np.argsort(assigned[associated_rows], kind='stable')]
+    groups, starts, counts = np.unique(assigned[order], return_index=True, return_counts=True)
+    assigned_groups = {int(k):order[start:start+count] for k,start,count in zip(groups,starts,counts)}
+    causal_strata = {} if causal_strata is None else causal_strata
+    _need(type(causal_strata) is dict and all(type(k) is str and k and isinstance(v,np.ndarray)
+        and v.shape == (n,) and v.dtype == np.bool_ for k,v in causal_strata.items()), 'CONDITIONAL_CAUSAL_STRATA')
+    _need(not causal_strata or type(causal_strata_metadata) is dict and bool(causal_strata_metadata),
+        'CONDITIONAL_CAUSAL_STRATA_PROVENANCE')
+    _need(set(predictions) == set(prediction_metadata) == set(fit_aggregates) == set(CONDITIONAL_DIRECTION_CONTROLS),
+        'CONDITIONAL_ALL_FIVE_CONTROLS')
+    dt = issue.astype('datetime64[ns]'); months = dt.astype('datetime64[M]')
+    days = dt.astype('datetime64[D]').astype(np.int64); weeks = (days + 3) // 7
+    sessions = np.asarray(get_session_id_vectorized(pd.to_datetime(issue,utc=True)),np.int64)
+    p0 = fit_prior['positive_probability']; prior_z = np.log(p0) - np.log1p(-p0)
+    baseline_loss = np.logaddexp(0., np.where(y,-prior_z,prior_z)); baseline_brier = (p0-y)**2
+    def weights_by_group(groups):
+        _, inverse, counts = np.unique(groups,return_inverse=True,return_counts=True)
+        return 1. / counts[inverse] / len(counts) if len(counts) else np.empty(0)
+    def score(z, valid, take):
+        selected = take & known & valid; yy, zz = y[selected], z[selected]
+        pp = np.exp(-np.logaddexp(0.,-zz)); loss = np.logaddexp(0.,np.where(yy,-zz,zz)); brier = (pp-yy)**2
+        dloss, dbrier = loss-baseline_loss[selected], brier-baseline_brier[selected]
+        out = {'issues':int(take.sum()),'known_side':int((take&known).sum()),'unknown_side':int((take&~known).sum()),
+            'prediction_valid':int((take&valid).sum()),'scored_known_valid':len(yy),
+            'truth_UP':int(yy.sum()),'truth_DOWN':int((~yy).sum()),
+            'predicted_UP':int((zz>0).sum()),'predicted_DOWN':int((zz<0).sum()),'logit_zero_ties':int((zz==0).sum()),
+            'AUC':metrics.exact_auc(zz,yy),'NLL':float(loss.mean()) if len(yy) else None,
+            'Brier':float(brier.mean()) if len(yy) else None,
+            'prior_NLL':float(baseline_loss[selected].mean()) if len(yy) else None,
+            'prior_Brier':float(baseline_brier[selected].mean()) if len(yy) else None,
+            'model_minus_prior_NLL':float(dloss.mean()) if len(yy) else None,
+            'model_minus_prior_Brier':float(dbrier.mean()) if len(yy) else None,
+            'probability_UP':_direction_summary(pp)}
+        attached = selected & (assigned>=0)
+        if attached.any():
+            w=weights_by_group(assigned[attached]); p=np.exp(-np.logaddexp(0.,-z[attached]))
+            l=np.logaddexp(0.,np.where(y[attached],-z[attached],z[attached]))
+            out['equal_associated_episode']={'issues':int(attached.sum()),'episodes':len(np.unique(assigned[attached])),
+                'model_minus_prior_NLL':float(np.dot(w,l-baseline_loss[attached])),
+                'model_minus_prior_Brier':float(np.dot(w,(p-y[attached])**2-baseline_brier[attached]))}
+        else: out['equal_associated_episode']={'issues':0,'episodes':0,'model_minus_prior_NLL':None,'model_minus_prior_Brier':None}
+        return out
+    reports={}
+    for name in CONDITIONAL_DIRECTION_CONTROLS:
+        packet=predictions[name]; outer=prediction_metadata[name]
+        meta=outer['metadata'] if name=='lightgbm_side' else outer
+        prior_ref=meta['FIT_CLASS_PRIOR'] if name=='lightgbm_side' else meta['fit_class_prior']
+        _need(meta['task_contract']==target_certificate['task_contract']
+            and prior_ref==target_certificate['fit_class_prior'] and meta['model_schema']==target_certificate['model_schema'],
+            'CONDITIONAL_MODEL_TASK:'+name)
+        _direction_bound_arrays(packet,meta['array_headers'],('issue_ns','source_rows','conditional_side_logits','conditional_side_prediction_valid'))
+        z,valid=packet['conditional_side_logits'],packet['conditional_side_prediction_valid']
+        _need(np.array_equal(packet['issue_ns'],issue) and np.array_equal(packet['source_rows'],source_rows)
+            and z.shape==valid.shape==shape and z.dtype==np.float64 and valid.dtype==np.bool_
+            and np.isfinite(z[valid]).all(), 'CONDITIONAL_MODEL_AXIS:'+name)
+        z,valid=z[:,0],valid[:,0]; all_rows=np.ones(n,bool); sign_known=valid&(z!=0)
+        output={'pooled':score(z,valid,all_rows),
+            'per_UTC_month':{str(m):score(z,valid,months==m) for m in np.unique(months)},
+            'per_UTC_week_start':{str(np.datetime64(int(w*7-3),'D')):score(z,valid,weeks==w) for w in np.unique(weeks)},
+            'per_session':{label:score(z,valid,sessions==k) for k,label in SESSION_ID_INV.items()},
+            'causal_strata':{k:score(z,valid,v) for k,v in causal_strata.items()},
+            'FIT_aggregate_only':fit_aggregates[name], 'FIT_row_predictions_used':False,
+            'all_issue_sign_counts':{'UP':int((valid&(z>0)).sum()),'DOWN':int((valid&(z<0)).sum()),
+                'tie_unresolved':int((valid&(z==0)).sum()),'prediction_unavailable':int((~valid).sum())}}
+        known_valid=known&valid
+        delta=np.logaddexp(0.,np.where(y[known_valid],-z[known_valid],z[known_valid]))-baseline_loss[known_valid]
+        wb=[]
+        for w in np.unique(weeks[known_valid]):
+            keep=weeks[known_valid]!=w
+            if keep.any():wb.append(float(delta[keep].mean()))
+        output['leave_one_UTC_week_out_NLL_delta']={'min':min(wb) if wb else None,'max':max(wb) if wb else None,
+            'weeks':len(wb),'scope':'deterministic deletion sensitivity; no CI, independence or significance claim'}
+        output['all_issue_path_outcomes']={}
+        for j,tf in enumerate(TIMEFRAMES):
+            endpoint=events['endpoint_ns'][:,j]
+            path=events['path_observed'][:,j]; terminal=events['terminal_observed'][:,j]
+            _need(path.dtype==terminal.dtype==np.bool_ and np.all(~path|events['path_mature'][:,j])
+                and np.all(endpoint[path|terminal]>issue[path|terminal])
+                and np.all(endpoint[path|terminal]<target_certificate['upper_ns']), 'CONDITIONAL_PATH_MATURITY:'+tf)
+            tfout={}
+            for label,which in [('issued_sign',np.where(z>0,0,1)),('opposite_issued_sign',np.where(z>0,1,0)),
+                    ('always_UP_same_issues',np.zeros(n,np.int64)),('always_DOWN_same_issues',np.ones(n,np.int64))]:
+                sideout={}
+                for unit in ('bps','atr'):
+                    observed=sign_known&path
+                    if unit=='atr':observed &= events['scale_known'][:,j]
+                    vals={k:events[k+'_'+unit][rows,j,which] for k in ('mfe','pre_mfe_mae_lower','pre_mfe_mae_upper')}
+                    _need(all(np.isfinite(a[observed]).all() for a in vals.values())
+                        and np.all(vals['pre_mfe_mae_lower'][observed]>=0)
+                        and np.all(vals['pre_mfe_mae_upper'][observed]>=vals['pre_mfe_mae_lower'][observed]),
+                        'CONDITIONAL_PATH_DOMAIN:'+tf+unit)
+                    termknown=sign_known&terminal
+                    if unit=='atr':termknown &= events['scale_known'][:,j]
+                    signed=events['terminal_move_'+unit][:,j]*np.where(which==0,1.,-1.)
+                    _need(np.isfinite(signed[termknown]).all(),'CONDITIONAL_TERMINAL_DOMAIN')
+                    sideout[unit]={'issued_non_tie_issues':int(sign_known.sum()),'path_observed':int(observed.sum()),
+                        'path_unknown_or_scale_unavailable':int((sign_known&~observed).sum()),
+                        **{k:_direction_summary(a[observed]) for k,a in vals.items()},
+                        'terminal_observed':int(termknown.sum()),'signed_terminal':_direction_summary(signed[termknown]),
+                        'per_UTC_month':{str(m):{'path_observed':int((observed&(months==m)).sum()),
+                            **{k+'_mean':float(a[observed&(months==m)].mean()) if (observed&(months==m)).any() else None for k,a in vals.items()},
+                            'terminal_observed':int((termknown&(months==m)).sum()),
+                            'signed_terminal_mean':float(signed[termknown&(months==m)].mean()) if (termknown&(months==m)).any() else None}
+                            for m in np.unique(months)}}
+                tfout[label]=sideout
+            output['all_issue_path_outcomes'][tf]=tfout
+        perleg=[]
+        for leg_id in ids:
+            at=assigned_groups.get(int(leg_id),np.empty(0,np.int64)); valid_at=at[sign_known[at]]
+            before=issue[valid_at]<legs['origin_ns'][leg_id]
+            perleg.append({'episode_id':legs['episode_id'][leg_id].decode(),'assigned_known_cause_issues':len(at),
+                'issued_non_tie_before_origin':int(before.sum()),'issued_non_tie_at_or_after_origin':int((~before).sum()),
+                'first_issue_lead_to_origin_ns':int(legs['origin_ns'][leg_id]-issue[valid_at].min()) if len(valid_at) else None,
+                'cause_UP':int(y[at].sum()),'cause_DOWN':int((~y[at]).sum()),
+                'issued_sign_agrees_close_leg_direction':int(((z[valid_at]>0)==(legs['direction'][leg_id]==1)).sum())})
+        output['all_complete_H1_episodes']=perleg; reports[name]=output
+    hits=hit_rows[known]
+    _,counts=np.unique(hits,return_counts=True)
+    return {'schema_version':'gx1_conditional_direction_fixed_output_evidence_v1',
+        'scope':'F1 exposed SCORE development; conditional H1q90 SIDE plus descriptive all-issue 5TF price paths',
+        'difference_sign':'model_minus_frozen_FIT_prior; negative proper delta is descriptively better',
+        'known_issue_count':int(known.sum()),'full_issue_count':n,'unknown_issue_count':int((~known).sum()),
+        'unknown_reasons_aggregate':{k:coverage[k] for k in reasons},
+        'unknown_reason_strata_available':False,
+        'first_hit_overlap':{'unique_native_first_hit_rows':len(counts),'repeated_issue_rows':int(len(hits)-len(counts)),
+            'max_issues_per_first_hit_row':int(counts.max()) if len(counts) else 0,
+            'lead_lower_ns':_direction_summary((lo-issue)[known]),'lead_upper_ns':_direction_summary((hi-issue)[known])},
+        'episode_support':{'all_complete_H1_episodes':len(ids),'associated_known_cause_issues':int((assigned>=0).sum()),
+            'unassociated_known_cause_issues':int((known&(assigned<0)).sum()),
+            'H1_censored_fragments':int(((legs['scale']==h)&(legs['status']!=0)).sum())},
+        'models':reports,'causal_strata_metadata':causal_strata_metadata,
+        'causal_strata_hashes':{k:metrics.digest(v) for k,v in causal_strata.items()},
+        'target_contract_sha256':task_contract['contract_sha256'],'FIT_prior_contract_sha256':fit_prior['contract_sha256'],
+        'episode_contract_sha256':episode_context['contract']['contract_sha256'],
+        'issue_ns_sha256':metrics.digest(issue),'source_rows_sha256':metrics.digest(source_rows),
+        'limits':['No model/checkpoint/threshold winner or fit selected','No row-level FIT analysis',
+            'Known first-cause cases are not unconditional direction or event probability',
+            'Episode association and equal weights are descriptive; repeated issues are not IID events',
+            'All-issue path quantities are future research outcomes, not Entry-Q, fills or net profit',
+            'All-five-TF use of the conditional H1 head is descriptive extrapolation, not unconditional direction probability',
+            'Issued/opposite/always-UP/always-DOWN paths share the identical valid non-tie issue population',
+            'Signed MFE and preMFE-MAE interval retained; no guessed same-bar extrema order',
+            'Unresolved historical daily calendar/censoring; no unconditional calibration claim'],
+        'model_fits':0,'NN_forwards':0,'optimizer_updates':0,'economic_edge_proven':False,'trading_authority':False}

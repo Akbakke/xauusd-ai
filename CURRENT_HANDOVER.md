@@ -21,13 +21,20 @@ bash scripts/gx1_handover.sh --check
 ```
 
 Les deretter bare denne filen og aktuelle felt i `NEXT_RUN_POLICY.json`:
-`current_work.twelve_point_research.status`, `completion`, `execution_scope`,
-`next_action`, `active_stage`, `active_plan`, samt de seks globale treningsflaggene.
-`current_work.twelve_point_research` er aktuell arbeidsstatuseier.
+`current_work.direction_low_adverse_work.status`, `current_stage`, `next_action`,
+`active_stage`, `active_plan`, samt de seks globale treningsflaggene.
+`current_work.direction_low_adverse_work` er aktuell arbeidsstatuseier.
+`current_work.twelve_point_research` bevarer den avsluttede12punktpakken.
 `current_work.oof_prefix_work` tilhører den avsluttede F1–F4/META-kampanjen.
 Åpne eldre kvitteringer bare ved et konkret avvik eller en nødvendig ny gate.
 
-Status: `TWELVE_POINT_RESEARCH_COMPLETE_BOUNDED_F1_NO_EDGE_QUALIFIED`.
+Status: `DIRECTION_LOW_ADVERSE_DIAGNOSIS_PREPARING`.
+Brukeren har03.12 godkjent planen og bestilt et aktivt mål: meningsfulle
+OPP/NED-bevegelser med liten konservativ MAE før gunstig MFE fra minutter
+til timer/dager, som grunnlag for senere handler. Første steg er ny eksakt
+output-only diagnose fra ferdige prognoser/targets/episoder uten fit.
+Ingen støy-/MAE-terskel eller nyttevekt gjettes. Fullnative historikk er
+en senere hypotese, ikke målt forbedring. Den gamle12punktpakken er COMPLETE.
 Forskningspakken med 12 punkter er fullført innen dokumentert scope.
 Det varige GX1-målet om dokumentert handelsedge er fortsatt uoppfylt.
 
@@ -147,10 +154,13 @@ gir stdout/stderr som bytes. Dette er operatørkode; ikke kjør gamle launch-loo
 
 ## Neste handling og grenser
 
-Denne bestillingen er overlevering. Ingen ny fit, preflightplan, datainnsamling
-eller oppryddingsjobb er innrømmet. Start med kontrollene øverst og les
-`execution_scope.next_minimum_step` / `next_action`. Det finnes ingen ventende
-modellkjøring å fortsette eller checkpoint som automatisk skal resumes.
+Aktivt mål er03.12-bestillingen om retning med liten motbevegelse.
+Klargjør og kvalifiser én ny output-only-plan med hele issueaksen, sanne
+masker, hendelsesavhengighet/ledetid og signert MFE/konservativ preMFE-MAE.
+Ingen ny fit eller kjøring er innrømmet ennå; alle seks treningsflagg er false.
+Det finnes ingen ventende modellkjøring eller automatisk checkpoint-resume.
+Bruk `current_work.direction_low_adverse_work.next_action`; den avsluttede
+12punktpakkens gamle execution_scope åpner ingen ny kjøring.
 
 Ved videre edgearbeid er det konkrete observerte spørsmålet gapet mellom FIT
 og senere retning, ikke flere identiske runder. Bruk ferdige outputs og riktige

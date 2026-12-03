@@ -1,4 +1,5 @@
 import copy
+import json
 import math
 import numpy as np
 import pytest
@@ -251,3 +252,138 @@ def test_compiler_executes_current_technical_owner_and_exact_all_family_partitio
     assert len(observed['expected_field_names']['mtf_d1']) == 256
     bad = copy.deepcopy(n); bad['execution_profile']['name'] = 'old_GC'
     with pytest.raises(ValueError, match='EXACT_TECHNICAL_PROFILE'): e.compile_technical_evidence_layout(input_normalization=bad)
+
+
+
+def conditional_direction_fixture():
+    from gx1.audit import native_m5_price_path_episode_v1 as ep
+    n=10; tick=e.TICK_NS
+    issue=np.arange(n,dtype=np.int64)*tick+int(np.datetime64('2022-01-03','ns').astype(np.int64))
+    issue[5:]+=7*24*12*tick
+    rows=np.arange(100,110,dtype=np.int64); known=np.array([1,1,1,0,0,1,1,1,0,0],bool)
+    y=np.array([1,0,1,0,0,0,1,0,0,0],bool)
+    task_ref={'path':'/tmp/synthetic_task.json','sha256':'a'*64};prior_ref={'path':'/tmp/synthetic_prior.json','sha256':'b'*64}
+    schema_ref={'path':'/tmp/synthetic_schema.json','sha256':'c'*64};levels={'path':'/tmp/synthetic_levels.json','sha256':'d'*64}
+    evref={'path':'/tmp/synthetic_events.npz','sha256':'e'*64};ds={'path':'/tmp/synthetic_dataset.json','sha256':'f'*64}
+    cutoff=int(issue[-1]+400*tick); available=np.full((n,1),-1,np.int64)
+    events={'issue_ns':issue.copy(),'source_rows':rows.copy(),
+        'endpoint_ns':np.broadcast_to(issue[:,None]+np.array([1,3,12,48,288])*tick,(n,5)).copy(),
+        'path_mature':np.ones((n,5),bool),'path_observed':np.ones((n,5),bool),
+        'terminal_observed':np.ones((n,5),bool),'scale_known':np.ones((n,5),bool)}
+    for unit in ('bps','atr'):
+        events['terminal_move_'+unit]=np.tile(np.array([1.,-2.,3.,-4.,5.]),(n,1))
+        events['mfe_'+unit]=np.full((n,5,2),2.,np.float64);events['mfe_'+unit][:,:,1]=-1.
+        events['pre_mfe_mae_lower_'+unit]=np.full((n,5,2),.2,np.float64)
+        events['pre_mfe_mae_upper_'+unit]=np.full((n,5,2),.7,np.float64)
+    for k in ('hit','hit_known','first_hit_bar_known'):events['path_event_'+k]=np.zeros((n,5,2,4),bool)
+    for k in ('first_hit_interval_lower_ns','first_hit_interval_upper_ns','first_observed_hit_source_row','event_available_ns'):
+        events['path_event_'+k]=np.full((n,5,2,4),-1,np.int64)
+    for i in np.flatnonzero(known):
+        side=0 if y[i] else 1;lo=int(issue[0]+4*tick) if i<5 else int(issue[5]+3*tick)
+        for k in ('hit','hit_known','first_hit_bar_known'):events['path_event_'+k][i,2,side,3]=True
+        for k,value in [('first_hit_interval_lower_ns',lo),('first_hit_interval_upper_ns',lo+tick),
+                        ('first_observed_hit_source_row',104 if i<5 else 108),('event_available_ns',lo+tick)]:
+            events['path_event_'+k][i,2,side,3]=value
+        available[i,0]=lo+tick
+    events['path_observed'][3]=False;events['terminal_observed'][3]=False
+    for k in ('mfe_bps','mfe_atr','pre_mfe_mae_lower_bps','pre_mfe_mae_lower_atr','pre_mfe_mae_upper_bps','pre_mfe_mae_upper_atr'):
+        events[k][3]=np.nan
+    targets={'issue_ns':issue,'source_rows':rows,'event':y[:,None],'event_mask':known[:,None],'event_available_ns':available}
+    def headers(packet):return {k:{'shape':list(a.shape),'dtype':a.dtype.str,'sha256':e.metrics.digest(a)}for k,a in packet.items()}
+    reasons=('same_bar_both_SIDE_UNKNOWN','no_first_any_event_fullpath_conditional_SIDE_undefined',
+        'no_first_any_event_censored_prefix_UNKNOWN','no_risk_or_ineligible_no_ledger_row')
+    coverage={'rows':n,'known_first_cause':6,'UP_positive':3,'DOWN_negative':3,'UNKNOWN_total':4,**{k:1 for k in reasons}}
+    common={'rows':n,'fold_id':'F1','population_role':'SCORE','source_dataset':ds,'levels':levels,'upper_ns':cutoff}
+    tc={**common,'array_headers':headers(targets),'coverage':coverage,'task_contract':task_ref,
+        'fit_class_prior':prior_ref,'model_schema':schema_ref,'source_event_arrays':evref}
+    ec={**common,'arrays':evref,'array_headers':headers(events)}
+    task=e._seal({'head_name':'first_cause.H1.q90.UP_given_first_any_event','supervised_timeframe':'H1',
+        'quantile':'q90','binary_classes':{'0':'DOWN','1':'UP'},'input_timeframes':list(e.TIMEFRAMES),'source_FIT_levels':levels})
+    prior=e._seal({'FIT_known':10,'FIT_UP_positive':4,'FIT_DOWN_negative':6,'positive_probability':.4,
+        'both_classes_known':True,'epsilon_used':False,'statistical_class_prior_fit_populations':1,
+        'fit_cutoff_ns':int(issue[0]-tick),'task_contract':task_ref,'model_schema':schema_ref})
+    pred={};meta={};agg={}
+    for name in e.CONDITIONAL_DIRECTION_CONTROLS:
+        p={'issue_ns':issue.copy(),'source_rows':rows.copy(),
+            'conditional_side_logits':np.array([-1.,2.,0.,1.,-1.,2.,-2.,1.,0.,-1.],np.float64)[:,None],
+            'conditional_side_prediction_valid':np.ones((n,1),bool)}
+        pred[name]=p;mm={'array_headers':headers(p),'task_contract':task_ref,'model_schema':schema_ref}
+        if name=='lightgbm_side':mm['FIT_CLASS_PRIOR']=prior_ref;meta[name]={'metadata':mm}
+        else:mm['fit_class_prior']=prior_ref;meta[name]=mm
+        agg[name]={'measured_aggregate_fixture':True}
+    legs=np.zeros(2,dtype=ep.LEG_DTYPE)
+    for i,(origin,extreme,direction,orow,erow) in enumerate([(issue[0]+3*tick,issue[0]+6*tick,1,103,106),
+          (issue[5]+2*tick,issue[5]+6*tick,-1,107,111)]):
+        legs[i]['scale']=2;legs[i]['direction']=direction;legs[i]['status']=0
+        legs[i]['origin_row']=orow;legs[i]['extreme_row']=erow;legs[i]['origin_ns']=origin;legs[i]['extreme_ns']=extreme
+        legs[i]['origin_price']=100.;legs[i]['extreme_price']=100.+direction
+        legs[i]['origin_ATR']=legs[i]['extreme_ATR']=1.;legs[i]['direction_confirm_ns']=origin+tick
+        legs[i]['opposite_confirm_ns']=extreme+tick;legs[i]['censor_ns']=-1
+        legs[i]['episode_id']=ep._sha(['F1','H1',direction,orow,erow]).encode()
+    contract=ep.episode_contract();context={'contract':contract,'identity':{'contract_sha256':contract['contract_sha256'],
+        'fold_id':'F1','population_role':'SCORE','read_end_exclusive_ns':cutoff},'legs':legs,'legs_sha256':e.metrics.digest(legs)}
+    return dict(targets=targets,target_certificate=tc,task_contract=task,fit_prior=prior,
+        predictions=pred,prediction_metadata=meta,fit_aggregates=agg,events=events,event_certificate=ec,
+        episode_context=context,max_rows=n,max_legs=2)
+
+
+def test_conditional_direction_manual_paired_scores_full_axis_and_dependent_events():
+    a=conditional_direction_fixture();r=e.review_conditional_direction_outputs(**a)
+    model=r['models']['tcn'];pool=model['pooled'];y=a['targets']['event'][:,0];mask=a['targets']['event_mask'][:,0]
+    z=a['predictions']['tcn']['conditional_side_logits'][:,0]
+    losses=[math.log1p(math.exp(float(-v if yy else v)))for v,yy in zip(z[mask],y[mask])]
+    prior=[-math.log(.4 if yy else .6)for yy in y[mask]]
+    assert pool['model_minus_prior_NLL']==pytest.approx(sum(x-p for x,p in zip(losses,prior))/6)
+    assert r['full_issue_count']==10 and r['known_issue_count']==6 and r['unknown_issue_count']==4
+    assert r['first_hit_overlap']['unique_native_first_hit_rows']==2
+    assert r['first_hit_overlap']['repeated_issue_rows']==4
+    assert pool['equal_associated_episode']['episodes']==2
+    assert sum(x['scored_known_valid']for x in model['per_UTC_week_start'].values())==6
+    assert sum(x['scored_known_valid']for x in model['per_session'].values())==6
+    assert len(model['all_complete_H1_episodes'])==2
+    assert model['all_issue_sign_counts']=={'UP':4,'DOWN':4,'tie_unresolved':2,'prediction_unavailable':0}
+    path=model['all_issue_path_outcomes']['M5']['issued_sign']['bps']
+    assert path['issued_non_tie_issues']==8 and path['path_observed']==7
+    assert path['path_unknown_or_scale_unavailable']==1
+    assert path['mfe']['negative_count']>0 and path['mfe']['min']==-1.
+    assert model['FIT_row_predictions_used']is False and r['NN_forwards']==r['model_fits']==0
+    assert 'CI'not in model['pooled']
+    assert model['all_issue_path_outcomes']['M5']['always_UP_same_issues']['bps']['path_observed']==path['path_observed']
+    assert sum(v['path_observed'] for v in path['per_UTC_month'].values())==path['path_observed']
+    json_ready=json.dumps(r,allow_nan=False)
+    assert 'economic_edge_proven' in json_ready
+
+
+def test_conditional_unknown_payload_is_not_a_side_and_no_event_filter_in_paths():
+    a=conditional_direction_fixture();r=e.review_conditional_direction_outputs(**a)
+    unknown=~a['targets']['event_mask'][:,0];a['targets']['event'][unknown,0]=True
+    a['target_certificate']['array_headers']['event']['sha256']=e.metrics.digest(a['targets']['event'])
+    other=e.review_conditional_direction_outputs(**a)
+    assert other['models']==r['models']
+    assert r['models']['tcn']['all_issue_path_outcomes']['M5']['issued_sign']['bps']['path_observed']>r['known_issue_count']
+
+
+@pytest.mark.parametrize('change',['missing_control','prediction_axis','header','prior','unknown_accounting',
+    'future_available','first_hit','path_maturity','preMAE_domain','episode_hash','strata_provenance'])
+def test_conditional_direction_rejects_broken_binding_masks_or_path_domain(change):
+    a=conditional_direction_fixture()
+    if change=='missing_control':a['predictions'].pop('patch')
+    elif change=='prediction_axis':a['predictions']['tcn']['issue_ns'][0]+=e.TICK_NS
+    elif change=='header':a['target_certificate']['array_headers']['event_mask']['sha256']='0'*64
+    elif change=='prior':a['fit_prior']['positive_probability']=.5
+    elif change=='unknown_accounting':a['target_certificate']['coverage']['same_bar_both_SIDE_UNKNOWN']+=1
+    elif change=='future_available':
+        a['targets']['event_available_ns'][0]=a['target_certificate']['upper_ns']
+        a['target_certificate']['array_headers']['event_available_ns']['sha256']=e.metrics.digest(a['targets']['event_available_ns'])
+    elif change=='first_hit':
+        a['events']['path_event_event_available_ns'][0,2,0,3]+=e.TICK_NS
+        a['event_certificate']['array_headers']['path_event_event_available_ns']['sha256']=e.metrics.digest(a['events']['path_event_event_available_ns'])
+    elif change=='path_maturity':
+        a['events']['path_mature'][0,0]=False
+        a['event_certificate']['array_headers']['path_mature']['sha256']=e.metrics.digest(a['events']['path_mature'])
+    elif change=='preMAE_domain':
+        a['events']['pre_mfe_mae_upper_bps'][0,0,1]=.1
+        a['event_certificate']['array_headers']['pre_mfe_mae_upper_bps']['sha256']=e.metrics.digest(a['events']['pre_mfe_mae_upper_bps'])
+    elif change=='episode_hash':a['episode_context']['legs_sha256']='0'*64
+    else:a['causal_strata']={'unbound':np.ones(10,bool)}
+    with pytest.raises((ValueError,KeyError)):e.review_conditional_direction_outputs(**a)

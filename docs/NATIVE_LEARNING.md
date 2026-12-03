@@ -5,6 +5,23 @@ og NEXT_RUN_POLICY.json. Dette er metodekrav, ikke en launchordre eller
 historikk over daglige forsøk. Bruk eksisterende eiere og genuine resultater;
 ikke relanser ferdige inputs, kapasitetstester eller engangsplaner.
 
+## Retning med liten motbevegelse, operatørbestilling03.12.2026
+
+Start med lagrede hele-issue SCORE-prognoser og egne cutoff-korrekte
+prisbanemål: signert MFE og konservativ preMFE-MAE nedre/øvre, separat i bps
+og kausal ATR på alle fem TF. Ingen ny lav-MAE-terskel, fremtidig beste side,
+horisontvinner eller nyttevekt. Sanne masker og total/known/unknown bevares.
+Episoder supplerer issueaksen; retrospektiv episodeorigin er ingen Entry.
+Direkte SIDE er betinget på første hendelse; hele-aksebruk er beskrivende
+og gir ingen ubetinget sannsynlighet, handelsregel eller økonomisk edge.
+
+Direkte kontroller har radvise SCORE-prognoser, men bare aggregerte FIT-kurver.
+Radvise FIT-strata krever egen eksakt nullstegs-readout av fastlagt checkpoint.
+Fullnative kandidat kan gjenbruke eksisterende provider/encoder, men nytt
+issue-relativt hode trenger fersk samlet INITIAL, ekte gradient- og kald
+neste-stegskvalifikasjon. Endres også encoder, isolerer testen ikke historikk
+alene. Eksakte porter og nåstatus eies av policy og CURRENT_HANDOVER.
+
 ## Aktiv forberedelsesprofil 29.11.2026: tekniske indikatorer først
 
 Brukerens vedtak 29.11 styrer den aktive profilen foran eldre profilbeskrivelser

@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-02T23:07:33.515382+00:00",
+  "observed_utc": "2026-12-03T07:36:15.211391+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "TWELVE_POINT_RESEARCH_COMPLETE_BOUNDED_F1_NO_EDGE_QUALIFIED",
+  "status": "DIRECTION_LOW_ADVERSE_DIAGNOSIS_PREPARING",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Handoff ready: read CURRENT_HANDOVER and current_work.twelve_point_research. Twelve bounded studies are complete; no active or pending model job. Reuse finished outputs to diagnose FIT versus later direction before any new falsifiable, qualified exact plan. No automatic F1-F4 rerun, TEST, broker, orders or promotion.",
+  "next_action": "Qualify one zero-fit output-only diagnosis of saved whole-axis F1 SCORE predictions, conditional direction, overlap/lead and issue-relative signed MFE/conservative preMFE-MAE. Reuse completed targets and episodes. No model job or consumed-plan rerun admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "HANDOVER_READY: completed12 bounded studies; no research process, no active plan/stage, all six global training flags closed.",
+    "current_activity": "Preparing direction/low-adverse output-only diagnosis after completed12point study; no active model/admitted run.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7395,7 +7395,7 @@
       "stable_run_policy": "Brief status only during stable work; existing hardware guards own frequent telemetry. No minute-level model polling or filler jobs.",
       "thread_heartbeat_id": "gx1-fullf-r-m5-entry"
     },
-    "current_research_id": "GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
+    "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "fresh_dataset_requested": true,
     "replacement_dataset_accepted": true,
     "obsolete_generated_cleanup_complete": false,
@@ -7426,7 +7426,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "No technical handoff blocker. Later directional generalization and net trading edge remain unproven; costs, historical daily calendar/censoring and external-source asof limits remain explicit.",
+    "current_blocker": "Exact zero-fit source/report and plan qualification pending; directional generalization and low-adverse predictive value unproven.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -33942,7 +33942,39 @@
         "cleanup_admitted": false
       }
     },
-    "active_plan": null
+    "active_plan": null,
+    "direction_low_adverse_work": {
+      "status": "DIRECTION_LOW_ADVERSE_DIAGNOSIS_PREPARING",
+      "observed_utc": "2026-12-03T07:36:15.211391+00:00",
+      "operator_authorization": {
+        "date": "2026-12-03",
+        "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
+        "scope": "Execute approved staged offline edge plan, one qualified exact plan at a time; future trades are an objective, not current order authority."
+      },
+      "goal_thread_id": "01a23a8f-9fcd-7702-a730-f73fb275203a",
+      "objective": "Meaningful UP/DOWN forecast with low conservative preMFE-MAE from minutes to hours/days, toward later movement capture by trades; no guessed noise/MAE thresholds or utility weights.",
+      "parent_completed_research": "current_work.twelve_point_research",
+      "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
+      "active_stage": null,
+      "active_plan": null,
+      "next_action": "Qualify one zero-fit output-only diagnosis of saved whole-axis F1 SCORE predictions, conditional direction, overlap/lead and issue-relative signed MFE/conservative preMFE-MAE. Reuse completed targets and episodes. No model job or consumed-plan rerun admitted.",
+      "new_fit_admitted": false,
+      "model_winner_selected": false,
+      "threshold_selected_on_SCORE": false,
+      "TEST_authorized": false,
+      "M1_authorized": false,
+      "Entry_Exit_broker_orders_spending_promotion_authorized": false,
+      "current_stage": "PREPARE_QUALIFY_OUTPUT_ONLY_DIAGNOSIS",
+      "known_limits": [
+        "F1 FIT2021/SCORE2022 is exposed development",
+        "Direct SIDE is conditioned on observed first event; all issues remain denominator",
+        "Daily calendar/censoring independence and intrabar order unqualified",
+        "Only aggregate FIT curves exist; per-row FIT needs separate zero-update readout",
+        "Fullnative function and throughput not qualified",
+        "No economic edge or realized fills proven"
+      ],
+      "jobs": {}
+    }
   },
   "gc_order_flow_research_20261006": {
     "research_id": "GC_ORDER_FLOW_RESEARCH_001",

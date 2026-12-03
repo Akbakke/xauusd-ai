@@ -15,6 +15,33 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørbestilling03.12.2026: meningsfull retning med liten motbevegelse
+
+Brukeren godkjenner den foreslåtte trinnvise edgeplanen og bestiller et aktivt
+mål: forutse meningsfulle OPP/NED-bevegelser med liten konservativ MAE før
+gunstig MFE, fra minutter til timer/dager. Lite retning/støy er ikke ønskede
+muligheter. Sluttmålet er senere handler som fanger bevegelsene; denne
+bestillingen åpner offline prognose-/prisbaneundersøkelse, ikke ordre.
+
+Start med eksisterende hele-issue-prognoser, sanne masker, hendelser og
+prisbanemål. Skill rangering, kalibrering, hendelsesavhengighet, ledetid og
+motbevegelse. Ingen støy-/MAE-terskel, klassekvote eller nyttevekt gjettes eller
+velges på senere SCORE. Signert MFE, ikke-negativ MAE og ukjent intrabarorden
+beholdes. Et etterpå kjent stort utslag er aldri et kausalt prognosefilter.
+
+Deretter kvalifiseres én falsifiserbar kandidat om gangen etter målte mangler.
+Eksisterende fulle native sekvenser/encodere og genuine familier prioriteres
+til avgrenset sammenligning. Ny funksjon trenger egen input-/mål-/modellidentitet,
+INITIAL og mekanikkbevis. Kronologiske delvinduer trenger egne tidligere,
+målmodne statistikker/priorer. Dette åpner ingen brukt plan eller automatisk
+F1–F4/META-serie. Alle fem TF og fire native D1-felt beholdes; nåværende domene
+hevdes ikke å dekke vilkårlige dager. GC/ekstern makro er fortsatt utsatt.
+
+Eksakt ny policyadmisjon, én tung jobb, kildefrys, alle vakter, M1-forbud og
+TEST-segl består. Entry/Exit, live/paper/demo, broker/ordre, spending og
+promotion er stengt. Prognoseskår/quote-markout er ikke handelsøkonomi.
+Aktuell arbeidsstatus eies av current_work.direction_low_adverse_work i policy.
+
 ## Operatørbestilling02.12.2026: tolv forskningspunkter
 
 Brukeren bestiller: «Perfekt. Lag deg et mål og fullfør ALLE disse 12 punktene»
