@@ -286,3 +286,169 @@ def test_execution_requires_plan_bound_physical_source_backup(monkeypatch):
     policy['new']['SOURCE_backup_verified'] = False
     with pytest.raises(ValueError, match='SOURCE_BACKUP_REQUIRED'):
         x.validate_gate(policy, plan, binding, admitted=True)
+
+
+def survival_arrays(rows):
+    return {'issue_ns':np.arange(rows,dtype=np.int64),'source_rows':np.arange(rows,dtype=np.int64)+100,
+        'end_CDF':np.zeros((rows,5,4,5),np.float64),'prediction_valid':np.ones((rows,5,4,5),bool),
+        'first_hit_time_quantile_upper_lead':np.zeros((rows,5,4,5,4),np.int16),
+        'time_quantile_reached':np.zeros((rows,5,4,5,4),bool)}
+
+
+def test_survival_inventory_is_header_only_and_decode_consumes_only_four_arrays(monkeypatch,tmp_path):
+    arrays=survival_arrays(3);path=tmp_path/'SURV.npz';np.savez(path,**arrays);binding=x.base.ref(path)
+    original=np.load
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('header inspection decoded arrays'))
+    inventory=x.survival_header_inventory(binding,3)
+    assert set(inventory)==set(arrays) and all(v['header_bytes']+v['payload_bytes']==v['uncompressed_bytes']for v in inventory.values())
+    monkeypatch.setattr(np,'load',original)
+    plan={'kind':'act_side_readout','inputs':{'surv':binding},'survival_headers':inventory,
+        'payloads':{'survival':{'input_key':'surv','metadata_key':'result','headers_path':None}}}
+    packet=x.load_packets(plan,{})['survival']
+    assert set(packet)==set(x.SURVIVAL_CONSUMED)
+    assert all(np.array_equal(packet[k],arrays[k])for k in packet)
+    bad=dict(binding,sha256='b'*64)
+    with pytest.raises(ValueError,match='SURVIVAL_ARCHIVE_SHA'):x.survival_header_inventory(bad,3)
+
+
+@pytest.mark.parametrize('defect',['object','shape','extra','fortran','trailing_bytes','CRC'])
+def test_survival_headers_and_admitted_decode_reject_malformed_members(tmp_path,defect):
+    import io,zipfile
+    arrays=survival_arrays(2)
+    if defect=='object':arrays['end_CDF']=np.full((2,5,4,5),None,object)
+    if defect=='shape':arrays['end_CDF']=np.zeros((2,5,4,4))
+    if defect=='extra':arrays['unexpected']=np.zeros(1)
+    if defect=='fortran':arrays['end_CDF']=np.asfortranarray(arrays['end_CDF'])
+    path=tmp_path/(defect+'.npz');np.savez(path,**arrays)
+    if defect=='trailing_bytes':
+        with zipfile.ZipFile(path)as archive:members={v.filename:archive.read(v)for v in archive.infolist()}
+        members['end_CDF.npy']+=b'x'
+        with zipfile.ZipFile(path,'w')as archive:
+            for name,value in members.items():archive.writestr(name,value)
+    if defect=='CRC':
+        # Corrupt a consumed data byte without altering the authenticated header.
+        import struct
+        with zipfile.ZipFile(path)as archive:info=archive.getinfo('end_CDF.npy')
+        raw=bytearray(path.read_bytes());names,extra=struct.unpack_from('<HH',raw,info.header_offset+26)
+        offset=info.header_offset+30+names+extra+128;raw[offset]^=1;path.write_bytes(raw)
+        inventory=x.survival_header_inventory(x.base.ref(path),2)
+        plan={'kind':'act_side_readout','inputs':{'s':x.base.ref(path)},'survival_headers':inventory,
+            'payloads':{'survival':{'input_key':'s','metadata_key':'result','headers_path':None}}}
+        with pytest.raises(zipfile.BadZipFile):x.load_packets(plan,{})
+    else:
+        with pytest.raises(ValueError,match='SURVIVAL_'):x.survival_header_inventory(x.base.ref(path),2)
+
+
+def act_packet_fixture():
+    probability=np.r_[np.arange(21)/20,.31,np.nan];arrays=survival_arrays(len(probability))
+    arrays['end_CDF'][:,2,3,2]=probability;arrays['end_CDF'][:,2,3,3]=probability*.4;arrays['end_CDF'][:,2,3,4]=probability*.6
+    arrays['prediction_valid'][-1,2,3,2]=False
+    arrays['prediction_valid'][-2,2,3,3:]=False # ACT remains available independently.
+    packet={k:arrays[k]for k in x.SURVIVAL_CONSUMED};n=len(probability)
+    plan={'inputs':{'survival_result':ref('/surv_result.json'),'survival_arrays':ref('/surv.npz')},
+        'documents':{'target_certificate':'target'},'act_definition':{'consistency_bound':{'absolute_tolerance':(64*np.finfo(float).eps/2)/(1-64*np.finfo(float).eps/2)}}}
+    docs={'target':{'issue_ns_sha256':x.base.digest(packet['issue_ns']),'source_rows_sha256':x.base.digest(packet['source_rows'])}}
+    return plan,docs,packet
+
+
+def test_act_bins_keep_every_edge_empty_bin_unavailable_and_canonical_ACT():
+    plan,docs,packet=act_packet_fixture();strata,meta=x.act_strata(plan,docs,packet)
+    assert len(strata)==21 and len(meta['bins'])==20 and np.all(sum(strata.values())==1)
+    assert all(meta['bins'][i]['issues']==1 for i in range(19)if i!=6)
+    assert meta['bins'][6]['issues']==2 and meta['bins'][19]['issues']==2
+    assert strata['ACT_unavailable'].sum()==1 and meta['ACT_valid_cause_unavailable']==1
+    assert meta['consistency_issues_all_three_valid']==21
+    # Published ACT at .5 remains in bin10 even if cause summation rounds below.
+    packet['end_CDF'][10,2,3,3]=.25;packet['end_CDF'][10,2,3,4]=.25-np.spacing(.5)
+    strata,_=x.act_strata(plan,docs,packet);assert list(strata.values())[10][10]
+    packet['prediction_valid'][:]=False
+    strata,meta=x.act_strata(plan,docs,packet)
+    assert all(v['issues']==0 for v in meta['bins']) and strata['ACT_unavailable'].sum()==23
+    assert meta['max_abs_ACT_minus_competing_UP_DOWN'] is None
+
+
+@pytest.mark.parametrize('defect',['identity','domain','cause_domain','cause_sum'])
+def test_act_invalid_domains_or_source_identity_fail_closed(defect):
+    p,d,a=act_packet_fixture()
+    if defect=='identity':a['source_rows'][0]+=1
+    elif defect=='domain':a['end_CDF'][0,2,3,2]=1.1
+    elif defect=='cause_domain':a['end_CDF'][0,2,3,3]=np.nan
+    else:a['end_CDF'][0,2,3,4]=.1
+    with pytest.raises(ValueError,match='ACT_'):x.act_strata(p,d,a)
+
+
+def act_builder_fixture(monkeypatch,tmp_path):
+    template=valid_plan();template['limits']['max_rows']=70881
+    documents={};policy={'current_work':{x.WORK_KEY:{'next_diagnostic':{}}}}
+    def bind(key,value):
+        r=ref(tmp_path/(key+'.json'));documents[r['path']]=value;return r
+    stages={'template':'direction_path_readout_20261203_002','native':'native_full_direction_cuda_sci_20261203_002',
+        'survival':'native_m5_price_path_research_20261202_001_ext_f1_survival_tcn_scientific_001'}
+    diagnostic={'models':{k:{'all_issue_sign_counts':{'UP':70881,'DOWN':0,'prediction_unavailable':0,'tie_unresolved':0}}for k in x.ACT_MODEL_NAMES}}
+    native={'SCORE_predictions':{'arrays':ref('/native.npz')},'diagnostics':bind('native_diagnostic',diagnostic)}
+    survivor={'SCORE_predictions':{'arrays':ref('/survival.npz')}}
+    for role,stage in stages.items():
+        policy[stage]={k:bind(role+'_'+k,template if role=='template'and k=='plan'else(native if role=='native'and k=='result'else(survivor if role=='survival'and k=='result'else{})))for k in ('plan','claim','result','terminal')}
+        for label in ('SOURCE','FINAL'):policy[stage][label+'_backup']={k:bind(role+'_'+label+'_'+k,{})for k in ('receipt','manifest')}
+    policy['current_work'][x.WORK_KEY]['next_diagnostic']={'cached_ACT_scientific_result':policy[stages['survival']]['result'],
+        'cached_ACT_SCORE_arrays':survivor['SCORE_predictions']['arrays']}
+    path=tmp_path/'policy.json';path.write_text(json.dumps(policy));monkeypatch.setattr(x.base,'POLICY',path)
+    monkeypatch.setattr(x.base,'read',lambda r:documents.get(r['path'],{}));monkeypatch.setattr(x.base,'git',lambda *a:'c'*40)
+    monkeypatch.setattr(x,'survival_header_inventory',lambda *a:{k:{'payload_bytes':1}for k in (*x.SURVIVAL_CONSUMED,'first_hit_time_quantile_upper_lead','time_quantile_reached')})
+    monkeypatch.setattr(x,'validate_parents',lambda *a:None);monkeypatch.setattr(x,'validate_act_side_metadata',lambda *a:None)
+    return x.build_act_side_plan(name='DIRECTION_ACT_SIDE_READOUT_20261203_001',source_owners=template['source_owners'])
+
+
+def test_actual_act_builder_preserves_identity_and_old_defaults(monkeypatch,tmp_path):
+    plan=act_builder_fixture(monkeypatch,tmp_path);x.validate_plan(plan)
+    assert plan['name']=='DIRECTION_ACT_SIDE_READOUT_20261203_001' and plan['stage']==plan['name'].lower()
+    assert Path(plan['output_root']).name==plan['name'] and len(plan['payloads'])==10
+    assert plan['act_definition']['bin_edges']==[i/20 for i in range(21)]
+    assert 'all20' in plan['hypothesis'] and 'Output-only' in plan['hypothesis']
+    for key,value in [('name','lightgbm_side'),('stage','lightgbm_side'),('output_root','/tmp/wrong')]:
+        wrong=copy.deepcopy(plan);wrong[key]=value
+        with pytest.raises(ValueError,match='ACT_'):x.validate_plan(wrong)
+    old=valid_plan();x.validate_plan(old)
+    old['name']='DIRECTION_ACT_SIDE_READOUT_20261203_001';old['stage']=old['name'].lower()
+    with pytest.raises(ValueError,match='PLAN_IDENTITY'):x.validate_plan(old)
+
+
+def test_act_report_keeps_six_real_models_compact_FIT_and_identical_issue_masks(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    p,documents,survival=act_packet_fixture();n=len(survival['issue_ns'])
+    p['documents']={k:k for k in x.DOCUMENT_KEYS};documents['target_certificate']=documents.pop('target')
+    documents.update(task_contract={},fit_prior={},event_certificate={},episode_result={'context':{'episode_contract':{},'episode_identity':{},'legs_sha256':'a'*64}})
+    p['model_results']={k:k+'_result'for k in x.ACT_MODEL_NAMES};p['inputs']['native_result']=ref('/native_result.json')
+    p['limits']={'max_rows':n,'max_legs':2};p['shared_issued_mask_expected']={'rows':n,'sha256':x.base.digest(np.ones(n,bool))}
+    packets={'targets':{},'events':{},'episode_context':{'legs':np.zeros(2)},'survival':survival}
+    for key in x.ACT_MODEL_NAMES:
+        documents[p['model_results'][key]]={'SCORE_predictions':{'actual_model':key}}
+        documents[p['model_results'][key]]['whole_FIT_metrics'if key=='lightgbm_side'else'curves']={'original':key}
+        packets['prediction_'+key]={'conditional_side_logits':np.ones((n,1),np.float32 if key=='native_full_direction'else np.float64),
+            'conditional_side_prediction_valid':np.ones((n,1),bool)}
+    documents['native_full_direction_result']['FIT_scores']={'FIT_PASS002':{'rows':70579,'known_SIDE_rows':12927,
+        'unknown_SIDE_rows':57652,'metrics':{'NLL':.69},'elapsed_seconds':1.,'full_state_before':'DO_NOT_COPY'}}
+    captured={}
+    def review(**kw):captured.update(kw);return {'scope':'synthetic adapter'}
+    monkeypatch.setattr(evidence,'review_conditional_direction_outputs',review)
+    output=x.report(p,documents,packets)if p.get('kind')else x.report_act_side(p,documents,packets)
+    assert captured['model_names']==x.ACT_MODEL_NAMES and captured['h1_path_by_causal_strata'] is True
+    assert len(captured['causal_strata'])==21 and captured['path_summary_quantiles']==[0,.5,.9,.95,.99,1]
+    assert 'DO_NOT_COPY'not in json.dumps(captured['fit_aggregates'])
+    assert output['shared_issued_mask']['rows']==n and output['model_constructions']==output['backward_calls']==0
+    assert output['CUDA_initialized'] is False
+    from types import SimpleNamespace
+    with monkeypatch.context()as context:
+        context.setitem(sys.modules,'torch',SimpleNamespace(cuda=SimpleNamespace(is_initialized=lambda:True)))
+        with pytest.raises(ValueError,match='ACT_NO_CUDA_CONTEXT'):x.report_act_side(p,documents,packets)
+    # Same count, different missing rows is never silently intersected.
+    packets['prediction_native_full_direction']['conditional_side_prediction_valid'][0]=False
+    packets['prediction_linear_logistic']['conditional_side_prediction_valid'][1]=False
+    with pytest.raises(ValueError,match='ACT_IDENTICAL_ISSUED_MASK'):x.report_act_side(p,documents,packets)
+
+
+def test_act_preflight_reuses_lifecycle_without_claim_or_decode(monkeypatch,tmp_path):
+    plan,binding=fake_run(monkeypatch,tmp_path);plan['kind']='act_side_readout'
+    monkeypatch.setattr(x,'load_packets',lambda *a:pytest.fail('ACT preflight decoded'))
+    assert x.run(Path(binding['path']),binding['sha256'],preflight=True)['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_ARRAY_DECODE'
+    assert not Path(plan['output_root']).exists()

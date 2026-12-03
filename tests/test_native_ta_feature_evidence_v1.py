@@ -554,3 +554,110 @@ def test_conditional_empty_path_quantiles_stay_unknown_without_epsilon():
     assert all(q['value']is None for q in path['mfe']['quantiles'])
     assert weighted['same_known_path_cohort']['issues']==0
     assert weighted['same_associated_path_cohort']['equal_group']['pre_mfe_mae_upper']['mean']is None
+
+
+def test_h1_causal_strata_paths_respect_supplied_boundaries_masks_and_unknowns():
+    a=native_conditional_direction_fixture();name=a['model_names'][0]
+    # Synthetic ACT boundaries belong to this caller, never the path helper.
+    activity=np.array([0.,.5,.5,1.,1.,np.nan,.5,.2,.8,.9])
+    finite=np.isfinite(activity)
+    a['causal_strata']={'below_half':finite&(activity<.5),
+        'half_through_one':finite&(activity>=.5)&(activity<=1),
+        'unavailable':~finite,'empty':np.zeros(10,bool)}
+    a['causal_strata_metadata']={'scope':'synthetic supplied issue-causal probability masks',
+        'boundaries':'[0,.5),[.5,1]; UNKNOWN separate'}
+    packet=a['predictions'][name];packet['conditional_side_prediction_valid'][9]=False
+    packet['conditional_side_logits'][9]=np.nan
+    for key in ('conditional_side_logits','conditional_side_prediction_valid'):
+        a['prediction_metadata'][name]['array_headers'][key]['sha256']=e.metrics.digest(packet[key])
+    a['events']['scale_known'][4,2]=False
+    a['event_certificate']['array_headers']['scale_known']['sha256']=e.metrics.digest(a['events']['scale_known'])
+    levels=[0,.5,.9,.95,.99,1]
+    result=e.review_conditional_direction_outputs(**a,path_summary_quantiles=levels,h1_path_by_causal_strata=True)
+    model=result['models'][name];strata=model['H1_path_by_causal_strata']
+    assert {k:v['issues']for k,v in strata.items()}=={'below_half':2,'half_through_one':7,'unavailable':1,'empty':0}
+    high=strata['half_through_one']
+    assert high['all_issue_sign_counts']=={'UP':2,'DOWN':2,'tie_unresolved':2,'prediction_unavailable':1}
+    assert model['causal_strata']['half_through_one']['known_side']==3
+    for label in ('issued_sign','opposite_issued_sign','always_UP_same_issues','always_DOWN_same_issues'):
+        bps=high['path_outcomes'][label]['bps'];atr=high['path_outcomes'][label]['atr']
+        assert bps['issued_non_tie_issues']==4 and bps['path_observed']==3
+        assert bps['path_unknown_or_scale_unavailable']==1 and bps['terminal_observed']==3
+        assert atr['path_observed']==2 and atr['path_unknown_or_scale_unavailable']==2
+        weighted=high['descriptive_path_weighting'][label]['bps']
+        assert weighted['known_first_cause_issues']==2 and weighted['unknown_side_or_no_event_issues']==2
+        assert weighted['same_known_path_cohort']['issues']==2 < bps['path_observed']
+        assert [q['probability']for q in bps['pre_mfe_mae_upper']['quantiles']]==levels
+    empty=strata['empty']['path_outcomes']['issued_sign']['bps']
+    assert empty['path_observed']==0 and empty['mfe']['mean']is None
+    assert all(q['value']is None for q in empty['mfe']['quantiles'])
+    assert sum(s['path_outcomes']['issued_sign']['bps']['path_observed']for s in strata.values())==model['all_issue_path_outcomes']['H1']['issued_sign']['bps']['path_observed']
+    assert 'never a causal filter' in high['scope']
+    json.dumps(result,allow_nan=False)
+
+
+def test_h1_stratum_weighting_recomputes_groups_and_compares_identical_subcohorts():
+    a=native_conditional_direction_fixture();name=a['model_names'][0];tick=e.TICK_NS
+    lo=int(a['targets']['issue_ns'][0]+7*tick)
+    for key,value in [('first_hit_interval_lower_ns',lo),('first_hit_interval_upper_ns',lo+tick),
+                      ('first_observed_hit_source_row',107),('event_available_ns',lo+tick)]:
+        field='path_event_'+key;a['events'][field][0,2,0,3]=value
+        a['event_certificate']['array_headers'][field]['sha256']=e.metrics.digest(a['events'][field])
+    a['targets']['event_available_ns'][0,0]=lo+tick
+    a['target_certificate']['array_headers']['event_available_ns']['sha256']=e.metrics.digest(a['targets']['event_available_ns'])
+    rows=[0,1,5,6,7];which=np.where(a['predictions'][name]['conditional_side_logits'][:,0]>0,0,1)
+    for field,values in [('pre_mfe_mae_lower_bps',[0.,2.,10.,14.,18.]),
+                         ('pre_mfe_mae_upper_bps',[1.,3.,11.,15.,19.])]:
+        a['events'][field][rows,2,which[rows]]=values
+        a['event_certificate']['array_headers'][field]['sha256']=e.metrics.digest(a['events'][field])
+    take=np.zeros(10,bool);take[[0,1,4,5,6]]=True
+    a['causal_strata']={'declared_band':take,'other':~take}
+    a['causal_strata_metadata']={'scope':'synthetic fixed supplied masks, no selected issue'}
+    model=e.review_conditional_direction_outputs(**a,path_summary_quantiles=[0,.5,.9,.95,.99,1],
+        h1_path_by_causal_strata=True)['models'][name]
+    report=model['H1_path_by_causal_strata']['declared_band']
+    weighted=report['descriptive_path_weighting']['issued_sign']['bps']
+    full=weighted['same_known_path_cohort'];attached=weighted['same_associated_path_cohort']
+    assert full['issues']==4 and full['unique_first_hit_rows']==3
+    assert attached['issues']==3 and attached['associated_episodes']==2
+    assert weighted['known_path_unassociated_issues']==1
+    assert full['unweighted']['pre_mfe_mae_lower']['mean']==pytest.approx(6.5)
+    assert full['equal_group']['pre_mfe_mae_lower']['mean']==pytest.approx(14/3)
+    assert attached['unweighted']['pre_mfe_mae_lower']['mean']==pytest.approx(26/3)
+    assert attached['equal_group']['pre_mfe_mae_lower']['mean']==pytest.approx(7.)
+    # Group sizes1and2 inside this stratum, not1and3 from the global cohort.
+    assert attached['equal_group']['pre_mfe_mae_lower']['mean']!=model['H1_descriptive_path_weighting']['references']['issued_sign']['bps']['same_associated_path_cohort']['equal_group']['pre_mfe_mae_lower']['mean']
+    assert [q['value']for q in attached['unweighted']['pre_mfe_mae_lower']['quantiles']]==[2.,10.,14.,14.,14.,14.]
+    assert [q['value']for q in attached['equal_group']['pre_mfe_mae_lower']['quantiles']]==[2.,2.,14.,14.,14.,14.]
+    for lane in report['path_outcomes']:
+        assert report['path_outcomes'][lane]['bps']['path_observed']==5
+        group=report['descriptive_path_weighting'][lane]['bps']
+        assert group['same_known_path_cohort']['issues']==4
+        assert group['same_associated_path_cohort']['issues']==3
+
+
+@pytest.mark.parametrize('missing',['request_bool','strata','quantiles','provenance'])
+def test_h1_path_strata_requires_explicit_declared_request(missing):
+    a=native_conditional_direction_fixture()
+    a.update(causal_strata={'all':np.ones(10,bool)},causal_strata_metadata={'scope':'synthetic'})
+    kwargs={'h1_path_by_causal_strata':True,'path_summary_quantiles':[0,.5,.9,.95,.99,1]}
+    if missing=='request_bool':kwargs['h1_path_by_causal_strata']=1
+    elif missing=='strata':a['causal_strata']={}
+    elif missing=='quantiles':kwargs['path_summary_quantiles']=None
+    else:a['causal_strata_metadata']=None
+    with pytest.raises(ValueError):e.review_conditional_direction_outputs(**a,**kwargs)
+
+
+def test_h1_strata_all_mask_matches_global_paths_and_default_output_is_unchanged():
+    a=native_conditional_direction_fixture();levels=[0,.5,.9,.95,.99,1]
+    original=e.review_conditional_direction_outputs(**a,path_summary_quantiles=levels)
+    explicit=e.review_conditional_direction_outputs(**a,path_summary_quantiles=levels,h1_path_by_causal_strata=False)
+    assert original==explicit
+    a.update(causal_strata={'all':np.ones(10,bool)},causal_strata_metadata={'scope':'synthetic full issue axis'})
+    result=e.review_conditional_direction_outputs(**a,path_summary_quantiles=levels,h1_path_by_causal_strata=True)
+    model=result['models'][a['model_names'][0]];stratum=model['H1_path_by_causal_strata']['all']
+    for lane,units in stratum['path_outcomes'].items():
+        for unit,out in units.items():
+            whole=model['all_issue_path_outcomes']['H1'][lane][unit]
+            assert out=={k:v for k,v in whole.items()if k!='per_UTC_month'}
+    assert stratum['descriptive_path_weighting']==model['H1_descriptive_path_weighting']['references']

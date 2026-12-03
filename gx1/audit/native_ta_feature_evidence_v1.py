@@ -469,7 +469,8 @@ def _direction_prediction_metadata(name, outer):
 def review_conditional_direction_outputs(*, targets, target_certificate, task_contract, fit_prior,
         predictions, prediction_metadata, fit_aggregates, events, event_certificate, episode_context,
         max_rows, max_legs, causal_strata=None, causal_strata_metadata=None,
-        model_names=CONDITIONAL_DIRECTION_CONTROLS, path_summary_quantiles=None):
+        model_names=CONDITIONAL_DIRECTION_CONTROLS, path_summary_quantiles=None,
+        h1_path_by_causal_strata=False):
     """Supplied, bound SCORE packets only; no IO, model inference, fit or selection.
 
     Named direct H1/q90 functions retain the entire issue axis. First-cause scoring
@@ -479,8 +480,11 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
     Caller authenticates immutable file bytes, parent ancestry and optional causal
     strata; this function verifies consumed arrays against their bound headers.
     Optional path quantiles are descriptive; H1 group weights never choose an
-    issue or invent an episode entry. Defaults preserve the original output.
+    issue or invent an episode entry. H1 paths within supplied causal strata
+    require an explicit opt-in; no model or outcome-derived stratum is created
+    here. Defaults preserve the original output.
     """
+    _need(type(h1_path_by_causal_strata) is bool, 'CONDITIONAL_H1_PATH_STRATA_REQUEST')
     _need(type(model_names) in (list,tuple) and len(model_names) > 0
         and all(type(name) is str and name for name in model_names)
         and len(set(model_names)) == len(model_names), 'CONDITIONAL_MODEL_NAMES')
@@ -583,6 +587,8 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
         and v.shape == (n,) and v.dtype == np.bool_ for k,v in causal_strata.items()), 'CONDITIONAL_CAUSAL_STRATA')
     _need(not causal_strata or type(causal_strata_metadata) is dict and bool(causal_strata_metadata),
         'CONDITIONAL_CAUSAL_STRATA_PROVENANCE')
+    _need(not h1_path_by_causal_strata or bool(causal_strata) and path_summary_quantiles is not None,
+        'CONDITIONAL_H1_PATH_STRATA_DECLARATION')
     dt = issue.astype('datetime64[ns]'); months = dt.astype('datetime64[M]')
     days = dt.astype('datetime64[D]').astype(np.int64); weeks = (days + 3) // 7
     sessions = np.asarray(get_session_id_vectorized(pd.to_datetime(issue,utc=True)),np.int64)
@@ -635,6 +641,22 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
                            for k,a in vals.items()},
             'equal_group': {k:_direction_weighted_summary(a[selected],equal_group,path_summary_quantiles)
                             for k,a in vals.items()}}
+    def path_population(sign_mask, observed, termknown, vals, signed):
+        return {'issued_non_tie_issues':int(sign_mask.sum()),'path_observed':int(observed.sum()),
+            'path_unknown_or_scale_unavailable':int((sign_mask&~observed).sum()),
+            **{k:_direction_summary(a[observed],quantiles=path_summary_quantiles) for k,a in vals.items()},
+            'terminal_observed':int(termknown.sum()),'signed_terminal':_direction_summary(signed[termknown])}
+    def h1_path_weighting(sign_mask, observed, vals):
+        selected=known&observed; attached=selected&(assigned>=0)
+        return {'valid_non_tie_issues':int(sign_mask.sum()),
+            'known_first_cause_issues':int((known&sign_mask).sum()),
+            'unknown_side_or_no_event_issues':int((~known&sign_mask).sum()),
+            'known_side_path_unknown_or_scale_unavailable':int((known&sign_mask&~observed).sum()),
+            'known_path_unassociated_issues':int((selected&(assigned<0)).sum()),
+            'same_known_path_cohort':path_weighting(selected,vals,hit_rows),
+            'same_associated_path_cohort':path_weighting(attached,vals,assigned),
+            'equal_group_owners':{'same_known_path_cohort':'first native hit row',
+                                  'same_associated_path_cohort':'associated complete H1 episode'}}
     reports={}
     for name in model_names:
         packet=predictions[name]
@@ -673,6 +695,15 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
                 'quantile_convention':'inverse F64 weighted ECDF; lowest observed value at cumulative weight >= probability; q0 min/q1 max; no interpolation/epsilon',
                 'pooled_path_quantile_convention':'linear sample quantiles on the separate full valid non-tie issue cohort',
                 'references':{}}
+        if h1_path_by_causal_strata:
+            output['H1_path_by_causal_strata']={stratum:{
+                'issues':int(take.sum()),
+                'all_issue_sign_counts':{'UP':int((take&valid&(z>0)).sum()),'DOWN':int((take&valid&(z<0)).sum()),
+                    'tie_unresolved':int((take&valid&(z==0)).sum()),'prediction_unavailable':int((take&~valid).sum())},
+                'scope':'supplied causal stratum; all valid non-tie issue paths; known-first-cause/associated weighting is hindsight descriptive only, never a causal filter, issue selection, entry or capture rule',
+                'quantile_conventions':{key:output['H1_descriptive_path_weighting'][key] for key in
+                    ('quantile_convention','pooled_path_quantile_convention')},
+                'path_outcomes':{},'descriptive_path_weighting':{}} for stratum,take in causal_strata.items()}
         for j,tf in enumerate(TIMEFRAMES):
             endpoint=events['endpoint_ns'][:,j]
             path=events['path_observed'][:,j]; terminal=events['terminal_observed'][:,j]
@@ -695,28 +726,23 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
                     if unit=='atr':termknown &= events['scale_known'][:,j]
                     signed=events['terminal_move_'+unit][:,j]*np.where(which==0,1.,-1.)
                     _need(np.isfinite(signed[termknown]).all(),'CONDITIONAL_TERMINAL_DOMAIN')
-                    sideout[unit]={'issued_non_tie_issues':int(sign_known.sum()),'path_observed':int(observed.sum()),
-                        'path_unknown_or_scale_unavailable':int((sign_known&~observed).sum()),
-                        **{k:_direction_summary(a[observed],quantiles=path_summary_quantiles) for k,a in vals.items()},
-                        'terminal_observed':int(termknown.sum()),'signed_terminal':_direction_summary(signed[termknown]),
+                    sideout[unit]={**path_population(sign_known,observed,termknown,vals,signed),
                         'per_UTC_month':{str(m):{'path_observed':int((observed&(months==m)).sum()),
                             **{k+'_mean':float(a[observed&(months==m)].mean()) if (observed&(months==m)).any() else None for k,a in vals.items()},
                             'terminal_observed':int((termknown&(months==m)).sum()),
                             'signed_terminal_mean':float(signed[termknown&(months==m)].mean()) if (termknown&(months==m)).any() else None}
                             for m in np.unique(months)}}
                     if path_summary_quantiles is not None and tf=='H1':
-                        selected=known&observed; attached=selected&(assigned>=0)
                         reference=output['H1_descriptive_path_weighting']['references'].setdefault(label,{})
-                        reference[unit]={
-                            'valid_non_tie_issues':int(sign_known.sum()),
-                            'known_first_cause_issues':int((known&sign_known).sum()),
-                            'unknown_side_or_no_event_issues':int((~known&sign_known).sum()),
-                            'known_side_path_unknown_or_scale_unavailable':int((known&sign_known&~observed).sum()),
-                            'known_path_unassociated_issues':int((selected&(assigned<0)).sum()),
-                            'same_known_path_cohort':path_weighting(selected,vals,hit_rows),
-                            'same_associated_path_cohort':path_weighting(attached,vals,assigned),
-                            'equal_group_owners':{'same_known_path_cohort':'first native hit row',
-                                                  'same_associated_path_cohort':'associated complete H1 episode'}}
+                        reference[unit]=h1_path_weighting(sign_known,observed,vals)
+                    if h1_path_by_causal_strata and tf=='H1':
+                        for stratum,take in causal_strata.items():
+                            report=output['H1_path_by_causal_strata'][stratum]
+                            sign_mask=sign_known&take; path_mask=observed&take
+                            report['path_outcomes'].setdefault(label,{})[unit]=path_population(
+                                sign_mask,path_mask,termknown&take,vals,signed)
+                            report['descriptive_path_weighting'].setdefault(label,{})[unit]=h1_path_weighting(
+                                sign_mask,path_mask,vals)
                 tfout[label]=sideout
             output['all_issue_path_outcomes'][tf]=tfout
         perleg=[]

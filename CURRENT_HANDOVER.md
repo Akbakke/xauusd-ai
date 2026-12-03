@@ -15,7 +15,7 @@ Brukerens aktive mål fra 03.12 er meningsfulle OPP/NED-bevegelser med liten
 konservativ MAE før gunstig MFE, fra minutter til timer/dager, som grunnlag
 for senere handler. Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
-Status: `DIRECTION_LOW_ADVERSE_SCI002_REVIEWED_NO_EDGE_NEXT_ACT_SIDE_DIAGNOSTIC`.
+Status: `DIRECTION_LOW_ADVERSE_ACT_SIDE_SOURCE_QUALIFIED_NOT_ADMITTED`.
 Ingen jobb er aktiv. Alle seks globale treningsflagg og scientific_fit_authorized er
 false. Ingen valgt modell/terskel, lav-MAE-edge eller handelsberedskap.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
@@ -72,7 +72,9 @@ Arkiv181599849bytes; separat Mac-disk/F_FULLFSYNC/uavhengig medlemsreadback.
 
 ## Neste minste spørsmål og videre vei mot handler
 
-Vedtatt neste spørsmål er output-only ACT×SIDE, ennå ikke klargjort/innrømmet.
+Vedtatt neste spørsmål er output-only ACT×SIDE. Koden er kvalifisert med149
+fokuserte tester; eksakt plan/preflight/SOURCE/admisjon gjenstår. Ingen ny
+dataanalyse eller modellkjøring er utført.
 Native valgte OPP65133/70881 ganger på hele aksen uten støyutvelgelse. Kan en
 allerede trent prognose for stor bevegelse avgrense deler der retning gir bedre
 MFE OG konservativ MAE? Dette er et åpent spørsmål, ikke en virkende strategi.
@@ -98,9 +100,9 @@ MFE OG konservativ MAE? Dette er et åpent spørsmål, ikke en virkende strategi
    kostnader og åpne posisjoner måles. Quote-MFE er ikke fills. Dagens mål gir
    ingen broker-/ordre-/live-/paper-autoritet.
 
-next_action/next_diagnostic angir neste arbeid: autentiser metadata/headers,
-minste nødvendige readout-utvidelse med fokuserte tester, én bounded output-only
-plan, fysisk SOURCE og eksakt separat policyport før claim. Ingen ny trening,
+next_action/next_diagnostic angir neste arbeid: bruk kvalifisert readout,
+publiser én canonical output-only plan, capped preflight, fysisk SOURCE og
+eksakt separat policyport før claim. Ingen ny trening,
 ekstraepoke, ny head eller relansering er innrømmet.
 
 ## Kvalifikasjoner, grenser og bevis
@@ -129,3 +131,13 @@ WSL-evidens `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 Mac-backup `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 Bare retention-eieren rydder DATA/RUNS. Historikk i Git/eksakte bevis; les bare
 nødvendige gamle refs ved konkret avvik eller ny portkontroll.
+
+Aktuell ACT-kvalifikasjon: `ACT_SIDE_SOURCE_QUALIFICATION_001.json` SHA
+`d3bd9f4606420f78cbd42dbc76f7966110a9be25f8312db4695cab47b3ae66c2`.149 tester,230 kildeeiere,4 syntakskontroller.
+Ekte metadata-only builder med forbudt np.load/modell/optimizer/CUDA bestod;
+87 inputs/11 avsluttede foreldre/10NPZ,70881 issues/14164 legs. Lagret ACT
+er kausalt fast H1-vindu; femdelte prosesser er kilderevidert. Gamle executor-/
+policy-/foreldre-/IO-vakter er AST-identiske og CPU12G/512M/900s uendret.
+20 faste intervaller med bredde0,05 og ACT-unavailable, alle6 modeller og
+like issues bevares. Gamle5modell-globalreadout tok7.509000s;
+ny intervall-/kvantilkostnad er umålt.900s er hardstop, ingen tidsløfte.
