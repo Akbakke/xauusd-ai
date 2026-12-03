@@ -21,10 +21,13 @@ retning er ikke målmuligheter. Ingen terskel eller nyttevekt gjettes/velges
 på SCORE. Goal-thread `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt,
 ikke oppnådd. Handelsautoritet følger ikke av dette målet.
 
-Status er `DIRECTION_LOW_ADVERSE_INITIAL_MECHANICS_SOURCE_READY`.
-Kildene for egen INITIAL og teknisk gradient/gjenopptakelse er kontrollert. Ingen CURRENT-jobb er aktiv;
-active_stage/active_plan er null og alle seks treningsflagg er false.
-Ingen INITIAL, teknisk update eller vitenskapelig fit er innrømmet.
+Status er `DIRECTION_LOW_ADVERSE_NATIVE_FUNCTION_QUALIFIED_SCI_SOURCE_NEXT`.
+Egen INITIAL, WARM og COLD er COMPLETE/konsumert med fysisk SOURCE/FINAL
+på separat Mac-disk. Ny prosess gjentok neste steg bitidentisk i alle ti
+bevisfelt og hele outside-state. Ingen jobb er aktiv; alle seks flagg er false.
+Ingen vitenskapelig fit-handler/plan eller ny modellvinner er innrømmet.
+Kvalifiseringsvekter brukes aldri til vitenskapelig fit eller modellutvalg.
+
 33 utrackede `configs/research/NATIVE_TA_OOF_*`-planer beholdes; ikke slett,
 stage, push eller relanser dem for å rydde arbeidstreet. --check kan avslutte0
 med BLOCK_DIRTY_WORKTREE/OPEN_QUALIFICATION_REQUIREMENTS; ingen generell port.
@@ -106,42 +109,67 @@ Terminalene mangler eget source_unchanged-felt: latest_terminal er eksakt
 path/sha-ref, source_unchanged_at_terminal=null. source_bookend_witness viser
 til terminalbundet RESULT med faktisk source/policy/input-bookend-bevis.
 
-## Neste minste port
+## Kvalifisert funksjon og neste minste steg
 
-Ingen gammel probe eller plan kan relanseres. Kildene er klare for tre nye
-separate engangsroller, uten vitenskapelig fit-handler:
+Akseptanse står i `next_candidate.qualification_acceptance`; les dens eksakte
+job/result/terminal/SOURCE/FINAL-refs ved nødvendig ny vitenskapelig port.
+230 kildeeiere og 170 samlede fokuserte tester er verifisert. Kode og vakter
+er på commit 1e314bf9d; ingen kilde ble endret under de faktiske kjøringene.
 
-1. INITIAL: fersk funksjon, alle 70 579 FIT-rader / 736 forwards / tail 19; nulloptimizer/
-   backward. Fullakse-logits, proper score på 12 927 sanne SIDE-masker og egen
-   fersk modellreferanse; model/RNG/modi/buffere skal bevares.
-2. WARM: teknisk kvalifisering av første 96 og faktisk siste 63 kjente FIT-rader,
-   eksplisitt to-batch-kvalifiseringsrekkefølge. Checkpoint etter første update,
-   referanse etter andre; faktisk encoder-datagradient etter første hodeupdate.
-3. COLD: egen ekte prosess, strict restore første checkpoint og samme tail 63
-   neste update. Modell, valgt AdamW, full RNG/cursor/modes skal matche referansen
-   bitidentisk. Ingen obligatorisk fysisk Windowsreboot følger av denne porten.
+- INITIAL: 70 579 FIT-rader/736 B96-forwards/tail 19, null optimizer/backward,
+  278,460 s totalt og 15,919 s setup. Frossen prior og hele modell/RNG/modi
+  bitidentisk før/etter, ekte model-only checkpoint og disk/strict-load-bevis.
+- WARM: første 96 + siste 63 kjente FIT-rader, to tekniske updates, 32,363 s.
+  Step 96 tok 2,874 s; tail 63 tok 1,509 s. Encoder-datagradient L2 gikk fra 0 til
+  0,009789353 etter første hodeupdate. Ekte checkpoint 1 og referanse 2 bevart.
+- COLD: ny ekte prosess, autentisk checkpoint 1 og én tail 63-update, 30,703 s.
+  Tailsteget tok 2,823 s. Alle ti bevisfelt, fryste parametre/buffere/modi og
+  neste steg matcher referanse 2 bitidentisk. Ingen fysisk reboot var påkrevd.
 
-Konkret kompatibilitetsgap er rettet: delt checkpoint-eier støtter eksplisitt,
-trajectorybundet positiv optimizerliste; standardens all-parameterliste beholdes.
-96 fokuserte tester bestått. Ny INITIAL/WARM/COLD-vakt bruker eksisterende
-20G/512M, 900/870 s, 128 tasks, 8 threads, CPU 0–18, 12 GiB VRAM og uendret signert
-hardwareguard. 467 avgrensede vakt-/legacytester bestått. Samlet kontroll av alle endrede eiere har 170 tester, syntaks, kildebro og
-faktisk metadata-only INITIAL-bygger bestått (37 inputs, null arrays/modell/CUDA).
-Eksakt ny source qualification etter commit, plan/preflight/fysisk SOURCE gjenstår. Ingen teknisk PASS hevdes å være kjørt INITIAL eller læring.
-INITIAL beholder alle seks flagg false. WARM/COLD åpner bare to tekniske
-treningsflagg via egen eksakt policy; full_epoch_training_allowed er false.
-Kvalifiseringsvekter kan aldri bli vitenskapelig modell eller velges på SCORE.
+WARM-heartbeat observerte 9976 MiB og COLD 6916 MiB GPU-bruk; dette er ikke
+nøyaktig allocator-peak. Eksakt treningspeak er UNKNOWN. Begge holdt eksisterende
+12 GiB allokeringsgrense og signerte vakter/200 W. Ingen kontroll slakkes.
+Alle tre engangsplaner er konsumert; ingen relansering eller teknisk vektbruk.
 
-Før et separat vitenskapelig forsøk: alle portene over må faktisk bestås,
-ressursbudsjett må bindes og én ny eksakt plan må innrømmes. Ingen automatisk
-ekstra epoke/F1–F4-serie. FIT-læring alene oppfyller ikke målet. Senere
-utviklingsscore, hendelses-/episodevekting og konservativ prisbane vurderes
-separat fra økonomi. Støyutvelgelse må være kausal og testes på hele issueaksen. Eksisterende
-MAE-rapporter har bare min/max/middel, ikke haleprofil. H1 høyeste upper-MAE
-er 133,753675 bps for både TCN og alltidDOWN; frekvensen er ennå ikke målt.
-Neste nye kandidatmåling skal inkludere forhåndsregistrerte deskriptive
-kvantiler 0/50/90/95/99/100 prosent på samme issue-/hendelses-/episodestøtte,
-ikke valgt handelsterskel. Ingen ekstra gammel output-only jobb nå.
+Neste vedtatte hypotese er fortsatt én fullnative sammenlikning med fast F1-mål
+og oppskrift. SCI-handler mangler. Minste kildearbeid, avgrenset fileierskap:
+
+1. Append SCI-plan/inspect/worker til eksisterende full_direction-eier; bevar
+   tidligere funksjoner byteidentisk. Autentiser egen INITIAL/COLD og bygg
+   ferske seedvekter som matcher INITIAL; aldri last kvalifiseringsvekter.
+2. 270 updates, canonical 135 B96/tail 63-batcher to ganger. Samme AdamW/loss/
+   clipping, checkpoint 256 / final 270. Hele 70 579 FIT-issues etter begge passer,
+   deretter 70 881 SCORE-issues kun fra fast final 270. Proper FIT-score har
+   samme 12 927 sanne masker; ingen redusert forward-populasjon.
+3. Dette er 2481 forwards/gathers og 237 893 rader. B96-readout er bundet til
+   faktisk kvalifisert ressursrate, i stedet for kopiert kildeoppskriftens B256;
+   ingen optimizer-/modell-/HPO-endring. Gjenbruk FIT-provider til SCORE via
+   data.load_context(population=score,shared_provider=FITprovider), ingen ny
+   feature-arkivdecode/normalisering. Bind SCORE-arrays/certifikater eksplisitt.
+4. Utvid eksisterende rene conditional-diagnostikk minimalt: eksplisitte
+   modellnavn med gammel femmodellstandard, generisk FIT-priormetadata,
+   autentisk F32/F64 og valgfrie faste MAE/MFE-kvantiler. Ingen fem falske
+   kontrollaliaser. Bevar all-issue, førstetreff-/episodevekting, måned/uke,
+   femTF/UNKNOWN og like observerte utvalg. Kvantiler 0/50/90/95/99/100 prosent
+   er forhåndsregistrert i policy og er ingen handelsterskel.
+5. Reelle familie-/TF-kall/gradienter kan observeres på én allerede planlagt
+   batch etter første hodeupdate med eksisterende layout/hooks: 8 lokale og
+   40 familie/TF-gates/projeksjoner. Ingen ekstra forward/backward eller ny
+   attribusjonsramme. Kontakt er ikke prediktiv verdi.
+
+Målte rater tilsier omtrent 26 min pluss umålt ekstra diagnostikk/IO ved kald
+B96-rate. Foreslått 2100/2070 s er bare budsjettforslag, ikke aktuell port.
+Den gamle 870 s kvalifiseringsgrensen er utilstrekkelig og kan ikke arves.
+Kvalifiser eksplisitt SCI-vakt med uendrede maskinvaregrenser, fokuserte tester,
+ny kildeclosure, eksakt plan/preflight/fysisk SOURCE og én policyadmisjon før
+fit. Eksisterende rå inputs/targets/normalizer/prior/INITIAL/mekanikk gjenbrukes
+bare med uendret funksjons-/populasjonsidentitet og bevart kildebro.
+
+FIT-læring alene er ikke målet. Senere utviklingsscore og konservative
+MAE-haler må forbedres på like issue-/hendelses-/episodestøtter; ingen valgt
+vinner/horisont/terskel på SCORE eller automatisk ekstra epoke/F1–F4-serie.
+Støyutvelgelse må være kausal på hele issueaksen. D1-kalenderavgrensningen
+over består. Ingen lav-MAE-edge, nettoøkonomi eller handelsberedskap er bevist.
 
 ## Bevis og åpne grenser
 

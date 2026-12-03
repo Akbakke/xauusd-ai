@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T08:57:19.161236+00:00",
+  "observed_utc": "2026-12-03T10:21:00.463665+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_GUARDED_GPU_PROBE_PREPARED",
+  "status": "DIRECTION_LOW_ADVERSE_NATIVE_FUNCTION_QUALIFIED_SCI_SOURCE_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Run exact20Gguardedtrainerpreflight withsameboot/idle/libs/GPU/signed200W proof; verifyphysicalSOURCE then one-use2forwards/97FITrows. Nooptimizer/backward/INITIAL/fit.",
+  "next_action": "Implement one append-only fixed F1scientific route plus minimal generic diagnostic extension; authenticate this INITIAL/COLD acceptance, fresh seedweights,270updates,fullFIT readouts at bothpassboundaries and finalSCORE2022. Focusedtests/sourcequalification/newmeasureddeadline/preflight/physicalSOURCE/exactone-usepolicy required before launch. No currentSCIhandler/plan/admission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7358,20 +7358,20 @@
     "source_bookend_witness": {
       "role": "EXACT_TERMINAL_BOUND_RESULT_NOT_DIRECT_TERMINAL_FIELD",
       "terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001/TERMINAL.json",
-        "sha256": "2e84b98bf4f5e74bd1a07b233f8fb3dd4da5f96453fa7e89886f3ea18e6b20e4"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/TERMINAL.json",
+        "sha256": "10196a4948a04370dae949a9d3a200c31d0d494f10a74ecc61188dcf2e2d3883"
       },
       "result": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001/RESULT.json",
-        "sha256": "7b22db962860e5e23d3782b4776f4b85b62ce7f4421ebfe7cd0d0406d3e5a760"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/RESULT.json",
+        "sha256": "7aad4f076fbb27ab2c0c5b675ccbc9ea70c4d17e4cc3b50de859bb40f68434e6"
       },
       "plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001_PLAN.json",
-        "sha256": "e9e59fafe734dff9a12a2ccb806cabc374a6a506165430a005f5ed34e49a2db2"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PLAN.json",
+        "sha256": "64f03d79c8e7d430efb794f376f1c11758ba447f2c395c65dbea32cff7a51ce1"
       },
       "claim": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001/CLAIM.json",
-        "sha256": "6461de4097a18a3a4a4d2ed8153028f2fe32d778e1b6b58df80326f61b4a3832"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/CLAIM.json",
+        "sha256": "5080f4655a6683d39f4e5c76f09e3b21d84393f91329026c92e16140504db5a3"
       },
       "source_unchanged": true,
       "policy_unchanged": true,
@@ -7385,13 +7385,14 @@
     },
     "latest_external_process_exit": {
       "exit_code": 0,
-      "role": "GENUINE_NATIVE_CUDA_ZERO_UPDATE_PROBE",
+      "role": "GENUINE_NATIVE_COLD_NEXT_STEP_FULL10",
       "terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001/TERMINAL.json",
-        "sha256": "2e84b98bf4f5e74bd1a07b233f8fb3dd4da5f96453fa7e89886f3ea18e6b20e4"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/TERMINAL.json",
+        "sha256": "10196a4948a04370dae949a9d3a200c31d0d494f10a74ecc61188dcf2e2d3883"
       },
-      "native_training_started": false,
-      "observation": "2genuineforwards97FITrows;zerooptimizer/backward;SOURCE/FINALphysicalverified;noedgeclaim"
+      "native_training_started": true,
+      "qualification_only": true,
+      "scientific_fit_started": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
     "current_activity": "CPUfullnative97FITforwardrows complete/FINALverified; measuredCPUcost justifies guardedGPUprobe sourcequalification.",
@@ -7426,8 +7427,8 @@
     "latest_terminal_role": "GENUINE_FULL_NATIVE_CPU_DIRECTION_PROBE",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001/TERMINAL.json",
-      "sha256": "2e84b98bf4f5e74bd1a07b233f8fb3dd4da5f96453fa7e89886f3ea18e6b20e4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/TERMINAL.json",
+      "sha256": "10196a4948a04370dae949a9d3a200c31d0d494f10a74ecc61188dcf2e2d3883"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": null,
@@ -29595,10 +29596,10 @@
     },
     "handover_ready": {
       "document": "CURRENT_HANDOVER.md",
-      "verified_at_utc": "2026-12-03T05:51:21.985464+00:00",
-      "state": "READY_FOR_NEXT_AGENT_RESEARCH_COMPLETE_NO_TRAINING_ADMISSION",
-      "active_state_owner": "current_work.twelve_point_research",
-      "known_git_state": "33 untracked configs/research/NATIVE_TA_OOF_* plans preserved; no stage/push/delete/relaunch. Only CURRENT_HANDOVER.md and NEXT_RUN_POLICY.json changed for this handoff.",
+      "verified_at_utc": "2026-12-03T10:21:00.463665+00:00",
+      "state": "READY_FOR_FIXED_NATIVE_DIRECTION_SCI_SOURCE_NO_FIT_ADMITTED",
+      "active_state_owner": "current_work.direction_low_adverse_work",
+      "known_git_state": "33 untracked configs/research/NATIVE_TA_OOF_* plans preserved; only CURRENT_HANDOVER.md and NEXT_RUN_POLICY.json changed after source commit1e314bf9d. No raw data/weights staged.",
       "reader_validation": {
         "executed_latest_passed": 41,
         "unchanged_legacy_passed_reused": 21,
@@ -29626,28 +29627,38 @@
         "historical_scope": "OOF reader qualification from2026-12-01; original receipts preserved, not current research fit or launch authority."
       },
       "current_handoff_scope": {
-        "model_training_started_by_handoff": false,
-        "all_six_flags_closed": true,
+        "current_status_owner": "current_work.direction_low_adverse_work",
         "active_plan": null,
         "active_stage": null,
+        "all_six_flags_closed": true,
         "open_research_launch_gates": 0,
-        "evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
-        "data_or_weights_changed": false,
-        "current_status_owner": "current_work.twelve_point_research"
+        "technical_qualification_complete": true,
+        "scientific_fit_admitted": false,
+        "evidence_root": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001",
+        "raw_data_or_weights_in_git": false
       },
       "current_validation": {
-        "scope": "Read-only handoff metadata and operational state; no model/data job",
+        "scope": "Exact native INITIAL/WARM/COLD evidence and read-only handoff; no scientificfit",
         "handover_check_exit": 0,
-        "active_CURRENT_research_workers": 0,
-        "CURRENT_heavy_lock_query": "lslocks --json --output PID,COMMAND,PATH",
-        "held_CURRENT_heavy_locks": 0,
-        "status_owner_consistency_PASS": true,
-        "JSON_and_diff_checks_PASS": true,
-        "independent_read_only_review_PASS": true,
-        "untracked_generated_OOF_plans_preserved": 33,
+        "check_log": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/QUALIFIED_NATIVE_HANDOVER_CHECK_001.log",
+          "sha256": "9190f17d18ebbe8a71e2df62180e74416735f30d883f837790d216e32296b6cc"
+        },
+        "all_six_flags_closed": true,
+        "active_stage": null,
+        "active_plan": null,
+        "open_execution_gates": 0,
+        "tested_source_230_unchanged": true,
+        "focused_source_tests_passed": 170,
+        "qualification_acceptance": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_QUALIFICATION_ACCEPTANCE_001.json",
+          "sha256": "508e5dce8a57f1d65d4b283a960c43dfb3623a233de38287d472eea823edbe83"
+        },
+        "untracked_old_plans_preserved": 33,
         "source_identity_gate": "BLOCK_DIRTY_WORKTREE",
         "qualification_gate": "OPEN_QUALIFICATION_REQUIREMENTS",
-        "fit_or_launch_authority_created": false
+        "gate_scope": "No genericfit authority; newSCI needs own source/plan/preflight/physicalSOURCE/admission",
+        "process_observation": "NO_CURRENT_PYTHON_WORKLOAD_OBSERVED"
       }
     },
     "twelve_point_research": {
@@ -33968,8 +33979,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_INITIAL_MECHANICS_SOURCE_READY",
-      "observed_utc": "2026-12-03T09:44:35.544621+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_FUNCTION_QUALIFIED_SCI_SOURCE_NEXT",
+      "observed_utc": "2026-12-03T10:21:00.463665+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33981,14 +33992,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Commit exact source; publish postcommit qualification and fresh runtime-bound INITIAL plan; guardedpreflight then physicalSOURCE and one-use whole70579FIT zero-update INITIAL. WARM/COLD remain unprepared, no scientificfit.",
+      "next_action": "Implement one append-only fixed F1scientific route plus minimal generic diagnostic extension; authenticate this INITIAL/COLD acceptance, fresh seedweights,270updates,fullFIT readouts at bothpassboundaries and finalSCORE2022. Focusedtests/sourcequalification/newmeasureddeadline/preflight/physicalSOURCE/exactone-usepolicy required before launch. No currentSCIhandler/plan/admission.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "COMMIT_SOURCE_THEN_FRESH_QUALIFICATION_INITIAL_PLAN_PREFLIGHT_SOURCE",
+      "current_stage": "MINIMUM_FIXED_NATIVE_SCIENTIFIC_SOURCE_EXTENSION_REQUIRED",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34073,15 +34084,72 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001/TERMINAL.json",
             "sha256": "2e84b98bf4f5e74bd1a07b233f8fb3dd4da5f96453fa7e89886f3ea18e6b20e4"
           }
+        },
+        "NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_PLAN.json",
+            "sha256": "cc5416f582013da314ae9199563bc7ffa6be57e06c1c9431249d523ee5c0176f"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/CLAIM.json",
+            "sha256": "9e71e93c3a888089d19e202e771ba3e665594febc7a636256f41ed84002df6b1"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/RESULT.json",
+            "sha256": "c04be5b0a0fa15ba1308e1e0e4f5d8f4ea637444300920f968fa5b191123526b"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/TERMINAL.json",
+            "sha256": "df43b2e838712555a3da3dbe2acd59d9a2bebddff761fd7085d70a3b09a8e89e"
+          }
+        },
+        "NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_PLAN.json",
+            "sha256": "67847cb6d43ed44a5ab7a640a2dc3854adc119ccfb20fd2241a30dde46d9bdcf"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/CLAIM.json",
+            "sha256": "f1c1582f3fcbd08093443c92e81fffe42cff0fed4526b4c04af639fa7d493921"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/RESULT.json",
+            "sha256": "af65f430aa4635f91a32695acea7e5fd80c4b7fb49ebc86746d1139378faafec"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/TERMINAL.json",
+            "sha256": "92c7c5cc55ad48ffdeb0f4f93dca917e28d044cc2341eee4324fa91449aab239"
+          }
+        },
+        "NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PLAN.json",
+            "sha256": "64f03d79c8e7d430efb794f376f1c11758ba447f2c395c65dbea32cff7a51ce1"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/CLAIM.json",
+            "sha256": "5080f4655a6683d39f4e5c76f09e3b21d84393f91329026c92e16140504db5a3"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/RESULT.json",
+            "sha256": "7aad4f076fbb27ab2c0c5b675ccbc9ea70c4d17e4cc3b50de859bb40f68434e6"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/TERMINAL.json",
+            "sha256": "10196a4948a04370dae949a9d3a200c31d0d494f10a74ecc61188dcf2e2d3883"
+          }
         }
       },
       "prepared_plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001_PLAN.json",
-        "sha256": "e9e59fafe734dff9a12a2ccb806cabc374a6a506165430a005f5ed34e49a2db2"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PLAN.json",
+        "sha256": "64f03d79c8e7d430efb794f376f1c11758ba447f2c395c65dbea32cff7a51ce1"
       },
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SOURCE_QUALIFICATION_001.json",
-        "sha256": "77e75007fcc538bff3109981b9161266a3f4661b3d250232a46105a4a3f9c2ee"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_INITIAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
+        "sha256": "5cc477313361d96505e179bc704452d2903d6d9dba27025187ca1e5d321a8e00"
       },
       "first_output_readout": {
         "plan": {
@@ -34254,7 +34322,7 @@
         "reporting_cohort_weight_gap_resolved": true
       },
       "next_candidate": {
-        "status": "INITIAL_MECHANICS_SOURCE_CHECKS_PASS_NOT_NUMERICALLY_QUALIFIED",
+        "status": "GENUINE_INITIAL_GRADIENT_COLD_PHYSICAL_FINAL_QUALIFIED_NO_SCI_FIT",
         "question": "Does existing fullnative pure-XAU M5/MTF representation with a fresh dedicated first-cause direction head improve later direction AND conservative preceding-adverse path profile over fixed compressed controls?",
         "target": "Keep original first_cause.H1.q90.UP_given_first_any_event for the matched diagnostic; keep five-TF state labels and all five path-evaluation domains separate.",
         "representation": "Reuse current build_native_bar_direction_model(return_backbone_only=True), raw9-key pureXAU provider and existing entry_q_timeframe_hidden[:,0] with a fresh standalone SIDE readout. The older IntegratedTA dual/query S/F wrapper is not the current native factory.",
@@ -34717,6 +34785,259 @@
         "initial_mechanics_source_checks": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/INITIAL_MECHANICS_SOURCE_CHECKS_001.json",
           "sha256": "354a6c42bdda8884c559d59bca747d8c23d1e6514280fb5ad36571c5a1becfbf"
+        },
+        "own_INITIAL": {
+          "factory_reference": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/FACTORY_REFERENCE.json",
+            "sha256": "6a4c1f5b48fd25863aeea992ea520fce2cd95486d8844e780cb9f2c914b18200"
+          },
+          "initial_score": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/INITIAL_SCORE.json",
+            "sha256": "77f577573e9e150c0d57b8b301c64205209e776f0fc74739847902acb72ca159"
+          },
+          "initial_logits": {
+            "array_headers": {
+              "conditional_side_logits": {
+                "dtype": "<f4",
+                "sha256": "f306e6bc8e5f6e3b92dd9b7d00004d4f94db6a16021ed265819ce858bf9ff909",
+                "shape": [
+                  70579,
+                  1
+                ]
+              },
+              "conditional_side_prediction_valid": {
+                "dtype": "|b1",
+                "sha256": "a793d43b7034ad14df5c8843b5f8c021ed2fb270c3a46fdac9ad0449f6900db5",
+                "shape": [
+                  70579,
+                  1
+                ]
+              },
+              "issue_ns": {
+                "dtype": "<i8",
+                "sha256": "0909b6652dfd485090217b87b68f49f999b802fac17ac5362e0602afdbf771c0",
+                "shape": [
+                  70579
+                ]
+              },
+              "source_rows": {
+                "dtype": "<i8",
+                "sha256": "8e14249ece09d9aca0c2e794d75e9dbeb46ae6595a8371b5dd69453a3c3f9eac",
+                "shape": [
+                  70579
+                ]
+              }
+            },
+            "arrays": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/INITIAL_LOGITS.npz",
+              "sha256": "af6a5d99dad25282adc287e0fed931b7589b49e405d601bab8315d3a12b4eab0"
+            }
+          },
+          "initial_checkpoint": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/INITIAL.pt",
+            "sha256": "2f302e8f39bef51d561bb6a8079844d00959a4b611cc6953ec8c59dc18fd94e9"
+          },
+          "counts": {
+            "NN_forwards": 736,
+            "SCORE_rows": 0,
+            "TEST_rows": 0,
+            "backward_calls": 0,
+            "checkpoint_loads": 0,
+            "checkpoint_readbacks": 1,
+            "checkpoint_writes": 1,
+            "forward_rows": 70579,
+            "model_constructions": 1,
+            "model_restores": 1,
+            "normalization_fits": 0,
+            "optimizer_constructions": 0,
+            "optimizer_updates": 0,
+            "provider_packet_gathers": 736,
+            "raw_feature_materializations": 0
+          },
+          "setup_seconds": 15.919162585050799,
+          "elapsed_seconds": 278.4601311039878,
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_PLAN.json",
+            "sha256": "cc5416f582013da314ae9199563bc7ffa6be57e06c1c9431249d523ee5c0176f"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/RESULT.json",
+            "sha256": "c04be5b0a0fa15ba1308e1e0e4f5d8f4ea637444300920f968fa5b191123526b"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/TERMINAL.json",
+            "sha256": "df43b2e838712555a3da3dbe2acd59d9a2bebddff761fd7085d70a3b09a8e89e"
+          },
+          "whole_axis_prior_bitexact": true,
+          "whole_state_RNG_modes_unchanged": true,
+          "physical_FINAL_verified": true
+        },
+        "WARM_qualification": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_PLAN.json",
+            "sha256": "67847cb6d43ed44a5ab7a640a2dc3854adc119ccfb20fd2241a30dde46d9bdcf"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/RESULT.json",
+            "sha256": "af65f430aa4635f91a32695acea7e5fd80c4b7fb49ebc86746d1139378faafec"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/TERMINAL.json",
+            "sha256": "92c7c5cc55ad48ffdeb0f4f93dca917e28d044cc2341eee4324fa91449aab239"
+          },
+          "checkpoints": {
+            "CURSOR001": {
+              "checkpoint": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/CURSOR001.pt",
+                "sha256": "c411e74ae064647bd4ab8f2294acfeb6c5cdf57ab30cc5dae55606cba6a878f5"
+              },
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/CURSOR001_RECEIPT.json",
+                "sha256": "6deb5029203a78f497f176b2adebf54a7a8c9baf0cd839b618024dcc15dd9298"
+              }
+            },
+            "REFERENCE_CURSOR002": {
+              "checkpoint": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/REFERENCE_CURSOR002.pt",
+                "sha256": "3b9b1a0a43cd628de1003239d2e161ff90d95992ef466d6f57770ca24b944c95"
+              },
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/REFERENCE_CURSOR002_RECEIPT.json",
+                "sha256": "99b40daad5138e1c21d9c5594f3528403bfa99aab16c7e4a71353774d5521cef"
+              }
+            }
+          },
+          "timing": [
+            {
+              "logical_index": 0,
+              "seconds": 2.8743440530379303
+            },
+            {
+              "logical_index": 1,
+              "seconds": 1.5087811860139482
+            }
+          ],
+          "elapsed_seconds": 32.363340933050495,
+          "setup_seconds": 15.594839099037927,
+          "counts": {
+            "NN_forwards": 2,
+            "SCORE_rows": 0,
+            "TEST_rows": 0,
+            "backward_calls": 2,
+            "checkpoint_loads": 0,
+            "checkpoint_readbacks": 2,
+            "checkpoint_writes": 2,
+            "forward_rows": 159,
+            "model_constructions": 1,
+            "model_restores": 0,
+            "normalization_fits": 0,
+            "optimizer_constructions": 1,
+            "optimizer_updates": 2,
+            "provider_packet_gathers": 2,
+            "raw_feature_materializations": 0
+          },
+          "encoder_data_gradient_L2_by_step": [
+            0.0,
+            0.009789352702353624
+          ],
+          "physical_FINAL_verified": true
+        },
+        "COLD_qualification": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PLAN.json",
+            "sha256": "64f03d79c8e7d430efb794f376f1c11758ba447f2c395c65dbea32cff7a51ce1"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/RESULT.json",
+            "sha256": "7aad4f076fbb27ab2c0c5b675ccbc9ea70c4d17e4cc3b50de859bb40f68434e6"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/TERMINAL.json",
+            "sha256": "10196a4948a04370dae949a9d3a200c31d0d494f10a74ecc61188dcf2e2d3883"
+          },
+          "cold_replay": {
+            "fresh_process": true,
+            "full10_bitexact": true,
+            "outside_bitexact": true,
+            "reference_receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/REFERENCE_CURSOR002_RECEIPT.json",
+              "sha256": "99b40daad5138e1c21d9c5594f3528403bfa99aab16c7e4a71353774d5521cef"
+            }
+          },
+          "timing": [
+            {
+              "logical_index": 1,
+              "seconds": 2.822652271017432
+            }
+          ],
+          "elapsed_seconds": 30.70341274299426,
+          "setup_seconds": 15.540463014040142,
+          "counts": {
+            "NN_forwards": 1,
+            "SCORE_rows": 0,
+            "TEST_rows": 0,
+            "backward_calls": 1,
+            "checkpoint_loads": 1,
+            "checkpoint_readbacks": 1,
+            "checkpoint_writes": 1,
+            "forward_rows": 63,
+            "model_constructions": 1,
+            "model_restores": 1,
+            "normalization_fits": 0,
+            "optimizer_constructions": 1,
+            "optimizer_updates": 1,
+            "provider_packet_gathers": 1,
+            "raw_feature_materializations": 0
+          },
+          "physical_FINAL_verified": true
+        },
+        "qualification_acceptance": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_QUALIFICATION_ACCEPTANCE_001.json",
+          "sha256": "508e5dce8a57f1d65d4b283a960c43dfb3623a233de38287d472eea823edbe83"
+        },
+        "scientific_source_design": {
+          "kind": "one_native_fixed_F1_conditional_side_study",
+          "target_and_training_recipe": "unchanged predeclared_protocol; B96,2passes,135updates/pass,tail63; AdamW/clipping unchanged",
+          "initialization": "fresh ownseededfactory exactly matches acceptedINITIAL; never warm/coldweights",
+          "FIT_pass_boundary_rows": 70579,
+          "FIT_known_mask_rows": 12927,
+          "SCORE_final_rows": 70881,
+          "scientific_optimizer_updates": 270,
+          "scientific_training_rows": 25854,
+          "total_forwards_and_gathers": 2481,
+          "total_forward_rows": 237893,
+          "readout_batch_rows": 96,
+          "readout_batch_scope": "B96actualqualifiedexecution, unchanged perissue function; replaces copied sourceprocedure evalB256 for thisnewnative experiment only, no optimizer/HPO change",
+          "checkpoints_at_updates": [
+            256,
+            270
+          ],
+          "SCORE_context_API": "data.load_context(fold_manifest,population=score,shared_provider=fit_ctx[provider])",
+          "extra_input_refs": [
+            "state_SCORE_arrays_and_certificate",
+            "conditional_SCORE_arrays_and_certificate",
+            "EVENTS_and_episodes_exactclosedparents_withSOURCE_FINAL",
+            "accepted_INITIAL_and_COLD_qualifiedparents"
+          ],
+          "diagnostic_minimum_change": "review_conditional_direction_outputs explicitmodel_names(defaultoldfive), genericprior metadata, authenticatedF32/F64, optionalpolicyfixedquantiles; no fivefakealiases, no SCOREselection",
+          "path_quantile_levels": [
+            0.0,
+            0.5,
+            0.9,
+            0.95,
+            0.99,
+            1.0
+          ],
+          "genuine_consumption": "reuse existing technical evidence layout/hooks on an already scheduled postheadupdatebatch; observe eightlocal and fortyfamilyTFgate/projection routes; no extraforward/backward and no predictivevalue inference",
+          "budget_basis": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_QUALIFICATION_ACCEPTANCE_001.json",
+            "sha256": "508e5dce8a57f1d65d4b283a960c43dfb3623a233de38287d472eea823edbe83"
+          },
+          "proposed_outer_seconds": 2100,
+          "proposed_inner_seconds": 2070,
+          "deadline_scope": "Proposal only from measured rates; qualify explicitSCIguardprofile before admission. No inherited870s limit.",
+          "scientific_fit_admitted": false,
+          "no_extra_epoch_HPO_TEST_or_trading": true
         }
       },
       "D1_coverage_diagnosis": {
@@ -34753,7 +35074,8 @@
         "current_H1_candidate_affected": false,
         "next_minimum_if_long_horizon_claims_needed": "Separate bounded existing F1SCORE expected/actual gap timestamps in NewYorktime, counts and observedopenminutes byweekday; no calendarreclassification without dated source-matchedauthority."
       }
-    }
+    },
+    "current_status_owner": "current_work.direction_low_adverse_work"
   },
   "gc_order_flow_research_20261006": {
     "research_id": "GC_ORDER_FLOW_RESEARCH_001",
@@ -126923,6 +127245,287 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001_FINAL_MANIFEST.json",
         "sha256": "779727c30cbdebbc731dbfca34ee1191ad17180d7ca43ea2f5cec55d24aa3cac"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_full_direction_cuda_initial_20261203_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_PLAN.json",
+      "sha256": "cc5416f582013da314ae9199563bc7ffa6be57e06c1c9431249d523ee5c0176f"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_INITIAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
+      "sha256": "5cc477313361d96505e179bc704452d2903d6d9dba27025187ca1e5d321a8e00"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "preflight_attempts": [
+      {
+        "exit_code": 75,
+        "log": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_PREFLIGHT_LAUNCH.log",
+          "sha256": "d8a2f96172b162e6acbf54ab403f362b026f455b72805c84228b000cfc561b3b"
+        },
+        "status": "SIGNED_TELEMETRY_TIMEOUT_BEFORE_CLAIM",
+        "physical_cause": "UNKNOWN"
+      },
+      {
+        "exit_code": 0,
+        "log": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_PREFLIGHT_002_LAUNCH.log",
+          "sha256": "a0386c5fb73a1c1d113e90c16e77c5275844b6f8aae371d0f2040d36685a04fe"
+        },
+        "stdout": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001.trainer.Ro5M3vFE.log",
+          "sha256": "41acbf9143993e42271a491721c97db0c2802967dd3f3c5dac54af798f19d65d"
+        },
+        "guard_log": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001.guard.mQiP4Esf.log",
+          "sha256": "a2e2380782c9ef08b2748dedda9d140802bc5e24aac4e8fb4b0d1bded8d7cd99"
+        },
+        "status": "PREFLIGHT_QUALIFICATION_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL",
+        "power_proof": {
+          "observed_utc": "2026-12-03T09:50:58.050781+00:00",
+          "target_power_limit_w": 200,
+          "gpu_uuid": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29",
+          "signed_host_query": "34,40,24.41,200,407,34,18.868723,68616110080,57563127808,11869843456,72911077376,false,false,false",
+          "signed_query_source_sha256": "a9d09c7717b3c27b794a2ed9cd10fde57aebba962fa6cbcf3ccdf090faac6262",
+          "nvidia_smi": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29, 200.00",
+          "exact_power_verified_before_NN": true
+        }
+      }
+    ],
+    "intermediate_signed_query": {
+      "exit_code": 0,
+      "elapsed_seconds": 0.5760292939958163,
+      "canonical_timeout_seconds": 2,
+      "no_service_guard_or_timeout_change": true
+    },
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_SOURCE_RECEIPT.json",
+        "sha256": "a33906b4edcb2d04d2afa662c27d977dc0f6fd94e9007db0f251a59b38b8225a"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_SOURCE_MANIFEST.json",
+        "sha256": "c8b1a74f978ae3f4f1d5d5318aa2f5a4668e5f4e8d96af9398a8ca5f3091ee67"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/CLAIM.json",
+      "sha256": "9e71e93c3a888089d19e202e771ba3e665594febc7a636256f41ed84002df6b1"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/RESULT.json",
+      "sha256": "c04be5b0a0fa15ba1308e1e0e4f5d8f4ea637444300920f968fa5b191123526b"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/TERMINAL.json",
+      "sha256": "df43b2e838712555a3da3dbe2acd59d9a2bebddff761fd7085d70a3b09a8e89e"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_ACTUAL_LAUNCH.log",
+      "sha256": "f34d0db212771b5588688ba28b624643e4c9ed092718aa44e510ce5d6ff52a0c"
+    },
+    "admitted_policy_snapshot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001/OPERATOR_ADMITTED_POLICY.json",
+      "sha256": "cde297e7c3173ff7c361ee4c601155b87671181a16a3d73d9c4dbe285a06ab9b"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_FINAL_RECEIPT.json",
+        "sha256": "403da0a441dadc13236cc2a262e1e970ec6777260d34c5594868ad0258e4a3cc"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001_FINAL_MANIFEST.json",
+        "sha256": "e878a39a7be59505237a194056c1776fb42bf37e2417194a5a388dffefa8c62e"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_full_direction_cuda_warm_20261203_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_PLAN.json",
+      "sha256": "67847cb6d43ed44a5ab7a640a2dc3854adc119ccfb20fd2241a30dde46d9bdcf"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_INITIAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
+      "sha256": "5cc477313361d96505e179bc704452d2903d6d9dba27025187ca1e5d321a8e00"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "preflight": {
+      "exit_code": 0,
+      "log": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_PREFLIGHT_LAUNCH.log",
+        "sha256": "4268bf683ba220995515b42d726176a4d76c971d34908b5ccaac6dce09b1628a"
+      },
+      "stdout": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001.trainer.RmcKz6qd.log",
+        "sha256": "3f3239a162ba2e165e50805a9505f1bca5fd72abef66a676cfeb60bf76caa050"
+      },
+      "guard_log": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001.guard.BvmsYafb.log",
+        "sha256": "baaab7e711e4d677d7d1e59a974ee363e27354ab5fbc5e3e7c5ed61ea2d866ad"
+      },
+      "status": "PREFLIGHT_QUALIFICATION_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL",
+      "power_proof": {
+        "observed_utc": "2026-12-03T10:05:42.246428+00:00",
+        "target_power_limit_w": 200,
+        "gpu_uuid": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29",
+        "signed_host_query": "40,48,25.79,200,407,33,16.054794,68616110080,57002622976,12444307456,72911077376,false,false,false",
+        "signed_query_source_sha256": "a9d09c7717b3c27b794a2ed9cd10fde57aebba962fa6cbcf3ccdf090faac6262",
+        "nvidia_smi": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29, 200.00",
+        "exact_power_verified_before_NN": true
+      }
+    },
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_SOURCE_RECEIPT.json",
+        "sha256": "e165769754d4f191d135270974a04b310537c492939a7c2d0c68fb1299e6eb26"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_SOURCE_MANIFEST.json",
+        "sha256": "8008fc1646f1c22b2e766eaf930886c226334ee5d61c8b1df83866ef9f1c8cbb"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/CLAIM.json",
+      "sha256": "f1c1582f3fcbd08093443c92e81fffe42cff0fed4526b4c04af639fa7d493921"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/RESULT.json",
+      "sha256": "af65f430aa4635f91a32695acea7e5fd80c4b7fb49ebc86746d1139378faafec"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/TERMINAL.json",
+      "sha256": "92c7c5cc55ad48ffdeb0f4f93dca917e28d044cc2341eee4324fa91449aab239"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_ACTUAL_LAUNCH.log",
+      "sha256": "47325c2e0f3a95ee3fdedbd499377a69a51ba24274beb032072313374a4e195d"
+    },
+    "admitted_policy_snapshot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001/OPERATOR_ADMITTED_POLICY.json",
+      "sha256": "a9d25806271d4bba410a18d7970d6f92083dc772b68c071f8ed3b2f4a4a8ad04"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_FINAL_RECEIPT.json",
+        "sha256": "26d1dccbc7313298959a5a35f416655fe2a5ff7d9712e04660cade0f49d1fe23"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001_FINAL_MANIFEST.json",
+        "sha256": "68ad99e139d2d38177c122cc2082fd93e69dfc108c0590c649b8fffd58c261aa"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_full_direction_cuda_cold_20261203_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PLAN.json",
+      "sha256": "64f03d79c8e7d430efb794f376f1c11758ba447f2c395c65dbea32cff7a51ce1"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_INITIAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
+      "sha256": "5cc477313361d96505e179bc704452d2903d6d9dba27025187ca1e5d321a8e00"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "preflight": {
+      "exit_code": 0,
+      "log": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PREFLIGHT_LAUNCH.log",
+        "sha256": "9cbd7a9309eb590c9b0862d4a01ace2329aa018f3601c17dd38ff0d37eaaa8a3"
+      },
+      "stdout": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001.trainer.MBfcXkn5.log",
+        "sha256": "24f022a289299a51fd28025e0d3cceb4ae18cb821be5cb5f94b07da5bbd701bd"
+      },
+      "guard_log": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001.guard.3cj1XRyw.log",
+        "sha256": "b9255e9840a587e45917b3598554327f8b211acc4e2923d954ace69cc7308224"
+      },
+      "status": "PREFLIGHT_QUALIFICATION_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL",
+      "power_proof": {
+        "observed_utc": "2026-12-03T10:13:19.070452+00:00",
+        "target_power_limit_w": 200,
+        "gpu_uuid": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29",
+        "signed_host_query": "39,44,28.43,200,407,37,19.138987,68616110080,56406446080,13018079232,72911077376,false,false,false",
+        "signed_query_source_sha256": "a9d09c7717b3c27b794a2ed9cd10fde57aebba962fa6cbcf3ccdf090faac6262",
+        "nvidia_smi": "GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29, 200.00",
+        "exact_power_verified_before_NN": true
+      }
+    },
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_SOURCE_RECEIPT.json",
+        "sha256": "b0566cfadcfcbecb8b2ac562359527e22724c87c7d5c555d3fe1d4fd7cf5de0c"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_SOURCE_MANIFEST.json",
+        "sha256": "c6e4239ac6ad050c95b6105c58f87e3101a3f4488b1df80f758d22f6f41977fc"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/CLAIM.json",
+      "sha256": "5080f4655a6683d39f4e5c76f09e3b21d84393f91329026c92e16140504db5a3"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/RESULT.json",
+      "sha256": "7aad4f076fbb27ab2c0c5b675ccbc9ea70c4d17e4cc3b50de859bb40f68434e6"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/TERMINAL.json",
+      "sha256": "10196a4948a04370dae949a9d3a200c31d0d494f10a74ecc61188dcf2e2d3883"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_ACTUAL_LAUNCH.log",
+      "sha256": "422f5d658ccd31860d6424e19199c559867ed850f3e2b27e776fb16312a29e7c"
+    },
+    "admitted_policy_snapshot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001/OPERATOR_ADMITTED_POLICY.json",
+      "sha256": "e54be66aea09cd100c21cb4897df812248edcd11cba73266dac61008b3250cda"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_FINAL_RECEIPT.json",
+        "sha256": "adc9cc2d14e352c04a2c9ecd85099416a4487ab44b6f561aa579ac651fe844f3"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_FINAL_MANIFEST.json",
+        "sha256": "300d65e7eada60be7f4b4ccf02f6e01df27a3c5338ae07537f52f72e8da1ef5f"
       }
     },
     "FINAL_backup_verified": true
