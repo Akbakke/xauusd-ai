@@ -1,143 +1,163 @@
 # CURRENT HANDOVER — GX1, 03.12.2026
 
-NEXT_RUN_POLICY.json er eneste arbeidsstatus. Prosesser, terminaler og eksakte
-kvitteringer overstyrer prosa. Denne filen gir ingen launchautoritet.
+NEXT_RUN_POLICY.json er eneste arbeidsstatus. Faktiske prosesser, terminaler og
+hashbundne kvitteringer overstyrer prosa. Denne filen gir ingen launchautoritet.
 
-## Aktivt mål og arbeidssted
+## Aktivt mål og overtakelse
 
 Arbeid bare i `/home/andre2/src/GX1_CURRENT`, `work/gx1-current`.
 Mac-checkout/andre worktrees er lagring. SSH `gx1-3090`, deretter WSL.
-Start med branch, git log -5, hele GX1_RULES.md og
-`bash scripts/gx1_handover.sh --check`. Les aktuelle felt i
-`current_work.direction_low_adverse_work`. Gamle 12-punkt-/OOF-planer er konsumert.
+Start med branch, git log -5, GX1_RULES.md og
+`bash scripts/gx1_handover.sh --check`. Les aktuelle status/current_stage/
+next_action/active_stage/active_plan/next_question i
+`current_work.direction_low_adverse_work`; åpne gamle bevis bare ved konkret
+avvik eller nødvendig ny port. Gamle OOF-/12punkt-planer er konsumert.
 
-Brukerens aktive mål fra 03.12 er meningsfulle OPP/NED-bevegelser med liten
-konservativ MAE før gunstig MFE, fra minutter til timer/dager, som grunnlag
-for senere handler. Støy/lite retning er ikke målmuligheter. Goal-thread
+Brukerens mål: meningsfulle OPP/NED-bevegelser med liten konservativ MAE før
+gunstig MFE, fra minutter til timer/dager, som grunnlag for senere handler.
+Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
-Status: `DIRECTION_LOW_ADVERSE_ACT_SIDE_SOURCE_QUALIFIED_NOT_ADMITTED`.
-Ingen jobb er aktiv. Alle seks globale treningsflagg og scientific_fit_authorized er
-false. Ingen valgt modell/terskel, lav-MAE-edge eller handelsberedskap.
+
+Status: `DIRECTION_LOW_ADVERSE_ACT_SIDE_REVIEWED_NEXT_PAIRED_FORECAST_DIAG`.
+Ingen jobb er aktiv. Alle seks globale treningsflagg er false; ingen ny fit,
+modellvinner, terskel, lav-MAE-edge eller handelsberedskap er innrømmet.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
 BLOCK_DIRTY_WORKTREE/OPEN_QUALIFICATION_REQUIREMENTS uten generell runautoritet.
 
-## Fullført fullnative forsøk og faktisk konklusjon
+## Fullført native forsøk: ingen kvalifisert lav-MAE-fordel
 
-SCI002 er COMPLETE/konsumert med fysisk verifisert SOURCE/FINAL på separat
-Mac-disk. Fersk fabrikkmodell matchet egen INITIAL; ingen kvalifiseringsvekter.
-Fast2021 FIT, eksponert2022 utviklings-SCORE;270 updates/to passer,2481 forwards
-og237893 rader. Kun fast-final SCORE etter varig FINAL270/full10. Tid1201,938s.
-Peak allocated9580608000/reserved9770631168/RSS3497377792 bytes.
-Kilde/policy/inputs uendret under kjøring. Ingen ekstraepoke er tillatt.
+SCI002 er COMPLETE/konsumert og har fysisk verifisert SOURCE/FINAL.
+Fersk fabrikkmodell matchet egen INITIAL, ingen kvalifiseringsvekter brukt.
+Fast 2021 FIT / eksponert 2022 utviklings-SCORE, 270 updates/to passer,
+2481 forwards/237893 rader. Kun fast-final SCORE etter varig FINAL270/full10.
+Tid 1201,938s; peak allocated9580608000/reserved9770631168/RSS3497377792 bytes.
+Kilde/policy/inputs var uendret; ingen ekstraepoke følger.
 
-Pure-XAU: RAW9 normaliseres én gang; local96 og native M5/M15/H1/H4/D1-vinduer
-16/64/96/96/252. Åtte familier og fire native D1-felt bevart. Ferskt H1q90
-conditional-SIDE-hode fra entry_q_timeframe_hidden[:,0]. Gamle hoder/Exit
-fryst/utenfor optimizer. GC/57 eksterne felt/M1 inaktive. Historie OG arkitektur
-ble endret; forsøket isolerer ikke historikklengde alene.
+Pure-XAU RAW9 normaliseres én gang. Local96 og native M5/M15/H1/H4/D1-vinduer
+16/64/96/96/252 beholdes med åtte familier og fire genuine native D1-felt.
+Ferskt H1q90 conditional-SIDE-hode fra entry_q_timeframe_hidden[:,0]. Gamle
+hoder/Exit fryst/utenfor optimizer. GC/57 eksterne felt/M1 inaktive. Ny historie
+OG arkitektur isolerer ikke historikklengde alene eller fem lærte prisbanehoder.
+Alle åtte lokale familier har faktisk datagradienthistorikk i FINAL270;
+tidlige nuller vedupdate2 var residualbootstrap. Individuell nytte er ubevist.
 
-Samme13203 kjente SIDE-issues: native NLL0,690279 mot prior0,693472/TCN0,690685;
-AUC0,532165 mot TCN0,536059. Liten pooled propergevinst. På samme9579 tilknyttede
-issues går native NLL-minus-prior fra-0,001929 uvektet til+0,002941 med lik vekt
-per890 episoder. Ingen IID-inferens eller robust generalisering hevdes.
+På samme13203 kjente SIDE-issues: native NLL0,690279 mot prior0,693472 og
+TCN0,690685; AUC0,532165 mot TCN0,536059. Liten pooled propergevinst. På samme9579
+tilknyttede issues går NLL-minus-prior fra-0,001929 uvektet til+0,002941 ved lik
+vekt per890 episoder. Ingen IID-inferens eller robust generalisering hevdes.
 
 Samme68290 komplette H1-baner, bps:
 
-| Prognoseretning | MFE snitt | konservativ preMFE-MAE snitt | MAE p90 | MAE p99 |
+| Retning | MFE snitt | konservativ preMFE-MAE snitt | MAE p90 | MAE p99 |
 |---|---:|---:|---:|---:|
 | Native SCI002 | 13,470138 | 5,982630 | 13,146509 | 31,548071 |
 | TCN | 13,610809 | 5,929029 | 12,946976 | 31,224508 |
 | Alltid OPP | 13,359309 | 6,028833 | 13,245698 | 32,746496 |
 | Alltid NED | 13,555012 | 5,927563 | 13,156296 | 30,804723 |
 
-Native MAE-snitt/p90/p99 er høyere enn alle fem frosne komprimerte kontroller.
-AlltidNED har både høyere MFE-snitt og lavere MAE-snitt; referanse, ingen valgt
-strategi. Med lik episodevekt på samme9575 baner har native MFE23,754052/
-MAE9,185871 mot alltidOPP24,311410/9,004307 og alltidNED24,266165/9,078532.
-Proper9579/path9575 og proper13203/kjent-fullpath13179 er ulike kohorter;
-ikke bland kohortendring og vekting. Lav-MAE-kvalitet er ikke kvalifisert.
+Native har høyere MAE-snitt/p90/p99 enn alle fem frosne kontroller. AlltidNED
+har høyere MFE og lavere MAE-snitt; referanse, ingen valgt strategi. Med lik
+episodevekt på samme9575 baner er native MFE23,754052/MAE9,185871, svakere enn
+begge naive retninger. Proper9579/path9575 og proper13203/kjent-fullpath13179
+er ulike kohorter; ikke bland kohort og vekting. Eksakte refs står i
+scientific_comparative_review/next_candidate. SCI002 skal aldri relanseres.
 
-Alle 88 familie-/TF-ruter kalt/autogradkoblet vedupdate2;80 fikk positiv
-aktiveringsgradient. De åtte lokale nullene var tidlig zero-init residualbootstrap:
-FINAL270 har positive AdamW-momenter for alle åtte lokale familier. Lokale encoder/
-projeksjonsrøtter fikk datagradient update3–270 (268updates). Kontakt er bevist,
-ikke individuell prediktiv verdi. Ingen arkitekturreparasjon begrunnes av dette.
+## Fullført ACT×SIDE-diagnose og målt resultat
 
-Reviewref i scientific_comparative_review:
-`SCIENTIFIC_LOW_ADVERSE_COMPARATIVE_REVIEW_001.json`, SHA
-`a4a3845e24eadb2027ab820b050de5452e211342680ab79d7c4fe1a5d39d19f1`.
-RESULT SHA `c1ecadd35224bbc75d4d4737c2f9b30b6eb991e370b6bf09e70731da913f776f`.
-FINAL-receipt SHA `c52457f53662931444601d702dcc7e8e3ce65694ec608b35f092cef60fc63122`.
-Arkiv181599849bytes; separat Mac-disk/F_FULLFSYNC/uavhengig medlemsreadback.
+`DIRECTION_ACT_SIDE_READOUT_20261203_001` er COMPLETE/konsumert, fysisk
+SOURCE/FINAL verifisert på separat Mac-disk med F_FULLFSYNC og uavhengig
+medlemsreadback. Fast20 intervaller med bredde0,05 pluss ACT-unavailable,
+70881 issues, seks faste retningsmodeller,14164 episode-legs. Alle seks
+har identisk gyldig ikke-tie issue-maske. Ekte kjøretid14,000452s.
+Null modeller/forwards/backward/optimizer/fit/raw featuregather/CUDA.
+Kilde/policy/alle inputs uendret. ORIGINAL RESULT/CLAIM/terminal og eksakte
+admitted-policy-bytes er bevart; alle porter er lukket igjen.
 
-## Neste minste spørsmål og videre vei mot handler
+ACT er lagret H1q90 competing_ACT CIF=1−S ved fast endpoint (index2,3,2).
+Kilde viser modell/issue-klokke/FIT-støtte, aldri framtidig observert risiko-
+prefiks eller targetmaske. CompetingUP+DOWN er bare aritmetikkontroll; ingen
+sum av uavhengige marginaler/probabilitetsmultiplikasjon. Maksresidual
+6,66e-16 < kildeavledet gamma64-grense7,11e-15, ingen klipping/renormalisering.
 
-Vedtatt neste spørsmål er output-only ACT×SIDE. Koden er kvalifisert med149
-fokuserte tester; eksakt plan/preflight/SOURCE/admisjon gjenstår. Ingen ny
-dataanalyse eller modellkjøring er utført.
-Native valgte OPP65133/70881 ganger på hele aksen uten støyutvelgelse. Kan en
-allerede trent prognose for stor bevegelse avgrense deler der retning gir bedre
-MFE OG konservativ MAE? Dette er et åpent spørsmål, ikke en virkende strategi.
+Alle20 intervaller er rapportert:18 med data, to tomme over0,90; unavailable0.
+Kohorter summerer nøyaktig til70881 issues/13203 kjent SIDE/68290 komplette
+H1-baner/13179 kjent-fullpath/9575 tilknyttet-fullpath. ACT øker stort sett
+med både MFE og MAE. Størrelsesrangering gir ikke alene ønsket retning.
 
-1. Gjenbruk frossen survival-ACT SCORE og native SIDE/path/episoder. Survival
-   H1q90 ACT-AUC0,787988 var målt; SIDE nær tilfeldig. Ingen relevant ferdig
-   rapport kobler ACT-prognosestrata til native SIDE sin MAE. Null nye modeller,
-   forwards, optimizer/fit, normalisering eller raw featuregather i neste analyse.
-2. Frys ACT-definisjon/faste sannsynlighetsintervaller før kjøring; vis alle,
-   også tomme/ukjente. Ingen SCORE-kvantiler/beste bøtte. FIT har bare aggregerte
-   ACT-kurver; ingen radprognoser. FIT-kvantiler krever separat ny inferens og
-   er ikke tilgjengelige fra cache. Ingen slik inferens er innrømmet.
-3. Behold hele issueaksen, kjent/ukjent/noevent, like kohorter, alltidOPP/NED og
-   kontroller, gjentatte treff/episodevekting og MFE/MAE lower/upper/haler i
-   bps/ATR. ACT/SIDE-probabiliteter er ikke automatisk kalibrert felles P.
-   Ingen capture, handelsterskel, etterpå valgt intervall eller økonomipåstand.
-4. Avgjør først etter målingen om konkret læringsendring trengs. Direkte
-   MFE/preMAE er allerede forsøkt:35MSE+40BCE lineære firepunkts-hoder/to passer,
-   små MSE-gevinster, ingen lav-MAE-handelsfordel. Ikke gjenta som nytt forsøk.
-   Ny funksjon krever eget initialbaseline/mekanikk og eksakt separat plan.
-5. Utvid bare dokumentert kvalitet til øvrige horisonter/senere forhåndsbundet
-   utviklingskontroll. Før handler må kausal mulighetsutvelgelse, timing,
-   kostnader og åpne posisjoner måles. Quote-MFE er ikke fills. Dagens mål gir
-   ingen broker-/ordre-/live-/paper-autoritet.
+Native har høyere MFE-snitt OG lavere MAE-snitt enn TCN i4/18 intervaller;
+med både MAE-p90 og p99 lavere gjelder1/18. Ingen intervall slår samtidig alle
+fem kontroller og begge naive retninger på begge middelmål. Alle intervaller,
+også svake/små/tomme, beholdes. Ingen beste bøtte, operasjonsterskel, modell
+eller handelsregel er valgt; ingen lav-MAE-edge/generaliseringsfordel bevist.
 
-next_action/next_diagnostic angir neste arbeid: bruk kvalifisert readout,
-publiser én canonical output-only plan, capped preflight, fysisk SOURCE og
-eksakt separat policyport før claim. Ingen ny trening,
-ekstraepoke, ny head eller relansering er innrømmet.
+Grupper går på tvers av intervaller:4839 unike path-treffgrupper gir8645
+binmedlemskap;890 episoder gir3946. Overskytende3806/3056 er ekstra
+binmedlemskap, ikke antall distinkte grupper med overlapp. Ikke uavhengige bevis.
+Innen intervallene er like kohorter uvektet/lik treff-/episodevekt ført separat.
+Genuin global sammenlikning mot SCI002 har null struktur-/heltallsavvik;
+226 flyttallsreduksjoner avviker, maks1,42e-14. Ingen bitidentitets- eller
+reparasjons-/klippingspåstand; opprinnelige resultater beholdes.
 
-## Kvalifikasjoner, grenser og bevis
+Review: `ACT_SIDE_COMPARATIVE_REVIEW_001.json` SHA
+`75772b17bc231e4fcc4af641133817eed4c0be3a4488d251d67b964f3e75cc0c`.
+RESULT SHA `c1b0cdb3577bf713db08401ddc5a771965751eec74b6fa5242592dbf45a30b5d`.
+FINAL-receipt SHA `1169caffb015cb08e804a3d01816db3e23ccee8b8c0aa590ffdcb4cb2f5334a9`.
+FINAL-arkiv6261244bytes. Kilde2ad78a6ee,230 kildeeiere,149 fokuserte tester,
+fire syntakskontroller og metadata-only builder med dekode-/modelltraps bestod.
+Gamle executor/policy/foreldre/IO-livsløp er gjenbrukt; CPU12G/512M/900s uendret.
+En operatørkontroll brukte relativ sti før launch; absolutt read-only kontroll
+rettet dette. Null claim da; nøyaktig én virkelig analyseclaim totalt.
 
-Egen INITIAL fullFIT70579/736B96/zero updates, WARM to updates og COLD fersk
-prosess med neste tail63/full10 bitidentisk er bevist; engangsplanene konsumert.
-SCI har 230 kildeeiere.264 tester bestod; konkret builder-loopvariabel ga SCI001
-feil navn før preflight/SOURCE/claim/modell. Minste rettelse+ekte builder/vakt-
-identitetstest gir265 distinkte kvalifiserte tester (51retestede/214uendrede
-bevart). Avvist SCI001 og originale dårlige planer beholdes, aldri kjøres.
+## Neste avgrensede spørsmål før ny modell
 
-H1-SIDE er betinget på framtidig firstcause; fortegn på hele aksen/andre
-horisonter er beskrivende, ikke kausal mulighetsutvelgelse. Etterpå kjent bane/
-episode er ikke et prognosefilter. D1=1440veggklokkeminutter, bare ukestenging
-unntatt:13680 komplette forventede prefikser,57151 mangler forventede barer,
-50 tomme. Fredag12757 slike prefikser men0 eksakte24h-terminaler. Daglig
-historisk kalenderautoritet/fysisk årsak UNKNOWN; heldagskvalitet ikke bevist.
+Undersøk om allerede trente, parvise MFE/preMAE-middelprognoser inneholder
+nyttig RELATIV OPP/NED-informasjon, utover felles størrelses-/volatilitetssignal.
+Dette er et nytt output-only spørsmål, ikke klargjort eller innrømmet.
 
-TEST fra juli2026 er forseglet; juni2026 gjenbrukt utviklings-VAL. Ingen M1,
-Entry/Exit, broker/ordre, live/paper/demo, spending/promotion. Fills, latens,
-slippage, finansiering, likviditet/impact/nettoøkonomi UNKNOWN. Intrabarorden
-uavklart; konservativ MAE-upper brukes. Ingen fast tapsgrense/maksimal holdetid.
-Én tung CURRENT-jobb gjennom capped-runner, kildefrys/alle vakter beholdes.
+Eksisterende primær lineær modell brukte35 MSE+40 BCE-hoder/fire historikkpunkter
+og to passer. Små MSE-gevinster er målt; de er ikke lav realisert MAE.
+Gammel MAE_descriptive er absolutt prognosefeil. Fullførte studier målte MSE,
+barrierer og episodeassosiasjon ved fastp≥0,5, ikke parvis MFE/MAE-preferanse.
+Ingen ny native head eller ny trening skal foreslås før denne outputinformasjonen
+er undersøkt. Ingen gammel plan eller terskel gjenåpnes.
+
+Pakken er `STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/SCORE_PREDICTIONS.npz`,
+SHA `8f8690b41bf93e65fc08d9fd17776a2b221fa5539565dd56743b7a6e2c855710`.
+F64 regression[70881,35] med egen gyldighetsmaske. H1 UP MFE/lower/upper er
+kolonner15/16/17; DOWN18/19/20, alle ekte issue-kausale ATR-enheter etter samme
+lagrede TRAIN-RMS-export. De er ikke utility/Q/probabiliteter/kvantiler.
+Navn, foreldrekjede, byteinventar og samme koordinat-/målpopulasjon må bindes.
+
+Gjenbruk gammel geometri-revisjon på eksakt samme arkiv: RESULT
+`F1_DISTRIBUTION_CONSISTENCY_001/RESULT.json` SHA
+`dd78e494467f0e545ea008d398ac03b77d103d3d4cfebe3e105f80d7ccc0f7dd`.
+Alle ni H1-forecast-geometrisjekker hadde70881 sammenliknbare rader og null
+brudd; dette er målt her, ingen generell garanti fra uavhengige lineære hoder.
+
+Mål parvise MFE-/MAE-forskjeller og eventuell streng vektorforkjærlighet fra
+prognosene alene; ingen gjettet nyttevekt eller ny pris-/støygrense. Eksakte
+ties/uenighet/ugyldighet beholdes som uavklart, ikke marked-FLAT eller bevist
+selektivitet. Ikke lag syntetiske logits/probabiliteter for å presse disse
+middelprognosene inn i conditional-SIDE-kontrakten. Like kausalt valgte
+kohorter, alle nevnte utfallsmasker, kontroller/naive referanser og faktisk
+MFE/MAE må føres, med hele issueaksen bevart. Ingen handel/capture-påstand.
+Før neste kjøring kreves én konkret kontrakt, minste readout-endring med
+fokuserte tester, egen bounded plan, fysisk SOURCE og eksakt ny engangsport.
+
+## Bevarte grenser
+
+TEST fra juli2026 forseglet; juni2026 gjenbrukt utviklings-VAL. Ingen M1,
+Entry/Exit, broker/ordre, live/paper/demo, spending/promotion. Quote-MFE er
+hypotetiske prisbaner; fills, latens, slippage, finansiering, likviditet/impact
+og nettoøkonomi er UNKNOWN. Intrabarorden uavklart; MAE-upper er konservativ.
+Ingen fast tapsgrense/maksimal holdetid. Én tung CURRENT-jobb gjennom capped-
+runner; kildefrys og alle vakter. Ny modellfunksjon trenger egen INITIAL/mekanikk.
+D1=1440veggklokkeminutter med bare ukestenging unntatt:13680 komplette forventede
+prefikser,57151 manglende-barer,50 tomme. Fredag12757 prefikser/0 eksakte24h-
+terminaler. Daglig historisk kalenderautoritet/fysisk årsak UNKNOWN; dager er
+fortsatt prosjektmål, ingen heldagskvalitet er bevist. Alle genuine familier og
+M5/M15/H1/H4/D1/fire native D1-felt beholdes; GC/ekstern makro utsatt.
 
 WSL-evidens `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 Mac-backup `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-Bare retention-eieren rydder DATA/RUNS. Historikk i Git/eksakte bevis; les bare
-nødvendige gamle refs ved konkret avvik eller ny portkontroll.
-
-Aktuell ACT-kvalifikasjon: `ACT_SIDE_SOURCE_QUALIFICATION_001.json` SHA
-`d3bd9f4606420f78cbd42dbc76f7966110a9be25f8312db4695cab47b3ae66c2`.149 tester,230 kildeeiere,4 syntakskontroller.
-Ekte metadata-only builder med forbudt np.load/modell/optimizer/CUDA bestod;
-87 inputs/11 avsluttede foreldre/10NPZ,70881 issues/14164 legs. Lagret ACT
-er kausalt fast H1-vindu; femdelte prosesser er kilderevidert. Gamle executor-/
-policy-/foreldre-/IO-vakter er AST-identiske og CPU12G/512M/900s uendret.
-20 faste intervaller med bredde0,05 og ACT-unavailable, alle6 modeller og
-like issues bevares. Gamle5modell-globalreadout tok7.509000s;
-ny intervall-/kvantilkostnad er umålt.900s er hardstop, ingen tidsløfte.
+Bare retention-eieren rydder DATA/RUNS; originalkvitteringer/checkpoints beholdes.
