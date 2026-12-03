@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T13:01:03.404401+00:00",
+  "observed_utc": "2026-12-03T13:33:50.080597+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_ACT_SIDE_REVIEWED_NEXT_PAIRED_FORECAST_DIAG",
+  "status": "DIRECTION_LOW_ADVERSE_PAIRED_MEAN_SOURCE_QUALIFIED_NOT_ADMITTED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare one minimal cached paired H1 MFE/preMAE mean-output information diagnostic. Authenticate existing primary packet/geometry/RMS/masks; no new nativehead/model/forward/fit. Never fabricate conditional logits or utility. All unresolved/tie/invalid/unknown cases stay explicit; new source qualification, bounded plan, physicalSOURCE and exact output-only admission required before invocation.",
+  "next_action": "Publish canonical PAIRED_MEAN plan with qualified230owners/newcommit; capped metadata preflight, physicalSOURCE then one exact output-only producer12G/512M/900s invocation. Keep all6trainingflagsfalse; no models/forwards/fit/threshold/trade selection.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33980,8 +33980,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_ACT_SIDE_REVIEWED_NEXT_PAIRED_FORECAST_DIAG",
-      "observed_utc": "2026-12-03T13:01:03.404401+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_PAIRED_MEAN_SOURCE_QUALIFIED_NOT_ADMITTED",
+      "observed_utc": "2026-12-03T13:33:50.080597+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33993,14 +33993,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare one minimal cached paired H1 MFE/preMAE mean-output information diagnostic. Authenticate existing primary packet/geometry/RMS/masks; no new nativehead/model/forward/fit. Never fabricate conditional logits or utility. All unresolved/tie/invalid/unknown cases stay explicit; new source qualification, bounded plan, physicalSOURCE and exact output-only admission required before invocation.",
+      "next_action": "Publish canonical PAIRED_MEAN plan with qualified230owners/newcommit; capped metadata preflight, physicalSOURCE then one exact output-only producer12G/512M/900s invocation. Keep all6trainingflagsfalse; no models/forwards/fit/threshold/trade selection.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_CACHED_PAIRED_PATH_INFORMATION_DIAGNOSTIC",
+      "current_stage": "PREPARE_EXACT_CACHED_PAIRED_MEAN_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -38453,7 +38453,7 @@
         "sha256": "75772b17bc231e4fcc4af641133817eed4c0be3a4488d251d67b964f3e75cc0c"
       },
       "next_question": {
-        "status": "ADOPTED_CACHED_PAIRED_MEAN_FORECAST_QUESTION_NOT_PREPARED_NOT_ADMITTED",
+        "status": "SOURCE_QUALIFIED_PAIRED_MEAN_PLAN_NOT_YET_PUBLISHED",
         "question": "Do existing paired H1 MFE/preMAE mean forecasts contain useful relative UP/DOWN information beyond a shared size/volatility component, before any new native path head is considered?",
         "primary_result": {
           "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001/RESULT.json",
@@ -38498,7 +38498,36 @@
         ],
         "execution_authorized": false,
         "new_fit_authorized": false,
-        "TEST_authorized": false
+        "TEST_authorized": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PAIRED_MEAN_SOURCE_QUALIFICATION_001.json",
+          "sha256": "ada7c4e7778ff8beda6c434c2856524255bbcf0056fb11053b2c4ea4d5551e4a"
+        },
+        "metadata_only": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PAIRED_MEAN_SOURCE_METADATA_001.json",
+          "sha256": "51492e09f5cbb11ad735ec7d63cf6b3ca425db2eadc2f4db9ed6c333efbe530f"
+        },
+        "protocol": {
+          "four_causal_cohorts": [
+            "preference_UP",
+            "preference_DOWN",
+            "valid_unresolved_tie_or_disagreement",
+            "primary_unavailable"
+          ],
+          "preference": "UP iff exported MFE_UP>MFE_DOWN and upperMAE_UP<upperMAE_DOWN; DOWN reverse; strict structural vector order, no utility or operating threshold",
+          "metrics": "UP-minus-DOWN and half-sum prediction MSE/absolute prediction error/bias/Pearson; signAUC excludes exact truezero and reportsmissingclass; raw means restored tooriginalATRunits",
+          "FIT_reference": "Exact original fullstats/headprofile SHA reconstructed; six common H1 TRAIN counts67901, no FIT payload/new fit",
+          "chosen_paths": "UP cohort uses genuine alwaysUP reference; DOWN cohort genuine alwaysDOWN; all6real conditionalcontrols and naive refs evaluated onidentical causal cohorts; unresolvedretained",
+          "no_pooled_chosen_quantile_or_groupweight_recombination": true,
+          "stop": "One bounded invocation; report all four cohorts or failconsumed; no automatic retry/fit/thresholdselection",
+          "timing_evidence": {
+            "prior_ACT_10archive_6model_20strata_seconds": 14.000452401000075,
+            "new_10archive_6model_4strata_primary_array_bytes": 23461611,
+            "new_pair_scoring_increment_unmeasured": true,
+            "existing_internal_hardstop_seconds": 900,
+            "completion_guarantee": false
+          }
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

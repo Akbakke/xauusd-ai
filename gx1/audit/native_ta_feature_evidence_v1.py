@@ -466,6 +466,170 @@ def _direction_prediction_metadata(name, outer):
     return meta, meta['FIT_CLASS_PRIOR'] if name == 'lightgbm_side' else meta['fit_class_prior']
 
 
+
+H1_PAIRED_MEAN_NAMES = tuple(
+    field + '.H1.' + side + '.ATR' for side in ('UP', 'DOWN')
+    for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'))
+PAIRED_MEAN_STRATA = ('preference_UP', 'preference_DOWN',
+    'valid_unresolved_tie_or_disagreement', 'primary_unavailable')
+
+
+def _paired_mean_error(predicted, truth):
+    error = predicted - truth
+    return {'count': len(truth),
+        'prediction_MSE': float(np.mean(error ** 2)) if len(truth) else None,
+        'prediction_absolute_error_mean': float(np.mean(np.abs(error))) if len(truth) else None,
+        'prediction_bias': float(error.mean()) if len(truth) else None}
+
+
+def _paired_mean_correlation(x, y):
+    if len(x) < 2:
+        return None
+    x = x - x.mean(); y = y - y.mean()
+    xx, yy = np.dot(x, x), np.dot(y, y)
+    return float(np.dot(x, y) / np.sqrt(xx * yy)) if xx > 0 and yy > 0 else None
+
+
+def paired_h1_mean_diagnostic(*, predictions, prediction_metadata, prediction_array_headers,
+        events, event_certificate, max_rows, provenance, fit_reference=None):
+    """Pure original regression means, never logits/probabilities or a trade rule.
+
+    Caller authenticates immutable parent/file bytes and historical array hashes.
+    Every causal stratum uses forecasts only. Future masks select evaluation
+    support only; the same six-coordinate support is used for every pair metric.
+    Returned masks feed the existing genuine-direction path-strata readout.
+    """
+    from gx1.audit import native_m5_price_path_readout_v1 as readout
+    keys = ('issue_ns', 'source_rows', 'regression', 'regression_prediction_valid')
+    _need(set(predictions) == set(keys), 'PAIRED_MEAN_ORIGINAL_ARRAYS')
+    _need(type(provenance) is dict and bool(provenance), 'PAIRED_MEAN_PROVENANCE')
+    _direction_bound_arrays(predictions, prediction_array_headers, keys)
+    issue, source_rows = predictions['issue_ns'], predictions['source_rows']; n = len(issue)
+    readout._clock(issue, max_rows)
+    _need(source_rows.dtype == np.int64 and source_rows.shape == (n,)
+        and np.all(np.diff(source_rows) > 0), 'PAIRED_MEAN_SOURCE_AXIS')
+    names = prediction_metadata['regression_names']
+    _need(type(names) is list and len(names) == len(set(names)) == 35
+        and all(name in names for name in H1_PAIRED_MEAN_NAMES), 'PAIRED_MEAN_NAMES')
+    indices = [names.index(name) for name in H1_PAIRED_MEAN_NAMES]
+    raw, raw_valid = predictions['regression'], predictions['regression_prediction_valid']
+    _need(raw.dtype == np.float64 and raw_valid.dtype == np.bool_
+        and raw.shape == raw_valid.shape == (n, 35), 'PAIRED_MEAN_RAW_F64')
+    identity = prediction_metadata['identity']; population = identity['populations']['score']
+    _need(identity['fold_id'] == event_certificate['fold_id'] == 'F1'
+        and event_certificate['population_role'] == 'SCORE'
+        and identity['target_contract_sha256'] == event_certificate['target_contract_sha256']
+        and population['rows'] == event_certificate['rows'] == n
+        and population['lower_ns'] == event_certificate['lower_ns']
+        and population['upper_ns'] == event_certificate['upper_ns']
+        and population['issue_ns_sha256'] == metrics.digest(issue)
+        and population['source_rows_sha256'] == metrics.digest(source_rows), 'PAIRED_MEAN_IDENTITY')
+    event_keys = ('issue_ns', 'source_rows', 'path_observed', 'scale_known',
+        'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr', 'regression', 'regression_mask')
+    _direction_bound_arrays(events, event_certificate['array_headers'], event_keys)
+    _need(np.array_equal(events['issue_ns'], issue) and np.array_equal(events['source_rows'], source_rows),
+        'PAIRED_MEAN_SAME_AXIS')
+    for key in ('path_observed', 'scale_known'):
+        _need(events[key].dtype == np.bool_ and events[key].shape == (n, 5), 'PAIRED_MEAN_PATH_MASK')
+    fields = ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'); h = TIMEFRAMES.index('H1')
+    for field in fields:
+        _need(events[field + '_atr'].dtype == np.float64 and events[field + '_atr'].shape == (n, 5, 2),
+            'PAIRED_MEAN_TRUTH_SHAPE')
+    truth = np.column_stack([events[field + '_atr'][:, h, side]
+        for side in range(2) for field in fields])
+    truth_masks = (events['path_observed'][:, h] & events['scale_known'][:, h])[:, None] & np.isfinite(truth)
+    valid = raw_valid[:, indices]; forecast = raw[:, indices]
+    _need(np.all(valid == valid[:, :1]), 'PAIRED_MEAN_SIX_PREDICTION_MASKS')
+    _need(np.all(truth_masks == truth_masks[:, :1]), 'PAIRED_MEAN_SIX_TRUTH_MASKS')
+    _need(events['regression'].dtype == np.float64 and events['regression_mask'].dtype == np.bool_
+        and events['regression'].shape == events['regression_mask'].shape == (n, 35), 'PAIRED_MEAN_GENERIC_TRUTH')
+    _need(np.array_equal(events['regression_mask'][:, indices], truth_masks)
+        and np.array_equal(events['regression'][:, indices], np.where(truth_masks, truth, np.nan), equal_nan=True),
+        'PAIRED_MEAN_ORIGINAL_TARGET_IDENTITY')
+    available, known = valid[:, 0], truth_masks[:, 0]
+    _need(np.isfinite(forecast[available]).all(), 'PAIRED_MEAN_VALID_NONFINITE')
+    delta = forecast[:, :3] - forecast[:, 3:]
+    up = available & (delta[:, 0] > 0) & (delta[:, 2] < 0)
+    down = available & (delta[:, 0] < 0) & (delta[:, 2] > 0)
+    unresolved = available & ~(up | down)
+    strata = dict(zip(PAIRED_MEAN_STRATA, (up, down, unresolved, ~available)))
+    take = available & known
+    fitted = None
+    if fit_reference is not None:
+        statuses = prediction_metadata['head_status']['regression']
+        _need(len({x['name'] for x in statuses}) == len(statuses), 'PAIRED_MEAN_FIT_NAMES')
+        statuses = {x['name']: x for x in statuses}
+        means = fit_reference['means']
+        _need(type(means) is dict and set(means) == set(H1_PAIRED_MEAN_NAMES)
+            and fit_reference['fit_stats_sha256'] == identity['fit_stats_sha256']
+            and type(fit_reference['provenance']) is dict and bool(fit_reference['provenance'])
+            and identity['populations']['fit']['upper_ns'] <= int(issue.min())
+            and all(np.isfinite(means[name]) and means[name] == statuses[name]['FIT_mean']
+                and statuses[name]['status'] == 'SUPPORTED' for name in H1_PAIRED_MEAN_NAMES),
+            'PAIRED_MEAN_FROZEN_FIT_REFERENCE')
+        fitted = np.array([means[name] for name in H1_PAIRED_MEAN_NAMES], np.float64)
+    pairs = {}
+    for j, field in enumerate(fields):
+        pred = delta[take, j]; actual = truth[take, j] - truth[take, j + 3]
+        common_pred = (forecast[take, j] + forecast[take, j + 3]) / 2
+        common_true = (truth[take, j] + truth[take, j + 3]) / 2
+        nonzero = actual != 0
+        pair = {**_paired_mean_error(pred, actual), 'Pearson_correlation': _paired_mean_correlation(pred, actual),
+            'true_UP_minus_DOWN': _direction_summary(actual), 'forecast_UP_minus_DOWN': _direction_summary(pred),
+            'true_difference_positive': int((actual > 0).sum()), 'true_difference_negative': int((actual < 0).sum()),
+            'true_difference_zero_excluded_from_AUC': int((~nonzero).sum()),
+            'true_difference_sign_ranking_AUC': metrics.exact_auc(pred[nonzero], actual[nonzero] > 0),
+            'common_size_half_sum': {**_paired_mean_error(common_pred, common_true),
+                'Pearson_correlation': _paired_mean_correlation(common_pred, common_true)}}
+        if fitted is not None:
+            fixed_delta = fitted[j] - fitted[j + 3]
+            fixed = np.full(len(actual), fixed_delta, np.float64)
+            fixed_error = _paired_mean_error(fixed, actual)
+            pair['frozen_FIT_mean_pair_reference'] = {'UP_minus_DOWN': float(fixed_delta), **fixed_error,
+                'true_difference_sign_ranking_AUC': metrics.exact_auc(fixed[nonzero], actual[nonzero] > 0)}
+            pair['model_minus_frozen_FIT_mean_prediction_MSE'] = (pair['prediction_MSE'] - fixed_error['prediction_MSE']) if len(actual) else None
+            common_fixed = np.full(len(actual), (fitted[j] + fitted[j + 3]) / 2, np.float64)
+            common_error = _paired_mean_error(common_fixed, common_true)
+            pair['common_size_half_sum']['frozen_FIT_mean_reference'] = common_error
+            pair['common_size_half_sum']['model_minus_frozen_FIT_mean_prediction_MSE'] = (
+                pair['common_size_half_sum']['prediction_MSE'] - common_error['prediction_MSE']) if len(actual) else None
+        pairs[field] = pair
+    tie = available & ((delta[:, 0] == 0) | (delta[:, 2] == 0))
+    diagnostics = {'schema_version': 'gx1_paired_h1_mean_fixed_output_evidence_v1',
+        'scope': 'F1 exposed SCORE development; forecast-only paired mean preference, not a trade or probability',
+        'coordinate_names': list(H1_PAIRED_MEAN_NAMES), 'coordinate_indices': indices, 'units': 'issue_causal_H1_ATR',
+        'full_issue_count': n, 'primary_available': int(available.sum()), 'primary_unavailable': int((~available).sum()),
+        'true_six_coordinate_known': int(known.sum()), 'true_six_coordinate_UNKNOWN': int((~known).sum()),
+        'pair_evaluation_known_valid': int(take.sum()), 'pair_evaluation': pairs,
+        'resolved_preference_count': int((up | down).sum()), 'resolved_preference_full_axis_fraction': float((up | down).mean()),
+        'unresolved_exact_MFE_or_upper_MAE_difference_tie': int(tie.sum()),
+        'unresolved_strict_vector_disagreement': int((unresolved & ~tie).sum()),
+        'strata': {key: {'issues': int(mask.sum()), 'true_fullpath_known': int((mask & known).sum()),
+            'true_fullpath_UNKNOWN': int((mask & ~known).sum()), 'mask_sha256': metrics.digest(mask)} for key, mask in strata.items()},
+        'forecast_geometry_descriptive_only': {
+            'available_with_negative_lower_MAE': int((available & ((forecast[:, 1] < 0) | (forecast[:, 4] < 0))).sum()),
+            'available_with_upper_below_lower_MAE': int((available & ((forecast[:, 2] < forecast[:, 1]) | (forecast[:, 5] < forecast[:, 4]))).sum()),
+            'geometry_used_as_preference_filter': False},
+        'preference_rule': 'UP: predicted MFE_UP>MFE_DOWN and upper_MAE_UP<upper_MAE_DOWN; DOWN: both strict inequalities reversed; otherwise unresolved/unavailable',
+        'ranking_convention': 'UP-minus-DOWN forecast ranks strictly positive versus strictly negative true differences; true zero excluded, forecast ties get half credit; missing class yields UNKNOWN',
+        'correlation_convention': 'Pearson on identical known-valid six-coordinate cohort; fewer than two or zero variance yields UNKNOWN',
+        'chosen_direction_reference': {'preference_UP': 'always_UP_same_issues', 'preference_DOWN': 'always_DOWN_same_issues'},
+        'frozen_FIT_mean_reference': fit_reference,
+        'frozen_FIT_mean_preference': (None if fitted is None else
+            'UP' if fitted[0] > fitted[3] and fitted[2] < fitted[5] else
+            'DOWN' if fitted[0] < fitted[3] and fitted[2] > fitted[5] else 'unresolved'),
+        'provenance': provenance, 'prediction_identity_sha256': _sha(identity),
+        'prediction_array_headers': {key: prediction_array_headers[key] for key in keys},
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(source_rows),
+        'six_coordinate_true_mask_sha256': metrics.digest(known), 'six_coordinate_prediction_mask_sha256': metrics.digest(available),
+        'limits': ['No fit, inference, scalar utility, action threshold, entry, patience or capture claim',
+            'Pair/common-size error gains alone do not prove independent directional information or low realized adverse excursion',
+            'UP and DOWN preference paths must use the genuine-direction readout on the identical causal issue cohorts',
+            'No pooled chosen-path quantile or group-weighted result can be reconstructed from separate class summaries',
+            'Known first-cause and associated-episode weighting remains hindsight descriptive; no causal entry filter'],
+        'model_fits': 0, 'NN_forwards': 0, 'optimizer_updates': 0, 'economic_edge_proven': False, 'trading_authority': False}
+    return strata, diagnostics
+
 def review_conditional_direction_outputs(*, targets, target_certificate, task_contract, fit_prior,
         predictions, prediction_metadata, fit_aggregates, events, event_certificate, episode_context,
         max_rows, max_legs, causal_strata=None, causal_strata_metadata=None,

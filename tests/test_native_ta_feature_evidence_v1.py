@@ -661,3 +661,139 @@ def test_h1_strata_all_mask_matches_global_paths_and_default_output_is_unchanged
             whole=model['all_issue_path_outcomes']['H1'][lane][unit]
             assert out=={k:v for k,v in whole.items()if k!='per_UTC_month'}
     assert stratum['descriptive_path_weighting']==model['H1_descriptive_path_weighting']['references']
+
+
+def paired_h1_mean_fixture():
+    a = conditional_direction_fixture(); n = a['max_rows']; events = a['events']; cert = a['event_certificate']
+    names = [name for tf in e.TIMEFRAMES for name in ('terminal.' + tf + '.ATR', *(
+        field + '.' + tf + '.' + side + '.ATR' for side in ('UP', 'DOWN')
+        for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')))]
+    indices = [names.index(name) for name in e.H1_PAIRED_MEAN_NAMES]
+    raw = np.zeros((n, 35), np.float64); valid = np.ones((n, 35), bool)
+    d_mfe = np.array([2., -2., 0., 2., -2., 1., -1., 2., 0., np.nan])
+    d_upper = np.array([-1., 1., -1., -1., -1., 0., 2., -2., 0., np.nan])
+    six = np.column_stack((3 + d_mfe / 2, np.full(n, .25), 2 + d_upper / 2,
+        3 - d_mfe / 2, np.full(n, .25), 2 - d_upper / 2))
+    six[9] = np.nan; raw[:, indices] = six; valid[9, indices] = False
+    actual_delta = np.array([1., -1., 0., 0., -2., 2., -2., 1., 0., 0.])
+    known = events['path_observed'][:, 2] & events['scale_known'][:, 2]
+    for side in (0, 1):
+        events['mfe_atr'][known, 2, side] = (4 + actual_delta / 2 * (1 if side == 0 else -1))[known]
+        events['pre_mfe_mae_lower_atr'][known, 2, side] = .25
+        events['pre_mfe_mae_upper_atr'][known, 2, side] = 1.5
+    events['regression'] = np.full((n, 35), np.nan, np.float64)
+    events['regression_mask'] = np.zeros((n, 35), bool)
+    truth = np.column_stack([events[field + '_atr'][:, 2, side] for side in (0, 1)
+        for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')])
+    events['regression'][:, indices] = truth
+    events['regression_mask'][:, indices] = known[:, None]
+    cert['lower_ns'] = int(events['issue_ns'][0]); cert['target_contract_sha256'] = '1' * 64
+    def headers(packet):
+        return {k: {'shape': list(v.shape), 'dtype': v.dtype.str, 'sha256': e.metrics.digest(v)} for k, v in packet.items()}
+    cert['array_headers'] = headers(events)
+    pred = {'issue_ns': events['issue_ns'].copy(), 'source_rows': events['source_rows'].copy(),
+        'regression': raw, 'regression_prediction_valid': valid}
+    pop = {k: cert[k] for k in ('rows', 'lower_ns', 'upper_ns')}
+    pop.update({k + '_sha256': e.metrics.digest(pred[k]) for k in ('issue_ns', 'source_rows')})
+    means = dict(zip(e.H1_PAIRED_MEAN_NAMES, (2., .25, 1.5, 4., .25, 1.)))
+    meta = {'regression_names': names, 'identity': {'fold_id': 'F1', 'fit_stats_sha256': '2' * 64,
+        'target_contract_sha256': '1' * 64, 'populations': {'score': pop,
+        'fit': {'upper_ns': int(pred['issue_ns'][0] - e.TICK_NS)}}}, 'head_status': {'regression': [
+        {'name': name, 'FIT_mean': value, 'FIT_RMS': 1., 'FIT_known': 9, 'FIT_unknown': 1, 'status': 'SUPPORTED'}
+        for name, value in means.items()]}}
+    args = dict(predictions=pred, prediction_metadata=meta, prediction_array_headers=headers(pred),
+        events=events, event_certificate=cert, max_rows=n, provenance={'synthetic_mechanics_only': True},
+        fit_reference={'means': means, 'fit_stats_sha256': '2' * 64, 'provenance': {'synthetic_mechanics_only': True}})
+    return args, a
+
+
+def test_paired_h1_mean_hand_oracle_direction_errors_size_reference_and_coverage():
+    a, _ = paired_h1_mean_fixture(); before = copy.deepcopy(a)
+    strata, r = e.paired_h1_mean_diagnostic(**a)
+    assert tuple(strata) == e.PAIRED_MEAN_STRATA
+    assert [np.flatnonzero(strata[k]).tolist() for k in strata] == [[0, 3, 7], [1, 6], [2, 4, 5, 8], [9]]
+    assert np.array_equal(np.sum(list(strata.values()), axis=0), np.ones(10))
+    assert r['true_six_coordinate_known'] == 9 and r['true_six_coordinate_UNKNOWN'] == 1
+    assert r['pair_evaluation_known_valid'] == 8 and r['resolved_preference_full_axis_fraction'] == .5
+    assert r['unresolved_exact_MFE_or_upper_MAE_difference_tie'] == 3
+    assert r['unresolved_strict_vector_disagreement'] == 1
+    assert r['strata']['preference_UP']['true_fullpath_UNKNOWN'] == 1
+    p = r['pair_evaluation']['mfe']
+    assert p['prediction_MSE'] == .625 and p['prediction_absolute_error_mean'] == .625
+    assert p['prediction_bias'] == .125
+    assert p['Pearson_correlation'] == pytest.approx(14 / math.sqrt(18 * (15 - 1 / 8)))
+    assert p['true_difference_sign_ranking_AUC'] == 1. and p['true_difference_zero_excluded_from_AUC'] == 2
+    assert p['frozen_FIT_mean_pair_reference']['prediction_MSE'] == 43 / 8
+    assert p['frozen_FIT_mean_pair_reference']['true_difference_sign_ranking_AUC'] == .5
+    assert p['model_minus_frozen_FIT_mean_prediction_MSE'] == -4.75
+    common = p['common_size_half_sum']
+    assert common['prediction_MSE'] == 1. and common['Pearson_correlation'] is None
+    assert common['model_minus_frozen_FIT_mean_prediction_MSE'] == 0.
+    assert r['pair_evaluation']['pre_mfe_mae_upper']['true_difference_sign_ranking_AUC'] is None
+    assert r['chosen_direction_reference'] == {'preference_UP': 'always_UP_same_issues', 'preference_DOWN': 'always_DOWN_same_issues'}
+    assert r['frozen_FIT_mean_preference'] == 'DOWN'
+    for key, value in a['predictions'].items():
+        assert np.array_equal(value, before['predictions'][key], equal_nan=True)
+    assert json.dumps(r, allow_nan=False)
+
+
+def test_paired_h1_mean_strata_reuse_genuine_path_and_episode_readout_without_logits_alias():
+    args, conditional = paired_h1_mean_fixture()
+    strata, r = e.paired_h1_mean_diagnostic(**args)
+    out = e.review_conditional_direction_outputs(**conditional, causal_strata=strata,
+        causal_strata_metadata={'primary_paired_mean': r}, path_summary_quantiles=[0, .5, .9, .95, .99, 1],
+        h1_path_by_causal_strata=True)
+    for model in e.CONDITIONAL_DIRECTION_CONTROLS:
+        reports = out['models'][model]['H1_path_by_causal_strata']
+        for key, chosen in r['chosen_direction_reference'].items():
+            expected = 2
+            pop = reports[key]['path_outcomes'][chosen]['atr']
+            assert pop['path_observed'] == expected
+            weighted = reports[key]['descriptive_path_weighting'][chosen]['atr']
+            assert weighted['same_known_path_cohort']['issues'] == expected
+            assert weighted['same_associated_path_cohort']['issues'] == expected
+        assert reports['preference_UP']['issues'] == 3
+        assert reports['preference_UP']['path_outcomes']['always_UP_same_issues']['atr']['path_unknown_or_scale_unavailable'] == 1
+    assert set(out['models']) == set(e.CONDITIONAL_DIRECTION_CONTROLS)
+
+
+@pytest.mark.parametrize('bad', ['pred_masks', 'truth_masks', 'generic_mask', 'generic_value',
+    'raw_f32', 'raw_digest', 'valid_nonfinite', 'fit_mean', 'fit_stats', 'fit_proof', 'population'])
+def test_paired_h1_mean_rejects_broken_original_binding_or_six_coordinate_support(bad):
+    a, _ = paired_h1_mean_fixture(); pred = a['predictions']; events = a['events']
+    indices = [a['prediction_metadata']['regression_names'].index(name) for name in e.H1_PAIRED_MEAN_NAMES]
+    if bad == 'pred_masks': pred['regression_prediction_valid'][0, indices[0]] = False
+    if bad == 'truth_masks': events['mfe_atr'][0, 2, 0] = np.nan
+    if bad == 'generic_mask': events['regression_mask'][0, indices[0]] = False
+    if bad == 'generic_value': events['regression'][0, indices[0]] += 1
+    if bad == 'raw_f32': pred['regression'] = pred['regression'].astype(np.float32)
+    if bad == 'raw_digest': pred['regression'][0, indices[0]] += 1
+    if bad == 'valid_nonfinite': pred['regression'][0, indices[0]] = np.nan
+    if bad == 'fit_mean': a['fit_reference']['means'][e.H1_PAIRED_MEAN_NAMES[0]] += .1
+    if bad == 'fit_stats': a['fit_reference']['fit_stats_sha256'] = '3' * 64
+    if bad == 'fit_proof': a['fit_reference']['provenance'] = {}
+    if bad == 'population': a['prediction_metadata']['identity']['populations']['score']['issue_ns_sha256'] = '4' * 64
+    if bad != 'raw_digest':
+        for key, value in pred.items():
+            a['prediction_array_headers'][key] = {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': e.metrics.digest(value)}
+    for key, value in events.items():
+        a['event_certificate']['array_headers'][key] = {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': e.metrics.digest(value)}
+    with pytest.raises(ValueError, match='NATIVE_TA_EVIDENCE_'):
+        e.paired_h1_mean_diagnostic(**a)
+
+
+def test_paired_h1_mean_empty_future_support_stays_unknown_without_changing_forecast_strata():
+    a, _ = paired_h1_mean_fixture(); expected, _ = e.paired_h1_mean_diagnostic(**a)
+    a['fit_reference'] = None
+    a['events']['path_observed'][:] = False; a['events']['regression_mask'][:] = False
+    a['events']['regression'][:] = np.nan
+    for key, value in a['events'].items():
+        a['event_certificate']['array_headers'][key] = {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': e.metrics.digest(value)}
+    actual, r = e.paired_h1_mean_diagnostic(**a)
+    assert all(np.array_equal(actual[key], expected[key]) for key in actual)
+    assert r['true_six_coordinate_UNKNOWN'] == 10 and r['pair_evaluation_known_valid'] == 0
+    for pair in r['pair_evaluation'].values():
+        assert pair['prediction_MSE'] is None and pair['Pearson_correlation'] is None
+        assert pair['true_difference_sign_ranking_AUC'] is None
+        assert 'frozen_FIT_mean_pair_reference' not in pair
+    assert json.dumps(r, allow_nan=False)

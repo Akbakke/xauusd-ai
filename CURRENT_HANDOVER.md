@@ -18,7 +18,7 @@ gunstig MFE, fra minutter til timer/dager, som grunnlag for senere handler.
 Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_ACT_SIDE_REVIEWED_NEXT_PAIRED_FORECAST_DIAG`.
+Status: `DIRECTION_LOW_ADVERSE_PAIRED_MEAN_SOURCE_QUALIFIED_NOT_ADMITTED`.
 Ingen jobb er aktiv. Alle seks globale treningsflagg er false; ingen ny fit,
 modellvinner, terskel, lav-MAE-edge eller handelsberedskap er innrømmet.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
@@ -112,7 +112,8 @@ rettet dette. Null claim da; nøyaktig én virkelig analyseclaim totalt.
 
 Undersøk om allerede trente, parvise MFE/preMAE-middelprognoser inneholder
 nyttig RELATIV OPP/NED-informasjon, utover felles størrelses-/volatilitetssignal.
-Dette er et nytt output-only spørsmål, ikke klargjort eller innrømmet.
+Koden for dette output-only spørsmålet er nå kvalifisert; eksakt plan,
+preflight, fysisk SOURCE og engangsadmisjon gjenstår. Ingen ny dataanalyse kjørt.
 
 Eksisterende primær lineær modell brukte35 MSE+40 BCE-hoder/fire historikkpunkter
 og to passer. Små MSE-gevinster er målt; de er ikke lav realisert MAE.
@@ -161,3 +162,14 @@ M5/M15/H1/H4/D1/fire native D1-felt beholdes; GC/ekstern makro utsatt.
 WSL-evidens `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 Mac-backup `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 Bare retention-eieren rydder DATA/RUNS; originalkvitteringer/checkpoints beholdes.
+
+Aktuell paired-mean kildekvalifikasjon: `PAIRED_MEAN_SOURCE_QUALIFICATION_001.json`
+SHA `ada7c4e7778ff8beda6c434c2856524255bbcf0056fb11053b2c4ea4d5551e4a`.171 fokuserte tester,230
+kildeeiere og fire syntakskontroller bestod. Metadata-only builder med forbudt
+np.load/modell/optimizer/CUDA bestod uten plan/claim/payloaddecode.97 inputs/
+12 avsluttede foreldre/10NPZ,70881 issues/14164 legs, fire kausale kohorter.
+Historiske geometri-digester gir ordinær perarray-SHA-validering; den ubrukte
+eksterne descriptoren ble ikke innrømmet som ny input. Full original FITstats-
+SHA2823f142... er rekonstruert fra publisert metadata; ingen nye statistikker.
+Alle14 gamle pure-funksjoner og executor/policy/foreldre/IO-livsløp er AST-
+uendret. SURV-headerinventar er eksakt bevart; CPU12G/512M/900s består.

@@ -452,3 +452,149 @@ def test_act_preflight_reuses_lifecycle_without_claim_or_decode(monkeypatch,tmp_
     monkeypatch.setattr(x,'load_packets',lambda *a:pytest.fail('ACT preflight decoded'))
     assert x.run(Path(binding['path']),binding['sha256'],preflight=True)['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_ARRAY_DECODE'
     assert not Path(plan['output_root']).exists()
+
+
+def primary_arrays(rows):
+    return {'issue_ns':np.arange(rows,dtype=np.int64),'source_rows':np.arange(rows,dtype=np.int64)+100,
+        'regression':np.arange(rows*35,dtype=np.float64).reshape(rows,35)/100,
+        'regression_prediction_valid':np.ones((rows,35),bool),
+        'event_logits':np.zeros((rows,40),np.float64),'event_prediction_valid':np.ones((rows,40),bool)}
+
+
+def test_primary_original_headers_validate_digest_and_decode_only_four_arrays(monkeypatch,tmp_path):
+    arrays=primary_arrays(3);path=tmp_path/'PRIMARY.npz';np.savez(path,**arrays)
+    geometry={'input_array_SHA':{'predictions':{k:x.base.digest(a)for k,a in arrays.items()}}}
+    original=np.load;monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('primary header decode'))
+    headers=x.primary_header_inventory(x.base.ref(path),3,geometry)
+    assert sum(headers[k]['payload_bytes']for k in x.PRIMARY_CONSUMED)==3*(35*8+35+16)
+    assert all(headers[k]['sha256']==geometry['input_array_SHA']['predictions'][k]for k in arrays)
+    monkeypatch.setattr(np,'load',original)
+    plan={'kind':'paired_mean_readout','inputs':{'p':x.base.ref(path)},'primary_headers':headers,
+        'payloads':{'primary':{'input_key':'p','metadata_key':'geometry','headers_path':None}}}
+    packet=x.load_packets(plan,{})['primary'];assert set(packet)==set(x.PRIMARY_CONSUMED)
+    headers['regression']['sha256']='b'*64
+    with pytest.raises(ValueError,match='ARRAY_BYTES:primary:regression'):x.load_packets(plan,{})
+    arrays['event_logits']=np.zeros((3,39));np.savez(path,**arrays)
+    with pytest.raises(ValueError,match='PRIMARY_NPY_HEADER:event_logits'):x.primary_header_inventory(x.base.ref(path),3,geometry)
+
+
+def fit_stats_metadata_fixture():
+    n=70579;names=['r'+str(i)for i in range(35)];names[15:21]=x.PAIRED_NAMES;event_names=['e'+str(i)for i in range(40)]
+    reg=[{'name':name,'FIT_mean':i/100.,'FIT_RMS':1.+i/100.,'FIT_known':67901,'FIT_unknown':2678,'status':'SUPPORTED'}for i,name in enumerate(names)]
+    event=[{'name':name,'FIT_positive':6519,'FIT_negative':63792,'FIT_known':70311,'FIT_unknown':268,
+        'empirical_FIT_positive_probability':6519/70311,'status':'SUPPORTED'}for name in event_names]
+    status={'regression':reg,'event':event};headers={k:{'sha256':'a'*64}for k in ('regression','regression_mask','regression_available_ns','event','event_mask','event_available_ns')}
+    cert={'rows':n,'population_role':'FIT','upper_ns':1640995200000000000,'target_contract_sha256':'d'*64,'issue_ns_sha256':'b'*64,'array_headers':headers}
+    def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    profile={'status':status,'active':{'regression':list(range(35)),'event':list(range(40))},'no_fitted_prior_for_unsupported':True}
+    axis={'issue_ns_sha256':'b'*64,'train_rows_sha256':x.base.digest(np.arange(n,dtype=np.int64)),**{k+'_sha256':v['sha256']for k,v in headers.items()}}
+    stats={'schema_version':'gx1_native_m5_price_path_research_v1_fit_stats','target_contract_sha256':'d'*64,'cutoff_ns':cert['upper_ns'],
+        'rows':n,'identity':axis,'regression_names':names,'event_names':event_names,'regression_mean':[v['FIT_mean']for v in reg],
+        'regression_RMS':[v['FIT_RMS']for v in reg],'regression_counts':[v['FIT_known']for v in reg],
+        'event_positive_probability':[v['empirical_FIT_positive_probability']for v in event],
+        'event_counts':[[v['FIT_negative'],v['FIT_positive']]for v in event]}
+    identity={'populations':{'fit':{'rows':n,'upper_ns':cert['upper_ns']}},'head_profile_sha256':digest(profile),'fit_stats_sha256':digest(stats)}
+    metadata={'head_status':status,'regression_names':names,'event_names':event_names,'identity':identity}
+    return {'SCORE_predictions':{'metadata':metadata}},cert
+
+
+def test_original_fit_reference_reconstructs_full_stats_without_fit_payload(monkeypatch):
+    primary,cert=fit_stats_metadata_fixture()
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('FIT payload read'))
+    reference=x.authenticated_primary_fit_reference(primary,cert,{'original_result':ref('/result.json')})
+    assert set(reference['means'])==set(x.PAIRED_NAMES) and reference['provenance']['FIT_payloads_read']==0
+    assert reference['fit_stats_sha256']==primary['SCORE_predictions']['metadata']['identity']['fit_stats_sha256']
+    assert all(reference['means'][name]==primary['SCORE_predictions']['metadata']['head_status']['regression'][i]['FIT_mean']for i,name in zip(range(15,21),x.PAIRED_NAMES))
+
+
+@pytest.mark.parametrize('defect',['mean','mask_digest','unsupported'])
+def test_original_fit_reference_never_falls_back_on_unbound_or_changed_stats(defect):
+    primary,cert=fit_stats_metadata_fixture()
+    if defect=='mean':primary['SCORE_predictions']['metadata']['head_status']['regression'][15]['FIT_mean']+=.1
+    elif defect=='mask_digest':cert['array_headers']['regression_mask']['sha256']='e'*64
+    else:primary['SCORE_predictions']['metadata']['head_status']['regression'][15]['status']='UNKNOWN_NO_FIT_SUPPORT'
+    with pytest.raises(ValueError,match='PAIRED_'):x.authenticated_primary_fit_reference(primary,cert,{'original_result':ref('/result.json')})
+
+
+def paired_builder_fixture(monkeypatch,tmp_path):
+    template=valid_plan();template['limits']={'max_rows':70881,'max_legs':14164}
+    unit_paths=['gx1/models/native_m5_price_path_research_v1.py','gx1/audit/native_m5_price_path_model_study_v1.py','gx1/audit/native_m5_price_path_dataset_v1.py']
+    template['source_owners'].update({k:'b'*64 for k in unit_paths});docs={}
+    def binding(key,value):
+        r=ref(tmp_path/(key+'.json'));docs[r['path']]=value;return r
+    stages={'template':'direction_path_readout_20261203_002','native':'native_full_direction_cuda_sci_20261203_002','primary':'primary_scientific','geometry':'geometry_readout'}
+    policy={'current_work':{x.WORK_KEY:{}}}
+    for role,stage in stages.items():
+        gate={k:binding(role+'_'+k,{})for k in ('plan','claim','result','terminal')}
+        for label in ('SOURCE','FINAL'):gate[label+'_backup']={k:binding(role+'_'+label+'_'+k,{})for k in ('receipt','manifest')}
+        policy[stage]=gate
+    docs[policy[stages['template']]['plan']['path']]=template
+    diagnostics=binding('native_diagnostics',{'models':{k:{'all_issue_sign_counts':{'UP':70881,'DOWN':0,'prediction_unavailable':0,'tie_unresolved':0}}for k in x.ACT_MODEL_NAMES}})
+    docs[policy[stages['native']]['result']['path']]={'SCORE_predictions':{'arrays':ref('/native.npz')},'diagnostics':diagnostics}
+    fit_cert=binding('FIT_certificate',{});schema=binding('model_schema',{});primary_array=ref('/primary.npz')
+    docs[policy[stages['primary']]['plan']['path']]={'stage':stages['primary'],'source_owners':{k:'b'*64 for k in unit_paths}}
+    docs[policy[stages['primary']]['result']['path']]={'stage':stages['primary'],'SCORE_predictions':{'arrays':primary_array},
+        'identity':{'inputs':{'fit_population_certificate':fit_cert},'identity_sha256':'d'*64}}
+    docs[policy[stages['geometry']]['result']['path']]={'plan':policy[stages['geometry']]['plan']}
+    docs[policy[stages['geometry']]['plan']['path']]={'stage':stages['geometry'],'inputs':{'predictions':primary_array,
+        'scientific_result':policy[stages['primary']]['result'],'model_schema':schema}}
+    policy['current_work'][x.WORK_KEY]['next_question']={'primary_result':policy[stages['primary']]['result'],
+        'prior_geometry_result':policy[stages['geometry']]['result'],'cached_primary_SCORE_arrays':primary_array}
+    path=tmp_path/'policy.json';path.write_text(json.dumps(policy));monkeypatch.setattr(x.base,'POLICY',path)
+    monkeypatch.setattr(x.base,'read',lambda r:docs.get(r['path'],{}));monkeypatch.setattr(x.base,'git',lambda *a:'c'*40)
+    monkeypatch.setattr(x,'primary_header_inventory',lambda *a:{k:{'payload_bytes':1,'sha256':'a'*64}for k in primary_arrays(1)})
+    monkeypatch.setattr(x,'authenticated_primary_fit_reference',lambda *a:{'means':{k:.1 for k in x.PAIRED_NAMES},'fit_stats_sha256':'d'*64,'provenance':{'auth':True}})
+    monkeypatch.setattr(x,'validate_parents',lambda *a:None);monkeypatch.setattr(x,'validate_paired_mean_metadata',lambda *a:None)
+    return x.build_paired_mean_plan(name='DIRECTION_PAIRED_MEAN_READOUT_20261203_001',source_owners=template['source_owners'])
+
+
+def test_actual_paired_builder_owns_identity_and_no_ACT_dependency(monkeypatch,tmp_path):
+    plan=paired_builder_fixture(monkeypatch,tmp_path);x.validate_plan(plan)
+    assert plan['name']=='DIRECTION_PAIRED_MEAN_READOUT_20261203_001' and plan['stage']==plan['name'].lower()
+    assert Path(plan['output_root']).name==plan['name'] and len(plan['payloads'])==10 and len(plan['parents'])==12
+    assert 'survival'not in plan['payloads'] and 'survival'not in plan['parents'] and 'ACT'not in plan['hypothesis']
+    assert plan['paired_definition']['causal_cohorts']==list(x.PAIRED_STRATA)
+    for key,value in [('name','lightgbm_side'),('stage','primary'),('output_root','/tmp/wrong')]:
+        wrong=copy.deepcopy(plan);wrong[key]=value
+        with pytest.raises(ValueError,match='PAIRED_'):x.validate_plan(wrong)
+
+
+def test_paired_report_routes_real_means_and_real_SIX_controls_without_fake_logits(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    n=4;strata={key:np.arange(n)==i for i,key in enumerate(x.PAIRED_STRATA)}
+    plan={'limits':{'max_rows':n,'max_legs':2},'documents':{k:k for k in x.DOCUMENT_KEYS},
+        'model_results':{k:k+'_result'for k in x.ACT_MODEL_NAMES},'inputs':{'native_result':ref('/native.json'),'primary_result':ref('/primary.json'),
+            'primary_arrays':ref('/primary.npz'),'geometry_result':ref('/geometry.json'),'geometry_plan':ref('/geometry_plan.json')},
+        'paired_definition':{'chosen_path':{'preference_UP':'always_UP_same_issues','preference_DOWN':'always_DOWN_same_issues'}},
+        'units_source_owners':{},'fit_reference':{'means':{k:.1 for k in x.PAIRED_NAMES},'fit_stats_sha256':'a'*64,'provenance':{'auth':True}},
+        'primary_headers':{'regression':{'original_SHA':True}},'shared_issued_mask_expected':{'rows':n,'sha256':x.base.digest(np.ones(n,bool))}}
+    docs={k:{}for k in x.DOCUMENT_KEYS};docs['episode_result']={'context':{'episode_contract':{},'episode_identity':{},'legs_sha256':'a'*64}}
+    docs['primary_result']={'SCORE_predictions':{'metadata':{'regression_names':x.PAIRED_NAMES}}}
+    packets={'primary':{k:a for k,a in primary_arrays(n).items()if k in x.PRIMARY_CONSUMED},'targets':{},'events':{},'episode_context':{'legs':np.zeros(2)}}
+    for key in x.ACT_MODEL_NAMES:
+        docs[plan['model_results'][key]]={'SCORE_predictions':{'real_model':key},'whole_FIT_metrics'if key=='lightgbm_side'else'curves':{}}
+        packets['prediction_'+key]={'conditional_side_logits':np.ones((n,1),np.float32 if key=='native_full_direction'else np.float64),
+            'conditional_side_prediction_valid':np.ones((n,1),bool)}
+    docs['native_full_direction_result']['FIT_scores']={'FIT_PASS002':{'rows':70579,'known_SIDE_rows':12927,'unknown_SIDE_rows':57652,'metrics':{},'elapsed_seconds':1.}}
+    def pair(**kw):
+        assert set(kw['predictions'])==set(x.PRIMARY_CONSUMED) and 'conditional_side_logits'not in kw['predictions']
+        assert kw['fit_reference'] is plan['fit_reference'] and kw['prediction_array_headers'] is plan['primary_headers']
+        return strata,{'original_mean_error':'MSE, not realized MAE'}
+    monkeypatch.setattr(evidence,'paired_h1_mean_diagnostic',pair,raising=False)
+    def review(**kw):
+        assert kw['model_names']==x.ACT_MODEL_NAMES and kw['causal_strata'] is strata
+        assert set(kw['predictions'])==set(x.ACT_MODEL_NAMES) and 'primary'not in kw['predictions']
+        return {'models':{}}
+    monkeypatch.setattr(evidence,'review_conditional_direction_outputs',review)
+    output=x.report_paired_mean(plan,docs,packets)
+    assert output['paired_chosen_path_references']['preference_UP']['path'][-2:]==['path_outcomes','always_UP_same_issues']
+    assert output['paired_chosen_path_references']['preference_DOWN']['path'][-1]=='always_DOWN_same_issues'
+    assert output['primary_binary_logits_decoded'] is False and output['model_constructions']==output['backward_calls']==0
+    assert output['shared_issued_mask']['rows']==n and output['CUDA_initialized'] is False
+
+
+def test_paired_preflight_never_decodes_or_claims(monkeypatch,tmp_path):
+    plan,binding=fake_run(monkeypatch,tmp_path);plan['kind']='paired_mean_readout'
+    monkeypatch.setattr(x,'load_packets',lambda *a:pytest.fail('paired preflight decode'))
+    assert x.run(Path(binding['path']),binding['sha256'],preflight=True)['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_ARRAY_DECODE'
+    assert not Path(plan['output_root']).exists()
