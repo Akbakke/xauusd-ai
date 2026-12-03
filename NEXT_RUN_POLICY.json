@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T07:59:14.242545+00:00",
+  "observed_utc": "2026-12-03T08:28:32.432148+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_DIAGNOSIS_COMPLETE_NATIVE_CANDIDATE_NOT_ADMITTED",
+  "status": "DIRECTION_LOW_ADVERSE_NATIVE_CPU_PROBE_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Inspect exact existing fullnative provider/normalizer/fused-hidden interface and define one fresh research-head contract. Qualify source, actual input identity, bounded genuine throughput, own INITIAL and gradient/cold mechanics before any one-use scientific fit. Reuse finished outputs; no new output-only loop or old plan rerun.",
+  "next_action": "Publish exact new CPU probe plan after frozen source/36focusedtests and actualmetadata path checks; preflight and physicalSOURCE before one-use admission. No INITIAL/fit admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7394,7 +7394,7 @@
       "observation": "Exactcappedrunexit0,COMPLETEterminal,RESULTsource/policy/inputbookendsTRUE;noNN/model/optimizerwork. Directterminalomits source_unchanged,so source_unchanged_at_terminal is unknown; boundRESULT is explicitwitness."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Zero-fit direction/path diagnosis complete and physically backed up; one fullnative research candidate to qualify, no model plan or active job.",
+    "current_activity": "Preparing fresh currentnative body+conditionalSIDE head and exact CPU throughput/input qualification; no model job or fit admitted.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33968,8 +33968,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_DIAGNOSIS_COMPLETE_NATIVE_CANDIDATE_NOT_ADMITTED",
-      "observed_utc": "2026-12-03T07:36:15.211391+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_CPU_PROBE_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-03T08:28:32.432148+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33981,14 +33981,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Inspect exact existing fullnative provider/normalizer/fused-hidden interface and define one fresh research-head contract. Qualify source, actual input identity, bounded genuine throughput, own INITIAL and gradient/cold mechanics before any one-use scientific fit. Reuse finished outputs; no new output-only loop or old plan rerun.",
+      "next_action": "Publish exact new CPU probe plan after frozen source/36focusedtests and actualmetadata path checks; preflight and physicalSOURCE before one-use admission. No INITIAL/fit admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "QUALIFY_ONE_FULL_NATIVE_DIRECTION_CANDIDATE",
+      "current_stage": "PREPARE_EXACT_GENUINE_CPU_PROBE",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34219,7 +34219,7 @@
         "status": "SOURCE_DESIGN_AND_QUALIFICATION_REQUIRED_NOT_ADMITTED",
         "question": "Does existing fullnative pure-XAU M5/MTF representation with a fresh dedicated first-cause direction head improve later direction AND conservative preceding-adverse path profile over fixed compressed controls?",
         "target": "Keep original first_cause.H1.q90.UP_given_first_any_event for the matched diagnostic; keep five-TF state labels and all five path-evaluation domains separate.",
-        "representation": "Reuse existing native provider/encoders and return_fused_tf_hidden from IntegratedTAMarketStateModel; fresh research head, no Entry/Exit authority.",
+        "representation": "Reuse current build_native_bar_direction_model(return_backbone_only=True), raw9-key pureXAU provider and existing entry_q_timeframe_hidden[:,0] with a fresh standalone SIDE readout. The older IntegratedTA dual/query S/F wrapper is not the current native factory.",
         "limits": [
           "Encoder and history change together; not causal history-only attribution",
           "All eight families, five TF, four native D1 fields retained; GC/external macro deferred",
@@ -34229,7 +34229,94 @@
           "No automatic extra epochs, old OOF rerun or threshold/model selection on SCORE",
           "FIT-only gain or direction gain without qualified low-adverse quality does not complete goal"
         ],
-        "new_fit_admitted": false
+        "new_fit_admitted": false,
+        "source_route_correction": {
+          "observed": "Current pureXAU factory/NativeFutureStateModel uses EntryV10CtxHybridTransformer research_timeframe_representations; earlier IntegratedTA fused-hidden mention referred to older dual/query S/F wrapper.",
+          "files": [
+            "gx1/contracts/market_state_ta_integrated_model_v1.py",
+            "gx1/models/entry_v10/entry_v10_ctx_hybrid_transformer.py"
+          ],
+          "numeric_or_trading_change": false
+        },
+        "first_qualification_scope": "Exact one-use CPU producer probe, no CUDA/optimizer/backward: authentic fullnative factory and original knownSIDE FIT first1/first96 packets. Measure actual forward/preparation/RSS; assert factoryprior and genuinefullinputidentity. Fresh INITIAL/mechanics/SCI require separate later exact plans.",
+        "predeclared_protocol": {
+          "source_procedure": {
+            "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TA_OOF_PREFIX_PREPARATION_20261201_001/OOF_PROCEDURE.json",
+            "sha256": "13f03491bc0e5687051d05b2aa7c1ac50c404a55c91db46a1258882ae02716c1"
+          },
+          "architecture": {
+            "cross_family_fusion_scale": 0.25,
+            "dropout": 0.05,
+            "multi_tf_num_layers": 2,
+            "multi_tf_scale": 0.5,
+            "specialist_fusion_scale": 0.25,
+            "specialist_num_layers": 1
+          },
+          "recipe": {
+            "allocator_phase_policy": {
+              "boundaries": "score_to_train_train_to_score_score_to_final_diagnostics_and_changed_diagnostic_shape",
+              "function": "release_phase_allocator_cache",
+              "peak_reset": false,
+              "per_step": false,
+              "unused_cache_only": true
+            },
+            "checkpoint_every_optimizer_updates": 256,
+            "eval_batch_rows": 256,
+            "gradient_clip_norm": 1.0,
+            "optimizer": {
+              "amsgrad": false,
+              "betas": [
+                0.9,
+                0.999
+              ],
+              "capturable": false,
+              "differentiable": false,
+              "eps": 1e-08,
+              "foreach": null,
+              "fused": null,
+              "lr": 0.0001,
+              "maximize": false,
+              "weight_decay": 0.0001
+            },
+            "passes": 2,
+            "scheduler": null,
+            "seed": 20260911,
+            "train_batch_rows": 96
+          },
+          "target": "Original conditional first_cause.H1.q90.UP_given_first_any_event",
+          "normalization_FIT_input_rows": 70579,
+          "known_SIDE_FIT_rows": 12927,
+          "logical_updates_if_scientific_stage_later_qualified": 270,
+          "tail_rows": 63,
+          "scientific_weights": "Own seeded freshfactory matching ownINITIAL; never technicalweights/checkpoints",
+          "primary_readout": "H1 proper NLL/Brier/AUC and issue-relative signedMFE/conservative preMFE-MAE; allfiveTF remain separate secondary path readouts, no horizonwinner",
+          "fixed_comparisons": "Frozen FITprior plus allfive alreadycompleted compressedcontrols; alwaysUP/DOWN/opposite on identical observed issuecohort",
+          "dependence_readouts": "Pooled,allknown equalfirsthit,sameassociatedcohort unweighted,equalepisode plusUTCmonth/week; no IID or significance claim inferred from repeatedissues",
+          "path_nontradecriterion": "No guessedscalarutilityweight: report Pareto improvement of signedMFE and conservative preMFE-MAEupper against each fixedside reference on sameH1cohort; tiny sample gains alone do not qualify goal or economics",
+          "stop": "FIT-only gain, lostlaterproper value or noqualifiedlow-adverse value does not qualifycandidate; no automaticextraepoch or SCOREselection",
+          "separate_required_gates": [
+            "ActualgenuineCPUinput/forward/resourceprobe",
+            "OwnwholeFITINITIAL",
+            "Actualgradientandstrictcoldnextstepmechanics",
+            "One exactScientificadmissionwithbudgetfrommeasuredthroughput"
+          ],
+          "scientific_fit_admitted": false
+        },
+        "actual_metadata_compatibility": {
+          "status": "PASS_NO_ARRAY_DECODE_OR_MODEL",
+          "model_contract_sha256": "d563fe40d12b191c6dfe99ec39f79398f40627b9a29521a21cf2ab77a1fd8374",
+          "normalization_rows": 70579,
+          "known_SIDE_rows": 12927,
+          "windows": {
+            "local": 96,
+            "M5": 16,
+            "M15": 64,
+            "H1": 96,
+            "H4": 96,
+            "D1": 252
+          },
+          "CPU_genuine_forward_measured": false
+        }
       }
     }
   },

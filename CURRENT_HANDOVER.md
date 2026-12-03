@@ -26,7 +26,7 @@ støy er ikke ønskede muligheter. Ingen MAE-/støyterskel eller nyttevekt gjett
 Goal-thread: `01a23a8f-9fcd-7702-a730-f73fb275203a`, fortsatt aktivt/ikke oppnådd.
 
 Status:
-`DIRECTION_LOW_ADVERSE_DIAGNOSIS_COMPLETE_NATIVE_CANDIDATE_NOT_ADMITTED`.
+`DIRECTION_LOW_ADVERSE_NATIVE_CPU_PROBE_SOURCE_QUALIFIED`.
 Ingen CURRENT-forskningsjobb er aktiv; `active_stage`/`active_plan` er null,
 alle seks treningsflagg false og ingen ny modellplan er innrømmet.
 De 33 utrackede `configs/research/NATIVE_TA_OOF_*`-planene beholdes. Ikke slett,
@@ -87,11 +87,19 @@ original001 og alle engangsplaner/kvitteringer er bevart.
 
 Kvalifiser én avgrenset fullnative kandidat: eksisterende pure-XAU-provider/
 encodere og ferskt eget issue-relativt H1-q90 SIDE-hode. Eksisterende
-`IntegratedTAMarketStateModel.forward(return_fused_tf_hidden=True)` er funnet
-som kildevei. Dette er en kandidat, ingen implementert/innrømmet modell.
+`build_native_bar_direction_model(return_backbone_only=True)` gir dagens
+pure-XAU-kropp; `research_timeframe_representations=True` gir
+`entry_q_timeframe_hidden[:,0]`. Den tidligere IntegratedTA/SF-wrapperen var
+ikke dagens native fabrikk. Minimal ny forskningsmodell og CPU-probe har bestått36 fokuserte tester
+og faktisk metadata-only-kontroll uten arrays/modell/CUDA. Ingen modelljobb
+eller fit er innrømmet. Ny funksjonskontrakt: d563fe40d12b191c6dfe99ec39f79398f40627b9a29521a21cf2ab77a1fd8374.
 Bevar samme mål/prior/populasjon for matchet sammenligning; bevar fem-TF-state
 og fem-TF-prisbane som egne mål-/måledomener. Ny arkitektur/historie sammen
 isolerer ikke historikklengde alene. Ingen ny indikator-/terskel-/tapsvektsøking.
+
+Første nye engangskontroll er CPU-only, ekte første1/første96 kjente FIT-SIDE-
+rader; null CUDA/optimizer/backward. Mål forward/preparering/minne og behold
+hel-70579-inputnormalisering. Ingen liten probe hevdes å være INITIAL/fit.
 
 Før vitenskapelig fit: eksakt ny kontrakt/funksjonsidentitet, faktisk
 feature-/normalizer-compat, egen INITIAL, faktisk gradient-/strict-load-/kaldt
