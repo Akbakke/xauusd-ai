@@ -1271,3 +1271,156 @@ def test_fit_mtf_geometry_rejects_broken_original_clocks_masks_domains_or_covera
     if bad != 'source_digest': cert['array_headers'] = _relative_score_headers(x)
     if bad == 'source_axis': cert['source_rows_sha256'] = e.metrics.digest(x['source_rows'])
     with pytest.raises(ValueError): e.review_fit_mtf_path_geometry(**a)
+
+
+# Own H4 task: source coordinates remain original signed ATR outcomes.
+def h4_preference_data_fixture():
+    a = fit_mtf_geometry_fixture()
+    task = e.h4_preference_fit_contract(source_certificate=a['source_certificate'],
+        source_certificate_ref=a['provenance']['source_certificate'], source_schema=a['source_schema'],
+        source_schema_ref=a['provenance']['source_schema'], fit_cutoff_ns=a['source_certificate']['upper_ns'],
+        expected_class_counts=[1, 1, 2], design_ref={'path': '/synthetic/H4_DESIGN.json', 'sha256': '5' * 64})
+    return {k: a[k] for k in ('source_arrays', 'source_certificate', 'source_schema', 'max_rows')} | {'task_contract': task}
+
+
+def _h4_rebind_original(a, counts=None):
+    cert, old = a['source_certificate'], a['task_contract']
+    cert['array_headers'] = _relative_score_headers(a['source_arrays'])
+    a['task_contract'] = e.h4_preference_fit_contract(source_certificate=cert,
+        source_certificate_ref=old['source_certificate'], source_schema=a['source_schema'], source_schema_ref=old['source_schema'],
+        fit_cutoff_ns=cert['upper_ns'], expected_class_counts=old['expected_class_counts'] if counts is None else counts,
+        design_ref=old['design_ref'])
+
+
+def h4_preference_prior_fixture():
+    a = h4_preference_data_fixture(); targets, cert = e.project_h4_preference_fit_targets(**a)
+    task = a['task_contract']; raw = (json.dumps(task, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
+    return {'targets': targets, 'target_certificate': cert, 'task_contract': task,
+        'task_contract_ref': {'path': '/synthetic/TASK_CONTRACT.json', 'sha256': e.hashlib.sha256(raw).hexdigest()}, 'max_rows': 5}
+
+
+def test_h4_preference_hand_oracle_full_axis_unknown_and_own_F64_prior():
+    a = h4_preference_data_fixture(); targets, cert = e.project_h4_preference_fit_targets(**a)
+    assert set(targets) == {'issue_ns', 'source_rows', 'preference_class', 'preference_mask', 'preference_available_ns'}
+    assert targets['preference_class'].dtype == np.int64
+    assert targets['preference_class'].tolist() == [0, 1, 2, 2, -1]
+    assert targets['preference_mask'].tolist() == [True, True, True, True, False]
+    np.testing.assert_array_equal(targets['preference_available_ns'], np.r_[a['source_arrays']['endpoint_ns'][:4, 3], -1])
+    assert cert['class_counts'] == [1, 1, 2] and (cert['rows'], cert['known_rows'], cert['unknown_rows']) == (5, 4, 1)
+    assert cert['active_FIT_rows_sha256'] == e.metrics.digest(np.arange(4, dtype=np.int64))
+    assert a['task_contract']['source_coordinate_columns'] == list(range(22, 28))
+    assert a['task_contract']['conservative_bound_not_guaranteed_actual_Pareto'] is True
+    b = h4_preference_prior_fixture(); prior = e.fit_h4_preference_class_prior(**b)
+    assert prior['class_order'] == ['UP', 'DOWN', 'UNRESOLVED'] and prior['class_counts'] == [1, 1, 2]
+    assert prior['class_counts_float64'] == [1., 1., 2.] and prior['probabilities'] == [.25, .25, .5]
+    assert prior['probability_dtype'] == 'float64' and prior['unknown_rows'] == 1
+    assert prior['task_contract'] == b['task_contract_ref'] and prior['target_certificate_sha256'] == cert['contract_sha256']
+    assert prior['target_statistics_fits'] == prior['class_prior_fits'] == 1
+    assert all(prior[k] is False for k in ('epsilon_used', 'smoothing_used', 'clipping_used', 'class_weights_used', 'input_normalization_refit'))
+    for result in (a['task_contract'], cert, prior):
+        assert result['contract_sha256'] == e._sha({k: v for k, v in result.items() if k != 'contract_sha256'})
+        assert json.dumps(result, allow_nan=False)
+
+
+def test_h4_preference_uses_strict_upper_bound_order_without_magnitude_threshold():
+    a = h4_preference_data_fixture(); x = a['source_arrays']
+    # Even negative signed MFE can have relative advantage; lower bounds are not the class rule.
+    x['mfe_atr'][0, 3] = [-1., -2.]; x['regression'][0, [22, 25]] = [-1., -2.]
+    x['pre_mfe_mae_lower_atr'][0, 3] = [.9, 0.]; x['regression'][0, [23, 26]] = [.9, 0.]
+    # One representable F64 step on each strict comparison suffices, with overlapping MAE intervals.
+    x['mfe_atr'][2, 3, 0] = np.nextafter(2., np.inf); x['regression'][2, 22] = x['mfe_atr'][2, 3, 0]
+    x['pre_mfe_mae_upper_atr'][2, 3, 0] = np.nextafter(2., -np.inf)
+    x['regression'][2, 24] = x['pre_mfe_mae_upper_atr'][2, 3, 0]
+    _h4_rebind_original(a, [2, 1, 1]); targets, cert = e.project_h4_preference_fit_targets(**a)
+    assert targets['preference_class'].tolist() == [0, 1, 0, 2, -1] and cert['class_counts'] == [2, 1, 1]
+
+
+def test_h4_preference_has_no_IO_mutation_model_or_full_five_TF_audit(monkeypatch):
+    a = h4_preference_data_fixture(); a['source_arrays']['endpoint_ns'][0, 0] += e.TICK_NS
+    _h4_rebind_original(a); before = copy.deepcopy(a)
+    monkeypatch.setattr(np, 'load', lambda *args, **kwargs: pytest.fail('payload IO'))
+    monkeypatch.setattr(e, 'review_fit_mtf_path_geometry', lambda **kwargs: pytest.fail('duplicate five-TF audit'))
+    targets, cert = e.project_h4_preference_fit_targets(**a)
+    for name, values in a['source_arrays'].items(): np.testing.assert_array_equal(values, before['source_arrays'][name])
+    for name in ('source_certificate', 'source_schema', 'task_contract'): assert a[name] == before[name]
+    assert not np.shares_memory(targets['issue_ns'], a['source_arrays']['issue_ns'])
+    assert not np.shares_memory(targets['source_rows'], a['source_arrays']['source_rows'])
+    assert cert['model_constructions'] == cert['NN_forwards'] == cert['optimizer_updates'] == cert['SCORE_rows'] == cert['TEST_rows'] == 0
+
+
+@pytest.mark.parametrize('bad', ['SCORE', 'M1', 'TEST', 'row_bound', 'endpoint', 'maturity', 'own_cutoff',
+    'generic_mask', 'generic_value', 'availability', 'partial_six', 'all_six_nan_known', 'unknown_payload',
+    'unknown_infinity', 'negative_MAE', 'unordered_MAE', 'direct_f32', 'source_digest', 'issue_grid', 'source_axis',
+    'schema_coordinate', 'schema_base', 'extra_source', 'class_counts', 'boolean_counts', 'task_seal', 'source_metadata', 'source_ref', 'design_ref'])
+def test_h4_preference_rejects_original_identity_clock_mask_and_domain_changes(bad):
+    a = h4_preference_data_fixture(); x = a['source_arrays']; cert = a['source_certificate']; counts = None
+    if bad == 'SCORE': cert['population_role'] = 'SCORE'
+    if bad == 'M1': cert['M1_used'] = True
+    if bad == 'TEST': cert['TEST_rows'] = 1
+    if bad == 'row_bound': a['max_rows'] = 4
+    if bad == 'endpoint': x['endpoint_ns'][0, 3] += e.TICK_NS
+    if bad == 'maturity': x['path_mature'][0, 3] = False
+    if bad == 'own_cutoff': cert['upper_ns'] = int(x['endpoint_ns'][0, 3])
+    if bad == 'generic_mask': x['regression_mask'][0, 22] = False
+    if bad == 'generic_value': x['regression'][0, 22] += 1
+    if bad == 'availability': x['regression_available_ns'][0, 22] -= e.TICK_NS
+    if bad == 'partial_six': x['mfe_atr'][0, 3, 0] = np.nan; x['regression'][0, 22] = np.nan
+    if bad == 'all_six_nan_known':
+        for field in ('mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr'): x[field][0, 3] = np.nan
+        x['regression'][0, 22:28] = np.nan; x['regression_mask'][0, 22:28] = False; x['regression_available_ns'][0, 22:28] = -1
+    if bad in ('unknown_payload', 'unknown_infinity'):
+        x['mfe_atr'][4, 3, 0] = 0. if bad == 'unknown_payload' else np.inf
+        x['regression'][4, 22] = x['mfe_atr'][4, 3, 0]
+    if bad == 'negative_MAE': x['pre_mfe_mae_lower_atr'][0, 3, 0] = -.1; x['regression'][0, 23] = -.1
+    if bad == 'unordered_MAE': x['pre_mfe_mae_upper_atr'][0, 3, 0] = .1; x['regression'][0, 24] = .1
+    if bad == 'direct_f32': x['mfe_atr'] = x['mfe_atr'].astype(np.float32)
+    if bad == 'source_digest': x['mfe_atr'][0, 3, 0] += 1
+    if bad == 'issue_grid': x['issue_ns'][1] += 1; cert['issue_ns_sha256'] = e.metrics.digest(x['issue_ns'])
+    if bad == 'source_axis': x['source_rows'][1] = x['source_rows'][0]; cert['source_rows_sha256'] = e.metrics.digest(x['source_rows'])
+    if bad == 'schema_coordinate': a['source_schema']['regression'][22]['index'] = [2, 0]
+    if bad == 'schema_base': a['source_schema']['base_target_contract_sha256'] = '0' * 64
+    if bad.startswith('schema_'):
+        a['source_schema'] = e._seal({k: v for k, v in a['source_schema'].items() if k != 'contract_sha256'})
+        cert['target_contract_sha256'] = a['source_schema']['contract_sha256']
+    if bad == 'extra_source': x['extra'] = np.zeros(5)
+    if bad == 'class_counts': counts = [2, 1, 1]
+    if bad == 'boolean_counts': counts = [True, 1, 2]
+    if bad == 'task_seal': a['task_contract']['expected_class_counts'] = [2, 1, 1]
+    if bad == 'source_metadata': cert['unbound_change'] = True
+    if bad == 'source_ref': cert['arrays'] = {'path': '/other/FIT.npz', 'sha256': '0' * 64}
+    if bad == 'design_ref': a['task_contract']['design_ref']['sha256'] = 'invalid'
+    with pytest.raises(ValueError):
+        if bad not in ('source_digest', 'task_seal', 'source_metadata', 'source_ref'): _h4_rebind_original(a, counts)
+        e.project_h4_preference_fit_targets(**a)
+
+
+@pytest.mark.parametrize('bad', ['target_digest', 'unknown_class', 'unknown_availability', 'known_class', 'known_availability',
+    'class_dtype', 'mask_dtype', 'class_counts', 'boolean_class_counts', 'mask_sha', 'active_sha', 'certificate_task',
+    'task_ref', 'certificate_seal', 'task_seal', 'source_ref', 'extra_target'])
+def test_h4_preference_prior_rejects_masked_payload_and_own_provenance_changes(bad):
+    a = h4_preference_prior_fixture(); x = a['targets']; cert = a['target_certificate']
+    if bad == 'target_digest': x['preference_class'][0] = 1
+    if bad == 'unknown_class': x['preference_class'][4] = 2
+    if bad == 'unknown_availability': x['preference_available_ns'][4] = 0
+    if bad == 'known_class': x['preference_class'][0] = 3
+    if bad == 'known_availability': x['preference_available_ns'][0] -= e.TICK_NS
+    if bad == 'class_dtype': x['preference_class'] = x['preference_class'].astype(np.int8)
+    if bad == 'mask_dtype': x['preference_mask'] = x['preference_mask'].astype(np.int8)
+    if bad == 'class_counts': cert['class_counts'] = [2, 1, 1]
+    if bad == 'boolean_class_counts': cert['class_counts'] = [True, 1, 2]
+    if bad == 'mask_sha': cert['common_known_mask_sha256'] = '0' * 64
+    if bad == 'active_sha': cert['active_FIT_rows_sha256'] = '0' * 64
+    if bad == 'certificate_task': cert['task_contract_sha256'] = '0' * 64
+    if bad == 'task_ref': a['task_contract_ref']['sha256'] = '0' * 64
+    if bad == 'certificate_seal': cert['known_rows'] -= 1
+    if bad == 'task_seal': a['task_contract']['unknown_class'] = 2
+    if bad == 'source_ref': cert['source_arrays'] = {'path': '/other/FIT.npz', 'sha256': '0' * 64}
+    if bad == 'extra_target': x['extra'] = np.zeros(5)
+    if bad != 'target_digest': cert['array_headers'] = _relative_score_headers(x)
+    if bad != 'certificate_seal': a['target_certificate'] = e._seal({k: v for k, v in cert.items() if k != 'contract_sha256'})
+    with pytest.raises(ValueError): e.fit_h4_preference_class_prior(**a)
+
+
+def test_h4_preference_prior_rejects_unsupported_class_without_pseudocount():
+    a = h4_preference_data_fixture()
+    with pytest.raises(ValueError): _h4_rebind_original(a, [0, 1, 3])

@@ -1389,3 +1389,192 @@ def review_fit_mtf_path_geometry(*, source_arrays, source_certificate, source_sc
             'Existing D1 weekday concentration and missing-calendar physical cause remain unresolved; no imputation or retargeting',
             'No horizon/threshold winner, predictability, profitability or trading authority follows'],
         'scientific_fit_authorized': False, 'economic_edge_proven': False})
+
+
+_H4_PREFERENCE_SCHEMA = 'gx1_H4_conservative_bound_preference_v1'
+_H4_PREFERENCE_CLASSES = ('UP', 'DOWN', 'UNRESOLVED')
+_H4_PREFERENCE_SOURCE_KEYS = ('issue_ns', 'source_rows', 'regression', 'regression_mask',
+    'regression_available_ns', 'endpoint_ns', 'path_observed', 'path_mature', 'scale_known',
+    'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+_H4_PREFERENCE_TARGET_KEYS = ('issue_ns', 'source_rows', 'preference_class', 'preference_mask', 'preference_available_ns')
+
+
+def h4_preference_fit_contract(*, source_certificate, source_certificate_ref, source_schema,
+        source_schema_ref, fit_cutoff_ns, expected_class_counts, design_ref):
+    """Bind one own H4 FIT task; caller authenticates the original files/design."""
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    from gx1.audit.native_m5_price_path_readout_v1 import _ref
+    cert, schema, path = source_certificate, source_schema, issue_path_contract()
+    cert_ref, schema_ref, design = map(_ref, (source_certificate_ref, source_schema_ref, design_ref))
+    arrays_ref = _ref(cert['arrays'])
+    _need(cert['fold_id'] == schema['fold_id'] == 'F1' and cert['population_role'] == 'FIT'
+        and cert['M1_used'] is False and cert['TEST_rows'] == 0 and cert['model_schema'] == schema_ref
+        and schema['contract_sha256'] == _sha({k: v for k, v in schema.items() if k != 'contract_sha256'})
+        and cert['target_contract_sha256'] == schema['contract_sha256']
+        and schema['base_target_contract_sha256'] == path['contract_sha256']
+        and schema['timeframes'] == path['timeframes'] == list(TIMEFRAMES) and schema['side_order'] == ['UP', 'DOWN']
+        and schema['model_input'] is False and schema['unknown_float'] == 'NaN_with_false_mask', 'H4_PREFERENCE_ORIGINAL_IDENTITY')
+    _need(type(fit_cutoff_ns) is int and fit_cutoff_ns == cert['upper_ns']
+        and type(cert['lower_ns']) is int and 0 < cert['lower_ns'] < fit_cutoff_ns
+        and cert['lower_ns'] % TICK_NS == fit_cutoff_ns % TICK_NS == 0
+        and type(cert['rows']) is int and cert['rows'] > 0
+        and type(expected_class_counts) in (list, tuple) and len(expected_class_counts) == 3
+        and all(type(v) is int and v > 0 for v in expected_class_counts)
+        and sum(expected_class_counts) <= cert['rows'], 'H4_PREFERENCE_FIT_POPULATION')
+    names, coordinates = schema['regression_names'], schema['regression']
+    _need(type(names) is list and len(names) == len(set(names)) == len(coordinates) == 35
+        and names == [c['name'] for c in coordinates], 'H4_PREFERENCE_ORIGINAL_SCHEMA')
+    selected = []
+    for side, label in enumerate(('UP', 'DOWN')):
+        for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+            name = field + '.H4.' + label + '.ATR'
+            _need(name in names, 'H4_PREFERENCE_SOURCE_NAME')
+            col = names.index(name); coordinate = {'name': name, 'field': field + '_atr', 'index': [3, side],
+                'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'}
+            _need(coordinates[col] == coordinate, 'H4_PREFERENCE_SOURCE_COORDINATE')
+            selected.append({'column': col, **coordinate})
+    duration = int(path['horizon_minutes'][3]) * 60_000_000_000
+    _need([c['column'] for c in selected] == list(range(22, 28)) and duration == 240 * 60_000_000_000,
+        'H4_PREFERENCE_FIXED_DOMAIN')
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_task_contract', 'design_ref': design,
+        'class_order': list(_H4_PREFERENCE_CLASSES), 'unknown_class': -1, 'supervised_timeframe': 'H4',
+        'horizon_ns': duration, 'source_coordinates': selected, 'source_coordinate_columns': list(range(22, 28)),
+        'UP': 'known&MFE_UP>MFE_DOWN&pre_MFE_MAE_upper_UP<pre_MFE_MAE_upper_DOWN',
+        'DOWN': 'known&MFE_DOWN>MFE_UP&pre_MFE_MAE_upper_DOWN<pre_MFE_MAE_upper_UP',
+        'UNRESOLVED': 'remaining_known_tradeoff_or_tie_not_FLAT_STILLE_HOLD',
+        'known': 'all_six_original_H4_path_observed_scale_known_finite_with_exact_endpoint_availability_before_own_FIT_cutoff',
+        'unknown': 'class_minus1_false_mask_minus1_availability_preserving_full_issue_axis',
+        'source_certificate': cert_ref, 'source_arrays': arrays_ref, 'source_schema': schema_ref,
+        'source_certificate_semantic_sha256': _sha(cert), 'original_target_contract_sha256': schema['contract_sha256'],
+        'issue_path_contract_sha256': path['contract_sha256'], 'fold_id': 'F1', 'population_role': 'FIT',
+        'rows': cert['rows'], 'lower_ns': cert['lower_ns'], 'fit_cutoff_ns': fit_cutoff_ns,
+        'expected_class_counts': list(expected_class_counts), 'expected_known_rows': sum(expected_class_counts),
+        'issue_ns_sha256': cert['issue_ns_sha256'], 'source_rows_sha256': cert['source_rows_sha256'],
+        'prior': 'own_float64_class_counts_divided_by_full_H4_FIT_known_count_no_smoothing',
+        'source_MFE_signed': True, 'both_MAE_bounds_preserved_in_source_identity': True,
+        'conservative_bound_not_guaranteed_actual_Pareto': True,
+        'magnitude_MAE_threshold_utility_quota_used': False, 'epsilon_used': False, 'clipping_used': False,
+        'input_normalization_refit': False, 'original_state_targets_changed': False, 'model_input': False,
+        'SCORE_statistics': False, 'TEST_rows': 0, 'scientific_fit_authorized': False, 'Entry_Exit_trade_authority': False})
+
+
+def project_h4_preference_fit_targets(*, source_arrays, source_certificate, source_schema, task_contract, max_rows):
+    """Project exactly one class per known original H4 path; no IO or model work."""
+    from gx1.audit.native_m5_price_path_readout_v1 import _clock
+    task = task_contract
+    _need(task['contract_sha256'] == _sha({k: v for k, v in task.items() if k != 'contract_sha256'}), 'H4_PREFERENCE_TASK_SEAL')
+    expected = h4_preference_fit_contract(source_certificate=source_certificate,
+        source_certificate_ref=task['source_certificate'], source_schema=source_schema, source_schema_ref=task['source_schema'],
+        fit_cutoff_ns=task['fit_cutoff_ns'], expected_class_counts=task['expected_class_counts'], design_ref=task['design_ref'])
+    _need(task == expected and set(source_arrays) == set(_H4_PREFERENCE_SOURCE_KEYS), 'H4_PREFERENCE_TASK_SOURCE_BINDING')
+    _direction_bound_arrays(source_arrays, source_certificate['array_headers'], _H4_PREFERENCE_SOURCE_KEYS)
+    issue, rows = source_arrays['issue_ns'], source_arrays['source_rows']; _clock(issue, max_rows); n = len(issue)
+    _need(n == task['rows'] and rows.dtype == np.int64 and rows.shape == (n,) and np.all(rows >= 0)
+        and np.all(np.diff(rows) > 0) and np.all(issue >= task['lower_ns']) and np.all(issue < task['fit_cutoff_ns'])
+        and np.all(issue <= np.iinfo(np.int64).max - task['horizon_ns'])
+        and metrics.digest(issue) == task['issue_ns_sha256'] and metrics.digest(rows) == task['source_rows_sha256'],
+        'H4_PREFERENCE_FULL_AXIS')
+    endpoint = source_arrays['endpoint_ns']; shape = (n, 5)
+    path, mature, scale = (source_arrays[k] for k in ('path_observed', 'path_mature', 'scale_known'))
+    _need(endpoint.dtype == np.int64 and endpoint.shape == shape
+        and np.array_equal(endpoint[:, 3], issue + task['horizon_ns'])
+        and all(a.dtype == np.bool_ and a.shape == shape for a in (path, mature, scale))
+        and np.array_equal(mature[:, 3], endpoint[:, 3] < task['fit_cutoff_ns'])
+        and not np.any(path[:, 3] & ~mature[:, 3]), 'H4_PREFERENCE_ENDPOINT_MATURITY')
+    regression, mask, available = (source_arrays[k] for k in ('regression', 'regression_mask', 'regression_available_ns'))
+    _need(regression.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+        and regression.shape == mask.shape == available.shape == (n, 35), 'H4_PREFERENCE_GENERIC_AXES')
+    direct = []
+    for coordinate in task['source_coordinates']:
+        a = source_arrays[coordinate['field']]
+        _need(a.dtype == np.float64 and a.shape == shape + (2,), 'H4_PREFERENCE_DIRECT_AXES')
+        direct.append(a[:, 3, coordinate['index'][1]])
+    direct = np.column_stack(direct); finite = np.isfinite(direct)
+    known = path[:, 3] & scale[:, 3]; known6 = np.repeat(known[:, None], 6, axis=1); columns = task['source_coordinate_columns']
+    _need(np.array_equal(finite, known6) and np.isnan(direct[~known6]).all()
+        and np.array_equal(mask[:, columns], known6)
+        and np.array_equal(regression[:, columns], direct, equal_nan=True)
+        and np.array_equal(available[:, columns], np.where(known6, endpoint[:, 3, None], -1))
+        and np.all(endpoint[known, 3] < task['fit_cutoff_ns'])
+        and np.all(direct[known][:, [1, 4]] >= 0)
+        and np.all(direct[known][:, [2, 5]] >= direct[known][:, [1, 4]]), 'H4_PREFERENCE_SIX_IDENTITY_DOMAIN')
+    observed = direct[known]
+    up = (observed[:, 0] > observed[:, 3]) & (observed[:, 2] < observed[:, 5])
+    down = (observed[:, 0] < observed[:, 3]) & (observed[:, 2] > observed[:, 5])
+    labels = np.full(n, -1, np.int64); labels[known] = np.where(up, 0, np.where(down, 1, 2))
+    counts = np.bincount(labels[known], minlength=3).tolist()
+    _need(counts == task['expected_class_counts'] and int(known.sum()) == task['expected_known_rows'], 'H4_PREFERENCE_EXACT_CLASS_COUNTS')
+    targets = {'issue_ns': issue.copy(), 'source_rows': rows.copy(), 'preference_class': labels,
+        'preference_mask': known.copy(), 'preference_available_ns': np.where(known, endpoint[:, 3], -1)}
+    active = np.flatnonzero(known).astype(np.int64)
+    certificate = _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_target_certificate',
+        'task_contract_sha256': task['contract_sha256'], 'class_order': list(_H4_PREFERENCE_CLASSES),
+        'fold_id': 'F1', 'population_role': 'FIT', 'rows': n, 'known_rows': len(active), 'unknown_rows': n - len(active),
+        'class_counts': counts, 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        **{k: task[k] for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref', 'original_target_contract_sha256')},
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+        'common_known_mask_sha256': metrics.digest(known), 'active_FIT_rows_sha256': metrics.digest(active),
+        'active_FIT_issue_ns_sha256': metrics.digest(issue[known]), 'active_FIT_source_rows_sha256': metrics.digest(rows[known]),
+        'array_headers': {k: {'dtype': a.dtype.str, 'shape': list(a.shape), 'sha256': metrics.digest(a)} for k, a in targets.items()},
+        'target_statistics_fits': 0, 'new_target_materializations': 1, 'model_constructions': 0, 'NN_forwards': 0,
+        'optimizer_updates': 0, 'input_normalization_refit': False, 'SCORE_rows': 0, 'TEST_rows': 0})
+    return targets, certificate
+
+
+def fit_h4_preference_class_prior(*, targets, target_certificate, task_contract, task_contract_ref, max_rows):
+    """Own full-known FIT class counts/F64 probabilities; no smoothing or input fit."""
+    from gx1.audit.native_m5_price_path_readout_v1 import _clock, _ref
+    task, cert, task_ref = task_contract, target_certificate, _ref(task_contract_ref)
+    for value, reason in ((task, 'TASK'), (cert, 'CERTIFICATE')):
+        _need(value['contract_sha256'] == _sha({k: v for k, v in value.items() if k != 'contract_sha256'}), 'H4_PRIOR_' + reason + '_SEAL')
+    task_bytes = (json.dumps(task, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
+    _need(task_ref['sha256'] == hashlib.sha256(task_bytes).hexdigest()
+        and task['schema_version'] == _H4_PREFERENCE_SCHEMA + '_task_contract'
+        and cert['schema_version'] == _H4_PREFERENCE_SCHEMA + '_target_certificate'
+        and task['class_order'] == cert['class_order'] == list(_H4_PREFERENCE_CLASSES)
+        and task['supervised_timeframe'] == 'H4' and task['unknown_class'] == -1
+        and task['horizon_ns'] == 240 * 60_000_000_000 and task['source_coordinate_columns'] == list(range(22, 28))
+        and cert['task_contract_sha256'] == task['contract_sha256']
+        and cert['fold_id'] == task['fold_id'] == 'F1' and cert['population_role'] == task['population_role'] == 'FIT'
+        and set(targets) == set(cert['array_headers']) == set(_H4_PREFERENCE_TARGET_KEYS)
+        and all(cert[k] == task[k] for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref',
+            'original_target_contract_sha256', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')),
+        'H4_PRIOR_OWN_TASK_CERTIFICATE_BINDING')
+    _direction_bound_arrays(targets, cert['array_headers'], _H4_PREFERENCE_TARGET_KEYS)
+    issue, rows = targets['issue_ns'], targets['source_rows']; _clock(issue, max_rows); n = len(issue)
+    labels, known, available = (targets[k] for k in ('preference_class', 'preference_mask', 'preference_available_ns'))
+    _need(n == cert['rows'] == task['rows'] and rows.dtype == np.int64 and rows.shape == (n,)
+        and np.all(rows >= 0) and np.all(np.diff(rows) > 0) and np.all(issue >= task['lower_ns'])
+        and np.all(issue < task['fit_cutoff_ns']) and np.all(issue <= np.iinfo(np.int64).max - task['horizon_ns'])
+        and metrics.digest(issue) == cert['issue_ns_sha256'] and metrics.digest(rows) == cert['source_rows_sha256']
+        and labels.dtype == available.dtype == np.int64 and known.dtype == np.bool_
+        and labels.shape == known.shape == available.shape == (n,)
+        and np.isin(labels[known], (0, 1, 2)).all() and np.all(labels[~known] == -1)
+        and np.array_equal(available, np.where(known, issue + task['horizon_ns'], -1))
+        and np.all(available[known] < task['fit_cutoff_ns']), 'H4_PRIOR_FULL_AXIS_UNKNOWN_AVAILABILITY')
+    active = np.flatnonzero(known).astype(np.int64); counts = np.bincount(labels[known], minlength=3).tolist()
+    _need(all(type(v) is int and v > 0 for v in counts)
+        and all(type(v) is int for v in (cert['rows'], cert['known_rows'], cert['unknown_rows'], task['rows'], task['expected_known_rows']))
+        and all(type(x) is list and len(x) == 3 and all(type(v) is int and v > 0 for v in x)
+            for x in (cert['class_counts'], task['expected_class_counts']))
+        and counts == cert['class_counts'] == task['expected_class_counts']
+        and len(active) == cert['known_rows'] == task['expected_known_rows']
+        and n - len(active) == cert['unknown_rows']
+        and metrics.digest(known) == cert['common_known_mask_sha256']
+        and metrics.digest(active) == cert['active_FIT_rows_sha256']
+        and metrics.digest(issue[known]) == cert['active_FIT_issue_ns_sha256']
+        and metrics.digest(rows[known]) == cert['active_FIT_source_rows_sha256'], 'H4_PRIOR_FULL_KNOWN_COUNTS')
+    f64_counts = np.asarray(counts, np.float64); probabilities = f64_counts / np.float64(len(active))
+    _need(np.isfinite(probabilities).all() and np.all((probabilities > 0) & (probabilities < 1)), 'H4_PRIOR_FINITE_SUPPORTED_CLASSES')
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_FIT_class_prior', 'status': 'SUPPORTED_FINITE_OWN_FIT_PRIOR',
+        'task_contract': task_ref, 'task_contract_sha256': task['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
+        'class_order': list(_H4_PREFERENCE_CLASSES), 'class_counts': counts, 'class_counts_float64': f64_counts.tolist(),
+        'probabilities': probabilities.tolist(), 'probability_dtype': 'float64', 'all_classes_known': True,
+        'rows': n, 'known_rows': len(active), 'unknown_rows': n - len(active), 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        **{k: cert[k] for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref', 'original_target_contract_sha256',
+            'issue_ns_sha256', 'source_rows_sha256', 'common_known_mask_sha256', 'active_FIT_rows_sha256',
+            'active_FIT_issue_ns_sha256', 'active_FIT_source_rows_sha256')},
+        'epsilon_used': False, 'smoothing_used': False, 'clipping_used': False, 'class_weights_used': False,
+        'input_normalization_refit': False, 'target_statistics_fits': 1, 'class_prior_fits': 1,
+        'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
+        'scientific_fit_authorized': False, 'Entry_Exit_trade_authority': False})

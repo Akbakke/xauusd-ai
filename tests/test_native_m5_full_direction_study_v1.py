@@ -1169,7 +1169,7 @@ def test_relative_bad_projection(monkeypatch, tmp_path, failure):
     assert not (root / 'FIT_CONTRAST_TARGETS.npz').exists()
 
 
-@pytest.mark.parametrize('kind', ['relative_path_fit_data', 'relative_path_fit_diagnostic', 'fit_mtf_target_audit'])
+@pytest.mark.parametrize('kind', ['relative_path_fit_data', 'relative_path_fit_diagnostic', 'fit_mtf_target_audit', 'h4_preference_fit_data'])
 def test_relative_cpu_run_dispatch_preflight_and_model_prohibition(monkeypatch, tmp_path, kind):
     p, binding = fake_run(monkeypatch, tmp_path); p['kind'] = kind
     calls = []
@@ -2211,3 +2211,113 @@ def test_fit_mtf_audit_inspect_dispatch_before_any_old_model_requirements(monkey
     monkeypatch.setattr(x.base, 'read', lambda _: {'kind': 'fit_mtf_target_audit'})
     expected = object(); monkeypatch.setattr(x, 'inspect_fit_mtf_target_audit', lambda *a, **kw: expected)
     assert x.inspect(Path('/fit_audit.json'), 'a' * 64, admitted=False) is expected
+
+
+def test_h4_data_builder_metadata_only_binds_adopted_design_and_completed_audit(monkeypatch, tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    policy, cert, docs, _, _, head = relative_metadata_fixture(monkeypatch, tmp_path)
+    event = policy['native_m5_price_path_research_20261202_001_events_001']; coverage = ref('/synthetic/COVERAGE.json')
+    docs[event['result']['path']] = {'coverage': coverage}; docs[coverage['path']] = {}
+    refs = {key: ref('/synthetic/audit_' + key + '.json') for key in (*x.ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest')}
+    limits = {'NN_forwards': 0, 'target_statistics_fits': 0}
+    docs.update({value['path']: {} for value in refs.values()})
+    docs[refs['plan']['path']] = {'stage': 'audit', 'limits': limits}
+    diagnostic = ref('/synthetic/audit_diagnostic.json')
+    docs[refs['result']['path']] = {'complete': True, 'kind': 'fit_mtf_target_audit', 'counts': limits, 'diagnostic': diagnostic}
+    h4 = {'known_rows': 60215, 'unknown_rows': 10364, 'source_coordinate_columns': list(range(22, 28)), 'known_mask_sha256': 'h' * 64,
+        'hindsight_geometry': {key: {'count': count} for key, count in (('UP',15176), ('DOWN',15959), ('tie',24), ('disagreement',29056))}}
+    docs[diagnostic['path']] = {'full_rows': 70579, 'per_timeframe': {'H4': h4}, 'source_refs': {
+        'source_arrays': cert['arrays'], 'source_certificate': ref('/synthetic/F1_FIT_CERTIFICATE.json'), 'source_schema': cert['model_schema'], 'coverage': coverage}}
+    design_ref, reason_ref = ref('/synthetic/design.json'), ref('/synthetic/reason.json')
+    design = {'schema_version': 'gx1_h4_conservative_bound_preference_design_v1', 'reason': reason_ref,
+        'task': {'full_axis': 70579, 'known': 60215, 'classes': ['UP','DOWN','UNRESOLVED'], 'own_FIT_prior_counts': [15176,15959,29080]}}
+    docs[design_ref['path']] = design; docs[reason_ref['path']] = {**{key: refs[key] for key in ('plan','claim','result','terminal')}, 'diagnostic': diagnostic}
+    policy['audit'] = {key: refs[key] for key in ('plan','claim','result','terminal')}
+    policy['audit'].update({label+'_backup': {key: refs[label+'_'+key] for key in ('receipt','manifest')} for label in ('SOURCE','FINAL')})
+    work = policy['current_work'][x.WORK_KEY]; work['next_FIT_MTF_target_audit'] = {'plan': refs['plan'], 'review': reason_ref}
+    work['next_H4_conservative_preference_candidate'] = {'design': design_ref, 'reason': reason_ref}
+    x.base.POLICY.write_text(json.dumps(policy))
+    witnessed = []; monkeypatch.setattr(x, 'parent_metadata_witness', lambda *a: witnessed.append(a))
+    calls = []
+    monkeypatch.setattr(evidence, 'h4_preference_fit_contract', lambda **kw: calls.append(kw) or {'own_H4_task': True})
+    monkeypatch.setattr(np, 'load', lambda *a, **kw: pytest.fail('metadata decoded source payload'))
+    p = x.build_h4_preference_fit_data_plan(name='H4_PREFERENCE_FIT_DATA_20261203_001', source_owners={})
+    assert p['kind'] == 'h4_preference_fit_data' and p['source_commit'] == head and set(p['parents']) == {'events','audit'}
+    assert len(witnessed) == 1 and 'design' not in witnessed[0][2] and p['inputs']['design'] == design_ref
+    assert calls[0]['expected_class_counts'] == [15176,15959,29080] and calls[0]['design_ref'] == design_ref
+    assert p['limits']['class_prior_fits'] == p['limits']['target_statistics_fits'] == p['limits']['target_projections'] == 1
+    assert p['limits']['known_rows'] == 60215 and p['limits']['unknown_rows'] == 10364 and not p['training_authorized']
+    assert p['class_prior_fit_authorized'] and p['target_statistics_authorized'] and p['payload_stat'].keys() == {'fit_arrays'}
+    h4['hindsight_geometry']['UP']['count'] -= 1
+    with pytest.raises(ValueError, match='H4_DATA_ADOPTED_DESIGN_AUDIT'):
+        x.build_h4_preference_fit_data_plan(name='H4_PREFERENCE_FIT_DATA_20261203_001', source_owners={})
+    assert len(calls) == 1
+
+
+def test_h4_data_publishes_only_own_int64_targets_task_prior_certificate_and_axis(monkeypatch, tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    source = {key: np.arange(4, dtype=np.int64) for key in x.RELATIVE_SOURCE_KEYS}
+    source['unselected_member'] = np.arange(2, dtype=np.float64); path = tmp_path / 'ORIGINAL.npz'; np.savez(path, **source)
+    inputs = {'fit_arrays': x.base.ref(path), **{key: ref('/'+key+'.json') for key in ('fit_certificate','source_schema','design','audit_diagnostic')}}
+    source_cert = {'array_headers': {key: {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': x.base.digest(value)} for key,value in source.items()}}
+    monkeypatch.setattr(x.base, 'read', lambda value: source_cert if value == inputs['fit_certificate'] else {} if value == inputs['source_schema'] else json.loads(Path(value['path']).read_text()))
+    target = {'issue_ns': np.arange(4, dtype=np.int64), 'source_rows': np.arange(4, dtype=np.int64)+100,
+        'preference_class': np.array([0,1,2,-1],np.int64), 'preference_mask': np.array([True,True,True,False]),
+        'preference_available_ns': np.array([20,21,22,-1],np.int64)}
+    headers = {key: {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': x.base.digest(value)} for key,value in target.items()}
+    cert = {'class_counts': [1,1,1], 'array_headers': headers}; task = {'own_H4_task': True}; calls = []
+    def project(**kw):
+        assert set(kw['source_arrays']) == set(x.RELATIVE_SOURCE_KEYS) and kw['source_certificate'] is source_cert
+        calls.append('project'); return target, cert
+    def prior(**kw):
+        assert kw['targets'] is target and kw['target_certificate'] is cert and kw['task_contract'] is task
+        task_ref = kw['task_contract_ref']; assert json.loads(Path(task_ref['path']).read_text()) == task and x.base.ref(task_ref['path']) == task_ref
+        assert not (tmp_path/'FIT_H4_PREFERENCE_TARGETS.npz').exists()
+        calls.append('prior'); return {'class_counts': [1,1,1], 'task_contract': task_ref, 'probabilities': [1/3]*3}
+    monkeypatch.setattr(evidence, 'project_h4_preference_fit_targets', project); monkeypatch.setattr(evidence, 'fit_h4_preference_class_prior', prior)
+    zero = ('model_constructions','NN_forwards','optimizer_constructions','optimizer_updates','backward_calls','normalization_fits',
+        'provider_packet_gathers','raw_feature_materializations','SCORE_rows','TEST_rows')
+    limits = dict.fromkeys(zero,0); limits.update(input_npz_decodes=1,source_arrays_decoded=12,input_rows=4,known_rows=3,unknown_rows=1,
+        target_projections=1,class_prior_fits=1,target_statistics_fits=1,output_npz_prepublication_validations=1,output_npz_writes=1,output_npz_readbacks=1)
+    p = {'inputs': inputs, 'task_contract': task, 'limits': limits, 'metadata': {'FIT_rows':4,'known_rows':3,'unknown_rows':1,'class_counts':[1,1,1],
+        'fit_cutoff_ns':50,'issue_ns_sha256':x.base.digest(target['issue_ns']),'source_rows_sha256':x.base.digest(target['source_rows']),
+        'common_known_mask_sha256':x.base.digest(target['preference_mask'])}}
+    result = x.h4_preference_fit_data(p, ref('/PLAN.json'), tmp_path)
+    assert calls == ['project','prior'] and result['counts'] == limits and not result['CUDA_initialized']
+    assert {file.name for file in tmp_path.iterdir() if file.name != 'ORIGINAL.npz'} == {'TASK_CONTRACT.json','FIT_H4_PREFERENCE_TARGETS.npz',
+        'FIT_H4_PREFERENCE_CERTIFICATE.json','FIT_H4_CLASS_PRIOR.json','FULL_AXIS_PROOF.json'}
+    with np.load(result['FIT_preference_arrays']['path'], allow_pickle=False) as saved:
+        assert set(saved.files) == set(x.H4_PREFERENCE_TARGET_KEYS) and saved['preference_class'].dtype == np.int64
+        assert saved['preference_class'].tolist() == [0,1,2,-1] and saved['preference_available_ns'][-1] == -1
+    proof = json.loads(Path(result['full_axis_proof']['path']).read_text())
+    assert proof['arrays'] == result['FIT_preference_arrays'] and proof['class_prior'] == result['FIT_class_prior'] and not proof['input_normalization_refit']
+    bad = tmp_path/'bad'; bad.mkdir(); target['preference_class'] = target['preference_class'].astype(np.int8)
+    with pytest.raises(ValueError, match='H4_DATA_TARGET_ARRAYS'):
+        x.h4_preference_fit_data(p, ref('/PLAN.json'), bad)
+    assert not list(bad.iterdir())
+
+
+@pytest.mark.parametrize('admitted', [False,True])
+def test_h4_data_inspect_requires_both_exact_prior_authorizations_before_payload(monkeypatch, admitted):
+    p,b,policy = gate(monkeypatch,admitted); old_read = x.base.read
+    p.update(kind='h4_preference_fit_data',schema_version=x.SCHEMA+'_plan',source_commit='f'*40,name='H4_PREFERENCE_FIT_DATA_20990101_999',
+        output_root='/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_PREFERENCE_FIT_DATA_20990101_999')
+    sources = {key:'b'*64 for key in (x.SELF_PATH,x.SELF_TEST,x.MODEL_PATH,'gx1/audit/native_ta_feature_evidence_v1.py','tests/test_native_ta_feature_evidence_v1.py')}
+    p['source_owners'] = sources; p['inputs'] = {'fit_arrays':ref('/ORIGINAL_FIT.npz')}
+    g = policy[p['stage']]; g.update(class_prior_fit_authorized=admitted,target_statistics_authorized=admitted)
+    old_read(g['source_qualification'])['source_owner_scopes'][x.SCHEMA] = sources
+    manifest = old_read(g['SOURCE_backup']['manifest']); manifest['files'] = [b,g['source_qualification'],*[{'path':str(x.base.REPO/key),'sha256':value}for key,value in sources.items()]]
+    old_read(g['SOURCE_backup']['receipt'])['members_verified'] = len(manifest['files'])
+    pref = ref('/policy.json'); monkeypatch.setattr(x.base,'ref',lambda _:pref)
+    monkeypatch.setattr(x.base,'read',lambda value:p if value==b else policy if value==pref else old_read(value))
+    monkeypatch.setattr(x.base,'git',lambda *a:'work/gx1-current' if a==('branch','--show-current') else 'f'*40 if a==('rev-parse','HEAD') else '')
+    monkeypatch.setattr(x.base,'sha',lambda _:'b'*64); monkeypatch.setattr(x,'build_h4_preference_fit_data_plan',lambda **kw:copy.deepcopy(p))
+    guards=[]; monkeypatch.setattr(x.ancestry,'payload_guard',lambda value:guards.append(value)or{'denied_attempts':0})
+    actual = x.inspect_h4_preference_fit_data(Path(b['path']),b['sha256'],admitted=admitted)
+    assert actual[0] is p and len(guards)==1 and set(guards[0]['payloads'])=={'fit_arrays','own_h4_targets'}
+    for flag in ('class_prior_fit_authorized','target_statistics_authorized'):
+        g[flag]=not admitted
+        with pytest.raises(ValueError,match='H4_DATA_EXACT_PRIOR_GATE'):
+            x.inspect_h4_preference_fit_data(Path(b['path']),b['sha256'],admitted=admitted)
+        g[flag]=admitted
+    assert len(guards)==1

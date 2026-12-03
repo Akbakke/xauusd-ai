@@ -239,6 +239,8 @@ def inspect(path, sha256, *, admitted):
         return inspect_relative_path_fit_diagnostic(path, sha256, admitted=admitted)
     if plan.get('kind') == 'fit_mtf_target_audit':
         return inspect_fit_mtf_target_audit(path, sha256, admitted=admitted)
+    if plan.get('kind') == 'h4_preference_fit_data':
+        return inspect_h4_preference_fit_data(path, sha256, admitted=admitted)
     need(plan.get('schema_version') == SCHEMA + '_plan' and plan.get('kind') == 'probe'
          and plan.get('source_commit') == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH} <= set(plan['source_owners']), 'EXACT_SOURCE_KIND')
@@ -387,11 +389,13 @@ def run(path, sha256, *, preflight=False):
              patch.object(torch.Tensor, 'backward', no_numerical_training), \
              patch.object(torch.autograd, 'grad', no_numerical_training), \
              patch.object(torch.autograd, 'backward', no_numerical_training):
-            if plan.get('kind') in ('relative_path_fit_data', 'relative_path_fit_diagnostic', 'fit_mtf_target_audit'):
+            if plan.get('kind') in ('relative_path_fit_data', 'relative_path_fit_diagnostic', 'fit_mtf_target_audit', 'h4_preference_fit_data'):
                 def no_model(*args, **kwargs):
                     raise RuntimeError('FULL_DIRECTION_RELATIVE_DATA_MODEL_FORBIDDEN')
                 with patch.object(torch.nn.Module, '__init__', no_model):
-                    if plan['kind'] == 'fit_mtf_target_audit':
+                    if plan['kind'] == 'h4_preference_fit_data':
+                        result = h4_preference_fit_data(plan, binding, root)
+                    elif plan['kind'] == 'fit_mtf_target_audit':
                         result = fit_mtf_target_audit(plan, binding, root)
                     else:
                         result = (relative_path_fit_diagnostic(plan, binding, root) if plan['kind'] == 'relative_path_fit_diagnostic'
@@ -2819,6 +2823,129 @@ def fit_mtf_target_audit(plan, binding, root):
     diagnostic = base.publish_json(root, 'FIT_MTF_TARGET_AUDIT.json', report)
     return {'complete': True, 'kind': 'fit_mtf_target_audit', 'counts': counts, 'diagnostic': diagnostic,
         'CUDA_initialized': False, 'scientific_fit_authorized': False, 'target_statistics_fits': 0}
+
+
+# One own H4 target/prior producer; no new model or input-normalization work.
+H4_PREFERENCE_TARGET_KEYS = ('issue_ns', 'source_rows', 'preference_class', 'preference_mask', 'preference_available_ns')
+
+
+def build_h4_preference_fit_data_plan(*, name, source_owners, source_commit=None):
+    from gx1.audit.native_ta_feature_evidence_v1 import h4_preference_fit_contract
+    need(type(name) is str and re.fullmatch(r'H4_PREFERENCE_FIT_DATA_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'H4_DATA_NAME')
+    head = base.git('rev-parse', 'HEAD'); need(source_commit is None or source_commit == head, 'H4_DATA_SOURCE')
+    with metadata_only():
+        policy = json.loads(base.POLICY.read_text()); work = policy['current_work'][WORK_KEY]
+        inputs, parents, documents, _ = _relative_fit_inputs(policy)
+        node = work['next_FIT_MTF_target_audit']; gate = policy[base.read(node['plan'])['stage']]
+        refs = {k: gate[k] for k in ('plan', 'claim', 'result', 'terminal')}
+        refs.update({label + '_' + k: gate[label + '_backup'][k] for label in ('SOURCE', 'FINAL') for k in ('receipt', 'manifest')})
+        parents['audit'] = {k: 'audit_' + k for k in ancestry.PARENT_KEYS}; inputs.update({'audit_' + k: value for k, value in refs.items()})
+        documents.update({'audit_' + k: base.read(value) for k, value in refs.items()})
+        result = documents['audit_result']; inputs['audit_diagnostic'] = result['diagnostic']
+        inputs['coverage'] = documents['events_result']['coverage']
+        documents.update({k: base.read(inputs[k]) for k in ('audit_diagnostic', 'coverage')})
+        parent_metadata_witness(inputs, parents, documents, policy)
+        audit, audited_h4 = documents['audit_diagnostic'], documents['audit_diagnostic']['per_timeframe']['H4']
+        design_ref = work['next_H4_conservative_preference_candidate']['design']; design = base.read(design_ref)
+        reason_ref = work['next_H4_conservative_preference_candidate']['reason']; reason = base.read(reason_ref)
+        need(design['schema_version'] == 'gx1_h4_conservative_bound_preference_design_v1'
+             and design['reason'] == reason_ref == node['review'] and all(reason[k] == refs[k] for k in ('plan', 'claim', 'result', 'terminal'))
+             and reason['diagnostic'] == inputs['audit_diagnostic'] and result['complete'] is True and result['kind'] == 'fit_mtf_target_audit'
+             and result['counts'] == documents['audit_plan']['limits'] and result['counts']['NN_forwards'] == result['counts']['target_statistics_fits'] == 0
+             and audit['full_rows'] == design['task']['full_axis'] == 70579
+             and audited_h4['known_rows'] == design['task']['known'] == 60215 and audited_h4['unknown_rows'] == 10364
+             and audited_h4['source_coordinate_columns'] == [22, 23, 24, 25, 26, 27]
+             and design['task']['classes'] == ['UP', 'DOWN', 'UNRESOLVED']
+             and design['task']['own_FIT_prior_counts'] == [audited_h4['hindsight_geometry']['UP']['count'], audited_h4['hindsight_geometry']['DOWN']['count'],
+                 audited_h4['hindsight_geometry']['tie']['count'] + audited_h4['hindsight_geometry']['disagreement']['count']] == [15176, 15959, 29080]
+             and all(audit['source_refs'][a] == inputs[b] for a, b in (('source_arrays', 'fit_arrays'), ('source_certificate', 'fit_certificate'), ('source_schema', 'source_schema'), ('coverage', 'coverage'))),
+             'H4_DATA_ADOPTED_DESIGN_AUDIT')
+        inputs.update(design=design_ref, reason=reason_ref)
+        cert = documents['fit_certificate']
+        task = h4_preference_fit_contract(source_certificate=cert, source_certificate_ref=inputs['fit_certificate'],
+            source_schema=documents['source_schema'], source_schema_ref=inputs['source_schema'], fit_cutoff_ns=cert['upper_ns'],
+            expected_class_counts=design['task']['own_FIT_prior_counts'], design_ref=design_ref)
+    zero = ('model_constructions', 'NN_forwards', 'optimizer_constructions', 'optimizer_updates', 'backward_calls',
+        'normalization_fits', 'provider_packet_gathers', 'raw_feature_materializations', 'SCORE_rows', 'TEST_rows')
+    limits = dict.fromkeys(zero, 0); limits.update(input_npz_decodes=1, source_arrays_decoded=12, input_rows=70579,
+        known_rows=60215, unknown_rows=10364, target_projections=1, class_prior_fits=1, target_statistics_fits=1,
+        output_npz_prepublication_validations=1, output_npz_writes=1, output_npz_readbacks=1)
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'h4_preference_fit_data', 'name': name, 'stage': name.lower(),
+        'source_commit': head, 'source_owners': source_owners, 'inputs': inputs, 'parents': parents, 'task_contract': task,
+        'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'metadata': {'FIT_rows': cert['rows'], 'known_rows': 60215, 'unknown_rows': 10364, 'class_counts': [15176, 15959, 29080],
+            'fit_cutoff_ns': cert['upper_ns'], 'issue_ns_sha256': cert['issue_ns_sha256'], 'source_rows_sha256': cert['source_rows_sha256'],
+            'common_known_mask_sha256': audited_h4['known_mask_sha256'], 'source_array_keys': list(RELATIVE_SOURCE_KEYS)},
+        'payload_stat': {'fit_arrays': payload_stat(inputs['fit_arrays'])}, 'execution': dict(EXECUTION), 'max_invocations': 1, 'limits': limits,
+        'training_authorized': False, 'scientific_fit_authorized': False, 'class_prior_fit_authorized': True, 'target_statistics_authorized': True,
+        'input_normalization_refit': False, 'SCORE_read_allowed': False, 'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False,
+        'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def inspect_h4_preference_fit_data(path, sha256, *, admitted):
+    import torch
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'H4_DATA_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; plan = base.read(binding); root = Path(plan['output_root'])
+    need(plan['schema_version'] == SCHEMA + '_plan' and plan['kind'] == 'h4_preference_fit_data'
+         and plan['source_commit'] == base.git('rev-parse', 'HEAD')
+         and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_ta_feature_evidence_v1.py', 'tests/test_native_ta_feature_evidence_v1.py'} <= set(plan['source_owners']), 'H4_DATA_SOURCE_KIND')
+    need(root.is_absolute() and root.resolve() == root and root.name == plan['name']
+         and root.parent == Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') and not root.exists(), 'H4_DATA_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'} and all(base.sha(base.REPO / key) == value for key, value in plan['source_owners'].items()), 'H4_DATA_FROZEN_SOURCE')
+    pref = base.ref(base.POLICY); policy = base.read(pref); validate_gate(policy, plan, binding, admitted=admitted)
+    need(all(policy[plan['stage']].get(key) is admitted for key in ('class_prior_fit_authorized', 'target_statistics_authorized')), 'H4_DATA_EXACT_PRIOR_GATE')
+    inputs = dict(plan['inputs']); inputs['own_h4_targets'] = {'path': str(root / 'FIT_H4_PREFERENCE_TARGETS.npz')}
+    guard = ancestry.payload_guard({'inputs': inputs, 'payloads': {key: {'input_key': key} for key in ('fit_arrays', 'own_h4_targets')}})
+    rebuilt = build_h4_preference_fit_data_plan(name=plan['name'], source_owners=plan['source_owners'], source_commit=plan['source_commit'])
+    need(plan == rebuilt and not torch.cuda.is_initialized(), 'H4_DATA_CANONICAL_NO_CUDA')
+    return plan, binding, pref, guard
+
+
+def h4_preference_fit_data(plan, binding, root):
+    import hashlib, torch
+    from gx1.audit.native_ta_feature_evidence_v1 import project_h4_preference_fit_targets, fit_h4_preference_class_prior
+    counts = dict.fromkeys(plan['limits'], 0); inputs = plan['inputs']; cert = base.read(inputs['fit_certificate'])
+    need(base.ref(inputs['fit_arrays']['path']) == inputs['fit_arrays'], 'H4_DATA_ARCHIVE_SHA')
+    with np.load(inputs['fit_arrays']['path'], allow_pickle=False) as archive:
+        need(len(archive.files) == len(cert['array_headers']) and set(archive.files) == set(cert['array_headers']), 'H4_DATA_ARCHIVE_INVENTORY')
+        source = {key: archive[key] for key in RELATIVE_SOURCE_KEYS}
+    for key, array in source.items():
+        header = cert['array_headers'][key]
+        need(not array.dtype.hasobject and array.dtype.str == header['dtype'] and list(array.shape) == header['shape'] and base.digest(array) == header['sha256'], 'H4_DATA_SOURCE_VIEW:' + key)
+    counts['input_npz_decodes'] += 1; counts['source_arrays_decoded'] += len(source)
+    targets, target_cert = project_h4_preference_fit_targets(source_arrays=source, source_certificate=cert,
+        source_schema=base.read(inputs['source_schema']), task_contract=plan['task_contract'], max_rows=plan['metadata']['FIT_rows'])
+    counts['target_projections'] += 1; counts['input_rows'] = len(targets['issue_ns'])
+    need(set(targets) == set(H4_PREFERENCE_TARGET_KEYS) and targets['preference_class'].dtype == np.int64
+         and targets['preference_mask'].dtype == np.bool_ and targets['preference_available_ns'].dtype == np.int64
+         and all(targets[key].shape == (counts['input_rows'],) for key in H4_PREFERENCE_TARGET_KEYS), 'H4_DATA_TARGET_ARRAYS')
+    counts['known_rows'] = int(targets['preference_mask'].sum()); counts['unknown_rows'] = counts['input_rows'] - counts['known_rows']
+    need(all(counts[key] == plan['limits'][key] for key in ('input_rows', 'known_rows', 'unknown_rows'))
+         and target_cert['class_counts'] == plan['metadata']['class_counts']
+         and base.digest(targets['preference_mask']) == plan['metadata']['common_known_mask_sha256'], 'H4_DATA_ACTUAL_POPULATION_BEFORE_PRIOR')
+    task_ref = base.publish_json(root, 'TASK_CONTRACT.json', plan['task_contract'])
+    prior = fit_h4_preference_class_prior(targets=targets, target_certificate=target_cert, task_contract=plan['task_contract'], task_contract_ref=task_ref, max_rows=plan['metadata']['FIT_rows'])
+    counts['class_prior_fits'] += 1; counts['target_statistics_fits'] += 1
+    need(prior['class_counts'] == target_cert['class_counts'], 'H4_DATA_OWN_PRIOR_COUNTS')
+    prediction = _publish_qualification_npz(root, 'FIT_H4_PREFERENCE_TARGETS.npz', targets)
+    counts['output_npz_prepublication_validations'] += 1; counts['output_npz_writes'] += 1; counts['output_npz_readbacks'] += 1
+    need(prediction['array_headers'] == target_cert['array_headers'], 'H4_DATA_PUBLISHED_HEADERS')
+    cert_ref = base.publish_json(root, 'FIT_H4_PREFERENCE_CERTIFICATE.json', target_cert)
+    prior_ref = base.publish_json(root, 'FIT_H4_CLASS_PRIOR.json', prior)
+    proof = {'schema_version': SCHEMA + '_h4_preference_full_axis_proof', 'plan': binding,
+        'source_arrays': inputs['fit_arrays'], 'source_certificate': inputs['fit_certificate'], 'source_schema': inputs['source_schema'],
+        'design': inputs['design'], 'audit_diagnostic': inputs['audit_diagnostic'], 'arrays': prediction['arrays'],
+        'task_contract': task_ref, 'target_certificate': cert_ref, 'class_prior': prior_ref,
+        **{key: plan['metadata'][key] for key in ('FIT_rows', 'known_rows', 'unknown_rows', 'class_counts', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'common_known_mask_sha256')},
+        'input_normalization_refit': False, 'SCORE_payloads_decoded': 0, 'model_constructions': 0, 'NN_forwards': 0}
+    proof['contract_sha256'] = hashlib.sha256(json.dumps(proof, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+    proof_ref = base.publish_json(root, 'FULL_AXIS_PROOF.json', proof)
+    need(counts == plan['limits'] and not torch.cuda.is_initialized(), 'H4_DATA_EXACT_COUNTS_NO_CUDA')
+    return {'complete': True, 'kind': 'h4_preference_fit_data', 'counts': counts, 'FIT_preference_arrays': prediction['arrays'],
+        'task_contract': task_ref, 'FIT_target_certificate': cert_ref, 'FIT_class_prior': prior_ref, 'full_axis_proof': proof_ref,
+        'input_normalization_refit': False, 'SCORE_payloads_decoded': 0, 'TEST_payloads_decoded': 0, 'CUDA_initialized': False,
+        'NN_model_authority': False, 'scientific_fit_authorized': False}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

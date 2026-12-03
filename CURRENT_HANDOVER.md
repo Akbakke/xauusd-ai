@@ -19,7 +19,7 @@ Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
 ## Aktuell tilstand
 
-Status: `DIRECTION_LOW_ADVERSE_H4_PREFERENCE_DATA_SOURCE_PREPARATION`.
+Status: `DIRECTION_LOW_ADVERSE_H4_DATA_SOURCE_QUALIFIED_PLAN_NEXT`.
 SCI003, SCI004 og cachedFIT-diagnosen er COMPLETE/konsumert/fysisk SOURCE+FINAL/
 uavhengig review PASS. Begge H1-varianter er IKKE kvalifisert for lav-MAE-edge.
 FIT-only CPU-audit COMPLETE/konsumert/fysisk SOURCE+FINAL/uavhengig review PASS.
@@ -120,7 +120,7 @@ Eksakte bevis/fordelinger i FIT_MTF_target_audit_review og next_FIT_MTF_target_a
 
 Ingen flere H1-rekkefølge-/seed-/epokesøk. H4 er valgt før nySCORE fra timermålet
 og ekte dekning, ikke fra senere score eller ATR-rangering. Designbindet ligger i
-next_H4_conservative_preference_candidate.design; implementasjon/kjøring er ikke bevist.
+next_H4_conservative_preference_candidate.design; datakilde kvalifisert, kjøring ikke innrømmet.
 
 Egen3klassefasit: UP krever strengt større MFE og strengt mindre MAEupper ennDOWN;
 DOWN omvendt. Øvrige29080kjente er UNRESOLVED(avveiing/likhet), aldri STILLE/FLAT/HOLD.
@@ -139,7 +139,14 @@ MAEgrenser/tails på samme valgte kohorter, primært mot alltidLONG og også all
 CE-forbedring eller alltidUNRESOLVED kvalifiserer ingen retningstålmodighet.
 Relativ preferanse beviser ikke absolutt liten MAE eller meningsfull størrelse;
 begge og mindre avhengige hendelser må vurderes før målet kan være oppnådd.
-Egen data-/sourcekvalifisering først; ingen ny modelljobb eller fit er innrømmet.
+H4 datakilde kvalifisert:360fokusertePASS(worker143/pure217), AST4filer,
+metadata-only230eiere/ekteparentrefs/adopteddesign PASS. Bareinspect/run ogtre
+nye dataleafs; gammelpureprefix ogmodellSHA b5b7319f... uendret. Femownoutputs
+med int64−1UNKNOWN/boolmaske, egettask/cert/prior/fullaksebevis. Beggepriorporter
+må være eksplisitt innrømmet. Énprojeksjon/ettpriorfit, nullNN/SCORE/TEST/statrefitinput.
+Sourcequalification/metadatarefs i next_H4_conservative_preference_candidate.
+Neste: kildecommit, eksaktplan/preflight/fysiskSOURCE og engangsCPUadmisjon.
+Ingen ny modelljobb eller fit er innrømmet.
 
 ## Drift og faste grenser
 
