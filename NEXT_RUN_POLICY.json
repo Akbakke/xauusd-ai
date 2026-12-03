@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T07:50:58.484181+00:00",
+  "observed_utc": "2026-12-03T07:59:14.242545+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_DEPENDENCE_DIAGNOSIS",
+  "status": "DIRECTION_LOW_ADVERSE_DIAGNOSIS_COMPLETE_NATIVE_CANDIDATE_NOT_ADMITTED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify a fresh zero-fit readout with same-cohort and full-known first-hit weighting; preserve consumed001. No model fit admitted.",
+  "next_action": "Inspect exact existing fullnative provider/normalizer/fused-hidden interface and define one fresh research-head contract. Qualify source, actual input identity, bounded genuine throughput, own INITIAL and gradient/cold mechanics before any one-use scientific fit. Reuse finished outputs; no new output-only loop or old plan rerun.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7373,7 +7373,7 @@
       "observation": "Complete3694updates+137VALforwards,all6bookendsTRUE; processclosed/FINALregistered; twoepochs7388/best2/bad0. Idleauditboundary; liveCLAIM/PID/TERMINAL overrides description."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "First output-only readout complete/FINALverified; separating observed cohort and weighting effects before new model choice.",
+    "current_activity": "Zero-fit direction/path diagnosis complete and physically backed up; one fullnative research candidate to qualify, no model plan or active job.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7402,11 +7402,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "DIRECTION_LOW_ADVERSE_ZERO_FIT_OUTPUT_ONLY",
+    "latest_terminal_role": "DIRECTION_LOW_ADVERSE_CORRECTED_COHORT_WEIGHTING_READOUT",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_001/TERMINAL.json",
-      "sha256": "aa052b1517e950bc3421fa007cbb674afcfbd27cd798e5e24fa388c0ea739190"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
+      "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": true,
@@ -7426,7 +7426,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "Exact zero-fit source/report and plan qualification pending; directional generalization and low-adverse predictive value unproven.",
+    "current_blocker": "No technical diagnostic blocker; fullnative research function/INITIAL/gradient/cold/throughput not qualified, low-adverse directional value and generalization unproven.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -16026,10 +16026,12 @@
       "required_next_boundary": "Define a separate native GC mask/representation/contract and fresh input parity before considering a source-bound native M5 learning plan; do not relaunch 007 or auto-launch the old D1 recipe."
     },
     "latest_terminal_evidence_gaps": [
-      "F2-F4 internal chronological OOF is prior-exposed development, not sealed TEST or proof of profitability. No profile winner or new target/threshold/recipe selected.",
-      "Current M5 state-target weak direction ranking on large realized ranges; causal large-event selection, useful issue-relative price-path target, Entry/Exit and economic edge remain unproven.",
-      "All-five-TF forecast quality and feature utility remain unproven; D1 FLAT recall is zero in all F3/F4 profiles.",
-      "Unclean hard-reset/no-RESULT recovery remains unqualified. Existing source/feed-calendar/vintage representativeness gaps remain open outside this technical-only run."
+      "F1 2022 is exposed development; no untouched confirmation",
+      "Equal-first-hit and episode weighting differ; repeated issued forecasts are not IID events",
+      "Conditional H1 head extrapolation to all issue paths is descriptive, no unconditional probability/trade rule",
+      "No low-adverse edge or net trading economics qualified",
+      "Daily market-calendar/censoring and intrabar extrema order remain unknown",
+      "Fresh fullnative research-function qualification and measured runtime still required"
     ],
     "strategic_feature_review_20261017": {
       "status": "ANALYSIS_AND_GAP_REPORT_COMPLETE_NO_NEW_EXPERIMENT",
@@ -23075,7 +23077,7 @@
         "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
         "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
       },
-      "current_phase": "Audit exactly20defined qualification requirements with disjoint agents; reuse unchanged valid proofs; physically resolve raw-feed/window/macro/mask questions before new fits. Fix observed defects minimally, do not green unproven claims. All5trainingflags remainfalse until separate exact qualified admission.",
+      "current_phase": "Forecast meaningful UP/DOWN with low conservative preMFE-MAE before eventual trades; output diagnosis complete, one fullnative research-head candidate to qualify.",
       "entry_decision_cadence_seconds": 300,
       "future_outcome_queries": "Next entirely future bar high-low state window is explicitly bound on all five current TF; this does not qualify a universal latent regime, arbitrary dynamic horizons, intrabar extrema order or trade holding limits.",
       "latest_operator_clarification_date": "2026-11-21",
@@ -23089,7 +23091,8 @@
       ],
       "status": "ONGOING_NOT_MET",
       "technical_milestones_do_not_complete_main_goal": true,
-      "main_goal_not_completed_by_coverage_audits": true
+      "main_goal_not_completed_by_coverage_audits": true,
+      "issue_path_research_priority": "Operator03.12: meaningful trends from minutes to hours/days, little preceding adverse movement; small/noisy changes not target opportunities; no guessed threshold or utilityweight."
     },
     "active_readiness_generation": "Campaign002 currentQ3 has160 exactqualifiedsourceowners; model/engine/data unchanged. Initialfactoryconsumed. Actualepoch2 complete/7388updates; freshresumeonlyregisteredLAST with exactpreflight/SOURCE/admission. Old001CPforbidden.",
     "read_only_oanda_terms_20261019": {
@@ -23368,7 +23371,7 @@
         "Originals preserved; unusedwindows3/4revoked. No new epoch,HPO,checkpoint/threshold selection,normalization refit,trading,broker,Exit or promotion."
       ]
     },
-    "latest_terminal_evidence_scope": "Existing70881 SCORE issues, five fixed conditional-side functions and own-cutoff five-TF path outcomes; no fit/selection/TEST/economics.",
+    "latest_terminal_evidence_scope": "All70881issues; original13203knownfirstcause,4846firsthitrows, same9579associatedissues versus890episodes; fivefixedfunctions/fiveTF own-cutoff paths. Zero models/fits/updates.",
     "training_efficiency_request_20261019": {
       "operator_request": "Effektivisertreningenmaks;unngågjentatteTB-ogunødvendigelesinger;organiserogoptimaliser heledataflyten.",
       "status": "ACTUAL108_SINGLE_EPOCH_TIMINGS_AND_SPARSE_IO_OBSERVED_NO_CONTROLLED_SPEEDUP_CLAIM",
@@ -33944,7 +33947,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_DEPENDENCE_DIAGNOSIS",
+      "status": "DIRECTION_LOW_ADVERSE_DIAGNOSIS_COMPLETE_NATIVE_CANDIDATE_NOT_ADMITTED",
       "observed_utc": "2026-12-03T07:36:15.211391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33957,14 +33960,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify a fresh zero-fit readout with same-cohort and full-known first-hit weighting; preserve consumed001. No model fit admitted.",
+      "next_action": "Inspect exact existing fullnative provider/normalizer/fused-hidden interface and define one fresh research-head contract. Qualify source, actual input identity, bounded genuine throughput, own INITIAL and gradient/cold mechanics before any one-use scientific fit. Reuse finished outputs; no new output-only loop or old plan rerun.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "MINIMAL_COHORT_WEIGHTING_REPORT_CORRECTION",
+      "current_stage": "QUALIFY_ONE_FULL_NATIVE_DIRECTION_CANDIDATE",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -33992,15 +33995,34 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_001/TERMINAL.json",
             "sha256": "aa052b1517e950bc3421fa007cbb674afcfbd27cd798e5e24fa388c0ea739190"
           }
+        },
+        "DIRECTION_PATH_READOUT_20261203_002": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
+            "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/CLAIM.json",
+            "sha256": "febde2860fa9ce84c3ac28e74403c6c8fe173172040158fe20abb0df97600e68"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/RESULT.json",
+            "sha256": "3730e5de4264b1f30023e3c775522ee19c8577a941cbd862e9774f81994320e1"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
+            "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+          }
         }
       },
       "prepared_plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_001_PLAN.json",
-        "sha256": "2b07af8c42fbe30d063c921c2bdf5df5a1471418cc334ecb146d20d5e36a0512"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
+        "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
       },
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SOURCE_QUALIFICATION_001.json",
-        "sha256": "18d5f990f768e7d6f7e4d70b1413b62e6420f65f3face017c243b8f24f776cf0"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SOURCE_QUALIFICATION_002.json",
+        "sha256": "14939bb3c8b9c9b54babe83f68d51fe8c7a2529df03b28abbebd756aae70265f"
       },
       "first_output_readout": {
         "plan": {
@@ -34040,7 +34062,154 @@
           }
         }
       },
-      "observed_reporting_gap": "Pooled conditional score uses13203knownissues; equal-associated-episode score uses9579issues. Weighting reversal cannot be separated from changed cohort. Add same-associated-cohort unweighted and all-known equal-first-hit-row proper-score diagnostics; no model/threshold selection."
+      "observed_reporting_gap": "Pooled conditional score uses13203knownissues; equal-associated-episode score uses9579issues. Weighting reversal cannot be separated from changed cohort. Add same-associated-cohort unweighted and all-known equal-first-hit-row proper-score diagnostics; no model/threshold selection.",
+      "latest_readout": {
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
+          "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/CLAIM.json",
+          "sha256": "febde2860fa9ce84c3ac28e74403c6c8fe173172040158fe20abb0df97600e68"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/RESULT.json",
+          "sha256": "3730e5de4264b1f30023e3c775522ee19c8577a941cbd862e9774f81994320e1"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
+          "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+        },
+        "SOURCE_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_SOURCE_RECEIPT.json",
+            "sha256": "87989ebd3a0a976eef08eb6545d360e815fa68873c3d4675736ebf638d2fef95"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_SOURCE_MANIFEST.json",
+            "sha256": "4bbfe3951a4696be02cc3cdd42b700c03a132f0c47f0587995901fe6e9dc9ce7"
+          }
+        },
+        "FINAL_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_FINAL_RECEIPT.json",
+            "sha256": "4445ad99d977064295543c7aeb1fc4cffa4b8fece94f77cd5608b1ac44d47d9f"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_FINAL_MANIFEST.json",
+            "sha256": "b599784b7fcf4270faa24f6c2d1c025eb91110707074634d144d53373b1b26e5"
+          }
+        }
+      },
+      "diagnostic_summary": {
+        "full_SCORE_issues": 70881,
+        "known_conditional_SIDE": 13203,
+        "first_hit_overlap": {
+          "lead_lower_ns": {
+            "count": 13203,
+            "max": 3300000000000.0,
+            "mean": 1873051579186.5486,
+            "min": 0.0,
+            "negative_count": 0,
+            "positive_count": 12831,
+            "zero_count": 372
+          },
+          "lead_upper_ns": {
+            "count": 13203,
+            "max": 3600000000000.0,
+            "mean": 2173051579186.5486,
+            "min": 300000000000.0,
+            "negative_count": 0,
+            "positive_count": 13203,
+            "zero_count": 0
+          },
+          "max_issues_per_first_hit_row": 12,
+          "repeated_issue_rows": 8357,
+          "unique_native_first_hit_rows": 4846
+        },
+        "episode_support": {
+          "H1_censored_fragments": 434,
+          "all_complete_H1_episodes": 954,
+          "associated_known_cause_issues": 9579,
+          "unassociated_known_cause_issues": 3624
+        },
+        "proper_score_NLL_model_minus_FIT_prior": {
+          "frozen_probe": {
+            "pooled": -0.001214780169419546,
+            "equal_first_hit_all_known": 6.47999653682949e-05,
+            "associated_same_issue_unweighted": -0.0011138464673651853,
+            "equal_associated_episode": 0.002388722716141889
+          },
+          "lightgbm_side": {
+            "pooled": 0.011957135898892642,
+            "equal_first_hit_all_known": 0.013738089080417772,
+            "associated_same_issue_unweighted": 0.010397440234738367,
+            "equal_associated_episode": -0.004568937181613738
+          },
+          "linear_logistic": {
+            "pooled": -0.00024767136664169675,
+            "equal_first_hit_all_known": -0.00014765231603934364,
+            "associated_same_issue_unweighted": -0.00017518989448820293,
+            "equal_associated_episode": 2.844375813403603e-05
+          },
+          "patch": {
+            "pooled": -0.0024649646464688806,
+            "equal_first_hit_all_known": -0.0008771484093878883,
+            "associated_same_issue_unweighted": 0.000862548820828569,
+            "equal_associated_episode": 0.008403705692656421
+          },
+          "tcn": {
+            "pooled": -0.002786708914112549,
+            "equal_first_hit_all_known": -0.001083275110258077,
+            "associated_same_issue_unweighted": -0.002179637485017412,
+            "equal_associated_episode": 0.0028994591351105825
+          }
+        },
+        "TCN_H1_path_bps_same68290issues": {
+          "always_DOWN_same_issues": {
+            "signed_MFE_mean": 13.555011561044697,
+            "conservative_preMFE_MAE_upper_mean": 5.927562809891881
+          },
+          "always_UP_same_issues": {
+            "signed_MFE_mean": 13.359309351596163,
+            "conservative_preMFE_MAE_upper_mean": 6.028833383096835
+          },
+          "issued_sign": {
+            "signed_MFE_mean": 13.610809357112624,
+            "conservative_preMFE_MAE_upper_mean": 5.929029131703033
+          },
+          "opposite_issued_sign": {
+            "signed_MFE_mean": 13.303511555528232,
+            "conservative_preMFE_MAE_upper_mean": 6.027367061285681
+          }
+        },
+        "fullpath_counts_by_TF": {
+          "D1": 13680,
+          "H1": 68290,
+          "H4": 60694,
+          "M15": 70190,
+          "M5": 70614
+        },
+        "interpretation": "Small exposed-development conditional gain is sensitive to event/episode weighting; all-issue H1 conservative adverse excursion not improved versus alwaysDOWN. No calibrated causal opportunity selection, low-adverse edge, winner or net profitability qualified.",
+        "calendar_or_IID_assumptions_added": false,
+        "reporting_cohort_weight_gap_resolved": true
+      },
+      "next_candidate": {
+        "status": "SOURCE_DESIGN_AND_QUALIFICATION_REQUIRED_NOT_ADMITTED",
+        "question": "Does existing fullnative pure-XAU M5/MTF representation with a fresh dedicated first-cause direction head improve later direction AND conservative preceding-adverse path profile over fixed compressed controls?",
+        "target": "Keep original first_cause.H1.q90.UP_given_first_any_event for the matched diagnostic; keep five-TF state labels and all five path-evaluation domains separate.",
+        "representation": "Reuse existing native provider/encoders and return_fused_tf_hidden from IntegratedTAMarketStateModel; fresh research head, no Entry/Exit authority.",
+        "limits": [
+          "Encoder and history change together; not causal history-only attribution",
+          "All eight families, five TF, four native D1 fields retained; GC/external macro deferred",
+          "Reuse exact F1 FIT-population normalizer/prior only after actual feature/model identity validation",
+          "Own INITIAL and actual gradient/strict cold next-step qualification required before scientific fit",
+          "Actual fullnative throughput/resources unmeasured; budget only after genuine bounded probe",
+          "No automatic extra epochs, old OOF rerun or threshold/model selection on SCORE",
+          "FIT-only gain or direction gain without qualified low-adverse quality does not complete goal"
+        ],
+        "new_fit_admitted": false
+      }
     }
   },
   "gc_order_flow_research_20261006": {
@@ -125998,6 +126167,65 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_001_FINAL_MANIFEST.json",
         "sha256": "f24201c00b29d7a119014e56a43a0c641fca9164b2146aded417d61090ed82f7"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "direction_path_readout_20261203_002": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
+      "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SOURCE_QUALIFICATION_002.json",
+      "sha256": "14939bb3c8b9c9b54babe83f68d51fe8c7a2529df03b28abbebd756aae70265f"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_SOURCE_RECEIPT.json",
+        "sha256": "87989ebd3a0a976eef08eb6545d360e815fa68873c3d4675736ebf638d2fef95"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_SOURCE_MANIFEST.json",
+        "sha256": "4bbfe3951a4696be02cc3cdd42b700c03a132f0c47f0587995901fe6e9dc9ce7"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
+      "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/CLAIM.json",
+      "sha256": "febde2860fa9ce84c3ac28e74403c6c8fe173172040158fe20abb0df97600e68"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/RESULT.json",
+      "sha256": "3730e5de4264b1f30023e3c775522ee19c8577a941cbd862e9774f81994320e1"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_ACTUAL_LAUNCH.log",
+      "sha256": "f6337fb0e37b0b2f942ec0d2abf8990fe01af17bac83876d6b575b3086f8b2a6"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_FINAL_RECEIPT.json",
+        "sha256": "4445ad99d977064295543c7aeb1fc4cffa4b8fece94f77cd5608b1ac44d47d9f"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_FINAL_MANIFEST.json",
+        "sha256": "b599784b7fcf4270faa24f6c2d1c025eb91110707074634d144d53373b1b26e5"
       }
     },
     "FINAL_backup_verified": true

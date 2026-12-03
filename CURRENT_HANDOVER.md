@@ -1,182 +1,122 @@
 # CURRENT HANDOVER — GX1, 03.12.2026
 
-Dette er gjeldende overlevering. Historikk finnes i Git. Originale planer,
-feilkvitteringer, checkpoints og SOURCE/FINAL er bevart. Faktiske prosesser,
-terminaler og policy overstyrer prosa; dokumentet gir ingen launchautoritet.
+Gjeldende status er i NEXT_RUN_POLICY.json. Faktiske prosesser, terminaler og
+policy overstyrer prosa; overleveringen gir ingen launchautoritet.
 
-## Startpunkt for neste agent
+## Startpunkt og aktivt mål
 
 Arbeid bare i `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-Mac-checkout og andre worktrees/grener er lagring. SSH-alias fra Mac er
-`gx1-3090`; SSH starter i Windows. Linux-ruten er
+Mac-checkout og andre worktrees er lagring. SSH fra Mac: `gx1-3090`, deretter
 `wsl.exe -d Ubuntu-22.04 -u andre2 -- bash -lc`.
 
-Start i CURRENT:
+Start med `git branch --show-current`, `git log -5 --oneline`, hele
+`GX1_RULES.md` og `bash scripts/gx1_handover.sh --check`.
+Les så denne filen og aktuelle felt i
+`current_work.direction_low_adverse_work`: `status`, `current_stage`,
+`next_action`, `active_stage`, `active_plan`, `diagnostic_summary`,
+`next_candidate`, samt de seks globale treningsflaggene.
+Denne blokken er eneste aktuelle arbeidsstatuseier. Gamle
+`current_work.twelve_point_research` og `oof_prefix_work` er avsluttet.
+Eldre kvitteringer åpnes bare ved konkret avvik eller nødvendig ny gate.
 
-```bash
-git branch --show-current
-git log -5 --oneline
-cat GX1_RULES.md
-bash scripts/gx1_handover.sh --check
-```
+Brukeren har 03.12 godkjent den trinnvise planen og bestilt et aktivt mål:
+meningsfulle OPP/NED-bevegelser med liten konservativ MAE før gunstig MFE,
+fra minutter til timer/dager, som grunnlag for senere handler. Lite retning/
+støy er ikke ønskede muligheter. Ingen MAE-/støyterskel eller nyttevekt gjettes.
+Goal-thread: `01a23a8f-9fcd-7702-a730-f73fb275203a`, fortsatt aktivt/ikke oppnådd.
 
-Les deretter bare denne filen og aktuelle felt i `NEXT_RUN_POLICY.json`:
-`current_work.direction_low_adverse_work.status`, `current_stage`, `next_action`,
-`active_stage`, `active_plan`, samt de seks globale treningsflaggene.
-`current_work.direction_low_adverse_work` er aktuell arbeidsstatuseier.
-`current_work.twelve_point_research` bevarer den avsluttede12punktpakken.
-`current_work.oof_prefix_work` tilhører den avsluttede F1–F4/META-kampanjen.
-Åpne eldre kvitteringer bare ved et konkret avvik eller en nødvendig ny gate.
+Status:
+`DIRECTION_LOW_ADVERSE_DIAGNOSIS_COMPLETE_NATIVE_CANDIDATE_NOT_ADMITTED`.
+Ingen CURRENT-forskningsjobb er aktiv; `active_stage`/`active_plan` er null,
+alle seks treningsflagg false og ingen ny modellplan er innrømmet.
+De 33 utrackede `configs/research/NATIVE_TA_OOF_*`-planene beholdes. Ikke slett,
+stage, push eller relanser dem for å få et rent arbeidstre. `--check` kan
+avslutte0 med `BLOCK_DIRTY_WORKTREE`/`OPEN_QUALIFICATION_REQUIREMENTS`; dette
+åpner ingen generell modelladmisjon. Nye funksjoner trenger egne eksakte porter.
 
-Status: `DIRECTION_LOW_ADVERSE_DEPENDENCE_DIAGNOSIS`.
-Brukeren har03.12 godkjent planen og bestilt et aktivt mål: meningsfulle
-OPP/NED-bevegelser med liten konservativ MAE før gunstig MFE fra minutter
-til timer/dager, som grunnlag for senere handler. Første steg er ny eksakt
-output-only diagnose fra ferdige prognoser/targets/episoder uten fit.
-Ingen støy-/MAE-terskel eller nyttevekt gjettes. Fullnative historikk er
-en senere hypotese, ikke målt forbedring. Den gamle12punktpakken er COMPLETE.
-Forskningspakken med 12 punkter er fullført innen dokumentert scope.
-Det varige GX1-målet om dokumentert handelsedge er fortsatt uoppfylt.
+## Gjort og målt
 
-Ved overleveringskontrollen var ingen CURRENT-forskningsjobb aktiv,
-`active_stage`/`active_plan` var null, alle seks treningsflagg false og ingen
-forskningsport hadde execution/training-autorisasjon eller gjenværende invokasjon.
-De 33 utrackede `configs/research/NATIVE_TA_OOF_*`-planene er beholdt.
-Ikke slett, stage, push eller relanser dem for å få et rent arbeidstre.
-Siste `--check` avsluttet med 0, men viste `BLOCK_DIRTY_WORKTREE` og
-`OPEN_QUALIFICATION_REQUIREMENTS`. Overleveringen er leseklar og gir ingen
-generell kilde-/fit-admisjon; nye planer må fortsatt kvalifiseres separat.
+Den gamle F1–F4/META-kampanjen og12punktpakken er fullført/konsumert; ingen
+ble relansert. Fem direkte H1-q90 first-cause SIDE-kontroller bruker FIT 2021
+og allerede eksponert SCORE 2022. Kontrollene har alle genuine familier/femTF,
+men bare fire historikkpunkter per vindu; de tester ikke fullnative historie.
 
-## Gjort og viktigste resultater
+Ny output-only diagnose001 og korrigert kohort-/vektingsdiagnose002 er COMPLETE,
+konsumert og har fysisk verifiserte SOURCE/FINAL på separat Mac-disk.
+Ingen modellforward, fit, optimizersteg, featuregather eller TEST-lesing.
+Aktuelle eksakte refs står i policyens `latest_readout` og `jobs`.
+58 integrasjonstester bestått før001;14 endrede conditional-tester bestått før002.
+Uendrede runner-/episode-/path-kontroller ble gjenbrukt. Syntaks/diff bestått.
 
-Den gamle F1–F4 statekampanjen og META er ferdige og konsumert. De ble ikke
-relansert. Senere modellforsøk var avgrenset til F1: FIT 2021 og SCORE 2022.
-SCORE 2022 er eksponert utvikling, ikke urørt bekreftelse.
+Hele SCORE-aksen er 70 881 issues; 13 203 har kjent betinget første-SIDE.
+Disse deler 4 846 første native treffrader; 8 357 er gjentatte issuevarsler,
+maks 12 per treffrad. 9 579 kjente issues er tilknyttet 890 komplette H1-episoder;
+alle 954 komplette H1-episoder og 434 sensurerte fragmenter føres separat.
+Ingen kjent hendelse/komplett bane brukes som kausalt prognosefilter.
 
-Store bevegelser varsles bedre enn retningen: SURV first-any H1-q90 ACT-AUC
-0,78799; marginal UP/DOWN-AUC 0,75809/0,76402 mot kausal ATR 0,72417/0,72824.
-Samme SCORE-risikosett gir NLL 1,544142 mot frossen FIT-prior 1,585481
-(2,6074 % forbedring), men første-SIDE-AUC bare 0,50750.
+NLL-forskjell mot frossen FIT-prior (negativ er beskrivende bedre):
 
-Egen direkte H1-q90 first-cause SIDE-fasit har FIT 12927 kjente
-(6426 UP/6501 DOWN) og SCORE 13203 (6952 UP/6251 DOWN). Hele aksene
-70579/70881 og sanne UNKNOWN-masker er bevart. Egen FIT-prior er 0,4970990949;
-SCORE prior-NLL/Brier er 0,693472/0,250162. Samme 6264 genuine koordinater,
-full-FIT-normalizer, åtte familier, fem TF og fire native D1-felt beholdes.
-Fire-landmark-viewet komprimerer historikken; dette er ikke full-native-historie.
+| Kontroll | Alle 13 203 | Lik førstetreffvekt, samme 13 203 | Samme 9 579 uvektet | Lik vekt per 890 tilknyttede episoder |
+|---|---:|---:|---:|---:|
+| Lineær | -0,000248 | -0,000148 | -0,000175 | +0,000028 |
+| TCN | -0,002787 | -0,001083 | -0,002180 | +0,002899 |
+| Patch | -0,002465 | -0,000877 | +0,000863 | +0,008404 |
+| Fryst AE-probe | -0,001215 | +0,000065 | -0,001114 | +0,002389 |
+| LightGBM | +0,011957 | +0,013738 | +0,010397 | -0,004569 |
 
-| Direkte F1-kontroll | FIT AUC | SCORE AUC | SCORE NLL | SCORE Brier | SCORE accuracy |
-|---|---:|---:|---:|---:|---:|
-| Lineær, 2 pass/270 updates | 0,64869 | 0,52720 | 0,693224 | 0,250039 | 48,6935 % |
-| TCN, 2 pass/270 updates | 0,68531 | 0,53606 | 0,690685 | 0,248772 | 52,5714 % |
-| Patch, 2 pass/270 updates | 0,65733 | 0,52985 | 0,691007 | 0,248934 | 52,1927 % |
-| Fryst AE-probe, 2 pass/270 updates | 0,53305 | 0,53098 | 0,692257 | 0,249555 | 51,8897 % |
-| LightGBM, 64 trær | 0,94463 | 0,51692 | 0,705429 | 0,255754 | ikke rapportert |
+Dette skiller utvalgsendring fra vekting. Ingen vinner er valgt. TCNs pooled
+NLL er bedre i 10/12 måneder og ved sletting av hver enkelt uke, men episodene
+viser annen vektfølsomhet. Ingen CI, IID-antakelse eller signifikans er hevdet.
 
-Alltid UP har 52,6547 % accuracy på samme kjente SIDE-rader. De fire nevrale
-kontrollene slår ikke dette ved fast 0,5; GBDT-accuracy gjettes ikke.
-AUC er rangering, ikke treffprosent. Ingen modell eller terskel er valgt/promotert.
-Faste naive ranks: siste M5-retur AUC 0,51321, lukket H1 EMA20-helning 0,50927.
-F32-null/kvantiseringsties bevares separat. Alle fem SCI-resultater er COMPLETE
-med egen INITIAL/mekanikk og fysisk verifisert FINAL. Ingen tekniske vekter
-initialiserte SCI; SCORE ble først dekodet etter fit.
+Retningshodets fortegn er også beskrivende sammenholdt med issue-relativ
+signert MFE, konservativ preMFE-MAE nedre/øvre og terminal på alle femTF.
+Alle modell-/motsatt-/alltidUP-/alltidDOWN-referanser har samme observerte
+utvalg. H1 har 68 290 komplette baner: TCN signert MFE 13,610809 bps og konservativ
+preMAE-upper 5,929029 bps; alltidDOWN 13,555012/5,927563 bps. Dette kvalifiserer
+ingen lav-MAE-fordel. AlltidUP 13,359309/6,028833 bps. Ingen av tallene er fills.
+Komplette baner: M5 70 614, M15 70 190, H1 68 290, H4 60 694, D1 13 680.
 
-De 12 punktene, med detaljer og typedrefs i policyens `items` og evidensfelt:
+Rapport001 manglet uvektet sammenligning på nøyaktig episodekohorten.
+Det konkrete gapet er rettet med 12 kodelinjer og manuell orakeltest i002;
+original001 og alle engangsplaner/kvitteringer er bevart.
 
-1. Issue-relativ prisbane: RAW/EVENTS på 354550 unike issues, 991230 logiske rader,
-   alle fem TF; original statefasit bevart.
-2. Signert MFE/konservativ preMFE-MAE og ekte MBA quote-bounds på hele unionen.
-3. Fire egne FIT-nivåsett; 2126430 q-nabosammenligninger uten ordningsbrudd.
-4. Faktisk sensurert førstetreff-/tidsmodell og frossen SCORE-priorsammenligning.
-5. 12275 komplette close-legs, øvrige fragmenter og lead/capture-kontroller.
-   Lineær fast p>=0,5 fanget 0; dette beviser ingen tålmodighet eller handel.
-6. Kausal storhendelsesprognose målt mot ATR-kontroll.
-7. Separate UP/DOWN-prosesser og direkte first-cause SIDE med ekte masker.
-8. Fem faste matchede SIDE-kontroller og to naive referanser som vist ovenfor.
-9. Samme-FIT-kurver og lokal SURV-encoder-gradient: første96 har 17 SIDE-ledd/
-   5760 trajectories, SIDE-vekt 0,00295139 og encoder-cosine mot fulltap -0,322124.
-   Hale19 har 0 SIDE/UNKNOWN. Ingen historisk konflikt-/klippfrekvens er bevist.
-10. Fullnative F4 B1: 88/88 ruter, 49/49 endrede armer og 1795/1877 koordinater
-    med ikke-null derivat. 75 null er aliaser, 7 er kategorier. Native D1 4/4 med.
-    Original kjøring er FAILED; separat metadata-recovery binder observasjonene.
-11. Frosne C/O/cal/pool-feil og år/måned/session/egen-FIT-volatilitet kontrollert;
-    ingen stabil profildominans, ingen nye fits eller profilvalg.
-12. Past-only AE på 70579 rader, 1472 updates: MSE 0,411372→0,299843 uten futureY/
-    SCORE. Egen fryst SIDE-probe er faktisk kjørt. GC/MBP-1/makrodekning vurdert.
+## Neste minste steg
 
-## Ikke bevist og faglig hindring
+Kvalifiser én avgrenset fullnative kandidat: eksisterende pure-XAU-provider/
+encodere og ferskt eget issue-relativt H1-q90 SIDE-hode. Eksisterende
+`IntegratedTAMarketStateModel.forward(return_fused_tf_hidden=True)` er funnet
+som kildevei. Dette er en kandidat, ingen implementert/innrømmet modell.
+Bevar samme mål/prior/populasjon for matchet sammenligning; bevar fem-TF-state
+og fem-TF-prisbane som egne mål-/måledomener. Ny arkitektur/historie sammen
+isolerer ikke historikklengde alene. Ingen ny indikator-/terskel-/tapsvektsøking.
 
-Retningen generaliserer fortsatt svakt. GBDT FIT-AUC 0,94463 mot SCORE 0,51692
-viser stor FIT-kapasitet og svak senere generalisering. De små, avgrensede
-forsøkene avgjør ikke hva hele native modellen eller markedet kan oppnå.
+Før vitenskapelig fit: eksakt ny kontrakt/funksjonsidentitet, faktisk
+feature-/normalizer-compat, egen INITIAL, faktisk gradient-/strict-load-/kaldt
+neste-steg-bevis og målt genuine throughput/ressursbudsjett. Gamle INITIAL/
+mekanikkvekter kvalifiserer ikke nytt hode. Gjenbruk uendrede inputs/statistikker
+bare på eksakt samme tidligere FIT-populasjon. Ingen ny output-only løkke,
+automatisk ekstra epoke eller F1–F4-omkjøring. FIT-læring alene eller bedre
+retning uten kvalifisert motbevegelsesprofil oppfyller ikke målet.
 
-- Ingen urørt bekreftelse eller dokumentert netto handelsedge. Overlappende
-  targetrader er ikke uavhengige hendelser.
-- Quote-marks/MFE er ikke fills. Totalkostnader, finansiering, slippage, latens,
-  likviditet, impact, fill_probability og intrabarrekkefølge er UNKNOWN.
-- Historisk OANDA-daglig markedskalender og uavhengig sensurering er uavklart;
-  ikke imputer markedsstenging eller påstå ubetinget CDF/kalibrering.
-- Lokal konsum-/gradientmåling beviser ikke unik prognoseverdi for hvert felt.
-- AE-proben har ekstra pretraining/bottleneck; ingen lik-compute-konklusjon.
-- GC26måneders-MBP og 57 eksterne makrofelt er ikke aktive inputs. As-of/vintage,
-  roll/basis og dekning må kvalifiseres separat; ekte native D1-felt beholdes.
+## Bevis, grenser og gjenbruk
 
-Ingen teknisk jobb står fast nå. LGBM-rettelsene er gjennomført og verifisert:
-hele canonical checkpointdump + eksakt prediktiv tilstand/raw-SHA gjennom to
-public lagringsrunder; COLD003 har bitlikt neste tre fra stoppet WARM002.
-COLD beholder bare 323898912 bytes ekte aktive F32-rader via public get_data,
-uten private flagg eller rebin. SCI64 fullførte på 124,558 s/peak 9,243 GB under
-12G-cap. Hypoteser som feilet, originale feil og checkpoints er bevart.
+WSL: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Mac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+`DIRECTION_PATH_READOUT_002_RESULT.json` på Mac er SHA-verifisert kopi.
+SOURCE/FINAL har F_FULLFSYNC og uavhengig medlemsreadback. Eldre input-/target-/
+modelloutputs gjenbrukes fra12punktroten som står i policy; ingen gather trengs.
 
-## Artefakter og gjenbruk
-
-Evidensrot i WSL:
-`/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001`
-
-Separat fysisk Mac-backup:
-`/Users/andrekildalbakke/GX1_BACKUP/GX1_M5_PRICE_PATH_RESEARCH_20261202_001`
-SOURCE/FINAL har F_FULLFSYNC og uavhengig medlemsreadback. Eksakte SHA/terminal/
-receipt/manifest-bindinger står i `conditional_direction_comparison` og øvrige
-navngitte felt under `current_work.twelve_point_research`; de kopieres ikke her.
-
-Ferdige inputviews: `STUDY_F1_TCN_FEATURES_001`.
-Direkte SIDE-labels: `F1_H1_Q90_CONDITIONAL_FIRST_CAUSE_DATA_001`.
-SCI-runs: `F1_SIDE_LINEAR_LOGISTIC_SCIENTIFIC_002`,
-`F1_SIDE_TCN_SCIENTIFIC_001`, `F1_SIDE_PATCH_SCIENTIFIC_001`,
-`F1_SIDE_FROZEN_PROBE_SCIENTIFIC_001`,
-`F1_CONDITIONAL_SIDE_LIGHTGBM_SCIENTIFIC_001`.
-Gjenbruk ferdige inputs/targets/outputs/priorer og beståtte kontroller.
-Ingen ny gather/materialisering eller fullsuite trengs for ren overtakelse.
-
-Mac-operatørhelper for eksakt eksisterende SSH-rute:
-`/Users/andrekildalbakke/GX1_BACKUP/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/MAC_RESEARCH_OPERATOR.py`. `runpy.run_path(path)['remote'](bash, check=False)`
-gir stdout/stderr som bytes. Dette er operatørkode; ikke kjør gamle launch-looper.
-
-## Neste handling og grenser
-
-Aktivt mål er03.12-bestillingen om retning med liten motbevegelse.
-Klargjør og kvalifiser én ny output-only-plan med hele issueaksen, sanne
-masker, hendelsesavhengighet/ledetid og signert MFE/konservativ preMFE-MAE.
-Output-only DIRECTION_PATH_READOUT_20261203_001 er COMPLETE og konsumert;
-fysisk FINAL er verifisert. Ingen jobb er aktiv.
-Et konkret rapportgap avklares før ny modell: pooled13203 versus episode-
-delmengde9579 skiller ikke utvalgsendring fra vekting. Ny null-fit-plan skal
-rapportere samme delmengde uvektet og alle kjente rader med lik førstetreffvekt.
-Ingen fit er innrømmet; alle seks treningsflagg er false.
-Det finnes ingen ventende modellkjøring eller automatisk checkpoint-resume.
-Bruk `current_work.direction_low_adverse_work.next_action`; den avsluttede
-12punktpakkens gamle execution_scope åpner ingen ny kjøring.
-
-Ved videre edgearbeid er det konkrete observerte spørsmålet gapet mellom FIT
-og senere retning, ikke flere identiske runder. Bruk ferdige outputs og riktige
-known-/episodepopulasjoner som beslutningsgrunnlag. En ny hypotese må være
-falsifiserbar og ha stopkriterium og målt budsjett før en ny eksakt plan
-kvalifiseres/admitteres av integrator innen gjeldende stående autorisasjon.
-Ingen automatisk F1–F4-omkjøring, ekstra epoke, tapsvekt-/terskel-/modellvalg
-på senere SCORE eller relansering av konsumerte planer.
+Radvise FIT-prognoser finnes ikke for NN-kontrollene; bare aggregerte kurver.
+H1-hodets bruk over hele issueaksen/andre måledomener er beskrivende, ikke
+ubetinget retningssannsynlighet. Known SIDE, UNKNOWN/noevent, FLAT-marked og
+senere FLAT-handling er forskjellige. D1-kalender/sensurering og intrabarorden
+er uavklart. Quote-markout/MFE er ikke fills/nettoøkonomi; kostnader/latens/
+slippage/finansiering/likviditet/impact/fill_probability er fortsatt UNKNOWN.
+2022 og senere tidligere brukte år er utvikling, aldri urørt bekreftelse.
 
 TEST fra juli2026 er forseglet; juni2026 er gjenbrukt utviklings-VAL.
-Ingen M1-retningsdata, live/paper/demo, Entry/Exit, broker/ordre, spending eller
-promotion. Alle genuine familier/TF, fire native D1-felt og alle kapasitets-/
-maskinvarevakter består. Ingen fast tapsgrense/maks holdetid. DATA/RUNS ryddes
-bare via retention-eieren; ikke slett originalkvitteringer eller checkpoints.
+Ingen M1-retning, Entry/Exit, live/paper/demo, broker/ordre, spending eller
+promotion. Alle åtte familier, M5/M15/H1/H4/D1 og fire native D1-felt beholdes.
+GC/57 eksterne makrofelt er utsatt. Ingen fast tapsgrense/maks holdetid.
+Alle eksisterende vakter og én tung jobb består. DATA/RUNS ryddes bare via
+retention-eieren; originalkvitteringer og checkpoints slettes ikke.
