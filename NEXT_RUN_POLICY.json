@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T16:24:44.417570+00:00",
+  "observed_utc": "2026-12-03T16:48:58.010158+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_QUALIFIED_SCIENTIFIC_DESIGN_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_FIXED_SCIENTIFIC_SOURCE_QUALIFIED_PLAN_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify one fixed native2mean scientific falsification from existing2passnative recipe/data/frozen ownstatistics andnowgenuineINITIAL+gradient+COLDproof. Firstminimal explicitSCOREtargetview/output/scientificsource+proper/pathcomparison contract withsamecohorts/unknown/noHPO; reusewholehistories, freshfactory, existingcheckpoints. Bind1416updates onlyifexisting2passB96recipe adopted; measure/justifyruntimebound from actualtiming+wholeeval withoutguarantee. Newexactplan/physicalSOURCE/gate beforeanyfit. No furthergenericqualificationreplays or consumedSIDE270plan reuse; allgatescurrentlyclosed.",
+  "next_action": "Commit qualified native2mean scientific source, prepare one fresh exact1416updateplan with9000/8970deadlines, physicalSOURCE andpreflight; admit only that plan if all guards pass. No current scientificfit/SCORE/trade authority.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "CPUfullnative97FITforwardrows complete/FINALverified; measuredCPUcost justifies guardedGPUprobe sourcequalification.",
+    "current_activity": "Qualifying one fixed native2mean scientific source; no active model job.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7431,7 +7431,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "No technical diagnostic blocker; fullnative research function/INITIAL/gradient/cold/throughput not qualified, low-adverse directional value and generalization unproven.",
+    "current_blocker": "Scientific source/projection/report integration and exact plan are not yet qualified or admitted; market edge remains unproven.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Qualify one fixed native2mean scientific falsification from existing2passnative recipe/data/frozen ownstatistics andnowgenuineINITIAL+gradient+COLDproof. Firstminimal explicitSCOREtargetview/output/scientificsource+proper/pathcomparison contract withsamecohorts/unknown/noHPO; reusewholehistories, freshfactory, existingcheckpoints. Bind1416updates onlyifexisting2passB96recipe adopted; measure/justifyruntimebound from actualtiming+wholeeval withoutguarantee. Newexactplan/physicalSOURCE/gate beforeanyfit. No furthergenericqualificationreplays or consumedSIDE270plan reuse; allgatescurrentlyclosed.",
+    "next_action": "Commit qualified native2mean scientific source, prepare one fresh exact1416updateplan with9000/8970deadlines, physicalSOURCE andpreflight; admit only that plan if all guards pass. No current scientificfit/SCORE/trade authority.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_QUALIFIED_SCIENTIFIC_DESIGN_NEXT",
-    "observed_utc": "2026-12-03T16:24:44.417570+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_FIXED_SCIENTIFIC_SOURCE_QUALIFIED_PLAN_NEXT",
+    "observed_utc": "2026-12-03T16:48:58.010158+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_QUALIFIED_SCIENTIFIC_DESIGN_NEXT",
-      "observed_utc": "2026-12-03T16:24:44.417570+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_FIXED_SCIENTIFIC_SOURCE_QUALIFIED_PLAN_NEXT",
+      "observed_utc": "2026-12-03T16:48:58.010158+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify one fixed native2mean scientific falsification from existing2passnative recipe/data/frozen ownstatistics andnowgenuineINITIAL+gradient+COLDproof. Firstminimal explicitSCOREtargetview/output/scientificsource+proper/pathcomparison contract withsamecohorts/unknown/noHPO; reusewholehistories, freshfactory, existingcheckpoints. Bind1416updates onlyifexisting2passB96recipe adopted; measure/justifyruntimebound from actualtiming+wholeeval withoutguarantee. Newexactplan/physicalSOURCE/gate beforeanyfit. No furthergenericqualificationreplays or consumedSIDE270plan reuse; allgatescurrentlyclosed.",
+      "next_action": "Commit qualified native2mean scientific source, prepare one fresh exact1416updateplan with9000/8970deadlines, physicalSOURCE andpreflight; admit only that plan if all guards pass. No current scientificfit/SCORE/trade authority.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "DESIGN_ONE_FIXED_NATIVE_MEAN_SCIENTIFIC_FALSIFICATION",
+      "current_stage": "PREPARE_FIXED_NATIVE_MEAN_SCIENTIFIC_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -38469,7 +38469,7 @@
         "current_H1_candidate_affected": false,
         "next_minimum_if_long_horizon_claims_needed": "Separate bounded existing F1SCORE expected/actual gap timestamps in NewYorktime, counts and observedopenminutes byweekday; no calendarreclassification without dated source-matchedauthority."
       },
-      "source_qualification_scope": "Corrected SCI002 source completed with source/input/policy bookends;265 distinct focused tests qualified. No fresh fit authority.",
+      "source_qualification_scope": "402 focused worker126/pure115/guard161 PASS; unchanged ownmodel84/checkpoint4 proof reused; metadata-only canonical builder/nativeclosedancestry230sourceowners PASS. Scientificfit notadmitted.",
       "scientific_comparative_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SCIENTIFIC_LOW_ADVERSE_COMPARATIVE_REVIEW_001.json",
         "sha256": "a4a3845e24eadb2027ab820b050de5452e211342680ab79d7c4fe1a5d39d19f1"
@@ -39287,7 +39287,7 @@
           "sha256": "2e0d33d0ddfffe9eb4121788e16658355e1b2217ee8b97342341c726480d3341"
         },
         "scientific_design": {
-          "status": "DESIGN_NEXT_NOT_IMPLEMENTED_OR_ADMITTED",
+          "status": "SOURCE_QUALIFIED_EXACT_PLAN_NOT_ADMITTED",
           "hypothesis": "One fresh native2signedATR mean function can improve properFIT andlaterfixedSCORE relativecontrast forecasts andsamecohort low-adverse directionalpaths over frozen ownTRAINmeans/primarycontrasts andnativeSIDE/5controls/alwaysUPDOWN. Notproven.",
           "reuse_existing_native_recipe_without_HPO": {
             "allocator_phase_policy": {
@@ -39335,11 +39335,46 @@
             "LaterSCORE originalH1targetcoordinates/masks/ATR and frozen controls/naives samecausalvectorpreferencecohorts, nofuturemaskselection/utilitythreshold/HPO",
             "Selectboundedruntime from measurednative step/fullreadout evidence with genuineuncertainty, sameallhardwareguards andoneusephysicalSOURCE/FINAL; shortmechanicsdoesnotguaranteefullthroughput"
           ],
-          "runtime_limit_selected": false,
-          "source_qualified": false,
+          "runtime_limit_selected": true,
+          "source_qualified": true,
           "execution_authorized": false,
           "scientific_fit_admitted": false,
-          "TEST_authorized": false
+          "TEST_authorized": false,
+          "adopted_fixed_passes": 2,
+          "optimizer_updates": 1416,
+          "readout_batch_rows": 96,
+          "readout_batch_basis": "Reuse genuine ownINITIAL B96/tail19; recipe eval256 is not a new capacity experiment.",
+          "FIT_evaluation_after_updates": [
+            708,
+            1416
+          ],
+          "SCORE_evaluation_after_updates": [
+            1416
+          ],
+          "checkpoint_after_updates": [
+            256,
+            512,
+            768,
+            1024,
+            1280,
+            1416
+          ],
+          "NN_forwards": 3627,
+          "forward_rows": 347841,
+          "frozen_prediction_packet_loads": 7,
+          "outer_seconds": 9000,
+          "internal_seconds": 8970,
+          "measured_extrapolation_seconds": 4668.861108382816,
+          "budget_formula": "INITIALsetup+1414*WARM96+2*max(WARMtail,COLDtail)+(2+739/736)*INITIALtotal",
+          "budget_scope": "Measured arithmetic plus bounded allowance for unestablished steady throughput/checkpoint/report/IO overhead; not runtime guarantee. No extension or automatic relaunch."
+        },
+        "scientific_source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+          "sha256": "9d40cc9a447bab90720b7b9474105753737959d7527752190f1d158947dcd289"
+        },
+        "scientific_source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SCIENTIFIC_SOURCE_METADATA_001.json",
+          "sha256": "9e7609539bfb27b70d01f0fd3a311c5a146f7efae35ad4246a92a85ca68a87e0"
         }
       },
       "runtime_maintenance": {

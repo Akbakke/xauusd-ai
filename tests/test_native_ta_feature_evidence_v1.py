@@ -797,3 +797,205 @@ def test_paired_h1_mean_empty_future_support_stays_unknown_without_changing_fore
         assert pair['true_difference_sign_ranking_AUC'] is None
         assert 'frozen_FIT_mean_pair_reference' not in pair
     assert json.dumps(r, allow_nan=False)
+
+
+# Synthetic supplied-array SCORE evidence only; no original payload is decoded.
+def _relative_score_headers(packet):
+    return {k: {'shape': list(v.shape), 'dtype': v.dtype.str, 'sha256': e.metrics.digest(v)} for k, v in packet.items()}
+
+
+def relative_score_fixture(*, path_route=False):
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from tests.test_native_m5_conditional_direction_v1 import relative_path_data_fixture
+    fit = relative_path_data_fixture(); ft, fc = owner.project_relative_path_fit_targets(**fit)
+    stats = owner.fit_relative_path_statistics(targets=ft, target_certificate=fc, task_contract=fit['task_contract'])
+    task = fit['task_contract']; conditional = None
+    if path_route:
+        paired, conditional = paired_h1_mean_fixture()
+        source = copy.deepcopy(paired['events']); primary = copy.deepcopy(paired['predictions']); metadata = copy.deepcopy(paired['prediction_metadata'])
+        cert = {**copy.deepcopy(fit['source_certificate']), 'rows': len(source['issue_ns']),
+            'lower_ns': int(source['issue_ns'][0]), 'upper_ns': paired['event_certificate']['upper_ns']}
+    else:
+        source = copy.deepcopy(fit['source_arrays']); cert = copy.deepcopy(fit['source_certificate'])
+        shift = task['fit_cutoff_ns'] - int(source['issue_ns'][0])
+        source['issue_ns'] += shift; source['endpoint_ns'] += shift
+        cert.update(lower_ns=int(source['issue_ns'][0]), upper_ns=int(source['issue_ns'][-1] + 20 * e.TICK_NS))
+        n = len(source['issue_ns']); raw = np.zeros((n, 35), np.float64)
+        raw[:, [15, 18]] = 2.; raw[:, [16, 19]] = .25; raw[:, [17, 20]] = 1.
+        primary = {'issue_ns': source['issue_ns'].copy(), 'source_rows': source['source_rows'].copy(),
+            'regression': raw, 'regression_prediction_valid': np.ones_like(raw, bool)}
+        metadata = {'regression_names': fit['source_schema']['regression_names'], 'identity': {'fold_id': 'F1',
+            'populations': {'fit': {'upper_ns': task['fit_cutoff_ns']}}}}
+    n = len(source['issue_ns']); known = source['path_observed'][:, 2] & source['scale_known'][:, 2]
+    source['regression_available_ns'] = np.full((n, 35), -1, np.int64)
+    for j in range(15, 21): source['regression_available_ns'][:, j] = np.where(known, source['endpoint_ns'][:, 2], -1)
+    cert.update(population_role='SCORE', arrays={'path': '/synthetic/SCORE.npz', 'sha256': '4' * 64},
+        issue_ns_sha256=e.metrics.digest(source['issue_ns']), source_rows_sha256=e.metrics.digest(source['source_rows']),
+        array_headers=_relative_score_headers(source))
+    metadata['identity'].update(target_contract_sha256=fit['source_schema']['contract_sha256'])
+    metadata['identity']['populations']['score'] = {k: cert[k] for k in ('rows', 'lower_ns', 'upper_ns', 'issue_ns_sha256', 'source_rows_sha256')}
+    projection = dict(source_arrays=source, source_certificate=cert,
+        source_certificate_ref={'path': '/synthetic/SCORE_CERT.json', 'sha256': '5' * 64},
+        source_schema=fit['source_schema'], source_schema_ref=task['source_schema'], fit_task_contract=task,
+        fit_target_certificate=fc, fit_statistics=stats, max_rows=n, expected_known_rows=int(known.sum()))
+    targets, score_cert = e.project_relative_path_score_targets(**projection)
+    own = (primary['regression'][:, [15, 17]] - primary['regression'][:, [18, 20]]).astype(np.float32) if path_route else np.array(
+        [[1., -1.], [-1., 1.], [0., -1.], [1., 1.], [np.nan, np.nan]], np.float32)
+    valid = np.isfinite(own)
+    predictions = {'issue_ns': source['issue_ns'].copy(), 'source_rows': source['source_rows'].copy(),
+        'relative_path_mean_atr': own, 'relative_path_prediction_valid': valid}
+    spec = e._seal({'schema_version': owner.RELATIVE_PATH_MODEL_SCHEMA, 'model_function': 'native_relative_path_mean',
+        'task_contract_sha256': task['contract_sha256'], 'target_certificate_sha256': fc['contract_sha256'],
+        'fit_statistics_sha256': stats['contract_sha256'], 'target_names': list(owner.RELATIVE_PATH_TARGET_NAMES),
+        'target_unit': task['target_unit'], 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'fit_mean_atr_float64': [x['FIT_mean'] for x in stats['target_statistics']],
+        'fit_rms_atr_float64': [x['FIT_RMS'] for x in stats['target_statistics']]})
+    review = dict(predictions=predictions, prediction_array_headers=_relative_score_headers(predictions), model_contract=spec,
+        targets=targets, target_certificate=score_cert, fit_task_contract=task, fit_target_certificate=fc,
+        fit_statistics=stats, primary_predictions=primary, primary_prediction_metadata=metadata,
+        primary_prediction_array_headers=_relative_score_headers(primary), max_rows=n, provenance={'synthetic_mechanics_only': True})
+    return projection, review, conditional
+
+
+def test_relative_score_projection_preserves_full_axis_own_frozen_statistics_and_hand_targets(monkeypatch):
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    projection, review, _ = relative_score_fixture(); before = copy.deepcopy(projection)
+    def forbidden(*a, **kw): raise AssertionError('NO_IO_MODEL_OR_STATISTICS_FIT')
+    monkeypatch.setattr(np, 'load', forbidden); monkeypatch.setattr(owner, 'fit_relative_path_statistics', forbidden)
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', forbidden)
+    target, cert = e.project_relative_path_score_targets(**projection)
+    assert set(target) == set(owner.RELATIVE_PATH_TARGET_KEYS)
+    np.testing.assert_array_equal(target['contrast_atr'][:3], [[1., -2.], [-1., 1.], [3., 0.]])
+    assert np.isnan(target['contrast_atr'][3:]).all() and not target['contrast_mask'][3:].any()
+    assert (target['contrast_available_ns'][3:] == -1).all()
+    assert cert['population_role'] == 'SCORE' and (cert['rows'], cert['known_rows'], cert['unknown_rows']) == (5, 3, 2)
+    assert cert['fit_task_contract_sha256'] == projection['fit_task_contract']['contract_sha256']
+    assert cert['fit_statistics_sha256'] == projection['fit_statistics']['contract_sha256']
+    assert cert['target_statistics_fits'] == cert['NN_forwards'] == cert['model_constructions'] == cert['optimizer_updates'] == 0
+    for key, a in projection['source_arrays'].items(): np.testing.assert_array_equal(a, before['source_arrays'][key])
+    for key in ('fit_task_contract', 'fit_target_certificate', 'fit_statistics'): assert projection[key] == before[key]
+    assert e._sha({k: v for k, v in cert.items() if k != 'contract_sha256'}) == cert['contract_sha256']
+
+
+@pytest.mark.parametrize('bad', ['FIT', 'M1', 'TEST', 'schema_ref', 'coordinate', 'generic_value', 'generic_mask',
+    'availability', 'partial_six_mask', 'negative_raw_MAE', 'immature', 'cutoff_equal', 'off_grid', 'duplicate_source_row',
+    'raw_f32', 'header_digest', 'wrong_known_count', 'row_bound', 'FIT_overlap'])
+def test_relative_score_projection_rejects_wrong_original_identity_or_six_coordinate_semantics(bad):
+    a, _, _ = relative_score_fixture(); source, cert = a['source_arrays'], a['source_certificate']
+    if bad == 'FIT': cert['population_role'] = 'FIT'
+    if bad == 'M1': cert['M1_used'] = True
+    if bad == 'TEST': cert['TEST_rows'] = 1
+    if bad == 'schema_ref': a['source_schema_ref'] = {'path': '/other/SCHEMA.json', 'sha256': '6' * 64}
+    if bad == 'coordinate':
+        a['source_schema']['regression'][15]['index'] = [2, 1]
+        a['source_schema'] = e._seal({k: v for k, v in a['source_schema'].items() if k != 'contract_sha256'})
+    if bad == 'generic_value': source['regression'][0, 15] += 1
+    if bad == 'generic_mask': source['regression_mask'][0, 15] = False
+    if bad == 'availability': source['regression_available_ns'][0, 15] -= e.TICK_NS
+    if bad == 'partial_six_mask': source['mfe_atr'][0, 2, 0] = np.nan
+    if bad == 'negative_raw_MAE': source['pre_mfe_mae_lower_atr'][0, 2, 0] = -.1
+    if bad == 'immature': source['path_mature'][0, 2] = False
+    if bad == 'cutoff_equal': cert['upper_ns'] = int(source['endpoint_ns'][2, 2])
+    if bad == 'off_grid': source['issue_ns'][0] += 1
+    if bad == 'duplicate_source_row': source['source_rows'][1] = source['source_rows'][0]
+    if bad == 'raw_f32': source['mfe_atr'] = source['mfe_atr'].astype(np.float32)
+    if bad == 'header_digest': source['mfe_atr'][0, 2, 0] += 1
+    if bad == 'wrong_known_count': a['expected_known_rows'] = 2
+    if bad == 'row_bound': a['max_rows'] = 4
+    if bad == 'FIT_overlap': cert['lower_ns'] = a['fit_task_contract']['fit_cutoff_ns'] - e.TICK_NS
+    if bad != 'header_digest':
+        cert['array_headers'] = _relative_score_headers(source)
+        cert['issue_ns_sha256'] = e.metrics.digest(source['issue_ns']); cert['source_rows_sha256'] = e.metrics.digest(source['source_rows'])
+    with pytest.raises(ValueError): e.project_relative_path_score_targets(**a)
+
+
+def test_relative_score_proper_hand_oracle_four_causal_cohorts_and_no_second_primary_rms():
+    _, a, _ = relative_score_fixture(); strata, report = e.review_relative_path_mean_outputs(**a)
+    assert tuple(strata) == e.PAIRED_MEAN_STRATA
+    assert [np.flatnonzero(v).tolist() for v in strata.values()] == [[0], [1], [2, 3], [4]]
+    np.testing.assert_array_equal(np.sum(list(strata.values()), axis=0), np.ones(5))
+    assert report['strata']['valid_unresolved_tie_or_disagreement']['true_fullpath_UNKNOWN'] == 1
+    assert report['common_proper_known_valid'] == 3 and report['unknown_targets'] == 2
+    proper = report['proper_comparison']; own = proper['native_relative_path_mean']['targets']
+    assert own['D_MFE']['prediction_MSE'] == 3. and own['D_upperMAE']['prediction_MSE'] == pytest.approx(2 / 3)
+    assert proper['native_relative_path_mean']['equal_mean_normalized_MSE'] == pytest.approx((9 / 11 + 2 / 5) / 2)
+    assert proper['frozen_original_primary_contrast']['equal_mean_normalized_MSE'] == pytest.approx(1.)
+    assert proper['frozen_own_TRAIN_mean']['targets']['D_MFE']['prediction_MSE'] == pytest.approx(8 / 3)
+    assert proper['frozen_own_TRAIN_mean']['targets']['D_upperMAE']['prediction_MSE'] == pytest.approx(14 / 9)
+    assert own['D_upperMAE']['true_difference_zero_excluded_from_AUC'] == 1
+    assert report['chosen_direction_reference'] == {'preference_UP': 'always_UP_same_issues', 'preference_DOWN': 'always_DOWN_same_issues'}
+    assert report['primary_units'] == 'original_ATR_export_already_RMS_restored_no_second_scaling'
+    assert report['target_statistics_fits'] == report['model_fits'] == report['NN_forwards'] == 0
+    assert json.dumps(report, allow_nan=False)
+
+
+def test_relative_score_uses_identical_support_for_native_primary_and_own_mean():
+    _, a, _ = relative_score_fixture()
+    a['primary_predictions']['regression_prediction_valid'][2, 15:21] = False
+    a['primary_predictions']['regression'][2, 15:21] = np.nan
+    a['primary_prediction_array_headers'] = _relative_score_headers(a['primary_predictions'])
+    _, report = e.review_relative_path_mean_outputs(**a)
+    assert report['common_proper_known_valid'] == 2
+    for model in report['proper_comparison'].values():
+        assert all(target['count'] == 2 for target in model['targets'].values())
+
+
+def test_relative_score_all_future_targets_unknown_keeps_forecast_only_cohorts():
+    projection, a, _ = relative_score_fixture(); expected, _ = e.review_relative_path_mean_outputs(**a)
+    source = projection['source_arrays']; source['path_observed'][:, 2] = False
+    source['regression'][:, 15:21] = np.nan; source['regression_mask'][:, 15:21] = False
+    source['regression_available_ns'][:, 15:21] = -1
+    projection['source_certificate']['array_headers'] = _relative_score_headers(source); projection['expected_known_rows'] = 0
+    a['targets'], a['target_certificate'] = e.project_relative_path_score_targets(**projection)
+    actual, report = e.review_relative_path_mean_outputs(**a)
+    assert all(np.array_equal(expected[k], actual[k]) for k in expected)
+    assert report['common_proper_known_valid'] == 0 and report['unknown_targets'] == 5
+    assert all(v['equal_mean_normalized_MSE'] is None for v in report['proper_comparison'].values())
+
+
+@pytest.mark.parametrize('bad', ['own_dtype', 'own_partial_valid', 'own_valid_nonfinite', 'own_axis', 'own_digest',
+    'primary_dtype', 'primary_partial_valid', 'primary_identity', 'primary_digest', 'target_unit', 'own_rms', 'statistics_hash'])
+def test_relative_score_proper_report_rejects_wrong_identity_or_forecasts(bad):
+    _, a, _ = relative_score_fixture()
+    if bad == 'own_dtype': a['predictions']['relative_path_mean_atr'] = a['predictions']['relative_path_mean_atr'].astype(np.float64)
+    if bad == 'own_partial_valid': a['predictions']['relative_path_prediction_valid'][0, 1] = False
+    if bad == 'own_valid_nonfinite': a['predictions']['relative_path_mean_atr'][0, 0] = np.nan
+    if bad == 'own_axis': a['predictions']['source_rows'][0] += 1
+    if bad == 'own_digest': a['predictions']['relative_path_mean_atr'][0, 0] += 1
+    if bad == 'primary_dtype': a['primary_predictions']['regression'] = a['primary_predictions']['regression'].astype(np.float32)
+    if bad == 'primary_partial_valid': a['primary_predictions']['regression_prediction_valid'][0, 15] = False
+    if bad == 'primary_identity': a['primary_prediction_metadata']['identity']['target_contract_sha256'] = '7' * 64
+    if bad == 'primary_digest': a['primary_predictions']['regression'][0, 15] += 1
+    if bad == 'target_unit':
+        a['target_certificate']['target_unit'] = 'bps'
+        a['target_certificate'] = e._seal({k: v for k, v in a['target_certificate'].items() if k != 'contract_sha256'})
+    if bad == 'own_rms':
+        a['model_contract']['fit_rms_atr_float64'][0] *= 2
+        a['model_contract'] = e._seal({k: v for k, v in a['model_contract'].items() if k != 'contract_sha256'})
+    if bad == 'statistics_hash': a['fit_statistics']['target_statistics'][0]['FIT_RMS'] *= 2
+    if bad not in ('own_digest', 'primary_digest'):
+        a['prediction_array_headers'] = _relative_score_headers(a['predictions'])
+        a['primary_prediction_array_headers'] = _relative_score_headers(a['primary_predictions'])
+    with pytest.raises(ValueError): e.review_relative_path_mean_outputs(**a)
+
+
+def test_relative_score_four_cohorts_reuse_six_genuine_path_comparators_and_unknowns():
+    _, a, conditional = relative_score_fixture(path_route=True)
+    strata, report = e.review_relative_path_mean_outputs(**a)
+    name = 'native_full_direction'; packet = copy.deepcopy(conditional['predictions']['tcn'])
+    packet['conditional_side_logits'] = packet['conditional_side_logits'].astype(np.float32)
+    meta = copy.deepcopy(conditional['prediction_metadata']['tcn']); meta['array_headers'] = _relative_score_headers(packet)
+    conditional['predictions'][name] = packet; conditional['prediction_metadata'][name] = meta
+    conditional['fit_aggregates'][name] = {'synthetic_only': True}
+    conditional['model_names'] = (name, *e.CONDITIONAL_DIRECTION_CONTROLS)
+    result = e.review_conditional_direction_outputs(**conditional, causal_strata=strata,
+        causal_strata_metadata={'own_relative_mean': report}, path_summary_quantiles=[0, .5, .9, .95, .99, 1],
+        h1_path_by_causal_strata=True)
+    assert len(result['models']) == 6 and 'native_relative_path_mean' not in result['models']
+    for model in result['models'].values():
+        cohorts = model['H1_path_by_causal_strata']
+        for key, reference in report['chosen_direction_reference'].items():
+            assert cohorts[key]['issues'] == int(strata[key].sum())
+            assert cohorts[key]['path_outcomes'][reference]['atr']['path_observed'] == 2
+            assert cohorts[key]['descriptive_path_weighting'][reference]['atr']['same_known_path_cohort']['issues'] == 2
+        assert cohorts['preference_UP']['path_outcomes']['always_UP_same_issues']['atr']['path_unknown_or_scale_unavailable'] == 1

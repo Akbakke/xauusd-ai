@@ -1,6 +1,7 @@
 """Exact new CUDA probe boundaries; no model, data, GPU or hardware execution."""
 import copy
 import hashlib
+import json
 import os
 from pathlib import Path
 import shlex
@@ -342,7 +343,9 @@ def test_scientific_rejects_changed_scope_budget_or_route_before_hardware(monkey
 
 def scientific_shell(tmp_path,change):
     root=tmp_path/'scientific';root.mkdir();name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_001'
-    path=root/(name+'_PLAN.json');path.write_text('{"synthetic":true}\n');sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    path=root/(name+'_PLAN.json')
+    document = {'model_function': 'native_relative_path_mean'} if change == 'relative' else ({'model_function': 'unqualified'} if change == 'unknown_function' else {'synthetic': True})
+    path.write_text(json.dumps(document) + '\n');sha=hashlib.sha256(path.read_bytes()).hexdigest()
     if change=='old_name':path.rename(root/(NAME+'_PLAN.json'));path=root/(NAME+'_PLAN.json')
     elif change=='sha':sha='0'*64
     args=[str(REPO/'.venv/bin/python'),'-m',MODULE,'--plan-json',str(path),'--plan-sha256',sha]
@@ -432,3 +435,53 @@ def test_relative_guard_bridge_rejects_unknown_edit(monkeypatch):
     monkeypatch.setattr(Path, 'read_text', altered)
     with pytest.raises(RuntimeError, match='FULL_DIRECTION_RELATIVE_QUALIFICATION_BRIDGE_INSERTION'):
         g.full_direction_cuda_scientific_source_bridge(before)
+
+
+def relative_mean_scientific_fixture(monkeypatch, preflight=False):
+    p, bound, events, owner = scientific_fixture(monkeypatch, preflight)
+    p['model_function'] = 'native_relative_path_mean'
+    p['execution'] = g.full_direction_cuda_scientific_execution(p['model_function'])
+    p['limits'].update(NN_forwards=3627, provider_packet_gathers=3627, forward_rows=347841,
+        optimizer_updates=1416, backward_calls=1416, target_statistics_fits=0,
+        checkpoint_writes=6, checkpoint_readbacks=6, checkpoint_loads=0, model_restores=0)
+    monkeypatch.setenv('GX1_TRAINER_MAX_WALL_SECONDS', '9000')
+    monkeypatch.setenv('GX1_TRAINER_MODEL_MAX_WALL_SECONDS', '8970')
+    return p, bound, events, owner
+
+
+@pytest.mark.parametrize('preflight', [False, True])
+def test_relative_scientific_exact_scope_preserves_hardware_guards(monkeypatch, preflight):
+    p, bound, events, _ = relative_mean_scientific_fixture(monkeypatch, preflight)
+    result = g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert result['bound_metadata'] is bound
+    assert (result['forward_limit'], result['forward_row_limit'], result['optimizer_update_limit']) == (3627,347841,1416)
+    assert events[1:] == [('unchanged_cgroup_lock_owner',), ('unchanged_signed_NVML_200W_owner',)]
+    legacy = g.full_direction_cuda_scientific_execution()
+    assert {k:v for k,v in p['execution'].items() if k not in ('outer_seconds','internal_seconds')} == {
+        k:v for k,v in legacy.items() if k not in ('outer_seconds','internal_seconds')}
+    assert result['main_fit_authority_granted'] is result['full_epoch_training_authority_granted'] is False
+
+
+@pytest.mark.parametrize('change', ['old_updates','extra_forward','missing_checkpoint','target_statistics',
+    'checkpoint_restore','wrong_function','legacy_budget','longer_budget'])
+def test_relative_scientific_rejects_scope_changes_before_hardware(monkeypatch, change):
+    p, _, events, _ = relative_mean_scientific_fixture(monkeypatch)
+    if change == 'old_updates': p['limits']['optimizer_updates'] = 270
+    elif change == 'extra_forward': p['limits']['NN_forwards'] += 1
+    elif change == 'missing_checkpoint': p['limits']['checkpoint_writes'] = 5
+    elif change == 'target_statistics': p['limits']['target_statistics_fits'] = 1
+    elif change == 'checkpoint_restore': p['limits']['model_restores'] = 1
+    elif change == 'wrong_function': p['model_function'] = 'unqualified'
+    elif change == 'legacy_budget': monkeypatch.setenv('GX1_TRAINER_MODEL_MAX_WALL_SECONDS','2070')
+    else: monkeypatch.setenv('GX1_TRAINER_MAX_WALL_SECONDS','9001')
+    with pytest.raises(RuntimeError): g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert all(e[0] == 'metadata' for e in events)
+
+
+@pytest.mark.parametrize('change', ['relative', 'unknown_function'])
+def test_scientific_shell_reads_only_bound_model_function(tmp_path, change):
+    result = scientific_shell(tmp_path, change)
+    if change == 'relative':
+        assert result.returncode == 0 and result.stdout.strip() == 'cuda/9000/8970/250', result.stderr
+    else:
+        assert result.returncode == 75 and 'unqualified scientific model function' in result.stderr

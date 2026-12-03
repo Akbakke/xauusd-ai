@@ -1805,3 +1805,204 @@ def test_relative_step_digests_actual_outputs_before_backward_and_optimizer(monk
     step = x._relative_qualification_step(model, optimizer, ctx, target, active[:2], recipe, 0, 0)
     assert step['relative_path_mean_atr_sha256'] == expected['mean'] and step['relative_path_prediction_valid_sha256'] == expected['valid']
     assert step['known_counts'] == [2, 2] and all(value.grad is None for value in model.parameters())
+
+
+# Own fixed scientific route: synthetic CPU packets, no genuine model/payload.
+def test_relative_scientific_full_fixed_lifecycle_counts_six_checkpoints_and_late_score(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    from gx1.audit import native_future_state_training_v1 as train
+    initial, models, _, _ = tiny_relative_mechanics_fixture(monkeypatch, tmp_path)
+    fresh = x._relative_qualification_model
+    m, _, _, cert, stats, _, runtime, _ = fresh(initial)
+    factory = {'factory_state': x.cuda_state(m), 'outside': x._qualification_outside(m),
+        'optimizer_parameter_names': [name for name, _ in m.trainable_named_parameters()]}
+    provider = object()
+    def targets(n, count):
+        issue = np.arange(n, dtype=np.int64) * 300_000_000_000; known = np.arange(n) < count
+        values = np.column_stack((np.where(np.arange(n) % 2, -.4, .7), np.where(np.arange(n) % 3, .1, -.2))).astype(np.float64)
+        values[~known] = np.nan
+        return {'issue_ns': issue, 'source_rows': np.arange(n, dtype=np.int64) + 100, 'contrast_atr': values,
+            'contrast_mask': np.repeat(known[:, None], 2, axis=1), 'contrast_available_ns': np.where(known[:, None], (issue + 1)[:, None], -1)}
+    ft, st = targets(70579, 67901), targets(70881, 68290)
+    fc = {'rows': 70579, 'provider': provider, 'normalization': {}, 'input_binding': {}, 'feature_archive_decodes': 1}
+    sc = {'rows': 70881, 'provider': provider, 'normalization': {}, 'input_binding': {}, 'feature_archive_decodes': 0,
+        'relative_score_certificate': {'own_SCORE_view': True}}
+    def build(p):
+        model, *_ = fresh(initial)
+        return model, fc, ft, cert, stats, np.arange(67901, dtype=np.int64), runtime, 0.
+    monkeypatch.setattr(x, '_relative_qualification_model', build)
+    monkeypatch.setattr(x, '_qualification_model', lambda *a: pytest.fail('old SIDE model/12927 sampler'))
+    monkeypatch.setattr(x.data, 'packet', lambda c, take: {'features': {'seq_x': torch.tensor(np.column_stack((take % 17 + 1, take % 13 + 1)), dtype=torch.float32) / 20}})
+    monkeypatch.setattr(evidence, 'compile_technical_evidence_layout', lambda **kw: {'contract_sha256': 'd' * 64})
+    contacts = []
+    @contextmanager
+    def contact(*a): contacts.append(2); yield {'synthetic_existing_backward': {'autograd_connected': True}}
+    monkeypatch.setattr(x, 'scientific_contact', contact)
+    phases = []; monkeypatch.setattr(train, 'release_phase_allocator_cache', lambda *a, **kw: phases.append(kw['label']) or {'label': kw['label']})
+    root = tmp_path / 'SCI'; root.mkdir()
+    def durable_final():
+        cp = torch.load(root / 'FINAL1416.pt', weights_only=True)
+        receipt = json.loads((root / 'FINAL1416_RECEIPT.json').read_text())
+        assert cp['position']['logical_cursor'] == 1416 and train.checkpoint_proof(cp) == receipt['proof']
+    def score_context(plan, fit_context):
+        durable_final(); assert fit_context is fc
+        return sc, st
+    monkeypatch.setattr(x, '_relative_scientific_score_context', score_context)
+    def diagnostics(plan, context, target, prediction, meta, fit_scores, counts):
+        durable_final(); assert context is sc and target is st and counts['SCORE_rows'] == 70881
+        assert prediction['relative_path_mean_atr'].shape == (70881, 2) and set(fit_scores) == {'FIT_PASS001', 'FIT_PASS002'}
+        counts['frozen_prediction_packet_loads'] += 7
+        return {'synthetic_adapter': True}
+    monkeypatch.setattr(x, '_relative_scientific_diagnostics', diagnostics)
+    recipe = x.base.read(initial['inputs']['procedure'])['recipe']
+    p = {**initial, 'factory': factory, 'recipe': recipe, 'contact_at_update': 2,
+        'schedule': {'batch_rows': 96, 'readout_batch_rows': 96, 'batches_per_pass': 708, 'tail_rows': 29,
+            'logical_batches': 1416, 'update_flags': [True] * 1416, 'FIT_evaluation_after_updates': [708, 1416],
+            'checkpoint_after_updates': list(x.RELATIVE_SCI_CHECKPOINTS)},
+        'limits': {'model_constructions': 1, 'NN_forwards': 3627, 'provider_packet_gathers': 3627, 'forward_rows': 347841,
+            'optimizer_constructions': 1, 'optimizer_updates': 1416, 'backward_calls': 1416, 'normalization_fits': 0, 'target_statistics_fits': 0,
+            'raw_feature_materializations': 0, 'SCORE_rows': 70881, 'TEST_rows': 0, 'checkpoint_writes': 6, 'checkpoint_readbacks': 6,
+            'checkpoint_loads': 0, 'model_restores': 0, 'frozen_prediction_packet_loads': 7, 'model_fits': 1}}
+    p['metadata'].update(known_rows=67901, SCORE_known_rows=68290)
+    p['inputs'].update(factory_reference=ref('/own_initial_factory.json'), initial_score=ref('/own_initial_score.json'))
+    result = x.scientific(p, ref('/own_science_plan.json'), root)
+    assert result['counts'] == p['limits'] and result['initial_score_reused'] == p['inputs']['initial_score']
+    assert contacts == [2] and list(result['checkpoints']) == ['CURSOR256', 'CURSOR512', 'CURSOR768', 'CURSOR1024', 'CURSOR1280', 'FINAL1416']
+    assert [row['rows'] for row in result['training_timing']].count(29) == 2 and len(result['training_timing']) == 1416
+    assert result['FIT_scores']['FIT_PASS001']['known_rows'] == result['FIT_scores']['FIT_PASS002']['known_rows'] == 67901
+    assert result['SCORE_predictions']['rows'] == 70881 and not result['qualification_weights_loaded']
+    assert result['feature_archive_decodes'] == 1 and not {'fit_prior', 'FIT_active_rows'} & set(result['trajectory'])
+    assert (root / 'SCORE_CONTRAST_CERTIFICATE.json').is_file() and not (root / 'INITIAL.pt').exists()
+
+
+def test_relative_scientific_readout_global_f64_support_and_state(monkeypatch, tmp_path):
+    p, model, target, _ = relative_initial_fixture(monkeypatch, tmp_path)
+    p['schedule'] = {'readout_batch_rows': 2}; p['metadata'].update(known_rows=5)
+    counts = {'NN_forwards': 0, 'provider_packet_gathers': 0, 'forward_rows': 0, 'SCORE_rows': 0}
+    pred, report, receipt, arrays = x._relative_scientific_readout(model, {'rows': 7}, target, p, tmp_path, 'FIT_PASS001', counts)
+    assert counts == {'NN_forwards': 4, 'provider_packet_gathers': 4, 'forward_rows': 7, 'SCORE_rows': 0}
+    expected = np.broadcast_to(np.asarray(model.research_objective['initial_mean_atr_float32']), (7, 2))
+    known = target['contrast_mask'][:, 0]; raw = ((expected[known] - target['contrast_atr'][known])**2).mean(axis=0)
+    np.testing.assert_allclose(report['metrics']['raw_ATR_MSE_per_target'], raw, rtol=1e-15)
+    assert report['full_state_before'] == report['full_state_after'] and report['known_rows'] == 5 and report['unknown_rows'] == 2
+    assert arrays['relative_path_mean_atr'].dtype == np.float32 and pred['population_role'] == 'FIT'
+    original = x._relative_qualification_forward
+    def mutate(model, features):
+        with torch.no_grad(): model.nonpersistent.add_(1)
+        return original(model, features)
+    monkeypatch.setattr(x, '_relative_qualification_forward', mutate)
+    with pytest.raises(ValueError, match='RELATIVE_SCI_READOUT_NONMUTATION_SUPPORT'):
+        x._relative_scientific_readout(model, {'rows': 7}, target, p, tmp_path, 'FIT_PASS002', counts)
+    assert not (tmp_path / 'FIT_PASS002.npz').exists()
+
+
+def test_relative_scientific_builder_metadata_only_exact_counts_and_budget(monkeypatch, tmp_path):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    recipe = {'train_batch_rows': 96, 'passes': 2, 'checkpoint_every_optimizer_updates': 256, 'scheduler': None}
+    procedure = x.base.publish_json(tmp_path, 'procedure.json', {'recipe': recipe})
+    inputs = {'procedure': procedure}; facts = {'FIT_rows': 70579, 'known_rows': 67901}
+    args = {'inputs': inputs, 'parents': {}, 'architecture': {}, 'seed': 20260911}
+    documents = {'initial_result': {'setup_seconds': 15.860668467, 'elapsed_seconds': 280.47691872599535},
+        'warm_result': {'timing': [{'seconds': 2.6906845199999996}, {'seconds': 1.586888726999998}]},
+        'cold_result': {'timing': [{'seconds': 2.8992620810000034}]},
+        'reference_result': {'issue_ns_sha256': 'i' * 64, 'source_rows_sha256': 's' * 64}}
+    monkeypatch.setattr(x, '_relative_scientific_inputs', lambda acceptance: (args, inputs, facts, {}, {}, documents, {}, ()))
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None); monkeypatch.setattr(x.base, 'git', lambda *a: 'commit')
+    for name in ('planning_inputs', 'metadata', 'prepare', '_scientific_parent_proof'):
+        monkeypatch.setattr(x, name, lambda *a, **kw: pytest.fail('old SIDE setup'))
+    p = x.build_relative_scientific_plan(name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_003', source_owners={},
+        runtime={'source_commit': 'commit'}, acceptance=ref('/own_acceptance.json'))
+    assert p['model_function'] == x.RELATIVE_MODEL_FUNCTION and p['limits']['NN_forwards'] == 3627 and p['limits']['forward_rows'] == 347841
+    assert p['limits']['optimizer_updates'] == 1416 and p['limits']['frozen_prediction_packet_loads'] == 7
+    assert p['schedule']['batches_per_pass'] == 708 and p['schedule']['tail_rows'] == 29 and p['schedule']['FIT_evaluation_after_updates'] == [708, 1416]
+    assert p['schedule']['checkpoint_after_updates'] == [256, 512, 768, 1024, 1280, 1416]
+    assert p['execution']['outer_seconds'] == 9000 and p['execution']['internal_seconds'] == 8970
+    assert p['budget_basis']['measured_extrapolation_seconds'] == pytest.approx(4668.861108382816, abs=1e-5)
+    assert not torch.cuda.is_initialized()
+
+
+def test_relative_scientific_guard_declares_only_own_six_checkpoints_and_three_predictions(monkeypatch, tmp_path):
+    captured = []; monkeypatch.setattr(x.ancestry, 'payload_guard', lambda p: captured.append(p) or {'denied_attempts': 0})
+    inputs = {'feature_archive': ref(tmp_path / 'FEATURES.npz')}
+    guard = x.relative_scientific_payload_guard({'inputs': inputs, 'payload_keys': ['feature_archive'], 'output_root': str(tmp_path / 'OWN')})
+    p = captured[0]; allowed = {p['inputs'][v['input_key']]['path'] for v in p['payloads'].values()}
+    assert allowed == {inputs['feature_archive']['path']} | {str(tmp_path / 'OWN' / name) for name in x.RELATIVE_SCI_OUTPUTS}
+    assert len([path for path in allowed if path.endswith('.pt')]) == 6 and guard['model_payloads_authorized']
+    assert not any(Path(path).name in ('INITIAL.pt', 'CURSOR001.pt', 'FINAL270.pt') for path in allowed)
+
+
+def test_relative_scientific_inspect_dispatch_before_old_conditional_metadata(monkeypatch):
+    p = {'model_function': x.RELATIVE_MODEL_FUNCTION, 'output_root': '/own'}
+    monkeypatch.setattr(x.base, 'REPO', Path.cwd()); monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current')
+    monkeypatch.setattr(x.base, 'read', lambda _: p)
+    monkeypatch.setattr(x, 'inspect_relative_scientific', lambda *a, **kw: ('own_bound', a, kw))
+    result = x.inspect_scientific(Path('/own_plan.json'), 'a' * 64, admitted=False)
+    assert result == ('own_bound', (Path('/own_plan.json'), 'a' * 64), {'admitted': False})
+
+
+def test_relative_scientific_score_context_reuses_provider_and_projects_exact_original_arrays(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    target = relative_initial_targets(); provider = object()
+    fit = {'provider': provider, 'normalization': {'own': True}, 'input_binding': {'same': True}}
+    context = {'provider': provider, 'normalization': fit['normalization'], 'input_binding': fit['input_binding'],
+        'rows': 7, 'population_role': 'SCORE', 'feature_archive_decodes': 0, 'truth': {'issue_ns': target['issue_ns']}, 'source_rows': target['source_rows']}
+    inputs = {key: ref('/' + key + '.json') for key in ('fold_manifest', 'reference_event_certificate', 'reference_events_arrays',
+        'reference_primary_model_schema', 'task_contract', 'relative_fit_certificate', 'relative_fit_statistics')}
+    cert = {'array_headers': {'bound': True}}; docs = {value['path']: {} for value in inputs.values()}; docs[inputs['reference_event_certificate']['path']] = cert
+    monkeypatch.setattr(x.base, 'read', lambda binding: docs[binding['path']])
+    def load(binding, **kw):
+        assert kw == {'population': 'score', 'shared_provider': provider}; return context
+    monkeypatch.setattr(x.data, 'load_context', load)
+    events = {key: np.arange(7) for key in x.RELATIVE_SOURCE_KEYS}
+    monkeypatch.setattr(x, 'decode_npz', lambda binding, headers: events)
+    calls = []
+    def project(**kw):
+        assert set(kw['source_arrays']) == set(x.RELATIVE_SOURCE_KEYS)
+        assert kw['source_certificate_ref'] == inputs['reference_event_certificate'] and kw['source_schema_ref'] == inputs['reference_primary_model_schema']
+        assert kw['max_rows'] == 7 and kw['expected_known_rows'] == 5
+        calls.append(kw); return target, {'own_SCORE_certificate': True}
+    monkeypatch.setattr(evidence, 'project_relative_path_score_targets', project)
+    plan = {'inputs': inputs, 'metadata': {'SCORE_rows': 7, 'SCORE_known_rows': 5,
+        'SCORE_issue_ns_sha256': x.base.digest(target['issue_ns']), 'SCORE_source_rows_sha256': x.base.digest(target['source_rows'])}}
+    actual, own = x._relative_scientific_score_context(plan, fit)
+    assert actual is context and own is target and actual['relative_source_events'] is events and len(calls) == 1
+    context['source_rows'] = context['source_rows'] + 1
+    with pytest.raises(ValueError, match='RELATIVE_SCI_SCORE_CONTEXT_JOIN'):
+        x._relative_scientific_score_context(plan, fit)
+
+
+def test_relative_scientific_diagnostic_adapter_seven_frozen_packets_no_second_rms(monkeypatch, tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    primary = {'issue_ns': np.arange(3, dtype=np.int64), 'source_rows': np.arange(3, dtype=np.int64) + 10,
+        'regression': np.arange(105, dtype=np.float64).reshape(3, 35), 'regression_prediction_valid': np.ones((3, 35), bool),
+        'event_logits': np.zeros((3, 40), np.float64), 'event_prediction_valid': np.ones((3, 40), bool)}
+    path = tmp_path / 'PRIMARY.npz'; np.savez(path, **primary)
+    headers = {key: {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': x.base.digest(value)} for key, value in primary.items()}
+    docs = {'primary_result': {'SCORE_predictions': {'metadata': {'raw_ATR': True}}}}
+    ref_inputs = {'primary_result': ref('/primary_result.json')}
+    payloads = {'primary': {'input_key': 'primary_arrays', 'metadata_key': 'primary_result', 'headers_path': None},
+        'events': {'input_key': 'events_arrays'}}
+    for name in ('targets', 'episode_context', *('prediction_' + name for name in x.ancestry.ACT_MODEL_NAMES)):
+        key = name + '_metadata'; docs[key] = {'array_headers': {}}
+        ref_inputs[key] = ref('/' + key + '.json'); payloads[name] = {'input_key': name + '_arrays', 'metadata_key': key, 'headers_path': ['array_headers']}
+    reference = {'inputs': ref_inputs, 'payloads': payloads, 'primary_headers': headers}
+    inputs = {'reference_plan': ref('/reference_plan.json'), 'reference_primary_arrays': x.base.ref(path),
+        **{'reference_' + key: value for key, value in ref_inputs.items()},
+        **{'reference_' + value['input_key']: ref('/' + value['input_key'] + '.npz') for key, value in payloads.items() if key != 'primary'},
+        **{key: ref('/' + key + '.json') for key in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics')}}
+    lookup = {value['path']: docs[key] for key, value in ref_inputs.items()}; lookup['/reference_plan.json'] = reference
+    lookup.update({inputs[key]['path']: {} for key in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics')})
+    monkeypatch.setattr(x.base, 'read', lambda binding: lookup[binding['path']])
+    monkeypatch.setattr(x, 'decode_npz', lambda *a: {'frozen': True})
+    def review(**kw):
+        assert set(kw['primary_predictions']) == set(x.ancestry.PRIMARY_CONSUMED)
+        assert np.array_equal(kw['primary_predictions']['regression'], primary['regression'])
+        assert kw['primary_prediction_metadata'] == {'raw_ATR': True}
+        return {'preference_UP': np.ones(3, bool)}, {'chosen_direction_reference': {'preference_UP': 'always_UP_same_issues'}}
+    monkeypatch.setattr(evidence, 'review_relative_path_mean_outputs', review)
+    monkeypatch.setattr(x.ancestry, '_six_side_causal_report', lambda *a: ({'models': {}}, np.ones(3, bool)))
+    counts = {'frozen_prediction_packet_loads': 0}
+    result = x._relative_scientific_diagnostics({'inputs': inputs, 'metadata': {'model_contract': {}, 'SCORE_rows': 3}},
+        {'relative_source_events': {}, 'relative_score_certificate': {}}, {}, {}, {'array_headers': {}}, {}, counts)
+    assert counts['frozen_prediction_packet_loads'] == 7 and result['chosen_path_references']['preference_UP']['reference'] == 'always_UP_same_issues'

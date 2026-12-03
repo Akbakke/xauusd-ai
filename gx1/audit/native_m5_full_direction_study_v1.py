@@ -1415,6 +1415,8 @@ def inspect_scientific(path, sha256, *, admitted):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'SCI_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding); root = Path(p['output_root'])
+    if p.get('model_function') == RELATIVE_MODEL_FUNCTION:
+        return inspect_relative_scientific(path, sha256, admitted=admitted)
     need(p['schema_version'] == SCHEMA + '_plan' and p['kind'] == 'cuda_scientific'
         and p['source_commit'] == base.git('rev-parse', 'HEAD')
         and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py',
@@ -1561,7 +1563,12 @@ def scientific(plan, binding, root):
     from gx1.audit import native_future_state_training_v1 as train
     from gx1.audit import native_future_state_m5_side_mean_cold_v1 as cold
     from gx1.audit import native_ta_feature_evidence_v1 as evidence
-    model, fit_ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
+    relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION
+    if relative:
+        model, fit_ctx, target, certificate, statistics, active, runtime, setup = _relative_qualification_model(plan)
+        recipe = base.read(plan['inputs']['procedure'])['recipe']; prior = None
+    else:
+        model, fit_ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
     counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
     model.train(True); initial = cuda_state(model); outside = _qualification_outside(model)
     names = [n for n, _ in model.trainable_named_parameters()]
@@ -1570,7 +1577,7 @@ def scientific(plan, binding, root):
     optimizer = torch.optim.AdamW(model.trainable_parameters(), **recipe['optimizer']); counts['optimizer_constructions'] += 1
     need(not optimizer.state and [id(p) for g in optimizer.param_groups for p in g['params']]
         == [id(p) for p in model.trainable_parameters()], 'SCI_POSITIVE_OPTIMIZER_MEMBERSHIP')
-    trajectory = {'schema_version': SCHEMA + '_scientific_trajectory', 'model_contract': plan['metadata']['model_contract'],
+    trajectory = _relative_scientific_trajectory(plan, names, active, target, recipe) if relative else {'schema_version': SCHEMA + '_scientific_trajectory', 'model_contract': plan['metadata']['model_contract'],
         'optimizer_parameter_names': names, 'schedule': plan['schedule'], 'recipe': recipe,
         'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
         'normalization': plan['inputs']['normalization'], 'fit_prior': plan['inputs']['fit_prior'],
@@ -1585,9 +1592,11 @@ def scientific(plan, binding, root):
         j = (cursor - 1) % batches; take = active[j * batch:min((j + 1) * batch, len(active))]; began = time.monotonic()
         if cursor == plan['contact_at_update']:
             with scientific_contact(model, layout) as contact:
-                step = _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j)
+                step = (_relative_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if relative
+                        else _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j))
         else:
-            step = _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j)
+            step = (_relative_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if relative
+                    else _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j))
         counts['NN_forwards'] += 1; counts['provider_packet_gathers'] += 1; counts['forward_rows'] += len(take)
         counts['optimizer_updates'] += 1; counts['backward_calls'] += 1; steps.append(step)
         timing.append({'cursor': cursor, 'rows': len(take), 'seconds': time.monotonic() - began})
@@ -1595,29 +1604,35 @@ def scientific(plan, binding, root):
             cold.require_outside(outside, _qualification_outside(model))
             name = 'FIT_PASS' + str(cursor // batches).zfill(3)
             allocator.append(train.release_phase_allocator_cache(model, optimizer, label='TRAIN_TO_' + name))
-            pred, report, receipt, arrays = scientific_readout(model, fit_ctx, target, prior, plan, root, name, counts)
+            pred, report, receipt, arrays = (_relative_scientific_readout(model, fit_ctx, target, plan, root, name, counts) if relative
+                else scientific_readout(model, fit_ctx, target, prior, plan, root, name, counts))
             fit_scores[name] = report; scores[name] = receipt; prediction_refs[name] = pred; del arrays
             if cursor < plan['schedule']['logical_batches']:
                 allocator.append(train.release_phase_allocator_cache(model, optimizer, label=name + '_TO_TRAIN'))
         if cursor in plan['schedule']['checkpoint_after_updates']:
-            name = 'CURSOR256' if cursor == 256 else 'FINAL270'
+            name = (('FINAL' if cursor == plan['schedule']['logical_batches'] else 'CURSOR') + str(cursor)) if relative else ('CURSOR256' if cursor == 256 else 'FINAL270')
             checkpoints[name] = scientific_checkpoint(root, name, model, optimizer, trajectory, binding, cursor, steps, scores, runtime)
             counts['checkpoint_writes'] += 1; counts['checkpoint_readbacks'] += 1
-    need(counts['optimizer_updates'] == 270 and contact is not None, 'SCI_FIXED_FINAL_ONLY')
+    need(counts['optimizer_updates'] == (1416 if relative else 270) and contact is not None, 'SCI_FIXED_FINAL_ONLY')
     counts['model_fits'] += 1
     cold.require_outside(outside, _qualification_outside(model))
     allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FIT_PASS002_TO_FINAL_SCORE'))
-    score_ctx, score_target = scientific_score_context(plan, fit_ctx)
-    pred, report, receipt, arrays = scientific_readout(model, score_ctx, score_target, prior, plan, root, 'SCORE_PREDICTIONS', counts, score=True)
+    score_ctx, score_target = _relative_scientific_score_context(plan, fit_ctx) if relative else scientific_score_context(plan, fit_ctx)
+    if relative:
+        base.publish_json(root, 'SCORE_CONTRAST_CERTIFICATE.json', score_ctx['relative_score_certificate'])
+    pred, report, receipt, arrays = (_relative_scientific_readout(model, score_ctx, score_target, plan, root, 'SCORE_PREDICTIONS', counts, score=True) if relative
+        else scientific_readout(model, score_ctx, score_target, prior, plan, root, 'SCORE_PREDICTIONS', counts, score=True))
     allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FINAL_SCORE_TO_OUTPUT_DIAGNOSTICS'))
-    diagnostic = scientific_diagnostics(plan, score_target, arrays, pred, fit_scores, counts)
+    diagnostic = (_relative_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts) if relative
+        else scientific_diagnostics(plan, score_target, arrays, pred, fit_scores, counts))
     diagnostic_ref = base.publish_json(root, 'DIRECTION_PATH_DIAGNOSTICS.json', diagnostic)
     need(counts == plan['limits'], 'SCI_ACTUAL_COUNTS')
     contact_ref = base.publish_json(root, 'GENUINE_CONTACT.json', {'layout_sha256': layout['contract_sha256'], 'at_update': plan['contact_at_update'],
         'routes': contact, 'batch_issue_ns_sha256': steps[plan['contact_at_update'] - 1]['issue_ns_sha256'],
         'model_contract': model.research_objective, 'extra_forwards': 0, 'extra_backwards': 0,
         'scope': 'actual family/TF calls and existing-loss gradients; no family predictive/economic utility claim'})
-    return {'complete': True, 'metadata_identity': plan['metadata'], 'counts': counts, 'trajectory': trajectory,
+    return {'complete': True, **({'model_function': RELATIVE_MODEL_FUNCTION, 'initial_score_reused': plan['inputs']['initial_score']} if relative else {}),
+        'metadata_identity': plan['metadata'], 'counts': counts, 'trajectory': trajectory,
         'setup_seconds': setup, 'training_timing': timing, 'FIT_scores': fit_scores, 'FIT_predictions': prediction_refs,
         'allocator_phase_releases': allocator, 'frozen_prediction_packet_loads': counts['frozen_prediction_packet_loads'],
         'SCORE_predictions': pred, 'SCORE_score': receipt, 'diagnostics': diagnostic_ref, 'genuine_contact': contact_ref,
@@ -2243,6 +2258,256 @@ def _relative_unknown_gradient_witness(model, target):
         'model_state_modes_RNG_unchanged': True}
 
 
+
+# One fixed own-mean scientific route; qualified technical weights stay excluded.
+RELATIVE_SCI_CHECKPOINTS = (256, 512, 768, 1024, 1280, 1416)
+RELATIVE_SCI_OUTPUTS = ('FIT_PASS001.npz', 'FIT_PASS002.npz', 'SCORE_PREDICTIONS.npz',
+    'CURSOR256.pt', 'CURSOR512.pt', 'CURSOR768.pt', 'CURSOR1024.pt', 'CURSOR1280.pt', 'FINAL1416.pt')
+
+
+def _relative_scientific_inputs(acceptance):
+    policy = json.loads(base.POLICY.read_text()); candidate = policy['current_work'][WORK_KEY]['native_paired_contrast_candidate']
+    accepted = base.read(acceptance)
+    need(candidate['mechanics_qualification']['acceptance'] == acceptance and candidate['INITIAL_qualified'] is True
+         and accepted['status'] == 'PASS_OWN_NATIVE_RELATIVE_MEAN_INITIAL_GRADIENT_WARM_COLD_FULL10_ONLY'
+         and accepted['model_function'] == RELATIVE_MODEL_FUNCTION and accepted['scientific_fit_admitted'] is False
+         and all(accepted[k] is True for k in ('all10_exact', 'outside_exact', 'fresh_process', 'same_actual_next_prediction', 'no_INITIAL_or_old_SIDE_weight_load')),
+         'RELATIVE_SCI_ACCEPTANCE')
+    initial_plan = base.read(candidate['initial_qualification']['plan']); initial_gate = policy[initial_plan['stage']]
+    reference_gate = policy['direction_paired_mean_readout_20261203_001']
+    parents, extra = {}, {}
+    for role, node in (('initial', initial_gate), ('warm', accepted['WARM']), ('cold', accepted['COLD']), ('reference', reference_gate)):
+        refs = {k: node[k] for k in ('plan', 'claim', 'result', 'terminal')}
+        refs.update({label + '_' + k: node[label + '_backup'][k] for label in ('SOURCE', 'FINAL') for k in ('receipt', 'manifest')})
+        parents[role] = refs
+        extra.update({role + '_' + k: v for k, v in refs.items()})
+    documents = {k: base.read(v) for k, v in extra.items()}
+    parent_metadata_witness(extra, {role: {k: role + '_' + k for k in ancestry.PARENT_KEYS} for role in parents}, documents, policy)
+    previous = {role: _closed_relative_qualification_parent(parents[role], next_role) for role, next_role in (('initial', 'warm'), ('warm', 'cold'))}
+    cold_plan, cold_result = documents['cold_plan'], documents['cold_result']; warm_plan = previous['warm']['plan']
+    need(cold_plan['kind'] == 'cuda_qualification' and cold_plan['role'] == 'cold' and cold_plan['model_function'] == RELATIVE_MODEL_FUNCTION
+         and cold_result['complete'] is True and cold_result['counts'] == cold_plan['limits'] and cold_result['metadata_identity'] == cold_plan['metadata']
+         and cold_plan['source_commit'] == warm_plan['source_commit'] and cold_plan['source_owners'] == warm_plan['source_owners']
+         and all(cold_result[k] is True for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends'))
+         and all(cold_result['cold_replay'][k] is True for k in ('fresh_process', 'full10_bitexact', 'outside_bitexact'))
+         and cold_plan['inputs'][cold_plan['qualification_parent']['plan']] == parents['warm']['plan']
+         and warm_plan['inputs'][warm_plan['qualification_parent']['plan']] == parents['initial']['plan']
+         and cold_plan['inputs']['unknown_gradient_witness'] == accepted['unknown_direct_loss_gradient_witness']
+         and base.read(cold_result['checkpoints']['REPLAYED_CURSOR002']['receipt'])['proof'] == accepted['actual_replayed_cursor2_proof']
+         and accepted['actual_replayed_cursor2_proof'] == accepted['reference_cursor2_proof'], 'RELATIVE_SCI_OWN_COLD_CHAIN')
+    reference = documents['reference_plan']; ancestry.validate_plan(reference)
+    reference_inputs = dict(reference['inputs'])
+    for role, keys in reference['parents'].items():
+        gate = policy[base.read(reference_inputs[keys['plan']])['stage']]
+        reference_inputs.update({role + '_SOURCE_' + key: value for key, value in gate['SOURCE_backup'].items()})
+    reference_documents = {k: base.read(v) for k, v in reference_inputs.items() if Path(v['path']).suffix == '.json'}
+    parent_metadata_witness(reference_inputs, reference['parents'], reference_documents, policy)
+    ancestry.validate_paired_mean_metadata(reference, reference_documents)
+    args = relative_qualification_inputs(); facts = relative_qualification_metadata(args['inputs'], args['parents'], args['architecture'])
+    need(facts['model_contract']['contract_sha256'] == accepted['model_contract_sha256']
+         and base.sha(base.REPO / MODEL_PATH) == accepted['model_source_sha256']
+         and all(all(documents[role + '_plan']['inputs'].get(k) == v for k, v in args['inputs'].items())
+             and documents[role + '_plan']['metadata']['model_contract'] == facts['model_contract'] for role in ('initial', 'warm', 'cold')),
+         'RELATIVE_SCI_UNCHANGED_FUNCTION_DATA')
+    inputs = {**args['inputs'], **extra, 'qualification_acceptance': acceptance,
+              **{'reference_' + k: v for k, v in reference_inputs.items()}}
+    initial_result = documents['initial_result']; factory_ref = initial_result['factory_reference']; score_ref = initial_result['initial_score']
+    pairs = {(v['path'], v['sha256']) for role in parents for label in ('SOURCE', 'FINAL') for v in documents[role + '_' + label + '_manifest']['files']}
+    for key, value in (('factory_reference', factory_ref), ('initial_score', score_ref)):
+        _qualification_extra(inputs, key, value, pairs)
+    factory = base.read(factory_ref)
+    need(factory['model_function'] == RELATIVE_MODEL_FUNCTION and factory['model_contract'] == facts['model_contract']
+         and all(factory[k] == facts[k] for k in ('FIT_rows', 'known_rows', 'unknown_rows', 'FIT_issue_ns_sha256', 'FIT_source_rows_sha256', 'common_known_mask_sha256'))
+         and all(factory[k] == inputs[k] for k in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof'))
+         and factory['initial_score'] == score_ref and initial_result['initial_means_bit_exact'] is True, 'RELATIVE_SCI_INITIAL_FACTORY')
+    fold = base.read(inputs['fold_manifest']); source = reference_documents[reference['documents']['event_certificate']]
+    observed = documents['reference_result']['paired_mean_diagnostic']; task = base.read(inputs['task_contract'])
+    need(source['fold_id'] == 'F1' and source['population_role'] == 'SCORE' and source['rows'] == fold['score']['rows'] == 70881
+         and source['issue_ns_sha256'] == fold['score']['issue_ns_sha256'] == observed['issue_ns_sha256']
+         and source['source_rows_sha256'] == fold['score']['source_rows_sha256'] == observed['source_rows_sha256']
+         and source['upper_ns'] == fold['score']['upper_ns'] and source['lower_ns'] >= task['fit_cutoff_ns']
+         and source['target_contract_sha256'] == task['original_target_contract_sha256']
+         and inputs['reference_primary_model_schema'] == task['source_schema']
+         and observed['true_six_coordinate_known'] == 68290 and observed['true_six_coordinate_UNKNOWN'] == 2591,
+         'RELATIVE_SCI_ORIGINAL_SCORE_DOMAIN')
+    inputs.update(state_score_arrays=fold['score']['arrays'], state_score_certificate=fold['score']['certificate'])
+    payloads = (*RELATIVE_QUALIFICATION_PAYLOADS, 'state_score_arrays', *('reference_' + v['input_key'] for v in reference['payloads'].values()))
+    return args, inputs, facts, parents, factory, documents, reference, payloads
+
+
+def build_relative_scientific_plan(*, name, source_owners, runtime, acceptance):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_scientific_execution
+    need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'RELATIVE_SCI_NAME')
+    core.future_cuda_require_runtime(runtime)
+    need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'RELATIVE_SCI_RUNTIME_SOURCE')
+    with metadata_only():
+        args, inputs, facts, parents, factory, documents, reference, payloads = _relative_scientific_inputs(acceptance)
+        recipe = base.read(inputs['procedure'])['recipe']
+        need((facts['FIT_rows'], facts['known_rows'], recipe['train_batch_rows'], recipe['passes'], recipe['checkpoint_every_optimizer_updates'], recipe['scheduler'])
+             == (70579, 67901, 96, 2, 256, None), 'RELATIVE_SCI_FIXED_RECIPE')
+    initial, warm, cold = (documents[role + '_result'] for role in ('initial', 'warm', 'cold'))
+    estimate = initial['setup_seconds'] + 1414 * warm['timing'][0]['seconds'] + 2 * max(warm['timing'][1]['seconds'], cold['timing'][0]['seconds']) + (2 + 739 / 736) * initial['elapsed_seconds']
+    limits = {'model_constructions': 1, 'NN_forwards': 3627, 'provider_packet_gathers': 3627, 'forward_rows': 347841,
+        'optimizer_constructions': 1, 'optimizer_updates': 1416, 'backward_calls': 1416, 'normalization_fits': 0,
+        'target_statistics_fits': 0, 'raw_feature_materializations': 0, 'SCORE_rows': 70881, 'TEST_rows': 0,
+        'checkpoint_writes': 6, 'checkpoint_readbacks': 6, 'checkpoint_loads': 0, 'model_restores': 0,
+        'frozen_prediction_packet_loads': 7, 'model_fits': 1}
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'model_function': RELATIVE_MODEL_FUNCTION,
+        'name': name, 'stage': name.lower(), 'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners, 'inputs': inputs, 'parents': args['parents'],
+        'scientific_parents': {role: {k: role + '_' + k for k in refs} for role, refs in parents.items()},
+        'architecture': args['architecture'], 'seed': args['seed'], 'metadata': {**facts, 'runtime': runtime,
+            'SCORE_rows': 70881, 'SCORE_known_rows': 68290, 'SCORE_unknown_rows': 2591,
+            'SCORE_issue_ns_sha256': documents['reference_result']['issue_ns_sha256'],
+            'SCORE_source_rows_sha256': documents['reference_result']['source_rows_sha256']},
+        'factory': factory, 'payload_stat': {k: payload_stat(inputs[k]) for k in payloads}, 'payload_keys': list(payloads), 'recipe': recipe,
+        'schedule': {'passes': 2, 'batch_rows': 96, 'batches_per_pass': 708, 'logical_batches': 1416,
+            'update_flags': [True] * 1416, 'shuffle': False, 'drop_last': False, 'tail_rows': 29,
+            'FIT_evaluation_after_updates': [708, 1416], 'FIT_evaluation_rows': 70579, 'readout_batch_rows': 96,
+            'SCORE_evaluation_after_updates': [1416], 'checkpoint_after_updates': list(RELATIVE_SCI_CHECKPOINTS)},
+        'path_summary_quantiles': SCI_QUANTILES, 'contact_at_update': 2,
+        'budget_basis': {'acceptance': acceptance, 'formula': 'INITIALsetup+1414*WARM96+2*max(WARMtail,COLDtail)+(2+739/736)*INITIALtotal',
+            'measured_extrapolation_seconds': estimate, 'scope': 'short measured steps/readout extrapolation; steady throughput, checkpoint and report overhead unestablished; no guarantee, extension or relaunch'},
+        'execution': full_direction_cuda_scientific_execution(model_function=RELATIVE_MODEL_FUNCTION), 'max_invocations': 1, 'limits': limits,
+        'training_authorized': True, 'main_fit_authorized': False, 'full_epoch_authorized': False, 'model_or_threshold_selection_authorized': False,
+        'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def inspect_relative_scientific(path, sha256, *, admitted):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'RELATIVE_SCI_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding); root = Path(p['output_root'])
+    need(p['schema_version'] == SCHEMA + '_plan' and p['kind'] == 'cuda_scientific' and p['model_function'] == RELATIVE_MODEL_FUNCTION
+         and p['source_commit'] == base.git('rev-parse', 'HEAD')
+         and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py', 'gx1/audit/native_ta_feature_evidence_v1.py',
+              'gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh', 'scripts/gx1_guarded_trainer_exec.sh'} <= set(p['source_owners']), 'RELATIVE_SCI_SOURCE_KIND')
+    need(root.is_absolute() and root.resolve() == root and root.name == p['name']
+         and root.parent == Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') and not root.exists(), 'RELATIVE_SCI_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
+         and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'RELATIVE_SCI_FROZEN_SOURCE')
+    pref = base.ref(base.POLICY); validate_scientific_gate(base.read(pref), p, binding, admitted=admitted)
+    guard = relative_scientific_payload_guard(p)
+    rebuilt = build_relative_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'], acceptance=p['inputs']['qualification_acceptance'])
+    need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_SCI_CANONICAL_METADATA')
+    live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
+    return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
+        'preflight': not admitted, 'payload_guard': guard}
+
+
+def relative_scientific_payload_guard(plan):
+    inputs = dict(plan['inputs']); keys = list(plan['payload_keys'])
+    for index, name in enumerate(RELATIVE_SCI_OUTPUTS):
+        key = 'own_relative_science_' + str(index); inputs[key] = {'path': str(Path(plan['output_root']) / name)}; keys.append(key)
+    state = ancestry.payload_guard({'inputs': inputs, 'payloads': {k: {'input_key': k} for k in keys}})
+    state.update(model_payloads_authorized=True, unbound_model_payloads_authorized=False,
+        checkpoint_scope='only own relative SCI checkpoints; no INITIAL/warm/cold/external weights')
+    return state
+
+
+def _relative_scientific_trajectory(plan, names, active, target, recipe):
+    return {'schema_version': SCHEMA + '_relative_scientific_trajectory', 'model_function': RELATIVE_MODEL_FUNCTION,
+        'model_contract': plan['metadata']['model_contract'], 'optimizer_parameter_names': names, 'schedule': plan['schedule'], 'recipe': recipe,
+        'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
+        **{k: plan['inputs'][k] for k in ('normalization', 'task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')},
+        'known_sampler_rows_sha256': base.digest(active), 'common_known_mask_sha256': base.digest(target['contrast_mask'][:, 0]),
+        'FIT_active_issue_ns_sha256': base.digest(target['issue_ns'][active]), 'initial_factory_reference': plan['inputs']['factory_reference']}
+
+
+def _relative_scientific_score_context(plan, fit_ctx):
+    from gx1.audit.native_ta_feature_evidence_v1 import project_relative_path_score_targets
+    ctx = data.load_context(plan['inputs']['fold_manifest'], population='score', shared_provider=fit_ctx['provider'])
+    source_ref = plan['inputs']['reference_event_certificate']; source_cert = base.read(source_ref)
+    events = decode_npz(plan['inputs']['reference_events_arrays'], source_cert['array_headers'])
+    target, cert = project_relative_path_score_targets(source_arrays={k: events[k] for k in RELATIVE_SOURCE_KEYS},
+        source_certificate=source_cert, source_certificate_ref=source_ref,
+        source_schema=base.read(plan['inputs']['reference_primary_model_schema']), source_schema_ref=plan['inputs']['reference_primary_model_schema'],
+        fit_task_contract=base.read(plan['inputs']['task_contract']), fit_target_certificate=base.read(plan['inputs']['relative_fit_certificate']),
+        fit_statistics=base.read(plan['inputs']['relative_fit_statistics']), max_rows=plan['metadata']['SCORE_rows'], expected_known_rows=plan['metadata']['SCORE_known_rows'])
+    need(ctx['population_role'] == 'SCORE' and ctx['rows'] == plan['metadata']['SCORE_rows'] and ctx['feature_archive_decodes'] == 0
+         and ctx['provider'] is fit_ctx['provider'] and ctx['normalization'] == fit_ctx['normalization'] and ctx['input_binding'] == fit_ctx['input_binding']
+         and np.array_equal(target['issue_ns'], ctx['truth']['issue_ns']) and np.array_equal(target['source_rows'], ctx['source_rows'])
+         and base.digest(target['issue_ns']) == plan['metadata']['SCORE_issue_ns_sha256']
+         and base.digest(target['source_rows']) == plan['metadata']['SCORE_source_rows_sha256'], 'RELATIVE_SCI_SCORE_CONTEXT_JOIN')
+    ctx.update(relative_score_certificate=cert, relative_source_events=events)
+    return ctx, target
+
+
+def _relative_scientific_readout(model, ctx, target, plan, root, name, counts, *, score=False):
+    import torch
+    before, outside = cuda_state(model), _qualification_outside(model); n = ctx['rows']; batch = plan['schedule']['readout_batch_rows']
+    means, valid = np.empty((n, 2), np.float32), np.empty((n, 2), bool); began = time.monotonic()
+    loss_sums, raw_sums, known_counts = np.zeros(2, np.float64), np.zeros(2, np.float64), np.zeros(2, np.int64)
+    device = next(model.parameters()).device
+    try:
+        model.eval()
+        with torch.inference_mode():
+            rms = torch.tensor(model.research_objective['fit_rms_atr_float64'], dtype=torch.float64, device=device)
+            for left in range(0, n, batch):
+                take = np.arange(left, min(left + batch, n), dtype=np.int64); packet = data.packet(ctx, take)
+                output = _relative_qualification_forward(model, packet['features']); counts['provider_packet_gathers'] += 1
+                counts['NN_forwards'] += 1; counts['forward_rows'] += len(take)
+                if score: counts['SCORE_rows'] += len(take)
+                z = output['relative_path_mean_atr']; means[take] = z.cpu().numpy(); valid[take] = output['relative_path_prediction_valid'].cpu().numpy()
+                metrics = model_owner().masked_relative_path_mse(z, torch.as_tensor(target['contrast_atr'][take], device=device),
+                    torch.as_tensor(target['contrast_mask'][take], device=device), rms)
+                loss_sums += metrics['loss_sums'].cpu().numpy(); raw_sums += metrics['raw_squared_sums'].cpu().numpy(); known_counts += metrics['known_counts']
+    finally:
+        for key, module in model.named_modules(): module.training = before['modes'][key]
+    expected_known = plan['metadata']['SCORE_known_rows' if score else 'known_rows']
+    need(valid.all() and np.all(known_counts == expected_known) and cuda_state(model) == before and _qualification_outside(model) == outside,
+         'RELATIVE_SCI_READOUT_NONMUTATION_SUPPORT')
+    arrays = {'relative_path_mean_atr': means, 'relative_path_prediction_valid': valid, 'issue_ns': target['issue_ns'], 'source_rows': target['source_rows']}
+    prediction = _publish_qualification_npz(root, name + '.npz', arrays)
+    prediction.update(model_function=RELATIVE_MODEL_FUNCTION, model_contract_sha256=model.research_objective['contract_sha256'],
+        task_contract=plan['inputs']['task_contract'], fit_statistics=plan['inputs']['relative_fit_statistics'], population_role='SCORE' if score else 'FIT', rows=n)
+    report = {'rows': n, 'known_rows': int(known_counts[0]), 'unknown_rows': n - int(known_counts[0]),
+        'metrics': {'known_counts': known_counts.tolist(), 'normalized_MSE_per_target': (loss_sums / known_counts).tolist(),
+            'raw_ATR_MSE_per_target': (raw_sums / known_counts).tolist(), 'equal_mean_normalized_MSE': float(np.mean(loss_sums / known_counts))},
+        'prediction': prediction, 'full_state_before': before, 'full_state_after': cuda_state(model),
+        'issue_ns_sha256': base.digest(target['issue_ns']), 'source_rows_sha256': base.digest(target['source_rows']),
+        'common_known_mask_sha256': base.digest(target['contrast_mask'][:, 0]), 'elapsed_seconds': time.monotonic() - began,
+        'state_RNG_modes_buffers_preserved': True}
+    receipt = base.publish_json(root, name + '_SCORE.json', report)
+    return prediction, report, receipt, arrays
+
+
+def _relative_scientific_diagnostics(plan, score_ctx, target, prediction, metadata, fit_scores, counts):
+    from gx1.audit.native_ta_feature_evidence_v1 import review_relative_path_mean_outputs
+    reference = base.read(plan['inputs']['reference_plan'])
+    documents = {k: base.read(plan['inputs']['reference_' + k]) for k, value in reference['inputs'].items() if Path(value['path']).suffix == '.json'}
+    packets = {'events': score_ctx['relative_source_events']}
+    for role, descriptor in reference['payloads'].items():
+        if role == 'events': continue
+        headers = reference['primary_headers'] if role == 'primary' else ancestry.at(documents[descriptor['metadata_key']], descriptor['headers_path'])
+        binding = plan['inputs']['reference_' + descriptor['input_key']]
+        if role == 'primary':
+            need(base.ref(binding['path']) == binding, 'RELATIVE_SCI_PRIMARY_ARCHIVE_SHA')
+            with np.load(binding['path'], allow_pickle=False) as archive:
+                need(set(archive.files) == set(headers), 'RELATIVE_SCI_PRIMARY_INVENTORY')
+                packet = {key: archive[key] for key in ancestry.PRIMARY_CONSUMED}
+            for key, array in packet.items():
+                need(array.dtype.str == headers[key]['dtype'] and list(array.shape) == headers[key]['shape'] and base.digest(array) == headers[key]['sha256'], 'RELATIVE_SCI_PRIMARY_BYTES')
+        else: packet = decode_npz(binding, headers)
+        packets[role] = packet
+        if role == 'primary' or role.startswith('prediction_'): counts['frozen_prediction_packet_loads'] += 1
+    provenance = {'plan': plan['inputs']['reference_plan'], 'own_task_contract': plan['inputs']['task_contract'],
+        'own_fit_statistics': plan['inputs']['relative_fit_statistics'], 'primary_result': plan['inputs']['reference_primary_result'],
+        'units': 'original ATR exports; no second RMS multiplication', 'no_new_fit_statistics': True}
+    strata, proper = review_relative_path_mean_outputs(predictions=prediction, prediction_array_headers=metadata['array_headers'],
+        model_contract=plan['metadata']['model_contract'], targets=target, target_certificate=score_ctx['relative_score_certificate'],
+        fit_task_contract=base.read(plan['inputs']['task_contract']), fit_target_certificate=base.read(plan['inputs']['relative_fit_certificate']),
+        fit_statistics=base.read(plan['inputs']['relative_fit_statistics']), primary_predictions=packets['primary'],
+        primary_prediction_metadata=documents['primary_result']['SCORE_predictions']['metadata'], primary_prediction_array_headers=reference['primary_headers'],
+        max_rows=plan['metadata']['SCORE_rows'], provenance=provenance)
+    paths, shared = ancestry._six_side_causal_report(reference, documents, packets, strata, provenance)
+    return {'model_function': RELATIVE_MODEL_FUNCTION, 'proper_contrast_forecasts': proper, 'FIT_curves': fit_scores,
+        'same_forecast_cohort_path_references': paths, 'shared_frozen_SIDE_issued_mask_sha256': base.digest(shared),
+        'chosen_path_references': {key: {'reference': direction, 'path': ['same_forecast_cohort_path_references', 'models', 'native_full_direction',
+            'H1_path_by_causal_strata', key, 'path_outcomes', direction]} for key, direction in proper['chosen_direction_reference'].items()},
+        'SCORE_target_certificate': score_ctx['relative_score_certificate'], 'no_model_or_threshold_selected': True, 'economic_edge_proven': False}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

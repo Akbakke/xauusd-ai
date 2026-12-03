@@ -17,7 +17,7 @@ fra minutter til timer/dager, som grunnlag for senere handler. Støy/lite retnin
 er ikke målmuligheter; ingen gjettede terskler/nyttevekter eller SCORE-utvalg.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_QUALIFIED_SCIENTIFIC_DESIGN_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_FIXED_SCIENTIFIC_SOURCE_QUALIFIED_PLAN_NEXT`.
 WARM og COLD er COMPLETE/konsumert/fysiskSOURCE+FINAL/review PASS.
 Ingen jobb/plan er aktiv eller forberedt; alle6globale treningsflagg false.
 Egen gradient/warm/cold er nå faktisk kvalifisert. Vitenskapelig fit er fortsatt stengt. Data/statistikk, modellkilde og egen fullakse INITIAL er kvalifisert.
@@ -159,31 +159,35 @@ generalisering eller edge. Ulike96-/29batchloss er ikke en læringskurve.
 
 ## Neste: én ny fast vitenskapelig falsifikasjon
 
-Ingen flere generiske kvalifiseringsreplays og aldri gjenbruk av gammel SIDE270-
-scienceplan. Neste er minimal egen scientificsource/output/SCOREtargetview for
-samme2signerteATR-midler, med data/statistikk/checkpoints/history gjenbrukt.
-Egen full70579INITIAL og freshfactoryhash gjenbrukes som referanse; ingen
-kvalifiserings-/treningsvekter som scienceinitializer. Gamle hoder/Exit fryst.
+Fast design og kilde er kvalifisert; ingen science-plan/port er åpnet.
+402 fokuserte PASS:worker126/pure115/vakt161, syntaks6filer+shell/stale-added-
+paths/diffcheck PASS;230kildeeiere. Uendrede84modell/4checkpointtester gjenbrukt.
+Metadata-only canonicalbuilder/alle originale SOURCE/FINAL-foreldre PASS, ingen
+modell/payload/CLAIM. Egen modellSHA b5b7319f... uendret, gamle testprefixer og
+generisk checkpoint/restore/signert trainer bevart. Eksakte kvitteringer i
+scientific_source_qualification/scientific_source_metadata. Dette er ikke edge.
+Gjenbruk originalnative AdamW/seed20260911/lr0,0001/weightdecay0,0001/clip1,
+2pass/B96 og67901kjente FIT-rader:708batcher/pass, tail29,1416oppdateringer.
+Fersk egenfactory må matche kvalifisertINITIAL bitidentisk; INITIAL-baseline
+kan da gjenbrukes uten nye forwards. Ingen kvalifiseringsvekter som start.
+Readout B96 gjenbruker faktisk egenINITIAL, ikke ny kapasitetsprøve påB256.
+Hele70579FIT/67901kjente før og etter708/1416, deretter70881SCORE én gang.
+6checkpoints ved256/512/768/1024/1280/1416;3627forwards/347841rader totalt.
 
-Eksisterende nativeoppskrift er2pass/B96, AdamWlr1e−4/wd1e−4/betas[.9,.999]/
-eps1e−8/clip1/seed20260911/checkpoint256/schedulerNone. Egen67901sampler gir
-708batcher/pass/tail29 og1416updates ved denne2passoppskriften. Bevar normalisering
-påhele70579 og frozenegneF64kontraststatistikker. Definer én fast recipe før
-senereSCORE, ingen HPO/ekstraepoke/checkpoint-/terskelvalg. Scientific_design er
-bare forberedelsesdesign, ikke implementert/kildekvalifisert eller innrømmet.
+Egen eksplisitt SCORE-projeksjon bruker originale seksH1-ATR-koordinater,
+masker/modenhet/tilgjengelighet; ingen FIT-relabel/ny statistikkfit. Originale
+primary-regresjonsoutputs er allerede i ATR, ingen dobbel RMS-skalering.
+Properkontraster mot egneTRAIN-midler/frossenprimary; faktisk MAEupper/MFE/
+tails på identiske forecast-only UP/DOWN/unresolved/unavailable-kohorter mot
+nativeSIDE/5kontroller/alltidOPP/NED. Hele aksen/UNKNOWN beholdes. Ingen
+framtidsmaske som forecastvalg, utility/kvote/epsilon/støy- eller MAE-terskel.
 
-Før faktisk plan: eksplisitt originalSCORE-H1koordinat/mask/ATR-projeksjon med
-uten FITstatrefit, properkontrastfeil mot frosne egne FIT-midler/originalprimær,
-hele-FIT kurve ved faste grenser og senereSCORE separat. Prisbaner/MFE/MAEupper/
-tails måles påidentiske prognosebaserte firevektorkohorter mot nativeSIDE/
-5kontroller/alltidOPP/NED, fullakse/UNKNOWN bevart. Ingen framtidig observasjons-
-maske som forecastvalg, cross-task properdom, nyttevekt eller støygrense.
-
-Målt WARMstep96=2,690684520s/tail29=1,586888727s, COLDreplaytail=2,899262081s;
-INITIALheleaksen280,476919s. Korteoppdateringer er ikke steady-statefullfitmåling
-eller tidsgaranti. Runtimegrense må begrunnes/bindes før ny eksakt scientific-
-plan/physicalSOURCE/engangsport; alle maskinvarevakter bevares. Ingen ny fit,
-SCORERUN, handelsregel, realisert økonomi eller TEST-tilpasning er autorisert nå.
+Målt oppsett+1414WARM96+2makswarm/coldtail+toFIT/énSCORE-readout gir
+4668.861108s. Fast ytre9000/indre8970sekunder gir begrenset rom for umålt
+steady-throughput/checkpoint/IO/rapportering; ingen tidsgaranti/forlengelse/
+automatisk relansering. Kortsjekker beviser ikke læring. Samme maskinvarevakter.
+Neste: fokuserte kildetester, ny eksaktplan, fysiskSOURCE og engangsadmisjon.
+Ingen fit/SCORE/handelsregel/realisertøkonomi/TEST-tilpasning er autorisert nå.
 
 ## Drift: PC-omstart
 

@@ -1506,8 +1506,13 @@ configure_full_direction_cuda_scientific() {
   TRAINER_DEVICE=cuda
   TRAINER_EXECUTION_MODE=canonical
   TRAINER_OUT_BUNDLE_DIR="$output"
-  TRAINER_MAX_WALL_SECONDS=2100
-  TRAINER_MODEL_MAX_WALL_SECONDS=2070
+  local scientific_function
+  scientific_function="$("$CANONICAL_TRAINER_PYTHON" -c 'import json,sys; value=json.load(open(sys.argv[1])).get("model_function"); print("legacy" if value is None else value)' "$5")" || { echo 'FATAL: scientific plan function unreadable' >&2; exit 75; }
+  case "$scientific_function" in
+    legacy) TRAINER_MAX_WALL_SECONDS=2100; TRAINER_MODEL_MAX_WALL_SECONDS=2070 ;;
+    native_relative_path_mean) TRAINER_MAX_WALL_SECONDS=9000; TRAINER_MODEL_MAX_WALL_SECONDS=8970 ;;
+    *) echo 'FATAL: unqualified scientific model function' >&2; exit 75 ;;
+  esac
   TRAINER_GPU_INDEX=0
   TRAINER_GPU_MAX_POWER_LIMIT_W=250
   TRAINER_GPU_MAX_POWER_DRAW_W=250
@@ -5559,8 +5564,8 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON:-}" == "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON" \
       && "${GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256:-}" == "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256" \
       && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
-      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == 2100 \
-      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == 2070 ]] || {
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" ]] || {
       echo 'FATAL: nested full-direction CUDA scientific study binding differs from protected parent' >&2; exit 75;
     }
   fi

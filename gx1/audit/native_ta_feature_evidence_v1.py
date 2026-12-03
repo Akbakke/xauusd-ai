@@ -947,3 +947,200 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
             'Signed MFE and preMFE-MAE interval retained; no guessed same-bar extrema order',
             'Unresolved historical daily calendar/censoring; no unconditional calibration claim'],
         'model_fits':0,'NN_forwards':0,'optimizer_updates':0,'economic_edge_proven':False,'trading_authority':False}
+
+
+# Own mean SCORE projection and fixed-output evidence; no FIT relabel or refit.
+RELATIVE_PATH_SCORE_SCHEMA = 'gx1_native_m5_relative_path_score_v1'
+
+
+def project_relative_path_score_targets(*, source_arrays, source_certificate, source_certificate_ref,
+        source_schema, source_schema_ref, fit_task_contract, fit_target_certificate, fit_statistics,
+        max_rows, expected_known_rows):
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.audit import native_m5_price_path_readout_v1 as readout
+    task, fit_cert, stats, _ = owner._relative_path_model_data(fit_task_contract, fit_target_certificate, fit_statistics)
+    schema = owner._sealed(source_schema, 'RELATIVE_SCORE_ORIGINAL_SCHEMA_HASH')
+    cert = source_certificate
+    cert_ref, schema_ref = map(readout._ref, (source_certificate_ref, source_schema_ref))
+    arrays_ref = readout._ref(cert['arrays'])
+    _need(cert['fold_id'] == schema['fold_id'] == 'F1' and cert['population_role'] == 'SCORE'
+        and cert['M1_used'] is False and cert['TEST_rows'] == 0
+        and schema['timeframes'] == list(TIMEFRAMES) and schema['side_order'] == ['UP', 'DOWN']
+        and schema['model_input'] is False and schema['unknown_float'] == 'NaN_with_false_mask'
+        and cert['model_schema'] == schema_ref == task['source_schema']
+        and cert['target_contract_sha256'] == schema['contract_sha256'] == task['original_target_contract_sha256'],
+        'RELATIVE_SCORE_ORIGINAL_IDENTITY')
+    _need(type(cert['lower_ns']) is int and type(cert['upper_ns']) is int
+        and task['fit_cutoff_ns'] <= cert['lower_ns'] < cert['upper_ns']
+        and cert['lower_ns'] % TICK_NS == cert['upper_ns'] % TICK_NS == 0
+        and type(cert['rows']) is int and type(expected_known_rows) is int
+        and 0 <= expected_known_rows <= cert['rows'], 'RELATIVE_SCORE_POPULATION')
+    names, coordinates = schema['regression_names'], schema['regression']
+    _need(len(names) == len(set(names)) == len(coordinates) == 35 and names == [c['name'] for c in coordinates]
+        and all({'column': c['column'], **coordinates[c['column']]} == c for c in task['source_coordinates']),
+        'RELATIVE_SCORE_SOURCE_COORDINATES')
+    issue, rows = source_arrays['issue_ns'], source_arrays['source_rows']; readout._clock(issue, max_rows)
+    n = len(issue)
+    _need(n == cert['rows'] and rows.dtype == np.int64 and rows.shape == (n,)
+        and np.all(rows >= 0) and np.all(np.diff(rows) > 0)
+        and np.all(issue >= cert['lower_ns']) and np.all(issue < cert['upper_ns'])
+        and np.all(issue <= np.iinfo(np.int64).max - 12 * TICK_NS)
+        and metrics.digest(issue) == cert['issue_ns_sha256'] and metrics.digest(rows) == cert['source_rows_sha256'],
+        'RELATIVE_SCORE_AXES')
+    owner._relative_path_bound_arrays(source_arrays, cert['array_headers'], owner.RELATIVE_PATH_SOURCE_KEYS)
+    for key in ('path_observed', 'path_mature', 'scale_known'):
+        _need(source_arrays[key].dtype == np.bool_ and source_arrays[key].shape == (n, 5), 'RELATIVE_SCORE_PATH_MASK')
+    endpoint = source_arrays['endpoint_ns']
+    _need(endpoint.dtype == np.int64 and endpoint.shape == (n, 5)
+        and np.array_equal(endpoint[:, 2], issue + 12 * TICK_NS), 'RELATIVE_SCORE_ENDPOINT_CLOCK')
+    regression, mask, available = (source_arrays[k] for k in ('regression', 'regression_mask', 'regression_available_ns'))
+    _need(regression.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+        and regression.shape == mask.shape == available.shape == (n, 35), 'RELATIVE_SCORE_GENERIC_AXES')
+    direct = []
+    for c in task['source_coordinates']:
+        a = source_arrays[c['field']]
+        _need(a.dtype == np.float64 and a.shape == (n, 5, 2), 'RELATIVE_SCORE_DIRECT_AXES')
+        direct.append(a[:, 2, c['index'][1]])
+    direct = np.column_stack(direct)
+    known6 = (source_arrays['path_observed'][:, 2] & source_arrays['scale_known'][:, 2])[:, None] & np.isfinite(direct)
+    indices = [c['column'] for c in task['source_coordinates']]; known = known6[:, 0]
+    _need(np.all(known6 == known6[:, :1]) and np.array_equal(mask[:, indices], known6)
+        and np.array_equal(regression[:, indices], np.where(known6, direct, np.nan), equal_nan=True)
+        and np.array_equal(available[:, indices], np.where(known6, endpoint[:, 2, None], -1)), 'RELATIVE_SCORE_SIX_IDENTITY')
+    _need(int(known.sum()) == expected_known_rows
+        and np.all(~source_arrays['path_observed'][:, 2] | source_arrays['path_mature'][:, 2])
+        and np.all(endpoint[known, 2] < cert['upper_ns'])
+        and np.all(direct[known][:, [1, 4]] >= 0)
+        and np.all(direct[known][:, [2, 5]] >= direct[known][:, [1, 4]]), 'RELATIVE_SCORE_KNOWN_DOMAIN_MATURITY')
+    values = np.full((n, 2), np.nan, np.float64)
+    with np.errstate(over='ignore', invalid='ignore'):
+        values[known] = direct[known][:, [0, 2]] - direct[known][:, [3, 5]]
+    _need(np.isfinite(values[known]).all(), 'RELATIVE_SCORE_FINITE_CONTRAST')
+    target_mask = np.repeat(known[:, None], 2, axis=1); active = np.flatnonzero(known).astype(np.int64)
+    targets = {'issue_ns': issue.copy(), 'source_rows': rows.copy(), 'contrast_atr': values,
+        'contrast_mask': target_mask, 'contrast_available_ns': np.where(target_mask, endpoint[:, 2, None], -1)}
+    value = {'schema_version': RELATIVE_PATH_SCORE_SCHEMA + '_target_certificate', 'fold_id': 'F1', 'population_role': 'SCORE',
+        'target_names': list(owner.RELATIVE_PATH_TARGET_NAMES), 'target_unit': task['target_unit'],
+        'fit_task_contract_sha256': task['contract_sha256'], 'fit_target_certificate_sha256': fit_cert['contract_sha256'],
+        'fit_statistics_sha256': stats['contract_sha256'], 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'original_target_contract_sha256': schema['contract_sha256'], 'source_arrays': arrays_ref,
+        'source_certificate': cert_ref, 'source_schema': schema_ref, 'source_certificate_semantic_sha256': _sha(cert),
+        'source_coordinates': task['source_coordinates'], 'rows': n, 'known_rows': len(active), 'unknown_rows': n - len(active),
+        'lower_ns': cert['lower_ns'], 'upper_ns': cert['upper_ns'], 'issue_ns_sha256': metrics.digest(issue),
+        'source_rows_sha256': metrics.digest(rows), 'common_known_mask_sha256': metrics.digest(known),
+        'active_SCORE_rows_sha256': metrics.digest(active), 'array_headers': owner._relative_path_headers(targets),
+        'unknown': task['unknown'], 'target_statistics_fits': 0, 'input_normalization_refit': False,
+        'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0, 'M1_used': False, 'TEST_rows': 0}
+    return targets, _seal(value)
+
+
+def review_relative_path_mean_outputs(*, predictions, prediction_array_headers, model_contract,
+        targets, target_certificate, fit_task_contract, fit_target_certificate, fit_statistics,
+        primary_predictions, primary_prediction_metadata, primary_prediction_array_headers, max_rows, provenance):
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.audit import native_m5_price_path_readout_v1 as readout
+    task, fit_cert, stats, _ = owner._relative_path_model_data(fit_task_contract, fit_target_certificate, fit_statistics)
+    cert = owner._sealed(target_certificate, 'RELATIVE_SCORE_CERTIFICATE_HASH')
+    spec = owner._sealed(model_contract, 'RELATIVE_SCORE_MODEL_HASH')
+    _need(type(provenance) is dict and bool(provenance), 'RELATIVE_SCORE_PROVENANCE')
+    _need(cert['schema_version'] == RELATIVE_PATH_SCORE_SCHEMA + '_target_certificate'
+        and cert['population_role'] == 'SCORE' and cert['fold_id'] == 'F1'
+        and cert['fit_task_contract_sha256'] == spec['task_contract_sha256'] == task['contract_sha256']
+        and cert['fit_target_certificate_sha256'] == spec['target_certificate_sha256'] == fit_cert['contract_sha256']
+        and cert['fit_statistics_sha256'] == spec['fit_statistics_sha256'] == stats['contract_sha256']
+        and spec['schema_version'] == owner.RELATIVE_PATH_MODEL_SCHEMA and spec['model_function'] == 'native_relative_path_mean'
+        and spec['target_names'] == cert['target_names'] == list(owner.RELATIVE_PATH_TARGET_NAMES)
+        and spec['target_unit'] == cert['target_unit'] == task['target_unit']
+        and spec['fit_mean_atr_float64'] == [x['FIT_mean'] for x in stats['target_statistics']]
+        and spec['fit_rms_atr_float64'] == [x['FIT_RMS'] for x in stats['target_statistics']]
+        and cert['source_schema'] == task['source_schema']
+        and cert['original_target_contract_sha256'] == task['original_target_contract_sha256']
+        and spec['fit_cutoff_ns'] == cert['fit_cutoff_ns'] == task['fit_cutoff_ns'] <= cert['lower_ns'], 'RELATIVE_SCORE_OWN_BINDING')
+    keys = ('issue_ns', 'source_rows', 'relative_path_mean_atr', 'relative_path_prediction_valid')
+    _need(set(predictions) == set(keys) and set(targets) == set(owner.RELATIVE_PATH_TARGET_KEYS), 'RELATIVE_SCORE_PACKET_KEYS')
+    _direction_bound_arrays(predictions, prediction_array_headers, keys)
+    owner._relative_path_bound_arrays(targets, cert['array_headers'], owner.RELATIVE_PATH_TARGET_KEYS)
+    issue, rows = targets['issue_ns'], targets['source_rows']; readout._clock(issue, max_rows); n = len(issue)
+    y, known2, available = (targets[k] for k in ('contrast_atr', 'contrast_mask', 'contrast_available_ns'))
+    _need(n == cert['rows'] and rows.dtype == np.int64 and rows.shape == (n,) and np.all(rows >= 0)
+        and np.all(np.diff(rows) > 0) and np.all(issue >= cert['lower_ns']) and np.all(issue < cert['upper_ns'])
+        and metrics.digest(issue) == cert['issue_ns_sha256'] and metrics.digest(rows) == cert['source_rows_sha256']
+        and y.dtype == np.float64 and known2.dtype == np.bool_ and available.dtype == np.int64
+        and y.shape == known2.shape == available.shape == (n, 2) and np.all(known2 == known2[:, :1])
+        and np.isfinite(y[known2]).all() and np.isnan(y[~known2]).all()
+        and np.array_equal(available, np.where(known2, issue[:, None] + 12 * TICK_NS, -1))
+        and np.all(available[known2] < cert['upper_ns']), 'RELATIVE_SCORE_TARGET_AXES')
+    known = known2[:, 0]; active = np.flatnonzero(known).astype(np.int64)
+    _need(len(active) == cert['known_rows'] and n - len(active) == cert['unknown_rows']
+        and metrics.digest(known) == cert['common_known_mask_sha256']
+        and metrics.digest(active) == cert['active_SCORE_rows_sha256'], 'RELATIVE_SCORE_TARGET_SUPPORT')
+    own, own_valid = predictions['relative_path_mean_atr'], predictions['relative_path_prediction_valid']
+    _need(np.array_equal(predictions['issue_ns'], issue) and np.array_equal(predictions['source_rows'], rows)
+        and own.dtype == np.float32 and own_valid.dtype == np.bool_ and own.shape == own_valid.shape == (n, 2)
+        and np.all(own_valid == own_valid[:, :1]) and np.isfinite(own[own_valid]).all()
+        and np.isnan(own[~own_valid]).all(), 'RELATIVE_SCORE_OWN_FORECAST_AXES')
+    pk = ('issue_ns', 'source_rows', 'regression', 'regression_prediction_valid')
+    _need(set(primary_predictions) == set(pk), 'RELATIVE_SCORE_PRIMARY_KEYS')
+    _direction_bound_arrays(primary_predictions, primary_prediction_array_headers, pk)
+    meta = primary_prediction_metadata; identity = meta['identity']; pop = identity['populations']['score']
+    indices = [meta['regression_names'].index(name) for name in H1_PAIRED_MEAN_NAMES]
+    _need(indices == list(range(15, 21)) and len(meta['regression_names']) == len(set(meta['regression_names'])) == 35
+        and identity['fold_id'] == 'F1' and identity['target_contract_sha256'] == cert['original_target_contract_sha256']
+        and all(pop[k] == cert[k] for k in ('rows', 'lower_ns', 'upper_ns', 'issue_ns_sha256', 'source_rows_sha256'))
+        and identity['populations']['fit']['upper_ns'] <= int(issue.min())
+        and np.array_equal(primary_predictions['issue_ns'], issue) and np.array_equal(primary_predictions['source_rows'], rows),
+        'RELATIVE_SCORE_PRIMARY_IDENTITY')
+    raw, pv = primary_predictions['regression'], primary_predictions['regression_prediction_valid']
+    _need(raw.dtype == np.float64 and pv.dtype == np.bool_ and raw.shape == pv.shape == (n, 35)
+        and np.all(pv[:, indices] == pv[:, indices[:1]]) and np.isfinite(raw[:, indices][pv[:, indices]]).all(),
+        'RELATIVE_SCORE_PRIMARY_ORIGINAL_ATR')
+    own_available, primary_available = own_valid[:, 0], pv[:, indices[0]]
+    primary = np.full((n, 2), np.nan, np.float64)
+    with np.errstate(over='ignore', invalid='ignore'):
+        primary[primary_available] = raw[primary_available][:, [15, 17]] - raw[primary_available][:, [18, 20]]
+    _need(np.isfinite(primary[primary_available]).all(), 'RELATIVE_SCORE_PRIMARY_FINITE_CONTRAST')
+    up = own_available & (own[:, 0] > 0) & (own[:, 1] < 0)
+    down = own_available & (own[:, 0] < 0) & (own[:, 1] > 0)
+    unresolved = own_available & ~(up | down)
+    strata = dict(zip(PAIRED_MEAN_STRATA, (up, down, unresolved, ~own_available)))
+    take = known & own_available & primary_available
+    frozen = np.broadcast_to(np.asarray(spec['fit_mean_atr_float64'], np.float64), (n, 2))
+    reports = {}
+    for name, forecast in [('native_relative_path_mean', own.astype(np.float64)),
+                           ('frozen_own_TRAIN_mean', frozen), ('frozen_original_primary_contrast', primary)]:
+        per_target = {}
+        for j, target_name in enumerate(spec['target_names']):
+            predicted, truth = forecast[take, j], y[take, j]; nonzero = truth != 0
+            error = _paired_mean_error(predicted, truth)
+            per_target[target_name] = {**error,
+                'normalized_prediction_MSE': None if error['prediction_MSE'] is None else error['prediction_MSE'] / spec['fit_rms_atr_float64'][j] ** 2,
+                'Pearson_correlation': _paired_mean_correlation(predicted, truth),
+                'true_difference_sign_ranking_AUC': metrics.exact_auc(predicted[nonzero], truth[nonzero] > 0),
+                'true_difference_zero_excluded_from_AUC': int((~nonzero).sum())}
+        reports[name] = {'targets': per_target, 'equal_mean_normalized_MSE':
+            float(np.mean([x['normalized_prediction_MSE'] for x in per_target.values()])) if take.any() else None}
+    result = {'schema_version': RELATIVE_PATH_SCORE_SCHEMA + '_fixed_output_evidence',
+        'scope': 'F1 exposed SCORE development; fixed forecasts and same-cohort proper errors, no model or threshold selection',
+        'model_contract_sha256': spec['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
+        'fit_task_contract_sha256': task['contract_sha256'], 'fit_statistics_sha256': stats['contract_sha256'],
+        'target_names': spec['target_names'], 'target_unit': spec['target_unit'], 'full_issue_count': n,
+        'known_targets': len(active), 'unknown_targets': n - len(active), 'own_available': int(own_available.sum()),
+        'own_unavailable': int((~own_available).sum()), 'primary_available': int(primary_available.sum()),
+        'common_proper_known_valid': int(take.sum()), 'common_proper_mask_sha256': metrics.digest(take),
+        'proper_comparison': reports, 'own_TRAIN_mean_atr': spec['fit_mean_atr_float64'],
+        'own_TRAIN_RMS_atr': spec['fit_rms_atr_float64'], 'primary_units': 'original_ATR_export_already_RMS_restored_no_second_scaling',
+        'strata': {k: {'issues': int(v.sum()), 'true_fullpath_known': int((v & known).sum()),
+            'true_fullpath_UNKNOWN': int((v & ~known).sum()), 'mask_sha256': metrics.digest(v)} for k, v in strata.items()},
+        'chosen_direction_reference': {'preference_UP': 'always_UP_same_issues', 'preference_DOWN': 'always_DOWN_same_issues'},
+        'preference_rule': 'UP iff own D_MFE>0 and D_upperMAE<0; DOWN iff both reversed; ties/disagreement unresolved; invalid unavailable',
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+        'prediction_array_headers': {k: prediction_array_headers[k] for k in keys},
+        'primary_prediction_array_headers': {k: primary_prediction_array_headers[k] for k in pk},
+        'primary_identity_sha256': _sha(identity), 'provenance': provenance,
+        'limits': ['All three proper forecasts use identical known-valid support; no SCORE statistics fitted',
+            'Feed these four exclusive forecast-only masks to the existing genuine six-model H1 path-strata readout',
+            'Chosen UP/DOWN paths use existing always-direction references on identical cohorts; unresolved/unavailable retained',
+            'No pooled tail quantile or group-weight recombination; no independence, capture, trading or edge claim'],
+        'target_statistics_fits': 0, 'model_fits': 0, 'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0,
+        'economic_edge_proven': False, 'trading_authority': False}
+    return strata, _seal(result)
