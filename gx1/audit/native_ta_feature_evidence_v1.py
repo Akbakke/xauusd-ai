@@ -428,26 +428,69 @@ def _direction_bound_arrays(packet, headers, names):
             'CONDITIONAL_ARRAY:' + name)
 
 
-def _direction_summary(values):
-    return {'count': len(values), 'mean': float(values.mean()) if len(values) else None,
+def _direction_summary(values, quantiles=None):
+    out = {'count': len(values), 'mean': float(values.mean()) if len(values) else None,
         'min': float(values.min()) if len(values) else None,
         'max': float(values.max()) if len(values) else None,
         'negative_count': int((values < 0).sum()), 'zero_count': int((values == 0).sum()),
         'positive_count': int((values > 0).sum())}
+    if quantiles is not None:
+        values_at = np.quantile(values, quantiles, method='linear') if len(values) else [None] * len(quantiles)
+        out['quantiles'] = [{'probability': float(p), 'value': float(v) if v is not None else None}
+                            for p,v in zip(quantiles, values_at)]
+    return out
+
+
+def _direction_weighted_summary(values, weights, quantiles):
+    """Descriptive inverse F64 weighted ECDF; no interpolation or epsilon."""
+    _need(values.shape == weights.shape and np.isfinite(values).all()
+        and np.isfinite(weights).all() and np.all(weights > 0), 'CONDITIONAL_PATH_WEIGHTS')
+    out = _direction_summary(values)
+    if len(values):
+        order = np.argsort(values, kind='stable'); ordered = values[order]
+        cumulative = np.cumsum(weights[order], dtype=np.float64)
+        indices = np.searchsorted(cumulative, np.asarray(quantiles) * cumulative[-1], side='left')
+        values_at = ordered[indices]
+        out['mean'] = float(np.dot(weights,values) / weights.sum())
+    else:
+        values_at = [None] * len(quantiles)
+    out['quantiles'] = [{'probability': float(p), 'value': float(v) if v is not None else None}
+                        for p,v in zip(quantiles,values_at)]
+    return out
+
+
+def _direction_prediction_metadata(name, outer):
+    # Preserve the existing GBDT publication schema; other named functions use
+    # the ordinary direct-output schema, without manufacturing legacy aliases.
+    meta = outer['metadata'] if name == 'lightgbm_side' else outer
+    return meta, meta['FIT_CLASS_PRIOR'] if name == 'lightgbm_side' else meta['fit_class_prior']
 
 
 def review_conditional_direction_outputs(*, targets, target_certificate, task_contract, fit_prior,
         predictions, prediction_metadata, fit_aggregates, events, event_certificate, episode_context,
-        max_rows, max_legs, causal_strata=None, causal_strata_metadata=None):
+        max_rows, max_legs, causal_strata=None, causal_strata_metadata=None,
+        model_names=CONDITIONAL_DIRECTION_CONTROLS, path_summary_quantiles=None):
     """Supplied, bound SCORE packets only; no IO, model inference, fit or selection.
 
-    Five direct H1/q90 controls retain the entire issue axis. First-cause scoring
+    Named direct H1/q90 functions retain the entire issue axis. First-cause scoring
     stays conditional on the original known-side mask. All-five-TF path readouts
     use each model's issued non-tie sign on ALL valid issues, never the known-side
     event cohort. A close-leg association does not turn own-hit P into episode P.
     Caller authenticates immutable file bytes, parent ancestry and optional causal
     strata; this function verifies consumed arrays against their bound headers.
+    Optional path quantiles are descriptive; H1 group weights never choose an
+    issue or invent an episode entry. Defaults preserve the original output.
     """
+    _need(type(model_names) in (list,tuple) and len(model_names) > 0
+        and all(type(name) is str and name for name in model_names)
+        and len(set(model_names)) == len(model_names), 'CONDITIONAL_MODEL_NAMES')
+    _need(set(predictions) == set(prediction_metadata) == set(fit_aggregates) == set(model_names),
+        'CONDITIONAL_DECLARED_MODELS')
+    _need(path_summary_quantiles is None or type(path_summary_quantiles) in (list,tuple)
+        and len(path_summary_quantiles) > 0
+        and all(type(p) in (int,float) and np.isfinite(p) and 0 <= p <= 1 for p in path_summary_quantiles)
+        and all(a < b for a,b in zip(path_summary_quantiles,path_summary_quantiles[1:])),
+        'CONDITIONAL_PATH_SUMMARY_QUANTILES')
     from gx1.audit import native_m5_price_path_episode_v1 as episode
     from gx1.audit import native_m5_price_path_readout_v1 as readout
     import pandas as pd
@@ -466,7 +509,8 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
         and 0 < fit_prior['positive_probability'] < 1, 'CONDITIONAL_FROZEN_PRIOR')
     for key in ('task_contract', 'model_schema'):
         _need(target_certificate[key] == fit_prior[key], 'CONDITIONAL_PRIOR_BINDING:' + key)
-    _need(target_certificate['fit_class_prior'] == prediction_metadata['tcn']['fit_class_prior']
+    _, first_prior_ref = _direction_prediction_metadata(model_names[0], prediction_metadata[model_names[0]])
+    _need(target_certificate['fit_class_prior'] == first_prior_ref
         and target_certificate['population_role'] == event_certificate['population_role'] == 'SCORE'
         and target_certificate['fold_id'] == event_certificate['fold_id'] == 'F1'
         and target_certificate['source_event_arrays'] == event_certificate['arrays']
@@ -539,8 +583,6 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
         and v.shape == (n,) and v.dtype == np.bool_ for k,v in causal_strata.items()), 'CONDITIONAL_CAUSAL_STRATA')
     _need(not causal_strata or type(causal_strata_metadata) is dict and bool(causal_strata_metadata),
         'CONDITIONAL_CAUSAL_STRATA_PROVENANCE')
-    _need(set(predictions) == set(prediction_metadata) == set(fit_aggregates) == set(CONDITIONAL_DIRECTION_CONTROLS),
-        'CONDITIONAL_ALL_FIVE_CONTROLS')
     dt = issue.astype('datetime64[ns]'); months = dt.astype('datetime64[M]')
     days = dt.astype('datetime64[D]').astype(np.int64); weeks = (days + 3) // 7
     sessions = np.asarray(get_session_id_vectorized(pd.to_datetime(issue,utc=True)),np.int64)
@@ -583,20 +625,31 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
             out['associated_same_issue_unweighted']={'issues':0,'episodes':0,'model_minus_prior_NLL':None,'model_minus_prior_Brier':None}
             out['equal_associated_episode']={'issues':0,'episodes':0,'model_minus_prior_NLL':None,'model_minus_prior_Brier':None}
         return out
+    def path_weighting(selected, vals, group_ids):
+        count = int(selected.sum())
+        uniform = np.ones(count,np.float64)
+        equal_group = weights_by_group(group_ids[selected])
+        return {'issues': count, 'unique_first_hit_rows': len(np.unique(hit_rows[selected])),
+            'associated_episodes': len(np.unique(assigned[selected & (assigned>=0)])),
+            'unweighted': {k:_direction_weighted_summary(a[selected],uniform,path_summary_quantiles)
+                           for k,a in vals.items()},
+            'equal_group': {k:_direction_weighted_summary(a[selected],equal_group,path_summary_quantiles)
+                            for k,a in vals.items()}}
     reports={}
-    for name in CONDITIONAL_DIRECTION_CONTROLS:
-        packet=predictions[name]; outer=prediction_metadata[name]
-        meta=outer['metadata'] if name=='lightgbm_side' else outer
-        prior_ref=meta['FIT_CLASS_PRIOR'] if name=='lightgbm_side' else meta['fit_class_prior']
+    for name in model_names:
+        packet=predictions[name]
+        meta,prior_ref=_direction_prediction_metadata(name,prediction_metadata[name])
         _need(meta['task_contract']==target_certificate['task_contract']
             and prior_ref==target_certificate['fit_class_prior'] and meta['model_schema']==target_certificate['model_schema'],
             'CONDITIONAL_MODEL_TASK:'+name)
         _direction_bound_arrays(packet,meta['array_headers'],('issue_ns','source_rows','conditional_side_logits','conditional_side_prediction_valid'))
         z,valid=packet['conditional_side_logits'],packet['conditional_side_prediction_valid']
         _need(np.array_equal(packet['issue_ns'],issue) and np.array_equal(packet['source_rows'],source_rows)
-            and z.shape==valid.shape==shape and z.dtype==np.float64 and valid.dtype==np.bool_
+            and z.shape==valid.shape==shape and z.dtype in (np.dtype('float32'),np.dtype('float64')) and valid.dtype==np.bool_
             and np.isfinite(z[valid]).all(), 'CONDITIONAL_MODEL_AXIS:'+name)
-        z,valid=z[:,0],valid[:,0]; all_rows=np.ones(n,bool); sign_known=valid&(z!=0)
+        # Authenticate the original dtype and bytes above, then accumulate proper
+        # scores in F64. This does not recast the supplied model artifact.
+        z,valid=z[:,0].astype(np.float64,copy=False),valid[:,0]; all_rows=np.ones(n,bool); sign_known=valid&(z!=0)
         output={'pooled':score(z,valid,all_rows),
             'per_UTC_month':{str(m):score(z,valid,months==m) for m in np.unique(months)},
             'per_UTC_week_start':{str(np.datetime64(int(w*7-3),'D')):score(z,valid,weeks==w) for w in np.unique(weeks)},
@@ -614,6 +667,12 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
         output['leave_one_UTC_week_out_NLL_delta']={'min':min(wb) if wb else None,'max':max(wb) if wb else None,
             'weeks':len(wb),'scope':'deterministic deletion sensitivity; no CI, independence or significance claim'}
         output['all_issue_path_outcomes']={}
+        if path_summary_quantiles is not None:
+            output['H1_descriptive_path_weighting']={
+                'scope':'hindsight known-first-cause full-path cohorts only; no causal filter, best-issue selection, entry or capture claim',
+                'quantile_convention':'inverse F64 weighted ECDF; lowest observed value at cumulative weight >= probability; q0 min/q1 max; no interpolation/epsilon',
+                'pooled_path_quantile_convention':'linear sample quantiles on the separate full valid non-tie issue cohort',
+                'references':{}}
         for j,tf in enumerate(TIMEFRAMES):
             endpoint=events['endpoint_ns'][:,j]
             path=events['path_observed'][:,j]; terminal=events['terminal_observed'][:,j]
@@ -638,13 +697,26 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
                     _need(np.isfinite(signed[termknown]).all(),'CONDITIONAL_TERMINAL_DOMAIN')
                     sideout[unit]={'issued_non_tie_issues':int(sign_known.sum()),'path_observed':int(observed.sum()),
                         'path_unknown_or_scale_unavailable':int((sign_known&~observed).sum()),
-                        **{k:_direction_summary(a[observed]) for k,a in vals.items()},
+                        **{k:_direction_summary(a[observed],quantiles=path_summary_quantiles) for k,a in vals.items()},
                         'terminal_observed':int(termknown.sum()),'signed_terminal':_direction_summary(signed[termknown]),
                         'per_UTC_month':{str(m):{'path_observed':int((observed&(months==m)).sum()),
                             **{k+'_mean':float(a[observed&(months==m)].mean()) if (observed&(months==m)).any() else None for k,a in vals.items()},
                             'terminal_observed':int((termknown&(months==m)).sum()),
                             'signed_terminal_mean':float(signed[termknown&(months==m)].mean()) if (termknown&(months==m)).any() else None}
                             for m in np.unique(months)}}
+                    if path_summary_quantiles is not None and tf=='H1':
+                        selected=known&observed; attached=selected&(assigned>=0)
+                        reference=output['H1_descriptive_path_weighting']['references'].setdefault(label,{})
+                        reference[unit]={
+                            'valid_non_tie_issues':int(sign_known.sum()),
+                            'known_first_cause_issues':int((known&sign_known).sum()),
+                            'unknown_side_or_no_event_issues':int((~known&sign_known).sum()),
+                            'known_side_path_unknown_or_scale_unavailable':int((known&sign_known&~observed).sum()),
+                            'known_path_unassociated_issues':int((selected&(assigned<0)).sum()),
+                            'same_known_path_cohort':path_weighting(selected,vals,hit_rows),
+                            'same_associated_path_cohort':path_weighting(attached,vals,assigned),
+                            'equal_group_owners':{'same_known_path_cohort':'first native hit row',
+                                                  'same_associated_path_cohort':'associated complete H1 episode'}}
                 tfout[label]=sideout
             output['all_issue_path_outcomes'][tf]=tfout
         perleg=[]

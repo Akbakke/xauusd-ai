@@ -128,12 +128,12 @@ def test_failed_metadata_or_power_stays_closed(monkeypatch):
 
 def test_reversible_bridge_retains_old_three_files_and_signed_telemetry_wrapper():
     names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
-    before={n:hashlib.sha256(subprocess.check_output(['git','show',g._FULL_DIRECTION_CUDA_QUALIFICATION_BEFORE+':'+n],cwd=REPO)).hexdigest()for n in names}
-    proof=g.full_direction_cuda_qualification_source_bridge(before)
+    before={n:hashlib.sha256(subprocess.check_output(['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=REPO)).hexdigest()for n in names}
+    proof=g.full_direction_cuda_scientific_source_bridge(before)
     assert proof['old_routes_preserved']is proof['telemetry_wrapper_unchanged']is True
     assert proof['source_after_sha256'][names[2]]==before[names[2]]
     bad=dict(before);bad[names[0]]='0'*64
-    with pytest.raises(RuntimeError):g.full_direction_cuda_qualification_source_bridge(bad)
+    with pytest.raises(RuntimeError):g.full_direction_cuda_scientific_source_bridge(bad)
 
 
 def shell_probe(tmp_path,change='success'):
@@ -278,5 +278,100 @@ def test_qualification_dispatch_keeps_both_existing_probe_routes_unhijacked(plan
     fragment=g._FULL_DIRECTION_CUDA_QUALIFICATION_SHELL_INSERTIONS[2][1]
     code='configure_full_direction_cuda_qualification(){ exit 99; }\ndispatch(){\n'+fragment+"echo OLD_ROUTE_PASSTHROUGH\n}\n"
     code+='dispatch python -m '+MODULE+' --plan-json '+shlex.quote(plan)+' --plan-sha256 '+SHA
+    r=subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
+    assert r.returncode==0 and r.stdout.strip()=='OLD_ROUTE_PASSTHROUGH'
+
+
+
+def scientific_fixture(monkeypatch,preflight=False):
+    p,bound,events,owner=guarded_fixture(monkeypatch,preflight)
+    name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_001'
+    path=g._FULL_DIRECTION_CUDA_PROBE_ROOT/(name+'_PLAN.json')
+    p.update(kind='cuda_scientific',name=name,stage=name.lower(),output_root=str(g._FULL_DIRECTION_CUDA_PROBE_ROOT/name),
+        training_authorized=True,execution=g.full_direction_cuda_scientific_execution())
+    p['limits'].update(NN_forwards=2481,provider_packet_gathers=2481,forward_rows=237893,
+        optimizer_constructions=1,optimizer_updates=270,backward_calls=270,SCORE_rows=70881)
+    bound.update(plan={'path':str(path),'sha256':SHA},output_root=p['output_root']);owner.inspect_scientific=owner.inspect_cuda
+    sys.argv[2]=str(path)
+    for key in list(os.environ):
+        if key.startswith(PREFIX):monkeypatch.delenv(key)
+    prefix=g._FULL_DIRECTION_CUDA_SCIENTIFIC_PREFIX
+    for key,value in {prefix:'true',prefix+'_PLAN_JSON':str(path),prefix+'_PLAN_SHA256':SHA,
+        'GX1_TRAINER_MAX_WALL_SECONDS':'2100','GX1_TRAINER_MODEL_MAX_WALL_SECONDS':'2070'}.items():monkeypatch.setenv(key,value)
+    return p,bound,events,owner
+
+
+@pytest.mark.parametrize('preflight',[False,True])
+def test_scientific_exact_counter_schedule_budget_and_metadata_first(monkeypatch,preflight):
+    p,bound,events,_=scientific_fixture(monkeypatch,preflight)
+    r=g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert r['bound_metadata']is bound and events[0]==('metadata',bound['plan']['path'],SHA,not preflight)
+    assert events[1:]==[('unchanged_cgroup_lock_owner',),('unchanged_signed_NVML_200W_owner',)]
+    assert r['forward_limit']==270+2*736+739==2481
+    assert r['forward_row_limit']==2*12927+2*70579+70881==237893
+    assert r['optimizer_update_limit']==270
+    assert r['training_authority_granted']is r['optimizer_authority_granted']is r['scientific_fit_authority_granted']is (not preflight)
+    assert r['main_fit_authority_granted']is r['full_epoch_training_authority_granted']is False
+    ex=g.full_direction_cuda_scientific_execution();old=g.full_direction_cuda_probe_execution()
+    assert (ex['outer_seconds'],ex['internal_seconds'])==(2100,2070)
+    assert {k:v for k,v in ex.items()if k not in('outer_seconds','internal_seconds')}=={k:v for k,v in old.items()if k not in('outer_seconds','internal_seconds')}
+
+
+@pytest.mark.parametrize('change',['extra_update','incomplete_update','extra_forward','wrong_rows','wrong_SCORE','TEST',
+    'extra_fit','prior_fit','normalizer_fit','HPO','old_kind','training_flag','longer_wall','old_role_env','old_probe_cli'])
+def test_scientific_rejects_changed_scope_budget_or_route_before_hardware(monkeypatch,change):
+    p,bound,events,_=scientific_fixture(monkeypatch)
+    if change=='extra_update':p['limits']['optimizer_updates']=271
+    elif change=='incomplete_update':p['limits']['optimizer_updates']=269
+    elif change=='extra_forward':p['limits']['NN_forwards']+=1
+    elif change=='wrong_rows':p['limits']['forward_rows']-=1
+    elif change=='wrong_SCORE':p['limits']['SCORE_rows']+=1
+    elif change=='TEST':p['limits']['TEST_rows']=1
+    elif change=='extra_fit':p['limits']['model_fits']=2
+    elif change=='prior_fit':p['limits']['prior_fits']=1
+    elif change=='normalizer_fit':p['limits']['normalization_fits']=1
+    elif change=='HPO':p['limits']['HPO_trials']=1
+    elif change=='old_kind':p['kind']='cuda_qualification'
+    elif change=='training_flag':p['training_authorized']=False
+    elif change=='longer_wall':monkeypatch.setenv('GX1_TRAINER_MAX_WALL_SECONDS','2700')
+    elif change=='old_role_env':monkeypatch.setenv(g._FULL_DIRECTION_CUDA_QUALIFICATION_PREFIX,'true')
+    else:sys.argv[2]=sys.argv[2].replace('CUDA_SCI','CUDA_PROBE')
+    with pytest.raises(RuntimeError):g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert all(e[0]=='metadata'for e in events)
+
+
+def scientific_shell(tmp_path,change):
+    root=tmp_path/'scientific';root.mkdir();name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_001'
+    path=root/(name+'_PLAN.json');path.write_text('{"synthetic":true}\n');sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    if change=='old_name':path.rename(root/(NAME+'_PLAN.json'));path=root/(NAME+'_PLAN.json')
+    elif change=='sha':sha='0'*64
+    args=[str(REPO/'.venv/bin/python'),'-m',MODULE,'--plan-json',str(path),'--plan-sha256',sha]
+    if change=='preflight':args+=['--preflight']
+    elif change=='extra_arg':args+=['--extra']
+    fragment=g._FULL_DIRECTION_CUDA_SCIENTIFIC_SHELL_INSERTIONS[1][1]
+    assert fragment.count(str(g._FULL_DIRECTION_CUDA_PROBE_ROOT))==1
+    fragment=fragment.replace(str(g._FULL_DIRECTION_CUDA_PROBE_ROOT),str(root))
+    prelude='\n'.join(['set -euo pipefail','REPO_ROOT='+shlex.quote(str(REPO)),
+        'CANONICAL_TRAINER_PYTHON='+shlex.quote(str(REPO/'.venv/bin/python')),
+        'JOB_CLASS=trainer','MEM=20G','SWAP=512M','ATTENDED_SMOKE=false','CUDA_PRODUCER_GUARD=false',
+        'POWER_BENCHMARK_SCOPE_JSON=','POWER_BENCHMARK_SCOPE_SHA256='])+'\n'
+    code=prelude+fragment+'\nconfigure_full_direction_cuda_scientific '+shlex.join(args)
+    code+='\necho "$TRAINER_DEVICE/$TRAINER_MAX_WALL_SECONDS/$TRAINER_MODEL_MAX_WALL_SECONDS/$TRAINER_GPU_MAX_POWER_DRAW_W"\n'
+    return subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
+
+
+@pytest.mark.parametrize('change',['success','preflight','old_name','sha','extra_arg'])
+def test_scientific_shell_exact_new_route_and_measured_deadlines_only(tmp_path,change):
+    r=scientific_shell(tmp_path,change)
+    if change in('old_name','sha','extra_arg'):assert r.returncode==75 and 'FATAL:'in r.stderr
+    else:assert r.returncode==0 and r.stdout.strip()=='cuda/2100/2070/250',r.stderr
+
+
+@pytest.mark.parametrize('name',['NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_001','NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_001',
+    'NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001','NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001','NATIVE_FULL_DIRECTION_PROBE_20261203_001'])
+def test_scientific_dispatch_keeps_all_existing_probe_qualification_routes(name):
+    fragment=g._FULL_DIRECTION_CUDA_SCIENTIFIC_SHELL_INSERTIONS[2][1]
+    code='configure_full_direction_cuda_scientific(){ exit 99; }\ndispatch(){\n'+fragment+"echo OLD_ROUTE_PASSTHROUGH\n}\n"
+    code+='dispatch python -m '+MODULE+' --plan-json /tmp/'+name+'_PLAN.json --plan-sha256 '+SHA
     r=subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
     assert r.returncode==0 and r.stdout.strip()=='OLD_ROUTE_PASSTHROUGH'

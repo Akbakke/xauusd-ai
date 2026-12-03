@@ -554,3 +554,272 @@ def test_qualification_success_and_forbidden_initial_backward_failure(monkeypatc
     with pytest.raises(RuntimeError,match='INITIAL_OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
         x.run_qualification(Path(b['path']),b['sha256'],role='initial')
     assert json.loads((Path(p['output_root'])/'TERMINAL.json').read_text())['status']=='FAILED_CONSUMED'
+
+
+@pytest.mark.parametrize('admitted',[False,True])
+def test_scientific_gate_requires_distinct_science_authority_and_exact_flags(monkeypatch,admitted):
+    p,b,policy=gate(monkeypatch,admitted)
+    policy['probe'].update(training_authorized=admitted,scientific_fit_authorized=admitted)
+    for k in ('training_enabled','native_training_enabled'):policy[k]=admitted
+    x.validate_scientific_gate(policy,p,b,admitted=admitted)
+    for k in x.base.CLOSED_FLAGS:
+        bad=copy.deepcopy(policy);bad[k]=not bad[k]
+        with pytest.raises(ValueError,match='SCI_EXACT_GLOBAL_FLAGS'):x.validate_scientific_gate(bad,p,b,admitted=admitted)
+    policy['probe']['scientific_fit_authorized']=not admitted
+    with pytest.raises(ValueError,match='SCI_EXACT_GATE'):x.validate_scientific_gate(policy,p,b,admitted=admitted)
+
+
+def test_scientific_guard_own_outputs_only_and_no_technical_weights(tmp_path):
+    import subprocess,sys
+    code=r"""
+import sys,io,json
+from pathlib import Path
+import numpy as np
+import torch
+from gx1.audit import native_m5_full_direction_study_v1 as x
+from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+root=Path(sys.argv[1]);root.mkdir()
+inputs={k:{'path':str(root.parent/(k+'.npz'))}for k in x.SCI_PAYLOADS}
+s=x.scientific_payload_guard({'inputs':inputs,'output_root':str(root)})
+core.training_rng=lambda:{'torch_cpu':torch.get_rng_state()}
+for name in x.SCI_CONTROLS:
+ p=inputs['control_'+name]['path'];np.savez(p,logits=np.ones((2,1)))
+ with np.load(p,allow_pickle=False) as packet:assert packet['logits'].shape==(2,1)
+for n in x.SCI_OUTPUTS:
+ if n.endswith('.npz'):x._publish_qualification_npz(root,n,{'value':np.arange(2)})
+ else:
+  r=core.publish_checkpoint(root/n,{'value':torch.arange(2)})
+  assert torch.equal(torch.load(r['path'],weights_only=True)['value'],torch.arange(2))
+for p in (root/'CURSOR001.pt',root/'INITIAL.pt',root.parent/'CURSOR256.pt',root/'EXTRA.npz'):
+ try:open(p,'rb')
+ except PermissionError:pass
+ else:raise AssertionError('forbidden input')
+assert s['denied_attempts']==4 and not s['unbound_model_payloads_authorized']
+print('PASS')
+"""
+    p=subprocess.run([sys.executable,'-c',code,str(tmp_path/'sci')],capture_output=True,text=True)
+    assert p.returncode==0,p.stderr
+
+
+def test_scientific_contact_observes_existing_backward_and_releases_hooks():
+    families=[f'family{i}'for i in range(8)];tfs=['M5','M15','H1','H4','D1']
+    class RealRoutes(torch.nn.Module):
+        def __init__(self):
+            super().__init__();self.backbone=torch.nn.Module();b=self.backbone
+            b.specialist_proj=torch.nn.ModuleDict({f:torch.nn.Linear(2,2)for f in families})
+            b.mtf_feature_context_gate=torch.nn.ModuleDict({t.lower()+'__'+f:torch.nn.Linear(2,2)for t in tfs for f in families})
+            b.mtf_family_proj=torch.nn.ModuleDict({f:torch.nn.Linear(2,2)for f in families})
+        def forward(self,value):
+            b=self.backbone;parts=[b.specialist_proj[f](value)for f in families]
+            for t in tfs:
+                for f in families:
+                    parts.append(b.mtf_family_proj[f](b.mtf_feature_context_gate[t.lower()+'__'+f](value)))
+            return sum(v.sum()for v in parts)
+    m=RealRoutes();before=sum(len(v._forward_hooks)for v in m.modules())
+    with x.scientific_contact(m,{'families':families,'timeframes':tfs})as witness:
+        m(torch.ones(3,2)).backward()
+    assert len(witness)==88 and all(v['autograd_connected']for v in witness.values())
+    assert sum(len(v._forward_hooks)for v in m.modules())==before
+    assert all(not isinstance(value,torch.Tensor)for r in witness.values()for value in r.values())
+    with pytest.raises(ValueError,match='SCI_ALL_GENUINE_ROUTES_CONNECTED'):
+        with x.scientific_contact(m,{'families':families,'timeframes':tfs}):pass
+    assert sum(len(v._forward_hooks)for v in m.modules())==before
+
+
+def test_scientific_readout_full_axis_preserves_state_rng_and_catches_mutation(monkeypatch,tmp_path):
+    make,models,_=tiny_qualification_fixture(monkeypatch,tmp_path)
+    p=make('initial');m,ctx,t,prior,active,recipe,runtime,setup=x._qualification_model(p)
+    p['inputs']['model_schema']=ref(tmp_path/'model_schema.json');p['schedule']={'readout_batch_rows':2}
+    counts={'provider_packet_gathers':0,'NN_forwards':0,'forward_rows':0,'SCORE_rows':0}
+    pred,report,receipt,arrays=x.scientific_readout(m,ctx,t,prior,p,tmp_path,'FIT_PASS001',counts)
+    assert counts=={'provider_packet_gathers':4,'NN_forwards':4,'forward_rows':7,'SCORE_rows':0}
+    assert report['rows']==7 and report['known_SIDE_rows']==5 and report['full_state_before']==report['full_state_after']
+    assert arrays['conditional_side_logits'].dtype==np.float32 and pred['population_role']=='FIT'
+    original=x._qualification_forward
+    def mutated(model,features):
+        with torch.no_grad():model.nonpersistent.add_(1)
+        return original(model,features)
+    monkeypatch.setattr(x,'_qualification_forward',mutated)
+    with pytest.raises(ValueError,match='SCI_READOUT_NONMUTATION'):
+        x.scientific_readout(m,ctx,t,prior,p,tmp_path,'FIT_PASS002',counts)
+    assert not (tmp_path/'FIT_PASS002.npz').exists()
+
+
+def test_scientific_worker_exact270_updates_boundaries_score_and_checkpoint_cadence(monkeypatch,tmp_path):
+    from contextlib import contextmanager
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    from gx1.audit import native_future_state_training_v1 as train
+    make,models,_=tiny_qualification_fixture(monkeypatch,tmp_path)
+    base_plan=make('warm');original_factory=x._qualification_model
+    m,ctx,target,prior,active,recipe,runtime,setup=original_factory(base_plan)
+    factory={'factory_state':x.cuda_state(m),'outside':x._qualification_outside(m),'optimizer_parameter_names':[n for n,_ in m.trainable_named_parameters()]}
+    provider=object()
+    def truth(n,known):
+        y=(np.arange(n)%2==0)[:,None];y[:96]=False
+        return {'issue_ns':np.arange(n,dtype=np.int64)*300_000_000_000,'source_rows':np.arange(n,dtype=np.int64)+100,
+            'event':y,'event_mask':(np.arange(n)<known)[:,None]}
+    ft,st=truth(70579,12927),truth(70881,13203)
+    fitctx={'rows':70579,'provider':provider,'normalization':{},'input_binding':{},'feature_archive_decodes':1}
+    scorectx={'rows':70881,'provider':provider,'normalization':{},'input_binding':{},'feature_archive_decodes':0,
+        'population_role':'SCORE','truth':{'issue_ns':st['issue_ns']},'source_rows':st['source_rows']}
+    def create(p):
+        model,*_=original_factory(base_plan)
+        return model,fitctx,ft,prior,np.arange(12927,dtype=np.int64),recipe,runtime,0.
+    monkeypatch.setattr(x,'_qualification_model',create)
+    monkeypatch.setattr(x.data,'packet',lambda c,take:{'features':{'seq_x':torch.as_tensor(np.column_stack([take%17+1,take%13+2]),dtype=torch.float32)/20}})
+    monkeypatch.setattr(evidence,'compile_technical_evidence_layout',lambda **k:{'contract_sha256':'d'*64})
+    order=[]
+    @contextmanager
+    def contact(model,layout):order.append('contact');yield {'synthetic_route':{'autograd_connected':True}}
+    monkeypatch.setattr(x,'scientific_contact',contact)
+    root=tmp_path/'SCI';root.mkdir()
+    extra_inputs={};decoded=[]
+    def document(key,value):
+        binding=x.base.publish_json(tmp_path,key+'.json',value);extra_inputs[key]=binding;return binding
+    def durable_final():
+        # Merely reaching loopcounter270 cannot satisfy these disk/tree proofs.
+        cp=torch.load(root/'FINAL270.pt',weights_only=True)
+        receipt=json.loads((root/'FINAL270_RECEIPT.json').read_text())
+        assert train.checkpoint_proof(cp)==receipt['proof'] and cp['position']['logical_cursor']==270
+    def load_score(fold,*,population,shared_provider):
+        durable_final();assert population=='score' and shared_provider is provider
+        decoded.append('state_SCORE');return scorectx
+    monkeypatch.setattr(x.data,'load_context',load_score)
+    document('conditional_score_certificate',{'array_headers':{}})
+    extra_inputs['conditional_score_arrays']=ref(tmp_path/'conditional_SCORE.npz')
+    document('event_certificate',{'array_headers':{}})
+    extra_inputs['events_arrays']=ref(tmp_path/'events.npz');extra_inputs['episode_arrays']=ref(tmp_path/'episodes.npz')
+    document('episode_result',{'context':{'episode_contract':{},'episode_identity':{},'legs_sha256':'a'*64},
+        'private_arrays':{'EPISODE_CONTEXT':{'array_headers':{'legs':{'shape':[3]}}}}})
+    fixed={'payloads':{}};packets={extra_inputs['conditional_score_arrays']['path']:st,
+        extra_inputs['events_arrays']['path']:{'events':True},extra_inputs['episode_arrays']['path']:{'legs':np.zeros(3)}}
+    for name in x.SCI_CONTROLS:
+        outer={'array_headers':{},'model_name':name}
+        if name=='lightgbm_side':outer={'metadata':outer}
+        document('sci_'+name+'_result',{'SCORE_predictions':outer,
+            'whole_FIT_metrics'if name=='lightgbm_side'else'curves':{'original_control':name}})
+        extra_inputs['control_'+name]=ref(tmp_path/(name+'.npz'));packets[extra_inputs['control_'+name]['path']]={'actual_control':name}
+        fixed['payloads']['prediction_'+name]={'headers_path':['SCORE_predictions']+(['metadata']if name=='lightgbm_side'else[])+['array_headers']}
+    document('fixed_control_readout_plan',fixed)
+    def decode(binding,headers):
+        durable_final();decoded.append(binding['path']);return packets[binding['path']]
+    monkeypatch.setattr(x,'decode_npz',decode)
+    # Only the pure numerical report is stubbed; actual SCORE-context/packet
+    # and six-model adapter paths execute under the durable-checkpoint spies.
+    def review(**kwargs):
+        durable_final();assert kwargs['model_names']==('native_full_direction',*x.SCI_CONTROLS)
+        assert kwargs['predictions']['native_full_direction']['conditional_side_logits'].dtype==np.float32
+        order.append('diagnostics');return {'fixed_quantiles':kwargs['path_summary_quantiles']}
+    monkeypatch.setattr(evidence,'review_conditional_direction_outputs',review)
+    schedule={'passes':2,'batch_rows':96,'batches_per_pass':135,'logical_batches':270,'update_flags':[True]*270,
+        'tail_rows':63,'FIT_evaluation_after_updates':[135,270],'readout_batch_rows':96,'checkpoint_after_updates':[256,270]}
+    p={'factory':factory,'metadata':base_plan['metadata'],'recipe':recipe,'schedule':schedule,'contact_at_update':2,
+        'path_summary_quantiles':[0.,.5,.9,.95,.99,1.],
+        'inputs':{**base_plan['inputs'],'model_schema':ref(tmp_path/'schema.json'),'factory_reference':ref(tmp_path/'factory.json'),
+            'initial_score':ref(tmp_path/'initial.json'),'fit_active_rows':ref(tmp_path/'FIT_ACTIVE.npz')},
+        'limits':{'model_constructions':1,'NN_forwards':2481,'provider_packet_gathers':2481,'forward_rows':237893,
+            'optimizer_constructions':1,'optimizer_updates':270,'backward_calls':270,'normalization_fits':0,
+            'raw_feature_materializations':0,'SCORE_rows':70881,'TEST_rows':0,'checkpoint_writes':2,'checkpoint_readbacks':2,
+            'checkpoint_loads':0,'model_restores':0,'frozen_prediction_packet_loads':5,'model_fits':1}}
+    p['inputs'].update(extra_inputs,fold_manifest=ref(tmp_path/'fold.json'))
+    p['metadata'].update(SCORE_rows=70881,SCORE_issue_ns_sha256=x.base.digest(st['issue_ns']),SCORE_source_rows_sha256=x.base.digest(st['source_rows']))
+    # These metadata documents are consumed only after the durable final.
+    for key in ('task_contract','fit_prior'):
+        p['inputs'][key]=x.base.publish_json(tmp_path,key+'_actual.json',{})
+    result=x.scientific(p,ref(tmp_path/'SCI_PLAN.json'),root)
+    assert result['counts']==p['limits'] and result['feature_archive_decodes']==1
+    assert result['frozen_prediction_packet_loads']==5
+    assert [v['label']for v in result['allocator_phase_releases']]==['TRAIN_TO_FIT_PASS001','FIT_PASS001_TO_TRAIN','TRAIN_TO_FIT_PASS002','FIT_PASS002_TO_FINAL_SCORE','FINAL_SCORE_TO_OUTPUT_DIAGNOSTICS']
+    assert order==['contact','diagnostics'] and not result['qualification_weights_loaded']
+    assert decoded==['state_SCORE',extra_inputs['conditional_score_arrays']['path'],extra_inputs['events_arrays']['path'],
+        extra_inputs['episode_arrays']['path'],*[extra_inputs['control_'+k]['path']for k in x.SCI_CONTROLS]]
+    assert list(result['checkpoints'])==['CURSOR256','FINAL270']
+    assert [v['rows']for v in result['training_timing']].count(63)==2
+    for cursor,name in ((256,'CURSOR256'),(270,'FINAL270')):
+        cp=torch.load(root/(name+'.pt'),weights_only=True)
+        assert len(cp['steps'])==cursor and cp['position']['logical_cursor']==cursor
+        assert cp['optimizer_parameter_names']==factory['optimizer_parameter_names']
+        assert train.checkpoint_proof(cp)==json.loads((root/(name+'_RECEIPT.json')).read_text())['proof']
+    final=torch.load(root/'FINAL270.pt',weights_only=True)
+    assert final['position']['completed_passes']==2 and final['position']['next_batch_in_pass']==0
+    assert x._qualification_outside(models[-1])['frozen_parameters_sha256']==factory['outside']['frozen_parameters_sha256']
+    for name in ('FIT_PASS001','FIT_PASS002','SCORE_PREDICTIONS'):
+        report=json.loads((root/(name+'_SCORE.json')).read_text())
+        assert report['state_RNG_modes_buffers_preserved']
+    assert not torch.cuda.is_initialized()
+
+
+def fake_scientific_run(monkeypatch,tmp_path,preflight=False):
+    import gx1.contracts.gx1_capped_execution_v1 as capped
+    p,b,order=fake_qualification_run(monkeypatch,tmp_path,'initial',preflight)
+    p['execution']['internal_seconds']=2070
+    monkeypatch.setattr(capped,'require_full_direction_cuda_scientific_execution',lambda **kwargs:order.append('SCI_guard')or{
+        'bound_metadata':{'plan':b,'policy':ref('/policy.json'),'plan_value':p,'payload_guard':{'denied_attempts':0},'preflight':preflight}})
+    return p,b,order
+
+
+def test_scientific_preflight_and_guard_failure_before_model_or_claim(monkeypatch,tmp_path):
+    import gx1.contracts.gx1_capped_execution_v1 as capped
+    p,b,order=fake_scientific_run(monkeypatch,tmp_path,True)
+    monkeypatch.setattr(x,'scientific',lambda *a:pytest.fail('SCI preflight entered worker'))
+    r=x.run_scientific(Path(b['path']),b['sha256'],preflight=True)
+    assert r['status']=='PREFLIGHT_SCI_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL' and order==['SCI_guard']
+    assert not Path(p['output_root']).exists()
+    def denied(**kwargs):raise RuntimeError('SCI signed power proof rejected')
+    monkeypatch.setattr(capped,'require_full_direction_cuda_scientific_execution',denied)
+    with pytest.raises(RuntimeError,match='SCI signed power'):x.run_scientific(Path(b['path']),b['sha256'])
+    assert not Path(p['output_root']).exists()
+
+
+def test_scientific_lifecycle_success_and_consumed_failure(monkeypatch,tmp_path):
+    p,b,order=fake_scientific_run(monkeypatch,tmp_path)
+    monkeypatch.setattr(x,'scientific',lambda *a:order.append('worker')or{'complete':True})
+    r=x.run_scientific(Path(b['path']),b['sha256'])
+    assert r['status']=='COMPLETE' and order==['SCI_guard','worker']
+    p,b,order=fake_scientific_run(monkeypatch,tmp_path/'second');Path(p['output_root']).parent.mkdir()
+    def failed(*a):raise RuntimeError('SCI diagnosis failed')
+    monkeypatch.setattr(x,'scientific',failed)
+    with pytest.raises(RuntimeError,match='SCI diagnosis failed'):x.run_scientific(Path(b['path']),b['sha256'])
+    assert json.loads((Path(p['output_root'])/'TERMINAL.json').read_text())['status']=='FAILED_CONSUMED'
+    assert not (Path(p['output_root'])/'RESULT.json').exists()
+
+
+def test_scientific_diagnostic_call_keeps_six_real_names_and_historical_aggregates(monkeypatch,tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    inputs={k:ref(tmp_path/(k+'.json'))for k in ('event_certificate','episode_result','conditional_score_certificate','task_contract','fit_prior','fixed_control_readout_plan')}
+    inputs.update(events_arrays=ref(tmp_path/'events.npz'),episode_arrays=ref(tmp_path/'episodes.npz'))
+    episode={'context':{'episode_contract':{'id':'contract'},'episode_identity':{'id':'identity'},'legs_sha256':'b'*64},
+        'private_arrays':{'EPISODE_CONTEXT':{'array_headers':{'legs':{'shape':[3]}}}}}
+    docs={inputs['episode_result']['path']:episode,inputs['event_certificate']['path']:{'array_headers':{'events':{}}}}
+    fixed={'payloads':{}};markers={};historical={}
+    for name in x.SCI_CONTROLS:
+        headers={'marker':name};outer={'array_headers':headers,'marker':name}
+        if name=='lightgbm_side':outer={'metadata':outer}
+        value={'SCORE_predictions':outer}
+        value['whole_FIT_metrics'if name=='lightgbm_side'else'curves']={'historical_control':name}
+        inputs['sci_'+name+'_result']=ref(tmp_path/(name+'_result.json'));docs[inputs['sci_'+name+'_result']['path']]=value
+        inputs['control_'+name]=ref(tmp_path/(name+'.npz'));markers[inputs['control_'+name]['path']]={'actual_packet':name}
+        fixed['payloads']['prediction_'+name]={'headers_path':['SCORE_predictions']+(['metadata']if name=='lightgbm_side'else[])+['array_headers']}
+        historical[name]={'whole_FIT_metrics'if name=='lightgbm_side'else'curves':{'historical_control':name}}
+    docs[inputs['fixed_control_readout_plan']['path']]=fixed
+    for k in ('conditional_score_certificate','task_contract','fit_prior'):docs[inputs[k]['path']]={k:True}
+    monkeypatch.setattr(x.base,'read',lambda v:docs[v['path']])
+    loaded=[]
+    def decode(v,h):
+        loaded.append(v['path'])
+        if v==inputs['episode_arrays']:return {'legs':np.zeros(3)}
+        return markers.get(v['path'],{'events':True})
+    monkeypatch.setattr(x,'decode_npz',decode)
+    captured={}
+    def review(**kwargs):captured.update(kwargs);return {'models':list(kwargs['model_names'])}
+    monkeypatch.setattr(evidence,'review_conditional_direction_outputs',review)
+    p={'inputs':inputs,'metadata':{'SCORE_rows':70881},'path_summary_quantiles':[0.,.5,.9,.95,.99,1.]}
+    target={'target':True};native={'conditional_side_logits':np.zeros((2,1),np.float32)};meta={'native_metadata':True};fit={'native_current':True};counts={'frozen_prediction_packet_loads':0}
+    result=x.scientific_diagnostics(p,target,native,meta,fit,counts)
+    assert result['models']==['native_full_direction',*x.SCI_CONTROLS]
+    assert captured['predictions']['native_full_direction'] is native and captured['prediction_metadata']['native_full_direction'] is meta
+    assert captured['fit_aggregates']['native_full_direction'] is fit
+    assert all(captured['fit_aggregates'][k]==historical[k]for k in x.SCI_CONTROLS)
+    assert all(captured['predictions'][k]['actual_packet']==k for k in x.SCI_CONTROLS)
+    assert counts['frozen_prediction_packet_loads']==5 and len(loaded)==7
+    assert captured['path_summary_quantiles']==[0.,.5,.9,.95,.99,1.]

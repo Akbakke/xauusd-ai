@@ -150,6 +150,11 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
 # BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001
 # BEGIN GX1 BATCH ORDER STATE 20261130 001
+# BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC STATE 20261203
+NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC=false
+NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON=
+NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256=
+# END GX1 FULL DIRECTION CUDA SCIENTIFIC STATE 20261203
 # BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION STATE 20261203
 NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION=false
 NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE=
@@ -1466,6 +1471,56 @@ configure_native_provider_hlc_learning_resume() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
+
+# BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC ROUTE 20261203
+matches_bound_full_direction_cuda_scientific() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_full_direction_study_v1 \
+    && "$4" == --plan-json && "$6" == --plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local name="${5##*/}"
+  name="${name%_PLAN.json}"
+  [[ "$name" =~ ^NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+    && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
+    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_full_direction_cuda_scientific() {
+  matches_bound_full_direction_cuda_scientific "$@" || { echo 'FATAL: exact full-direction CUDA scientific study CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: full-direction CUDA scientific study requires unchanged canonical trainer resources' >&2; exit 75;
+  }
+  local output="${5%_PLAN.json}"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \
+    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || { echo 'FATAL: full-direction CUDA scientific study requires fresh canonical ROOT' >&2; exit 75; }
+  NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC=true
+  NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON="$5"
+  NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=2100
+  TRAINER_MODEL_MAX_WALL_SECONDS=2070
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 FULL DIRECTION CUDA SCIENTIFIC ROUTE 20261203
 
 # BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION ROUTE 20261203
 matches_bound_full_direction_cuda_qualification() {
@@ -4144,6 +4199,17 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC DISPATCH 20261203
+  local full_direction_scientific_arg
+  for full_direction_scientific_arg in "$@"; do
+    case "$full_direction_scientific_arg" in
+      gx1.audit.native_m5_full_direction_study_v1|*/gx1/audit/native_m5_full_direction_study_v1.py|gx1/audit/native_m5_full_direction_study_v1.py)
+        case "${5##*/}" in
+          NATIVE_FULL_DIRECTION_CUDA_SCI_*) configure_full_direction_cuda_scientific "$@"; return ;;
+        esac ;;
+    esac
+  done
+# END GX1 FULL DIRECTION CUDA SCIENTIFIC DISPATCH 20261203
 # BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION DISPATCH 20261203
   local full_direction_qualification_arg
   for full_direction_qualification_arg in "$@"; do
@@ -5485,6 +5551,20 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     echo "FATAL: nested capped job canonical lock ancestry proof failed" >&2
     exit 75
   }
+# BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC NESTED 20261203
+  [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC:-false}" == "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC" ]] || {
+    echo 'FATAL: nested full-direction CUDA scientific study mode differs from protected parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC" == true ]]; then
+    [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON:-}" == "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON" \
+      && "${GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256:-}" == "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256" \
+      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == 2100 \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == 2070 ]] || {
+      echo 'FATAL: nested full-direction CUDA scientific study binding differs from protected parent' >&2; exit 75;
+    }
+  fi
+# END GX1 FULL DIRECTION CUDA SCIENTIFIC NESTED 20261203
 # BEGIN GX1 FULL DIRECTION CUDA QUALIFICATION NESTED 20261203
   [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION:-false}" == "$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION" ]] || {
     echo 'FATAL: nested full-direction CUDA probe mode differs from protected parent' >&2; exit 75;
@@ -6434,6 +6514,9 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC="$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC" \
+  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON="$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON" \
+  --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256="$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256" \
   --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_ROLE" \
   --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION" \
   --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON="$NATIVE_FULL_DIRECTION_CUDA_QUALIFICATION_PLAN_JSON" \

@@ -1138,5 +1138,500 @@ def _dispatch_qualification_main():
         _dispatch_main()
 
 
+
+# One fixed scientific study. Earlier probes and qualification functions stay
+# byte-identical; technical checkpoints provide evidence, never initial weights.
+SCI_QUANTILES = [0., .5, .9, .95, .99, 1.]
+SCI_CONTROLS = ancestry.MODEL_NAMES
+SCI_PARENTS = ('initial', 'warm', 'cold', 'events', 'episodes', *SCI_CONTROLS)
+SCI_PAYLOADS = (*PAYLOAD_KEYS, 'state_score_arrays', 'conditional_score_arrays', 'events_arrays', 'episode_arrays',
+    *('control_' + name for name in SCI_CONTROLS))
+SCI_OUTPUTS = ('FIT_PASS001.npz', 'FIT_PASS002.npz', 'SCORE_PREDICTIONS.npz', 'CURSOR256.pt', 'FINAL270.pt')
+
+
+def scientific_execution():
+    from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_scientific_execution
+    return full_direction_cuda_scientific_execution()
+
+
+def scientific_parent_refs(acceptance):
+    accepted = base.read(acceptance); policy = json.loads(base.POLICY.read_text()); result = {}
+    for role in ('initial', 'warm', 'cold'):
+        node = accepted['jobs'][role]
+        result[role] = {k: node[k] for k in ('plan', 'claim', 'result', 'terminal')}
+        result[role].update({label + '_' + key: node[label + '_backup'][key]
+            for label in ('SOURCE', 'FINAL') for key in ('receipt', 'manifest')})
+    prior = base.read(policy['direction_path_readout_20261203_002']['plan'])
+    for role in ('events', 'episodes', *SCI_CONTROLS):
+        result[role] = {k: prior['inputs'][v] for k, v in prior['parents'][role].items()}
+        gate = policy[base.read(result[role]['plan'])['stage']]
+        result[role].update({'SOURCE_' + k: v for k, v in gate['SOURCE_backup'].items()})
+    return result
+
+
+def _scientific_parent_proof(parents):
+    import hashlib, subprocess
+    need(set(parents) == set(SCI_PARENTS), 'SCI_PARENT_ROLES')
+    inputs, documents, direct = {}, {}, {}
+    for role, refs in parents.items():
+        need(set(refs) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}, 'SCI_PARENT_KEYS')
+        keys = {k: 'sci_' + role + '_' + k for k in refs}
+        inputs.update({keys[k]: v for k, v in refs.items()})
+        documents.update({keys[k]: base.read(v) for k, v in refs.items()})
+        direct[role] = {k: keys[k] for k in ancestry.PARENT_KEYS}
+    policy = json.loads(base.POLICY.read_text())
+    ancestry.validate_parents({'inputs': inputs, 'parents': direct}, policy, documents)
+    pairs = set(); values = {}
+    for role, refs in parents.items():
+        docs = {k: documents['sci_' + role + '_' + k] for k in refs}; p = docs['plan']; values[role] = docs
+        g = policy[p['stage']]; receipt, manifest = docs['SOURCE_receipt'], docs['SOURCE_manifest']
+        need(g.get('SOURCE_backup_verified') is True
+            and g['SOURCE_backup'] == {k: refs['SOURCE_' + k] for k in ('receipt', 'manifest')}
+            and receipt['label'] == 'SOURCE' and receipt['plan'] == manifest['plan'] == refs['plan']
+            and receipt['manifest_sha256'] == refs['SOURCE_manifest']['sha256']
+            and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+            and receipt['members_verified'] == len(manifest['files']), 'SCI_ORIGINAL_SOURCE_PHYSICAL:' + role)
+        own = {(v['path'], v['sha256']) for v in manifest['files']}
+        need((refs['plan']['path'], refs['plan']['sha256']) in own, 'SCI_ORIGINAL_SOURCE_PLAN')
+        pairs |= own | {(v['path'], v['sha256']) for v in docs['FINAL_manifest']['files']}
+        if role in ('initial', 'warm', 'cold'):
+            result = docs['result']
+            need(p['kind'] == 'cuda_qualification' and p['role'] == role and result.get('complete') is True
+                and result['counts'] == p['limits'] and all(result.get(k) is True
+                    for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends')), 'SCI_CLOSED_QUALIFICATION:' + role)
+    cold = values['cold']; replay = cold['result']['cold_replay']
+    need(all(replay.get(k) is True for k in ('fresh_process', 'full10_bitexact', 'outside_bitexact'))
+        and cold['plan']['inputs'][cold['plan']['qualification_parent']['plan']] == parents['warm']['plan']
+        and values['warm']['plan']['inputs'][values['warm']['plan']['qualification_parent']['plan']] == parents['initial']['plan'],
+        'SCI_OWN_COLD_CHAIN')
+    p = cold['plan']; raw = subprocess.check_output(['git', 'show', p['source_commit'] + ':' + SELF_PATH], cwd=base.REPO)
+    need(hashlib.sha256(raw).hexdigest() == p['source_owners'][SELF_PATH], 'SCI_QUALIFICATION_SOURCE_SHA')
+    footer = "\nif __name__ == '__main__':\n    _dispatch_qualification_main()"
+    text = raw.decode(); need(text.count(footer) == 1, 'SCI_QUALIFICATION_FOOTER')
+    prefix = text[:text.index(footer)]
+    need((base.REPO / SELF_PATH).read_text().startswith(prefix), 'SCI_PRIOR_FUNCTION_BYTES')
+    return inputs, values, pairs, hashlib.sha256(prefix.encode()).hexdigest()
+
+
+def build_scientific_plan(*, name, source_owners, runtime, parents, acceptance):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'SCI_NAME')
+    core.future_cuda_require_runtime(runtime)
+    need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'SCI_RUNTIME_SOURCE')
+    with metadata_only():
+        accepted = base.read(acceptance); policy = json.loads(base.POLICY.read_text())
+        need(policy['current_work'][WORK_KEY]['next_candidate']['qualification_acceptance'] == acceptance
+            and accepted['status'] == 'TECHNICAL_INITIAL_GRADIENT_AND_GENUINE_FULL10_COLD_PASS_NO_SCI_FIT'
+            and accepted['scientific_fit_executed'] is False, 'SCI_PINNED_ACCEPTANCE')
+        extra, old, pairs, prefix_sha = _scientific_parent_proof(parents)
+        for role in ('initial', 'warm', 'cold'):
+            node = accepted['jobs'][role]
+            wanted = {k: node[k] for k in ('plan', 'claim', 'result', 'terminal')}
+            wanted.update({label + '_' + k: node[label + '_backup'][k]
+                for label in ('SOURCE', 'FINAL') for k in ('receipt', 'manifest')})
+            need(parents[role] == wanted, 'SCI_ACCEPTED_EXACT_JOB:' + role)
+        args = planning_inputs(); facts = metadata(args['inputs'], args['parents'], args['architecture'])
+        # metadata() has authenticated these original SOURCE/FINAL manifests.
+        for role in ('features', 'targets'):
+            for label in ('SOURCE', 'FINAL'):
+                manifest = base.read(args['inputs'][role + '_' + label + '_manifest'])
+                pairs.update((v['path'], v['sha256']) for v in manifest['files'])
+        need(facts['model_contract']['contract_sha256'] == accepted['model_contract_sha256']
+            and all(all(old[role]['plan']['inputs'].get(k) == v for k, v in args['inputs'].items())
+                and old[role]['plan']['metadata']['model_contract'] == facts['model_contract']
+                for role in ('initial', 'warm', 'cold')), 'SCI_UNCHANGED_FUNCTION_INPUTS')
+        inputs = {**args['inputs'], **extra, 'qualification_acceptance': acceptance}
+        initial = old['initial']['result']; target = base.read(inputs['targets_result']); fold = base.read(inputs['fold_manifest'])
+        refs = {'factory_reference': initial['factory_reference'], 'initial_score': initial['initial_score'],
+            'state_score_arrays': fold['score']['arrays'], 'state_score_certificate': fold['score']['certificate'],
+            'conditional_score_arrays': target['outputs']['score']['arrays'],
+            'conditional_score_certificate': target['outputs']['score']['certificate'], 'model_schema': target['model_schema']}
+        ep = old['episodes']['result']
+        # Original event/result owners declare the same exact refs used by readout002.
+        readout_ref = policy['direction_path_readout_20261203_002']['plan']
+        prior_readout = base.read(readout_ref); inputs['fixed_control_readout_plan'] = readout_ref
+        for name in SCI_CONTROLS:
+            need(parents[name]['result'] == prior_readout['inputs'][prior_readout['model_results'][name]], 'SCI_FIXED_CONTROL_RESULT')
+            result = old[name]['result']; spec = prior_readout['payloads']['prediction_' + name]
+            packet_ref = prior_readout['inputs'][spec['input_key']]
+            need(ancestry.at(result, spec['arrays_path']) == packet_ref
+                and (packet_ref['path'], packet_ref['sha256']) in pairs, 'SCI_FIXED_CONTROL_PACKET')
+            headers = ancestry.at(result, spec['headers_path'])
+            meta = result['SCORE_predictions']['metadata'] if name == 'lightgbm_side' else result['SCORE_predictions']
+            prior_ref = meta['FIT_CLASS_PRIOR'] if name == 'lightgbm_side' else meta['fit_class_prior']
+            need(meta['task_contract'] == inputs['task_contract'] and meta['model_schema'] == refs['model_schema']
+                and prior_ref == inputs['fit_prior'], 'SCI_FIXED_CONTROL_TASK_PRIOR')
+            need(headers['conditional_side_logits']['shape'] == [70881, 1]
+                and headers['conditional_side_prediction_valid']['shape'] == [70881, 1]
+                and headers['issue_ns']['sha256'] == fold['score']['issue_ns_sha256']
+                and headers['source_rows']['sha256'] == fold['score']['source_rows_sha256'], 'SCI_FIXED_CONTROL_AXIS')
+            refs['control_' + name] = packet_ref
+        refs.update({key: prior_readout['inputs'][prior_readout['payloads'][role]['input_key']]
+            for key, role in (('events_arrays', 'events'), ('episode_arrays', 'episode_context'))})
+        refs['event_certificate'] = prior_readout['inputs'][prior_readout['documents']['event_certificate']]
+        refs['episode_result'] = parents['episodes']['result']
+        for key, value in refs.items():
+            # Existing native state SCORE files predate these FINALs, and are
+            # authenticated descendants of the exact original F1 manifest.
+            if key not in ('state_score_arrays', 'state_score_certificate'):
+                need((value['path'], value['sha256']) in pairs, 'SCI_DECLARED_MEMBER:' + key)
+            inputs[key] = value
+        cert = base.read(inputs['conditional_score_certificate']); state_cert = base.read(inputs['state_score_certificate'])
+        event = base.read(inputs['event_certificate']); factory = base.read(inputs['factory_reference'])
+        need(factory == base.read(accepted['INITIAL']['factory_reference'])
+            and inputs['initial_score'] == accepted['INITIAL']['initial_score']
+            and factory['model_contract'] == facts['model_contract'] and factory['FIT_rows'] == facts['FIT_rows']
+            and factory['FIT_issue_ns_sha256'] == facts['FIT_issue_ns_sha256'], 'SCI_FACTORY')
+        need(cert['fold_id'] == 'F1'
+            and cert['population_role'] == 'SCORE' and cert['arrays'] == inputs['conditional_score_arrays']
+            and cert['rows'] == fold['score']['rows'] == 70881
+            and cert['issue_ns_sha256'] == fold['score']['issue_ns_sha256']
+            and cert['source_rows_sha256'] == fold['score']['source_rows_sha256']
+            and cert['normalization'] == inputs['normalization'] and cert['source_snapshot'] == inputs['source_snapshot']
+            and cert['task_contract'] == inputs['task_contract'] and cert['fit_class_prior'] == inputs['fit_prior']
+            and cert['model_schema'] == inputs['model_schema'] and cert['upper_ns'] == fold['score']['upper_ns']
+            and state_cert['arrays'] == inputs['state_score_arrays'] and state_cert['population_role'] == 'SCORE'
+            and cert['source_event_arrays'] == inputs['events_arrays'] == event['arrays']
+            and event['fold_id'] == 'F1' and event['population_role'] == 'SCORE'
+            and event['rows'] == cert['rows'] and event['upper_ns'] == cert['upper_ns']
+            and event['levels'] == cert['levels'] == base.read(inputs['task_contract'])['source_FIT_levels']
+            and event['source_dataset'] == cert['source_dataset'], 'SCI_SCORE_METADATA')
+        need(ep['context']['episode_identity']['fold_id'] == 'F1'
+            and ep['context']['episode_identity']['population_role'] == 'SCORE'
+            and ep['context']['episode_identity']['read_end_exclusive_ns'] == cert['upper_ns']
+            and ep['private_arrays']['EPISODE_CONTEXT']['arrays'] == inputs['episode_arrays'], 'SCI_EPISODE_METADATA')
+        procedure = base.read(inputs['procedure']); recipe = procedure['recipe']
+        need((facts['FIT_rows'], facts['known_SIDE_rows'], recipe['train_batch_rows'], recipe['passes'],
+              recipe['checkpoint_every_optimizer_updates'], recipe['scheduler']) == (70579, 12927, 96, 2, 256, None), 'SCI_FIXED_RECIPE')
+    limits = {'model_constructions': 1, 'NN_forwards': 2481, 'provider_packet_gathers': 2481, 'forward_rows': 237893,
+        'optimizer_constructions': 1, 'optimizer_updates': 270, 'backward_calls': 270, 'normalization_fits': 0,
+        'raw_feature_materializations': 0, 'SCORE_rows': 70881, 'TEST_rows': 0,
+        'checkpoint_writes': 2, 'checkpoint_readbacks': 2, 'checkpoint_loads': 0, 'model_restores': 0,
+        'frozen_prediction_packet_loads': 5, 'model_fits': 1}
+    budget = {'acceptance': acceptance, 'formula': 'INITIALsetup + 268*WARM96 + 2*max(WARMtail,COLDtail) + (2+739/736)*INITIALtotal',
+        'measured_extrapolation_seconds': accepted['INITIAL']['setup_seconds'] + 268 * accepted['WARM']['timing'][0]['seconds']
+            + 2 * max(accepted['WARM']['timing'][1]['seconds'], accepted['COLD']['timing'][0]['seconds'])
+            + (2 + 739 / 736) * accepted['INITIAL']['elapsed_seconds'],
+        'scope': 'conservative measured arithmetic, not a runtime guarantee; additional report/checkpoint/IO overhead is bounded by exact deadline'}
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'name': name, 'stage': name.lower(),
+        'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners, 'inputs': inputs,
+        'parents': args['parents'], 'scientific_parents': {role: {k: 'sci_' + role + '_' + k for k in refs} for role, refs in parents.items()},
+        'qualification_source_prefix_sha256': prefix_sha, 'architecture': args['architecture'], 'seed': args['seed'],
+        'metadata': {**facts, 'runtime': runtime, 'SCORE_rows': cert['rows'], 'SCORE_issue_ns_sha256': cert['issue_ns_sha256'],
+            'SCORE_source_rows_sha256': cert['source_rows_sha256']}, 'factory': factory,
+        'payload_stat': {k: payload_stat(inputs[k]) for k in SCI_PAYLOADS}, 'recipe': recipe,
+        'schedule': {'passes': 2, 'batch_rows': 96, 'batches_per_pass': 135, 'logical_batches': 270,
+            'update_flags': [True] * 270, 'shuffle': False, 'drop_last': False, 'tail_rows': 63,
+            'FIT_evaluation_after_updates': [135, 270], 'FIT_evaluation_rows': 70579, 'readout_batch_rows': 96,
+            'SCORE_evaluation_after_updates': [270], 'checkpoint_after_updates': [256, 270]},
+        'path_summary_quantiles': SCI_QUANTILES, 'contact_at_update': 2, 'budget_basis': budget,
+        'execution': scientific_execution(), 'max_invocations': 1, 'limits': limits, 'training_authorized': True,
+        'main_fit_authorized': False, 'full_epoch_authorized': False, 'model_or_threshold_selection_authorized': False,
+        'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def validate_scientific_gate(policy, plan, binding, *, admitted):
+    need(all(policy.get(k) is (admitted if k in ('training_enabled', 'native_training_enabled') else False)
+        for k in base.CLOSED_FLAGS), 'SCI_EXACT_GLOBAL_FLAGS')
+    g = policy.get(plan['stage'], {})
+    need(g.get('status') == ('ADMITTED_ONE_USE' if admitted else 'PREPARED_NOT_ADMITTED')
+        and g.get('plan') == binding and g.get('execution_authorized') is admitted and g.get('training_authorized') is admitted
+        and g.get('scientific_fit_authorized') is admitted and g.get('relaunch_authorized') is False
+        and g.get('TEST_authorized') is False, 'SCI_EXACT_GATE')
+    need(all(type(g.get(k)) is int and g[k] == v for k, v in {'max_invocations': 1, 'claimed_invocations': 0,
+        'completed_invocations': 0, 'remaining_invocations': int(admitted)}.items()), 'SCI_ONE_USE_COUNTERS')
+    q = base.read(g['source_qualification'])
+    need(q['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS' and q['source_owner_scopes'][SCHEMA] == plan['source_owners'], 'SCI_SOURCE_SCOPE')
+    if admitted:
+        w = policy['current_work'][WORK_KEY]
+        need(w['active_plan'] == binding and w['active_stage'] == plan['stage'] and g.get('SOURCE_backup_verified') is True, 'SCI_ACTIVE_SOURCE')
+        src = g['SOURCE_backup']; receipt, manifest = (base.read(src[k]) for k in ('receipt', 'manifest'))
+        need(receipt['label'] == 'SOURCE' and receipt['plan'] == manifest['plan'] == binding
+            and receipt['manifest_sha256'] == src['manifest']['sha256']
+            and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+            and receipt['members_verified'] == len(manifest['files']), 'SCI_SOURCE_PHYSICAL')
+        pairs = {(v['path'], v['sha256']) for v in manifest['files']}
+        required = [binding, g['source_qualification']] + [v for v in plan['inputs'].values() if Path(v['path']).suffix == '.json']
+        required += [{'path': str(base.REPO / k), 'sha256': v} for k, v in plan['source_owners'].items()]
+        need(all((v['path'], v['sha256']) in pairs for v in required), 'SCI_SOURCE_MEMBERS')
+
+
+def scientific_payload_guard(plan):
+    inputs = dict(plan['inputs']); keys = list(SCI_PAYLOADS)
+    for i, name in enumerate(SCI_OUTPUTS):
+        key = 'sci_owned_' + str(i); inputs[key] = {'path': str(Path(plan['output_root']) / name)}; keys.append(key)
+    state = ancestry.payload_guard({'inputs': inputs, 'payloads': {k: {'input_key': k} for k in keys}})
+    state.update(model_payloads_authorized=True, unbound_model_payloads_authorized=False,
+        checkpoint_scope='only own SCI cursor256/final270; no technical or external weights')
+    return state
+
+
+def inspect_scientific(path, sha256, *, admitted):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'SCI_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding); root = Path(p['output_root'])
+    need(p['schema_version'] == SCHEMA + '_plan' and p['kind'] == 'cuda_scientific'
+        and p['source_commit'] == base.git('rev-parse', 'HEAD')
+        and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py',
+            'gx1/audit/native_ta_feature_evidence_v1.py', 'gx1/contracts/gx1_capped_execution_v1.py',
+            'scripts/gx1_capped_run.sh', 'scripts/gx1_guarded_trainer_exec.sh'} <= set(p['source_owners']), 'SCI_SOURCE_KIND')
+    need(root.is_absolute() and root.resolve() == root and root.name == p['name']
+        and root.parent == Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') and not root.exists(), 'SCI_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
+        and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'SCI_FROZEN_SOURCE')
+    pref = base.ref(base.POLICY); validate_scientific_gate(base.read(pref), p, binding, admitted=admitted)
+    guard = scientific_payload_guard(p)
+    pm = p['scientific_parents']
+    need(set(pm) == set(SCI_PARENTS) and all(set(v) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
+        and all(v[k] == 'sci_' + role + '_' + k for k in v) for role, v in pm.items()), 'SCI_PARENT_PROJECTION')
+    rebuilt = build_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
+        parents={role: {k: p['inputs'][v] for k, v in refs.items()} for role, refs in pm.items()}, acceptance=p['inputs']['qualification_acceptance'])
+    need(p == rebuilt and not torch.cuda.is_initialized(), 'SCI_CANONICAL_METADATA')
+    live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
+    return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
+        'preflight': not admitted, 'payload_guard': guard}
+
+
+def scientific_score_context(plan, fit_ctx):
+    ctx = data.load_context(plan['inputs']['fold_manifest'], population='score', shared_provider=fit_ctx['provider'])
+    cert = base.read(plan['inputs']['conditional_score_certificate'])
+    target = decode_npz(plan['inputs']['conditional_score_arrays'], cert['array_headers'])
+    need(ctx['population_role'] == 'SCORE' and ctx['rows'] == plan['metadata']['SCORE_rows']
+        and ctx['feature_archive_decodes'] == 0 and ctx['provider'] is fit_ctx['provider']
+        and ctx['normalization'] == fit_ctx['normalization'] and ctx['input_binding'] == fit_ctx['input_binding']
+        and np.array_equal(target['issue_ns'], ctx['truth']['issue_ns'])
+        and np.array_equal(target['source_rows'], ctx['source_rows'])
+        and base.digest(target['issue_ns']) == plan['metadata']['SCORE_issue_ns_sha256']
+        and base.digest(target['source_rows']) == plan['metadata']['SCORE_source_rows_sha256'], 'SCI_ACTUAL_SCORE_CONTEXT')
+    return ctx, target
+
+
+@contextmanager
+def scientific_contact(model, layout):
+    import torch
+    records, last, handles = {}, {}, []
+    def capture(key, value):
+        need(key not in records and isinstance(value, torch.Tensor) and value.requires_grad
+            and bool(torch.isfinite(value).all()), 'SCI_GENUINE_ROUTE:' + key)
+        record = {'forward_calls': 1, 'activation_shape': list(value.shape), 'autograd_connected': False,
+            'nonzero_gradient_cells': 0, 'gradient_L2': 0.}; records[key] = record
+        def gradient(g):
+            need(bool(torch.isfinite(g).all()), 'SCI_ROUTE_GRADIENT_FINITE')
+            record.update(autograd_connected=True, nonzero_gradient_cells=int(torch.count_nonzero(g)),
+                gradient_L2=float(torch.linalg.vector_norm(g.detach().to(torch.float64))))
+        handles.append(value.register_hook(gradient))
+    try:
+        for family in layout['families']:
+            handles.append(model.backbone.specialist_proj[family].register_forward_hook(
+                lambda m, a, out, f=family: capture('local.' + f, out)))
+            for tf in layout['timeframes']:
+                def gate(m, a, out, f=family, t=tf):
+                    last[f] = t; capture('gate.' + t + '.' + f, out)
+                handles.append(model.backbone.mtf_feature_context_gate[tf.lower() + '__' + family].register_forward_hook(gate))
+            def projection(m, a, out, f=family):
+                need(f in last, 'SCI_PROJECTION_WITHOUT_GATE'); capture('family_tf.' + last.pop(f) + '.' + f, out)
+            handles.append(model.backbone.mtf_family_proj[family].register_forward_hook(projection))
+        yield records
+        expected = {'local.' + f for f in layout['families']} | {p + '.' + t + '.' + f
+            for p in ('gate', 'family_tf') for t in layout['timeframes'] for f in layout['families']}
+        need(set(records) == expected and not last and all(v['autograd_connected'] for v in records.values()), 'SCI_ALL_GENUINE_ROUTES_CONNECTED')
+    finally:
+        for handle in handles: handle.remove()
+
+
+def scientific_readout(model, ctx, target, prior, plan, root, name, counts, *, score=False):
+    import torch
+    from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import binary_summary
+    before, outside = cuda_state(model), _qualification_outside(model); n = ctx['rows']; batch = plan['schedule']['readout_batch_rows']
+    logits, valid = np.empty((n, 1), np.float32), np.empty((n, 1), bool); rows = 0; began = time.monotonic()
+    try:
+        model.eval()
+        with torch.inference_mode():
+            for left in range(0, n, batch):
+                take = np.arange(left, min(left + batch, n), dtype=np.int64); packet = data.packet(ctx, take)
+                counts['provider_packet_gathers'] += 1; output = _qualification_forward(model, packet['features'])
+                counts['NN_forwards'] += 1; counts['forward_rows'] += len(take); rows += len(take)
+                if score: counts['SCORE_rows'] += len(take)
+                logits[take] = output['conditional_side_logits'].cpu().numpy()
+                valid[take] = output['conditional_side_prediction_valid'].cpu().numpy()
+    finally:
+        for key, module in model.named_modules(): module.training = before['modes'][key]
+    need(rows == n and valid.all() and cuda_state(model) == before and _qualification_outside(model) == outside, 'SCI_READOUT_NONMUTATION')
+    prediction = _publish_qualification_npz(root, name + '.npz', {'conditional_side_logits': logits,
+        'conditional_side_prediction_valid': valid, 'issue_ns': target['issue_ns'], 'source_rows': target['source_rows']})
+    prediction.update(task_contract=plan['inputs']['task_contract'], model_schema=plan['inputs']['model_schema'],
+        fit_class_prior=plan['inputs']['fit_prior'], population_role='SCORE' if score else 'FIT', rows=n)
+    known = target['event_mask'][:, 0]
+    metrics = binary_summary(logits[known, 0].astype(np.float64), target['event'][known, 0], train_positive_prior=prior['positive_probability'])
+    report = {'rows': n, 'known_SIDE_rows': int(known.sum()), 'unknown_SIDE_rows': int((~known).sum()), 'metrics': metrics,
+        'prediction': prediction, 'model_state': before['state'], 'full_state_before': before, 'full_state_after': cuda_state(model),
+        'issue_ns_sha256': base.digest(target['issue_ns']), 'source_rows_sha256': base.digest(target['source_rows']),
+        'elapsed_seconds': time.monotonic() - began, 'state_RNG_modes_buffers_preserved': True}
+    receipt = base.publish_json(root, name + '_SCORE.json', report)
+    return prediction, report, receipt, {'conditional_side_logits': logits, 'conditional_side_prediction_valid': valid,
+        'issue_ns': target['issue_ns'], 'source_rows': target['source_rows']}
+
+
+def scientific_checkpoint(root, name, model, optimizer, trajectory, binding, cursor, steps, scores, runtime):
+    import copy, torch
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    before, outside = cuda_state(model), _qualification_outside(model); names = trajectory['optimizer_parameter_names']
+    cp = train.make_checkpoint(model, optimizer, trajectory=trajectory, original_plan_ref=binding, lane='scientific', cursor=cursor,
+        steps=copy.deepcopy(steps), scores=copy.deepcopy(scores), producer_runtime=runtime, optimizer_parameter_names=names)
+    proof = train.checkpoint_proof(cp); saved_ref = core.publish_checkpoint(root / (name + '.pt'), cp)
+    saved = torch.load(saved_ref['path'], map_location='cpu', weights_only=True)
+    need(train.checkpoint_proof(saved) == proof and core.state_sha(saved) == core.state_sha(cp)
+        and cuda_state(model) == before and _qualification_outside(model) == outside, 'SCI_CHECKPOINT_DISK_STATE')
+    receipt = base.publish_json(root, name + '_RECEIPT.json', {'plan': binding, 'checkpoint': saved_ref,
+        'cursor': cursor, 'proof': proof, 'outside': outside, 'scientific_only': True, 'qualification_weights_used': False})
+    return {'checkpoint': saved_ref, 'receipt': receipt}
+
+
+def scientific_diagnostics(plan, target, prediction, metadata, fit_scores, counts):
+    from gx1.audit.native_ta_feature_evidence_v1 import review_conditional_direction_outputs
+    event_cert = base.read(plan['inputs']['event_certificate']); episode = base.read(plan['inputs']['episode_result'])
+    events = decode_npz(plan['inputs']['events_arrays'], event_cert['array_headers'])
+    legs = decode_npz(plan['inputs']['episode_arrays'], episode['private_arrays']['EPISODE_CONTEXT']['array_headers'])
+    ctx = episode['context']; packet = {'contract': ctx['episode_contract'], 'identity': ctx['episode_identity'],
+        'legs': legs['legs'], 'legs_sha256': ctx['legs_sha256']}
+    predictions = {'native_full_direction': prediction}; metas = {'native_full_direction': metadata}
+    fit = {'native_full_direction': fit_scores}; fixed = base.read(plan['inputs']['fixed_control_readout_plan'])
+    for name in SCI_CONTROLS:
+        result = base.read(plan['inputs']['sci_' + name + '_result'])
+        spec = fixed['payloads']['prediction_' + name]
+        predictions[name] = decode_npz(plan['inputs']['control_' + name], ancestry.at(result, spec['headers_path']))
+        counts['frozen_prediction_packet_loads'] += 1; metas[name] = result['SCORE_predictions']
+        fit[name] = {'curves': result['curves']} if 'curves' in result else {'whole_FIT_metrics': result['whole_FIT_metrics']}
+    return review_conditional_direction_outputs(targets=target, target_certificate=base.read(plan['inputs']['conditional_score_certificate']),
+        task_contract=base.read(plan['inputs']['task_contract']), fit_prior=base.read(plan['inputs']['fit_prior']),
+        predictions=predictions, prediction_metadata=metas, fit_aggregates=fit, events=events, event_certificate=event_cert, episode_context=packet,
+        max_rows=plan['metadata']['SCORE_rows'], max_legs=episode['private_arrays']['EPISODE_CONTEXT']['array_headers']['legs']['shape'][0],
+        model_names=('native_full_direction', *SCI_CONTROLS), path_summary_quantiles=plan['path_summary_quantiles'])
+
+
+def scientific(plan, binding, root):
+    import torch
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import native_future_state_m5_side_mean_cold_v1 as cold
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    model, fit_ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
+    counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
+    model.train(True); initial = cuda_state(model); outside = _qualification_outside(model)
+    names = [n for n, _ in model.trainable_named_parameters()]
+    need(initial == plan['factory']['factory_state'] and outside == plan['factory']['outside']
+        and names == plan['factory']['optimizer_parameter_names'] and recipe == plan['recipe'], 'SCI_FRESH_OWN_FACTORY')
+    optimizer = torch.optim.AdamW(model.trainable_parameters(), **recipe['optimizer']); counts['optimizer_constructions'] += 1
+    need(not optimizer.state and [id(p) for g in optimizer.param_groups for p in g['params']]
+        == [id(p) for p in model.trainable_parameters()], 'SCI_POSITIVE_OPTIMIZER_MEMBERSHIP')
+    trajectory = {'schema_version': SCHEMA + '_scientific_trajectory', 'model_contract': plan['metadata']['model_contract'],
+        'optimizer_parameter_names': names, 'schedule': plan['schedule'], 'recipe': recipe,
+        'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
+        'normalization': plan['inputs']['normalization'], 'fit_prior': plan['inputs']['fit_prior'],
+        'task_contract': plan['inputs']['task_contract'], 'FIT_active_rows': plan['inputs']['fit_active_rows'],
+        'FIT_active_issue_ns_sha256': base.digest(target['issue_ns'][active]), 'initial_factory_reference': plan['inputs']['factory_reference']}
+    layout = evidence.compile_technical_evidence_layout(input_normalization=fit_ctx['normalization'])
+    steps, timing, checkpoints, fit_scores, prediction_refs = [], [], {}, {}, {}; contact = None
+    scores = {'INITIAL': plan['inputs']['initial_score']}; batch = plan['schedule']['batch_rows']; batches = plan['schedule']['batches_per_pass']
+    allocator = []
+    need(len(active) == (batches - 1) * batch + plan['schedule']['tail_rows'], 'SCI_ACTUAL_SAMPLER_GEOMETRY')
+    for cursor in range(1, plan['schedule']['logical_batches'] + 1):
+        j = (cursor - 1) % batches; take = active[j * batch:min((j + 1) * batch, len(active))]; began = time.monotonic()
+        if cursor == plan['contact_at_update']:
+            with scientific_contact(model, layout) as contact:
+                step = _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j)
+        else:
+            step = _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j)
+        counts['NN_forwards'] += 1; counts['provider_packet_gathers'] += 1; counts['forward_rows'] += len(take)
+        counts['optimizer_updates'] += 1; counts['backward_calls'] += 1; steps.append(step)
+        timing.append({'cursor': cursor, 'rows': len(take), 'seconds': time.monotonic() - began})
+        if cursor in plan['schedule']['FIT_evaluation_after_updates']:
+            cold.require_outside(outside, _qualification_outside(model))
+            name = 'FIT_PASS' + str(cursor // batches).zfill(3)
+            allocator.append(train.release_phase_allocator_cache(model, optimizer, label='TRAIN_TO_' + name))
+            pred, report, receipt, arrays = scientific_readout(model, fit_ctx, target, prior, plan, root, name, counts)
+            fit_scores[name] = report; scores[name] = receipt; prediction_refs[name] = pred; del arrays
+            if cursor < plan['schedule']['logical_batches']:
+                allocator.append(train.release_phase_allocator_cache(model, optimizer, label=name + '_TO_TRAIN'))
+        if cursor in plan['schedule']['checkpoint_after_updates']:
+            name = 'CURSOR256' if cursor == 256 else 'FINAL270'
+            checkpoints[name] = scientific_checkpoint(root, name, model, optimizer, trajectory, binding, cursor, steps, scores, runtime)
+            counts['checkpoint_writes'] += 1; counts['checkpoint_readbacks'] += 1
+    need(counts['optimizer_updates'] == 270 and contact is not None, 'SCI_FIXED_FINAL_ONLY')
+    counts['model_fits'] += 1
+    cold.require_outside(outside, _qualification_outside(model))
+    allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FIT_PASS002_TO_FINAL_SCORE'))
+    score_ctx, score_target = scientific_score_context(plan, fit_ctx)
+    pred, report, receipt, arrays = scientific_readout(model, score_ctx, score_target, prior, plan, root, 'SCORE_PREDICTIONS', counts, score=True)
+    allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FINAL_SCORE_TO_OUTPUT_DIAGNOSTICS'))
+    diagnostic = scientific_diagnostics(plan, score_target, arrays, pred, fit_scores, counts)
+    diagnostic_ref = base.publish_json(root, 'DIRECTION_PATH_DIAGNOSTICS.json', diagnostic)
+    need(counts == plan['limits'], 'SCI_ACTUAL_COUNTS')
+    contact_ref = base.publish_json(root, 'GENUINE_CONTACT.json', {'layout_sha256': layout['contract_sha256'], 'at_update': plan['contact_at_update'],
+        'routes': contact, 'batch_issue_ns_sha256': steps[plan['contact_at_update'] - 1]['issue_ns_sha256'],
+        'model_contract': model.research_objective, 'extra_forwards': 0, 'extra_backwards': 0,
+        'scope': 'actual family/TF calls and existing-loss gradients; no family predictive/economic utility claim'})
+    return {'complete': True, 'metadata_identity': plan['metadata'], 'counts': counts, 'trajectory': trajectory,
+        'setup_seconds': setup, 'training_timing': timing, 'FIT_scores': fit_scores, 'FIT_predictions': prediction_refs,
+        'allocator_phase_releases': allocator, 'frozen_prediction_packet_loads': counts['frozen_prediction_packet_loads'],
+        'SCORE_predictions': pred, 'SCORE_score': receipt, 'diagnostics': diagnostic_ref, 'genuine_contact': contact_ref,
+        'checkpoints': checkpoints, 'factory_reference': plan['inputs']['factory_reference'],
+        'qualification_weights_loaded': False, 'feature_archive_decodes': fit_ctx['feature_archive_decodes'] + score_ctx['feature_archive_decodes'],
+        'normalization_application': 'unchanged raw provider packets, canonical body normalization once',
+        'SCORE_labels_loaded': True, 'SCORE_rows_forwarded': counts['SCORE_rows'], 'TEST_accessed': False,
+        'model_or_threshold_selected': False, 'additional_epoch_authorized': False, 'economic_edge_proven': False}
+
+
+def run_scientific(path, sha256, *, preflight=False):
+    from gx1.contracts.gx1_capped_execution_v1 import require_full_direction_cuda_scientific_execution
+    proof = require_full_direction_cuda_scientific_execution(plan_sha256=sha256)
+    bound = proof['bound_metadata']; execution = {k: v for k, v in proof.items() if k != 'bound_metadata'}
+    plan, binding, pref, guard = (bound[k] for k in ('plan_value', 'plan', 'policy', 'payload_guard'))
+    need(binding == {'path': str(path), 'sha256': sha256} and bound['preflight'] is preflight, 'SCI_CALL_BINDING')
+    if preflight: return {'status': 'PREFLIGHT_SCI_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL', 'plan': binding, 'execution': execution}
+    root = Path(plan['output_root']); root.mkdir()
+    claim = base.publish_json(root, 'CLAIM.json', {'plan': binding, 'policy': pref, 'pid': os.getpid(),
+        'observed_utc': datetime.now(timezone.utc).isoformat(), 'execution': execution})
+    def timeout(_s, _f): raise TimeoutError('FULL_DIRECTION_SCI_DEADLINE')
+    previous = signal.signal(signal.SIGALRM, timeout); signal.alarm(plan['execution']['internal_seconds']); began = time.monotonic()
+    try:
+        import torch
+        from gx1.audit import native_future_state_step_observer_cold_recovery_v1 as recovery
+        result = scientific(plan, binding, root); torch.cuda.synchronize()
+        peak = {'CUDA_peak_allocated_bytes': int(torch.cuda.max_memory_allocated()),
+            'CUDA_peak_reserved_bytes': int(torch.cuda.max_memory_reserved()),
+            'peak_RSS_bytes': int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * 1024}
+        need(peak['CUDA_peak_reserved_bytes'] <= plan['execution']['cuda_peak_reserved_bytes_max'], 'SCI_VRAM_BOUND')
+        boots = recovery.observe_boots(); expected = {k: plan['metadata']['runtime'][k] for k in ('physical_windows_boot_id', 'wsl_boot_id')}
+        need(recovery.boot_matches(expected, boots), 'SCI_BOOT_BOOKENDS')
+        need(base.ref(base.POLICY) == pref and all(base.sha(base.REPO / k) == v for k, v in plan['source_owners'].items()), 'SCI_SOURCE_POLICY_BOOKENDS')
+        need(all(payload_stat(plan['inputs'][k]) == v for k, v in plan['payload_stat'].items()) and guard['denied_attempts'] == 0, 'SCI_PAYLOAD_BOOKENDS')
+        need(all(base.ref(v['path']) == v for v in plan['inputs'].values() if Path(v['path']).suffix == '.json'), 'SCI_JSON_BOOKENDS')
+        rb = base.publish_json(root, 'RESULT.json', {**result, **peak, 'plan': binding, 'claim': claim, 'execution': execution,
+            'elapsed_seconds': time.monotonic() - began, 'boot_bookends': boots, 'payload_guard': guard,
+            'source_unchanged': True, 'policy_unchanged': True, 'all_input_bookends': True, 'M1_used': False, 'Entry_authority': False})
+        terminal = {'status': 'COMPLETE', 'exit_code': 0, 'plan': binding, 'claim': claim, 'result': rb, 'test_data_used': False}
+        base.publish_json(root, 'TERMINAL.json', terminal); return terminal
+    except BaseException as exc:
+        base.publish_json(root, 'TERMINAL.json', {'status': 'FAILED_CONSUMED', 'exit_code': 1,
+            'plan': binding, 'claim': claim, 'error_type': type(exc).__name__, 'error': str(exc), 'test_data_used': False})
+        raise
+    finally:
+        signal.alarm(0); signal.signal(signal.SIGALRM, previous)
+
+
+def _dispatch_scientific_main():
+    p = argparse.ArgumentParser(allow_abbrev=False)
+    p.add_argument('--plan-json', type=Path, required=True); p.add_argument('--plan-sha256', required=True)
+    p.add_argument('--preflight', action='store_true'); a = p.parse_args()
+    document = base.read({'path': str(a.plan_json), 'sha256': a.plan_sha256})
+    if document.get('kind') == 'cuda_scientific':
+        print(json.dumps(run_scientific(a.plan_json, a.plan_sha256, preflight=a.preflight), allow_nan=False))
+    else: _dispatch_qualification_main()
+
+
 if __name__ == '__main__':
-    _dispatch_qualification_main()
+    _dispatch_scientific_main()

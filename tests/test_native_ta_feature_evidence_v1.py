@@ -419,3 +419,138 @@ def test_conditional_same_cohort_weighting_and_full_first_hit_manual_oracle():
     assert first['model_minus_prior_NLL']==pytest.approx(sum(w*v for w,v in zip(fw,d)))
     assert first['model_minus_prior_Brier']==pytest.approx(sum(w*v for w,v in zip(fw,b)))
     assert result['model_minus_prior_NLL']==pytest.approx(sum(d)/6)
+
+
+def native_conditional_direction_fixture():
+    """Synthetic one-function F32 packet; never an alias for a genuine run."""
+    a=conditional_direction_fixture();name='native_full_direction'
+    packet=copy.deepcopy(a['predictions']['tcn'])
+    packet['conditional_side_logits']=np.array([-.2,.7,0.,.3,-.4,1.3,-.7,.4,0.,-.1],np.float32)[:,None]
+    metadata=copy.deepcopy(a['prediction_metadata']['tcn'])
+    z=packet['conditional_side_logits']
+    metadata['array_headers']['conditional_side_logits']={'shape':list(z.shape),'dtype':z.dtype.str,'sha256':e.metrics.digest(z)}
+    a.update(predictions={name:packet},prediction_metadata={name:metadata},
+        fit_aggregates={name:{'synthetic_FIT_aggregate':True}},model_names=(name,))
+    return a
+
+
+def test_conditional_native_f32_authentication_then_f64_scores_without_alias_or_mutation():
+    a=native_conditional_direction_fixture();name=a['model_names'][0]
+    before=copy.deepcopy(a['predictions'][name]);result=e.review_conditional_direction_outputs(**a)
+    assert set(result['models'])=={name}
+    packet=a['predictions'][name];z=packet['conditional_side_logits'][:,0]
+    mask=a['targets']['event_mask'][:,0];y=a['targets']['event'][:,0]
+    expected=sum(math.log1p(math.exp(float(-v if yy else v))) for v,yy in zip(z[mask],y[mask]))/int(mask.sum())
+    assert result['models'][name]['pooled']['NLL']==pytest.approx(expected,rel=0,abs=1e-14)
+    assert z.dtype==np.float32 and all(np.array_equal(before[k],v)for k,v in packet.items())
+    assert 'H1_descriptive_path_weighting'not in result['models'][name]
+    other=copy.deepcopy(a);other['predictions'][name]['conditional_side_logits']=z.astype(np.float64)[:,None]
+    zz=other['predictions'][name]['conditional_side_logits']
+    other['prediction_metadata'][name]['array_headers']['conditional_side_logits']={
+        'shape':list(zz.shape),'dtype':zz.dtype.str,'sha256':e.metrics.digest(zz)}
+    assert e.review_conditional_direction_outputs(**other)==result
+
+
+def test_conditional_default_arguments_preserve_original_five_control_output():
+    a=conditional_direction_fixture()
+    implicit=e.review_conditional_direction_outputs(**a)
+    explicit=e.review_conditional_direction_outputs(**a,model_names=list(e.CONDITIONAL_DIRECTION_CONTROLS),path_summary_quantiles=None)
+    assert implicit==explicit and list(implicit['models'])==list(e.CONDITIONAL_DIRECTION_CONTROLS)
+    assert all('quantiles'not in implicit['models'][name]['all_issue_path_outcomes']['M5']['issued_sign']['bps']['mfe']
+               and 'H1_descriptive_path_weighting'not in implicit['models'][name] for name in e.CONDITIONAL_DIRECTION_CONTROLS)
+
+
+@pytest.mark.parametrize('bad',['stale_dtype_header','f16','forged_sha','missing_model','duplicate_name','empty_names'])
+def test_conditional_native_rejects_unbound_dtype_or_model_set(bad):
+    a=native_conditional_direction_fixture();name=a['model_names'][0]
+    z=a['predictions'][name]['conditional_side_logits'];header=a['prediction_metadata'][name]['array_headers']['conditional_side_logits']
+    if bad=='stale_dtype_header':header['dtype']=np.dtype('float64').str
+    elif bad=='forged_sha':header['sha256']='0'*64
+    elif bad=='f16':
+        z=z.astype(np.float16);a['predictions'][name]['conditional_side_logits']=z
+        header.update(dtype=z.dtype.str,sha256=e.metrics.digest(z))
+    elif bad=='missing_model':a['predictions'].clear()
+    elif bad=='duplicate_name':a['model_names']=(name,name)
+    else:a['model_names']=()
+    with pytest.raises((ValueError,KeyError)):e.review_conditional_direction_outputs(**a)
+
+
+def test_conditional_path_linear_quantiles_hand_oracle_and_same_support():
+    a=native_conditional_direction_fixture();name=a['model_names'][0]
+    # Full valid non-tie path cohort is rows 0,1,4,5,6,7,9; it includes UNKNOWN sides.
+    selected=[0,1,4,5,6,7,9];which=np.where(a['predictions'][name]['conditional_side_logits'][:,0]>0,0,1)
+    values={'mfe':[-3.,-1.,0.,2.,4.,8.,10.],
+            'pre_mfe_mae_lower':[0.,1.,2.,3.,4.,5.,6.],
+            'pre_mfe_mae_upper':[2.,3.,4.,5.,6.,7.,8.]}
+    for key,data in values.items():
+        field=key+'_bps';a['events'][field][selected,2,which[selected]]=data
+        a['event_certificate']['array_headers'][field]['sha256']=e.metrics.digest(a['events'][field])
+    levels=[0,.5,.9,.95,.99,1]
+    result=e.review_conditional_direction_outputs(**a,path_summary_quantiles=levels)['models'][name]
+    report=result['all_issue_path_outcomes']['H1']['issued_sign']['bps']
+    assert report['path_observed']==7 and report['mfe']['negative_count']==2
+    expected={'mfe':[-3.,2.,8.8,9.4,9.88,10.],
+              'pre_mfe_mae_lower':[0.,3.,5.4,5.7,5.94,6.],
+              'pre_mfe_mae_upper':[2.,5.,7.4,7.7,7.94,8.]}
+    for key,oracle in expected.items():
+        assert [q['probability']for q in report[key]['quantiles']]==levels
+        assert [q['value']for q in report[key]['quantiles']]==pytest.approx(oracle)
+    assert 'quantiles'not in report['signed_terminal']
+    for lane in ('issued_sign','opposite_issued_sign','always_UP_same_issues','always_DOWN_same_issues'):
+        assert result['all_issue_path_outcomes']['H1'][lane]['bps']['path_observed']==7
+
+
+def test_conditional_h1_weighted_ecdf_hand_oracle_distinguishes_same_cohort_and_groups():
+    a=native_conditional_direction_fixture();name=a['model_names'][0];tick=e.TICK_NS
+    # Move row0 outside the two complete episodes, retaining its own first-cause fact.
+    lo=int(a['targets']['issue_ns'][0]+7*tick)
+    for key,value in [('first_hit_interval_lower_ns',lo),('first_hit_interval_upper_ns',lo+tick),
+                      ('first_observed_hit_source_row',107),('event_available_ns',lo+tick)]:
+        field='path_event_'+key;a['events'][field][0,2,0,3]=value
+        a['event_certificate']['array_headers'][field]['sha256']=e.metrics.digest(a['events'][field])
+    a['targets']['event_available_ns'][0,0]=lo+tick
+    a['target_certificate']['array_headers']['event_available_ns']['sha256']=e.metrics.digest(a['targets']['event_available_ns'])
+    rows=[0,1,5,6,7];which=np.where(a['predictions'][name]['conditional_side_logits'][:,0]>0,0,1)
+    for field,values in [('mfe_bps',[-4.,-2.,2.,6.,10.]),
+                         ('pre_mfe_mae_lower_bps',[0.,2.,10.,14.,18.]),
+                         ('pre_mfe_mae_upper_bps',[1.,3.,11.,15.,19.])]:
+        a['events'][field][rows,2,which[rows]]=values
+        a['event_certificate']['array_headers'][field]['sha256']=e.metrics.digest(a['events'][field])
+    result=e.review_conditional_direction_outputs(**a,path_summary_quantiles=[0,.5,.9,.95,.99,1])['models'][name]
+    whole=result['H1_descriptive_path_weighting'];report=whole['references']['issued_sign']['bps']
+    full=report['same_known_path_cohort'];attached=report['same_associated_path_cohort']
+    assert full['issues']==5 and full['unique_first_hit_rows']==3
+    assert attached['issues']==4 and attached['associated_episodes']==2
+    assert report['known_path_unassociated_issues']==1
+    # First-hit groups [0], [1], [5,6,7]: weights 1/3,1/3,1/9,1/9,1/9.
+    assert full['unweighted']['pre_mfe_mae_lower']['mean']==pytest.approx(8.8)
+    assert full['equal_group']['pre_mfe_mae_lower']['mean']==pytest.approx((0+2+14)/3)
+    # SAME associated rows [1,5,6,7], episode sizes1and3; no best issue chosen.
+    assert attached['unweighted']['pre_mfe_mae_lower']['mean']==pytest.approx(11.)
+    assert attached['equal_group']['pre_mfe_mae_lower']['mean']==pytest.approx(8.)
+    assert [q['value']for q in attached['unweighted']['pre_mfe_mae_lower']['quantiles']]==[2.,10.,18.,18.,18.,18.]
+    assert [q['value']for q in attached['equal_group']['pre_mfe_mae_lower']['quantiles']]==[2.,2.,18.,18.,18.,18.]
+    assert attached['equal_group']['mfe']['min']==-2.
+    for lane in whole['references'].values():
+        assert lane['bps']['same_known_path_cohort']['issues']==5
+        assert lane['bps']['same_associated_path_cohort']['issues']==4
+    assert 'no causal filter' in whole['scope']
+
+
+@pytest.mark.parametrize('levels',[[],[.5,.5],[.9,.5],[-.1,.5],[0,float('nan')],[True,.5]])
+def test_conditional_rejects_undeclared_quantile_geometry(levels):
+    with pytest.raises(ValueError,match='PATH_SUMMARY_QUANTILES'):
+        e.review_conditional_direction_outputs(**native_conditional_direction_fixture(),path_summary_quantiles=levels)
+
+
+def test_conditional_empty_path_quantiles_stay_unknown_without_epsilon():
+    a=native_conditional_direction_fixture();name=a['model_names'][0]
+    a['events']['path_observed'][:]=False
+    a['event_certificate']['array_headers']['path_observed']['sha256']=e.metrics.digest(a['events']['path_observed'])
+    report=e.review_conditional_direction_outputs(**a,path_summary_quantiles=[0,.5,.9,.95,.99,1])['models'][name]
+    path=report['all_issue_path_outcomes']['H1']['issued_sign']['bps']
+    weighted=report['H1_descriptive_path_weighting']['references']['issued_sign']['bps']
+    assert path['path_observed']==0 and path['mfe']['mean']is None
+    assert all(q['value']is None for q in path['mfe']['quantiles'])
+    assert weighted['same_known_path_cohort']['issues']==0
+    assert weighted['same_associated_path_cohort']['equal_group']['pre_mfe_mae_upper']['mean']is None

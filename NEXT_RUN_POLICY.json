@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T10:21:00.463665+00:00",
+  "observed_utc": "2026-12-03T10:55:06.670325+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_FUNCTION_QUALIFIED_SCI_SOURCE_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_SCIENTIFIC_SOURCE_READY",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Implement one append-only fixed F1scientific route plus minimal generic diagnostic extension; authenticate this INITIAL/COLD acceptance, fresh seedweights,270updates,fullFIT readouts at bothpassboundaries and finalSCORE2022. Focusedtests/sourcequalification/newmeasureddeadline/preflight/physicalSOURCE/exactone-usepolicy required before launch. No currentSCIhandler/plan/admission.",
+  "next_action": "Commit testedsource, publishpostcommit SCIqualification and fresh127input plan; exact2100/2070 guardedpreflight/physicalSOURCE/one-use admission, then fixed270updates. Allflagsfalse until exactadmission. No model/thresholdselection.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33979,8 +33979,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_FUNCTION_QUALIFIED_SCI_SOURCE_NEXT",
-      "observed_utc": "2026-12-03T10:21:00.463665+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_SCIENTIFIC_SOURCE_READY",
+      "observed_utc": "2026-12-03T10:55:06.670325+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33992,14 +33992,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Implement one append-only fixed F1scientific route plus minimal generic diagnostic extension; authenticate this INITIAL/COLD acceptance, fresh seedweights,270updates,fullFIT readouts at bothpassboundaries and finalSCORE2022. Focusedtests/sourcequalification/newmeasureddeadline/preflight/physicalSOURCE/exactone-usepolicy required before launch. No currentSCIhandler/plan/admission.",
+      "next_action": "Commit testedsource, publishpostcommit SCIqualification and fresh127input plan; exact2100/2070 guardedpreflight/physicalSOURCE/one-use admission, then fixed270updates. Allflagsfalse until exactadmission. No model/thresholdselection.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "MINIMUM_FIXED_NATIVE_SCIENTIFIC_SOURCE_EXTENSION_REQUIRED",
+      "current_stage": "COMMIT_QUALIFIED_SCI_SOURCE_THEN_EXACT_PLAN_PREFLIGHT_SOURCE",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34143,10 +34143,7 @@
           }
         }
       },
-      "prepared_plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_001_PLAN.json",
-        "sha256": "64f03d79c8e7d430efb794f376f1c11758ba447f2c395c65dbea32cff7a51ce1"
-      },
+      "prepared_plan": null,
       "source_qualification": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_INITIAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
         "sha256": "5cc477313361d96505e179bc704452d2903d6d9dba27025187ca1e5d321a8e00"
@@ -34322,7 +34319,7 @@
         "reporting_cohort_weight_gap_resolved": true
       },
       "next_candidate": {
-        "status": "GENUINE_INITIAL_GRADIENT_COLD_PHYSICAL_FINAL_QUALIFIED_NO_SCI_FIT",
+        "status": "SCIENTIFIC_SOURCE_CHECKS_PASS_NOT_EXECUTED",
         "question": "Does existing fullnative pure-XAU M5/MTF representation with a fresh dedicated first-cause direction head improve later direction AND conservative preceding-adverse path profile over fixed compressed controls?",
         "target": "Keep original first_cause.H1.q90.UP_given_first_any_event for the matched diagnostic; keep five-TF state labels and all five path-evaluation domains separate.",
         "representation": "Reuse current build_native_bar_direction_model(return_backbone_only=True), raw9-key pureXAU provider and existing entry_q_timeframe_hidden[:,0] with a fresh standalone SIDE readout. The older IntegratedTA dual/query S/F wrapper is not the current native factory.",
@@ -34780,7 +34777,21 @@
           "no_SCORE_selection_or_HPO": true,
           "known_existing_H1_max_upper_bps": 133.75367543372238,
           "existing_max_same_for_TCN_and_alwaysDOWN": true,
-          "tail_distribution_improvement_proven": false
+          "tail_distribution_improvement_proven": false,
+          "H1_dependence_distributions": {
+            "reason": "Pooled issue tails do not establish movement-level low-adverse quality when issues overlap/repeat.",
+            "statistics": [
+              "weighted_mean",
+              "fixed_quantile_levels_inverse_ECDF"
+            ],
+            "quantile_convention": "smallest observed value with cumulative normalized positive weights >= probability; min/max at0/1; no interpolation",
+            "first_hit": "same known-first-cause and observed-fullpath cohort: unweighted vs each unique first-hit row totalweight1",
+            "associated_episode": "same associated-known-cause and observed-fullpath cohort: unweighted vs each complete associated H1episode totalweight1",
+            "same_issue_masks_for_all_sign_references": true,
+            "no_oracle_best_issue_or_episode_entry": true,
+            "interpretation": "Hindsight descriptive dependence check, never causal selection, independent-trade sample or realized episodecapture",
+            "default_legacy_output_unchanged": true
+          }
         },
         "initial_mechanics_source_checks": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/INITIAL_MECHANICS_SOURCE_CHECKS_001.json",
@@ -35037,7 +35048,16 @@
           "proposed_inner_seconds": 2070,
           "deadline_scope": "Proposal only from measured rates; qualify explicitSCIguardprofile before admission. No inherited870s limit.",
           "scientific_fit_admitted": false,
-          "no_extra_epoch_HPO_TEST_or_trading": true
+          "no_extra_epoch_HPO_TEST_or_trading": true,
+          "fixed_comparison_prediction_packets": 5,
+          "comparison_scope": "Native plus all five already-completed compressed controls in the same new distribution readout; exact closed original SOURCE/FINAL chains and identical SCORE axis; no extra model/forward.",
+          "scientific_gate_field": "scientific_fit_authorized: false prepared/preflight, true only exact admitted invocation, false closed",
+          "allocator_phase_policy": "Reuse existing release_phase_allocator_cache at train/readout/diagnostic boundaries only; no perstep clearing or peak reset.",
+          "resource_reporting": "Record whole-run CUDA max allocated/reserved and process peak RSS; existing hardware limits unchanged."
+        },
+        "scientific_source_checks": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SCIENTIFIC_SOURCE_CHECKS_001.json",
+          "sha256": "9d4dc3ff5dc24142b46816a7b20671e5c588dcbe2190e75dca45e969a30ad3c2"
         }
       },
       "D1_coverage_diagnosis": {
@@ -35073,7 +35093,8 @@
         "physical_missing_bar_cause": "UNKNOWN_NO_HISTORICAL_DAILY_CALENDAR_AUTHORITY",
         "current_H1_candidate_affected": false,
         "next_minimum_if_long_horizon_claims_needed": "Separate bounded existing F1SCORE expected/actual gap timestamps in NewYorktime, counts and observedopenminutes byweekday; no calendarreclassification without dated source-matchedauthority."
-      }
+      },
+      "source_qualification_scope": "Last completed INITIAL/WARM/COLD source generation; not qualification for the in-progress SCI append."
     },
     "current_status_owner": "current_work.direction_low_adverse_work"
   },
