@@ -20,12 +20,16 @@ gunstig MFE, fra minutter til timer/dager, som grunnlag for senere handler.
 Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SOURCE_QUALIFIED_INITIAL_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_QUALIFIED_SAFE_RESTART_CHECK_NEXT`.
 FIT-mål/statistikkjobben er COMPLETE/konsumert; ingen jobb er aktiv.
 Alle seks globale treningsflagg og statistikkporten er false.
 Fysisk SOURCE/FINAL og avgrenset datareview er verifisert. Den nye native
 to-middel-funksjonen og kun INITIAL-worker er implementert/kildekvalifisert.
-Ingen INITIAL er forberedt/innrømmet/kjørt; optimizer og vitenskapelig fit er stengt. Ingen modellvinner/terskel/handelsberedskap.
+Egen INITIAL er COMPLETE/konsumert på hele70579aksen; ingen jobb er aktiv.
+Fysisk FINAL V002 og avgrenset review er verifisert; egen INITIAL er kvalifisert.
+Warm/cold og vitenskapelig fit er fortsatt stengt.
+Første preflight stoppet før CLAIM ved signert telemetry-timeout; eksisterende
+signert probe og én bevart preflight-recheck PASS uten vakt-/kodeendring. Ingen modellvinner/terskel/handelsberedskap.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
 BLOCK_DIRTY_WORKTREE/OPEN_QUALIFICATION_REQUIREMENTS uten generell runautoritet.
 
@@ -128,7 +132,7 @@ Hypotese: et ferskt dedikert fullnative hode for to relative prisbanemål kan
 lære nyttigere OPP/NED-asymmetri enn den svake firepunkts-piloten og gamle
 conditional-SIDE-hodet. Dette er uprøvd og endrer mål/head/historie relativt
 piloten. Ingen fit eller modellvinner følger av designet. Ikke flere generiske
-outputløkker uten et konkret målt gap; neste arbeid er egen INITIAL for den nye funksjonen.
+outputløkker uten et konkret målt gap; neste er egen gradient/warm/cold for den nye funksjonen.
 
 To SIGNERTE kontraster i issue-kausal H1-ATR:
 
@@ -253,10 +257,51 @@ bytes strict-load/stateSHA før endelig publisering, etterfølgende RNG-vakt bev
 syntaksfiler/diff-check/stale-added-paths PASS. Modell/test-prefixer bytebevart;
 alle øvrige gamle workerfunksjoner AST-uendret. Uavhengig avgrenset kilde-
 gjennomgang PASS. Ekte metadata-only canonical builder PASS uten payload/NN/
-CLAIM;230 kildeeiere. Kildekvalifisering betyr ingen faktisk INITIAL/fit/edge.
+CLAIM;230 kildeeiere. Kildekvitteringen alene beviser ingen faktisk INITIAL/fit/edge; egen INITIAL er nå målt nedenfor.
 Qualification `RELATIVE_PATH_MEAN_SOURCE_QUALIFICATION_001.json` SHA
 0d8074e29b7fa497b5ec98b0967fb5b15f3fd702cecfbea7fa9e68b463a83764.
-Neste er én ny INITIAL-only-plan/preflight/fysiskSOURCE/eksakt engangsport.
+INITIAL-planen er nå utført/konsumert; ingen relansering. Egne warm/cold-planer er ikke implementert/innrømmet.
+
+## Egen helakse INITIAL er kvalifisert
+
+`NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_003` COMPLETE/konsumert på
+280,476919s (setup15,860668s), kildef74a4d1fe.1 fersk modell/736forwards/
+70579rader/B96/tail19;67901kjente/2678ukjente. Null optimizer/backward/statfit/
+normaliseringsrefit/SCORE/TEST. Alle ekte[B,2]outputs er bitidentiske egne F32-
+kodede FIT-midler. Modell/RNG/613modi/frosne parametre uendret; egenPT strict
+førpublisering+diskreadback+restore PASS. PeakCUDAallocated378057728/reserved
+501219328bytes, peakRSS3005894656bytes; alle kilde/policy/input/boot-vakter PASS.
+
+F64 normalisert prognose-MSE D_MFE0,9987009059544383 og D_upperMAE
+0,9994974835763036; equalmean0,9990991947653709. Rå ATR²-MSE
+0,8290779154105508/0,1423529205474614. Dette er konstante før-læring-prognoser,
+ikke faktisk prisbane-MAE, god retning, generalisering eller edge. Uavhengig
+Mac-dekode av egetINITIAL_NPZ bekreftet alle70579x2 F32-midler/valid/akser;
+momentformel-residual0/−8,88e−16 fra frosne stats, uten nytt datafit eller terskel.
+Uavhengig JSON-review PASS. RESULTeea4d9e524209d5dc30dbbe133f9d210da2c72b1bbb051284197f0e64ef6d257;
+TERMINALb07497ddde3574dcd9eddd4104631c029cc9060755ef8b526f4d4f639f40efc6.
+Fysisk SOURCE263medlemmer og FINAL V00223medlemmer/38852999bytes verifisert.
+V002 inkluderer de fire opprinnelige native preflight/actual STDIO+GUARD-loggene;
+preflightPASS/child_status0/exaktplan/actualTERMINAL er dermed fysisk bevart.
+Original19medlemmers FINAL V001 beholdes i history; ingen modell ble kjørt om.
+Review `NATIVE_MEAN_INITIAL_QUALIFICATION_REVIEW_001.json` SHA
+5fdbec66424cc7e200e52fd0b135424c73a399b7ce341e4903681beb77d8f3c3.
+
+## Drift: planlagt PC-omstart
+
+Operatøren03.12: «Husk å restarte pc’en en gang i blant så den ikke stopper opp».
+Utfør planlagte omstarter mellom avsluttede jobber, etter at resultater,
+checkpoints, policy/overlevering og sikkerhetskopier er verifisert. Kontroller
+også andre prosjekter/WSL-distroer og ulagret arbeid; ikke tving aktive jobber
+eller apper ned. Ingen fast frekvens er valgt. Aktuell vedlikeholdsstatus står i
+runtime_maintenance. Windows var ved kontroll oppe90,92timer, ingen synlige
+vinduer/arbeidsjobber; kun hvilende Codex artifact-daemon, legacy-GX1-jobber
+deaktivert og SSH/overvåkning automatiske. Vanlig omstart uten tvang forberedes
+etter Git-push/fysisk reviewbackup og en siste idle-recheck. Etter restart må
+fersk boot/idle/maskinvare/signedtelemetry
+og kildehash verifiseres før ny eksakt plan. Konsumerte planer relanseres aldri.
+Neste læringssteg etter vedlikehold er egen67901sampler B96/tail29-gradient/
+warm/cold/full10 med ekte prediksjonsdigest+RNG, ikke ny INITIAL eller stor fit.
 
 ## Bevarte grenser
 
