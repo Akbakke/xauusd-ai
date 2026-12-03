@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T10:55:06.670325+00:00",
+  "observed_utc": "2026-12-03T11:10:44.576638+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_SCIENTIFIC_SOURCE_READY",
+  "status": "DIRECTION_LOW_ADVERSE_SCI_IDENTITY_FIXED_SOURCE_READY",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Commit testedsource, publishpostcommit SCIqualification and fresh127input plan; exact2100/2070 guardedpreflight/physicalSOURCE/one-use admission, then fixed270updates. Allflagsfalse until exactadmission. No model/thresholdselection.",
+  "next_action": "Commit name-onlyfix; newSCIsourcequalification002 and newSCI002 with canonicalidentity asserted beforepublish; preflight/physicalSOURCE/one-use admission. RejectedSCI001 is neverexecuted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33979,8 +33979,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_SCIENTIFIC_SOURCE_READY",
-      "observed_utc": "2026-12-03T10:55:06.670325+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_SCI_IDENTITY_FIXED_SOURCE_READY",
+      "observed_utc": "2026-12-03T11:10:44.576638+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33992,14 +33992,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Commit testedsource, publishpostcommit SCIqualification and fresh127input plan; exact2100/2070 guardedpreflight/physicalSOURCE/one-use admission, then fixed270updates. Allflagsfalse until exactadmission. No model/thresholdselection.",
+      "next_action": "Commit name-onlyfix; newSCIsourcequalification002 and newSCI002 with canonicalidentity asserted beforepublish; preflight/physicalSOURCE/one-use admission. RejectedSCI001 is neverexecuted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "COMMIT_QUALIFIED_SCI_SOURCE_THEN_EXACT_PLAN_PREFLIGHT_SOURCE",
+      "current_stage": "COMMIT_MINIMUM_FIX_THEN_NEW_QUALIFICATION_SCI002",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34145,8 +34145,8 @@
       },
       "prepared_plan": null,
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_INITIAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
-        "sha256": "5cc477313361d96505e179bc704452d2903d6d9dba27025187ca1e5d321a8e00"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+        "sha256": "990488431ecd53e7b41efbf65014c19a04f6ad2b8f6fa0e81a9e9d118133c588"
       },
       "first_output_readout": {
         "plan": {
@@ -34319,7 +34319,7 @@
         "reporting_cohort_weight_gap_resolved": true
       },
       "next_candidate": {
-        "status": "SCIENTIFIC_SOURCE_CHECKS_PASS_NOT_EXECUTED",
+        "status": "SCIENTIFIC_PLAN_PREPARED_NOT_ADMITTED",
         "question": "Does existing fullnative pure-XAU M5/MTF representation with a fresh dedicated first-cause direction head improve later direction AND conservative preceding-adverse path profile over fixed compressed controls?",
         "target": "Keep original first_cause.H1.q90.UP_given_first_any_event for the matched diagnostic; keep five-TF state labels and all five path-evaluation domains separate.",
         "representation": "Reuse current build_native_bar_direction_model(return_backbone_only=True), raw9-key pureXAU provider and existing entry_q_timeframe_hidden[:,0] with a fresh standalone SIDE readout. The older IntegratedTA dual/query S/F wrapper is not the current native factory.",
@@ -35058,6 +35058,32 @@
         "scientific_source_checks": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SCIENTIFIC_SOURCE_CHECKS_001.json",
           "sha256": "9d4dc3ff5dc24142b46816a7b20671e5c588dcbe2190e75dca45e969a30ad3c2"
+        },
+        "scientific_plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_001_PLAN.json",
+          "sha256": "3cdaeede2c375bbc5a397015e03d186b20c8079598456e9d6f4ede66b066efa5"
+        },
+        "rejected_preparation": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_001_PLAN.json",
+            "sha256": "3cdaeede2c375bbc5a397015e03d186b20c8079598456e9d6f4ede66b066efa5"
+          },
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+            "sha256": "990488431ecd53e7b41efbf65014c19a04f6ad2b8f6fa0e81a9e9d118133c588"
+          },
+          "gate_key": "lightgbm_side",
+          "no_claim": true,
+          "no_model_or_optimizer": true,
+          "observed_bad_identity": {
+            "name": "lightgbm_side",
+            "stage": "lightgbm_side",
+            "output_root": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/lightgbm_side"
+          }
+        },
+        "corrected_scientific_source_checks": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SCIENTIFIC_SOURCE_CHECKS_002.json",
+          "sha256": "0436ec860321ca093dc9cb6ab42de72fd0b229924ff9d32d4f905f18abf72fa4"
         }
       },
       "D1_coverage_diagnosis": {
@@ -35094,7 +35120,7 @@
         "current_H1_candidate_affected": false,
         "next_minimum_if_long_horizon_claims_needed": "Separate bounded existing F1SCORE expected/actual gap timestamps in NewYorktime, counts and observedopenminutes byweekday; no calendarreclassification without dated source-matchedauthority."
       },
-      "source_qualification_scope": "Last completed INITIAL/WARM/COLD source generation; not qualification for the in-progress SCI append."
+      "source_qualification_scope": "Superseded unexecuted SCI001 source; corrected SCI002 qualification pending."
     },
     "current_status_owner": "current_work.direction_low_adverse_work"
   },
@@ -127550,5 +127576,27 @@
       }
     },
     "FINAL_backup_verified": true
+  },
+  "lightgbm_side": {
+    "status": "PREPARATION_REJECTED_NOT_ADMITTED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_001_PLAN.json",
+      "sha256": "3cdaeede2c375bbc5a397015e03d186b20c8079598456e9d6f4ede66b066efa5"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+      "sha256": "990488431ecd53e7b41efbf65014c19a04f6ad2b8f6fa0e81a9e9d118133c588"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "rejection_reason": "Builder requested name shadowed by frozen-control loop; noncanonical name/stage/outputroot. No claim or numerical work.",
+    "observed_utc": "2026-12-03T11:04:38.754086+00:00"
   }
 }

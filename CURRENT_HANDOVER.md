@@ -21,13 +21,18 @@ retning er ikke målmuligheter. Ingen terskel eller nyttevekt gjettes/velges
 på SCORE. Goal-thread `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt,
 ikke oppnådd. Handelsautoritet følger ikke av dette målet.
 
-Status er `DIRECTION_LOW_ADVERSE_SCIENTIFIC_SOURCE_READY`.
+Status er `DIRECTION_LOW_ADVERSE_SCI_IDENTITY_FIXED_SOURCE_READY`.
 Egen INITIAL/WARM/COLD er COMPLETE/konsumert med fysisk SOURCE/FINAL på Mac.
 SCI-rute og diagnostikk er implementert og har bestått 264 samlede tester,
 faktisk metadata-only 127-inputbygging, 47 uendrede tidligere funksjoner og
 reversibel vaktbro. Ingen vitenskapelig modell er trent eller valgt.
 Ingen jobb er aktiv, ingen SCI-plan er innrømmet, alle seks flagg er false.
-Commit, fersk kildekvalifisering/plan/runtime/preflight/fysisk SOURCE gjenstår.
+SCI001-planen er publisert, men avvist før preflight/SOURCE/claim: en kontroll-
+løkke overskrev forsøksnavnet med lightgbm_side. Original plan/kvittering beholdes.
+Bare kontroll-løkkens lokale variabel er rettet.51 runner-tester består,
+inkludert ekte builder/guard-regresjon på navn/stage/outputroot før publisering.
+214 uendrede beståtte tester gjenbrukes; ingen numerisk modellfunksjon er endret.
+Ny plan blir SCI002 etter ny kildekvalifisering; alle seks flagg er false.
 
 33 utrackede `configs/research/NATIVE_TA_OOF_*`-planer beholdes; ikke slett,
 stage, push eller relanser dem for å rydde arbeidstreet. --check kan avslutte0

@@ -1250,22 +1250,22 @@ def build_scientific_plan(*, name, source_owners, runtime, parents, acceptance):
         # Original event/result owners declare the same exact refs used by readout002.
         readout_ref = policy['direction_path_readout_20261203_002']['plan']
         prior_readout = base.read(readout_ref); inputs['fixed_control_readout_plan'] = readout_ref
-        for name in SCI_CONTROLS:
-            need(parents[name]['result'] == prior_readout['inputs'][prior_readout['model_results'][name]], 'SCI_FIXED_CONTROL_RESULT')
-            result = old[name]['result']; spec = prior_readout['payloads']['prediction_' + name]
+        for control_name in SCI_CONTROLS:
+            need(parents[control_name]['result'] == prior_readout['inputs'][prior_readout['model_results'][control_name]], 'SCI_FIXED_CONTROL_RESULT')
+            result = old[control_name]['result']; spec = prior_readout['payloads']['prediction_' + control_name]
             packet_ref = prior_readout['inputs'][spec['input_key']]
             need(ancestry.at(result, spec['arrays_path']) == packet_ref
                 and (packet_ref['path'], packet_ref['sha256']) in pairs, 'SCI_FIXED_CONTROL_PACKET')
             headers = ancestry.at(result, spec['headers_path'])
-            meta = result['SCORE_predictions']['metadata'] if name == 'lightgbm_side' else result['SCORE_predictions']
-            prior_ref = meta['FIT_CLASS_PRIOR'] if name == 'lightgbm_side' else meta['fit_class_prior']
+            meta = result['SCORE_predictions']['metadata'] if control_name == 'lightgbm_side' else result['SCORE_predictions']
+            prior_ref = meta['FIT_CLASS_PRIOR'] if control_name == 'lightgbm_side' else meta['fit_class_prior']
             need(meta['task_contract'] == inputs['task_contract'] and meta['model_schema'] == refs['model_schema']
                 and prior_ref == inputs['fit_prior'], 'SCI_FIXED_CONTROL_TASK_PRIOR')
             need(headers['conditional_side_logits']['shape'] == [70881, 1]
                 and headers['conditional_side_prediction_valid']['shape'] == [70881, 1]
                 and headers['issue_ns']['sha256'] == fold['score']['issue_ns_sha256']
                 and headers['source_rows']['sha256'] == fold['score']['source_rows_sha256'], 'SCI_FIXED_CONTROL_AXIS')
-            refs['control_' + name] = packet_ref
+            refs['control_' + control_name] = packet_ref
         refs.update({key: prior_readout['inputs'][prior_readout['payloads'][role]['input_key']]
             for key, role in (('events_arrays', 'events'), ('episode_arrays', 'episode_context'))})
         refs['event_certificate'] = prior_readout['inputs'][prior_readout['documents']['event_certificate']]

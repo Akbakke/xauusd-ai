@@ -823,3 +823,93 @@ def test_scientific_diagnostic_call_keeps_six_real_names_and_historical_aggregat
     assert all(captured['predictions'][k]['actual_packet']==k for k in x.SCI_CONTROLS)
     assert counts['frozen_prediction_packet_loads']==5 and len(loaded)==7
     assert captured['path_summary_quantiles']==[0.,.5,.9,.95,.99,1.]
+
+
+def test_actual_scientific_builder_preserves_requested_identity_through_all_controls(monkeypatch,tmp_path):
+    """Exercise the builder, then the real guard identity checks before publish."""
+    import sys
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.contracts import gx1_capped_execution_v1 as capped
+    docs={};bindings=[]
+    def binding(key,value=None,suffix='.json'):
+        r=ref(tmp_path/(key+suffix));bindings.append(r)
+        if value is not None:docs[r['path']]=value
+        return r
+    def read(r):return docs[r['path']]
+    original={k:binding(k)for k in (*x.PAYLOAD_KEYS,'normalization','source_snapshot','fit_prior','task_contract','procedure','targets_result','fold_manifest')}
+    for role in ('features','targets'):
+        for label in ('SOURCE','FINAL'):original[role+'_'+label+'_manifest']=binding(role+'_'+label+'_manifest',{'files':[]})
+    contract={'contract_sha256':'d'*64};facts={'model_contract':contract,'FIT_rows':70579,'known_SIDE_rows':12927,'FIT_issue_ns_sha256':'b'*64}
+    arrays=binding('state_SCORE',suffix='.npz');state_cert=binding('state_SCORE_cert',{'arrays':arrays,'population_role':'SCORE'})
+    fold={'score':{'arrays':arrays,'certificate':state_cert,'rows':70881,'issue_ns_sha256':'c'*64,'source_rows_sha256':'e'*64,'upper_ns':1672531200000000000}}
+    docs[original['fold_manifest']['path']]=fold
+    model_schema=binding('model_schema');conditional_arrays=binding('conditional_SCORE',suffix='.npz')
+    event_arrays=binding('events',suffix='.npz');episode_arrays=binding('episodes',suffix='.npz')
+    levels={'original':'levels'};dataset={'original':'dataset'}
+    conditional_cert=binding('conditional_SCORE_cert',{'fold_id':'F1','population_role':'SCORE','arrays':conditional_arrays,
+        'rows':70881,'issue_ns_sha256':'c'*64,'source_rows_sha256':'e'*64,'normalization':original['normalization'],
+        'source_snapshot':original['source_snapshot'],'task_contract':original['task_contract'],'fit_class_prior':original['fit_prior'],
+        'model_schema':model_schema,'upper_ns':fold['score']['upper_ns'],'source_event_arrays':event_arrays,'levels':levels,'source_dataset':dataset})
+    docs[original['targets_result']['path']]={'outputs':{'score':{'arrays':conditional_arrays,'certificate':conditional_cert}},'model_schema':model_schema}
+    docs[original['task_contract']['path']]={'source_FIT_levels':levels}
+    event_cert=binding('event_cert',{'arrays':event_arrays,'fold_id':'F1','population_role':'SCORE','rows':70881,
+        'upper_ns':fold['score']['upper_ns'],'levels':levels,'source_dataset':dataset})
+    factory_ref=binding('factory',{'model_contract':contract,'FIT_rows':70579,'FIT_issue_ns_sha256':'b'*64})
+    initial_score=binding('initial_score')
+    recipe={'train_batch_rows':96,'passes':2,'checkpoint_every_optimizer_updates':256,'scheduler':None}
+    docs[original['procedure']['path']]={'recipe':recipe}
+    parents={role:{k:binding(role+'_'+k)for k in (*x.ancestry.PARENT_KEYS,'SOURCE_receipt','SOURCE_manifest')}for role in x.SCI_PARENTS}
+    old={role:{'plan':{'inputs':original,'metadata':{'model_contract':contract}},'result':{}}for role in x.SCI_PARENTS}
+    old['initial']['result']={'factory_reference':factory_ref,'initial_score':initial_score}
+    old['episodes']['result']={'context':{'episode_identity':{'fold_id':'F1','population_role':'SCORE','read_end_exclusive_ns':fold['score']['upper_ns']}},
+        'private_arrays':{'EPISODE_CONTEXT':{'arrays':episode_arrays}}}
+    fixed={'inputs':{'events':event_arrays,'episodes':episode_arrays,'event_cert':event_cert},'model_results':{},
+        'documents':{'event_certificate':'event_cert'},'payloads':{'events':{'input_key':'events'},'episode_context':{'input_key':'episodes'}}}
+    for control in x.SCI_CONTROLS:
+        packet=binding(control+'_packet',suffix='.npz')
+        header={'conditional_side_logits':{'shape':[70881,1]},'conditional_side_prediction_valid':{'shape':[70881,1]},
+            'issue_ns':{'sha256':'c'*64},'source_rows':{'sha256':'e'*64}}
+        meta={'task_contract':original['task_contract'],'model_schema':model_schema,'array_headers':header,
+            'FIT_CLASS_PRIOR'if control=='lightgbm_side'else'fit_class_prior':original['fit_prior']}
+        old[control]['result']={'SCORE_predictions':{'arrays':packet,**({'metadata':meta}if control=='lightgbm_side'else meta)}}
+        fixed['inputs'][control+'_result']=parents[control]['result'];fixed['inputs'][control+'_packet']=packet
+        fixed['model_results'][control]=control+'_result'
+        fixed['payloads']['prediction_'+control]={'input_key':control+'_packet','arrays_path':['SCORE_predictions','arrays'],
+            'headers_path':['SCORE_predictions']+(['metadata']if control=='lightgbm_side'else[])+['array_headers']}
+    readout=binding('readout002',fixed)
+    accepted={'status':'TECHNICAL_INITIAL_GRADIENT_AND_GENUINE_FULL10_COLD_PASS_NO_SCI_FIT','scientific_fit_executed':False,
+        'model_contract_sha256':'d'*64,'jobs':{},'INITIAL':{'factory_reference':factory_ref,'initial_score':initial_score,'setup_seconds':16.,'elapsed_seconds':278.},
+        'WARM':{'timing':[{'seconds':2.9},{'seconds':1.5}]},'COLD':{'timing':[{'seconds':2.8}]}}
+    for role in ('initial','warm','cold'):
+        accepted['jobs'][role]={k:parents[role][k]for k in ('plan','claim','result','terminal')}
+        accepted['jobs'][role].update({label+'_backup':{k:parents[role][label+'_'+k]for k in ('receipt','manifest')}for label in ('SOURCE','FINAL')})
+    acceptance=binding('acceptance',accepted)
+    policy=tmp_path/'policy.json';policy.write_text(json.dumps({'current_work':{x.WORK_KEY:{'next_candidate':{'qualification_acceptance':acceptance}}},
+        'direction_path_readout_20261203_002':{'plan':readout}}))
+    monkeypatch.setattr(x.base,'POLICY',policy);monkeypatch.setattr(x.base,'read',read)
+    head='f'*40;monkeypatch.setattr(x.base,'git',lambda *args:head)
+    monkeypatch.setattr(core,'future_cuda_require_runtime',lambda _:None)
+    extra={'sci_'+role+'_'+k:v for role,p in parents.items()for k,v in p.items()}
+    pairs={(v['path'],v['sha256'])for v in bindings}
+    monkeypatch.setattr(x,'_scientific_parent_proof',lambda _: (extra,old,pairs,'a'*64))
+    monkeypatch.setattr(x,'planning_inputs',lambda:{'inputs':original,'parents':{},'architecture':{},'seed':20260911})
+    monkeypatch.setattr(x,'metadata',lambda *args:facts)
+    monkeypatch.setattr(x,'payload_stat',lambda _:{'size':1})
+    requested='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_002'
+    plan=x.build_scientific_plan(name=requested,source_owners={},runtime={'source_commit':head},parents=parents,acceptance=acceptance)
+    root=Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001')/requested
+    assert plan['name']==requested and plan['stage']==requested.lower() and plan['output_root']==str(root)
+    assert all('control_'+name in plan['inputs']for name in x.SCI_CONTROLS)
+    # Actual guard contract over the actual builder value: no plan file, claim,
+    # CUDA/hardware call, or numerical worker is created by this metadata test.
+    path=root.parent/(requested+'_PLAN.json');plan_ref=ref(path)
+    monkeypatch.setattr(sys,'argv',[str(x.base.REPO/x.SELF_PATH),'--plan-json',str(path),'--plan-sha256',plan_ref['sha256'],'--preflight'])
+    monkeypatch.setattr(sys,'executable',str(x.base.REPO/'.venv/bin/python'))
+    monkeypatch.setattr(x,'inspect_scientific',lambda *a,**k:{'plan':plan_ref,'plan_value':plan,'output_root':str(root),'preflight':True})
+    monkeypatch.setattr(capped,'_full_direction_cuda_scientific_environment',lambda *a:{'synthetic_environment':True})
+    monkeypatch.setattr(capped,'_native_ta_accuracy_bias_evaluation_power_proof',lambda _:{'synthetic_power':True})
+    proof=capped.require_full_direction_cuda_scientific_execution(plan_sha256=plan_ref['sha256'])
+    assert proof['preflight'] and not proof['scientific_fit_authority_granted']
+    plan['stage']='lightgbm_side'
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_SCIENTIFIC_PLAN'):
+        capped.require_full_direction_cuda_scientific_execution(plan_sha256=plan_ref['sha256'])
