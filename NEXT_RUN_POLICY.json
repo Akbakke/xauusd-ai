@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T17:55:10.259933+00:00",
+  "observed_utc": "2026-12-03T18:10:57.694318+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SCI003_REVIEWED_NOT_QUALIFIED_FIT_DIAGNOSIS_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_CACHED_FIT_DECOMPOSITION_SOURCE_QUALIFIED_PLAN_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Diagnose observed wholeFIT failure using only cached ownFIT_PASS001/002 means, existingownFITknownmask/truecontrasts andfrozenmean/RMS: verify exactsame67901support andbias²+predictionvariance−2covariance MSE decomposition with F32INITIAL correction. No newNN/refit/threshold/SCOREselection. Newboundedoutputdiagnostic scope beforepayload; no scientificrelaunch orcandidatefit admitted.",
+  "next_action": "Commit qualifiedcachedFITdiagnostic source; freshcanonicalplan, exactpreflight, physicalSOURCE, thenoneuseCPUdiagnosis. Alltrainingflagsclosed; noNN/newstatfit/SCORE/TEST or scientificrelaunch.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "SCI003 COMPLETE/FINALverified/reviewed; candidate notqualified, cachedFITerror diagnosis next.",
+    "current_activity": "CachedFITdiagnostic sourcequalified268focusedPASS; freshplan/physicalSOURCE next.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Diagnose observed wholeFIT failure using only cached ownFIT_PASS001/002 means, existingownFITknownmask/truecontrasts andfrozenmean/RMS: verify exactsame67901support andbias²+predictionvariance−2covariance MSE decomposition with F32INITIAL correction. No newNN/refit/threshold/SCOREselection. Newboundedoutputdiagnostic scope beforepayload; no scientificrelaunch orcandidatefit admitted.",
+    "next_action": "Commit qualifiedcachedFITdiagnostic source; freshcanonicalplan, exactpreflight, physicalSOURCE, thenoneuseCPUdiagnosis. Alltrainingflagsclosed; noNN/newstatfit/SCORE/TEST or scientificrelaunch.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SCI003_REVIEWED_NOT_QUALIFIED_FIT_DIAGNOSIS_NEXT",
-    "observed_utc": "2026-12-03T17:55:10.259933+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_CACHED_FIT_DECOMPOSITION_SOURCE_QUALIFIED_PLAN_NEXT",
+    "observed_utc": "2026-12-03T18:10:57.694318+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SCI003_REVIEWED_NOT_QUALIFIED_FIT_DIAGNOSIS_NEXT",
-      "observed_utc": "2026-12-03T17:55:10.259933+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_CACHED_FIT_DECOMPOSITION_SOURCE_QUALIFIED_PLAN_NEXT",
+      "observed_utc": "2026-12-03T18:10:57.694318+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Diagnose observed wholeFIT failure using only cached ownFIT_PASS001/002 means, existingownFITknownmask/truecontrasts andfrozenmean/RMS: verify exactsame67901support andbias²+predictionvariance−2covariance MSE decomposition with F32INITIAL correction. No newNN/refit/threshold/SCOREselection. Newboundedoutputdiagnostic scope beforepayload; no scientificrelaunch orcandidatefit admitted.",
+      "next_action": "Commit qualifiedcachedFITdiagnostic source; freshcanonicalplan, exactpreflight, physicalSOURCE, thenoneuseCPUdiagnosis. Alltrainingflagsclosed; noNN/newstatfit/SCORE/TEST or scientificrelaunch.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "DESIGN_BOUNDED_CACHED_FIT_ERROR_DECOMPOSITION",
+      "current_stage": "PREPARE_CACHED_FIT_DECOMPOSITION_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -39498,7 +39498,7 @@
         "sha256": "b3ac5694df567708e18594c089ed8c37ca7288a3cc41ecceae467ea625e91405"
       },
       "next_bounded_diagnosis": {
-        "status": "DESIGN_NEXT_NO_PAYLOAD_READ_ADMITTED",
+        "status": "SOURCE_QUALIFIED_NOT_PREPARED",
         "scope": "CachedFITonly bias/variance/covariance of bothfixedpassoutputs on67901sameknown rows; unknown2678retained/full70579axis. Compare exactF32INITIAL correctly. NoNN/optimizer/statfit/SCORE/TEST/trade.",
         "reason": "Final wholeFIT proper error still exceeds ownconstantINITIAL afterfixed1416updates. Diagnose cachedFITprediction mean/variance/covariance with existingtruecontrasts andfrozenstatistics; no newNN/refit orSCOREselection.",
         "input_forecasts": {
@@ -39614,7 +39614,20 @@
         "formula": "MSE−MSE_own_F64_mean=(mean(pred)−mean(target))²+Var(pred)−2Cov(pred,target); add encodedF32INITIAL bias correction for exactINITIAL comparison.",
         "causal_attribution_authorized": false,
         "execution_authorized": false,
-        "training_authorized": false
+        "training_authorized": false,
+        "source_qualified": true,
+        "model_constructions": 0,
+        "NN_forwards": 0,
+        "target_statistics_fits": 0,
+        "input_npz_decodes": 3,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/CACHED_FIT_ERROR_SOURCE_QUALIFICATION_001.json",
+          "sha256": "20dacbafc267732a495479af5d3ce0325c339112b7b4af00fe79a0337e9334a7"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/CACHED_FIT_ERROR_SOURCE_METADATA_001.json",
+          "sha256": "3c926c91566ba1dd8d25e403cd11a3090f6252568719a06f6bdc2960eb0470bb"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

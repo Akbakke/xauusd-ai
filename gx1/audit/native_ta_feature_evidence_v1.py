@@ -1144,3 +1144,142 @@ def review_relative_path_mean_outputs(*, predictions, prediction_array_headers, 
         'target_statistics_fits': 0, 'model_fits': 0, 'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0,
         'economic_edge_proven': False, 'trading_authority': False}
     return strata, _seal(result)
+
+
+
+def relative_path_fit_error_decomposition(*, targets, target_certificate, fit_task_contract, fit_statistics,
+        predictions_by_pass, prediction_headers_by_pass, reported_fit_metrics, initial_metrics, max_rows, provenance):
+    """Diagnose immutable FIT forecasts; cached truth only checks frozen moments.
+
+    The 32*n+64 scalar-operation upper bound covers both F64 paths: per-row
+    subtraction, squaring/products, centering and reductions, followed by the
+    scalar baseline/decomposition/division operations. Sequential summation is
+    a conservative bound for the original batch reductions and this reduction.
+    It sets arithmetic parity tolerance only, never a forecasting cutoff.
+    """
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.audit import native_m5_price_path_readout_v1 as readout
+    task, cert, stats, encoded = owner._relative_path_model_data(fit_task_contract, target_certificate, fit_statistics)
+    _need(type(provenance) is dict and bool(provenance), 'RELATIVE_FIT_DECOMPOSITION_PROVENANCE')
+    names = ('FIT_PASS001', 'FIT_PASS002')
+    _need(set(predictions_by_pass) == set(prediction_headers_by_pass) == set(reported_fit_metrics) == set(names)
+        and set(targets) == set(owner.RELATIVE_PATH_TARGET_KEYS), 'RELATIVE_FIT_DECOMPOSITION_PACKETS')
+    owner._relative_path_bound_arrays(targets, cert['array_headers'], owner.RELATIVE_PATH_TARGET_KEYS)
+    issue, rows = targets['issue_ns'], targets['source_rows']; readout._clock(issue, max_rows); n = len(issue)
+    y, mask, available = (targets[k] for k in ('contrast_atr', 'contrast_mask', 'contrast_available_ns'))
+    _need(n == task['rows'] == cert['rows'] and rows.dtype == np.int64 and rows.shape == (n,)
+        and np.all(rows >= 0) and np.all(np.diff(rows) > 0)
+        and np.all(issue >= task['lower_ns']) and np.all(issue < task['fit_cutoff_ns'])
+        and np.all(issue <= np.iinfo(np.int64).max - 12 * TICK_NS)
+        and metrics.digest(issue) == task['issue_ns_sha256'] and metrics.digest(rows) == task['source_rows_sha256']
+        and y.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+        and y.shape == mask.shape == available.shape == (n, 2) and np.all(mask == mask[:, :1])
+        and np.isfinite(y[mask]).all() and np.isnan(y[~mask]).all()
+        and np.array_equal(available, np.where(mask, issue[:, None] + 12 * TICK_NS, -1))
+        and np.all(available[mask] < task['fit_cutoff_ns']), 'RELATIVE_FIT_DECOMPOSITION_TRUE_AXES')
+    known = mask[:, 0]; active = np.flatnonzero(known).astype(np.int64); m = len(active)
+    _need(m == task['expected_known_rows'] == cert['known_rows'] and n - m == cert['unknown_rows']
+        and metrics.digest(known) == cert['common_known_mask_sha256']
+        and metrics.digest(active) == cert['active_FIT_rows_sha256']
+        and metrics.digest(issue[known]) == cert['active_FIT_issue_ns_sha256']
+        and metrics.digest(rows[known]) == cert['active_FIT_source_rows_sha256'], 'RELATIVE_FIT_DECOMPOSITION_COMMON_POPULATION')
+    unit = np.finfo(np.float64).eps / 2; operations = 32 * m + 64
+    _need(operations * unit < 1, 'RELATIVE_FIT_DECOMPOSITION_OPERATION_BOUND')
+    gamma = operations * unit / (1 - operations * unit); tiny = float(np.nextafter(np.float64(0), np.float64(1)))
+    def parity(actual, expected, scale, reason):
+        _need(all(np.isfinite(v) for v in (actual, expected, scale)) and scale >= 0,
+            'RELATIVE_FIT_DECOMPOSITION_FINITE:' + reason)
+        residual = float(actual - expected); bound = float(gamma * scale + operations * tiny)
+        _need(np.isfinite(bound) and abs(residual) <= bound, 'RELATIVE_FIT_DECOMPOSITION_ARITHMETIC:' + reason)
+        return {'residual': residual, 'absolute_roundoff_bound': bound, 'within_bound': True}
+    def reported(value, reason):
+        _need(type(value) is dict and value['known_counts'] == [m, m]
+            and all(type(value[k]) is list and len(value[k]) == 2 for k in ('raw_ATR_MSE_per_target', 'normalized_MSE_per_target'))
+            and all(type(x) in (int, float) and np.isfinite(x) for k in
+                ('raw_ATR_MSE_per_target', 'normalized_MSE_per_target') for x in value[k])
+            and type(value['equal_mean_normalized_MSE']) in (int, float)
+            and np.isfinite(value['equal_mean_normalized_MSE']), 'RELATIVE_FIT_DECOMPOSITION_REPORTED:' + reason)
+    reported(initial_metrics, 'INITIAL')
+    _need(initial_metrics['target_names'] == list(owner.RELATIVE_PATH_TARGET_NAMES), 'RELATIVE_FIT_DECOMPOSITION_INITIAL_TARGETS')
+    target_moments, baseline_normalized = {}, []
+    for j, name in enumerate(owner.RELATIVE_PATH_TARGET_NAMES):
+        truth = y[known, j]; entry = stats['target_statistics'][j]
+        mu, rms, initial = entry['FIT_mean'], entry['FIT_RMS'], encoded[j]; rms2 = rms ** 2
+        mean_y = float(np.mean(truth, dtype=np.float64)); ey2 = float(np.mean(truth ** 2, dtype=np.float64))
+        vy = float(np.mean((truth - mean_y) ** 2, dtype=np.float64)); baseline = rms2 - mu ** 2
+        baseline_direct = float(np.mean((truth - mu) ** 2, dtype=np.float64))
+        correction = (initial - mu) ** 2; initial_formula = rms2 - 2 * initial * mu + initial ** 2
+        initial_direct = float(np.mean((truth - initial) ** 2, dtype=np.float64))
+        scale = ey2 + abs(2 * initial * mu) + initial ** 2 + mu ** 2
+        _need(all(np.isfinite(v) for v in (mean_y, ey2, vy, baseline, baseline_direct, correction, initial_formula, initial_direct, scale)),
+            'RELATIVE_FIT_DECOMPOSITION_FINITE_TARGET_MOMENTS')
+        checks = {'frozen_mean': parity(mean_y, mu, float(np.mean(np.abs(truth))) + abs(mu), name + ':frozen_mean'),
+            'frozen_RMS_square': parity(ey2, rms2, ey2 + rms2, name + ':frozen_RMS_square'),
+            'frozen_mean_baseline': parity(baseline_direct, baseline, ey2 + mu ** 2 + abs(baseline), name + ':mean_baseline'),
+            'INITIAL_formula_direct': parity(initial_direct, initial_formula, scale, name + ':INITIAL_formula_direct'),
+            'INITIAL_encoding_correction': parity(initial_formula, baseline + correction, scale, name + ':INITIAL_correction'),
+            'INITIAL_reported_raw': parity(initial_formula, initial_metrics['raw_ATR_MSE_per_target'][j], scale, name + ':INITIAL_raw'),
+            'INITIAL_reported_normalized': parity(initial_formula / rms2, initial_metrics['normalized_MSE_per_target'][j], scale / rms2, name + ':INITIAL_normalized')}
+        baseline_normalized.append(initial_formula / rms2)
+        target_moments[name] = {'known_count': m, 'frozen_TRAIN_mean': mu, 'frozen_TRAIN_RMS': rms,
+            'cached_true_mean_consistency_only': mean_y, 'cached_true_second_moment_consistency_only': ey2,
+            'cached_true_centered_variance': vy, 'frozen_F64_mean_baseline_MSE': baseline,
+            'INITIAL_F32_encoded_mean': initial, 'INITIAL_F32_encoding_bias_squared': correction,
+            'INITIAL_F32_formula_MSE': initial_formula, 'checks': checks}
+    initial_equal = parity(float(np.mean(baseline_normalized)), initial_metrics['equal_mean_normalized_MSE'],
+        float(np.sum(np.abs(baseline_normalized))) + abs(initial_metrics['equal_mean_normalized_MSE']), 'INITIAL_equal_mean')
+    passes = {}; prediction_keys = ('issue_ns', 'source_rows', 'relative_path_mean_atr', 'relative_path_prediction_valid')
+    for pass_name in names:
+        packet = predictions_by_pass[pass_name]; reported(reported_fit_metrics[pass_name], pass_name)
+        _need(set(packet) == set(prediction_keys), 'RELATIVE_FIT_DECOMPOSITION_PREDICTION_KEYS')
+        _direction_bound_arrays(packet, prediction_headers_by_pass[pass_name], prediction_keys)
+        pred, valid = packet['relative_path_mean_atr'], packet['relative_path_prediction_valid']
+        _need(np.array_equal(packet['issue_ns'], issue) and np.array_equal(packet['source_rows'], rows)
+            and pred.dtype == np.float32 and valid.dtype == np.bool_ and pred.shape == valid.shape == (n, 2)
+            and bool(valid.all()) and np.isfinite(pred).all(), 'RELATIVE_FIT_DECOMPOSITION_FULL_FORECAST_AXIS')
+        coordinates, normalized, normalized_scales = {}, [], []
+        for j, name in enumerate(owner.RELATIVE_PATH_TARGET_NAMES):
+            p = pred[known, j].astype(np.float64); truth = y[known, j]; moment = target_moments[name]
+            mu, rms = moment['frozen_TRAIN_mean'], moment['frozen_TRAIN_RMS']; rms2 = rms ** 2
+            mp = float(np.mean(p, dtype=np.float64)); centered_p = p - mp; centered_y = truth - moment['cached_true_mean_consistency_only']
+            vp = float(np.mean(centered_p ** 2, dtype=np.float64)); cov = float(np.mean(centered_p * centered_y, dtype=np.float64))
+            bias2 = (mp - mu) ** 2; raw = float(np.mean((p - truth) ** 2, dtype=np.float64))
+            delta = raw - moment['frozen_F64_mean_baseline_MSE']; penalty = bias2 + vp; benefit = 2 * cov
+            scale = float(np.mean((np.abs(p) + np.abs(truth)) ** 2, dtype=np.float64)) + mu ** 2 + abs(delta) + penalty + abs(benefit)
+            checks = {'MSE_decomposition': parity(delta, penalty - benefit, scale, pass_name + ':' + name + ':decomposition'),
+                'reported_raw_MSE': parity(raw, reported_fit_metrics[pass_name]['raw_ATR_MSE_per_target'][j], scale, pass_name + ':' + name + ':raw'),
+                'reported_normalized_MSE': parity(raw / rms2, reported_fit_metrics[pass_name]['normalized_MSE_per_target'][j], scale / rms2, pass_name + ':' + name + ':normalized')}
+            vy = moment['cached_true_centered_variance']; sd_p, sd_y = float(np.sqrt(vp)), float(np.sqrt(vy))
+            pearson = cov / (sd_p * sd_y) if sd_p > 0 and sd_y > 0 else None
+            _need(all(np.isfinite(v) for v in (mp, vp, cov, bias2, raw, delta, penalty, benefit, sd_p, sd_y))
+                and (pearson is None or np.isfinite(pearson)), 'RELATIVE_FIT_DECOMPOSITION_FINITE_MOMENTS')
+            coordinates[name] = {'known_count': m, 'prediction_mean': mp, 'prediction_centered_variance': vp,
+                'prediction_constant_exact': bool(np.all(p == p[0])), 'prediction_std': sd_p, 'target_std': sd_y,
+                'prediction_to_target_std_ratio': sd_p / sd_y if sd_y > 0 else None, 'Pearson_correlation': pearson,
+                'bias_vs_frozen_mean': mp - mu, 'bias_squared': bias2, 'direct_centered_covariance': cov,
+                'covariance_benefit_2Cov': benefit, 'bias_and_variance_penalty': penalty,
+                'raw_MSE': raw, 'normalized_MSE': raw / rms2, 'delta_MSE_vs_frozen_F64_mean': delta,
+                'delta_MSE_vs_INITIAL_F32_constant': raw - moment['INITIAL_F32_formula_MSE'],
+                'decomposition_bias2_plus_Varp_minus_2Cov': penalty - benefit, 'checks': checks}
+            normalized.append(raw / rms2); normalized_scales.append(scale / rms2)
+        equal = float(np.mean(normalized))
+        passes[pass_name] = {'targets': coordinates, 'equal_mean_normalized_MSE': equal,
+            'reported_equal_mean_check': parity(equal, reported_fit_metrics[pass_name]['equal_mean_normalized_MSE'],
+                float(np.sum(normalized_scales)), pass_name + ':equal_mean')}
+    return _seal({'schema_version': 'gx1_native_relative_path_cached_FIT_error_decomposition_v1',
+        'scope': 'same full cached FIT axis; descriptive mean/variance/covariance identity, no new forecast or fitted transformation',
+        'population_role': 'FIT', 'full_rows': n, 'known_rows': m, 'unknown_rows': n - m,
+        'fit_task_contract_sha256': task['contract_sha256'], 'fit_target_certificate_sha256': cert['contract_sha256'],
+        'fit_statistics_sha256': stats['contract_sha256'], 'issue_ns_sha256': metrics.digest(issue),
+        'source_rows_sha256': metrics.digest(rows), 'common_known_mask_sha256': metrics.digest(known),
+        'prediction_headers_by_pass': prediction_headers_by_pass, 'target_moments': target_moments, 'passes': passes,
+        'INITIAL_reported_equal_mean_check': initial_equal,
+        'F64_roundoff': {'unit_roundoff': unit, 'scalar_operation_upper_bound': operations, 'gamma': gamma,
+            'minimum_subnormal': tiny, 'formula': 'bound=gamma*sum_relevant_absolute_moments_and_terms+operations*minimum_subnormal',
+            'purpose': 'F64 arithmetic consistency only; no trading epsilon, clipping or quality cutoff'},
+        'provenance': provenance, 'target_statistics_fits': 0, 'fitted_transformations': 0, 'new_forecast_constructions': 0,
+        'NN_forwards': 0, 'model_constructions': 0, 'optimizer_updates': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
+        'limits': ['Cached true mean/second moment are consistency checks only; frozen statistics remain authoritative',
+            'No offset correction, recalibration, collapse threshold or recency-causality claim',
+            'The decomposition diagnoses this fixed FIT function/population only; no general capacity or trading conclusion'],
+        'scientific_fit_authorized': False, 'economic_edge_proven': False})

@@ -235,6 +235,8 @@ def inspect(path, sha256, *, admitted):
     plan = base.read(binding)
     if plan.get('kind') == 'relative_path_fit_data':
         return inspect_relative_path_fit_data(path, sha256, admitted=admitted)
+    if plan.get('kind') == 'relative_path_fit_diagnostic':
+        return inspect_relative_path_fit_diagnostic(path, sha256, admitted=admitted)
     need(plan.get('schema_version') == SCHEMA + '_plan' and plan.get('kind') == 'probe'
          and plan.get('source_commit') == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH} <= set(plan['source_owners']), 'EXACT_SOURCE_KIND')
@@ -383,11 +385,12 @@ def run(path, sha256, *, preflight=False):
              patch.object(torch.Tensor, 'backward', no_numerical_training), \
              patch.object(torch.autograd, 'grad', no_numerical_training), \
              patch.object(torch.autograd, 'backward', no_numerical_training):
-            if plan.get('kind') == 'relative_path_fit_data':
+            if plan.get('kind') in ('relative_path_fit_data', 'relative_path_fit_diagnostic'):
                 def no_model(*args, **kwargs):
                     raise RuntimeError('FULL_DIRECTION_RELATIVE_DATA_MODEL_FORBIDDEN')
                 with patch.object(torch.nn.Module, '__init__', no_model):
-                    result = relative_path_fit_data(plan, binding, root)
+                    result = (relative_path_fit_diagnostic(plan, binding, root) if plan['kind'] == 'relative_path_fit_diagnostic'
+                              else relative_path_fit_data(plan, binding, root))
             else:
                 result = probe(plan)
         need(base.ref(base.POLICY) == policy_ref
@@ -2508,6 +2511,119 @@ def _relative_scientific_diagnostics(plan, score_ctx, target, prediction, metada
         'chosen_path_references': {key: {'reference': direction, 'path': ['same_forecast_cohort_path_references', 'models', 'native_full_direction',
             'H1_path_by_causal_strata', key, 'path_outcomes', direction]} for key, direction in proper['chosen_direction_reference'].items()},
         'SCORE_target_certificate': score_ctx['relative_score_certificate'], 'no_model_or_threshold_selected': True, 'economic_edge_proven': False}
+
+
+# Fixed cached-FIT diagnosis, sharing the existing CPU-only one-use lifecycle.
+RELATIVE_FIT_DIAGNOSTIC_PAYLOADS = ('relative_fit_arrays', 'fit_pass001_arrays', 'fit_pass002_arrays')
+
+
+def build_relative_path_fit_diagnostic_plan(*, name, source_owners, source_commit=None):
+    need(type(name) is str and re.fullmatch(r'NATIVE_RELATIVE_PATH_FIT_DIAGNOSTIC_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'RELATIVE_FIT_DIAGNOSTIC_NAME')
+    head = base.git('rev-parse', 'HEAD'); need(source_commit is None or source_commit == head, 'RELATIVE_FIT_DIAGNOSTIC_SOURCE')
+    with metadata_only():
+        policy = json.loads(base.POLICY.read_text()); work = policy['current_work'][WORK_KEY]
+        scope = work['next_bounded_diagnosis']; trial = work['scientific_trial']; sci_gate = policy[base.read(trial['plan'])['stage']]
+        data_ref = base.read(trial['plan'])['inputs']['relative_data_plan']; data_gate = policy[base.read(data_ref)['stage']]
+        inputs, parents = {}, {}
+        for role, gate in (('sci', sci_gate), ('data', data_gate)):
+            refs = {k: gate[k] for k in ('plan', 'claim', 'result', 'terminal')}
+            refs.update({label + '_' + k: gate[label + '_backup'][k] for label in ('SOURCE', 'FINAL') for k in ('receipt', 'manifest')})
+            inputs.update({role + '_' + k: value for k, value in refs.items()})
+            parents[role] = {k: role + '_' + k for k in ancestry.PARENT_KEYS}
+        docs = {k: base.read(v) for k, v in inputs.items()}
+        sci, original = docs['sci_result'], docs['data_result']; sci_plan = docs['sci_plan']; original_plan = docs['data_plan']
+        need(sci_gate['plan'] == trial['plan'] and sci.get('complete') is True and sci['model_function'] == RELATIVE_MODEL_FUNCTION
+             and sci['counts'] == sci_plan['limits'] and sci['counts']['optimizer_updates'] == 1416
+             and original.get('complete') is True and original['kind'] == 'relative_path_fit_data'
+             and original['counts'] == original_plan['limits'] and sci['qualification_weights_loaded'] is False,
+             'RELATIVE_FIT_DIAGNOSTIC_CLOSED_PARENTS')
+        inputs.update(relative_fit_arrays=original['FIT_contrast_arrays'], relative_fit_certificate=original['FIT_target_certificate'],
+            relative_fit_statistics=original['FIT_statistics'], task_contract=original['task_contract'],
+            relative_full_axis_proof=original['full_axis_proof'], initial_score=sci['initial_score_reused'])
+        for index, pass_name in ((1, 'FIT_PASS001'), (2, 'FIT_PASS002')):
+            key = 'fit_pass' + str(index).zfill(3)
+            pred = sci['FIT_predictions'][pass_name]
+            inputs[key + '_arrays'] = pred['arrays']
+            inputs[key + '_score'] = base.ref(Path(sci_plan['output_root']) / (pass_name + '_SCORE.json'))
+            report = base.read(inputs[key + '_score'])
+            need(report == sci['FIT_scores'][pass_name] and report['prediction'] == pred
+                 and pred['population_role'] == 'FIT' and pred['model_function'] == RELATIVE_MODEL_FUNCTION
+                 and pred['task_contract'] == inputs['task_contract'] and pred['fit_statistics'] == inputs['relative_fit_statistics'],
+                 'RELATIVE_FIT_DIAGNOSTIC_PASS_METADATA')
+        need(scope['input_targets'] == inputs['relative_fit_arrays'] and scope['input_statistics'] == inputs['relative_fit_statistics']
+             and scope['input_forecasts'] == sci['FIT_predictions'], 'RELATIVE_FIT_DIAGNOSTIC_ADOPTED_SCOPE')
+        docs.update({k: base.read(value) for k, value in inputs.items() if k not in docs and Path(value['path']).suffix == '.json'})
+        parent_metadata_witness(inputs, parents, docs, policy)
+        task, cert, statistics, _ = model_owner()._relative_path_model_data(docs['task_contract'], docs['relative_fit_certificate'], docs['relative_fit_statistics'])
+        axis = docs['relative_full_axis_proof']
+        need((task['rows'], cert['known_rows'], cert['unknown_rows']) == (70579, 67901, 2678)
+             and axis['arrays'] == inputs['relative_fit_arrays'] and axis['statistics'] == inputs['relative_fit_statistics']
+             and all(sci_plan['inputs'][k] == inputs[k] for k in ('relative_fit_arrays', 'relative_fit_certificate', 'relative_fit_statistics', 'task_contract', 'relative_full_axis_proof')),
+             'RELATIVE_FIT_DIAGNOSTIC_FULL_AXIS')
+    limits = dict.fromkeys(('model_constructions', 'NN_forwards', 'optimizer_constructions', 'optimizer_updates', 'backward_calls',
+        'target_statistics_fits', 'normalization_fits', 'provider_packet_gathers', 'raw_feature_materializations', 'SCORE_rows', 'TEST_rows'), 0)
+    limits.update(input_npz_decodes=3, input_rows=70579, known_rows=67901, unknown_rows=2678, forecast_rows=141158, diagnostic_calls=1)
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'relative_path_fit_diagnostic', 'name': name, 'stage': name.lower(),
+        'source_commit': head, 'source_owners': source_owners, 'inputs': inputs, 'parents': parents,
+        'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'metadata': {'FIT_rows': 70579, 'known_rows': 67901, 'unknown_rows': 2678, 'fit_cutoff_ns': task['fit_cutoff_ns'],
+            'issue_ns_sha256': cert['issue_ns_sha256'], 'source_rows_sha256': cert['source_rows_sha256'],
+            'common_known_mask_sha256': cert['common_known_mask_sha256']},
+        'payload_stat': {k: payload_stat(inputs[k]) for k in RELATIVE_FIT_DIAGNOSTIC_PAYLOADS},
+        'execution': dict(EXECUTION), 'max_invocations': 1, 'limits': limits,
+        'training_authorized': False, 'scientific_fit_authorized': False, 'target_statistics_authorized': False,
+        'input_normalization_refit': False, 'SCORE_read_allowed': False, 'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False,
+        'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def inspect_relative_path_fit_diagnostic(path, sha256, *, admitted):
+    import torch
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'RELATIVE_FIT_DIAGNOSTIC_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; plan = base.read(binding); root = Path(plan['output_root'])
+    need(plan['schema_version'] == SCHEMA + '_plan' and plan['kind'] == 'relative_path_fit_diagnostic'
+         and plan['source_commit'] == base.git('rev-parse', 'HEAD')
+         and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_ta_feature_evidence_v1.py', 'tests/test_native_ta_feature_evidence_v1.py'} <= set(plan['source_owners']),
+         'RELATIVE_FIT_DIAGNOSTIC_SOURCE_KIND')
+    need(root.is_absolute() and root.resolve() == root and root.name == plan['name']
+         and root.parent == Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') and not root.exists(), 'RELATIVE_FIT_DIAGNOSTIC_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
+         and all(base.sha(base.REPO / k) == value for k, value in plan['source_owners'].items()), 'RELATIVE_FIT_DIAGNOSTIC_FROZEN_SOURCE')
+    pref = base.ref(base.POLICY); policy = base.read(pref); validate_gate(policy, plan, binding, admitted=admitted)
+    need(policy[plan['stage']].get('target_statistics_authorized') is False, 'RELATIVE_FIT_DIAGNOSTIC_NO_STAT_FIT')
+    guard = ancestry.payload_guard({'inputs': plan['inputs'], 'payloads': {k: {'input_key': k} for k in RELATIVE_FIT_DIAGNOSTIC_PAYLOADS}})
+    rebuilt = build_relative_path_fit_diagnostic_plan(name=plan['name'], source_owners=plan['source_owners'], source_commit=plan['source_commit'])
+    need(plan == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_FIT_DIAGNOSTIC_CANONICAL_NO_CUDA')
+    return plan, binding, pref, guard
+
+
+def relative_path_fit_diagnostic(plan, binding, root):
+    import torch
+    from gx1.audit.native_ta_feature_evidence_v1 import relative_path_fit_error_decomposition
+    counts = dict.fromkeys(plan['limits'], 0); inputs = plan['inputs']
+    cert = base.read(inputs['relative_fit_certificate']); targets = decode_npz(inputs['relative_fit_arrays'], cert['array_headers'])
+    counts['input_npz_decodes'] += 1; predictions, headers, metrics = {}, {}, {}
+    for index, pass_name in ((1, 'FIT_PASS001'), (2, 'FIT_PASS002')):
+        key = 'fit_pass' + str(index).zfill(3); report = base.read(inputs[key + '_score'])
+        headers[pass_name] = report['prediction']['array_headers']; metrics[pass_name] = report['metrics']
+        predictions[pass_name] = decode_npz(inputs[key + '_arrays'], headers[pass_name]); counts['input_npz_decodes'] += 1
+        counts['forecast_rows'] += len(predictions[pass_name]['issue_ns'])
+    def no_statistics(*args, **kwargs):
+        raise RuntimeError('RELATIVE_FIT_DIAGNOSTIC_STAT_FIT_FORBIDDEN')
+    with patch.object(model_owner(), 'fit_relative_path_statistics', no_statistics):
+        report = relative_path_fit_error_decomposition(targets=targets, target_certificate=cert,
+            fit_task_contract=base.read(inputs['task_contract']), fit_statistics=base.read(inputs['relative_fit_statistics']),
+            predictions_by_pass=predictions, prediction_headers_by_pass=headers, reported_fit_metrics=metrics,
+            initial_metrics=base.read(inputs['initial_score'])['metrics'], max_rows=plan['metadata']['FIT_rows'],
+            provenance={'plan': binding, 'sci_result': inputs['sci_result'], 'data_result': inputs['data_result'],
+                        'arrays': {k: inputs[k] for k in RELATIVE_FIT_DIAGNOSTIC_PAYLOADS}, 'no_new_model_or_statistics_fit': True})
+    counts.update(input_rows=len(targets['issue_ns']), known_rows=int(targets['contrast_mask'][:, 0].sum()),
+        unknown_rows=int((~targets['contrast_mask'][:, 0]).sum()), diagnostic_calls=1)
+    need(counts == plan['limits'] and not torch.cuda.is_initialized(), 'RELATIVE_FIT_DIAGNOSTIC_EXACT_COUNTS')
+    ref = base.publish_json(root, 'FIT_ERROR_DECOMPOSITION.json', report)
+    return {'complete': True, 'kind': 'relative_path_fit_diagnostic', 'counts': counts, 'diagnostic': ref,
+        'CUDA_initialized': False, 'scientific_fit_authorized': False, 'target_statistics_fits': 0}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

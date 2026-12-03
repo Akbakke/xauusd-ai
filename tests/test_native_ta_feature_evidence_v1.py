@@ -999,3 +999,141 @@ def test_relative_score_four_cohorts_reuse_six_genuine_path_comparators_and_unkn
             assert cohorts[key]['path_outcomes'][reference]['atr']['path_observed'] == 2
             assert cohorts[key]['descriptive_path_weighting'][reference]['atr']['same_known_path_cohort']['issues'] == 2
         assert cohorts['preference_UP']['path_outcomes']['always_UP_same_issues']['atr']['path_unknown_or_scale_unavailable'] == 1
+
+
+
+def relative_fit_decomposition_fixture():
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from tests.test_native_m5_conditional_direction_v1 import relative_path_data_fixture
+    source = relative_path_data_fixture(); target, cert = owner.project_relative_path_fit_targets(**source)
+    stats = owner.fit_relative_path_statistics(targets=target, target_certificate=cert, task_contract=source['task_contract'])
+    issue, rows = target['issue_ns'], target['source_rows']; known = target['contrast_mask'][:, 0]
+    predictions = {}
+    for name, raw in [('FIT_PASS001', [[2., 0.], [0., 1.], [4., -1.], [10., 20.], [30., 40.]]),
+                      ('FIT_PASS002', [[1., .5], [1., .5], [1., .5], [10., 20.], [30., 40.]])]:
+        predictions[name] = {'issue_ns': issue.copy(), 'source_rows': rows.copy(),
+            'relative_path_mean_atr': np.asarray(raw, np.float32), 'relative_path_prediction_valid': np.ones((5, 2), bool)}
+    rms2 = np.array([s['FIT_RMS'] for s in stats['target_statistics']], np.float64) ** 2
+    def report(raw):
+        normalized = raw / rms2
+        return {'known_counts': [3, 3], 'raw_ATR_MSE_per_target': raw.tolist(),
+            'normalized_MSE_per_target': normalized.tolist(), 'equal_mean_normalized_MSE': float(normalized.mean())}
+    reports = {name: report(np.mean((packet['relative_path_mean_atr'][known].astype(np.float64) - target['contrast_atr'][known]) ** 2, axis=0))
+               for name, packet in predictions.items()}
+    encoded = np.array([s['FIT_mean'] for s in stats['target_statistics']], np.float32).astype(np.float64)
+    initial = report(np.mean((target['contrast_atr'][known] - encoded) ** 2, axis=0))
+    initial['target_names'] = list(owner.RELATIVE_PATH_TARGET_NAMES)
+    return dict(targets=target, target_certificate=cert, fit_task_contract=source['task_contract'], fit_statistics=stats,
+        predictions_by_pass=predictions, prediction_headers_by_pass={k: _relative_score_headers(v) for k, v in predictions.items()},
+        reported_fit_metrics=reports, initial_metrics=initial, max_rows=5, provenance={'synthetic_mechanics_only': True})
+
+
+def test_relative_fit_decomposition_direct_centered_hand_oracle_and_F32_initial_anchor():
+    a = relative_fit_decomposition_fixture(); r = e.relative_path_fit_error_decomposition(**a)
+    assert r['population_role'] == 'FIT' and (r['full_rows'], r['known_rows'], r['unknown_rows']) == (5, 3, 2)
+    first = r['passes']['FIT_PASS001']['targets']; mfe, upper = first['D_MFE'], first['D_upperMAE']
+    assert mfe['prediction_mean'] == 2. and mfe['raw_MSE'] == 1. and mfe['bias_squared'] == 1.
+    assert mfe['prediction_centered_variance'] == pytest.approx(8 / 3)
+    assert mfe['direct_centered_covariance'] == pytest.approx(8 / 3)
+    assert mfe['delta_MSE_vs_frozen_F64_mean'] == pytest.approx(-5 / 3)
+    assert mfe['decomposition_bias2_plus_Varp_minus_2Cov'] == pytest.approx(-5 / 3)
+    assert mfe['Pearson_correlation'] == pytest.approx(1.)
+    assert upper['prediction_mean'] == 0. and upper['bias_squared'] == pytest.approx(1 / 9)
+    assert upper['prediction_centered_variance'] == pytest.approx(2 / 3)
+    assert upper['direct_centered_covariance'] == pytest.approx(1 / 3)
+    assert upper['raw_MSE'] == pytest.approx(5 / 3) and upper['delta_MSE_vs_frozen_F64_mean'] == pytest.approx(1 / 9)
+    moment = r['target_moments']['D_upperMAE']; expected = (float(np.float32(-1 / 3)) - (-1 / 3)) ** 2
+    assert moment['INITIAL_F32_encoding_bias_squared'] == expected and expected > 0
+    assert moment['INITIAL_F32_encoded_mean'] == float(np.float32(-1 / 3))
+    assert all(c['within_bound'] and abs(c['residual']) <= c['absolute_roundoff_bound'] for p in r['passes'].values()
+               for t in p['targets'].values() for c in t['checks'].values())
+    assert r['F64_roundoff']['unit_roundoff'] == np.finfo(np.float64).eps / 2
+    assert r['F64_roundoff']['scalar_operation_upper_bound'] == 32 * 3 + 64
+    assert r['target_statistics_fits'] == r['fitted_transformations'] == r['new_forecast_constructions'] == 0
+    assert r['NN_forwards'] == r['SCORE_rows'] == r['TEST_rows'] == 0
+    assert json.dumps(r, allow_nan=False)
+
+
+def test_relative_fit_decomposition_exact_constant_output_is_descriptive_not_thresholded():
+    r = e.relative_path_fit_error_decomposition(**relative_fit_decomposition_fixture())
+    second = r['passes']['FIT_PASS002']['targets']
+    for t in second.values():
+        assert t['prediction_constant_exact'] is True and t['prediction_centered_variance'] == 0
+        assert t['prediction_to_target_std_ratio'] == 0 and t['direct_centered_covariance'] == 0
+        assert t['covariance_benefit_2Cov'] == 0 and t['Pearson_correlation'] is None
+    assert second['D_upperMAE']['bias_squared'] == pytest.approx(25 / 36)
+    assert second['D_upperMAE']['delta_MSE_vs_frozen_F64_mean'] == pytest.approx(25 / 36)
+    assert second['D_upperMAE']['raw_MSE'] == pytest.approx(9 / 4)
+
+
+def test_relative_fit_decomposition_no_io_refit_model_or_input_mutation(monkeypatch):
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    a = relative_fit_decomposition_fixture(); before = copy.deepcopy(a)
+    def forbidden(*args, **kwargs): raise AssertionError('NO_IO_REFIT_MODEL_IN_CACHED_FIT_DIAGNOSIS')
+    monkeypatch.setattr(np, 'load', forbidden); monkeypatch.setattr(owner, 'fit_relative_path_statistics', forbidden)
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', forbidden)
+    e.relative_path_fit_error_decomposition(**a)
+    for key, value in a['targets'].items(): np.testing.assert_array_equal(value, before['targets'][key])
+    for name, packet in a['predictions_by_pass'].items():
+        for key, value in packet.items(): np.testing.assert_array_equal(value, before['predictions_by_pass'][name][key])
+    for key in ('target_certificate', 'fit_task_contract', 'fit_statistics', 'reported_fit_metrics', 'initial_metrics'):
+        assert a[key] == before[key]
+
+
+def test_relative_fit_decomposition_unknown_truth_is_excluded_before_arithmetic():
+    a = relative_fit_decomposition_fixture(); before = e.relative_path_fit_error_decomposition(**a)
+    assert np.isnan(a['targets']['contrast_atr'][3:]).all()
+    for name, packet in a['predictions_by_pass'].items():
+        packet['relative_path_mean_atr'][3:] = [[1e6, -1e6], [-1e6, 1e6]]
+        a['prediction_headers_by_pass'][name] = _relative_score_headers(packet)
+    after = e.relative_path_fit_error_decomposition(**a)
+    assert before['passes'] == after['passes'] and before['target_moments'] == after['target_moments']
+
+
+def test_relative_fit_decomposition_accepts_reported_one_ULP_roundoff_only():
+    a = relative_fit_decomposition_fixture()
+    v = a['reported_fit_metrics']['FIT_PASS001']['raw_ATR_MSE_per_target'][0]
+    a['reported_fit_metrics']['FIT_PASS001']['raw_ATR_MSE_per_target'][0] = float(np.nextafter(v, np.inf))
+    r = e.relative_path_fit_error_decomposition(**a)
+    c = r['passes']['FIT_PASS001']['targets']['D_MFE']['checks']['reported_raw_MSE']
+    assert c['residual'] != 0 and abs(c['residual']) <= c['absolute_roundoff_bound']
+
+
+@pytest.mark.parametrize('bad', ['SCORE_population', 'target_digest', 'unknown_payload', 'known_nan', 'sampler_relabel',
+    'mean_changed', 'RMS_changed', 'pass_name', 'prediction_axis', 'partial_forecast', 'prediction_f64', 'nonfinite_prediction',
+    'dropped_rows', 'reported_raw', 'reported_normalized', 'INITIAL_raw', 'INITIAL_normalized', 'nonfinite_report', 'provenance'])
+def test_relative_fit_decomposition_rejects_broken_population_statistics_or_reported_error(bad):
+    a = relative_fit_decomposition_fixture()
+    if bad == 'SCORE_population': a['target_certificate']['population_role'] = 'SCORE'
+    if bad == 'target_digest': a['targets']['contrast_atr'][0, 0] += 1
+    if bad == 'unknown_payload': a['targets']['contrast_atr'][3, 0] = 0.
+    if bad == 'known_nan': a['targets']['contrast_atr'][0, 0] = np.nan
+    if bad == 'sampler_relabel':
+        a['targets']['contrast_mask'][3] = True; a['targets']['contrast_atr'][3] = 0.
+        a['targets']['contrast_available_ns'][3] = a['targets']['issue_ns'][3] + 12 * e.TICK_NS
+    if bad in ('unknown_payload', 'known_nan', 'sampler_relabel'):
+        cert = a['target_certificate']; cert['array_headers'] = _relative_score_headers(a['targets'])
+        a['target_certificate'] = e._seal({k: v for k, v in cert.items() if k != 'contract_sha256'})
+        stats = a['fit_statistics']; stats['target_array_headers'] = cert['array_headers']
+        stats['target_certificate_sha256'] = a['target_certificate']['contract_sha256']
+        a['fit_statistics'] = e._seal({k: v for k, v in stats.items() if k != 'contract_sha256'})
+    if bad in ('mean_changed', 'RMS_changed'):
+        stats = a['fit_statistics']; key = 'FIT_mean' if bad == 'mean_changed' else 'FIT_RMS'
+        stats['target_statistics'][0][key] += .125
+        a['fit_statistics'] = e._seal({k: v for k, v in stats.items() if k != 'contract_sha256'})
+    if bad == 'pass_name': a['predictions_by_pass']['SCORE'] = a['predictions_by_pass'].pop('FIT_PASS001')
+    packet = a['predictions_by_pass'].get('FIT_PASS001')
+    if bad == 'prediction_axis': packet['source_rows'][0] += 1
+    if bad == 'partial_forecast': packet['relative_path_prediction_valid'][0, 1] = False
+    if bad == 'prediction_f64': packet['relative_path_mean_atr'] = packet['relative_path_mean_atr'].astype(np.float64)
+    if bad == 'nonfinite_prediction': packet['relative_path_mean_atr'][0, 0] = np.nan
+    if bad == 'dropped_rows':
+        for key in packet: packet[key] = packet[key][:-1]
+    if packet is not None: a['prediction_headers_by_pass']['FIT_PASS001'] = _relative_score_headers(packet)
+    if bad == 'reported_raw': a['reported_fit_metrics']['FIT_PASS001']['raw_ATR_MSE_per_target'][0] += .001
+    if bad == 'reported_normalized': a['reported_fit_metrics']['FIT_PASS001']['normalized_MSE_per_target'][0] += .001
+    if bad == 'INITIAL_raw': a['initial_metrics']['raw_ATR_MSE_per_target'][0] += .001
+    if bad == 'INITIAL_normalized': a['initial_metrics']['normalized_MSE_per_target'][0] += .001
+    if bad == 'nonfinite_report': a['reported_fit_metrics']['FIT_PASS001']['raw_ATR_MSE_per_target'][0] = float('nan')
+    if bad == 'provenance': a['provenance'] = {}
+    with pytest.raises(ValueError): e.relative_path_fit_error_decomposition(**a)

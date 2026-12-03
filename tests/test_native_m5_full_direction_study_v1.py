@@ -1169,19 +1169,20 @@ def test_relative_bad_projection(monkeypatch, tmp_path, failure):
     assert not (root / 'FIT_CONTRAST_TARGETS.npz').exists()
 
 
-def test_relative_cpu_run_dispatch_preflight_and_model_prohibition(monkeypatch, tmp_path):
-    p, binding = fake_run(monkeypatch, tmp_path); p['kind'] = 'relative_path_fit_data'
+@pytest.mark.parametrize('kind', ['relative_path_fit_data', 'relative_path_fit_diagnostic'])
+def test_relative_cpu_run_dispatch_preflight_and_model_prohibition(monkeypatch, tmp_path, kind):
+    p, binding = fake_run(monkeypatch, tmp_path); p['kind'] = kind
     calls = []
     def worker(plan, plan_ref, root):
         assert plan is p and plan_ref == binding and (root / 'CLAIM.json').is_file()
         calls.append('data'); return {'complete': True, 'target_statistics_fits': 1}
-    monkeypatch.setattr(x, 'relative_path_fit_data', worker)
+    monkeypatch.setattr(x, kind, worker)
     monkeypatch.setattr(x, 'probe', lambda _: pytest.fail('relative data dispatched conditional model probe'))
     assert x.run(Path(binding['path']), binding['sha256'], preflight=True)['status'].startswith('PREFLIGHT_PASS')
     assert not calls and not Path(p['output_root']).exists()
     assert x.run(Path(binding['path']), binding['sha256'])['status'] == 'COMPLETE' and calls == ['data']
     p['output_root'] = str(tmp_path / 'FORBIDDEN_MODEL')
-    monkeypatch.setattr(x, 'relative_path_fit_data', lambda *args: torch.nn.Linear(1, 1))
+    monkeypatch.setattr(x, kind, lambda *args: torch.nn.Linear(1, 1))
     with pytest.raises(RuntimeError, match='RELATIVE_DATA_MODEL_FORBIDDEN'):
         x.run(Path(binding['path']), binding['sha256'])
     assert json.loads((Path(p['output_root']) / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
@@ -2006,3 +2007,49 @@ def test_relative_scientific_diagnostic_adapter_seven_frozen_packets_no_second_r
     result = x._relative_scientific_diagnostics({'inputs': inputs, 'metadata': {'model_contract': {}, 'SCORE_rows': 3}},
         {'relative_source_events': {}, 'relative_score_certificate': {}}, {}, {}, {'array_headers': {}}, {}, counts)
     assert counts['frozen_prediction_packet_loads'] == 7 and result['chosen_path_references']['preference_UP']['reference'] == 'always_UP_same_issues'
+
+
+def test_relative_fit_diagnostic_inspect_dispatch_before_old_model(monkeypatch):
+    monkeypatch.setattr(x.base, 'REPO', Path.cwd().resolve())
+    monkeypatch.setattr(x.base, 'git', lambda *args: 'work/gx1-current')
+    monkeypatch.setattr(x.base, 'read', lambda _: {'kind': 'relative_path_fit_diagnostic'})
+    sentinel = object()
+    monkeypatch.setattr(x, 'inspect_relative_path_fit_diagnostic', lambda *args, **kwargs: sentinel)
+    assert x.inspect(Path('/tmp/diagnostic.json'), 'a' * 64, admitted=False) is sentinel
+
+
+def test_relative_fit_diagnostic_loads_three_cached_packets_and_blocks_stat_refit(monkeypatch, tmp_path):
+    import gx1.audit.native_ta_feature_evidence_v1 as evidence
+    target = {'issue_ns': np.array([1, 2], np.int64), 'contrast_mask': np.array([[True,True],[False,False]])}
+    forecast = {'issue_ns': target['issue_ns']}
+    names = ('relative_fit_arrays', 'relative_fit_certificate', 'task_contract', 'relative_fit_statistics', 'initial_score',
+             'fit_pass001_arrays', 'fit_pass001_score', 'fit_pass002_arrays', 'fit_pass002_score', 'sci_result', 'data_result')
+    inputs = {k: ref('/tmp/' + k) for k in names}
+    docs = {'relative_fit_certificate': {'array_headers': {}}, 'task_contract': {}, 'relative_fit_statistics': {},
+            'initial_score': {'metrics': {'initial': True}}}
+    for index in (1, 2): docs['fit_pass00' + str(index) + '_score'] = {'prediction': {'array_headers': {}}, 'metrics': {'pass': index}}
+    monkeypatch.setattr(x.base, 'read', lambda binding: docs[Path(binding['path']).name])
+    calls = []
+    def decode(binding, headers):
+        key = Path(binding['path']).name; calls.append(key)
+        return target if key == 'relative_fit_arrays' else forecast
+    monkeypatch.setattr(x, 'decode_npz', decode)
+    owner = SimpleNamespace(fit_relative_path_statistics=lambda **kwargs: pytest.fail('statistic refit escaped guard'))
+    monkeypatch.setattr(x, 'model_owner', lambda: owner)
+    def diagnose(**kwargs):
+        assert kwargs['targets'] is target and set(kwargs['predictions_by_pass']) == {'FIT_PASS001','FIT_PASS002'}
+        assert kwargs['reported_fit_metrics'] == {'FIT_PASS001': {'pass': 1}, 'FIT_PASS002': {'pass': 2}}
+        assert kwargs['initial_metrics'] == {'initial': True} and kwargs['max_rows'] == 2
+        with pytest.raises(RuntimeError, match='STAT_FIT_FORBIDDEN'): owner.fit_relative_path_statistics()
+        return {'diagnosed': True}
+    monkeypatch.setattr(evidence, 'relative_path_fit_error_decomposition', diagnose)
+    saved = []
+    monkeypatch.setattr(x.base, 'publish_json', lambda root, name, value: saved.append((name, value)) or ref(root / name))
+    zero = ('model_constructions','NN_forwards','optimizer_constructions','optimizer_updates','backward_calls','target_statistics_fits',
+            'normalization_fits','provider_packet_gathers','raw_feature_materializations','SCORE_rows','TEST_rows')
+    limits = dict.fromkeys(zero, 0); limits.update(input_npz_decodes=3,input_rows=2,known_rows=1,unknown_rows=1,forecast_rows=4,diagnostic_calls=1)
+    plan = {'inputs': inputs, 'limits': limits, 'metadata': {'FIT_rows': 2}}
+    result = x.relative_path_fit_diagnostic(plan, ref(tmp_path/'PLAN.json'), tmp_path)
+    assert calls == ['relative_fit_arrays','fit_pass001_arrays','fit_pass002_arrays']
+    assert result['complete'] is True and result['counts'] == limits and result['CUDA_initialized'] is False
+    assert saved == [('FIT_ERROR_DECOMPOSITION.json', {'diagnosed': True})]
