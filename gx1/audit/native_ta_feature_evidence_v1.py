@@ -1578,3 +1578,75 @@ def fit_h4_preference_class_prior(*, targets, target_certificate, task_contract,
         'input_normalization_refit': False, 'target_statistics_fits': 1, 'class_prior_fits': 1,
         'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
         'scientific_fit_authorized': False, 'Entry_Exit_trade_authority': False})
+
+
+
+def h4_preference_score_sums(*, logits, prediction_valid, target_class, target_known, class_prior):
+    '''Fixed three-class proper scores; no IO, prior fit or target-derived selection.'''
+    prior = class_prior
+    _need(prior['contract_sha256'] == _sha({k: v for k, v in prior.items() if k != 'contract_sha256'})
+        and prior['schema_version'] == _H4_PREFERENCE_SCHEMA + '_FIT_class_prior'
+        and prior['class_order'] == list(_H4_PREFERENCE_CLASSES), 'H4_SCORE_OWN_PRIOR')
+    counts = prior['class_counts']; probabilities = np.asarray(prior['probabilities'], np.float64)
+    _need(type(counts) is list and len(counts) == 3 and all(type(v) is int and v > 0 for v in counts)
+        and type(prior['known_rows']) is int and prior['known_rows'] == sum(counts)
+        and type(prior['rows']) is int and type(prior['unknown_rows']) is int
+        and prior['rows'] == prior['known_rows'] + prior['unknown_rows'] and prior['unknown_rows'] >= 0
+        and probabilities.shape == (3,) and np.isfinite(probabilities).all()
+        and np.array_equal(probabilities, np.asarray(counts, np.float64) / np.float64(sum(counts)))
+        and np.all((probabilities > 0) & (probabilities < 1)), 'H4_SCORE_FROZEN_PRIOR_COUNTS')
+    _need(isinstance(logits, np.ndarray) and logits.dtype == np.float32 and logits.ndim == 2
+        and logits.shape[1] == 3 and len(logits) > 0, 'H4_SCORE_LOGIT_AXIS')
+    n = len(logits)
+    _need(isinstance(prediction_valid, np.ndarray) and prediction_valid.dtype == np.bool_ and prediction_valid.shape == (n, 1)
+        and isinstance(target_class, np.ndarray) and target_class.dtype == np.int64 and target_class.shape == (n,)
+        and isinstance(target_known, np.ndarray) and target_known.dtype == np.bool_ and target_known.shape == (n,)
+        and np.isin(target_class[target_known], (0, 1, 2)).all() and np.all(target_class[~target_known] == -1),
+        'H4_SCORE_TARGET_VALIDITY_AXES')
+    valid = prediction_valid[:, 0]
+    _need(np.isfinite(logits[valid]).all(), 'H4_SCORE_VALID_LOGITS_FINITE')
+    prediction = np.full(n, -2, np.int64)
+    if valid.any():
+        z = logits[valid]; peaks = z == z.max(axis=1, keepdims=True); unique = peaks.sum(axis=1) == 1
+        prediction[valid] = np.where(unique, z.argmax(axis=1), -1)
+    selected = target_known & valid; y = target_class[selected]; scored = int(selected.sum())
+    z = logits[selected].astype(np.float64); logp = z - z.max(axis=1, keepdims=True) if scored else z
+    if scored: logp -= np.log(np.exp(logp).sum(axis=1, keepdims=True))
+    p = np.exp(logp)
+    def scores(log_prob, probability):
+        if scored:
+            nll = -log_prob[np.arange(scored), y]
+            truth = np.eye(3, dtype=np.float64)[y]
+            brier = np.square(probability - truth).sum(axis=1)
+            nll_sum, brier_sum = float(nll.sum(dtype=np.float64)), float(brier.sum(dtype=np.float64))
+            _need(np.isfinite(nll_sum) and np.isfinite(brier_sum), 'H4_SCORE_PROPER_FINITE')
+        else: nll_sum = brier_sum = None
+        auc = {}
+        for j, name in enumerate(_H4_PREFERENCE_CLASSES):
+            positive = y == j; pos = int(positive.sum()); neg = scored - pos
+            auc[name] = {'positive_count': pos, 'negative_count': neg,
+                'AUC': metrics.exact_auc(log_prob[:, j], positive) if pos and neg else None,
+                'status': 'KNOWN' if pos and neg else 'UNKNOWN_NO_BOTH_CLASSES'}
+        return {'known_count': scored, 'NLL_sum': nll_sum, 'NLL': nll_sum / scored if scored else None,
+            'multiclass_Brier_sum': brier_sum, 'multiclass_Brier': brier_sum / scored if scored else None,
+            'OVR_AUC': auc}
+    own = scores(logp, p)
+    frozen = scores(np.broadcast_to(np.log(probabilities), (scored, 3)), np.broadcast_to(probabilities, (scored, 3)))
+    choices = {name: prediction == j for j, name in enumerate(_H4_PREFERENCE_CLASSES)}
+    choices.update(exact_tie=prediction == -1, unavailable=prediction == -2)
+    support = {name: {'known': int((mask & target_known).sum()), 'UNKNOWN': int((mask & ~target_known).sum())}
+        for name, mask in choices.items()}
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_fixed_output_scores', 'class_order': list(_H4_PREFERENCE_CLASSES),
+        'full_rows': n, 'known_rows': int(target_known.sum()), 'unknown_rows': int((~target_known).sum()),
+        'prediction_valid_rows': int(valid.sum()), 'known_valid_rows': scored,
+        'known_unavailable_rows': int((target_known & ~valid).sum()),
+        'true_class_counts': np.bincount(target_class[target_known], minlength=3).tolist(),
+        'prediction_counts': {name: int(mask.sum()) for name, mask in choices.items()}, 'forecast_target_support': support,
+        'model': own, 'own_FIT_prior': frozen,
+        'model_minus_prior': {k: own[k] - frozen[k] if scored else None for k in ('NLL', 'multiclass_Brier')},
+        'FIT_prior_contract_sha256': prior['contract_sha256'], 'proper_cohort': 'same_target_known_and_forecast_valid_rows',
+        'OVR_rank': 'stable_float64_logsoftmax_class_probability_not_raw_logit',
+        'Brier_definition': 'sum_of_three_squared_probability_errors_no_division_by_three',
+        'exact_prediction_ties': 'separate_no_unique_prediction_not_UNRESOLVED',
+        'target_statistics_fits': 0, 'model_constructions': 0, 'NN_forwards': 0,
+        'predictive_edge_proven': False, 'realized_economics_proven': False})

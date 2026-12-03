@@ -1424,3 +1424,74 @@ def test_h4_preference_prior_rejects_masked_payload_and_own_provenance_changes(b
 def test_h4_preference_prior_rejects_unsupported_class_without_pseudocount():
     a = h4_preference_data_fixture()
     with pytest.raises(ValueError): _h4_rebind_original(a, [0, 1, 3])
+
+
+
+def h4_score_fixture():
+    a = h4_preference_prior_fixture()
+    prior = e.fit_h4_preference_class_prior(**a)
+    return {'logits': np.array([[2., 0., -1.], [0., 3., 1.], [0., 0., 2.], [1., 1., 1.], [0., 2., 0.]], np.float32),
+        'prediction_valid': np.ones((5, 1), bool), 'target_class': a['targets']['preference_class'].copy(),
+        'target_known': a['targets']['preference_mask'].copy(), 'class_prior': prior}
+
+
+def test_h4_scores_exact_proper_algebra_unknown_and_unique_tie_support():
+    a = h4_score_fixture(); before = {k: v.copy() for k, v in a.items() if isinstance(v, np.ndarray)}
+    r = e.h4_preference_score_sums(**a); y = a['target_class'][:4]
+    z = a['logits'][:4].astype(np.float64); z -= z.max(axis=1, keepdims=True)
+    lp = z - np.log(np.exp(z).sum(axis=1, keepdims=True)); p = np.exp(lp)
+    assert r['model']['NLL_sum'] == float(-lp[np.arange(4), y].sum())
+    assert r['model']['multiclass_Brier_sum'] == float(np.square(p - np.eye(3)[y]).sum())
+    assert r['true_class_counts'] == [1, 1, 2] and r['known_valid_rows'] == 4 and r['unknown_rows'] == 1
+    assert r['prediction_counts'] == {'UP': 1, 'DOWN': 2, 'UNRESOLVED': 1, 'exact_tie': 1, 'unavailable': 0}
+    assert r['forecast_target_support']['DOWN'] == {'known': 1, 'UNKNOWN': 1}
+    assert r['forecast_target_support']['exact_tie'] == {'known': 1, 'UNKNOWN': 0}
+    assert all(v['AUC'] == .5 for v in r['own_FIT_prior']['OVR_AUC'].values())
+    assert r['target_statistics_fits'] == 0 and r['contract_sha256'] == e._sha({k:v for k,v in r.items() if k!='contract_sha256'})
+    assert all(np.array_equal(a[k], v) for k, v in before.items())
+    a['logits'][4] = [-100., -100., 100.]
+    assert e.h4_preference_score_sums(**a)['model'] == r['model']
+
+
+def test_h4_ovr_probability_ranking_is_invariant_to_per_row_common_logit_shift():
+    a = h4_score_fixture(); r = e.h4_preference_score_sums(**a)
+    a['logits'] += np.array([100., -100., 20., 300., -30.], np.float32)[:, None]
+    shifted = e.h4_preference_score_sums(**a)
+    assert shifted['model'] == r['model'] and shifted['prediction_counts'] == r['prediction_counts']
+    a['logits'][0] = [1.e30, -1.e30, 0.]
+    extreme = e.h4_preference_score_sums(**a)
+    assert np.isfinite(extreme['model']['NLL_sum']) and np.isfinite(extreme['model']['multiclass_Brier_sum'])
+
+
+def test_h4_scores_unavailable_and_missing_support_stay_unknown():
+    a = h4_score_fixture(); a['prediction_valid'][:] = False; a['logits'][:] = np.nan
+    r = e.h4_preference_score_sums(**a)
+    assert r['model']['NLL'] is None and r['model']['NLL_sum'] is None and r['known_unavailable_rows'] == 4
+    assert r['prediction_counts']['unavailable'] == 5
+    assert all(v['AUC'] is None for v in r['model']['OVR_AUC'].values())
+    a = h4_score_fixture(); a['target_class'][:] = -1; a['target_known'][:] = False
+    r = e.h4_preference_score_sums(**a)
+    assert r['known_valid_rows'] == 0 and r['true_class_counts'] == [0, 0, 0] and r['model']['NLL'] is None
+    a['target_known'][0] = True; a['target_class'][0] = 2
+    r = e.h4_preference_score_sums(**a)
+    assert all(v['AUC'] is None for v in r['model']['OVR_AUC'].values())
+
+
+@pytest.mark.parametrize('bad', ['logit_dtype','valid_shape','valid_dtype','label_dtype','known_dtype','known_class','unknown_class',
+    'valid_nan','prior_seal','prior_probabilities','prior_boolean_count','prior_class_order'])
+def test_h4_scores_reject_wrong_class_validity_or_prior_before_scoring(bad):
+    a = h4_score_fixture()
+    if bad == 'logit_dtype': a['logits'] = a['logits'].astype(np.float64)
+    if bad == 'valid_shape': a['prediction_valid'] = a['prediction_valid'][:, 0]
+    if bad == 'valid_dtype': a['prediction_valid'] = a['prediction_valid'].astype(np.int8)
+    if bad == 'label_dtype': a['target_class'] = a['target_class'].astype(np.int8)
+    if bad == 'known_dtype': a['target_known'] = a['target_known'].astype(np.int8)
+    if bad == 'known_class': a['target_class'][0] = 3
+    if bad == 'unknown_class': a['target_class'][4] = 2
+    if bad == 'valid_nan': a['logits'][0,0] = np.nan
+    if bad == 'prior_seal': a['class_prior']['rows'] += 1
+    if bad == 'prior_probabilities': a['class_prior']['probabilities'] = [.5,.25,.25]
+    if bad == 'prior_boolean_count': a['class_prior']['class_counts'][0] = True
+    if bad == 'prior_class_order': a['class_prior']['class_order'] = ['DOWN','FLAT','UP']
+    if bad.startswith('prior_') and bad != 'prior_seal': a['class_prior'] = e._seal({k:v for k,v in a['class_prior'].items() if k!='contract_sha256'})
+    with pytest.raises(ValueError): e.h4_preference_score_sums(**a)

@@ -702,3 +702,223 @@ def masked_relative_path_mse(prediction_atr, target_atr, target_known, fit_rms_a
     loss = (loss_sums[0] / counts[0] + loss_sums[1] / counts[1]) / 2 if all(counts) else None
     return {'loss_sums': loss_sums, 'raw_squared_sums': torch.stack(raw_sums),
             'known_counts': tuple(counts), 'loss': loss}
+
+
+H4_PREFERENCE_MODEL_SCHEMA = 'gx1_native_H4_conservative_preference_model_v1'
+H4_PREFERENCE_MODEL_FUNCTION = 'native_h4_conservative_preference'
+H4_PREFERENCE_CLASSES = ('UP', 'DOWN', 'UNRESOLVED')
+
+
+def _h4_preference_model_data(task_contract, target_certificate, fit_class_prior):
+    """Validate frozen own task/target/prior metadata without fitting or IO."""
+    task = _sealed(task_contract, 'H4_PREFERENCE_TASK_HASH')
+    cert = _sealed(target_certificate, 'H4_PREFERENCE_CERTIFICATE_HASH')
+    prior = _sealed(fit_class_prior, 'H4_PREFERENCE_PRIOR_HASH')
+    schema = 'gx1_H4_conservative_bound_preference_v1'
+    _need(task['schema_version'] == schema + '_task_contract'
+          and cert['schema_version'] == schema + '_target_certificate'
+          and prior['schema_version'] == schema + '_FIT_class_prior'
+          and cert['task_contract_sha256'] == prior['task_contract_sha256'] == task['contract_sha256']
+          and prior['target_certificate_sha256'] == cert['contract_sha256'], 'H4_PREFERENCE_DATA_SEALS')
+    shared = ('rows', 'fit_cutoff_ns', 'source_certificate', 'source_arrays', 'source_schema', 'design_ref',
+              'original_target_contract_sha256', 'issue_ns_sha256', 'source_rows_sha256', 'class_order')
+    _need(all(task[k] == cert[k] == prior[k] for k in shared)
+          and task['fold_id'] == cert['fold_id'] == 'F1' and task['population_role'] == cert['population_role'] == 'FIT'
+          and task['class_order'] == list(H4_PREFERENCE_CLASSES) and task['supervised_timeframe'] == 'H4'
+          and type(task['unknown_class']) is int and task['unknown_class'] == -1
+          and task['horizon_ns'] == 240 * 60_000_000_000 and task['source_coordinate_columns'] == list(range(22, 28))
+          and task['UP'] == 'known&MFE_UP>MFE_DOWN&pre_MFE_MAE_upper_UP<pre_MFE_MAE_upper_DOWN'
+          and task['DOWN'] == 'known&MFE_DOWN>MFE_UP&pre_MFE_MAE_upper_DOWN<pre_MFE_MAE_upper_UP'
+          and task['UNRESOLVED'] == 'remaining_known_tradeoff_or_tie_not_FLAT_STILLE_HOLD'
+          and task['unknown'] == 'class_minus1_false_mask_minus1_availability_preserving_full_issue_axis'
+          and task['known'] == 'all_six_original_H4_path_observed_scale_known_finite_with_exact_endpoint_availability_before_own_FIT_cutoff'
+          and task['prior'] == 'own_float64_class_counts_divided_by_full_H4_FIT_known_count_no_smoothing', 'H4_PREFERENCE_DATA_IDENTITY')
+    coordinates = []
+    for side, label in enumerate(('UP', 'DOWN')):
+        for offset, field in enumerate(('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')):
+            coordinates.append({'column': 22 + 3 * side + offset, 'name': field + '.H4.' + label + '.ATR',
+                'field': field + '_atr', 'index': [3, side], 'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'})
+    _need(task['source_coordinates'] == coordinates and task['source_MFE_signed'] is True
+          and task['both_MAE_bounds_preserved_in_source_identity'] is True
+          and task['conservative_bound_not_guaranteed_actual_Pareto'] is True, 'H4_PREFERENCE_SOURCE_COORDINATES')
+    for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref'):
+        _relative_path_ref(task[k])
+    task_ref = _relative_path_ref(prior['task_contract'])
+    task_bytes = (json.dumps(task, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
+    _need(task_ref['sha256'] == hashlib.sha256(task_bytes).hexdigest(), 'H4_PREFERENCE_PRIOR_PHYSICAL_TASK')
+    n, known, unknown = cert['rows'], cert['known_rows'], cert['unknown_rows']
+    _need(all(type(v) is int for v in (n, known, unknown, prior['known_rows'], prior['unknown_rows'],
+              task['expected_known_rows'], task['lower_ns'], task['fit_cutoff_ns'], task['horizon_ns']))
+          and 0 < known <= n and 0 <= unknown and known + unknown == n
+          and prior['known_rows'] == known == task['expected_known_rows'] and prior['unknown_rows'] == unknown
+          and 0 < task['lower_ns'] < task['fit_cutoff_ns']
+          and task['lower_ns'] % _RELATIVE_PATH_TICK_NS == task['fit_cutoff_ns'] % _RELATIVE_PATH_TICK_NS == 0,
+          'H4_PREFERENCE_FIT_POPULATION')
+    counts = prior['class_counts']; probabilities = prior['probabilities']
+    _need(all(type(x) is list and len(x) == 3 and all(type(v) is int and v > 0 for v in x)
+              for x in (counts, cert['class_counts'], task['expected_class_counts']))
+          and counts == cert['class_counts'] == task['expected_class_counts'] and sum(counts) == known
+          and type(prior['class_counts_float64']) is list and len(prior['class_counts_float64']) == 3
+          and all(type(v) is float and v == float(c) for v, c in zip(prior['class_counts_float64'], counts))
+          and type(probabilities) is list and len(probabilities) == 3
+          and all(type(p) is float and math.isfinite(p) and 0 < p < 1 and p == c / known
+                  for p, c in zip(probabilities, counts))
+          and prior['probability_dtype'] == 'float64' and prior['all_classes_known'] is True
+          and prior['status'] == 'SUPPORTED_FINITE_OWN_FIT_PRIOR', 'H4_PREFERENCE_EXACT_F64_CLASS_PRIOR')
+    hashes = ('common_known_mask_sha256', 'active_FIT_rows_sha256', 'active_FIT_issue_ns_sha256', 'active_FIT_source_rows_sha256')
+    _need(all(prior[k] == cert[k] for k in hashes), 'H4_PREFERENCE_KNOWN_MASK_BINDING')
+    headers = cert['array_headers']; expected = {'issue_ns': '<i8', 'source_rows': '<i8',
+        'preference_class': '<i8', 'preference_mask': '|b1', 'preference_available_ns': '<i8'}
+    _need(set(headers) == set(expected) and all(h['shape'] == [n] and h['dtype'] == expected[k] for k, h in headers.items())
+          and headers['issue_ns']['sha256'] == task['issue_ns_sha256']
+          and headers['source_rows']['sha256'] == task['source_rows_sha256']
+          and headers['preference_mask']['sha256'] == cert['common_known_mask_sha256'], 'H4_PREFERENCE_TARGET_HEADERS')
+    digests = [task[k] for k in ('issue_ns_sha256', 'source_rows_sha256', 'original_target_contract_sha256',
+        'source_certificate_semantic_sha256', 'issue_path_contract_sha256')] + [cert[k] for k in hashes] + [h['sha256'] for h in headers.values()]
+    _need(all(type(v) is str and len(v) == 64 and all(c in '0123456789abcdef' for c in v) for v in digests), 'H4_PREFERENCE_DATA_DIGESTS')
+    _need(all(task[k] is False for k in ('magnitude_MAE_threshold_utility_quota_used', 'epsilon_used', 'clipping_used',
+              'input_normalization_refit', 'original_state_targets_changed', 'model_input', 'SCORE_statistics', 'scientific_fit_authorized', 'Entry_Exit_trade_authority'))
+          and all(prior[k] is False for k in ('epsilon_used', 'smoothing_used', 'clipping_used', 'class_weights_used',
+              'input_normalization_refit', 'scientific_fit_authorized', 'Entry_Exit_trade_authority'))
+          and cert['input_normalization_refit'] is False
+          and all(type(prior[k]) is int and prior[k] == 1 for k in ('class_prior_fits', 'target_statistics_fits'))
+          and all(type(v[k]) is int and v[k] == 0 for v in (cert, prior)
+              for k in ('model_constructions', 'NN_forwards', 'optimizer_updates', 'SCORE_rows', 'TEST_rows'))
+          and task['TEST_rows'] == 0, 'H4_PREFERENCE_OWN_UNWEIGHTED_FIT_PRIOR')
+    with np.errstate(over='ignore', invalid='ignore'):
+        encoded = np.asarray([math.log(p) for p in probabilities], dtype=np.float32).astype(np.float64).tolist()
+    _need(all(math.isfinite(x) for x in encoded), 'H4_PREFERENCE_FINITE_F32_INITIAL')
+    return task, cert, prior, encoded
+
+
+def h4_preference_model_contract(*, input_normalization, input_binding, architecture,
+                                  task_contract, target_certificate, fit_class_prior):
+    """Own H4 metadata identity; does not construct a model or fit a prior."""
+    binding = native.require_native_bar_input_binding(input_binding)
+    norm = normalization.require_native_m5_input_normalization_contract(input_normalization)
+    profile = families.compile_technical_only_entry_execution_profile()
+    expected_profile = {'name': profile['name'], 'contract_sha256': profile['contract_sha256']}
+    _need(binding['execution_profile'] == norm.get('execution_profile') == expected_profile
+          and binding['schema_version'] == 'gx1_native_m5_bar_direction_inputs_v1'
+          and binding['input_normalization_sha256'] == norm['contract_sha256']
+          and binding['source_axes_sha256'] == norm['source_axes_sha256']
+          and binding['feature_provider_contract_sha256'] == norm['feature_provider_contract_sha256'], 'H4_PREFERENCE_PURE_XAU_INPUT_IDENTITY')
+    task, cert, prior, encoded = _h4_preference_model_data(task_contract, target_certificate, fit_class_prior)
+    population = norm['fit_population']
+    _need(population['cutoff_ns'] == task['fit_cutoff_ns'] and population['issue_rows'] == task['rows']
+          and population['selected_issue_ns_sha256'] == task['issue_ns_sha256']
+          and population['selected_source_rows_sha256'] == task['source_rows_sha256'], 'H4_PREFERENCE_FULL_FIT_NORMALIZATION_POPULATION')
+    keys = {'dropout', 'multi_tf_num_layers', 'multi_tf_scale', 'specialist_num_layers', 'specialist_fusion_scale', 'cross_family_fusion_scale'}
+    _need(type(architecture) is dict and set(architecture) == keys, 'H4_PREFERENCE_ARCHITECTURE_KEYS')
+    for k, v in architecture.items():
+        _need((type(v) is int and v > 0) if k.endswith('num_layers') else
+              (type(v) in (int, float) and math.isfinite(v) and (0 <= v < 1 if k == 'dropout' else v > 0)), 'H4_PREFERENCE_ARCHITECTURE_VALUE')
+    from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import CtxModelConfig
+    value = {'schema_version': H4_PREFERENCE_MODEL_SCHEMA, 'model_function': H4_PREFERENCE_MODEL_FUNCTION,
+        'input_binding': copy.deepcopy(binding), 'input_normalization_sha256': norm['contract_sha256'],
+        'architecture': copy.deepcopy(architecture), 'backbone_geometry': native.native_bar_backbone_geometry(),
+        'd_model': CtxModelConfig.__dataclass_fields__['d_model'].default, 'timeframes': list(TIMEFRAMES),
+        'task_contract_sha256': task['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
+        'fit_class_prior_sha256': prior['contract_sha256'], 'class_order': list(H4_PREFERENCE_CLASSES),
+        'supervised_timeframe': 'H4', 'FIT_rows': task['rows'], 'FIT_known_rows': cert['known_rows'], 'FIT_unknown_rows': cert['unknown_rows'],
+        'FIT_class_counts': list(prior['class_counts']), 'fit_class_probabilities_float64': list(prior['probabilities']),
+        'initial_logits_float32': encoded, 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'FIT_issue_ns_sha256': task['issue_ns_sha256'], 'FIT_source_rows_sha256': task['source_rows_sha256'],
+        **{k: copy.deepcopy(task[k]) for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref', 'original_target_contract_sha256')},
+        **{k: cert[k] for k in ('common_known_mask_sha256', 'active_FIT_rows_sha256', 'active_FIT_issue_ns_sha256', 'active_FIT_source_rows_sha256')},
+        'readout': 'fresh_Linear_M5_fused_hidden_to_3_H4_preference_logits', 'prediction_valid_shape': 'B_by_1_atomic_class_vector',
+        'normalization': 'raw_nine_provider_features_normalized_once_inside_existing_backbone',
+        'trainable_backbone_parameter_roots': list(REPRESENTATION_PARAMETER_ROOTS),
+        'unused_backbone_parameters': 'frozen_excluded_from_optimizer_and_immutable_at_restore',
+        'loss': 'unweighted_F64_cross_entropy_sum_on_known_rows_divided_by_known_count',
+        'zero_known': 'differentiable_zero_sum_undefined_mean_no_optimizer_update',
+        'initial': 'zero_readout_weight_bias_F32_encoded_log_of_own_F64_FIT_class_prior',
+        'UNRESOLVED_is_known_supervision': True, 'UNKNOWN_class': -1, 'original_state_targets_changed': False,
+        'GC_external_macro_M1_inputs': False, 'Entry_Exit_trade_authority': False, 'training_admitted': False}
+    return {**value, 'contract_sha256': _sha(value)}
+
+
+class NativeH4ConservativePreferenceModel(NativeConditionalDirectionModel):
+    """Own three-class function; inherits only parameter/strict-restore mechanics."""
+    def __init__(self, backbone, *, input_normalization, input_binding, architecture,
+                 task_contract, target_certificate, fit_class_prior):
+        nn.Module.__init__(self)
+        self._spec = h4_preference_model_contract(input_normalization=input_normalization, input_binding=input_binding,
+            architecture=architecture, task_contract=task_contract, target_certificate=target_certificate, fit_class_prior=fit_class_prior)
+        _need(type(backbone) is native.EntryV10CtxHybridTransformer, 'H4_PREFERENCE_BACKBONE_TYPE')
+        self.backbone = backbone
+        for name, p in backbone.named_parameters(): p.requires_grad_(name.split('.')[0] in REPRESENTATION_PARAMETER_ROOTS)
+        device = backbone.entry_q_joint_in.weight.device
+        self.readout = nn.Linear(self._spec['d_model'], 3, device=device, dtype=torch.float32)
+        self.register_buffer('h4_preference_model_sha256', torch.tensor(
+            list(bytes.fromhex(self._spec['contract_sha256'])), dtype=torch.uint8, device=device))
+        self.register_buffer('h4_preference_fit_probabilities', torch.tensor(
+            self._spec['fit_class_probabilities_float64'], dtype=torch.float64, device=device))
+        self.register_buffer('h4_preference_initial_logits', torch.tensor(
+            self._spec['initial_logits_float32'], dtype=torch.float32, device=device))
+        with torch.no_grad():
+            self.readout.weight.zero_(); self.readout.bias.copy_(self.h4_preference_initial_logits)
+        self._require_binding()
+
+    def _require_binding(self):
+        spec = self._spec; _sealed(spec, 'H4_PREFERENCE_MODEL_SPEC_HASH')
+        body, binding = self.backbone, spec['input_binding']; norm = body._input_normalization_contract
+        _need(body.gc_mtf_history is None and body._native_bar_direction_only is True
+              and body.cfg.dynamic_m5_query_minutes is None and body.entry_execution_profile == binding['execution_profile']
+              and body.cfg.d_model == spec['d_model'] and norm['contract_sha256'] == binding['input_normalization_sha256']
+              and norm['source_axes_sha256'] == binding['source_axes_sha256']
+              and norm['feature_provider_contract_sha256'] == binding['feature_provider_contract_sha256']
+              and all(getattr(body.cfg, k) == v for k, v in spec['architecture'].items())
+              and body.cfg.seq_len == spec['backbone_geometry']['local']
+              and all(getattr(body.cfg, tf.lower() + '_seq_len') == spec['backbone_geometry'][tf] for tf in TIMEFRAMES), 'H4_PREFERENCE_BODY_IDENTITY')
+        body.require_input_normalization_state(); device = body.entry_q_joint_in.weight.device
+        for name, values, dtype in (
+                ('h4_preference_model_sha256', list(bytes.fromhex(spec['contract_sha256'])), torch.uint8),
+                ('h4_preference_fit_probabilities', spec['fit_class_probabilities_float64'], torch.float64),
+                ('h4_preference_initial_logits', spec['initial_logits_float32'], torch.float32)):
+            actual = getattr(self, name); expected = torch.tensor(values, dtype=dtype, device=device)
+            _need(actual.dtype == dtype and actual.device == device and torch.equal(actual, expected), 'H4_PREFERENCE_IMMUTABLE_BUFFER:' + name)
+        _need(type(self.readout) is nn.Linear and self.readout.in_features == spec['d_model'] and self.readout.out_features == 3
+              and all(p.requires_grad and p.dtype == torch.float32 and p.device == device for p in self.readout.parameters()), 'H4_PREFERENCE_READOUT_BINDING')
+        for name, p in body.named_parameters():
+            _need(p.requires_grad == (name.split('.')[0] in REPRESENTATION_PARAMETER_ROOTS), 'H4_PREFERENCE_TRAINABLE_PARAMETER_MASK')
+
+    def forward(self, **features):
+        self._require_binding()
+        _need(set(features) == native._native_bar_feature_keys(self._spec['input_binding'])
+              and all(isinstance(v, torch.Tensor) for v in features.values()), 'H4_PREFERENCE_FEATURE_KEYS')
+        output = self.backbone(**features, research_representation_only=True, research_timeframe_representations=True)
+        hidden = output['entry_q_timeframe_hidden']; n = features['seq_x'].shape[0]
+        _need(hidden.dtype == torch.float32 and hidden.shape == (n, len(TIMEFRAMES), self._spec['d_model'])
+              and bool(torch.isfinite(hidden).all()), 'H4_PREFERENCE_HIDDEN_AXIS')
+        logits = self.readout(hidden[:, 0])
+        _need(logits.dtype == torch.float32 and logits.shape == (n, 3) and bool(torch.isfinite(logits).all()), 'H4_PREFERENCE_FINITE_OUTPUT')
+        return {'h4_preference_logits': logits,
+                'h4_preference_prediction_valid': torch.ones((n, 1), dtype=torch.bool, device=logits.device)}
+
+
+def build_h4_preference_model(*, input_normalization, input_binding, architecture,
+                              task_contract, target_certificate, fit_class_prior, device):
+    """Fresh full native backbone and own head; caller authenticates refs/seeds RNG."""
+    h4_preference_model_contract(input_normalization=input_normalization, input_binding=input_binding,
+        architecture=architecture, task_contract=task_contract, target_certificate=target_certificate, fit_class_prior=fit_class_prior)
+    backbone = native.build_native_bar_direction_model(input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, device=device, return_backbone_only=True)
+    return NativeH4ConservativePreferenceModel(backbone, input_normalization=input_normalization, input_binding=input_binding,
+        architecture=architecture, task_contract=task_contract, target_certificate=target_certificate, fit_class_prior=fit_class_prior).to(device)
+
+
+def masked_h4_preference_cross_entropy(logits, preference_class, preference_mask):
+    """Known UNRESOLVED is supervised; UNKNOWN is sliced out before arithmetic."""
+    _need(isinstance(logits, torch.Tensor) and logits.dtype == torch.float32 and logits.ndim == 2
+          and logits.shape[0] > 0 and logits.shape[1] == 3
+          and isinstance(preference_class, torch.Tensor) and preference_class.dtype == torch.int64
+          and isinstance(preference_mask, torch.Tensor) and preference_mask.dtype == torch.bool
+          and preference_class.shape == preference_mask.shape == (logits.shape[0],)
+          and preference_class.device == preference_mask.device == logits.device, 'H4_PREFERENCE_LOSS_AXES')
+    selected = logits[preference_mask].to(torch.float64); labels = preference_class[preference_mask]
+    _need(bool(torch.isfinite(selected).all()) and bool(((labels >= 0) & (labels < 3)).all())
+          and bool((preference_class[~preference_mask] == -1).all()), 'H4_PREFERENCE_LOSS_KNOWN_UNKNOWN_DOMAIN')
+    loss_sum = F.cross_entropy(selected, labels, reduction='sum'); known = int(preference_mask.sum().item())
+    _need(bool(torch.isfinite(loss_sum)), 'H4_PREFERENCE_FINITE_LOSS_SUM')
+    return {'loss_sum': loss_sum, 'known_count': known, 'loss': loss_sum / known if known else None}

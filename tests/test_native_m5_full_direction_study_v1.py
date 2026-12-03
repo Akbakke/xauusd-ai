@@ -2321,3 +2321,201 @@ def test_h4_data_inspect_requires_both_exact_prior_authorizations_before_payload
             x.inspect_h4_preference_fit_data(Path(b['path']),b['sha256'],admitted=admitted)
         g[flag]=admitted
     assert len(guards)==1
+
+
+# Own H4 qualification uses tiny CPU models; no genuine model/data/CUDA.
+def h4_qualification_fixture(monkeypatch, tmp_path):
+    import random
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    target = {'issue_ns': np.arange(7,dtype=np.int64)*300_000_000_000, 'source_rows': np.arange(7,dtype=np.int64)+100,
+        'preference_class': np.array([-1,0,1,-1,2,2,2],np.int64), 'preference_mask': np.array([False,True,True,False,True,True,True])}
+    mask = target['preference_mask']; active = np.flatnonzero(mask).astype(np.int64)
+    target['preference_available_ns'] = np.where(mask,target['issue_ns']+240*60_000_000_000,-1)
+    cert = {'rows':7,'known_rows':5,'unknown_rows':2,'class_counts':[1,1,3],'fit_cutoff_ns':10**16,
+        'array_headers':{k:{'dtype':v.dtype.str,'shape':list(v.shape),'sha256':x.base.digest(v)}for k,v in target.items()},
+        **{key:x.base.digest(value)for key,value in (('common_known_mask_sha256',mask),('active_FIT_rows_sha256',active),
+            ('active_FIT_issue_ns_sha256',target['issue_ns'][active]),('active_FIT_source_rows_sha256',target['source_rows'][active]))}}
+    prior = evidence._seal({'schema_version':evidence._H4_PREFERENCE_SCHEMA+'_FIT_class_prior','class_order':['UP','DOWN','UNRESOLVED'],
+        'class_counts':[1,1,3],'probabilities':[.2,.2,.6],'rows':7,'known_rows':5,'unknown_rows':2})
+    spec = {'contract_sha256':'c'*64,'model_function':x.H4_MODEL_FUNCTION,'class_order':prior['class_order'],
+        'initial_logits_float32':np.log(np.asarray(prior['probabilities'],np.float64)).astype(np.float32).astype(float).tolist()}
+    class Tiny(torch.nn.Module):
+        def __init__(self):
+            super().__init__();self.backbone=torch.nn.Module();self.backbone.projection=torch.nn.Linear(2,3);self.backbone.dropout=torch.nn.Dropout(.2)
+            self.backbone.excluded=torch.nn.Linear(3,2)
+            for p in self.backbone.excluded.parameters():p.requires_grad_(False)
+            self.readout=torch.nn.Linear(3,3);self.register_buffer('nonpersistent',torch.arange(2.),persistent=False)
+            with torch.no_grad():self.readout.weight.zero_();self.readout.bias.copy_(torch.tensor(spec['initial_logits_float32']))
+            self.research_objective=spec
+        def trainable_named_parameters(self):return tuple((n,p)for n,p in self.named_parameters()if p.requires_grad)
+        def trainable_parameters(self):return tuple(p for _,p in self.trainable_named_parameters())
+        def forward(self,seq_x):
+            z=self.readout(self.backbone.dropout(torch.tanh(self.backbone.projection(seq_x))))
+            return {'h4_preference_logits':z,'h4_preference_prediction_valid':torch.ones((len(z),1),dtype=torch.bool,device=z.device)}
+    runtime={'library_versions':{'synthetic':'CPU'},'gpu':{'synthetic':True}};models=[]
+    def fresh(plan):
+        random.seed(7);np.random.seed(7);torch.random.default_generator.manual_seed(7)
+        model=Tiny();models.append(model);return model,{'rows':7},target,cert,prior,active,runtime,0.
+    monkeypatch.setattr(x,'_h4_qualification_model',fresh);monkeypatch.setattr(x,'cuda_state',x.cpu_state)
+    monkeypatch.setattr(x.data,'packet',lambda ctx,take:{'features':{'seq_x':torch.tensor(np.column_stack((take+1,take+2)),dtype=torch.float32)}})
+    monkeypatch.setattr(torch.cuda,'get_rng_state_all',lambda:[]);monkeypatch.setattr(torch.cuda,'device_count',lambda:0)
+    monkeypatch.setattr(torch.cuda,'set_rng_state_all',lambda values:None);monkeypatch.setattr(core,'future_cuda_require_runtime',lambda _:None)
+    ids=iter([{'pid':111,'start_ticks':1},{'pid':222,'start_ticks':2}]);monkeypatch.setattr(core,'checkpoint_process_identity',lambda:next(ids))
+    stopped=[];monkeypatch.setattr(core,'require_checkpoint_parent_stopped',lambda value:stopped.append(value))
+    recipe={'gradient_clip_norm':1.,'optimizer':{'lr':.01,'weight_decay':.0001}}
+    inputs={key:ref(tmp_path/(key+'.json'))for key in('normalization',*x.H4_QUALIFICATION_DATA_REFS)}
+    inputs['procedure']=x.base.publish_json(tmp_path,'h4_procedure.json',{'recipe':recipe})
+    limits={'model_constructions':1,'NN_forwards':4,'provider_packet_gathers':4,'forward_rows':7,'optimizer_constructions':0,
+        'optimizer_updates':0,'backward_calls':0,'normalization_fits':0,'target_statistics_fits':0,'raw_feature_materializations':0,
+        'SCORE_rows':0,'TEST_rows':0,'checkpoint_writes':1,'checkpoint_readbacks':1,'checkpoint_loads':0,'model_restores':1}
+    plan={'role':'initial','model_function':x.H4_MODEL_FUNCTION,'inputs':inputs,'limits':limits,
+        'metadata':{'model_contract':spec,'forward_batch_rows':[1,2],'runtime':runtime}}
+    return plan,models,stopped,target,cert,prior
+
+
+def test_h4_initial_full_axis_actual_three_logits_own_proper_metrics_and_capsule(monkeypatch,tmp_path):
+    p,models,_,target,cert,prior=h4_qualification_fixture(monkeypatch,tmp_path)
+    def no_work(*a,**kw):pytest.fail('INITIAL optimizer/backward')
+    monkeypatch.setattr(torch.optim.Optimizer,'__init__',no_work);monkeypatch.setattr(torch.Tensor,'backward',no_work)
+    result=x.h4_qualification_initial(p,ref('/own_initial_plan.json'),tmp_path)
+    assert result['counts']==p['limits'] and result['whole_state_before']==result['whole_state_after']
+    with np.load(result['initial_logits']['arrays']['path'],allow_pickle=False)as saved:
+        assert set(saved.files)=={'issue_ns','source_rows','h4_preference_logits','h4_preference_prediction_valid'}
+        assert saved['h4_preference_logits'].shape==(7,3) and saved['h4_preference_logits'].dtype==np.float32
+        assert np.array_equal(saved['h4_preference_logits'],np.broadcast_to(np.asarray(p['metadata']['model_contract']['initial_logits_float32'],np.float32),(7,3)))
+        assert saved['h4_preference_prediction_valid'].shape==(7,1) and saved['h4_preference_prediction_valid'].all()
+    score=x.base.read(result['initial_score']);metrics=score['metrics']
+    assert metrics['known_valid_rows']==5 and metrics['unknown_rows']==2 and metrics['true_class_counts']==[1,1,3]
+    assert metrics['prediction_counts']['UNRESOLVED']==7 and metrics['model']['NLL'] is not None
+    assert metrics['own_FIT_prior']['NLL']==pytest.approx(-(.4*np.log(.2)+.6*np.log(.6)))
+    assert [batch['rows']for batch in score['batches']]==[2,2,2,1]
+    cp=torch.load(result['initial_checkpoint']['path'],weights_only=True);factory=x.base.read(result['factory_reference'])
+    assert cp['model_function']==factory['model_function']==x.H4_MODEL_FUNCTION and cp['optimizer_state']is None
+    assert cp['optimizer_updates']==0 and cp['class_counts']==[1,1,3]
+    for key in x.H4_QUALIFICATION_DATA_REFS:assert cp[key]==factory[key]==p['inputs'][key]
+    assert not {'fit_prior','relative_fit_statistics'}&set(cp) and all(p.grad is None for p in models[0].parameters())
+
+
+def test_h4_genuine_warm_cold_own_sampler_logits_mask_gradient_and_full10(monkeypatch,tmp_path):
+    from gx1.audit import native_future_state_training_v1 as train
+    p,models,stopped,target,cert,prior=h4_qualification_fixture(monkeypatch,tmp_path)
+    initial=tmp_path/'initial';initial.mkdir();ib=x.base.publish_json(tmp_path,'h4_initial_plan.json',p)
+    ir=x.h4_qualification_initial(p,ib,initial)
+    warm=copy.deepcopy(p);warm.update(role='warm',factory=x.base.read(ir['factory_reference']),qualification_batch_order=[0,2],qualification_parent={'plan':'parent_plan'})
+    warm['inputs'].update(factory_reference=ir['factory_reference'],initial_score=ir['initial_score'],parent_plan=ib)
+    warm['limits'].update(NN_forwards=2,provider_packet_gathers=2,forward_rows=3,optimizer_constructions=1,optimizer_updates=2,backward_calls=2,
+        checkpoint_writes=2,checkpoint_readbacks=2,model_restores=0,loss_only_autograd_grad_calls=1,loss_only_probe_rows=2)
+    wb=x.base.publish_json(tmp_path,'h4_warm_plan.json',warm);rw=tmp_path/'warm';rw.mkdir()
+    monkeypatch.setattr(x,'_qualification_model',lambda *a:pytest.fail('old SIDE model'))
+    monkeypatch.setattr(x,'_relative_qualification_model',lambda *a:pytest.fail('H1 mean model'))
+    wr=x.qualification_mechanics(warm,wb,rw)
+    assert wr['counts']==warm['limits'] and [s['rows']for s in wr['steps']]==[2,1]
+    assert wr['steps'][0]['gradient_witness']['encoder_data_gradient_L2']==0 and wr['steps'][1]['gradient_witness']['encoder_data_gradient_L2']>0
+    assert wr['steps'][0]['class_counts']==[1,1,0] and wr['steps'][1]['class_counts']==[0,0,1]
+    assert all(len(step['h4_preference_logits_sha256'])==len(step['h4_preference_prediction_valid_sha256'])==64 for step in wr['steps'])
+    witness=x.base.read(wr['unknown_gradient_witness'])
+    assert witness['selected_rows']==[1,0] and witness['unknown_logit_cells']==3 and witness['known_nonzero_gradient_cells']>0
+    assert witness['unknown_direct_gradient_exact_zero'] and witness['NN_forwards']==0
+    c1=x.base.read(wr['checkpoints']['CURSOR001']['receipt']);c2=x.base.read(wr['checkpoints']['REFERENCE_CURSOR002']['receipt'])
+    cold=copy.deepcopy(warm);cold['role']='cold';cold['inputs'].update(parent_plan=wb,restore_checkpoint=c1['checkpoint'],
+        restore_receipt=wr['checkpoints']['CURSOR001']['receipt'],reference_receipt=wr['checkpoints']['REFERENCE_CURSOR002']['receipt'],unknown_gradient_witness=wr['unknown_gradient_witness'])
+    cold['limits'].update(NN_forwards=1,provider_packet_gathers=1,forward_rows=1,optimizer_updates=1,backward_calls=1,checkpoint_writes=1,
+        checkpoint_readbacks=1,checkpoint_loads=1,model_restores=1,loss_only_autograd_grad_calls=0,loss_only_probe_rows=0)
+    rc=tmp_path/'cold';rc.mkdir();monkeypatch.setattr(x,'_h4_unknown_gradient_witness',lambda *a:pytest.fail('cold reran lossprobe'))
+    cr=x.qualification_mechanics(cold,ref('/own_cold_plan.json'),rc)
+    assert cr['counts']==cold['limits'] and cr['steps']==wr['steps'] and cr['restored_full10_proof']==c1['proof']
+    assert all(cr['cold_replay'][k]for k in('full10_bitexact','outside_bitexact','fresh_process')) and stopped==[c1['parent_process']]
+    saved=torch.load(cr['checkpoints']['REPLAYED_CURSOR002']['checkpoint']['path'],weights_only=True)
+    assert train.checkpoint_proof(saved)==c2['proof'] and saved['scores']['UNKNOWN_DIRECT_LOSS_GRADIENT']==wr['unknown_gradient_witness']
+    assert all('excluded'not in name for m in models for name,_ in m.trainable_named_parameters())
+    assert all(p.grad is None for m in models for p in m.parameters()) and not torch.cuda.is_initialized()
+
+
+@pytest.mark.parametrize('mutation',['none','axis','unknown','available','class'])
+def test_h4_prepare_full_native_join_and_own_known_mask(monkeypatch,tmp_path,mutation):
+    p,_,_,target,cert,prior=h4_qualification_fixture(monkeypatch,tmp_path)
+    binding={};ctx={'rows':7,'truth':{'issue_ns':target['issue_ns']},'source_rows':target['source_rows'],
+        'normalization':{},'input_binding':binding,'provider':SimpleNamespace(input_binding=lambda _:binding)}
+    inputs={key:ref('/'+key+'.json')for key in('fold_manifest','h4_fit_certificate','h4_fit_class_prior','h4_fit_arrays')}
+    monkeypatch.setattr(x.data,'load_context',lambda *a,**kw:ctx);monkeypatch.setattr(x,'decode_npz',lambda *a:target)
+    monkeypatch.setattr(x.base,'read',lambda value:cert if value==inputs['h4_fit_certificate']else prior)
+    if mutation=='axis':ctx['source_rows']=ctx['source_rows']+1
+    elif mutation=='unknown':target['preference_class'][0]=2
+    elif mutation=='available':target['preference_available_ns'][0]=0
+    elif mutation=='class':target['preference_class'][1]=2
+    if mutation=='none':
+        actual=x._h4_prepare({'inputs':inputs});assert actual[0]is ctx and actual[-1].tolist()==[1,2,4,5,6]
+    else:
+        with pytest.raises(ValueError,match='H4_(ACTUAL_FULL_INPUT_TARGET_JOIN|OWN_KNOWN_CLASS_SAMPLER)'):
+            x._h4_prepare({'inputs':inputs})
+
+
+@pytest.mark.parametrize('role,rows,forwards,updates',[('initial',70579,736,0),('warm',119,2,2),('cold',23,1,1)])
+def test_h4_qualification_builder_exact_geometry_and_no_H1_data_calls(monkeypatch,role,rows,forwards,updates):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    inputs={key:ref('/'+key+('.npz'if key in x.H4_QUALIFICATION_PAYLOADS else'.json'))for key in(*x.H4_QUALIFICATION_PAYLOADS,*x.H4_QUALIFICATION_DATA_REFS)}
+    facts={'model_contract':{'H4':True},'FIT_rows':70579,'known_rows':60215,'unknown_rows':10364,'class_counts':[15176,15959,29080],
+        'FIT_issue_ns_sha256':'i'*64,'FIT_source_rows_sha256':'s'*64,'common_known_mask_sha256':'m'*64,'forward_batch_rows':[1,96],'reference_seed':7}
+    factory={**facts,'model_function':x.H4_MODEL_FUNCTION,'initial_only':True,**{key:inputs[key]for key in x.H4_QUALIFICATION_DATA_REFS}}
+    result={key:ref('/'+key+'.json')for key in('factory_reference','initial_score','unknown_gradient_witness')}
+    result['checkpoints']={name:{'checkpoint':ref('/'+name+'.pt'),'receipt':ref('/'+name+'_RECEIPT.json')}for name in('CURSOR001','REFERENCE_CURSOR002')}
+    extras=[value for value in result.values()if'path'in value]+[value for cp in result['checkpoints'].values()for value in cp.values()]
+    parent={key:ref('/parent_'+key+'.json')for key in(*x.ancestry.PARENT_KEYS,'SOURCE_receipt','SOURCE_manifest')}
+    monkeypatch.setattr(x,'h4_qualification_inputs',lambda:{'inputs':inputs,'parents':{},'architecture':{},'seed':7})
+    monkeypatch.setattr(x,'h4_qualification_metadata',lambda *a:facts)
+    def closed(value,current_role,**kw):
+        assert value==parent and current_role==role and kw=={'model_function':x.H4_MODEL_FUNCTION}
+        return {'plan':{'inputs':inputs,'metadata':{'model_contract':facts['model_contract']}},'result':result,
+            'witnessed_pairs':{(v['path'],v['sha256'])for v in extras},'source_compatibility':{'own_H4':True}}
+    monkeypatch.setattr(x,'_closed_relative_qualification_parent',closed);monkeypatch.setattr(x.base,'read',lambda _:factory)
+    for name in('relative_qualification_inputs','relative_qualification_metadata','planning_inputs','prepare'):
+        monkeypatch.setattr(x,name,lambda *a,**kw:pytest.fail('H1/SIDE data path'))
+    monkeypatch.setattr(core,'future_cuda_require_runtime',lambda _:None);monkeypatch.setattr(x.base,'git',lambda *a:'commit')
+    monkeypatch.setattr(x,'payload_stat',lambda _:{'synthetic':True})
+    plan=x.build_h4_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261203_004',role=role,source_owners={},
+        runtime={'source_commit':'commit'},parent=None if role=='initial'else parent)
+    assert plan['model_function']==x.H4_MODEL_FUNCTION and (plan['limits']['forward_rows'],plan['limits']['NN_forwards'],plan['limits']['optimizer_updates'])==(rows,forwards,updates)
+    assert plan['qualification_batch_order']==([]if role=='initial'else[0,627]) and plan['limits']['target_statistics_fits']==0
+    assert plan['payload_stat'].keys()==set(x.H4_QUALIFICATION_PAYLOADS)|({'restore_checkpoint'}if role=='cold'else set())
+    assert not {'fit_prior','relative_fit_statistics','conditional_fit_arrays'}&set(plan['inputs'])
+
+
+@pytest.mark.parametrize('role,names',[('initial',('INITIAL_H4_LOGITS.npz','INITIAL.pt')),('warm',('CURSOR001.pt','REFERENCE_CURSOR002.pt')),('cold',('REPLAYED_CURSOR002.pt',))])
+def test_h4_payload_guard_own_three_inputs_and_capsules_only(monkeypatch,tmp_path,role,names):
+    captured=[];monkeypatch.setattr(x.ancestry,'payload_guard',lambda p:captured.append(p)or{'denied_attempts':0})
+    inputs={key:ref(tmp_path/(key+'.npz'))for key in x.H4_QUALIFICATION_PAYLOADS}
+    inputs['restore_checkpoint']=ref(tmp_path/'OWN_CURSOR001.pt')
+    guard=x.relative_qualification_payload_guard({'role':role,'model_function':x.H4_MODEL_FUNCTION,'inputs':inputs,'output_root':str(tmp_path/'OWN')})
+    declared=captured[0];allowed={declared['inputs'][v['input_key']]['path']for v in declared['payloads'].values()}
+    expected={inputs[key]['path']for key in x.H4_QUALIFICATION_PAYLOADS}|{str(tmp_path/'OWN'/name)for name in names}
+    if role=='cold':expected.add(inputs['restore_checkpoint']['path'])
+    assert allowed==expected and guard['model_payloads_authorized'] and not guard['unbound_model_payloads_authorized']
+    assert not any('INITIAL_MEANS' in path or 'conditional_fit_arrays' in path for path in allowed)
+
+
+def test_h4_closed_parent_requires_own_function_and_preserved_numeric_source(monkeypatch,tmp_path):
+    refs,docs,worker,_,_=closed_relative_parent_fixture(monkeypatch,tmp_path)
+    with pytest.raises(ValueError,match='RELATIVE_EXACT_COMPLETED_PARENT'):
+        x._closed_relative_qualification_parent(refs,'warm',model_function=x.H4_MODEL_FUNCTION)
+    docs['plan']['model_function']=docs['result']['model_function']=x.H4_MODEL_FUNCTION
+    authenticated=x._closed_relative_qualification_parent(refs,'warm',model_function=x.H4_MODEL_FUNCTION)
+    assert authenticated['source_compatibility']['preserved_numerical_functions']==['_h4_prepare','_h4_qualification_model','_h4_qualification_forward','h4_qualification_initial']
+    worker.write_text(worker.read_text().replace("'H4_INITIAL_ACTUAL_COUNTS'","'MUTATED_H4_INITIAL'",1))
+    with pytest.raises(ValueError,match='RELATIVE_PARENT_NUMERICAL_FUNCTIONS'):
+        x._closed_relative_qualification_parent(refs,'warm',model_function=x.H4_MODEL_FUNCTION)
+
+
+def test_h4_run_initial_dispatch_preserves_preflight_and_backward_prohibition(monkeypatch,tmp_path):
+    p,b,order=fake_qualification_run(monkeypatch,tmp_path,'initial',True);p['model_function']=x.H4_MODEL_FUNCTION
+    monkeypatch.setattr(x,'h4_qualification_initial',lambda *a:pytest.fail('H4initial during preflight'))
+    assert x.run_qualification(Path(b['path']),b['sha256'],role='initial',preflight=True)['status'].startswith('PREFLIGHT_QUALIFICATION_PASS')
+    assert not Path(p['output_root']).exists() and order==['guard']
+    p,b,order=fake_qualification_run(monkeypatch,tmp_path/'actual','initial');Path(p['output_root']).parent.mkdir();p['model_function']=x.H4_MODEL_FUNCTION
+    def wrong(*a):torch.tensor(1.,requires_grad=True).backward()
+    monkeypatch.setattr(x,'h4_qualification_initial',wrong)
+    monkeypatch.setattr(x,'relative_qualification_initial',lambda *a:pytest.fail('old H1 INITIAL used'))
+    with pytest.raises(RuntimeError,match='INITIAL_OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
+        x.run_qualification(Path(b['path']),b['sha256'],role='initial')
+    assert json.loads((Path(p['output_root'])/'TERMINAL.json').read_text())['status']=='FAILED_CONSUMED'
+    assert not (Path(p['output_root'])/'RESULT.json').exists()

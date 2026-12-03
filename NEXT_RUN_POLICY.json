@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T21:09:43.905555+00:00",
+  "observed_utc": "2026-12-03T21:32:19.237176+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_H4_DATA_QUALIFIED_MODEL_PREPARATION_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_H4_MODEL_SOURCE_QUALIFIED_INITIAL_PLAN_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Implement minimal own H4 three-logit task/model/properloss within existing owners using qualified immutable H4 targets/prior; qualify source and exact fresh full-axis INITIAL/gradient/warm/cold plans before any modelrun or scientificfit. No H1 sweeps, no SCORE/TEST selection.",
+  "next_action": "Commit qualified H4 model/loss/INITIAL/warmcold source, collect fresh runtime and bind one own full70579 INITIAL plan; exact preflight/physical SOURCE before0update modeladmission. No scientificfit or SCORE/TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Implement minimal own H4 three-logit task/model/properloss within existing owners using qualified immutable H4 targets/prior; qualify source and exact fresh full-axis INITIAL/gradient/warm/cold plans before any modelrun or scientificfit. No H1 sweeps, no SCORE/TEST selection.",
+    "next_action": "Commit qualified H4 model/loss/INITIAL/warmcold source, collect fresh runtime and bind one own full70579 INITIAL plan; exact preflight/physical SOURCE before0update modeladmission. No scientificfit or SCORE/TEST.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_H4_DATA_QUALIFIED_MODEL_PREPARATION_NEXT",
-    "observed_utc": "2026-12-03T21:09:43.905555+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_H4_MODEL_SOURCE_QUALIFIED_INITIAL_PLAN_NEXT",
+    "observed_utc": "2026-12-03T21:32:19.237176+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_H4_DATA_QUALIFIED_MODEL_PREPARATION_NEXT",
-      "observed_utc": "2026-12-03T21:09:43.905555+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_MODEL_SOURCE_QUALIFIED_INITIAL_PLAN_NEXT",
+      "observed_utc": "2026-12-03T21:32:19.237176+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Implement minimal own H4 three-logit task/model/properloss within existing owners using qualified immutable H4 targets/prior; qualify source and exact fresh full-axis INITIAL/gradient/warm/cold plans before any modelrun or scientificfit. No H1 sweeps, no SCORE/TEST selection.",
+      "next_action": "Commit qualified H4 model/loss/INITIAL/warmcold source, collect fresh runtime and bind one own full70579 INITIAL plan; exact preflight/physical SOURCE before0update modeladmission. No scientificfit or SCORE/TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_FRESH_H4_MODEL_INITIAL_GRADIENT_COLD",
+      "current_stage": "PREPARE_FRESH_H4_INITIAL_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -40112,7 +40112,7 @@
           }
         },
         "next_model_qualification": {
-          "status": "SOURCE_IMPLEMENTATION_NOT_YET_DONE_NO_PLAN_ADMITTED",
+          "status": "SOURCE_QUALIFIED_FRESH_INITIAL_PLAN_NEXT",
           "task_contract": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_PREFERENCE_FIT_DATA_20261203_001/TASK_CONTRACT.json",
             "sha256": "41226811fa4494bfca6ac880626d8027b71cc1a7fb388e6cf43fa5e0ca01a688"
@@ -40138,7 +40138,169 @@
             "gx1/contracts/gx1_capped_execution_v1.py"
           ],
           "execution_authorized": false,
-          "scientific_fit_authorized": false
+          "scientific_fit_authorized": false,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_MODEL_SOURCE_QUALIFICATION_001.json",
+            "sha256": "9e38c8dcf8fa68e21edc79ec232567819c9e5cc0a8d93de1ef2b19de0e8196a5"
+          },
+          "source_metadata": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_MODEL_SOURCE_METADATA_001.json",
+            "sha256": "d0f6655dde5c685f0d0d4a4aa64d8805fbfa6bebda6310b8e15a969ed6aa787e"
+          },
+          "model_contract": {
+            "schema_version": "gx1_native_H4_conservative_preference_model_v1",
+            "model_function": "native_h4_conservative_preference",
+            "input_binding": {
+              "contract_sha256": "a893883f91c41cf4112097bb9cbc82b9daf39116ff664d0e17014ec99a0bb37c",
+              "execution_profile": {
+                "contract_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+                "name": "entry_only_native_xau_technical_mtf_v1"
+              },
+              "feature_provider_contract_sha256": "5f8de5fb95886bae085c1cace16dbfc5ccc13a347b13561144f57c1b1edb062b",
+              "input_normalization_sha256": "347bd61360b348585a768c38a7c3409b1d8a1bf805da465e4b84dbf500c5af88",
+              "schema_version": "gx1_native_m5_bar_direction_inputs_v1",
+              "source_axes_sha256": "df8bd3b8fda1b432b4e651b5f10cab77c8c4eb5f31f15b55a1936369dfe11862",
+              "source_bar_seconds": 300,
+              "source_clock_contract": "native_m5_and_closed_higher_no_m1_v1",
+              "timeframes": [
+                "M5",
+                "M15",
+                "H1",
+                "H4",
+                "D1"
+              ],
+              "warmstart_used": false
+            },
+            "input_normalization_sha256": "347bd61360b348585a768c38a7c3409b1d8a1bf805da465e4b84dbf500c5af88",
+            "architecture": {
+              "cross_family_fusion_scale": 0.25,
+              "dropout": 0.05,
+              "multi_tf_num_layers": 2,
+              "multi_tf_scale": 0.5,
+              "specialist_fusion_scale": 0.25,
+              "specialist_num_layers": 1
+            },
+            "backbone_geometry": {
+              "local": 96,
+              "M5": 16,
+              "M15": 64,
+              "H1": 96,
+              "H4": 96,
+              "D1": 252
+            },
+            "d_model": 128,
+            "timeframes": [
+              "M5",
+              "M15",
+              "H1",
+              "H4",
+              "D1"
+            ],
+            "task_contract_sha256": "2b3a888406603741262b553d69f9aaf921cb399cae14adf54197d5519a8bb354",
+            "target_certificate_sha256": "982ae9e57c9a4ca5011ef7537147c255ea63515c20c7d94fd268c9e356aa88bc",
+            "fit_class_prior_sha256": "a4ed017424741c755b1ef24adc99ef7962447099a101e7628754a5b787c1e811",
+            "class_order": [
+              "UP",
+              "DOWN",
+              "UNRESOLVED"
+            ],
+            "supervised_timeframe": "H4",
+            "FIT_rows": 70579,
+            "FIT_known_rows": 60215,
+            "FIT_unknown_rows": 10364,
+            "FIT_class_counts": [
+              15176,
+              15959,
+              29080
+            ],
+            "fit_class_probabilities_float64": [
+              0.25203022502698663,
+              0.26503362949431203,
+              0.48293614547870134
+            ],
+            "initial_logits_float32": [
+              -1.3782062530517578,
+              -1.3278985023498535,
+              -0.7278708219528198
+            ],
+            "fit_cutoff_ns": 1640995200000000000,
+            "FIT_issue_ns_sha256": "0909b6652dfd485090217b87b68f49f999b802fac17ac5362e0602afdbf771c0",
+            "FIT_source_rows_sha256": "8e14249ece09d9aca0c2e794d75e9dbeb46ae6595a8371b5dd69453a3c3f9eac",
+            "source_certificate": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F1_FIT_CERTIFICATE.json",
+              "sha256": "b0b4694c3ae66a28ff960a63caf87e6d6ac07a23360d7374594d20742f528ada"
+            },
+            "source_arrays": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F1_FIT_TARGETS.npz",
+              "sha256": "ae5ba534270eb298ce1bc2896df2b098aa30ff6415472b1f9ef44a8b25c0d3c1"
+            },
+            "source_schema": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F1_MODEL_SCHEMA.json",
+              "sha256": "40e267ca629fe3b66506fe742d6e3a88edd6bf0add889e87d612cfe4e3eedf92"
+            },
+            "design_ref": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONSERVATIVE_PREFERENCE_DESIGN_001.json",
+              "sha256": "dbe7f4959c7a983e4fcfdaf79a07c65fa7207e9db960957222094c958bd97246"
+            },
+            "original_target_contract_sha256": "6a8177f4ae30c25966ebb4b9fb510f27e0a306a0e08196653d820f92e4202b23",
+            "common_known_mask_sha256": "1b88bc39c6117e8123deada2cdd3af4a681f28bf8195d1322de990aabbdbdeaa",
+            "active_FIT_rows_sha256": "cc0ad32e486442f2adc580fa4edfff6c0d569f801894363cf586e8bd1c960acd",
+            "active_FIT_issue_ns_sha256": "96fe9cb9e907f5785dd9739ab0ca48bbb5c39eea1fd128f8c937d273e86e08b7",
+            "active_FIT_source_rows_sha256": "7573bf7bb8722431a11ab782d4424c414626891ddc810940a357aeacae7cb31a",
+            "readout": "fresh_Linear_M5_fused_hidden_to_3_H4_preference_logits",
+            "prediction_valid_shape": "B_by_1_atomic_class_vector",
+            "normalization": "raw_nine_provider_features_normalized_once_inside_existing_backbone",
+            "trainable_backbone_parameter_roots": [
+              "seq_proj",
+              "snap_proj",
+              "signal_nominal_embeddings",
+              "encoder",
+              "ctx_cat_embeddings",
+              "fuse",
+              "specialist_proj",
+              "specialist_encoder",
+              "specialist_ctx_cont_proj",
+              "specialist_ctx_cont_nominal_embeddings",
+              "specialist_ctx_cont_nominal_out",
+              "specialist_ctx_cat_proj",
+              "specialist_context_out",
+              "family_context_global",
+              "specialist_token_identity",
+              "specialist_cross_attn",
+              "specialist_gate",
+              "specialist_token_gate",
+              "specialist_out",
+              "mtf_nominal_embeddings",
+              "mtf_family_proj",
+              "mtf_family_encoder",
+              "mtf_feature_context_gate",
+              "family_axis_attn",
+              "timeframe_axis_attn",
+              "family_tf_token_identity",
+              "family_tf_context_gate",
+              "family_tf_token_gate",
+              "family_tf_cooperation_out",
+              "cross_tf_attn",
+              "tf_token_identity",
+              "tf_gate_logits",
+              "tf_context_gate",
+              "tf_token_gate",
+              "cross_tf_out",
+              "entry_q_joint_norm",
+              "entry_q_joint_in"
+            ],
+            "unused_backbone_parameters": "frozen_excluded_from_optimizer_and_immutable_at_restore",
+            "loss": "unweighted_F64_cross_entropy_sum_on_known_rows_divided_by_known_count",
+            "zero_known": "differentiable_zero_sum_undefined_mean_no_optimizer_update",
+            "initial": "zero_readout_weight_bias_F32_encoded_log_of_own_F64_FIT_class_prior",
+            "UNRESOLVED_is_known_supervision": true,
+            "UNKNOWN_class": -1,
+            "original_state_targets_changed": false,
+            "GC_external_macro_M1_inputs": false,
+            "Entry_Exit_trade_authority": false,
+            "training_admitted": false,
+            "contract_sha256": "1a3bf6adf1964d39d0d6dbb1439fc1b3aa16b26ba8f81cd6542007c4ab7e68db"
+          }
         }
       }
     },

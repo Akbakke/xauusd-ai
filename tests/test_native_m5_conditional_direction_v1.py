@@ -628,3 +628,212 @@ def test_relative_mean_public_checkpoint_optimizer_rng_exact_next_step(relative_
     restored.backbone.exit_path_proj.weight.requires_grad_(True)
     with pytest.raises(ValueError, match='RELATIVE_MEAN_TRAINABLE_PARAMETER_MASK'):
         restored.trainable_parameters()
+
+
+import math
+
+
+@pytest.fixture
+def h4_preference_setup(setup):
+    import numpy as np
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    a = relative_path_data_fixture(); arrays, cert = a['source_arrays'], a['source_certificate']
+    a['source_schema'] = seal({**{k: v for k, v in a['source_schema'].items() if k != 'contract_sha256'},
+        'base_target_contract_sha256': issue_path_contract()['contract_sha256']})
+    cert['target_contract_sha256'] = a['source_schema']['contract_sha256']
+    arrays['path_observed'][:, 3] = [True, True, True, True, False]
+    for field, up, down in [('mfe', [3., 1., 2., -1.], [1., 3., 2., 3.]),
+            ('pre_mfe_mae_lower', [.5] * 4, [.5] * 4), ('pre_mfe_mae_upper', [1., 3., 2., 1.], [3., 1., 2., 3.])]:
+        for side, values in enumerate((up, down)): arrays[field + '_atr'][:4, 3, side] = values
+    for side in (0, 1):
+        for offset, field in enumerate(('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')):
+            col = 22 + 3 * side + offset
+            arrays['regression'][:, col] = arrays[field + '_atr'][:, 3, side]
+            arrays['regression_mask'][:4, col] = True
+            arrays['regression_available_ns'][:4, col] = arrays['endpoint_ns'][:4, 3]
+    cert['array_headers'] = owner._relative_path_headers(arrays)
+    task = evidence.h4_preference_fit_contract(source_certificate=cert,
+        source_certificate_ref={'path': '/synthetic/FIT_CERT.json', 'sha256': '3' * 64},
+        source_schema=a['source_schema'], source_schema_ref=cert['model_schema'], fit_cutoff_ns=cert['upper_ns'],
+        expected_class_counts=[1, 1, 2], design_ref={'path': '/synthetic/H4_DESIGN.json', 'sha256': '4' * 64})
+    targets, target_cert = evidence.project_h4_preference_fit_targets(source_arrays=arrays,
+        source_certificate=cert, source_schema=a['source_schema'], task_contract=task, max_rows=5)
+    task_ref = {'path': '/synthetic/TASK_CONTRACT.json',
+        'sha256': hashlib.sha256((json.dumps(task, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()).hexdigest()}
+    prior = evidence.fit_h4_preference_class_prior(targets=targets, target_certificate=target_cert,
+        task_contract=task, task_contract_ref=task_ref, max_rows=5)
+    value = {k: copy.deepcopy(v) for k, v in setup.items() if k not in ('fit_prior', 'task_contract')}
+    value['input_normalization']['fit_population'] = {'cutoff_ns': task['fit_cutoff_ns'], 'issue_rows': task['rows'],
+        'selected_issue_ns_sha256': task['issue_ns_sha256'], 'selected_source_rows_sha256': task['source_rows_sha256']}
+    return {**value, 'task_contract': task, 'target_certificate': target_cert, 'fit_class_prior': prior}
+
+
+def build_h4_preference(args):
+    torch.manual_seed(73)
+    return owner.build_h4_preference_model(**args)
+
+
+def _h4_reseal_model_metadata(args):
+    args['task_contract'] = seal({k: v for k, v in args['task_contract'].items() if k != 'contract_sha256'})
+    task, cert, prior = args['task_contract'], args['target_certificate'], args['fit_class_prior']
+    cert['task_contract_sha256'] = task['contract_sha256']
+    args['target_certificate'] = seal({k: v for k, v in cert.items() if k != 'contract_sha256'})
+    prior['task_contract_sha256'] = task['contract_sha256']; prior['target_certificate_sha256'] = args['target_certificate']['contract_sha256']
+    prior['task_contract']['sha256'] = hashlib.sha256((json.dumps(task, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()).hexdigest()
+    args['fit_class_prior'] = seal({k: v for k, v in prior.items() if k != 'contract_sha256'})
+
+
+def test_h4_preference_contract_metadata_only_own_prior_and_full_body(h4_preference_setup, monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    args = {k: v for k, v in h4_preference_setup.items() if k != 'device'}; before = copy.deepcopy(args)
+    def forbidden(*a, **kw): raise AssertionError('NO_MODEL_IO_OR_PRIOR_FIT')
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', forbidden)
+    monkeypatch.setattr(nn.Module, '__init__', forbidden); monkeypatch.setattr(owner.np, 'load', forbidden)
+    monkeypatch.setattr(evidence, 'fit_h4_preference_class_prior', forbidden)
+    spec = owner.h4_preference_model_contract(**args)
+    assert args == before and spec['schema_version'] == owner.H4_PREFERENCE_MODEL_SCHEMA
+    assert spec['model_function'] == 'native_h4_conservative_preference' and spec['class_order'] == ['UP', 'DOWN', 'UNRESOLVED']
+    assert (spec['FIT_rows'], spec['FIT_known_rows'], spec['FIT_unknown_rows']) == (5, 4, 1)
+    assert spec['FIT_class_counts'] == [1, 1, 2] and spec['fit_class_probabilities_float64'] == [.25, .25, .5]
+    assert spec['initial_logits_float32'] == torch.tensor([math.log(.25), math.log(.25), math.log(.5)], dtype=torch.float32).double().tolist()
+    assert spec['backbone_geometry'] == owner.native.native_bar_backbone_geometry()
+    assert spec['trainable_backbone_parameter_roots'] == list(owner.REPRESENTATION_PARAMETER_ROOTS)
+    assert spec['timeframes'] == list(owner.TIMEFRAMES) and spec['UNRESOLVED_is_known_supervision'] is True
+    assert not {'head_name', 'fit_prior_sha256', 'fit_mean_atr_float64', 'conditional_side_logits'} & set(spec)
+    assert not spec['training_admitted'] and not spec['Entry_Exit_trade_authority']
+    spec['architecture']['dropout'] = .5; assert args == before
+
+
+@pytest.mark.parametrize('key', ['cutoff_ns', 'issue_rows', 'selected_issue_ns_sha256', 'selected_source_rows_sha256'])
+def test_h4_preference_normalization_population_rejected_before_factory(h4_preference_setup, monkeypatch, key):
+    args = copy.deepcopy(h4_preference_setup); value = args['input_normalization']['fit_population'][key]
+    args['input_normalization']['fit_population'][key] = value + 1 if type(value) is int else '0' * 64
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', lambda **kw: pytest.fail('constructed wrong population'))
+    with pytest.raises(ValueError, match='H4_PREFERENCE_FULL_FIT_NORMALIZATION_POPULATION'): owner.build_h4_preference_model(**args)
+
+
+@pytest.mark.parametrize('bad', ['classes', 'coordinate', 'upper_rule', 'unknown_class', 'probability', 'boolean_count',
+    'counts_not_F64', 'known_mask', 'target_header', 'source_ref', 'smoothing', 'physical_task', 'seal'])
+def test_h4_preference_contract_rejects_wrong_own_semantics_prior_or_binding(h4_preference_setup, bad):
+    a = copy.deepcopy(h4_preference_setup); task, cert, prior = a['task_contract'], a['target_certificate'], a['fit_class_prior']
+    if bad == 'classes': task['class_order'] = ['DOWN', 'FLAT', 'UP']
+    if bad == 'coordinate': task['source_coordinates'][0]['index'] = [2, 0]
+    if bad == 'upper_rule': task['UP'] = 'MFE_advantage_and_lower_MAE_lower_bound'
+    if bad == 'unknown_class': task['unknown_class'] = 2
+    if bad == 'probability': prior['probabilities'][0] += .01
+    if bad == 'boolean_count': prior['class_counts'][0] = True
+    if bad == 'counts_not_F64': prior['class_counts_float64'][0] = 1
+    if bad == 'known_mask': prior['common_known_mask_sha256'] = '0' * 64
+    if bad == 'target_header': cert['array_headers']['preference_mask']['dtype'] = '<i8'
+    if bad == 'source_ref': prior['source_arrays'] = {'path': '/other/FIT.npz', 'sha256': '0' * 64}
+    if bad == 'smoothing': prior['smoothing_used'] = True
+    if bad != 'seal': _h4_reseal_model_metadata(a)
+    else: prior['probabilities'][0] += .01
+    if bad == 'physical_task':
+        a['fit_class_prior']['task_contract']['sha256'] = '0' * 64
+        a['fit_class_prior'] = seal({k: v for k, v in a['fit_class_prior'].items() if k != 'contract_sha256'})
+    with pytest.raises(ValueError): owner.h4_preference_model_contract(**{k: v for k, v in a.items() if k != 'device'})
+
+
+def test_h4_preference_factory_exact_encoded_prior_raw_single_call_and_M5_hidden(h4_preference_setup, monkeypatch):
+    model = build_h4_preference(h4_preference_setup); raw = features(); output = model(**raw)
+    assert set(output) == {'h4_preference_logits', 'h4_preference_prediction_valid'}
+    assert output['h4_preference_logits'].shape == (2, 3) and output['h4_preference_logits'].dtype == torch.float32
+    assert torch.equal(output['h4_preference_logits'], model.h4_preference_initial_logits.expand(2, 3))
+    assert torch.count_nonzero(model.readout.weight) == 0 and model.h4_preference_fit_probabilities.dtype == torch.float64
+    assert output['h4_preference_prediction_valid'].shape == (2, 1) and output['h4_preference_prediction_valid'].dtype == torch.bool and output['h4_preference_prediction_valid'].all()
+    assert model.backbone.calls == 1 and all(model.backbone.received[k] is v for k, v in raw.items())
+    assert not hasattr(model, 'conditional_direction_model_sha256') and not hasattr(model, 'relative_path_model_sha256')
+    def representation(**packet):
+        assert packet.pop('research_representation_only') is packet.pop('research_timeframe_representations') is True
+        return {'entry_q_timeframe_hidden': torch.tensor([7., 11., 13., 17., 19.])[None, :, None].expand(2, 5, model.research_objective['d_model'])}
+    monkeypatch.setattr(model.backbone, 'forward', representation)
+    with torch.no_grad(): model.readout.weight[:, 0] = 1.; model.readout.bias.zero_()
+    assert torch.equal(model(**features())['h4_preference_logits'], torch.full((2, 3), 7.))
+
+
+def test_h4_preference_CE_F64_hand_oracle_known_UNRESOLVED_and_exact_unknown_gradient():
+    z = torch.tensor([[1., 2., 4.], [2., -1., 0.], [float('nan')] * 3], requires_grad=True)
+    labels = torch.tensor([0, 2, -1]); mask = torch.tensor([True, True, False])
+    result = owner.masked_h4_preference_cross_entropy(z, labels, mask)
+    expected = torch.logsumexp(z[:2].double(), dim=1) - z[:2].double()[torch.arange(2), labels[:2]]
+    assert result['known_count'] == 2 and result['loss_sum'].dtype == result['loss'].dtype == torch.float64
+    torch.testing.assert_close(result['loss_sum'], expected.sum()); torch.testing.assert_close(result['loss'], expected.mean())
+    gradient, = torch.autograd.grad(result['loss'], z)
+    oracle = (torch.softmax(z[:2].double(), dim=1) - torch.nn.functional.one_hot(labels[:2], 3)) / 2
+    torch.testing.assert_close(gradient[:2].double(), oracle, rtol=1e-6, atol=1e-8)
+    assert torch.equal(gradient[2], torch.zeros(3)) and torch.isfinite(gradient).all() and torch.count_nonzero(gradient[1]) == 3
+    shifted = z.detach().clone(); shifted[:2] += torch.tensor([[17.], [-9.]])
+    torch.testing.assert_close(owner.masked_h4_preference_cross_entropy(shifted, labels, mask)['loss'], result['loss'])
+    empty = torch.full((2, 3), float('nan'), requires_grad=True)
+    zero = owner.masked_h4_preference_cross_entropy(empty, torch.full((2,), -1, dtype=torch.int64), torch.zeros(2, dtype=torch.bool))
+    assert zero['loss'] is None and zero['known_count'] == 0 and zero['loss_sum'].item() == 0.
+    direct, = torch.autograd.grad(zero['loss_sum'], empty); assert torch.equal(direct, torch.zeros_like(empty))
+
+
+@pytest.mark.parametrize('bad', ['logit_dtype', 'logit_shape', 'label_dtype', 'mask_dtype', 'known_class', 'unknown_class', 'known_nan'])
+def test_h4_preference_CE_rejects_invalid_axes_or_known_domain(bad):
+    z = torch.zeros((2, 3)); y = torch.tensor([2, -1]); mask = torch.tensor([True, False])
+    if bad == 'logit_dtype': z = z.double()
+    if bad == 'logit_shape': z = z[:, :2]
+    if bad == 'label_dtype': y = y.to(torch.int8)
+    if bad == 'mask_dtype': mask = mask.to(torch.int8)
+    if bad == 'known_class': y[0] = 3
+    if bad == 'unknown_class': y[1] = 2
+    if bad == 'known_nan': z[0, 1] = float('nan')
+    with pytest.raises(ValueError): owner.masked_h4_preference_cross_entropy(z, y, mask)
+
+
+def test_h4_preference_selected_optimizer_keeps_old_heads_frozen_and_second_encoder_gradient(h4_preference_setup):
+    model = build_h4_preference(h4_preference_setup); frozen = {n: p.detach().clone() for n, p in model.named_parameters() if not p.requires_grad}
+    optimizer = torch.optim.AdamW(model.trainable_parameters(), lr=.01, weight_decay=.1)
+    gradients = []
+    for _ in range(2):
+        optimizer.zero_grad(set_to_none=True)
+        loss = owner.masked_h4_preference_cross_entropy(model(**features())['h4_preference_logits'], torch.tensor([0, 1]), torch.ones(2, dtype=torch.bool))['loss']
+        loss.backward(); gradients.append(sum(float(p.grad.double().square().sum()) for n, p in model.trainable_named_parameters() if n.startswith('backbone.') and p.grad is not None))
+        assert torch.count_nonzero(model.readout.weight.grad) > 0
+        optimizer.step()
+    assert gradients[0] == 0. and gradients[1] > 0.
+    assert frozen and all(torch.equal(v, dict(model.named_parameters())[n]) for n, v in frozen.items())
+    assert all(p.requires_grad == (n.split('.')[0] in owner.REPRESENTATION_PARAMETER_ROOTS) for n, p in model.backbone.named_parameters())
+
+
+@pytest.mark.parametrize('bad', ['identity', 'prior', 'initial_logits', 'normalizer', 'frozen_exit', 'shape', 'dtype'])
+def test_h4_preference_strict_restore_rejects_before_copy(h4_preference_setup, bad):
+    model = build_h4_preference(h4_preference_setup); before = copy.deepcopy(model.state_dict()); incoming = copy.deepcopy(before)
+    incoming['readout.weight'].fill_(5.)
+    if bad == 'identity': incoming['h4_preference_model_sha256'][0] ^= 1
+    if bad == 'prior': incoming['h4_preference_fit_probabilities'][0] += .01
+    if bad == 'initial_logits': incoming['h4_preference_initial_logits'][0] += 1
+    if bad == 'normalizer': incoming['backbone.input_norm_contract_sha256'][0] ^= 1
+    if bad == 'frozen_exit': incoming['backbone.exit_path_proj.weight'].add_(1)
+    if bad == 'shape': incoming['readout.bias'] = torch.zeros(1)
+    if bad == 'dtype': incoming['readout.bias'] = incoming['readout.bias'].double()
+    with pytest.raises(ValueError): model.load_state_dict(incoming)
+    assert all(torch.equal(v, model.state_dict()[k]) for k, v in before.items())
+
+
+def test_h4_preference_public_checkpoint_optimizer_RNG_exact_next_step(h4_preference_setup):
+    h4_preference_setup['architecture']['dropout'] = .1; model = build_h4_preference(h4_preference_setup)
+    optimizer = torch.optim.AdamW(model.trainable_parameters(), lr=.01, weight_decay=.1)
+    def step(body, opt):
+        opt.zero_grad(set_to_none=True)
+        loss = owner.masked_h4_preference_cross_entropy(body(**features())['h4_preference_logits'], torch.tensor([0, 2]), torch.ones(2, dtype=torch.bool))['loss']
+        loss.backward(); opt.step()
+    step(model, optimizer)
+    checkpoint = {'model': copy.deepcopy(model.state_dict()), 'optimizer': copy.deepcopy(optimizer.state_dict()),
+        'rng': torch.get_rng_state().clone(), 'names': [n for n, _ in model.trainable_named_parameters()]}
+    stream = io.BytesIO(); torch.save(checkpoint, stream); step(model, optimizer); expected_rng = torch.get_rng_state().clone()
+    restored = build_h4_preference(h4_preference_setup); loaded = torch.load(io.BytesIO(stream.getvalue()), weights_only=True)
+    restored.load_state_dict(loaded['model']); opt = torch.optim.AdamW(restored.trainable_parameters(), lr=.01, weight_decay=.1)
+    assert loaded['names'] == [n for n, _ in restored.trainable_named_parameters()]
+    opt.load_state_dict(loaded['optimizer']); torch.set_rng_state(loaded['rng']); step(restored, opt)
+    assert torch.equal(expected_rng, torch.get_rng_state()) and all(torch.equal(v, restored.state_dict()[k]) for k, v in model.state_dict().items())
+    for key, item in optimizer.state_dict()['state'].items():
+        assert all(torch.equal(value, opt.state_dict()['state'][key][name]) for name, value in item.items())
+    for invalid in ({'strict': False}, {'assign': True}):
+        with pytest.raises(ValueError, match='STRICT_RESTORE_ONLY'): restored.load_state_dict(loaded['model'], **invalid)
+    restored.backbone.exit_path_proj.weight.requires_grad_(True)
+    with pytest.raises(ValueError, match='H4_PREFERENCE_TRAINABLE_PARAMETER_MASK'): restored.trainable_parameters()

@@ -19,12 +19,12 @@ Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
 ## Aktuell tilstand
 
-Status: `DIRECTION_LOW_ADVERSE_H4_DATA_QUALIFIED_MODEL_PREPARATION_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_H4_MODEL_SOURCE_QUALIFIED_INITIAL_PLAN_NEXT`.
 H4_PREFERENCE_FIT_DATA_20261203_001 er COMPLETE/konsumert/fysisk SOURCE+FINAL/
 uavhengig JSON-review PASS. Ingen aktiv/forberedt plan; alle seks globale
 treningsflagg og begge priorporter er false. Ingen modellfit er innrømmet.
 Bevar de 33 utrackede configs/research/NATIVE_TA_OOF_* urørt.
-Konsumerte planer relanseres aldri. Det nye H4-målets NN-funksjon er ikke implementert.
+Konsumerte planer relanseres aldri. H4-modell/loss/INITIAL-mekanikk er kildekvalifisert; ingen ny plan er innrømmet.
 
 ## Målt bakgrunn for H4-kandidaten
 
@@ -84,7 +84,7 @@ separat påMac med uavhengig medlemsreadback. JSON-review av refs/seals/counts/
 F64prior/headers/akser/klokker/policy/eksakteinventar PASS, uten ny NPZ-dekoding.
 Data_review og data_SOURCE/FINAL_backup binder dette. Datagrønt er ingen modell-/edgegrønt.
 
-## Neste: fersk H4-funksjon og INITIAL/gradient/warm/cold
+## Kvalifisert kilde; neste: fersk H4 INITIAL/gradient/warm/cold
 
 Se next_H4_conservative_preference_candidate.next_model_qualification.
 Gjenbruk eksisterende data-/modell-/evidens-/runner-/checkpoint-eiere.
@@ -105,7 +105,16 @@ Ekte H4-prisbanekohorter/episoder må bindes; gammel H1/q90-wrapper er ikke H4-b
 Mål MFE/beggeMAEgrenser/tails på samme valgte kohorter, primært mot alltidLONG og
 også alltidDOWN. CE-forbedring eller alltidUNRESOLVED er ikke retningsselektivitet.
 Relativ preferanse beviser ikke absolutt liten MAE eller meningsfull størrelse.
-Ingen ny modell-/fitplan er forberedt eller innrømmet.
+Ny3logitmodell/properCE og INITIAL/warm/cold-kilde er kvalifisert, ikke kjørt.
+696kontroller kvalifisert:695PASS første kjøring; eneste feil var testens D1history==4,
+rettet til kanonisk eier(252historikksteg); én fokusert recheckPASS, produksjonskode uendret.
+Gamle modell/pureprefix består. Bare7worker-dispatch/build/parent/guard-eiere er endret;
+nyH4numerikk har egen identitet. Guard endrer bare H4mode/eksakt119warm/23cold og
+reversibel whitelist; alle ressurs-/shell-/maskinvaregrenser uendret. Friskmetadata
+230eiere/ektefeature+H4dataparenter og fullINITIALplan736/70579/0 PASS utenmodell/payload.
+Sourcequalification/metadata/modelcontract ligger i next_model_qualification.
+Neste: kildecommit, friskruntime, egenINITIALplan/preflight/fysiskSOURCE/0update-admisjon.
+Ingen ny modell-/fitplan er ennå forberedt eller innrømmet.
 
 ## Drift og faste grenser
 

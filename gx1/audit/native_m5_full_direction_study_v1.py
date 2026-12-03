@@ -817,6 +817,8 @@ def inspect_qualification(path, sha256, *, admitted):
     binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding)
     if p.get('model_function') == RELATIVE_MODEL_FUNCTION:
         return inspect_relative_qualification(path, sha256, admitted=admitted)
+    if p.get('model_function') == H4_MODEL_FUNCTION:
+        return inspect_relative_qualification(path, sha256, admitted=admitted, model_function=H4_MODEL_FUNCTION)
     need(p.get('kind') == 'cuda_qualification' and p.get('schema_version') == SCHEMA + '_plan'
          and p['source_commit'] == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py',
@@ -1041,8 +1043,11 @@ def qualification_mechanics(plan, binding, root):
     from gx1.audit import native_future_state_training_v1 as train
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.audit import native_future_state_m5_side_mean_cold_v1 as cold
-    relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION
-    if relative:
+    relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION; h4 = plan.get('model_function') == H4_MODEL_FUNCTION
+    if h4:
+        model, ctx, target, certificate, prior, active, runtime, setup = _h4_qualification_model(plan)
+        recipe = base.read(plan['inputs']['procedure'])['recipe']
+    elif relative:
         model, ctx, target, certificate, statistics, active, runtime, setup = _relative_qualification_model(plan)
         recipe = base.read(plan['inputs']['procedure'])['recipe']
     else:
@@ -1055,15 +1060,15 @@ def qualification_mechanics(plan, binding, root):
     optimizer = torch.optim.AdamW(model.trainable_parameters(), **recipe['optimizer']); counts['optimizer_constructions'] += 1
     need(not optimizer.state and [id(p) for g in optimizer.param_groups for p in g['params']] == [id(p) for p in model.trainable_parameters()],
          'EXACT_POSITIVE_OPTIMIZER_MEMBERSHIP')
-    trajectory = (_relative_qualification_trajectory(plan, names, active, target, recipe) if relative
+    trajectory = (_h4_qualification_trajectory(plan, names, active, target, recipe) if h4 else _relative_qualification_trajectory(plan, names, active, target, recipe) if relative
                   else _qualification_trajectory(plan, names, active, target, recipe))
     parent_refs = {k: plan['inputs'][v] for k, v in plan['qualification_parent'].items()}
     parent_plan = base.read(parent_refs['plan'])
     origin = binding if plan['role'] == 'warm' else parent_refs['plan']
     steps = []; scores = {'INITIAL': plan['inputs']['initial_score']}; start = 0; restored = None
-    if relative:
+    if relative or h4:
         if plan['role'] == 'warm':
-            witness = _relative_unknown_gradient_witness(model, target)
+            witness = _h4_unknown_gradient_witness(model, target) if h4 else _relative_unknown_gradient_witness(model, target)
             counts['loss_only_autograd_grad_calls'] += witness['loss_only_autograd_grad_calls']
             counts['loss_only_probe_rows'] += witness['loss_only_probe_rows']
             scores['UNKNOWN_DIRECT_LOSS_GRADIENT'] = base.publish_json(root, 'UNKNOWN_DIRECT_GRADIENT.json', witness)
@@ -1091,7 +1096,7 @@ def qualification_mechanics(plan, binding, root):
         original_batch = plan['qualification_batch_order'][j]
         take = active[original_batch * batch:min((original_batch + 1) * batch, len(active))]
         began = time.monotonic()
-        step = (_relative_qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch) if relative
+        step = (_h4_qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch) if h4 else _relative_qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch) if relative
                 else _qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch))
         counts['NN_forwards'] += 1; counts['provider_packet_gathers'] += 1; counts['forward_rows'] += len(take)
         counts['backward_calls'] += 1; counts['optimizer_updates'] += 1
@@ -1118,7 +1123,7 @@ def qualification_mechanics(plan, binding, root):
         'checkpoints': checkpoints, 'trajectory': trajectory, 'steps': steps, 'timing': records, 'setup_seconds': setup,
         'restored_full10_proof': restored, 'cold_replay': replay, 'qualification_only': True,
         'SCORE_labels_loaded': False, 'SCORE_rows_forwarded': 0, 'scientific_initialization_authority': False,
-        **({'model_function': RELATIVE_MODEL_FUNCTION, 'unknown_gradient_witness': scores['UNKNOWN_DIRECT_LOSS_GRADIENT']} if relative else {})}
+        **({'model_function': H4_MODEL_FUNCTION if h4 else RELATIVE_MODEL_FUNCTION, 'unknown_gradient_witness': scores['UNKNOWN_DIRECT_LOSS_GRADIENT']} if relative or h4 else {})}
 
 
 def qualification_payload_guard(plan):
@@ -1154,8 +1159,8 @@ def run_qualification(path, sha256, *, role, preflight=False):
             def forbidden(*args, **kwargs): raise RuntimeError('INITIAL_OPTIMIZER_OR_BACKWARD_FORBIDDEN')
             with patch.object(torch.optim.Optimizer, '__init__', forbidden), patch.object(torch.Tensor, 'backward', forbidden), \
                  patch.object(torch.autograd, 'grad', forbidden), patch.object(torch.autograd, 'backward', forbidden):
-                result = (relative_qualification_initial(plan, binding, root)
-                          if plan.get('model_function') == RELATIVE_MODEL_FUNCTION else qualification_initial(plan, binding, root))
+                result = (h4_qualification_initial(plan, binding, root) if plan.get('model_function') == H4_MODEL_FUNCTION
+                          else relative_qualification_initial(plan, binding, root) if plan.get('model_function') == RELATIVE_MODEL_FUNCTION else qualification_initial(plan, binding, root))
         else:
             result = qualification_mechanics(plan, binding, root)
         torch.cuda.synchronize()
@@ -1941,7 +1946,7 @@ def relative_qualification_metadata(inputs, parents, architecture):
         'reference_seed': documents['procedure']['recipe']['seed'], 'forward_batch_rows': [1, batch]}
 
 
-def _closed_relative_qualification_parent(refs, role):
+def _closed_relative_qualification_parent(refs, role, model_function=RELATIVE_MODEL_FUNCTION):
     import ast, hashlib, subprocess
     need(role in ('warm', 'cold') and set(refs) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'},
          'RELATIVE_PARENT_ROLES')
@@ -1950,9 +1955,9 @@ def _closed_relative_qualification_parent(refs, role):
     ancestry.validate_parents({'inputs': {'parent_' + k: v for k, v in refs.items()}, 'parents': {'parent': keys}},
         policy, {'parent_' + k: v for k, v in docs.items()})
     p, result = docs['plan'], docs['result']; gate = policy[p['stage']]
-    need(p.get('kind') == 'cuda_qualification' and p.get('model_function') == RELATIVE_MODEL_FUNCTION
+    need(p.get('kind') == 'cuda_qualification' and p.get('model_function') == model_function
          and p.get('role') == ('initial' if role == 'warm' else 'warm') and result.get('complete') is True
-         and result.get('model_function') == RELATIVE_MODEL_FUNCTION and result.get('counts') == p['limits']
+         and result.get('model_function') == model_function and result.get('counts') == p['limits']
          and result.get('metadata_identity') == p['metadata']
          and all(result.get(k) is True for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends')),
          'RELATIVE_EXACT_COMPLETED_PARENT')
@@ -1977,29 +1982,36 @@ def _closed_relative_qualification_parent(refs, role):
     previous, current = functions(raw.decode()), functions((base.REPO / SELF_PATH).read_text())
     preserved = ('_relative_prepare', '_relative_qualification_model', '_relative_qualification_forward',
                  'relative_qualification_initial', 'relative_path_fit_data')
+    if model_function == H4_MODEL_FUNCTION:
+        preserved = ('_h4_prepare', '_h4_qualification_model', '_h4_qualification_forward', 'h4_qualification_initial')
     if role == 'cold':
-        preserved += ('_relative_qualification_step', '_relative_qualification_trajectory', '_relative_unknown_gradient_witness',
-                      'qualification_mechanics', '_qualification_gradient_witness', '_publish_technical_checkpoint')
+        preserved += (('_h4_qualification_step', '_h4_qualification_trajectory', '_h4_unknown_gradient_witness') if model_function == H4_MODEL_FUNCTION
+                      else ('_relative_qualification_step', '_relative_qualification_trajectory', '_relative_unknown_gradient_witness'))
+        preserved += ('qualification_mechanics', '_qualification_gradient_witness', '_publish_technical_checkpoint')
     need(all(name in previous and previous[name] == current.get(name) for name in preserved), 'RELATIVE_PARENT_NUMERICAL_FUNCTIONS')
     return {'plan': p, 'result': result, 'witnessed_pairs': source_pairs | {(v['path'], v['sha256']) for v in docs['FINAL_manifest']['files']},
         'source_compatibility': {'historical_worker_sha256': p['source_owners'][SELF_PATH],
             'unchanged_model_sha256': p['source_owners'][MODEL_PATH], 'preserved_numerical_functions': list(preserved)}}
 
 
-def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None):
+def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None, model_function=RELATIVE_MODEL_FUNCTION):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(role in ('initial', 'warm', 'cold') and type(name) is str
          and re.fullmatch('NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + r'_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
          'RELATIVE_QUALIFICATION_COORDINATES')
     need((role == 'initial' and parent is None) or (role != 'initial' and parent is not None), 'RELATIVE_QUALIFICATION_PARENT_REQUIRED')
+    need(model_function in (RELATIVE_MODEL_FUNCTION, H4_MODEL_FUNCTION), 'QUALIFICATION_MODEL_FUNCTION')
+    h4 = model_function == H4_MODEL_FUNCTION
     core.future_cuda_require_runtime(runtime)
     need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'RELATIVE_INITIAL_RUNTIME_SOURCE')
     with metadata_only():
-        args = relative_qualification_inputs()
-        facts = relative_qualification_metadata(args['inputs'], args['parents'], args['architecture'])
+        args = h4_qualification_inputs() if h4 else relative_qualification_inputs()
+        facts = (h4_qualification_metadata(args['inputs'], args['parents'], args['architecture']) if h4
+                 else relative_qualification_metadata(args['inputs'], args['parents'], args['architecture']))
         inputs = dict(args['inputs']); factory = None; parent_map = {}; compatibility = None
         if role != 'initial':
-            old = _closed_relative_qualification_parent(parent, role)
+            old = (_closed_relative_qualification_parent(parent, role, model_function=model_function) if h4
+                   else _closed_relative_qualification_parent(parent, role))
             need(all(old['plan']['inputs'].get(k) == v for k, v in args['inputs'].items())
                  and old['plan']['metadata']['model_contract'] == facts['model_contract'], 'RELATIVE_PARENT_UNCHANGED_FUNCTION_DATA')
             parent_map = {k: 'qualification_parent_' + k for k in parent}; compatibility = old['source_compatibility']
@@ -2007,11 +2019,12 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
             for key in ('factory_reference', 'initial_score'):
                 _qualification_extra(inputs, key, old['result'][key], old['witnessed_pairs'])
             factory = base.read(inputs['factory_reference'])
-            need(factory['model_function'] == RELATIVE_MODEL_FUNCTION and factory['initial_only'] is True
+            data_refs = H4_QUALIFICATION_DATA_REFS if h4 else ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')
+            need(factory['model_function'] == model_function and factory['initial_only'] is True
                  and factory['model_contract'] == facts['model_contract']
                  and all(factory[k] == facts[k] for k in ('FIT_rows', 'known_rows', 'unknown_rows', 'FIT_issue_ns_sha256',
                      'FIT_source_rows_sha256', 'common_known_mask_sha256'))
-                 and all(factory[k] == inputs[k] for k in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')),
+                 and all(factory[k] == inputs[k] for k in data_refs),
                  'RELATIVE_OWN_INITIAL_FACTORY')
             if role == 'cold':
                 cp = old['result']['checkpoints']
@@ -2023,7 +2036,7 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
     n, batch = facts['FIT_rows'], facts['forward_batch_rows'][1]; batches = (n + batch - 1) // batch
     active = facts['known_rows']; active_batches = (active + batch - 1) // batch; tail = active - batch * (active_batches - 1)
     need((n, active, facts['unknown_rows'], batch, batches, n - batch * (batches - 1), active_batches, tail)
-         == (70579, 67901, 2678, 96, 736, 19, 708, 29), 'RELATIVE_INITIAL_GEOMETRY')
+         == ((70579, 60215, 10364, 96, 736, 19, 628, 23) if h4 else (70579, 67901, 2678, 96, 736, 19, 708, 29)), 'RELATIVE_INITIAL_GEOMETRY')
     forwards, rows, updates = (batches, n, 0) if role == 'initial' else ((2, batch + tail, 2) if role == 'warm' else (1, tail, 1))
     cp_writes = 2 if role == 'warm' else 1
     limits = {'model_constructions': 1, 'NN_forwards': forwards, 'provider_packet_gathers': forwards, 'forward_rows': rows,
@@ -2033,13 +2046,13 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
         'model_restores': int(role != 'warm')}
     if role != 'initial':
         limits.update(loss_only_autograd_grad_calls=int(role == 'warm'), loss_only_probe_rows=2 if role == 'warm' else 0)
-    plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_qualification', 'model_function': RELATIVE_MODEL_FUNCTION,
+    plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_qualification', 'model_function': model_function,
         'role': role, 'name': name, 'stage': name.lower(),
         'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
         'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners,
         'inputs': inputs, 'parents': args['parents'], 'architecture': args['architecture'], 'seed': args['seed'],
         'metadata': {**facts, 'runtime': runtime}, 'qualification_batch_order': [] if role == 'initial' else [0, active_batches - 1],
-        'payload_stat': {k: payload_stat(inputs[k]) for k in (*RELATIVE_QUALIFICATION_PAYLOADS, *(('restore_checkpoint',) if role == 'cold' else ()))},
+        'payload_stat': {k: payload_stat(inputs[k]) for k in (*(H4_QUALIFICATION_PAYLOADS if h4 else RELATIVE_QUALIFICATION_PAYLOADS), *(('restore_checkpoint',) if role == 'cold' else ()))},
         'execution': qualification_execution(role), 'max_invocations': 1, 'limits': limits,
         'training_authorized': role != 'initial', 'scientific_fit_authorized': False, 'input_normalization_refit': False,
         'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False,
@@ -2049,12 +2062,12 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
     return plan
 
 
-def inspect_relative_qualification(path, sha256, *, admitted):
+def inspect_relative_qualification(path, sha256, *, admitted, model_function=RELATIVE_MODEL_FUNCTION):
     import torch
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'RELATIVE_INITIAL_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding)
-    need(p.get('kind') == 'cuda_qualification' and p.get('model_function') == RELATIVE_MODEL_FUNCTION
+    need(model_function in (RELATIVE_MODEL_FUNCTION, H4_MODEL_FUNCTION) and p.get('kind') == 'cuda_qualification' and p.get('model_function') == model_function
          and p.get('role') in ('initial', 'warm', 'cold') and p['schema_version'] == SCHEMA + '_plan'
          and p['source_commit'] == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py',
@@ -2072,7 +2085,7 @@ def inspect_relative_qualification(path, sha256, *, admitted):
     need((p['role'] == 'initial' and not parents) or (set(parents) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
          and all(parents[k] == 'qualification_parent_' + k for k in parents)), 'RELATIVE_QUALIFICATION_PARENT_INPUT_ROLES')
     rebuilt = build_relative_qualification_plan(name=p['name'], role=p['role'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
-        parent={k: p['inputs'][v] for k, v in parents.items()} if parents else None)
+        parent={k: p['inputs'][v] for k, v in parents.items()} if parents else None, **({'model_function': model_function} if model_function == H4_MODEL_FUNCTION else {}))
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_INITIAL_CANONICAL_NO_CUDA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
     return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
@@ -2198,16 +2211,18 @@ def relative_qualification_initial(plan, binding, root):
 
 
 def relative_qualification_payload_guard(plan):
-    need(plan['role'] in ('initial', 'warm', 'cold') and plan['model_function'] == RELATIVE_MODEL_FUNCTION, 'RELATIVE_INITIAL_GUARD_ROLE')
-    inputs = dict(plan['inputs']); keys = list(RELATIVE_QUALIFICATION_PAYLOADS)
+    need(plan['role'] in ('initial', 'warm', 'cold') and plan['model_function'] in (RELATIVE_MODEL_FUNCTION, H4_MODEL_FUNCTION), 'RELATIVE_INITIAL_GUARD_ROLE')
+    h4 = plan['model_function'] == H4_MODEL_FUNCTION
+    inputs = dict(plan['inputs']); keys = list(H4_QUALIFICATION_PAYLOADS if h4 else RELATIVE_QUALIFICATION_PAYLOADS)
     if plan['role'] == 'cold': keys.append('restore_checkpoint')
-    names = ('INITIAL_MEANS.npz', 'INITIAL.pt') if plan['role'] == 'initial' else (
+    names = (('INITIAL_H4_LOGITS.npz' if h4 else 'INITIAL_MEANS.npz'), 'INITIAL.pt') if plan['role'] == 'initial' else (
         ('CURSOR001.pt', 'REFERENCE_CURSOR002.pt') if plan['role'] == 'warm' else ('REPLAYED_CURSOR002.pt',))
     for i, name in enumerate(names):
         key = 'owned_relative_output_' + str(i); inputs[key] = {'path': str(Path(plan['output_root']) / name)}; keys.append(key)
     state = ancestry.payload_guard({'inputs': inputs, 'payloads': {k: {'input_key': k} for k in keys}})
     state.update(model_payloads_authorized=True, unbound_model_payloads_authorized=False,
-        checkpoint_scope='only own relative mean capsules and exact own CURSOR001 input for COLD')
+        checkpoint_scope=('only own H4 qualification capsules and exact own CURSOR001 input for COLD' if h4
+                          else 'only own relative mean capsules and exact own CURSOR001 input for COLD'))
     return state
 
 def _relative_qualification_step(model, optimizer, ctx, target, take, recipe, logical_index, canonical_batch):
@@ -2946,6 +2961,229 @@ def h4_preference_fit_data(plan, binding, root):
         'task_contract': task_ref, 'FIT_target_certificate': cert_ref, 'FIT_class_prior': prior_ref, 'full_axis_proof': proof_ref,
         'input_normalization_refit': False, 'SCORE_payloads_decoded': 0, 'TEST_payloads_decoded': 0, 'CUDA_initialized': False,
         'NN_model_authority': False, 'scientific_fit_authorized': False}
+
+
+H4_MODEL_FUNCTION = 'native_h4_conservative_preference'
+H4_QUALIFICATION_PAYLOADS = ('feature_archive', 'state_fit_arrays', 'h4_fit_arrays')
+H4_QUALIFICATION_DATA_REFS = ('task_contract', 'h4_fit_certificate', 'h4_fit_class_prior', 'h4_full_axis_proof')
+
+
+def h4_qualification_inputs():
+    from gx1.models.native_m5_price_path_research_v1 import SOURCE_RECIPES
+    policy = json.loads(base.POLICY.read_text()); node = policy['current_work'][WORK_KEY]['next_H4_conservative_preference_candidate']
+    outputs = node['qualified_data_outputs']; proof = base.read(outputs['full_axis_proof'])
+    need(node['data_qualified'] is True and node['class_prior_qualified'] is True and proof['plan'] == node['data_plan']
+         and proof['design'] == node['design'], 'H4_QUALIFIED_DATA')
+    nodes = {'features': policy['current_work']['twelve_point_research']['jobs']['STUDY_F1_TCN_FEATURES_001'],
+             'h4_data': policy[base.read(proof['plan'])['stage']]}
+    inputs, parents, results = {}, {}, {}
+    for role, value in nodes.items():
+        terminal = base.read(value['terminal']); gate = policy[base.read(terminal['plan'])['stage']]
+        refs = {k: terminal[k] for k in ('plan', 'claim', 'result')}
+        refs.update(terminal=value['terminal'], **{'FINAL_' + k: gate['FINAL_backup'][k] for k in ('receipt', 'manifest')})
+        parents[role] = {k: role + '_' + k for k in refs}; inputs.update({role + '_' + k: v for k, v in refs.items()})
+        inputs.update({role + '_SOURCE_' + k: v for k, v in gate['SOURCE_backup'].items()}); results[role] = base.read(refs['result'])
+    need(inputs['h4_data_plan'] == proof['plan'] and all(results['h4_data'][k] == v for k, v in outputs.items()), 'H4_DATA_OUTPUTS')
+    inputs['fold_manifest'] = results['features']['identity']['inputs']['old_fold_manifest']; fold = base.read(inputs['fold_manifest'])
+    inputs.update(normalization=fold['normalization'], input_binding=fold['input_binding_ref'], source_snapshot=fold['source_snapshot'],
+        state_fit_arrays=fold['fit']['arrays'], state_fit_certificate=fold['fit']['certificate'], design=node['design'],
+        h4_fit_arrays=outputs['FIT_preference_arrays'], task_contract=outputs['task_contract'], h4_fit_certificate=outputs['FIT_target_certificate'],
+        h4_fit_class_prior=outputs['FIT_class_prior'], h4_full_axis_proof=outputs['full_axis_proof'])
+    inputs['feature_archive'] = base.read(inputs['source_snapshot'])['archive']
+    inputs['procedure'] = {k: SOURCE_RECIPES['native'][k] for k in ('path', 'sha256')}; procedure = base.read(inputs['procedure'])
+    return {'inputs': inputs, 'parents': parents, 'architecture': procedure['architecture'], 'seed': procedure['recipe']['seed']}
+
+
+def h4_qualification_metadata(inputs, parents, architecture):
+    from gx1.models.native_m5_price_path_research_v1 import SOURCE_RECIPES
+    need(set(parents) == {'features', 'h4_data'} and not {'fit_prior', 'fit_active_rows', 'relative_fit_arrays', 'relative_fit_statistics',
+         'conditional_fit_arrays', 'conditional_fit_certificate'} & set(inputs), 'H4_OWN_INPUT_ROLES')
+    need(inputs['procedure'] == {k: SOURCE_RECIPES['native'][k] for k in ('path', 'sha256')}, 'H4_NATIVE_RECIPE')
+    docs = {k: base.read(v) for k, v in inputs.items() if Path(v['path']).suffix == '.json'}
+    checked = data.metadata(inputs['fold_manifest']); fold, norm = checked['manifest_value'], checked['normalization']; fit = fold['fit']
+    task, cert, prior, proof = (docs[k] for k in H4_QUALIFICATION_DATA_REFS)
+    binding = docs['input_binding']
+    need(fold['fold_id'] == 'F1' and fold['source_snapshot'] == inputs['source_snapshot'] and fold['normalization'] == inputs['normalization']
+         and fold['input_binding_ref'] == inputs['input_binding'] and fold['input_binding'] == binding
+         and fit['arrays'] == inputs['state_fit_arrays'] and fit['certificate'] == inputs['state_fit_certificate']
+         and docs['source_snapshot']['archive'] == inputs['feature_archive'] and architecture == docs['procedure']['architecture'], 'H4_FULL_NATIVE_INPUTS')
+    need(proof['plan'] == inputs[parents['h4_data']['plan']] and proof['arrays'] == inputs['h4_fit_arrays']
+         and proof['task_contract'] == prior['task_contract'] == inputs['task_contract'] and proof['target_certificate'] == inputs['h4_fit_certificate']
+         and proof['class_prior'] == inputs['h4_fit_class_prior'] and proof['design'] == task['design_ref'] == inputs['design']
+         and proof['FIT_rows'] == task['rows'] == cert['rows'] == prior['rows'] == fit['rows'] == 70579
+         and proof['known_rows'] == cert['known_rows'] == prior['known_rows'] == 60215
+         and proof['unknown_rows'] == cert['unknown_rows'] == prior['unknown_rows'] == 10364
+         and proof['class_counts'] == cert['class_counts'] == prior['class_counts'] == [15176, 15959, 29080]
+         and proof['issue_ns_sha256'] == task['issue_ns_sha256'] == fit['issue_ns_sha256']
+         and proof['source_rows_sha256'] == task['source_rows_sha256'] == fit['source_rows_sha256']
+         and proof['fit_cutoff_ns'] == task['fit_cutoff_ns'] == fit['upper_ns'] == 1640995200000000000
+         and proof['common_known_mask_sha256'] == cert['common_known_mask_sha256'] == prior['common_known_mask_sha256']
+         and proof['input_normalization_refit'] is False, 'H4_FULL_AXIS_PRIOR_IDENTITY')
+    parent_metadata_witness(inputs, parents, docs, json.loads(base.POLICY.read_text()))
+    spec = model_owner().h4_preference_model_contract(input_normalization=norm, input_binding=binding, architecture=architecture,
+        task_contract=task, target_certificate=cert, fit_class_prior=prior)
+    batch = fit['geometry']['batch_rows']
+    need(type(batch) is int and batch == base.BATCH_ROWS == docs['procedure']['recipe']['train_batch_rows'] == 96, 'H4_NATIVE_BATCH')
+    return {'model_contract': spec, 'normalization_contract_sha256': norm['contract_sha256'], 'input_binding_contract_sha256': binding['contract_sha256'],
+        'FIT_rows': fit['rows'], 'known_rows': cert['known_rows'], 'unknown_rows': cert['unknown_rows'], 'class_counts': cert['class_counts'],
+        'FIT_issue_ns_sha256': task['issue_ns_sha256'], 'FIT_source_rows_sha256': task['source_rows_sha256'],
+        'common_known_mask_sha256': cert['common_known_mask_sha256'], 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'reference_seed': docs['procedure']['recipe']['seed'], 'forward_batch_rows': [1, batch]}
+
+
+def build_h4_qualification_plan(*, name, role, source_owners, runtime, parent=None):
+    return build_relative_qualification_plan(name=name, role=role, source_owners=source_owners, runtime=runtime, parent=parent, model_function=H4_MODEL_FUNCTION)
+
+
+def _h4_prepare(plan):
+    ctx = data.load_context(plan['inputs']['fold_manifest'], population='fit')
+    cert, prior = (base.read(plan['inputs'][k]) for k in ('h4_fit_certificate', 'h4_fit_class_prior'))
+    target = decode_npz(plan['inputs']['h4_fit_arrays'], cert['array_headers'])
+    mask, label, available = (target[k] for k in ('preference_mask', 'preference_class', 'preference_available_ns'))
+    need(np.array_equal(target['issue_ns'], ctx['truth']['issue_ns']) and np.array_equal(target['source_rows'], ctx['source_rows'])
+         and ctx['rows'] == cert['rows'] and ctx['provider'].input_binding(ctx['normalization']) == ctx['input_binding']
+         and mask.dtype == np.bool_ and label.dtype == available.dtype == np.int64
+         and mask.shape == label.shape == available.shape == (ctx['rows'],), 'H4_ACTUAL_FULL_INPUT_TARGET_JOIN')
+    active = np.flatnonzero(mask).astype(np.int64)
+    need(len(active) == cert['known_rows'] and ctx['rows'] - len(active) == cert['unknown_rows']
+         and np.all(label[~mask] == -1) and np.all((label[mask] >= 0) & (label[mask] < 3))
+         and np.bincount(label[mask], minlength=3).tolist() == cert['class_counts']
+         and np.array_equal(available, np.where(mask, target['issue_ns'] + 240 * 60_000_000_000, -1))
+         and np.all(available[mask] < cert['fit_cutoff_ns'])
+         and all(base.digest(value) == cert[key] for key, value in (('common_known_mask_sha256', mask), ('active_FIT_rows_sha256', active),
+             ('active_FIT_issue_ns_sha256', target['issue_ns'][active]), ('active_FIT_source_rows_sha256', target['source_rows'][active]))), 'H4_OWN_KNOWN_CLASS_SAMPLER')
+    return ctx, target, cert, prior, active
+
+
+def _h4_qualification_model(plan):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    began = time.monotonic(); ctx, target, cert, prior, active = _h4_prepare(plan); procedure = base.read(plan['inputs']['procedure'])
+    runtime = core.future_cuda_seed_and_runtime({'recipe': procedure['recipe'], 'metadata': {'runtime': plan['metadata']['runtime']}})
+    model = model_owner().build_h4_preference_model(input_normalization=ctx['normalization'], input_binding=ctx['input_binding'], architecture=plan['architecture'],
+        task_contract=base.read(plan['inputs']['task_contract']), target_certificate=cert, fit_class_prior=prior, device=torch.device('cuda:0'))
+    need(model.research_objective == plan['metadata']['model_contract'] and all(p.device.type == 'cuda' and p.dtype == torch.float32 for p in model.parameters()), 'H4_ACTUAL_MODEL')
+    return model, ctx, target, cert, prior, active, runtime, time.monotonic() - began
+
+
+def _h4_qualification_forward(model, features):
+    import torch
+    from gx1.models.entry_v10 import entry_v10_ctx_hybrid_transformer as body
+    device = next(model.parameters()).device
+    with torch.autocast(device_type=device.type, enabled=False), body.model_finite_check_scope('grouped'):
+        output = model(**{k: v.to(device) for k, v in features.items()})
+    z, valid = output['h4_preference_logits'], output['h4_preference_prediction_valid']
+    need(z.dtype == torch.float32 and z.shape == (len(features['seq_x']), 3) and bool(torch.isfinite(z).all())
+         and valid.dtype == torch.bool and valid.shape == (len(z), 1) and bool(valid.all()), 'H4_FP32_VALID_THREE_LOGITS')
+    return output
+
+
+def h4_qualification_initial(plan, binding, root):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.audit.native_ta_feature_evidence_v1 import h4_preference_score_sums
+    model, ctx, target, cert, prior, active, runtime, setup = _h4_qualification_model(plan)
+    before, outside = cuda_state(model), _qualification_outside(model); spec = model.research_objective
+    counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
+    n, batch = ctx['rows'], plan['metadata']['forward_batch_rows'][1]; logits = np.empty((n, 3), np.float32); valid = np.empty((n, 1), bool); records = []
+    try:
+        model.eval()
+        with torch.inference_mode():
+            expected = torch.tensor(spec['initial_logits_float32'], dtype=torch.float32, device=next(model.parameters()).device)
+            for left in range(0, n, batch):
+                take = np.arange(left, min(left + batch, n), dtype=np.int64); packet = data.packet(ctx, take)
+                output = _h4_qualification_forward(model, packet['features']); counts['provider_packet_gathers'] += 1
+                counts['NN_forwards'] += 1; counts['forward_rows'] += len(take); z = output['h4_preference_logits']
+                need(torch.equal(z, expected.expand_as(z)), 'H4_INITIAL_FULL_AXIS_ENCODED_LOG_PRIOR')
+                logits[take] = z.cpu().numpy(); valid[take] = output['h4_preference_prediction_valid'].cpu().numpy()
+                records.append({'rows': len(take), 'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take]),
+                    'logits_sha256': base.digest(logits[take]), 'valid_sha256': base.digest(valid[take])})
+    finally:
+        for name, module in model.named_modules(): module.training = before['modes'][name]
+    metrics = h4_preference_score_sums(logits=logits, prediction_valid=valid, target_class=target['preference_class'], target_known=target['preference_mask'], class_prior=prior)
+    need(metrics['known_valid_rows'] == len(active) == cert['known_rows'] and metrics['unknown_rows'] == n - len(active)
+         and metrics['prediction_valid_rows'] == n and counts['forward_rows'] == n and counts['NN_forwards'] == plan['limits']['NN_forwards']
+         and before == cuda_state(model) and outside == _qualification_outside(model), 'H4_INITIAL_COUNTS_SCORE_NONMUTATION')
+    prediction = _publish_qualification_npz(root, 'INITIAL_H4_LOGITS.npz', {'h4_preference_logits': logits, 'h4_preference_prediction_valid': valid,
+        'issue_ns': target['issue_ns'], 'source_rows': target['source_rows']})
+    refs = {k: plan['inputs'][k] for k in H4_QUALIFICATION_DATA_REFS}
+    axis = {'FIT_rows': n, 'known_rows': len(active), 'unknown_rows': n-len(active), 'class_counts': cert['class_counts'],
+        'FIT_issue_ns_sha256': base.digest(target['issue_ns']), 'FIT_source_rows_sha256': base.digest(target['source_rows']),
+        'common_known_mask_sha256': base.digest(target['preference_mask'])}
+    score = base.publish_json(root, 'INITIAL_SCORE.json', {**axis, **refs, 'metrics': metrics, 'prediction': prediction, 'batches': records, 'encoded_log_prior_F32_bit_exact': True})
+    names = [name for name, _ in model.trainable_named_parameters()]
+    capsule = {'schema_version': SCHEMA+'_h4_factory_checkpoint', 'plan': binding, 'model_function': H4_MODEL_FUNCTION, 'model_contract': spec,
+        'model_state': model.state_dict(), 'rng_state': core.training_rng(), 'named_modes': before['modes'], 'trainable_parameter_names': names,
+        'optimizer_state': None, 'scheduler_state': None, 'optimizer_updates': 0, 'normalization': plan['inputs']['normalization'], **axis, **refs,
+        'authority': 'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER'}
+    checkpoint = core.publish_checkpoint(root/'INITIAL.pt', capsule); counts['checkpoint_writes'] += 1
+    saved = torch.load(checkpoint['path'], map_location='cpu', weights_only=True); counts['checkpoint_readbacks'] += 1
+    need(core.state_sha(saved) == core.state_sha(capsule), 'H4_INITIAL_DISK_FULL_TREE')
+    model.load_state_dict(saved['model_state'], strict=True); counts['model_restores'] += 1
+    need(before == cuda_state(model) and outside == _qualification_outside(model), 'H4_INITIAL_STRICT_RESTORE_NONMUTATION')
+    factory = base.publish_json(root, 'FACTORY_REFERENCE.json', {'model_function': H4_MODEL_FUNCTION, 'model_contract': spec, 'factory_state': before,
+        'outside': outside, 'optimizer_parameter_names': names, **axis, **refs, 'initial_score': score, 'initial_checkpoint': checkpoint, 'initial_only': True})
+    need(counts == plan['limits'], 'H4_INITIAL_ACTUAL_COUNTS')
+    return {'complete': True, 'model_function': H4_MODEL_FUNCTION, 'metadata_identity': plan['metadata'], 'counts': counts,
+        'factory_reference': factory, 'initial_score': score, 'initial_logits': prediction, 'initial_checkpoint': checkpoint,
+        'encoded_log_prior_bit_exact': True, 'whole_state_before': before, 'whole_state_after': cuda_state(model), 'setup_seconds': setup,
+        'model_fits': 0, 'SCORE_labels_loaded': False, 'SCORE_rows_forwarded': 0}
+
+
+def _h4_qualification_step(model, optimizer, ctx, target, take, recipe, logical_index, canonical_batch):
+    import torch
+    optimizer.zero_grad(set_to_none=True); packet = data.packet(ctx, take); output = _h4_qualification_forward(model, packet['features'])
+    z = output['h4_preference_logits']; valid = output['h4_preference_prediction_valid']
+    prediction_sha, valid_sha = base.digest(z.detach().cpu().numpy()), base.digest(valid.detach().cpu().numpy())
+    y = torch.as_tensor(target['preference_class'][take], device=z.device); mask = torch.as_tensor(target['preference_mask'][take], device=z.device)
+    metric = model_owner().masked_h4_preference_cross_entropy(z, y, mask)
+    need(len(take) > 0 and metric['known_count'] == len(take) and metric['loss'] is not None and bool(torch.isfinite(metric['loss'])), 'H4_GENUINE_KNOWN_STEP')
+    metric['loss'].backward(); gradients = _qualification_gradient_witness(model)
+    norm = torch.nn.utils.clip_grad_norm_(model.trainable_parameters(), recipe['gradient_clip_norm'], error_if_nonfinite=True)
+    optimizer.step(); optimizer.zero_grad(set_to_none=True)
+    need(all(p.grad is None for p in model.parameters()), 'H4_STEP_GRAD_NONE')
+    return {'logical_index': logical_index, 'canonical_active_batch': canonical_batch, 'rows': len(take),
+        'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take]),
+        'h4_preference_logits_sha256': prediction_sha, 'h4_preference_prediction_valid_sha256': valid_sha,
+        'known_count': metric['known_count'], 'class_counts': torch.bincount(y[mask], minlength=3).cpu().tolist(),
+        'CE_sum': float(metric['loss_sum'].detach().item()), 'CE_mean': float(metric['loss'].detach().item()),
+        'gradient_witness': gradients, 'preclip_total_norm': float(norm.item()), 'clip_max_norm': recipe['gradient_clip_norm']}
+
+
+def _h4_qualification_trajectory(plan, names, active, target, recipe):
+    from gx1.audit import native_future_state_training_v1 as train
+    batch = plan['metadata']['forward_batch_rows'][1]; batches = (len(active)+batch-1)//batch; order = [0,batches-1]
+    bindings = []
+    for index in order:
+        take = active[index*batch:min((index+1)*batch,len(active))]
+        bindings.append({'canonical_active_batch': index, 'rows': len(take), 'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take])})
+    return {'schema_version': SCHEMA+'_h4_technical_trajectory', 'model_function': H4_MODEL_FUNCTION, 'qualification_only': True,
+        'optimizer_parameter_names': names, 'model_contract': plan['metadata']['model_contract'], **{k: plan['inputs'][k] for k in ('normalization', *H4_QUALIFICATION_DATA_REFS)},
+        'recipe': recipe, 'known_sampler_rows_sha256': base.digest(active), 'common_known_mask_sha256': base.digest(target['preference_mask']),
+        'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions','gpu')},
+        'schedule': {'logical_batches': 2, 'batches_per_pass': batches, 'update_flags': [True,True], 'qualification_batch_order': order,
+            'qualification_batch_bindings': bindings, 'scope': 'two own H4 qualification steps; zero scientific TRAIN passes'}, 'source_names_sha256': train.core.state_sha(names)}
+
+
+def _h4_unknown_gradient_witness(model, target):
+    import torch
+    before, outside = cuda_state(model), _qualification_outside(model); known = target['preference_mask']
+    positive, missing = np.flatnonzero(known)[:1], np.flatnonzero(~known)[:1]
+    need(len(positive) == len(missing) == 1, 'H4_LOSS_PROBE_BOTH_ROLES')
+    take = np.concatenate((positive,missing)).astype(np.int64); device = next(model.parameters()).device
+    free = torch.tensor(model.research_objective['initial_logits_float32'], dtype=torch.float32, device=device).expand(2,3).clone().requires_grad_()
+    truth = torch.as_tensor(target['preference_class'][take], device=device); mask = torch.as_tensor(known[take], device=device)
+    metric = model_owner().masked_h4_preference_cross_entropy(free, truth, mask)
+    need(metric['known_count'] == 1 and metric['loss'] is not None and int(truth[1]) == -1, 'H4_LOSS_PROBE_SUPPORT')
+    gradient, = torch.autograd.grad(metric['loss'], free); nonzero = int(torch.count_nonzero(gradient[mask]).item())
+    need(nonzero > 0 and bool(torch.isfinite(gradient).all()) and torch.equal(gradient[~mask], torch.zeros_like(gradient[~mask]))
+         and before == cuda_state(model) and outside == _qualification_outside(model), 'H4_LOSS_PROBE_UNKNOWN_ZERO_NONMUTATION')
+    return {'scope': 'direct CE loss gradient on free own encoded log-prior logits; no NN prediction at unknown features',
+        'model_function': H4_MODEL_FUNCTION, 'NN_forwards': 0, 'model_backward_calls': 0, 'loss_only_autograd_grad_calls': 1, 'loss_only_probe_rows': 2,
+        'known_logit_cells': 3, 'unknown_logit_cells': 3, 'known_nonzero_gradient_cells': nonzero,
+        'known_gradient_L2': float(gradient[mask].to(torch.float64).square().sum().sqrt().item()), 'selected_rows': take.tolist(),
+        'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take]),
+        'output_gradient_sha256': base.digest(gradient.cpu().numpy()), 'unknown_direct_gradient_exact_zero': True, 'model_state_modes_RNG_unchanged': True}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

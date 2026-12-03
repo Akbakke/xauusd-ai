@@ -8152,15 +8152,16 @@ def require_full_direction_cuda_qualification_execution(*,plan_sha256,role):
         and p['M1_used'] is p['GC_used'] is p['TEST_read_allowed'] is False
         and p['Entry_Exit_broker_orders_spending_promotion_authority'] is False,'FULL_DIRECTION_QUALIFICATION_PLAN')
     function = p.get('model_function')
-    need(function in (None,'native_relative_path_mean'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')
+    need(function in (None,'native_relative_path_mean','native_h4_conservative_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')
     relative = function == 'native_relative_path_mean'
-    geometry = {'initial':(736,70579,0),'warm':(2,125,2),'cold':(1,29,1)} if relative else {
+    h4 = function == 'native_h4_conservative_preference'
+    geometry = {'initial':(736,70579,0),'warm':(2,119,2),'cold':(1,23,1)} if h4 else {'initial':(736,70579,0),'warm':(2,125,2),'cold':(1,29,1)} if relative else {
         'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}
     forwards,rows,updates = geometry[role]
     required = {'model_constructions':1,'NN_forwards':forwards,'provider_packet_gathers':forwards,'forward_rows':rows,
         'optimizer_constructions':int(technical),'optimizer_updates':updates,'backward_calls':updates,
         'normalization_fits':0,'raw_feature_materializations':0,'SCORE_rows':0,'TEST_rows':0}
-    if relative:
+    if relative or h4:
         required['target_statistics_fits'] = 0
         if technical:
             required.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=2*int(role=='warm'))
@@ -8208,6 +8209,11 @@ def full_direction_cuda_scientific_source_bridge(expected_before):
     end = '# END GX1 FULL DIRECTION CUDA SCIENTIFIC GUARDS 20261203\n'
     need(restored[name].count(begin) == 1 and restored[name].endswith(end),'FULL_DIRECTION_SCIENTIFIC_BRIDGE_APPEND')
     restored[name] = restored[name][:restored[name].index(begin)]
+    # Strip only the four declared H4 qualification additions before the old proof.
+    h4_changes = (("need(function in (None,'native_relative_path_mean','native_h4_conservative_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')", "need(function in (None,'native_relative_path_mean'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')"), ("    relative = function == 'native_relative_path_mean'\n    h4 = function == 'native_h4_conservative_preference'\n", "    relative = function == 'native_relative_path_mean'\n"), ("    geometry = {'initial':(736,70579,0),'warm':(2,119,2),'cold':(1,23,1)} if h4 else {", '    geometry = {'), ("    if relative or h4:\n        required['target_statistics_fits'] = 0\n", "    if relative:\n        required['target_statistics_fits'] = 0\n"))
+    for fresh, prior in h4_changes:
+        need(restored[name].count(fresh) == 1,'FULL_DIRECTION_H4_QUALIFICATION_BRIDGE_INSERTION')
+        restored[name] = restored[name].replace(fresh, prior, 1)
     # Reverse only the exact own-mean counters; retain the historical byte proof.
     relative_changes = (("    function = p.get('model_function')\n    need(function in (None,'native_relative_path_mean'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')\n    relative = function == 'native_relative_path_mean'\n    geometry = {'initial':(736,70579,0),'warm':(2,125,2),'cold':(1,29,1)} if relative else {\n        'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}\n    forwards,rows,updates = geometry[role]\n", "    forwards,rows,updates = {'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}[role]\n"), ("    if relative:\n        required['target_statistics_fits'] = 0\n        if technical:\n            required.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=2*int(role=='warm'))\n", ''))
     for fresh,prior in relative_changes:

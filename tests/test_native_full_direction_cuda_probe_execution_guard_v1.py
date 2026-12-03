@@ -485,3 +485,55 @@ def test_scientific_shell_reads_only_bound_model_function(tmp_path, change):
         assert result.returncode == 0 and result.stdout.strip() == 'cuda/9000/8970/250', result.stderr
     else:
         assert result.returncode == 75 and 'unqualified scientific model function' in result.stderr
+
+
+
+def h4_preference_qualification_fixture(monkeypatch, role, preflight=False):
+    p, bound, events, owner = qualification_fixture(monkeypatch, role, preflight)
+    p['model_function'] = 'native_h4_conservative_preference'
+    forwards, rows, updates = {'initial': (736, 70579, 0), 'warm': (2, 119, 2), 'cold': (1, 23, 1)}[role]
+    p['limits'].update(NN_forwards=forwards, provider_packet_gathers=forwards, forward_rows=rows,
+        optimizer_updates=updates, backward_calls=updates, target_statistics_fits=0)
+    if role != 'initial': p['limits'].update(loss_only_autograd_grad_calls=int(role=='warm'), loss_only_probe_rows=2*int(role=='warm'))
+    return p, bound, events, owner
+
+
+@pytest.mark.parametrize('role', ['initial','warm','cold'])
+@pytest.mark.parametrize('preflight', [False,True])
+def test_h4_qualification_has_only_exact_own_rows_and_same_resource_guards(monkeypatch, role, preflight):
+    p,bound,events,_ = h4_preference_qualification_fixture(monkeypatch,role,preflight)
+    result = g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role=role)
+    assert result['bound_metadata'] is bound and result['forward_row_limit']=={'initial':70579,'warm':119,'cold':23}[role]
+    assert result['optimizer_update_limit']=={'initial':0,'warm':2,'cold':1}[role]
+    assert result['training_authority_granted'] is (role!='initial' and not preflight)
+    assert result['scientific_fit_authority_granted'] is result['main_fit_authority_granted'] is False
+    assert events[1:]==[('unchanged_cgroup_lock_owner',),('unchanged_signed_NVML_200W_owner',)]
+    assert p['execution']==g.full_direction_cuda_probe_execution()
+
+
+@pytest.mark.parametrize('role', ['warm','cold'])
+@pytest.mark.parametrize('change', ['H1_rows','SIDE_rows','extra_probe','missing_probe','bool_probe','statistics_fit','old_function','unknown_function','extra_update'])
+def test_h4_qualification_scope_drift_fails_before_hardware(monkeypatch,role,change):
+    p,_,events,_=h4_preference_qualification_fixture(monkeypatch,role)
+    if change=='H1_rows':p['limits']['forward_rows']=125 if role=='warm' else 29
+    elif change=='SIDE_rows':p['limits']['forward_rows']=159 if role=='warm' else 63
+    elif change=='extra_probe':p['limits']['loss_only_autograd_grad_calls']+=1
+    elif change=='missing_probe':p['limits'].pop('loss_only_autograd_grad_calls')
+    elif change=='bool_probe':p['limits']['loss_only_probe_rows']=bool(role=='warm')
+    elif change=='statistics_fit':p['limits']['target_statistics_fits']=1
+    elif change=='old_function':p['model_function']='native_relative_path_mean'
+    elif change=='unknown_function':p['model_function']='unqualified'
+    elif change=='extra_update':p['limits']['optimizer_updates']+=1
+    with pytest.raises(RuntimeError):g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role=role)
+    assert len(events)==1 and events[0][0]=='metadata'
+
+
+def test_h4_guard_source_bridge_rejects_undeclared_counter_edit(monkeypatch):
+    names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
+    before={n:hashlib.sha256(subprocess.check_output(['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=REPO)).hexdigest()for n in names}
+    original=Path.read_text
+    def altered(path,*a,**kw):
+        value=original(path,*a,**kw)
+        return value.replace("'warm':(2,119,2)","'warm':(2,120,2)") if path==REPO/names[0] else value
+    monkeypatch.setattr(Path,'read_text',altered)
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_H4_QUALIFICATION_BRIDGE_INSERTION'):g.full_direction_cuda_scientific_source_bridge(before)
