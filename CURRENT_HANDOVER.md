@@ -17,9 +17,10 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: FOUR_F1_DIRECTION_CONTROLS_COMPLETE_GBDT_RELOAD_QUALIFICATION_PENDING.
+Status: TWELVE_POINT_RESEARCH_COMPLETE_BOUNDED_F1_NO_EDGE_QUALIFIED.
 
-Målet «fullfør ALLE disse12punktene» er aktivt, ikke fullført. Den gamle F1–F4
+Forskningsmålet «fullfør ALLE disse12punktene» er fullført innen avgrenset scope.
+Alle12 har genuine målinger og eksplisitte ubeviste grenser. Handelsedge er fortsatt ubevist. Den gamle F1–F4
 statekampanjen er ferdig og skal aldri relanseres. Nye diagnostiske studier er
 avgrenset til F1 FIT2021/SCORE2022; ingen automatisk F2/F3/F4-fit. SCORE2022 er
 allerede eksponert utvikling, ikke urørt bekreftelse. current_work.twelve_point_research
@@ -41,7 +42,7 @@ uendret fullF1-FIT-normalizer og kvalifisert fire-landmark-view. Dette komprimer
 viewet hevdes ikke å være hele native historien. Conditional SIDE er ikke P(any),
 urørt generalisering eller handelssignal. Ingen maks holdetid/tapsgrense innført.
 
-Alle fire nedenfor er COMPLETE/FINAL etter egen fresh INITIAL, ekte first96/
+De fire nevrale kontrollene nedenfor er COMPLETE/FINAL etter egen fresh INITIAL, ekte first96/
 eligible-tail63 WARM og stoppet separat COLD med bitlikt neste steg. Hver science
 har to ferske pass/270updates, ingen tekniske vekter og SCORE først etter fit:
 
@@ -51,9 +52,11 @@ har to ferske pass/270updates, ingen tekniske vekter og SCORE først etter fit:
 | TCN |0,68531|0,53606|0,690685|0,248772|52,5714%|
 | Patch |0,65733|0,52985|0,691007|0,248934|52,1927%|
 | Fryst AE-probe |0,53305|0,53098|0,692257|0,249555|51,8897%|
+| LightGBM64trær |0,94463|0,51692|0,705429|0,255754|ikke rapportert|
 
-AlltidUP har52,6547% accuracy på samme kjente SIDE-rader. Ingen modell slår dette
-ved fast0,5; proper-score/rangering er skilt fra accuracy, ingen ny terskel valgt.
+AlltidUP har52,6547% accuracy på samme kjente SIDE-rader. De fire nevrale
+modellene slår ikke dette ved fast0,5; GBDT-accuracy ble ikke rapportert og
+gjettes ikke. Proper-score/rangering er skilt fra accuracy, ingen ny terskel valgt.
 Naive, forhåndsfaste causal-ranks er også COMPLETE/FINAL uten fit: sisteM5-retur
 AUC0,51321 og lukketH1EMA20-helning0,50927. Eksakt F32 fysisk-nullgrense;
 26 M5-kjente null/kvantiseringsties blir UNKNOWN i signkontrollen, inkludert i AUC.
@@ -91,13 +94,32 @@ ikke historisk konflikt-/klippfrekvens eller hel-FIT-påstand. Alle state/RNG-bo
  GC26måneders-MBP/57eksterne makrofelt er ikke aktive; asof/vintage/dekning
  begrenser integrasjon. Alle genuine nativefelt bevares; TEST fra juli2026 forseglet.
 
-Eneste konkrete modellkontroll som gjenstår er LightGBM én conditionalSIDE-head.
-P0 og tekniskWARM3trees er COMPLETE/FINAL. COLD stoppet før neste tre fordi
-model-string reload ikke matchet hele dump/prediction-beviset; SCI er ikke admitted.
-Egen0fitreload-diagnose stoppet før payload på konkrete manglende bibliotek-assets
-(CSS/matplotlibrc). Neste minste handling er én isolert import-resource-kvalifisering,
-smale faktiske bindinger og feltvis CP2-diagnose. Ingen nye NN-pass/fits/reruns.
-Gamle75head-TCN/patch-INITIAL og to-marginal-head-GBDT-INITIAL forblir ubrukte.
+LightGBM én conditionalSIDE-head er også COMPLETE/FINAL: én fersk64-tree-fit,
+FIT-AUC0,944635/NLL0,472396 mot SCORE-AUC0,516924/NLL0,705429, Brier0,255754.
+SCORE-prior-NLL0,693472/Brier0,250162 er bedre. Dette viser stor FIT-kapasitet
+og svak senere generalisering, ikke en vinner.124,558s/peak9,243GB under12G-cap,
+0Torch/norm/prior/statfit/nativegather. Alle6264genuine inputs og fulle akser beholdt;
+SCOREdata først dekodet etter64fit. Ingen videre trær, epoker, terskler eller folds valgt.
+
+Teknisk LGBM-rettelse er målt og avsluttet: installed-resource-import ble isolert
+uten modeller/data, fire faktiske ressurser bundet, ingen bred venv-exception.
+Opprinnelig whole-dump-SHA endret intern diagnostikkpresisjon ved serialisering;
+rawprediksjonene var bitlike. En split_gain-F32-hypotese ble testet og avkreftet.
+Ny WARM002 beviser to stabile offentlige lagringsrunder, uendret eksakt prediktiv
+trestruktur/leafverdier/terskler og raw-query-SHA; hele canonical dumpen hashes.
+Diagnostiske metadataavvik holdes separat. COLD003 bestod eksakt neste tre/rawSHA
+fra stoppet WARM002 i ny prosess. Kun COLD beholder324MB ekte aktive F32-rader via
+public construct/get_data, uten private flagg, rebin eller labelendring. Faktisk
+trainhistogram/peak7,57GB kvalifiserte én fast64tree-fit; originalfeil/CP er bevart.
+
+Alle12 forskningspunkter er målt: nytt target, excursions/quotegrenser, egne
+størrelsesnivåer, første-treff/tid, episodefangst, storhendelser, separate sider,
+fem matchede modeller/to naive referanser, læring/lokal gradient, faktisk native
+feature/TF-konsum, C/O-stabilitet og lært past-only representasjon/kildemuligheter.
+Ingen flere kjøringer gjenstår i denne pakken. Ingen automatisk F1–F4-retrening,
+ingen gamle engangsplaner relanseres. Ny forskning må avgrenses i en ny konkret
+plan med samme TEST-segl og ekte kilder. Utfalls-/kostnads-/kalenderusikkerhet
+over er beholdt, og prosjektets handelsedge er fortsatt ikke dokumentert.
 
 Ingen live/paper, Entry/Exit, broker/ordre/spending/promotion. Originale feil,
 checkpoints og SOURCE/FINAL-kvitteringer er bevart. NN-cachefeil ble målt uten
@@ -150,8 +172,8 @@ B96-ledgerbatcher; hele close-bekreftede forløp; past-only AE/frossen probe;
 matchede feature/INITIAL/WARM/COLD/scientific-ruter for lineær/TCN/patch.
 F32-views gjenbruker eksakt egen normalisering, ekte kategorier og både fysisk/
 arraySHA. Native IO-vakt installeres før CLI-modelimports. Parentartefakters
-fysiske FINAL-medlemskap kontrolleres. Dette er testet kilde, ikke gjennomført
-modellforskning.
+fysiske FINAL-medlemskap kontrolleres. Dette var kildekvalifisering før de nå gjennomførte
+modellforsøkene øverst.
 
 F1 PROBE001 er COMPLETE/forbrukt med fysisk FINAL:384 genuine rader,
 3,285s inputarbeid; lineær/TCN/patch-forward0,030/0,036/0,012s. Peak RSS2,51GB,
@@ -172,7 +194,7 @@ Root/REP inputprojeksjon, separate steptider ogEPfelt/rulebinding ble kontroller
 Ekte metadata-smoke forAE/SURV/EPprober bestod med0payload/CLAIM/modeller og
 IO-vakt0; énPath-vs-typedref-feil i første smoke ble rettet ogkvittering bevart.
 SOURCE_QUALIFICATION004 binder440 unike scopedcases med eksplisitt gjenbruk;
-ingen ny fullsuite. Nye kjøreruter er ikke gjennomførte vitenskapelige fits.
+ingen ny fullsuite. De senere vitenskapelige fitene er målt og oppsummert øverst.
 
 Aktuell neste handling står øverst og i policy; komponentkvalifisering alene
 fullfører ingen lærings-/edgepåstand. Originalene og alle engangsporter bevares.
