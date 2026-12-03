@@ -17,14 +17,14 @@ fra minutter til timer/dager, som grunnlag for senere handler. Støy/lite retnin
 er ikke målmuligheter; ingen gjettede terskler/nyttevekter eller SCORE-utvalg.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_FIXED_SCIENTIFIC_SOURCE_QUALIFIED_PLAN_NEXT`.
-WARM og COLD er COMPLETE/konsumert/fysiskSOURCE+FINAL/review PASS.
-Ingen jobb/plan er aktiv eller forberedt; alle6globale treningsflagg false.
-Egen gradient/warm/cold er nå faktisk kvalifisert. Vitenskapelig fit er fortsatt stengt. Data/statistikk, modellkilde og egen fullakse INITIAL er kvalifisert.
-Egen gradient/warm/cold er nå målt og kvalifisert; vitenskapelig fit er ikke innrømmet. 33 utrackede configs/research/NATIVE_TA_OOF_* beholdes urørt.
---check er observasjon, aldri runautoritet; generelle gamle kvalifiseringskrav
-kan fortsatt være åpne. Konsumerte OOF/12punkt/SIDE/readout/data/INITIAL-planer
-relanseres aldri.
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SCI003_REVIEWED_NOT_QUALIFIED_FIT_DIAGNOSIS_NEXT`.
+SCI003 er COMPLETE/konsumert/fysiskSOURCE+FINAL, uavhengig JSON-review PASS;
+kandidaten er IKKE kvalifisert. Ingen jobb/plan aktiv eller forberedt; alle6
+treningsflagg false. Egen data/statistikk/modell/INITIAL/gradient/full10cold er
+teknisk kvalifisert; denne faste H1-fit viste ikke bedreprognoser/lavMAE-edge.
+33 utrackede configs/research/NATIVE_TA_OOF_* beholdes urørt. --check er kun
+observasjon. Konsumerte OOF/12punkt/SIDE/readout/data/INITIAL/SCI-planer
+relanseres aldri. Neste er avgrenset cachedFIT-feildiagnose, ikke ny fit.
 
 ## Målt vitenskapelig grunnlag
 
@@ -157,37 +157,53 @@ native_paired_contrast_candidate.mechanics_qualification. Begge engangsporter er
 lukket1claim/1complete/0remaining. Dette kvalifiserer mekanikk, ikke læring,
 generalisering eller edge. Ulike96-/29batchloss er ikke en læringskurve.
 
-## Neste: én ny fast vitenskapelig falsifikasjon
+## Fast H1-vitenskapelig test er ferdig, kandidaten ikke kvalifisert
 
-Fast design og kilde er kvalifisert; ingen science-plan/port er åpnet.
-402 fokuserte PASS:worker126/pure115/vakt161, syntaks6filer+shell/stale-added-
-paths/diffcheck PASS;230kildeeiere. Uendrede84modell/4checkpointtester gjenbrukt.
-Metadata-only canonicalbuilder/alle originale SOURCE/FINAL-foreldre PASS, ingen
-modell/payload/CLAIM. Egen modellSHA b5b7319f... uendret, gamle testprefixer og
-generisk checkpoint/restore/signert trainer bevart. Eksakte kvitteringer i
-scientific_source_qualification/scientific_source_metadata. Dette er ikke edge.
-Gjenbruk originalnative AdamW/seed20260911/lr0,0001/weightdecay0,0001/clip1,
-2pass/B96 og67901kjente FIT-rader:708batcher/pass, tail29,1416oppdateringer.
-Fersk egenfactory må matche kvalifisertINITIAL bitidentisk; INITIAL-baseline
-kan da gjenbrukes uten nye forwards. Ingen kvalifiseringsvekter som start.
-Readout B96 gjenbruker faktisk egenINITIAL, ikke ny kapasitetsprøve påB256.
-Hele70579FIT/67901kjente før og etter708/1416, deretter70881SCORE én gang.
-6checkpoints ved256/512/768/1024/1280/1416;3627forwards/347841rader totalt.
+SCI003 på1fa86db91 er COMPLETE på2878,435050s, fersk egenfactory bitidentisk
+INITIAL; ingen kvalifiseringsvekter lastet. Eksakte1416updates/3627forwards/
+347841rader,6checkpoint/readbacks ved256/512/768/1024/1280/1416. FullFIT70579/
+67901kjente før og etter708/1416; SCORE70881/68290kjente/2591UNKNOWN én gang.
+Alle8familier/5TF/4D1/RAW9, én gammel fullFITnormalisering, ingen ny statfit.
+Kilde/policy/input/boot/IO-vakter PASS. PeakCUDAreserved9869197312/RSS3620192256
+bytes; GPU63C/minne72C/CPU48C. FerdigGPU idleP8/25,43W/200W/79MiB, ingen holder.
+402fokuserte PASS(worker126/pure115/vakt161), uendretmodell84/checkpoint4 gjenbrukt.
+Metadata-only230eiere/alle gamleSOURCE+FINAL/kildesyntaks/stalepaths/diffcheck PASS.
+SourceQUAL/metadatarefs i scientific_source_qualification/scientific_source_metadata.
+Første preflight telemetrytimeout førCLAIM; uendret signert2s-helper healthPASS og
+én noCLAIMrecheckPASS. SOURCE402medlemmer, fysiskFINAL bevart med6checkpoint,
+alle6originale native preflight/actualSTDIO+GUARD-logger oginnrømmetpolicy.
+FINALarchive537084126bytes; refs i scientific_trial. Konsumert engangsplan.
 
-Egen eksplisitt SCORE-projeksjon bruker originale seksH1-ATR-koordinater,
-masker/modenhet/tilgjengelighet; ingen FIT-relabel/ny statistikkfit. Originale
-primary-regresjonsoutputs er allerede i ATR, ingen dobbel RMS-skalering.
-Properkontraster mot egneTRAIN-midler/frossenprimary; faktisk MAEupper/MFE/
-tails på identiske forecast-only UP/DOWN/unresolved/unavailable-kohorter mot
-nativeSIDE/5kontroller/alltidOPP/NED. Hele aksen/UNKNOWN beholdes. Ingen
-framtidsmaske som forecastvalg, utility/kvote/epsilon/støy- eller MAE-terskel.
+FullFIT normalisert equalMSE: INITIAL0,999099194765, pass1 1,001594719878,
+pass2 1,000676879448 (+0,157911% motINITIAL). Senere samme68290known/valid:
+egen0,976797432454 mot egneTRAIN-midler0,975252083244 (+0,158456%) ogfrossen
+primary0,974901913737 (+0,194432%). Egen signAUC D_MFE0,501543/D_MAE0,506675;
+primary0,502113/0,509016. Prognosefeil er ikke faktisk markeds-MAE.
 
-Målt oppsett+1414WARM96+2makswarm/coldtail+toFIT/énSCORE-readout gir
-4668.861108s. Fast ytre9000/indre8970sekunder gir begrenset rom for umålt
-steady-throughput/checkpoint/IO/rapportering; ingen tidsgaranti/forlengelse/
-automatisk relansering. Kortsjekker beviser ikke læring. Samme maskinvarevakter.
-Neste: fokuserte kildetester, ny eksaktplan, fysiskSOURCE og engangsadmisjon.
-Ingen fit/SCORE/handelsregel/realisertøkonomi/TEST-tilpasning er autorisert nå.
+Forecast-only UP39341(37893kjent/1448UNKNOWN), DOWN24796(23903/893),
+unresolved6744(6494/250), unavailable0; hele70881partisjon. Tosidige tellinger
+beviser ikke nyttig retning. På UP-kohorten er valgtUP MFE/MAEupper
+12,105191/5,469467bps motalltidDOWN12,172373/5,391593; også alle6kontroller
+bedre påbegge gjennomsnitt. På DOWN-kohorten er valgtDOWN15,490425/6,657589 mot
+alltidUP15,208023/6,767324, men TCN15,502165/6,645181 oglinear er bedre påbegge
+means. MAEtails blandet. Avhengig episode-/firsthit-vekting skifter noen
+sammenlikninger og bruker mindre kohorter; ingen robust fullakse/Entry-edge.
+Ingen pooling/rekomponerte kvantiler/nytte-/MAE-/støyterskel/SCORE-utvalg.
+Uavhengig JSON-review av hash/støtte/naivbaner/6kontroller/valgtepekere PASS;
+reviewer dekodet ingen payload/modell. Presis H1/2pass-konklusjon, ingen generell
+dom over nativekapasitet/andre tidsrammer. Økonomi/fills fortsatt UNKNOWN.
+Detaljer NATIVE_MEAN_SCI003_COMPARATIVE_REVIEW_001.json, refs i eierpolicy.
+
+## Neste: mål den konkrete FIT-mangelen uten ny modellkjøring
+
+CachedFIT_PASS001/002 og eksisterende trueFIT-kontraster/masker/frosneF64stats:
+verifiser identisk67901kjent/full70579akse og MSE-bidrag bias²+Var(pred)−2Cov.
+Kovarians må måles mot eksisterende truekontraster, ikke bare utledes fraMSE.
+Ta med korrekt F32INITIAL-kodingsbidrag. Dette kan avkrefte outputkollaps og
+skille svak samvariasjon fra offset/variansstraff, ikke bevise recencyårsak.
+Ingen nyeNN/optimizer/statfit/kalibrering/SCORE/TEST/terskel/handelsregler.
+Avgrenset outputdiagnostisk scope/eksakteinputs før payloadlesing; ennå ikke
+forberedt/innrømmet. Gjenbruk bestått modellkode og fullhistorie; ingen ny fit nå.
 
 ## Drift: PC-omstart
 
