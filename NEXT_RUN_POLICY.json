@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T15:26:32.691421+00:00",
+  "observed_utc": "2026-12-03T15:38:54.450133+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_QUALIFIED_SAFE_RESTART_CHECK_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Save reviewed own native2mean INITIAL/handover/backup, verify Windows+allWSL workloads and unsavedwork clear, perform planned idle PCrestart ifsafe peroperator03Dec, recheck freshboot/telemetry/idle and hashes. Then implement minimal own67901sampler warm/cold B96tail29 using fresh ownINITIALfactory, genericcheckpoint/full10+predictionSHA/RNG proof; exact newplans/SOURCE/gates before mechanics. No scientificfit/trades or consumedplan relaunch.",
+  "next_action": "Extend existing native2mean INITIAL-qualified function with minimal ownknown67901sampler warm/cold B96tail29: fresh model exactownINITIALfactory, 2warmupdates on first96+actualtail29 and1coldnextstep from ownCURSOR001, positiveoptimizer/excludedheads, unknowndirectgradient0, finiteencodergradient afterheadbootstrap, prediction+valid SHA in full10steps andRNG exactfreshprocess replay. Reuse generic trajectory/checkpoint/restore helpers; separate task/stats fields, noBCE/prior aliases. Newsource/tests/exactplans/freshbootruntime/physicalSOURCE/oneusegates before actualmechanics; currentallclosed, no scientificfit/trades.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Save reviewed own native2mean INITIAL/handover/backup, verify Windows+allWSL workloads and unsavedwork clear, perform planned idle PCrestart ifsafe peroperator03Dec, recheck freshboot/telemetry/idle and hashes. Then implement minimal own67901sampler warm/cold B96tail29 using fresh ownINITIALfactory, genericcheckpoint/full10+predictionSHA/RNG proof; exact newplans/SOURCE/gates before mechanics. No scientificfit/trades or consumedplan relaunch.",
+    "next_action": "Extend existing native2mean INITIAL-qualified function with minimal ownknown67901sampler warm/cold B96tail29: fresh model exactownINITIALfactory, 2warmupdates on first96+actualtail29 and1coldnextstep from ownCURSOR001, positiveoptimizer/excludedheads, unknowndirectgradient0, finiteencodergradient afterheadbootstrap, prediction+valid SHA in full10steps andRNG exactfreshprocess replay. Reuse generic trajectory/checkpoint/restore helpers; separate task/stats fields, noBCE/prior aliases. Newsource/tests/exactplans/freshbootruntime/physicalSOURCE/oneusegates before actualmechanics; currentallclosed, no scientificfit/trades.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_QUALIFIED_SAFE_RESTART_CHECK_NEXT",
-    "observed_utc": "2026-12-03T15:26:32.691421+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT",
+    "observed_utc": "2026-12-03T15:38:54.450133+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_QUALIFIED_SAFE_RESTART_CHECK_NEXT",
-      "observed_utc": "2026-12-03T15:26:32.691421+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT",
+      "observed_utc": "2026-12-03T15:38:54.450133+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Save reviewed own native2mean INITIAL/handover/backup, verify Windows+allWSL workloads and unsavedwork clear, perform planned idle PCrestart ifsafe peroperator03Dec, recheck freshboot/telemetry/idle and hashes. Then implement minimal own67901sampler warm/cold B96tail29 using fresh ownINITIALfactory, genericcheckpoint/full10+predictionSHA/RNG proof; exact newplans/SOURCE/gates before mechanics. No scientificfit/trades or consumedplan relaunch.",
+      "next_action": "Extend existing native2mean INITIAL-qualified function with minimal ownknown67901sampler warm/cold B96tail29: fresh model exactownINITIALfactory, 2warmupdates on first96+actualtail29 and1coldnextstep from ownCURSOR001, positiveoptimizer/excludedheads, unknowndirectgradient0, finiteencodergradient afterheadbootstrap, prediction+valid SHA in full10steps andRNG exactfreshprocess replay. Reuse generic trajectory/checkpoint/restore helpers; separate task/stats fields, noBCE/prior aliases. Newsource/tests/exactplans/freshbootruntime/physicalSOURCE/oneusegates before actualmechanics; currentallclosed, no scientificfit/trades.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "SAFE_IDLE_PC_MAINTENANCE_THEN_OWN_WARM_COLD_SOURCE",
+      "current_stage": "IMPLEMENT_OWN_NATIVE_MEAN_GRADIENT_WARM_COLD_MECHANICS",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -39102,7 +39102,7 @@
         "force_terminate_apps_or_jobs_authorized": false,
         "fresh_idle_boot_hardware_proof_required_after_restart": true,
         "consumed_plans_must_not_restart_automatically": true,
-        "current_status": "READY_FOR_FINAL_IDLE_RECHECK_AND_ORDINARY_RESTART",
+        "current_status": "COMPLETED_VERIFIED_PLANNED_IDLE_PC_RESTART",
         "last_verified_windows_uptime_hours": 90.92,
         "last_verified_windows_boot_utc": "2026-11-29T20:32:41.5000000Z",
         "readiness_observed_utc": "2026-12-03T15:27:53.5781101Z",
@@ -39115,7 +39115,15 @@
         "legacy_GX1_training_tasks_disabled": true,
         "monitoring_and_power_tasks_running": true,
         "ssh_service_automatic_running": true,
-        "force_restart": false
+        "force_restart": false,
+        "last_verified_restart": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PC_RESTART_VERIFICATION_20261203_001.json",
+          "sha256": "80527301a281ec392ec9bde0181f5e046acc6a931bfd8147316ec05f44395283"
+        },
+        "last_restart_windows_boot_utc": "2026-12-03T15:32:59.5000000Z",
+        "last_restart_wsl_boot_id": "cb61ee66-c8f4-4632-8317-17034bab5d36",
+        "last_restart_windows_boot_id": 7,
+        "next_rule": "Check uptime/idle between terminal jobs; periodically restart only after verified saved work and fresh whole-host idle check. No fixed schedule, no consumedplan relaunch."
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
