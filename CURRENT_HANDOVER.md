@@ -19,10 +19,11 @@ gunstig MFE, fra minutter til timer/dager, som grunnlag for senere handler.
 Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_PAIRED_MEAN_REVIEWED_NATIVE_CONTRAST_TARGET_QUALIFICATION_NEXT`.
-Ingen jobb er aktiv. Alle seks globale treningsflagg er false. Ny native
-kontrastkandidat er vedtatt som kvalifiseringshypotese, ikke implementert,
-innrømmet eller kvalitetsgodkjent. Ingen modellvinner/terskel/handelsberedskap.
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_SOURCE_QUALIFIED_NOT_ADMITTED`.
+Ingen jobb er aktiv. Alle seks globale treningsflagg er false. FIT-mål/statistikk-
+kontrakten og avgrenset dataworker er kildekvalifisert; ingen datajobb er ennå
+innrømmet eller kjørt. Nytt modellhode/INITIAL/fit er ikke implementert eller
+kvalifisert. Ingen modellvinner/terskel/handelsberedskap.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
 BLOCK_DIRTY_WORKTREE/OPEN_QUALIFICATION_REQUIREMENTS uten generell runautoritet.
 
@@ -148,7 +149,7 @@ Bind kilde/akser/cutoff/masker/enheter og ny kontrakt. Mål hver kontrasts F64
 middel/RMS=sqrt(mean(D²)) én gang på egne kjente TRAIN-rader. Marginal-RMS-er
 mangler kryssmoment og kan IKKE brukes til å gjette kontrast-RMS. Ingen SCORE-
 statistikk, epsilon, klipping, imputerte utfall eller inputnormaliseringsrefit.
-Eksakt ny source/test/plan/SOURCE/engangsport kreves før dette datasteget.
+Kilde/test er nå kvalifisert; eksakt ny plan/SOURCE/engangsport kreves fortsatt før datasteget.
 
 Utvid eksisterende modelleier `native_m5_conditional_direction_v1.py` med egen
 navngitt relative-path-kontrakt/factory/head/loss og worker
@@ -172,6 +173,27 @@ kontrastfeil/rangering mot egne frosne TRAIN-midler og original primærkontrast;
 faktisk MFE/MAE/tails på like prognosevalgte kohorter mot native/5kontroller og
 alltidOPP/NED. Ikke sammenlikn ulike oppgavers proper scores direkte. Ingen
 selected SCORE-terskel, automatisk ekstraepoke eller HPO.
+
+## Kildekvalifisering av FIT-datasteget
+
+Kun datakontrakt/projeksjon/statistikk er implementert, ikke ny NN-funksjon.
+Canonical metadata-only builder:11 autentiserte EVENTS-refs,12 av56 originale
+arrays/63944574 planlagte dekodede bytes,70579/67901/2678,én projeksjon og én
+statistikkpopulasjon, null modell/forward/optimizer/SCORE/TEST/inputnorm-refit.
+Eksisterende CPU12G/512M/900s-vakter og separate target_statistics_authorized-
+engangsport beholdes.230 kildeeiere.120 unike fokuserte testtilfeller er PASS
+med to kvitteringer:119/120 først, så19/19 nye relative kontroller etter at
+ett syntetisk pytest-mappenavn ble forkortet fordi det utløste M1-vakten.
+Ingen vakt ble svekket.95 gamle og seks publiseringskontroller gjenbrukes.
+Fire syntakskontroller/stale-new-source/diff-check PASS. Gammel SIDE-modelleier
+og gammel worker-testprefix bytebevart. Kun gamle inspect/run-dispatch og
+publiseringshjelperens kontrollrekkefølge endret. Konkret regel20-mangel rettet
+ved begge NPZ-skrivesteder i eieren: strict inventar/dtype/shape/arraySHA og
+arkivSHA kontrolleres før fsync/atomisk no-replace; diskreadback beholdes.
+Uavhengig avgrenset kildegjennomgang PASS. Ingen ekte FIT-payload dekodet ennå.
+Qualification `RELATIVE_PATH_FIT_DATA_SOURCE_QUALIFICATION_001.json` SHA
+`059e308e32735ba1de3387909e41de0c1ebd9bad101f8c54fdad4e3ba4b6714f`.
+Neste er én ny kanonisk FIT-dataplan/preflight/fysiskSOURCE/eksakt engangsport.
 
 ## Bevarte grenser
 

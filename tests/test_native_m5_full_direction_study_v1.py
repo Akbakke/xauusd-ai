@@ -913,3 +913,341 @@ def test_actual_scientific_builder_preserves_requested_identity_through_all_cont
     plan['stage']='lightgbm_side'
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_SCIENTIFIC_PLAN'):
         capped.require_full_direction_cuda_scientific_execution(plan_sha256=plan_ref['sha256'])
+
+
+# Relative-path FIT-data checks use metadata or tiny synthetic archives only.
+def relative_metadata_fixture(monkeypatch, tmp_path):
+    head = 'f' * 40
+    event = {k: ref('/synthetic/events_' + k + '.json') for k in
+        ('plan', 'claim', 'result', 'terminal')}
+    event.update({label + '_backup': {k: ref('/synthetic/' + label + '_' + k + '.json')
+        for k in ('receipt', 'manifest')} for label in ('SOURCE', 'FINAL')})
+    event['SOURCE_backup_verified'] = True
+    schema_ref = ref('/synthetic/original_schema.json')
+    arrays_ref = ref('/synthetic/F1_FIT_TARGETS.npz')
+    cert_ref = ref('/synthetic/F1_FIT_CERTIFICATE.json')
+    shapes = {'issue_ns': [70579], 'source_rows': [70579],
+        'regression': [70579, 35], 'regression_mask': [70579, 35],
+        'regression_available_ns': [70579, 35], 'endpoint_ns': [70579, 5],
+        **{k: [70579, 5] for k in ('path_observed', 'path_mature', 'scale_known')},
+        **{k: [70579, 5, 2] for k in ('mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')}}
+    headers = {k: {'shape': shapes[k], 'dtype': '|b1' if k in
+        ('regression_mask', 'path_observed', 'path_mature', 'scale_known') else
+        '<f8' if k in ('regression', 'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr') else '<i8',
+        'sha256': 'd' * 64} for k in x.RELATIVE_SOURCE_KEYS}
+    cert = {'arrays': arrays_ref, 'model_schema': schema_ref, 'fold_id': 'F1', 'population_role': 'FIT',
+        'rows': 70579, 'upper_ns': 1640995200000000000, 'target_contract_sha256': 'c' * 64,
+        'issue_ns_sha256': 'e' * 64, 'source_rows_sha256': 'b' * 64, 'array_headers': headers}
+    q = {'FIT_arrays': arrays_ref, 'FIT_certificate': cert_ref, 'FIT_rows_full_axis': 70579,
+        'expected_original_known_H1_rows': 67901, 'expected_unknown_H1_rows': 2678,
+        'fit_cutoff_ns': cert['upper_ns'], 'original_target_contract_sha256': cert['target_contract_sha256']}
+    adopted = {'first_executable_qualification': q, 'target_unit': 'issue_causal_H1_ATR',
+        'targets': {name: {'columns': columns, 'operation': 'UP_minus_DOWN', 'signed': True}
+            for name, columns in (('D_MFE', [15, 18]), ('D_upperMAE', [17, 20]))}}
+    policy = {'native_m5_price_path_research_20261202_001_events_001': event,
+        'current_work': {x.WORK_KEY: {'native_paired_contrast_candidate': adopted}}}
+    docs = {v['path']: {} for v in event.values() if isinstance(v, dict) and 'path' in v}
+    docs.update({v['path']: {} for label in ('SOURCE', 'FINAL') for v in event[label + '_backup'].values()})
+    docs[cert_ref['path']] = cert; docs[schema_ref['path']] = {'synthetic_metadata': True}
+    manifest = {'plan': event['plan'], 'files': [event['plan']]}
+    receipt = {'label': 'SOURCE', 'plan': event['plan'],
+        'manifest_sha256': event['SOURCE_backup']['manifest']['sha256'], 'members_verified': 1,
+        'separate_mac_disk': True, 'F_FULLFSYNC': True, 'independent_member_readback': True}
+    docs[event['SOURCE_backup']['manifest']['path']] = manifest
+    docs[event['SOURCE_backup']['receipt']['path']] = receipt
+    policy_path = tmp_path / 'relative_policy.json'; policy_path.write_text(json.dumps(policy))
+    monkeypatch.setattr(x.base, 'POLICY', policy_path)
+    monkeypatch.setattr(x.base, 'read', lambda r: docs[r['path']])
+    monkeypatch.setattr(x.base, 'git', lambda *args: head)
+    parent_calls = []
+    monkeypatch.setattr(x.ancestry, 'validate_parents', lambda *args: parent_calls.append(args))
+    monkeypatch.setattr(x, 'payload_stat', lambda _: {'synthetic_stat': True})
+    task = {'target_unit': 'issue_causal_H1_ATR', 'contrast_source_columns': [[15, 18], [17, 20]],
+        'contract_sha256': '9' * 64}
+    task_calls = []
+    def contract(**kwargs):
+        task_calls.append(kwargs)
+        return copy.deepcopy(task)
+    monkeypatch.setattr(x, 'model_owner', lambda: SimpleNamespace(relative_path_fit_contract=contract))
+    monkeypatch.setattr(x.data, 'load_context', lambda *a, **k: pytest.fail('FIT-data metadata loaded provider'))
+    monkeypatch.setattr(x.data, 'packet', lambda *a, **k: pytest.fail('FIT-data metadata gathered features'))
+    return policy, cert, docs, parent_calls, task_calls, head
+
+
+def test_relative_fit_data_builder_is_metadata_only_and_binds_exact_fit_population(monkeypatch, tmp_path):
+    policy, cert, docs, parents, task_calls, head = relative_metadata_fixture(monkeypatch, tmp_path)
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('metadata decoded an NPZ'))
+    name = 'NATIVE_RELATIVE_PATH_FIT_DATA_20990101_999'
+    p = x.build_relative_path_fit_data_plan(name=name, source_owners={})
+    assert p['name'] == name and p['stage'] == name.lower() and p['source_commit'] == head
+    assert p['kind'] == 'relative_path_fit_data' and p['execution'] == x.EXECUTION
+    assert p['limits'] == {'input_npz_decodes': 1, 'input_rows': 70579, 'known_rows': 67901,
+        'unknown_rows': 2678, 'target_projections': 1, 'target_statistics_fits': 1,
+        'output_npz_writes': 1, 'output_npz_readbacks': 1, 'output_npz_prepublication_validations': 1, 'model_constructions': 0,
+        'NN_forwards': 0, 'optimizer_constructions': 0, 'optimizer_updates': 0, 'backward_calls': 0,
+        'provider_packet_gathers': 0, 'normalization_fits': 0, 'raw_feature_materializations': 0,
+        'SCORE_rows': 0, 'TEST_rows': 0}
+    assert {k for k, v in p['inputs'].items() if Path(v['path']).suffix == '.npz'} == {'fit_arrays'}
+    assert p['metadata']['source_array_keys'] == list(x.RELATIVE_SOURCE_KEYS)
+    assert p['metadata']['source_member_count'] == len(cert['array_headers'])
+    assert len(parents) == len(task_calls) == 1
+    assert task_calls[0]['source_certificate'] is cert and task_calls[0]['expected_known_rows'] == 67901
+    assert p['target_statistics_authorized'] and not p['training_authorized']
+    assert not any(p[k] for k in ('input_normalization_refit', 'scientific_fit_authorized',
+        'SCORE_read_allowed', 'TEST_read_allowed', 'M1_used', 'GC_used'))
+    with pytest.raises(ValueError, match='RELATIVE_DATA_NAME'):
+        x.build_relative_path_fit_data_plan(name='NATIVE_RELATIVE_PATH_FIT_DATA_20990101_000', source_owners={})
+    with pytest.raises(ValueError, match='RELATIVE_DATA_SOURCE'):
+        x.build_relative_path_fit_data_plan(name=name, source_owners={}, source_commit='0' * 40)
+
+
+@pytest.mark.parametrize('field,value', [('population_role', 'SCORE'), ('fold_id', 'F2'),
+    ('rows', 70578), ('upper_ns', 1640995200000000001), ('target_contract_sha256', '0' * 64),
+    ('arrays', ref('/synthetic/SCORE.npz'))])
+def test_relative_original_fit_metadata_rejects_changed_population(monkeypatch, tmp_path, field, value):
+    policy, cert, *_ = relative_metadata_fixture(monkeypatch, tmp_path)
+    cert[field] = value
+    with pytest.raises(ValueError, match='RELATIVE_FIT_ONLY_POPULATION'):
+        x._relative_fit_inputs(policy)
+
+
+def test_relative_original_fit_source_proof_is_required(monkeypatch, tmp_path):
+    policy, cert, docs, *_ = relative_metadata_fixture(monkeypatch, tmp_path)
+    event = policy['native_m5_price_path_research_20261202_001_events_001']
+    docs[event['SOURCE_backup']['receipt']['path']]['independent_member_readback'] = False
+    with pytest.raises(ValueError, match='RELATIVE_ORIGINAL_SOURCE'):
+        x._relative_fit_inputs(policy)
+
+
+def relative_inspect_fixture(monkeypatch, tmp_path, admitted):
+    relative_metadata_fixture(monkeypatch, tmp_path)
+    sources = {k: 'b' * 64 for k in (x.SELF_PATH, x.SELF_TEST, x.MODEL_PATH)}
+    p = x.build_relative_path_fit_data_plan(name='NATIVE_RELATIVE_PATH_FIT_DATA_20990101_999', source_owners=sources)
+    original, binding, policy = gate(monkeypatch, admitted)
+    original['source_owners'].clear(); original['source_owners'].update(sources)
+    stage = p['stage']; g = policy.pop('probe'); policy[stage] = g
+    policy['current_work'][x.WORK_KEY].update(active_stage=stage, active_plan=binding)
+    g['target_statistics_authorized'] = admitted
+    old_read = x.base.read
+    manifest = old_read(g['SOURCE_backup']['manifest'])
+    manifest['files'] = [binding, g['source_qualification'], *[v for v in p['inputs'].values()
+        if Path(v['path']).suffix == '.json'], *[{'path': str(x.base.REPO / k), 'sha256': v} for k, v in sources.items()]]
+    old_read(g['SOURCE_backup']['receipt'])['members_verified'] = len(manifest['files'])
+    policy_ref = ref('/synthetic/inspect_policy.json')
+    monkeypatch.setattr(x.base, 'ref', lambda _: policy_ref)
+    monkeypatch.setattr(x.base, 'read', lambda r: p if r == binding else policy if r == policy_ref else old_read(r))
+    monkeypatch.setattr(x.base, 'sha', lambda _: 'b' * 64)
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current' if a == ('branch', '--show-current')
+        else p['source_commit'] if a == ('rev-parse', 'HEAD') else '')
+    monkeypatch.setattr(x, 'build_relative_path_fit_data_plan', lambda **kwargs: copy.deepcopy(p))
+    guard_calls = []
+    monkeypatch.setattr(x, 'relative_path_data_payload_guard', lambda value: guard_calls.append(value) or {'denied_attempts': 0})
+    return p, binding, policy, guard_calls
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_relative_inspect_dispatch_preserves_exact_statistics_admission(monkeypatch, tmp_path, admitted):
+    p, binding, policy, guards = relative_inspect_fixture(monkeypatch, tmp_path, admitted)
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('inspect decoded an NPZ'))
+    result = x.inspect(Path(binding['path']), binding['sha256'], admitted=admitted)
+    assert result[0] is p and result[1] == binding and guards == [p]
+    policy[p['stage']]['target_statistics_authorized'] = not admitted
+    with pytest.raises(ValueError, match='RELATIVE_DATA_EXACT_STATISTICS_GATE'):
+        x.inspect(Path(binding['path']), binding['sha256'], admitted=admitted)
+    assert guards == [p]  # Rejected before installing any numerical payload guard.
+
+
+def test_relative_inspect_rejects_source_change_before_guard(monkeypatch, tmp_path):
+    p, binding, policy, guards = relative_inspect_fixture(monkeypatch, tmp_path, True)
+    monkeypatch.setattr(x.base, 'sha', lambda _: '0' * 64)
+    with pytest.raises(ValueError, match='RELATIVE_DATA_FROZEN_SOURCE'):
+        x.inspect(Path(binding['path']), binding['sha256'], admitted=True)
+    assert not guards
+
+
+def test_relative_payload_guard_declares_only_original_fit_and_own_targets(monkeypatch, tmp_path):
+    captured = []
+    monkeypatch.setattr(x.ancestry, 'payload_guard', lambda p: captured.append(p) or {'denied_attempts': 0})
+    p = {'inputs': {'fit_arrays': ref('/synthetic/FIT.npz'), 'source_schema': ref('/synthetic/schema.json')},
+        'output_root': str(tmp_path)}
+    x.relative_path_data_payload_guard(p)
+    assert captured[0]['payloads'] == {k: {'input_key': k} for k in ('fit_arrays', 'own_targets')}
+    assert captured[0]['inputs']['own_targets']['path'] == str(tmp_path / 'FIT_CONTRAST_TARGETS.npz')
+
+
+def relative_worker_fixture(monkeypatch, tmp_path):
+    source = {k: np.arange(4, dtype=np.int64) for k in x.RELATIVE_SOURCE_KEYS}
+    source['unselected_member'] = np.arange(3, dtype=np.float32)
+    source_path = tmp_path / 'ORIGINAL_FIT.npz'; np.savez(source_path, **source)
+    source_ref = x.base.ref(source_path)
+    certificate = {'array_headers': {k: {'shape': list(v.shape), 'dtype': v.dtype.str, 'sha256': x.base.digest(v)}
+        for k, v in source.items()}}
+    schema = {'synthetic_schema': True}; task = {'contract_sha256': 'c' * 64}
+    known = np.array([True, False, True, False])
+    values = np.array([[2., -3.], [np.nan, np.nan], [-4., 1.], [np.nan, np.nan]], np.float64)
+    # Distinct quiet-NaN payloads catch a readback that silently fills UNKNOWN.
+    values.view(np.uint64)[~np.repeat(known[:, None], 2, axis=1)] = np.array([
+        0x7ff8000000000001, 0x7ff8000000000002, 0x7ff8000000000003, 0x7ff8000000000004], np.uint64)
+    targets = {'issue_ns': np.arange(4, dtype=np.int64) + 10, 'source_rows': np.arange(4, dtype=np.int64) + 100,
+        'contrast_atr': values, 'contrast_mask': np.repeat(known[:, None], 2, axis=1),
+        'contrast_available_ns': np.where(known[:, None], np.repeat([[1000]], 2, axis=1), -1)}
+    target_cert = {'array_headers': {k: {'shape': list(v.shape), 'dtype': v.dtype.str, 'sha256': x.base.digest(v)}
+        for k, v in targets.items()}}
+    stats = {'synthetic_statistics': True}; calls = []
+    def project(**kwargs):
+        assert kwargs['source_certificate'] is certificate and kwargs['source_schema'] is schema
+        assert kwargs['task_contract'] is task and kwargs['max_rows'] == 4
+        assert set(kwargs['source_arrays']) == set(x.RELATIVE_SOURCE_KEYS)
+        assert all(np.array_equal(v, source[k]) for k, v in kwargs['source_arrays'].items())
+        calls.append('projection'); return targets, target_cert
+    def fit(**kwargs):
+        assert kwargs == {'targets': targets, 'target_certificate': target_cert, 'task_contract': task}
+        calls.append('statistics'); return stats
+    monkeypatch.setattr(x, 'model_owner', lambda: SimpleNamespace(project_relative_path_fit_targets=project,
+        fit_relative_path_statistics=fit))
+    old_read = x.base.read
+    inputs = {'fit_arrays': source_ref, 'fit_certificate': ref('/synthetic/FIT_CERTIFICATE.json'),
+        'source_schema': ref('/synthetic/schema.json')}
+    monkeypatch.setattr(x.base, 'read', lambda r: certificate if r == inputs['fit_certificate'] else
+        schema if r == inputs['source_schema'] else old_read(r))
+    for name in ('load_context', 'packet'):
+        monkeypatch.setattr(x.data, name, lambda *a, **k: pytest.fail('FIT-data worker accessed provider'))
+    monkeypatch.setattr(x, '_publish_qualification_npz', lambda *a, **k: pytest.fail('old NaN-unsafe helper used'))
+    limits = dict.fromkeys(('input_npz_decodes', 'input_rows', 'known_rows', 'unknown_rows', 'target_projections',
+        'target_statistics_fits', 'output_npz_writes', 'output_npz_readbacks', 'output_npz_prepublication_validations', 'model_constructions', 'NN_forwards',
+        'optimizer_constructions', 'optimizer_updates', 'backward_calls', 'provider_packet_gathers', 'normalization_fits',
+        'raw_feature_materializations', 'SCORE_rows', 'TEST_rows'), 0)
+    limits.update(input_npz_decodes=1, input_rows=4, known_rows=2, unknown_rows=2, target_projections=1,
+        target_statistics_fits=1, output_npz_writes=1, output_npz_readbacks=1, output_npz_prepublication_validations=1)
+    plan = {'inputs': inputs, 'limits': limits, 'metadata': {'FIT_rows': 4, 'fit_cutoff_ns': 9999}, 'task_contract': task}
+    root = tmp_path / 'OUTPUT'; root.mkdir()
+    return plan, root, targets, target_cert, stats, calls
+
+
+def test_relative_worker_projects_and_fits_once_preserving_five_arrays_and_unknown_bits(monkeypatch, tmp_path):
+    p, root, targets, target_cert, stats, calls = relative_worker_fixture(monkeypatch, tmp_path)
+    expected = {k: x.base.digest(v) for k, v in targets.items()}; original = x.base.ref(p['inputs']['fit_arrays']['path'])
+    old_load = np.load; decoded = []
+    def load(path, **kwargs):
+        if isinstance(path, (str, Path)):
+            decoded.append(str(path))
+        return old_load(path, **kwargs)
+    monkeypatch.setattr(np, 'load', load)
+    result = x.relative_path_fit_data(p, ref('/synthetic/plan.json'), root)
+    assert calls == ['projection', 'statistics'] and result['counts'] == p['limits']
+    assert decoded == [p['inputs']['fit_arrays']['path'], str(root / 'FIT_CONTRAST_TARGETS.npz')]
+    with old_load(result['FIT_contrast_arrays']['path'], allow_pickle=False) as saved:
+        assert set(saved.files) == set(x.RELATIVE_OUTPUT_KEYS)
+        assert all(x.base.digest(saved[k]) == expected[k] for k in saved.files)
+        assert np.isnan(saved['contrast_atr'][~saved['contrast_mask']]).all()
+        assert np.all(saved['contrast_available_ns'][~saved['contrast_mask']] == -1)
+    assert original == x.base.ref(p['inputs']['fit_arrays']['path'])
+    for key, value in (('task_contract', p['task_contract']), ('FIT_target_certificate', target_cert), ('FIT_statistics', stats)):
+        assert x.base.read(result[key]) == value and x.base.ref(result[key]['path']) == result[key]
+    proof = x.base.read(result['full_axis_proof'])
+    assert proof['arrays'] == result['FIT_contrast_arrays'] and proof['statistics'] == result['FIT_statistics']
+    assert proof['target_certificate'] == result['FIT_target_certificate'] and proof['task_contract'] == result['task_contract']
+    assert proof['source_arrays'] == original and proof['known_rows'] == proof['unknown_rows'] == 2
+    assert proof['common_known_mask_sha256'] == x.base.digest(targets['contrast_mask'][:, 0])
+    assert result['SCORE_payloads_decoded'] == result['TEST_payloads_decoded'] == 0
+    assert not result['NN_model_authority'] and not result['scientific_fit_authorized'] and not result['CUDA_initialized']
+
+
+@pytest.mark.parametrize('failure', ['mask', 'cohort', 'digest'])
+def test_relative_bad_projection(monkeypatch, tmp_path, failure):
+    p, root, targets, certificate, stats, calls = relative_worker_fixture(monkeypatch, tmp_path)
+    if failure == 'mask':
+        targets['contrast_mask'][0, 1] = False; reason = 'RELATIVE_DATA_COMMON_MASK'
+    elif failure == 'cohort':
+        p['limits']['known_rows'] = 3; reason = 'RELATIVE_DATA_ACTUAL_COHORT_BEFORE_FIT'
+    else:
+        certificate['array_headers']['contrast_atr']['sha256'] = '0' * 64; reason = 'NPZ_PREPUBLICATION_BYTES:contrast_atr'
+    with pytest.raises(ValueError, match=reason):
+        x.relative_path_fit_data(p, ref('/synthetic/plan.json'), root)
+    assert calls == (['projection', 'statistics'] if failure == 'digest' else ['projection'])
+    assert not (root / 'FIT_CONTRAST_STATS.json').exists()
+    assert not (root / 'FIT_CONTRAST_TARGETS.npz').exists()
+
+
+def test_relative_cpu_run_dispatch_preflight_and_model_prohibition(monkeypatch, tmp_path):
+    p, binding = fake_run(monkeypatch, tmp_path); p['kind'] = 'relative_path_fit_data'
+    calls = []
+    def worker(plan, plan_ref, root):
+        assert plan is p and plan_ref == binding and (root / 'CLAIM.json').is_file()
+        calls.append('data'); return {'complete': True, 'target_statistics_fits': 1}
+    monkeypatch.setattr(x, 'relative_path_fit_data', worker)
+    monkeypatch.setattr(x, 'probe', lambda _: pytest.fail('relative data dispatched conditional model probe'))
+    assert x.run(Path(binding['path']), binding['sha256'], preflight=True)['status'].startswith('PREFLIGHT_PASS')
+    assert not calls and not Path(p['output_root']).exists()
+    assert x.run(Path(binding['path']), binding['sha256'])['status'] == 'COMPLETE' and calls == ['data']
+    p['output_root'] = str(tmp_path / 'FORBIDDEN_MODEL')
+    monkeypatch.setattr(x, 'relative_path_fit_data', lambda *args: torch.nn.Linear(1, 1))
+    with pytest.raises(RuntimeError, match='RELATIVE_DATA_MODEL_FORBIDDEN'):
+        x.run(Path(binding['path']), binding['sha256'])
+    assert json.loads((Path(p['output_root']) / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
+    assert not (Path(p['output_root']) / 'RESULT.json').exists()
+
+
+def test_strict_npz_bytes_accepts_unknown_payload_bits_and_returns_exact_archive_sha():
+    import hashlib, io
+    values = np.array([0x7ff8000000000001, 0x7ff8000000000002], dtype=np.uint64).view(np.float64)
+    arrays = {'unknown': values}
+    headers = {'unknown': {'shape': [2], 'dtype': '<f8', 'sha256': x.base.digest(values)}}
+    stream = io.BytesIO(); np.savez_compressed(stream, **arrays); raw = stream.getvalue()
+    assert x._strict_npz_bytes(raw, headers) == hashlib.sha256(raw).hexdigest()
+
+
+@pytest.mark.parametrize('field,value', [('shape', [3]), ('dtype', '<f4'), ('sha256', '0' * 64)])
+def test_strict_npz_bytes_rejects_mismatched_serialized_headers(field, value):
+    import io
+    values = np.arange(2, dtype=np.int64)
+    headers = {'rows': {'shape': [2], 'dtype': '<i8', 'sha256': x.base.digest(values)}}
+    headers['rows'][field] = value
+    stream = io.BytesIO(); np.savez_compressed(stream, rows=values)
+    with pytest.raises(ValueError, match='NPZ_PREPUBLICATION_BYTES:rows'):
+        x._strict_npz_bytes(stream.getvalue(), headers)
+    with pytest.raises(ValueError, match='NPZ_PREPUBLICATION_NAMES'):
+        x._strict_npz_bytes(stream.getvalue(), {})
+
+
+@pytest.mark.parametrize('producer', ['relative', 'qualification'])
+def test_npz_producers_validate_serialized_bytes_before_final_publication(monkeypatch, tmp_path, producer):
+    from gx1.contracts import immutable_event_authority_v1 as authority
+    qualification_publish = x._publish_qualification_npz
+    if producer == 'relative':
+        p, root, *_ = relative_worker_fixture(monkeypatch, tmp_path)
+        final = root / 'FIT_CONTRAST_TARGETS.npz'
+        publish = lambda: x.relative_path_fit_data(p, ref('/synthetic/plan.json'), root)
+    else:
+        final = tmp_path / 'QUALIFICATION.npz'
+        publish = lambda: qualification_publish(tmp_path, final.name, {'rows': np.arange(2, dtype=np.int64)})
+    events = []; strict = x._strict_npz_bytes; durable_publish = authority._publish_bytes
+    def check(raw, headers):
+        assert not final.exists()
+        result = strict(raw, headers); events.append('validated')
+        return result
+    def durable(path, raw):
+        if Path(path) == final:
+            assert events == ['validated'] and not final.exists()
+            events.append('published')
+        return durable_publish(path, raw)
+    monkeypatch.setattr(x, '_strict_npz_bytes', check)
+    monkeypatch.setattr(authority, '_publish_bytes', durable)
+    publish()
+    assert events == ['validated', 'published'] and final.is_file()
+
+
+@pytest.mark.parametrize('producer', ['relative', 'qualification'])
+def test_npz_producers_reject_corrupt_serialization_before_final_path_exists(monkeypatch, tmp_path, producer):
+    qualification_publish = x._publish_qualification_npz
+    if producer == 'relative':
+        p, root, *_ = relative_worker_fixture(monkeypatch, tmp_path)
+        final = root / 'FIT_CONTRAST_TARGETS.npz'
+        publish = lambda: x.relative_path_fit_data(p, ref('/synthetic/plan.json'), root)
+    else:
+        final = tmp_path / 'QUALIFICATION.npz'
+        publish = lambda: qualification_publish(tmp_path, final.name, {'rows': np.arange(2, dtype=np.int64)})
+    monkeypatch.setattr(np, 'savez_compressed', lambda stream, **kwargs: stream.write(b'corrupt synthetic archive'))
+    with pytest.raises(ValueError):
+        publish()
+    assert not final.exists()

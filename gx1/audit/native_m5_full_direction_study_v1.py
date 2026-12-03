@@ -233,6 +233,8 @@ def inspect(path, sha256, *, admitted):
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'CURRENT')
     binding = {'path': str(path), 'sha256': sha256}
     plan = base.read(binding)
+    if plan.get('kind') == 'relative_path_fit_data':
+        return inspect_relative_path_fit_data(path, sha256, admitted=admitted)
     need(plan.get('schema_version') == SCHEMA + '_plan' and plan.get('kind') == 'probe'
          and plan.get('source_commit') == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH} <= set(plan['source_owners']), 'EXACT_SOURCE_KIND')
@@ -381,7 +383,13 @@ def run(path, sha256, *, preflight=False):
              patch.object(torch.Tensor, 'backward', no_numerical_training), \
              patch.object(torch.autograd, 'grad', no_numerical_training), \
              patch.object(torch.autograd, 'backward', no_numerical_training):
-            result = probe(plan)
+            if plan.get('kind') == 'relative_path_fit_data':
+                def no_model(*args, **kwargs):
+                    raise RuntimeError('FULL_DIRECTION_RELATIVE_DATA_MODEL_FORBIDDEN')
+                with patch.object(torch.nn.Module, '__init__', no_model):
+                    result = relative_path_fit_data(plan, binding, root)
+            else:
+                result = probe(plan)
         need(base.ref(base.POLICY) == policy_ref
              and all(base.sha(base.REPO / k) == v for k, v in plan['source_owners'].items()), 'SOURCE_POLICY_BOOKENDS')
         need(all(payload_stat(plan['inputs'][k]) == v for k, v in plan['payload_stat'].items())
@@ -838,11 +846,26 @@ def _qualification_outside(model):
     return {**cold.outside_state(model), 'frozen_parameters_sha256': core.state_sha({n: p for n, p in model.named_parameters() if not p.requires_grad})}
 
 
+def _strict_npz_bytes(raw, headers):
+    # Check the exact serialized inventory before durable final publication.
+    import hashlib, io
+    with np.load(io.BytesIO(raw), allow_pickle=False) as saved:
+        need(len(saved.files) == len(headers) and set(saved.files) == set(headers), 'NPZ_PREPUBLICATION_NAMES')
+        for k, h in headers.items():
+            a = saved[k]
+            need(not a.dtype.hasobject and list(a.shape) == h['shape'] and a.dtype.str == h['dtype']
+                 and base.digest(a) == h['sha256'], 'NPZ_PREPUBLICATION_BYTES:' + k)
+    return hashlib.sha256(raw).hexdigest()
+
+
 def _publish_qualification_npz(root, name, arrays):
     import io
     stream = io.BytesIO(); np.savez_compressed(stream, **arrays); raw = stream.getvalue(); stream.close()
     from gx1.contracts.immutable_event_authority_v1 import _publish_bytes
+    headers = {k: {'shape': list(a.shape), 'dtype': a.dtype.str, 'sha256': base.digest(a)} for k, a in arrays.items()}
+    expected_sha = _strict_npz_bytes(raw, headers)
     path = root / name; _publish_bytes(path, raw); binding = base.ref(path)
+    need(binding['sha256'] == expected_sha, 'QUALIFICATION_NPZ_PUBLISHED_SHA')
     with np.load(path, allow_pickle=False) as saved:
         need(set(saved.files) == set(arrays) and all(saved[k].dtype == a.dtype and np.array_equal(saved[k], a) for k, a in arrays.items()), 'QUALIFICATION_NPZ_READBACK')
     return {'arrays': binding, 'array_headers': {k: {'shape': list(a.shape), 'dtype': a.dtype.str, 'sha256': base.digest(a)} for k, a in arrays.items()}}
@@ -1632,6 +1655,146 @@ def _dispatch_scientific_main():
         print(json.dumps(run_scientific(a.plan_json, a.plan_sha256, preflight=a.preflight), allow_nan=False))
     else: _dispatch_qualification_main()
 
+
+
+RELATIVE_SOURCE_KEYS = ('issue_ns', 'source_rows', 'regression', 'regression_mask', 'regression_available_ns',
+    'endpoint_ns', 'path_observed', 'path_mature', 'scale_known', 'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+RELATIVE_OUTPUT_KEYS = ('issue_ns', 'source_rows', 'contrast_atr', 'contrast_mask', 'contrast_available_ns')
+
+
+def _relative_fit_inputs(policy):
+    gate = policy['native_m5_price_path_research_20261202_001_events_001']
+    refs = {k: gate[k] for k in ('plan', 'claim', 'result', 'terminal')}
+    refs.update({'FINAL_' + k: gate['FINAL_backup'][k] for k in ('receipt', 'manifest')})
+    parent = {k: 'events_' + k for k in refs}; inputs = {parent[k]: v for k, v in refs.items()}
+    inputs.update({'events_SOURCE_' + k: v for k, v in gate['SOURCE_backup'].items()})
+    q = policy['current_work'][WORK_KEY]['native_paired_contrast_candidate']['first_executable_qualification']
+    inputs.update(fit_arrays=q['FIT_arrays'], fit_certificate=q['FIT_certificate'])
+    certificate = base.read(inputs['fit_certificate']); inputs['source_schema'] = certificate['model_schema']
+    documents = {k: base.read(v) for k, v in inputs.items() if Path(v['path']).suffix == '.json'}
+    ancestry.validate_parents({'inputs': inputs, 'parents': {'events': parent}}, policy, documents)
+    receipt, manifest = (documents['events_SOURCE_' + k] for k in ('receipt', 'manifest'))
+    need(gate.get('SOURCE_backup_verified') is True and receipt['label'] == 'SOURCE'
+        and receipt['plan'] == manifest['plan'] == refs['plan']
+        and receipt['manifest_sha256'] == inputs['events_SOURCE_manifest']['sha256']
+        and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+        and type(receipt['members_verified']) is int and receipt['members_verified'] == len(manifest['files'])
+        and (refs['plan']['path'], refs['plan']['sha256']) in {(v['path'], v['sha256']) for v in manifest['files']}, 'RELATIVE_ORIGINAL_SOURCE')
+    need(certificate['arrays'] == inputs['fit_arrays'] and certificate['fold_id'] == 'F1' and certificate['population_role'] == 'FIT'
+        and certificate['rows'] == q['FIT_rows_full_axis'] == 70579
+        and q['expected_original_known_H1_rows'] == 67901 and q['expected_unknown_H1_rows'] == 2678
+        and certificate['upper_ns'] == q['fit_cutoff_ns'] == 1640995200000000000
+        and certificate['target_contract_sha256'] == q['original_target_contract_sha256'], 'RELATIVE_FIT_ONLY_POPULATION')
+    return inputs, {'events': parent}, documents, q
+
+
+def build_relative_path_fit_data_plan(*, name, source_owners, source_commit=None):
+    need(type(name) is str and re.fullmatch(r'NATIVE_RELATIVE_PATH_FIT_DATA_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'RELATIVE_DATA_NAME')
+    head = base.git('rev-parse', 'HEAD'); need(source_commit is None or source_commit == head, 'RELATIVE_DATA_SOURCE')
+    with metadata_only():
+        policy = json.loads(base.POLICY.read_text()); inputs, parents, documents, q = _relative_fit_inputs(policy)
+        owner = model_owner()
+        task = owner.relative_path_fit_contract(source_certificate=documents['fit_certificate'], source_certificate_ref=inputs['fit_certificate'],
+            source_schema=documents['source_schema'], source_schema_ref=inputs['source_schema'],
+            fit_cutoff_ns=q['fit_cutoff_ns'], expected_known_rows=q['expected_original_known_H1_rows'])
+        adopted = policy['current_work'][WORK_KEY]['native_paired_contrast_candidate']
+        need(adopted['target_unit'] == task['target_unit'] == 'issue_causal_H1_ATR'
+            and adopted['targets']['D_MFE']['columns'] == task['contrast_source_columns'][0] == [15, 18]
+            and adopted['targets']['D_upperMAE']['columns'] == task['contrast_source_columns'][1] == [17, 20]
+            and all(adopted['targets'][k]['operation'] == 'UP_minus_DOWN' and adopted['targets'][k]['signed'] is True
+                for k in ('D_MFE', 'D_upperMAE')), 'RELATIVE_ADOPTED_TARGETS')
+    limits = {'input_npz_decodes': 1, 'input_rows': 70579, 'known_rows': 67901, 'unknown_rows': 2678,
+        'target_projections': 1, 'target_statistics_fits': 1, 'output_npz_prepublication_validations': 1,
+        'output_npz_writes': 1, 'output_npz_readbacks': 1,
+        'model_constructions': 0, 'NN_forwards': 0, 'optimizer_constructions': 0, 'optimizer_updates': 0, 'backward_calls': 0,
+        'provider_packet_gathers': 0, 'normalization_fits': 0, 'raw_feature_materializations': 0, 'SCORE_rows': 0, 'TEST_rows': 0}
+    headers = documents['fit_certificate']['array_headers']
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'relative_path_fit_data', 'name': name, 'stage': name.lower(),
+        'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'source_commit': head, 'source_owners': source_owners, 'inputs': inputs, 'parents': parents,
+        'task_contract': task, 'metadata': {'FIT_rows': 70579, 'known_rows': 67901, 'unknown_rows': 2678,
+            'fit_cutoff_ns': q['fit_cutoff_ns'], 'issue_ns_sha256': documents['fit_certificate']['issue_ns_sha256'],
+            'source_rows_sha256': documents['fit_certificate']['source_rows_sha256'],
+            'source_array_keys': list(RELATIVE_SOURCE_KEYS), 'source_member_count': len(headers),
+            'source_decoded_bytes': sum(int(np.prod(headers[k]['shape'])) * np.dtype(headers[k]['dtype']).itemsize for k in RELATIVE_SOURCE_KEYS)},
+        'payload_stat': {'fit_arrays': payload_stat(inputs['fit_arrays'])}, 'execution': dict(EXECUTION), 'max_invocations': 1,
+        'limits': limits, 'target_statistics_authorized': True, 'training_authorized': False,
+        'input_normalization_refit': False, 'scientific_fit_authorized': False, 'SCORE_read_allowed': False,
+        'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def relative_path_data_payload_guard(plan):
+    inputs = dict(plan['inputs']); inputs['own_targets'] = {'path': str(Path(plan['output_root']) / 'FIT_CONTRAST_TARGETS.npz')}
+    return ancestry.payload_guard({'inputs': inputs, 'payloads': {k: {'input_key': k} for k in ('fit_arrays', 'own_targets')}})
+
+
+def inspect_relative_path_fit_data(path, sha256, *, admitted):
+    import torch
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'RELATIVE_DATA_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding)
+    need(p['schema_version'] == SCHEMA + '_plan' and p['kind'] == 'relative_path_fit_data'
+        and p['source_commit'] == base.git('rev-parse', 'HEAD') and {SELF_PATH, SELF_TEST, MODEL_PATH} <= set(p['source_owners']), 'RELATIVE_DATA_KIND_SOURCE')
+    root = Path(p['output_root'])
+    need(root.is_absolute() and root.resolve() == root and root.name == p['name']
+        and root.parent == Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') and not root.exists(), 'RELATIVE_DATA_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
+        and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'RELATIVE_DATA_FROZEN_SOURCE')
+    pref = base.ref(base.POLICY); policy = base.read(pref); validate_gate(policy, p, binding, admitted=admitted)
+    need(policy[p['stage']].get('target_statistics_authorized') is admitted, 'RELATIVE_DATA_EXACT_STATISTICS_GATE')
+    guard = relative_path_data_payload_guard(p)
+    rebuilt = build_relative_path_fit_data_plan(name=p['name'], source_owners=p['source_owners'], source_commit=p['source_commit'])
+    need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_DATA_CANONICAL_NO_CUDA')
+    return p, binding, pref, guard
+
+
+def relative_path_fit_data(plan, binding, root):
+    import hashlib, io, torch
+    from gx1.contracts.immutable_event_authority_v1 import _publish_bytes
+    owner = model_owner(); counts = dict.fromkeys(plan['limits'], 0)
+    certificate = base.read(plan['inputs']['fit_certificate']); schema = base.read(plan['inputs']['source_schema'])
+    need(base.ref(plan['inputs']['fit_arrays']['path']) == plan['inputs']['fit_arrays'], 'RELATIVE_DATA_INPUT_SHA')
+    with np.load(plan['inputs']['fit_arrays']['path'], allow_pickle=False) as archive:
+        need(set(archive.files) == set(certificate['array_headers']), 'RELATIVE_DATA_SOURCE_MEMBERS')
+        source = {key: archive[key] for key in RELATIVE_SOURCE_KEYS}
+    counts['input_npz_decodes'] += 1
+    targets, target_certificate = owner.project_relative_path_fit_targets(source_arrays=source, source_certificate=certificate,
+        source_schema=schema, task_contract=plan['task_contract'], max_rows=plan['metadata']['FIT_rows'])
+    counts['target_projections'] += 1; counts['input_rows'] = len(targets['issue_ns'])
+    need(set(targets) == set(RELATIVE_OUTPUT_KEYS) and targets['contrast_mask'].shape == (counts['input_rows'], 2)
+        and np.array_equal(targets['contrast_mask'][:, 0], targets['contrast_mask'][:, 1]), 'RELATIVE_DATA_COMMON_MASK')
+    counts['known_rows'] = int(targets['contrast_mask'][:, 0].sum()); counts['unknown_rows'] = counts['input_rows'] - counts['known_rows']
+    need(all(counts[k] == plan['limits'][k] for k in ('input_rows', 'known_rows', 'unknown_rows')), 'RELATIVE_DATA_ACTUAL_COHORT_BEFORE_FIT')
+    statistics = owner.fit_relative_path_statistics(targets=targets, target_certificate=target_certificate, task_contract=plan['task_contract'])
+    counts['target_statistics_fits'] += 1
+    need(base.ref(plan['inputs']['fit_arrays']['path']) == plan['inputs']['fit_arrays'], 'RELATIVE_DATA_SOURCE_ARRAY_BOOKEND')
+    # Hash readback preserves UNKNOWN NaN bits; the old INITIAL helper's
+    # array_equal contract intentionally remains unchanged.
+    stream = io.BytesIO(); np.savez_compressed(stream, **targets); raw = stream.getvalue(); stream.close()
+    expected_sha = _strict_npz_bytes(raw, target_certificate['array_headers']); counts['output_npz_prepublication_validations'] += 1
+    path = root / 'FIT_CONTRAST_TARGETS.npz'; _publish_bytes(path, raw); arrays_ref = base.ref(path); counts['output_npz_writes'] += 1
+    need(arrays_ref['sha256'] == expected_sha, 'RELATIVE_DATA_PUBLISHED_SHA')
+    decode_npz(arrays_ref, target_certificate['array_headers']); counts['output_npz_readbacks'] += 1
+    task_ref = base.publish_json(root, 'TASK_CONTRACT.json', plan['task_contract'])
+    cert_ref = base.publish_json(root, 'FIT_CONTRAST_CERTIFICATE.json', target_certificate)
+    stat_ref = base.publish_json(root, 'FIT_CONTRAST_STATS.json', statistics)
+    proof = {'schema_version': SCHEMA + '_relative_fit_axis_proof', 'plan': binding, 'source_arrays': plan['inputs']['fit_arrays'],
+        'source_certificate': plan['inputs']['fit_certificate'], 'source_schema': plan['inputs']['source_schema'],
+        'arrays': arrays_ref, 'task_contract': task_ref, 'target_certificate': cert_ref, 'statistics': stat_ref,
+        'full_FIT_rows': counts['input_rows'], 'known_rows': counts['known_rows'], 'unknown_rows': counts['unknown_rows'],
+        'issue_ns_sha256': base.digest(targets['issue_ns']), 'source_rows_sha256': base.digest(targets['source_rows']),
+        'common_known_mask_sha256': base.digest(targets['contrast_mask'][:, 0]), 'fit_cutoff_ns': plan['metadata']['fit_cutoff_ns'],
+        'original_inputs_unchanged': True, 'input_normalization_refit': False, 'SCORE_payloads_decoded': 0,
+        'target_statistics_fits': counts['target_statistics_fits'], 'model_constructions': 0, 'NN_forwards': 0}
+    proof['contract_sha256'] = hashlib.sha256(json.dumps(proof, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+    proof_ref = base.publish_json(root, 'FULL_AXIS_PROOF.json', proof)
+    need(counts == plan['limits'] and not torch.cuda.is_initialized(), 'RELATIVE_DATA_FINAL_COUNTS_NO_CUDA')
+    return {'schema_version': SCHEMA + '_relative_fit_data_result', 'complete': True, 'kind': 'relative_path_fit_data', 'counts': counts,
+        'FIT_contrast_arrays': arrays_ref, 'task_contract': task_ref, 'FIT_target_certificate': cert_ref, 'FIT_statistics': stat_ref,
+        'full_axis_proof': proof_ref, 'source_array_keys_decoded': list(RELATIVE_SOURCE_KEYS), 'source_NPZ_archives_decoded': 1,
+        'target_statistics_fits': counts['target_statistics_fits'], 'input_normalization_refit': False,
+        'SCORE_payloads_decoded': 0, 'TEST_payloads_decoded': 0, 'CUDA_initialized': bool(torch.cuda.is_initialized()),
+        'NN_model_authority': False, 'scientific_fit_authorized': False, 'Entry_Exit_trade_authority': False}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

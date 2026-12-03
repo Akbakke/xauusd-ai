@@ -33980,8 +33980,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_PAIRED_MEAN_REVIEWED_NATIVE_CONTRAST_TARGET_QUALIFICATION_NEXT",
-      "observed_utc": "2026-12-03T13:57:01.716527+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_SOURCE_QUALIFIED_NOT_ADMITTED",
+      "observed_utc": "2026-12-03T14:34:04.210135+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33993,20 +33993,20 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify only one fresh fullnative two-signed-contrast candidate: first implement minimal explicit FIT target/stat contract from existing F1FIT events, verify all70579axis/common67901masks/cutoff and fit ownF64contrastmean/RMS once; no guessed covariance, SCOREstats/inputnormrefit/model/forward/optimizer. New source/tests/boundedFIT-onlyplan/physicalSOURCE/exact one-usegate before this producer. Fresh ownINITIAL/warm/cold required later; scientificfit remainsclosed.",
+      "next_action": "Publish one canonical FIT-only relative_path_fit_data plan from qualified frozen source, run no-claim preflight, verify physicalSOURCE, admit exact one-use target-statistics gate, and execute once. No model/forward/optimizer/SCORE/TEST/inputnormalizer fit; fresh model INITIAL/warm/cold remain later prerequisites.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_NATIVE_CONTRAST_FIT_TARGET_STATS_QUALIFICATION",
+      "current_stage": "PREPARE_ONE_NATIVE_CONTRAST_FIT_DATA_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
         "Daily calendar/censoring independence and intrabar order unqualified",
         "Only aggregate FIT curves exist; per-row FIT needs separate zero-update readout",
-        "Only two genuine fullnative GPU forwards qualified; wholeFIT INITIAL, gradient and cold next-step proof still required",
+        "Fresh dedicated relative-path function still needs own full-axis INITIAL, gradient and cold qualification; old SIDE qualification does not transfer.",
         "No economic edge or realized fills proven"
       ],
       "jobs": {
@@ -38661,7 +38661,7 @@
         "sha256": "72e5d4d3a1155fe346e035725fd81e303c863b479f68d00d8c98de5bf4e1f0d3"
       },
       "native_paired_contrast_candidate": {
-        "status": "DESIGN_ADOPTED_QUALIFICATION_ONLY_NOT_IMPLEMENTED_NOT_ADMITTED",
+        "status": "FIT_DATA_SOURCE_QUALIFIED_NOT_ADMITTED",
         "hypothesis": "A fresh dedicated fullnative signed H1 path-contrast mean head may improve relative MFE/upperMAE information and later same-cohort low-adverse outcomes over the weak compressed primary contrasts and frozen direction references. Not proven; no cause/capacity conclusion.",
         "reason_evidence": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PAIRED_MEAN_COMPARATIVE_REVIEW_001.json",
@@ -38717,7 +38717,15 @@
           "NN_forwards": 0,
           "optimizer_updates": 0,
           "execution_authorized": false,
-          "statistics_fit_admitted": false
+          "statistics_fit_admitted": false,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_SOURCE_QUALIFICATION_001.json",
+            "sha256": "059e308e32735ba1de3387909e41de0c1ebd9bad101f8c54fdad4e3ba4b6714f"
+          },
+          "metadata_only": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_SOURCE_METADATA_001.json",
+            "sha256": "572e9c485b83e312528f958193613ce7bc2f39843cc37893281a0e86028c3516"
+          }
         },
         "model_design_after_data_qualification": {
           "owner": "gx1/models/native_m5_conditional_direction_v1.py",
@@ -38753,7 +38761,11 @@
         "scientific_fit_admitted": false,
         "execution_authorized": false,
         "Entry_Exit_trade_authority": false,
-        "TEST_authorized": false
+        "TEST_authorized": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_SOURCE_QUALIFICATION_001.json",
+          "sha256": "059e308e32735ba1de3387909e41de0c1ebd9bad101f8c54fdad4e3ba4b6714f"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

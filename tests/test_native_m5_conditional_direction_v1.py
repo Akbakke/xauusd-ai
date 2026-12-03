@@ -228,3 +228,171 @@ def test_synthetic_public_optimizer_rng_exact_next_step(setup):
     for key, item in opt.state_dict()['state'].items():
         assert all(torch.equal(value, restored_opt.state_dict()['state'][key][name])
                    for name, value in item.items())
+
+
+import math
+
+def relative_path_data_fixture():
+    import numpy as np
+    n = 5; tick = 300_000_000_000
+    issue = np.arange(n, dtype=np.int64) * tick + 1609459200000000000
+    rows = np.arange(100, 100 + n, dtype=np.int64)
+    coordinates = []
+    for h, tf in enumerate(owner.TIMEFRAMES):
+        coordinates.append({'name': 'terminal.' + tf + '.ATR', 'field': 'terminal_move_atr',
+            'index': [h], 'mask': 'terminal_observed&scale_known', 'unit': 'issue_causal_TF_ATR'})
+        for side, label in enumerate(('UP', 'DOWN')):
+            for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+                coordinates.append({'name': field + '.' + tf + '.' + label + '.ATR', 'field': field + '_atr',
+                    'index': [h, side], 'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'})
+    schema = seal({'fold_id': 'F1', 'timeframes': list(owner.TIMEFRAMES), 'side_order': ['UP', 'DOWN'],
+        'model_input': False, 'unknown_float': 'NaN_with_false_mask', 'regression': coordinates,
+        'regression_names': [c['name'] for c in coordinates]})
+    arrays = {'issue_ns': issue, 'source_rows': rows, 'endpoint_ns': issue[:, None] +
+        np.array([1, 3, 12, 48, 288], np.int64)[None] * tick,
+        'path_observed': np.ones((n, 5), bool), 'path_mature': np.ones((n, 5), bool),
+        'scale_known': np.ones((n, 5), bool), 'regression': np.full((n, 35), np.nan, np.float64),
+        'regression_mask': np.zeros((n, 35), bool), 'regression_available_ns': np.full((n, 35), -1, np.int64)}
+    arrays['path_observed'][3, 2] = False; arrays['scale_known'][4, 2] = False
+    for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+        arrays[field + '_atr'] = np.full((n, 5, 2), np.nan, np.float64)
+    for side, mfe, upper in [(0, [2., 1., 4.], [1., 2., 1.]), (1, [1., 2., 1.], [3., 1., 1.])]:
+        arrays['mfe_atr'][:3, 2, side] = mfe
+        arrays['pre_mfe_mae_lower_atr'][:3, 2, side] = .5
+        arrays['pre_mfe_mae_upper_atr'][:3, 2, side] = upper
+    cert = {'fold_id': 'F1', 'population_role': 'FIT', 'M1_used': False, 'TEST_rows': 0,
+        'rows': n, 'lower_ns': int(issue[0]), 'upper_ns': 1640995200000000000,
+        'arrays': {'path': '/synthetic/FIT.npz', 'sha256': '1' * 64},
+        'model_schema': {'path': '/synthetic/SCHEMA.json', 'sha256': '2' * 64},
+        'target_contract_sha256': schema['contract_sha256']}
+    args = {'source_arrays': arrays, 'source_certificate': cert, 'source_schema': schema, 'max_rows': n}
+    relative_path_rebind_source(args)
+    return args
+
+
+def relative_path_rebind_source(args, *, regenerate_generic=True):
+    import numpy as np
+    arrays, cert, schema = (args[k] for k in ('source_arrays', 'source_certificate', 'source_schema'))
+    if regenerate_generic:
+        for name in owner.RELATIVE_PATH_SOURCE_NAMES:
+            j = schema['regression_names'].index(name); c = schema['regression'][j]
+            value = arrays[c['field']][:, 2, c['index'][1]]
+            known = arrays['path_observed'][:, 2] & arrays['scale_known'][:, 2] & np.isfinite(value)
+            arrays['regression'][:, j] = np.where(known, value, np.nan)
+            arrays['regression_mask'][:, j] = known
+            arrays['regression_available_ns'][:, j] = np.where(known, arrays['endpoint_ns'][:, 2], -1)
+    cert['array_headers'] = {k: {'shape': list(v.shape), 'dtype': v.dtype.str,
+        'sha256': hashlib.sha256(np.ascontiguousarray(v).tobytes()).hexdigest()} for k, v in arrays.items()}
+    for key in ('issue_ns', 'source_rows'):
+        cert[key + '_sha256'] = cert['array_headers'][key]['sha256']
+    args['task_contract'] = owner.relative_path_fit_contract(source_certificate=cert,
+        source_certificate_ref={'path': '/synthetic/FIT_CERT.json', 'sha256': '3' * 64},
+        source_schema=schema, source_schema_ref=cert['model_schema'], fit_cutoff_ns=cert['upper_ns'], expected_known_rows=3)
+
+
+def test_relative_path_original_projection_and_own_uncentered_rms_hand_oracle(monkeypatch):
+    import numpy as np
+    args = relative_path_data_fixture(); before = copy.deepcopy(args)
+    def forbidden(*a, **kw): raise AssertionError('NO_MODEL_OR_IO_IN_DATA_QUALIFICATION')
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', forbidden)
+    monkeypatch.setattr(torch.nn.Module, '__init__', forbidden)
+    monkeypatch.setattr(np, 'load', forbidden)
+    targets, cert = owner.project_relative_path_fit_targets(**args)
+    assert set(targets) == set(owner.RELATIVE_PATH_TARGET_KEYS)
+    np.testing.assert_array_equal(targets['contrast_atr'][:3], [[1., -2.], [-1., 1.], [3., 0.]])
+    assert np.isnan(targets['contrast_atr'][3:]).all() and not targets['contrast_mask'][3:].any()
+    assert (targets['contrast_available_ns'][3:] == -1).all()
+    assert cert['rows'] == 5 and cert['known_rows'] == 3 and cert['unknown_rows'] == 2
+    assert args['task_contract']['contrast_source_columns'] == [[15, 18], [17, 20]]
+    stats = owner.fit_relative_path_statistics(targets=targets, target_certificate=cert, task_contract=args['task_contract'])
+    mfe, adverse = stats['target_statistics']
+    assert mfe['name'] == 'D_MFE' and mfe['FIT_mean'] == 1.
+    assert mfe['FIT_RMS'] == pytest.approx(math.sqrt(11 / 3))
+    assert adverse['name'] == 'D_upperMAE' and adverse['FIT_mean'] == -1 / 3
+    assert adverse['FIT_RMS'] == pytest.approx(math.sqrt(5 / 3))
+    assert (adverse['negative'], adverse['zero'], adverse['positive']) == (1, 1, 1)
+    assert all(x['FIT_known'] == 3 and x['FIT_unknown'] == 2 for x in stats['target_statistics'])
+    assert stats['target_certificate_sha256'] == cert['contract_sha256']
+    assert stats['SCORE_statistics'] is False and stats['input_normalization_refit'] is False
+    assert stats['model_constructions'] == stats['NN_forwards'] == stats['optimizer_updates'] == 0
+    assert stats['contract_sha256'] == owner._sha({k: v for k, v in stats.items() if k != 'contract_sha256'})
+    for key, value in args['source_arrays'].items():
+        np.testing.assert_array_equal(value, before['source_arrays'][key])
+    assert json.dumps(stats, allow_nan=False)
+
+
+def test_relative_path_same_marginal_rms_do_not_determine_contrast_rms():
+    import numpy as np
+    results = []
+    for down in ([2., 3., 1.], [3., 2., 1.]):
+        args = relative_path_data_fixture()
+        args['source_arrays']['mfe_atr'][:3, 2, 0] = [1., 2., 3.]
+        args['source_arrays']['mfe_atr'][:3, 2, 1] = down
+        relative_path_rebind_source(args)
+        targets, cert = owner.project_relative_path_fit_targets(**args)
+        stats = owner.fit_relative_path_statistics(targets=targets, target_certificate=cert, task_contract=args['task_contract'])
+        results.append(stats['target_statistics'][0]['FIT_RMS'])
+        assert np.mean(np.square(down)) == 14 / 3
+    assert results == pytest.approx([math.sqrt(2), math.sqrt(8 / 3)])
+    assert results[0] != results[1]
+
+
+@pytest.mark.parametrize('bad', ['generic_value', 'generic_mask', 'generic_available', 'partial_six_mask',
+    'negative_raw_MAE', 'unordered_raw_MAE', 'endpoint_clock', 'cutoff_equality', 'not_mature',
+    'off_grid_issue', 'source_row_order', 'raw_f32', 'digest', 'row_bound'])
+def test_relative_path_projection_rejects_broken_lineage_masks_domains_and_clocks(bad):
+    import numpy as np
+    args = relative_path_data_fixture(); a = args['source_arrays']; cert = args['source_certificate']
+    j = args['source_schema']['regression_names'].index('mfe.H1.UP.ATR')
+    if bad == 'generic_value': a['regression'][0, j] += 1
+    if bad == 'generic_mask': a['regression_mask'][0, j] = False
+    if bad == 'generic_available': a['regression_available_ns'][0, j] -= 300_000_000_000
+    if bad == 'partial_six_mask': a['mfe_atr'][0, 2, 0] = np.nan
+    if bad == 'negative_raw_MAE': a['pre_mfe_mae_lower_atr'][0, 2, 0] = -.1
+    if bad == 'unordered_raw_MAE': a['pre_mfe_mae_upper_atr'][0, 2, 0] = .1
+    if bad == 'endpoint_clock': a['endpoint_ns'][0, 2] += 300_000_000_000
+    if bad == 'cutoff_equality': cert['upper_ns'] = int(a['endpoint_ns'][0, 2])
+    if bad == 'not_mature': a['path_mature'][0, 2] = False
+    if bad == 'off_grid_issue': a['issue_ns'][0] += 1
+    if bad == 'source_row_order': a['source_rows'][1] = a['source_rows'][0]
+    if bad == 'raw_f32': a['mfe_atr'] = a['mfe_atr'].astype(np.float32)
+    if bad == 'digest': a['regression'][0, j] += 1
+    if bad == 'row_bound': args['max_rows'] = 4
+    if bad != 'digest': relative_path_rebind_source(args, regenerate_generic=not bad.startswith('generic_'))
+    with pytest.raises(ValueError, match='NATIVE_CONDITIONAL_DIRECTION_RELATIVE_PATH_'):
+        owner.project_relative_path_fit_targets(**args)
+
+
+@pytest.mark.parametrize('bad', ['SCORE', 'schema_side', 'schema_coordinate', 'task_hash', 'source_ref'])
+def test_relative_path_metadata_contract_rejects_wrong_population_or_semantics(bad):
+    args = relative_path_data_fixture()
+    if bad == 'SCORE': args['source_certificate']['population_role'] = 'SCORE'
+    if bad == 'schema_side': args['source_schema']['side_order'] = ['DOWN', 'UP']
+    if bad == 'schema_coordinate': args['source_schema']['regression'][15]['index'] = [2, 1]
+    if bad.startswith('schema_'):
+        args['source_schema'] = seal({k: v for k, v in args['source_schema'].items() if k != 'contract_sha256'})
+        args['source_certificate']['target_contract_sha256'] = args['source_schema']['contract_sha256']
+    if bad == 'task_hash': args['task_contract']['target_unit'] = 'guessed_units'
+    if bad == 'source_ref': args['source_certificate']['arrays']['sha256'] = '4' * 64
+    with pytest.raises(ValueError, match='NATIVE_CONDITIONAL_DIRECTION_RELATIVE_PATH_'):
+        owner.project_relative_path_fit_targets(**args)
+
+
+@pytest.mark.parametrize('bad', ['mutation', 'unknown_payload', 'nonfinite_known', 'SCORE', 'zero_RMS'])
+def test_relative_path_statistics_rejects_bad_binding_unknowns_or_nonpositive_rms(bad):
+    import numpy as np
+    args = relative_path_data_fixture()
+    if bad == 'zero_RMS':
+        args['source_arrays']['mfe_atr'][:3, 2, 0] = args['source_arrays']['mfe_atr'][:3, 2, 1]
+        relative_path_rebind_source(args)
+    targets, cert = owner.project_relative_path_fit_targets(**args)
+    if bad == 'mutation': targets['contrast_atr'][0, 0] += 1
+    if bad == 'unknown_payload': targets['contrast_atr'][3, 0] = 0.
+    if bad == 'nonfinite_known': targets['contrast_atr'][0, 0] = np.nan
+    if bad == 'SCORE': cert['population_role'] = 'SCORE'
+    if bad in ('unknown_payload', 'nonfinite_known', 'SCORE'):
+        cert['array_headers'] = {k: {'shape': list(v.shape), 'dtype': v.dtype.str,
+            'sha256': hashlib.sha256(np.ascontiguousarray(v).tobytes()).hexdigest()} for k, v in targets.items()}
+        cert = seal({k: v for k, v in cert.items() if k != 'contract_sha256'})
+    with pytest.raises(ValueError, match='NATIVE_CONDITIONAL_DIRECTION_RELATIVE_PATH_'):
+        owner.fit_relative_path_statistics(targets=targets, target_certificate=cert, task_contract=args['task_contract'])

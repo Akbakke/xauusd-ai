@@ -248,3 +248,219 @@ def masked_bce_sums(logits, side_up, side_known):
     _need(bool(torch.isfinite(selected).all()), 'FINITE_KNOWN_LOGITS')
     loss_sum = F.binary_cross_entropy_with_logits(selected, side_up[side_known].float(), reduction='sum')
     return {'loss_sum': loss_sum, 'known_count': int(side_known.sum().item())}
+
+
+# Separate data/statistics authority. The existing SIDE model above is unchanged.
+import numpy as np
+
+RELATIVE_PATH_SCHEMA = 'gx1_native_m5_relative_path_fit_v1'
+RELATIVE_PATH_TARGET_NAMES = ('D_MFE', 'D_upperMAE')
+RELATIVE_PATH_SOURCE_NAMES = tuple(field + '.H1.' + side + '.ATR'
+    for side in ('UP', 'DOWN') for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'))
+RELATIVE_PATH_SOURCE_KEYS = ('issue_ns', 'source_rows', 'regression', 'regression_mask',
+    'regression_available_ns', 'endpoint_ns', 'path_observed', 'path_mature', 'scale_known',
+    'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+RELATIVE_PATH_TARGET_KEYS = ('issue_ns', 'source_rows', 'contrast_atr', 'contrast_mask', 'contrast_available_ns')
+_RELATIVE_PATH_TICK_NS = 300_000_000_000
+_RELATIVE_PATH_H1_NS = 12 * _RELATIVE_PATH_TICK_NS
+
+
+def _relative_path_array_sha(array):
+    return hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
+
+
+def _relative_path_headers(packet):
+    return {key: {'shape': list(a.shape), 'dtype': a.dtype.str, 'sha256': _relative_path_array_sha(a)}
+            for key, a in packet.items()}
+
+
+def _relative_path_bound_arrays(packet, headers, keys):
+    for key in keys:
+        a, h = packet[key], headers[key]
+        _need(isinstance(a, np.ndarray) and list(a.shape) == h['shape'] and a.dtype.str == h['dtype']
+              and _relative_path_array_sha(a) == h['sha256'], 'RELATIVE_PATH_ARRAY:' + key)
+
+
+def _relative_path_ref(value):
+    _need(type(value) is dict and set(value) == {'path', 'sha256'}
+          and type(value['path']) is str and value['path'].startswith('/')
+          and type(value['sha256']) is str and len(value['sha256']) == 64
+          and all(c in '0123456789abcdef' for c in value['sha256']), 'RELATIVE_PATH_TYPEDREF')
+    return copy.deepcopy(value)
+
+
+def relative_path_fit_contract(*, source_certificate, source_certificate_ref, source_schema,
+        source_schema_ref, fit_cutoff_ns, expected_known_rows):
+    """Metadata only. Caller authenticates original file bytes and closed parents."""
+    schema = _sealed(source_schema, 'RELATIVE_PATH_ORIGINAL_SCHEMA_HASH')
+    cert = source_certificate
+    cert_ref, schema_ref = map(_relative_path_ref, (source_certificate_ref, source_schema_ref))
+    arrays_ref = _relative_path_ref(cert['arrays'])
+    _need(cert['fold_id'] == schema['fold_id'] == 'F1' and cert['population_role'] == 'FIT'
+          and cert['M1_used'] is False and cert['TEST_rows'] == 0
+          and schema['timeframes'] == list(TIMEFRAMES) and schema['side_order'] == ['UP', 'DOWN']
+          and schema['model_input'] is False and schema['unknown_float'] == 'NaN_with_false_mask'
+          and cert['model_schema'] == schema_ref
+          and cert['target_contract_sha256'] == schema['contract_sha256'], 'RELATIVE_PATH_ORIGINAL_IDENTITY')
+    _need(type(fit_cutoff_ns) is int and fit_cutoff_ns == cert['upper_ns']
+          and type(cert['lower_ns']) is int and 0 < cert['lower_ns'] < fit_cutoff_ns
+          and cert['lower_ns'] % _RELATIVE_PATH_TICK_NS == fit_cutoff_ns % _RELATIVE_PATH_TICK_NS == 0
+          and type(cert['rows']) is int and cert['rows'] > 0
+          and type(expected_known_rows) is int and 0 < expected_known_rows <= cert['rows'],
+          'RELATIVE_PATH_FIT_POPULATION')
+    names, coordinates = schema['regression_names'], schema['regression']
+    _need(type(names) is list and len(names) == len(set(names)) == len(coordinates) == 35
+          and names == [c['name'] for c in coordinates]
+          and all(name in names for name in RELATIVE_PATH_SOURCE_NAMES), 'RELATIVE_PATH_SOURCE_NAMES')
+    selected = []
+    for side in range(2):
+        for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+            name = field + '.H1.' + ('UP', 'DOWN')[side] + '.ATR'
+            j = names.index(name); c = coordinates[j]
+            _need(c == {'name': name, 'field': field + '_atr', 'index': [2, side],
+                'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'}, 'RELATIVE_PATH_COORDINATE')
+            selected.append({'column': j, **c})
+    value = {'schema_version': RELATIVE_PATH_SCHEMA + '_task_contract',
+        'target_names': list(RELATIVE_PATH_TARGET_NAMES), 'target_unit': 'issue_causal_H1_ATR',
+        'operation': 'UP_minus_DOWN', 'signed_targets': True, 'source_coordinates': selected,
+        'contrast_source_columns': [[selected[0]['column'], selected[3]['column']],
+                                    [selected[2]['column'], selected[5]['column']]],
+        'source_certificate': cert_ref, 'source_arrays': arrays_ref, 'source_schema': schema_ref,
+        'source_certificate_semantic_sha256': _sha(cert), 'original_target_contract_sha256': schema['contract_sha256'],
+        'fold_id': 'F1', 'population_role': 'FIT', 'rows': cert['rows'], 'lower_ns': cert['lower_ns'],
+        'fit_cutoff_ns': fit_cutoff_ns, 'expected_known_rows': expected_known_rows,
+        'issue_ns_sha256': cert['issue_ns_sha256'], 'source_rows_sha256': cert['source_rows_sha256'],
+        'known': 'identical six original H1 fullpath&scale_known&finite masks; availability at exact H1 endpoint before FIT cutoff',
+        'unknown': 'NaN_false_minus1_preserving_full_issue_axis', 'model_input': False,
+        'statistics': 'own_F64_mean_and_sqrt_mean_square_per_signed_contrast_no_centering',
+        'input_normalization_refit': False, 'epsilon_used': False, 'clipping_used': False,
+        'SCORE_statistics': False, 'scientific_fit_admitted': False, 'Entry_Exit_trade_authority': False}
+    return {**value, 'contract_sha256': _sha(value)}
+
+
+def project_relative_path_fit_targets(*, source_arrays, source_certificate, source_schema,
+        task_contract, max_rows):
+    """Validate supplied original FIT bytes and project two signed targets; no IO."""
+    task = _sealed(task_contract, 'RELATIVE_PATH_TASK_HASH')
+    expected = relative_path_fit_contract(source_certificate=source_certificate,
+        source_certificate_ref=task['source_certificate'], source_schema=source_schema,
+        source_schema_ref=task['source_schema'], fit_cutoff_ns=task['fit_cutoff_ns'],
+        expected_known_rows=task['expected_known_rows'])
+    _need(task == expected, 'RELATIVE_PATH_TASK_BINDING')
+    issue, rows = source_arrays['issue_ns'], source_arrays['source_rows']
+    _need(isinstance(issue, np.ndarray) and issue.dtype == np.int64 and issue.ndim == 1
+          and type(max_rows) is int and 0 < len(issue) <= max_rows, 'RELATIVE_PATH_ROW_BOUND')
+    n = len(issue); h = 2
+    _need(n == task['rows'] and rows.dtype == np.int64 and rows.shape == (n,)
+          and np.all(np.diff(issue) > 0) and np.all(issue % _RELATIVE_PATH_TICK_NS == 0)
+          and np.all(issue >= task['lower_ns']) and np.all(issue < task['fit_cutoff_ns'])
+          and np.all(issue <= np.iinfo(np.int64).max - _RELATIVE_PATH_H1_NS)
+          and np.all(np.diff(rows) > 0) and np.all(rows >= 0)
+          and _relative_path_array_sha(issue) == task['issue_ns_sha256']
+          and _relative_path_array_sha(rows) == task['source_rows_sha256'], 'RELATIVE_PATH_AXES')
+    _relative_path_bound_arrays(source_arrays, source_certificate['array_headers'], RELATIVE_PATH_SOURCE_KEYS)
+    for key in ('path_observed', 'path_mature', 'scale_known'):
+        _need(source_arrays[key].dtype == np.bool_ and source_arrays[key].shape == (n, 5), 'RELATIVE_PATH_PATH_MASK')
+    endpoint = source_arrays['endpoint_ns']
+    _need(endpoint.dtype == np.int64 and endpoint.shape == (n, 5)
+          and np.array_equal(endpoint[:, h], issue + _RELATIVE_PATH_H1_NS), 'RELATIVE_PATH_ENDPOINT_CLOCK')
+    regression, mask, available = (source_arrays[k] for k in ('regression', 'regression_mask', 'regression_available_ns'))
+    _need(regression.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+          and regression.shape == mask.shape == available.shape == (n, 35), 'RELATIVE_PATH_GENERIC_AXES')
+    indices = [c['column'] for c in task['source_coordinates']]
+    direct = []
+    for coordinate in task['source_coordinates']:
+        field = source_arrays[coordinate['field']]
+        _need(field.dtype == np.float64 and field.shape == (n, 5, 2), 'RELATIVE_PATH_DIRECT_AXES')
+        direct.append(field[:, h, coordinate['index'][1]])
+    direct = np.column_stack(direct)
+    base = source_arrays['path_observed'][:, h] & source_arrays['scale_known'][:, h]
+    six_mask = base[:, None] & np.isfinite(direct)
+    _need(np.all(six_mask == six_mask[:, :1]) and np.array_equal(mask[:, indices], six_mask),
+          'RELATIVE_PATH_SIX_MASK_IDENTITY')
+    known = six_mask[:, 0]
+    _need(int(known.sum()) == task['expected_known_rows']
+          and np.all(~source_arrays['path_observed'][:, h] | source_arrays['path_mature'][:, h])
+          and np.all(endpoint[known, h] < task['fit_cutoff_ns']), 'RELATIVE_PATH_MATURE_KNOWN_COHORT')
+    _need(np.array_equal(regression[:, indices], np.where(six_mask, direct, np.nan), equal_nan=True)
+          and np.array_equal(available[:, indices], np.where(six_mask, endpoint[:, h, None], -1)),
+          'RELATIVE_PATH_GENERIC_VALUE_AVAILABILITY')
+    _need(np.all(direct[known][:, [1, 4]] >= 0)
+          and np.all(direct[known][:, [2, 5]] >= direct[known][:, [1, 4]]), 'RELATIVE_PATH_RAW_MAE_DOMAIN')
+    values = np.full((n, 2), np.nan, np.float64)
+    values[known] = direct[known][:, [0, 2]] - direct[known][:, [3, 5]]
+    _need(np.isfinite(values[known]).all(), 'RELATIVE_PATH_FINITE_CONTRAST')
+    target_mask = np.repeat(known[:, None], 2, axis=1)
+    targets = {'issue_ns': issue.copy(), 'source_rows': rows.copy(), 'contrast_atr': values,
+        'contrast_mask': target_mask, 'contrast_available_ns': np.where(target_mask, endpoint[:, h, None], -1)}
+    active = np.flatnonzero(known).astype(np.int64)
+    cert = {'schema_version': RELATIVE_PATH_SCHEMA + '_target_certificate',
+        'task_contract_sha256': task['contract_sha256'], 'target_names': list(RELATIVE_PATH_TARGET_NAMES),
+        'target_unit': task['target_unit'], 'fold_id': 'F1', 'population_role': 'FIT',
+        'rows': n, 'known_rows': len(active), 'unknown_rows': n - len(active), 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'source_certificate': task['source_certificate'], 'source_arrays': task['source_arrays'],
+        'source_schema': task['source_schema'], 'original_target_contract_sha256': task['original_target_contract_sha256'],
+        'issue_ns_sha256': task['issue_ns_sha256'], 'source_rows_sha256': task['source_rows_sha256'],
+        'common_known_mask_sha256': _relative_path_array_sha(known), 'active_FIT_rows_sha256': _relative_path_array_sha(active),
+        'active_FIT_issue_ns_sha256': _relative_path_array_sha(issue[known]),
+        'active_FIT_source_rows_sha256': _relative_path_array_sha(rows[known]), 'array_headers': _relative_path_headers(targets),
+        'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0, 'input_normalization_refit': False}
+    return targets, {**cert, 'contract_sha256': _sha(cert)}
+
+
+def fit_relative_path_statistics(*, targets, target_certificate, task_contract):
+    """One supplied FIT population, own F64 uncentered RMS; no marginal shortcut."""
+    task = _sealed(task_contract, 'RELATIVE_PATH_TASK_HASH')
+    cert = _sealed(target_certificate, 'RELATIVE_PATH_TARGET_CERTIFICATE_HASH')
+    _need(cert['schema_version'] == RELATIVE_PATH_SCHEMA + '_target_certificate'
+          and task['schema_version'] == RELATIVE_PATH_SCHEMA + '_task_contract'
+          and cert['task_contract_sha256'] == task['contract_sha256']
+          and cert['fold_id'] == task['fold_id'] == 'F1' and cert['population_role'] == task['population_role'] == 'FIT'
+          and cert['fit_cutoff_ns'] == task['fit_cutoff_ns'] and cert['rows'] == task['rows']
+          and cert['target_names'] == task['target_names'] == list(RELATIVE_PATH_TARGET_NAMES)
+          and all(cert[key] == task[key] for key in ('target_unit', 'source_certificate', 'source_arrays',
+              'source_schema', 'original_target_contract_sha256', 'issue_ns_sha256', 'source_rows_sha256')),
+          'RELATIVE_PATH_STATISTICS_BINDING')
+    _need(set(targets) == set(RELATIVE_PATH_TARGET_KEYS), 'RELATIVE_PATH_TARGET_KEYS')
+    _relative_path_bound_arrays(targets, cert['array_headers'], RELATIVE_PATH_TARGET_KEYS)
+    n = task['rows']; issue, rows = targets['issue_ns'], targets['source_rows']
+    values, mask, available = (targets[k] for k in ('contrast_atr', 'contrast_mask', 'contrast_available_ns'))
+    _need(values.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+          and values.shape == mask.shape == available.shape == (n, 2)
+          and issue.dtype == rows.dtype == np.int64 and issue.shape == rows.shape == (n,)
+          and np.all(mask == mask[:, :1]) and np.isfinite(values[mask]).all() and np.isnan(values[~mask]).all()
+          and np.array_equal(available, np.where(mask, issue[:, None] + _RELATIVE_PATH_H1_NS, -1))
+          and np.all(available[mask] < task['fit_cutoff_ns']), 'RELATIVE_PATH_STATISTICS_AXES')
+    known = mask[:, 0]; active = np.flatnonzero(known).astype(np.int64)
+    _need(len(active) == cert['known_rows'] == task['expected_known_rows']
+          and n - len(active) == cert['unknown_rows']
+          and _relative_path_array_sha(issue) == task['issue_ns_sha256']
+          and _relative_path_array_sha(rows) == task['source_rows_sha256']
+          and _relative_path_array_sha(known) == cert['common_known_mask_sha256']
+          and _relative_path_array_sha(active) == cert['active_FIT_rows_sha256']
+          and _relative_path_array_sha(issue[known]) == cert['active_FIT_issue_ns_sha256']
+          and _relative_path_array_sha(rows[known]) == cert['active_FIT_source_rows_sha256'], 'RELATIVE_PATH_STATISTICS_SUPPORT')
+    statistics = []
+    for j, name in enumerate(RELATIVE_PATH_TARGET_NAMES):
+        observed = values[mask[:, j], j]
+        with np.errstate(over='ignore', invalid='ignore'):
+            mean = float(np.mean(observed, dtype=np.float64))
+            rms = float(np.sqrt(np.mean(np.square(observed), dtype=np.float64)))
+        _need(math.isfinite(mean) and math.isfinite(rms) and rms > 0, 'RELATIVE_PATH_FINITE_POSITIVE_RMS')
+        statistics.append({'name': name, 'FIT_mean': mean, 'FIT_RMS': rms,
+            'FIT_known': len(observed), 'FIT_unknown': n - len(observed),
+            'negative': int((observed < 0).sum()), 'zero': int((observed == 0).sum()), 'positive': int((observed > 0).sum())})
+    value = {'schema_version': RELATIVE_PATH_SCHEMA + '_statistics', 'task_contract_sha256': task['contract_sha256'],
+        'target_certificate_sha256': cert['contract_sha256'], 'target_statistics': statistics,
+        'fold_id': 'F1', 'population_role': 'FIT', 'fit_cutoff_ns': task['fit_cutoff_ns'], 'rows': n,
+        'source_certificate': task['source_certificate'], 'source_arrays': task['source_arrays'],
+        'source_schema': task['source_schema'], 'original_target_contract_sha256': task['original_target_contract_sha256'],
+        'issue_ns_sha256': task['issue_ns_sha256'], 'source_rows_sha256': task['source_rows_sha256'],
+        'target_array_headers': copy.deepcopy(cert['array_headers']),
+        'common_known_mask_sha256': cert['common_known_mask_sha256'],
+        'active_FIT_rows_sha256': cert['active_FIT_rows_sha256'], 'FIT_population_count': 1,
+        'estimator': 'F64 mean(D), RMS=sqrt(F64 mean(D_squared)); no centering',
+        'epsilon_used': False, 'clipping_used': False, 'input_normalization_refit': False,
+        'SCORE_statistics': False, 'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0,
+        'scientific_fit_admitted': False}
+    return {**value, 'contract_sha256': _sha(value)}
