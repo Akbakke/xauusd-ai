@@ -1251,3 +1251,336 @@ def test_npz_producers_reject_corrupt_serialization_before_final_path_exists(mon
     with pytest.raises(ValueError):
         publish()
     assert not final.exists()
+
+
+# Own two-mean INITIAL: synthetic packets only, no genuine payload/model/CUDA.
+def relative_initial_targets():
+    known = np.array([False, True, True, False, True, True, True])
+    issues = np.arange(7, dtype=np.int64) * 300_000_000_000
+    values = np.array([[np.nan, np.nan], [-2., .2], [3., -.7], [np.nan, np.nan], [1., 1.1], [0., -.4], [-1., .8]], np.float64)
+    return {'issue_ns': issues, 'source_rows': np.arange(7, dtype=np.int64) + 100,
+        'contrast_atr': values, 'contrast_mask': np.repeat(known[:, None], 2, axis=1),
+        'contrast_available_ns': np.where(known[:, None], np.repeat((issues + 1)[:, None], 2, axis=1), -1).astype(np.int64)}
+
+
+def relative_initial_certificate(target):
+    active = np.flatnonzero(target['contrast_mask'][:, 0]).astype(np.int64)
+    return {'rows': len(target['issue_ns']), 'known_rows': len(active), 'unknown_rows': len(target['issue_ns']) - len(active),
+        'fit_cutoff_ns': 10**16, 'common_known_mask_sha256': x.base.digest(target['contrast_mask'][:, 0]),
+        'active_FIT_rows_sha256': x.base.digest(active), 'active_FIT_issue_ns_sha256': x.base.digest(target['issue_ns'][active]),
+        'active_FIT_source_rows_sha256': x.base.digest(target['source_rows'][active]),
+        'array_headers': {k: {'shape': list(v.shape), 'dtype': v.dtype.str, 'sha256': x.base.digest(v)} for k, v in target.items()}}
+
+
+def test_relative_prepare_uses_own_common_positions_and_full_native_fit_context(monkeypatch, tmp_path):
+    target = relative_initial_targets(); cert = relative_initial_certificate(target); stats = {'own_statistics': True}
+    path = tmp_path / 'OWN.npz'; np.savez_compressed(path, **target)
+    inputs = {'fold_manifest': ref('/fold.json'), 'relative_fit_arrays': x.base.ref(path),
+        'relative_fit_certificate': ref('/cert.json'), 'relative_fit_statistics': ref('/stats.json')}
+    binding = {'unchanged_input_identity': True}
+    ctx = {'rows': 7, 'truth': {'issue_ns': target['issue_ns']}, 'source_rows': target['source_rows'],
+        'normalization': {}, 'input_binding': binding, 'provider': SimpleNamespace(input_binding=lambda _: binding)}
+    calls = []
+    monkeypatch.setattr(x.data, 'load_context', lambda value, **kw: calls.append((value, kw)) or ctx)
+    monkeypatch.setattr(x.base, 'read', lambda value: cert if value == inputs['relative_fit_certificate'] else stats)
+    for name in ('prepare', 'planning_inputs'):
+        monkeypatch.setattr(x, name, lambda *a: pytest.fail('old SIDE population used'))
+    actual = x._relative_prepare({'inputs': inputs})
+    assert calls == [(inputs['fold_manifest'], {'population': 'fit'})]
+    assert actual[0] is ctx and actual[2] is cert and actual[3] is stats
+    assert actual[-1].tolist() == [1, 2, 4, 5, 6]
+    ctx['source_rows'] = ctx['source_rows'] + 1
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_ACTUAL_INPUT_JOIN'):
+        x._relative_prepare({'inputs': inputs})
+
+
+@pytest.mark.parametrize('mutation', ['mask', 'unknown', 'maturity', 'dtype'])
+def test_relative_prepare_rejects_mask_unknown_maturity_and_dtype(monkeypatch, mutation):
+    target = relative_initial_targets(); cert = relative_initial_certificate(target)
+    ctx = {'rows': 7, 'truth': {'issue_ns': target['issue_ns']}, 'source_rows': target['source_rows'],
+        'normalization': {}, 'input_binding': {}, 'provider': SimpleNamespace(input_binding=lambda _: {})}
+    if mutation == 'mask': target['contrast_mask'][1, 1] = False
+    elif mutation == 'unknown': target['contrast_atr'][0, 0] = 0
+    elif mutation == 'maturity': target['contrast_available_ns'][1] = cert['fit_cutoff_ns']
+    else: target['contrast_atr'] = target['contrast_atr'].astype(np.float32)
+    monkeypatch.setattr(x.data, 'load_context', lambda *a, **kw: ctx)
+    monkeypatch.setattr(x, 'decode_npz', lambda *a: target)
+    monkeypatch.setattr(x.base, 'read', lambda _: cert)
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_(OWN_KNOWN_SAMPLER|TARGET_DTYPE_UNKNOWN_MATURITY)'):
+        x._relative_prepare({'inputs': {k: ref('/' + k + '.json') for k in
+            ('fold_manifest', 'relative_fit_arrays', 'relative_fit_certificate', 'relative_fit_statistics')}})
+
+
+def relative_initial_fixture(monkeypatch, tmp_path):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    target = relative_initial_targets(); cert = relative_initial_certificate(target)
+    spec = {'contract_sha256': 'c' * 64, 'target_names': ['D_MFE', 'D_upperMAE'],
+        'initial_mean_atr_float32': np.asarray([-.03283978064390064, .008459943614538473], dtype=np.float32).astype(float).tolist(),
+        'fit_rms_atr_float64': [.9111291711954399, .37739169465347644]}
+    class Tiny(torch.nn.Module):
+        def __init__(self):
+            super().__init__(); self.backbone = torch.nn.Sequential(torch.nn.Linear(2, 3), torch.nn.Dropout(.2))
+            self.readout = torch.nn.Linear(3, 2); self.register_buffer('nonpersistent', torch.arange(2.), persistent=False)
+            with torch.no_grad():
+                self.readout.weight.zero_(); self.readout.bias.copy_(torch.tensor(spec['initial_mean_atr_float32']))
+            self.research_objective = spec
+        def trainable_named_parameters(self): return tuple(self.named_parameters())
+        def forward(self, seq_x):
+            z = self.readout(self.backbone(seq_x))
+            return {'relative_path_mean_atr': z, 'relative_path_prediction_valid': torch.ones_like(z, dtype=torch.bool)}
+    model = Tiny(); model.backbone[1].eval(); ctx = {'rows': 7}; active = np.flatnonzero(target['contrast_mask'][:, 0])
+    monkeypatch.setattr(x, '_relative_qualification_model', lambda _: (model, ctx, target, cert, {}, active, {}, 0.))
+    monkeypatch.setattr(x, 'cuda_state', x.cpu_state)
+    monkeypatch.setattr(x.data, 'packet', lambda ctx, take: {'features': {'seq_x': torch.ones(len(take), 2)}})
+    monkeypatch.setattr(torch.cuda, 'get_rng_state_all', lambda: [])
+    monkeypatch.setattr(torch.cuda, 'device_count', lambda: 0)
+    limits = {'model_constructions': 1, 'NN_forwards': 4, 'provider_packet_gathers': 4, 'forward_rows': 7,
+        'optimizer_constructions': 0, 'optimizer_updates': 0, 'backward_calls': 0, 'normalization_fits': 0,
+        'target_statistics_fits': 0, 'raw_feature_materializations': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
+        'checkpoint_writes': 1, 'checkpoint_readbacks': 1, 'checkpoint_loads': 0, 'model_restores': 1}
+    plan = {'role': 'initial', 'model_function': x.RELATIVE_MODEL_FUNCTION, 'limits': limits,
+        'metadata': {'forward_batch_rows': [1, 2]}, 'inputs': {k: ref(tmp_path / (k + '.json')) for k in
+            ('normalization', 'task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')}}
+    return plan, model, target, cert
+
+
+def test_relative_initial_actual_means_global_f64_scores_own_capsule_and_nonmutation(monkeypatch, tmp_path):
+    p, model, target, cert = relative_initial_fixture(monkeypatch, tmp_path)
+    def forbidden(*a, **kw): pytest.fail('INITIAL optimizer or backward')
+    monkeypatch.setattr(torch.optim.Optimizer, '__init__', forbidden); monkeypatch.setattr(torch.Tensor, 'backward', forbidden)
+    result = x.relative_qualification_initial(p, ref('/own_plan.json'), tmp_path)
+    assert result['counts'] == p['limits'] and result['whole_state_before'] == result['whole_state_after']
+    with np.load(tmp_path / 'INITIAL_MEANS.npz') as z:
+        expected = np.broadcast_to(np.asarray(model.research_objective['initial_mean_atr_float32'], np.float32), (7, 2))
+        assert np.array_equal(z['relative_path_mean_atr'], expected) and z['relative_path_prediction_valid'].all()
+        assert np.array_equal(z['source_rows'], target['source_rows'])
+    score = x.base.read(result['initial_score']); metrics = score['metrics']; known = target['contrast_mask'][:, 0]
+    squared = (expected[known].astype(np.float64) - target['contrast_atr'][known])**2
+    np.testing.assert_allclose(metrics['raw_ATR_MSE_per_target'], squared.mean(axis=0), rtol=1e-15)
+    normalized = squared / np.asarray(model.research_objective['fit_rms_atr_float64'])**2
+    np.testing.assert_allclose(metrics['normalized_MSE_per_target'], normalized.mean(axis=0), rtol=1e-15)
+    assert metrics['equal_mean_normalized_MSE'] == pytest.approx(normalized.mean())
+    assert metrics['known_counts'] == [5, 5] and [v['rows'] for v in score['batches']] == [2, 2, 2, 1]
+    assert score['unknown_rows'] == 2
+    cp = torch.load(tmp_path / 'INITIAL.pt', weights_only=True)
+    factory = x.base.read(result['factory_reference'])
+    assert cp['model_function'] == factory['model_function'] == x.RELATIVE_MODEL_FUNCTION
+    for key in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof'):
+        assert cp[key] == factory[key] == p['inputs'][key]
+    assert cp['common_known_mask_sha256'] == cert['common_known_mask_sha256']
+    assert cp['optimizer_state'] is None and cp['scheduler_state'] is None and cp['optimizer_updates'] == 0
+    assert not {'fit_prior', 'conditional_side_logits'} & set(cp)
+    assert all(v.grad is None for v in model.parameters()) and not torch.cuda.is_initialized()
+
+
+@pytest.mark.parametrize('mutation', ['persistent', 'nonpersistent', 'rng', 'wrong_mean'])
+def test_relative_initial_rejects_mutation_or_changed_means_before_publication(monkeypatch, tmp_path, mutation):
+    p, model, _, _ = relative_initial_fixture(monkeypatch, tmp_path); original = model.forward
+    def forward(**features):
+        output = original(**features)
+        if mutation == 'persistent': model.readout.weight.add_(.1)
+        elif mutation == 'nonpersistent': model.nonpersistent.add_(1)
+        elif mutation == 'rng': torch.rand(1)
+        else: output['relative_path_mean_atr'] = output['relative_path_mean_atr'] + .1
+        return output
+    monkeypatch.setattr(model, 'forward', forward)
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_(READOUT_NONMUTATION|FULL_AXIS_MEANS)'):
+        x.relative_qualification_initial(p, ref('/own_plan.json'), tmp_path)
+    assert not (tmp_path / 'INITIAL_MEANS.npz').exists() and not (tmp_path / 'INITIAL.pt').exists()
+
+
+@pytest.mark.parametrize('role', ['warm', 'cold'])
+def test_relative_builder_rejects_unqualified_noninitial_roles_before_runtime(monkeypatch, role):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: pytest.fail('runtime for unsupported role'))
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_ONLY_COORDINATES'):
+        x.build_relative_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + '_20261203_003',
+            role=role, source_owners={}, runtime={})
+
+
+def test_relative_plan_full_axis_geometry_and_no_old_side_inputs(monkeypatch):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    inputs = {key: ref('/' + key + '.npz') for key in x.RELATIVE_QUALIFICATION_PAYLOADS}
+    args = {'inputs': inputs, 'parents': {}, 'architecture': {}, 'seed': 7}
+    facts = {'FIT_rows': 70579, 'known_rows': 67901, 'unknown_rows': 2678, 'forward_batch_rows': [1, 96], 'reference_seed': 7}
+    monkeypatch.setattr(x, 'relative_qualification_inputs', lambda: args)
+    monkeypatch.setattr(x, 'relative_qualification_metadata', lambda *a: facts)
+    monkeypatch.setattr(x, 'payload_stat', lambda _: {'synthetic': True})
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'commit')
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None)
+    for name in ('planning_inputs', 'metadata', '_closed_qualification_parent'):
+        monkeypatch.setattr(x, name, lambda *a, **kw: pytest.fail('SIDE ancestry used'))
+    p = x.build_relative_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_003', role='initial',
+        source_owners={}, runtime={'source_commit': 'commit'})
+    assert p['kind'] == 'cuda_qualification' and p['model_function'] == x.RELATIVE_MODEL_FUNCTION
+    assert p['limits']['NN_forwards'] == 736 and p['limits']['forward_rows'] == 70579
+    assert all(p['limits'][key] == 0 for key in ('optimizer_updates', 'target_statistics_fits', 'backward_calls'))
+    assert p['payload_stat'].keys() == set(x.RELATIVE_QUALIFICATION_PAYLOADS)
+    assert not p['training_authorized'] and p['execution'] == x.qualification_execution('initial')
+
+
+def test_relative_dispatch_preflight_success_and_forbidden_backward_use_existing_lifecycle(monkeypatch, tmp_path):
+    p, b, order = fake_qualification_run(monkeypatch, tmp_path, 'initial', True)
+    p['model_function'] = x.RELATIVE_MODEL_FUNCTION
+    monkeypatch.setattr(x, 'relative_qualification_initial', lambda *a: pytest.fail('preflight numerical work'))
+    assert x.run_qualification(Path(b['path']), b['sha256'], role='initial', preflight=True)['status'].startswith('PREFLIGHT_QUALIFICATION_PASS')
+    assert not Path(p['output_root']).exists() and order == ['guard']
+    p, b, order = fake_qualification_run(monkeypatch, tmp_path / 'actual', 'initial')
+    Path(p['output_root']).parent.mkdir(); p['model_function'] = x.RELATIVE_MODEL_FUNCTION
+    monkeypatch.setattr(x, 'qualification_initial', lambda *a: pytest.fail('SIDE initial used'))
+    monkeypatch.setattr(x, 'relative_qualification_initial', lambda *a: order.append('relative') or {'complete': True})
+    assert x.run_qualification(Path(b['path']), b['sha256'], role='initial')['status'] == 'COMPLETE' and order == ['guard', 'relative']
+    p, b, order = fake_qualification_run(monkeypatch, tmp_path / 'failed', 'initial')
+    Path(p['output_root']).parent.mkdir(); p['model_function'] = x.RELATIVE_MODEL_FUNCTION
+    def wrong(*a): torch.tensor(1., requires_grad=True).backward()
+    monkeypatch.setattr(x, 'relative_qualification_initial', wrong)
+    with pytest.raises(RuntimeError, match='INITIAL_OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
+        x.run_qualification(Path(b['path']), b['sha256'], role='initial')
+    assert json.loads((Path(p['output_root']) / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
+
+
+def test_relative_guard_allows_three_inputs_and_only_own_mean_initial_outputs(monkeypatch, tmp_path):
+    captured = []
+    monkeypatch.setattr(x.ancestry, 'payload_guard', lambda plan: captured.append(plan) or {'denied_attempts': 0})
+    inputs = {key: ref(tmp_path / (key + '.npz')) for key in x.RELATIVE_QUALIFICATION_PAYLOADS}
+    p = {'role': 'initial', 'model_function': x.RELATIVE_MODEL_FUNCTION, 'inputs': inputs, 'output_root': str(tmp_path / 'OWN')}
+    state = x.relative_qualification_payload_guard(p); declared = captured[0]
+    allowed = {declared['inputs'][v['input_key']]['path'] for v in declared['payloads'].values()}
+    assert allowed == {v['path'] for v in inputs.values()} | {str(tmp_path / 'OWN' / name) for name in ('INITIAL_MEANS.npz', 'INITIAL.pt')}
+    assert state['model_payloads_authorized'] and not state['unbound_model_payloads_authorized']
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_relative_initial_reuses_exact_gate_and_keeps_all_training_flags_closed(monkeypatch, admitted):
+    p, b, policy = gate(monkeypatch, admitted); p.update(role='initial', model_function=x.RELATIVE_MODEL_FUNCTION)
+    x.validate_qualification_gate(policy, p, b, admitted=admitted)
+    for flag in x.base.CLOSED_FLAGS:
+        bad = copy.deepcopy(policy); bad[flag] = True
+        with pytest.raises(ValueError, match='QUALIFICATION_EXACT_GLOBAL_FLAGS'):
+            x.validate_qualification_gate(bad, p, b, admitted=admitted)
+
+
+def relative_initial_metadata_fixture(monkeypatch, tmp_path):
+    from gx1.models.native_m5_price_path_research_v1 import SOURCE_RECIPES
+    inputs = {k: ref('/synthetic/' + k + ('.npz' if k in x.RELATIVE_QUALIFICATION_PAYLOADS else '.json')) for k in
+        ('fold_manifest', 'normalization', 'input_binding', 'source_snapshot', 'state_fit_certificate',
+         'task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof', *x.RELATIVE_QUALIFICATION_PAYLOADS)}
+    inputs['procedure'] = {k: SOURCE_RECIPES['native'][k] for k in ('path', 'sha256')}
+    axes = {'issue_ns_sha256': 'i' * 64, 'source_rows_sha256': 'r' * 64}
+    shared = {'rows': 70579, 'fit_cutoff_ns': 1640995200000000000, **axes,
+        **{k: ref('/synthetic/original_' + k + '.json') for k in ('source_arrays', 'source_certificate', 'source_schema')}}
+    task = dict(shared); cert = {**shared, 'known_rows': 67901, 'unknown_rows': 2678, 'common_known_mask_sha256': 'm' * 64}
+    stats = {**shared, 'common_known_mask_sha256': cert['common_known_mask_sha256']}
+    norm = {'contract_sha256': 'n' * 64}; binding = {'contract_sha256': 'b' * 64}
+    fit = {'rows': 70579, 'arrays': inputs['state_fit_arrays'], 'certificate': inputs['state_fit_certificate'],
+        'upper_ns': shared['fit_cutoff_ns'], 'geometry': {'batch_rows': 96}, **axes}
+    fold = {'fold_id': 'F1', 'source_snapshot': inputs['source_snapshot'], 'normalization': inputs['normalization'],
+        'input_binding_ref': inputs['input_binding'], 'input_binding': binding, 'fit': fit}
+    documents = {k: {} for k, v in inputs.items() if v['path'].endswith('.json')}
+    documents.update(task_contract=task, relative_fit_certificate=cert, relative_fit_statistics=stats,
+        normalization=norm, input_binding=binding, source_snapshot={'archive': inputs['feature_archive']},
+        fold_manifest=fold, procedure={'architecture': {'original': True}, 'recipe': {'seed': 7, 'train_batch_rows': 96}})
+    parents, policy = {}, {}
+    for name in ('features', 'relative_data'):
+        parents[name] = {k: name + '_' + k for k in x.ancestry.PARENT_KEYS}
+        inputs.update({v: ref('/synthetic/' + v + '.json') for v in parents[name].values()})
+        documents.update({v: {} for v in parents[name].values()})
+        source = {k: ref('/synthetic/' + name + '_SOURCE_' + k + '.json') for k in ('receipt', 'manifest')}
+        inputs.update({name + '_SOURCE_' + k: v for k, v in source.items()})
+        documents[parents[name]['plan']] = {'stage': name}
+        documents[name + '_SOURCE_receipt'] = {'label': 'SOURCE', 'plan': inputs[parents[name]['plan']],
+            'manifest_sha256': source['manifest']['sha256'], 'separate_mac_disk': True,
+            'F_FULLFSYNC': True, 'independent_member_readback': True, 'members_verified': 0}
+        policy[name] = {'SOURCE_backup_verified': True, 'SOURCE_backup': source}
+    proof = {'plan': inputs[parents['relative_data']['plan']], 'arrays': inputs['relative_fit_arrays'],
+        'task_contract': inputs['task_contract'], 'target_certificate': inputs['relative_fit_certificate'], 'statistics': inputs['relative_fit_statistics'],
+        'full_FIT_rows': 70579, 'known_rows': 67901, 'unknown_rows': 2678, 'fit_cutoff_ns': shared['fit_cutoff_ns'],
+        'common_known_mask_sha256': cert['common_known_mask_sha256'], 'original_inputs_unchanged': True,
+        'input_normalization_refit': False, **axes, **{k: shared[k] for k in ('source_arrays', 'source_certificate', 'source_schema')}}
+    documents['relative_full_axis_proof'] = proof
+    for name, keys in parents.items():
+        files = list(inputs.values())
+        documents[keys['FINAL_manifest']] = {'files': files}
+        documents[name + '_SOURCE_manifest'] = {'plan': inputs[keys['plan']], 'files': files}
+        documents[name + '_SOURCE_receipt']['members_verified'] = len(files)
+    policy_path = tmp_path / 'own_policy.json'; policy_path.write_text(json.dumps(policy)); monkeypatch.setattr(x.base, 'POLICY', policy_path)
+    lookup = {inputs[k]['path']: value for k, value in documents.items()}
+    monkeypatch.setattr(x.base, 'read', lambda v: lookup[v['path']])
+    monkeypatch.setattr(x.data, 'metadata', lambda _: {'manifest_value': fold, 'normalization': norm})
+    calls = []
+    monkeypatch.setattr(x.ancestry, 'validate_parents', lambda *a: calls.append(('parents', a)))
+    monkeypatch.setattr(x, 'model_owner', lambda: SimpleNamespace(relative_path_model_contract=lambda **kw: calls.append(('contract', kw)) or {'own': True}))
+    return inputs, parents, documents, fold, policy, calls
+
+
+def test_relative_initial_metadata_binds_own_task_and_authenticated_data_parent(monkeypatch, tmp_path):
+    inputs, parents, docs, fold, policy, calls = relative_initial_metadata_fixture(monkeypatch, tmp_path)
+    with x.metadata_only(): facts = x.relative_qualification_metadata(inputs, parents, {'original': True})
+    assert facts['FIT_rows'] == 70579 and facts['known_rows'] == 67901 and facts['unknown_rows'] == 2678
+    assert [name for name, _ in calls] == ['parents', 'contract']
+    assert calls[-1][1]['target_certificate'] is docs['relative_fit_certificate']
+    assert calls[-1][1]['fit_statistics'] is docs['relative_fit_statistics']
+    inputs['fit_prior'] = ref('/forbidden_old_prior.json')
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_INPUT_ROLES'):
+        x.relative_qualification_metadata(inputs, parents, {'original': True})
+
+
+@pytest.mark.parametrize('mutation', ['fold_axis', 'known_rows', 'output', 'source_proof'])
+def test_relative_initial_metadata_rejects_axis_output_and_physical_source_mismatch(monkeypatch, tmp_path, mutation):
+    inputs, parents, docs, fold, policy, _ = relative_initial_metadata_fixture(monkeypatch, tmp_path)
+    if mutation == 'fold_axis': fold['fit']['issue_ns_sha256'] = 'changed'
+    elif mutation == 'known_rows': docs['relative_full_axis_proof']['known_rows'] = 12927
+    elif mutation == 'output': docs['relative_full_axis_proof']['arrays'] = ref('/other_targets.npz')
+    else:
+        docs['relative_data_SOURCE_receipt']['independent_member_readback'] = False
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_FULL_AXIS_IDENTITY|ORIGINAL_SOURCE_PHYSICAL_PROOF'):
+        x.relative_qualification_metadata(inputs, parents, {'original': True})
+
+
+def test_relative_inspect_dispatch_happens_before_old_side_requirements(monkeypatch):
+    p = {'model_function': x.RELATIVE_MODEL_FUNCTION}; calls = []
+    monkeypatch.setattr(x.base, 'REPO', Path.cwd()); monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current')
+    monkeypatch.setattr(x.base, 'read', lambda _: p)
+    monkeypatch.setattr(x, 'inspect_relative_qualification', lambda *a, **kw: calls.append((a, kw)) or 'relative_bound')
+    assert x.inspect_qualification(Path('/own_plan.json'), 'a' * 64, admitted=False) == 'relative_bound'
+    assert calls == [((Path('/own_plan.json'), 'a' * 64), {'admitted': False})]
+
+
+def test_relative_resolver_uses_completed_features_and_exact_qualified_data_outputs(monkeypatch, tmp_path):
+    inputs, parents, docs, fold, policy, _ = relative_initial_metadata_fixture(monkeypatch, tmp_path)
+    outputs = {external: inputs[internal] for external, internal in (
+        ('FIT_contrast_arrays', 'relative_fit_arrays'), ('task_contract', 'task_contract'),
+        ('FIT_target_certificate', 'relative_fit_certificate'), ('FIT_statistics', 'relative_fit_statistics'),
+        ('full_axis_proof', 'relative_full_axis_proof'))}
+    for name, keys in parents.items():
+        docs[keys['terminal']] = {key: inputs[keys[key]] for key in ('plan', 'claim', 'result')}
+        policy[name].update({key: inputs[keys[key]] for key in ('plan', 'claim', 'result', 'terminal')})
+        policy[name]['FINAL_backup'] = {key: inputs[keys['FINAL_' + key]] for key in ('receipt', 'manifest')}
+    docs[parents['relative_data']['plan']]['kind'] = 'relative_path_fit_data'
+    docs[parents['relative_data']['result']] = outputs
+    docs[parents['features']['result']] = {'identity': {'inputs': {'old_fold_manifest': inputs['fold_manifest']}}}
+    policy['current_work'] = {x.WORK_KEY: {'native_paired_contrast_candidate': {'qualified_data_outputs': outputs, 'target_stats_qualified': True}},
+        'twelve_point_research': {'jobs': {'STUDY_F1_TCN_FEATURES_001': {'terminal': inputs[parents['features']['terminal']]}}}}
+    Path(x.base.POLICY).write_text(json.dumps(policy))
+    lookup = {inputs[k]['path']: value for k, value in docs.items()}; monkeypatch.setattr(x.base, 'read', lambda v: lookup[v['path']])
+    monkeypatch.setattr(x, 'planning_inputs', lambda: pytest.fail('SIDE resolver'))
+    args = x.relative_qualification_inputs()
+    assert args['inputs'] == inputs and args['parents'] == parents and args['seed'] == 7
+    docs[parents['relative_data']['result']] = {**outputs, 'FIT_statistics': ref('/other_statistics.json')}
+    lookup[inputs[parents['relative_data']['result']]['path']] = docs[parents['relative_data']['result']]
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_DATA_OUTPUTS'):
+        x.relative_qualification_inputs()
+
+
+@pytest.mark.parametrize('mutation', ['float64', 'shape', 'invalid', 'nonfinite'])
+def test_relative_forward_requires_actual_f32_two_mean_finite_valid_output(mutation):
+    class Tiny(torch.nn.Module):
+        def __init__(self): super().__init__(); self.weight = torch.nn.Parameter(torch.zeros(1))
+        def forward(self, **features):
+            z = torch.zeros(3, 1 if mutation == 'shape' else 2, dtype=torch.float64 if mutation == 'float64' else torch.float32)
+            if mutation == 'nonfinite': z[0, 0] = float('nan')
+            valid = torch.ones_like(z, dtype=torch.bool)
+            if mutation == 'invalid': valid[0, 0] = False
+            return {'relative_path_mean_atr': z, 'relative_path_prediction_valid': valid}
+    with pytest.raises(ValueError, match='RELATIVE_INITIAL_FP32_VALID_OUTPUT'):
+        x._relative_qualification_forward(Tiny(), {'seq_x': torch.zeros(3, 1)})

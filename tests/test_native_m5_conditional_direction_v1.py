@@ -396,3 +396,235 @@ def test_relative_path_statistics_rejects_bad_binding_unknowns_or_nonpositive_rm
         cert = seal({k: v for k, v in cert.items() if k != 'contract_sha256'})
     with pytest.raises(ValueError, match='NATIVE_CONDITIONAL_DIRECTION_RELATIVE_PATH_'):
         owner.fit_relative_path_statistics(targets=targets, target_certificate=cert, task_contract=args['task_contract'])
+
+
+# Mean-function tests use only the synthetic fixture and TinyBackbone above.
+@pytest.fixture
+def relative_mean_setup(setup):
+    args = relative_path_data_fixture()
+    targets, cert = owner.project_relative_path_fit_targets(**args)
+    stats = owner.fit_relative_path_statistics(targets=targets, target_certificate=cert,
+        task_contract=args['task_contract'])
+    value = {k: copy.deepcopy(v) for k, v in setup.items() if k not in ('fit_prior', 'task_contract')}
+    task = args['task_contract']
+    value['input_normalization']['fit_population'] = {'cutoff_ns': task['fit_cutoff_ns'],
+        'issue_rows': task['rows'], 'selected_issue_ns_sha256': task['issue_ns_sha256'],
+        'selected_source_rows_sha256': task['source_rows_sha256']}
+    return {**value, 'task_contract': task, 'target_certificate': cert, 'fit_statistics': stats}
+
+
+def build_relative_mean(relative_mean_setup):
+    torch.manual_seed(73)
+    return owner.build_relative_path_model(**relative_mean_setup)
+
+
+def test_relative_mean_metadata_only_own_identity_and_no_conditional_aliases(relative_mean_setup, monkeypatch):
+    args = {k: v for k, v in relative_mean_setup.items() if k != 'device'}
+    before = copy.deepcopy(args)
+    def forbidden(*a, **kw): raise AssertionError('NO_MODEL_OR_IO_IN_MEAN_CONTRACT')
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', forbidden)
+    monkeypatch.setattr(torch.nn.Module, '__init__', forbidden)
+    monkeypatch.setattr(owner.np, 'load', forbidden)
+    spec = owner.relative_path_model_contract(**args)
+    assert args == before
+    assert spec['schema_version'] == owner.RELATIVE_PATH_MODEL_SCHEMA
+    assert spec['model_function'] == 'native_relative_path_mean'
+    assert spec['target_names'] == ['D_MFE', 'D_upperMAE']
+    assert spec['FIT_rows'] == 5 and spec['FIT_known_rows'] == 3 and spec['FIT_unknown_rows'] == 2
+    assert spec['fit_mean_atr_float64'] == [1., -1 / 3]
+    assert spec['initial_mean_atr_float32'] == torch.tensor([1., -1 / 3]).double().tolist()
+    assert spec['fit_rms_atr_float64'] == [x['FIT_RMS'] for x in args['fit_statistics']['target_statistics']]
+    assert spec['trainable_backbone_parameter_roots'] == list(owner.REPRESENTATION_PARAMETER_ROOTS)
+    assert spec['timeframes'] == list(owner.TIMEFRAMES)
+    assert not spec['training_admitted'] and not spec['Entry_Exit_trade_authority']
+    assert not {'fit_prior_sha256', 'head_name', 'conditional_side_logits'} & set(spec)
+    spec['architecture']['dropout'] = .5
+    assert args == before
+
+
+@pytest.mark.parametrize('field', ['selected_issue_ns_sha256', 'selected_source_rows_sha256', 'cutoff_ns', 'issue_rows'])
+def test_relative_mean_full_population_mismatch_before_factory(relative_mean_setup, monkeypatch, field):
+    population = relative_mean_setup['input_normalization']['fit_population']
+    population[field] = 99 if isinstance(population[field], int) else '0' * 64
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', lambda **k: pytest.fail('constructed'))
+    with pytest.raises(ValueError, match='RELATIVE_MEAN_EXACT_FULL_FIT_NORMALIZATION_POPULATION'):
+        owner.build_relative_path_model(**relative_mean_setup)
+
+
+@pytest.mark.parametrize('bad', ['task_hash', 'task_unit', 'certificate_population', 'statistics_link',
+    'statistics_names', 'statistics_support', 'statistics_zero_rms', 'statistics_centering', 'target_dtype'])
+def test_relative_mean_metadata_rejects_wrong_own_target_or_statistics(relative_mean_setup, monkeypatch, bad):
+    key = 'task_contract' if bad.startswith('task') else ('target_certificate' if bad.startswith('certificate') else 'fit_statistics')
+    value = relative_mean_setup[key]
+    if bad == 'task_hash': value['target_unit'] = 'bps'
+    if bad == 'task_unit': value['target_unit'] = 'bps'
+    if bad == 'certificate_population': value['known_rows'] += 1
+    if bad == 'statistics_link': value['target_certificate_sha256'] = '0' * 64
+    if bad == 'statistics_names': value['target_statistics'].reverse()
+    if bad == 'statistics_support': value['target_statistics'][0]['FIT_known'] -= 1
+    if bad == 'statistics_zero_rms': value['target_statistics'][0]['FIT_RMS'] = 0.
+    if bad == 'statistics_centering': value['estimator'] = 'centered_standard_deviation'
+    if bad == 'target_dtype': value['target_array_headers']['contrast_atr']['dtype'] = '<f4'
+    if bad != 'task_hash': relative_mean_setup[key] = seal({k: v for k, v in value.items() if k != 'contract_sha256'})
+    monkeypatch.setattr(owner.native, 'build_native_bar_direction_model', lambda **k: pytest.fail('constructed'))
+    with pytest.raises(ValueError, match='RELATIVE_MEAN_'):
+        owner.build_relative_path_model(**relative_mean_setup)
+
+
+def test_relative_mean_factory_raw_packet_and_exact_encoded_initial(relative_mean_setup):
+    model = build_relative_mean(relative_mean_setup); packet = features()
+    output = model(**packet)
+    assert type(model) is owner.NativeRelativePathMeanModel
+    assert model.backbone.calls == 1
+    assert all(model.backbone.received[k] is v for k, v in packet.items())
+    assert set(output) == {'relative_path_mean_atr', 'relative_path_prediction_valid'}
+    assert output['relative_path_mean_atr'].shape == (2, 2)
+    assert output['relative_path_mean_atr'].dtype == torch.float32
+    assert torch.equal(output['relative_path_mean_atr'], model.relative_path_fit_mean_atr.expand(2, 2))
+    assert model.readout.weight.count_nonzero() == 0
+    assert output['relative_path_prediction_valid'].dtype == torch.bool
+    assert output['relative_path_prediction_valid'].all()
+    assert model.relative_path_fit_rms_atr.dtype == torch.float64
+    assert model.relative_path_fit_rms_atr.tolist() == model.research_objective['fit_rms_atr_float64']
+    assert not any('conditional_direction' in k for k in model.state_dict())
+
+
+def test_relative_mean_uses_m5_fused_hidden_only(relative_mean_setup, monkeypatch):
+    model = build_relative_mean(relative_mean_setup)
+    def representation(**packet):
+        assert packet.pop('research_representation_only') is True
+        assert packet.pop('research_timeframe_representations') is True
+        width = model.research_objective['d_model']
+        values = torch.tensor([7., 11., 13., 17., 19.])
+        return {'entry_q_timeframe_hidden': values[None, :, None].expand(2, 5, width)}
+    monkeypatch.setattr(model.backbone, 'forward', representation)
+    with torch.no_grad():
+        model.readout.weight.zero_(); model.readout.weight[:, 0] = 1.; model.readout.bias.zero_()
+    assert torch.equal(model(**features())['relative_path_mean_atr'], torch.full((2, 2), 7.))
+
+
+def test_relative_mean_mse_f64_hand_oracle_equal_target_means_and_unknown_gradient():
+    nan = float('nan')
+    prediction = torch.tensor([[16777216., -1.], [16777216., nan], [nan, nan]], requires_grad=True)
+    truth = torch.tensor([[16777216.25, -1.125], [16777216.75, nan], [nan, nan]], dtype=torch.float64)
+    mask = torch.tensor([[True, True], [True, False], [False, False]])
+    rms = torch.tensor([.9111291711954399, .37739169465347644], dtype=torch.float64)
+    result = owner.masked_relative_path_mse(prediction, truth, mask, rms)
+    raw = torch.tensor([.625, .015625], dtype=torch.float64)
+    expected = raw / rms.square()
+    assert result['known_counts'] == (2, 1)
+    assert result['loss_sums'].dtype == result['raw_squared_sums'].dtype == result['loss'].dtype == torch.float64
+    torch.testing.assert_close(result['raw_squared_sums'], raw, rtol=0, atol=0)
+    torch.testing.assert_close(result['loss_sums'], expected, rtol=1e-15, atol=0)
+    torch.testing.assert_close(result['loss'], (expected[0] / 2 + expected[1]) / 2, rtol=1e-15, atol=0)
+    result['loss'].backward()
+    expected_gradient = torch.zeros_like(prediction)
+    residual = prediction.detach().double()[mask] - truth[mask]
+    expected_gradient[mask] = (residual / rms.expand(3, 2)[mask].square()
+                              / torch.tensor([2., 1.]).expand(3, 2)[mask]).float()
+    torch.testing.assert_close(prediction.grad, expected_gradient, rtol=1e-7, atol=0)
+    assert torch.equal(prediction.grad[~mask], torch.zeros_like(prediction.grad[~mask]))
+
+
+@pytest.mark.parametrize('support', [(0, 0), (1, 0), (0, 1)])
+def test_relative_mean_zero_support_is_undefined_with_differentiable_unknown_zero(support):
+    prediction = torch.full((1, 2), float('nan'), requires_grad=True)
+    truth = torch.full((1, 2), float('nan'), dtype=torch.float64)
+    mask = torch.tensor([[bool(n) for n in support]])
+    with torch.no_grad(): prediction[mask] = 2.; truth[mask] = 1.
+    result = owner.masked_relative_path_mse(prediction, truth, mask, torch.ones(2, dtype=torch.float64))
+    assert result['loss'] is None and result['known_counts'] == support
+    result['loss_sums'].sum().backward()
+    assert torch.equal(prediction.grad[~mask], torch.zeros_like(prediction.grad[~mask]))
+    assert torch.isfinite(prediction.grad).all()
+
+
+@pytest.mark.parametrize('bad', ['rms_f32', 'rms_gradient', 'rms_zero', 'rms_nan', 'known_target_nan',
+                                'known_prediction_nan', 'mask_dtype', 'prediction_f64'])
+def test_relative_mean_loss_rejects_invalid_known_or_scale(bad):
+    prediction = torch.ones((2, 2), requires_grad=True)
+    truth = torch.zeros((2, 2), dtype=torch.float64); mask = torch.ones((2, 2), dtype=torch.bool)
+    rms = torch.ones(2, dtype=torch.float64)
+    if bad == 'rms_f32': rms = rms.float()
+    if bad == 'rms_gradient': rms.requires_grad_(True)
+    if bad == 'rms_zero': rms[0] = 0.
+    if bad == 'rms_nan': rms[0] = float('nan')
+    if bad == 'known_target_nan': truth[0, 0] = float('nan')
+    if bad == 'known_prediction_nan':
+        with torch.no_grad(): prediction[0, 0] = float('nan')
+    if bad == 'mask_dtype': mask = mask.float()
+    if bad == 'prediction_f64': prediction = prediction.double()
+    with pytest.raises(ValueError, match='RELATIVE_MEAN_LOSS_'):
+        owner.masked_relative_path_mse(prediction, truth, mask, rms)
+
+
+def test_relative_mean_optimizer_allowlist_and_encoder_gradient_after_zero_head(relative_mean_setup):
+    model = build_relative_mean(relative_mean_setup)
+    assert {n for n, _ in model.trainable_named_parameters()} == {
+        'backbone.seq_proj.weight', 'backbone.seq_proj.bias', 'backbone.entry_q_joint_in.weight',
+        'backbone.entry_q_joint_in.bias', 'readout.weight', 'readout.bias'}
+    frozen = {n: p.detach().clone() for n, p in model.named_parameters() if not p.requires_grad}
+    optimizer = torch.optim.AdamW(model.trainable_parameters(), lr=.01, weight_decay=.1)
+    for step in range(2):
+        optimizer.zero_grad(set_to_none=True)
+        output = model(**features())['relative_path_mean_atr']
+        loss = owner.masked_relative_path_mse(output, torch.tensor([[2., -1.], [-2., 3.]], dtype=torch.float64),
+            torch.ones((2, 2), dtype=torch.bool), model.relative_path_fit_rms_atr)['loss']
+        loss.backward()
+        assert bool(model.backbone.seq_proj.weight.grad.count_nonzero()) == (step > 0)
+        assert model.readout.weight.grad.count_nonzero() > 0
+        optimizer.step()
+    assert all(torch.equal(dict(model.named_parameters())[n], v) for n, v in frozen.items())
+    assert all(dict(model.named_parameters())[n].grad is None for n in frozen)
+
+
+@pytest.mark.parametrize('bad', ['identity', 'mean', 'rms', 'normalizer', 'entry_head', 'exit_head',
+                                'keys', 'shape', 'dtype', 'nan'])
+def test_relative_mean_strict_restore_rejects_before_any_copy(relative_mean_setup, bad):
+    model = build_relative_mean(relative_mean_setup); before = copy.deepcopy(model.state_dict())
+    incoming = copy.deepcopy(before); incoming['readout.weight'].fill_(5.)
+    if bad == 'identity': incoming['relative_path_model_sha256'][0] ^= 1
+    if bad == 'mean': incoming['relative_path_fit_mean_atr'][0] += 1
+    if bad == 'rms': incoming['relative_path_fit_rms_atr'][0] += 1
+    if bad == 'normalizer': incoming['backbone.input_norm_contract_sha256'][0] ^= 1
+    if bad == 'entry_head': incoming['backbone.head_entry_action_q.weight'].add_(1)
+    if bad == 'exit_head': incoming['backbone.exit_path_proj.weight'].add_(1)
+    if bad == 'keys': incoming.pop('backbone.seq_proj.bias')
+    if bad == 'shape': incoming['readout.bias'] = torch.zeros(1)
+    if bad == 'dtype': incoming['readout.bias'] = incoming['readout.bias'].double()
+    if bad == 'nan': incoming['readout.bias'].fill_(float('nan'))
+    with pytest.raises(ValueError): model.load_state_dict(incoming)
+    assert all(torch.equal(v, model.state_dict()[k]) for k, v in before.items())
+
+
+def test_relative_mean_public_checkpoint_optimizer_rng_exact_next_step(relative_mean_setup):
+    relative_mean_setup['architecture']['dropout'] = .1
+    model = build_relative_mean(relative_mean_setup)
+    optimizer = torch.optim.AdamW(model.trainable_parameters(), lr=.01, weight_decay=.1)
+    def step(body, opt):
+        opt.zero_grad(set_to_none=True)
+        result = owner.masked_relative_path_mse(body(**features())['relative_path_mean_atr'],
+            torch.tensor([[2., -1.], [-2., 3.]], dtype=torch.float64), torch.ones((2, 2), dtype=torch.bool),
+            body.relative_path_fit_rms_atr)
+        result['loss'].backward(); opt.step()
+    step(model, optimizer)
+    checkpoint = {'model': copy.deepcopy(model.state_dict()), 'optimizer': copy.deepcopy(optimizer.state_dict()),
+        'rng': torch.get_rng_state().clone(), 'names': [n for n, _ in model.trainable_named_parameters()]}
+    stream = io.BytesIO(); torch.save(checkpoint, stream)
+    step(model, optimizer); expected_rng = torch.get_rng_state().clone()
+    restored = build_relative_mean(relative_mean_setup)
+    loaded = torch.load(io.BytesIO(stream.getvalue()), weights_only=True)
+    restored.load_state_dict(loaded['model'])
+    opt = torch.optim.AdamW(restored.trainable_parameters(), lr=.01, weight_decay=.1)
+    assert loaded['names'] == [n for n, _ in restored.trainable_named_parameters()]
+    opt.load_state_dict(loaded['optimizer']); torch.set_rng_state(loaded['rng']); step(restored, opt)
+    assert torch.equal(expected_rng, torch.get_rng_state())
+    assert all(torch.equal(v, restored.state_dict()[k]) for k, v in model.state_dict().items())
+    for key, item in optimizer.state_dict()['state'].items():
+        assert all(torch.equal(value, opt.state_dict()['state'][key][name]) for name, value in item.items())
+    for invalid in ({'strict': False}, {'assign': True}):
+        with pytest.raises(ValueError, match='STRICT_RESTORE_ONLY'):
+            restored.load_state_dict(loaded['model'], **invalid)
+    restored.backbone.exit_path_proj.weight.requires_grad_(True)
+    with pytest.raises(ValueError, match='RELATIVE_MEAN_TRAINABLE_PARAMETER_MASK'):
+        restored.trainable_parameters()

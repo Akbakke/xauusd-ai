@@ -464,3 +464,241 @@ def fit_relative_path_statistics(*, targets, target_certificate, task_contract):
         'SCORE_statistics': False, 'model_constructions': 0, 'NN_forwards': 0, 'optimizer_updates': 0,
         'scientific_fit_admitted': False}
     return {**value, 'contract_sha256': _sha(value)}
+
+
+
+# A distinct two-mean research function; no conditional-SIDE aliases or warmstart.
+RELATIVE_PATH_MODEL_SCHEMA = 'gx1_native_m5_relative_path_mean_v1'
+
+
+def _relative_path_model_data(task_contract, target_certificate, fit_statistics):
+    task = _sealed(task_contract, 'RELATIVE_MEAN_TASK_HASH')
+    cert = _sealed(target_certificate, 'RELATIVE_MEAN_CERTIFICATE_HASH')
+    stats = _sealed(fit_statistics, 'RELATIVE_MEAN_STATISTICS_HASH')
+    _need(task['schema_version'] == RELATIVE_PATH_SCHEMA + '_task_contract'
+          and cert['schema_version'] == RELATIVE_PATH_SCHEMA + '_target_certificate'
+          and stats['schema_version'] == RELATIVE_PATH_SCHEMA + '_statistics'
+          and cert['task_contract_sha256'] == stats['task_contract_sha256'] == task['contract_sha256']
+          and stats['target_certificate_sha256'] == cert['contract_sha256'], 'RELATIVE_MEAN_DATA_SEALS')
+    shared = ('fold_id', 'population_role', 'rows', 'fit_cutoff_ns', 'source_certificate', 'source_arrays',
+              'source_schema', 'original_target_contract_sha256', 'issue_ns_sha256', 'source_rows_sha256')
+    _need(all(task[k] == cert[k] == stats[k] for k in shared)
+          and task['fold_id'] == 'F1' and task['population_role'] == 'FIT'
+          and task['target_names'] == cert['target_names'] == list(RELATIVE_PATH_TARGET_NAMES)
+          and task['target_unit'] == cert['target_unit'] == 'issue_causal_H1_ATR'
+          and task['operation'] == 'UP_minus_DOWN' and task['signed_targets'] is True
+          and task['contrast_source_columns'] == [[15, 18], [17, 20]]
+          and task['unknown'] == 'NaN_false_minus1_preserving_full_issue_axis'
+          and task['model_input'] is False, 'RELATIVE_MEAN_DATA_IDENTITY')
+    expected_coordinates = []
+    for side in range(2):
+        for offset, field in enumerate(('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')):
+            expected_coordinates.append({'column': 15 + 3 * side + offset,
+                'name': field + '.H1.' + ('UP', 'DOWN')[side] + '.ATR', 'field': field + '_atr',
+                'index': [2, side], 'mask': 'path_observed&scale_known', 'unit': 'issue_causal_TF_ATR'})
+    _need(task['source_coordinates'] == expected_coordinates, 'RELATIVE_MEAN_SOURCE_COORDINATES')
+    for k in ('source_certificate', 'source_arrays', 'source_schema'):
+        _relative_path_ref(task[k])
+    n, known, unknown = cert['rows'], cert['known_rows'], cert['unknown_rows']
+    _need(all(type(v) is int for v in (n, known, unknown, task['expected_known_rows'], task['fit_cutoff_ns']))
+          and 0 < known <= n and unknown >= 0 and known + unknown == n
+          and known == task['expected_known_rows'] and task['lower_ns'] < task['fit_cutoff_ns']
+          and type(stats['FIT_population_count']) is int and stats['FIT_population_count'] == 1
+          and stats['common_known_mask_sha256'] == cert['common_known_mask_sha256']
+          and stats['active_FIT_rows_sha256'] == cert['active_FIT_rows_sha256']
+          and stats['target_array_headers'] == cert['array_headers'], 'RELATIVE_MEAN_FIT_POPULATION')
+    expected_headers = {'issue_ns': ([n], '<i8'), 'source_rows': ([n], '<i8'),
+        'contrast_atr': ([n, 2], '<f8'), 'contrast_mask': ([n, 2], '|b1'),
+        'contrast_available_ns': ([n, 2], '<i8')}
+    _need(set(cert['array_headers']) == set(expected_headers)
+          and all(h['shape'] == expected_headers[k][0] and h['dtype'] == expected_headers[k][1]
+                  for k, h in cert['array_headers'].items())
+          and cert['array_headers']['issue_ns']['sha256'] == task['issue_ns_sha256']
+          and cert['array_headers']['source_rows']['sha256'] == task['source_rows_sha256'], 'RELATIVE_MEAN_TARGET_HEADERS')
+    _need(task['statistics'] == 'own_F64_mean_and_sqrt_mean_square_per_signed_contrast_no_centering'
+          and stats['estimator'] == 'F64 mean(D), RMS=sqrt(F64 mean(D_squared)); no centering'
+          and all(task[k] is False and stats[k] is False for k in
+                  ('input_normalization_refit', 'SCORE_statistics', 'epsilon_used', 'clipping_used'))
+          and cert['input_normalization_refit'] is False
+          and all(v[k] == 0 for v in (cert, stats) for k in ('model_constructions', 'NN_forwards', 'optimizer_updates')),
+          'RELATIVE_MEAN_OWN_UNCENTERED_STATISTICS')
+    entries = stats['target_statistics']
+    _need(type(entries) is list and len(entries) == 2
+          and [x['name'] for x in entries] == list(RELATIVE_PATH_TARGET_NAMES), 'RELATIVE_MEAN_STATISTICS_NAMES')
+    for x in entries:
+        _need(type(x['FIT_known']) is int and type(x['FIT_unknown']) is int
+              and x['FIT_known'] == known and x['FIT_unknown'] == unknown
+              and all(type(x[k]) is int and x[k] >= 0 for k in ('negative', 'zero', 'positive'))
+              and sum(x[k] for k in ('negative', 'zero', 'positive')) == known
+              and type(x['FIT_mean']) in (float, int) and math.isfinite(x['FIT_mean'])
+              and type(x['FIT_RMS']) in (float, int) and math.isfinite(x['FIT_RMS'])
+              and x['FIT_RMS'] > 0 and abs(x['FIT_mean']) <= x['FIT_RMS'], 'RELATIVE_MEAN_FINITE_SUPPORT_SCALE')
+    with np.errstate(over='ignore', invalid='ignore'):
+        encoded = np.asarray([x['FIT_mean'] for x in entries], dtype=np.float64).astype(np.float32).astype(np.float64).tolist()
+    _need(all(math.isfinite(x) for x in encoded), 'RELATIVE_MEAN_FINITE_F32_INITIAL')
+    return task, cert, stats, encoded
+
+
+def relative_path_model_contract(*, input_normalization, input_binding, architecture,
+                                 task_contract, target_certificate, fit_statistics):
+    """Pure metadata binding to own FIT targets/statistics; no IO or model work."""
+    binding = native.require_native_bar_input_binding(input_binding)
+    norm = normalization.require_native_m5_input_normalization_contract(input_normalization)
+    profile = families.compile_technical_only_entry_execution_profile()
+    expected_profile = {'name': profile['name'], 'contract_sha256': profile['contract_sha256']}
+    _need(binding['execution_profile'] == norm.get('execution_profile') == expected_profile
+          and binding['schema_version'] == 'gx1_native_m5_bar_direction_inputs_v1'
+          and binding['input_normalization_sha256'] == norm['contract_sha256']
+          and binding['source_axes_sha256'] == norm['source_axes_sha256']
+          and binding['feature_provider_contract_sha256'] == norm['feature_provider_contract_sha256'],
+          'RELATIVE_MEAN_PURE_XAU_INPUT_IDENTITY')
+    task, cert, stats, encoded = _relative_path_model_data(task_contract, target_certificate, fit_statistics)
+    population = norm['fit_population']
+    _need(population['cutoff_ns'] == task['fit_cutoff_ns'] and population['issue_rows'] == task['rows']
+          and population['selected_issue_ns_sha256'] == task['issue_ns_sha256']
+          and population['selected_source_rows_sha256'] == task['source_rows_sha256'],
+          'RELATIVE_MEAN_EXACT_FULL_FIT_NORMALIZATION_POPULATION')
+    keys = {'dropout', 'multi_tf_num_layers', 'multi_tf_scale', 'specialist_num_layers',
+            'specialist_fusion_scale', 'cross_family_fusion_scale'}
+    _need(type(architecture) is dict and set(architecture) == keys, 'RELATIVE_MEAN_ARCHITECTURE_KEYS')
+    for key, value in architecture.items():
+        _need((type(value) is int and value > 0) if key.endswith('num_layers') else
+              (type(value) in (int, float) and math.isfinite(value)
+               and (0 <= value < 1 if key == 'dropout' else value > 0)), 'RELATIVE_MEAN_ARCHITECTURE_VALUE')
+    from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import CtxModelConfig
+    value = {'schema_version': RELATIVE_PATH_MODEL_SCHEMA, 'model_function': 'native_relative_path_mean',
+        'input_binding': copy.deepcopy(binding), 'input_normalization_sha256': norm['contract_sha256'],
+        'architecture': copy.deepcopy(architecture), 'backbone_geometry': native.native_bar_backbone_geometry(),
+        'd_model': CtxModelConfig.__dataclass_fields__['d_model'].default,
+        'task_contract_sha256': task['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
+        'fit_statistics_sha256': stats['contract_sha256'], 'target_names': list(RELATIVE_PATH_TARGET_NAMES),
+        'target_unit': task['target_unit'], 'signed_means': True,
+        'source_certificate': task['source_certificate'], 'source_arrays': task['source_arrays'],
+        'source_schema': task['source_schema'], 'original_target_contract_sha256': task['original_target_contract_sha256'],
+        'FIT_rows': task['rows'], 'FIT_known_rows': cert['known_rows'], 'FIT_unknown_rows': cert['unknown_rows'],
+        'fit_cutoff_ns': task['fit_cutoff_ns'], 'FIT_issue_ns_sha256': task['issue_ns_sha256'],
+        'FIT_source_rows_sha256': task['source_rows_sha256'], 'common_known_mask_sha256': cert['common_known_mask_sha256'],
+        'active_FIT_rows_sha256': cert['active_FIT_rows_sha256'],
+        'fit_mean_atr_float64': [x['FIT_mean'] for x in stats['target_statistics']],
+        'initial_mean_atr_float32': encoded, 'fit_rms_atr_float64': [x['FIT_RMS'] for x in stats['target_statistics']],
+        'readout': 'fresh_Linear_M5_fused_hidden_to_2_direct_ATR_means',
+        'normalization': 'raw_nine_provider_features_normalized_once_inside_existing_backbone',
+        'trainable_backbone_parameter_roots': list(REPRESENTATION_PARAMETER_ROOTS),
+        'unused_backbone_parameters': 'frozen_excluded_from_optimizer_and_immutable_at_restore',
+        'loss': 'F64_per_target_known_sum_squared_residual_over_own_F64_RMS_then_equal_mean_of_two_means',
+        'zero_known': 'differentiable_per_target_zero_sum_but_equal_mean_undefined_if_either_support_zero',
+        'initial': 'zero_readout_weight_bias_exact_encoded_own_FIT_means',
+        'timeframes': list(TIMEFRAMES), 'original_state_targets_changed': False,
+        'GC_external_macro_M1_inputs': False, 'Entry_Exit_trade_authority': False, 'training_admitted': False}
+    return {**value, 'contract_sha256': _sha(value)}
+
+
+class NativeRelativePathMeanModel(NativeConditionalDirectionModel):
+    """Own mean function; inherits only SIDE's parameter/strict-restore mechanics."""
+    def __init__(self, backbone, *, input_normalization, input_binding, architecture,
+                 task_contract, target_certificate, fit_statistics):
+        nn.Module.__init__(self)
+        self._spec = relative_path_model_contract(input_normalization=input_normalization, input_binding=input_binding,
+            architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
+            fit_statistics=fit_statistics)
+        _need(type(backbone) is native.EntryV10CtxHybridTransformer, 'RELATIVE_MEAN_BACKBONE_TYPE')
+        self.backbone = backbone
+        for name, parameter in backbone.named_parameters():
+            parameter.requires_grad_(name.split('.')[0] in REPRESENTATION_PARAMETER_ROOTS)
+        device = backbone.entry_q_joint_in.weight.device
+        self.readout = nn.Linear(self._spec['d_model'], 2, device=device, dtype=torch.float32)
+        self.register_buffer('relative_path_model_sha256', torch.tensor(
+            list(bytes.fromhex(self._spec['contract_sha256'])), dtype=torch.uint8, device=device))
+        self.register_buffer('relative_path_fit_mean_atr', torch.tensor(
+            self._spec['initial_mean_atr_float32'], dtype=torch.float32, device=device))
+        self.register_buffer('relative_path_fit_rms_atr', torch.tensor(
+            self._spec['fit_rms_atr_float64'], dtype=torch.float64, device=device))
+        with torch.no_grad():
+            self.readout.weight.zero_()
+            self.readout.bias.copy_(self.relative_path_fit_mean_atr)
+        self._require_binding()
+
+    def _require_binding(self):
+        spec = self._spec; _sealed(spec, 'RELATIVE_MEAN_MODEL_SPEC_HASH')
+        body, binding = self.backbone, spec['input_binding']; norm = body._input_normalization_contract
+        _need(body.gc_mtf_history is None and body._native_bar_direction_only is True
+              and body.cfg.dynamic_m5_query_minutes is None
+              and body.entry_execution_profile == binding['execution_profile'] and body.cfg.d_model == spec['d_model']
+              and norm['contract_sha256'] == binding['input_normalization_sha256']
+              and norm['source_axes_sha256'] == binding['source_axes_sha256']
+              and norm['feature_provider_contract_sha256'] == binding['feature_provider_contract_sha256']
+              and all(getattr(body.cfg, k) == v for k, v in spec['architecture'].items())
+              and body.cfg.seq_len == spec['backbone_geometry']['local']
+              and all(getattr(body.cfg, tf.lower() + '_seq_len') == spec['backbone_geometry'][tf]
+                      for tf in TIMEFRAMES), 'RELATIVE_MEAN_BODY_IDENTITY')
+        body.require_input_normalization_state(); device = body.entry_q_joint_in.weight.device
+        for name, values, dtype in (
+                ('relative_path_model_sha256', list(bytes.fromhex(spec['contract_sha256'])), torch.uint8),
+                ('relative_path_fit_mean_atr', spec['initial_mean_atr_float32'], torch.float32),
+                ('relative_path_fit_rms_atr', spec['fit_rms_atr_float64'], torch.float64)):
+            actual = getattr(self, name); expected = torch.tensor(values, dtype=dtype, device=device)
+            _need(actual.dtype == dtype and actual.device == device and torch.equal(actual, expected),
+                  'RELATIVE_MEAN_IMMUTABLE_BUFFER:' + name)
+        head = self.readout
+        _need(type(head) is nn.Linear and head.in_features == spec['d_model'] and head.out_features == 2
+              and all(p.requires_grad and p.dtype == torch.float32 and p.device == device for p in head.parameters()),
+              'RELATIVE_MEAN_READOUT_BINDING')
+        for name, parameter in body.named_parameters():
+            _need(parameter.requires_grad == (name.split('.')[0] in REPRESENTATION_PARAMETER_ROOTS),
+                  'RELATIVE_MEAN_TRAINABLE_PARAMETER_MASK')
+
+    def forward(self, **features):
+        self._require_binding()
+        _need(set(features) == native._native_bar_feature_keys(self._spec['input_binding'])
+              and all(isinstance(v, torch.Tensor) for v in features.values()), 'RELATIVE_MEAN_FEATURE_KEYS')
+        output = self.backbone(**features, research_representation_only=True,
+                               research_timeframe_representations=True)
+        hidden = output['entry_q_timeframe_hidden']
+        _need(hidden.dtype == torch.float32
+              and hidden.shape == (features['seq_x'].shape[0], len(TIMEFRAMES), self._spec['d_model'])
+              and bool(torch.isfinite(hidden).all()), 'RELATIVE_MEAN_HIDDEN_AXIS')
+        means = self.readout(hidden[:, 0])
+        _need(means.dtype == torch.float32 and means.shape == (features['seq_x'].shape[0], 2)
+              and bool(torch.isfinite(means).all()), 'RELATIVE_MEAN_FINITE_OUTPUT')
+        return {'relative_path_mean_atr': means,
+                'relative_path_prediction_valid': torch.ones_like(means, dtype=torch.bool)}
+
+
+def build_relative_path_model(*, input_normalization, input_binding, architecture,
+                              task_contract, target_certificate, fit_statistics, device):
+    """Fresh backbone and own head only; caller authenticates metadata and RNG."""
+    relative_path_model_contract(input_normalization=input_normalization, input_binding=input_binding,
+        architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
+        fit_statistics=fit_statistics)
+    backbone = native.build_native_bar_direction_model(input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, device=device, return_backbone_only=True)
+    return NativeRelativePathMeanModel(backbone, input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, task_contract=task_contract,
+        target_certificate=target_certificate, fit_statistics=fit_statistics).to(device)
+
+
+def masked_relative_path_mse(prediction_atr, target_atr, target_known, fit_rms_atr):
+    """Proper signed-mean objective; index unknowns out before F64 arithmetic."""
+    _need(isinstance(prediction_atr, torch.Tensor) and prediction_atr.dtype == torch.float32
+          and prediction_atr.ndim == 2 and prediction_atr.shape[0] > 0 and prediction_atr.shape[1] == 2
+          and isinstance(target_atr, torch.Tensor) and target_atr.dtype in (torch.float32, torch.float64)
+          and isinstance(target_known, torch.Tensor) and target_known.dtype == torch.bool
+          and target_atr.shape == target_known.shape == prediction_atr.shape
+          and target_atr.device == target_known.device == prediction_atr.device, 'RELATIVE_MEAN_LOSS_AXES')
+    _need(isinstance(fit_rms_atr, torch.Tensor) and fit_rms_atr.dtype == torch.float64
+          and fit_rms_atr.shape == (2,) and fit_rms_atr.device == prediction_atr.device
+          and not fit_rms_atr.requires_grad and bool(torch.isfinite(fit_rms_atr).all())
+          and bool((fit_rms_atr > 0).all()), 'RELATIVE_MEAN_LOSS_FIXED_RMS')
+    sums, raw_sums, counts = [], [], []
+    for j in range(2):
+        mask = target_known[:, j]; predicted = prediction_atr[:, j][mask]; truth = target_atr[:, j][mask]
+        _need(bool(torch.isfinite(predicted).all()) and bool(torch.isfinite(truth).all()),
+              'RELATIVE_MEAN_LOSS_KNOWN_FINITE')
+        raw_residual = predicted.to(torch.float64) - truth.to(torch.float64)
+        raw_sums.append(raw_residual.square().sum())
+        sums.append((raw_residual / fit_rms_atr[j]).square().sum()); counts.append(int(mask.sum().item()))
+    loss_sums = torch.stack(sums)
+    _need(bool(torch.isfinite(loss_sums).all()), 'RELATIVE_MEAN_LOSS_FINITE_SUMS')
+    loss = (loss_sums[0] / counts[0] + loss_sums[1] / counts[1]) / 2 if all(counts) else None
+    return {'loss_sums': loss_sums, 'raw_squared_sums': torch.stack(raw_sums),
+            'known_counts': tuple(counts), 'loss': loss}

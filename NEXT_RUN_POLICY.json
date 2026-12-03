@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T14:41:42.739172+00:00",
+  "observed_utc": "2026-12-03T15:08:55.371346+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_QUALIFIED_MODEL_SOURCE_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SOURCE_QUALIFIED_INITIAL_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Implement one separate named fullnative2directATR mean contract/factory/head/maskedMSE from qualified owncontrast data/stats. Reuse existing RAW9 normalizer/backbone/8families5TF4D1/M5fusedhidden/trainable roots and optimizer/checkpoint helpers, freeze oldheads/Exit. Zero readoutweights+bias at ownTRAINmeans; proper pertargetMSE scaled by ownpositiveTRAINRMS, equalmean, no guessedutility/threshold. Source/tests first; then exact fresh full70579INITIAL and own67901sampler warm/cold B96actualtail29 full10+RNG, each newplan/physicalSOURCE/exactoneusegate. No NN/scientific fit currently admitted; consumed data plan never rerun.",
+  "next_action": "Prepare canonical fresh native_relative_path_mean INITIAL-only plan from qualified source/current idle runtime, no-claim preflight, physicalSOURCE and exactoneusegate. Genuine full70579axis/B96tail19/736forwards, ownF32mean identity/globalF64metrics/stateRNG/strictowncheckpoint; zero optimizer/backward/statfit/SCORETEST. Then terminal+physicalFINAL+review. Own warm/cold67901sampler tail29 remains unimplemented/unadmitted; no science fit.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Implement one separate named fullnative2directATR mean contract/factory/head/maskedMSE from qualified owncontrast data/stats. Reuse existing RAW9 normalizer/backbone/8families5TF4D1/M5fusedhidden/trainable roots and optimizer/checkpoint helpers, freeze oldheads/Exit. Zero readoutweights+bias at ownTRAINmeans; proper pertargetMSE scaled by ownpositiveTRAINRMS, equalmean, no guessedutility/threshold. Source/tests first; then exact fresh full70579INITIAL and own67901sampler warm/cold B96actualtail29 full10+RNG, each newplan/physicalSOURCE/exactoneusegate. No NN/scientific fit currently admitted; consumed data plan never rerun.",
+    "next_action": "Prepare canonical fresh native_relative_path_mean INITIAL-only plan from qualified source/current idle runtime, no-claim preflight, physicalSOURCE and exactoneusegate. Genuine full70579axis/B96tail19/736forwards, ownF32mean identity/globalF64metrics/stateRNG/strictowncheckpoint; zero optimizer/backward/statfit/SCORETEST. Then terminal+physicalFINAL+review. Own warm/cold67901sampler tail29 remains unimplemented/unadmitted; no science fit.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28206,8 +28206,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_QUALIFIED_MODEL_SOURCE_NEXT",
-    "observed_utc": "2026-12-03T14:41:42.739172+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SOURCE_QUALIFIED_INITIAL_NEXT",
+    "observed_utc": "2026-12-03T15:08:55.371346+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33961,8 +33961,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_QUALIFIED_MODEL_SOURCE_NEXT",
-      "observed_utc": "2026-12-03T14:41:42.739172+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SOURCE_QUALIFIED_INITIAL_NEXT",
+      "observed_utc": "2026-12-03T15:08:55.371346+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33974,14 +33974,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Implement one separate named fullnative2directATR mean contract/factory/head/maskedMSE from qualified owncontrast data/stats. Reuse existing RAW9 normalizer/backbone/8families5TF4D1/M5fusedhidden/trainable roots and optimizer/checkpoint helpers, freeze oldheads/Exit. Zero readoutweights+bias at ownTRAINmeans; proper pertargetMSE scaled by ownpositiveTRAINRMS, equalmean, no guessedutility/threshold. Source/tests first; then exact fresh full70579INITIAL and own67901sampler warm/cold B96actualtail29 full10+RNG, each newplan/physicalSOURCE/exactoneusegate. No NN/scientific fit currently admitted; consumed data plan never rerun.",
+      "next_action": "Prepare canonical fresh native_relative_path_mean INITIAL-only plan from qualified source/current idle runtime, no-claim preflight, physicalSOURCE and exactoneusegate. Genuine full70579axis/B96tail19/736forwards, ownF32mean identity/globalF64metrics/stateRNG/strictowncheckpoint; zero optimizer/backward/statfit/SCORETEST. Then terminal+physicalFINAL+review. Own warm/cold67901sampler tail29 remains unimplemented/unadmitted; no science fit.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "IMPLEMENT_FRESH_NATIVE_RELATIVE_PATH_MEAN_FUNCTION",
+      "current_stage": "PREPARE_ONE_FRESH_NATIVE_MEAN_INITIAL",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -38686,7 +38686,7 @@
         "sha256": "72e5d4d3a1155fe346e035725fd81e303c863b479f68d00d8c98de5bf4e1f0d3"
       },
       "native_paired_contrast_candidate": {
-        "status": "FIT_TARGET_STATS_QUALIFIED_NATIVE_MEAN_MODEL_SOURCE_NEXT",
+        "status": "MODEL_SOURCE_QUALIFIED_INITIAL_NOT_PREPARED_NOT_ADMITTED",
         "hypothesis": "A fresh dedicated fullnative signed H1 path-contrast mean head may improve relative MFE/upperMAE information and later same-cohort low-adverse outcomes over the weak compressed primary contrasts and frozen direction references. Not proven; no cause/capacity conclusion.",
         "reason_evidence": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PAIRED_MEAN_COMPARATIVE_REVIEW_001.json",
@@ -38839,7 +38839,11 @@
           "output": "fresh2directATR signedmeans; zero readoutweights/bias at ownTRAINmeans; never conditional logits orfit_class_prior",
           "loss": "masked proper MSE per target scaled by ownpositiveTRAINRMS; arithmetic equal mean of the two known-target means, no utility/class/task weights",
           "old_SIDE_default_unchanged": true,
-          "reuse_existing_optimizer_checkpoint_helpers": true
+          "reuse_existing_optimizer_checkpoint_helpers": true,
+          "implemented": true,
+          "source_qualified": true,
+          "model_function": "native_relative_path_mean",
+          "model_contract_sha256": "c4755348465ef933d7dc868955d6b314cd787fc7161d32ca74764dacbf22c1a6"
         },
         "before_any_scientific_fit": [
           "New target/stat contract/source qualification, exact one-use FIT-onlyproducer plan and physicalSOURCE/FINAL",
@@ -38868,8 +38872,8 @@
         "Entry_Exit_trade_authority": false,
         "TEST_authorized": false,
         "source_qualification": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_SOURCE_QUALIFICATION_001.json",
-          "sha256": "059e308e32735ba1de3387909e41de0c1ebd9bad101f8c54fdad4e3ba4b6714f"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SOURCE_QUALIFICATION_001.json",
+          "sha256": "0d8074e29b7fa497b5ec98b0967fb5b15f3fd702cecfbea7fa9e68b463a83764"
         },
         "data_qualification_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_QUALIFICATION_REVIEW_001.json",
@@ -38896,6 +38900,44 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_RELATIVE_PATH_FIT_DATA_20261203_001/FULL_AXIS_PROOF.json",
             "sha256": "9832c37083b23ded114632bc4ba58b992e0266baa18a053cee606c4b1cca9743"
           }
+        },
+        "data_source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_SOURCE_QUALIFICATION_001.json",
+          "sha256": "059e308e32735ba1de3387909e41de0c1ebd9bad101f8c54fdad4e3ba4b6714f"
+        },
+        "model_source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SOURCE_QUALIFICATION_001.json",
+          "sha256": "0d8074e29b7fa497b5ec98b0967fb5b15f3fd702cecfbea7fa9e68b463a83764"
+        },
+        "model_source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SOURCE_METADATA_001.json",
+          "sha256": "93c5067a265e132e15cfedc951e3e9557f21123f8f1f12c594bb109a14a276ab"
+        },
+        "model_source_qualified": true,
+        "initial_qualification": {
+          "status": "NOT_PREPARED_NOT_ADMITTED",
+          "proposed_name": "NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261203_003",
+          "model_function": "native_relative_path_mean",
+          "role": "initial",
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SOURCE_QUALIFICATION_001.json",
+            "sha256": "0d8074e29b7fa497b5ec98b0967fb5b15f3fd702cecfbea7fa9e68b463a83764"
+          },
+          "metadata_only": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SOURCE_METADATA_001.json",
+            "sha256": "93c5067a265e132e15cfedc951e3e9557f21123f8f1f12c594bb109a14a276ab"
+          },
+          "FIT_rows": 70579,
+          "known_rows": 67901,
+          "unknown_rows": 2678,
+          "batch_rows": 96,
+          "forward_batches": 736,
+          "actual_tail_rows": 19,
+          "optimizer_updates": 0,
+          "target_statistics_refits": 0,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "warm_cold_authorized": false
         }
       }
     },

@@ -2244,3 +2244,32 @@ def test_interruption_cannot_override_any_published_canonical_terminal(main_chec
     monkeypatch.setattr(owner,'require_checkpoint_parent_stopped',lambda _:None)
     with pytest.raises(ValueError,match='CHECKPOINT_INTERRUPTION_CANONICAL_TERMINAL_PRESENT'):
         owner.require_checkpoint_parent_end(evidence,receipt)
+
+
+def test_checkpoint_strict_load_before_publication(tmp_path, monkeypatch):
+    _cpu_rng(monkeypatch)
+    target = tmp_path / 'checked.pt'
+    checkpoint = {'tiny': torch.tensor([1., 2., 3.]), 'rng': owner.training_rng()}
+    real_load, real_publish = torch.load, owner.publish
+    verified = []
+    def checked_load(*args, **kwargs):
+        value = real_load(*args, **kwargs)
+        assert owner.state_sha(value) == owner.state_sha(checkpoint)
+        verified.append(True)
+        return value
+    def checked_publish(path, payload):
+        assert verified == [True] and not target.exists()
+        return real_publish(path, payload)
+    monkeypatch.setattr(torch, 'load', checked_load)
+    monkeypatch.setattr(owner, 'publish', checked_publish)
+    owner.publish_checkpoint(target, checkpoint)
+    assert target.is_file() and verified == [True]
+
+
+def test_checkpoint_corrupt_serialized_state_keeps_final_name_absent(tmp_path, monkeypatch):
+    _cpu_rng(monkeypatch)
+    target = tmp_path / 'rejected.pt'
+    monkeypatch.setattr(torch, 'load', lambda *args, **kwargs: {'wrong': torch.zeros(1)})
+    with pytest.raises(ValueError, match='FIT_CHECKPOINT_ROUNDTRIP'):
+        owner.publish_checkpoint(target, {'tiny': torch.ones(1), 'rng': owner.training_rng()})
+    assert not target.exists()

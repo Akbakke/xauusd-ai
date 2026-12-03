@@ -20,11 +20,12 @@ gunstig MFE, fra minutter til timer/dager, som grunnlag for senere handler.
 Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_QUALIFIED_MODEL_SOURCE_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_SOURCE_QUALIFIED_INITIAL_NEXT`.
 FIT-mål/statistikkjobben er COMPLETE/konsumert; ingen jobb er aktiv.
 Alle seks globale treningsflagg og statistikkporten er false.
-Modell/forward/optimizer er stengt. Fysisk SOURCE/FINAL og avgrenset datareview er verifisert. Nytt modellhode/INITIAL/fit er ikke implementert eller
-kvalifisert. Ingen modellvinner/terskel/handelsberedskap.
+Fysisk SOURCE/FINAL og avgrenset datareview er verifisert. Den nye native
+to-middel-funksjonen og kun INITIAL-worker er implementert/kildekvalifisert.
+Ingen INITIAL er forberedt/innrømmet/kjørt; optimizer og vitenskapelig fit er stengt. Ingen modellvinner/terskel/handelsberedskap.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
 BLOCK_DIRTY_WORKTREE/OPEN_QUALIFICATION_REQUIREMENTS uten generell runautoritet.
 
@@ -127,7 +128,7 @@ Hypotese: et ferskt dedikert fullnative hode for to relative prisbanemål kan
 lære nyttigere OPP/NED-asymmetri enn den svake firepunkts-piloten og gamle
 conditional-SIDE-hodet. Dette er uprøvd og endrer mål/head/historie relativt
 piloten. Ingen fit eller modellvinner følger av designet. Ikke flere generiske
-outputløkker uten et konkret målt gap; neste arbeid er kvalifisering av målene.
+outputløkker uten et konkret målt gap; neste arbeid er egen INITIAL for den nye funksjonen.
 
 To SIGNERTE kontraster i issue-kausal H1-ATR:
 
@@ -167,7 +168,7 @@ ny67901-kjent sampler med faktisk delhale29 ved B96. Eksakte optimizerparametre,
 fryste hoder, modell/RNG/modi/checkpoints/full10 neste steg i fersk prosess må
 bevises. Gammel inputnormalisering er for hele70579, aldri refit på67901.
 Mekanikkbevis er ikke læring/generaliseringsbevis. Ny vitenskapelig fit er
-fortsatt STENGT; denne bølgen har kun valgt kvalifiseringsretning.
+fortsatt STENGT; kildekvalifisering gir kun grunnlag for egen eksakt INITIAL-plan.
 
 Senere eventuell falsifikasjon bruker samme senere låste akse: proper
 kontrastfeil/rangering mot egne frosne TRAIN-midler og original primærkontrast;
@@ -223,10 +224,39 @@ Uavhengig JSON-review og integratorkontroll PASS; target_stats_qualified=true.
 Review `RELATIVE_PATH_FIT_DATA_QUALIFICATION_REVIEW_001.json` SHA
 a0537465e5ac6f15061c2bd6d7b191ed288e091fe58f5c2913c71f121e5d7993.
 Dette kvalifiserer kun H1-mål/statistikk. Ny modell/INITIAL/warm/cold/vitenskapelig
-fit og andre horisonter er fortsatt ikke kvalifisert. Neste arbeid er separat
-navngitt fersk native2ATR-middel-funksjon med egen kontrakt/factory/head/loss og
-fokuserte tester; aldri gamle kvalifiserings-/treningsvekter. Først etter
-kildekvalifisering kan egne INITIAL/warm/cold-planer vurderes; ingen er innrømmet.
+fit og andre horisonter er fortsatt ikke kvalifisert. Native2ATR-middel-koden
+er nå kildekvalifisert, se neste avsnitt. Gamle kvalifiserings-/treningsvekter
+brukes aldri; alle nye kjøringer trenger egne eksakte porter.
+
+## Ny native to-middel-funksjon: kun kilde kvalifisert
+
+Egen kontrakt/class/factory/masked-MSE i eksisterende modelleier; gamle SIDE-
+og data/stat-funksjoner bytebevart. Fresh readout på M5 fusedhidden har to
+signerte ATR-midler, nullvekter og bias i eksakt F32-kodede egne FIT-midler.
+RMS og kjente mål holdes F64 i proper per-targetloss/equalmean. Ukjente NaN-
+mål indekseres ut før aritmetikk; null støtte har udefinert meanloss.
+Hele RAW9/backbone/normalisering én gang/8 familier/5TF/4D1 og positiv rootliste
+beholdes. Gamle hoder/Exit fryst; eget modellsegl/statbuffers/strict restore.
+
+Worker har egen eksplisitt model_function=native_relative_path_mean, men
+beholder eksisterende CUDA-qualification-livsløp/alle maskinvarevakter. Kun
+INITIAL er implementert:29 inputrefs/features+relative_data-foreldre,70579
+rader/B96/736forwards/tail19;67901kjente/2678ukjente, null optimizer/backward/
+statfit/normaliseringsrefit/SCORE/TEST. Egen INITIAL_MEANS/score/factory/capsule
+og global F64-skåring; ikke gamle conditional-priorer/logits/aktive12927-rader.
+Warm/cold for ny funksjon avvises eksplisitt til egen67901/tail29-design finnes.
+Kun gamle inspect_qualification/run_qualification har små dispatch-endringer.
+Konkret regel20-rettelse i delt publish_checkpoint: eksisterende serialiserte
+bytes strict-load/stateSHA før endelig publisering, etterfølgende RNG-vakt bevart.
+
+192 fokuserte testtilfeller PASS (modell84/worker104/direkte checkpoint4), seks
+syntaksfiler/diff-check/stale-added-paths PASS. Modell/test-prefixer bytebevart;
+alle øvrige gamle workerfunksjoner AST-uendret. Uavhengig avgrenset kilde-
+gjennomgang PASS. Ekte metadata-only canonical builder PASS uten payload/NN/
+CLAIM;230 kildeeiere. Kildekvalifisering betyr ingen faktisk INITIAL/fit/edge.
+Qualification `RELATIVE_PATH_MEAN_SOURCE_QUALIFICATION_001.json` SHA
+0d8074e29b7fa497b5ec98b0967fb5b15f3fd702cecfbea7fa9e68b463a83764.
+Neste er én ny INITIAL-only-plan/preflight/fysiskSOURCE/eksakt engangsport.
 
 ## Bevarte grenser
 

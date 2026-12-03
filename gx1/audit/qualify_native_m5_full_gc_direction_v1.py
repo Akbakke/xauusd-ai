@@ -1434,10 +1434,10 @@ def publish_checkpoint(path,checkpoint):
     import torch
     rng_before=state_sha(training_rng())
     stream=io.BytesIO();torch.save(checkpoint,stream);payload=stream.getvalue();stream.close()
-    binding=publish(path,payload)
-    # Strict structural parity on serialized state; this does not construct a model.
+    # Validate the exact serialized state before its final-name publication.
     reloaded=torch.load(io.BytesIO(payload),map_location='cpu',weights_only=True)
     need(state_sha(reloaded)==state_sha(checkpoint),'FIT_CHECKPOINT_ROUNDTRIP')
+    binding=publish(path,payload)
     need(state_sha(training_rng())==rng_before,'FIT_CHECKPOINT_PUBLICATION_RNG_MUTATION')
     return binding
 
