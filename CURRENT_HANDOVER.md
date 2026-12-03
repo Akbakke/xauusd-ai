@@ -1,7 +1,8 @@
 # CURRENT HANDOVER — GX1, 03.12.2026
 
-NEXT_RUN_POLICY.json er eneste arbeidsstatus. Faktiske prosesser, terminaler og
-hashbundne kvitteringer overstyrer prosa. Denne filen gir ingen launchautoritet.
+NEXT_RUN_POLICY.json er eneste arbeidsstatus. Toppfeltene og current_work-status
+speiler direction_low_adverse_work; konsumert twelve_point_research er historikk.
+Faktiske prosesser, terminaler og hashbundne kvitteringer overstyrer prosa. Denne filen gir ingen launchautoritet.
 
 ## Aktivt mål og overtakelse
 
@@ -19,10 +20,10 @@ gunstig MFE, fra minutter til timer/dager, som grunnlag for senere handler.
 Støy/lite retning er ikke målmuligheter. Goal-thread
 `01a23a8f-9fcd-7702-a730-f73fb275203a` er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_SOURCE_QUALIFIED_NOT_ADMITTED`.
-Ingen jobb er aktiv. Alle seks globale treningsflagg er false. FIT-mål/statistikk-
-kontrakten og avgrenset dataworker er kildekvalifisert; ingen datajobb er ennå
-innrømmet eller kjørt. Nytt modellhode/INITIAL/fit er ikke implementert eller
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_CONTRAST_FIT_DATA_QUALIFIED_MODEL_SOURCE_NEXT`.
+FIT-mål/statistikkjobben er COMPLETE/konsumert; ingen jobb er aktiv.
+Alle seks globale treningsflagg og statistikkporten er false.
+Modell/forward/optimizer er stengt. Fysisk SOURCE/FINAL og avgrenset datareview er verifisert. Nytt modellhode/INITIAL/fit er ikke implementert eller
 kvalifisert. Ingen modellvinner/terskel/handelsberedskap.
 33 utrackede `configs/research/NATIVE_TA_OOF_*` beholdes urørt. --check kan gi
 BLOCK_DIRTY_WORKTREE/OPEN_QUALIFICATION_REQUIREMENTS uten generell runautoritet.
@@ -120,7 +121,7 @@ RESULT SHA `615bf91c7dc1c3a4ec21d324e34bf402bc43bee931d6012e3dbdd2ea65515012`.
 FINAL-receipt SHA `6e981b8ff3a66520708d2fe2e7b7dea6a77eef18688a5b980f72875f5dd60937`.
 FINAL-arkiv4630783bytes. Samlede refs står i paired_mean_comparative_review og jobs.
 
-## Neste: én native kontrastkandidat, først kun mål/statistikk
+## Native kontrastkandidat: mål kvalifisert, modell gjenstår
 
 Hypotese: et ferskt dedikert fullnative hode for to relative prisbanemål kan
 lære nyttigere OPP/NED-asymmetri enn den svake firepunkts-piloten og gamle
@@ -139,7 +140,7 @@ klassekvote. Begge hoder skal være direkte ATR-midler; proper masked MSE
 skaleres av hver kontrasts egen positive TRAIN-RMS, med aritmetisk likt middel
 over de to målene. Øvre MAE-bound er ikke en betinget risikokvantil.
 
-Første kjørbare steg er en ny FIT-target/statistics producer, IKKE modellfit.
+Første FIT-target/statistics producer er nå kvalifisert og utført, uten modellfit.
 Gjenbruk `EVENTS_001/F1_FIT_TARGETS.npz` SHA
 `ae5ba534270eb298ce1bc2896df2b098aa30ff6415472b1f9ef44a8b25c0d3c1` og
 F1_FIT_CERTIFICATE SHA `b0b4694c3ae66a28ff960a63caf87e6d6ac07a23360d7374594d20742f528ada`.
@@ -149,7 +150,7 @@ Bind kilde/akser/cutoff/masker/enheter og ny kontrakt. Mål hver kontrasts F64
 middel/RMS=sqrt(mean(D²)) én gang på egne kjente TRAIN-rader. Marginal-RMS-er
 mangler kryssmoment og kan IKKE brukes til å gjette kontrast-RMS. Ingen SCORE-
 statistikk, epsilon, klipping, imputerte utfall eller inputnormaliseringsrefit.
-Kilde/test er nå kvalifisert; eksakt ny plan/SOURCE/engangsport kreves fortsatt før datasteget.
+Datastegets kilde/test/plan/fysiskeSOURCE/engangsport/terminal/fysiskeFINAL er verifisert; planen er konsumert.
 
 Utvid eksisterende modelleier `native_m5_conditional_direction_v1.py` med egen
 navngitt relative-path-kontrakt/factory/head/loss og worker
@@ -190,10 +191,42 @@ og gammel worker-testprefix bytebevart. Kun gamle inspect/run-dispatch og
 publiseringshjelperens kontrollrekkefølge endret. Konkret regel20-mangel rettet
 ved begge NPZ-skrivesteder i eieren: strict inventar/dtype/shape/arraySHA og
 arkivSHA kontrolleres før fsync/atomisk no-replace; diskreadback beholdes.
-Uavhengig avgrenset kildegjennomgang PASS. Ingen ekte FIT-payload dekodet ennå.
+Uavhengig avgrenset kildegjennomgang PASS. Ekte FIT-payload ble kun dekodet i påfølgende engangsjobb, se under.
 Qualification `RELATIVE_PATH_FIT_DATA_SOURCE_QUALIFICATION_001.json` SHA
 `059e308e32735ba1de3387909e41de0c1ebd9bad101f8c54fdad4e3ba4b6714f`.
-Neste er én ny kanonisk FIT-dataplan/preflight/fysiskSOURCE/eksakt engangsport.
+Den kanoniske FIT-dataplanen er nå utført én gang og konsumert; ingen relansering.
+
+## Faktisk FIT-dataprodusent
+
+`NATIVE_RELATIVE_PATH_FIT_DATA_20261203_001` er COMPLETE på2,101123s, én claim.
+70579 rader beholdt/67901 kjente/2678 UNKNOWN. Én originalNPZ/12 nøkkelarrays,
+én målprojeksjon/én statistikkpopulasjon, én strict førpublisering/én diskreadback.
+Null NN-modeller/forward/backward/optimizer/provider/inputnorm-refit/SCORE/TEST/CUDA.
+Kilde/policy/alle inputs uendret; ingen IO-avslag. Opprinnelig admitted-policy er
+bytebevart og matcher CLAIM SHA cf1340caae54f649c6f417c649701c57601bd1c3f2adc2ba8d716d65b0bdb255.
+
+| Signert mål i H1-ATR | FIT-middel | Egen ucentrert RMS | negativ / null / positiv |
+|---|---:|---:|---:|
+| D_MFE | -0,032839780644 | 0,911129171195 | 34286 / 18 / 33597 |
+| D_upperMAE | 0,008459943615 | 0,377391694653 | 33782 / 44 / 34075 |
+
+Dette er målfordelinger, ikke prognoser eller faktisk MAE/edge. Negativ MAE-
+kontrast er en forskjell mellom ikke-negative bounds. Begge tegn finnes i begge
+mål uten kvoter/klipping/terskel. Ukjente beholdes NaN/false/−1. Hele inputaksen
+og gammel inputnormalisering er urørt. Task/cert/stats/full-axis-refs og alle
+fem output-arrayheadere er kontrollert konsistente uten nytt statistikkfit.
+RESULT SHA b8a92e1a30642490c043acf0395438f05b67250d41ffb812d776900767276764;
+TERMINAL SHA13422d8e4c091ab7aa5731bff5a765a520a978d414cde43f71ead2c61f7a146e.
+Fysisk FINAL5204318bytes/19 medlemmer er uavhengig lest tilbake på separat Mac.
+FINAL-receipt SHA52306b7ccfa626c6e479dbbe8a648e1d7d6a5ee598c2b58f9a7dcb37465db8a9.
+Uavhengig JSON-review og integratorkontroll PASS; target_stats_qualified=true.
+Review `RELATIVE_PATH_FIT_DATA_QUALIFICATION_REVIEW_001.json` SHA
+a0537465e5ac6f15061c2bd6d7b191ed288e091fe58f5c2913c71f121e5d7993.
+Dette kvalifiserer kun H1-mål/statistikk. Ny modell/INITIAL/warm/cold/vitenskapelig
+fit og andre horisonter er fortsatt ikke kvalifisert. Neste arbeid er separat
+navngitt fersk native2ATR-middel-funksjon med egen kontrakt/factory/head/loss og
+fokuserte tester; aldri gamle kvalifiserings-/treningsvekter. Først etter
+kildekvalifisering kan egne INITIAL/warm/cold-planer vurderes; ingen er innrømmet.
 
 ## Bevarte grenser
 
