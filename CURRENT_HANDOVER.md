@@ -26,7 +26,7 @@ støy er ikke ønskede muligheter. Ingen MAE-/støyterskel eller nyttevekt gjett
 Goal-thread: `01a23a8f-9fcd-7702-a730-f73fb275203a`, fortsatt aktivt/ikke oppnådd.
 
 Status:
-`DIRECTION_LOW_ADVERSE_NATIVE_CPU_PROBE_SOURCE_QUALIFIED`.
+`DIRECTION_LOW_ADVERSE_GPU_PROBE_SOURCE_READY`.
 Ingen CURRENT-forskningsjobb er aktiv; `active_stage`/`active_plan` er null,
 alle seks treningsflagg false og ingen ny modellplan er innrømmet.
 De 33 utrackede `configs/research/NATIVE_TA_OOF_*`-planene beholdes. Ikke slett,
@@ -91,8 +91,9 @@ encodere og ferskt eget issue-relativt H1-q90 SIDE-hode. Eksisterende
 pure-XAU-kropp; `research_timeframe_representations=True` gir
 `entry_q_timeframe_hidden[:,0]`. Den tidligere IntegratedTA/SF-wrapperen var
 ikke dagens native fabrikk. Minimal ny forskningsmodell og CPU-probe har bestått36 fokuserte tester
-og faktisk metadata-only-kontroll uten arrays/modell/CUDA. Ingen modelljobb
-eller fit er innrømmet. Ny funksjonskontrakt: d563fe40d12b191c6dfe99ec39f79398f40627b9a29521a21cf2ab77a1fd8374.
+og faktisk metadata-only-kontroll uten arrays/modell/CUDA. CPU-proben er COMPLETE/konsumert med97 ekte FIT-forwardrader og null
+optimizer/backward/CUDA. Fysisk FINAL er verifisert; egen INITIAL/mekanikk gjenstår;
+ingen fit er innrømmet. Ny funksjonskontrakt: d563fe40d12b191c6dfe99ec39f79398f40627b9a29521a21cf2ab77a1fd8374.
 Bevar samme mål/prior/populasjon for matchet sammenligning; bevar fem-TF-state
 og fem-TF-prisbane som egne mål-/måledomener. Ny arkitektur/historie sammen
 isolerer ikke historikklengde alene. Ingen ny indikator-/terskel-/tapsvektsøking.
@@ -100,6 +101,19 @@ isolerer ikke historikklengde alene. Ingen ny indikator-/terskel-/tapsvektsøkin
 Første nye engangskontroll er CPU-only, ekte første1/første96 kjente FIT-SIDE-
 rader; null CUDA/optimizer/backward. Mål forward/preparering/minne og behold
 hel-70579-inputnormalisering. Ingen liten probe hevdes å være INITIAL/fit.
+
+CPU-proben brukte13,831s til inputs og1,353s til fabrikk. Ekte B1-forward
+tok0,281s og B96 tok9,428s; peakRSS2,446GB. Modell/RNG/modi/buffere var
+uendret. Hel-FIT-INITIAL trenger736 B96-forwards; CPU-raten tilsier om lag
+to timer bare til forward. Dette er en estimert skala, ikke en kjøretidsgaranti.
+Neste kontroll er derfor en ny eksplisitt GPU-probe gjennom uendrede native
+hardwaregrenser/signert200W-bevis/boot-idle/policy/engangsporter. Den gamle
+CPU-planen forblir konsumert. Ingen optimizer/backward/trening åpnes.
+Ny GPU-rute har75 fokuserte integrasjonstester, syntaks og reversibel
+kildebro bestått. De gamle vaktrutene og telemetry-wrapperens bytes er bevart.
+Fersk faktisk idle/runtime/power-preflight og fysisk SOURCE gjenstår før
+GPU-proben. `trainer` er bare eksisterende ressursinnpakning; alle seks
+treningsflagg forblir false og proben tillater bare2forwards/97rader.
 
 Før vitenskapelig fit: eksakt ny kontrakt/funksjonsidentitet, faktisk
 feature-/normalizer-compat, egen INITIAL, faktisk gradient-/strict-load-/kaldt

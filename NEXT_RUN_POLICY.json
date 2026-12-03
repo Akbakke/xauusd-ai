@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T08:28:32.432148+00:00",
+  "observed_utc": "2026-12-03T08:57:19.161236+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_CPU_PROBE_SOURCE_QUALIFIED",
+  "status": "DIRECTION_LOW_ADVERSE_GPU_PROBE_SOURCE_READY",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Publish exact new CPU probe plan after frozen source/36focusedtests and actualmetadata path checks; preflight and physicalSOURCE before one-use admission. No INITIAL/fit admitted.",
+  "next_action": "Capture currentboot/library/GPU-idle runtime withoutCUDA, build canonicalnewGPUprobe against originalCPUFINAL and sameinputs, preflight+physicalSOURCE, then exact2forwards/97rows only. NoINITIAL/fit admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7358,20 +7358,20 @@
     "source_bookend_witness": {
       "role": "EXACT_TERMINAL_BOUND_RESULT_NOT_DIRECT_TERMINAL_FIELD",
       "terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
-        "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/TERMINAL.json",
+        "sha256": "5dcce6695156ee715dba344d3cabb82cc58ca9675fcd5c0d8dbd8932760d4bc8"
       },
       "result": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/RESULT.json",
-        "sha256": "3730e5de4264b1f30023e3c775522ee19c8577a941cbd862e9774f81994320e1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/RESULT.json",
+        "sha256": "e3863c3df7a4033e8ae09fe7357e0c9ee02a24930b4960f5501c8e25f847636d"
       },
       "plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
-        "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json",
+        "sha256": "a2043068318b651a7f879423f07799a63542f56b15f31330832ba81787fa0d78"
       },
       "claim": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/CLAIM.json",
-        "sha256": "febde2860fa9ce84c3ac28e74403c6c8fe173172040158fe20abb0df97600e68"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/CLAIM.json",
+        "sha256": "7ac8971dea4c80e415bfd225700c598bc8043d5ca4a996b5ac85a321b91cb380"
       },
       "source_unchanged": true,
       "policy_unchanged": true,
@@ -7385,16 +7385,16 @@
     },
     "latest_external_process_exit": {
       "exit_code": 0,
-      "role": "LATEST_DIRECTION_LOW_ADVERSE_ZERO_FIT_READOUT",
+      "role": "GENUINE_NATIVE_CPU_ZERO_UPDATE_PROBE",
       "terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
-        "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/TERMINAL.json",
+        "sha256": "5dcce6695156ee715dba344d3cabb82cc58ca9675fcd5c0d8dbd8932760d4bc8"
       },
       "native_training_started": false,
-      "observation": "Exactcappedrunexit0,COMPLETEterminal,RESULTsource/policy/inputbookendsTRUE;noNN/model/optimizerwork. Directterminalomits source_unchanged,so source_unchanged_at_terminal is unknown; boundRESULT is explicitwitness."
+      "observation": "ActualfullnativeCPU2forwards97knownSIDEFITrows;nooptimizer/backward/CUDA; source/policy/inputbookends verified in exactboundRESULT."
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Preparing fresh currentnative body+conditionalSIDE head and exact CPU throughput/input qualification; no model job or fit admitted.",
+    "current_activity": "CPUfullnative97FITforwardrows complete/FINALverified; measuredCPUcost justifies guardedGPUprobe sourcequalification.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7423,11 +7423,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "DIRECTION_LOW_ADVERSE_CORRECTED_COHORT_WEIGHTING_READOUT",
+    "latest_terminal_role": "GENUINE_FULL_NATIVE_CPU_DIRECTION_PROBE",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
-      "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/TERMINAL.json",
+      "sha256": "5dcce6695156ee715dba344d3cabb82cc58ca9675fcd5c0d8dbd8932760d4bc8"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": null,
@@ -33968,8 +33968,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_CPU_PROBE_SOURCE_QUALIFIED",
-      "observed_utc": "2026-12-03T08:28:32.432148+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_GPU_PROBE_SOURCE_READY",
+      "observed_utc": "2026-12-03T08:57:19.161236+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33981,14 +33981,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Publish exact new CPU probe plan after frozen source/36focusedtests and actualmetadata path checks; preflight and physicalSOURCE before one-use admission. No INITIAL/fit admitted.",
+      "next_action": "Capture currentboot/library/GPU-idle runtime withoutCUDA, build canonicalnewGPUprobe against originalCPUFINAL and sameinputs, preflight+physicalSOURCE, then exact2forwards/97rows only. NoINITIAL/fit admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_EXACT_GENUINE_CPU_PROBE",
+      "current_stage": "CAPTURE_FRESH_GPU_IDLE_RUNTIME_AND_PREPARE_PROBE",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34035,15 +34035,34 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002/TERMINAL.json",
             "sha256": "a96baaacc379dc157f2b94df2a45411e998f8405fc1fbe5aaa0aff7e31c73535"
           }
+        },
+        "NATIVE_FULL_DIRECTION_PROBE_20261203_001": {
+          "status": "CLOSED_CONSUMED_COMPLETE",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json",
+            "sha256": "a2043068318b651a7f879423f07799a63542f56b15f31330832ba81787fa0d78"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/CLAIM.json",
+            "sha256": "7ac8971dea4c80e415bfd225700c598bc8043d5ca4a996b5ac85a321b91cb380"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/RESULT.json",
+            "sha256": "e3863c3df7a4033e8ae09fe7357e0c9ee02a24930b4960f5501c8e25f847636d"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/TERMINAL.json",
+            "sha256": "5dcce6695156ee715dba344d3cabb82cc58ca9675fcd5c0d8dbd8932760d4bc8"
+          }
         }
       },
       "prepared_plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_PLAN.json",
-        "sha256": "9a49b499f10906d18b53755390116516f2a4009d6f4c8bbcd988fc108fe01218"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json",
+        "sha256": "a2043068318b651a7f879423f07799a63542f56b15f31330832ba81787fa0d78"
       },
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SOURCE_QUALIFICATION_002.json",
-        "sha256": "14939bb3c8b9c9b54babe83f68d51fe8c7a2529df03b28abbebd756aae70265f"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_SOURCE_QUALIFICATION_001.json",
+        "sha256": "1ebc986ada18a45471c2090f7e1b733b1afbc4470afca9dca8d59600f543a8cb"
       },
       "first_output_readout": {
         "plan": {
@@ -34316,6 +34335,296 @@
             "D1": 252
           },
           "CPU_genuine_forward_measured": false
+        },
+        "genuine_CPU_probe": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json",
+            "sha256": "a2043068318b651a7f879423f07799a63542f56b15f31330832ba81787fa0d78"
+          },
+          "claim": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/CLAIM.json",
+            "sha256": "7ac8971dea4c80e415bfd225700c598bc8043d5ca4a996b5ac85a321b91cb380"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/RESULT.json",
+            "sha256": "e3863c3df7a4033e8ae09fe7357e0c9ee02a24930b4960f5501c8e25f847636d"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/TERMINAL.json",
+            "sha256": "5dcce6695156ee715dba344d3cabb82cc58ca9675fcd5c0d8dbd8932760d4bc8"
+          },
+          "SOURCE_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_SOURCE_RECEIPT.json",
+              "sha256": "c82b21c23dbe3a949710218946fee57834c155d13b917ed8ff7a75e90ee60f1e"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_SOURCE_MANIFEST.json",
+              "sha256": "f58f96c5e5c75e1063234482c3a9434c0d06e86c14cbba317c045a7adf919719"
+            }
+          },
+          "FINAL_backup": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_FINAL_RECEIPT.json",
+              "sha256": "bbe4985a01966985962007c0fa305ac01716cada63ef0c5ba510f70b724e0f00"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_FINAL_MANIFEST.json",
+              "sha256": "2abfb13c4a9cf015cff4017052582b8bc5da9bda92a820c26d53fcef6b9f4f8b"
+            }
+          }
+        },
+        "CPU_probe_metrics": {
+          "seconds": 25.176960474986117,
+          "input_hydration_seconds": 13.830578679975588,
+          "factory_seconds": 1.352664371021092,
+          "peak_RSS_bytes": 2446225408,
+          "batches": [
+            {
+              "feature_packet_seconds": 0.002733169007115066,
+              "forward_seconds": 0.2813848549849354,
+              "input_headers": {
+                "ctx_cat": {
+                  "dtype": "torch.int64",
+                  "shape": [
+                    1,
+                    1
+                  ]
+                },
+                "ctx_cont": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    75
+                  ]
+                },
+                "seq_d1": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    252,
+                    256
+                  ]
+                },
+                "seq_h1": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    96,
+                    256
+                  ]
+                },
+                "seq_h4": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    96,
+                    256
+                  ]
+                },
+                "seq_m15": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    64,
+                    256
+                  ]
+                },
+                "seq_m5": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    16,
+                    256
+                  ]
+                },
+                "seq_x": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    96,
+                    261
+                  ]
+                },
+                "snap_x": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    1,
+                    261
+                  ]
+                }
+              },
+              "issue_ns_sha256": "7323b70b0a25f438e0ffd571677a3d2f5ce2e152fbbb84c1594bba0d4b30602d",
+              "known_SIDE_rows": 1,
+              "logits_sha256": "c0161d8cfcd89d82f85617039b6c00e26ebf7116f6b622d7e0befaddc8036e97",
+              "rows": 1,
+              "source_rows_sha256": "e771f5ffc4c33143f8eb4e9860b9d5706d89851729dfa74f78eca1cf32527941"
+            },
+            {
+              "feature_packet_seconds": 0.051172128005418926,
+              "forward_seconds": 9.42799210496014,
+              "input_headers": {
+                "ctx_cat": {
+                  "dtype": "torch.int64",
+                  "shape": [
+                    96,
+                    1
+                  ]
+                },
+                "ctx_cont": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    75
+                  ]
+                },
+                "seq_d1": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    252,
+                    256
+                  ]
+                },
+                "seq_h1": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    96,
+                    256
+                  ]
+                },
+                "seq_h4": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    96,
+                    256
+                  ]
+                },
+                "seq_m15": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    64,
+                    256
+                  ]
+                },
+                "seq_m5": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    16,
+                    256
+                  ]
+                },
+                "seq_x": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    96,
+                    261
+                  ]
+                },
+                "snap_x": {
+                  "dtype": "torch.float32",
+                  "shape": [
+                    96,
+                    261
+                  ]
+                }
+              },
+              "issue_ns_sha256": "3375ba9467c312070ea6b814dd530a1415f7c6b9b8d3abdfe672ddba6626403b",
+              "known_SIDE_rows": 96,
+              "logits_sha256": "9d6dcac7fb8f7843607846aca4ca33b89e131158fa535a42e9716049cf00c604",
+              "rows": 96,
+              "source_rows_sha256": "506c61b5811d4106240ab439560043bb3bc171a401b9f0d7203bd8e31bf0a03b"
+            }
+          ],
+          "counts": {
+            "NN_forwards": 2,
+            "SCORE_rows": 0,
+            "TEST_rows": 0,
+            "backward_calls": 0,
+            "forward_rows": 97,
+            "model_constructions": 1,
+            "normalization_fits": 0,
+            "optimizer_constructions": 0,
+            "optimizer_updates": 0,
+            "provider_packet_gathers": 2,
+            "raw_feature_materializations": 0
+          }
+        },
+        "backend_decision": {
+          "basis": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/RESULT.json",
+            "sha256": "e3863c3df7a4033e8ae09fe7357e0c9ee02a24930b4960f5501c8e25f847636d"
+          },
+          "actual_CPU_B96_forward_seconds": 9.42799210496014,
+          "actual_CPU_B96_packet_seconds": 0.051172128005418926,
+          "whole_FIT_rows": 70579,
+          "whole_FIT_B96_forwards": 736,
+          "arithmetic_CPU_forward_seconds_if_same_batch_rate": 6939.002189250663,
+          "estimate_scope": "One observed genuineB96evalbatch extrapolation only; not guaranteed runtime, no backward estimate",
+          "decision": "Qualify fresh GPUprobe through existing signedhardwareguards before wholeFITINITIAL; do not launch ~2hour CPUbaseline",
+          "new_training_admitted": false
+        },
+        "GPU_source_guard_bridge": {
+          "before_commit": "3bee1b1bd0fd71ab622e9c4d4f4f06600053067f",
+          "old_routes_preserved": true,
+          "telemetry_wrapper_unchanged": true,
+          "source_before_sha256": {
+            "gx1/contracts/gx1_capped_execution_v1.py": "66b9800724de065452ad31d1814922d042db85dcdf5516274de466e6b0bfe0f2",
+            "scripts/gx1_capped_run.sh": "69d4d39d5bb5a3a377dbc2997a81a8a190a07f48f73e0018fcf53b099dc510ed",
+            "scripts/gx1_guarded_trainer_exec.sh": "8d528853c90071daf4b8fa3bbb639d01ef75138767dbdc64e6c80c932ba2a66d"
+          },
+          "source_after_sha256": {
+            "scripts/gx1_capped_run.sh": "085c20778fad5de2524ef8586d13854ac974d3b1f05762f6f2e947d90238eedb",
+            "scripts/gx1_guarded_trainer_exec.sh": "8d528853c90071daf4b8fa3bbb639d01ef75138767dbdc64e6c80c932ba2a66d",
+            "gx1/contracts/gx1_capped_execution_v1.py": "257dec22625e9ad28a95e8492c1c6584cf09a821476d8d4e2e1716bc0928e70c"
+          }
+        },
+        "GPU_execution_profile": {
+          "class": "trainer",
+          "device": "cuda:0",
+          "memory": "20G",
+          "swap": "512M",
+          "numerical_threads": 8,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "tasks_max": 128,
+          "outer_seconds": 900,
+          "internal_seconds": 870,
+          "kill_after_seconds": 10,
+          "cuda_peak_reserved_bytes_max": 12884901888,
+          "GPU_core_stop_C": 75,
+          "GPU_memory_stop_C": 80,
+          "GPU_power_limit_W": 250,
+          "GPU_draw_stop_W": 250,
+          "CPU_stop_C": 80,
+          "CPU_package_stop_W": 125,
+          "host_min_available_bytes": 8589934592,
+          "host_min_commit_headroom_bytes": 8589934592,
+          "watchdog_interval_seconds": 1
         }
       }
     }
@@ -126334,6 +126643,65 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_PATH_READOUT_20261203_002_FINAL_MANIFEST.json",
         "sha256": "b599784b7fcf4270faa24f6c2d1c025eb91110707074634d144d53373b1b26e5"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_full_direction_probe_20261203_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_PLAN.json",
+      "sha256": "a2043068318b651a7f879423f07799a63542f56b15f31330832ba81787fa0d78"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_SOURCE_QUALIFICATION_001.json",
+      "sha256": "1ebc986ada18a45471c2090f7e1b733b1afbc4470afca9dca8d59600f543a8cb"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_SOURCE_RECEIPT.json",
+        "sha256": "c82b21c23dbe3a949710218946fee57834c155d13b917ed8ff7a75e90ee60f1e"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_SOURCE_MANIFEST.json",
+        "sha256": "f58f96c5e5c75e1063234482c3a9434c0d06e86c14cbba317c045a7adf919719"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/TERMINAL.json",
+      "sha256": "5dcce6695156ee715dba344d3cabb82cc58ca9675fcd5c0d8dbd8932760d4bc8"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/CLAIM.json",
+      "sha256": "7ac8971dea4c80e415bfd225700c598bc8043d5ca4a996b5ac85a321b91cb380"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001/RESULT.json",
+      "sha256": "e3863c3df7a4033e8ae09fe7357e0c9ee02a24930b4960f5501c8e25f847636d"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_ACTUAL_LAUNCH.log",
+      "sha256": "526e6feadfce17c27b809709acb20383b5aa90160020a6ad32f41b25b78daa00"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_FINAL_RECEIPT.json",
+        "sha256": "bbe4985a01966985962007c0fa305ac01716cada63ef0c5ba510f70b724e0f00"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_PROBE_20261203_001_FINAL_MANIFEST.json",
+        "sha256": "2abfb13c4a9cf015cff4017052582b8bc5da9bda92a820c26d53fcef6b9f4f8b"
       }
     },
     "FINAL_backup_verified": true

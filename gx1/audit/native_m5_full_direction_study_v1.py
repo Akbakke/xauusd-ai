@@ -408,5 +408,249 @@ def main():
     print(json.dumps(run(a.plan_json, a.plan_sha256, preflight=a.preflight), allow_nan=False))
 
 
+
+
+# CUDA probe is a separate exact admission. All preceding CPU functions stay
+# unchanged; the closed CPU result is evidence, never an initializer or gate.
+
+def cuda_execution():
+    from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_probe_execution
+    return full_direction_cuda_probe_execution()
+
+
+def cpu_probe_parent_refs(name):
+    need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_PROBE_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'CPU_PARENT_NAME')
+    policy = json.loads(base.POLICY.read_text()); g = policy[name.lower()]
+    return {'plan': g['plan'], 'claim': g['claim'], 'result': g['result'], 'terminal': g['terminal'],
+        'SOURCE_receipt': g['SOURCE_backup']['receipt'], 'SOURCE_manifest': g['SOURCE_backup']['manifest'],
+        'FINAL_receipt': g['FINAL_backup']['receipt'], 'FINAL_manifest': g['FINAL_backup']['manifest']}
+
+
+def preserved_cpu_source(parent_plan):
+    import hashlib, subprocess
+    raw = subprocess.check_output(['git', 'show', parent_plan['source_commit'] + ':' + SELF_PATH], cwd=base.REPO)
+    need(hashlib.sha256(raw).hexdigest() == parent_plan['source_owners'][SELF_PATH], 'ORIGINAL_CPU_SOURCE_SHA')
+    text = raw.decode(); footer = "\nif __name__ == '__main__':\n    main()"
+    need(text.count(footer) == 1, 'ORIGINAL_CPU_FOOTER')
+    prefix = text[:text.index(footer)]
+    current = (base.REPO / SELF_PATH).read_text()
+    need(current.startswith(prefix), 'ORIGINAL_CPU_PREFIX_BYTE_EXACT')
+    return {'source_commit': parent_plan['source_commit'], 'original_owner_sha256': parent_plan['source_owners'][SELF_PATH],
+        'preserved_prefix_sha256': hashlib.sha256(prefix.encode()).hexdigest(), 'old_CPU_functions_byte_exact': True}
+
+
+def verify_cpu_probe_parent(refs):
+    expected = {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
+    need(type(refs) is dict and set(refs) == expected, 'CPU_PARENT_REFS')
+    documents = {k: base.read(v) for k, v in refs.items()}
+    keys = {k: 'cpu_probe_' + k for k in ancestry.PARENT_KEYS}
+    all_inputs = {'cpu_probe_' + k: v for k, v in refs.items()}
+    all_documents = {'cpu_probe_' + k: v for k, v in documents.items()}
+    policy = json.loads(base.POLICY.read_text())
+    ancestry.validate_parents({'inputs': all_inputs, 'parents': {'cpu_probe': keys}}, policy, all_documents)
+    p, result = documents['plan'], documents['result']; g = policy[p['stage']]
+    need(p.get('schema_version') == SCHEMA + '_plan' and p.get('kind') == 'probe'
+         and p.get('execution') == EXECUTION and p.get('training_authorized') is False
+         and result.get('complete') is True and result.get('counts') == p['limits']
+         and result.get('CUDA_initialized') is False and result.get('SCORE_labels_loaded') is False
+         and result.get('SCORE_rows_forwarded') == 0
+         and result.get('CPU_state_before') == result.get('CPU_state_after')
+         and all(result.get(k) is True for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends')),
+         'COMPLETE_ZERO_UPDATE_CPU_PARENT')
+    source = {'receipt': refs['SOURCE_receipt'], 'manifest': refs['SOURCE_manifest']}
+    receipt, manifest = documents['SOURCE_receipt'], documents['SOURCE_manifest']
+    need(g.get('SOURCE_backup_verified') is True and g.get('SOURCE_backup') == source
+         and receipt.get('label') == 'SOURCE' and receipt.get('plan') == manifest.get('plan') == refs['plan']
+         and receipt.get('manifest_sha256') == refs['SOURCE_manifest']['sha256']
+         and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback')),
+         'CPU_SOURCE_PHYSICAL_PROOF')
+    members = {(v['path'], v['sha256']) for v in manifest['files']}
+    need(type(receipt.get('members_verified')) is int and receipt['members_verified'] == len(manifest['files'])
+         and (refs['plan']['path'], refs['plan']['sha256']) in members, 'CPU_SOURCE_PLAN_MEMBER')
+    return {'plan': p, 'result': result, 'source_preservation': preserved_cpu_source(p)}
+
+
+def build_cuda_probe_plan(*, name, output_root, inputs, parents, source_owners, architecture, seed, runtime, cpu_probe_parent):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_PROBE_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'CUDA_PROBE_NAME')
+    core.future_cuda_require_runtime(runtime)
+    need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'CUDA_RUNTIME_SOURCE')
+    with metadata_only():
+        parent = verify_cpu_probe_parent(cpu_probe_parent)
+        old = parent['plan']
+        need(inputs == old['inputs'] and parents == old['parents'] and architecture == old['architecture']
+             and type(seed) is int and seed == old['seed'], 'UNCHANGED_CPU_INPUT_AND_RECIPE')
+        facts = metadata(inputs, parents, architecture)
+        need(facts == old['metadata'], 'UNCHANGED_NATIVE_FUNCTION_METADATA')
+    parent_map = {k: 'cpu_probe_' + k for k in cpu_probe_parent}
+    merged = {**inputs, **{parent_map[k]: v for k, v in cpu_probe_parent.items()}}
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_probe', 'name': name, 'stage': name.lower(),
+        'output_root': str(output_root), 'source_commit': base.git('rev-parse', 'HEAD'),
+        'source_owners': source_owners, 'inputs': merged, 'parents': parents, 'cpu_probe_parent': parent_map,
+        'original_cpu_source_proof': parent['source_preservation'], 'architecture': architecture, 'seed': seed,
+        'metadata': {**facts, 'runtime': runtime}, 'payload_stat': {k: payload_stat(inputs[k]) for k in PAYLOAD_KEYS},
+        'execution': cuda_execution(), 'max_invocations': 1, 'limits': dict(old['limits']),
+        'training_authorized': False, 'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False,
+        'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def inspect_cuda(path, sha256, *, admitted):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'CUDA_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding)
+    need(p.get('kind') == 'cuda_probe' and p.get('schema_version') == SCHEMA + '_plan'
+         and p['source_commit'] == base.git('rev-parse', 'HEAD')
+         and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/contracts/gx1_capped_execution_v1.py',
+              'scripts/gx1_capped_run.sh', 'scripts/gx1_guarded_trainer_exec.sh'} <= set(p['source_owners']), 'CUDA_SOURCE_KIND')
+    root = Path(p['output_root'])
+    need(root.is_absolute() and root.resolve() == root and root.parent.parent == Path('/home/andre2/GX1_RUNS')
+         and root.name == p['name'] and not root.exists(), 'CUDA_FRESH_OUTPUT')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
+         and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'CUDA_FROZEN_SOURCE')
+    policy_ref = base.ref(base.POLICY); validate_gate(base.read(policy_ref), p, binding, admitted=admitted)
+    guard = payload_guard(p)
+    expected_parent_keys = {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
+    need(type(p.get('cpu_probe_parent')) is dict and set(p['cpu_probe_parent']) == expected_parent_keys
+         and all(p['cpu_probe_parent'][k] == 'cpu_probe_' + k for k in expected_parent_keys), 'CPU_PARENT_INPUT_ROLES')
+    parent_refs = {k: p['inputs'][v] for k, v in p['cpu_probe_parent'].items()}
+    parent = verify_cpu_probe_parent(parent_refs)
+    original = parent['plan']['inputs']
+    need(set(p['inputs']) == set(original) | set(p['cpu_probe_parent'].values())
+         and all(p['inputs'][k] == v for k, v in original.items()), 'EXACT_CUDA_INPUT_PROJECTION')
+    rebuilt = build_cuda_probe_plan(name=p['name'], output_root=p['output_root'], inputs=original,
+        parents=p['parents'], source_owners=p['source_owners'], architecture=p['architecture'], seed=p['seed'],
+        runtime=p['metadata']['runtime'], cpu_probe_parent=parent_refs)
+    need(p == rebuilt and not torch.cuda.is_initialized(), 'CUDA_CANONICAL_METADATA_ONLY')
+    live = core.collect_future_cuda_runtime_metadata()
+    core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
+    return {'plan': binding, 'plan_value': p, 'policy': policy_ref, 'output_root': str(root),
+            'live_runtime': live, 'preflight': not admitted, 'payload_guard': guard}
+
+
+def cuda_state(model):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(torch.cuda.is_initialized(), 'CUDA_STATE_AFTER_GUARD_ONLY')
+    persistent = set(model.state_dict())
+    return {'state': core.state_sha(model.state_dict()), 'full_RNG': core.state_sha(core.training_rng()),
+        'modes': {n: m.training for n, m in model.named_modules()},
+        'nonpersistent_buffers': core.state_sha({n: v for n, v in model.named_buffers() if n not in persistent}),
+        'grad_none': all(p.grad is None for p in model.parameters()), 'CUDA_initialized': True}
+
+
+def probe_cuda(plan):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(not torch.cuda.is_initialized(), 'CUDA_PROBE_FRESH_CONTEXT')
+    started = time.monotonic(); ctx, target, prior, active = prepare(plan); hydrated = time.monotonic()
+    procedure = base.read(plan['inputs']['procedure'])
+    runtime = core.future_cuda_seed_and_runtime({'recipe': procedure['recipe'], 'metadata': {'runtime': plan['metadata']['runtime']}})
+    owner = model_owner()
+    model = owner.build_model(input_normalization=ctx['normalization'], input_binding=ctx['input_binding'],
+        architecture=plan['architecture'], task_contract=base.read(plan['inputs']['task_contract']), fit_prior=prior,
+        device=torch.device('cuda:0'))
+    counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
+    need(model.research_objective == plan['metadata']['model_contract']
+         and all(p.device.type == 'cuda' and p.dtype == torch.float32 for p in model.parameters()), 'FRESH_CUDA_MODEL_CONTRACT')
+    constructed = time.monotonic(); before = cuda_state(model); records = []
+    try:
+        model.eval()
+        with torch.inference_mode(), torch.autocast(device_type='cuda', enabled=False):
+            for n in plan['metadata']['forward_batch_rows']:
+                take = active[:n]; torch.cuda.synchronize()
+                began = time.monotonic(); current = data.packet(ctx, take); gathered = time.monotonic()
+                counts['provider_packet_gathers'] += 1
+                features = {k: v.to(torch.device('cuda:0')) for k, v in current['features'].items()}
+                output = model(**features); torch.cuda.synchronize(); finished = time.monotonic()
+                counts['NN_forwards'] += 1; counts['forward_rows'] += len(take)
+                z, valid = output['conditional_side_logits'], output['conditional_side_prediction_valid']
+                probability = prior['positive_probability']
+                expected = torch.tensor(np.log(probability) - np.log1p(-probability), dtype=torch.float32, device='cuda:0')
+                need(z.device.type == 'cuda' and z.dtype == torch.float32 and z.shape == (n, 1)
+                     and bool(torch.isfinite(z).all()) and valid.dtype == torch.bool and valid.shape == z.shape
+                     and bool(valid.all()) and torch.equal(z, expected.expand_as(z)), 'CUDA_FACTORY_PRIOR_FORWARD')
+                need(torch.cuda.max_memory_reserved() <= plan['execution']['cuda_peak_reserved_bytes_max'], 'CUDA_RESERVED_BOUND')
+                records.append({'rows': n, 'feature_packet_seconds': gathered - began, 'forward_including_transfer_seconds': finished - gathered,
+                    'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(ctx['source_rows'][take]),
+                    'input_headers': {k: {'shape': list(v.shape), 'dtype': str(v.dtype), 'device': str(v.device)} for k, v in features.items()},
+                    'logits_sha256': base.digest(z.detach().cpu().numpy()), 'known_SIDE_rows': int(target['event_mask'][take, 0].sum())})
+                del current, features, output, z, valid
+    finally:
+        for name, module in model.named_modules():
+            module.training = before['modes'][name]
+    torch.cuda.synchronize(); after = cuda_state(model)
+    need(before == after and before['grad_none'] and counts == plan['limits'] and len(records) == 2, 'CUDA_FULL_STATE_AND_COUNTS')
+    return {'schema_version': SCHEMA + '_cuda_probe_result', 'complete': True, 'metadata_identity': plan['metadata'],
+        'batches': records, 'CUDA_state_before': before, 'CUDA_state_after': after, 'CUDA_runtime': runtime,
+        'input_hydration_seconds': hydrated - started, 'factory_and_CUDA_setup_seconds': constructed - hydrated,
+        'seconds': time.monotonic() - started, 'peak_RSS_bytes': int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * 1024,
+        'CUDA_peak_allocated_bytes': int(torch.cuda.max_memory_allocated()), 'CUDA_peak_reserved_bytes': int(torch.cuda.max_memory_reserved()),
+        'counts': counts, 'SCORE_labels_loaded': False, 'SCORE_rows_forwarded': 0, 'CUDA_initialized': True,
+        'feature_cache_scope': 'bound whole pre-TEST snapshot decoded; only authenticated FIT packets forwarded',
+        'normalization_application': 'raw existing provider packets; canonical body normalizes internally once',
+        'throughput_scope': 'two genuine synchronized CUDA FP32 eval forwards including transfer; no backward/optimizer/full-FIT timing',
+        'fresh_INITIAL_qualified': False, 'gradient_or_cold_resume_qualified': False, 'direction_or_low_adverse_edge_proven': False}
+
+
+def run_cuda(path, sha256, *, preflight=False):
+    from gx1.contracts.gx1_capped_execution_v1 import require_full_direction_cuda_probe_execution
+    proof = require_full_direction_cuda_probe_execution(plan_sha256=sha256)
+    need(type(proof.get('bound_metadata')) is dict, 'CHECKED_CUDA_METADATA')
+    bound = proof['bound_metadata']; execution = {k: v for k, v in proof.items() if k != 'bound_metadata'}
+    p, binding, policy_ref, guard = (bound[k] for k in ('plan_value', 'plan', 'policy', 'payload_guard'))
+    need(binding == {'path': str(path), 'sha256': sha256} and bound['preflight'] is preflight, 'CUDA_CALL_BINDING')
+    if preflight:
+        return {'status': 'PREFLIGHT_CUDA_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL', 'plan': binding, 'execution': execution}
+    root = Path(p['output_root']); root.mkdir()
+    claim = base.publish_json(root, 'CLAIM.json', {'plan': binding, 'policy': policy_ref, 'pid': os.getpid(),
+        'observed_utc': datetime.now(timezone.utc).isoformat(), 'execution': execution})
+    def timeout(_signum, _frame):
+        raise TimeoutError('FULL_DIRECTION_CUDA_PROBE_DEADLINE')
+    previous = signal.signal(signal.SIGALRM, timeout); signal.alarm(p['execution']['internal_seconds'])
+    started = time.monotonic()
+    try:
+        import torch
+        from gx1.audit import native_future_state_step_observer_cold_recovery_v1 as recovery
+        def no_training(*args, **kwargs):
+            raise RuntimeError('FULL_DIRECTION_CUDA_PROBE_OPTIMIZER_OR_BACKWARD_FORBIDDEN')
+        with patch.object(torch.optim.Optimizer, '__init__', no_training), patch.object(torch.Tensor, 'backward', no_training), \
+             patch.object(torch.autograd, 'grad', no_training), patch.object(torch.autograd, 'backward', no_training):
+            result = probe_cuda(p)
+        boots = recovery.observe_boots()
+        expected_boots = {k: p['metadata']['runtime'][k] for k in ('physical_windows_boot_id', 'wsl_boot_id')}
+        need(recovery.boot_matches(expected_boots, boots), 'CUDA_SAME_BOOT_BOOKENDS')
+        need(base.ref(base.POLICY) == policy_ref and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'CUDA_SOURCE_POLICY_BOOKENDS')
+        need(all(payload_stat(p['inputs'][k]) == v for k, v in p['payload_stat'].items())
+             and guard['denied_attempts'] == 0, 'CUDA_INPUT_STAT_AND_IO_BOOKENDS')
+        need(all(base.ref(v['path']) == v for v in p['inputs'].values() if Path(v['path']).suffix == '.json'), 'CUDA_JSON_INPUT_BOOKENDS')
+        rb = base.publish_json(root, 'RESULT.json', {**result, 'plan': binding, 'claim': claim,
+            'elapsed_seconds': time.monotonic() - started, 'execution': execution, 'payload_guard': guard,
+            'boot_bookends': boots, 'source_unchanged': True, 'policy_unchanged': True, 'all_input_bookends': True,
+            'TEST_accessed': False, 'M1_used': False, 'Entry_authority': False, 'economic_edge_proven': False})
+        terminal = {'status': 'COMPLETE', 'exit_code': 0, 'plan': binding, 'claim': claim, 'result': rb, 'test_data_used': False}
+        base.publish_json(root, 'TERMINAL.json', terminal); return terminal
+    except BaseException as exc:
+        base.publish_json(root, 'TERMINAL.json', {'status': 'FAILED_CONSUMED', 'exit_code': 1,
+            'plan': binding, 'claim': claim, 'error_type': type(exc).__name__, 'error': str(exc), 'test_data_used': False})
+        raise
+    finally:
+        signal.alarm(0); signal.signal(signal.SIGALRM, previous)
+
+
+def _dispatch_main():
+    p = argparse.ArgumentParser(allow_abbrev=False)
+    p.add_argument('--plan-json', type=Path, required=True); p.add_argument('--plan-sha256', required=True)
+    p.add_argument('--preflight', action='store_true'); a = p.parse_args()
+    document = base.read({'path': str(a.plan_json), 'sha256': a.plan_sha256})
+    if document.get('kind') == 'cuda_probe':
+        print(json.dumps(run_cuda(a.plan_json, a.plan_sha256, preflight=a.preflight), allow_nan=False))
+    else:
+        main()
+
+
 if __name__ == '__main__':
-    main()
+    _dispatch_main()

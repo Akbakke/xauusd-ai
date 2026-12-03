@@ -226,3 +226,124 @@ def test_runtime_probe_forbids_optimizer_and_backward(monkeypatch, tmp_path):
     with pytest.raises(RuntimeError, match='OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
         x.run(Path(b['path']), b['sha256'])
     assert json.loads((Path(p['output_root']) / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
+
+
+# Appended CUDA authority checks use tiny CPU fixtures only; no CUDA context.
+
+def test_cuda_preserves_closed_cpu_source_prefix_and_rejects_old_body_edit(monkeypatch, tmp_path):
+    import hashlib, subprocess
+    old = b"VALUE = 1\n\ndef cpu_function():\n    return VALUE\n\nif __name__ == '__main__':\n    main()\n"
+    parent = {'source_commit': 'a' * 40, 'source_owners': {x.SELF_PATH: hashlib.sha256(old).hexdigest()}}
+    monkeypatch.setattr(subprocess, 'check_output', lambda *a, **k: old)
+    monkeypatch.setattr(x.base, 'REPO', tmp_path)
+    path = tmp_path / x.SELF_PATH; path.parent.mkdir(parents=True)
+    prefix = old.decode().split("\nif __name__ == '__main__':")[0]
+    path.write_text(prefix + '\n\ndef new_cuda_function():\n    return 2\n')
+    assert x.preserved_cpu_source(parent)['old_CPU_functions_byte_exact']
+    path.write_text(path.read_text().replace('return VALUE', 'return VALUE + 1'))
+    with pytest.raises(ValueError, match='ORIGINAL_CPU_PREFIX_BYTE_EXACT'):
+        x.preserved_cpu_source(parent)
+
+
+def test_cuda_builder_preserves_exact_cpu_projection_and_pins_resource_profile(monkeypatch):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    inputs = {k: ref('/' + k + '.npz') for k in x.PAYLOAD_KEYS}
+    inputs['procedure'] = ref('/procedure.json')
+    parent_refs = {k: ref('/cpu_' + k + '.json') for k in (*x.ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest')}
+    facts = {'forward_batch_rows': [1, 96]}; parents = {'features': {}, 'targets': {}}
+    limits = {'model_constructions': 1, 'NN_forwards': 2, 'provider_packet_gathers': 2, 'forward_rows': 97,
+        'optimizer_constructions': 0, 'optimizer_updates': 0, 'backward_calls': 0, 'normalization_fits': 0,
+        'raw_feature_materializations': 0, 'SCORE_rows': 0, 'TEST_rows': 0}
+    old = {'inputs': inputs, 'parents': parents, 'architecture': {}, 'seed': 20260911, 'metadata': facts, 'limits': limits}
+    monkeypatch.setattr(x, 'verify_cpu_probe_parent', lambda _: {'plan': old, 'source_preservation': {'proven': True}})
+    monkeypatch.setattr(x, 'metadata', lambda *args: facts)
+    monkeypatch.setattr(x, 'payload_stat', lambda _: {'size': 1})
+    monkeypatch.setattr(x.base, 'git', lambda *args: 'c' * 40)
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None)
+    args = {'name': 'NATIVE_FULL_DIRECTION_CUDA_PROBE_20261203_001', 'output_root': '/out/new', 'inputs': inputs,
+        'parents': parents, 'source_owners': {}, 'architecture': {}, 'seed': 20260911,
+        'runtime': {'source_commit': 'c' * 40}, 'cpu_probe_parent': parent_refs}
+    plan = x.build_cuda_probe_plan(**args)
+    assert plan['kind'] == 'cuda_probe' and plan['limits'] == limits
+    assert plan['execution']['class'] == 'trainer' and plan['execution']['memory'] == '20G'
+    assert plan['execution']['outer_seconds'] == 900 and plan['execution']['internal_seconds'] == 870
+    assert len(plan['inputs']) == len(inputs) + 8
+    assert all(plan['inputs'][key] == value for key, value in inputs.items())
+    assert set(plan['cpu_probe_parent']) == set(parent_refs)
+    args['inputs'] = {**inputs, 'unbound_SCORE_arrays': ref('/SCORE.npz')}
+    with pytest.raises(ValueError, match='UNCHANGED_CPU_INPUT_AND_RECIPE'):
+        x.build_cuda_probe_plan(**args)
+
+
+def fake_cuda_run(monkeypatch, tmp_path, preflight=False):
+    import gx1.contracts.gx1_capped_execution_v1 as capped
+    import gx1.audit.native_future_state_step_observer_cold_recovery_v1 as recovery
+    order = []; binding = ref('/cuda_plan.json'); policy_ref = ref('/policy.json')
+    runtime = {'physical_windows_boot_id': 123, 'wsl_boot_id': 'boot'}
+    plan = {'output_root': str(tmp_path / 'CUDA_OUT'), 'execution': {'internal_seconds': 870},
+        'source_owners': {}, 'payload_stat': {}, 'inputs': {}, 'metadata': {'runtime': runtime}}
+    bound = {'plan': binding, 'policy': policy_ref, 'plan_value': plan, 'payload_guard': {'denied_attempts': 0}, 'preflight': preflight}
+    def verified(**kwargs):
+        order.append('verified_hardware_guard')
+        return {'bound_metadata': bound, 'power_proof': {'target_power_limit_w': 200}}
+    monkeypatch.setattr(capped, 'require_full_direction_cuda_probe_execution', verified)
+    monkeypatch.setattr(recovery, 'observe_boots', lambda: {'observed': runtime, 'query_errors': {}})
+    monkeypatch.setattr(x.base, 'ref', lambda _: policy_ref)
+    return plan, binding, bound, order
+
+
+def test_cuda_preflight_never_calls_model_or_creates_claim(monkeypatch, tmp_path):
+    p, b, bound, order = fake_cuda_run(monkeypatch, tmp_path, preflight=True)
+    monkeypatch.setattr(x, 'probe_cuda', lambda _: pytest.fail('CUDA preflight called model'))
+    result = x.run_cuda(Path(b['path']), b['sha256'], preflight=True)
+    assert order == ['verified_hardware_guard'] and not Path(p['output_root']).exists()
+    assert result['status'] == 'PREFLIGHT_CUDA_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL'
+    assert 'bound_metadata' not in result['execution']
+
+
+def test_cuda_hardware_guard_failure_precedes_claim_or_numerical_work(monkeypatch, tmp_path):
+    import gx1.contracts.gx1_capped_execution_v1 as capped
+    p, b, bound, order = fake_cuda_run(monkeypatch, tmp_path)
+    def denied(**kwargs):
+        raise RuntimeError('signed hardware proof rejected')
+    monkeypatch.setattr(capped, 'require_full_direction_cuda_probe_execution', denied)
+    monkeypatch.setattr(x, 'probe_cuda', lambda _: pytest.fail('unprotected model'))
+    with pytest.raises(RuntimeError, match='signed hardware proof rejected'):
+        x.run_cuda(Path(b['path']), b['sha256'])
+    assert not Path(p['output_root']).exists()
+
+
+def test_cuda_success_requires_guard_first_and_preserves_signed_execution_scope(monkeypatch, tmp_path):
+    p, b, bound, order = fake_cuda_run(monkeypatch, tmp_path)
+    def observed_probe(_):
+        assert order == ['verified_hardware_guard']
+        order.append('numerical_probe')
+        return {'complete': True, 'CUDA_initialized': True}
+    monkeypatch.setattr(x, 'probe_cuda', observed_probe)
+    terminal = x.run_cuda(Path(b['path']), b['sha256'])
+    result = json.loads((Path(p['output_root']) / 'RESULT.json').read_text())
+    assert terminal['status'] == 'COMPLETE' and order == ['verified_hardware_guard', 'numerical_probe']
+    assert result['execution']['power_proof']['target_power_limit_w'] == 200
+    assert result['boot_bookends']['query_errors'] == {} and 'bound_metadata' not in result['execution']
+
+
+def test_cuda_boot_change_and_forbidden_backward_preserve_failed_terminal(monkeypatch, tmp_path):
+    import gx1.audit.native_future_state_step_observer_cold_recovery_v1 as recovery
+    p, b, bound, order = fake_cuda_run(monkeypatch, tmp_path)
+    monkeypatch.setattr(x, 'probe_cuda', lambda _: {'complete': True})
+    monkeypatch.setattr(recovery, 'observe_boots', lambda: {'observed': {'physical_windows_boot_id': 124}, 'query_errors': {}})
+    with pytest.raises(ValueError, match='CUDA_SAME_BOOT_BOOKENDS'):
+        x.run_cuda(Path(b['path']), b['sha256'])
+    root = Path(p['output_root'])
+    assert json.loads((root / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
+    assert not (root / 'RESULT.json').exists()
+
+
+def test_cuda_backward_is_forbidden_inside_real_runtime_boundary(monkeypatch, tmp_path):
+    p, b, bound, order = fake_cuda_run(monkeypatch, tmp_path)
+    def wrong(_):
+        torch.autograd.grad(torch.tensor(1., requires_grad=True), torch.tensor(1., requires_grad=True))
+    monkeypatch.setattr(x, 'probe_cuda', wrong)
+    with pytest.raises(RuntimeError, match='CUDA_PROBE_OPTIMIZER_OR_BACKWARD_FORBIDDEN'):
+        x.run_cuda(Path(b['path']), b['sha256'])
+    assert json.loads((Path(p['output_root']) / 'TERMINAL.json').read_text())['status'] == 'FAILED_CONSUMED'
