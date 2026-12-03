@@ -17,14 +17,14 @@ fra minutter til timer/dager, som grunnlag for senere handler. Støy/lite retnin
 er ikke målmuligheter; ingen gjettede terskler/nyttevekter eller SCORE-utvalg.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_CACHED_FIT_DECOMPOSITION_SOURCE_QUALIFIED_PLAN_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_FIT_OFFSET_DIAGNOSED_REVERSE_BATCH_ABLATION_DESIGN_NEXT`.
 SCI003 er COMPLETE/konsumert/fysiskSOURCE+FINAL, uavhengig JSON-review PASS;
-kandidaten er IKKE kvalifisert. Ingen jobb/plan aktiv eller forberedt; alle6
+kandidaten er IKKE kvalifisert. CPU-diagnosen COMPLETE/konsumert; ingen aktivjobb/plan, alle6
 treningsflagg false. Egen data/statistikk/modell/INITIAL/gradient/full10cold er
 teknisk kvalifisert; denne faste H1-fit viste ikke bedreprognoser/lavMAE-edge.
 33 utrackede configs/research/NATIVE_TA_OOF_* beholdes urørt. --check er kun
 observasjon. Konsumerte OOF/12punkt/SIDE/readout/data/INITIAL/SCI-planer
-relanseres aldri. Neste er avgrenset cachedFIT-feildiagnose, ikke ny fit; kilde kvalifisert, eksaktplan gjenstår.
+relanseres aldri. Neste er avgrenset cachedFIT-feildiagnose, ikke ny fit; kilde/eksaktplan kvalifisert, preflight/fysiskSOURCE PASS, diagnose COMPLETE; FINAL/review gjenstår.
 
 ## Målt vitenskapelig grunnlag
 
@@ -57,7 +57,7 @@ og paired_mean_comparative_review. Ingen flere generiske outputløkker nå.
 ## Ny kandidat og ferdig kvalifisering
 
 Hypotese: egen fullnative to-middel-funksjon kan lære mer nyttig opp/ned-asymmetri.
-Dette er uprøvd. To signerte, direkte issue-kausale H1-ATR-midler:
+Den faste H1/2pass-testen kvalifiserte ikke varianten. To signerte H1-ATR-midler:
 D_MFE=MFE_UP−MFE_DOWN (original15−18),
 D_upperMAE=preMFE-MAEupper_UP−DOWN (17−20). Negativ MAE-kontrast er lovlig
 forskjell mellom ikke-negative bounds, ikke negativ rå MAE/risikokvantil.
@@ -194,19 +194,49 @@ reviewer dekodet ingen payload/modell. Presis H1/2pass-konklusjon, ingen generel
 dom over nativekapasitet/andre tidsrammer. Økonomi/fills fortsatt UNKNOWN.
 Detaljer NATIVE_MEAN_SCI003_COMPARATIVE_REVIEW_001.json, refs i eierpolicy.
 
-## Neste: mål den konkrete FIT-mangelen uten ny modellkjøring
+## CachedFIT-mangelen er nå målt uten ny modellkjøring
 
-CachedFIT_PASS001/002 og eksisterende trueFIT-kontraster/masker/frosneF64stats:
-verifiser identisk67901kjent/full70579akse og MSE-bidrag bias²+Var(pred)−2Cov.
-Kovarians må måles mot eksisterende truekontraster, ikke bare utledes fraMSE.
-Ta med korrekt F32INITIAL-kodingsbidrag. Dette kan avkrefte outputkollaps og
-skille svak samvariasjon fra offset/variansstraff, ikke bevise recencyårsak.
-Ingen nyeNN/optimizer/statfit/kalibrering/SCORE/TEST/terskel/handelsregler.
-Eksisterende CPU-/rapporteier utvidet, all ONLINE/modellnumerikk uendret.
-268PASS(worker129/pure139), syntaks4filer/stalepaths/diffcheck og metadata-only
-230kildeeiere/2lukkedeSOURCE+FINAL-foreldre PASS. Ingen faktiskpayload/modell.
-source_qualification/source_metadata i next_bounded_diagnosis; ennå ikke
-forberedt/innrømmet. Gjenbruk bestått modellkode og fullhistorie; ingen ny fit nå.
+NATIVE_RELATIVE_PATH_FIT_DIAGNOSTIC_20261203_001 er COMPLETE/konsumert på0,168510s:
+3cachedNPZ,70579full/67901kjent/2678UNKNOWN,141158cachedforecast-rader/2pass.
+NullNN/modell/optimizer/backward/ny statfit/featuregather/SCORE/TEST. Kilde/policy/
+input/IO-vakter PASS, fysiskSOURCE+FINAL verifisert. 268fokusertePASS(worker129/
+pure139),4syntaksfiler/stalepaths/diffcheck/metadata-only230eiere/2lukkede foreldre
+PASS. ModellSHA b5b7319f... ogalle ONLINE/scientific/data-numeriske eiere uendret;
+kun eksisterendeCPU inspect/run fikk litenkinddispatch. Eksakte refs i
+next_bounded_diagnosis(source/metadata/plan/claim/result/terminal/FINAL/review).
+
+Direkte F64identitet MSE−frossetmiddelfeil=bias²+Var(pred)−2Cov(pred,true).
+Alle29aritmetikkontroller PASS, maxresidual1,332268e−15. F32INITIAL-kodingsbidrag
+bare3,360480e−18/7,174858e−20, forklarer ikke feilen. Ingen korrigertprognose/
+kalibrering laget; gamle MSE-rapporter gjenskapt på identiskkjentmaske.
+
+Pass2 D_MFE: μpred+0,017142688 motfrossetμ−0,032839781; bias²0,002498247,
+Var0,002552797,2Cov0,003763829 => ekstraMSE0,001287216 ATR². Positiv samvariasjon
+oppveier variansen, men gjennomsnittsforskyvningen mer enn fjerner gevinsten.
+Pass2 D_MAEupper: μpred−0,005306653 motμ+0,008459944; bias²0,000189519,
+Var0,000171148,2Cov0,000132104 => ekstraMSE0,000228563. Variansen er også større
+enn samvariasjonsgevinsten. Pearson0,040907/0,013382, pred-/targetstd5,548946%/
+3,467385%; begge output er ikke bokstaveligkonstante. Ingen kollaps-/kapasitets-
+eller recency-/optimizerårsak bevist. Uavhengig JSON-review PASS, nullpayload.
+
+## Neste: én avgrenset test av rekkefølge, ingen ny fit innrømmet
+
+Adoptert design: reverser bare de708eksisterende hele67901kjent-FIT-batchene,
+707..0 i hvert av2pass; 29raders tail først, første96radersbatch sist. Medlemskap/
+kausal radrekkefølge inne i hverbatch er uendret; ingen nyseed/permutasjonssøk.
+Dette prøver ordresensitivitet til den målte gjennomsnittsforskyvningen, ikke
+bevist recencyårsak. Samme ferskefactory som egenINITIAL, aldri gamlevekter;
+alle genuine historikker/8familier/5TF/4D1/RAW9/normalisering/targetstatistikk/
+AdamW/lr/clip/seed/passbudsjett bevares. Samme1416updates/3627forwards/347841rader,
+6CP/allevakter; fullFIT score fortsatt i kanonisk radrekkefølge før/etterpass.
+Plan/trajectory/checkpoints binder eksaktbatchmapping. Beggetargets FITfeil+
+bias²/Var/2Cov sammenliknes med frozenmean/SCI003; lavereoffset alene er ikkeedge.
+2022SCORE er allerede eksponertutvikling, ingen nygeneralisering/utvalg/terskel.
+Minste kvalifiserte endring i eksisterende scientific-eier, gammelchronological
+standard bevares. Ingen nyONLINefunksjon eller generiskmekanikkreplay. Nyeksakt
+plan/physicalSOURCE/preflight før engangsadmisjon; source/fit ikke innrømmet nå.
+Designstatus/krav i next_native_mean_order_ablation. Andre TF/lavMAE-edge/økonomi
+forblir ubevist. Goal er fortsatt aktivt, ikke oppnådd.
 
 ## Drift: PC-omstart
 
