@@ -18,7 +18,7 @@ Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
 ## Aktuell tilstand
 
-Status: `DIRECTION_LOW_ADVERSE_H4_MODEL_QUALIFIED_SCIENTIFIC_PREPARATION_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_H4_SCIENTIFIC_SOURCE_QUALIFIED`.
 Own H4-data, fersk fullakse INITIAL004 og ekte WARM004/COLD004 er COMPLETE,
 konsumert, fysisk SOURCE+FINAL og uavhengig review PASS. Modellens mekanikk er
 kvalifisert; H4-prediktiv kvalitet er ikke målt. Ingen aktiv/forberedt plan;
@@ -106,7 +106,17 @@ Utvid eksisterende eiere minimalt: eget CE/FIT-readout og korrekt senere H4-SCOR
 sertifikat/klokke/masker. FIT-projektoren er FIT-only; ingen SCORE-prior/statrefit.
 Gjenbruk ferdige features/70579normalisering og ferskfactory lik egen INITIAL.
 Eksakt recipe/antall/kjøretid fra eier/målt timing før preflight/SOURCE/engangsadmisjon.
-Ingen ny vitenskapelig plan er implementert/kvalifisert/innrømmet av mekanikkgrønt.
+Fast H4-science-design er vedtatt i next_scientific_trial.scientific_design.
+Kilde/SCORE-projektor/prisbanerapport er nå kvalifisert:638/638 fokuserte kontroller,
+uendret modell120 og checkpointpublisher4 gjenbrukt;230kildeeiere, AST/shell/diff/stale
+PASS. Kanonisk metadata-builder PASS uten numerisk payloaddecode/NN/fit. Se
+next_scientific_trial.source_qualification/source_metadata. Uavhengig avgrenset
+kilde-/JSON-review fant ingen konkret blokkering; faktiske prisbaneverdier er uprøvd.
+Fast2pass/1256updates/3467forwards,5checkpointwrite/readback/0loads; estimat3920,85s
+(~65min), uendret9000/8970s vakt. Kun sisteFIT åpner SCORE. Original primary er
+linear_logistic råkoordinatreferanse(V002), ikke native; alltidLONG er PRIMARY.
+Neste:commit/push, én fersk plan, preflight/fysiskSOURCE/eksakt engangsadmisjon.
+Ingen kjørbar plan, fit, senereSCORE ellerTEST er innrømmet.
 
 Frys unikargmax og separate tie/unavailable før SCORE. NLL/Brier og klassevis
 OvR-AUC bruker stabil logsoftmax, aldri råklasselogit; Brier summerer3 uten /3.

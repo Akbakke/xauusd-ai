@@ -1650,3 +1650,301 @@ def h4_preference_score_sums(*, logits, prediction_valid, target_class, target_k
         'exact_prediction_ties': 'separate_no_unique_prediction_not_UNRESOLVED',
         'target_statistics_fits': 0, 'model_constructions': 0, 'NN_forwards': 0,
         'predictive_edge_proven': False, 'realized_economics_proven': False})
+
+
+_H4_SCORE_PATH_KEYS = _H4_PREFERENCE_SOURCE_KEYS + ('mfe_bps', 'pre_mfe_mae_lower_bps', 'pre_mfe_mae_upper_bps')
+_H4_ASSOCIATION_KEYS = ('assigned_leg_index', 'association_known', 'association_positive', 'phase_before0_after1')
+
+
+def _h4_preference_score_source(source_arrays, source_certificate, task, max_rows, *, with_bps):
+    """Original supplied SCORE views only; raw bps uses path, ATR uses path&scale."""
+    from gx1.audit.native_m5_price_path_readout_v1 import _clock
+    cert = source_certificate; keys = _H4_SCORE_PATH_KEYS if with_bps else _H4_PREFERENCE_SOURCE_KEYS
+    _need(set(source_arrays) == set(keys) and cert['fold_id'] == 'F1' and cert['population_role'] == 'SCORE'
+        and cert['M1_used'] is False and cert['TEST_rows'] == 0
+        and cert['model_schema'] == task['source_schema'] and cert['target_contract_sha256'] == task['original_target_contract_sha256']
+        and all(type(cert[k]) is int for k in ('rows', 'lower_ns', 'upper_ns'))
+        and task['fit_cutoff_ns'] <= cert['lower_ns'] < cert['upper_ns']
+        and cert['lower_ns'] % TICK_NS == cert['upper_ns'] % TICK_NS == 0, 'H4_SCORE_ORIGINAL_POPULATION')
+    _direction_bound_arrays(source_arrays, cert['array_headers'], keys)
+    issue, rows = source_arrays['issue_ns'], source_arrays['source_rows']; _clock(issue, max_rows); n = len(issue)
+    _need(n == cert['rows'] and rows.dtype == np.int64 and rows.shape == (n,) and np.all(rows >= 0)
+        and np.all(np.diff(rows) > 0) and np.all(issue >= cert['lower_ns']) and np.all(issue < cert['upper_ns'])
+        and np.all(issue <= np.iinfo(np.int64).max - task['horizon_ns'])
+        and metrics.digest(issue) == cert['issue_ns_sha256'] and metrics.digest(rows) == cert['source_rows_sha256'], 'H4_SCORE_FULL_AXIS')
+    endpoint = source_arrays['endpoint_ns']; path, mature, scale = (source_arrays[k] for k in ('path_observed', 'path_mature', 'scale_known'))
+    _need(endpoint.dtype == np.int64 and endpoint.shape == (n, 5) and np.array_equal(endpoint[:, 3], issue + task['horizon_ns'])
+        and all(a.dtype == np.bool_ and a.shape == (n, 5) for a in (path, mature, scale))
+        and np.array_equal(mature[:, 3], endpoint[:, 3] < cert['upper_ns']) and not np.any(path[:, 3] & ~mature[:, 3]), 'H4_SCORE_ENDPOINT_MATURITY')
+    known = path[:, 3] & scale[:, 3]; paths = {}
+    for unit in (('atr', 'bps') if with_bps else ('atr',)):
+        direct = []
+        for side in (0, 1):
+            for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+                a = source_arrays[field + '_' + unit]
+                _need(a.dtype == np.float64 and a.shape == (n, 5, 2), 'H4_SCORE_DIRECT_AXES')
+                direct.append(a[:, 3, side])
+        direct = np.column_stack(direct); observed = known if unit == 'atr' else path[:, 3]
+        mask6 = np.repeat(observed[:, None], 6, axis=1)
+        _need(np.array_equal(np.isfinite(direct), mask6) and np.isnan(direct[~mask6]).all()
+            and np.all(direct[observed][:, [1, 4]] >= 0)
+            and np.all(direct[observed][:, [2, 5]] >= direct[observed][:, [1, 4]]), 'H4_SCORE_RAW_PATH_DOMAIN:' + unit)
+        paths[unit] = direct
+    regression, mask, available = (source_arrays[k] for k in ('regression', 'regression_mask', 'regression_available_ns'))
+    known6 = np.repeat(known[:, None], 6, axis=1); cols = task['source_coordinate_columns']
+    _need(regression.dtype == np.float64 and mask.dtype == np.bool_ and available.dtype == np.int64
+        and regression.shape == mask.shape == available.shape == (n, 35)
+        and np.array_equal(mask[:, cols], known6) and np.array_equal(regression[:, cols], paths['atr'], equal_nan=True)
+        and np.array_equal(available[:, cols], np.where(known6, endpoint[:, 3, None], -1))
+        and np.all(endpoint[known, 3] < cert['upper_ns']), 'H4_SCORE_SIX_VALUE_MASK_AVAILABILITY')
+    return issue, rows, known, paths
+
+
+def project_h4_preference_score_targets(*, source_arrays, source_certificate, source_certificate_ref,
+        source_schema, source_schema_ref, fit_task_contract, fit_target_certificate, fit_class_prior,
+        max_rows, expected_known_rows):
+    """Own SCORE projection from original outcomes; never refit/relabel own FIT."""
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    task, fit_cert, prior, _ = owner._h4_preference_model_data(fit_task_contract, fit_target_certificate, fit_class_prior)
+    schema = owner._sealed(source_schema, 'H4_SCORE_SCHEMA_SEAL'); cert = source_certificate
+    cert_ref, schema_ref = map(owner._relative_path_ref, (source_certificate_ref, source_schema_ref))
+    _need(cert['model_schema'] == schema_ref == task['source_schema'] and schema['fold_id'] == 'F1'
+        and schema['contract_sha256'] == cert['target_contract_sha256'] == task['original_target_contract_sha256']
+        and schema['base_target_contract_sha256'] == task['issue_path_contract_sha256']
+        and schema['timeframes'] == list(TIMEFRAMES) and schema['side_order'] == ['UP', 'DOWN']
+        and schema['model_input'] is False and schema['unknown_float'] == 'NaN_with_false_mask'
+        and len(schema['regression_names']) == len(set(schema['regression_names'])) == len(schema['regression']) == 35
+        and schema['regression_names'] == [c['name'] for c in schema['regression']]
+        and all({'column': c['column'], **schema['regression'][c['column']]} == c for c in task['source_coordinates']), 'H4_SCORE_FROZEN_SOURCE_SCHEMA')
+    issue, rows, known, paths = _h4_preference_score_source(source_arrays, cert, task, max_rows, with_bps=False)
+    _need(type(expected_known_rows) is int and int(known.sum()) == expected_known_rows, 'H4_SCORE_EXPECTED_SUPPORT')
+    observed = paths['atr'][known]; labels = np.full(len(issue), -1, np.int64)
+    up = (observed[:, 0] > observed[:, 3]) & (observed[:, 2] < observed[:, 5])
+    down = (observed[:, 0] < observed[:, 3]) & (observed[:, 2] > observed[:, 5])
+    labels[known] = np.where(up, 0, np.where(down, 1, 2)); active = np.flatnonzero(known).astype(np.int64)
+    targets = {'issue_ns': issue.copy(), 'source_rows': rows.copy(), 'preference_class': labels,
+        'preference_mask': known.copy(), 'preference_available_ns': np.where(known, source_arrays['endpoint_ns'][:, 3], -1)}
+    value = {'schema_version': _H4_PREFERENCE_SCHEMA + '_SCORE_target_certificate', 'fold_id': 'F1', 'population_role': 'SCORE',
+        'class_order': list(_H4_PREFERENCE_CLASSES), 'fit_task_contract_sha256': task['contract_sha256'],
+        'fit_target_certificate_sha256': fit_cert['contract_sha256'], 'fit_class_prior_sha256': prior['contract_sha256'],
+        'fit_cutoff_ns': task['fit_cutoff_ns'], 'source_arrays': owner._relative_path_ref(cert['arrays']),
+        'source_certificate': cert_ref, 'source_schema': schema_ref, 'source_certificate_semantic_sha256': _sha(cert),
+        'original_target_contract_sha256': task['original_target_contract_sha256'], 'source_coordinates': task['source_coordinates'],
+        'rows': len(issue), 'known_rows': len(active), 'unknown_rows': len(issue) - len(active),
+        'class_counts': np.bincount(labels[known], minlength=3).tolist(), 'lower_ns': cert['lower_ns'], 'upper_ns': cert['upper_ns'],
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+        'common_known_mask_sha256': metrics.digest(known), 'active_SCORE_rows_sha256': metrics.digest(active),
+        'array_headers': {k: {'shape': list(a.shape), 'dtype': a.dtype.str, 'sha256': metrics.digest(a)} for k, a in targets.items()},
+        'target_statistics_fits': 0, 'input_normalization_refit': False, 'model_constructions': 0, 'NN_forwards': 0,
+        'optimizer_updates': 0, 'TEST_rows': 0, 'new_target_materializations': 1}
+    return targets, _seal(value)
+
+
+_H4_PATH_CONTROLS = ('original_primary_linear_logistic_H4_raw_coordinate_reference', 'native_full_direction',
+    'frozen_probe', 'lightgbm_side', 'linear_logistic', 'patch', 'tcn')
+
+
+def review_h4_preference_outputs(*, predictions, prediction_array_headers, model_contract,
+        targets, target_certificate, source_arrays, source_certificate, fit_task_contract,
+        fit_target_certificate, fit_class_prior, path_summary_quantiles, max_rows, provenance,
+        controls, episode_context, episode_association):
+    """Fixed SCORE evidence; grouped q90 close-state outcomes are a distinct diagnostic."""
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.audit import native_m5_price_path_episode_v1 as episode
+    from gx1.audit.native_m5_price_path_readout_v1 import _ref
+    task, fit_cert, prior, encoded = owner._h4_preference_model_data(fit_task_contract, fit_target_certificate, fit_class_prior)
+    cert = owner._sealed(target_certificate, 'H4_READOUT_SCORE_CERTIFICATE'); spec = owner._sealed(model_contract, 'H4_READOUT_MODEL')
+    required_refs = ('source_arrays', 'source_certificate', 'source_schema', 'fit_task_contract', 'fit_target_certificate',
+        'fit_class_prior', 'design', 'reference_projection', 'context_result', 'context_arrays', 'association_result', 'association_arrays')
+    _need(type(provenance) is dict and set(required_refs) <= set(provenance), 'H4_READOUT_PROVENANCE_KEYS')
+    refs = {k: _ref(provenance[k]) for k in required_refs}
+    _need(cert['schema_version'] == _H4_PREFERENCE_SCHEMA + '_SCORE_target_certificate'
+        and cert['population_role'] == 'SCORE' and cert['fold_id'] == 'F1'
+        and spec['schema_version'] == owner.H4_PREFERENCE_MODEL_SCHEMA and spec['model_function'] == owner.H4_PREFERENCE_MODEL_FUNCTION
+        and cert['fit_task_contract_sha256'] == spec['task_contract_sha256'] == task['contract_sha256']
+        and cert['fit_target_certificate_sha256'] == spec['target_certificate_sha256'] == fit_cert['contract_sha256']
+        and cert['fit_class_prior_sha256'] == spec['fit_class_prior_sha256'] == prior['contract_sha256']
+        and cert['class_order'] == spec['class_order'] == list(_H4_PREFERENCE_CLASSES)
+        and spec['fit_class_probabilities_float64'] == prior['probabilities'] and spec['initial_logits_float32'] == encoded
+        and cert['fit_cutoff_ns'] == spec['fit_cutoff_ns'] == task['fit_cutoff_ns']
+        and cert['source_coordinates'] == task['source_coordinates']
+        and cert['original_target_contract_sha256'] == task['original_target_contract_sha256']
+        and cert['source_certificate_semantic_sha256'] == _sha(source_certificate)
+        and refs['fit_task_contract'] == prior['task_contract']
+        and refs['source_arrays'] == cert['source_arrays'] == source_certificate['arrays']
+        and refs['source_certificate'] == cert['source_certificate']
+        and refs['source_schema'] == cert['source_schema'] == task['source_schema'], 'H4_READOUT_OWN_BINDINGS')
+    _need(type(path_summary_quantiles) in (list, tuple)
+        and all(type(q) in (int, float) for q in path_summary_quantiles)
+        and list(path_summary_quantiles) == [0., .5, .9, .95, .99, 1.], 'H4_READOUT_FIXED_QUANTILES')
+    issue, rows, known, paths = _h4_preference_score_source(source_arrays, source_certificate, task, max_rows, with_bps=True)
+    n = len(issue); headers = cert['array_headers']; pk = ('issue_ns', 'source_rows', 'h4_preference_logits', 'h4_preference_prediction_valid')
+    _need(set(targets) == set(headers) == set(_H4_PREFERENCE_TARGET_KEYS) and set(predictions) == set(pk), 'H4_READOUT_PACKET_KEYS')
+    _direction_bound_arrays(targets, headers, _H4_PREFERENCE_TARGET_KEYS); _direction_bound_arrays(predictions, prediction_array_headers, pk)
+    labels, mask, available = (targets[k] for k in ('preference_class', 'preference_mask', 'preference_available_ns'))
+    active = np.flatnonzero(known).astype(np.int64)
+    _need(all(np.array_equal(packet['issue_ns'], issue) and np.array_equal(packet['source_rows'], rows) for packet in (targets, predictions))
+        and cert['rows'] == n and cert['lower_ns'] == source_certificate['lower_ns'] and cert['upper_ns'] == source_certificate['upper_ns']
+        and labels.dtype == available.dtype == np.int64 and mask.dtype == np.bool_ and labels.shape == mask.shape == available.shape == (n,)
+        and np.array_equal(mask, known) and np.all(labels[~known] == -1) and np.isin(labels[known], (0, 1, 2)).all()
+        and np.array_equal(available, np.where(known, source_arrays['endpoint_ns'][:, 3], -1))
+        and cert['known_rows'] == len(active) and cert['unknown_rows'] == n-len(active)
+        and cert['class_counts'] == np.bincount(labels[known], minlength=3).tolist()
+        and cert['common_known_mask_sha256'] == metrics.digest(known) and cert['active_SCORE_rows_sha256'] == metrics.digest(active)
+        and cert['issue_ns_sha256'] == metrics.digest(issue) and cert['source_rows_sha256'] == metrics.digest(rows), 'H4_READOUT_TARGET_AXES_SUPPORT')
+    observed = paths['atr'][known]
+    _need(np.array_equal(labels[known] == 0, (observed[:, 0] > observed[:, 3]) & (observed[:, 2] < observed[:, 5]))
+        and np.array_equal(labels[known] == 1, (observed[:, 0] < observed[:, 3]) & (observed[:, 2] > observed[:, 5])), 'H4_READOUT_LABEL_FORMULA')
+    logits, valid = predictions['h4_preference_logits'], predictions['h4_preference_prediction_valid']
+    proper = h4_preference_score_sums(logits=logits, prediction_valid=valid, target_class=labels, target_known=known, class_prior=prior)
+    initial = h4_preference_score_sums(logits=np.broadcast_to(np.asarray(encoded, np.float32), (n, 3)),
+        prediction_valid=valid, target_class=labels, target_known=known, class_prior=prior)
+    forecast = np.full(n, -2, np.int64); good = valid[:, 0]
+    if good.any():
+        z = logits[good]; unique = (z == z.max(axis=1, keepdims=True)).sum(axis=1) == 1
+        forecast[good] = np.where(unique, z.argmax(axis=1), -1)
+    status_codes = {'UP': 0, 'DOWN': 1, 'UNRESOLVED': 2, 'exact_tie': -1, 'unavailable': -2}
+    def support(direction, population):
+        return {name: {'issues': int(((direction == code) & population).sum()),
+            'known': int(((direction == code) & population & known).sum()),
+            'UNKNOWN': int(((direction == code) & population & ~known).sum())} for name, code in status_codes.items()}
+    own_side = np.where(forecast == 0, 0, 1); combined = ((forecast == 0) | (forecast == 1)) & known
+    up, down = (forecast == 0) & known, (forecast == 1) & known
+    def path_report(take, choices, weights=None):
+        result = {'issues': int(take.sum()), 'mask_sha256': metrics.digest(take), 'references': {}}
+        for name, side in choices.items():
+            result['references'][name] = {}
+            for unit, direct in paths.items():
+                vals = {field: direct[np.flatnonzero(take), 3 * side[take] + j]
+                    for j, field in enumerate(('MFE', 'pre_MFE_MAE_lower', 'pre_MFE_MAE_upper'))}
+                result['references'][name][unit] = {field: (_direction_summary(values, path_summary_quantiles) if weights is None
+                    else _direction_weighted_summary(values, weights, path_summary_quantiles)) for field, values in vals.items()}
+        result['quantile_convention'] = 'linear sample quantiles' if weights is None else 'inverse F64 weighted ECDF, no interpolation'
+        return result
+    naive = {'alwaysLONG_PRIMARY': np.zeros(n, np.int64), 'alwaysDOWN': np.ones(n, np.int64)}
+    choices = {'own_chosen': own_side, **naive, 'opposite_own_side': 1-own_side}
+    main = {name: path_report(take, choices) for name, take in (('combined_UP_DOWN', combined), ('forecast_UP', up), ('forecast_DOWN', down))}
+    months = issue.astype('datetime64[ns]').astype('datetime64[M]').astype(str)
+    main['per_UTC_month'] = {month: path_report(combined & (months == month), choices) for month in np.unique(months)}
+    _need(type(controls) is dict and set(controls) == set(_H4_PATH_CONTROLS), 'H4_READOUT_SEVEN_CONTROL_NAMES')
+    control_reports = {}
+    for name in _H4_PATH_CONTROLS:
+        packet = controls[name]; arrays, ah, cp = (packet[k] for k in ('arrays', 'array_headers', 'provenance'))
+        ck = ('issue_ns', 'source_rows', 'direction_class')
+        _need(set(arrays) == set(ah) == set(ck), 'H4_READOUT_CONTROL_KEYS')
+        _direction_bound_arrays(arrays, ah, ck); direction = arrays['direction_class']
+        _need(direction.dtype == np.int64 and direction.shape == (n,) and np.isin(direction, tuple(status_codes.values())).all()
+            and np.array_equal(arrays['issue_ns'], issue) and np.array_equal(arrays['source_rows'], rows), 'H4_READOUT_CONTROL_AXIS')
+        _ref(cp['source_prediction']); _ref(cp['source_result']); raw_headers = cp['source_array_headers']
+        _need(all(raw_headers[k] == source_certificate['array_headers'][k] for k in ('issue_ns', 'source_rows')), 'H4_READOUT_CONTROL_SOURCE_AXIS')
+        if name == _H4_PATH_CONTROLS[0]:
+            _need(cp['projection'] == name and raw_headers['regression']['shape'] == raw_headers['regression_prediction_valid']['shape'] == [n, 35]
+                and raw_headers['regression']['dtype'] == '<f8' and raw_headers['regression_prediction_valid']['dtype'] == '|b1', 'H4_READOUT_PRIMARY_RAW_COORDINATES')
+            negative = cp['negative_raw_MAE_predictions']
+            _need(set(negative) == {'UP', 'DOWN', 'either'} and all(type(v) is int and 0 <= v <= n for v in negative.values())
+                and max(negative['UP'], negative['DOWN']) <= negative['either'] <= negative['UP']+negative['DOWN'], 'H4_READOUT_RAW_NEGATIVE_MAE_COUNTS')
+        else:
+            _need(cp['projection'] == 'original_H1_conditional_logit_sign'
+                and raw_headers['conditional_side_logits']['shape'] == raw_headers['conditional_side_prediction_valid']['shape'] == [n, 1]
+                and raw_headers['conditional_side_logits']['dtype'] in ('<f4', '<f8')
+                and raw_headers['conditional_side_prediction_valid']['dtype'] == '|b1', 'H4_READOUT_ORIGINAL_H1_REFERENCE')
+        common = combined & ((direction == 0) | (direction == 1)); side = np.where(direction == 0, 0, 1)
+        control_reports[name] = {'full_axis_support': support(direction, np.ones(n, bool)),
+            'on_candidate_primary_cohort': support(direction, combined), 'common_directional_rows': int(common.sum()),
+            'same_intersection_paths': path_report(common, {'own_chosen': own_side, 'control_chosen': side, **naive}),
+            'source_provenance': cp, 'derived_direction_headers': ah, 'proper_score_comparison': False}
+    _need(type(episode_context) is dict and type(episode_association) is dict, 'H4_READOUT_REQUIRED_QUALIFIED_GROUPS')
+    context, association = episode_context, episode_association
+    for packet, result_key, array_key in ((context, 'context_result', 'context_arrays'), (association, 'association_result', 'association_arrays')):
+        _need(_ref(packet['provenance']['result']) == refs[result_key] and _ref(packet['provenance']['arrays']) == refs[array_key], 'H4_READOUT_GROUP_SOURCE_REFS')
+    ch = context['array_headers']; ledger, lh, am = (association[k] for k in ('arrays', 'array_headers', 'metadata'))
+    _need(ch['close_ns'] == source_certificate['array_headers']['issue_ns'] and ch['source_rows'] == source_certificate['array_headers']['source_rows']
+        and all(ch[k] == source_certificate['array_headers'][k] for k in ('atr_asof', 'atr_asof_available_ns'))
+        and context['contract']['target_contract_sha256'] == task['issue_path_contract_sha256']
+        and context['identity']['fold_id'] == 'F1' and context['identity']['population_role'] == 'SCORE'
+        and context['identity']['read_end_exclusive_ns'] == cert['upper_ns']
+        and am['schema_version'] == 'gx1_native_close_episode_own_hit_association_v1' and am['all_scales_reported_no_winner'] is True
+        and am['identity'] == context['identity'] and am['episode_legs_sha256'] == context['legs_sha256']
+        and am['own_event_readout_issue_sha256'] == cert['issue_ns_sha256'], 'H4_READOUT_GENUINE_H4_CONTEXT_CLOCK')
+    for k in ('native_manifest', 'native_close_source', 'causal_ATR_source'): _ref(context['identity']['source_binding'][k])
+    _direction_bound_arrays(context, ch, ('legs',)); legs = episode._validated_legs(context, ch['legs']['shape'][0])
+    _need(set(ledger) == set(lh) == set(_H4_ASSOCIATION_KEYS), 'H4_READOUT_ORIGINAL_LEDGER_MEMBERS')
+    for k in _H4_ASSOCIATION_KEYS:
+        descriptor = am['row_ledger'][k]
+        _need(descriptor['private_array'] == 'READOUT__whole_close_episode_association__row_ledger__' + k
+            and lh[k] == {j: descriptor[j] for j in ('shape', 'dtype', 'sha256')}, 'H4_READOUT_ORIGINAL_LEDGER_HEADER')
+    _direction_bound_arrays(ledger, lh, _H4_ASSOCIATION_KEYS)
+    assigned, ak, ap, phase = (ledger[k] for k in _H4_ASSOCIATION_KEYS)
+    _need(all(a.shape == (n, 5, 2) for a in (assigned, ak, ap, phase)) and assigned.dtype == np.int64
+        and ak.dtype == ap.dtype == np.bool_ and phase.dtype == np.int8
+        and np.array_equal(assigned >= 0, ap) and not np.any(ap & ~ak) and np.all(assigned >= -1)
+        and np.all(assigned[ap] < len(legs)) and np.all(phase[~ap] == -1) and np.isin(phase[ap], (0, 1)).all(), 'H4_READOUT_LEDGER_DOMAIN')
+    h4 = np.flatnonzero(legs['scale'] == 3); complete = h4[legs['status'][h4] == 0]
+    complete = complete[np.argsort(legs['origin_ns'][complete], kind='stable')]
+    _need(np.all(legs['origin_ns'][complete] >= cert['lower_ns']) and np.all(legs['opposite_confirm_ns'][complete] <= issue[-1])
+        and am['complete_legs_total'] == int((legs['status'] == 0).sum())
+        and am['noncomplete_fragments_total'] == int((legs['status'] != 0).sum())
+        and (not len(complete) or np.all(legs['extreme_ns'][complete[:-1]] <= legs['origin_ns'][complete[1:]])), 'H4_READOUT_NONOVERLAPPING_SOURCE_LEGS')
+    for time_key, row_key in (('origin_ns', 'origin_row'), ('extreme_ns', 'extreme_row')):
+        at = np.searchsorted(issue, legs[time_key][complete])
+        _need(np.all(at < n), 'H4_READOUT_EPISODE_TIME_INSIDE_SOURCE_CLOCK')
+        _need(np.array_equal(issue[at], legs[time_key][complete]) and np.array_equal(rows[at], legs[row_key][complete]), 'H4_READOUT_EPISODE_NATIVE_ROW_CLOCK')
+    for side, direction in ((0, 1), (1, -1)):
+        take = ap[:, 3, side]; matched = legs[assigned[take, 3, side]]
+        _need(np.all((matched['scale'] == 3) & (matched['status'] == 0) & (matched['direction'] == direction))
+            and np.all(issue[take] < matched['extreme_ns'])
+            and np.array_equal(phase[take, 3, side], np.where(issue[take] < matched['origin_ns'], 0, 1)), 'H4_READOUT_CACHED_H4_FIRST_HIT_JOIN')
+    ri = np.arange(n); own_associated = ap[ri, 3, own_side]; group_ids = assigned[ri, 3, own_side]
+    grouped = combined & own_associated; ids, inverse, sizes = np.unique(group_ids[grouped], return_inverse=True, return_counts=True)
+    weights = 1. / sizes[inverse] if len(ids) else np.empty(0, np.float64)
+    grouped_paths = path_report(grouped, {'own_chosen': own_side, **naive}, weights)
+    grouped_paths.update(unique_H4_legs=len(ids), grouping='own forecast-side cached H4 frozen-q90 association; identical weights for all references',
+        main_directional_known_rows=int(combined.sum()), known_not_associated_rows=int((combined & ak[ri, 3, own_side] & ~own_associated).sum()),
+        association_UNKNOWN_rows=int((combined & ~ak[ri, 3, own_side]).sum()))
+    per_leg = []
+    for index in complete:
+        leg = legs[index]; side = 0 if leg['direction'] == 1 else 1
+        eligible = ap[:, 3, side] & (assigned[:, 3, side] == index); selected = eligible & (forecast == side)
+        before = selected & (issue < leg['origin_ns']); after = selected & ~before; selected_rows = np.flatnonzero(selected)
+        first = int(selected_rows[0]) if len(selected_rows) else -1
+        overlap = (issue < leg['extreme_ns']) & (source_arrays['endpoint_ns'][:, 3] > leg['origin_ns'])
+        per_leg.append({'episode_id': leg['episode_id'].decode(), 'direction': ('UP', 'DOWN')[side],
+            'complete_leg_denominator_member': True, 'origin_ns': int(leg['origin_ns']), 'extreme_ns': int(leg['extreme_ns']),
+            'qualifying_cached_first_hit_issues': int(eligible.sum()), 'issued_window_overlap_rows': int(overlap.sum()),
+            'valid_forecasts_in_window_overlap': int((good & overlap).sum()), 'captured_before_origin': bool(before.any()),
+            'captured_only_at_or_after_origin': bool(not before.any() and after.any()), 'missed_or_unavailable': not bool(selected.any()),
+            'directional_forecasts_before_origin': int(before.sum()), 'directional_forecasts_at_or_after_origin': int(after.sum()),
+            'first_credited_forecast_asof_ns': int(issue[first]) if first >= 0 else -1,
+            'lead_to_origin_ns': int(leg['origin_ns']-issue[first]) if first >= 0 else None,
+            'lead_to_extreme_ns': int(leg['extreme_ns']-issue[first]) if first >= 0 else None,
+            'preference_target_UNKNOWN_selected_issues': int((selected & ~known).sum())})
+    dependence = {'complete_H4_legs': len(complete), 'all_H4_fragments': len(h4),
+        'fragment_status_counts': {label: int((legs['status'][h4] == code).sum()) for code, label in episode.STATUS.items()},
+        'all_complete_H4_legs': per_leg, 'captured_before_origin': sum(x['captured_before_origin'] for x in per_leg),
+        'captured_only_at_or_after_origin': sum(x['captured_only_at_or_after_origin'] for x in per_leg),
+        'missed_or_unavailable_complete_legs': sum(x['missed_or_unavailable'] for x in per_leg),
+        'cached_association_support': {label: {'known': int(ak[:, 3, side].sum()), 'associated': int(ap[:, 3, side].sum()),
+            'known_not_associated': int((ak[:, 3, side] & ~ap[:, 3, side]).sum()), 'UNKNOWN': int((~ak[:, 3, side]).sum())}
+            for side, label in enumerate(('UP', 'DOWN'))},
+        'conditional_same_cohort_grouped_paths': grouped_paths, 'episode_legs_sha256': context['legs_sha256'],
+        'association_array_headers': lh, 'context_identity_sha256': _sha(context['identity']),
+        'first_hit_interval_timing': 'UNKNOWN_NOT_INCLUDED_IN_THE_FOUR_CACHED_LEDGER_MEMBERS',
+        'scope': 'original H4 frozen-q90 close-state/first-hit dependence, not preference-event identity or P(episode)'}
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_SCORE_fixed_output_evidence', 'population_role': 'SCORE',
+        'model_contract_sha256': spec['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
+        'full_rows': n, 'known_rows': int(known.sum()), 'unknown_rows': int((~known).sum()),
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+        'proper': proper, 'encoded_INITIAL_reference': initial['model'],
+        'encoded_INITIAL_scope': 'analytic constant encoded factory logits previously witnessed by own genuine INITIAL; no additional NN predictions',
+        'full_axis_support': support(forecast, np.ones(n, bool)), 'primary_path_comparison': main,
+        'frozen_directional_references': control_reports, 'dependence_diagnostic': dependence,
+        'path_units': {'atr': 'issue-causal own H4 ATR14', 'bps': 'original source reference-price basis points; no rescaling'},
+        'path_summary_quantiles': list(path_summary_quantiles), 'prediction_array_headers': prediction_array_headers,
+        'provenance': provenance, 'target_statistics_fits': 0, 'model_fits': 0, 'model_constructions': 0, 'NN_forwards': 0,
+        'optimizer_updates': 0, 'TEST_rows': 0, 'economic_edge_proven': False, 'trading_authority': False,
+        'limits': ['All forecast statuses and UNKNOWN targets retain the full issue axis; no target-driven forecast construction',
+            'AlwaysLONG is the sole PRIMARY price-path reference; each control uses its explicit shared directional intersection',
+            'MFE remains signed and both pre-MFE MAE bounds retain unknown intrabar order; smaller upper bound is not guaranteed actual dominance',
+            'Full-issue and conditional weighted-ECDF tails remain separate; no averaging of tail quantiles or independence claim',
+            'Cached H4 q90 grouping is a distinct outcome-conditioned dependence diagnostic, never causal forecast selection',
+            'No control proper-probability comparison, new thresholds, quota, calibration, SCORE selection or realized economics']})

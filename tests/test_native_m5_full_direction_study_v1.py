@@ -2519,3 +2519,206 @@ def test_h4_run_initial_dispatch_preserves_preflight_and_backward_prohibition(mo
         x.run_qualification(Path(b['path']),b['sha256'],role='initial')
     assert json.loads((Path(p['output_root'])/'TERMINAL.json').read_text())['status']=='FAILED_CONSUMED'
     assert not (Path(p['output_root'])/'RESULT.json').exists()
+
+
+def test_h4_scientific_builder_binds_fixed_design_counts_without_payload_or_old_setup(monkeypatch, tmp_path):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    recipe = {'train_batch_rows': 96, 'passes': 2, 'checkpoint_every_optimizer_updates': 256, 'scheduler': None}
+    procedure = x.base.publish_json(tmp_path, 'procedure.json', {'recipe': recipe})
+    inputs = {'procedure': procedure, 'timing_proof': ref('/timing.json'), 'reference_projection': ref('/projection.json'), 'score_source_certificate': ref('/scorecert.json')}
+    adopted = {'recipe_ref': procedure, 'recipe': recipe, 'architecture': {}, 'budget': {'measured_extrapolation_seconds': 3920.8461286631527},
+        'derived_numerical_limits': {'NN_forwards': 3467, 'forward_rows': 332469, 'optimizer_updates': 1256, 'checkpoint_writes': 5, 'checkpoint_readbacks': 5}}
+    inputs.update({k:ref('/'+k+'.npz')for k in (*x.H4_QUALIFICATION_PAYLOADS,'state_score_arrays','score_source_arrays','episode_context_arrays','episode_association_arrays')})
+    monkeypatch.setattr(x,'payload_stat',lambda _:{'synthetic':True})
+    args = {'parents': {}, 'architecture': {}, 'seed': 20260911}; facts = {'FIT_rows': 70579, 'known_rows': 60215, 'unknown_rows': 10364}
+    monkeypatch.setattr(x, '_h4_scientific_inputs', lambda *a: (args, inputs, facts, {}, {}, {}, adopted, {}))
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None); monkeypatch.setattr(x.base, 'git', lambda *a: 'commit')
+    old_read = x.base.read
+    monkeypatch.setattr(x.base, 'read', lambda value: old_read(value) if value == procedure else {'issue_ns_sha256': 'i'*64, 'source_rows_sha256': 's'*64})
+    monkeypatch.setattr(np, 'load', lambda *a, **kw: pytest.fail('metadata decoded payload'))
+    for name in ('planning_inputs', 'metadata', 'prepare', '_relative_scientific_inputs'):
+        monkeypatch.setattr(x, name, lambda *a, **kw: pytest.fail('H1/SIDE metadata'))
+    p = x.build_h4_scientific_plan(name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_005', source_owners={}, runtime={'source_commit': 'commit'},
+        acceptance=ref('/acceptance.json'), design=ref('/design.json'))
+    assert p['model_function'] == x.H4_MODEL_FUNCTION and 'variant' not in p
+    assert p['schedule']['batches_per_pass'] == 628 and p['schedule']['tail_rows'] == 23 and p['schedule']['logical_batches'] == 1256
+    assert p['schedule']['FIT_evaluation_after_updates'] == [628, 1256] and p['schedule']['checkpoint_after_updates'] == [256,512,768,1024,1256]
+    assert p['schedule']['readout_batch_rows'] == 96 and p['metadata']['SCORE_known_rows'] == 60694
+    assert {k:p['limits'][k] for k in adopted['derived_numerical_limits']} == adopted['derived_numerical_limits']
+    assert p['limits']['SCORE_source_arrays_decoded'] == 15 and p['limits']['episode_arrays_decoded'] == 5 and p['limits']['frozen_prediction_packet_loads'] == 7
+    assert p['execution']['outer_seconds'] == 9000 and p['execution']['internal_seconds'] == 8970
+
+
+@pytest.mark.parametrize('bad', ['admitted', 'model', 'cold'])
+def test_h4_scientific_acceptance_fails_before_parent_or_payload(monkeypatch, tmp_path, bad):
+    acceptance, design = ref('/accepted.json'), ref('/design.json')
+    a = {'status':'QUALIFIED_FRESH_INITIAL_GRADIENT_COLD_NOT_PREDICTIVE_EDGE','scientific_fit_authorized':False,
+        **{k:True for k in ('CURSOR001_full10_restored_equal','CURSOR002_full10_bitexact','outside_frozen_bitexact','distinct_cold_process','unknown_direct_loss_gradient_exact_zero')}}
+    d = {'acceptance':acceptance,'model_function':x.H4_MODEL_FUNCTION,'status':'ADOPTED_SOURCE_EVALUATION_QUALIFICATION_ONLY_NO_PLAN_ADMITTED'}
+    if bad == 'admitted': a['scientific_fit_authorized'] = True
+    elif bad == 'model': d['model_function'] = x.RELATIVE_MODEL_FUNCTION
+    else: a['CURSOR002_full10_bitexact'] = False
+    node = {'mechanics_acceptance':acceptance,'next_scientific_trial':{'prerequisites':acceptance,'scientific_design':design}}
+    policy = tmp_path/'policy.json';policy.write_text(json.dumps({'current_work':{x.WORK_KEY:{'next_H4_conservative_preference_candidate':node}}}))
+    monkeypatch.setattr(x.base,'POLICY',policy);monkeypatch.setattr(x.base,'read',lambda value:a if value==acceptance else d)
+    monkeypatch.setattr(x,'h4_qualification_inputs',lambda:pytest.fail('bad admission reached inputs'))
+    monkeypatch.setattr(np,'load',lambda *a,**kw:pytest.fail('metadata payload read'))
+    with pytest.raises(ValueError,match='H4_SCI_ACCEPTANCE'):x._h4_scientific_inputs(acceptance,design)
+
+
+def test_h4_scientific_readout_full_unknown_axis_proper_metric_and_nonmutation(monkeypatch, tmp_path):
+    p,_,_,target,_,prior=h4_qualification_fixture(monkeypatch,tmp_path)
+    model,ctx,*_=x._h4_qualification_model(p)
+    p['inputs']['h4_fit_class_prior']=x.base.publish_json(tmp_path,'prior.json',prior)
+    p['schedule']={'readout_batch_rows':2};p['metadata']['known_rows']=5
+    counts={'NN_forwards':0,'provider_packet_gathers':0,'forward_rows':0,'SCORE_rows':0}
+    pred,report,receipt,arrays=x._h4_scientific_readout(model,ctx,target,p,tmp_path,'FIT_PASS001',counts)
+    assert counts=={'NN_forwards':4,'provider_packet_gathers':4,'forward_rows':7,'SCORE_rows':0}
+    assert report['known_rows']==5 and report['unknown_rows']==2 and report['metrics']['prediction_valid_rows']==7
+    assert report['full_state_before']==report['full_state_after'] and report['metrics']['model']['known_count']==5
+    assert arrays['h4_preference_logits'].dtype==np.float32 and arrays['h4_preference_prediction_valid'].shape==(7,1)
+    assert pred['model_function']==x.H4_MODEL_FUNCTION and pred['fit_class_prior']==p['inputs']['h4_fit_class_prior']
+    original=x._h4_qualification_forward
+    def mutate(model,features):
+        with torch.no_grad():model.nonpersistent.add_(1)
+        return original(model,features)
+    monkeypatch.setattr(x,'_h4_qualification_forward',mutate)
+    with pytest.raises(ValueError,match='H4_SCI_READOUT_SUPPORT_NONMUTATION'):
+        x._h4_scientific_readout(model,ctx,target,p,tmp_path,'FIT_PASS002',counts)
+    assert not (tmp_path/'FIT_PASS002.npz').exists()
+
+
+def test_h4_scientific_views_reads_only_selected_members_and_fails_bad_inventory_bytes(monkeypatch,tmp_path):
+    arrays={'issue_ns':np.arange(3,dtype=np.int64),'unused':np.ones(3,np.float64)}
+    path=tmp_path/'source.npz';np.savez(path,**arrays);binding=x.base.ref(path)
+    headers={k:{'shape':list(a.shape),'dtype':a.dtype.str,'sha256':x.base.digest(a)}for k,a in arrays.items()}
+    cls=type(np.load(path,allow_pickle=False));original=cls.__getitem__;read=[]
+    def tracked(self,key):read.append(key);return original(self,key)
+    monkeypatch.setattr(cls,'__getitem__',tracked)
+    assert set(x._h4_scientific_views(binding,headers,('issue_ns',)))=={'issue_ns'} and read==['issue_ns']
+    bad=copy.deepcopy(headers);bad['issue_ns']['sha256']='0'*64
+    with pytest.raises(ValueError,match='H4_SCI_ARRAY_BYTES'):x._h4_scientific_views(binding,bad,('issue_ns',))
+    with pytest.raises(ValueError,match='H4_SCI_ARCHIVE_INVENTORY'):x._h4_scientific_views(binding,{'issue_ns':headers['issue_ns']},('issue_ns',))
+
+
+def test_h4_scientific_control_projection_preserves_tradeoffs_ties_invalid_and_negative_raw_MAE():
+    name='original_primary_linear_logistic_H4_raw_coordinate_reference';n=7
+    z=np.zeros((n,35),np.float64);z[:,[22,25,24,27]]=np.asarray([[3,1,-2,1],[1,3,2,1],[2,1,3,2],[1,1,2,2],[1,1,1,2],[3,1,1,2],[3,1,1,2]])
+    valid=np.ones((n,35),bool);valid[5,22]=False;z[6,27]=np.nan
+    packet={'issue_ns':np.arange(n,dtype=np.int64),'source_rows':np.arange(n,dtype=np.int64)+5,'regression':z,'regression_prediction_valid':valid}
+    headers={k:{'dtype':a.dtype.str,'shape':list(a.shape),'sha256':x.base.digest(a)}for k,a in packet.items()}
+    p={'metadata':{'SCORE_rows':n},'inputs':{'source':ref('/source.npz')},'controls':{name:{'input_key':'source','source_result':ref('/result.json'),'array_headers':headers,'consumed':list(packet)}}}
+    out=x._h4_scientific_control(p,name,packet)
+    assert out['arrays']['direction_class'].tolist()==[0,1,2,-1,2,-2,-2]
+    assert out['provenance']['negative_raw_MAE_predictions']=={'UP':1,'DOWN':0,'either':1}
+    p['controls']['tcn']=p['controls'][name]
+    h1={k:v for k,v in packet.items()if k in ('issue_ns','source_rows')};h1.update(conditional_side_logits=np.asarray([1.,-1.,0.,np.nan,2.,3.,4.])[:,None],conditional_side_prediction_valid=np.asarray([1,1,1,1,0,1,1],bool)[:,None])
+    p['controls']['tcn']={**p['controls']['tcn'],'consumed':list(h1),'array_headers':{k:{'dtype':a.dtype.str,'shape':list(a.shape),'sha256':x.base.digest(a)}for k,a in h1.items()}}
+    assert x._h4_scientific_control(p,'tcn',h1)['arrays']['direction_class'].tolist()==[0,1,-1,-2,-2,0,0]
+
+
+def test_h4_scientific_guard_and_inspect_use_only_own_outputs(monkeypatch,tmp_path):
+    captured=[];monkeypatch.setattr(x.ancestry,'payload_guard',lambda p:captured.append(p)or{'denied_attempts':0})
+    inputs={'feature_archive':ref('/features.npz')};p={'model_function':x.H4_MODEL_FUNCTION,'inputs':inputs,'payload_keys':['feature_archive'],'output_root':str(tmp_path/'OWN')}
+    x.relative_scientific_payload_guard(p);declared=captured[0]
+    allowed={declared['inputs'][v['input_key']]['path']for v in declared['payloads'].values()}
+    assert allowed=={'/features.npz'}|{str(tmp_path/'OWN'/name)for name in x.H4_SCI_OUTPUTS}
+    assert len([v for v in allowed if v.endswith('.pt')])==5 and not any('1416' in v or v.endswith('/INITIAL.pt')for v in allowed)
+    monkeypatch.setattr(x.base,'REPO',Path.cwd());monkeypatch.setattr(x.base,'git',lambda *a:'work/gx1-current');monkeypatch.setattr(x.base,'read',lambda _:p)
+    sentinel=object();calls=[];monkeypatch.setattr(x,'inspect_relative_scientific',lambda *a,**kw:calls.append(kw)or sentinel)
+    assert x.inspect_scientific(Path('/plan.json'),'a'*64,admitted=False)is sentinel
+    assert calls==[{'admitted':False,'model_function':x.H4_MODEL_FUNCTION}]
+
+
+def test_h4_scientific_fixed_lifecycle_without_extra_model_work_and_score_after_final(monkeypatch,tmp_path):
+    from contextlib import contextmanager
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    from gx1.audit import native_future_state_training_v1 as train
+    initial,_,_,_,cert,prior=h4_qualification_fixture(monkeypatch,tmp_path);fresh=x._h4_qualification_model
+    model,*_=fresh(initial);factory={'factory_state':x.cuda_state(model),'outside':x._qualification_outside(model),
+        'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()]}
+    def targets(n,k):
+        known=np.arange(n)<k;issue=np.arange(n,dtype=np.int64)*300_000_000_000
+        return {'issue_ns':issue,'source_rows':np.arange(n,dtype=np.int64)+100,'preference_class':np.where(known,np.arange(n)%3,-1).astype(np.int64),
+            'preference_mask':known,'preference_available_ns':np.where(known,issue+240*60_000_000_000,-1)}
+    ft,st=targets(70579,60215),targets(70881,60694);provider=object()
+    fc={'rows':70579,'provider':provider,'normalization':{},'feature_archive_decodes':1}
+    sc={'rows':70881,'provider':provider,'feature_archive_decodes':0,'h4_score_certificate':{'own_SCORE':True}}
+    def build(plan):
+        m,_,_,c,p,_,runtime,setup=fresh(initial)
+        return m,fc,ft,c,p,np.flatnonzero(ft['preference_mask']).astype(np.int64),runtime,setup
+    monkeypatch.setattr(x,'_h4_qualification_model',build)
+    for name in ('_qualification_model','_relative_qualification_model','_qualification_step','_relative_qualification_step'):
+        monkeypatch.setattr(x,name,lambda *a,**kw:pytest.fail('wrong numerical route'))
+    # Exercise exact scheduling/publication order without another real NN training test.
+    seen=[]
+    def step(model,optimizer,ctx,target,take,recipe,logical,canonical):
+        seen.append((logical,canonical,len(take)))
+        return {'canonical_active_batch':canonical,'rows':len(take),'issue_ns_sha256':x.base.digest(target['issue_ns'][take]),
+            'source_rows_sha256':x.base.digest(target['source_rows'][take]),'synthetic_no_NN':True}
+    monkeypatch.setattr(x,'_h4_qualification_step',step);monkeypatch.setattr(evidence,'compile_technical_evidence_layout',lambda **kw:{'contract_sha256':'d'*64})
+    @contextmanager
+    def contact(*a):yield {'synthetic':True}
+    monkeypatch.setattr(x,'scientific_contact',contact);monkeypatch.setattr(train,'release_phase_allocator_cache',lambda *a,**kw:{'label':kw['label']})
+    checkpoints=[]
+    def checkpoint(root,name,model,optimizer,trajectory,binding,cursor,steps,scores,runtime):
+        checkpoints.append(cursor);receipt=x.base.publish_json(root,name+'_RECEIPT.json',{'cursor':cursor,'scores':scores})
+        return {'checkpoint':ref(root/(name+'.pt')),'receipt':receipt}
+    monkeypatch.setattr(x,'scientific_checkpoint',checkpoint)
+    def score_context(plan,fit,counts):
+        assert checkpoints==[256,512,768,1024,1256] and json.loads((tmp_path/'FINAL1256_RECEIPT.json').read_text())['cursor']==1256
+        assert fit is fc;counts['SCORE_source_npz_decodes']+=1;counts['SCORE_source_arrays_decoded']+=15;counts['SCORE_target_projections']+=1
+        return sc,st
+    monkeypatch.setattr(x,'_h4_scientific_score_context',score_context)
+    def readout(model,ctx,target,plan,root,name,counts,score=False):
+        n=ctx['rows'];batches=(n+95)//96;counts['NN_forwards']+=batches;counts['provider_packet_gathers']+=batches;counts['forward_rows']+=n
+        if score:counts['SCORE_rows']+=n
+        arrays={'h4_preference_logits':np.zeros((n,3),np.float32),'h4_preference_prediction_valid':np.ones((n,1),bool),
+            'issue_ns':target['issue_ns'],'source_rows':target['source_rows']}
+        return {'arrays':ref(root/(name+'.npz')),'rows':n},{'rows':n,'known_rows':int(target['preference_mask'].sum())},ref(root/(name+'_SCORE.json')),arrays
+    monkeypatch.setattr(x,'_h4_scientific_readout',readout)
+    def diagnostic(plan,ctx,target,pred,meta,fit_scores,counts):
+        assert ctx is sc and counts['SCORE_rows']==70881 and set(fit_scores)=={'FIT_PASS001','FIT_PASS002'}
+        counts['frozen_prediction_packet_loads']+=7;counts['episode_npz_decodes']+=2;counts['episode_arrays_decoded']+=5
+        return {'synthetic':True}
+    monkeypatch.setattr(x,'_h4_scientific_diagnostics',diagnostic)
+    recipe=x.base.read(initial['inputs']['procedure'])['recipe'];initial['inputs'].update(scientific_design=ref('/design.json'),factory_reference=ref('/INITIAL_factory.json'),initial_score=ref('/INITIAL_score.json'))
+    limits={'model_constructions':1,'NN_forwards':3467,'provider_packet_gathers':3467,'forward_rows':332469,'optimizer_constructions':1,
+        'optimizer_updates':1256,'backward_calls':1256,'normalization_fits':0,'target_statistics_fits':0,'raw_feature_materializations':0,
+        'SCORE_rows':70881,'TEST_rows':0,'checkpoint_writes':5,'checkpoint_readbacks':5,'checkpoint_loads':0,'model_restores':0,'model_fits':1,
+        'frozen_prediction_packet_loads':7,'SCORE_target_projections':1,'SCORE_source_npz_decodes':1,'SCORE_source_arrays_decoded':15,'episode_npz_decodes':2,'episode_arrays_decoded':5}
+    plan={**initial,'factory':factory,'recipe':recipe,'contact_at_update':2,'limits':limits,'schedule':{'batch_rows':96,'batches_per_pass':628,
+        'tail_rows':23,'logical_batches':1256,'update_flags':[True]*1256,'FIT_evaluation_after_updates':[628,1256],
+        'checkpoint_after_updates':list(x.H4_SCI_CHECKPOINTS)}}
+    result=x.scientific(plan,ref('/SCI_plan.json'),tmp_path)
+    assert result['counts']==limits and result['initial_score_reused']==initial['inputs']['initial_score']
+    assert len(seen)==1256 and seen[627]==(627,627,23) and seen[-1]==(1255,627,23)
+    assert sum(v[2]for v in seen)==120430 and result['trajectory']['canonical_batch_bindings'][627]['rows']==23
+    assert result['FIT_scores']['FIT_PASS001']['known_rows']==60215 and result['FIT_scores']['FIT_PASS002']['known_rows']==60215
+    assert (tmp_path/'SCORE_H4_PREFERENCE_CERTIFICATE.json').is_file() and not result['qualification_weights_loaded']
+    assert not {'relative_fit_statistics','fit_prior','FIT_active_rows'}&set(result['trajectory'])
+
+
+def test_h4_scientific_score_context_projects_twelve_of_fifteen_views_and_fails_bad_join(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    target={'issue_ns':np.arange(3,dtype=np.int64),'source_rows':np.arange(3,dtype=np.int64)+10}
+    provider=object();fit={'provider':provider,'normalization':{'same':True},'input_binding':{'same':True}}
+    ctx={**fit,'population_role':'SCORE','rows':3,'feature_archive_decodes':0,'truth':{'issue_ns':target['issue_ns']},'source_rows':target['source_rows']}
+    inputs={k:ref('/'+k+'.json')for k in ('fold_manifest','score_source_arrays','score_source_certificate','score_source_schema','task_contract','h4_fit_certificate','h4_fit_class_prior')}
+    cert={'array_headers':{'original_inventory':True}};monkeypatch.setattr(x.base,'read',lambda r:cert if r==inputs['score_source_certificate']else{})
+    monkeypatch.setattr(x.data,'load_context',lambda r,**kw:ctx if kw=={'population':'score','shared_provider':provider}else pytest.fail('provider reload'))
+    events={k:np.arange(3)for k in x.H4_SCI_SOURCE_KEYS};reads=[]
+    monkeypatch.setattr(x,'_h4_scientific_views',lambda binding,headers,keys:reads.append((binding,keys))or events)
+    def project(**kw):
+        assert set(kw['source_arrays'])==set(x.RELATIVE_SOURCE_KEYS) and all(kw['source_arrays'][k]is events[k]for k in x.RELATIVE_SOURCE_KEYS)
+        assert kw['source_certificate_ref']==inputs['score_source_certificate'] and kw['source_schema_ref']==inputs['score_source_schema']
+        assert kw['expected_known_rows']==2 and kw['max_rows']==3
+        return target,{'own_SCORE':True}
+    monkeypatch.setattr(evidence,'project_h4_preference_score_targets',project)
+    p={'inputs':inputs,'metadata':{'SCORE_rows':3,'SCORE_known_rows':2,'SCORE_issue_ns_sha256':x.base.digest(target['issue_ns']),'SCORE_source_rows_sha256':x.base.digest(target['source_rows'])}}
+    counts={'SCORE_source_npz_decodes':0,'SCORE_source_arrays_decoded':0,'SCORE_target_projections':0}
+    actual,own=x._h4_scientific_score_context(p,fit,counts)
+    assert actual is ctx and own is target and actual['h4_source_events']is events and len(reads)==1
+    assert counts=={'SCORE_source_npz_decodes':1,'SCORE_source_arrays_decoded':15,'SCORE_target_projections':1}
+    ctx['source_rows']=ctx['source_rows']+1
+    with pytest.raises(ValueError,match='H4_SCI_SCORE_FULL_JOIN'):x._h4_scientific_score_context(p,fit,counts)

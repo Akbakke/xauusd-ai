@@ -1495,3 +1495,202 @@ def test_h4_scores_reject_wrong_class_validity_or_prior_before_scoring(bad):
     if bad == 'prior_class_order': a['class_prior']['class_order'] = ['DOWN','FLAT','UP']
     if bad.startswith('prior_') and bad != 'prior_seal': a['class_prior'] = e._seal({k:v for k,v in a['class_prior'].items() if k!='contract_sha256'})
     with pytest.raises(ValueError): e.h4_preference_score_sums(**a)
+
+
+
+def h4_path_score_fixture():
+    from gx1.audit import native_m5_price_path_episode_v1 as ep
+    fit = h4_preference_data_fixture(); pf = h4_preference_prior_fixture(); prior = e.fit_h4_preference_class_prior(**pf)
+    source = {k: np.concatenate((v, v), axis=0) for k, v in fit['source_arrays'].items()}; n = 10
+    source['issue_ns'] = np.arange(n, dtype=np.int64)*e.TICK_NS + 1640995200000000000
+    source['source_rows'] = np.arange(100, 100+n, dtype=np.int64)
+    source['endpoint_ns'] = source['issue_ns'][:, None] + np.array([1, 3, 12, 48, 288], np.int64)[None]*e.TICK_NS
+    known = source['path_observed'][:, 3] & source['scale_known'][:, 3]
+    source['regression_available_ns'][:, 22:28] = np.where(known[:, None], source['endpoint_ns'][:, 3, None], -1)
+    for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'): source[field+'_bps'] = source[field+'_atr']*10.
+    sc = copy.deepcopy(fit['source_certificate']); sc.update(population_role='SCORE', rows=n, lower_ns=int(source['issue_ns'][0]),
+        upper_ns=1672531200000000000, arrays={'path':'/synthetic/SCORE.npz','sha256':'6'*64},
+        issue_ns_sha256=e.metrics.digest(source['issue_ns']), source_rows_sha256=e.metrics.digest(source['source_rows']))
+    sc['array_headers'] = _relative_score_headers(source)
+    sc['array_headers'].update(_relative_score_headers({'atr_asof':np.ones((n,5),np.float64),
+        'atr_asof_available_ns':np.broadcast_to(source['issue_ns'][:,None],(n,5)).copy()}))
+    projection = dict(source_arrays={k:source[k] for k in e._H4_PREFERENCE_SOURCE_KEYS}, source_certificate=sc,
+        source_certificate_ref={'path':'/synthetic/SCORE_CERT.json','sha256':'7'*64}, source_schema=fit['source_schema'],
+        source_schema_ref=fit['task_contract']['source_schema'], fit_task_contract=fit['task_contract'],
+        fit_target_certificate=pf['target_certificate'], fit_class_prior=prior, max_rows=n, expected_known_rows=8)
+    targets, score_cert = e.project_h4_preference_score_targets(**projection)
+    logits = np.array([[3,0,0],[0,3,0],[3,0,0],[0,0,3],[0,3,0],[1,1,1],[0,3,0],[np.nan]*3,[3,0,0],[3,0,0]],np.float32)
+    valid = np.ones((n,1),bool); valid[7] = False
+    predictions = {'issue_ns':source['issue_ns'].copy(),'source_rows':source['source_rows'].copy(),
+        'h4_preference_logits':logits,'h4_preference_prediction_valid':valid}
+    def ref(name, digit): return {'path':'/synthetic/'+name,'sha256':digit*64}
+    provenance = {k:ref(k+'.json',str(i%9+1)) for i,k in enumerate(('source_arrays','source_certificate','source_schema',
+        'fit_task_contract','fit_target_certificate','fit_class_prior','design','reference_projection','context_result','context_arrays','association_result','association_arrays'))}
+    provenance.update(source_arrays=sc['arrays'],source_certificate=projection['source_certificate_ref'],source_schema=projection['source_schema_ref'],fit_task_contract=prior['task_contract'])
+    spec = e._seal({'schema_version':'gx1_native_H4_conservative_preference_model_v1','model_function':'native_h4_conservative_preference',
+        'task_contract_sha256':fit['task_contract']['contract_sha256'],'target_certificate_sha256':pf['target_certificate']['contract_sha256'],
+        'fit_class_prior_sha256':prior['contract_sha256'],'class_order':['UP','DOWN','UNRESOLVED'],'fit_cutoff_ns':fit['task_contract']['fit_cutoff_ns'],
+        'fit_class_probabilities_float64':prior['probabilities'],'initial_logits_float32':np.asarray([math.log(p) for p in prior['probabilities']],np.float32).astype(np.float64).tolist()})
+    controls = {}
+    for i,name in enumerate(e._H4_PATH_CONTROLS):
+        arrays = {'issue_ns':source['issue_ns'].copy(),'source_rows':source['source_rows'].copy(),
+            'direction_class':np.array([1,0,-1,2,1,0,-2,0,1,0],np.int64)}
+        raw = {k:sc['array_headers'][k] for k in ('issue_ns','source_rows')}
+        if i==0:
+            raw.update(regression={'shape':[n,35],'dtype':'<f8','sha256':'a'*64},regression_prediction_valid={'shape':[n,35],'dtype':'|b1','sha256':'b'*64})
+        else: raw.update(conditional_side_logits={'shape':[n,1],'dtype':'<f4','sha256':'a'*64},conditional_side_prediction_valid={'shape':[n,1],'dtype':'|b1','sha256':'b'*64})
+        cp = {'source_prediction':ref(name+'.npz','8'),'source_result':ref(name+'.json','9'),
+            'projection':name if i==0 else 'original_H1_conditional_logit_sign','source_array_headers':raw}
+        if i==0: cp['negative_raw_MAE_predictions']={'UP':1,'DOWN':0,'either':1}
+        controls[name]={'arrays':arrays,'array_headers':_relative_score_headers(arrays),'provenance':cp}
+    legs = np.zeros(4,ep.LEG_DTYPE)
+    for i,(origin,extreme,opposite,direction) in enumerate([(2,4,5,1),(4,7,8,-1),(7,8,9,1)]):
+        leg=legs[i];leg['scale']=3;leg['direction']=direction;leg['origin_ns']=source['issue_ns'][origin];leg['extreme_ns']=source['issue_ns'][extreme]
+        leg['origin_row']=source['source_rows'][origin];leg['extreme_row']=source['source_rows'][extreme]
+        leg['origin_price']=100.;leg['extreme_price']=100.+direction;leg['origin_ATR']=leg['extreme_ATR']=1.
+        leg['direction_confirm_ns']=source['issue_ns'][origin+1];leg['opposite_confirm_ns']=source['issue_ns'][opposite];leg['censor_ns']=-1
+        leg['episode_id']=ep._sha(['F1','H4',direction,int(leg['origin_row']),int(leg['extreme_row'])]).encode()
+    legs[3]['scale']=3;legs[3]['status']=2
+    contract=ep.episode_contract(); identity={'contract_sha256':contract['contract_sha256'],'fold_id':'F1','population_role':'SCORE',
+        'read_end_exclusive_ns':sc['upper_ns'],'levels_contract_sha256':'c'*64,
+        'source_binding':{k:ref(k+'.json','d') for k in ('native_manifest','native_close_source','causal_ATR_source')}}
+    ch={k:sc['array_headers'][k] for k in ('source_rows','atr_asof','atr_asof_available_ns')};ch['close_ns']=sc['array_headers']['issue_ns'];ch.update(_relative_score_headers({'legs':legs}))
+    context={'contract':contract,'identity':identity,'legs':legs,'legs_sha256':e.metrics.digest(legs),'array_headers':ch,
+        'provenance':{'result':provenance['context_result'],'arrays':provenance['context_arrays']}}
+    ledger={'assigned_leg_index':np.full((n,5,2),-1,np.int64),'association_known':np.zeros((n,5,2),bool),
+        'association_positive':np.zeros((n,5,2),bool),'phase_before0_after1':np.full((n,5,2),-1,np.int8)}
+    for row,side,index in [(0,0,0),(2,0,0),(1,1,1),(4,1,1),(7,0,2)]:
+        ledger['assigned_leg_index'][row,3,side]=index;ledger['association_known'][row,3,side]=ledger['association_positive'][row,3,side]=True
+        ledger['phase_before0_after1'][row,3,side]=int(source['issue_ns'][row]>=legs[index]['origin_ns'])
+    ledger['association_known'][6,3,1]=True
+    lh=_relative_score_headers(ledger); am={'schema_version':'gx1_native_close_episode_own_hit_association_v1','all_scales_reported_no_winner':True,
+        'identity':copy.deepcopy(identity),'episode_legs_sha256':context['legs_sha256'],'own_event_readout_issue_sha256':sc['issue_ns_sha256'],
+        'complete_legs_total':3,'noncomplete_fragments_total':1,'row_ledger':{k:{**h,'private_array':'READOUT__whole_close_episode_association__row_ledger__'+k} for k,h in lh.items()}}
+    association={'arrays':ledger,'array_headers':lh,'metadata':am,'provenance':{'result':provenance['association_result'],'arrays':provenance['association_arrays']}}
+    review=dict(predictions=predictions,prediction_array_headers=_relative_score_headers(predictions),model_contract=spec,targets=targets,
+        target_certificate=score_cert,source_arrays=source,source_certificate=sc,fit_task_contract=fit['task_contract'],
+        fit_target_certificate=pf['target_certificate'],fit_class_prior=prior,path_summary_quantiles=[0,.5,.9,.95,.99,1],
+        max_rows=n,provenance=provenance,controls=controls,episode_context=context,episode_association=association)
+    return projection,review
+
+
+def test_h4_SCORE_projection_and_main_same_cohort_paths_hand_oracle():
+    p,a=h4_path_score_fixture();r=e.review_h4_preference_outputs(**a)
+    assert a['targets']['preference_class'].tolist()==[0,1,2,2,-1,0,1,2,2,-1]
+    assert a['target_certificate']['population_role']=='SCORE' and a['fit_target_certificate']['population_role']=='FIT'
+    assert a['fit_class_prior']['class_counts']==[1,1,2] and r['known_rows']==8 and r['unknown_rows']==2
+    assert r['proper']['known_valid_rows']==7 and r['full_axis_support']['DOWN']['UNKNOWN']==1 and r['full_axis_support']['UP']['UNKNOWN']==1
+    assert {k:v['issues'] for k,v in r['full_axis_support'].items()}=={'UP':4,'DOWN':3,'UNRESOLVED':1,'exact_tie':1,'unavailable':1}
+    main=r['primary_path_comparison']['combined_UP_DOWN'];assert main['issues']==5
+    refs=main['references'];assert refs['own_chosen']['atr']['MFE']['mean']==2.
+    assert refs['alwaysLONG_PRIMARY']['atr']['MFE']['mean']==1.2 and refs['alwaysDOWN']['atr']['MFE']['mean']==2.4
+    assert refs['own_chosen']['atr']['pre_MFE_MAE_upper']['mean']==1.2
+    assert refs['own_chosen']['atr']['pre_MFE_MAE_upper']['quantiles'][2]['value']==pytest.approx(1.6)
+    assert refs['own_chosen']['bps']['MFE']['mean']==20. and refs['own_chosen']['atr']['MFE']['negative_count']==1
+    assert all(v['atr']['MFE']['count']==5 for v in refs.values())
+    assert r['target_statistics_fits']==r['NN_forwards']==r['model_fits']==0 and json.dumps(r,allow_nan=False)
+
+
+def test_h4_cached_H4_q90_groups_keep_all_legs_unknowns_and_shared_weights():
+    _,a=h4_path_score_fixture();r=e.review_h4_preference_outputs(**a);d=r['dependence_diagnostic']
+    assert d['complete_H4_legs']==3 and d['fragment_status_counts']['GAP_CENSORED']==1
+    assert (d['captured_before_origin'],d['captured_only_at_or_after_origin'],d['missed_or_unavailable_complete_legs'])==(2,0,1)
+    assert d['all_complete_H4_legs'][1]['preference_target_UNKNOWN_selected_issues']==1
+    assert d['all_complete_H4_legs'][2]['qualifying_cached_first_hit_issues']==1 and d['all_complete_H4_legs'][2]['missed_or_unavailable']
+    grouped=d['conditional_same_cohort_grouped_paths'];assert grouped['issues']==3 and grouped['unique_H4_legs']==2
+    assert grouped['known_not_associated_rows']==1 and grouped['association_UNKNOWN_rows']==1
+    refs=grouped['references'];assert refs['own_chosen']['atr']['MFE']['mean']==2.75
+    assert refs['alwaysLONG_PRIMARY']['atr']['MFE']['mean']==1.75 and refs['alwaysDOWN']['atr']['MFE']['mean']==2.25
+    assert 'inverse F64' in grouped['quantile_convention'] and d['first_hit_interval_timing'].startswith('UNKNOWN_')
+    assert all(v['atr']['MFE']['count']==3 for v in refs.values())
+    for name,control in r['frozen_directional_references'].items():
+        assert control['common_directional_rows']==3 and control['on_candidate_primary_cohort']['exact_tie']['issues']==1
+        assert control['on_candidate_primary_cohort']['unavailable']['issues']==1 and control['proper_score_comparison'] is False
+        assert all(v['atr']['MFE']['count']==3 for v in control['same_intersection_paths']['references'].values())
+    assert r['frozen_directional_references'][e._H4_PATH_CONTROLS[0]]['source_provenance']['negative_raw_MAE_predictions']['UP']==1
+
+
+def test_h4_SCORE_report_no_IO_no_mutation_or_refit_and_unknown_forecast_exclusion(monkeypatch):
+    _,a=h4_path_score_fixture();before=copy.deepcopy(a)
+    monkeypatch.setattr(np,'load',lambda *args,**kw:pytest.fail('payload IO'))
+    monkeypatch.setattr(e,'fit_h4_preference_class_prior',lambda **kw:pytest.fail('prior refit'))
+    r=e.review_h4_preference_outputs(**a)
+    for packet in ('source_arrays','predictions','targets'):
+        for k,v in a[packet].items():np.testing.assert_array_equal(v,before[packet][k])
+    assert a['provenance']==before['provenance'] and a['fit_class_prior']==before['fit_class_prior']
+    a['predictions']['h4_preference_logits'][9]=[0,0,9];a['prediction_array_headers']=_relative_score_headers(a['predictions'])
+    changed=e.review_h4_preference_outputs(**a)
+    assert changed['proper']['model']==r['proper']['model'] and changed['primary_path_comparison']==r['primary_path_comparison']
+
+
+def test_h4_bps_keeps_path_without_scale_while_primary_cohort_preserves_ATR_UNKNOWN():
+    p,a=h4_path_score_fixture();s=a['source_arrays'];s['scale_known'][0,3]=False
+    for field in ('mfe_atr','pre_mfe_mae_lower_atr','pre_mfe_mae_upper_atr'):s[field][0,3]=np.nan
+    s['regression'][0,22:28]=np.nan;s['regression_mask'][0,22:28]=False;s['regression_available_ns'][0,22:28]=-1
+    a['source_certificate']['array_headers'].update(_relative_score_headers(s));p['expected_known_rows']=7
+    a['targets'],a['target_certificate']=e.project_h4_preference_score_targets(**p)
+    r=e.review_h4_preference_outputs(**a)
+    assert r['known_rows']==7 and r['unknown_rows']==3 and r['primary_path_comparison']['combined_UP_DOWN']['issues']==4
+    assert np.isfinite(s['mfe_bps'][0,3]).all() and r['full_axis_support']['UP']['UNKNOWN']==2
+
+
+@pytest.mark.parametrize('bad',['role','endpoint','availability','unknown_payload','source_digest','schema','known_count'])
+def test_h4_SCORE_projection_rejects_own_clock_schema_mask_and_source_changes(bad):
+    p,a=h4_path_score_fixture();s=p['source_arrays'];cert=p['source_certificate']
+    if bad=='role':cert['population_role']='FIT'
+    if bad=='endpoint':s['endpoint_ns'][0,3]+=e.TICK_NS
+    if bad=='availability':s['regression_available_ns'][0,22]-=e.TICK_NS
+    if bad=='unknown_payload':s['mfe_atr'][4,3,0]=0.
+    if bad=='source_digest':s['mfe_atr'][0,3,0]+=1
+    if bad=='schema':p['source_schema']=e._seal({**{k:v for k,v in p['source_schema'].items() if k!='contract_sha256'},'side_order':['DOWN','UP']})
+    if bad=='known_count':p['expected_known_rows']-=1
+    if bad!='source_digest':cert['array_headers'].update(_relative_score_headers(s))
+    with pytest.raises(ValueError):e.project_h4_preference_score_targets(**p)
+
+
+@pytest.mark.parametrize('bad',['prediction_hash','valid_shape','target_unknown','target_formula','provenance','context_ref',
+    'context_clock','association_schema','association_clock','ledger_prefix','ledger_hash','ledger_phase','ledger_leg','ledger_known',
+    'control_missing','control_projection','control_code','quantiles'])
+def test_h4_readout_admitted_identity_failures_raise_instead_of_soft_UNKNOWN(bad):
+    _,a=h4_path_score_fixture();assoc=a['episode_association'];ledger=assoc['arrays']
+    if bad=='prediction_hash':a['prediction_array_headers']['h4_preference_logits']['sha256']='0'*64
+    if bad=='valid_shape':a['predictions']['h4_preference_prediction_valid']=np.ones((10,3),bool);a['prediction_array_headers']=_relative_score_headers(a['predictions'])
+    if bad in ('target_unknown','target_formula'):
+        a['targets']['preference_class'][4 if bad=='target_unknown' else 0]=2
+        a['target_certificate']['array_headers']=_relative_score_headers(a['targets'])
+        a['target_certificate']['class_counts']=np.bincount(a['targets']['preference_class'][a['targets']['preference_mask']],minlength=3).tolist()
+        a['target_certificate']=e._seal({k:v for k,v in a['target_certificate'].items() if k!='contract_sha256'})
+    if bad=='provenance':a['provenance']['source_arrays']={'path':'/wrong/SCORE.npz','sha256':'0'*64}
+    if bad=='context_ref':a['episode_context']['provenance']['arrays']={'path':'/wrong/context.npz','sha256':'0'*64}
+    if bad=='context_clock':a['episode_context']['array_headers']['close_ns']={'shape':[10],'dtype':'<i8','sha256':'0'*64}
+    if bad=='association_schema':assoc['metadata']['schema_version']='H1_renamed_H4'
+    if bad=='association_clock':assoc['metadata']['identity']['read_end_exclusive_ns']+=e.TICK_NS
+    if bad=='ledger_prefix':assoc['metadata']['row_ledger']['assigned_leg_index']['private_array']='H1_alias'
+    if bad=='ledger_hash':ledger['assigned_leg_index'][0,3,0]=1
+    if bad=='ledger_phase':ledger['phase_before0_after1'][0,3,0]=1
+    if bad=='ledger_leg':ledger['assigned_leg_index'][0,3,0]=3
+    if bad=='ledger_known':ledger['association_known'][0,3,0]=False
+    if bad in ('ledger_phase','ledger_leg','ledger_known'):
+        assoc['array_headers']=_relative_score_headers(ledger)
+        for k,h in assoc['array_headers'].items():assoc['metadata']['row_ledger'][k]={**h,'private_array':'READOUT__whole_close_episode_association__row_ledger__'+k}
+    if bad=='control_missing':a['controls'].pop('tcn')
+    if bad=='control_projection':a['controls']['tcn']['provenance']['projection']='new_confidence_gate'
+    if bad=='control_code':
+        cp=a['controls']['tcn'];cp['arrays']['direction_class'][0]=3;cp['array_headers']=_relative_score_headers(cp['arrays'])
+    if bad=='quantiles':a['path_summary_quantiles']=[0,.5,1]
+    with pytest.raises(ValueError):e.review_h4_preference_outputs(**a)
+
+
+def test_h4_legitimate_missing_associations_keep_all_denominators_without_H1_alias():
+    _,a=h4_path_score_fixture();assoc=a['episode_association'];ledger=assoc['arrays']
+    ledger['assigned_leg_index'][:]=-1;ledger['association_known'][:]=False;ledger['association_positive'][:]=False;ledger['phase_before0_after1'][:]=-1
+    assoc['array_headers']=_relative_score_headers(ledger)
+    for k,h in assoc['array_headers'].items():assoc['metadata']['row_ledger'][k]={**h,'private_array':'READOUT__whole_close_episode_association__row_ledger__'+k}
+    r=e.review_h4_preference_outputs(**a);d=r['dependence_diagnostic']
+    assert d['complete_H4_legs']==3 and d['missed_or_unavailable_complete_legs']==3
+    g=d['conditional_same_cohort_grouped_paths'];assert g['issues']==0 and g['association_UNKNOWN_rows']==5
+    assert g['references']['own_chosen']['atr']['MFE']['mean'] is None and r['primary_path_comparison']['combined_UP_DOWN']['issues']==5
+    a['episode_context']['provenance']['arrays']={'path':'/bad/context.npz','sha256':'0'*64}
+    a['predictions']['h4_preference_prediction_valid'][:]=False;a['predictions']['h4_preference_logits'][:]=np.nan
+    a['prediction_array_headers']=_relative_score_headers(a['predictions'])
+    with pytest.raises(ValueError):e.review_h4_preference_outputs(**a)
