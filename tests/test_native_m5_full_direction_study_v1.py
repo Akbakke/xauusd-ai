@@ -1898,7 +1898,8 @@ def test_relative_scientific_readout_global_f64_support_and_state(monkeypatch, t
     assert not (tmp_path / 'FIT_PASS002.npz').exists()
 
 
-def test_relative_scientific_builder_metadata_only_exact_counts_and_budget(monkeypatch, tmp_path):
+@pytest.mark.parametrize('variant', [None, 'reverse_whole_batches'])
+def test_relative_scientific_builder_metadata_only_exact_counts_and_budget(monkeypatch, tmp_path, variant):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     recipe = {'train_batch_rows': 96, 'passes': 2, 'checkpoint_every_optimizer_updates': 256, 'scheduler': None}
     procedure = x.base.publish_json(tmp_path, 'procedure.json', {'recipe': recipe})
@@ -1912,8 +1913,15 @@ def test_relative_scientific_builder_metadata_only_exact_counts_and_budget(monke
     monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None); monkeypatch.setattr(x.base, 'git', lambda *a: 'commit')
     for name in ('planning_inputs', 'metadata', 'prepare', '_scientific_parent_proof'):
         monkeypatch.setattr(x, name, lambda *a, **kw: pytest.fail('old SIDE setup'))
+    parent_calls = []
+    monkeypatch.setattr(x, '_relative_order_ablation_inputs', lambda *a: parent_calls.append(a) or {'order_reason': ref('/fixed_reason.json')})
     p = x.build_relative_scientific_plan(name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_003', source_owners={},
-        runtime={'source_commit': 'commit'}, acceptance=ref('/own_acceptance.json'))
+        runtime={'source_commit': 'commit'}, acceptance=ref('/own_acceptance.json'), variant=variant)
+    if variant is None:
+        assert 'variant' not in p and 'canonical_batch_order' not in p['schedule'] and 'FIT_error_diagnostic_calls' not in p['limits'] and not parent_calls
+    else:
+        assert p['variant'] == variant and p['schedule']['canonical_batch_order'] == list(range(707, -1, -1))
+        assert p['limits']['FIT_error_diagnostic_calls'] == 1 and len(parent_calls) == 1
     assert p['model_function'] == x.RELATIVE_MODEL_FUNCTION and p['limits']['NN_forwards'] == 3627 and p['limits']['forward_rows'] == 347841
     assert p['limits']['optimizer_updates'] == 1416 and p['limits']['frozen_prediction_packet_loads'] == 7
     assert p['schedule']['batches_per_pass'] == 708 and p['schedule']['tail_rows'] == 29 and p['schedule']['FIT_evaluation_after_updates'] == [708, 1416]
@@ -2053,3 +2061,79 @@ def test_relative_fit_diagnostic_loads_three_cached_packets_and_blocks_stat_refi
     assert calls == ['relative_fit_arrays','fit_pass001_arrays','fit_pass002_arrays']
     assert result['complete'] is True and result['counts'] == limits and result['CUDA_initialized'] is False
     assert saved == [('FIT_ERROR_DECOMPOSITION.json', {'diagnosed': True})]
+
+
+def test_relative_reverse_mapping_preserves_both_complete_passes_tail_and_native_rows():
+    active = np.arange(2678, 70579, dtype=np.int64)
+    schedule = {'batch_rows': 96, 'batches_per_pass': 708, 'canonical_batch_order': list(range(707, -1, -1))}
+    for pass_index in range(2):
+        batches = [x._relative_reverse_scientific_batch(schedule, active, pass_index * 708 + offset + 1) for offset in range(708)]
+        assert [index for index, _ in batches] == list(range(707, -1, -1))
+        assert len(batches[0][1]) == 29 and len(batches[-1][1]) == 96
+        joined = np.concatenate([take for _, take in batches])
+        assert len(joined) == 67901 and np.array_equal(np.sort(joined), active)
+        assert all(np.array_equal(take, active[index * 96:min((index + 1) * 96, len(active))]) for index, take in batches)
+
+
+def test_relative_reverse_trajectory_binds_exact_actual_batch_hashes():
+    active = np.arange(2678, 70579, dtype=np.int64); issue = np.arange(70579, dtype=np.int64) * 300_000_000_000
+    target = {'issue_ns': issue, 'source_rows': np.arange(70579, dtype=np.int64) + 100,
+        'contrast_mask': np.repeat((np.arange(70579) >= 2678)[:, None], 2, axis=1)}
+    plan = {'variant': x.RELATIVE_REVERSE_VARIANT, 'metadata': {'model_contract': {}, 'runtime': {'library_versions': {}, 'gpu': {}}},
+        'inputs': {key: ref('/' + key + '.json') for key in ('normalization', 'task_contract', 'relative_fit_certificate', 'relative_fit_statistics',
+            'relative_full_axis_proof', 'factory_reference')},
+        'schedule': {'batch_rows': 96, 'batches_per_pass': 708, 'canonical_batch_order': list(range(707, -1, -1))}}
+    trajectory = x._relative_scientific_trajectory(plan, ['readout.weight'], active, target, {})
+    assert trajectory['schedule'] == plan['schedule'] and len(trajectory['canonical_batch_bindings']) == 708
+    for cursor in (1, 2, 708, 709, 1416):
+        index, take = x._relative_reverse_scientific_batch(plan['schedule'], active, cursor)
+        binding = trajectory['canonical_batch_bindings'][index]
+        assert binding == {'canonical_active_batch': index, 'rows': len(take), 'issue_ns_sha256': x.base.digest(issue[take]),
+            'source_rows_sha256': x.base.digest(target['source_rows'][take])}
+    plan.pop('variant')
+    assert 'canonical_batch_bindings' not in x._relative_scientific_trajectory(plan, ['readout.weight'], active, target, {})
+
+
+def test_relative_reverse_fit_decomposition_reuses_memory_no_forward_decode_or_statfit(monkeypatch, tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    keys = ('full_rows', 'known_rows', 'unknown_rows', 'issue_ns_sha256', 'source_rows_sha256', 'common_known_mask_sha256',
+        'fit_task_contract_sha256', 'fit_target_certificate_sha256', 'fit_statistics_sha256')
+    reference = {key: key for key in keys}; reference['passes'] = {}
+    current = copy.deepcopy(reference)
+    fields = ('raw_MSE', 'normalized_MSE', 'bias_squared', 'prediction_centered_variance', 'covariance_benefit_2Cov')
+    for name in ('FIT_PASS001', 'FIT_PASS002'):
+        reference['passes'][name] = {'equal_mean_normalized_MSE': 1., 'targets': {target: {key: .5 for key in fields} for target in ('D_MFE', 'D_upperMAE')}}
+        current['passes'][name] = {'equal_mean_normalized_MSE': .9, 'targets': {target: {key: .4 for key in fields} for target in ('D_MFE', 'D_upperMAE')}}
+    inputs = {key: ref('/' + key + '.json') for key in ('task_contract', 'initial_score', 'order_reference_decomposition', 'order_reason')}
+    docs = {inputs['task_contract']['path']: {}, inputs['initial_score']['path']: {'metrics': {'own_INITIAL': True}},
+        inputs['order_reference_decomposition']['path']: reference}
+    monkeypatch.setattr(x.base, 'read', lambda value: docs[value['path']])
+    owner = SimpleNamespace(fit_relative_path_statistics=lambda *a: pytest.fail('statfit escaped guard'))
+    monkeypatch.setattr(x, 'model_owner', lambda: owner)
+    monkeypatch.setattr(x, 'decode_npz', lambda *a: pytest.fail('reloaded cached payload'))
+    monkeypatch.setattr(np, 'load', lambda *a, **kw: pytest.fail('NPZ decode'))
+    monkeypatch.setattr(x, '_relative_qualification_forward', lambda *a: pytest.fail('extra NN forward'))
+    targets = {'same_memory': True}; predictions = {name: {'same_memory': name} for name in reference['passes']}; calls = []
+    def pure(**kw):
+        assert kw['targets'] is targets and kw['predictions_by_pass'] is predictions
+        with pytest.raises(RuntimeError, match='RELATIVE_REVERSE_STAT_FIT_FORBIDDEN'): owner.fit_relative_path_statistics()
+        calls.append(kw); return current
+    monkeypatch.setattr(evidence, 'relative_path_fit_error_decomposition', pure)
+    scores = {name: {'metrics': {}} for name in reference['passes']}; preds = {name: {'array_headers': {}} for name in reference['passes']}
+    result = x._relative_scientific_fit_decomposition({'inputs': inputs, 'metadata': {'FIT_rows': 70579}}, ref('/new_plan.json'), tmp_path,
+        targets, {}, {}, predictions, scores, preds)
+    saved = json.loads(Path(result['path']).read_text())
+    assert len(calls) == 1 and saved['decomposition'] == current and saved['reference_decomposition'] == inputs['order_reference_decomposition']
+    assert saved['reverse_minus_reference']['FIT_PASS002']['targets']['D_upperMAE']['bias_squared'] == pytest.approx(-.1)
+    current['common_known_mask_sha256'] = 'different'
+    with pytest.raises(ValueError, match='RELATIVE_REVERSE_DECOMPOSITION_POPULATION_MATCH'):
+        x._relative_scientific_fit_decomposition({'inputs': inputs, 'metadata': {'FIT_rows': 70579}}, ref('/new_plan.json'), tmp_path,
+            targets, {}, {}, predictions, scores, preds)
+
+
+def test_relative_scientific_unknown_order_variant_rejected_before_runtime(monkeypatch):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda *a: pytest.fail('runtime for unknown variant'))
+    with pytest.raises(ValueError, match='RELATIVE_SCI_VARIANT'):
+        x.build_relative_scientific_plan(name='NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_004', source_owners={}, runtime={},
+            acceptance=ref('/acceptance.json'), variant='random_shuffle')

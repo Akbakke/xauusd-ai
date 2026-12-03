@@ -17,14 +17,16 @@ fra minutter til timer/dager, som grunnlag for senere handler. Støy/lite retnin
 er ikke målmuligheter; ingen gjettede terskler/nyttevekter eller SCORE-utvalg.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_FIT_OFFSET_DIAGNOSED_REVERSE_BATCH_ABLATION_DESIGN_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_REVERSE_BATCH_SOURCE_QUALIFIED_PLAN_NEXT`.
 SCI003 er COMPLETE/konsumert/fysiskSOURCE+FINAL, uavhengig JSON-review PASS;
 kandidaten er IKKE kvalifisert. CPU-diagnosen COMPLETE/konsumert; ingen aktivjobb/plan, alle6
 treningsflagg false. Egen data/statistikk/modell/INITIAL/gradient/full10cold er
 teknisk kvalifisert; denne faste H1-fit viste ikke bedreprognoser/lavMAE-edge.
 33 utrackede configs/research/NATIVE_TA_OOF_* beholdes urørt. --check er kun
 observasjon. Konsumerte OOF/12punkt/SIDE/readout/data/INITIAL/SCI-planer
-relanseres aldri. Neste er avgrenset cachedFIT-feildiagnose, ikke ny fit; kilde/eksaktplan kvalifisert, preflight/fysiskSOURCE PASS, diagnose COMPLETE; FINAL/review gjenstår.
+relanseres aldri. CachedFIT-diagnosen er ferdig/fysiskFINAL/review PASS.
+Neste er én helbatch-rekkefølgetest; ny variantkilde kvalifisert,
+ingen ny fit/plan innrømmet.
 
 ## Målt vitenskapelig grunnlag
 
@@ -232,9 +234,18 @@ AdamW/lr/clip/seed/passbudsjett bevares. Samme1416updates/3627forwards/347841rad
 Plan/trajectory/checkpoints binder eksaktbatchmapping. Beggetargets FITfeil+
 bias²/Var/2Cov sammenliknes med frozenmean/SCI003; lavereoffset alene er ikkeedge.
 2022SCORE er allerede eksponertutvikling, ingen nygeneralisering/utvalg/terskel.
-Minste kvalifiserte endring i eksisterende scientific-eier, gammelchronological
+Minste variantendring bygges i eksisterende scientific-eier, gammelchronological
 standard bevares. Ingen nyONLINefunksjon eller generiskmekanikkreplay. Nyeksakt
-plan/physicalSOURCE/preflight før engangsadmisjon; source/fit ikke innrømmet nå.
+plan/physicalSOURCE/preflight før engangsadmisjon; source kvalifisert, fit ikke innrømmet nå.
+Ny variant binder708batcher medfaktiske rad-/issuehash i trajektorien.
+Den ferdigkvalifiserte cachedFIT-dekomponeringen gjenbrukes på allerede lagrede
+CPU-readoutarrays førSCORE:1ren diagnose/null ekstraNN/NPZdekode/statfit.
+GamleSCI003 ogdiagnoseSOURCE+FINAL autentiseres; den senere reviewJSON binds
+som nySOURCE-input, aldri feilaktig som medlem av gammelFINAL.
+Kilde8b6ee726/testba1b1b6e er kvalifisert:134workerPASS; uendretpure139/
+vakt161/modell84/checkpoint4 gjenbrukt. Metadata-only230eiere/defaultplanidentitet/
+18nye JSON-ref/2fysiske foreldre PASS, syntaks2filer/stalepaths/diffcheck PASS.
+Source/metadatakvitteringer i next_native_mean_order_ablation; nyplan gjenstår.
 Designstatus/krav i next_native_mean_order_ablation. Andre TF/lavMAE-edge/økonomi
 forblir ubevist. Goal er fortsatt aktivt, ikke oppnådd.
 

@@ -1589,10 +1589,14 @@ def scientific(plan, binding, root):
     layout = evidence.compile_technical_evidence_layout(input_normalization=fit_ctx['normalization'])
     steps, timing, checkpoints, fit_scores, prediction_refs = [], [], {}, {}, {}; contact = None
     scores = {'INITIAL': plan['inputs']['initial_score']}; batch = plan['schedule']['batch_rows']; batches = plan['schedule']['batches_per_pass']
-    allocator = []
+    allocator = []; reverse = relative and plan.get('variant') == RELATIVE_REVERSE_VARIANT; fit_prediction_arrays = {}; fit_decomposition = None
     need(len(active) == (batches - 1) * batch + plan['schedule']['tail_rows'], 'SCI_ACTUAL_SAMPLER_GEOMETRY')
     for cursor in range(1, plan['schedule']['logical_batches'] + 1):
-        j = (cursor - 1) % batches; take = active[j * batch:min((j + 1) * batch, len(active))]; began = time.monotonic()
+        if reverse:
+            j, take = _relative_reverse_scientific_batch(plan['schedule'], active, cursor)
+        else:
+            j = (cursor - 1) % batches; take = active[j * batch:min((j + 1) * batch, len(active))]
+        began = time.monotonic()
         if cursor == plan['contact_at_update']:
             with scientific_contact(model, layout) as contact:
                 step = (_relative_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if relative
@@ -1601,6 +1605,9 @@ def scientific(plan, binding, root):
             step = (_relative_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if relative
                     else _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j))
         counts['NN_forwards'] += 1; counts['provider_packet_gathers'] += 1; counts['forward_rows'] += len(take)
+        if reverse:
+            need({key: step[key] for key in ('canonical_active_batch', 'rows', 'issue_ns_sha256', 'source_rows_sha256')}
+                 == trajectory['canonical_batch_bindings'][j], 'RELATIVE_REVERSE_ACTUAL_BATCH_BINDING')
         counts['optimizer_updates'] += 1; counts['backward_calls'] += 1; steps.append(step)
         timing.append({'cursor': cursor, 'rows': len(take), 'seconds': time.monotonic() - began})
         if cursor in plan['schedule']['FIT_evaluation_after_updates']:
@@ -1609,7 +1616,9 @@ def scientific(plan, binding, root):
             allocator.append(train.release_phase_allocator_cache(model, optimizer, label='TRAIN_TO_' + name))
             pred, report, receipt, arrays = (_relative_scientific_readout(model, fit_ctx, target, plan, root, name, counts) if relative
                 else scientific_readout(model, fit_ctx, target, prior, plan, root, name, counts))
-            fit_scores[name] = report; scores[name] = receipt; prediction_refs[name] = pred; del arrays
+            fit_scores[name] = report; scores[name] = receipt; prediction_refs[name] = pred
+            if reverse: fit_prediction_arrays[name] = arrays
+            del arrays
             if cursor < plan['schedule']['logical_batches']:
                 allocator.append(train.release_phase_allocator_cache(model, optimizer, label=name + '_TO_TRAIN'))
         if cursor in plan['schedule']['checkpoint_after_updates']:
@@ -1619,6 +1628,13 @@ def scientific(plan, binding, root):
     need(counts['optimizer_updates'] == (1416 if relative else 270) and contact is not None, 'SCI_FIXED_FINAL_ONLY')
     counts['model_fits'] += 1
     cold.require_outside(outside, _qualification_outside(model))
+    if reverse:
+        before_diagnostic = cuda_state(model)
+        fit_decomposition = _relative_scientific_fit_decomposition(plan, binding, root, target, certificate, statistics,
+            fit_prediction_arrays, fit_scores, prediction_refs)
+        counts['FIT_error_diagnostic_calls'] += 1
+        need(cuda_state(model) == before_diagnostic and _qualification_outside(model) == outside, 'RELATIVE_REVERSE_FIT_DIAGNOSTIC_NONMUTATION')
+        fit_prediction_arrays.clear()
     allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FIT_PASS002_TO_FINAL_SCORE'))
     score_ctx, score_target = _relative_scientific_score_context(plan, fit_ctx) if relative else scientific_score_context(plan, fit_ctx)
     if relative:
@@ -1635,6 +1651,7 @@ def scientific(plan, binding, root):
         'model_contract': model.research_objective, 'extra_forwards': 0, 'extra_backwards': 0,
         'scope': 'actual family/TF calls and existing-loss gradients; no family predictive/economic utility claim'})
     return {'complete': True, **({'model_function': RELATIVE_MODEL_FUNCTION, 'initial_score_reused': plan['inputs']['initial_score']} if relative else {}),
+        **({'variant': RELATIVE_REVERSE_VARIANT, 'FIT_error_decomposition': fit_decomposition} if reverse else {}),
         'metadata_identity': plan['metadata'], 'counts': counts, 'trajectory': trajectory,
         'setup_seconds': setup, 'training_timing': timing, 'FIT_scores': fit_scores, 'FIT_predictions': prediction_refs,
         'allocator_phase_releases': allocator, 'frozen_prediction_packet_loads': counts['frozen_prediction_packet_loads'],
@@ -2338,10 +2355,11 @@ def _relative_scientific_inputs(acceptance):
     return args, inputs, facts, parents, factory, documents, reference, payloads
 
 
-def build_relative_scientific_plan(*, name, source_owners, runtime, acceptance):
+def build_relative_scientific_plan(*, name, source_owners, runtime, acceptance, variant=None):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_scientific_execution
     need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'RELATIVE_SCI_NAME')
+    need(variant is None or variant == RELATIVE_REVERSE_VARIANT, 'RELATIVE_SCI_VARIANT')
     core.future_cuda_require_runtime(runtime)
     need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'RELATIVE_SCI_RUNTIME_SOURCE')
     with metadata_only():
@@ -2349,6 +2367,8 @@ def build_relative_scientific_plan(*, name, source_owners, runtime, acceptance):
         recipe = base.read(inputs['procedure'])['recipe']
         need((facts['FIT_rows'], facts['known_rows'], recipe['train_batch_rows'], recipe['passes'], recipe['checkpoint_every_optimizer_updates'], recipe['scheduler'])
              == (70579, 67901, 96, 2, 256, None), 'RELATIVE_SCI_FIXED_RECIPE')
+        if variant == RELATIVE_REVERSE_VARIANT:
+            inputs.update(_relative_order_ablation_inputs(inputs, facts, recipe))
     initial, warm, cold = (documents[role + '_result'] for role in ('initial', 'warm', 'cold'))
     estimate = initial['setup_seconds'] + 1414 * warm['timing'][0]['seconds'] + 2 * max(warm['timing'][1]['seconds'], cold['timing'][0]['seconds']) + (2 + 739 / 736) * initial['elapsed_seconds']
     limits = {'model_constructions': 1, 'NN_forwards': 3627, 'provider_packet_gathers': 3627, 'forward_rows': 347841,
@@ -2356,7 +2376,7 @@ def build_relative_scientific_plan(*, name, source_owners, runtime, acceptance):
         'target_statistics_fits': 0, 'raw_feature_materializations': 0, 'SCORE_rows': 70881, 'TEST_rows': 0,
         'checkpoint_writes': 6, 'checkpoint_readbacks': 6, 'checkpoint_loads': 0, 'model_restores': 0,
         'frozen_prediction_packet_loads': 7, 'model_fits': 1}
-    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'model_function': RELATIVE_MODEL_FUNCTION,
+    plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'model_function': RELATIVE_MODEL_FUNCTION,
         'name': name, 'stage': name.lower(), 'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
         'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners, 'inputs': inputs, 'parents': args['parents'],
         'scientific_parents': {role: {k: role + '_' + k for k in refs} for role, refs in parents.items()},
@@ -2375,6 +2395,11 @@ def build_relative_scientific_plan(*, name, source_owners, runtime, acceptance):
         'execution': full_direction_cuda_scientific_execution(model_function=RELATIVE_MODEL_FUNCTION), 'max_invocations': 1, 'limits': limits,
         'training_authorized': True, 'main_fit_authorized': False, 'full_epoch_authorized': False, 'model_or_threshold_selection_authorized': False,
         'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+    if variant == RELATIVE_REVERSE_VARIANT:
+        plan['variant'] = variant
+        plan['schedule']['canonical_batch_order'] = list(range(707, -1, -1))
+        plan['limits']['FIT_error_diagnostic_calls'] = 1
+    return plan
 
 
 def inspect_relative_scientific(path, sha256, *, admitted):
@@ -2393,7 +2418,7 @@ def inspect_relative_scientific(path, sha256, *, admitted):
          and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'RELATIVE_SCI_FROZEN_SOURCE')
     pref = base.ref(base.POLICY); validate_scientific_gate(base.read(pref), p, binding, admitted=admitted)
     guard = relative_scientific_payload_guard(p)
-    rebuilt = build_relative_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'], acceptance=p['inputs']['qualification_acceptance'])
+    rebuilt = build_relative_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'], acceptance=p['inputs']['qualification_acceptance'], variant=p.get('variant'))
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_SCI_CANONICAL_METADATA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
     return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
@@ -2411,12 +2436,21 @@ def relative_scientific_payload_guard(plan):
 
 
 def _relative_scientific_trajectory(plan, names, active, target, recipe):
-    return {'schema_version': SCHEMA + '_relative_scientific_trajectory', 'model_function': RELATIVE_MODEL_FUNCTION,
+    value = {'schema_version': SCHEMA + '_relative_scientific_trajectory', 'model_function': RELATIVE_MODEL_FUNCTION,
         'model_contract': plan['metadata']['model_contract'], 'optimizer_parameter_names': names, 'schedule': plan['schedule'], 'recipe': recipe,
         'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
         **{k: plan['inputs'][k] for k in ('normalization', 'task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')},
         'known_sampler_rows_sha256': base.digest(active), 'common_known_mask_sha256': base.digest(target['contrast_mask'][:, 0]),
         'FIT_active_issue_ns_sha256': base.digest(target['issue_ns'][active]), 'initial_factory_reference': plan['inputs']['factory_reference']}
+    if plan.get('variant') == RELATIVE_REVERSE_VARIANT:
+        batch = plan['schedule']['batch_rows']; count = plan['schedule']['batches_per_pass']
+        need(plan['schedule']['canonical_batch_order'] == list(range(count - 1, -1, -1)), 'RELATIVE_REVERSE_EXACT_BATCH_ORDER')
+        value['canonical_batch_bindings'] = []
+        for index in range(count):
+            take = active[index * batch:min((index + 1) * batch, len(active))]
+            value['canonical_batch_bindings'].append({'canonical_active_batch': index, 'rows': len(take),
+                'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take])})
+    return value
 
 
 def _relative_scientific_score_context(plan, fit_ctx):
@@ -2624,6 +2658,83 @@ def relative_path_fit_diagnostic(plan, binding, root):
     ref = base.publish_json(root, 'FIT_ERROR_DECOMPOSITION.json', report)
     return {'complete': True, 'kind': 'relative_path_fit_diagnostic', 'counts': counts, 'diagnostic': ref,
         'CUDA_initialized': False, 'scientific_fit_authorized': False, 'target_statistics_fits': 0}
+
+
+RELATIVE_REVERSE_VARIANT = 'reverse_whole_batches'
+
+
+def _relative_order_ablation_inputs(inputs, facts, recipe):
+    policy = json.loads(base.POLICY.read_text()); work = policy['current_work'][WORK_KEY]
+    design = work['next_native_mean_order_ablation']; review = base.read(design['reason']); extra, parents, docs = {}, {}, {}
+    for role, node in (('order_reference', work['scientific_trial']), ('order_diagnosis', work['next_bounded_diagnosis'])):
+        gate = policy[base.read(node['plan'])['stage']]
+        refs = {k: gate[k] for k in ('plan', 'claim', 'result', 'terminal')}
+        refs.update({label + '_' + k: gate[label + '_backup'][k] for label in ('SOURCE', 'FINAL') for k in ('receipt', 'manifest')})
+        extra.update({role + '_' + k: value for k, value in refs.items()}); parents[role] = {k: role + '_' + k for k in ancestry.PARENT_KEYS}
+    docs.update({k: base.read(value) for k, value in extra.items()})
+    parent_metadata_witness(extra, parents, docs, policy)
+    reference, result = docs['order_reference_plan'], docs['order_reference_result']
+    diagnostic, diagnostic_result = docs['order_diagnosis_plan'], docs['order_diagnosis_result']
+    need(design['single_change'] == 'reverse_existing_whole_known_FIT_batches' and design['canonical_batch_count'] == 708
+         and design['original_reference'] == extra['order_reference_result'] and design['reason'] == work['next_bounded_diagnosis']['comparative_review']
+         and reference['kind'] == 'cuda_scientific' and reference['model_function'] == RELATIVE_MODEL_FUNCTION and reference.get('variant') is None
+         and reference['recipe'] == recipe and reference['metadata']['model_contract'] == facts['model_contract']
+         and reference['source_owners'][MODEL_PATH] == base.sha(base.REPO / MODEL_PATH)
+         and result['complete'] is True and result['counts'] == reference['limits'] and result['counts']['optimizer_updates'] == 1416
+         and result['qualification_weights_loaded'] is False
+         and diagnostic['kind'] == 'relative_path_fit_diagnostic' and diagnostic_result['complete'] is True
+         and diagnostic_result['counts'] == diagnostic['limits'] and diagnostic_result['counts']['target_statistics_fits'] == 0
+         and diagnostic['inputs']['sci_result'] == extra['order_reference_result']
+         and all(reference['inputs'][k] == inputs[k] for k in ('fold_manifest', 'normalization', 'input_binding', 'source_snapshot',
+             'relative_fit_arrays', 'relative_fit_certificate', 'relative_fit_statistics', 'task_contract', 'relative_full_axis_proof', 'initial_score')),
+         'RELATIVE_REVERSE_ADOPTED_REFERENCE')
+    need(all(review[k] == extra['order_diagnosis_' + k] for k in ('plan', 'result', 'claim', 'terminal'))
+         and all(review[label + '_backup'] == {k: extra['order_diagnosis_' + label + '_' + k] for k in ('receipt', 'manifest')} for label in ('SOURCE', 'FINAL'))
+         and review['diagnostic'] == diagnostic_result['diagnostic'] and review['all_source_policy_input_bookends'] is True,
+         'RELATIVE_REVERSE_REASON_CHAIN')
+    pairs = {(v['path'], v['sha256']) for label in ('SOURCE', 'FINAL') for v in docs['order_diagnosis_' + label + '_manifest']['files']}
+    _qualification_extra(extra, 'order_reference_decomposition', diagnostic_result['diagnostic'], pairs)
+    baseline = base.read(extra['order_reference_decomposition'])
+    need(baseline['full_rows'] == facts['FIT_rows'] == 70579 and baseline['known_rows'] == facts['known_rows'] == 67901
+         and baseline['unknown_rows'] == facts['unknown_rows'] == 2678
+         and baseline['issue_ns_sha256'] == facts['FIT_issue_ns_sha256'] and baseline['source_rows_sha256'] == facts['FIT_source_rows_sha256']
+         and baseline['common_known_mask_sha256'] == facts['common_known_mask_sha256']
+         and baseline['fit_task_contract_sha256'] == facts['model_contract']['task_contract_sha256']
+         and baseline['fit_target_certificate_sha256'] == facts['model_contract']['target_certificate_sha256']
+         and baseline['fit_statistics_sha256'] == facts['model_contract']['fit_statistics_sha256'], 'RELATIVE_REVERSE_MATCHED_FIT_BASELINE')
+    # The later review is policy-pinned and copied into this plan's fresh physical
+    # SOURCE, not misrepresented as a member of the original diagnostic FINAL.
+    extra['order_reason'] = design['reason']
+    return extra
+
+
+def _relative_reverse_scientific_batch(schedule, active, cursor):
+    batch = schedule['batch_rows']; index = schedule['canonical_batch_order'][(cursor - 1) % schedule['batches_per_pass']]
+    return index, active[index * batch:min((index + 1) * batch, len(active))]
+
+
+def _relative_scientific_fit_decomposition(plan, binding, root, target, certificate, statistics, predictions, fit_scores, prediction_refs):
+    from gx1.audit.native_ta_feature_evidence_v1 import relative_path_fit_error_decomposition
+    def no_statistics(*args, **kwargs): raise RuntimeError('RELATIVE_REVERSE_STAT_FIT_FORBIDDEN')
+    with patch.object(model_owner(), 'fit_relative_path_statistics', no_statistics):
+        report = relative_path_fit_error_decomposition(targets=target, target_certificate=certificate,
+            fit_task_contract=base.read(plan['inputs']['task_contract']), fit_statistics=statistics,
+            predictions_by_pass=predictions, prediction_headers_by_pass={name: value['array_headers'] for name, value in prediction_refs.items()},
+            reported_fit_metrics={name: value['metrics'] for name, value in fit_scores.items()},
+            initial_metrics=base.read(plan['inputs']['initial_score'])['metrics'], max_rows=plan['metadata']['FIT_rows'],
+            provenance={'plan': binding, 'variant': RELATIVE_REVERSE_VARIANT, 'reference_decomposition': plan['inputs']['order_reference_decomposition'],
+                'reason': plan['inputs']['order_reason'], 'no_extra_forward_or_payload_decode_or_statistics_fit': True})
+    reference = base.read(plan['inputs']['order_reference_decomposition'])
+    need(all(report[key] == reference[key] for key in ('full_rows', 'known_rows', 'unknown_rows', 'issue_ns_sha256',
+         'source_rows_sha256', 'common_known_mask_sha256', 'fit_task_contract_sha256', 'fit_target_certificate_sha256', 'fit_statistics_sha256')),
+         'RELATIVE_REVERSE_DECOMPOSITION_POPULATION_MATCH')
+    fields = ('raw_MSE', 'normalized_MSE', 'bias_squared', 'prediction_centered_variance', 'covariance_benefit_2Cov')
+    comparison = {name: {'equal_mean_normalized_MSE': current['equal_mean_normalized_MSE'] - reference['passes'][name]['equal_mean_normalized_MSE'],
+        'targets': {target_name: {field: cell[field] - reference['passes'][name]['targets'][target_name][field] for field in fields}
+                    for target_name, cell in current['targets'].items()}} for name, current in report['passes'].items()}
+    return base.publish_json(root, 'FIT_ERROR_DECOMPOSITION.json', {'schema_version': SCHEMA + '_whole_batch_reverse_FIT_comparison',
+        'decomposition': report, 'reference_decomposition': plan['inputs']['order_reference_decomposition'], 'reverse_minus_reference': comparison,
+        'scope': 'same fixed FIT targets/mask/statistics; descriptive order comparison, no forecast correction or causal attribution'})
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

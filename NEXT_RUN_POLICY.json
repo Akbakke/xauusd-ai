@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T18:21:30.334817+00:00",
+  "observed_utc": "2026-12-03T18:38:34.096043+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_FIT_OFFSET_DIAGNOSED_REVERSE_BATCH_ABLATION_DESIGN_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_REVERSE_BATCH_SOURCE_QUALIFIED_PLAN_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify one minimal whole-batch-order reversal of existing native2mean scientific procedure to test measuredFITmiscentering/order sensitivity; samefreshfactory/targets/allgenuinehistories/two passes1416/caps, no newseed/HPO. Bind exact708batch reverse mapping, checkpointtrajectory andsamecanonicalFITreadouts. Newexactsource/plan/physicalSOURCE/preflight required beforeanyfit; alltrainingflagscurrentlyclosed. This doesnotprove recencycause or edge.",
+  "next_action": "Commit qualifiedreverse_whole_batches source; freshSCI004exactplan, signedhardwarepreflight, physicalSOURCE, oneuseadmission onlyifallguardsPASS. SamefullFIT/1416updates/caps; no currentfit authority.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "CachedFITdiagnostic COMPLETE/FINALverified/reviewed; measuredoffset+weakcovariance; onebatch-orderdesign next.",
+    "current_activity": "Reversewholebatch sourcequalified134focusedPASS; freshplan/preflight/SOURCE next.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Qualify one minimal whole-batch-order reversal of existing native2mean scientific procedure to test measuredFITmiscentering/order sensitivity; samefreshfactory/targets/allgenuinehistories/two passes1416/caps, no newseed/HPO. Bind exact708batch reverse mapping, checkpointtrajectory andsamecanonicalFITreadouts. Newexactsource/plan/physicalSOURCE/preflight required beforeanyfit; alltrainingflagscurrentlyclosed. This doesnotprove recencycause or edge.",
+    "next_action": "Commit qualifiedreverse_whole_batches source; freshSCI004exactplan, signedhardwarepreflight, physicalSOURCE, oneuseadmission onlyifallguardsPASS. SamefullFIT/1416updates/caps; no currentfit authority.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_FIT_OFFSET_DIAGNOSED_REVERSE_BATCH_ABLATION_DESIGN_NEXT",
-    "observed_utc": "2026-12-03T18:21:30.334817+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_REVERSE_BATCH_SOURCE_QUALIFIED_PLAN_NEXT",
+    "observed_utc": "2026-12-03T18:38:34.096043+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_FIT_OFFSET_DIAGNOSED_REVERSE_BATCH_ABLATION_DESIGN_NEXT",
-      "observed_utc": "2026-12-03T18:21:30.334817+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_REVERSE_BATCH_SOURCE_QUALIFIED_PLAN_NEXT",
+      "observed_utc": "2026-12-03T18:38:34.096043+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify one minimal whole-batch-order reversal of existing native2mean scientific procedure to test measuredFITmiscentering/order sensitivity; samefreshfactory/targets/allgenuinehistories/two passes1416/caps, no newseed/HPO. Bind exact708batch reverse mapping, checkpointtrajectory andsamecanonicalFITreadouts. Newexactsource/plan/physicalSOURCE/preflight required beforeanyfit; alltrainingflagscurrentlyclosed. This doesnotprove recencycause or edge.",
+      "next_action": "Commit qualifiedreverse_whole_batches source; freshSCI004exactplan, signedhardwarepreflight, physicalSOURCE, oneuseadmission onlyifallguardsPASS. SamefullFIT/1416updates/caps; no currentfit authority.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "QUALIFY_ONE_REVERSE_WHOLE_BATCH_SCIENTIFIC_ABLATION",
+      "current_stage": "PREPARE_REVERSE_WHOLE_BATCH_SCIENTIFIC_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -39686,7 +39686,7 @@
         "conclusion": "Measuredpersistentoffset andweakcovariance; no causalmechanism proved, no newforecast/calibration built."
       },
       "next_native_mean_order_ablation": {
-        "status": "DESIGN_ADOPTED_SOURCE_NOT_QUALIFIED_NOT_ADMITTED",
+        "status": "SOURCE_QUALIFIED_PLAN_NEXT_NOT_ADMITTED",
         "reason": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/CACHED_FIT_ERROR_COMPARATIVE_REVIEW_001.json",
           "sha256": "d89d0e2b62d6a30f6d5fde1b9adb5284878829091bf9ada37807f78019357e03"
@@ -39734,12 +39734,22 @@
           "Original2022SCORE alreadyexposeddevelopment; reportall fixedoutcomes, no seed/epoch/checkpoint/thresholdselection or generalization/promotionclaim",
           "One exactnewplan/SOURCE/preflight/admission only after sourcequalification; no genericmechanics replays or consumedplan reuse"
         ],
-        "source_qualified": false,
+        "source_qualified": true,
         "execution_authorized": false,
         "training_authorized": false,
         "scientific_fit_admitted": false,
         "TEST_authorized": false,
-        "Entry_Exit_trade_authority": false
+        "Entry_Exit_trade_authority": false,
+        "variant": "reverse_whole_batches",
+        "FIT_error_diagnostic_calls": 1,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/REVERSE_BATCH_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+          "sha256": "4d6b42c326afb29a2f19689b029489bdf7b198cdf46cd4fc88ab32526c80b41b"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/REVERSE_BATCH_SCIENTIFIC_SOURCE_METADATA_001.json",
+          "sha256": "63c7ba7678569e0816f5074273bf346d04ef2d9add8d9094bdf4f978f04acb2c"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
