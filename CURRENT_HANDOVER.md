@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — GX1, 02.12.2026
+# CURRENT HANDOVER — GX1, 03.12.2026
 
 Denne filen erstatter forrige overlevering. Historikk finnes i Git; originale
 planer, checkpoints, feilkvitteringer og SOURCE/FINAL er bevart.
@@ -17,7 +17,7 @@ current_work.oof_prefix_work, status/current_activity/current_training_scope/
 next_action og de seks globale treningsflaggene. Ikke åpne gammel historikk
 uten konkret avvik eller nødvendig ny gatekontroll.
 
-Status: ZERO_UPDATE_BASELINES_COMPLETE_EXACT_F1_FIRST_HIT_DIAGNOSTIC_PREPARATION.
+Status: F1_CONDITIONAL_DIRECTION_DATA_COMPLETE_MATCHED_BASELINES_PENDING.
 
 Målet «fullfør ALLE disse12punktene» er aktivt og ikke fullført. Den gamle
 F1–F4 statekampanjen er ferdig og skal aldri relanseres. Etter brukerens
@@ -80,17 +80,44 @@ F1 SURV/AE-prober og egne hele-FIT INITIAL er COMPLETE/forbrukt/FINAL,0updates:
   hevdes ikke å være FIT-mean-optimum. Læring/prognoseverdi er ubevist.
 Sensuruavhengighet, ubetinget kalibrering og full felles prisbane er ubevist.
 
-Neste konkrete test er én F1 førstetreffmodell mot egen INITIAL/globalrisk:
-egen WARM/COLD og to ferske vitenskapelige pass/1472updates. Formålet er
-førstetreff/tid/side, som marginal known-outcome-BCE ikke besvarer. Hver
-admisjon må matche ny eksakt planref i targeted_first_hit_authorization og
-fersk preflight/SOURCE. Tekniske vekter brukes aldri til vitenskapelig start.
-Ingen ekstra SURV-epoker/fits hvis de to faste passene ikke forbedrer hel-FIT
-P0-NLL. SCORE2022 leses frosset uten utvalg; TEST forblir forseglet.
-GBDT-kapasitet/integrasjon, andre matchede modellkontroller, lært AE/probe og
+F1 førstetreff-studien er nå COMPLETE/forbrukt/FINAL etter egen WARM/COLD.
+To ferske pass/1472updates forbedrer samme-FIT NLL1,56454785777→1,51834228780
+→1,50866505206 (3,5718%). Alle pass har4218660 trajectories/108188807 risikoceller.
+4419forwards,545,264s, peak5,445GiB; ingen tekniske vekter initialiserte fit.
+Frossen SCORE-referanse003 er COMPLETE/FINAL uten fit/NN-forward: samme70881
+rader/4236840 trajectories/107856080 risikoceller. Prior-NLL1,58548111005
+mot modell1,54414203696 gir2,6074% lavere NLL på eksponert utviklingsår2022.
+Store H1-q90 UP/DOWN: AUC0,75809/0,76402 mot kausal ATR0,72417/0,72824.
+ACT første-stortreff-AUC0,78799. Men førstetreff-SIDE blant13203 kjente events
+har AUC0,50750, Brier0,249287 mot prior0,250162. H4-SIDE-AUC0,50561.
+Dette viser bedre hendelsesvarsling; retning/økonomiskedge er fortsatt ubevist.
+To referansefeil er bevart. Minste descriptor-reparasjoner bandt fem eager-kilder
+og konkret målte pytz zoneinforessurser; ingen modell/resept/tidssoneregler ble
+endret og vitenskapelig fit ble ikke gjentatt. Alle engangsgater er lukket.
+
+TCN/patch egne75head-INITIAL og GBDT to-marginal-head-INITIAL er COMPLETE/FINAL
+med0updates. De trenes ikke automatisk etter dette funnet. LightGBM data/bin-
+kapasitet bestod med109,253s/peak11,027GB før Boost; dette kvalifiserer ikke
+trainhistogrammer/75headfit. AE har egen uendret FIT-only baseline, læring gjenstår.
+
+Neste vedtatte, avgrensede F1-spørsmål er retning gitt faktisk første stortreff:
+first_cause.H1.q90.UP_given_first_any_event fra eksisterende COMPETING-ledger.
+Alle fulle populasjonsakser og sanne UNKNOWN beholdes; loss bruker bare kjent
+første-side. Ingen nye cutoffs eller native featuregather. Alle6264 ekte input-
+koordinater/8familier/5TF/4nativeD1 bevares med eksisterende fullFIT-normalizer.
+Datajobben er COMPLETE/FINAL: FIT12927 kjente (6426UP/6501DOWN), egenFIT-prior
+0,4970990949; SCORE13203 kjente (6952UP/6251DOWN), alle UNKNOWN bevart.
+20,945s/peak1,687GB;0modell/NN/gather/normfit, én eksplisitt statistisk klasseprior.
+Ny oppgave krever egen fersk INITIAL, teknisk WARM/COLD og eksakt engangs-
+autorisasjon før eventuell fast F1-fit. Lineær/TCN/patch/GBDT-kontroll skal
+avklare om den målte retningssvikten skyldes oppgaveblanding eller representasjon.
+Dette er betinget SIDE, ikke P(bevegelse), urørt bekreftelse eller handelssignal.
+Ingen F2/F3/F4-fit eller automatisk ny F1–F4-kampanje. Ingen fit admitted nå.
+
+Matchede retningskontroller, delt-encoder-gradientdiagnose, lært AE/probe og
 samlede12punktkonklusjoner gjenstår. Ingen modell-/terskelvinner, live/paper,
 Entry/Exit, broker/ordre/spending/promotion eller økonomiskedge er kvalifisert.
-Alle8familier,5TF og4nativeD1-felt beholdes; GC/57eksterne makrofelt er utsatt.
+GC/57eksterne makrofelt er utsatt. Alle originalkvitteringer/checkpoints bevares.
 
 Fullført og forbrukt; ingen av engangsplanene skal relanseres:
 - QUALIFICATION001: 1536 logiske /1248 unike native queries på alle åtte
