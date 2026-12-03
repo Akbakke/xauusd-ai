@@ -8151,10 +8151,19 @@ def require_full_direction_cuda_qualification_execution(*,plan_sha256,role):
         and type(p['max_invocations']) is int and p['max_invocations'] == 1 and p['training_authorized'] is technical
         and p['M1_used'] is p['GC_used'] is p['TEST_read_allowed'] is False
         and p['Entry_Exit_broker_orders_spending_promotion_authority'] is False,'FULL_DIRECTION_QUALIFICATION_PLAN')
-    forwards,rows,updates = {'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}[role]
+    function = p.get('model_function')
+    need(function in (None,'native_relative_path_mean'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')
+    relative = function == 'native_relative_path_mean'
+    geometry = {'initial':(736,70579,0),'warm':(2,125,2),'cold':(1,29,1)} if relative else {
+        'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}
+    forwards,rows,updates = geometry[role]
     required = {'model_constructions':1,'NN_forwards':forwards,'provider_packet_gathers':forwards,'forward_rows':rows,
         'optimizer_constructions':int(technical),'optimizer_updates':updates,'backward_calls':updates,
         'normalization_fits':0,'raw_feature_materializations':0,'SCORE_rows':0,'TEST_rows':0}
+    if relative:
+        required['target_statistics_fits'] = 0
+        if technical:
+            required.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=2*int(role=='warm'))
     need(type(limits) is dict and all(type(v) is int and v >= 0 for v in limits.values())
         and all(type(limits.get(k)) is int and limits[k] == v for k,v in required.items()),'FULL_DIRECTION_QUALIFICATION_COUNTS')
     for key in ('model_fits','prior_fits','calibration_fits','M1_rows','GC_rows'):
@@ -8196,6 +8205,11 @@ def full_direction_cuda_scientific_source_bridge(expected_before):
     end = '# END GX1 FULL DIRECTION CUDA SCIENTIFIC GUARDS 20261203\n'
     need(restored[name].count(begin) == 1 and restored[name].endswith(end),'FULL_DIRECTION_SCIENTIFIC_BRIDGE_APPEND')
     restored[name] = restored[name][:restored[name].index(begin)]
+    # Reverse only the exact own-mean counters; retain the historical byte proof.
+    relative_changes = (("    function = p.get('model_function')\n    need(function in (None,'native_relative_path_mean'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')\n    relative = function == 'native_relative_path_mean'\n    geometry = {'initial':(736,70579,0),'warm':(2,125,2),'cold':(1,29,1)} if relative else {\n        'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}\n    forwards,rows,updates = geometry[role]\n", "    forwards,rows,updates = {'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}[role]\n"), ("    if relative:\n        required['target_statistics_fits'] = 0\n        if technical:\n            required.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=2*int(role=='warm'))\n", ''))
+    for fresh,prior in relative_changes:
+        need(restored[name].count(fresh) == 1,'FULL_DIRECTION_RELATIVE_QUALIFICATION_BRIDGE_INSERTION')
+        restored[name] = restored[name].replace(fresh,prior,1)
     name = 'scripts/gx1_capped_run.sh'
     for anchor,fragment in _FULL_DIRECTION_CUDA_SCIENTIFIC_SHELL_INSERTIONS:
         need(restored[name].count(fragment+anchor) == 1,'FULL_DIRECTION_SCIENTIFIC_BRIDGE_INSERTION')

@@ -1029,7 +1029,12 @@ def qualification_mechanics(plan, binding, root):
     from gx1.audit import native_future_state_training_v1 as train
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.audit import native_future_state_m5_side_mean_cold_v1 as cold
-    model, ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
+    relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION
+    if relative:
+        model, ctx, target, certificate, statistics, active, runtime, setup = _relative_qualification_model(plan)
+        recipe = base.read(plan['inputs']['procedure'])['recipe']
+    else:
+        model, ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
     names = [n for n, _ in model.trainable_named_parameters()]; factory = plan['factory']
     counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
     model.train(True); fresh = cuda_state(model); outside = _qualification_outside(model)
@@ -1038,11 +1043,20 @@ def qualification_mechanics(plan, binding, root):
     optimizer = torch.optim.AdamW(model.trainable_parameters(), **recipe['optimizer']); counts['optimizer_constructions'] += 1
     need(not optimizer.state and [id(p) for g in optimizer.param_groups for p in g['params']] == [id(p) for p in model.trainable_parameters()],
          'EXACT_POSITIVE_OPTIMIZER_MEMBERSHIP')
-    trajectory = _qualification_trajectory(plan, names, active, target, recipe)
+    trajectory = (_relative_qualification_trajectory(plan, names, active, target, recipe) if relative
+                  else _qualification_trajectory(plan, names, active, target, recipe))
     parent_refs = {k: plan['inputs'][v] for k, v in plan['qualification_parent'].items()}
     parent_plan = base.read(parent_refs['plan'])
     origin = binding if plan['role'] == 'warm' else parent_refs['plan']
     steps = []; scores = {'INITIAL': plan['inputs']['initial_score']}; start = 0; restored = None
+    if relative:
+        if plan['role'] == 'warm':
+            witness = _relative_unknown_gradient_witness(model, target)
+            counts['loss_only_autograd_grad_calls'] += witness['loss_only_autograd_grad_calls']
+            counts['loss_only_probe_rows'] += witness['loss_only_probe_rows']
+            scores['UNKNOWN_DIRECT_LOSS_GRADIENT'] = base.publish_json(root, 'UNKNOWN_DIRECT_GRADIENT.json', witness)
+        else:
+            scores['UNKNOWN_DIRECT_LOSS_GRADIENT'] = plan['inputs']['unknown_gradient_witness']
     if plan['role'] == 'cold':
         receipt = base.read(plan['inputs']['restore_receipt'])
         core.require_checkpoint_parent_stopped(receipt['parent_process'])
@@ -1064,7 +1078,9 @@ def qualification_mechanics(plan, binding, root):
     for j in range(start, 2):
         original_batch = plan['qualification_batch_order'][j]
         take = active[original_batch * batch:min((original_batch + 1) * batch, len(active))]
-        began = time.monotonic(); step = _qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch)
+        began = time.monotonic()
+        step = (_relative_qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch) if relative
+                else _qualification_step(model, optimizer, ctx, target, take, recipe, j, original_batch))
         counts['NN_forwards'] += 1; counts['provider_packet_gathers'] += 1; counts['forward_rows'] += len(take)
         counts['backward_calls'] += 1; counts['optimizer_updates'] += 1
         records.append({'logical_index': j, 'seconds': time.monotonic() - began})
@@ -1089,7 +1105,8 @@ def qualification_mechanics(plan, binding, root):
         'factory_reference': plan['inputs']['factory_reference'], 'initial_score': plan['inputs']['initial_score'],
         'checkpoints': checkpoints, 'trajectory': trajectory, 'steps': steps, 'timing': records, 'setup_seconds': setup,
         'restored_full10_proof': restored, 'cold_replay': replay, 'qualification_only': True,
-        'SCORE_labels_loaded': False, 'SCORE_rows_forwarded': 0, 'scientific_initialization_authority': False}
+        'SCORE_labels_loaded': False, 'SCORE_rows_forwarded': 0, 'scientific_initialization_authority': False,
+        **({'model_function': RELATIVE_MODEL_FUNCTION, 'unknown_gradient_witness': scores['UNKNOWN_DIRECT_LOSS_GRADIENT']} if relative else {})}
 
 
 def qualification_payload_guard(plan):
@@ -1111,7 +1128,6 @@ def run_qualification(path, sha256, *, role, preflight=False):
     bound = proof['bound_metadata']; execution = {k: v for k, v in proof.items() if k != 'bound_metadata'}
     plan, binding, pref, guard = (bound[k] for k in ('plan_value', 'plan', 'policy', 'payload_guard'))
     need(binding == {'path': str(path), 'sha256': sha256} and plan['role'] == role and bound['preflight'] is preflight, 'QUALIFICATION_CALL_BINDING')
-    need(plan.get('model_function') != RELATIVE_MODEL_FUNCTION or role == 'initial', 'RELATIVE_INITIAL_ONLY')
     if preflight:
         return {'status': 'PREFLIGHT_QUALIFICATION_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL', 'plan': binding, 'execution': execution}
     root = Path(plan['output_root']); root.mkdir()
@@ -1881,35 +1897,112 @@ def relative_qualification_metadata(inputs, parents, architecture):
         'reference_seed': documents['procedure']['recipe']['seed'], 'forward_batch_rows': [1, batch]}
 
 
-def build_relative_qualification_plan(*, name, role, source_owners, runtime):
+def _closed_relative_qualification_parent(refs, role):
+    import ast, hashlib, subprocess
+    need(role in ('warm', 'cold') and set(refs) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'},
+         'RELATIVE_PARENT_ROLES')
+    docs = {k: base.read(v) for k, v in refs.items()}; keys = {k: 'parent_' + k for k in ancestry.PARENT_KEYS}
+    policy = json.loads(base.POLICY.read_text())
+    ancestry.validate_parents({'inputs': {'parent_' + k: v for k, v in refs.items()}, 'parents': {'parent': keys}},
+        policy, {'parent_' + k: v for k, v in docs.items()})
+    p, result = docs['plan'], docs['result']; gate = policy[p['stage']]
+    need(p.get('kind') == 'cuda_qualification' and p.get('model_function') == RELATIVE_MODEL_FUNCTION
+         and p.get('role') == ('initial' if role == 'warm' else 'warm') and result.get('complete') is True
+         and result.get('model_function') == RELATIVE_MODEL_FUNCTION and result.get('counts') == p['limits']
+         and result.get('metadata_identity') == p['metadata']
+         and all(result.get(k) is True for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends')),
+         'RELATIVE_EXACT_COMPLETED_PARENT')
+    source = {k: refs['SOURCE_' + k] for k in ('receipt', 'manifest')}
+    receipt, manifest = docs['SOURCE_receipt'], docs['SOURCE_manifest']
+    source_pairs = {(v['path'], v['sha256']) for v in manifest['files']}
+    need(gate.get('SOURCE_backup_verified') is True and gate.get('SOURCE_backup') == source
+         and receipt.get('label') == 'SOURCE' and receipt.get('plan') == manifest.get('plan') == refs['plan']
+         and receipt.get('manifest_sha256') == refs['SOURCE_manifest']['sha256']
+         and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+         and type(receipt.get('members_verified')) is int and receipt['members_verified'] == len(manifest['files'])
+         and (refs['plan']['path'], refs['plan']['sha256']) in source_pairs
+         and all((str(base.REPO / key), p['source_owners'][key]) in source_pairs for key in (SELF_PATH, MODEL_PATH)),
+         'RELATIVE_PARENT_PHYSICAL_SOURCE')
+    raw = subprocess.check_output(['git', 'show', p['source_commit'] + ':' + SELF_PATH], cwd=base.REPO)
+    model_raw = subprocess.check_output(['git', 'show', p['source_commit'] + ':' + MODEL_PATH], cwd=base.REPO)
+    need(hashlib.sha256(raw).hexdigest() == p['source_owners'][SELF_PATH]
+         and hashlib.sha256(model_raw).hexdigest() == p['source_owners'][MODEL_PATH] == base.sha(base.REPO / MODEL_PATH),
+         'RELATIVE_PARENT_AUTHENTIC_SOURCE')
+    def functions(source):
+        return {node.name: ast.get_source_segment(source, node) for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)}
+    previous, current = functions(raw.decode()), functions((base.REPO / SELF_PATH).read_text())
+    preserved = ('_relative_prepare', '_relative_qualification_model', '_relative_qualification_forward',
+                 'relative_qualification_initial', 'relative_path_fit_data')
+    if role == 'cold':
+        preserved += ('_relative_qualification_step', '_relative_qualification_trajectory', '_relative_unknown_gradient_witness',
+                      'qualification_mechanics', '_qualification_gradient_witness', '_publish_technical_checkpoint')
+    need(all(name in previous and previous[name] == current.get(name) for name in preserved), 'RELATIVE_PARENT_NUMERICAL_FUNCTIONS')
+    return {'plan': p, 'result': result, 'witnessed_pairs': source_pairs | {(v['path'], v['sha256']) for v in docs['FINAL_manifest']['files']},
+        'source_compatibility': {'historical_worker_sha256': p['source_owners'][SELF_PATH],
+            'unchanged_model_sha256': p['source_owners'][MODEL_PATH], 'preserved_numerical_functions': list(preserved)}}
+
+
+def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
-    need(role == 'initial' and type(name) is str
-         and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_INITIAL_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
-         'RELATIVE_INITIAL_ONLY_COORDINATES')
+    need(role in ('initial', 'warm', 'cold') and type(name) is str
+         and re.fullmatch('NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + r'_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'RELATIVE_QUALIFICATION_COORDINATES')
+    need((role == 'initial' and parent is None) or (role != 'initial' and parent is not None), 'RELATIVE_QUALIFICATION_PARENT_REQUIRED')
     core.future_cuda_require_runtime(runtime)
     need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'RELATIVE_INITIAL_RUNTIME_SOURCE')
     with metadata_only():
         args = relative_qualification_inputs()
         facts = relative_qualification_metadata(args['inputs'], args['parents'], args['architecture'])
+        inputs = dict(args['inputs']); factory = None; parent_map = {}; compatibility = None
+        if role != 'initial':
+            old = _closed_relative_qualification_parent(parent, role)
+            need(all(old['plan']['inputs'].get(k) == v for k, v in args['inputs'].items())
+                 and old['plan']['metadata']['model_contract'] == facts['model_contract'], 'RELATIVE_PARENT_UNCHANGED_FUNCTION_DATA')
+            parent_map = {k: 'qualification_parent_' + k for k in parent}; compatibility = old['source_compatibility']
+            inputs.update({parent_map[k]: v for k, v in parent.items()})
+            for key in ('factory_reference', 'initial_score'):
+                _qualification_extra(inputs, key, old['result'][key], old['witnessed_pairs'])
+            factory = base.read(inputs['factory_reference'])
+            need(factory['model_function'] == RELATIVE_MODEL_FUNCTION and factory['initial_only'] is True
+                 and factory['model_contract'] == facts['model_contract']
+                 and all(factory[k] == facts[k] for k in ('FIT_rows', 'known_rows', 'unknown_rows', 'FIT_issue_ns_sha256',
+                     'FIT_source_rows_sha256', 'common_known_mask_sha256'))
+                 and all(factory[k] == inputs[k] for k in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')),
+                 'RELATIVE_OWN_INITIAL_FACTORY')
+            if role == 'cold':
+                cp = old['result']['checkpoints']
+                _qualification_extra(inputs, 'restore_checkpoint', cp['CURSOR001']['checkpoint'], old['witnessed_pairs'])
+                _qualification_extra(inputs, 'restore_receipt', cp['CURSOR001']['receipt'], old['witnessed_pairs'])
+                _qualification_extra(inputs, 'reference_receipt', cp['REFERENCE_CURSOR002']['receipt'], old['witnessed_pairs'])
+                _qualification_extra(inputs, 'unknown_gradient_witness', old['result']['unknown_gradient_witness'], old['witnessed_pairs'])
     need(args['seed'] == facts['reference_seed'], 'RELATIVE_INITIAL_NATIVE_SEED')
     n, batch = facts['FIT_rows'], facts['forward_batch_rows'][1]; batches = (n + batch - 1) // batch
-    need((n, facts['known_rows'], facts['unknown_rows'], batch, batches, n - batch * (batches - 1))
-         == (70579, 67901, 2678, 96, 736, 19), 'RELATIVE_INITIAL_GEOMETRY')
-    limits = {'model_constructions': 1, 'NN_forwards': batches, 'provider_packet_gathers': batches, 'forward_rows': n,
-        'optimizer_constructions': 0, 'optimizer_updates': 0, 'backward_calls': 0, 'normalization_fits': 0,
+    active = facts['known_rows']; active_batches = (active + batch - 1) // batch; tail = active - batch * (active_batches - 1)
+    need((n, active, facts['unknown_rows'], batch, batches, n - batch * (batches - 1), active_batches, tail)
+         == (70579, 67901, 2678, 96, 736, 19, 708, 29), 'RELATIVE_INITIAL_GEOMETRY')
+    forwards, rows, updates = (batches, n, 0) if role == 'initial' else ((2, batch + tail, 2) if role == 'warm' else (1, tail, 1))
+    cp_writes = 2 if role == 'warm' else 1
+    limits = {'model_constructions': 1, 'NN_forwards': forwards, 'provider_packet_gathers': forwards, 'forward_rows': rows,
+        'optimizer_constructions': int(role != 'initial'), 'optimizer_updates': updates, 'backward_calls': updates, 'normalization_fits': 0,
         'target_statistics_fits': 0, 'raw_feature_materializations': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
-        'checkpoint_writes': 1, 'checkpoint_readbacks': 1, 'checkpoint_loads': 0, 'model_restores': 1}
-    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_qualification', 'model_function': RELATIVE_MODEL_FUNCTION,
+        'checkpoint_writes': cp_writes, 'checkpoint_readbacks': cp_writes, 'checkpoint_loads': int(role == 'cold'),
+        'model_restores': int(role != 'warm')}
+    if role != 'initial':
+        limits.update(loss_only_autograd_grad_calls=int(role == 'warm'), loss_only_probe_rows=2 if role == 'warm' else 0)
+    plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_qualification', 'model_function': RELATIVE_MODEL_FUNCTION,
         'role': role, 'name': name, 'stage': name.lower(),
         'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
         'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners,
-        'inputs': args['inputs'], 'parents': args['parents'], 'architecture': args['architecture'], 'seed': args['seed'],
-        'metadata': {**facts, 'runtime': runtime}, 'qualification_batch_order': [],
-        'payload_stat': {k: payload_stat(args['inputs'][k]) for k in RELATIVE_QUALIFICATION_PAYLOADS},
+        'inputs': inputs, 'parents': args['parents'], 'architecture': args['architecture'], 'seed': args['seed'],
+        'metadata': {**facts, 'runtime': runtime}, 'qualification_batch_order': [] if role == 'initial' else [0, active_batches - 1],
+        'payload_stat': {k: payload_stat(inputs[k]) for k in (*RELATIVE_QUALIFICATION_PAYLOADS, *(('restore_checkpoint',) if role == 'cold' else ()))},
         'execution': qualification_execution(role), 'max_invocations': 1, 'limits': limits,
-        'training_authorized': False, 'scientific_fit_authorized': False, 'input_normalization_refit': False,
+        'training_authorized': role != 'initial', 'scientific_fit_authorized': False, 'input_normalization_refit': False,
         'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False,
         'Entry_Exit_broker_orders_spending_promotion_authority': False}
+    if role != 'initial':
+        plan.update(factory=factory, qualification_parent=parent_map, parent_source_compatibility=compatibility)
+    return plan
 
 
 def inspect_relative_qualification(path, sha256, *, admitted):
@@ -1918,7 +2011,7 @@ def inspect_relative_qualification(path, sha256, *, admitted):
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'RELATIVE_INITIAL_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding)
     need(p.get('kind') == 'cuda_qualification' and p.get('model_function') == RELATIVE_MODEL_FUNCTION
-         and p.get('role') == 'initial' and p['schema_version'] == SCHEMA + '_plan'
+         and p.get('role') in ('initial', 'warm', 'cold') and p['schema_version'] == SCHEMA + '_plan'
          and p['source_commit'] == base.git('rev-parse', 'HEAD')
          and {SELF_PATH, SELF_TEST, MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py',
               'gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh',
@@ -1931,7 +2024,11 @@ def inspect_relative_qualification(path, sha256, *, admitted):
          and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'RELATIVE_INITIAL_FROZEN_SOURCE')
     pref = base.ref(base.POLICY); validate_qualification_gate(base.read(pref), p, binding, admitted=admitted)
     guard = relative_qualification_payload_guard(p)
-    rebuilt = build_relative_qualification_plan(name=p['name'], role=p['role'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'])
+    parents = p.get('qualification_parent', {})
+    need((p['role'] == 'initial' and not parents) or (set(parents) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
+         and all(parents[k] == 'qualification_parent_' + k for k in parents)), 'RELATIVE_QUALIFICATION_PARENT_INPUT_ROLES')
+    rebuilt = build_relative_qualification_plan(name=p['name'], role=p['role'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
+        parent={k: p['inputs'][v] for k, v in parents.items()} if parents else None)
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_INITIAL_CANONICAL_NO_CUDA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
     return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
@@ -2057,14 +2154,95 @@ def relative_qualification_initial(plan, binding, root):
 
 
 def relative_qualification_payload_guard(plan):
-    need(plan['role'] == 'initial' and plan['model_function'] == RELATIVE_MODEL_FUNCTION, 'RELATIVE_INITIAL_GUARD_ROLE')
+    need(plan['role'] in ('initial', 'warm', 'cold') and plan['model_function'] == RELATIVE_MODEL_FUNCTION, 'RELATIVE_INITIAL_GUARD_ROLE')
     inputs = dict(plan['inputs']); keys = list(RELATIVE_QUALIFICATION_PAYLOADS)
-    for i, name in enumerate(('INITIAL_MEANS.npz', 'INITIAL.pt')):
+    if plan['role'] == 'cold': keys.append('restore_checkpoint')
+    names = ('INITIAL_MEANS.npz', 'INITIAL.pt') if plan['role'] == 'initial' else (
+        ('CURSOR001.pt', 'REFERENCE_CURSOR002.pt') if plan['role'] == 'warm' else ('REPLAYED_CURSOR002.pt',))
+    for i, name in enumerate(names):
         key = 'owned_relative_output_' + str(i); inputs[key] = {'path': str(Path(plan['output_root']) / name)}; keys.append(key)
     state = ancestry.payload_guard({'inputs': inputs, 'payloads': {k: {'input_key': k} for k in keys}})
     state.update(model_payloads_authorized=True, unbound_model_payloads_authorized=False,
-        checkpoint_scope='only own relative mean INITIAL capsule; no existing checkpoints')
+        checkpoint_scope='only own relative mean capsules and exact own CURSOR001 input for COLD')
     return state
+
+def _relative_qualification_step(model, optimizer, ctx, target, take, recipe, logical_index, canonical_batch):
+    import torch
+    packet = data.packet(ctx, take); optimizer.zero_grad(set_to_none=True)
+    output = _relative_qualification_forward(model, packet['features'])
+    z, valid = output['relative_path_mean_atr'], output['relative_path_prediction_valid']
+    prediction_sha = base.digest(z.detach().cpu().numpy()); valid_sha = base.digest(valid.detach().cpu().numpy())
+    y = torch.as_tensor(target['contrast_atr'][take], device=z.device)
+    mask = torch.as_tensor(target['contrast_mask'][take], device=z.device)
+    rms = torch.tensor(model.research_objective['fit_rms_atr_float64'], dtype=torch.float64, device=z.device)
+    sums = model_owner().masked_relative_path_mse(z, y, mask, rms)
+    need(len(take) > 0 and y.dtype == torch.float64 and sums['known_counts'] == (len(take), len(take))
+         and sums['loss'] is not None and bool(torch.isfinite(sums['loss'])), 'RELATIVE_MECHANICS_GENUINE_KNOWN_BATCH')
+    sums['loss'].backward(); gradients = _qualification_gradient_witness(model)
+    norm = torch.nn.utils.clip_grad_norm_(model.trainable_parameters(), recipe['gradient_clip_norm'], error_if_nonfinite=True)
+    optimizer.step(); optimizer.zero_grad(set_to_none=True)
+    need(all(p.grad is None for p in model.parameters()), 'RELATIVE_MECHANICS_GRAD_NONE')
+    return {'logical_index': logical_index, 'canonical_active_batch': canonical_batch, 'rows': len(take),
+        'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take]),
+        'relative_path_mean_atr_sha256': prediction_sha, 'relative_path_prediction_valid_sha256': valid_sha,
+        'known_counts': list(sums['known_counts']), 'normalized_squared_sums': sums['loss_sums'].detach().cpu().tolist(),
+        'raw_ATR_squared_sums': sums['raw_squared_sums'].detach().cpu().tolist(),
+        'equal_mean_normalized_MSE': float(sums['loss'].detach().item()),
+        'gradient_witness': gradients, 'preclip_total_norm': float(norm.item()), 'clip_max_norm': recipe['gradient_clip_norm']}
+
+
+def _relative_qualification_trajectory(plan, names, active, target, recipe):
+    from gx1.audit import native_future_state_training_v1 as train
+    batch = plan['metadata']['forward_batch_rows'][1]; batches = (len(active) + batch - 1) // batch; order = [0, batches - 1]
+    bindings = []
+    for index in order:
+        take = active[index * batch:min((index + 1) * batch, len(active))]
+        bindings.append({'canonical_active_batch': index, 'rows': len(take), 'issue_ns_sha256': base.digest(target['issue_ns'][take]),
+            'source_rows_sha256': base.digest(target['source_rows'][take])})
+    return {'schema_version': SCHEMA + '_relative_technical_trajectory', 'qualification_only': True,
+        'model_function': RELATIVE_MODEL_FUNCTION, 'optimizer_parameter_names': names, 'model_contract': plan['metadata']['model_contract'],
+        **{k: plan['inputs'][k] for k in ('normalization', 'task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')},
+        'known_sampler_rows': len(active), 'known_sampler_rows_sha256': base.digest(active),
+        'common_known_mask_sha256': base.digest(target['contrast_mask'][:, 0]), 'recipe': recipe,
+        'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
+        'schedule': {'logical_batches': 2, 'batches_per_pass': batches, 'update_flags': [True, True],
+            'qualification_batch_order': order, 'qualification_batch_bindings': bindings,
+            'scope': 'two declared own-mean qualification updates; zero completed scientific TRAIN passes'},
+        'source_names_sha256': train.core.state_sha(names)}
+
+
+def _relative_unknown_gradient_witness(model, target):
+    import torch
+    before, outside = cuda_state(model), _qualification_outside(model)
+    known = target['contrast_mask'][:, 0]
+    selected_known, selected_unknown = np.flatnonzero(known)[:1], np.flatnonzero(~known)[:1]
+    need(len(selected_known) == len(selected_unknown) == 1, 'RELATIVE_LOSS_PROBE_BOTH_ROLES')
+    take = np.concatenate((selected_known, selected_unknown)).astype(np.int64)
+    device = next(model.parameters()).device; spec = model.research_objective
+    free = torch.tensor(spec['initial_mean_atr_float32'], dtype=torch.float32, device=device).expand(2, 2).clone().requires_grad_()
+    truth = torch.as_tensor(target['contrast_atr'][take], device=device); mask = torch.as_tensor(target['contrast_mask'][take], device=device)
+    rms = torch.tensor(spec['fit_rms_atr_float64'], dtype=torch.float64, device=device)
+    need(truth.dtype == torch.float64 and mask.dtype == torch.bool and int(mask.sum()) == 2
+         and bool(mask[0].all()) and not bool(mask[1].any()) and bool(torch.isnan(truth[~mask]).all()), 'RELATIVE_LOSS_PROBE_KNOWN_UNKNOWN')
+    metrics = model_owner().masked_relative_path_mse(free, truth, mask, rms)
+    need(metrics['known_counts'] == (1, 1) and metrics['loss'] is not None, 'RELATIVE_LOSS_PROBE_SUPPORT')
+    gradient, = torch.autograd.grad(metrics['loss'], free)
+    known_nonzero = int(torch.count_nonzero(gradient[mask]).item())
+    need(known_nonzero > 0, 'RELATIVE_LOSS_PROBE_NONVACUOUS_KNOWN_GRADIENT')
+    known_l2 = float(gradient[mask].to(torch.float64).square().sum().sqrt().item())
+    need(bool(torch.isfinite(gradient).all()) and torch.equal(gradient[~mask], torch.zeros_like(gradient[~mask]))
+         and before == cuda_state(model) and outside == _qualification_outside(model), 'RELATIVE_LOSS_PROBE_ZERO_UNKNOWN_NONMUTATION')
+    return {'scope': 'direct output loss gradient on free own-mean outputs; no NN predictions at unknown features',
+        'model_function': RELATIVE_MODEL_FUNCTION, 'NN_forwards': 0, 'model_backward_calls': 0,
+        'loss_only_autograd_grad_calls': 1, 'loss_only_probe_rows': 2, 'known_cells': 2, 'unknown_cells': 2,
+        'known_counts': list(metrics['known_counts']), 'selected_rows': take.tolist(),
+        'known_nonzero_gradient_cells': known_nonzero, 'known_gradient_L2': known_l2,
+        'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take]),
+        'target_mask_sha256': base.digest(target['contrast_mask'][take]), 'free_output_sha256': base.digest(free.detach().cpu().numpy()),
+        'output_gradient_sha256': base.digest(gradient.cpu().numpy()), 'unknown_direct_gradient_exact_zero': True,
+        'model_state_modes_RNG_unchanged': True}
+
+
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

@@ -375,3 +375,60 @@ def test_scientific_dispatch_keeps_all_existing_probe_qualification_routes(name)
     code+='dispatch python -m '+MODULE+' --plan-json /tmp/'+name+'_PLAN.json --plan-sha256 '+SHA
     r=subprocess.run(['bash','-c',code],cwd=REPO,text=True,capture_output=True)
     assert r.returncode==0 and r.stdout.strip()=='OLD_ROUTE_PASSTHROUGH'
+
+
+def relative_mean_qualification_fixture(monkeypatch, role, preflight=False):
+    p, bound, events, owner = qualification_fixture(monkeypatch, role, preflight)
+    p['model_function'] = 'native_relative_path_mean'
+    forwards, rows, updates = {'initial': (736, 70579, 0), 'warm': (2, 125, 2), 'cold': (1, 29, 1)}[role]
+    p['limits'].update(NN_forwards=forwards, provider_packet_gathers=forwards, forward_rows=rows,
+        optimizer_updates=updates, backward_calls=updates, target_statistics_fits=0)
+    if role != 'initial':
+        p['limits'].update(loss_only_autograd_grad_calls=int(role == 'warm'), loss_only_probe_rows=2 * int(role == 'warm'))
+    return p, bound, events, owner
+
+
+@pytest.mark.parametrize('role', ['initial', 'warm', 'cold'])
+@pytest.mark.parametrize('preflight', [False, True])
+def test_relative_mean_qualification_exact_geometry_same_hardware(monkeypatch, role, preflight):
+    p, bound, events, _ = relative_mean_qualification_fixture(monkeypatch, role, preflight)
+    result = g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA, role=role)
+    assert result['bound_metadata'] is bound
+    assert result['forward_row_limit'] == {'initial': 70579, 'warm': 125, 'cold': 29}[role]
+    assert result['optimizer_update_limit'] == {'initial': 0, 'warm': 2, 'cold': 1}[role]
+    assert result['scientific_fit_authority_granted'] is result['main_fit_authority_granted'] is False
+    assert result['training_authority_granted'] is (role != 'initial' and not preflight)
+    assert events[1:] == [('unchanged_cgroup_lock_owner',), ('unchanged_signed_NVML_200W_owner',)]
+    assert p['execution'] == g.full_direction_cuda_probe_execution()
+
+
+@pytest.mark.parametrize('role', ['warm', 'cold'])
+@pytest.mark.parametrize('change', ['old_SIDE_rows', 'extra_loss_probe', 'probe_rows_bool', 'missing_probe',
+    'extra_probe_rows', 'statistics_fit', 'unknown_function', 'old_function', 'extra_update', 'extra_forward'])
+def test_relative_mean_qualification_rejects_wrong_budget_before_hardware(monkeypatch, role, change):
+    p, _, events, _ = relative_mean_qualification_fixture(monkeypatch, role)
+    if change == 'old_SIDE_rows': p['limits']['forward_rows'] = 159 if role == 'warm' else 63
+    elif change == 'extra_loss_probe': p['limits']['loss_only_autograd_grad_calls'] += 1
+    elif change == 'probe_rows_bool': p['limits']['loss_only_probe_rows'] = bool(role == 'warm')
+    elif change == 'missing_probe': p['limits'].pop('loss_only_autograd_grad_calls')
+    elif change == 'extra_probe_rows': p['limits']['loss_only_probe_rows'] += 1
+    elif change == 'statistics_fit': p['limits']['target_statistics_fits'] = 1
+    elif change == 'unknown_function': p['model_function'] = 'other'
+    elif change == 'old_function': p.pop('model_function')
+    elif change == 'extra_update': p['limits']['optimizer_updates'] += 1
+    else: p['limits']['NN_forwards'] += 1
+    with pytest.raises(RuntimeError):
+        g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA, role=role)
+    assert len(events) == 1 and events[0][0] == 'metadata'
+
+
+def test_relative_guard_bridge_rejects_unknown_edit(monkeypatch):
+    names = ('gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh', 'scripts/gx1_guarded_trainer_exec.sh')
+    before = {n: hashlib.sha256(subprocess.check_output(['git', 'show', g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE + ':' + n], cwd=REPO)).hexdigest() for n in names}
+    original = Path.read_text
+    def altered(path, *args, **kwargs):
+        value = original(path, *args, **kwargs)
+        return value.replace("'warm':(2,125,2)", "'warm':(2,126,2)") if path == REPO / names[0] else value
+    monkeypatch.setattr(Path, 'read_text', altered)
+    with pytest.raises(RuntimeError, match='FULL_DIRECTION_RELATIVE_QUALIFICATION_BRIDGE_INSERTION'):
+        g.full_direction_cuda_scientific_source_bridge(before)

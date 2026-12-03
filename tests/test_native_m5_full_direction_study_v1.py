@@ -1390,10 +1390,10 @@ def test_relative_initial_rejects_mutation_or_changed_means_before_publication(m
 
 
 @pytest.mark.parametrize('role', ['warm', 'cold'])
-def test_relative_builder_rejects_unqualified_noninitial_roles_before_runtime(monkeypatch, role):
+def test_relative_builder_requires_own_noninitial_parent_before_runtime(monkeypatch, role):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: pytest.fail('runtime for unsupported role'))
-    with pytest.raises(ValueError, match='RELATIVE_INITIAL_ONLY_COORDINATES'):
+    with pytest.raises(ValueError, match='RELATIVE_QUALIFICATION_PARENT_REQUIRED'):
         x.build_relative_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + '_20261203_003',
             role=role, source_owners={}, runtime={})
 
@@ -1584,3 +1584,224 @@ def test_relative_forward_requires_actual_f32_two_mean_finite_valid_output(mutat
             return {'relative_path_mean_atr': z, 'relative_path_prediction_valid': valid}
     with pytest.raises(ValueError, match='RELATIVE_INITIAL_FP32_VALID_OUTPUT'):
         x._relative_qualification_forward(Tiny(), {'seq_x': torch.zeros(3, 1)})
+
+
+# Own two-mean warm/cold uses the existing generic full10 lifecycle.
+def tiny_relative_mechanics_fixture(monkeypatch, tmp_path):
+    import random
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    initial, template, target, cert = relative_initial_fixture(monkeypatch, tmp_path)
+    cls = type(template); cls.trainable_parameters = lambda self: tuple(p for _, p in self.trainable_named_parameters())
+    runtime = {'library_versions': {'synthetic': 'CPU'}, 'gpu': {'synthetic': True}}
+    recipe = {'gradient_clip_norm': 1., 'optimizer': {'lr': .01, 'weight_decay': .0001}}
+    initial['inputs']['procedure'] = x.base.publish_json(tmp_path, 'own_procedure.json', {'recipe': recipe})
+    initial['metadata'].update(model_contract=template.research_objective, runtime=runtime)
+    models = []
+    def fresh(_):
+        random.seed(7); np.random.seed(7); torch.random.default_generator.manual_seed(7)
+        model = cls(); models.append(model)
+        return model, {'rows': 7}, target, cert, {}, np.flatnonzero(target['contrast_mask'][:, 0]).astype(np.int64), runtime, 0.
+    monkeypatch.setattr(x, '_relative_qualification_model', fresh)
+    monkeypatch.setattr(x.data, 'packet', lambda ctx, take: {'features': {'seq_x': torch.tensor(np.column_stack((take + 1, take + 2)), dtype=torch.float32)}})
+    monkeypatch.setattr(torch.cuda, 'set_rng_state_all', lambda values: None)
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None)
+    identities = iter([{'pid': 111, 'start_ticks': 1}, {'pid': 222, 'start_ticks': 2}])
+    monkeypatch.setattr(core, 'checkpoint_process_identity', lambda: next(identities))
+    stopped = []; monkeypatch.setattr(core, 'require_checkpoint_parent_stopped', lambda value: stopped.append(value))
+    return initial, models, stopped, target
+
+
+def own_relative_warm(monkeypatch, tmp_path):
+    initial, models, stopped, target = tiny_relative_mechanics_fixture(monkeypatch, tmp_path)
+    root = tmp_path / 'initial'; root.mkdir()
+    ib = x.base.publish_json(tmp_path, 'initial_plan.json', initial)
+    ir = x.relative_qualification_initial(initial, ib, root)
+    warm = copy.deepcopy(initial); warm.update(role='warm', factory=x.base.read(ir['factory_reference']), qualification_batch_order=[0, 2], qualification_parent={'plan': 'parent_plan'})
+    warm['inputs'].update(factory_reference=ir['factory_reference'], initial_score=ir['initial_score'], parent_plan=ib)
+    warm['limits'].update(NN_forwards=2, provider_packet_gathers=2, forward_rows=3, optimizer_constructions=1,
+        optimizer_updates=2, backward_calls=2, checkpoint_writes=2, checkpoint_readbacks=2, model_restores=0,
+        loss_only_autograd_grad_calls=1, loss_only_probe_rows=2)
+    wb = x.base.publish_json(tmp_path, 'warm_plan.json', warm); wr = tmp_path / 'warm'; wr.mkdir()
+    result = x.qualification_mechanics(warm, wb, wr)
+    return warm, wb, result, models, stopped, target
+
+
+def test_relative_warm_cold_exact_outputs_gradients_sampler_and_full10_replay(monkeypatch, tmp_path):
+    from gx1.audit import native_future_state_training_v1 as train
+    warm, wb, wr, models, stopped, target = own_relative_warm(monkeypatch, tmp_path)
+    assert wr['counts'] == warm['limits'] and [step['rows'] for step in wr['steps']] == [2, 1]
+    assert wr['steps'][0]['gradient_witness']['encoder_data_gradient_L2'] == 0
+    assert wr['steps'][1]['gradient_witness']['encoder_data_gradient_L2'] > 0
+    assert [step['known_counts'] for step in wr['steps']] == [[2, 2], [1, 1]]
+    for step in wr['steps']:
+        assert len(step['relative_path_mean_atr_sha256']) == len(step['relative_path_prediction_valid_sha256']) == 64
+        assert not {'BCE_sum', 'BCE_mean'} & set(step)
+    witness = x.base.read(wr['unknown_gradient_witness'])
+    assert witness['selected_rows'] == [1, 0] and witness['known_cells'] == witness['unknown_cells'] == 2
+    assert witness['unknown_direct_gradient_exact_zero'] and witness['model_state_modes_RNG_unchanged']
+    c1 = x.base.read(wr['checkpoints']['CURSOR001']['receipt']); c2 = x.base.read(wr['checkpoints']['REFERENCE_CURSOR002']['receipt'])
+    capsule = torch.load(c1['checkpoint']['path'], weights_only=True)
+    assert capsule['scores']['UNKNOWN_DIRECT_LOSS_GRADIENT'] == wr['unknown_gradient_witness']
+    assert capsule['steps'][0]['relative_path_mean_atr_sha256'] == wr['steps'][0]['relative_path_mean_atr_sha256']
+    assert not {'fit_prior', 'BCE_mean'} & set(capsule['trajectory'])
+    assert capsule['trajectory']['known_sampler_rows'] == 5 and capsule['trajectory']['schedule']['batches_per_pass'] == 3
+    assert c1['proof']['rng_state'] != c2['proof']['rng_state']
+    cold = copy.deepcopy(warm); cold.update(role='cold'); cold['inputs'].update(parent_plan=wb,
+        restore_checkpoint=c1['checkpoint'], restore_receipt=wr['checkpoints']['CURSOR001']['receipt'],
+        reference_receipt=wr['checkpoints']['REFERENCE_CURSOR002']['receipt'], unknown_gradient_witness=wr['unknown_gradient_witness'])
+    cold['limits'].update(NN_forwards=1, provider_packet_gathers=1, forward_rows=1, optimizer_updates=1, backward_calls=1,
+        checkpoint_writes=1, checkpoint_readbacks=1, checkpoint_loads=1, model_restores=1,
+        loss_only_autograd_grad_calls=0, loss_only_probe_rows=0)
+    rc = tmp_path / 'cold'; rc.mkdir()
+    monkeypatch.setattr(x, '_relative_unknown_gradient_witness', lambda *a: pytest.fail('cold reran loss probe'))
+    cr = x.qualification_mechanics(cold, ref(tmp_path / 'cold_plan.json'), rc)
+    assert cr['counts'] == cold['limits'] and cr['steps'] == wr['steps']
+    assert cr['cold_replay']['full10_bitexact'] and cr['cold_replay']['outside_bitexact'] and cr['cold_replay']['fresh_process']
+    assert cr['unknown_gradient_witness'] == wr['unknown_gradient_witness'] and cr['restored_full10_proof'] == c1['proof']
+    assert stopped == [c1['parent_process']]
+    replayed = torch.load(cr['checkpoints']['REPLAYED_CURSOR002']['checkpoint']['path'], weights_only=True)
+    assert train.checkpoint_proof(replayed) == c2['proof']
+    assert all(p.grad is None for model in models for p in model.parameters()) and not torch.cuda.is_initialized()
+
+
+def test_relative_warm_requires_fresh_own_initial_factory_before_optimizer(monkeypatch, tmp_path):
+    initial, models, _, _ = tiny_relative_mechanics_fixture(monkeypatch, tmp_path)
+    plan = copy.deepcopy(initial); plan.update(role='warm', factory={'factory_state': {}, 'outside': {}, 'optimizer_parameter_names': []})
+    monkeypatch.setattr(torch.optim.Optimizer, '__init__', lambda *a, **kw: pytest.fail('optimizer before fresh INITIAL match'))
+    with pytest.raises(ValueError, match='MECHANICS_OWN_INITIAL_FACTORY'):
+        x.qualification_mechanics(plan, ref('/warm_plan.json'), tmp_path)
+
+
+def test_relative_loss_probe_calls_autograd_once_with_genuine_unknown_without_forward(monkeypatch, tmp_path):
+    p, model, target, _ = relative_initial_fixture(monkeypatch, tmp_path)
+    model.forward = lambda **kw: pytest.fail('loss-only probe invoked model')
+    called = []; original = torch.autograd.grad
+    def observe(loss, free):
+        called.append((free.dtype, list(free.shape))); return original(loss, free)
+    monkeypatch.setattr(torch.autograd, 'grad', observe)
+    before = x.cpu_state(model); witness = x._relative_unknown_gradient_witness(model, target)
+    assert called == [(torch.float32, [2, 2])] and witness['loss_only_autograd_grad_calls'] == 1
+    assert witness['NN_forwards'] == witness['model_backward_calls'] == 0 and before == x.cpu_state(model)
+    assert witness['known_nonzero_gradient_cells'] > 0 and witness['known_gradient_L2'] > 0
+    same = copy.deepcopy(target); same['contrast_atr'][1] = np.asarray(model.research_objective['initial_mean_atr_float32'], np.float64)
+    with pytest.raises(ValueError, match='RELATIVE_LOSS_PROBE_NONVACUOUS_KNOWN_GRADIENT'):
+        x._relative_unknown_gradient_witness(model, same)
+    target['contrast_mask'][:] = True
+    with pytest.raises(ValueError, match='RELATIVE_LOSS_PROBE_BOTH_ROLES'):
+        x._relative_unknown_gradient_witness(model, target)
+
+
+@pytest.mark.parametrize('role,forwards,rows,updates', [('warm', 2, 125, 2), ('cold', 1, 29, 1)])
+def test_relative_technical_builder_own_parent_data_and_exact708_tail29_geometry(monkeypatch, role, forwards, rows, updates):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    inputs = {key: ref('/' + key + '.npz') for key in x.RELATIVE_QUALIFICATION_PAYLOADS}
+    inputs.update({key: ref('/' + key + '.json') for key in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')})
+    facts = {'model_contract': {'own': True}, 'FIT_rows': 70579, 'known_rows': 67901, 'unknown_rows': 2678,
+        'FIT_issue_ns_sha256': 'i' * 64, 'FIT_source_rows_sha256': 's' * 64, 'common_known_mask_sha256': 'm' * 64,
+        'forward_batch_rows': [1, 96], 'reference_seed': 7}
+    factory = {**facts, 'model_function': x.RELATIVE_MODEL_FUNCTION, 'initial_only': True,
+        **{key: inputs[key] for key in ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')}}
+    result = {key: ref('/' + key + '.json') for key in ('factory_reference', 'initial_score', 'unknown_gradient_witness')}
+    result['checkpoints'] = {name: {'checkpoint': ref('/' + name + '.pt'), 'receipt': ref('/' + name + '_RECEIPT.json')}
+        for name in ('CURSOR001', 'REFERENCE_CURSOR002')}
+    extras = [v for v in result.values() if 'path' in v] + [v for cp in result['checkpoints'].values() for v in cp.values()]
+    parent = {key: ref('/parent_' + key + '.json') for key in (*x.ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest')}
+    monkeypatch.setattr(x, 'relative_qualification_inputs', lambda: {'inputs': inputs, 'parents': {}, 'architecture': {}, 'seed': 7})
+    monkeypatch.setattr(x, 'relative_qualification_metadata', lambda *a: facts)
+    monkeypatch.setattr(x, '_closed_relative_qualification_parent', lambda *a: {'plan': {'inputs': inputs, 'metadata': {'model_contract': facts['model_contract']}},
+        'result': result, 'witnessed_pairs': {(v['path'], v['sha256']) for v in extras}, 'source_compatibility': {'verified': True}})
+    monkeypatch.setattr(x.base, 'read', lambda value: factory if value == result['factory_reference'] else pytest.fail('unexpected document'))
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'commit'); monkeypatch.setattr(x, 'payload_stat', lambda _: {'synthetic': True})
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None)
+    p = x.build_relative_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + '_20261203_003', role=role,
+        parent=parent, source_owners={}, runtime={'source_commit': 'commit'})
+    assert (p['limits']['NN_forwards'], p['limits']['forward_rows'], p['limits']['optimizer_updates']) == (forwards, rows, updates)
+    assert p['qualification_batch_order'] == [0, 707] and p['factory'] == factory
+    assert p['limits']['loss_only_autograd_grad_calls'] == int(role == 'warm')
+    assert p['limits']['loss_only_probe_rows'] == (2 if role == 'warm' else 0)
+    assert not p['scientific_fit_authorized'] and p['training_authorized']
+    assert p['payload_stat'].keys() == set(x.RELATIVE_QUALIFICATION_PAYLOADS) | ({'restore_checkpoint'} if role == 'cold' else set())
+    if role == 'cold': assert p['inputs']['unknown_gradient_witness'] == result['unknown_gradient_witness']
+
+
+def closed_relative_parent_fixture(monkeypatch, tmp_path):
+    import hashlib, subprocess
+    raw = Path(x.__file__).read_bytes(); model_raw = b'unchanged own model source\n'
+    repo = tmp_path / 'REPO'; worker = repo / x.SELF_PATH; worker.parent.mkdir(parents=True); worker.write_bytes(raw)
+    model = repo / x.MODEL_PATH; model.parent.mkdir(parents=True, exist_ok=True); model.write_bytes(model_raw)
+    refs = {key: ref('/parent_' + key + '.json') for key in (*x.ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest')}
+    source = {key: refs['SOURCE_' + key] for key in ('receipt', 'manifest')}
+    owners = {x.SELF_PATH: hashlib.sha256(raw).hexdigest(), x.MODEL_PATH: hashlib.sha256(model_raw).hexdigest()}
+    plan = {'kind': 'cuda_qualification', 'model_function': x.RELATIVE_MODEL_FUNCTION, 'role': 'initial', 'stage': 'parent',
+        'source_commit': 'commit', 'source_owners': owners, 'limits': {'model_constructions': 1}, 'metadata': {'own': True}}
+    result = {'complete': True, 'model_function': x.RELATIVE_MODEL_FUNCTION, 'counts': plan['limits'], 'metadata_identity': plan['metadata'],
+        'source_unchanged': True, 'policy_unchanged': True, 'all_input_bookends': True}
+    files = [refs['plan'], *[{'path': str(repo / key), 'sha256': value} for key, value in owners.items()]]
+    docs = {key: {} for key in refs}; docs.update(plan=plan, result=result,
+        SOURCE_manifest={'plan': refs['plan'], 'files': files}, FINAL_manifest={'files': list(refs.values())},
+        SOURCE_receipt={'label': 'SOURCE', 'plan': refs['plan'], 'manifest_sha256': refs['SOURCE_manifest']['sha256'],
+            'separate_mac_disk': True, 'F_FULLFSYNC': True, 'independent_member_readback': True, 'members_verified': len(files)})
+    policy = tmp_path / 'policy.json'; policy.write_text(json.dumps({'parent': {'SOURCE_backup_verified': True, 'SOURCE_backup': source}}))
+    monkeypatch.setattr(x.base, 'POLICY', policy); monkeypatch.setattr(x.base, 'REPO', repo)
+    monkeypatch.setattr(x.base, 'read', lambda binding: docs[next(key for key, value in refs.items() if value == binding)])
+    checked = []; monkeypatch.setattr(x.ancestry, 'validate_parents', lambda *args: checked.append(args))
+    monkeypatch.setattr(subprocess, 'check_output', lambda command, **kw: raw if command[-1].endswith(x.SELF_PATH) else model_raw)
+    return refs, docs, worker, model, checked
+
+
+def test_relative_closed_parent_authenticates_git_source_and_preserved_numerical_defs(monkeypatch, tmp_path):
+    refs, docs, worker, _, checked = closed_relative_parent_fixture(monkeypatch, tmp_path)
+    result = x._closed_relative_qualification_parent(refs, 'warm')
+    assert len(checked) == 1 and result['source_compatibility']['historical_worker_sha256'] == docs['plan']['source_owners'][x.SELF_PATH]
+    assert 'relative_qualification_initial' in result['source_compatibility']['preserved_numerical_functions']
+    # Builder edits are permitted; numerical INITIAL/model functions remain exact.
+    worker.write_text(worker.read_text().replace("'RELATIVE_QUALIFICATION_COORDINATES'", "'RENAMED_COORDINATES'", 1))
+    x._closed_relative_qualification_parent(refs, 'warm')
+    worker.write_text(worker.read_text().replace("'RELATIVE_INITIAL_ACTUAL_COUNTS'", "'CHANGED_NUMERICAL_INITIAL'", 1))
+    with pytest.raises(ValueError, match='RELATIVE_PARENT_NUMERICAL_FUNCTIONS'):
+        x._closed_relative_qualification_parent(refs, 'warm')
+
+
+@pytest.mark.parametrize('mutation', ['old_SIDE', 'wrong_role', 'bookend', 'counts', 'SOURCE', 'model_source'])
+def test_relative_closed_parent_rejects_wrong_function_consumption_or_source(monkeypatch, tmp_path, mutation):
+    refs, docs, _, model, _ = closed_relative_parent_fixture(monkeypatch, tmp_path)
+    if mutation == 'old_SIDE': docs['plan']['model_function'] = 'conditional_side'
+    elif mutation == 'wrong_role': docs['plan']['role'] = 'warm'
+    elif mutation == 'bookend': docs['result']['all_input_bookends'] = False
+    elif mutation == 'counts': docs['result']['counts'] = {'model_constructions': 2}
+    elif mutation == 'SOURCE': docs['SOURCE_receipt']['independent_member_readback'] = False
+    else: model.write_text('changed model source')
+    with pytest.raises(ValueError, match='RELATIVE_(EXACT_COMPLETED_PARENT|PARENT_PHYSICAL_SOURCE|PARENT_AUTHENTIC_SOURCE)'):
+        x._closed_relative_qualification_parent(refs, 'warm')
+
+
+@pytest.mark.parametrize('role,outputs', [('warm', ('CURSOR001.pt', 'REFERENCE_CURSOR002.pt')), ('cold', ('REPLAYED_CURSOR002.pt',))])
+def test_relative_technical_guard_only_own_capsules_and_exact_cold_parent(monkeypatch, tmp_path, role, outputs):
+    captured = []; monkeypatch.setattr(x.ancestry, 'payload_guard', lambda p: captured.append(p) or {'denied_attempts': 0})
+    inputs = {key: ref(tmp_path / (key + '.npz')) for key in x.RELATIVE_QUALIFICATION_PAYLOADS}
+    inputs['restore_checkpoint'] = ref(tmp_path / 'EXACT_OWN_CURSOR001.pt')
+    x.relative_qualification_payload_guard({'role': role, 'model_function': x.RELATIVE_MODEL_FUNCTION,
+        'inputs': inputs, 'output_root': str(tmp_path / 'OWN')})
+    declared = captured[0]; allowed = {declared['inputs'][value['input_key']]['path'] for value in declared['payloads'].values()}
+    expected = {inputs[key]['path'] for key in x.RELATIVE_QUALIFICATION_PAYLOADS} | {str(tmp_path / 'OWN' / name) for name in outputs}
+    if role == 'cold': expected.add(inputs['restore_checkpoint']['path'])
+    assert allowed == expected and not any(path.endswith('INITIAL.pt') for path in allowed)
+
+
+def test_relative_step_digests_actual_outputs_before_backward_and_optimizer(monkeypatch, tmp_path):
+    p, models, _, target = tiny_relative_mechanics_fixture(monkeypatch, tmp_path)
+    model, ctx, target, cert, stats, active, runtime, setup = x._relative_qualification_model(p)
+    recipe = x.base.read(p['inputs']['procedure'])['recipe']; optimizer = torch.optim.AdamW(model.trainable_parameters(), **recipe['optimizer'])
+    expected = {}; original = x._relative_qualification_forward; backward = torch.Tensor.backward
+    def forward(m, features):
+        output = original(m, features)
+        expected.update(mean=x.base.digest(output['relative_path_mean_atr'].detach().cpu().numpy()),
+            valid=x.base.digest(output['relative_path_prediction_valid'].detach().cpu().numpy()))
+        return output
+    def observe(self, *args, **kwargs):
+        assert expected and all(value.grad is None for value in model.parameters())
+        return backward(self, *args, **kwargs)
+    monkeypatch.setattr(x, '_relative_qualification_forward', forward); monkeypatch.setattr(torch.Tensor, 'backward', observe)
+    step = x._relative_qualification_step(model, optimizer, ctx, target, active[:2], recipe, 0, 0)
+    assert step['relative_path_mean_atr_sha256'] == expected['mean'] and step['relative_path_prediction_valid_sha256'] == expected['valid']
+    assert step['known_counts'] == [2, 2] and all(value.grad is None for value in model.parameters())

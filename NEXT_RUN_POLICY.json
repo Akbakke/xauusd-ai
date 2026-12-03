@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T15:38:54.450133+00:00",
+  "observed_utc": "2026-12-03T16:00:32.851533+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_SOURCE_QUALIFIED_WARM_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Extend existing native2mean INITIAL-qualified function with minimal ownknown67901sampler warm/cold B96tail29: fresh model exactownINITIALfactory, 2warmupdates on first96+actualtail29 and1coldnextstep from ownCURSOR001, positiveoptimizer/excludedheads, unknowndirectgradient0, finiteencodergradient afterheadbootstrap, prediction+valid SHA in full10steps andRNG exactfreshprocess replay. Reuse generic trajectory/checkpoint/restore helpers; separate task/stats fields, noBCE/prior aliases. Newsource/tests/exactplans/freshbootruntime/physicalSOURCE/oneusegates before actualmechanics; currentallclosed, no scientificfit/trades.",
+  "next_action": "Prepare one exact own native_relative_path_mean WARM plan from current qualified source/freshidlebootruntime/ownINITIAL003factory; no-claim preflight, physicalSOURCE, oneusegate before actual2updates on96+29rows and1free-outputknownUNKNOWNgradientprobe. Freezeallsource/policy untilterminal; closeconsumed andphysicalFINAL/review before any COLD plan. Then ownexactCOLD1update/full10predSHA/RNG proof; no sciencefit/threshold/trades oroldplanrelaunch.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Extend existing native2mean INITIAL-qualified function with minimal ownknown67901sampler warm/cold B96tail29: fresh model exactownINITIALfactory, 2warmupdates on first96+actualtail29 and1coldnextstep from ownCURSOR001, positiveoptimizer/excludedheads, unknowndirectgradient0, finiteencodergradient afterheadbootstrap, prediction+valid SHA in full10steps andRNG exactfreshprocess replay. Reuse generic trajectory/checkpoint/restore helpers; separate task/stats fields, noBCE/prior aliases. Newsource/tests/exactplans/freshbootruntime/physicalSOURCE/oneusegates before actualmechanics; currentallclosed, no scientificfit/trades.",
+    "next_action": "Prepare one exact own native_relative_path_mean WARM plan from current qualified source/freshidlebootruntime/ownINITIAL003factory; no-claim preflight, physicalSOURCE, oneusegate before actual2updates on96+29rows and1free-outputknownUNKNOWNgradientprobe. Freezeallsource/policy untilterminal; closeconsumed andphysicalFINAL/review before any COLD plan. Then ownexactCOLD1update/full10predSHA/RNG proof; no sciencefit/threshold/trades oroldplanrelaunch.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT",
-    "observed_utc": "2026-12-03T15:38:54.450133+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_SOURCE_QUALIFIED_WARM_NEXT",
+    "observed_utc": "2026-12-03T16:00:32.851533+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT",
-      "observed_utc": "2026-12-03T15:38:54.450133+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_SOURCE_QUALIFIED_WARM_NEXT",
+      "observed_utc": "2026-12-03T16:00:32.851533+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Extend existing native2mean INITIAL-qualified function with minimal ownknown67901sampler warm/cold B96tail29: fresh model exactownINITIALfactory, 2warmupdates on first96+actualtail29 and1coldnextstep from ownCURSOR001, positiveoptimizer/excludedheads, unknowndirectgradient0, finiteencodergradient afterheadbootstrap, prediction+valid SHA in full10steps andRNG exactfreshprocess replay. Reuse generic trajectory/checkpoint/restore helpers; separate task/stats fields, noBCE/prior aliases. Newsource/tests/exactplans/freshbootruntime/physicalSOURCE/oneusegates before actualmechanics; currentallclosed, no scientificfit/trades.",
+      "next_action": "Prepare one exact own native_relative_path_mean WARM plan from current qualified source/freshidlebootruntime/ownINITIAL003factory; no-claim preflight, physicalSOURCE, oneusegate before actual2updates on96+29rows and1free-outputknownUNKNOWNgradientprobe. Freezeallsource/policy untilterminal; closeconsumed andphysicalFINAL/review before any COLD plan. Then ownexactCOLD1update/full10predSHA/RNG proof; no sciencefit/threshold/trades oroldplanrelaunch.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "IMPLEMENT_OWN_NATIVE_MEAN_GRADIENT_WARM_COLD_MECHANICS",
+      "current_stage": "PREPARE_ONE_OWN_NATIVE_MEAN_WARM_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -38729,7 +38729,7 @@
         "sha256": "72e5d4d3a1155fe346e035725fd81e303c863b479f68d00d8c98de5bf4e1f0d3"
       },
       "native_paired_contrast_candidate": {
-        "status": "OWN_INITIAL_QUALIFIED_WARM_COLD_SOURCE_NEXT",
+        "status": "MECHANICS_SOURCE_QUALIFIED_WARM_NOT_PREPARED_NOT_ADMITTED",
         "hypothesis": "A fresh dedicated fullnative signed H1 path-contrast mean head may improve relative MFE/upperMAE information and later same-cohort low-adverse outcomes over the weak compressed primary contrasts and frozen direction references. Not proven; no cause/capacity conclusion.",
         "reason_evidence": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PAIRED_MEAN_COMPARATIVE_REVIEW_001.json",
@@ -38915,8 +38915,8 @@
         "Entry_Exit_trade_authority": false,
         "TEST_authorized": false,
         "source_qualification": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_SOURCE_QUALIFICATION_001.json",
-          "sha256": "0d8074e29b7fa497b5ec98b0967fb5b15f3fd702cecfbea7fa9e68b463a83764"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_MECHANICS_SOURCE_QUALIFICATION_001.json",
+          "sha256": "b5d2db9a1fe7613b53dd61f4c72f45e4211c292c361ce58cc25c0c5f151bad6b"
         },
         "data_qualification_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_FIT_DATA_QUALIFICATION_REVIEW_001.json",
@@ -39089,6 +39089,45 @@
         "initial_qualification_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_MEAN_INITIAL_QUALIFICATION_REVIEW_001.json",
           "sha256": "5fdbec66424cc7e200e52fd0b135424c73a399b7ce341e4903681beb77d8f3c3"
+        },
+        "mechanics_source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_MECHANICS_SOURCE_QUALIFICATION_001.json",
+          "sha256": "b5d2db9a1fe7613b53dd61f4c72f45e4211c292c361ce58cc25c0c5f151bad6b"
+        },
+        "mechanics_qualification": {
+          "status": "SOURCE_QUALIFIED_NOT_PREPARED_NOT_ADMITTED",
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_MECHANICS_SOURCE_QUALIFICATION_001.json",
+            "sha256": "b5d2db9a1fe7613b53dd61f4c72f45e4211c292c361ce58cc25c0c5f151bad6b"
+          },
+          "metadata_only": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/RELATIVE_PATH_MEAN_MECHANICS_SOURCE_METADATA_001.json",
+            "sha256": "eb4627ba35b5204e6f9ea61ad4d51f4469c314a8574000459b50d770b6c14508"
+          },
+          "proposed_WARM_name": "NATIVE_FULL_DIRECTION_CUDA_WARM_20261203_003",
+          "proposed_COLD_name": "NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_003",
+          "model_function": "native_relative_path_mean",
+          "known_rows": 67901,
+          "known_batches": 708,
+          "batch_rows": 96,
+          "actual_tail_rows": 29,
+          "qualification_batch_order": [
+            0,
+            707
+          ],
+          "WARM_forwards": 2,
+          "WARM_forward_rows": 125,
+          "WARM_optimizer_updates": 2,
+          "WARM_loss_only_autograd_grad_calls": 1,
+          "WARM_loss_only_probe_rows": 2,
+          "COLD_forwards": 1,
+          "COLD_forward_rows": 29,
+          "COLD_optimizer_updates": 1,
+          "COLD_loss_only_autograd_grad_calls": 0,
+          "COLD_loss_only_probe_rows": 0,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "scientific_fit_admitted": false
         }
       },
       "runtime_maintenance": {

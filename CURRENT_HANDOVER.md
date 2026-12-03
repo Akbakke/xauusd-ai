@@ -17,10 +17,10 @@ fra minutter til timer/dager, som grunnlag for senere handler. Støy/lite retnin
 er ikke målmuligheter; ingen gjettede terskler/nyttevekter eller SCORE-utvalg.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
-Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_INITIAL_REVIEWED_PC_RESTART_VERIFIED_WARM_COLD_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_NATIVE_MEAN_MECHANICS_SOURCE_QUALIFIED_WARM_NEXT`.
 Ingen jobb/plan er aktiv eller forberedt. Alle seks globale treningsflagg er
 false. Data/statistikk, modellkilde og egen fullakse INITIAL er kvalifisert.
-Egen gradient/warm/cold er ikke implementert/kvalifisert; vitenskapelig fit er
+Egen gradient/warm/cold er nå kildekvalifisert, ikke kjørt/kvalitetsgodkjent; fit er
 ikke innrømmet. 33 utrackede configs/research/NATIVE_TA_OOF_* beholdes urørt.
 --check er observasjon, aldri runautoritet; generelle gamle kvalifiseringskrav
 kan fortsatt være åpne. Konsumerte OOF/12punkt/SIDE/readout/data/INITIAL-planer
@@ -114,9 +114,10 @@ PLAN/CLAIM/RESULT/TERMINAL/prediksjon/factory/PT/backuprefs i initial_qualificat
 
 ## Neste arbeid: egen gradient/warm/cold, ikke stor fit
 
-Utvid eksisterende eiere minimalt. Bevar gammel SIDE/INITIAL/datafunksjon og
-checkpoint/optimizer-eiere. Ny funksjons warm/cold avvises nå eksplisitt.
-Bygg egen67901-kjent sampler:708batcher/B96/faktisktail29, prøv første96 og
+Eksisterende eiere er utvidet minimalt; gammel SIDE/INITIAL/datanumerikk og
+checkpoint/optimizer-eiere er bevart. Kun nyfunksjonens eksakte warm/cold-gren
+er kildekvalifisert. Ingen faktisk ny mekanikkjobb er ennå innrømmet.
+Koden binder egen67901-kjent sampler:708batcher/B96/faktisktail29, prøv første96 og
 siste29 som2varmoppdateringer; kald prosess gjenopptar egenCURSOR001 og gjør
 nøyaktig det samme neste29-steget. Fresh modell må matche egen INITIAL-factory;
 ikke last INITIAL-vekter eller gamle SIDE/checkpointvekter.
@@ -128,6 +129,22 @@ generisk full10 må da sammenlikne prediksjoner, modi, RNG, optimizer, sampler,
 bindinger/cursor/proveniens i fersk prosess, ikke bare aggregert loss.
 Hver faktisk mekanikkjobb trenger ny eksakt plan, fersk runtime etter reboot,
 source/test/physicalSOURCE/engangsport. Ingen warm/cold/scientificfit er innrømmet.
+Mekanikkkilde:268fokusertePASS(worker119/vakt149), fire syntaksfiler/stale-added-
+paths/diffcheckPASS,230kildefiler; uendret84modell+4checkpointkontroller gjenbrukt.
+Uavhengige kildegjennomgangerPASS. Ekte metadata-only WARM-builderPASS:39inputs,
+egen INITIAL-factory/foreldre uten gamle conditional-priorer/aktiv12927akse.
+Nye capgrenser gjelder kun eksakt native_relative_path_mean:125/29rader,
+2/1NNbackwards+updates. WARM har i tillegg1tap-only autograd.grad/2rader på ekte
+kjent/UNKNOWN-mål og frie faste F32-utganger; kjentegradienter ikkevakuøse,
+UNKNOWNdirektegradient eksakt0/modell+RNG uendret; ikke NN-prognoser ved ukjente
+features. COLD gjenbruker autentisert witness-JSON. Begge ekte prognose+valid-
+SHA legges i steg/full10. Gamle SIDE159/63 og maskinvare-/CLI-/policy-/shellvakter
+uendret. Historisk tre-filers bytebevis reverserer kun2eksakte nye countblokker
+før uendret strictbyteequality; uventede endringer avvises. Qualification
+RELATIVE_PATH_MEAN_MECHANICS_SOURCE_QUALIFICATION_001.json SHA
+b5d2db9a1fe7613b53dd61f4c72f45e4211c292c361ce58cc25c0c5f151bad6b.
+Ingen ekte gradient/replay eller læring/generaliserings-/edge-resultater ennå.
+
 Senere eventuell science sammenlikner egen kontrastfeil mot egne FIT-midler og
 frosne originale primærkontraster, og MFE/MAE/tails påidentiske kausale kohorter
 mot nativeSIDE/5kontroller/alltidOPP/NED. Ingen cross-task properscore-sammenlikning,
