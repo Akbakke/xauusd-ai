@@ -564,14 +564,24 @@ def review_conditional_direction_outputs(*, targets, target_certificate, task_co
             'model_minus_prior_NLL':float(dloss.mean()) if len(yy) else None,
             'model_minus_prior_Brier':float(dbrier.mean()) if len(yy) else None,
             'probability_UP':_direction_summary(pp)}
+        first_hit_weights=weights_by_group(hit_rows[selected])
+        out['equal_first_hit_row']={'issues':len(yy),'unique_first_hit_rows':len(np.unique(hit_rows[selected])),
+            'model_minus_prior_NLL':float(np.dot(first_hit_weights,dloss)) if len(yy) else None,
+            'model_minus_prior_Brier':float(np.dot(first_hit_weights,dbrier)) if len(yy) else None,
+            'scope':'same full scored cohort; descriptive native-row grouping, not independent identical events'}
         attached = selected & (assigned>=0)
         if attached.any():
             w=weights_by_group(assigned[attached]); p=np.exp(-np.logaddexp(0.,-z[attached]))
             l=np.logaddexp(0.,np.where(y[attached],-z[attached],z[attached]))
+            out['associated_same_issue_unweighted']={'issues':int(attached.sum()),'episodes':len(np.unique(assigned[attached])),
+                'model_minus_prior_NLL':float((l-baseline_loss[attached]).mean()),
+                'model_minus_prior_Brier':float(((p-y[attached])**2-baseline_brier[attached]).mean())}
             out['equal_associated_episode']={'issues':int(attached.sum()),'episodes':len(np.unique(assigned[attached])),
                 'model_minus_prior_NLL':float(np.dot(w,l-baseline_loss[attached])),
                 'model_minus_prior_Brier':float(np.dot(w,(p-y[attached])**2-baseline_brier[attached]))}
-        else: out['equal_associated_episode']={'issues':0,'episodes':0,'model_minus_prior_NLL':None,'model_minus_prior_Brier':None}
+        else:
+            out['associated_same_issue_unweighted']={'issues':0,'episodes':0,'model_minus_prior_NLL':None,'model_minus_prior_Brier':None}
+            out['equal_associated_episode']={'issues':0,'episodes':0,'model_minus_prior_NLL':None,'model_minus_prior_Brier':None}
         return out
     reports={}
     for name in CONDITIONAL_DIRECTION_CONTROLS:

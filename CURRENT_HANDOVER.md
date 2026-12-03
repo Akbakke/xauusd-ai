@@ -28,7 +28,7 @@ Les deretter bare denne filen og aktuelle felt i `NEXT_RUN_POLICY.json`:
 `current_work.oof_prefix_work` tilhører den avsluttede F1–F4/META-kampanjen.
 Åpne eldre kvitteringer bare ved et konkret avvik eller en nødvendig ny gate.
 
-Status: `DIRECTION_LOW_ADVERSE_DIAGNOSIS_PREPARING`.
+Status: `DIRECTION_LOW_ADVERSE_DEPENDENCE_DIAGNOSIS`.
 Brukeren har03.12 godkjent planen og bestilt et aktivt mål: meningsfulle
 OPP/NED-bevegelser med liten konservativ MAE før gunstig MFE fra minutter
 til timer/dager, som grunnlag for senere handler. Første steg er ny eksakt
@@ -157,7 +157,12 @@ gir stdout/stderr som bytes. Dette er operatørkode; ikke kjør gamle launch-loo
 Aktivt mål er03.12-bestillingen om retning med liten motbevegelse.
 Klargjør og kvalifiser én ny output-only-plan med hele issueaksen, sanne
 masker, hendelsesavhengighet/ledetid og signert MFE/konservativ preMFE-MAE.
-Ingen ny fit eller kjøring er innrømmet ennå; alle seks treningsflagg er false.
+Output-only DIRECTION_PATH_READOUT_20261203_001 er COMPLETE og konsumert;
+fysisk FINAL er verifisert. Ingen jobb er aktiv.
+Et konkret rapportgap avklares før ny modell: pooled13203 versus episode-
+delmengde9579 skiller ikke utvalgsendring fra vekting. Ny null-fit-plan skal
+rapportere samme delmengde uvektet og alle kjente rader med lik førstetreffvekt.
+Ingen fit er innrømmet; alle seks treningsflagg er false.
 Det finnes ingen ventende modellkjøring eller automatisk checkpoint-resume.
 Bruk `current_work.direction_low_adverse_work.next_action`; den avsluttede
 12punktpakkens gamle execution_scope åpner ingen ny kjøring.

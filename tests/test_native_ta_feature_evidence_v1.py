@@ -387,3 +387,35 @@ def test_conditional_direction_rejects_broken_binding_masks_or_path_domain(chang
     elif change=='episode_hash':a['episode_context']['legs_sha256']='0'*64
     else:a['causal_strata']={'unbound':np.ones(10,bool)}
     with pytest.raises((ValueError,KeyError)):e.review_conditional_direction_outputs(**a)
+
+
+
+def test_conditional_same_cohort_weighting_and_full_first_hit_manual_oracle():
+    a=conditional_direction_fixture();tick=e.TICK_NS
+    # One known issue's first hit is outside both complete episode intervals.
+    lo=int(a['targets']['issue_ns'][0]+7*tick)
+    for key,value in [('first_hit_interval_lower_ns',lo),('first_hit_interval_upper_ns',lo+tick),
+                      ('first_observed_hit_source_row',107),('event_available_ns',lo+tick)]:
+        name='path_event_'+key;a['events'][name][0,2,0,3]=value
+        a['event_certificate']['array_headers'][name]['sha256']=e.metrics.digest(a['events'][name])
+    a['targets']['event_available_ns'][0,0]=lo+tick
+    a['target_certificate']['array_headers']['event_available_ns']['sha256']=e.metrics.digest(a['targets']['event_available_ns'])
+    result=e.review_conditional_direction_outputs(**a)['models']['tcn']['pooled']
+    z=a['predictions']['tcn']['conditional_side_logits'][:,0];y=a['targets']['event'][:,0]
+    indices=[0,1,2,5,6,7];d=[];b=[]
+    for i in indices:
+        p=1/(1+math.exp(-float(z[i])))
+        d.append(math.log1p(math.exp(float(-z[i] if y[i] else z[i])))+math.log(.4 if y[i] else .6))
+        b.append((p-float(y[i]))**2-(.4-float(y[i]))**2)
+    unweighted=result['associated_same_issue_unweighted'];weighted=result['equal_associated_episode']
+    assert unweighted['issues']==weighted['issues']==5 and weighted['episodes']==2
+    assert unweighted['model_minus_prior_NLL']==pytest.approx(sum(d[1:])/5)
+    assert unweighted['model_minus_prior_Brier']==pytest.approx(sum(b[1:])/5)
+    ew=[1/4,1/4,1/6,1/6,1/6]
+    assert weighted['model_minus_prior_NLL']==pytest.approx(sum(w*v for w,v in zip(ew,d[1:])))
+    assert weighted['model_minus_prior_Brier']==pytest.approx(sum(w*v for w,v in zip(ew,b[1:])))
+    first=result['equal_first_hit_row'];fw=[1/3,1/6,1/6,1/9,1/9,1/9]
+    assert first['issues']==result['scored_known_valid']==6 and first['unique_first_hit_rows']==3
+    assert first['model_minus_prior_NLL']==pytest.approx(sum(w*v for w,v in zip(fw,d)))
+    assert first['model_minus_prior_Brier']==pytest.approx(sum(w*v for w,v in zip(fw,b)))
+    assert result['model_minus_prior_NLL']==pytest.approx(sum(d)/6)
