@@ -9,7 +9,7 @@ kvitteringer overstyrer prosa. Denne filen gir ingen launchautoritet.
 Arbeid bare i /home/andre2/src/GX1_CURRENT, work/gx1-current. Mac og andre
 worktrees er lagring. Start med git branch --show-current, git log -5,
 GX1_RULES.md og bash scripts/gx1_handover.sh --check. --check er observasjon.
-Les aktuell status/current_stage/next_action/active_plan og next_FIT_MTF_target_audit.
+Les aktuell status/current_stage/next_action/active_plan og next_H4_conservative_preference_candidate.
 Åpne eldre kvitteringer bare for konkret avvik eller nødvendig ny port.
 
 Målet er meningsfulle OPP/NED-bevegelser med liten konservativ preMFE-MAE fra
@@ -19,10 +19,11 @@ Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
 ## Aktuell tilstand
 
-Status: `DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT`.
+Status: `DIRECTION_LOW_ADVERSE_H4_PREFERENCE_DATA_SOURCE_PREPARATION`.
 SCI003, SCI004 og cachedFIT-diagnosen er COMPLETE/konsumert/fysisk SOURCE+FINAL/
 uavhengig review PASS. Begge H1-varianter er IKKE kvalifisert for lav-MAE-edge.
-Ingen aktiv eller forberedt plan; alle seks globale treningsflagg false.
+FIT-only CPU-audit COMPLETE/konsumert/fysisk SOURCE+FINAL/uavhengig review PASS.
+Ingen aktiv/forberedt plan. Alle seks globale treningsflagg false.
 Ingen ny fit, seed-, rekkefølge- eller epokesøk er innrømmet. Bevar de 33
 utrackede configs/research/NATIVE_TA_OOF_* urørt. Konsumerte planer relanseres aldri.
 
@@ -97,35 +98,48 @@ Eksakte refs i order_ablation_trial/next_native_mean_order_ablation og
 reverse_batch_scientific_comparative_review. REVERSE_BATCH_SCI004_COMPARATIVE_REVIEW_001.json
 samler målt resultat, bevist konsistens og uundersøkte grenser.
 
-## Neste: FIT-only observabilitet og prisbanegeometri på fem ekte TF
+## Fullført: ekte FIT-prisbanegeometri på fem TF
 
-Ingen flere H1-rekkefølge-/seed-/epokerunder. Original cached F1FIT-source er
-metadata-bekreftet:70579issues,35regresjonskoordinater og M5/M15/H1/H4/D1-data.
-Observerbarhet/modenhet/skala/endepunkt har[N,5]; ekte MFE/MAElower/upper har[N,5,2].
+FIT_MTF_TARGET_AUDIT_20261203_001 COMPLETE på2,381805s; én originalNPZ/12views,
+70579issues, femTF og nullmodell/NN/optimizer/statfit/SCORE/TEST. Alle30koordinater,
+masker/tilgjengelighet/klokker/aksereferanser og SOURCE/policy/input-bookends PASS.
+305fokusertePASS gjenbrukt; alle230kildeeiere uendret ved sluttreview.
+Fysisk SOURCE5017665bytes/248medlemmer og FINAL3529633bytes/15medlemmer er
+lagret separat påMac med uavhengig medlemsreadback. Originaler bevares.
 
-Fast scope før en ny læringsdesign: kontroller originale TF-klokker, tilgjengelighet,
-sekskoordinatmasker, kjent/UNKNOWN og manglende observabilitet, særlig uløst D1-kalender.
-Ingen imputasjon av stengte sesjoner eller manglende priser uten eget kildebevis.
-Vis alltidUP/DOWN og ekte MFE/konservativ MAEupper-geometri på samme TRAIN-kjente
-kohort perTF. Framtidig fasit brukes bare til mål-/observabilitetsdiagnose.
-Ingen horisont eller terskel velges fra SCORE; dette beviser ikke prediktiv verdi.
+Kjent/UNKNOWN: M570311/268, M1569871/708, H167901/2678,
+H460215/10364, D113002/57577. D1kjent12107fredag/895torsdag, ingenman-ons;
+kalender-/manglendeprisårsak fortsattUNKNOWN. Ingen generell dagsscore kan hevdes.
+Alle70579 er modne/skalakjente. Ekteutfall er aldri kausale prognosefiltre.
+H4trueUP15176/DOWN15959/tie24/avveiing29056, målt fra MFE og konservativMAEupper.
+Mindre MAEupper beviser ikke mindre faktisk MAE hvis lower/upper-intervaller overlapper.
+TFenes egne issuekausale ATR14 kan ikke rangere absolutt risiko mellom horisonter.
+Eksakte bevis/fordelinger i FIT_MTF_target_audit_review og next_FIT_MTF_target_audit.
 
-Eksisterende COVERAGE er allerede gjenbrukt, nullpayload: kjent/UNKNOWN
-M570311/268, M1569871/708, H167901/2678, H460215/10364, D113002/57577.
-Alle70579 er modne/skalakjente; D1kjent12107fredag/895torsdag, ingenman-ons.
-D1fredagsterminaler0; kalender-/manglendeprisårsak fortsattUNKNOWN.
-FIT_MTF_METADATA_REUSE_001.json dokumenterer dette. Ikke dekodpånyttfor tellinger.
-Resterende: jointsekskoordinatidentitet ogsamme-kohort MFE/MAEupper/Pareto-geometri.
+## Neste: én H4-kandidat med samlet MFE-/MAEupper-preferanse
 
-Eksakte originale FITarrays/cert/schema og12arrayviews er bundet i
-next_FIT_MTF_target_audit. Gjenbruk én eksisterende original NPZ og CPU/evidence-eiere;
-ingen ny prisbygger, NN, statistikkfit, transform, forecast eller SCORE/TEST-lesing.
-Source/plan/preflight/fysiskSOURCE før engangsadmisjon. Auditkilde er kvalifisert, engangsplan er ennå ikke innrømmet.
-305fokusertePASS(worker138/pure167), syntaks4filer/stalepaths/diffcheck/
-metadata-only230kilder ogoriginalSOURCE+FINAL PASS. BareCPU inspect/run fikk
-kinddispatch; modell/ONLINE/scientific/data-numerikk uendret. Kvitteringer i
-next_FIT_MTF_target_audit.source_qualification/source_metadata.
-Alle genuine familier/historier/TF består; minutter til dager er fortsatt målet.
+Ingen flere H1-rekkefølge-/seed-/epokesøk. H4 er valgt før nySCORE fra timermålet
+og ekte dekning, ikke fra senere score eller ATR-rangering. Designbindet ligger i
+next_H4_conservative_preference_candidate.design; implementasjon/kjøring er ikke bevist.
+
+Egen3klassefasit: UP krever strengt større MFE og strengt mindre MAEupper ennDOWN;
+DOWN omvendt. Øvrige29080kjente er UNRESOLVED(avveiing/likhet), aldri STILLE/FLAT/HOLD.
+10364UNKNOWN forblir separat maskert. Egen FIT-prior[15176,15959,29080]/60215.
+Ingen gjettet størrelses-/MAEterskel, nyttevekt, klassekvote eller SCORE-utvalg.
+
+Behold full native M5/MTF-kropp, alle åtte familier/femTF/fire egneD1felt og
+hele70579-normaliseringen én gang. Ny3logitreadout og riktig maskert uvektet CE
+trenger egen mål-/modellidentitet, fersk fullakse INITIAL, ekte gradient og warm/cold.
+Gamle hoder/Exit forblir fryst; kvalifiseringsvekter brukes aldri til senere fit.
+Gjenbruk eksisterende data-/modell-/evidens-/runner-eiere; ingen ny parallell løsning.
+
+Frys unikargmax og separat tie/unavailable før SCORE. Rapporter begge retninger,
+alle UNKNOWN/uavklarte og NLL/Brier/AUC mot egen FIT-prior. Mål sanne MFE og begge
+MAEgrenser/tails på samme valgte kohorter, primært mot alltidLONG og også alltidDOWN.
+CE-forbedring eller alltidUNRESOLVED kvalifiserer ingen retningstålmodighet.
+Relativ preferanse beviser ikke absolutt liten MAE eller meningsfull størrelse;
+begge og mindre avhengige hendelser må vurderes før målet kan være oppnådd.
+Egen data-/sourcekvalifisering først; ingen ny modelljobb eller fit er innrømmet.
 
 ## Drift og faste grenser
 

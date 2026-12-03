@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-03T20:27:16.691405+00:00",
+  "observed_utc": "2026-12-03T20:48:49.714227+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_H4_PREFERENCE_DATA_SOURCE_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "CommitqualifiedFIT-only5TFaudit source; freshexactplan, metadata-onlypreflight, physicalSOURCE thenoneuseCPUread. Onlymissingjoint6identity/knownpathgeometry; metadataCOVERAGE countsreused. Alltrainingflagsclosed/no newmodel/statfit/SCORE/TEST/calendarimputation.",
+  "next_action": "Qualify own H4 joint3class target/prior and minimal existing-owner implementation, then fresh ONLINE INITIAL/gradient/cold; exact separate gates before payload/model runs. No H1 sweeps or automatic fit.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7356,8 +7356,8 @@
     "selected_short_fit_completed": true,
     "monitor_interval_minutes": 20,
     "source_bookend_witness": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_004/RESULT.json",
-      "sha256": "876c7adcb84fa1d81c0c72488de256d28a05c69f225f974f0aa49b73cc8a64ef"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/RESULT.json",
+      "sha256": "3e6f5ded9c3a46a167c72dd337953a95c4535696cf5d5f927dbede1db8478497"
     },
     "source_unchanged_at_result": true,
     "active_stage": null,
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "FIT5TFaudit sourcequalified305focusedPASS, metadata-only planbuilder230sources/originalparent PASS; freshgate next.",
+    "current_activity": "FIT-only5TFjointtargetaudit COMPLETE; FINAL/scopedreview pending.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,7 +7407,7 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "OWN_NATIVE_MEAN_SCI004_REVERSE_WHOLE_BATCH_SCIENTIFIC",
+    "latest_terminal_role": "FIT_ONLY_FIVE_TF_TARGET_AUDIT_NO_MODEL",
     "runtime_root": null,
     "latest_terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_COLD_20261203_003/TERMINAL.json",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "CommitqualifiedFIT-only5TFaudit source; freshexactplan, metadata-onlypreflight, physicalSOURCE thenoneuseCPUread. Onlymissingjoint6identity/knownpathgeometry; metadataCOVERAGE countsreused. Alltrainingflagsclosed/no newmodel/statfit/SCORE/TEST/calendarimputation.",
+    "next_action": "Qualify own H4 joint3class target/prior and minimal existing-owner implementation, then fresh ONLINE INITIAL/gradient/cold; exact separate gates before payload/model runs. No H1 sweeps or automatic fit.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28205,8 +28205,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT",
-    "observed_utc": "2026-12-03T20:27:16.691405+00:00",
+    "status": "DIRECTION_LOW_ADVERSE_H4_PREFERENCE_DATA_SOURCE_PREPARATION",
+    "observed_utc": "2026-12-03T20:48:49.714227+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_FIT_MTF_TARGET_AUDIT_SOURCE_QUALIFIED_PLAN_NEXT",
-      "observed_utc": "2026-12-03T20:27:16.691405+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_PREFERENCE_DATA_SOURCE_PREPARATION",
+      "observed_utc": "2026-12-03T20:48:49.714227+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "CommitqualifiedFIT-only5TFaudit source; freshexactplan, metadata-onlypreflight, physicalSOURCE thenoneuseCPUread. Onlymissingjoint6identity/knownpathgeometry; metadataCOVERAGE countsreused. Alltrainingflagsclosed/no newmodel/statfit/SCORE/TEST/calendarimputation.",
+      "next_action": "Qualify own H4 joint3class target/prior and minimal existing-owner implementation, then fresh ONLINE INITIAL/gradient/cold; exact separate gates before payload/model runs. No H1 sweeps or automatic fit.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_FIT_MTF_TARGET_AUDIT_PLAN",
+      "current_stage": "PREPARE_H4_CONSERVATIVE_BOUND_PREFERENCE",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -39868,7 +39868,7 @@
         "sha256": "3e47b83d78e99dd3a1c3410b51834da64c7a375debb198a5c30ecb88a34e55ce"
       },
       "next_FIT_MTF_target_audit": {
-        "status": "SOURCE_QUALIFIED_NOT_PREPARED_NOT_ADMITTED",
+        "status": "COMPLETE_CONSUMED_FINAL_REVIEWED",
         "reason": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/REVERSE_BATCH_SCI004_COMPARATIVE_REVIEW_001.json",
           "sha256": "3e47b83d78e99dd3a1c3410b51834da64c7a375debb198a5c30ecb88a34e55ce"
@@ -39928,7 +39928,7 @@
         "NN_forwards": 0,
         "SCORE_rows": 0,
         "TEST_rows": 0,
-        "next_step": "Minimumextension ofexisting CPU target/evidenceowners usingcachedsingleoriginalFITNPZ; preflight/frozenrefs/physicalSOURCE/oneusegate beforepayload. No newscientificfit now.",
+        "next_step": "Completed; single H4 conservative-bound preference candidate adopted for own source/data qualification. No model job admitted.",
         "metadata_reuse": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_METADATA_REUSE_001.json",
           "sha256": "231db5e98359dafa05ce4bd9d5664ec5ca51eaf2cb91c0b6346e0d7a15f47c33"
@@ -39941,11 +39941,7 @@
           "own_fold_populations",
           "F1_FIT"
         ],
-        "remaining_measurements": [
-          "jointall6finitecoordinate value/mask/availability vsoriginalTFendpoint identity",
-          "matchedsameknownUP/DOWNMFE/preMFE-MAEupper distributions",
-          "trueParetoUP/DOWN/tie/disagreementgeometry, hindsightonlynotforecastselection"
-        ],
+        "remaining_measurements": [],
         "source_qualified": true,
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_SOURCE_QUALIFICATION_001.json",
@@ -39954,7 +39950,79 @@
         "source_metadata": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_SOURCE_METADATA_001.json",
           "sha256": "03f0a934e0738ad1b07d1f09f13c3a9873040e73244169b63f1b8f084c80f0b5"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_PLAN.json",
+          "sha256": "ab98038846cd3650efad9893368bed87aa6cec3a0ab0169abcbae04fd53bbe0b"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/CLAIM.json",
+          "sha256": "f96aaf752eb38fc92d5e7654770ffff72ab80f265cab588ecad00a99c09a7473"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/RESULT.json",
+          "sha256": "3e6f5ded9c3a46a167c72dd337953a95c4535696cf5d5f927dbede1db8478497"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/TERMINAL.json",
+          "sha256": "72e3b00b155ce80463e95c43fcea84b68a1ff1a74f2456fb130082cf30708d19"
+        },
+        "diagnostic": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/FIT_MTF_TARGET_AUDIT.json",
+          "sha256": "256f90359bfca9ae7cef8a4781e5564c4650e8527f6b6efdcd6ef04ebf07d32f"
+        },
+        "counts": {
+          "NN_forwards": 0,
+          "SCORE_rows": 0,
+          "TEST_rows": 0,
+          "backward_calls": 0,
+          "diagnostic_calls": 1,
+          "input_npz_decodes": 1,
+          "input_rows": 70579,
+          "model_constructions": 0,
+          "normalization_fits": 0,
+          "optimizer_constructions": 0,
+          "optimizer_updates": 0,
+          "provider_packet_gathers": 0,
+          "raw_feature_materializations": 0,
+          "source_arrays_decoded": 12,
+          "target_statistics_fits": 0,
+          "timeframes": 5
+        },
+        "elapsed_seconds": 2.3818051559974265,
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_REVIEW_001.json",
+          "sha256": "5b2af8cea2747205bd7e307a8426730cc6fe8e020bf19bbe2ef1c7df0272a168"
+        },
+        "FINAL_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_FINAL_RECEIPT.json",
+            "sha256": "f04dcb1e616694c0b9d7fcef3a3aa8e5d5b7418f7aae3b26a6b5b755eefa4550"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_FINAL_MANIFEST.json",
+            "sha256": "12c8b3db8dffe5ed43ca14cbb238621c8f9cdb7065ca17db8eb923dc6c530d6f"
+          }
         }
+      },
+      "FIT_MTF_target_audit_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_REVIEW_001.json",
+        "sha256": "5b2af8cea2747205bd7e307a8426730cc6fe8e020bf19bbe2ef1c7df0272a168"
+      },
+      "next_H4_conservative_preference_candidate": {
+        "status": "DESIGN_ADOPTED_SOURCE_DATA_QUALIFICATION_ONLY",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONSERVATIVE_PREFERENCE_DESIGN_001.json",
+          "sha256": "dbe7f4959c7a983e4fcfdaf79a07c65fa7207e9db960957222094c958bd97246"
+        },
+        "reason": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_REVIEW_001.json",
+          "sha256": "5b2af8cea2747205bd7e307a8426730cc6fe8e020bf19bbe2ef1c7df0272a168"
+        },
+        "execution_authorized": false,
+        "training_authorized": false,
+        "scientific_fit_authorized": false,
+        "TEST_authorized": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -133539,6 +133607,108 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_004_FINAL_MANIFEST.json",
         "sha256": "58ced0c00a3853dc8f2b3816a5e39a6f4a3476b125502e0ff07bb76c4fdd375a"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "fit_mtf_target_audit_20261203_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_PLAN.json",
+      "sha256": "ab98038846cd3650efad9893368bed87aa6cec3a0ab0169abcbae04fd53bbe0b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_SOURCE_QUALIFICATION_001.json",
+      "sha256": "642abd392350d4a56e6dd12790a460640ddf149f84db7c5e5157940d3dd55387"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "target_statistics_authorized": false,
+    "scientific_fit_authorized": false,
+    "max_invocations": 1,
+    "remaining_invocations": 0,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "preflight_proof": {
+      "result": {
+        "status": "PREFLIGHT_PASS_NO_CLAIM_NO_ARRAY_DECODE_NO_MODEL",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_PLAN.json",
+          "sha256": "ab98038846cd3650efad9893368bed87aa6cec3a0ab0169abcbae04fd53bbe0b"
+        },
+        "execution": {
+          "class": "producer",
+          "execution_mode": "cpu_research",
+          "cgroup_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-reacbe022d6ff4d678df45c474eb8cbf0.scope",
+          "memory_max": 12884901888,
+          "memory_high": 12884901888,
+          "swap": 536870912,
+          "pids": 64,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "numerical_threads": 1,
+          "lock": {
+            "lock_path": "/run/user/1000/gx1-current-heavy-job.lock",
+            "lock_device": 78,
+            "lock_inode": 35,
+            "owner_pid": 220971,
+            "owner_start_ticks": 1769835,
+            "scope": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-reacbe022d6ff4d678df45c474eb8cbf0.scope"
+          }
+        }
+      },
+      "log": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_PREFLIGHT_LAUNCH.log",
+        "sha256": "a9d1c5a0026186887c8b50248b05b3cbe5efb9c532d88bbddcb7117463ad8993"
+      }
+    },
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_SOURCE_RECEIPT.json",
+        "sha256": "afaa6e6c11983808f566e91499ee1dea80c2a3b58adb857a7021f6ea49aefed7"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_SOURCE_MANIFEST.json",
+        "sha256": "d988b9081b72b3dedd09720948dc4809e62aeac45c9b20abd9dbdffeaae33a06"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/CLAIM.json",
+      "sha256": "f96aaf752eb38fc92d5e7654770ffff72ab80f265cab588ecad00a99c09a7473"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/RESULT.json",
+      "sha256": "3e6f5ded9c3a46a167c72dd337953a95c4535696cf5d5f927dbede1db8478497"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001/TERMINAL.json",
+      "sha256": "72e3b00b155ce80463e95c43fcea84b68a1ff1a74f2456fb130082cf30708d19"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_ACTUAL_LAUNCH.log",
+      "sha256": "5d6cbda79de644616912b7a836bfcd57aa78c53ca83defd13a3554f3ef6233cd"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_FINAL_RECEIPT.json",
+        "sha256": "f04dcb1e616694c0b9d7fcef3a3aa8e5d5b7418f7aae3b26a6b5b755eefa4550"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/FIT_MTF_TARGET_AUDIT_20261203_001_FINAL_MANIFEST.json",
+        "sha256": "12c8b3db8dffe5ed43ca14cbb238621c8f9cdb7065ca17db8eb923dc6c530d6f"
       }
     },
     "FINAL_backup_verified": true
