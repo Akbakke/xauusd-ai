@@ -7,7 +7,7 @@ Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
 kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
 Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
 
-Status: H4_LINEAR_CONTROL_SOURCE_QUALIFIED.
+Status: H4_LINEAR_PUBLISHER_FIX_SOURCE_QUALIFIED.
 Bruker bestilte04.12 mål og gjennomføring av den avgrensede tidskontrollen. Den er
 fullført og kontrollert. Bruker har deretter bestilt én regularisert lineær kontroll.
 Ny H4_LINEAR_CONTROL_DESIGN_001.json er adoptert for kildeforberedelse, ikke kjøring.
@@ -18,7 +18,30 @@ BLOCK_DIRTY_WORKTREE; OPEN_QUALIFICATION_REQUIREMENTS består. Ingen universell 
 Prosjektmålet er fortsatt uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler.
 
-## Ny lineær kontroll — kilde kvalifisert, ikke kjørt
+## Ny lineær kontroll — INITIAL ferdig, teknisk publiseringsfeil
+
+INITIAL_20261204_001 er COMPLETE:364 viewbatcher/34926 rader/0 fits,311,416s;
+state og to diskreadbacks bestod, null-INITIAL holdt atskilt fra priorinitial.
+Det tekniske110-utvalget har UP45/DOWN11/UNRES54. SOURCE/FINAL er verifisert.
+WARM_20261204_001 er FAILED_CONSUMED og fysisk FINAL-bevart. Ingen CONTROL/mainfit.
+Ved FIT_SCORE-publisering traff tilfeldig stagingnonce muo0t_m1 den uendrede
+M1-vakten. Ingen M1-data ble brukt. Alle porter er false; ingen jobb kjører.
+Minste rettelse er hex-only stagingnonce med samme eksklusive opprettelse,
+0644/fsync/atomisk no-replace/cleanup. Firewall og modell/view/solver beholdes.
+INITIAL gjenbrukes bare via eksakt publisher-only metadata/kildebro; aldri failed
+WARM-vekter. Ny WARM002 krever ny kvalifisert plan; WARM001 relanseres aldri.
+
+Publisherrettelsen og INITIAL-only metadata-broen er nå kildekvalifisert i
+H4_LINEAR_SOURCE_QUALIFICATION_002.json:67 worker/reusecase og9+26 konkrete
+publisherregresjoner bestod; originale logger/kvitteringer er bevart.234 sourceowners.
+H4_LINEAR_PUBLISHER_INITIAL_REUSE_001.json binder eksakt fullført INITIAL og
+uendret kontrakt72be512e. Worker rekonstrueres eksakt mot2e51 og30cc; numeriske
+inputs, pureowner, view og alle vakter er uendret. Uavhengig review fant ingen
+bred foreldregatelemping. WARM001 står konsumert i consumed_attempts og egen gate.
+Neste er ny WARM002, så nyprosess-COLD. Ingen mainfit er ennå innrømmet.
+
+## Opprinnelig lineær klargjøring
+
 
 H4_LINEAR_CONTROL_DESIGN_001.json er adoptert under next_H4_linear_control.
 Fast eksisterende L2/C1/LBFGS-oppskrift, tol1e-4/maks500, uten klassevekter/warmstart.

@@ -4247,4 +4247,90 @@ def test_h4_linear_source_bridge_rejects_changed_scope_or_old_numerics(monkeypat
             return value.replace("if __name__ == '__main__':\n    _dispatch_h4_linear_main()","if __name__ == '__main__':\n    _dispatch_scientific_main()",1)
         return value
     monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(ValueError,match='H4_LINEAR_SOURCE_'):x.h4_linear_source_bridge()
+    with pytest.raises(ValueError,match='H4_LINEAR_(SOURCE|INITIAL_REUSE)_'):x.h4_linear_source_bridge()
+
+
+def _h4_linear_initial_reuse_fixture(monkeypatch):
+    publisher='gx1/contracts/immutable_event_authority_v1.py';publisher_test='tests/test_immutable_event_authority_v1.py'
+    old={x.SELF_PATH:'a'*64,x.SELF_TEST:'b'*64,publisher:'c'*64,
+        **{'unchanged_'+str(i)+'.py':'d'*64 for i in range(230)}}
+    new={**old,x.SELF_PATH:'e'*64,x.SELF_TEST:'f'*64,publisher:'1'*64,publisher_test:'2'*64}
+    root=Path(x.H4_LINEAR_DESIGN['path']).parent
+    refs={'plan':{'path':str(root/'H4_LINEAR_CONTROL_INITIAL_20261204_001_PLAN.json'),
+        'sha256':'631b0fc6596a674d076c64e63ff25d1bc2467a81d88a61f004f777f05da0c03d'},
+        'result':{'path':str(root/'H4_LINEAR_CONTROL_INITIAL_20261204_001'/'RESULT.json'),
+        'sha256':'f01a58c154cb98ee5298c84674a0d3d0e802fabfb1c871862405b7fb706fe3ec'}}
+    inputs={'normalization':ref('/same_earlier_normalization.json'),'linear_design':dict(x.H4_LINEAR_DESIGN)}
+    metadata={'linear_contract':{'same':True},'FIT_rows':34926}
+    plan={'profile':'h4_linear_cpu','role':'initial','source_owners':old,'metadata':metadata,
+        'recipe':x._h4_linear_owner().fixed_direction_probability_config(),'inputs':copy.deepcopy(inputs)}
+    bridge={'initial_reference_worker_sha256':old[x.SELF_PATH],'current_worker_sha256':new[x.SELF_PATH]}
+    binding=ref(root/'H4_LINEAR_PUBLISHER_INITIAL_REUSE_001.json')
+    proof={'schema_version':'gx1_H4_linear_publisher_initial_reuse_v1','status':'PASS_EXACT_INITIAL_REUSE_IO_ONLY',
+        'initial_plan':copy.deepcopy(refs['plan']),'initial_result':copy.deepcopy(refs['result']),
+        'old_source_owners':copy.deepcopy(old),'new_source_owners':copy.deepcopy(new),'worker_io_bridge':copy.deepcopy(bridge),
+        'old_publisher':{'path':str(x.base.REPO/publisher),'sha256':old[publisher],'source_commit':'2e51e03f9'},
+        'new_publisher':{'path':str(x.base.REPO/publisher),'sha256':new[publisher]},
+        'linear_contract':metadata['linear_contract'],'numerical_inputs':copy.deepcopy(inputs)}
+    policy={'current_work':{x.WORK_KEY:{'next_H4_linear_control':{'initial_reuse_bridge':binding}}}}
+    original=Path.read_text
+    monkeypatch.setattr(Path,'read_text',lambda path,*a,**k:json.dumps(policy) if path==x.base.POLICY else original(path,*a,**k))
+    monkeypatch.setattr(x.base,'read',lambda b:proof)
+    monkeypatch.setattr(x.base,'ref',lambda path:dict(proof['new_publisher']))
+    monkeypatch.setattr(x,'h4_linear_source_bridge',lambda:dict(bridge))
+    return refs,plan,new,metadata,inputs,proof,policy,binding
+
+
+@pytest.mark.parametrize('child_role',['warm','scientific'])
+def test_h4_linear_exact_initial_reuse_accepts_only_qualified_publisher_IO_delta(monkeypatch,child_role):
+    refs,plan,new,metadata,inputs,proof,policy,binding=_h4_linear_initial_reuse_fixture(monkeypatch)
+    before=copy.deepcopy((refs,plan,new,metadata,inputs,proof,policy))
+    result=x._h4_linear_initial_source_reuse(refs,plan,new,metadata,inputs,parent_role='initial',child_role=child_role)
+    assert result==binding and (refs,plan,new,metadata,inputs,proof,policy)==before
+
+
+@pytest.mark.parametrize('fault',['warm_parent','cold_parent','initial_child','cold_child','different_plan','different_result',
+    'failed_warm_reference','wrong_profile','missing_policy','wrong_proof_path','extra_owner_change','added_owner',
+    'removed_owner','wrong_old_map','wrong_new_map','wrong_old_publisher','wrong_new_publisher','wrong_bridge',
+    'wrong_status','changed_contract','changed_input','changed_recipe','wrong_numerical_inputs'])
+def test_h4_linear_initial_reuse_rejects_any_widened_parent_source_or_numerical_scope(monkeypatch,fault):
+    refs,plan,new,metadata,inputs,proof,policy,binding=_h4_linear_initial_reuse_fixture(monkeypatch)
+    parent_role='initial';child_role='warm'
+    if fault=='warm_parent':parent_role='warm'
+    elif fault=='cold_parent':parent_role='cold'
+    elif fault=='initial_child':child_role='initial'
+    elif fault=='cold_child':child_role='cold'
+    elif fault=='different_plan':refs['plan']['sha256']='0'*64
+    elif fault=='different_result':refs['result']['sha256']='0'*64
+    elif fault=='failed_warm_reference':refs['plan']['path']=refs['plan']['path'].replace('INITIAL','WARM')
+    elif fault=='wrong_profile':plan['profile']='another_profile'
+    elif fault=='missing_policy':policy['current_work'][x.WORK_KEY]['next_H4_linear_control'].pop('initial_reuse_bridge')
+    elif fault=='wrong_proof_path':binding['path']+='.other'
+    elif fault=='extra_owner_change':new['unchanged_0.py']='3'*64
+    elif fault=='added_owner':new['another.py']='3'*64
+    elif fault=='removed_owner':new.pop('unchanged_0.py')
+    elif fault=='wrong_old_map':proof['old_source_owners'][x.SELF_PATH]='3'*64
+    elif fault=='wrong_new_map':proof['new_source_owners'][x.SELF_PATH]='3'*64
+    elif fault=='wrong_old_publisher':proof['old_publisher']['sha256']='3'*64
+    elif fault=='wrong_new_publisher':proof['new_publisher']['sha256']='3'*64
+    elif fault=='wrong_bridge':proof['worker_io_bridge']['current_worker_sha256']='3'*64
+    elif fault=='wrong_status':proof['status']='UNQUALIFIED'
+    elif fault=='changed_contract':metadata['linear_contract']={'changed':True}
+    elif fault=='changed_input':inputs['normalization']=ref('/later_normalization.json')
+    elif fault=='changed_recipe':plan['recipe']={**plan['recipe'],'C':2.}
+    else:proof['numerical_inputs']['normalization']=ref('/different.json')
+    with pytest.raises(ValueError,match='H4_LINEAR_INITIAL_REUSE_'):
+        x._h4_linear_initial_source_reuse(refs,plan,new,metadata,inputs,parent_role=parent_role,child_role=child_role)
+
+
+@pytest.mark.parametrize('fault',['reuse_block','reuse_callsite'])
+def test_h4_linear_initial_reuse_bridge_rejects_undeclared_new_admission_changes(monkeypatch,fault):
+    original=Path.read_text
+    def changed(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        if path==x.base.REPO/x.SELF_PATH:
+            if fault=='reuse_block':return value.replace("parent_role == 'initial' and child_role in ('warm','scientific')", "parent_role in ('initial','warm') and child_role in ('warm','scientific')",1)
+            return value.replace('parent_role=label,child_role=role)','parent_role=label,child_role="warm")',1)
+        return value
+    monkeypatch.setattr(Path,'read_text',changed)
+    with pytest.raises(ValueError,match='H4_LINEAR_INITIAL_REUSE_'):x.h4_linear_source_bridge()

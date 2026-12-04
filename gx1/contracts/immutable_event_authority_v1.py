@@ -22,7 +22,7 @@ import math
 import os
 import re
 import stat
-import tempfile
+import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -712,11 +712,11 @@ def write_immutable_json_event(
 
 def _publish_bytes(path: Path, encoded: bytes) -> None:
     root = path.parent
-    fd, stage_name = tempfile.mkstemp(
-        prefix=f".{path.name}.staging.",
-        dir=str(root),
-    )
-    stage_path = Path(stage_name)
+    # Hex-only names cannot accidentally form forbidden artifact tokens such as M1.
+    stage_path = root / f".{path.name}.staging.{uuid.uuid4().hex}"
+    flags = (os.O_RDWR | os.O_CREAT | os.O_EXCL
+             | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
+    fd = os.open(stage_path, flags, 0o600)
     published = False
     try:
         os.fchmod(fd, 0o644)

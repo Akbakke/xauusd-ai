@@ -4794,6 +4794,51 @@ def _h4_temporal_scientific_diagnostics(plan, score_ctx, target, prediction, met
         'scientific_design': plan['inputs']['scientific_design'], 'no_model_or_threshold_selected': True,
         'economic_edge_proven': False, 'interpretation_limits': base.read(plan['inputs']['scientific_design'])['interpretation_limits']}
 
+# BEGIN GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204
+def _h4_linear_initial_source_reuse(refs,old_plan,source_owners,metadata,inputs,*,parent_role,child_role):
+    """Only the completed exact zero INITIAL may cross the qualified IO repair."""
+    root = Path(H4_LINEAR_DESIGN['path']).parent
+    initial_plan = {'path':str(root/'H4_LINEAR_CONTROL_INITIAL_20261204_001_PLAN.json'),
+        'sha256':'631b0fc6596a674d076c64e63ff25d1bc2467a81d88a61f004f777f05da0c03d'}
+    initial_result = {'path':str(root/'H4_LINEAR_CONTROL_INITIAL_20261204_001'/'RESULT.json'),
+        'sha256':'f01a58c154cb98ee5298c84674a0d3d0e802fabfb1c871862405b7fb706fe3ec'}
+    need(parent_role == 'initial' and child_role in ('warm','scientific')
+         and old_plan.get('profile') == 'h4_linear_cpu' and old_plan.get('role') == 'initial'
+         and refs.get('plan') == initial_plan and refs.get('result') == initial_result,
+         'H4_LINEAR_INITIAL_REUSE_EXACT_PARENT')
+    node = json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']
+    binding = node.get('initial_reuse_bridge')
+    need(type(binding) is dict and set(binding) == {'path','sha256'}
+         and binding['path'] == str(root/'H4_LINEAR_PUBLISHER_INITIAL_REUSE_001.json'),
+         'H4_LINEAR_INITIAL_REUSE_POLICY')
+    proof = base.read(binding);old = old_plan['source_owners']
+    publisher = 'gx1/contracts/immutable_event_authority_v1.py'
+    publisher_test = 'tests/test_immutable_event_authority_v1.py'
+    changed = {key for key in set(old)&set(source_owners) if old[key] != source_owners[key]}
+    need(len(old) == 233 and len(source_owners) == 234 and not set(old)-set(source_owners)
+         and set(source_owners)-set(old) == {publisher_test}
+         and changed == {SELF_PATH,SELF_TEST,publisher},'H4_LINEAR_INITIAL_REUSE_OWNER_DELTA')
+    bridge = h4_linear_source_bridge()
+    need(proof.get('schema_version') == 'gx1_H4_linear_publisher_initial_reuse_v1'
+         and proof.get('status') == 'PASS_EXACT_INITIAL_REUSE_IO_ONLY'
+         and proof.get('initial_plan') == initial_plan and proof.get('initial_result') == initial_result
+         and proof.get('old_source_owners') == old and proof.get('new_source_owners') == source_owners
+         and proof.get('worker_io_bridge') == bridge
+         and bridge['initial_reference_worker_sha256'] == old[SELF_PATH]
+         and bridge['current_worker_sha256'] == source_owners[SELF_PATH],
+         'H4_LINEAR_INITIAL_REUSE_PROOF')
+    historical = proof.get('old_publisher',{})
+    need(type(historical) is dict and historical.get('path') == str(base.REPO/publisher)
+         and historical.get('sha256') == old[publisher]
+         and proof.get('new_publisher') == {'path':str(base.REPO/publisher),'sha256':source_owners[publisher]}
+         and base.ref(base.REPO/publisher) == proof['new_publisher'], 'H4_LINEAR_INITIAL_REUSE_PUBLISHER')
+    need(old_plan['metadata'] == metadata and old_plan['recipe'] == _h4_linear_owner().fixed_direction_probability_config()
+         and proof.get('linear_contract') == metadata['linear_contract']
+         and proof.get('numerical_inputs') == old_plan['inputs']
+         and all(inputs.get(key) == value for key,value in old_plan['inputs'].items()),
+         'H4_LINEAR_INITIAL_REUSE_UNCHANGED_NUMERICS')
+    return binding
+# END GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204
 # BEGIN GX1 H4 LINEAR CPU CONTROL 20261204
 H4_LINEAR_DESIGN = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json',
     'sha256':'54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424'}
@@ -4920,8 +4965,10 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
         parents = {}
         for label,refs in parent_refs.items():
             old,result = _h4_linear_parent(refs,label)
-            need(old['metadata']['linear_contract'] == metadata['linear_contract']
-                 and old['source_owners'] == source_owners,'H4_LINEAR_SAME_QUALIFIED_FUNCTION')
+            need(old['metadata']['linear_contract'] == metadata['linear_contract'],'H4_LINEAR_SAME_QUALIFIED_FUNCTION')
+            if old['source_owners'] != source_owners:
+                inputs['initial_reuse_bridge'] = _h4_linear_initial_source_reuse(refs,old,source_owners,metadata,inputs,
+                    parent_role=label,child_role=role)
             if label == 'initial' and role in ('warm','scientific'):
                 support = result.get('qualification_support',{})
                 need(support.get('rows') == support.get('known_rows') == 110 and support.get('unknown_rows') == 0
@@ -5274,6 +5321,25 @@ def h4_linear_source_bridge():
     path = base.REPO/SELF_PATH;commit = '30cc97088'
     old = subprocess.check_output(['git','show',commit+':'+SELF_PATH],cwd=base.REPO).decode()
     current = path.read_text();restored = current
+    initial_old = subprocess.check_output(['git','show','2e51e03f9:'+SELF_PATH],cwd=base.REPO).decode()
+    begin_reuse = '# BEGIN GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204\n'
+    end_reuse = '# END GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204\n'
+    need(restored.count(begin_reuse) == restored.count(end_reuse) == 1,'H4_LINEAR_INITIAL_REUSE_SOURCE_BOUNDARY')
+    start_reuse = restored.index(begin_reuse);stop_reuse = restored.index(end_reuse,start_reuse)+len(end_reuse)
+    need(hashlib.sha256(restored[start_reuse:stop_reuse].encode()).hexdigest() == '7f7c0c36464018383413bb214774aef579626e9ca45c0ab8168c96dfeaee818a',
+         'H4_LINEAR_INITIAL_REUSE_SOURCE_SHA')
+    restored = restored[:start_reuse]+restored[stop_reuse:]
+    fresh = "            need(old['metadata']['linear_contract'] == metadata['linear_contract'],'H4_LINEAR_SAME_QUALIFIED_FUNCTION')\n            if old['source_owners'] != source_owners:\n                inputs['initial_reuse_bridge'] = _h4_linear_initial_source_reuse(refs,old,source_owners,metadata,inputs,\n                    parent_role=label,child_role=role)\n"
+    prior = "            need(old['metadata']['linear_contract'] == metadata['linear_contract']\n                 and old['source_owners'] == source_owners,'H4_LINEAR_SAME_QUALIFIED_FUNCTION')\n"
+    need(restored.count(fresh) == 1,'H4_LINEAR_INITIAL_REUSE_SOURCE_CALLSITE')
+    restored = restored.replace(fresh,prior,1)
+    bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    bridge_end = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    need(restored.count(bridge_begin) == restored.count(bridge_end) == 1,'H4_LINEAR_INITIAL_REUSE_BRIDGE_BOUNDARY')
+    a = restored.index(bridge_begin);b = restored.index(bridge_end,a)+len(bridge_end)
+    ia = initial_old.index(bridge_begin);ib = initial_old.index(bridge_end,ia)+len(bridge_end)
+    reconstructed_initial = restored[:a]+initial_old[ia:ib]+restored[b:]
+    need(reconstructed_initial == initial_old,'H4_LINEAR_INITIAL_REUSE_OLD_WORKER_BYTES')
     begin = '# BEGIN GX1 H4 LINEAR CPU CONTROL 20261204\n';end = '# END GX1 H4 LINEAR CPU CONTROL 20261204\n'
     need(restored.count(begin) == restored.count(end) == 1,'H4_LINEAR_SOURCE_BLOCK_BOUNDARY')
     start = restored.index(begin);stop = restored.index(end,start)+len(end)
@@ -5289,7 +5355,9 @@ def h4_linear_source_bridge():
     need(restored == old,'H4_LINEAR_SOURCE_OLD_BYTES')
     return {'before_commit':commit,'old_worker_sha256':hashlib.sha256(old.encode()).hexdigest(),
         'current_worker_sha256':hashlib.sha256(current.encode()).hexdigest(),'new_block_sha256':'94deb9dca5f6c1df2eeb7989770d65536ddc23c0512e8344803b92edbd0ac5c9',
-        'all_old_CPU_CUDA_functions_and_dispatch_preserved':True,'only_explicit_linear_opt_in_added':True}
+        'all_old_CPU_CUDA_functions_and_dispatch_preserved':True,'only_explicit_linear_opt_in_added':True,
+        'initial_reference_worker_sha256':hashlib.sha256(initial_old.encode()).hexdigest(),
+        'initial_publisher_reuse_metadata_only':True}
 # END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

@@ -1239,3 +1239,81 @@ def test_control_surface_accepts_only_explicit_immutable_event_inputs() -> None:
     assert "--out-dir" in source
     assert "write_text(" not in source
     assert "replace_latest_json_mirror" not in source
+
+
+def test_hex_staging_retains_exclusive_creation_modes_and_durable_commit(tmp_path, monkeypatch):
+    import stat
+    import uuid
+    from gx1.contracts import immutable_event_authority_v1 as authority
+    nonce=uuid.UUID('01234567-89ab-4cde-8f01-23456789abcd')
+    monkeypatch.setattr(authority.uuid,'uuid4',lambda:nonce)
+    path=tmp_path/'FIT_SCORE.json';stage=tmp_path/f'.FIT_SCORE.json.staging.{nonce.hex}';raw=b'{"complete":true}\n'
+    seen=[];real_open=authority.os.open;real_fsync=authority.os.fsync;real_commit=authority._publish_file_noreplace
+    def opened(name,flags,*args,**kwargs):
+        fd=real_open(name,flags,*args,**kwargs)
+        if Path(name)==stage:
+            assert flags&os.O_CREAT and flags&os.O_EXCL and flags&os.O_RDWR
+            assert flags&getattr(os,'O_NOFOLLOW',0)==getattr(os,'O_NOFOLLOW',0)
+            assert args==(0o600,) and stat.S_IMODE(os.fstat(fd).st_mode)==0o600
+            seen.append('exclusive_0600')
+        return fd
+    def synced(fd):
+        seen.append('directory_fsync'if stat.S_ISDIR(os.fstat(fd).st_mode)else'file_fsync')
+        return real_fsync(fd)
+    def committed(source,destination):
+        assert source==stage and destination==path and source.read_bytes()==raw and not destination.exists()
+        assert stat.S_IMODE(source.stat().st_mode)==0o644
+        assert seen==['exclusive_0600','file_fsync']
+        seen.append('no_replace');return real_commit(source,destination)
+    monkeypatch.setattr(authority.os,'open',opened);monkeypatch.setattr(authority.os,'fsync',synced)
+    monkeypatch.setattr(authority,'_publish_file_noreplace',committed)
+    authority._publish_bytes(path,raw)
+    assert path.read_bytes()==raw and stat.S_IMODE(path.stat().st_mode)==0o644
+    assert seen==['exclusive_0600','file_fsync','no_replace','directory_fsync'] and not stage.exists()
+
+
+@pytest.mark.parametrize('kind',['file','symlink','broken_symlink'])
+def test_hex_staging_collision_preserves_other_writer_path(tmp_path,monkeypatch,kind):
+    import uuid
+    from gx1.contracts import immutable_event_authority_v1 as authority
+    nonce=uuid.UUID('01234567-89ab-4cde-8f01-23456789abcd');monkeypatch.setattr(authority.uuid,'uuid4',lambda:nonce)
+    path=tmp_path/'event.json';stage=tmp_path/f'.event.json.staging.{nonce.hex}'
+    target=tmp_path/'other_writer.bin'
+    if kind=='file':stage.write_bytes(b'other writer')
+    elif kind=='symlink':target.write_bytes(b'other writer');stage.symlink_to(target)
+    else:stage.symlink_to(target)
+    before=stage.lstat()
+    with pytest.raises(FileExistsError):authority._publish_bytes(path,b'new bytes')
+    assert not path.exists() and stage.lstat().st_ino==before.st_ino
+    if kind=='file':assert stage.read_bytes()==b'other writer'
+    elif kind=='symlink':assert stage.is_symlink() and target.read_bytes()==b'other writer'
+    else:assert stage.is_symlink() and not target.exists()
+
+
+def test_hex_staging_publication_survives_forced_legacy_nonce_and_keeps_firewall(tmp_path):
+    # The firewall is intentionally permanent, so exercise it in a child process.
+    code=r'''
+import os,sys,tempfile,uuid
+from pathlib import Path
+from gx1.contracts import immutable_event_authority_v1 as authority
+from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+root=Path(sys.argv[1]);guard=install_native_m5_direction_io_firewall()
+tempfile._get_candidate_names=lambda:iter(['muo0t_m1'])
+try:tempfile.mkstemp(prefix='.FIT_SCORE.json.staging.',dir=str(root))
+except PermissionError as exc:assert 'DIRECTION_M1_IO_FORBIDDEN' in str(exc)
+else:raise AssertionError('legacy random nonce did not exercise the genuine firewall')
+assert guard['denied_attempts']==1
+fixed=uuid.UUID('01234567-89ab-4cde-8f01-23456789abcd');authority.uuid.uuid4=lambda:fixed
+path=root/'FIT_SCORE.json';authority._publish_bytes(path,b'{"complete":true}\n')
+assert path.read_bytes()==b'{"complete":true}\n' and not list(root.glob('.*.staging.*'))
+assert guard['denied_attempts']==1
+for name in ('real_M1_target.npz','.FIT_SCORE.json.staging.muo0t_m1'):
+ try:os.open(root/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+ except PermissionError as exc:assert 'DIRECTION_M1_IO_FORBIDDEN' in str(exc)
+ else:raise AssertionError('forbidden artifact path passed after publication')
+assert guard['denied_attempts']==3
+print('HEX_STAGING_REAL_FIREWALL_PASS')
+'''
+    result=subprocess.run([sys.executable,'-c',code,str(tmp_path)],capture_output=True,text=True,check=False)
+    assert result.returncode==0,result.stdout+result.stderr
+    assert result.stdout.strip()=='HEX_STAGING_REAL_FIREWALL_PASS'
