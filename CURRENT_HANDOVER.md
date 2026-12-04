@@ -6,8 +6,8 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_TARGET_CONFIRMED_NEXT_SAVED_FIT_STEPS.
-Alle seks globale treningsporter false; CPU-diagnose COMPLETE/konsumert, ingen aktiv jobb.
+Status: DIRECTION_LOW_ADVERSE_SAVED_FIT_TRACE_REVIEWED_ISSUE_MIX_DESIGN.
+Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
 ikke målmuligheter. Goal01a23a8f-9fcd-7702-a730-f73fb275203a består. Ingen gjettet
@@ -45,31 +45,47 @@ originalelogger/admittedsnapshot/kvitteringer bevart. UavhengigJSONreview14433ko
 46JSON/49SHArefs/104nivågrupper/416klasseceller/6656statistikkceller/1840tommeNULL:
 ingenkonkreteavvik. Ingen uavhengigNPZ/PT/FINALarkivgjenåpning avrevieweren.
 
-## Neste nødvendige arbeid — rett på læringen
+## Neste nødvendige arbeid — én batchlayout-sammenligning
 
+H4_SAVED_FIT_STEPS_REVIEW_001.json / saved_FIT_steps_review:
+DIRECTION_H4_SAVED_FIT_STEPS_20261204_001 er CLOSED_CONSUMED_COMPLETE.
+Plan32ebc3b4ad0eb6bb044931174e893a923391624d2c53f09c6737a84086ba8bf9;
+RESULTb8893acae97c1e92ff6628388232b1f31100dbbb235dc9cc99a274d216812a3b;
+SAVED_STEPSd21e334a40e604d96fae0ceecb01a02da7ec057c9ee951acf48c99f11eeb34c3.
+4,974764628s påCPUaudit4G;1exactweights_onlycheckpointload og0NN/modell-/optimizer-/
+RNGinstall/fit/backward/NPZ/SCORE/TEST. Helefull10proofstemmer før/etter, allebookends/
+CPUglobalRNG uendret, CUDA aldriinitialisert. Kunfiniteimmutabeloperatørspørring;
+ingen prosjekt-/modell-/treningskodeendring. SOURCE5055501B/fysiskFINAL5034139B,
+originalelogger/admittedsnapshot/scalarsteps/kvitteringer påseparatMac.
+
+628identiskebatchpar/60215known perpass/ingen hoppedeupdates. PreupdateNLL1,051891→
+1,051154;event0,692206→0,691732;betingetside0,695630→0,695122.348/628lavereandrepass.
+Tapene er fra skiftende train-mode/dropoutmodeller, ikke fastfullFITeval/generalisering.
+FaktiskAdamW557navn/én gruppe/lr1e-4/betas.9,.999/eps1e-8/decay1e-4/schedulerNone.
+Readoutendres1256/1256,body1255/1256;encodergradientmedian0,06195→0,08493.
+Klipping989/1256(78,74%),ikke påvistårsak.611/628batcherharalle3klasser,ingenpure/
+ingennonesidetruth;medianmajority0,5104/max0,75. Ingenmassivklasseensidighetsforklaring.
+Ni mistenkterøtter har null kunlogical0/1,deretterikke-null ialle1254steg;
+nullinitialisertH4readout ogspecialist_out/cross_tf_out forklarerforsinkelsen.
+MTFfamilieencoder192tensortyper/familieTFgates80 erlivefra logical1. Dette er kontakt,
+ikke prediktivnytte. Ingen faktiskloss-/lr-/paramruting-/familiefrakoblingsfeil påvist.
+
+next_H4_factored_issue_mix_candidate er DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY.
+Se H4_FACTORED_ISSUE_MIX_DESIGN_001.json. Bare treningsbatchlayout endres fra gjentatte
+kronologiskekjentblokker tilprivatePCG64 medsamme recipe/initseed20260911.
+To sekvensielleperpasspermutasjoner av60215activeposisjoner,partisjoner96/hale23,
+sortertinnenhverbatch ogvalidertmappingtilcanonicalactive;hverknownradén gang/pass.
+Gjenbrukalgoritmen i native_provider_hlc_learning_v1.issue_mix_schedule, ikke dens
+gamlehardkodede20727/216wrapper ellerkonsumerteplan. Bindtakes/hash/source/issueledger
+førfit;globalRNG/intraissuekausalvinduer beholdes. Ingenklassekvote/drop/targetendring.
+Sammefulle70579FIT/10364UNKNOWN/all8familier/5TF/4ownD1felt/fullhist/RAW9normalisering/
+mål/prior/modelONLINE/AdamW/clip/dropout/ferskfactory og1256updates/2pass.
+FullFITproper/conditionalNLL+Brier vedbeggepassgrenser motoriginalfactored/prior,
+AUC/classcounts/pathqualitysupplerer. BarefastsluttSCOREetter1256,allemåneder,ingenbestvalg.
+UendretINITIALidentitet/fersksamsvar ognødvendigschedule/cursor/coldbinding kvalifiseres
+førnyadmisjon;ingen nyplan publisert/fitinnrømmet. Bevarmål ogalleporter;minstekildeendring,
+intet nyttlæringsrammeverk/refaktorering. Rekkefølge er uprøvdhypotese,ikke påvistårsak.
 Brukerpresisering:rett på problemet, minst mulig kode/kontrollstøy og tokenbruk.
-existing_FIT_training_route_review / H4_EXISTING_FIT_TRAINING_ROUTE_REVIEW_001.json:
-ingen konkret loss-/lr-/paramrutingfeil påvist i SCI001-kilde/recipe/JSON.
-AdamW én gruppe/557trenbarenavn/lr1e-4/betas.9,.999/eps1e-8/decay1e-4/ingenscheduler,
-clip1.0. Kjent60215 flatnonzero(mask),kronologiske blokker96/hale23/628batches,
-samme rekkefølge beggepass, ingen shuffle/miks. Filtrertknownakse, ikke bevist96
-tilstøtendeM5bars eller årsak tilsvakFIT. WARM bare2updates på ulikebatch0/627,
-COLD gjentarandre; full10 betyr10checkpointkomponenter, ikke10læringssteg.
-Ingen meningsfullgjentattbatchlæring er bevist avmekanikken.
-
-Faktiske1256loss-/gradientsteg ligger bare iFINAL1256.pt;JSON harproof.steps
-eaac0f196249340a6fe20a80eaba5b91bdba9697bd23cc13b46ee6ad847686d1.
-EksaktPTsha f5d41cbd1f0c4f53e24bc5002823f521c11f0a46db222ff565684c79c5a54003,
-99248816B;kvittering/full10proof bundet i neste design. IngenPT er deserialisert
-i denne kontrollen;rootkontrollerte barebyteSHA/JSONkvittering.
-next_FIT_saved_training_steps_diagnosis er READONLY_DESIGN_ADOPTED_NOT_PREPARED.
-H4_SAVED_FIT_TRAINING_STEPS_READONLY_DESIGN_001.json:minste eksakteCPUload/proof/
-scalarsteps+faktiskeoptimizergrupper. Gjenbruk eksisterende weights_onlyCPUload og
-checkpoint_proof;aldri strict_restore/modell-/optimizer-/RNGinstallasjon/NN/fit.
-Manglende lagredefelt=UNKNOWN, ikke beregn nye gradienter/loss medmodell.
-Fersk eksaktkilde/plan/SOURCE/engangsadmisjon kreves før1PTdecode;ingenplan publisert/
-innrømmet,ingen nyfit/targetendring/hyperparametersøk. Ikke byggnytt læringsrammeverk
-eller generelle rapportutvidelser. Konsumerte001/002 relanseres aldri.
 
 ## Siste modellresultat og bevis som beholdes
 
