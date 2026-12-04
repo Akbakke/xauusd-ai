@@ -4247,7 +4247,7 @@ def test_h4_linear_source_bridge_rejects_changed_scope_or_old_numerics(monkeypat
             return value.replace("if __name__ == '__main__':\n    _dispatch_h4_linear_main()","if __name__ == '__main__':\n    _dispatch_scientific_main()",1)
         return value
     monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(ValueError,match='H4_LINEAR_(SOURCE|INITIAL_REUSE|FIT_WARNING)_'):x.h4_linear_source_bridge()
+    with pytest.raises(ValueError,match='H4_LINEAR_(SOURCE|INITIAL_REUSE|FIT_WARNING|BUDGET002)_'):x.h4_linear_source_bridge()
 
 
 def _h4_linear_initial_reuse_fixture(monkeypatch):
@@ -4333,7 +4333,7 @@ def test_h4_linear_initial_reuse_bridge_rejects_undeclared_new_admission_changes
             return value.replace('parent_role=label,child_role=role)','parent_role=label,child_role="warm")',1)
         return value
     monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(ValueError,match='H4_LINEAR_(INITIAL_REUSE|FIT_WARNING)_'):x.h4_linear_source_bridge()
+    with pytest.raises(ValueError,match='H4_LINEAR_(INITIAL_REUSE|FIT_WARNING|BUDGET002)_'):x.h4_linear_source_bridge()
 
 
 def test_h4_linear_fit_diagnostic_has_only_full_FIT_fit_prediction_and_state_counts():
@@ -4555,4 +4555,106 @@ def test_h4_warning_inspector_fix_source_bridge_rejects_undeclared_proof_generat
         value=original(path,*args,**kwargs)
         return value.replace('H4_LINEAR_FIT_WARNING_REUSE_002.json','H4_LINEAR_FIT_WARNING_REUSE_003.json',1)if path==x.base.REPO/x.SELF_PATH else value
     monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(ValueError,match='H4_LINEAR_FIT_WARNING_INSPECTOR_'):x.h4_linear_source_bridge()
+    with pytest.raises(ValueError,match='H4_LINEAR_(FIT_WARNING_INSPECTOR|BUDGET002)_'):x.h4_linear_source_bridge()
+
+
+def _h4_budget002_spec():
+    return {'fresh_INITIAL_and_mechanics_required':True,'solver_config':x._h4_linear_owner().h4_linear_solver_config(x.H4_LINEAR_DESIGN_002),
+        'model_function':'linear_h4_factored_preference','reporting':{'quantiles':[0.,.5,1.]},
+        'scientific_budget_basis':{'new_max_iter':2000,'observed_max_iter':500,'qualification_allowance_seconds':900,
+            'component_count':2,'completion_guarantee':False,'scientific_internal_seconds':4479,
+            'observed_diag_elapsed_seconds':408.3317732810974,'initial_elapsed_seconds':311.4161770810024,
+            'formula':'ceil(2*(new_max_iter/observed_max_iter)*observed_diag_elapsed_seconds+initial_elapsed_seconds)+qualification_allowance_seconds'},
+        'scientific_execution':{'class':'producer','device':'cpu','memory':'12G','swap':'512M','internal_seconds':4479,
+            'origin':'Fixed conservative envelope from scientific_budget_basis; originalCPU/cgroup/thread/memoryguards unchanged.'}}
+
+
+@pytest.mark.parametrize('role',['initial','warm','cold','scientific'])
+def test_h4_budget002_uses_measured_scientific_envelope_and_unchanged_qualification_CPU_caps(role):
+    spec=_h4_budget002_spec();before=copy.deepcopy(spec)
+    result=x._h4_linear_execution(spec,role,x.H4_LINEAR_DESIGN_002)
+    assert result['class']=='producer' and result['device']=='cpu' and result['memory']=='12G' and result['swap']=='512M'
+    assert result['internal_seconds']==(4479 if role=='scientific'else 900)
+    assert spec==before and x.EXECUTION['internal_seconds']==900
+    assert x._h4_linear_execution(spec,role,x.H4_LINEAR_DESIGN)==x.EXECUTION
+
+
+@pytest.mark.parametrize('fault',['old_max_iter','observed_limit','old_bound','changed_memory','changed_class','reuse_INITIAL','fit_diagnostic'])
+def test_h4_budget002_rejects_unadopted_budget_caps_or_old_diagnostic_role(fault):
+    spec=_h4_budget002_spec();role='scientific'
+    if fault=='old_max_iter':spec['solver_config']['max_iter']=500
+    elif fault=='observed_limit':spec['scientific_budget_basis']['observed_max_iter']=499
+    elif fault=='old_bound':spec['scientific_execution']['internal_seconds']=900
+    elif fault=='changed_memory':spec['scientific_execution']['memory']='20G'
+    elif fault=='changed_class':spec['scientific_execution']['class']='trainer'
+    elif fault=='reuse_INITIAL':spec['fresh_INITIAL_and_mechanics_required']=False
+    else:role='fit_diagnostic'
+    with pytest.raises(ValueError,match='H4_LINEAR_BUDGET002_'):x._h4_linear_execution(spec,role,x.H4_LINEAR_DESIGN_002)
+
+
+def _h4_budget002_builder_fixture(monkeypatch):
+    source=_h4_warning_builder_guard_fixture(monkeypatch)
+    spec=_h4_budget002_spec();metadata={'linear_contract':{'new_budget':2000}}
+    inputs={k:ref('/'+k+'.npz')for k in('feature_archive','state_fit_arrays','h4_fit_arrays')}
+    inputs['linear_design']=dict(x.H4_LINEAR_DESIGN_002)
+    monkeypatch.setattr(x,'_h4_linear_inputs',lambda binding:(spec,None,copy.deepcopy(inputs),copy.deepcopy(metadata),None))
+    old={'source_owners':copy.deepcopy(source),'metadata':copy.deepcopy(metadata),'inputs':{'linear_design':dict(x.H4_LINEAR_DESIGN_002)}}
+    result={'qualification_support':{'rows':110,'known_rows':110,'unknown_rows':0,'class_counts':[20,40,50]}}
+    monkeypatch.setattr(x,'_h4_linear_parent',lambda *a:(old,result))
+    monkeypatch.setattr(x,'payload_stat',lambda *a:{})
+    monkeypatch.setattr(x.base,'git',lambda *a:'head')
+    refs={k:ref('/initial_'+k+'.json')for k in('plan','claim','result','terminal','SOURCE_receipt','SOURCE_manifest','FINAL_receipt','FINAL_manifest')}
+    return source,old,refs
+
+
+def test_h4_budget002_warm_uses_only_fresh_new_contract_and_matching_source_without_reuse(monkeypatch):
+    source,old,refs=_h4_budget002_builder_fixture(monkeypatch)
+    def forbidden(*a,**k):raise AssertionError('No historical qualifier reuse for design002')
+    monkeypatch.setattr(x,'_h4_linear_initial_source_reuse',forbidden)
+    monkeypatch.setattr(x,'_h4_linear_diagnostic_parent_reuse',forbidden)
+    plan=x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_WARM_20261204_003',role='warm',source_owners=source,
+        design=x.H4_LINEAR_DESIGN_002,parent=refs)
+    assert plan['inputs']['linear_design']==x.H4_LINEAR_DESIGN_002 and plan['recipe']['max_iter']==2000
+    assert plan['execution']['internal_seconds']==900
+    assert not {'initial_reuse_bridge','fit_warning_reuse_bridge','fit_warning_diagnostic_design'}&set(plan['inputs'])
+
+
+@pytest.mark.parametrize('fault',['old_design','old_contract','changed_source'])
+def test_h4_budget002_rejects_old_qualifiers_or_any_source_mismatch(monkeypatch,fault):
+    source,old,refs=_h4_budget002_builder_fixture(monkeypatch)
+    if fault=='old_design':old['inputs']['linear_design']=dict(x.H4_LINEAR_DESIGN)
+    elif fault=='old_contract':old['metadata']['linear_contract']={'old_budget':500}
+    else:old['source_owners'][x.SELF_PATH]='b'*64
+    with pytest.raises(ValueError,match='H4_LINEAR_(BUDGET002_FRESH|SAME_QUALIFIED_FUNCTION)'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_WARM_20261204_003',role='warm',source_owners=source,
+            design=x.H4_LINEAR_DESIGN_002,parent=refs)
+
+
+def test_h4_budget002_SCI_accepts_three_fresh_roles_without_old_fit_diagnostic_gate(monkeypatch):
+    source,old,refs=_h4_budget002_builder_fixture(monkeypatch)
+    def parent(*a,**k):raise RuntimeError('Reached fresh three-parent validation')
+    monkeypatch.setattr(x,'_h4_linear_parent',parent)
+    with pytest.raises(RuntimeError,match='Reached fresh three-parent validation'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002',role='scientific',source_owners=source,
+            design=x.H4_LINEAR_DESIGN_002,parent={k:refs for k in('initial','warm','cold')})
+
+
+@pytest.mark.parametrize('role,diagnostic',[('fit_diagnostic',None),('initial',x.H4_LINEAR_FIT_WARNING_DESIGN),
+    ('scientific',x.H4_LINEAR_FIT_WARNING_DESIGN)])
+def test_h4_budget002_cannot_inherit_old_diagnostic_roles_or_proofs(monkeypatch,role,diagnostic):
+    source,old,refs=_h4_budget002_builder_fixture(monkeypatch)
+    with pytest.raises(ValueError,match='H4_LINEAR_BUDGET002_EXACT_ROLES'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_'+role.upper()+'_20261204_003',role=role,source_owners=source,
+            design=x.H4_LINEAR_DESIGN_002,parent={k:refs for k in('initial','warm','cold')},diagnostic_design=diagnostic)
+
+
+def test_h4_budget002_source_bridge_preserves_execute_data_scoring_bytes():
+    import ast,subprocess
+    proof=x.h4_linear_source_bridge()
+    assert proof['budget002_contract_metadata_only'] is proof['execute_data_scoring_byteidentical'] is True
+    old=subprocess.check_output(['git','show','73e4be10b:'+x.SELF_PATH],cwd=x.base.REPO).decode()
+    current=(x.base.REPO/x.SELF_PATH).read_text()
+    def function(source):
+        node=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef)and n.name=='_h4_linear_execute')
+        return ast.get_source_segment(source,node)
+    assert function(current)==function(old)

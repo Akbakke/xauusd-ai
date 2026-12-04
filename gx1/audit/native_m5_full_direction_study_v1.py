@@ -4794,6 +4794,48 @@ def _h4_temporal_scientific_diagnostics(plan, score_ctx, target, prediction, met
         'scientific_design': plan['inputs']['scientific_design'], 'no_model_or_threshold_selected': True,
         'economic_edge_proven': False, 'interpretation_limits': base.read(plan['inputs']['scientific_design'])['interpretation_limits']}
 
+# BEGIN GX1 H4 LINEAR BUDGET 002 METADATA 20261204
+H4_LINEAR_DESIGN_002 = {
+    'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_002.json',
+    'sha256':'f4c614a33e0ac2bf1272aa1ed6bde241e34d1daf10d4db9f9e6f5fec608b2375'}
+_H4_LINEAR_BUDGET_PURE_REPLACEMENTS = (('def _require_classifier(model, *, width):', 'def _require_classifier(model, *, width, config=None):'), ('    params = model.get_params(deep=False)\n    _require(all(params.get(k) == v for k, v in _CONFIG.items())', '    params = model.get_params(deep=False)\n    if config is not None:\n        canonical = (h4_linear_solver_config(H4_LINEAR_DESIGN), h4_linear_solver_config(H4_LINEAR_DESIGN_002))\n        _require(type(config) is dict and any(config == candidate\n            and all(type(config[k]) is type(candidate[k]) for k in candidate) for candidate in canonical),\n            "CLASSIFIER_EXPLICIT_CONFIG")\n    expected_config = _CONFIG if config is None else config\n    _require(all(params.get(k) == v for k, v in expected_config.items())'), ('and 0 <= int(iterations[0]) <= _CONFIG["max_iter"], "ITERATIONS")', 'and 0 <= int(iterations[0]) <= expected_config["max_iter"], "ITERATIONS")'), ("    'sha256': '54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424'}\n_H4_LINEAR_BINDINGS", "    'sha256': '54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424'}\nH4_LINEAR_DESIGN_002 = {\n    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_002.json',\n    'sha256': 'f4c614a33e0ac2bf1272aa1ed6bde241e34d1daf10d4db9f9e6f5fec608b2375'}\n_H4_LINEAR_BINDINGS"), ('def h4_linear_contract(*, feature_width, view_contract_sha256, normalization_contract_sha256,', 'def h4_linear_solver_config(design_ref):\n    """One fixed solver budget per exact adopted design; never tune on CONTROL."""\n    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002), \'H4_LINEAR_SOLVER_DESIGN\')\n    config = fixed_direction_probability_config()\n    if design_ref == H4_LINEAR_DESIGN_002:\n        config[\'max_iter\'] = 2000\n    return config\n\n\ndef h4_linear_contract(*, feature_width, view_contract_sha256, normalization_contract_sha256,'), ('    _require(type(feature_width) is int and feature_width > 0 and design_ref == H4_LINEAR_DESIGN', '    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002)'), ("        'solver_config': fixed_direction_probability_config(), 'sklearn_version': SKLEARN_VERSION,", "        'solver_config': h4_linear_solver_config(design_ref), 'sklearn_version': SKLEARN_VERSION,"), ('        model = _classifier_type()(**fixed_direction_probability_config())', "        model = _classifier_type()(**spec['solver_config'])"), ("        n_iter = _require_classifier(model, width=spec['feature_width'])", "        n_iter = _require_classifier(model, width=spec['feature_width'], config=spec['solver_config'])"))
+
+
+def _h4_linear_budget_pure_projection(source):
+    """Project only the exact adopted budget propagation to the old warning owner."""
+    import hashlib
+    old_sha = 'd3353b3440119650f78cef83518d458d8393b00d952dd08ba53beba6ecf67ba1'
+    if hashlib.sha256(source.encode()).hexdigest() == old_sha:
+        return source
+    value = source
+    for before,after in reversed(_H4_LINEAR_BUDGET_PURE_REPLACEMENTS):
+        need(value.count(after) == 1,'H4_LINEAR_WARNING_PURE_BUDGET_SOURCE_PROJECTION')
+        value = value.replace(after,before,1)
+    need(hashlib.sha256(value.encode()).hexdigest() == old_sha,'H4_LINEAR_WARNING_PURE_BUDGET_PROJECTED_SHA')
+    return value
+
+
+def _h4_linear_execution(spec,role,design_ref):
+    if design_ref != H4_LINEAR_DESIGN_002:
+        return dict(EXECUTION)
+    import math
+    need(role in ('initial','warm','cold','scientific') and spec['fresh_INITIAL_and_mechanics_required'] is True,
+         'H4_LINEAR_BUDGET002_FRESH_ROLES')
+    basis = spec['scientific_budget_basis'];execution = spec['scientific_execution']
+    need(type(basis['new_max_iter']) is int and basis['new_max_iter'] == spec['solver_config']['max_iter'] == 2000
+         and type(basis['observed_max_iter']) is int and basis['observed_max_iter'] == 500
+         and type(basis['qualification_allowance_seconds']) is int and basis['qualification_allowance_seconds'] == 900
+         and basis['component_count'] == 2 and basis['completion_guarantee'] is False
+         and basis['formula'] == 'ceil(2*(new_max_iter/observed_max_iter)*observed_diag_elapsed_seconds+initial_elapsed_seconds)+qualification_allowance_seconds',
+         'H4_LINEAR_BUDGET002_MEASURED_BASIS')
+    seconds = math.ceil(2*(basis['new_max_iter']/basis['observed_max_iter'])*basis['observed_diag_elapsed_seconds']
+        + basis['initial_elapsed_seconds']) + basis['qualification_allowance_seconds']
+    need(seconds == basis['scientific_internal_seconds'] == 4479
+         and execution == {'class':'producer','device':'cpu','memory':'12G','swap':'512M','internal_seconds':seconds,
+             'origin':'Fixed conservative envelope from scientific_budget_basis; originalCPU/cgroup/thread/memoryguards unchanged.'},
+         'H4_LINEAR_BUDGET002_EXACT_EXECUTION')
+    return dict(execution) if role == 'scientific' else dict(EXECUTION)
+# END GX1 H4 LINEAR BUDGET 002 METADATA 20261204
 # BEGIN GX1 H4 LINEAR FIT WARNING DIAGNOSTIC 20261204
 H4_LINEAR_FIT_WARNING_DESIGN = {
     'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_FIT_WARNING_DIAGNOSTIC_DESIGN_001.json',
@@ -4810,7 +4852,8 @@ def _h4_linear_warning_source_bridge():
     name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
     commit = 'b4c1f44f101522be6bfb9e19b1c439eb7211c1e9'
     old = subprocess.check_output(['git','show',commit+':'+name],cwd=base.REPO).decode()
-    current = (base.REPO/name).read_text()
+    actual_current = (base.REPO/name).read_text()
+    current = _h4_linear_budget_pure_projection(actual_current)
     need(hashlib.sha256(current.encode()).hexdigest() == 'd3353b3440119650f78cef83518d458d8393b00d952dd08ba53beba6ecf67ba1',
          'H4_LINEAR_WARNING_PURE_EXACT_SOURCE')
     start = current.index('        if caught:\n',current.index('def fit_h4_linear_reference('))
@@ -4819,7 +4862,9 @@ def _h4_linear_warning_source_bridge():
     need(restored == old,'H4_LINEAR_WARNING_PURE_OLD_BYTES')
     return {'before_commit':commit,'path':str(base.REPO/name),'old_source_sha256':hashlib.sha256(old.encode()).hexdigest(),
         'new_source_sha256':hashlib.sha256(current.encode()).hexdigest(),'only_caught_warning_failure_branch_changed':True,
-        'whole_pure_source_exact_after_reverse':True,'successful_fit_numerics_and_config_unchanged':True}
+        'whole_pure_source_exact_after_reverse':True,'successful_fit_numerics_and_config_unchanged':True,
+        'actual_current_source_sha256':hashlib.sha256(actual_current.encode()).hexdigest(),
+        'scope':'Historical warning001 after exact budget002 config projection; design002 has its own declared solver cap'}
 
 
 def _h4_linear_fit_warning_design(binding):
@@ -4988,7 +5033,7 @@ def h4_linear_metadata_only():
 def _h4_linear_design(binding):
     from gx1.models import native_m5_price_path_research_v1 as views
     import importlib.metadata
-    need(binding == H4_LINEAR_DESIGN,'H4_LINEAR_DESIGN_REFERENCE')
+    need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002),'H4_LINEAR_DESIGN_REFERENCE')
     value = base.read(binding)
     need(value['schema_version'] == 'gx1_H4_linear_control_design_v1' and value['profile'] == 'h4_linear_cpu'
          and value['status'] == 'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION'
@@ -4997,7 +5042,7 @@ def _h4_linear_design(binding):
          and value['initial_data_design'] == H4_TEMPORAL_INITIAL_DESIGN
          and value['input_view'] == views.contract() and value['input_view']['flat_width'] == 6264
          and base.ref(value['input_view_owner']['path']) == value['input_view_owner']
-         and value['solver_config'] == _h4_linear_owner().fixed_direction_probability_config()
+         and value['solver_config'] == _h4_linear_owner().h4_linear_solver_config(binding)
          and importlib.metadata.version('scikit-learn') == value['sklearn_version']
          and importlib.metadata.version('scipy') == value['scipy_version']
          and value['execution'] == {'class':'producer','device':'cpu','memory':'12G','swap':'512M','internal_seconds':900,
@@ -5005,6 +5050,10 @@ def _h4_linear_design(binding):
          and all(value[k] is False for k in ('execution_authorized','training_authorized','TEST_authorized',
              'M1_authorized','GC_or_external_macro_authorized','Entry_Exit_broker_orders_spending_promotion_authorized')),
          'H4_LINEAR_ADOPTED_DESIGN')
+    if binding == H4_LINEAR_DESIGN_002:
+        need(json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']['design'] == binding,
+             'H4_LINEAR_BUDGET002_ADOPTED')
+        _h4_linear_execution(value,'scientific',binding)
     return value
 
 
@@ -5082,8 +5131,11 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
          and all(base.sha(base.REPO/k) == v for k,v in source_owners.items()),'H4_LINEAR_SOURCE_OWNERS')
     with h4_linear_metadata_only():
         spec,args,inputs,metadata,manifest = _h4_linear_inputs(design)
+        new_budget = design == H4_LINEAR_DESIGN_002
+        need(not new_budget or role in ('initial','warm','cold','scientific') and diagnostic_design is None,
+             'H4_LINEAR_BUDGET002_EXACT_ROLES')
         need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')
-        need(role not in ('fit_diagnostic','scientific') or diagnostic_design is not None,'H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED')
+        need(new_budget or role not in ('fit_diagnostic','scientific') or diagnostic_design is not None,'H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED')
         if diagnostic_design is not None:
             diagnostic = _h4_linear_fit_warning_design(diagnostic_design)
             inputs.update(fit_warning_diagnostic_design=diagnostic_design,
@@ -5098,7 +5150,10 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
         for label,refs in parent_refs.items():
             old,result = _h4_linear_parent(refs,label)
             need(old['metadata']['linear_contract'] == metadata['linear_contract'],'H4_LINEAR_SAME_QUALIFIED_FUNCTION')
-            if diagnostic_design is not None and label in ('initial','warm','cold'):
+            if new_budget:
+                need(old['source_owners'] == source_owners and old['inputs'].get('linear_design') == design,
+                     'H4_LINEAR_BUDGET002_FRESH_SOURCE_AND_CONTRACT')
+            elif diagnostic_design is not None and label in ('initial','warm','cold'):
                 inputs['fit_warning_reuse_bridge'] = _h4_linear_diagnostic_parent_reuse(refs,old,source_owners,metadata,inputs,
                     parent_role=label,child_role=role,diagnostic_design=diagnostic_design)
             elif old['source_owners'] != source_owners:
@@ -5152,7 +5207,7 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
         'source_commit':base.git('rev-parse','HEAD'),'source_owners':source_owners,'inputs':inputs,
         'linear_parents':parents,'metadata':metadata,'payload_keys':payloads,'payload_stat':{k:payload_stat(inputs[k]) for k in payloads},
         'output_payload_names':outputs,'recipe':spec['solver_config'],'path_summary_quantiles':spec['reporting']['quantiles'],
-        'execution':dict(EXECUTION),'limits':_h4_linear_limits(role),
+        'execution':_h4_linear_execution(spec,role,design),'limits':_h4_linear_limits(role),
         'max_invocations':1,'training_authorized':role in ('warm','scientific','fit_diagnostic'),'main_fit_authorized':False,
         'full_epoch_authorized':False,'model_or_threshold_selection_authorized':False,'M1_used':False,'GC_used':False,
         'TEST_read_allowed':False,'Entry_Exit_broker_orders_spending_promotion_authority':False}
@@ -5463,6 +5518,22 @@ def h4_linear_source_bridge():
     path = base.REPO/SELF_PATH;commit = '30cc97088'
     old = subprocess.check_output(['git','show',commit+':'+SELF_PATH],cwd=base.REPO).decode()
     current = path.read_text();restored = current
+    budget_old = subprocess.check_output(['git','show','73e4be10b:'+SELF_PATH],cwd=base.REPO).decode()
+    budget_bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    budget_bridge_end = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    aa = restored.index(budget_bridge_begin);ab = restored.index(budget_bridge_end,aa)+len(budget_bridge_end)
+    ba = budget_old.index(budget_bridge_begin);bb = budget_old.index(budget_bridge_end,ba)+len(budget_bridge_end)
+    restored = restored[:aa]+budget_old[ba:bb]+restored[ab:]
+    begin_budget = '# BEGIN GX1 H4 LINEAR BUDGET 002 METADATA 20261204\n'
+    end_budget = '# END GX1 H4 LINEAR BUDGET 002 METADATA 20261204\n'
+    need(restored.count(begin_budget) == restored.count(end_budget) == 1,'H4_LINEAR_BUDGET002_SOURCE_BOUNDARY')
+    aa = restored.index(begin_budget);ab = restored.index(end_budget,aa)+len(end_budget)
+    need(hashlib.sha256(restored[aa:ab].encode()).hexdigest() == 'b57096d19b314d9a1c1674d5213361e9a7b5771fc69926075a7d53b2cae2dc9b','H4_LINEAR_BUDGET002_SOURCE_SHA')
+    restored = restored[:aa]+restored[ab:]
+    for fresh_budget,prior_budget in (('    actual_current = (base.REPO/name).read_text()\n    current = _h4_linear_budget_pure_projection(actual_current)\n', '    current = (base.REPO/name).read_text()\n'), ("        'whole_pure_source_exact_after_reverse':True,'successful_fit_numerics_and_config_unchanged':True,\n        'actual_current_source_sha256':hashlib.sha256(actual_current.encode()).hexdigest(),\n        'scope':'Historical warning001 after exact budget002 config projection; design002 has its own declared solver cap'}", "        'whole_pure_source_exact_after_reverse':True,'successful_fit_numerics_and_config_unchanged':True}"), ("    need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002),'H4_LINEAR_DESIGN_REFERENCE')", "    need(binding == H4_LINEAR_DESIGN,'H4_LINEAR_DESIGN_REFERENCE')"), ("         and value['solver_config'] == _h4_linear_owner().h4_linear_solver_config(binding)", "         and value['solver_config'] == _h4_linear_owner().fixed_direction_probability_config()"), ("         'H4_LINEAR_ADOPTED_DESIGN')\n    if binding == H4_LINEAR_DESIGN_002:\n        need(json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']['design'] == binding,\n             'H4_LINEAR_BUDGET002_ADOPTED')\n        _h4_linear_execution(value,'scientific',binding)\n    return value\n", "         'H4_LINEAR_ADOPTED_DESIGN')\n    return value\n"), ("        new_budget = design == H4_LINEAR_DESIGN_002\n        need(not new_budget or role in ('initial','warm','cold','scientific') and diagnostic_design is None,\n             'H4_LINEAR_BUDGET002_EXACT_ROLES')\n        need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')\n        need(new_budget or role not in ('fit_diagnostic','scientific') or diagnostic_design is not None,'H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED')", "        need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')\n        need(role not in ('fit_diagnostic','scientific') or diagnostic_design is not None,'H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED')"), ("            if new_budget:\n                need(old['source_owners'] == source_owners and old['inputs'].get('linear_design') == design,\n                     'H4_LINEAR_BUDGET002_FRESH_SOURCE_AND_CONTRACT')\n            elif diagnostic_design is not None and label in ('initial','warm','cold'):\n", "            if diagnostic_design is not None and label in ('initial','warm','cold'):\n"), ("        'execution':_h4_linear_execution(spec,role,design),'limits':_h4_linear_limits(role),", "        'execution':dict(EXECUTION),'limits':_h4_linear_limits(role),")):
+        need(restored.count(fresh_budget) == 1,'H4_LINEAR_BUDGET002_SOURCE_CALLSITE')
+        restored = restored.replace(fresh_budget,prior_budget,1)
+    need(restored == budget_old,'H4_LINEAR_BUDGET002_OLD_WORKER_BYTES')
     inspector_old = subprocess.check_output(['git','show','a633fdbf8:'+SELF_PATH],cwd=base.REPO).decode()
     inspector_bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
     inspector_bridge_end = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
@@ -5536,7 +5607,9 @@ def h4_linear_source_bridge():
         'diagnostic_reference_worker_sha256':hashlib.sha256(diagnostic_old.encode()).hexdigest(),
         'warning_diagnostic_metadata_only':True,
         'diagnostic_inspector_reference_worker_sha256':hashlib.sha256(inspector_old.encode()).hexdigest(),
-        'diagnostic_inspector_metadata_fix_only':True}
+        'diagnostic_inspector_metadata_fix_only':True,
+        'budget_reference_worker_sha256':hashlib.sha256(budget_old.encode()).hexdigest(),
+        'budget002_contract_metadata_only':True,'execute_data_scoring_byteidentical':True}
 # END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

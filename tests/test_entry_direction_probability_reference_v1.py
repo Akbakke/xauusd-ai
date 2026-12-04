@@ -412,10 +412,11 @@ class TestRawSignedFlowRank:
             reference.direction_rank_diagnostics(labels, scores, score_kind="probability_up")
 
 
-def _h4_contract(width=2):
+def _h4_contract(width=2, *, design_ref=None):
     return reference.h4_linear_contract(feature_width=width, view_contract_sha256='a'*64,
         normalization_contract_sha256='b'*64, input_binding_contract_sha256='c'*64,
-        task_contract_sha256='d'*64, fit_prior_contract_sha256='e'*64, design_ref=reference.H4_LINEAR_DESIGN)
+        task_contract_sha256='d'*64, fit_prior_contract_sha256='e'*64,
+        design_ref=reference.H4_LINEAR_DESIGN if design_ref is None else design_ref)
 
 
 def _h4_case():
@@ -597,3 +598,97 @@ def test_h4_linear_warning_error_has_bounded_diagnostics_and_still_rejects(monke
     assert details['warning_count']==10 and details['warnings_omitted']==7 and len(details['warnings'])==3
     assert [row['message'][:2]for row in details['warnings']]==['0:','1:','2:']
     assert all(len(row['message'])==768 and row['message_truncated'] for row in details['warnings']) and len(str(raised.value))<4096
+
+
+def test_h4_linear_budget002_getter_has_one_fixed_override_and_returns_copies():
+    old=reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN)
+    new=reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002)
+    assert old==reference.fixed_direction_probability_config() and old['max_iter']==500 and new['max_iter']==2000
+    assert {k:v for k,v in old.items()if k!='max_iter'}=={k:v for k,v in new.items()if k!='max_iter'}
+    new['C']=2.;new['max_iter']=1
+    assert reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002)['C']==1.
+    assert reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002)['max_iter']==2000
+    assert reference.fixed_direction_probability_config()['max_iter']==500
+    with pytest.raises(RuntimeError,match='H4_LINEAR_SOLVER_DESIGN'):
+        reference.h4_linear_solver_config({'path':'/unadopted.json','sha256':'f'*64})
+
+
+def test_h4_linear_budget002_is_fresh_contract_and_rejects_old_state():
+    old=_h4_contract();new=_h4_contract(design_ref=reference.H4_LINEAR_DESIGN_002)
+    changed={k for k in old if old[k]!=new[k]}
+    assert changed=={'contract_sha256','solver_config','design_ref'}
+    first=reference.h4_linear_zero_state(old);second=reference.h4_linear_zero_state(new)
+    for key in ('coef_f64','intercept_f64','n_iter_i64'):
+        np.testing.assert_array_equal(first[key],second[key]);assert first[key]is not second[key]
+    assert new['initial_component_logits_float32']==[0.,0.]
+    with pytest.raises(RuntimeError,match='H4_LINEAR_STATE_IDENTITY'):
+        reference.require_h4_linear_state(first,contract=new)
+
+
+def _fake_fitted_classifier(config, *, n_iter=1500, width=2):
+    model=LogisticRegression(**config);model.classes_=np.array([0,1],np.int64)
+    model.coef_=np.zeros((1,width),np.float64);model.intercept_=np.zeros(1,np.float64)
+    model.n_iter_=np.array([n_iter],np.int64);model.n_features_in_=width
+    return model
+
+
+def test_h4_linear_budget002_explicit_validation_does_not_open_legacy_budget():
+    config=reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002)
+    new=_fake_fitted_classifier(config)
+    assert reference._require_classifier(new,width=2,config=config)==1500
+    with pytest.raises(RuntimeError,match='CLASSIFIER_CONFIG'):
+        reference._require_classifier(new,width=2)
+    old=_fake_fitted_classifier(reference.fixed_direction_probability_config(),n_iter=501)
+    with pytest.raises(RuntimeError,match='ITERATIONS'):
+        reference._require_classifier(old,width=2)
+    new.n_iter_[0]=2001
+    with pytest.raises(RuntimeError,match='ITERATIONS'):
+        reference._require_classifier(new,width=2,config=config)
+
+
+@pytest.mark.parametrize('fault',['max_iter','C','tol','class_weight','warm_start','typed_max_iter','extra'])
+def test_h4_linear_budget002_validator_rejects_noncanonical_explicit_config(fault):
+    canonical=reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002)
+    model=_fake_fitted_classifier(canonical);bad=canonical.copy()
+    if fault=='max_iter':bad['max_iter']=1000
+    if fault=='C':bad['C']=2.
+    if fault=='tol':bad['tol']=1e-3
+    if fault=='class_weight':bad['class_weight']='balanced'
+    if fault=='warm_start':bad['warm_start']=True
+    if fault=='typed_max_iter':bad['max_iter']=2000.
+    if fault=='extra':bad['another_option']=True
+    with pytest.raises(RuntimeError,match='CLASSIFIER_EXPLICIT_CONFIG'):
+        reference._require_classifier(model,width=2,config=bad)
+
+
+def test_h4_linear_budget002_fit_passes_fixed_spec_config_to_two_fresh_classifiers(monkeypatch):
+    x,y,mask=_h4_case();spec=_h4_contract(design_ref=reference.H4_LINEAR_DESIGN_002);calls=[]
+    def fake_fit(model,matrix,labels):
+        calls.append((id(model),model.get_params(deep=False),len(matrix)))
+        assert model.get_params()['max_iter']==2000 and model.get_params()['C']==1.
+        assert model.get_params()['warm_start']is False
+        model.classes_=np.array([0,1],np.int64);model.coef_=np.zeros((1,matrix.shape[1]),np.float64)
+        model.intercept_=np.zeros(1,np.float64);model.n_iter_=np.array([1500],np.int64);model.n_features_in_=matrix.shape[1]
+        return model
+    monkeypatch.setattr(LogisticRegression,'fit',fake_fit)
+    state=reference.fit_h4_linear_reference(x,y,mask,contract=spec)
+    assert len(calls)==2 and calls[0][0]!=calls[1][0]and[c[2]for c in calls]==[6,4]
+    assert state['contract']==spec and state['n_iter_i64'].tolist()==[1500,1500]
+    reference.require_h4_linear_state(state,contract=spec)
+    prediction=reference.predict_h4_linear_reference(x,state,contract=spec)
+    np.testing.assert_array_equal(prediction['h4_preference_component_logits'],np.zeros((len(x),2),np.float32))
+
+
+def test_h4_linear_budget002_retains_hard_warning_failure_with_actual_details(monkeypatch):
+    import json
+    x,y,mask=_h4_case();spec=_h4_contract(design_ref=reference.H4_LINEAR_DESIGN_002)
+    def warning_only(model,*args,**kwargs):
+        assert model.get_params()['max_iter']==2000
+        model.n_iter_=np.array([2000],np.int64)
+        warnings.warn('synthetic fixed-budget stop',ConvergenceWarning);return model
+    monkeypatch.setattr(LogisticRegression,'fit',warning_only)
+    with pytest.raises(RuntimeError,match='H4_LINEAR_FIT_WARNING:')as raised:
+        reference.fit_h4_linear_reference(x,y,mask,contract=spec)
+    details=json.loads(str(raised.value).split('H4_LINEAR_FIT_WARNING:',1)[1])
+    assert details['component']=='event'and details['n_iter']==2000
+    assert details['warnings'][0]['category']=='sklearn.exceptions.ConvergenceWarning'

@@ -52,10 +52,16 @@ def _classifier_type():
     return LogisticRegression
 
 
-def _require_classifier(model, *, width):
+def _require_classifier(model, *, width, config=None):
     _require(type(model) is _classifier_type(), "CLASSIFIER_TYPE")
     params = model.get_params(deep=False)
-    _require(all(params.get(k) == v for k, v in _CONFIG.items())
+    if config is not None:
+        canonical = (h4_linear_solver_config(H4_LINEAR_DESIGN), h4_linear_solver_config(H4_LINEAR_DESIGN_002))
+        _require(type(config) is dict and any(config == candidate
+            and all(type(config[k]) is type(candidate[k]) for k in candidate) for candidate in canonical),
+            "CLASSIFIER_EXPLICIT_CONFIG")
+    expected_config = _CONFIG if config is None else config
+    _require(all(params.get(k) == v for k, v in expected_config.items())
         and params.get("dual") is False and params.get("intercept_scaling") == 1
         and params.get("n_jobs") is None and params.get("l1_ratio") is None
         and params.get("multi_class") == "deprecated", "CLASSIFIER_CONFIG")
@@ -70,7 +76,7 @@ def _require_classifier(model, *, width):
         and getattr(model, "n_features_in_", None) == width, "CLASSIFIER_STATE")
     _require(isinstance(iterations, np.ndarray) and iterations.shape == (1,)
         and np.issubdtype(iterations.dtype, np.integer)
-        and 0 <= int(iterations[0]) <= _CONFIG["max_iter"], "ITERATIONS")
+        and 0 <= int(iterations[0]) <= expected_config["max_iter"], "ITERATIONS")
     return int(iterations[0])
 
 
@@ -271,6 +277,9 @@ H4_LINEAR_SCIPY_VERSION = '1.15.3'
 H4_LINEAR_DESIGN = {
     'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json',
     'sha256': '54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424'}
+H4_LINEAR_DESIGN_002 = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_002.json',
+    'sha256': 'f4c614a33e0ac2bf1272aa1ed6bde241e34d1daf10d4db9f9e6f5fec608b2375'}
 _H4_LINEAR_BINDINGS = ('view_contract_sha256', 'normalization_contract_sha256',
     'input_binding_contract_sha256', 'task_contract_sha256', 'fit_prior_contract_sha256')
 _H4_LINEAR_ARRAYS = ('coef_f64', 'intercept_f64', 'n_iter_i64')
@@ -282,19 +291,28 @@ def _h4_linear_sha(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
 
 
+def h4_linear_solver_config(design_ref):
+    """One fixed solver budget per exact adopted design; never tune on CONTROL."""
+    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002), 'H4_LINEAR_SOLVER_DESIGN')
+    config = fixed_direction_probability_config()
+    if design_ref == H4_LINEAR_DESIGN_002:
+        config['max_iter'] = 2000
+    return config
+
+
 def h4_linear_contract(*, feature_width, view_contract_sha256, normalization_contract_sha256,
         input_binding_contract_sha256, task_contract_sha256, fit_prior_contract_sha256, design_ref):
     """Bind a caller-authenticated own input/task identity; no I/O or model work."""
     bindings = dict(zip(_H4_LINEAR_BINDINGS, (view_contract_sha256, normalization_contract_sha256,
         input_binding_contract_sha256, task_contract_sha256, fit_prior_contract_sha256)))
-    _require(type(feature_width) is int and feature_width > 0 and design_ref == H4_LINEAR_DESIGN
+    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002)
         and all(type(v) is str and len(v) == 64 and all(c in '0123456789abcdef' for c in v)
             for v in bindings.values()), 'H4_LINEAR_CONTRACT_BINDINGS')
     value = {'schema_version': H4_LINEAR_SCHEMA + '_contract', 'model_function': 'linear_h4_factored_preference',
         'feature_width': feature_width, **bindings, 'design_ref': dict(design_ref),
         'component_order': ['PREFERENCE_EVENT', 'UP_GIVEN_PREFERENCE_EVENT'],
         'class_order': ['UP', 'DOWN', 'UNRESOLVED'], 'unknown_class': -1,
-        'solver_config': fixed_direction_probability_config(), 'sklearn_version': SKLEARN_VERSION,
+        'solver_config': h4_linear_solver_config(design_ref), 'sklearn_version': SKLEARN_VERSION,
         'scipy_version': H4_LINEAR_SCIPY_VERSION, 'initial_component_logits_float32': [0.0, 0.0],
         'fit_objective': '[sum_known_BCE_event+sum_directional_BCE_side+(norm2_coef_event+norm2_coef_side)/(2*C)]/n_known',
         'intercept_penalized': False, 'class_weight': None, 'sample_weight': None,
@@ -392,7 +410,7 @@ def fit_h4_linear_reference(matrix_f64, preference_class_i64, preference_mask_bo
             (side_mask, preference_class_i64[side_mask] == 0)):
         rows = np.ascontiguousarray(x[selected], dtype=np.float64)
         labels = binary.astype(np.int8, copy=False)
-        model = _classifier_type()(**fixed_direction_probability_config())
+        model = _classifier_type()(**spec['solver_config'])
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter('always')
             model.fit(rows, labels)
@@ -409,7 +427,7 @@ def fit_h4_linear_reference(matrix_f64, preference_class_i64, preference_mask_bo
                     and np.issubdtype(actual_iterations.dtype, np.integer)):
                 details['n_iter'] = int(actual_iterations[0])
             _require(False, 'H4_LINEAR_FIT_WARNING:' + json.dumps(details, sort_keys=True, ensure_ascii=False))
-        n_iter = _require_classifier(model, width=spec['feature_width'])
+        n_iter = _require_classifier(model, width=spec['feature_width'], config=spec['solver_config'])
         own_coef, own_intercept = model.coef_[0].copy(), model.intercept_.copy()
         _require(np.array_equal(_h4_linear_decision(rows, own_coef, own_intercept),
             _logits(model.decision_function(rows))), 'H4_LINEAR_F64_SOLVER_STATE_DECISION_PARITY')

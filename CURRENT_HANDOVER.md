@@ -7,40 +7,37 @@ Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
 kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
 Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
 
-Status: H4_LINEAR_FIT_DIAGNOSTIC_INSPECTOR_QUALIFIED.
-Den avgrensede tidskontrollen er fullført. Den etterfølgende faste lineære C1/L2-
-kontrollen kom gjennom mekanikkvalifisering, men scientificFIT ble avvist på en
-solveradvarsel før prediksjon/CONTROL. Hele sammenligningsmålet er IKKE fullført.
-Alle seks globale porter er false; ingen aktiv eller forberedt plan eller jobb.
-Faktisk FIT_DIAGNOSTIC001-preflight feilet på H4_LINEAR_PARENT_ROLES førCLAIM:
-canonicalinspector rekonstruerte feilforeldresett. Planen er lukket utenclaim;
-Metadata-rettelsen er ferdig:begge fullparentroller rekonstrueres korrekt.112
-fokuserte tester inkl.5 actual-inspect-rebuildroller bestod; sourcequalification004
-og FIT_WARNING_REUSE002 binder rettelsen. Nyplan002 krever egen faktiskpreflight.
-Kildebølge b4c1f44f1 er pushet; denne sluttbølgen bevarer warningdiagnostikk og ærlig feilstatus.
+Status: H4_LINEAR_CONVERGENCE_BUDGET_SOURCE_QUALIFIED.
+Målet om lineær/native/prior-sammenligning er fortsatt ikke fullført. Alle seks
+porter er false; ingen aktiv eller forberedt plan eller jobb.33 NATIVE_TA_OOF-
+filer beholdes utracket; generisk sourcegate er BLOCK_DIRTY_WORKTREE.
 
-Bevar33utrackede `configs/research/NATIVE_TA_OOF_*`. De forklarer generisk
-BLOCK_DIRTY_WORKTREE; OPEN_QUALIFICATION_REQUIREMENTS består. Ingen universell main-fit-PASS.
-Prosjektmålet er fortsatt uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
-preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler.
+## Aktuell grense — målt konvergensfeil, fast nytt beregningsbudsjett
 
-## Aktuell grense — separat FIT-only advarseldiagnostikk
+FIT_DIAGNOSTIC_20261204_002 er FAILED_CONSUMED med faktisk målt event-advarsel:
+sklearn.exceptions.ConvergenceWarning, n_iter500, TOTAL NO. OF ITERATIONS REACHED
+LIMIT. Ingen CONTROL ble nådd. SOURCE/FINAL er fysisk verifisert på Mac. Ny observasjon
+står i H4_LINEAR_FIT_WARNING_DIAGNOSTIC_REVIEW_001.json; original SCI001-advarsel
+forblir UNKNOWN. Første diagnostic-preflight001 feilet førCLAIM på parent-role-
+rebuild; minste metadatarettelse bestod112case og faktiskpreflight002.
 
-H4_LINEAR_FIT_WARNING_DIAGNOSTIC_DESIGN_001.json er adoptert og kildekvalifisert.
-103 fokuserte worker-case og faktisk canonical metadata uten payload/state/fit/CLAIM
-bestod. H4_LINEAR_SOURCE_QUALIFICATION_003.json binder234 eiere og eksakt gjenbruk av
-de tre beståtte foreldrene via H4_LINEAR_FIT_WARNING_REUSE_001.json. Hele purefilen
-reverseres eksakt ved bare å ta tilbake warninggrenen. Gamle workerbytes er bevart.
-Ny SCI krever eksplisitt diagnostic-design og ekte COMPLETE FIT-diagnostikk.
-Én ny kvalifisert engangsplan skal måle faktisk advarsel på samme34926 tidligereFIT,
-med helt uendret C1/L2/LBFGS/tol1e-4/maks500. Ingen CONTROL/nativeprognoser/prisbane-
-skårer eller nyoppkrift følger. Alle porter forblir false til eksakt kvalifikasjon,
-preflight og fysisk SOURCE er ferdige. Original scientific001 relanseres aldri.
-Kravet om nytt operatør-ja ble tidligere tolket feil: GX1_RULES presisering16.11
-sier uttrykkelig at integrator kan innrømme kvalifiserte lokale ikkeGC-planer innen
-aktivt mål, også etter konkret teknisk feil. Dette er en ny plan, aldri gammel admisjon.
-Bestått INITIAL/WARM002/COLD gjenbrukes bare gjennom eksakt kilde-/numerikkbevis;
-kun feildiagnostikk og eksplisitt FIT-only-rolle endres, ingen vellykket modellfunksjon.
+Ny H4_LINEAR_CONTROL_DESIGN_002.json, SHAf4c614a3…, er adoptert for kildeforberedelse.
+Bare max_iter endres500→2000(4×målt grense). C1/L2/LBFGS/tol1e-4/no weights/no warmstart,
+features, view, masker, mål, prior, normalisering og skårer er uendret. Dette er ett
+forhåndslåst numerisk budsjett, ingen regulariseringstuning eller CONTROL-utvalg.
+Ny design/kontrakt krever FERSK fullINITIAL/WARM/COLD; gamle states gjenbrukes aldri.
+Tekniske roller beholder900s. SCI har4479s konservativt forhåndslåst internt budsjett,
+avledet som ceil(2×(2000/500)×408,331773s+311,416177s)+900; ingen konvergens-/ETAgaranti.
+CPUproducer12G/512M,affinitet0–7,tråd1 og alle eksisterende vakter beholdes.
+Kildekvalifikasjon005 består:31pure+132workercase og faktiskcanonical INITIAL-metadata
+med0payload/state/fit/CLAIM.234eiere. Nycontract852f8454d1079c58bd2265598d039e1d60da00f2db9c873125aeca8d4a3761f0.
+Bare budsjett/config-/designpropagasjon er endret; execute/data/skårkode erbyteidentisk.
+Neste er ferskINITIAL og mekanikk, så én eksakt nySCI. Hard warning/nonfinite/timeout består.
+
+GX1_RULES presisering16.11 gir integrator stående adgang til nye teknisk kvalifiserte
+lokale ikkeGC-engangsplaner innen aktivt mål, også etter konkret teknisk feil; nytt
+operatør-ja var feilaktig etterspurt. Brukte planer relanseres aldri. Hver ny plan
+har fortsatt egen admisjon, kilde-/ressursbinding, preflight og fysisk SOURCE/FINAL.
 
 ## Lineært hovedforsøk — korrekt avvist, sammenligning mangler
 
