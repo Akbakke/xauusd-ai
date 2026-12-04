@@ -1059,3 +1059,230 @@ def test_h4_factored_original_metadata_rejects_lifecycle_or_relabel_drift(monkey
     if mutation=='design_ref':inputs[p+'fixed_design']={**inputs[p+'fixed_design'],'sha256':'0'*64}
     if mutation=='extra_payload':inputs[p+'extra_payload']=ref('/unbound.npz')
     with pytest.raises(ValueError):x.validate_h4_factored_original_references(inputs,docs,policy)
+
+
+
+def h4_alignment_plan_fixture(monkeypatch):
+    inputs = {value: ref('/alignment/' + value + ('.npz' if value in ('source_arrays', 'h4_fit_arrays') else '.json'))
+        for value in x.H4_FIT_ALIGNMENT_INPUT_MAP.values()}
+    inputs['design'] = ref('/alignment/design.json')
+    zero = dict.fromkeys(('model_fits', 'model_constructions', 'NN_forwards', 'optimizer_updates', 'checkpoint_loads',
+        'normalization_fits', 'target_statistics_fits', 'feature_gathers', 'provider_calls', 'SCORE_payload_decodes', 'TEST_rows'), 0)
+    design = {'schema_version': 'gx1_H4_FIT_target_path_alignment_design_v1',
+        'status': 'ADOPTED_SOURCE_QUALIFICATION_ONLY_NO_PLAN_ADMISSION',
+        'inputs': {key: inputs[value] for key, value in x.H4_FIT_ALIGNMENT_INPUT_MAP.items()},
+        'execution': x.EXECUTION, 'summary_quantiles': x.ACT_QUANTILES, 'zero_authorities': zero,
+        'decode_budget': x.H4_FIT_ALIGNMENT_DECODE, 'source_keys': list(x.H4_FIT_ALIGNMENT_SOURCE_KEYS),
+        'target_keys': list(x.H4_FIT_TARGET_KEYS),
+        **dict.fromkeys(('execution_authorized', 'training_authorized', 'model_or_threshold_selection', 'SCORE_read_allowed', 'TEST_authorized'), False)}
+    inputs['fixed_levels'] = x.H4_FIT_ALIGNMENT_LEVELS; design['inputs']['existing_FIT_levels'] = inputs['fixed_levels']
+    documents = {'design': design}; policy = {'current_work': {x.WORK_KEY: {'next_FIT_target_path_alignment_diagnosis': {
+        'design': inputs['design'], 'inputs': design['inputs']}}}}
+    metadata = x.validate_h4_fit_target_alignment_metadata; calls = []
+    monkeypatch.setattr(x, '_h4_fit_target_alignment_inputs', lambda value: (inputs, documents, policy))
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'f' * 40)
+    monkeypatch.setattr(x, 'validate_h4_fit_target_alignment_metadata', lambda *a: calls.append(a))
+    owners = {key: 'b' * 64 for key in (x.SELF_PATH, x.SELF_TEST, 'gx1/audit/native_m5_full_direction_study_v1.py',
+        'gx1/audit/native_ta_feature_evidence_v1.py', 'tests/test_native_ta_feature_evidence_v1.py', 'gx1/audit/native_m5_price_path_research_v1.py')}
+    plan = x.build_h4_fit_target_alignment_plan(name='DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001',
+        source_owners=owners, design=inputs['design'])
+    return plan, documents, policy, metadata, calls
+
+
+def test_h4_fit_alignment_builder_reuses_execution_and_only_two_payloads_without_decoding(monkeypatch):
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('alignment builder decoded payload'))
+    plan, docs, _, _, calls = h4_alignment_plan_fixture(monkeypatch)
+    assert plan['kind'] == x.H4_FIT_TARGET_ALIGNMENT_KIND and plan['execution'] == x.EXECUTION
+    assert len(calls) == 1 and calls[0][0] is plan
+    assert plan['decode_budget'] == x.H4_FIT_ALIGNMENT_DECODE
+    assert plan['limits'] == {'max_rows': 70579} and plan['summary_quantiles'] == x.ACT_QUANTILES
+    assert set(plan['payloads']) == {'source_arrays', 'h4_fit_arrays'}
+    assert plan['parents'] == {role: {key: role + '_' + key for key in x.PARENT_KEYS} for role in ('events', 'fit_data')}
+    assert all(plan[key] == 0 and type(plan[key]) is int for key in docs['design']['zero_authorities'])
+    assert not plan['SCORE_read_allowed'] and not plan['training_authorized']
+
+
+@pytest.mark.parametrize('mutation', ['extra_npz', 'old_checkpoint', 'alias_payload', 'SCORE', 'bool_count',
+    'projection', 'wrong_rows', 'extra_parent', 'extra_quantile', 'wrong_cap'])
+def test_h4_fit_alignment_plan_rejects_scope_or_authority_expansion(monkeypatch, mutation):
+    plan, *_ = h4_alignment_plan_fixture(monkeypatch)
+    if mutation == 'extra_npz': plan['inputs']['forecast'] = ref('/SCORE.npz')
+    if mutation == 'old_checkpoint': plan['inputs']['old_model'] = ref('/INITIAL.pt')
+    if mutation == 'alias_payload': plan['payloads']['alias'] = {'input_key': 'source_arrays'}
+    if mutation == 'SCORE': plan['SCORE_read_allowed'] = True
+    if mutation == 'bool_count': plan['decode_budget'] = {**plan['decode_budget'], 'NPZ_archives': True}
+    if mutation == 'projection': plan['decode_budget'] = {**plan['decode_budget'], 'target_projections': 1}
+    if mutation == 'wrong_rows': plan['limits'] = {'max_rows': 70578}
+    if mutation == 'extra_parent': plan['parents']['old_science'] = dict(plan['parents']['events'])
+    if mutation == 'extra_quantile': plan['summary_quantiles'] = [0., .5, .95, 1.]
+    if mutation == 'wrong_cap': plan['execution'] = {**plan['execution'], 'memory': '16G'}
+    with pytest.raises(ValueError): x.validate_plan(plan)
+
+
+@pytest.mark.parametrize('mutation', ['design_ref', 'source_keys', 'target_keys', 'authority'])
+def test_h4_fit_alignment_metadata_rejects_bad_adoption_before_raw_or_payload(monkeypatch, mutation):
+    plan, docs, policy, metadata, _ = h4_alignment_plan_fixture(monkeypatch)
+    monkeypatch.setattr(x.base, '_closed_evidence', lambda *a: pytest.fail('bad design reached RAW'))
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('metadata decoded payload'))
+    if mutation == 'design_ref': policy['current_work'][x.WORK_KEY]['next_FIT_target_path_alignment_diagnosis']['design'] = ref('/other.json')
+    if mutation == 'source_keys': docs['design']['source_keys'] = list(x.H4_FIT_ALIGNMENT_SOURCE_KEYS) + ['atr_asof']
+    if mutation == 'target_keys': docs['design']['target_keys'] = list(x.H4_FIT_TARGET_KEYS)[:-1]
+    if mutation == 'authority': docs['design']['SCORE_read_allowed'] = True
+    with pytest.raises(ValueError, match='H4_FIT_ALIGNMENT_ADOPTED_DESIGN'):
+        metadata(plan, policy, docs)
+
+
+def test_h4_fit_alignment_loader_selects_twenty_members_from_two_archives_and_checks_bytes(monkeypatch, tmp_path):
+    plan, docs, *_ = h4_alignment_plan_fixture(monkeypatch)
+    source = {key: np.arange(3, dtype=np.int64) for key in x.H4_FIT_ALIGNMENT_SOURCE_KEYS}
+    source['unselected_source_member'] = np.arange(2.)
+    targets = {key: np.arange(3, dtype=np.int64) for key in x.H4_FIT_TARGET_KEYS}
+    for role, packet, certificate_key in (('source_arrays', source, 'source_certificate'), ('h4_fit_arrays', targets, 'h4_fit_certificate')):
+        path = tmp_path / (role + '.npz'); np.savez(path, **packet)
+        plan['inputs'][role] = x.base.ref(path)
+        docs[certificate_key] = {'array_headers': {key: {'shape': list(value.shape), 'dtype': value.dtype.str, 'sha256': x.base.digest(value)} for key, value in packet.items()}}
+    packets = x.load_packets(plan, docs)
+    assert packets['decode_counts'] == x.H4_FIT_ALIGNMENT_DECODE
+    assert tuple(packets['source']) == x.H4_FIT_ALIGNMENT_SOURCE_KEYS
+    assert tuple(packets['targets']) == x.H4_FIT_TARGET_KEYS and 'unselected_source_member' not in packets['source']
+    docs['source_certificate']['array_headers']['mfe_atr']['sha256'] = '0' * 64
+    with pytest.raises(ValueError, match='H4_SCI_ARRAY_BYTES:mfe_atr'): x.load_packets(plan, docs)
+
+
+def test_h4_fit_alignment_report_passes_original_masks_levels_and_exact_provenance(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    plan, docs, *_ = h4_alignment_plan_fixture(monkeypatch)
+    source = {key: object() for key in x.H4_FIT_ALIGNMENT_SOURCE_KEYS}; target = {'unchanged_target': True}
+    docs.update({key: {'identity': key} for key in ('source_schema', 'task_contract', 'h4_fit_certificate', 'h4_fit_class_prior', 'fixed_levels')})
+    docs['source_certificate'] = {'array_headers': {key: {'original': key} for key in (*x.H4_FIT_ALIGNMENT_SOURCE_KEYS, 'unselected')}}
+    calls = []
+    def pure(**kwargs):
+        calls.append(kwargs)
+        assert kwargs['source_arrays'] is source and kwargs['targets'] is target
+        assert set(kwargs['source_array_headers']) == set(x.H4_FIT_ALIGNMENT_SOURCE_KEYS)
+        assert kwargs['fixed_levels'] is docs['fixed_levels'] and kwargs['fixed_quantiles'] == x.ACT_QUANTILES
+        assert set(kwargs['provenance']) == {'design', 'source_arrays', 'source_certificate', 'source_schema',
+            'fit_task_contract', 'fit_target_certificate', 'fit_class_prior', 'fixed_levels'}
+        assert kwargs['provenance']['fixed_levels'] == x.H4_FIT_ALIGNMENT_LEVELS and kwargs['max_rows'] == 70579
+        return {'pure_alignment_report': True}
+    monkeypatch.setattr(evidence, 'review_h4_fit_target_path_alignment', pure)
+    packets = {'source': source, 'targets': target, 'decode_counts': dict(x.H4_FIT_ALIGNMENT_DECODE)}
+    report = x.report(plan, docs, packets)
+    assert len(calls) == 1 and report['pure_alignment_report'] and report['counts'] == plan['decode_budget']
+    packets['decode_counts']['selected_arrays'] = 21
+    with pytest.raises(ValueError, match='H4_FIT_ALIGNMENT_ACTUAL_COUNTS'): x.report(plan, docs, packets)
+    assert len(calls) == 1
+
+
+
+def test_h4_fit_alignment_inspect_uses_new_metadata_and_canonical_builder_without_payload(monkeypatch):
+    plan, docs, policy, _, calls = h4_alignment_plan_fixture(monkeypatch)
+    plan['name'] = 'DIRECTION_H4_FIT_TARGET_ALIGNMENT_20991231_999'; plan['stage'] = plan['name'].lower()
+    plan['output_root'] = str(x.H4_SAVED_ROOT / plan['name'])
+    binding, policy_ref = ref('/alignment/PLAN.json'), ref('/alignment/POLICY.json')
+    for key, value in plan['inputs'].items():
+        if Path(value['path']).suffix == '.json': docs.setdefault(key, {'synthetic': key})
+    lookup = {value['path']: value for value in plan['inputs'].values()}
+    lookup.update({str(x.base.POLICY): policy_ref})
+    monkeypatch.setattr(x.base, 'ref', lambda path: lookup[str(path)])
+    monkeypatch.setattr(x.base, 'read', lambda value: plan if value == binding else policy if value == policy_ref
+        else docs[next(key for key, entry in plan['inputs'].items() if entry == value)])
+    monkeypatch.setattr(x.base, 'git', lambda *args: 'work/gx1-current' if args == ('branch', '--show-current')
+        else 'f' * 40 if args == ('rev-parse', 'HEAD') else '')
+    monkeypatch.setattr(x.base, 'sha', lambda _: 'b' * 64)
+    gate_calls = []; monkeypatch.setattr(x, 'validate_gate', lambda *a, **kw: gate_calls.append(kw))
+    monkeypatch.setattr(x, 'payload_guard', lambda _: {'denied_attempts': 0})
+    rebuilt = []
+    monkeypatch.setattr(x, 'build_h4_fit_target_alignment_plan', lambda **kwargs: rebuilt.append(kwargs) or copy.deepcopy(plan))
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('metadata decoded NPZ'))
+    monkeypatch.setattr(x, '_npz_header_inventory', lambda *a: pytest.fail('metadata read NPZ headers'))
+    actual = x.inspect(binding['path'], binding['sha256'], admitted=False)
+    assert actual[0] is plan and actual[3] == docs and gate_calls == [{'admitted': False}]
+    assert calls[-1][0] is plan and len(rebuilt) == 1
+    assert rebuilt[0]['design'] == plan['inputs']['design'] and rebuilt[0]['source_commit'] == plan['source_commit']
+
+
+
+def h4_alignment_metadata_fixture(monkeypatch):
+    """Synthetic closed-parent boundary with distinct base and model identities."""
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    plan, docs, policy, metadata, _ = h4_alignment_plan_fixture(monkeypatch); inputs = plan['inputs']
+    extra = ('raw_plan', 'raw_claim', 'raw_result', 'raw_terminal', 'raw_FINAL_receipt', 'raw_FINAL_manifest',
+        'raw_SOURCE_receipt', 'raw_SOURCE_manifest', 'raw_source_qualification', 'raw_phase_completion',
+        'events_source_qualification', 'fit_data_source_qualification', 'fit_data_plan', 'full_axis_proof')
+    inputs.update({key: ref('/alignment/' + key + '.json') for key in extra})
+    for role in ('events', 'raw', 'fit_data'):
+        docs[role + '_source_qualification'] = {'status': 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'}
+    raw = {'phase_completion': inputs['raw_phase_completion'], 'folds': {'F1': {'levels': inputs['fixed_levels']}}}
+    raw_plan = {'kind': 'raw'}; docs.update(raw_result=raw, raw_plan=raw_plan)
+    refs = {key: inputs['raw_' + key] for key in x.PARENT_KEYS}
+    files = {inputs['raw_phase_completion']['path']: {'sha256': inputs['raw_phase_completion']['sha256']}}
+    monkeypatch.setattr(x.base, '_closed_evidence', lambda *a: (raw, raw_plan, refs, files))
+    docs['raw_SOURCE_manifest'] = {'plan': inputs['raw_plan'],
+        'files': [inputs['raw_plan'], inputs['raw_source_qualification']]}
+    docs['raw_SOURCE_receipt'] = {'label': 'SOURCE', 'plan': inputs['raw_plan'],
+        'manifest_sha256': inputs['raw_SOURCE_manifest']['sha256'], 'members_verified': 2,
+        'separate_mac_disk': True, 'F_FULLFSYNC': True, 'independent_member_readback': True}
+    policy[x.base.STAGE + '_raw_001'] = {'SOURCE_backup_verified': True, 'SOURCE_receipt': inputs['raw_SOURCE_receipt']}
+    monkeypatch.setattr(worker, 'parent_metadata_witness', lambda *a: None)
+    model_hash, base_hash = '1' * 64, '2' * 64
+    common = {'rows': 70579, 'issue_ns_sha256': 'i' * 64, 'source_rows_sha256': 'r' * 64}
+    support = {'known_rows': 60215, 'unknown_rows': 10364, 'class_counts': [15176, 15959, 29080],
+        'common_known_mask_sha256': 'k' * 64}
+    source_refs = {key: inputs[key] for key in ('source_arrays', 'source_certificate', 'source_schema')}
+    source_headers = {key: {'shape': [70579], 'dtype': '<i8', 'sha256': key} for key in x.H4_FIT_ALIGNMENT_SOURCE_KEYS}
+    target_headers = {key: {'shape': [70579], 'dtype': '<i8', 'sha256': key} for key in x.H4_FIT_TARGET_KEYS}
+    docs['source_certificate'] = {**common, 'arrays': inputs['source_arrays'], 'model_schema': inputs['source_schema'],
+        'fold_id': 'F1', 'population_role': 'FIT', 'lower_ns': 1609459200000000000, 'upper_ns': 1640995200000000000,
+        'target_contract_sha256': model_hash, 'raw_parent': inputs['raw_phase_completion'],
+        'levels': inputs['fixed_levels'], 'M1_used': False, 'TEST_rows': 0, 'array_headers': source_headers}
+    shared = {**common, **support, **source_refs, 'fit_cutoff_ns': 1640995200000000000,
+        'original_target_contract_sha256': model_hash, 'TEST_rows': 0}
+    docs['task_contract'] = {**shared, 'fold_id': 'F1', 'population_role': 'FIT', 'lower_ns': 1609459200000000000,
+        'contract_sha256': 't' * 64, 'issue_path_contract_sha256': base_hash}
+    docs['h4_fit_certificate'] = {**shared, 'fold_id': 'F1', 'population_role': 'FIT',
+        'contract_sha256': 'c' * 64, 'task_contract_sha256': 't' * 64, 'array_headers': target_headers}
+    docs['h4_fit_class_prior'] = {**shared, 'task_contract_sha256': 't' * 64,
+        'target_certificate_sha256': 'c' * 64, 'task_contract': inputs['task_contract']}
+    docs['full_axis_proof'] = {**shared, 'FIT_rows': 70579, 'plan': inputs['fit_data_plan'],
+        **{output: inputs[key] for key, output in {'h4_fit_arrays': 'arrays', 'task_contract': 'task_contract',
+            'h4_fit_certificate': 'target_certificate', 'h4_fit_class_prior': 'class_prior'}.items()}}
+    docs['events_result'] = {'folds': {'F1': {'levels': inputs['fixed_levels'], 'model_schema': inputs['source_schema'],
+        'populations': {'fit': {'arrays': inputs['source_arrays'], 'certificate': inputs['source_certificate'],
+            'model_schema': inputs['source_schema']}}}}, 'target_contract': {'contract_sha256': base_hash}}
+    docs['events_plan'] = {'kind': 'events', 'name': 'EVENTS_001',
+        'inputs': {'raw_parent': inputs['raw_phase_completion'], 'F1_fit_levels': inputs['fixed_levels']}}
+    docs['fit_data_plan'] = {'name': x.H4_FIT_DATA_NAME, 'kind': 'h4_preference_fit_data', 'inputs': {
+        'fit_arrays': inputs['source_arrays'], 'fit_certificate': inputs['source_certificate'], 'source_schema': inputs['source_schema']}}
+    docs['fit_data_result'] = {'kind': 'h4_preference_fit_data', 'complete': True,
+        **{output: inputs[key] for key, output in x.H4_FIT_OUTPUTS.items()}}
+    timeframes, sides = ['M5', 'M15', 'H1', 'H4', 'D1'], ['UP', 'DOWN']
+    h4_levels = [[1., 2., 3., 4.], [2., 3., 4., 5.]]
+    docs['source_schema'] = {'contract_sha256': model_hash, 'base_target_contract_sha256': base_hash,
+        'levels': inputs['fixed_levels'], 'timeframes': timeframes, 'side_order': sides}
+    docs['fixed_levels'] = {'fold_id': 'F1', 'fit_cutoff_ns': 1640995200000000000,
+        'fit_issue_ns_sha256': common['issue_ns_sha256'], 'fit_source_rows_sha256': common['source_rows_sha256'],
+        'quantiles': [.25, .5, .75, .9], 'level_names': ['q25', 'q50', 'q75', 'q90'],
+        'timeframes': timeframes, 'side_order': sides, 'levels_atr': [h4_levels] * 5}
+    docs['design']['FIT_population'] = {'rows': 70579, 'known_rows': 60215, 'UNKNOWN_rows': 10364,
+        'class_counts': [15176, 15959, 29080], 'lower_ns': 1609459200000000000, 'upper_ns': 1640995200000000000,
+        'timeframe': 'H4', 'timeframe_index': 3, 'issue_relative_horizon_seconds': 14400, 'source_bar_seconds': 300}
+    docs['design']['fixed_levels'] = {'reference': inputs['fixed_levels'], 'H4_levels_atr': h4_levels}
+    return plan, docs, policy, metadata
+
+
+@pytest.mark.parametrize('mutation', [None, 'model_hash', 'base_hash'])
+def test_h4_fit_alignment_metadata_separates_model_schema_and_base_path_contract(monkeypatch, mutation):
+    plan, docs, policy, metadata = h4_alignment_metadata_fixture(monkeypatch)
+    schema = docs['source_schema']
+    assert schema['contract_sha256'] != schema['base_target_contract_sha256']
+    assert schema['contract_sha256'] == docs['source_certificate']['target_contract_sha256']
+    assert schema['base_target_contract_sha256'] == docs['task_contract']['issue_path_contract_sha256']
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('metadata decoded payload'))
+    if mutation == 'model_hash': schema['contract_sha256'] = schema['base_target_contract_sha256']
+    if mutation == 'base_hash': schema['base_target_contract_sha256'] = schema['contract_sha256']
+    if mutation:
+        with pytest.raises(ValueError, match='H4_FIT_ALIGNMENT_FULL_FIT_IDENTITY'):
+            metadata(plan, policy, docs)
+    else:
+        metadata(plan, policy, docs)

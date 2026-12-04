@@ -2516,3 +2516,161 @@ def review_h4_preference_fit_margins(*, predictions_by_pass, prediction_array_he
             'Every UTC month uses the same frozen fullFIT prior; overlapping H4 outcomes are not independent evidence',
             'INITIAL is an analytic reconstruction of the witnessed encoded original factory, not a fresh model or NN evaluation',
             'No betterpass selection, new forecast rule, later generalization, trade or realized economy follows']})
+
+
+
+def review_h4_fit_target_path_alignment(*, source_arrays, source_array_headers, source_certificate,
+        source_schema, targets, target_certificate, fit_task_contract, fit_class_prior,
+        fixed_levels, fixed_quantiles, provenance, max_rows):
+    """Cached FIT outcomes only: fixed classes/levels, per-unit missingness, no projection."""
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    from gx1.audit.native_m5_price_path_readout_v1 import _clock, _ref
+    from gx1.audit.native_m5_price_path_dataset_v1 import SCHEMA as DATASET_SCHEMA
+    task, cert, prior, _ = owner._h4_preference_model_data(fit_task_contract,target_certificate,fit_class_prior)
+    required=('design','source_arrays','source_certificate','source_schema','fit_task_contract','fit_target_certificate','fit_class_prior','fixed_levels')
+    _need(type(provenance) is dict and set(required)<=set(provenance),'H4_ALIGNMENT_PROVENANCE')
+    refs={k:_ref(provenance[k]) for k in required}
+    _need(refs['design']=={'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_DESIGN_V002.json',
+        'sha256':'5fc02e3872bd732153d40f308618b65d348ac52606308ccf4f115787147160fd'},'H4_ALIGNMENT_ADOPTED_DESIGN')
+    level_ref={'path':'/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/F1_FIT_LEVELS.json',
+        'sha256':'9feec8e9cc01de7566483f44b54f51ac491ecc5bcc377b75cddb624374bbc5a7'}
+    _need(refs['fixed_levels']==source_certificate['levels']==source_schema['levels']==level_ref
+        and refs['source_arrays']==task['source_arrays'] and refs['source_certificate']==task['source_certificate']
+        and refs['source_schema']==task['source_schema'] and refs['fit_task_contract']==prior['task_contract'], 'H4_ALIGNMENT_SOURCE_REFS')
+    expected=h4_preference_fit_contract(source_certificate=source_certificate,source_certificate_ref=refs['source_certificate'],
+        source_schema=source_schema,source_schema_ref=refs['source_schema'],fit_cutoff_ns=task['fit_cutoff_ns'],
+        expected_class_counts=task['expected_class_counts'],design_ref=task['design_ref'])
+    _need(task==expected and set(source_arrays)==set(source_array_headers)==set(_H4_SCORE_PATH_KEYS)
+        and all(source_array_headers[k]==source_certificate['array_headers'][k] for k in source_arrays), 'H4_ALIGNMENT_SOURCE_CONTRACT')
+    _need(type(fixed_quantiles) in (list,tuple) and all(type(v) in (int,float) for v in fixed_quantiles)
+        and list(fixed_quantiles)==[0.,.5,.9,.95,.99,1.], 'H4_ALIGNMENT_FIXED_QUANTILES')
+    _direction_bound_arrays(source_arrays,source_array_headers,_H4_SCORE_PATH_KEYS)
+    _need(set(targets)==set(cert['array_headers'])==set(_H4_PREFERENCE_TARGET_KEYS),'H4_ALIGNMENT_CACHED_TARGET_KEYS')
+    _direction_bound_arrays(targets,cert['array_headers'],_H4_PREFERENCE_TARGET_KEYS)
+    issue,rows=source_arrays['issue_ns'],source_arrays['source_rows'];_clock(issue,max_rows);n=len(issue)
+    spec=issue_path_contract();duration=np.asarray(spec['horizon_minutes'],np.int64)*60_000_000_000
+    _need(n==task['rows']==cert['rows'] and rows.dtype==np.int64 and rows.shape==(n,)
+        and np.all(rows>=0) and np.all(np.diff(rows)>0) and np.all(issue>=task['lower_ns']) and np.all(issue<task['fit_cutoff_ns'])
+        and np.all(issue<=np.iinfo(np.int64).max-int(duration.max()))
+        and metrics.digest(issue)==task['issue_ns_sha256'] and metrics.digest(rows)==task['source_rows_sha256']
+        and np.array_equal(targets['issue_ns'],issue) and np.array_equal(targets['source_rows'],rows), 'H4_ALIGNMENT_FULL_FIT_AXIS')
+    endpoint=source_arrays['endpoint_ns'];path,mature,scale=(source_arrays[k] for k in ('path_observed','path_mature','scale_known'))
+    shape=(n,5)
+    _need(endpoint.dtype==np.int64 and endpoint.shape==shape and np.array_equal(endpoint,issue[:,None]+duration)
+        and all(a.dtype==np.bool_ and a.shape==shape for a in (path,mature,scale))
+        and np.array_equal(mature,endpoint<task['fit_cutoff_ns']) and not np.any(path&~mature),'H4_ALIGNMENT_SOURCE_CLOCK_MASKS')
+    regression,mask,available=(source_arrays[k] for k in ('regression','regression_mask','regression_available_ns'))
+    _need(regression.dtype==np.float64 and mask.dtype==np.bool_ and available.dtype==np.int64
+        and regression.shape==mask.shape==available.shape==(n,35) and np.array_equal(np.isfinite(regression),mask)
+        and np.isnan(regression[~mask]).all(),'H4_ALIGNMENT_REGRESSION_DOMAIN')
+    fields=('mfe','pre_mfe_mae_lower','pre_mfe_mae_upper');paths={};observed={'atr':path&scale,'bps':path}
+    for unit in ('atr','bps'):
+        for field in fields:
+            a=source_arrays[field+'_'+unit];valid=np.repeat(observed[unit][...,None],2,axis=2)
+            _need(a.dtype==np.float64 and a.shape==shape+(2,) and np.array_equal(np.isfinite(a),valid)
+                and np.isnan(a[~valid]).all(),'H4_ALIGNMENT_PATH_DOMAIN_'+field+'_'+unit)
+        lower,upper=(source_arrays[f+'_'+unit] for f in fields[1:]);valid=np.repeat(observed[unit][...,None],2,axis=2)
+        _need(np.all(lower[valid]>=0) and np.all(upper[valid]>=lower[valid]),'H4_ALIGNMENT_MAE_BOUNDS_'+unit)
+        paths[unit]=np.stack([source_arrays[field+'_'+unit][:,3,:] for field in fields],axis=2)
+    for col,coordinate in enumerate(source_schema['regression']):
+        j=coordinate['index'][0]
+        _need(np.array_equal(available[:,col],np.where(mask[:,col],endpoint[:,j],-1))
+            and np.all(available[:,col][mask[:,col]]<task['fit_cutoff_ns']),'H4_ALIGNMENT_REGRESSION_CLOCK')
+        if coordinate['field'] in tuple(field+'_atr' for field in fields):
+            side=coordinate['index'][1];a=source_arrays[coordinate['field']][:,j,side]
+            _need(coordinate=={'name':fields[(col-1)%7%3]+'.'+TIMEFRAMES[j]+'.'+('UP','DOWN')[side]+'.ATR',
+                    'field':fields[(col-1)%7%3]+'_atr','index':[j,side],'mask':'path_observed&scale_known','unit':'issue_causal_TF_ATR'}
+                and np.array_equal(mask[:,col],observed['atr'][:,j])
+                and np.array_equal(regression[:,col],a,equal_nan=True),'H4_ALIGNMENT_ALL_TF_REGRESSION_ALIASES')
+    labels,known,ta=(targets[k] for k in ('preference_class','preference_mask','preference_available_ns'))
+    _need(labels.dtype==ta.dtype==np.int64 and known.dtype==np.bool_ and labels.shape==known.shape==ta.shape==(n,)
+        and np.array_equal(known,observed['atr'][:,3]) and np.isin(labels[known],(0,1,2)).all() and np.all(labels[~known]==-1)
+        and np.array_equal(ta,np.where(known,endpoint[:,3],-1)),'H4_ALIGNMENT_CACHED_TARGET_MASKS')
+    active=np.flatnonzero(known).astype(np.int64)
+    _need(int(known.sum())==cert['known_rows'] and n-len(active)==cert['unknown_rows']
+        and np.bincount(labels[known],minlength=3).tolist()==cert['class_counts']==prior['class_counts']
+        and metrics.digest(known)==cert['common_known_mask_sha256'] and metrics.digest(active)==cert['active_FIT_rows_sha256']
+        and metrics.digest(issue[known])==cert['active_FIT_issue_ns_sha256']
+        and metrics.digest(rows[known])==cert['active_FIT_source_rows_sha256'],'H4_ALIGNMENT_CACHED_TARGET_SUPPORT')
+    atr=paths['atr'];mf=np.full(n,-2,np.int8);ma=np.full(n,-2,np.int8);v=atr[known]
+    mf[known]=np.where(v[:,0,0]<v[:,1,0],-1,np.where(v[:,0,0]>v[:,1,0],1,0))
+    ma[known]=np.where(v[:,0,2]<v[:,1,2],-1,np.where(v[:,0,2]>v[:,1,2],1,0))
+    up=known&(mf==1)&(ma==-1);down=known&(mf==-1)&(ma==1)
+    _need(np.array_equal(labels==0,up) and np.array_equal(labels==1,down)
+        and np.array_equal(labels==2,known&~(up|down)),'H4_ALIGNMENT_STRICT_CACHED_CLASS_FORMULA')
+    levels=owner._sealed(fixed_levels,'H4_ALIGNMENT_FROZEN_LEVEL_SEAL')
+    level_values=np.asarray(levels['levels_atr'],np.float64);level_known=np.asarray(levels['level_known'])
+    _need(levels['schema_version']==DATASET_SCHEMA+'_fit_levels' and levels['fold_id']=='F1'
+        and levels['target_contract_sha256']==spec['contract_sha256'] and levels['timeframes']==list(TIMEFRAMES)
+        and levels['side_order']==['UP','DOWN'] and levels['level_names']==['q25','q50','q75','q90']
+        and levels['quantiles']==[.25,.5,.75,.9] and levels['quantile_method']=='numpy.linear'
+        and levels['domain']=='strictly_positive_mfe_atr' and levels['score_labels_used'] is False
+        and all(levels[k] is False for k in ('model_fit','prior_fit','normalization_fit'))
+        and levels['nonpositive_rows_retained_as_negative_event_examples'] is True
+        and levels['fit_cutoff_ns']==task['fit_cutoff_ns'] and levels['fit_issue_ns_sha256']==task['issue_ns_sha256']
+        and levels['fit_source_rows_sha256']==task['source_rows_sha256']
+        and levels['original_population']=={'arrays':source_certificate['original_arrays'],'certificate':source_certificate['original_certificate'],
+            'issue_ns_sha256':task['issue_ns_sha256'],'source_rows_sha256':task['source_rows_sha256'],
+            'lower_ns':task['lower_ns'],'upper_ns':task['fit_cutoff_ns'],'rows':n}
+        and level_known.dtype==np.bool_ and level_known.shape==level_values.shape==(5,2,4)
+        and np.isfinite(level_values[level_known]).all() and np.all(level_values[level_known]>0)
+        and np.isnan(level_values[~level_known]).all() and level_known[3].all()
+        and np.all(np.diff(level_values[3],axis=1)>=0)
+        and metrics.digest(level_values)==levels['levels_array_sha256']
+        and metrics.digest(level_known)==levels['level_known_sha256'],'H4_ALIGNMENT_FROZEN_LEVEL_BINDING')
+    for side,name in enumerate(('UP','DOWN')):
+        vals=atr[known,side,0];support=levels['support']['H4'][name]
+        _need(support['status']=='OBSERVED_POSITIVE_FIT_QUANTILES' and all(type(support[k]) is int and support[k]==value for k,value in {'total_rows':n,'observed_ATR_rows':len(vals),
+            'positive':int((vals>0).sum()),'zero':int((vals==0).sum()),'negative':int((vals<0).sum()),'unknown':n-len(vals)}.items()),
+            'H4_ALIGNMENT_FROZEN_LEVEL_SUPPORT')
+    classes={name:labels==j for j,name in enumerate(_H4_PREFERENCE_CLASSES)};classes['UNKNOWN']=~known
+    def cell(take):
+        count=int(take.sum());out={'full_rows':count,'known_rows':int((take&known).sum()),'UNKNOWN_rows':int((take&~known).sum()),
+            'class_counts':{name:int((take&mask).sum()) for name,mask in classes.items()},'mask_sha256':metrics.digest(take),'path_units':{}}
+        for unit in ('atr','bps'):
+            good=take&observed[unit][:,3];k=int(good.sum())
+            out['path_units'][unit]={'observed_rows':k,'missing_rows':count-k,'observed_mask_sha256':metrics.digest(good),
+                'observed_class_counts':{name:int((good&mask).sum()) for name,mask in classes.items()},
+                'both_sides':{name:{**{field:_direction_summary(paths[unit][good,side,j],fixed_quantiles)
+                    for j,field in enumerate(fields)}, 'pre_mfe_mae_bound_width':_direction_summary(
+                        paths[unit][good,side,2]-paths[unit][good,side,1],fixed_quantiles)} for side,name in enumerate(('UP','DOWN'))}}
+        return out
+    def population(pop):
+        strata={'all_rows':pop,'all_known':pop&known,**{name:pop&mask for name,mask in classes.items()}}
+        relation={left:{right:cell(pop&known&(mf==i)&(ma==j)) for j,right in ((-1,'LESS'),(0,'EQUAL'),(1,'GREATER'))}
+            for i,left in ((-1,'LESS'),(0,'EQUAL'),(1,'GREATER'))}
+        unresolved={'conflict':cell(pop&(labels==2)&(mf!=0)&(ma!=0)),
+            'partial_tie':cell(pop&(labels==2)&((mf==0)^(ma==0))), 'full_tie':cell(pop&(labels==2)&(mf==0)&(ma==0))}
+        qgroups={}
+        for side,name in enumerate(('UP','DOWN')):
+            qgroups[name]={}
+            for j,level in enumerate(levels['level_names']):
+                take=np.zeros(n,bool);take[known]=atr[known,side,0]>=level_values[3,side,j]
+                qgroups[name][level]={'fixed_level_ATR':float(level_values[3,side,j]),'comparison':'MFE_ATR>=fixed_F1_positive_MFE_level',
+                    'conditioning':'HINDSIGHT_full_path_outcome_not_first_hit_or_episode',**cell(pop&take)}
+        return {'support':cell(pop),'strata':{name:cell(take) for name,take in strata.items()},
+            'MFE_UP_vs_DOWN_by_MAE_upper_UP_vs_DOWN':relation,'UNRESOLVED_components':unresolved,
+            'fixed_positive_MFE_level_groups':qgroups,'mask_observations':{
+                'not_mature':int((pop&~mature[:,3]).sum()),'mature_but_path_unobserved':int((pop&mature[:,3]&~path[:,3]).sum()),
+                'path_observed_scale_unknown':int((pop&path[:,3]&~scale[:,3]).sum()),
+                'precise_gap_source_or_ATR_cause':'UNKNOWN_not_present_in_20_cached_arrays'}}
+    months=issue.astype('datetime64[ns]').astype('datetime64[M]').astype(str)
+    return _seal({'schema_version':'gx1_H4_FIT_target_path_alignment_v1','population_role':'FIT','fold_id':'F1',
+        'full_rows':n,'known_rows':len(active),'UNKNOWN_rows':n-len(active),'class_counts':cert['class_counts'],
+        'issue_ns_sha256':metrics.digest(issue),'source_rows_sha256':metrics.digest(rows),
+        'task_contract_sha256':task['contract_sha256'],'target_certificate_sha256':cert['contract_sha256'],
+        'FIT_prior_contract_sha256':prior['contract_sha256'],'fixed_levels_contract_sha256':levels['contract_sha256'],
+        'global':population(np.ones(n,bool)),'per_UTC_month':{month:population(months==month) for month in np.unique(months)},
+        'fixed_quantiles':list(fixed_quantiles),'quantile_convention':'numpy.linear_sample_quantiles',
+        'HINDSIGHT':True,'overlapping_four_hour_issues_not_independent':True,
+        'UNRESOLVED_semantics':'known_conservative_bound_tradeoff_or_exact_tie_never_noise_FLAT_or_forecast_uncertainty',
+        'unit_observability':{'atr':'path_observed&scale_known','bps':'path_observed'},
+        'ATR_evidence':'bound_cached_source_contract_only_no_fresh_asof_or_ATR_conversion_proof',
+        'relation_table_semantics':'known_rows_exact_MFE_UP_comparison_and_conservative_MAE_upper_UP_comparison_to_DOWN',
+        'cached_class_formula_verified_without_projection':True,
+        'provenance':provenance,'source_array_headers':source_array_headers,'target_array_headers':cert['array_headers'],
+        'cached_source_arrays_consumed':15,'cached_target_arrays_consumed':5,'target_projections':0,'new_target_materializations':0,
+        'target_statistics_fits':0,'level_fits':0,'normalization_fits':0,'model_fits':0,'model_constructions':0,'NN_forwards':0,
+        'optimizer_updates':0,'SCORE_rows':0,'TEST_rows':0,'forecast_or_calibration_claim':False,'economic_edge_proven':False,
+        'forecast_rule_changed':False,'training_authorized':False,'trading_authority':False})

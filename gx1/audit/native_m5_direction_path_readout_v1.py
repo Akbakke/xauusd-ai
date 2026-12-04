@@ -50,6 +50,8 @@ def at(document, path):
 
 
 def validate_plan(plan):
+    if plan.get('kind') == H4_FIT_TARGET_ALIGNMENT_KIND:
+        return validate_h4_fit_target_alignment_plan(plan)
     if plan.get('kind') == H4_FIT_MARGIN_KIND:
         return validate_h4_fit_margin_plan(plan)
     if plan.get('kind') == H4_SAVED_KIND:
@@ -203,6 +205,12 @@ def inspect(path, sha256, *, admitted):
         need(base.ref(value['path']) == value, 'INPUT_SHA:' + key)
         if Path(value['path']).suffix == '.json':
             documents[key] = base.read(value)
+    if plan.get('kind') == H4_FIT_TARGET_ALIGNMENT_KIND:
+        validate_h4_fit_target_alignment_metadata(plan, policy, documents)
+        rebuilt = build_h4_fit_target_alignment_plan(name=plan['name'], source_owners=plan['source_owners'],
+            design=plan['inputs']['design'], source_commit=plan['source_commit'])
+        need(plan == rebuilt, 'H4_FIT_ALIGNMENT_CANONICAL_PLAN')
+        return plan, binding, policy_ref, documents, guard
     if plan.get('kind') == H4_FIT_MARGIN_KIND:
         validate_h4_fit_margin_metadata(plan, policy, documents)
         rebuilt = build_h4_fit_margin_plan(name=plan['name'], source_owners=plan['source_owners'], design=plan['inputs']['design'], source_commit=plan['source_commit'])
@@ -236,6 +244,8 @@ def inspect(path, sha256, *, admitted):
 
 
 def load_packets(plan, documents):
+    if plan.get('kind') == H4_FIT_TARGET_ALIGNMENT_KIND:
+        return load_h4_fit_target_alignment_packets(plan, documents)
     if plan.get('kind') == H4_FIT_MARGIN_KIND:
         return load_h4_fit_margin_packets(plan, documents)
     if plan.get('kind') == H4_SAVED_KIND:
@@ -260,6 +270,8 @@ def load_packets(plan, documents):
 
 
 def report(plan, documents, packets):
+    if plan.get('kind') == H4_FIT_TARGET_ALIGNMENT_KIND:
+        return report_h4_fit_target_alignment(plan, documents, packets)
     if plan.get('kind') == H4_FIT_MARGIN_KIND:
         return report_h4_fit_margin(plan, documents, packets)
     if plan.get('kind') == H4_SAVED_KIND:
@@ -1332,6 +1344,195 @@ def validate_h4_factored_original_references(inputs, documents, policy):
         'closed_saved_readout_result':inputs[prefix+'saved_result'],'closed_FIT_margin_result':inputs[prefix+'margin_result'],
         'NPZ_archives':3,'selected_arrays':12,'old_weights_optimizer_RNG_loaded':False,'generic_failed_parent_relaxation':False}
 
+
+
+
+H4_FIT_TARGET_ALIGNMENT_KIND = 'h4_fit_target_path_alignment'
+H4_FIT_ALIGNMENT_LEVELS = {'path': '/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/F1_FIT_LEVELS.json',
+    'sha256': '9feec8e9cc01de7566483f44b54f51ac491ecc5bcc377b75cddb624374bbc5a7'}
+H4_FIT_ALIGNMENT_SOURCE_KEYS = ('issue_ns', 'source_rows', 'regression', 'regression_mask', 'regression_available_ns',
+    'endpoint_ns', 'path_observed', 'path_mature', 'scale_known', 'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr',
+    'mfe_bps', 'pre_mfe_mae_lower_bps', 'pre_mfe_mae_upper_bps')
+H4_FIT_ALIGNMENT_DECODE = {'NPZ_archives': 2, 'selected_arrays': 20, 'FIT_source_npz_decodes': 1,
+    'FIT_source_arrays_decoded': 15, 'FIT_target_npz_decodes': 1, 'FIT_target_arrays_decoded': 5, 'target_projections': 0}
+H4_FIT_ALIGNMENT_INPUT_MAP = {'original_FIT_source_arrays': 'source_arrays', 'original_FIT_source_certificate': 'source_certificate',
+    'original_source_schema': 'source_schema', 'existing_H4_FIT_targets': 'h4_fit_arrays', 'existing_H4_FIT_certificate': 'h4_fit_certificate',
+    'existing_task_contract': 'task_contract', 'existing_FIT_prior': 'h4_fit_class_prior', 'existing_FIT_levels': 'fixed_levels'}
+
+
+def _h4_fit_target_alignment_inputs(design):
+    policy = json.loads(base.POLICY.read_text()); adopted = base.read(design); inputs = {'design': design}
+    for name, stage in (('events', base.STAGE + '_events_001'), ('fit_data', H4_FIT_DATA_NAME.lower())):
+        gate = policy[stage]; terminal = base.read(gate['terminal'])
+        refs = {key: terminal[key] for key in ('plan', 'claim', 'result')}
+        refs.update(terminal=gate['terminal'], source_qualification=gate['source_qualification'])
+        refs.update({label + '_' + key: gate[label + '_backup'][key] for label in ('SOURCE', 'FINAL') for key in ('receipt', 'manifest')})
+        inputs.update({name + '_' + key: value for key, value in refs.items()})
+    gate = policy[base.STAGE + '_raw_001']; terminal = base.read(gate['terminal'])
+    refs = {key: terminal[key] for key in ('plan', 'claim', 'result')}
+    refs.update(terminal=gate['terminal'], source_qualification=gate['source_qualification'],
+        SOURCE_receipt=gate['SOURCE_receipt'], SOURCE_manifest=base.ref(base.EVIDENCE / 'RAW_001_SOURCE_MANIFEST.json'))
+    refs.update({'FINAL_' + key: gate['FINAL_backup'][key] for key in ('receipt', 'manifest')})
+    inputs.update({'raw_' + key: value for key, value in refs.items()})
+    raw = base.read(inputs['raw_result']); inputs['raw_phase_completion'] = raw['phase_completion']
+    for key, value in H4_FIT_ALIGNMENT_INPUT_MAP.items(): inputs[value] = adopted['inputs'][key]
+    inputs['full_axis_proof'] = base.read(inputs['fit_data_result'])['full_axis_proof']
+    documents = {key: base.read(value) for key, value in inputs.items() if Path(value['path']).suffix == '.json'}
+    return inputs, documents, policy
+
+
+def build_h4_fit_target_alignment_plan(*, name, source_owners, design, source_commit=None):
+    head = base.git('rev-parse', 'HEAD')
+    need(type(name) is str and re.fullmatch(r'DIRECTION_H4_FIT_TARGET_ALIGNMENT_[0-9]{8}_(?!000)[0-9]{3}', name) is not None
+         and source_commit in (None, head), 'H4_FIT_ALIGNMENT_NAME_SOURCE')
+    inputs, documents, policy = _h4_fit_target_alignment_inputs(design)
+    plan = {'schema_version': SCHEMA + '_plan', 'kind': H4_FIT_TARGET_ALIGNMENT_KIND, 'name': name, 'stage': name.lower(),
+        'source_commit': head, 'source_owners': source_owners, 'output_root': str(H4_SAVED_ROOT / name), 'inputs': inputs,
+        'parents': {role: {key: role + '_' + key for key in PARENT_KEYS} for role in ('events', 'fit_data')},
+        'payloads': {key: {'input_key': key} for key in ('source_arrays', 'h4_fit_arrays')},
+        'execution': EXECUTION, 'max_invocations': 1, 'limits': {'max_rows': 70579},
+        'summary_quantiles': documents['design']['summary_quantiles'], 'decode_budget': dict(H4_FIT_ALIGNMENT_DECODE),
+        **documents['design']['zero_authorities'], 'training_authorized': False, 'SCORE_read_allowed': False,
+        'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False, 'model_or_threshold_selection': False,
+        'Entry_Exit_broker_orders_spending_promotion_authority': False,
+        'scope': 'Full original F1 FIT target/path alignment and existing fixed FIT levels; descriptive only, no forecast, projection, refit or decision rule.'}
+    validate_h4_fit_target_alignment_plan(plan); validate_h4_fit_target_alignment_metadata(plan, policy, documents)
+    return plan
+
+
+def validate_h4_fit_target_alignment_plan(plan):
+    need(plan['schema_version'] == SCHEMA + '_plan' and plan['kind'] == H4_FIT_TARGET_ALIGNMENT_KIND
+         and re.fullmatch(r'DIRECTION_H4_FIT_TARGET_ALIGNMENT_[0-9]{8}_(?!000)[0-9]{3}', plan['name']) is not None
+         and plan['stage'] == plan['name'].lower(), 'H4_FIT_ALIGNMENT_IDENTITY')
+    root = H4_SAVED_ROOT / plan['name']
+    need(plan['output_root'] == str(root) and root.resolve() == root and plan['execution'] == EXECUTION
+         and type(plan['max_invocations']) is int and plan['max_invocations'] == 1, 'H4_FIT_ALIGNMENT_EXECUTION')
+    zero = ('model_fits', 'model_constructions', 'NN_forwards', 'optimizer_updates', 'checkpoint_loads', 'normalization_fits',
+        'target_statistics_fits', 'feature_gathers', 'provider_calls', 'SCORE_payload_decodes', 'TEST_rows')
+    need(all(type(plan[key]) is int and plan[key] == 0 for key in zero)
+         and all(plan[key] is False for key in ('training_authorized', 'SCORE_read_allowed', 'TEST_read_allowed', 'M1_used', 'GC_used',
+             'model_or_threshold_selection', 'Entry_Exit_broker_orders_spending_promotion_authority')), 'H4_FIT_ALIGNMENT_ZERO_AUTHORITY')
+    need({SELF_PATH, SELF_TEST, 'gx1/audit/native_m5_full_direction_study_v1.py', 'gx1/audit/native_ta_feature_evidence_v1.py',
+          'tests/test_native_ta_feature_evidence_v1.py', 'gx1/audit/native_m5_price_path_research_v1.py'} <= set(plan['source_owners'])
+         and plan['limits'] == {'max_rows': 70579} and type(plan['limits']['max_rows']) is int
+         and plan['summary_quantiles'] == ACT_QUANTILES and plan['decode_budget'] == H4_FIT_ALIGNMENT_DECODE
+         and all(type(value) is int for value in plan['decode_budget'].values()), 'H4_FIT_ALIGNMENT_SCOPE')
+    keys = {'source_arrays', 'h4_fit_arrays'}
+    need(set(plan['payloads']) == keys and all(value == {'input_key': key} for key, value in plan['payloads'].items())
+         and {key for key, value in plan['inputs'].items() if Path(value['path']).suffix == '.npz'} == keys
+         and all(Path(value['path']).suffix in ('.npz', '.json') for value in plan['inputs'].values())
+         and len({plan['inputs'][key]['path'] for key in keys}) == 2
+         and plan['parents'] == {role: {key: role + '_' + key for key in PARENT_KEYS} for role in ('events', 'fit_data')},
+         'H4_FIT_ALIGNMENT_EXACT_TWO_PAYLOADS')
+
+
+def validate_h4_fit_target_alignment_metadata(plan, policy, documents):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    inputs = plan['inputs']; design = documents['design']; scoped = policy['current_work'][WORK_KEY]['next_FIT_target_path_alignment_diagnosis']
+    need(inputs['design'] == scoped['design'] and design['inputs'] == scoped['inputs']
+         and design['schema_version'] == 'gx1_H4_FIT_target_path_alignment_design_v1'
+         and design['status'] == 'ADOPTED_SOURCE_QUALIFICATION_ONLY_NO_PLAN_ADMISSION'
+         and design['execution'] == EXECUTION and design['summary_quantiles'] == ACT_QUANTILES
+         and design['decode_budget'] == H4_FIT_ALIGNMENT_DECODE
+         and design['source_keys'] == list(H4_FIT_ALIGNMENT_SOURCE_KEYS) and design['target_keys'] == list(H4_FIT_TARGET_KEYS)
+         and all(type(value) is int and value == 0 and plan[key] == value for key, value in design['zero_authorities'].items())
+         and all(design[key] is False for key in ('execution_authorized', 'training_authorized', 'model_or_threshold_selection', 'SCORE_read_allowed', 'TEST_authorized'))
+         and all(inputs[value] == design['inputs'][key] for key, value in H4_FIT_ALIGNMENT_INPUT_MAP.items()),
+         'H4_FIT_ALIGNMENT_ADOPTED_DESIGN')
+    # The original RAW gate has a historical singular SOURCE receipt and no
+    # claim field. Its existing closed-evidence owner retains that exact format.
+    raw, raw_plan, raw_refs, raw_files = base._closed_evidence('RAW_001', 'raw', base.STAGE + '_raw_001')
+    need(all(inputs['raw_' + key] == value for key, value in raw_refs.items())
+         and raw == documents['raw_result'] and raw_plan == documents['raw_plan'], 'H4_FIT_ALIGNMENT_RAW_PARENT')
+    raw_gate = policy[base.STAGE + '_raw_001']; receipt, manifest = documents['raw_SOURCE_receipt'], documents['raw_SOURCE_manifest']
+    source_pairs = {(v['path'], v['sha256']) for v in manifest['files']}
+    need(raw_gate['SOURCE_backup_verified'] is True and raw_gate['SOURCE_receipt'] == inputs['raw_SOURCE_receipt']
+         and receipt['label'] == 'SOURCE' and receipt['plan'] == manifest['plan'] == inputs['raw_plan']
+         and receipt['manifest_sha256'] == inputs['raw_SOURCE_manifest']['sha256']
+         and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback'))
+         and receipt['members_verified'] == len(manifest['files'])
+         and all((inputs[key]['path'], inputs[key]['sha256']) in source_pairs for key in ('raw_plan', 'raw_source_qualification'))
+         and raw['phase_completion'] == inputs['raw_phase_completion']
+         and raw_files[inputs['raw_phase_completion']['path']]['sha256'] == inputs['raw_phase_completion']['sha256'],
+         'H4_FIT_ALIGNMENT_RAW_SOURCE')
+    parent_inputs = {key: value for key, value in inputs.items() if key != 'design' and not key.startswith('raw_')}
+    worker.parent_metadata_witness(parent_inputs, plan['parents'], documents, policy)
+    need(all(documents[role + '_source_qualification']['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS' for role in ('events', 'raw', 'fit_data')),
+         'H4_FIT_ALIGNMENT_QUALIFIED_PARENTS')
+    events, data_result, data_plan = documents['events_result'], documents['fit_data_result'], documents['fit_data_plan']
+    fit = events['folds']['F1']['populations']['fit']; event_plan = documents['events_plan']
+    need(event_plan['kind'] == 'events' and event_plan['name'] == 'EVENTS_001' and data_plan['name'] == H4_FIT_DATA_NAME
+         and data_plan['kind'] == data_result['kind'] == 'h4_preference_fit_data' and data_result['complete'] is True
+         and all(data_result[output] == inputs[key] for key, output in H4_FIT_OUTPUTS.items())
+         and fit['arrays'] == inputs['source_arrays'] and fit['certificate'] == inputs['source_certificate']
+         and fit['model_schema'] == events['folds']['F1']['model_schema'] == inputs['source_schema']
+         and data_plan['inputs']['fit_arrays'] == inputs['source_arrays'] and data_plan['inputs']['fit_certificate'] == inputs['source_certificate']
+         and data_plan['inputs']['source_schema'] == inputs['source_schema'], 'H4_FIT_ALIGNMENT_ORIGINAL_DATA')
+    cert, task, target, prior, axis, schema, levels = (documents[k] for k in
+        ('source_certificate', 'task_contract', 'h4_fit_certificate', 'h4_fit_class_prior', 'full_axis_proof', 'source_schema', 'fixed_levels'))
+    need(cert['arrays'] == inputs['source_arrays'] and cert['model_schema'] == inputs['source_schema']
+         and cert['fold_id'] == task['fold_id'] == target['fold_id'] == 'F1'
+         and cert['population_role'] == task['population_role'] == target['population_role'] == 'FIT'
+         and cert['rows'] == task['rows'] == target['rows'] == prior['rows'] == axis['FIT_rows'] == 70579
+         and cert['upper_ns'] == task['fit_cutoff_ns'] == target['fit_cutoff_ns'] == prior['fit_cutoff_ns'] == axis['fit_cutoff_ns'] == 1640995200000000000
+         and cert['lower_ns'] == task['lower_ns'] == 1609459200000000000
+         and all(target[k] == prior[k] == axis[k] == value for k, value in {'known_rows': 60215, 'unknown_rows': 10364, 'class_counts': [15176, 15959, 29080]}.items())
+         and target['common_known_mask_sha256'] == prior['common_known_mask_sha256'] == axis['common_known_mask_sha256']
+         and axis['plan'] == inputs['fit_data_plan'] and all(axis[output] == inputs[key] for key, output in
+             {'h4_fit_arrays': 'arrays', 'task_contract': 'task_contract', 'h4_fit_certificate': 'target_certificate', 'h4_fit_class_prior': 'class_prior'}.items())
+         and all(cert[k] == task[k] == target[k] == prior[k] == axis[k] for k in ('issue_ns_sha256', 'source_rows_sha256'))
+         and all(doc['source_arrays'] == inputs['source_arrays'] and doc['source_certificate'] == inputs['source_certificate']
+             and doc['source_schema'] == inputs['source_schema'] for doc in (task, target, prior, axis))
+         and task['contract_sha256'] == target['task_contract_sha256'] == prior['task_contract_sha256']
+         and target['contract_sha256'] == prior['target_certificate_sha256'] and prior['task_contract'] == inputs['task_contract']
+         and schema['contract_sha256'] == cert['target_contract_sha256'] == task['original_target_contract_sha256'] == target['original_target_contract_sha256'] == prior['original_target_contract_sha256']
+         and schema['base_target_contract_sha256'] == task['issue_path_contract_sha256'] == events['target_contract']['contract_sha256']
+         and cert['raw_parent'] == event_plan['inputs']['raw_parent'] == inputs['raw_phase_completion']
+         and cert['M1_used'] is False and cert['TEST_rows'] == task['TEST_rows'] == target['TEST_rows'] == prior['TEST_rows'] == 0,
+         'H4_FIT_ALIGNMENT_FULL_FIT_IDENTITY')
+    population = design['FIT_population']
+    need(population == {'rows': 70579, 'known_rows': 60215, 'UNKNOWN_rows': 10364, 'class_counts': [15176, 15959, 29080],
+        'lower_ns': cert['lower_ns'], 'upper_ns': cert['upper_ns'], 'timeframe': 'H4', 'timeframe_index': 3,
+        'issue_relative_horizon_seconds': 14400, 'source_bar_seconds': 300}, 'H4_FIT_ALIGNMENT_DESIGN_POPULATION')
+    need(design['fixed_levels']['reference'] == inputs['fixed_levels']
+         and design['fixed_levels']['H4_levels_atr'] == levels['levels_atr'][3]
+         and inputs['fixed_levels'] == H4_FIT_ALIGNMENT_LEVELS == cert['levels'] == schema['levels']
+         == raw['folds']['F1']['levels'] == events['folds']['F1']['levels'] == event_plan['inputs']['F1_fit_levels']
+         and levels['fold_id'] == 'F1' and levels['fit_cutoff_ns'] == cert['upper_ns']
+         and levels['fit_issue_ns_sha256'] == cert['issue_ns_sha256'] and levels['fit_source_rows_sha256'] == cert['source_rows_sha256']
+         and levels['quantiles'] == [.25, .5, .75, .9] and levels['level_names'] == ['q25', 'q50', 'q75', 'q90']
+         and levels['timeframes'] == schema['timeframes'] == ['M5', 'M15', 'H1', 'H4', 'D1']
+         and levels['side_order'] == schema['side_order'] == ['UP', 'DOWN'], 'H4_FIT_ALIGNMENT_FROZEN_LEVELS')
+    need(tuple(worker.H4_SCI_SOURCE_KEYS) == H4_FIT_ALIGNMENT_SOURCE_KEYS
+         and set(H4_FIT_ALIGNMENT_SOURCE_KEYS) <= set(cert['array_headers']) and set(target['array_headers']) == set(H4_FIT_TARGET_KEYS)
+         and all(cert['array_headers'][key]['shape'][0] == 70579 for key in H4_FIT_ALIGNMENT_SOURCE_KEYS)
+         and all(target['array_headers'][key]['shape'][0] == 70579 for key in H4_FIT_TARGET_KEYS)
+         and all(all(cert['array_headers'][key][field] == target['array_headers'][key][field] for field in ('shape', 'dtype', 'sha256'))
+             for key in ('issue_ns', 'source_rows')), 'H4_FIT_ALIGNMENT_ARRAY_HEADERS')
+
+
+def load_h4_fit_target_alignment_packets(plan, documents):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    source = worker._h4_scientific_views(plan['inputs']['source_arrays'], documents['source_certificate']['array_headers'], H4_FIT_ALIGNMENT_SOURCE_KEYS)
+    target = worker._h4_scientific_views(plan['inputs']['h4_fit_arrays'], documents['h4_fit_certificate']['array_headers'], H4_FIT_TARGET_KEYS)
+    return {'source': source, 'targets': target, 'decode_counts': {'NPZ_archives': 2, 'selected_arrays': len(source) + len(target),
+        'FIT_source_npz_decodes': 1, 'FIT_source_arrays_decoded': len(source), 'FIT_target_npz_decodes': 1,
+        'FIT_target_arrays_decoded': len(target), 'target_projections': 0}}
+
+
+def report_h4_fit_target_alignment(plan, documents, packets):
+    from gx1.audit.native_ta_feature_evidence_v1 import review_h4_fit_target_path_alignment
+    need(packets['decode_counts'] == plan['decode_budget'], 'H4_FIT_ALIGNMENT_ACTUAL_COUNTS')
+    keys = {'design': 'design', 'source_arrays': 'source_arrays', 'source_certificate': 'source_certificate', 'source_schema': 'source_schema',
+        'fit_task_contract': 'task_contract', 'fit_target_certificate': 'h4_fit_certificate', 'fit_class_prior': 'h4_fit_class_prior', 'fixed_levels': 'fixed_levels'}
+    provenance = {key: plan['inputs'][value] for key, value in keys.items()}
+    output = review_h4_fit_target_path_alignment(source_arrays=packets['source'],
+        source_array_headers={key: documents['source_certificate']['array_headers'][key] for key in H4_FIT_ALIGNMENT_SOURCE_KEYS},
+        source_certificate=documents['source_certificate'], source_schema=documents['source_schema'], targets=packets['targets'],
+        target_certificate=documents['h4_fit_certificate'], fit_task_contract=documents['task_contract'], fit_class_prior=documents['h4_fit_class_prior'],
+        fixed_levels=documents['fixed_levels'], fixed_quantiles=plan['summary_quantiles'], provenance=provenance, max_rows=plan['limits']['max_rows'])
+    return {**output, 'counts': packets['decode_counts'], 'model_constructions': 0, 'checkpoint_loads': 0, 'normalization_fits': 0,
+        'target_statistics_fits': 0, 'SCORE_payload_decodes': 0, 'target_projections': 0}
 
 if __name__ == '__main__':
     main()
