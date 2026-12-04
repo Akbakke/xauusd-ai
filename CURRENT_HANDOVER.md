@@ -72,7 +72,7 @@ bestod. Reviewer åpnet ingen NPZ/PT/arkiver; root verifiserte fysisk SOURCE/FIN
 Fast cutoff01.07.2021UTC innen eksponert F1-FIT2021:
 - FIT:34926 issues/29774 kjente/5152 UNKNOWN;UP7296/DOWN7890/UNRES14588.
 - CONTROL:35653/30418/5235;UP7880/DOWN8063/UNRES14475.
--23 grenseutfall(0UP/6DOWN/17UNRES) ble UNKNOWN i FIT. Strengt issue+240min<cutoff;
+- 23 grenseutfall(0UP/6DOWN/17UNRES) ble UNKNOWN i FIT. Strengt issue+240min<cutoff;
   likhet avvises. Fulle kausale historier beholdes, ingen ekstra D1-embargo.
 
 Aksen slutter30.12.2021kl22UTC, ikke hele kalenderåret. CONTROL er allerede eksponert
