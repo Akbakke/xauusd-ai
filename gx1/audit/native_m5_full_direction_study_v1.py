@@ -1589,6 +1589,7 @@ def scientific(plan, binding, root):
     from gx1.audit import native_ta_feature_evidence_v1 as evidence
     relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION; h4 = plan.get('model_function') == H4_MODEL_FUNCTION
     factored = plan.get('model_function') == H4_FACTORED_MODEL_FUNCTION
+    issue_mix = factored and plan['schedule'].get('variant') == H4_ISSUE_MIX_VARIANT
     if factored:
         model, fit_ctx, target, certificate, prior, active, runtime, setup = _h4_factored_qualification_model(plan)
         recipe = base.read(plan['inputs']['procedure'])['recipe']
@@ -1608,7 +1609,7 @@ def scientific(plan, binding, root):
     optimizer = torch.optim.AdamW(model.trainable_parameters(), **recipe['optimizer']); counts['optimizer_constructions'] += 1
     need(not optimizer.state and [id(p) for g in optimizer.param_groups for p in g['params']]
         == [id(p) for p in model.trainable_parameters()], 'SCI_POSITIVE_OPTIMIZER_MEMBERSHIP')
-    trajectory = _h4_factored_scientific_trajectory(plan, names, active, target, recipe) if factored else _h4_scientific_trajectory(plan, names, active, target, recipe) if h4 else _relative_scientific_trajectory(plan, names, active, target, recipe) if relative else {'schema_version': SCHEMA + '_scientific_trajectory', 'model_contract': plan['metadata']['model_contract'],
+    trajectory = _h4_issue_mix_trajectory(plan, names, active, target, recipe) if issue_mix else _h4_factored_scientific_trajectory(plan, names, active, target, recipe) if factored else _h4_scientific_trajectory(plan, names, active, target, recipe) if h4 else _relative_scientific_trajectory(plan, names, active, target, recipe) if relative else {'schema_version': SCHEMA + '_scientific_trajectory', 'model_contract': plan['metadata']['model_contract'],
         'optimizer_parameter_names': names, 'schedule': plan['schedule'], 'recipe': recipe,
         'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
         'normalization': plan['inputs']['normalization'], 'fit_prior': plan['inputs']['fit_prior'],
@@ -1620,7 +1621,9 @@ def scientific(plan, binding, root):
     allocator = []; reverse = relative and plan.get('variant') == RELATIVE_REVERSE_VARIANT; fit_prediction_arrays = {}; fit_decomposition = None
     need(len(active) == (batches - 1) * batch + plan['schedule']['tail_rows'], 'SCI_ACTUAL_SAMPLER_GEOMETRY')
     for cursor in range(1, plan['schedule']['logical_batches'] + 1):
-        if reverse:
+        if issue_mix:
+            j, take = _h4_issue_mix_batch(plan['schedule'], active, target, cursor)
+        elif reverse:
             j, take = _relative_reverse_scientific_batch(plan['schedule'], active, cursor)
         else:
             j = (cursor - 1) % batches; take = active[j * batch:min((j + 1) * batch, len(active))]
@@ -1633,7 +1636,14 @@ def scientific(plan, binding, root):
             step = (_h4_factored_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if factored else _h4_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if h4 else _relative_qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j) if relative
                     else _qualification_step(model, optimizer, fit_ctx, target, take, recipe, cursor - 1, j))
         counts['NN_forwards'] += 1; counts['provider_packet_gathers'] += 1; counts['forward_rows'] += len(take)
-        if reverse or h4 or factored:
+        if issue_mix:
+            need(step.pop('canonical_active_batch') == j, 'H4_ISSUE_MIX_BATCH_LABEL')
+            step.update(mixed_batch_in_pass=j, pass_index=(cursor - 1) // batches + 1, sampler_layout=H4_ISSUE_MIX_VARIANT)
+            expected = trajectory['mixed_batch_bindings'][cursor - 1]
+            need(all(step[key] == expected[key] for key in ('logical_index', 'pass_index', 'mixed_batch_in_pass', 'rows',
+                'issue_ns_sha256', 'source_rows_sha256', 'sampler_layout')), 'H4_ISSUE_MIX_ACTUAL_BATCH_BINDING')
+            step.update({key: expected[key] for key in ('position_take_sha256', 'canonical_active_indices_sha256')})
+        elif reverse or h4 or factored:
             need({key: step[key] for key in ('canonical_active_batch', 'rows', 'issue_ns_sha256', 'source_rows_sha256')}
                  == trajectory['canonical_batch_bindings'][j], 'RELATIVE_REVERSE_ACTUAL_BATCH_BINDING')
         counts['optimizer_updates'] += 1; counts['backward_calls'] += 1; steps.append(step)
@@ -1675,6 +1685,7 @@ def scientific(plan, binding, root):
     diagnostic = (_h4_factored_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts,
         fit_predictions=fit_prediction_arrays, fit_prediction_metadata=prediction_refs, fit_target=target, fit_certificate=certificate) if factored else _h4_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts) if h4 else _relative_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts) if relative
         else scientific_diagnostics(plan, score_target, arrays, pred, fit_scores, counts))
+    if issue_mix: diagnostic['primary_same_function_layout_comparison'] = _h4_issue_mix_primary_comparison(plan, diagnostic)
     diagnostic_ref = base.publish_json(root, 'DIRECTION_PATH_DIAGNOSTICS.json', diagnostic)
     need(counts == plan['limits'], 'SCI_ACTUAL_COUNTS')
     contact_ref = base.publish_json(root, 'GENUINE_CONTACT.json', {'layout_sha256': layout['contract_sha256'], 'at_update': plan['contact_at_update'],
@@ -2469,7 +2480,8 @@ def inspect_relative_scientific(path, sha256, *, admitted, model_function=RELATI
     pref = base.ref(base.POLICY); validate_scientific_gate(base.read(pref), p, binding, admitted=admitted)
     guard = relative_scientific_payload_guard(p)
     rebuilt = build_h4_factored_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
-        acceptance=p['inputs']['qualification_acceptance'], design=p['inputs']['scientific_design']) if model_function == H4_FACTORED_MODEL_FUNCTION else build_h4_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
+        acceptance=p['inputs']['qualification_acceptance'], design=p['inputs']['scientific_design'],
+        **({'issue_mix_design': p['inputs']['issue_mix_design']} if p['schedule'].get('variant') == H4_ISSUE_MIX_VARIANT else {})) if model_function == H4_FACTORED_MODEL_FUNCTION else build_h4_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
         acceptance=p['inputs']['qualification_acceptance'], design=p['inputs']['scientific_design']) if model_function == H4_MODEL_FUNCTION else build_relative_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'], acceptance=p['inputs']['qualification_acceptance'], variant=p.get('variant'))
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_SCI_CANONICAL_METADATA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
@@ -3913,7 +3925,7 @@ def _h4_factored_scientific_inputs(acceptance, design):
     inputs.update(original_inputs)
     return args, inputs, facts, parents, factory, docs, adopted, controls, original
 
-def build_h4_factored_scientific_plan(*, name, source_owners, runtime, acceptance, design):
+def build_h4_factored_scientific_plan(*, name, source_owners, runtime, acceptance, design, issue_mix_design=None):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_scientific_execution
     need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'H4_SCI_NAME')
@@ -3936,7 +3948,7 @@ def build_h4_factored_scientific_plan(*, name, source_owners, runtime, acceptanc
                 *(v['input_key'] for v in controls.values()),
                 *original_packet_keys)
     cert = base.read(inputs['score_source_certificate'])
-    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'model_function': H4_FACTORED_MODEL_FUNCTION,
+    plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'model_function': H4_FACTORED_MODEL_FUNCTION,
         'name': name, 'stage': name.lower(), 'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
         'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners, 'inputs': inputs, 'parents': args['parents'],
         'scientific_parents': {role: {k: role + '_' + k for k in refs} for role, refs in parents.items()},
@@ -3950,6 +3962,8 @@ def build_h4_factored_scientific_plan(*, name, source_owners, runtime, acceptanc
         'execution': full_direction_cuda_scientific_execution(model_function=H4_FACTORED_MODEL_FUNCTION), 'max_invocations': 1, 'limits': limits,
         'training_authorized': True, 'main_fit_authorized': False, 'full_epoch_authorized': False, 'model_or_threshold_selection_authorized': False,
         'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+    return _h4_factored_issue_mix_plan(plan, issue_mix_design) if issue_mix_design is not None else plan
 
 def _h4_factored_scientific_trajectory(plan, names, active, target, recipe):
     value = {'schema_version': SCHEMA + '_h4_factored_scientific_trajectory', 'model_function': H4_FACTORED_MODEL_FUNCTION,
@@ -4059,5 +4073,173 @@ def _h4_factored_scientific_diagnostics(plan, score_ctx, target, prediction, met
     return {'model_function': H4_FACTORED_MODEL_FUNCTION, 'H4_forecast_and_path_report': report, 'fixed_FIT_and_SCORE_matched_H4_comparison': comparative, 'FIT_curves': fit_scores,
         'initial_score_reused': inputs['initial_score'], 'SCORE_target_certificate': score_ctx['h4_score_certificate'],
         'no_model_or_threshold_selected': True, 'economic_edge_proven': False}
+
+
+H4_ISSUE_MIX_VARIANT = 'deterministic_issue_mix'
+H4_ISSUE_MIX_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_DESIGN_001.json',
+    'sha256': '589c4a0a3817bd38d364f9e62da08a1aabd176ff7f30e3d8d5e6b7148def164c'}
+
+
+def _h4_issue_mix_schedule(control, *, known_rows, seed, canonical_active_rows_sha256):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need('variant' not in control and control['shuffle'] is False and control['drop_last'] is False
+         and all(type(value) is int and value > 0 for value in (known_rows, seed, control['batch_rows'], control['passes'], control['batches_per_pass']))
+         and 0 < control['tail_rows'] <= control['batch_rows']
+         and known_rows == (control['batches_per_pass'] - 1) * control['batch_rows'] + control['tail_rows']
+         and control['logical_batches'] == control['passes'] * control['batches_per_pass']
+         and control['update_flags'] == [True] * control['logical_batches'], 'H4_ISSUE_MIX_CONTROL_GEOMETRY')
+    private = np.random.Generator(np.random.PCG64(seed)); takes = []; raw_hashes = []; stream_hashes = []
+    for _ in range(control['passes']):
+        raw = private.permutation(known_rows).astype(np.int64); raw_hashes.append(core.state_sha(raw)); parts = []
+        for left in range(0, known_rows, control['batch_rows']):
+            take = np.sort(raw[left:min(left + control['batch_rows'], known_rows)])
+            need(len(take) > 0 and np.all(np.diff(take) > 0), 'H4_ISSUE_MIX_SORTED_PARTITION')
+            takes.append(take.tolist()); parts.append(take)
+        stream = np.concatenate(parts)
+        need(np.array_equal(np.sort(stream), np.arange(known_rows, dtype=np.int64)), 'H4_ISSUE_MIX_PASS_BIJECTION')
+        stream_hashes.append(core.state_sha(stream))
+    need(len(takes) == control['logical_batches'], 'H4_ISSUE_MIX_LOGICAL_BATCH_COUNT')
+    value = {**control, 'variant': H4_ISSUE_MIX_VARIANT, 'shuffle': True, 'generator': 'private_numpy_Generator_PCG64',
+        'seed': seed, 'known_rows': known_rows, 'canonical_active_rows_sha256': canonical_active_rows_sha256,
+        'position_takes': takes, 'position_take_sha256_by_logical_batch': [core.state_sha(np.asarray(take, np.int64)) for take in takes],
+        'raw_permutation_sha256_by_pass': raw_hashes, 'sorted_partition_stream_sha256_by_pass': stream_hashes}
+    return {**value, 'schedule_sha256': core.state_sha(value)}
+
+
+def _h4_issue_mix_validate_schedule(schedule, control):
+    need(type(schedule.get('position_takes')) is list
+         and all(type(take) is list and all(type(index) is int for index in take) for take in schedule['position_takes']),
+         'H4_ISSUE_MIX_TYPED_POSITIONS')
+    need(schedule == _h4_issue_mix_schedule(control, known_rows=schedule['known_rows'], seed=schedule['seed'],
+        canonical_active_rows_sha256=schedule['canonical_active_rows_sha256']), 'H4_ISSUE_MIX_EXACT_SCHEDULE')
+    return schedule
+
+
+def _h4_factored_issue_mix_plan(plan, design_ref):
+    need(design_ref == H4_ISSUE_MIX_DESIGN, 'H4_ISSUE_MIX_PINNED_DESIGN')
+    policy = json.loads(base.POLICY.read_text()); adopted = base.read(design_ref)
+    node = policy['current_work'][WORK_KEY]['next_H4_factored_issue_mix_candidate']
+    need(node['design'] == design_ref and adopted['schema_version'] == 'gx1_H4_factored_issue_mix_design_v1'
+         and adopted['status'] == 'ADOPTED_SOURCE_QUALIFICATION_ONLY_NO_PLAN_ADMISSION'
+         and adopted['fixed']['model_function'] == plan['model_function'] == H4_FACTORED_MODEL_FUNCTION
+         and adopted['fixed']['recipe'] == plan['recipe'] and adopted['fixed']['architecture'] == plan['architecture']
+         and adopted['retained_original_scientific_design'] == plan['inputs']['scientific_design']
+         and adopted['execution'] == plan['execution']
+         and (adopted['batch_layout']['known_rows'], adopted['batch_layout']['full_FIT_rows'], adopted['batch_layout']['unknown_FIT_rows'],
+              adopted['batch_layout']['passes'], adopted['batch_layout']['batches_per_pass'], adopted['batch_layout']['train_batch_rows'],
+              adopted['batch_layout']['tail_rows'], adopted['batch_layout']['optimizer_updates'], adopted['batch_layout']['seed'])
+             == (60215, 70579, 10364, 2, 628, 96, 23, 1256, 20260911), 'H4_ISSUE_MIX_ONLY_LAYOUT_CHANGE')
+    control = base.read(adopted['control_plan']); gate = policy[control['stage']]
+    refs = {key: gate[key] for key in ('plan', 'claim', 'result', 'terminal')}
+    refs.update({label + '_' + key: gate[label + '_backup'][key] for label in ('SOURCE', 'FINAL') for key in ('receipt', 'manifest')})
+    need(refs['plan'] == adopted['control_plan'] and refs['result'] == adopted['control_result']
+         and refs['terminal'] == adopted['control_terminal'], 'H4_ISSUE_MIX_PRIMARY_CONTROL_REFS')
+    inputs = {'issue_mix_control_' + key: value for key, value in refs.items()}
+    documents = {key: base.read(value) for key, value in inputs.items()}
+    parents = {'issue_mix_control': {key: 'issue_mix_control_' + key for key in ancestry.PARENT_KEYS}}
+    parent_metadata_witness(inputs, parents, documents, policy)
+    result = documents['issue_mix_control_result']
+    identity_keys = ('procedure', 'normalization', 'input_binding', 'fold_manifest', 'feature_archive', 'state_fit_arrays',
+        *H4_QUALIFICATION_DATA_REFS, 'factorization_design')
+    need(control['model_function'] == result['model_function'] == H4_FACTORED_MODEL_FUNCTION
+         and 'variant' not in control['schedule'] and control['schedule']['shuffle'] is False
+         and control['recipe'] == plan['recipe'] and control['architecture'] == plan['architecture']
+         and control['factory'] == plan['factory'] and control['metadata']['model_contract'] == plan['metadata']['model_contract']
+         and all(control['inputs'][key] == plan['inputs'][key] for key in identity_keys)
+         and control['limits'] == plan['limits'] and result['counts'] == control['limits']
+         and result['qualification_weights_loaded'] is False
+         and all(result[key] is True for key in ('source_unchanged', 'policy_unchanged', 'all_input_bookends')),
+         'H4_ISSUE_MIX_UNCHANGED_FUNCTION_AND_COHORT')
+    members = {(v['path'], v['sha256']) for v in documents['issue_mix_control_FINAL_manifest']['files']}
+    for name in ('FIT_PASS001', 'FIT_PASS002', 'SCORE_PREDICTIONS'):
+        binding = base.ref(Path(control['output_root']) / (name + '_SCORE.json'))
+        need((binding['path'], binding['sha256']) in members, 'H4_ISSUE_MIX_PRIMARY_PROPER_MEMBER')
+        saved = base.read(binding)
+        need(saved['prediction']['model_function'] == H4_FACTORED_MODEL_FUNCTION
+             and saved['prediction']['model_contract_sha256'] == plan['metadata']['model_contract']['contract_sha256']
+             and saved['state_RNG_modes_buffers_preserved'] is True and saved['full_state_before'] == saved['full_state_after'],
+             'H4_ISSUE_MIX_PRIMARY_PROPER_IDENTITY')
+        if name.startswith('FIT_'): need(saved == result['FIT_scores'][name], 'H4_ISSUE_MIX_PRIMARY_FIT_SCORE')
+        else: need(binding == result['SCORE_score'], 'H4_ISSUE_MIX_PRIMARY_SCORE')
+        inputs['issue_mix_control_' + name + '_score'] = binding
+    inputs['issue_mix_control_diagnostics'] = result['diagnostics']
+    need((result['diagnostics']['path'], result['diagnostics']['sha256']) in members, 'H4_ISSUE_MIX_PRIMARY_DIAGNOSTIC_MEMBER')
+    plan['inputs'].update(inputs, issue_mix_design=design_ref)
+    plan['schedule'] = _h4_issue_mix_schedule(plan['schedule'], known_rows=60215, seed=plan['recipe']['seed'],
+        canonical_active_rows_sha256=plan['metadata']['model_contract']['active_FIT_rows_sha256'])
+    plan['metadata']['issue_mix_design'] = design_ref
+    return plan
+
+
+def _h4_issue_mix_batch(schedule, active, target, cursor):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(type(cursor) is int and 1 <= cursor <= schedule['logical_batches'], 'H4_ISSUE_MIX_CURSOR')
+    positions = np.asarray(schedule['position_takes'][cursor - 1], np.int64)
+    need(positions.ndim == 1 and len(positions) > 0 and np.all(np.diff(positions) > 0)
+         and int(positions[0]) >= 0 and int(positions[-1]) < len(active)
+         and core.state_sha(positions) == schedule['position_take_sha256_by_logical_batch'][cursor - 1],
+         'H4_ISSUE_MIX_RUNTIME_POSITIONS')
+    take = active[positions]
+    need(np.all(target['preference_mask'][take]) and np.all(target['preference_available_ns'][take] >= target['issue_ns'][take]),
+         'H4_ISSUE_MIX_GENUINE_KNOWN_ROWS')
+    return (cursor - 1) % schedule['batches_per_pass'], take
+
+
+def _h4_issue_mix_trajectory(plan, names, active, target, recipe):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    before_rng = core.state_sha(core.training_rng())
+    control = base.read(plan['inputs']['issue_mix_control_plan'])
+    schedule = _h4_issue_mix_validate_schedule(plan['schedule'], control['schedule'])
+    need(schedule['seed'] == recipe['seed'] and active.dtype == np.int64 and np.array_equal(active, np.flatnonzero(target['preference_mask']).astype(np.int64))
+         and len(active) == schedule['known_rows'] and base.digest(active) == schedule['canonical_active_rows_sha256']
+         and base.digest(target['issue_ns']) == plan['metadata']['FIT_issue_ns_sha256']
+         and base.digest(target['source_rows']) == plan['metadata']['FIT_source_rows_sha256']
+         and base.digest(target['preference_mask']) == plan['metadata']['common_known_mask_sha256'],
+         'H4_ISSUE_MIX_CANONICAL_ACTIVE_JOIN')
+    value = _h4_factored_scientific_trajectory(plan, names, active, target, recipe)
+    value.update(schema_version=SCHEMA + '_h4_factored_issue_mix_trajectory', issue_mix_design=plan['inputs']['issue_mix_design'],
+        primary_layout_control=plan['inputs']['issue_mix_control_plan'])
+    value['canonical_reference_batch_bindings'] = value.pop('canonical_batch_bindings'); bindings = []
+    for cursor in range(1, schedule['logical_batches'] + 1):
+        index, take = _h4_issue_mix_batch(schedule, active, target, cursor)
+        need(np.all(target['preference_available_ns'][take] < plan['metadata']['fit_cutoff_ns']), 'H4_ISSUE_MIX_TARGET_MATURITY')
+        bindings.append({'logical_index': cursor - 1, 'pass_index': (cursor - 1) // schedule['batches_per_pass'] + 1,
+            'mixed_batch_in_pass': index, 'sampler_layout': H4_ISSUE_MIX_VARIANT, 'rows': len(take),
+            'position_take_sha256': schedule['position_take_sha256_by_logical_batch'][cursor - 1],
+            'canonical_active_indices_sha256': core.state_sha(take),
+            'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take])})
+    value['mixed_batch_bindings'] = bindings
+    need(core.state_sha(core.training_rng()) == before_rng, 'H4_ISSUE_MIX_GLOBAL_RNG_UNCHANGED')
+    return value
+
+
+def _h4_issue_mix_primary_comparison(plan, diagnostic):
+    saved = base.read(plan['inputs']['issue_mix_control_diagnostics'])['fixed_FIT_and_SCORE_matched_H4_comparison']
+    current = diagnostic['fixed_FIT_and_SCORE_matched_H4_comparison']
+    def cell(own, control):
+        keys = ('full_rows', 'known_rows', 'UNKNOWN_rows', 'paired_known_valid_rows', 'paired_known_valid_mask_sha256')
+        need(all(own[key] == control[key] for key in keys), 'H4_ISSUE_MIX_PRIMARY_PAIRED_COHORT')
+        new, old = own['own_full_support'], control['own_full_support']
+        need(all(new[key] == old[key] for key in ('known_valid_rows', 'prediction_valid_rows', 'true_class_counts', 'own_FIT_prior', 'encoded_INITIAL'))
+             and new['conditional_UP_DOWN']['selected_mask_sha256'] == old['conditional_UP_DOWN']['selected_mask_sha256'],
+             'H4_ISSUE_MIX_PRIMARY_PRIOR_AND_CONDITIONAL_COHORT')
+        joint, old_joint = new['model'], old['model']; side, old_side = new['conditional_UP_DOWN']['model'], old['conditional_UP_DOWN']['model']
+        return {**{key: own[key] for key in keys}, 'joint': {'issue_mix': joint, 'chronological_control': old_joint,
+            'issue_mix_minus_control': {key: joint[key] - old_joint[key] if joint[key] is not None else None for key in ('NLL', 'multiclass_Brier')}},
+            'conditional_UP_DOWN': {'issue_mix': side, 'chronological_control': old_side,
+                'issue_mix_minus_control': {key: side[key] - old_side[key] if side[key] is not None else None for key in ('NLL', 'two_class_Brier')}}}
+    populations = {}
+    for population in ('FIT_PASS001', 'FIT_PASS002', 'SCORE'):
+        own, control = current['populations'][population], saved['populations'][population]
+        name = 'SCORE_PREDICTIONS' if population == 'SCORE' else population
+        need(control['own_full_support'] == base.read(plan['inputs']['issue_mix_control_' + name + '_score'])['metrics']
+             and set(own['per_UTC_month']) == set(control['per_UTC_month']), 'H4_ISSUE_MIX_PRIMARY_EXACT_SAVED_PROPER')
+        populations[population] = {**cell(own, control), 'per_UTC_month': {
+            month: cell(own['per_UTC_month'][month], control['per_UTC_month'][month]) for month in own['per_UTC_month']}}
+    return {'primary_control_plan': plan['inputs']['issue_mix_control_plan'], 'primary_control_result': plan['inputs']['issue_mix_control_result'],
+        'populations': populations, 'all_fixed_passes_and_UTC_months_reported': True,
+        'scope': 'Same factored function and full cohorts; only training batch layout differs. Original H4 and frozen research references remain additional controls.',
+        'model_or_threshold_selected': False, 'economic_edge_proven': False}
+
 if __name__ == '__main__':
     _dispatch_scientific_main()

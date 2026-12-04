@@ -1022,3 +1022,53 @@ def test_native_future_state_guard_bridge_rejects_renames_redefinitions_and_guar
     monkeypatch.setattr(capped_execution.Path,'read_bytes',lambda path:changed if path==target else real(path))
     with pytest.raises(RuntimeError,match='GX1_NATIVE_FUTURE_GUARD_BRIDGE_'):
         capped_execution.native_future_state_guard_source_bridge(owners,producer_commit=commit)
+
+
+def _issue_mix_guard_plan():
+    return {'model_function':'native_h4_factored_preference',
+        'inputs':{'issue_mix_design':{
+            'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_DESIGN_001.json',
+            'sha256':'589c4a0a3817bd38d364f9e62da08a1aabd176ff7f30e3d8d5e6b7148def164c'}},
+        'schedule':{'variant':'deterministic_issue_mix','shuffle':True,
+            'generator':'private_numpy_Generator_PCG64','seed':20260911,'known_rows':60215}}
+
+
+def test_issue_mix_guard_opt_in_preserves_plan_and_existing_resource_profile():
+    import copy
+    plan = _issue_mix_guard_plan(); before = copy.deepcopy(plan)
+    assert capped_execution._full_direction_cuda_scientific_issue_mix_scope(plan) is None
+    assert plan == before
+    assert capped_execution.full_direction_cuda_scientific_execution(plan['model_function']) == \
+        capped_execution.full_direction_cuda_scientific_execution('native_h4_conservative_preference')
+
+
+@pytest.mark.parametrize('function', [None,'native_relative_path_mean',
+    'native_h4_conservative_preference','native_h4_factored_preference'])
+def test_issue_mix_guard_absent_opt_in_keeps_existing_routes(function):
+    plan = {'model_function':function,'inputs':{},'schedule':{'shuffle':False}}
+    assert capped_execution._full_direction_cuda_scientific_issue_mix_scope(plan) is None
+
+
+@pytest.mark.parametrize('change', ['missing_design','wrong_design_path','wrong_design_sha',
+    'missing_variant','null_variant','unknown_variant','old_model','relative_model','legacy_model',
+    'shuffle_false','generator','seed','bool_seed','float_seed','known_rows','float_known_rows'])
+def test_issue_mix_guard_rejects_unbound_or_changed_layout(change):
+    plan = _issue_mix_guard_plan(); schedule = plan['schedule']
+    if change == 'missing_design': plan['inputs'].pop('issue_mix_design')
+    elif change == 'wrong_design_path': plan['inputs']['issue_mix_design']['path'] += '.other'
+    elif change == 'wrong_design_sha': plan['inputs']['issue_mix_design']['sha256'] = '0'*64
+    elif change == 'missing_variant': schedule.pop('variant')
+    elif change == 'null_variant': schedule['variant'] = None
+    elif change == 'unknown_variant': schedule['variant'] = 'another_issue_mix'
+    elif change == 'old_model': plan['model_function'] = 'native_h4_conservative_preference'
+    elif change == 'relative_model': plan['model_function'] = 'native_relative_path_mean'
+    elif change == 'legacy_model': plan.pop('model_function')
+    elif change == 'shuffle_false': schedule['shuffle'] = False
+    elif change == 'generator': schedule['generator'] = 'global_numpy_random'
+    elif change == 'seed': schedule['seed'] += 1
+    elif change == 'bool_seed': schedule['seed'] = True
+    elif change == 'float_seed': schedule['seed'] = float(schedule['seed'])
+    elif change == 'known_rows': schedule['known_rows'] -= 1
+    else: schedule['known_rows'] = float(schedule['known_rows'])
+    with pytest.raises(RuntimeError, match='FULL_DIRECTION_ISSUE_MIX_'):
+        capped_execution._full_direction_cuda_scientific_issue_mix_scope(plan)

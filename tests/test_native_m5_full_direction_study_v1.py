@@ -2980,8 +2980,18 @@ def test_h4_factored_scientific_builder_binds_fixed_design_counts_without_payloa
     assert not {'original_H4_UNAUTHORIZED_WEIGHTS','original_H4_UNSELECTED_ARCHIVE'} & set(p['payload_keys'])
     assert {'original_H4_FIT_PASS001','original_H4_FIT_PASS002','original_H4_SCORE'} <= set(p['payload_keys'])
 
+    calls = []
+    monkeypatch.setattr(x, '_h4_factored_issue_mix_plan', lambda value, design: calls.append((value, design)) or value)
+    plain = x.build_h4_factored_scientific_plan(name=p['name'], source_owners={}, runtime={'source_commit': 'commit'},
+        acceptance=ref('/acceptance.json'), design=ref('/design.json'))
+    assert plain == p and not calls
+    x.build_h4_factored_scientific_plan(name=p['name'], source_owners={}, runtime={'source_commit': 'commit'},
+        acceptance=ref('/acceptance.json'), design=ref('/design.json'), issue_mix_design=x.H4_ISSUE_MIX_DESIGN)
+    assert len(calls) == 1 and calls[0][0] == p and calls[0][1] == x.H4_ISSUE_MIX_DESIGN
 
-def test_h4_factored_scientific_fixed_lifecycle_without_extra_model_work_and_score_after_final(monkeypatch,tmp_path):
+
+@pytest.mark.parametrize('issue_mix', [False, True])
+def test_h4_factored_scientific_fixed_lifecycle_without_extra_model_work_and_score_after_final(monkeypatch,tmp_path,issue_mix):
     from contextlib import contextmanager
     from gx1.audit import native_ta_feature_evidence_v1 as evidence
     from gx1.audit import native_future_state_training_v1 as train
@@ -3005,14 +3015,15 @@ def test_h4_factored_scientific_fixed_lifecycle_without_extra_model_work_and_sco
     seen=[]
     def step(model,optimizer,ctx,target,take,recipe,logical,canonical):
         seen.append((logical,canonical,len(take)))
-        return {'canonical_active_batch':canonical,'rows':len(take),'issue_ns_sha256':x.base.digest(target['issue_ns'][take]),
+        return {'logical_index':logical,'canonical_active_batch':canonical,'rows':len(take),'issue_ns_sha256':x.base.digest(target['issue_ns'][take]),
             'source_rows_sha256':x.base.digest(target['source_rows'][take]),'synthetic_no_NN':True}
     monkeypatch.setattr(x,'_h4_factored_qualification_step',step);monkeypatch.setattr(evidence,'compile_technical_evidence_layout',lambda **kw:{'contract_sha256':'d'*64})
     @contextmanager
     def contact(*a):yield {'synthetic':True}
     monkeypatch.setattr(x,'scientific_contact',contact);monkeypatch.setattr(train,'release_phase_allocator_cache',lambda *a,**kw:{'label':kw['label']})
-    checkpoints=[]
+    checkpoints=[]; final_steps=[]
     def checkpoint(root,name,model,optimizer,trajectory,binding,cursor,steps,scores,runtime):
+        if cursor == 1256: final_steps.extend(copy.deepcopy(steps))
         checkpoints.append(cursor);receipt=x.base.publish_json(root,name+'_RECEIPT.json',{'cursor':cursor,'scores':scores})
         return {'checkpoint':ref(root/(name+'.pt')),'receipt':receipt}
     monkeypatch.setattr(x,'scientific_checkpoint',checkpoint)
@@ -3043,10 +3054,32 @@ def test_h4_factored_scientific_fixed_lifecycle_without_extra_model_work_and_sco
     plan={**initial,'factory':factory,'recipe':recipe,'contact_at_update':2,'limits':limits,'schedule':{'batch_rows':96,'batches_per_pass':628,
         'tail_rows':23,'logical_batches':1256,'update_flags':[True]*1256,'FIT_evaluation_after_updates':[628,1256],
         'checkpoint_after_updates':list(x.H4_SCI_CHECKPOINTS)}}
+    if issue_mix:
+        control = {**plan['schedule'], 'passes': 2, 'shuffle': False, 'drop_last': False}
+        active = np.flatnonzero(ft['preference_mask']).astype(np.int64)
+        plan['schedule'] = x._h4_issue_mix_schedule(control, known_rows=len(active), seed=20260911,
+            canonical_active_rows_sha256=x.base.digest(active))
+        plan['inputs'].update(issue_mix_control_plan=ref('/mix_control.json'), issue_mix_design=x.H4_ISSUE_MIX_DESIGN)
+        plan['metadata'].update(FIT_issue_ns_sha256=x.base.digest(ft['issue_ns']), FIT_source_rows_sha256=x.base.digest(ft['source_rows']),
+            common_known_mask_sha256=x.base.digest(ft['preference_mask']), fit_cutoff_ns=10**18)
+        recipe = {**recipe, 'seed': 20260911}; plan['recipe'] = recipe
+        plan['inputs']['procedure'] = x.base.publish_json(tmp_path, 'mix_procedure.json', {'recipe': recipe})
+        old_read = x.base.read
+        monkeypatch.setattr(x.base, 'read', lambda value: {'schedule': control} if value == plan['inputs']['issue_mix_control_plan'] else old_read(value))
+        comparisons = []
+        monkeypatch.setattr(x, '_h4_issue_mix_primary_comparison', lambda p, d: comparisons.append((p, d)) or {'joined': True})
     result=x.scientific(plan,ref('/SCI_plan.json'),tmp_path)
     assert result['counts']==limits and result['initial_score_reused']==initial['inputs']['initial_score']
     assert len(seen)==1256 and seen[627]==(627,627,23) and seen[-1]==(1255,627,23)
-    assert sum(v[2]for v in seen)==120430 and result['trajectory']['canonical_batch_bindings'][627]['rows']==23
+    assert sum(v[2]for v in seen)==120430 and len(final_steps) == 1256
+    if issue_mix:
+        assert len(result['trajectory']['mixed_batch_bindings']) == 1256
+        assert result['trajectory']['mixed_batch_bindings'][627]['rows'] == 23 and len(comparisons) == 1
+        assert all('canonical_active_batch' not in step and step['sampler_layout'] == x.H4_ISSUE_MIX_VARIANT for step in final_steps)
+        assert 'canonical_batch_bindings' not in result['trajectory']
+    else:
+        assert result['trajectory']['canonical_batch_bindings'][627]['rows']==23
+        assert all('canonical_active_batch' in step and 'mixed_batch_in_pass' not in step for step in final_steps)
     assert result['FIT_scores']['FIT_PASS001']['known_rows']==60215 and result['FIT_scores']['FIT_PASS002']['known_rows']==60215
     assert (tmp_path/'SCORE_H4_PREFERENCE_CERTIFICATE.json').is_file() and not result['qualification_weights_loaded']
     assert not {'relative_fit_statistics','fit_prior','FIT_active_rows'}&set(result['trajectory'])
@@ -3186,3 +3219,161 @@ def test_h4_factored_scientific_guard_and_inspect_use_only_own_outputs(monkeypat
     sentinel=object();calls=[];monkeypatch.setattr(x,'inspect_relative_scientific',lambda *a,**kw:calls.append(kw)or sentinel)
     assert x.inspect_scientific(Path('/plan.json'),'a'*64,admitted=False)is sentinel
     assert calls==[{'admitted':False,'model_function':x.H4_FACTORED_MODEL_FUNCTION}]
+
+
+
+def h4_issue_mix_fixture(monkeypatch):
+    import random
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    control = {'passes': 2, 'batch_rows': 3, 'batches_per_pass': 3, 'logical_batches': 6,
+        'update_flags': [True] * 6, 'shuffle': False, 'drop_last': False, 'tail_rows': 1,
+        'FIT_evaluation_after_updates': [3, 6], 'FIT_evaluation_rows': 10, 'readout_batch_rows': 3,
+        'SCORE_evaluation_after_updates': [6], 'checkpoint_after_updates': [3, 6]}
+    active = np.asarray([0, 2, 3, 5, 6, 8, 9], np.int64); known = np.zeros(10, bool); known[active] = True
+    issue = np.arange(10, dtype=np.int64); source = issue + 100
+    target = {'issue_ns': issue, 'source_rows': source, 'preference_mask': known,
+        'preference_available_ns': np.where(known, issue + 4, -1)}
+    schedule = x._h4_issue_mix_schedule(control, known_rows=7, seed=20260911, canonical_active_rows_sha256=x.base.digest(active))
+    inputs = {key: ref('/mix/' + key + '.json') for key in ('normalization', *x.H4_QUALIFICATION_DATA_REFS,
+        'scientific_design', 'factorization_design', 'factory_reference', 'issue_mix_control_plan', 'issue_mix_design')}
+    plan = {'schedule': schedule, 'inputs': inputs, 'metadata': {'model_contract': {'unchanged': True}, 'fit_cutoff_ns': 100,
+        'FIT_issue_ns_sha256': x.base.digest(issue), 'FIT_source_rows_sha256': x.base.digest(source),
+        'common_known_mask_sha256': x.base.digest(known), 'runtime': {'library_versions': {}, 'gpu': {}}}}
+    monkeypatch.setattr(x.base, 'read', lambda value: {'schedule': control} if value == inputs['issue_mix_control_plan'] else {})
+    monkeypatch.setattr(core, 'training_rng', lambda: {'python': random.getstate(), 'numpy': np.random.get_state(), 'torch': torch.get_rng_state()})
+    return control, schedule, active, target, plan
+
+
+def test_h4_issue_mix_private_rng_sorted_bijections_and_independent_passes(monkeypatch):
+    import random
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    control, schedule, active, target, plan = h4_issue_mix_fixture(monkeypatch)
+    before = core.state_sha({'python': random.getstate(), 'numpy': np.random.get_state(), 'torch': torch.get_rng_state()})
+    again = x._h4_issue_mix_schedule(control, known_rows=7, seed=20260911, canonical_active_rows_sha256=x.base.digest(active))
+    assert schedule == again
+    reference = np.random.Generator(np.random.PCG64(20260911)); expected = []
+    for _ in range(2):
+        raw = reference.permutation(7)
+        expected.extend(np.sort(raw[left:left + 3]).tolist() for left in range(0, 7, 3))
+    assert schedule['position_takes'] == expected
+    assert [len(take) for take in expected] == [3, 3, 1] * 2
+    for offset in (0, 3): assert sorted(sum(expected[offset:offset + 3], [])) == list(range(7))
+    assert expected[:3] != expected[3:] and schedule['raw_permutation_sha256_by_pass'][0] != schedule['raw_permutation_sha256_by_pass'][1]
+    assert before == core.state_sha({'python': random.getstate(), 'numpy': np.random.get_state(), 'torch': torch.get_rng_state()})
+    assert x._h4_issue_mix_validate_schedule(schedule, control) is schedule
+
+
+def test_h4_issue_mix_full_geometry_keeps_every_known_issue_and_exact_tail(monkeypatch):
+    control, *_ = h4_issue_mix_fixture(monkeypatch)
+    control.update(batch_rows=96, batches_per_pass=628, logical_batches=1256, tail_rows=23, update_flags=[True] * 1256)
+    schedule = x._h4_issue_mix_schedule(control, known_rows=60215, seed=20260911, canonical_active_rows_sha256='k' * 64)
+    assert len(schedule['position_takes']) == 1256 and len(schedule['position_take_sha256_by_logical_batch']) == 1256
+    assert [len(schedule['position_takes'][i]) for i in (0, 627, 628, 1255)] == [96, 23, 96, 23]
+    for left in (0, 628):
+        assert np.array_equal(np.sort(np.concatenate(schedule['position_takes'][left:left + 628])), np.arange(60215))
+    assert schedule['shuffle'] is True and schedule['variant'] == x.H4_ISSUE_MIX_VARIANT
+
+
+@pytest.mark.parametrize('mutation', ['duplicate', 'order', 'missing', 'boolean', 'take_hash', 'stream_hash', 'schedule_hash', 'variant'])
+def test_h4_issue_mix_rejects_unbound_or_nonbijective_positions(monkeypatch, mutation):
+    control, schedule, *_ = h4_issue_mix_fixture(monkeypatch)
+    if mutation == 'duplicate': schedule['position_takes'][0][0] = schedule['position_takes'][0][1]
+    if mutation == 'order': schedule['position_takes'][0].reverse()
+    if mutation == 'missing': schedule['position_takes'].pop()
+    if mutation == 'boolean': schedule['position_takes'][0][0] = True
+    if mutation == 'take_hash': schedule['position_take_sha256_by_logical_batch'][0] = '0' * 64
+    if mutation == 'stream_hash': schedule['sorted_partition_stream_sha256_by_pass'][0] = '0' * 64
+    if mutation == 'schedule_hash': schedule['schedule_sha256'] = '0' * 64
+    if mutation == 'variant': schedule['variant'] = 'unregistered_shuffle'
+    with pytest.raises(ValueError): x._h4_issue_mix_validate_schedule(schedule, control)
+
+
+@pytest.mark.parametrize('mutation', [None, 'active', 'issue_axis', 'source_axis', 'known_mask', 'maturity', 'seed'])
+def test_h4_issue_mix_trajectory_seals_runtime_source_issue_cursor_and_rng(monkeypatch, mutation):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    control, schedule, active, target, plan = h4_issue_mix_fixture(monkeypatch)
+    recipe = {'seed': 20260911}
+    if mutation == 'active': active = active[::-1]
+    if mutation == 'issue_axis': target['issue_ns'][0] += 1
+    if mutation == 'source_axis': target['source_rows'][0] += 1
+    if mutation == 'known_mask': target['preference_mask'][active[0]] = False
+    if mutation == 'maturity': target['preference_available_ns'][active[0]] = 100
+    if mutation == 'seed': recipe['seed'] += 1
+    if mutation:
+        with pytest.raises(ValueError): x._h4_issue_mix_trajectory(plan, [], active, target, recipe)
+        return
+    before = core.state_sha(core.training_rng())
+    trajectory = x._h4_issue_mix_trajectory(plan, [], active, target, recipe)
+    assert before == core.state_sha(core.training_rng()) and trajectory['schedule'] is schedule
+    assert 'canonical_batch_bindings' not in trajectory and len(trajectory['canonical_reference_batch_bindings']) == 3
+    assert len(trajectory['mixed_batch_bindings']) == 6
+    for cursor, binding in enumerate(trajectory['mixed_batch_bindings'], 1):
+        batch, take = x._h4_issue_mix_batch(schedule, active, target, cursor)
+        assert np.array_equal(take, active[np.asarray(schedule['position_takes'][cursor - 1])])
+        assert binding['logical_index'] == cursor - 1 and binding['pass_index'] == (cursor - 1) // 3 + 1
+        assert binding['mixed_batch_in_pass'] == batch and binding['sampler_layout'] == x.H4_ISSUE_MIX_VARIANT
+        assert binding['issue_ns_sha256'] == x.base.digest(target['issue_ns'][take])
+        assert binding['source_rows_sha256'] == x.base.digest(target['source_rows'][take])
+        assert binding['canonical_active_indices_sha256'] == core.state_sha(take)
+    from gx1.audit import native_future_state_training_v1 as train
+    # This is a hash-boundary probe, not a valid model checkpoint or restore.
+    checkpoint = dict.fromkeys(('model_state', 'optimizer_state', 'scheduler_state', 'rng_state', 'training',
+        'optimizer_parameter_names', 'steps', 'scores'))
+    checkpoint.update(trajectory=trajectory, position=train.position(schedule, 1))
+    original = train.checkpoint_proof(checkpoint)
+    changed = copy.deepcopy(checkpoint); changed['trajectory']['mixed_batch_bindings'][0]['source_rows_sha256'] = 'changed'
+    assert train.checkpoint_proof(changed)['trajectory'] != original['trajectory']
+    changed = copy.deepcopy(checkpoint); changed['position'] = train.position(schedule, 2)
+    assert train.checkpoint_proof(changed)['position'] != original['position']
+    assert train.checkpoint_proof(changed)['trajectory'] == original['trajectory']
+
+
+@pytest.mark.parametrize('cursor', [0, 7, True, 1.0])
+def test_h4_issue_mix_cursor_is_exact_logical_update_not_canonical_block(monkeypatch, cursor):
+    _, schedule, active, target, _ = h4_issue_mix_fixture(monkeypatch)
+    with pytest.raises(ValueError, match='H4_ISSUE_MIX_CURSOR'): x._h4_issue_mix_batch(schedule, active, target, cursor)
+
+
+def test_h4_issue_mix_wrong_design_rejected_before_policy_or_payload(monkeypatch):
+    monkeypatch.setattr(x.base, 'read', lambda *a: pytest.fail('wrong design reached metadata'))
+    with pytest.raises(ValueError, match='H4_ISSUE_MIX_PINNED_DESIGN'):
+        x._h4_factored_issue_mix_plan({}, {**x.H4_ISSUE_MIX_DESIGN, 'sha256': '0' * 64})
+
+
+
+@pytest.mark.parametrize('mutation', [None, 'mask', 'conditional', 'proper_json', 'monthly'])
+def test_h4_issue_mix_primary_json_comparison_keeps_cohorts_both_passes_months_and_empty_unknown(monkeypatch, mutation):
+    def metrics(value, empty=False):
+        return {'known_valid_rows': 0 if empty else 3, 'prediction_valid_rows': 0 if empty else 4,
+            'true_class_counts': [0, 0, 0] if empty else [1, 1, 1], 'own_FIT_prior': {'fixed': True}, 'encoded_INITIAL': {'fixed': True},
+            'model': {'NLL': None if empty else value, 'multiclass_Brier': None if empty else value + 1},
+            'conditional_UP_DOWN': {'selected_mask_sha256': 'conditional', 'model': {
+                'NLL': None if empty else value / 2, 'two_class_Brier': None if empty else value / 3, 'UP_AUC': None if empty else .5}}}
+    def cell(value, empty=False):
+        return {'full_rows': 0 if empty else 4, 'known_rows': 0 if empty else 3, 'UNKNOWN_rows': 0 if empty else 1,
+            'paired_known_valid_rows': 0 if empty else 3, 'paired_known_valid_mask_sha256': 'empty' if empty else 'known',
+            'own_full_support': metrics(value, empty)}
+    def population(value):
+        return {**cell(value), 'per_UTC_month': {'first': cell(value), 'empty': cell(value, True)}}
+    baseline = {'populations': {name: population(1.) for name in ('FIT_PASS001', 'FIT_PASS002', 'SCORE')}}
+    current = {'populations': {name: population(.9) for name in ('FIT_PASS001', 'FIT_PASS002', 'SCORE')}}
+    inputs = {key: ref('/mix/' + key + '.json') for key in ('issue_mix_control_diagnostics', 'issue_mix_control_plan', 'issue_mix_control_result',
+        'issue_mix_control_FIT_PASS001_score', 'issue_mix_control_FIT_PASS002_score', 'issue_mix_control_SCORE_PREDICTIONS_score')}
+    lookup = {inputs['issue_mix_control_diagnostics']['path']: {'fixed_FIT_and_SCORE_matched_H4_comparison': baseline}}
+    for population_name, source_name in (('FIT_PASS001', 'FIT_PASS001'), ('FIT_PASS002', 'FIT_PASS002'), ('SCORE', 'SCORE_PREDICTIONS')):
+        lookup[inputs['issue_mix_control_' + source_name + '_score']['path']] = {'metrics': copy.deepcopy(baseline['populations'][population_name]['own_full_support'])}
+    if mutation == 'mask': current['populations']['FIT_PASS001']['paired_known_valid_mask_sha256'] = 'other'
+    if mutation == 'conditional': current['populations']['FIT_PASS001']['own_full_support']['conditional_UP_DOWN']['selected_mask_sha256'] = 'other'
+    if mutation == 'proper_json': lookup[inputs['issue_mix_control_FIT_PASS001_score']['path']]['metrics']['model']['NLL'] = 2.
+    if mutation == 'monthly': current['populations']['FIT_PASS001']['per_UTC_month'].pop('empty')
+    monkeypatch.setattr(x.base, 'read', lambda binding: lookup[binding['path']])
+    if mutation:
+        with pytest.raises(ValueError): x._h4_issue_mix_primary_comparison({'inputs': inputs}, {'fixed_FIT_and_SCORE_matched_H4_comparison': current})
+        return
+    report = x._h4_issue_mix_primary_comparison({'inputs': inputs}, {'fixed_FIT_and_SCORE_matched_H4_comparison': current})
+    assert set(report['populations']) == {'FIT_PASS001', 'FIT_PASS002', 'SCORE'}
+    for value in report['populations'].values():
+        assert value['joint']['issue_mix_minus_control']['NLL'] == pytest.approx(-.1)
+        assert value['conditional_UP_DOWN']['issue_mix_minus_control']['NLL'] == pytest.approx(-.05)
+        assert value['per_UTC_month']['empty']['joint']['issue_mix_minus_control']['NLL'] is None
+    assert report['all_fixed_passes_and_UTC_months_reported'] and not report['model_or_threshold_selected']

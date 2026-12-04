@@ -8235,6 +8235,23 @@ def full_direction_cuda_scientific_source_bridge(expected_before):
         'source_after_sha256':{n:hashlib.sha256(v.encode()).hexdigest() for n,v in current.items()}}
 
 
+def _full_direction_cuda_scientific_issue_mix_scope(plan):
+    """Only the adopted opt-in layout may reuse the unchanged H4 resources."""
+    need = _native_v3_development_require
+    schedule = plan.get('schedule', {}); inputs = plan.get('inputs', {})
+    need(type(schedule) is dict and type(inputs) is dict, 'FULL_DIRECTION_ISSUE_MIX_METADATA')
+    if 'variant' not in schedule and 'issue_mix_design' not in inputs:
+        return
+    design = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_DESIGN_001.json',
+        'sha256':'589c4a0a3817bd38d364f9e62da08a1aabd176ff7f30e3d8d5e6b7148def164c'}
+    need(plan.get('model_function') == 'native_h4_factored_preference'
+        and schedule.get('variant') == 'deterministic_issue_mix'
+        and inputs.get('issue_mix_design') == design, 'FULL_DIRECTION_ISSUE_MIX_SCOPE')
+    need(schedule.get('shuffle') is True and schedule.get('generator') == 'private_numpy_Generator_PCG64'
+        and all(type(schedule.get(k)) is int and schedule[k] == v
+                for k,v in (('seed',20260911),('known_rows',60215))), 'FULL_DIRECTION_ISSUE_MIX_HEADER')
+
+
 def _full_direction_cuda_scientific_environment(path,sha256,model_function=None):
     need = _native_v3_development_require; prefix = _FULL_DIRECTION_CUDA_SCIENTIFIC_PREFIX
     expected = {prefix:'true',prefix+'_PLAN_JSON':path,prefix+'_PLAN_SHA256':sha256,
@@ -8275,6 +8292,7 @@ def require_full_direction_cuda_scientific_execution(*,plan_sha256):
         and bound['preflight'] is preflight,'FULL_DIRECTION_SCIENTIFIC_METADATA')
     p = bound['plan_value']; limits = p['limits']; output = str(_FULL_DIRECTION_CUDA_PROBE_ROOT/name)
     function = p.get('model_function'); execution = full_direction_cuda_scientific_execution(function)
+    _full_direction_cuda_scientific_issue_mix_scope(p)
     relative = function == 'native_relative_path_mean'
     h4 = function in ('native_h4_conservative_preference','native_h4_factored_preference')
     need(p['kind'] == 'cuda_scientific' and p['name'] == name and p['stage'] == name.lower()

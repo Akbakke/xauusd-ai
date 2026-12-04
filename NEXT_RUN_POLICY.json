@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T07:05:12.122339+00:00",
+  "observed_utc": "2026-12-04T07:36:17.078461+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_SAVED_FIT_TRACE_REVIEWED_ISSUE_MIX_DESIGN",
+  "status": "DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Minimum sourcequalification for one existing-H4factored issue-mix comparison, onlylayout changed. Preserve fullFIT/INITIAL/targets/prior/model/recipe/1256updates; no fit until exactnewplan/SOURCE/admission.",
+  "next_action": "Fresh canonical SCI002 plan/runtime, exact trainer20G preflight and physicalSOURCE before one issue-mixadmission. Samefunction/INITIAL/targets/loss/optimizer, no mainfit yet.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_SAVED_FIT_TRACE_REVIEWED_ISSUE_MIX_DESIGN",
-      "observed_utc": "2026-12-04T07:05:12.122339+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-04T07:36:17.078473+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,7 +33973,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Minimum sourcequalification for one existing-H4factored issue-mix comparison, onlylayout changed. Preserve fullFIT/INITIAL/targets/prior/model/recipe/1256updates; no fit until exactnewplan/SOURCE/admission.",
+      "next_action": "Fresh canonical SCI002 plan/runtime, exact trainer20G preflight and physicalSOURCE before one issue-mixadmission. Samefunction/INITIAL/targets/loss/optimizer, no mainfit yet.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -41598,7 +41598,7 @@
         "sha256": "eca956e6e8481f36e5d99de1dfd1f5a04fa71d40f5c99c954a7b3c4260e157f2"
       },
       "next_H4_factored_issue_mix_candidate": {
-        "status": "DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY",
+        "status": "SOURCE_QUALIFIED_NOT_PREPARED",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_DESIGN_001.json",
           "sha256": "589c4a0a3817bd38d364f9e62da08a1aabd176ff7f30e3d8d5e6b7148def164c"
@@ -41612,7 +41612,25 @@
         "TEST_authorized": false,
         "main_fit_admitted": false,
         "candidate_plan_published": false,
-        "target_or_model_change_adopted": false
+        "target_or_model_change_adopted": false,
+        "source_preparation_owners": {
+          "worker_and_tests": "h4_factored_qualification",
+          "execution_guard_and_existing_tests": "h4_factored_model",
+          "policy_launch_integration": "root"
+        },
+        "source_preparation_constraints": "Only existing scheduler/batch-take opt-in and exact guard/test support. No model/loss/input/target/optimizer/function changes, no job admission.",
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_SOURCE_QUALIFICATION_001.json",
+          "sha256": "47be55c18da6afdb085fba77ad8c11194f88593ccc73a55300c4096c48194e20"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_SOURCE_METADATA_001.json",
+          "sha256": "38152f5fa04031f56743429f8bd10a243126e99507f3d3400f9e791e4ca76647"
+        },
+        "mechanics_reuse": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_MODEL_MECHANICS_ACCEPTANCE_001.json",
+          "sha256": "6ee51a657f875066e71277a6e9e31d87908fa8c5675cfc196e71c489319fe77e"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

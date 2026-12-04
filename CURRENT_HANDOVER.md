@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_SAVED_FIT_TRACE_REVIEWED_ISSUE_MIX_DESIGN.
+Status: DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_SOURCE_QUALIFIED.
 Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
@@ -70,7 +70,14 @@ nullinitialisertH4readout ogspecialist_out/cross_tf_out forklarerforsinkelsen.
 MTFfamilieencoder192tensortyper/familieTFgates80 erlivefra logical1. Dette er kontakt,
 ikke prediktivnytte. Ingen faktiskloss-/lr-/paramruting-/familiefrakoblingsfeil påvist.
 
-next_H4_factored_issue_mix_candidate er DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY.
+next_H4_factored_issue_mix_candidate er SOURCE_QUALIFIED_NOT_PREPARED.
+H4_FACTORED_ISSUE_MIX_SOURCE_QUALIFICATION_001.json:104fokusertePASS,230owners,
+canonicalmetadata0arrays/checkpoints/NN/CUDAPASS,guard/workerboundedreviewPASS.
+Kun3gamleworkerdefs/6layouthelpers og1guardcall/17linjersheaderhelper endret;
+12numeriskeleaves/269andreGuarddefs/modell/loss/forward/prepare/restore er uendret.
+GamlefullINITIAL/factory/WARM96+23/COLD gjenbrukt,ikke mislabeledmixed96+96.
+Ny schedule/cursor/bijection/globalRNG/ledger/primærJSONproper er fokusertkontrollert.
+Ingennyplan eller fitadmisjon; rootbyggerferskSCI002etterkildecommit.
 Se H4_FACTORED_ISSUE_MIX_DESIGN_001.json. Bare treningsbatchlayout endres fra gjentatte
 kronologiskekjentblokker tilprivatePCG64 medsamme recipe/initseed20260911.
 To sekvensielleperpasspermutasjoner av60215activeposisjoner,partisjoner96/hale23,
