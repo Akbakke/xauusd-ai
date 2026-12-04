@@ -6,8 +6,10 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_FIT_MARGIN_SOURCE_QUALIFIED.
-Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
+Status: DIRECTION_LOW_ADVERSE_H4_FIT_REVIEW_COMPLETE_FACTORED_DESIGN_ADOPTED.
+Alle seks globale treningsporter false; FIT-diagnosen er COMPLETE/konsumert.
+Ingen aktiv/forberedt plan.
+Ingen modelljobb eller treningsplan.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 Målet er meningsfulle OPP/NED-bevegelser med liten konservativ preMFE-MAE fra
 minutter til timer/dager, som grunnlag for senere handler. Støy er ikke målmuligheter.
@@ -59,22 +61,39 @@ verifiserte arrays/cert/budsjett/input-kilde-policybookends og0nektede payloadfo
 Første CUDA-preflight:kjent signerttelemetri2s-timeout førCLAIM. Helseprobe/én identisk
 recheckPASS; actual bestod maskinvaktene. Ingen tjeneste/kilde/grenseendring for timeout.
 
-## Neste konkrete arbeid
+## FIT-diagnose og neste konkrete arbeid
 
-next_FIT_only_saved_output_diagnosis er SOURCE_QUALIFIED_NO_PLAN_ADMITTED.
-363fokuserte testerPASS(pure279/readout84), AST/diff/stale/canonicalmetadataPASS.
-Eksakt policy-designref og betingetAUCsaturasjonsregresjon kvalifisert; gammel
-treklasseproper/livsløp/vakter/modell uendret. Ingen numeriskFITpayload er lest.
-Se designref: fast3NPZ/13eksisterendeFITarrays, tolagredepass, ingen kjørbar plan/gate.
-Frys månedgrupper/fastekvantiler og retrospektiv betingetUPDOWN før payloadlesing;
-ingen nye signalregler/terskler/kalibrering eller SCOREbruk.
-Forklar begge fulleFITreadouts allUNRESOLVED før ny kandidat: gjenbruk to lagredeFIT-
-predictioner/egenprior/targets/fullakse. Mål klassebetingede logits/probabiliteter/
-argmax-marginer motINITIAL/prior med eksisterende fastekvantiler/kronologiskdekning.
-0SCOREpayload/NN/fit/checkpointload/features/normalisering. Ingen generell input-/
-indikatoraudit uten konkret målt inputfeil. Ingen ny variant valgt påSCORE.
-TidligereH1 SCI003/SCI004 ga ikke lavMAE-edge; se reverse_batch_scientific_comparative_review.
-Ingen flere seed-/rekkefølge-/epokesøk. H4 er én falsifisert kandidat; målet består.
+next_FIT_only_saved_output_diagnosis er REVIEW_COMPLETE; se H4_FIT_margin_review.
+FysiskSOURCE/FINAL4566100B/16medlemmer og139uavhengigeJSON/SHA/algebrakontroller.
+OriginalbeggeFITproper gjenskapt eksakt;3FITNPZ/13arrays,0SCORE/NN/fit/PTload/projeksjon.
+SluttP_UNRES0,435455–0,537842; UPmaks0,294358/DOWNmaks0,304226. Beste retnings-
+logitmargin motUNRES er−0,373061, så alle70579 blirUNRES. Betinget31135UPDOWN:
+AUC0,510538→0,522899, men NLL0,693001→0,694525 motprior0,692831 og Brier
+0,501373 mot0,499684 er verre. Seks måneder bedre/sekssvakere betingetNLL.
+Kjentmaskevektet sluttsannsynlighet UP0,266906/DOWN0,246368/UNRES0,486726 mot
+prior0,252030/0,265034/0,482936. Ikke bland fullvalidinklUNKNOWN med priorpopulasjonen.
+NLL-kjederegel fra lagrede summer: preferanse-eventdel0,691402 motprior0,692565
+bedres, men vektetbetingetretning0,359114 mot0,358238 forverres. Retrospektiv
+FIT-algebra, ikke ny måltilpasning eller kausal diagnose av optimizer/input/underfit.
+Svak prognosespredning alene beviser ingen kapasitetsfeil eller behov for forsterkning.
+
+next_H4_factored_preference_candidate er DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY.
+Se designref: én falsifiserbar hypotese om preferanse-eventlogit e og betingetUP-logit s.
+UP=sigmoid(e)sigmoid(s), DOWN=sigmoid(e)sigmoid(-s), UNRES=sigmoid(-e).
+SammejointNLL:[BCE(e,event)+event*BCE(s,UP)]sum/detSAMMEkjentantallet.
+Ingen side-countnormalisering, ekstraheadvekt, nye targets/priorfits eller ny signalregel.
+KjentUNRES er avveining/likhet, aldriFLAT/støy; direkte sidelogittapsgradient skal være
+eksakt0 der. UNKNOWNbegge0. Deltencoder har fortsatt eventgradient og kan endre sideoutput.
+Lagre toekteF32primitivlogits, stabilF64loss/posterior/skår; sammejoint3klasseargmax.
+Nåværende softmaxloss er alleredeproper; denne endrer parametrisering/optimeringsgeometri,
+ingen årsak eller forbedring er bevist. AllUNRES feiler fortsatt retningsmålet.
+Bevarfullnativebody/alleinputs/targets/egenprior/recipe/seed/order; verifiser at nyhead
+ikke endrer ferskbodyinitialisering/RNG-skjema i det stille. Ingen gamle vekter/RNG lastes.
+Neste:minste kildeutvidelse hos eksisterende eiere, egneproper/algebrakontroller, fersk
+helakseINITIAL+ektegradient/warm/cold før eksaktnyfitplan/preflight/SOURCE/admisjon.
+Alle seks treningsporter false; ingen aktiv/forberedt plan og ingen fit innrømmet.
+TidligereH1/H4negative kandidater bevares; ingen seed-/rekkefølge-/epokesøk eller
+SCOREvalgtterskel/kvote. Heleminutter-til-dager-/MTF-/lavMAE-målet består.
 
 ## Arbeidssted og faste grenser
 
