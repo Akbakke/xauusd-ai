@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T01:08:23.003281+00:00",
+  "observed_utc": "2026-12-04T01:34:13.340909+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_H4_NEGATIVE_REVIEW_COMPLETE_FIT_DIAGNOSIS_NEXT",
+  "status": "DIRECTION_LOW_ADVERSE_H4_FIT_MARGIN_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "One bounded FIT-only saved-logit/prior-margin diagnosis is scoped, not planned/admitted. Reuse two savedFIT predictions and ownqualifiedtargets;0SCOREpayload/NN/fit/PTload/features/normalization. Explain allUNRESOLVED onFIT before one new falsifiablecandidate. No SCI005 relaunch or SCOREselected thresholds/variants.",
+  "next_action": "Commit/push qualified FIT-margin source, then one fresh canonical3FITNPZ13array zeroNN diagnostic plan/preflight/physicalSOURCE/exactadmission. No model fit/SCORE payload or new forecast rule admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_H4_NEGATIVE_REVIEW_COMPLETE_FIT_DIAGNOSIS_NEXT",
-      "observed_utc": "2026-12-04T01:08:23.003281+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_FIT_MARGIN_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-04T01:34:13.340909+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "One bounded FIT-only saved-logit/prior-margin diagnosis is scoped, not planned/admitted. Reuse two savedFIT predictions and ownqualifiedtargets;0SCOREpayload/NN/fit/PTload/features/normalization. Explain allUNRESOLVED onFIT before one new falsifiablecandidate. No SCI005 relaunch or SCOREselected thresholds/variants.",
+      "next_action": "Commit/push qualified FIT-margin source, then one fresh canonical3FITNPZ13array zeroNN diagnostic plan/preflight/physicalSOURCE/exactadmission. No model fit/SCORE payload or new forecast rule admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "H4_REJECTED_FIT_ONLY_DIAGNOSIS_NOT_ADMITTED",
+      "current_stage": "PREPARE_ONE_FIT_MARGIN_READOUT_NO_TRAINING",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34539,8 +34539,8 @@
       },
       "prepared_plan": null,
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SAVED_READOUT_SOURCE_QUALIFICATION_001.json",
-        "sha256": "8b7b5d70f26b0c86d0fddc6ddae1a9e0d55a6d817caf0e2e84505936360318c1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_MARGIN_SOURCE_QUALIFICATION_001.json",
+        "sha256": "8c6e17535f786861deef6310a2719c79a233e65f38e5fdd3adc2c5a2b16dc523"
       },
       "first_output_readout": {
         "plan": {
@@ -40698,7 +40698,7 @@
         "sha256": "c3561c125fa144110c674f52af275f803bf821577b6e4e549f0f821f4e375b4f"
       },
       "next_FIT_only_saved_output_diagnosis": {
-        "status": "SCOPED_NOT_ADMITTED",
+        "status": "SOURCE_QUALIFIED_NO_PLAN_ADMITTED",
         "question": "Why do both fullFIT readouts remain allUNRESOLVED despite nonzero fitted proper/ranking changes? Measure saved class-logit/probability margins versus own frozenprior and trueclasses before another design.",
         "inputs": {
           "FIT_PASS001_prediction": {
@@ -40762,7 +40762,28 @@
         "execution_authorized": false,
         "training_authorized": false,
         "threshold_quota_or_variant_selection_on_SCORE_authorized": false,
-        "TEST_authorized": false
+        "TEST_authorized": false,
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_MARGIN_DIAGNOSTIC_DESIGN_001.json",
+          "sha256": "fc08d3953e759ba9ef2c53b86c404ce5c404ea7885266213eec08d38c47d0a52"
+        },
+        "decode_budget": {
+          "NPZ_archives": 3,
+          "selected_arrays": 13,
+          "FIT_prediction_npz_decodes": 2,
+          "FIT_prediction_arrays_decoded": 8,
+          "FIT_target_npz_decodes": 1,
+          "FIT_target_arrays_decoded": 5,
+          "target_projections": 0
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_MARGIN_SOURCE_QUALIFICATION_001.json",
+          "sha256": "8c6e17535f786861deef6310a2719c79a233e65f38e5fdd3adc2c5a2b16dc523"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_MARGIN_SOURCE_METADATA_001.json",
+          "sha256": "8b953e0b0ffbb852f63f3f96ee927f72e061c15e1450a344493e7b2b922709bd"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

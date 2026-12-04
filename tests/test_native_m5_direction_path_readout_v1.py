@@ -776,3 +776,199 @@ def test_h4_saved_preflight_reuses_inspect_without_claim_or_array_decode(monkeyp
     got = x.inspect(Path(binding['path']), binding['sha256'], admitted=False)
     assert got[0] == plan and got[1] == binding and got[4]['model_payloads_authorized'] is False
     assert len(inventories) == 33  # fixture builder, inspect gate, canonical rebuild
+
+
+
+def h4_fit_margin_fixture(monkeypatch):
+    old, old_documents, policy, inventories = h4_saved_fixture(monkeypatch)
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    keep = {'scientific_plan', 'scientific_claim', 'scientific_terminal', 'scientific_source_qualification',
+        'scientific_SOURCE_receipt', 'scientific_SOURCE_manifest', 'scientific_FINAL_receipt', 'scientific_FINAL_manifest',
+        'admitted_policy', 'final_checkpoint_receipt', *(name + '_score' for name in x.H4_FIT_PASSES)}
+    inputs = {key: old['inputs'][key] for key in keep}; docs = {key: old_documents[key] for key in keep}
+    def put(key, value=None):
+        inputs[key] = ref('/fit/' + key + ('.json' if value is not None else '.npz'))
+        if value is not None: docs[key] = value
+        return inputs[key]
+    def header(shape, dtype): return {'shape': shape, 'dtype': dtype, 'sha256': 'c'*64}
+    axes = {key: header([70579], '<i8') for key in ('issue_ns', 'source_rows')}
+    target_headers = {**axes, 'preference_class': header([70579], '<i8'), 'preference_mask': header([70579], '|b1'),
+        'preference_available_ns': header([70579], '<i8')}
+    cutoff = 1640995200000000000
+    certificate = {**copy.deepcopy(old_documents['h4_fit_certificate']), 'array_headers': target_headers,
+        'class_counts': [15176, 15959, 29080], 'fit_cutoff_ns': cutoff}
+    put('h4_fit_arrays'); put('h4_fit_certificate', certificate)
+    put('task_contract', {'rows': 70579, 'population_role': 'FIT', 'fit_cutoff_ns': cutoff})
+    put('h4_fit_class_prior', {'rows': 70579, 'known_rows': 60215, 'unknown_rows': 10364,
+        'class_counts': [15176, 15959, 29080], 'fit_cutoff_ns': cutoff})
+    original = docs['scientific_plan']; original['metadata']['FIT_rows'] = 70579
+    model = original['metadata']['model_contract']; model['fit_cutoff_ns'] = cutoff
+    put('initial_witness', {'schema_version': 'gx1_native_H4_preference_model_mechanics_acceptance_v1',
+        'status': 'QUALIFIED_FRESH_INITIAL_GRADIENT_COLD_NOT_PREDICTIVE_EDGE', 'model_contract': model,
+        'full_FIT_axis': 70579, 'known_H4_rows': 60215, 'UNKNOWN_rows': 10364})
+    original['inputs']['qualification_acceptance'] = inputs['initial_witness']
+    original['inputs'].update({key: inputs[key] for key in x.H4_FIT_OUTPUTS if key != 'full_axis_proof'})
+    for name in x.H4_FIT_PASSES:
+        saved = docs[name + '_score']; prediction = saved['prediction']; put(name + '_prediction')
+        prediction.update(arrays=inputs[name + '_prediction'], task_contract=inputs['task_contract'], fit_class_prior=inputs['h4_fit_class_prior'])
+        prediction['array_headers'].update(copy.deepcopy(axes))
+    put('fit_data_plan', {'name': x.H4_FIT_DATA_NAME, 'stage': x.H4_FIT_DATA_NAME.lower(), 'kind': 'h4_preference_fit_data',
+        'output_root': str(x.H4_SAVED_ROOT/x.H4_FIT_DATA_NAME), 'source_owners': {'old_data.py': 'b'*64}})
+    put('fit_data_claim', {'plan': inputs['fit_data_plan']})
+    put('full_axis_proof', {'FIT_rows': 70579, 'known_rows': 60215, 'unknown_rows': 10364, 'class_counts': [15176, 15959, 29080],
+        'fit_cutoff_ns': cutoff, 'plan': inputs['fit_data_plan'], 'arrays': inputs['h4_fit_arrays'], 'task_contract': inputs['task_contract'],
+        'target_certificate': inputs['h4_fit_certificate'], 'class_prior': inputs['h4_fit_class_prior']})
+    put('fit_data_result', {'plan': inputs['fit_data_plan'], 'claim': inputs['fit_data_claim'], 'complete': True, 'kind': 'h4_preference_fit_data',
+        **{output: inputs[key] for key, output in x.H4_FIT_OUTPUTS.items()}})
+    put('fit_data_terminal', {'status': 'COMPLETE', 'exit_code': 0, 'plan': inputs['fit_data_plan'],
+        'claim': inputs['fit_data_claim'], 'result': inputs['fit_data_result']})
+    put('fit_data_source_qualification', {'status': 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS',
+        'source_owner_scopes': {worker.SCHEMA: docs['fit_data_plan']['source_owners']}})
+    gate = {'status': 'CLOSED_CONSUMED_COMPLETE', **{key: inputs['fit_data_' + key] for key in ('plan', 'claim', 'result', 'terminal')},
+        'remaining_invocations': 0, 'max_invocations': 1, 'claimed_invocations': 1, 'completed_invocations': 1,
+        **dict.fromkeys(('execution_authorized', 'training_authorized', 'relaunch_authorized', 'TEST_authorized'), False)}
+    policy[x.H4_FIT_DATA_NAME.lower()] = gate
+    for label in ('SOURCE', 'FINAL'):
+        members = [dict(inputs[key]) for key in ('fit_data_plan', 'fit_data_claim', 'fit_data_result', 'fit_data_terminal',
+            'fit_data_source_qualification', *x.H4_FIT_OUTPUTS)]
+        if label == 'FINAL': members += [dict(inputs['fit_data_SOURCE_' + key]) for key in ('receipt', 'manifest')]
+        manifest = put('fit_data_' + label + '_manifest', {'plan': inputs['fit_data_plan'], 'files': members})
+        receipt = put('fit_data_' + label + '_receipt', {'label': label, 'plan': inputs['fit_data_plan'], 'manifest_sha256': manifest['sha256'],
+            'separate_mac_disk': True, 'F_FULLFSYNC': True, 'independent_member_readback': True, 'members_verified': len(members)})
+        gate[label + '_backup'] = {'receipt': receipt, 'manifest': manifest}; gate[label + '_backup_verified'] = True
+    source = docs['scientific_SOURCE_manifest']; source['files'].append(dict(inputs['initial_witness']))
+    docs['scientific_SOURCE_receipt']['members_verified'] = len(source['files'])
+    final = docs['scientific_FINAL_manifest']; final['files'] += [dict(inputs[name + '_prediction']) for name in x.H4_FIT_PASSES]
+    docs['scientific_FINAL_receipt']['members_verified'] = len(final['files'])
+    scoped = {'qualified_FIT_outputs': {output: inputs[key] for key, output in x.H4_FIT_OUTPUTS.items()},
+        'task_contract': inputs['task_contract'], 'fit_class_prior': inputs['h4_fit_class_prior'],
+        **{name + '_prediction': inputs[name + '_prediction'] for name in x.H4_FIT_PASSES}}
+    policy['current_work'] = {x.WORK_KEY: {'next_FIT_only_saved_output_diagnosis': {'inputs': scoped}}}
+    design = {'schema_version': 'gx1_H4_FIT_saved_margin_diagnostic_design_v1', 'status': 'ADOPTED_SOURCE_QUALIFICATION_ONLY_NO_PLAN_ADMISSION',
+        'execution': x.EXECUTION, 'decode_budget': dict(x.H4_FIT_MARGIN_DECODE), 'summary_quantiles': list(x.ACT_QUANTILES),
+        'zero_authorities': dict.fromkeys(('model_fits', 'model_constructions', 'NN_forwards', 'optimizer_updates', 'checkpoint_loads',
+            'normalization_fits', 'target_statistics_fits', 'feature_gathers', 'provider_calls', 'SCORE_payload_decodes', 'TEST_rows'), 0),
+        'execution_authorized': False, 'training_authorized': False, 'candidate_or_threshold_selection_authorized': False,
+        'original_scientific_plan': inputs['scientific_plan'], 'original_scientific_terminal': inputs['scientific_terminal'],
+        'qualified_FIT_data_plan': inputs['fit_data_plan'], 'qualified_FIT_data_result': inputs['fit_data_result'],
+        'own_initial_mechanics_acceptance': inputs['initial_witness'], 'model_contract_sha256': model['contract_sha256'],
+        'inputs': scoped, 'population': {'role': 'FIT', 'rows': 70579, 'known_rows': 60215, 'unknown_rows': 10364,
+            'class_counts': [15176, 15959, 29080], 'class_order': ['UP', 'DOWN', 'UNRESOLVED'], 'passes': list(x.H4_FIT_PASSES)}}
+    for label in ('SOURCE', 'FINAL'):
+        design['original_scientific_' + label] = {key: inputs['scientific_' + label + '_' + key] for key in ('receipt', 'manifest')}
+        design['qualified_FIT_data_' + label] = {key: inputs['fit_data_' + label + '_' + key] for key in ('receipt', 'manifest')}
+    put('design', design)
+    policy['current_work'][x.WORK_KEY]['next_FIT_only_saved_output_diagnosis']['design'] = inputs['design']
+    owners = {**old['source_owners'], 'tests/test_native_ta_feature_evidence_v1.py': 'e'*64}
+    monkeypatch.setattr(x, '_h4_fit_margin_inputs', lambda value: (inputs, docs, policy))
+    inventories.clear()
+    plan = x.build_h4_fit_margin_plan(name='DIRECTION_H4_FIT_MARGIN_20261204_999', source_owners=owners, design=inputs['design'])
+    return plan, docs, policy, inventories
+
+
+def test_h4_fit_margin_builder_declares_only_three_fit_packets(monkeypatch):
+    plan, docs, policy, inventories = h4_fit_margin_fixture(monkeypatch)
+    assert plan['kind'] == x.H4_FIT_MARGIN_KIND and plan['execution'] == x.EXECUTION
+    assert len(inventories) == len(plan['payloads']) == 3 and sum(len(value[1]) for value in inventories) == 13
+    assert plan['decode_budget'] == x.H4_FIT_MARGIN_DECODE and plan['decode_budget']['target_projections'] == 0
+    assert not any('SCORE' in key or Path(value['path']).suffix == '.pt' for key, value in plan['inputs'].items())
+    assert docs['scientific_terminal']['status'] == 'FAILED_CONSUMED' and 'result' not in docs['scientific_terminal']
+    assert policy[x.H4_FIT_DATA_NAME.lower()]['status'] == 'CLOSED_CONSUMED_COMPLETE'
+    assert not any(policy[key] for key in x.base.CLOSED_FLAGS)
+
+
+@pytest.mark.parametrize('mutation', ['scientific_error', 'final_cursor', 'fit_role', 'fit_rows', 'prediction_axis', 'prediction_arrays',
+    'initial_model', 'initial_status', 'data_failed', 'data_source', 'data_terminal', 'data_output', 'scientific_member', 'data_member', 'design_quantiles'])
+def test_h4_fit_margin_authenticates_exact_fit_and_closed_parent_capsules(monkeypatch, mutation):
+    plan, docs, policy, _ = h4_fit_margin_fixture(monkeypatch)
+    if mutation == 'scientific_error': docs['scientific_terminal']['error'] = 'another failure'
+    elif mutation == 'final_cursor': docs['final_checkpoint_receipt']['cursor'] = 1255
+    elif mutation == 'fit_role': docs['FIT_PASS001_score']['prediction']['population_role'] = 'SCORE'
+    elif mutation == 'fit_rows': docs['h4_fit_certificate']['rows'] = 70578
+    elif mutation == 'prediction_axis': docs['FIT_PASS001_score']['prediction']['array_headers']['issue_ns']['sha256'] = 'z'*64
+    elif mutation == 'prediction_arrays': docs['FIT_PASS002_score']['prediction']['arrays'] = ref('/wrong/FIT_PASS002.npz')
+    elif mutation == 'initial_model': docs['initial_witness']['model_contract'] = {'wrong': True}
+    elif mutation == 'initial_status': docs['initial_witness']['status'] = 'NOT_ACCEPTED'
+    elif mutation == 'data_failed': policy[x.H4_FIT_DATA_NAME.lower()]['status'] = 'CLOSED_CONSUMED_FAILED'
+    elif mutation == 'data_source': policy[x.H4_FIT_DATA_NAME.lower()]['SOURCE_backup_verified'] = False
+    elif mutation == 'data_terminal': docs['fit_data_terminal']['result'] = ref('/wrong/result.json')
+    elif mutation == 'data_output': docs['fit_data_result']['FIT_preference_arrays'] = ref('/wrong/targets.npz')
+    elif mutation == 'scientific_member': docs['scientific_FINAL_manifest']['files'].pop()
+    elif mutation == 'data_member':
+        for label in ('SOURCE', 'FINAL'):
+            docs['fit_data_' + label + '_manifest']['files'] = [item for item in docs['fit_data_' + label + '_manifest']['files']
+                if item['path'] != plan['inputs']['h4_fit_arrays']['path']]
+    elif mutation == 'design_quantiles': docs['design']['summary_quantiles'] = [0., 1.]
+    with pytest.raises(ValueError): x.validate_h4_fit_margin_metadata(plan, policy, docs)
+
+
+@pytest.mark.parametrize('mutation', ['bool_count', 'extra_archive', 'extra_payload', 'SCORE_authority', 'projection', 'wrong_execution'])
+def test_h4_fit_margin_exact_inventory_and_zero_budgets(monkeypatch, mutation):
+    plan, _, _, _ = h4_fit_margin_fixture(monkeypatch)
+    if mutation == 'bool_count': plan['decode_budget']['FIT_target_npz_decodes'] = True
+    elif mutation == 'extra_archive': plan['inputs']['extra'] = ref('/wrong/SCORE.npz')
+    elif mutation == 'extra_payload': plan['payloads']['extra'] = {'input_key': 'h4_fit_arrays'}
+    elif mutation == 'SCORE_authority': plan['SCORE_read_allowed'] = True
+    elif mutation == 'projection': plan['decode_budget']['target_projections'] = 1
+    elif mutation == 'wrong_execution': plan['execution'] = {**plan['execution'], 'memory': '16G'}
+    with pytest.raises(ValueError): x.validate_plan(plan)
+
+
+def test_h4_fit_margin_loader_uses_existing_digest_checked_views_exactly_three_times(monkeypatch):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    plan, docs, _, _ = h4_fit_margin_fixture(monkeypatch); calls = []
+    def views(binding, headers, keys):
+        calls.append((binding, headers, tuple(keys))); return {key: np.zeros(1) for key in keys}
+    monkeypatch.setattr(worker, '_h4_scientific_views', views)
+    packets = x.load_packets(plan, docs)
+    assert len(calls) == 3 and packets['decode_counts'] == x.H4_FIT_MARGIN_DECODE
+    assert {value[0]['path'] for value in calls} == {plan['inputs'][key]['path'] for key in plan['payloads']}
+    assert calls[-1][2] == x.H4_FIT_TARGET_KEYS and all(value[2] == x.H4_FIT_PREDICTION_KEYS for value in calls[:-1])
+
+
+@pytest.mark.parametrize('changed_pass', [None, 'FIT_PASS001', 'FIT_PASS002'])
+def test_h4_fit_margin_report_requires_both_original_proper_documents_exact(monkeypatch, changed_pass):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    plan, docs, _, _ = h4_fit_margin_fixture(monkeypatch); calls = []
+    output = {'passes': {name: {'proper': copy.deepcopy(docs[name + '_score']['metrics'])} for name in x.H4_FIT_PASSES}}
+    if changed_pass is not None: output['passes'][changed_pass]['proper']['changed'] = True
+    def review(**kwargs): calls.append(kwargs); return output
+    monkeypatch.setattr(evidence, 'review_h4_preference_fit_margins', review)
+    packets = {'predictions_by_pass': dict.fromkeys(x.H4_FIT_PASSES, {}), 'targets': {}, 'decode_counts': dict(x.H4_FIT_MARGIN_DECODE)}
+    if changed_pass is not None:
+        with pytest.raises(ValueError, match='REUSED_PROPER_EXACT'): x.report(plan, docs, packets)
+    else:
+        result = x.report(plan, docs, packets)
+        assert result['saved_FIT_proper_reproduced_exactly'] and result['counts'] == x.H4_FIT_MARGIN_DECODE
+        assert result['SCORE_payload_decodes'] == result['target_projections'] == 0
+    assert len(calls) == 1 and calls[0]['max_rows'] == 70579
+    assert set(calls[0]['provenance']) == {'design', 'fit_task_contract', 'fit_target_certificate', 'fit_class_prior', 'fit_arrays',
+        'initial_witness', 'original_scientific_plan', 'FIT_PASS001_prediction', 'FIT_PASS002_prediction'}
+
+
+def test_h4_fit_margin_preflight_only_headers_and_no_claim_or_payload(monkeypatch):
+    plan, docs, policy, inventories = h4_fit_margin_fixture(monkeypatch); binding = ref('/plans/h4_fit.json')
+    lookup = {value['path']: docs[key] for key, value in plan['inputs'].items() if key in docs}
+    lookup.update({binding['path']: plan, str(x.base.POLICY): policy})
+    monkeypatch.setattr(x.base, 'read', lambda value: lookup[value['path']]); monkeypatch.setattr(x.base, 'ref', ref)
+    monkeypatch.setattr(x.base, 'sha', lambda path: 'e'*64)
+    monkeypatch.setattr(x.base, 'git', lambda *args: 'work/gx1-current' if args[0] == 'branch' else ('f'*40 if args[0] == 'rev-parse' else ''))
+    monkeypatch.setattr(x, 'validate_gate', lambda policy, plan, binding, admitted: x.need(admitted is False, 'TEST_PREFLIGHT_ONLY'))
+    monkeypatch.setattr(x, 'payload_guard', lambda plan: {'denied_attempts': 0, 'model_payloads_authorized': False})
+    def forbidden(*args, **kwargs): raise AssertionError('No numerical decode, old SCORE adapter, or publication in FIT preflight')
+    monkeypatch.setattr(x.base, 'publish_json', forbidden); monkeypatch.setattr(x.np, 'load', forbidden)
+    monkeypatch.setattr(x, 'build_h4_saved_plan', forbidden)
+    exists = Path.exists; root = Path(plan['output_root'])
+    monkeypatch.setattr(Path, 'exists', lambda path: False if path == root else exists(path))
+    got = x.inspect(Path(binding['path']), binding['sha256'], admitted=False)
+    assert got[0] == plan and got[1] == binding and got[4]['model_payloads_authorized'] is False
+    assert len(inventories) == 9  # fixture builder, inspect gate, canonical rebuild; three FIT headers each
+
+
+def test_h4_fit_margin_rejects_policy_design_ref_change_with_same_body_and_inputs(monkeypatch):
+    plan, docs, policy, _ = h4_fit_margin_fixture(monkeypatch)
+    scoped = policy['current_work'][x.WORK_KEY]['next_FIT_only_saved_output_diagnosis']
+    scoped['design'] = {**scoped['design'], 'sha256': 'z'*64}
+    assert scoped['inputs'] == docs['design']['inputs']
+    with pytest.raises(ValueError, match='H4_FIT_MARGIN_SCOPED_INPUTS'):
+        x.validate_h4_fit_margin_metadata(plan, policy, docs)

@@ -1949,3 +1949,217 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
             'Full-issue and conditional weighted-ECDF tails remain separate; no averaging of tail quantiles or independence claim',
             'Cached H4 q90 grouping is a distinct outcome-conditioned dependence diagnostic, never causal forecast selection',
             'No control proper-probability comparison, new thresholds, quota, calibration, SCORE selection or realized economics']})
+
+
+
+def review_h4_preference_fit_margins(*, predictions_by_pass, prediction_array_headers_by_pass,
+        targets, target_certificate, fit_task_contract, fit_class_prior, model_contract,
+        summary_quantiles, max_rows, provenance):
+    """Retrospective saved-FIT diagnosis only; no IO, fit, model or forecast change."""
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.audit.native_m5_price_path_readout_v1 import _clock, _ref
+    task, cert, prior, encoded = owner._h4_preference_model_data(fit_task_contract, target_certificate, fit_class_prior)
+    spec = owner._sealed(model_contract, 'H4_FIT_MARGIN_MODEL')
+    names = ('FIT_PASS001', 'FIT_PASS002')
+    required_refs = ('design', 'fit_task_contract', 'fit_target_certificate', 'fit_class_prior',
+        'fit_arrays', 'initial_witness', 'original_scientific_plan', 'FIT_PASS001_prediction', 'FIT_PASS002_prediction')
+    _need(type(provenance) is dict and set(required_refs) <= set(provenance), 'H4_FIT_MARGIN_PROVENANCE')
+    refs = {k: _ref(provenance[k]) for k in required_refs}
+    _need(refs['fit_task_contract'] == prior['task_contract']
+        and spec['schema_version'] == owner.H4_PREFERENCE_MODEL_SCHEMA
+        and spec['model_function'] == owner.H4_PREFERENCE_MODEL_FUNCTION
+        and spec['task_contract_sha256'] == task['contract_sha256']
+        and spec['target_certificate_sha256'] == cert['contract_sha256']
+        and spec['fit_class_prior_sha256'] == prior['contract_sha256']
+        and spec['class_order'] == list(_H4_PREFERENCE_CLASSES)
+        and spec['fit_class_probabilities_float64'] == prior['probabilities']
+        and spec['initial_logits_float32'] == encoded and spec['fit_cutoff_ns'] == task['fit_cutoff_ns']
+        and spec['FIT_rows'] == task['rows'] and spec['FIT_known_rows'] == cert['known_rows']
+        and spec['FIT_unknown_rows'] == cert['unknown_rows'] and spec['FIT_class_counts'] == prior['class_counts']
+        and spec['FIT_issue_ns_sha256'] == task['issue_ns_sha256']
+        and spec['FIT_source_rows_sha256'] == task['source_rows_sha256']
+        and all(spec[k] == cert[k] for k in ('common_known_mask_sha256', 'active_FIT_rows_sha256',
+            'active_FIT_issue_ns_sha256', 'active_FIT_source_rows_sha256'))
+        and all(spec[k] == task[k] for k in ('source_certificate', 'source_arrays', 'source_schema',
+            'design_ref', 'original_target_contract_sha256'))
+        and all(spec[k] is False for k in ('original_state_targets_changed', 'GC_external_macro_M1_inputs',
+            'Entry_Exit_trade_authority', 'training_admitted')), 'H4_FIT_MARGIN_MODEL_BINDING')
+    _need(type(summary_quantiles) in (list, tuple)
+        and all(type(q) in (int, float) for q in summary_quantiles)
+        and list(summary_quantiles) == [0., .5, .9, .95, .99, 1.], 'H4_FIT_MARGIN_FIXED_QUANTILES')
+    _need(set(targets) == set(cert['array_headers']) == set(_H4_PREFERENCE_TARGET_KEYS), 'H4_FIT_MARGIN_TARGET_KEYS')
+    _direction_bound_arrays(targets, cert['array_headers'], _H4_PREFERENCE_TARGET_KEYS)
+    issue, rows = targets['issue_ns'], targets['source_rows']; _clock(issue, max_rows); n = len(issue)
+    labels, known, available = (targets[k] for k in ('preference_class', 'preference_mask', 'preference_available_ns'))
+    _need(n == task['rows'] == cert['rows'] and rows.dtype == np.int64 and rows.shape == (n,)
+        and np.all(rows >= 0) and np.all(np.diff(rows) > 0)
+        and np.all(issue >= task['lower_ns']) and np.all(issue < task['fit_cutoff_ns'])
+        and np.all(issue <= np.iinfo(np.int64).max - task['horizon_ns'])
+        and labels.dtype == available.dtype == np.int64 and known.dtype == np.bool_
+        and labels.shape == known.shape == available.shape == (n,)
+        and np.isin(labels[known], (0, 1, 2)).all() and np.all(labels[~known] == -1)
+        and np.array_equal(available, np.where(known, issue + task['horizon_ns'], -1))
+        and np.all(available[known] < task['fit_cutoff_ns'])
+        and metrics.digest(issue) == task['issue_ns_sha256'] and metrics.digest(rows) == task['source_rows_sha256'],
+        'H4_FIT_MARGIN_FULL_AXIS_UNKNOWN_CLOCK')
+    active = np.flatnonzero(known).astype(np.int64)
+    _need(int(known.sum()) == cert['known_rows'] and n-len(active) == cert['unknown_rows']
+        and np.bincount(labels[known], minlength=3).tolist() == cert['class_counts']
+        and metrics.digest(known) == cert['common_known_mask_sha256']
+        and metrics.digest(active) == cert['active_FIT_rows_sha256']
+        and metrics.digest(issue[known]) == cert['active_FIT_issue_ns_sha256']
+        and metrics.digest(rows[known]) == cert['active_FIT_source_rows_sha256'], 'H4_FIT_MARGIN_KNOWN_SUPPORT')
+    _need(type(predictions_by_pass) is dict and type(prediction_array_headers_by_pass) is dict
+        and set(predictions_by_pass) == set(prediction_array_headers_by_pass) == set(names), 'H4_FIT_MARGIN_TWO_PASSES')
+    pk = ('issue_ns', 'source_rows', 'h4_preference_logits', 'h4_preference_prediction_valid')
+    classes = _H4_PREFERENCE_CLASSES
+    strata = {'all_valid': np.ones(n, bool), **{'true_'+name: known & (labels == j) for j, name in enumerate(classes)},
+        'UNKNOWN': ~known}
+    months = issue.astype('datetime64[ns]').astype('datetime64[M]').astype(str)
+    month_masks = {month: months == month for month in np.unique(months)}
+    reference_logits = {'encoded_INITIAL': np.asarray(encoded, np.float64)[None],
+        'own_FIT_prior': np.log(np.asarray(prior['probabilities'], np.float64))[None]}
+    prior_two_counts = np.asarray(prior['class_counts'][:2], np.float64)
+    prior_two = prior_two_counts / prior_two_counts.sum(dtype=np.float64)
+
+    def logsoftmax(z):
+        shifted = z - z.max(axis=1, keepdims=True)
+        return shifted - np.log(np.exp(shifted).sum(axis=1, keepdims=True))
+
+    def fields(z):
+        lp = logsoftmax(z); probability = np.exp(lp)
+        out = {'raw_logits.'+name: z[:, j] for j, name in enumerate(classes)}
+        out.update({'class_probability.'+name: probability[:, j] for j, name in enumerate(classes)})
+        for left, right in ((0, 2), (1, 2), (0, 1)):
+            pair = classes[left]+'_minus_'+classes[right]
+            out['log_odds.'+pair] = z[:, left]-z[:, right]
+            out['probability_margin.'+pair] = probability[:, left]-probability[:, right]
+        for j, name in enumerate(classes):
+            other = [k for k in range(3) if k != j]
+            out['argmax_logit_margin.'+name] = z[:, j]-z[:, other].max(axis=1)
+        out['max_directional_minus_UNRESOLVED_logit_margin'] = z[:, :2].max(axis=1)-z[:, 2]
+        out['max_directional_minus_UNRESOLVED_probability_margin'] = probability[:, :2].max(axis=1)-probability[:, 2]
+        return out
+
+    references = {name: fields(z) for name, z in reference_logits.items()}
+    def summaries(values, take):
+        return {name: _direction_summary(value[take], summary_quantiles) for name, value in values.items()}
+
+    def conditional(z, valid, population):
+        take = population & valid & known & np.isin(labels, (0, 1)); y = labels[take]; count = len(y)
+        lp = logsoftmax(z[take, :2]) if count else np.empty((0, 2), np.float64)
+        def score(logp, probability, rank):
+            nll = -logp[np.arange(count), y] if count else np.empty(0, np.float64)
+            brier = np.square(probability-np.eye(2)[y]).sum(axis=1) if count else np.empty(0, np.float64)
+            positive = y == 0; pos = int(positive.sum()); neg = count-pos
+            return {'known_count': count, 'NLL_sum': float(nll.sum()) if count else None,
+                'NLL': float(nll.mean()) if count else None,
+                'two_class_Brier_sum': float(brier.sum()) if count else None,
+                'two_class_Brier': float(brier.mean()) if count else None,
+                'UP_AUC': metrics.exact_auc(rank, positive) if pos and neg else None,
+                'UP_count': pos, 'DOWN_count': neg, 'AUC_status': 'KNOWN' if pos and neg else 'UNKNOWN_NO_BOTH_CLASSES'}
+        model = score(lp, np.exp(lp), z[take, 0]-z[take, 1])
+        frozen = score(np.broadcast_to(np.log(prior_two), (count, 2)), np.broadcast_to(prior_two, (count, 2)),
+            np.full(count, np.log(prior_two_counts[0])-np.log(prior_two_counts[1]), np.float64))
+        return {'cohort': 'retrospective_true_UP_or_DOWN_and_forecast_valid_only',
+            'UP_AUC_rank': 'float64_UP_minus_DOWN_log_odds_model_and_constant_original_FIT_count_log_odds_prior',
+            'selected_rows': count, 'selected_mask_sha256': metrics.digest(take),
+            'excluded_true_UNRESOLVED_rows': int((population & known & (labels == 2)).sum()),
+            'excluded_UNKNOWN_rows': int((population & ~known).sum()),
+            'excluded_true_UP_DOWN_unavailable_rows': int((population & ~valid & known & np.isin(labels, (0, 1))).sum()),
+            'model': model, 'own_FIT_prior_renormalized_original_counts': frozen,
+            'frozen_prior_original_counts_UP_DOWN': prior['class_counts'][:2], 'frozen_prior_probabilities_UP_DOWN': prior_two.tolist(),
+            'model_minus_prior': {k: model[k]-frozen[k] if count else None for k in ('NLL', 'two_class_Brier')},
+            'Brier_definition': 'sum_of_two_squared_probability_errors_no_division_by_two',
+            'forecast_rule_changed': False, 'target_statistics_fits': 0, 'later_generalization_proven': False}
+
+    def distribution_report(values, valid, population):
+        return {name: {'full_stratum_rows': int((population & mask).sum()),
+            'valid_rows': int((population & mask & valid).sum()),
+            'unavailable_rows': int((population & mask & ~valid).sum()),
+            'mask_sha256': metrics.digest(population & mask & valid),
+            'values': summaries(values, population & mask & valid),
+            'minus_reference': {ref: summaries({k: v-reference[k][0] for k, v in values.items()
+                if not k.startswith('raw_logits.')}, population & mask & valid) for ref, reference in references.items()}}
+            for name, mask in strata.items()}
+
+    saved = {}; reports = {}
+    initial_logits = np.broadcast_to(np.asarray(encoded, np.float32), (n, 3))
+    for name in names:
+        packet = predictions_by_pass[name]; headers = prediction_array_headers_by_pass[name]
+        _need(set(packet) == set(headers) == set(pk), 'H4_FIT_MARGIN_PREDICTION_KEYS')
+        _direction_bound_arrays(packet, headers, pk)
+        _need(np.array_equal(packet['issue_ns'], issue) and np.array_equal(packet['source_rows'], rows)
+            and packet['issue_ns'].dtype == packet['source_rows'].dtype == np.int64, 'H4_FIT_MARGIN_PREDICTION_AXIS')
+        logits, validity = packet['h4_preference_logits'], packet['h4_preference_prediction_valid']
+        proper = h4_preference_score_sums(logits=logits, prediction_valid=validity,
+            target_class=labels, target_known=known, class_prior=prior)
+        valid = validity[:, 0]; z = logits.astype(np.float64)
+        # Missing forecasts remain missing; only valid rows enter every numerical summary.
+        values = {}
+        for k, value in fields(z[valid]).items():
+            values[k] = np.full(n, np.nan, np.float64); values[k][valid] = value
+        forecast = np.full(n, -2, np.int64)
+        if valid.any():
+            good = logits[valid]; unique = (good == good.max(axis=1, keepdims=True)).sum(axis=1) == 1
+            forecast[valid] = np.where(unique, good.argmax(axis=1), -1)
+        def population_report(population):
+            return {'support': {'full_rows': int(population.sum()), 'known_rows': int((population & known).sum()),
+                    'UNKNOWN_rows': int((population & ~known).sum()), 'valid_rows': int((population & valid).sum()),
+                    'unavailable_rows': int((population & ~valid).sum()), 'exact_tie_rows': int((population & (forecast == -1)).sum())},
+                'distributions_by_stratum': distribution_report(values, valid, population),
+                'conditional_UP_DOWN': conditional(z, valid, population)}
+        report = population_report(np.ones(n, bool)); report['proper'] = proper
+        report['encoded_INITIAL_proper'] = h4_preference_score_sums(logits=initial_logits, prediction_valid=validity,
+            target_class=labels, target_known=known, class_prior=prior)
+        report['per_UTC_month'] = {}
+        for month, population in month_masks.items():
+            monthly = population_report(population)
+            monthly['proper'] = h4_preference_score_sums(logits=logits[population], prediction_valid=validity[population],
+                target_class=labels[population], target_known=known[population], class_prior=prior)
+            report['per_UTC_month'][month] = monthly
+        reports[name] = report; saved[name] = (values, valid, forecast, z)
+    first, second = (saved[name] for name in names); common = first[1] & second[1]
+    changes = {k: second[0][k]-first[0][k] for k in first[0]}
+    paired = {'direction': 'FIT_PASS002_minus_FIT_PASS001_same_rows', 'common_valid_rows': int(common.sum()),
+        'only_PASS001_valid_rows': int((first[1] & ~second[1]).sum()),
+        'only_PASS002_valid_rows': int((second[1] & ~first[1]).sum()),
+        'both_unavailable_rows': int((~first[1] & ~second[1]).sum()),
+        'distributions_by_stratum': {name: {'rows': int((common & take).sum()),
+            'values': summaries(changes, common & take)} for name, take in strata.items()},
+        'per_UTC_month': {month: {'common_valid_rows': int((common & take).sum()),
+            'distributions_by_stratum': {name: {'rows': int((common & take & mask).sum()),
+                'values': summaries(changes, common & take & mask)} for name, mask in strata.items()}}
+            for month, take in month_masks.items()}}
+    take = common & known; y = labels[take]
+    losses = []
+    for saved_pass in (first, second):
+        lp = logsoftmax(saved_pass[3][take]) if len(y) else np.empty((0, 3), np.float64)
+        losses.append((-lp[np.arange(len(y)), y], np.square(np.exp(lp)-np.eye(3)[y]).sum(axis=1)))
+    paired['proper_pointwise_change'] = {'known_common_valid_rows': len(y),
+        'NLL': _direction_summary(losses[1][0]-losses[0][0], summary_quantiles),
+        'multiclass_Brier': _direction_summary(losses[1][1]-losses[0][1], summary_quantiles)}
+    statuses = {'UP': 0, 'DOWN': 1, 'UNRESOLVED': 2, 'exact_tie': -1, 'unavailable': -2}
+    paired['forecast_transition_counts'] = {left: {right: int(((first[2] == a) & (second[2] == b)).sum())
+        for right, b in statuses.items()} for left, a in statuses.items()}
+    return _seal({'schema_version': 'gx1_H4_FIT_saved_margin_diagnostic_v1', 'population_role': 'FIT', 'fold_id': 'F1',
+        'full_rows': n, 'known_rows': cert['known_rows'], 'UNKNOWN_rows': cert['unknown_rows'],
+        'class_order': list(classes), 'true_class_counts': cert['class_counts'], 'summary_quantiles': list(summary_quantiles),
+        'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+        'model_contract_sha256': spec['contract_sha256'], 'task_contract_sha256': task['contract_sha256'],
+        'target_certificate_sha256': cert['contract_sha256'], 'fit_class_prior_sha256': prior['contract_sha256'],
+        'reference_values': {ref: {k: float(v[0]) for k, v in reference.items()} for ref, reference in references.items()},
+        'initial_reference': 'analytic_original_F32_encoded_log_F64_FIT_prior_tied_to_supplied_initial_witness',
+        'passes': reports, 'paired_pass_change': paired, 'prediction_array_headers_by_pass': prediction_array_headers_by_pass,
+        'provenance': refs, 'target_statistics_fits': 0, 'model_fits': 0, 'model_constructions': 0, 'NN_forwards': 0,
+        'optimizer_updates': 0, 'checkpoint_loads': 0, 'normalization_fits': 0, 'SCORE_rows': 0, 'TEST_rows': 0,
+        'forecast_rule_changed': False, 'candidate_or_threshold_selection_authorized': False,
+        'later_generalization_proven': False, 'economic_edge_proven': False,
+        'limits': ['Raw logits have an arbitrary common mode; only log-odds/probabilities/margins are identifiable',
+            'Stable float64 logsoftmax is used; probability underflow to zero is retained without clipping',
+            'Positive maxdirectional-minusUNRESOLVED margin concerns the unchanged argmax boundary only; exact ties remain separate',
+            'Trueclass strata and conditionalUPvsDOWN condition on hindsight-known outcomes only for retrospective FIT diagnosis, never causal forecast selection',
+            'UNRESOLVED is known tradeoff/tie supervision, not FLAT/noise/HOLD; UNKNOWN remains excluded from proper scores',
+            'Every UTC month uses the same frozen fullFIT prior; overlapping H4 outcomes are not independent evidence',
+            'INITIAL is an analytic reconstruction of the witnessed encoded original factory, not a fresh model or NN evaluation',
+            'No betterpass selection, new forecast rule, later generalization, trade or realized economy follows']})

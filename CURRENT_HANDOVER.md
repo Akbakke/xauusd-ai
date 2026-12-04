@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_NEGATIVE_REVIEW_COMPLETE_FIT_DIAGNOSIS_NEXT.
+Status: DIRECTION_LOW_ADVERSE_H4_FIT_MARGIN_SOURCE_QUALIFIED.
 Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 Målet er meningsfulle OPP/NED-bevegelser med liten konservativ preMFE-MAE fra
@@ -61,7 +61,13 @@ recheckPASS; actual bestod maskinvaktene. Ingen tjeneste/kilde/grenseendring for
 
 ## Neste konkrete arbeid
 
-next_FIT_only_saved_output_diagnosis er SCOPED_NOT_ADMITTED, ingen kjørbar plan/gate.
+next_FIT_only_saved_output_diagnosis er SOURCE_QUALIFIED_NO_PLAN_ADMITTED.
+363fokuserte testerPASS(pure279/readout84), AST/diff/stale/canonicalmetadataPASS.
+Eksakt policy-designref og betingetAUCsaturasjonsregresjon kvalifisert; gammel
+treklasseproper/livsløp/vakter/modell uendret. Ingen numeriskFITpayload er lest.
+Se designref: fast3NPZ/13eksisterendeFITarrays, tolagredepass, ingen kjørbar plan/gate.
+Frys månedgrupper/fastekvantiler og retrospektiv betingetUPDOWN før payloadlesing;
+ingen nye signalregler/terskler/kalibrering eller SCOREbruk.
 Forklar begge fulleFITreadouts allUNRESOLVED før ny kandidat: gjenbruk to lagredeFIT-
 predictioner/egenprior/targets/fullakse. Mål klassebetingede logits/probabiliteter/
 argmax-marginer motINITIAL/prior med eksisterende fastekvantiler/kronologiskdekning.

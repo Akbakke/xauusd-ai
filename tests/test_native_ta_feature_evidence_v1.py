@@ -1726,3 +1726,163 @@ def test_h4_primary_inventory_axis_extras_preserve_results_and_require_all_core_
             broken['controls'][name]['provenance']['source_array_headers'][axis][field] = corrupted
             with pytest.raises(ValueError, match='H4_READOUT_CONTROL_SOURCE_AXIS'):
                 e.review_h4_preference_outputs(**broken)
+
+
+
+def h4_fit_margin_fixture():
+    a = h4_preference_prior_fixture(); prior = e.fit_h4_preference_class_prior(**a)
+    task, cert = a['task_contract'], a['target_certificate']
+    spec = {'schema_version': 'gx1_native_H4_conservative_preference_model_v1',
+        'model_function': 'native_h4_conservative_preference', 'task_contract_sha256': task['contract_sha256'],
+        'target_certificate_sha256': cert['contract_sha256'], 'fit_class_prior_sha256': prior['contract_sha256'],
+        'class_order': ['UP', 'DOWN', 'UNRESOLVED'], 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'fit_class_probabilities_float64': prior['probabilities'],
+        'initial_logits_float32': np.asarray([math.log(p) for p in prior['probabilities']], np.float32).astype(np.float64).tolist(),
+        'FIT_rows': task['rows'], 'FIT_known_rows': cert['known_rows'], 'FIT_unknown_rows': cert['unknown_rows'],
+        'FIT_class_counts': prior['class_counts'], 'FIT_issue_ns_sha256': task['issue_ns_sha256'],
+        'FIT_source_rows_sha256': task['source_rows_sha256'],
+        **{k: cert[k] for k in ('common_known_mask_sha256', 'active_FIT_rows_sha256',
+            'active_FIT_issue_ns_sha256', 'active_FIT_source_rows_sha256')},
+        **{k: task[k] for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref', 'original_target_contract_sha256')},
+        'original_state_targets_changed': False, 'GC_external_macro_M1_inputs': False,
+        'Entry_Exit_trade_authority': False, 'training_admitted': False}
+    logits = np.array([[2, 0, 3], [0, 2, 3], [.5, 0, 3], [0, .5, 3], [2, 0, 3]], np.float32)
+    packets = {}
+    for i, name in enumerate(('FIT_PASS001', 'FIT_PASS002')):
+        packets[name] = {'issue_ns': a['targets']['issue_ns'].copy(), 'source_rows': a['targets']['source_rows'].copy(),
+            'h4_preference_logits': logits.copy(), 'h4_preference_prediction_valid': np.ones((5, 1), bool)}
+        if i: packets[name]['h4_preference_logits'][:, :2] *= 1.25
+    keys = ('design', 'fit_task_contract', 'fit_target_certificate', 'fit_class_prior', 'fit_arrays',
+        'initial_witness', 'original_scientific_plan', 'FIT_PASS001_prediction', 'FIT_PASS002_prediction')
+    refs = {name: {'path': '/synthetic/'+name+'.json', 'sha256': '1'*64} for name in keys}
+    refs['fit_task_contract'] = prior['task_contract']
+    return dict(predictions_by_pass=packets, prediction_array_headers_by_pass={k: _relative_score_headers(v) for k,v in packets.items()},
+        targets=a['targets'], target_certificate=cert, fit_task_contract=task, fit_class_prior=prior,
+        model_contract=e._seal(spec), summary_quantiles=[0., .5, .9, .95, .99, 1.], max_rows=5, provenance=refs)
+
+
+def test_h4_fit_margin_class2_argmax_can_hide_conditional_direction_without_changing_forecast(monkeypatch):
+    a = h4_fit_margin_fixture(); before = copy.deepcopy(a)
+    monkeypatch.setattr(np, 'load', lambda *args, **kwargs: pytest.fail('payload IO'))
+    monkeypatch.setattr(e, 'fit_h4_preference_class_prior', lambda **kwargs: pytest.fail('prior refit'))
+    r = e.review_h4_preference_fit_margins(**a)
+    for name, packet in a['predictions_by_pass'].items():
+        report = r['passes'][name]; score = report['proper']; conditional = report['conditional_UP_DOWN']
+        assert score == e.h4_preference_score_sums(logits=packet['h4_preference_logits'],
+            prediction_valid=packet['h4_preference_prediction_valid'], target_class=a['targets']['preference_class'],
+            target_known=a['targets']['preference_mask'], class_prior=a['fit_class_prior'])
+        assert score['prediction_counts'] == {'UP': 0, 'DOWN': 0, 'UNRESOLVED': 5, 'exact_tie': 0, 'unavailable': 0}
+        assert conditional['selected_rows'] == 2 and conditional['excluded_true_UNRESOLVED_rows'] == 2
+        assert conditional['excluded_UNKNOWN_rows'] == 1 and conditional['model']['UP_AUC'] == 1.
+        assert conditional['model']['NLL'] < conditional['own_FIT_prior_renormalized_original_counts']['NLL']
+        assert conditional['frozen_prior_probabilities_UP_DOWN'] == [.5, .5]
+        expected = math.log1p(math.exp(-float(packet['h4_preference_logits'][0, 0])))
+        assert conditional['model']['NLL'] == pytest.approx(expected)
+        p_up = 1/(1+math.exp(-float(packet['h4_preference_logits'][0, 0])))
+        assert conditional['model']['two_class_Brier'] == pytest.approx(2*(1-p_up)**2)
+        assert report['distributions_by_stratum']['UNKNOWN']['values']['raw_logits.UP']['count'] == 1
+        assert report['distributions_by_stratum']['all_valid']['values']['max_directional_minus_UNRESOLVED_logit_margin']['max'] < 0
+        assert sum(m['support']['full_rows'] for m in report['per_UTC_month'].values()) == 5
+    assert r['paired_pass_change']['proper_pointwise_change']['known_common_valid_rows'] == 4
+    assert r['paired_pass_change']['forecast_transition_counts']['UNRESOLVED']['UNRESOLVED'] == 5
+    assert r['contract_sha256'] == e._sha({k: v for k, v in r.items() if k != 'contract_sha256'})
+    assert json.dumps(r, allow_nan=False)
+    for name in a['predictions_by_pass']:
+        for k in a['predictions_by_pass'][name]: np.testing.assert_array_equal(a['predictions_by_pass'][name][k], before['predictions_by_pass'][name][k])
+    for k in a['targets']: np.testing.assert_array_equal(a['targets'][k], before['targets'][k])
+    assert a['model_contract'] == before['model_contract'] and a['fit_class_prior'] == before['fit_class_prior']
+
+
+def test_h4_fit_margin_identifiable_metrics_invariant_to_row_common_logit_shift():
+    a = h4_fit_margin_fixture(); original = e.review_h4_preference_fit_margins(**a)
+    for name, packet in a['predictions_by_pass'].items():
+        packet['h4_preference_logits'] += np.array([64, -64, 128, -128, 256], np.float32)[:, None]
+        a['prediction_array_headers_by_pass'][name] = _relative_score_headers(packet)
+    changed = e.review_h4_preference_fit_margins(**a)
+    for name in original['passes']:
+        left, right = original['passes'][name], changed['passes'][name]
+        assert left['proper'] == right['proper'] and left['conditional_UP_DOWN'] == right['conditional_UP_DOWN']
+        for stratum, report in left['distributions_by_stratum'].items():
+            actual = right['distributions_by_stratum'][stratum]
+            assert report['minus_reference'] == actual['minus_reference']
+            for field, summary in report['values'].items():
+                if not field.startswith('raw_logits.'): assert summary == actual['values'][field]
+            assert report['values']['raw_logits.UP'] != actual['values']['raw_logits.UP']
+    assert original['paired_pass_change'] == changed['paired_pass_change']
+
+
+def test_h4_fit_margin_UNKNOWN_stays_in_margins_and_out_of_proper():
+    a = h4_fit_margin_fixture(); original = e.review_h4_preference_fit_margins(**a)
+    for name, packet in a['predictions_by_pass'].items():
+        packet['h4_preference_logits'][4] = [10, -10, -5]
+        a['prediction_array_headers_by_pass'][name] = _relative_score_headers(packet)
+    changed = e.review_h4_preference_fit_margins(**a)
+    for name in original['passes']:
+        assert original['passes'][name]['proper']['model'] == changed['passes'][name]['proper']['model']
+        assert original['passes'][name]['conditional_UP_DOWN'] == changed['passes'][name]['conditional_UP_DOWN']
+        unknown = changed['passes'][name]['distributions_by_stratum']['UNKNOWN']
+        assert unknown['values']['max_directional_minus_UNRESOLVED_logit_margin']['mean'] == 15.
+        assert changed['passes'][name]['proper']['forecast_target_support']['UP'] == {'known': 0, 'UNKNOWN': 1}
+
+
+def test_h4_fit_margin_extreme_logsoftmax_and_no_support_remain_finite_or_unknown():
+    a = h4_fit_margin_fixture()
+    for name, packet in a['predictions_by_pass'].items():
+        packet['h4_preference_logits'][:2] = [[-1e30, 1e30, 2e30], [1e30, -1e30, 2e30]]
+        packet['h4_preference_prediction_valid'][4] = False
+        packet['h4_preference_logits'][4] = np.nan
+        a['prediction_array_headers_by_pass'][name] = _relative_score_headers(packet)
+    r = e.review_h4_preference_fit_margins(**a)
+    for report in r['passes'].values():
+        c = report['conditional_UP_DOWN']['model']
+        assert math.isfinite(c['NLL']) and c['NLL'] > 1e30 and c['two_class_Brier'] == 2. and c['UP_AUC'] == 0.
+        unknown = report['distributions_by_stratum']['UNKNOWN']['values']['class_probability.UP']
+        assert unknown['count'] == 0 and unknown['mean'] is None and all(q['value'] is None for q in unknown['quantiles'])
+    assert json.dumps(r, allow_nan=False)
+
+
+@pytest.mark.parametrize('bad', ['extra_pass', 'missing_pass', 'prediction_axis', 'prediction_digest', 'available_clock',
+    'unknown_class', 'certificate', 'model', 'quantiles', 'initial_witness', 'rows_bound'])
+def test_h4_fit_margin_rejects_corrupted_axis_certificate_and_scope(bad):
+    a = h4_fit_margin_fixture()
+    if bad == 'extra_pass': a['predictions_by_pass']['SCORE'] = a['predictions_by_pass']['FIT_PASS001']
+    if bad == 'missing_pass': del a['predictions_by_pass']['FIT_PASS002']
+    if bad == 'prediction_axis':
+        a['predictions_by_pass']['FIT_PASS001']['source_rows'][0] += 1
+        a['prediction_array_headers_by_pass']['FIT_PASS001'] = _relative_score_headers(a['predictions_by_pass']['FIT_PASS001'])
+    if bad == 'prediction_digest': a['prediction_array_headers_by_pass']['FIT_PASS001']['h4_preference_logits']['sha256'] = '0'*64
+    if bad in ('available_clock', 'unknown_class'):
+        if bad == 'available_clock': a['targets']['preference_available_ns'][0] += e.TICK_NS
+        else: a['targets']['preference_class'][4] = 2
+        cert = a['target_certificate']; cert['array_headers'] = _relative_score_headers(a['targets'])
+        a['target_certificate'] = e._seal({k:v for k,v in cert.items() if k != 'contract_sha256'})
+        prior = a['fit_class_prior']; prior['target_certificate_sha256'] = a['target_certificate']['contract_sha256']
+        a['fit_class_prior'] = e._seal({k:v for k,v in prior.items() if k != 'contract_sha256'})
+        spec = a['model_contract']; spec['target_certificate_sha256'] = a['target_certificate']['contract_sha256']
+        spec['fit_class_prior_sha256'] = a['fit_class_prior']['contract_sha256']
+        a['model_contract'] = e._seal({k:v for k,v in spec.items() if k != 'contract_sha256'})
+    if bad == 'certificate': a['target_certificate']['unknown_rows'] += 1
+    if bad == 'model': a['model_contract']['FIT_rows'] += 1
+    if bad == 'quantiles': a['summary_quantiles'] = [0, .5, 1]
+    if bad == 'initial_witness': a['provenance']['initial_witness']['path'] = 'relative.json'
+    if bad == 'rows_bound': a['max_rows'] = 4
+    with pytest.raises(ValueError): e.review_h4_preference_fit_margins(**a)
+
+
+
+def test_h4_fit_margin_conditional_AUC_ranks_finite_logodds_after_probability_saturation():
+    a = h4_fit_margin_fixture()
+    for name, packet in a['predictions_by_pass'].items():
+        packet['h4_preference_logits'][:2] = [[60, 0, 100], [50, 0, 100]]
+        a['prediction_array_headers_by_pass'][name] = _relative_score_headers(packet)
+    r = e.review_h4_preference_fit_margins(**a)
+    for name, report in r['passes'].items():
+        conditional = report['conditional_UP_DOWN']
+        assert conditional['model']['UP_AUC'] == 1.
+        assert conditional['own_FIT_prior_renormalized_original_counts']['UP_AUC'] == .5
+        assert conditional['UP_AUC_rank'] == 'float64_UP_minus_DOWN_log_odds_model_and_constant_original_FIT_count_log_odds_prior'
+        assert report['proper']['prediction_counts'] == {'UP': 0, 'DOWN': 0, 'UNRESOLVED': 5, 'exact_tie': 0, 'unavailable': 0}
+        packet = a['predictions_by_pass'][name]
+        assert report['proper'] == e.h4_preference_score_sums(logits=packet['h4_preference_logits'],
+            prediction_valid=packet['h4_preference_prediction_valid'], target_class=a['targets']['preference_class'],
+            target_known=a['targets']['preference_mask'], class_prior=a['fit_class_prior'])

@@ -50,6 +50,8 @@ def at(document, path):
 
 
 def validate_plan(plan):
+    if plan.get('kind') == H4_FIT_MARGIN_KIND:
+        return validate_h4_fit_margin_plan(plan)
     if plan.get('kind') == H4_SAVED_KIND:
         return validate_h4_saved_plan(plan)
     if plan.get('kind') == 'act_side_readout':
@@ -201,6 +203,11 @@ def inspect(path, sha256, *, admitted):
         need(base.ref(value['path']) == value, 'INPUT_SHA:' + key)
         if Path(value['path']).suffix == '.json':
             documents[key] = base.read(value)
+    if plan.get('kind') == H4_FIT_MARGIN_KIND:
+        validate_h4_fit_margin_metadata(plan, policy, documents)
+        rebuilt = build_h4_fit_margin_plan(name=plan['name'], source_owners=plan['source_owners'], design=plan['inputs']['design'], source_commit=plan['source_commit'])
+        need(plan == rebuilt, 'H4_FIT_MARGIN_CANONICAL_PLAN')
+        return plan, binding, policy_ref, documents, guard
     if plan.get('kind') == H4_SAVED_KIND:
         validate_h4_saved_metadata(plan, policy, documents)
         rebuilt = build_h4_saved_plan(name=plan['name'], source_owners=plan['source_owners'], source_commit=plan['source_commit'])
@@ -229,6 +236,8 @@ def inspect(path, sha256, *, admitted):
 
 
 def load_packets(plan, documents):
+    if plan.get('kind') == H4_FIT_MARGIN_KIND:
+        return load_h4_fit_margin_packets(plan, documents)
     if plan.get('kind') == H4_SAVED_KIND:
         return load_h4_saved_packets(plan, documents)
     packets = {}
@@ -251,6 +260,8 @@ def load_packets(plan, documents):
 
 
 def report(plan, documents, packets):
+    if plan.get('kind') == H4_FIT_MARGIN_KIND:
+        return report_h4_fit_margin(plan, documents, packets)
     if plan.get('kind') == H4_SAVED_KIND:
         return report_h4_saved(plan, documents, packets)
     if plan.get('kind') == 'act_side_readout':
@@ -993,6 +1004,213 @@ def report_h4_saved(plan, documents, packets):
         'saved_final_checkpoint_receipt': inputs['final_checkpoint_receipt'], 'saved_SCORE_score': inputs['SCORE_score'],
         'SCORE_certificate_reproduced_exactly': True, 'counts': counts, 'model_constructions': 0,
         'checkpoint_loads': 0, 'normalization_fits': 0, 'target_statistics_fits': 0, 'source_array_targets_ephemeral': True}
+
+
+H4_FIT_MARGIN_KIND = 'h4_fit_saved_margin_readout'
+H4_FIT_DATA_NAME = 'H4_PREFERENCE_FIT_DATA_20261203_001'
+H4_FIT_PASSES = ('FIT_PASS001', 'FIT_PASS002')
+H4_FIT_PREDICTION_KEYS = ('issue_ns', 'source_rows', 'h4_preference_logits', 'h4_preference_prediction_valid')
+H4_FIT_TARGET_KEYS = ('issue_ns', 'source_rows', 'preference_class', 'preference_mask', 'preference_available_ns')
+H4_FIT_MARGIN_DECODE = {'NPZ_archives': 3, 'selected_arrays': 13, 'FIT_prediction_npz_decodes': 2,
+    'FIT_prediction_arrays_decoded': 8, 'FIT_target_npz_decodes': 1, 'FIT_target_arrays_decoded': 5, 'target_projections': 0}
+H4_FIT_OUTPUTS = {'h4_fit_arrays': 'FIT_preference_arrays', 'task_contract': 'task_contract',
+    'h4_fit_certificate': 'FIT_target_certificate', 'h4_fit_class_prior': 'FIT_class_prior', 'full_axis_proof': 'full_axis_proof'}
+
+
+def _h4_fit_margin_inputs(design):
+    policy = json.loads(base.POLICY.read_text()); adopted = base.read(design)
+    inputs = {'design': design}
+    for prefix, name in (('scientific', H4_SAVED_SCI_NAME), ('fit_data', H4_FIT_DATA_NAME)):
+        gate = policy[name.lower()]
+        for key in ('plan', 'claim', 'terminal', 'source_qualification'):
+            inputs[prefix + '_' + key] = gate[key]
+        if prefix == 'fit_data': inputs[prefix + '_result'] = gate['result']
+        for label in ('SOURCE', 'FINAL'):
+            for key in ('receipt', 'manifest'): inputs[prefix + '_' + label + '_' + key] = gate[label + '_backup'][key]
+    original = base.read(inputs['scientific_plan']); root = H4_SAVED_ROOT / H4_SAVED_SCI_NAME
+    for key, filename in [('admitted_policy', 'OPERATOR_ADMITTED_POLICY.json'), ('final_checkpoint_receipt', 'FINAL1256_RECEIPT.json'),
+                          *((name + '_score', name + '_SCORE.json') for name in H4_FIT_PASSES)]:
+        inputs[key] = base.ref(root / filename)
+    result = base.read(inputs['fit_data_result'])
+    for key, output in H4_FIT_OUTPUTS.items(): inputs[key] = result[output]
+    for name in H4_FIT_PASSES: inputs[name + '_prediction'] = adopted['inputs'][name + '_prediction']
+    inputs['initial_witness'] = original['inputs']['qualification_acceptance']
+    documents = {key: base.read(ref) for key, ref in inputs.items() if Path(ref['path']).suffix == '.json'}
+    return inputs, documents, policy
+
+
+def build_h4_fit_margin_plan(*, name, source_owners, design, source_commit=None):
+    head = base.git('rev-parse', 'HEAD')
+    need(type(name) is str and re.fullmatch(r'DIRECTION_H4_FIT_MARGIN_[0-9]{8}_(?!000)[0-9]{3}', name) is not None
+         and (source_commit is None or source_commit == head), 'H4_FIT_MARGIN_NAME_SOURCE')
+    inputs, documents, policy = _h4_fit_margin_inputs(design)
+    plan = {'schema_version': SCHEMA + '_plan', 'kind': H4_FIT_MARGIN_KIND, 'name': name, 'stage': name.lower(),
+        'source_commit': head, 'source_owners': source_owners, 'output_root': str(H4_SAVED_ROOT / name), 'inputs': inputs,
+        'parents': {'fit_data': {key: 'fit_data_' + key for key in PARENT_KEYS}},
+        'payloads': {key: {'input_key': key} for key in ('h4_fit_arrays', *(name + '_prediction' for name in H4_FIT_PASSES))},
+        'execution': EXECUTION, 'max_invocations': 1, 'limits': {'max_rows': 70579},
+        'summary_quantiles': documents['design']['summary_quantiles'], 'decode_budget': dict(H4_FIT_MARGIN_DECODE),
+        **dict(documents['design']['zero_authorities']), 'training_authorized': False, 'SCORE_read_allowed': False,
+        'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False, 'model_or_threshold_selection': False,
+        'Entry_Exit_broker_orders_spending_promotion_authority': False,
+        'hypothesis': 'Explain both original full FIT all-UNRESOLVED readouts using frozen saved margins; no new target, fit, forecast rule or SCORE selection.'}
+    validate_h4_fit_margin_plan(plan); validate_h4_fit_margin_metadata(plan, policy, documents)
+    return plan
+
+
+def validate_h4_fit_margin_plan(plan):
+    need(plan['schema_version'] == SCHEMA + '_plan' and plan['kind'] == H4_FIT_MARGIN_KIND
+         and re.fullmatch(r'DIRECTION_H4_FIT_MARGIN_[0-9]{8}_(?!000)[0-9]{3}', plan['name']) is not None
+         and plan['stage'] == plan['name'].lower(), 'H4_FIT_MARGIN_IDENTITY')
+    root = H4_SAVED_ROOT / plan['name']
+    need(plan['output_root'] == str(root) and root.resolve() == root and plan['execution'] == EXECUTION
+         and type(plan['max_invocations']) is int and plan['max_invocations'] == 1, 'H4_FIT_MARGIN_EXECUTION')
+    zero = ('model_fits', 'model_constructions', 'NN_forwards', 'optimizer_updates', 'checkpoint_loads', 'normalization_fits',
+            'target_statistics_fits', 'feature_gathers', 'provider_calls', 'SCORE_payload_decodes', 'TEST_rows')
+    need(all(type(plan[key]) is int and plan[key] == 0 for key in zero)
+         and all(plan[key] is False for key in ('training_authorized', 'SCORE_read_allowed', 'TEST_read_allowed', 'M1_used', 'GC_used',
+             'model_or_threshold_selection', 'Entry_Exit_broker_orders_spending_promotion_authority')), 'H4_FIT_MARGIN_ZERO_AUTHORITY')
+    need({SELF_PATH, SELF_TEST, 'gx1/audit/native_m5_full_direction_study_v1.py', 'gx1/audit/native_ta_feature_evidence_v1.py',
+          'tests/test_native_ta_feature_evidence_v1.py'} <= set(plan['source_owners'])
+         and plan['limits'] == {'max_rows': 70579} and type(plan['limits']['max_rows']) is int
+         and plan['summary_quantiles'] == ACT_QUANTILES and plan['decode_budget'] == H4_FIT_MARGIN_DECODE
+         and all(type(value) is int for value in plan['decode_budget'].values()), 'H4_FIT_MARGIN_SCOPE')
+    keys = {'h4_fit_arrays', *(name + '_prediction' for name in H4_FIT_PASSES)}
+    need(set(plan['payloads']) == keys and plan['parents'] == {'fit_data': {key: 'fit_data_' + key for key in PARENT_KEYS}}
+         and all(value == {'input_key': key} for key, value in plan['payloads'].items())
+         and {key for key, value in plan['inputs'].items() if Path(value['path']).suffix == '.npz'} == keys
+         and all(Path(value['path']).suffix in ('.npz', '.json') for value in plan['inputs'].values())
+         and len({plan['inputs'][key]['path'] for key in keys}) == 3, 'H4_FIT_MARGIN_PAYLOADS')
+
+
+def validate_h4_fit_margin_metadata(plan, policy, documents):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    inputs = plan['inputs']; design = documents['design']; original = documents['scientific_plan']
+    binding = inputs['scientific_plan']; claim = documents['scientific_claim']; terminal = documents['scientific_terminal']
+    gate = policy[H4_SAVED_SCI_NAME.lower()]; pair = lambda ref: (ref['path'], ref['sha256'])
+    need(all(policy[key] is False for key in base.CLOSED_FLAGS) and gate['status'] == 'CLOSED_CONSUMED_FAILED'
+         and all(gate[key] is False for key in ('execution_authorized', 'training_authorized', 'scientific_fit_authorized', 'relaunch_authorized', 'TEST_authorized'))
+         and all(type(gate[key]) is int and gate[key] == value for key, value in
+             {'remaining_invocations': 0, 'max_invocations': 1, 'claimed_invocations': 1, 'completed_invocations': 0}.items()), 'H4_FIT_MARGIN_FAILED_GATE')
+    need(original['name'] == H4_SAVED_SCI_NAME and original['stage'] == H4_SAVED_SCI_NAME.lower()
+         and original['schema_version'] == worker.SCHEMA + '_plan' and original['kind'] == 'cuda_scientific'
+         and original['model_function'] == worker.H4_MODEL_FUNCTION and original['output_root'] == str(H4_SAVED_ROOT / H4_SAVED_SCI_NAME)
+         and gate['plan'] == claim['plan'] == terminal['plan'] == binding
+         and gate['claim'] == terminal['claim'] == inputs['scientific_claim'] and gate['terminal'] == inputs['scientific_terminal']
+         and terminal['status'] == 'FAILED_CONSUMED' and type(terminal['exit_code']) is int and terminal['exit_code'] == 1
+         and terminal['error_type'] == 'ValueError' and terminal['error'] == 'NATIVE_TA_EVIDENCE_H4_READOUT_CONTROL_SOURCE_AXIS'
+         and terminal['test_data_used'] is False and 'result' not in terminal and 'result' not in gate, 'H4_FIT_MARGIN_EXACT_FAILED_PARENT')
+    source = _h4_saved_capsule(plan, policy, documents, 'SOURCE'); final = _h4_saved_capsule(plan, policy, documents, 'FINAL')
+    final_keys = ('scientific_plan', 'scientific_claim', 'scientific_terminal', 'admitted_policy', 'final_checkpoint_receipt',
+                  *(name + suffix for name in H4_FIT_PASSES for suffix in ('_score', '_prediction')))
+    need(all(pair(inputs[key]) in final for key in final_keys), 'H4_FIT_MARGIN_FINAL_MEMBERS')
+    qualification = documents['scientific_source_qualification']
+    need(qualification['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+         and qualification['source_owner_scopes'][worker.SCHEMA] == original['source_owners']
+         and pair(inputs['scientific_source_qualification']) in source
+         and all((str(base.REPO / key), digest) in source for key, digest in original['source_owners'].items()), 'H4_FIT_MARGIN_ORIGINAL_SOURCE')
+    admitted = documents['admitted_policy']; admitted_gate = admitted[original['stage']]
+    need(inputs['admitted_policy']['sha256'] == claim['policy']['sha256'] and claim['policy']['path'] == str(base.POLICY)
+         and admitted_gate['plan'] == binding and admitted_gate['status'] == 'ADMITTED_ONE_USE'
+         and all(admitted_gate[key] is True for key in ('execution_authorized', 'training_authorized', 'scientific_fit_authorized'))
+         and all(type(admitted_gate[key]) is int and admitted_gate[key] == value for key, value in
+             {'remaining_invocations': 1, 'max_invocations': 1, 'claimed_invocations': 0, 'completed_invocations': 0}.items())
+         and all(admitted[key] is (key in ('training_enabled', 'native_training_enabled')) for key in base.CLOSED_FLAGS), 'H4_FIT_MARGIN_ADMITTED_SNAPSHOT')
+    cp = documents['final_checkpoint_receipt']
+    need(type(cp['cursor']) is int and cp['cursor'] == original['schedule']['logical_batches'] == original['limits']['optimizer_updates'] == 1256
+         and original['schedule']['passes'] == 2 and original['schedule']['checkpoint_after_updates'] == [256, 512, 768, 1024, 1256]
+         and cp['plan'] == binding and cp['scientific_only'] is True and cp['qualification_weights_used'] is False
+         and pair(cp['checkpoint']) in final and set(cp['proof']) == {'model_state', 'optimizer_parameter_names', 'optimizer_state',
+             'position', 'rng_state', 'scheduler_state', 'scores', 'steps', 'training', 'trajectory'}, 'H4_FIT_MARGIN_FINAL_CURSOR')
+    data_keys = {value for parent in plan['parents'].values() for value in parent.values()}
+    data_keys |= {'fit_data_SOURCE_receipt', 'fit_data_SOURCE_manifest', 'fit_data_source_qualification', *H4_FIT_OUTPUTS}
+    worker.parent_metadata_witness({key: inputs[key] for key in data_keys}, plan['parents'], documents, policy)
+    data_plan, result = documents['fit_data_plan'], documents['fit_data_result']
+    need(data_plan['name'] == H4_FIT_DATA_NAME and data_plan['kind'] == result['kind'] == 'h4_preference_fit_data'
+         and data_plan['output_root'] == str(H4_SAVED_ROOT / H4_FIT_DATA_NAME) and result['complete'] is True
+         and documents['fit_data_source_qualification']['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+         and documents['fit_data_source_qualification']['source_owner_scopes'][worker.SCHEMA] == data_plan['source_owners']
+         and all(result[value] == inputs[key] for key, value in H4_FIT_OUTPUTS.items())
+         and all(inputs[key] == original['inputs'][key] for key in H4_FIT_OUTPUTS if key != 'full_axis_proof'), 'H4_FIT_MARGIN_QUALIFIED_DATA')
+    need(design['schema_version'] == 'gx1_H4_FIT_saved_margin_diagnostic_design_v1'
+         and design['status'] == 'ADOPTED_SOURCE_QUALIFICATION_ONLY_NO_PLAN_ADMISSION'
+         and design['execution'] == plan['execution'] and design['decode_budget'] == plan['decode_budget']
+         and all(type(value) is int and value == 0 and plan[key] == value for key, value in design['zero_authorities'].items())
+         and all(design[key] is False for key in ('execution_authorized', 'training_authorized', 'candidate_or_threshold_selection_authorized'))
+         and design['summary_quantiles'] == plan['summary_quantiles']
+         and design['original_scientific_plan'] == binding and design['original_scientific_terminal'] == inputs['scientific_terminal']
+         and design['qualified_FIT_data_plan'] == inputs['fit_data_plan'] and design['qualified_FIT_data_result'] == inputs['fit_data_result']
+         and all(design['original_scientific_' + label] == {key: inputs['scientific_' + label + '_' + key] for key in ('receipt', 'manifest')}
+                 and design['qualified_FIT_data_' + label] == {key: inputs['fit_data_' + label + '_' + key] for key in ('receipt', 'manifest')}
+                 for label in ('SOURCE', 'FINAL')), 'H4_FIT_MARGIN_ADOPTED_DESIGN')
+    scoped = policy['current_work'][WORK_KEY]['next_FIT_only_saved_output_diagnosis']
+    need(inputs['design'] == scoped['design'] and design['inputs'] == scoped['inputs']
+         and all(design['inputs']['qualified_FIT_outputs'][output] == inputs[key] for key, output in H4_FIT_OUTPUTS.items())
+         and design['inputs']['task_contract'] == inputs['task_contract'] and design['inputs']['fit_class_prior'] == inputs['h4_fit_class_prior']
+         and all(design['inputs'][name + '_prediction'] == inputs[name + '_prediction'] for name in H4_FIT_PASSES), 'H4_FIT_MARGIN_SCOPED_INPUTS')
+    certificate = documents['h4_fit_certificate']; task = documents['task_contract']; prior = documents['h4_fit_class_prior']
+    model = original['metadata']['model_contract']; witness = documents['initial_witness']; axis = documents['full_axis_proof']
+    need(design['population'] == {'role': 'FIT', 'rows': 70579, 'known_rows': 60215, 'unknown_rows': 10364,
+             'class_counts': [15176, 15959, 29080], 'class_order': ['UP', 'DOWN', 'UNRESOLVED'], 'passes': list(H4_FIT_PASSES)}
+         and task['population_role'] == certificate['population_role'] == 'FIT'
+         and all(certificate[key] == prior[key] == axis[key] == value for key, value in
+                 {'known_rows': 60215, 'unknown_rows': 10364, 'class_counts': [15176, 15959, 29080]}.items())
+         and certificate['rows'] == prior['rows'] == task['rows'] == axis['FIT_rows'] == original['metadata']['FIT_rows'] == 70579
+         and certificate['fit_cutoff_ns'] == task['fit_cutoff_ns'] == prior['fit_cutoff_ns'] == axis['fit_cutoff_ns'] == model['fit_cutoff_ns']
+         and all(axis[output] == inputs[key] for key, output in {'h4_fit_arrays': 'arrays', 'task_contract': 'task_contract',
+             'h4_fit_certificate': 'target_certificate', 'h4_fit_class_prior': 'class_prior'}.items())
+         and axis['plan'] == inputs['fit_data_plan'], 'H4_FIT_MARGIN_FULL_FIT')
+    need(inputs['initial_witness'] == design['own_initial_mechanics_acceptance'] == original['inputs']['qualification_acceptance']
+         and pair(inputs['initial_witness']) in source and witness['model_contract'] == model
+         and witness['schema_version'] == 'gx1_native_H4_preference_model_mechanics_acceptance_v1'
+         and witness['status'] == 'QUALIFIED_FRESH_INITIAL_GRADIENT_COLD_NOT_PREDICTIVE_EDGE'
+         and witness['full_FIT_axis'] == 70579 and witness['known_H4_rows'] == 60215 and witness['UNKNOWN_rows'] == 10364
+         and design['model_contract_sha256'] == model['contract_sha256'], 'H4_FIT_MARGIN_OWN_INITIAL')
+    headers = {'h4_fit_arrays': certificate['array_headers']}
+    for name in H4_FIT_PASSES:
+        saved = documents[name + '_score']; prediction = saved['prediction']; inventory = prediction['array_headers']
+        need(saved['state_RNG_modes_buffers_preserved'] is True and saved['full_state_before'] == saved['full_state_after']
+             and all(saved[key] == certificate[key] for key in ('rows', 'known_rows', 'unknown_rows', 'issue_ns_sha256', 'source_rows_sha256', 'common_known_mask_sha256'))
+             and prediction['model_function'] == worker.H4_MODEL_FUNCTION and prediction['model_contract_sha256'] == model['contract_sha256']
+             and prediction['task_contract'] == inputs['task_contract'] and prediction['fit_class_prior'] == inputs['h4_fit_class_prior']
+             and prediction['population_role'] == 'FIT' and prediction['rows'] == 70579 and prediction['arrays'] == inputs[name + '_prediction']
+             and set(inventory) == set(H4_FIT_PREDICTION_KEYS)
+             and all(all(inventory[key][field] == certificate['array_headers'][key][field] for field in ('shape', 'dtype', 'sha256'))
+                     for key in ('issue_ns', 'source_rows')), 'H4_FIT_MARGIN_COMPLETE_READOUT:' + name)
+        headers[name + '_prediction'] = inventory
+    need(set(certificate['array_headers']) == set(H4_FIT_TARGET_KEYS), 'H4_FIT_MARGIN_TARGET_INVENTORY')
+    for key, inventory in headers.items():
+        _npz_header_inventory(inputs[key], {name: (item['shape'], item['dtype']) for name, item in inventory.items()}, 'H4_FIT_MARGIN_' + key)
+
+
+def load_h4_fit_margin_packets(plan, documents):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    predictions = {name: worker._h4_scientific_views(plan['inputs'][name + '_prediction'],
+        documents[name + '_score']['prediction']['array_headers'], H4_FIT_PREDICTION_KEYS) for name in H4_FIT_PASSES}
+    target = worker._h4_scientific_views(plan['inputs']['h4_fit_arrays'], documents['h4_fit_certificate']['array_headers'], H4_FIT_TARGET_KEYS)
+    return {'predictions_by_pass': predictions, 'targets': target, 'decode_counts': {'NPZ_archives': len(predictions) + 1,
+        'selected_arrays': sum(len(value) for value in predictions.values()) + len(target), 'FIT_prediction_npz_decodes': len(predictions),
+        'FIT_prediction_arrays_decoded': sum(len(value) for value in predictions.values()), 'FIT_target_npz_decodes': 1,
+        'FIT_target_arrays_decoded': len(target), 'target_projections': 0}}
+
+
+def report_h4_fit_margin(plan, documents, packets):
+    from gx1.audit.native_ta_feature_evidence_v1 import review_h4_preference_fit_margins
+    inputs = plan['inputs']; need(packets['decode_counts'] == plan['decode_budget'], 'H4_FIT_MARGIN_ACTUAL_COUNTS')
+    provenance = {'design': inputs['design'], 'fit_task_contract': inputs['task_contract'], 'fit_target_certificate': inputs['h4_fit_certificate'],
+        'fit_class_prior': inputs['h4_fit_class_prior'], 'fit_arrays': inputs['h4_fit_arrays'], 'initial_witness': inputs['initial_witness'],
+        'original_scientific_plan': inputs['scientific_plan'], **{name + '_prediction': inputs[name + '_prediction'] for name in H4_FIT_PASSES}}
+    output = review_h4_preference_fit_margins(predictions_by_pass=packets['predictions_by_pass'],
+        prediction_array_headers_by_pass={name: documents[name + '_score']['prediction']['array_headers'] for name in H4_FIT_PASSES},
+        targets=packets['targets'], target_certificate=documents['h4_fit_certificate'], fit_task_contract=documents['task_contract'],
+        fit_class_prior=documents['h4_fit_class_prior'], model_contract=documents['scientific_plan']['metadata']['model_contract'],
+        summary_quantiles=plan['summary_quantiles'], max_rows=plan['limits']['max_rows'], provenance=provenance)
+    need(all(output['passes'][name]['proper'] == documents[name + '_score']['metrics'] for name in H4_FIT_PASSES), 'H4_FIT_MARGIN_REUSED_PROPER_EXACT')
+    return {**output, 'counts': packets['decode_counts'], 'saved_FIT_proper_reproduced_exactly': True,
+        'saved_scientific_parent_status': documents['scientific_terminal']['status'], 'saved_scientific_plan': inputs['scientific_plan'],
+        'saved_scientific_terminal': inputs['scientific_terminal'], 'saved_final_checkpoint_receipt': inputs['final_checkpoint_receipt'],
+        'model_constructions': 0, 'checkpoint_loads': 0, 'normalization_fits': 0, 'target_statistics_fits': 0,
+        'SCORE_payload_decodes': 0, 'target_projections': 0}
 
 if __name__ == '__main__':
     main()
