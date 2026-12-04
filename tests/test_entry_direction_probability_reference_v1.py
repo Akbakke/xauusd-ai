@@ -410,3 +410,147 @@ class TestRawSignedFlowRank:
         assert reference.direction_rank_diagnostics(labels, scores, score_kind=self.KIND)["auc"] == 1.
         with pytest.raises(RuntimeError, match="RANK_PROBABILITY_DOMAIN"):
             reference.direction_rank_diagnostics(labels, scores, score_kind="probability_up")
+
+
+def _h4_contract(width=2):
+    return reference.h4_linear_contract(feature_width=width, view_contract_sha256='a'*64,
+        normalization_contract_sha256='b'*64, input_binding_contract_sha256='c'*64,
+        task_contract_sha256='d'*64, fit_prior_contract_sha256='e'*64, design_ref=reference.H4_LINEAR_DESIGN)
+
+
+def _h4_case():
+    matrix = np.array([[-3.,1.],[-2.,1.],[-1.,1.],[1.,1.],[2.,1.],[3.,1.],[1000.,-1000.],[-1000.,1000.]],np.float64)
+    labels = np.array([0,1,2,0,1,2,-1,-1],np.int64)
+    mask = np.array([True]*6+[False]*2,np.bool_)
+    return matrix,labels,mask
+
+
+@pytest.fixture(scope='module')
+def h4_fitted_case():
+    x,y,mask = _h4_case();spec = _h4_contract()
+    state = reference.fit_h4_linear_reference(x,y,mask,contract=spec)
+    return x,y,mask,spec,state
+
+
+def test_h4_linear_contract_zero_initial_is_separate_from_native_prior_and_old_binary():
+    spec=_h4_contract();zero=reference.h4_linear_zero_state(spec);x,_,_=_h4_case()
+    assert spec['solver_config']==reference.fixed_direction_probability_config()
+    assert spec['component_order']==['PREFERENCE_EVENT','UP_GIVEN_PREFERENCE_EVENT']
+    assert spec['initial_component_logits_float32']==[0.,0.] and not spec['intercept_penalized']
+    assert spec['solver_resume_authority'] is False
+    prediction=reference.predict_h4_linear_reference(x,zero,contract=spec)
+    assert prediction['h4_preference_component_logits'].dtype==np.float32
+    np.testing.assert_array_equal(prediction['h4_preference_component_logits'].view(np.uint32),np.zeros((len(x),2),np.uint32))
+    assert prediction['h4_preference_prediction_valid'].all()
+    assert zero['FIT_support']['full_rows']==0 and not zero['n_iter_i64'].any()
+    with pytest.raises(RuntimeError,match='FIT_STATE'):
+        reference.predict_direction_probability_reference(x,zero)
+
+
+def test_h4_linear_fit_uses_two_fresh_exact_binary_populations_and_f64_classifier_parity(monkeypatch):
+    x,y,mask=_h4_case();before=(x.copy(),y.copy(),mask.copy());spec=_h4_contract();models=[];original=LogisticRegression.fit
+    def counted(model,matrix,labels,*args,**kwargs):
+        models.append((model,matrix.copy(),labels.copy(),kwargs))
+        return original(model,matrix,labels,*args,**kwargs)
+    monkeypatch.setattr(LogisticRegression,'fit',counted)
+    state=reference.fit_h4_linear_reference(x,y,mask,contract=spec,split='train')
+    assert len(models)==2 and models[0][0] is not models[1][0]
+    np.testing.assert_array_equal(models[0][1],x[mask]);np.testing.assert_array_equal(models[0][2],y[mask]<2)
+    side=mask&(y<2)
+    np.testing.assert_array_equal(models[1][1],x[side]);np.testing.assert_array_equal(models[1][2],y[side]==0)
+    assert all(not kwargs for _,_,_,kwargs in models)
+    assert state['FIT_support']=={'full_rows':8,'known_rows':6,'unknown_rows':2,'class_counts':[2,2,2],
+        'event_class_counts':[2,4],'side_class_counts':[2,2]}
+    for j,(model,_,_,_)in enumerate(models):
+        assert model.get_params()['warm_start'] is False and model.get_params()['C']==1.
+        np.testing.assert_array_equal(state['coef_f64'][j],model.coef_[0])
+        np.testing.assert_array_equal(reference._h4_linear_decision(x,state['coef_f64'][j],state['intercept_f64'][j:j+1]),model.decision_function(x))
+    expected=np.column_stack([model.decision_function(x)for model,_,_,_ in models]).astype(np.float32)
+    np.testing.assert_array_equal(reference.predict_h4_linear_reference(x,state,contract=spec)['h4_preference_component_logits'],expected)
+    for actual,expected in zip((x,y,mask),before):np.testing.assert_array_equal(actual,expected)
+
+
+def test_h4_linear_numeric_state_json_npz_readback_predicts_bitexact_without_solver(h4_fitted_case,tmp_path,monkeypatch):
+    import json
+    x,_,_,spec,state=h4_fitted_case
+    arrays=('coef_f64','intercept_f64','n_iter_i64')
+    header={k:v for k,v in state.items()if k not in arrays}
+    (tmp_path/'header.json').write_text(json.dumps(header,sort_keys=True,allow_nan=False))
+    np.savez(tmp_path/'state.npz',**{k:state[k]for k in arrays})
+    restored=json.loads((tmp_path/'header.json').read_text())
+    with np.load(tmp_path/'state.npz',allow_pickle=False)as saved:
+        assert set(saved.files)==set(arrays);restored.update({k:saved[k]for k in saved.files})
+    reference.require_h4_linear_state(restored,contract=spec)
+    for k in arrays:np.testing.assert_array_equal(restored[k],state[k])
+    before=reference.predict_h4_linear_reference(x,state,contract=spec)
+    monkeypatch.setattr(LogisticRegression,'fit',lambda *a,**k:pytest.fail('frozen prediction refit'))
+    after=reference.predict_h4_linear_reference(x,restored,contract=spec)
+    for k in before:np.testing.assert_array_equal(before[k],after[k])
+    assert restored['phase']=='FIT' and restored['n_iter_i64'].dtype==np.int64
+
+
+@pytest.mark.parametrize('fault',['split','labels_dtype','mask_dtype','unknown_is_unres','known_invalid','missing_unres','missing_up','row_count','matrix_f32'])
+def test_h4_linear_invalid_support_rejects_before_any_classifier_fit(monkeypatch,fault):
+    x,y,mask=_h4_case();split='train'
+    if fault=='split':split='CONTROL'
+    if fault=='labels_dtype':y=y.astype(np.int8)
+    if fault=='mask_dtype':mask=mask.astype(np.int8)
+    if fault=='unknown_is_unres':y[-1]=2
+    if fault=='known_invalid':y[0]=-1
+    if fault=='missing_unres':y[y==2]=0
+    if fault=='missing_up':y[y==0]=1
+    if fault=='row_count':x=x[:-1].copy()
+    if fault=='matrix_f32':x=x.astype(np.float32)
+    monkeypatch.setattr(LogisticRegression,'fit',lambda *a,**k:pytest.fail('invalid domain reached fit'))
+    with pytest.raises(RuntimeError,match='DIRECTION_PROBABILITY_REFERENCE_'):
+        reference.fit_h4_linear_reference(x,y,mask,contract=_h4_contract(),split=split)
+
+
+@pytest.mark.parametrize('fault',['extra_classifier','phase','coef_dtype','coef_shape','coef_nonfinite','intercept','n_iter','n_iter_dtype',
+    'known_count','event_count','side_count','support_bool','contract_norm','contract_solver'])
+def test_h4_linear_state_validation_rejects_wrong_header_or_numeric_state(h4_fitted_case,fault):
+    x,_,_,spec,original=h4_fitted_case;state=deepcopy(original)
+    if fault=='extra_classifier':state['classifier']='forbidden_opaque_state'
+    if fault=='phase':state['phase']='old_binary'
+    if fault=='coef_dtype':state['coef_f64']=state['coef_f64'].astype(np.float32)
+    if fault=='coef_shape':state['coef_f64']=state['coef_f64'][:1].copy()
+    if fault=='coef_nonfinite':state['coef_f64'][0,0]=np.nan
+    if fault=='intercept':state['intercept_f64'][0]=np.inf
+    if fault=='n_iter':state['n_iter_i64'][0]=501
+    if fault=='n_iter_dtype':state['n_iter_i64']=state['n_iter_i64'].astype(np.float64)
+    if fault=='known_count':state['FIT_support']['known_rows']+=1
+    if fault=='event_count':state['FIT_support']['event_class_counts'].reverse()
+    if fault=='side_count':state['FIT_support']['side_class_counts'][0]+=1
+    if fault=='support_bool':state['FIT_support']['unknown_rows']=True
+    if fault=='contract_norm':state['contract']['normalization_contract_sha256']='f'*64
+    if fault=='contract_solver':state['contract']['solver_config']['C']=2.
+    with pytest.raises(RuntimeError,match='H4_LINEAR_'):
+        reference.predict_h4_linear_reference(x,state,contract=spec)
+
+
+def test_h4_linear_old_fitted_state_is_never_relabelled(fitted_case):
+    x,_,old=fitted_case
+    with pytest.raises(RuntimeError,match='H4_LINEAR_STATE_IDENTITY'):
+        reference.predict_h4_linear_reference(x,old,contract=_h4_contract())
+
+
+@pytest.mark.parametrize('warning_type',[ConvergenceWarning,RuntimeWarning])
+def test_h4_linear_any_fit_warning_is_fatal(monkeypatch,warning_type):
+    x,y,mask=_h4_case()
+    def warning_only(self,*args,**kwargs):
+        warnings.warn('synthetic H4 warning',warning_type);return self
+    monkeypatch.setattr(LogisticRegression,'fit',warning_only)
+    with pytest.raises(RuntimeError,match='H4_LINEAR_FIT_WARNING'):
+        reference.fit_h4_linear_reference(x,y,mask,contract=_h4_contract())
+
+
+def test_h4_linear_nonfinite_f32_cast_is_rejected_without_clipping(h4_fitted_case):
+    x,_,_,spec,original=h4_fitted_case;state=deepcopy(original);state['coef_f64'][0,0]=1e100
+    with pytest.raises(RuntimeError,match='H4_LINEAR_F32_PRIMITIVE_NONFINITE'):
+        reference.predict_h4_linear_reference(x,state,contract=spec)
+
+
+def test_h4_linear_zero_initial_cannot_carry_fitted_parameters():
+    spec=_h4_contract();state=reference.h4_linear_zero_state(spec);state['intercept_f64'][0]=.1
+    with pytest.raises(RuntimeError,match='H4_LINEAR_EXACT_ZERO_INITIAL'):
+        reference.require_h4_linear_state(state,contract=spec)

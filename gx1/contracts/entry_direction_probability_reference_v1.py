@@ -263,3 +263,158 @@ def direction_within_fold_rank_diagnostics(
         "pooled_crossfold_diagnostic": pooled,
         "pooled_crossfold_is_within_fold_evidence": False,
     }
+
+
+# A distinct H4 task/state. The historical nonzero-price reference above is unchanged.
+H4_LINEAR_SCHEMA = 'gx1_H4_factored_linear_reference_v1'
+H4_LINEAR_SCIPY_VERSION = '1.15.3'
+H4_LINEAR_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json',
+    'sha256': '54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424'}
+_H4_LINEAR_BINDINGS = ('view_contract_sha256', 'normalization_contract_sha256',
+    'input_binding_contract_sha256', 'task_contract_sha256', 'fit_prior_contract_sha256')
+_H4_LINEAR_ARRAYS = ('coef_f64', 'intercept_f64', 'n_iter_i64')
+
+
+def _h4_linear_sha(value):
+    import hashlib
+    import json
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+
+
+def h4_linear_contract(*, feature_width, view_contract_sha256, normalization_contract_sha256,
+        input_binding_contract_sha256, task_contract_sha256, fit_prior_contract_sha256, design_ref):
+    """Bind a caller-authenticated own input/task identity; no I/O or model work."""
+    bindings = dict(zip(_H4_LINEAR_BINDINGS, (view_contract_sha256, normalization_contract_sha256,
+        input_binding_contract_sha256, task_contract_sha256, fit_prior_contract_sha256)))
+    _require(type(feature_width) is int and feature_width > 0 and design_ref == H4_LINEAR_DESIGN
+        and all(type(v) is str and len(v) == 64 and all(c in '0123456789abcdef' for c in v)
+            for v in bindings.values()), 'H4_LINEAR_CONTRACT_BINDINGS')
+    value = {'schema_version': H4_LINEAR_SCHEMA + '_contract', 'model_function': 'linear_h4_factored_preference',
+        'feature_width': feature_width, **bindings, 'design_ref': dict(design_ref),
+        'component_order': ['PREFERENCE_EVENT', 'UP_GIVEN_PREFERENCE_EVENT'],
+        'class_order': ['UP', 'DOWN', 'UNRESOLVED'], 'unknown_class': -1,
+        'solver_config': fixed_direction_probability_config(), 'sklearn_version': SKLEARN_VERSION,
+        'scipy_version': H4_LINEAR_SCIPY_VERSION, 'initial_component_logits_float32': [0.0, 0.0],
+        'fit_objective': '[sum_known_BCE_event+sum_directional_BCE_side+(norm2_coef_event+norm2_coef_side)/(2*C)]/n_known',
+        'intercept_penalized': False, 'class_weight': None, 'sample_weight': None,
+        'primitive_prediction_dtype': 'float32', 'stored_parameter_dtype': 'float64',
+        'solver_resume_authority': False, 'Entry_Exit_trade_authority': False}
+    return {**value, 'contract_sha256': _h4_linear_sha(value)}
+
+
+def _require_h4_linear_contract(contract):
+    _require(type(contract) is dict and set(_H4_LINEAR_BINDINGS) <= set(contract)
+        and {'feature_width', 'design_ref', 'contract_sha256'} <= set(contract), 'H4_LINEAR_CONTRACT_HEADER')
+    expected = h4_linear_contract(feature_width=contract['feature_width'], design_ref=contract['design_ref'],
+        **{k: contract[k] for k in _H4_LINEAR_BINDINGS})
+    _require(contract == expected, 'H4_LINEAR_CONTRACT_IDENTITY')
+    return contract
+
+
+def _h4_linear_support(labels, mask):
+    _require(isinstance(labels, np.ndarray) and labels.dtype == np.int64 and labels.ndim == 1
+        and len(labels) > 0 and isinstance(mask, np.ndarray) and mask.dtype == np.bool_
+        and mask.shape == labels.shape and np.isin(labels[mask], (0, 1, 2)).all()
+        and np.all(labels[~mask] == -1), 'H4_LINEAR_TRUE_TARGET_MASKS')
+    counts = np.bincount(labels[mask], minlength=3).tolist()
+    return {'full_rows': len(labels), 'known_rows': int(mask.sum()), 'unknown_rows': int((~mask).sum()),
+        'class_counts': counts, 'event_class_counts': [counts[2], counts[0] + counts[1]],
+        'side_class_counts': [counts[1], counts[0]]}
+
+
+def h4_linear_zero_state(contract):
+    """Real fresh LBFGS no-warmstart zero initializer; not native prior bias."""
+    spec = _require_h4_linear_contract(contract)
+    state = {'schema_version': H4_LINEAR_SCHEMA + '_state', 'contract': dict(spec), 'phase': 'INITIAL',
+        'FIT_support': {'full_rows': 0, 'known_rows': 0, 'unknown_rows': 0,
+            'class_counts': [0, 0, 0], 'event_class_counts': [0, 0], 'side_class_counts': [0, 0]},
+        'coef_f64': np.zeros((2, spec['feature_width']), np.float64),
+        'intercept_f64': np.zeros(2, np.float64), 'n_iter_i64': np.zeros(2, np.int64)}
+    return require_h4_linear_state(state, contract=spec)
+
+
+def require_h4_linear_state(state, *, contract):
+    """Validate the exact header and three numeric arrays, including disk readback."""
+    spec = _require_h4_linear_contract(contract)
+    _require(type(state) is dict and set(state) == {'schema_version', 'contract', 'phase', 'FIT_support', *_H4_LINEAR_ARRAYS}
+        and state['schema_version'] == H4_LINEAR_SCHEMA + '_state' and state['contract'] == spec
+        and state['phase'] in ('INITIAL', 'FIT'), 'H4_LINEAR_STATE_IDENTITY')
+    coef, intercept, iterations = (state[k] for k in _H4_LINEAR_ARRAYS)
+    _require(isinstance(coef, np.ndarray) and coef.dtype == np.float64
+        and coef.shape == (2, spec['feature_width']) and coef.flags.c_contiguous and np.isfinite(coef).all()
+        and isinstance(intercept, np.ndarray) and intercept.dtype == np.float64 and intercept.shape == (2,)
+        and intercept.flags.c_contiguous and np.isfinite(intercept).all()
+        and isinstance(iterations, np.ndarray) and iterations.dtype == np.int64 and iterations.shape == (2,)
+        and iterations.flags.c_contiguous and np.all((iterations >= 0) & (iterations <= spec['solver_config']['max_iter'])),
+        'H4_LINEAR_NUMERIC_STATE')
+    support = state['FIT_support']
+    _require(type(support) is dict and set(support) == {'full_rows', 'known_rows', 'unknown_rows',
+        'class_counts', 'event_class_counts', 'side_class_counts'}
+        and all(type(support[k]) is int and support[k] >= 0 for k in ('full_rows', 'known_rows', 'unknown_rows'))
+        and all(type(support[k]) is list and len(support[k]) == n
+            and all(type(v) is int and v >= 0 for v in support[k])
+            for k, n in (('class_counts', 3), ('event_class_counts', 2), ('side_class_counts', 2))),
+        'H4_LINEAR_SUPPORT_HEADER')
+    up, down, unresolved = support['class_counts']
+    _require(support['full_rows'] == support['known_rows'] + support['unknown_rows']
+        and support['known_rows'] == up + down + unresolved
+        and support['event_class_counts'] == [unresolved, up + down]
+        and support['side_class_counts'] == [down, up], 'H4_LINEAR_SUPPORT_COUNTS')
+    if state['phase'] == 'INITIAL':
+        _require(support['full_rows'] == 0 and not np.any(coef) and not np.any(intercept) and not np.any(iterations),
+            'H4_LINEAR_EXACT_ZERO_INITIAL')
+    else:
+        _require(all(v > 0 for v in (up, down, unresolved)), 'H4_LINEAR_FIT_BOTH_COMPONENT_CLASSES')
+    return state
+
+
+def _h4_linear_decision(matrix, coef, intercept):
+    # Keep sklearn binary decision_function's [n,width]@[width,1]+[1] shape.
+    with np.errstate(over='ignore', invalid='ignore'):
+        result = (matrix @ coef.reshape(1, -1).T + intercept.reshape(1)).reshape(-1)
+    return _logits(result)
+
+
+def fit_h4_linear_reference(matrix_f64, preference_class_i64, preference_mask_bool, *, contract, split='train'):
+    """Two fresh fixed fits on true masks; their sum is the common joint objective."""
+    _require(split == 'train', 'H4_LINEAR_TRAIN_ONLY_FIT')
+    spec = _require_h4_linear_contract(contract); x = _matrix(matrix_f64, width=spec['feature_width'])
+    support = _h4_linear_support(preference_class_i64, preference_mask_bool)
+    _require(len(x) == support['full_rows'] and all(v > 0 for v in support['class_counts']),
+        'H4_LINEAR_FIT_BOTH_COMPONENT_CLASSES')
+    import scipy
+    _require(scipy.__version__ == spec['scipy_version'], 'H4_LINEAR_SCIPY_VERSION')
+    event_mask = preference_mask_bool
+    side_mask = event_mask & (preference_class_i64 < 2)
+    coef, intercept, iterations = [], [], []
+    for selected, binary in ((event_mask, preference_class_i64[event_mask] < 2),
+            (side_mask, preference_class_i64[side_mask] == 0)):
+        rows = np.ascontiguousarray(x[selected], dtype=np.float64)
+        labels = binary.astype(np.int8, copy=False)
+        model = _classifier_type()(**fixed_direction_probability_config())
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            model.fit(rows, labels)
+        _require(not caught, 'H4_LINEAR_FIT_WARNING')
+        n_iter = _require_classifier(model, width=spec['feature_width'])
+        own_coef, own_intercept = model.coef_[0].copy(), model.intercept_.copy()
+        _require(np.array_equal(_h4_linear_decision(rows, own_coef, own_intercept),
+            _logits(model.decision_function(rows))), 'H4_LINEAR_F64_SOLVER_STATE_DECISION_PARITY')
+        coef.append(own_coef); intercept.append(float(own_intercept[0])); iterations.append(n_iter)
+    state = {'schema_version': H4_LINEAR_SCHEMA + '_state', 'contract': dict(spec), 'phase': 'FIT',
+        'FIT_support': support, 'coef_f64': np.ascontiguousarray(coef, dtype=np.float64),
+        'intercept_f64': np.asarray(intercept, np.float64), 'n_iter_i64': np.asarray(iterations, np.int64)}
+    return require_h4_linear_state(state, contract=spec)
+
+
+def predict_h4_linear_reference(matrix_f64, state, *, contract):
+    """Frozen F64 linear primitives explicitly cast to F32; no refit or solver state."""
+    spec = _require_h4_linear_contract(contract); own = require_h4_linear_state(state, contract=spec)
+    x = _matrix(matrix_f64, width=spec['feature_width'])
+    decisions = np.column_stack([_h4_linear_decision(x, own['coef_f64'][j], own['intercept_f64'][j:j+1]) for j in range(2)])
+    with np.errstate(over='ignore', invalid='ignore'):
+        logits = decisions.astype(np.float32)
+    _require(np.isfinite(logits).all(), 'H4_LINEAR_F32_PRIMITIVE_NONFINITE')
+    return {'h4_preference_component_logits': logits,
+        'h4_preference_prediction_valid': np.ones((len(x), 1), np.bool_)}

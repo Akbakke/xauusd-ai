@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T14:27:13.292659+00:00",
+  "observed_utc": "2026-12-04T19:02:07.349171+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_TEMPORAL_SCIENTIFIC_REVIEW_COMPLETE_NO_TRANSFER",
+  "status": "H4_LINEAR_CONTROL_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Bounded temporal study complete. No next plan/fit prepared or admitted; preserve outputs and isolate one measured cause before any new candidate.",
+  "next_action": "Prepare full genuine zero INITIAL over34926 ownprefixFIT rows, then exactfit/reload/newprocessprediction qualification; no mainfit yet.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Fixed ownprefix H4temporal study completed/reviewed: FITAUC0.859114,CONTROL0.499744; no later edge.",
+    "current_activity": "Fixed C1 linear H4 CPU source qualified; fresh INITIAL and genuine fit/reload qualification remain.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7431,7 +7431,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "No running technical failure. Strong FIT learning fails temporal transfer; underlying cause not isolated.",
+    "current_blocker": "No runtime failure; newlinear function not yet measured on genuine data.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -33958,8 +33958,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_TEMPORAL_SCIENTIFIC_REVIEW_COMPLETE_NO_TRANSFER",
-      "observed_utc": "2026-12-04T14:27:13.292659+00:00",
+      "status": "H4_LINEAR_CONTROL_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-04T19:02:07.349171+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33971,14 +33971,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Bounded temporal study complete. No next plan/fit prepared or admitted; preserve outputs and isolate one measured cause before any new candidate.",
+      "next_action": "Prepare full genuine zero INITIAL over34926 ownprefixFIT rows, then exactfit/reload/newprocessprediction qualification; no mainfit yet.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "TEMPORAL_SCI_REVIEW_COMPLETE",
+      "current_stage": "H4_LINEAR_SOURCE_QUALIFIED",
       "known_limits": [
         "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
         "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
@@ -34571,8 +34571,8 @@
       },
       "prepared_plan": null,
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
-        "sha256": "cbbc26c92c3dea2f6b540b1abaecfb6317d260c1b8deb89da2b66f00cfb9d6b0"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_001.json",
+        "sha256": "0b5d4897e6a99cbd02844eb684cced3161dc1d7dcff6bb9c7f266d94b524391b"
       },
       "first_output_readout": {
         "plan": {
@@ -42066,6 +42066,27 @@
       "H4_temporal_scientific_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_SCIENTIFIC_REVIEW_001.json",
         "sha256": "df2498160b827f03341d9d4a361110013fe925d2ec62ba2bbfdf49c79e60c8e3"
+      },
+      "next_H4_linear_control": {
+        "status": "SOURCE_QUALIFIED_NOT_PREPARED",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json",
+          "sha256": "54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424"
+        },
+        "source_preparation_authorized": false,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "plan_published": false,
+        "jobs": {},
+        "next_action": "Prepare full genuine zero INITIAL over34926 ownprefixFIT rows, then exactfit/reload/newprocessprediction qualification; no mainfit yet.",
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_001.json",
+          "sha256": "0b5d4897e6a99cbd02844eb684cced3161dc1d7dcff6bb9c7f266d94b524391b"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_METADATA_001.json",
+          "sha256": "15a5b9d1e4f89ba81c8529fd8daffc8d1ca9f2f60186c0360e14cf2d2590aab3"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

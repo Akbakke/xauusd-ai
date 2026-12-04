@@ -7,15 +7,44 @@ Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
 kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
 Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
 
-Status: H4_TEMPORAL_SCIENTIFIC_REVIEW_COMPLETE_NO_TRANSFER.
+Status: H4_LINEAR_CONTROL_SOURCE_QUALIFIED.
 Bruker bestilte04.12 mål og gjennomføring av den avgrensede tidskontrollen. Den er
-fullført og kontrollert. Alle seks globale treningsporter er false; ingen aktiv eller
-forberedt plan. Kildebølge `5f0874fff` er pushet; senere commit inneholder sluttstatus.
+fullført og kontrollert. Bruker har deretter bestilt én regularisert lineær kontroll.
+Ny H4_LINEAR_CONTROL_DESIGN_001.json er adoptert for kildeforberedelse, ikke kjøring.
+Alle seks globale treningsporter er false; ingen aktiv eller forberedt plan. Kildebølge `5f0874fff` er pushet; senere commit inneholder sluttstatus.
 
 Bevar33utrackede `configs/research/NATIVE_TA_OOF_*`. De forklarer generisk
 BLOCK_DIRTY_WORKTREE; OPEN_QUALIFICATION_REQUIREMENTS består. Ingen universell main-fit-PASS.
 Prosjektmålet er fortsatt uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler.
+
+## Ny lineær kontroll — kilde kvalifisert, ikke kjørt
+
+H4_LINEAR_CONTROL_DESIGN_001.json er adoptert under next_H4_linear_control.
+Fast eksisterende L2/C1/LBFGS-oppskrift, tol1e-4/maks500, uten klassevekter/warmstart.
+To binærfits: event på alle29774 kjente, side på15186 UP/DOWN; UNKNOWN ute av begge,
+UNRES bare event. Ingen indre hyperparametervalidering eller CONTROL-basert valg.
+Dette er én fast oppskriftskontroll, ikke optimal regularisering eller en ren
+kapasitetsisolasjon. Viewet beholder6264 felt og alle familier/TF, men bare fire
+observerte landmarks per strøm. Bare egen prefix-normalisering brukes, i RAM.
+Linear INITIAL har nullkoeffisienter/nullintercepts, ulikt native prior-bias.
+Begge INITIAL-referanser holdes adskilt i samme uendrede proper-scoreeier.
+
+71 integrerte nye tester bestod. Actual canonical INITIAL-metadata bestod med
+233 sourceowners og0 payload/state/classifierfit/CUDA/CLAIM. Gamle workerbytes og
+hele gamle probability-reference-fil er eksakt gjenopprettet/bevart; C1-opphavet
+bevises mot30cc. Ingen gammel binærstate ommerkes til H4. Normalizer/datahelper/view,
+native modell/forward/loss og alle ressurs-/shellvakter er uendret. 12G/512M CPU-
+producer og900s intern grense gjenbrukes. Se H4_LINEAR_SOURCE_QUALIFICATION_001.json.
+
+Neste er separat INITIAL, WARM og COLD med egne immutable planer og SOURCE/FINAL.
+INITIAL måler full34926 FIT og faktisk støtte for første96+siste14 kjente rader.
+WARM fitter disse110 og sjekker publisert state; COLD gjentar prediksjon i ny prosess.
+Dette er primitive-state/prediksjonsparitet, ikke LBFGS-optimizerresume. Kvalifikasjons-
+vekter brukes aldri til main. Først etter dette kan én ny scientific-plan innrømmes.
+Direkte lineær/native-prisbanepar sammenlignes på begge modellvalgte retninger i
+samme observerbare intersection, i tillegg til alle egne valg mot LONG/DOWN.
+Tomt intersection gir0/None; ingen side gis til UNRES. Alle seks måneder beholdes.
 
 ## Resultat: svak overføring også innen2021
 
@@ -103,8 +132,10 @@ brukes som strict-prefix-kontroller.
 
 ## Ikke gjort og neste grense
 
-Den avgrensede tidskontrollen er ferdig. Ingen ny kandidat, plan eller fit er forberedt
-eller innrømmet. Årsaken til svak overføring er ikke isolert. En eventuell ny bølge må
+Den avgrensede tidskontrollen er ferdig. En lineær C1/L2-kontroll med egen identitet
+er nå i kildeforberedelse under next_H4_linear_control. Ingen ny plan eller fit
+er innrømmet. Den bruker fire ekte landmarks per strøm, ikke native fulle historier.
+Oppskriften er arvet og forhåndslåst, ikke optimert ved indre validering eller CONTROL. Årsaken til svak overføring er ikke isolert. En eventuell ny bølge må
 først avgrense ett målt, falsifiserbart spørsmål og gjenbruke lagrede outputs. Ingen
 automatisk serie, modellsøk eller terskel-/epochvalg på CONTROL. Avhengighet, ledetid,
 kausal hendelsesfangst, stabil generalisering og økonomi gjenstår før edgeclaim.

@@ -4058,3 +4058,193 @@ def test_h4_temporal_scientific_diagnostics_retain_unknown_negative_mfe_and_dist
         assert set(paths[unit]['references'])=={'own_chosen','alwaysLONG_PRIMARY','alwaysDOWN'}
     assert report['proper']['model']==metric['model'] and report['proper']['own_FIT_prior']==metric['own_FIT_prior']
     assert 'encoded_INITIAL' in report['proper']
+
+
+@pytest.mark.parametrize('role,geometry',[
+    ('initial',(0,364,34926,1,34926,0)),('warm',(2,2,110,2,220,0)),
+    ('cold',(0,2,110,1,110,0)),('scientific',(2,736,70579,2,70579,35653))])
+def test_h4_linear_role_limits_keep_distinct_fit_view_prediction_and_CONTROL_scopes(role,geometry):
+    counts=x._h4_linear_limits(role)
+    assert tuple(counts[k]for k in('classifier_fits','view_batches','view_rows','prediction_calls','prediction_rows','CONTROL_rows'))==geometry
+    assert counts['NN_forwards']==counts['TEST_rows']==counts['normalization_fits']==counts['target_statistics_fits']==0
+    assert counts['linear_state_archive_writes']==int(role!='cold')
+    assert counts['linear_state_archive_readbacks']==2*int(role!='cold')
+    assert counts['linear_state_archive_loads']==int(role=='cold')
+    assert counts['frozen_prediction_packet_loads']==2*int(role=='scientific')
+    assert counts['SCORE_source_npz_decodes']==int(role=='scientific')
+
+
+@pytest.mark.parametrize('operation',['constructor','fit','decision','zero_state','pure_fit','pure_predict','np_load','torch_model'])
+def test_h4_linear_metadata_context_forbids_classifier_numerics_and_payloads(operation):
+    from sklearn.linear_model import LogisticRegression
+    pure=x._h4_linear_owner()
+    with x.h4_linear_metadata_only(),pytest.raises(RuntimeError,match='METADATA_'):
+        if operation=='constructor':LogisticRegression()
+        elif operation=='fit':LogisticRegression.fit(None,None,None)
+        elif operation=='decision':LogisticRegression.decision_function(None,None)
+        elif operation=='zero_state':pure.h4_linear_zero_state(None)
+        elif operation=='pure_fit':pure.fit_h4_linear_reference(None,None,None,contract=None)
+        elif operation=='pure_predict':pure.predict_h4_linear_reference(None,None,contract=None)
+        elif operation=='np_load':np.load('/forbidden.npz')
+        else:torch.nn.Linear(1,1)
+
+
+@pytest.mark.parametrize('role,admitted',[('initial',False),('initial',True),('warm',False),('warm',True),
+    ('cold',True),('scientific',True)])
+def test_h4_linear_gate_has_exact_training_roles_and_physical_SOURCE(monkeypatch,role,admitted):
+    plan,binding,policy=gate(monkeypatch,admitted)
+    plan['role']=role
+    training=admitted and role in('warm','scientific')
+    for key in('training_enabled','native_training_enabled'):policy[key]=training
+    policy['probe']['training_authorized']=training
+    x._h4_linear_gate(policy,plan,binding,admitted)
+    policy['full_epoch_training_allowed']=True
+    with pytest.raises(ValueError,match='H4_LINEAR_GLOBAL_FLAGS'):x._h4_linear_gate(policy,plan,binding,admitted)
+
+
+@pytest.mark.parametrize('fault',['wrong_plan','remaining','claimed','extra_scope','backup_unverified'])
+def test_h4_linear_gate_rejects_scope_or_backup_drift(monkeypatch,fault):
+    plan,binding,policy=gate(monkeypatch,True);plan['role']='initial';g=policy['probe']
+    if fault=='wrong_plan':g['plan']=ref('/wrong.json')
+    elif fault=='remaining':g['remaining_invocations']=2
+    elif fault=='claimed':g['claimed_invocations']=1
+    elif fault=='extra_scope':g['training_authorized']=True
+    else:g['SOURCE_backup_verified']=False
+    with pytest.raises(ValueError,match='H4_LINEAR_'):x._h4_linear_gate(policy,plan,binding,True)
+
+
+def test_h4_linear_view_converts_qualified_CPU_tensor_packets_and_retains_actual_tail(monkeypatch):
+    from gx1.models import native_m5_price_path_research_v1 as views
+    observed=[];normalization={'own_prefix':True};context={'normalization':normalization}
+    def packet(ctx,take):
+        assert ctx is context;observed.append(take.copy())
+        return {'features':{'genuine':torch.from_numpy(take[:,None].astype(np.float32))}}
+    def take(raw,*,input_normalization):
+        assert input_normalization is normalization and raw['genuine'].dtype==np.float32
+        a=raw['genuine'];return {'flat_f32':np.concatenate((a,a+1),axis=1),
+            'contract_sha256':'v','normalization_sha256':'n'}
+    monkeypatch.setattr(x.data,'packet',packet);monkeypatch.setattr(views,'take',take)
+    plan={'metadata':{'feature_width':2,'view_contract_sha256':'v','input_normalization_sha256':'n'}}
+    counts={'view_batches':0,'view_rows':0};rows=np.arange(97,dtype=np.int64)
+    matrix=x._h4_linear_matrix(plan,context,rows,counts)
+    assert matrix.dtype==np.float64 and np.array_equal(matrix[:,0],rows) and [len(a)for a in observed]==[96,1]
+    assert counts=={'view_batches':2,'view_rows':97}
+
+
+def _linear_score_fixture(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    prior=evidence._seal({'schema_version':evidence._H4_PREFERENCE_SCHEMA+'_FIT_class_prior',
+        'class_order':['UP','DOWN','UNRESOLVED'],'class_counts':[1,1,3],
+        'probabilities':[.2,.2,.6],'rows':5,'known_rows':5,'unknown_rows':0})
+    encoded=np.asarray([np.log(2/3),0.],np.float32)
+    design={'native_reference':{'model_contract':{'initial_component_logits_float32':encoded.tolist()}}}
+    plan={'inputs':{'linear_design':ref('/design.json'),'h4_fit_class_prior':ref('/prior.json')}}
+    original=x.base.read
+    monkeypatch.setattr(x.base,'read',lambda b:design if b['path']=='/design.json' else prior if b['path']=='/prior.json' else original(b))
+    target={'issue_ns':np.arange(5,dtype=np.int64),'preference_class':np.array([0,1,2,2,2],np.int64),'preference_mask':np.ones(5,bool)}
+    prediction={'h4_preference_component_logits':np.zeros((5,2),np.float32),'h4_preference_prediction_valid':np.ones((5,1),bool)}
+    return plan,target,prediction,prior,encoded
+
+
+def test_h4_linear_zero_INITIAL_is_scored_separately_from_prior_biased_encoded_INITIAL(monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    plan,target,prediction,prior,encoded=_linear_score_fixture(monkeypatch)
+    metric=x._h4_linear_proper(plan,target,prediction)
+    assert metric['proper']['model']==metric['own_zero_INITIAL']['joint']
+    assert metric['model_minus_own_zero_INITIAL']['joint']['NLL']==0.
+    assert metric['proper']['model']['NLL']!=metric['proper']['encoded_INITIAL']['NLL']
+    for original in(metric['proper'],metric['own_zero_INITIAL']['proper']):
+        assert original['contract_sha256']==evidence._sha({k:v for k,v in original.items()if k!='contract_sha256'})
+    assert metric['proper']['own_FIT_prior']==metric['own_zero_INITIAL']['proper']['own_FIT_prior']
+    with pytest.raises(ValueError,match='H4_FACTORED_SCORE_ANALYTIC_INITIAL'):
+        evidence.h4_factored_preference_score_sums(component_logits=prediction['h4_preference_component_logits'],
+            prediction_valid=prediction['h4_preference_prediction_valid'],target_class=target['preference_class'],
+            target_known=target['preference_mask'],class_prior=prior,initial_component_logits_float32=np.zeros(2,np.float32))
+
+
+@pytest.mark.parametrize('disjoint',[False,True])
+def test_h4_linear_paths_use_BOTH_directional_intersection_distinct_masks_and_no_UNRES_side_imputation(disjoint):
+    n=4;target={'issue_ns':np.arange(n,dtype=np.int64),'preference_mask':np.array([True,True,False,True])}
+    # Positive event logit chooses a side; negative event logit chooses UNRES.
+    linear=np.asarray([[4,3],[4,-3],[-8,1],[-8,-1]],np.float32)
+    native=np.asarray([[-8,1],[-8,-1],[4,3],[4,-3]],np.float32) if disjoint else np.asarray([[4,-3],[-8,1],[4,3],[-8,1]],np.float32)
+    def packet(z):return {'h4_preference_component_logits':z,'h4_preference_prediction_valid':np.ones((n,1),bool)}
+    source={'path_observed':np.ones((n,5),bool),'scale_known':np.ones((n,5),bool)}
+    source['scale_known'][1,3]=False
+    for unit in('atr','bps'):
+        for field in('mfe','pre_mfe_mae_lower','pre_mfe_mae_upper'):
+            source[field+'_'+unit]=np.full((n,5,2),.2 if field=='mfe' else .1,np.float64)
+    source['mfe_atr'][0,3,0]=-.1
+    report=x._h4_linear_path_report({'path_summary_quantiles':[0.,.5,1.]},source,target,packet(linear),packet(native))
+    both=report['path_comparison']['atr']['both_directional'];own=report['path_comparison']['atr']['all_linear']
+    assert report['no_UNRES_side_imputed'] and report['both_directional_rows']==(0 if disjoint else 1)
+    assert own['forecast_selected_rows']==2 and own['observable_rows']==1
+    assert report['path_comparison']['bps']['all_linear']['observable_rows']==2
+    assert own['references']['linear_chosen']['mfe']['negative_count']==1
+    for values in both['references'].values():
+        assert values['mfe']['count']==(0 if disjoint else 1)
+        if disjoint:assert values['mfe']['mean'] is None and all(q['value'] is None for q in values['mfe']['quantiles'])
+
+
+def test_h4_linear_scientific_failed_FIT_never_loads_CONTROL_or_frozen_predictions(monkeypatch,tmp_path):
+    counts={k:0 for k in x._h4_linear_limits('scientific')};calls=[]
+    target={'issue_ns':np.arange(3,dtype=np.int64),'source_rows':np.arange(3,dtype=np.int64),
+        'preference_class':np.array([0,1,2],np.int64),'preference_mask':np.ones(3,bool)}
+    def context(plan,population,counters,shared_provider=None):
+        calls.append(population);return {'rows':3},target,np.arange(3,dtype=np.int64)
+    monkeypatch.setattr(x,'_h4_linear_context',context)
+    monkeypatch.setattr(x,'_h4_linear_matrix',lambda *a:np.zeros((3,2),np.float64))
+    monkeypatch.setattr(x,'_h4_linear_process',lambda:{'pid':1})
+    def failed(*a,**k):raise ValueError('deliberate FIT convergence failure')
+    monkeypatch.setattr(x._h4_linear_owner(),'fit_h4_linear_reference',failed)
+    plan={'role':'scientific','metadata':{'linear_contract':{}},'limits':counts,'model_function':'linear_h4_factored_preference'}
+    with pytest.raises(ValueError,match='deliberate FIT'):x._h4_linear_execute(plan,tmp_path)
+    assert calls==['fit'] and list(tmp_path.iterdir())==[]
+
+
+@pytest.mark.parametrize('role',['initial','warm','scientific'])
+def test_h4_linear_state_publication_counts_both_actual_disk_readbacks(role,tmp_path):
+    pure=x._h4_linear_owner()
+    contract=pure.h4_linear_contract(feature_width=2,view_contract_sha256='a'*64,normalization_contract_sha256='b'*64,
+        input_binding_contract_sha256='c'*64,task_contract_sha256='d'*64,fit_prior_contract_sha256='e'*64,design_ref=x.H4_LINEAR_DESIGN)
+    state=pure.h4_linear_zero_state(contract);counts=dict.fromkeys(x._h4_linear_limits(role),0)
+    metadata,saved,restored=x._h4_linear_state_publish(tmp_path,state,contract,counts)
+    assert counts['linear_state_archive_writes']==x._h4_linear_limits(role)['linear_state_archive_writes']==1
+    assert counts['linear_state_archive_readbacks']==x._h4_linear_limits(role)['linear_state_archive_readbacks']==2
+    assert all(np.array_equal(restored[k],state[k])for k in x.H4_LINEAR_NUMERIC)
+    assert x.base.read(metadata)['arrays']==saved['arrays'] and set(saved['array_headers'])==set(x.H4_LINEAR_NUMERIC)
+
+
+@pytest.mark.parametrize('class_counts',[[0,55,55],[55,0,55],[55,55,0],[1.,1,108],None])
+def test_h4_linear_WARM_builder_rejects_missing_genuine_110_both_component_support(monkeypatch,class_counts):
+    paths={x.SELF_PATH,x.SELF_TEST,'gx1/contracts/entry_direction_probability_reference_v1.py',
+        'tests/test_entry_direction_probability_reference_v1.py',x.MODEL_PATH,'gx1/models/native_m5_price_path_research_v1.py',
+        'gx1/audit/native_future_state_oof_prefix_data_v1.py','gx1/audit/native_ta_feature_evidence_v1.py',
+        'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh'}
+    owners={k:'a'*64 for k in paths};contract={'own':True}
+    monkeypatch.setattr(x.base,'sha',lambda path:'a'*64)
+    monkeypatch.setattr(x,'_h4_linear_inputs',lambda _:({},None,{}, {'linear_contract':contract},None))
+    result={'qualification_support':{'rows':110,'known_rows':110,'unknown_rows':0,'class_counts':class_counts}}
+    monkeypatch.setattr(x,'_h4_linear_parent',lambda *a:({'metadata':{'linear_contract':contract},'source_owners':owners},result))
+    with pytest.raises(ValueError,match='H4_LINEAR_WARM_OWN_BOTH_CLASS_SUPPORT'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_WARM_20261204_001',role='warm',source_owners=owners,parent={})
+
+
+def test_h4_linear_source_bridge_preserves_all_old_worker_bytes_and_dispatch():
+    proof=x.h4_linear_source_bridge()
+    assert proof['before_commit']=='30cc97088'
+    assert proof['all_old_CPU_CUDA_functions_and_dispatch_preserved'] is proof['only_explicit_linear_opt_in_added'] is True
+
+
+@pytest.mark.parametrize('fault',['new_profile','old_function','dispatch'])
+def test_h4_linear_source_bridge_rejects_changed_scope_or_old_numerics(monkeypatch,fault):
+    original=Path.read_text
+    def changed(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        if path==x.base.REPO/x.SELF_PATH:
+            if fault=='new_profile':return value.replace("matrix = np.empty((len(take),plan['metadata']['feature_width']),np.float64)","matrix = np.empty((len(take),plan['metadata']['feature_width']),np.float32)",1)
+            if fault=='old_function':return value.replace("        raise ValueError('FULL_DIRECTION_STUDY_' + reason)","        raise RuntimeError('FULL_DIRECTION_STUDY_' + reason)",1)
+            return value.replace("if __name__ == '__main__':\n    _dispatch_h4_linear_main()","if __name__ == '__main__':\n    _dispatch_scientific_main()",1)
+        return value
+    monkeypatch.setattr(Path,'read_text',changed)
+    with pytest.raises(ValueError,match='H4_LINEAR_SOURCE_'):x.h4_linear_source_bridge()
