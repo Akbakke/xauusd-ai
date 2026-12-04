@@ -1652,6 +1652,162 @@ def h4_preference_score_sums(*, logits, prediction_valid, target_class, target_k
         'predictive_edge_proven': False, 'realized_economics_proven': False})
 
 
+def h4_factored_preference_log_probabilities(component_logits):
+    """F64 joint posterior from actual F32 [event, UP-given-event] primitives."""
+    z = component_logits
+    _need(isinstance(z, np.ndarray) and z.dtype == np.float32 and z.ndim == 2
+        and z.shape[1] == 2 and np.isfinite(z).all(), 'H4_FACTORED_POSTERIOR_PRIMITIVES')
+    e, s = z.astype(np.float64).T
+    event, up, down = -np.logaddexp(0., -e), -np.logaddexp(0., -s), -np.logaddexp(0., s)
+    logp = np.column_stack((event + up, event + down, -np.logaddexp(0., e)))
+    mass = np.exp(logp).sum(axis=1, dtype=np.float64); tolerance = 4 * np.finfo(np.float64).eps
+    _need(np.isfinite(logp).all() and np.all((mass >= 1. - tolerance) & (mass <= 1. + tolerance)),
+        'H4_FACTORED_POSTERIOR_NORMALIZED')
+    return logp
+
+
+def h4_factored_preference_score_sums(*, component_logits, prediction_valid, target_class,
+        target_known, class_prior, initial_component_logits_float32=None):
+    """Pure unchanged joint proper/argmax semantics plus conditional-side diagnostics."""
+    prior = class_prior
+    _need(prior['contract_sha256'] == _sha({k: v for k, v in prior.items() if k != 'contract_sha256'})
+        and prior['schema_version'] == _H4_PREFERENCE_SCHEMA + '_FIT_class_prior'
+        and prior['class_order'] == list(_H4_PREFERENCE_CLASSES), 'H4_FACTORED_SCORE_OWN_PRIOR')
+    counts = prior['class_counts']; probabilities = np.asarray(prior['probabilities'], np.float64)
+    _need(type(counts) is list and len(counts) == 3 and all(type(v) is int and v > 0 for v in counts)
+        and type(prior['known_rows']) is int and prior['known_rows'] == sum(counts)
+        and type(prior['rows']) is int and type(prior['unknown_rows']) is int
+        and prior['rows'] == prior['known_rows'] + prior['unknown_rows'] and prior['unknown_rows'] >= 0
+        and probabilities.shape == (3,) and np.isfinite(probabilities).all()
+        and np.array_equal(probabilities, np.asarray(counts, np.float64) / np.float64(sum(counts)))
+        and np.all((probabilities > 0) & (probabilities < 1)), 'H4_FACTORED_SCORE_FROZEN_PRIOR_COUNTS')
+    _need(isinstance(component_logits, np.ndarray) and component_logits.dtype == np.float32
+        and component_logits.ndim == 2 and component_logits.shape[1] == 2 and len(component_logits) > 0,
+        'H4_FACTORED_SCORE_COMPONENT_AXIS')
+    n = len(component_logits)
+    _need(isinstance(prediction_valid, np.ndarray) and prediction_valid.dtype == np.bool_ and prediction_valid.shape == (n, 1)
+        and isinstance(target_class, np.ndarray) and target_class.dtype == np.int64 and target_class.shape == (n,)
+        and isinstance(target_known, np.ndarray) and target_known.dtype == np.bool_ and target_known.shape == (n,)
+        and np.isin(target_class[target_known], (0, 1, 2)).all() and np.all(target_class[~target_known] == -1),
+        'H4_FACTORED_SCORE_TARGET_VALIDITY_AXES')
+    valid = prediction_valid[:, 0]
+    valid_logp = h4_factored_preference_log_probabilities(component_logits[valid])
+    prediction = np.full(n, -2, np.int64)
+    if valid.any():
+        # Equivalent joint pairwise log-odds avoid saturated-posterior/cancellation ties.
+        ev, side_logit = component_logits[valid].astype(np.float64).T
+        up_vs_unresolved = ev - np.logaddexp(0., -side_logit)
+        down_vs_unresolved = ev - np.logaddexp(0., side_logit)
+        choice = np.full(int(valid.sum()), -1, np.int64)
+        choice[(side_logit > 0) & (up_vs_unresolved > 0)] = 0
+        choice[(side_logit < 0) & (down_vs_unresolved > 0)] = 1
+        choice[(ev <= 0) | ((up_vs_unresolved < 0) & (down_vs_unresolved < 0))] = 2
+        prediction[valid] = choice
+    selected = target_known & valid; y = target_class[selected]; scored = int(selected.sum())
+    z = component_logits[selected].astype(np.float64); lp = valid_logp[target_known[valid]]
+    count64 = np.asarray(counts, np.float64); side_counts = count64[:2]
+    side_prior = side_counts / side_counts.sum(dtype=np.float64)
+    exact_bias = np.array([np.log(side_counts.sum(dtype=np.float64) / count64[2]),
+        np.log(count64[0] / count64[1])], np.float64)
+    encoded = exact_bias.astype(np.float32)
+    if initial_component_logits_float32 is not None:
+        initial = initial_component_logits_float32
+        _need(isinstance(initial, np.ndarray) and initial.dtype == np.float32 and initial.shape == (2,)
+            and np.array_equal(initial, encoded), 'H4_FACTORED_SCORE_ANALYTIC_INITIAL')
+    initial_lp = h4_factored_preference_log_probabilities(encoded[None])[0]
+
+    def joint(logp, probability):
+        if scored:
+            nll_sum = float((-logp[np.arange(scored), y]).sum(dtype=np.float64))
+            brier_sum = float(np.square(probability - np.eye(3, dtype=np.float64)[y]).sum(axis=1).sum(dtype=np.float64))
+            _need(np.isfinite(nll_sum) and np.isfinite(brier_sum), 'H4_FACTORED_SCORE_PROPER_FINITE')
+        else: nll_sum = brier_sum = None
+        auc = {}
+        for j, name in enumerate(_H4_PREFERENCE_CLASSES):
+            positive = y == j; pos = int(positive.sum()); neg = scored - pos
+            other = [k for k in range(3) if k != j]
+            rank = logp[:, j] - np.logaddexp(logp[:, other[0]], logp[:, other[1]])
+            auc[name] = {'positive_count': pos, 'negative_count': neg,
+                'AUC': metrics.exact_auc(rank, positive) if pos and neg else None,
+                'status': 'KNOWN' if pos and neg else 'UNKNOWN_NO_BOTH_CLASSES'}
+        return {'known_count': scored, 'NLL_sum': nll_sum, 'NLL': nll_sum / scored if scored else None,
+            'multiclass_Brier_sum': brier_sum, 'multiclass_Brier': brier_sum / scored if scored else None,
+            'OVR_AUC': auc}
+
+    own = joint(lp, np.exp(lp))
+    frozen = joint(np.broadcast_to(np.log(probabilities), (scored, 3)), np.broadcast_to(probabilities, (scored, 3)))
+    initial_joint = joint(np.broadcast_to(initial_lp, (scored, 3)), np.broadcast_to(np.exp(initial_lp), (scored, 3)))
+    side = y != 2; side_y = y[side]; side_n = len(side_y)
+
+    def conditional(logp, probability, rank):
+        pos = int((side_y == 0).sum()); neg = side_n - pos
+        nll = float((-logp[np.arange(side_n), side_y]).sum(dtype=np.float64)) if side_n else None
+        brier = float(np.square(probability - np.eye(2, dtype=np.float64)[side_y]).sum(axis=1).sum(dtype=np.float64)) if side_n else None
+        return {'known_count': side_n, 'NLL_sum': nll, 'NLL': nll / side_n if side_n else None,
+            'two_class_Brier_sum': brier, 'two_class_Brier': brier / side_n if side_n else None,
+            'UP_AUC': metrics.exact_auc(rank, side_y == 0) if pos and neg else None,
+            'UP_count': pos, 'DOWN_count': neg, 'AUC_status': 'KNOWN' if pos and neg else 'UNKNOWN_NO_BOTH_CLASSES'}
+
+    def side_score(s):
+        logp = np.column_stack((-np.logaddexp(0., -s), -np.logaddexp(0., s)))
+        return conditional(logp, np.exp(logp), s)
+
+    own_side = side_score(z[side, 1])
+    frozen_side = conditional(np.broadcast_to(np.log(side_prior), (side_n, 2)),
+        np.broadcast_to(side_prior, (side_n, 2)), np.full(side_n, exact_bias[1], np.float64))
+    initial_side = side_score(np.full(side_n, np.float64(encoded[1]), np.float64))
+
+    def chain(components, proper):
+        event = float(np.logaddexp(0., np.where(side, -components[:, 0], components[:, 0])).sum(dtype=np.float64)) if scored else None
+        side_sum = float(np.logaddexp(0., np.where(side_y == 0, -components[side, 1], components[side, 1])).sum(dtype=np.float64)) if scored else None
+        total = event + side_sum if scored else None
+        return {'known_count': scored, 'conditional_count': side_n, 'event_NLL_sum': event,
+            'conditional_side_NLL_sum': side_sum, 'chain_NLL_sum': total,
+            'chain_NLL': total / scored if scored else None,
+            'joint_NLL_sum_minus_chain_NLL_sum': proper['NLL_sum'] - total if scored else None}
+
+    choices = {name: prediction == j for j, name in enumerate(_H4_PREFERENCE_CLASSES)}
+    choices.update(exact_tie=prediction == -1, unavailable=prediction == -2)
+    support = {name: {'known': int((mask & target_known).sum()), 'UNKNOWN': int((mask & ~target_known).sum())}
+        for name, mask in choices.items()}
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_factored_fixed_output_scores',
+        'class_order': list(_H4_PREFERENCE_CLASSES), 'component_order': ['PREFERENCE_EVENT', 'UP_GIVEN_PREFERENCE_EVENT'],
+        'full_rows': n, 'known_rows': int(target_known.sum()), 'unknown_rows': int((~target_known).sum()),
+        'prediction_valid_rows': int(valid.sum()), 'known_valid_rows': scored,
+        'known_unavailable_rows': int((target_known & ~valid).sum()),
+        'true_class_counts': np.bincount(target_class[target_known], minlength=3).tolist(),
+        'prediction_counts': {name: int(mask.sum()) for name, mask in choices.items()}, 'forecast_target_support': support,
+        'model': own, 'own_FIT_prior': frozen, 'encoded_INITIAL': initial_joint,
+        'initial_component_logits_float32': encoded.tolist(),
+        'model_minus_prior': {k: own[k] - frozen[k] if scored else None for k in ('NLL', 'multiclass_Brier')},
+        'model_minus_encoded_INITIAL': {k: own[k] - initial_joint[k] if scored else None for k in ('NLL', 'multiclass_Brier')},
+        'conditional_UP_DOWN': {'cohort': 'retrospective_true_UP_or_DOWN_and_forecast_valid_only',
+            'selected_rows': side_n, 'selected_mask_sha256': metrics.digest(selected & np.isin(target_class, (0, 1))),
+            'excluded_true_UNRESOLVED_rows': int((target_known & (target_class == 2)).sum()),
+            'excluded_UNKNOWN_rows': int((~target_known).sum()),
+            'excluded_true_UP_DOWN_unavailable_rows': int((target_known & ~valid & np.isin(target_class, (0, 1))).sum()),
+            'model': own_side, 'own_FIT_prior_renormalized_original_counts': frozen_side, 'encoded_INITIAL': initial_side,
+            'model_minus_prior': {k: own_side[k] - frozen_side[k] if side_n else None for k in ('NLL', 'two_class_Brier')},
+            'frozen_prior_original_counts_UP_DOWN': counts[:2], 'frozen_prior_probabilities_UP_DOWN': side_prior.tolist(),
+            'UP_AUC_rank': 'float64_primitive_side_logit_s',
+            'Brier_definition': 'sum_of_two_squared_probability_errors_no_division_by_two',
+            'forecast_rule_changed': False, 'target_statistics_fits': 0, 'later_generalization_proven': False},
+        'joint_NLL_chain_rule': {'model': chain(z, own),
+            'own_FIT_prior': chain(np.broadcast_to(exact_bias, (scored, 2)), frozen),
+            'encoded_INITIAL': chain(np.broadcast_to(encoded.astype(np.float64), (scored, 2)), initial_joint),
+            'normalization': 'event_plus_event_conditional_side_sum_over_same_full_known_valid_count',
+            'extra_head_weights': False, 'separate_side_count_normalization': False},
+        'FIT_prior_contract_sha256': prior['contract_sha256'], 'proper_cohort': 'same_target_known_and_forecast_valid_rows',
+        'OVR_rank': 'stable_float64_log_p_class_minus_logaddexp_other_class_log_probabilities',
+        'Brier_definition': 'sum_of_three_squared_probability_errors_no_division_by_three',
+        'posterior_probability_sum_tolerance': float(4 * np.finfo(np.float64).eps),
+        'posterior_clipping_or_joint_renormalization': False,
+        'joint_argmax_comparisons': 'UP_DOWN=s;UP_UNRES=e-logaddexp(0,-s);DOWN_UNRES=e-logaddexp(0,s)',
+        'exact_prediction_ties': 'separate_no_unique_prediction_not_UNRESOLVED',
+        'target_statistics_fits': 0, 'model_constructions': 0, 'NN_forwards': 0,
+        'forecast_rule_changed': False, 'predictive_edge_proven': False, 'realized_economics_proven': False})
+
+
 _H4_SCORE_PATH_KEYS = _H4_PREFERENCE_SOURCE_KEYS + ('mfe_bps', 'pre_mfe_mae_lower_bps', 'pre_mfe_mae_upper_bps')
 _H4_ASSOCIATION_KEYS = ('assigned_leg_index', 'association_known', 'association_positive', 'phase_before0_after1')
 

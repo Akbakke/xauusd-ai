@@ -8152,9 +8152,10 @@ def require_full_direction_cuda_qualification_execution(*,plan_sha256,role):
         and p['M1_used'] is p['GC_used'] is p['TEST_read_allowed'] is False
         and p['Entry_Exit_broker_orders_spending_promotion_authority'] is False,'FULL_DIRECTION_QUALIFICATION_PLAN')
     function = p.get('model_function')
-    need(function in (None,'native_relative_path_mean','native_h4_conservative_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')
+    need(function in (None,'native_relative_path_mean','native_h4_conservative_preference','native_h4_factored_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')
     relative = function == 'native_relative_path_mean'
-    h4 = function == 'native_h4_conservative_preference'
+    factored = function == 'native_h4_factored_preference'
+    h4 = function in ('native_h4_conservative_preference','native_h4_factored_preference')
     geometry = {'initial':(736,70579,0),'warm':(2,119,2),'cold':(1,23,1)} if h4 else {'initial':(736,70579,0),'warm':(2,125,2),'cold':(1,29,1)} if relative else {
         'initial':(736,70579,0),'warm':(2,159,2),'cold':(1,63,1)}
     forwards,rows,updates = geometry[role]
@@ -8164,7 +8165,7 @@ def require_full_direction_cuda_qualification_execution(*,plan_sha256,role):
     if relative or h4:
         required['target_statistics_fits'] = 0
         if technical:
-            required.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=2*int(role=='warm'))
+            required.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=(3 if factored else 2)*int(role=='warm'))
     need(type(limits) is dict and all(type(v) is int and v >= 0 for v in limits.values())
         and all(type(limits.get(k)) is int and limits[k] == v for k,v in required.items()),'FULL_DIRECTION_QUALIFICATION_COUNTS')
     for key in ('model_fits','prior_fits','calibration_fits','M1_rows','GC_rows'):
@@ -8209,6 +8210,11 @@ def full_direction_cuda_scientific_source_bridge(expected_before):
     end = '# END GX1 FULL DIRECTION CUDA SCIENTIFIC GUARDS 20261203\n'
     need(restored[name].count(begin) == 1 and restored[name].endswith(end),'FULL_DIRECTION_SCIENTIFIC_BRIDGE_APPEND')
     restored[name] = restored[name][:restored[name].index(begin)]
+    # Reverse only the declared factored-profile enum/group/probe additions.
+    factored_changes = (("need(function in (None,'native_relative_path_mean','native_h4_conservative_preference','native_h4_factored_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')", "need(function in (None,'native_relative_path_mean','native_h4_conservative_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')"), ("    factored = function == 'native_h4_factored_preference'\n    h4 = function in ('native_h4_conservative_preference','native_h4_factored_preference')\n", "    h4 = function == 'native_h4_conservative_preference'\n"), ("loss_only_probe_rows=(3 if factored else 2)*int(role=='warm')", "loss_only_probe_rows=2*int(role=='warm')"))
+    for fresh,prior in factored_changes:
+        need(restored[name].count(fresh) == 1,'FULL_DIRECTION_FACTORED_QUALIFICATION_BRIDGE_INSERTION')
+        restored[name] = restored[name].replace(fresh,prior,1)
     # Strip only the four declared H4 qualification additions before the old proof.
     h4_changes = (("need(function in (None,'native_relative_path_mean','native_h4_conservative_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')", "need(function in (None,'native_relative_path_mean'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')"), ("    relative = function == 'native_relative_path_mean'\n    h4 = function == 'native_h4_conservative_preference'\n", "    relative = function == 'native_relative_path_mean'\n"), ("    geometry = {'initial':(736,70579,0),'warm':(2,119,2),'cold':(1,23,1)} if h4 else {", '    geometry = {'), ("    if relative or h4:\n        required['target_statistics_fits'] = 0\n", "    if relative:\n        required['target_statistics_fits'] = 0\n"))
     for fresh, prior in h4_changes:

@@ -588,3 +588,71 @@ def test_h4_scientific_rejects_scope_or_counter_drift_before_hardware(monkeypatc
 def test_h4_scientific_shell_has_only_bound_model_case_and_same_guard_ceiling(tmp_path):
     result=scientific_shell(tmp_path,'h4')
     assert result.returncode==0 and result.stdout.strip()=='cuda/9000/8970/250',result.stderr
+
+
+def factored_h4_qualification_fixture(monkeypatch, role, preflight=False):
+    p,bound,events,owner=h4_preference_qualification_fixture(monkeypatch,role,preflight)
+    p['model_function']='native_h4_factored_preference'
+    if role=='warm':p['limits']['loss_only_probe_rows']=3
+    return p,bound,events,owner
+
+
+@pytest.mark.parametrize('role', ['initial','warm','cold'])
+@pytest.mark.parametrize('preflight', [False,True])
+def test_factored_h4_qualification_same_rows_resources_and_only_three_row_probe(monkeypatch,role,preflight):
+    p,bound,events,_=factored_h4_qualification_fixture(monkeypatch,role,preflight)
+    result=g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role=role)
+    assert result['bound_metadata'] is bound
+    assert result['forward_row_limit']=={'initial':70579,'warm':119,'cold':23}[role]
+    assert result['optimizer_update_limit']=={'initial':0,'warm':2,'cold':1}[role]
+    assert result['training_authority_granted'] is (role!='initial' and not preflight)
+    assert result['scientific_fit_authority_granted'] is result['main_fit_authority_granted'] is False
+    assert p['execution']==g.full_direction_cuda_probe_execution()
+    assert events[1:]==[('unchanged_cgroup_lock_owner',),('unchanged_signed_NVML_200W_owner',)]
+    if role!='initial':
+        assert p['limits']['loss_only_probe_rows']==(3 if role=='warm' else 0)
+        assert p['limits']['loss_only_autograd_grad_calls']==int(role=='warm')
+
+
+@pytest.mark.parametrize('role,change', [
+    ('warm','old_two_row_probe'),('warm','four_row_probe'),('warm','missing_probe'),
+    ('warm','extra_autograd'),('warm','bool_probe'),('warm','wrong_tail'),
+    ('warm','old_direct_function'),('warm','unknown_function'),('cold','extra_probe'),
+    ('cold','wrong_tail'),('cold','bool_probe'),('initial','statistics_fit'),
+    ('initial','extra_forward'),('initial','unknown_function')])
+def test_factored_h4_qualification_rejects_scope_drift_before_hardware(monkeypatch,role,change):
+    p,_,events,_=factored_h4_qualification_fixture(monkeypatch,role)
+    if change=='old_two_row_probe':p['limits']['loss_only_probe_rows']=2
+    elif change=='four_row_probe':p['limits']['loss_only_probe_rows']=4
+    elif change=='missing_probe':p['limits'].pop('loss_only_probe_rows')
+    elif change=='extra_autograd':p['limits']['loss_only_autograd_grad_calls']=2
+    elif change=='bool_probe':p['limits']['loss_only_probe_rows']=bool(role=='warm')
+    elif change=='wrong_tail':p['limits']['forward_rows']+=1
+    elif change=='old_direct_function':p['model_function']='native_h4_conservative_preference'
+    elif change=='unknown_function':p['model_function']='unqualified'
+    elif change=='extra_probe':p['limits']['loss_only_probe_rows']=3
+    elif change=='statistics_fit':p['limits']['target_statistics_fits']=1
+    elif change=='extra_forward':p['limits']['NN_forwards']+=1
+    with pytest.raises(RuntimeError):
+        g.require_full_direction_cuda_qualification_execution(plan_sha256=SHA,role=role)
+    assert len(events)==1 and events[0][0]=='metadata'
+
+
+def test_factored_qualification_does_not_admit_scientific_function():
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_SCIENTIFIC_MODEL_FUNCTION'):
+        g.full_direction_cuda_scientific_execution('native_h4_factored_preference')
+
+
+def test_factored_guard_source_bridge_only_reverses_declared_probe_count(monkeypatch):
+    names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
+    before={n:hashlib.sha256(subprocess.check_output(['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=REPO)).hexdigest()for n in names}
+    proof=g.full_direction_cuda_scientific_source_bridge(before)
+    assert proof['old_routes_preserved'] is proof['telemetry_wrapper_unchanged'] is True
+    original=Path.read_text
+    def altered(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        return value.replace("loss_only_probe_rows=(3 if factored else 2)*int(role=='warm')",
+            "loss_only_probe_rows=(4 if factored else 2)*int(role=='warm')") if path==REPO/names[0] else value
+    monkeypatch.setattr(Path,'read_text',altered)
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_FACTORED_QUALIFICATION_BRIDGE_INSERTION'):
+        g.full_direction_cuda_scientific_source_bridge(before)

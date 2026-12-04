@@ -1886,3 +1886,178 @@ def test_h4_fit_margin_conditional_AUC_ranks_finite_logodds_after_probability_sa
         assert report['proper'] == e.h4_preference_score_sums(logits=packet['h4_preference_logits'],
             prediction_valid=packet['h4_preference_prediction_valid'], target_class=a['targets']['preference_class'],
             target_known=a['targets']['preference_mask'], class_prior=a['fit_class_prior'])
+
+
+
+def h4_factored_score_fixture():
+    a = h4_score_fixture(); a.pop('logits')
+    a['component_logits'] = np.array([[2., 1.], [1., -2.], [-1., 3.], [0., 0.], [3., -1.]], np.float32)
+    return a
+
+
+def test_h4_factored_scores_hand_oracle_same_joint_denominator_and_original_prior():
+    a = h4_factored_score_fixture(); r = e.h4_factored_preference_score_sums(**a)
+    y = a['target_class'][:4]; rows = a['component_logits'][:4].astype(np.float64)
+    posterior = np.array([[1/(1+math.exp(-ev))/(1+math.exp(-s)),
+        1/(1+math.exp(-ev))/(1+math.exp(s)), 1/(1+math.exp(ev))] for ev, s in rows])
+    nll = sum(-math.log(posterior[i, int(label)]) for i, label in enumerate(y))
+    brier = sum((posterior[i, j] - float(label == j))**2 for i, label in enumerate(y) for j in range(3))
+    assert r['model']['NLL_sum'] == pytest.approx(nll, abs=2e-15)
+    assert r['model']['NLL'] == pytest.approx(nll/4, abs=5e-16)
+    assert r['model']['multiclass_Brier_sum'] == pytest.approx(brier, abs=2e-15)
+    assert r['own_FIT_prior'] == e.h4_preference_score_sums(**{k:v for k,v in a.items() if k!='component_logits'},
+        logits=np.zeros((5, 3), np.float32))['own_FIT_prior']
+    conditional = r['conditional_UP_DOWN']; side = conditional['model']
+    q = [1/(1+math.exp(-float(s))) for s in rows[:2, 1]]
+    side_nll = -math.log(q[0])-math.log(1-q[1])
+    assert side['NLL_sum'] == pytest.approx(side_nll, abs=5e-16)
+    assert side['two_class_Brier_sum'] == pytest.approx(2*((1-q[0])**2+q[1]**2), abs=5e-16)
+    assert side['known_count'] == 2 and side['UP_AUC'] == 1.
+    assert conditional['frozen_prior_original_counts_UP_DOWN'] == [1, 1]
+    assert conditional['frozen_prior_probabilities_UP_DOWN'] == [.5, .5]
+    assert conditional['own_FIT_prior_renormalized_original_counts']['NLL_sum'] == pytest.approx(2*math.log(2))
+    assert conditional['own_FIT_prior_renormalized_original_counts']['two_class_Brier_sum'] == 1.
+    assert conditional['excluded_true_UNRESOLVED_rows'] == 2 and conditional['excluded_UNKNOWN_rows'] == 1
+    for name in ('model', 'own_FIT_prior', 'encoded_INITIAL'):
+        chain = r['joint_NLL_chain_rule'][name]
+        assert chain['chain_NLL_sum'] == pytest.approx(r[name]['NLL_sum'], abs=2e-15)
+        assert chain['chain_NLL'] == chain['chain_NLL_sum']/4
+        assert chain['known_count'] == 4 and chain['conditional_count'] == 2
+    assert r['initial_component_logits_float32'] == [0., 0.]
+    assert r['target_statistics_fits'] == r['model_constructions'] == r['NN_forwards'] == 0
+    assert r['contract_sha256'] == e._sha({k:v for k,v in r.items() if k!='contract_sha256'})
+
+
+def test_h4_factored_unresolved_and_UNKNOWN_keep_true_masks_before_scoring():
+    a = h4_factored_score_fixture(); r = e.h4_factored_preference_score_sums(**a)
+    a['component_logits'][2:4, 1] = [-300., 300.]
+    changed = e.h4_factored_preference_score_sums(**a)
+    assert changed['model']['NLL_sum'] == r['model']['NLL_sum']
+    assert changed['conditional_UP_DOWN'] == r['conditional_UP_DOWN']
+    assert changed['joint_NLL_chain_rule'] == r['joint_NLL_chain_rule']
+    a['component_logits'][4] = [-1.e30, 1.e30]
+    unknown_changed = e.h4_factored_preference_score_sums(**a)
+    assert unknown_changed['model'] == changed['model']
+    assert unknown_changed['conditional_UP_DOWN'] == changed['conditional_UP_DOWN']
+    assert unknown_changed['true_class_counts'] == [1, 1, 2] and unknown_changed['unknown_rows'] == 1
+
+
+def test_h4_factored_joint_unique_argmax_tie_and_unavailable_never_force_binary_side():
+    a = h4_factored_score_fixture()
+    a['component_logits'][:] = [[0., 4.], [2., 0.], [2., 3.], [2., -3.], [np.nan, np.nan]]
+    a['prediction_valid'][4] = False
+    r = e.h4_factored_preference_score_sums(**a)
+    assert r['prediction_counts'] == {'UP':1, 'DOWN':1, 'UNRESOLVED':1, 'exact_tie':1, 'unavailable':1}
+    assert all(r['forecast_target_support'][key] == {'known':1, 'UNKNOWN':0}
+        for key in ('UP', 'DOWN', 'UNRESOLVED', 'exact_tie'))
+    assert r['forecast_target_support']['unavailable'] == {'known':0, 'UNKNOWN':1}
+    # Even a highly confident conditional side stays UNRESOLVED under joint argmax.
+    a['component_logits'][:] = [0., 100.]; a['prediction_valid'][:] = True
+    assert e.h4_factored_preference_score_sums(**a)['prediction_counts']['UNRESOLVED'] == 5
+    # Equal huge event offsets cannot hide a unique conditional direction either.
+    a['component_logits'][:] = [1.e30, 2.]
+    assert e.h4_factored_preference_score_sums(**a)['prediction_counts']['UP'] == 5
+    a['component_logits'][:,1] = -2.
+    assert e.h4_factored_preference_score_sums(**a)['prediction_counts']['DOWN'] == 5
+
+
+@pytest.mark.parametrize('positive_class,components', [(0, [[1000.,1000.],[900.,900.]]),
+    (1, [[1000.,-1000.],[900.,-900.]]), (2, [[-1000.,0.],[-900.,0.]])])
+def test_h4_factored_OVR_AUC_uses_nonsaturated_posterior_logodds(positive_class, components):
+    a = h4_factored_score_fixture(); a['component_logits'] = np.array(components, np.float32)
+    a['target_class'] = np.array([positive_class, (positive_class+1)%3], np.int64)
+    a['target_known'] = np.ones(2, bool); a['prediction_valid'] = np.ones((2,1), bool)
+    lp = e.h4_factored_preference_log_probabilities(a['component_logits'])
+    assert lp[0, positive_class] == lp[1, positive_class] == 0.
+    r = e.h4_factored_preference_score_sums(**a)
+    assert r['model']['OVR_AUC'][('UP','DOWN','UNRESOLVED')[positive_class]]['AUC'] == 1.
+    assert np.isfinite(r['model']['NLL_sum'])
+    if positive_class == 0:
+        assert r['conditional_UP_DOWN']['model']['UP_AUC'] == 1.
+        assert np.exp(-np.logaddexp(0.,-a['component_logits'][:,1].astype(np.float64))).tolist() == [1.,1.]
+
+
+@pytest.mark.parametrize('components', [[[10.,-10.],[0.,10.]], [[-10.,20.],[10.,2.]]])
+def test_h4_factored_UP_OVR_rank_is_joint_posterior_not_either_raw_component(components):
+    a = h4_factored_score_fixture(); a['component_logits'] = np.array(components, np.float32)
+    a['target_class'] = np.array([1,0], np.int64); a['target_known'] = np.ones(2,bool)
+    a['prediction_valid'] = np.ones((2,1),bool)
+    assert e.h4_factored_preference_score_sums(**a)['model']['OVR_AUC']['UP']['AUC'] == 1.
+
+
+def test_h4_factored_extreme_F32_primitives_have_normalized_F64_posterior_and_proper_scores():
+    a = h4_factored_score_fixture(); limit = np.finfo(np.float32).max
+    a['component_logits'][:] = [[limit,limit],[limit,-limit],[-limit,limit],[-limit,-limit],[limit,0.]]
+    lp = e.h4_factored_preference_log_probabilities(a['component_logits'])
+    assert lp.dtype == np.float64 and lp.shape == (5,3) and np.isfinite(lp).all()
+    assert np.allclose(np.exp(lp).sum(axis=1), 1., rtol=0., atol=4*np.finfo(np.float64).eps)
+    r = e.h4_factored_preference_score_sums(**a)
+    assert np.isfinite(r['model']['NLL_sum']) and np.isfinite(r['model']['multiclass_Brier_sum'])
+    assert e.h4_factored_preference_log_probabilities(np.empty((0,2), np.float32)).shape == (0,3)
+
+
+def test_h4_factored_no_support_and_one_class_keep_proper_unknown():
+    a = h4_factored_score_fixture(); a['prediction_valid'][:] = False; a['component_logits'][:] = np.nan
+    r = e.h4_factored_preference_score_sums(**a)
+    assert r['model']['NLL_sum'] is None and r['known_unavailable_rows'] == 4
+    assert r['prediction_counts']['unavailable'] == 5 and r['conditional_UP_DOWN']['model']['NLL'] is None
+    assert r['joint_NLL_chain_rule']['model']['event_NLL_sum'] is None
+    a = h4_factored_score_fixture(); a['target_known'][:] = False; a['target_class'][:] = -1
+    r = e.h4_factored_preference_score_sums(**a)
+    assert r['true_class_counts'] == [0,0,0] and r['model']['multiclass_Brier'] is None
+    a['target_known'][0] = True; a['target_class'][0] = 2
+    r = e.h4_factored_preference_score_sums(**a)
+    assert all(v['AUC'] is None for v in r['model']['OVR_AUC'].values())
+    assert r['conditional_UP_DOWN']['model']['NLL_sum'] is None
+    assert r['joint_NLL_chain_rule']['model']['conditional_side_NLL_sum'] == 0.
+
+
+@pytest.mark.parametrize('bad', ['dtype','shape','valid_shape','valid_dtype','label_dtype','known_dtype','known_class',
+    'unknown_class','valid_nan','valid_inf','prior_seal','prior_counts','prior_probabilities','initial_dtype','initial_shape','initial_value'])
+def test_h4_factored_rejects_invalid_primitives_masks_prior_or_initial_before_scoring(bad):
+    a = h4_factored_score_fixture()
+    if bad == 'dtype': a['component_logits'] = a['component_logits'].astype(np.float64)
+    if bad == 'shape': a['component_logits'] = a['component_logits'][:, :1]
+    if bad == 'valid_shape': a['prediction_valid'] = a['prediction_valid'][:,0]
+    if bad == 'valid_dtype': a['prediction_valid'] = a['prediction_valid'].astype(np.int8)
+    if bad == 'label_dtype': a['target_class'] = a['target_class'].astype(np.int8)
+    if bad == 'known_dtype': a['target_known'] = a['target_known'].astype(np.int8)
+    if bad == 'known_class': a['target_class'][0] = 3
+    if bad == 'unknown_class': a['target_class'][4] = 2
+    if bad == 'valid_nan': a['component_logits'][0,0] = np.nan
+    if bad == 'valid_inf': a['component_logits'][4,1] = np.inf
+    if bad == 'prior_seal': a['class_prior']['rows'] += 1
+    if bad == 'prior_counts': a['class_prior']['class_counts'][0] = True
+    if bad == 'prior_probabilities': a['class_prior']['probabilities'] = [.5,.25,.25]
+    if bad.startswith('prior_') and bad != 'prior_seal':
+        a['class_prior'] = e._seal({k:v for k,v in a['class_prior'].items() if k!='contract_sha256'})
+    if bad == 'initial_dtype': a['initial_component_logits_float32'] = np.zeros(2,np.float64)
+    if bad == 'initial_shape': a['initial_component_logits_float32'] = np.zeros((1,2),np.float32)
+    if bad == 'initial_value': a['initial_component_logits_float32'] = np.ones(2,np.float32)
+    with pytest.raises(ValueError): e.h4_factored_preference_score_sums(**a)
+
+
+def test_h4_factored_scoring_is_pure_no_IO_fit_or_mutation(monkeypatch):
+    a = h4_factored_score_fixture(); before = copy.deepcopy(a)
+    a['initial_component_logits_float32'] = np.zeros(2,np.float32)
+    def forbidden(*args, **kwargs): pytest.fail('unexpected IO or statistics fit')
+    monkeypatch.setattr('builtins.open', forbidden)
+    monkeypatch.setattr(np, 'load', forbidden); monkeypatch.setattr(np, 'save', forbidden)
+    monkeypatch.setattr(e, 'fit_h4_preference_class_prior', forbidden)
+    r = e.h4_factored_preference_score_sums(**a)
+    for key, value in before.items():
+        if isinstance(value,np.ndarray): assert np.array_equal(value,a[key],equal_nan=True)
+        else: assert value == a[key]
+    assert r['encoded_INITIAL']['NLL_sum'] == pytest.approx(r['own_FIT_prior']['NLL_sum'], abs=2e-15)
+    assert r['joint_NLL_chain_rule']['separate_side_count_normalization'] is False
+    assert r['forecast_rule_changed'] is False and r['predictive_edge_proven'] is False
+
+
+@pytest.mark.parametrize('sign', [-1., 1.])
+def test_h4_factored_zero_event_extreme_finite_side_has_strict_UNRESOLVED_winner(sign):
+    a = h4_factored_score_fixture()
+    a['component_logits'][:] = [0., sign * np.finfo(np.float32).max]
+    # For every finite s both conditional probabilities are strictly below one:
+    # e=0 gives P_UNRES=1/2, strictly above either joint directional probability.
+    r = e.h4_factored_preference_score_sums(**a)
+    assert r['prediction_counts'] == {'UP':0, 'DOWN':0, 'UNRESOLVED':5, 'exact_tie':0, 'unavailable':0}

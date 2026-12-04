@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_FIT_REVIEW_COMPLETE_FACTORED_DESIGN_ADOPTED.
+Status: DIRECTION_LOW_ADVERSE_H4_FACTORED_SOURCE_QUALIFIED_AWAITING_FRESH_MECHANICS.
 Alle seks globale treningsporter false; FIT-diagnosen er COMPLETE/konsumert.
 Ingen aktiv/forberedt plan.
 Ingen modelljobb eller treningsplan.
@@ -77,7 +77,7 @@ bedres, men vektetbetingetretning0,359114 mot0,358238 forverres. Retrospektiv
 FIT-algebra, ikke ny måltilpasning eller kausal diagnose av optimizer/input/underfit.
 Svak prognosespredning alene beviser ingen kapasitetsfeil eller behov for forsterkning.
 
-next_H4_factored_preference_candidate er DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY.
+next_H4_factored_preference_candidate er SOURCE_QUALIFIED_FRESH_INITIAL_NOT_PREPARED.
 Se designref: én falsifiserbar hypotese om preferanse-eventlogit e og betingetUP-logit s.
 UP=sigmoid(e)sigmoid(s), DOWN=sigmoid(e)sigmoid(-s), UNRES=sigmoid(-e).
 SammejointNLL:[BCE(e,event)+event*BCE(s,UP)]sum/detSAMMEkjentantallet.
@@ -89,8 +89,16 @@ Nåværende softmaxloss er alleredeproper; denne endrer parametrisering/optimeri
 ingen årsak eller forbedring er bevist. AllUNRES feiler fortsatt retningsmålet.
 Bevarfullnativebody/alleinputs/targets/egenprior/recipe/seed/order; verifiser at nyhead
 ikke endrer ferskbodyinitialisering/RNG-skjema i det stille. Ingen gamle vekter/RNG lastes.
-Neste:minste kildeutvidelse hos eksisterende eiere, egneproper/algebrakontroller, fersk
-helakseINITIAL+ektegradient/warm/cold før eksaktnyfitplan/preflight/SOURCE/admisjon.
+Kilde er kvalifisert hos eksisterende eiere:876PASS(modell155/pure308/worker183/vakt230),
+AST/diff/stale og canonicalmetadata PASS med230kildefiler/0payload/NN/CUDA-init.
+Se H4_FACTORED_MODEL_SOURCE_QUALIFICATION_001.json og SOURCE_METADATA_001.json i evidensroten.
+Gamle numeriske funksjoner består; kun syv worker-rutere/to vaktfunksjoner er utvidet.
+Uendret capped-shell og allemaskinvaregrenser. Ferskbody/CUDA-RNG er ennå ikke målt.
+Treklasse-lossgradientprobe bruker uavhengige primitive-leaf ved ferskbiasverdien,
+ikke isolerte faktiske readoutparametergradienter. Ekte blandet-batch-NN-steg krever
+event/sideparametergradienter og parametereffekt; INITIAL skal bevise ekteencodedbias.
+Neste:committér fryst kilde og kvalifiser fersk helakseINITIAL+ektegradient/warm/cold
+med egne engangsplaner/preflight/fysiskSOURCE/admisjon, før eventuell eksaktnyfitplan.
 Alle seks treningsporter false; ingen aktiv/forberedt plan og ingen fit innrømmet.
 TidligereH1/H4negative kandidater bevares; ingen seed-/rekkefølge-/epokesøk eller
 SCOREvalgtterskel/kvote. Heleminutter-til-dager-/MTF-/lavMAE-målet består.
@@ -101,7 +109,7 @@ Bare /home/andre2/src/GX1_CURRENT, branch work/gx1-current. Mac/andre worktrees 
 Ved overtakelse:branch/log5, GX1_RULES.md helt og handover --check; les aktuellstatus/
 current_stage/next_action/next_FIT_only_saved_output_diagnosis. Ingen gammel historikk utenbehov.
 Bevar33utrackede configs/research/NATIVE_TA_OOF_*. Handover--check viser
-BLOCK_DIRTY_WORKTREE for disse33bevarte filer; sporede kildefiler er rene.
+BLOCK_DIRTY_WORKTREE for disse33bevarte filer; egen kildefrys kontrolleres separat.
 OPEN_QUALIFICATION_REQUIREMENTS består; dette er ingen generell main-fit-PASS. Én tungCURRENTjobb via cappedrunner/
 allevakter; fryst kilde/policy underjobb, kontroll15–30min ved stabil drift. Ikke relanser
 fullførte/claimede/avbrutte planer; training_enabled=false stenger trening.

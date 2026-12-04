@@ -922,3 +922,169 @@ def masked_h4_preference_cross_entropy(logits, preference_class, preference_mask
     loss_sum = F.cross_entropy(selected, labels, reduction='sum'); known = int(preference_mask.sum().item())
     _need(bool(torch.isfinite(loss_sum)), 'H4_PREFERENCE_FINITE_LOSS_SUM')
     return {'loss_sum': loss_sum, 'known_count': known, 'loss': loss_sum / known if known else None}
+
+
+H4_FACTORED_PREFERENCE_MODEL_SCHEMA = 'gx1_native_H4_factored_preference_model_v1'
+H4_FACTORED_PREFERENCE_MODEL_FUNCTION = 'native_h4_factored_preference'
+H4_PREFERENCE_COMPONENTS = ('PREFERENCE_EVENT', 'UP_GIVEN_PREFERENCE_EVENT')
+H4_FACTORIZATION_DESIGN_REF = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_PREFERENCE_CANDIDATE_DESIGN_001.json',
+    'sha256': 'ca600c32cfae56d93b5ea5f69c7aa2d3197f41d08692176392ad396a94b996ac',
+}
+
+
+def h4_factored_preference_model_contract(*, input_normalization, input_binding, architecture,
+        task_contract, target_certificate, fit_class_prior, factorization_design_ref):
+    """Same frozen H4 data/body identity, with one adopted proper factorization."""
+    design = _relative_path_ref(factorization_design_ref)
+    _need(design == H4_FACTORIZATION_DESIGN_REF, 'H4_FACTORED_EXACT_DESIGN_IDENTITY')
+    parent = h4_preference_model_contract(input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, task_contract=task_contract,
+        target_certificate=target_certificate, fit_class_prior=fit_class_prior)
+    up, down, unresolved = parent['FIT_class_counts']
+    with np.errstate(over='ignore', invalid='ignore'):
+        encoded = np.asarray([math.log((up + down) / unresolved), math.log(up / down)],
+                             dtype=np.float32).astype(np.float64).tolist()
+    _need(all(math.isfinite(v) for v in encoded), 'H4_FACTORED_FINITE_F32_INITIAL')
+    value = {k: copy.deepcopy(v) for k, v in parent.items()
+             if k not in ('contract_sha256', 'initial_logits_float32')}
+    value.update(schema_version=H4_FACTORED_PREFERENCE_MODEL_SCHEMA,
+        model_function=H4_FACTORED_PREFERENCE_MODEL_FUNCTION,
+        parent_model_contract_sha256=parent['contract_sha256'],
+        factorization_design_ref=design, component_order=list(H4_PREFERENCE_COMPONENTS),
+        initial_component_logits_float32=encoded,
+        readout='fresh_Linear_M5_fused_hidden_to_2_H4_preference_event_and_conditional_UP_logits',
+        primitive_prediction_key='h4_preference_component_logits', primitive_prediction_dtype='float32',
+        posterior={'UP': 'sigmoid(e)*sigmoid(s)', 'DOWN': 'sigmoid(e)*sigmoid(-s)',
+                   'UNRESOLVED': 'sigmoid(-e)'},
+        loss='F64_sum_known_BCE_event_plus_event_BCE_UP_given_event_divided_by_same_known_row_count',
+        initial='zero_readout_weight_F32_bias_log_event_over_UNRESOLVED_and_log_UP_over_DOWN_from_own_prior',
+        controlled_initialization='unchanged_fresh_parent_factory_then_CPU_head_install_inside_CPU_rng_fork',
+        known_UNRESOLVED_direct_side_gradient='exact_zero_shared_body_still_receives_event_gradient',
+        UNKNOWN_direct_component_gradients='both_exact_zero')
+    return {**value, 'contract_sha256': _sha(value)}
+
+
+class NativeH4FactoredPreferenceModel(NativeH4ConservativePreferenceModel):
+    """One unchanged fresh parent construction, followed by a controlled head swap."""
+    def __init__(self, backbone, *, input_normalization, input_binding, architecture,
+                 task_contract, target_certificate, fit_class_prior, factorization_design_ref,
+                 device, parent_factory_observer=None):
+        spec = h4_factored_preference_model_contract(input_normalization=input_normalization,
+            input_binding=input_binding, architecture=architecture, task_contract=task_contract,
+            target_certificate=target_certificate, fit_class_prior=fit_class_prior,
+            factorization_design_ref=factorization_design_ref)
+        _need(parent_factory_observer is None or callable(parent_factory_observer),
+              'H4_FACTORED_PARENT_FACTORY_OBSERVER')
+        self._parent_factory_stage = True
+        super().__init__(backbone, input_normalization=input_normalization, input_binding=input_binding,
+            architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
+            fit_class_prior=fit_class_prior)
+        self.to(device).train(True)
+        # This is the original factory state, including its three-logit readout,
+        # RNG consumption, modes and buffers. The observer must only inspect it.
+        if parent_factory_observer is not None:
+            parent_factory_observer(self)
+        mode = self.readout.training
+        # The old readout already consumed exactly its original device RNG draws.
+        # Only CPU RNG is used below, and fork_rng restores it without touching CUDA.
+        with torch.random.fork_rng(devices=[]):
+            readout = nn.Linear(spec['d_model'], 2, device='cpu', dtype=torch.float32)
+            initial = torch.tensor(spec['initial_component_logits_float32'], dtype=torch.float32)
+            with torch.no_grad():
+                readout.weight.zero_(); readout.bias.copy_(initial)
+        self.readout = readout.to(device).train(mode)
+        self._spec = spec
+        with torch.no_grad():
+            self.h4_preference_model_sha256.copy_(torch.tensor(
+                list(bytes.fromhex(spec['contract_sha256'])), dtype=torch.uint8,
+                device=self.h4_preference_model_sha256.device))
+        del self.h4_preference_initial_logits
+        self.register_buffer('h4_preference_initial_component_logits', initial.to(device))
+        self._parent_factory_stage = False
+        self._require_binding()
+
+    def _require_binding(self):
+        if self._parent_factory_stage:
+            return super()._require_binding()
+        spec = self._spec; _sealed(spec, 'H4_FACTORED_MODEL_SPEC_HASH')
+        body, binding = self.backbone, spec['input_binding']; norm = body._input_normalization_contract
+        _need(body.gc_mtf_history is None and body._native_bar_direction_only is True
+              and body.cfg.dynamic_m5_query_minutes is None and body.entry_execution_profile == binding['execution_profile']
+              and body.cfg.d_model == spec['d_model'] and norm['contract_sha256'] == binding['input_normalization_sha256']
+              and norm['source_axes_sha256'] == binding['source_axes_sha256']
+              and norm['feature_provider_contract_sha256'] == binding['feature_provider_contract_sha256']
+              and all(getattr(body.cfg, k) == v for k, v in spec['architecture'].items())
+              and body.cfg.seq_len == spec['backbone_geometry']['local']
+              and all(getattr(body.cfg, tf.lower() + '_seq_len') == spec['backbone_geometry'][tf] for tf in TIMEFRAMES),
+              'H4_FACTORED_BODY_IDENTITY')
+        body.require_input_normalization_state(); device = body.entry_q_joint_in.weight.device
+        for name, values, dtype in (
+                ('h4_preference_model_sha256', list(bytes.fromhex(spec['contract_sha256'])), torch.uint8),
+                ('h4_preference_fit_probabilities', spec['fit_class_probabilities_float64'], torch.float64),
+                ('h4_preference_initial_component_logits', spec['initial_component_logits_float32'], torch.float32)):
+            actual = getattr(self, name); expected = torch.tensor(values, dtype=dtype, device=device)
+            _need(actual.dtype == dtype and actual.device == device and torch.equal(actual, expected),
+                  'H4_FACTORED_IMMUTABLE_BUFFER:' + name)
+        _need(type(self.readout) is nn.Linear and self.readout.in_features == spec['d_model']
+              and self.readout.out_features == 2
+              and all(p.requires_grad and p.dtype == torch.float32 and p.device == device for p in self.readout.parameters()),
+              'H4_FACTORED_READOUT_BINDING')
+        for name, p in body.named_parameters():
+            _need(p.requires_grad == (name.split('.')[0] in REPRESENTATION_PARAMETER_ROOTS),
+                  'H4_FACTORED_TRAINABLE_PARAMETER_MASK')
+
+    def forward(self, **features):
+        return self.forward_h4_factored_preference(**features)
+
+    def forward_h4_factored_preference(self, **features):
+        self._require_binding()
+        _need(set(features) == native._native_bar_feature_keys(self._spec['input_binding'])
+              and all(isinstance(v, torch.Tensor) for v in features.values()), 'H4_FACTORED_FEATURE_KEYS')
+        output = self.backbone(**features, research_representation_only=True, research_timeframe_representations=True)
+        hidden = output['entry_q_timeframe_hidden']; n = features['seq_x'].shape[0]
+        _need(hidden.dtype == torch.float32 and hidden.shape == (n, len(TIMEFRAMES), self._spec['d_model'])
+              and bool(torch.isfinite(hidden).all()), 'H4_FACTORED_HIDDEN_AXIS')
+        logits = self.readout(hidden[:, 0])
+        _need(logits.dtype == torch.float32 and logits.shape == (n, 2) and bool(torch.isfinite(logits).all()),
+              'H4_FACTORED_FINITE_OUTPUT')
+        return {'h4_preference_component_logits': logits,
+                'h4_preference_prediction_valid': torch.ones((n, 1), dtype=torch.bool, device=logits.device)}
+
+
+def build_h4_factored_preference_model(*, input_normalization, input_binding, architecture,
+        task_contract, target_certificate, fit_class_prior, factorization_design_ref, device,
+        parent_factory_observer=None):
+    """Same fresh parent/body RNG schedule; no checkpoint or RNG state is loaded."""
+    h4_factored_preference_model_contract(input_normalization=input_normalization, input_binding=input_binding,
+        architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
+        fit_class_prior=fit_class_prior, factorization_design_ref=factorization_design_ref)
+    _need(parent_factory_observer is None or callable(parent_factory_observer), 'H4_FACTORED_PARENT_FACTORY_OBSERVER')
+    backbone = native.build_native_bar_direction_model(input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, device=device, return_backbone_only=True)
+    return NativeH4FactoredPreferenceModel(backbone, input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, task_contract=task_contract,
+        target_certificate=target_certificate, fit_class_prior=fit_class_prior,
+        factorization_design_ref=factorization_design_ref, device=device,
+        parent_factory_observer=parent_factory_observer)
+
+
+def masked_h4_factored_preference_loss(component_logits, preference_class, preference_mask):
+    """Proper joint NLL; slice UNKNOWN and non-event side logits before F64 arithmetic."""
+    _need(isinstance(component_logits, torch.Tensor) and component_logits.dtype == torch.float32
+          and component_logits.ndim == 2 and component_logits.shape[0] > 0 and component_logits.shape[1] == 2
+          and isinstance(preference_class, torch.Tensor) and preference_class.dtype == torch.int64
+          and isinstance(preference_mask, torch.Tensor) and preference_mask.dtype == torch.bool
+          and preference_class.shape == preference_mask.shape == (component_logits.shape[0],)
+          and preference_class.device == preference_mask.device == component_logits.device, 'H4_FACTORED_LOSS_AXES')
+    selected = component_logits[preference_mask].to(torch.float64); labels = preference_class[preference_mask]
+    _need(bool(torch.isfinite(selected).all()) and bool(((labels >= 0) & (labels < 3)).all())
+          and bool((preference_class[~preference_mask] == -1).all()), 'H4_FACTORED_LOSS_KNOWN_UNKNOWN_DOMAIN')
+    event = labels < 2
+    event_sum = F.binary_cross_entropy_with_logits(selected[:, 0], event.to(torch.float64), reduction='sum')
+    # Index rather than multiply: known UNRESOLVED has exactly zero direct side gradient.
+    side_sum = F.binary_cross_entropy_with_logits(selected[event, 1], (labels[event] == 0).to(torch.float64), reduction='sum')
+    loss_sum = event_sum + side_sum; known = int(preference_mask.sum().item())
+    _need(bool(torch.isfinite(loss_sum)), 'H4_FACTORED_FINITE_LOSS_SUM')
+    return {'loss_sum': loss_sum, 'known_count': known, 'loss': loss_sum / known if known else None,
+            'event_loss_sum': event_sum, 'side_loss_sum': side_sum, 'side_known_count': int(event.sum().item())}
