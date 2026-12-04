@@ -6,8 +6,8 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_FIT_LEVEL_CLASS_PATH_SOURCE_QUALIFIED.
-Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
+Status: DIRECTION_LOW_ADVERSE_TARGET_CONFIRMED_NEXT_SAVED_FIT_STEPS.
+Alle seks globale treningsporter false; CPU-diagnose COMPLETE/konsumert, ingen aktiv jobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
 ikke målmuligheter. Goal01a23a8f-9fcd-7702-a730-f73fb275203a består. Ingen gjettet
@@ -15,57 +15,61 @@ MAE-/støygrense, nyttevekt, klassekvote eller utvalg på senereSCORE.
 TekniskPASS er ikke bedre handelsbeslutninger/profitt. Hele nativeM5/MTF/26måneders-
 MBP-målet består; denne diagnosen gjelder H4, ingen generell dom over øvrigeTF.
 
-## Ferdig FIT-mål/prisbane-diagnose
+## Ferdig FIT-mål/prisbane-diagnose — behold målet
 
-DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001 er CLOSED_CONSUMED_COMPLETE.
-Plan c51fd89f445d708d528c079422585286cf7b03ad9c58117d5f96f69d422c0f13,
-RESULT e0339c7515a6122573075dced4181da2691abd15463b159ea1619648d59f6620.
-Se FIT_target_path_alignment_review i policy/H4_FIT_TARGET_PATH_ALIGNMENT_REVIEW_001.json.
-Runtime7,252160513s;2FITNPZ/20arrays(15source+5cachedtargets),0projeksjoner/NN/modell/
-fit/optimizer/CPload/features/provider/normaliseringsfit/statistikkfit/SCORE/TEST.
-Alle input/kilde/policybookends true;0nektede payloadforsøk. Ingen kildemodifikasjon
-under kjøring. Hele70579/60215kjent/10364UNKNOWN; UP15176/DOWN15959/UNRES29080.
-UNKNOWN mangler begge prisbaneenheter i denne populasjonen; aldri0risiko.
-ATR og bps har separate sanne masker; gammel kausalATR/gapbevis gjenbrukt, ingen
-ferskATR-asof eller presis fysiskgapårsaksrekonstruksjon. H4=issue+240min,
-ikke nesteH4bar eller maksimal holdetid. Overlappende issues er ikke uavhengigeevents.
+DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_002 er CLOSED_CONSUMED_COMPLETE.
+Plan958f65af95a4f60b97b9d8266840249249ab10f248fd3919bdbd029b36e44195;
+RESULT085e29eb98f920052fc911f20d93314088f88c85f11dba05c7a6b40609d6a24e.
+Se FIT_level_class_path_review / H4_FIT_LEVEL_CLASS_PATH_REVIEW_001.json.
+Runtime9,019616511s;2NPZ/20arrays(15source+5cachedtargets)/0projeksjon/NN/model/fit/
+CPload/features/provider/statistikkfit/SCORE/TEST. Alle source/input/policybookends true,
+0nektede payloadforsøk. Hele70579/60215kjent/10364UNKNOWN,15176UP/15959DOWN/29080UNRES.
+8fasteside×q25/q50/q75/q90-grupper×4klasser, globalt+12måneder, begge sider/ATR+bps/
+beggeMAEgrenser/bredde/tomtNULL. UNKNOWN er strukturelt tom innen nivåmasken som krever
+kjentATR, ikke måltfravær av storebevegelser. OuterUNKNOWN/perunitmasker beholdes.
+Overlappende4hissues er ikke uavhengigeevents; ingen ferskATR-asof/eksaktgapårsaksrekonstruksjon.
 
-UNRES29080=29056avveiningskonflikter+23delvislikhet+1fulllikhet; aldri støy/FLAT.
-Eksisterende faste positiveMFE-FITnivåer q25/q50/q75/q90 ble brukt på begge sider,
-globalt og alle12UTCmåneder, uten ny statistikktilpasning eller nivå-/månedutvalg.
-Q90UP:5965rader=2747UP/3108UNRES/110DOWN. Q90DOWN:5971=2853DOWN/3087UNRES/31UP.
-Etterpå kjentUP/DOWN har egenmedianMFE0,654136/0,666574ATR ogMAEupper0,068417/
-0,071001ATR;MAEupperp90=0,233609/0,232736 ogmaks1,328097/1,269429ATR.
-Dette beskriver fasitklasser, ikke valgte prognoser, tapsgrenser eller lavMAE-edge.
-Dagens rapport har bare klasseantall og helegruppens prisbanefordeling innen
-hvert MFE-nivå. Den gir IKKE MAE-fordeling innen q90∩UNRES eller andre nivå×klasse-
-interseksjoner. Ikke konkluder at lavMAE-muligheter er utelatt eller at målet
-forklarer modellens svake læring; prognose/generaliserings-/økonomiskedge er ubevist.
+Q90UP trueUP2747:medianMFE1,428368/MAEupper0,070601ATR;p90MAE0,303728.
+Q90UP UNRES3108:MFE1,456409/MAEupper0,314397;p90MAE1,027182.
+Q90DOWN trueDOWN2853:MFE1,680048/MAEupper0,071182;p90MAE0,298760.
+Q90DOWN UNRES3087:MFE1,735215/MAEupper0,301688;p90MAE0,802168.
+Alle4nivåers egne-sideklasser har lavereMAEprofiler ennUNRES. Halene/overlapp består;
+ingen universelllavMAEgrense, valgteprognoser, handler, økonomi eller årsak bevist.
+UNRES er relativavveining/likhet, aldri støy/FLAT. Ingen måltgrunn for targetbytte nå.
+001 er ogsåkonsumert;002 løser dens manglendenivå×klassefordelinger. Fjerner kun
+class_strata rekursivt fra002global+allemåneder, så stemmer alle001overflater eksakt.
+Kildea8655193b pushet;230owners/69fokusertePASS/17uavhengigekildekontroller;
+80øvrigedefs/defaultnumerikk uendret, øvrigbeståttworker/vakt/modell/publisher gjenbrukt.
+SOURCE5008699B/273medlemmer ogFINAL4992733B/16medlemmer fysiskverifisert påseparatMac;
+originalelogger/admittedsnapshot/kvitteringer bevart. UavhengigJSONreview14433kontroller/
+46JSON/49SHArefs/104nivågrupper/416klasseceller/6656statistikkceller/1840tommeNULL:
+ingenkonkreteavvik. Ingen uavhengigNPZ/PT/FINALarkivgjenåpning avrevieweren.
 
-Kildecommit836a67ff0 pushet;230owners.460førstesuitePASS+42overlappendepostfixPASS,
-ikke502unike. Uendretworker194/vakt254/modell155/publisher4 gjenbrukt. Feil modell-/
-basekontraktkobling og manglendeMAE-bredde rettet,9uavhengigekildekontroller.
-Kanoniskmetadata0array/NNPASS. Første metadatafeil bevart:RAW_SOURCEmanifest manglet
-iWSL;originalbytes088920801596... gjenopprettet fra fysiskverifisertMacarkiv, uten
-kodeendring. Første operatørlukkesjekk brukte relativ policyfilsti;SHA var lik,
-bare operatørsti rettet før mutasjon. Ingen kjøring/plan ble relansert.
-SOURCE5006246B/273medlemmer ogFINAL4213090B/16medlemmer fysiskverifisert på separatMac;
-originale logger/admittedsnapshot/kvitteringer bevart. UavhengigJSON/SHAreview:
-2061kontroller/40unikeSHA/351kohortceller/5616sammendragsfelt/1120tommeNULLfelt,
-ingenkonkreteavvik. Ikke uavhengig NPZ/PT- eller FINAL-arkivgjenåpning fra revieweren.
+## Neste nødvendige arbeid — rett på læringen
 
-## Neste nødvendige arbeid
+Brukerpresisering:rett på problemet, minst mulig kode/kontrollstøy og tokenbruk.
+existing_FIT_training_route_review / H4_EXISTING_FIT_TRAINING_ROUTE_REVIEW_001.json:
+ingen konkret loss-/lr-/paramrutingfeil påvist i SCI001-kilde/recipe/JSON.
+AdamW én gruppe/557trenbarenavn/lr1e-4/betas.9,.999/eps1e-8/decay1e-4/ingenscheduler,
+clip1.0. Kjent60215 flatnonzero(mask),kronologiske blokker96/hale23/628batches,
+samme rekkefølge beggepass, ingen shuffle/miks. Filtrertknownakse, ikke bevist96
+tilstøtendeM5bars eller årsak tilsvakFIT. WARM bare2updates på ulikebatch0/627,
+COLD gjentarandre; full10 betyr10checkpointkomponenter, ikke10læringssteg.
+Ingen meningsfullgjentattbatchlæring er bevist avmekanikken.
 
-next_FIT_level_class_path_intersection_diagnosis er SOURCE_QUALIFIED_NOT_PREPARED.
-Ny kilde:69fokusertePASS/gammel+ny mode,17uavhengigekildekontroller/80øvrigedefs uendret.
-Kanoniskmetadata0NPZ/NNPASS,230owners;se H4_FIT_LEVEL_CLASS_PATH_SOURCE_QUALIFICATION_001.json.
-Se H4_FIT_LEVEL_CLASS_PATH_DESIGN_001.json og bundet review: minste utvidelse av
-eksisterende pure rapportør/readout/fixtures for prisbanefordelinger per sann
-UP/DOWN/UNRES/UNKNOWN innen beggefastesider/alle4genuineFITnivåer/alle12måneder.
-Samme20arrays/cachedtargets/prior/nivåer/kvantiler/klokker/vakter; tomt=null og
-klasse-/enhetstellerne må summere eksakt. Ingen ny modell/target/MAEgrense/nyttevekt.
-Kvalifiser kilde før ferskplan/preflight/fysiskSOURCE/eksakténCPUadmisjon.
-Ingen slik ny plan er publisert eller innrømmet. Den konsumerte001 relanseres aldri.
+Faktiske1256loss-/gradientsteg ligger bare iFINAL1256.pt;JSON harproof.steps
+eaac0f196249340a6fe20a80eaba5b91bdba9697bd23cc13b46ee6ad847686d1.
+EksaktPTsha f5d41cbd1f0c4f53e24bc5002823f521c11f0a46db222ff565684c79c5a54003,
+99248816B;kvittering/full10proof bundet i neste design. IngenPT er deserialisert
+i denne kontrollen;rootkontrollerte barebyteSHA/JSONkvittering.
+next_FIT_saved_training_steps_diagnosis er READONLY_DESIGN_ADOPTED_NOT_PREPARED.
+H4_SAVED_FIT_TRAINING_STEPS_READONLY_DESIGN_001.json:minste eksakteCPUload/proof/
+scalarsteps+faktiskeoptimizergrupper. Gjenbruk eksisterende weights_onlyCPUload og
+checkpoint_proof;aldri strict_restore/modell-/optimizer-/RNGinstallasjon/NN/fit.
+Manglende lagredefelt=UNKNOWN, ikke beregn nye gradienter/loss medmodell.
+Fersk eksaktkilde/plan/SOURCE/engangsadmisjon kreves før1PTdecode;ingenplan publisert/
+innrømmet,ingen nyfit/targetendring/hyperparametersøk. Ikke byggnytt læringsrammeverk
+eller generelle rapportutvidelser. Konsumerte001/002 relanseres aldri.
 
 ## Siste modellresultat og bevis som beholdes
 
