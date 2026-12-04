@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_SOURCE_QUALIFIED.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_REVIEW_COMPLETE.
 Alle seks globale treningsporter false; SCI002 COMPLETE/konsumert, ingen aktiv jobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
@@ -110,7 +110,7 @@ Første preflight stoppet førCLAIM på signerttelemetri2stimeout; eksisterendeh
 
 ## Neste konkrete problem — overføring til nye perioder
 
-Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_SOURCE_QUALIFIED.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_REVIEW_COMPLETE.
 DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001 er CLOSED_CONSUMED_COMPLETE,exit0.
 Se H4_FIT_TEMPORAL_COHORT_REVIEW_001.json / FIT_temporal_cohort_review.
 Planeb7145fe453bf683f34f1d6e519053475ae7aac0a69ce4f50289b32d280305bb;
@@ -187,8 +187,34 @@ optin+3eksaktebroreverseringslinjer;269andreGuarddefs/profiler uendret. Uavhengi
 reviewPASS etterrettelseavnyforstrengfullbufferSHA-likhet; bareaggregatbuffersSHA
 utelates, øvrigoutside oginstallation_state med3tilsiktedebufferunntak beholdes.
 Gamleprepare/forward/loss/steps/trajectory/mechanics/scientificnumerikk/modell/data
-uendret;datatester40ogøvrigbeståttmekanikkgjenbrukt. Ingenmodelljobb, nyINITIALplan
-ellerfit innrømmet. Fersk INITIAL ogsenere nødvendigmekanikk kreves førfit.
+uendret;datatester40ogøvrigbeståttmekanikkgjenbrukt. Fersk fullINITIAL er nå COMPLETE/konsumert ogreviewet, ingen aktiv modelljobb.
+NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_002 plan
+d802d8a811cef82d2e6f6817ee2086630159c8a88b7a97eb030b5af7c18c3c9c;
+RESULT3cedc5b83ed9d798af2d7e8a63a68eef1e0e083ad3fb4544b8a71f48de44fe4f.
+Se H4_TEMPORAL_INITIAL_REVIEW_001.json. 148,977823481s/setup17,231949453s,
+364forwards/34926rader/1ferskmodell/0optimizer/updates/backward/statfit/CONTROL/
+SCORE2022/TEST.29774known/5152UNKNOWN,klassecounts7296/7890/14588. F32komponentene
+bitlikkodetegenprior; initialjointNLL1,046089589/Brier0,629670880/betingetNLL
+0,692381995/AUC0,5. Referanseverdi, ingen lærings-/edgepåstand. Sammeferskeobjekt,
+body/RNG/modes/øvrigstate bevart rundtinstallsjon; full før/etterstate identisk.
+EgenCPskrevet/lest/restaurert1/1/1,ikke kaldoptimizerreplay. PeakCUDAreserved501219328B,
+RSS2940452864B; source/input/policy/bootbookendsPASS. Guardexit0,75C/80C/250W/
+12GiBgrenser uendret, faktisk200Wpowerlimit. SOURCE5139350B/FINAL38814742B separatMac
+fysiskverifisert;12originalelogger/admittedsnapshot/preflightreview bevart. Første
+preflight2stimeout førCLAIM;sammesignerte2shealth+énidentiskrecheckPASS,ingenvaktendring.
+Uavhengig22kontroller/10hashverifiserteJSONPASS;ingenPT/NPZ/arkiv hosreviewer.
+
+H4_TEMPORAL_MECHANICS_DESIGN_001.json er adoptert KUN for minimal kildeforberedelse.
+NATIVE_LEARNING234/570 og592: nyegenfunksjonsbaseline/kald optimizerreplay, mens
+batchordre-gjenbruk krever identisk normalisering. Gammel96+23full10 beholdes ærlig
+som opprinneligkodebevis; ny norm/prior/model_contract er ulik ogkanikke ommerkes
+prefixreplay under H4_SCI_UNCHANGED_MODEL_DATA. Velg tokorteegne WARM/COLD-jobber
+fremfor nytt bredt gjenbruksunntak:WARM2forwards/110rader/2updates(96+14),COLD1/
+14rader/1update medsamme full10-metode ognyprosess. Bareeksaktrolleoptin ieksisterende
+worker/qualificationguard/tests trengs;modell/forward/loss/AdamW/clip/checkpoint-
+numerikk/datahelper/CLI ogfullnativefeaturehistorikk beholdes. Ingenkildeendring
+startetfor denne neste scope;ingenWARM/COLDplan ellerfit innrømmet. Kvalifikasjons-
+vekter brukesaldri i vitenskapeligfit. Fersk INITIAL er kvalifisert; gjenståendeegen kaldmekanikk kreves førfit.
 Frys kandidat/budsjett/sluttpunkt førCONTROLprognoser; intet checkpoint-/terskelvalg.
 Én deling måler overføring, ikke memorering som entydigårsak.
 Brukerpresisering: rett på problemet, minst mulig kode og kontrollstøy/tokenbruk.
