@@ -8304,11 +8304,68 @@ def full_direction_cuda_scientific_source_bridge(expected_before):
         'source_after_sha256':{n:hashlib.sha256(v.encode()).hexdigest() for n,v in current.items()}}
 
 
+# BEGIN GX1 H4 TEMPORAL SCIENTIFIC SCOPE 20261204
+def _full_direction_cuda_scientific_temporal_scope(plan):
+    """Exact own-prefix scientific opt-in; no historical SCORE or fit expansion."""
+    need = _native_v3_development_require
+    inputs = plan.get('inputs', {}); metadata = plan.get('metadata', {}); schedule = plan.get('schedule', {})
+    need(type(inputs) is dict and type(metadata) is dict and type(schedule) is dict,
+        'FULL_DIRECTION_TEMPORAL_SCI_METADATA')
+    if 'scientific_profile' not in plan and 'temporal_scientific_design' not in inputs:
+        return False
+    need(plan.get('scientific_profile') == 'h4_temporal_scientific'
+        and plan.get('model_function') == 'native_h4_factored_preference', 'FULL_DIRECTION_TEMPORAL_SCI_SCOPE')
+    root = str(_FULL_DIRECTION_CUDA_PROBE_ROOT)
+    design = {'path':root+'/H4_TEMPORAL_SCIENTIFIC_DESIGN_001.json',
+        'sha256':'e44eaf7896bcf4ffedb05190f36f161ec4cac20d19908fd3ff725ad2d8e715de'}
+    refs = {
+        'scientific_design':design, 'temporal_scientific_design':design,
+        'fold_manifest':{'path':root+'/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json',
+            'sha256':'3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9'},
+        'temporal_cohort_binding':{'path':root+'/DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001/COHORT_BINDING.json',
+            'sha256':'a72a08ba96f61cc3bdaa19b3b79b46270b9a8272f452f08c0c85313161b7a9ed'},
+        'temporal_data_binding_design':{'path':root+'/H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json',
+            'sha256':'875e99e2d0d32b8d607e81b0dada79a0dafb77cced60ca4f6e8a8354c1050580'},
+        'temporal_initial_design':{'path':root+'/H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json',
+            'sha256':'3d43d245cdabd6e46efda5273562cad4b12763f660ae4927ffdd90312b4e4354'},
+        'factory_reference':{'path':root+'/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_002/FACTORY_REFERENCE.json',
+            'sha256':'d397a0cb00f8b6a79ef65848ec0e08001a7f9376de25a69a1e7a0e39b9bda979'},
+        'initial_score':{'path':root+'/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_002/INITIAL_SCORE.json',
+            'sha256':'577dfe9b75c8fd53db754df7de9e25f106be89ce32a27781dc3133120611ee7d'},
+        'qualification_acceptance':{'path':root+'/H4_TEMPORAL_MODEL_MECHANICS_ACCEPTANCE_001.json',
+            'sha256':'c509405ba6fb9a4c2ee7e61be28a311f3e40dad8ac2cbeaf62ad5e7683bdc992'}}
+    need(all(inputs.get(k) == v for k,v in refs.items()), 'FULL_DIRECTION_TEMPORAL_SCI_BINDINGS')
+    contract = metadata.get('model_contract')
+    need(type(contract) is dict and contract.get('contract_sha256') ==
+        'd214b81d1fda6b13a72388053ad3c9ff70b1bdeec973a784579d17ea08593ccb',
+        'FULL_DIRECTION_TEMPORAL_SCI_CONTRACT')
+    header = {'FIT_rows':34926,'known_rows':29774,'unknown_rows':5152,'fit_cutoff_ns':1625097600000000000,
+        'SCORE_rows':35653,'SCORE_known_rows':30418,'SCORE_unknown_rows':5235}
+    need(all(type(metadata.get(k)) is int and metadata[k] == v for k,v in header.items())
+        and type(metadata.get('class_counts')) is list and len(metadata['class_counts']) == 3
+        and all(type(a) is int and a == b for a,b in zip(metadata['class_counts'],[7296,7890,14588])),
+        'FULL_DIRECTION_TEMPORAL_SCI_HEADER')
+    integers = {'passes':2,'batch_rows':96,'batches_per_pass':311,'logical_batches':622,'tail_rows':14,
+        'FIT_evaluation_rows':34926,'readout_batch_rows':96,'seed':20260911,'known_rows':29774}
+    lists = {'FIT_evaluation_after_updates':[311,622],'SCORE_evaluation_after_updates':[622],
+        'checkpoint_after_updates':[256,512,622]}
+    need(all(type(schedule.get(k)) is int and schedule[k] == v for k,v in integers.items())
+        and all(type(schedule.get(k)) is list and schedule[k] == v
+            and all(type(x) is int for x in schedule[k]) for k,v in lists.items())
+        and schedule.get('variant') == 'deterministic_issue_mix' and schedule.get('shuffle') is True
+        and schedule.get('generator') == 'private_numpy_Generator_PCG64' and schedule.get('drop_last') is False
+        and type(schedule.get('update_flags')) is list and len(schedule['update_flags']) == 622
+        and all(v is True for v in schedule['update_flags']), 'FULL_DIRECTION_TEMPORAL_SCI_SCHEDULE')
+    return True
+# END GX1 H4 TEMPORAL SCIENTIFIC SCOPE 20261204
+
 def _full_direction_cuda_scientific_issue_mix_scope(plan):
     """Only the adopted opt-in layout may reuse the unchanged H4 resources."""
     need = _native_v3_development_require
     schedule = plan.get('schedule', {}); inputs = plan.get('inputs', {})
     need(type(schedule) is dict and type(inputs) is dict, 'FULL_DIRECTION_ISSUE_MIX_METADATA')
+    if _full_direction_cuda_scientific_temporal_scope(plan):
+        return
     if 'variant' not in schedule and 'issue_mix_design' not in inputs:
         return
     design = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_DESIGN_001.json',
@@ -8362,6 +8419,7 @@ def require_full_direction_cuda_scientific_execution(*,plan_sha256):
     p = bound['plan_value']; limits = p['limits']; output = str(_FULL_DIRECTION_CUDA_PROBE_ROOT/name)
     function = p.get('model_function'); execution = full_direction_cuda_scientific_execution(function)
     _full_direction_cuda_scientific_issue_mix_scope(p)
+    temporal = p.get('scientific_profile') == 'h4_temporal_scientific'
     relative = function == 'native_relative_path_mean'
     h4 = function in ('native_h4_conservative_preference','native_h4_factored_preference')
     need(p['kind'] == 'cuda_scientific' and p['name'] == name and p['stage'] == name.lower()
@@ -8387,6 +8445,17 @@ def require_full_direction_cuda_scientific_execution(*,plan_sha256):
     else:
         need(all(key not in limits or limits[key] == 0 for key in ('matched_original_prediction_packet_loads','matched_original_prediction_arrays_decoded')),
             'FULL_DIRECTION_SCIENTIFIC_MATCHED_H4_SCOPE')
+    # BEGIN GX1 H4 TEMPORAL SCIENTIFIC COUNTS 20261204
+    if temporal:
+        required.update(NN_forwards=1722,provider_packet_gathers=1722,forward_rows=165053,
+            optimizer_updates=622,backward_calls=622,SCORE_rows=35653,model_fits=1,
+            checkpoint_writes=3,checkpoint_readbacks=3,feature_cache_payload_loads=1,
+            parent_target_archive_loads=2,parent_truth_fields_decoded=28,
+            cached_H4_archive_loads=2,cached_H4_arrays_decoded=10,
+            frozen_prediction_packet_loads=0,SCORE_target_projections=0,
+            matched_original_prediction_packet_loads=0,matched_original_prediction_arrays_decoded=0,
+            episode_npz_decodes=0,episode_arrays_decoded=0)
+    # END GX1 H4 TEMPORAL SCIENTIFIC COUNTS 20261204
     need(type(limits) is dict and all(type(v) is int and v >= 0 for v in limits.values())
         and all(type(limits.get(k)) is int and limits[k] == v for k,v in required.items()),'FULL_DIRECTION_SCIENTIFIC_COUNTS')
     for key in ('prior_fits','calibration_fits','additional_model_fits','HPO_trials','M1_rows','GC_rows'):
@@ -8400,4 +8469,42 @@ def require_full_direction_cuda_scientific_execution(*,plan_sha256):
         'full_epoch_training_authority_granted':False,'evaluation_authority_granted':not preflight,
         'forward_limit':required['NN_forwards'],'forward_row_limit':required['forward_rows'],
         'optimizer_update_limit':required['optimizer_updates'],'bound_metadata':bound}
+
+# BEGIN GX1 H4 TEMPORAL SCIENTIFIC SOURCE BRIDGE 20261204
+def full_direction_cuda_temporal_scientific_source_bridge(expected_before):
+    """Reverse only hash-bound temporal guards to the qualified prefix mechanics."""
+    import hashlib, subprocess
+    need = _native_v3_development_require; repo = Path(__file__).resolve().parents[2]
+    commit = 'ec2b3bf41864e1ac28fa511f9ac7840f52dbfcb0'
+    names = {'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh'}
+    need(type(expected_before) is dict and set(expected_before) == names,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_OWNERS')
+    old = {}; current = {}
+    for name in names:
+        raw = subprocess.check_output(['git','show',commit+':'+name],cwd=repo)
+        need(hashlib.sha256(raw).hexdigest() == expected_before[name],'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_SHA')
+        path = repo/name
+        need(path.is_file() and not path.is_symlink() and path.resolve() == path,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_PATH')
+        old[name] = raw.decode(); current[name] = path.read_text()
+    restored = dict(current); name = 'gx1/contracts/gx1_capped_execution_v1.py'
+    for label,digest in (('SCOPE', 'a1aface2b2e00a6d3bba074af78b4a205fb23aa41a0b1fc9536d82e788e6a200'), ('COUNTS', 'fe76c957b665c5b075691a463e5a2c0d692caa4a3d5f003289ede98f6c33fd59')):
+        begin = ('    ' if label == 'COUNTS' else '\n')+'# BEGIN GX1 H4 TEMPORAL SCIENTIFIC '+label+' 20261204\n'
+        end = ('    ' if label == 'COUNTS' else '')+'# END GX1 H4 TEMPORAL SCIENTIFIC '+label+' 20261204\n'
+        need(restored[name].count(begin) == restored[name].count(end) == 1,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_FRAGMENT')
+        start = restored[name].index(begin); stop = restored[name].index(end,start)+len(end)
+        fragment = restored[name][start:stop]
+        need(hashlib.sha256(fragment.encode()).hexdigest() == digest,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_FRAGMENT_SHA')
+        restored[name] = restored[name][:start]+restored[name][stop:]
+    for fragment in ('    if _full_direction_cuda_scientific_temporal_scope(plan):\n        return\n', "    temporal = p.get('scientific_profile') == 'h4_temporal_scientific'\n"):
+        need(restored[name].count(fragment) == 1,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_CALLSITE')
+        restored[name] = restored[name].replace(fragment,'',1)
+    begin = '\n# BEGIN GX1 H4 TEMPORAL SCIENTIFIC SOURCE BRIDGE 20261204\n'
+    end = '# END GX1 H4 TEMPORAL SCIENTIFIC SOURCE BRIDGE 20261204\n'
+    need(restored[name].count(begin) == restored[name].count(end) == 1,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_SELF')
+    start = restored[name].index(begin); stop = restored[name].index(end,start)+len(end)
+    restored[name] = restored[name][:start]+restored[name][stop:]
+    need(restored == old,'FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_OLD_BYTES')
+    return {'before_commit':commit,'old_routes_preserved':True,'telemetry_wrapper_unchanged':True,
+        'temporal_guard_fragments_exact':True,'source_before_sha256':dict(expected_before),
+        'source_after_sha256':{n:hashlib.sha256(v.encode()).hexdigest() for n,v in current.items()}}
+# END GX1 H4 TEMPORAL SCIENTIFIC SOURCE BRIDGE 20261204
 # END GX1 FULL DIRECTION CUDA SCIENTIFIC GUARDS 20261203

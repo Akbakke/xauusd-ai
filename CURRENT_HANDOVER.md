@@ -8,16 +8,16 @@ Mac-checkout/andre worktrees er lagring, aldri arbeidssteder. Start med `git bra
 `bash scripts/gx1_handover.sh --check`. Deretter denne filen og aktuelle felter i
 NEXT_RUN_POLICY.json. Eksakte prosesser/terminalkvitteringer overstyrer prosa.
 
-Bruker har bedt om overlevering og pause i denne chatten når den er klar.
-Alle jobber er terminale, alle seks globale treningsporter er false, ingen aktiv
-eller forberedt plan. Ingen ny studiedesign/implementasjon/kjøring er startet.
+Bruker har04.12 bestilt nytt mål og gjennomføring av den avgrensede tidskontrollen.
+Én strict-prefix scientific-design er adoptert for nødvendig kildekvalifisering;
+ingen ny plan/trening er innrømmet, og alle globale porter er fortsatt false.
 Målet er uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ preMFE-MAE,
 fra minutter til timer/dager, som grunnlag for senere handler. Lite retning/støy er
 ikke målmuligheter. Teknisk PASS er ikke læring, markedsedge eller profitt.
 
-Status: DIRECTION_LOW_ADVERSE_HANDOVER_READY_PREFIX_MECHANICS_QUALIFIED.
+Status: H4_TEMPORAL_SCIENTIFIC_SOURCE_QUALIFIED.
 Gjeldende policy-eier: `current_work.direction_low_adverse_work`.
-Nyeste kildecommit: `7e0b97432`; senere commit i loggen inneholder denne overleveringen.
+Siste kildebølge kvalifiserer temporalSCIopt-in; eksakt kildecommit leses fra Git og ny plan.
 Bevar 33 utrackede `configs/research/NATIVE_TA_OOF_*`. Generisk sourcegate viser
 BLOCK_DIRTY_WORKTREE pga disse; OPEN_QUALIFICATION_REQUIREMENTS består. Det er ingen
 universell main-fit-PASS. Målet/pause-status i Codex og runtime-portene er separate.
@@ -105,31 +105,33 @@ Alle hardware-/memory-/CPU-/temperatur-/effekt-/tidsgrenser er bevart.
 Første2s-helseforespørsel kan timeoute; varm helse-recheck bestod uten grenseendring.
 Bevar feilet originalkvittering; ikke omgå vakt eller relansere en claimet plan.
 
-## Neste agent: én direkte tidskontroll
+## Én direkte tidskontroll — kilde kvalifisert, ikke kjørt
 
-Ingen studiedesign eller ny SOURCE-kode/plan er adoptert/implementert for dette ennå.
-Eksakt overtakelsesscope finnes i policy `next_temporal_scientific_study`.
-1. Bind ny eksplisitt scientific-design til egen akseptanse og publiserte data.
-   Samme factoredmodell/recipe/seed20260911, to issue-mixedpass,311batcher/pass,
-   hale14,622updates. Frys alle takes før fit; ingen threshold/seed/epochvalg på CONTROL.
-2. Minste opt-in i eksisterende SCI-worker/guard/tests: inputs/metadata/freshfactory,
-   trajectory/referanser, CONTROL-context og rapportvalg. Reuse generiske schedule-
-   /validate-/batchfunksjoner, forward/loss/optimizer/checkpoint og pure scorematematikk.
-   `scientific()` hardkoder nå1256/gammel diagnostikk; ikke relansere gammel plan.
-3. Reuse cached CONTROL via `data.load_context(population='score',shared_provider=...)`
-   og `ctx.h4_targets`, først etterupdate622. Ingen ny targetprojeksjon/statistikkfit.
-   Med toFITreadouts og én sluttCONTROL:1722forwards/165053rader/622updates.
-4. Rapporter treklasse+conditionalUPDOWN NLL/Brier/AUC mot egenprior/encodedINITIAL,
-   fullsupport/UNKNOWN og alle6UTC-måneder. Reuse `h4_factored_preference_score_sums`,
-   `h4_factored_preference_forecast`, `_direction_summary` uten matematikkendring.
-5. Behold alle prognosevalgteUP/DOWN og negativeMFE. Slice originalF1FIT-prisbane via
-   autentisert cohortbinding, aldri ommerke70579som35653. Vis UNKNOWN/missing og egne
-   masker:ATR=path&scale,bps=path. Samme observerbarecohort for egen/LONGprimary/DOWNsecondary.
-   Gamle SCORE2022-prediksjonspakker er ikke paired2021-kontroller. Helårs-q90/legs kan
-   ikke kalles strictprefix; lead/dependence og mer generalisering gjenstår før edgeclaim.
-6. Kvalifiser bare berørte stier; gjenbruk bestått numerikk/bevis. Fersk runtime,
-   nøyaktig engangsplan, preflight, separat fysiskSOURCE, eksplisitt policyadmisjon,
-   én capped tungjobb og fryst kilde. Ingen ny fit er innrømmet av denne handoveren.
+Bruker04.12: «Flott, lag deg et mål og gjør alt dette». Nytt avgrenset mål er
+én strict-prefix H4tidskontroll. Design H4_TEMPORAL_SCIENTIFIC_DESIGN_001.json er
+adoptert og bundet i policy next_temporal_scientific_study. Ingen automatisk nyserie.
+Modell/loss/recipe/seed20260911 bevares;311mixedbatcher/pass,hale14,to pass622updates.
+To fullFITreadouts ogén sluttCONTROL gir1722forwards/165053rader. TreCP256/512/622.
+
+Minste opt-in i eksisterende worker/guard er implementert. 76samlede berørte
+casePASS medXML/logg;242guardcase og21nye workercase fraavgrensetregresjon gjenbrukes.
+Actualcanonicalbuilder+guardmetadataPASS under4Gaudit med0payload/NN/CUDA/CLAIM.
+13eksisterendenumeriske/factoryleaves byteidentiske; sourcebro rekonstruererec2
+ogbegge shell-/maskinvarevakter er uendret. Ingen nyINITIAL/full10kjøring nødvendig.
+Uavhengig semantikkreviewPASS; foreldrebinding/factoryrefs ogdecodefelttelling ble
+rettet førkvalifisering. Ingen plan ellerfit er innrømmet av kildebeviset.
+Se H4_TEMPORAL_SCIENTIFIC_SOURCE_QUALIFICATION_001.json ogSOURCE_METADATA_001.json.
+
+CONTROL bruker cached load_context(score,shared_provider) etter622updates og
+ctx.h4_targets. Fullsupport/UNKNOWN,beggeprior-/INITIALproperreferanser ogalle6måneder
+rapporteres. Originale70579F1FITpaths valideres førautentisert35653CONTROLslice;
+alleforecastvalgteUP/DOWN,UNKNOWN ognegativeMFE beholdes. ATRmask=path&scale,bps=path;
+alltidLONGprimary/DOWNsecondary bruker sammecohort. Ingen2022prediction/legs.
+
+Neste: commitkilde, friskruntime/nyeksaktplan, canonicalpreflight,separat fysiskSOURCE,
+eksplisittengangsadmisjon ogéncappedfrystjobb. Ingen nyfit er startet. Vurder kun
+fastsluttresultat; ingenepoch/seed/terskel/fortegn/periodevalg påCONTROL. CONTROL2021
+er eksponertutvikling; avhengighet/ledetid ogmergeneralisering gjenstår føredgeclaim.
 
 ## Faste grenser og praktisk drift
 

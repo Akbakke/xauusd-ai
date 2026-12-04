@@ -715,3 +715,97 @@ def test_factored_scientific_rejects_packet_or_procedure_drift_before_hardware(m
 def test_factored_scientific_bound_shell_case_matches_python_budget(tmp_path):
     result = scientific_shell(tmp_path, 'factored_h4')
     assert result.returncode == 0 and result.stdout.strip() == 'cuda/9000/8970/250', result.stderr
+
+
+def temporal_h4_scientific_fixture(monkeypatch, preflight=False):
+    p,bound,events,owner = factored_h4_scientific_fixture(monkeypatch,preflight)
+    root = str(g._FULL_DIRECTION_CUDA_PROBE_ROOT)
+    values = {
+        'scientific_design':('H4_TEMPORAL_SCIENTIFIC_DESIGN_001.json','e44eaf7896bcf4ffedb05190f36f161ec4cac20d19908fd3ff725ad2d8e715de'),
+        'fold_manifest':('DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json','3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9'),
+        'temporal_cohort_binding':('DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001/COHORT_BINDING.json','a72a08ba96f61cc3bdaa19b3b79b46270b9a8272f452f08c0c85313161b7a9ed'),
+        'temporal_data_binding_design':('H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json','875e99e2d0d32b8d607e81b0dada79a0dafb77cced60ca4f6e8a8354c1050580'),
+        'temporal_initial_design':('H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json','3d43d245cdabd6e46efda5273562cad4b12763f660ae4927ffdd90312b4e4354'),
+        'factory_reference':('NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_002/FACTORY_REFERENCE.json','d397a0cb00f8b6a79ef65848ec0e08001a7f9376de25a69a1e7a0e39b9bda979'),
+        'initial_score':('NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_002/INITIAL_SCORE.json','577dfe9b75c8fd53db754df7de9e25f106be89ce32a27781dc3133120611ee7d'),
+        'qualification_acceptance':('H4_TEMPORAL_MODEL_MECHANICS_ACCEPTANCE_001.json','c509405ba6fb9a4c2ee7e61be28a311f3e40dad8ac2cbeaf62ad5e7683bdc992')}
+    p.update(scientific_profile='h4_temporal_scientific',inputs={k:{'path':root+'/'+path,'sha256':sha} for k,(path,sha) in values.items()})
+    p['inputs']['temporal_scientific_design'] = dict(p['inputs']['scientific_design'])
+    p['metadata'] = {'FIT_rows':34926,'known_rows':29774,'unknown_rows':5152,'class_counts':[7296,7890,14588],
+        'fit_cutoff_ns':1625097600000000000,'SCORE_rows':35653,'SCORE_known_rows':30418,'SCORE_unknown_rows':5235,
+        'model_contract':{'contract_sha256':'d214b81d1fda6b13a72388053ad3c9ff70b1bdeec973a784579d17ea08593ccb'}}
+    p['schedule'] = {'passes':2,'batch_rows':96,'batches_per_pass':311,'logical_batches':622,'tail_rows':14,
+        'FIT_evaluation_rows':34926,'readout_batch_rows':96,'seed':20260911,'known_rows':29774,
+        'FIT_evaluation_after_updates':[311,622],'SCORE_evaluation_after_updates':[622],
+        'checkpoint_after_updates':[256,512,622],'variant':'deterministic_issue_mix','shuffle':True,
+        'generator':'private_numpy_Generator_PCG64','drop_last':False,'update_flags':[True]*622}
+    p['limits'].update(NN_forwards=1722,provider_packet_gathers=1722,forward_rows=165053,
+        optimizer_updates=622,backward_calls=622,SCORE_rows=35653,model_fits=1,
+        checkpoint_writes=3,checkpoint_readbacks=3,feature_cache_payload_loads=1,
+        parent_target_archive_loads=2,parent_truth_fields_decoded=28,cached_H4_archive_loads=2,cached_H4_arrays_decoded=10,
+        frozen_prediction_packet_loads=0,SCORE_target_projections=0,matched_original_prediction_packet_loads=0,
+        matched_original_prediction_arrays_decoded=0,episode_npz_decodes=0,episode_arrays_decoded=0)
+    return p,bound,events,owner
+
+
+@pytest.mark.parametrize('preflight',[False,True])
+def test_temporal_scientific_exact_own_prefix_scope_keeps_hardware_and_no_main_fit(monkeypatch,preflight):
+    p,bound,events,_ = temporal_h4_scientific_fixture(monkeypatch,preflight)
+    r = g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert r['bound_metadata'] is bound
+    assert (r['forward_limit'],r['forward_row_limit'],r['optimizer_update_limit']) == (1722,165053,622)
+    assert r['scientific_fit_authority_granted'] is (not preflight)
+    assert r['main_fit_authority_granted'] is r['full_epoch_training_authority_granted'] is False
+    assert p['execution'] == g.full_direction_cuda_scientific_execution('native_h4_conservative_preference')
+    assert events[1:] == [('unchanged_cgroup_lock_owner',),('unchanged_signed_NVML_200W_owner',)]
+
+
+@pytest.mark.parametrize('change',['profile_missing','profile_wrong','old_model','missing_design','wrong_design',
+    'old_manifest','missing_factory','old_initial','old_acceptance','old_contract','full_year_header',
+    'bool_header','wrong_prior_counts','old_tail','changed_seed','float_seed','early_CONTROL','missing_update',
+    'integer_update','extra_checkpoint','drop_tail','wrong_shuffle','old_known_rows'])
+def test_temporal_scientific_rejects_unbound_data_or_schedule_before_hardware(monkeypatch,change):
+    p,_,events,_ = temporal_h4_scientific_fixture(monkeypatch)
+    if change == 'profile_missing':p.pop('scientific_profile')
+    elif change == 'profile_wrong':p['scientific_profile']='h4_temporal_initial'
+    elif change == 'old_model':p['model_function']='native_h4_conservative_preference'
+    elif change == 'missing_design':p['inputs'].pop('temporal_scientific_design')
+    elif change == 'wrong_design':p['inputs']['scientific_design']['sha256']='0'*64
+    elif change == 'old_manifest':p['inputs']['fold_manifest']['path'] += '.old'
+    elif change == 'missing_factory':p['inputs'].pop('factory_reference')
+    elif change == 'old_initial':p['inputs']['initial_score']['path']=p['inputs']['initial_score']['path'].replace('20261204_002','20261203_004')
+    elif change == 'old_acceptance':p['inputs']['qualification_acceptance']['sha256']='0'*64
+    elif change == 'old_contract':p['metadata']['model_contract']['contract_sha256']='0'*64
+    elif change == 'full_year_header':p['metadata']['FIT_rows']=70579
+    elif change == 'bool_header':p['metadata']['SCORE_rows']=True
+    elif change == 'wrong_prior_counts':p['metadata']['class_counts'][0]+=1
+    elif change == 'old_tail':p['schedule']['tail_rows']=23
+    elif change == 'changed_seed':p['schedule']['seed']+=1
+    elif change == 'float_seed':p['schedule']['seed']=float(p['schedule']['seed'])
+    elif change == 'early_CONTROL':p['schedule']['SCORE_evaluation_after_updates']=[311,622]
+    elif change == 'missing_update':p['schedule']['update_flags'].pop()
+    elif change == 'integer_update':p['schedule']['update_flags'][0]=1
+    elif change == 'extra_checkpoint':p['schedule']['checkpoint_after_updates'].append(311)
+    elif change == 'drop_tail':p['schedule']['drop_last']=True
+    elif change == 'wrong_shuffle':p['schedule']['shuffle']=False
+    else:p['schedule']['known_rows']=60215
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_'):
+        g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert all(event[0]=='metadata' for event in events)
+
+
+@pytest.mark.parametrize('key,value',[
+    ('NN_forwards',1723),('forward_rows',165054),('optimizer_updates',623),('backward_calls',621),
+    ('SCORE_rows',70881),('checkpoint_writes',4),('checkpoint_readbacks',2),('checkpoint_loads',1),
+    ('model_restores',1),('model_fits',2),('normalization_fits',1),('target_statistics_fits',1),
+    ('feature_cache_payload_loads',2),('parent_target_archive_loads',1),('parent_truth_fields_decoded',29),
+    ('cached_H4_archive_loads',1),('cached_H4_arrays_decoded',11),('SCORE_target_projections',1),
+    ('SCORE_source_npz_decodes',2),('SCORE_source_arrays_decoded',16),('frozen_prediction_packet_loads',1),
+    ('matched_original_prediction_packet_loads',1),('matched_original_prediction_arrays_decoded',1),
+    ('episode_npz_decodes',1),('episode_arrays_decoded',1),('TEST_rows',1),('provider_packet_gathers',1722.0)])
+def test_temporal_scientific_rejects_counter_expansion_and_old_SCORE_reads(monkeypatch,key,value):
+    p,_,events,_ = temporal_h4_scientific_fixture(monkeypatch)
+    p['limits'][key]=value
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_'):
+        g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert all(event[0]=='metadata' for event in events)

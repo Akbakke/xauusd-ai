@@ -1440,7 +1440,8 @@ def inspect_scientific(path, sha256, *, admitted):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'SCI_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding); root = Path(p['output_root'])
-    _h4_temporal_initial_profile(p)
+    if not _h4_temporal_scientific_profile(p):
+        _h4_temporal_initial_profile(p)
     if p.get('model_function') in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION):
         return inspect_relative_scientific(path, sha256, admitted=admitted, model_function=p['model_function'])
     if p.get('model_function') == RELATIVE_MODEL_FUNCTION:
@@ -1594,8 +1595,10 @@ def scientific(plan, binding, root):
     relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION; h4 = plan.get('model_function') == H4_MODEL_FUNCTION
     factored = plan.get('model_function') == H4_FACTORED_MODEL_FUNCTION
     issue_mix = factored and plan['schedule'].get('variant') == H4_ISSUE_MIX_VARIANT
+    temporal = _h4_temporal_scientific_profile(plan)
     if factored:
-        model, fit_ctx, target, certificate, prior, active, runtime, setup = _h4_factored_qualification_model(plan)
+        model, fit_ctx, target, certificate, prior, active, runtime, setup = (_h4_temporal_scientific_model(plan) if temporal
+            else _h4_factored_qualification_model(plan))
         recipe = base.read(plan['inputs']['procedure'])['recipe']
     elif h4:
         model, fit_ctx, target, certificate, prior, active, runtime, setup = _h4_qualification_model(plan)
@@ -1606,6 +1609,8 @@ def scientific(plan, binding, root):
     else:
         model, fit_ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
     counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
+    if temporal:
+        counts.update(fit_ctx['temporal_decode_counts'])
     model.train(True); initial = cuda_state(model); outside = _qualification_outside(model)
     names = [n for n, _ in model.trainable_named_parameters()]
     need(initial == plan['factory']['factory_state'] and outside == plan['factory']['outside']
@@ -1667,7 +1672,7 @@ def scientific(plan, binding, root):
             name = (('FINAL' if cursor == plan['schedule']['logical_batches'] else 'CURSOR') + str(cursor)) if relative or h4 or factored else ('CURSOR256' if cursor == 256 else 'FINAL270')
             checkpoints[name] = scientific_checkpoint(root, name, model, optimizer, trajectory, binding, cursor, steps, scores, runtime)
             counts['checkpoint_writes'] += 1; counts['checkpoint_readbacks'] += 1
-    need(counts['optimizer_updates'] == (1256 if h4 or factored else 1416 if relative else 270) and contact is not None, 'SCI_FIXED_FINAL_ONLY')
+    need(counts['optimizer_updates'] == (622 if temporal else 1256 if h4 or factored else 1416 if relative else 270) and contact is not None, 'SCI_FIXED_FINAL_ONLY')
     counts['model_fits'] += 1
     cold.require_outside(outside, _qualification_outside(model))
     if reverse:
@@ -1678,18 +1683,18 @@ def scientific(plan, binding, root):
         need(cuda_state(model) == before_diagnostic and _qualification_outside(model) == outside, 'RELATIVE_REVERSE_FIT_DIAGNOSTIC_NONMUTATION')
         fit_prediction_arrays.clear()
     allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FIT_PASS002_TO_FINAL_SCORE'))
-    score_ctx, score_target = _h4_factored_scientific_score_context(plan, fit_ctx, counts) if factored else _h4_scientific_score_context(plan, fit_ctx, counts) if h4 else _relative_scientific_score_context(plan, fit_ctx) if relative else scientific_score_context(plan, fit_ctx)
+    score_ctx, score_target = _h4_temporal_scientific_score_context(plan, fit_ctx, counts) if temporal else _h4_factored_scientific_score_context(plan, fit_ctx, counts) if factored else _h4_scientific_score_context(plan, fit_ctx, counts) if h4 else _relative_scientific_score_context(plan, fit_ctx) if relative else scientific_score_context(plan, fit_ctx)
     if h4 or factored:
-        base.publish_json(root, 'SCORE_H4_PREFERENCE_CERTIFICATE.json', score_ctx['h4_score_certificate'])
+        base.publish_json(root, 'CONTROL_H4_PREFERENCE_CERTIFICATE.json' if temporal else 'SCORE_H4_PREFERENCE_CERTIFICATE.json', score_ctx['h4_score_certificate'])
     elif relative:
         base.publish_json(root, 'SCORE_CONTRAST_CERTIFICATE.json', score_ctx['relative_score_certificate'])
-    pred, report, receipt, arrays = (_h4_factored_scientific_readout(model, score_ctx, score_target, plan, root, 'SCORE_PREDICTIONS', counts, score=True) if factored else _h4_scientific_readout(model, score_ctx, score_target, plan, root, 'SCORE_PREDICTIONS', counts, score=True) if h4 else _relative_scientific_readout(model, score_ctx, score_target, plan, root, 'SCORE_PREDICTIONS', counts, score=True) if relative
+    pred, report, receipt, arrays = (_h4_factored_scientific_readout(model, score_ctx, score_target, plan, root, 'CONTROL_PREDICTIONS' if temporal else 'SCORE_PREDICTIONS', counts, score=True) if factored else _h4_scientific_readout(model, score_ctx, score_target, plan, root, 'SCORE_PREDICTIONS', counts, score=True) if h4 else _relative_scientific_readout(model, score_ctx, score_target, plan, root, 'SCORE_PREDICTIONS', counts, score=True) if relative
         else scientific_readout(model, score_ctx, score_target, prior, plan, root, 'SCORE_PREDICTIONS', counts, score=True))
     allocator.append(train.release_phase_allocator_cache(model, optimizer, label='FINAL_SCORE_TO_OUTPUT_DIAGNOSTICS'))
-    diagnostic = (_h4_factored_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts,
+    diagnostic = (_h4_temporal_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts) if temporal else _h4_factored_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts,
         fit_predictions=fit_prediction_arrays, fit_prediction_metadata=prediction_refs, fit_target=target, fit_certificate=certificate) if factored else _h4_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts) if h4 else _relative_scientific_diagnostics(plan, score_ctx, score_target, arrays, pred, fit_scores, counts) if relative
         else scientific_diagnostics(plan, score_target, arrays, pred, fit_scores, counts))
-    if issue_mix: diagnostic['primary_same_function_layout_comparison'] = _h4_issue_mix_primary_comparison(plan, diagnostic)
+    if issue_mix and not temporal: diagnostic['primary_same_function_layout_comparison'] = _h4_issue_mix_primary_comparison(plan, diagnostic)
     diagnostic_ref = base.publish_json(root, 'DIRECTION_PATH_DIAGNOSTICS.json', diagnostic)
     need(counts == plan['limits'], 'SCI_ACTUAL_COUNTS')
     contact_ref = base.publish_json(root, 'GENUINE_CONTACT.json', {'layout_sha256': layout['contract_sha256'], 'at_update': plan['contact_at_update'],
@@ -1701,11 +1706,13 @@ def scientific(plan, binding, root):
         'metadata_identity': plan['metadata'], 'counts': counts, 'trajectory': trajectory,
         'setup_seconds': setup, 'training_timing': timing, 'FIT_scores': fit_scores, 'FIT_predictions': prediction_refs,
         'allocator_phase_releases': allocator, 'frozen_prediction_packet_loads': counts['frozen_prediction_packet_loads'],
-        'SCORE_predictions': pred, 'SCORE_score': receipt, 'diagnostics': diagnostic_ref, 'genuine_contact': contact_ref,
+        **({'CONTROL_predictions': pred, 'CONTROL_score': receipt} if temporal else {'SCORE_predictions': pred, 'SCORE_score': receipt}),
+        'diagnostics': diagnostic_ref, 'genuine_contact': contact_ref,
         'checkpoints': checkpoints, 'factory_reference': plan['inputs']['factory_reference'],
         'qualification_weights_loaded': False, 'feature_archive_decodes': fit_ctx['feature_archive_decodes'] + score_ctx['feature_archive_decodes'],
         'normalization_application': 'unchanged raw provider packets, canonical body normalization once',
-        'SCORE_labels_loaded': True, 'SCORE_rows_forwarded': counts['SCORE_rows'], 'TEST_accessed': False,
+        **({'CONTROL_labels_loaded': True, 'CONTROL_rows_forwarded': counts['SCORE_rows'], 'scientific_profile': plan['scientific_profile']}
+           if temporal else {'SCORE_labels_loaded': True, 'SCORE_rows_forwarded': counts['SCORE_rows']}), 'TEST_accessed': False,
         'model_or_threshold_selected': False, 'additional_epoch_authorized': False, 'economic_edge_proven': False}
 
 
@@ -2510,7 +2517,8 @@ def inspect_relative_scientific(path, sha256, *, admitted, model_function=RELATI
     guard = relative_scientific_payload_guard(p)
     rebuilt = build_h4_factored_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
         acceptance=p['inputs']['qualification_acceptance'], design=p['inputs']['scientific_design'],
-        **({'issue_mix_design': p['inputs']['issue_mix_design']} if p['schedule'].get('variant') == H4_ISSUE_MIX_VARIANT else {})) if model_function == H4_FACTORED_MODEL_FUNCTION else build_h4_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
+        **({'temporal_design': p['inputs']['temporal_scientific_design']} if _h4_temporal_scientific_profile(p) else
+           {'issue_mix_design': p['inputs']['issue_mix_design']} if p['schedule'].get('variant') == H4_ISSUE_MIX_VARIANT else {})) if model_function == H4_FACTORED_MODEL_FUNCTION else build_h4_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
         acceptance=p['inputs']['qualification_acceptance'], design=p['inputs']['scientific_design']) if model_function == H4_MODEL_FUNCTION else build_relative_scientific_plan(name=p['name'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'], acceptance=p['inputs']['qualification_acceptance'], variant=p.get('variant'))
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_SCI_CANONICAL_METADATA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
@@ -2521,7 +2529,10 @@ def inspect_relative_scientific(path, sha256, *, admitted, model_function=RELATI
 def relative_scientific_payload_guard(plan):
     inputs = dict(plan['inputs']); keys = list(plan['payload_keys'])
     h4 = plan.get('model_function') in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION)
-    for index, name in enumerate(H4_SCI_OUTPUTS if h4 else RELATIVE_SCI_OUTPUTS):
+    outputs = ('FIT_PASS001.npz', 'FIT_PASS002.npz', 'CONTROL_PREDICTIONS.npz',
+        *(('FINAL' if n == plan['schedule']['logical_batches'] else 'CURSOR') + str(n) + '.pt'
+          for n in plan['schedule']['checkpoint_after_updates'])) if _h4_temporal_scientific_profile(plan) else H4_SCI_OUTPUTS if h4 else RELATIVE_SCI_OUTPUTS
+    for index, name in enumerate(outputs):
         key = 'own_relative_science_' + str(index); inputs[key] = {'path': str(Path(plan['output_root']) / name)}; keys.append(key)
     state = ancestry.payload_guard({'inputs': inputs, 'payloads': {k: {'input_key': k} for k in keys}})
     state.update(model_payloads_authorized=True, unbound_model_payloads_authorized=False,
@@ -3962,7 +3973,10 @@ def _h4_factored_scientific_inputs(acceptance, design):
     inputs.update(original_inputs)
     return args, inputs, facts, parents, factory, docs, adopted, controls, original
 
-def build_h4_factored_scientific_plan(*, name, source_owners, runtime, acceptance, design, issue_mix_design=None):
+def build_h4_factored_scientific_plan(*, name, source_owners, runtime, acceptance, design, issue_mix_design=None, temporal_design=None):
+    if temporal_design is not None:
+        need(issue_mix_design is None and design == temporal_design, 'H4_TEMPORAL_SCI_EXCLUSIVE_DESIGN')
+        return _build_h4_temporal_scientific_plan(name=name, source_owners=source_owners, runtime=runtime, acceptance=acceptance, design=design)
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_scientific_execution
     need(type(name) is str and re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'H4_SCI_NAME')
@@ -4006,7 +4020,8 @@ def _h4_factored_scientific_trajectory(plan, names, active, target, recipe):
     value = {'schema_version': SCHEMA + '_h4_factored_scientific_trajectory', 'model_function': H4_FACTORED_MODEL_FUNCTION,
         'model_contract': plan['metadata']['model_contract'], 'optimizer_parameter_names': names, 'schedule': plan['schedule'], 'recipe': recipe,
         'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions', 'gpu')},
-        **{k: plan['inputs'][k] for k in ('normalization', *H4_QUALIFICATION_DATA_REFS, 'scientific_design', 'factorization_design')},
+        **{k: plan['inputs'][k] for k in (('normalization', *H4_TEMPORAL_INITIAL_REFS, 'scientific_design')
+            if _h4_temporal_scientific_profile(plan) else ('normalization', *H4_QUALIFICATION_DATA_REFS, 'scientific_design', 'factorization_design'))},
         'known_sampler_rows_sha256': base.digest(active), 'common_known_mask_sha256': base.digest(target['preference_mask']),
         'FIT_active_issue_ns_sha256': base.digest(target['issue_ns'][active]), 'initial_factory_reference': plan['inputs']['factory_reference']}
     batch = plan['schedule']['batch_rows']; value['canonical_batch_bindings'] = []
@@ -4038,7 +4053,8 @@ def _h4_factored_scientific_readout(model, ctx, target, plan, root, name, counts
     arrays = {'issue_ns': target['issue_ns'], 'source_rows': target['source_rows'], 'h4_preference_component_logits': logits, 'h4_preference_prediction_valid': valid}
     pred = _publish_qualification_npz(root, name + '.npz', arrays)
     pred.update(model_function=H4_FACTORED_MODEL_FUNCTION, model_contract_sha256=model.research_objective['contract_sha256'],
-        task_contract=plan['inputs']['task_contract'], fit_class_prior=plan['inputs']['h4_fit_class_prior'], population_role='SCORE' if score else 'FIT', rows=n)
+        task_contract=plan['inputs']['task_contract'], fit_class_prior=plan['inputs']['h4_fit_class_prior'],
+        population_role=('CONTROL' if _h4_temporal_scientific_profile(plan) else 'SCORE') if score else 'FIT', rows=n)
     report = {'schema_version': SCHEMA + '_h4_factored_scientific_readout', 'model_function': H4_FACTORED_MODEL_FUNCTION, 'rows': n, 'known_rows': metric['known_valid_rows'], 'unknown_rows': metric['unknown_rows'], 'metrics': metric,
         'prediction': pred, 'full_state_before': before, 'full_state_after': cuda_state(model), 'state_RNG_modes_buffers_preserved': True,
         'issue_ns_sha256': base.digest(target['issue_ns']), 'source_rows_sha256': base.digest(target['source_rows']),
@@ -4225,7 +4241,8 @@ def _h4_issue_mix_batch(schedule, active, target, cursor):
 def _h4_issue_mix_trajectory(plan, names, active, target, recipe):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     before_rng = core.state_sha(core.training_rng())
-    control = base.read(plan['inputs']['issue_mix_control_plan'])
+    temporal = _h4_temporal_scientific_profile(plan)
+    control = {'schedule': _h4_temporal_scientific_control_schedule(base.read(plan['inputs']['temporal_scientific_design']))} if temporal else base.read(plan['inputs']['issue_mix_control_plan'])
     schedule = _h4_issue_mix_validate_schedule(plan['schedule'], control['schedule'])
     need(schedule['seed'] == recipe['seed'] and active.dtype == np.int64 and np.array_equal(active, np.flatnonzero(target['preference_mask']).astype(np.int64))
          and len(active) == schedule['known_rows'] and base.digest(active) == schedule['canonical_active_rows_sha256']
@@ -4234,8 +4251,9 @@ def _h4_issue_mix_trajectory(plan, names, active, target, recipe):
          and base.digest(target['preference_mask']) == plan['metadata']['common_known_mask_sha256'],
          'H4_ISSUE_MIX_CANONICAL_ACTIVE_JOIN')
     value = _h4_factored_scientific_trajectory(plan, names, active, target, recipe)
-    value.update(schema_version=SCHEMA + '_h4_factored_issue_mix_trajectory', issue_mix_design=plan['inputs']['issue_mix_design'],
-        primary_layout_control=plan['inputs']['issue_mix_control_plan'])
+    value.update(schema_version=SCHEMA + '_h4_factored_issue_mix_trajectory',
+        **({'temporal_scientific_design': plan['inputs']['temporal_scientific_design']} if temporal else
+           {'issue_mix_design': plan['inputs']['issue_mix_design'], 'primary_layout_control': plan['inputs']['issue_mix_control_plan']}))
     value['canonical_reference_batch_bindings'] = value.pop('canonical_batch_bindings'); bindings = []
     for cursor in range(1, schedule['logical_batches'] + 1):
         index, take = _h4_issue_mix_batch(schedule, active, target, cursor)
@@ -4537,6 +4555,244 @@ def _h4_temporal_mechanics_model(plan):
 def _h4_temporal_mechanics_references(plan):
     need(_h4_temporal_mechanics_profile(plan), 'H4_TEMPORAL_MECHANICS_PROFILE_REQUIRED')
     return {k: plan['inputs'][k] for k in ('normalization', *H4_TEMPORAL_INITIAL_REFS, 'temporal_mechanics_design')}
+
+
+H4_TEMPORAL_SCIENTIFIC_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_SCIENTIFIC_DESIGN_001.json',
+    'sha256': 'e44eaf7896bcf4ffedb05190f36f161ec4cac20d19908fd3ff725ad2d8e715de'}
+
+
+def _h4_temporal_scientific_profile(plan):
+    profile = plan.get('scientific_profile'); inputs = plan.get('inputs', {})
+    if profile is None and 'temporal_scientific_design' not in inputs:
+        return False
+    need(profile == 'h4_temporal_scientific' and plan.get('kind') == 'cuda_scientific'
+         and plan.get('model_function') == H4_FACTORED_MODEL_FUNCTION
+         and inputs.get('temporal_scientific_design') == inputs.get('scientific_design') == H4_TEMPORAL_SCIENTIFIC_DESIGN
+         and plan.get('qualification_profile') is None, 'H4_TEMPORAL_SCI_EXPLICIT_PROFILE')
+    return True
+
+
+def _h4_temporal_scientific_control_schedule(design):
+    schedule = dict(design['schedule'])
+    schedule.update(shuffle=False, update_flags=[True] * schedule['logical_batches'])
+    return schedule
+
+
+def _h4_temporal_scientific_inputs(acceptance, design_ref):
+    need(design_ref == H4_TEMPORAL_SCIENTIFIC_DESIGN, 'H4_TEMPORAL_SCI_PINNED_DESIGN')
+    design, accepted = base.read(design_ref), base.read(acceptance)
+    policy = json.loads(base.POLICY.read_text())
+    node = policy['current_work'][WORK_KEY]['next_FIT_temporal_generalization_diagnosis']['next_temporal_scientific_study']
+    need(node['design'] == design_ref and design['mechanics_acceptance'] == acceptance
+         and design['schema_version'] == 'gx1_H4_temporal_scientific_design_v1'
+         and design['status'] == 'ADOPTED_SOURCE_PREPARATION_ONLY_NO_TRAINING_ADMISSION'
+         and design['model_function'] == H4_FACTORED_MODEL_FUNCTION
+         and design['initial_design'] == H4_TEMPORAL_INITIAL_DESIGN
+         and accepted['status'] == 'QUALIFIED_FRESH_INITIAL_GRADIENT_COLD_NOT_PREDICTIVE_EDGE'
+         and accepted['model_contract'] == design['model_contract'] and accepted['scientific_fit_admitted'] is False
+         and accepted['own_temporal_manifest'] == design['temporal_manifest']
+         and accepted['full_native_inputs_and_targets_preserved'] is True
+         and all(accepted['cold_resume']['cold_replay'][k] is True for k in ('full10_bitexact', 'outside_bitexact', 'fresh_process'))
+         and accepted['cold_resume']['qualification_weights_are_not_scientific_initializer'] is True
+         and accepted['fresh_INITIAL']['full_state_modes_RNG_buffers_before_after_exact'] is True
+         and accepted['fresh_INITIAL']['old_weights_optimizer_RNG_loaded'] is False
+         and all(accepted['genuine_gradient_mechanics'][k] is True for k in ('UNKNOWN_both_direct_gradients_exact_zero',
+             'known_UNRESOLVED_direct_side_gradient_exact_zero', 'known_directional_both_direct_gradients_nonzero')),
+         'H4_TEMPORAL_SCI_OWN_ACCEPTANCE')
+    args = _h4_temporal_initial_inputs(design['initial_design'])
+    facts = _h4_temporal_initial_metadata(args['inputs'], args['parents'], args['architecture'])
+    parents = {}
+    for role in ('initial', 'warm', 'cold'):
+        old = accepted['jobs'][role]
+        parents[role] = {k: old[k] for k in ('plan', 'claim', 'result', 'terminal')}
+        parents[role].update({label + '_' + k: old[label + '_backup'][k]
+            for label in ('SOURCE', 'FINAL') for k in ('receipt', 'manifest')})
+    extra = {role + '_' + k: v for role, refs in parents.items() for k, v in refs.items()}
+    docs = {k: base.read(v) for k, v in extra.items()}
+    parent_metadata_witness(extra, {role: {k: role + '_' + k for k in ancestry.PARENT_KEYS} for role in parents}, docs, policy)
+    _closed_relative_qualification_parent(parents['initial'], 'warm', H4_FACTORED_MODEL_FUNCTION)
+    _closed_relative_qualification_parent(parents['warm'], 'cold', H4_FACTORED_MODEL_FUNCTION)
+    cold, warm, initial = (docs[k + '_result'] for k in ('cold', 'warm', 'initial'))
+    need(cold['counts'] == docs['cold_plan']['limits'] and cold['metadata_identity'] == docs['cold_plan']['metadata']
+         and all(cold[k] is True for k in ('complete', 'source_unchanged', 'policy_unchanged', 'all_input_bookends'))
+         and all(cold['cold_replay'][k] is True for k in ('fresh_process', 'full10_bitexact', 'outside_bitexact'))
+         and docs['cold_plan']['inputs'][docs['cold_plan']['qualification_parent']['plan']] == parents['warm']['plan']
+         and docs['warm_plan']['inputs'][docs['warm_plan']['qualification_parent']['plan']] == parents['initial']['plan']
+         and base.read(cold['checkpoints']['REPLAYED_CURSOR002']['receipt'])['proof']
+             == base.read(warm['checkpoints']['REFERENCE_CURSOR002']['receipt'])['proof']
+         and all(docs[role + '_plan']['metadata']['model_contract'] == facts['model_contract'] == design['model_contract']
+             for role in parents), 'H4_TEMPORAL_SCI_CLOSED_OWN_MECHANICS')
+    inputs = {**args['inputs'], **extra, 'qualification_acceptance': acceptance,
+        'scientific_design': design_ref, 'temporal_scientific_design': design_ref}
+    pairs = {(v['path'], v['sha256']) for role in parents for label in ('SOURCE', 'FINAL')
+        for v in docs[role + '_' + label + '_manifest']['files']}
+    for key in ('factory_reference', 'initial_score'):
+        _qualification_extra(inputs, key, initial[key], pairs)
+    factory = base.read(inputs['factory_reference'])
+    need(inputs['factory_reference'] == design['factory_reference'] and inputs['initial_score'] == design['initial_score']
+         and factory['model_contract'] == facts['model_contract'] and factory['model_function'] == H4_FACTORED_MODEL_FUNCTION
+         and factory['factory_state'] == initial['whole_state_before'] == initial['whole_state_after']
+         and initial['encoded_component_prior_bit_exact'] is True
+         and all(factory[k] == facts[k] for k in ('FIT_rows', 'known_rows', 'unknown_rows', 'class_counts',
+             'FIT_issue_ns_sha256', 'FIT_source_rows_sha256', 'common_known_mask_sha256'))
+         and all(factory[k] == inputs[k] for k in H4_TEMPORAL_INITIAL_REFS),
+         'H4_TEMPORAL_SCI_OWN_FRESH_FACTORY')
+    manifest = base.read(inputs['fold_manifest']); control = manifest['score']; cert = base.read(control['certificate'])
+    cohort = base.read(inputs['temporal_cohort_binding']); original = base.read(design['path_source']['source_certificate'])
+    need(inputs['fold_manifest'] == design['temporal_manifest'] and inputs['temporal_cohort_binding'] == design['cohort_binding']
+         and inputs['temporal_data_binding_design'] == design['data_binding_design']
+         and (facts['FIT_rows'], facts['known_rows'], facts['unknown_rows'], facts['class_counts'], facts['fit_cutoff_ns'])
+             == (34926, 29774, 5152, [7296, 7890, 14588], 1625097600000000000)
+         and control['arrays'] == design['CONTROL']['arrays'] and control['certificate'] == design['CONTROL']['certificate']
+         and (cert['rows'], cert['known_rows'], cert['unknown_rows'], cert['class_counts'], cert['population_role'])
+             == (35653, 30418, 5235, [7880, 8063, 14475], 'CONTROL')
+         and control['selection'] == cohort['split']['later_CONTROL']
+         and cert['cohort_binding'] == inputs['temporal_cohort_binding']
+         and all(cert[k] == design['path_source'][k] == facts['model_contract'][k]
+             for k in ('source_arrays', 'source_certificate', 'source_schema'))
+         and original['rows'] == cohort['full_axis_rows'] == 70579 and original['population_role'] == 'FIT'
+         and original['arrays'] == design['path_source']['source_arrays']
+         and all(original['array_headers'][k]['shape'][0] == 70579 for k in H4_SCI_SOURCE_KEYS)
+         and design['recipe'] == base.read(inputs['procedure'])['recipe'] and design['recipe_ref'] == inputs['procedure']
+         and design['architecture'] == args['architecture'] and design['reference_seed'] == args['seed'] == 20260911,
+         'H4_TEMPORAL_SCI_EXACT_DATA_ROLES')
+    inputs.update(h4_control_arrays=control['arrays'], h4_control_certificate=control['certificate'],
+        score_source_arrays=design['path_source']['source_arrays'], score_source_certificate=design['path_source']['source_certificate'],
+        score_source_schema=design['path_source']['source_schema'])
+    return args, facts, inputs, parents, factory, design, cert
+
+
+def _build_h4_temporal_scientific_plan(*, name, source_owners, runtime, acceptance, design):
+    import re
+    from gx1.contracts.gx1_capped_execution_v1 import full_direction_cuda_scientific_execution
+    need(re.fullmatch(r'NATIVE_FULL_DIRECTION_CUDA_SCI_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'H4_TEMPORAL_SCI_NAME')
+    args, facts, inputs, parents, factory, adopted, cert = _h4_temporal_scientific_inputs(acceptance, design)
+    control = _h4_temporal_scientific_control_schedule(adopted)
+    schedule = _h4_issue_mix_schedule(control, known_rows=facts['known_rows'], seed=args['seed'],
+        canonical_active_rows_sha256=facts['model_contract']['active_FIT_rows_sha256'])
+    payloads = ('feature_archive', 'state_fit_arrays', 'h4_fit_arrays', 'h4_control_arrays', 'score_source_arrays')
+    return {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_scientific', 'scientific_profile': 'h4_temporal_scientific',
+        'model_function': H4_FACTORED_MODEL_FUNCTION, 'name': name, 'stage': name.lower(),
+        'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
+        'source_commit': base.git('rev-parse', 'HEAD'), 'source_owners': source_owners, 'inputs': inputs, 'parents': args['parents'],
+        'scientific_parents': {role: {k: role + '_' + k for k in refs} for role, refs in parents.items()},
+        'architecture': args['architecture'], 'seed': args['seed'], 'metadata': {**facts, 'runtime': runtime,
+            'SCORE_rows': cert['rows'], 'SCORE_known_rows': cert['known_rows'], 'SCORE_unknown_rows': cert['unknown_rows'],
+            'SCORE_issue_ns_sha256': cert['issue_ns_sha256'], 'SCORE_source_rows_sha256': cert['source_rows_sha256'],
+            'scientific_design': design}, 'factory': factory, 'recipe': adopted['recipe'], 'schedule': schedule,
+        'payload_keys': list(payloads), 'payload_stat': {k: payload_stat(inputs[k]) for k in payloads},
+        'path_summary_quantiles': adopted['path_reporting']['summary_quantiles'], 'contact_at_update': 2,
+        'budget_basis': adopted['budget'], 'execution': full_direction_cuda_scientific_execution(model_function=H4_FACTORED_MODEL_FUNCTION),
+        'max_invocations': 1, 'limits': adopted['derived_numerical_limits'], 'training_authorized': True,
+        'main_fit_authorized': False, 'full_epoch_authorized': False, 'model_or_threshold_selection_authorized': False,
+        'M1_used': False, 'GC_used': False, 'TEST_read_allowed': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def _h4_temporal_scientific_model(plan):
+    need(_h4_temporal_scientific_profile(plan), 'H4_TEMPORAL_SCI_FACTORY_PROFILE')
+    args = _h4_temporal_initial_inputs(plan['inputs']['temporal_initial_design'])
+    need(all(plan['inputs'][key] == value for key, value in args['inputs'].items()),
+         'H4_TEMPORAL_SCI_FACTORY_EXACT_INITIAL_INPUTS')
+    view = dict(plan, kind='cuda_qualification', role='initial', qualification_profile='h4_temporal_initial')
+    del view['scientific_profile']
+    view['inputs'] = args['inputs']
+    return _h4_temporal_initial_model(view)
+
+
+def _h4_temporal_scientific_score_context(plan, fit_ctx, counts):
+    need(_h4_temporal_scientific_profile(plan) and counts['optimizer_updates'] == plan['schedule']['logical_batches'] == 622,
+         'H4_TEMPORAL_SCI_FINAL_CONTROL_ONLY')
+    ctx = data.load_context(plan['inputs']['fold_manifest'], population='score', shared_provider=fit_ctx['provider'])
+    target, cert = ctx['h4_targets'], ctx['h4_target_certificate']
+    need(ctx['population_role'] == 'CONTROL' and ctx['rows'] == plan['metadata']['SCORE_rows']
+         and ctx['provider'] is fit_ctx['provider'] and ctx['feature_archive_decodes'] == 0
+         and ctx['normalization'] == fit_ctx['normalization'] and ctx['input_binding'] == fit_ctx['input_binding']
+         and ctx['H4_fit_class_prior'] == fit_ctx['H4_fit_class_prior']
+         and cert == base.read(plan['inputs']['h4_control_certificate'])
+         and np.array_equal(target['issue_ns'], ctx['truth']['issue_ns'])
+         and np.array_equal(target['source_rows'], ctx['source_rows'])
+         and base.digest(target['issue_ns']) == plan['metadata']['SCORE_issue_ns_sha256']
+         and base.digest(target['source_rows']) == plan['metadata']['SCORE_source_rows_sha256'], 'H4_TEMPORAL_SCI_CACHED_CONTROL_JOIN')
+    counts['feature_cache_payload_loads'] += ctx['feature_archive_decodes']
+    counts['parent_target_archive_loads'] += ctx['target_archive_decodes']
+    from gx1.audit import native_future_state_training_v1 as train
+    counts['parent_truth_fields_decoded'] += len(train.all_tf_provider_hlc_truth_fields(ctx['target_contract']))
+    counts['cached_H4_archive_loads'] += ctx['cached_H4_target_archive_decodes']
+    counts['cached_H4_arrays_decoded'] += len(target)
+    ctx['h4_score_certificate'] = cert
+    return ctx, target
+
+
+def _h4_temporal_control_path_slice(plan, target, counts):
+    inputs = plan['inputs']; cert = base.read(inputs['score_source_certificate'])
+    source = _h4_scientific_views(inputs['score_source_arrays'], cert['array_headers'], H4_SCI_SOURCE_KEYS)
+    counts['SCORE_source_npz_decodes'] += 1; counts['SCORE_source_arrays_decoded'] += len(source)
+    issue, rows = source['issue_ns'], source['source_rows']; n = len(issue)
+    need(n == cert['rows'] == 70579 and cert['population_role'] == 'FIT' and issue.dtype == rows.dtype == np.int64
+         and issue.shape == rows.shape == (n,) and np.all(np.diff(issue) > 0) and np.all(np.diff(rows) > 0)
+         and base.digest(issue) == cert['issue_ns_sha256'] and base.digest(rows) == cert['source_rows_sha256'],
+         'H4_TEMPORAL_SCI_ORIGINAL_PATH_AXIS')
+    positions = np.searchsorted(issue, target['issue_ns']).astype(np.int64)
+    cohort = base.read(inputs['temporal_cohort_binding'])['split']['later_CONTROL']
+    need(len(positions) == cohort['rows'] == 35653 and np.all(positions < n)
+         and np.array_equal(issue[positions], target['issue_ns']) and np.array_equal(rows[positions], target['source_rows'])
+         and base.digest(positions) == cohort['source_position_sha256']
+         and all(base.digest(target[k]) == header['sha256'] for k, header in cohort['array_headers'].items()),
+         'H4_TEMPORAL_SCI_AUTHENTICATED_CONTROL_SLICE')
+    sliced = {key: value[positions] for key, value in source.items()}
+    need(np.array_equal(sliced['endpoint_ns'][:, 3], target['issue_ns'] + 240 * 60_000_000_000),
+         'H4_TEMPORAL_SCI_PATH_ENDPOINT')
+    return sliced
+
+
+def _h4_temporal_scientific_diagnostics(plan, score_ctx, target, prediction, metadata, fit_scores, counts):
+    from gx1.audit.native_ta_feature_evidence_v1 import (h4_factored_preference_score_sums,
+        h4_factored_preference_forecast, _direction_summary)
+    logits = prediction['h4_preference_component_logits']; valid = prediction['h4_preference_prediction_valid']
+    known, labels, issue = (target[k] for k in ('preference_mask', 'preference_class', 'issue_ns'))
+    prior = base.read(plan['inputs']['h4_fit_class_prior']); initial = np.asarray(plan['metadata']['model_contract']['initial_component_logits_float32'], np.float32)
+    def proper(take):
+        return h4_factored_preference_score_sums(component_logits=logits[take], prediction_valid=valid[take],
+            target_class=labels[take], target_known=known[take], class_prior=prior, initial_component_logits_float32=initial)
+    months = issue.astype('datetime64[ns]').astype('datetime64[M]'); expected = [f'2021-{m:02d}' for m in range(7, 13)]
+    need(np.unique(months).astype(str).tolist() == expected, 'H4_TEMPORAL_SCI_ALL_CONTROL_MONTHS')
+    whole = proper(np.ones(len(issue), bool))
+    need(whole == base.read({'path': str(Path(plan['output_root']) / 'CONTROL_PREDICTIONS_SCORE.json'),
+        'sha256': base.sha(Path(plan['output_root']) / 'CONTROL_PREDICTIONS_SCORE.json')})['metrics'], 'H4_TEMPORAL_SCI_PROPER_RECONCILES')
+    source = _h4_temporal_control_path_slice(plan, target, counts)
+    forecast = h4_factored_preference_forecast(component_logits=logits, prediction_valid=valid)
+    selected = (forecast == 0) | (forecast == 1); chosen = np.where(forecast == 1, 1, 0)
+    paths = {}
+    for unit in ('atr', 'bps'):
+        observable = source['path_observed'][:, 3] & (source['scale_known'][:, 3] if unit == 'atr' else True)
+        cohort = selected & observable; side_vectors = {'own_chosen': chosen,
+            'alwaysLONG_PRIMARY': np.zeros(len(issue), np.int64), 'alwaysDOWN': np.ones(len(issue), np.int64)}
+        report = {'selected_rows': int(selected.sum()), 'observable_selected_rows': int(cohort.sum()),
+            'missing_selected_rows': int((selected & ~observable).sum()), 'target_UNKNOWN_selected_rows': int((selected & ~known).sum()),
+            'target_UNKNOWN_observable_selected_rows': int((cohort & ~known).sum()), 'mask_sha256': base.digest(cohort), 'references': {}}
+        for name, sides in side_vectors.items():
+            cells = {}
+            for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+                values = source[field + '_' + unit][:, 3, :]
+                need(values.shape == (len(issue), 2) and np.isfinite(values[observable]).all()
+                     and (field == 'mfe' or np.all(values[observable] >= 0)), 'H4_TEMPORAL_SCI_PATH_VALUE_DOMAIN')
+                cells[field] = _direction_summary(values[cohort, sides[cohort]], plan['path_summary_quantiles'])
+            report['references'][name] = cells
+        paths[unit] = report
+    return {'schema_version': SCHEMA + '_h4_temporal_scientific_diagnostics', 'population_role': 'CONTROL',
+        'full_rows': len(issue), 'known_rows': int(known.sum()), 'unknown_rows': int((~known).sum()),
+        'class_counts': np.bincount(labels[known], minlength=3).tolist(), 'proper': whole,
+        'per_UTC_month': {month: proper(months == np.datetime64(month, 'M')) for month in expected},
+        'full_axis_support': {name: {'known': int(((forecast == code) & known).sum()),
+            'UNKNOWN': int(((forecast == code) & ~known).sum())} for name, code in
+            (('UP', 0), ('DOWN', 1), ('UNRESOLVED', 2), ('exact_tie', -1), ('unavailable', -2))},
+        'paired_selected_price_paths': paths, 'FIT_curves': fit_scores, 'initial_score_reused': plan['inputs']['initial_score'],
+        'CONTROL_prediction': metadata, 'CONTROL_target_certificate': plan['inputs']['h4_control_certificate'],
+        'cohort_binding': plan['inputs']['temporal_cohort_binding'], 'original_FIT_path_certificate': plan['inputs']['score_source_certificate'],
+        'scientific_design': plan['inputs']['scientific_design'], 'no_model_or_threshold_selected': True,
+        'economic_edge_proven': False, 'interpretation_limits': base.read(plan['inputs']['scientific_design'])['interpretation_limits']}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

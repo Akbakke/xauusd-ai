@@ -1304,3 +1304,36 @@ def test_temporal_mechanics_source_bridge_rejects_changed_opt_in_block(monkeypat
     monkeypatch.setattr(Path,'read_text',changed)
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_MECHANICS_BRIDGE_INSERTION'):
         g.full_direction_cuda_scientific_source_bridge(before)
+
+
+def test_temporal_scientific_guard_bridge_retains_qualified_prefix_mechanics():
+    import hashlib,subprocess
+    g=capped_execution;repo=Path(__file__).resolve().parents[1]
+    names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
+    before={n:hashlib.sha256(subprocess.check_output(['git','show','ec2b3bf41:'+n],cwd=repo)).hexdigest()for n in names}
+    proof=g.full_direction_cuda_temporal_scientific_source_bridge(before)
+    assert proof['before_commit']=='ec2b3bf41864e1ac28fa511f9ac7840f52dbfcb0'
+    assert proof['old_routes_preserved'] is proof['telemetry_wrapper_unchanged'] is proof['temporal_guard_fragments_exact'] is True
+    assert all(proof['source_after_sha256'][n]==before[n]for n in names[1:])
+
+
+@pytest.mark.parametrize('fault',['scope','counters','callsite','old_guard','shell','expected_sha'])
+def test_temporal_scientific_guard_bridge_rejects_undeclared_changes(monkeypatch,fault):
+    import hashlib,subprocess
+    g=capped_execution;repo=Path(__file__).resolve().parents[1]
+    names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
+    before={n:hashlib.sha256(subprocess.check_output(['git','show','ec2b3bf41:'+n],cwd=repo)).hexdigest()for n in names}
+    original=Path.read_text
+    def changed(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        if path==repo/names[0]:
+            if fault=='scope':return value.replace("'known_rows':29774,'unknown_rows':5152", "'known_rows':29775,'unknown_rows':5152",1)
+            if fault=='counters':return value.replace('required.update(NN_forwards=1722,provider_packet_gathers=1722','required.update(NN_forwards=1723,provider_packet_gathers=1722',1)
+            if fault=='callsite':return value.replace("    temporal = p.get('scientific_profile') == 'h4_temporal_scientific'", "    temporal = True",1)
+            if fault=='old_guard':return value.replace('GPU_MAX_CORE_TEMP_C\':75','GPU_MAX_CORE_TEMP_C\':76',1)
+        if fault=='shell' and path==repo/names[1]:return value+'\n# undeclared shell change\n'
+        return value
+    monkeypatch.setattr(Path,'read_text',changed)
+    if fault=='expected_sha':before[names[0]]='0'*64
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_'):
+        g.full_direction_cuda_temporal_scientific_source_bridge(before)

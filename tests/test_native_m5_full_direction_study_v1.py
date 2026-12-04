@@ -3883,3 +3883,178 @@ def test_h4_temporal_mechanics_inspect_rebuild_preserves_exact_design_and_parent
     result=x.inspect_relative_qualification(binding['path'],binding['sha256'],admitted=False,model_function=x.H4_FACTORED_MODEL_FUNCTION)
     assert result['plan_value']==plan and calls[0]['temporal_mechanics_design']==x.H4_TEMPORAL_MECHANICS_DESIGN
     assert 'temporal_design' not in calls[0] and calls[0]['parent']=={key:inputs[value] for key,value in parent.items()}
+
+
+def temporal_scientific_plan_fixture():
+    return {'kind': 'cuda_scientific', 'model_function': x.H4_FACTORED_MODEL_FUNCTION,
+        'scientific_profile': 'h4_temporal_scientific', 'inputs': {
+            'scientific_design': x.H4_TEMPORAL_SCIENTIFIC_DESIGN,
+            'temporal_scientific_design': x.H4_TEMPORAL_SCIENTIFIC_DESIGN,
+            'temporal_initial_design': x.H4_TEMPORAL_INITIAL_DESIGN,
+            'temporal_cohort_binding': ref('/cohort.json'), 'temporal_data_binding_design': ref('/data.json')}}
+
+
+@pytest.mark.parametrize('fault', ['none', 'marker_only', 'profile_only', 'initial_kind', 'initial_profile', 'model', 'design', 'missing_scientific_design'])
+def test_h4_temporal_scientific_profile_is_explicit_and_does_not_open_initial(fault):
+    p = temporal_scientific_plan_fixture()
+    assert x._h4_temporal_scientific_profile(p)
+    with pytest.raises(ValueError, match='H4_TEMPORAL_INITIAL_ONLY'):
+        x._h4_temporal_initial_profile(p)
+    if fault == 'none': return
+    if fault == 'marker_only': del p['scientific_profile']
+    if fault == 'profile_only': del p['inputs']['temporal_scientific_design']
+    if fault == 'initial_kind': p.update(kind='cuda_qualification', role='initial')
+    if fault == 'initial_profile': p['qualification_profile'] = 'h4_temporal_initial'
+    if fault == 'model': p['model_function'] = x.H4_MODEL_FUNCTION
+    if fault == 'design': p['inputs']['temporal_scientific_design'] = ref('/other.json')
+    if fault == 'missing_scientific_design': del p['inputs']['scientific_design']
+    with pytest.raises(ValueError, match='H4_TEMPORAL_SCI_EXPLICIT_PROFILE'):
+        x._h4_temporal_scientific_profile(p)
+
+
+def test_h4_temporal_scientific_factory_uses_only_canonical_initial_view(monkeypatch):
+    plan = temporal_scientific_plan_fixture(); original = copy.deepcopy(plan)
+    initial_inputs = {k: v for k, v in plan['inputs'].items() if k not in ('scientific_design', 'temporal_scientific_design')}
+    monkeypatch.setattr(x, '_h4_temporal_initial_inputs', lambda design: {'inputs': initial_inputs})
+    calls = []
+    def fresh(view):
+        assert x._h4_temporal_initial_profile(view)
+        assert 'scientific_profile' not in view and view['inputs'] == initial_inputs
+        calls.append(copy.deepcopy(view)); return 'fresh_own_initial_factory'
+    monkeypatch.setattr(x, '_h4_temporal_initial_model', fresh)
+    assert x._h4_temporal_scientific_model(plan) == 'fresh_own_initial_factory'
+    assert len(calls) == 1 and plan == original
+    plan['inputs']['temporal_cohort_binding'] = ref('/wrong.json')
+    with pytest.raises(ValueError, match='H4_TEMPORAL_SCI_FACTORY_EXACT_INITIAL_INPUTS'):
+        x._h4_temporal_scientific_model(plan)
+
+
+def test_h4_temporal_scientific_reuses_private_mixed_bijection_without_global_rng():
+    control = x._h4_temporal_scientific_control_schedule({'schedule': {'passes': 2, 'batch_rows': 96,
+        'batches_per_pass': 311, 'logical_batches': 622, 'drop_last': False, 'tail_rows': 14,
+        'FIT_evaluation_after_updates': [311, 622], 'FIT_evaluation_rows': 34926,
+        'SCORE_evaluation_after_updates': [622], 'readout_batch_rows': 96, 'checkpoint_after_updates': [256, 512, 622]}})
+    before = np.random.get_state()
+    schedule = x._h4_issue_mix_schedule(control, known_rows=29774, seed=20260911, canonical_active_rows_sha256='a'*64)
+    assert x._h4_issue_mix_validate_schedule(schedule, control) == schedule
+    assert len(schedule['position_takes']) == 622
+    for number in (0, 1):
+        takes = schedule['position_takes'][number*311:(number+1)*311]
+        assert len(takes[-1]) == 14 and np.array_equal(np.sort(np.concatenate(takes)), np.arange(29774))
+    after = np.random.get_state()
+    assert before[0] == after[0] and np.array_equal(before[1], after[1]) and before[2:] == after[2:]
+
+
+@pytest.mark.parametrize('fault', ['none', 'early_control', 'wrong_provider', 'refitted_norm', 'wrong_cached_target'])
+def test_h4_temporal_scientific_control_reuses_cached_context_only_after_final(monkeypatch, fault):
+    from gx1.audit import native_future_state_training_v1 as train
+    monkeypatch.setattr(train, 'all_tf_provider_hlc_truth_fields', lambda contract: tuple(str(i) for i in range(14)))
+    plan = temporal_scientific_plan_fixture(); plan['schedule'] = {'logical_batches': 622}; n = 4
+    target = {'issue_ns': np.arange(n, dtype=np.int64), 'source_rows': np.arange(n, dtype=np.int64),
+        'preference_class': np.array([0, 1, 2, -1], np.int64), 'preference_mask': np.array([1, 1, 1, 0], bool),
+        'preference_available_ns': np.array([1, 2, 3, -1], np.int64)}
+    cert = {'own_cached_control': True}; provider = object()
+    fit = {'provider': provider, 'normalization': {'own_prefix': True}, 'input_binding': {'own': True}, 'H4_fit_class_prior': {'own': True}}
+    plan['inputs'].update(fold_manifest=ref('/manifest.json'), h4_control_certificate=ref('/control.json'))
+    plan['metadata'] = {'SCORE_rows': n, 'SCORE_issue_ns_sha256': x.base.digest(target['issue_ns']),
+        'SCORE_source_rows_sha256': x.base.digest(target['source_rows'])}
+    ctx = {**fit, 'h4_targets': target, 'h4_target_certificate': cert, 'population_role': 'CONTROL', 'rows': n,
+        'truth': {**{f'other{i}': None for i in range(13)}, 'issue_ns': target['issue_ns'],
+            'mature': None, 'target_observation_certificate_ref': None}, 'target_contract': {'genuine': True},
+        'source_rows': target['source_rows'], 'feature_archive_decodes': 0, 'target_archive_decodes': 1, 'cached_H4_target_archive_decodes': 1}
+    counts = {'optimizer_updates': 622, 'feature_cache_payload_loads': 1, 'parent_target_archive_loads': 1,
+        'parent_truth_fields_decoded': 14, 'cached_H4_archive_loads': 1, 'cached_H4_arrays_decoded': 5}
+    if fault == 'early_control': counts['optimizer_updates'] = 621
+    if fault == 'wrong_provider': ctx['provider'] = object()
+    if fault == 'refitted_norm': ctx['normalization'] = {'future_fit': True}
+    if fault == 'wrong_cached_target': ctx['h4_target_certificate'] = {'old_full_year': True}
+    calls = []
+    monkeypatch.setattr(x.data, 'load_context', lambda manifest, **kwargs: calls.append((manifest, kwargs)) or ctx)
+    monkeypatch.setattr(x.base, 'read', lambda binding: cert)
+    if fault != 'none':
+        with pytest.raises(ValueError, match='H4_TEMPORAL_SCI_'): x._h4_temporal_scientific_score_context(plan, fit, counts)
+        if fault == 'early_control': assert not calls
+    else:
+        got, targets = x._h4_temporal_scientific_score_context(plan, fit, counts)
+        assert got is ctx and targets is target
+        assert calls == [(plan['inputs']['fold_manifest'], {'population': 'score', 'shared_provider': provider})]
+        assert [counts[k] for k in ('feature_cache_payload_loads','parent_target_archive_loads','parent_truth_fields_decoded',
+            'cached_H4_archive_loads','cached_H4_arrays_decoded')] == [1,2,28,2,10]
+
+
+@pytest.mark.parametrize('fault', ['none', 'positions', 'wrong_row', 'wrong_original_role'])
+def test_h4_temporal_control_paths_authenticate_full_source_before_exact_slice(monkeypatch, fault):
+    n = 70579; start = n - 35653
+    issue = np.arange(n, dtype=np.int64)*300_000_000_000; rows = np.arange(n, dtype=np.int64)
+    endpoint = np.broadcast_to(issue[:, None]+240*60_000_000_000, (n, 5))
+    source = {key: np.zeros(0) for key in x.H4_SCI_SOURCE_KEYS}
+    source.update(issue_ns=issue, source_rows=rows, endpoint_ns=endpoint)
+    positions = np.arange(start, n, dtype=np.int64)
+    target = {'issue_ns': issue[positions].copy(), 'source_rows': rows[positions].copy()}
+    cohort = {'rows': len(positions), 'source_position_sha256': x.base.digest(positions),
+        'array_headers': {key: {'sha256': x.base.digest(value)} for key, value in target.items()}}
+    cert = {'rows': n, 'population_role': 'FIT', 'issue_ns_sha256': x.base.digest(issue),
+        'source_rows_sha256': x.base.digest(rows), 'array_headers': {}}
+    # Unused source fields have the full physical row axis, as the real archive does.
+    for key in source:
+        if key not in ('issue_ns', 'source_rows', 'endpoint_ns'): source[key] = np.zeros(n, bool)
+    plan = {'inputs': {key: ref('/'+key+'.json') for key in ('score_source_certificate','score_source_arrays','temporal_cohort_binding')}}
+    if fault == 'positions': cohort['source_position_sha256'] = 'f'*64
+    if fault == 'wrong_row': target['source_rows'][0] += 1
+    if fault == 'wrong_original_role': cert['population_role'] = 'SCORE'
+    docs = {plan['inputs']['score_source_certificate']['path']: cert,
+        plan['inputs']['temporal_cohort_binding']['path']: {'split': {'later_CONTROL': cohort}}}
+    monkeypatch.setattr(x.base, 'read', lambda binding: docs[binding['path']])
+    calls = []; monkeypatch.setattr(x, '_h4_scientific_views', lambda *args: calls.append(args) or source)
+    counts = {'SCORE_source_npz_decodes':0, 'SCORE_source_arrays_decoded':0}
+    if fault != 'none':
+        with pytest.raises(ValueError, match='H4_TEMPORAL_SCI_'): x._h4_temporal_control_path_slice(plan,target,counts)
+    else:
+        sliced = x._h4_temporal_control_path_slice(plan,target,counts)
+        assert len(calls) == 1 and len(sliced['issue_ns']) == 35653
+        assert calls[0][2] == x.H4_SCI_SOURCE_KEYS and counts == {'SCORE_source_npz_decodes':1,'SCORE_source_arrays_decoded':15}
+
+
+def test_h4_temporal_scientific_diagnostics_retain_unknown_negative_mfe_and_distinct_masks(monkeypatch, tmp_path):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    prior = evidence._seal({'schema_version': 'gx1_H4_conservative_bound_preference_v1_FIT_class_prior',
+        'class_order': ['UP', 'DOWN', 'UNRESOLVED'], 'class_counts': [2,2,2], 'probabilities': [1/3]*3,
+        'rows': 6, 'known_rows': 6, 'unknown_rows': 0})
+    initial = np.asarray([np.log(2.), 0.], np.float32)
+    months = np.repeat(np.array([f'2021-{m:02d}' for m in range(7,13)], 'datetime64[M]'),2)
+    issue = months.astype('datetime64[ns]').astype(np.int64)+np.tile(np.arange(2,dtype=np.int64),6)*300_000_000_000
+    n = len(issue); known = np.tile(np.array([True,False]),6); labels = np.full(n,-1,np.int64); labels[known]=[0,1,2,0,1,2]
+    target = {'issue_ns':issue,'source_rows':np.arange(n,dtype=np.int64),'preference_class':labels,'preference_mask':known}
+    logits = np.column_stack((np.full(n,3.),np.where(np.arange(n)%2, -1.5, 1.5))).astype(np.float32)
+    prediction = {'h4_preference_component_logits':logits,'h4_preference_prediction_valid':np.ones((n,1),bool)}
+    metric = evidence.h4_factored_preference_score_sums(component_logits=logits,
+        prediction_valid=prediction['h4_preference_prediction_valid'],target_class=labels,target_known=known,
+        class_prior=prior,initial_component_logits_float32=initial)
+    plan=temporal_scientific_plan_fixture();plan.update(output_root=str(tmp_path),path_summary_quantiles=[0.,.5,.9,1.])
+    plan['metadata']={'model_contract':{'initial_component_logits_float32':initial.tolist()}}
+    plan['inputs'].update(h4_fit_class_prior=x.base.publish_json(tmp_path,'prior.json',prior),initial_score=ref('/initial.json'),
+        h4_control_certificate=ref('/control.json'),score_source_certificate=ref('/original_full_FIT.json'))
+    x.base.publish_json(tmp_path,'CONTROL_PREDICTIONS_SCORE.json',{'metrics':metric})
+    source={'path_observed':np.ones((n,5),bool),'scale_known':np.ones((n,5),bool)}
+    source['scale_known'][1,3]=False;source['path_observed'][5,3]=False
+    for unit in ('atr','bps'):
+        mask=source['path_observed']&(source['scale_known']if unit=='atr'else True)
+        for field,value in [('mfe',1.),('pre_mfe_mae_lower',.1),('pre_mfe_mae_upper',.2)]:
+            source[field+'_'+unit]=np.full((n,5,2),value,np.float64)
+            source[field+'_'+unit][~mask]=np.nan
+        source['mfe_'+unit][0,3,0]=-.5
+    monkeypatch.setattr(x,'_h4_temporal_control_path_slice',lambda *args:source)
+    original_read=x.base.read
+    monkeypatch.setattr(x.base,'read',lambda binding:{'interpretation_limits':['exposed development']}if binding==x.H4_TEMPORAL_SCIENTIFIC_DESIGN else original_read(binding))
+    report=x._h4_temporal_scientific_diagnostics(plan,{},target,prediction,{'arrays':ref('/own_predictions.npz')},{}, {})
+    assert list(report['per_UTC_month'])==[f'2021-{m:02d}'for m in range(7,13)]
+    assert report['full_rows']==12 and report['known_rows']==report['unknown_rows']==6
+    paths=report['paired_selected_price_paths']
+    assert paths['atr']['observable_selected_rows']==10 and paths['bps']['observable_selected_rows']==11
+    assert paths['atr']['target_UNKNOWN_observable_selected_rows']==4 and paths['bps']['target_UNKNOWN_observable_selected_rows']==5
+    for unit in paths:
+        assert paths[unit]['references']['own_chosen']['mfe']['negative_count']==1
+        assert all(cells['mfe']['count']==paths[unit]['observable_selected_rows']for cells in paths[unit]['references'].values())
+        assert set(paths[unit]['references'])=={'own_chosen','alwaysLONG_PRIMARY','alwaysDOWN'}
+    assert report['proper']['model']==metric['model'] and report['proper']['own_FIT_prior']==metric['own_FIT_prior']
+    assert 'encoded_INITIAL' in report['proper']
