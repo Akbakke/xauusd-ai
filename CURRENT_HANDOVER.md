@@ -6,10 +6,10 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_FACTORED_SOURCE_QUALIFIED_AWAITING_FRESH_MECHANICS.
-Alle seks globale treningsporter false; FIT-diagnosen er COMPLETE/konsumert.
-Ingen aktiv/forberedt plan.
-Ingen modelljobb eller treningsplan.
+Status: DIRECTION_LOW_ADVERSE_H4_FACTORED_MECHANICS_QUALIFIED_NO_SCIENTIFIC_FIT.
+Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
+Egen factored INITIAL001/WARM001/COLD001 er COMPLETE/konsumert med fysiskSOURCE/FINAL.
+Tekniskmekanikk er kvalifisert; ingen vitenskapelig fit eller retnings-/lavMAE-edge.
 Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 Målet er meningsfulle OPP/NED-bevegelser med liten konservativ preMFE-MAE fra
 minutter til timer/dager, som grunnlag for senere handler. Støy er ikke målmuligheter.
@@ -77,7 +77,7 @@ bedres, men vektetbetingetretning0,359114 mot0,358238 forverres. Retrospektiv
 FIT-algebra, ikke ny måltilpasning eller kausal diagnose av optimizer/input/underfit.
 Svak prognosespredning alene beviser ingen kapasitetsfeil eller behov for forsterkning.
 
-next_H4_factored_preference_candidate er SOURCE_QUALIFIED_FRESH_INITIAL_NOT_PREPARED.
+next_H4_factored_preference_candidate er MECHANICS_QUALIFIED_SCIENTIFIC_SOURCE_PREPARATION_REQUIRED.
 Se designref: én falsifiserbar hypotese om preferanse-eventlogit e og betingetUP-logit s.
 UP=sigmoid(e)sigmoid(s), DOWN=sigmoid(e)sigmoid(-s), UNRES=sigmoid(-e).
 SammejointNLL:[BCE(e,event)+event*BCE(s,UP)]sum/detSAMMEkjentantallet.
@@ -93,13 +93,34 @@ Kilde er kvalifisert hos eksisterende eiere:876PASS(modell155/pure308/worker183/
 AST/diff/stale og canonicalmetadata PASS med230kildefiler/0payload/NN/CUDA-init.
 Se H4_FACTORED_MODEL_SOURCE_QUALIFICATION_001.json og SOURCE_METADATA_001.json i evidensroten.
 Gamle numeriske funksjoner består; kun syv worker-rutere/to vaktfunksjoner er utvidet.
-Uendret capped-shell og allemaskinvaregrenser. Ferskbody/CUDA-RNG er ennå ikke målt.
+Uendret capped-shell og allemaskinvaregrenser. Ferskbody/CUDA-RNG er målt likt originalfactory i egenINITIAL001.
 Treklasse-lossgradientprobe bruker uavhengige primitive-leaf ved ferskbiasverdien,
 ikke isolerte faktiske readoutparametergradienter. Ekte blandet-batch-NN-steg krever
-event/sideparametergradienter og parametereffekt; INITIAL skal bevise ekteencodedbias.
-Neste:committér fryst kilde og kvalifiser fersk helakseINITIAL+ektegradient/warm/cold
-med egne engangsplaner/preflight/fysiskSOURCE/admisjon, før eventuell eksaktnyfitplan.
-Alle seks treningsporter false; ingen aktiv/forberedt plan og ingen fit innrømmet.
+event/sideparametergradienter og parametereffekt; INITIAL beviste ekteencodedbias.
+Kildecommit4b9b7fef1 er pushet. INITIAL001 er COMPLETE/konsumert:70579/736/0updates,
+hele initialstate/RNG/modes/buffere uendret, strengdiskreadback og ferskoriginalbodybevis.
+SOURCE5299152B/274medlemmer; FINAL38991138B/30medlemmer, separatMac-readback.
+Se H4_FACTORED_INITIAL_REVIEW_001.json:88uavhengigeJSON/SHA-kontroller PASS.
+WARM001 er COMPLETE/konsumert:2ekte steg96+23, event/sidehead-datagradienter
+positive og readout endret i begge. Encoder-dataL2=0→0,0109270 og bodyendring i steg2.
+3-raders komponentlossprobe:kjentUNRES side0,event≠0; ekteUP begge≠0; UNKNOWNbegge0.
+Dette er primitive-leaf-bevis, ikke isolerte UNRES/UNKNOWN-parametergradienter.
+Egne CURSOR001/REFERENCE_CURSOR002 er strengt lagret/readback; fysiskWARMFINAL112975798B.
+COLD001 er COMPLETE/konsumert:egenCP1→1steg23 i nyprosess; restoredfull10 og
+neste full10/alle7outsidefelt/steps/numeriskeleaf-receipts bitlike egenWARMreferanse.
+FysiskCOLDFINAL77638036B; alleoriginale guard/stdio/launch/admittedpolicylogger bevart.
+Uavhengig WARM/COLD-review:202kontroller/23JSON-SHA, ingen konkreteavvik.
+Se H4_FACTORED_MODEL_MECHANICS_ACCEPTANCE_001.json:modellcontractSHAf37845ea7f3d...,
+ferskhelakseINITIAL+ektegradienter+warm/cold kvalifisert, ikke prediktivedge.
+Egne tider INITIAL279,085s(setup17,178),WARM35,722s(setup17,120),COLD32,191s(setup16,688).
+Første INITIALpreflight fikk kjent2s signerttelemetritimeout førCLAIM; helseprobe/énidentisk
+recheck PASS. Ingen vakt/kilde/grenseendring. WARM/COLDpreflight og alleactual PASS.
+Neste:én fast factoredH4-vitenskapelig sammenligning med samme2pass/1256updates/inputs/
+targets/prior/recipe/uniquejointargmax. Eksisterende scientificworker/vakt/readout må
+utvides og kildekvalifiseres for toprimitivpakker før egenplan/preflight/SOURCE/admisjon.
+Ingen tidligere engangsplan relanseres, ingen kvalifikasjonsvekter/RNG brukes som start,
+ingen SCOREvalgtterskel/kvote/besteepoke. Alle seksporter false; ingen fitplan forberedt.
+Retning/generalisering/lavMAE/profitt er uprøvd; allUNRES etterfit vil fortsatt feile målet.
 TidligereH1/H4negative kandidater bevares; ingen seed-/rekkefølge-/epokesøk eller
 SCOREvalgtterskel/kvote. Heleminutter-til-dager-/MTF-/lavMAE-målet består.
 
