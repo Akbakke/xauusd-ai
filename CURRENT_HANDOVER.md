@@ -75,7 +75,9 @@ Ingen flere seed-/rekkefølge-/epokesøk. H4 er én falsifisert kandidat; målet
 Bare /home/andre2/src/GX1_CURRENT, branch work/gx1-current. Mac/andre worktrees er lagring.
 Ved overtakelse:branch/log5, GX1_RULES.md helt og handover --check; les aktuellstatus/
 current_stage/next_action/next_FIT_only_saved_output_diagnosis. Ingen gammel historikk utenbehov.
-Bevar33utrackede configs/research/NATIVE_TA_OOF_*. Én tungCURRENTjobb via cappedrunner/
+Bevar33utrackede configs/research/NATIVE_TA_OOF_*. Handover--check viser
+BLOCK_DIRTY_WORKTREE for disse33bevarte filer; sporede kildefiler er rene.
+OPEN_QUALIFICATION_REQUIREMENTS består; dette er ingen generell main-fit-PASS. Én tungCURRENTjobb via cappedrunner/
 allevakter; fryst kilde/policy underjobb, kontroll15–30min ved stabil drift. Ikke relanser
 fullførte/claimede/avbrutte planer; training_enabled=false stenger trening.
 PC normalt restartet03.12 kl15:32:59,5Z etter90,995timer; boot7/WSLcb61ee66... .
