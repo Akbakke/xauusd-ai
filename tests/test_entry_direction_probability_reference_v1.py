@@ -554,3 +554,46 @@ def test_h4_linear_zero_initial_cannot_carry_fitted_parameters():
     spec=_h4_contract();state=reference.h4_linear_zero_state(spec);state['intercept_f64'][0]=.1
     with pytest.raises(RuntimeError,match='H4_LINEAR_EXACT_ZERO_INITIAL'):
         reference.require_h4_linear_state(state,contract=spec)
+
+
+@pytest.mark.parametrize('component,available', [('event', True), ('event', False), ('side', True), ('side', False)])
+@pytest.mark.parametrize('warning_type', [ConvergenceWarning, RuntimeWarning])
+def test_h4_linear_warning_error_preserves_component_category_text_and_actual_iterations(monkeypatch, component, available, warning_type):
+    import json
+    x,y,mask=_h4_case();calls=[];message='synthetic LBFGS stopped before convergence: original diagnostic text'
+    warning_call=1 if component=='event'else 2
+    def fake_fit(model,matrix,labels):
+        calls.append((id(model),len(matrix)))
+        if len(calls)==warning_call:
+            if available:model.n_iter_=np.array([500],np.int64)
+            warnings.warn(message,warning_type)
+            return model
+        model.classes_=np.array([0,1],np.int64)
+        model.coef_=np.zeros((1,matrix.shape[1]),np.float64);model.intercept_=np.zeros(1,np.float64)
+        model.n_iter_=np.array([7],np.int64);model.n_features_in_=matrix.shape[1]
+        return model
+    monkeypatch.setattr(LogisticRegression,'fit',fake_fit)
+    with pytest.raises(RuntimeError,match='H4_LINEAR_FIT_WARNING:')as raised:
+        reference.fit_h4_linear_reference(x,y,mask,contract=_h4_contract())
+    details=json.loads(str(raised.value).split('H4_LINEAR_FIT_WARNING:',1)[1])
+    assert details['component']==component and details['warning_count']==1
+    assert details['warnings']==[{'category':warning_type.__module__+'.'+warning_type.__qualname__,'message':message,'message_truncated':False}]
+    if available:assert details['n_iter']==500
+    else:assert 'n_iter'not in details
+    assert len(calls)==warning_call and len({identity for identity,_ in calls})==warning_call
+
+
+def test_h4_linear_warning_error_has_bounded_diagnostics_and_still_rejects(monkeypatch):
+    import json
+    x,y,mask=_h4_case()
+    def warned(model,*args,**kwargs):
+        model.n_iter_=np.array([500],np.int64)
+        for index in range(10):warnings.warn(str(index)+':'+'x'*20000,ConvergenceWarning)
+        return model
+    monkeypatch.setattr(LogisticRegression,'fit',warned)
+    with pytest.raises(RuntimeError,match='H4_LINEAR_FIT_WARNING:')as raised:
+        reference.fit_h4_linear_reference(x,y,mask,contract=_h4_contract())
+    details=json.loads(str(raised.value).split('H4_LINEAR_FIT_WARNING:',1)[1])
+    assert details['warning_count']==10 and details['warnings_omitted']==7 and len(details['warnings'])==3
+    assert [row['message'][:2]for row in details['warnings']]==['0:','1:','2:']
+    assert all(len(row['message'])==768 and row['message_truncated'] for row in details['warnings']) and len(str(raised.value))<4096

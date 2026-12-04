@@ -7,16 +7,50 @@ Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
 kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
 Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
 
-Status: H4_LINEAR_PUBLISHER_FIX_SOURCE_QUALIFIED.
-Bruker bestilte04.12 mål og gjennomføring av den avgrensede tidskontrollen. Den er
-fullført og kontrollert. Bruker har deretter bestilt én regularisert lineær kontroll.
-Ny H4_LINEAR_CONTROL_DESIGN_001.json er adoptert for kildeforberedelse, ikke kjøring.
-Alle seks globale treningsporter er false; ingen aktiv eller forberedt plan. Kildebølge `5f0874fff` er pushet; senere commit inneholder sluttstatus.
+Status: H4_LINEAR_SCIENTIFIC_FAILED_CONSUMED_NO_CONTROL_RESULT.
+Den avgrensede tidskontrollen er fullført. Den etterfølgende faste lineære C1/L2-
+kontrollen kom gjennom mekanikkvalifisering, men scientificFIT ble avvist på en
+solveradvarsel før prediksjon/CONTROL. Hele sammenligningsmålet er IKKE fullført.
+Alle seks globale porter er false; ingen aktiv eller forberedt plan eller jobb.
+Kildebølge b4c1f44f1 er pushet; denne sluttbølgen bevarer warningdiagnostikk og ærlig feilstatus.
 
 Bevar33utrackede `configs/research/NATIVE_TA_OOF_*`. De forklarer generisk
 BLOCK_DIRTY_WORKTREE; OPEN_QUALIFICATION_REQUIREMENTS består. Ingen universell main-fit-PASS.
 Prosjektmålet er fortsatt uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler.
+
+## Lineært hovedforsøk — korrekt avvist, sammenligning mangler
+
+H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001 er CLOSED_CONSUMED_FAILED, exit1:
+DIRECTION_PROBABILITY_REFERENCE_H4_LINEAR_FIT_WARNING. Ca408,265s fra CLAIM- til
+TERMINAL-filtid, ikke en successful RESULT-runtime. Fast C1/L2/LBFGS/tol1e-4/maks500
+ble beholdt; intet varsel ble ignorert og ingen alternativ oppskrift ble forsøkt.
+Kategorien, teksten, komponenten og n_iter ble ikke bevart av den opprinnelige
+feilstien. Maksiterasjonsgrense/manglende konvergens er derfor IKKE målt som årsak.
+
+Ingen state, RESULT, prognoser, FIT-score eller CONTROL-score ble publisert. Eksakt
+traceback og fryst kontrollflyt plasserer feilen før CONTROL-context. Ingen fullstendig
+failed-run teller-/bookendkontroll hevdes. Lineær AUC/NLL/Brier, månedsskårer og samme
+MFE/MAE-cohort mot native/prior er utilgjengelige; tekniske110-rader erstatter dem aldri.
+H4_LINEAR_SCIENTIFIC_REVIEW_001.json samler feilen og bevisgrensene. Ingen ny konklusjon
+om hvorfor retningssignalet svikter følger av en solveradvarsel.
+
+Porten er1 claim/0 complete/0 remaining. ORIGINAL SOURCE/FINAL og admitted-policy er
+bevart og fysisk verifisert på Mac. FINAL har15 medlemmer. Uavhengig JSON-review
+verifiserte8 bindinger, lukket scope og fravær av state/prognose/resultat; ingen payload.
+Diagnostikkrettelsen er ferdig:hardfeilen bevarer nå komponent, kategori/tekst og
+faktisk n_iter når tilgjengelig.15 fokuserte tester(9 nye syntetiske) bestod. Eksakt
+reversering av bare feilgrenen gjenoppretter hele forrige purekildefil;20 andre
+funksjoner og vellykket fit/config/contract er uendret. Se
+H4_LINEAR_WARNING_DIAGNOSTIC_FIX_001.json. Den opprinnelige advarselen forblir ukjent.
+Dette er ingen ny kildekvalifisering eller launchadgang; tidligere proof er historisk.
+Ingen nyfit, økt maksiterasjon, ny C eller automatisk modellserie er innrømmet.
+
+WARM_20261204_002 bestod110 viewrader,2 fits,220 prediksjonsrader,1 statepublisering/
+2 diskreadbacks og bitlik prediksjon. COLD_20261204_001 bestod ny prosess,110 rader,
+1 restore,0 fit og bitlik prediksjon. H4_LINEAR_MODEL_MECHANICS_ACCEPTANCE_001 binder
+disse og fullført INITIAL med eksakt IO-bro. Det kvalifiserer primitive-state/
+prediksjonsparitet, aldri LBFGS-optimizerresume, fullFIT eller edge.
 
 ## Ny lineær kontroll — INITIAL ferdig, teknisk publiseringsfeil
 
@@ -60,11 +94,11 @@ bevises mot30cc. Ingen gammel binærstate ommerkes til H4. Normalizer/datahelper
 native modell/forward/loss og alle ressurs-/shellvakter er uendret. 12G/512M CPU-
 producer og900s intern grense gjenbrukes. Se H4_LINEAR_SOURCE_QUALIFICATION_001.json.
 
-Neste er separat INITIAL, WARM og COLD med egne immutable planer og SOURCE/FINAL.
-INITIAL måler full34926 FIT og faktisk støtte for første96+siste14 kjente rader.
-WARM fitter disse110 og sjekker publisert state; COLD gjentar prediksjon i ny prosess.
+Planen krevde separat INITIAL, WARM og COLD med egne immutable planer og SOURCE/FINAL.
+INITIAL målte full34926 FIT og faktisk støtte for første96+siste14 kjente rader.
+WARM fittet disse110 og sjekket publisert state; COLD gjentok prediksjon i ny prosess.
 Dette er primitive-state/prediksjonsparitet, ikke LBFGS-optimizerresume. Kvalifikasjons-
-vekter brukes aldri til main. Først etter dette kan én ny scientific-plan innrømmes.
+vekter brukes aldri til main. Scientific-planen ovenfor ble deretter konsumert som feil.
 Direkte lineær/native-prisbanepar sammenlignes på begge modellvalgte retninger i
 samme observerbare intersection, i tillegg til alle egne valg mot LONG/DOWN.
 Tomt intersection gir0/None; ingen side gis til UNRES. Alle seks måneder beholdes.
@@ -155,14 +189,13 @@ brukes som strict-prefix-kontroller.
 
 ## Ikke gjort og neste grense
 
-Den avgrensede tidskontrollen er ferdig. En lineær C1/L2-kontroll med egen identitet
-er nå i kildeforberedelse under next_H4_linear_control. Ingen ny plan eller fit
-er innrømmet. Den bruker fire ekte landmarks per strøm, ikke native fulle historier.
-Oppskriften er arvet og forhåndslåst, ikke optimert ved indre validering eller CONTROL. Årsaken til svak overføring er ikke isolert. En eventuell ny bølge må
-først avgrense ett målt, falsifiserbart spørsmål og gjenbruke lagrede outputs. Ingen
-automatisk serie, modellsøk eller terskel-/epochvalg på CONTROL. Avhengighet, ledetid,
-kausal hendelsesfangst, stabil generalisering og økonomi gjenstår før edgeclaim.
-Behold det målte H4-målet og genuine inputs.
+Lineær scientificFIT mangler et gyldig resultat, så den planlagte sammenligningen er
+ikke fullført. Etter ren diagnostikkrettelse krever ethvert nytt fit en ny eksplisitt
+vedtatt plan/kildekvalifisering. Den gamle engangsplanen relanseres aldri. Før endret
+solverbudsjett eller regularisering vurderes, må faktisk advarsel dokumenteres på FIT;
+CONTROL skal ikke styre dette. Ingen automatisk serie, modellsøk eller terskel-/epoch-
+valg. Native tidligere overføringssvikt står uendret og årsaken er fortsatt uisolert.
+Prosjektets genuine inputs og varige M5/MTF/26månedersmål beholdes.
 
 ## Faste grenser
 

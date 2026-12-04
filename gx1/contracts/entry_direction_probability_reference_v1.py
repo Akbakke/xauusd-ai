@@ -396,7 +396,19 @@ def fit_h4_linear_reference(matrix_f64, preference_class_i64, preference_mask_bo
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter('always')
             model.fit(rows, labels)
-        _require(not caught, 'H4_LINEAR_FIT_WARNING')
+        if caught:
+            import json
+            details = {'component': ('event', 'side')[len(coef)], 'warning_count': len(caught),
+                'warnings': [{'category': (w.category.__module__ + '.' + w.category.__qualname__)[:160],
+                    'message': str(w.message)[:768], 'message_truncated': len(str(w.message)) > 768}
+                    for w in caught[:3]]}
+            if len(caught) > 3:
+                details['warnings_omitted'] = len(caught) - 3
+            actual_iterations = getattr(model, 'n_iter_', None)
+            if (isinstance(actual_iterations, np.ndarray) and actual_iterations.shape == (1,)
+                    and np.issubdtype(actual_iterations.dtype, np.integer)):
+                details['n_iter'] = int(actual_iterations[0])
+            _require(False, 'H4_LINEAR_FIT_WARNING:' + json.dumps(details, sort_keys=True, ensure_ascii=False))
         n_iter = _require_classifier(model, width=spec['feature_width'])
         own_coef, own_intercept = model.coef_[0].copy(), model.intercept_.copy()
         _require(np.array_equal(_h4_linear_decision(rows, own_coef, own_intercept),
