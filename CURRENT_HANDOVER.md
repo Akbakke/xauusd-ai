@@ -7,11 +7,16 @@ Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
 kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
 Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
 
-Status: H4_LINEAR_FIT_WARNING_DIAGNOSTIC_SOURCE_QUALIFIED.
+Status: H4_LINEAR_FIT_DIAGNOSTIC_INSPECTOR_QUALIFIED.
 Den avgrensede tidskontrollen er fullført. Den etterfølgende faste lineære C1/L2-
 kontrollen kom gjennom mekanikkvalifisering, men scientificFIT ble avvist på en
 solveradvarsel før prediksjon/CONTROL. Hele sammenligningsmålet er IKKE fullført.
 Alle seks globale porter er false; ingen aktiv eller forberedt plan eller jobb.
+Faktisk FIT_DIAGNOSTIC001-preflight feilet på H4_LINEAR_PARENT_ROLES førCLAIM:
+canonicalinspector rekonstruerte feilforeldresett. Planen er lukket utenclaim;
+Metadata-rettelsen er ferdig:begge fullparentroller rekonstrueres korrekt.112
+fokuserte tester inkl.5 actual-inspect-rebuildroller bestod; sourcequalification004
+og FIT_WARNING_REUSE002 binder rettelsen. Nyplan002 krever egen faktiskpreflight.
 Kildebølge b4c1f44f1 er pushet; denne sluttbølgen bevarer warningdiagnostikk og ærlig feilstatus.
 
 Bevar33utrackede `configs/research/NATIVE_TA_OOF_*`. De forklarer generisk

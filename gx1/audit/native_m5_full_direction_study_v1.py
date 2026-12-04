@@ -4873,7 +4873,8 @@ def _h4_linear_diagnostic_parent_reuse(refs,old_plan,source_owners,metadata,inpu
     node = json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']
     binding = node.get('fit_warning_diagnostic',{}).get('reuse_bridge')
     need(type(binding) is dict and set(binding) == {'path','sha256'}
-         and binding['path'] == str(root/'H4_LINEAR_FIT_WARNING_REUSE_001.json'),'H4_LINEAR_DIAGNOSTIC_REUSE_POLICY')
+         and binding['path'] in {str(root/'H4_LINEAR_FIT_WARNING_REUSE_001.json'),
+             str(root/'H4_LINEAR_FIT_WARNING_REUSE_002.json')},'H4_LINEAR_DIAGNOSTIC_REUSE_POLICY')
     proof = base.read(binding);publisher = 'gx1/contracts/immutable_event_authority_v1.py'
     pure_name = 'gx1/contracts/entry_direction_probability_reference_v1.py';pure_test = 'tests/test_entry_direction_probability_reference_v1.py'
     publisher_test = 'tests/test_immutable_event_authority_v1.py';old = old_plan['source_owners']
@@ -5198,7 +5199,7 @@ def inspect_h4_linear(path,sha256,*,admitted):
     need(dirty <= {'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'H4_LINEAR_FROZEN_SOURCE')
     with h4_linear_metadata_only():
         parent = {label:{k:plan['inputs'][v] for k,v in refs.items()} for label,refs in plan['linear_parents'].items()}
-        parent = None if not parent else parent if plan['role'] == 'scientific' else next(iter(parent.values()))
+        parent = None if not parent else parent if plan['role'] in ('scientific','fit_diagnostic') else next(iter(parent.values()))
         rebuilt = build_h4_linear_plan(name=plan['name'],role=plan['role'],source_owners=plan['source_owners'],
             design=plan['inputs']['linear_design'],parent=parent,
             diagnostic_design=plan['inputs'].get('fit_warning_diagnostic_design'))
@@ -5462,6 +5463,16 @@ def h4_linear_source_bridge():
     path = base.REPO/SELF_PATH;commit = '30cc97088'
     old = subprocess.check_output(['git','show',commit+':'+SELF_PATH],cwd=base.REPO).decode()
     current = path.read_text();restored = current
+    inspector_old = subprocess.check_output(['git','show','a633fdbf8:'+SELF_PATH],cwd=base.REPO).decode()
+    inspector_bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    inspector_bridge_end = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    aa = restored.index(inspector_bridge_begin);ab = restored.index(inspector_bridge_end,aa)+len(inspector_bridge_end)
+    ba = inspector_old.index(inspector_bridge_begin);bb = inspector_old.index(inspector_bridge_end,ba)+len(inspector_bridge_end)
+    restored = restored[:aa]+inspector_old[ba:bb]+restored[ab:]
+    for fresh_inspector,prior_inspector in (("        parent = None if not parent else parent if plan['role'] in ('scientific','fit_diagnostic') else next(iter(parent.values()))", "        parent = None if not parent else parent if plan['role'] == 'scientific' else next(iter(parent.values()))"), ("         and binding['path'] in {str(root/'H4_LINEAR_FIT_WARNING_REUSE_001.json'),\n             str(root/'H4_LINEAR_FIT_WARNING_REUSE_002.json')},'H4_LINEAR_DIAGNOSTIC_REUSE_POLICY')", "         and binding['path'] == str(root/'H4_LINEAR_FIT_WARNING_REUSE_001.json'),'H4_LINEAR_DIAGNOSTIC_REUSE_POLICY')")):
+        need(restored.count(fresh_inspector) == 1,'H4_LINEAR_FIT_WARNING_INSPECTOR_CALLSITE')
+        restored = restored.replace(fresh_inspector,prior_inspector,1)
+    need(restored == inspector_old,'H4_LINEAR_FIT_WARNING_INSPECTOR_OLD_BYTES')
     diagnostic_old = subprocess.check_output(['git','show','b4c1f44f1:'+SELF_PATH],cwd=base.REPO).decode()
     # Remove this metadata bridge before matching literals that it records.
     initial_bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
@@ -5523,7 +5534,9 @@ def h4_linear_source_bridge():
         'initial_reference_worker_sha256':hashlib.sha256(initial_old.encode()).hexdigest(),
         'initial_publisher_reuse_metadata_only':True,
         'diagnostic_reference_worker_sha256':hashlib.sha256(diagnostic_old.encode()).hexdigest(),
-        'warning_diagnostic_metadata_only':True}
+        'warning_diagnostic_metadata_only':True,
+        'diagnostic_inspector_reference_worker_sha256':hashlib.sha256(inspector_old.encode()).hexdigest(),
+        'diagnostic_inspector_metadata_fix_only':True}
 # END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

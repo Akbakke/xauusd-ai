@@ -4499,3 +4499,60 @@ def test_h4_warning_SCI_cannot_use_only_three_old_qualifiers_without_COMPLETE_fi
     with pytest.raises(ValueError,match='H4_LINEAR_PARENT_ROLES'):
         x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002',role='scientific',source_owners=source,
             parent={k:{}for k in('initial','warm','cold')},diagnostic_design=x.H4_LINEAR_FIT_WARNING_DESIGN)
+
+
+@pytest.mark.parametrize('role,labels',[
+    ('initial',()),('warm',('initial',)),('cold',('warm',)),
+    ('fit_diagnostic',('initial','warm','cold')),('scientific',('initial','warm','cold','fit_diagnostic'))])
+def test_h4_linear_actual_inspector_preserves_full_diagnostic_parent_map_on_canonical_rebuild(monkeypatch,tmp_path,role,labels):
+    name='H4_LINEAR_CONTROL_'+role.upper()+'_20261204_999'
+    path=Path(x.H4_LINEAR_DESIGN['path']).parent/(name+'_PLAN.json');binding=ref(path)
+    keys=('plan','claim','result','terminal','SOURCE_receipt','SOURCE_manifest','FINAL_receipt','FINAL_manifest')
+    parents={label:{k:'parent_'+label+'_'+k for k in keys}for label in labels}
+    inputs={'linear_design':dict(x.H4_LINEAR_DESIGN)}
+    for label,mapping in parents.items():
+        inputs.update({input_key:ref('/'+label+'_'+kind+'.json')for kind,input_key in mapping.items()})
+    if role in('fit_diagnostic','scientific'):inputs['fit_warning_diagnostic_design']=dict(x.H4_LINEAR_FIT_WARNING_DESIGN)
+    plan={'profile':'h4_linear_cpu','kind':'h4_linear_cpu','source_commit':'head','name':name,'role':role,
+        'source_owners':{},'output_root':str(tmp_path/'fresh_output'),'linear_parents':parents,'inputs':inputs,
+        'payload_keys':[],'output_payload_names':[]}
+    policy_ref=ref('/policy.json');calls=[]
+    monkeypatch.setattr(x.Path,'cwd',classmethod(lambda cls:x.base.REPO))
+    monkeypatch.setattr(x.base,'git',lambda *a:'work/gx1-current'if a==('branch','--show-current')else'head'if a==('rev-parse','HEAD')else'')
+    monkeypatch.setattr(x.base,'read',lambda b:plan if b==binding else {})
+    monkeypatch.setattr(x.base,'ref',lambda path:policy_ref)
+    monkeypatch.setattr(x,'_h4_linear_gate',lambda p,q,b,admitted:calls.append(('gate',admitted)))
+    monkeypatch.setattr(x.ancestry,'payload_guard',lambda p:{'denied_attempts':0})
+    def rebuild(**kwargs):
+        wanted={label:{k:inputs[value]for k,value in mapping.items()}for label,mapping in parents.items()}
+        if role in('fit_diagnostic','scientific'):assert kwargs['parent']==wanted
+        elif labels:assert kwargs['parent']==wanted[labels[0]]
+        else:assert kwargs['parent']is None
+        assert kwargs['diagnostic_design']==inputs.get('fit_warning_diagnostic_design')
+        calls.append(('canonical_rebuild',role));return copy.deepcopy(plan)
+    monkeypatch.setattr(x,'build_h4_linear_plan',rebuild)
+    result=x.inspect_h4_linear(path,binding['sha256'],admitted=False)
+    assert result[0]==plan and result[1]==binding and result[2]==policy_ref
+    assert calls==[('canonical_rebuild',role),('gate',False)]
+    assert not Path(plan['output_root']).exists()
+
+
+@pytest.mark.parametrize('version,allowed',[('001',True),('002',True),('003',False)])
+def test_h4_warning_reuse_policy_allows_only_two_immutable_proof_generations(monkeypatch,version,allowed):
+    parents,plans,source,metadata,inputs,proof,policy,binding,_=_h4_warning_reuse_fixture(monkeypatch)
+    binding['path']=binding['path'].replace('_001.json','_'+version+'.json')
+    def run():
+        return x._h4_linear_diagnostic_parent_reuse(parents['initial'],plans['initial'],source,metadata,inputs,
+            parent_role='initial',child_role='fit_diagnostic',diagnostic_design=x.H4_LINEAR_FIT_WARNING_DESIGN)
+    if allowed:assert run()==binding
+    else:
+        with pytest.raises(ValueError,match='H4_LINEAR_DIAGNOSTIC_REUSE_POLICY'):run()
+
+
+def test_h4_warning_inspector_fix_source_bridge_rejects_undeclared_proof_generation(monkeypatch):
+    original=Path.read_text
+    def changed(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        return value.replace('H4_LINEAR_FIT_WARNING_REUSE_002.json','H4_LINEAR_FIT_WARNING_REUSE_003.json',1)if path==x.base.REPO/x.SELF_PATH else value
+    monkeypatch.setattr(Path,'read_text',changed)
+    with pytest.raises(ValueError,match='H4_LINEAR_FIT_WARNING_INSPECTOR_'):x.h4_linear_source_bridge()

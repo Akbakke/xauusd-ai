@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T20:14:09.445254+00:00",
+  "observed_utc": "2026-12-04T20:45:06.650579+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_LINEAR_FIT_WARNING_DIAGNOSTIC_SOURCE_QUALIFIED",
+  "status": "H4_LINEAR_FIT_DIAGNOSTIC_INSPECTOR_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare canonical fit_diagnostic plan; then exact preflight, physicalSOURCE, and one-use local admission under standing16Nov authority.",
+  "next_action": "Prepare new FIT_DIAGNOSTIC002 then exact capped preflight/SOURCE/admission; first actual plan was rejected beforeCLAIM and remains closed.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33959,8 +33959,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_LINEAR_FIT_WARNING_DIAGNOSTIC_SOURCE_QUALIFIED",
-      "observed_utc": "2026-12-04T20:07:06.087655+00:00",
+      "status": "H4_LINEAR_FIT_DIAGNOSTIC_INSPECTOR_QUALIFIED",
+      "observed_utc": "2026-12-04T20:45:06.650579+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33972,14 +33972,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare canonical fit_diagnostic plan; then exact preflight, physicalSOURCE, and one-use local admission under standing16Nov authority.",
+      "next_action": "Prepare new FIT_DIAGNOSTIC002 then exact capped preflight/SOURCE/admission; first actual plan was rejected beforeCLAIM and remains closed.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "H4_LINEAR_FIT_WARNING_DIAGNOSTIC_PREPARATION",
+      "current_stage": "H4_LINEAR_FIT_DIAGNOSTIC_PREPARATION",
       "known_limits": [
         "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
         "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
@@ -42069,7 +42069,7 @@
         "sha256": "df2498160b827f03341d9d4a361110013fe925d2ec62ba2bbfdf49c79e60c8e3"
       },
       "next_H4_linear_control": {
-        "status": "SCIENTIFIC_FAILED_CONSUMED_NO_CONTROL_RESULT",
+        "status": "FIT_DIAGNOSTIC_PREPARED_NOT_ADMITTED",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json",
           "sha256": "54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424"
@@ -42184,14 +42184,14 @@
             }
           }
         },
-        "next_action": "Prepare canonical fit_diagnostic plan; then exact preflight, physicalSOURCE, and one-use local admission under standing16Nov authority.",
+        "next_action": "Prepare new FIT_DIAGNOSTIC002 then exact capped preflight/SOURCE/admission; first actual plan was rejected beforeCLAIM and remains closed.",
         "source_qualification": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_003.json",
-          "sha256": "4db6ac7d73aa93fea474b79d6bb10fb5b1f72adaa3e72cee47ff8f51ce59ab6d"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_004.json",
+          "sha256": "2ca540a482ede5ba6a505b64fe699f81b2c0b4799e26853928576e8c33201aab"
         },
         "source_metadata": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_METADATA_003.json",
-          "sha256": "14e781f364879eb398b0b8366b2dabf801c414398322e4f450355110fd15da63"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_METADATA_004.json",
+          "sha256": "7c85948abb8da4f36740b57fb8e72a3afd6d7231194bcdf6d72b1258c50b3ffe"
         },
         "active_role": null,
         "observed_blocker": {
@@ -42258,14 +42258,31 @@
           "max_invocations": 1,
           "reason": "Measured solver-warning failure lacks diagnostic contents. Existing explicit standing authority supports a new qualified exact diagnostic plan; earlier request for renewed operator consent was unnecessary.",
           "reuse_bridge": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_FIT_WARNING_REUSE_001.json",
-            "sha256": "e3ab38bf7ca4e178d2e45a22c82c8e6d50ed35f21ed1f4ab5032a88517d29c1b"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_FIT_WARNING_REUSE_002.json",
+            "sha256": "132c409809f2931ef78edc2e85ba10af6d944df893b2c809cc51d69e30856575"
           },
           "source_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_003.json",
-            "sha256": "4db6ac7d73aa93fea474b79d6bb10fb5b1f72adaa3e72cee47ff8f51ce59ab6d"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_004.json",
+            "sha256": "2ca540a482ede5ba6a505b64fe699f81b2c0b4799e26853928576e8c33201aab"
           }
-        }
+        },
+        "rejected_preparations": [
+          {
+            "status": "CLOSED_PREFLIGHT_FAILED_NO_CLAIM",
+            "role": "fit_diagnostic",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_FIT_DIAGNOSTIC_20261204_001_PLAN.json",
+              "sha256": "38a8ea61c316f5eab003157fbb8dcb15be2bdaad39701e9b0395b1db5d9d6d24"
+            },
+            "stage": "h4_linear_control_fit_diagnostic_20261204_001",
+            "source_qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_003.json",
+              "sha256": "4db6ac7d73aa93fea474b79d6bb10fb5b1f72adaa3e72cee47ff8f51ce59ab6d"
+            },
+            "execution_authorized": false,
+            "training_authorized": false
+          }
+        ]
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -137762,5 +137779,25 @@
       }
     },
     "FINAL_backup_verified": true
+  },
+  "h4_linear_control_fit_diagnostic_20261204_001": {
+    "status": "CLOSED_PREFLIGHT_FAILED_NO_CLAIM",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_FIT_DIAGNOSTIC_20261204_001_PLAN.json",
+      "sha256": "38a8ea61c316f5eab003157fbb8dcb15be2bdaad39701e9b0395b1db5d9d6d24"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_003.json",
+      "sha256": "4db6ac7d73aa93fea474b79d6bb10fb5b1f72adaa3e72cee47ff8f51ce59ab6d"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "max_invocations": 1,
+    "remaining_invocations": 0,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "relaunch_authorized": false,
+    "TEST_authorized": false
   }
 }
