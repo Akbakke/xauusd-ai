@@ -1213,3 +1213,94 @@ def test_temporal_initial_source_bridge_rejects_changed_opt_in_block(monkeypatch
     monkeypatch.setattr(Path,'read_text',changed)
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_INITIAL_BRIDGE_INSERTION'):
         g.full_direction_cuda_scientific_source_bridge(before)
+
+
+def _temporal_mechanics_guard_fixture(monkeypatch, role='warm', preflight=False):
+    plan,bound,events,sha = _temporal_initial_guard_fixture(monkeypatch,role=role,preflight=preflight)
+    root = str(capped_execution._FULL_DIRECTION_CUDA_PROBE_ROOT)
+    plan['qualification_profile'] = 'h4_temporal_mechanics'
+    plan['qualification_batch_order'] = [0,310]
+    plan['inputs'].update(
+        temporal_mechanics_design={'path':root+'/H4_TEMPORAL_MECHANICS_DESIGN_001.json',
+            'sha256':'5082e9690852a644231c8d7a00fb7933715d436e0cba5d786f4143f6e52bd6ca'},
+        factory_reference={'path':root+'/NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_002/FACTORY_REFERENCE.json',
+            'sha256':'d397a0cb00f8b6a79ef65848ec0e08001a7f9376de25a69a1e7a0e39b9bda979'})
+    plan['metadata'].update(
+        model_contract={'contract_sha256':'d214b81d1fda6b13a72388053ad3c9ff70b1bdeec973a784579d17ea08593ccb'},
+        temporal_mechanics_geometry={'batch_rows':96,'active_batches':311,'tail_rows':14,
+            'qualification_batch_order':[0,310]})
+    forwards,rows,updates = {'warm':(2,110,2),'cold':(1,14,1),'initial':(364,34926,0)}[role]
+    plan['limits'].update(NN_forwards=forwards,provider_packet_gathers=forwards,forward_rows=rows,
+        optimizer_updates=updates,backward_calls=updates)
+    return plan,bound,events,sha
+
+
+@pytest.mark.parametrize('role',['warm','cold'])
+@pytest.mark.parametrize('preflight',[False,True])
+def test_temporal_mechanics_exact_own_prefix_scope_keeps_role_resources(monkeypatch, role, preflight):
+    plan,bound,events,sha = _temporal_mechanics_guard_fixture(monkeypatch,role,preflight)
+    result = capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role=role)
+    assert result['bound_metadata'] is bound and events == ['metadata','resources','power']
+    assert (result['forward_limit'],result['forward_row_limit'],result['optimizer_update_limit']) == {
+        'warm':(2,110,2),'cold':(1,14,1)}[role]
+    assert result['training_authority_granted'] is result['optimizer_authority_granted'] is (not preflight)
+    assert result['scientific_fit_authority_granted'] is result['main_fit_authority_granted'] is False
+    assert plan['execution'] == capped_execution.full_direction_cuda_probe_execution()
+
+
+def test_temporal_mechanics_profile_rejects_initial_role(monkeypatch):
+    _,_,events,sha = _temporal_mechanics_guard_fixture(monkeypatch,role='initial')
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_'):
+        capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role='initial')
+    assert events == ['metadata']
+
+
+@pytest.mark.parametrize('role',['warm','cold'])
+@pytest.mark.parametrize('change',['missing_design','wrong_design','wrong_factory','wrong_contract',
+    'old_initial_profile','missing_profile','missing_prefix_design','old_manifest','order','metadata_order',
+    'batch','active_batches','old_tail','float_geometry','forwards','forward_rows','updates','cached_fields'])
+def test_temporal_mechanics_rejects_unbound_or_old_prefix_replay(monkeypatch, role, change):
+    plan,_,events,sha = _temporal_mechanics_guard_fixture(monkeypatch,role=role)
+    inputs = plan['inputs']; metadata = plan['metadata']; limits = plan['limits']
+    value = metadata['temporal_mechanics_geometry']
+    if change == 'missing_design': inputs.pop('temporal_mechanics_design')
+    elif change == 'wrong_design': inputs['temporal_mechanics_design']['sha256'] = '0'*64
+    elif change == 'wrong_factory': inputs['factory_reference']['sha256'] = '0'*64
+    elif change == 'wrong_contract': metadata['model_contract']['contract_sha256'] = '0'*64
+    elif change == 'old_initial_profile': plan['qualification_profile'] = 'h4_temporal_initial'
+    elif change == 'missing_profile': plan.pop('qualification_profile')
+    elif change == 'missing_prefix_design': inputs.pop('temporal_initial_design')
+    elif change == 'old_manifest': inputs['fold_manifest']['sha256'] = '0'*64
+    elif change == 'order': plan['qualification_batch_order'] = [0,1]
+    elif change == 'metadata_order': value['qualification_batch_order'] = [0,1]
+    elif change == 'batch': value['batch_rows'] = 256
+    elif change == 'active_batches': value['active_batches'] = 628
+    elif change == 'old_tail': value['tail_rows'] = 23
+    elif change == 'float_geometry': value['active_batches'] = 311.0
+    elif change == 'forwards': limits['NN_forwards'] += 1
+    elif change == 'forward_rows': limits['forward_rows'] = {'warm':119,'cold':23}[role]
+    elif change == 'updates': limits['optimizer_updates'] += 1
+    else: limits['cached_H4_arrays_decoded'] += 1
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_'):
+        capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role=role)
+    assert events == ['metadata']
+
+
+def test_temporal_mechanics_source_bridge_rejects_changed_opt_in_block(monkeypatch):
+    import hashlib
+    import subprocess
+    g = capped_execution; repo = Path(__file__).resolve().parents[1]
+    names = ('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh',
+        'scripts/gx1_guarded_trainer_exec.sh')
+    before = {n:hashlib.sha256(subprocess.check_output(
+        ['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=repo)).hexdigest() for n in names}
+    original = Path.read_text
+    def changed(path, *args, **kwargs):
+        value = original(path,*args,**kwargs)
+        if path == repo/names[0]:
+            return value.replace("        forwards,rows,updates = {'warm':(2,110,2),'cold':(1,14,1)}[role]",
+                "        forwards,rows,updates = {'warm':(2,111,2),'cold':(1,14,1)}[role]",1)
+        return value
+    monkeypatch.setattr(Path,'read_text',changed)
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_MECHANICS_BRIDGE_INSERTION'):
+        g.full_direction_cuda_scientific_source_bridge(before)

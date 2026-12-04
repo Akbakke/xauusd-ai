@@ -1045,8 +1045,10 @@ def qualification_mechanics(plan, binding, root):
     from gx1.audit import native_future_state_m5_side_mean_cold_v1 as cold
     relative = plan.get('model_function') == RELATIVE_MODEL_FUNCTION; h4 = plan.get('model_function') == H4_MODEL_FUNCTION
     factored = plan.get('model_function') == H4_FACTORED_MODEL_FUNCTION
+    mechanics = _h4_temporal_mechanics_profile(plan)
     if factored:
-        model, ctx, target, certificate, prior, active, runtime, setup = _h4_factored_qualification_model(plan)
+        model, ctx, target, certificate, prior, active, runtime, setup = (
+            _h4_temporal_mechanics_model(plan) if mechanics else _h4_factored_qualification_model(plan))
         recipe = base.read(plan['inputs']['procedure'])['recipe']
     elif h4:
         model, ctx, target, certificate, prior, active, runtime, setup = _h4_qualification_model(plan)
@@ -1058,6 +1060,7 @@ def qualification_mechanics(plan, binding, root):
         model, ctx, target, prior, active, recipe, runtime, setup = _qualification_model(plan)
     names = [n for n, _ in model.trainable_named_parameters()]; factory = plan['factory']
     counts = dict.fromkeys(plan['limits'], 0); counts['model_constructions'] = 1
+    if mechanics: counts.update(ctx['temporal_decode_counts'])
     model.train(True); fresh = cuda_state(model); outside = _qualification_outside(model)
     need(fresh == factory['factory_state'] and outside == factory['outside']
          and names == factory['optimizer_parameter_names'], 'MECHANICS_OWN_INITIAL_FACTORY')
@@ -2016,6 +2019,8 @@ def _closed_relative_qualification_parent(refs, role, model_function=RELATIVE_MO
     if model_function == H4_FACTORED_MODEL_FUNCTION:
         preserved = ('_h4_prepare', '_h4_factored_qualification_model', '_h4_factored_qualification_forward',
                      'h4_factored_qualification_initial', '_h4_factored_installation_state')
+    if p.get('qualification_profile') in ('h4_temporal_initial', 'h4_temporal_mechanics'):
+        preserved += ('_h4_temporal_initial_prepare', '_h4_temporal_initial_model', '_h4_temporal_initial_profile')
     if role == 'cold':
         if model_function == H4_FACTORED_MODEL_FUNCTION:
             preserved += ('_h4_factored_qualification_step', '_h4_factored_qualification_trajectory', '_h4_factored_gradient_witness')
@@ -2028,7 +2033,7 @@ def _closed_relative_qualification_parent(refs, role, model_function=RELATIVE_MO
             'unchanged_model_sha256': p['source_owners'][MODEL_PATH], 'preserved_numerical_functions': list(preserved)}}
 
 
-def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None, model_function=RELATIVE_MODEL_FUNCTION, temporal_design=None):
+def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None, model_function=RELATIVE_MODEL_FUNCTION, temporal_design=None, temporal_mechanics_design=None):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(role in ('initial', 'warm', 'cold') and type(name) is str
          and re.fullmatch('NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + r'_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
@@ -2038,21 +2043,28 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
     factored = model_function == H4_FACTORED_MODEL_FUNCTION
     h4 = model_function in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION)
     temporal = temporal_design is not None
+    mechanics = temporal_mechanics_design is not None
+    need(not (temporal and mechanics), 'H4_TEMPORAL_EXCLUSIVE_PROFILES')
     need(not temporal or (factored and role == 'initial' and parent is None), 'H4_TEMPORAL_INITIAL_ONLY')
+    need(not mechanics or (factored and role in ('warm', 'cold') and parent is not None), 'H4_TEMPORAL_MECHANICS_ONLY')
     core.future_cuda_require_runtime(runtime)
     need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'RELATIVE_INITIAL_RUNTIME_SOURCE')
     with metadata_only():
-        args = (_h4_temporal_initial_inputs(temporal_design) if temporal else
+        args = (_h4_temporal_mechanics_inputs(temporal_mechanics_design) if mechanics else
+                _h4_temporal_initial_inputs(temporal_design) if temporal else
                 h4_factored_qualification_inputs() if factored else h4_qualification_inputs() if h4 else relative_qualification_inputs())
-        facts = (_h4_temporal_initial_metadata(args['inputs'], args['parents'], args['architecture']) if temporal else
+        facts = (_h4_temporal_mechanics_metadata(args['inputs'], args['parents'], args['architecture']) if mechanics else
+                 _h4_temporal_initial_metadata(args['inputs'], args['parents'], args['architecture']) if temporal else
                  h4_factored_qualification_metadata(args['inputs'], args['parents'], args['architecture']) if factored
                  else h4_qualification_metadata(args['inputs'], args['parents'], args['architecture']) if h4
                  else relative_qualification_metadata(args['inputs'], args['parents'], args['architecture']))
         inputs = dict(args['inputs']); factory = None; parent_map = {}; compatibility = None
         if role != 'initial':
-            old = (_closed_relative_qualification_parent(parent, role, model_function=model_function) if h4
+            old = (_h4_temporal_mechanics_parent(parent, role) if mechanics else
+                   _closed_relative_qualification_parent(parent, role, model_function=model_function) if h4
                    else _closed_relative_qualification_parent(parent, role))
-            need(all(old['plan']['inputs'].get(k) == v for k, v in args['inputs'].items())
+            need(all(old['plan']['inputs'].get(k) == v for k, v in args['inputs'].items()
+                     if not (mechanics and role == 'warm' and k == 'temporal_mechanics_design'))
                  and old['plan']['metadata']['model_contract'] == facts['model_contract'], 'RELATIVE_PARENT_UNCHANGED_FUNCTION_DATA')
             parent_map = {k: 'qualification_parent_' + k for k in parent}; compatibility = old['source_compatibility']
             inputs.update({parent_map[k]: v for k, v in parent.items()})
@@ -2061,6 +2073,7 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
             factory = base.read(inputs['factory_reference'])
             data_refs = H4_QUALIFICATION_DATA_REFS if h4 else ('task_contract', 'relative_fit_certificate', 'relative_fit_statistics', 'relative_full_axis_proof')
             if factored: data_refs = (*data_refs, 'factorization_design')
+            if mechanics: data_refs = H4_TEMPORAL_INITIAL_REFS
             need(factory['model_function'] == model_function and factory['initial_only'] is True
                  and factory['model_contract'] == facts['model_contract']
                  and all(factory[k] == facts[k] for k in ('FIT_rows', 'known_rows', 'unknown_rows', 'FIT_issue_ns_sha256',
@@ -2077,7 +2090,7 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
     n, batch = facts['FIT_rows'], facts['forward_batch_rows'][1]; batches = (n + batch - 1) // batch
     active = facts['known_rows']; active_batches = (active + batch - 1) // batch; tail = active - batch * (active_batches - 1)
     need((n, active, facts['unknown_rows'], batch, batches, n - batch * (batches - 1), active_batches, tail)
-         == ((34926, 29774, 5152, 96, 364, 78, 311, 14) if temporal else
+         == ((34926, 29774, 5152, 96, 364, 78, 311, 14) if temporal or mechanics else
              (70579, 60215, 10364, 96, 736, 19, 628, 23) if h4 else (70579, 67901, 2678, 96, 736, 19, 708, 29)), 'RELATIVE_INITIAL_GEOMETRY')
     forwards, rows, updates = (batches, n, 0) if role == 'initial' else ((2, batch + tail, 2) if role == 'warm' else (1, tail, 1))
     cp_writes = 2 if role == 'warm' else 1
@@ -2088,7 +2101,7 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
         'model_restores': int(role != 'warm')}
     if role != 'initial':
         limits.update(loss_only_autograd_grad_calls=int(role == 'warm'), loss_only_probe_rows=(3 if factored else 2) if role == 'warm' else 0)
-    if temporal:
+    if temporal or mechanics:
         limits.update(feature_cache_payload_loads=1, parent_target_archive_loads=1, parent_truth_fields_decoded=14,
                       cached_H4_archive_loads=1, cached_H4_arrays_decoded=5)
     plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_qualification', 'model_function': model_function,
@@ -2104,8 +2117,8 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
         'Entry_Exit_broker_orders_spending_promotion_authority': False}
     if role != 'initial':
         plan.update(factory=factory, qualification_parent=parent_map, parent_source_compatibility=compatibility)
-    if temporal:
-        plan['qualification_profile'] = 'h4_temporal_initial'
+    if temporal or mechanics:
+        plan['qualification_profile'] = 'h4_temporal_mechanics' if mechanics else 'h4_temporal_initial'
     return plan
 
 
@@ -2127,7 +2140,8 @@ def inspect_relative_qualification(path, sha256, *, admitted, model_function=REL
     need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
          and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'RELATIVE_INITIAL_FROZEN_SOURCE')
     pref = base.ref(base.POLICY); validate_qualification_gate(base.read(pref), p, binding, admitted=admitted)
-    temporal = _h4_temporal_initial_profile(p)
+    mechanics = _h4_temporal_mechanics_profile(p)
+    temporal = False if mechanics else _h4_temporal_initial_profile(p)
     guard = relative_qualification_payload_guard(p)
     parents = p.get('qualification_parent', {})
     need((p['role'] == 'initial' and not parents) or (set(parents) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
@@ -2135,7 +2149,8 @@ def inspect_relative_qualification(path, sha256, *, admitted, model_function=REL
     rebuilt = build_relative_qualification_plan(name=p['name'], role=p['role'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
         parent={k: p['inputs'][v] for k, v in parents.items()} if parents else None,
         **({'model_function': model_function} if model_function in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION) else {}),
-        **({'temporal_design': p['inputs']['temporal_initial_design']} if temporal else {}))
+        **({'temporal_design': p['inputs']['temporal_initial_design']} if temporal else {}),
+        **({'temporal_mechanics_design': p['inputs']['temporal_mechanics_design']} if mechanics else {}))
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_INITIAL_CANONICAL_NO_CUDA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
     return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
@@ -3621,10 +3636,11 @@ def h4_factored_qualification_metadata(inputs, parents, architecture):
         'original_factory_reference': inputs['factored_control_factory_reference']}
 
 
-def build_h4_factored_qualification_plan(*, name, role, source_owners, runtime, parent=None, temporal_design=None):
+def build_h4_factored_qualification_plan(*, name, role, source_owners, runtime, parent=None, temporal_design=None, temporal_mechanics_design=None):
     return build_relative_qualification_plan(name=name, role=role, source_owners=source_owners,
         runtime=runtime, parent=parent, model_function=H4_FACTORED_MODEL_FUNCTION,
-        **({'temporal_design': temporal_design} if temporal_design is not None else {}))
+        **({'temporal_design': temporal_design} if temporal_design is not None else {}),
+        **({'temporal_mechanics_design': temporal_mechanics_design} if temporal_mechanics_design is not None else {}))
 
 
 def _h4_factored_installation_state(model):
@@ -3795,7 +3811,9 @@ def _h4_factored_qualification_trajectory(plan, names, active, target, recipe):
         take = active[index*batch:min((index+1)*batch,len(active))]
         bindings.append({'canonical_active_batch': index, 'rows': len(take), 'issue_ns_sha256': base.digest(target['issue_ns'][take]), 'source_rows_sha256': base.digest(target['source_rows'][take])})
     return {'schema_version': SCHEMA+'_h4_factored_technical_trajectory', 'model_function': H4_FACTORED_MODEL_FUNCTION, 'qualification_only': True,
-        'optimizer_parameter_names': names, 'model_contract': plan['metadata']['model_contract'], **{k: plan['inputs'][k] for k in ('normalization', *H4_QUALIFICATION_DATA_REFS, 'factorization_design')},
+        'optimizer_parameter_names': names, 'model_contract': plan['metadata']['model_contract'],
+        **(_h4_temporal_mechanics_references(plan) if _h4_temporal_mechanics_profile(plan)
+           else {k: plan['inputs'][k] for k in ('normalization', *H4_QUALIFICATION_DATA_REFS, 'factorization_design')}),
         'recipe': recipe, 'known_sampler_rows_sha256': base.digest(active), 'common_known_mask_sha256': base.digest(target['preference_mask']),
         'runtime_compatibility': {k: plan['metadata']['runtime'][k] for k in ('library_versions','gpu')},
         'schedule': {'logical_batches': 2, 'batches_per_pass': batches, 'update_flags': [True,True], 'qualification_batch_order': order,
@@ -4431,6 +4449,94 @@ def _h4_factored_initial_references(plan):
     temporal = _h4_temporal_initial_profile(plan)
     keys = H4_TEMPORAL_INITIAL_REFS if temporal else (*H4_QUALIFICATION_DATA_REFS, 'factorization_design')
     return {k: plan['inputs'][k] for k in keys}
+
+
+H4_TEMPORAL_MECHANICS_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_MECHANICS_DESIGN_001.json',
+    'sha256': '5082e9690852a644231c8d7a00fb7933715d436e0cba5d786f4143f6e52bd6ca'}
+
+
+def _h4_temporal_mechanics_profile(plan):
+    profile = plan.get('qualification_profile'); inputs = plan.get('inputs', {})
+    if profile != 'h4_temporal_mechanics' and 'temporal_mechanics_design' not in inputs:
+        return False
+    need(profile == 'h4_temporal_mechanics' and inputs.get('temporal_mechanics_design') == H4_TEMPORAL_MECHANICS_DESIGN
+         and inputs.get('temporal_initial_design') == H4_TEMPORAL_INITIAL_DESIGN
+         and plan.get('kind') == 'cuda_qualification' and plan.get('role') in ('warm', 'cold')
+         and plan.get('model_function') == H4_FACTORED_MODEL_FUNCTION, 'H4_TEMPORAL_MECHANICS_ONLY')
+    return True
+
+
+def _h4_temporal_mechanics_design(binding):
+    need(binding == H4_TEMPORAL_MECHANICS_DESIGN, 'H4_TEMPORAL_MECHANICS_DESIGN_REFERENCE')
+    value = base.read(binding)
+    need(value['schema_version'] == 'gx1_H4_temporal_factored_mechanics_design_v1'
+         and value['status'] == 'ADOPTED_SOURCE_PREPARATION_ONLY_NO_TRAINING_ADMISSION'
+         and value['model_function'] == H4_FACTORED_MODEL_FUNCTION and value['initial_design'] == H4_TEMPORAL_INITIAL_DESIGN
+         and (value['rows'], value['known_rows'], value['unknown_rows'], value['class_counts'],
+              value['fit_cutoff_ns'], value['batch_rows'], value['active_batches'], value['active_tail_rows']) ==
+             (34926, 29774, 5152, [7296, 7890, 14588], 1625097600000000000, 96, 311, 14)
+         and all(value['WARM_scope'][k] == v for k, v in {
+             'NN_forwards': 2, 'forward_rows': 110, 'optimizer_updates': 2, 'qualification_active_batch_order': [0, 310]}.items())
+         and all(value['COLD_scope'][k] == v for k, v in {'NN_forwards': 1, 'forward_rows': 14, 'optimizer_updates': 1}.items())
+         and all(value[k] is False for k in ('WARM_execution_authorized', 'COLD_execution_authorized',
+             'training_authorized', 'scientific_fit_authorized', 'TEST_authorized', 'whole_goal_complete')),
+         'H4_TEMPORAL_MECHANICS_DESIGN')
+    return value
+
+
+def _h4_temporal_mechanics_inputs(design_ref):
+    design = _h4_temporal_mechanics_design(design_ref)
+    policy = json.loads(base.POLICY.read_text())
+    node = policy['current_work'][WORK_KEY]['next_FIT_temporal_generalization_diagnosis']['next_prefix_mechanics']
+    need(node['design'] == design_ref, 'H4_TEMPORAL_MECHANICS_ADOPTED_DESIGN')
+    args = _h4_temporal_initial_inputs(design['initial_design'])
+    args['inputs']['temporal_mechanics_design'] = design_ref
+    return args
+
+
+def _h4_temporal_mechanics_metadata(inputs, parents, architecture):
+    design = _h4_temporal_mechanics_design(inputs['temporal_mechanics_design'])
+    original = {k: v for k, v in inputs.items() if k != 'temporal_mechanics_design'}
+    facts = _h4_temporal_initial_metadata(original, parents, architecture)
+    need(inputs['fold_manifest'] == design['statistics_manifest'] and facts['model_contract'] == design['model_contract'],
+         'H4_TEMPORAL_MECHANICS_OWN_MODEL_DATA')
+    return {**facts, 'temporal_mechanics_geometry': {'batch_rows': 96, 'active_batches': 311, 'tail_rows': 14,
+        'qualification_batch_order': [0, 310]}}
+
+
+def _h4_temporal_mechanics_parent(refs, role):
+    design = _h4_temporal_mechanics_design(H4_TEMPORAL_MECHANICS_DESIGN)
+    closed = _closed_relative_qualification_parent(refs, role, H4_FACTORED_MODEL_FUNCTION)
+    plan, result = closed['plan'], closed['result']
+    if role == 'warm':
+        need(refs['plan'] == design['initial_plan'] and refs['result'] == design['initial_result']
+             and plan.get('qualification_profile') == 'h4_temporal_initial'
+             and result['initial_checkpoint'] == design['initial_checkpoint'], 'H4_TEMPORAL_MECHANICS_OWN_INITIAL')
+    else:
+        need(_h4_temporal_mechanics_profile(plan)
+             and plan['inputs'][plan['qualification_parent']['plan']] == design['initial_plan'],
+             'H4_TEMPORAL_MECHANICS_OWN_WARM')
+    need(result['factory_reference'] == design['initial_factory_reference']
+         and plan['metadata']['model_contract'] == design['model_contract']
+         and all(base.sha(base.REPO / name) == plan['source_owners'][name] for name in (
+             MODEL_PATH, 'gx1/audit/native_future_state_training_v1.py', 'gx1/audit/native_future_state_oof_prefix_data_v1.py')),
+         'H4_TEMPORAL_MECHANICS_UNCHANGED_FACTORY_OWNERS')
+    return closed
+
+
+def _h4_temporal_mechanics_model(plan):
+    need(_h4_temporal_mechanics_profile(plan), 'H4_TEMPORAL_MECHANICS_PROFILE_REQUIRED')
+    # Construction is exactly the already qualified own prefix INITIAL factory.
+    # Role/parent/checkpoint/schedule remain on the real mechanics plan.
+    factory_plan = dict(plan, role='initial', qualification_profile='h4_temporal_initial')
+    factory_plan['inputs'] = {k: v for k, v in plan['inputs'].items() if k != 'temporal_mechanics_design'}
+    return _h4_temporal_initial_model(factory_plan)
+
+
+def _h4_temporal_mechanics_references(plan):
+    need(_h4_temporal_mechanics_profile(plan), 'H4_TEMPORAL_MECHANICS_PROFILE_REQUIRED')
+    return {k: plan['inputs'][k] for k in ('normalization', *H4_TEMPORAL_INITIAL_REFS, 'temporal_mechanics_design')}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

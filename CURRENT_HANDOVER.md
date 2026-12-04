@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_REVIEW_COMPLETE.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_MECHANICS_SOURCE_QUALIFIED.
 Alle seks globale treningsporter false; SCI002 COMPLETE/konsumert, ingen aktiv jobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
@@ -110,7 +110,7 @@ Første preflight stoppet førCLAIM på signerttelemetri2stimeout; eksisterendeh
 
 ## Neste konkrete problem — overføring til nye perioder
 
-Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_REVIEW_COMPLETE.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_MECHANICS_SOURCE_QUALIFIED.
 DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001 er CLOSED_CONSUMED_COMPLETE,exit0.
 Se H4_FIT_TEMPORAL_COHORT_REVIEW_001.json / FIT_temporal_cohort_review.
 Planeb7145fe453bf683f34f1d6e519053475ae7aac0a69ce4f50289b32d280305bb;
@@ -142,8 +142,7 @@ linjer rettet, produksjonskodeuendret. Original001logg/XML bevares. Uavhengigrev
 canonicalmetadata0payload/NN/statfitPASS,230sourceowners verifisert. API
 materialize_h4_temporal_data(design_ref,root,counts) produserer kun2cachedH4splitNPZ,
 ingenfeatures-/trutharkivkopier; context reprojiserer gammelF1truth iRAM medpartial-
-TFflags ogbokførerparentdecode separat. Egenstatistikk er nå målt nedenfor; ferskINITIAL
-er ennåikke målt. Kildebevis alene er ingen lærings-/edgepåstand.
+TFflags ogbokførerparentdecode separat. Egenstatistikk ogferskINITIAL er nå målt ogreviewet nedenfor. Kildebevis alene er ingen lærings-/edgepåstand.
 
 Egen tidligere-statistikk er nå fullført og kontrollert, ikke bare forberedt.
 DIRECTION_H4_TEMPORAL_DATA_20261204_002 er CLOSED_CONSUMED_COMPLETE,exit0.
@@ -166,7 +165,7 @@ originalparentmetadata beholdes. Ingenpayload/statfit på001, ingenconsumedrelau
 Uavhengig review:27kontroller/17hashverifiserteJSONPASS, ingen konkreteavvik;
 ingenNPZ/PT/arkiv åpnet hosreviewer. Dette er databinding, ikke læring/edge.
 
-Neste er fersk full INITIAL på denne eksakte tidligerepopulasjonen.
+Fersk full INITIAL på denne eksakte tidligerepopulasjonen er fullført nedenfor.
 H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json er adoptert KUN for kildeforberedelse.
 34926issues/29774known/5152UNKNOWN, B96/364forwards/hale78,0updates. Den aktive
 29774aksen har311batcher/hale14. Gjenbruk publisertnormalisering/prior/task/targets;
@@ -212,8 +211,15 @@ prefixreplay under H4_SCI_UNCHANGED_MODEL_DATA. Velg tokorteegne WARM/COLD-jobbe
 fremfor nytt bredt gjenbruksunntak:WARM2forwards/110rader/2updates(96+14),COLD1/
 14rader/1update medsamme full10-metode ognyprosess. Bareeksaktrolleoptin ieksisterende
 worker/qualificationguard/tests trengs;modell/forward/loss/AdamW/clip/checkpoint-
-numerikk/datahelper/CLI ogfullnativefeaturehistorikk beholdes. Ingenkildeendring
-startetfor denne neste scope;ingenWARM/COLDplan ellerfit innrømmet. Kvalifikasjons-
+numerikk/datahelper/CLI ogfullnativefeaturehistorikk beholdes. Kilde kvalifisert:188fokusertecasePASS(31nyeworker+42nyevakt+115regresjoner),
+canonicalWARMmetadata mot faktiskegenINITIAL/ownstats med0payload/NN/optimizerPASS.
+231sourceowners: tidligere230 utvidet med faktiskguardtestfil forSOURCEarkiv; ingen
+runtime-/numerikkendring pga scopeutvidelsen. Se H4_TEMPORAL_MECHANICS_SOURCE_QUALIFICATION_001.json.
+Worker121+/15-,guardegeneksaktblokk+énscopeendring+inversebro;269andreGuarddefs/
+INITIAL/HW uendret. Syv numeriske/factoryleaves byteuendret;modell/forward/loss/AdamW/
+clip/checkpoint/datahelper uendret;40datatester gjenbrukt. UavhengigreviewPASS.
+COLDactualmetadata kontrolleres først nårnyWARM erprodusert; intetCOLDbevisclaimed.
+IngenWARM/COLDplan ellerfit innrømmet. Kvalifikasjons-
 vekter brukesaldri i vitenskapeligfit. Fersk INITIAL er kvalifisert; gjenståendeegen kaldmekanikk kreves førfit.
 Frys kandidat/budsjett/sluttpunkt førCONTROLprognoser; intet checkpoint-/terskelvalg.
 Én deling måler overføring, ikke memorering som entydigårsak.

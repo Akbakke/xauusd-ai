@@ -3650,3 +3650,236 @@ def test_h4_temporal_initial_inspect_rebuild_carries_exact_opt_in(monkeypatch, t
     assert result['plan_value']==plan and result['preflight'] is True
     assert calls[0]['temporal_design']==x.H4_TEMPORAL_INITIAL_DESIGN and calls[0]['parent'] is None
     assert not torch.cuda.is_initialized()
+
+
+def temporal_mechanics_metadata_fixture(monkeypatch, tmp_path):
+    f = temporal_initial_metadata_fixture(monkeypatch, tmp_path)
+    design = {'schema_version':'gx1_H4_temporal_factored_mechanics_design_v1',
+        'status':'ADOPTED_SOURCE_PREPARATION_ONLY_NO_TRAINING_ADMISSION','model_function':x.H4_FACTORED_MODEL_FUNCTION,
+        'initial_design':x.H4_TEMPORAL_INITIAL_DESIGN,'rows':34926,'known_rows':29774,'unknown_rows':5152,
+        'class_counts':[7296,7890,14588],'fit_cutoff_ns':1625097600000000000,'batch_rows':96,
+        'active_batches':311,'active_tail_rows':14,'model_contract':f.spec,'statistics_manifest':f.refs['manifest'],
+        'initial_plan':ref('/own_prefix_initial_plan.json'),'initial_result':ref('/own_prefix_initial_result.json'),
+        'initial_checkpoint':ref('/own_prefix_INITIAL.pt'),'initial_factory_reference':ref('/own_prefix_factory.json'),
+        'WARM_scope':{'NN_forwards':2,'forward_rows':110,'optimizer_updates':2,'qualification_active_batch_order':[0,310]},
+        'COLD_scope':{'NN_forwards':1,'forward_rows':14,'optimizer_updates':1},
+        **{k:False for k in ('WARM_execution_authorized','COLD_execution_authorized','training_authorized',
+            'scientific_fit_authorized','TEST_authorized','whole_goal_complete')}}
+    f.docs[x.H4_TEMPORAL_MECHANICS_DESIGN['path']] = design
+    f.policy['current_work'][x.WORK_KEY]['next_FIT_temporal_generalization_diagnosis']['next_prefix_mechanics'] = {
+        'design':x.H4_TEMPORAL_MECHANICS_DESIGN}
+    x.base.POLICY.write_text(json.dumps(f.policy))
+    f.mechanics_design = design;f.args=x._h4_temporal_mechanics_inputs(x.H4_TEMPORAL_MECHANICS_DESIGN)
+    return f
+
+
+def test_h4_temporal_mechanics_metadata_exact_prefix_without_payload(monkeypatch,tmp_path):
+    f=temporal_mechanics_metadata_fixture(monkeypatch,tmp_path)
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('metadata payload'))
+    with x.metadata_only():facts=x._h4_temporal_mechanics_metadata(f.args['inputs'],f.args['parents'],f.args['architecture'])
+    assert facts['model_contract']==f.mechanics_design['model_contract']
+    assert facts['temporal_mechanics_geometry']=={'batch_rows':96,'active_batches':311,'tail_rows':14,'qualification_batch_order':[0,310]}
+    assert facts['class_counts']==[7296,7890,14588] and facts['FIT_rows']==34926
+    assert 'h4_full_axis_proof' not in f.args['inputs']
+
+
+@pytest.mark.parametrize('fault',['reference','tail','order','scope','model','manifest'])
+def test_h4_temporal_mechanics_metadata_rejects_design_or_cohort_drift(monkeypatch,tmp_path,fault):
+    f=temporal_mechanics_metadata_fixture(monkeypatch,tmp_path);inputs=copy.deepcopy(f.args['inputs'])
+    if fault=='reference':inputs['temporal_mechanics_design']['sha256']='f'*64
+    if fault=='tail':f.mechanics_design['active_tail_rows']=23
+    if fault=='order':f.mechanics_design['WARM_scope']['qualification_active_batch_order']=[0,309]
+    if fault=='scope':f.mechanics_design['COLD_scope']['forward_rows']=23
+    if fault=='model':f.mechanics_design['model_contract']={'old_full_year':True}
+    if fault=='manifest':f.mechanics_design['statistics_manifest']=ref('/old_manifest.json')
+    with pytest.raises(ValueError):x._h4_temporal_mechanics_metadata(inputs,f.args['parents'],f.args['architecture'])
+
+
+@pytest.mark.parametrize('role,forwards,rows,updates',[('warm',2,110,2),('cold',1,14,1)])
+def test_h4_temporal_mechanics_builder_owns_exact_sampler_factory_and_restore(monkeypatch,tmp_path,role,forwards,rows,updates):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    f=temporal_mechanics_metadata_fixture(monkeypatch,tmp_path)
+    facts=x._h4_temporal_mechanics_metadata(f.args['inputs'],f.args['parents'],f.args['architecture'])
+    inputs=f.args['inputs'];factory={**facts,'model_function':x.H4_FACTORED_MODEL_FUNCTION,'initial_only':True,
+        **{key:inputs[key] for key in x.H4_TEMPORAL_INITIAL_REFS}}
+    result={'factory_reference':f.mechanics_design['initial_factory_reference'],'initial_score':ref('/own_initial_score.json'),
+        'unknown_gradient_witness':ref('/own_gradient.json'),'checkpoints':{
+            name:{'checkpoint':ref('/own_warm_'+name+'.pt'),'receipt':ref('/own_warm_'+name+'_RECEIPT.json')}
+            for name in ('CURSOR001','REFERENCE_CURSOR002')}}
+    pairs=[v for v in result.values() if 'path' in v]+[v for cp in result['checkpoints'].values() for v in cp.values()]
+    parent={k:ref('/own_parent_'+k+'.json') for k in (*x.ancestry.PARENT_KEYS,'SOURCE_receipt','SOURCE_manifest')}
+    def closed(value,current_role):
+        assert value==parent and current_role==role
+        return {'plan':{'inputs':{k:v for k,v in inputs.items() if role=='cold' or k!='temporal_mechanics_design'},
+            'metadata':{'model_contract':facts['model_contract']}},'result':result,
+            'witnessed_pairs':{(v['path'],v['sha256']) for v in pairs},'source_compatibility':{'same_owners':True}}
+    monkeypatch.setattr(x,'_h4_temporal_mechanics_parent',closed)
+    f.docs[result['factory_reference']['path']]=factory
+    monkeypatch.setattr(core,'future_cuda_require_runtime',lambda _:None);monkeypatch.setattr(x.base,'git',lambda *a:'commit')
+    monkeypatch.setattr(x,'payload_stat',lambda _:{'synthetic':True})
+    plan=x.build_h4_factored_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261204_009',
+        role=role,source_owners={},runtime={'source_commit':'commit'},parent=parent,
+        temporal_mechanics_design=x.H4_TEMPORAL_MECHANICS_DESIGN)
+    assert plan['qualification_profile']=='h4_temporal_mechanics' and plan['qualification_batch_order']==[0,310]
+    assert (plan['limits']['NN_forwards'],plan['limits']['forward_rows'],plan['limits']['optimizer_updates'])==(forwards,rows,updates)
+    assert plan['limits']['loss_only_probe_rows']==(3 if role=='warm' else 0)
+    assert plan['limits']['normalization_fits']==plan['limits']['target_statistics_fits']==0
+    assert plan['inputs']['factory_reference']==f.mechanics_design['initial_factory_reference']
+    assert plan['factory']==factory and plan['training_authorized'] is True and plan['scientific_fit_authorized'] is False
+    assert plan['payload_stat'].keys()==set(x.H4_QUALIFICATION_PAYLOADS)|({'restore_checkpoint'} if role=='cold' else set())
+    assert plan['inputs'].get('restore_checkpoint')==(result['checkpoints']['CURSOR001']['checkpoint'] if role=='cold' else None)
+    assert 'initial_checkpoint' not in plan['inputs']
+
+
+@pytest.mark.parametrize('fault',['initial_role','initial_profile','missing_design','wrong_design','scientific','wrong_model'])
+def test_h4_temporal_mechanics_opt_in_never_opens_other_scopes(fault):
+    plan={'kind':'cuda_qualification','role':'warm','model_function':x.H4_FACTORED_MODEL_FUNCTION,
+        'qualification_profile':'h4_temporal_mechanics','inputs':{'temporal_initial_design':x.H4_TEMPORAL_INITIAL_DESIGN,
+            'temporal_mechanics_design':x.H4_TEMPORAL_MECHANICS_DESIGN}}
+    if fault=='initial_role':plan['role']='initial'
+    if fault=='initial_profile':plan['qualification_profile']='h4_temporal_initial'
+    if fault=='missing_design':del plan['inputs']['temporal_mechanics_design']
+    if fault=='wrong_design':plan['inputs']['temporal_mechanics_design']=ref('/other_design.json')
+    if fault=='scientific':plan['kind']='cuda_scientific'
+    if fault=='wrong_model':plan['model_function']=x.H4_MODEL_FUNCTION
+    with pytest.raises(ValueError,match='H4_TEMPORAL_MECHANICS_ONLY'):x._h4_temporal_mechanics_profile(plan)
+
+
+def test_h4_temporal_mechanics_builder_profiles_are_exclusive_before_metadata():
+    with pytest.raises(ValueError,match='H4_TEMPORAL_EXCLUSIVE_PROFILES'):
+        x.build_h4_factored_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_WARM_20261204_009',role='warm',
+            source_owners={},runtime={},parent={},temporal_design=x.H4_TEMPORAL_INITIAL_DESIGN,
+            temporal_mechanics_design=x.H4_TEMPORAL_MECHANICS_DESIGN)
+
+
+@pytest.mark.parametrize('role,fault',[('warm',None),('cold',None),('warm','initial'),('warm','checkpoint'),
+    ('warm','factory'),('warm','model'),('cold','initial'),('cold','factory'),('cold','design'),('cold','owner')])
+def test_h4_temporal_mechanics_parent_requires_own_initial_and_new_warm(monkeypatch,tmp_path,role,fault):
+    f=temporal_mechanics_metadata_fixture(monkeypatch,tmp_path);design=f.mechanics_design
+    refs={'plan':design['initial_plan'],'result':design['initial_result']}
+    owners={k:'s'*64 for k in (x.MODEL_PATH,'gx1/audit/native_future_state_training_v1.py','gx1/audit/native_future_state_oof_prefix_data_v1.py')}
+    plan={'qualification_profile':'h4_temporal_initial','metadata':{'model_contract':design['model_contract']},'source_owners':owners}
+    result={'factory_reference':design['initial_factory_reference'],'initial_checkpoint':design['initial_checkpoint']}
+    if role=='cold':
+        plan.update(kind='cuda_qualification',role='warm',model_function=x.H4_FACTORED_MODEL_FUNCTION,
+            qualification_profile='h4_temporal_mechanics',qualification_parent={'plan':'own_initial_plan'},
+            inputs={'own_initial_plan':design['initial_plan'],'temporal_initial_design':x.H4_TEMPORAL_INITIAL_DESIGN,
+                'temporal_mechanics_design':x.H4_TEMPORAL_MECHANICS_DESIGN})
+        refs={'plan':ref('/new_warm_plan.json'),'result':ref('/new_warm_result.json')}
+    if fault=='initial':
+        if role=='warm':refs['plan']=ref('/old_full_year_initial.json')
+        else:plan['inputs']['own_initial_plan']=ref('/old_full_year_initial.json')
+    if fault=='checkpoint':result['initial_checkpoint']=ref('/old_INITIAL.pt')
+    if fault=='factory':result['factory_reference']=ref('/old_factory.json')
+    if fault=='model':plan['metadata']['model_contract']={'old_full_year':True}
+    if fault=='design':plan['inputs']['temporal_mechanics_design']=ref('/other_mechanics.json')
+    monkeypatch.setattr(x,'_closed_relative_qualification_parent',lambda *a: {'plan':plan,'result':result})
+    monkeypatch.setattr(x.base,'sha',lambda path:'f'*64 if fault=='owner' else 's'*64)
+    if fault:
+        with pytest.raises(ValueError,match='H4_TEMPORAL_'):x._h4_temporal_mechanics_parent(refs,role)
+    else:assert x._h4_temporal_mechanics_parent(refs,role)['plan']==plan
+
+
+def test_h4_temporal_mechanics_factory_reuses_own_initial_without_checkpoint_load(monkeypatch):
+    plan={'kind':'cuda_qualification','role':'cold','model_function':x.H4_FACTORED_MODEL_FUNCTION,
+        'qualification_profile':'h4_temporal_mechanics','metadata':{'model_contract':{'own_prefix':True}},
+        'inputs':{'temporal_initial_design':x.H4_TEMPORAL_INITIAL_DESIGN,'temporal_mechanics_design':x.H4_TEMPORAL_MECHANICS_DESIGN,
+            'restore_checkpoint':ref('/only_new_warm_cursor1.pt')}}
+    calls=[]
+    monkeypatch.setattr(torch,'load',lambda *a,**k:pytest.fail('factory checkpoint load'))
+    monkeypatch.setattr(x,'_h4_temporal_initial_model',lambda value:calls.append(copy.deepcopy(value)) or 'fresh_factory')
+    assert x._h4_temporal_mechanics_model(plan)=='fresh_factory'
+    assert calls[0]['role']=='initial' and calls[0]['qualification_profile']=='h4_temporal_initial'
+    assert 'temporal_mechanics_design' not in calls[0]['inputs']
+    assert calls[0]['metadata']==plan['metadata'] and plan['role']=='cold'
+
+
+def test_h4_temporal_mechanics_trajectory_binds_actual_96_and_14_without_old_proof():
+    n=34926;active=np.arange(29774,dtype=np.int64)
+    target={'issue_ns':np.arange(n,dtype=np.int64)*300_000_000_000,'source_rows':np.arange(n,dtype=np.int64)+100,
+        'preference_mask':np.arange(n)<len(active)}
+    plan={'kind':'cuda_qualification','role':'warm','model_function':x.H4_FACTORED_MODEL_FUNCTION,
+        'qualification_profile':'h4_temporal_mechanics','metadata':{'forward_batch_rows':[1,96],'model_contract':{'own_prefix':True},
+            'runtime':{'library_versions':{},'gpu':{}}},
+        'inputs':{key:ref('/'+key+'.json') for key in ('normalization',*x.H4_TEMPORAL_INITIAL_REFS)}}
+    plan['inputs'].update(temporal_initial_design=x.H4_TEMPORAL_INITIAL_DESIGN,temporal_mechanics_design=x.H4_TEMPORAL_MECHANICS_DESIGN)
+    trajectory=x._h4_factored_qualification_trajectory(plan,['body.weight','readout.weight'],active,target,{'optimizer':{}})
+    bindings=trajectory['schedule']['qualification_batch_bindings']
+    assert trajectory['schedule']['batches_per_pass']==311 and trajectory['schedule']['qualification_batch_order']==[0,310]
+    assert [v['rows'] for v in bindings]==[96,14]
+    assert bindings[-1]['source_rows_sha256']==x.base.digest(target['source_rows'][active[-14:]])
+    assert trajectory['temporal_mechanics_design']==x.H4_TEMPORAL_MECHANICS_DESIGN
+    assert trajectory['fold_manifest']==plan['inputs']['fold_manifest'] and 'h4_full_axis_proof' not in trajectory
+
+
+def test_h4_temporal_mechanics_shared_warm_cold_loop_preserves_full10_and_prefix_bindings(monkeypatch,tmp_path):
+    from gx1.audit import native_future_state_training_v1 as train
+    plan,models,stopped,target,cert,prior=h4_factored_qualification_fixture(monkeypatch,tmp_path)
+    initial=tmp_path/'initial';initial.mkdir();ib=x.base.publish_json(tmp_path,'initial_plan.json',plan)
+    initial_result=x.h4_factored_qualification_initial(plan,ib,initial)
+    fresh=x._h4_factored_qualification_model
+    decodes=dict(feature_cache_payload_loads=1,parent_target_archive_loads=1,parent_truth_fields_decoded=14,
+        cached_H4_archive_loads=1,cached_H4_arrays_decoded=5)
+    def temporal_fresh(p):
+        result=list(fresh(p));result[1]['temporal_decode_counts']=decodes;return tuple(result)
+    monkeypatch.setattr(x,'_h4_temporal_mechanics_model',temporal_fresh)
+    warm=copy.deepcopy(plan);del warm['inputs']['h4_full_axis_proof']
+    warm.update(kind='cuda_qualification',role='warm',qualification_profile='h4_temporal_mechanics',
+        factory=x.base.read(initial_result['factory_reference']),qualification_batch_order=[0,2],qualification_parent={'plan':'parent_plan'})
+    for key in x.H4_TEMPORAL_INITIAL_REFS:warm['inputs'].setdefault(key,ref('/'+key+'.json'))
+    warm['inputs'].update(temporal_initial_design=x.H4_TEMPORAL_INITIAL_DESIGN,temporal_mechanics_design=x.H4_TEMPORAL_MECHANICS_DESIGN,
+        factory_reference=initial_result['factory_reference'],initial_score=initial_result['initial_score'],parent_plan=ib)
+    warm['limits'].update(decodes,NN_forwards=2,provider_packet_gathers=2,forward_rows=3,optimizer_constructions=1,
+        optimizer_updates=2,backward_calls=2,checkpoint_writes=2,checkpoint_readbacks=2,model_restores=0,
+        loss_only_autograd_grad_calls=1,loss_only_probe_rows=3)
+    wb=x.base.publish_json(tmp_path,'warm_plan.json',warm);wr_root=tmp_path/'warm';wr_root.mkdir()
+    wr=x.qualification_mechanics(warm,wb,wr_root)
+    assert wr['counts']==warm['limits'] and [v['rows'] for v in wr['steps']]==[2,1]
+    assert wr['steps'][1]['gradient_witness']['encoder_data_gradient_L2']>0
+    assert wr['trajectory']['temporal_mechanics_design']==x.H4_TEMPORAL_MECHANICS_DESIGN
+    assert 'h4_full_axis_proof' not in wr['trajectory']
+    c1=x.base.read(wr['checkpoints']['CURSOR001']['receipt']);c2=x.base.read(wr['checkpoints']['REFERENCE_CURSOR002']['receipt'])
+    cold=copy.deepcopy(warm);cold['role']='cold';cold['inputs'].update(parent_plan=wb,restore_checkpoint=c1['checkpoint'],
+        restore_receipt=wr['checkpoints']['CURSOR001']['receipt'],reference_receipt=wr['checkpoints']['REFERENCE_CURSOR002']['receipt'],
+        unknown_gradient_witness=wr['unknown_gradient_witness'])
+    cold['limits'].update(NN_forwards=1,provider_packet_gathers=1,forward_rows=1,optimizer_updates=1,backward_calls=1,
+        checkpoint_writes=1,checkpoint_readbacks=1,checkpoint_loads=1,model_restores=1,loss_only_autograd_grad_calls=0,loss_only_probe_rows=0)
+    monkeypatch.setattr(x,'_h4_factored_gradient_witness',lambda *a:pytest.fail('cold repeated loss probe'))
+    root=tmp_path/'cold';root.mkdir()
+    result=x.qualification_mechanics(cold,ref('/cold_plan.json'),root)
+    assert result['counts']==cold['limits'] and result['steps']==wr['steps'] and result['restored_full10_proof']==c1['proof']
+    assert all(result['cold_replay'][k] for k in ('fresh_process','full10_bitexact','outside_bitexact'))
+    saved=torch.load(result['checkpoints']['REPLAYED_CURSOR002']['checkpoint']['path'],weights_only=True)
+    assert train.checkpoint_proof(saved)==c2['proof'] and stopped==[c1['parent_process']]
+    wrong=copy.deepcopy(cold);wrong['inputs']['fold_manifest']=ref('/another_prefix_manifest.json')
+    denied=tmp_path/'wrong_prefix';denied.mkdir()
+    with pytest.raises(ValueError):x.qualification_mechanics(wrong,ref('/wrong_prefix_cold.json'),denied)
+    assert x.cpu_state(models[-1])==warm['factory']['factory_state']
+
+
+@pytest.mark.parametrize('role',['warm','cold'])
+def test_h4_temporal_mechanics_inspect_rebuild_preserves_exact_design_and_parent(monkeypatch,tmp_path,role):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    owners={key:'b'*64 for key in (x.SELF_PATH,x.SELF_TEST,x.MODEL_PATH,'gx1/audit/native_future_state_training_v1.py',
+        'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')}
+    parent={key:'qualification_parent_'+key for key in (*x.ancestry.PARENT_KEYS,'SOURCE_receipt','SOURCE_manifest')}
+    inputs={value:ref('/'+value+'.json') for value in parent.values()}
+    inputs.update(temporal_initial_design=x.H4_TEMPORAL_INITIAL_DESIGN,temporal_mechanics_design=x.H4_TEMPORAL_MECHANICS_DESIGN)
+    name='NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261204_099'
+    plan={'schema_version':x.SCHEMA+'_plan','kind':'cuda_qualification','model_function':x.H4_FACTORED_MODEL_FUNCTION,
+        'role':role,'name':name,'output_root':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'+name,
+        'source_commit':'commit','source_owners':owners,'qualification_profile':'h4_temporal_mechanics',
+        'inputs':inputs,'qualification_parent':parent,'metadata':{'runtime':{'source_commit':'commit'}}}
+    binding=ref('/mechanics_plan.json')
+    monkeypatch.setattr(x.base,'read',lambda _:copy.deepcopy(plan))
+    monkeypatch.setattr(x.base,'git',lambda *a:'work/gx1-current' if a[0]=='branch' else '' if a[0]=='diff' else 'commit')
+    monkeypatch.setattr(x.base,'sha',lambda _:'b'*64)
+    monkeypatch.setattr(x,'validate_qualification_gate',lambda *a,**kw:None)
+    monkeypatch.setattr(x,'relative_qualification_payload_guard',lambda _:{'denied_attempts':0})
+    monkeypatch.setattr(core,'collect_future_cuda_runtime_metadata',lambda:{})
+    monkeypatch.setattr(core,'future_cuda_runtime_matches',lambda *a:None)
+    calls=[]
+    monkeypatch.setattr(x,'build_relative_qualification_plan',lambda **kw:calls.append(kw) or copy.deepcopy(plan))
+    result=x.inspect_relative_qualification(binding['path'],binding['sha256'],admitted=False,model_function=x.H4_FACTORED_MODEL_FUNCTION)
+    assert result['plan_value']==plan and calls[0]['temporal_mechanics_design']==x.H4_TEMPORAL_MECHANICS_DESIGN
+    assert 'temporal_design' not in calls[0] and calls[0]['parent']=={key:inputs[value] for key,value in parent.items()}

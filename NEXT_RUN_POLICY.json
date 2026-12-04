@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T10:43:11.359707+00:00",
+  "observed_utc": "2026-12-04T11:06:01.056732+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_REVIEW_COMPLETE",
+  "status": "DIRECTION_LOW_ADVERSE_H4_TEMPORAL_MECHANICS_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Minimum own-prefix WARM/COLD qualification: reuse unchanged numerical methods and old tests; exact new96+14 warm/replay scope because normalization/model contract changed. No mechanics plan or scientific fit admitted.",
+  "next_action": "After source commit build fresh exact WARM from own INITIAL; preflight/SOURCE/one-use admission. Prepare COLD only after actual closed WARM. No mainfit.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_REVIEW_COMPLETE",
-      "observed_utc": "2026-12-04T10:43:11.359707+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_TEMPORAL_MECHANICS_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-04T11:06:01.056732+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Minimum own-prefix WARM/COLD qualification: reuse unchanged numerical methods and old tests; exact new96+14 warm/replay scope because normalization/model contract changed. No mechanics plan or scientific fit admitted.",
+      "next_action": "After source commit build fresh exact WARM from own INITIAL; preflight/SOURCE/one-use admission. Prepare COLD only after actual closed WARM. No mainfit.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "TEMPORAL_INITIAL_REVIEW_COMPLETE",
+      "current_stage": "TEMPORAL_MECHANICS_SOURCE_QUALIFIED",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -41875,15 +41875,28 @@
           "physical_FINAL_verified": true
         },
         "next_prefix_mechanics": {
-          "status": "ADOPTED_SOURCE_PREPARATION_ONLY",
+          "status": "SOURCE_QUALIFIED_NOT_PREPARED",
           "design": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_MECHANICS_DESIGN_001.json",
             "sha256": "5082e9690852a644231c8d7a00fb7933715d436e0cba5d786f4143f6e52bd6ca"
           },
-          "source_preparation_authorized": true,
+          "source_preparation_authorized": false,
           "execution_authorized": false,
           "training_authorized": false,
-          "plans_published": false
+          "plans_published": false,
+          "source_owners": {
+            "worker_and_existing_tests": "h4_factored_qualification",
+            "guard_and_existing_tests": "h4_factored_model",
+            "policy_launch_integration": "root"
+          },
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_MECHANICS_SOURCE_QUALIFICATION_001.json",
+            "sha256": "854dad90660b2b8c7d5d0da7db89e97262cc7dd26346bd285c4e18707848455d"
+          },
+          "source_metadata": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_MECHANICS_SOURCE_METADATA_002.json",
+            "sha256": "88ac7c2dfb4b469dbbc98db875fc31dab78c982e13c0733b972a6ca8fa746d87"
+          }
         }
       },
       "FIT_temporal_cohort_review": {
