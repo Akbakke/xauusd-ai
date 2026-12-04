@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T05:54:18.893575+00:00",
+  "observed_utc": "2026-12-04T06:04:19.824027+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_FIT_TARGET_PATH_ALIGNMENT_SOURCE_QUALIFIED",
+  "status": "DIRECTION_LOW_ADVERSE_FIT_TARGET_PATH_ALIGNMENT_REVIEWED_NEXT_CLASS_INTERSECTIONS",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare fresh exact FIT-only H4 target/path alignment plan, CPU preflight and physical SOURCE; admit one execution only with all6 training flags closed. No model/threshold/SCORE selection.",
+  "next_action": "Minimum source extension for class-specific path distributions inside bothsides/all4existingFITlevels and all12months; qualify before any fresh plan/preflight/SOURCE/one-use execution. No fit/targetchange/SCORE/threshold selection.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_FIT_TARGET_PATH_ALIGNMENT_SOURCE_QUALIFIED",
-      "observed_utc": "2026-12-04T05:54:18.893575+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_FIT_TARGET_PATH_ALIGNMENT_REVIEWED_NEXT_CLASS_INTERSECTIONS",
+      "observed_utc": "2026-12-04T06:04:19.824027+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare fresh exact FIT-only H4 target/path alignment plan, CPU preflight and physical SOURCE; admit one execution only with all6 training flags closed. No model/threshold/SCORE selection.",
+      "next_action": "Minimum source extension for class-specific path distributions inside bothsides/all4existingFITlevels and all12months; qualify before any fresh plan/preflight/SOURCE/one-use execution. No fit/targetchange/SCORE/threshold selection.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_FIT_ONLY_TARGET_PATH_ALIGNMENT_DIAGNOSIS",
+      "current_stage": "PREPARE_FIT_LEVEL_BY_CLASS_PATH_DIAGNOSIS",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -41312,7 +41312,7 @@
         "sha256": "3ef191e4697e07457c94dfdb604f9b6381c1069287789ba68cef77a879de6ea9"
       },
       "next_FIT_target_path_alignment_diagnosis": {
-        "status": "SOURCE_QUALIFIED_NOT_PREPARED",
+        "status": "REVIEW_COMPLETE",
         "reason": "Both fullFIT readouts allUNRES and conditionalproper worseprior despite controlled factorization; inspecttarget/pathalignment before another modelhypothesis; causeunknown.",
         "question": "How does existing strictjoint UP/DOWN/UNRES target partition actualH4signedMFE andbothpreMFE-MAEbounds on fullFIT, including larger-MFE cohorts under existingfrozenFIT descriptions andallUTCmonths? QuantifyknownUNRES tradeoffs withoutcallingnoise orchoosing newactionrule.",
         "inputs": {
@@ -41421,7 +41421,72 @@
         "RAW_SOURCE_manifest_recovery": {
           "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001_SOURCE_MANIFEST.json",
           "sha256": "088920801596f2b62a7ce9140b36e94968deb726f49b3996259498065486275e"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_PLAN.json",
+          "sha256": "c51fd89f445d708d528c079422585286cf7b03ad9c58117d5f96f69d422c0f13"
+        },
+        "stage": "direction_h4_fit_target_alignment_20261204_001",
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001/CLAIM.json",
+          "sha256": "59c7784cccda8b6e9ad5857451e5eb0b4fc4fd07c96e9aff84242f0282877d4b"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001/TERMINAL.json",
+          "sha256": "ac7a248e0334bdbd0ac1295fa73a4e31717b9d4edf4818d4d130d46990f0c13a"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001/RESULT.json",
+          "sha256": "e0339c7515a6122573075dced4181da2691abd15463b159ea1619648d59f6620"
+        },
+        "closure_operator_correction": "Initial closure check used relative policy path; SHA matched; corrected operator to canonical absolute path before any mutation. No source or job rerun.",
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_REVIEW_001.json",
+          "sha256": "b215bec16f6cea87692db84d3a697e0a7246aed6cd4b87c933f5ab5fd04b9a78"
+        },
+        "physical_FINAL": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_FINAL_RECEIPT.json",
+            "sha256": "eaa8a280be8bbac584456a30be1d0064315e3008686d85695ad093860c4ee665"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_FINAL_MANIFEST.json",
+            "sha256": "22db260a1890d134aa1cfbb05accccc14d94abb5a5f2d42530fc0bc8305f3ed6"
+          }
         }
+      },
+      "FIT_target_path_alignment_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_REVIEW_001.json",
+        "sha256": "b215bec16f6cea87692db84d3a697e0a7246aed6cd4b87c933f5ab5fd04b9a78"
+      },
+      "next_FIT_level_class_path_intersection_diagnosis": {
+        "status": "DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_LEVEL_CLASS_PATH_DESIGN_001.json",
+          "sha256": "c07591acd0685317054fa1dd319af0cae8f44f59cb3d408f430664d09ddb2869"
+        },
+        "reason_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_REVIEW_001.json",
+          "sha256": "b215bec16f6cea87692db84d3a697e0a7246aed6cd4b87c933f5ab5fd04b9a78"
+        },
+        "question": "Within each fixed UP/DOWN side and all q25/q50/q75/q90 magnitude cohorts, how do both-side signedMFE and lower/upper preMFE-MAE distributions differ by each existing true class and UNKNOWN, on fullFIT and all12UTCmonths?",
+        "decode_budget": {
+          "FIT_source_arrays_decoded": 15,
+          "FIT_source_npz_decodes": 1,
+          "FIT_target_arrays_decoded": 5,
+          "FIT_target_npz_decodes": 1,
+          "NPZ_archives": 2,
+          "selected_arrays": 20,
+          "target_projections": 0
+        },
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "SCORE_payload_decodes": 0,
+        "NN_forwards": 0,
+        "model_fits": 0,
+        "decision_rule_or_threshold_selection_authorized": false,
+        "candidate_plan_published": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -135999,6 +136064,66 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_001_FINAL_MANIFEST.json",
         "sha256": "72c8f51506c7643f9eb3d113c8f74a65ecf15e380691217ce33cca1c8f039585"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "direction_h4_fit_target_alignment_20261204_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_PLAN.json",
+      "sha256": "c51fd89f445d708d528c079422585286cf7b03ad9c58117d5f96f69d422c0f13"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_SOURCE_QUALIFICATION_001.json",
+      "sha256": "78b9a7e391b114b5794f1193d081b1d149dd29fec04823cd92e4e4fe104131f7"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_SOURCE_RECEIPT.json",
+        "sha256": "06a7bdf34ccd6afe94c9b1d114e408c772356d0f063309857533791d78e4f123"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_SOURCE_MANIFEST.json",
+        "sha256": "9401fa4bb8e924bd718add648a9afe9e8ba53d75ebe229287161c228a852217d"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001/CLAIM.json",
+      "sha256": "59c7784cccda8b6e9ad5857451e5eb0b4fc4fd07c96e9aff84242f0282877d4b"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001/TERMINAL.json",
+      "sha256": "ac7a248e0334bdbd0ac1295fa73a4e31717b9d4edf4818d4d130d46990f0c13a"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001/RESULT.json",
+      "sha256": "e0339c7515a6122573075dced4181da2691abd15463b159ea1619648d59f6620"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_ACTUAL_LAUNCH.log",
+      "sha256": "1f402d9a2e52364e739438215854580b375a9b1d8579e994c8161bea80734d2c"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_FINAL_RECEIPT.json",
+        "sha256": "eaa8a280be8bbac584456a30be1d0064315e3008686d85695ad093860c4ee665"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001_FINAL_MANIFEST.json",
+        "sha256": "22db260a1890d134aa1cfbb05accccc14d94abb5a5f2d42530fc0bc8305f3ed6"
       }
     },
     "FINAL_backup_verified": true
