@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_DATA_SOURCE_QUALIFIED.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_SOURCE_QUALIFIED.
 Alle seks globale treningsporter false; SCI002 COMPLETE/konsumert, ingen aktiv jobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
@@ -110,7 +110,7 @@ Første preflight stoppet førCLAIM på signerttelemetri2stimeout; eksisterendeh
 
 ## Neste konkrete problem — overføring til nye perioder
 
-Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_DATA_SOURCE_QUALIFIED.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_INITIAL_SOURCE_QUALIFIED.
 DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001 er CLOSED_CONSUMED_COMPLETE,exit0.
 Se H4_FIT_TEMPORAL_COHORT_REVIEW_001.json / FIT_temporal_cohort_review.
 Planeb7145fe453bf683f34f1d6e519053475ae7aac0a69ce4f50289b32d280305bb;
@@ -142,24 +142,55 @@ linjer rettet, produksjonskodeuendret. Original001logg/XML bevares. Uavhengigrev
 canonicalmetadata0payload/NN/statfitPASS,230sourceowners verifisert. API
 materialize_h4_temporal_data(design_ref,root,counts) produserer kun2cachedH4splitNPZ,
 ingenfeatures-/trutharkivkopier; context reprojiserer gammelF1truth iRAM medpartial-
-TFflags ogbokførerparentdecode separat. Reelle statistikkresultater og ferskINITIAL
-er ennåikke målt. Dette er kildebevis, ingen lærings-/edgepåstand.
+TFflags ogbokførerparentdecode separat. Egenstatistikk er nå målt nedenfor; ferskINITIAL
+er ennåikke målt. Kildebevis alene er ingen lærings-/edgepåstand.
 
-H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json er adoptert for denne ene datatilpasningen.
-Konkret blokkering: gammeldata.metadata/load_context er låsttil kvalifisertF1–F4,
-allTFmatureFIT oghelårsstatistikk. Én eksplisittcachedH4manifestgren i samme dataeier
-skal binde de målte aksene oggjenbruke provider/_project/packet uten gammelruteendring.
-Normalisering måfittes én gang barepå34926tidligereissues ogderes kausalehistorier;
-H4prior én gang barepå29774modnekjente. OriginalallTFprior trengs ikke for H4packet.
-Gamle70579sourcecert måikke ommerkes34926; egen cachedcohort task/cert binder ærlig
-foreldrecache+COHORT_BINDING. H4modelcontract/priorbygger er cohortgeneriske.
-Modell/forward/loss/optimizer/indikatorer/fulle8familier/5TF/fireD1felt beholdes.
-Eierh4_factored_qualification:kuneksisterendedataeier ogfaktisktilhørendetestfil;
-root:eierpolicy/jobber/testkjøring/samletkontroll. Ingen nyCLI eller nytt rammeverk.
-Ingen statistikkjobb eller fit innrømmet. Fersk fullINITIAL/mekanikk kreves før
-senereeksaktfit; helårsINITIAL/norm/prior er ikke gyldig baseline her.
+Egen tidligere-statistikk er nå fullført og kontrollert, ikke bare forberedt.
+DIRECTION_H4_TEMPORAL_DATA_20261204_002 er CLOSED_CONSUMED_COMPLETE,exit0.
+Plan5b8d3c98bcbe4e31aa28d51189961e44419cb75ec014595b429c183e62453eb6;
+RESULT423639033a7d4e6082adc15757efb710054157db04bc9918093e601174126828;
+manifest3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9.
+Se H4_TEMPORAL_OWN_STATISTICS_REVIEW_001.json/statistics_review.
+19,246250917s påCPUproducer12G/512M. Én featurecache, énF1truth(14truthfelter+sourceaksen),
+én cachedH4(5arrays), tosplitter/toNPZwrites/toreadbacks/tocerts/én task/binding/manifest.
+Eksakt femNPZ-lastinger, hversti én gang. Normalisering fittet én gang på34926tidligere
+issues ogfulle kausalehistorier; H4prior én gang på29774kjente, counts7296/7890/14588.
+F64prior0,2450460133001948/0,2649963055014442/0,489957681198361.
+Beggeview matcher de målteaksene;23grenseutfall fortsattUNKNOWN. Samme normalisering/
+prior forsenereCONTROL, ingenstatistikk fra senereissues. 0modell/NN/backward/optimizer/
+checkpoint/SCORE2022/TEST. Alleinput/source/policybookendsPASS, CUDA aldriinitialisert.
+Frystkilde131c879f8/230owners. SOURCE5263837B/FINAL4362778B fysiskverifisert påseparatMac.
+Originalclaim/terminal/admittedsnapshot/logger/egneoutputs beholdes. 001ble lukket
+førCLAIM: en korrektfilref hadde to ekstra semantikkfelt;002deklarerer kunpath/SHA,
+originalparentmetadata beholdes. Ingenpayload/statfit på001, ingenconsumedrelaunch.
+Uavhengig review:27kontroller/17hashverifiserteJSONPASS, ingen konkreteavvik;
+ingenNPZ/PT/arkiv åpnet hosreviewer. Dette er databinding, ikke læring/edge.
+
+Neste er fersk full INITIAL på denne eksakte tidligerepopulasjonen.
+H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json er adoptert KUN for kildeforberedelse.
+34926issues/29774known/5152UNKNOWN, B96/364forwards/hale78,0updates. Den aktive
+29774aksen har311batcher/hale14. Gjenbruk publisertnormalisering/prior/task/targets;
+ingenrefit ellerCONTROLsplit/prognoser/SCORE2022/TEST. Bevarfulle8familier/5TF/fireD1felt.
+Konkret blokkering: gammel worker-/qualificationguard krever full70579 INITIAL og
+likhet medfullårsfactorykontrakten. Nyeksplisittprofil h4_temporal_initial binderegen
+manifest/cohort ogobserverer sammeferskefactory/body/RNG/modes rundt headinstallasjon.
+Gamlefullårsdata-/factory-/checkpointverdier skalikke ommerkes til prefixbaseline.
+Arbeid bare i eksisterendeworker/qualificationguard og deres eksisterendetestfiler:
+h4_factored_qualification eierworker/tests;h4_factored_model eierguard/tests;
+root eierpolicy/admisjon/launch/samletkontroll. Ingenmodell/forward/loss/optimizer/
+datahelper/CLI/rammeverkendring. Gamleruter/defaultgrenser bevares; ingen temporal
+warm/cold/scientific fallthrough tilgammel geometri. INITIAL-loop/F32prior/outside/
+state/RNG/strictownCP gjenbrukes. Kilde kvalifisert:115fokusertecasePASS(32nyeworker+33nyevakt+50regresjoner),
+canonicalmetadata0payload/NN/modell/statfitPASS,230sourceowners verifisert.
+Se H4_TEMPORAL_INITIAL_SOURCE_QUALIFICATION_001.json. Worker199+/8-,guard32linjers
+optin+3eksaktebroreverseringslinjer;269andreGuarddefs/profiler uendret. Uavhengig
+reviewPASS etterrettelseavnyforstrengfullbufferSHA-likhet; bareaggregatbuffersSHA
+utelates, øvrigoutside oginstallation_state med3tilsiktedebufferunntak beholdes.
+Gamleprepare/forward/loss/steps/trajectory/mechanics/scientificnumerikk/modell/data
+uendret;datatester40ogøvrigbeståttmekanikkgjenbrukt. Ingenmodelljobb, nyINITIALplan
+ellerfit innrømmet. Fersk INITIAL ogsenere nødvendigmekanikk kreves førfit.
 Frys kandidat/budsjett/sluttpunkt førCONTROLprognoser; intet checkpoint-/terskelvalg.
-Én deling kanmåle overføring, ikke bevise memorering som entydigårsak.
+Én deling måler overføring, ikke memorering som entydigårsak.
 Brukerpresisering: rett på problemet, minst mulig kode og kontrollstøy/tokenbruk.
 
 ## Siste modellresultat og bevis som beholdes

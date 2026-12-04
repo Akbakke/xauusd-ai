@@ -1072,3 +1072,144 @@ def test_issue_mix_guard_rejects_unbound_or_changed_layout(change):
     else: schedule['known_rows'] = float(schedule['known_rows'])
     with pytest.raises(RuntimeError, match='FULL_DIRECTION_ISSUE_MIX_'):
         capped_execution._full_direction_cuda_scientific_issue_mix_scope(plan)
+
+
+def _temporal_initial_guard_fixture(monkeypatch, role='initial', preflight=False, temporal=True):
+    import sys
+    from types import ModuleType
+    import gx1.audit as audit
+    g = capped_execution; repo = Path(__file__).resolve().parents[1]; sha = 'a'*64
+    name = 'NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261204_999'
+    path = g._FULL_DIRECTION_CUDA_PROBE_ROOT/(name+'_PLAN.json')
+    forwards,rows,updates = {'initial':(736,70579,0),'warm':(2,119,2),'cold':(1,23,1)}[role]
+    limits = {'model_constructions':1,'NN_forwards':forwards,'provider_packet_gathers':forwards,
+        'forward_rows':rows,'optimizer_constructions':int(role!='initial'),'optimizer_updates':updates,
+        'backward_calls':updates,'normalization_fits':0,'target_statistics_fits':0,
+        'raw_feature_materializations':0,'SCORE_rows':0,'TEST_rows':0}
+    if role != 'initial':
+        limits.update(loss_only_autograd_grad_calls=int(role=='warm'),loss_only_probe_rows=3*int(role=='warm'))
+    plan = {'kind':'cuda_qualification','role':role,'name':name,'stage':name.lower(),
+        'output_root':str(g._FULL_DIRECTION_CUDA_PROBE_ROOT/name),
+        'execution':g.full_direction_cuda_qualification_execution(role),'max_invocations':1,
+        'training_authorized':role!='initial','M1_used':False,'GC_used':False,'TEST_read_allowed':False,
+        'Entry_Exit_broker_orders_spending_promotion_authority':False,
+        'model_function':'native_h4_factored_preference','inputs':{},'metadata':{},'limits':limits}
+    if temporal:
+        root = str(g._FULL_DIRECTION_CUDA_PROBE_ROOT)
+        plan['qualification_profile'] = 'h4_temporal_initial'
+        plan['inputs'] = {
+            'temporal_initial_design':{'path':root+'/H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json','sha256':'3d43d245cdabd6e46efda5273562cad4b12763f660ae4927ffdd90312b4e4354'},
+            'fold_manifest':{'path':root+'/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json','sha256':'3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9'},
+            'temporal_cohort_binding':{'path':root+'/DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001/COHORT_BINDING.json','sha256':'a72a08ba96f61cc3bdaa19b3b79b46270b9a8272f452f08c0c85313161b7a9ed'},
+            'temporal_data_binding_design':{'path':root+'/H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json','sha256':'875e99e2d0d32b8d607e81b0dada79a0dafb77cced60ca4f6e8a8354c1050580'}}
+        plan['metadata'] = {'FIT_rows':34926,'known_rows':29774,'unknown_rows':5152,
+            'class_counts':[7296,7890,14588],'fit_cutoff_ns':1625097600000000000,'forward_batch_rows':[1,96],
+            'temporal_initial_geometry':{'batch_rows':96,'batches':364,'forward_rows':34926,
+                'tail_rows':78,'optimizer_updates':0}}
+        limits.update(NN_forwards=364,provider_packet_gathers=364,forward_rows=34926,
+            feature_cache_payload_loads=1,parent_target_archive_loads=1,parent_truth_fields_decoded=14,
+            cached_H4_archive_loads=1,cached_H4_arrays_decoded=5)
+    bound = {'plan':{'path':str(path),'sha256':sha},'plan_value':plan,
+        'preflight':preflight,'output_root':plan['output_root']}
+    events = []; module = 'gx1.audit.native_m5_full_direction_study_v1'; owner = ModuleType(module)
+    def inspect(*args, **kwargs):
+        events.append('metadata'); return bound
+    def resources(*args):
+        events.append('resources'); return {'unchanged_resource_owner':True}
+    def power(value):
+        assert value is bound
+        events.append('power'); return {'unchanged_power_owner':True}
+    owner.inspect_qualification = inspect
+    monkeypatch.setitem(sys.modules,module,owner)
+    monkeypatch.setattr(audit,module.rsplit('.',1)[1],owner,raising=False)
+    monkeypatch.chdir(repo); monkeypatch.setattr(sys,'executable',str(repo/'.venv/bin/python'))
+    monkeypatch.setattr(sys,'argv',[str(repo/'gx1/audit/native_m5_full_direction_study_v1.py'),
+        '--plan-json',str(path),'--plan-sha256',sha]+(['--preflight'] if preflight else []))
+    monkeypatch.setattr(g,'_full_direction_cuda_qualification_environment',resources)
+    monkeypatch.setattr(g,'_native_ta_accuracy_bias_evaluation_power_proof',power)
+    return plan,bound,events,sha
+
+
+@pytest.mark.parametrize('preflight',[False,True])
+def test_temporal_initial_exact_opt_in_has_no_training_authority(monkeypatch, preflight):
+    plan,bound,events,sha = _temporal_initial_guard_fixture(monkeypatch,preflight=preflight)
+    result = capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role='initial')
+    assert result['bound_metadata'] is bound and events == ['metadata','resources','power']
+    assert (result['forward_limit'],result['forward_row_limit'],result['optimizer_update_limit']) == (364,34926,0)
+    assert all(result[k] is False for k in ('training_authority_granted','optimizer_authority_granted',
+        'scientific_fit_authority_granted','main_fit_authority_granted'))
+    assert result['evaluation_authority_granted'] is (not preflight)
+    assert plan['execution'] == capped_execution.full_direction_cuda_probe_execution()
+
+
+@pytest.mark.parametrize('role',['initial','warm','cold'])
+def test_temporal_absent_opt_in_preserves_old_factored_geometry(monkeypatch, role):
+    _,_,_,sha = _temporal_initial_guard_fixture(monkeypatch,role=role,temporal=False)
+    result = capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role=role)
+    assert (result['forward_limit'],result['forward_row_limit'],result['optimizer_update_limit']) == {
+        'initial':(736,70579,0),'warm':(2,119,2),'cold':(1,23,1)}[role]
+
+
+@pytest.mark.parametrize('role',['warm','cold'])
+def test_temporal_initial_rejects_mechanics_roles_before_resources(monkeypatch, role):
+    _,_,events,sha = _temporal_initial_guard_fixture(monkeypatch,role=role)
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_INITIAL_SCOPE'):
+        capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role=role)
+    assert events == ['metadata']
+
+
+@pytest.mark.parametrize('change',['missing_profile','wrong_profile','missing_design','wrong_design',
+    'wrong_manifest','wrong_cohort','wrong_data_design','old_model','geometry_rows','tail','batch',
+    'float_geometry','known_rows','class_counts','unknown_rows','forward_rows','forwards','gathers',
+    'updates','training','feature_loads','parent_loads','parent_fields','cached_loads','cached_fields'])
+def test_temporal_initial_rejects_binding_geometry_or_budget_drift(monkeypatch, change):
+    plan,_,events,sha = _temporal_initial_guard_fixture(monkeypatch)
+    metadata = plan['metadata']; geometry = metadata['temporal_initial_geometry']; limits = plan['limits']
+    if change == 'missing_profile': plan.pop('qualification_profile')
+    elif change == 'wrong_profile': plan['qualification_profile'] = 'generic_temporal'
+    elif change == 'missing_design': plan['inputs'].pop('temporal_initial_design')
+    elif change in ('wrong_design','wrong_manifest','wrong_cohort','wrong_data_design'):
+        key = {'wrong_design':'temporal_initial_design','wrong_manifest':'fold_manifest',
+            'wrong_cohort':'temporal_cohort_binding','wrong_data_design':'temporal_data_binding_design'}[change]
+        plan['inputs'][key]['sha256'] = '0'*64
+    elif change == 'old_model': plan['model_function'] = 'native_h4_conservative_preference'
+    elif change == 'geometry_rows': geometry['forward_rows'] = 70579
+    elif change == 'tail': geometry['tail_rows'] = 79
+    elif change == 'batch': geometry['batch_rows'] = 256
+    elif change == 'float_geometry': geometry['batches'] = 364.0
+    elif change == 'known_rows': metadata['known_rows'] += 1
+    elif change == 'class_counts': metadata['class_counts'] = [15176,15959,29080]
+    elif change == 'unknown_rows': metadata['unknown_rows'] = 0
+    elif change == 'forward_rows': limits['forward_rows'] = 70579
+    elif change == 'forwards': limits['NN_forwards'] += 1
+    elif change == 'gathers': limits['provider_packet_gathers'] -= 1
+    elif change == 'updates': limits['optimizer_updates'] = 1
+    elif change == 'training': plan['training_authorized'] = True
+    else:
+        key = {'feature_loads':'feature_cache_payload_loads','parent_loads':'parent_target_archive_loads',
+            'parent_fields':'parent_truth_fields_decoded','cached_loads':'cached_H4_archive_loads',
+            'cached_fields':'cached_H4_arrays_decoded'}[change]
+        limits[key] += 1
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_'):
+        capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role='initial')
+    assert events == ['metadata']
+
+
+def test_temporal_initial_source_bridge_rejects_changed_opt_in_block(monkeypatch):
+    import hashlib
+    import subprocess
+    g = capped_execution; repo = Path(__file__).resolve().parents[1]
+    names = ('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh',
+        'scripts/gx1_guarded_trainer_exec.sh')
+    before = {n:hashlib.sha256(subprocess.check_output(
+        ['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=repo)).hexdigest() for n in names}
+    original = Path.read_text
+    def changed(path, *args, **kwargs):
+        value = original(path,*args,**kwargs)
+        if path == repo/names[0]:
+            return value.replace('        forwards,rows,updates = 364,34926,0',
+                '        forwards,rows,updates = 365,34926,0',1)
+        return value
+    monkeypatch.setattr(Path,'read_text',changed)
+    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_INITIAL_BRIDGE_INSERTION'):
+        g.full_direction_cuda_scientific_source_bridge(before)

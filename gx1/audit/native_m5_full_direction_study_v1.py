@@ -1437,6 +1437,7 @@ def inspect_scientific(path, sha256, *, admitted):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'SCI_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; p = base.read(binding); root = Path(p['output_root'])
+    _h4_temporal_initial_profile(p)
     if p.get('model_function') in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION):
         return inspect_relative_scientific(path, sha256, admitted=admitted, model_function=p['model_function'])
     if p.get('model_function') == RELATIVE_MODEL_FUNCTION:
@@ -2027,7 +2028,7 @@ def _closed_relative_qualification_parent(refs, role, model_function=RELATIVE_MO
             'unchanged_model_sha256': p['source_owners'][MODEL_PATH], 'preserved_numerical_functions': list(preserved)}}
 
 
-def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None, model_function=RELATIVE_MODEL_FUNCTION):
+def build_relative_qualification_plan(*, name, role, source_owners, runtime, parent=None, model_function=RELATIVE_MODEL_FUNCTION, temporal_design=None):
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(role in ('initial', 'warm', 'cold') and type(name) is str
          and re.fullmatch('NATIVE_FULL_DIRECTION_CUDA_' + role.upper() + r'_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
@@ -2036,11 +2037,15 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
     need(model_function in (RELATIVE_MODEL_FUNCTION, H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION), 'QUALIFICATION_MODEL_FUNCTION')
     factored = model_function == H4_FACTORED_MODEL_FUNCTION
     h4 = model_function in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION)
+    temporal = temporal_design is not None
+    need(not temporal or (factored and role == 'initial' and parent is None), 'H4_TEMPORAL_INITIAL_ONLY')
     core.future_cuda_require_runtime(runtime)
     need(runtime['source_commit'] == base.git('rev-parse', 'HEAD'), 'RELATIVE_INITIAL_RUNTIME_SOURCE')
     with metadata_only():
-        args = h4_factored_qualification_inputs() if factored else h4_qualification_inputs() if h4 else relative_qualification_inputs()
-        facts = (h4_factored_qualification_metadata(args['inputs'], args['parents'], args['architecture']) if factored
+        args = (_h4_temporal_initial_inputs(temporal_design) if temporal else
+                h4_factored_qualification_inputs() if factored else h4_qualification_inputs() if h4 else relative_qualification_inputs())
+        facts = (_h4_temporal_initial_metadata(args['inputs'], args['parents'], args['architecture']) if temporal else
+                 h4_factored_qualification_metadata(args['inputs'], args['parents'], args['architecture']) if factored
                  else h4_qualification_metadata(args['inputs'], args['parents'], args['architecture']) if h4
                  else relative_qualification_metadata(args['inputs'], args['parents'], args['architecture']))
         inputs = dict(args['inputs']); factory = None; parent_map = {}; compatibility = None
@@ -2072,7 +2077,8 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
     n, batch = facts['FIT_rows'], facts['forward_batch_rows'][1]; batches = (n + batch - 1) // batch
     active = facts['known_rows']; active_batches = (active + batch - 1) // batch; tail = active - batch * (active_batches - 1)
     need((n, active, facts['unknown_rows'], batch, batches, n - batch * (batches - 1), active_batches, tail)
-         == ((70579, 60215, 10364, 96, 736, 19, 628, 23) if h4 else (70579, 67901, 2678, 96, 736, 19, 708, 29)), 'RELATIVE_INITIAL_GEOMETRY')
+         == ((34926, 29774, 5152, 96, 364, 78, 311, 14) if temporal else
+             (70579, 60215, 10364, 96, 736, 19, 628, 23) if h4 else (70579, 67901, 2678, 96, 736, 19, 708, 29)), 'RELATIVE_INITIAL_GEOMETRY')
     forwards, rows, updates = (batches, n, 0) if role == 'initial' else ((2, batch + tail, 2) if role == 'warm' else (1, tail, 1))
     cp_writes = 2 if role == 'warm' else 1
     limits = {'model_constructions': 1, 'NN_forwards': forwards, 'provider_packet_gathers': forwards, 'forward_rows': rows,
@@ -2082,6 +2088,9 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
         'model_restores': int(role != 'warm')}
     if role != 'initial':
         limits.update(loss_only_autograd_grad_calls=int(role == 'warm'), loss_only_probe_rows=(3 if factored else 2) if role == 'warm' else 0)
+    if temporal:
+        limits.update(feature_cache_payload_loads=1, parent_target_archive_loads=1, parent_truth_fields_decoded=14,
+                      cached_H4_archive_loads=1, cached_H4_arrays_decoded=5)
     plan = {'schema_version': SCHEMA + '_plan', 'kind': 'cuda_qualification', 'model_function': model_function,
         'role': role, 'name': name, 'stage': name.lower(),
         'output_root': str(Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001') / name),
@@ -2095,6 +2104,8 @@ def build_relative_qualification_plan(*, name, role, source_owners, runtime, par
         'Entry_Exit_broker_orders_spending_promotion_authority': False}
     if role != 'initial':
         plan.update(factory=factory, qualification_parent=parent_map, parent_source_compatibility=compatibility)
+    if temporal:
+        plan['qualification_profile'] = 'h4_temporal_initial'
     return plan
 
 
@@ -2116,12 +2127,15 @@ def inspect_relative_qualification(path, sha256, *, admitted, model_function=REL
     need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}
          and all(base.sha(base.REPO / k) == v for k, v in p['source_owners'].items()), 'RELATIVE_INITIAL_FROZEN_SOURCE')
     pref = base.ref(base.POLICY); validate_qualification_gate(base.read(pref), p, binding, admitted=admitted)
+    temporal = _h4_temporal_initial_profile(p)
     guard = relative_qualification_payload_guard(p)
     parents = p.get('qualification_parent', {})
     need((p['role'] == 'initial' and not parents) or (set(parents) == {*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest'}
          and all(parents[k] == 'qualification_parent_' + k for k in parents)), 'RELATIVE_QUALIFICATION_PARENT_INPUT_ROLES')
     rebuilt = build_relative_qualification_plan(name=p['name'], role=p['role'], source_owners=p['source_owners'], runtime=p['metadata']['runtime'],
-        parent={k: p['inputs'][v] for k, v in parents.items()} if parents else None, **({'model_function': model_function} if model_function in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION) else {}))
+        parent={k: p['inputs'][v] for k, v in parents.items()} if parents else None,
+        **({'model_function': model_function} if model_function in (H4_MODEL_FUNCTION, H4_FACTORED_MODEL_FUNCTION) else {}),
+        **({'temporal_design': p['inputs']['temporal_initial_design']} if temporal else {}))
     need(p == rebuilt and not torch.cuda.is_initialized(), 'RELATIVE_INITIAL_CANONICAL_NO_CUDA')
     live = core.collect_future_cuda_runtime_metadata(); core.future_cuda_runtime_matches(p['metadata']['runtime'], live)
     return {'plan': binding, 'plan_value': p, 'policy': pref, 'output_root': str(root), 'live_runtime': live,
@@ -3607,9 +3621,10 @@ def h4_factored_qualification_metadata(inputs, parents, architecture):
         'original_factory_reference': inputs['factored_control_factory_reference']}
 
 
-def build_h4_factored_qualification_plan(*, name, role, source_owners, runtime, parent=None):
+def build_h4_factored_qualification_plan(*, name, role, source_owners, runtime, parent=None, temporal_design=None):
     return build_relative_qualification_plan(name=name, role=role, source_owners=source_owners,
-        runtime=runtime, parent=parent, model_function=H4_FACTORED_MODEL_FUNCTION)
+        runtime=runtime, parent=parent, model_function=H4_FACTORED_MODEL_FUNCTION,
+        **({'temporal_design': temporal_design} if temporal_design is not None else {}))
 
 
 def _h4_factored_installation_state(model):
@@ -3627,6 +3642,8 @@ def _h4_factored_installation_state(model):
 
 
 def _h4_factored_qualification_model(plan):
+    if _h4_temporal_initial_profile(plan):
+        return _h4_temporal_initial_model(plan)
     import torch
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     began = time.monotonic(); ctx, target, cert, prior, active = _h4_prepare(plan); procedure = base.read(plan['inputs']['procedure'])
@@ -3718,7 +3735,9 @@ def h4_factored_qualification_initial(plan, binding, root):
          and before == cuda_state(model) and outside == _qualification_outside(model), 'H4_INITIAL_COUNTS_SCORE_NONMUTATION')
     prediction = _publish_qualification_npz(root, 'INITIAL_H4_COMPONENT_LOGITS.npz', {'h4_preference_component_logits': logits, 'h4_preference_prediction_valid': valid,
         'issue_ns': target['issue_ns'], 'source_rows': target['source_rows']})
-    refs = {k: plan['inputs'][k] for k in (*H4_QUALIFICATION_DATA_REFS, 'factorization_design')}
+    refs = _h4_factored_initial_references(plan)
+    if _h4_temporal_initial_profile(plan):
+        counts.update(ctx['temporal_decode_counts'])
     axis = {'FIT_rows': n, 'known_rows': len(active), 'unknown_rows': n-len(active), 'class_counts': cert['class_counts'],
         'FIT_issue_ns_sha256': base.digest(target['issue_ns']), 'FIT_source_rows_sha256': base.digest(target['source_rows']),
         'common_known_mask_sha256': base.digest(target['preference_mask'])}
@@ -4240,6 +4259,178 @@ def _h4_issue_mix_primary_comparison(plan, diagnostic):
         'populations': populations, 'all_fixed_passes_and_UTC_months_reported': True,
         'scope': 'Same factored function and full cohorts; only training batch layout differs. Original H4 and frozen research references remain additional controls.',
         'model_or_threshold_selected': False, 'economic_edge_proven': False}
+
+
+H4_TEMPORAL_INITIAL_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json',
+    'sha256': '3d43d245cdabd6e46efda5273562cad4b12763f660ae4927ffdd90312b4e4354'}
+H4_TEMPORAL_INITIAL_REFS = ('task_contract', 'h4_fit_certificate', 'h4_fit_class_prior',
+    'factorization_design', 'fold_manifest', 'temporal_cohort_binding',
+    'temporal_data_binding_design', 'temporal_initial_design')
+
+
+def _h4_temporal_initial_profile(plan):
+    markers = {'temporal_initial_design', 'temporal_cohort_binding', 'temporal_data_binding_design'}
+    profile = plan.get('qualification_profile'); inputs = plan.get('inputs', {})
+    if profile is None and not markers.intersection(inputs):
+        return False
+    need(profile == 'h4_temporal_initial' and markers <= set(inputs)
+         and inputs['temporal_initial_design'] == H4_TEMPORAL_INITIAL_DESIGN
+         and plan.get('kind') == 'cuda_qualification' and plan.get('role') == 'initial'
+         and plan.get('model_function') == H4_FACTORED_MODEL_FUNCTION, 'H4_TEMPORAL_INITIAL_ONLY')
+    return True
+
+
+def _h4_temporal_initial_design(binding):
+    need(binding == H4_TEMPORAL_INITIAL_DESIGN, 'H4_TEMPORAL_INITIAL_DESIGN_REFERENCE')
+    value = base.read(binding)
+    need(value['schema_version'] == 'gx1_H4_temporal_factored_initial_design_v1'
+         and value['status'] == 'ADOPTED_SOURCE_PREPARATION_ONLY_NO_MODEL_ADMISSION'
+         and value['model_function'] == H4_FACTORED_MODEL_FUNCTION
+         and value['factorization_design'] == H4_FACTORED_DESIGN
+         and (value['rows'], value['known_rows'], value['unknown_rows'], value['class_counts'],
+              value['fit_cutoff_ns'], value['reference_seed']) ==
+             (34926, 29774, 5152, [7296, 7890, 14588], 1625097600000000000, 20260911)
+         and value['initial_geometry'] == {'batch_rows': 96, 'batches': 364, 'forward_rows': 34926,
+             'tail_rows': 78, 'optimizer_updates': 0}
+         and value['known_axis_geometry'] == {'batches': 311, 'rows': 29774, 'tail_rows': 14}
+         and all(value[k] is False for k in ('initial_forward_authorized', 'training_authorized',
+             'statistics_refit_authorized', 'TEST_authorized', 'whole_goal_complete')),
+         'H4_TEMPORAL_INITIAL_DESIGN')
+    return value
+
+
+def _h4_temporal_initial_inputs(design_ref):
+    from gx1.models.native_m5_price_path_research_v1 import SOURCE_RECIPES
+    design = _h4_temporal_initial_design(design_ref); policy = json.loads(base.POLICY.read_text())
+    node = policy['current_work'][WORK_KEY]['next_FIT_temporal_generalization_diagnosis']
+    candidate = node['initial_candidate']; gate = policy[base.read(design['statistics_plan'])['stage']]
+    need(candidate['design'] == design_ref and node['statistics_plan'] == gate['plan'] == design['statistics_plan']
+         and node['statistics_result'] == gate['result'] == design['statistics_result']
+         and node['statistics_manifest'] == design['temporal_manifest'], 'H4_TEMPORAL_INITIAL_ADOPTED_DATA')
+    refs = {k: gate[k] for k in ('plan', 'claim', 'result', 'terminal')}
+    refs.update({'FINAL_' + k: gate['FINAL_backup'][k] for k in ('receipt', 'manifest')})
+    parents = {'temporal_data': {k: 'temporal_data_' + k for k in refs}}
+    inputs = {'temporal_data_' + k: v for k, v in refs.items()}
+    inputs.update({'temporal_data_SOURCE_' + k: gate['SOURCE_backup'][k] for k in ('receipt', 'manifest')})
+    manifest = base.read(design['temporal_manifest']); parent = base.read(manifest['base_fold_manifest'])
+    inputs.update(temporal_initial_design=design_ref, temporal_data_binding_design=design['data_binding_design'],
+        temporal_cohort_binding=design['cohort_binding'], fold_manifest=design['temporal_manifest'],
+        normalization=design['normalization'], input_binding=design['input_binding'],
+        task_contract=design['H4_task_contract'], h4_fit_certificate=design['H4_fit_certificate'],
+        h4_fit_class_prior=design['H4_fit_prior'], h4_fit_arrays=design['H4_fit_arrays'],
+        factorization_design=design['factorization_design'], source_snapshot=manifest['source_snapshot'],
+        state_fit_arrays=parent['fit']['arrays'], state_fit_certificate=parent['fit']['certificate'])
+    inputs['feature_archive'] = base.read(inputs['source_snapshot'])['archive']
+    inputs['procedure'] = {k: SOURCE_RECIPES['native'][k] for k in ('path', 'sha256')}
+    return {'inputs': inputs, 'parents': parents, 'architecture': design['architecture'], 'seed': design['reference_seed']}
+
+
+def _h4_temporal_initial_metadata(inputs, parents, architecture):
+    expected = _h4_temporal_initial_inputs(inputs['temporal_initial_design'])
+    need(inputs == expected['inputs'] and parents == expected['parents'] and architecture == expected['architecture'],
+         'H4_TEMPORAL_INITIAL_INPUT_ROLES')
+    design = _h4_temporal_initial_design(inputs['temporal_initial_design'])
+    docs = {k: base.read(v) for k, v in inputs.items() if Path(v['path']).suffix == '.json'}
+    # The newly adopted INITIAL design and unchanged factorization/recipe are
+    # current one-use inputs; all consumed data must come from the closed producer.
+    witnessed = {k: v for k, v in inputs.items() if k not in ('temporal_initial_design', 'factorization_design', 'procedure')}
+    parent_metadata_witness(witnessed, parents, docs, json.loads(base.POLICY.read_text()))
+    result, producer = docs['temporal_data_result'], docs['temporal_data_plan']
+    need(result['status'] == 'COMPLETE_H4_TEMPORAL_OWN_STATISTICS'
+         and result['manifest'] == inputs['fold_manifest'] and result['counts'] == producer['limits']
+         and all(result[k] is True for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends'))
+         and result['CUDA_initialized'] is False and result['payload_guard']['denied_attempts'] == 0
+         and all(type(v) is int and v == 0 for v in result['zero_counts'].values()), 'H4_TEMPORAL_INITIAL_CLOSED_STATISTICS')
+    checked = data.metadata(inputs['fold_manifest']); manifest = checked['manifest_value']; fit = manifest['fit']
+    task, cert, prior = docs['task_contract'], docs['h4_fit_certificate'], docs['h4_fit_class_prior']
+    need(manifest['schema_version'] == data.H4_TEMPORAL_SCHEMA and manifest['fold_id'] == 'F1'
+         and manifest['design'] == inputs['temporal_data_binding_design'] == design['data_binding_design']
+         and manifest['cohort_binding'] == inputs['temporal_cohort_binding'] == design['cohort_binding']
+         and manifest['normalization'] == inputs['normalization'] and manifest['input_binding_ref'] == inputs['input_binding']
+         and manifest['input_binding'] == docs['input_binding'] and manifest['source_snapshot'] == inputs['source_snapshot']
+         and manifest['task_contract'] == inputs['task_contract'] and manifest['H4_fit_class_prior'] == inputs['h4_fit_class_prior']
+         and fit['arrays'] == inputs['h4_fit_arrays'] and fit['certificate'] == inputs['h4_fit_certificate']
+         and checked['h4_task_contract'] == task and checked['H4_fit_class_prior'] == prior and checked['certificates']['fit'] == cert
+         and (task['rows'], cert['known_rows'], cert['unknown_rows'], cert['class_counts'], task['fit_cutoff_ns']) ==
+             (design['rows'], design['known_rows'], design['unknown_rows'], design['class_counts'], design['fit_cutoff_ns'])
+         and docs['procedure']['architecture'] == architecture
+         and docs['procedure']['recipe']['seed'] == design['reference_seed']
+         and docs['procedure']['recipe']['train_batch_rows'] == design['initial_geometry']['batch_rows'],
+         'H4_TEMPORAL_INITIAL_OWN_COHORT_STATISTICS')
+    spec = model_owner().h4_factored_preference_model_contract(input_normalization=checked['normalization'],
+        input_binding=docs['input_binding'], architecture=architecture, task_contract=task,
+        target_certificate=cert, fit_class_prior=prior, factorization_design_ref=inputs['factorization_design'])
+    return {'model_contract': spec, 'normalization_contract_sha256': checked['normalization']['contract_sha256'],
+        'input_binding_contract_sha256': docs['input_binding']['contract_sha256'],
+        'FIT_rows': task['rows'], 'known_rows': cert['known_rows'], 'unknown_rows': cert['unknown_rows'],
+        'class_counts': cert['class_counts'], 'FIT_issue_ns_sha256': task['issue_ns_sha256'],
+        'FIT_source_rows_sha256': task['source_rows_sha256'], 'common_known_mask_sha256': cert['common_known_mask_sha256'],
+        'fit_cutoff_ns': task['fit_cutoff_ns'], 'reference_seed': design['reference_seed'],
+        'forward_batch_rows': [1, design['initial_geometry']['batch_rows']],
+        'temporal_initial_geometry': design['initial_geometry'], 'factorization_design': inputs['factorization_design']}
+
+
+def _h4_temporal_initial_prepare(plan):
+    need(_h4_temporal_initial_profile(plan), 'H4_TEMPORAL_INITIAL_PROFILE_REQUIRED')
+    ctx = data.load_context(plan['inputs']['fold_manifest'], population='fit')
+    target, cert, prior = ctx['h4_targets'], ctx['h4_target_certificate'], ctx['H4_fit_class_prior']
+    task = ctx['h4_task_contract']; mask = target['preference_mask']; active = np.flatnonzero(mask).astype(np.int64)
+    need(ctx['population_role'] == 'FIT' and cert == base.read(plan['inputs']['h4_fit_certificate'])
+         and prior == base.read(plan['inputs']['h4_fit_class_prior']) and task == base.read(plan['inputs']['task_contract'])
+         and np.array_equal(target['issue_ns'], ctx['truth']['issue_ns'])
+         and np.array_equal(target['source_rows'], ctx['source_rows'])
+         and (ctx['rows'], len(active), ctx['rows'] - len(active)) == (34926, 29774, 5152)
+         and all(base.digest(value) == cert[key] for key, value in (
+             ('common_known_mask_sha256', mask), ('active_FIT_rows_sha256', active),
+             ('active_FIT_issue_ns_sha256', target['issue_ns'][active]),
+             ('active_FIT_source_rows_sha256', target['source_rows'][active]))), 'H4_TEMPORAL_INITIAL_ACTUAL_CONTEXT')
+    ctx['temporal_decode_counts'] = {'feature_cache_payload_loads': ctx['feature_archive_decodes'],
+        'parent_target_archive_loads': ctx['target_archive_decodes'], 'parent_truth_fields_decoded': 14,
+        'cached_H4_archive_loads': ctx['cached_H4_target_archive_decodes'], 'cached_H4_arrays_decoded': len(target)}
+    need(ctx['temporal_decode_counts'] == {'feature_cache_payload_loads': 1, 'parent_target_archive_loads': 1,
+        'parent_truth_fields_decoded': 14, 'cached_H4_archive_loads': 1, 'cached_H4_arrays_decoded': 5},
+        'H4_TEMPORAL_INITIAL_ACTUAL_DECODES')
+    return ctx, target, cert, prior, active
+
+
+def _h4_temporal_initial_model(plan):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    began = time.monotonic(); ctx, target, cert, prior, active = _h4_temporal_initial_prepare(plan)
+    procedure = base.read(plan['inputs']['procedure']); task = ctx['h4_task_contract']; witnesses = []; observed_ids = []
+    runtime = core.future_cuda_seed_and_runtime({'recipe': procedure['recipe'], 'metadata': {'runtime': plan['metadata']['runtime']}})
+    owner = model_owner()
+    parent_spec = owner.h4_preference_model_contract(input_normalization=ctx['normalization'],
+        input_binding=ctx['input_binding'], architecture=plan['architecture'], task_contract=task,
+        target_certificate=cert, fit_class_prior=prior)
+    def observer(parent):
+        actual, outside = cuda_state(parent), _qualification_outside(parent)
+        state = _h4_factored_installation_state(parent)
+        need(parent.research_objective == parent_spec and all(state['modes'].values()) and state['grad_none'],
+             'H4_TEMPORAL_INITIAL_FRESH_PARENT')
+        observed_ids.append(id(parent))
+        witnesses.append({'parent_factory_state': actual, 'parent_outside': outside, 'installation_state': state})
+    model = owner.build_h4_factored_preference_model(input_normalization=ctx['normalization'], input_binding=ctx['input_binding'],
+        architecture=plan['architecture'], task_contract=task, target_certificate=cert, fit_class_prior=prior,
+        factorization_design_ref=plan['inputs']['factorization_design'], device=torch.device('cuda:0'), parent_factory_observer=observer)
+    need(len(witnesses) == 1 and observed_ids == [id(model)]
+         and _h4_factored_installation_state(model) == witnesses[0]['installation_state']
+         and {k: v for k, v in _qualification_outside(model).items() if k != 'buffers_sha256'}
+             == {k: v for k, v in witnesses[0]['parent_outside'].items() if k != 'buffers_sha256'},
+         'H4_TEMPORAL_INITIAL_INSTALL_BODY_RNG_MODES_BUFFERS')
+    need(model.research_objective == plan['metadata']['model_contract']
+         and all(p.device.type == 'cuda' and p.dtype == torch.float32 for p in model.parameters()), 'H4_TEMPORAL_INITIAL_ACTUAL_MODEL')
+    model._h4_factored_factory_witness = {'temporal_manifest': plan['inputs']['fold_manifest'],
+        'cohort_binding': plan['inputs']['temporal_cohort_binding'], **witnesses[0],
+        'installation_unchanged': True, 'old_weights_optimizer_RNG_loaded': False, 'fresh_model_objects': 1}
+    return model, ctx, target, cert, prior, active, runtime, time.monotonic() - began
+
+
+def _h4_factored_initial_references(plan):
+    temporal = _h4_temporal_initial_profile(plan)
+    keys = H4_TEMPORAL_INITIAL_REFS if temporal else (*H4_QUALIFICATION_DATA_REFS, 'factorization_design')
+    return {k: plan['inputs'][k] for k in keys}
 
 if __name__ == '__main__':
     _dispatch_scientific_main()

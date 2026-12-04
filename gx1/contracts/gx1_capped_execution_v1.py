@@ -8162,6 +8162,38 @@ def require_full_direction_cuda_qualification_execution(*,plan_sha256,role):
     required = {'model_constructions':1,'NN_forwards':forwards,'provider_packet_gathers':forwards,'forward_rows':rows,
         'optimizer_constructions':int(technical),'optimizer_updates':updates,'backward_calls':updates,
         'normalization_fits':0,'raw_feature_materializations':0,'SCORE_rows':0,'TEST_rows':0}
+    # BEGIN GX1 H4 TEMPORAL INITIAL OPT-IN 20261204
+    inputs = p.get('inputs', {}); metadata = p.get('metadata', {})
+    temporal_keys = ('temporal_initial_design','temporal_cohort_binding','temporal_data_binding_design')
+    temporal = ('qualification_profile' in p
+        or type(inputs) is dict and any(k in inputs for k in temporal_keys)
+        or type(metadata) is dict and 'temporal_initial_geometry' in metadata)
+    if temporal:
+        need(role == 'initial' and factored and p.get('qualification_profile') == 'h4_temporal_initial'
+            and type(inputs) is dict and type(metadata) is dict, 'FULL_DIRECTION_TEMPORAL_INITIAL_SCOPE')
+        root = str(_FULL_DIRECTION_CUDA_PROBE_ROOT)
+        refs = {
+            'temporal_initial_design':{'path':root+'/H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json','sha256':'3d43d245cdabd6e46efda5273562cad4b12763f660ae4927ffdd90312b4e4354'},
+            'fold_manifest':{'path':root+'/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json','sha256':'3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9'},
+            'temporal_cohort_binding':{'path':root+'/DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001/COHORT_BINDING.json','sha256':'a72a08ba96f61cc3bdaa19b3b79b46270b9a8272f452f08c0c85313161b7a9ed'},
+            'temporal_data_binding_design':{'path':root+'/H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json','sha256':'875e99e2d0d32b8d607e81b0dada79a0dafb77cced60ca4f6e8a8354c1050580'}}
+        need(all(inputs.get(k) == v for k,v in refs.items()), 'FULL_DIRECTION_TEMPORAL_INITIAL_BINDINGS')
+        expected = {'batch_rows':96,'batches':364,'forward_rows':34926,'tail_rows':78,'optimizer_updates':0}
+        geometry_value = metadata.get('temporal_initial_geometry')
+        need(type(geometry_value) is dict and set(geometry_value) == set(expected)
+            and all(type(geometry_value[k]) is int and geometry_value[k] == v for k,v in expected.items()),
+            'FULL_DIRECTION_TEMPORAL_INITIAL_GEOMETRY')
+        header = {'FIT_rows':34926,'known_rows':29774,'unknown_rows':5152,'fit_cutoff_ns':1625097600000000000}
+        need(all(type(metadata.get(k)) is int and metadata[k] == v for k,v in header.items())
+            and type(metadata.get('class_counts')) is list and len(metadata['class_counts']) == 3
+            and all(type(a) is int and a == b for a,b in zip(metadata['class_counts'],[7296,7890,14588]))
+            and metadata.get('forward_batch_rows') == [1,96]
+            and all(type(v) is int for v in metadata['forward_batch_rows']), 'FULL_DIRECTION_TEMPORAL_INITIAL_HEADER')
+        forwards,rows,updates = 364,34926,0
+        required.update(NN_forwards=forwards,provider_packet_gathers=forwards,forward_rows=rows,
+            feature_cache_payload_loads=1,parent_target_archive_loads=1,parent_truth_fields_decoded=14,
+            cached_H4_archive_loads=1,cached_H4_arrays_decoded=5)
+    # END GX1 H4 TEMPORAL INITIAL OPT-IN 20261204
     if relative or h4:
         required['target_statistics_fits'] = 0
         if technical:
@@ -8210,6 +8242,9 @@ def full_direction_cuda_scientific_source_bridge(expected_before):
     end = '# END GX1 FULL DIRECTION CUDA SCIENTIFIC GUARDS 20261203\n'
     need(restored[name].count(begin) == 1 and restored[name].endswith(end),'FULL_DIRECTION_SCIENTIFIC_BRIDGE_APPEND')
     restored[name] = restored[name][:restored[name].index(begin)]
+    temporal_initial = "    # BEGIN GX1 H4 TEMPORAL INITIAL OPT-IN 20261204\n    inputs = p.get('inputs', {}); metadata = p.get('metadata', {})\n    temporal_keys = ('temporal_initial_design','temporal_cohort_binding','temporal_data_binding_design')\n    temporal = ('qualification_profile' in p\n        or type(inputs) is dict and any(k in inputs for k in temporal_keys)\n        or type(metadata) is dict and 'temporal_initial_geometry' in metadata)\n    if temporal:\n        need(role == 'initial' and factored and p.get('qualification_profile') == 'h4_temporal_initial'\n            and type(inputs) is dict and type(metadata) is dict, 'FULL_DIRECTION_TEMPORAL_INITIAL_SCOPE')\n        root = str(_FULL_DIRECTION_CUDA_PROBE_ROOT)\n        refs = {\n            'temporal_initial_design':{'path':root+'/H4_TEMPORAL_FACTORED_INITIAL_DESIGN_001.json','sha256':'3d43d245cdabd6e46efda5273562cad4b12763f660ae4927ffdd90312b4e4354'},\n            'fold_manifest':{'path':root+'/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json','sha256':'3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9'},\n            'temporal_cohort_binding':{'path':root+'/DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001/COHORT_BINDING.json','sha256':'a72a08ba96f61cc3bdaa19b3b79b46270b9a8272f452f08c0c85313161b7a9ed'},\n            'temporal_data_binding_design':{'path':root+'/H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json','sha256':'875e99e2d0d32b8d607e81b0dada79a0dafb77cced60ca4f6e8a8354c1050580'}}\n        need(all(inputs.get(k) == v for k,v in refs.items()), 'FULL_DIRECTION_TEMPORAL_INITIAL_BINDINGS')\n        expected = {'batch_rows':96,'batches':364,'forward_rows':34926,'tail_rows':78,'optimizer_updates':0}\n        geometry_value = metadata.get('temporal_initial_geometry')\n        need(type(geometry_value) is dict and set(geometry_value) == set(expected)\n            and all(type(geometry_value[k]) is int and geometry_value[k] == v for k,v in expected.items()),\n            'FULL_DIRECTION_TEMPORAL_INITIAL_GEOMETRY')\n        header = {'FIT_rows':34926,'known_rows':29774,'unknown_rows':5152,'fit_cutoff_ns':1625097600000000000}\n        need(all(type(metadata.get(k)) is int and metadata[k] == v for k,v in header.items())\n            and type(metadata.get('class_counts')) is list and len(metadata['class_counts']) == 3\n            and all(type(a) is int and a == b for a,b in zip(metadata['class_counts'],[7296,7890,14588]))\n            and metadata.get('forward_batch_rows') == [1,96]\n            and all(type(v) is int for v in metadata['forward_batch_rows']), 'FULL_DIRECTION_TEMPORAL_INITIAL_HEADER')\n        forwards,rows,updates = 364,34926,0\n        required.update(NN_forwards=forwards,provider_packet_gathers=forwards,forward_rows=rows,\n            feature_cache_payload_loads=1,parent_target_archive_loads=1,parent_truth_fields_decoded=14,\n            cached_H4_archive_loads=1,cached_H4_arrays_decoded=5)\n    # END GX1 H4 TEMPORAL INITIAL OPT-IN 20261204\n"
+    need(restored[name].count(temporal_initial) == 1,'FULL_DIRECTION_TEMPORAL_INITIAL_BRIDGE_INSERTION')
+    restored[name] = restored[name].replace(temporal_initial,'',1)
     # Reverse only the declared factored-profile enum/group/probe additions.
     factored_changes = (("need(function in (None,'native_relative_path_mean','native_h4_conservative_preference','native_h4_factored_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')", "need(function in (None,'native_relative_path_mean','native_h4_conservative_preference'),'FULL_DIRECTION_QUALIFICATION_MODEL_FUNCTION')"), ("    factored = function == 'native_h4_factored_preference'\n    h4 = function in ('native_h4_conservative_preference','native_h4_factored_preference')\n", "    h4 = function == 'native_h4_conservative_preference'\n"), ("loss_only_probe_rows=(3 if factored else 2)*int(role=='warm')", "loss_only_probe_rows=2*int(role=='warm')"))
     for fresh,prior in factored_changes:

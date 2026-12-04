@@ -3377,3 +3377,276 @@ def test_h4_issue_mix_primary_json_comparison_keeps_cohorts_both_passes_months_a
         assert value['conditional_UP_DOWN']['issue_mix_minus_control']['NLL'] == pytest.approx(-.05)
         assert value['per_UTC_month']['empty']['joint']['issue_mix_minus_control']['NLL'] is None
     assert report['all_fixed_passes_and_UTC_months_reported'] and not report['model_or_threshold_selected']
+
+def temporal_initial_metadata_fixture(monkeypatch, tmp_path):
+    from gx1.models.native_m5_price_path_research_v1 import SOURCE_RECIPES
+    refs = {k: ref('/temporal_' + k + '.json') for k in ('manifest', 'cohort', 'data_design',
+        'normalization', 'binding', 'task', 'cert', 'prior', 'snapshot', 'base_manifest',
+        'state_cert', 'stats_plan', 'stats_claim', 'stats_result', 'stats_terminal',
+        'SOURCE_receipt', 'SOURCE_manifest', 'FINAL_receipt', 'FINAL_manifest')}
+    refs.update(feature=ref('/features.npz'), state=ref('/parent_truth.npz'), h4=ref('/prefix_h4.npz'))
+    geometry = {'batch_rows': 96, 'batches': 364, 'forward_rows': 34926, 'tail_rows': 78, 'optimizer_updates': 0}
+    architecture = {'dropout': .05, 'multi_tf_num_layers': 2, 'multi_tf_scale': .5,
+        'specialist_num_layers': 1, 'specialist_fusion_scale': .25, 'cross_family_fusion_scale': .25}
+    design = {'schema_version': 'gx1_H4_temporal_factored_initial_design_v1',
+        'status': 'ADOPTED_SOURCE_PREPARATION_ONLY_NO_MODEL_ADMISSION', 'model_function': x.H4_FACTORED_MODEL_FUNCTION,
+        'factorization_design': x.H4_FACTORED_DESIGN, 'rows': 34926, 'known_rows': 29774, 'unknown_rows': 5152,
+        'class_counts': [7296, 7890, 14588], 'fit_cutoff_ns': 1625097600000000000, 'reference_seed': 20260911,
+        'architecture': architecture, 'initial_geometry': geometry,
+        'known_axis_geometry': {'batches': 311, 'rows': 29774, 'tail_rows': 14},
+        'statistics_plan': refs['stats_plan'], 'statistics_result': refs['stats_result'],
+        'temporal_manifest': refs['manifest'], 'cohort_binding': refs['cohort'], 'data_binding_design': refs['data_design'],
+        'normalization': refs['normalization'], 'input_binding': refs['binding'], 'H4_task_contract': refs['task'],
+        'H4_fit_certificate': refs['cert'], 'H4_fit_prior': refs['prior'], 'H4_fit_arrays': refs['h4'],
+        **{k: False for k in ('initial_forward_authorized', 'training_authorized', 'statistics_refit_authorized',
+            'TEST_authorized', 'whole_goal_complete')}}
+    task = {'rows': 34926, 'fit_cutoff_ns': design['fit_cutoff_ns'], 'issue_ns_sha256': 'i'*64, 'source_rows_sha256': 's'*64}
+    cert = {'known_rows': 29774, 'unknown_rows': 5152, 'class_counts': design['class_counts'], 'common_known_mask_sha256': 'm'*64}
+    prior = {'own_prefix': True}; norm = {'contract_sha256': 'n'*64}; binding = {'contract_sha256': 'b'*64}
+    manifest = {'schema_version': x.data.H4_TEMPORAL_SCHEMA, 'fold_id': 'F1', 'design': refs['data_design'],
+        'cohort_binding': refs['cohort'], 'normalization': refs['normalization'], 'input_binding_ref': refs['binding'],
+        'input_binding': binding, 'task_contract': refs['task'], 'H4_fit_class_prior': refs['prior'],
+        'source_snapshot': refs['snapshot'], 'base_fold_manifest': refs['base_manifest'],
+        'fit': {'arrays': refs['h4'], 'certificate': refs['cert']}}
+    parent_refs = {k: refs['stats_' + k] for k in ('plan', 'claim', 'result', 'terminal')}
+    parent_refs.update({k: refs[k] for k in ('FINAL_receipt', 'FINAL_manifest')})
+    gate = {'status': 'CLOSED_CONSUMED_COMPLETE', **{k: refs['stats_' + k] for k in ('plan', 'claim', 'result', 'terminal')},
+        'execution_authorized': False, 'training_authorized': False, 'relaunch_authorized': False, 'TEST_authorized': False,
+        'remaining_invocations': 0, 'max_invocations': 1, 'claimed_invocations': 1, 'completed_invocations': 1,
+        'FINAL_backup_verified': True, 'SOURCE_backup_verified': True,
+        'FINAL_backup': {k: refs['FINAL_' + k] for k in ('receipt', 'manifest')},
+        'SOURCE_backup': {k: refs['SOURCE_' + k] for k in ('receipt', 'manifest')}}
+    node = {'initial_candidate': {'design': x.H4_TEMPORAL_INITIAL_DESIGN},
+        'statistics_plan': refs['stats_plan'], 'statistics_result': refs['stats_result'], 'statistics_manifest': refs['manifest']}
+    policy = {'current_work': {x.WORK_KEY: {'next_FIT_temporal_generalization_diagnosis': node}}, 'stats': gate}
+    policy_path = tmp_path/'POLICY.json'; policy_path.write_text(json.dumps(policy)); monkeypatch.setattr(x.base, 'POLICY', policy_path)
+    docs = {x.H4_TEMPORAL_INITIAL_DESIGN['path']: design, refs['manifest']['path']: manifest,
+        refs['base_manifest']['path']: {'fit': {'arrays': refs['state'], 'certificate': refs['state_cert']}},
+        refs['snapshot']['path']: {'archive': refs['feature']}, refs['normalization']['path']: norm,
+        refs['binding']['path']: binding, refs['task']['path']: task, refs['cert']['path']: cert, refs['prior']['path']: prior,
+        refs['cohort']['path']: {}, refs['data_design']['path']: {}, refs['state_cert']['path']: {},
+        x.H4_FACTORED_DESIGN['path']: {}, SOURCE_RECIPES['native']['path']: {'architecture': architecture,
+            'recipe': {'seed': 20260911, 'train_batch_rows': 96}},
+        refs['stats_plan']['path']: {'stage': 'stats', 'limits': {'normalization_fits': 1, 'H4_prior_fits': 1}},
+        refs['stats_claim']['path']: {'plan': refs['stats_plan']},
+        refs['stats_terminal']['path']: {'status': 'COMPLETE', 'exit_code': 0, **{k: refs['stats_'+k] for k in ('plan', 'claim', 'result')}},
+        refs['stats_result']['path']: {'status': 'COMPLETE_H4_TEMPORAL_OWN_STATISTICS',
+            'plan': refs['stats_plan'], 'claim': refs['stats_claim'], 'manifest': refs['manifest'],
+            'counts': {'normalization_fits': 1, 'H4_prior_fits': 1}, 'source_unchanged': True, 'policy_unchanged': True,
+            'all_input_bookends': True, 'CUDA_initialized': False, 'payload_guard': {'denied_attempts': 0},
+            'zero_counts': {'NN_forwards': 0, 'optimizer_updates': 0}}}
+    monkeypatch.setattr(x.base, 'read', lambda value: copy.deepcopy(docs[value['path']]))
+    args = x._h4_temporal_initial_inputs(x.H4_TEMPORAL_INITIAL_DESIGN)
+    files = list(args['inputs'].values())
+    for label in ('SOURCE', 'FINAL'):
+        docs[refs[label+'_manifest']['path']] = {'plan': refs['stats_plan'], 'files': files}
+        docs[refs[label+'_receipt']['path']] = {'label': label, 'plan': refs['stats_plan'],
+            'manifest_sha256': refs[label+'_manifest']['sha256'], 'members_verified': len(files),
+            'separate_mac_disk': True, 'F_FULLFSYNC': True, 'independent_member_readback': True}
+    checked = {'manifest_value': manifest, 'normalization': norm, 'h4_task_contract': task,
+        'H4_fit_class_prior': prior, 'certificates': {'fit': cert}}
+    monkeypatch.setattr(x.data, 'metadata', lambda value: copy.deepcopy(checked) if value == refs['manifest'] else pytest.fail('other cohort'))
+    spec = {'contract_sha256': 'c'*64, 'own_prefix': True}
+    monkeypatch.setattr(x, 'model_owner', lambda: SimpleNamespace(h4_factored_preference_model_contract=lambda **kw: spec))
+    return SimpleNamespace(args=args, docs=docs, refs=refs, design=design, checked=checked, spec=spec, policy=policy)
+
+
+def test_h4_temporal_initial_metadata_binds_closed_own_statistics_without_payload(monkeypatch, tmp_path):
+    f = temporal_initial_metadata_fixture(monkeypatch, tmp_path)
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('metadata payload'))
+    with x.metadata_only():
+        facts = x._h4_temporal_initial_metadata(f.args['inputs'], f.args['parents'], f.args['architecture'])
+    assert (facts['FIT_rows'], facts['known_rows'], facts['unknown_rows']) == (34926, 29774, 5152)
+    assert facts['class_counts'] == [7296, 7890, 14588] and facts['temporal_initial_geometry'] == f.design['initial_geometry']
+    assert facts['model_contract'] == f.spec
+    assert not {'h4_full_axis_proof', 'factored_control_factory_reference'} & set(f.args['inputs'])
+
+
+@pytest.mark.parametrize('fault', ['design_ref', 'cutoff', 'manifest_ref', 'prior_ref', 'cohort_ref', 'source_geometry',
+    'closed_gate', 'physical_FINAL', 'producer_count', 'producer_NN'])
+def test_h4_temporal_initial_metadata_rejects_wrong_design_cohort_statistics_and_parent(monkeypatch, tmp_path, fault):
+    f = temporal_initial_metadata_fixture(monkeypatch, tmp_path); inputs = copy.deepcopy(f.args['inputs'])
+    if fault == 'design_ref': inputs['temporal_initial_design']['sha256'] = 'f'*64
+    if fault == 'cutoff': f.docs[x.H4_TEMPORAL_INITIAL_DESIGN['path']]['fit_cutoff_ns'] += 300_000_000_000
+    if fault == 'manifest_ref': inputs['fold_manifest'] = ref('/old_full_year_manifest.json')
+    if fault == 'prior_ref': inputs['h4_fit_class_prior'] = ref('/old_full_year_prior.json')
+    if fault == 'cohort_ref': inputs['temporal_cohort_binding'] = ref('/other_cohort.json')
+    if fault == 'source_geometry': f.docs[x.H4_TEMPORAL_INITIAL_DESIGN['path']]['initial_geometry']['batches'] = 736
+    if fault == 'closed_gate':
+        f.policy['stats']['status'] = 'ADMITTED_ONE_USE'; x.base.POLICY.write_text(json.dumps(f.policy))
+    if fault == 'physical_FINAL': f.docs[f.refs['FINAL_receipt']['path']]['independent_member_readback'] = False
+    if fault == 'producer_count': f.docs[f.refs['stats_result']['path']]['counts']['H4_prior_fits'] = 2
+    if fault == 'producer_NN': f.docs[f.refs['stats_result']['path']]['zero_counts']['NN_forwards'] = 1
+    with pytest.raises(ValueError):
+        x._h4_temporal_initial_metadata(inputs, f.args['parents'], f.args['architecture'])
+
+
+def test_h4_temporal_initial_builder_exact_opt_in_limits_and_reference_roles(monkeypatch, tmp_path):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    f = temporal_initial_metadata_fixture(monkeypatch, tmp_path)
+    monkeypatch.setattr(core, 'future_cuda_require_runtime', lambda _: None)
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'commit'); monkeypatch.setattr(x, 'payload_stat', lambda _: {'synthetic': True})
+    plan = x.build_h4_factored_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_009',
+        role='initial', source_owners={}, runtime={'source_commit': 'commit'}, temporal_design=x.H4_TEMPORAL_INITIAL_DESIGN)
+    assert plan['qualification_profile'] == 'h4_temporal_initial' and plan['model_function'] == x.H4_FACTORED_MODEL_FUNCTION
+    assert (plan['limits']['NN_forwards'], plan['limits']['forward_rows'], plan['limits']['optimizer_updates']) == (364, 34926, 0)
+    assert plan['qualification_batch_order'] == [] and plan['training_authorized'] is False
+    assert plan['payload_stat'].keys() == set(x.H4_QUALIFICATION_PAYLOADS)
+    assert {k: plan['limits'][k] for k in ('feature_cache_payload_loads', 'parent_target_archive_loads',
+        'parent_truth_fields_decoded', 'cached_H4_archive_loads', 'cached_H4_arrays_decoded')} == dict(
+            feature_cache_payload_loads=1, parent_target_archive_loads=1, parent_truth_fields_decoded=14,
+            cached_H4_archive_loads=1, cached_H4_arrays_decoded=5)
+    assert set(x._h4_factored_initial_references(plan)) == set(x.H4_TEMPORAL_INITIAL_REFS)
+
+
+@pytest.mark.parametrize('role,function', [('warm', x.H4_FACTORED_MODEL_FUNCTION), ('cold', x.H4_FACTORED_MODEL_FUNCTION),
+    ('initial', x.H4_MODEL_FUNCTION), ('initial', x.RELATIVE_MODEL_FUNCTION)])
+def test_h4_temporal_initial_builder_rejects_other_role_and_model_before_metadata(monkeypatch, role, function):
+    monkeypatch.setattr(x, '_h4_temporal_initial_inputs', lambda *a: pytest.fail('unsupported metadata work'))
+    with pytest.raises(ValueError, match='H4_TEMPORAL_INITIAL_ONLY'):
+        x.build_relative_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_'+role.upper()+'_20261204_009',
+            role=role, source_owners={}, runtime={}, parent=None if role == 'initial' else {},
+            model_function=function, temporal_design=x.H4_TEMPORAL_INITIAL_DESIGN)
+
+
+@pytest.mark.parametrize('fault', ['warm', 'cold', 'scientific', 'missing_profile', 'missing_design', 'wrong_profile'])
+def test_h4_temporal_initial_profile_cannot_fall_through_to_old_routes(fault):
+    plan = {'kind': 'cuda_qualification', 'role': 'initial', 'model_function': x.H4_FACTORED_MODEL_FUNCTION,
+        'qualification_profile': 'h4_temporal_initial', 'inputs': {'temporal_initial_design': x.H4_TEMPORAL_INITIAL_DESIGN,
+            'temporal_cohort_binding': ref('/cohort.json'), 'temporal_data_binding_design': ref('/data_design.json')}}
+    if fault in ('warm', 'cold'): plan['role'] = fault
+    if fault == 'scientific': plan['kind'] = 'cuda_scientific'
+    if fault == 'missing_profile': del plan['qualification_profile']
+    if fault == 'missing_design': del plan['inputs']['temporal_initial_design']
+    if fault == 'wrong_profile': plan['qualification_profile'] = 'other'
+    with pytest.raises(ValueError, match='H4_TEMPORAL_INITIAL_ONLY'): x._h4_temporal_initial_profile(plan)
+
+
+def test_h4_temporal_scientific_inspect_rejects_before_old_model_dispatch(monkeypatch):
+    plan = {'kind': 'cuda_scientific', 'role': 'initial', 'model_function': x.H4_FACTORED_MODEL_FUNCTION,
+        'qualification_profile': 'h4_temporal_initial', 'output_root': '/unused',
+        'inputs': {'temporal_initial_design': x.H4_TEMPORAL_INITIAL_DESIGN,
+            'temporal_cohort_binding': ref('/cohort.json'), 'temporal_data_binding_design': ref('/data_design.json')}}
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current'); monkeypatch.setattr(x.base, 'read', lambda _: plan)
+    monkeypatch.setattr(x, 'inspect_relative_scientific', lambda *a, **k: pytest.fail('old scientific dispatch'))
+    with pytest.raises(ValueError, match='H4_TEMPORAL_INITIAL_ONLY'):
+        x.inspect_scientific('/unused_plan.json', 'a'*64, admitted=False)
+
+
+def test_h4_temporal_initial_prepare_reuses_context_targets_once_and_keeps_UNKNOWN(monkeypatch):
+    n, known = 34926, 29774
+    issue = 1609715100000000000 + np.arange(n, dtype=np.int64)*300_000_000_000
+    rows = np.arange(n, dtype=np.int64)+100
+    labels = np.concatenate((np.repeat(np.arange(3, dtype=np.int64), [7296,7890,14588]), np.full(n-known,-1,np.int64)))
+    mask = labels >= 0; active = np.flatnonzero(mask).astype(np.int64)
+    target = {'issue_ns': issue, 'source_rows': rows, 'preference_class': labels, 'preference_mask': mask,
+        'preference_available_ns': np.where(mask, issue + 240*60_000_000_000, -1)}
+    cert = {k:x.base.digest(v) for k,v in (('common_known_mask_sha256',mask),('active_FIT_rows_sha256',active),
+        ('active_FIT_issue_ns_sha256',issue[active]),('active_FIT_source_rows_sha256',rows[active]))}
+    prior, task = {'own_prior': True}, {'own_task': True}
+    ctx = {'h4_targets': target, 'h4_target_certificate': cert, 'H4_fit_class_prior': prior, 'h4_task_contract': task,
+        'population_role': 'FIT', 'truth': {'issue_ns': issue}, 'source_rows': rows, 'rows': n,
+        'feature_archive_decodes': 1, 'target_archive_decodes': 1, 'cached_H4_target_archive_decodes': 1}
+    plan = {'kind':'cuda_qualification','role':'initial','model_function':x.H4_FACTORED_MODEL_FUNCTION,
+        'qualification_profile':'h4_temporal_initial','inputs':{k:ref('/'+k+'.json') for k in x.H4_TEMPORAL_INITIAL_REFS}}
+    plan['inputs']['temporal_initial_design'] = x.H4_TEMPORAL_INITIAL_DESIGN
+    loaded = []
+    monkeypatch.setattr(x.data,'load_context',lambda binding,**kw: loaded.append((binding,kw)) or ctx)
+    values = {'h4_fit_certificate':cert,'h4_fit_class_prior':prior,'task_contract':task}
+    monkeypatch.setattr(x.base,'read',lambda binding:values[Path(binding['path']).stem])
+    monkeypatch.setattr(x,'decode_npz',lambda *a,**kw:pytest.fail('duplicate cached H4 decode'))
+    own, actual, *_ = x._h4_temporal_initial_prepare(plan)
+    assert own is ctx and actual is target and len(loaded)==1 and loaded[0][1]=={'population':'fit'}
+    assert (~actual['preference_mask']).sum()==5152 and (actual['preference_class'][~mask]==-1).all()
+    assert (actual['preference_available_ns'][~mask]==-1).all() and own['temporal_decode_counts']['cached_H4_arrays_decoded']==5
+
+
+def test_h4_temporal_initial_shared_loop_persists_only_own_reference_package(monkeypatch, tmp_path):
+    plan, models, _, target, cert, prior = h4_factored_qualification_fixture(monkeypatch, tmp_path)
+    plan.update(kind='cuda_qualification',qualification_profile='h4_temporal_initial')
+    del plan['inputs']['h4_full_axis_proof']
+    for key in x.H4_TEMPORAL_INITIAL_REFS:
+        plan['inputs'].setdefault(key,ref('/'+key+'.json'))
+    plan['inputs']['temporal_initial_design'] = x.H4_TEMPORAL_INITIAL_DESIGN
+    decodes = dict(feature_cache_payload_loads=1,parent_target_archive_loads=1,parent_truth_fields_decoded=14,
+        cached_H4_archive_loads=1,cached_H4_arrays_decoded=5)
+    plan['limits'].update(decodes); fresh=x._h4_factored_qualification_model
+    def model(p):
+        result=list(fresh(p));result[1]['temporal_decode_counts']=decodes;return tuple(result)
+    monkeypatch.setattr(x,'_h4_factored_qualification_model',model)
+    monkeypatch.setattr(torch.optim.Optimizer,'__init__',lambda *a,**kw:pytest.fail('INITIAL optimizer'))
+    result=x.h4_factored_qualification_initial(plan,ref('/new_temporal_initial.json'),tmp_path)
+    score=x.base.read(result['initial_score']);factory=x.base.read(result['factory_reference'])
+    capsule=torch.load(result['initial_checkpoint']['path'],weights_only=True)
+    assert result['counts']==plan['limits'] and result['whole_state_before']==result['whole_state_after']
+    for value in (score,factory,capsule):
+        assert all(value[key]==plan['inputs'][key] for key in x.H4_TEMPORAL_INITIAL_REFS)
+        assert 'h4_full_axis_proof' not in value and 'factored_control_factory_reference' not in value
+    assert capsule['optimizer_state'] is None and capsule['optimizer_updates']==0
+    assert score['metrics']['model']==score['metrics']['encoded_INITIAL']
+
+
+@pytest.mark.parametrize('fault', [None,'different_object','parent_contract','body_state','unexpected_buffer','outside'])
+def test_h4_temporal_factory_observer_requires_same_fresh_object_and_exact_installation(monkeypatch,fault):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    parent_spec={'own_prefix_parent':True};spec={'own_prefix_factored':True};state={'modes':{'body':True},'grad_none':True,'body':'same','unchanged_buffers':'same'}
+    parent=SimpleNamespace(research_objective=parent_spec, snapshot=copy.deepcopy(state), outside={'frozen':'same','buffers_sha256':'parent_three_head_buffers'},
+        parameters=lambda:[SimpleNamespace(device=SimpleNamespace(type='cuda'),dtype=torch.float32)])
+    ctx={'normalization':{},'input_binding':{},'h4_task_contract':{}}
+    plan={'inputs':{'procedure':ref('/procedure.json'),'factorization_design':x.H4_FACTORED_DESIGN,
+        'fold_manifest':ref('/own_manifest.json'),'temporal_cohort_binding':ref('/own_cohort.json')},
+        'metadata':{'runtime':{},'model_contract':spec},'architecture':{}}
+    monkeypatch.setattr(x,'_h4_temporal_initial_prepare',lambda p:(ctx,{}, {}, {},np.array([0],np.int64)))
+    monkeypatch.setattr(x.base,'read',lambda _: {'recipe':{}})
+    monkeypatch.setattr(core,'future_cuda_seed_and_runtime',lambda _: {'synthetic':True})
+    monkeypatch.setattr(x,'cuda_state',lambda model:{'own_snapshot':True})
+    monkeypatch.setattr(x,'_qualification_outside',lambda model:copy.deepcopy(model.outside))
+    monkeypatch.setattr(x,'_h4_factored_installation_state',lambda model:copy.deepcopy(model.snapshot))
+    def build(**kwargs):
+        if fault=='parent_contract':parent.research_objective={'old_full_year':True}
+        kwargs['parent_factory_observer'](parent)
+        result=copy.copy(parent) if fault=='different_object' else parent
+        result.research_objective=spec
+        result.outside['buffers_sha256']='factored_two_head_buffers'
+        if fault=='body_state':result.snapshot['body']='changed'
+        if fault=='unexpected_buffer':result.snapshot['unchanged_buffers']='changed'
+        if fault=='outside':result.outside['frozen']='changed'
+        return result
+    monkeypatch.setattr(x,'model_owner',lambda:SimpleNamespace(
+        h4_preference_model_contract=lambda **kw:parent_spec,build_h4_factored_preference_model=build))
+    if fault:
+        with pytest.raises(ValueError,match='H4_TEMPORAL_INITIAL_'):x._h4_temporal_initial_model(plan)
+    else:
+        result=x._h4_temporal_initial_model(plan)
+        assert result[0] is parent and parent._h4_factored_factory_witness['fresh_model_objects']==1
+        assert parent._h4_factored_factory_witness['parent_outside']['buffers_sha256'] != parent.outside['buffers_sha256']
+        assert parent._h4_factored_factory_witness['old_weights_optimizer_RNG_loaded'] is False
+
+
+def test_h4_temporal_initial_inspect_rebuild_carries_exact_opt_in(monkeypatch, tmp_path):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    f = temporal_initial_metadata_fixture(monkeypatch, tmp_path)
+    owners = {k:'b'*64 for k in (x.SELF_PATH,x.SELF_TEST,x.MODEL_PATH,
+        'gx1/audit/native_future_state_training_v1.py','gx1/contracts/gx1_capped_execution_v1.py',
+        'scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')}
+    def git(*args):
+        return 'work/gx1-current' if args[0]=='branch' else '' if args[0]=='diff' else 'commit'
+    monkeypatch.setattr(x.base,'git',git);monkeypatch.setattr(x.base,'sha',lambda _:'b'*64)
+    monkeypatch.setattr(core,'future_cuda_require_runtime',lambda _:None)
+    monkeypatch.setattr(x,'payload_stat',lambda _:{'synthetic':True})
+    plan=x.build_h4_factored_qualification_plan(name='NATIVE_FULL_DIRECTION_CUDA_INITIAL_20261204_099',
+        role='initial',source_owners=owners,runtime={'source_commit':'commit'},temporal_design=x.H4_TEMPORAL_INITIAL_DESIGN)
+    binding=ref('/own_temporal_plan.json');f.docs[binding['path']]=plan;f.docs[str(x.base.POLICY)]=f.policy
+    monkeypatch.setattr(x,'validate_qualification_gate',lambda *a,**kw:None)
+    monkeypatch.setattr(x,'relative_qualification_payload_guard',lambda _: {'denied_attempts':0})
+    calls=[]
+    def rebuilt(**kwargs):
+        calls.append(kwargs);return copy.deepcopy(plan)
+    monkeypatch.setattr(x,'build_relative_qualification_plan',rebuilt)
+    monkeypatch.setattr(core,'collect_future_cuda_runtime_metadata',lambda:{'synthetic':True})
+    monkeypatch.setattr(core,'future_cuda_runtime_matches',lambda *a:None)
+    result=x.inspect_relative_qualification(binding['path'],binding['sha256'],admitted=False,
+        model_function=x.H4_FACTORED_MODEL_FUNCTION)
+    assert result['plan_value']==plan and result['preflight'] is True
+    assert calls[0]['temporal_design']==x.H4_TEMPORAL_INITIAL_DESIGN and calls[0]['parent'] is None
+    assert not torch.cuda.is_initialized()
