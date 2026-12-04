@@ -6,8 +6,8 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_SOURCE_QUALIFIED.
-Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
+Status: DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_REVIEW_COMPLETE_NO_LATER_EDGE.
+Alle seks globale treningsporter false; SCI002 COMPLETE/konsumert, ingen aktiv jobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
 ikke målmuligheter. Goal01a23a8f-9fcd-7702-a730-f73fb275203a består. Ingen gjettet
@@ -45,7 +45,7 @@ originalelogger/admittedsnapshot/kvitteringer bevart. UavhengigJSONreview14433ko
 46JSON/49SHArefs/104nivågrupper/416klasseceller/6656statistikkceller/1840tommeNULL:
 ingenkonkreteavvik. Ingen uavhengigNPZ/PT/FINALarkivgjenåpning avrevieweren.
 
-## Neste nødvendige arbeid — én batchlayout-sammenligning
+## Fullført diagnose av lagrede treningssteg
 
 H4_SAVED_FIT_STEPS_REVIEW_001.json / saved_FIT_steps_review:
 DIRECTION_H4_SAVED_FIT_STEPS_20261204_001 er CLOSED_CONSUMED_COMPLETE.
@@ -70,29 +70,57 @@ nullinitialisertH4readout ogspecialist_out/cross_tf_out forklarerforsinkelsen.
 MTFfamilieencoder192tensortyper/familieTFgates80 erlivefra logical1. Dette er kontakt,
 ikke prediktivnytte. Ingen faktiskloss-/lr-/paramruting-/familiefrakoblingsfeil påvist.
 
-next_H4_factored_issue_mix_candidate er SOURCE_QUALIFIED_NOT_PREPARED.
-H4_FACTORED_ISSUE_MIX_SOURCE_QUALIFICATION_001.json:104fokusertePASS,230owners,
-canonicalmetadata0arrays/checkpoints/NN/CUDAPASS,guard/workerboundedreviewPASS.
-Kun3gamleworkerdefs/6layouthelpers og1guardcall/17linjersheaderhelper endret;
-12numeriskeleaves/269andreGuarddefs/modell/loss/forward/prepare/restore er uendret.
-GamlefullINITIAL/factory/WARM96+23/COLD gjenbrukt,ikke mislabeledmixed96+96.
-Ny schedule/cursor/bijection/globalRNG/ledger/primærJSONproper er fokusertkontrollert.
-Ingennyplan eller fitadmisjon; rootbyggerferskSCI002etterkildecommit.
-Se H4_FACTORED_ISSUE_MIX_DESIGN_001.json. Bare treningsbatchlayout endres fra gjentatte
-kronologiskekjentblokker tilprivatePCG64 medsamme recipe/initseed20260911.
-To sekvensielleperpasspermutasjoner av60215activeposisjoner,partisjoner96/hale23,
-sortertinnenhverbatch ogvalidertmappingtilcanonicalactive;hverknownradén gang/pass.
-Gjenbrukalgoritmen i native_provider_hlc_learning_v1.issue_mix_schedule, ikke dens
-gamlehardkodede20727/216wrapper ellerkonsumerteplan. Bindtakes/hash/source/issueledger
-førfit;globalRNG/intraissuekausalvinduer beholdes. Ingenklassekvote/drop/targetendring.
-Sammefulle70579FIT/10364UNKNOWN/all8familier/5TF/4ownD1felt/fullhist/RAW9normalisering/
-mål/prior/modelONLINE/AdamW/clip/dropout/ferskfactory og1256updates/2pass.
-FullFITproper/conditionalNLL+Brier vedbeggepassgrenser motoriginalfactored/prior,
-AUC/classcounts/pathqualitysupplerer. BarefastsluttSCOREetter1256,allemåneder,ingenbestvalg.
-UendretINITIALidentitet/fersksamsvar ognødvendigschedule/cursor/coldbinding kvalifiseres
-førnyadmisjon;ingen nyplan publisert/fitinnrømmet. Bevarmål ogalleporter;minstekildeendring,
-intet nyttlæringsrammeverk/refaktorering. Rekkefølge er uprøvdhypotese,ikke påvistårsak.
-Brukerpresisering:rett på problemet, minst mulig kode/kontrollstøy og tokenbruk.
+## Siste forsøk — bedre FIT-læring, ingen senere edge
+
+next_H4_factored_issue_mix_candidate er REVIEW_COMPLETE_NEGATIVE_LATER_DIRECTIONAL_CANDIDATE.
+NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002 er CLOSED_CONSUMED_COMPLETE, exit0.
+Se H4_FACTORED_ISSUE_MIX_SCIENTIFIC_REVIEW_001.json / policyreview.
+Kun batchrekkefølge endret: private PCG64-permutasjoner av alle60215 kjente FIT-rader,
+én gang per pass, samme seed20260911/to pass/1256updates. Samme mål, modell, loss,
+optimizer, full70579-akse/10364UNKNOWN, genuine8familier/5TF/fireD1felt/historier,
+normalisering og prior. Ingen forhåndsantatt læringsårsak eller målbytte.
+
+FIT1→FIT2 betinget UP/DOWN-AUC0,597387→0,834442; FIT2 jointNLL0,947971 motprior1,050803,
+betingetNLL0,512575 mot0,692831. FIT2 predUP7009/DOWN2941/UNRES60629.
+Senere SCORE2022:70881rader/60694kjente/10187UNKNOWN; AUC0,498816,
+jointNLL1,126540 motprior1,050737 ogbetingetNLL0,832023 mot0,693075.
+Joint ogbetingetNLL verre enn sammefunksjons kronologiske kontroll i alle12måneder.
+Dette demonstrerer FIT-læring, men manglende overføring. Årsaken er ennå ikke påvist.
+Ingen valg av tidligerepass, ny terskel, motsattretning eller periode på SCORE.
+
+SCORE predUP7082/DOWN2481/UNRES61318. Alle9563retningsissues beholdt:
+7679kjente+1884UNKNOWN, inkludert64negativeMFE. På samme7679issues meanMFE/
+MAElower/MAEupperATR: egen0,494958/0,199194/0,215698; alltidLONG
+0,554030/0,210988/0,224697; alltidDOWN0,519533/0,182186/0,198266.
+Litt lavereMAE ennLONG oppveier ikke svakereMFE; DOWN-referansen er bedre påbegge.
+Det er ingen anbefaling eller ny sideregel. Q90:451fragmenter/100komplette/351sensurerte;
+14kreditertførorigin/16førstvedelleretter/70uten. Positivt tilknyttet151issue/30leg-utvalg
+er etterhåndsdiagnose, ikke allmenn edge eller kausalt signal. UNKNOWN beholdes.
+
+Runtime3069,075291s;3467forwards/332469rader/1256backward+updates, femcheckpoints
+med femfull10diskreadbacks;0restore/checkpointloads/statistikkfit/TEST.
+Alle source/input/policy/bootbookendsPASS. Kilde053146064:104fokusertePASS,
+230sourceowners, canonicalmetadata0payload/NN/CUDA og uavhengig avgrensetreviewPASS.
+Numeriske modell-/loss-/forward-/restorefunksjoner uendret; bestått mekanikk gjenbrukt.
+Uavhengig sluttkontroll:67JSON/SHAkontroller/13JSON, ingen konkreteavvik; ingen ny
+NPZ/PT/arkivåpning hosreviewer. SOURCE14117408B/FINAL451165121B fysiskverifisert på
+separatMac. Originalclaim/terminal/5checkpoints/prediksjoner/logger bevart.
+Første preflight stoppet førCLAIM på signerttelemetri2stimeout; eksisterendehealth og
+én identisknykontroll bestod. Ingen kilde-, tjeneste-, timeout- eller vaktgrenseendring.
+
+## Neste konkrete problem — overføring til nye perioder
+
+Se H4_FIT_TEMPORAL_GENERALIZATION_FEASIBILITY_001.json. Ingen ny plan eller fit innrømmet.
+Én avgrenset tidskontroll innen eksponertFIT2021 er mulig med eksisterende provider:
+tidlig2021FIT mot senere2021CONTROL, foreslått fast cutoff01.07.2021UTC.
+Egen prefix-normalisering/prior og fersk fullINITIAL kreves; helårsstatistikk gir
+ikke gyldig tidskontroll. Targetutfall må være strengt modne før cutoff.
+Konkret blokkering: eksisterende dataeier er bundet til F1–F4-datoene og trenger én
+smal eksplisitt splittbinding. Ingen provider-/modellarkitekturendring er nødvendig.
+EksisterendeF1akse slutter30.12.2021kl22UTC; ikke hevde komplett kalenderår.
+Antall/klassefordeling i prefix er umålt. Fastsett eksakte akser/modningsregel først.
+Behold genuineinputs og målet; ingen blindekstraepoker/parameterjakt/refaktorering.
+Brukerpresisering: rett på problemet, minst mulig kode og kontrollstøy/tokenbruk.
 
 ## Siste modellresultat og bevis som beholdes
 

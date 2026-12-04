@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T07:36:17.078461+00:00",
+  "observed_utc": "2026-12-04T09:20:37.126068+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_SOURCE_QUALIFIED",
+  "status": "DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_REVIEW_COMPLETE_NO_LATER_EDGE",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Fresh canonical SCI002 plan/runtime, exact trainer20G preflight and physicalSOURCE before one issue-mixadmission. Samefunction/INITIAL/targets/loss/optimizer, no mainfit yet.",
+  "next_action": "One bounded chronological generalization diagnosis using existing data owners; first bind strict earlier-FIT maturity, normalization, prior and full INITIAL. No prepared plan or new fit admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_SOURCE_QUALIFIED",
-      "observed_utc": "2026-12-04T07:36:17.078473+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_REVIEW_COMPLETE_NO_LATER_EDGE",
+      "observed_utc": "2026-12-04T09:20:37.126068+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Fresh canonical SCI002 plan/runtime, exact trainer20G preflight and physicalSOURCE before one issue-mixadmission. Samefunction/INITIAL/targets/loss/optimizer, no mainfit yet.",
+      "next_action": "One bounded chronological generalization diagnosis using existing data owners; first bind strict earlier-FIT maturity, normalization, prior and full INITIAL. No prepared plan or new fit admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_FIXED_H4_FACTORED_ISSUE_MIX_COMPARISON",
+      "current_stage": "H4_ISSUE_MIX_REVIEW_COMPLETE",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -41598,7 +41598,7 @@
         "sha256": "eca956e6e8481f36e5d99de1dfd1f5a04fa71d40f5c99c954a7b3c4260e157f2"
       },
       "next_H4_factored_issue_mix_candidate": {
-        "status": "SOURCE_QUALIFIED_NOT_PREPARED",
+        "status": "REVIEW_COMPLETE_NEGATIVE_LATER_DIRECTIONAL_CANDIDATE",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_DESIGN_001.json",
           "sha256": "589c4a0a3817bd38d364f9e62da08a1aabd176ff7f30e3d8d5e6b7148def164c"
@@ -41611,7 +41611,7 @@
         "training_authorized": false,
         "TEST_authorized": false,
         "main_fit_admitted": false,
-        "candidate_plan_published": false,
+        "candidate_plan_published": true,
         "target_or_model_change_adopted": false,
         "source_preparation_owners": {
           "worker_and_tests": "h4_factored_qualification",
@@ -41630,7 +41630,77 @@
         "mechanics_reuse": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_MODEL_MECHANICS_ACCEPTANCE_001.json",
           "sha256": "6ee51a657f875066e71277a6e9e31d87908fa8c5675cfc196e71c489319fe77e"
-        }
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_PLAN.json",
+          "sha256": "80009aa998ff159d3f59b1f2ef871a59acdcaa23cf501e15520c9f7f363074f6"
+        },
+        "stage": "native_full_direction_cuda_sci_20261204_002",
+        "preflight_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_PREFLIGHT_REVIEW_001.json",
+          "sha256": "7b5f213a01eb04ac398793d5bbfe70c20aef45f145104813ae1e875351b726aa"
+        },
+        "preflight_status": "PASS_NO_CLAIM_NO_MODEL",
+        "scientific_fit_authorized": false,
+        "authorized_scope": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_PLAN.json",
+            "sha256": "80009aa998ff159d3f59b1f2ef871a59acdcaa23cf501e15520c9f7f363074f6"
+          },
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_SOURCE_QUALIFICATION_001.json",
+            "sha256": "47be55c18da6afdb085fba77ad8c11194f88593ccc73a55300c4096c48194e20"
+          },
+          "fold": "F1",
+          "passes": 2,
+          "optimizer_updates": 1256,
+          "model_function": "native_h4_factored_preference",
+          "layout": "deterministic_issue_mix",
+          "TEST": false,
+          "relaunch": false
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002/CLAIM.json",
+          "sha256": "d5fff4af445bca19979048123cdfbf495cc3b69f49e240f2183cab69d049b9e3"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002/TERMINAL.json",
+          "sha256": "c76802c064702f8773a726e7c8b48199c4ac77f3df9de397e4954d633475834f"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002/RESULT.json",
+          "sha256": "28f8d9167723b38e51d810542fa84c859ba60bfdabed6725691954d71a9f8e59"
+        },
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_SCIENTIFIC_REVIEW_001.json",
+          "sha256": "9e18246cdad5e0426d9879fcbd026023c6f9a1bcc6303a84f7882f306170b17a"
+        },
+        "physical_FINAL": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_FINAL_RECEIPT.json",
+            "sha256": "1aee8398c6aed3e4e86bd3ad8540186b6be17c86167fb65eea3a500cfa7b4718"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_FINAL_MANIFEST.json",
+            "sha256": "aa82dbc93ac08e22f5e4e8dd49f0e7ed4d861ccf1fa4f3342eb756bda02f4bfb"
+          }
+        },
+        "physical_FINAL_verified": true
+      },
+      "H4_factored_issue_mix_scientific_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_SCIENTIFIC_REVIEW_001.json",
+        "sha256": "9e18246cdad5e0426d9879fcbd026023c6f9a1bcc6303a84f7882f306170b17a"
+      },
+      "next_FIT_temporal_generalization_diagnosis": {
+        "status": "READ_ONLY_FEASIBILITY_COMPLETE_NOT_ADMITTED",
+        "feasibility": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TEMPORAL_GENERALIZATION_FEASIBILITY_001.json",
+          "sha256": "af10144b25ad4eeb7d22a77b01e54ad8d260a69c4cf24267651143ac0fcc4056"
+        },
+        "execution_authorized": false,
+        "training_authorized": false,
+        "new_plan_published": false,
+        "next_action": "One bounded chronological generalization diagnosis using existing data owners; first bind strict earlier-FIT maturity, normalization, prior and full INITIAL. No prepared plan or new fit admitted."
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -136389,6 +136459,66 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_SAVED_FIT_STEPS_20261204_001_FINAL_MANIFEST.json",
         "sha256": "01b07a68006209358c6c6a09971840a7042c17b8d6cf41e9115bf99ae07a9861"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "native_full_direction_cuda_sci_20261204_002": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_PLAN.json",
+      "sha256": "80009aa998ff159d3f59b1f2ef871a59acdcaa23cf501e15520c9f7f363074f6"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_ISSUE_MIX_SOURCE_QUALIFICATION_001.json",
+      "sha256": "47be55c18da6afdb085fba77ad8c11194f88593ccc73a55300c4096c48194e20"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "remaining_invocations": 0,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_SOURCE_RECEIPT.json",
+        "sha256": "fc17aa8fe9802240aa9d63821e05929225fce179c96ba82a65500adab4ead6e1"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_SOURCE_MANIFEST.json",
+        "sha256": "86b95e08a92f54d4e49773cc8e79b0145acf575fe0c93d809eaadae281953d6c"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002/CLAIM.json",
+      "sha256": "d5fff4af445bca19979048123cdfbf495cc3b69f49e240f2183cab69d049b9e3"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002/TERMINAL.json",
+      "sha256": "c76802c064702f8773a726e7c8b48199c4ac77f3df9de397e4954d633475834f"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002/RESULT.json",
+      "sha256": "28f8d9167723b38e51d810542fa84c859ba60bfdabed6725691954d71a9f8e59"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_ACTUAL_LAUNCH.log",
+      "sha256": "72b0c943f4c61f5a19b0dec4d7813958133619b5230c22e8163ae7ad946e365c"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_FINAL_RECEIPT.json",
+        "sha256": "1aee8398c6aed3e4e86bd3ad8540186b6be17c86167fb65eea3a500cfa7b4718"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_002_FINAL_MANIFEST.json",
+        "sha256": "aa82dbc93ac08e22f5e4e8dd49f0e7ed4d861ccf1fa4f3342eb756bda02f4bfb"
       }
     },
     "FINAL_backup_verified": true
