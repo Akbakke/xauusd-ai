@@ -598,3 +598,181 @@ def test_paired_preflight_never_decodes_or_claims(monkeypatch,tmp_path):
     monkeypatch.setattr(x,'load_packets',lambda *a:pytest.fail('paired preflight decode'))
     assert x.run(Path(binding['path']),binding['sha256'],preflight=True)['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_ARRAY_DECODE'
     assert not Path(plan['output_root']).exists()
+
+
+
+def h4_saved_fixture(monkeypatch):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    inputs = {}; documents = {}; original_inputs = {}
+    def put(key, document=None, path=None):
+        value = ref(path or ('/h4/' + key + ('.json' if document is not None else '.npz'))); inputs[key] = value
+        if document is not None: documents[key] = document
+        return value
+    for key in x.H4_SAVED_DOCUMENTS: original_inputs[key] = put(key, {})
+    for key in ('score_source_arrays', 'episode_context_arrays', 'episode_association_arrays'): original_inputs[key] = put(key)
+    def header(shape, dtype='<f8', rich=False):
+        value = {'shape': shape, 'dtype': dtype, 'sha256': 'c' * 64}
+        if rich: value.update(CRC32=123, member='original.npy', compression=0, NPY_version=[1, 0])
+        return value
+    axes = {'issue_ns': header([70881], '<i8'), 'source_rows': header([70881], '<i8')}
+    source_headers = {key: header([70881]) for key in worker.H4_SCI_SOURCE_KEYS}; source_headers.update(copy.deepcopy(axes))
+    source = {'array_headers': source_headers, 'arrays': inputs['score_source_arrays']}; documents['score_source_certificate'] = source
+    documents['episode_context_result'] = {'private_arrays': {'EPISODE_CONTEXT': {'array_headers': {'legs': header([2], '|V20')}}}}
+    documents['episode_association_result'] = {'private_arrays': {'EPISODE_READOUT': {'array_headers': {'ledger': header([70881, 5, 2], '<i8')}}}}
+    reference = {'inputs': {}, 'payloads': {}}; controls = {}
+    for name in ('original_primary_linear_logistic_H4_raw_coordinate_reference', 'native_full_direction', *worker.SCI_CONTROLS):
+        primary = name == 'original_primary_linear_logistic_H4_raw_coordinate_reference'; role = 'primary' if primary else 'prediction_' + name
+        ah = copy.deepcopy(axes)
+        if primary:
+            for value in ah.values(): value.update(CRC32=123, member='axis.npy', compression=0)
+            ah.update(regression=header([70881, 35]), regression_prediction_valid=header([70881, 35], '|b1'))
+        else: ah.update(conditional_side_logits=header([70881, 1]), conditional_side_prediction_valid=header([70881, 1], '|b1'))
+        key = 'control_' + name; arrays = put(key); original_inputs[key] = arrays
+        result = {'SCORE_predictions': {'arrays': arrays, 'array_headers': ah}}
+        result_ref = put('control_result_' + name, result); meta_key = 'geometry_plan' if primary else name + '_result'
+        reference['inputs'][key] = arrays; reference['inputs']['primary_result' if primary else meta_key] = result_ref
+        reference['payloads'][role] = {'input_key': key, 'metadata_key': meta_key, 'headers_path': ['SCORE_predictions', 'array_headers']}
+        if primary: reference['primary_headers'] = ah; reference['inputs']['geometry_plan'] = ref('/h4/geometry.json')
+        controls[name] = {'input_key': key, 'array_headers': ah, 'consumed': list(ah), 'source_result': result_ref}
+    documents['reference_plan'] = reference
+    def cert(rows, known, role):
+        return {'rows': rows, 'known_rows': known, 'unknown_rows': rows-known, 'issue_ns_sha256': 'c'*64,
+            'source_rows_sha256': 'c'*64, 'common_known_mask_sha256': 'c'*64, 'population_role': role}
+    fit_cert = cert(70579, 60215, 'FIT'); score_cert = cert(70881, 60694, 'SCORE')
+    score_cert.update(source_arrays=inputs['score_source_arrays'], source_certificate=inputs['score_source_certificate'], source_schema=inputs['score_source_schema'])
+    documents['h4_fit_certificate'] = fit_cert; put('SCORE_certificate', score_cert)
+    for name, certificate, role in [('FIT_PASS001', fit_cert, 'FIT'), ('FIT_PASS002', fit_cert, 'FIT'), ('SCORE', score_cert, 'SCORE')]:
+        ah = copy.deepcopy(axes); ah.update(h4_preference_logits=header([certificate['rows'], 3], '<f4'), h4_preference_prediction_valid=header([certificate['rows'], 1], '|b1'))
+        pred = {'array_headers': ah, 'arrays': ref('/h4/' + name + '.npz'), 'model_function': worker.H4_MODEL_FUNCTION,
+            'model_contract_sha256': 'd'*64, 'task_contract': inputs['task_contract'], 'fit_class_prior': inputs['h4_fit_class_prior'],
+            'population_role': role, 'rows': certificate['rows']}
+        put(name + '_score', {**{key: certificate[key] for key in ('rows', 'known_rows', 'unknown_rows', 'issue_ns_sha256', 'source_rows_sha256', 'common_known_mask_sha256')},
+            'state_RNG_modes_buffers_preserved': True, 'full_state_before': {}, 'full_state_after': {}, 'prediction': pred, 'metrics': {'same_proper': True}})
+    inputs['own_score_arrays'] = documents['SCORE_score']['prediction']['arrays']
+    original = {'name': x.H4_SAVED_SCI_NAME, 'stage': x.H4_SAVED_SCI_NAME.lower(), 'schema_version': worker.SCHEMA + '_plan',
+        'kind': 'cuda_scientific', 'model_function': worker.H4_MODEL_FUNCTION, 'output_root': str(x.H4_SAVED_ROOT/x.H4_SAVED_SCI_NAME),
+        'source_owners': {'old_owner.py': 'b'*64}, 'inputs': original_inputs, 'controls': controls,
+        'metadata': {'SCORE_rows': 70881, 'SCORE_known_rows': 60694, 'SCORE_unknown_rows': 10187, 'model_contract': {'contract_sha256': 'd'*64}},
+        'schedule': {'logical_batches': 1256, 'passes': 2, 'checkpoint_after_updates': [256, 512, 768, 1024, 1256]}, 'limits': {'optimizer_updates': 1256}}
+    binding = put('scientific_plan', original); claim_ref = put('scientific_claim', {'plan': binding, 'policy': ref(x.base.POLICY)})
+    terminal = {'status': 'FAILED_CONSUMED', 'exit_code': 1, 'plan': binding, 'claim': claim_ref, 'error_type': 'ValueError',
+        'error': 'NATIVE_TA_EVIDENCE_H4_READOUT_CONTROL_SOURCE_AXIS', 'test_data_used': False}; terminal_ref = put('scientific_terminal', terminal)
+    put('scientific_source_qualification', {'status': 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS', 'source_owner_scopes': {worker.SCHEMA: original['source_owners']}})
+    old_gate = {'status': 'CLOSED_CONSUMED_FAILED', 'plan': binding, 'claim': claim_ref, 'terminal': terminal_ref,
+        'remaining_invocations': 0, 'max_invocations': 1, 'claimed_invocations': 1, 'completed_invocations': 0,
+        **{key: False for key in ('execution_authorized', 'training_authorized', 'scientific_fit_authorized', 'relaunch_authorized', 'TEST_authorized')}}
+    policy = {key: False for key in x.base.CLOSED_FLAGS}; policy[original['stage']] = old_gate
+    admitted = {key: key in ('training_enabled', 'native_training_enabled') for key in x.base.CLOSED_FLAGS}
+    admitted[original['stage']] = {**old_gate, 'status': 'ADMITTED_ONE_USE', 'execution_authorized': True,
+        'training_authorized': True, 'scientific_fit_authorized': True, 'remaining_invocations': 1, 'claimed_invocations': 0}
+    put('admitted_policy', admitted)
+    checkpoint = ref('/h4/FINAL1256.pt'); put('final_checkpoint_receipt', {'cursor': 1256, 'plan': binding, 'scientific_only': True,
+        'qualification_weights_used': False, 'checkpoint': checkpoint, 'proof': dict.fromkeys(('model_state', 'optimizer_parameter_names',
+            'optimizer_state', 'position', 'rng_state', 'scheduler_state', 'scores', 'steps', 'training', 'trajectory'), 'e'*64)})
+    numeric = [value for key, value in inputs.items() if Path(value['path']).suffix == '.npz' and key != 'own_score_arrays']
+    upstream = {'files': [dict(value) for value in numeric]}; upstream_ref = put('upstream_any_FINAL_manifest', upstream)
+    original_inputs['any_FINAL_manifest'] = upstream_ref
+    final_keys = ('scientific_plan', 'scientific_claim', 'scientific_terminal', 'admitted_policy', 'final_checkpoint_receipt',
+                  'FIT_PASS001_score', 'FIT_PASS002_score', 'SCORE_score', 'SCORE_certificate', 'own_score_arrays')
+    final = [dict(inputs[key]) for key in final_keys]+[dict(checkpoint)]
+    source_members = [dict(value) for key, value in inputs.items() if key not in final_keys and Path(value['path']).suffix == '.json']
+    source_members += [dict(binding), {'path': str(x.base.REPO/'old_owner.py'), 'sha256': 'b'*64}]
+    for label, files in [('SOURCE', source_members), ('FINAL', final)]:
+        manifest_ref = put('scientific_' + label + '_manifest', {'plan': binding, 'files': files})
+        receipt_ref = put('scientific_' + label + '_receipt', {'label': label, 'plan': binding, 'manifest_sha256': manifest_ref['sha256'],
+            'separate_mac_disk': True, 'F_FULLFSYNC': True, 'independent_member_readback': True, 'members_verified': len(files)})
+        old_gate[label + '_backup_verified'] = True; old_gate[label + '_backup'] = {'receipt': receipt_ref, 'manifest': manifest_ref}
+    inventories = []
+    monkeypatch.setattr(x, '_h4_saved_inputs', lambda: (inputs, documents, policy))
+    monkeypatch.setattr(x.base, 'git', lambda *args: 'f'*40)
+    monkeypatch.setattr(x, '_npz_header_inventory', lambda binding, expected, prefix: inventories.append((binding, expected, prefix)))
+    owners = {path: 'e'*64 for path in (x.SELF_PATH, x.SELF_TEST, 'gx1/audit/native_m5_full_direction_study_v1.py', 'gx1/audit/native_ta_feature_evidence_v1.py')}
+    plan = x.build_h4_saved_plan(name='DIRECTION_H4_SAVED_READOUT_20261204_999', source_owners=owners)
+    return plan, documents, policy, inventories
+
+
+def test_h4_saved_builder_keeps_failed_parent_and_header_only_zero_model_scope(monkeypatch):
+    plan, documents, policy, inventories = h4_saved_fixture(monkeypatch)
+    assert plan['kind'] == x.H4_SAVED_KIND and plan['execution'] == x.EXECUTION
+    assert plan['decode_budget']['NPZ_archives'] == len(inventories) == 11
+    assert plan['decode_budget']['selected_arrays'] == 52 and plan['decode_budget']['SCORE_target_projections'] == 1
+    assert documents['scientific_terminal']['status'] == 'FAILED_CONSUMED' and 'result' not in documents['scientific_terminal']
+    assert not any(policy[key] for key in x.base.CLOSED_FLAGS)
+    assert all(plan[key] == 0 for key in ('NN_forwards', 'model_constructions', 'model_fits', 'optimizer_updates', 'checkpoint_loads', 'normalization_fits'))
+    assert not any(Path(value['path']).suffix == '.pt' for value in plan['inputs'].values())
+
+
+@pytest.mark.parametrize('mutation', ['terminal', 'gate_counter', 'global_flag', 'physical_final', 'admitted_sha', 'cursor', 'missing_final_member', 'rich_axis_sha'])
+def test_h4_saved_exact_failed_parent_and_header_boundary(monkeypatch, mutation):
+    plan, docs, policy, _ = h4_saved_fixture(monkeypatch); gate = policy[x.H4_SAVED_SCI_NAME.lower()]
+    if mutation == 'terminal': docs['scientific_terminal']['status'] = 'COMPLETE'
+    elif mutation == 'gate_counter': gate['claimed_invocations'] = True
+    elif mutation == 'global_flag': policy['training_enabled'] = True
+    elif mutation == 'physical_final': gate['FINAL_backup_verified'] = False
+    elif mutation == 'admitted_sha': docs['scientific_claim']['policy']['sha256'] = 'z'*64
+    elif mutation == 'cursor': docs['final_checkpoint_receipt']['cursor'] = 1255
+    elif mutation == 'missing_final_member': docs['scientific_FINAL_manifest']['files'].pop()
+    elif mutation == 'rich_axis_sha': docs['scientific_plan']['controls']['original_primary_linear_logistic_H4_raw_coordinate_reference']['array_headers']['issue_ns']['sha256'] = 'z'*64
+    with pytest.raises(ValueError): x.validate_h4_saved_metadata(plan, policy, docs)
+
+
+@pytest.mark.parametrize('wrong', [True, 2])
+def test_h4_saved_decode_counts_are_exact_integers(monkeypatch, wrong):
+    plan, _, _, _ = h4_saved_fixture(monkeypatch); plan['decode_budget']['SCORE_target_projections'] = wrong
+    with pytest.raises(ValueError, match='H4_SAVED_SCOPE'): x.validate_plan(plan)
+
+
+def test_h4_saved_loader_consumes_only_saved_four_and_original_fifteen(monkeypatch):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    plan, docs, _, _ = h4_saved_fixture(monkeypatch); calls = []
+    def views(binding, headers, keys):
+        calls.append((binding, headers, tuple(keys))); return {key: np.zeros(1) for key in keys}
+    monkeypatch.setattr(worker, '_h4_scientific_views', views)
+    packets = x.load_packets(plan, docs)
+    assert len(calls) == 2 and len(packets['prediction']) == 4 and len(packets['source']) == 15
+    assert packets['decode_counts'] == {'saved_prediction_npz_decodes': 1, 'saved_prediction_arrays_decoded': 4,
+        'SCORE_source_npz_decodes': 1, 'SCORE_source_arrays_decoded': 15}
+
+
+@pytest.mark.parametrize('changed_certificate', [False, True])
+def test_h4_saved_report_reuses_both_fit_reports_and_requires_identical_score_certificate(monkeypatch, changed_certificate):
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    plan, docs, _, _ = h4_saved_fixture(monkeypatch); calls = []
+    certificate = copy.deepcopy(docs['SCORE_certificate'])
+    if changed_certificate: certificate['known_rows'] -= 1
+    monkeypatch.setattr(evidence, 'project_h4_preference_score_targets', lambda **kwargs: ({'projected': True}, certificate))
+    def diagnostics(original, context, target, prediction, metadata, fit, counts):
+        calls.append((context, fit)); counts.update(frozen_prediction_packet_loads=7, episode_npz_decodes=2, episode_arrays_decoded=5)
+        return {'H4_forecast_and_path_report': {'proper': docs['SCORE_score']['metrics'], 'all_statuses_preserved': True}}
+    monkeypatch.setattr(worker, '_h4_scientific_diagnostics', diagnostics)
+    packets = {'prediction': {}, 'source': dict.fromkeys(worker.RELATIVE_SOURCE_KEYS), 'decode_counts': {
+        'saved_prediction_npz_decodes': 1, 'saved_prediction_arrays_decoded': 4, 'SCORE_source_npz_decodes': 1, 'SCORE_source_arrays_decoded': 15}}
+    if changed_certificate:
+        with pytest.raises(ValueError, match='REPROJECTED_CERTIFICATE_EXACT'): x.report(plan, docs, packets)
+        assert not calls
+    else:
+        output = x.report(plan, docs, packets)
+        assert output['counts'] == x.H4_SAVED_DECODE and output['saved_scientific_parent_status'] == 'FAILED_CONSUMED'
+        assert output['SCORE_certificate_reproduced_exactly'] and output['model_constructions'] == output['checkpoint_loads'] == 0
+        assert calls[0][1] == {name: docs[name + '_score'] for name in ('FIT_PASS001', 'FIT_PASS002')}
+
+
+
+def test_h4_saved_preflight_reuses_inspect_without_claim_or_array_decode(monkeypatch):
+    plan, docs, policy, inventories = h4_saved_fixture(monkeypatch); binding = ref('/plans/h4_saved.json')
+    lookup = {value['path']: docs[key] for key, value in plan['inputs'].items() if key in docs}
+    lookup.update({binding['path']: plan, str(x.base.POLICY): policy})
+    monkeypatch.setattr(x.base, 'read', lambda value: lookup[value['path']])
+    monkeypatch.setattr(x.base, 'ref', ref)
+    monkeypatch.setattr(x.base, 'sha', lambda path: 'e'*64)
+    monkeypatch.setattr(x.base, 'git', lambda *args: 'work/gx1-current' if args[0] == 'branch' else ('f'*40 if args[0] == 'rev-parse' else ''))
+    monkeypatch.setattr(x, 'validate_gate', lambda policy, plan, binding, admitted: x.need(admitted is False, 'TEST_PREFLIGHT_ONLY'))
+    monkeypatch.setattr(x, 'payload_guard', lambda plan: {'denied_attempts': 0, 'model_payloads_authorized': False})
+    def forbidden(*args, **kwargs): raise AssertionError('No numerical payload or publication in preflight')
+    monkeypatch.setattr(x.base, 'publish_json', forbidden); monkeypatch.setattr(x.np, 'load', forbidden)
+    exists = Path.exists; root = Path(plan['output_root'])
+    monkeypatch.setattr(Path, 'exists', lambda path: False if path == root else exists(path))
+    got = x.inspect(Path(binding['path']), binding['sha256'], admitted=False)
+    assert got[0] == plan and got[1] == binding and got[4]['model_payloads_authorized'] is False
+    assert len(inventories) == 33  # fixture builder, inspect gate, canonical rebuild

@@ -1836,7 +1836,8 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
         _need(direction.dtype == np.int64 and direction.shape == (n,) and np.isin(direction, tuple(status_codes.values())).all()
             and np.array_equal(arrays['issue_ns'], issue) and np.array_equal(arrays['source_rows'], rows), 'H4_READOUT_CONTROL_AXIS')
         _ref(cp['source_prediction']); _ref(cp['source_result']); raw_headers = cp['source_array_headers']
-        _need(all(raw_headers[k] == source_certificate['array_headers'][k] for k in ('issue_ns', 'source_rows')), 'H4_READOUT_CONTROL_SOURCE_AXIS')
+        _need(all(raw_headers[k][field] == source_certificate['array_headers'][k][field]
+            for k in ('issue_ns', 'source_rows') for field in ('shape', 'dtype', 'sha256')), 'H4_READOUT_CONTROL_SOURCE_AXIS')
         if name == _H4_PATH_CONTROLS[0]:
             _need(cp['projection'] == name and raw_headers['regression']['shape'] == raw_headers['regression_prediction_valid']['shape'] == [n, 35]
                 and raw_headers['regression']['dtype'] == '<f8' and raw_headers['regression_prediction_valid']['dtype'] == '|b1', 'H4_READOUT_PRIMARY_RAW_COORDINATES')

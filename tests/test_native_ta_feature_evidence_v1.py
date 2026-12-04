@@ -1694,3 +1694,35 @@ def test_h4_legitimate_missing_associations_keep_all_denominators_without_H1_ali
     a['predictions']['h4_preference_prediction_valid'][:]=False;a['predictions']['h4_preference_logits'][:]=np.nan
     a['prediction_array_headers']=_relative_score_headers(a['predictions'])
     with pytest.raises(ValueError):e.review_h4_preference_outputs(**a)
+
+
+
+def test_h4_primary_inventory_axis_extras_preserve_results_and_require_all_core_fields():
+    import io
+    import zlib
+    _, args = h4_path_score_fixture()
+    baseline = copy.deepcopy(e.review_h4_preference_outputs(**args)); name = e._H4_PATH_CONTROLS[0]
+    raw_headers = args['controls'][name]['provenance']['source_array_headers']
+    extra_keys = {'CRC32', 'NPY_version', 'compressed_bytes', 'compression', 'fortran_order',
+        'header_bytes', 'member', 'payload_bytes', 'uncompressed_bytes'}
+    for axis in ('issue_ns', 'source_rows'):
+        values = args['controls'][name]['arrays'][axis]; stream = io.BytesIO()
+        np.save(stream, values, allow_pickle=False); npy = stream.getvalue()
+        extras = {'CRC32': zlib.crc32(npy), 'NPY_version': [npy[6], npy[7]],
+            'compressed_bytes': len(npy), 'compression': 0, 'fortran_order': False,
+            'header_bytes': len(npy)-values.nbytes, 'member': axis+'.npy',
+            'payload_bytes': values.nbytes, 'uncompressed_bytes': len(npy)}
+        # Replace the primary descriptor; the source certificate's plain header stays untouched.
+        raw_headers[axis] = {**raw_headers[axis], **extras}
+        assert set(raw_headers[axis])-set(args['source_certificate']['array_headers'][axis]) == extra_keys
+    actual = e.review_h4_preference_outputs(**args)
+    expected = copy.deepcopy(baseline)
+    expected['frozen_directional_references'][name]['source_provenance']['source_array_headers'] = copy.deepcopy(raw_headers)
+    expected = e._seal({k: v for k, v in expected.items() if k != 'contract_sha256'})
+    assert actual == expected
+    for axis in ('issue_ns', 'source_rows'):
+        for field, corrupted in (('shape', [11]), ('dtype', '<f8'), ('sha256', '0'*64)):
+            broken = copy.deepcopy(args)
+            broken['controls'][name]['provenance']['source_array_headers'][axis][field] = corrupted
+            with pytest.raises(ValueError, match='H4_READOUT_CONTROL_SOURCE_AXIS'):
+                e.review_h4_preference_outputs(**broken)

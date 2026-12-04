@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — GX1, 03.12.2026
+# CURRENT HANDOVER — GX1, 04.12.2026
 
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Gjeldende eier er
 current_work.direction_low_adverse_work. Prosess, eksakt TERMINAL og hashbundne
@@ -18,11 +18,13 @@ Goal01a23a8f-9fcd-7702-a730-f73fb275203a er aktivt, ikke oppnådd.
 
 ## Aktuell tilstand
 
-Status: `DIRECTION_LOW_ADVERSE_H4_SCIENTIFIC_SOURCE_QUALIFIED`.
+Status: `DIRECTION_LOW_ADVERSE_H4_SAVED_READOUT_SOURCE_QUALIFIED`.
 Own H4-data, fersk fullakse INITIAL004 og ekte WARM004/COLD004 er COMPLETE,
 konsumert, fysisk SOURCE+FINAL og uavhengig review PASS. Modellens mekanikk er
-kvalifisert; H4-prediktiv kvalitet er ikke målt. Ingen aktiv/forberedt plan;
-alle seks globale treningsflagg og begge priorporter false. Ingen vitenskapelig fit.
+kvalifisert. SCI005 gjennomførte2FITpass og lagret senereSCORE, men siste
+referanseakse-kontroll stoppet rapporten:FAILED_CONSUMED. Alle seks globale
+treningsporter false; ingen aktiv/forberedt plan og ingen relaunch. Prediktiv
+prisbanekvalitet avventer full rapport. Bevar originalene/fysiskFINAL før kildefiks.
 Bevar de33 utrackede configs/research/NATIVE_TA_OOF_*; brukte planer relanseres aldri.
 
 ## Målt grunnlag for én H4-kandidat
@@ -98,7 +100,7 @@ Alle originaler/checkpoints bevares. Samlet authority i mechanics_acceptance/
 next_model_qualification.qualification_acceptance; idle/timingproof ligger der.
 Kvalifiseringsvekter/optimizer/RNG brukes aldri som vitenskapelig initialisering.
 
-## Neste: én fast H4-læringstest med faktisk prisbanemåling
+## H4-forsøk: negativt retningsutvalg, full rapport avventes
 
 Se next_H4_conservative_preference_candidate.next_scientific_trial.
 Eksisterende vitenskapelig løkke og H1-readout støtter ikke H4 som omdøping.
@@ -116,7 +118,29 @@ Fast2pass/1256updates/3467forwards,5checkpointwrite/readback/0loads; estimat3920
 (~65min), uendret9000/8970s vakt. Kun sisteFIT åpner SCORE. Original primary er
 linear_logistic råkoordinatreferanse(V002), ikke native; alltidLONG er PRIMARY.
 Neste:commit/push, én fersk plan, preflight/fysiskSOURCE/eksakt engangsadmisjon.
-Ingen kjørbar plan, fit, senereSCORE ellerTEST er innrømmet.
+EksaktSCI005 planSHA beaa9f6fb5f8d0c007ddfa0c988f6b7d66925f17faa51300692c7b73e08ccc5b
+er konsumertFAILED ved H4_READOUT_CONTROL_SOURCE_AXIS etter lagretFIT/SCORE.
+Beggepass/FINAL1256 og SCOREpredictions/score beholdes; kjøringen relanseres aldri.
+Lukkede porter, bevar originalFINAL; mål JSONheaderavvik og kvalifiser minste
+rapportrettelse med gjenbruk av lagrede prognoser og null nyNN/fit.
+Ingen Entry/Exit/TEST/ordre eller ekstra fit er innrømmet.
+
+Lagrede scoreJSON: FITfinalNLL1,050515812192 vsprior1,050802544531; senere
+SCORE NLL1,052408442923 vsprior1,050736694419 og Brier0,633751792664
+vs0,632937930220 er verre. AUCUP0,495193/DOWN0,512191. Alle70881prognoser
+UNRESOLVED,0UP/0DOWN;60694kjent/10187UNKNOWN. Ingen valgt retningskohort
+eller dokumentert lavMAE-edge; fravær av retningsvalg beviser ikke støyfiltrering.
+OriginalFAILED FINAL447847526B er fysisk bevart/readback. Feilen er kunprimarys
+ni ekstra NPZ-lagringsfelt i akseheader; shape/dtype/SHA stemmer, øvrige6kontroller
+og senere kontekstheadere stemmer helt. Minste purefiks+realistisk regresjon er
+fryst og kvalifisert:319PASS(pure263/readout56), AST/diff/stale og kanonisk
+metadata-builderPASS. Uendretworker168/vakt208/modell120 gjenbrukes. Eksisterende
+readouteier har egen smal FAILED-SCI005-gren; generiskCOMPLETE-vakt/livsløp er
+uendret. Én fersk saved-output plan med11NPZ/52valgtearrays/1målprojeksjon og
+0NN/0fit/0checkpointload skal gjennom preflight/SOURCE/admisjon. Se
+saved_output_readout og saved_score_observation; numerisk arrayrapport er uprøvd.
+Første preflight fikk kjent signerttelemetri2s-timeout førCLAIM; helseprobe0 og én
+identisk recheckPASS. Ingen kode/tjeneste/grenseendring; originalene bevares.
 
 Frys unikargmax og separate tie/unavailable før SCORE. NLL/Brier og klassevis
 OvR-AUC bruker stabil logsoftmax, aldri råklasselogit; Brier summerer3 uten /3.
