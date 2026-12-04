@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T06:04:19.824027+00:00",
+  "observed_utc": "2026-12-04T06:15:33.336646+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_FIT_TARGET_PATH_ALIGNMENT_REVIEWED_NEXT_CLASS_INTERSECTIONS",
+  "status": "DIRECTION_LOW_ADVERSE_FIT_LEVEL_CLASS_PATH_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Minimum source extension for class-specific path distributions inside bothsides/all4existingFITlevels and all12months; qualify before any fresh plan/preflight/SOURCE/one-use execution. No fit/targetchange/SCORE/threshold selection.",
+  "next_action": "Fresh exact CPU plan/preflight/physicalSOURCE before one class-intersection diagnostic; all6flags closed, no fit/target/threshold/SCORE change.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_FIT_TARGET_PATH_ALIGNMENT_REVIEWED_NEXT_CLASS_INTERSECTIONS",
-      "observed_utc": "2026-12-04T06:04:19.824027+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_FIT_LEVEL_CLASS_PATH_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-04T06:15:33.336646+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,7 +33973,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Minimum source extension for class-specific path distributions inside bothsides/all4existingFITlevels and all12months; qualify before any fresh plan/preflight/SOURCE/one-use execution. No fit/targetchange/SCORE/threshold selection.",
+      "next_action": "Fresh exact CPU plan/preflight/physicalSOURCE before one class-intersection diagnostic; all6flags closed, no fit/target/threshold/SCORE change.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -41460,7 +41460,7 @@
         "sha256": "b215bec16f6cea87692db84d3a697e0a7246aed6cd4b87c933f5ab5fd04b9a78"
       },
       "next_FIT_level_class_path_intersection_diagnosis": {
-        "status": "DESIGN_ADOPTED_SOURCE_PREPARATION_ONLY",
+        "status": "SOURCE_QUALIFIED_NOT_PREPARED",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_LEVEL_CLASS_PATH_DESIGN_001.json",
           "sha256": "c07591acd0685317054fa1dd319af0cae8f44f59cb3d408f430664d09ddb2869"
@@ -41486,7 +41486,15 @@
         "NN_forwards": 0,
         "model_fits": 0,
         "decision_rule_or_threshold_selection_authorized": false,
-        "candidate_plan_published": false
+        "candidate_plan_published": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_LEVEL_CLASS_PATH_SOURCE_QUALIFICATION_001.json",
+          "sha256": "e9db2f8b60c8a76d94434f36a8373d8ea5083189c66d7e090fdf17ad3cd85750"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_LEVEL_CLASS_PATH_SOURCE_METADATA_001.json",
+          "sha256": "9a34fe06a023e78724f7a5022c2a4919bf898626fd1491724b1734e0c2b6141d"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

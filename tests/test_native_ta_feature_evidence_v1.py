@@ -2373,3 +2373,87 @@ def test_h4_alignment_reuses_cached_targets_levels_without_IO_projection_refit_o
     assert all(r[k]==0 for k in ('target_projections','new_target_materializations','target_statistics_fits','level_fits','normalization_fits',
         'model_fits','model_constructions','NN_forwards','optimizer_updates','SCORE_rows','TEST_rows'))
     assert r['contract_sha256']==e._sha({k:v for k,v in r.items() if k!='contract_sha256'})
+
+
+
+def h4_fit_level_class_fixture(*,months=False):
+    a=h4_fit_target_alignment_fixture(months=months);a['level_class_intersections']=True
+    a['provenance']['design']={'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_LEVEL_CLASS_PATH_DESIGN_001.json',
+        'sha256':'c07591acd0685317054fa1dd319af0cae8f44f59cb3d408f430664d09ddb2869'}
+    return a
+
+
+def test_h4_level_class_UNRES_MAE_intersection_differs_from_whole_fixed_group():
+    r=e.review_h4_fit_target_path_alignment(**h4_fit_level_class_fixture())
+    group=r['global']['fixed_positive_MFE_level_groups']['UP']['q90'];unresolved=group['class_strata']['UNRESOLVED']
+    assert r['schema_version']=='gx1_H4_FIT_level_class_path_intersections_v1' and r['level_class_intersections'] is True
+    assert group['full_rows']==6 and unresolved['full_rows']==5 and unresolved['class_counts']['UNRESOLVED']==5
+    assert group['path_units']['atr']['both_sides']['UP']['pre_mfe_mae_upper']['mean']==2.
+    assert unresolved['path_units']['atr']['both_sides']['UP']['pre_mfe_mae_upper']['mean']==pytest.approx(11/5)
+    assert unresolved['path_units']['bps']['both_sides']['UP']['pre_mfe_mae_upper']['mean']==22.
+    assert unresolved['path_units']['atr']['both_sides']['UP']['pre_mfe_mae_bound_width']['mean']==pytest.approx(1.7)
+    assert unresolved['path_units']['bps']['both_sides']['UP']['pre_mfe_mae_bound_width']['mean']==17.
+    assert unresolved['path_units']['atr']['both_sides']['UP']['mfe']['mean']==pytest.approx(12/5)
+    assert unresolved['path_units']['atr']['both_sides']['DOWN']['mfe']['mean']==2.
+
+
+def test_h4_level_class_support_is_exactly_additive_for_every_level_month_and_unit():
+    r=e.review_h4_fit_target_path_alignment(**h4_fit_level_class_fixture(months=True))
+    assert len(r['per_UTC_month'])==12
+    for pop in (r['global'],*r['per_UTC_month'].values()):
+        for side in ('UP','DOWN'):
+            for group in pop['fixed_positive_MFE_level_groups'][side].values():
+                parts=group['class_strata'];assert set(parts)=={'UP','DOWN','UNRESOLVED','UNKNOWN'}
+                assert sum(v['full_rows'] for v in parts.values())==group['full_rows']
+                for label in parts:assert parts[label]['full_rows']==group['class_counts'][label]
+                for unit in ('atr','bps'):
+                    assert sum(v['path_units'][unit]['observed_rows'] for v in parts.values())==group['path_units'][unit]['observed_rows']
+                    assert sum(v['path_units'][unit]['missing_rows'] for v in parts.values())==group['path_units'][unit]['missing_rows']
+                    for part in parts.values():
+                        for direction in ('UP','DOWN'):
+                            for metric in ('mfe','pre_mfe_mae_lower','pre_mfe_mae_upper','pre_mfe_mae_bound_width'):
+                                assert part['path_units'][unit]['both_sides'][direction][metric]['count']==part['path_units'][unit]['observed_rows']
+
+
+def test_h4_level_class_empty_UNKNOWN_intersections_keep_null_without_erasing_observed_bps():
+    r=e.review_h4_fit_target_path_alignment(**h4_fit_level_class_fixture())
+    assert r['level_class_intersection_scope'].startswith('UNKNOWN_is_structurally_empty_from_known_MFE_ATR_eligibility')
+    assert r['global']['strata']['UNKNOWN']['path_units']['bps']['observed_rows']==1
+    assert r['global']['strata']['UNKNOWN']['path_units']['atr']['observed_rows']==0
+    for side in ('UP','DOWN'):
+        for group in r['global']['fixed_positive_MFE_level_groups'][side].values():
+            unknown=group['class_strata']['UNKNOWN'];assert unknown['full_rows']==0
+            for unit in ('atr','bps'):
+                assert unknown['path_units'][unit]['observed_rows']==unknown['path_units'][unit]['missing_rows']==0
+                for direction in ('UP','DOWN'):
+                    for summary in unknown['path_units'][unit]['both_sides'][direction].values():
+                        assert summary['count']==0 and summary['mean'] is None and summary['min'] is None and summary['max'] is None
+                        assert all(q['value'] is None for q in summary['quantiles'])
+
+
+def test_h4_level_class_default_report_and_all_comparable_numerics_stay_exact():
+    a=h4_fit_target_alignment_fixture();old=e.review_h4_fit_target_path_alignment(**a)
+    assert e.review_h4_fit_target_path_alignment(**a,level_class_intersections=False)==old
+    assert 'level_class_intersections' not in old
+    new=e.review_h4_fit_target_path_alignment(**h4_fit_level_class_fixture());comparable=copy.deepcopy(new)
+    del comparable['contract_sha256'];del comparable['level_class_intersections'];del comparable['level_class_intersection_scope']
+    comparable['schema_version']=old['schema_version'];comparable['provenance']['design']=old['provenance']['design']
+    for pop in (comparable['global'],*comparable['per_UTC_month'].values()):
+        for groups in pop['fixed_positive_MFE_level_groups'].values():
+            for group in groups.values():del group['class_strata']
+    assert e._seal(comparable)==old
+
+
+@pytest.mark.parametrize('value',[None,0,1,'true',np.bool_(True)])
+def test_h4_level_class_intersections_requires_strict_bool(value):
+    a=h4_fit_level_class_fixture();a['level_class_intersections']=value
+    with pytest.raises(ValueError,match='H4_ALIGNMENT_LEVEL_CLASS_BOOL'):e.review_h4_fit_target_path_alignment(**a)
+
+
+@pytest.mark.parametrize('crossed',['new_flag_old_design','old_flag_new_design','changed_new_design'])
+def test_h4_level_class_intersections_requires_exact_mode_design_pair(crossed):
+    a=h4_fit_level_class_fixture()
+    if crossed=='new_flag_old_design':a['provenance']['design']=h4_fit_target_alignment_fixture()['provenance']['design']
+    if crossed=='old_flag_new_design':a['level_class_intersections']=False
+    if crossed=='changed_new_design':a['provenance']['design']={**a['provenance']['design'],'sha256':'0'*64}
+    with pytest.raises(ValueError,match='H4_ALIGNMENT_ADOPTED_DESIGN'):e.review_h4_fit_target_path_alignment(**a)

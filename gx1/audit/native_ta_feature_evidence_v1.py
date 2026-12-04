@@ -2521,8 +2521,9 @@ def review_h4_preference_fit_margins(*, predictions_by_pass, prediction_array_he
 
 def review_h4_fit_target_path_alignment(*, source_arrays, source_array_headers, source_certificate,
         source_schema, targets, target_certificate, fit_task_contract, fit_class_prior,
-        fixed_levels, fixed_quantiles, provenance, max_rows):
+        fixed_levels, fixed_quantiles, provenance, max_rows, level_class_intersections=False):
     """Cached FIT outcomes only: fixed classes/levels, per-unit missingness, no projection."""
+    _need(type(level_class_intersections) is bool,'H4_ALIGNMENT_LEVEL_CLASS_BOOL')
     from gx1.models import native_m5_conditional_direction_v1 as owner
     from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
     from gx1.audit.native_m5_price_path_readout_v1 import _clock, _ref
@@ -2531,8 +2532,11 @@ def review_h4_fit_target_path_alignment(*, source_arrays, source_array_headers, 
     required=('design','source_arrays','source_certificate','source_schema','fit_task_contract','fit_target_certificate','fit_class_prior','fixed_levels')
     _need(type(provenance) is dict and set(required)<=set(provenance),'H4_ALIGNMENT_PROVENANCE')
     refs={k:_ref(provenance[k]) for k in required}
-    _need(refs['design']=={'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_DESIGN_V002.json',
-        'sha256':'5fc02e3872bd732153d40f308618b65d348ac52606308ccf4f115787147160fd'},'H4_ALIGNMENT_ADOPTED_DESIGN')
+    adopted_design=({'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_LEVEL_CLASS_PATH_DESIGN_001.json',
+        'sha256':'c07591acd0685317054fa1dd319af0cae8f44f59cb3d408f430664d09ddb2869'} if level_class_intersections else
+        {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FIT_TARGET_PATH_ALIGNMENT_DESIGN_V002.json',
+        'sha256':'5fc02e3872bd732153d40f308618b65d348ac52606308ccf4f115787147160fd'})
+    _need(refs['design']==adopted_design,'H4_ALIGNMENT_ADOPTED_DESIGN')
     level_ref={'path':'/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/F1_FIT_LEVELS.json',
         'sha256':'9feec8e9cc01de7566483f44b54f51ac491ecc5bcc377b75cddb624374bbc5a7'}
     _need(refs['fixed_levels']==source_certificate['levels']==source_schema['levels']==level_ref
@@ -2649,6 +2653,17 @@ def review_h4_fit_target_path_alignment(*, source_arrays, source_array_headers, 
                 take=np.zeros(n,bool);take[known]=atr[known,side,0]>=level_values[3,side,j]
                 qgroups[name][level]={'fixed_level_ATR':float(level_values[3,side,j]),'comparison':'MFE_ATR>=fixed_F1_positive_MFE_level',
                     'conditioning':'HINDSIGHT_full_path_outcome_not_first_hit_or_episode',**cell(pop&take)}
+                if level_class_intersections:
+                    cohort=qgroups[name][level]
+                    children={label:cell(pop&take&mask) for label,mask in classes.items()}
+                    _need(all(sum(v[key] for v in children.values())==cohort[key] for key in ('full_rows','known_rows','UNKNOWN_rows'))
+                        and all(children[label]['full_rows']==cohort['class_counts'][label] for label in classes)
+                        and all(sum(v['path_units'][unit][key] for v in children.values())==cohort['path_units'][unit][key]
+                            for unit in ('atr','bps') for key in ('observed_rows','missing_rows'))
+                        and all(sum(v['path_units'][unit]['observed_class_counts'][label] for v in children.values())
+                            ==cohort['path_units'][unit]['observed_class_counts'][label] for unit in ('atr','bps') for label in classes),
+                        'H4_ALIGNMENT_LEVEL_CLASS_ADDITIVE_SUPPORT')
+                    cohort['class_strata']=children
         return {'support':cell(pop),'strata':{name:cell(take) for name,take in strata.items()},
             'MFE_UP_vs_DOWN_by_MAE_upper_UP_vs_DOWN':relation,'UNRESOLVED_components':unresolved,
             'fixed_positive_MFE_level_groups':qgroups,'mask_observations':{
@@ -2656,7 +2671,10 @@ def review_h4_fit_target_path_alignment(*, source_arrays, source_array_headers, 
                 'path_observed_scale_unknown':int((pop&path[:,3]&~scale[:,3]).sum()),
                 'precise_gap_source_or_ATR_cause':'UNKNOWN_not_present_in_20_cached_arrays'}}
     months=issue.astype('datetime64[ns]').astype('datetime64[M]').astype(str)
-    return _seal({'schema_version':'gx1_H4_FIT_target_path_alignment_v1','population_role':'FIT','fold_id':'F1',
+    return _seal({'schema_version':('gx1_H4_FIT_level_class_path_intersections_v1' if level_class_intersections else 'gx1_H4_FIT_target_path_alignment_v1'),
+        **({'level_class_intersections':True,
+            'level_class_intersection_scope':'UNKNOWN_is_structurally_empty_from_known_MFE_ATR_eligibility_not_evidence_of_absent_large_moves_or_low_MAE;additivity_is_counts_support_not_class_quantiles'}
+            if level_class_intersections else {}),'population_role':'FIT','fold_id':'F1',
         'full_rows':n,'known_rows':len(active),'UNKNOWN_rows':n-len(active),'class_counts':cert['class_counts'],
         'issue_ns_sha256':metrics.digest(issue),'source_rows_sha256':metrics.digest(rows),
         'task_contract_sha256':task['contract_sha256'],'target_certificate_sha256':cert['contract_sha256'],

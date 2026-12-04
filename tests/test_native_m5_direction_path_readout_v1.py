@@ -1065,7 +1065,7 @@ def test_h4_factored_original_metadata_rejects_lifecycle_or_relabel_drift(monkey
 def h4_alignment_plan_fixture(monkeypatch):
     inputs = {value: ref('/alignment/' + value + ('.npz' if value in ('source_arrays', 'h4_fit_arrays') else '.json'))
         for value in x.H4_FIT_ALIGNMENT_INPUT_MAP.values()}
-    inputs['design'] = ref('/alignment/design.json')
+    inputs['design'] = dict(x.H4_FIT_ALIGNMENT_DESIGN_REF)
     zero = dict.fromkeys(('model_fits', 'model_constructions', 'NN_forwards', 'optimizer_updates', 'checkpoint_loads',
         'normalization_fits', 'target_statistics_fits', 'feature_gathers', 'provider_calls', 'SCORE_payload_decodes', 'TEST_rows'), 0)
     design = {'schema_version': 'gx1_H4_FIT_target_path_alignment_design_v1',
@@ -1093,6 +1093,7 @@ def test_h4_fit_alignment_builder_reuses_execution_and_only_two_payloads_without
     monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('alignment builder decoded payload'))
     plan, docs, _, _, calls = h4_alignment_plan_fixture(monkeypatch)
     assert plan['kind'] == x.H4_FIT_TARGET_ALIGNMENT_KIND and plan['execution'] == x.EXECUTION
+    assert 'level_class_intersections' not in plan
     assert len(calls) == 1 and calls[0][0] is plan
     assert plan['decode_budget'] == x.H4_FIT_ALIGNMENT_DECODE
     assert plan['limits'] == {'max_rows': 70579} and plan['summary_quantiles'] == x.ACT_QUANTILES
@@ -1149,15 +1150,20 @@ def test_h4_fit_alignment_loader_selects_twenty_members_from_two_archives_and_ch
     with pytest.raises(ValueError, match='H4_SCI_ARRAY_BYTES:mfe_atr'): x.load_packets(plan, docs)
 
 
-def test_h4_fit_alignment_report_passes_original_masks_levels_and_exact_provenance(monkeypatch):
+@pytest.mark.parametrize('intersections', [False, True])
+def test_h4_fit_alignment_report_passes_original_masks_levels_and_exact_provenance(monkeypatch, intersections):
     from gx1.audit import native_ta_feature_evidence_v1 as evidence
     plan, docs, *_ = h4_alignment_plan_fixture(monkeypatch)
+    if intersections:
+        plan['inputs']['design'] = dict(x.H4_FIT_LEVEL_CLASS_DESIGN_REF); plan['level_class_intersections'] = True
     source = {key: object() for key in x.H4_FIT_ALIGNMENT_SOURCE_KEYS}; target = {'unchanged_target': True}
     docs.update({key: {'identity': key} for key in ('source_schema', 'task_contract', 'h4_fit_certificate', 'h4_fit_class_prior', 'fixed_levels')})
     docs['source_certificate'] = {'array_headers': {key: {'original': key} for key in (*x.H4_FIT_ALIGNMENT_SOURCE_KEYS, 'unselected')}}
     calls = []
     def pure(**kwargs):
         calls.append(kwargs)
+        if intersections: assert kwargs['level_class_intersections'] is True
+        else: assert 'level_class_intersections' not in kwargs
         assert kwargs['source_arrays'] is source and kwargs['targets'] is target
         assert set(kwargs['source_array_headers']) == set(x.H4_FIT_ALIGNMENT_SOURCE_KEYS)
         assert kwargs['fixed_levels'] is docs['fixed_levels'] and kwargs['fixed_quantiles'] == x.ACT_QUANTILES
@@ -1285,4 +1291,61 @@ def test_h4_fit_alignment_metadata_separates_model_schema_and_base_path_contract
         with pytest.raises(ValueError, match='H4_FIT_ALIGNMENT_FULL_FIT_IDENTITY'):
             metadata(plan, policy, docs)
     else:
+        metadata(plan, policy, docs)
+
+
+
+def h4_level_class_metadata_fixture(monkeypatch):
+    plan, docs, policy, metadata = h4_alignment_metadata_fixture(monkeypatch)
+    plan['inputs']['design'] = dict(x.H4_FIT_LEVEL_CLASS_DESIGN_REF); plan['level_class_intersections'] = True
+    review = ref('/alignment/completed_alignment_review.json')
+    docs['design'].update(schema_version='gx1_H4_FIT_level_class_path_intersections_design_v1',
+        extends_completed_design=dict(x.H4_FIT_ALIGNMENT_DESIGN_REF), reason_review=review)
+    policy['current_work'][x.WORK_KEY]['next_FIT_level_class_path_intersection_diagnosis'] = {
+        'design': dict(x.H4_FIT_LEVEL_CLASS_DESIGN_REF), 'reason_review': review}
+    return plan, docs, policy, metadata
+
+
+def test_h4_fit_level_class_builder_adds_only_pinned_true_mode_and_preserves_twenty_array_scope(monkeypatch):
+    plan, docs, policy, _, _ = h4_alignment_plan_fixture(monkeypatch)
+    old = copy.deepcopy(plan)
+    plan['inputs']['design'] = dict(x.H4_FIT_LEVEL_CLASS_DESIGN_REF)
+    docs['design']['schema_version'] = 'gx1_H4_FIT_level_class_path_intersections_design_v1'
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('new builder decoded payload'))
+    new = x.build_h4_fit_target_alignment_plan(name='DIRECTION_H4_FIT_TARGET_ALIGNMENT_20991231_002',
+        source_owners=plan['source_owners'], design=x.H4_FIT_LEVEL_CLASS_DESIGN_REF)
+    assert new['level_class_intersections'] is True and 'level_class_intersections' not in old
+    assert new['inputs']['design'] == x.H4_FIT_LEVEL_CLASS_DESIGN_REF
+    assert all(new[key] == old[key] for key in ('kind', 'parents', 'payloads', 'execution', 'limits',
+        'summary_quantiles', 'decode_budget', *docs['design']['zero_authorities']))
+    assert new['decode_budget']['selected_arrays'] == 20 and len(new['payloads']) == 2
+
+
+def test_h4_fit_level_class_metadata_accepts_exact_extension_without_new_payload_or_parent_routes(monkeypatch):
+    plan, docs, policy, metadata = h4_level_class_metadata_fixture(monkeypatch)
+    monkeypatch.setattr(np, 'load', lambda *a, **k: pytest.fail('class metadata decoded payload'))
+    metadata(plan, policy, docs)
+    assert plan['level_class_intersections'] is True and plan['decode_budget'] == x.H4_FIT_ALIGNMENT_DECODE
+    assert docs['design']['extends_completed_design'] == policy['current_work'][x.WORK_KEY]['next_FIT_target_path_alignment_diagnosis']['design']
+
+
+@pytest.mark.parametrize('mutation', ['missing', 'false', 'integer', 'string', 'old_ref_with_true',
+    'new_schema_on_old', 'old_schema_on_new', 'unknown_ref', 'extension', 'reason', 'budget', 'source_members'])
+def test_h4_fit_level_class_rejects_mode_design_schema_or_twenty_array_drift(monkeypatch, mutation):
+    plan, docs, policy, metadata = h4_level_class_metadata_fixture(monkeypatch)
+    if mutation == 'missing': plan.pop('level_class_intersections')
+    if mutation == 'false': plan['level_class_intersections'] = False
+    if mutation == 'integer': plan['level_class_intersections'] = 1
+    if mutation == 'string': plan['level_class_intersections'] = 'true'
+    if mutation == 'old_ref_with_true': plan['inputs']['design'] = dict(x.H4_FIT_ALIGNMENT_DESIGN_REF)
+    if mutation == 'new_schema_on_old':
+        plan['inputs']['design'] = dict(x.H4_FIT_ALIGNMENT_DESIGN_REF); plan.pop('level_class_intersections')
+    if mutation == 'old_schema_on_new': docs['design']['schema_version'] = 'gx1_H4_FIT_target_path_alignment_design_v1'
+    if mutation == 'unknown_ref': plan['inputs']['design'] = ref('/arbitrary_mode.json')
+    if mutation == 'extension': docs['design']['extends_completed_design'] = ref('/other_completed_design.json')
+    if mutation == 'reason': docs['design']['reason_review'] = ref('/other_review.json')
+    if mutation == 'budget': plan['decode_budget'] = {**plan['decode_budget'], 'selected_arrays': 21}
+    if mutation == 'source_members': docs['design']['source_keys'] = [*x.H4_FIT_ALIGNMENT_SOURCE_KEYS, 'atr_asof']
+    with pytest.raises(ValueError):
+        x.validate_plan(plan)
         metadata(plan, policy, docs)

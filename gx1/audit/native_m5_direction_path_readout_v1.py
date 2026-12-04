@@ -1348,6 +1348,10 @@ def validate_h4_factored_original_references(inputs, documents, policy):
 
 
 H4_FIT_TARGET_ALIGNMENT_KIND = 'h4_fit_target_path_alignment'
+H4_FIT_ALIGNMENT_DESIGN_REF = {'path': str(H4_SAVED_ROOT / 'H4_FIT_TARGET_PATH_ALIGNMENT_DESIGN_V002.json'),
+    'sha256': '5fc02e3872bd732153d40f308618b65d348ac52606308ccf4f115787147160fd'}
+H4_FIT_LEVEL_CLASS_DESIGN_REF = {'path': str(H4_SAVED_ROOT / 'H4_FIT_LEVEL_CLASS_PATH_DESIGN_001.json'),
+    'sha256': 'c07591acd0685317054fa1dd319af0cae8f44f59cb3d408f430664d09ddb2869'}
 H4_FIT_ALIGNMENT_LEVELS = {'path': '/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/F1_FIT_LEVELS.json',
     'sha256': '9feec8e9cc01de7566483f44b54f51ac491ecc5bcc377b75cddb624374bbc5a7'}
 H4_FIT_ALIGNMENT_SOURCE_KEYS = ('issue_ns', 'source_rows', 'regression', 'regression_mask', 'regression_available_ns',
@@ -1396,6 +1400,7 @@ def build_h4_fit_target_alignment_plan(*, name, source_owners, design, source_co
         'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False, 'model_or_threshold_selection': False,
         'Entry_Exit_broker_orders_spending_promotion_authority': False,
         'scope': 'Full original F1 FIT target/path alignment and existing fixed FIT levels; descriptive only, no forecast, projection, refit or decision rule.'}
+    if inputs['design'] == H4_FIT_LEVEL_CLASS_DESIGN_REF: plan['level_class_intersections'] = True
     validate_h4_fit_target_alignment_plan(plan); validate_h4_fit_target_alignment_metadata(plan, policy, documents)
     return plan
 
@@ -1404,6 +1409,9 @@ def validate_h4_fit_target_alignment_plan(plan):
     need(plan['schema_version'] == SCHEMA + '_plan' and plan['kind'] == H4_FIT_TARGET_ALIGNMENT_KIND
          and re.fullmatch(r'DIRECTION_H4_FIT_TARGET_ALIGNMENT_[0-9]{8}_(?!000)[0-9]{3}', plan['name']) is not None
          and plan['stage'] == plan['name'].lower(), 'H4_FIT_ALIGNMENT_IDENTITY')
+    need((plan['inputs']['design'] == H4_FIT_ALIGNMENT_DESIGN_REF and 'level_class_intersections' not in plan)
+         or (plan['inputs']['design'] == H4_FIT_LEVEL_CLASS_DESIGN_REF and plan.get('level_class_intersections') is True),
+         'H4_FIT_ALIGNMENT_EXACT_DESIGN_MODE')
     root = H4_SAVED_ROOT / plan['name']
     need(plan['output_root'] == str(root) and root.resolve() == root and plan['execution'] == EXECUTION
          and type(plan['max_invocations']) is int and plan['max_invocations'] == 1, 'H4_FIT_ALIGNMENT_EXECUTION')
@@ -1428,9 +1436,16 @@ def validate_h4_fit_target_alignment_plan(plan):
 
 def validate_h4_fit_target_alignment_metadata(plan, policy, documents):
     from gx1.audit import native_m5_full_direction_study_v1 as worker
-    inputs = plan['inputs']; design = documents['design']; scoped = policy['current_work'][WORK_KEY]['next_FIT_target_path_alignment_diagnosis']
-    need(inputs['design'] == scoped['design'] and design['inputs'] == scoped['inputs']
-         and design['schema_version'] == 'gx1_H4_FIT_target_path_alignment_design_v1'
+    inputs = plan['inputs']; design = documents['design']; work = policy['current_work'][WORK_KEY]
+    original = work['next_FIT_target_path_alignment_diagnosis']; intersections = inputs['design'] == H4_FIT_LEVEL_CLASS_DESIGN_REF
+    scoped = work['next_FIT_level_class_path_intersection_diagnosis'] if intersections else original
+    need(((inputs['design'] == H4_FIT_ALIGNMENT_DESIGN_REF and 'level_class_intersections' not in plan
+             and design['schema_version'] == 'gx1_H4_FIT_target_path_alignment_design_v1')
+          or (intersections and plan.get('level_class_intersections') is True
+             and design['schema_version'] == 'gx1_H4_FIT_level_class_path_intersections_design_v1'
+             and design['extends_completed_design'] == H4_FIT_ALIGNMENT_DESIGN_REF == original['design']
+             and design['reason_review'] == scoped['reason_review']))
+         and inputs['design'] == scoped['design'] and design['inputs'] == original['inputs']
          and design['status'] == 'ADOPTED_SOURCE_QUALIFICATION_ONLY_NO_PLAN_ADMISSION'
          and design['execution'] == EXECUTION and design['summary_quantiles'] == ACT_QUANTILES
          and design['decode_budget'] == H4_FIT_ALIGNMENT_DECODE
@@ -1530,7 +1545,8 @@ def report_h4_fit_target_alignment(plan, documents, packets):
         source_array_headers={key: documents['source_certificate']['array_headers'][key] for key in H4_FIT_ALIGNMENT_SOURCE_KEYS},
         source_certificate=documents['source_certificate'], source_schema=documents['source_schema'], targets=packets['targets'],
         target_certificate=documents['h4_fit_certificate'], fit_task_contract=documents['task_contract'], fit_class_prior=documents['h4_fit_class_prior'],
-        fixed_levels=documents['fixed_levels'], fixed_quantiles=plan['summary_quantiles'], provenance=provenance, max_rows=plan['limits']['max_rows'])
+        fixed_levels=documents['fixed_levels'], fixed_quantiles=plan['summary_quantiles'], provenance=provenance, max_rows=plan['limits']['max_rows'],
+        **({'level_class_intersections': True} if plan.get('level_class_intersections') is True else {}))
     return {**output, 'counts': packets['decode_counts'], 'model_constructions': 0, 'checkpoint_loads': 0, 'normalization_fits': 0,
         'target_statistics_fits': 0, 'SCORE_payload_decodes': 0, 'target_projections': 0}
 
