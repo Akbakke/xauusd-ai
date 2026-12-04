@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_ISSUE_MIX_REVIEW_COMPLETE_NO_LATER_EDGE.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_DATA_SOURCE_QUALIFIED.
 Alle seks globale treningsporter false; SCI002 COMPLETE/konsumert, ingen aktiv jobb.
 Målet er aktivt og uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler. Støy er
@@ -110,16 +110,56 @@ Første preflight stoppet førCLAIM på signerttelemetri2stimeout; eksisterendeh
 
 ## Neste konkrete problem — overføring til nye perioder
 
-Se H4_FIT_TEMPORAL_GENERALIZATION_FEASIBILITY_001.json. Ingen ny plan eller fit innrømmet.
-Én avgrenset tidskontroll innen eksponertFIT2021 er mulig med eksisterende provider:
-tidlig2021FIT mot senere2021CONTROL, foreslått fast cutoff01.07.2021UTC.
-Egen prefix-normalisering/prior og fersk fullINITIAL kreves; helårsstatistikk gir
-ikke gyldig tidskontroll. Targetutfall må være strengt modne før cutoff.
-Konkret blokkering: eksisterende dataeier er bundet til F1–F4-datoene og trenger én
-smal eksplisitt splittbinding. Ingen provider-/modellarkitekturendring er nødvendig.
-EksisterendeF1akse slutter30.12.2021kl22UTC; ikke hevde komplett kalenderår.
-Antall/klassefordeling i prefix er umålt. Fastsett eksakte akser/modningsregel først.
-Behold genuineinputs og målet; ingen blindekstraepoker/parameterjakt/refaktorering.
+Status: DIRECTION_LOW_ADVERSE_H4_TEMPORAL_DATA_SOURCE_QUALIFIED.
+DIRECTION_H4_FIT_TEMPORAL_COHORT_20261204_001 er CLOSED_CONSUMED_COMPLETE,exit0.
+Se H4_FIT_TEMPORAL_COHORT_REVIEW_001.json / FIT_temporal_cohort_review.
+Planeb7145fe453bf683f34f1d6e519053475ae7aac0a69ce4f50289b32d280305bb;
+RESULTd3e3827d08bb26dd5debc470b77d0bfede8b8198f015e7e40acb6891e6439bf4;
+COHORT_BINDINGa72a08ba96f61cc3bdaa19b3b79b46270b9a8272f452f08c0c85313161b7a9ed.
+0,317767905s/1NPZ/5cachedarrays/0NN/model/fit/checkpoint/normfit/priorfit/
+nytargetprojeksjon/features/SCORE2022/TEST. Allesource/input/policybookendsPASS,
+CUDA aldriinitialisert; avgrenset operatørsemantikkreviewPASS, ingen konkreteavvik.
+SOURCE4968897B/FINAL3604035B separatMac/fullfsync/uavhengigmedlemsreadback verifisert.
+Originalclaim/terminal/logg/admittedsnapshot/finiteoperator bevart; ingen repokode
+ble endret for tellingen og ingen gamle engangsplaner åpnet igjen.
+
+Fast cutoff01.07.2021UTC innen eksisterendeF1akse:
+- TidligereFIT34926issues/29774kjente/5152UNKNOWN;UP7296/DOWN7890/UNRES14588.
+- SenereCONTROL35653issues/30418kjente/5235UNKNOWN;UP7880/DOWN8063/UNRES14475.
+- 23tidligerekjente grenseutfall(0UP/6DOWN/17UNRES) sensureres i tidligere view;
+  fasit måvære strengt issue+240min<cutoff, likhet avvises. Hele ytreakse beholdes.
+Begge deler har alle tre klasser; dette måler støtte, ikke årsak til svakoverføring.
+Eksponert utviklings-FIT2021, aldri urørt TEST. Sisteissue30.12.2021kl22UTC,
+ikke komplettkalenderår. Historiske inputvinduer beholdes; ingen nyD1-embargo.
+
+H4_TEMPORAL_DATA_SOURCE_QUALIFICATION_001.json: kilde kvalifisert, ingen jobb innrømmet.
+Data95400b77d2687744416cbb519a9cdc6d13320d8332a02c5591dadc33587200a1;
+test0eef68a81d281bd1e82865f7fdc7dbb1746903f2f355d0b051a416267c7b64e1.
+307additive datalinjer/241testlinjer; gamledefinisjoner beholdt bortsett én eksplisitt
+schemagren i metadata/load_context hver. 40ulikecasePASS:39fra001gjenbrukt+énrettet
+casePASS002. Eneste feil varsyntetiskfixture medulovligM5-providerflagg; kun2fixture-
+linjer rettet, produksjonskodeuendret. Original001logg/XML bevares. UavhengigreviewPASS;
+canonicalmetadata0payload/NN/statfitPASS,230sourceowners verifisert. API
+materialize_h4_temporal_data(design_ref,root,counts) produserer kun2cachedH4splitNPZ,
+ingenfeatures-/trutharkivkopier; context reprojiserer gammelF1truth iRAM medpartial-
+TFflags ogbokførerparentdecode separat. Reelle statistikkresultater og ferskINITIAL
+er ennåikke målt. Dette er kildebevis, ingen lærings-/edgepåstand.
+
+H4_FIT_TEMPORAL_DATA_BINDING_DESIGN_001.json er adoptert for denne ene datatilpasningen.
+Konkret blokkering: gammeldata.metadata/load_context er låsttil kvalifisertF1–F4,
+allTFmatureFIT oghelårsstatistikk. Én eksplisittcachedH4manifestgren i samme dataeier
+skal binde de målte aksene oggjenbruke provider/_project/packet uten gammelruteendring.
+Normalisering måfittes én gang barepå34926tidligereissues ogderes kausalehistorier;
+H4prior én gang barepå29774modnekjente. OriginalallTFprior trengs ikke for H4packet.
+Gamle70579sourcecert måikke ommerkes34926; egen cachedcohort task/cert binder ærlig
+foreldrecache+COHORT_BINDING. H4modelcontract/priorbygger er cohortgeneriske.
+Modell/forward/loss/optimizer/indikatorer/fulle8familier/5TF/fireD1felt beholdes.
+Eierh4_factored_qualification:kuneksisterendedataeier ogfaktisktilhørendetestfil;
+root:eierpolicy/jobber/testkjøring/samletkontroll. Ingen nyCLI eller nytt rammeverk.
+Ingen statistikkjobb eller fit innrømmet. Fersk fullINITIAL/mekanikk kreves før
+senereeksaktfit; helårsINITIAL/norm/prior er ikke gyldig baseline her.
+Frys kandidat/budsjett/sluttpunkt førCONTROLprognoser; intet checkpoint-/terskelvalg.
+Én deling kanmåle overføring, ikke bevise memorering som entydigårsak.
 Brukerpresisering: rett på problemet, minst mulig kode og kontrollstøy/tokenbruk.
 
 ## Siste modellresultat og bevis som beholdes

@@ -285,3 +285,244 @@ def test_packet_uses_only_genuine_features_and_dynamic_truth_cutoff(case, monkey
 def test_load_context_rejects_undeclared_population(case, population):
     with pytest.raises(ValueError, match='POPULATION'):
         data.load_context({'path': '/unused.json', 'sha256': '0'*64}, population=population)
+@pytest.fixture
+def h4_temporal_case(tmp_path, monkeypatch):
+    """One tiny full outer axis, three supported classes and one exact-cutoff censor."""
+    from gx1.audit import native_ta_feature_evidence_v1 as pure
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    ns = lambda value: int(np.datetime64(value, 'ns').astype(np.int64))
+    lo, cut, hi = map(ns, ('2021-01-01', '2021-07-01', '2022-01-01'))
+    issue = np.array([ns(value) for value in ('2021-01-04T12:00', '2021-02-01T12:00',
+        '2021-03-01T12:00', '2021-04-01T12:00', '2021-06-30T20:00',
+        '2021-07-01T12:00', '2021-08-02T12:00', '2021-09-01T12:00', '2021-10-01T12:00')], np.int64)
+    rows = np.arange(len(issue), dtype=np.int64) + 100
+    labels = np.array([0, 1, 2, -1, 0, 0, 1, 2, -1], np.int64); known = labels >= 0
+    targets = {'issue_ns': issue, 'source_rows': rows, 'preference_class': labels,
+        'preference_mask': known, 'preference_available_ns': np.where(known, issue + 240*60_000_000_000, -1)}
+    snapshot = publish(tmp_path, 'SNAPSHOT.json', {'synthetic': True})
+    base = {'schema_version': data.MANIFEST_SCHEMA, 'fold_id': 'F1', 'source_snapshot': snapshot,
+        'fit': {'lower_ns': lo, 'upper_ns': hi, 'rows': len(issue),
+            'issue_ns_sha256': digest(issue), 'source_rows_sha256': digest(rows)}}
+    base_ref = publish(tmp_path, 'F1_MANIFEST.json', base)
+    path = issue_path_contract()
+    coordinates = [{'name': 'unused_' + str(i)} for i in range(35)]
+    for col, (side, field) in enumerate(((side, field) for side in ('UP', 'DOWN')
+            for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper')), 22):
+        coordinates[col] = {'name': field + '.H4.' + side + '.ATR', 'field': field + '_atr',
+            'index': [3, 0 if side == 'UP' else 1], 'mask': 'path_observed&scale_known',
+            'unit': 'issue_causal_TF_ATR'}
+    schema = pure._seal({'fold_id': 'F1', 'base_target_contract_sha256': path['contract_sha256'],
+        'timeframes': path['timeframes'], 'side_order': ['UP', 'DOWN'], 'model_input': False,
+        'unknown_float': 'NaN_with_false_mask', 'regression': coordinates,
+        'regression_names': [c['name'] for c in coordinates]})
+    schema_ref = publish(tmp_path, 'MODEL_SCHEMA.json', schema)
+    source = {'fold_id': 'F1', 'population_role': 'FIT', 'M1_used': False, 'TEST_rows': 0,
+        'model_schema': schema_ref, 'target_contract_sha256': schema['contract_sha256'],
+        'arrays': publish(tmp_path, 'EVENTS.npz', b'never-loaded'),
+        'lower_ns': lo, 'upper_ns': hi, 'rows': len(issue),
+        'issue_ns_sha256': digest(issue), 'source_rows_sha256': digest(rows)}
+    source_ref = publish(tmp_path, 'SOURCE_CERTIFICATE.json', source)
+    parent_design = publish(tmp_path, 'PARENT_DESIGN.json', {'synthetic': True})
+    parent_task = pure.h4_preference_fit_contract(source_certificate=source, source_certificate_ref=source_ref,
+        source_schema=schema, source_schema_ref=schema_ref, fit_cutoff_ns=hi,
+        expected_class_counts=[3, 2, 2], design_ref=parent_design)
+    cached = pure._seal({'schema_version': data._H4_SCHEMA + '_target_certificate',
+        'fold_id': 'F1', 'population_role': 'FIT', 'rows': len(issue), 'known_rows': 7,
+        'unknown_rows': 2, 'class_counts': [3, 2, 2], 'fit_cutoff_ns': hi,
+        **{k: parent_task[k] for k in ('source_certificate', 'source_arrays', 'source_schema', 'design_ref',
+            'original_target_contract_sha256', 'issue_ns_sha256', 'source_rows_sha256')},
+        'array_headers': data._headers(targets), 'task_contract_sha256': parent_task['contract_sha256']})
+    cached_ref = publish(tmp_path, 'CACHED_CERTIFICATE.json', cached)
+    payload = __import__('io').BytesIO(); np.savez_compressed(payload, **targets)
+    target_ref = publish(tmp_path, 'CACHED_TARGETS.npz', payload.getvalue())
+    splits = {}
+    for name, selected, upper in (('earlier_FIT', issue < cut, cut), ('later_CONTROL', issue >= cut, hi)):
+        take = np.flatnonzero(selected).astype(np.int64)
+        own = {k: a[take].copy() for k, a in targets.items()}
+        if name == 'earlier_FIT':
+            # Equality at cutoff must be UNKNOWN, even though it was known in full-year FIT.
+            own['preference_mask'][-1] = False
+            own['preference_class'][-1] = own['preference_available_ns'][-1] = -1
+        mask = own['preference_mask']
+        splits[name] = {'rows': len(take), 'known_rows': int(mask.sum()), 'UNKNOWN_rows': int((~mask).sum()),
+            'class_counts': [1, 1, 1], 'source_position_sha256': digest(take),
+            'array_headers': data._headers(own), 'first_issue_ns': int(own['issue_ns'][0]),
+            'last_issue_ns': int(own['issue_ns'][-1]), 'max_known_available_ns': int(own['preference_available_ns'][mask].max())}
+    cohort = {'full_axis_rows': len(issue), 'full_cached_known': 7, 'full_cached_UNKNOWN': 2,
+        'boundary_known_censored': 1, 'outer_earlier_axis_preserved': True,
+        'fit_known_endpoint_strictly_before_control': True, 'split': splits}
+    cohort_ref = publish(tmp_path, 'COHORT_BINDING.json', cohort)
+    design = {'schema_version': 'gx1_H4_fixed_temporal_data_binding_design_v1',
+        'status': 'ADOPTED_SOURCE_PREPARATION_ONLY_NO_EXECUTION', 'base_fold_manifest': base_ref,
+        'cached_H4_certificate': cached_ref, 'cached_H4_targets': target_ref, 'cohort_binding': cohort_ref,
+        'lower_ns': lo, 'cutoff_ns': cut, 'upper_ns': hi,
+        'earlier': {k: splits['earlier_FIT'][k] for k in ('rows', 'known_rows', 'UNKNOWN_rows', 'class_counts')},
+        'later': {k: splits['later_CONTROL'][k] for k in ('rows', 'known_rows', 'UNKNOWN_rows', 'class_counts')},
+        **{k: False for k in ('statistics_materialization_authorized', 'new_fit_admitted',
+            'training_authorized', 'NN_forwards_authorized', 'TEST_authorized', 'trading_authority')}}
+    design_ref = publish(tmp_path, 'DESIGN.json', design); monkeypatch.setattr(data, 'H4_TEMPORAL_DESIGN', design_ref)
+    target = hlc.all_tf_provider_hlc_state_contract(); spec = objective._native_future_state_spec(target)
+    starts = np.empty((len(issue), 5), np.int64); ends = starts.copy()
+    for j, tf in enumerate(objective.TIMEFRAMES):
+        duration = spec['tf_duration_ns'][tf]; origin = spec['tf_origin_ns'][tf]
+        starts[:, j] = origin + ((issue - origin + duration - 1) // duration) * duration
+        ends[:, j] = starts[:, j] + duration
+    mt = ends < hi; obs = publish(tmp_path, 'OBSERVATION.json', {'synthetic': True})
+    obs.update(target_contract_sha256=target['contract_sha256'], source_binding_sha256=target['provider_hlc_source_binding_sha256'])
+    truth = {'issue_ns': issue, 'target_start_ns': starts, 'validity_ns': ends,
+        'target_present': np.ones_like(mt), 'mature': mt.copy(), 'nominal_complete': np.ones_like(mt),
+        'state_window_complete': mt.copy(), 'partial_range_active': np.zeros_like(mt),
+        'activity_known': mt.copy(), 'activity': mt.copy(), 'side_known': mt.copy(),
+        'side_up': mt.copy(), 'provider_hlc_observed': mt.copy(), 'state_hlc_observed': mt.copy(),
+        'target_observation_certificate_ref': obs}
+    truth['provider_hlc_observed'][:, 0] = False
+    objective._native_future_state_truth(truth, rows=len(issue), fold_upper_ns=hi, target_contract=target)
+    fields = training.all_tf_provider_hlc_truth_fields(target)
+    for key in fields: truth[key].flags.writeable = False
+    calls = {'normalization': []}
+    class Provider:
+        issue_ns = issue; source_row = rows; input_ready = np.ones(len(issue), np.bool_)
+        def input_binding(self, normalization):
+            return {'input_normalization_sha256': normalization['contract_sha256']}
+    provider = Provider()
+    def norm_fit(p, *, fit_source_rows, cutoff_ns):
+        assert p is provider
+        calls['normalization'].append((fit_source_rows.copy(), cutoff_ns))
+        positions = np.searchsorted(rows, fit_source_rows)
+        return pure._seal({'fit_population': {'cutoff_ns': cutoff_ns, 'issue_rows': len(fit_source_rows),
+            'selected_issue_ns_sha256': digest(issue[positions]), 'selected_source_rows_sha256': digest(fit_source_rows)}})
+    owner = SimpleNamespace(read=read, ref=ref, development_publish=publish)
+    cache = SimpleNamespace(fit_technical_only_normalization=norm_fit)
+    monkeypatch.setattr(data, '_owners', lambda: (owner, training, objective, cache))
+    actual_metadata = data.metadata; actual_context = data.load_context
+    parent_checked = {'manifest_value': base}
+    def metadata(binding):
+        return parent_checked if binding == base_ref else actual_metadata(binding)
+    def context(binding, *, population='fit', shared_provider=None):
+        if binding != base_ref:
+            return actual_context(binding, population=population, shared_provider=shared_provider)
+        assert population == 'fit'
+        return {'provider': provider if shared_provider is None else shared_provider, 'truth': truth,
+            'source_rows': rows, 'target_contract': target, 'positions': np.arange(len(issue), dtype=np.int64),
+            'feature_archive_decodes': int(shared_provider is None), 'target_archive_decodes': 1}
+    monkeypatch.setattr(data, 'metadata', metadata); monkeypatch.setattr(data, 'load_context', context)
+    output = tmp_path / 'TEMPORAL'; output.mkdir()
+    return SimpleNamespace(root=output, design=design, design_ref=design_ref, counts=dict.fromkeys(data.H4_TEMPORAL_COUNTERS, 0),
+        provider=provider, calls=calls, original=targets, truth=truth, cohort=cohort, base_ref=base_ref)
+
+
+def test_h4_temporal_materialization_keeps_outer_axis_and_own_prefix_statistics(h4_temporal_case):
+    c = h4_temporal_case; before = data._headers(c.original)
+    result = data.materialize_h4_temporal_data(c.design_ref, c.root, c.counts)
+    assert result['counts'] == dict(feature_cache_payload_loads=1, parent_target_archive_loads=1,
+        parent_truth_fields_decoded=14, cached_H4_archive_loads=1, cached_H4_arrays_decoded=5,
+        normalization_fits=1, H4_prior_fits=1, cached_H4_target_splits=2,
+        target_archive_writes=2, target_archive_readbacks=2, target_certificates=2,
+        task_contract_writes=1, input_binding_writes=1, manifests=1)
+    assert len(list(c.root.glob('*.npz'))) == 2
+    checked = data.metadata(result['manifest']); prior = checked['H4_fit_class_prior']
+    assert prior['rows'] == 5 and prior['known_rows'] == 3 and prior['unknown_rows'] == 2
+    assert prior['class_counts'] == [1, 1, 1] and prior['probabilities'] == [1/3]*3
+    assert checked['h4_task_contract']['parent_task_contract_sha256'] != checked['h4_task_contract']['contract_sha256']
+    assert len(c.calls['normalization']) == 1
+    selected, cutoff = c.calls['normalization'][0]
+    assert np.array_equal(selected, c.original['source_rows'][:5]) and cutoff == c.design['cutoff_ns']
+    fit = data.load_context(result['manifest'], shared_provider=c.provider)
+    control = data.load_context(result['manifest'], population='score', shared_provider=c.provider)
+    assert fit['rows'] == 5 and control['rows'] == 4
+    assert fit['population_role'] == 'FIT' and control['population_role'] == 'CONTROL'
+    assert 'prior' not in fit and fit['H4_fit_class_prior'] == control['H4_fit_class_prior']
+    assert fit['normalization'] == control['normalization']
+    assert not fit['h4_targets']['preference_mask'][-1]
+    assert fit['h4_targets']['preference_class'][-1] == fit['h4_targets']['preference_available_ns'][-1] == -1
+    assert not fit['truth']['mature'][-1, -1] and fit['truth']['nominal_complete'][-1, -1]
+    assert not fit['truth']['activity_known'][-1, -1]
+    assert fit['target_archive_decodes'] == fit['cached_H4_target_archive_decodes'] == 1
+    assert fit['feature_archive_decodes'] == 0 and not fit['h4_targets']['issue_ns'].flags.writeable
+    assert data._headers(c.original) == before
+
+
+def test_h4_temporal_metadata_never_loads_payload_or_fits(h4_temporal_case, monkeypatch):
+    from gx1.audit import native_ta_feature_evidence_v1 as pure
+    c = h4_temporal_case; result = data.materialize_h4_temporal_data(c.design_ref, c.root, c.counts)
+    def forbidden(*args, **kwargs): raise AssertionError('H4_METADATA_PAYLOAD_OR_FIT')
+    monkeypatch.setattr(np, 'load', forbidden)
+    monkeypatch.setattr(data._owners()[3], 'fit_technical_only_normalization', forbidden)
+    monkeypatch.setattr(pure, 'fit_h4_preference_class_prior', forbidden)
+    assert data.metadata(result['manifest'])['h4_task_contract']['rows'] == 5
+
+
+@pytest.mark.parametrize('fault', ['reference', 'cutoff', 'lower', 'upper'])
+def test_h4_temporal_design_reference_and_fixed_dates_are_strict(h4_temporal_case, monkeypatch, fault):
+    c = h4_temporal_case; binding = dict(c.design_ref)
+    if fault == 'reference':
+        binding['sha256'] = '0'*64
+    else:
+        design = copy.deepcopy(c.design); design[fault + '_ns'] += 300_000_000_000
+        binding = publish(c.root, 'OTHER_DESIGN.json', design)
+        monkeypatch.setattr(data, 'H4_TEMPORAL_DESIGN', binding)
+    with pytest.raises(ValueError, match='H4_TEMPORAL_DESIGN'):
+        data.materialize_h4_temporal_data(binding, c.root, c.counts)
+    assert not c.calls['normalization']
+
+
+@pytest.mark.parametrize('fault', ['cohort', 'base', 'cutoff', 'positions', 'certificate'])
+def test_h4_temporal_metadata_rejects_cohort_reference_and_axis_drift(h4_temporal_case, fault):
+    c = h4_temporal_case; result = data.materialize_h4_temporal_data(c.design_ref, c.root, c.counts)
+    manifest = read(result['manifest'])
+    if fault in ('cohort', 'base'):
+        manifest['cohort_binding' if fault == 'cohort' else 'base_fold_manifest']['sha256'] = 'f'*64
+    elif fault == 'cutoff': manifest['fit']['upper_ns'] += 300_000_000_000
+    elif fault == 'positions': manifest['fit']['selection']['source_position_sha256'] = 'f'*64
+    else: manifest['fit']['certificate'] = manifest['score']['certificate']
+    forged = publish(c.root, 'FORGED_MANIFEST.json', manifest)
+    with pytest.raises((ValueError, AssertionError)): data.metadata(forged)
+
+
+@pytest.mark.parametrize('fault', ['normalization_cutoff', 'normalization_axis', 'normalization_rows',
+    'prior_counts', 'prior_probabilities', 'prior_known_axis', 'prior_task'])
+def test_h4_temporal_metadata_rejects_statistics_from_another_cohort(h4_temporal_case, fault):
+    from gx1.audit import native_ta_feature_evidence_v1 as pure
+    c = h4_temporal_case; result = data.materialize_h4_temporal_data(c.design_ref, c.root, c.counts)
+    manifest = read(result['manifest'])
+    key = 'normalization' if fault.startswith('normalization') else 'H4_fit_class_prior'
+    value = read(manifest[key])
+    if fault == 'normalization_cutoff': value['fit_population']['cutoff_ns'] = c.design['upper_ns']
+    if fault == 'normalization_axis': value['fit_population']['selected_issue_ns_sha256'] = 'f'*64
+    if fault == 'normalization_rows': value['fit_population']['issue_rows'] -= 1
+    if fault == 'prior_counts': value['class_counts'] = [2, 1, 1]
+    if fault == 'prior_probabilities': value['probabilities'] = [0.5, 0.25, 0.25]
+    if fault == 'prior_known_axis': value['active_FIT_source_rows_sha256'] = 'f'*64
+    if fault == 'prior_task': value['task_contract'] = c.base_ref
+    value = pure._seal({k: v for k, v in value.items() if k != 'contract_sha256'})
+    manifest[key] = publish(c.root, 'OTHER_STATISTICS.json', value)
+    if key == 'normalization':
+        binding = {'input_normalization_sha256': value['contract_sha256']}
+        manifest['input_binding'] = binding
+        manifest['input_binding_ref'] = publish(c.root, 'OTHER_BINDING.json', binding)
+    forged = publish(c.root, 'FORGED_MANIFEST.json', manifest)
+    with pytest.raises(ValueError, match='H4_TEMPORAL_OWN_STATISTICS'): data.metadata(forged)
+
+
+@pytest.mark.parametrize('fault', ['unknown_label', 'unknown_available', 'known_available', 'cutoff_equality'])
+def test_h4_temporal_unknown_and_exact_endpoint_are_not_relabelled(h4_temporal_case, fault):
+    c = h4_temporal_case
+    arrays = {k: a[:5].copy() for k, a in c.original.items()}
+    arrays['preference_mask'][-1] = False
+    arrays['preference_class'][-1] = arrays['preference_available_ns'][-1] = -1
+    if fault == 'unknown_label': arrays['preference_class'][3] = 2
+    if fault == 'unknown_available': arrays['preference_available_ns'][3] = arrays['issue_ns'][3]
+    if fault == 'known_available': arrays['preference_available_ns'][0] += 300_000_000_000
+    if fault == 'cutoff_equality':
+        arrays['preference_mask'][-1] = True; arrays['preference_class'][-1] = 0
+        arrays['preference_available_ns'][-1] = c.design['cutoff_ns']
+    with pytest.raises(ValueError, match='H4_TEMPORAL_UNKNOWN_MATURITY'):
+        data._h4_temporal_target_domain(arrays, c.design['lower_ns'], c.design['cutoff_ns'])
+
+
+def test_h4_temporal_split_payload_tamper_is_rejected(h4_temporal_case):
+    c = h4_temporal_case; result = data.materialize_h4_temporal_data(c.design_ref, c.root, c.counts)
+    binding = read(result['manifest'])['fit']['arrays']; path = Path(binding['path'])
+    path.write_bytes(path.read_bytes() + b'tamper')
+    with pytest.raises(ValueError, match='H4_TEMPORAL_ARRAY_BYTES'):
+        data.load_context(result['manifest'], shared_provider=c.provider)
