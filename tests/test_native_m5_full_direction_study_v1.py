@@ -4247,7 +4247,7 @@ def test_h4_linear_source_bridge_rejects_changed_scope_or_old_numerics(monkeypat
             return value.replace("if __name__ == '__main__':\n    _dispatch_h4_linear_main()","if __name__ == '__main__':\n    _dispatch_scientific_main()",1)
         return value
     monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(ValueError,match='H4_LINEAR_(SOURCE|INITIAL_REUSE)_'):x.h4_linear_source_bridge()
+    with pytest.raises(ValueError,match='H4_LINEAR_(SOURCE|INITIAL_REUSE|FIT_WARNING)_'):x.h4_linear_source_bridge()
 
 
 def _h4_linear_initial_reuse_fixture(monkeypatch):
@@ -4333,4 +4333,169 @@ def test_h4_linear_initial_reuse_bridge_rejects_undeclared_new_admission_changes
             return value.replace('parent_role=label,child_role=role)','parent_role=label,child_role="warm")',1)
         return value
     monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(ValueError,match='H4_LINEAR_INITIAL_REUSE_'):x.h4_linear_source_bridge()
+    with pytest.raises(ValueError,match='H4_LINEAR_(INITIAL_REUSE|FIT_WARNING)_'):x.h4_linear_source_bridge()
+
+
+def test_h4_linear_fit_diagnostic_has_only_full_FIT_fit_prediction_and_state_counts():
+    counts=x._h4_linear_limits('fit_diagnostic')
+    assert counts['classifier_fits']==2 and counts['view_batches']==364 and counts['view_rows']==34926
+    assert counts['prediction_calls']==1 and counts['prediction_rows']==34926
+    assert counts['linear_state_archive_writes']==1 and counts['linear_state_archive_readbacks']==2
+    assert all(counts[k]==0 for k in('CONTROL_rows','NN_forwards','TEST_rows','normalization_fits','target_statistics_fits',
+        'frozen_prediction_packet_loads','frozen_prediction_arrays_decoded','SCORE_source_npz_decodes','SCORE_source_arrays_decoded'))
+
+
+@pytest.mark.parametrize('admitted',[False,True])
+def test_h4_linear_fit_diagnostic_gate_has_only_exact_bounded_training_authority(monkeypatch,admitted):
+    plan,binding,policy=gate(monkeypatch,admitted);plan['role']='fit_diagnostic'
+    for k in('training_enabled','native_training_enabled'):policy[k]=admitted
+    policy['probe']['training_authorized']=admitted
+    x._h4_linear_gate(policy,plan,binding,admitted)
+    policy['full_val_allowed']=True
+    with pytest.raises(ValueError,match='H4_LINEAR_GLOBAL_FLAGS'):x._h4_linear_gate(policy,plan,binding,admitted)
+
+
+def _h4_warning_reuse_fixture(monkeypatch):
+    publisher='gx1/contracts/immutable_event_authority_v1.py';publisher_test='tests/test_immutable_event_authority_v1.py'
+    pure='gx1/contracts/entry_direction_probability_reference_v1.py';pure_test='tests/test_entry_direction_probability_reference_v1.py'
+    first={x.SELF_PATH:'1'*64,x.SELF_TEST:'2'*64,publisher:'3'*64,pure:'4'*64,pure_test:'5'*64,
+        **{'stable_'+str(i)+'.py':'6'*64 for i in range(228)}}
+    before={**first,x.SELF_PATH:'7'*64,x.SELF_TEST:'8'*64,publisher:'9'*64,publisher_test:'a'*64}
+    current={**before,x.SELF_PATH:'b'*64,x.SELF_TEST:'c'*64,pure:'d'*64,pure_test:'e'*64}
+    root=Path(x.H4_LINEAR_DESIGN['path']).parent
+    parents={role:{'plan':{'path':str(root/(name+'_PLAN.json')),'sha256':plan},
+        'result':{'path':str(root/name/'RESULT.json'),'sha256':result},
+        **{k:ref('/'+role+'_'+k+'.json')for k in('claim','terminal','SOURCE_receipt','SOURCE_manifest','FINAL_receipt','FINAL_manifest')}}
+        for role,(name,plan,result)in x._H4_LINEAR_WARNING_PASSED.items()}
+    metadata={'linear_contract':{'same':True},'FIT_rows':34926}
+    inputs={'linear_design':dict(x.H4_LINEAR_DESIGN),'normalization':ref('/own_prefix_norm.json')}
+    plans={role:{'profile':'h4_linear_cpu','role':role,'source_owners':copy.deepcopy(first if role=='initial'else before),
+        'metadata':copy.deepcopy(metadata),'recipe':x._h4_linear_owner().fixed_direction_probability_config(),
+        'inputs':copy.deepcopy(inputs)}for role in parents}
+    worker={'current_worker_sha256':current[x.SELF_PATH]}
+    pure_bridge={'old_source_sha256':before[pure],'new_source_sha256':current[pure]}
+    spec={'observed_failure_plan':ref('/original_failed_SCI001.json'),'observed_failure_terminal':ref('/original_failed_terminal.json'),
+        'warning_diagnostic_fix':ref('/warning_fix.json')}
+    pubref=ref(root/'H4_LINEAR_PUBLISHER_INITIAL_REUSE_001.json');binding=ref(root/'H4_LINEAR_FIT_WARNING_REUSE_001.json')
+    proof={'schema_version':'gx1_H4_linear_fit_warning_reuse_v1','status':'PASS_EXACT_QUALIFICATION_REUSE_WARNING_BRANCH_ONLY',
+        'diagnostic_design':dict(x.H4_LINEAR_FIT_WARNING_DESIGN),'original_failure_plan':spec['observed_failure_plan'],
+        'original_failure_terminal':spec['observed_failure_terminal'],'warning_diagnostic_fix':spec['warning_diagnostic_fix'],
+        'publisher_initial_reuse':pubref,'parents':copy.deepcopy(parents),
+        'parent_source_owners':{role:copy.deepcopy(p['source_owners'])for role,p in plans.items()},
+        'source_owners':copy.deepcopy(current),'linear_contract':copy.deepcopy(metadata['linear_contract']),
+        'numerical_inputs':copy.deepcopy(inputs),'worker_io_bridge':copy.deepcopy(worker),'pure_warning_bridge':copy.deepcopy(pure_bridge)}
+    policy={'current_work':{x.WORK_KEY:{'next_H4_linear_control':{'initial_reuse_bridge':pubref,
+        'fit_warning_diagnostic':{'design':dict(x.H4_LINEAR_FIT_WARNING_DESIGN),'reuse_bridge':binding}}}}}
+    publisher_proof={'old_source_owners':first,'new_source_owners':before}
+    def read(b):
+        if b['path']==binding['path']:return proof
+        if b['path']==pubref['path']:return publisher_proof
+        for role,refs in parents.items():
+            if b['path']==refs['plan']['path']:return plans[role]
+        raise AssertionError('unbound synthetic metadata '+b['path'])
+    original=Path.read_text
+    monkeypatch.setattr(Path,'read_text',lambda path,*a,**k:json.dumps(policy)if path==x.base.POLICY else original(path,*a,**k))
+    monkeypatch.setattr(x.base,'read',read);monkeypatch.setattr(x,'_h4_linear_fit_warning_design',lambda b:spec)
+    monkeypatch.setattr(x,'h4_linear_source_bridge',lambda:worker)
+    monkeypatch.setattr(x,'_h4_linear_warning_source_bridge',lambda:pure_bridge)
+    return parents,plans,current,metadata,inputs,proof,policy,binding,publisher_proof
+
+
+@pytest.mark.parametrize('parent_role',['initial','warm','cold'])
+@pytest.mark.parametrize('child_role',['fit_diagnostic','scientific'])
+def test_h4_warning_reuse_accepts_only_exact_passed_three_parent_maps(monkeypatch,parent_role,child_role):
+    parents,plans,source,metadata,inputs,proof,policy,binding,_=_h4_warning_reuse_fixture(monkeypatch)
+    before=copy.deepcopy((parents,plans,source,metadata,inputs,proof,policy))
+    assert x._h4_linear_diagnostic_parent_reuse(parents[parent_role],plans[parent_role],source,metadata,inputs,
+        parent_role=parent_role,child_role=child_role,diagnostic_design=x.H4_LINEAR_FIT_WARNING_DESIGN)==binding
+    assert (parents,plans,source,metadata,inputs,proof,policy)==before
+
+
+@pytest.mark.parametrize('fault',['failed_warm','failed_scientific','different_result','initial_child','cold_child',
+    'extra_source_change','added_owner','removed_owner','wrong_source_map','wrong_parent_map','wrong_parent_refs',
+    'wrong_pure_branch','wrong_worker','wrong_design','wrong_original_failure','wrong_fix','wrong_publisher_lineage',
+    'different_contract','different_recipe','different_inputs','wrong_status','missing_policy'])
+def test_h4_warning_reuse_denies_failed_or_changed_parent_source_and_numerics(monkeypatch,fault):
+    parents,plans,source,metadata,inputs,proof,policy,binding,pub=_h4_warning_reuse_fixture(monkeypatch)
+    role='warm';child='fit_diagnostic';refs=copy.deepcopy(parents[role]);plan=plans[role]
+    if fault=='failed_warm':refs['plan']['path']=refs['plan']['path'].replace('20261204_002','20261204_001')
+    elif fault=='failed_scientific':role='scientific'
+    elif fault=='different_result':refs['result']['sha256']='0'*64
+    elif fault=='initial_child':child='initial'
+    elif fault=='cold_child':child='cold'
+    elif fault=='extra_source_change':source['stable_0.py']='0'*64
+    elif fault=='added_owner':source['extra.py']='0'*64
+    elif fault=='removed_owner':source.pop('stable_0.py')
+    elif fault=='wrong_source_map':proof['source_owners'][x.SELF_PATH]='0'*64
+    elif fault=='wrong_parent_map':proof['parent_source_owners']['warm'][x.SELF_PATH]='0'*64
+    elif fault=='wrong_parent_refs':proof['parents']['cold']['result']['sha256']='0'*64
+    elif fault=='wrong_pure_branch':proof['pure_warning_bridge']={'changed':True}
+    elif fault=='wrong_worker':proof['worker_io_bridge']={'changed':True}
+    elif fault=='wrong_design':proof['diagnostic_design']=ref('/another_design.json')
+    elif fault=='wrong_original_failure':proof['original_failure_terminal']=ref('/another_failure.json')
+    elif fault=='wrong_fix':proof['warning_diagnostic_fix']=ref('/another_fix.json')
+    elif fault=='wrong_publisher_lineage':pub['new_source_owners']={}
+    elif fault=='different_contract':metadata['linear_contract']={'changed':True}
+    elif fault=='different_recipe':plan['recipe']={**plan['recipe'],'max_iter':501}
+    elif fault=='different_inputs':inputs['normalization']=ref('/later_norm.json')
+    elif fault=='wrong_status':proof['status']='NOT_QUALIFIED'
+    else:policy['current_work'][x.WORK_KEY]['next_H4_linear_control']['fit_warning_diagnostic'].pop('reuse_bridge')
+    with pytest.raises(ValueError,match='H4_LINEAR_DIAGNOSTIC_REUSE_'):
+        x._h4_linear_diagnostic_parent_reuse(refs,plan,source,metadata,inputs,parent_role=role,child_role=child,
+            diagnostic_design=x.H4_LINEAR_FIT_WARNING_DESIGN)
+
+
+def test_h4_fit_diagnostic_warning_failure_never_loads_CONTROL_or_frozen_state(monkeypatch,tmp_path):
+    target={'issue_ns':np.arange(3,dtype=np.int64),'source_rows':np.arange(3,dtype=np.int64),
+        'preference_class':np.arange(3,dtype=np.int64),'preference_mask':np.ones(3,bool)}
+    calls=[]
+    def context(plan,population,counts,shared_provider=None):
+        calls.append(population);return {'rows':3},target,np.arange(3,dtype=np.int64)
+    monkeypatch.setattr(x,'_h4_linear_context',context);monkeypatch.setattr(x,'_h4_linear_matrix',lambda *a:np.zeros((3,2),np.float64))
+    monkeypatch.setattr(x,'_h4_linear_process',lambda:{'pid':1})
+    def fail(*a,**k):raise ValueError('H4_LINEAR_FIT_WARNING: synthetic observed warning')
+    monkeypatch.setattr(x._h4_linear_owner(),'fit_h4_linear_reference',fail)
+    plan={'role':'fit_diagnostic','metadata':{'linear_contract':{}},'limits':x._h4_linear_limits('fit_diagnostic'),
+        'model_function':'linear_h4_factored_preference'}
+    with pytest.raises(ValueError,match='synthetic observed warning'):x._h4_linear_execute(plan,tmp_path)
+    assert calls==['fit'] and list(tmp_path.iterdir())==[]
+
+
+def test_h4_warning_source_bridge_reverses_only_failure_branch_and_rejects_successful_path_edit(monkeypatch):
+    proof=x._h4_linear_warning_source_bridge()
+    assert proof['whole_pure_source_exact_after_reverse'] is proof['successful_fit_numerics_and_config_unchanged'] is True
+    original=Path.read_text;path=Path(proof['path'])
+    def changed(p,*a,**k):
+        value=original(p,*a,**k)
+        return value.replace('        model.fit(rows, labels)','        model.fit(rows, labels + 1)',1)if p==path else value
+    monkeypatch.setattr(Path,'read_text',changed)
+    with pytest.raises(ValueError,match='H4_LINEAR_WARNING_PURE_'):x._h4_linear_warning_source_bridge()
+
+
+def _h4_warning_builder_guard_fixture(monkeypatch):
+    paths={x.SELF_PATH,x.SELF_TEST,'gx1/contracts/entry_direction_probability_reference_v1.py',
+        'tests/test_entry_direction_probability_reference_v1.py',x.MODEL_PATH,'gx1/models/native_m5_price_path_research_v1.py',
+        'gx1/audit/native_future_state_oof_prefix_data_v1.py','gx1/audit/native_ta_feature_evidence_v1.py',
+        'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh'}
+    monkeypatch.setattr(x.base,'sha',lambda p:'a'*64)
+    monkeypatch.setattr(x,'_h4_linear_inputs',lambda *a:({},None,{}, {},None))
+    return {p:'a'*64 for p in paths}
+
+
+@pytest.mark.parametrize('role',['fit_diagnostic','scientific'])
+def test_h4_warning_new_fit_or_SCI_cannot_omit_diagnostic_design(monkeypatch,role):
+    source=_h4_warning_builder_guard_fixture(monkeypatch)
+    with pytest.raises(ValueError,match='H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_'+role.upper()+'_20261204_002',role=role,source_owners=source,
+            parent={k:{}for k in('initial','warm','cold')})
+
+
+def test_h4_warning_SCI_cannot_use_only_three_old_qualifiers_without_COMPLETE_fit_diagnostic(monkeypatch):
+    source=_h4_warning_builder_guard_fixture(monkeypatch)
+    spec={k:ref('/'+k+'.json')for k in('warning_diagnostic_fix','observed_failure_plan','observed_failure_terminal','failure_review')}
+    monkeypatch.setattr(x,'_h4_linear_fit_warning_design',lambda *a:spec)
+    def forbidden(*a,**k):raise AssertionError('No parent may be read before exact fourth role is bound')
+    monkeypatch.setattr(x,'_h4_linear_parent',forbidden)
+    with pytest.raises(ValueError,match='H4_LINEAR_PARENT_ROLES'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002',role='scientific',source_owners=source,
+            parent={k:{}for k in('initial','warm','cold')},diagnostic_design=x.H4_LINEAR_FIT_WARNING_DESIGN)

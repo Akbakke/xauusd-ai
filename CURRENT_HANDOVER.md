@@ -7,7 +7,7 @@ Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
 kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
 Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
 
-Status: H4_LINEAR_SCIENTIFIC_FAILED_CONSUMED_NO_CONTROL_RESULT.
+Status: H4_LINEAR_FIT_WARNING_DIAGNOSTIC_SOURCE_QUALIFIED.
 Den avgrensede tidskontrollen er fullført. Den etterfølgende faste lineære C1/L2-
 kontrollen kom gjennom mekanikkvalifisering, men scientificFIT ble avvist på en
 solveradvarsel før prediksjon/CONTROL. Hele sammenligningsmålet er IKKE fullført.
@@ -18,6 +18,24 @@ Bevar33utrackede `configs/research/NATIVE_TA_OOF_*`. De forklarer generisk
 BLOCK_DIRTY_WORKTREE; OPEN_QUALIFICATION_REQUIREMENTS består. Ingen universell main-fit-PASS.
 Prosjektmålet er fortsatt uoppnådd: meningsfulle OPP/NED-bevegelser med liten konservativ
 preMFE-MAE fra minutter til timer/dager, som grunnlag for senere handler.
+
+## Aktuell grense — separat FIT-only advarseldiagnostikk
+
+H4_LINEAR_FIT_WARNING_DIAGNOSTIC_DESIGN_001.json er adoptert og kildekvalifisert.
+103 fokuserte worker-case og faktisk canonical metadata uten payload/state/fit/CLAIM
+bestod. H4_LINEAR_SOURCE_QUALIFICATION_003.json binder234 eiere og eksakt gjenbruk av
+de tre beståtte foreldrene via H4_LINEAR_FIT_WARNING_REUSE_001.json. Hele purefilen
+reverseres eksakt ved bare å ta tilbake warninggrenen. Gamle workerbytes er bevart.
+Ny SCI krever eksplisitt diagnostic-design og ekte COMPLETE FIT-diagnostikk.
+Én ny kvalifisert engangsplan skal måle faktisk advarsel på samme34926 tidligereFIT,
+med helt uendret C1/L2/LBFGS/tol1e-4/maks500. Ingen CONTROL/nativeprognoser/prisbane-
+skårer eller nyoppkrift følger. Alle porter forblir false til eksakt kvalifikasjon,
+preflight og fysisk SOURCE er ferdige. Original scientific001 relanseres aldri.
+Kravet om nytt operatør-ja ble tidligere tolket feil: GX1_RULES presisering16.11
+sier uttrykkelig at integrator kan innrømme kvalifiserte lokale ikkeGC-planer innen
+aktivt mål, også etter konkret teknisk feil. Dette er en ny plan, aldri gammel admisjon.
+Bestått INITIAL/WARM002/COLD gjenbrukes bare gjennom eksakt kilde-/numerikkbevis;
+kun feildiagnostikk og eksplisitt FIT-only-rolle endres, ingen vellykket modellfunksjon.
 
 ## Lineært hovedforsøk — korrekt avvist, sammenligning mangler
 

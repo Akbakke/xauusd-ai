@@ -4794,6 +4794,126 @@ def _h4_temporal_scientific_diagnostics(plan, score_ctx, target, prediction, met
         'scientific_design': plan['inputs']['scientific_design'], 'no_model_or_threshold_selected': True,
         'economic_edge_proven': False, 'interpretation_limits': base.read(plan['inputs']['scientific_design'])['interpretation_limits']}
 
+# BEGIN GX1 H4 LINEAR FIT WARNING DIAGNOSTIC 20261204
+H4_LINEAR_FIT_WARNING_DESIGN = {
+    'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_FIT_WARNING_DIAGNOSTIC_DESIGN_001.json',
+    'sha256':'979089016fe600ca4bd46c70adc1e8ea548c16a4edc9520deb2852a2cd425f01'}
+_H4_LINEAR_WARNING_PASSED = {
+    'initial':('H4_LINEAR_CONTROL_INITIAL_20261204_001','631b0fc6596a674d076c64e63ff25d1bc2467a81d88a61f004f777f05da0c03d','f01a58c154cb98ee5298c84674a0d3d0e802fabfb1c871862405b7fb706fe3ec'),
+    'warm':('H4_LINEAR_CONTROL_WARM_20261204_002','6580718d5ea317cecc3d2b78d730f3053760807c20402b3f776dee0002272127','581033d30e8b5c511bab84316f65a4e05b16ee2b906c0cf2e69947e6b4bc7766'),
+    'cold':('H4_LINEAR_CONTROL_COLD_20261204_001','4a50f42319c2da631c9408977dc7e84fecc3b1f673476a57e4779080b9cfdd98','409a40ebc79d45476bbabaf82b7e2c6b74e6fce300e2b87e1fbc3c4677f8cf2d')}
+
+
+def _h4_linear_warning_source_bridge():
+    """The complete pure owner differs only in the caught-warning failure branch."""
+    import hashlib,subprocess
+    name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
+    commit = 'b4c1f44f101522be6bfb9e19b1c439eb7211c1e9'
+    old = subprocess.check_output(['git','show',commit+':'+name],cwd=base.REPO).decode()
+    current = (base.REPO/name).read_text()
+    need(hashlib.sha256(current.encode()).hexdigest() == 'd3353b3440119650f78cef83518d458d8393b00d952dd08ba53beba6ecf67ba1',
+         'H4_LINEAR_WARNING_PURE_EXACT_SOURCE')
+    start = current.index('        if caught:\n',current.index('def fit_h4_linear_reference('))
+    stop = current.index('        n_iter = _require_classifier(',start)
+    restored = current[:start]+"        _require(not caught, 'H4_LINEAR_FIT_WARNING')\n"+current[stop:]
+    need(restored == old,'H4_LINEAR_WARNING_PURE_OLD_BYTES')
+    return {'before_commit':commit,'path':str(base.REPO/name),'old_source_sha256':hashlib.sha256(old.encode()).hexdigest(),
+        'new_source_sha256':hashlib.sha256(current.encode()).hexdigest(),'only_caught_warning_failure_branch_changed':True,
+        'whole_pure_source_exact_after_reverse':True,'successful_fit_numerics_and_config_unchanged':True}
+
+
+def _h4_linear_fit_warning_design(binding):
+    need(binding == H4_LINEAR_FIT_WARNING_DESIGN,'H4_LINEAR_FIT_DIAGNOSTIC_DESIGN_REFERENCE')
+    spec = base.read(binding);canonical = _h4_linear_design(H4_LINEAR_DESIGN)
+    node = json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']
+    need(node.get('fit_warning_diagnostic',{}).get('design') == binding
+         and spec['schema_version'] == 'gx1_H4_linear_fit_warning_diagnostic_design_v1'
+         and spec['status'] == 'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION' and spec['role'] == 'fit_diagnostic'
+         and spec['canonical_linear_design'] == H4_LINEAR_DESIGN and spec['linear_contract_unchanged'] is True
+         and spec['solver_config'] == canonical['solver_config'] and spec['FIT'] == canonical['FIT']
+         and spec['execution'] == canonical['execution']
+         and all(spec[k] == canonical[k] for k in ('normalization','task_contract','fit_class_prior','temporal_manifest'))
+         and all(spec[k] is False for k in ('execution_authorized','training_authorized','CONTROL_authorized','TEST_authorized',
+             'M1_authorized','GC_or_external_macro_authorized','automatic_recipe_change_authorized','automatic_series_authorized',
+             'Entry_Exit_broker_orders_spending_promotion_authorized'))
+         and spec['schedule']['CONTROL_rows'] == spec['schedule']['TEST_rows'] == spec['schedule']['native_prediction_packet_loads']
+             == spec['schedule']['price_path_score_loads'] == 0
+         and spec['schedule']['FIT_issue_rows'] == 34926 and spec['schedule']['maximum_classifier_fits'] == 2
+         and spec['schedule']['qualification_weights_used'] is False,
+         'H4_LINEAR_FIT_DIAGNOSTIC_FIXED_SCOPE')
+    failed = base.read(spec['observed_failure_plan']);terminal = base.read(spec['observed_failure_terminal'])
+    gate = json.loads(base.POLICY.read_text())[failed['stage']]
+    need(failed['name'] == 'H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001'
+         and failed['profile'] == 'h4_linear_cpu' and failed['role'] == 'scientific'
+         and failed['inputs']['linear_design'] == H4_LINEAR_DESIGN and failed['recipe'] == canonical['solver_config']
+         and terminal['plan'] == spec['observed_failure_plan'] and terminal['status'] == 'FAILED_CONSUMED'
+         and terminal['exit_code'] == 1 and 'H4_LINEAR_FIT_WARNING' in terminal['error']
+         and gate['status'] == 'CLOSED_CONSUMED_FAILED' and gate['terminal'] == spec['observed_failure_terminal']
+         and gate['remaining_invocations'] == 0 and gate['execution_authorized'] is False,
+         'H4_LINEAR_FIT_DIAGNOSTIC_ORIGINAL_FAILURE')
+    fix = base.read(spec['warning_diagnostic_fix']);pure = _h4_linear_warning_source_bridge()
+    need(spec['warning_diagnostic_fix'] == node['warning_diagnostic_fix']
+         and fix['status'] == 'PASS_FAILURE_DIAGNOSTICS_ONLY_NO_NEW_JOB_ADMISSION'
+         and fix['successful_fit_numerics_config_contract_unchanged'] is fix['hard_warning_failure_preserved'] is True
+         and fix['changed_sources']['gx1/contracts/entry_direction_probability_reference_v1.py'] == pure['new_source_sha256'],
+         'H4_LINEAR_FIT_DIAGNOSTIC_WARNING_FIX')
+    return spec
+
+
+def _h4_linear_diagnostic_parent_reuse(refs,old_plan,source_owners,metadata,inputs,*,parent_role,child_role,diagnostic_design):
+    """Reuse only the three pinned passed qualifiers across warning-only source repair."""
+    need(parent_role in _H4_LINEAR_WARNING_PASSED and child_role in ('fit_diagnostic','scientific'),
+         'H4_LINEAR_DIAGNOSTIC_REUSE_ROLE')
+    spec = _h4_linear_fit_warning_design(diagnostic_design)
+    root = Path(H4_LINEAR_DESIGN['path']).parent;name,plan_sha,result_sha = _H4_LINEAR_WARNING_PASSED[parent_role]
+    need(refs.get('plan') == {'path':str(root/(name+'_PLAN.json')),'sha256':plan_sha}
+         and refs.get('result') == {'path':str(root/name/'RESULT.json'),'sha256':result_sha}
+         and old_plan['role'] == parent_role and old_plan['profile'] == 'h4_linear_cpu',
+         'H4_LINEAR_DIAGNOSTIC_REUSE_EXACT_PARENT')
+    node = json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']
+    binding = node.get('fit_warning_diagnostic',{}).get('reuse_bridge')
+    need(type(binding) is dict and set(binding) == {'path','sha256'}
+         and binding['path'] == str(root/'H4_LINEAR_FIT_WARNING_REUSE_001.json'),'H4_LINEAR_DIAGNOSTIC_REUSE_POLICY')
+    proof = base.read(binding);publisher = 'gx1/contracts/immutable_event_authority_v1.py'
+    pure_name = 'gx1/contracts/entry_direction_probability_reference_v1.py';pure_test = 'tests/test_entry_direction_probability_reference_v1.py'
+    publisher_test = 'tests/test_immutable_event_authority_v1.py';old = old_plan['source_owners']
+    changed = {k for k in set(old)&set(source_owners) if old[k] != source_owners[k]}
+    added = {publisher_test} if parent_role == 'initial' else set()
+    allowed = {SELF_PATH,SELF_TEST,pure_name,pure_test} | ({publisher} if parent_role == 'initial' else set())
+    need(len(source_owners) == 234 and len(old) == (233 if parent_role == 'initial' else 234)
+         and not set(old)-set(source_owners) and set(source_owners)-set(old) == added and changed == allowed,
+         'H4_LINEAR_DIAGNOSTIC_REUSE_OWNER_DELTA')
+    worker = h4_linear_source_bridge();pure = _h4_linear_warning_source_bridge()
+    need(proof.get('schema_version') == 'gx1_H4_linear_fit_warning_reuse_v1'
+         and proof.get('status') == 'PASS_EXACT_QUALIFICATION_REUSE_WARNING_BRANCH_ONLY'
+         and proof.get('diagnostic_design') == diagnostic_design
+         and proof.get('original_failure_plan') == spec['observed_failure_plan']
+         and proof.get('original_failure_terminal') == spec['observed_failure_terminal']
+         and proof.get('warning_diagnostic_fix') == spec['warning_diagnostic_fix']
+         and proof.get('publisher_initial_reuse') == node['initial_reuse_bridge']
+         and proof.get('source_owners') == source_owners
+         and proof.get('worker_io_bridge') == worker and worker['current_worker_sha256'] == source_owners[SELF_PATH]
+         and proof.get('pure_warning_bridge') == pure and pure['new_source_sha256'] == source_owners[pure_name]
+         and pure['old_source_sha256'] == old[pure_name], 'H4_LINEAR_DIAGNOSTIC_REUSE_PROOF')
+    need(set(proof.get('parents',{})) == set(proof.get('parent_source_owners',{})) == {'initial','warm','cold'}
+         and proof['parents'][parent_role] == refs and proof['parent_source_owners'][parent_role] == old,
+         'H4_LINEAR_DIAGNOSTIC_REUSE_ALL_PARENTS')
+    publisher_proof = base.read(proof['publisher_initial_reuse'])
+    for label,(fixed_name,fixed_plan,fixed_result) in _H4_LINEAR_WARNING_PASSED.items():
+        parent = proof['parents'][label]
+        need(parent['plan'] == {'path':str(root/(fixed_name+'_PLAN.json')),'sha256':fixed_plan}
+             and parent['result'] == {'path':str(root/fixed_name/'RESULT.json'),'sha256':fixed_result}
+             and base.read(parent['plan'])['source_owners'] == proof['parent_source_owners'][label],
+             'H4_LINEAR_DIAGNOSTIC_REUSE_PARENT_PIN')
+        expected_map = publisher_proof['old_source_owners' if label == 'initial' else 'new_source_owners']
+        need(proof['parent_source_owners'][label] == expected_map,'H4_LINEAR_DIAGNOSTIC_REUSE_PUBLISHER_LINEAGE')
+    need(old_plan['metadata'] == metadata and old_plan['recipe'] == _h4_linear_owner().fixed_direction_probability_config()
+         and proof.get('linear_contract') == metadata['linear_contract']
+         and proof.get('numerical_inputs') == base.read(proof['parents']['initial']['plan'])['inputs']
+         and all(inputs.get(k) == v for k,v in proof['numerical_inputs'].items()),
+         'H4_LINEAR_DIAGNOSTIC_REUSE_UNCHANGED_NUMERICS')
+    return binding
+# END GX1 H4 LINEAR FIT WARNING DIAGNOSTIC 20261204
 # BEGIN GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204
 def _h4_linear_initial_source_reuse(refs,old_plan,source_owners,metadata,inputs,*,parent_role,child_role):
     """Only the completed exact zero INITIAL may cross the qualified IO repair."""
@@ -4843,7 +4963,7 @@ def _h4_linear_initial_source_reuse(refs,old_plan,source_owners,metadata,inputs,
 H4_LINEAR_DESIGN = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json',
     'sha256':'54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424'}
 H4_LINEAR_NUMERIC = ('coef_f64','intercept_f64','n_iter_i64')
-H4_LINEAR_ROLES = ('initial','warm','cold','scientific')
+H4_LINEAR_ROLES = ('initial','warm','cold','scientific','fit_diagnostic')
 
 
 def _h4_linear_owner():
@@ -4939,6 +5059,8 @@ def _h4_linear_limits(role):
     elif role == 'warm':values.update(classifier_fits=2,view_batches=2,view_rows=110,prediction_calls=2,prediction_rows=220,
         linear_state_archive_writes=1,linear_state_archive_readbacks=2)
     elif role == 'cold':values.update(view_batches=2,view_rows=110,prediction_calls=1,prediction_rows=110,linear_state_archive_loads=1)
+    elif role == 'fit_diagnostic':values.update(classifier_fits=2,view_batches=364,view_rows=34926,prediction_calls=1,prediction_rows=34926,
+        linear_state_archive_writes=1,linear_state_archive_readbacks=2)
     else:values.update(classifier_fits=2,view_batches=736,view_rows=70579,prediction_calls=2,prediction_rows=70579,
         linear_state_archive_writes=1,linear_state_archive_readbacks=2,parent_target_archive_loads=2,
         parent_truth_fields_decoded=28,cached_H4_archive_loads=2,cached_H4_arrays_decoded=10,
@@ -4947,7 +5069,7 @@ def _h4_linear_limits(role):
     return values
 
 
-def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, parent=None):
+def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, parent=None, diagnostic_design=None):
     need(role in H4_LINEAR_ROLES and type(name) is str and re.fullmatch(
         'H4_LINEAR_CONTROL_'+role.upper()+r'_[0-9]{8}_(?!000)[0-9]{3}',name) is not None,'H4_LINEAR_COORDINATES')
     required = {SELF_PATH,SELF_TEST,'gx1/contracts/entry_direction_probability_reference_v1.py',
@@ -4959,16 +5081,34 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
          and all(base.sha(base.REPO/k) == v for k,v in source_owners.items()),'H4_LINEAR_SOURCE_OWNERS')
     with h4_linear_metadata_only():
         spec,args,inputs,metadata,manifest = _h4_linear_inputs(design)
+        need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')
+        need(role not in ('fit_diagnostic','scientific') or diagnostic_design is not None,'H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED')
+        if diagnostic_design is not None:
+            diagnostic = _h4_linear_fit_warning_design(diagnostic_design)
+            inputs.update(fit_warning_diagnostic_design=diagnostic_design,
+                warning_diagnostic_fix=diagnostic['warning_diagnostic_fix'],
+                original_failed_plan=diagnostic['observed_failure_plan'],original_failed_terminal=diagnostic['observed_failure_terminal'],
+                original_failure_review=diagnostic['failure_review'])
         parent_refs = {} if role == 'initial' else ({'initial':parent} if role == 'warm' else {'warm':parent} if role == 'cold' else parent)
         need(type(parent_refs) is dict and set(parent_refs) == ({'initial'} if role == 'warm' else {'warm'} if role == 'cold'
-             else {'initial','warm','cold'} if role == 'scientific' else set()),'H4_LINEAR_PARENT_ROLES')
+             else {'initial','warm','cold'} | ({'fit_diagnostic'} if role == 'scientific' and diagnostic_design is not None else set())
+             if role in ('scientific','fit_diagnostic') else set()),'H4_LINEAR_PARENT_ROLES')
         parents = {}
         for label,refs in parent_refs.items():
             old,result = _h4_linear_parent(refs,label)
             need(old['metadata']['linear_contract'] == metadata['linear_contract'],'H4_LINEAR_SAME_QUALIFIED_FUNCTION')
-            if old['source_owners'] != source_owners:
+            if diagnostic_design is not None and label in ('initial','warm','cold'):
+                inputs['fit_warning_reuse_bridge'] = _h4_linear_diagnostic_parent_reuse(refs,old,source_owners,metadata,inputs,
+                    parent_role=label,child_role=role,diagnostic_design=diagnostic_design)
+            elif old['source_owners'] != source_owners:
                 inputs['initial_reuse_bridge'] = _h4_linear_initial_source_reuse(refs,old,source_owners,metadata,inputs,
                     parent_role=label,child_role=role)
+            if label == 'fit_diagnostic':
+                need(diagnostic_design is not None and old['inputs'].get('fit_warning_diagnostic_design') == diagnostic_design
+                     and old['source_owners'] == source_owners and result['counts']['classifier_fits'] == 2
+                     and result['counts']['CONTROL_rows'] == result['counts']['frozen_prediction_packet_loads']
+                        == result['counts']['SCORE_source_npz_decodes'] == 0,
+                     'H4_LINEAR_SCIENTIFIC_REQUIRES_COMPLETE_FIT_DIAGNOSTIC')
             if label == 'initial' and role in ('warm','scientific'):
                 support = result.get('qualification_support',{})
                 need(support.get('rows') == support.get('known_rows') == 110 and support.get('unknown_rows') == 0
@@ -5012,13 +5152,13 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
         'linear_parents':parents,'metadata':metadata,'payload_keys':payloads,'payload_stat':{k:payload_stat(inputs[k]) for k in payloads},
         'output_payload_names':outputs,'recipe':spec['solver_config'],'path_summary_quantiles':spec['reporting']['quantiles'],
         'execution':dict(EXECUTION),'limits':_h4_linear_limits(role),
-        'max_invocations':1,'training_authorized':role in ('warm','scientific'),'main_fit_authorized':False,
+        'max_invocations':1,'training_authorized':role in ('warm','scientific','fit_diagnostic'),'main_fit_authorized':False,
         'full_epoch_authorized':False,'model_or_threshold_selection_authorized':False,'M1_used':False,'GC_used':False,
         'TEST_read_allowed':False,'Entry_Exit_broker_orders_spending_promotion_authority':False}
 
 
 def _h4_linear_gate(policy,plan,binding,admitted):
-    training = admitted and plan['role'] in ('warm','scientific')
+    training = admitted and plan['role'] in ('warm','scientific','fit_diagnostic')
     need(all(policy.get(k) is (training if k in ('training_enabled','native_training_enabled') else False)
          for k in base.CLOSED_FLAGS),'H4_LINEAR_GLOBAL_FLAGS')
     gate = policy.get(plan['stage'],{})
@@ -5060,7 +5200,8 @@ def inspect_h4_linear(path,sha256,*,admitted):
         parent = {label:{k:plan['inputs'][v] for k,v in refs.items()} for label,refs in plan['linear_parents'].items()}
         parent = None if not parent else parent if plan['role'] == 'scientific' else next(iter(parent.values()))
         rebuilt = build_h4_linear_plan(name=plan['name'],role=plan['role'],source_owners=plan['source_owners'],
-            design=plan['inputs']['linear_design'],parent=parent)
+            design=plan['inputs']['linear_design'],parent=parent,
+            diagnostic_design=plan['inputs'].get('fit_warning_diagnostic_design'))
         need(plan == rebuilt and not torch.cuda.is_initialized(),'H4_LINEAR_CANONICAL_METADATA')
         pref = base.ref(base.POLICY);_h4_linear_gate(base.read(pref),plan,binding,admitted)
     guard_inputs = dict(plan['inputs']);payloads = {k:{'input_key':k} for k in plan['payload_keys']}
@@ -5321,6 +5462,29 @@ def h4_linear_source_bridge():
     path = base.REPO/SELF_PATH;commit = '30cc97088'
     old = subprocess.check_output(['git','show',commit+':'+SELF_PATH],cwd=base.REPO).decode()
     current = path.read_text();restored = current
+    diagnostic_old = subprocess.check_output(['git','show','b4c1f44f1:'+SELF_PATH],cwd=base.REPO).decode()
+    # Remove this metadata bridge before matching literals that it records.
+    initial_bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    initial_bridge_end = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    da = restored.index(initial_bridge_begin);db = restored.index(initial_bridge_end,da)+len(initial_bridge_end)
+    oa = diagnostic_old.index(initial_bridge_begin);ob = diagnostic_old.index(initial_bridge_end,oa)+len(initial_bridge_end)
+    restored = restored[:da]+diagnostic_old[oa:ob]+restored[db:]
+    begin_diagnostic = '# BEGIN GX1 H4 LINEAR FIT WARNING DIAGNOSTIC 20261204\n'
+    end_diagnostic = '# END GX1 H4 LINEAR FIT WARNING DIAGNOSTIC 20261204\n'
+    need(restored.count(begin_diagnostic) == restored.count(end_diagnostic) == 1,'H4_LINEAR_FIT_WARNING_SOURCE_BOUNDARY')
+    da = restored.index(begin_diagnostic);db = restored.index(end_diagnostic,da)+len(end_diagnostic)
+    need(hashlib.sha256(restored[da:db].encode()).hexdigest() == 'cf31cd4c8b37c7b4eb954e244fb1de70a28e300da0dcb716e8afec9fe08cfca3','H4_LINEAR_FIT_WARNING_SOURCE_SHA')
+    restored = restored[:da]+restored[db:]
+    for fresh_diagnostic,prior_diagnostic in (("H4_LINEAR_ROLES = ('initial','warm','cold','scientific','fit_diagnostic')", "H4_LINEAR_ROLES = ('initial','warm','cold','scientific')"), ('def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, parent=None, diagnostic_design=None):', 'def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, parent=None):'), ("        spec,args,inputs,metadata,manifest = _h4_linear_inputs(design)\n        need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')\n        need(role not in ('fit_diagnostic','scientific') or diagnostic_design is not None,'H4_LINEAR_FIT_DIAGNOSTIC_REQUIRED')\n        if diagnostic_design is not None:\n            diagnostic = _h4_linear_fit_warning_design(diagnostic_design)\n            inputs.update(fit_warning_diagnostic_design=diagnostic_design,\n                warning_diagnostic_fix=diagnostic['warning_diagnostic_fix'],\n                original_failed_plan=diagnostic['observed_failure_plan'],original_failed_terminal=diagnostic['observed_failure_terminal'],\n                original_failure_review=diagnostic['failure_review'])\n", '        spec,args,inputs,metadata,manifest = _h4_linear_inputs(design)\n'), ("             else {'initial','warm','cold'} | ({'fit_diagnostic'} if role == 'scientific' and diagnostic_design is not None else set())\n             if role in ('scientific','fit_diagnostic') else set()),'H4_LINEAR_PARENT_ROLES')", "             else {'initial','warm','cold'} if role == 'scientific' else set()),'H4_LINEAR_PARENT_ROLES')"), ("            if diagnostic_design is not None and label in ('initial','warm','cold'):\n                inputs['fit_warning_reuse_bridge'] = _h4_linear_diagnostic_parent_reuse(refs,old,source_owners,metadata,inputs,\n                    parent_role=label,child_role=role,diagnostic_design=diagnostic_design)\n            elif old['source_owners'] != source_owners:\n                inputs['initial_reuse_bridge'] = _h4_linear_initial_source_reuse(refs,old,source_owners,metadata,inputs,\n                    parent_role=label,child_role=role)\n            if label == 'fit_diagnostic':\n                need(diagnostic_design is not None and old['inputs'].get('fit_warning_diagnostic_design') == diagnostic_design\n                     and old['source_owners'] == source_owners and result['counts']['classifier_fits'] == 2\n                     and result['counts']['CONTROL_rows'] == result['counts']['frozen_prediction_packet_loads']\n                        == result['counts']['SCORE_source_npz_decodes'] == 0,\n                     'H4_LINEAR_SCIENTIFIC_REQUIRES_COMPLETE_FIT_DIAGNOSTIC')\n", "            if old['source_owners'] != source_owners:\n                inputs['initial_reuse_bridge'] = _h4_linear_initial_source_reuse(refs,old,source_owners,metadata,inputs,\n                    parent_role=label,child_role=role)\n"), ("    elif role == 'fit_diagnostic':values.update(classifier_fits=2,view_batches=364,view_rows=34926,prediction_calls=1,prediction_rows=34926,\n        linear_state_archive_writes=1,linear_state_archive_readbacks=2)\n    else:values.update(classifier_fits=2,view_batches=736,view_rows=70579,prediction_calls=2,prediction_rows=70579,", '    else:values.update(classifier_fits=2,view_batches=736,view_rows=70579,prediction_calls=2,prediction_rows=70579,'), ("        'max_invocations':1,'training_authorized':role in ('warm','scientific','fit_diagnostic'),'main_fit_authorized':False,", "        'max_invocations':1,'training_authorized':role in ('warm','scientific'),'main_fit_authorized':False,"), ("    training = admitted and plan['role'] in ('warm','scientific','fit_diagnostic')\n", "    training = admitted and plan['role'] in ('warm','scientific')\n"), ("            design=plan['inputs']['linear_design'],parent=parent,\n            diagnostic_design=plan['inputs'].get('fit_warning_diagnostic_design'))\n", "            design=plan['inputs']['linear_design'],parent=parent)\n")):
+        need(restored.count(fresh_diagnostic) == 1,'H4_LINEAR_FIT_WARNING_SOURCE_CALLSITE')
+        restored = restored.replace(fresh_diagnostic,prior_diagnostic,1)
+    bridge_begin_diagnostic = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    bridge_end_diagnostic = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
+    da = restored.index(bridge_begin_diagnostic);db = restored.index(bridge_end_diagnostic,da)+len(bridge_end_diagnostic)
+    oa = diagnostic_old.index(bridge_begin_diagnostic);ob = diagnostic_old.index(bridge_end_diagnostic,oa)+len(bridge_end_diagnostic)
+    reconstructed_diagnostic = restored[:da]+diagnostic_old[oa:ob]+restored[db:]
+    need(reconstructed_diagnostic == diagnostic_old,'H4_LINEAR_FIT_WARNING_OLD_WORKER_BYTES')
+    restored = reconstructed_diagnostic
     initial_old = subprocess.check_output(['git','show','2e51e03f9:'+SELF_PATH],cwd=base.REPO).decode()
     begin_reuse = '# BEGIN GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204\n'
     end_reuse = '# END GX1 H4 LINEAR INITIAL PUBLISHER REUSE 20261204\n'
@@ -5357,7 +5521,9 @@ def h4_linear_source_bridge():
         'current_worker_sha256':hashlib.sha256(current.encode()).hexdigest(),'new_block_sha256':'94deb9dca5f6c1df2eeb7989770d65536ddc23c0512e8344803b92edbd0ac5c9',
         'all_old_CPU_CUDA_functions_and_dispatch_preserved':True,'only_explicit_linear_opt_in_added':True,
         'initial_reference_worker_sha256':hashlib.sha256(initial_old.encode()).hexdigest(),
-        'initial_publisher_reuse_metadata_only':True}
+        'initial_publisher_reuse_metadata_only':True,
+        'diagnostic_reference_worker_sha256':hashlib.sha256(diagnostic_old.encode()).hexdigest(),
+        'warning_diagnostic_metadata_only':True}
 # END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

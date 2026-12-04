@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_LINEAR_SCIENTIFIC_FAILED_CONSUMED_NO_CONTROL_RESULT",
+  "status": "H4_LINEAR_FIT_WARNING_DIAGNOSTIC_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Await a new explicit adopted FIT-only diagnostic plan preserving actual warning before any solver/recipe change. Existing scientific plan is consumed; no automatic fit, CONTROL selection or series.",
+  "next_action": "Prepare canonical fit_diagnostic plan; then exact preflight, physicalSOURCE, and one-use local admission under standing16Nov authority.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Await a new explicit adopted FIT-only diagnostic plan preserving actual warning before any solver/recipe change. Existing scientific plan is consumed; no automatic fit, CONTROL selection or series.",
+    "current_activity": "Qualify exact FIT-only diagnostic role and source/numeric equivalence; then prepare/preflight/backup/admit one new plan. Never relaunch failed scientific001.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7431,7 +7431,7 @@
       "path": "/home/andre2/GX1_RUNS/HISTORY2009W_NATIVE_V38_20261007/NATIVE_ENTRY_OBSERVED_SMOKE_20261009_001/COMPLETION_REVIEW_002.json",
       "sha256": "b2b917b56c383460afbbba67362c9483b1c061e9416f40ae6cffd2009e36d777"
     },
-    "current_blocker": "DIRECTION_PROBABILITY_REFERENCE_H4_LINEAR_FIT_WARNING",
+    "current_blocker": "Measured original FIT warning category/text absent; diagnose same recipe before any change.",
     "host_restart_observation": {
       "path": "/home/andre2/GX1_RUNS/GX1_FULL_PROJECT_AUDIT_20261120_001/CRASH_RECOVERY_QUALIFICATION_001/CHECKPOINT_POSTBOOT_INTEGRITY001.json",
       "sha256": "284e922f1bbd1744cd6635f2085c59814930735813c22ccd532437d8ce327430"
@@ -33959,7 +33959,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_LINEAR_SCIENTIFIC_FAILED_CONSUMED_NO_CONTROL_RESULT",
+      "status": "H4_LINEAR_FIT_WARNING_DIAGNOSTIC_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-04T20:07:06.087655+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33972,14 +33972,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Await a new explicit adopted FIT-only diagnostic plan preserving actual warning before any solver/recipe change. Existing scientific plan is consumed; no automatic fit, CONTROL selection or series.",
+      "next_action": "Prepare canonical fit_diagnostic plan; then exact preflight, physicalSOURCE, and one-use local admission under standing16Nov authority.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "H4_LINEAR_FAILURE_REVIEW",
+      "current_stage": "H4_LINEAR_FIT_WARNING_DIAGNOSTIC_PREPARATION",
       "known_limits": [
         "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
         "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
@@ -42074,7 +42074,7 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_001.json",
           "sha256": "54122e7cc07cc58174a9de8cb9d9675802a3638bad84710258ad12a3c6feb424"
         },
-        "source_preparation_authorized": false,
+        "source_preparation_authorized": true,
         "execution_authorized": false,
         "training_authorized": false,
         "plan_published": true,
@@ -42184,14 +42184,14 @@
             }
           }
         },
-        "next_action": "Await a new explicit adopted FIT-only diagnostic plan preserving actual warning before any solver/recipe change. Existing scientific plan is consumed; no automatic fit, CONTROL selection or series.",
+        "next_action": "Prepare canonical fit_diagnostic plan; then exact preflight, physicalSOURCE, and one-use local admission under standing16Nov authority.",
         "source_qualification": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_002.json",
-          "sha256": "34b61041f5f2c9cb2a9e67f638944de713a376f273e6c0465ee0bc4fef6d2a06"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_003.json",
+          "sha256": "4db6ac7d73aa93fea474b79d6bb10fb5b1f72adaa3e72cee47ff8f51ce59ab6d"
         },
         "source_metadata": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_METADATA_002.json",
-          "sha256": "8b6646695c812a339afb3f89fd0daa1db7f8e97f50a9f01d2b07d4171a460124"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_METADATA_003.json",
+          "sha256": "14e781f364879eb398b0b8366b2dabf801c414398322e4f450355110fd15da63"
         },
         "active_role": null,
         "observed_blocker": {
@@ -42245,7 +42245,27 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_WARNING_DIAGNOSTIC_FIX_001.json",
           "sha256": "80b47e2d2e38dfba6225c2a4aea46fa61986d092a75cc5bacdedea3a60de632d"
         },
-        "current_source_qualified_for_new_launch": false
+        "current_source_qualified_for_new_launch": true,
+        "fit_warning_diagnostic": {
+          "status": "SOURCE_QUALIFIED",
+          "design": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_FIT_WARNING_DIAGNOSTIC_DESIGN_001.json",
+            "sha256": "979089016fe600ca4bd46c70adc1e8ea548c16a4edc9520deb2852a2cd425f01"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "max_invocations": 1,
+          "reason": "Measured solver-warning failure lacks diagnostic contents. Existing explicit standing authority supports a new qualified exact diagnostic plan; earlier request for renewed operator consent was unnecessary.",
+          "reuse_bridge": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_FIT_WARNING_REUSE_001.json",
+            "sha256": "e3ab38bf7ca4e178d2e45a22c82c8e6d50ed35f21ed1f4ab5032a88517d29c1b"
+          },
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_003.json",
+            "sha256": "4db6ac7d73aa93fea474b79d6bb10fb5b1f72adaa3e72cee47ff8f51ce59ab6d"
+          }
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
