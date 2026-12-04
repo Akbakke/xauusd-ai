@@ -3,232 +3,136 @@
 ## Start her
 
 Eneste arbeidsrepo er `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-Mac og andre worktrees er lagring. Start med branch/log, les GX1_RULES.md helt,
-kjør `bash scripts/gx1_handover.sh --check`, og les aktuelle policyfelt.
-Terminalkvitteringer og prosesser overstyrer prosa. NEXT_RUN_POLICY eier arbeidsstatus.
+Start med branch/log, les GX1_RULES.md helt, kjør `bash scripts/gx1_handover.sh --check`.
+Les aktuelle policyfelt. Terminalkvitteringer og prosesser overstyrer prosa;
+NEXT_RUN_POLICY eier arbeidsstatus. Mac og andre worktrees er bare lagring.
 
-Status: H4_LINEAR_CONVERGENCE_BUDGET_SOURCE_QUALIFIED.
-Målet om lineær/native/prior-sammenligning er fortsatt ikke fullført. Alle seks
-porter er false; ingen aktiv eller forberedt plan eller jobb.33 NATIVE_TA_OOF-
-filer beholdes utracket; generisk sourcegate er BLOCK_DIRTY_WORKTREE.
+Status: H4_LINEAR_CONTROL_COMPLETE_NO_LATER_EDGE. Den bestilte avgrensede
+C1-lineær/native/prior-kontrollen er FULLFØRT, med negativ senere generalisering.
+Prosjektets edge-/handelsmål er fortsatt UOPPNÅDD. Alle seks globale porter er false;
+ingen aktiv/forberedt plan, ingen nyfit eller automatisk serie.33 utracked
+`configs/research/NATIVE_TA_OOF_*` beholdes; de forklarer BLOCK_DIRTY_WORKTREE.
+OPEN_QUALIFICATION_REQUIREMENTS består; teknisk PASS er ingen universell mainfit-PASS.
 
-## Aktuell grense — målt konvergensfeil, fast nytt beregningsbudsjett
+## Målt resultat — sterk FIT, svak overføring
 
-FIT_DIAGNOSTIC_20261204_002 er FAILED_CONSUMED med faktisk målt event-advarsel:
-sklearn.exceptions.ConvergenceWarning, n_iter500, TOTAL NO. OF ITERATIONS REACHED
-LIMIT. Ingen CONTROL ble nådd. SOURCE/FINAL er fysisk verifisert på Mac. Ny observasjon
-står i H4_LINEAR_FIT_WARNING_DIAGNOSTIC_REVIEW_001.json; original SCI001-advarsel
-forblir UNKNOWN. Første diagnostic-preflight001 feilet førCLAIM på parent-role-
-rebuild; minste metadatarettelse bestod112case og faktiskpreflight002.
+H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002 er CLOSED_CONSUMED_COMPLETE, exit0.
+Samlet bevis: H4_LINEAR_SCIENTIFIC_REVIEW_002.json, SHAfe9a887c9ec738311b1258eaf24993b903360915069b662f4f96c0fd3b1875e8.
+Egen tidligere normalisering/prior, C1/L2/LBFGS/tol1e-4/no weights/no warmstart.
+To ferske fits konvergerte uten warning: event1359 ogside344 iterasjoner innen2000.
+Runtime908,129065s innen forhåndslåst4479s. Først sluttFIT, deretter én sluttCONTROL;
+ingen modell-, terskel-, fortegns-, måneds- eller oppskriftsvalg på CONTROL.
 
-Ny H4_LINEAR_CONTROL_DESIGN_002.json, SHAf4c614a3…, er adoptert for kildeforberedelse.
-Bare max_iter endres500→2000(4×målt grense). C1/L2/LBFGS/tol1e-4/no weights/no warmstart,
-features, view, masker, mål, prior, normalisering og skårer er uendret. Dette er ett
-forhåndslåst numerisk budsjett, ingen regulariseringstuning eller CONTROL-utvalg.
-Ny design/kontrakt krever FERSK fullINITIAL/WARM/COLD; gamle states gjenbrukes aldri.
-Tekniske roller beholder900s. SCI har4479s konservativt forhåndslåst internt budsjett,
-avledet som ceil(2×(2000/500)×408,331773s+311,416177s)+900; ingen konvergens-/ETAgaranti.
-CPUproducer12G/512M,affinitet0–7,tråd1 og alle eksisterende vakter beholdes.
-Kildekvalifikasjon005 består:31pure+132workercase og faktiskcanonical INITIAL-metadata
-med0payload/state/fit/CLAIM.234eiere. Nycontract852f8454d1079c58bd2265598d039e1d60da00f2db9c873125aeca8d4a3761f0.
-Bare budsjett/config-/designpropagasjon er endret; execute/data/skårkode erbyteidentisk.
-Neste er ferskINITIAL og mekanikk, så én eksakt nySCI. Hard warning/nonfinite/timeout består.
+| Måling | Lineær FIT | Lineær CONTROL | Native CONTROL | Egen FIT-prior CONTROL |
+|---|---:|---:|---:|---:|
+| Betinget UP/DOWN AUC |1,000000|0,486125|0,499744|0,500000|
+| Betinget NLL |0,021941|9,260804|0,895396|0,693464|
+| Joint NLL |0,504003|7,531641|1,161968|1,055845|
+| Joint Brier |0,322977|1,176299|0,673245|0,636569|
 
-GX1_RULES presisering16.11 gir integrator stående adgang til nye teknisk kvalifiserte
-lokale ikkeGC-engangsplaner innen aktivt mål, også etter konkret teknisk feil; nytt
-operatør-ja var feilaktig etterspurt. Brukte planer relanseres aldri. Hver ny plan
-har fortsatt egen admisjon, kilde-/ressursbinding, preflight og fysisk SOURCE/FINAL.
+Brier er summen av tre kvadratfeil, uten divisjon med3. Lineær conditional/joint
+NLL og Brier er verre enn både prior og native i ALLE6 CONTROL-måneder. Måneds-AUC
+for lineærside spenner0,457339–0,532669. Native FIT-AUC var0,859114, jointNLL0,931038.
+Den faste lineære modellen kan tilpasse FIT meget sterkt, men forholdet overføres
+ikke til senere2021. Dette er målt generaliseringssvikt, ingen isolert årsaksforklaring.
+Tidsustabilitet, avhengighet, representasjon og regulariseringens egnethet er fortsatt
+uisolert. C1 er ikke hevdet optimalt. Ingen generell dom over alle XAUUSD/TF følger.
 
-## Lineært hovedforsøk — korrekt avvist, sammenligning mangler
+H4_LINEAR_INDEPENDENT_SCORE_CHECK_001.json gjenberegnet FIT/CONTROL direkte fra
+lagrede primitive logits og bundne cachedlabels: separat float64 BCE/logaddexp,
+Brier/expit og sklearn-AUC ga maksimal absolutt differanse0,0 for alle10 skårer.
+Uavhengig lesende sluttreview verifiserte44JSON/SHA-bindinger og32propersegl utenavvik.
+Kun små egne prognose-/state-/labelarkiver ble åpnet avroot, ingen feature-/råcache, fit
+eller modellforward. Source/policy/input-bookends bestod; alle faktiske tellere
+matcher plan:2fits,736views/70579rader,2predictions/70579,1statewrite/2readbacks,
+0state-load/NN/normaliseringsfit/targetstatfit/TEST. Native referanse2pakker/8arrays;
+prisbanekilde1NPZ/15arrays. Originale stdout/guardlogger og admitted-policy er bevart.
+SOURCE6202474B og FINAL4688472B er fysisk verifisert på separat Mac med fullfsync
+og uavhengig medlemsreadback. Port1claim/1complete/0remaining; aldri relaunch.
 
-H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001 er CLOSED_CONSUMED_FAILED, exit1:
-DIRECTION_PROBABILITY_REFERENCE_H4_LINEAR_FIT_WARNING. Ca408,265s fra CLAIM- til
-TERMINAL-filtid, ikke en successful RESULT-runtime. Fast C1/L2/LBFGS/tol1e-4/maks500
-ble beholdt; intet varsel ble ignorert og ingen alternativ oppskrift ble forsøkt.
-Kategorien, teksten, komponenten og n_iter ble ikke bevart av den opprinnelige
-feilstien. Maksiterasjonsgrense/manglende konvergens er derfor IKKE målt som årsak.
+## Samme prisbanecohort og fulle utvalg
 
-Ingen state, RESULT, prognoser, FIT-score eller CONTROL-score ble publisert. Eksakt
-traceback og fryst kontrollflyt plasserer feilen før CONTROL-context. Ingen fullstendig
-failed-run teller-/bookendkontroll hevdes. Lineær AUC/NLL/Brier, månedsskårer og samme
-MFE/MAE-cohort mot native/prior er utilgjengelige; tekniske110-rader erstatter dem aldri.
-H4_LINEAR_SCIENTIFIC_REVIEW_001.json samler feilen og bevisgrensene. Ingen ny konklusjon
-om hvorfor retningssignalet svikter følger av en solveradvarsel.
+CONTROLprognoser lineær:UP10920/DOWN10139/UNRES14594; native:UP870/DOWN4028/UNRES30755.
+Alle21059 lineære retningsvalg beholdes:17494observerbare+3565UNKNOWN/manglende;
+181negative egneMFE er med. Native4898=4506observerbare+392UNKNOWN/manglende.
+Retningsunion23104, begge2853, kunlineær18206, kunnative2045. Direkte sammenligning
+bruker samme2538observerbare rader fra begge2853valg;315UNKNOWN/manglende beholdes
+som egne supporttall. Ingen side gis tilUNRES. Alle4referanser og beggeenheter
+har samme observerbare mask; bps/ATR fullrapporten beholder også MAE-lower/kvantiler.
 
-Porten er1 claim/0 complete/0 remaining. ORIGINAL SOURCE/FINAL og admitted-policy er
-bevart og fysisk verifisert på Mac. FINAL har15 medlemmer. Uavhengig JSON-review
-verifiserte8 bindinger, lukket scope og fravær av state/prognose/resultat; ingen payload.
-Diagnostikkrettelsen er ferdig:hardfeilen bevarer nå komponent, kategori/tekst og
-faktisk n_iter når tilgjengelig.15 fokuserte tester(9 nye syntetiske) bestod. Eksakt
-reversering av bare feilgrenen gjenoppretter hele forrige purekildefil;20 andre
-funksjoner og vellykket fit/config/contract er uendret. Se
-H4_LINEAR_WARNING_DIAGNOSTIC_FIX_001.json. Den opprinnelige advarselen forblir ukjent.
-Dette er ingen ny kildekvalifisering eller launchadgang; tidligere proof er historisk.
-Ingen nyfit, økt maksiterasjon, ny C eller automatisk modellserie er innrømmet.
+| Referanse på samme2538 | MFE-snitt ATR | preMFE-MAE-upper ATR |
+|---|---:|---:|
+| Lineær valgt side |0,507498|0,218374|
+| Native valgt side |0,606273|0,207672|
+| Alltid-LONG, primary |0,472472|0,219920|
+| Alltid-DOWN, secondary |0,618862|0,201196|
 
-WARM_20261204_002 bestod110 viewrader,2 fits,220 prediksjonsrader,1 statepublisering/
-2 diskreadbacks og bitlik prediksjon. COLD_20261204_001 bestod ny prosess,110 rader,
-1 restore,0 fit og bitlik prediksjon. H4_LINEAR_MODEL_MECHANICS_ACCEPTANCE_001 binder
-disse og fullført INITIAL med eksakt IO-bro. Det kvalifiserer primitive-state/
-prediksjonsparitet, aldri LBFGS-optimizerresume, fullFIT eller edge.
+Lineær har svakere snitt enn native på begge mål i dette matchede utvalget.
+Alltid-DOWN har høyere MFE og lavere MAE enn begge, uten at dette velges som nyregel.
+Lineær/native negativeMFE29/21 er beholdt. Overlappende H4issues er avhengige;
+disse beskrivende quote-/prisbanetallene beviser ingen lavMAE- eller handelsøkonomi.
 
-## Ny lineær kontroll — INITIAL ferdig, teknisk publiseringsfeil
+## Identitet, tidsdeling og representasjonsgrenser
 
-INITIAL_20261204_001 er COMPLETE:364 viewbatcher/34926 rader/0 fits,311,416s;
-state og to diskreadbacks bestod, null-INITIAL holdt atskilt fra priorinitial.
-Det tekniske110-utvalget har UP45/DOWN11/UNRES54. SOURCE/FINAL er verifisert.
-WARM_20261204_001 er FAILED_CONSUMED og fysisk FINAL-bevart. Ingen CONTROL/mainfit.
-Ved FIT_SCORE-publisering traff tilfeldig stagingnonce muo0t_m1 den uendrede
-M1-vakten. Ingen M1-data ble brukt. Alle porter er false; ingen jobb kjører.
-Minste rettelse er hex-only stagingnonce med samme eksklusive opprettelse,
-0644/fsync/atomisk no-replace/cleanup. Firewall og modell/view/solver beholdes.
-INITIAL gjenbrukes bare via eksakt publisher-only metadata/kildebro; aldri failed
-WARM-vekter. Ny WARM002 krever ny kvalifisert plan; WARM001 relanseres aldri.
-
-Publisherrettelsen og INITIAL-only metadata-broen er nå kildekvalifisert i
-H4_LINEAR_SOURCE_QUALIFICATION_002.json:67 worker/reusecase og9+26 konkrete
-publisherregresjoner bestod; originale logger/kvitteringer er bevart.234 sourceowners.
-H4_LINEAR_PUBLISHER_INITIAL_REUSE_001.json binder eksakt fullført INITIAL og
-uendret kontrakt72be512e. Worker rekonstrueres eksakt mot2e51 og30cc; numeriske
-inputs, pureowner, view og alle vakter er uendret. Uavhengig review fant ingen
-bred foreldregatelemping. WARM001 står konsumert i consumed_attempts og egen gate.
-Neste er ny WARM002, så nyprosess-COLD. Ingen mainfit er ennå innrømmet.
-
-## Opprinnelig lineær klargjøring
-
-
-H4_LINEAR_CONTROL_DESIGN_001.json er adoptert under next_H4_linear_control.
-Fast eksisterende L2/C1/LBFGS-oppskrift, tol1e-4/maks500, uten klassevekter/warmstart.
-To binærfits: event på alle29774 kjente, side på15186 UP/DOWN; UNKNOWN ute av begge,
-UNRES bare event. Ingen indre hyperparametervalidering eller CONTROL-basert valg.
-Dette er én fast oppskriftskontroll, ikke optimal regularisering eller en ren
-kapasitetsisolasjon. Viewet beholder6264 felt og alle familier/TF, men bare fire
-observerte landmarks per strøm. Bare egen prefix-normalisering brukes, i RAM.
-Linear INITIAL har nullkoeffisienter/nullintercepts, ulikt native prior-bias.
-Begge INITIAL-referanser holdes adskilt i samme uendrede proper-scoreeier.
-
-71 integrerte nye tester bestod. Actual canonical INITIAL-metadata bestod med
-233 sourceowners og0 payload/state/classifierfit/CUDA/CLAIM. Gamle workerbytes og
-hele gamle probability-reference-fil er eksakt gjenopprettet/bevart; C1-opphavet
-bevises mot30cc. Ingen gammel binærstate ommerkes til H4. Normalizer/datahelper/view,
-native modell/forward/loss og alle ressurs-/shellvakter er uendret. 12G/512M CPU-
-producer og900s intern grense gjenbrukes. Se H4_LINEAR_SOURCE_QUALIFICATION_001.json.
-
-Planen krevde separat INITIAL, WARM og COLD med egne immutable planer og SOURCE/FINAL.
-INITIAL målte full34926 FIT og faktisk støtte for første96+siste14 kjente rader.
-WARM fittet disse110 og sjekket publisert state; COLD gjentok prediksjon i ny prosess.
-Dette er primitive-state/prediksjonsparitet, ikke LBFGS-optimizerresume. Kvalifikasjons-
-vekter brukes aldri til main. Scientific-planen ovenfor ble deretter konsumert som feil.
-Direkte lineær/native-prisbanepar sammenlignes på begge modellvalgte retninger i
-samme observerbare intersection, i tillegg til alle egne valg mot LONG/DOWN.
-Tomt intersection gir0/None; ingen side gis til UNRES. Alle seks måneder beholdes.
-
-## Resultat: svak overføring også innen2021
-
-NATIVE_FULL_DIRECTION_CUDA_SCI_20261204_003 er CLOSED_CONSUMED_COMPLETE, exit0.
-Policy: current_work.direction_low_adverse_work.next_FIT_temporal_generalization_diagnosis
-og dens next_temporal_scientific_study. Samlet bevis: H4_TEMPORAL_SCIENTIFIC_REVIEW_001.json.
-
-Samme factored H4-modell, loss, recipe og seed20260911. Egne tidligere statistikker
-og fersk factory;311 blandede batcher/pass, hale14, to pass og622 updates. Bare én
-slutt-CONTROL etter update622. Ingen valg av epoch, seed, terskel, fortegn eller periode.
-Alle åtte familier, fem TF, fire egne D1-felt og fulle historier beholdt. Forsøket trener
-ett H4-forskningsmål; fem inputstrømmer er ikke fem trente prognoseheads.
-
-| Måling | FIT pass2 | CONTROL2021 | CONTROL egen prior |
-|---|---:|---:|---:|
-| Betinget UP/DOWN-AUC |0,859114|0,499744|0,5|
-| Betinget NLL |0,485585|0,895396|0,693464|
-| Joint NLL |0,931038|1,161968|1,055845|
-| Joint Brier |0,572898|0,673245|0,636569|
-
-Joint og betinget NLL/Brier er verre enn både egen prior og encoded INITIAL i alle
-seks CONTROL-måneder. Kjederegelen fordeler99,732% av økt joint-tap til sidedelen;
-dette lokaliserer prognosefeilen, ikke årsaken. Modellen tilpasser FIT, men overfører
-ikke til senere2021. Svikt er dermed ikke bare et2021→2022-problem. Memorering,
-tidsustabilt signal, representasjon og andre overføringsårsaker er fortsatt ikke isolert.
-Ingen generell dom over XAUUSD/andre TF, blind ekstraepoch eller tapsendring følger.
-
-CONTROL:35653 issues,30418 kjente og5235 UNKNOWN. Betinget sideskår bruker15186 kjente
-UP/DOWN i FIT og15943 i CONTROL. Prognoser:UP870/DOWN4028/UNRES30755.
-Alle4898 valgte retninger beholdt:4506 observerbare og392 UNKNOWN/manglende;43 negative
-egne MFE. Samme4506 rader for egen, LONG og DOWN og for begge enheter.
-Gjennomsnittlig MFE/MAE-upper i ATR: egen0,557006/0,215219;
-LONG-primary0,538744/0,219639; DOWN-secondary0,569163/0,214836.
-Egen er bedre enn LONG på snittene, mens DOWN er bedre enn egen på begge.
-Dette beviser ingen stabil lav-MAE-edge eller handelsøkonomi. UNRES betyr relativ
-MFE/MAE-avveining/likhet, aldri automatisk støy eller FLAT.
-
-Runtime1540,536891s;1722 forwards/165053 rader/622 updates. Tre checkpoints ved256/512/622
-med tre full10-publiserings-/diskreadbacks. Null checkpoint-load, restore, refit,
-gamle2022-prognosepakker og TEST. Source/policy/input/boot-bookends bestod.
-Hardwareguard exit0, ingen stop/fatal: peak GPU core62C/memory70C,187,15W,9914MiB;
-CPU47C/35,954W. Alle grenser beholdt.
-
-SOURCE5826825B og FINAL269903301B er fysisk verifisert på separat Mac med fullfsync og
-uavhengig medlemsreadback. FINAL har33 medlemmer, inkludert tre checkpoints, egne
-prognoser, originale stdio-/guardlogger og admitted-policy-snapshot. Originaler beholdt.
-Første2s helsesjekk timeoutet før preflight/CLAIM; varm kontroll bestod med samme grense.
-Ingen vaktomgåelse. Porten er lukket:1 claim/1 complete/0 remaining.
-Uavhengig sluttkontroll:14 JSON-filer,11 forventede SHA-bindinger og23 scopebetingelser
-bestod. Reviewer åpnet ingen NPZ/PT/arkiver; root verifiserte fysisk SOURCE/FINAL.
-
-## Tidsdeling og gjenbrukt kvalifikasjon
-
-Fast cutoff01.07.2021UTC innen eksponert F1-FIT2021:
-- FIT:34926 issues/29774 kjente/5152 UNKNOWN;UP7296/DOWN7890/UNRES14588.
-- CONTROL:35653/30418/5235;UP7880/DOWN8063/UNRES14475.
-- 23 grenseutfall(0UP/6DOWN/17UNRES) ble UNKNOWN i FIT. Strengt issue+240min<cutoff;
-  likhet avvises. Fulle kausale historier beholdes, ingen ekstra D1-embargo.
-
-Aksen slutter30.12.2021kl22UTC, ikke hele kalenderåret. CONTROL er allerede eksponert
-utvikling, aldri urørt TEST. Normalisering bruker bare de34926 tidligere issues med
-fulle historievinduer; prior bruker29774 kjente. Samme statistikker brukes i CONTROL.
-Manifest: DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json,
+Strengt tidligere2021 FIT/senere2021 CONTROL, identisk SCI003-fasit/sanne masker:
+FIT34926 issues/29774kjente/5152UNKNOWN; UP7296/DOWN7890/UNRES14588, side15186.
+CONTROL35653/30418/5235; UP7880/DOWN8063/UNRES14475, side15943.
+Cutoff01.07.2021UTC, strengt issue+240min<cutoff, likhet avvist;23grenseutfall ble
+UNKNOWN iFIT. Aksen slutter30.12.2021kl22UTC. Fulle kausale historier beholdes;
+ingen ekstraD1embargo. CONTROL er eksponert utvikling, aldri urørt TEST.
+Manifest DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json,
 SHA3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9.
 
-INITIAL_20261204_002 målte364 forwards/34926 rader/0 updates med bitlik egen F32-prior
-og uendret state/RNG/modes. Factory-SHA d397a0cb00f8b6a79ef65848ec0e08001a7f9376de25a69a1e7a0e39b9bda979.
-WARM96+14/2 updates og nyprosess-COLD14/1 update ga alle ti proof-komponenter og outside
-bitlikt. H4_TEMPORAL_MODEL_MECHANICS_ACCEPTANCE_001.json ble gjenbrukt innen eksakt scope.
-Kvalifikasjonsvekter, optimizer og RNG ble aldri initializer i vitenskapelig fit.
+Lineærview6264F32felt:fire observerte kvartvindu-landmarks per lokal+5TF-strøm,
+alle8genuinefamilier/femTF/fireegneD1felt,75bitlikekontekstaliaser ikke duplisert.
+Native bruker fulle opprinnelige sekvenser; komprimeringen er ikke samme
+informasjonstetthet. F64L2/LBFGS versus nativeAdamW/to pass og forskjellig
+INITIAL(null versus prior-bias) hindrer ren kapasitets-/arkitekturårsaksisolasjon.
+UNRES er relativ MFE/MAE-konflikt/likhet, ikke automatisk støy, FLAT eller tålmodighet.
 
-Minste SCI-opt-in bruker eksisterende worker/guard/tester.76 samlede berørte case bestod;
-242 guardcase og21 nye workercase fra avgrensede kontroller gjenbrukes, ikke additiv
-unik telling. Faktisk canonical metadata bestod med0 payload/NN/CUDA/CLAIM.
-13 numeriske/factory-funksjoner er byteidentiske; kildebro rekonstruerer ec2 og beviser
-uendret shell/HW.231 sourceowners. Modell, forward, loss, AdamW, clip, skårmatematikk og
-datahelper er uendret. Parent-/factorybindinger og decode-telling ble rettet før fit.
-H4_TEMPORAL_SCIENTIFIC_SOURCE_QUALIFICATION_001.json binder metadata, testlogg og XML.
+## Målt teknisk feil og minste rettelse
 
-Cached CONTROL og samme råprovider brukes først etter update622, uten targetprojeksjon
-eller refit. Originale70579 F1-FIT-prisbaner valideres før autentisert CONTROL-slice;
-de ommerkes aldri. ATR-maske=path&scale, bps-maske=path. Original dataeier har maskert
-endpoint<01.01.2022, samme sluttgrense som CONTROL. Ingen2022-prognoser/helårslegs/q90
-brukes som strict-prefix-kontroller.
+OriginalSCI001 ble konsumert på generisk FIT-warning uten bevart varseltekst;
+den opprinnelige kategorien forblir UNKNOWN. Separat FIT_DIAGNOSTIC002 målte
+faktisk eventConvergenceWarning ved500iterasjoner, TOTAL ITERATIONS LIMIT, førCONTROL.
+H4_LINEAR_FIT_WARNING_DIAGNOSTIC_REVIEW_001.json bevarer det; failedFINAL er intakt.
+Kun fast numerisk max_iter ble endret500→2000 i H4_LINEAR_CONTROL_DESIGN_002.json,
+SHAf4c614a33e0ac2bf1272aa1ed6bde241e34d1daf10d4db9f9e6f5fec608b2375, før nyCONTROL.
+4479s er konservativt målt-envelope, ikke garantert ETA. CPUproducer12G/512M,
+affinitet0–7/tråd1 og alle eksisterende vakter beholdes. Gamle binære500-kontrakter
+har uendret oppførsel. Ingen gammel state ommerkes eller gjenbrukes.
+
+Nycontract852f8454d1079c58bd2265598d039e1d60da00f2db9c873125aeca8d4a3761f0 fikk
+fersk INITIAL002(320,080s/34926/0fits), WARM003(16,459s/110/2fits/readback) og
+COLD002(16,094s/110/0fits/freshprocessbitexact). AlleSOURCE/FINAL verifisert;
+H4_LINEAR_MODEL_MECHANICS_ACCEPTANCE_002.json binder3ferskeforeldre. Primitive-state/
+prediksjonsparitet er kvalifisert, aldri LBFGSoptimizerresume. SOURCE_QUALIFICATION_005
+binder234eiere,31pure+132workertester og faktiskcanonicalmetadata0payload/state/fit/CLAIM.
+Utførelses-/data-/skåringskode ble bevart byteidentisk. Kildecommitbee9eeec8 er pushet.
+Tidligere publiseringsnoncefeil og canonical-parentpreflightfeil ble rettet minimalt;
+brukte/avviste planer og originalkvitteringer er bevart i policy/Git, aldri relansert.
 
 ## Ikke gjort og neste grense
 
-Lineær scientificFIT mangler et gyldig resultat, så den planlagte sammenligningen er
-ikke fullført. Etter ren diagnostikkrettelse krever ethvert nytt fit en ny eksplisitt
-vedtatt plan/kildekvalifisering. Den gamle engangsplanen relanseres aldri. Før endret
-solverbudsjett eller regularisering vurderes, må faktisk advarsel dokumenteres på FIT;
-CONTROL skal ikke styre dette. Ingen automatisk serie, modellsøk eller terskel-/epoch-
-valg. Native tidligere overføringssvikt står uendret og årsaken er fortsatt uisolert.
-Prosjektets genuine inputs og varige M5/MTF/26månedersmål beholdes.
+Den avgrensede lineære kontrollen er ferdig, uten senereedge. Neste eventuelle
+forslag bør isolere tidsmessig generalisering/overkonfidens med lagrede outputs
+før ny modell-/oppskriftsendring. Ingen automatiskfitserie, nyttC-søk, terskelvalg,
+fortegnsvalg eller nyepoke følger. Optimalregularisering, hendelsesavhengighet,
+ledetid, kausal hendelsesfangst, stabil edge, øvrigeTF og realisert økonomi gjenstår.
+Stående16.11-autorisasjon gir integrator nye kvalifiserte lokale ikkeGC-planer innen
+aktivt mål uten gjentattja; hvernyplan trenger fortsatt eksaktadmisjon og alle vakter.
+Brukte engangsplaner relanseres aldri. Prosjektets M5/MTF/26månedersmål bevares.
 
 ## Faste grenser
 
-GX1_RULES.md gjelder. Hele M5/MTF/26-månedersmålet beholdes. TEST fra juli2026 er forseglet;
-bare vedtatt månedlig forward-journal scorer. Juni2026 er utviklings-VAL.
-Ingen M1/GC/ekstern makro/Entry/Exit/broker/ordre/live/paper/demo/spending/promotion.
-Ingen fast tapsgrense eller maksimal holdetid; H4 er beregningshorisont.
-Én tung CURRENT-jobb via capped runner og alle vakter, med fryst kilde. Stabil drift
-observeres ca15–30min; ingen minuttpolling. Omstart bare ved alle prosjekter idle og
-kontrollert lagring, aldri force. DATA/RUNS ryddes bare med retention-eier; ingen rydding
-ble utført her. Stående pushautorisasjon gjelder ferdig kode/docs/interne refs/aggregerte
-bevis til Akbakke/xauusd-ai work/gx1-current; aldri rådata/vekter/hemmeligheter/force-push.
+GX1_RULES.md gjelder. TEST fra juli2026 er forseglet, bare vedtatt månedlig
+forward-journal scorer; juni2026 er utviklingsVAL. IngenM1/GC/eksternmakro/Entry/Exit/
+broker/ordre/live/paper/demo/spending/promotion. Ingen fasttap-/holdetidsgrense;
+H4 er beregningshorisont. Én tungCURRENTjobb med cappedrunner, kildefrys og alle
+vakter; stabilobservasjon15–30min, ingenminuttpolling. DATA/RUNS bare med retention-
+eier etterregel9; ingen sletting er utført. Stående push gjelder ferdig kode/docs/
+interne refs/aggregertebevis til Akbakke/xauusd-ai work/gx1-current, aldri rådata/
+vekter/hemmeligheter/forcepush. Git er historikkilden; ingen daglige vedlegg.
 
-WSL-evidens: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-Separat Mac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-Git er historikkilden; ingen daglige historikkvedlegg.
+WSL: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Mac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
