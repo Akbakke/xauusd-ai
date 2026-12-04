@@ -1666,6 +1666,24 @@ def h4_factored_preference_log_probabilities(component_logits):
     return logp
 
 
+def h4_factored_preference_forecast(*, component_logits, prediction_valid):
+    """Same unique joint argmax using stable pairwise odds; -1 tie, -2 unavailable."""
+    z, valid = component_logits, prediction_valid
+    _need(isinstance(z, np.ndarray) and z.dtype == np.float32 and z.ndim == 2 and z.shape[1] == 2
+        and isinstance(valid, np.ndarray) and valid.dtype == np.bool_ and valid.shape == (len(z), 1),
+        'H4_FACTORED_FORECAST_AXES')
+    good = valid[:, 0]; _need(np.isfinite(z[good]).all(), 'H4_FACTORED_FORECAST_FINITE')
+    forecast = np.full(len(z), -2, np.int64)
+    if good.any():
+        ev, s = z[good].astype(np.float64).T
+        up = ev - np.logaddexp(0., -s); down = ev - np.logaddexp(0., s)
+        choice = np.full(int(good.sum()), -1, np.int64)
+        choice[(s > 0) & (up > 0)] = 0; choice[(s < 0) & (down > 0)] = 1
+        choice[(ev <= 0) | ((up < 0) & (down < 0))] = 2
+        forecast[good] = choice
+    return forecast
+
+
 def h4_factored_preference_score_sums(*, component_logits, prediction_valid, target_class,
         target_known, class_prior, initial_component_logits_float32=None):
     """Pure unchanged joint proper/argmax semantics plus conditional-side diagnostics."""
@@ -1692,17 +1710,7 @@ def h4_factored_preference_score_sums(*, component_logits, prediction_valid, tar
         'H4_FACTORED_SCORE_TARGET_VALIDITY_AXES')
     valid = prediction_valid[:, 0]
     valid_logp = h4_factored_preference_log_probabilities(component_logits[valid])
-    prediction = np.full(n, -2, np.int64)
-    if valid.any():
-        # Equivalent joint pairwise log-odds avoid saturated-posterior/cancellation ties.
-        ev, side_logit = component_logits[valid].astype(np.float64).T
-        up_vs_unresolved = ev - np.logaddexp(0., -side_logit)
-        down_vs_unresolved = ev - np.logaddexp(0., side_logit)
-        choice = np.full(int(valid.sum()), -1, np.int64)
-        choice[(side_logit > 0) & (up_vs_unresolved > 0)] = 0
-        choice[(side_logit < 0) & (down_vs_unresolved > 0)] = 1
-        choice[(ev <= 0) | ((up_vs_unresolved < 0) & (down_vs_unresolved < 0))] = 2
-        prediction[valid] = choice
+    prediction = h4_factored_preference_forecast(component_logits=component_logits, prediction_valid=prediction_valid)
     selected = target_known & valid; y = target_class[selected]; scored = int(selected.sum())
     z = component_logits[selected].astype(np.float64); lp = valid_logp[target_known[valid]]
     count64 = np.asarray(counts, np.float64); side_counts = count64[:2]
@@ -1904,6 +1912,25 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
         targets, target_certificate, source_arrays, source_certificate, fit_task_contract,
         fit_target_certificate, fit_class_prior, path_summary_quantiles, max_rows, provenance,
         controls, episode_context, episode_association):
+    return _review_h4_preference_outputs(predictions=predictions, prediction_array_headers=prediction_array_headers, model_contract=model_contract, targets=targets, target_certificate=target_certificate, source_arrays=source_arrays, source_certificate=source_certificate, fit_task_contract=fit_task_contract, fit_target_certificate=fit_target_certificate, fit_class_prior=fit_class_prior, path_summary_quantiles=path_summary_quantiles, max_rows=max_rows, provenance=provenance, controls=controls, episode_context=episode_context, episode_association=episode_association)
+
+
+def review_h4_factored_preference_outputs(*, predictions, prediction_array_headers, model_contract,
+        targets, target_certificate, source_arrays, source_certificate, fit_task_contract,
+        fit_target_certificate, fit_class_prior, path_summary_quantiles, max_rows, provenance,
+        controls, episode_context, episode_association, matched_original_predictions,
+        matched_original_array_headers, matched_original_model_contract):
+    return _review_h4_preference_outputs(predictions=predictions, prediction_array_headers=prediction_array_headers, model_contract=model_contract, targets=targets, target_certificate=target_certificate, source_arrays=source_arrays, source_certificate=source_certificate, fit_task_contract=fit_task_contract, fit_target_certificate=fit_target_certificate, fit_class_prior=fit_class_prior, path_summary_quantiles=path_summary_quantiles, max_rows=max_rows, provenance=provenance, controls=controls, episode_context=episode_context, episode_association=episode_association,
+        _factored=True, matched_original_predictions=matched_original_predictions,
+        matched_original_array_headers=matched_original_array_headers,
+        matched_original_model_contract=matched_original_model_contract)
+
+
+def _review_h4_preference_outputs(*, predictions, prediction_array_headers, model_contract,
+        targets, target_certificate, source_arrays, source_certificate, fit_task_contract,
+        fit_target_certificate, fit_class_prior, path_summary_quantiles, max_rows, provenance,
+        controls, episode_context, episode_association, _factored=False, matched_original_predictions=None,
+        matched_original_array_headers=None, matched_original_model_contract=None):
     """Fixed SCORE evidence; grouped q90 close-state outcomes are a distinct diagnostic."""
     from gx1.models import native_m5_conditional_direction_v1 as owner
     from gx1.audit import native_m5_price_path_episode_v1 as episode
@@ -1916,12 +1943,14 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
     refs = {k: _ref(provenance[k]) for k in required_refs}
     _need(cert['schema_version'] == _H4_PREFERENCE_SCHEMA + '_SCORE_target_certificate'
         and cert['population_role'] == 'SCORE' and cert['fold_id'] == 'F1'
-        and spec['schema_version'] == owner.H4_PREFERENCE_MODEL_SCHEMA and spec['model_function'] == owner.H4_PREFERENCE_MODEL_FUNCTION
+        and spec['schema_version'] == (owner.H4_FACTORED_PREFERENCE_MODEL_SCHEMA if _factored else owner.H4_PREFERENCE_MODEL_SCHEMA)
+        and spec['model_function'] == (owner.H4_FACTORED_PREFERENCE_MODEL_FUNCTION if _factored else owner.H4_PREFERENCE_MODEL_FUNCTION)
         and cert['fit_task_contract_sha256'] == spec['task_contract_sha256'] == task['contract_sha256']
         and cert['fit_target_certificate_sha256'] == spec['target_certificate_sha256'] == fit_cert['contract_sha256']
         and cert['fit_class_prior_sha256'] == spec['fit_class_prior_sha256'] == prior['contract_sha256']
         and cert['class_order'] == spec['class_order'] == list(_H4_PREFERENCE_CLASSES)
-        and spec['fit_class_probabilities_float64'] == prior['probabilities'] and spec['initial_logits_float32'] == encoded
+        and spec['fit_class_probabilities_float64'] == prior['probabilities']
+        and (_factored or spec['initial_logits_float32'] == encoded)
         and cert['fit_cutoff_ns'] == spec['fit_cutoff_ns'] == task['fit_cutoff_ns']
         and cert['source_coordinates'] == task['source_coordinates']
         and cert['original_target_contract_sha256'] == task['original_target_contract_sha256']
@@ -1934,7 +1963,8 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
         and all(type(q) in (int, float) for q in path_summary_quantiles)
         and list(path_summary_quantiles) == [0., .5, .9, .95, .99, 1.], 'H4_READOUT_FIXED_QUANTILES')
     issue, rows, known, paths = _h4_preference_score_source(source_arrays, source_certificate, task, max_rows, with_bps=True)
-    n = len(issue); headers = cert['array_headers']; pk = ('issue_ns', 'source_rows', 'h4_preference_logits', 'h4_preference_prediction_valid')
+    n = len(issue); headers = cert['array_headers']; logit_key = 'h4_preference_component_logits' if _factored else 'h4_preference_logits'
+    pk = ('issue_ns', 'source_rows', logit_key, 'h4_preference_prediction_valid')
     _need(set(targets) == set(headers) == set(_H4_PREFERENCE_TARGET_KEYS) and set(predictions) == set(pk), 'H4_READOUT_PACKET_KEYS')
     _direction_bound_arrays(targets, headers, _H4_PREFERENCE_TARGET_KEYS); _direction_bound_arrays(predictions, prediction_array_headers, pk)
     labels, mask, available = (targets[k] for k in ('preference_class', 'preference_mask', 'preference_available_ns'))
@@ -1951,14 +1981,24 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
     observed = paths['atr'][known]
     _need(np.array_equal(labels[known] == 0, (observed[:, 0] > observed[:, 3]) & (observed[:, 2] < observed[:, 5]))
         and np.array_equal(labels[known] == 1, (observed[:, 0] < observed[:, 3]) & (observed[:, 2] > observed[:, 5])), 'H4_READOUT_LABEL_FORMULA')
-    logits, valid = predictions['h4_preference_logits'], predictions['h4_preference_prediction_valid']
-    proper = h4_preference_score_sums(logits=logits, prediction_valid=valid, target_class=labels, target_known=known, class_prior=prior)
-    initial = h4_preference_score_sums(logits=np.broadcast_to(np.asarray(encoded, np.float32), (n, 3)),
-        prediction_valid=valid, target_class=labels, target_known=known, class_prior=prior)
-    forecast = np.full(n, -2, np.int64); good = valid[:, 0]
-    if good.any():
-        z = logits[good]; unique = (z == z.max(axis=1, keepdims=True)).sum(axis=1) == 1
-        forecast[good] = np.where(unique, z.argmax(axis=1), -1)
+    logits, valid = predictions[logit_key], predictions['h4_preference_prediction_valid']
+    good = valid[:, 0]
+    if _factored:
+        _need(spec['factorization_design_ref'] == owner.H4_FACTORIZATION_DESIGN_REF
+            and spec['component_order'] == list(owner.H4_PREFERENCE_COMPONENTS), 'H4_FACTORED_READOUT_MODEL')
+        proper = h4_factored_preference_score_sums(component_logits=logits, prediction_valid=valid,
+            target_class=labels, target_known=known, class_prior=prior,
+            initial_component_logits_float32=np.asarray(spec['initial_component_logits_float32'], np.float32))
+        initial = {'model': proper['encoded_INITIAL']}
+        forecast = h4_factored_preference_forecast(component_logits=logits, prediction_valid=valid)
+    else:
+        proper = h4_preference_score_sums(logits=logits, prediction_valid=valid, target_class=labels, target_known=known, class_prior=prior)
+        initial = h4_preference_score_sums(logits=np.broadcast_to(np.asarray(encoded, np.float32), (n, 3)),
+            prediction_valid=valid, target_class=labels, target_known=known, class_prior=prior)
+        forecast = np.full(n, -2, np.int64)
+        if good.any():
+            z = logits[good]; unique = (z == z.max(axis=1, keepdims=True)).sum(axis=1) == 1
+            forecast[good] = np.where(unique, z.argmax(axis=1), -1)
     status_codes = {'UP': 0, 'DOWN': 1, 'UNRESOLVED': 2, 'exact_tie': -1, 'unavailable': -2}
     def support(direction, population):
         return {name: {'issues': int(((direction == code) & population).sum()),
@@ -2010,6 +2050,35 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
             'on_candidate_primary_cohort': support(direction, combined), 'common_directional_rows': int(common.sum()),
             'same_intersection_paths': path_report(common, {'own_chosen': own_side, 'control_chosen': side, **naive}),
             'source_provenance': cp, 'derived_direction_headers': ah, 'proper_score_comparison': False}
+    if _factored:
+        original = owner._sealed(matched_original_model_contract, 'H4_FACTORED_ORIGINAL_MODEL')
+        _need(original['schema_version'] == owner.H4_PREFERENCE_MODEL_SCHEMA
+            and original['model_function'] == owner.H4_PREFERENCE_MODEL_FUNCTION
+            and spec['parent_model_contract_sha256'] == original['contract_sha256']
+            and original['initial_logits_float32'] == encoded, 'H4_FACTORED_MATCHED_ORIGINAL_MODEL')
+        oldkeys = ('issue_ns', 'source_rows', 'h4_preference_logits', 'h4_preference_prediction_valid')
+        _need(set(matched_original_predictions) == set(oldkeys), 'H4_FACTORED_ORIGINAL_KEYS')
+        _direction_bound_arrays(matched_original_predictions, matched_original_array_headers, oldkeys)
+        _need(np.array_equal(matched_original_predictions['issue_ns'], issue)
+            and np.array_equal(matched_original_predictions['source_rows'], rows), 'H4_FACTORED_ORIGINAL_AXIS')
+        oldlogits = matched_original_predictions['h4_preference_logits']; oldvalid = matched_original_predictions['h4_preference_prediction_valid']
+        oldproper = h4_preference_score_sums(logits=oldlogits, prediction_valid=oldvalid,
+            target_class=labels, target_known=known, class_prior=prior)
+        oldforecast = np.full(n, -2, np.int64); oldgood = oldvalid[:, 0]
+        if oldgood.any():
+            oz = oldlogits[oldgood]; unique = (oz == oz.max(axis=1, keepdims=True)).sum(axis=1) == 1
+            oldforecast[oldgood] = np.where(unique, oz.argmax(axis=1), -1)
+        common = combined & np.isin(oldforecast, (0, 1)); oldside = np.where(oldforecast == 0, 0, 1)
+        control_reports['matched_original_H4_joint_three_class'] = {
+            'full_axis_support': support(oldforecast, np.ones(n, bool)), 'on_candidate_primary_cohort': support(oldforecast, combined),
+            'common_directional_rows': int(common.sum()),
+            'same_intersection_paths': path_report(common, {'own_chosen': own_side, 'control_chosen': oldside, **naive}),
+            'original_directional_cohort_paths': path_report(known & np.isin(oldforecast, (0, 1)), {'control_chosen': oldside, **naive}),
+            'original_proper': oldproper, 'original_encoded_INITIAL': h4_preference_score_sums(
+                logits=np.broadcast_to(np.asarray(encoded, np.float32), (n, 3)), prediction_valid=oldvalid,
+                target_class=labels, target_known=known, class_prior=prior)['model'],
+            'source_array_headers': matched_original_array_headers, 'model_contract_sha256': original['contract_sha256'],
+            'projection': 'original_native_H4_unique_joint_three_class_argmax', 'H1_sign_projection_used': False}
     _need(type(episode_context) is dict and type(episode_association) is dict, 'H4_READOUT_REQUIRED_QUALIFIED_GROUPS')
     context, association = episode_context, episode_association
     for packet, result_key, array_key in ((context, 'context_result', 'context_arrays'), (association, 'association_result', 'association_arrays')):
@@ -2087,7 +2156,7 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
         'association_array_headers': lh, 'context_identity_sha256': _sha(context['identity']),
         'first_hit_interval_timing': 'UNKNOWN_NOT_INCLUDED_IN_THE_FOUR_CACHED_LEDGER_MEMBERS',
         'scope': 'original H4 frozen-q90 close-state/first-hit dependence, not preference-event identity or P(episode)'}
-    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + '_SCORE_fixed_output_evidence', 'population_role': 'SCORE',
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA + ('_factored_SCORE_fixed_output_evidence' if _factored else '_SCORE_fixed_output_evidence'), 'population_role': 'SCORE',
         'model_contract_sha256': spec['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
         'full_rows': n, 'known_rows': int(known.sum()), 'unknown_rows': int((~known).sum()),
         'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
@@ -2106,6 +2175,134 @@ def review_h4_preference_outputs(*, predictions, prediction_array_headers, model
             'Cached H4 q90 grouping is a distinct outcome-conditioned dependence diagnostic, never causal forecast selection',
             'No control proper-probability comparison, new thresholds, quota, calibration, SCORE selection or realized economics']})
 
+
+
+def h4_factored_preference_comparative_scores(*, own_predictions_by_population,
+        own_prediction_array_headers_by_population, original_predictions_by_population,
+        original_prediction_array_headers_by_population, targets_by_population,
+        target_certificates_by_population, fit_task_contract, fit_class_prior, model_contract,
+        original_model_contract, provenance, max_rows):
+    """Both fixed FIT passes/all months and SCORE against authentic three-logit H4."""
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    from gx1.audit.native_m5_price_path_readout_v1 import _clock, _ref
+    names = ('FIT_PASS001', 'FIT_PASS002', 'SCORE')
+    _need(all(type(v) is dict and set(v) == set(names) for v in (own_predictions_by_population,
+        own_prediction_array_headers_by_population, original_predictions_by_population,
+        original_prediction_array_headers_by_population)), 'H4_FACTORED_COMPARE_THREE_POPULATIONS')
+    _need(set(targets_by_population) == set(target_certificates_by_population) == {'FIT', 'SCORE'},
+        'H4_FACTORED_COMPARE_TARGET_POPULATIONS')
+    task, fit_cert, prior, old_bias = owner._h4_preference_model_data(fit_task_contract,
+        target_certificates_by_population['FIT'], fit_class_prior)
+    spec = owner._sealed(model_contract, 'H4_FACTORED_COMPARE_MODEL')
+    oldspec = owner._sealed(original_model_contract, 'H4_FACTORED_COMPARE_ORIGINAL_MODEL')
+    _need(spec['schema_version'] == owner.H4_FACTORED_PREFERENCE_MODEL_SCHEMA
+        and spec['model_function'] == owner.H4_FACTORED_PREFERENCE_MODEL_FUNCTION
+        and oldspec['schema_version'] == owner.H4_PREFERENCE_MODEL_SCHEMA
+        and oldspec['model_function'] == owner.H4_PREFERENCE_MODEL_FUNCTION
+        and spec['parent_model_contract_sha256'] == oldspec['contract_sha256']
+        and spec['factorization_design_ref'] == owner.H4_FACTORIZATION_DESIGN_REF
+        and oldspec['initial_logits_float32'] == old_bias
+        and all(value['task_contract_sha256'] == task['contract_sha256']
+            and value['target_certificate_sha256'] == fit_cert['contract_sha256']
+            and value['fit_class_prior_sha256'] == prior['contract_sha256'] for value in (spec, oldspec)),
+        'H4_FACTORED_COMPARE_MODEL_BINDINGS')
+    _need(type(provenance) is dict and provenance, 'H4_FACTORED_COMPARE_PROVENANCE')
+    def provenance_refs(value):
+        if type(value) is dict:
+            if 'path' in value: _ref(value)
+            else:
+                for child in value.values(): provenance_refs(child)
+        elif type(value) in (list,tuple):
+            for child in value: provenance_refs(child)
+    provenance_refs(provenance)
+
+    def original_conditional(logits, valid, labels, known):
+        take = known & valid[:, 0] & np.isin(labels, (0, 1)); y = labels[take]; count = len(y)
+        z = logits[take].astype(np.float64); rank = z[:, 0] - z[:, 1]
+        lp = np.column_stack((-np.logaddexp(0., -rank), -np.logaddexp(0., rank)))
+        positive = y == 0; pos = int(positive.sum()); neg = count-pos
+        nll = float((-lp[np.arange(count), y]).sum(dtype=np.float64)) if count else None
+        brier = float(np.square(np.exp(lp)-np.eye(2)[y]).sum(axis=1).sum(dtype=np.float64)) if count else None
+        return {'known_count': count, 'NLL_sum': nll, 'NLL': nll/count if count else None,
+            'two_class_Brier_sum': brier, 'two_class_Brier': brier/count if count else None,
+            'UP_AUC': metrics.exact_auc(rank, positive) if pos and neg else None, 'UP_count': pos, 'DOWN_count': neg,
+            'AUC_status': 'KNOWN' if pos and neg else 'UNKNOWN_NO_BOTH_CLASSES',
+            'UP_AUC_rank': 'original_float64_UP_minus_DOWN_logit_no_Nx2_relabel'}
+
+    reports = {}
+    for name in names:
+        role = 'SCORE' if name == 'SCORE' else 'FIT'; targets = targets_by_population[role]
+        certificate = owner._sealed(target_certificates_by_population[role], 'H4_FACTORED_COMPARE_CERTIFICATE')
+        _need(set(targets) == set(certificate['array_headers']) == set(_H4_PREFERENCE_TARGET_KEYS)
+            and certificate['population_role'] == role, 'H4_FACTORED_COMPARE_TARGET_KEYS')
+        _direction_bound_arrays(targets, certificate['array_headers'], _H4_PREFERENCE_TARGET_KEYS)
+        issue, rows = targets['issue_ns'], targets['source_rows']; _clock(issue, max_rows); n = len(issue)
+        labels, known, available = (targets[k] for k in ('preference_class','preference_mask','preference_available_ns'))
+        _need(labels.dtype == available.dtype == np.int64 and known.dtype == np.bool_
+            and labels.shape == known.shape == available.shape == (n,)
+            and np.isin(labels[known],(0,1,2)).all() and np.all(labels[~known]==-1)
+            and np.array_equal(available,np.where(known,issue+task['horizon_ns'],-1)), 'H4_FACTORED_COMPARE_TARGET_MASKS_CLOCK')
+        if role=='SCORE':
+            _need(certificate['schema_version']==_H4_PREFERENCE_SCHEMA+'_SCORE_target_certificate'
+                and certificate['fit_task_contract_sha256']==task['contract_sha256']
+                and certificate['fit_target_certificate_sha256']==fit_cert['contract_sha256']
+                and certificate['fit_class_prior_sha256']==prior['contract_sha256']
+                and certificate['class_order']==list(_H4_PREFERENCE_CLASSES)
+                and certificate['fit_cutoff_ns']==task['fit_cutoff_ns'], 'H4_FACTORED_COMPARE_SCORE_BINDINGS')
+        _need(n == certificate['rows'] and rows.dtype == np.int64 and rows.shape == (n,)
+            and np.all(np.diff(rows)>0) and int(known.sum()) == certificate['known_rows']
+            and n-int(known.sum()) == certificate['unknown_rows']
+            and np.bincount(labels[known],minlength=3).tolist() == certificate['class_counts']
+            and metrics.digest(issue) == certificate['issue_ns_sha256'] and metrics.digest(rows) == certificate['source_rows_sha256']
+            and metrics.digest(known) == certificate['common_known_mask_sha256'], 'H4_FACTORED_COMPARE_TARGET_AXIS')
+        own, old = own_predictions_by_population[name], original_predictions_by_population[name]
+        ownkeys = ('issue_ns', 'source_rows', 'h4_preference_component_logits', 'h4_preference_prediction_valid')
+        oldkeys = ('issue_ns', 'source_rows', 'h4_preference_logits', 'h4_preference_prediction_valid')
+        for packet, headers, keys in ((own, own_prediction_array_headers_by_population[name], ownkeys),
+                (old, original_prediction_array_headers_by_population[name], oldkeys)):
+            _need(set(packet) == set(headers) == set(keys), 'H4_FACTORED_COMPARE_DISTINCT_PACKET_KEYS')
+            _direction_bound_arrays(packet, headers, keys)
+            _need(np.array_equal(packet['issue_ns'], issue) and np.array_equal(packet['source_rows'], rows),
+                'H4_FACTORED_COMPARE_EXACT_PACKET_AXIS')
+        months = issue.astype('datetime64[ns]').astype('datetime64[M]').astype(str)
+        def cell(take):
+            ov = own['h4_preference_prediction_valid'][take]; rv = old['h4_preference_prediction_valid'][take]
+            y, k = labels[take], known[take]; oz = own['h4_preference_component_logits'][take]; rz = old['h4_preference_logits'][take]
+            own_all = h4_factored_preference_score_sums(component_logits=oz, prediction_valid=ov,
+                target_class=y, target_known=k, class_prior=prior,
+                initial_component_logits_float32=np.asarray(spec['initial_component_logits_float32'], np.float32))
+            old_all = h4_preference_score_sums(logits=rz, prediction_valid=rv, target_class=y, target_known=k, class_prior=prior)
+            both = ov & rv; paired = k & both[:, 0]
+            paired_own = h4_factored_preference_score_sums(component_logits=oz, prediction_valid=both,
+                target_class=y, target_known=k, class_prior=prior)
+            paired_old = h4_preference_score_sums(logits=rz, prediction_valid=both, target_class=y, target_known=k, class_prior=prior)
+            old_side = original_conditional(rz, both, y, k); own_side = paired_own['conditional_UP_DOWN']['model']
+            old_initial = h4_preference_score_sums(logits=np.broadcast_to(np.asarray(old_bias,np.float32),(len(y),3)),
+                prediction_valid=both, target_class=y, target_known=k, class_prior=prior)
+            return {'full_rows': len(y), 'known_rows': int(k.sum()), 'UNKNOWN_rows': int((~k).sum()),
+                'paired_known_valid_rows': int(paired.sum()), 'paired_known_valid_mask_sha256': metrics.digest(take & known
+                    & own['h4_preference_prediction_valid'][:,0] & old['h4_preference_prediction_valid'][:,0]),
+                'own_full_support': own_all, 'original_H4_full_support': old_all,
+                'paired_joint_proper': {'own': paired_own['model'], 'original_H4': paired_old['model'],
+                    'own_encoded_INITIAL': paired_own['encoded_INITIAL'], 'original_encoded_INITIAL': old_initial['model'],
+                    'own_minus_original': {key: paired_own['model'][key]-paired_old['model'][key] if paired.any() else None
+                        for key in ('NLL','multiclass_Brier')}},
+                'paired_conditional_UP_DOWN': {'own': own_side, 'original_H4': old_side,
+                    'own_encoded_INITIAL': paired_own['conditional_UP_DOWN']['encoded_INITIAL'],
+                    'original_encoded_INITIAL': original_conditional(np.broadcast_to(np.asarray(old_bias,np.float32),(len(y),3)),both,y,k),
+                    'own_FIT_prior_renormalized_original_counts': paired_own['conditional_UP_DOWN']['own_FIT_prior_renormalized_original_counts'],
+                    'own_minus_original': {key: own_side[key]-old_side[key] if own_side['known_count'] else None
+                        for key in ('NLL','two_class_Brier')},
+                    'cohort': 'same_true_UP_DOWN_known_and_both_forecasts_valid_no_forecast_selection'}}
+        reports[name] = cell(np.ones(n,bool))
+        reports[name]['per_UTC_month'] = {month: cell(months == month) for month in np.unique(months)}
+    return _seal({'schema_version': _H4_PREFERENCE_SCHEMA+'_factored_matched_original_comparison',
+        'populations': reports, 'class_order': list(_H4_PREFERENCE_CLASSES),
+        'own_model_contract_sha256': spec['contract_sha256'], 'original_model_contract_sha256': oldspec['contract_sha256'],
+        'provenance': provenance, 'all_fixed_passes_and_UTC_months_reported': True,
+        'original_three_logit_packets_reinterpreted_as_components': False,
+        'target_statistics_fits': 0, 'model_fits': 0, 'model_constructions': 0, 'NN_forwards': 0,
+        'forecast_rule_changed': False, 'later_generalization_proven': False, 'economic_edge_proven': False})
 
 
 def review_h4_preference_fit_margins(*, predictions_by_pass, prediction_array_headers_by_pass,

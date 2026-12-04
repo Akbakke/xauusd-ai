@@ -1510,7 +1510,7 @@ configure_full_direction_cuda_scientific() {
   scientific_function="$("$CANONICAL_TRAINER_PYTHON" -c 'import json,sys; value=json.load(open(sys.argv[1])).get("model_function"); print("legacy" if value is None else value)' "$5")" || { echo 'FATAL: scientific plan function unreadable' >&2; exit 75; }
   case "$scientific_function" in
     legacy) TRAINER_MAX_WALL_SECONDS=2100; TRAINER_MODEL_MAX_WALL_SECONDS=2070 ;;
-    native_relative_path_mean|native_h4_conservative_preference) TRAINER_MAX_WALL_SECONDS=9000; TRAINER_MODEL_MAX_WALL_SECONDS=8970 ;;
+    native_relative_path_mean|native_h4_conservative_preference|native_h4_factored_preference) TRAINER_MAX_WALL_SECONDS=9000; TRAINER_MODEL_MAX_WALL_SECONDS=8970 ;;
     *) echo 'FATAL: unqualified scientific model function' >&2; exit 75 ;;
   esac
   TRAINER_GPU_INDEX=0

@@ -2061,3 +2061,143 @@ def test_h4_factored_zero_event_extreme_finite_side_has_strict_UNRESOLVED_winner
     # e=0 gives P_UNRES=1/2, strictly above either joint directional probability.
     r = e.h4_factored_preference_score_sums(**a)
     assert r['prediction_counts'] == {'UP':0, 'DOWN':0, 'UNRESOLVED':5, 'exact_tie':0, 'unavailable':0}
+
+
+
+def h4_factored_path_score_fixture():
+    from gx1.models import native_m5_conditional_direction_v1 as owner
+    _, a = h4_path_score_fixture(); original = copy.deepcopy(a['predictions']); oldspec = a['model_contract']
+    spec = {k:copy.deepcopy(v) for k,v in oldspec.items() if k not in ('contract_sha256','initial_logits_float32')}
+    spec.update(schema_version=owner.H4_FACTORED_PREFERENCE_MODEL_SCHEMA,model_function=owner.H4_FACTORED_PREFERENCE_MODEL_FUNCTION,
+        parent_model_contract_sha256=oldspec['contract_sha256'],factorization_design_ref=owner.H4_FACTORIZATION_DESIGN_REF,
+        component_order=list(owner.H4_PREFERENCE_COMPONENTS),initial_component_logits_float32=[0.,0.])
+    own = {k:v.copy() for k,v in original.items() if k!='h4_preference_logits'}
+    own['h4_preference_component_logits'] = np.array([[2,3],[2,-3],[2,3],[-1,0],[2,-3],[2,0],[2,-3],[np.nan,np.nan],[2,3],[2,3]],np.float32)
+    a.update(predictions=own,prediction_array_headers=_relative_score_headers(own),model_contract=e._seal(spec),
+        matched_original_predictions=original,matched_original_array_headers=_relative_score_headers(original),matched_original_model_contract=oldspec)
+    return a
+
+
+def test_h4_factored_paths_reuse_exact_old_cohorts_controls_and_q90_core():
+    _, old = h4_path_score_fixture(); expected = e.review_h4_preference_outputs(**old)
+    a = h4_factored_path_score_fixture(); r = e.review_h4_factored_preference_outputs(**a)
+    assert r['full_axis_support'] == expected['full_axis_support']
+    assert r['primary_path_comparison'] == expected['primary_path_comparison']
+    assert r['dependence_diagnostic'] == expected['dependence_diagnostic']
+    for name in e._H4_PATH_CONTROLS: assert r['frozen_directional_references'][name] == expected['frozen_directional_references'][name]
+    matched = r['frozen_directional_references']['matched_original_H4_joint_three_class']
+    assert matched['H1_sign_projection_used'] is False and matched['original_proper'] == expected['proper']
+    assert matched['original_encoded_INITIAL'] == expected['encoded_INITIAL_reference']
+    assert matched['common_directional_rows'] == 5 and len(r['frozen_directional_references']) == 8
+    pure = e.h4_factored_preference_score_sums(component_logits=a['predictions']['h4_preference_component_logits'],
+        prediction_valid=a['predictions']['h4_preference_prediction_valid'],target_class=a['targets']['preference_class'],
+        target_known=a['targets']['preference_mask'],class_prior=a['fit_class_prior'])
+    assert r['proper'] == pure and r['encoded_INITIAL_reference'] == pure['encoded_INITIAL']
+
+
+@pytest.mark.parametrize('side', [-np.finfo(np.float32).max,0.,np.finfo(np.float32).max])
+def test_h4_factored_report_and_score_share_exact_extreme_joint_winner(side):
+    a = h4_factored_path_score_fixture(); a['predictions']['h4_preference_component_logits'][:] = [0.,side]
+    a['prediction_array_headers'] = _relative_score_headers(a['predictions'])
+    r = e.review_h4_factored_preference_outputs(**a)
+    assert r['proper']['prediction_counts'] == {'UP':0,'DOWN':0,'UNRESOLVED':9,'exact_tie':0,'unavailable':1}
+    assert r['primary_path_comparison']['combined_UP_DOWN']['issues'] == 0
+    assert r['dependence_diagnostic']['missed_or_unavailable_complete_legs'] == 3
+
+
+def h4_factored_comparative_fixture():
+    a = h4_factored_path_score_fixture(); fit = h4_preference_prior_fixture(); targets = fit['targets']
+    oldfit = {k:targets[k].copy() for k in ('issue_ns','source_rows')}
+    oldfit.update(h4_preference_logits=h4_score_fixture()['logits'],h4_preference_prediction_valid=np.ones((5,1),bool))
+    ownfit = {k:v.copy() for k,v in oldfit.items() if k!='h4_preference_logits'}
+    ownfit['h4_preference_component_logits'] = h4_factored_score_fixture()['component_logits']
+    own = {'FIT_PASS001':copy.deepcopy(ownfit),'FIT_PASS002':copy.deepcopy(ownfit),'SCORE':a['predictions']}
+    old = {'FIT_PASS001':copy.deepcopy(oldfit),'FIT_PASS002':copy.deepcopy(oldfit),'SCORE':a['matched_original_predictions']}
+    return dict(own_predictions_by_population=own,original_predictions_by_population=old,
+        own_prediction_array_headers_by_population={k:_relative_score_headers(v) for k,v in own.items()},
+        original_prediction_array_headers_by_population={k:_relative_score_headers(v) for k,v in old.items()},
+        targets_by_population={'FIT':targets,'SCORE':a['targets']},
+        target_certificates_by_population={'FIT':fit['target_certificate'],'SCORE':a['target_certificate']},
+        fit_task_contract=a['fit_task_contract'],fit_class_prior=a['fit_class_prior'],model_contract=a['model_contract'],
+        original_model_contract=a['matched_original_model_contract'],provenance={'design':a['provenance']['design']},max_rows=10)
+
+
+def test_h4_factored_comparison_keeps_both_passes_all_months_and_paired_known_masks():
+    a = h4_factored_comparative_fixture(); old = a['original_predictions_by_population']['SCORE'];old['h4_preference_prediction_valid'][0] = False
+    a['provenance']['nested_packets']={'array_refs':[{'path':'/synthetic/old.npz','sha256':'3'*64}],'model_schema':'authentic_three_class'}
+    a['original_prediction_array_headers_by_population']['SCORE'] = _relative_score_headers(old)
+    r = e.h4_factored_preference_comparative_scores(**a); assert set(r['populations']) == {'FIT_PASS001','FIT_PASS002','SCORE'}
+    score = r['populations']['SCORE']; assert score['paired_known_valid_rows'] == 6 and score['UNKNOWN_rows'] == 2
+    pair = score['paired_joint_proper']; assert pair['own']['known_count'] == pair['original_H4']['known_count'] == 6
+    assert pair['own_minus_original']['NLL'] == pair['own']['NLL']-pair['original_H4']['NLL']
+    side = score['paired_conditional_UP_DOWN']; assert side['own']['known_count'] == side['original_H4']['known_count'] == 3
+    assert side['own']['UP_count'] == side['original_H4']['UP_count'] == 1
+    assert all(v['per_UTC_month'] for v in r['populations'].values())
+    assert r['all_fixed_passes_and_UTC_months_reported'] and r['original_three_logit_packets_reinterpreted_as_components'] is False
+    assert r['NN_forwards'] == r['model_fits'] == r['target_statistics_fits'] == 0
+
+
+def test_h4_factored_comparison_all_true_UNRES_or_unavailable_has_UNKNOWN_conditional():
+    a = h4_factored_comparative_fixture()
+    for packets in (a['own_predictions_by_population'],a['original_predictions_by_population']):
+        for packet in packets.values():packet['h4_preference_prediction_valid'][:] = False
+    for key,packets in (('own_prediction_array_headers_by_population',a['own_predictions_by_population']),
+            ('original_prediction_array_headers_by_population',a['original_predictions_by_population'])):
+        a[key] = {k:_relative_score_headers(v) for k,v in packets.items()}
+    r = e.h4_factored_preference_comparative_scores(**a)
+    for report in r['populations'].values():
+        assert report['paired_known_valid_rows'] == 0
+        assert report['paired_joint_proper']['own_minus_original'] == {'NLL':None,'multiclass_Brier':None}
+        assert report['paired_conditional_UP_DOWN']['own_minus_original'] == {'NLL':None,'two_class_Brier':None}
+        assert report['original_H4_full_support']['prediction_counts']['unavailable'] == report['full_rows']
+
+
+@pytest.mark.parametrize('bad',['original_Nx2','original_axis','own_header','target_class','parent_contract','population_missing'])
+def test_h4_factored_comparison_rejects_relabel_or_axis_contract_drift(bad):
+    a = h4_factored_comparative_fixture()
+    if bad=='original_Nx2':
+        p=a['original_predictions_by_population']['SCORE'];p['h4_preference_logits']=p['h4_preference_logits'][:,:2]
+        a['original_prediction_array_headers_by_population']['SCORE']=_relative_score_headers(p)
+    if bad=='original_axis':a['original_predictions_by_population']['FIT_PASS001']['source_rows'][0] += 1
+    if bad=='own_header':a['own_prediction_array_headers_by_population']['SCORE']['h4_preference_component_logits']['sha256']='0'*64
+    if bad=='target_class':a['targets_by_population']['SCORE']['preference_class'][0]=2
+    if bad=='parent_contract':a['model_contract']['parent_model_contract_sha256']='0'*64
+    if bad=='population_missing':del a['original_predictions_by_population']['FIT_PASS002']
+    with pytest.raises(ValueError):e.h4_factored_preference_comparative_scores(**a)
+
+
+def test_h4_factored_report_and_comparison_no_IO_refit_or_mutation(monkeypatch):
+    a=h4_factored_path_score_fixture();b=h4_factored_comparative_fixture();before=copy.deepcopy((a,b))
+    monkeypatch.setattr(np,'load',lambda *args,**kwargs:pytest.fail('payload IO'))
+    monkeypatch.setattr(e,'fit_h4_preference_class_prior',lambda **kwargs:pytest.fail('prior refit'))
+    e.review_h4_factored_preference_outputs(**a);e.h4_factored_preference_comparative_scores(**b)
+    for current,old in zip((a,b),before):
+        def unchanged(left,right):
+            if isinstance(left,np.ndarray):np.testing.assert_array_equal(left,right)
+            elif isinstance(left,dict):
+                assert set(left)==set(right)
+                for key in left:unchanged(left[key],right[key])
+            elif isinstance(left,(list,tuple)):
+                assert len(left)==len(right)
+                for l,r in zip(left,right):unchanged(l,r)
+            else:assert left==right
+        unchanged(current,old)
+
+
+
+def test_h4_factored_comparison_reports_each_UTC_month_without_dropping_UNKNOWN():
+    a=h4_factored_comparative_fixture();target=a['targets_by_population']['SCORE'];delta=31*24*60*60*1_000_000_000
+    target['issue_ns'][5:] += delta
+    target['preference_available_ns'][5:][target['preference_mask'][5:]] += delta
+    for key in ('own_predictions_by_population','original_predictions_by_population'):
+        a[key]['SCORE']['issue_ns']=target['issue_ns'].copy()
+    for key,packets in (('own_prediction_array_headers_by_population',a['own_predictions_by_population']),
+            ('original_prediction_array_headers_by_population',a['original_predictions_by_population'])):
+        a[key]['SCORE']=_relative_score_headers(packets['SCORE'])
+    cert=a['target_certificates_by_population']['SCORE'];cert['array_headers']=_relative_score_headers(target)
+    cert['issue_ns_sha256']=e.metrics.digest(target['issue_ns'])
+    a['target_certificates_by_population']['SCORE']=e._seal({k:v for k,v in cert.items() if k!='contract_sha256'})
+    report=e.h4_factored_preference_comparative_scores(**a)['populations']['SCORE']
+    assert set(report['per_UTC_month'])=={'2022-01','2022-02'}
+    assert sum(x['full_rows'] for x in report['per_UTC_month'].values())==report['full_rows']==10
+    assert all(x['UNKNOWN_rows']==1 and x['known_rows']==4 for x in report['per_UTC_month'].values())

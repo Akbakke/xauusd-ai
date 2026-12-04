@@ -346,6 +346,7 @@ def scientific_shell(tmp_path,change):
     path=root/(name+'_PLAN.json')
     document = {'model_function': 'native_relative_path_mean'} if change == 'relative' else ({'model_function': 'unqualified'} if change == 'unknown_function' else {'synthetic': True})
     if change == 'h4': document = {'model_function': 'native_h4_conservative_preference'}
+    if change == 'factored_h4': document = {'model_function': 'native_h4_factored_preference'}
     path.write_text(json.dumps(document) + '\n');sha=hashlib.sha256(path.read_bytes()).hexdigest()
     if change=='old_name':path.rename(root/(NAME+'_PLAN.json'));path=root/(NAME+'_PLAN.json')
     elif change=='sha':sha='0'*64
@@ -638,9 +639,10 @@ def test_factored_h4_qualification_rejects_scope_drift_before_hardware(monkeypat
     assert len(events)==1 and events[0][0]=='metadata'
 
 
-def test_factored_qualification_does_not_admit_scientific_function():
+def test_factored_scientific_profile_has_only_existing_fixed_budget():
+    assert g.full_direction_cuda_scientific_execution('native_h4_factored_preference') == g.full_direction_cuda_scientific_execution('native_h4_conservative_preference')
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_SCIENTIFIC_MODEL_FUNCTION'):
-        g.full_direction_cuda_scientific_execution('native_h4_factored_preference')
+        g.full_direction_cuda_scientific_execution('unqualified_factored_profile')
 
 
 def test_factored_guard_source_bridge_only_reverses_declared_probe_count(monkeypatch):
@@ -656,3 +658,60 @@ def test_factored_guard_source_bridge_only_reverses_declared_probe_count(monkeyp
     monkeypatch.setattr(Path,'read_text',altered)
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_FACTORED_QUALIFICATION_BRIDGE_INSERTION'):
         g.full_direction_cuda_scientific_source_bridge(before)
+
+
+def factored_h4_scientific_fixture(monkeypatch, preflight=False):
+    p, bound, events, owner = h4_scientific_fixture(monkeypatch, preflight)
+    p['model_function'] = 'native_h4_factored_preference'
+    p['execution'] = g.full_direction_cuda_scientific_execution(p['model_function'])
+    p['limits'].update(matched_original_prediction_packet_loads=3,
+                       matched_original_prediction_arrays_decoded=12)
+    return p, bound, events, owner
+
+
+@pytest.mark.parametrize('preflight', [False, True])
+def test_factored_scientific_exact_scope_keeps_same_hardware_and_only_one_fixed_fit(monkeypatch, preflight):
+    p, bound, events, _ = factored_h4_scientific_fixture(monkeypatch, preflight)
+    result = g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert result['bound_metadata'] is bound
+    assert (result['forward_limit'], result['forward_row_limit'], result['optimizer_update_limit']) == (3467,332469,1256)
+    assert result['scientific_fit_authority_granted'] is (not preflight)
+    assert result['main_fit_authority_granted'] is result['full_epoch_training_authority_granted'] is False
+    assert p['execution'] == g.full_direction_cuda_scientific_execution('native_h4_conservative_preference')
+    assert events[1:] == [('unchanged_cgroup_lock_owner',), ('unchanged_signed_NVML_200W_owner',)]
+
+
+@pytest.mark.parametrize('change', ['missing_packets','fewer_packets','extra_packets','missing_arrays','fewer_arrays',
+    'extra_arrays','bool_count','float_count','wrong_old_function','old_relative_function','extra_forward',
+    'extra_update','checkpoint_load','model_restore','extra_SCORE_projection','extra_source_member',
+    'control_loads','TEST','normalization_refit','longer_outer','longer_inner'])
+def test_factored_scientific_rejects_packet_or_procedure_drift_before_hardware(monkeypatch, change):
+    p, _, events, _ = factored_h4_scientific_fixture(monkeypatch)
+    fields = {
+        'fewer_packets':('matched_original_prediction_packet_loads',2),
+        'extra_packets':('matched_original_prediction_packet_loads',4),
+        'fewer_arrays':('matched_original_prediction_arrays_decoded',11),
+        'extra_arrays':('matched_original_prediction_arrays_decoded',13),
+        'bool_count':('matched_original_prediction_packet_loads',True),
+        'float_count':('matched_original_prediction_arrays_decoded',12.0),
+        'extra_forward':('NN_forwards',3468),'extra_update':('optimizer_updates',1257),
+        'checkpoint_load':('checkpoint_loads',1),'model_restore':('model_restores',1),
+        'extra_SCORE_projection':('SCORE_target_projections',2),
+        'extra_source_member':('SCORE_source_arrays_decoded',16),
+        'control_loads':('frozen_prediction_packet_loads',8),'TEST':('TEST_rows',1),
+        'normalization_refit':('normalization_fits',1)}
+    if change in fields:
+        key,value = fields[change]; p['limits'][key] = value
+    elif change == 'missing_packets':p['limits'].pop('matched_original_prediction_packet_loads')
+    elif change == 'missing_arrays':p['limits'].pop('matched_original_prediction_arrays_decoded')
+    elif change == 'wrong_old_function':p['model_function'] = 'native_h4_conservative_preference'
+    elif change == 'old_relative_function':p['model_function'] = 'native_relative_path_mean'
+    elif change == 'longer_outer':monkeypatch.setenv('GX1_TRAINER_MAX_WALL_SECONDS','9001')
+    else:monkeypatch.setenv('GX1_TRAINER_MODEL_MAX_WALL_SECONDS','8971')
+    with pytest.raises(RuntimeError):g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
+    assert all(event[0]=='metadata' for event in events)
+
+
+def test_factored_scientific_bound_shell_case_matches_python_budget(tmp_path):
+    result = scientific_shell(tmp_path, 'factored_h4')
+    assert result.returncode == 0 and result.stdout.strip() == 'cuda/9000/8970/250', result.stderr

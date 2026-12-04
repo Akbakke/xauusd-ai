@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T03:24:38.040560+00:00",
+  "observed_utc": "2026-12-04T03:54:51.380642+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "DIRECTION_LOW_ADVERSE_H4_FACTORED_MECHANICS_QUALIFIED_NO_SCIENTIFIC_FIT",
+  "status": "DIRECTION_LOW_ADVERSE_H4_FACTORED_SCIENTIFIC_SOURCE_QUALIFIED_NOT_ADMITTED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare one fixed factored H4 scientific comparison in existing owners using own qualified mechanics and measured timing. Source/guard/readout must explicitly support two primitive logits before any new plan/preflight/physicalSOURCE/admission. Same full inputs/targets/prior/recipe/joint argmax; no SCORE selection or consumed plan relaunch. Direction/lowMAE/edge unproven.",
+  "next_action": "Commit/push frozen qualified sources, then prepare one exact new fixed factored H4 scientific plan using unchanged accepted factory/recipe and measured9000/8970 budget. Require canonical preflight/physical SOURCE/exact one-use admission. No SCOREselection, oldplan relaunch or scientific fit yet admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33960,8 +33960,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "DIRECTION_LOW_ADVERSE_H4_FACTORED_MECHANICS_QUALIFIED_NO_SCIENTIFIC_FIT",
-      "observed_utc": "2026-12-04T03:24:38.040560+00:00",
+      "status": "DIRECTION_LOW_ADVERSE_H4_FACTORED_SCIENTIFIC_SOURCE_QUALIFIED_NOT_ADMITTED",
+      "observed_utc": "2026-12-04T03:54:51.380642+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33973,14 +33973,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare one fixed factored H4 scientific comparison in existing owners using own qualified mechanics and measured timing. Source/guard/readout must explicitly support two primitive logits before any new plan/preflight/physicalSOURCE/admission. Same full inputs/targets/prior/recipe/joint argmax; no SCORE selection or consumed plan relaunch. Direction/lowMAE/edge unproven.",
+      "next_action": "Commit/push frozen qualified sources, then prepare one exact new fixed factored H4 scientific plan using unchanged accepted factory/recipe and measured9000/8970 budget. Require canonical preflight/physical SOURCE/exact one-use admission. No SCOREselection, oldplan relaunch or scientific fit yet admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "PREPARE_ONE_FIXED_H4_FACTORED_SCIENTIFIC_COMPARISON",
+      "current_stage": "PREPARE_EXACT_FIXED_H4_FACTORED_SCIENTIFIC_PLAN",
       "known_limits": [
         "F1 FIT2021/SCORE2022 is exposed development",
         "Direct SIDE is conditioned on observed first event; all issues remain denominator",
@@ -34574,8 +34574,8 @@
       },
       "prepared_plan": null,
       "source_qualification": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_MODEL_SOURCE_QUALIFICATION_001.json",
-        "sha256": "34e10c0977b6fd531b5bbf5b7c3df41940d5158558f3ac0ee20db872019f68f1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+        "sha256": "78cd003cc16fa04f8a480cd5d97f4fcc42ebddd61468f36470ba61c3be3b1a16"
       },
       "first_output_readout": {
         "plan": {
@@ -38555,7 +38555,7 @@
         "current_H1_candidate_affected": false,
         "next_minimum_if_long_horizon_claims_needed": "Separate bounded existing F1SCORE expected/actual gap timestamps in NewYorktime, counts and observedopenminutes byweekday; no calendarreclassification without dated source-matchedauthority."
       },
-      "source_qualification_scope": "876 scoped tests PASS: model155/pure308/worker183/guard230; metadata-only authentic oldfactory/control + full230owner source bridge. Genuine fresh INITIAL and warm/cold unproven; no fit admitted.",
+      "source_qualification_scope": "869 scopedtests PASS: pure322/readout99/worker194/guard254; unchanged model155/publisher4+own genuine mechanics reused. Canonical230owner metadata with0payload/NN/CUDA, strict originalFAILED+closedproofs; nofitadmitted.",
       "scientific_comparative_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SCIENTIFIC_LOW_ADVERSE_COMPARATIVE_REVIEW_001.json",
         "sha256": "a4a3845e24eadb2027ab820b050de5452e211342680ab79d7c4fe1a5d39d19f1"
@@ -40865,7 +40865,7 @@
         "sha256": "a0f838fb8d01e957bae4cbcbacb9902bb6f0ba2c682f76590d1c8d5a0ec6ca4b"
       },
       "next_H4_factored_preference_candidate": {
-        "status": "MECHANICS_QUALIFIED_SCIENTIFIC_SOURCE_PREPARATION_REQUIRED",
+        "status": "SCIENTIFIC_SOURCE_QUALIFIED_NOT_ADMITTED",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_PREFERENCE_CANDIDATE_DESIGN_001.json",
           "sha256": "ca600c32cfae56d93b5ea5f69c7aa2d3197f41d08692176392ad396a94b996ac"
@@ -41208,7 +41208,7 @@
           "sha256": "6ee51a657f875066e71277a6e9e31d87908fa8c5675cfc196e71c489319fe77e"
         },
         "next_scientific_trial": {
-          "status": "SOURCE_PREPARATION_REQUIRED_NOT_PREPARED",
+          "status": "SOURCE_QUALIFIED_NOT_PREPARED",
           "prerequisites": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_MODEL_MECHANICS_ACCEPTANCE_001.json",
             "sha256": "6ee51a657f875066e71277a6e9e31d87908fa8c5675cfc196e71c489319fe77e"
@@ -41235,7 +41235,27 @@
           "execution_authorized": false,
           "training_authorized": false,
           "scientific_fit_authorized": false,
-          "TEST_authorized": false
+          "TEST_authorized": false,
+          "scientific_design": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_FIXED_SCIENTIFIC_DESIGN_001.json",
+            "sha256": "62be3ee20e8772151cdd31c71c7a9920b93dd1e525d433d0d2101fe34050f6d8"
+          },
+          "reference_projection": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_FIXED_SCIENTIFIC_REFERENCE_PROJECTION_001.json",
+            "sha256": "cf2291c521a02f71668ecfaa48903f9d6119f71a766a660916cfe3a44827f89d"
+          },
+          "timing_proof": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_QUALIFICATION_IDLE_AND_TIMING_001.json",
+            "sha256": "7ba884b04ed9bfcc585ccfac600f91109b87b07e8e4aaaf4e66e30686959929d"
+          },
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_SCIENTIFIC_SOURCE_QUALIFICATION_001.json",
+            "sha256": "78cd003cc16fa04f8a480cd5d97f4fcc42ebddd61468f36470ba61c3be3b1a16"
+          },
+          "source_metadata": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FACTORED_SCIENTIFIC_SOURCE_METADATA_001.json",
+            "sha256": "36239bdd1d118efd3cde6e17e45b98bf870c1e73071908b22dd595b86c9c10b6"
+          }
         }
       }
     },

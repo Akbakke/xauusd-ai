@@ -972,3 +972,90 @@ def test_h4_fit_margin_rejects_policy_design_ref_change_with_same_body_and_input
     assert scoped['inputs'] == docs['design']['inputs']
     with pytest.raises(ValueError, match='H4_FIT_MARGIN_SCOPED_INPUTS'):
         x.validate_h4_fit_margin_metadata(plan, policy, docs)
+
+
+
+def h4_factored_original_metadata_fixture(monkeypatch):
+    old, docs, policy, inventories = h4_saved_fixture(monkeypatch);prefix='original_H4_'
+    keep=('scientific_plan','scientific_claim','scientific_terminal','scientific_source_qualification',
+        'scientific_SOURCE_receipt','scientific_SOURCE_manifest','scientific_FINAL_receipt','scientific_FINAL_manifest',
+        'admitted_policy','final_checkpoint_receipt','FIT_PASS001_score','FIT_PASS002_score','SCORE_score')
+    inputs={prefix+k:old['inputs'][k] for k in keep};documents={prefix+k:docs[k] for k in keep}
+    def put(key,value=None,reference=None):
+        reference=reference or ref('/factored/'+key+('.json' if value is not None else '.npz'))
+        inputs[prefix+key]=reference
+        if value is not None:documents[prefix+key]=value
+        return reference
+    original=docs['scientific_plan'];gate=policy[x.H4_SAVED_SCI_NAME.lower()]
+    gate['source_qualification']=inputs[prefix+'scientific_source_qualification']
+    put('SCORE_target_certificate',docs['SCORE_certificate'],old['inputs']['SCORE_certificate'])
+    initial=put('INITIAL_score',{'metrics':{'initial':True}})
+    factory=put('factory_reference',{'model_contract':original['metadata']['model_contract'],'initial_score':initial})
+    adopted={'packets':{},'original_INITIAL_score':initial,'original_factory_reference':factory,
+        'original_model_contract_sha256':original['metadata']['model_contract']['contract_sha256'],
+        'own_original_scientific_failed_terminal':inputs[prefix+'scientific_terminal']}
+    for name in ('FIT_PASS001','FIT_PASS002','SCORE'):
+        saved=docs[name+'_score'];pred=saved['prediction'];n=pred['rows']
+        for key in ('issue_ns','source_rows'):pred['array_headers'][key]['shape']=[n]
+        put(name+'_prediction',reference=pred['arrays'])
+        adopted['packets'][name]={'prediction':pred['arrays'],'array_headers':pred['array_headers'],
+            'score':inputs[prefix+name+'_score'],'rows':n,'population_role':pred['population_role']}
+    final=docs['scientific_FINAL_manifest'];final['files'] += [dict(inputs[prefix+n+'_prediction']) for n in ('FIT_PASS001','FIT_PASS002')]
+    docs['scientific_FINAL_receipt']['members_verified']=len(final['files'])
+    for kind,name in x._H4_ORIGINAL_CLOSED_READOUTS.items():
+        refs={key:ref('/factored/'+kind+'_'+key+'.json') for key in ('plan','claim','terminal','result')}
+        result={'plan':refs['plan'],'claim':refs['claim'],'saved_scientific_plan':inputs[prefix+'scientific_plan'],
+            'saved_scientific_terminal':inputs[prefix+'scientific_terminal'],'saved_scientific_parent_status':'FAILED_CONSUMED',
+            **dict.fromkeys(('model_constructions','model_fits','NN_forwards','optimizer_updates','checkpoint_loads','normalization_fits','target_statistics_fits'),0)}
+        if kind=='saved':result.update(SCORE_certificate_reproduced_exactly=True,H4_forecast_and_path_report={'proper':docs['SCORE_score']['metrics']})
+        else:result.update(saved_FIT_proper_reproduced_exactly=True,passes={n:{'proper':docs[n+'_score']['metrics']} for n in ('FIT_PASS001','FIT_PASS002')})
+        put(kind+'_plan',{'name':name,'stage':name.lower()},refs['plan']);put(kind+'_claim',{'plan':refs['plan']},refs['claim'])
+        put(kind+'_result',result,refs['result']);put(kind+'_terminal',{'status':'COMPLETE','exit_code':0,
+            'plan':refs['plan'],'claim':refs['claim'],'result':refs['result'],'test_data_used':False},refs['terminal'])
+        g={'status':'CLOSED_CONSUMED_COMPLETE',**refs,'remaining_invocations':0,'max_invocations':1,'claimed_invocations':1,'completed_invocations':1,
+            **dict.fromkeys(('execution_authorized','training_authorized','relaunch_authorized','TEST_authorized'),False)}
+        policy[name.lower()]=g
+        for label in ('SOURCE','FINAL'):
+            members=[dict(v) for v in refs.values()]
+            man=put(kind+'_'+label+'_manifest',{'plan':refs['plan'],'label':label,'files':members})
+            rec=put(kind+'_'+label+'_receipt',{'plan':refs['plan'],'label':label,'manifest_sha256':man['sha256'],
+                'members_verified':len(members),'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True})
+            g[label+'_backup_verified']=True;g[label+'_backup']={'manifest':man,'receipt':rec}
+        adopted['closed_saved_readout_result' if kind=='saved' else 'closed_FIT_margin_result']=refs['result']
+    put('fixed_design',{'evaluation':{'original_H4_matched':adopted},
+        'SCORE':{'original_H4_projected_certificate':inputs[prefix+'SCORE_target_certificate']}},x.H4_FACTORED_FIXED_DESIGN_REF)
+    inventories.clear()
+    return inputs,documents,policy,inventories
+
+
+@pytest.mark.parametrize('admitted',[False,True])
+def test_h4_factored_original_metadata_exact_three_real_Nx3_packets_and_closed_proofs(monkeypatch,admitted):
+    inputs,docs,policy,inventories=h4_factored_original_metadata_fixture(monkeypatch)
+    policy['training_enabled']=policy['native_training_enabled']=admitted
+    before=copy.deepcopy((inputs,docs,policy))
+    result=x.validate_h4_factored_original_references(inputs,docs,policy)
+    assert set(result['predictions'])=={'FIT_PASS001','FIT_PASS002','SCORE'}
+    assert result['NPZ_archives']==3 and result['selected_arrays']==12 and len(inventories)==3
+    assert result['generic_failed_parent_relaxation'] is False and result['old_weights_optimizer_RNG_loaded'] is False
+    assert all(v['array_headers']['h4_preference_logits']['shape'][1]==3 for v in result['predictions'].values())
+    assert (inputs,docs,policy)==before
+
+
+@pytest.mark.parametrize('mutation',['failed_status','failed_error','cursor','capsule_readback','closed_status','closed_relaunch',
+    'old_Nx2','old_axis','old_role','proper_mismatch','initial_identity','design_ref','extra_payload'])
+def test_h4_factored_original_metadata_rejects_lifecycle_or_relabel_drift(monkeypatch,mutation):
+    inputs,docs,policy,_=h4_factored_original_metadata_fixture(monkeypatch);p='original_H4_'
+    if mutation=='failed_status':policy[x.H4_SAVED_SCI_NAME.lower()]['status']='CLOSED_CONSUMED_COMPLETE'
+    if mutation=='failed_error':docs[p+'scientific_terminal']['error']='OTHER_ERROR'
+    if mutation=='cursor':docs[p+'final_checkpoint_receipt']['cursor']=1255
+    if mutation=='capsule_readback':docs[p+'margin_FINAL_receipt']['independent_member_readback']=False
+    if mutation=='closed_status':policy[x._H4_ORIGINAL_CLOSED_READOUTS['saved'].lower()]['status']='ADMITTED_ONE_USE'
+    if mutation=='closed_relaunch':policy[x._H4_ORIGINAL_CLOSED_READOUTS['margin'].lower()]['relaunch_authorized']=True
+    if mutation=='old_Nx2':docs[p+'FIT_PASS001_score']['prediction']['array_headers']['h4_preference_logits']['shape'][1]=2
+    if mutation=='old_axis':docs[p+'FIT_PASS001_score']['prediction']['array_headers']['issue_ns']['shape'][0]=1
+    if mutation=='old_role':docs[p+'FIT_PASS002_score']['prediction']['population_role']='SCORE'
+    if mutation=='proper_mismatch':docs[p+'margin_result']['passes']['FIT_PASS001']['proper']={'different':True}
+    if mutation=='initial_identity':docs[p+'factory_reference']['initial_score']=ref('/other.json')
+    if mutation=='design_ref':inputs[p+'fixed_design']={**inputs[p+'fixed_design'],'sha256':'0'*64}
+    if mutation=='extra_payload':inputs[p+'extra_payload']=ref('/unbound.npz')
+    with pytest.raises(ValueError):x.validate_h4_factored_original_references(inputs,docs,policy)

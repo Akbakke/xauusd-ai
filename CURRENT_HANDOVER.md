@@ -6,7 +6,7 @@ Denne filen gir ingen launchautoritet. GX1_RULES.md er bindende.
 
 ## Aktuell status og mål
 
-Status: DIRECTION_LOW_ADVERSE_H4_FACTORED_MECHANICS_QUALIFIED_NO_SCIENTIFIC_FIT.
+Status: DIRECTION_LOW_ADVERSE_H4_FACTORED_SCIENTIFIC_SOURCE_QUALIFIED_NOT_ADMITTED.
 Alle seks globale treningsporter false; ingen aktiv/forberedt plan eller modelljobb.
 Egen factored INITIAL001/WARM001/COLD001 er COMPLETE/konsumert med fysiskSOURCE/FINAL.
 Tekniskmekanikk er kvalifisert; ingen vitenskapelig fit eller retnings-/lavMAE-edge.
@@ -77,7 +77,7 @@ bedres, men vektetbetingetretning0,359114 mot0,358238 forverres. Retrospektiv
 FIT-algebra, ikke ny måltilpasning eller kausal diagnose av optimizer/input/underfit.
 Svak prognosespredning alene beviser ingen kapasitetsfeil eller behov for forsterkning.
 
-next_H4_factored_preference_candidate er MECHANICS_QUALIFIED_SCIENTIFIC_SOURCE_PREPARATION_REQUIRED.
+next_H4_factored_preference_candidate er SCIENTIFIC_SOURCE_QUALIFIED_NOT_ADMITTED.
 Se designref: én falsifiserbar hypotese om preferanse-eventlogit e og betingetUP-logit s.
 UP=sigmoid(e)sigmoid(s), DOWN=sigmoid(e)sigmoid(-s), UNRES=sigmoid(-e).
 SammejointNLL:[BCE(e,event)+event*BCE(s,UP)]sum/detSAMMEkjentantallet.
@@ -115,11 +115,23 @@ ferskhelakseINITIAL+ektegradienter+warm/cold kvalifisert, ikke prediktivedge.
 Egne tider INITIAL279,085s(setup17,178),WARM35,722s(setup17,120),COLD32,191s(setup16,688).
 Første INITIALpreflight fikk kjent2s signerttelemetritimeout førCLAIM; helseprobe/énidentisk
 recheck PASS. Ingen vakt/kilde/grenseendring. WARM/COLDpreflight og alleactual PASS.
-Neste:én fast factoredH4-vitenskapelig sammenligning med samme2pass/1256updates/inputs/
-targets/prior/recipe/uniquejointargmax. Eksisterende scientificworker/vakt/readout må
-utvides og kildekvalifiseres for toprimitivpakker før egenplan/preflight/SOURCE/admisjon.
-Ingen tidligere engangsplan relanseres, ingen kvalifikasjonsvekter/RNG brukes som start,
-ingen SCOREvalgtterskel/kvote/besteepoke. Alle seksporter false; ingen fitplan forberedt.
+H4_FACTORED_FIXED_SCIENTIFIC_DESIGN_001.json og REFERENCE_PROJECTION_001.json er adoptert
+kun for kilde-/evalueringskvalifisering; ingen plan/fit innrømmet. Fast2pass/1256updates,
+alleinputs/targets/prior/recipe/seed/order/jointargmax; egne2F32komponenter, stabilF64.
+Matchet originalH4:beggeFIT+SCORE ekte3logitpakker,3NPZ/12arrays etter1256; aldriH1sign.
+Beggepass/alleUTCmåneder og pairedproper/conditional/fullknown/UNKNOWN, sammeprisbanekohorter
+mot alltidLONG/DOWN/7gamlekontroller+egenoriginalH4; genuineH4-avhengighetsnevnere består.
+Gamle SCOREtargets varRAM-only; barecert er lagret. Én nødvendig renprojeksjon etter1256
+fra samme15sourcearrays skal gjenskape originalcert eksakt; ingen nytargetcache/fit.
+Egen målt timing gir 4709.575627s ekstrapolasjon, ikke steadythroughputbevis.
+Eksisterende9000/8970s/time-/hardware-/containmentvakter beholdes; ingen forlengelse/relaunch.
+Kildekvalifisering PASS:869tester(pure322/readout99/worker194/vakt254), AST/shell/diff/stale.
+Uendret modell155/publisher4 og egne genuine INITIAL/WARM/COLD gjenbrukt; ingen ONLINEendring.
+Canonicalplanbygger mot faktiske230eierfiler/parents/proofPASS,0payload/NN/CUDAinit/planpublisering.
+Uavhengigsource:126worker/29pure/41ancestryfunksjoner uendret; kun erklærterutere/kjerneflytting.
+Se H4_FACTORED_SCIENTIFIC_SOURCE_QUALIFICATION_001.json og SOURCE_METADATA_001.json.
+Neste:commit/push av frystkilde, egen eksaktnyplan/preflight/fysiskSOURCE/engangsadmisjon.
+Alle seksporter false; ingen aktiv/forberedt fitplan og ingen vitenskapeligfit innrømmet.
 Retning/generalisering/lavMAE/profitt er uprøvd; allUNRES etterfit vil fortsatt feile målet.
 TidligereH1/H4negative kandidater bevares; ingen seed-/rekkefølge-/epokesøk eller
 SCOREvalgtterskel/kvote. Heleminutter-til-dager-/MTF-/lavMAE-målet består.

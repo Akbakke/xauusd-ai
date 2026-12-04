@@ -1212,5 +1212,126 @@ def report_h4_fit_margin(plan, documents, packets):
         'model_constructions': 0, 'checkpoint_loads': 0, 'normalization_fits': 0, 'target_statistics_fits': 0,
         'SCORE_payload_decodes': 0, 'target_projections': 0}
 
+H4_FACTORED_FIXED_DESIGN_REF = {'path': str(H4_SAVED_ROOT / 'H4_FACTORED_FIXED_SCIENTIFIC_DESIGN_001.json'),
+    'sha256': '62be3ee20e8772151cdd31c71c7a9920b93dd1e525d433d0d2101fe34050f6d8'}
+_H4_ORIGINAL_CLOSED_READOUTS = {'saved': 'DIRECTION_H4_SAVED_READOUT_20261204_001', 'margin': 'DIRECTION_H4_FIT_MARGIN_20261204_001'}
+
+
+def h4_factored_original_reference_inputs():
+    """Metadata only; three authentic old packets after one exact failed science."""
+    policy=json.loads(base.POLICY.read_text()); design=base.read(H4_FACTORED_FIXED_DESIGN_REF)
+    adopted=design['evaluation']['original_H4_matched']; prefix='original_H4_'
+    inputs={prefix+'fixed_design':H4_FACTORED_FIXED_DESIGN_REF}
+    for kind,name in {'scientific':H4_SAVED_SCI_NAME,**_H4_ORIGINAL_CLOSED_READOUTS}.items():
+        gate=policy[name.lower()]
+        for key in ('plan','claim','terminal',*(('source_qualification',) if kind=='scientific' else ('result',))):inputs[prefix+kind+'_'+key]=gate[key]
+        for label in ('SOURCE','FINAL'):
+            for key in ('receipt','manifest'):inputs[prefix+kind+'_'+label+'_'+key]=gate[label+'_backup'][key]
+    root=H4_SAVED_ROOT/H4_SAVED_SCI_NAME
+    for key,filename in (('admitted_policy','OPERATOR_ADMITTED_POLICY.json'),('final_checkpoint_receipt','FINAL1256_RECEIPT.json')):inputs[prefix+key]=base.ref(root/filename)
+    inputs.update({prefix+'INITIAL_score':adopted['original_INITIAL_score'],prefix+'factory_reference':adopted['original_factory_reference'],
+        prefix+'SCORE_target_certificate':design['SCORE']['original_H4_projected_certificate']})
+    for name,packet in adopted['packets'].items():
+        inputs[prefix+name+'_prediction']=packet['prediction'];inputs[prefix+name+'_score']=packet['score']
+    documents={key:base.read(ref) for key,ref in inputs.items() if Path(ref['path']).suffix=='.json'}
+    return inputs,validate_h4_factored_original_references(inputs,documents,policy)
+
+
+def validate_h4_factored_original_references(inputs, documents, policy):
+    """Existing precise failed capsule and closed reproductions; no generic exception."""
+    from gx1.audit import native_m5_full_direction_study_v1 as worker
+    prefix='original_H4_'; pair=lambda ref:(ref['path'],ref['sha256'])
+    need(all(k.startswith(prefix) for k in inputs) and inputs[prefix+'fixed_design']==H4_FACTORED_FIXED_DESIGN_REF,'H4_FACTORED_ORIGINAL_EXACT_DESIGN')
+    required={prefix+'fixed_design',prefix+'admitted_policy',prefix+'final_checkpoint_receipt',prefix+'INITIAL_score',
+        prefix+'factory_reference',prefix+'SCORE_target_certificate',prefix+'scientific_source_qualification',
+        *(prefix+'scientific_'+k for k in ('plan','claim','terminal','SOURCE_receipt','SOURCE_manifest','FINAL_receipt','FINAL_manifest')),
+        *(prefix+kind+'_'+k for kind in _H4_ORIGINAL_CLOSED_READOUTS for k in ('plan','claim','terminal','result','SOURCE_receipt','SOURCE_manifest','FINAL_receipt','FINAL_manifest')),
+        *(prefix+name+suffix for name in ('FIT_PASS001','FIT_PASS002','SCORE') for suffix in ('_score','_prediction'))}
+    need(set(inputs)==required and set(documents)=={k for k,v in inputs.items() if Path(v['path']).suffix=='.json'},'H4_FACTORED_ORIGINAL_EXACT_INVENTORY')
+    design=documents[prefix+'fixed_design']; adopted=design['evaluation']['original_H4_matched']
+    original=documents[prefix+'scientific_plan'];binding=inputs[prefix+'scientific_plan'];gate=policy[H4_SAVED_SCI_NAME.lower()]
+    claim,terminal=(documents[prefix+'scientific_'+k] for k in ('claim','terminal'))
+    need(gate['status']=='CLOSED_CONSUMED_FAILED' and original['name']==H4_SAVED_SCI_NAME and original['stage']==H4_SAVED_SCI_NAME.lower()
+        and original['kind']=='cuda_scientific' and original['model_function']==worker.H4_MODEL_FUNCTION
+        and gate['plan']==claim['plan']==terminal['plan']==binding and gate['claim']==terminal['claim']==inputs[prefix+'scientific_claim']
+        and gate['terminal']==inputs[prefix+'scientific_terminal']==adopted['own_original_scientific_failed_terminal']
+        and terminal['status']=='FAILED_CONSUMED' and type(terminal['exit_code']) is int and terminal['exit_code']==1
+        and terminal['error_type']=='ValueError' and terminal['error']=='NATIVE_TA_EVIDENCE_H4_READOUT_CONTROL_SOURCE_AXIS'
+        and terminal['test_data_used'] is False and 'result' not in terminal and 'result' not in gate
+        and all(gate[k] is False for k in ('execution_authorized','training_authorized','scientific_fit_authorized','relaunch_authorized','TEST_authorized'))
+        and all(type(gate[k]) is int and gate[k]==v for k,v in {'remaining_invocations':0,'max_invocations':1,'claimed_invocations':1,'completed_invocations':0}.items()),'H4_FACTORED_ORIGINAL_EXACT_FAILED_PARENT')
+    adapter={'inputs':{k.removeprefix(prefix):v for k,v in inputs.items()}};docs={k.removeprefix(prefix):v for k,v in documents.items()}
+    source=_h4_saved_capsule(adapter,policy,docs,'SOURCE');final=_h4_saved_capsule(adapter,policy,docs,'FINAL')
+    qualification=documents[prefix+'scientific_source_qualification']
+    need(qualification['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+        and qualification['source_owner_scopes'][worker.SCHEMA]==original['source_owners']
+        and gate['source_qualification']==inputs[prefix+'scientific_source_qualification']
+        and pair(inputs[prefix+'scientific_source_qualification']) in source
+        and all((str(base.REPO/k),sha) in source for k,sha in original['source_owners'].items()),'H4_FACTORED_ORIGINAL_SOURCE_OWNERS')
+    admitted=documents[prefix+'admitted_policy'];ag=admitted[original['stage']]
+    need(inputs[prefix+'admitted_policy']['sha256']==claim['policy']['sha256'] and claim['policy']['path']==str(base.POLICY)
+        and ag['plan']==binding and ag['status']=='ADMITTED_ONE_USE'
+        and all(ag[k] is True for k in ('execution_authorized','training_authorized','scientific_fit_authorized'))
+        and all(type(ag[k]) is int and ag[k]==v for k,v in {'remaining_invocations':1,'max_invocations':1,'claimed_invocations':0,'completed_invocations':0}.items())
+        and all(admitted[k] is (k in ('training_enabled','native_training_enabled')) for k in base.CLOSED_FLAGS),'H4_FACTORED_ORIGINAL_ADMITTED_SNAPSHOT')
+    cp=documents[prefix+'final_checkpoint_receipt']
+    need(type(cp['cursor']) is int and cp['cursor']==original['schedule']['logical_batches']==original['limits']['optimizer_updates']==1256
+        and original['schedule']['passes']==2 and original['schedule']['checkpoint_after_updates']==[256,512,768,1024,1256]
+        and cp['plan']==binding and cp['scientific_only'] is True and cp['qualification_weights_used'] is False and pair(cp['checkpoint']) in final
+        and set(cp['proof'])=={'model_state','optimizer_parameter_names','optimizer_state','position','rng_state','scheduler_state','scores','steps','training','trajectory'},'H4_FACTORED_ORIGINAL_FINAL_CURSOR')
+    finalkeys=('scientific_plan','scientific_claim','scientific_terminal','admitted_policy','final_checkpoint_receipt','SCORE_target_certificate',
+        *(n+s for n in ('FIT_PASS001','FIT_PASS002','SCORE') for s in ('_score','_prediction')))
+    need(all(pair(inputs[prefix+k]) in final for k in finalkeys),'H4_FACTORED_ORIGINAL_FINAL_MEMBERS')
+    closed={}
+    for kind,name in _H4_ORIGINAL_CLOSED_READOUTS.items():
+        refs={k:inputs[prefix+kind+'_'+k] for k in ('plan','claim','terminal','result')};d={k:documents[prefix+kind+'_'+k] for k in refs};g=policy[name.lower()]
+        need(g['status']=='CLOSED_CONSUMED_COMPLETE' and d['plan']['name']==name and d['plan']['stage']==name.lower()
+            and all(g[k]==refs[k] for k in refs)
+            and all(type(g[k]) is int and g[k]==v for k,v in {'remaining_invocations':0,'max_invocations':1,'claimed_invocations':1,'completed_invocations':1}.items())
+            and all(g[k] is False for k in ('execution_authorized','training_authorized','relaunch_authorized','TEST_authorized'))
+            and d['claim']['plan']==d['terminal']['plan']==d['result']['plan']==refs['plan']
+            and d['terminal']['claim']==d['result']['claim']==refs['claim'] and d['terminal']['result']==refs['result']
+            and d['terminal']['status']=='COMPLETE' and type(d['terminal']['exit_code']) is int and d['terminal']['exit_code']==0
+            and d['terminal']['test_data_used'] is False and d['result']['saved_scientific_plan']==binding
+            and d['result']['saved_scientific_terminal']==inputs[prefix+'scientific_terminal'] and d['result']['saved_scientific_parent_status']=='FAILED_CONSUMED'
+            and all(type(d['result'][k]) is int and d['result'][k]==0 for k in ('model_constructions','model_fits','NN_forwards','optimizer_updates','checkpoint_loads','normalization_fits','target_statistics_fits')),'H4_FACTORED_ORIGINAL_CLOSED_'+kind)
+        for label in ('SOURCE','FINAL'):
+            rec=documents[prefix+kind+'_'+label+'_receipt'];man=documents[prefix+kind+'_'+label+'_manifest'];bound={k:inputs[prefix+kind+'_'+label+'_'+k] for k in ('receipt','manifest')}
+            need(g[label+'_backup_verified'] is True and g[label+'_backup']==bound and rec['plan']==man['plan']==refs['plan']
+                and rec['label']==man['label']==label and rec['manifest_sha256']==bound['manifest']['sha256']
+                and all(rec[k] is True for k in ('separate_mac_disk','F_FULLFSYNC','independent_member_readback'))
+                and type(rec['members_verified']) is int and rec['members_verified']==len(man['files']),'H4_FACTORED_ORIGINAL_CLOSED_PHYSICAL_'+kind+'_'+label)
+            if label=='FINAL':need(all(pair(ref) in {(x['path'],x['sha256']) for x in man['files']} for ref in refs.values()),'H4_FACTORED_ORIGINAL_CLOSED_MEMBERS_'+kind)
+        closed[kind]=d['result']
+    need(inputs[prefix+'saved_result']==adopted['closed_saved_readout_result'] and inputs[prefix+'margin_result']==adopted['closed_FIT_margin_result']
+        and closed['saved']['SCORE_certificate_reproduced_exactly'] is True and closed['margin']['saved_FIT_proper_reproduced_exactly'] is True,'H4_FACTORED_ORIGINAL_CLOSED_REPRODUCTION')
+    model=original['metadata']['model_contract'];factory=documents[prefix+'factory_reference']
+    need(model['contract_sha256']==adopted['original_model_contract_sha256'] and factory['model_contract']==model
+        and inputs[prefix+'factory_reference']==adopted['original_factory_reference']
+        and inputs[prefix+'INITIAL_score']==factory['initial_score']==adopted['original_INITIAL_score'],'H4_FACTORED_ORIGINAL_INITIAL')
+    packets={}
+    for name,ad in adopted['packets'].items():
+        saved=documents[prefix+name+'_score'];pred=saved['prediction'];headers=pred['array_headers'];n=ad['rows']
+        need(name in ('FIT_PASS001','FIT_PASS002','SCORE') and pred['model_function']==worker.H4_MODEL_FUNCTION
+            and pred['model_contract_sha256']==model['contract_sha256'] and pred['rows']==n and pred['population_role']==ad['population_role']==('SCORE' if name=='SCORE' else 'FIT')
+            and pred['arrays']==inputs[prefix+name+'_prediction']==ad['prediction'] and inputs[prefix+name+'_score']==ad['score'] and headers==ad['array_headers']
+            and set(headers)==set(H4_FIT_PREDICTION_KEYS)
+            and all(headers[k]['shape']==[n] and headers[k]['dtype']=='<i8' for k in ('issue_ns','source_rows'))
+            and headers['h4_preference_logits']['shape']==[n,3] and headers['h4_preference_logits']['dtype']=='<f4'
+            and headers['h4_preference_prediction_valid']['shape']==[n,1] and headers['h4_preference_prediction_valid']['dtype']=='|b1'
+            and saved['state_RNG_modes_buffers_preserved'] is True and saved['full_state_before']==saved['full_state_after'],'H4_FACTORED_ORIGINAL_PACKET_'+name)
+        reproduced=closed['saved']['H4_forecast_and_path_report']['proper'] if name=='SCORE' else closed['margin']['passes'][name]['proper']
+        need(reproduced==saved['metrics'],'H4_FACTORED_ORIGINAL_PROPER_REPRODUCED_'+name)
+        _npz_header_inventory(pred['arrays'],{k:(v['shape'],v['dtype']) for k,v in headers.items()},'H4_FACTORED_ORIGINAL_'+name)
+        packets[name]={'arrays':pred['arrays'],'array_headers':headers,'score':inputs[prefix+name+'_score']}
+    need(set(packets)=={'FIT_PASS001','FIT_PASS002','SCORE'} and len({v['arrays']['path'] for v in packets.values()})==3,'H4_FACTORED_ORIGINAL_THREE_PACKETS')
+    need(inputs[prefix+'SCORE_target_certificate']==design['SCORE']['original_H4_projected_certificate'],'H4_FACTORED_ORIGINAL_RAM_ONLY_SCORE_CERTIFICATE')
+    return {'predictions':packets,'model_contract':model,'SCORE_target_certificate':inputs[prefix+'SCORE_target_certificate'],
+        'original_INITIAL_score':inputs[prefix+'INITIAL_score'],'original_factory_reference':inputs[prefix+'factory_reference'],
+        'scientific_failed_terminal':inputs[prefix+'scientific_terminal'],'scientific_plan':binding,
+        'closed_saved_readout_result':inputs[prefix+'saved_result'],'closed_FIT_margin_result':inputs[prefix+'margin_result'],
+        'NPZ_archives':3,'selected_arrays':12,'old_weights_optimizer_RNG_loaded':False,'generic_failed_parent_relaxation':False}
+
+
 if __name__ == '__main__':
     main()
