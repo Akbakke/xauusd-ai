@@ -5617,6 +5617,8 @@ def h4_linear_source_bridge():
 # BEGIN GX1 FROZEN H4 CONTRIBUTION 20261205
 H4_CONTRIBUTION_KIND = 'h4_frozen_contribution'
 H4_DEPENDENCY_KIND = 'h4_frozen_dependency'
+H4_SUPPORT_SIGNAL_KIND = 'h4_frozen_support_signal'
+H4_SUPPORT_SIGNAL_DESIGN = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_DESIGN_20261205_001.json','sha256':'601c1937760112b3bf8adcdd0b69f8c4d0075b6045da8853445b0ac358c63bc1'}
 H4_DEPENDENCY_DESIGN = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_DESIGN_20261205_001.json','sha256':'4df3b62800c89833592e1a84b71b3f590c36614624279c8315d44388c211e6f8'}
 H4_CONTRIBUTION_DESIGN = {
     'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json',
@@ -5654,7 +5656,7 @@ def _h4_contribution_pure_projection(source):
     import subprocess
     name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
     old = subprocess.check_output(['git', 'show', '5b19518dc:' + name], cwd=base.REPO).decode()
-    source = _h4_linear_owner().h4_horizon_source_projection(source)
+    source = _h4_linear_owner().h4_horizon_source_projection(_h4_linear_owner().h4_support_source_projection(source))
     need(source.startswith(old), 'H4_LINEAR_SOURCE_CONTRIBUTION_PURE_PREFIX')
     return old
 
@@ -5803,14 +5805,15 @@ def inspect_h4_contribution(path, sha256, *, admitted):
     import torch
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'H4_CONTRIBUTION_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; plan = base.read(binding)
-    need(plan.get('kind') == plan.get('profile') and plan['kind'] in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND)
+    need(plan.get('kind') == plan.get('profile') and plan['kind'] in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND,H4_SUPPORT_SIGNAL_KIND)
          and plan['source_commit'] == base.git('rev-parse', 'HEAD')
          and Path(path) == Path(H4_CONTRIBUTION_DESIGN['path']).parent / (plan['name'] + '_PLAN.json')
          and not Path(plan['output_root']).exists(), 'H4_CONTRIBUTION_FRESH_SOURCE_PLAN')
     dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
     need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}, 'H4_CONTRIBUTION_FROZEN_SOURCE')
     with h4_linear_metadata_only():
-        builder = build_h4_dependency_plan if plan['kind'] == H4_DEPENDENCY_KIND else build_h4_contribution_plan
+        builder = (build_h4_support_signal_plan if plan['kind'] == H4_SUPPORT_SIGNAL_KIND else
+            build_h4_dependency_plan if plan['kind'] == H4_DEPENDENCY_KIND else build_h4_contribution_plan)
         rebuilt = builder(name=plan['name'], source_owners=plan['source_owners'])
         need(plan == rebuilt and not torch.cuda.is_initialized(), 'H4_CONTRIBUTION_CANONICAL_METADATA')
         pref = base.ref(base.POLICY); _h4_contribution_gate(base.read(pref), plan, binding, admitted)
@@ -5865,12 +5868,18 @@ def _h4_contribution_execute(plan, root):
              and saved['h4_preference_prediction_valid'].dtype == np.bool_
              and saved['h4_preference_prediction_valid'].shape == (ctx['rows'], 1)
              and saved['h4_preference_prediction_valid'].all(), 'H4_CONTRIBUTION_EXACT_SAVED_AXES_VALIDITY')
-        reporter = pure.frozen_h4_linear_dependency_report if plan['kind'] == H4_DEPENDENCY_KIND else pure.frozen_h4_linear_contribution_report
+        if plan['kind'] == H4_SUPPORT_SIGNAL_KIND:
+            reporter = pure.frozen_h4_linear_support_signal_report
+            extra = {'preference_available_ns_i64': target['preference_available_ns']}
+        else:
+            reporter = pure.frozen_h4_linear_dependency_report if plan['kind'] == H4_DEPENDENCY_KIND else pure.frozen_h4_linear_contribution_report
+            extra = {}
         report = reporter(matrix, state, contract=plan['metadata']['linear_contract'],
             lineage=lineage, lineage_contract_sha256=plan['metadata']['lineage_contract_sha256'],
             preference_class_i64=target['preference_class'], preference_mask_bool=target['preference_mask'],
-            issue_ns_i64=target['issue_ns'], saved_component_logits_f32=saved['h4_preference_component_logits'])
-        suffix = '_DEPENDENCIES.json' if plan['kind'] == H4_DEPENDENCY_KIND else '_CONTRIBUTIONS.json'
+            issue_ns_i64=target['issue_ns'], saved_component_logits_f32=saved['h4_preference_component_logits'], **extra)
+        suffix = ('_SUPPORT_SIGNAL.json' if plan['kind'] == H4_SUPPORT_SIGNAL_KIND else
+            '_DEPENDENCIES.json' if plan['kind'] == H4_DEPENDENCY_KIND else '_CONTRIBUTIONS.json')
         outputs[population] = base.publish_json(root, population + suffix, report)
         timings[population] = {'context_seconds': hydrated - began, 'matrix_seconds': matrix_ready - hydrated,
             'report_and_publication_seconds': time.monotonic() - matrix_ready}
@@ -5879,7 +5888,7 @@ def _h4_contribution_execute(plan, root):
     need(counts == plan['limits'], 'H4_CONTRIBUTION_LOGICAL_COUNTS')
     return {'reports': outputs, 'counts': counts, 'timings': timings,
         'lineage_contract_sha256': lineage['contract_sha256'], 'frozen_prediction_calls': 2,
-        'internal_additional_F64_component_decision_replays': 4,
+        'internal_additional_F64_component_decision_replays': 8 if plan['kind'] == H4_SUPPORT_SIGNAL_KIND else 4,
         'zero_work': {k: 0 for k in ('classifier_fits', 'optimizer_updates', 'NN_forwards', 'normalization_fits',
             'target_statistics_fits', 'feature_builds', 'state_writes', 'checkpoint_loads', 'TEST_rows')},
         'maximum_RSS_KiB': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
@@ -5933,7 +5942,7 @@ def _dispatch_h4_contribution_main():
     parser.add_argument('--plan-json', type=Path, required=True); parser.add_argument('--plan-sha256', required=True)
     parser.add_argument('--preflight', action='store_true'); args = parser.parse_args()
     value = base.read({'path': str(args.plan_json), 'sha256': args.plan_sha256})
-    if value.get('kind') not in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND) and value.get('profile') not in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND):return False
+    if value.get('kind') not in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND,H4_SUPPORT_SIGNAL_KIND) and value.get('profile') not in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND,H4_SUPPORT_SIGNAL_KIND):return False
     print(json.dumps(run_h4_contribution(args.plan_json, args.plan_sha256, preflight=args.preflight), allow_nan=False))
     return True
 
@@ -6000,6 +6009,51 @@ def _h4_horizon_design_checks(value,binding):
          and origin['C_new'] == value['solver_config']['C'] == origin['C_old'] / ratio
          and origin['effective_independent_sample_size_claimed'] is origin['CONTROL_tuning'] is False,
          'H4_HORIZON_EXACT_DECLARED_SCALING')
+
+
+def build_h4_support_signal_plan(*, name, source_owners):
+    need(type(name) is str and re.fullmatch(r'H4_FROZEN_SUPPORT_SIGNAL_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'H4_SUPPORT_SIGNAL_NAME')
+    with h4_linear_metadata_only():
+        spec = base.read(H4_SUPPORT_SIGNAL_DESIGN); policy = json.loads(base.POLICY.read_text())
+        work = policy['current_work'][WORK_KEY]; node = work['next_H4_support_signal']; old = work['next_H4_dependency']
+        need(node['design'] == H4_SUPPORT_SIGNAL_DESIGN
+             and spec['dependency_plan'] == old['plan'] and spec['dependency_result'] == old['result']
+             and spec['training_authorized'] is spec['TEST_authorized'] is spec['feature_selection'] is
+                 spec['threshold_or_model_selection'] is False
+             and work['long_term_edge_goal']['training_authorized'] is False
+             and work['long_term_edge_goal']['TEST_authorized'] is False,
+             'H4_SUPPORT_SIGNAL_ADOPTED_DESIGN')
+        plan = build_h4_dependency_plan(name=name.replace('H4_FROZEN_SUPPORT_SIGNAL_', 'H4_FROZEN_DEPENDENCY_', 1),
+            source_owners=source_owners)
+        inputs = plan['inputs']; parents = plan['parents']; gate = policy[old['stage']]
+        refs = {key: gate[key] for key in ('plan', 'claim', 'result', 'terminal')}
+        refs.update({label + '_' + key: gate[label + '_backup'][key]
+            for label in ('SOURCE', 'FINAL') for key in ('receipt', 'manifest')})
+        parents['dependency'] = {key: 'dependency_' + key for key in ancestry.PARENT_KEYS}
+        inputs.update({'dependency_' + key: value for key, value in refs.items()})
+        need(spec['original_dependency_design'] == inputs['dependency_design']
+             and all(spec[key] == inputs[slot] for key, slot in [('input_binding', 'input_binding'),
+                 ('task_contract', 'task_contract'), ('normalization', 'normalization'), ('prior', 'h4_fit_class_prior')])
+             and spec['lineage_contract_sha256'] == plan['metadata']['lineage_contract_sha256']
+             and spec['payload_keys'] == plan['payload_keys']
+             and spec['physical_decode_budget'] == plan['physical_decode_budget']
+             and spec['execution'] == plan['execution'] and spec['view_rows'] == plan['limits']['view_rows']
+             and spec['view_batches'] == plan['limits']['view_batches'],
+             'H4_SUPPORT_SIGNAL_SAME_FROZEN_DATA_BUDGET')
+        review = base.read(spec['previous_goal_review'])
+        need(spec['previous_goal_review'] == work['next_H4_horizon_regularization']['final_review']
+             and review['goal_scope_complete'] is True and review['working_correction_found'] is False
+             and review['TEST_accessed'] is False and type(review['candidate_count']) is int and review['candidate_count'] == 1,
+             'H4_SUPPORT_SIGNAL_PREVIOUS_NEGATIVE_REVIEW')
+        parent_metadata_witness(inputs, parents,
+            {key: base.read(value) for key, value in inputs.items() if Path(value['path']).suffix == '.json'}, policy)
+        base.read(spec['data_semantics_audit'])
+        inputs.update(support_signal_design=dict(H4_SUPPORT_SIGNAL_DESIGN),
+            previous_goal_review=spec['previous_goal_review'], data_semantics_audit=spec['data_semantics_audit'])
+        plan.update(kind=H4_SUPPORT_SIGNAL_KIND, profile=H4_SUPPORT_SIGNAL_KIND, name=name, stage=name.lower(),
+            output_root=str(Path(H4_SUPPORT_SIGNAL_DESIGN['path']).parent / name))
+        return plan
 # END GX1 FROZEN H4 CONTRIBUTION 20261205
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

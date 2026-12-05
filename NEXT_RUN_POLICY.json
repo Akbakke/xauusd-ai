@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T12:19:24.092420+00:00",
+  "observed_utc": "2026-12-05T15:26:11.026209+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_GOAL_1_4_COMPLETE_NO_WORKING_CORRECTION",
+  "status": "H4_SUPPORT_SIGNAL_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "No further candidate or training admitted. Preserve all closed gates. Any next learning change requires a new concrete falsifiable design; no CONTROL-driven C/sign/threshold/calibrator/month selection. TEST remains sealed.",
+  "next_action": "Preserve qualified sources; safe idle maintenance reboot, then exact plan/CLIpreflight/physicalSOURCE before one no-fit support/signal diagnosis.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "H4_GOAL_1_4_COMPLETE_NO_WORKING_CORRECTION",
+    "current_activity": "Preserve qualified sources; safe idle maintenance reboot, then exact plan/CLIpreflight/physicalSOURCE before one no-fit support/signal diagnosis.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "No further candidate or training admitted. Preserve all closed gates. Any next learning change requires a new concrete falsifiable design; no CONTROL-driven C/sign/threshold/calibrator/month selection. TEST remains sealed.",
+    "next_action": "Qualify and execute a bounded zero-fit support/overlap and all-family/TF signal-stability diagnosis, reusing existing evidence first. No new training, candidate, TEST or CONTROL-driven selection. Establish safe roughly twice-daily host reboot between idle job boundaries.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -33974,7 +33974,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_GOAL_1_4_COMPLETE_NO_WORKING_CORRECTION",
+      "status": "H4_SUPPORT_SIGNAL_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-05T11:50:03.240897+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33987,7 +33987,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "No further candidate or training admitted. Preserve all closed gates. Any next learning change requires a new concrete falsifiable design; no CONTROL-driven C/sign/threshold/calibrator/month selection. TEST remains sealed.",
+      "next_action": "Preserve qualified sources; safe idle maintenance reboot, then exact plan/CLIpreflight/physicalSOURCE before one no-fit support/signal diagnosis.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42905,6 +42905,78 @@
       "latest_goal_1_4_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_GOAL_1_4_FINAL_REVIEW_20261205_001.json",
         "sha256": "0c80ecf6e429ea00d187ca8a72b7e17fbb9fa97a99d2fc9e18a74816aba3a198"
+      },
+      "long_term_edge_goal": {
+        "status": "ACTIVE_NOT_ACHIEVED",
+        "created_utc": "2026-12-05T15:26:11.026209+00:00",
+        "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
+        "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
+        "current_phase": "ZERO_FIT_SUPPORT_AND_SIGNAL_STABILITY_DIAGNOSIS",
+        "edge_proven": false,
+        "training_authorized": false,
+        "new_candidate_authorized": false,
+        "TEST_authorized": false,
+        "broker_orders_live_paper_spending_promotion_authorized": false,
+        "previous_fixed_candidate_budget_consumed": true,
+        "previous_final_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_GOAL_1_4_FINAL_REVIEW_20261205_001.json",
+          "sha256": "0c80ecf6e429ea00d187ca8a72b7e17fbb9fa97a99d2fc9e18a74816aba3a198"
+        },
+        "phase_questions": [
+          "How many overlapping nominal outcome windows, non-overlapping observations and contiguous observed outcome runs are represented? These are not n_eff or proven independent market events.",
+          "Do raw normalized genuine input relationships with the true outcomes remain stable across all predetermined UTC development blocks, and how do fixed learned contributions combine them?",
+          "Which concrete measured deficit supports the next falsifiable learning design? No feature/TF removal or model/threshold selection on CONTROL."
+        ],
+        "phases": [
+          "Reuse existing immutable JSON and source evidence.",
+          "Qualify minimal pure calculations and existing worker adaptation, with exact payload/resource/source bindings.",
+          "Admit one new zero-fit diagnostic plan only after qualification; preserve physical SOURCE/FINAL and close its one-use gate.",
+          "Review evidence and prepare the smallest justified next design; no automatic fit."
+        ],
+        "completion_conditions": [
+          "Chronological predictive improvement on properly separated development windows with declared uncertainty and true masks.",
+          "Required independent confirmation only through already authorized sealed-period routes; no TEST adaptation.",
+          "Economic claims require their own full cost/open-position evidence and authority."
+        ],
+        "restart_request": {
+          "target_host": "gx1-3090-lan",
+          "desired_reboots_per_day": 2,
+          "status": "ACTIVE_APP_MAINTENANCE_SCHEDULE_ACTUAL_REBOOT_PENDING_SAFE_BOUNDARY",
+          "never_interrupt_active_work": true,
+          "all_project_writers_GPU_jobs_and_locks_must_be_idle": true,
+          "verify_new_boot_connectivity_source_and_artifacts_after_reboot": true,
+          "automation_id": "trygg-omstart-av-3090-pc",
+          "times_Europe_Oslo": [
+            "07:00",
+            "19:00"
+          ],
+          "skip_if_busy_or_unknown": true,
+          "old_last_boot_utc": "2026-12-03T15:32:59.500Z",
+          "old_boot_id": 7,
+          "first_reboot_completed": false
+        },
+        "progress_reporting": "Meaningful changes/results/blockers; no minute polling or filler work."
+      },
+      "next_H4_support_signal": {
+        "status": "SOURCE_QUALIFIED_NOT_ADMITTED",
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_DESIGN_20261205_001.json",
+          "sha256": "601c1937760112b3bf8adcdd0b69f8c4d0075b6045da8853445b0ac358c63bc1"
+        },
+        "plan": null,
+        "worker_implemented": true,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_SOURCE_QUALIFICATION_20261205_001.json",
+          "sha256": "2f4070bc999bd8a04639d14eb81b1eb5dcca526d9d66d5711d304e97722fd601"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_SOURCE_METADATA_20261205_001.json",
+          "sha256": "49ee161d34a88a4d1082156b9d95b1a815f5f1cd17c9a7d2ef3a1480a783d07f"
+        },
+        "new_run_plan_or_claim_created": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

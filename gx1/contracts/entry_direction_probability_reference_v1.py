@@ -1104,3 +1104,442 @@ def h4_horizon_source_projection(source):
     _require(hashlib.sha256(restored.encode()).hexdigest() == prior_sha, 'H4_HORIZON_SOURCE_PRIOR_SHA')
     return restored
 # END GX1 H4 HORIZON REGULARIZATION METADATA 20261205
+
+
+# BEGIN GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205
+
+def h4_support_source_projection(source):
+    """Remove only this append-tail; retain the exact qualified horizon source."""
+    import hashlib
+    prior_sha = '40e4329dd13fdf32e6a9d8e39178314c1d561012ddb14df0994ef6a395a86f87'
+    _require(type(source) is str, 'H4_SUPPORT_SOURCE_TYPE')
+    if hashlib.sha256(source.encode()).hexdigest() == prior_sha:
+        return source
+    begin = '\n\n# BEGIN GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205\n'
+    end = '# END GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205\n'
+    _require(source.count(begin) == source.count(end) == 1 and source.endswith(end),
+        'H4_SUPPORT_SOURCE_BOUNDARY')
+    restored = source[:source.index(begin)]
+    _require(hashlib.sha256(restored.encode()).hexdigest() == prior_sha, 'H4_SUPPORT_SOURCE_PRIOR_SHA')
+    return restored
+
+
+def _h4_support_mean(values):
+    """One shifted mean; empty classes remain undefined, with no imputation."""
+    n = len(values)
+    if not n:
+        return None, None
+    if np.all(values == values[0]):
+        return float(values[0]), 0.0
+    maximum = float(np.max(np.abs(values)))
+    with np.errstate(over='ignore', invalid='ignore'):
+        value = float(values[0] + np.sum(values - values[0]) / n)
+        operations = 2 * n + 1
+        mass = _h4_contribution_upper_sum([maximum, 2 * abs(float(values[0]))])
+        bound = _h4_contribution_upper_sum([
+            _h4_contribution_upper(_h4_contribution_gamma(operations) * mass),
+            operations * np.finfo(np.float64).smallest_subnormal * _h4_contribution_upper(1 + maximum)])
+    _require(np.isfinite(value) and np.isfinite(bound), 'H4_SUPPORT_MEAN_OVERFLOW')
+    return value, bound
+
+
+def _h4_support_weighted(value, error, beta):
+    if value is None:
+        return None, None
+    if beta == 0:
+        return 0.0, 0.0
+    weighted = float(beta * value)
+    bound = _h4_contribution_upper_sum([
+        _h4_contribution_upper(abs(float(beta)) * error),
+        _h4_contribution_upper(_h4_contribution_gamma(1) * abs(weighted)),
+        np.finfo(np.float64).smallest_subnormal])
+    _require(np.isfinite(weighted), 'H4_SUPPORT_WEIGHTED_OVERFLOW')
+    return weighted, bound
+
+
+def _h4_support_sum_identity(reference, reference_bound, values, errors, *, propagation_bound):
+    """Additive covariance/mean bridges; all tolerances derive from operations."""
+    _require(all(v is not None for v in values), 'H4_SUPPORT_IDENTITY_DEFINED_TERMS')
+    total = math.fsum(values)
+    residual = float(reference - total)
+    operations = len(values) + 1
+    mass = _h4_contribution_upper_sum([abs(reference), *[abs(v) for v in values]])
+    bound = _h4_contribution_upper_sum([reference_bound, *errors, propagation_bound,
+        _h4_contribution_upper(_h4_contribution_gamma(operations) * mass),
+        operations * np.finfo(np.float64).smallest_subnormal])
+    _require(np.isfinite(total) and np.isfinite(residual) and abs(residual) <= bound,
+        'H4_SUPPORT_ADDITIVE_IDENTITY')
+    return {'defined': True, 'reference': float(reference), 'sum_weighted_column_terms': total,
+        'residual': residual, 'roundoff_bound': bound, 'propagation_bound': propagation_bound,
+        'sum_operations_bound': operations, 'within_roundoff_bound': True}
+
+
+def _h4_support_signal_cohort(x, beta, labels, known, selected, group_metadata,
+        dependency_cohort, canonical_target_reference, intercept):
+    """Column-local temporaries only; no extra population-by-feature matrix."""
+    take = np.flatnonzero(selected & known)
+    n, width = len(take), x.shape[1]
+    y = labels[take]
+    counts = [int(np.count_nonzero(y == value)) for value in (0, 1)]
+    names = ('mean0', 'mean1', 'mean0_roundoff_bound', 'mean1_roundoff_bound',
+        'known_input_population_variance', 'input_variance_roundoff_bound',
+        'input_target_covariance', 'input_target_covariance_roundoff_bound',
+        'input_target_correlation', 'input_target_correlation_roundoff_bound',
+        'class_mean_difference_1_minus_0', 'class_mean_difference_roundoff_bound',
+        'covariance_class_mean_identity_residual', 'covariance_class_mean_identity_roundoff_bound',
+        'weighted_input_target_covariance', 'weighted_input_target_covariance_roundoff_bound',
+        'weighted_class_mean_difference', 'weighted_class_mean_difference_roundoff_bound')
+    vectors = {name: [None] * width for name in names}
+    maximum = np.zeros(width, np.float64)
+    if n:
+        product = (counts[0] / n) * (counts[1] / n)
+        for column in range(width):
+            values = x[take, column]
+            maximum[column] = np.max(np.abs(values))
+            joined = _h4_dependency_statistics(np.column_stack((values, y)))
+            pair = _h4_dependency_summary(joined, width=2)
+            covariance = float(joined['population_covariance'][0, 1])
+            covariance_bound = float(joined['covariance_roundoff_bound'][0, 1])
+            variance = float(joined['population_covariance'][0, 0])
+            variance_bound = float(joined['covariance_roundoff_bound'][0, 0])
+            mean0, error0 = _h4_support_mean(values[y == 0])
+            mean1, error1 = _h4_support_mean(values[y == 1])
+            for name, value in [('mean0', mean0), ('mean1', mean1),
+                    ('mean0_roundoff_bound', error0), ('mean1_roundoff_bound', error1),
+                    ('known_input_population_variance', variance), ('input_variance_roundoff_bound', variance_bound),
+                    ('input_target_covariance', covariance), ('input_target_covariance_roundoff_bound', covariance_bound),
+                    ('input_target_correlation', pair['population_correlation'][0][1]),
+                    ('input_target_correlation_roundoff_bound', pair['correlation_roundoff_bound'][0][1])]:
+                vectors[name][column] = value
+            weighted, weighted_error = _h4_support_weighted(covariance, covariance_bound, beta[column])
+            vectors['weighted_input_target_covariance'][column] = weighted
+            vectors['weighted_input_target_covariance_roundoff_bound'][column] = weighted_error
+            if all(counts):
+                delta = float(mean1 - mean0)
+                delta_error = _h4_contribution_upper_sum([error0, error1,
+                    _h4_contribution_upper(_h4_contribution_gamma(1) * (abs(mean0) + abs(mean1))),
+                    np.finfo(np.float64).smallest_subnormal])
+                derived = product * delta
+                identity_error = _h4_contribution_upper_sum([covariance_bound,
+                    _h4_contribution_upper(product * delta_error),
+                    _h4_contribution_upper(_h4_contribution_gamma(6)
+                        * _h4_contribution_upper_sum([abs(covariance), abs(derived)])),
+                    6 * np.finfo(np.float64).smallest_subnormal])
+                residual = float(covariance - derived)
+                _require(abs(residual) <= identity_error, 'H4_SUPPORT_COLUMN_CLASS_MEAN_IDENTITY')
+                vectors['class_mean_difference_1_minus_0'][column] = delta
+                vectors['class_mean_difference_roundoff_bound'][column] = delta_error
+                vectors['covariance_class_mean_identity_residual'][column] = residual
+                vectors['covariance_class_mean_identity_roundoff_bound'][column] = identity_error
+                weighted, weighted_error = _h4_support_weighted(delta, delta_error, beta[column])
+                vectors['weighted_class_mean_difference'][column] = weighted
+                vectors['weighted_class_mean_difference_roundoff_bound'][column] = weighted_error
+    result = {'rows': int(np.count_nonzero(selected)), 'known_component_rows': n,
+        'unknown_component_rows': int(np.count_nonzero(selected)) - n,
+        'binary_class_counts_0_1': counts, 'column_vectors_in_axis_order': vectors,
+        'input_variance_population': 'true_component_known_rows',
+        'covariance_operations_bound_per_nonconstant_column': 6 * n + 2 if n else None,
+        'class_mean_operations_bound': [2 * count + 1 if count else None for count in counts],
+        'covariance_class_mean_identity_operations_bound': 6, 'groups_in_canonical_order': []}
+    if not n:
+        result['canonical_logit_target_covariance_identity'] = {'defined': False, 'count': 0}
+        result['canonical_logit_class_mean_difference_identity'] = {'defined': False, 'count': 0}
+        return result
+    masses = [_h4_contribution_upper(abs(float(beta[i])) * float(maximum[i])) for i in range(width)]
+    target_range = float(np.ptp(y))
+    reference = dependency_cohort['known_class_mixture']
+    for group in group_metadata:
+        indices = group['column_indices']; size = len(indices)
+        mass = _h4_contribution_upper_sum(masses[i] for i in indices)
+        rounding = _h4_contribution_upper_sum([
+            _h4_contribution_upper(_h4_contribution_gamma(2 * size) * mass),
+            2 * size * np.finfo(np.float64).smallest_subnormal])
+        covariance_identity = _h4_support_sum_identity(reference['known_group_target_covariance'][group['index']],
+            reference['known_group_target_covariance_roundoff_bound'][group['index']],
+            [vectors['weighted_input_target_covariance'][i] for i in indices],
+            [vectors['weighted_input_target_covariance_roundoff_bound'][i] for i in indices],
+            propagation_bound=_h4_contribution_upper(rounding * target_range))
+        delta_identity = {'defined': False, 'both_classes_observed': False}
+        if all(counts):
+            delta_identity = _h4_support_sum_identity(reference['conditional_mean_difference_1_minus_0'][group['index']],
+                reference['conditional_mean_difference_roundoff_bound'][group['index']],
+                [vectors['weighted_class_mean_difference'][i] for i in indices],
+                [vectors['weighted_class_mean_difference_roundoff_bound'][i] for i in indices],
+                propagation_bound=_h4_contribution_upper(2 * rounding))
+        result['groups_in_canonical_order'].append({'index': group['index'],
+            'target_covariance_identity': covariance_identity, 'class_mean_difference_identity': delta_identity,
+            'weighted_group_row_error_bound': rounding, 'weighted_group_operations_bound': 2 * size})
+    operations = 2 * width + 1
+    canonical_mass = _h4_contribution_upper_sum([abs(float(intercept)), *masses])
+    canonical_rounding = _h4_contribution_upper_sum([
+        _h4_contribution_upper(_h4_contribution_gamma(operations) * canonical_mass),
+        operations * np.finfo(np.float64).smallest_subnormal])
+    result['canonical_logit_target_covariance_identity'] = _h4_support_sum_identity(
+        canonical_target_reference['value'], canonical_target_reference['roundoff_bound'],
+        vectors['weighted_input_target_covariance'], vectors['weighted_input_target_covariance_roundoff_bound'],
+        propagation_bound=_h4_contribution_upper(canonical_rounding * target_range))
+    delta_identity = {'defined': False, 'both_classes_observed': False}
+    if all(counts):
+        # Binary covariance/mean identity derives canonical delta, without another matrix dot.
+        delta_reference = canonical_target_reference['value'] / product
+        denominator_lower = np.nextafter(product * (1 - _h4_contribution_gamma(3)), -np.inf)
+        _require(denominator_lower > 0, 'H4_SUPPORT_CLASS_PRODUCT_POSITIVE')
+        delta_reference_bound = _h4_contribution_upper_sum([
+            _h4_contribution_upper(canonical_target_reference['roundoff_bound'] / denominator_lower),
+            _h4_contribution_upper(_h4_contribution_gamma(4) * abs(delta_reference)),
+            4 * np.finfo(np.float64).smallest_subnormal])
+        delta_identity = _h4_support_sum_identity(delta_reference, delta_reference_bound,
+            vectors['weighted_class_mean_difference'], vectors['weighted_class_mean_difference_roundoff_bound'],
+            propagation_bound=_h4_contribution_upper(2 * canonical_rounding))
+        delta_identity['canonical_reference_method'] = 'canonical_logit_target_covariance_divided_by_p0_p1'
+        delta_identity['reference_class_fraction_and_division_operations_bound'] = 4
+    result['canonical_logit_class_mean_difference_identity'] = delta_identity
+    return result
+
+
+def frozen_h4_linear_support_signal_report(matrix_f64, state, *, contract, lineage, lineage_contract_sha256,
+        preference_class_i64, preference_mask_bool, issue_ns_i64, saved_component_logits_f32,
+        preference_available_ns_i64):
+    """All consumed columns, true masks and fixed months; no fitting or selection."""
+    support = h4_nominal_support_report(issue_ns_i64=issue_ns_i64,
+        preference_class_i64=preference_class_i64, preference_mask_bool=preference_mask_bool,
+        preference_available_ns_i64=preference_available_ns_i64)
+    dependency = frozen_h4_linear_dependency_report(matrix_f64, state, contract=contract, lineage=lineage,
+        lineage_contract_sha256=lineage_contract_sha256, preference_class_i64=preference_class_i64,
+        preference_mask_bool=preference_mask_bool, issue_ns_i64=issue_ns_i64,
+        saved_component_logits_f32=saved_component_logits_f32)
+    metadata = dependency['groups']; n = len(matrix_f64)
+    months = issue_ns_i64.astype('datetime64[ns]').astype('datetime64[M]')
+    components = []
+    for component, reference in enumerate(dependency['components']):
+        known = preference_mask_bool if component == 0 else preference_mask_bool & (preference_class_i64 < 2)
+        labels = (preference_class_i64 < 2 if component == 0 else preference_class_i64 == 0).astype(np.float64)
+        logits = _h4_linear_decision(matrix_f64, state['coef_f64'][component], state['intercept_f64'][component:component+1])
+        cohorts = [('pooled', np.ones(n, np.bool_), reference['pooled'])]
+        cohorts += [(month, months == np.datetime64(month, 'M'), reference['per_UTC_month'][month])
+                    for month in dependency['all_observed_UTC_months']]
+        outputs = {}
+        for name, selected, group_reference in cohorts:
+            mask = selected & known
+            target_reference = _h4_contribution_covariance(logits[mask], labels[mask])
+            outputs[name] = _h4_support_signal_cohort(matrix_f64, state['coef_f64'][component], labels, known,
+                selected, metadata, group_reference, target_reference, state['intercept_f64'][component])
+        components.append({'name': reference['name'], 'binary_target': reference['binary_target'],
+            'known_mask': reference['known_mask'],
+            'exact_zero_weight_column_indices': np.flatnonzero(state['coef_f64'][component] == 0).tolist(),
+            'reconstruction': reference['reconstruction'],
+            'pooled': outputs.pop('pooled'), 'per_UTC_month': outputs})
+    return {'schema_version': H4_LINEAR_SCHEMA + '_frozen_support_signal_report',
+        'linear_contract_sha256': dependency['linear_contract_sha256'],
+        'lineage_contract_sha256': lineage_contract_sha256, 'view_contract_sha256': dependency['view_contract_sha256'],
+        'rows': n, 'target_support': dependency['support'], 'column_axis': lineage['columns'],
+        'column_count': matrix_f64.shape[1], 'group_axis': metadata,
+        'all_observed_UTC_months': dependency['all_observed_UTC_months'], 'components': components,
+        'nominal_support': support, 'canonical_saved_F32_logits_bitexact': True,
+        'additional_F64_component_decision_replays_for_column_bridge_per_population': 2,
+        'delegated_dependency_additional_F64_component_decision_replays_per_population': 2,
+        'canonical_frozen_prediction_calls_per_population': 1,
+        'input_units': 'actual_model_consumed_own_FIT_prefix_normalized_columns_and_unchanged_onehot_categories',
+        'weighted_units': 'frozen_linear_logit', 'input_columns_are_distinct_indicator_formulas': False,
+        'column_statistics_are_learned_weights': False, 'fit_or_model_selection_performed': False,
+        'causal_feature_utility_or_economic_edge_proven': False, 'effective_sample_size_estimated': False}
+
+
+# Scratch append block for the existing pure owner. Requires its np and _require.
+# No IO, state construction, fitting, physical-bar inference, or event inference.
+
+
+def _h4_nominal_interval_geometry(issue, horizon_ns):
+    """Exact geometry of equal-width half-open nominal wall-clock intervals."""
+    import hashlib
+    _require(isinstance(issue, np.ndarray) and issue.dtype == np.int64
+        and issue.ndim == 1 and np.all(np.diff(issue) > 0)
+        and type(horizon_ns) is int and horizon_ns > 0
+        and np.all(issue <= np.iinfo(np.int64).max - horizon_ns),
+        'H4_NOMINAL_GEOMETRY_DOMAIN')
+    n = len(issue)
+    if not n:
+        return {'rows': 0, 'defined': False, 'positive_overlap_pairs': 0,
+            'endpoint_touch_pairs': 0, 'degree_histogram': {},
+            'rows_with_positive_overlap': 0, 'maximum_degree': None,
+            'nominal_union_ns': 0, 'nominal_window_exposure_ns': 0,
+            'pairwise_nominal_overlap_exposure_ns': 0,
+            'covered_clock_concurrency_duration_ns': {},
+            'maximum_nominal_concurrency': None,
+            'greedy_maximum_nonoverlap_count': 0,
+            'greedy_selected_issue_ns_sha256': hashlib.sha256(b'').hexdigest()}
+    # All totals use Python integers; summing nanoseconds in int64 can overflow.
+    starts = [int(v) for v in issue]
+    ends = [v + horizon_ns for v in starts]
+    right = np.searchsorted(issue, issue + horizon_ns, side='left')
+    # Avoid int64 underflow in the generic helper's left boundary too.
+    left = np.asarray([np.searchsorted(issue, v - horizon_ns, side='right')
+        for v in starts], np.int64)
+    degree = [int(r) - int(l) - 1 for r, l in zip(right, left)]
+    pairs = sum(int(r) - i - 1 for i, r in enumerate(right))
+    touches = sum(int(np.searchsorted(issue, end, side='right'))
+        - int(np.searchsorted(issue, end, side='left')) for end in ends)
+    histogram = {}
+    for value in degree:
+        histogram[str(value)] = histogram.get(str(value), 0) + 1
+    _require(sum(degree) == 2 * pairs and min(degree) >= 0,
+        'H4_NOMINAL_OVERLAP_DEGREE_IDENTITY')
+    events = sorted([(v, 1) for v in starts] + [(v, -1) for v in ends])
+    concurrency, previous, maximum, durations = 0, events[0][0], 0, {}
+    i = 0
+    while i < len(events):
+        at = events[i][0]
+        if at > previous and concurrency:
+            durations[concurrency] = durations.get(concurrency, 0) + at - previous
+        delta = 0
+        while i < len(events) and events[i][0] == at:
+            delta += events[i][1]
+            i += 1
+        concurrency += delta
+        _require(concurrency >= 0, 'H4_NOMINAL_SWEEP_NONNEGATIVE')
+        maximum = max(maximum, concurrency)
+        previous = at
+    _require(concurrency == 0, 'H4_NOMINAL_SWEEP_COMPLETE')
+    union = sum(durations.values())
+    exposure = sum(k * v for k, v in durations.items())
+    pair_exposure = sum((k * (k - 1) // 2) * v for k, v in durations.items())
+    _require(exposure == n * horizon_ns, 'H4_NOMINAL_EXPOSURE_IDENTITY')
+    chosen, previous_end = [], None
+    for i, start in enumerate(starts):
+        if previous_end is None or start >= previous_end:
+            chosen.append(i)
+            previous_end = ends[i]
+    chosen_issue = np.ascontiguousarray(issue[np.asarray(chosen, np.int64)])
+    return {'rows': n, 'defined': True, 'positive_overlap_pairs': pairs,
+        'endpoint_touch_pairs': touches, 'degree_histogram': histogram,
+        'rows_with_positive_overlap': sum(v > 0 for v in degree),
+        'maximum_degree': max(degree), 'nominal_union_ns': union,
+        'nominal_window_exposure_ns': exposure,
+        'pairwise_nominal_overlap_exposure_ns': pair_exposure,
+        'covered_clock_concurrency_duration_ns': {str(k): v for k, v in sorted(durations.items())},
+        'maximum_nominal_concurrency': maximum,
+        'greedy_maximum_nonoverlap_count': len(chosen),
+        'greedy_selected_issue_ns_sha256': hashlib.sha256(chosen_issue.tobytes()).hexdigest()}
+
+
+def _h4_nominal_component_runs(issue, labels, original_known, selected, *, component, tick_ns):
+    """Binary outcome fragments on the issue clock, not observed price episodes."""
+    _require(component in ('event', 'side'), 'H4_NOMINAL_RUN_COMPONENT')
+    eligible = original_known if component == 'event' else original_known & (labels < 2)
+    outcome = labels < 2 if component == 'event' else labels == 0
+    indices = np.flatnonzero(selected & eligible)
+    if len(indices):
+        split = ((np.diff(indices) != 1) | (np.diff(issue[indices]) != tick_ns)
+            | (np.diff(outcome[indices].astype(np.int8)) != 0))
+        starts = indices[np.r_[True, split]]
+        ends = indices[np.r_[split, True]]
+    else:
+        starts = ends = np.empty(0, np.int64)
+    boundary_names = ('outer_axis_boundary', 'cohort_boundary', 'clock_gap',
+        'original_UNKNOWN', 'known_UNRES_excluded_from_side', 'binary_class_change')
+    boundaries = {side: {name: 0 for name in boundary_names} for side in ('before', 'after')}
+    clipped = {'left_continuation_outside_cohort': 0, 'right_continuation_outside_cohort': 0}
+    for side, positions, direction in (('before', starts, -1), ('after', ends, 1)):
+        for position in positions:
+            adjacent = int(position) + direction
+            values = boundaries[side]
+            if adjacent < 0 or adjacent >= len(issue):
+                values['outer_axis_boundary'] += 1
+                continue
+            gap = abs(int(issue[int(position)]) - int(issue[adjacent])) != tick_ns
+            values['cohort_boundary'] += int(not selected[adjacent])
+            values['clock_gap'] += int(gap)
+            values['original_UNKNOWN'] += int(not original_known[adjacent])
+            values['known_UNRES_excluded_from_side'] += int(
+                component == 'side' and original_known[adjacent] and labels[adjacent] == 2)
+            values['binary_class_change'] += int(
+                eligible[adjacent] and not gap and outcome[adjacent] != outcome[position])
+            continues = eligible[adjacent] and not gap and outcome[adjacent] == outcome[position]
+            key = 'left_continuation_outside_cohort' if side == 'before' else 'right_continuation_outside_cohort'
+            clipped[key] += int(not selected[adjacent] and continues)
+    by_class = {}
+    for value in (0, 1):
+        take = [i for i, start in enumerate(starts) if int(outcome[start]) == value]
+        lengths = [int(ends[i] - starts[i] + 1) for i in take]
+        spans = [int(issue[ends[i]]) - int(issue[starts[i]]) for i in take]
+        lengths_hist, spans_hist = {}, {}
+        for length, span in zip(lengths, spans):
+            lengths_hist[str(length)] = lengths_hist.get(str(length), 0) + 1
+            spans_hist[str(span)] = spans_hist.get(str(span), 0) + 1
+        by_class[str(value)] = {'run_fragments': len(take), 'rows': sum(lengths),
+            'length_rows_histogram': lengths_hist, 'issue_span_ns_histogram': spans_hist,
+            'maximum_length_rows': max(lengths) if lengths else None,
+            'maximum_issue_span_ns': max(spans) if spans else None}
+    _require(sum(v['rows'] for v in by_class.values()) == len(indices),
+        'H4_NOMINAL_RUN_ROW_PARTITION')
+    return {'known_component_rows': len(indices), 'run_fragments': len(starts),
+        'by_binary_class': by_class, 'adjacent_boundary_flags_nonexclusive': boundaries,
+        **clipped, 'scope': 'contiguous known binary labels on issue clock; no market-event or actual-price-path identity'}
+
+
+def h4_nominal_support_report(*, preference_class_i64, preference_mask_bool, issue_ns_i64,
+        preference_available_ns_i64):
+    """Nominal H4 overlap and binary-label support, using no additional payload."""
+    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
+    specification = target_owner.issue_path_contract()
+    horizon = int(specification['horizon_minutes'][specification['timeframes'].index('H4')]) * 60_000_000_000
+    tick = int(target_owner.TICK_NS)
+    labels, known, issue = preference_class_i64, preference_mask_bool, issue_ns_i64
+    available = preference_available_ns_i64
+    support = _h4_linear_support(labels, known)
+    _require(isinstance(issue, np.ndarray) and issue.dtype == np.int64 and issue.ndim == 1
+        and len(issue) == support['full_rows'] and len(issue) > 0 and np.all(np.diff(issue) > 0)
+        and np.all(issue > 0) and np.all(issue % tick == 0)
+        and np.all(issue <= np.iinfo(np.int64).max - horizon) and horizon > 0
+        and tick > 0 and horizon % tick == 0, 'H4_NOMINAL_SUPPORT_AXIS')
+    _require(isinstance(available, np.ndarray) and available.dtype == np.int64
+        and available.shape == issue.shape
+        and np.array_equal(available, np.where(known, issue + horizon, -1)),
+        'H4_NOMINAL_EXACT_KNOWN_AVAILABILITY_UNKNOWN_MINUS1')
+    month = issue.astype('datetime64[ns]').astype('datetime64[M]')
+    calendar = np.arange(month[0], month[-1] + np.timedelta64(1, 'M'), dtype='datetime64[M]')
+    def cohort(selected):
+        masks = {'all_issues': selected, 'event_known': selected & known,
+            'side_known': selected & known & (labels < 2)}
+        geometry = {name: _h4_nominal_interval_geometry(issue[mask], horizon)
+            for name, mask in masks.items()}
+        for value in geometry.values():
+            _require(value['maximum_nominal_concurrency'] is None
+                or value['maximum_nominal_concurrency'] <= horizon // tick,
+                'H4_NOMINAL_GRID_CONCURRENCY_BOUND')
+        return {'rows': int(selected.sum()), 'original_known_rows': int((selected & known).sum()),
+            'original_UNKNOWN_rows': int((selected & ~known).sum()),
+            'class_counts_UP_DOWN_UNRES': np.bincount(labels[selected & known], minlength=3).tolist(),
+            'issue_clock_gap_count': int((np.diff(issue[selected]) != tick).sum()),
+            'geometry': geometry,
+            'binary_outcome_runs': {component: _h4_nominal_component_runs(
+                issue, labels, known, selected, component=component, tick_ns=tick)
+                for component in ('event', 'side')}}
+    pooled = cohort(np.ones(len(issue), np.bool_))
+    monthly = {str(value): cohort(month == value) for value in calendar}
+    cross_month = {}
+    for name in pooled['geometry']:
+        count = pooled['geometry'][name]['positive_overlap_pairs'] - sum(
+            value['geometry'][name]['positive_overlap_pairs'] for value in monthly.values())
+        touches = pooled['geometry'][name]['endpoint_touch_pairs'] - sum(
+            value['geometry'][name]['endpoint_touch_pairs'] for value in monthly.values())
+        _require(count >= 0 and touches >= 0, 'H4_NOMINAL_MONTH_PAIR_PARTITION')
+        cross_month[name] = {'positive_overlap_pairs': count, 'endpoint_touch_pairs': touches}
+    _require(sum(value['rows'] for value in monthly.values()) == len(issue),
+        'H4_NOMINAL_MONTH_ROW_PARTITION')
+    return {'schema_version': 'gx1_H4_nominal_issue_support_v1',
+        'target_contract_sha256': specification['contract_sha256'],
+        'horizon_ns': horizon, 'tick_ns': tick, 'geometric_overlap_factor': horizon // tick,
+        'interval_semantics': 'nominal half-open wall-clock [issue,issue+canonical_H4_horizon); positive-duration overlap; endpoint touches separate',
+        'availability_semantics': 'known availability=issue+horizon, UNKNOWN=-1; full-window maturity, not last observed source bar or peak',
+        'known_availability_lag_ns_histogram': {str(horizon): int(known.sum())} if known.any() else {},
+        'UNKNOWN_availability_minus1_rows': int((~known).sum()),
+        'month_semantics': 'assigned by issue month; outcome windows remain unclipped; month packing and union are local and not additive',
+        'packing_proof': 'equal positive widths imply start order=end order; earliest-finish greedy is maximum-cardinality by exchange; disjoint intervals can remain statistically dependent',
+        'pooled': pooled, 'per_UTC_month': monthly, 'cross_month_pairs': cross_month,
+        'existing_phase_and_leave_week_scores_recomputed': False,
+        'physical_source_bar_overlap_measured': False, 'actual_price_path_sharing_measured': False,
+        'effective_sample_size_estimated': False, 'statistical_independence_claimed': False,
+        'market_event_identity_measured': False}
+
+# END GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205

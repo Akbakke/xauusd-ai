@@ -1166,7 +1166,7 @@ def test_h4_horizon_source_projection_reconstructs_entire_prior_file_and_numeric
     import ast
     import hashlib
     from pathlib import Path
-    source = Path(reference.__file__).read_text()
+    source = reference.h4_support_source_projection(Path(reference.__file__).read_text())
     prior = reference.h4_horizon_source_projection(source)
     assert hashlib.sha256(prior.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
     assert reference.h4_horizon_source_projection(prior) == prior
@@ -1181,7 +1181,7 @@ def test_h4_horizon_source_projection_reconstructs_entire_prior_file_and_numeric
 @pytest.mark.parametrize('fault', ['metadata', 'numeric', 'missing_marker', 'duplicate_marker'])
 def test_h4_horizon_source_projection_rejects_unlisted_edits(fault):
     from pathlib import Path
-    source = Path(reference.__file__).read_text()
+    source = reference.h4_support_source_projection(Path(reference.__file__).read_text())
     if fault == 'metadata':
         source = source.replace("        config['C'] /= h4_horizon_regularization_ratio()", "        config['C'] /= 2", 1)
     elif fault == 'numeric':
@@ -1194,3 +1194,290 @@ def test_h4_horizon_source_projection_rejects_unlisted_edits(fault):
         reference.h4_horizon_source_projection(source)
 
 # END GX1 H4 HORIZON REGULARIZATION METADATA TESTS 20261205
+
+
+def _h4_support_signal_case():
+    x, state, args = _h4_frozen_contribution_case()
+    args['preference_available_ns_i64'] = np.where(args['preference_mask_bool'],
+        args['issue_ns_i64'] + 240 * 60 * 10**9, -1).astype(np.int64)
+    return x, state, args
+
+
+def test_h4_support_signal_all_columns_true_masks_means_covariances_and_no_fit(monkeypatch):
+    x, state, args = _h4_support_signal_case()
+    before = x.copy(), deepcopy(state), deepcopy(args)
+    monkeypatch.setattr(LogisticRegression, 'fit', lambda *a, **k: pytest.fail('signal diagnostic fitted'))
+    report = reference.frozen_h4_linear_support_signal_report(x, state, **args)
+    assert report['canonical_saved_F32_logits_bitexact']
+    assert report['column_count'] == x.shape[1] and report['column_axis'] == args['lineage']['columns']
+    assert not report['fit_or_model_selection_performed'] and not report['effective_sample_size_estimated']
+    for component, output in enumerate(report['components']):
+        assert output['reconstruction']['within_bound']
+        known = args['preference_mask_bool'].copy()
+        if component: known &= args['preference_class_i64'] < 2
+        labels = (args['preference_class_i64'] < 2 if not component else args['preference_class_i64'] == 0).astype(np.float64)
+        for month, cohort in [('pooled', output['pooled']), *output['per_UTC_month'].items()]:
+            selected = np.ones(len(x), bool) if month == 'pooled' else args['issue_ns_i64'].astype('datetime64[ns]').astype('datetime64[M]') == np.datetime64(month)
+            take = selected & known; y = labels[take]; v = cohort['column_vectors_in_axis_order']
+            assert cohort['known_component_rows'] == int(take.sum())
+            assert cohort['binary_class_counts_0_1'] == [int(np.count_nonzero(y == value)) for value in (0, 1)]
+            for column in range(x.shape[1]):
+                if not take.any():
+                    assert all(values[column] is None for values in v.values())
+                    continue
+                values = x[take, column]
+                exact = _independent_population_covariance(np.column_stack((values, y)))
+                assert abs(v['input_target_covariance'][column] - exact[0, 1]) <= v['input_target_covariance_roundoff_bound'][column]
+                assert abs(v['known_input_population_variance'][column] - exact[0, 0]) <= v['input_variance_roundoff_bound'][column]
+                for value in (0, 1):
+                    if np.any(y == value):
+                        assert abs(v['mean'+str(value)][column] - values[y == value].mean()) <= v['mean'+str(value)+'_roundoff_bound'][column]
+                    else:
+                        assert v['mean'+str(value)][column] is None
+                expected = state['coef_f64'][component, column] * exact[0, 1]
+                assert abs(v['weighted_input_target_covariance'][column] - expected) <= v['weighted_input_target_covariance_roundoff_bound'][column]
+            if take.any():
+                assert cohort['canonical_logit_target_covariance_identity']['within_roundoff_bound']
+                assert all(g['target_covariance_identity']['within_roundoff_bound'] for g in cohort['groups_in_canonical_order'])
+    np.testing.assert_array_equal(x, before[0])
+    for key in reference._H4_LINEAR_ARRAYS: np.testing.assert_array_equal(state[key], before[1][key])
+    for key in ('preference_class_i64', 'preference_mask_bool', 'issue_ns_i64',
+                'saved_component_logits_f32', 'preference_available_ns_i64'):
+        np.testing.assert_array_equal(args[key], before[2][key])
+
+
+def test_h4_support_signal_zero_weights_constants_and_compensating_groups_preserve_raw_signal():
+    x, state, args = _h4_support_signal_case()
+    x[:, 2] = x[:, 0]
+    state['coef_f64'][:] = [[1., 0., -1., 0.], [0., 1., 0., -1.]]
+    args['saved_component_logits_f32'] = reference.predict_h4_linear_reference(x, state, contract=args['contract'])['h4_preference_component_logits']
+    report = reference.frozen_h4_linear_support_signal_report(x, state, **args)
+    event, side = report['components']
+    v = event['pooled']['column_vectors_in_axis_order']
+    assert v['input_target_covariance'][0] == v['input_target_covariance'][2] != 0
+    assert v['weighted_input_target_covariance'][0] == -v['weighted_input_target_covariance'][2]
+    assert event['pooled']['canonical_logit_target_covariance_identity']['reference'] == 0
+    for component in (event, side):
+        vectors = component['pooled']['column_vectors_in_axis_order']
+        assert vectors['known_input_population_variance'][1] == 0
+        assert vectors['input_target_correlation'][1] is None
+        for i in component['exact_zero_weight_column_indices']:
+            assert vectors['weighted_input_target_covariance'][i] == 0
+            assert vectors['weighted_input_target_covariance_roundoff_bound'][i] == 0
+    assert side['pooled']['column_vectors_in_axis_order']['input_target_covariance'][0] != 0
+    assert side['pooled']['column_vectors_in_axis_order']['weighted_input_target_covariance'][0] == 0
+
+
+def test_h4_support_signal_weighted_delta_and_covariance_bridges_cover_every_month():
+    x, state, args = _h4_support_signal_case()
+    report = reference.frozen_h4_linear_support_signal_report(x, state, **args)
+    for component in report['components']:
+        for cohort in [component['pooled'], *component['per_UTC_month'].values()]:
+            if not all(cohort['binary_class_counts_0_1']):
+                assert not cohort['canonical_logit_class_mean_difference_identity']['defined']
+                continue
+            for identity in [cohort['canonical_logit_class_mean_difference_identity'],
+                             *[g['class_mean_difference_identity'] for g in cohort['groups_in_canonical_order']]]:
+                assert identity['within_roundoff_bound']
+                assert abs(identity['residual']) <= identity['roundoff_bound']
+
+
+def test_h4_support_signal_keeps_true_unweighted_monthly_association_sign_reversal():
+    x, state, args = _h4_support_signal_case()
+    # Each reported month's raw known input moves with opposite binary-side ordering.
+    y = args['preference_class_i64']; known = args['preference_mask_bool'] & (y < 2)
+    x[:3, 0] = (y[:3] == 0).astype(float)
+    x[3:6, 0] = -(y[3:6] == 0).astype(float)
+    args['saved_component_logits_f32'] = reference.predict_h4_linear_reference(x, state, contract=args['contract'])['h4_preference_component_logits']
+    report = reference.frozen_h4_linear_support_signal_report(x, state, **args)
+    side = report['components'][1]['per_UTC_month']
+    assert side['2021-01']['column_vectors_in_axis_order']['input_target_covariance'][0] > 0
+    assert side['2021-02']['column_vectors_in_axis_order']['input_target_covariance'][0] < 0
+    assert not side['2021-03']['canonical_logit_target_covariance_identity']['defined']
+
+
+@pytest.mark.parametrize('fault', ['matrix_dtype', 'label_dtype', 'mask_dtype', 'issue_dtype', 'issue_axis',
+    'available_dtype', 'available_axis', 'saved_dtype', 'saved_values'])
+def test_h4_support_signal_rejects_dtype_axis_or_saved_parity_drift(fault):
+    x, state, args = _h4_support_signal_case()
+    if fault == 'matrix_dtype': x = x.astype(np.float32)
+    elif fault == 'label_dtype': args['preference_class_i64'] = args['preference_class_i64'].astype(np.int32)
+    elif fault == 'mask_dtype': args['preference_mask_bool'] = args['preference_mask_bool'].astype(np.int8)
+    elif fault == 'issue_dtype': args['issue_ns_i64'] = args['issue_ns_i64'].astype(np.float64)
+    elif fault == 'issue_axis': args['issue_ns_i64'][1] = args['issue_ns_i64'][0]
+    elif fault == 'available_dtype': args['preference_available_ns_i64'] = args['preference_available_ns_i64'].astype(np.float64)
+    elif fault == 'available_axis': args['preference_available_ns_i64'] = args['preference_available_ns_i64'][:-1]
+    elif fault == 'saved_dtype': args['saved_component_logits_f32'] = args['saved_component_logits_f32'].astype(np.float64)
+    else: args['saved_component_logits_f32'][0, 0] += 1.
+    with pytest.raises((RuntimeError, ValueError), match='H4_|MATRIX'):
+        reference.frozen_h4_linear_support_signal_report(x, state, **args)
+
+
+def test_h4_support_signal_counts_actual_F64_replays_separately_from_one_frozen_prediction(monkeypatch):
+    import inspect
+    x, state, args = _h4_support_signal_case()
+    original = reference._h4_linear_decision; calls = []
+    def spy(*values, **kwargs):
+        calls.append(inspect.currentframe().f_back.f_code.co_name)
+        return original(*values, **kwargs)
+    monkeypatch.setattr(reference, '_h4_linear_decision', spy)
+    report = reference.frozen_h4_linear_support_signal_report(x, state, **args)
+    assert len(calls) == 6
+    assert calls.count('<listcomp>') == 2  # one existing frozen prediction, two primitives.
+    assert calls.count('frozen_h4_linear_dependency_report') == 2
+    assert calls.count('frozen_h4_linear_support_signal_report') == 2
+    assert report['canonical_frozen_prediction_calls_per_population'] == 1
+    assert report['delegated_dependency_additional_F64_component_decision_replays_per_population'] == 2
+    assert report['additional_F64_component_decision_replays_for_column_bridge_per_population'] == 2
+
+
+def test_h4_support_signal_additive_bridge_rejects_exceeded_derived_bound():
+    with pytest.raises(RuntimeError, match='H4_SUPPORT_ADDITIVE_IDENTITY'):
+        reference._h4_support_sum_identity(1., 0., [0.], [0.], propagation_bound=0.)
+
+
+# Append to the existing pure-owner test module after integration.
+# These tests import only pure source/contract metadata; no real payload or model.
+import itertools
+import numpy as np
+import pytest
+from gx1.contracts import entry_direction_probability_reference_v1 as nominal_owner
+
+
+def _nominal_test_packet(times, labels):
+    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
+    spec = target_owner.issue_path_contract()
+    horizon = int(spec['horizon_minutes'][spec['timeframes'].index('H4')]) * 60_000_000_000
+    issue = np.asarray(times, np.int64)
+    labels = np.asarray(labels, np.int64)
+    known = labels != -1
+    return dict(issue_ns_i64=issue, preference_class_i64=labels,
+        preference_mask_bool=known, preference_available_ns_i64=np.where(known, issue + horizon, -1))
+
+
+@pytest.mark.parametrize('starts,pairs,touches,degree,packing,union', [
+    ([0, 5, 10], 3, 0, {'2': 3}, 1, 250),
+    ([0, 240, 480], 0, 2, {'0': 3}, 3, 720),
+    ([0, 5, 240], 2, 1, {'1': 2, '2': 1}, 2, 480),
+    ([], 0, 0, {}, 0, 0),
+])
+def test_h4_nominal_geometry_positive_overlap_touch_and_maxpacking(starts, pairs, touches, degree, packing, union):
+    minute = 60_000_000_000
+    v = nominal_owner._h4_nominal_interval_geometry(np.asarray(starts, np.int64) * minute, 240 * minute)
+    assert v['positive_overlap_pairs'] == pairs
+    assert v['endpoint_touch_pairs'] == touches
+    assert v['degree_histogram'] == degree
+    assert v['greedy_maximum_nonoverlap_count'] == packing
+    assert v['nominal_union_ns'] == union * minute
+    assert sum(int(k) * n for k, n in v['degree_histogram'].items()) == 2 * pairs
+    assert sum(int(k) * n for k, n in v['covered_clock_concurrency_duration_ns'].items()) == len(starts) * 240 * minute
+
+
+def test_h4_nominal_maxpacking_matches_exhaustive_small_subsets():
+    # Irregular support: greedy cardinality, not a chosen fixed phase.
+    starts = np.asarray([0, 1, 3, 6, 7, 10], np.int64)
+    horizon = 4
+    legal = [subset for size in range(len(starts) + 1)
+        for subset in itertools.combinations(starts.tolist(), size)
+        if all(b >= a + horizon for a, b in zip(subset, subset[1:]))]
+    v = nominal_owner._h4_nominal_interval_geometry(starts, horizon)
+    assert v['greedy_maximum_nonoverlap_count'] == max(map(len, legal))
+    expected_pairs = sum(0 < b - a < horizon for a, b in itertools.combinations(starts.tolist(), 2))
+    expected_exposure = sum(max(0, horizon - (b - a)) for a, b in itertools.combinations(starts.tolist(), 2))
+    assert v['positive_overlap_pairs'] == expected_pairs
+    assert v['pairwise_nominal_overlap_exposure_ns'] == expected_exposure
+
+
+def test_h4_nominal_nanosecond_totals_use_exact_python_int_beyond_int64():
+    issue = np.asarray([0, 10**18, 2 * 10**18], np.int64)
+    result = nominal_owner._h4_nominal_interval_geometry(issue, 6 * 10**18)
+    assert result['nominal_union_ns'] == 8 * 10**18
+    assert result['nominal_window_exposure_ns'] == 18 * 10**18
+    assert result['pairwise_nominal_overlap_exposure_ns'] == 14 * 10**18
+    assert type(result['pairwise_nominal_overlap_exposure_ns']) is int
+
+
+def test_h4_nominal_month_crossing_windows_unclipped_and_local_counts_not_additive():
+    issue = np.asarray(['2021-01-31T23:55', '2021-02-01T00:00'], dtype='datetime64[ns]').astype(np.int64)
+    result = nominal_owner.h4_nominal_support_report(**_nominal_test_packet(issue, [0, 0]))
+    pooled = result['pooled']['geometry']['all_issues']
+    months = result['per_UTC_month']
+    assert pooled['positive_overlap_pairs'] == 1
+    assert pooled['greedy_maximum_nonoverlap_count'] == 1
+    assert pooled['nominal_union_ns'] == 245 * 60_000_000_000
+    assert sum(m['geometry']['all_issues']['positive_overlap_pairs'] for m in months.values()) == 0
+    assert sum(m['geometry']['all_issues']['greedy_maximum_nonoverlap_count'] for m in months.values()) == 2
+    assert result['cross_month_pairs']['all_issues']['positive_overlap_pairs'] == 1
+    assert months['2021-01']['binary_outcome_runs']['side']['right_continuation_outside_cohort'] == 1
+    assert months['2021-02']['binary_outcome_runs']['side']['left_continuation_outside_cohort'] == 1
+
+
+def test_h4_nominal_binary_runs_preserve_event_vs_side_unknown_UNRES_and_clock_gap():
+    tick = 300_000_000_000
+    origin = int(np.datetime64('2021-01-01', 'ns').astype(np.int64))
+    issue = origin + np.asarray([0, 1, 2, 3, 4, 6], np.int64) * tick
+    result = nominal_owner.h4_nominal_support_report(**_nominal_test_packet(issue, [0, 1, 2, -1, 0, 0]))
+    event, side = (result['pooled']['binary_outcome_runs'][k] for k in ('event', 'side'))
+    assert event['by_binary_class']['1']['length_rows_histogram'] == {'2': 1, '1': 2}
+    assert event['by_binary_class']['0']['length_rows_histogram'] == {'1': 1}
+    assert side['by_binary_class']['1']['length_rows_histogram'] == {'1': 3}
+    assert side['by_binary_class']['0']['length_rows_histogram'] == {'1': 1}
+    assert side['adjacent_boundary_flags_nonexclusive']['before']['original_UNKNOWN'] == 1
+    assert side['adjacent_boundary_flags_nonexclusive']['after']['known_UNRES_excluded_from_side'] == 1
+    assert side['adjacent_boundary_flags_nonexclusive']['before']['clock_gap'] == 1
+    assert result['pooled']['original_UNKNOWN_rows'] == 1
+
+
+@pytest.mark.parametrize('labels', [[-1, -1, -1], [2, 2, 2], [0, 0, 0]])
+def test_h4_nominal_empty_side_all_UNKNOWN_and_constant_components_remain_honest(labels):
+    origin = int(np.datetime64('2021-01-01', 'ns').astype(np.int64))
+    issue = origin + np.arange(3, dtype=np.int64) * 300_000_000_000
+    result = nominal_owner.h4_nominal_support_report(**_nominal_test_packet(issue, labels))
+    for key in ['statistical_independence_claimed', 'effective_sample_size_estimated',
+            'physical_source_bar_overlap_measured', 'actual_price_path_sharing_measured',
+            'market_event_identity_measured', 'existing_phase_and_leave_week_scores_recomputed']:
+        assert result[key] is False
+    side = result['pooled']['binary_outcome_runs']['side']
+    if labels[0] in (-1, 2):
+        assert side['known_component_rows'] == side['run_fragments'] == 0
+        assert result['pooled']['geometry']['side_known']['defined'] is False
+    else:
+        assert side['run_fragments'] == 1
+        assert side['by_binary_class']['1']['maximum_length_rows'] == 3
+
+
+@pytest.mark.parametrize('fault', ['unknown_zero', 'known_early', 'not_grid', 'overflow'])
+def test_h4_nominal_rejects_unknown_zero_early_availability_invalid_clock_or_overflow(fault):
+    origin = int(np.datetime64('2021-01-01', 'ns').astype(np.int64))
+    packet = _nominal_test_packet([origin, origin + 300_000_000_000], [0, -1])
+    if fault == 'unknown_zero': packet['preference_available_ns_i64'][1] = 0
+    elif fault == 'known_early': packet['preference_available_ns_i64'][0] -= 300_000_000_000
+    elif fault == 'not_grid': packet['issue_ns_i64'][0] += 1
+    else:
+        packet['issue_ns_i64'][-1] = (np.iinfo(np.int64).max // 300_000_000_000) * 300_000_000_000
+    with pytest.raises(RuntimeError, match='H4_NOMINAL_'):
+        nominal_owner.h4_nominal_support_report(**packet)
+
+
+def test_h4_support_signal_source_projection_restores_exact_qualified_prior_prefix():
+    import hashlib
+    from pathlib import Path
+    source = Path(reference.__file__).read_text()
+    prior = reference.h4_support_source_projection(source)
+    assert source.startswith(prior)
+    assert hashlib.sha256(prior.encode()).hexdigest() == '40e4329dd13fdf32e6a9d8e39178314c1d561012ddb14df0994ef6a395a86f87'
+    assert reference.h4_support_source_projection(prior) == prior
+    assert hashlib.sha256(reference.h4_horizon_source_projection(prior).encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
+
+
+@pytest.mark.parametrize('fault', ['type', 'prior_edit', 'missing_marker', 'duplicate_marker', 'trailing_bytes'])
+def test_h4_support_signal_source_projection_rejects_unlisted_prefix_or_boundary_drift(fault):
+    from pathlib import Path
+    source = Path(reference.__file__).read_text()
+    if fault == 'type': source = source.encode()
+    elif fault == 'prior_edit': source = source.replace('def predict_h4_linear_reference(', 'def changed_predict_h4_linear_reference(', 1)
+    elif fault == 'missing_marker': source = source.replace('# END GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205\n', '', 1)
+    elif fault == 'duplicate_marker': source += '\n\n# BEGIN GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205\n'
+    else: source += '# unexpected trailing bytes\n'
+    with pytest.raises(RuntimeError, match='H4_SUPPORT_SOURCE_'):
+        reference.h4_support_source_projection(source)

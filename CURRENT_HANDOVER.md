@@ -9,6 +9,48 @@ Mac og andre worktrees er lagring. Bevar 33 untracked `configs/research/NATIVE_T
 Disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS gir
 ikke generell fit-autorisasjon. Ingen ny jobb følger av denne overleveringen.
 
+## Aktivt langsiktig mål: dokumentert edge, første fase uten fit
+
+Brukeren bestilte 05.12 videre gjennomføring av støttediagnose og et langsiktig
+edge-mål, samt omstart av 3090-PC omtrent to ganger daglig. Edge er UOPPNÅDD;
+ingen garanti eller teknisk milepæl erstatter faktisk prognose-/økonomibevis.
+Eier: current_work.direction_low_adverse_work.long_term_edge_goal.
+
+Aktuelt steg er null-fit-kartlegging av H4-overlapp, ikke-overlappende observasjoner,
+utfallsforløp og tidsstabil sammenheng mellom alle genuine inputs og fasit.
+Gjenbruk JSON/kilde først. Ny binærlesing krever eksakt kilde-/payload-/ressurs-
+kvalifisering og ny engangsplan. Ingen ny trening eller kandidat er åpnet;
+den ene tidligere kandidatens budsjett er forbrukt. TEST forblir forseglet.
+
+Tre leseagenter kartlegger henholdsvis støtte/klokker, signalstabilitet og eksisterende
+omstartsvern. Root eier policy, kildeintegrasjon, launch, backup og omstart.
+Omstart skal skje mellom avsluttede jobber når alle prosjekters skrivere, GPU-jobber
+og låser er ledige; arbeid avbrytes aldri for tidsplanen. App-vedlikeholdet `trygg-omstart-av-3090-pc` er aktivt kl. 07 og 19 Europe/Oslo.
+Ingen faktisk omstart i denne bølgen ennå; første vurderes ved lagret/kvalifisert
+kildegrense. Ingen aktiv/prepared plan, seks globale porter false.
+
+Null-fit-kilden er nå kvalifisert, dataanalysen er IKKE kjørt. 41 pure- og45
+worker-tilfeller bestod (86 scopedtilfeller, inkludert gjenbrukte kildebroer).
+Nye support-/signalberegninger er lagt til eksisterende eiere. Hele gamle pure-
+prefikset og43 produksjonsfunksjoner er byteidentiske; bare nødvendige test-
+forventninger følger ny strengere kildeprojeksjon. Ingen capped-/ressursvakt endret.
+Historisk parentvitne krevde først nye metadata i gamle arkiver; dette konkrete
+avviket er rettet før innrømmelse, med egen regresjonskontroll. Faktisk metadata-
+forløp med allepayloads sperret, syntaks/stalepath/diff og kildebroer bestod.
+Design H4_SUPPORT_SIGNAL_DESIGN_20261205_001.json, SHA
+601c1937760112b3bf8adcdd0b69f8c4d0075b6045da8853445b0ac358c63bc1.
+Kvalifikasjon H4_SUPPORT_SIGNAL_SOURCE_QUALIFICATION_20261205_001.json,
+SHA 2f4070bc999bd8a04639d14eb81b1eb5dcca526d9d66d5711d304e97722fd601. Den binder234eiere, samme7NPZ/8åpninger/78felt,
+70579rader/736batcher ogproducer12G/512M/900s. Ingen reell payloadlesing/fit.
+Nominelle [issue,issue+H)-intervaller beviser ikke fysisk kilde-/prisbanedeling,
+uavhengige markedshendelser eller n_eff. Alle6264kolonner/49grupper og alle
+observerteUTC-måneder bevares; ingenfeature-/CONTROL-utvalg. Eksisterende48fase-
+og27ukeslettingsskår gjenbrukes, ikke gjentas. Neste er trygg idle-omstart og så
+ny eksakt engangsplan, faktiskcappedCLI-preflight og fysiskSOURCE førnull-fit-jobb.
+Originale negative resultater og forbrukte porter består.
+
+Den avsluttede kandidatens negative resultat nedenfor består uendret.
+
 ## Siste status: mål 1–4 fullført med negativ kandidat
 
 Status: H4_GOAL_1_4_COMPLETE_NO_WORKING_CORRECTION. Den avgrensede oppgaven er

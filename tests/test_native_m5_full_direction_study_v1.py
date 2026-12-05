@@ -4718,7 +4718,9 @@ def test_h4_contribution_source_bridge_rejects_changed_retained_numerics(monkeyp
             return raw.replace('def predict_h4_linear_reference(', 'def changed_predict_h4_linear_reference(', 1)
         return raw
     monkeypatch.setattr(Path, 'read_text', changed)
-    with pytest.raises(ValueError, match='H4_LINEAR_SOURCE_CONTRIBUTION_'):
+    error = RuntimeError if owner == 'pure' else ValueError
+    pattern = 'H4_SUPPORT_SOURCE_' if owner == 'pure' else 'H4_LINEAR_SOURCE_CONTRIBUTION_'
+    with pytest.raises(error, match=pattern):
         x.h4_contribution_source_bridge()
 
 
@@ -5199,7 +5201,7 @@ def test_h4_horizon_legacy_source_bridge_preserves_original_numerics():
     pure = x._h4_linear_owner()
     source = (x.base.REPO / 'gx1/contracts/entry_direction_probability_reference_v1.py').read_text()
     import hashlib
-    projected = pure.h4_horizon_source_projection(source)
+    projected = pure.h4_horizon_source_projection(pure.h4_support_source_projection(source))
     assert hashlib.sha256(projected.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
 
 
@@ -5220,7 +5222,244 @@ def test_h4_horizon_legacy_source_bridge_rejects_metadata_or_numeric_tampering(m
     monkeypatch.setattr(Path, 'read_text', changed)
     bridge = x.h4_contribution_source_bridge if owner == 'pure_numeric' else x.h4_linear_source_bridge
     error = RuntimeError if owner == 'pure_numeric' else ValueError
-    with pytest.raises(error, match='H4_(LINEAR_(SOURCE|WARNING_PURE|BUDGET002)|HORIZON_SOURCE)_'):
+    pattern = ('H4_SUPPORT_SOURCE_' if owner == 'pure_numeric' else
+        'H4_(LINEAR_(SOURCE|WARNING_PURE|BUDGET002)|HORIZON_SOURCE)_')
+    with pytest.raises(error, match=pattern):
         bridge()
 
 # END GX1 H4 HORIZON REGULARIZATION WORKER TESTS 20261205
+
+
+# BEGIN GX1 FROZEN H4 SUPPORT SIGNAL WORKER TESTS 20261205
+
+def _support_signal_builder_fixture(monkeypatch, tmp_path):
+    dependency_spec, original, witnesses = _dependency_builder_fixture(monkeypatch, tmp_path)
+    original['limits'] = {'view_rows': 70579, 'view_batches': 736}
+    original.update(training_authorized=False, TEST_read_allowed=False,
+        model_or_threshold_selection_authorized=False,
+        Entry_Exit_broker_orders_spending_promotion_authority=False, M1_used=False, GC_used=False)
+    policy = json.loads(x.base.POLICY.read_text()); work = policy['current_work'][x.WORK_KEY]
+    design = ref(tmp_path / 'SUPPORT_SIGNAL_DESIGN.json')
+    monkeypatch.setattr(x, 'H4_SUPPORT_SIGNAL_DESIGN', design)
+    work['next_H4_support_signal'] = {'design': design}
+    work['next_H4_dependency'].update(plan=ref('/dependency_plan.json'), result=ref('/dependency_result.json'),
+        stage='dependency_stage')
+    gate = {k: ref('/dependency_' + k + '.json') for k in ('plan', 'claim', 'result', 'terminal')}
+    gate.update({label + '_backup': {k: ref('/dependency_' + label + '_' + k + '.json')
+        for k in ('receipt', 'manifest')} for label in ('SOURCE', 'FINAL')})
+    policy['dependency_stage'] = gate
+    review_ref = ref('/previous_negative_review.json')
+    work['next_H4_horizon_regularization'] = {'final_review': review_ref}
+    work['long_term_edge_goal'] = {'training_authorized': False, 'TEST_authorized': False}
+    policy_path = x.base.POLICY
+    def persist():
+        policy_path.write_text(json.dumps(policy))
+    persist()
+    spec = {'dependency_plan': gate['plan'], 'dependency_result': gate['result'],
+        'training_authorized': False, 'TEST_authorized': False, 'feature_selection': False,
+        'threshold_or_model_selection': False, 'original_dependency_design': dict(x.H4_DEPENDENCY_DESIGN),
+        'input_binding': original['inputs']['input_binding'], 'task_contract': original['inputs']['task_contract'],
+        'normalization': original['inputs']['normalization'], 'prior': original['inputs']['h4_fit_class_prior'],
+        'lineage_contract_sha256': original['metadata']['lineage_contract_sha256'],
+        'payload_keys': copy.deepcopy(original['payload_keys']),
+        'physical_decode_budget': copy.deepcopy(original['physical_decode_budget']),
+        'execution': copy.deepcopy(original['execution']), 'view_rows': 70579, 'view_batches': 736,
+        'previous_goal_review': review_ref, 'data_semantics_audit': ref('/same_data_semantics_audit.json')}
+    review = {'goal_scope_complete': True, 'working_correction_found': False,
+        'TEST_accessed': False, 'candidate_count': 1}
+    previous_read = x.base.read
+    def read(binding):
+        if binding == design: return spec
+        if binding == review_ref: return review
+        return previous_read(binding)
+    monkeypatch.setattr(x.base, 'read', read)
+    return spec, original, witnesses, policy, review, persist
+
+
+def test_h4_support_signal_builder_preserves_exact_parents_payload_budget_and_closed_authority(monkeypatch, tmp_path):
+    spec, original, witnesses, policy, _, _ = _support_signal_builder_fixture(monkeypatch, tmp_path)
+    before = copy.deepcopy(policy); name = 'H4_FROZEN_SUPPORT_SIGNAL_20261205_999'
+    plan = x.build_h4_support_signal_plan(name=name, source_owners={})
+    assert plan['kind'] == plan['profile'] == x.H4_SUPPORT_SIGNAL_KIND
+    assert plan['name'] == name and plan['stage'] == name.lower() and plan['output_root'] == str(tmp_path / name)
+    assert plan['payload_keys'] == list(x.H4_CONTRIBUTION_PAYLOADS) and len(plan['payload_keys']) == 7
+    assert plan['physical_decode_budget'] == {'archive_opens': 8, 'array_decodes': 78}
+    assert plan['limits'] == original['limits'] == {'view_rows': 70579, 'view_batches': 736}
+    assert plan['execution'] == original['execution']
+    assert plan['inputs']['support_signal_design'] == x.H4_SUPPORT_SIGNAL_DESIGN
+    assert plan['inputs']['dependency_design'] == x.H4_DEPENDENCY_DESIGN
+    assert plan['inputs']['dependency_plan'] == spec['dependency_plan']
+    assert plan['inputs']['dependency_result'] == spec['dependency_result']
+    assert plan['inputs']['previous_goal_review'] == spec['previous_goal_review']
+    assert plan['inputs']['data_semantics_audit'] == spec['data_semantics_audit']
+    assert set(plan['parents']) == {'contribution', 'dependency'}
+    for parent in plan['parents'].values(): assert set(parent) == set(x.ancestry.PARENT_KEYS)
+    assert len(witnesses) == 2 and policy == before
+    assert all(plan[k] is False for k in ('training_authorized', 'TEST_read_allowed',
+        'model_or_threshold_selection_authorized', 'Entry_Exit_broker_orders_spending_promotion_authority', 'M1_used', 'GC_used'))
+
+
+@pytest.mark.parametrize('fault', ['node_design', 'dependency_plan', 'dependency_result', 'training_authorized',
+    'TEST_authorized', 'feature_selection', 'threshold_or_model_selection', 'goal_training', 'goal_TEST'])
+def test_h4_support_signal_builder_rejects_unadopted_design_parent_or_authority(monkeypatch, tmp_path, fault):
+    spec, _, _, policy, _, persist = _support_signal_builder_fixture(monkeypatch, tmp_path)
+    work = policy['current_work'][x.WORK_KEY]
+    if fault == 'node_design': work['next_H4_support_signal']['design'] = ref('/wrong_design.json')
+    elif fault.startswith('goal_'):
+        work['long_term_edge_goal']['training_authorized' if fault == 'goal_training' else 'TEST_authorized'] = True
+    elif fault in ('dependency_plan', 'dependency_result'): spec[fault] = ref('/wrong_parent.json')
+    else: spec[fault] = True
+    persist()
+    with pytest.raises(ValueError, match='H4_SUPPORT_SIGNAL_ADOPTED_DESIGN'):
+        x.build_h4_support_signal_plan(name='H4_FROZEN_SUPPORT_SIGNAL_20261205_999', source_owners={})
+
+
+@pytest.mark.parametrize('fault', ['original_dependency_design', 'input_binding', 'task_contract', 'normalization',
+    'prior', 'lineage_contract_sha256', 'payload_keys', 'archive_opens', 'array_decodes', 'execution', 'view_rows', 'view_batches'])
+def test_h4_support_signal_builder_rejects_changed_bound_inputs_prior_or_budget(monkeypatch, tmp_path, fault):
+    spec, _, _, _, _, _ = _support_signal_builder_fixture(monkeypatch, tmp_path)
+    if fault in ('archive_opens', 'array_decodes'): spec['physical_decode_budget'][fault] += 1
+    elif fault == 'execution': spec[fault]['internal_seconds'] += 1
+    elif fault in ('view_rows', 'view_batches'): spec[fault] += 1
+    elif fault == 'payload_keys': spec[fault] = spec[fault][:-1]
+    elif fault == 'lineage_contract_sha256': spec[fault] = 'e' * 64
+    else: spec[fault] = ref('/changed_input.json')
+    with pytest.raises(ValueError, match='H4_SUPPORT_SIGNAL_SAME_FROZEN_DATA_BUDGET'):
+        x.build_h4_support_signal_plan(name='H4_FROZEN_SUPPORT_SIGNAL_20261205_999', source_owners={})
+
+
+@pytest.mark.parametrize('fault', ['binding', 'goal_scope_complete', 'working_correction_found',
+    'TEST_accessed', 'candidate_count', 'bool_candidate_count'])
+def test_h4_support_signal_builder_requires_exact_previous_negative_review(monkeypatch, tmp_path, fault):
+    spec, _, _, _, review, _ = _support_signal_builder_fixture(monkeypatch, tmp_path)
+    if fault == 'binding': spec['previous_goal_review'] = ref('/unadopted_review.json')
+    elif fault == 'candidate_count': review['candidate_count'] = 2
+    elif fault == 'bool_candidate_count': review['candidate_count'] = True
+    elif fault == 'goal_scope_complete': review[fault] = False
+    else: review[fault] = True
+    with pytest.raises(ValueError, match='H4_SUPPORT_SIGNAL_PREVIOUS_NEGATIVE_REVIEW'):
+        x.build_h4_support_signal_plan(name='H4_FROZEN_SUPPORT_SIGNAL_20261205_999', source_owners={})
+
+
+def _support_signal_inspect_fixture(monkeypatch, tmp_path):
+    path, binding, plan, calls = _dependency_inspect_fixture(monkeypatch, tmp_path)
+    name = 'H4_FROZEN_SUPPORT_SIGNAL_20261205_999'
+    path = tmp_path / (name + '_PLAN.json'); binding['path'] = str(path)
+    plan.update(name=name, kind=x.H4_SUPPORT_SIGNAL_KIND, profile=x.H4_SUPPORT_SIGNAL_KIND,
+        output_root=str(tmp_path / name))
+    def wrong_builder(**_): raise AssertionError('support signal inspection selected a historical builder')
+    monkeypatch.setattr(x, 'build_h4_dependency_plan', wrong_builder)
+    monkeypatch.setattr(x, 'build_h4_support_signal_plan', lambda **_: copy.deepcopy(plan))
+    return path, binding, plan, calls
+
+
+def test_h4_support_signal_inspect_uses_own_canonical_builder_without_output(monkeypatch, tmp_path):
+    path, binding, plan, calls = _support_signal_inspect_fixture(monkeypatch, tmp_path)
+    assert x.inspect_h4_contribution(path, binding['sha256'], admitted=False)[0] is plan
+    assert calls == [(binding, False)] and not Path(plan['output_root']).exists()
+
+
+@pytest.mark.parametrize('fault', ['canonical', 'fresh_output', 'kind_profile', 'extra_payload', 'duplicate_payload'])
+def test_h4_support_signal_inspect_rejects_changed_metadata_or_reused_output(monkeypatch, tmp_path, fault):
+    path, binding, plan, _ = _support_signal_inspect_fixture(monkeypatch, tmp_path)
+    if fault == 'canonical': monkeypatch.setattr(x, 'build_h4_support_signal_plan', lambda **_: {**plan, 'changed': True})
+    elif fault == 'fresh_output': Path(plan['output_root']).mkdir()
+    elif fault == 'kind_profile': plan['profile'] = x.H4_DEPENDENCY_KIND
+    elif fault == 'extra_payload': plan['inputs']['unbound'] = ref('/unbound.npz')
+    else: plan['inputs']['h4_fit_arrays'] = dict(plan['inputs']['feature_archive'])
+    with pytest.raises(ValueError, match='H4_CONTRIBUTION_(CANONICAL_METADATA|FRESH_SOURCE_PLAN|SEVEN_PAYLOADS)'):
+        x.inspect_h4_contribution(path, binding['sha256'], admitted=False)
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_h4_support_signal_gate_requires_own_source_qualification_scope(monkeypatch, admitted):
+    plan, binding, policy = _contribution_gate_fixture(monkeypatch, admitted)
+    plan['kind'] = x.H4_SUPPORT_SIGNAL_KIND
+    scopes = x.base.read(policy['probe']['source_qualification'])['source_owner_scopes']
+    scopes[x.H4_SUPPORT_SIGNAL_KIND] = scopes.pop(x.H4_CONTRIBUTION_KIND)
+    x._h4_contribution_gate(policy, plan, binding, admitted)
+    scopes[x.H4_DEPENDENCY_KIND] = scopes.pop(x.H4_SUPPORT_SIGNAL_KIND)
+    with pytest.raises(ValueError, match='H4_CONTRIBUTION_QUALIFIED_SCOPE'):
+        x._h4_contribution_gate(policy, plan, binding, admitted)
+
+
+def test_h4_support_signal_execute_passes_original_availability_and_reports_both_once(monkeypatch, tmp_path):
+    from gx1.models import native_m5_price_path_research_v1 as views
+    targets = {slot: {'issue_ns': np.arange(4, dtype=np.int64), 'source_rows': np.arange(4, dtype=np.int64),
+        'preference_class': np.array([0, 1, 2, -1], np.int64),
+        'preference_mask': np.array([True, True, True, False]),
+        'preference_available_ns': np.array([offset + 1, offset + 2, offset + 3, -1], np.int64)}
+        for slot, offset in (('fit', 100), ('score', 200))}
+    saved = {'issue_ns': np.arange(4, dtype=np.int64), 'source_rows': np.arange(4, dtype=np.int64),
+        'h4_preference_prediction_valid': np.ones((4, 1), bool),
+        'h4_preference_component_logits': np.zeros((4, 2), np.float32)}
+    plan = {'kind': x.H4_SUPPORT_SIGNAL_KIND,
+        'inputs': {k: ref('/' + k + ('.npz' if k.endswith(('arrays', 'predictions')) else '.json')) for k in
+            ('linear_state_metadata', 'linear_state_arrays', 'linear_result', 'linear_FIT_predictions', 'linear_CONTROL_predictions')},
+        'metadata': {'linear_contract': {}, 'lineage_contract_sha256': 'b' * 64},
+        'limits': {'linear_state_archive_loads': 1, 'frozen_prediction_packet_loads': 2,
+            'frozen_prediction_arrays_decoded': 8}}
+    monkeypatch.setattr(x.base, 'read', lambda b: {'state_header': {}, 'array_headers': {}} if
+        b['path'] == '/linear_state_metadata.json' else {p + '_prediction': {'array_headers': {}} for p in ('FIT', 'CONTROL')})
+    monkeypatch.setattr(x, 'decode_npz', lambda b, h: {} if b['path'] == '/linear_state_arrays.npz' else saved)
+    reports, publications, providers = [], [], []; provider = object()
+    def reporter(matrix, state, **kwargs):
+        target = targets[('fit', 'score')[len(reports)]]
+        assert kwargs['preference_available_ns_i64'] is target['preference_available_ns']
+        assert kwargs['preference_mask_bool'] is target['preference_mask']
+        reports.append(kwargs['preference_available_ns_i64'].copy())
+        return {'synthetic_support_signal': True}
+    def forbidden(*args, **kwargs): raise AssertionError('support signal run called a historical report or fit')
+    pure = SimpleNamespace(require_h4_linear_state=lambda *a, **k: None,
+        frozen_h4_linear_support_signal_report=reporter,
+        frozen_h4_linear_dependency_report=forbidden, frozen_h4_linear_contribution_report=forbidden,
+        fit_h4_linear_reference=forbidden)
+    monkeypatch.setattr(x, '_h4_linear_owner', lambda: pure)
+    monkeypatch.setattr(views, 'flat_column_lineage', lambda: {'contract_sha256': 'b' * 64})
+    def context(plan, slot, counts, shared_provider=None):
+        providers.append(shared_provider); return {'provider': provider, 'rows': 4}, targets[slot], None
+    monkeypatch.setattr(x, '_h4_linear_context', context)
+    monkeypatch.setattr(x, '_h4_linear_matrix', lambda *a, **k: np.zeros((4, 2), np.float64))
+    def publish(root, name, report): publications.append(name); return ref(root / name)
+    monkeypatch.setattr(x.base, 'publish_json', publish)
+    result = x._h4_contribution_execute(plan, tmp_path)
+    assert publications == ['FIT_SUPPORT_SIGNAL.json', 'CONTROL_SUPPORT_SIGNAL.json']
+    assert len(reports) == 2 and providers == [None, provider] and result['counts'] == plan['limits']
+    assert all(v == 0 for v in result['zero_work'].values()) and list(tmp_path.iterdir()) == []
+
+
+def test_h4_support_signal_dispatch_selects_existing_no_claim_preflight_route(monkeypatch, tmp_path, capsys):
+    import sys
+    path = tmp_path / 'support_PLAN.json'; calls = []
+    monkeypatch.setattr(sys, 'argv', ['worker', '--plan-json', str(path), '--plan-sha256', 'a' * 64, '--preflight'])
+    monkeypatch.setattr(x.base, 'read', lambda _: {'kind': x.H4_SUPPORT_SIGNAL_KIND, 'profile': x.H4_SUPPORT_SIGNAL_KIND})
+    def run(path, sha, *, preflight):
+        calls.append((path, sha, preflight)); return {'status': 'PREFLIGHT_PASS_NO_CLAIM'}
+    monkeypatch.setattr(x, 'run_h4_contribution', run)
+    assert x._dispatch_h4_contribution_main() is True
+    assert calls == [(path, 'a' * 64, True)]
+    assert json.loads(capsys.readouterr().out)['status'] == 'PREFLIGHT_PASS_NO_CLAIM'
+    assert list(tmp_path.iterdir()) == []
+
+# END GX1 FROZEN H4 SUPPORT SIGNAL WORKER TESTS 20261205
+
+
+def test_h4_support_signal_new_current_refs_are_bound_after_historical_parent_witness(monkeypatch, tmp_path):
+    spec, _, _, _, _, _ = _support_signal_builder_fixture(monkeypatch, tmp_path)
+    fresh_keys = {'support_signal_design', 'previous_goal_review', 'data_semantics_audit'}
+    witnessed, reads = [], []
+    original_read = x.base.read
+    def read(binding):
+        reads.append(dict(binding)); return original_read(binding)
+    monkeypatch.setattr(x.base, 'read', read)
+    def historical_witness(inputs, parents, documents, policy):
+        assert fresh_keys.isdisjoint(inputs) and fresh_keys.isdisjoint(documents)
+        assert 'contribution' in parents
+        witnessed.append(set(parents))
+    monkeypatch.setattr(x, 'parent_metadata_witness', historical_witness)
+    plan = x.build_h4_support_signal_plan(name='H4_FROZEN_SUPPORT_SIGNAL_20261205_999', source_owners={})
+    assert witnessed == [{'contribution'}, {'contribution', 'dependency'}]
+    assert plan['inputs']['support_signal_design'] == x.H4_SUPPORT_SIGNAL_DESIGN
+    assert plan['inputs']['previous_goal_review'] == spec['previous_goal_review']
+    assert plan['inputs']['data_semantics_audit'] == spec['data_semantics_audit']
+    assert spec['previous_goal_review'] in reads and spec['data_semantics_audit'] in reads
