@@ -4816,7 +4816,7 @@ def _h4_linear_budget_pure_projection(source):
 
 
 def _h4_linear_execution(spec,role,design_ref):
-    if design_ref != H4_LINEAR_DESIGN_002:
+    if design_ref not in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN):
         return dict(EXECUTION)
     import math
     need(role in ('initial','warm','cold','scientific') and spec['fresh_INITIAL_and_mechanics_required'] is True,
@@ -5033,7 +5033,7 @@ def h4_linear_metadata_only():
 def _h4_linear_design(binding):
     from gx1.models import native_m5_price_path_research_v1 as views
     import importlib.metadata
-    need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002),'H4_LINEAR_DESIGN_REFERENCE')
+    need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN),'H4_LINEAR_DESIGN_REFERENCE')
     value = base.read(binding)
     need(value['schema_version'] == 'gx1_H4_linear_control_design_v1' and value['profile'] == 'h4_linear_cpu'
          and value['status'] == 'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION'
@@ -5050,10 +5050,12 @@ def _h4_linear_design(binding):
          and all(value[k] is False for k in ('execution_authorized','training_authorized','TEST_authorized',
              'M1_authorized','GC_or_external_macro_authorized','Entry_Exit_broker_orders_spending_promotion_authorized')),
          'H4_LINEAR_ADOPTED_DESIGN')
-    if binding == H4_LINEAR_DESIGN_002:
-        need(json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']['design'] == binding,
+    if binding in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN):
+        node = 'next_H4_horizon_regularization' if binding == H4_HORIZON_LINEAR_DESIGN else 'next_H4_linear_control'
+        need(json.loads(base.POLICY.read_text())['current_work'][WORK_KEY][node]['design'] == binding,
              'H4_LINEAR_BUDGET002_ADOPTED')
         _h4_linear_execution(value,'scientific',binding)
+    if binding == H4_HORIZON_LINEAR_DESIGN:_h4_horizon_design_checks(value,binding)
     return value
 
 
@@ -5131,7 +5133,7 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
          and all(base.sha(base.REPO/k) == v for k,v in source_owners.items()),'H4_LINEAR_SOURCE_OWNERS')
     with h4_linear_metadata_only():
         spec,args,inputs,metadata,manifest = _h4_linear_inputs(design)
-        new_budget = design == H4_LINEAR_DESIGN_002
+        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN)
         need(not new_budget or role in ('initial','warm','cold','scientific') and diagnostic_design is None,
              'H4_LINEAR_BUDGET002_EXACT_ROLES')
         need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')
@@ -5633,6 +5635,7 @@ def _h4_contribution_worker_projection(source):
     need(source.count(begin) == source.count(end) == 1, 'H4_LINEAR_SOURCE_CONTRIBUTION_BOUNDARY')
     a = source.index(begin); b = source.index(end, a) + len(end)
     restored = source[:a] + source[b:]
+    restored = _h4_horizon_worker_projection(restored)
     replacements = (
         ('    current = path.read_text();restored = _h4_contribution_worker_projection(current)\n',
          '    current = path.read_text();restored = current\n'),
@@ -5651,6 +5654,7 @@ def _h4_contribution_pure_projection(source):
     import subprocess
     name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
     old = subprocess.check_output(['git', 'show', '5b19518dc:' + name], cwd=base.REPO).decode()
+    source = _h4_linear_owner().h4_horizon_source_projection(source)
     need(source.startswith(old), 'H4_LINEAR_SOURCE_CONTRIBUTION_PURE_PREFIX')
     return old
 
@@ -5962,6 +5966,40 @@ def build_h4_dependency_plan(*, name, source_owners):
         plan.update(kind=H4_DEPENDENCY_KIND,profile=H4_DEPENDENCY_KIND,name=name,stage=name.lower(),
             output_root=str(Path(H4_DEPENDENCY_DESIGN['path']).parent/name))
         return plan
+
+H4_HORIZON_LINEAR_DESIGN = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_HORIZON_REGULARIZATION_DESIGN_20261205_001.json','sha256':'fb137eb831e08d9967e466549bb3433ca50f19f73e152da6dc797e2c5cba8347'}
+
+_H4_HORIZON_WORKER_METADATA_REPLACEMENTS = [('    if design_ref != H4_LINEAR_DESIGN_002:\n', '    if design_ref not in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN):\n'), ("    need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002),'H4_LINEAR_DESIGN_REFERENCE')\n", "    need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN),'H4_LINEAR_DESIGN_REFERENCE')\n"), ("    if binding == H4_LINEAR_DESIGN_002:\n        need(json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_linear_control']['design'] == binding,\n", "    if binding in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN):\n        node = 'next_H4_horizon_regularization' if binding == H4_HORIZON_LINEAR_DESIGN else 'next_H4_linear_control'\n        need(json.loads(base.POLICY.read_text())['current_work'][WORK_KEY][node]['design'] == binding,\n"), ('        new_budget = design == H4_LINEAR_DESIGN_002\n', '        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN)\n'), ("        _h4_linear_execution(value,'scientific',binding)\n    return value\n", "        _h4_linear_execution(value,'scientific',binding)\n    if binding == H4_HORIZON_LINEAR_DESIGN:_h4_horizon_design_checks(value,binding)\n    return value\n")]
+
+def _h4_horizon_worker_projection(source):
+    for before, after in reversed(_H4_HORIZON_WORKER_METADATA_REPLACEMENTS):
+        need(source.count(after) == 1, 'H4_LINEAR_SOURCE_HORIZON_METADATA_CALLSITE')
+        source = source.replace(after,before,1)
+    return source
+
+
+def _h4_horizon_design_checks(value,binding):
+    policy = json.loads(base.POLICY.read_text());work = policy['current_work'][WORK_KEY]
+    goal = work['active_goal_1_4'];node = work['next_H4_horizon_regularization'];dep = work['next_H4_dependency']
+    need(goal['training_authorization'] == 'ONE_QUALIFIED_CANDIDATE_AFTER_DIAGNOSIS'
+         and goal['steps']['1'] == 'COMPLETE_FROZEN_PAIR_CLASS_MONTH_DIAGNOSIS'
+         and goal['steps']['2'] == 'COMPLETE_NO_MEASURED_DATA_DEFECT_NO_DATA_CHANGE'
+         and dep['goal_complete'] is True and node['candidate_count'] == 1
+         and node['qualification_fit_calls_budget'] == node['main_fit_calls_budget'] == 2
+         and value['diagnosis_result'] == dep['result'] and value['candidate_scope']['max_candidate_models'] == 1,
+         'H4_HORIZON_DIAGNOSED_ONE_CANDIDATE')
+    result = base.read(dep['result']);gate = policy[dep['stage']]
+    need(gate['status'] == 'CLOSED_CONSUMED_COMPLETE' and gate['SOURCE_backup_verified'] and gate['FINAL_backup_verified']
+         and result['complete'] is True and all(v == 0 for v in result['zero_work'].values())
+         and all(result[k] for k in ('source_unchanged','policy_unchanged','all_input_bookends')),
+         'H4_HORIZON_CLOSED_ZERO_FIT_DIAGNOSIS')
+    origin = value['regularization_origin'];ratio = _h4_linear_owner().h4_horizon_regularization_ratio()
+    task = base.read(value['task_contract']);input_binding = base.read(value['input_binding'])
+    need(origin['geometric_overlap_factor'] == ratio and origin['horizon_ns'] == task['horizon_ns']
+         and origin['tick_ns'] == input_binding['source_bar_seconds'] * 1_000_000_000
+         and origin['C_new'] == value['solver_config']['C'] == origin['C_old'] / ratio
+         and origin['effective_independent_sample_size_claimed'] is origin['CONTROL_tuning'] is False,
+         'H4_HORIZON_EXACT_DECLARED_SCALING')
 # END GX1 FROZEN H4 CONTRIBUTION 20261205
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

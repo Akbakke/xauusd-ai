@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_DEPENDENCY_SOURCE_QUALIFIED",
+  "status": "H4_HORIZON_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Publish exactdependency plan, cappedpreflight and physicalSOURCE before one frozen null-fit run.",
+  "next_action": "Fresh boundedINITIAL/WARM/COLD andphysicalSOURCE/FINAL, then exactlyone separatelyadmittedscientificcandidate.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Publish exactdependency plan, cappedpreflight and physicalSOURCE before one frozen null-fit run.",
+    "current_activity": "Fresh boundedINITIAL/WARM/COLD andphysicalSOURCE/FINAL, then exactlyone separatelyadmittedscientificcandidate.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,11 +7407,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "H4_CONTRIBUTION",
+    "latest_terminal_role": "H4_DEPENDENCY",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/TERMINAL.json",
-      "sha256": "f3b7d2a28fc453ea62f879ca399dcdf6b92b7d17713947dba312d73fcd54d62d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/TERMINAL.json",
+      "sha256": "bb00b962af774b6a83521826eef1cd03c3445a9852859548df409c2652854dae"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": null,
@@ -33959,7 +33959,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_DEPENDENCY_SOURCE_QUALIFIED",
+      "status": "H4_HORIZON_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-04T21:34:37.933984+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33972,7 +33972,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Publish exactdependency plan, cappedpreflight and physicalSOURCE before one frozen null-fit run.",
+      "next_action": "Fresh boundedINITIAL/WARM/COLD andphysicalSOURCE/FINAL, then exactlyone separatelyadmittedscientificcandidate.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42727,14 +42727,14 @@
         "physical_FINAL_verified": true
       },
       "next_H4_dependency": {
-        "status": "SOURCE_QUALIFIED_NOT_ADMITTED",
+        "status": "DEPENDENCY_DIAGNOSIS_COMPLETE",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_DESIGN_20261205_001.json",
           "sha256": "4df3b62800c89833592e1a84b71b3f590c36614624279c8315d44388c211e6f8"
         },
         "execution_authorized": false,
         "training_authorized": false,
-        "goal_complete": false,
+        "goal_complete": true,
         "operator_authorization": "2026-12-05 goal1-4 with multipleagents; one qualifiedcandidate authorized afterdiagnosis; TEST sealed",
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_SOURCE_QUALIFICATION_20261205_001.json",
@@ -42748,7 +42748,36 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DATA_TEMPORAL_SEMANTICS_AUDIT_20261205_001.json",
           "sha256": "5a85e3315e7e079f49adcfe925e68a17646205f8337002c7d073951f76db93a1"
         },
-        "worker_implemented": true
+        "worker_implemented": true,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001_PLAN.json",
+          "sha256": "ece5d0fc9647c323323c5db83fd54a38407393109fc7422e6ba6ee95650ef12b"
+        },
+        "stage": "h4_frozen_dependency_20261205_001",
+        "new_run_plan_or_claim_created": true,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/CLAIM.json",
+          "sha256": "2e2770b29486b01b3ff4090cf846c6a03403d5022704f98520a9baa90df19bfc"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/TERMINAL.json",
+          "sha256": "bb00b962af774b6a83521826eef1cd03c3445a9852859548df409c2652854dae"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/RESULT.json",
+          "sha256": "f46e7559246570b55f18c9df5f924aebd25455dc1ac4a198149e2ab52ee5fa80"
+        },
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_SCIENTIFIC_DIAGNOSIS_20261205_001.json",
+          "sha256": "cdfac052571107ce179b2db2fff8c15ca04d41ba0f36a9b128d8ceb72bae40aa"
+        },
+        "independent_check": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_INDEPENDENT_CHECK_20261205_001.json",
+          "sha256": "f397fd26449136c522a6c159c866d116b5b55bf381ddddcedee57fccfad96a24"
+        },
+        "physical_SOURCE_verified": true,
+        "physical_FINAL_verified": true,
+        "all_launch_source_owners_verified_before_candidate_source_edits": true
       },
       "active_goal_1_4": {
         "status": "ACTIVE_DIAGNOSIS",
@@ -42756,11 +42785,35 @@
         "TEST_authorized": false,
         "candidate_search_authorized": false,
         "steps": {
-          "1": "ACTIVE_FROZEN_PAIR_DEPENDENCY",
-          "2": "SOURCE_JSON_AUDIT_ACTIVE_NO_MEASURED_DEFECT",
-          "3": "FIXED_HORIZON_SCALED_L2_PROPOSAL_NOT_ADMITTED",
-          "4": "PENDING_ONE_PREDECLARED_CANDIDATE_EVALUATION"
+          "1": "COMPLETE_FROZEN_PAIR_CLASS_MONTH_DIAGNOSIS",
+          "2": "COMPLETE_NO_MEASURED_DATA_DEFECT_NO_DATA_CHANGE",
+          "3": "CANONICAL_SOURCE_PREPARATION_ONE_FIXED_CANDIDATE",
+          "4": "PENDING_PREDECLARED_CANDIDATE_EVALUATION"
         }
+      },
+      "next_H4_horizon_regularization": {
+        "status": "SOURCE_QUALIFIED_NOT_ADMITTED",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_HORIZON_REGULARIZATION_DESIGN_20261205_001.json",
+          "sha256": "fb137eb831e08d9967e466549bb3433ca50f19f73e152da6dc797e2c5cba8347"
+        },
+        "jobs": {},
+        "execution_authorized": false,
+        "training_authorized": false,
+        "candidate_count": 1,
+        "qualification_fit_calls_budget": 2,
+        "main_fit_calls_budget": 2,
+        "CONTROL_selection_authorized": false,
+        "TEST_authorized": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_HORIZON_SOURCE_QUALIFICATION_20261205_001.json",
+          "sha256": "76ca847a37b9fd2d27bc1260ec0c13afee2b0cff6edecd621f99313abb2995ce"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_HORIZON_SOURCE_METADATA_20261205_001.json",
+          "sha256": "6ae9b5079da4f4ee224da3af689a27145913e0377e177a6dda06f48accb4c3c7"
+        },
+        "current_source_qualified_for_new_launch": true
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -138680,6 +138733,61 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_FINAL_MANIFEST.json",
         "sha256": "1bdd3f301786c32423befa29520d19ef8ab86b88f7b1d7ba34619ea9c03f7d49"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "h4_frozen_dependency_20261205_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001_PLAN.json",
+      "sha256": "ece5d0fc9647c323323c5db83fd54a38407393109fc7422e6ba6ee95650ef12b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_SOURCE_QUALIFICATION_20261205_001.json",
+      "sha256": "6e1b31f0b10684743552da25e44c399d0ec3400a41e641d8d326dbd78092d857"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "max_invocations": 1,
+    "remaining_invocations": 0,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001_SOURCE_RECEIPT.json",
+        "sha256": "47b2d7c825cdf69133e55dcae7e8debe640451ccf4e7ce2a458f7ef8780fb984"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001_SOURCE_MANIFEST.json",
+        "sha256": "9c1d80da0eb0f8df79ed4fe990eccc880d5f72e9c8314a5f4cbb0379a08f0642"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/CLAIM.json",
+      "sha256": "2e2770b29486b01b3ff4090cf846c6a03403d5022704f98520a9baa90df19bfc"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/TERMINAL.json",
+      "sha256": "bb00b962af774b6a83521826eef1cd03c3445a9852859548df409c2652854dae"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001/RESULT.json",
+      "sha256": "f46e7559246570b55f18c9df5f924aebd25455dc1ac4a198149e2ab52ee5fa80"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001_FINAL_RECEIPT.json",
+        "sha256": "5f3040ba18fba1de9f0f97eebdd997f7d061d471bea4d87ffa6f9032f4f624e5"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_DEPENDENCY_20261205_001_FINAL_MANIFEST.json",
+        "sha256": "e43ffdd4876f07f9b93fb3e4bc648f96c1b83b8674f2b1c8a5f84f15ca319cc3"
       }
     },
     "FINAL_backup_verified": true

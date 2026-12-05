@@ -56,7 +56,8 @@ def _require_classifier(model, *, width, config=None):
     _require(type(model) is _classifier_type(), "CLASSIFIER_TYPE")
     params = model.get_params(deep=False)
     if config is not None:
-        canonical = (h4_linear_solver_config(H4_LINEAR_DESIGN), h4_linear_solver_config(H4_LINEAR_DESIGN_002))
+        canonical = (h4_linear_solver_config(H4_LINEAR_DESIGN), h4_linear_solver_config(H4_LINEAR_DESIGN_002),
+            h4_linear_solver_config(H4_HORIZON_REGULARIZATION_DESIGN))
         _require(type(config) is dict and any(config == candidate
             and all(type(config[k]) is type(candidate[k]) for k in candidate) for candidate in canonical),
             "CLASSIFIER_EXPLICIT_CONFIG")
@@ -293,10 +294,12 @@ def _h4_linear_sha(value):
 
 def h4_linear_solver_config(design_ref):
     """One fixed solver budget per exact adopted design; never tune on CONTROL."""
-    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002), 'H4_LINEAR_SOLVER_DESIGN')
+    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN), 'H4_LINEAR_SOLVER_DESIGN')
     config = fixed_direction_probability_config()
-    if design_ref == H4_LINEAR_DESIGN_002:
+    if design_ref in (H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN):
         config['max_iter'] = 2000
+    if design_ref == H4_HORIZON_REGULARIZATION_DESIGN:
+        config['C'] /= h4_horizon_regularization_ratio()
     return config
 
 
@@ -305,7 +308,7 @@ def h4_linear_contract(*, feature_width, view_contract_sha256, normalization_con
     """Bind a caller-authenticated own input/task identity; no I/O or model work."""
     bindings = dict(zip(_H4_LINEAR_BINDINGS, (view_contract_sha256, normalization_contract_sha256,
         input_binding_contract_sha256, task_contract_sha256, fit_prior_contract_sha256)))
-    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002)
+    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN)
         and all(type(v) is str and len(v) == 64 and all(c in '0123456789abcdef' for c in v)
             for v in bindings.values()), 'H4_LINEAR_CONTRACT_BINDINGS')
     value = {'schema_version': H4_LINEAR_SCHEMA + '_contract', 'model_function': 'linear_h4_factored_preference',
@@ -1060,3 +1063,44 @@ def _h4_dependency_pair_sum_identity(summary, logits, reconstruction_bound):
         'full_covariance_matrix_sum': total, 'residual': residual,
         'roundoff_bound': bound, 'reconstruction_propagation_bound': propagation,
         'matrix_sum_operations_bound': operations, 'within_roundoff_bound': True}
+
+
+# BEGIN GX1 H4 HORIZON REGULARIZATION METADATA 20261205
+H4_HORIZON_REGULARIZATION_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_HORIZON_REGULARIZATION_DESIGN_20261205_001.json',
+    'sha256': 'fb137eb831e08d9967e466549bb3433ca50f19f73e152da6dc797e2c5cba8347'}
+
+
+def h4_horizon_regularization_ratio():
+    """Declared H4/M5 geometric ratio; never an effective-sample-size estimate."""
+    from gx1.contracts import market_state_native_m5_targets_v1 as native
+    spec = native.contract(); tick_ns = native.TICK_NS
+    durations = spec.get('tf_duration_ns')
+    _require(type(durations) is dict and type(tick_ns) is int and tick_ns > 0
+        and type(durations.get('M5')) is int and durations['M5'] == tick_ns
+        and type(durations.get('H4')) is int and durations['H4'] >= tick_ns
+        and durations['H4'] % tick_ns == 0, 'H4_HORIZON_CLOCK_CONTRACT')
+    return durations['H4'] // tick_ns
+
+
+_H4_HORIZON_SOURCE_REPLACEMENTS = (('        canonical = (h4_linear_solver_config(H4_LINEAR_DESIGN), h4_linear_solver_config(H4_LINEAR_DESIGN_002))\n', '        canonical = (h4_linear_solver_config(H4_LINEAR_DESIGN), h4_linear_solver_config(H4_LINEAR_DESIGN_002),\n            h4_linear_solver_config(H4_HORIZON_REGULARIZATION_DESIGN))\n'), ("    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002), 'H4_LINEAR_SOLVER_DESIGN')\n", "    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN), 'H4_LINEAR_SOLVER_DESIGN')\n"), ("    if design_ref == H4_LINEAR_DESIGN_002:\n        config['max_iter'] = 2000\n    return config\n", "    if design_ref in (H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN):\n        config['max_iter'] = 2000\n    if design_ref == H4_HORIZON_REGULARIZATION_DESIGN:\n        config['C'] /= h4_horizon_regularization_ratio()\n    return config\n"), ('    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002)\n', '    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN)\n'))
+
+
+def h4_horizon_source_projection(source):
+    """Reverse only the exact horizon metadata extension to its retained source."""
+    import hashlib
+    prior_sha = '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
+    _require(type(source) is str, 'H4_HORIZON_SOURCE_TYPE')
+    if hashlib.sha256(source.encode()).hexdigest() == prior_sha:
+        return source
+    begin = '\n\n# BEGIN GX1 H4 HORIZON REGULARIZATION METADATA 20261205\n'
+    end = '# END GX1 H4 HORIZON REGULARIZATION METADATA 20261205\n'
+    _require(source.count(begin) == source.count(end) == 1, 'H4_HORIZON_SOURCE_BOUNDARY')
+    left = source.index(begin); right = source.index(end, left) + len(end)
+    restored = source[:left] + source[right:]
+    for old, new in reversed(_H4_HORIZON_SOURCE_REPLACEMENTS):
+        _require(restored.count(new) == 1, 'H4_HORIZON_SOURCE_CALLSITE')
+        restored = restored.replace(new, old, 1)
+    _require(hashlib.sha256(restored.encode()).hexdigest() == prior_sha, 'H4_HORIZON_SOURCE_PRIOR_SHA')
+    return restored
+# END GX1 H4 HORIZON REGULARIZATION METADATA 20261205

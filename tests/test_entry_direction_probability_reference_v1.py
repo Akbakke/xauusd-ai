@@ -1057,3 +1057,140 @@ def test_h4_dependency_fixed49_dense_group_matrix_keeps_every_pair_and_true_scop
     assert np.all(np.abs(joined['population_covariance'] - exact) <= joined['covariance_roundoff_bound'])
     assert cohort['known_component_rows'] == int(known.sum())
     assert cohort['known_class_mixture']['identities_within_roundoff_bound']
+
+
+# BEGIN GX1 H4 HORIZON REGULARIZATION METADATA TESTS 20261205
+
+def test_h4_horizon_config_changes_only_fixed_C_from_budget002_and_returns_copies():
+    from gx1.contracts import market_state_native_m5_targets_v1 as native
+    old = reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002)
+    new = reference.h4_linear_solver_config(reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    assert reference.h4_horizon_regularization_ratio() == native.contract()['tf_duration_ns']['H4'] // native.TICK_NS == 48
+    assert new['C'] == old['C'] * native.TICK_NS / native.contract()['tf_duration_ns']['H4']
+    assert {k for k in old if old[k] != new[k]} == {'C'}
+    assert new['max_iter'] == 2000
+    new['C'] = 2.
+    assert reference.h4_linear_solver_config(reference.H4_HORIZON_REGULARIZATION_DESIGN)['C'] == 1. / 48
+    assert reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN)['C'] == 1.
+    assert reference.h4_linear_solver_config(reference.H4_LINEAR_DESIGN_002) == old
+    assert reference.fixed_direction_probability_config()['max_iter'] == 500
+
+
+@pytest.mark.parametrize('fault', ['zero_tick', 'bool_tick', 'M5_mismatch', 'nondivisible_H4', 'missing_H4'])
+def test_h4_horizon_ratio_rejects_invalid_native_clock_contract(monkeypatch, fault):
+    from gx1.contracts import market_state_native_m5_targets_v1 as native
+    spec = deepcopy(native.contract())
+    if fault == 'zero_tick': monkeypatch.setattr(native, 'TICK_NS', 0)
+    elif fault == 'bool_tick': monkeypatch.setattr(native, 'TICK_NS', True)
+    elif fault == 'M5_mismatch': spec['tf_duration_ns']['M5'] += 1
+    elif fault == 'nondivisible_H4': spec['tf_duration_ns']['H4'] += 1
+    else: spec['tf_duration_ns'].pop('H4')
+    monkeypatch.setattr(native, 'contract', lambda: spec)
+    with pytest.raises(RuntimeError, match='H4_HORIZON_CLOCK_CONTRACT'):
+        reference.h4_horizon_regularization_ratio()
+
+
+@pytest.mark.parametrize('field', ['path', 'sha256'])
+def test_h4_horizon_rejects_unadopted_design_reference(field):
+    changed = dict(reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    changed[field] = '/unadopted.json' if field == 'path' else 'f' * 64
+    with pytest.raises(RuntimeError, match='H4_LINEAR_SOLVER_DESIGN'):
+        reference.h4_linear_solver_config(changed)
+    with pytest.raises(RuntimeError, match='H4_LINEAR_CONTRACT_BINDINGS'):
+        _h4_contract(design_ref=changed)
+
+
+def test_h4_horizon_new_contract_requires_own_INITIAL_and_rejects_old_state():
+    old = _h4_contract(design_ref=reference.H4_LINEAR_DESIGN_002)
+    new = _h4_contract(design_ref=reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    assert {k for k in old if old[k] != new[k]} == {'contract_sha256', 'solver_config', 'design_ref'}
+    first = reference.h4_linear_zero_state(old); second = reference.h4_linear_zero_state(new)
+    for key in ('coef_f64', 'intercept_f64', 'n_iter_i64'):
+        np.testing.assert_array_equal(first[key], second[key])
+        assert first[key] is not second[key]
+    x, _, _ = _h4_case()
+    result = reference.predict_h4_linear_reference(x, second, contract=new)
+    np.testing.assert_array_equal(result['h4_preference_component_logits'], np.zeros((len(x), 2), np.float32))
+    with pytest.raises(RuntimeError, match='H4_LINEAR_STATE_IDENTITY'):
+        reference.require_h4_linear_state(first, contract=new)
+
+
+def test_h4_horizon_synthetic_F64_state_roundtrip_keeps_F32_predictions_without_solver(tmp_path, monkeypatch):
+    import json
+    x, y, mask = _h4_case(); spec = _h4_contract(design_ref=reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    state = reference.h4_linear_zero_state(spec)
+    state.update(phase='FIT', FIT_support=reference._h4_linear_support(y, mask),
+        coef_f64=np.array([[.25, -.125], [-.5, .375]], np.float64),
+        intercept_f64=np.array([.125, -.25], np.float64), n_iter_i64=np.array([1, 2], np.int64))
+    def forbidden(*args, **kwargs):
+        pytest.fail('metadata/state proof reached a classifier fit or construction')
+    monkeypatch.setattr(reference, '_classifier_type', forbidden)
+    before = reference.predict_h4_linear_reference(x, state, contract=spec)
+    expected = np.column_stack([(x @ state['coef_f64'][j].reshape(-1, 1) + state['intercept_f64'][j]).reshape(-1)
+        for j in range(2)]).astype(np.float32)
+    np.testing.assert_array_equal(before['h4_preference_component_logits'], expected)
+    keys = ('coef_f64', 'intercept_f64', 'n_iter_i64')
+    path = tmp_path / 'synthetic_state.npz'; np.savez(path, **{k: state[k] for k in keys})
+    restored = json.loads(json.dumps({k: v for k, v in state.items() if k not in keys}, allow_nan=False))
+    with np.load(path, allow_pickle=False) as archive:
+        restored.update({k: archive[k] for k in keys})
+    after = reference.predict_h4_linear_reference(x, restored, contract=spec)
+    for key in before:
+        np.testing.assert_array_equal(before[key], after[key])
+
+
+def test_h4_horizon_classifier_validator_accepts_exact_metadata_and_keeps_iteration_guard():
+    config = reference.h4_linear_solver_config(reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    model = _fake_fitted_classifier(config)
+    assert reference._require_classifier(model, width=2, config=config) == 1500
+    with pytest.raises(RuntimeError, match='CLASSIFIER_CONFIG'):
+        reference._require_classifier(model, width=2)
+    model.n_iter_[0] = 2001
+    with pytest.raises(RuntimeError, match='ITERATIONS'):
+        reference._require_classifier(model, width=2, config=config)
+
+
+@pytest.mark.parametrize('fault', ['C', 'typed_C', 'max_iter', 'extra'])
+def test_h4_horizon_classifier_validator_rejects_noncanonical_config(fault):
+    config = reference.h4_linear_solver_config(reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    model = _fake_fitted_classifier(config); changed = dict(config)
+    if fault == 'C': changed['C'] = .5
+    elif fault == 'typed_C': changed['C'] = np.float64(changed['C'])
+    elif fault == 'max_iter': changed['max_iter'] = 1000
+    else: changed['unexpected'] = True
+    with pytest.raises(RuntimeError, match='CLASSIFIER_EXPLICIT_CONFIG'):
+        reference._require_classifier(model, width=2, config=changed)
+
+
+def test_h4_horizon_source_projection_reconstructs_entire_prior_file_and_numeric_bodies():
+    import ast
+    import hashlib
+    from pathlib import Path
+    source = Path(reference.__file__).read_text()
+    prior = reference.h4_horizon_source_projection(source)
+    assert hashlib.sha256(prior.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
+    assert reference.h4_horizon_source_projection(prior) == prior
+    names = {'fit_h4_linear_reference', 'predict_h4_linear_reference', '_h4_linear_decision',
+        'h4_linear_zero_state', 'require_h4_linear_state'}
+    def bodies(raw):
+        return {node.name: ast.get_source_segment(raw, node) for node in ast.parse(raw).body
+            if isinstance(node, ast.FunctionDef) and node.name in names}
+    assert set(bodies(source)) == names and bodies(source) == bodies(prior)
+
+
+@pytest.mark.parametrize('fault', ['metadata', 'numeric', 'missing_marker', 'duplicate_marker'])
+def test_h4_horizon_source_projection_rejects_unlisted_edits(fault):
+    from pathlib import Path
+    source = Path(reference.__file__).read_text()
+    if fault == 'metadata':
+        source = source.replace("        config['C'] /= h4_horizon_regularization_ratio()", "        config['C'] /= 2", 1)
+    elif fault == 'numeric':
+        source = source.replace('def predict_h4_linear_reference(', 'def altered_predict_h4_linear_reference(', 1)
+    elif fault == 'missing_marker':
+        source = source.replace('# END GX1 H4 HORIZON REGULARIZATION METADATA 20261205\n', '', 1)
+    else:
+        source += '\n\n# BEGIN GX1 H4 HORIZON REGULARIZATION METADATA 20261205\n'
+    with pytest.raises(RuntimeError, match='H4_HORIZON_SOURCE_'):
+        reference.h4_horizon_source_projection(source)
+
+# END GX1 H4 HORIZON REGULARIZATION METADATA TESTS 20261205

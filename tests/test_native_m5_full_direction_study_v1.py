@@ -5045,3 +5045,182 @@ def test_h4_dependency_builder_rejects_changed_parent_data_or_budget(monkeypatch
         x.build_h4_dependency_plan(name='H4_FROZEN_DEPENDENCY_20261205_999', source_owners={})
 
 # END GX1 FROZEN H4 DEPENDENCY WORKER TESTS 20261205
+
+# BEGIN GX1 H4 HORIZON REGULARIZATION WORKER TESTS 20261205
+
+def _h4_horizon_worker_fixture(monkeypatch, tmp_path):
+    import importlib.metadata
+    from gx1.models import native_m5_price_path_research_v1 as views
+    design = dict(x.H4_HORIZON_LINEAR_DESIGN)
+    diagnosis = ref('/completed_dependency_result.json')
+    task_ref, input_ref = ref('/same_H4_task.json'), ref('/same_input_binding.json')
+    value = _h4_budget002_spec()
+    value.update(schema_version='gx1_H4_linear_control_design_v1', profile='h4_linear_cpu',
+        status='ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION',
+        temporal_manifest=ref('/same_temporal_manifest.json'), initial_data_design=x.H4_TEMPORAL_INITIAL_DESIGN,
+        input_view={'flat_width': 6264}, input_view_owner=ref('/same_view_owner.py'),
+        solver_config=x._h4_linear_owner().h4_linear_solver_config(design),
+        sklearn_version='1.7.2', scipy_version='1.15.3', diagnosis_result=diagnosis,
+        candidate_scope={'max_candidate_models': 1}, task_contract=task_ref, input_binding=input_ref,
+        regularization_origin={'geometric_overlap_factor': 48, 'horizon_ns': 240 * 60_000_000_000,
+            'tick_ns': 300_000_000_000, 'C_old': 1., 'C_new': 1. / 48,
+            'effective_independent_sample_size_claimed': False, 'CONTROL_tuning': False},
+        execution={'class': 'producer', 'device': 'cpu', 'memory': '12G', 'swap': '512M',
+            'internal_seconds': 900,
+            'origin': 'Existing require_capped_cpu_research_producer_execution and base.QUALIFICATION_SECONDS=900; no resource/hardwareguardchanges.'},
+        **{k: False for k in ('execution_authorized', 'training_authorized', 'TEST_authorized',
+            'M1_authorized', 'GC_or_external_macro_authorized',
+            'Entry_Exit_broker_orders_spending_promotion_authorized')})
+    work = {'active_goal_1_4': {'training_authorization': 'ONE_QUALIFIED_CANDIDATE_AFTER_DIAGNOSIS',
+            'steps': {'1': 'COMPLETE_FROZEN_PAIR_CLASS_MONTH_DIAGNOSIS',
+                '2': 'COMPLETE_NO_MEASURED_DATA_DEFECT_NO_DATA_CHANGE'}},
+        'next_H4_horizon_regularization': {'design': design, 'candidate_count': 1,
+            'qualification_fit_calls_budget': 2, 'main_fit_calls_budget': 2},
+        'next_H4_dependency': {'goal_complete': True, 'result': diagnosis, 'stage': 'finished_dependency'},
+        'next_H4_linear_control': {'design': dict(x.H4_LINEAR_DESIGN_002), 'consumed': True}}
+    policy = {'current_work': {x.WORK_KEY: work}, 'finished_dependency': {
+        'status': 'CLOSED_CONSUMED_COMPLETE', 'SOURCE_backup_verified': True, 'FINAL_backup_verified': True}}
+    result = {'complete': True, 'zero_work': {'classifier_fits': 0, 'optimizer_updates': 0},
+        'source_unchanged': True, 'policy_unchanged': True, 'all_input_bookends': True}
+    task = {'horizon_ns': 240 * 60_000_000_000}; input_binding = {'source_bar_seconds': 300}
+    old_value = copy.deepcopy(value)
+    old_value['solver_config'] = x._h4_linear_owner().h4_linear_solver_config(x.H4_LINEAR_DESIGN_002)
+    documents = {design['path']: value, x.H4_LINEAR_DESIGN_002['path']: old_value,
+        x.H4_TEMPORAL_INITIAL_DESIGN['path']: {'temporal_manifest': value['temporal_manifest']},
+        diagnosis['path']: result, task_ref['path']: task, input_ref['path']: input_binding}
+    policy_path = tmp_path / 'synthetic_policy.json'
+    monkeypatch.setattr(x.base, 'POLICY', policy_path)
+    original_read_text = Path.read_text
+    monkeypatch.setattr(Path, 'read_text', lambda path, *a, **k: json.dumps(policy)
+        if path == policy_path else original_read_text(path, *a, **k))
+    monkeypatch.setattr(x.base, 'read', lambda binding: documents[binding['path']])
+    monkeypatch.setattr(x.base, 'ref', lambda path: dict(value['input_view_owner']))
+    monkeypatch.setattr(views, 'contract', lambda: dict(value['input_view']))
+    monkeypatch.setattr(importlib.metadata, 'version', lambda name:
+        {'scikit-learn': '1.7.2', 'scipy': '1.15.3'}[name])
+    return value, policy, result, task, input_binding, old_value
+
+
+@pytest.mark.parametrize('role', ['initial', 'warm', 'cold', 'scientific'])
+def test_h4_horizon_declared_C_and_measured_budget_keep_qualification_caps(role):
+    value = _h4_budget002_spec()
+    value['solver_config'] = x._h4_linear_owner().h4_linear_solver_config(x.H4_HORIZON_LINEAR_DESIGN)
+    before = copy.deepcopy(value)
+    assert value['solver_config']['C'] == 1. / 48
+    assert value['solver_config']['max_iter'] == 2000
+    execution = x._h4_linear_execution(value, role, x.H4_HORIZON_LINEAR_DESIGN)
+    assert execution['internal_seconds'] == (4479 if role == 'scientific' else 900)
+    assert {k: execution[k] for k in ('class', 'device', 'memory', 'swap')} == {
+        'class': 'producer', 'device': 'cpu', 'memory': '12G', 'swap': '512M'}
+    assert value == before
+
+
+def test_h4_horizon_adopts_new_node_without_reopening_or_mutating_old_node(monkeypatch, tmp_path):
+    value, policy, _, _, _, old_value = _h4_horizon_worker_fixture(monkeypatch, tmp_path)
+    before = copy.deepcopy(policy)
+    assert x._h4_linear_design(x.H4_HORIZON_LINEAR_DESIGN) == value
+    assert x._h4_linear_design(x.H4_LINEAR_DESIGN_002) == old_value
+    assert policy == before
+    policy['current_work'][x.WORK_KEY]['next_H4_horizon_regularization']['design'] = dict(x.H4_LINEAR_DESIGN_002)
+    with pytest.raises(ValueError, match='H4_LINEAR_BUDGET002_ADOPTED'):
+        x._h4_linear_design(x.H4_HORIZON_LINEAR_DESIGN)
+    assert policy['current_work'][x.WORK_KEY]['next_H4_linear_control'] == before['current_work'][x.WORK_KEY]['next_H4_linear_control']
+
+
+@pytest.mark.parametrize('fault', ['authorization', 'diagnosis_step', 'data_step', 'diagnosis_incomplete',
+    'two_candidates', 'extra_qualification_fits', 'extra_main_fits', 'changed_diagnosis_result'])
+def test_h4_horizon_requires_completed_diagnosis_and_explicit_one_candidate_authority(monkeypatch, tmp_path, fault):
+    value, policy, _, _, _, _ = _h4_horizon_worker_fixture(monkeypatch, tmp_path)
+    work = policy['current_work'][x.WORK_KEY]
+    if fault == 'authorization': work['active_goal_1_4']['training_authorization'] = 'HISTORICAL_APPROVAL'
+    elif fault == 'diagnosis_step': work['active_goal_1_4']['steps']['1'] = 'PENDING'
+    elif fault == 'data_step': work['active_goal_1_4']['steps']['2'] = 'PENDING'
+    elif fault == 'diagnosis_incomplete': work['next_H4_dependency']['goal_complete'] = False
+    elif fault == 'two_candidates': work['next_H4_horizon_regularization']['candidate_count'] = 2
+    elif fault == 'extra_qualification_fits': work['next_H4_horizon_regularization']['qualification_fit_calls_budget'] = 3
+    elif fault == 'extra_main_fits': work['next_H4_horizon_regularization']['main_fit_calls_budget'] = 3
+    else: value['diagnosis_result'] = ref('/other_diagnosis.json')
+    with pytest.raises(ValueError, match='H4_HORIZON_DIAGNOSED_ONE_CANDIDATE'):
+        x._h4_horizon_design_checks(value, x.H4_HORIZON_LINEAR_DESIGN)
+
+
+@pytest.mark.parametrize('fault', ['open_gate', 'missing_FINAL', 'fit_performed', 'result_incomplete', 'bookend_failed'])
+def test_h4_horizon_requires_closed_zero_fit_dependency_evidence(monkeypatch, tmp_path, fault):
+    value, policy, result, _, _, _ = _h4_horizon_worker_fixture(monkeypatch, tmp_path)
+    if fault == 'open_gate': policy['finished_dependency']['status'] = 'ADMITTED_ONE_USE'
+    elif fault == 'missing_FINAL': policy['finished_dependency']['FINAL_backup_verified'] = False
+    elif fault == 'fit_performed': result['zero_work']['classifier_fits'] = 1
+    elif fault == 'result_incomplete': result['complete'] = False
+    else: result['all_input_bookends'] = False
+    with pytest.raises(ValueError, match='H4_HORIZON_CLOSED_ZERO_FIT_DIAGNOSIS'):
+        x._h4_horizon_design_checks(value, x.H4_HORIZON_LINEAR_DESIGN)
+
+
+@pytest.mark.parametrize('fault', ['ratio', 'task_horizon', 'input_tick', 'C_new', 'C_old', 'solver_C',
+    'effective_sample_claim', 'CONTROL_tuning'])
+def test_h4_horizon_rejects_ratio_task_input_C_or_selection_mismatch(monkeypatch, tmp_path, fault):
+    value, _, _, task, input_binding, _ = _h4_horizon_worker_fixture(monkeypatch, tmp_path)
+    origin = value['regularization_origin']
+    if fault == 'ratio': origin['geometric_overlap_factor'] = 47
+    elif fault == 'task_horizon': task['horizon_ns'] += 300_000_000_000
+    elif fault == 'input_tick': input_binding['source_bar_seconds'] = 60
+    elif fault == 'C_new': origin['C_new'] = 1.
+    elif fault == 'C_old': origin['C_old'] = 2.
+    elif fault == 'solver_C': value['solver_config']['C'] = 1.
+    elif fault == 'effective_sample_claim': origin['effective_independent_sample_size_claimed'] = True
+    else: origin['CONTROL_tuning'] = True
+    with pytest.raises(ValueError, match='H4_HORIZON_EXACT_DECLARED_SCALING'):
+        x._h4_horizon_design_checks(value, x.H4_HORIZON_LINEAR_DESIGN)
+
+
+@pytest.mark.parametrize('fault', ['C1_contract', 'old_design', 'changed_source'])
+def test_h4_horizon_builder_requires_fresh_same_C_parent_not_C1_qualifier(monkeypatch, fault):
+    source, old, refs = _h4_budget002_builder_fixture(monkeypatch)
+    spec = _h4_budget002_spec()
+    spec['solver_config'] = x._h4_linear_owner().h4_linear_solver_config(x.H4_HORIZON_LINEAR_DESIGN)
+    metadata = {'linear_contract': {'solver_config': copy.deepcopy(spec['solver_config'])}}
+    inputs = {k: ref('/' + k + '.npz') for k in ('feature_archive', 'state_fit_arrays', 'h4_fit_arrays')}
+    inputs['linear_design'] = dict(x.H4_HORIZON_LINEAR_DESIGN)
+    monkeypatch.setattr(x, '_h4_linear_inputs', lambda _: (spec, None, copy.deepcopy(inputs), copy.deepcopy(metadata), None))
+    old['metadata'] = copy.deepcopy(metadata)
+    old['inputs']['linear_design'] = dict(x.H4_HORIZON_LINEAR_DESIGN)
+    if fault == 'C1_contract': old['metadata']['linear_contract']['solver_config']['C'] = 1.
+    elif fault == 'old_design': old['inputs']['linear_design'] = dict(x.H4_LINEAR_DESIGN_002)
+    else: old['source_owners'][x.SELF_PATH] = 'b' * 64
+    with pytest.raises(ValueError, match='H4_LINEAR_(SAME_QUALIFIED_FUNCTION|BUDGET002_FRESH_SOURCE_AND_CONTRACT)'):
+        x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_WARM_20261205_999', role='warm', source_owners=source,
+            design=x.H4_HORIZON_LINEAR_DESIGN, parent=refs)
+
+
+def test_h4_horizon_legacy_source_bridge_preserves_original_numerics():
+    proof = x.h4_linear_source_bridge()
+    assert proof['all_old_CPU_CUDA_functions_and_dispatch_preserved'] is True
+    assert proof['execute_data_scoring_byteidentical'] is True
+    pure = x._h4_linear_owner()
+    source = (x.base.REPO / 'gx1/contracts/entry_direction_probability_reference_v1.py').read_text()
+    import hashlib
+    projected = pure.h4_horizon_source_projection(source)
+    assert hashlib.sha256(projected.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
+
+
+@pytest.mark.parametrize('owner', ['worker_metadata', 'pure_numeric'])
+def test_h4_horizon_legacy_source_bridge_rejects_metadata_or_numeric_tampering(monkeypatch, owner):
+    original = Path.read_text
+    def changed(path, *args, **kwargs):
+        value = original(path, *args, **kwargs)
+        if owner == 'worker_metadata' and path == x.base.REPO / x.SELF_PATH:
+            old = '        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN)'
+            assert old in value
+            return value.replace(old, '        new_budget = True', 1)
+        if owner == 'pure_numeric' and path == x.base.REPO / 'gx1/contracts/entry_direction_probability_reference_v1.py':
+            old = "        result = (matrix @ coef.reshape(1, -1).T + intercept.reshape(1)).reshape(-1)"
+            assert old in value
+            return value.replace(old, "        result = (matrix @ coef.reshape(1, -1).T - intercept.reshape(1)).reshape(-1)", 1)
+        return value
+    monkeypatch.setattr(Path, 'read_text', changed)
+    bridge = x.h4_contribution_source_bridge if owner == 'pure_numeric' else x.h4_linear_source_bridge
+    error = RuntimeError if owner == 'pure_numeric' else ValueError
+    with pytest.raises(error, match='H4_(LINEAR_(SOURCE|WARNING_PURE|BUDGET002)|HORIZON_SOURCE)_'):
+        bridge()
+
+# END GX1 H4 HORIZON REGULARIZATION WORKER TESTS 20261205

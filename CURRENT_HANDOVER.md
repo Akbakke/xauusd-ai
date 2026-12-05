@@ -9,42 +9,71 @@ Mac og andre worktrees er lagring. Bevar33utracked `configs/research/NATIVE_TA_O
 disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS er ingen
 universell fit-PASS. Ingen ny tung jobb følger av denne overleveringen.
 
-## Aktivt mål1–4: dependency-diagnose og én kandidat
+## Aktivt mål1–4: diagnose fullført, én kandidat skal kvalifiseres
 
-Status: H4_DEPENDENCY_SOURCE_QUALIFIED. Brukeren05.12 bestiller hvorfor
-retningskoblingen svikter, minste dokumenterte rettelse, én kvalifisert kandidat
-og evaluering. Flere avgrensede agenter er i bruk; root eier policy og launch.
-Brukeren har eksplisitt åpnet ÉN kvalifisert treningskandidat ETTER diagnosen.
-Ingen parametersøk, flere kandidater, automatisk refit eller TEST følger.
-Alle seks globale porter er fortsattfalse; ingen aktiv/forberedt plan nå.
+Status: H4_HORIZON_SOURCE_QUALIFIED. Brukerens mål1–4 er aktivt. Punkt1(par/
+klasse/månedsdiagnose) og2(datafeilkontroll) er fullført. Ingen målt datafeil
+ble funnet; ingen labels/normalisering/inputfelt er endret. Brukeren har
+uttrykkelig åpnet ÉN kvalifisert treningskandidat ETTER diagnosen. TEST er
+forseglet; alle seks globale porter er foreløpigfalse, ingen aktiv plan/jobb.
 
-Ny eier `current_work.direction_low_adverse_work.next_H4_dependency` binder
-H4_DEPENDENCY_DESIGN_20261205_001.json og SOURCE_QUALIFICATION_20261205_001.json.
-63fokuserte tilfeller bestod:34pure og29worker;23direkte berørte tidligere
-kontroller er gjenbrukt i denne kjøringen, øvrige beståtte tester ikke gjentatt.
-Originale teststdout er bevart som verktøykvitteringer/attestasjon i kvalifikasjonen.
-Faktisk metadataforløp bestod med alle payloads/modellkonstruksjoner sperret.
-Tre fullførte foreldre(linear,temporaldata,contribution) har SOURCE/FINAL-binding.
-Nye par-/klasse-/månedsidentiteter erstatter gammel6264kolonnesammendrag i én
-ny null-fit-kjøring; ingen dobbel matrix-/gruppepass. Samme sjuNPZ/åtteåpninger/
-78dekodinger,70579rader/736batcher, producer12G/512M/900s og uendrede vakter.
+H4_FROZEN_DEPENDENCY_20261205_001 er CLOSED_CONSUMED_COMPLETE,654,444s,
+peakRSS3921784KiB,7NPZ/8åpninger/78dekodinger og70579rader/736batcher.
+Alle zero_work=0 og kilde/input/policybookends bestod. SOURCE5562031B og
+FINAL17927992B er fysiskverifisert på separatMac med F_FULLFSYNC/readback.
+63fokuserte tester bestod før denne kjøringen. Gamle48fase-/27ukeslettings-
+kontroller er gjenbrukt. Engangsport1/1/0 er lukket, ingen prosess aktiv.
 
-Kilde-/JSON-audit H4_DATA_TEMPORAL_SEMANTICS_AUDIT_20261205_001.json,
-SHA5a85e3315e7e079f49adcfe925e68a17646205f8337002c7d073951f76db93a1,
-fant ingen målt tidskoblings-/label-/modnings-/normaliseringsfeil. Bevar labels.
-48fase-/27ukeslettingskontroller var allerede gjennomført og er gjenbrukt.
-Neste: ny eksaktplan, faktisk cappedCLI-preflight og fysiskSOURCE før én
-frossen dependency-kjøring. Ingen brukt plan relanseres.
+Ny diagnose:97,87% av tapet i side-logit/fasit-kovarians og98,40% av eventtapet
+skjer innenUTC-måneder, ikke via blanding av måneder. Sideklassers gjennomsnittlige
+logitseparasjon17,2654→−0,57088; klasseandelleddet bidrar bare+0,002918 til
+samlet kovariansendring−4,452448. Den senere sidevariansen er i hovedsak innen
+klassene497,2894 og nesten ingen mellomklasseseparasjon0,08146. Dette lokaliserer
+sviktende betinget relasjon; det beviser ikke memorering/regimeskifte eller at
+regularisering vil fikse det. Alle49grupper/1176unikepar perkomponent/maske og
+alle12måneder er rapportert. Ingen featurekassering følger.
 
-Hvis faktiskdiagnose støtter det: én forhåndsvalgt horisontskalertL2-kandidat,
-C_new=C_old*tick_ns/horizon_ns=1/48, utenCONTROL-basertC-valg. Dette er en
-falsifiserbar hypotese, IKKE målt effektiv utvalgsstørrelse eller optimalC.
-Ny kontrakt/INITIAL/nødvendig mekanikk/mainfit må kvalifiseres separat før
-trening. Alle genuinefeatures/TF, tidligFIT-prefixstatistikk og senereCONTROL
-beholdes. Kandidat som bare bedrerC1 men fortsatt taper motprior beviser ikkeedge.
+Bevis i WSL-evidensroten nedenfor:
+- H4_DEPENDENCY_SCIENTIFIC_DIAGNOSIS_20261205_001.json,
+  SHAcdfac052571107ce179b2db2fff8c15ca04d41ba0f36a9b128d8ceb72bae40aa.
+- H4_DEPENDENCY_INDEPENDENT_CHECK_20261205_001.json,
+  SHAf397fd26449136c522a6c159c866d116b5b55bf381ddddcedee57fccfad96a24.
+Uavhengig47JSON-/234kildekontroll og klasse-/måneds-/paridentiteter bestod;
+sourceSHA ble verifisert FØR den nye kandidatens metadataendringer.
 
-Den tidligere frosne bidragsdiagnosen nedenfor er fullført og bevart;
-prosjektets varige edge-/handelsmål er fortsatt UOPPNÅDD. TEST er forseglet.
+Punkt3–4: samme lineære modell/6264features/targets/ownprefix/prior/rader;
+kun C endres fra1 til1/48. Forholdet kommer fra kanonisk H4horizon/M5tick,
+ikke en gjettet effektiv utvalgsstørrelse. IngenC-søk, nykalibrator, klassevekt,
+CONTROL-utvalg, annen kandidat,2022utvidelse eller automatisk refit tillates.
+Bare canonical metadatafactory/validator er utvidet; fit/predict/state/context/
+matrix/execute-kropper er byteidentiske. Eksakt reversering bevarer gamle
+sourcebridges. Alle vakter og max_iter2000/toleranse/solver er uendret.
+
+Eier: current_work.direction_low_adverse_work.next_H4_horizon_regularization.
+Design H4_LINEAR_HORIZON_REGULARIZATION_DESIGN_20261205_001.json,
+SHAfb137eb831e08d9967e466549bb3433ca50f19f73e152da6dc797e2c5cba8347.
+Kvalifikasjon H4_HORIZON_SOURCE_QUALIFICATION_20261205_001.json,
+SHA76ca847a37b9fd2d27bc1260ec0c13afee2b0cff6edecd621f99313abb2995ce.
+79fokuserte tilfeller bestod(30pure/49worker), reeltmetadataløp med allepayloads
+sperret, syntaks/stalepath/diffcheck og234kildefiler er bundet. Ingen fit har
+vært utført i denne kildekvalifikasjonen. Originale testlogger/bevis er bevart.
+
+Neste: frisk INITIAL(0fits/full34926FIT), WARM(2smågenuine komponentfits/110rader),
+COLD(0fits/ferskprosess og bitparitet). Hver rolle trenger egeneksakt plan,
+CLI-preflight, fysiskSOURCE/FINAL ogengangsport. Dette er nødvendig mekanikk
+for én kandidat; kvalifiseringsvekter brukes IKKE i hovedfit. Deretter én
+separatinnrømmet SCIENTIFIC(2friske hovedkomponentfits), alle6senere2021CONTROL-
+måneder ogsammefrosneprior. Totalt budsjett2kvalifikasjonsfits+2hovedfits,
+ingenandreC-verdier eller søk. CPUproducer12G/512M, kvalifikasjon900s og
+hovedramme4479s gjenbrukes uendret fra tidligerekvalifisert rute. NyC har ingen
+hastighetsgaranti. Stopp ved warnings/paritet/kontrakt/ressursfeil; ingenautomatiskretry.
+
+Vurder rangering(AUC motC1 og0,5), sideNLL/Brier motprior ogC1 samtjoint/event-
+tap. Laverekonfidens alene er utilstrekkelig. UtviklingsCONTROL er eksponert;
+ingenhandel/økonomi/edge bekreftes av et positivt utviklingstall.
+
+Den tidligere frosne bidragsdiagnosen nedenfor er bevart. Varigedge-mål er
+UOPPNÅDD. Ingen brukt plan relanseres eller globale porter åpnes uteneksaktadmisjon.
 
 ## Målt mekanisme og årsaksgrense
 
