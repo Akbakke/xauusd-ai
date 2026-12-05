@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "An explicitly bounded frozenlinear logit-contribution audit by all canonical genuine featurefamilies/timeframes and ownprefix inputdistributions could distinguish changing inputs/projections from label-association loss, before any newfit. Not launched here.",
+  "next_action": "Next agent: read the ready_for_next_agent metadata/source anchors, preserve the completed studies, and prepare one bounded frozen-linear contribution/input-distribution design before any newly qualified capped run. No next analysis or fit is admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Completed saved-outputH4stability/confidence diagnosis, nofits/featurecache/state/TEST. Observationalcovariance-collapse andoverconfidence, causeunisolated.",
+    "current_activity": "Verified handoff ready; completed H4stability diagnosis retained. No active work, fit or newplan.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33972,7 +33972,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "An explicitly bounded frozenlinear logit-contribution audit by all canonical genuine featurefamilies/timeframes and ownprefix inputdistributions could distinguish changing inputs/projections from label-association loss, before any newfit. Not launched here.",
+      "next_action": "Next agent: read the ready_for_next_agent metadata/source anchors, preserve the completed studies, and prepare one bounded frozen-linear contribution/input-distribution design before any newly qualified capped run. No next analysis or fit is admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42473,7 +42473,7 @@
         "execution_authorized": false,
         "training_authorized": false,
         "goal_complete": true,
-        "next_action": "An explicitly bounded frozenlinear logit-contribution audit by all canonical genuine featurefamilies/timeframes and ownprefix inputdistributions could distinguish changing inputs/projections from label-association loss, before any newfit. Not launched here.",
+        "next_action": "Next agent: read the ready_for_next_agent metadata/source anchors, preserve the completed studies, and prepare one bounded frozen-linear contribution/input-distribution design before any newly qualified capped run. No next analysis or fit is admitted.",
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_SOURCE_QUALIFICATION_001.json",
           "sha256": "788322dd276d34a9ab44e079d01884562eb5b934b02f03f3007bdbb6252e9be4"
@@ -42541,6 +42541,102 @@
           "status": "PASS_DESCRIPTIVE_GENERALIZATION_AND_CONFIDENCE_LOCALIZATION",
           "causal_origin_isolated": false
         }
+      },
+      "ready_for_next_agent": {
+        "status": "READY_FOR_METADATA_AND_SOURCE_PREPARATION_ONLY",
+        "prepared_utc": "2026-12-05T09:01:58.411912+00:00",
+        "last_completed_status": "H4_STABILITY_DIAGNOSIS_COMPLETE",
+        "proposed_question": "Which fixed canonical input contributions account for persistent/extreme linear H4 logits and lost target association from earlier2021 FIT to later2021 CONTROL?",
+        "anchors": {
+          "stability_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_SCIENTIFIC_REVIEW_001.json",
+            "sha256": "f1a1524ad9acc2f0133e5877e2f1c21a0c65cd316775c1d7b64b9d2bca70f20b"
+          },
+          "stability_aggregate_check": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_AGGREGATE_CHECK_001.json",
+            "sha256": "0c145496e7a618866d6c4eb2f58a938d0192801f48f5dc1f470781d29ad70273"
+          },
+          "linear_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SCIENTIFIC_REVIEW_002.json",
+            "sha256": "fe9a887c9ec738311b1258eaf24993b903360915069b662f4f96c0fd3b1875e8"
+          },
+          "linear_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002_PLAN.json",
+            "sha256": "02a85cba24052cb78629d8394a788da38ae80206f66cbdf2c01db69994caeb15"
+          },
+          "linear_result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002/RESULT.json",
+            "sha256": "35d570cb704be4ce799a8e63eb7d2758da3522740c2c91e52371ac3e5fb4df22"
+          },
+          "linear_design": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_DESIGN_002.json",
+            "sha256": "f4c614a33e0ac2bf1272aa1ed6bde241e34d1daf10d4db9f9e6f5fec608b2375"
+          },
+          "linear_state_metadata": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002/LINEAR_STATE.json",
+            "sha256": "ad0b05686047cfd2133161619da3b20877f49beb43a30d825c670ce7547dbd3d"
+          },
+          "linear_state_arrays": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002/LINEAR_STATE.npz",
+            "sha256": "2eaf8a9432fe65a1ad1824cdda4b112dcf09b9154f5f8e2b080772b50250ddb1"
+          },
+          "fold_manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json",
+            "sha256": "3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9"
+          },
+          "normalization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_NORMALIZATION.json",
+            "sha256": "8c9651a14032725d04d37a5824a3b9ce6fa3d8d7eb6ef7a6214184694fe98c23"
+          },
+          "input_binding": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_INPUT_BINDING.json",
+            "sha256": "4554f15d7f46affc816656459af50e0613edacbe1ffdc7f70e56f529a807c291"
+          },
+          "feature_archive": {
+            "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz",
+            "sha256": "5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b"
+          },
+          "h4_fit_arrays": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_FIT_TARGETS.npz",
+            "sha256": "bea7f09fff3b58f59dcd103054b9c18079b9561ba91b4e53e6153ef0842470a0"
+          },
+          "h4_control_arrays": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_CONTROL_TARGETS.npz",
+            "sha256": "235595e0412e9cd537d3c57168dd0c5c3573120ae2388982bf827e663941d4ac"
+          },
+          "h4_fit_class_prior": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_PRIOR.json",
+            "sha256": "500deff506f89b214b1a21521eaede37f5437eb8fa176947f0ebb007914d7579"
+          },
+          "task_contract": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_TASK_CONTRACT.json",
+            "sha256": "b6ca2bea8663523bd96b2680c42be5f21741808af95a31418fd9001a5c08d835"
+          }
+        },
+        "linear_contract_sha256": "852f8454d1079c58bd2265598d039e1d60da00f2db9c873125aeca8d4a3761f0",
+        "source_owners_to_read": {
+          "gx1/models/native_m5_price_path_research_v1.py": [
+            "contract",
+            "take"
+          ],
+          "gx1/audit/native_m5_full_direction_study_v1.py": [
+            "_h4_linear_context",
+            "_h4_linear_matrix"
+          ],
+          "gx1/contracts/entry_direction_probability_reference_v1.py": [
+            "require_h4_linear_state",
+            "predict_h4_linear_reference"
+          ]
+        },
+        "first_acceptance_gate": "Reconstruct saved primitive logits with the exact frozen state, canonical6264F32 view liftedtoF64 and ownprefix normalization; preserve F64decision→F32publication. Derive group/column order from contract()/take(), including onehot/static fields and alias ownership, not hand-written flat slices.",
+        "measurement_scope": "Report all canonical genuine families/timeframes and intercept, FIT/CONTROL input and contribution distributions, unchanged true masks/prior; statistical attribution only, no feature removal/model orthreshold selection onCONTROL.",
+        "scope_boundary": "Current saved-stability plan is consumed and allows only6smallNPZ. It does not authorize opening state/featurecache. A new exact source/payload/resource design and qualification are required;4Gaudit must not be assumed sufficient for featureprovider loading.",
+        "execution_authorized": false,
+        "training_authorized": false,
+        "new_goal_or_plan_created": false,
+        "payloads_opened_during_handoff": 0,
+        "TEST_authorized": false,
+        "pre_handoff_verified_head": "b9cdd05ab2ae5250c3c701661a53be35dbd31e66"
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

@@ -14,6 +14,42 @@ globale porter er false; ingen aktiv eller forberedt plan eller jobb.
 Bevar 33 utracked `configs/research/NATIVE_TA_OOF_*`; disse forklarer
 BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS er forventet, ingen universell fit-PASS.
 
+## Startgrense for neste agent
+
+Overleveringen er klargjort. Maskinlesbare ankre står i
+`current_work.direction_low_adverse_work.ready_for_next_agent`. Ingen ny analyse,
+treningsjobb, goal eller kjøreplan er opprettet av denne overleveringen.
+
+Neste avgrensede spørsmål: hvilke frosne lineære input-/logitbidrag forklarer
+vedvarende eller ekstreme prognoser fra FIT til CONTROL? Start slik:
+
+1. Les de to reviewene nedenfor og deres SHA-bindinger. Gjenbruk ferdige resultater;
+   ikke relanser lineær SCI002 eller stabilitetsreplay001.
+2. Les `contract()/take()` i `gx1/models/native_m5_price_path_research_v1.py`,
+   `_h4_linear_context/_h4_linear_matrix` i `gx1/audit/native_m5_full_direction_study_v1.py`
+   og statevalidator/predictor i `gx1/contracts/entry_direction_probability_reference_v1.py`.
+3. Før attribusjon: planlegg paritet mot lagrede logits med samme frosne state,
+   genuine 6264-F32-view, F64-beregning, F32-publisering og egen prefix-normalisering.
+   Kolonnerekkefølge, familier, TF, onehot/static felt og aliaser skal avledes fra
+   faktisk kontrakteier, aldri håndskrevne flat-slices eller bare vektenes størrelse.
+4. Avgrens én null-fit-design med alle genuine familier/TF og intercept, uendrede
+   masker/prior og beskrivende input-/bidragsfordelinger. Ingen featurekassering,
+   kalibrator, modell-/terskelvalg eller nytt C på CONTROL.
+
+Viktige eksisterende ankre under WSL-evidensroten:
+- `H4_STABILITY_SCIENTIFIC_REVIEW_001.json` og `H4_STABILITY_AGGREGATE_CHECK_001.json`.
+- `H4_LINEAR_SCIENTIFIC_REVIEW_002.json` og `H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002_PLAN.json`.
+- `H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002/LINEAR_STATE.json` og tilhørende NPZ;
+  bare metadata er lest nå. Fullstendige refs/SHA ligger i policyankrene.
+- `DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json`, egen normalisering
+  og inputbinding. Bruk ikke gammel hel2021-normalisering for tidligere FIT.
+
+Den brukte stabilitetsplanens seks-NPZ-guard åpner IKKE state eller featurecache.
+Neste datalesing krever en separat kvalifisert payload-/ressursbundet engangsplan;
+4G-audit er ikke automatisk tilstrekkelig for featureprovider. All tung jobb må gå
+via eksisterende cappedrunner/vakter. Ingen gammel tillatelse relanseres. Oppdater
+handover sammen med neste kodebølge; ingen brede historikksøk eller nye fullsuiter.
+
 ## Målt diagnose
 
 DIRECTION_H4_STABILITY_20261205_001 er CLOSED_CONSUMED_COMPLETE, exit0, 2,001371s.
