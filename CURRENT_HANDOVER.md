@@ -2,140 +2,95 @@
 
 ## Gjeldende status og arbeidssted
 
-Eneste arbeidsrepo er `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-Les GX1_RULES.md helt, branch/log og kjør `bash scripts/gx1_handover.sh --check`.
-NEXT_RUN_POLICY er eneste statuseier; prosesser og faktiske kvitteringer vinner.
-Mac og andre worktrees er lagring. Bevar de 33 untracked
-`configs/research/NATIVE_TA_OOF_*`; disse gir forventet BLOCK_DIRTY_WORKTREE.
-Eldre metode-/resultathistorikk finnes i Git og åpnes bare ved konkret behov.
+Eneste arbeidsrepo: `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
+Les GX1_RULES.md helt; branch/log og `bash scripts/gx1_handover.sh --check`.
+NEXT_RUN_POLICY er eneste statuseier. Prosessobservasjoner og kvitteringer vinner.
+Mac/andre worktrees er lagring. Bevar33 untracked `configs/research/NATIVE_TA_OOF_*`;
+forventet BLOCK_DIRTY_WORKTREE er ingen tillatelse til å slette dem.
 
-Det aktive edge-målet videreføres nå med et nytt M5-delmål: forklar svak
-terminalretning og tapet mot alltid-SHORT, og kvalifiser én konkret løsning.
-INGEN NY TRENING. TEST forblir forseglet. Tre agenter har avgrenset lesetilgang
-til kilde/JSON; root eier policy, eventuell éngangs saved-output CPU-diagnose og
-samlet konklusjon. Den første null-fit-diagnosen er COMPLETE, 5.518s, 7NPZ/40felt/21åpninger,
-alle17 modell-/fit-/TEST-tellere0. Resultatet viser et konkret gjenstående
-sammenligningsgap: Pareto lar4310SCOREissues væreuløste; ny side og endret cohort
-må isoleres på identiske rader. Én ny minimal4NPZ/18felt bridge er derfor separat
-forhåndsbundet, ingen gammel plan relanseres. Scope/design under bridge_scope_authorization/
-bridge_design; kvalifisert minste bridge-utvidelse og faktisk metadata med payload/modell sperret.
-Original diagnoseprefiks og alle248 NN-kildeeiere er bytebevart; ingen ny arrayjobb innrømmet ennå. Seks globale porter false.
-Ny statuseier: current_work.direction_low_adverse_work.next_M5_direction_diagnosis.
-Låst null-fit-design: M5_DIRECTION_PRICE_PATH_DIAG_DESIGN_20261205_001.json.
-Panelene skiller T=terminal, Q=MFE-sideforskjell, A=øvre-MAE-fordel og
-S=framtidig close-midtpunkt; unequal-RMS common/contrast/cross lukker originaltapet.
-Én streng Pareto-lesning er forhåndsbundet diagnostikk, aldri valgt vinner.
-Ukjent/uløst er ikke markeds-FLAT. Ingen nye model/target/statistikkfits.
-Scope: M5_DIRECTION_PRICE_PATH_DIAG_SCOPE_20261205_001.json. Det gamle M5-forsøket
-er fullført og vitenskapelig avvist; alle fem engangsplaner er forbrukt og lukkede.
-Målet nedenfor og tidligere resultater beholdes; teknisk PASS er ikke edge.
+M5-delmålet om svak retning/tap mot alltid-SHORT er diagnostisert med tre agenter.
+Ingen ny trening, modellforward, checkpoint-load eller statistikkfit. TEST forseglet.
+Det langsiktige edge-målet er IKKE oppnådd. Alle seks globale treningsporter false,
+ingen aktiv/prepared plan. Kandidatbudsjettet er forbrukt; alle gamle NN- og de to
+nye CPU-planene er claimet1/fullført1/gjenstående0 og skal aldri relanseres.
+Statuseier: current_work.direction_low_adverse_work.next_M5_direction_diagnosis.
 
-## Implementasjon og kvalifisering
+## Målt forklaring
 
-Sju originale F64 M5-mål: signert terminal, MFE UP/DOWN og nedre/øvre
-pre-MFE-MAE UP/DOWN. Egen TRAIN-mean/RMS, maskert proper MSE og separat faktisk
-F32 INITIAL. MAE-dekoding er ikke-negativ og ordnet, uten etterfølgende klipping.
-Ingen ny lav-MAE-terskel, utilityvekt, state-relabel, tapsgrense eller holdetidsregel.
+Dagens side er fortegnet til forventet terminalpris T. Lærte MFE/MAE brukes ikke
+ved sidevalget. Gunstig prisbaneforskjell er Q=MFE_UP−MFE_DOWN, konservativ
+risikofordel A=upperMAE_DOWN−upperMAE_UP. Native state-side er S=2*T−Q,
+framtidig close mot framtidig midtrange; dette er et annet mål enn terminalretning.
+Alle kjente målalgebra-identiteter har0 avvik utover avrunding. På én M5-bar er
+nedre preMAE åpningsgap og øvre preMAE motsatt ekstrem; ekstremrekkefølgen er ukjent.
 
-Full native historikk: lokal96, M5=16, M15=64, H1=96, H4=96, D1=252. Alle åtte
-genuine familier og fire egne tekniske D1-kontekstfelt er beholdt. Ni rå provider-
-inputs normaliseres én gang i eksisterende backbone. Ingen firepunktsvisning,
-M1, GC eller de 57 eksterne makrofeltene i denne kandidaten. Det varige M5/MTF/
-26-måneders-MBP-målet beholdes; dette forsøket avgjør ikke verdien av utelatte
-GC/makro-data eller selvstendig merverdi av hver TF/indikator.
+Samlet SCORE-MSE forbedres3.84729%, men fellesnivået forklarer101.88% av netto-
+gevinsten; sidekontrastene samlet blir svakere. Dette er tapsaritmetikk, ikke målt
+gradientkonflikt. Terminal-AUC er0.509628, mot0.526155 på FIT. MFE-sidekontrastens
+MSE forbedres bare0.01055%; konservativ MAE-kontrast blir litt svakere. ValgteUP
+har på hele SCORE faktisk negativ MFE-sidefordel; T-feilens middel er+0.004169ATR.
+Ingen kausal konklusjon om bestemte TF/indikatorer, kapasitet eller treningslengde.
+Flere mean-prognoser bryter nødvendige felles domeneulikheter; ingen klipping,
+feasible-only-filter eller etterfølgende reparasjon er brukt.
 
-269 unike avgrensede kildecases er kvalifisert, inkludert gjenbrukte uendrede
-kontroller og de to berørte masketellercasene etter 3→6 radbesøk. Modell47,
-runtime30, mål31, DATA23, metrics24, execution75 og wrapper39. Påkrevde
-pre-commit-vakter bestod. Ingen gjentatt fullsuite eller parameterleting.
+## Konkret løsningsspor og identisk radkontroll
 
-| Rolle | Faktisk arbeid | Status |
-|---|---|---|
-| DATA001 | Hele 70579 TRAIN / 70881 SCORE, eget TRAIN-statistikkfit1, NN0 | PASS |
-| INITIAL001 | 736 forwards / 70579 TRAIN, 0 updates, 280.499s | Egen F32-baseline bitidentisk |
-| WARM001 | 2 updates, 3 native forwards, 211 radbesøk, 37.996s | Kontakt/masker PASS |
-| COLD001 | 1 update, 19 rader, 31.577s | Fersk prosess, full10/outside bitidentisk |
-| SCI001 | 2 faste pass, 1472 updates, 2301 forwards, 2769.471s | Teknisk COMPLETE, prisbane FAIL |
+Samme sju frosne means får separate T/S/Q/A-navn. Den allerede forhåndslåste
+forskningslesningen krever Q>0 og A>0 forUP, begge<0 forDOWN; konflikt/likhet er
+UNRESOLVED og ugyldige prognoser UNAVAILABLE. Dette er ikke markeds-FLAT,
+ny handelsregel, adoptert kandidat, mål-/terskelfit eller bevis på tålmodighet.
 
-DATA bevarte original F64 og UNKNOWN: kjent70311/70614, ukjent268/267 per mål.
-Alle736 B96-batcher har alle7 mål støttet (min18); ingen labelbasert radfiltrering.
-State-evaluering matcher kun identiske M5-vinduer; den endrer ikke treningsaksen.
-WARM viste ikke-null gradientkontakt i alle88 lokale/familie-TF/gate-ruter;
-head-proben beviste eksakt null ukjent-gradient og faktisk parametergradient mot
-kjent-rad-oracle. Kontaktproben bevarte modell/optimizer/RNG/moduser.
+På identiske66336 kjente senere SCORE-rader:
 
-Root rettet før NN: walltime ut av deterministiske checkpoint-steg, en ugyldig
-proof-selfreferanse og for streng sammenligning av informativ jobbstatus.
-Ny NN-CLI installerer navngitt M5-IO-firewall før numeriske imports og bookender
-null avvisninger. Den allerede konsumerte DATA-CLI manglet denne navngitte
-preimportvakten: dens faktiske fire-NPZ-allowlist og alle kildebokender bestod.
-Identisk import/metadataplan ble separat gjentatt med navngitt firewall, null
-avvisninger og null payload/NN. DATA-kilden og opprinnelige kvitteringer er bevart.
-
-Aktuell numerisk kildecommit er `20e03d283e1c126e786b893795f96e5493dbcbac`;
-forberedende commit `fd44d063b775ccb148f8884d8427a5d1332d1028`.
-Alle248 kildeeiere var uendret gjennom NN-jobbene, inkludert alle240 DATA-eiere.
-Kjørekilde, policy og inputs ble fryst og bookendet. Fysisk SOURCE/FINAL på separat
-Mac er verifisert med F_FULLFSYNC og uavhengig medlemsreadback for alle roller;
-SCI FINAL er545245441B og inneholder seks egne checkpoints, aldri rå inputkopier.
-Ingen vekter eller rådata skal pushes til Git.
-
-## Vitenskapelig resultat
-
-2021 er TRAIN og2022 er tidligere eksponert utviklings-SCORE, ikke urørt TEST.
-Endelig pass2 var primær på forhånd; ingen beste-pass/checkpoint/TF/måned/terskel
-ble valgt. Alle tolv UTC-måneder, sju koordinater og UNKNOWN-ledgere er rapportert.
-
-| Måling | TRAIN pass2 | Senere utviklings-SCORE |
+| Lesning/referanse | MFE ATR, høyere bedre | Øvre preMAE ATR, lavere bedre |
 |---|---:|---:|
-| Samlet normalisert MSE, modell |0.5733124022|0.5786917258|
-| Samme feil, egen F64 TRAIN-mean |0.6159576936|0.6018465117|
-| Meningsfull M5-side, rå mean-rang AUC |0.5316761366|0.5153797015|
+| Opprinnelig terminalfortegn |0.5055124310|0.5050991981|
+| Fast Q/A-lesning |0.5086842815|0.5020427613|
+| Alltid-SHORT |0.5050157880|0.5058049410|
+| Alltid-LONG |0.5037555990|0.5068287625|
 
-Samlet SCORE-feil er3.84729% lavere. Terminal-MSE forbedres bare0.0069201%.
-Alle12 SCORE-måneder har mean7-forbedring og punkt-AUC>0.5; usikkerhet/avhengighet
-og statistisk signifikans er ikke etablert. Terminalleddet står for0.0414393% av
-samlet forbedring i de sju normaliserte feilleddene; seks MFE/MAE-ledd står for
-99.9585607%. Dette er tapsaritmetikk, ikke kausal featurebidragsanalyse.
+Sidebyttene alene gir+0.0031718505 MFE og−0.0030564369 øvre preMAE. Det er
+7024 kjenteUP→DOWN og2618 kjenteDOWN→UP, med235 ukjente valgte beholdt.
+Uløste4278 kjente/32 ukjente issues er en separat effekt: opprinneligT der taper
+0.0214395320MFE og har0.0213707842 høyere øvre preMAE motSHORT. På hele70614
+kjenteissues tapteT0.0008323138MFE/0.0006317169øvreMAE motSHORT. Bridge lukker
+hele den additive dekomponeringen med eksakte nevnere; ingen blanding av kohorter.
 
-Valgt side på alle70881 issues er terminalmeanens forhåndslåste fortegn
-(UP44255/DOWN26626/EXACT_ZERO0); alle267 ukjente prisbaner beholdes i ledgeren.
-På samme70614 kjente baner: valgt MFE0.5028699535ATR mot alltid-SHORT0.5037022673;
-valgt øvre preMAE0.5038300536 mot alltid-SHORT0.5031983368. LONG slås på begge,
-men kriteriet krevde begge konstante referanser. Dermed6/7 nødvendige punktkrav
-PASS og prisbanekravet FAIL. MAE-domeneavvik0. Ingen selektivitet, lønnsomhet,
-stabil edge eller selvstendig TF-nytte er bevist. PreMAE er et konservativt mål
-med ukjent intrabar ekstremrekkefølge, ikke eksakt målt handels-PnL.
+Fast Q/A slår begge konstanter samlet, men bare5/12 månedspunkter. Ingen statistisk
+signifikans, stabil edge eller økonomisk gevinst er etablert. Originalkandidaten
+forblir avvist. Løsningskontrakten er kvalifisert DIAGNOSTIKK, aldri adopsjon.
+Neste forskningsgrense er separat forhåndslåst kronologisk/avhengighetsbevisst
+utviklingskvalifisering; ingen automatisk ny trening eller tilpasning til2022.
 
-H4s tidligere avviste fullprefix-forsøk forblir lukket. M5-resultatet er ingen
-generell dom over prosjektet; full forklaring på tidligere overkonfidens og
-ustabil generalisering er fortsatt ikke isolert. Her er et målt gap mellom
-forbedrede MFE/MAE-prognoser og tilstrekkelig god retning/prisbane.
+## Kilde, kontroller og bevis
 
-## Bevis, hindring og neste grense
+Originalt M5-forsøk:7 F64-mål, egen TRAIN-mean/RMS, riktig maskering, 2fastepass/
+1472updates/2301forwards/2769.471s; prisbanekravFAIL. Numerisk kilde20e03d283,
+forberedende fd44d063b; sluttrapport860a01474. Alle248 NN-kildeeiere er bytebevart.
+Full historikk lokal96/M5=16/M15=64/H1=96/H4=96/D1=252; åtte genuine familier og
+fire egne tekniske D1-felt beholdt. Ingen M1, GC eller57 eksterne makrofelter.
+Det varige M5/MTF/26m-MBP-målet og niende D1/makro-kontekst beholdes.
 
-Evidensrot WSL:
-`/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-Separat Mac:
-`/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Ny diagnosekilde1d1761a0c, bridgekilde c5f73025a;252eiere.67 unike avgrensede
+cases PASS med relevante gjenbrukte kontroller, blokkert faktisk metadata, syntaks
+og pre-commit-vakter. En avrundingsgrense i ny bridge ble rettet før kjøring etter
+uavhengig review; gammel diagnoseprefiks er bytebevart. Ingen kildeendring under jobb.
+CPU-diagnose5.518s:7NPZ/40felt/14SHA+7containers=21åpninger. Bridge2.288s:
+4NPZ/18felt/8SHA+4containers=12åpninger. Alle17 modell-/fit-/TEST-tellere0,
+null firewall-avvisninger, eksakte budsjetter og kilde/policy/inputbokenderPASS.
+Fysisk SOURCE/FINAL på separat Mac er F_FULLFSYNC/readback-verifisert for begge.
 
-- M5_LOW_ADVERSE_NATIVE_INTEGRATED_SOURCE_QUALIFICATION_20261205_001.json
-- M5_LOW_ADVERSE_ACTUAL_QUALIFICATION_20261205_001.json
-- M5_LOW_ADVERSE_SCI_20261205_001/RESULT.json
-- M5_LOW_ADVERSE_ONE_CANDIDATE_FINAL_REVIEW_20261205_001.json
-- M5_LOW_ADVERSE_SCI_NUMERIC_REVIEW_20261205_001.json
-- M5_LOW_ADVERSE_SCI_JSON_PROTOCOL_REVIEW_20261205_001.json
+Evidensrot:`/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Mac:`/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Eksakte SHA-bindinger: node.final_review og node.solution_research_contract.
+- M5_DIRECTION_PATH_DIAG_20261205_001/RESULT.json
+- M5_DIRECTION_PATH_BRIDGE_20261205_001/RESULT.json
+- M5_DIRECTION_ALIGNED_READOUT_RESEARCH_CONTRACT_20261205_001.json
+- M5_DIRECTION_DIAGNOSIS_FINAL_REVIEW_20261205_001.json
 
-Alle eksakte SHA-bindinger, arkivkvitteringer og sluttkontroller ligger i policyens
-final_review. Ikke relanser noen av de fem engangsplanene. Kandidatbudsjettet er
-forbrukt. Ingen automatisk ny fit, feature/TF-utvalg eller terskeltilpasning følger
-av resultatet. Neste forskningsdesign må knyttes til det målte retnings-/prisbanegapet
-og kvalifiseres separat innen ny relevant autorisasjon; TEST forblir forseglet.
-
-En transporttimeout før første NN-preflight oppstod før CLAIM/modell. Fersk signert
-2s-probe og ny preflight bestod, deretter alle faktiske jobber uten vaktendring.
-Ingen nettverksendring eller ny omstart ble gjort; varig timeoutårsak er uavklart.
-Omstartsplanen er fortsatt07/19 Europe/Oslo, bare ved bevist tom maskin, skip ved
-aktivitet/ukjent. Siste bekreftede boot8 er05.12 kl15:49:01.500UTC; vedlikeholdssjekk002
-ble utsatt uten dispatch. Ikke gjenkjør dens konsumerte operatør. DATA/RUNS ryddes
-bare med retention-eieren etter GX1_RULES regel9.
+H4s tidligere avviste fullprefix-forsøk forblir lukket; M5-resultatet er ingen generell
+dom over prosjektet. Ingen live/paper/broker/ordre/spending/promotion. Økonomi er ikke
+utledet av ATR-mål. Juni2026 er gjenbrukt dev-VAL; TEST scorer kun forward-journalen
+månedlig etter GX1_RULES, aldri for tilpasning. DATA/RUNS ryddes bare med retention-eier.
+Omstartsplan07/19 Europe/Oslo gjelder bare bevist tom maskin, skip ved aktivitet/ukjent.
+Sist verifiserte boot8:05.12 kl15:49:01.500UTC; ingen ny omstart i denne diagnosen.

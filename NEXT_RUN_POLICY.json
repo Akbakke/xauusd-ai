@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T22:44:33.296441+00:00",
+  "observed_utc": "2026-12-05T22:49:39.026438+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "SAME_COHORT_BRIDGE_SOURCE_QUALIFIED_NO_JOB_ADMITTED",
+  "status": "COMPLETE_DIAGNOSIS_RESEARCH_HYPOTHESIS_QUALIFIED_NOT_ADOPTED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Exact CPU bridge preflight and physical SOURCE, then one fixed four-archive same-cohort bridge; no model/training/TEST.",
+  "next_action": "M5 diagnostic subgoal complete. Preserve the fixed aligned-readout hypothesis; no new training, replay, TEST or adoption authorized.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33976,8 +33976,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "SAME_COHORT_BRIDGE_SOURCE_QUALIFIED_NO_JOB_ADMITTED",
-      "observed_utc": "2026-12-05T22:44:33.296441+00:00",
+      "status": "COMPLETE_DIAGNOSIS_RESEARCH_HYPOTHESIS_QUALIFIED_NOT_ADOPTED",
+      "observed_utc": "2026-12-05T22:49:39.026438+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Exact CPU bridge preflight and physical SOURCE, then one fixed four-archive same-cohort bridge; no model/training/TEST.",
+      "next_action": "M5 diagnostic subgoal complete. Preserve the fixed aligned-readout hypothesis; no new training, replay, TEST or adoption authorized.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -43444,7 +43444,7 @@
         "remaining_main_fits": 0
       },
       "next_M5_direction_diagnosis": {
-        "status": "SAME_COHORT_BRIDGE_SOURCE_QUALIFIED_NO_JOB_ADMITTED",
+        "status": "COMPLETE_DIAGNOSIS_RESEARCH_HYPOTHESIS_QUALIFIED_NOT_ADOPTED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PRICE_PATH_DIAG_SCOPE_20261205_001.json",
           "sha256": "6f698aec31b5ab2351faeca2b785f0f76f10b99da12e4e2571d4f9305afeb96c"
@@ -43452,8 +43452,8 @@
         "objective": "Explain the measured M5 terminal-direction and conservative price-path deficit using preserved source, whole-axis saved FIT/SCORE forecasts and true targets; produce one concrete falsifiable solution with explicit evidence classes.",
         "training_authorized": false,
         "TEST_authorized": false,
-        "source_preparation_authorized": true,
-        "saved_output_diagnosis_after_qualification_authorized": true,
+        "source_preparation_authorized": false,
+        "saved_output_diagnosis_after_qualification_authorized": false,
         "source_qualification": {
           "gx1_native_m5_direction_price_path_diagnosis_v1": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_SAME_COHORT_BRIDGE_SOURCE_QUALIFICATION_20261205_001.json",
@@ -43480,10 +43480,30 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DIAG_20261205_001/TERMINAL.json",
               "sha256": "423f59b3ed0e4531e22b8a5736a2384da0b9b5b326521ba9dace0e53e6e9b552"
             }
+          },
+          "bridge": {
+            "stage": "m5_direction_path_bridge_20261205_001",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_PLAN.json",
+              "sha256": "eaabe07f4d4b63e3a5144db70dd20cb95901bf2588fda47dff8ffda875bc0f12"
+            },
+            "status": "CLOSED_CONSUMED_COMPLETE",
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001/CLAIM.json",
+              "sha256": "a5d108e47310e728640fb4d2e780de8237cb3d106524eccac34ed06dbe05942e"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001/RESULT.json",
+              "sha256": "58509366f94f8461dcf80846b60dca7358aaa823c3ae0cd8c32de83658cc66ae"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001/TERMINAL.json",
+              "sha256": "52452b563c0a09e2d0b2197b00b62b9964d6604366f29434b74a4cae58aa2ec6"
+            }
           }
         },
         "active_plan": null,
-        "solution_qualified": false,
+        "solution_qualified": true,
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PRICE_PATH_DIAG_DESIGN_20261205_001.json",
           "sha256": "e2d636794864ddfc3bba74fd4be0da370ded04c768431e56650063e6ec91e1d3"
@@ -43501,7 +43521,16 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DIAG_SOURCE_QUALIFICATION_20261205_001.json",
             "sha256": "f850973b174c3fc1b95b15cf8e85236e156ca1c663639ad06252e98afdeb6602"
           }
-        ]
+        ],
+        "solution_qualification_scope": "DIAGNOSTIC_HYPOTHESIS_ONLY_NOT_ADOPTION_OR_EDGE",
+        "solution_research_contract": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_ALIGNED_READOUT_RESEARCH_CONTRACT_20261205_001.json",
+          "sha256": "b54a7f82945c0a92a82565822855ca26ee2bd11335732bdce3df575518b6475c"
+        },
+        "final_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_DIAGNOSIS_FINAL_REVIEW_20261205_001.json",
+          "sha256": "3d5ddc08f76903f096ed1e4f812e9437210088bfaac0ff467332f56b63ce7b04"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -140434,6 +140463,65 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DIAG_20261205_001_FINAL_MANIFEST.json",
         "sha256": "675b486faabe041c711243f7d0b4ae5391f0bf320d32200364fe8572009da737"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "m5_direction_path_bridge_20261205_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_PLAN.json",
+      "sha256": "eaabe07f4d4b63e3a5144db70dd20cb95901bf2588fda47dff8ffda875bc0f12"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_SAME_COHORT_BRIDGE_SOURCE_QUALIFICATION_20261205_001.json",
+      "sha256": "3b4a70653f499b3c7a08d2b6ac3f0cd193c0c379bd0a7d03deeed5dfd8bf30fa"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_SOURCE_RECEIPT.json",
+        "sha256": "288af1c52c8791dc9a2a8276ba81aba09be3d93676dac7367f5eb0a3bd1ea476"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_SOURCE_MANIFEST.json",
+        "sha256": "cbe9b3799e21cef194a78fa0d0a1f34e8d53a3f3d27b7fc6fc8ab809fe21a1ca"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001/CLAIM.json",
+      "sha256": "a5d108e47310e728640fb4d2e780de8237cb3d106524eccac34ed06dbe05942e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001/RESULT.json",
+      "sha256": "58509366f94f8461dcf80846b60dca7358aaa823c3ae0cd8c32de83658cc66ae"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001/TERMINAL.json",
+      "sha256": "52452b563c0a09e2d0b2197b00b62b9964d6604366f29434b74a4cae58aa2ec6"
+    },
+    "launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_ACTUAL_LAUNCH.log",
+      "sha256": "a5f65f747802df3394939aa3e2aac91bf1e679f083268482d111e441baa18e1c"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_FINAL_RECEIPT.json",
+        "sha256": "25bdd9041b8b62100ed003b42d600bee91faa0a1671acb16952fd8e05d7eb8a2"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_BRIDGE_20261205_001_FINAL_MANIFEST.json",
+        "sha256": "69006f6dbb72fb604d2e17bbf744bd75de956431cf0e51046bed3a66f042087a"
       }
     },
     "FINAL_backup_verified": true
