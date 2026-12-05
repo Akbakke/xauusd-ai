@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T22:49:39.026438+00:00",
+  "observed_utc": "2026-12-05T23:01:21.459142+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "COMPLETE_DIAGNOSIS_RESEARCH_HYPOTHESIS_QUALIFIED_NOT_ADOPTED",
+  "status": "M5_DIAGNOSIS_COMPLETE_FROZEN_2023_SCOPE_AWAITING_AUTHORIZATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "M5 diagnostic subgoal complete. Preserve the fixed aligned-readout hypothesis; no new training, replay, TEST or adoption authorized.",
+  "next_action": "Await fresh explicit authority for qualifying/evaluating the unchanged frozen M5 model on registered2023development. No training/NN/payload replay admitted; active07/19safe restart schedule unchanged.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33976,8 +33976,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "COMPLETE_DIAGNOSIS_RESEARCH_HYPOTHESIS_QUALIFIED_NOT_ADOPTED",
-      "observed_utc": "2026-12-05T22:49:39.026438+00:00",
+      "status": "M5_DIAGNOSIS_COMPLETE_FROZEN_2023_SCOPE_AWAITING_AUTHORIZATION",
+      "observed_utc": "2026-12-05T23:01:21.459142+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "M5 diagnostic subgoal complete. Preserve the fixed aligned-readout hypothesis; no new training, replay, TEST or adoption authorized.",
+      "next_action": "Await fresh explicit authority for qualifying/evaluating the unchanged frozen M5 model on registered2023development. No training/NN/payload replay admitted; active07/19safe restart schedule unchanged.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -39492,15 +39492,15 @@
         "recorded_utc": "2026-12-03T15:26:32.691409+00:00",
         "scope": "gx1-3090 Windows PC and WSL",
         "periodic_planned_restart_requested": true,
-        "fixed_schedule_selected": false,
+        "fixed_schedule_selected": true,
         "restart_only_between_terminal_jobs_after_verified_checkpoints_results_handover_and_backup": true,
         "other_projects_and_unsaved_work_must_be_clear": true,
         "force_terminate_apps_or_jobs_authorized": false,
         "fresh_idle_boot_hardware_proof_required_after_restart": true,
         "consumed_plans_must_not_restart_automatically": true,
-        "current_status": "COMPLETED_VERIFIED_PLANNED_IDLE_PC_RESTART",
-        "last_verified_windows_uptime_hours": 90.92,
-        "last_verified_windows_boot_utc": "2026-11-29T20:32:41.5000000Z",
+        "current_status": "ACTIVE_07_19_SCHEDULE_LATEST_FULL_IDLE_CHECK_DEFERRED",
+        "last_verified_windows_uptime_hours": 7.174023918444444,
+        "last_verified_windows_boot_utc": "2026-12-05T15:49:01.5000000Z",
         "readiness_observed_utc": "2026-12-03T15:27:53.5781101Z",
         "interactive_windows_observed": 0,
         "all_running_WSL_distros": [
@@ -39513,13 +39513,20 @@
         "ssh_service_automatic_running": true,
         "force_restart": false,
         "last_verified_restart": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PC_RESTART_VERIFICATION_20261203_001.json",
-          "sha256": "80527301a281ec392ec9bde0181f5e046acc6a931bfd8147316ec05f44395283"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_IDLE_MAINTENANCE_20261205_001_REVIEW.json",
+          "sha256": "4ad1895145bbd0837b75497424267d6cb2e32d8b4a0661f80482d69a7ee533a3"
         },
-        "last_restart_windows_boot_utc": "2026-12-03T15:32:59.5000000Z",
-        "last_restart_wsl_boot_id": "cb61ee66-c8f4-4632-8317-17034bab5d36",
-        "last_restart_windows_boot_id": 7,
-        "next_rule": "Check uptime/idle between terminal jobs; periodically restart only after verified saved work and fresh whole-host idle check. No fixed schedule, no consumedplan relaunch."
+        "last_restart_windows_boot_utc": "2026-12-05T15:49:01.5000000Z",
+        "last_restart_wsl_boot_id": "17186d7d-f395-4462-b8d2-9351b41298bd",
+        "last_restart_windows_boot_id": 8,
+        "next_rule": "Use existing ACTIVE07/19Europe/Oslo automation only; each dispatch requires complete fresh whole-host idle and saved-work/backup proof. Skip busy or unknown; never force or relaunch consumed jobs.",
+        "schedule_owner": "current_work.direction_low_adverse_work.long_term_edge_goal.restart_request",
+        "last_verified_windows_uptime_observed_utc": "2026-12-05T22:59:27.9861064Z",
+        "latest_boot_observation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EDGE_CURRENT_STATUS_ALIGNMENT_20261205_001.json",
+          "sha256": "0690cefdd118dd4c2a16e89c6d9103f6416f14656818b88852625dd4f9fea439"
+        },
+        "last_reconciled_utc": "2026-12-05T23:01:21.459142+00:00"
       },
       "mechanics_training_admitted": false,
       "next_observation_not_before_utc": null,
@@ -42906,7 +42913,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "M5_DIRECTION_PRICE_PATH_ZERO_FIT_DIAGNOSIS",
+        "current_phase": "M5_DIAGNOSIS_COMPLETE_AWAITING_FROZEN_2023_SCOPE_AUTHORITY",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -42965,8 +42972,8 @@
         },
         "progress_reporting": "Meaningful changes/results/blockers; no minute polling or filler work.",
         "latest_diagnosis": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_INTEGRATED_REVIEW_20261205_001.json",
-          "sha256": "39f6b024454df19b131c111a7aa07ee1832800876548f7a85ef74832ab01290f"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_DIAGNOSIS_FINAL_REVIEW_20261205_001.json",
+          "sha256": "3d5ddc08f76903f096ed1e4f812e9437210088bfaac0ff467332f56b63ce7b04"
         },
         "first_phase_completed_utc": "2026-12-05T16:29:52.529307+00:00",
         "root_cause_fully_isolated": false,
@@ -43001,6 +43008,19 @@
         "latest_M5_diagnostic_scope": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PRICE_PATH_DIAG_SCOPE_20261205_001.json",
           "sha256": "6f698aec31b5ab2351faeca2b785f0f76f10b99da12e4e2571d4f9305afeb96c"
+        },
+        "last_completed_phase": "M5_DIRECTION_PRICE_PATH_AND_IDENTICAL_COHORT_ZERO_FIT_DIAGNOSIS",
+        "latest_M5_diagnostic_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_DIAGNOSIS_FINAL_REVIEW_20261205_001.json",
+          "sha256": "3d5ddc08f76903f096ed1e4f812e9437210088bfaac0ff467332f56b63ce7b04"
+        },
+        "latest_M5_research_readout_contract": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_ALIGNED_READOUT_RESEARCH_CONTRACT_20261205_001.json",
+          "sha256": "b54a7f82945c0a92a82565822855ca26ee2bd11335732bdce3df575518b6475c"
+        },
+        "latest_current_state_alignment": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EDGE_CURRENT_STATUS_ALIGNMENT_20261205_001.json",
+          "sha256": "0690cefdd118dd4c2a16e89c6d9103f6416f14656818b88852625dd4f9fea439"
         }
       },
       "next_H4_support_signal": {
@@ -43531,6 +43551,62 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_DIAGNOSIS_FINAL_REVIEW_20261205_001.json",
           "sha256": "3d5ddc08f76903f096ed1e4f812e9437210088bfaac0ff467332f56b63ce7b04"
         }
+      },
+      "next_M5_frozen_2023_evaluation": {
+        "status": "PENDING_USER_AUTHORIZATION_METADATA_ONLY",
+        "objective": "Test the locked aligned M5 readout on later2023 development with the exact already-fitted2021 model; no new training or candidate selection.",
+        "model_checkpoint": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/FINAL001472.pt",
+          "sha256": "0e17e7c7ed0f6432d28da4571e7335e197984556b42da13923d307e89fd0df06"
+        },
+        "development_start_inclusive_UTC": "2023-01-01",
+        "development_end_exclusive_UTC": "2024-01-01",
+        "registered_issue_rows": 70684,
+        "available_metadata": {
+          "target_certificate": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F2_SCORE_CERTIFICATE.json",
+            "sha256": "5fa4f1f6a5d279885c0a6c6a05a557f2dcccfa108b1ddbbb5e9b1b8a3f4f8a78"
+          },
+          "continuous_target_archive": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F2_SCORE_TARGETS.npz",
+            "sha256": "8fd54eda439fcdcdd0edf932481c01b5d048674fc23a4196809d32c857e27065"
+          },
+          "native_feature_snapshot": {
+            "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+            "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+          },
+          "native_feature_archive": {
+            "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz",
+            "sha256": "5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b"
+          },
+          "frozen2021_normalization": {
+            "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_PREFIX_DATA_20261201_001/F1_NORMALIZATION.json",
+            "sha256": "f0c732258919d8e9d940001ad5ee94bd115106c84dfe184785f3156862f7a65f"
+          },
+          "OOF_calendar_only_not_F2_fit_or_normalization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_001/OOF_PLAN_QUALIFIED.json",
+            "sha256": "aea6e788d493fce68bed7a31224ca3bf3bffb361a702cc02db160eec997afb92"
+          }
+        },
+        "readout_contract": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_ALIGNED_READOUT_RESEARCH_CONTRACT_20261205_001.json",
+          "sha256": "b54a7f82945c0a92a82565822855ca26ee2bd11335732bdce3df575518b6475c"
+        },
+        "source_preparation_authorized": false,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "no_scope_or_plan_admitted": true,
+        "later2023_predictions_from_this_candidate_exist_in_qualified_outputs": false,
+        "requires_zero_update_NN_inference_not_JSON_only": true,
+        "before_first_payload_required": [
+          "Freeze exact source/input/target axes and same2021 normalization. Never reuseF2 fitted statistics.",
+          "Bind one capped data qualification and one frozen checkpoint inference with exact IO, forward counts and hardstop; no backward/optimizer/normalization/target-statistics fit.",
+          "Prebind paired comparison on identical forecast-selected rows versus terminal side and bothconstants, coverage/UNKNOWN/mean-feasibility and all12UTCmonths.",
+          "Prebind existing qualified day/week uncertainty and stability method before2023payload reads; no n_eff or independent-bars claim.",
+          "Preserve physicalSOURCE/FINAL, source and modelstate bookends; stop consumed on failure."
+        ],
+        "approval_question_pending_in_current_chat": true
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
