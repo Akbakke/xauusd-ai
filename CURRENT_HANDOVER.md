@@ -9,16 +9,19 @@ Mac og andre worktrees er lagring. Bevar 33 untracked `configs/research/NATIVE_T
 Disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS gir
 ikke generell fit-autorisasjon. Ingen brukt engangsplan må relanseres.
 
-Det langsiktige edge-målet er UOPPNÅDD. Null-fit-diagnosen og den nye bruker-
-godkjente full2021→2022-kandidaten er fullført. Kandidaten er teknisk PASS,
-vitenskapelig AVVIST: alle fem nødvendige pooledkrav feiler. Alle fire autoriserte
-komponentfits er brukt, alle seks globale porter false, ingen aktiv/preparedplan.
-TEST er forseglet. Ingen videre fit, parameter-/måned-/featureutvalg eller ny
-kandidat er innrømmet. M5 er fortsatt hovedmålet; egen meningsfull retning med
-liten forutgående motbevegelse og nyttig samarbeid mellom alle TF er ukvalifisert.
+Det langsiktige edge-målet er UOPPNÅDD. Alle H4-kandidatporter er forbrukt og
+stengt. Brukeren har nå eksplisitt bestilt én M5-ledet kandidat med liten
+motbevegelse og M15/H1/H4/D1 som støtte, kvalifisering og testtrening etterPASS.
+Ny scope: M5_LOW_ADVERSE_SCOPE_AUTHORIZATION_20261205_001.json. Ingen ny plan/
+claim eller fit er innrømmet ennå; alle seks globale porter false. Source/data/
+modell/INITIAL/mekanikk/kald/ressurskontroller og eksakt budsjett skal bindes før
+fit. Root er integrator; tre avgrensede agenter leser mål/data, native modell og
+uavhengige kvalifiserings-/ressursbevis. TEST forblir forseglet. Full native
+historikk og genuine familier/TF beholdes; gammel firepunktsreferanse er ikke
+samme inputfunksjon. Det gamle ufullførte appmålet er bevart, M5fasen eies avpolicy.
 
 Eiere: current_work.direction_low_adverse_work.long_term_edge_goal,
-next_H4_support_signal og next_H4_full_prefix_preparation.
+next_M5_primary_protocol; gamle H4-porter forblir stengt.
 
 ## Fullført null-fit-diagnose
 
@@ -238,3 +241,24 @@ historiskeutviklingstall er ikke uavhengigbekreftelse eller realisertøkonomi.
 omtrent15–30min, ingenminuttpolling. DATA/RUNS bareviaretentioneieren, ingensletting.
 Push avferdigkode/docs/internepaths/aggregertebevis erautorisert; aldri rådata,
 vekter,secrets ellerforcepush. Git erhistorikkilden.
+
+## M5-kandidat: fastlåst metode og kildekvalifisering
+
+Én ny kandidat predikerer sju kanoniske M5-middelverdier (signert terminal,
+MFE UP/DOWN og nedre/øvre pre-MFE-MAE). Full native M5/M15/H1/H4/D1-historikk,
+alle åtte genuine familier og egen D1-kontekst beholdes. Ingen ny lav-MAE-terskel,
+ny handelsregel eller state-relabel. Original F64 og UNKNOWN beholdes.
+
+DATA får én målprojeksjon per populasjon og ett eget TRAIN-statistikkfit, null
+modeller/NN/optimizer. 31 måltester og 23 DATA-cases samt faktisk metadata med
+alle payloads blokkert bestod. Tidligere 75 vaktkontroller gjenbrukes; to berørte
+maskecounter-cases bestod etter forhåndsbundet 6 row-visits/1 head-forward.
+Egen fersk INITIAL, to WARM-oppdateringer med etterfølgende gradient-only kontakt,
+kald bitidentisk replay og faktisk GPU-beredskap gjenstår før hovedfit.
+Main er fast to kronologiske pass, 1472 oppdateringer, endelig pass2; ingen utvalg.
+SCORE2022 er utviklingsdata. TEST er forseglet. Faste kriterier ble publisert før
+ny M5-SCORE payload; teknisk PASS gir ikke edge/profitt. Ingen DATA/NN kjørt ennå.
+
+Modell47, måling24 og runtime30 unike syntetiske cases bestod. Root fant at
+walltime i checkpoint.steps ville ødelegge kaldparitet; timingen ligger nå
+separat i telemetri, med presis determinismetest. Ingen faktisk NN er kjørt.

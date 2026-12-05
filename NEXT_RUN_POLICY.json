@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T18:38:22.357362+00:00",
+  "observed_utc": "2026-12-05T18:52:51.487249+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_FULL_PREFIX_CANDIDATE_REJECTED_M5_PRIORITY_REVIEW",
+  "status": "M5_PRIMARY_QUALIFICATION_IN_PROGRESS",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Fixed fullprefix candidate complete and rejected (5/5 primary FAIL), all4fits spent, no further fit admitted. Return priority to M5-led meaningful direction/low-preMAE and allTF cooperation; qualify a concrete protocol before any new fit. Preserve allnegative evidence/TESTseal.",
+  "next_action": "Qualify one M5primary/lowpreMAEcandidate using fullnativehistory andcausalM15/H1/H4/D1support, boundedthreeagentreview, reuseexistinginputs/proofs. Exact budgets/source/data/INITIAL/mechanics/cold/resourcegates beforefit; TESTsealed.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Fixed fullprefix candidate complete and rejected (5/5 primary FAIL), all4fits spent, no further fit admitted. Return priority to M5-led meaningful direction/low-preMAE and allTF cooperation; qualify a concrete protocol before any new fit. Preserve allnegative evidence/TESTseal.",
+    "current_activity": "Qualify one M5primary/lowpreMAEcandidate using fullnativehistory andcausalM15/H1/H4/D1support, boundedthreeagentreview, reuseexistinginputs/proofs. Exact budgets/source/data/INITIAL/mechanics/cold/resourcegates beforefit; TESTsealed.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33976,7 +33976,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_FULL_PREFIX_CANDIDATE_REJECTED_M5_PRIORITY_REVIEW",
+      "status": "M5_PRIMARY_QUALIFICATION_IN_PROGRESS",
       "observed_utc": "2026-12-05T18:27:29.967167+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33989,14 +33989,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Fixed fullprefix candidate complete and rejected (5/5 primary FAIL), all4fits spent, no further fit admitted. Return priority to M5-led meaningful direction/low-preMAE and allTF cooperation; qualify a concrete protocol before any new fit. Preserve allnegative evidence/TESTseal.",
+      "next_action": "Qualify one M5primary/lowpreMAEcandidate using fullnativehistory andcausalM15/H1/H4/D1support, boundedthreeagentreview, reuseexistinginputs/proofs. Exact budgets/source/data/INITIAL/mechanics/cold/resourcegates beforefit; TESTsealed.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "FIXED_CANDIDATE_CLOSED_ALL_FITS_CONSUMED",
+      "current_stage": "M5_TARGET_INPUT_MODEL_DESIGN",
       "known_limits": [
         "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
         "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
@@ -42906,10 +42906,10 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "FULL_PREFIX_H4_REJECTED_M5_PRIORITY_UNQUALIFIED",
+        "current_phase": "M5_PRIMARY_ONE_CANDIDATE_QUALIFICATION",
         "edge_proven": false,
         "training_authorized": false,
-        "new_candidate_authorized": false,
+        "new_candidate_authorized": true,
         "TEST_authorized": false,
         "broker_orders_live_paper_spending_promotion_authorized": false,
         "previous_fixed_candidate_budget_consumed": true,
@@ -42989,6 +42989,10 @@
         "latest_all_TF_existing_evidence": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_ALL_TF_EXISTING_EVIDENCE_20261205_001.json",
           "sha256": "3bd93916905d837bd63259de7d087a1455ef44dab8b79acbdc45586acbee1610"
+        },
+        "latest_M5_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCOPE_AUTHORIZATION_20261205_001.json",
+          "sha256": "c02adc91971e0d7cb2b6e0a1f496babcc4867547ec4974ae5c6ead3104196dac"
         }
       },
       "next_H4_support_signal": {
@@ -43265,7 +43269,7 @@
         }
       },
       "next_M5_primary_protocol": {
-        "status": "NOT_YET_QUALIFIED_NO_FIT_SCOPE",
+        "status": "DATA_SOURCE_QUALIFIED_NO_JOB_ADMITTED",
         "existing_all_TF_evidence": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_ALL_TF_EXISTING_EVIDENCE_20261205_001.json",
           "sha256": "3bd93916905d837bd63259de7d087a1455ef44dab8b79acbdc45586acbee1610"
@@ -43273,8 +43277,33 @@
         "motivation": "M5primary meaningfuldirection/lowpreMAE and genuine crossTFutility remainunqualified; earliercompressedview regression gains tiny and hit≠direction. H4negative is not a whole-project verdict.",
         "training_authorized": false,
         "TEST_authorized": false,
-        "candidate_selected": false,
-        "new_plan_or_claim": null
+        "candidate_selected": true,
+        "new_plan_or_claim": null,
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCOPE_AUTHORIZATION_20261205_001.json",
+          "sha256": "c02adc91971e0d7cb2b6e0a1f496babcc4867547ec4974ae5c6ead3104196dac"
+        },
+        "source_data_preparation_authorized": true,
+        "test_training_authorized_after_qualification": true,
+        "candidate_count_maximum": 1,
+        "goal_objective": "One concrete falsifiable M5-primary meaningfuldirection/lowconservativepreMFE-MAE candidate, causal M15/H1/H4/D1support, all genuine families and fullnativehistory; qualify and testtrain after actualgates PASS.",
+        "next_action": "Qualify one M5primary/lowpreMAEcandidate using fullnativehistory andcausalM15/H1/H4/D1support, boundedthreeagentreview, reuseexistinginputs/proofs. Exact budgets/source/data/INITIAL/mechanics/cold/resourcegates beforefit; TESTsealed.",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_MEAN_DESIGN_20261205_001.json",
+          "sha256": "02d06ee84da11213bdea5bf8ecb262299a34143eb93367ba7284f8b194982a91"
+        },
+        "candidate_model_function": "native_m5_low_adverse_mean",
+        "design_addendum": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_DESIGN_ADDENDUM_20261205_001.json",
+          "sha256": "17eca8c23b3f0705f8a9de9403f78cb34be438ca606a89ad622462288d1126c6"
+        },
+        "jobs": {},
+        "source_qualification": {
+          "gx1_native_m5_low_adverse_data_v1": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_DATA_INTEGRATED_SOURCE_QUALIFICATION_20261205_001.json",
+            "sha256": "00234804db3fbec7d44cd8fb212f1da9e1eb04a3476732a0e77a7e5f79c90825"
+          }
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
