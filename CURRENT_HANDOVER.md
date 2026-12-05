@@ -10,8 +10,8 @@ Disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS gir
 ikke generell fit-autorisasjon. Ingen brukt engangsplan må relanseres.
 
 Brukerens langsiktige mål er AKTIVT, edge er UOPPNÅDD. Siste avgrensede null-fit-
-diagnose er fullført. Neste fase er KUN kilde-/data-/ressursforberedelse av én
-fast full2021-FIT→2022-SCORE-protokoll, ikke trening. Ingen aktiv/prepared plan;
+diagnose er fullført. Full2021-FIT→2022-SCORE
+kilde-/data-/nullfit-ressursforberedelse er nå bestått; ingen ny trening. Ingen aktiv/prepared plan;
 alle seks globale porter false. Den tidligere kandidatens treningsbudsjett er
 forbrukt. Ny modellfit krever ny uttrykkelig scopeendring etter konkret klargjøring.
 TEST er forseglet. Ingen fireårsdiagnostikkløkke eller ny kandidat er innrømmet.
@@ -101,7 +101,7 @@ SeparatMac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_202612
 - H4_FROZEN_SUPPORT_SIGNAL_20261205_001/RESULT.json — SHA
   bb00d78d2b2543133276020408fb15e6e004408f68f4a740a35eac534e98f890.
 
-## Full2021→2022: kilde kvalifisert, INITIAL uten fit gjenstår
+## Full2021→2022: INITIAL0fit bestått, ny fitscope avventes
 
 Den faste protokollen bruker samme C=1/48 og alle6264kolonner/femTF, full2021
 FIT70579issues og forhåndsvalgt2022SCORE70881issues. Den tester bredere historisk
@@ -132,24 +132,61 @@ har bevart100%passprogresjon, men separat exitkode ble ikke fanget; siste3har
 exit0. Originale logger og kildebevis er bevart. Eksakt faktisk metadata med
 alle payloadåpninger sperret,234kildeeiere, gamle kildebroer, syntaks,
 stale-path ogdiffcheck bestod. Ingen numerisk solverendring, ekte payloadlesing,
-modellfit, planadmisjon eller TEST-lesing i denne kvalifiseringen.
+modellfit, planadmisjon eller TEST-lesing i kildekvalifiseringen.
 
-Neste eneste jobb er fersk INITIAL0fit under uendrede producer12G/512M/900s-
-vakter. Den kontrollerer begge fullårsmatriser/akser/H4targets og frosne native
-prediksjonspakker, to nullprediksjoner og dominant faktisk minneallokering.
-Full2021H4known60215, klasser15176/15959/29080;2022known60694/UNKNOWN10187.
-Full2021-målene gjenbrukes som kvalifisert, aldri ved halvårskonkatenering.
-Native2022-kildens ekte rolle er SCORE_predictions; CONTROL er kun bevart
-rapportnavn. Ingen nativeforward eller vekter lastes.
+H4_LINEAR_CONTROL_INITIAL_20261205_002 er nå CLOSED_CONSUMED_COMPLETE,
+1claim/1complete/0remaining, exit0,29,871s. Kildecommit
+c93cac98379d9bb1f720432dcf191cc6758f0b71 er pushet. PlanSHA
+c437f74d4e32bb2641b9412837abe46053bfd7f2731f6d7546722b7a089f14d3;
+resultSHA85efbb413b7bf93592d3795072e24c557cf131db5c3f243adfb3fc3c1e53fb2b.
+Ingen aktiv/preparedplan, alle6globaleporter false. Ingen relaunch.
 
-70579×6264F64 er3536854848B; eksisterende fit løkke holder gammel eventkopi
-mens sidekopien lages. Disse tre matrisene krever minst8,115GB samtidig.
-INITIAL måler dette uten estimator/fit, inklusive pointer-/shares_memory-
-kontroll og cgroup/RSS/swap/events, og frigir FIT før SCORE. Dette kvalifiserer
-IKKE L-BFGS-arbeidsminne, faktisk solvertid eller konvergens. WARM og hovedfit
-er STENGT før ny eksplisitt scope. En eventuell ny kandidat må oppgi2hovedfits
-og2små nødvendigeWARMfits, egne porter/SOURCE/FINAL ogstopp ved varsler/avvik.
-Den tidligere kandidatens engangsbudsjett forblir forbrukt.
+Begge F32cachefiler/arraySHA/akser og ekte H4targets ble faktisk kontrollert:
+FIT70579known60215,klasser15176/15959/29080;SCORE70881known60694/UNKNOWN10187.
+SCORE-sertifikatet er helt likt tidligere kvalifisert inlineprojeksjon. Ingen
+halvårskonkatenering. Nativekildens ekte rolle erSCORE_predictions;CONTROL er
+bevart rapportnavn. To frosne nativepakker dekodet uten nativeforward/vekter.
+2nullprediksjoner141460rader,2cacheloads,1FIT5decode,1SCORE15decode,8nativefelt;
+alle eksakte tellere bestod. Fit/NN/norm/targetstats/featurebuild/TEST=0.
+
+Faktisk dominant F64-radkopiprøve:base3536854848B+event3017494080B+ny
+side1560237120B=8114586048B samtidig. sklearnvalidering deler identisk lagring.
+Før-SCORE-probens cgrouppeak10140307456B, cap12884901888B, margin2744594432B;
+alle observerte memoryevents0 ogswap0; anon før/etter identisk. Fire snapshots
+omfatter FIT-kopiprøven FØR SCORE, ikke helejobb-/postSCOREpeak eller solver-
+arbeidsminne/runtime/konvergens. Hele cappedINITIAL fullførte innen uendrede
+producer12G/512M/900s-vakter. Weakrefbeviser FITF64frigitt før SCOREF64.
+
+Uavhengig54metadata- og95resultatkontroller bestod:10resultatJSON, tellere,
+full sertifikatlikhet, analytiske nullbyte-/valid-/lossidentiteter ogminnebytes.
+234kildeeiere/policy/input-bookends bestod; claimedPID avsluttet. Fysisk SOURCE
+6022502B ogFINAL4397663B på separatMac har F_FULLFSYNC/uavhengigmemberreadback.
+H4_FULL_PREFIX_INITIAL_FINAL_REVIEW_20261205_001.json SHA
+9c8bb2caa67c6be7fe16e3d398b377fbc73fc207fa412f0a8b26683c62e2c15d.
+
+Konkret neste forslag, IKKE autorisasjon:
+H4_FULL_PREFIX_NEXT_FIT_SCOPE_PROPOSAL_20261205_001.json SHA
+b727ab3b3a18a21230680355c786617c88d5aeba8171b725bb89cb5e09dbb4b3.
+Én fast C1/48,maxiter2000,full2021FIT→forhåndsvalgt2022developmentSCORE-
+kandidat,2små110radersWARMkomponentfits+2hovedkomponentfits, COLD0fit.
+WARMmetadatautkast med faktisk lukketINITIAL/FINAL-forelder bestod utenpayload.
+Ingen nye fitplaner/claims publisert eller innrømmet. WARM/COLD cap900s og
+scientificcap4479s er faste tak, ikke målt konvergens-/runtimekvalifikasjon.
+Stopp ved varsel/nonfinite/paritet/source/guardfeil; ingen automatiskretry eller
+øktegrenser. Egen WARM/COLD må bestå førhovedfit. Den gamle kandidatporten er
+forbrukt; ny eksplisitt brukerscope trengs før noen av disse4modelltilpasningene.
+
+Metodevedlegg førfit:H4_FULL_PREFIX_PREDECLARED_SENSITIVITY_20261205_001.json
+SHA21017113f601723f6527565072be303bb00c9066c4510ceefd5a1a4e6c50569e.
+Nødvendig pooledgate:sideAUC>0,5, sideNLL/toklasseBrier ogjointNLL/
+multiclassBrier bedre enn egen full2021prior. Likhet/udefinert girikkePASS.
+Alle12måneder,48pooledUnixM5/H4faser og53MondayUTCkalenderuker/leaveoneweek
+rapporteres utenfase-/ukeutvalg,CI,n_eff eller ekstraall48avvisningsgate.
+Dette betyr12vanlige månedsrapporter+48pooledfaser, ikke48×12grid.
+2022 erallerede eksponert utvikling, ikkeurørtbekreftelse. Positivpooledtest
+beviserikkeedge; eventuell stabilitetstolkning kreveregenkvalifisert nullfit-
+kalenderlesing. Gammel2021halvårswrappermåikkekjøresuendret. Ingen ny kilde-
+endring er nødvendig nå; numerikk/funksjon ogbeståttINITIAL beholdes.
 
 Eldre H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001 var tidlig/senere2021,
 C1/max_iter500 og FAILED_CONSUMED, ikke full2021→2022. Eldre
