@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T17:36:07.023882+00:00",
+  "observed_utc": "2026-12-05T18:15:38.503047+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_LONG_TERM_EDGE_INITIAL_PASS_AWAITING_NEW_FIT_SCOPE",
+  "status": "H4_FULL_PREFIX_ONE_CANDIDATE_USER_AUTHORIZED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "INITIAL0fit qualified and physically backed up; request one explicit new full2021FIT/2022developmentSCORE candidate scope (2smallWARM+2mainfits) only after review. No fitting or new plan until user decision.",
+  "next_action": "Prepare one fresh WARM110rows/2fits, canonical preflight and physicalSOURCE, then admit one shot. Require COLD0fit before scientific2fits. No other candidate or TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "INITIAL0fit qualified and physically backed up; request one explicit new full2021FIT/2022developmentSCORE candidate scope (2smallWARM+2mainfits) only after review. No fitting or new plan until user decision.",
+    "current_activity": "Prepare one fresh WARM110rows/2fits, canonical preflight and physicalSOURCE, then admit one shot. Require COLD0fit before scientific2fits. No other candidate or TEST.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33976,7 +33976,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_LONG_TERM_EDGE_INITIAL_PASS_AWAITING_NEW_FIT_SCOPE",
+      "status": "H4_FULL_PREFIX_ONE_CANDIDATE_USER_AUTHORIZED",
       "observed_utc": "2026-12-05T17:36:07.023882+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "INITIAL0fit qualified and physically backed up; request one explicit new full2021FIT/2022developmentSCORE candidate scope (2smallWARM+2mainfits) only after review. No fitting or new plan until user decision.",
+      "next_action": "Prepare one fresh WARM110rows/2fits, canonical preflight and physicalSOURCE, then admit one shot. Require COLD0fit before scientific2fits. No other candidate or TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42906,10 +42906,10 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "INITIAL_COMPLETE_AWAITING_EXPLICIT_NEW_FIT_SCOPE",
+        "current_phase": "ONE_FIXED_CANDIDATE_USER_AUTHORIZED",
         "edge_proven": false,
-        "training_authorized": false,
-        "new_candidate_authorized": false,
+        "training_authorized": true,
+        "new_candidate_authorized": true,
         "TEST_authorized": false,
         "broker_orders_live_paper_spending_promotion_authorized": false,
         "previous_fixed_candidate_budget_consumed": true,
@@ -42977,6 +42977,10 @@
         "latest_next_fit_scope_proposal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_NEXT_FIT_SCOPE_PROPOSAL_20261205_001.json",
           "sha256": "b727ab3b3a18a21230680355c786617c88d5aeba8171b725bb89cb5e09dbb4b3"
+        },
+        "latest_fit_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_FIT_AUTHORIZATION_20261205_001.json",
+          "sha256": "c934444c7606f6ad15752db3a4839c6d6d9c542983071b79560fb443379111a6"
         }
       },
       "next_H4_support_signal": {
@@ -43030,7 +43034,7 @@
         }
       },
       "next_H4_full_prefix_preparation": {
-        "status": "INITIAL_COMPLETE_AWAITING_EXPLICIT_NEW_FIT_SCOPE",
+        "status": "USER_AUTHORIZED_WARM_COLD_MAIN_QUALIFICATION_PENDING",
         "proposal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_NEXT_DESIGN_REVIEW_20261205_001.json",
           "sha256": "6b9a42679c2ace5c8b2a3a4a789ebfc96f70a9a7aa7e91fa13596a53588576a0"
@@ -43040,16 +43044,16 @@
           "sha256": "e78f2db2c33693ca25d9cf8ae158b3c085818abc2d3360b3864e4be3cb1e804b"
         },
         "source_data_resource_preparation_authorized": true,
-        "training_authorized": false,
-        "new_candidate_fit_authorized": false,
+        "training_authorized": true,
+        "new_candidate_fit_authorized": true,
         "TEST_authorized": false,
         "plan": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_INITIAL_20261205_002_PLAN.json",
           "sha256": "c437f74d4e32bb2641b9412837abe46053bfd7f2731f6d7546722b7a089f14d3"
         },
         "old_consumed_candidate_budget_remains_consumed": true,
-        "required_scope_change_before_fitting": true,
-        "next_action": "INITIAL0fit qualified and physically backed up; request one explicit new full2021FIT/2022developmentSCORE candidate scope (2smallWARM+2mainfits) only after review. No fitting or new plan until user decision.",
+        "required_scope_change_before_fitting": false,
+        "next_action": "Prepare one fresh WARM110rows/2fits, canonical preflight and physicalSOURCE, then admit one shot. Require COLD0fit before scientific2fits. No other candidate or TEST.",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_LINEAR_DESIGN_20261205_001.json",
           "sha256": "786b8a4b0ab1e8474531403f9e75a63101e24bdc958a720c8c51e02d7fad3fef"
@@ -43141,6 +43145,17 @@
         "predeclared_sensitivity": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_PREDECLARED_SENSITIVITY_20261205_001.json",
           "sha256": "21017113f601723f6527565072be303bb00c9066c4510ceefd5a1a4e6c50569e"
+        },
+        "fit_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_FIT_AUTHORIZATION_20261205_001.json",
+          "sha256": "c934444c7606f6ad15752db3a4839c6d6d9c542983071b79560fb443379111a6"
+        },
+        "fit_budget": {
+          "maximum_classifier_fits": 4,
+          "admitted_by_role": {},
+          "completed_by_role": {},
+          "remaining_authority": 4,
+          "aborted": false
         }
       }
     },

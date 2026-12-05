@@ -11,10 +11,13 @@ ikke generell fit-autorisasjon. Ingen brukt engangsplan må relanseres.
 
 Brukerens langsiktige mål er AKTIVT, edge er UOPPNÅDD. Siste avgrensede null-fit-
 diagnose er fullført. Full2021-FIT→2022-SCORE
-kilde-/data-/nullfit-ressursforberedelse er nå bestått; ingen ny trening. Ingen aktiv/prepared plan;
+kilde-/data-/nullfit-ressursforberedelse er bestått. Brukeren har nå godkjent én
+fast kandidat,2småWARM+2hovedfits etter beståttCOLD. Ingen aktiv/prepared plan;
 alle seks globale porter false. Den tidligere kandidatens treningsbudsjett er
-forbrukt. Ny modellfit krever ny uttrykkelig scopeendring etter konkret klargjøring.
-TEST er forseglet. Ingen fireårsdiagnostikkløkke eller ny kandidat er innrømmet.
+forbrukt. Ny scope er gitt ved «Ja, kjør test trening» for det konkrete forslaget;
+ingen flere kandidater eller øvrigeTFfits følger. Modellkilde og funksjon er uendret.
+TEST er forseglet. Ingen fireårsdiagnostikkløkke er innrømmet; hver ny rolle
+krever egen eksakt engangsplan/admisjon etter kvalifisering.
 
 Eiere: current_work.direction_low_adverse_work.long_term_edge_goal,
 next_H4_support_signal og next_H4_full_prefix_preparation.
@@ -101,7 +104,7 @@ SeparatMac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_202612
 - H4_FROZEN_SUPPORT_SIGNAL_20261205_001/RESULT.json — SHA
   bb00d78d2b2543133276020408fb15e6e004408f68f4a740a35eac534e98f890.
 
-## Full2021→2022: INITIAL0fit bestått, ny fitscope avventes
+## Full2021→2022: INITIAL bestått, én ny kandidat godkjent
 
 Den faste protokollen bruker samme C=1/48 og alle6264kolonner/femTF, full2021
 FIT70579issues og forhåndsvalgt2022SCORE70881issues. Den tester bredere historisk
@@ -164,7 +167,7 @@ full sertifikatlikhet, analytiske nullbyte-/valid-/lossidentiteter ogminnebytes.
 H4_FULL_PREFIX_INITIAL_FINAL_REVIEW_20261205_001.json SHA
 9c8bb2caa67c6be7fe16e3d398b377fbc73fc207fa412f0a8b26683c62e2c15d.
 
-Konkret neste forslag, IKKE autorisasjon:
+Konkret godkjent forslag, ikke automatisk jobbadmisjon:
 H4_FULL_PREFIX_NEXT_FIT_SCOPE_PROPOSAL_20261205_001.json SHA
 b727ab3b3a18a21230680355c786617c88d5aeba8171b725bb89cb5e09dbb4b3.
 Én fast C1/48,maxiter2000,full2021FIT→forhåndsvalgt2022developmentSCORE-
@@ -174,7 +177,12 @@ Ingen nye fitplaner/claims publisert eller innrømmet. WARM/COLD cap900s og
 scientificcap4479s er faste tak, ikke målt konvergens-/runtimekvalifikasjon.
 Stopp ved varsel/nonfinite/paritet/source/guardfeil; ingen automatiskretry eller
 øktegrenser. Egen WARM/COLD må bestå førhovedfit. Den gamle kandidatporten er
-forbrukt; ny eksplisitt brukerscope trengs før noen av disse4modelltilpasningene.
+forbrukt. Ny brukerautorisasjon er nå gitt for disse4modelltilpasningene:
+H4_FULL_PREFIX_FIT_AUTHORIZATION_20261205_001.json SHA
+c934444c7606f6ad15752db3a4839c6d6d9c542983071b79560fb443379111a6.
+Scopeporten er åpen; alle6globaleporter er fortsatt false mellom faktiske jobber.
+Stopp ved første konkret avvik, ingen relaunch eller ekstrafit. Root eier
+policy/launch; agenter leser kun plan- ogresultatJSON under fryst kjøring.
 
 Metodevedlegg førfit:H4_FULL_PREFIX_PREDECLARED_SENSITIVITY_20261205_001.json
 SHA21017113f601723f6527565072be303bb00c9066c4510ceefd5a1a4e6c50569e.
