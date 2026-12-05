@@ -223,8 +223,16 @@ endret. GX1GpuPowerLimit ogGX1HostTelemetryBridge kjører; CPU-cappedpreflight
 og faktiskdiagnose bestod. Ny nativeGPU-trening hevdes ikke kvalifisert.
 Kvittering H4_IDLE_MAINTENANCE_20261205_001_REVIEW.json/SHA
 4ad1895145bbd0837b75497424267d6cb2e32d8b4a0661f80482d69a7ee533a3.
-Fremtidigvedlikehold følger samme kjente vern, aldri gamle kampanjers restart-
-admisjoner eller ny omstart somautomatiskfeilretry.
+Siste planlagte kontroll05.12 kl19Oslo er UTSATT uten shutdown/retry:
+H4_IDLE_MAINTENANCE_20261205_002_REVIEW.json. Den avsluttende Windows-
+idleforespørselen returnerte exit1 før komplett PRE-kvittering. Statisk finnes
+en feil med doble separatorer i det nye taskfilteret; stderr ble ikke bevart,
+så eksakt runtimeårsak hevdes ikke. Ingen host-/forskningsfeil er bevist.
+002 er forbrukt og skal ikke kjøres igjen. Neste planlagte kontroll må bruke
+fersk kontekst, korrekt kanonisk tasksti og bevart stdout/stderr. Ingen ekstra
+forsøk i samme heartbeat. Siste verifiserte faktiske omstart er fortsatt001.
+Fremtidig vedlikehold følger samme vern; ingen gamle kampanjeadmisjoner,
+automatisk shutdownretry, forskning eller åpning av trenings-/TESTporter.
 
 Varig M5/MTF/26-månedersmål, åttefamilier og niendeD1/makrokontekst består.
 GC/ekstern makro fortsatt utsatt; M1 forbudt i retning. Ingen Entry/Exit/broker/
