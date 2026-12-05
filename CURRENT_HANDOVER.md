@@ -262,3 +262,21 @@ ny M5-SCORE payload; teknisk PASS gir ikke edge/profitt. Ingen DATA/NN kjørt en
 Modell47, måling24 og runtime30 unike syntetiske cases bestod. Root fant at
 walltime i checkpoint.steps ville ødelegge kaldparitet; timingen ligger nå
 separat i telemetri, med presis determinismetest. Ingen faktisk NN er kjørt.
+
+DATA001 er nå CLOSED_CONSUMED_COMPLETE1/1/0, exit0,6.056s, RSS711094272B.
+F64/UNKNOWN og fullakse70579/70881 beholdt; alle736B96-batcher støtter alle7mål.
+Kjent70311/70614 per mål, ukjent268/267. EgenTRAIN-statistikkfit1, alleNN/
+optimizer/normaliseringsfit/SCORE-statistikk/TEST0. SOURCE6078994B ogFINAL7988588B
+er fysisk verifisert påMac. data_review iM5node binder eksakte bevis.
+Native INITIAL/WARM/COLD/main er ennå ikke kjørt; nyCLI-wrapper integreres.
+
+Native wrapper:39 scoped cases og faktisk metadata med248kildeeiere bestod.
+Egen modellkontrakt c2810b50… godtar de faktiske sju mål/statistikkene uten NN.
+Alle240DATA-kildeeiere er bytebevart. Root rettet før kjøring proof-selfref,
+jobbstatuskobling og manglende named M5-IO-firewall ved nyCLI-start. DATA var
+allerede konsumert med streng eksakt fire-NPZ-allowlist/0denials; navngitt
+firewall var ikke aktiv der. Identisk metadata/importreplay med navngitt vakt
+bestod0denials/0payload/0NN. Dette er dokumentert separat uten nyDATA-fit.
+Ny NN-CLI installerer og bookender named firewall før alle feature/modelimports.
+Egen fresh INITIAL0updates, WARM2updates+gradientkontakt, cold1replay og hovedfit
+1472updates gjenstår. Ingen NN/TEST kjørt ennå; alle globale porter er stengt.
