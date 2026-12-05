@@ -9,15 +9,13 @@ Mac og andre worktrees er lagring. Bevar 33 untracked `configs/research/NATIVE_T
 Disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS gir
 ikke generell fit-autorisasjon. Ingen brukt engangsplan må relanseres.
 
-Brukerens langsiktige mål er AKTIVT, edge er UOPPNÅDD. Siste avgrensede null-fit-
-diagnose er fullført. Full2021-FIT→2022-SCORE
-kilde-/data-/nullfit-ressursforberedelse er bestått. Brukeren har nå godkjent én
-fast kandidat,2småWARM+2hovedfits etter beståttCOLD. Ingen aktiv/prepared plan;
-alle seks globale porter false. Den tidligere kandidatens treningsbudsjett er
-forbrukt. Ny scope er gitt ved «Ja, kjør test trening» for det konkrete forslaget;
-ingen flere kandidater eller øvrigeTFfits følger. Modellkilde og funksjon er uendret.
-TEST er forseglet. Ingen fireårsdiagnostikkløkke er innrømmet; hver ny rolle
-krever egen eksakt engangsplan/admisjon etter kvalifisering.
+Det langsiktige edge-målet er UOPPNÅDD. Null-fit-diagnosen og den nye bruker-
+godkjente full2021→2022-kandidaten er fullført. Kandidaten er teknisk PASS,
+vitenskapelig AVVIST: alle fem nødvendige pooledkrav feiler. Alle fire autoriserte
+komponentfits er brukt, alle seks globale porter false, ingen aktiv/preparedplan.
+TEST er forseglet. Ingen videre fit, parameter-/måned-/featureutvalg eller ny
+kandidat er innrømmet. M5 er fortsatt hovedmålet; egen meningsfull retning med
+liten forutgående motbevegelse og nyttig samarbeid mellom alle TF er ukvalifisert.
 
 Eiere: current_work.direction_low_adverse_work.long_term_edge_goal,
 next_H4_support_signal og next_H4_full_prefix_preparation.
@@ -104,102 +102,91 @@ SeparatMac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_202612
 - H4_FROZEN_SUPPORT_SIGNAL_20261205_001/RESULT.json — SHA
   bb00d78d2b2543133276020408fb15e6e004408f68f4a740a35eac534e98f890.
 
-## Full2021→2022: INITIAL bestått, én ny kandidat godkjent
+## Full2021→2022: én kandidat fullført og avvist
 
-Den faste protokollen bruker samme C=1/48 og alle6264kolonner/femTF, full2021
-FIT70579issues og forhåndsvalgt2022SCORE70881issues. Den tester bredere historisk
-TRAIN; datamengde og tidskomposisjon endres samtidig. Ingen ren kausal separasjon
-av drift/memorering, nyC/HPO/kalibrator/klassevekt eller CONTROL-utvalg.
-
-Eksisterende STUDY_F1_TCN_FEATURES_001 FIT_FLAT/SCORE_FLAT gjenbrukes direkte.
-Begge har egen fysiskfilSHA og F32-arraySHA, samme fullF1normalisering,
-inputbinding, akser, view og tekniske profil. Ingen råprovider, featurebygging,
-ny SCOREcache, normaliseringsfit, targetfit eller priorfit trengs. Den faste
-forskningsvisningen bruker fire observerte rader fra hver av de seks sekvensene;
-alle genuine felt/tidsrammer er med, men IKKE samme historikkmengde som hele
-native encoderen. Native sammenligning er derfor ikke lik informasjonsmengde.
-Tidlig2021-komparatoren utelates i denne minste hovedprotokollen; den krever
-egen korrekt H1-normalisering/matrise dersom den senere særskilt kvalifiseres.
-
-H4_FULL_PREFIX_CACHE_REUSE_REVIEW_20261205_001.json SHA
-137545956d1eb03ecf722d3fa1a41e454016d4f85d6f6c3a14d55d3a8eff9d04.
-H4_FULL_PREFIX_LINEAR_DESIGN_20261205_001.json SHA
-786b8a4b0ab1e8474531403f9e75a63101e24bdc958a720c8c51e02d7fad3fef.
-H4_FULL_PREFIX_SOURCE_METADATA_20261205_001.json SHA
-dce760d5661b802cd2447108a20b62e562ead81178481efbfccc6f40a997b6b8.
-H4_FULL_PREFIX_SOURCE_QUALIFICATION_20261205_001.json SHA
-956991e37bd9e722308cbe22564f1384cb7b12547ca77e9158ae238e1b84063e.
-
-101 fokuserte tilfeller bestod:23pure(12nye/11broer),78worker. Første75worker
-har bevart100%passprogresjon, men separat exitkode ble ikke fanget; siste3har
-exit0. Originale logger og kildebevis er bevart. Eksakt faktisk metadata med
-alle payloadåpninger sperret,234kildeeiere, gamle kildebroer, syntaks,
-stale-path ogdiffcheck bestod. Ingen numerisk solverendring, ekte payloadlesing,
-modellfit, planadmisjon eller TEST-lesing i kildekvalifiseringen.
-
-H4_LINEAR_CONTROL_INITIAL_20261205_002 er nå CLOSED_CONSUMED_COMPLETE,
-1claim/1complete/0remaining, exit0,29,871s. Kildecommit
-c93cac98379d9bb1f720432dcf191cc6758f0b71 er pushet. PlanSHA
-c437f74d4e32bb2641b9412837abe46053bfd7f2731f6d7546722b7a089f14d3;
-resultSHA85efbb413b7bf93592d3795072e24c557cf131db5c3f243adfb3fc3c1e53fb2b.
-Ingen aktiv/preparedplan, alle6globaleporter false. Ingen relaunch.
-
-Begge F32cachefiler/arraySHA/akser og ekte H4targets ble faktisk kontrollert:
-FIT70579known60215,klasser15176/15959/29080;SCORE70881known60694/UNKNOWN10187.
-SCORE-sertifikatet er helt likt tidligere kvalifisert inlineprojeksjon. Ingen
-halvårskonkatenering. Nativekildens ekte rolle erSCORE_predictions;CONTROL er
-bevart rapportnavn. To frosne nativepakker dekodet uten nativeforward/vekter.
-2nullprediksjoner141460rader,2cacheloads,1FIT5decode,1SCORE15decode,8nativefelt;
-alle eksakte tellere bestod. Fit/NN/norm/targetstats/featurebuild/TEST=0.
-
-Faktisk dominant F64-radkopiprøve:base3536854848B+event3017494080B+ny
-side1560237120B=8114586048B samtidig. sklearnvalidering deler identisk lagring.
-Før-SCORE-probens cgrouppeak10140307456B, cap12884901888B, margin2744594432B;
-alle observerte memoryevents0 ogswap0; anon før/etter identisk. Fire snapshots
-omfatter FIT-kopiprøven FØR SCORE, ikke helejobb-/postSCOREpeak eller solver-
-arbeidsminne/runtime/konvergens. Hele cappedINITIAL fullførte innen uendrede
-producer12G/512M/900s-vakter. Weakrefbeviser FITF64frigitt før SCOREF64.
-
-Uavhengig54metadata- og95resultatkontroller bestod:10resultatJSON, tellere,
-full sertifikatlikhet, analytiske nullbyte-/valid-/lossidentiteter ogminnebytes.
-234kildeeiere/policy/input-bookends bestod; claimedPID avsluttet. Fysisk SOURCE
-6022502B ogFINAL4397663B på separatMac har F_FULLFSYNC/uavhengigmemberreadback.
-H4_FULL_PREFIX_INITIAL_FINAL_REVIEW_20261205_001.json SHA
-9c8bb2caa67c6be7fe16e3d398b377fbc73fc207fa412f0a8b26683c62e2c15d.
-
-Konkret godkjent forslag, ikke automatisk jobbadmisjon:
-H4_FULL_PREFIX_NEXT_FIT_SCOPE_PROPOSAL_20261205_001.json SHA
-b727ab3b3a18a21230680355c786617c88d5aeba8171b725bb89cb5e09dbb4b3.
-Én fast C1/48,maxiter2000,full2021FIT→forhåndsvalgt2022developmentSCORE-
-kandidat,2små110radersWARMkomponentfits+2hovedkomponentfits, COLD0fit.
-WARMmetadatautkast med faktisk lukketINITIAL/FINAL-forelder bestod utenpayload.
-Ingen nye fitplaner/claims publisert eller innrømmet. WARM/COLD cap900s og
-scientificcap4479s er faste tak, ikke målt konvergens-/runtimekvalifikasjon.
-Stopp ved varsel/nonfinite/paritet/source/guardfeil; ingen automatiskretry eller
-øktegrenser. Egen WARM/COLD må bestå førhovedfit. Den gamle kandidatporten er
-forbrukt. Ny brukerautorisasjon er nå gitt for disse4modelltilpasningene:
-H4_FULL_PREFIX_FIT_AUTHORIZATION_20261205_001.json SHA
+Brukerens «Ja, kjør test trening» åpnet nøyaktig én fast H4-kandidat:
+C=1/48,max_iter=2000, hele2021 FIT70579→hele2022 utviklings-SCORE70881.
+Autorisasjon H4_FULL_PREFIX_FIT_AUTHORIZATION_20261205_001.json SHA
 c934444c7606f6ad15752db3a4839c6d6d9c542983071b79560fb443379111a6.
-Scopeporten er åpen; alle6globaleporter er fortsatt false mellom faktiske jobber.
-Stopp ved første konkret avvik, ingen relaunch eller ekstrafit. Root eier
-policy/launch; agenter leser kun plan- ogresultatJSON under fryst kjøring.
+Forslaget b727ab3b… og metodevedlegget21017113… er beholdt uendret.
+2022 er allerede eksponert utviklingsdata, ikke urørt bekreftelse.
 
-Metodevedlegg førfit:H4_FULL_PREFIX_PREDECLARED_SENSITIVITY_20261205_001.json
-SHA21017113f601723f6527565072be303bb00c9066c4510ceefd5a1a4e6c50569e.
-Nødvendig pooledgate:sideAUC>0,5, sideNLL/toklasseBrier ogjointNLL/
-multiclassBrier bedre enn egen full2021prior. Likhet/udefinert girikkePASS.
-Alle12måneder,48pooledUnixM5/H4faser og53MondayUTCkalenderuker/leaveoneweek
-rapporteres utenfase-/ukeutvalg,CI,n_eff eller ekstraall48avvisningsgate.
-Dette betyr12vanlige månedsrapporter+48pooledfaser, ikke48×12grid.
-2022 erallerede eksponert utvikling, ikkeurørtbekreftelse. Positivpooledtest
-beviserikkeedge; eventuell stabilitetstolkning kreveregenkvalifisert nullfit-
-kalenderlesing. Gammel2021halvårswrappermåikkekjøresuendret. Ingen ny kilde-
-endring er nødvendig nå; numerikk/funksjon ogbeståttINITIAL beholdes.
+Ferdige flatcacher/normalisering/prior/targets ble gjenbrukt. Alle6264kolonner,
+genuine familier og fem TF beholdt. Visningen bruker fire observerte posisjoner
+per sekvens og er ikke lik hele native encoderens historikkmengde. Ingen ny
+normaliserings-/prior-/targetfit, rawprovider, featurebygging, M1/GC eller TEST.
+INITIAL0020fit er gjenbrukt fra forrige bølge;101 fokuserte kildekontroller og
+INITIALs54metadata/95resultatkontroller er gjenbrukt, ingen gjentatt fullsuite.
 
-Eldre H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001 var tidlig/senere2021,
-C1/max_iter500 og FAILED_CONSUMED, ikke full2021→2022. Eldre
-STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001 var annen oppgave:35prisbanemål+40hitBCE,
-2passSGD. Ingen full2021 C1/48-preferansefit er funnet i disse forgjengerne.
+| Rolle05.12.002 | Status | Faktiske komponentfits |
+|---|---|---:|
+| WARM110rader | CLOSED_CONSUMED_COMPLETE; lagret/gjenlastet bitlik prediksjon |2|
+| COLD110rader | CLOSED_CONSUMED_COMPLETE; ferskPID, bitlike akser/input/logits |0|
+| SCIENTIFIC full2021→2022 | CLOSED_CONSUMED_COMPLETE;222,856s |2|
+
+Alle planer har1claim/1complete/0remaining og fysiskSOURCE/FINAL på separatMac
+med F_FULLFSYNC/uavhengig medlemsreadback. WARM22- ogCOLD24 uavhengige JSON-
+kontroller bestod. Hovedreview:1441 kontroller,58 seals,19JSON, ingen avvik.
+Alle tellere=grenser,234kildeeiere/policy/input-bookends bestod. Kilder/solver
+ble ikke endret under kjøringer; kildecommitc673dfe11a6937adb1f36e5b2970503f963642bb.
+Producer12GiB/512MiB, én numerisk tråd og eksisterende vakter ble beholdt.
+Hovedtak4479s; ingen faktisk helejobb-/solverminnetopp er publisert eller hevdet.
+En konkret preCLAIM-lukningsmangel fikk en separat manuell feilgren med root-
+bevis på ledig lås/avsluttet jobb før portlukning; grenen ble ikke kjørt.
+
+| H4 betinget side | FIT2021 | SCORE2022 | Egen frossen FIT-prior påSCORE |
+|---|---:|---:|---:|
+| AUC |0,976404|0,492602|0,5|
+| NLL |0,239812|2,997964|0,693075|
+| Toklasse-Brier |0,134438|0,926514|0,499928|
+
+JointNLL2,551251 motprior1,050737; jointBrier0,907425 mot0,632938.
+Alle fem nødvendige pooledkrav feiler. Alle12måneder er dårligere ennprior på
+både side- ogjointNLL/Brier. MånedsAUC erover0,5i9/12; ingen måneder velges bort.
+JSON-pararitmetikk: innenmånedAUC0,528637, mellom0,489341, pooled0,492602;
+kun8,2978% av rangeringsparene er innenmåned. Dette er deskriptivt, ikkeCI,
+signifikans, n_eff eller kausal forklaring. God FIT generaliserer ikke med denne
+faste oppskriften; et helt treningsår er ikke tilstrekkelig her. Mengde,
+tidskomposisjon, normalisering ogprior endres sammen, så rotårsak er ikke isolert.
+Ingen ekstra C/fit/år eller fase-/ukereplay er kjørt etter negativ pooledgate.
+
+Sluttrapport H4_FULL_PREFIX_ONE_CANDIDATE_FINAL_REVIEW_20261205_001.json SHA
+b3ee711f60ea8c6edc516a3f11d2d2f66812d38c82eb409945e8af420cc54229.
+HovedRESULT SHA df4ca0b38c3b7b8455249d7f79d91d198b1d402356c14a90040f29d6b517501f;
+DIAGNOSTICS SHA b101c1fb9c4c5112cbbbaf170597db525904e093d07a434fbc0a219ee9d0e8f3.
+HovedFINAL5705274B/SOURCE6218697B er fysisk verifisert; checkpoint og negative
+kvitteringer beholdes. Samlet nytt fitbudsjett4/4 brukt, begge scopeporter false.
+Ingen ny trening eller kandidat er innrømmet; ingen relaunch.
+
+## M5 og øvrige TF: eksisterende mål og faktisk gjenværende gap
+
+Tidligere fullF1-prisbane-/hitstudie trente7regresjoner+8hitmål perTF, alle5TF,
+2021FIT→2022utvikling,2pass. Dette er mer enn bare inputstøtte. De nyere
+målrettede nativeforsøkene har derimot konsentrert seg omH1/H4. Ingen nye
+M5/M15/D1fits er kjørt i den avsluttede H4-kandidaten.
+
+| TF | Redusert terminal-MSE på2022 motfrossenFITmiddel | Hitmål bedre påNLL+Brier |
+|---|---:|---:|
+| M5 |0,006371%|8/8|
+| M15 |0,004537%|8/8|
+| H1 |0,002640%|8/8|
+| H4 |−0,023108%|5/8|
+| D1 |0,151711%|4/8|
+
+Små deskriptive forbedringer, ingen etablert retnings-/handelsfordel. Opp/ned-hit
+kan begge inntreffe, og en enkel kausalATRreferanse slår modellens H1/H4any-hit-
+rangering. Issue-relative horisonter beviser ikke automatisk neste helt framtidige
+TF-bar. Firepunktsvisningen er ikke fullnativehistorikk. D1s historiske dags-
+kalenderautoritet forblir UNKNOWN; ikke fjernD1 eller fyll ukjent som kjent.
+
+H4_FULL_PREFIX_ALL_TF_EXISTING_EVIDENCE_20261205_001.json SHA
+3bd93916905d837bd63259de7d087a1455ef44dab8b79acbdc45586acbee1610;
+4JSON-kilder/10MSEpar/formler er uavhengig kontrollert uten payload/fit.
+current_work.direction_low_adverse_work.next_M5_primary_protocol står NOT_YET_QUALIFIED_NO_FIT_SCOPE.
+Neste faglige prioritet er M5-ledet meningsfull retning/lavpreMAE med kausal
+M15/H1/H4/D1-kontekst, genuine familier og fullnativehistorikk. Oppgave/input/
+modell-/baseline-/evalueringsprotokoll må kvalifiseres før ny fitautorisasjon.
+H4-avvisningen er ingen generell dom over M5, nonlinearitet eller markedssignal.
 
 ## Tidligere avvist kandidat og varige grenser
 
