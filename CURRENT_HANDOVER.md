@@ -13,9 +13,13 @@ Det aktive edge-målet videreføres nå med et nytt M5-delmål: forklar svak
 terminalretning og tapet mot alltid-SHORT, og kvalifiser én konkret løsning.
 INGEN NY TRENING. TEST forblir forseglet. Tre agenter har avgrenset lesetilgang
 til kilde/JSON; root eier policy, eventuell éngangs saved-output CPU-diagnose og
-samlet konklusjon. 44 unike avgrensede kildecases og faktisk metadata med alle payload/modellkall
-sperret bestod; 252 kildeeiere, hvorav de gamle248 er bytebevart. Ingen NPZ-/
-modelljobb er innrømmet ennå; seks globale porter false.
+samlet konklusjon. Den første null-fit-diagnosen er COMPLETE, 5.518s, 7NPZ/40felt/21åpninger,
+alle17 modell-/fit-/TEST-tellere0. Resultatet viser et konkret gjenstående
+sammenligningsgap: Pareto lar4310SCOREissues væreuløste; ny side og endret cohort
+må isoleres på identiske rader. Én ny minimal4NPZ/18felt bridge er derfor separat
+forhåndsbundet, ingen gammel plan relanseres. Scope/design under bridge_scope_authorization/
+bridge_design; kvalifisert minste bridge-utvidelse og faktisk metadata med payload/modell sperret.
+Original diagnoseprefiks og alle248 NN-kildeeiere er bytebevart; ingen ny arrayjobb innrømmet ennå. Seks globale porter false.
 Ny statuseier: current_work.direction_low_adverse_work.next_M5_direction_diagnosis.
 Låst null-fit-design: M5_DIRECTION_PRICE_PATH_DIAG_DESIGN_20261205_001.json.
 Panelene skiller T=terminal, Q=MFE-sideforskjell, A=øvre-MAE-fordel og

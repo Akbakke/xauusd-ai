@@ -33,10 +33,16 @@ METRICS_TEST = 'tests/test_native_m5_direction_price_path_diagnosis_metrics_v1.p
 NEW_SOURCES = {SELF, SELF_TEST, METRICS, METRICS_TEST}
 EVIDENCE = Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001')
 NAME = 'M5_DIRECTION_PATH_DIAG_20261205_001'
+BRIDGE_NAME = 'M5_DIRECTION_PATH_BRIDGE_20261205_001'
 DESIGN = {'path': str(EVIDENCE/'M5_DIRECTION_PRICE_PATH_DIAG_DESIGN_20261205_001.json'),
     'sha256': 'e2d636794864ddfc3bba74fd4be0da370ded04c768431e56650063e6ec91e1d3'}
 SCOPE = {'path': str(EVIDENCE/'M5_DIRECTION_PRICE_PATH_DIAG_SCOPE_20261205_001.json'),
     'sha256': '6f698aec31b5ab2351faeca2b785f0f76f10b99da12e4e2571d4f9305afeb96c'}
+BRIDGE_DESIGN = {'path': str(EVIDENCE/'M5_DIRECTION_SAME_COHORT_BRIDGE_DESIGN_20261205_001.json'),
+    'sha256': '8e27bd56b4c920efa50e599129229e97da91e10cb3131f704477f72ca800b316'}
+BRIDGE_SCOPE = {'path': str(EVIDENCE/'M5_DIRECTION_SAME_COHORT_BRIDGE_SCOPE_20261205_001.json'),
+    'sha256': '2063a3df363a4d5da13910fc7e090738fb3bd7efda838dbc271f8c34e4a04a38'}
+BRIDGE_ROLE = 'same_cohort_bridge'
 WORK = 'direction_low_adverse_work'
 NODE = 'next_M5_direction_diagnosis'
 EXECUTION = {'class': 'audit', 'memory': '4G', 'swap': '512M', 'internal_seconds': 900}
@@ -48,6 +54,13 @@ POPULATIONS = ('FIT_PASS001', 'FIT_PASS002', 'SCORE2022')
 PAYLOADS = ('prediction_pass1', 'prediction_pass2', 'prediction_score', 'fit_targets', 'score_targets', 'fit_state', 'score_state')
 OUTPUTS = ('CLAIM.json', 'FIT_PASS001_DIAGNOSTIC.json', 'FIT_PASS002_DIAGNOSTIC.json',
     'SCORE2022_DIAGNOSTIC.json', 'SUMMARY.json', 'RESULT.json', 'TERMINAL.json')
+
+BRIDGE_PAYLOADS = ('prediction_pass2','prediction_score','fit_targets','score_targets')
+BRIDGE_OUTPUTS = ('CLAIM.json','FIT_PASS002_BRIDGE.json','SCORE2022_BRIDGE.json','SUMMARY.json','RESULT.json','TERMINAL.json')
+
+
+def _payloads(plan):
+    return BRIDGE_PAYLOADS if plan.get('role') == BRIDGE_ROLE else PAYLOADS
 
 
 def need(ok, reason):
@@ -74,17 +87,26 @@ def forbid_model_work(*, metadata=False):
     need(not torch.cuda.is_initialized(), 'CUDA_CONTEXT_AFTER_SCOPE')
 
 
-def _scope(policy):
+def _scope(policy, role='diagnostic'):
+    need(role in ('diagnostic',BRIDGE_ROLE),'ROLE')
+    bridge = role == BRIDGE_ROLE
     node = policy['current_work'][WORK][NODE]
-    need(node.get('design') == DESIGN and node.get('scope_authorization') == SCOPE
+    design, scope = (BRIDGE_DESIGN,BRIDGE_SCOPE) if bridge else (DESIGN,SCOPE)
+    need(node.get('bridge_design' if bridge else 'design') == design
+         and node.get('bridge_scope_authorization' if bridge else 'scope_authorization') == scope
          and node.get('training_authorized') is False and node.get('TEST_authorized') is False, 'OWN_SCOPE')
-    auth = read_json(SCOPE)
-    need(auth.get('qualified_one_use_CPU_saved_output_diagnosis_authorized') is True
-         and auth.get('source_and_JSON_audit_authorized') is True
-         and all(auth.get(k) is False for k in ('training_authorized', 'TEST_authorized',
-            'model_or_optimizer_construction_authorized', 'NN_forward_backward_update_authorized',
-            'new_fit_calibration_or_target_statistics_fit_authorized',
-            'new_threshold_cohort_feature_TF_or_checkpoint_selection_authorized')), 'SCOPE_AUTHORITY')
+    auth = read_json(scope)
+    flag = 'qualified_one_use_same_cohort_bridge_authorized' if bridge else 'qualified_one_use_CPU_saved_output_diagnosis_authorized'
+    common = ('training_authorized','TEST_authorized','model_or_optimizer_construction_authorized',
+        'NN_forward_backward_update_authorized','new_fit_calibration_or_target_statistics_fit_authorized')
+    need(auth.get(flag) is True and all(auth.get(k) is False for k in common), 'SCOPE_AUTHORITY')
+    if bridge:
+        need(auth.get('base_scope') == SCOPE and type(auth.get('max_new_invocations')) is int
+             and auth['max_new_invocations'] == 1 and auth.get('new_rule_threshold_or_winner_selection_authorized') is False,
+             'BRIDGE_SCOPE_AUTHORITY')
+    else:
+        need(auth.get('source_and_JSON_audit_authorized') is True
+             and auth.get('new_threshold_cohort_feature_TF_or_checkpoint_selection_authorized') is False, 'SCOPE_AUTHORITY')
     return node
 
 
@@ -96,7 +118,7 @@ def _stat(ref):
 
 
 def _parent(policy, role):
-    job = policy['current_work'][WORK]['next_M5_primary_protocol']['jobs'][role]
+    job = policy['current_work'][WORK][NODE]['jobs']['diagnostic'] if role == 'diagnostic' else policy['current_work'][WORK]['next_M5_primary_protocol']['jobs'][role]
     claim = read_json(job['claim']); plan_ref = claim['plan']; p = read_json(plan_ref); gate = policy[p['stage']]
     need(job.get('status') == 'CLOSED_CONSUMED_COMPLETE'
          and all(job.get(k) == gate.get(k) for k in ('claim', 'result', 'terminal'))
@@ -135,7 +157,8 @@ def _quantiles():
     return q
 
 
-def _facts(policy, source_owners):
+def _facts(policy, source_owners, *, role='diagnostic'):
+    bridge = role == BRIDGE_ROLE
     inputs = {}; parents = {}; past = {}
     for role in ('data', 'scientific'):
         added, keys, p, result, pairs = _parent(policy, role)
@@ -147,37 +170,44 @@ def _facts(policy, source_owners):
          and set(source_owners) == set(pp['source_owners']) | NEW_SOURCES and len(source_owners) == 252
          and all(source_owners[k] == v for k, v in pp['source_owners'].items()), 'ORIGINAL248_AND_NEW4_SOURCE_SCOPE')
     headers = {}; inventory = {}
-    blocks = [('prediction_pass1', result['readouts']['FIT_PASS001']),
-              ('prediction_pass2', result['readouts']['FIT_PASS002']), ('prediction_score', result['SCORE'])]
+    blocks = [('prediction_pass2',result['readouts']['FIT_PASS002']),('prediction_score',result['SCORE'])]
+    if not bridge: blocks.insert(0,('prediction_pass1',result['readouts']['FIT_PASS001']))
     for key, block in blocks:
         ref = block['prediction']['arrays']; inputs[key] = ref; inputs[key+'_score'] = block['score']
         need(all((r['path'], r['sha256']) in pairs['FINAL'] for r in (ref, block['score'])), 'SCI_SAVED_OUTPUT_MEMBERS')
         headers[key] = block['prediction']['array_headers']; inventory[key] = list(headers[key])
         need(set(headers[key]) == set(PRED_KEYS), 'PREDICTION_INVENTORY')
-    for key, result_key in [('task_contract','task_contract'), ('fit_certificate','FIT_target_certificate'),
-            ('score_certificate','SCORE_target_certificate'), ('fit_statistics','FIT_statistics'),
-            ('full_axis_proof','full_axis_proof'), ('state_join_proof','exact_state_window_join')]:
+    documents = [('task_contract','task_contract'),('fit_certificate','FIT_target_certificate'),('score_certificate','SCORE_target_certificate'),('full_axis_proof','full_axis_proof')]
+    if not bridge: documents += [('fit_statistics','FIT_statistics'),('state_join_proof','exact_state_window_join')]
+    for key, result_key in documents:
         ref = dr[result_key]; need((ref['path'],ref['sha256']) in data_pairs['FINAL'], 'DATA_OUTPUT_MEMBER')
         inputs[key] = ref
-    task, cert, stats = targets.require_model_data(read_json(inputs['task_contract']),
-        read_json(inputs['fit_certificate']), read_json(inputs['fit_statistics']))
+    if bridge:
+        task = targets._require_task(read_json(inputs['task_contract']))
+        cert = targets._require_certificate(read_json(inputs['fit_certificate']),task,'FIT')
+    else:
+        task, cert, stats = targets.require_model_data(read_json(inputs['task_contract']),
+            read_json(inputs['fit_certificate']),read_json(inputs['fit_statistics']))
     score_cert = targets._require_certificate(read_json(inputs['score_certificate']), task, 'SCORE')
     for pop, c in (('fit',cert), ('score',score_cert)):
         ref = dr[pop+'_arrays']; inputs[pop+'_targets'] = ref
         need((ref['path'],ref['sha256']) in data_pairs['FINAL'], 'TARGET_ARRAY_MEMBER')
         headers[pop+'_targets'] = c['array_headers']; inventory[pop+'_targets'] = list(c['array_headers'])
-        inputs[pop+'_state'] = dp['inputs'][pop+'_state_arrays']
-        inputs[pop+'_native_certificate'] = dp['inputs'][pop+'_state_certificate']
-        need((inputs[pop+'_native_certificate']['path'],inputs[pop+'_native_certificate']['sha256']) in data_pairs['SOURCE'], 'STATE_SOURCE_METADATA_WITNESS')
-        native = read_json(inputs[pop+'_native_certificate'])
-        full = dp['metadata']['native_state_headers'][pop]
-        need(native['arrays'] == inputs[pop+'_state'] and native['array_headers'] == full
-             and all(native[k] == c[k] for k in ('rows','issue_ns_sha256','source_rows_sha256','lower_ns','upper_ns')), 'NATIVE_TARGET_AXES')
-        headers[pop+'_state'] = {k: full[k] for k in STATE_KEYS}; inventory[pop+'_state'] = list(full)
-        for key in (pop+'_targets', pop+'_state'):
-            for axis in ('issue_ns','source_rows'):
-                need(headers[key][axis] == c['array_headers'][axis], 'HEADER_AXIS_JOIN')
-    for pred, target in [('prediction_pass1','fit_targets'),('prediction_pass2','fit_targets'),('prediction_score','score_targets')]:
+        if not bridge:
+            inputs[pop+'_state'] = dp['inputs'][pop+'_state_arrays']
+            inputs[pop+'_native_certificate'] = dp['inputs'][pop+'_state_certificate']
+            need((inputs[pop+'_native_certificate']['path'],inputs[pop+'_native_certificate']['sha256']) in data_pairs['SOURCE'], 'STATE_SOURCE_METADATA_WITNESS')
+            native = read_json(inputs[pop+'_native_certificate'])
+            full = dp['metadata']['native_state_headers'][pop]
+            need(native['arrays'] == inputs[pop+'_state'] and native['array_headers'] == full
+                 and all(native[k] == c[k] for k in ('rows','issue_ns_sha256','source_rows_sha256','lower_ns','upper_ns')), 'NATIVE_TARGET_AXES')
+            headers[pop+'_state'] = {k: full[k] for k in STATE_KEYS}; inventory[pop+'_state'] = list(full)
+            for key in (pop+'_targets', pop+'_state'):
+                for axis in ('issue_ns','source_rows'):
+                    need(headers[key][axis] == c['array_headers'][axis], 'HEADER_AXIS_JOIN')
+    comparisons = [('prediction_pass2','fit_targets'),('prediction_score','score_targets')]
+    if not bridge: comparisons.insert(0,('prediction_pass1','fit_targets'))
+    for pred, target in comparisons:
         n = headers[target]['issue_ns']['shape'][0]
         need(n == (70881 if pred == 'prediction_score' else 70579)
              and headers[pred]['m5_low_adverse_mean_atr']['shape'] == [n,7]
@@ -185,35 +215,48 @@ def _facts(policy, source_owners):
              and headers[pred]['m5_low_adverse_prediction_valid']['shape'] == [n,7]
              and headers[pred]['m5_low_adverse_prediction_valid']['dtype'] == '|b1'
              and all(headers[pred][k] == headers[target][k] for k in ('issue_ns','source_rows')), 'SAVED_FORECAST_HEADERS')
-    need(len({inputs[k]['path'] for k in PAYLOADS}) == 7 and sum(len(v) for v in headers.values()) == 40, 'EXACT_INPUT_BUDGET')
+    payloads = BRIDGE_PAYLOADS if bridge else PAYLOADS
+    need(len({inputs[k]['path'] for k in payloads}) == (4 if bridge else 7)
+         and sum(len(v) for v in headers.values()) == (18 if bridge else 40), 'EXACT_INPUT_BUDGET')
+    if bridge:
+        added, keys, original_plan, original_result, original_pairs = _parent(policy,'diagnostic')
+        inputs.update(added); parents['diagnostic'] = keys
+        expected = read_json(BRIDGE_DESIGN)['parent_diagnosis_result']
+        need(inputs['parent_diagnostic_result'] == expected and original_plan.get('role') == 'diagnostic'
+             and original_plan.get('kind') == KIND and original_plan.get('inputs',{}).get('design') == DESIGN
+             and read_json(BRIDGE_SCOPE).get('parent_diagnosis_result') == expected,'ORIGINAL_DIAGNOSIS_PARENT')
+        inputs['original_diagnosis_result'] = expected
     return inputs, parents, headers, inventory
 
 
 def build_plan(*, name, source_owners, design):
-    need(name == NAME and design == DESIGN and type(source_owners) is dict and NEW_SOURCES <= set(source_owners)
+    bridge = design == BRIDGE_DESIGN
+    role = BRIDGE_ROLE if bridge else 'diagnostic'
+    expected_name, scope = (BRIDGE_NAME,BRIDGE_SCOPE) if bridge else (NAME,SCOPE)
+    need(name == expected_name and design == (BRIDGE_DESIGN if bridge else DESIGN) and type(source_owners) is dict and NEW_SOURCES <= set(source_owners)
          and all(type(k) is str and not Path(k).is_absolute() and '..' not in Path(k).parts
              and targets._hash(v) and base.sha(base.REPO/k) == v for k,v in source_owners.items()), 'NAME_DESIGN_SOURCE')
     with forbid_model_work(metadata=True):
-        policy = json.loads(base.POLICY.read_text()); _scope(policy); spec = read_json(design)
-        need(spec.get('schema_version') == 'gx1_m5_direction_price_path_diagnosis_design_v1'
-             and spec['scope_authorization'] == SCOPE and spec['input_archives'] == spec['container_decodes'] == 7
-             and spec['decoded_fields'] == 40 and spec['NPZ_file_SHA_bookends'] == 14
+        policy = json.loads(base.POLICY.read_text()); _scope(policy,role); spec = read_json(design)
+        need(spec.get('schema_version') == ('gx1_m5_direction_same_cohort_bridge_design_v1' if bridge else 'gx1_m5_direction_price_path_diagnosis_design_v1')
+             and spec['scope_authorization'] == scope and spec['input_archives'] == spec['container_decodes'] == (4 if bridge else 7)
+             and spec['decoded_fields'] == (18 if bridge else 40) and spec['NPZ_file_SHA_bookends'] == (8 if bridge else 14)
              and spec['new_training_authorized'] is spec['TEST_authorized'] is False, 'LOCKED_DESIGN')
-        inputs, parents, headers, inventory = _facts(policy, source_owners)
+        inputs, parents, headers, inventory = _facts(policy,source_owners,role=role)
         # New authority refs are appended only after closed historical witnesses.
-        inputs.update(design=design, scope_authorization=SCOPE)
+        inputs.update(design=design,scope_authorization=scope)
         quantiles = _quantiles()
     zero = set(spec['zero_work']) | {'classifier_fits','HPO_trials','feature_gathers','checkpoint_loads','output_NPZ_writes'}
     limits = dict.fromkeys(sorted(zero), 0)
-    limits.update(input_container_decodes=7,input_fields_decoded=40,file_SHA_bookends=14,
-        prediction_archives_decoded=3,prediction_fields_decoded=12,target_archives_decoded=2,
-        target_fields_decoded=10,state_archives_decoded=2,state_fields_decoded=18,
-        prediction_row_visits=212039,unique_target_state_rows=141460,diagnosis_calls=3,
-        population_reports_written=3,summary_reports_written=1)
-    stat = {k:_stat(inputs[k]) for k in PAYLOADS}
-    return {'schema_version':SCHEMA+'_plan','kind':KIND,'role':'diagnostic','name':name,'stage':name.lower(),
+    limits.update(input_container_decodes=4 if bridge else 7,input_fields_decoded=18 if bridge else 40,file_SHA_bookends=8 if bridge else 14,
+        prediction_archives_decoded=2 if bridge else 3,prediction_fields_decoded=8 if bridge else 12,target_archives_decoded=2,
+        target_fields_decoded=10,state_archives_decoded=0 if bridge else 2,state_fields_decoded=0 if bridge else 18,
+        prediction_row_visits=141460 if bridge else 212039,unique_target_state_rows=141460,diagnosis_calls=2 if bridge else 3,
+        population_reports_written=2 if bridge else 3,summary_reports_written=1)
+    stat = {k:_stat(inputs[k]) for k in (BRIDGE_PAYLOADS if bridge else PAYLOADS)}
+    return {'schema_version':SCHEMA+'_plan','kind':KIND,'role':role,'name':name,'stage':name.lower(),
         'source_commit':base.git('rev-parse','HEAD'),'source_owners':dict(source_owners),'inputs':inputs,'parents':parents,
-        'output_root':str(EVIDENCE/name),'output_names':list(OUTPUTS),'execution':dict(EXECUTION),'max_invocations':1,
+        'output_root':str(EVIDENCE/name),'output_names':list(BRIDGE_OUTPUTS if bridge else OUTPUTS),'execution':dict(EXECUTION),'max_invocations':1,
         'metadata':{'array_headers':headers,'archive_inventory':inventory,'descriptive_quantiles':quantiles,
             'compressed_input_bytes':sum(v['size'] for v in stat.values()),'all_issue_axis_preserved':True},
         'payload_stat':stat,'limits':limits,'training_authorized':False,'TEST_read_allowed':False,
@@ -222,7 +265,8 @@ def build_plan(*, name, source_owners, design):
 
 def validate_gate(policy, plan, binding, *, admitted):
     need(all(policy.get(k) is False for k in base.CLOSED_FLAGS), 'GLOBAL_FLAGS')
-    node = _scope(policy); gate = policy.get(plan['stage'],{}); job = node.get('jobs',{}).get('diagnostic',{})
+    role = plan.get('role','diagnostic')
+    node = _scope(policy,role); gate = policy.get(plan['stage'],{}); job = node.get('jobs',{}).get('bridge' if role == BRIDGE_ROLE else 'diagnostic',{})
     need(job.get('stage') == plan['stage'] and job.get('plan') == binding
          and node.get('source_qualification',{}).get(SCHEMA) == gate.get('source_qualification'), 'OWN_STAGE_AND_QUALIFICATION')
     need(gate.get('status') == ('ADMITTED_ONE_USE' if admitted else 'PREPARED_NOT_ADMITTED')
@@ -249,7 +293,7 @@ def validate_gate(policy, plan, binding, *, admitted):
 
 
 def payload_guard(plan):
-    paths = {plan['inputs'][k]['path'] for k in PAYLOADS}
+    paths = {plan['inputs'][k]['path'] for k in _payloads(plan)}
     state = {'allowed_input_payload_paths':sorted(paths),'denied_attempts':0,'NPZ_open_calls':0,
         'open_calls_by_path':{p:0 for p in sorted(paths)},'output_payloads_allowed':False}
     def check(event,args):
@@ -275,9 +319,10 @@ def inspect(path, sha256, *, admitted):
     binding = {'path':str(path),'sha256':sha256}
     with forbid_model_work(metadata=True):
         p = read_json(binding); root = Path(p['output_root'])
-        need(p.get('schema_version') == SCHEMA+'_plan' and p.get('kind') == KIND and p.get('role') == 'diagnostic'
-             and p['source_commit'] == base.git('rev-parse','HEAD') and Path(path) == EVIDENCE/(NAME+'_PLAN.json')
-             and root == EVIDENCE/NAME and root.resolve() == root and not root.exists() and not root.is_symlink(), 'CANONICAL_FRESH_PLAN')
+        expected_name = BRIDGE_NAME if p.get('role') == BRIDGE_ROLE else NAME
+        need(p.get('schema_version') == SCHEMA+'_plan' and p.get('kind') == KIND and p.get('role') in ('diagnostic',BRIDGE_ROLE)
+             and p['source_commit'] == base.git('rev-parse','HEAD') and Path(path) == EVIDENCE/(expected_name+'_PLAN.json')
+             and root == EVIDENCE/expected_name and root.resolve() == root and not root.exists() and not root.is_symlink(), 'CANONICAL_FRESH_PLAN')
         dirty = set(base.git('diff','--name-only').splitlines()) | set(base.git('diff','--cached','--name-only').splitlines())
         need(dirty <= {'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'}
              and all(base.sha(base.REPO/k) == v for k,v in p['source_owners'].items()), 'FROZEN_SOURCE')
@@ -310,25 +355,39 @@ def execution_proof():
 
 
 def analyze(plan,binding,root,counts):
-    from gx1.audit.native_m5_direction_price_path_diagnosis_metrics_v1 import diagnose
+    bridge = plan.get('role') == BRIDGE_ROLE
+    if bridge:
+        from gx1.audit.native_m5_direction_price_path_diagnosis_metrics_v1 import same_cohort_bridge
+    else:
+        from gx1.audit.native_m5_direction_price_path_diagnosis_metrics_v1 import diagnose
     arrays = {}
-    for key in PAYLOADS:
+    for key in _payloads(plan):
         arrays[key] = decode_once(plan,key)
         counts['input_container_decodes'] += 1; counts['input_fields_decoded'] += len(arrays[key])
         label = 'prediction' if key.startswith('prediction_') else 'target' if key.endswith('_targets') else 'state'
         counts[label+'_archives_decoded'] += 1; counts[label+'_fields_decoded'] += len(arrays[key])
     counts['unique_target_state_rows'] = len(arrays['fit_targets']['issue_ns'])+len(arrays['score_targets']['issue_ns'])
-    stats = read_json(plan['inputs']['fit_statistics']); spec = read_json(DESIGN)
-    wrapper = {'reference':DESIGN,'value':spec,'descriptive_quantiles':plan['metadata']['descriptive_quantiles']}
+    design, scope = (BRIDGE_DESIGN,BRIDGE_SCOPE) if bridge else (DESIGN,SCOPE)
+    stats = None if bridge else read_json(plan['inputs']['fit_statistics'])
+    wrapper = {'reference':design,'value':read_json(design),'descriptive_quantiles':plan['metadata']['descriptive_quantiles']}
     reports = {}
-    for label,pred,pop,year in [('FIT_PASS001','prediction_pass1','fit','2021'),('FIT_PASS002','prediction_pass2','fit','2021'),('SCORE2022','prediction_score','score','2022')]:
-        result = diagnose(arrays[pred],arrays[pop+'_targets'],stats,native_state=arrays[pop+'_state'],
-            native_source_rows=arrays[pop+'_state']['source_rows'],expected_months=[year+'-'+f'{m:02d}' for m in range(1,13)],design=wrapper)
+    populations = [('FIT_PASS002','prediction_pass2','fit','2021'),('SCORE2022','prediction_score','score','2022')]
+    if not bridge: populations.insert(0,('FIT_PASS001','prediction_pass1','fit','2021'))
+    for label,pred,pop,year in populations:
+        months = [year+'-'+f'{m:02d}' for m in range(1,13)]
+        if bridge:
+            result = same_cohort_bridge(arrays[pred],arrays[pop+'_targets'],expected_months=months,design=wrapper)
+        else:
+            result = diagnose(arrays[pred],arrays[pop+'_targets'],stats,native_state=arrays[pop+'_state'],
+                native_source_rows=arrays[pop+'_state']['source_rows'],expected_months=months,design=wrapper)
         counts['diagnosis_calls'] += 1; counts['prediction_row_visits'] += len(arrays[pred]['issue_ns'])
-        reports[label] = base.publish_json(root,label+'_DIAGNOSTIC.json',result); counts['population_reports_written'] += 1
-    summary = base.publish_json(root,'SUMMARY.json',{'schema_version':SCHEMA+'_summary','plan':binding,
-        'design':DESIGN,'scope_authorization':SCOPE,'reports':reports,'primary_checkpoint_unchanged':'final_pass2',
-        'candidate_remains_rejected':True,'diagnostic_not_rule_selection':True,'training_or_trade_authority':False})
+        reports[label] = base.publish_json(root,label+('_BRIDGE.json' if bridge else '_DIAGNOSTIC.json'),result)
+        counts['population_reports_written'] += 1
+    summary_doc = {'schema_version':SCHEMA+'_summary','plan':binding,'design':design,'scope_authorization':scope,
+        'reports':reports,'primary_checkpoint_unchanged':'final_pass2','candidate_remains_rejected':True,
+        'diagnostic_not_rule_selection':True,'training_or_trade_authority':False}
+    if bridge: summary_doc.update(role=BRIDGE_ROLE,original_diagnosis_result=plan['inputs']['original_diagnosis_result'])
+    summary = base.publish_json(root,'SUMMARY.json',summary_doc)
     counts['summary_reports_written'] += 1
     return {'reports':reports,'summary':summary,'counts':counts,'complete':True}
 
@@ -347,19 +406,19 @@ def run(path,sha256,*,preflight=False):
     counts = dict.fromkeys(plan['limits'],0)
     try:
         with forbid_model_work():
-            for k in PAYLOADS:
+            for k in _payloads(plan):
                 need(base.ref(plan['inputs'][k]['path']) == plan['inputs'][k],'INPUT_SHA_BEFORE')
                 counts['file_SHA_bookends'] += 1
             report = analyze(plan,binding,root,counts)
-            for k in PAYLOADS:
+            for k in _payloads(plan):
                 need(base.ref(plan['inputs'][k]['path']) == plan['inputs'][k],'INPUT_SHA_AFTER')
                 counts['file_SHA_bookends'] += 1
-        need(counts == plan['limits'] and guard['denied_attempts'] == 0 and guard['NPZ_open_calls'] == 21
+        need(counts == plan['limits'] and guard['denied_attempts'] == 0 and guard['NPZ_open_calls'] == 3*len(_payloads(plan))
              and all(v == 3 for v in guard['open_calls_by_path'].values()), 'EXACT_WORK_AND_IO_COUNTS')
         need(base.ref(base.POLICY) == pref and all(base.sha(base.REPO/k) == v for k,v in plan['source_owners'].items()), 'SOURCE_POLICY_BOOKENDS')
         need(all(_stat(plan['inputs'][k]) == v for k,v in plan['payload_stat'].items())
              and all(base.ref(v['path']) == v for v in plan['inputs'].values() if Path(v['path']).suffix == '.json'), 'INPUT_BOOKENDS')
-        need({p.name for p in root.iterdir()} == set(OUTPUTS)-{'RESULT.json','TERMINAL.json'}, 'EXACT_OUTPUTS')
+        need({p.name for p in root.iterdir()} == set(plan['output_names'])-{'RESULT.json','TERMINAL.json'}, 'EXACT_OUTPUTS')
         need(_DIRECTION_FIREWALL.get('denied_attempts') == 0, 'NAMED_FIREWALL_DENIALS')
         result = base.publish_json(root,'RESULT.json',{**report,'schema_version':SCHEMA+'_result','kind':KIND,
             'plan':binding,'claim':claim,'execution':execution,'elapsed_seconds':time.monotonic()-started,

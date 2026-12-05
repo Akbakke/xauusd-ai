@@ -164,3 +164,103 @@ def test_entry_named_firewall_precedes_numpy_and_worker_imports():
     numpy=next(i for i,n in enumerate(nodes) if isinstance(n,ast.Import) and any(a.name=='numpy' for a in n.names))
     assert firewall<numpy
     with pytest.raises(RuntimeError,match='JSON_ONLY_METADATA'):w.read_json({'path':'/forbidden/input.npz','sha256':'a'*64})
+
+
+def bridge_arrays_fixture(tmp_path):
+    p=arrays_fixture(tmp_path);p['role']=w.BRIDGE_ROLE
+    p['inputs']={k:v for k,v in p['inputs'].items() if k in w.BRIDGE_PAYLOADS}
+    p['inputs']['original_diagnosis_result']={'path':'/synthetic/ORIGINAL_RESULT.json','sha256':'f'*64}
+    for field in ('array_headers','archive_inventory'):
+        p['metadata'][field]={k:v for k,v in p['metadata'][field].items() if k in w.BRIDGE_PAYLOADS}
+    p['limits'].update(input_container_decodes=4,input_fields_decoded=18,prediction_archives_decoded=2,
+        prediction_fields_decoded=8,state_archives_decoded=0,state_fields_decoded=0,
+        prediction_row_visits=10,diagnosis_calls=2,population_reports_written=2)
+    return p
+
+
+def test_bridge_callback_reads_only_four_archives_without_state_or_stats(monkeypatch,tmp_path):
+    p=bridge_arrays_fixture(tmp_path);root=tmp_path/'out';root.mkdir();calls=[]
+    name='gx1.audit.native_m5_direction_price_path_diagnosis_metrics_v1';module=ModuleType(name)
+    def bridge(pred,target,*,expected_months,design):
+        assert design['reference']==w.BRIDGE_DESIGN and len(expected_months)==12
+        assert all(not v.flags.writeable for v in pred.values())
+        calls.append((id(target),len(pred['issue_ns'])))
+        return {'schema_version':'synthetic_bridge_only','pooled':{},'per_UTC_month':{}}
+    module.same_cohort_bridge=bridge;monkeypatch.setitem(sys.modules,name,module)
+    def read(r):
+        assert r==w.BRIDGE_DESIGN,'bridge must not load statistics or native state metadata'
+        return {}
+    monkeypatch.setattr(w,'read_json',read)
+    result=w.analyze(p,{},root,dict.fromkeys(p['limits'],0))
+    assert len(calls)==2 and calls[0][0]!=calls[1][0] and result['counts']==p['limits']
+    assert set(result['reports'])=={'FIT_PASS002','SCORE2022'}
+    assert {f.name for f in root.iterdir()}=={'FIT_PASS002_BRIDGE.json','SCORE2022_BRIDGE.json','SUMMARY.json'}
+    assert result['counts']['state_fields_decoded']==result['counts']['target_statistics_fits']==0
+
+
+def test_bridge_binary_guard_has_four_paths_twelve_opens_and_rejects_old_inputs(monkeypatch):
+    hooks=[];monkeypatch.setattr(w.sys,'addaudithook',hooks.append)
+    p={'role':w.BRIDGE_ROLE,'inputs':{k:{'path':'/synthetic/'+k+'.npz'} for k in w.BRIDGE_PAYLOADS}}
+    state=w.payload_guard(p)
+    for _ in range(3):
+        for v in p['inputs'].values():hooks[0]('open',(v['path'],'r',0))
+    assert len(state['allowed_input_payload_paths'])==4 and state['NPZ_open_calls']==12
+    for key in ('prediction_pass1','fit_state','score_state'):
+        with pytest.raises(PermissionError):hooks[0]('open',('/synthetic/'+key+'.npz','r',0))
+    assert state['denied_attempts']==3
+
+
+def bridge_gate_fixture(monkeypatch,admitted):
+    p,plan,binding,docs=gate_fixture(monkeypatch,admitted)
+    old_stage=plan['stage'];gate=p.pop(old_stage);plan.update(role=w.BRIDGE_ROLE,stage=w.BRIDGE_NAME.lower())
+    p[plan['stage']]=gate;work=p['current_work'][w.WORK];work['active_stage']=plan['stage']
+    node=work[w.NODE];node.update(bridge_design=w.BRIDGE_DESIGN,bridge_scope_authorization=w.BRIDGE_SCOPE)
+    node['jobs']['bridge']={'stage':plan['stage'],'plan':binding}
+    docs[w.BRIDGE_SCOPE['path']]={'qualified_one_use_same_cohort_bridge_authorized':True,'base_scope':w.SCOPE,
+        'max_new_invocations':1,'new_rule_threshold_or_winner_selection_authorized':False,
+        **dict.fromkeys(('training_authorized','TEST_authorized','model_or_optimizer_construction_authorized',
+          'NN_forward_backward_update_authorized','new_fit_calibration_or_target_statistics_fit_authorized'),False)}
+    return p,plan,binding,docs
+
+
+@pytest.mark.parametrize('admitted',[False,True])
+def test_bridge_uses_new_scope_and_jobs_bridge_not_original_gate(monkeypatch,admitted):
+    p,plan,binding,_=bridge_gate_fixture(monkeypatch,admitted)
+    w.validate_gate(p,plan,binding,admitted=admitted)
+
+
+@pytest.mark.parametrize('change',['wrong_design','old_scope','old_job','bool_budget'])
+def test_bridge_cannot_borrow_original_authority(monkeypatch,change):
+    p,plan,binding,docs=bridge_gate_fixture(monkeypatch,False);n=p['current_work'][w.WORK][w.NODE]
+    if change=='wrong_design':n['bridge_design']=w.DESIGN
+    elif change=='old_scope':n['bridge_scope_authorization']=w.SCOPE
+    elif change=='old_job':n['jobs'].pop('bridge')
+    else:docs[w.BRIDGE_SCOPE['path']]['max_new_invocations']=True
+    with pytest.raises(RuntimeError):w.validate_gate(p,plan,binding,admitted=False)
+
+
+@pytest.mark.parametrize('bridge',[False,True])
+def test_role_builder_budgets_remain_exact_without_payload_hashing(monkeypatch,bridge):
+    role=w.BRIDGE_ROLE if bridge else 'diagnostic';design=w.BRIDGE_DESIGN if bridge else w.DESIGN
+    scope=w.BRIDGE_SCOPE if bridge else w.SCOPE;name=w.BRIDGE_NAME if bridge else w.NAME
+    owners={k:'a'*64 for k in w.NEW_SOURCES};keys=w.BRIDGE_PAYLOADS if bridge else w.PAYLOADS
+    inputs={k:{'path':'/synthetic/'+k+'.npz','sha256':'b'*64} for k in keys}
+    spec={'schema_version':'gx1_m5_direction_same_cohort_bridge_design_v1' if bridge else 'gx1_m5_direction_price_path_diagnosis_design_v1',
+        'scope_authorization':scope,'input_archives':4 if bridge else 7,'container_decodes':4 if bridge else 7,
+        'decoded_fields':18 if bridge else 40,'NPZ_file_SHA_bookends':8 if bridge else 14,
+        'new_training_authorized':False,'TEST_authorized':False,'zero_work':['model_fits','target_statistics_fits']}
+    monkeypatch.setattr(w.base,'sha',lambda _: 'a'*64);monkeypatch.setattr(w.base,'git',lambda *_:'a'*40)
+    monkeypatch.setattr(w,'_scope',lambda policy,r:None)
+    monkeypatch.setattr(w,'read_json',lambda r:spec if r==design else (_ for _ in ()).throw(AssertionError('unexpected metadata')))
+    def facts(policy,sources,*,role):
+        assert role==('same_cohort_bridge' if bridge else 'diagnostic')
+        with pytest.raises(RuntimeError):np.load('/forbidden.npy')
+        return dict(inputs),{},{},{}
+    monkeypatch.setattr(w,'_facts',facts);monkeypatch.setattr(w,'_quantiles',lambda:[0.,.5,.9,.95,.99,1.])
+    monkeypatch.setattr(w,'_stat',lambda _: {'size':1})
+    p=w.build_plan(name=name,source_owners=owners,design=design)
+    assert p['role']==role and p['inputs']['scope_authorization']==scope and len(p['payload_stat'])==(4 if bridge else 7)
+    assert p['limits']['file_SHA_bookends']==(8 if bridge else 14)
+    assert p['limits']['state_fields_decoded']==(0 if bridge else 18)
+    assert p['limits']['prediction_row_visits']==(141460 if bridge else 212039)
+    assert len(p['output_names'])==(6 if bridge else 7)

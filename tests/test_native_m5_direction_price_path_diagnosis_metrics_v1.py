@@ -241,3 +241,148 @@ def test_additional_mean_upper_bounds_are_linear_not_positivepart_projection(nam
     assert r['conditional_mean_inequalities'][name]['beyond_operand_rounding_count']==1
     assert r['target_inequalities'][name]['beyond_operand_rounding_count']==0
     assert np.array_equal(p,before)
+
+
+# BEGIN GX1 M5 SAME COHORT BRIDGE TESTS 20261205
+
+def _bridge_design_fixture():
+    return {'reference': {'path': '/synthetic/BRIDGE_DESIGN.json', 'sha256': 'b'*64},
+        'value': {'schema_version': 'gx1_m5_direction_same_cohort_bridge_design_v1',
+            'populations': ['FIT_PASS002','SCORE2022'], 'panels': ['fixed']*5,
+            'prediction_rules_unchanged': 'Tsign; strictQ/A Pareto; equality/conflict UNRESOLVED and invalid UNAVAILABLE',
+            'TEST_authorized': False, 'new_training_authorized': False,
+            'diagnostic_Pareto_not_adopted': True, 'original_candidate_remains_rejected': True,
+            'no_positive_edge_inference_from_reused_development': True},
+        'descriptive_quantiles': _design()['descriptive_quantiles']}
+
+
+def _saved_rule_case(*, take=slice(0,4)):
+    case=_fixture(take=take);p=case[0][old_metrics.MEAN_KEY]
+    for j in range(len(p)):
+        t,relation=[(1,-1),(-1,1),(1,0),(-1,-1)][j%4];p[j,0]=t;p[j,2]=p[j,5]=0.
+        if relation==1:p[j,1],p[j,4],p[j,3],p[j,6]=2.,1.,1.,2.
+        elif relation==-1:p[j,1],p[j,4],p[j,3],p[j,6]=1.,2.,2.,1.
+        else:p[j,1],p[j,4],p[j,3],p[j,6]=2.,1.,2.,1.  # Q/A conflict, not state FLAT.
+    return case
+
+
+def _bridge(case,design=None):
+    return owner.same_cohort_bridge(case[0],case[1],expected_months=case[4],design=_bridge_design_fixture()if design is None else design)
+
+
+def test_bridge_exact_full_retained_excluded_and_fixed_flip_sums():
+    r=_bridge(_saved_rule_case())['pooled'];short=r['sum_and_denominator_bridges']['alwaysSHORT']
+    assert r['rows']==4 and r['common_resolved_both_directional']=={'rows':3,'path_known':3,'path_unknown':0}
+    assert {k:v['rows']for k,v in r['fixed_flips'].items()}=={'UP_to_DOWN':1,'DOWN_to_UP':1,'same_UP':0,'same_DOWN':1}
+    assert short['MFE']['old_full_difference_sum']==5 and short['MFE']['old_retained_difference_sum']==1
+    assert short['MFE']['old_excluded_difference_sum']==4 and short['MFE']['new_retained_difference_sum']==-1.5
+    assert short['MFE']['same_cohort_new_minus_original_sum']==short['MFE']['sum_of_fixed_flip_contributions']==-2.5
+    assert short['preMAE_upper']['same_cohort_new_minus_original_sum']==2.5
+    assert short['MFE']['old_full_difference_mean']==1.25
+    assert short['MFE']['retained_contribution_per_old_full_count']==.25 and short['MFE']['excluded_contribution_per_old_full_count']==1
+    assert short['MFE']['same_cohort_new_minus_original_mean']==pytest.approx(-2.5/3)
+    for base in r['sum_and_denominator_bridges'].values():
+        for v in base.values():
+            assert all(v[k]['within_bound']is True for k in('partition_sum_closure','partition_mean_closure','flip_sum_closure','baseline_difference_flip_closure'))
+
+
+def test_bridge_UNKNOWN_flips_and_excluded_outcomes_keep_complete_axis():
+    case=_saved_rule_case();_unknown(case[1],0,slice(1,7));_unknown(case[1],2,slice(1,7));r=_bridge(case)['pooled']
+    assert r['rows']==4 and r['path_known']==2 and r['path_unknown']==2
+    assert r['common_resolved_both_directional']=={'rows':3,'path_known':2,'path_unknown':1}
+    assert r['fixed_flips']['UP_to_DOWN']['path_unknown']==1 and r['fixed_flips']['UP_to_DOWN']['path_known']==0
+    assert r['fixed_flips']['UP_to_DOWN']['new_minus_original']['MFE']['moments']['mean']is None
+    assert r['sum_and_denominator_bridges']['alwaysSHORT']['MFE']['sum_of_fixed_flip_contributions']==-1.5
+    assert r['relations']['original_T_on_excluded_UNRESOLVED']['matched_path_unknown_rows']==1
+    assert r['T_by_Pareto']['UP']['DOWN']['path_unknown']==1
+
+
+def test_bridge_Pareto_resolved_Tzero_invalid_and_Pareto_invalid_remain_separate():
+    case=_saved_rule_case();p=case[0][old_metrics.MEAN_KEY];v=case[0][old_metrics.VALID_KEY]
+    p[0,0]=0;v[1,0]=False;p[1,0]=np.nan
+    p[2,1],p[2,4],p[2,3],p[2,6]=2.,1.,1.,2.
+    v[3,1]=False;p[3,1]=np.nan;r=_bridge(case)['pooled']
+    assert r['Pareto_resolved_all']['rows']==3 and r['common_resolved_both_directional']['rows']==1
+    assert r['resolved_noncomparable_T']=={'rows':2,'path_known':2,'path_unknown':0,'T_exact_zero':1,'T_unavailable':1,'no_original_direction_assigned':True}
+    assert r['T_by_Pareto']['EXACT_ZERO']['DOWN']['rows']==1
+    assert r['T_by_Pareto']['EXACT_ZERO']['DOWN']['original_T_chosen']is None
+    assert r['T_by_Pareto']['EXACT_ZERO']['DOWN']['Pareto_chosen']is not None
+    assert r['relations']['original_T_full']['forecast_directional_rows']==2
+    assert r['relations']['original_T_on_excluded_UNAVAILABLE']['forecast_directional_rows']==1
+    assert r['sum_and_denominator_bridges']['alwaysSHORT']['MFE']['partition_sum_closure']['within_bound']is True
+
+
+def test_bridge_empty_resolved_equality_is_UNKNOWN_and_does_not_choose_winner():
+    case=_saved_rule_case();p=case[0][old_metrics.MEAN_KEY];p[:,1]=p[:,4]
+    r=_bridge(case)['pooled'];b=r['sum_and_denominator_bridges']['alwaysSHORT']['MFE']
+    assert r['Pareto_resolved_all']['rows']==r['common_resolved_both_directional']['rows']==0
+    assert b['same_cohort_new_minus_original_mean']is None and b['flip_sum_closure']['status']=='UNKNOWN'
+    assert b['old_full_count']==b['excluded_UNRESOLVED_count']==4
+    assert b['partition_sum_closure']['within_bound']is True
+    assert r['relations']['Pareto_on_common_resolved']['strict_both_reference_point_criterion']is False
+
+
+def test_bridge_all_unknown_empty_additive_sums_are_not_known_means():
+    case=_saved_rule_case();_unknown(case[1],slice(None),slice(None));r=_bridge(case)['pooled']
+    assert r['rows']==r['path_unknown']==4 and r['path_known']==0
+    for base in r['sum_and_denominator_bridges'].values():
+        for v in base.values():
+            assert v['old_full_count']==v['retained_common_count']==0
+            assert v['old_full_difference_sum']==0 and v['old_full_difference_mean']is None
+            assert v['empty_additive_sum_is_not_known_outcome']is True
+            assert v['same_cohort_new_minus_original_sum']is None
+    json.dumps(r,allow_nan=False)
+
+
+def test_bridge_all_twelve_months_sums_and_cross_table_partition():
+    r=_bridge(_saved_rule_case(take=None));pool=r['pooled'];months=r['per_UTC_month']
+    assert list(months)==[f'2022-{m:02d}'for m in range(1,13)]
+    assert sum(v['rows']for v in months.values())==pool['rows']==24
+    for row in pool['T_by_Pareto']:
+        for column,v in pool['T_by_Pareto'][row].items():
+            assert v['rows']==sum(m['T_by_Pareto'][row][column]['rows']for m in months.values())
+    for base in pool['sum_and_denominator_bridges']:
+        for field,v in pool['sum_and_denominator_bridges'][base].items():
+            for key in('old_full_difference_sum','old_retained_difference_sum','old_excluded_difference_sum','new_retained_difference_sum','sum_of_fixed_flip_contributions'):
+                assert v[key]==pytest.approx(sum(m['sum_and_denominator_bridges'][base][field][key]for m in months.values()))
+
+
+def test_bridge_never_calls_full_diagnosis_state_or_statistics_and_keeps_old_prefix(monkeypatch):
+    def forbidden(*a,**kw):raise AssertionError('unnecessary full diagnosis/state/statistics')
+    monkeypatch.setattr(owner,'diagnose',forbidden);monkeypatch.setattr(target_owner,'state_eval_masks',forbidden);monkeypatch.setattr(old_metrics,'_statistics',forbidden)
+    case=_saved_rule_case();before=copy.deepcopy(case);report=_bridge(case)
+    assert report['scope']['NN_forwards']==report['scope']['fits']==0 and report['scope']['rule_or_winner_selection']is False
+    assert all(np.array_equal(v,before[0][k],equal_nan=True)for k,v in case[0].items())
+    assert all(np.array_equal(v,before[1][k],equal_nan=True)for k,v in case[1].items())
+    import hashlib
+    prefix=Path(owner.__file__).read_text().split('# BEGIN GX1 M5 SAME COHORT BRIDGE 20261205')[0].rstrip()+'\n'
+    assert hashlib.sha256(prefix.encode()).hexdigest()=='dde00b8c82fcc31ec6bd0ba4230d9546099d279759fdd7914fba59c3f5c53ed2'
+
+
+@pytest.mark.parametrize('bad',['schema','authority','changed_rule','prediction_axis','target_unknown'])
+def test_bridge_contract_mismatches_rejected(bad):
+    case=_saved_rule_case();design=_bridge_design_fixture()
+    if bad=='schema':design['value']['schema_version']='old'
+    elif bad=='authority':design['value']['new_training_authorized']=True
+    elif bad=='changed_rule':design['value']['prediction_rules_unchanged']='different rule'
+    elif bad=='prediction_axis':case[0]['source_rows'][0]+=1
+    else:case[1]['target_mask'][0,1:]=False
+    with pytest.raises(RuntimeError):_bridge(case,design)
+
+def test_bridge_large_signed_row_cancellation_uses_absolute_contribution_scale():
+    case=_saved_rule_case();y=case[1]['target_atr'];y[:]=0.
+    y[:,1]=[1e16,1.,0.,0.];y[:,4]=[0.,0.,1e16,0.];y[:,3]=y[:,4];y[:,6]=y[:,1]
+    p=case[0][old_metrics.MEAN_KEY];p[:]=0.;p[:,0]=1.;p[:,1]=2.;p[:,4]=1.;p[:,3]=1.;p[:,6]=2.
+    p[1,1]=p[1,4];p[3,1]=p[3,4]
+    b=_bridge(case)['pooled']['sum_and_denominator_bridges']['alwaysSHORT']['MFE']
+    assert b['partition_sum_closure']['residual']!=0 and b['partition_sum_closure']['within_bound']is True
+    assert b['partition_mean_closure']['residual']!=0 and b['partition_mean_closure']['within_bound']is True
+    assert b['partition_sum_closure']['bound']>abs(b['partition_sum_closure']['residual'])
+    p[:,1]=2.;p[:,4]=1.;p[1,1],p[1,4],p[1,3],p[1,6]=1.,2.,2.,1.
+    b=_bridge(case)['pooled']['sum_and_denominator_bridges']['alwaysSHORT']['MFE']
+    assert b['baseline_difference_flip_closure']['residual']!=0
+    assert b['baseline_difference_flip_closure']['within_bound']is True
+    assert b['baseline_difference_flip_closure']['bound']>abs(b['baseline_difference_flip_closure']['residual'])
+
+
+# END GX1 M5 SAME COHORT BRIDGE TESTS 20261205

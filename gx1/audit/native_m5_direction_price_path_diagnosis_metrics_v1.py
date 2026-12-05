@@ -296,3 +296,129 @@ def diagnose(prediction, targets, fit_statistics, *, native_state, native_source
             'Pareto equality/conflict is UNRESOLVED, invalid is UNAVAILABLE; neither is market FLAT or trade eligibility.',
             'All rows/months and unknown outcomes retained; positive descriptive points cannot change original rejection.',
             'Rank is not probability/NLL, paired outcomes are not independent confirmations, no edge/significance claim.']})
+
+
+# BEGIN GX1 M5 SAME COHORT BRIDGE 20261205
+
+def _bridge_design(wrapper):
+    _need(type(wrapper) is dict and set(wrapper) == {'reference', 'value', 'descriptive_quantiles'}, 'BRIDGE_DESIGN_WRAPPER')
+    value = wrapper['value']; quantiles = wrapper['descriptive_quantiles']
+    _need(type(value) is dict and value.get('schema_version') == 'gx1_m5_direction_same_cohort_bridge_design_v1'
+        and value.get('populations') == ['FIT_PASS002', 'SCORE2022'] and type(value.get('panels')) is list and len(value['panels']) == 5
+        and 'Tsign; strictQ/A Pareto' in value.get('prediction_rules_unchanged', '')
+        and 'UNRESOLVED' in value['prediction_rules_unchanged'] and 'UNAVAILABLE' in value['prediction_rules_unchanged']
+        and all(value.get(k) is False for k in ('TEST_authorized', 'new_training_authorized'))
+        and all(value.get(k) is True for k in ('diagnostic_Pareto_not_adopted', 'original_candidate_remains_rejected', 'no_positive_edge_inference_from_reused_development'))
+        and type(quantiles) in (list, tuple) and len(quantiles) > 1 and quantiles[0] == 0 and quantiles[-1] == 1
+        and all(type(v) in (float, int) and math.isfinite(v) for v in quantiles)
+        and all(a < b for a, b in zip(quantiles, quantiles[1:])), 'BRIDGE_FIXED_METHOD')
+    return {'reference': target_owner._ref(wrapper['reference']), 'value_semantic_sha256': target_owner._sha(value),
+        'descriptive_quantiles': list(quantiles), 'hard_file_SHA_authentication_owner': 'caller_worker'}, np.asarray(quantiles, np.float64)
+
+
+def _bridge_cross_cell(rows, tcode, pcode, y, known):
+    observed = rows & known[:, 1]
+    refs = {side: {field: original._distribution(y[observed, index]) for field, index in
+        (('MFE', 1 if code == 1 else 4), ('preMAE_upper', 3 if code == 1 else 6))}
+        for side, code in (('alwaysLONG', 1), ('alwaysSHORT', -1))}
+    return {'rows': int(rows.sum()), 'path_known': int(observed.sum()), 'path_unknown': int((rows & ~known[:, 1]).sum()),
+        'terminal_known': int((rows & known[:, 0]).sum()), 'terminal_unknown': int((rows & ~known[:, 0]).sum()),
+        'fixed_references': refs,
+        'original_T_chosen': refs['alwaysLONG' if tcode == 1 else 'alwaysSHORT'] if tcode in (-1, 1) else None,
+        'Pareto_chosen': refs['alwaysLONG' if pcode == 1 else 'alwaysSHORT'] if pcode in (-1, 1) else None}
+
+
+def same_cohort_bridge(prediction, targets, *, expected_months, design):
+    """Separate fixed side flips from excluded cohorts, with no new forecast rule."""
+    binding, quantiles = _bridge_design(design); lower, upper = original._months(expected_months)
+    n = target_owner._domain(targets, lower_ns=lower, upper_ns=upper)
+    _need(type(prediction) is dict and set(prediction) == {'issue_ns', 'source_rows', original.MEAN_KEY, original.VALID_KEY}, 'BRIDGE_PREDICTION_FIELDS')
+    p, valid = prediction[original.MEAN_KEY], prediction[original.VALID_KEY]
+    _need(isinstance(p, np.ndarray) and isinstance(valid, np.ndarray) and p.dtype == np.float32
+        and valid.dtype == np.bool_ and p.shape == valid.shape == (n, 7) and np.isfinite(p[valid]).all()
+        and prediction['issue_ns'].dtype == prediction['source_rows'].dtype == np.int64
+        and np.array_equal(prediction['issue_ns'], targets['issue_ns']) and np.array_equal(prediction['source_rows'], targets['source_rows']), 'BRIDGE_PREDICTION_AXES')
+    y, known = targets['target_atr'], targets['target_mask']; p = p.astype(np.float64)
+    terminal = np.full(n, 2, np.int8); terminal[valid[:, 0]] = np.sign(p[valid[:, 0], 0]).astype(np.int8)
+    q, qvalid = _linear(p, valid, CONTRASTS['Q']); a, avalid = _linear(p, valid, CONTRASTS['A']); available = qvalid & avalid
+    pareto = np.full(n, 2, np.int8); pareto[available] = 0
+    pareto[available & (q > 0) & (a > 0)] = 1; pareto[available & (q < 0) & (a < 0)] = -1
+    tdir = (terminal == 1) | (terminal == -1); resolved = (pareto == 1) | (pareto == -1)
+    months = targets['issue_ns'].astype('datetime64[ns]').astype('datetime64[M]').astype(str)
+    _need(set(months) <= set(expected_months), 'BRIDGE_DECLARED_CALENDAR')
+
+    def panel(rows):
+        common = rows & resolved & tdir; unresolved = rows & (pareto == 0); unavailable = rows & (pareto == 2)
+        relations = {'original_T_full': _relation(rows, terminal, y, known, quantiles, zero_label='EXACT_ZERO'),
+            'original_T_on_common_resolved': _relation(common, terminal, y, known, quantiles, zero_label='EXACT_ZERO'),
+            'Pareto_on_common_resolved': _relation(common, pareto, y, known, quantiles, zero_label='UNRESOLVED'),
+            'original_T_on_excluded_UNRESOLVED': _relation(unresolved, terminal, y, known, quantiles, zero_label='EXACT_ZERO'),
+            'original_T_on_excluded_UNAVAILABLE': _relation(unavailable, terminal, y, known, quantiles, zero_label='EXACT_ZERO')}
+        tc = {'UP': 1, 'DOWN': -1, 'EXACT_ZERO': 0, 'UNAVAILABLE': 2}; pc = {'UP': 1, 'DOWN': -1, 'UNRESOLVED': 0, 'UNAVAILABLE': 2}
+        cross = {tn: {pn: _bridge_cross_cell(rows & (terminal == tv) & (pareto == pv), tv, pv, y, known)
+            for pn, pv in pc.items()} for tn, tv in tc.items()}
+        observed = common & known[:, 1]; flips = {}; totals = {'MFE': 0., 'preMAE_upper': 0.}; absolute = {'MFE': 0., 'preMAE_upper': 0.}
+        for name, old, new in (('UP_to_DOWN', 1, -1), ('DOWN_to_UP', -1, 1), ('same_UP', 1, 1), ('same_DOWN', -1, -1)):
+            selected = common & (terminal == old) & (pareto == new); seen = selected & known[:, 1]
+            values = {'MFE': y[seen, 4 if new == -1 else 1]-y[seen, 4 if old == -1 else 1],
+                'preMAE_upper': y[seen, 6 if new == -1 else 3]-y[seen, 6 if old == -1 else 3]}
+            flips[name] = {'rows': int(selected.sum()), 'path_known': int(seen.sum()), 'path_unknown': int((selected & ~known[:, 1]).sum()), 'new_minus_original': {}}
+            for field, value in values.items():
+                totals[field] += _sum(value); absolute[field] += _sum(np.abs(value))
+                flips[name]['new_minus_original'][field] = {'moments': _moments(value, quantiles),
+                    'positive_sum': _sum(value[value > 0]), 'negative_sum': _sum(value[value < 0]), 'zero_count': int((value == 0).sum())}
+        full = relations['original_T_full']; retained = relations['original_T_on_common_resolved']; new = relations['Pareto_on_common_resolved']
+        excluded = [relations['original_T_on_excluded_UNRESOLVED'], relations['original_T_on_excluded_UNAVAILABLE']]
+        nf, nr = full['matched_path_known_rows'], retained['matched_path_known_rows']; bridges = {}
+        _need(nr == new['matched_path_known_rows'] == int(observed.sum()), 'BRIDGE_IDENTICAL_COMPARISON_COHORT')
+        _need(full['forecast_directional_rows'] == retained['forecast_directional_rows']+sum(v['forecast_directional_rows'] for v in excluded)
+            and nf == nr+sum(v['matched_path_known_rows'] for v in excluded), 'BRIDGE_DIRECTIONAL_PARTITION')
+        for baseline in ('alwaysSHORT', 'alwaysLONG'):
+            bridges[baseline] = {}
+            for field in ('MFE', 'preMAE_upper'):
+                def contribution(relation):
+                    value = relation['row_contribution_identities'][baseline][field]['row_contributions']['sum']
+                    return 0. if value is None else value
+                def absolute_contribution(relation):
+                    entry = relation['row_contribution_identities'][baseline][field]
+                    return entry['positive_sum']-entry['negative_sum']
+                sf, sr, sn = contribution(full), contribution(retained), contribution(new); se = sum(contribution(v) for v in excluded)
+                partition_scale = absolute_contribution(full)+absolute_contribution(retained)+sum(absolute_contribution(v) for v in excluded)
+                chosen_old = retained['matched_references']['chosen_relation_side'][field]['sum']; chosen_new = new['matched_references']['chosen_relation_side'][field]['sum']
+                direct = chosen_new-chosen_old if nr else None
+                bridges[baseline][field] = {'old_full_count': nf, 'retained_common_count': nr,
+                    'excluded_UNRESOLVED_count': excluded[0]['matched_path_known_rows'], 'excluded_UNAVAILABLE_count': excluded[1]['matched_path_known_rows'],
+                    'old_full_difference_sum': sf, 'old_retained_difference_sum': sr, 'old_excluded_difference_sum': se,
+                    'new_retained_difference_sum': sn, 'partition_sum_closure': _close(sf, sr+se, scale=partition_scale),
+                    'old_full_difference_mean': sf/nf if nf else None,
+                    'retained_contribution_per_old_full_count': sr/nf if nf else None,
+                    'excluded_contribution_per_old_full_count': se/nf if nf else None,
+                    'partition_mean_closure': _close(sf/nf if nf else None, (sr+se)/nf if nf else None, scale=partition_scale/nf if nf else None),
+                    'same_cohort_new_minus_original_sum': direct,
+                    'sum_of_fixed_flip_contributions': totals[field],
+                    'flip_sum_closure': _close(direct, totals[field] if nr else None, scale=abs(chosen_old)+abs(chosen_new)+absolute[field] if nr else None),
+                    'baseline_difference_flip_closure': _close(sn-sr if nr else None, totals[field] if nr else None, scale=absolute_contribution(new)+absolute_contribution(retained)+absolute[field]),
+                    'same_cohort_new_minus_original_mean': direct/nr if nr else None,
+                    'flip_contribution_per_same_cohort_count': totals[field]/nr if nr else None,
+                    'empty_additive_sum_is_not_known_outcome': True}
+        noncomparable = rows & resolved & ~tdir
+        return {'rows': int(rows.sum()), 'path_known': int((rows & known[:, 1]).sum()), 'path_unknown': int((rows & ~known[:, 1]).sum()),
+            'Pareto_resolved_all': {'rows': int((rows & resolved).sum()), 'path_known': int((rows & resolved & known[:, 1]).sum()), 'path_unknown': int((rows & resolved & ~known[:, 1]).sum())},
+            'common_resolved_both_directional': {'rows': int(common.sum()), 'path_known': nr, 'path_unknown': int((common & ~known[:, 1]).sum())},
+            'resolved_noncomparable_T': {'rows': int(noncomparable.sum()), 'path_known': int((noncomparable & known[:, 1]).sum()), 'path_unknown': int((noncomparable & ~known[:, 1]).sum()),
+                'T_exact_zero': int((noncomparable & (terminal == 0)).sum()), 'T_unavailable': int((noncomparable & (terminal == 2)).sum()), 'no_original_direction_assigned': True},
+            'T_by_Pareto': cross, 'relations': relations, 'fixed_flips': flips, 'sum_and_denominator_bridges': bridges,
+            'same_observed_comparison_cohort': True, 'unknown_or_resolved_targets_used_to_select_forecast_cohort': False}
+
+    return original._seal({'schema_version': SCHEMA+'_same_cohort_bridge', 'design': binding,
+        'expected_months': list(expected_months), 'observed_months': sorted(set(months)),
+        'input_array_headers': {'prediction': target_owner._headers(prediction), 'targets': target_owner._headers(targets)},
+        'pooled': panel(np.ones(n, bool)), 'per_UTC_month': {month: panel(months == month) for month in expected_months},
+        'scope': {'fits': 0, 'NN_forwards': 0, 'TEST_rows': 0, 'state_or_statistics_fit': False, 'rule_or_winner_selection': False},
+        'interpretation_limits': ['C=Pareto-resolved intersect original-T-directional uses forecasts only; complete R and Tties/invalid remain in cross table.',
+            'Raw differences are ATR sums; mean normalization uses explicit observedcounts, never guessed same-cohort denominators.',
+            'Unknown selected outcomes are retained but have no invented realisedcontribution; empty means areUNKNOWN.',
+            'Side flips and excluded unresolved/unavailable effects are separate; no cohortmean change is causalproof or edge.',
+            'Both forecast rules and original rejection remain unchanged; no new training, threshold, mappingadoption or trade authority.']})
+
+# END GX1 M5 SAME COHORT BRIDGE 20261205
