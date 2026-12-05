@@ -4657,7 +4657,7 @@ def test_h4_budget002_source_bridge_preserves_execute_data_scoring_bytes():
     def function(source):
         node=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef)and n.name=='_h4_linear_execute')
         return ast.get_source_segment(source,node)
-    assert function(current)==function(old)
+    assert function(x._h4_fullprefix_worker_projection(current))==function(old)
 
 
 # BEGIN GX1 FROZEN H4 CONTRIBUTION WORKER TESTS 20261205
@@ -5201,7 +5201,7 @@ def test_h4_horizon_legacy_source_bridge_preserves_original_numerics():
     pure = x._h4_linear_owner()
     source = (x.base.REPO / 'gx1/contracts/entry_direction_probability_reference_v1.py').read_text()
     import hashlib
-    projected = pure.h4_horizon_source_projection(pure.h4_support_source_projection(source))
+    projected = pure.h4_horizon_source_projection(pure.h4_support_source_projection(pure.h4_full_prefix_source_projection(source)))
     assert hashlib.sha256(projected.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
 
 
@@ -5211,7 +5211,7 @@ def test_h4_horizon_legacy_source_bridge_rejects_metadata_or_numeric_tampering(m
     def changed(path, *args, **kwargs):
         value = original(path, *args, **kwargs)
         if owner == 'worker_metadata' and path == x.base.REPO / x.SELF_PATH:
-            old = '        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN)'
+            old = '        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN,H4_FULL_PREFIX_LINEAR_DESIGN)'
             assert old in value
             return value.replace(old, '        new_budget = True', 1)
         if owner == 'pure_numeric' and path == x.base.REPO / 'gx1/contracts/entry_direction_probability_reference_v1.py':
@@ -5222,8 +5222,8 @@ def test_h4_horizon_legacy_source_bridge_rejects_metadata_or_numeric_tampering(m
     monkeypatch.setattr(Path, 'read_text', changed)
     bridge = x.h4_contribution_source_bridge if owner == 'pure_numeric' else x.h4_linear_source_bridge
     error = RuntimeError if owner == 'pure_numeric' else ValueError
-    pattern = ('H4_SUPPORT_SOURCE_' if owner == 'pure_numeric' else
-        'H4_(LINEAR_(SOURCE|WARNING_PURE|BUDGET002)|HORIZON_SOURCE)_')
+    pattern = ('H4_FULL_PREFIX_SOURCE_' if owner == 'pure_numeric' else
+        'H4_(LINEAR_(SOURCE|WARNING_PURE|BUDGET002)|HORIZON_SOURCE|FULL_PREFIX_SOURCE)_')
     with pytest.raises(error, match=pattern):
         bridge()
 
@@ -5463,3 +5463,502 @@ def test_h4_support_signal_new_current_refs_are_bound_after_historical_parent_wi
     assert plan['inputs']['previous_goal_review'] == spec['previous_goal_review']
     assert plan['inputs']['data_semantics_audit'] == spec['data_semantics_audit']
     assert spec['previous_goal_review'] in reads and spec['data_semantics_audit'] in reads
+
+
+# BEGIN GX1 FULL PREFIX CACHED H4 LINEAR WORKER TESTS 20261205
+
+def _fullprefix_target(n=4, year=2021):
+    lo = int(np.datetime64(str(year)+'-01-01', 'ns').astype(np.int64))
+    hi = int(np.datetime64(str(year+1)+'-01-01', 'ns').astype(np.int64))
+    issue = lo + np.arange(n, dtype=np.int64)*300_000_000_000
+    labels = np.arange(n, dtype=np.int64)%4; labels[labels == 3] = -1
+    known = labels >= 0
+    target = {'issue_ns': issue, 'source_rows': np.arange(n, dtype=np.int64),
+        'preference_class': labels, 'preference_mask': known,
+        'preference_available_ns': np.where(known, issue+240*60_000_000_000, -1)}
+    axis = {'rows': n, 'known_rows': int(known.sum()), 'unknown_rows': int((~known).sum()),
+        'class_counts': np.bincount(labels[known], minlength=3).tolist(), 'lower_ns': lo, 'upper_ns': hi,
+        'issue_ns_sha256': x.base.digest(issue), 'source_rows_sha256': x.base.digest(target['source_rows'])}
+    return target, axis
+
+
+def _fullprefix_metadata_fixture(monkeypatch, tmp_path):
+    from gx1.models import native_m5_price_path_research_v1 as views
+    view = views.contract(); _, fit = _fullprefix_target(); _, score = _fullprefix_target(year=2022)
+    keys = ('fold_manifest', 'features_result', 'normalization', 'input_binding', 'task_contract',
+        'h4_fit_certificate', 'h4_fit_class_prior', 'h4_fit_arrays', 'h4_full_axis_proof')
+    inputs = {k: ref('/synthetic_'+k+('.npz' if k == 'h4_fit_arrays' else '.json')) for k in keys}
+    flats = {k: ref('/synthetic_'+k+'_flat.npy') for k in ('fit', 'score')}
+    qualification_ref = ref('/synthetic_cache_qualification.json')
+    axes = {k: {name: a[name] for name in ('rows', 'lower_ns', 'upper_ns', 'issue_ns_sha256', 'source_rows_sha256')}
+        for k, a in (('fit', fit), ('score', score))}
+    norm = {'contract_sha256': 'b'*64, 'execution_profile': view['profile_binding']}
+    identity = {'inputs': {'old_fold_manifest': inputs['fold_manifest']}, 'populations': axes,
+        'normalization_sha256': norm['contract_sha256'], 'view_contract_sha256': view['contract_sha256'],
+        'target_contract_sha256': 'OLD_TARGET_NOT_NEW_H4', 'head_profile_sha256': 'OLD_HEAD'}
+    qualification = {'identity': copy.deepcopy(identity), 'full_population_checked': True,
+        'populations': {k: {'shape': [a['rows'], 6264], 'dtype': '<f4', 'flat_array_sha256': 'c'*64}
+            for k, a in (('fit', fit), ('score', score))}}
+    coverage = copy.deepcopy(view['history_loss'])
+    feature = {'identity': copy.deepcopy(identity), 'feature_qualification': qualification_ref,
+        'coverage': coverage, 'full_native_equal_information_claim': False,
+        'view_bindings': {k: {'flat': v} for k, v in flats.items()}}
+    spec = {'schema_version': 'gx1_H4_full_prefix_linear_design_v1',
+        'status': 'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION', 'profile': 'h4_linear_cpu',
+        'model_function': 'linear_h4_factored_preference', 'input_view': view,
+        'input_view_owner': ref('/synthetic_view_owner.py'),
+        'solver_config': x._h4_linear_owner().h4_linear_solver_config(x.H4_FULL_PREFIX_LINEAR_DESIGN),
+        'execution': copy.deepcopy(x.EXECUTION), 'fresh_INITIAL_and_mechanics_required': True,
+        'full_native_equal_information_claim': False, 'scientific_execution_ceiling_origin': x.H4_HORIZON_LINEAR_DESIGN,
+        'scientific_execution_ceiling': {**x.EXECUTION, 'internal_seconds': 4479},
+        'cache_feature_result': inputs['features_result'], 'cache_feature_qualification': qualification_ref,
+        'fold_manifest': inputs['fold_manifest'], 'flat_bindings': flats, 'cached_input_coverage': coverage,
+        'cached_input_reuse': ref('/synthetic_cache_reuse.json'), 'binding_clarification': ref('/synthetic_clarification.json'),
+        'FIT': fit, 'SCORE': score, 'reporting': {'quantiles': [0., .5, 1.]}}
+    for key in ('execution_authorized', 'training_authorized', 'TEST_authorized', 'M1_authorized',
+        'GC_or_external_macro_authorized', 'Entry_Exit_broker_orders_spending_promotion_authorized'): spec[key] = False
+    for key, source in (('normalization', 'normalization'), ('input_binding', 'input_binding'),
+        ('task_contract', 'task_contract'), ('fit_target_certificate', 'h4_fit_certificate'),
+        ('fit_class_prior', 'h4_fit_class_prior'), ('fit_arrays', 'h4_fit_arrays'), ('full_axis_proof', 'h4_full_axis_proof')):
+        spec[key] = inputs[source]
+    docs = {value['path']: {'contract_sha256': 'd'*64} for value in inputs.values()}
+    docs.update({x.H4_FULL_PREFIX_LINEAR_DESIGN['path']: spec,
+        x.H4_HORIZON_LINEAR_DESIGN['path']: {'scientific_execution': copy.deepcopy(spec['scientific_execution_ceiling'])},
+        qualification_ref['path']: qualification, inputs['features_result']['path']: feature,
+        inputs['fold_manifest']['path']: axes, inputs['normalization']['path']: norm,
+        spec['cached_input_reuse']['path']: {'flat_bindings': flats, 'normalization': inputs['normalization'],
+            'input_binding': inputs['input_binding'], 'view': view, 'all30original_view_function_class_bodies_byteexact': True}})
+    policy = {'current_work': {x.WORK_KEY: {'next_H4_full_prefix_preparation': {
+        'design': dict(x.H4_FULL_PREFIX_LINEAR_DESIGN), 'source_data_resource_preparation_authorized': True,
+        'new_candidate_fit_authorized': False, 'training_authorized': False}}}}
+    policy_path = tmp_path/'policy.json'; policy_path.write_text(json.dumps(policy)); monkeypatch.setattr(x.base, 'POLICY', policy_path)
+    monkeypatch.setattr(x.base, 'read', lambda binding: docs[binding['path']])
+    monkeypatch.setattr(x.base, 'ref', lambda path: ref(path))
+    args = {'inputs': inputs, 'parents': {}, 'architecture': {}}
+    facts = {'FIT_rows': fit['rows'], 'known_rows': fit['known_rows'], 'unknown_rows': fit['unknown_rows'],
+        'class_counts': fit['class_counts'], 'fit_cutoff_ns': fit['upper_ns'],
+        'FIT_issue_ns_sha256': fit['issue_ns_sha256'], 'FIT_source_rows_sha256': fit['source_rows_sha256']}
+    monkeypatch.setattr(x, 'h4_qualification_inputs', lambda: copy.deepcopy(args))
+    monkeypatch.setattr(x, 'h4_qualification_metadata', lambda *a: facts)
+    witnessed = []
+    def witness(bound, parents, documents, policy):
+        assert {'linear_design', 'cache_reuse_review', 'full_prefix_clarification'}.isdisjoint(bound)
+        assert {'fit_flat', 'score_flat', 'cached_feature_qualification'} <= set(bound)
+        witnessed.append(set(bound))
+    monkeypatch.setattr(x, 'parent_metadata_witness', witness)
+    return spec, docs, qualification, feature, policy, witnessed
+
+
+def test_h4_fullprefix_inputs_bind_only_canonical_full_year_cache_and_own_H4_task(monkeypatch, tmp_path):
+    spec, docs, qualification, feature, policy, witnessed = _fullprefix_metadata_fixture(monkeypatch, tmp_path)
+    before = copy.deepcopy((spec, qualification, feature, policy))
+    actual, args, inputs, metadata, fold = x._h4_fullprefix_inputs(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    assert actual is spec and metadata['feature_width'] == 6264 and metadata['cached_flat_input_function'] is True
+    assert metadata['linear_contract']['solver_config']['C'] == 1./48
+    assert inputs['fit_flat'] == spec['flat_bindings']['fit'] and inputs['score_flat'] == spec['flat_bindings']['score']
+    assert inputs['linear_design'] == x.H4_FULL_PREFIX_LINEAR_DESIGN and len(witnessed) == 1
+    assert metadata['linear_contract']['task_contract_sha256'] != qualification['identity']['target_contract_sha256']
+    assert (spec, qualification, feature, policy) == before
+
+
+@pytest.mark.parametrize('fault', ['norm', 'view', 'profile', 'axis', 'shape', 'dtype', 'flat_ref',
+    'coverage', 'own_prior', 'reuse_proof', 'execution_authority', 'TEST_authority', 'ceiling'])
+def test_h4_fullprefix_inputs_reject_metadata_input_or_authority_drift(monkeypatch, tmp_path, fault):
+    spec, docs, qualification, feature, _, _ = _fullprefix_metadata_fixture(monkeypatch, tmp_path)
+    if fault == 'norm': qualification['identity']['normalization_sha256'] = '0'*64
+    elif fault == 'view': qualification['identity']['view_contract_sha256'] = '0'*64
+    elif fault == 'profile': spec['input_view']['profile_binding']['name'] = 'wrong_profile'
+    elif fault == 'axis': qualification['identity']['populations']['score']['source_rows_sha256'] = '0'*64
+    elif fault == 'shape': qualification['populations']['fit']['shape'][1] = 6263
+    elif fault == 'dtype': qualification['populations']['fit']['dtype'] = '<f8'
+    elif fault == 'flat_ref': spec['flat_bindings']['fit'] = ref('/wrong.npy')
+    elif fault == 'coverage': spec['cached_input_coverage'] = {}
+    elif fault == 'own_prior': spec['fit_class_prior'] = ref('/wrong_prior.json')
+    elif fault == 'reuse_proof': docs[spec['cached_input_reuse']['path']]['all30original_view_function_class_bodies_byteexact'] = False
+    elif fault == 'execution_authority': spec['execution_authorized'] = True
+    elif fault == 'TEST_authority': spec['TEST_authorized'] = True
+    else: spec['scientific_execution_ceiling']['internal_seconds'] += 1
+    with pytest.raises(ValueError, match='H4_FULL_PREFIX_'):
+        x._h4_fullprefix_inputs(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+
+
+def _fullprefix_matrix_fixture(monkeypatch, tmp_path, *, dtype=np.float32, shape=(4, 6264)):
+    import hashlib
+    flat = np.arange(np.prod(shape), dtype=dtype).reshape(shape)/np.asarray(16, dtype=dtype)
+    path = tmp_path/'synthetic_flat.npy'; np.save(path, flat)
+    binding = x.base.ref(path)
+    qualification = {'populations': {'fit': {'shape': list(shape), 'flat_array_sha256': hashlib.sha256(flat.tobytes()).hexdigest()}}}
+    plan = {'inputs': {'fit_flat': binding, 'cached_feature_qualification': ref('/synthetic_q.json')},
+        'metadata': {'feature_width': 6264}, 'payload_stat': {'fit_flat': x.payload_stat(binding)}}
+    monkeypatch.setattr(x.base, 'read', lambda _: qualification)
+    return plan, {'cached_population': 'fit', 'rows': 4}, flat, qualification
+
+
+@pytest.mark.parametrize('selection', ['full', 'subset'])
+def test_h4_fullprefix_matrix_uses_readonly_memmap_exact_F32_to_F64_and_closes_mapping(monkeypatch, tmp_path, selection):
+    plan, ctx, flat, _ = _fullprefix_matrix_fixture(monkeypatch, tmp_path)
+    original = np.load; opened = []
+    def load(*args, **kwargs):
+        assert kwargs == {'mmap_mode': 'r', 'allow_pickle': False}
+        value = original(*args, **kwargs); opened.append(value); return value
+    monkeypatch.setattr(np, 'load', load)
+    take = np.arange(4, dtype=np.int64) if selection == 'full' else np.array([3, 1], np.int64)
+    counts = dict.fromkeys(x._h4_fullprefix_limits('initial'), 0)
+    matrix = x._h4_fullprefix_matrix(plan, ctx, take, counts)
+    assert matrix.dtype == np.float64 and matrix.flags.c_contiguous and np.array_equal(matrix, flat[take].astype(np.float64))
+    assert len(opened) == 1 and opened[0]._mmap.closed
+    assert [counts[k] for k in ('cached_F32_matrix_loads', 'cached_F32_array_SHA_checks', 'cached_flat_rows_selected')] == [1, 1, len(take)]
+    assert counts['feature_cache_payload_loads'] == counts['view_batches'] == counts['view_rows'] == 0
+
+
+@pytest.mark.parametrize('fault', ['file_SHA', 'array_SHA', 'F64_header', 'width', 'duplicate_take', 'take_dtype',
+    'out_of_range', 'mutable_mapping', 'not_memmap', 'bookend'])
+def test_h4_fullprefix_matrix_fails_closed_for_bytes_header_rows_or_mapping(monkeypatch, tmp_path, fault):
+    plan, ctx, flat, qualification = _fullprefix_matrix_fixture(monkeypatch, tmp_path,
+        dtype=np.float64 if fault == 'F64_header' else np.float32, shape=(4, 6263) if fault == 'width' else (4, 6264))
+    take = np.arange(4, dtype=np.int64); original_load = np.load
+    if fault == 'file_SHA': plan['inputs']['fit_flat']['sha256'] = '0'*64
+    elif fault == 'array_SHA': qualification['populations']['fit']['flat_array_sha256'] = '0'*64
+    elif fault == 'duplicate_take': take = np.array([0, 0], np.int64)
+    elif fault == 'take_dtype': take = take.astype(np.int32)
+    elif fault == 'out_of_range': take[-1] = 4
+    elif fault == 'mutable_mapping':
+        monkeypatch.setattr(np, 'load', lambda path, **kw: original_load(path, mmap_mode='r+', allow_pickle=False))
+    elif fault == 'not_memmap': monkeypatch.setattr(np, 'load', lambda *a, **k: flat)
+    elif fault == 'bookend': plan['payload_stat']['fit_flat']['size'] += 1
+    with pytest.raises(ValueError, match='H4_FULL_PREFIX_CACHE_'):
+        x._h4_fullprefix_matrix(plan, ctx, take, dict.fromkeys(x._h4_fullprefix_limits('initial'), 0))
+
+
+def _fullprefix_context_fixture(monkeypatch, population):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    target, axis = _fullprefix_target(year=2021 if population == 'fit' else 2022)
+    inputs = {key: ref('/synthetic_'+key+('.npz' if key.endswith('arrays') else '.json')) for key in
+        ('h4_fit_arrays', 'h4_fit_certificate', 'normalization', 'score_source_arrays', 'score_source_certificate',
+         'score_source_schema', 'task_contract', 'h4_fit_class_prior', 'qualified_SCORE_projection')}
+    inputs['linear_design'] = dict(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    cert = {'own_SCORE': True}; source = {key: np.zeros(4) for key in x.H4_SCI_SOURCE_KEYS}
+    docs = {binding['path']: {} for binding in inputs.values()}
+    docs.update({inputs['linear_design']['path']: {'FIT': axis, 'SCORE': axis},
+        inputs['normalization']['path']: {'contract_sha256': 'n'},
+        inputs['h4_fit_certificate']['path']: {'array_headers': {'five_fields': True}},
+        inputs['score_source_certificate']['path']: {'array_headers': {'original_inventory': True}},
+        inputs['qualified_SCORE_projection']['path']: {'SCORE_target_certificate': cert}})
+    monkeypatch.setattr(x.base, 'read', lambda binding: docs[binding['path']])
+    calls = []
+    def decode(binding, headers):
+        assert binding == inputs['h4_fit_arrays'] and headers == {'five_fields': True}
+        calls.append('FIT5'); return target
+    def read_source(binding, headers, keys):
+        assert binding == inputs['score_source_arrays'] and keys == x.H4_SCI_SOURCE_KEYS and len(keys) == 15
+        calls.append('SCORE15'); return source
+    def project(**kwargs):
+        assert set(kwargs['source_arrays']) == set(x.RELATIVE_SOURCE_KEYS)
+        assert kwargs['source_certificate_ref'] == inputs['score_source_certificate']
+        assert kwargs['source_schema_ref'] == inputs['score_source_schema']
+        assert kwargs['max_rows'] == axis['rows'] and kwargs['expected_known_rows'] == axis['known_rows']
+        calls.append('PROJECT'); return target, cert
+    monkeypatch.setattr(x, 'decode_npz', decode); monkeypatch.setattr(x, '_h4_scientific_views', read_source)
+    monkeypatch.setattr(evidence, 'project_h4_preference_score_targets', project)
+    return {'inputs': inputs, 'metadata': {'input_normalization_sha256': 'n'}}, target, axis, docs, calls
+
+
+@pytest.mark.parametrize('population', ['fit', 'score'])
+def test_h4_fullprefix_context_joins_FIT5_or_inline_SCORE15_with_unknowns_and_no_provider(monkeypatch, population):
+    plan, target, _, _, calls = _fullprefix_context_fixture(monkeypatch, population)
+    counts = dict.fromkeys(x._h4_fullprefix_limits('initial'), 0)
+    ctx, actual, active = x._h4_fullprefix_context(plan, population, counts)
+    assert actual is target and active.tolist() == [0, 1, 2]
+    assert ctx['provider'] is None and ctx['raw_provider_used'] is False
+    assert calls == (['FIT5'] if population == 'fit' else ['SCORE15', 'PROJECT'])
+    assert counts['cached_H4_arrays_decoded'] == (5 if population == 'fit' else 0)
+    assert counts['SCORE_source_arrays_decoded'] == (15 if population == 'score' else 0)
+    assert counts['feature_cache_payload_loads'] == counts['parent_target_archive_loads'] == 0
+
+
+@pytest.mark.parametrize('fault', ['unknown_label', 'unknown_available', 'class_dtype', 'mask_dtype', 'late_maturity',
+    'source_axis', 'extra_field', 'norm', 'provider', 'certificate'])
+def test_h4_fullprefix_context_rejects_unknown_type_maturity_or_join_drift(monkeypatch, fault):
+    plan, target, axis, docs, _ = _fullprefix_context_fixture(monkeypatch, 'score')
+    if fault == 'unknown_label': target['preference_class'][-1] = 0
+    elif fault == 'unknown_available': target['preference_available_ns'][-1] = target['issue_ns'][-1]
+    elif fault == 'class_dtype': target['preference_class'] = target['preference_class'].astype(np.int32)
+    elif fault == 'mask_dtype': target['preference_mask'] = target['preference_mask'].astype(np.int8)
+    elif fault == 'late_maturity': target['preference_available_ns'][0] = axis['upper_ns']
+    elif fault == 'source_axis': axis['source_rows_sha256'] = '0'*64
+    elif fault == 'extra_field': target['unexpected'] = np.zeros(4, np.int64)
+    elif fault == 'norm': plan['metadata']['input_normalization_sha256'] = 'wrong'
+    elif fault == 'certificate': docs[plan['inputs']['qualified_SCORE_projection']['path']]['SCORE_target_certificate'] = {'other': True}
+    with pytest.raises(ValueError, match='H4_(FULL_PREFIX|TEMPORAL)_'):
+        x._h4_fullprefix_context(plan, 'score', dict.fromkeys(x._h4_fullprefix_limits('initial'), 0),
+            shared_provider=object() if fault == 'provider' else None)
+
+
+def _fullprefix_memory_fixture(monkeypatch):
+    matrix = np.arange(12, dtype=np.float64).reshape(4, 3); target, _ = _fullprefix_target()
+    expected = {'base_F64_matrix_bytes': 96, 'event_F64_copy_bytes': 72, 'side_F64_copy_bytes': 48,
+        'matrix_and_transition_copy_bytes': 216}
+    monkeypatch.setattr(x.base, 'read', lambda _: {'INITIAL_memory_probe': expected})
+    snapshots = []
+    def snapshot():
+        value = {'cgroup': '/synthetic', 'memory_max': 1024, 'swap_max': 0, 'swap_current': 0,
+            'events': {'max': 0, 'oom': 0, 'oom_kill': 0}, 'memory_current': 0, 'memory_peak': 0}
+        snapshots.append(value); return value
+    monkeypatch.setattr(x, '_h4_fullprefix_memory_snapshot', snapshot)
+    return {'inputs': {'linear_design': x.H4_FULL_PREFIX_LINEAR_DESIGN}}, matrix, target, expected, snapshots
+
+
+def test_h4_fullprefix_NOFIT_memory_probe_preserves_event_to_side_copy_lifetime_and_storage(monkeypatch):
+    plan, matrix, target, _, snapshots = _fullprefix_memory_fixture(monkeypatch)
+    counts = {'resource_selected_row_allocations': 0, 'NOFIT_memory_probe_calls': 0}
+    result = x._h4_fullprefix_memory_probe(plan, matrix, target, counts)
+    live = result['selected_row_copy_lifetimes']
+    assert [(v['rows'], v['prior_selected_copy_live_bytes'], v['matrix_plus_selected_live_bytes']) for v in live] == [(3, 0, 168), (2, 72, 216)]
+    assert all(v['sklearn_validation_shares_identical_storage'] for v in live)
+    assert len(snapshots) == 4 and counts == {'resource_selected_row_allocations': 2, 'NOFIT_memory_probe_calls': 1}
+    assert result['classifier_fits'] == 0 and result['optimizer_runtime_or_convergence_qualified'] is False
+    assert result['cgroup_file_cache_not_assumed_released'] is True and result['selected_copies_explicitly_released'] is True
+
+
+@pytest.mark.parametrize('fault', ['validator_copy', 'expected_bytes', 'cap_event', 'swap_growth'])
+def test_h4_fullprefix_NOFIT_memory_probe_rejects_hidden_copy_or_resource_drift(monkeypatch, fault):
+    plan, matrix, target, expected, _ = _fullprefix_memory_fixture(monkeypatch)
+    if fault == 'validator_copy':
+        import sklearn.utils.validation
+        original = sklearn.utils.validation.check_array
+        monkeypatch.setattr(sklearn.utils.validation, 'check_array', lambda *a, **k: original(*a, **k).copy())
+    elif fault == 'expected_bytes': expected['event_F64_copy_bytes'] += 8
+    else:
+        original = x._h4_fullprefix_memory_snapshot; calls = []
+        def snapshot():
+            value = original(); calls.append(value)
+            if len(calls) == 4:
+                if fault == 'cap_event': value['events']['max'] = 1
+                else: value['swap_current'] = 1
+            return value
+        monkeypatch.setattr(x, '_h4_fullprefix_memory_snapshot', snapshot)
+    with pytest.raises(ValueError, match='H4_FULL_PREFIX_(SKLEARN|EXACT_COPY|NO_MEMORY)_'):
+        x._h4_fullprefix_memory_probe(plan, matrix, target, {'resource_selected_row_allocations': 0, 'NOFIT_memory_probe_calls': 0})
+
+
+@pytest.mark.parametrize('operation', ['constructor', 'fit', 'pure_fit', 'optimizer', 'torch_load'])
+def test_h4_fullprefix_INITIAL_runtime_forbids_every_training_or_checkpoint_entry(operation):
+    from sklearn.linear_model import LogisticRegression
+    plan = {'inputs': {'linear_design': x.H4_FULL_PREFIX_LINEAR_DESIGN}, 'role': 'initial'}
+    with x._h4_fullprefix_runtime_scope(plan), pytest.raises(RuntimeError, match='H4_FULL_PREFIX_INITIAL_'):
+        if operation == 'constructor': LogisticRegression()
+        elif operation == 'fit': LogisticRegression.fit(None, None, None)
+        elif operation == 'pure_fit': x._h4_linear_owner().fit_h4_linear_reference(None, None, None, contract=None)
+        elif operation == 'optimizer': torch.optim.Optimizer([], {})
+        else: torch.load('/synthetic_forbidden.pt')
+
+
+@pytest.mark.parametrize('role', ['warm', 'scientific'])
+@pytest.mark.parametrize('flags', [(False, False), (True, False), (False, True)])
+def test_h4_fullprefix_fit_scope_does_not_inherit_consumed_or_partial_training_authority(role, flags):
+    plan = {'inputs': {'linear_design': x.H4_FULL_PREFIX_LINEAR_DESIGN}, 'role': role}
+    policy = {'training_enabled': True, 'native_training_enabled': True, 'current_work': {x.WORK_KEY: {
+        'next_H4_full_prefix_preparation': dict(zip(('new_candidate_fit_authorized', 'training_authorized'), flags))}}}
+    with pytest.raises(ValueError, match='H4_FULL_PREFIX_NEW_FIT_SCOPE_NOT_OPEN'):
+        x._h4_linear_gate(policy, plan, ref('/synthetic_plan.json'), True)
+
+
+@pytest.mark.parametrize('role,loads,predictions,fits', [('initial', 2, 141460, 0), ('warm', 1, 220, 2),
+    ('cold', 1, 110, 0), ('scientific', 2, 141460, 2)])
+def test_h4_fullprefix_role_limits_preserve_zero_provider_and_exact_payload_work(role, loads, predictions, fits):
+    limits = x._h4_fullprefix_limits(role)
+    assert limits['classifier_fits'] == fits and limits['cached_F32_matrix_loads'] == loads
+    assert limits['prediction_rows'] == predictions
+    assert all(limits[k] == 0 for k in ('NN_forwards', 'TEST_rows', 'normalization_fits', 'target_statistics_fits',
+        'feature_cache_payload_loads', 'parent_target_archive_loads', 'parent_truth_fields_decoded', 'view_batches', 'view_rows'))
+    assert limits['NOFIT_memory_probe_calls'] == int(role == 'initial')
+    assert limits['resource_selected_row_allocations'] == 2*int(role == 'initial')
+    if role == 'initial':
+        assert x._h4_fullprefix_payloads(role) == ['fit_flat', 'h4_fit_arrays', 'score_flat',
+            'score_source_arrays', 'native_FIT_arrays', 'native_CONTROL_arrays']
+        assert limits['frozen_prediction_packet_loads'] == 2 and limits['frozen_prediction_arrays_decoded'] == 8
+        assert limits['SCORE_source_arrays_decoded'] == 15 and limits['cached_H4_arrays_decoded'] == 5
+
+
+def _fullprefix_builder_fixture(monkeypatch):
+    source, old, refs = _h4_budget002_builder_fixture(monkeypatch)
+    spec = _h4_budget002_spec(); spec['solver_config'] = x._h4_linear_owner().h4_linear_solver_config(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    spec['execution'] = copy.deepcopy(x.EXECUTION); spec['scientific_execution_ceiling'] = spec['scientific_execution']
+    inputs = {k: ref('/synthetic_'+k+('.npy' if k.endswith('flat') else '.npz')) for k in x._h4_fullprefix_payloads('initial')}
+    inputs['linear_design'] = dict(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    metadata = {'linear_contract': {'solver_config': copy.deepcopy(spec['solver_config'])}}
+    old['metadata'] = copy.deepcopy(metadata); old['inputs']['linear_design'] = dict(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    monkeypatch.setattr(x, '_h4_linear_inputs', lambda _: (spec, None, copy.deepcopy(inputs), copy.deepcopy(metadata), None))
+    monkeypatch.setattr(x, '_h4_fullprefix_scientific_inputs', lambda *args: None)
+    return source, old, refs
+
+
+def test_h4_fullprefix_INITIAL_builder_uses_exact_new_design_six_payloads_and_three_outputs(monkeypatch):
+    source, _, _ = _fullprefix_builder_fixture(monkeypatch)
+    plan = x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_INITIAL_20261205_998', role='initial', source_owners=source,
+        design=x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    assert plan['inputs']['linear_design'] == x.H4_FULL_PREFIX_LINEAR_DESIGN and plan['linear_parents'] == {}
+    assert plan['payload_keys'] == x._h4_fullprefix_payloads('initial') and len(plan['payload_keys']) == 6
+    assert plan['output_payload_names'] == ['INITIAL_PREDICTIONS.npz', 'LINEAR_STATE.npz', 'INITIAL_SCORE_PREDICTIONS.npz']
+    assert plan['limits'] == x._h4_fullprefix_limits('initial') and plan['limits']['classifier_fits'] == 0
+    assert plan['training_authorized'] is plan['TEST_read_allowed'] is plan['model_or_threshold_selection_authorized'] is False
+
+
+@pytest.mark.parametrize('fault', ['none', 'old_design', 'old_contract', 'changed_source'])
+def test_h4_fullprefix_builder_requires_fresh_own_contract_and_source_parents(monkeypatch, fault):
+    source, old, refs = _fullprefix_builder_fixture(monkeypatch)
+    if fault == 'old_design': old['inputs']['linear_design'] = dict(x.H4_HORIZON_LINEAR_DESIGN)
+    elif fault == 'old_contract': old['metadata']['linear_contract']['solver_config']['C'] = 1.
+    elif fault == 'changed_source': old['source_owners'][x.SELF_PATH] = '0'*64
+    def build():
+        return x.build_h4_linear_plan(name='H4_LINEAR_CONTROL_WARM_20261205_998', role='warm',
+            source_owners=source, design=x.H4_FULL_PREFIX_LINEAR_DESIGN, parent=refs)
+    if fault == 'none':
+        actual = build(); assert set(actual['linear_parents']) == {'initial'}
+        assert actual['inputs']['linear_design'] == x.H4_FULL_PREFIX_LINEAR_DESIGN
+    else:
+        with pytest.raises(ValueError, match='H4_LINEAR_(SAME_QUALIFIED_FUNCTION|BUDGET002_FRESH_SOURCE_AND_CONTRACT)'): build()
+
+
+def test_h4_fullprefix_source_projections_keep_legacy_hash_and_reject_unlisted_numerics():
+    import hashlib
+    pure = x._h4_linear_owner(); source = (x.base.REPO/'gx1/contracts/entry_direction_probability_reference_v1.py').read_text()
+    projected = pure.h4_full_prefix_source_projection(source)
+    assert hashlib.sha256(projected.encode()).hexdigest() == 'd0aa198a4569921cde35fde308f125e975cf6fba9eaa486cbb990a40551842e7'
+    altered = source.replace('        model.fit(rows, labels)', '        model.fit(rows, labels + 1)', 1)
+    assert altered != source
+    with pytest.raises(RuntimeError, match='H4_FULL_PREFIX_SOURCE_'): pure.h4_full_prefix_source_projection(altered)
+    worker = (x.base.REPO/x.SELF_PATH).read_text()
+    restored = x._h4_fullprefix_worker_projection(worker)
+    assert restored != worker
+    with pytest.raises(ValueError, match='H4_FULL_PREFIX_SOURCE_CALLSITE'):
+        x._h4_fullprefix_worker_projection(worker.replace('        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN,H4_FULL_PREFIX_LINEAR_DESIGN)',
+            '        new_budget = True', 1))
+    assert x.h4_linear_source_bridge()['execute_data_scoring_byteidentical'] is True
+
+
+
+@pytest.mark.parametrize('retained_FIT_alias', [False, True])
+def test_h4_fullprefix_INITIAL_executes_two_zero_predictions_and_requires_FIT_release_before_SCORE(monkeypatch, tmp_path, retained_FIT_alias):
+    import weakref
+    pure = x._h4_linear_owner(); n, width = 150, 2
+    fit_target, _ = _fullprefix_target(n); score_target, _ = _fullprefix_target(n, year=2022)
+    contract = pure.h4_linear_contract(feature_width=width, view_contract_sha256='a'*64,
+        normalization_contract_sha256='b'*64, input_binding_contract_sha256='c'*64,
+        task_contract_sha256='d'*64, fit_prior_contract_sha256='e'*64, design_ref=x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    limits = x._h4_fullprefix_limits('initial'); limits.update(prediction_rows=2*n, cached_flat_rows_selected=2*n, CONTROL_rows=n)
+    plan = {'role': 'initial', 'model_function': 'linear_h4_factored_preference', 'limits': limits,
+        'metadata': {'linear_contract': contract}, 'inputs': {'linear_design': x.H4_FULL_PREFIX_LINEAR_DESIGN,
+            'task_contract': ref('/synthetic_task.json'), 'h4_fit_class_prior': ref('/synthetic_prior.json')}}
+    event_bytes = int(fit_target['preference_mask'].sum())*width*8
+    side_bytes = int((fit_target['preference_mask'] & (fit_target['preference_class'] < 2)).sum())*width*8
+    memory_spec = {'INITIAL_memory_probe': {'base_F64_matrix_bytes': n*width*8,
+        'event_F64_copy_bytes': event_bytes, 'side_F64_copy_bytes': side_bytes,
+        'matrix_and_transition_copy_bytes': n*width*8+event_bytes+side_bytes}}
+    original_read = x.base.read
+    monkeypatch.setattr(x.base, 'read', lambda binding: memory_spec if binding == x.H4_FULL_PREFIX_LINEAR_DESIGN else original_read(binding))
+    monkeypatch.setattr(x, '_h4_fullprefix_memory_snapshot', lambda: {'cgroup': '/synthetic', 'memory_max': 100000,
+        'swap_max': 0, 'swap_current': 0, 'events': {'max': 0, 'oom': 0, 'oom_kill': 0}})
+    observed, references, aliases = [], [], []
+    def context(plan, population, counts, shared_provider=None):
+        assert shared_provider is None
+        if population == 'fit':
+            counts['cached_H4_archive_loads'] += 1; counts['cached_H4_arrays_decoded'] += 5
+        else:
+            assert references[0]() is None
+            counts['SCORE_source_npz_decodes'] += 1; counts['SCORE_source_arrays_decoded'] += 15; counts['SCORE_target_projections'] += 1
+        observed.append(('context', population))
+        target = fit_target if population == 'fit' else score_target
+        return {'rows': n, 'cached_population': population, 'provider': None, 'h4_score_certificate': {'synthetic': True}}, target, np.flatnonzero(target['preference_mask'])
+    def matrix(plan, ctx, take, counts):
+        value = np.arange(n*width, dtype=np.float64).reshape(n, width)
+        if ctx['cached_population'] == 'fit':
+            references.append(weakref.ref(value))
+            if retained_FIT_alias: aliases.append(value)
+        observed.append(('matrix', ctx['cached_population']))
+        counts['cached_F32_matrix_loads'] += 1; counts['cached_F32_array_SHA_checks'] += 1; counts['cached_flat_rows_selected'] += n
+        return value
+    def native(plan, population, target, counts):
+        assert target is (fit_target if population == 'FIT' else score_target)
+        counts['frozen_prediction_packet_loads'] += 1; counts['frozen_prediction_arrays_decoded'] += 4
+        observed.append(('native_packet', population))
+        return {'h4_preference_component_logits': np.zeros((n, 2), np.float32), 'h4_preference_prediction_valid': np.ones((n, 1), bool)}
+    monkeypatch.setattr(x, '_h4_fullprefix_context', context); monkeypatch.setattr(x, '_h4_fullprefix_matrix', matrix)
+    monkeypatch.setattr(x, '_h4_linear_native_prediction', native); monkeypatch.setattr(x, '_h4_linear_process', lambda: {'pid': 1})
+    monkeypatch.setattr(x, '_h4_linear_proper', lambda *a: {'synthetic_proper': True})
+    if retained_FIT_alias:
+        with x._h4_fullprefix_runtime_scope(plan), pytest.raises(ValueError, match='H4_FULL_PREFIX_FIT_MATRIX_RELEASED'):
+            x._h4_linear_execute(plan, tmp_path)
+        assert ('context', 'score') not in observed
+    else:
+        with x._h4_fullprefix_runtime_scope(plan): result = x._h4_linear_execute(plan, tmp_path)
+        assert result['counts'] == limits and result['complete'] is True and result['counts']['classifier_fits'] == 0
+        assert observed == [('context', 'fit'), ('matrix', 'fit'), ('native_packet', 'FIT'),
+            ('context', 'score'), ('matrix', 'score'), ('native_packet', 'CONTROL')]
+        assert result['initial_SCORE_data_qualification']['FIT_matrix_released_before_SCORE_matrix'] is True
+        assert {v.name for v in tmp_path.glob('*.npz')} == {'INITIAL_PREDICTIONS.npz', 'LINEAR_STATE.npz', 'INITIAL_SCORE_PREDICTIONS.npz'}
+        for name in ('INITIAL_PREDICTIONS.npz', 'INITIAL_SCORE_PREDICTIONS.npz'):
+            with np.load(tmp_path/name, allow_pickle=False) as saved:
+                assert saved['h4_preference_component_logits'].dtype == np.float32
+                assert np.array_equal(saved['h4_preference_component_logits'], np.zeros((n, 2), np.float32))
+
+
+@pytest.mark.parametrize('fault', ['none', 'canonical_metadata', 'reused_output'])
+def test_h4_fullprefix_inspect_rebuilds_exact_own_design_without_opening_payloads(monkeypatch, tmp_path, fault):
+    name = 'H4_LINEAR_CONTROL_INITIAL_20261205_998'; binding = ref(Path(x.H4_LINEAR_DESIGN['path']).parent/(name+'_PLAN.json'))
+    plan = {'kind': 'h4_linear_cpu', 'profile': 'h4_linear_cpu', 'source_commit': 'head', 'role': 'initial',
+        'name': name, 'source_owners': {}, 'output_root': str(tmp_path/'fresh'), 'linear_parents': {},
+        'inputs': {'linear_design': dict(x.H4_FULL_PREFIX_LINEAR_DESIGN)}, 'payload_keys': x._h4_fullprefix_payloads('initial'),
+        'output_payload_names': ['INITIAL_PREDICTIONS.npz', 'LINEAR_STATE.npz', 'INITIAL_SCORE_PREDICTIONS.npz']}
+    for key in plan['payload_keys']: plan['inputs'][key] = ref('/synthetic_'+key+('.npy' if key.endswith('flat') else '.npz'))
+    if fault == 'reused_output': Path(plan['output_root']).mkdir()
+    monkeypatch.setattr(x.Path, 'cwd', classmethod(lambda cls: x.base.REPO))
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current' if a == ('branch', '--show-current') else 'head' if a == ('rev-parse', 'HEAD') else '')
+    monkeypatch.setattr(x.base, 'read', lambda b: plan if b == binding else {})
+    monkeypatch.setattr(x.base, 'ref', lambda _: ref('/synthetic_policy.json'))
+    calls = []
+    def rebuild(**kwargs):
+        assert kwargs['design'] == x.H4_FULL_PREFIX_LINEAR_DESIGN and kwargs['parent'] is None
+        assert kwargs['diagnostic_design'] is None
+        calls.append('rebuild'); value = copy.deepcopy(plan)
+        if fault == 'canonical_metadata': value['unbound'] = True
+        return value
+    monkeypatch.setattr(x, 'build_h4_linear_plan', rebuild)
+    monkeypatch.setattr(x, '_h4_linear_gate', lambda *a:calls.append('gate'))
+    monkeypatch.setattr(x.ancestry, 'payload_guard', lambda p: {'declared': len(p['payloads'])})
+    if fault != 'none':
+        with pytest.raises(ValueError, match='H4_LINEAR_(FRESH_PLAN|CANONICAL_METADATA)'):
+            x.inspect_h4_linear(binding['path'], binding['sha256'], admitted=False)
+    else:
+        actual, actual_binding, _, guard = x.inspect_h4_linear(binding['path'], binding['sha256'], admitted=False)
+        assert actual == plan and actual_binding == binding and calls == ['rebuild', 'gate']
+        assert guard['declared'] == 9 and not Path(plan['output_root']).exists()
+
+
+
+@pytest.mark.parametrize('exact_scope', [False, True])
+def test_h4_fullprefix_INITIAL_gate_requires_exact_current_source_qualification_scope(monkeypatch, exact_scope):
+    plan, binding, policy = gate(monkeypatch, False)
+    plan['role'] = 'initial'; plan['inputs']['linear_design'] = dict(x.H4_FULL_PREFIX_LINEAR_DESIGN)
+    qualification = x.base.read(policy['probe']['source_qualification'])
+    if not exact_scope: qualification['source_owner_scopes'][x.SCHEMA] = {'old_owner.py': '0'*64}
+    if exact_scope: x._h4_linear_gate(policy, plan, binding, False)
+    else:
+        with pytest.raises(ValueError, match='H4_LINEAR_QUALIFIED_SCOPE'):
+            x._h4_linear_gate(policy, plan, binding, False)
+
+
+def test_h4_fullprefix_legacy_bridge_rejects_unlisted_old_worker_numeric_change(monkeypatch):
+    original = Path.read_text
+    def altered(path, *args, **kwargs):
+        source = original(path, *args, **kwargs)
+        if path == x.base.REPO/x.SELF_PATH:
+            old = "        state = pure.fit_h4_linear_reference(matrix,selected_target['preference_class'],selected_target['preference_mask'],contract=contract,split='train')"
+            assert source.count(old) == 1
+            return source.replace(old, old.replace('reference(matrix,', 'reference(matrix + 1,'), 1)
+        return source
+    monkeypatch.setattr(Path, 'read_text', altered)
+    with pytest.raises(ValueError, match='H4_LINEAR_'):
+        x.h4_linear_source_bridge()
+
+# END GX1 FULL PREFIX CACHED H4 LINEAR WORKER TESTS 20261205

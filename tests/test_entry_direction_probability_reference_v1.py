@@ -1166,7 +1166,8 @@ def test_h4_horizon_source_projection_reconstructs_entire_prior_file_and_numeric
     import ast
     import hashlib
     from pathlib import Path
-    source = reference.h4_support_source_projection(Path(reference.__file__).read_text())
+    source = reference.h4_support_source_projection(
+        reference.h4_full_prefix_source_projection(Path(reference.__file__).read_text()))
     prior = reference.h4_horizon_source_projection(source)
     assert hashlib.sha256(prior.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
     assert reference.h4_horizon_source_projection(prior) == prior
@@ -1181,7 +1182,8 @@ def test_h4_horizon_source_projection_reconstructs_entire_prior_file_and_numeric
 @pytest.mark.parametrize('fault', ['metadata', 'numeric', 'missing_marker', 'duplicate_marker'])
 def test_h4_horizon_source_projection_rejects_unlisted_edits(fault):
     from pathlib import Path
-    source = reference.h4_support_source_projection(Path(reference.__file__).read_text())
+    source = reference.h4_support_source_projection(
+        reference.h4_full_prefix_source_projection(Path(reference.__file__).read_text()))
     if fault == 'metadata':
         source = source.replace("        config['C'] /= h4_horizon_regularization_ratio()", "        config['C'] /= 2", 1)
     elif fault == 'numeric':
@@ -1462,7 +1464,7 @@ def test_h4_nominal_rejects_unknown_zero_early_availability_invalid_clock_or_ove
 def test_h4_support_signal_source_projection_restores_exact_qualified_prior_prefix():
     import hashlib
     from pathlib import Path
-    source = Path(reference.__file__).read_text()
+    source = reference.h4_full_prefix_source_projection(Path(reference.__file__).read_text())
     prior = reference.h4_support_source_projection(source)
     assert source.startswith(prior)
     assert hashlib.sha256(prior.encode()).hexdigest() == '40e4329dd13fdf32e6a9d8e39178314c1d561012ddb14df0994ef6a395a86f87'
@@ -1473,7 +1475,7 @@ def test_h4_support_signal_source_projection_restores_exact_qualified_prior_pref
 @pytest.mark.parametrize('fault', ['type', 'prior_edit', 'missing_marker', 'duplicate_marker', 'trailing_bytes'])
 def test_h4_support_signal_source_projection_rejects_unlisted_prefix_or_boundary_drift(fault):
     from pathlib import Path
-    source = Path(reference.__file__).read_text()
+    source = reference.h4_full_prefix_source_projection(Path(reference.__file__).read_text())
     if fault == 'type': source = source.encode()
     elif fault == 'prior_edit': source = source.replace('def predict_h4_linear_reference(', 'def changed_predict_h4_linear_reference(', 1)
     elif fault == 'missing_marker': source = source.replace('# END GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205\n', '', 1)
@@ -1481,3 +1483,95 @@ def test_h4_support_signal_source_projection_rejects_unlisted_prefix_or_boundary
     else: source += '# unexpected trailing bytes\n'
     with pytest.raises(RuntimeError, match='H4_SUPPORT_SOURCE_'):
         reference.h4_support_source_projection(source)
+
+
+def _h4_full_prefix_contract(*, width=2):
+    return reference.h4_linear_contract(feature_width=width,
+        view_contract_sha256='1' * 64, normalization_contract_sha256='2' * 64,
+        input_binding_contract_sha256='3' * 64, task_contract_sha256='4' * 64,
+        fit_prior_contract_sha256='5' * 64, design_ref=reference.H4_FULL_PREFIX_LINEAR_DESIGN)
+
+
+def test_h4_full_prefix_metadata_keeps_exact_existing_horizon_solver_and_fresh_copies():
+    old = reference.h4_linear_solver_config(reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    current = reference.h4_linear_solver_config(reference.H4_FULL_PREFIX_LINEAR_DESIGN)
+    assert current == old and all(type(current[k]) is type(old[k]) for k in old)
+    assert current['C'] == 1 / 48 and current['max_iter'] == 2000
+    current['C'] = 3.; current['max_iter'] = 1
+    assert reference.h4_linear_solver_config(reference.H4_FULL_PREFIX_LINEAR_DESIGN) == old
+
+
+@pytest.mark.parametrize('field', ['path', 'sha256'])
+def test_h4_full_prefix_metadata_rejects_unknown_exact_design(field):
+    ref = dict(reference.H4_FULL_PREFIX_LINEAR_DESIGN)
+    ref[field] = '/unadopted.json' if field == 'path' else 'f' * 64
+    with pytest.raises(RuntimeError, match='H4_LINEAR_SOLVER_DESIGN'):
+        reference.h4_linear_solver_config(ref)
+    with pytest.raises(RuntimeError, match='H4_LINEAR_CONTRACT_BINDINGS'):
+        reference.h4_linear_contract(feature_width=2,
+            **{k: 'a' * 64 for k in reference._H4_LINEAR_BINDINGS}, design_ref=ref)
+
+
+def test_h4_full_prefix_metadata_own_contract_bindings_and_old_states_fail_closed(monkeypatch):
+    from copy import deepcopy
+    def forbidden(*args, **kwargs): pytest.fail('metadata preparation reached classifier construction or fit')
+    monkeypatch.setattr(reference, '_classifier_type', forbidden)
+    spec = _h4_full_prefix_contract(); old = _h4_contract(design_ref=reference.H4_HORIZON_REGULARIZATION_DESIGN)
+    state = reference.h4_linear_zero_state(spec)
+    assert state['phase'] == 'INITIAL' and state['FIT_support']['full_rows'] == 0
+    assert spec['design_ref'] == reference.H4_FULL_PREFIX_LINEAR_DESIGN
+    assert [spec[k] for k in reference._H4_LINEAR_BINDINGS] == [str(i) * 64 for i in range(1, 6)]
+    assert spec['contract_sha256'] != old['contract_sha256']
+    with pytest.raises(RuntimeError, match='H4_LINEAR_STATE_IDENTITY'):
+        reference.require_h4_linear_state(reference.h4_linear_zero_state(old), contract=spec)
+    for binding in reference._H4_LINEAR_BINDINGS:
+        changed = reference.h4_linear_contract(feature_width=2,
+            **{k: ('f' * 64 if k == binding else spec[k]) for k in reference._H4_LINEAR_BINDINGS},
+            design_ref=reference.H4_FULL_PREFIX_LINEAR_DESIGN)
+        assert changed['contract_sha256'] != spec['contract_sha256']
+        with pytest.raises(RuntimeError, match='H4_LINEAR_STATE_IDENTITY'):
+            reference.require_h4_linear_state(state, contract=changed)
+    x = np.array([[.25, -.5], [2., -1.]], np.float64)
+    expected = reference.predict_h4_linear_reference(x, state, contract=spec)
+    np.testing.assert_array_equal(expected['h4_preference_component_logits'], np.zeros((2, 2), np.float32))
+
+
+def test_h4_full_prefix_metadata_unchanged_classifier_validator_accepts_same_exact_config():
+    config = reference.h4_linear_solver_config(reference.H4_FULL_PREFIX_LINEAR_DESIGN)
+    model = _fake_fitted_classifier(config, n_iter=1500)
+    assert reference._require_classifier(model, width=2, config=config) == 1500
+    changed = dict(config); changed['C'] = .5
+    with pytest.raises(RuntimeError, match='CLASSIFIER_EXPLICIT_CONFIG'):
+        reference._require_classifier(model, width=2, config=changed)
+
+
+def test_h4_full_prefix_metadata_projection_restores_entire_prior_and_numeric_functions():
+    import ast
+    import hashlib
+    from pathlib import Path
+    current = Path(reference.__file__).read_text()
+    prior = reference.h4_full_prefix_source_projection(current)
+    assert hashlib.sha256(prior.encode()).hexdigest() == 'd0aa198a4569921cde35fde308f125e975cf6fba9eaa486cbb990a40551842e7'
+    assert reference.h4_full_prefix_source_projection(prior) == prior
+    old = {node.name: ast.get_source_segment(prior, node) for node in ast.parse(prior).body if isinstance(node, ast.FunctionDef)}
+    new = {node.name: ast.get_source_segment(current, node) for node in ast.parse(current).body if isinstance(node, ast.FunctionDef)}
+    assert {name for name in old if old[name] != new[name]} == {'h4_linear_solver_config', 'h4_linear_contract'}
+    assert new['_require_classifier'] == old['_require_classifier']
+    supported = reference.h4_support_source_projection(prior)
+    assert hashlib.sha256(supported.encode()).hexdigest() == '40e4329dd13fdf32e6a9d8e39178314c1d561012ddb14df0994ef6a395a86f87'
+    restored = reference.h4_horizon_source_projection(supported)
+    assert hashlib.sha256(restored.encode()).hexdigest() == '0bbe49b87ff8a04e8cc65535ebe598c574ac121c77054aedfd2b806d50f410cd'
+
+
+@pytest.mark.parametrize('fault', ['type', 'numeric', 'metadata', 'missing_marker', 'duplicate_marker', 'trailing_bytes'])
+def test_h4_full_prefix_metadata_projection_rejects_unlisted_source_changes(fault):
+    from pathlib import Path
+    source = Path(reference.__file__).read_text()
+    if fault == 'type': source = source.encode()
+    elif fault == 'numeric': source = source.replace('def predict_h4_linear_reference(', 'def altered_predict_h4_linear_reference(', 1)
+    elif fault == 'metadata': source = source.replace('H4_FULL_PREFIX_LINEAR_DESIGN):', 'H4_FULL_PREFIX_LINEAR_DESIGN, None):', 1)
+    elif fault == 'missing_marker': source = source.replace('# END GX1 H4 FULL PREFIX METADATA 20261205\n', '', 1)
+    elif fault == 'duplicate_marker': source += '\n\n# BEGIN GX1 H4 FULL PREFIX METADATA 20261205\n'
+    else: source += '# unexpected trailing bytes\n'
+    with pytest.raises(RuntimeError, match='H4_FULL_PREFIX_SOURCE_'):
+        reference.h4_full_prefix_source_projection(source)

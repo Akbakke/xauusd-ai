@@ -294,11 +294,11 @@ def _h4_linear_sha(value):
 
 def h4_linear_solver_config(design_ref):
     """One fixed solver budget per exact adopted design; never tune on CONTROL."""
-    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN), 'H4_LINEAR_SOLVER_DESIGN')
+    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN), 'H4_LINEAR_SOLVER_DESIGN')
     config = fixed_direction_probability_config()
-    if design_ref in (H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN):
+    if design_ref in (H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN):
         config['max_iter'] = 2000
-    if design_ref == H4_HORIZON_REGULARIZATION_DESIGN:
+    if design_ref in (H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN):
         config['C'] /= h4_horizon_regularization_ratio()
     return config
 
@@ -308,7 +308,7 @@ def h4_linear_contract(*, feature_width, view_contract_sha256, normalization_con
     """Bind a caller-authenticated own input/task identity; no I/O or model work."""
     bindings = dict(zip(_H4_LINEAR_BINDINGS, (view_contract_sha256, normalization_contract_sha256,
         input_binding_contract_sha256, task_contract_sha256, fit_prior_contract_sha256)))
-    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN)
+    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN)
         and all(type(v) is str and len(v) == 64 and all(c in '0123456789abcdef' for c in v)
             for v in bindings.values()), 'H4_LINEAR_CONTRACT_BINDINGS')
     value = {'schema_version': H4_LINEAR_SCHEMA + '_contract', 'model_function': 'linear_h4_factored_preference',
@@ -1543,3 +1543,32 @@ def h4_nominal_support_report(*, preference_class_i64, preference_mask_bool, iss
         'market_event_identity_measured': False}
 
 # END GX1 H4 SUPPORT SIGNAL DIAGNOSTICS 20261205
+
+
+# BEGIN GX1 H4 FULL PREFIX METADATA 20261205
+H4_FULL_PREFIX_LINEAR_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_LINEAR_DESIGN_20261205_001.json',
+    'sha256': '786b8a4b0ab1e8474531403f9e75a63101e24bdc958a720c8c51e02d7fad3fef'}
+
+
+_H4_FULL_PREFIX_SOURCE_REPLACEMENTS = (("    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN), 'H4_LINEAR_SOLVER_DESIGN')\n", "    _require(design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN), 'H4_LINEAR_SOLVER_DESIGN')\n"), ('    if design_ref in (H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN):\n', '    if design_ref in (H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN):\n'), ('    if design_ref == H4_HORIZON_REGULARIZATION_DESIGN:\n', '    if design_ref in (H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN):\n'), ('    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN)\n', '    _require(type(feature_width) is int and feature_width > 0 and design_ref in (H4_LINEAR_DESIGN, H4_LINEAR_DESIGN_002, H4_HORIZON_REGULARIZATION_DESIGN, H4_FULL_PREFIX_LINEAR_DESIGN)\n'))
+
+
+def h4_full_prefix_source_projection(source):
+    """Reverse only four metadata sites and this tail to the retained pure source."""
+    import hashlib
+    prior_sha = 'd0aa198a4569921cde35fde308f125e975cf6fba9eaa486cbb990a40551842e7'
+    _require(type(source) is str, 'H4_FULL_PREFIX_SOURCE_TYPE')
+    if hashlib.sha256(source.encode()).hexdigest() == prior_sha:
+        return source
+    begin = '\n\n# BEGIN GX1 H4 FULL PREFIX METADATA 20261205\n'
+    end = '# END GX1 H4 FULL PREFIX METADATA 20261205\n'
+    _require(source.count(begin) == source.count(end) == 1 and source.endswith(end),
+        'H4_FULL_PREFIX_SOURCE_BOUNDARY')
+    restored = source[:source.index(begin)]
+    for old, new in reversed(_H4_FULL_PREFIX_SOURCE_REPLACEMENTS):
+        _require(restored.count(new) == 1, 'H4_FULL_PREFIX_SOURCE_CALLSITE')
+        restored = restored.replace(new, old, 1)
+    _require(hashlib.sha256(restored.encode()).hexdigest() == prior_sha, 'H4_FULL_PREFIX_SOURCE_PRIOR_SHA')
+    return restored
+# END GX1 H4 FULL PREFIX METADATA 20261205

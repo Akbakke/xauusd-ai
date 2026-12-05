@@ -4816,6 +4816,7 @@ def _h4_linear_budget_pure_projection(source):
 
 
 def _h4_linear_execution(spec,role,design_ref):
+    if design_ref == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_execution(spec,role)
     if design_ref not in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN):
         return dict(EXECUTION)
     import math
@@ -5031,6 +5032,7 @@ def h4_linear_metadata_only():
 
 
 def _h4_linear_design(binding):
+    if binding == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_design(binding)
     from gx1.models import native_m5_price_path_research_v1 as views
     import importlib.metadata
     need(binding in (H4_LINEAR_DESIGN,H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN),'H4_LINEAR_DESIGN_REFERENCE')
@@ -5075,6 +5077,7 @@ def _h4_linear_parent(refs, role):
 
 
 def _h4_linear_inputs(design_ref):
+    if design_ref == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_inputs(design_ref)
     design = _h4_linear_design(design_ref)
     args = _h4_temporal_initial_inputs(design['initial_data_design'])
     facts = _h4_temporal_initial_metadata(args['inputs'],args['parents'],args['architecture'])
@@ -5133,7 +5136,7 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
          and all(base.sha(base.REPO/k) == v for k,v in source_owners.items()),'H4_LINEAR_SOURCE_OWNERS')
     with h4_linear_metadata_only():
         spec,args,inputs,metadata,manifest = _h4_linear_inputs(design)
-        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN)
+        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN,H4_FULL_PREFIX_LINEAR_DESIGN)
         need(not new_budget or role in ('initial','warm','cold','scientific') and diagnostic_design is None,
              'H4_LINEAR_BUDGET002_EXACT_ROLES')
         need(diagnostic_design is None or role in ('fit_diagnostic','scientific'),'H4_LINEAR_FIT_DIAGNOSTIC_ROLE')
@@ -5180,7 +5183,9 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
             inputs.update({'linear_'+label+'_'+k:v for k,v in refs.items()})
         if role == 'cold':
             warm = base.read(parent['result']);inputs.update(warm_state_metadata=warm['state_metadata'],warm_state_arrays=warm['state']['arrays'])
-        if role == 'scientific':
+        if design == H4_FULL_PREFIX_LINEAR_DESIGN and role in ('initial','scientific'):
+            _h4_fullprefix_scientific_inputs(spec,inputs,metadata)
+        elif role == 'scientific':
             inputs.update(h4_control_arrays=manifest['score']['arrays'],h4_control_certificate=manifest['score']['certificate'],
                 score_source_arrays=spec['path_source']['source_arrays'],score_source_certificate=spec['path_source']['source_certificate'],
                 score_source_schema=spec['path_source']['source_schema'])
@@ -5199,23 +5204,28 @@ def build_h4_linear_plan(*, name, role, source_owners, design=H4_LINEAR_DESIGN, 
             metadata.update(CONTROL_rows=35653,CONTROL_known_rows=30418,CONTROL_unknown_rows=5235,
                 CONTROL_issue_ns_sha256=base.read(manifest['score']['certificate'])['issue_ns_sha256'],
                 CONTROL_source_rows_sha256=base.read(manifest['score']['certificate'])['source_rows_sha256'])
-        payloads = ['feature_archive','state_fit_arrays','h4_fit_arrays']
-        if role == 'cold':payloads += ['warm_state_arrays']
-        if role == 'scientific':payloads += ['h4_control_arrays','score_source_arrays','native_FIT_arrays','native_CONTROL_arrays']
+        if design == H4_FULL_PREFIX_LINEAR_DESIGN:
+            payloads = _h4_fullprefix_payloads(role)
+        else:
+            payloads = ['feature_archive','state_fit_arrays','h4_fit_arrays']
+            if role == 'cold':payloads += ['warm_state_arrays']
+            if role == 'scientific':payloads += ['h4_control_arrays','score_source_arrays','native_FIT_arrays','native_CONTROL_arrays']
         outputs = [role.upper()+'_PREDICTIONS.npz'] if role != 'scientific' else ['FIT_PREDICTIONS.npz','CONTROL_PREDICTIONS.npz']
         if role != 'cold':outputs += ['LINEAR_STATE.npz']
+        if design == H4_FULL_PREFIX_LINEAR_DESIGN and role == 'initial':outputs += ['INITIAL_SCORE_PREDICTIONS.npz']
     return {'schema_version':SCHEMA+'_plan','kind':'h4_linear_cpu','profile':'h4_linear_cpu','model_function':spec['model_function'],
         'name':name,'role':role,'stage':name.lower(),'output_root':str(Path(H4_LINEAR_DESIGN['path']).parent/name),
         'source_commit':base.git('rev-parse','HEAD'),'source_owners':source_owners,'inputs':inputs,
         'linear_parents':parents,'metadata':metadata,'payload_keys':payloads,'payload_stat':{k:payload_stat(inputs[k]) for k in payloads},
         'output_payload_names':outputs,'recipe':spec['solver_config'],'path_summary_quantiles':spec['reporting']['quantiles'],
-        'execution':_h4_linear_execution(spec,role,design),'limits':_h4_linear_limits(role),
+        'execution':_h4_linear_execution(spec,role,design),'limits':(_h4_fullprefix_limits(role) if design == H4_FULL_PREFIX_LINEAR_DESIGN else _h4_linear_limits(role)),
         'max_invocations':1,'training_authorized':role in ('warm','scientific','fit_diagnostic'),'main_fit_authorized':False,
         'full_epoch_authorized':False,'model_or_threshold_selection_authorized':False,'M1_used':False,'GC_used':False,
         'TEST_read_allowed':False,'Entry_Exit_broker_orders_spending_promotion_authority':False}
 
 
 def _h4_linear_gate(policy,plan,binding,admitted):
+    _h4_fullprefix_fit_scope(policy,plan)
     training = admitted and plan['role'] in ('warm','scientific','fit_diagnostic')
     need(all(policy.get(k) is (training if k in ('training_enabled','native_training_enabled') else False)
          for k in base.CLOSED_FLAGS),'H4_LINEAR_GLOBAL_FLAGS')
@@ -5270,6 +5280,7 @@ def inspect_h4_linear(path,sha256,*,admitted):
 
 
 def _h4_linear_context(plan,population,counts,shared_provider=None):
+    if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_context(plan,population,counts,shared_provider)
     ctx = data.load_context(plan['inputs']['fold_manifest'],population=population,shared_provider=shared_provider)
     target = ctx['h4_targets'];cert = ctx['h4_target_certificate']
     key = 'h4_fit_certificate' if population == 'fit' else 'h4_control_certificate'
@@ -5289,6 +5300,7 @@ def _h4_linear_context(plan,population,counts,shared_provider=None):
 
 
 def _h4_linear_matrix(plan,ctx,take,counts):
+    if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_matrix(plan,ctx,take,counts)
     from gx1.models import native_m5_price_path_research_v1 as views
     matrix = np.empty((len(take),plan['metadata']['feature_width']),np.float64)
     for left in range(0,len(take),96):
@@ -5448,6 +5460,13 @@ def _h4_linear_execute(plan,root):
     if role in ('warm','cold'):
         output.update(qualification_prediction_sha256=base.digest(prediction['h4_preference_component_logits']),
             qualification_issue_sha256=base.digest(selected_target['issue_ns']),qualification_view_sha256=base.digest(matrix))
+    if role == 'initial' and plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN:
+        import weakref
+        output['initial_memory_probe'] = _h4_fullprefix_memory_probe(plan,matrix,target,counts)
+        weak = weakref.ref(matrix)
+        del matrix;gc.collect()
+        need(weak() is None,'H4_FULL_PREFIX_FIT_MATRIX_RELEASED')
+        output['initial_SCORE_data_qualification'] = _h4_fullprefix_initial_score_qualification(plan,root,state,target,counts)
     if role == 'scientific':
         fit_native = _h4_linear_native_prediction(plan,'FIT',target,counts)
         output['FIT_native_proper'] = _h4_linear_proper(plan,target,fit_native)
@@ -5462,9 +5481,9 @@ def _h4_linear_execute(plan,root):
             return {name:_h4_linear_proper(plan,subset,{k:v[take] for k,v in p.items()})
                 for name,p in (('linear',control_prediction),('native',native))}
         months = control_target['issue_ns'].astype('datetime64[ns]').astype('datetime64[M]')
-        expected = [f'2021-{m:02d}' for m in range(7,13)]
+        expected = (base.read(plan['inputs']['linear_design'])['reporting']['SCORE_months_UTC'] if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN else [f'2021-{m:02d}' for m in range(7,13)])
         need(np.unique(months).astype(str).tolist() == expected,'H4_LINEAR_ALL_CONTROL_MONTHS')
-        source = _h4_temporal_control_path_slice(plan,control_target,counts)
+        source = (control['h4_source_events'] if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN else _h4_temporal_control_path_slice(plan,control_target,counts))
         diagnostic = {'pooled':proper(np.ones(control['rows'],bool)),
             'per_UTC_month':{m:proper(months == np.datetime64(m,'M')) for m in expected},
             **_h4_linear_path_report(plan,source,control_target,control_prediction,native),
@@ -5487,7 +5506,7 @@ def run_h4_linear(path,sha256,*,preflight=False):
     try:
         import torch
         def forbidden(*args,**kwargs):raise RuntimeError('H4_LINEAR_CUDA_OR_NATIVE_MODEL_FORBIDDEN')
-        with patch.object(torch.cuda,'_lazy_init',forbidden),patch.object(torch.nn.Module,'__init__',forbidden):
+        with patch.object(torch.cuda,'_lazy_init',forbidden),patch.object(torch.nn.Module,'__init__',forbidden),_h4_fullprefix_runtime_scope(plan):
             report = _h4_linear_execute(plan,root)
         need(base.ref(base.POLICY) == policy_ref and all(base.sha(base.REPO/k) == v for k,v in plan['source_owners'].items()),'H4_LINEAR_SOURCE_POLICY_BOOKENDS')
         need(all(payload_stat(plan['inputs'][k]) == v for k,v in plan['payload_stat'].items())
@@ -5637,7 +5656,7 @@ def _h4_contribution_worker_projection(source):
     need(source.count(begin) == source.count(end) == 1, 'H4_LINEAR_SOURCE_CONTRIBUTION_BOUNDARY')
     a = source.index(begin); b = source.index(end, a) + len(end)
     restored = source[:a] + source[b:]
-    restored = _h4_horizon_worker_projection(restored)
+    restored = _h4_horizon_worker_projection(_h4_fullprefix_worker_projection(restored))
     replacements = (
         ('    current = path.read_text();restored = _h4_contribution_worker_projection(current)\n',
          '    current = path.read_text();restored = current\n'),
@@ -5656,7 +5675,7 @@ def _h4_contribution_pure_projection(source):
     import subprocess
     name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
     old = subprocess.check_output(['git', 'show', '5b19518dc:' + name], cwd=base.REPO).decode()
-    source = _h4_linear_owner().h4_horizon_source_projection(_h4_linear_owner().h4_support_source_projection(source))
+    source = _h4_linear_owner().h4_horizon_source_projection(_h4_linear_owner().h4_support_source_projection(_h4_linear_owner().h4_full_prefix_source_projection(source)))
     need(source.startswith(old), 'H4_LINEAR_SOURCE_CONTRIBUTION_PURE_PREFIX')
     return old
 
@@ -6054,6 +6073,318 @@ def build_h4_support_signal_plan(*, name, source_owners):
         plan.update(kind=H4_SUPPORT_SIGNAL_KIND, profile=H4_SUPPORT_SIGNAL_KIND, name=name, stage=name.lower(),
             output_root=str(Path(H4_SUPPORT_SIGNAL_DESIGN['path']).parent / name))
         return plan
+H4_FULL_PREFIX_LINEAR_DESIGN = {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_LINEAR_DESIGN_20261205_001.json',
+    'sha256': '786b8a4b0ab1e8474531403f9e75a63101e24bdc958a720c8c51e02d7fad3fef'}
+
+
+def _h4_fullprefix_worker_projection(source):
+    for before, after in reversed(H4_FULL_PREFIX_WORKER_REPLACEMENTS):
+        need(source.count(after) == 1, 'H4_FULL_PREFIX_SOURCE_CALLSITE')
+        source = source.replace(after, before, 1)
+    return source
+
+
+def _h4_fullprefix_design(binding):
+    from gx1.models import native_m5_price_path_research_v1 as views
+    need(binding == H4_FULL_PREFIX_LINEAR_DESIGN, 'H4_FULL_PREFIX_EXACT_DESIGN')
+    spec = base.read(binding); node = json.loads(base.POLICY.read_text())['current_work'][WORK_KEY]['next_H4_full_prefix_preparation']
+    need(node['design'] == binding and node['source_data_resource_preparation_authorized'] is True
+         and spec['schema_version'] == 'gx1_H4_full_prefix_linear_design_v1'
+         and spec['status'] == 'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION'
+         and spec['profile'] == 'h4_linear_cpu' and spec['model_function'] == 'linear_h4_factored_preference'
+         and spec['input_view'] == views.contract() and spec['input_view']['flat_width'] == 6264
+         and base.ref(spec['input_view_owner']['path']) == spec['input_view_owner']
+         and spec['solver_config'] == _h4_linear_owner().h4_linear_solver_config(binding)
+         and spec['execution'] == EXECUTION and spec['fresh_INITIAL_and_mechanics_required'] is True
+         and spec['full_native_equal_information_claim'] is False
+         and all(spec[k] is False for k in ('execution_authorized', 'training_authorized', 'TEST_authorized',
+             'M1_authorized', 'GC_or_external_macro_authorized', 'Entry_Exit_broker_orders_spending_promotion_authorized')),
+         'H4_FULL_PREFIX_ADOPTED_DESIGN')
+    old = base.read(spec['scientific_execution_ceiling_origin'])
+    need(spec['scientific_execution_ceiling_origin'] == H4_HORIZON_LINEAR_DESIGN
+         and spec['scientific_execution_ceiling'] == old['scientific_execution'], 'H4_FULL_PREFIX_EXISTING_CEILING')
+    return spec
+
+
+def _h4_fullprefix_inputs(design_ref):
+    from gx1.models import native_m5_price_path_research_v1 as views
+    spec = _h4_fullprefix_design(design_ref)
+    args = h4_qualification_inputs()
+    facts = h4_qualification_metadata(args['inputs'], args['parents'], args['architecture'])
+    inputs = dict(args['inputs']); fold = base.read(inputs['fold_manifest'])
+    feature = base.read(inputs['features_result']); qualification = base.read(feature['feature_qualification'])
+    norm = base.read(inputs['normalization']); binding = base.read(inputs['input_binding']); view = views.contract()
+    need(spec['cache_feature_result'] == inputs['features_result']
+         and spec['cache_feature_qualification'] == feature['feature_qualification']
+         and qualification['identity'] == feature['identity'] and qualification['full_population_checked'] is True
+         and qualification['identity']['inputs']['old_fold_manifest'] == spec['fold_manifest'] == inputs['fold_manifest']
+         and qualification['identity']['normalization_sha256'] == norm['contract_sha256']
+         and qualification['identity']['view_contract_sha256'] == view['contract_sha256']
+         and feature['coverage'] == spec['cached_input_coverage']
+         and feature['full_native_equal_information_claim'] is spec['full_native_equal_information_claim'] is False,
+         'H4_FULL_PREFIX_CACHE_INPUT_IDENTITY')
+    for population in ('fit', 'score'):
+        axis = qualification['identity']['populations'][population]
+        need(axis == {key: fold[population][key] for key in ('rows', 'lower_ns', 'upper_ns', 'issue_ns_sha256', 'source_rows_sha256')}
+             and qualification['populations'][population]['shape'] == [axis['rows'], view['flat_width']]
+             and qualification['populations'][population]['dtype'] == '<f4'
+             and spec['flat_bindings'][population] == feature['view_bindings'][population]['flat'],
+             'H4_FULL_PREFIX_CACHED_AXES')
+    for expected, key in [('normalization', 'normalization'), ('input_binding', 'input_binding'),
+            ('task_contract', 'task_contract'), ('fit_target_certificate', 'h4_fit_certificate'),
+            ('fit_class_prior', 'h4_fit_class_prior'), ('fit_arrays', 'h4_fit_arrays'), ('full_axis_proof', 'h4_full_axis_proof')]:
+        need(spec[expected] == inputs[key], 'H4_FULL_PREFIX_OWN_DATA:' + key)
+    cache_inputs = {'cached_feature_qualification': feature['feature_qualification'],
+        'fit_flat': spec['flat_bindings']['fit'], 'score_flat': spec['flat_bindings']['score']}
+    historical = {**inputs, **cache_inputs}
+    parent_metadata_witness(historical, args['parents'],
+        {key: base.read(value) for key, value in historical.items() if Path(value['path']).suffix == '.json'},
+        json.loads(base.POLICY.read_text()))
+    reuse = base.read(spec['cached_input_reuse'])
+    need(reuse['flat_bindings'] == spec['flat_bindings'] and reuse['normalization'] == inputs['normalization']
+         and reuse['input_binding'] == inputs['input_binding'] and reuse['view'] == view
+         and reuse['all30original_view_function_class_bodies_byteexact'] is True,
+         'H4_FULL_PREFIX_REUSE_PROOF')
+    inputs.update(cache_inputs, linear_design=design_ref, cache_reuse_review=spec['cached_input_reuse'],
+        full_prefix_clarification=spec['binding_clarification'])
+    contract = _h4_linear_owner().h4_linear_contract(feature_width=view['flat_width'],
+        view_contract_sha256=view['contract_sha256'], normalization_contract_sha256=norm['contract_sha256'],
+        input_binding_contract_sha256=binding['contract_sha256'], task_contract_sha256=base.read(inputs['task_contract'])['contract_sha256'],
+        fit_prior_contract_sha256=base.read(inputs['h4_fit_class_prior'])['contract_sha256'], design_ref=design_ref)
+    need({key: spec['FIT'][key] for key in ('rows', 'known_rows', 'unknown_rows', 'class_counts')} ==
+         {'rows': facts['FIT_rows'], 'known_rows': facts['known_rows'], 'unknown_rows': facts['unknown_rows'], 'class_counts': facts['class_counts']},
+         'H4_FULL_PREFIX_FIT_FACTS')
+    metadata = {'linear_contract': contract, 'FIT_rows': facts['FIT_rows'], 'known_rows': facts['known_rows'],
+        'unknown_rows': facts['unknown_rows'], 'class_counts': facts['class_counts'], 'fit_cutoff_ns': facts['fit_cutoff_ns'],
+        'view_contract_sha256': view['contract_sha256'], 'feature_width': view['flat_width'],
+        'input_normalization_sha256': norm['contract_sha256'], 'FIT_issue_ns_sha256': facts['FIT_issue_ns_sha256'],
+        'FIT_source_rows_sha256': facts['FIT_source_rows_sha256'], 'cached_flat_input_function': True,
+        'full_native_equal_information_claim': False, 'input_cache_coverage': feature['coverage']}
+    return spec, args, inputs, metadata, fold
+
+
+def _h4_fullprefix_scientific_inputs(spec, inputs, metadata):
+    reference = spec['native_reference']; result = base.read(reference['result']); old = base.read(reference['plan'])
+    policy = json.loads(base.POLICY.read_text()); gate = policy[old['stage']]
+    need(result['plan'] == reference['plan'] and result['complete'] is True
+         and result['FIT_predictions']['FIT_PASS002'] == reference['FIT_prediction']
+         and result['SCORE_predictions'] == reference['CONTROL_prediction']
+         and old['metadata']['model_contract'] == reference['model_contract']
+         and gate['FINAL_backup'] == reference['source_final'], 'H4_FULL_PREFIX_FROZEN_NATIVE')
+    refs = {key: gate[key] for key in ('plan', 'claim', 'result', 'terminal')}
+    refs.update({label + '_' + key: gate[label + '_backup'][key] for label in ('SOURCE', 'FINAL') for key in ('receipt', 'manifest')})
+    ni = {'native_' + key: value for key, value in refs.items()}
+    parent_metadata_witness(ni, {'native': {key: 'native_' + key for key in ancestry.PARENT_KEYS}},
+        {key: base.read(value) for key, value in ni.items()}, policy)
+    score = spec['SCORE_projection']; diagnostic = base.read(score['containing_diagnostics'])
+    own = diagnostic['SCORE_target_certificate']
+    need(own['contract_sha256'] == score['certificate_contract_sha256']
+         and own['array_headers'] == score['five_projected_array_headers'], 'H4_FULL_PREFIX_QUALIFIED_SCORE')
+    inputs.update(ni, native_FIT_arrays=reference['FIT_prediction']['arrays'],
+        native_CONTROL_arrays=reference['CONTROL_prediction']['arrays'], score_source_arrays=score['original_price_path_arrays'],
+        score_source_certificate=score['original_price_path_certificate'], score_source_schema=score['model_schema'],
+        qualified_SCORE_projection=score['containing_diagnostics'])
+    metadata.update(CONTROL_rows=spec['SCORE']['rows'], CONTROL_known_rows=score['known_rows'],
+        CONTROL_unknown_rows=score['unknown_rows'], CONTROL_issue_ns_sha256=spec['SCORE']['issue_ns_sha256'],
+        CONTROL_source_rows_sha256=spec['SCORE']['source_rows_sha256'])
+
+
+def _h4_fullprefix_execution(spec, role):
+    need(role in ('initial', 'warm', 'cold', 'scientific'), 'H4_FULL_PREFIX_ROLE')
+    return dict(spec['scientific_execution_ceiling'] if role == 'scientific' else spec['execution'])
+
+
+def _h4_fullprefix_payloads(role):
+    values = ['fit_flat', 'h4_fit_arrays']
+    if role == 'cold': values.append('warm_state_arrays')
+    if role in ('initial', 'scientific'): values += ['score_flat', 'score_source_arrays', 'native_FIT_arrays', 'native_CONTROL_arrays']
+    return values
+
+
+def _h4_fullprefix_limits(role):
+    values = dict.fromkeys(_h4_linear_limits(role), 0)
+    values.update(cached_H4_archive_loads=1, cached_H4_arrays_decoded=5,
+        cached_F32_matrix_loads=1, cached_F32_array_SHA_checks=1,
+        cached_flat_rows_selected=(110 if role in ('warm', 'cold') else 70579),
+        SCORE_target_projections=0, NOFIT_memory_probe_calls=0, resource_selected_row_allocations=0)
+    if role == 'initial': values.update(prediction_calls=2, prediction_rows=141460,
+        linear_state_archive_writes=1, linear_state_archive_readbacks=2,
+        NOFIT_memory_probe_calls=1, resource_selected_row_allocations=2,
+        cached_F32_matrix_loads=2, cached_F32_array_SHA_checks=2, cached_flat_rows_selected=141460,
+        frozen_prediction_packet_loads=2, frozen_prediction_arrays_decoded=8,
+        SCORE_source_npz_decodes=1, SCORE_source_arrays_decoded=15, SCORE_target_projections=1, CONTROL_rows=70881)
+    elif role == 'warm': values.update(classifier_fits=2, prediction_calls=2, prediction_rows=220,
+        linear_state_archive_writes=1, linear_state_archive_readbacks=2)
+    elif role == 'cold': values.update(prediction_calls=1, prediction_rows=110, linear_state_archive_loads=1)
+    else: values.update(classifier_fits=2, cached_F32_matrix_loads=2, cached_F32_array_SHA_checks=2,
+        cached_flat_rows_selected=141460, prediction_calls=2, prediction_rows=141460,
+        linear_state_archive_writes=1, linear_state_archive_readbacks=2,
+        frozen_prediction_packet_loads=2, frozen_prediction_arrays_decoded=8,
+        SCORE_source_npz_decodes=1, SCORE_source_arrays_decoded=15, SCORE_target_projections=1, CONTROL_rows=70881)
+    return values
+
+
+def _h4_fullprefix_context(plan, population, counts, shared_provider=None):
+    from gx1.audit.native_ta_feature_evidence_v1 import project_h4_preference_score_targets
+    need(population in ('fit', 'score') and shared_provider is None, 'H4_FULL_PREFIX_NO_RAW_PROVIDER')
+    spec = base.read(plan['inputs']['linear_design']); inputs = plan['inputs']
+    if population == 'fit':
+        cert = base.read(inputs['h4_fit_certificate']); target = decode_npz(inputs['h4_fit_arrays'], cert['array_headers'])
+        counts['cached_H4_archive_loads'] += 1; counts['cached_H4_arrays_decoded'] += len(target)
+        source = None
+    else:
+        source_cert = base.read(inputs['score_source_certificate'])
+        source = _h4_scientific_views(inputs['score_source_arrays'], source_cert['array_headers'], H4_SCI_SOURCE_KEYS)
+        counts['SCORE_source_npz_decodes'] += 1; counts['SCORE_source_arrays_decoded'] += len(source)
+        target, cert = project_h4_preference_score_targets(source_arrays={key: source[key] for key in RELATIVE_SOURCE_KEYS},
+            source_certificate=source_cert, source_certificate_ref=inputs['score_source_certificate'],
+            source_schema=base.read(inputs['score_source_schema']), source_schema_ref=inputs['score_source_schema'],
+            fit_task_contract=base.read(inputs['task_contract']), fit_target_certificate=base.read(inputs['h4_fit_certificate']),
+            fit_class_prior=base.read(inputs['h4_fit_class_prior']), max_rows=spec['SCORE']['rows'],
+            expected_known_rows=spec['SCORE']['known_rows'])
+        counts['SCORE_target_projections'] += 1
+        need(cert == base.read(inputs['qualified_SCORE_projection'])['SCORE_target_certificate'], 'H4_FULL_PREFIX_SCORE_CERTIFICATE_PARITY')
+    axis = spec['FIT' if population == 'fit' else 'SCORE']
+    need(set(target) == set(H4_PREFERENCE_TARGET_KEYS), 'H4_FULL_PREFIX_FIVE_TARGET_FIELDS')
+    data._h4_temporal_target_domain(target, axis['lower_ns'], axis['upper_ns'])
+    known = target['preference_mask']; active = np.flatnonzero(known).astype(np.int64)
+    need(len(target['issue_ns']) == axis['rows'] and len(active) == axis['known_rows']
+         and axis['rows'] - len(active) == axis['unknown_rows']
+         and np.bincount(target['preference_class'][known], minlength=3).tolist() == axis['class_counts']
+         and base.digest(target['issue_ns']) == axis['issue_ns_sha256']
+         and base.digest(target['source_rows']) == axis['source_rows_sha256'], 'H4_FULL_PREFIX_TARGET_AXES_MASKS')
+    ctx = {'rows': axis['rows'], 'normalization': base.read(inputs['normalization']), 'provider': None,
+        'cached_population': population, 'raw_provider_used': False, 'h4_source_events': source,
+        'h4_score_certificate': cert if population == 'score' else None}
+    need(ctx['normalization']['contract_sha256'] == plan['metadata']['input_normalization_sha256'], 'H4_FULL_PREFIX_CONTEXT_NORM')
+    return ctx, target, active
+
+
+def _h4_fullprefix_matrix(plan, ctx, take, counts):
+    import hashlib
+    population = ctx['cached_population']; key = 'fit_flat' if population == 'fit' else 'score_flat'
+    reference = plan['inputs'][key]; qualification = base.read(plan['inputs']['cached_feature_qualification'])
+    expected = qualification['populations'][population]; before = payload_stat(reference)
+    need(base.ref(reference['path']) == reference and take.dtype == np.int64 and take.ndim == 1
+         and len(take) > 0 and len(np.unique(take)) == len(take)
+         and take.min() >= 0 and take.max() < ctx['rows'], 'H4_FULL_PREFIX_CACHE_BYTES_TAKE')
+    flat = np.load(reference['path'], mmap_mode='r', allow_pickle=False)
+    counts['cached_F32_matrix_loads'] += 1
+    try:
+        need(isinstance(flat, np.memmap) and not flat.flags.writeable and flat.flags.c_contiguous
+             and flat.dtype.str == '<f4' and list(flat.shape) == expected['shape']
+             and flat.shape == (ctx['rows'], plan['metadata']['feature_width']), 'H4_FULL_PREFIX_CACHE_HEADER')
+        digest = hashlib.sha256()
+        for start in range(0, len(flat), base.BATCH_ROWS): digest.update(flat[start:start + base.BATCH_ROWS].tobytes())
+        need(digest.hexdigest() == expected['flat_array_sha256'], 'H4_FULL_PREFIX_CACHE_ARRAY_SHA')
+        counts['cached_F32_array_SHA_checks'] += 1
+        complete = np.array_equal(take, np.arange(ctx['rows'], dtype=np.int64))
+        matrix = np.array(flat if complete else flat[take], dtype=np.float64, order='C', copy=True)
+    finally:
+        if isinstance(flat, np.memmap): flat._mmap.close()
+    need(payload_stat(reference) == before == plan['payload_stat'][key]
+         and matrix.dtype == np.float64 and matrix.flags.c_contiguous and np.isfinite(matrix).all(),
+         'H4_FULL_PREFIX_CACHE_BOOKEND_F64')
+    counts['cached_flat_rows_selected'] += len(take)
+    return matrix
+
+
+def _h4_fullprefix_memory_snapshot():
+    lines = Path('/proc/self/cgroup').read_text().splitlines()
+    need(len(lines) == 1 and lines[0].startswith('0::/'), 'H4_FULL_PREFIX_UNIFIED_CGROUP')
+    relative = lines[0][3:]; root = Path('/sys/fs/cgroup') / relative.lstrip('/')
+    need('..' not in Path(relative).parts, 'H4_FULL_PREFIX_CGROUP_PATH')
+    def integer(name):
+        text = (root / name).read_text().strip(); need(text.isdigit(), 'H4_FULL_PREFIX_CGROUP_INTEGER:' + name); return int(text)
+    def mapping(name): return {key: int(value) for key, value in (line.split() for line in (root / name).read_text().splitlines())}
+    return {'cgroup': relative, 'memory_current': integer('memory.current'), 'memory_peak': integer('memory.peak'),
+        'memory_max': integer('memory.max'), 'swap_current': integer('memory.swap.current'),
+        'swap_max': integer('memory.swap.max'), 'events': mapping('memory.events'),
+        'memory_stat': {key: value for key, value in mapping('memory.stat').items() if key in ('anon', 'file', 'kernel')},
+        'process_peak_RSS_KiB': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+
+
+def _h4_fullprefix_memory_probe(plan, matrix, target, counts):
+    import gc
+    from sklearn.utils.validation import check_array
+    began = time.monotonic(); snapshots = [{'stage': 'before_copies', **_h4_fullprefix_memory_snapshot()}]
+    rows = None; live = []
+    masks = [target['preference_mask'], target['preference_mask'] & (target['preference_class'] < 2)]
+    for component, mask in enumerate(masks):
+        created = np.ascontiguousarray(matrix[mask], dtype=np.float64)
+        validated = check_array(created, accept_sparse='csr', dtype=np.float64, order='C', copy=False)
+        need(validated is created and np.shares_memory(validated, created)
+             and validated.__array_interface__['data'][0] == created.__array_interface__['data'][0],
+             'H4_FULL_PREFIX_SKLEARN_NO_EXTRA_MATRIX_COPY')
+        live.append({'component': component, 'rows': len(created), 'created_bytes': created.nbytes,
+            'prior_selected_copy_live_bytes': 0 if rows is None else rows.nbytes,
+            'matrix_plus_selected_live_bytes': matrix.nbytes + created.nbytes + (0 if rows is None else rows.nbytes),
+            'sklearn_validation_shares_identical_storage': True})
+        snapshots.append({'stage': 'event' if component == 0 else 'side_RHS_with_event_still_live', **_h4_fullprefix_memory_snapshot()})
+        rows = created
+        del created, validated
+        counts['resource_selected_row_allocations'] += 1
+    del rows
+    gc.collect(); snapshots.append({'stage': 'selected_copies_released', **_h4_fullprefix_memory_snapshot()})
+    maximum = max(value['matrix_plus_selected_live_bytes'] for value in live)
+    expected = base.read(plan['inputs']['linear_design'])['INITIAL_memory_probe']
+    need(matrix.nbytes == expected['base_F64_matrix_bytes'] and live[0]['created_bytes'] == expected['event_F64_copy_bytes']
+         and live[1]['created_bytes'] == expected['side_F64_copy_bytes'] and maximum == expected['matrix_and_transition_copy_bytes'],
+         'H4_FULL_PREFIX_EXACT_COPY_LIFETIME_BYTES')
+    first, last = snapshots[0], snapshots[-1]
+    need(all(s['cgroup'] == first['cgroup'] and s['memory_max'] == first['memory_max']
+         and s['swap_max'] == first['swap_max'] for s in snapshots)
+         and all(last['events'][key] == first['events'][key] for key in ('max', 'oom', 'oom_kill'))
+         and last['swap_current'] <= first['swap_current'], 'H4_FULL_PREFIX_NO_MEMORY_CAP_OR_SWAP_GROWTH')
+    counts['NOFIT_memory_probe_calls'] += 1
+    return {'classifier_fits': 0, 'elapsed_seconds': time.monotonic() - began, 'selected_row_copy_lifetimes': live,
+        'snapshots': snapshots, 'selected_copies_explicitly_released': True,
+        'F32_mapping_closed_before_probe': True, 'cgroup_file_cache_not_assumed_released': True,
+        'optimizer_runtime_or_convergence_qualified': False}
+
+
+def _h4_fullprefix_fit_scope(policy, plan):
+    if plan['inputs']['linear_design'] != H4_FULL_PREFIX_LINEAR_DESIGN: return
+    need(plan['role'] in ('initial', 'warm', 'cold', 'scientific'), 'H4_FULL_PREFIX_PLAN_ROLE')
+    if plan['role'] in ('warm', 'scientific'):
+        node = policy['current_work'][WORK_KEY]['next_H4_full_prefix_preparation']
+        need(node['new_candidate_fit_authorized'] is True and node['training_authorized'] is True,
+             'H4_FULL_PREFIX_NEW_FIT_SCOPE_NOT_OPEN')
+
+
+def _h4_fullprefix_initial_score_qualification(plan, root, state, fit_target, counts):
+    native_fit = _h4_linear_native_prediction(plan, 'FIT', fit_target, counts)
+    need(native_fit['h4_preference_prediction_valid'].all(), 'H4_FULL_PREFIX_NATIVE_FIT_VALID_AXIS')
+    ctx, target, _ = _h4_fullprefix_context(plan, 'score', counts)
+    matrix = _h4_fullprefix_matrix(plan, ctx, np.arange(ctx['rows'], dtype=np.int64), counts)
+    prediction = _h4_linear_predict(plan, matrix, state, counts)
+    native = _h4_linear_native_prediction(plan, 'CONTROL', target, counts)
+    need(native['h4_preference_prediction_valid'].all(), 'H4_FULL_PREFIX_NATIVE_SCORE_VALID_AXIS')
+    counts['CONTROL_rows'] = ctx['rows']
+    saved = _h4_linear_prediction_publish(plan, root, 'INITIAL_SCORE_PREDICTIONS', target, prediction)
+    return {'source_population_role': 'SCORE', 'SCORE_rows': ctx['rows'],
+        'target_certificate': ctx['h4_score_certificate'], 'zero_INITIAL_prediction': saved,
+        'zero_INITIAL_proper': _h4_linear_proper(plan, target, prediction),
+        'native_FIT_SCORE_packets_axes_prior_task_validated': True,
+        'reference_model_forwards': 0, 'raw_provider_used': False, 'classifier_fits': 0,
+        'FIT_matrix_released_before_SCORE_matrix': True}
+
+
+@contextmanager
+def _h4_fullprefix_runtime_scope(plan):
+    if plan['inputs']['linear_design'] != H4_FULL_PREFIX_LINEAR_DESIGN or plan['role'] != 'initial':
+        yield; return
+    import torch
+    import sklearn.linear_model
+    def forbidden(*args, **kwargs): raise RuntimeError('H4_FULL_PREFIX_INITIAL_FIT_OPTIMIZER_CHECKPOINT_FORBIDDEN')
+    with patch.object(sklearn.linear_model.LogisticRegression, '__init__', forbidden), \
+         patch.object(sklearn.linear_model.LogisticRegression, 'fit', forbidden), \
+         patch.object(_h4_linear_owner(), 'fit_h4_linear_reference', forbidden), \
+         patch.object(torch.optim.Optimizer, '__init__', forbidden), patch.object(torch, 'load', forbidden):
+        yield
+
+H4_FULL_PREFIX_WORKER_REPLACEMENTS = (('def _h4_linear_design(binding):\n', 'def _h4_linear_design(binding):\n    if binding == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_design(binding)\n'), ('def _h4_linear_execution(spec,role,design_ref):\n', 'def _h4_linear_execution(spec,role,design_ref):\n    if design_ref == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_execution(spec,role)\n'), ('def _h4_linear_inputs(design_ref):\n', 'def _h4_linear_inputs(design_ref):\n    if design_ref == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_inputs(design_ref)\n'), ('        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN)\n', '        new_budget = design in (H4_LINEAR_DESIGN_002,H4_HORIZON_LINEAR_DESIGN,H4_FULL_PREFIX_LINEAR_DESIGN)\n'), ("        if role == 'scientific':\n            inputs.update(h4_control_arrays=", "        if design == H4_FULL_PREFIX_LINEAR_DESIGN and role in ('initial','scientific'):\n            _h4_fullprefix_scientific_inputs(spec,inputs,metadata)\n        elif role == 'scientific':\n            inputs.update(h4_control_arrays="), ("        payloads = ['feature_archive','state_fit_arrays','h4_fit_arrays']\n        if role == 'cold':payloads += ['warm_state_arrays']\n        if role == 'scientific':payloads += ['h4_control_arrays','score_source_arrays','native_FIT_arrays','native_CONTROL_arrays']\n", "        if design == H4_FULL_PREFIX_LINEAR_DESIGN:\n            payloads = _h4_fullprefix_payloads(role)\n        else:\n            payloads = ['feature_archive','state_fit_arrays','h4_fit_arrays']\n            if role == 'cold':payloads += ['warm_state_arrays']\n            if role == 'scientific':payloads += ['h4_control_arrays','score_source_arrays','native_FIT_arrays','native_CONTROL_arrays']\n"), ("        if role != 'cold':outputs += ['LINEAR_STATE.npz']\n", "        if role != 'cold':outputs += ['LINEAR_STATE.npz']\n        if design == H4_FULL_PREFIX_LINEAR_DESIGN and role == 'initial':outputs += ['INITIAL_SCORE_PREDICTIONS.npz']\n"), ("\n        'execution':_h4_linear_execution(spec,role,design),'limits':_h4_linear_limits(role),", "\n        'execution':_h4_linear_execution(spec,role,design),'limits':(_h4_fullprefix_limits(role) if design == H4_FULL_PREFIX_LINEAR_DESIGN else _h4_linear_limits(role)),"), ('def _h4_linear_gate(policy,plan,binding,admitted):\n', 'def _h4_linear_gate(policy,plan,binding,admitted):\n    _h4_fullprefix_fit_scope(policy,plan)\n'), ('def _h4_linear_context(plan,population,counts,shared_provider=None):\n', "def _h4_linear_context(plan,population,counts,shared_provider=None):\n    if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_context(plan,population,counts,shared_provider)\n"), ('def _h4_linear_matrix(plan,ctx,take,counts):\n', "def _h4_linear_matrix(plan,ctx,take,counts):\n    if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN:return _h4_fullprefix_matrix(plan,ctx,take,counts)\n"), ("    if role == 'scientific':\n        fit_native = _h4_linear_native_prediction(plan,'FIT',target,counts)\n", "    if role == 'initial' and plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN:\n        import weakref\n        output['initial_memory_probe'] = _h4_fullprefix_memory_probe(plan,matrix,target,counts)\n        weak = weakref.ref(matrix)\n        del matrix;gc.collect()\n        need(weak() is None,'H4_FULL_PREFIX_FIT_MATRIX_RELEASED')\n        output['initial_SCORE_data_qualification'] = _h4_fullprefix_initial_score_qualification(plan,root,state,target,counts)\n    if role == 'scientific':\n        fit_native = _h4_linear_native_prediction(plan,'FIT',target,counts)\n"), ("        expected = [f'2021-{m:02d}' for m in range(7,13)]\n", "        expected = (base.read(plan['inputs']['linear_design'])['reporting']['SCORE_months_UTC'] if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN else [f'2021-{m:02d}' for m in range(7,13)])\n"), ('        source = _h4_temporal_control_path_slice(plan,control_target,counts)\n', "        source = (control['h4_source_events'] if plan['inputs']['linear_design'] == H4_FULL_PREFIX_LINEAR_DESIGN else _h4_temporal_control_path_slice(plan,control_target,counts))\n"), ("with patch.object(torch.cuda,'_lazy_init',forbidden),patch.object(torch.nn.Module,'__init__',forbidden):\n            report = _h4_linear_execute(plan,root)\n", "with patch.object(torch.cuda,'_lazy_init',forbidden),patch.object(torch.nn.Module,'__init__',forbidden),_h4_fullprefix_runtime_scope(plan):\n            report = _h4_linear_execute(plan,root)\n"))
+
 # END GX1 FROZEN H4 CONTRIBUTION 20261205
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

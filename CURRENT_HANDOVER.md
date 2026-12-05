@@ -101,45 +101,60 @@ SeparatMac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_202612
 - H4_FROZEN_SUPPORT_SIGNAL_20261205_001/RESULT.json — SHA
   bb00d78d2b2543133276020408fb15e6e004408f68f4a740a35eac534e98f890.
 
-## Neste kilde-/data-/ressursforberedelse, ingen fit
+## Full2021→2022: kilde kvalifisert, INITIAL uten fit gjenstår
 
-Anbefalt én fast læringskontrast: samme C=1/48, alle6264kolonner/5TF, full2021
-FIT70579issues og forhåndsvalgt2022SCORE70881issues. Dette tester om bredere
-kronologisk TRAIN hjelper denne oppskriften; datamengde og tidskomposisjon
-endres samtidig, så det er ikke ren kausal separasjon av drift/memorering.
-Ingen nyC, HPO, kalibrator, klasse-/samplevekt eller CONTROL-utvalg.
+Den faste protokollen bruker samme C=1/48 og alle6264kolonner/femTF, full2021
+FIT70579issues og forhåndsvalgt2022SCORE70881issues. Den tester bredere historisk
+TRAIN; datamengde og tidskomposisjon endres samtidig. Ingen ren kausal separasjon
+av drift/memorering, nyC/HPO/kalibrator/klassevekt eller CONTROL-utvalg.
 
-H4_SUPPORT_SIGNAL_NEXT_DESIGN_REVIEW_20261205_001.json — SHA
-6b9a42679c2ace5c8b2a3a4a789ebfc96f70a9a7aa7e91fa13596a53588576a0.
-Presiseringen H4_SUPPORT_SIGNAL_FULL2021_BINDING_CLARIFICATION_20261205_001.json
-— SHA e78f2db2c33693ca25d9cf8ae158b3c085818abc2d3360b3864e4be3cb1e804b.
-Disse er beslutningsgrunnlag, ikke en kjøre-/treningsadmisjon.
+Eksisterende STUDY_F1_TCN_FEATURES_001 FIT_FLAT/SCORE_FLAT gjenbrukes direkte.
+Begge har egen fysiskfilSHA og F32-arraySHA, samme fullF1normalisering,
+inputbinding, akser, view og tekniske profil. Ingen råprovider, featurebygging,
+ny SCOREcache, normaliseringsfit, targetfit eller priorfit trengs. Den faste
+forskningsvisningen bruker fire observerte rader fra hver av de seks sekvensene;
+alle genuine felt/tidsrammer er med, men IKKE samme historikkmengde som hele
+native encoderen. Native sammenligning er derfor ikke lik informasjonsmengde.
+Tidlig2021-komparatoren utelates i denne minste hovedprotokollen; den krever
+egen korrekt H1-normalisering/matrise dersom den senere særskilt kvalifiseres.
 
-Eksakt F1-normalisering/inputbinding og full2021H4targets/task/prior finnes
-allerede og skal gjenbrukes; normaliseringspopulasjon70579, cutoff2022-01-01UTC.
-Full2021H4known60215, klasserUP/DOWN/UNRES15176/15959/29080. Dette er ikke bare
-konkatenerte halvårsmål: den gamle H1-modningsgrensen maskerte flere utfall.
-2022H4projeksjon er allerede kvalifisert inline i NATIVE_FULL_DIRECTION_CUDA_SCI_
-20261204_001/DIRECTION_PATH_DIAGNOSTICS.json:70881rader,60694kjente/10187UNKNOWN.
-Bare eventuell deterministisk publisering av eksisterende SCORE-projeksjon på
-cache, og nye eksakte metadata/context/ressursgater, gjenstår som forberedelse.
-Ingen ny normalisering, prior eller FIT-targetfit skal legges til uten målt behov.
+H4_FULL_PREFIX_CACHE_REUSE_REVIEW_20261205_001.json SHA
+137545956d1eb03ecf722d3fa1a41e454016d4f85d6f6c3a14d55d3a8eff9d04.
+H4_FULL_PREFIX_LINEAR_DESIGN_20261205_001.json SHA
+786b8a4b0ab1e8474531403f9e75a63101e24bdc958a720c8c51e02d7fad3fef.
+H4_FULL_PREFIX_SOURCE_METADATA_20261205_001.json SHA
+dce760d5661b802cd2447108a20b62e562ead81178481efbfccc6f40a997b6b8.
+H4_FULL_PREFIX_SOURCE_QUALIFICATION_20261205_001.json SHA
+956991e37bd9e722308cbe22564f1384cb7b12547ca77e9158ae238e1b84063e.
 
-Den frosne tidlig2021 C=1/48-komparatoren trenger egen ekte H1-prefixnorm/prior
-på identiske2022masker. Del aldri full2021-normalisert matrise eller normalisert
-provider med denne uten bevis. Eksakt større payload-/decode-/minne-/tidsbudsjett
-må kvalifiseres; én full70579×6264F64matrise er3536854848B før provider/kopier/
-solver. 12G/900s er ikke automatisk kvalifikasjon for dobbelt omfang. INITIAL
-utenfit kan forberedes; WARMfits oghovedfit er STENGT før ny eksplisitt scope.
-En eventuell ny kandidat må oppgi2hovedkomponentfits og eventuelle2små nødvendige
-WARMfits, egneporter/SOURCE/FINAL, ogstopp ved varsel/paritets-/ressursavvik.
+101 fokuserte tilfeller bestod:23pure(12nye/11broer),78worker. Første75worker
+har bevart100%passprogresjon, men separat exitkode ble ikke fanget; siste3har
+exit0. Originale logger og kildebevis er bevart. Eksakt faktisk metadata med
+alle payloadåpninger sperret,234kildeeiere, gamle kildebroer, syntaks,
+stale-path ogdiffcheck bestod. Ingen numerisk solverendring, ekte payloadlesing,
+modellfit, planadmisjon eller TEST-lesing i denne kvalifiseringen.
 
-Eldre H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001 var H1/senere2021,C1/max_iter500,
-FAILED_CONSUMED/H4_LINEAR_FIT_WARNING, ikke full2021→2022. Den er forbrukt.
-STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001 er full2021→2022, men annen oppgave:
-35kontinuerlige prisbanemål+40hit-BCE,2passSGD. Dens rå-H4etterprojeksjon er
-ikke samme faktoriserte H4-preferansefit eller en matched properloss-baseline.
-Ingen full2021 C=1/48-preferansefit er funnet i disse relevante forgjengerne.
+Neste eneste jobb er fersk INITIAL0fit under uendrede producer12G/512M/900s-
+vakter. Den kontrollerer begge fullårsmatriser/akser/H4targets og frosne native
+prediksjonspakker, to nullprediksjoner og dominant faktisk minneallokering.
+Full2021H4known60215, klasser15176/15959/29080;2022known60694/UNKNOWN10187.
+Full2021-målene gjenbrukes som kvalifisert, aldri ved halvårskonkatenering.
+Native2022-kildens ekte rolle er SCORE_predictions; CONTROL er kun bevart
+rapportnavn. Ingen nativeforward eller vekter lastes.
+
+70579×6264F64 er3536854848B; eksisterende fit løkke holder gammel eventkopi
+mens sidekopien lages. Disse tre matrisene krever minst8,115GB samtidig.
+INITIAL måler dette uten estimator/fit, inklusive pointer-/shares_memory-
+kontroll og cgroup/RSS/swap/events, og frigir FIT før SCORE. Dette kvalifiserer
+IKKE L-BFGS-arbeidsminne, faktisk solvertid eller konvergens. WARM og hovedfit
+er STENGT før ny eksplisitt scope. En eventuell ny kandidat må oppgi2hovedfits
+og2små nødvendigeWARMfits, egne porter/SOURCE/FINAL ogstopp ved varsler/avvik.
+Den tidligere kandidatens engangsbudsjett forblir forbrukt.
+
+Eldre H4_LINEAR_CONTROL_SCIENTIFIC_20261204_001 var tidlig/senere2021,
+C1/max_iter500 og FAILED_CONSUMED, ikke full2021→2022. Eldre
+STUDY_F1_LINEAR_LOGISTIC_SCIENTIFIC_001 var annen oppgave:35prisbanemål+40hitBCE,
+2passSGD. Ingen full2021 C1/48-preferansefit er funnet i disse forgjengerne.
 
 ## Tidligere avvist kandidat og varige grenser
 

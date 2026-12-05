@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T16:29:52.529326+00:00",
+  "observed_utc": "2026-12-05T17:23:34.030460+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Reuse exact full2021 F1normalization/inputbinding/H4targets/prior andqualified2022inlineprojection. Prepare minimum deterministic SCOREcache ifneeded plus exact linearcontext/metadata/resource gates, INITIAL nofit and sourcequalification. NoWARM ormainfit without explicitnewscope.",
+  "next_action": "One exact INITIAL0fit through capped12G/512M/900s: qualify existing FIT/SCOREcache bytes/axes/targets/nativepackets and dominant selected-row memory allocation. No WARM/scientific admission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Reuse exact full2021 F1normalization/inputbinding/H4targets/prior andqualified2022inlineprojection. Prepare minimum deterministic SCOREcache ifneeded plus exact linearcontext/metadata/resource gates, INITIAL nofit and sourcequalification. NoWARM ormainfit without explicitnewscope.",
+      "next_action": "One exact INITIAL0fit through capped12G/512M/900s: qualify existing FIT/SCOREcache bytes/axes/targets/nativepackets and dominant selected-row memory allocation. No WARM/scientific admission.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -43015,7 +43015,7 @@
         }
       },
       "next_H4_full_prefix_preparation": {
-        "status": "ADOPTED_SOURCE_DATA_RESOURCE_PREPARATION_ONLY",
+        "status": "SOURCE_QUALIFIED_INITIAL_ZERO_FIT_PENDING",
         "proposal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_SUPPORT_SIGNAL_NEXT_DESIGN_REVIEW_20261205_001.json",
           "sha256": "6b9a42679c2ace5c8b2a3a4a789ebfc96f70a9a7aa7e91fa13596a53588576a0"
@@ -43031,7 +43031,27 @@
         "plan": null,
         "old_consumed_candidate_budget_remains_consumed": true,
         "required_scope_change_before_fitting": true,
-        "next_action": "Reuse exact full2021 F1normalization/inputbinding/H4targets/prior andqualified2022inlineprojection. Prepare minimum deterministic SCOREcache ifneeded plus exact linearcontext/metadata/resource gates, INITIAL nofit and sourcequalification. NoWARM ormainfit without explicitnewscope."
+        "next_action": "One exact INITIAL0fit through capped12G/512M/900s: qualify existing FIT/SCOREcache bytes/axes/targets/nativepackets and dominant selected-row memory allocation. No WARM/scientific admission.",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_LINEAR_DESIGN_20261205_001.json",
+          "sha256": "786b8a4b0ab1e8474531403f9e75a63101e24bdc958a720c8c51e02d7fad3fef"
+        },
+        "cache_reuse_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_CACHE_REUSE_REVIEW_20261205_001.json",
+          "sha256": "137545956d1eb03ecf722d3fa1a41e454016d4f85d6f6c3a14d55d3a8eff9d04"
+        },
+        "raw_provider_rebuild_required": false,
+        "SCORE_cache_publication_required": false,
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_SOURCE_METADATA_20261205_001.json",
+          "sha256": "dce760d5661b802cd2447108a20b62e562ead81178481efbfccc6f40a997b6b8"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FULL_PREFIX_SOURCE_QUALIFICATION_20261205_001.json",
+          "sha256": "956991e37bd9e722308cbe22564f1384cb7b12547ca77e9158ae238e1b84063e"
+        },
+        "worker_implemented": true,
+        "jobs": {}
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
