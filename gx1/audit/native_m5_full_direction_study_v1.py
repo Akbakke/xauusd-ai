@@ -5614,6 +5614,8 @@ def h4_linear_source_bridge():
 # END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204
 # BEGIN GX1 FROZEN H4 CONTRIBUTION 20261205
 H4_CONTRIBUTION_KIND = 'h4_frozen_contribution'
+H4_DEPENDENCY_KIND = 'h4_frozen_dependency'
+H4_DEPENDENCY_DESIGN = {'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_DESIGN_20261205_001.json','sha256':'4df3b62800c89833592e1a84b71b3f590c36614624279c8315d44388c211e6f8'}
 H4_CONTRIBUTION_DESIGN = {
     'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json',
     'sha256': '4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c'}
@@ -5773,7 +5775,7 @@ def _h4_contribution_gate(policy, plan, binding, admitted):
          'H4_CONTRIBUTION_ONE_USE_GATE')
     q = base.read(gate['source_qualification'])
     need(q['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
-         and q.get('source_owner_scopes', {}).get(H4_CONTRIBUTION_KIND) == plan['source_owners'],
+         and q.get('source_owner_scopes', {}).get(plan.get('kind',H4_CONTRIBUTION_KIND)) == plan['source_owners'],
          'H4_CONTRIBUTION_QUALIFIED_SCOPE')
     if admitted:
         work = policy['current_work'][WORK_KEY]
@@ -5797,14 +5799,15 @@ def inspect_h4_contribution(path, sha256, *, admitted):
     import torch
     need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'H4_CONTRIBUTION_CURRENT')
     binding = {'path': str(path), 'sha256': sha256}; plan = base.read(binding)
-    need(plan.get('kind') == plan.get('profile') == H4_CONTRIBUTION_KIND
+    need(plan.get('kind') == plan.get('profile') and plan['kind'] in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND)
          and plan['source_commit'] == base.git('rev-parse', 'HEAD')
          and Path(path) == Path(H4_CONTRIBUTION_DESIGN['path']).parent / (plan['name'] + '_PLAN.json')
          and not Path(plan['output_root']).exists(), 'H4_CONTRIBUTION_FRESH_SOURCE_PLAN')
     dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
     need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}, 'H4_CONTRIBUTION_FROZEN_SOURCE')
     with h4_linear_metadata_only():
-        rebuilt = build_h4_contribution_plan(name=plan['name'], source_owners=plan['source_owners'])
+        builder = build_h4_dependency_plan if plan['kind'] == H4_DEPENDENCY_KIND else build_h4_contribution_plan
+        rebuilt = builder(name=plan['name'], source_owners=plan['source_owners'])
         need(plan == rebuilt and not torch.cuda.is_initialized(), 'H4_CONTRIBUTION_CANONICAL_METADATA')
         pref = base.ref(base.POLICY); _h4_contribution_gate(base.read(pref), plan, binding, admitted)
     need(set(k for k, v in plan['inputs'].items() if Path(v['path']).suffix == '.npz') == set(H4_CONTRIBUTION_PAYLOADS)
@@ -5858,11 +5861,13 @@ def _h4_contribution_execute(plan, root):
              and saved['h4_preference_prediction_valid'].dtype == np.bool_
              and saved['h4_preference_prediction_valid'].shape == (ctx['rows'], 1)
              and saved['h4_preference_prediction_valid'].all(), 'H4_CONTRIBUTION_EXACT_SAVED_AXES_VALIDITY')
-        report = pure.frozen_h4_linear_contribution_report(matrix, state, contract=plan['metadata']['linear_contract'],
+        reporter = pure.frozen_h4_linear_dependency_report if plan['kind'] == H4_DEPENDENCY_KIND else pure.frozen_h4_linear_contribution_report
+        report = reporter(matrix, state, contract=plan['metadata']['linear_contract'],
             lineage=lineage, lineage_contract_sha256=plan['metadata']['lineage_contract_sha256'],
             preference_class_i64=target['preference_class'], preference_mask_bool=target['preference_mask'],
             issue_ns_i64=target['issue_ns'], saved_component_logits_f32=saved['h4_preference_component_logits'])
-        outputs[population] = base.publish_json(root, population + '_CONTRIBUTIONS.json', report)
+        suffix = '_DEPENDENCIES.json' if plan['kind'] == H4_DEPENDENCY_KIND else '_CONTRIBUTIONS.json'
+        outputs[population] = base.publish_json(root, population + suffix, report)
         timings[population] = {'context_seconds': hydrated - began, 'matrix_seconds': matrix_ready - hydrated,
             'report_and_publication_seconds': time.monotonic() - matrix_ready}
         del matrix, ctx, target, saved, report
@@ -5924,9 +5929,39 @@ def _dispatch_h4_contribution_main():
     parser.add_argument('--plan-json', type=Path, required=True); parser.add_argument('--plan-sha256', required=True)
     parser.add_argument('--preflight', action='store_true'); args = parser.parse_args()
     value = base.read({'path': str(args.plan_json), 'sha256': args.plan_sha256})
-    if value.get('kind') != H4_CONTRIBUTION_KIND and value.get('profile') != H4_CONTRIBUTION_KIND:return False
+    if value.get('kind') not in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND) and value.get('profile') not in (H4_CONTRIBUTION_KIND,H4_DEPENDENCY_KIND):return False
     print(json.dumps(run_h4_contribution(args.plan_json, args.plan_sha256, preflight=args.preflight), allow_nan=False))
     return True
+
+
+def build_h4_dependency_plan(*, name, source_owners):
+    need(type(name) is str and re.fullmatch(r'H4_FROZEN_DEPENDENCY_[0-9]{8}_(?!000)[0-9]{3}',name) is not None,
+         'H4_DEPENDENCY_NAME')
+    with h4_linear_metadata_only():
+        spec = base.read(H4_DEPENDENCY_DESIGN);policy = json.loads(base.POLICY.read_text())
+        node = policy['current_work'][WORK_KEY]['next_H4_dependency']
+        old = policy['current_work'][WORK_KEY]['next_H4_frozen_contribution']
+        need(node['design'] == H4_DEPENDENCY_DESIGN and spec['contribution_plan'] == old['plan']
+             and spec['contribution_result'] == old['result'] and spec['training_authorized'] is spec['TEST_authorized'] is False,
+             'H4_DEPENDENCY_ADOPTED_DESIGN')
+        plan = build_h4_contribution_plan(name=name.replace('H4_FROZEN_DEPENDENCY_','H4_FROZEN_CONTRIBUTION_',1),
+            source_owners=source_owners)
+        inputs = plan['inputs'];parents = plan['parents'];gate = policy[old['stage']]
+        refs = {k:gate[k] for k in ('plan','claim','result','terminal')}
+        refs.update({label+'_'+k:gate[label+'_backup'][k] for label in ('SOURCE','FINAL') for k in ('receipt','manifest')})
+        parents['contribution'] = {k:'contribution_'+k for k in ancestry.PARENT_KEYS}
+        inputs.update({'contribution_'+k:v for k,v in refs.items()})
+        parent_metadata_witness(inputs,parents,{k:base.read(v) for k,v in inputs.items() if Path(v['path']).suffix == '.json'},policy)
+        need(spec['original_contribution_design'] == inputs['contribution_design']
+             and all(spec[k] == inputs[j] for k,j in [('input_binding','input_binding'),('task_contract','task_contract'),
+                 ('normalization','normalization'),('prior','h4_fit_class_prior')])
+             and spec['lineage_contract_sha256'] == plan['metadata']['lineage_contract_sha256']
+             and spec['payload_keys'] == plan['payload_keys'] and spec['physical_decode_budget'] == plan['physical_decode_budget']
+             and spec['execution'] == plan['execution'],'H4_DEPENDENCY_SAME_FROZEN_DATA_BUDGET')
+        inputs['dependency_design'] = dict(H4_DEPENDENCY_DESIGN)
+        plan.update(kind=H4_DEPENDENCY_KIND,profile=H4_DEPENDENCY_KIND,name=name,stage=name.lower(),
+            output_root=str(Path(H4_DEPENDENCY_DESIGN['path']).parent/name))
+        return plan
 # END GX1 FROZEN H4 CONTRIBUTION 20261205
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_FROZEN_CONTRIBUTION_DIAGNOSIS_COMPLETE",
+  "status": "H4_DEPENDENCY_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Frozen H4 contribution diagnosis complete. No new run or training admitted. Next metadata-only question: which fixed group/TF pair dependencies account for changed cross-contribution covariance? Any further payload work requires a separate exact qualified null-fit plan; TEST remains sealed.",
+  "next_action": "Publish exactdependency plan, cappedpreflight and physicalSOURCE before one frozen null-fit run.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Bounded frozen H4 contribution diagnosis complete and independently checked. No active job or plan, no training or TEST.",
+    "current_activity": "Publish exactdependency plan, cappedpreflight and physicalSOURCE before one frozen null-fit run.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33959,7 +33959,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_FROZEN_CONTRIBUTION_DIAGNOSIS_COMPLETE",
+      "status": "H4_DEPENDENCY_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-04T21:34:37.933984+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33972,7 +33972,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Frozen H4 contribution diagnosis complete. No new run or training admitted. Next metadata-only question: which fixed group/TF pair dependencies account for changed cross-contribution covariance? Any further payload work requires a separate exact qualified null-fit plan; TEST remains sealed.",
+      "next_action": "Publish exactdependency plan, cappedpreflight and physicalSOURCE before one frozen null-fit run.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42725,6 +42725,42 @@
         "maximum_RSS_KiB": 3828112,
         "physical_SOURCE_verified": true,
         "physical_FINAL_verified": true
+      },
+      "next_H4_dependency": {
+        "status": "SOURCE_QUALIFIED_NOT_ADMITTED",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_DESIGN_20261205_001.json",
+          "sha256": "4df3b62800c89833592e1a84b71b3f590c36614624279c8315d44388c211e6f8"
+        },
+        "execution_authorized": false,
+        "training_authorized": false,
+        "goal_complete": false,
+        "operator_authorization": "2026-12-05 goal1-4 with multipleagents; one qualifiedcandidate authorized afterdiagnosis; TEST sealed",
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_SOURCE_QUALIFICATION_20261205_001.json",
+          "sha256": "6e1b31f0b10684743552da25e44c399d0ec3400a41e641d8d326dbd78092d857"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DEPENDENCY_SOURCE_METADATA_20261205_001.json",
+          "sha256": "9d7f471c8081231b85d54195d43193e3c7337c636fc90c12fe6b30674832916d"
+        },
+        "data_semantics_audit": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_DATA_TEMPORAL_SEMANTICS_AUDIT_20261205_001.json",
+          "sha256": "5a85e3315e7e079f49adcfe925e68a17646205f8337002c7d073951f76db93a1"
+        },
+        "worker_implemented": true
+      },
+      "active_goal_1_4": {
+        "status": "ACTIVE_DIAGNOSIS",
+        "training_authorization": "ONE_QUALIFIED_CANDIDATE_AFTER_DIAGNOSIS",
+        "TEST_authorized": false,
+        "candidate_search_authorized": false,
+        "steps": {
+          "1": "ACTIVE_FROZEN_PAIR_DEPENDENCY",
+          "2": "SOURCE_JSON_AUDIT_ACTIVE_NO_MEASURED_DEFECT",
+          "3": "FIXED_HORIZON_SCALED_L2_PROPOSAL_NOT_ADMITTED",
+          "4": "PENDING_ONE_PREDECLARED_CANDIDATE_EVALUATION"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

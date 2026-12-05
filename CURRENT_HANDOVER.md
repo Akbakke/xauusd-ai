@@ -9,10 +9,42 @@ Mac og andre worktrees er lagring. Bevar33utracked `configs/research/NATIVE_TA_O
 disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS er ingen
 universell fit-PASS. Ingen ny tung jobb følger av denne overleveringen.
 
-Status: H4_FROZEN_CONTRIBUTION_DIAGNOSIS_COMPLETE. Brukerens avgrensede05.12-mål
-om implementasjon, kvalifikasjon og én frossen bidragskjøring er FULLFØRT.
-Prosjektets varige edge-/handelsmål er UOPPNÅDD. Ingen aktiv jobb/plan; alle seks
-globale porter er false. Brukerens forbud mot ny trening og TEST-lesing består.
+## Aktivt mål1–4: dependency-diagnose og én kandidat
+
+Status: H4_DEPENDENCY_SOURCE_QUALIFIED. Brukeren05.12 bestiller hvorfor
+retningskoblingen svikter, minste dokumenterte rettelse, én kvalifisert kandidat
+og evaluering. Flere avgrensede agenter er i bruk; root eier policy og launch.
+Brukeren har eksplisitt åpnet ÉN kvalifisert treningskandidat ETTER diagnosen.
+Ingen parametersøk, flere kandidater, automatisk refit eller TEST følger.
+Alle seks globale porter er fortsattfalse; ingen aktiv/forberedt plan nå.
+
+Ny eier `current_work.direction_low_adverse_work.next_H4_dependency` binder
+H4_DEPENDENCY_DESIGN_20261205_001.json og SOURCE_QUALIFICATION_20261205_001.json.
+63fokuserte tilfeller bestod:34pure og29worker;23direkte berørte tidligere
+kontroller er gjenbrukt i denne kjøringen, øvrige beståtte tester ikke gjentatt.
+Originale teststdout er bevart som verktøykvitteringer/attestasjon i kvalifikasjonen.
+Faktisk metadataforløp bestod med alle payloads/modellkonstruksjoner sperret.
+Tre fullførte foreldre(linear,temporaldata,contribution) har SOURCE/FINAL-binding.
+Nye par-/klasse-/månedsidentiteter erstatter gammel6264kolonnesammendrag i én
+ny null-fit-kjøring; ingen dobbel matrix-/gruppepass. Samme sjuNPZ/åtteåpninger/
+78dekodinger,70579rader/736batcher, producer12G/512M/900s og uendrede vakter.
+
+Kilde-/JSON-audit H4_DATA_TEMPORAL_SEMANTICS_AUDIT_20261205_001.json,
+SHA5a85e3315e7e079f49adcfe925e68a17646205f8337002c7d073951f76db93a1,
+fant ingen målt tidskoblings-/label-/modnings-/normaliseringsfeil. Bevar labels.
+48fase-/27ukeslettingskontroller var allerede gjennomført og er gjenbrukt.
+Neste: ny eksaktplan, faktisk cappedCLI-preflight og fysiskSOURCE før én
+frossen dependency-kjøring. Ingen brukt plan relanseres.
+
+Hvis faktiskdiagnose støtter det: én forhåndsvalgt horisontskalertL2-kandidat,
+C_new=C_old*tick_ns/horizon_ns=1/48, utenCONTROL-basertC-valg. Dette er en
+falsifiserbar hypotese, IKKE målt effektiv utvalgsstørrelse eller optimalC.
+Ny kontrakt/INITIAL/nødvendig mekanikk/mainfit må kvalifiseres separat før
+trening. Alle genuinefeatures/TF, tidligFIT-prefixstatistikk og senereCONTROL
+beholdes. Kandidat som bare bedrerC1 men fortsatt taper motprior beviser ikkeedge.
+
+Den tidligere frosne bidragsdiagnosen nedenfor er fullført og bevart;
+prosjektets varige edge-/handelsmål er fortsatt UOPPNÅDD. TEST er forseglet.
 
 ## Målt mekanisme og årsaksgrense
 

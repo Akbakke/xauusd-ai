@@ -826,3 +826,234 @@ def test_h4_frozen_contribution_identity_rejects_exceeded_derived_bound():
     zero = {**one, 'value': 0.}
     with pytest.raises(RuntimeError, match='COVARIANCE_IDENTITY'):
         reference._h4_contribution_identity(one, [zero], propagation_bound=0.)
+
+
+# Synthetic dependency identities qualify mechanics only, never market signal.
+def _independent_population_covariance(matrix):
+    from fractions import Fraction
+    rows, width = matrix.shape
+    if not rows:
+        return None
+    values = [[Fraction.from_float(float(value)) for value in row] for row in matrix]
+    means = [sum(row[column] for row in values) / rows for column in range(width)]
+    return np.array([[float(sum((row[i] - means[i]) * (row[j] - means[j]) for row in values) / rows)
+                      for j in range(width)] for i in range(width)], np.float64)
+
+
+def test_h4_dependency_vectorized_covariance_bounds_exact_rational_large_offsets_and_constants():
+    values = np.array([[1e12, -1e12, .125], [1e12 + 1, -1e12 + 3, .125],
+                       [1e12 + 2, -1e12 + 1, .125], [1e12 + 5, -1e12 - 2, .125]], np.float64)
+    statistics = reference._h4_dependency_statistics(values)
+    exact = _independent_population_covariance(values)
+    measured = statistics['population_covariance']
+    assert np.all(np.abs(measured - exact) <= statistics['covariance_roundoff_bound'])
+    assert statistics['covariance_operations_bound_per_nonconstant_pair'] == 6 * len(values) + 2
+    assert statistics['mean_operations_bound_per_nonconstant_column'] == 2 * len(values) + 1
+    assert statistics['symmetry_within_roundoff_bound']
+    summary = reference._h4_dependency_summary(statistics, width=3)
+    assert summary['constant_group_indices'] == [2]
+    assert all(row[2] is None for row in summary['population_correlation'])
+    assert summary['population_correlation'][2] == [None, None, None]
+    assert summary['population_covariance'][2] == [0., 0., 0.]
+    assert summary['covariance_roundoff_bound'][2] == [0., 0., 0.]
+
+
+def test_h4_dependency_pair_correlations_match_exact_rational_moments_without_clipping():
+    values = np.array([[0., 1., 3.], [1., 3., 1.], [2., 0., 4.], [4., 2., 2.]], np.float64)
+    exact = _independent_population_covariance(values)
+    expected = exact / np.sqrt(np.outer(np.diag(exact), np.diag(exact)))
+    summary = reference._h4_dependency_summary(reference._h4_dependency_statistics(values), width=3)
+    correlation = np.array(summary['population_correlation'])
+    bound = np.array(summary['correlation_roundoff_bound'])
+    assert np.all(np.abs(correlation - expected) <= bound)
+    assert summary['undefined_correlation_pairs'] == 0
+    assert summary['correlation_point_operations_bound_per_defined_pair'] == 3
+    assert summary['covariance_symmetry_within_roundoff_bound']
+    assert summary['correlation_symmetry_within_roundoff_bound']
+
+
+def test_h4_dependency_full_report_all_groups_months_class_masks_and_no_fitting(monkeypatch):
+    x, state, args = _h4_frozen_contribution_case()
+    before = x.copy(), deepcopy(state), deepcopy(args)
+    monkeypatch.setattr(LogisticRegression, 'fit', lambda *a, **k: pytest.fail('dependency diagnostic fitted'))
+    monkeypatch.setattr(reference, 'frozen_h4_linear_contribution_report',
+        lambda *a, **k: pytest.fail('dependency diagnostic repeated old full-column report'))
+    report = reference.frozen_h4_linear_dependency_report(x, state, **args)
+    assert report['canonical_saved_F32_logits_bitexact']
+    assert not report['fit_or_model_selection_performed']
+    assert not report['causal_feature_utility_or_economic_edge_proven']
+    assert not report['roundoff_bounds_are_sampling_uncertainty']
+    assert report['group_count'] == 3 and report['all_observed_UTC_months'] == ['2021-01', '2021-02', '2021-03']
+    for k, component in enumerate(report['components']):
+        group_values = np.column_stack([np.sum(x[:, group['column_indices']]
+            * state['coef_f64'][k, group['column_indices']], axis=1) for group in report['groups']])
+        known = args['preference_mask_bool'].copy()
+        if k: known &= args['preference_class_i64'] < 2
+        outcomes = (args['preference_class_i64'] < 2 if not k else args['preference_class_i64'] == 0).astype(np.float64)
+        for name, cohort in [('pooled', component['pooled']), *component['per_UTC_month'].items()]:
+            selected = np.ones(len(x), bool) if name == 'pooled' else args['issue_ns_i64'].astype('datetime64[ns]').astype('datetime64[M]') == np.datetime64(name)
+            take = selected & known
+            assert cohort['known_component_rows'] == int(take.sum())
+            for scope, mask in [('all_issues', selected), ('component_known_issues', take)]:
+                summary = cohort[scope]
+                assert summary['count'] == int(mask.sum())
+                if not mask.any():
+                    assert summary == {'count': 0, 'defined': False,
+                        'canonical_logit_variance_pair_sum_identity': {'count': 0, 'defined': False}}
+                    continue
+                pair_identity = summary['canonical_logit_variance_pair_sum_identity']
+                assert pair_identity['within_roundoff_bound']
+                assert abs(pair_identity['residual']) <= pair_identity['roundoff_bound']
+                exact = _independent_population_covariance(group_values[mask])
+                assert np.all(np.abs(np.array(summary['population_covariance']) - exact)
+                    <= np.array(summary['covariance_roundoff_bound']))
+            mixture = cohort['known_class_mixture']
+            assert mixture['class_counts_binary_0_1'] == [int(np.sum(take & (outcomes == value))) for value in (0, 1)]
+            if take.any():
+                joined = np.column_stack((group_values[take], outcomes[take]))
+                exact_target = _independent_population_covariance(joined)[:-1, -1]
+                assert np.all(np.abs(np.array(mixture['known_group_target_covariance']) - exact_target)
+                    <= np.array(mixture['known_group_target_covariance_roundoff_bound']))
+            if mixture.get('both_classes_observed'):
+                assert mixture['identities_within_roundoff_bound']
+                assert np.all(np.abs(mixture['target_covariance_identity_residual']) <= np.array(mixture['target_covariance_identity_roundoff_bound']))
+                assert np.all(np.abs(mixture['covariance_identity_residual']) <= np.array(mixture['covariance_identity_roundoff_bound']))
+        assert component['known_logit_target_covariance_identity']['within_bound']
+        month = component['pooled_known_target_month_mixture']
+        assert month['identity_within_roundoff_bound']
+        assert month['known_UTC_months'] == ['2021-01', '2021-02']
+        assert sum(month['known_rows_by_UTC_month']) == int(known.sum())
+        assert np.all(np.abs(month['identity_residual']) <= np.array(month['identity_roundoff_bound']))
+    np.testing.assert_array_equal(x, before[0])
+    for key in reference._H4_LINEAR_ARRAYS: np.testing.assert_array_equal(state[key], before[1][key])
+    for key in ('preference_class_i64', 'preference_mask_bool', 'issue_ns_i64', 'saved_component_logits_f32'):
+        np.testing.assert_array_equal(args[key], before[2][key])
+    assert args['lineage'] == before[2]['lineage']
+
+
+def test_h4_dependency_class_covariance_and_month_mixture_separate_pooled_association():
+    # Each month has zero within-month association; changing means/priors creates pooled association.
+    values = np.array([[0., 1.], [0., 2.], [4., 1.], [4., 2.]], np.float64)
+    outcomes = np.array([0., 0., 1., 1.], np.float64)
+    known = np.ones(4, bool)
+    pooled_report, pooled = reference._h4_dependency_cohort(values, outcomes, known, known)
+    monthly = {}
+    for index, name in enumerate(('early', 'late')):
+        _, monthly[name] = reference._h4_dependency_cohort(values, outcomes, known,
+            np.array([index == 0, index == 0, index == 1, index == 1]))
+    mixture = reference._h4_dependency_month_mixture(pooled, monthly, width=2)
+    assert mixture['weighted_within_month_group_target_covariance'] == [0., 0.]
+    assert mixture['between_month_group_mean_and_target_prior_covariance'] == [1., 0.]
+    assert mixture['pooled_group_target_covariance'] == [1., 0.]
+    classes = pooled_report['known_class_mixture']
+    assert classes['conditional_mean_difference_1_minus_0'] == [4., 0.]
+    assert classes['target_covariance_from_class_means'] == [1., 0.]
+    assert classes['weighted_within_class_population_covariance'] == [[0., 0.], [0., .25]]
+    assert classes['between_class_population_covariance'] == [[4., 0.], [0., 0.]]
+
+
+@pytest.mark.parametrize('fault', ['saved_logits', 'saved_dtype', 'lineage_binding', 'state_phase',
+    'unknown_recoded', 'axis', 'matrix_nonfinite'])
+def test_h4_dependency_rejects_contract_axis_mask_or_saved_logit_drift(fault):
+    x, state, args = _h4_frozen_contribution_case()
+    if fault == 'saved_logits': args['saved_component_logits_f32'][0, 0] += 1.
+    elif fault == 'saved_dtype': args['saved_component_logits_f32'] = args['saved_component_logits_f32'].astype(np.float64)
+    elif fault == 'lineage_binding': args['lineage_contract_sha256'] = '0' * 64
+    elif fault == 'state_phase': state['phase'] = 'INITIAL'
+    elif fault == 'unknown_recoded': args['preference_class_i64'][-1] = 0
+    elif fault == 'axis': args['issue_ns_i64'][1] = args['issue_ns_i64'][0]
+    else: x[0, 0] = np.nan
+    with pytest.raises(RuntimeError, match='H4_|MATRIX'):
+        reference.frozen_h4_linear_dependency_report(x, state, **args)
+
+
+def test_h4_dependency_empty_single_class_and_unresolved_variance_are_undefined_without_epsilon():
+    empty = reference._h4_dependency_statistics(np.empty((0, 2), np.float64))
+    assert reference._h4_dependency_summary(empty, width=2) == {'count': 0, 'defined': False}
+    values = np.array([[1., 2.], [2., 4.]], np.float64)
+    outcomes = np.zeros(2, np.float64)
+    cohort, _ = reference._h4_dependency_cohort(values, outcomes, np.ones(2, bool), np.ones(2, bool))
+    assert not cohort['known_class_mixture']['both_classes_observed']
+    assert cohort['known_class_mixture']['known_group_target_covariance'] == [0., 0.]
+    statistics = reference._h4_dependency_statistics(values)
+    statistics['covariance_roundoff_bound'][0, 0] = statistics['population_covariance'][0, 0]
+    summary = reference._h4_dependency_summary(statistics, width=2)
+    assert summary['roundoff_unresolved_variance_group_indices'] == [0]
+    assert summary['population_correlation'][0] == [None, None]
+
+
+def test_h4_dependency_rejects_nonfinite_and_identity_outside_derived_bounds():
+    with pytest.raises(RuntimeError, match='H4_DEPENDENCY_'):
+        reference._h4_dependency_statistics(np.array([[1e200], [-1e200]], np.float64))
+    values = np.array([[0.], [1.], [2.], [3.]], np.float64)
+    outcomes = np.array([0., 0., 1., 1.], np.float64)
+    joined = reference._h4_dependency_statistics(np.column_stack((values, outcomes)))
+    conditional = [reference._h4_dependency_statistics(values[outcomes == value]) for value in (0, 1)]
+    joined['population_covariance'][0, 1] += 1.
+    with pytest.raises(RuntimeError, match='H4_DEPENDENCY_CLASS_MIXTURE_IDENTITY'):
+        reference._h4_dependency_class_mixture(joined, conditional, [2, 2], width=1)
+
+
+def test_h4_dependency_report_is_strict_json():
+    import json
+    x, state, args = _h4_frozen_contribution_case()
+    report = reference.frozen_h4_linear_dependency_report(x, state, **args)
+    assert json.loads(json.dumps(report, allow_nan=False)) == report
+
+
+def test_h4_dependency_pair_sum_rejects_exceeded_bound():
+    values = np.array([[0.], [1.], [2.]], np.float64)
+    summary = reference._h4_dependency_summary(reference._h4_dependency_statistics(values), width=1)
+    with pytest.raises(RuntimeError, match='H4_DEPENDENCY_PAIR_SUM_VARIANCE_IDENTITY'):
+        reference._h4_dependency_pair_sum_identity(summary, np.array([0., 1., 4.], np.float64), np.zeros(3))
+
+
+def test_h4_dependency_all_unknown_targets_do_not_become_known_zero_covariances():
+    x, state, args = _h4_frozen_contribution_case()
+    args['preference_class_i64'][:] = -1
+    args['preference_mask_bool'][:] = False
+    report = reference.frozen_h4_linear_dependency_report(x, state, **args)
+    for component in report['components']:
+        assert component['pooled_known_target_month_mixture'] == {'count': 0, 'defined': False}
+        assert component['known_logit_target_covariance_identity'] == {'count': 0, 'defined': False}
+        for cohort in [component['pooled'], *component['per_UTC_month'].values()]:
+            assert cohort['known_component_rows'] == 0
+            assert not cohort['component_known_issues']['defined']
+            assert cohort['known_class_mixture']['class_counts_binary_0_1'] == [0, 0]
+            assert not cohort['known_class_mixture']['defined']
+            assert 'known_group_target_covariance' not in cohort['known_class_mixture']
+
+
+@pytest.mark.parametrize('rows,offset', [(3, 0.), (7, 2.**30), (13, -(2.**40))])
+def test_h4_dependency_f64_bounds_cover_exact_rational_nontrivial_binary_mixtures(rows, offset):
+    index = np.arange(rows, dtype=np.float64)
+    values = np.column_stack((offset + index / 8, -offset + ((index * 3) % 7) / 4,
+                              ((index * 5) % 11) / 16)).astype(np.float64)
+    outcomes = ((index % 3) == 0).astype(np.float64)
+    known = np.ones(rows, bool)
+    report, joined = reference._h4_dependency_cohort(values, outcomes, known, known)
+    exact = _independent_population_covariance(np.column_stack((values, outcomes)))
+    measured = joined['population_covariance']
+    assert np.all(np.abs(measured - exact) <= joined['covariance_roundoff_bound'])
+    mixture = report['known_class_mixture']
+    assert mixture['identities_within_roundoff_bound']
+    assert np.all(np.abs(np.array(mixture['target_covariance_from_class_means']) - exact[:-1, -1])
+        <= np.array(mixture['target_covariance_identity_roundoff_bound']))
+
+
+def test_h4_dependency_fixed49_dense_group_matrix_keeps_every_pair_and_true_scope():
+    row = np.arange(17, dtype=np.float64)[:, None]
+    column = np.arange(1, 50, dtype=np.float64)[None, :]
+    values = np.ascontiguousarray(((row * (column * 2 + 1) + row * row) % 101 - 50) / 8)
+    outcomes = (np.arange(17) % 3 == 0).astype(np.float64)
+    known = np.arange(17) % 5 != 0
+    cohort, joined = reference._h4_dependency_cohort(values, outcomes, known, np.ones(17, bool))
+    for scope in ('all_issues', 'component_known_issues'):
+        matrix = np.asarray(cohort[scope]['population_covariance'])
+        assert matrix.shape == (49, 49)
+        assert np.asarray(cohort[scope]['covariance_roundoff_bound']).shape == matrix.shape
+        assert np.asarray(cohort[scope]['population_correlation'], object).shape == matrix.shape
+    exact = _independent_population_covariance(np.column_stack((values[known], outcomes[known])))
+    assert np.all(np.abs(joined['population_covariance'] - exact) <= joined['covariance_roundoff_bound'])
+    assert cohort['known_component_rows'] == int(known.sum())
+    assert cohort['known_class_mixture']['identities_within_roundoff_bound']

@@ -683,3 +683,380 @@ def frozen_h4_linear_contribution_report(matrix_f64, state, *, contract, lineage
         'contribution_dtype': 'float64', 'input_columns': columns, 'groups': group_metadata,
         'components': components, 'all_observed_UTC_months': month_names,
         'fit_or_model_selection_performed': False, 'causal_feature_utility_or_economic_edge_proven': False}
+
+
+# Fixed-group dependency diagnostics; every pre-existing numerical function stays unchanged.
+def _h4_dependency_upper(value):
+    value = np.asarray(value, np.float64)
+    _require(np.isfinite(value).all() and (value >= 0).all(), 'H4_DEPENDENCY_FINITE_BOUND')
+    return np.nextafter(value, np.inf)
+
+
+def _h4_dependency_bound_sum(*terms):
+    result = np.zeros_like(np.asarray(terms[0], np.float64))
+    for term in terms:
+        result = _h4_dependency_upper(result + term)
+    return result
+
+
+def _h4_dependency_bound_reduce(terms):
+    result = np.zeros_like(terms[0], dtype=np.float64)
+    for term in terms:
+        result = _h4_dependency_upper(result + term)
+    return result
+
+
+def _h4_dependency_statistics(values):
+    """Vectorized shifted population moments, with the scalar owner's 6n+2 circuit.
+
+    Covariance is E[(x-x0)(y-y0)]-E[x-x0]E[y-y0]. Each pair has
+    2n shifts, n products, 3(n-1) sum additions, three divisions, a
+    product and a subtraction. Matrix multiplication allocates no n*g*g
+    tensor. Bounds describe roundoff, never sampling or causal uncertainty.
+    """
+    _require(isinstance(values, np.ndarray) and values.dtype == np.float64
+        and values.ndim == 2 and values.shape[1] > 0 and np.isfinite(values).all(),
+        'H4_DEPENDENCY_STATISTICS_INPUT')
+    n, width = values.shape
+    if not n:
+        return {'count': 0, 'defined': False}
+    with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+        shifted = values - values[0]
+        shifted_mean = np.sum(shifted, axis=0) / n
+        mean = values[0] + shifted_mean
+        covariance = (shifted.T @ shifted) / n - np.outer(shifted_mean, shifted_mean)
+        maximum = np.max(np.abs(values), axis=0)
+        shifted_maximum = _h4_dependency_upper(maximum + np.abs(values[0]))
+        mass = _h4_dependency_upper(2 * _h4_dependency_upper(np.outer(shifted_maximum, shifted_maximum)))
+        operations = 6 * n + 2
+        covariance_bound = _h4_dependency_bound_sum(
+            _h4_dependency_upper(_h4_contribution_gamma(operations) * mass),
+            _h4_dependency_upper(operations * np.finfo(np.float64).smallest_subnormal
+                * _h4_dependency_bound_sum(np.ones((width, width)), maximum[:, None], maximum[None, :])))
+        mean_operations = 2 * n + 1  # shifts, sum, division and final origin addition.
+        mean_bound = _h4_dependency_bound_sum(
+            _h4_dependency_upper(_h4_contribution_gamma(mean_operations)
+                * _h4_dependency_upper(maximum + 2 * np.abs(values[0]))),
+            _h4_dependency_upper(mean_operations * np.finfo(np.float64).smallest_subnormal
+                * _h4_dependency_upper(1 + maximum)))
+    _require(np.isfinite(mean).all() and np.isfinite(covariance).all(), 'H4_DEPENDENCY_MOMENT_OVERFLOW')
+    constant = np.all(values == values[0], axis=0)
+    constant_pairs = constant[:, None] | constant[None, :]
+    covariance[constant_pairs] = 0.0
+    covariance_bound[constant_pairs] = 0.0
+    mean[constant] = values[0, constant]
+    mean_bound[constant] = 0.0
+    _require(np.all(np.diag(covariance) >= -np.diag(covariance_bound)),
+        'H4_DEPENDENCY_NONNEGATIVE_VARIANCE_BOUND')
+    symmetry_residual = np.abs(covariance - covariance.T)
+    symmetry_bound = _h4_dependency_bound_sum(covariance_bound, covariance_bound.T)
+    _require(np.all(symmetry_residual <= symmetry_bound), 'H4_DEPENDENCY_COVARIANCE_SYMMETRY')
+    return {'count': n, 'defined': True, 'mean': mean, 'mean_roundoff_bound': mean_bound,
+        'mean_operations_bound_per_nonconstant_column': mean_operations,
+        'population_covariance': covariance, 'covariance_roundoff_bound': covariance_bound,
+        'covariance_operations_bound_per_nonconstant_pair': operations,
+        'constant_columns': constant, 'symmetry_maximum_absolute_residual': float(np.max(symmetry_residual)),
+        'symmetry_within_roundoff_bound': True}
+
+
+def _h4_dependency_summary(statistics, *, width):
+    """JSON-safe fixed matrices; undefined correlations remain explicit None."""
+    if not statistics['defined']:
+        return {'count': 0, 'defined': False}
+    covariance = statistics['population_covariance'][:width, :width]
+    bound = statistics['covariance_roundoff_bound'][:width, :width]
+    variance, variance_bound = np.diag(covariance), np.diag(bound)
+    constant = statistics['constant_columns'][:width]
+    variance_lower = np.nextafter(variance - variance_bound, -np.inf)
+    variance_upper = np.nextafter(variance + variance_bound, np.inf)
+    resolved = (~constant) & (variance_lower > 0)
+    valid = resolved[:, None] & resolved[None, :]
+    correlation = np.full((width, width), np.nan, np.float64)
+    correlation_bound = np.full_like(correlation, np.nan)
+    if np.any(valid):
+        row, column = np.nonzero(valid)
+        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+            denominator = np.sqrt(variance[row] * variance[column])
+            point = covariance[row, column] / denominator
+            lower_product = np.nextafter(variance_lower[row] * variance_lower[column], -np.inf)
+            upper_product = np.nextafter(variance_upper[row] * variance_upper[column], np.inf)
+            lower_denominator = np.nextafter(np.sqrt(lower_product), -np.inf)
+            upper_denominator = np.nextafter(np.sqrt(upper_product), np.inf)
+            lower_numerator = np.nextafter(covariance[row, column] - bound[row, column], -np.inf)
+            upper_numerator = np.nextafter(covariance[row, column] + bound[row, column], np.inf)
+            endpoints = np.stack((lower_numerator / lower_denominator, lower_numerator / upper_denominator,
+                                  upper_numerator / lower_denominator, upper_numerator / upper_denominator))
+            lower = np.nextafter(np.min(endpoints, axis=0), -np.inf)
+            upper = np.nextafter(np.max(endpoints, axis=0), np.inf)
+            error = _h4_dependency_upper(np.maximum(np.abs(point - lower), np.abs(upper - point)))
+        _require(np.isfinite(point).all() and np.isfinite(error).all()
+            and (lower_denominator > 0).all(), 'H4_DEPENDENCY_CORRELATION_OVERFLOW')
+        correlation[row, column], correlation_bound[row, column] = point, error
+    correlations = [[float(correlation[i, j]) if valid[i, j] else None
+                     for j in range(width)] for i in range(width)]
+    correlation_bounds = [[float(correlation_bound[i, j]) if valid[i, j] else None
+                          for j in range(width)] for i in range(width)]
+    _require(np.all(np.abs(correlation[valid] - correlation.T[valid])
+                    <= correlation_bound[valid] + correlation_bound.T[valid]),
+        'H4_DEPENDENCY_CORRELATION_SYMMETRY')
+    return {'count': statistics['count'], 'defined': True,
+        'group_mean': statistics['mean'][:width].tolist(),
+        'group_mean_roundoff_bound': statistics['mean_roundoff_bound'][:width].tolist(),
+        'mean_operations_bound_per_nonconstant_column': statistics['mean_operations_bound_per_nonconstant_column'],
+        'population_covariance': covariance.tolist(), 'covariance_roundoff_bound': bound.tolist(),
+        'covariance_operations_bound_per_nonconstant_pair': statistics['covariance_operations_bound_per_nonconstant_pair'],
+        'population_correlation': correlations, 'correlation_roundoff_bound': correlation_bounds,
+        'correlation_point_operations_bound_per_defined_pair': 3,
+        'correlation_bound_method': 'outward_covariance_and_positive_variance_intervals',
+        'constant_group_indices': np.flatnonzero(constant).tolist(),
+        'roundoff_unresolved_variance_group_indices': np.flatnonzero((~constant) & (~resolved)).tolist(),
+        'undefined_correlation_pairs': int(np.count_nonzero(~valid)),
+        'covariance_symmetry_maximum_absolute_residual': statistics['symmetry_maximum_absolute_residual'],
+        'covariance_symmetry_within_roundoff_bound': True, 'correlation_symmetry_within_roundoff_bound': True}
+
+
+def _h4_dependency_class_mixture(known, conditional, counts, *, width):
+    """Binary law of total covariance and Cov(g,Y)=p0*p1*(mu1-mu0)."""
+    n = sum(counts)
+    result = {'count': n, 'class_counts_binary_0_1': counts,
+        'class_conditional': [_h4_dependency_summary(item, width=width) for item in conditional]}
+    if not n:
+        return {**result, 'defined': False}
+    target = known['population_covariance'][:width, width]
+    target_bound = known['covariance_roundoff_bound'][:width, width]
+    result.update({'known_group_target_covariance': target.tolist(),
+        'known_group_target_covariance_roundoff_bound': target_bound.tolist()})
+    if not all(counts):
+        _require(np.all(target == 0), 'H4_DEPENDENCY_SINGLE_CLASS_TARGET_IDENTITY')
+        return {**result, 'defined': True, 'both_classes_observed': False,
+            'conditional_mean_difference_defined': False, 'known_target_constant_identity': True}
+    p0, p1 = counts[0] / n, counts[1] / n
+    first, second = conditional
+    delta = second['mean'] - first['mean']
+    delta_bound = _h4_dependency_bound_sum(first['mean_roundoff_bound'], second['mean_roundoff_bound'],
+        _h4_dependency_upper(_h4_contribution_gamma(1) * (np.abs(first['mean']) + np.abs(second['mean']))),
+        np.full(width, np.finfo(np.float64).smallest_subnormal))
+    product = p0 * p1
+    direct = product * delta
+    direct_residual = target - direct
+    direct_operations = 6  # two ratios, their product, mean difference, scaling, residual.
+    direct_bound = _h4_dependency_bound_sum(target_bound, _h4_dependency_upper(product * delta_bound),
+        _h4_dependency_upper(_h4_contribution_gamma(direct_operations) * _h4_dependency_bound_sum(np.abs(target), np.abs(direct))),
+        np.full(width, direct_operations * np.finfo(np.float64).smallest_subnormal))
+    within = p0 * first['population_covariance'] + p1 * second['population_covariance']
+    between = product * np.outer(delta, delta)
+    reference = known['population_covariance'][:width, :width]
+    residual = reference - (within + between)
+    mixture_operations = 12  # ratios/product, two deltas, two between products, within 3, sum, residual.
+    delta_propagation = _h4_dependency_bound_sum(
+        _h4_dependency_upper(np.outer(np.abs(delta), delta_bound)),
+        _h4_dependency_upper(np.outer(delta_bound, np.abs(delta))),
+        _h4_dependency_upper(np.outer(delta_bound, delta_bound)))
+    mixture_bound = _h4_dependency_bound_sum(known['covariance_roundoff_bound'][:width, :width],
+        _h4_dependency_upper(p0 * first['covariance_roundoff_bound']),
+        _h4_dependency_upper(p1 * second['covariance_roundoff_bound']),
+        _h4_dependency_upper(product * delta_propagation),
+        _h4_dependency_upper(_h4_contribution_gamma(mixture_operations)
+            * _h4_dependency_bound_sum(np.abs(reference),
+                _h4_dependency_upper(p0 * np.abs(first['population_covariance'])),
+                _h4_dependency_upper(p1 * np.abs(second['population_covariance'])), np.abs(between))),
+        np.full((width, width), mixture_operations * np.finfo(np.float64).smallest_subnormal))
+    _require(np.isfinite(direct).all() and np.isfinite(within).all() and np.isfinite(between).all()
+        and np.all(np.abs(direct_residual) <= direct_bound)
+        and np.all(np.abs(residual) <= mixture_bound), 'H4_DEPENDENCY_CLASS_MIXTURE_IDENTITY')
+    return {**result, 'defined': True, 'both_classes_observed': True,
+        'class_fractions_binary_0_1': [p0, p1], 'conditional_mean_difference_1_minus_0': delta.tolist(),
+        'conditional_mean_difference_roundoff_bound': delta_bound.tolist(),
+        'target_covariance_from_class_means': direct.tolist(),
+        'target_covariance_identity_residual': direct_residual.tolist(),
+        'target_covariance_identity_roundoff_bound': direct_bound.tolist(),
+        'target_covariance_identity_operations_bound': direct_operations,
+        'weighted_within_class_population_covariance': within.tolist(),
+        'between_class_population_covariance': between.tolist(),
+        'covariance_identity_residual': residual.tolist(), 'covariance_identity_roundoff_bound': mixture_bound.tolist(),
+        'covariance_identity_operations_bound': mixture_operations, 'identities_within_roundoff_bound': True}
+
+
+def _h4_dependency_cohort(groups, labels, known, selected):
+    all_values = groups[selected]
+    mask = selected & known
+    values, outcomes = groups[mask], labels[mask]
+    joined = _h4_dependency_statistics(np.column_stack((values, outcomes)))
+    conditional = [_h4_dependency_statistics(values[outcomes == value]) for value in (0, 1)]
+    counts = [int(np.count_nonzero(outcomes == value)) for value in (0, 1)]
+    width = groups.shape[1]
+    return {'rows': len(all_values), 'known_component_rows': len(values),
+        'unknown_component_rows': len(all_values) - len(values),
+        'all_issues': _h4_dependency_summary(_h4_dependency_statistics(all_values), width=width),
+        'component_known_issues': _h4_dependency_summary(joined, width=width),
+        'known_class_mixture': _h4_dependency_class_mixture(joined, conditional, counts, width=width)}, joined
+
+
+def _h4_dependency_month_mixture(pooled, monthly, *, width):
+    """Known-mask law of total target covariance over every observed UTC month."""
+    n = pooled['count']
+    defined = [(name, item) for name, item in monthly.items() if item['count']]
+    if not n:
+        return {'count': 0, 'defined': False}
+    _require(sum(item['count'] for _, item in defined) == n, 'H4_DEPENDENCY_MONTH_PARTITION')
+    fractions = np.asarray([item['count'] / n for _, item in defined], np.float64)
+    means = np.asarray([item['mean'] for _, item in defined], np.float64)
+    errors = np.asarray([item['mean_roundoff_bound'] for _, item in defined], np.float64)
+    delta = means - pooled['mean']
+    delta_bound = _h4_dependency_bound_sum(errors, pooled['mean_roundoff_bound'][None, :],
+        _h4_dependency_upper(_h4_contribution_gamma(1) * (np.abs(means) + np.abs(pooled['mean']))),
+        np.full_like(means, np.finfo(np.float64).smallest_subnormal))
+    covariances = np.asarray([item['population_covariance'][:width, width] for _, item in defined])
+    errors_cov = np.asarray([item['covariance_roundoff_bound'][:width, width] for _, item in defined])
+    within_terms = fractions[:, None] * covariances
+    between_terms = fractions[:, None] * delta[:, :width] * delta[:, width:]
+    within, between = np.sum(within_terms, axis=0), np.sum(between_terms, axis=0)
+    reference = pooled['population_covariance'][:width, width]
+    residual = reference - (within + between)
+    operations = 8 * len(defined)  # ratios, two deltas, within/between products, two sums, join and residual.
+    delta_propagation = _h4_dependency_bound_sum(
+        _h4_dependency_upper(np.abs(delta[:, :width]) * delta_bound[:, width:]),
+        _h4_dependency_upper(delta_bound[:, :width] * np.abs(delta[:, width:])),
+        _h4_dependency_upper(delta_bound[:, :width] * delta_bound[:, width:]))
+    bound = _h4_dependency_bound_sum(pooled['covariance_roundoff_bound'][:width, width],
+        _h4_dependency_bound_reduce(_h4_dependency_upper(fractions[:, None] * errors_cov)),
+        _h4_dependency_bound_reduce(_h4_dependency_upper(fractions[:, None] * delta_propagation)),
+        _h4_dependency_upper(_h4_contribution_gamma(operations)
+            * _h4_dependency_bound_sum(np.abs(reference),
+                _h4_dependency_bound_reduce(_h4_dependency_bound_sum(np.abs(within_terms), np.abs(between_terms))))),
+        np.full(width, operations * np.finfo(np.float64).smallest_subnormal))
+    _require(np.isfinite(within).all() and np.isfinite(between).all()
+        and np.all(np.abs(residual) <= bound), 'H4_DEPENDENCY_MONTH_MIXTURE_IDENTITY')
+    return {'count': n, 'defined': True, 'known_UTC_months': [name for name, _ in defined],
+        'known_rows_by_UTC_month': [item['count'] for _, item in defined], 'known_row_month_fractions': fractions.tolist(),
+        'pooled_group_target_covariance': reference.tolist(),
+        'weighted_within_month_group_target_covariance': within.tolist(),
+        'between_month_group_mean_and_target_prior_covariance': between.tolist(),
+        'identity_residual': residual.tolist(), 'identity_roundoff_bound': bound.tolist(),
+        'identity_operations_bound_per_group': operations, 'identity_within_roundoff_bound': True}
+
+
+def frozen_h4_linear_dependency_report(matrix_f64, state, *, contract, lineage, lineage_contract_sha256,
+        preference_class_i64, preference_mask_bool, issue_ns_i64, saved_component_logits_f32):
+    """One frozen full-matrix/group pass; fixed dependencies, never fit or select.
+
+    Class and month mixtures are descriptive identities on reused development
+    issues, not proof of causal feature usefulness, regime change or edge.
+    """
+    spec = _require_h4_linear_contract(contract)
+    own = require_h4_linear_state(state, contract=spec)
+    _require(own['phase'] == 'FIT', 'H4_DEPENDENCY_FROZEN_FIT_STATE')
+    x = _matrix(matrix_f64, width=spec['feature_width']); n, width = x.shape
+    support = _h4_linear_support(preference_class_i64, preference_mask_bool)
+    _require(support['full_rows'] == n and isinstance(issue_ns_i64, np.ndarray)
+        and issue_ns_i64.dtype == np.int64 and issue_ns_i64.shape == (n,)
+        and np.all(issue_ns_i64 > 0) and np.all(np.diff(issue_ns_i64) > 0), 'H4_DEPENDENCY_POPULATION_AXIS')
+    metadata = _h4_contribution_lineage(lineage, spec, lineage_contract_sha256)
+    saved = saved_component_logits_f32
+    _require(isinstance(saved, np.ndarray) and saved.dtype == np.float32 and saved.shape == (n, 2)
+        and np.isfinite(saved).all(), 'H4_DEPENDENCY_SAVED_LOGITS')
+    canonical = predict_h4_linear_reference(x, own, contract=spec)['h4_preference_component_logits']
+    _require(np.array_equal(canonical.view(np.uint32), np.ascontiguousarray(saved).view(np.uint32)),
+        'H4_DEPENDENCY_SAVED_LOGIT_BITPARITY')
+    columns = {column: group['index'] for group in metadata for column in group['column_indices']}
+    months = issue_ns_i64.astype('datetime64[ns]').astype('datetime64[M]')
+    month_names = np.unique(months).astype(str).tolist()
+    components = []
+    for component, name in enumerate(spec['component_order']):
+        groups = np.zeros((n, len(metadata)), np.float64)
+        mass = np.full(n, abs(own['intercept_f64'][component]), np.float64)
+        with np.errstate(over='ignore', invalid='ignore'):
+            for column in range(width):
+                weighted = x[:, column] * own['coef_f64'][component, column]
+                groups[:, columns[column]] += weighted
+                mass += np.abs(weighted)
+            logits = _h4_linear_decision(x, own['coef_f64'][component], own['intercept_f64'][component:component+1])
+            rebuilt = np.sum(groups, axis=1) + own['intercept_f64'][component]
+            residual = logits - rebuilt
+            canonical_operations, grouped_operations = 2 * width + 1, 2 * width + len(metadata) + 1
+            mass_operations = width + 1
+            factor = _h4_contribution_upper_sum([_h4_contribution_gamma(canonical_operations),
+                                               _h4_contribution_gamma(grouped_operations)])
+            denominator = np.nextafter(1 - _h4_contribution_gamma(mass_operations), -np.inf)
+            reconstruction_bound = np.nextafter(np.nextafter(factor * mass, np.inf) / denominator, np.inf)
+            reconstruction_bound = np.nextafter(reconstruction_bound
+                + (canonical_operations + grouped_operations + mass_operations)
+                    * np.finfo(np.float64).smallest_subnormal, np.inf)
+        _require(np.isfinite(groups).all() and np.isfinite(residual).all()
+            and np.isfinite(reconstruction_bound).all() and np.all(np.abs(residual) <= reconstruction_bound),
+            'H4_DEPENDENCY_LOGIT_RECONSTRUCTION')
+        known = preference_mask_bool if component == 0 else preference_mask_bool & (preference_class_i64 < 2)
+        labels = (preference_class_i64 < 2 if component == 0 else preference_class_i64 == 0).astype(np.float64)
+        pooled, pooled_statistics = _h4_dependency_cohort(groups, labels, known, np.ones(n, np.bool_))
+        monthly, monthly_statistics = {}, {}
+        for month in month_names:
+            monthly[month], monthly_statistics[month] = _h4_dependency_cohort(
+                groups, labels, known, months == np.datetime64(month, 'M'))
+        for cohort, selected in [(pooled, np.ones(n, np.bool_)),
+                *[(monthly[month], months == np.datetime64(month, 'M')) for month in month_names]]:
+            for scope, take in [('all_issues', selected), ('component_known_issues', selected & known)]:
+                cohort[scope]['canonical_logit_variance_pair_sum_identity'] = _h4_dependency_pair_sum_identity(
+                    cohort[scope], logits[take], reconstruction_bound[take])
+        mask = np.flatnonzero(known)
+        target_terms = [_h4_contribution_covariance(groups[mask, j], labels[mask]) for j in range(len(metadata))]
+        target_reference = _h4_contribution_covariance(logits[mask], labels[mask])
+        propagation = (_h4_contribution_upper(float(np.max(reconstruction_bound[mask]))
+            * _h4_contribution_upper(float(np.ptp(labels[mask])))) if len(mask) else 0.0)
+        target_identity = _h4_contribution_identity(target_reference, target_terms, propagation_bound=propagation)
+        largest = int(np.argmax(np.abs(residual)))
+        components.append({'name': name,
+            'binary_target': 'preference_event' if component == 0 else 'UP_given_preference_event',
+            'known_mask': 'original_preference_mask' if component == 0 else 'original_preference_mask_AND_class_UP_or_DOWN',
+            'canonical_logit_moments': _h4_contribution_moments(logits, quantiles=True),
+            'reconstruction': {'maximum_absolute_residual': float(abs(residual[largest])),
+                'maximum_residual_row_index': largest,
+                'bound_at_maximum_residual': float(reconstruction_bound[largest]),
+                'maximum_roundoff_bound': float(np.max(reconstruction_bound)),
+                'canonical_operations_bound': canonical_operations, 'grouped_operations_bound': grouped_operations,
+                'mass_operations_bound': mass_operations, 'within_bound': True, 'canonical_logits_replaced': False},
+            'pooled': pooled, 'per_UTC_month': monthly,
+            'pooled_known_target_month_mixture': _h4_dependency_month_mixture(
+                pooled_statistics, monthly_statistics, width=len(metadata)),
+            'known_logit_target_covariance_identity': target_identity})
+    return {'schema_version': H4_LINEAR_SCHEMA + '_frozen_dependency_report',
+        'linear_contract_sha256': spec['contract_sha256'], 'lineage_contract_sha256': lineage_contract_sha256,
+        'view_contract_sha256': spec['view_contract_sha256'], 'rows': n, 'support': support,
+        'canonical_saved_F32_logits_bitexact': True, 'primitive_logits_dtype': 'float32',
+        'contribution_dtype': 'float64', 'groups': metadata, 'group_count': len(metadata),
+        'pair_matrix_axes': 'groups_in_unchanged_canonical_index_order',
+        'components': components, 'all_observed_UTC_months': month_names,
+        'roundoff_bounds_are_sampling_uncertainty': False, 'fit_or_model_selection_performed': False,
+        'causal_feature_utility_or_economic_edge_proven': False}
+
+
+def _h4_dependency_pair_sum_identity(summary, logits, reconstruction_bound):
+    """Tie every pair matrix to canonical Var(z), allowing bounded reconstruction.
+
+    If |z-r|<=B for reconstructed r, Popoviciu/Cauchy imply
+    |Var(z)-Var(r)| <= B*range(z)+B**2. No independent-row claim follows.
+    """
+    if not summary['defined']:
+        return {'count': 0, 'defined': False}
+    covariance = np.asarray(summary['population_covariance'], np.float64)
+    covariance_bound = np.asarray(summary['covariance_roundoff_bound'], np.float64)
+    reference = _h4_contribution_covariance(logits, logits)
+    total = float(np.sum(covariance))
+    residual = float(reference['value'] - total)
+    maximum = float(np.max(reconstruction_bound))
+    propagation = _h4_contribution_upper_sum([
+        _h4_contribution_upper(maximum * _h4_contribution_upper(float(np.ptp(logits)))),
+        _h4_contribution_upper(maximum * maximum)])
+    operations = covariance.size + 1  # matrix sum, final subtraction; conservatively one extra.
+    mass = _h4_contribution_upper_sum([*np.abs(covariance).ravel().tolist(), abs(reference['value'])])
+    bound = _h4_contribution_upper_sum([reference['roundoff_bound'],
+        *covariance_bound.ravel().tolist(), propagation,
+        _h4_contribution_upper(_h4_contribution_gamma(operations) * mass),
+        operations * np.finfo(np.float64).smallest_subnormal])
+    _require(np.isfinite(total) and np.isfinite(residual) and abs(residual) <= bound,
+        'H4_DEPENDENCY_PAIR_SUM_VARIANCE_IDENTITY')
+    return {'count': len(logits), 'defined': True, 'canonical_logit_variance': reference,
+        'sum_group_marginal_variances': float(np.trace(covariance)),
+        'twice_sum_upper_cross_group_covariance': float(2 * np.sum(np.triu(covariance, k=1))),
+        'full_covariance_matrix_sum': total, 'residual': residual,
+        'roundoff_bound': bound, 'reconstruction_propagation_bound': propagation,
+        'matrix_sum_operations_bound': operations, 'within_roundoff_bound': True}
