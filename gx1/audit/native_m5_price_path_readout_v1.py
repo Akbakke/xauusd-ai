@@ -456,3 +456,277 @@ def mba_quote_path_bounds(*, raw_columns, bar_start_ns, source_rows, raw_mba, qu
         'units': 'quote price differences, UP/DOWN order', 'all_in_net_or_fills_proven': False,
         'limits': 'displayed quote OHLC marks; no fill, liquidity, fees, financing or slippage assumption; same-M5 extreme order unknown',
         **_scopes()}
+
+
+_H4_STABILITY_QUANTILES = (0., .5, .9, .95, .99, 1.)
+_H4_STABILITY_MONTHS = {'FIT': tuple(f'2021-{m:02d}' for m in range(1, 7)),
+    'CONTROL': tuple(f'2021-{m:02d}' for m in range(7, 13))}
+
+
+def h4_stability_method_protocol():
+    """One supplied-array diagnostic protocol, fixed before replay; no fitting."""
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    spec = issue_path_contract(); minutes = spec['horizon_minutes']
+    _need(spec['timeframes'] == list(TF) and len(minutes) == len(TF), 'H4_STABILITY_NATIVE_CLOCKS')
+    horizon_ns = int(minutes[TF.index('H4')]) * 60_000_000_000
+    _need(horizon_ns % TICK_NS == 0, 'H4_STABILITY_PHASE_CLOCK')
+    return evidence._seal({'schema_version': 'gx1_H4_saved_stability_method_v1',
+        'models': ['linear', 'native'], 'populations': ['FIT', 'CONTROL'],
+        'UTC_months': {k: list(v) for k, v in _H4_STABILITY_MONTHS.items()},
+        'quantiles': list(_H4_STABILITY_QUANTILES), 'quantile_method': 'numpy.linear',
+        'lag_minutes': list(minutes), 'timeframes': list(TF), 'tick_ns': TICK_NS,
+        'horizon_ns': horizon_ns, 'phase_count': horizon_ns // TICK_NS,
+        'phase_rule': '(issue_ns//TICK_NS)%phase_count; Unix UTC anchor; all phases, no selection',
+        'phase_scope': 'nonoverlapping half-open H4 computation windows within each phase, not independent markets',
+        'binary_owner': 'native_future_state_accuracy_bias_metrics_v1.binary_summary',
+        'fixed_probability_edges': [j / 10 for j in range(11)],
+        'fixed_bin_assignment': 'min(floor(p*10),9); last includes 1; no fitted bins',
+        'binary_classification': fixed_diagnostic_rule(), 'AUC_ties': 'raw-logit ties half credit; undefined without both classes',
+        'binary_Brier': 'one squared error; H4 conditional Brier is sum of two',
+        'Brier_moments': 'BS=pi*(1-pi)+(mean_p-pi)^2+Var(p)-2*Cov(p,y); population ddof=0',
+        'prior_Brier': 'pi*(1-pi)+(frozen_q-pi)^2; cohort pi is descriptive, not a new predictor',
+        'joint_Brier': 'sum of one-vs-rest moment identities over UP/DOWN/UNRESOLVED',
+        'label_runs': 'cached class fragments; UNKNOWN, missing M5 timestamp or class change ends a run',
+        'lag_pairs': 'exact endpoint timestamps; known/valid endpoint cohorts; internal gaps/UNKNOWN separately counted, not continuous-run evidence',
+        'label_lag_metric': '3x3 transition/same-class; no Pearson on arbitrary class codes',
+        'week_rule': 'UTC days=(issue.astype(datetime64[D]).int64); weeks=(days+3)//7',
+        'delete_one_week': 'model-minus-frozen-prior NLL from remaining row sums/counts; no CI, CV or refit',
+        'UNKNOWN': 'excluded from proper losses, retained in full-axis support; UNRES retained in event/joint only',
+        'interpretation': 'overlapping targets and changing lag cohorts are dependent; no decay, lead-time, event identity or causal attribution claim',
+        'fits': 0, 'NN_forwards': 0, 'model_constructions': 0, 'calibration_fit': False,
+        'threshold_or_model_selection': False})
+
+
+def _h4_stability_moments(p, y, q):
+    n = len(y)
+    if not n:
+        return {'known_count': 0, 'status': 'UNKNOWN_NO_SUPPORT', 'direct_Brier': None,
+            'frozen_prior_Brier': None, 'identity_residual': None, 'delta_identity_residual': None}
+    pi, mean_p = float(y.mean()), float(p.mean())
+    variance = float(np.mean((p - mean_p) ** 2)); covariance = float(np.mean((p - mean_p) * (y - pi)))
+    uncertainty = pi * (1. - pi); mean_bias = (mean_p - pi) ** 2; prior_shift = (q - pi) ** 2
+    direct = float(np.mean((p - y) ** 2)); prior = float(np.mean((q - y) ** 2))
+    identity = uncertainty + mean_bias + variance - 2 * covariance
+    delta = mean_bias - prior_shift + variance - 2 * covariance
+    return {'known_count': n, 'status': 'DESCRIPTIVE', 'actual_positive_fraction': pi,
+        'mean_probability_positive': mean_p, 'frozen_FIT_positive_probability': float(q),
+        'outcome_uncertainty': uncertainty, 'mean_probability_bias_squared': mean_bias,
+        'frozen_prior_class_shift_squared': prior_shift, 'prediction_variance': variance,
+        'prediction_outcome_covariance': covariance, 'twice_covariance': 2 * covariance,
+        'direct_Brier': direct, 'frozen_prior_Brier': prior, 'moment_Brier': identity,
+        'model_minus_frozen_prior_Brier': direct - prior, 'moment_delta_Brier': delta,
+        'identity_residual': direct - identity, 'delta_identity_residual': direct - prior - delta}
+
+
+def _h4_stability_binary(z, y, q):
+    score = metrics.binary_summary(z, y, train_positive_prior=float(q))
+    z = z.astype(np.float64, copy=False); truth = y.astype(np.float64)
+    p = np.exp(-np.logaddexp(0., -z)); loss = np.logaddexp(0., np.where(y, -z, z))
+    confidence = np.maximum(p, 1. - p); correct = (z >= 0) == y; total_loss = float(loss.sum())
+    groups = {}
+    for name, take in (('all', np.ones(len(z), bool)), ('correct', correct),
+            ('incorrect', ~correct), ('zero_logit_tie', z == 0)):
+        groups[name] = {'count': int(take.sum()),
+            'confidence': evidence._direction_summary(confidence[take], _H4_STABILITY_QUANTILES),
+            'absolute_logit': evidence._direction_summary(np.abs(z[take]), _H4_STABILITY_QUANTILES),
+            'NLL': evidence._direction_summary(loss[take], _H4_STABILITY_QUANTILES),
+            'NLL_sum': float(loss[take].sum()),
+            'NLL_sum_share': float(loss[take].sum()) / total_loss if total_loss > 0 else None}
+    return {'proper_and_fixed10_reliability': score, 'Brier_moments': _h4_stability_moments(p, truth, q),
+        'confidence_by_correctness': groups,
+        'mean_confidence_minus_fixed_rule_accuracy': float(confidence.mean()) - score['accuracy'] if len(z) else None,
+        'diagnostic_classification_rule': fixed_diagnostic_rule(), 'calibration_fitted': False}
+
+
+def _h4_stability_panel(packet, target, prior, take, *, complete):
+    n = int(take.sum()); known = target['preference_mask']; valid = packet['h4_preference_prediction_valid'][:, 0]
+    labels = target['preference_class']; logits = packet['h4_preference_component_logits']
+    support = {'rows': n, 'known_rows': int((take & known).sum()), 'UNKNOWN_rows': int((take & ~known).sum()),
+        'valid_rows': int((take & valid).sum()), 'known_valid_rows': int((take & known & valid).sum()),
+        'class_counts': np.bincount(labels[take & known], minlength=3).tolist()}
+    if not n:
+        return {**support, 'proper': None, 'status': 'UNKNOWN_EMPTY_COHORT'}
+    proper = evidence.h4_factored_preference_score_sums(component_logits=logits[take], prediction_valid=valid[take, None],
+        target_class=labels[take], target_known=known[take], class_prior=prior)
+    result = {**support, 'proper': proper, 'status': 'DESCRIPTIVE'}
+    if not complete:
+        return result
+    selected = take & known & valid; side = selected & (labels < 2); probabilities = np.asarray(prior['probabilities'], np.float64)
+    event = _h4_stability_binary(logits[selected, 0], labels[selected] < 2, probabilities[:2].sum())
+    conditional = _h4_stability_binary(logits[side, 1], labels[side] == 0, probabilities[0] / probabilities[:2].sum())
+    single = conditional['proper_and_fixed10_reliability']['Brier_mean']; paired = proper['conditional_UP_DOWN']['model']['two_class_Brier']
+    brier_residual = 2 * single - paired if single is not None else None
+    # Each scalar probability/square and positive sum contributes ordinary F64 rounding.
+    bound = np.finfo(np.float64).eps * (8 + 2 * max(1, int(side.sum()))) * max(1., abs(paired or 0.))
+    _need(brier_residual is None or abs(brier_residual) <= bound, 'H4_STABILITY_ONE_VS_TWO_BRIER')
+    logp = evidence.h4_factored_preference_log_probabilities(logits[selected])
+    probability = np.exp(logp); rows = labels[selected]
+    moments = {name: _h4_stability_moments(probability[:, j], (rows == j).astype(np.float64), probabilities[j])
+        for j, name in enumerate(('UP', 'DOWN', 'UNRESOLVED'))}
+    direct_joint = proper['model']['multiclass_Brier']
+    joint_formula = sum(x['moment_Brier'] for x in moments.values()) if len(rows) else None
+    result.update(binary_components={'event': event, 'conditional_UP_DOWN': conditional},
+        conditional_Brier_definition_check={'one_squared_error': single, 'twice_one_squared_error': 2 * single if single is not None else None,
+            'H4_two_class_Brier': paired, 'residual': brier_residual, 'F64_roundoff_bound': float(bound)},
+        joint_Brier_moments={'per_class': moments, 'direct_multiclass_Brier': direct_joint,
+            'sum_class_moment_Brier': joint_formula, 'identity_residual': direct_joint - joint_formula if len(rows) else None})
+    return result
+
+
+def _h4_stability_runs(issue, labels, known):
+    indices = np.flatnonzero(known)
+    if len(indices):
+        split = (np.diff(indices) != 1) | (np.diff(issue[indices]) != TICK_NS) | (np.diff(labels[indices]) != 0)
+        starts = indices[np.r_[True, split]]; ends = indices[np.r_[split, True]]
+        lengths = ends - starts + 1; classes = labels[starts]
+    else:
+        lengths = classes = np.empty(0, np.int64)
+    return {'known_rows': int(known.sum()), 'UNKNOWN_rows': int((~known).sum()), 'run_fragments': len(lengths),
+        'clock_gap_count': int((np.diff(issue) != TICK_NS).sum()),
+        'by_class': {name: {'run_fragments': int((classes == j).sum()),
+            'observed_rows': int(lengths[classes == j].sum()),
+            'length_rows': evidence._direction_summary(lengths[classes == j].astype(np.float64), _H4_STABILITY_QUANTILES),
+            'observed_span_minutes': evidence._direction_summary((lengths[classes == j].astype(np.float64) - 1) * TICK_NS / 60_000_000_000, _H4_STABILITY_QUANTILES)}
+            for j, name in enumerate(('UP', 'DOWN', 'UNRESOLVED'))},
+        'scope': 'cached rolling-label fragments; not unique market events, episode IDs or lead-time evidence'}
+
+
+def _h4_stability_correlation(x, y):
+    if len(x) < 2:
+        return None
+    x = x.astype(np.float64, copy=False); y = y.astype(np.float64, copy=False)
+    dx, dy = x - x.mean(), y - y.mean(); vx, vy = float(np.mean(dx * dx)), float(np.mean(dy * dy))
+    return float(np.mean(dx * dy) / np.sqrt(vx * vy)) if vx > 0 and vy > 0 else None
+
+
+def _h4_stability_lags(packet, target, protocol):
+    issue, labels, known = (target[k] for k in ('issue_ns', 'preference_class', 'preference_mask'))
+    z = packet['h4_preference_component_logits'].astype(np.float64); valid = packet['h4_preference_prediction_valid'][:, 0]
+    n = len(issue); gaps = np.cumsum(np.r_[0, np.diff(issue) != TICK_NS]); unknown = np.r_[0, np.cumsum(~known)]
+    result = {}
+    for tf, minutes in zip(TF, protocol['lag_minutes']):
+        desired = issue + int(minutes) * 60_000_000_000; positions = np.searchsorted(issue, desired)
+        safe = np.minimum(positions, n - 1); matched = (positions < n) & (issue[safe] == desired)
+        left = np.flatnonzero(matched); right = positions[matched]
+        both_known = known[left] & known[right]; both_valid = valid[left] & valid[right]
+        joint = both_known & both_valid; transition = np.zeros((3, 3), np.int64)
+        np.add.at(transition, (labels[left[both_known]], labels[right[both_known]]), 1)
+        row = {'lag_minutes': int(minutes), 'exact_endpoint_pairs': len(left),
+            'missing_internal_endpoint': int(((desired <= issue[-1]) & ~matched).sum()),
+            'right_censored_endpoint': int((desired > issue[-1]).sum()),
+            'known_endpoint_pairs': int(both_known.sum()), 'UNKNOWN_endpoint_pairs': int((~both_known).sum()),
+            'valid_endpoint_pairs': int(both_valid.sum()), 'known_valid_endpoint_pairs': int(joint.sum()),
+            'pairs_spanning_internal_clock_gap': int(((gaps[right] - gaps[left]) > 0).sum()),
+            'pairs_spanning_internal_UNKNOWN': int(((unknown[right] - unknown[left + 1]) > 0).sum()),
+            'known_class_transition_counts': transition.tolist(),
+            'known_same_class_fraction': float(np.trace(transition) / transition.sum()) if transition.sum() else None,
+            'components': {}}
+        for name, column in (('event', 0), ('conditional_UP_DOWN', 1)):
+            eligible = joint.copy()
+            if column:
+                eligible &= (labels[left] < 2) & (labels[right] < 2)
+            a, b = left[eligible], right[eligible]
+            ya = labels[a] < 2 if not column else labels[a] == 0
+            yb = labels[b] < 2 if not column else labels[b] == 0
+            za, zb = z[a, column], z[b, column]
+            la = np.logaddexp(0., np.where(ya, -za, za)); lb = np.logaddexp(0., np.where(yb, -zb, zb))
+            row['components'][name] = {'pair_count': len(a), 'binary_label_Pearson': _h4_stability_correlation(ya, yb),
+                'logit_Pearson': _h4_stability_correlation(za, zb), 'loss_Pearson': _h4_stability_correlation(la, lb)}
+        result[tf] = row
+    return result
+
+
+def _h4_stability_week_deletion(packet, target, prior, weeks):
+    labels = target['preference_class']; known = target['preference_mask'] & packet['h4_preference_prediction_valid'][:, 0]
+    side = known & (labels < 2); z = packet['h4_preference_component_logits'].astype(np.float64)
+    probability = np.asarray(prior['probabilities'], np.float64); rows = np.flatnonzero(known)
+    logp = evidence.h4_factored_preference_log_probabilities(packet['h4_preference_component_logits'][known])
+    arrays = {'joint': (known, -logp[np.arange(len(rows)), labels[known]], -np.log(probability[labels[known]]))}
+    for name, selected, column, q in (('event', known, 0, probability[:2].sum()),
+            ('conditional_UP_DOWN', side, 1, probability[0] / probability[:2].sum())):
+        y = labels[selected] < 2 if not column else labels[selected] == 0
+        value = z[selected, column]; model_loss = np.logaddexp(0., np.where(y, -value, value))
+        prior_loss = -np.where(y, np.log(q), np.log1p(-q))
+        arrays[name] = (selected, model_loss, prior_loss)
+    result = {}
+    for name, (selected, model_loss, prior_loss) in arrays.items():
+        delta = model_loss - prior_loss; groups = weeks[selected]; cells = {}; values = []
+        for week in np.unique(weeks):
+            keep = groups != week; count = int(keep.sum())
+            value = float(delta[keep].sum() / count) if count else None
+            if value is not None: values.append(value)
+            cells[str(np.datetime64(int(week * 7 - 3), 'D'))] = {'remaining_count': count,
+                'model_NLL': float(model_loss[keep].sum() / count) if count else None,
+                'frozen_prior_NLL': float(prior_loss[keep].sum() / count) if count else None,
+                'model_minus_prior_NLL': value}
+        result[name] = {'pooled_known_count': len(delta), 'pooled_model_minus_prior_NLL': float(delta.mean()) if len(delta) else None,
+            'delete_one_UTC_week': cells, 'min': min(values) if values else None, 'max': max(values) if values else None,
+            'scope': 'deterministic row-sum deletion sensitivity; not CI, CV, independent weeks or a refit'}
+    return result
+
+
+def h4_saved_stability_evidence(*, predictions_by_model_population, targets_by_population, fit_class_prior, provenance):
+    """One frozen supplied-array replay; caller authenticates files and task identity."""
+    protocol = h4_stability_method_protocol(); predictions = predictions_by_model_population; targets = targets_by_population
+    _need(type(predictions) is dict and set(predictions) == {'linear', 'native'} and type(targets) is dict
+        and set(targets) == {'FIT', 'CONTROL'} and type(provenance) is dict, 'H4_STABILITY_ROLES')
+    for model in predictions:
+        _need(type(predictions[model]) is dict and set(predictions[model]) == set(targets), 'H4_STABILITY_MODEL_POPULATIONS')
+    target_support = {}; populations = {}; horizon = protocol['horizon_ns']
+    for population in ('FIT', 'CONTROL'):
+        target = targets[population]
+        _need(type(target) is dict and set(target) == {'issue_ns', 'source_rows', 'preference_class',
+            'preference_mask', 'preference_available_ns'}, 'H4_STABILITY_TARGET_KEYS')
+        issue = target['issue_ns']; n = len(issue); _clock(issue, n)
+        rows, labels, known, available = (target[k] for k in ('source_rows', 'preference_class', 'preference_mask', 'preference_available_ns'))
+        _array(rows, (n,), np.int64, 'H4_STABILITY_SOURCE_AXIS'); _array(labels, (n,), np.int64, 'H4_STABILITY_CLASS_AXIS')
+        _array(known, (n,), np.bool_, 'H4_STABILITY_KNOWN_AXIS'); _array(available, (n,), np.int64, 'H4_STABILITY_AVAILABILITY_AXIS')
+        _need(np.all(rows >= 0) and np.all(np.diff(rows) > 0) and np.isin(labels[known], (0, 1, 2)).all()
+            and np.all(labels[~known] == -1) and np.all(available[~known] == -1)
+            and np.array_equal(available[known], issue[known] + horizon), 'H4_STABILITY_TRUE_MASKS')
+        months = issue.astype('datetime64[ns]').astype('datetime64[M]'); expected = _H4_STABILITY_MONTHS[population]
+        _need(set(months.astype(str)) <= set(expected), 'H4_STABILITY_DECLARED_CALENDAR')
+        upper = int(np.datetime64('2021-07-01' if population == 'FIT' else '2022-01-01', 'ns').astype(np.int64))
+        _need(np.all(available[known] < upper), 'H4_STABILITY_TARGET_MATURITY')
+        counts = np.bincount(labels[known], minlength=3).tolist()
+        if population == 'FIT':
+            _need(fit_class_prior['rows'] == n and fit_class_prior['known_rows'] == int(known.sum())
+                and fit_class_prior['unknown_rows'] == int((~known).sum()) and fit_class_prior['class_counts'] == counts,
+                'H4_STABILITY_FROZEN_FIT_PRIOR_POPULATION')
+        target_support[population] = {'rows': n, 'known_rows': int(known.sum()), 'UNKNOWN_rows': int((~known).sum()),
+            'class_counts': counts, 'issue_ns_sha256': metrics.digest(issue), 'source_rows_sha256': metrics.digest(rows),
+            'known_mask_sha256': metrics.digest(known)}
+        days = issue.astype('datetime64[ns]').astype('datetime64[D]').astype(np.int64); weeks = (days + 3) // 7
+        phase = (issue // TICK_NS) % protocol['phase_count']; populations[population] = {}
+        for model in ('linear', 'native'):
+            packet = predictions[model][population]
+            _need(type(packet) is dict and set(packet) == {'issue_ns', 'source_rows', 'h4_preference_component_logits',
+                'h4_preference_prediction_valid'} and np.array_equal(packet['issue_ns'], issue)
+                and np.array_equal(packet['source_rows'], rows), 'H4_STABILITY_SAME_AXIS')
+            z, valid = packet['h4_preference_component_logits'], packet['h4_preference_prediction_valid']
+            _array(z, (n, 2), np.float32, 'H4_STABILITY_STORED_LOGITS'); _array(valid, (n, 1), np.bool_, 'H4_STABILITY_VALID_AXIS')
+            if model == 'native':
+                _need(metrics.digest(valid) == metrics.digest(predictions['linear'][population]['h4_preference_prediction_valid']),
+                    'H4_STABILITY_MATCHED_VALID_MASK')
+            _need(np.isfinite(z[valid[:, 0]]).all(), 'H4_STABILITY_FINITE_VALID_FORECASTS')
+            pooled = _h4_stability_panel(packet, target, fit_class_prior, np.ones(n, bool), complete=True)
+            phases = {str(k): _h4_stability_panel(packet, target, fit_class_prior, phase == k, complete=False)
+                for k in range(protocol['phase_count'])}
+            phase_count = sum(c['known_valid_rows'] for c in phases.values())
+            phase_loss = sum(c['proper']['model']['NLL_sum'] or 0. for c in phases.values() if c['proper'] is not None)
+            pooled_loss = pooled['proper']['model']['NLL_sum']
+            _need(phase_count == pooled['known_valid_rows'], 'H4_STABILITY_PHASE_PARTITION_COUNTS')
+            populations[population][model] = {'pooled': pooled,
+                'per_UTC_month': {m: _h4_stability_panel(packet, target, fit_class_prior, months == np.datetime64(m, 'M'), complete=True) for m in expected},
+                'per_UTC_week_start': {str(np.datetime64(int(w * 7 - 3), 'D')):
+                    _h4_stability_panel(packet, target, fit_class_prior, weeks == w, complete=False) for w in np.unique(weeks)},
+                'delete_one_UTC_week_NLL_delta': _h4_stability_week_deletion(packet, target, fit_class_prior, weeks),
+                'label_dependency': {'label_runs': _h4_stability_runs(issue, labels, known),
+                    'exact_timestamp_lags': _h4_stability_lags(packet, target, protocol)},
+                'phase_sensitivity': {'scope': protocol['phase_scope'], 'all_phases': phases,
+                    'reconstruction': {'known_valid_rows': phase_count, 'NLL_sum': phase_loss,
+                        'pooled_NLL_sum': pooled_loss, 'NLL_sum_residual': phase_loss - pooled_loss if pooled_loss is not None else None},
+                    'phase_selected': False}}
+    return evidence._seal({'schema_version': 'gx1_H4_saved_stability_evidence_v1', 'method_protocol': protocol,
+        'provenance': provenance, 'target_support': target_support, 'populations': populations,
+        'fits': 0, 'NN_forwards': 0, 'model_constructions': 0, 'model_or_threshold_selected': False, **_scopes()})

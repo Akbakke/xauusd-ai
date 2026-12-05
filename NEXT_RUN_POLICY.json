@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-04T22:06:42.291860+00:00",
+  "observed_utc": "2026-12-05T06:12:56.916685+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_LINEAR_CONTROL_COMPLETE_NO_LATER_EDGE",
+  "status": "H4_STABILITY_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "No automatic newfit. Any nextproposal should isolate temporal generalization/overconfidence using existing saved outputs before another model orrecipe change.",
+  "next_action": "Preparecanonicalreadoutplan, exactpreflight andphysicalSOURCE beforeone audit-onlyadmission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Completed fixedC1linear/native/prior comparison; negative latergeneralization result, no newfit/trading/TEST.",
+    "current_activity": "Implement minimal suppliedarrayevaluator+existingreadout kind; qualify exact6NPZscope, preflight/physicalSOURCE, one audit-only replay withalltrainingflagsfalse.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33959,7 +33959,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_LINEAR_CONTROL_COMPLETE_NO_LATER_EDGE",
+      "status": "H4_STABILITY_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-04T21:34:37.933984+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33972,14 +33972,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "No automatic newfit. Any nextproposal should isolate temporal generalization/overconfidence using existing saved outputs before another model orrecipe change.",
+      "next_action": "Preparecanonicalreadoutplan, exactpreflight andphysicalSOURCE beforeone audit-onlyadmission.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "H4_LINEAR_CONTROL_COMPLETE",
+      "current_stage": "H4_STABILITY_PREPARATION",
       "known_limits": [
         "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
         "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
@@ -42462,7 +42462,34 @@
           "physical_SOURCE_FINAL_verified_by_root": true
         }
       },
-      "diagnostic_training_admitted": false
+      "diagnostic_training_admitted": false,
+      "next_H4_stability_diagnosis": {
+        "status": "SOURCE_QUALIFIED",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_DESIGN_20261205_001.json",
+          "sha256": "23bb553dd77ca75583f9123edb8886b9c88d6611bdc7240a90570a1145049614"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "goal_complete": false,
+        "next_action": "Implement minimal suppliedarrayevaluator+existingreadout kind; qualify exact6NPZscope, preflight/physicalSOURCE, one audit-only replay withalltrainingflagsfalse.",
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_SOURCE_QUALIFICATION_001.json",
+          "sha256": "788322dd276d34a9ab44e079d01884562eb5b934b02f03f3007bdbb6252e9be4"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_SOURCE_METADATA_001.json",
+          "sha256": "8dc785098df6d329a5075261081a47fef7ec3e0705af0548f012f8b797ea18e9"
+        },
+        "independent_source_review": {
+          "reviewer": "temporal_semantics",
+          "status": "PASS_SCOPED_METHOD_AND_READOUT_SOURCE",
+          "pure_source_sha256": "4f51eb14cfd08d5b25e03df6fdfe5f147c88454fbc7ee8358fbbeb477ef6d62f",
+          "worker_source_sha256": "b663e034f069d751deefdede922b10a44ccb297cbc0f321f3ad19b147d3d760e",
+          "actual_preflight_or_payload_performed_by_reviewer": false
+        }
+      }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
     "latest_direction_low_adverse_review": {

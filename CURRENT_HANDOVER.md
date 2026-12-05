@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — GX1, 04.12.2026
+# CURRENT HANDOVER — GX1, 05.12.2026
 
 ## Start her
 
@@ -7,12 +7,29 @@ Start med branch/log, les GX1_RULES.md helt, kjør `bash scripts/gx1_handover.sh
 Les aktuelle policyfelt. Terminalkvitteringer og prosesser overstyrer prosa;
 NEXT_RUN_POLICY eier arbeidsstatus. Mac og andre worktrees er bare lagring.
 
-Status: H4_LINEAR_CONTROL_COMPLETE_NO_LATER_EDGE. Den bestilte avgrensede
+Status: H4_STABILITY_SOURCE_QUALIFIED. Nytt brukerautorisert null-fitmål undersøker
+tidsstabilitet/overkonfidens i lagrede H4-prognoser. Den bestilte avgrensede
 C1-lineær/native/prior-kontrollen er FULLFØRT, med negativ senere generalisering.
 Prosjektets edge-/handelsmål er fortsatt UOPPNÅDD. Alle seks globale porter er false;
 ingen aktiv/forberedt plan, ingen nyfit eller automatisk serie.33 utracked
 `configs/research/NATIVE_TA_OOF_*` beholdes; de forklarer BLOCK_DIRTY_WORKTREE.
 OPEN_QUALIFICATION_REQUIREMENTS består; teknisk PASS er ingen universell mainfit-PASS.
+
+## Aktuell null-fitgrense
+
+H4_STABILITY_DESIGN_20261205_001.json, SHA23bb553dd77ca75583f9123edb8886b9c88d6611bdc7240a90570a1145049614,
+er adoptert for kildeforberedelse. Bare6eksakte NPZ/26felt:fire lagrede prognosepakker
+(lineær/native FIT/CONTROL) ogtocachedH4fasitpakker. Ingenfeaturecache/state/vekter,
+2022SCOREepisodes ellerTEST. Alle treningsporter forblirfalse, ogsåunderreplay.
+Metodeprotokollc4c133… brukerfaste10reliabilitybins, sammepropermasker/prior, alle12
+UTCmåneder, korrekte Brier-momenter m/klasseskift, confidence/tapsfordeling,eksakte
+nativeTF-lagpar, labelruns medUNKNOWN/gap-brudd, alle48UnixUTCfaser ogukesletting.
+Dette erbeskrivende avhengighets-/kalibreringsdiagnostikk, aldri uavhengigehendelser,
+markedsledetid, CI, temperaturfit eller terskel-/modell-/CONTROL-utvalg.
+Kildekvalifikasjon001 består:19pure+156workercase og faktiskcanonicalmetadata med
+np.load/evaluator sperret.17eiere,36inputs(30JSON+6NPZ),26felt; gamleworkerbytes og
+pureprefix erbevartuendret, uavhengigkildefunnPASS. Neste: eksaktplan,
+preflight/fysiskSOURCE og én audit4G/512M/900s/tråd1 medprosjektlås. Ingenfit åpnes.
 
 ## Målt resultat — sterk FIT, svak overføring
 

@@ -50,6 +50,8 @@ def at(document, path):
 
 
 def validate_plan(plan):
+    if plan.get('kind') == H4_STABILITY_KIND:
+        return validate_h4_stability_plan(plan)
     if plan.get('kind') == H4_FIT_TARGET_ALIGNMENT_KIND:
         return validate_h4_fit_target_alignment_plan(plan)
     if plan.get('kind') == H4_FIT_MARGIN_KIND:
@@ -221,6 +223,12 @@ def inspect(path, sha256, *, admitted):
         rebuilt = build_h4_saved_plan(name=plan['name'], source_owners=plan['source_owners'], source_commit=plan['source_commit'])
         need(plan == rebuilt, 'H4_SAVED_CANONICAL_PLAN')
         return plan, binding, policy_ref, documents, guard
+    if plan.get('kind') == H4_STABILITY_KIND:
+        validate_h4_stability_metadata(plan,policy,documents)
+        rebuilt = build_h4_stability_plan(name=plan['name'],source_owners=plan['source_owners'],
+            design=plan['inputs']['design'],source_commit=plan['source_commit'])
+        need(plan == rebuilt,'H4_STABILITY_CANONICAL_PLAN')
+        return plan,binding,policy_ref,documents,guard
     validate_parents(plan, policy, documents)
     for payload_name, value in plan['payloads'].items():
         metadata = documents[value['metadata_key']]
@@ -270,6 +278,8 @@ def load_packets(plan, documents):
 
 
 def report(plan, documents, packets):
+    if plan.get('kind') == H4_STABILITY_KIND:
+        return report_h4_stability(plan,documents,packets)
     if plan.get('kind') == H4_FIT_TARGET_ALIGNMENT_KIND:
         return report_h4_fit_target_alignment(plan, documents, packets)
     if plan.get('kind') == H4_FIT_MARGIN_KIND:
@@ -298,7 +308,8 @@ def report(plan, documents, packets):
 
 def run(path, sha256, *, preflight=False):
     from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_producer_execution
-    execution = require_capped_cpu_research_producer_execution()
+    header = base.read({'path':str(path),'sha256':sha256})
+    execution = _h4_stability_execution_proof() if header.get('kind') == H4_STABILITY_KIND else require_capped_cpu_research_producer_execution()
     plan, binding, policy_ref, documents, guard = inspect(path, sha256, admitted=not preflight)
     if preflight:
         return {'status': 'PREFLIGHT_PASS_NO_CLAIM_NO_ARRAY_DECODE', 'plan': binding,
@@ -1549,6 +1560,249 @@ def report_h4_fit_target_alignment(plan, documents, packets):
         **({'level_class_intersections': True} if plan.get('level_class_intersections') is True else {}))
     return {**output, 'counts': packets['decode_counts'], 'model_constructions': 0, 'checkpoint_loads': 0, 'normalization_fits': 0,
         'target_statistics_fits': 0, 'SCORE_payload_decodes': 0, 'target_projections': 0}
+
+# BEGIN GX1 H4 SAVED STABILITY READOUT 20261205
+H4_STABILITY_KIND = 'h4_saved_stability_readout'
+H4_STABILITY_DESIGN = {
+    'path':'/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_DESIGN_20261205_001.json',
+    'sha256':'23bb553dd77ca75583f9123edb8886b9c88d6611bdc7240a90570a1145049614'}
+H4_STABILITY_EXECUTION = {'class':'audit','device':'cpu','memory':'4G','swap':'512M','internal_seconds':900}
+H4_STABILITY_DECODE = {'NPZ_archives':6,'selected_arrays':26,'prediction_archives':4,
+    'prediction_arrays':16,'target_archives':2,'target_arrays':10}
+H4_STABILITY_PRED_KEYS = ('issue_ns','source_rows','h4_preference_component_logits','h4_preference_prediction_valid')
+H4_STABILITY_TARGET_KEYS = ('issue_ns','source_rows','preference_class','preference_mask','preference_available_ns')
+H4_STABILITY_ZERO = {'model_fits':0,'model_constructions':0,'NN_forwards':0,'optimizer_updates':0,
+    'normalization_fits':0,'target_statistics_fits':0,'feature_gathers':0,'feature_archive_loads':0,
+    'provider_loads':0,'state_loads':0,'checkpoint_loads':0,'target_projections':0,'TEST_rows':0,
+    'training_authorized':False,'model_or_threshold_selection':False,'TEST_read_allowed':False,
+    'M1_used':False,'GC_used':False,'Entry_Exit_broker_orders_spending_promotion_authority':False}
+H4_STABILITY_SOURCES = (
+    SELF_PATH,SELF_TEST,'gx1/audit/native_m5_price_path_readout_v1.py','tests/test_native_m5_price_path_readout_v1.py',
+    'gx1/audit/native_ta_feature_evidence_v1.py','tests/test_native_ta_feature_evidence_v1.py',
+    'gx1/audit/native_future_state_accuracy_bias_metrics_v1.py','tests/test_native_future_state_accuracy_bias_metrics_v1.py',
+    'gx1/audit/native_m5_price_path_research_v1.py','tests/test_native_m5_price_path_research_v1.py',
+    'gx1/contracts/immutable_event_authority_v1.py','tests/test_immutable_event_authority_v1.py',
+    'gx1/contracts/gx1_capped_execution_v1.py','tests/test_gx1_capped_execution.py',
+    'scripts/gx1_capped_run.sh','tests/test_gx1_capped_run_contract.py','gx1/contracts/native_m5_direction_io_firewall_v1.py')
+
+
+def h4_stability_source_scope():
+    return {key:base.sha(base.REPO/key) for key in H4_STABILITY_SOURCES}
+
+
+def _h4_stability_design(binding):
+    from gx1.audit.native_m5_price_path_readout_v1 import h4_stability_method_protocol
+    need(binding == H4_STABILITY_DESIGN,'H4_STABILITY_EXACT_DESIGN')
+    design = base.read(binding)
+    need(design['schema_version'] == 'gx1_H4_saved_stability_design_v1'
+         and design['status'] == 'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION' and design['kind'] == H4_STABILITY_KIND
+         and design['execution'] == H4_STABILITY_EXECUTION and design['decode_budget'] == H4_STABILITY_DECODE
+         and design['zero_authorities'] == H4_STABILITY_ZERO and design['execution_authorized'] is False
+         and design['whole_project_goal_complete'] is False
+         and design['population_rows'] == {'FIT':34926,'CONTROL':35653}
+         and design['method_protocol'] == h4_stability_method_protocol()
+         and set(design['parents']) == {'linear','native','temporal_data'}
+         and all(set(v) == {*PARENT_KEYS,'SOURCE_receipt','SOURCE_manifest'} for v in design['parents'].values()),
+         'H4_STABILITY_ADOPTED_SCOPE')
+    policy = json.loads(base.POLICY.read_text())
+    need(policy['current_work'][WORK_KEY]['next_H4_stability_diagnosis']['design'] == binding,'H4_STABILITY_POLICY_DESIGN')
+    return design
+
+
+def _h4_stability_packet_path(model,population):
+    return ['FIT_prediction' if population == 'FIT' else 'CONTROL_prediction'] if model == 'linear' else (
+        ['FIT_predictions','FIT_PASS002'] if population == 'FIT' else ['CONTROL_predictions'])
+
+
+def build_h4_stability_plan(*,name,source_owners,design=H4_STABILITY_DESIGN,source_commit=None):
+    head = base.git('rev-parse','HEAD')
+    need(type(name) is str and re.fullmatch(r'DIRECTION_H4_STABILITY_[0-9]{8}_(?!000)[0-9]{3}',name) is not None
+         and source_commit in (None,head),'H4_STABILITY_NAME_SOURCE')
+    spec = _h4_stability_design(design)
+    need(type(source_owners) is dict and source_owners == h4_stability_source_scope(),'H4_STABILITY_MINIMAL_SOURCE_SCOPE')
+    inputs = {'design':design,'temporal_manifest':spec['temporal_manifest'],'fit_class_prior':spec['fit_class_prior'],
+        'task_contract':spec['task_contract']};parents = {};payloads = {}
+    for role,refs in spec['parents'].items():
+        inputs.update({role+'_'+k:v for k,v in refs.items()})
+        parents[role] = {k:role+'_'+k for k in PARENT_KEYS}
+    for population in ('FIT','CONTROL'):
+        key = population.lower()+'_labels';certificate = population.lower()+'_certificate'
+        inputs[key] = spec['targets_by_population'][population]['arrays']
+        inputs[certificate] = spec['targets_by_population'][population]['certificate']
+        payloads[key] = {'input_key':key,'metadata_key':certificate,'headers_path':['array_headers']}
+        for model in ('linear','native'):
+            key = model+'_'+population.lower()
+            inputs[key] = spec['predictions_by_model_population'][model][population]
+            payloads[key] = {'input_key':key,'metadata_key':model+'_result',
+                'headers_path':_h4_stability_packet_path(model,population)+['array_headers']}
+    plan = {'schema_version':SCHEMA+'_plan','kind':H4_STABILITY_KIND,'name':name,'stage':name.lower(),
+        'source_commit':head,'source_owners':source_owners,'output_root':str(H4_SAVED_ROOT/name),'inputs':inputs,
+        'parents':parents,'payloads':payloads,'execution':dict(H4_STABILITY_EXECUTION),'max_invocations':1,
+        'population_rows':dict(spec['population_rows']),'decode_budget':dict(H4_STABILITY_DECODE),**H4_STABILITY_ZERO,
+        'whole_project_goal_complete':False}
+    validate_h4_stability_plan(plan)
+    documents = {k:base.read(v) for k,v in inputs.items() if Path(v['path']).suffix == '.json'}
+    validate_h4_stability_metadata(plan,json.loads(base.POLICY.read_text()),documents)
+    return plan
+
+
+def validate_h4_stability_plan(plan):
+    need(plan['schema_version'] == SCHEMA+'_plan' and plan['kind'] == H4_STABILITY_KIND
+         and re.fullmatch(r'DIRECTION_H4_STABILITY_[0-9]{8}_(?!000)[0-9]{3}',plan['name']) is not None
+         and plan['stage'] == plan['name'].lower() and plan['output_root'] == str(H4_SAVED_ROOT/plan['name'])
+         and Path(plan['output_root']).resolve() == Path(plan['output_root'])
+         and plan['execution'] == H4_STABILITY_EXECUTION and type(plan['max_invocations']) is int and plan['max_invocations'] == 1,
+         'H4_STABILITY_PLAN_SCOPE')
+    need(set(plan['source_owners']) == set(H4_STABILITY_SOURCES)
+         and plan['population_rows'] == {'FIT':34926,'CONTROL':35653} and plan['decode_budget'] == H4_STABILITY_DECODE
+         and all(type(plan['decode_budget'][k]) is int for k in H4_STABILITY_DECODE)
+         and all(type(plan.get(k)) is type(v) and plan[k] == v for k,v in H4_STABILITY_ZERO.items())
+         and plan['whole_project_goal_complete'] is False,'H4_STABILITY_ZERO_AUTHORITY')
+    payloads = {population.lower()+'_labels' for population in ('FIT','CONTROL')}
+    payloads |= {model+'_'+population.lower() for model in ('linear','native') for population in ('FIT','CONTROL')}
+    need(set(plan['payloads']) == payloads and set(plan['parents']) == {'linear','native','temporal_data'}
+         and all(keys == {k:role+'_'+k for k in PARENT_KEYS} for role,keys in plan['parents'].items())
+         and {k for k,v in plan['inputs'].items() if Path(v['path']).suffix == '.npz'} == payloads
+         and all(Path(v['path']).suffix in ('.json','.npz') for v in plan['inputs'].values())
+         and len({plan['inputs'][k]['path'] for k in payloads}) == 6
+         and all(set(v) == {'input_key','metadata_key','headers_path'} and v['input_key'] == k
+             and v['metadata_key'] in plan['inputs'] and type(v['headers_path']) is list for k,v in plan['payloads'].items()),
+         'H4_STABILITY_SIX_ONLY_PAYLOADS')
+
+
+def _h4_stability_parent_members(plan,policy,documents):
+    # Reuse exact FINAL ancestry first, then authenticate original SOURCE too.
+    direct = {v for keys in plan['parents'].values() for v in keys.values()}
+    validate_parents({'parents':plan['parents'],'inputs':{k:plan['inputs'][k] for k in direct}},policy,documents)
+    members = set();exempt = set(direct)
+    for role,keys in plan['parents'].items():
+        parent = documents[keys['plan']];gate = policy[parent['stage']]
+        refs = {k:plan['inputs'][role+'_SOURCE_'+k] for k in ('receipt','manifest')}
+        receipt,manifest = (documents[role+'_SOURCE_'+k] for k in ('receipt','manifest'))
+        need(gate.get('SOURCE_backup_verified') is True and gate.get('SOURCE_backup') == refs
+             and receipt['label'] == 'SOURCE' and receipt['plan'] == manifest['plan'] == plan['inputs'][keys['plan']]
+             and receipt['manifest_sha256'] == refs['manifest']['sha256']
+             and all(receipt.get(k) is True for k in ('separate_mac_disk','F_FULLFSYNC','independent_member_readback'))
+             and type(receipt.get('members_verified')) is int and receipt['members_verified'] == len(manifest['files']),
+             'H4_STABILITY_ORIGINAL_SOURCE')
+        source_members = {(v['path'],v['sha256']) for v in manifest['files']}
+        need((plan['inputs'][keys['plan']]['path'],plan['inputs'][keys['plan']]['sha256']) in source_members,
+             'H4_STABILITY_SOURCE_PLAN_MEMBER')
+        members.update(source_members)
+        members.update((v['path'],v['sha256']) for v in documents[keys['FINAL_manifest']]['files'])
+        exempt.update(role+'_SOURCE_'+k for k in ('receipt','manifest'))
+    for key,binding in plan['inputs'].items():
+        need(key in exempt or key == 'design' and binding == H4_STABILITY_DESIGN
+             or (binding['path'],binding['sha256']) in members,'H4_STABILITY_WITNESSED_INPUT:'+key)
+
+
+def validate_h4_stability_metadata(plan,policy,documents):
+    spec = _h4_stability_design(plan['inputs']['design'])
+    _h4_stability_parent_members(plan,policy,documents)
+    need(all({k:plan['inputs'][role+'_'+k] for k in refs} == refs for role,refs in spec['parents'].items())
+         and all(plan['inputs'][k] == spec[k] for k in ('temporal_manifest','fit_class_prior','task_contract')),
+         'H4_STABILITY_EXACT_PARENT_BINDINGS')
+    manifest = documents['temporal_manifest'];task = documents['task_contract'];prior = documents['fit_class_prior']
+    need(manifest['task_contract'] == plan['inputs']['task_contract'] and manifest['H4_fit_class_prior'] == plan['inputs']['fit_class_prior']
+         and task['contract_sha256'] == prior['task_contract_sha256'] and prior['task_contract'] == plan['inputs']['task_contract']
+         and prior['rows'] == plan['population_rows']['FIT'],'H4_STABILITY_SAME_FROZEN_TASK_PRIOR')
+    for population,slot in (('FIT','fit'),('CONTROL','score')):
+        key = population.lower()+'_labels';certificate_key = population.lower()+'_certificate'
+        cert = documents[certificate_key];descriptor = manifest[slot];n = plan['population_rows'][population]
+        need(plan['inputs'][key] == spec['targets_by_population'][population]['arrays'] == descriptor['arrays']
+             and plan['inputs'][certificate_key] == spec['targets_by_population'][population]['certificate'] == descriptor['certificate']
+             and cert['population_role'] == population and cert['rows'] == n and cert['task_contract_sha256'] == task['contract_sha256']
+             and set(cert['array_headers']) == set(H4_STABILITY_TARGET_KEYS),'H4_STABILITY_CACHED_LABEL_IDENTITY')
+        for field,header in cert['array_headers'].items():
+            need(header['shape'] == [n] and header['dtype'] == ('|b1' if field == 'preference_mask' else '<i8'),
+                 'H4_STABILITY_LABEL_HEADER')
+        headers = {}
+        for model in ('linear','native'):
+            key = model+'_'+population.lower();packet = at(documents[model+'_result'],_h4_stability_packet_path(model,population))
+            need(packet['arrays'] == plan['inputs'][key] == spec['predictions_by_model_population'][model][population]
+                 and packet['rows'] == n and packet['task_contract'] == plan['inputs']['task_contract']
+                 and packet['fit_class_prior'] == plan['inputs']['fit_class_prior']
+                 and set(packet['array_headers']) == set(H4_STABILITY_PRED_KEYS),'H4_STABILITY_SAVED_PACKET')
+            header = packet['array_headers'];headers[model] = header
+            for field in ('issue_ns','source_rows'):
+                need(header[field] == cert['array_headers'][field],'H4_STABILITY_PAIRED_CLOCK_SOURCE')
+            need(header['h4_preference_component_logits']['shape'] == [n,2]
+                 and header['h4_preference_component_logits']['dtype'] == '<f4'
+                 and header['h4_preference_prediction_valid']['shape'] == [n,1]
+                 and header['h4_preference_prediction_valid']['dtype'] == '|b1','H4_STABILITY_PRIMITIVE_HEADERS')
+        need(headers['linear']['h4_preference_prediction_valid'] == headers['native']['h4_preference_prediction_valid'],
+             'H4_STABILITY_SAME_VALID_SUPPORT')
+
+
+def _h4_stability_execution_proof():
+    from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_audit_execution,require_capped_lock_ancestry
+    proof = require_capped_cpu_audit_execution()
+    need(proof['memory_max'] == proof['memory_high'] == 4*1024**3 and proof['swap'] == 512*1024**2
+         and proof['pids'] == 64 and proof['cpu_affinity'] == list(range(8)) and proof['numerical_threads'] == 1,
+         'H4_STABILITY_EXACT_AUDIT_LIMITS')
+    return {**proof,'lock':require_capped_lock_ancestry()}
+
+
+def report_h4_stability(plan,documents,packets):
+    from gx1.audit.native_m5_price_path_readout_v1 import h4_saved_stability_evidence,h4_stability_method_protocol
+    import hashlib
+    predictions = {model:{population:packets[model+'_'+population.lower()] for population in ('FIT','CONTROL')}
+        for model in ('linear','native')}
+    targets = {population:packets[population.lower()+'_labels'] for population in ('FIT','CONTROL')}
+    counts = {'NPZ_archives':len(packets),'selected_arrays':sum(len(v) for v in packets.values()),
+        'prediction_archives':4,'prediction_arrays':sum(len(v) for p in predictions.values() for v in p.values()),
+        'target_archives':2,'target_arrays':sum(len(v) for v in targets.values())}
+    need(counts == plan['decode_budget'],'H4_STABILITY_ACTUAL_DECODE_COUNTS')
+    provenance = {'design':plan['inputs']['design'],'temporal_manifest':plan['inputs']['temporal_manifest'],
+        'task_contract':plan['inputs']['task_contract'],'fit_class_prior':plan['inputs']['fit_class_prior'],
+        'parent_results':{role:plan['inputs'][keys['result']] for role,keys in plan['parents'].items()},
+        'payloads':{k:plan['inputs'][k] for k in plan['payloads']}}
+    output = h4_saved_stability_evidence(predictions_by_model_population=predictions,targets_by_population=targets,
+        fit_class_prior=documents['fit_class_prior'],provenance=provenance)
+    need(output['method_protocol'] == documents['design']['method_protocol'] == h4_stability_method_protocol()
+         and output['contract_sha256'] == hashlib.sha256(json.dumps({k:v for k,v in output.items() if k != 'contract_sha256'},
+             sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest(),'H4_STABILITY_UNMODIFIED_SEALED_REPORT')
+    return {'stability_report':output,'decode_counts':counts,'zero_work':{k:v for k,v in H4_STABILITY_ZERO.items() if type(v) is int},
+        'model_constructions':0,'checkpoint_loads':0,'normalization_fits':0,'target_statistics_fits':0,
+        'provider_loads':0,'state_loads':0,'target_projections':0,'feature_archive_loads':0}
+def h4_stability_source_bridge(source=None):
+    """Reconstruct the entire qualified legacy owner with exact opt-in reversal."""
+    import ast
+    import hashlib
+    source = (base.REPO/SELF_PATH).read_text() if source is None else source
+    begin = '# BEGIN GX1 H4 SAVED STABILITY READOUT 20261205\n'
+    end = '# END GX1 H4 SAVED STABILITY READOUT 20261205\n\n'
+    need(source.count(begin) == source.count(end) == 1,'H4_STABILITY_BRIDGE_MARKERS')
+    start = source.index(begin);stop = source.index(end)+len(end)
+    block = source[start:stop]
+    expected = {'H4_STABILITY_KIND','H4_STABILITY_DESIGN','H4_STABILITY_EXECUTION','H4_STABILITY_DECODE',
+        'H4_STABILITY_PRED_KEYS','H4_STABILITY_TARGET_KEYS','H4_STABILITY_ZERO','H4_STABILITY_SOURCES',
+        'h4_stability_source_scope','_h4_stability_design','_h4_stability_packet_path','build_h4_stability_plan',
+        'validate_h4_stability_plan','_h4_stability_parent_members','validate_h4_stability_metadata',
+        '_h4_stability_execution_proof','report_h4_stability','h4_stability_source_bridge'}
+    nodes = ast.parse(block).body
+    names = [v.name if isinstance(v,ast.FunctionDef) else v.targets[0].id
+        if isinstance(v,ast.Assign) and len(v.targets) == 1 and isinstance(v.targets[0],ast.Name) else None for v in nodes]
+    need(len(names) == len(expected) and set(names) == expected,'H4_STABILITY_BRIDGE_ADDITIVE_SCOPE')
+    rebuilt = source[:start]+source[stop:]
+    changes = [
+        ("    if plan.get('kind') == H4_STABILITY_KIND:\n        return validate_h4_stability_plan(plan)\n",''),
+        ("    if plan.get('kind') == H4_STABILITY_KIND:\n        validate_h4_stability_metadata(plan,policy,documents)\n        rebuilt = build_h4_stability_plan(name=plan['name'],source_owners=plan['source_owners'],\n            design=plan['inputs']['design'],source_commit=plan['source_commit'])\n        need(plan == rebuilt,'H4_STABILITY_CANONICAL_PLAN')\n        return plan,binding,policy_ref,documents,guard\n",''),
+        ("    if plan.get('kind') == H4_STABILITY_KIND:\n        return report_h4_stability(plan,documents,packets)\n",''),
+        ("    header = base.read({'path':str(path),'sha256':sha256})\n    execution = _h4_stability_execution_proof() if header.get('kind') == H4_STABILITY_KIND else require_capped_cpu_research_producer_execution()\n",
+         '    execution = require_capped_cpu_research_producer_execution()\n')]
+    for new,old in changes:
+        need(rebuilt.count(new) == 1,'H4_STABILITY_BRIDGE_EXACT_CALLSITE')
+        rebuilt = rebuilt.replace(new,old,1)
+    qualified = base.git('show','20e642e698938812c06284fc05c1d4ee6bf758e2:'+SELF_PATH)+'\n'
+    need(rebuilt == qualified,'H4_STABILITY_BRIDGE_LEGACY_BYTES')
+    digest = lambda value:hashlib.sha256(value.encode()).hexdigest()
+    return {'qualified_commit':'20e642e698938812c06284fc05c1d4ee6bf758e2','source_sha256':digest(source),
+        'qualified_source_sha256':digest(qualified),'reconstructed_source_sha256':digest(rebuilt),
+        'additive_block_sha256':digest(block),'exact_opt_in_callsites':len(changes),'legacy_bytes_identical':True}
+
+
+# END GX1 H4 SAVED STABILITY READOUT 20261205
 
 if __name__ == '__main__':
     main()

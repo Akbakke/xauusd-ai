@@ -107,6 +107,7 @@ def fake_run(monkeypatch, tmp_path):
     plan = {'output_root': str(tmp_path / 'OUT'), 'stage': 'new', 'source_owners': {}, 'inputs': {}}
     binding, policy = ref('/plan.json'), ref('/policy.json')
     monkeypatch.setattr(x, 'inspect', lambda *a, **k: (plan, binding, policy, {}, {'denied_attempts': 0}))
+    monkeypatch.setattr(x.base, 'read', lambda value: plan)
     monkeypatch.setattr(x.base, 'ref', lambda path: policy)
     monkeypatch.setattr(x, 'load_packets', lambda *a: {})
     return plan, binding
@@ -1349,3 +1350,172 @@ def test_h4_fit_level_class_rejects_mode_design_schema_or_twenty_array_drift(mon
     with pytest.raises(ValueError):
         x.validate_plan(plan)
         metadata(plan, policy, docs)
+
+
+def stability_fixture(monkeypatch, tmp_path):
+    from gx1.audit import native_m5_price_path_readout_v1 as pure
+    inputs = {key: ref('/frozen/' + key + '.json') for key in ('temporal_manifest','fit_class_prior','task_contract')}
+    spec = {'schema_version':'gx1_H4_saved_stability_design_v1','status':'ADOPTED_SOURCE_PREPARATION_NO_JOB_ADMISSION',
+        'kind':x.H4_STABILITY_KIND,'execution':dict(x.H4_STABILITY_EXECUTION),'decode_budget':dict(x.H4_STABILITY_DECODE),
+        'zero_authorities':dict(x.H4_STABILITY_ZERO),'execution_authorized':False,'whole_project_goal_complete':False,
+        'population_rows':{'FIT':34926,'CONTROL':35653},'method_protocol':pure.h4_stability_method_protocol(),
+        **inputs,'parents':{},'targets_by_population':{},'predictions_by_model_population':{'linear':{},'native':{}}}
+    docs = {'design':spec,'task_contract':{'contract_sha256':'b'*64},
+        'fit_class_prior':{'rows':34926,'task_contract_sha256':'b'*64,'task_contract':inputs['task_contract']},
+        'temporal_manifest':{'task_contract':inputs['task_contract'],'H4_fit_class_prior':inputs['fit_class_prior']}}
+    policy = {key:False for key in x.base.CLOSED_FLAGS}
+    policy['current_work'] = {x.WORK_KEY:{'next_H4_stability_diagnosis':{'design':x.H4_STABILITY_DESIGN}}}
+    for pop,slot in (('FIT','fit'),('CONTROL','score')):
+        n=spec['population_rows'][pop];key=pop.lower()+'_labels';cert=pop.lower()+'_certificate'
+        inputs[key]=ref('/frozen/'+key+'.npz');inputs[cert]=ref('/frozen/'+cert+'.json')
+        spec['targets_by_population'][pop]={'arrays':inputs[key],'certificate':inputs[cert]}
+        docs['temporal_manifest'][slot]=spec['targets_by_population'][pop]
+        headers={field:{'shape':[n],'dtype':'|b1' if field=='preference_mask' else '<i8','sha256':'a'*64}
+            for field in x.H4_STABILITY_TARGET_KEYS}
+        docs[cert]={'population_role':pop,'rows':n,'task_contract_sha256':'b'*64,'array_headers':headers}
+        for model in ('linear','native'):
+            key=model+'_'+pop.lower();inputs[key]=ref('/frozen/'+key+'.npz')
+            spec['predictions_by_model_population'][model][pop]=inputs[key]
+            packet={'arrays':inputs[key],'rows':n,'task_contract':inputs['task_contract'],'fit_class_prior':inputs['fit_class_prior'],
+                'array_headers':{field:copy.deepcopy(headers[field]) for field in ('issue_ns','source_rows')}}
+            packet['array_headers'].update(h4_preference_component_logits={'shape':[n,2],'dtype':'<f4','sha256':'c'*64},
+                h4_preference_prediction_valid={'shape':[n,1],'dtype':'|b1','sha256':'d'*64})
+            result=docs.setdefault(model+'_result',{});path=x._h4_stability_packet_path(model,pop)
+            for part in path[:-1]:result=result.setdefault(part,{})
+            result[path[-1]]=packet
+    numerical=list(inputs.values())
+    for role in ('linear','native','temporal_data'):
+        refs={key:ref('/frozen/'+role+'_'+key+'.json') for key in (*x.PARENT_KEYS,'SOURCE_receipt','SOURCE_manifest')}
+        spec['parents'][role]=refs;inputs.update({role+'_'+key:value for key,value in refs.items()})
+        pd={'plan':{'stage':role},'claim':{'plan':refs['plan']},'result':docs.get(role+'_result',{})}
+        pd['result'].update(plan=refs['plan'],claim=refs['claim'])
+        pd['terminal']={'status':'COMPLETE','exit_code':0,'plan':refs['plan'],'claim':refs['claim'],'result':refs['result']}
+        for label in ('SOURCE','FINAL'):
+            files=[refs['plan']] if label=='SOURCE' else [refs[k] for k in ('plan','claim','result','terminal')]
+            if role=='temporal_data' and label=='SOURCE':files=files+numerical
+            pd[label+'_manifest']={'plan':refs['plan'],'files':files}
+            pd[label+'_receipt']={'label':label,'plan':refs['plan'],'manifest_sha256':refs[label+'_manifest']['sha256'],
+                'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True,'members_verified':len(files)}
+        docs.update({role+'_'+key:value for key,value in pd.items()})
+        policy[role]={'status':'CLOSED_CONSUMED_COMPLETE','execution_authorized':False,'training_authorized':False,
+            'relaunch_authorized':False,'TEST_authorized':False,'remaining_invocations':0,'max_invocations':1,
+            'claimed_invocations':1,'completed_invocations':1,**{key:refs[key] for key in ('plan','claim','result','terminal')},
+            **{label+'_backup_verified':True for label in ('SOURCE','FINAL')},
+            **{label+'_backup':{key:refs[label+'_'+key] for key in ('receipt','manifest')} for label in ('SOURCE','FINAL')}}
+    inputs['design']=dict(x.H4_STABILITY_DESIGN)
+    lookup={value['path']:docs[key] for key,value in inputs.items() if key in docs}
+    policy_path=tmp_path/'POLICY.json';policy_path.write_text(json.dumps(policy))
+    monkeypatch.setattr(x.base,'POLICY',policy_path)
+    monkeypatch.setattr(x.base,'read',lambda binding:lookup[binding['path']])
+    monkeypatch.setattr(x.base,'git',lambda *args:'e'*40)
+    owners={key:'f'*64 for key in x.H4_STABILITY_SOURCES}
+    monkeypatch.setattr(x,'h4_stability_source_scope',lambda:owners)
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('metadata decoded payload'))
+    plan=x.build_h4_stability_plan(name='DIRECTION_H4_STABILITY_20261205_001',source_owners=owners,design=x.H4_STABILITY_DESIGN)
+    return plan,docs,policy
+
+
+def test_h4_stability_builder_authenticates_source_only_inputs_without_payload(monkeypatch,tmp_path):
+    plan,docs,policy=stability_fixture(monkeypatch,tmp_path)
+    assert len(plan['source_owners'])==17 and len(plan['inputs'])==36
+    assert len(plan['payloads'])==6 and plan['decode_budget']==x.H4_STABILITY_DECODE
+    x.validate_plan(plan);x.validate_h4_stability_metadata(plan,policy,docs)
+    # FIT prior is intentionally in the original SOURCE, not in any FINAL.
+    m=docs['temporal_data_SOURCE_manifest'];m['files']=[v for v in m['files'] if v!=plan['inputs']['fit_class_prior']]
+    docs['temporal_data_SOURCE_receipt']['members_verified']=len(m['files'])
+    with pytest.raises(ValueError,match='WITNESSED_INPUT:fit_class_prior'):
+        x.validate_h4_stability_metadata(plan,policy,docs)
+
+
+@pytest.mark.parametrize('mutation', ['state','feature','TEST','fits','NN','bool_count','producer','scope'])
+def test_h4_stability_plan_rejects_authority_or_payload_expansion(monkeypatch,tmp_path,mutation):
+    plan,_,_=stability_fixture(monkeypatch,tmp_path)
+    if mutation in ('state','feature'):plan['inputs'][mutation]=ref('/frozen/'+mutation+'.npz')
+    elif mutation=='TEST':plan['TEST_read_allowed']=True
+    elif mutation=='fits':plan['model_fits']=1
+    elif mutation=='NN':plan['NN_forwards']=1
+    elif mutation=='bool_count':plan['decode_budget']['NPZ_archives']=True
+    elif mutation=='producer':plan['execution']=dict(x.EXECUTION)
+    else:plan['source_owners']['extra.py']='a'*64
+    with pytest.raises(ValueError,match='H4_STABILITY_'):x.validate_plan(plan)
+
+
+@pytest.mark.parametrize('mutation',['failed','source','parent','valid','clock','task','design'])
+def test_h4_stability_metadata_fails_closed_on_lineage_and_cohort(monkeypatch,tmp_path,mutation):
+    plan,docs,policy=stability_fixture(monkeypatch,tmp_path)
+    if mutation=='failed':docs['linear_terminal']['status']='FAILED_CONSUMED'
+    elif mutation=='source':docs['native_SOURCE_receipt']['independent_member_readback']=False
+    elif mutation=='parent':plan['inputs']['native_plan']=ref('/wrong/plan.json')
+    elif mutation=='valid':docs['native_result']['CONTROL_predictions']['array_headers']['h4_preference_prediction_valid']['sha256']='9'*64
+    elif mutation=='clock':docs['linear_result']['FIT_prediction']['array_headers']['issue_ns']['sha256']='9'*64
+    elif mutation=='task':docs['fit_class_prior']['task_contract_sha256']='9'*64
+    else:plan['inputs']['design']=ref('/wrong/design.json')
+    with pytest.raises(ValueError,match='PARENT_|H4_STABILITY_'):x.validate_h4_stability_metadata(plan,policy,docs)
+
+
+def test_h4_stability_actual_inspector_rebuilds_same_canonical_plan_no_decode(monkeypatch,tmp_path):
+    plan,docs,policy=stability_fixture(monkeypatch,tmp_path);binding=ref('/plan.json')
+    read=x.base.read
+    monkeypatch.setattr(x.base,'read',lambda value:plan if value==binding else policy if value['path']==str(x.base.POLICY) else read(value))
+    monkeypatch.setattr(x.base,'ref',lambda path:binding if str(path)==binding['path'] else next(
+        (v for v in plan['inputs'].values() if v['path']==str(path)),ref(path)))
+    monkeypatch.setattr(x.base,'sha',lambda path:'f'*64)
+    monkeypatch.setattr(x.base,'git',lambda *a:'work/gx1-current' if a[0]=='branch' else '' if a[0]=='diff' else 'e'*40)
+    monkeypatch.setattr(x,'validate_gate',lambda *a,**k:None)
+    monkeypatch.setattr(x,'payload_guard',lambda p:{'denied_attempts':0})
+    assert x.inspect(Path(binding['path']),binding['sha256'],admitted=False)[0]==plan
+    plan['payloads']['linear_fit']['headers_path']=['CONTROL_prediction','array_headers']
+    with pytest.raises(ValueError,match='H4_STABILITY_CANONICAL_PLAN'):
+        x.inspect(Path(binding['path']),binding['sha256'],admitted=False)
+
+
+def test_h4_stability_audit_proof_requires_exact_limits_and_project_lock(monkeypatch):
+    import gx1.contracts.gx1_capped_execution_v1 as cap
+    proof={'memory_max':4*1024**3,'memory_high':4*1024**3,'swap':512*1024**2,'pids':64,
+        'cpu_affinity':list(range(8)),'numerical_threads':1}
+    monkeypatch.setattr(cap,'require_capped_cpu_audit_execution',lambda:proof)
+    monkeypatch.setattr(cap,'require_capped_lock_ancestry',lambda:{'verified':True})
+    assert x._h4_stability_execution_proof()['lock']=={'verified':True}
+    proof['memory_max']*=3
+    with pytest.raises(ValueError,match='EXACT_AUDIT_LIMITS'):x._h4_stability_execution_proof()
+
+
+def test_h4_stability_run_selects_audit_and_preserves_inner_seal(monkeypatch,tmp_path):
+    from gx1.audit import native_m5_price_path_readout_v1 as pure
+    plan,binding=fake_run(monkeypatch,tmp_path);plan['kind']=x.H4_STABILITY_KIND
+    monkeypatch.setattr(x,'_h4_stability_execution_proof',lambda:{'class':'audit','lock':'verified'})
+    sealed=pure.evidence._seal({'scope':'synthetic preserved seal'})
+    monkeypatch.setattr(x,'report',lambda *a:{'stability_report':sealed,'decode_counts':dict(x.H4_STABILITY_DECODE)})
+    assert x.run(Path(binding['path']),binding['sha256'])['status']=='COMPLETE'
+    result=json.loads((Path(plan['output_root'])/'RESULT.json').read_text())
+    assert result['stability_report']==sealed and 'contract_sha256' not in result
+    assert result['execution']=={'class':'audit','lock':'verified'}
+
+
+def test_h4_stability_adapter_counts_and_sealed_report(monkeypatch,tmp_path):
+    from gx1.audit import native_m5_price_path_readout_v1 as pure
+    plan,docs,_=stability_fixture(monkeypatch,tmp_path)
+    packets={k:{field:object() for field in (x.H4_STABILITY_TARGET_KEYS if k.endswith('_labels') else x.H4_STABILITY_PRED_KEYS)}
+        for k in plan['payloads']}
+    sealed=pure.evidence._seal({'method_protocol':pure.h4_stability_method_protocol(),'scope':'synthetic adapter'})
+    def score(**kwargs):
+        assert kwargs['targets_by_population']['FIT'] is packets['fit_labels']
+        assert kwargs['predictions_by_model_population']['native']['CONTROL'] is packets['native_control']
+        assert kwargs['fit_class_prior'] is docs['fit_class_prior']
+        return sealed
+    monkeypatch.setattr(pure,'h4_saved_stability_evidence',score)
+    output=x.report(plan,docs,packets)
+    assert output['stability_report'] is sealed and output['decode_counts']==x.H4_STABILITY_DECODE
+    assert all(type(v)is int and v==0 for v in output['zero_work'].values())
+    packets['fit_labels'].pop('preference_class')
+    with pytest.raises(ValueError,match='ACTUAL_DECODE_COUNTS'):x.report(plan,docs,packets)
+
+
+def test_h4_stability_bridge_preserves_all_legacy_bytes():
+    bridge=x.h4_stability_source_bridge()
+    assert bridge['legacy_bytes_identical'] is True and bridge['exact_opt_in_callsites']==4
+    source=(x.base.REPO/x.SELF_PATH).read_text()
+    for broken in (source.replace("'MODEL_RESULTS'","'MODIFIED_RESULTS'",1),
+        source.replace('execution = _h4_stability_execution_proof() if header.get', 'execution = _h4_stability_execution_proof() if header.pop',1),
+        source.replace('\n# END GX1 H4 SAVED STABILITY READOUT 20261205','\ndef unexpected_owner(): pass\n# END GX1 H4 SAVED STABILITY READOUT 20261205',1)):
+        with pytest.raises(ValueError,match='H4_STABILITY_BRIDGE_'):x.h4_stability_source_bridge(broken)

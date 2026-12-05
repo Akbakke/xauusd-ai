@@ -279,3 +279,172 @@ def test_F4_probe_uses_only_caller_loaded_model_and_explicit_genuine_B96(monkeyp
     manifest['normalization']['sha256'] = 'b' * 64
     args['max_batch_rows'] = 95
     with pytest.raises(ValueError, match='EXPLICIT_NATIVE_B96'): r.probe_loaded_native_F4(**args)
+
+
+def h4_stability_fixture():
+    targets={};predictions={model:{}for model in ('linear','native')}
+    for population,start in [('FIT','2021-01-04'),('CONTROL','2021-07-05')]:
+        anchor=int(np.datetime64(start,'ns').astype(np.int64))
+        issue=np.r_[anchor+np.arange(12,dtype=np.int64)*r.TICK_NS,
+            anchor+7*24*60*60_000_000_000+np.arange(12,dtype=np.int64)*r.TICK_NS]
+        n=len(issue);known=np.ones(n,bool);known[[2,4]]=False
+        labels=np.resize(np.array([0,1,2],np.int64),n);labels[~known]=-1
+        target={'issue_ns':issue,'source_rows':np.arange(100,100+n,dtype=np.int64),
+            'preference_class':labels,'preference_mask':known,
+            'preference_available_ns':np.where(known,issue+240*60_000_000_000,-1)}
+        targets[population]=target
+        for model,scale in [('linear',10.),('native',.25)]:
+            event=np.where(labels<2,scale,-scale);side=np.where(labels==0,scale,-scale)
+            if population=='CONTROL'and model=='linear':side=-side
+            predictions[model][population]={'issue_ns':issue.copy(),'source_rows':target['source_rows'].copy(),
+                'h4_preference_component_logits':np.column_stack((event,side)).astype(np.float32),
+                'h4_preference_prediction_valid':np.ones((n,1),bool)}
+    fit=targets['FIT'];counts=np.bincount(fit['preference_class'][fit['preference_mask']],minlength=3).tolist()
+    prior=r.evidence._seal({'schema_version':'gx1_H4_conservative_bound_preference_v1_FIT_class_prior',
+        'class_order':['UP','DOWN','UNRESOLVED'],'class_counts':counts,
+        'probabilities':(np.asarray(counts,np.float64)/sum(counts)).tolist(),
+        'rows':len(fit['issue_ns']),'known_rows':sum(counts),'unknown_rows':int((~fit['preference_mask']).sum())})
+    return {'predictions_by_model_population':predictions,'targets_by_population':targets,
+        'fit_class_prior':prior,'provenance':{'synthetic_only':True}}
+
+
+def test_h4_stability_method_is_fixed_native_clocks_bins_and_all_phases():
+    protocol=r.h4_stability_method_protocol()
+    assert protocol['lag_minutes']==[5,15,60,240,1440]and protocol['phase_count']==48
+    assert protocol['fixed_probability_edges']==[i/10 for i in range(11)]
+    assert protocol['quantiles']==[0.,.5,.9,.95,.99,1.]
+    assert len(protocol['UTC_months']['FIT'])==len(protocol['UTC_months']['CONTROL'])==6
+    assert not protocol['calibration_fit']and not protocol['threshold_or_model_selection']
+    protocol['lag_minutes'][0]=999
+    assert r.h4_stability_method_protocol()['lag_minutes'][0]==5
+
+
+def test_h4_stability_exact_Brier_moments_include_control_class_shift():
+    p=np.array([.05,.3,.8,.95]);y=np.array([1.,1.,1.,0.]);q=.25
+    m=r._h4_stability_moments(p,y,q)
+    assert m['actual_positive_fraction']==.75 and m['frozen_prior_class_shift_squared']==.25
+    assert m['direct_Brier']==pytest.approx(np.mean((p-y)**2))
+    assert m['moment_Brier']==pytest.approx(m['direct_Brier'])
+    assert m['moment_delta_Brier']==pytest.approx(m['direct_Brier']-np.mean((q-y)**2))
+    assert abs(m['identity_residual'])<1e-15 and abs(m['delta_identity_residual'])<1e-15
+    empty=r._h4_stability_moments(np.empty(0),np.empty(0),q)
+    assert empty['known_count']==0 and empty['direct_Brier']is None
+
+
+def test_h4_stability_binary_uses_raw_rank_stable_extreme_losses_and_fixed_bins():
+    z=np.array([1000.,900.,0.,-1000.],np.float32);y=np.array([True,False,True,False])
+    report=r._h4_stability_binary(z,y,.5);score=report['proper_and_fixed10_reliability']
+    assert score['AUC']==pytest.approx(3/4)
+    assert np.isfinite(score['log_loss_sum'])and score['log_loss_sum']>900.
+    assert score['calibration_bins'][-1]['count']==2
+    groups=report['confidence_by_correctness']
+    assert groups['incorrect']['count']==1 and groups['incorrect']['NLL_sum']>=900.
+    assert groups['zero_logit_tie']['count']==1
+    assert groups['correct']['NLL_sum']+groups['incorrect']['NLL_sum']==pytest.approx(score['log_loss_sum'])
+    assert r.metrics.exact_auc(z[:2],y[:2])==1.
+    rounded=np.exp(-np.logaddexp(0.,-z[:2].astype(np.float64)))
+    assert r.metrics.exact_auc(rounded,y[:2])==.5
+
+
+def test_h4_stability_full_supplied_replay_no_io_fits_or_input_mutation(monkeypatch):
+    import builtins
+    args=h4_stability_fixture();before=copy.deepcopy(args);r.h4_stability_method_protocol()
+    monkeypatch.setattr(builtins,'open',lambda *a,**k:pytest.fail('pure readout opened a file'))
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('pure readout decoded a payload'))
+    result=r.h4_saved_stability_evidence(**args)
+    assert result['schema_version']=='gx1_H4_saved_stability_evidence_v1'
+    assert result['fits']==result['NN_forwards']==result['model_constructions']==0
+    assert not result['model_or_threshold_selected']and not result['economic_edge_proven']
+    for population,months in r._H4_STABILITY_MONTHS.items():
+        for model in ('linear','native'):
+            panel=result['populations'][population][model]
+            assert tuple(panel['per_UTC_month'])==months
+            assert set(panel['phase_sensitivity']['all_phases'])=={str(k)for k in range(48)}
+            check=panel['pooled']['conditional_Brier_definition_check']
+            assert check['twice_one_squared_error']==pytest.approx(check['H4_two_class_Brier'])
+            assert panel['pooled']['joint_Brier_moments']['identity_residual']==pytest.approx(0.,abs=1e-15)
+            recon=panel['phase_sensitivity']['reconstruction']
+            assert recon['known_valid_rows']==panel['pooled']['known_valid_rows']==22
+            assert recon['NLL_sum']==pytest.approx(recon['pooled_NLL_sum'])
+            assert any(v['proper']is None for v in panel['phase_sensitivity']['all_phases'].values())
+            target=args['targets_by_population'][population];phase=(target['issue_ns']//r.TICK_NS)%48
+            for k in range(48):
+                selected=target['issue_ns'][phase==k]
+                assert np.all(np.diff(selected)>=240*60_000_000_000)
+            for k,v in args['predictions_by_model_population'][model][population].items():
+                np.testing.assert_array_equal(v,before['predictions_by_model_population'][model][population][k])
+        for k,v in args['targets_by_population'][population].items():np.testing.assert_array_equal(v,before['targets_by_population'][population][k])
+    assert result['target_support']['FIT']['UNKNOWN_rows']==2
+    assert result['populations']['CONTROL']['linear']['pooled']['binary_components']['conditional_UP_DOWN']['confidence_by_correctness']['incorrect']['count']>0
+
+
+def test_h4_stability_runs_break_unknown_clock_gaps_and_class_changes():
+    issue=int(np.datetime64('2021-01-04','ns').astype(np.int64))+np.array([0,1,2,3,5,6,7],np.int64)*r.TICK_NS
+    labels=np.array([0,0,-1,0,0,1,1],np.int64);known=labels>=0
+    result=r._h4_stability_runs(issue,labels,known)
+    assert result['known_rows']==6 and result['UNKNOWN_rows']==1 and result['run_fragments']==4
+    assert result['clock_gap_count']==1
+    assert result['by_class']['UP']['run_fragments']==3 and result['by_class']['UP']['observed_rows']==4
+    assert result['by_class']['DOWN']['run_fragments']==1 and result['by_class']['DOWN']['length_rows']['max']==2
+    assert result['by_class']['UP']['observed_span_minutes']['min']==0.
+    assert result['by_class']['UP']['observed_span_minutes']['max']==5.
+    assert result['by_class']['DOWN']['observed_span_minutes']['min']==5.
+
+
+def test_h4_stability_lags_use_exact_timestamp_support_not_row_offsets_or_label_codes():
+    issue=int(np.datetime64('2021-01-04','ns').astype(np.int64))+np.array([0,1,2,3,5,6,7],np.int64)*r.TICK_NS
+    labels=np.array([0,0,-1,0,0,1,1],np.int64);known=labels>=0
+    target={'issue_ns':issue,'preference_class':labels,'preference_mask':known}
+    packet={'h4_preference_component_logits':np.zeros((len(issue),2),np.float32),'h4_preference_prediction_valid':np.ones((len(issue),1),bool)}
+    result=r._h4_stability_lags(packet,target,r.h4_stability_method_protocol())
+    five=result['M5'];assert five['exact_endpoint_pairs']==5 and five['known_endpoint_pairs']==3
+    assert five['UNKNOWN_endpoint_pairs']==2 and five['missing_internal_endpoint']==five['right_censored_endpoint']==1
+    assert np.asarray(five['known_class_transition_counts']).sum()==3
+    assert five['known_same_class_fraction']==pytest.approx(2/3)
+    assert five['components']['event']['logit_Pearson']is None and five['components']['event']['loss_Pearson']is None
+    assert result['M15']['pairs_spanning_internal_clock_gap']>0 and result['M15']['pairs_spanning_internal_UNKNOWN']>0
+    assert result['D1']['exact_endpoint_pairs']==0 and result['D1']['components']['event']['binary_label_Pearson']is None
+    assert r._h4_stability_correlation(np.array([0,1,0]),np.array([0,1,0]))==pytest.approx(1.)
+
+
+def test_h4_stability_week_deletion_uses_remaining_row_sums_and_preserves_all_weeks():
+    args=h4_stability_fixture();target=args['targets_by_population']['CONTROL'];packet=args['predictions_by_model_population']['linear']['CONTROL']
+    days=target['issue_ns'].astype('datetime64[ns]').astype('datetime64[D]').astype(np.int64);weeks=(days+3)//7
+    report=r._h4_stability_week_deletion(packet,target,args['fit_class_prior'],weeks)
+    known=target['preference_mask'];labels=target['preference_class'];q=np.asarray(args['fit_class_prior']['probabilities'])
+    lp=r.evidence.h4_factored_preference_log_probabilities(packet['h4_preference_component_logits'][known])
+    delta=-lp[np.arange(int(known.sum())),labels[known]]+np.log(q[labels[known]])
+    assert report['joint']['pooled_model_minus_prior_NLL']==pytest.approx(delta.mean())
+    for week in np.unique(weeks):
+        key=str(np.datetime64(int(week*7-3),'D'));cell=report['joint']['delete_one_UTC_week'][key];keep=weeks[known]!=week
+        assert cell['remaining_count']==int(keep.sum())
+        assert cell['model_minus_prior_NLL']==pytest.approx(delta[keep].sum()/keep.sum())
+    one=r._h4_stability_week_deletion(packet,target,args['fit_class_prior'],np.zeros(len(weeks),np.int64))
+    assert one['joint']['min']is None and next(iter(one['joint']['delete_one_UTC_week'].values()))['model_minus_prior_NLL']is None
+
+
+@pytest.mark.parametrize('fault',['models','axis','source_rows','dtype','nonfinite_valid','unknown_class','unknown_availability','prior','calendar'])
+def test_h4_stability_invalid_supplied_identity_or_masks_reject(fault):
+    args=h4_stability_fixture();target=args['targets_by_population']['FIT'];packet=args['predictions_by_model_population']['linear']['FIT']
+    if fault=='models':del args['predictions_by_model_population']['native']
+    if fault=='axis':packet['issue_ns'][0]+=r.TICK_NS
+    if fault=='source_rows':packet['source_rows'][0]+=1
+    if fault=='dtype':packet['h4_preference_component_logits']=packet['h4_preference_component_logits'].astype(np.float64)
+    if fault=='nonfinite_valid':packet['h4_preference_component_logits'][0,0]=np.nan
+    if fault=='unknown_class':target['preference_class'][2]=2
+    if fault=='unknown_availability':target['preference_available_ns'][2]=0
+    if fault=='prior':args['fit_class_prior']['known_rows']+=1
+    if fault=='calendar':target['issue_ns']+=int(np.timedelta64(6,'h').astype('timedelta64[ns]').astype(np.int64))+365*24*60*60_000_000_000
+    with pytest.raises(ValueError,match='H4_STABILITY_'):r.h4_saved_stability_evidence(**args)
+
+
+@pytest.mark.parametrize('kind',['different_values','different_true_bytes'])
+def test_h4_stability_requires_identical_model_valid_mask_bytes(kind):
+    args=h4_stability_fixture()
+    valid=args['predictions_by_model_population']['native']['FIT']['h4_preference_prediction_valid']
+    if kind=='different_values':valid[0,0]=False
+    else:
+        valid.view(np.uint8)[0,0]=2
+        assert valid[0,0] and valid.dtype==np.bool_
+    with pytest.raises(ValueError,match='H4_STABILITY_MATCHED_VALID_MASK'):
+        r.h4_saved_stability_evidence(**args)
