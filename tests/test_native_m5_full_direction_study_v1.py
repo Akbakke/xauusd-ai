@@ -4658,3 +4658,222 @@ def test_h4_budget002_source_bridge_preserves_execute_data_scoring_bytes():
         node=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef)and n.name=='_h4_linear_execute')
         return ast.get_source_segment(source,node)
     assert function(current)==function(old)
+
+
+# BEGIN GX1 FROZEN H4 CONTRIBUTION WORKER TESTS 20261205
+
+def _contribution_gate_fixture(monkeypatch, admitted):
+    plan, binding, policy = gate(monkeypatch, admitted)
+    q = x.base.read(policy['probe']['source_qualification'])
+    q['source_owner_scopes'][x.H4_CONTRIBUTION_KIND] = plan['source_owners']
+    return plan, binding, policy
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_h4_contribution_gate_requires_exact_closed_one_use_scope(monkeypatch, admitted):
+    plan, binding, policy = _contribution_gate_fixture(monkeypatch, admitted)
+    x._h4_contribution_gate(policy, plan, binding, admitted)
+    for key in x.base.CLOSED_FLAGS:
+        wrong = copy.deepcopy(policy); wrong[key] = True
+        with pytest.raises(ValueError, match='H4_CONTRIBUTION_GLOBAL_FLAGS'):
+            x._h4_contribution_gate(wrong, plan, binding, admitted)
+
+
+@pytest.mark.parametrize('fault', ['consumed', 'claimed', 'bool_counter', 'training', 'TEST', 'plan',
+    'qualification', 'active_owner', 'backup', 'physical_sync', 'member_count', 'source_member'])
+def test_h4_contribution_gate_rejects_consumption_authority_or_backup_drift(monkeypatch, fault):
+    plan, binding, policy = _contribution_gate_fixture(monkeypatch, True); g = policy['probe']
+    if fault == 'consumed': g['remaining_invocations'] = 0
+    elif fault == 'claimed': g['claimed_invocations'] = 1
+    elif fault == 'bool_counter': g['max_invocations'] = True
+    elif fault == 'training': g['training_authorized'] = True
+    elif fault == 'TEST': g['TEST_authorized'] = True
+    elif fault == 'plan': g['plan'] = ref('/wrong.json')
+    elif fault == 'qualification': x.base.read(g['source_qualification'])['source_owner_scopes'].pop(x.H4_CONTRIBUTION_KIND)
+    elif fault == 'active_owner': policy['current_work'][x.WORK_KEY]['active_plan'] = ref('/wrong.json')
+    elif fault == 'backup': g['SOURCE_backup_verified'] = False
+    elif fault == 'physical_sync': x.base.read(g['SOURCE_backup']['receipt'])['F_FULLFSYNC'] = False
+    elif fault == 'member_count': x.base.read(g['SOURCE_backup']['receipt'])['members_verified'] += 1
+    else: x.base.read(g['SOURCE_backup']['manifest'])['files'][-1]['sha256'] = 'f' * 64
+    with pytest.raises(ValueError, match='H4_CONTRIBUTION_'):
+        x._h4_contribution_gate(policy, plan, binding, True)
+
+
+def test_h4_contribution_source_bridge_reconstructs_retained_owner_bytes():
+    proof = x.h4_contribution_source_bridge()
+    assert proof['before_commit'] == '5b19518dc'
+    assert proof['old_numerical_and_data_functions_byteidentical']
+    assert proof['only_new_opt_in_and_exact_metadata_source_projection']
+
+
+@pytest.mark.parametrize('owner', ['worker', 'pure'])
+def test_h4_contribution_source_bridge_rejects_changed_retained_numerics(monkeypatch, owner):
+    original = Path.read_text
+    def changed(path, *args, **kwargs):
+        raw = original(path, *args, **kwargs)
+        if owner == 'worker' and path == x.base.REPO / x.SELF_PATH:
+            return raw.replace("matrix = np.empty((len(take),plan['metadata']['feature_width']),np.float64)",
+                "matrix = np.empty((len(take),plan['metadata']['feature_width']),np.float32)", 1)
+        if owner == 'pure' and path == x.base.REPO / 'gx1/contracts/entry_direction_probability_reference_v1.py':
+            return raw.replace('def predict_h4_linear_reference(', 'def changed_predict_h4_linear_reference(', 1)
+        return raw
+    monkeypatch.setattr(Path, 'read_text', changed)
+    with pytest.raises(ValueError, match='H4_LINEAR_SOURCE_CONTRIBUTION_'):
+        x.h4_contribution_source_bridge()
+
+
+def _contribution_inspect_fixture(monkeypatch, tmp_path):
+    from contextlib import nullcontext
+    monkeypatch.chdir(tmp_path); monkeypatch.setattr(x.base, 'REPO', tmp_path)
+    monkeypatch.setattr(x, 'H4_CONTRIBUTION_DESIGN', ref(tmp_path / 'DESIGN.json'))
+    name = 'H4_FROZEN_CONTRIBUTION_20261205_999'; path = tmp_path / (name + '_PLAN.json')
+    plan = {'name': name, 'kind': x.H4_CONTRIBUTION_KIND, 'profile': x.H4_CONTRIBUTION_KIND,
+        'source_commit': 'head', 'source_owners': {}, 'output_root': str(tmp_path / name),
+        'inputs': {k: ref(tmp_path / (k + '.npz')) for k in x.H4_CONTRIBUTION_PAYLOADS}}
+    binding = ref(path); pref = ref('/policy.json'); calls = []
+    monkeypatch.setattr(x.base, 'git', lambda *a: 'work/gx1-current' if a == ('branch', '--show-current') else
+        'head' if a == ('rev-parse', 'HEAD') else '')
+    monkeypatch.setattr(x.base, 'read', lambda b: plan if b == binding else {})
+    monkeypatch.setattr(x.base, 'ref', lambda _: pref)
+    monkeypatch.setattr(x, 'h4_linear_metadata_only', nullcontext)
+    monkeypatch.setattr(x, 'build_h4_contribution_plan', lambda **_: copy.deepcopy(plan))
+    monkeypatch.setattr(x, '_h4_contribution_gate', lambda p, a, b, admitted: calls.append((b, admitted)))
+    monkeypatch.setattr(x.ancestry, 'payload_guard', lambda _: {'denied_attempts': 0})
+    return path, binding, plan, calls
+
+
+def test_h4_contribution_inspect_rebuilds_canonical_metadata_without_outputs(monkeypatch, tmp_path):
+    path, binding, plan, calls = _contribution_inspect_fixture(monkeypatch, tmp_path)
+    observed = x.inspect_h4_contribution(path, binding['sha256'], admitted=False)
+    assert observed[0] is plan and calls == [(binding, False)]
+    assert not Path(plan['output_root']).exists()
+
+
+@pytest.mark.parametrize('fault', ['canonical', 'fresh_output', 'extra_payload', 'duplicate_payload'])
+def test_h4_contribution_inspect_rejects_noncanonical_or_reused_output(monkeypatch, tmp_path, fault):
+    path, binding, plan, _ = _contribution_inspect_fixture(monkeypatch, tmp_path)
+    if fault == 'canonical': monkeypatch.setattr(x, 'build_h4_contribution_plan', lambda **_: {**plan, 'altered': True})
+    elif fault == 'fresh_output': Path(plan['output_root']).mkdir()
+    elif fault == 'extra_payload': plan['inputs']['unbound'] = ref(tmp_path / 'unbound.npz')
+    else: plan['inputs']['state_fit_arrays'] = dict(plan['inputs']['feature_archive'])
+    with pytest.raises(ValueError, match='H4_CONTRIBUTION_(CANONICAL_METADATA|FRESH_SOURCE_PLAN|SEVEN_PAYLOADS)'):
+        x.inspect_h4_contribution(path, binding['sha256'], admitted=False)
+
+
+def test_h4_contribution_decode_counter_measures_repeated_physical_array_accesses(tmp_path):
+    path = tmp_path / 'features.npz'; np.savez(path, first=np.arange(3), second=np.arange(2))
+    plan = {'inputs': {'feature_archive': ref(path)}, 'physical_decode_budget': {'archive_opens': 2, 'array_decodes': 3}}
+    with x._h4_contribution_decode_counter(plan) as counts:
+        for keys in [('first', 'second'), ('first',)]:
+            with np.load(str(path), allow_pickle=False) as archive:
+                for key in keys: archive[key]
+    assert counts['archive_opens'] == 2 and counts['array_decodes'] == 3
+    assert counts['by_archive'][str(path)] == {'opens': 2, 'arrays': 3}
+
+
+@pytest.mark.parametrize('fault', ['budget', 'path', 'pickle', 'member'])
+def test_h4_contribution_decode_counter_rejects_budget_or_unbound_reads(tmp_path, fault):
+    path = tmp_path / 'features.npz'; np.savez(path, a=np.arange(3))
+    plan = {'inputs': {'feature_archive': ref(path)}, 'physical_decode_budget': {'archive_opens': 1, 'array_decodes': 2}}
+    with pytest.raises(ValueError, match='H4_CONTRIBUTION_(PHYSICAL_DECODE_BUDGET|DECODE_PATH|DECODE_MEMBER)'):
+        with x._h4_contribution_decode_counter(plan):
+            if fault == 'path': np.load(str(tmp_path / 'unbound.npz'), allow_pickle=False)
+            elif fault == 'pickle': np.load(str(path), allow_pickle=True)
+            else:
+                with np.load(str(path), allow_pickle=False) as archive: archive['absent' if fault == 'member' else 'a']
+
+
+@pytest.mark.parametrize('fault', ['issue', 'source', 'valid_dtype', 'valid_shape', 'invalid'])
+def test_h4_contribution_saved_axis_validity_failure_precedes_report(monkeypatch, tmp_path, fault):
+    from gx1.models import native_m5_price_path_research_v1 as views
+    target = {'issue_ns': np.arange(3, dtype=np.int64), 'source_rows': np.arange(3, dtype=np.int64),
+        'preference_class': np.array([0, 1, 2], np.int64), 'preference_mask': np.ones(3, bool)}
+    saved = {k: v.copy() for k, v in target.items() if k in ('issue_ns', 'source_rows')}
+    saved.update(h4_preference_prediction_valid=np.ones((3, 1), bool),
+        h4_preference_component_logits=np.zeros((3, 2), np.float32))
+    if fault == 'issue': saved['issue_ns'][1] += 1
+    elif fault == 'source': saved['source_rows'][1] += 1
+    elif fault == 'valid_dtype': saved['h4_preference_prediction_valid'] = np.ones((3, 1), np.int64)
+    elif fault == 'valid_shape': saved['h4_preference_prediction_valid'] = np.ones(3, bool)
+    else: saved['h4_preference_prediction_valid'][1] = False
+    plan = {'inputs': {k: ref('/' + k + ('.npz' if k in ('linear_state_arrays', 'linear_FIT_predictions') else '.json'))
+        for k in ('linear_state_metadata', 'linear_state_arrays', 'linear_result', 'linear_FIT_predictions')},
+        'metadata': {'linear_contract': {}}, 'limits': {'linear_state_archive_loads': 1,
+            'frozen_prediction_packet_loads': 1, 'frozen_prediction_arrays_decoded': 4}}
+    monkeypatch.setattr(x.base, 'read', lambda b: {'state_header': {}, 'array_headers': {}} if
+        b['path'] == '/linear_state_metadata.json' else {'FIT_prediction': {'array_headers': {}}})
+    monkeypatch.setattr(x, 'decode_npz', lambda b, h: {} if b['path'] == '/linear_state_arrays.npz' else saved)
+    calls = []
+    pure = SimpleNamespace(require_h4_linear_state=lambda *a, **k: None,
+        frozen_h4_linear_contribution_report=lambda *a, **k: calls.append('report'))
+    monkeypatch.setattr(x, '_h4_linear_owner', lambda: pure)
+    monkeypatch.setattr(views, 'flat_column_lineage', lambda: {})
+    monkeypatch.setattr(x, '_h4_linear_context', lambda *a, **k: ({'provider': object(), 'rows': 3}, target, None))
+    monkeypatch.setattr(x, '_h4_linear_matrix', lambda *a, **k: np.zeros((3, 2), np.float64))
+    with pytest.raises(ValueError, match='H4_CONTRIBUTION_EXACT_SAVED_AXES_VALIDITY'):
+        x._h4_contribution_execute(plan, tmp_path)
+    assert calls == [] and list(tmp_path.iterdir()) == []
+
+
+def _contribution_run_fixture(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from gx1.contracts import gx1_capped_execution_v1 as capped
+    plan = {'output_root': str(tmp_path / 'output'), 'execution': {'internal_seconds': 900},
+        'source_owners': {}, 'inputs': {k: ref('/' + k + '.npz') for k in x.H4_CONTRIBUTION_PAYLOADS},
+        'payload_stat': {k: {} for k in x.H4_CONTRIBUTION_PAYLOADS}}
+    binding = ref('/plan.json'); pref = ref('/policy.json'); calls = []
+    monkeypatch.setattr(capped, 'require_capped_cpu_research_producer_execution', lambda: {'bounded': True})
+    def inspect(path, sha, *, admitted):
+        calls.append(('inspect', admitted)); return plan, binding, pref, {'denied_attempts': 0}
+    monkeypatch.setattr(x, 'inspect_h4_contribution', inspect)
+    original_ref = x.base.ref
+    def bound_ref(path):
+        if path == x.base.POLICY:return pref
+        for value in plan['inputs'].values():
+            if value['path'] == str(path):return value
+        return original_ref(path)
+    monkeypatch.setattr(x.base, 'ref', bound_ref)
+    monkeypatch.setattr(x, 'payload_stat', lambda _: {})
+    @contextmanager
+    def counter(_): yield {'archive_opens': 0, 'array_decodes': 0}
+    monkeypatch.setattr(x, '_h4_contribution_decode_counter', counter)
+    def execute(*_): calls.append(('execute',)); return {'complete': True}
+    monkeypatch.setattr(x, '_h4_contribution_execute', execute)
+    return plan, binding, calls
+
+
+def test_h4_contribution_preflight_never_claims_or_executes(monkeypatch, tmp_path):
+    plan, binding, calls = _contribution_run_fixture(monkeypatch, tmp_path)
+    result = x.run_h4_contribution(Path(binding['path']), binding['sha256'], preflight=True)
+    assert result['status'] == 'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_STATE'
+    assert calls == [('inspect', False)] and not Path(plan['output_root']).exists()
+
+
+def test_h4_contribution_run_publishes_complete_bookended_terminal(monkeypatch, tmp_path):
+    plan, binding, calls = _contribution_run_fixture(monkeypatch, tmp_path)
+    terminal = x.run_h4_contribution(Path(binding['path']), binding['sha256'])
+    root = Path(plan['output_root']); result = x.base.read(terminal['result'])
+    assert terminal['status'] == 'COMPLETE' and terminal['exit_code'] == 0
+    assert calls == [('inspect', True), ('execute',)]
+    assert result['source_unchanged'] and result['policy_unchanged'] and result['all_input_bookends']
+    assert not result['TEST_accessed'] and set(p.name for p in root.iterdir()) == {'CLAIM.json', 'RESULT.json', 'TERMINAL.json'}
+
+
+@pytest.mark.parametrize('operation', ['fit', 'NN', 'optimizer', 'CUDA', 'checkpoint', 'error'])
+def test_h4_contribution_run_consumes_failure_and_forbids_new_learning(monkeypatch, tmp_path, operation):
+    plan, binding, _ = _contribution_run_fixture(monkeypatch, tmp_path)
+    pure = x._h4_linear_owner()
+    def execute(*_):
+        if operation == 'fit': pure.fit_h4_linear_reference(None, None, None, contract={})
+        elif operation == 'NN': torch.nn.Linear(1, 1)
+        elif operation == 'optimizer': torch.optim.Optimizer.__init__(object(), [], {})
+        elif operation == 'CUDA': torch.cuda._lazy_init()
+        elif operation == 'checkpoint': torch.load('/never-opened.pt')
+        else: raise ValueError('deliberate report failure')
+    monkeypatch.setattr(x, '_h4_contribution_execute', execute)
+    with pytest.raises((RuntimeError, ValueError), match='H4_CONTRIBUTION_FIT_NN_CUDA_CHECKPOINT_FORBIDDEN|deliberate report failure'):
+        x.run_h4_contribution(Path(binding['path']), binding['sha256'])
+    root = Path(plan['output_root']); terminal = json.loads((root / 'TERMINAL.json').read_text())
+    assert terminal['status'] == 'FAILED_CONSUMED' and terminal['exit_code'] == 1
+    assert set(p.name for p in root.iterdir()) == {'CLAIM.json', 'TERMINAL.json'}
+# END GX1 FROZEN H4 CONTRIBUTION WORKER TESTS 20261205

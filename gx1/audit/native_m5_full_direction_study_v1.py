@@ -4853,7 +4853,7 @@ def _h4_linear_warning_source_bridge():
     commit = 'b4c1f44f101522be6bfb9e19b1c439eb7211c1e9'
     old = subprocess.check_output(['git','show',commit+':'+name],cwd=base.REPO).decode()
     actual_current = (base.REPO/name).read_text()
-    current = _h4_linear_budget_pure_projection(actual_current)
+    current = _h4_linear_budget_pure_projection(_h4_contribution_pure_projection(actual_current))
     need(hashlib.sha256(current.encode()).hexdigest() == 'd3353b3440119650f78cef83518d458d8393b00d952dd08ba53beba6ecf67ba1',
          'H4_LINEAR_WARNING_PURE_EXACT_SOURCE')
     start = current.index('        if caught:\n',current.index('def fit_h4_linear_reference('))
@@ -5503,6 +5503,7 @@ def run_h4_linear(path,sha256,*,preflight=False):
 
 
 def _dispatch_h4_linear_main():
+    if _dispatch_h4_contribution_main():return
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--plan-json',type=Path,required=True);parser.add_argument('--plan-sha256',required=True)
     parser.add_argument('--preflight',action='store_true');args = parser.parse_args()
@@ -5517,7 +5518,7 @@ def h4_linear_source_bridge():
     import hashlib,subprocess
     path = base.REPO/SELF_PATH;commit = '30cc97088'
     old = subprocess.check_output(['git','show',commit+':'+SELF_PATH],cwd=base.REPO).decode()
-    current = path.read_text();restored = current
+    current = path.read_text();restored = _h4_contribution_worker_projection(current)
     budget_old = subprocess.check_output(['git','show','73e4be10b:'+SELF_PATH],cwd=base.REPO).decode()
     budget_bridge_begin = '# BEGIN GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
     budget_bridge_end = '# END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204\n'
@@ -5611,5 +5612,321 @@ def h4_linear_source_bridge():
         'budget_reference_worker_sha256':hashlib.sha256(budget_old.encode()).hexdigest(),
         'budget002_contract_metadata_only':True,'execute_data_scoring_byteidentical':True}
 # END GX1 H4 LINEAR CPU SOURCE BRIDGE 20261204
+# BEGIN GX1 FROZEN H4 CONTRIBUTION 20261205
+H4_CONTRIBUTION_KIND = 'h4_frozen_contribution'
+H4_CONTRIBUTION_DESIGN = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json',
+    'sha256': '4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c'}
+H4_CONTRIBUTION_PAYLOADS = ('feature_archive', 'state_fit_arrays', 'h4_fit_arrays', 'h4_control_arrays',
+    'linear_state_arrays', 'linear_FIT_predictions', 'linear_CONTROL_predictions')
+H4_CONTRIBUTION_EXECUTION = {**EXECUTION, 'internal_seconds': 900}
+
+
+def _h4_contribution_worker_projection(source):
+    """Reverse only this explicit metadata/dispatch extension before old bridges."""
+    import subprocess
+    old = subprocess.check_output(['git', 'show', '5b19518dc:' + SELF_PATH], cwd=base.REPO).decode()
+    begin = '# BEGIN GX1 FROZEN H4 CONTRIBUTION 20261205\n'
+    end = '# END GX1 FROZEN H4 CONTRIBUTION 20261205\n'
+    need(source.count(begin) == source.count(end) == 1, 'H4_LINEAR_SOURCE_CONTRIBUTION_BOUNDARY')
+    a = source.index(begin); b = source.index(end, a) + len(end)
+    restored = source[:a] + source[b:]
+    replacements = (
+        ('    current = path.read_text();restored = _h4_contribution_worker_projection(current)\n',
+         '    current = path.read_text();restored = current\n'),
+        ('    current = _h4_linear_budget_pure_projection(_h4_contribution_pure_projection(actual_current))\n',
+         '    current = _h4_linear_budget_pure_projection(actual_current)\n'),
+        ('def _dispatch_h4_linear_main():\n    if _dispatch_h4_contribution_main():return\n',
+         'def _dispatch_h4_linear_main():\n'))
+    for fresh, prior in replacements:
+        need(restored.count(fresh) == 1, 'H4_LINEAR_SOURCE_CONTRIBUTION_CALLSITE')
+        restored = restored.replace(fresh, prior, 1)
+    need(restored == old, 'H4_LINEAR_SOURCE_CONTRIBUTION_OLD_BYTES')
+    return restored
+
+
+def _h4_contribution_pure_projection(source):
+    import subprocess
+    name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
+    old = subprocess.check_output(['git', 'show', '5b19518dc:' + name], cwd=base.REPO).decode()
+    need(source.startswith(old), 'H4_LINEAR_SOURCE_CONTRIBUTION_PURE_PREFIX')
+    return old
+
+
+def h4_contribution_source_bridge():
+    import hashlib
+    worker = (base.REPO / SELF_PATH).read_text()
+    prior = _h4_contribution_worker_projection(worker)
+    name = 'gx1/contracts/entry_direction_probability_reference_v1.py'
+    pure = (base.REPO / name).read_text()
+    old_pure = _h4_contribution_pure_projection(pure)
+    return {'before_commit': '5b19518dc', 'old_worker_sha256': hashlib.sha256(prior.encode()).hexdigest(),
+        'old_pure_sha256': hashlib.sha256(old_pure.encode()).hexdigest(),
+        'worker_sha256': base.sha(base.REPO / SELF_PATH), 'pure_sha256': base.sha(base.REPO / name),
+        'old_numerical_and_data_functions_byteidentical': True,
+        'only_new_opt_in_and_exact_metadata_source_projection': True}
+
+
+def _h4_contribution_inputs():
+    """Authenticate retained data and frozen state through their original parents."""
+    from gx1.models import native_m5_price_path_research_v1 as views
+    spec = base.read(H4_CONTRIBUTION_DESIGN)
+    policy = json.loads(base.POLICY.read_text())
+    need(policy['current_work'][WORK_KEY]['next_H4_frozen_contribution']['design'] == H4_CONTRIBUTION_DESIGN
+         and not any(spec['authority'].values()) and spec['new_run_plan_or_claim_created'] is False,
+         'H4_CONTRIBUTION_ADOPTED_DESIGN')
+    keys = ('fold_manifest', 'normalization', 'input_binding', 'source_snapshot', 'feature_archive',
+        'state_fit_arrays', 'state_fit_certificate', 'h4_fit_arrays', 'h4_control_arrays',
+        'h4_fit_certificate', 'h4_control_certificate', 'h4_fit_class_prior', 'task_contract',
+        'linear_state_metadata', 'linear_state_arrays', 'linear_FIT_predictions', 'linear_CONTROL_predictions',
+        'parent_fold_manifest')
+    inputs = {k: spec['inputs'][k] for k in keys}
+    stability = base.read(spec['inputs']['stability_review'])
+    stability_plan = base.read(stability['plan'])
+    parents = {}
+    for role in ('linear', 'temporal_data'):
+        refs = {k: stability_plan['inputs'][v] for k, v in stability_plan['parents'][role].items()}
+        refs.update({f'SOURCE_{k}': stability_plan['inputs'][role + '_SOURCE_' + k] for k in ('receipt', 'manifest')})
+        parents[role] = {k: role + '_' + k for k in ancestry.PARENT_KEYS}
+        inputs.update({role + '_' + k: v for k, v in refs.items()})
+    documents = {k: base.read(v) for k, v in inputs.items() if Path(v['path']).suffix == '.json'}
+    parent_metadata_witness(inputs, parents, documents, policy)
+    old_plan = documents['linear_plan']; result = documents['linear_result']
+    need(inputs['linear_plan'] == spec['inputs']['linear_plan']
+         and inputs['linear_result'] == spec['inputs']['linear_result']
+         and result['complete'] is True and result['counts'] == old_plan['limits']
+         and result['state_metadata'] == inputs['linear_state_metadata']
+         and result['state']['arrays'] == inputs['linear_state_arrays'], 'H4_CONTRIBUTION_FROZEN_PARENT')
+    checked = data.metadata(inputs['fold_manifest']); manifest = checked['manifest_value']
+    state_meta = documents['linear_state_metadata']; contract = state_meta['state_header']['contract']
+    view = views.contract(); lineage = views.flat_column_lineage()
+    reconstructed = _h4_linear_owner().h4_linear_contract(feature_width=view['flat_width'],
+        view_contract_sha256=view['contract_sha256'], normalization_contract_sha256=checked['normalization']['contract_sha256'],
+        input_binding_contract_sha256=documents['input_binding']['contract_sha256'],
+        task_contract_sha256=checked['h4_task_contract']['contract_sha256'],
+        fit_prior_contract_sha256=checked['H4_fit_class_prior']['contract_sha256'], design_ref=spec['inputs']['linear_design'])
+    need(contract == reconstructed == old_plan['metadata']['linear_contract']
+         and contract['contract_sha256'] == spec['linear_contract_sha256']
+         and view['contract_sha256'] == spec['view_contract_sha256']
+         and lineage['contract_sha256'] == spec['lineage_contract_sha256']
+         and state_meta['arrays'] == inputs['linear_state_arrays'] and state_meta['state_header']['phase'] == 'FIT',
+         'H4_CONTRIBUTION_EXACT_FROZEN_FUNCTION')
+    parent_fold = documents['parent_fold_manifest']
+    need(manifest['base_fold_manifest'] == inputs['parent_fold_manifest']
+         and parent_fold['fit']['arrays'] == inputs['state_fit_arrays']
+         and documents['source_snapshot']['archive'] == inputs['feature_archive']
+         and manifest['normalization'] == inputs['normalization']
+         and manifest['input_binding_ref'] == inputs['input_binding']
+         and manifest['H4_fit_class_prior'] == inputs['h4_fit_class_prior']
+         and manifest['task_contract'] == inputs['task_contract'], 'H4_CONTRIBUTION_OWN_PREFIX_DATA')
+    for population, slot in (('FIT', 'fit'), ('CONTROL', 'score')):
+        prediction = result[population + '_prediction']; cert = documents['h4_' + ('fit' if slot == 'fit' else 'control') + '_certificate']
+        need(prediction['arrays'] == inputs['linear_' + population + '_predictions']
+             and prediction['rows'] == cert['rows'] == spec['populations'][population]['rows']
+             and manifest[slot]['arrays'] == inputs['h4_' + ('fit' if slot == 'fit' else 'control') + '_arrays']
+             and cert['known_rows'] == spec['populations'][population]['known']
+             and cert['unknown_rows'] == spec['populations'][population]['unknown']
+             and cert['class_counts'] == spec['populations'][population]['class_counts_UP_DOWN_UNRES']
+             and prediction['model_contract_sha256'] == contract['contract_sha256']
+             and prediction['task_contract'] == inputs['task_contract'] and prediction['fit_class_prior'] == inputs['h4_fit_class_prior'],
+             'H4_CONTRIBUTION_POPULATION_BINDING')
+    inputs['contribution_design'] = dict(H4_CONTRIBUTION_DESIGN)
+    metadata = {**old_plan['metadata'], 'lineage_contract_sha256': lineage['contract_sha256'],
+        'source_bridge': h4_contribution_source_bridge()}
+    return spec, inputs, parents, metadata
+
+
+def build_h4_contribution_plan(*, name, source_owners):
+    need(type(name) is str and re.fullmatch(r'H4_FROZEN_CONTRIBUTION_[0-9]{8}_(?!000)[0-9]{3}', name) is not None,
+         'H4_CONTRIBUTION_NAME')
+    required = {SELF_PATH, SELF_TEST, 'gx1/contracts/entry_direction_probability_reference_v1.py',
+        'tests/test_entry_direction_probability_reference_v1.py', 'gx1/models/native_m5_price_path_research_v1.py',
+        'gx1/audit/native_future_state_oof_prefix_data_v1.py', 'gx1/contracts/gx1_capped_execution_v1.py',
+        'gx1/contracts/native_m5_direction_io_firewall_v1.py', 'scripts/gx1_capped_run.sh'}
+    need(type(source_owners) is dict and required <= set(source_owners)
+         and all(base.sha(base.REPO / k) == v for k, v in source_owners.items()), 'H4_CONTRIBUTION_SOURCE_SCOPE')
+    with h4_linear_metadata_only():
+        spec, inputs, parents, metadata = _h4_contribution_inputs()
+    limits = {'feature_cache_payload_loads': 1, 'parent_target_archive_loads': 2, 'parent_truth_fields_decoded': 28,
+        'cached_H4_archive_loads': 2, 'cached_H4_arrays_decoded': 10, 'view_batches': 736, 'view_rows': 70579,
+        'linear_state_archive_loads': 1, 'frozen_prediction_packet_loads': 2, 'frozen_prediction_arrays_decoded': 8}
+    return {'schema_version': SCHEMA + '_plan', 'kind': H4_CONTRIBUTION_KIND, 'profile': H4_CONTRIBUTION_KIND,
+        'name': name, 'stage': name.lower(), 'source_commit': base.git('rev-parse', 'HEAD'),
+        'source_owners': source_owners, 'inputs': inputs, 'parents': parents, 'metadata': metadata,
+        'output_root': str(Path(H4_CONTRIBUTION_DESIGN['path']).parent / name),
+        'execution': dict(H4_CONTRIBUTION_EXECUTION), 'max_invocations': 1,
+        'payload_keys': list(H4_CONTRIBUTION_PAYLOADS),
+        'payload_stat': {k: payload_stat(inputs[k]) for k in H4_CONTRIBUTION_PAYLOADS},
+        'physical_decode_budget': {'archive_opens': 8, 'array_decodes': 78}, 'limits': limits,
+        'training_authorized': False, 'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False,
+        'model_or_threshold_selection_authorized': False, 'Entry_Exit_broker_orders_spending_promotion_authority': False}
+
+
+def _h4_contribution_gate(policy, plan, binding, admitted):
+    need(all(policy.get(k) is False for k in base.CLOSED_FLAGS), 'H4_CONTRIBUTION_GLOBAL_FLAGS')
+    gate = policy.get(plan['stage'], {})
+    need(gate.get('status') == ('ADMITTED_ONE_USE' if admitted else 'PREPARED_NOT_ADMITTED')
+         and gate.get('execution_authorized') is admitted and gate.get('training_authorized') is False
+         and gate.get('relaunch_authorized') is False and gate.get('TEST_authorized') is False and gate.get('plan') == binding
+         and all(type(gate.get(k)) is int and gate[k] == v for k, v in {'max_invocations': 1,
+             'claimed_invocations': 0, 'completed_invocations': 0, 'remaining_invocations': int(admitted)}.items()),
+         'H4_CONTRIBUTION_ONE_USE_GATE')
+    q = base.read(gate['source_qualification'])
+    need(q['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+         and q.get('source_owner_scopes', {}).get(H4_CONTRIBUTION_KIND) == plan['source_owners'],
+         'H4_CONTRIBUTION_QUALIFIED_SCOPE')
+    if admitted:
+        work = policy['current_work'][WORK_KEY]
+        need(work['active_stage'] == plan['stage'] and work['active_plan'] == binding, 'H4_CONTRIBUTION_ACTIVE_OWNER')
+        refs = gate.get('SOURCE_backup')
+        need(gate.get('SOURCE_backup_verified') is True and type(refs) is dict
+             and set(refs) == {'receipt', 'manifest'}, 'H4_CONTRIBUTION_SOURCE_BACKUP')
+        receipt, manifest = (base.read(refs[k]) for k in ('receipt', 'manifest'))
+        need(receipt['label'] == 'SOURCE' and receipt['plan'] == manifest['plan'] == binding
+             and receipt['manifest_sha256'] == refs['manifest']['sha256']
+             and all(receipt.get(k) is True for k in ('separate_mac_disk', 'F_FULLFSYNC', 'independent_member_readback')),
+             'H4_CONTRIBUTION_PHYSICAL_SOURCE')
+        files = {v['path']: v['sha256'] for v in manifest['files']}
+        required = [binding, gate['source_qualification']] + [v for v in plan['inputs'].values() if Path(v['path']).suffix == '.json']
+        required += [{'path': str(base.REPO / k), 'sha256': v} for k, v in plan['source_owners'].items()]
+        need(type(receipt.get('members_verified')) is int and receipt['members_verified'] == len(manifest['files'])
+             and all(files.get(v['path']) == v['sha256'] for v in required), 'H4_CONTRIBUTION_SOURCE_MEMBERS')
+
+
+def inspect_h4_contribution(path, sha256, *, admitted):
+    import torch
+    need(Path.cwd().resolve() == base.REPO and base.git('branch', '--show-current') == 'work/gx1-current', 'H4_CONTRIBUTION_CURRENT')
+    binding = {'path': str(path), 'sha256': sha256}; plan = base.read(binding)
+    need(plan.get('kind') == plan.get('profile') == H4_CONTRIBUTION_KIND
+         and plan['source_commit'] == base.git('rev-parse', 'HEAD')
+         and Path(path) == Path(H4_CONTRIBUTION_DESIGN['path']).parent / (plan['name'] + '_PLAN.json')
+         and not Path(plan['output_root']).exists(), 'H4_CONTRIBUTION_FRESH_SOURCE_PLAN')
+    dirty = set(base.git('diff', '--name-only').splitlines()) | set(base.git('diff', '--cached', '--name-only').splitlines())
+    need(dirty <= {'CURRENT_HANDOVER.md', 'NEXT_RUN_POLICY.json'}, 'H4_CONTRIBUTION_FROZEN_SOURCE')
+    with h4_linear_metadata_only():
+        rebuilt = build_h4_contribution_plan(name=plan['name'], source_owners=plan['source_owners'])
+        need(plan == rebuilt and not torch.cuda.is_initialized(), 'H4_CONTRIBUTION_CANONICAL_METADATA')
+        pref = base.ref(base.POLICY); _h4_contribution_gate(base.read(pref), plan, binding, admitted)
+    need(set(k for k, v in plan['inputs'].items() if Path(v['path']).suffix == '.npz') == set(H4_CONTRIBUTION_PAYLOADS)
+         and len({plan['inputs'][k]['path'] for k in H4_CONTRIBUTION_PAYLOADS}) == 7,
+         'H4_CONTRIBUTION_SEVEN_PAYLOADS')
+    guard = ancestry.payload_guard({'inputs': plan['inputs'], 'payloads': {k: {'input_key': k} for k in H4_CONTRIBUTION_PAYLOADS}})
+    return plan, binding, pref, guard
+
+
+@contextmanager
+def _h4_contribution_decode_counter(plan):
+    """Measure actual archive/member accesses, not inferred logical truth fields."""
+    real_load = np.load; real_getitem = np.lib.npyio.NpzFile.__getitem__
+    paths = {v['path'] for k, v in plan['inputs'].items() if k in H4_CONTRIBUTION_PAYLOADS}
+    counts = {'archive_opens': 0, 'array_decodes': 0, 'by_archive': {p: {'opens': 0, 'arrays': 0} for p in sorted(paths)}}
+    def load(path, *args, **kwargs):
+        name = os.fspath(path)
+        need(name in paths and kwargs.get('allow_pickle') is False, 'H4_CONTRIBUTION_DECODE_PATH')
+        counts['archive_opens'] += 1; counts['by_archive'][name]['opens'] += 1
+        return real_load(path, *args, **kwargs)
+    def getitem(archive, key):
+        name = archive.zip.filename
+        need(name in paths and key in archive.files, 'H4_CONTRIBUTION_DECODE_MEMBER')
+        counts['array_decodes'] += 1; counts['by_archive'][name]['arrays'] += 1
+        return real_getitem(archive, key)
+    with patch.object(np, 'load', load), patch.object(np.lib.npyio.NpzFile, '__getitem__', getitem):
+        yield counts
+    need({k: counts[k] for k in ('archive_opens', 'array_decodes')} == plan['physical_decode_budget'],
+         'H4_CONTRIBUTION_PHYSICAL_DECODE_BUDGET')
+
+
+def _h4_contribution_execute(plan, root):
+    import gc
+    from gx1.models import native_m5_price_path_research_v1 as views
+    pure = _h4_linear_owner(); counts = dict.fromkeys(plan['limits'], 0)
+    state_metadata = base.read(plan['inputs']['linear_state_metadata'])
+    state = {**state_metadata['state_header'], **decode_npz(plan['inputs']['linear_state_arrays'], state_metadata['array_headers'])}
+    pure.require_h4_linear_state(state, contract=plan['metadata']['linear_contract']); counts['linear_state_archive_loads'] += 1
+    original_result = base.read(plan['inputs']['linear_result'])
+    lineage = views.flat_column_lineage(); outputs = {}; timings = {}; provider = None
+    for population, slot in (('FIT', 'fit'), ('CONTROL', 'score')):
+        began = time.monotonic()
+        ctx, target, _ = _h4_linear_context(plan, slot, counts, shared_provider=provider)
+        provider = ctx['provider']; hydrated = time.monotonic()
+        matrix = _h4_linear_matrix(plan, ctx, np.arange(ctx['rows'], dtype=np.int64), counts)
+        matrix_ready = time.monotonic()
+        descriptor = original_result[population + '_prediction']
+        saved = decode_npz(plan['inputs']['linear_' + population + '_predictions'], descriptor['array_headers'])
+        counts['frozen_prediction_packet_loads'] += 1; counts['frozen_prediction_arrays_decoded'] += len(saved)
+        need(np.array_equal(saved['issue_ns'], target['issue_ns']) and np.array_equal(saved['source_rows'], target['source_rows'])
+             and saved['h4_preference_prediction_valid'].dtype == np.bool_
+             and saved['h4_preference_prediction_valid'].shape == (ctx['rows'], 1)
+             and saved['h4_preference_prediction_valid'].all(), 'H4_CONTRIBUTION_EXACT_SAVED_AXES_VALIDITY')
+        report = pure.frozen_h4_linear_contribution_report(matrix, state, contract=plan['metadata']['linear_contract'],
+            lineage=lineage, lineage_contract_sha256=plan['metadata']['lineage_contract_sha256'],
+            preference_class_i64=target['preference_class'], preference_mask_bool=target['preference_mask'],
+            issue_ns_i64=target['issue_ns'], saved_component_logits_f32=saved['h4_preference_component_logits'])
+        outputs[population] = base.publish_json(root, population + '_CONTRIBUTIONS.json', report)
+        timings[population] = {'context_seconds': hydrated - began, 'matrix_seconds': matrix_ready - hydrated,
+            'report_and_publication_seconds': time.monotonic() - matrix_ready}
+        del matrix, ctx, target, saved, report
+        gc.collect()
+    need(counts == plan['limits'], 'H4_CONTRIBUTION_LOGICAL_COUNTS')
+    return {'reports': outputs, 'counts': counts, 'timings': timings,
+        'lineage_contract_sha256': lineage['contract_sha256'], 'frozen_prediction_calls': 2,
+        'internal_additional_F64_component_decision_replays': 4,
+        'zero_work': {k: 0 for k in ('classifier_fits', 'optimizer_updates', 'NN_forwards', 'normalization_fits',
+            'target_statistics_fits', 'feature_builds', 'state_writes', 'checkpoint_loads', 'TEST_rows')},
+        'maximum_RSS_KiB': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        'complete': True, 'CUDA_initialized': False, 'economic_edge_proven': False}
+
+
+def run_h4_contribution(path, sha256, *, preflight=False):
+    from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_producer_execution
+    execution = require_capped_cpu_research_producer_execution()
+    plan, binding, pref, guard = inspect_h4_contribution(path, sha256, admitted=not preflight)
+    if preflight:
+        return {'status': 'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_STATE', 'plan': binding, 'execution': execution}
+    root = Path(plan['output_root']); root.mkdir()
+    claim = base.publish_json(root, 'CLAIM.json', {'plan': binding, 'policy': pref, 'pid': os.getpid(),
+        'observed_utc': datetime.now(timezone.utc).isoformat(), 'execution': execution})
+    def timeout(_signum, _frame):raise TimeoutError('H4_CONTRIBUTION_CPU_DEADLINE')
+    previous = signal.signal(signal.SIGALRM, timeout); signal.alarm(plan['execution']['internal_seconds']); began = time.monotonic()
+    try:
+        import torch
+        import sklearn.linear_model
+        def forbidden(*args, **kwargs):raise RuntimeError('H4_CONTRIBUTION_FIT_NN_CUDA_CHECKPOINT_FORBIDDEN')
+        for key in H4_CONTRIBUTION_PAYLOADS:
+            need(base.ref(plan['inputs'][key]['path']) == plan['inputs'][key], 'H4_CONTRIBUTION_INPUT_SHA')
+        with patch.object(torch.cuda, '_lazy_init', forbidden), patch.object(torch.nn.Module, '__init__', forbidden), \
+             patch.object(torch.optim.Optimizer, '__init__', forbidden), patch.object(torch, 'load', forbidden), \
+             patch.object(sklearn.linear_model.LogisticRegression, 'fit', forbidden), \
+             patch.object(pure := _h4_linear_owner(), 'fit_h4_linear_reference', forbidden), \
+             _h4_contribution_decode_counter(plan) as decoded:
+            report = _h4_contribution_execute(plan, root)
+        need(base.ref(base.POLICY) == pref and all(base.sha(base.REPO / k) == v for k, v in plan['source_owners'].items()),
+             'H4_CONTRIBUTION_SOURCE_POLICY_BOOKENDS')
+        need(all(payload_stat(plan['inputs'][k]) == v and base.ref(plan['inputs'][k]['path']) == plan['inputs'][k]
+                 for k, v in plan['payload_stat'].items()) and guard['denied_attempts'] == 0, 'H4_CONTRIBUTION_PAYLOAD_BOOKENDS')
+        need(all(base.ref(v['path']) == v for v in plan['inputs'].values() if Path(v['path']).suffix == '.json'),
+             'H4_CONTRIBUTION_JSON_BOOKENDS')
+        result = base.publish_json(root, 'RESULT.json', {**report, 'plan': binding, 'claim': claim,
+            'elapsed_seconds': time.monotonic() - began, 'execution': execution, 'physical_decodes': decoded,
+            'payload_guard': guard, 'source_unchanged': True, 'policy_unchanged': True, 'all_input_bookends': True,
+            'TEST_accessed': False, 'M1_used': False, 'Entry_authority': False})
+        terminal = {'status': 'COMPLETE', 'exit_code': 0, 'plan': binding, 'claim': claim, 'result': result, 'test_data_used': False}
+        base.publish_json(root, 'TERMINAL.json', terminal); return terminal
+    except BaseException as exc:
+        base.publish_json(root, 'TERMINAL.json', {'status': 'FAILED_CONSUMED', 'exit_code': 1, 'plan': binding, 'claim': claim,
+            'error_type': type(exc).__name__, 'error': str(exc), 'test_data_used': False}); raise
+    finally:
+        signal.alarm(0); signal.signal(signal.SIGALRM, previous)
+
+
+def _dispatch_h4_contribution_main():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument('--plan-json', type=Path, required=True); parser.add_argument('--plan-sha256', required=True)
+    parser.add_argument('--preflight', action='store_true'); args = parser.parse_args()
+    value = base.read({'path': str(args.plan_json), 'sha256': args.plan_sha256})
+    if value.get('kind') != H4_CONTRIBUTION_KIND and value.get('profile') != H4_CONTRIBUTION_KIND:return False
+    print(json.dumps(run_h4_contribution(args.plan_json, args.plan_sha256, preflight=args.preflight), allow_nan=False))
+    return True
+# END GX1 FROZEN H4 CONTRIBUTION 20261205
 if __name__ == '__main__':
     _dispatch_h4_linear_main()

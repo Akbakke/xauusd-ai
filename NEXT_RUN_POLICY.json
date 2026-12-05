@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_STABILITY_DIAGNOSIS_COMPLETE",
+  "status": "H4_CONTRIBUTION_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted.",
+  "next_action": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Frozen H4 canonical column lineage and bounded contribution design prepared; saved-output diagnosis preserved. No active/prepared run plan or job; all six global flags false.",
+    "current_activity": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33959,7 +33959,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_STABILITY_DIAGNOSIS_COMPLETE",
+      "status": "H4_CONTRIBUTION_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-04T21:34:37.933984+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33972,7 +33972,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted.",
+      "next_action": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42543,7 +42543,7 @@
         }
       },
       "ready_for_next_agent": {
-        "status": "READY_FOR_BOUNDED_CONTRIBUTION_WORKER_QUALIFICATION",
+        "status": "SOURCE_QUALIFIED_AWAITING_ONE_USE_PLAN",
         "prepared_utc": "2026-12-05T09:01:58.411912+00:00",
         "last_completed_status": "H4_STABILITY_DIAGNOSIS_COMPLETE",
         "proposed_question": "Which fixed canonical input contributions account for persistent/extreme linear H4 logits and lost target association from earlier2021 FIT to later2021 CONTROL?",
@@ -42634,7 +42634,7 @@
         "scope_boundary": "Current saved-stability plan is consumed and allows only6smallNPZ. It does not authorize opening state/featurecache. A new exact source/payload/resource design and qualification are required;4Gaudit must not be assumed sufficient for featureprovider loading.",
         "execution_authorized": false,
         "training_authorized": false,
-        "new_goal_or_plan_created": false,
+        "new_goal_or_plan_created": true,
         "payloads_opened_during_handoff": 0,
         "TEST_authorized": false,
         "pre_handoff_verified_head": "b9cdd05ab2ae5250c3c701661a53be35dbd31e66",
@@ -42645,10 +42645,11 @@
         "contribution_design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json",
           "sha256": "4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c"
-        }
+        },
+        "goal_scope": "Bounded frozen H4 contribution diagnosis, no training or TEST"
       },
       "next_H4_frozen_contribution": {
-        "status": "SOURCE_PREPARATION_COMPLETE_EXECUTION_NOT_QUALIFIED",
+        "status": "SOURCE_QUALIFIED_NOT_ADMITTED",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json",
           "sha256": "4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c"
@@ -42665,13 +42666,26 @@
         "preexisting_view_definitions_byteidentical": 30,
         "JSON_anchors_verified": 12,
         "binary_payloads_opened": 0,
-        "worker_implemented": false,
+        "worker_implemented": true,
         "actual_saved_logit_parity_measured": false,
         "execution_authorized": false,
         "training_authorized": false,
         "new_run_plan_or_claim_created": false,
         "whole_project_edge_goal_complete": false,
-        "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted."
+        "next_action": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_SOURCE_QUALIFICATION_20261205_001.json",
+          "sha256": "075ecf4c9c936f430012d329587e0be1cce31e5eac52f588914cc5c0e8e9d68d"
+        },
+        "source_metadata": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_SOURCE_METADATA_20261205_001.json",
+          "sha256": "3099f2d99ce767aaf42dffe8d5e5999518c8fdf81c7146b2603f5cda7f024211"
+        },
+        "operator_authorization": "2026-12-05: implement, qualify and run frozen contribution analysis; no new training and TEST sealed",
+        "independent_source_review": {
+          "status": "PASS_NO_CONCRETE_DEFECT",
+          "scope": "Worker/pure API, savedF32parity, payload/decode budget, guards, sourceprojection and actual metadata bindings"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

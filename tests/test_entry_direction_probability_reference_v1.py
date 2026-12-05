@@ -692,3 +692,137 @@ def test_h4_linear_budget002_retains_hard_warning_failure_with_actual_details(mo
     details=json.loads(str(raised.value).split('H4_LINEAR_FIT_WARNING:',1)[1])
     assert details['component']=='event'and details['n_iter']==2000
     assert details['warnings'][0]['category']=='sklearn.exceptions.ConvergenceWarning'
+
+
+
+def _h4_frozen_contribution_case():
+    x, y, mask = _h4_case()
+    t = x[:, 0]
+    x = np.ascontiguousarray(np.column_stack((t, np.ones(len(t)), t + np.arange(len(t)) % 2,
+                                              np.ones(len(t)))), dtype=np.float64)
+    spec = _h4_contract(width=4)
+    state = {'schema_version': reference.H4_LINEAR_SCHEMA + '_state', 'contract': spec, 'phase': 'FIT',
+        'FIT_support': reference._h4_linear_support(y, mask),
+        'coef_f64': np.array([[1., .5, -.75, .25], [-2., 1., 2.5, -.5]], np.float64),
+        'intercept_f64': np.array([.125, -.25], np.float64), 'n_iter_i64': np.array([1, 1], np.int64)}
+    metadata = [('seq_x', 'M5', 'trend_ema_encoder', 0, None),
+                ('seq_x', 'M5', 'trend_ema_encoder', 1, None),
+                ('seq_h4', 'H4', 'smc_liquidity_encoder', 0, None),
+                ('ctx_cat', None, 'session_regime_encoder', 0, 0)]
+    columns = []
+    for i, (surface, tf, owner, field, category) in enumerate(metadata):
+        static = surface == 'ctx_cat'
+        columns.append({'index': i, 'surface': surface, 'timeframe': tf,
+            'landmark_position': None if static else 0, 'source_row': None if static else 3,
+            'field_name': 'session_id' if static else 'synthetic_' + str(field), 'field_index': field,
+            'encoded_name': surface + '.synthetic_' + str(field), 'category_value': category,
+            'specialist': owner, 'native_xau_d1': False, 'ctx_cont_alias_index': None})
+    lineage = {'schema_version': 'gx1_native_m5_price_path_research_v1_flat_column_lineage',
+        'view_contract_sha256': spec['view_contract_sha256'],
+        'profile_binding': {'name': 'synthetic_mechanics_only', 'contract_sha256': 'f' * 64},
+        'flat_width': 4, 'columns': columns}
+    lineage['contract_sha256'] = reference._h4_linear_sha(lineage)
+    issues = np.array(['2021-01-03', '2021-01-04', '2021-01-05', '2021-02-03',
+                       '2021-02-04', '2021-02-05', '2021-03-03', '2021-03-04'],
+                      dtype='datetime64[ns]').astype(np.int64)
+    saved = reference.predict_h4_linear_reference(x, state, contract=spec)['h4_preference_component_logits']
+    args = dict(contract=spec, lineage=lineage, lineage_contract_sha256=lineage['contract_sha256'],
+        preference_class_i64=y, preference_mask_bool=mask, issue_ns_i64=issues, saved_component_logits_f32=saved)
+    return x, state, args
+
+
+def test_h4_frozen_contribution_matches_independent_columns_groups_intercept_and_masks(monkeypatch):
+    x, state, args = _h4_frozen_contribution_case()
+    before = x.copy(), deepcopy(state), deepcopy(args)
+    monkeypatch.setattr(LogisticRegression, 'fit', lambda *a, **k: pytest.fail('frozen attribution fitted a classifier'))
+    report = reference.frozen_h4_linear_contribution_report(x, state, **args)
+    assert report['canonical_saved_F32_logits_bitexact'] and not report['fit_or_model_selection_performed']
+    assert not report['causal_feature_utility_or_economic_edge_proven']
+    assert report['all_observed_UTC_months'] == ['2021-01', '2021-02', '2021-03']
+    assert sorted(i for g in report['groups'] for i in g['column_indices']) == list(range(x.shape[1]))
+    for column in report['input_columns']:
+        i = column['index']
+        assert column['normalized_input']['count'] == len(x)
+        assert column['normalized_input']['mean'] == x[:, i].mean()
+        for k, weighted in enumerate(column['weighted_components']):
+            values = x[:, i] * state['coef_f64'][k, i]
+            np.testing.assert_allclose([weighted['mean'], weighted['population_variance'], weighted['RMS'],
+                weighted['mean_absolute'], weighted['min'], weighted['max']],
+                [values.mean(), values.var(), np.sqrt(np.mean(values ** 2)), np.mean(np.abs(values)), values.min(), values.max()])
+    for k, component in enumerate(report['components']):
+        z = x @ state['coef_f64'][k] + state['intercept_f64'][k]
+        known = args['preference_mask_bool'].copy()
+        if k: known &= args['preference_class_i64'] < 2
+        labels = (args['preference_class_i64'] < 2 if not k else args['preference_class_i64'] == 0).astype(np.float64)
+        assert component['pooled']['known_component_rows'] == int(known.sum())
+        assert component['pooled']['intercept']['moments']['population_variance'] == 0
+        assert component['pooled']['intercept']['value'] == state['intercept_f64'][k]
+        for metadata, group in zip(report['groups'], component['pooled']['groups']):
+            values = np.sum(x[:, metadata['column_indices']] * state['coef_f64'][k, metadata['column_indices']], axis=1)
+            np.testing.assert_allclose(group['moments']['mean'], values.mean())
+            np.testing.assert_allclose(group['moments']['quantiles']['values'],
+                np.quantile(values, [0, .5, .9, .95, .99, 1], method='linear'))
+            expected = np.mean((values[known] - values[known].mean()) * (labels[known] - labels[known].mean()))
+            measured = group['target_covariance']
+            assert abs(measured['value'] - expected) <= measured['roundoff_bound']
+        for identity in ('logit_target_covariance_identity', 'logit_variance_identity'):
+            result = component['pooled'][identity]
+            assert result['within_bound'] and abs(result['residual']) <= result['roundoff_bound']
+        empty_month = component['per_UTC_month']['2021-03']
+        assert empty_month['rows'] == 2 and empty_month['known_component_rows'] == 0
+        assert empty_month['logit_target_covariance_identity'] == {'count': 0, 'defined': False}
+        assert 'value' not in empty_month['groups'][0]['target_covariance']
+    assert any(g['logit_variance_contribution']['value'] < 0 for g in report['components'][0]['pooled']['groups'])
+    np.testing.assert_array_equal(x, before[0])
+    for name in reference._H4_LINEAR_ARRAYS: np.testing.assert_array_equal(state[name], before[1][name])
+    for name in ('preference_class_i64', 'preference_mask_bool', 'issue_ns_i64', 'saved_component_logits_f32'):
+        np.testing.assert_array_equal(args[name], before[2][name])
+    assert args['lineage'] == before[2]['lineage']
+
+
+def test_h4_frozen_contribution_shifted_moments_preserve_large_offset_cancellation():
+    a = np.array([1e12, 1e12 + 1, 1e12 + 2, 1e12 + 3, 1e12 + 4], np.float64)
+    moments = reference._h4_contribution_moments(a)
+    covariance = reference._h4_contribution_covariance(a, a)
+    assert moments['population_variance'] == covariance['value'] == 2.0
+    assert covariance['operations_bound'] == 6 * len(a) + 2
+    assert covariance['roundoff_bound'] > 0
+    constant = reference._h4_contribution_covariance(np.full(5, .125), a)
+    assert constant['value'] == constant['roundoff_bound'] == 0
+
+
+@pytest.mark.parametrize('fault', ['saved_logits', 'saved_dtype', 'lineage_binding', 'duplicate_column',
+    'lineage_width', 'lineage_surface', 'state_phase', 'unknown_recoded', 'axis', 'matrix_nonfinite'])
+def test_h4_frozen_contribution_rejects_drift_before_attribution(fault):
+    x, state, args = _h4_frozen_contribution_case()
+    if fault == 'saved_logits': args['saved_component_logits_f32'][0, 0] = np.nextafter(args['saved_component_logits_f32'][0, 0], np.float32(np.inf))
+    elif fault == 'saved_dtype': args['saved_component_logits_f32'] = args['saved_component_logits_f32'].astype(np.float64)
+    elif fault == 'lineage_binding': args['lineage_contract_sha256'] = '0' * 64
+    elif fault in ('duplicate_column', 'lineage_width', 'lineage_surface'):
+        if fault == 'duplicate_column': args['lineage']['columns'][1] = {**args['lineage']['columns'][0], 'index': 1}
+        elif fault == 'lineage_width': args['lineage']['flat_width'] = 3
+        else: args['lineage']['columns'][0]['timeframe'] = 'D1'
+        args['lineage']['contract_sha256'] = reference._h4_linear_sha({k:v for k,v in args['lineage'].items() if k != 'contract_sha256'})
+        args['lineage_contract_sha256'] = args['lineage']['contract_sha256']
+    elif fault == 'state_phase': state['phase'] = 'INITIAL'
+    elif fault == 'unknown_recoded': args['preference_class_i64'][-1] = 0
+    elif fault == 'axis': args['issue_ns_i64'][1] = args['issue_ns_i64'][0]
+    else: x[0, 0] = np.nan
+    with pytest.raises(RuntimeError, match='H4_|MATRIX'):
+        reference.frozen_h4_linear_contribution_report(x, state, **args)
+
+
+def test_h4_frozen_contribution_rejects_nonfinite_moment_without_clipping():
+    x, state, args = _h4_frozen_contribution_case()
+    x[:, 0] = 1e200; state['coef_f64'][:, 0] = 0
+    args['saved_component_logits_f32'] = reference.predict_h4_linear_reference(x, state,
+        contract=args['contract'])['h4_preference_component_logits']
+    with pytest.raises(RuntimeError, match='MOMENT_OVERFLOW'):
+        reference.frozen_h4_linear_contribution_report(x, state, **args)
+
+
+def test_h4_frozen_contribution_identity_rejects_exceeded_derived_bound():
+    one = {'count': 5, 'defined': True, 'value': 1., 'roundoff_bound': 0.}
+    zero = {**one, 'value': 0.}
+    with pytest.raises(RuntimeError, match='COVARIANCE_IDENTITY'):
+        reference._h4_contribution_identity(one, [zero], propagation_bound=0.)

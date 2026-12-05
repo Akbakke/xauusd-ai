@@ -448,3 +448,238 @@ def predict_h4_linear_reference(matrix_f64, state, *, contract):
     _require(np.isfinite(logits).all(), 'H4_LINEAR_F32_PRIMITIVE_NONFINITE')
     return {'h4_preference_component_logits': logits,
         'h4_preference_prediction_valid': np.ones((len(x), 1), np.bool_)}
+
+
+# Frozen H4 attribution is descriptive only; the existing predictor remains canonical.
+import math
+
+H4_CONTRIBUTION_QUANTILES = (0.0, 0.5, 0.9, 0.95, 0.99, 1.0)
+
+
+def _h4_contribution_gamma(operations):
+    """IEEE round-to-nearest gamma_k, with no data-dependent tolerance."""
+    unit = np.finfo(np.float64).eps / 2
+    _require(type(operations) is int and operations >= 0 and operations * unit < 1,
+             'H4_CONTRIBUTION_OPERATION_COUNT')
+    return float(np.nextafter(operations * unit / (1 - operations * unit), np.inf)) if operations else 0.0
+
+
+def _h4_contribution_upper(value):
+    _require(np.isfinite(value) and value >= 0, 'H4_CONTRIBUTION_FINITE_ERROR_BOUND')
+    return float(np.nextafter(value, np.inf))
+
+
+def _h4_contribution_upper_sum(values):
+    return _h4_contribution_upper(math.fsum(values))
+
+
+def _h4_contribution_moments(values, *, quantiles=False):
+    n = len(values)
+    _require(values.dtype == np.float64 and values.ndim == 1 and n > 0 and np.isfinite(values).all(),
+             'H4_CONTRIBUTION_FINITE_MOMENTS')
+    with np.errstate(over='ignore', invalid='ignore'):
+        delta = values - values[0]
+        centered = delta - np.mean(delta)
+        result = {'count': n, 'mean': float(values[0] + np.mean(delta)),
+            'population_variance': float(np.mean(centered * centered)),
+            'RMS': float(np.sqrt(np.mean(values * values))), 'mean_absolute': float(np.mean(np.abs(values))),
+            'min': float(np.min(values)), 'max': float(np.max(values))}
+    _require(all(np.isfinite(v) for v in result.values()), 'H4_CONTRIBUTION_MOMENT_OVERFLOW')
+    if quantiles:
+        q = np.quantile(values, H4_CONTRIBUTION_QUANTILES, method='linear')
+        _require(np.isfinite(q).all(), 'H4_CONTRIBUTION_QUANTILE_OVERFLOW')
+        result['quantiles'] = {'probabilities': list(H4_CONTRIBUTION_QUANTILES), 'values': q.tolist(), 'method': 'linear'}
+    return result
+
+
+def _h4_contribution_covariance(left, right):
+    """Shifted raw moments with an absolute forward bound, including cancellation.
+
+    The circuit has n+n subtractions, n products, 3(n-1) sum additions,
+    three divisions, one product and one subtraction: 6n+2 operations. The
+    absolute polynomial mass is bounded by two products of the maximum
+    shifted magnitudes. The underflow allowance uses IEEE's smallest subnormal.
+    """
+    n = len(left)
+    _require(left.dtype == right.dtype == np.float64 and left.shape == right.shape
+        and left.ndim == 1 and np.isfinite(left).all() and np.isfinite(right).all(),
+        'H4_CONTRIBUTION_COVARIANCE_INPUTS')
+    if not n:
+        return {'count': 0, 'defined': False}
+    if np.all(left == left[0]) or np.all(right == right[0]):
+        return {'count': n, 'defined': True, 'value': 0.0, 'roundoff_bound': 0.0,
+                'operations_bound': 0, 'constant_operand_identity': True}
+    operations = 6 * n + 2
+    with np.errstate(over='ignore', invalid='ignore'):
+        a, b = left - left[0], right - right[0]
+        value = float(np.sum(a * b) / n - (np.sum(a) / n) * (np.sum(b) / n))
+        maximum_a, maximum_b = float(np.max(np.abs(left))), float(np.max(np.abs(right)))
+        mass = _h4_contribution_upper(2 * _h4_contribution_upper(
+            _h4_contribution_upper(maximum_a + abs(float(left[0])))
+            * _h4_contribution_upper(maximum_b + abs(float(right[0])))))
+        bound = _h4_contribution_upper_sum([
+            _h4_contribution_upper(_h4_contribution_gamma(operations) * mass),
+            _h4_contribution_upper(operations * np.finfo(np.float64).smallest_subnormal
+                * _h4_contribution_upper_sum([1., maximum_a, maximum_b]))])
+    _require(np.isfinite(value) and np.isfinite(bound), 'H4_CONTRIBUTION_COVARIANCE_OVERFLOW')
+    return {'count': n, 'defined': True, 'value': value, 'roundoff_bound': bound,
+            'operations_bound': operations, 'constant_operand_identity': False}
+
+
+def _h4_contribution_lineage(lineage, contract, expected_sha):
+    _require(type(lineage) is dict and set(lineage) == {'schema_version', 'view_contract_sha256',
+        'profile_binding', 'flat_width', 'columns', 'contract_sha256'}
+        and type(expected_sha) is str and len(expected_sha) == 64
+        and lineage['contract_sha256'] == expected_sha == _h4_linear_sha(
+            {k: v for k, v in lineage.items() if k != 'contract_sha256'})
+        and lineage['schema_version'] == 'gx1_native_m5_price_path_research_v1_flat_column_lineage'
+        and lineage['view_contract_sha256'] == contract['view_contract_sha256']
+        and type(lineage['flat_width']) is int and lineage['flat_width'] == contract['feature_width']
+        and type(lineage['columns']) is list and len(lineage['columns']) == contract['feature_width'],
+        'H4_CONTRIBUTION_LINEAGE_BINDING')
+    keys = {'index', 'surface', 'timeframe', 'landmark_position', 'source_row', 'field_name', 'field_index',
+            'encoded_name', 'category_value', 'specialist', 'native_xau_d1', 'ctx_cont_alias_index'}
+    groups, identities = {}, set()
+    for index, column in enumerate(lineage['columns']):
+        _require(type(column) is dict and set(column) == keys and type(column['index']) is int
+            and column['index'] == index and type(column['specialist']) is str and bool(column['specialist'])
+            and type(column['surface']) is str and type(column['field_index']) is int and column['field_index'] >= 0
+            and type(column['field_name']) is str and bool(column['field_name'])
+            and type(column['encoded_name']) is str and bool(column['encoded_name'])
+            and (column['category_value'] is None or type(column['category_value']) is int)
+            and type(column['native_xau_d1']) is bool, 'H4_CONTRIBUTION_LINEAGE_COLUMN')
+        static = column['surface'] == 'ctx_cat'
+        _require((static and column['timeframe'] is column['landmark_position'] is column['source_row'] is None
+                  and column['category_value'] is not None)
+            or (not static and column['surface'] in ('seq_x', 'seq_m5', 'seq_m15', 'seq_h1', 'seq_h4', 'seq_d1')
+                and column['timeframe'] == ('M5' if column['surface'] == 'seq_x' else column['surface'][4:].upper())
+                and type(column['landmark_position']) is int and column['landmark_position'] >= 0
+                and type(column['source_row']) is int and column['source_row'] >= 0),
+            'H4_CONTRIBUTION_LINEAGE_SURFACE')
+        identity = (column['surface'], column['landmark_position'], column['field_index'], column['category_value'])
+        _require(identity not in identities, 'H4_CONTRIBUTION_LINEAGE_DUPLICATE')
+        identities.add(identity)
+        key = (column['surface'], column['timeframe'], column['specialist'])
+        groups.setdefault(key, []).append(index)
+    ordered = sorted(groups, key=lambda k: (k[0], k[1] or '', k[2]))
+    return [{'index': i, 'surface': key[0], 'timeframe': key[1], 'specialist': key[2],
+             'column_indices': groups[key]} for i, key in enumerate(ordered)]
+
+
+def _h4_contribution_identity(reference, terms, *, propagation_bound):
+    """Bound covariance arithmetic, term summation and logit reconstruction."""
+    if not reference['defined']:
+        return {'count': 0, 'defined': False}
+    values = np.asarray([v['value'] for v in terms], np.float64)
+    total = float(np.sum(values))
+    residual = float(reference['value'] - total)
+    operations = len(terms) + 1  # sum additions and final subtraction, conservatively.
+    mass = _h4_contribution_upper_sum([*np.abs(values).tolist(), abs(reference['value'])])
+    bound = _h4_contribution_upper_sum([reference['roundoff_bound'],
+        *[v['roundoff_bound'] for v in terms], propagation_bound,
+        _h4_contribution_upper(_h4_contribution_gamma(operations) * mass),
+        operations * np.finfo(np.float64).smallest_subnormal])
+    _require(np.isfinite(total) and np.isfinite(residual) and np.isfinite(bound)
+        and abs(residual) <= bound, 'H4_CONTRIBUTION_COVARIANCE_IDENTITY')
+    return {'count': reference['count'], 'defined': True, 'reference': reference,
+            'group_covariance_sum': total, 'residual': residual, 'roundoff_bound': bound,
+            'propagation_bound': float(propagation_bound), 'within_bound': True}
+
+
+def _h4_contribution_cohort(group_values, group_metadata, intercept, logits, labels, known, selected,
+                            reconstruction_bound):
+    take = np.flatnonzero(selected)
+    mask = take[known[take]]
+    z, y = logits[mask], labels[mask]
+    groups = []
+    target_terms, variance_terms = [], []
+    for group in group_metadata:
+        values = group_values[:, group['index']]
+        target = _h4_contribution_covariance(values[mask], y)
+        variance = _h4_contribution_covariance(values[mask], z)
+        groups.append({'index': group['index'], 'moments': _h4_contribution_moments(values[take], quantiles=True),
+                       'target_covariance': target, 'logit_variance_contribution': variance})
+        target_terms.append(target); variance_terms.append(variance)
+    constant = np.full(len(take), intercept, np.float64)
+    intercept_summary = {'value': float(intercept), 'moments': _h4_contribution_moments(constant, quantiles=True),
+        'target_covariance': _h4_contribution_covariance(np.full(len(mask), intercept, np.float64), y),
+        'logit_variance_contribution': _h4_contribution_covariance(np.full(len(mask), intercept, np.float64), z)}
+    target_terms.append(intercept_summary['target_covariance'])
+    variance_terms.append(intercept_summary['logit_variance_contribution'])
+    bound = float(np.max(reconstruction_bound[mask])) if len(mask) else 0.0
+    target_reference, variance_reference = _h4_contribution_covariance(z, y), _h4_contribution_covariance(z, z)
+    target_identity = _h4_contribution_identity(target_reference, target_terms,
+        propagation_bound=_h4_contribution_upper(bound * _h4_contribution_upper(float(np.ptp(y)))) if len(mask) else 0.0)
+    variance_identity = _h4_contribution_identity(variance_reference, variance_terms,
+        propagation_bound=_h4_contribution_upper(bound * _h4_contribution_upper(float(np.ptp(z)))) if len(mask) else 0.0)
+    return {'rows': len(take), 'known_component_rows': len(mask), 'unknown_component_rows': len(take) - len(mask),
+        'groups': groups, 'intercept': intercept_summary,
+        'logit_target_covariance_identity': target_identity, 'logit_variance_identity': variance_identity}
+
+
+def frozen_h4_linear_contribution_report(matrix_f64, state, *, contract, lineage, lineage_contract_sha256,
+        preference_class_i64, preference_mask_bool, issue_ns_i64, saved_component_logits_f32):
+    """Describe a frozen function on one complete population; never fit or select."""
+    spec = _require_h4_linear_contract(contract)
+    own = require_h4_linear_state(state, contract=spec)
+    _require(own['phase'] == 'FIT', 'H4_CONTRIBUTION_FROZEN_FIT_STATE')
+    x = _matrix(matrix_f64, width=spec['feature_width']); n, width = x.shape
+    support = _h4_linear_support(preference_class_i64, preference_mask_bool)
+    _require(support['full_rows'] == n and isinstance(issue_ns_i64, np.ndarray)
+        and issue_ns_i64.dtype == np.int64 and issue_ns_i64.shape == (n,)
+        and np.all(issue_ns_i64 > 0) and np.all(np.diff(issue_ns_i64) > 0), 'H4_CONTRIBUTION_POPULATION_AXIS')
+    group_metadata = _h4_contribution_lineage(lineage, spec, lineage_contract_sha256)
+    saved = saved_component_logits_f32
+    _require(isinstance(saved, np.ndarray) and saved.dtype == np.float32 and saved.shape == (n, 2)
+        and np.isfinite(saved).all(), 'H4_CONTRIBUTION_SAVED_LOGITS')
+    canonical = predict_h4_linear_reference(x, own, contract=spec)['h4_preference_component_logits']
+    _require(np.array_equal(canonical.view(np.uint32), np.ascontiguousarray(saved).view(np.uint32)),
+             'H4_CONTRIBUTION_SAVED_LOGIT_BITPARITY')
+    columns = [{'index': i, 'normalized_input': _h4_contribution_moments(x[:, i]),
+                'weighted_components': []} for i in range(width)]
+    column_groups = {column: g['index'] for g in group_metadata for column in g['column_indices']}
+    months = issue_ns_i64.astype('datetime64[ns]').astype('datetime64[M]')
+    month_names = np.unique(months).astype(str).tolist()
+    components = []
+    for component, name in enumerate(spec['component_order']):
+        groups = np.zeros((n, len(group_metadata)), np.float64)
+        absolute_mass = np.full(n, abs(own['intercept_f64'][component]), np.float64)
+        with np.errstate(over='ignore', invalid='ignore'):
+            for column in range(width):
+                weighted = x[:, column] * own['coef_f64'][component, column]
+                columns[column]['weighted_components'].append(_h4_contribution_moments(weighted))
+                groups[:, column_groups[column]] += weighted
+                absolute_mass += np.abs(weighted)
+            logits = _h4_linear_decision(x, own['coef_f64'][component], own['intercept_f64'][component:component+1])
+            rebuilt = np.sum(groups, axis=1) + own['intercept_f64'][component]
+            residual = logits - rebuilt
+            canonical_operations, grouped_operations = 2 * width + 1, 2 * width + len(group_metadata) + 1
+            mass_operations = width + 1
+            factor = _h4_contribution_upper_sum([_h4_contribution_gamma(canonical_operations),
+                                                 _h4_contribution_gamma(grouped_operations)])
+            denominator = np.nextafter(1 - _h4_contribution_gamma(mass_operations), -np.inf)
+            bound = np.nextafter(np.nextafter(factor * absolute_mass, np.inf) / denominator, np.inf)
+            underflow = (canonical_operations + grouped_operations + mass_operations) * np.finfo(np.float64).smallest_subnormal
+            bound = np.nextafter(bound + underflow, np.inf)
+        _require(np.isfinite(groups).all() and np.isfinite(residual).all() and np.isfinite(bound).all()
+            and np.all(np.abs(residual) <= bound), 'H4_CONTRIBUTION_LOGIT_RECONSTRUCTION')
+        known = preference_mask_bool if component == 0 else preference_mask_bool & (preference_class_i64 < 2)
+        labels = (preference_class_i64 < 2 if component == 0 else preference_class_i64 == 0).astype(np.float64)
+        common = (groups, group_metadata, own['intercept_f64'][component], logits, labels, known)
+        largest = int(np.argmax(np.abs(residual)))
+        components.append({'name': name, 'canonical_logit_moments': _h4_contribution_moments(logits, quantiles=True),
+            'reconstruction': {'maximum_absolute_residual': float(np.abs(residual[largest])),
+                'maximum_residual_row_index': largest, 'bound_at_maximum_residual': float(bound[largest]),
+                'maximum_roundoff_bound': float(np.max(bound)), 'canonical_operations_bound': canonical_operations,
+                'grouped_operations_bound': grouped_operations, 'mass_operations_bound': mass_operations,
+                'within_bound': True, 'canonical_logits_replaced': False},
+            'pooled': _h4_contribution_cohort(*common, np.ones(n, np.bool_), bound),
+            'per_UTC_month': {month: _h4_contribution_cohort(*common, months == np.datetime64(month, 'M'), bound)
+                              for month in month_names}})
+    return {'schema_version': H4_LINEAR_SCHEMA + '_frozen_contribution_report',
+        'linear_contract_sha256': spec['contract_sha256'], 'lineage_contract_sha256': lineage_contract_sha256,
+        'view_contract_sha256': spec['view_contract_sha256'], 'rows': n, 'support': support,
+        'canonical_saved_F32_logits_bitexact': True, 'primitive_logits_dtype': 'float32',
+        'contribution_dtype': 'float64', 'input_columns': columns, 'groups': group_metadata,
+        'components': components, 'all_observed_UTC_months': month_names,
+        'fit_or_model_selection_performed': False, 'causal_feature_utility_or_economic_edge_proven': False}
