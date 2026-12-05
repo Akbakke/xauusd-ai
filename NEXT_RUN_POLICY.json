@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "H4_CONTRIBUTION_SOURCE_QUALIFIED",
+  "status": "H4_FROZEN_CONTRIBUTION_DIAGNOSIS_COMPLETE",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
+  "next_action": "Frozen H4 contribution diagnosis complete. No new run or training admitted. Next metadata-only question: which fixed group/TF pair dependencies account for changed cross-contribution covariance? Any further payload work requires a separate exact qualified null-fit plan; TEST remains sealed.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
+    "current_activity": "Bounded frozen H4 contribution diagnosis complete and independently checked. No active job or plan, no training or TEST.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,11 +7407,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "H4_STABILITY",
+    "latest_terminal_role": "H4_CONTRIBUTION",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_STABILITY_20261205_001/TERMINAL.json",
-      "sha256": "6e2d20fb23872b3c538d134279e76f51d48200689d66e262b433f6b1472602eb"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/TERMINAL.json",
+      "sha256": "f3b7d2a28fc453ea62f879ca399dcdf6b92b7d17713947dba312d73fcd54d62d"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": null,
@@ -33959,7 +33959,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "H4_CONTRIBUTION_SOURCE_QUALIFIED",
+      "status": "H4_FROZEN_CONTRIBUTION_DIAGNOSIS_COMPLETE",
       "observed_utc": "2026-12-04T21:34:37.933984+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33972,14 +33972,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
+      "next_action": "Frozen H4 contribution diagnosis complete. No new run or training admitted. Next metadata-only question: which fixed group/TF pair dependencies account for changed cross-contribution covariance? Any further payload work requires a separate exact qualified null-fit plan; TEST remains sealed.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "H4_STABILITY_COMPLETE",
+      "current_stage": "H4_CONTRIBUTION_COMPLETE",
       "known_limits": [
         "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
         "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
@@ -42473,7 +42473,7 @@
         "execution_authorized": false,
         "training_authorized": false,
         "goal_complete": true,
-        "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted.",
+        "next_action": "Frozen H4 contribution diagnosis complete. No new run or training admitted. Next metadata-only question: which fixed group/TF pair dependencies account for changed cross-contribution covariance? Any further payload work requires a separate exact qualified null-fit plan; TEST remains sealed.",
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_SOURCE_QUALIFICATION_001.json",
           "sha256": "788322dd276d34a9ab44e079d01884562eb5b934b02f03f3007bdbb6252e9be4"
@@ -42543,7 +42543,7 @@
         }
       },
       "ready_for_next_agent": {
-        "status": "SOURCE_QUALIFIED_AWAITING_ONE_USE_PLAN",
+        "status": "FROZEN_CONTRIBUTION_COMPLETE_NO_FURTHER_RUN_ADMITTED",
         "prepared_utc": "2026-12-05T09:01:58.411912+00:00",
         "last_completed_status": "H4_STABILITY_DIAGNOSIS_COMPLETE",
         "proposed_question": "Which fixed canonical input contributions account for persistent/extreme linear H4 logits and lost target association from earlier2021 FIT to later2021 CONTROL?",
@@ -42646,10 +42646,19 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json",
           "sha256": "4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c"
         },
-        "goal_scope": "Bounded frozen H4 contribution diagnosis, no training or TEST"
+        "goal_scope": "Bounded frozen H4 contribution diagnosis, no training or TEST",
+        "contribution_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_SCIENTIFIC_REVIEW_20261205_001.json",
+          "sha256": "e7d6d77d059bf436eb61e19c279dfe320995c6e5fb18ba18f8db08c224cf8dfb"
+        },
+        "contribution_independent_check": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_INDEPENDENT_CHECK_20261205_001.json",
+          "sha256": "3754292b7af09e493c652f6f5721d70fbe50c092874665bad55b9ded050a028a"
+        },
+        "source_run_commit": "d2c072cd7599148f0e55c7851f4cf16874c30513"
       },
       "next_H4_frozen_contribution": {
-        "status": "SOURCE_QUALIFIED_NOT_ADMITTED",
+        "status": "FROZEN_CONTRIBUTION_DIAGNOSIS_COMPLETE",
         "design": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json",
           "sha256": "4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c"
@@ -42667,12 +42676,12 @@
         "JSON_anchors_verified": 12,
         "binary_payloads_opened": 0,
         "worker_implemented": true,
-        "actual_saved_logit_parity_measured": false,
+        "actual_saved_logit_parity_measured": true,
         "execution_authorized": false,
         "training_authorized": false,
-        "new_run_plan_or_claim_created": false,
+        "new_run_plan_or_claim_created": true,
         "whole_project_edge_goal_complete": false,
-        "next_action": "Prepare one exact frozen-contribution plan, capped real CLI preflight and physical SOURCE before admission.",
+        "next_action": "Frozen H4 contribution diagnosis complete. No new run or training admitted. Next metadata-only question: which fixed group/TF pair dependencies account for changed cross-contribution covariance? Any further payload work requires a separate exact qualified null-fit plan; TEST remains sealed.",
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_SOURCE_QUALIFICATION_20261205_001.json",
           "sha256": "075ecf4c9c936f430012d329587e0be1cce31e5eac52f588914cc5c0e8e9d68d"
@@ -42685,7 +42694,37 @@
         "independent_source_review": {
           "status": "PASS_NO_CONCRETE_DEFECT",
           "scope": "Worker/pure API, savedF32parity, payload/decode budget, guards, sourceprojection and actual metadata bindings"
-        }
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_PLAN.json",
+          "sha256": "77a687bdd9cfc4f33b834fb03b064cd3e514b8c4be6fcf3f77448259ec1c410b"
+        },
+        "stage": "h4_frozen_contribution_20261205_001",
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/CLAIM.json",
+          "sha256": "7cf4d26a0a9066adcffb4f8c05401d4904a04143ba646e24bb45d19001b8557c"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/TERMINAL.json",
+          "sha256": "f3b7d2a28fc453ea62f879ca399dcdf6b92b7d17713947dba312d73fcd54d62d"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/RESULT.json",
+          "sha256": "743361fea67b6d8f55dbc0deaa85a683a1535118a9084ef421abd538b765d759"
+        },
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_SCIENTIFIC_REVIEW_20261205_001.json",
+          "sha256": "e7d6d77d059bf436eb61e19c279dfe320995c6e5fb18ba18f8db08c224cf8dfb"
+        },
+        "independent_check": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_INDEPENDENT_CHECK_20261205_001.json",
+          "sha256": "3754292b7af09e493c652f6f5721d70fbe50c092874665bad55b9ded050a028a"
+        },
+        "goal_complete": true,
+        "elapsed_seconds": 686.2640776580083,
+        "maximum_RSS_KiB": 3828112,
+        "physical_SOURCE_verified": true,
+        "physical_FINAL_verified": true
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -138550,6 +138589,61 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_STABILITY_20261205_001_FINAL_MANIFEST.json",
         "sha256": "60e4228134942a13d8462bd9f57a7604b164e2338cd6a0684a87d203f4a9eda9"
+      }
+    },
+    "FINAL_backup_verified": true
+  },
+  "h4_frozen_contribution_20261205_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_PLAN.json",
+      "sha256": "77a687bdd9cfc4f33b834fb03b064cd3e514b8c4be6fcf3f77448259ec1c410b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_CONTRIBUTION_SOURCE_QUALIFICATION_20261205_001.json",
+      "sha256": "075ecf4c9c936f430012d329587e0be1cce31e5eac52f588914cc5c0e8e9d68d"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "max_invocations": 1,
+    "remaining_invocations": 0,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_history": [],
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_SOURCE_RECEIPT.json",
+        "sha256": "ee838eef77ac3d58a5411b387d9d953c6f733309f1624e2e7ed4cba803866db8"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_SOURCE_MANIFEST.json",
+        "sha256": "87c4b67d818a253430a1399f4abf0ef5d27269b781dc2321d2d318736200e1f8"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/CLAIM.json",
+      "sha256": "7cf4d26a0a9066adcffb4f8c05401d4904a04143ba646e24bb45d19001b8557c"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/TERMINAL.json",
+      "sha256": "f3b7d2a28fc453ea62f879ca399dcdf6b92b7d17713947dba312d73fcd54d62d"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001/RESULT.json",
+      "sha256": "743361fea67b6d8f55dbc0deaa85a683a1535118a9084ef421abd538b765d759"
+    },
+    "FINAL_backup_history": [],
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_FINAL_RECEIPT.json",
+        "sha256": "9ab33b61466d7751963e66fdca4c959c7b85d49a53c241e7e094218e9a100eff"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_20261205_001_FINAL_MANIFEST.json",
+        "sha256": "1bdd3f301786c32423befa29520d19ef8ab86b88f7b1d7ba34619ea9c03f7d49"
       }
     },
     "FINAL_backup_verified": true
