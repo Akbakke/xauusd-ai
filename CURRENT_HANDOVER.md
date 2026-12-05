@@ -5,190 +5,152 @@
 Eneste arbeidsrepo er `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 Les GX1_RULES.md helt, branch/log og kjør `bash scripts/gx1_handover.sh --check`.
 NEXT_RUN_POLICY eier status; prosesser og faktiske kvitteringer overstyrer prosa.
-Mac og andre worktrees er lagring. Bevar33utracked `configs/research/NATIVE_TA_OOF_*`;
-disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS er ingen
-universell fit-PASS. Ingen ny tung jobb følger av denne overleveringen.
+Mac og andre worktrees er lagring. Bevar 33 untracked `configs/research/NATIVE_TA_OOF_*`.
+Disse gir forventet BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS gir
+ikke generell fit-autorisasjon. Ingen ny jobb følger av denne overleveringen.
 
-## Aktivt mål1–4: diagnose fullført, én kandidat skal kvalifiseres
+## Siste status: mål 1–4 fullført med negativ kandidat
 
-Status: H4_HORIZON_SOURCE_QUALIFIED. Brukerens mål1–4 er aktivt. Punkt1(par/
-klasse/månedsdiagnose) og2(datafeilkontroll) er fullført. Ingen målt datafeil
-ble funnet; ingen labels/normalisering/inputfelt er endret. Brukeren har
-uttrykkelig åpnet ÉN kvalifisert treningskandidat ETTER diagnosen. TEST er
-forseglet; alle seks globale porter er foreløpigfalse, ingen aktiv plan/jobb.
+Status: H4_GOAL_1_4_COMPLETE_NO_WORKING_CORRECTION. Den avgrensede oppgaven er
+fullført; fungerende rettelse og prosjektets varige edge-mål er UOPPNÅDD.
+Brukeren åpnet uttrykkelig én kvalifisert treningskandidat etter diagnosen.
+Denne er nå forbrukt og forkastet. Ingen aktiv/prepared plan eller jobb;
+alle seks globale porter er false. TEST er fortsatt forseglet.
 
-H4_FROZEN_DEPENDENCY_20261205_001 er CLOSED_CONSUMED_COMPLETE,654,444s,
-peakRSS3921784KiB,7NPZ/8åpninger/78dekodinger og70579rader/736batcher.
-Alle zero_work=0 og kilde/input/policybookends bestod. SOURCE5562031B og
-FINAL17927992B er fysiskverifisert på separatMac med F_FULLFSYNC/readback.
-63fokuserte tester bestod før denne kjøringen. Gamle48fase-/27ukeslettings-
-kontroller er gjenbrukt. Engangsport1/1/0 er lukket, ingen prosess aktiv.
+1. Frosne bidrag er undersøkt med alle 49 gruppers parvise kovarianser,
+   klassebetingede fordelinger og alle 12 UTC-måneder i FIT/CONTROL.
+2. Ingen målt feil i label-, klokke-, modnings-, join- eller normaliseringskjeden
+   ble funnet. Ingen data-/labelrettelse er gjennomført uten påvist feil.
+3. Én forhåndsdefinert kandidat med C=1/48 er kildekvalifisert og kjørt etter
+   fersk INITIAL/WARM/COLD. Samme lineære modell, data, fasit, prior og features.
+4. Kandidaten består tekniske kontroller, men feiler de forhåndsbestemte
+   kravene til senere rangering og tap mot frossen prior. Ingen ny kandidat.
 
-Ny diagnose:97,87% av tapet i side-logit/fasit-kovarians og98,40% av eventtapet
-skjer innenUTC-måneder, ikke via blanding av måneder. Sideklassers gjennomsnittlige
-logitseparasjon17,2654→−0,57088; klasseandelleddet bidrar bare+0,002918 til
-samlet kovariansendring−4,452448. Den senere sidevariansen er i hovedsak innen
-klassene497,2894 og nesten ingen mellomklasseseparasjon0,08146. Dette lokaliserer
-sviktende betinget relasjon; det beviser ikke memorering/regimeskifte eller at
-regularisering vil fikse det. Alle49grupper/1176unikepar perkomponent/maske og
-alle12måneder er rapportert. Ingen featurekassering følger.
+Originalreferanse `15153fcbe2f7b66b5fec406f19955a83cd188cc1` ble identifisert.
+Arbeidet bygger videre på 5b19518dc/d2c072cd7/4a299d952. Nye kildecommits er
+`36f7a949854d7fe7ad3f5ff988e11a721e4da2b5` (frossen avhengighetsdiagnose) og
+`c64883e3f7fa2abbc050015f146787441ea89ed5` (én fast L2-kandidat).
+Denne sluttintegrasjonen endrer kun policy og overlevering.
 
-Bevis i WSL-evidensroten nedenfor:
-- H4_DEPENDENCY_SCIENTIFIC_DIAGNOSIS_20261205_001.json,
-  SHAcdfac052571107ce179b2db2fff8c15ca04d41ba0f36a9b128d8ceb72bae40aa.
-- H4_DEPENDENCY_INDEPENDENT_CHECK_20261205_001.json,
-  SHAf397fd26449136c522a6c159c866d116b5b55bf381ddddcedee57fccfad96a24.
-Uavhengig47JSON-/234kildekontroll og klasse-/måneds-/paridentiteter bestod;
-sourceSHA ble verifisert FØR den nye kandidatens metadataendringer.
+## Hva bidragssvikten forteller
 
-Punkt3–4: samme lineære modell/6264features/targets/ownprefix/prior/rader;
-kun C endres fra1 til1/48. Forholdet kommer fra kanonisk H4horizon/M5tick,
-ikke en gjettet effektiv utvalgsstørrelse. IngenC-søk, nykalibrator, klassevekt,
-CONTROL-utvalg, annen kandidat,2022utvidelse eller automatisk refit tillates.
-Bare canonical metadatafactory/validator er utvidet; fit/predict/state/context/
-matrix/execute-kropper er byteidentiske. Eksakt reversering bevarer gamle
-sourcebridges. Alle vakter og max_iter2000/toleranse/solver er uendret.
+Dette er den frosne LINEÆRE H4-referansen, ikke årsaksdiagnose av native Transformer.
+Tidlig 2021 FIT / senere 2021 CONTROL har 34926/35653 issues, 29774/30418 kjente
+og 15186/15943 kjente UP/DOWN. UNKNOWN 5152/5235 beholdes. Alle 6264 kolonner,
+åtte familier/fem TF, begge M5-historier og genuine kontekstfelt er beholdt.
+H4-fasit er rullerende 240 minutters konservativ MFE/pre-MAE-preferanse, ikke
+bare fortegnet til fremtidig sluttkurs. H4 er beregningshorisont, ingen handelsregel.
 
-Eier: current_work.direction_low_adverse_work.next_H4_horizon_regularization.
-Design H4_LINEAR_HORIZON_REGULARIZATION_DESIGN_20261205_001.json,
-SHAfb137eb831e08d9967e466549bb3433ca50f19f73e152da6dc797e2c5cba8347.
-Kvalifikasjon H4_HORIZON_SOURCE_QUALIFICATION_20261205_001.json,
-SHA76ca847a37b9fd2d27bc1260ec0c13afee2b0cff6edecd621f99313abb2995ce.
-79fokuserte tilfeller bestod(30pure/49worker), reeltmetadataløp med allepayloads
-sperret, syntaks/stalepath/diffcheck og234kildefiler er bundet. Ingen fit har
-vært utført i denne kildekvalifikasjonen. Originale testlogger/bevis er bevart.
+Frosne bidrag utligner hverandre mindre eller forsterker hverandre i senere data.
+All-issue sidevarians: sum gruppevarianser 369,31547→351,40886; netto kryssledd
+−261,65129→149,01207; samlet logitvarians 107,66418→500,42093. Marginal
+forsterkning er dermed ikke forklaringen. H4-SMC × M15-SMC er største enkelte
+sideparskift: kovarians −11,083618→2,654584. Alle 1176 unike par per komponent
+og maske er rapportert; ingen familie/TF er valgt bort.
 
-Neste: frisk INITIAL(0fits/full34926FIT), WARM(2smågenuine komponentfits/110rader),
-COLD(0fits/ferskprosess og bitparitet). Hver rolle trenger egeneksakt plan,
-CLI-preflight, fysiskSOURCE/FINAL ogengangsport. Dette er nødvendig mekanikk
-for én kandidat; kvalifiseringsvekter brukes IKKE i hovedfit. Deretter én
-separatinnrømmet SCIENTIFIC(2friske hovedkomponentfits), alle6senere2021CONTROL-
-måneder ogsammefrosneprior. Totalt budsjett2kvalifikasjonsfits+2hovedfits,
-ingenandreC-verdier eller søk. CPUproducer12G/512M, kvalifikasjon900s og
-hovedramme4479s gjenbrukes uendret fra tidligerekvalifisert rute. NyC har ingen
-hastighetsgaranti. Stopp ved warnings/paritet/kontrakt/ressursfeil; ingenautomatiskretry.
+Side-logit/UP-kovarians 4,309748→−0,142700. 97,87 % av tapet skjer innen måneder;
+event tilsvarende 98,40 %. Gjennomsnittlig side-logitforskjell UP minus DOWN
+17,265408→−0,570877. Klasseandelsleddet bidrar bare +0,002918 mot den samlede
+kovariansendringen −4,452448. Senere sidevarians innen klasser er 497,289434;
+mellomklasseseparasjon bare 0,081464. Månedssammensetning og klassepriorer
+forklarer altså lite av kollapsen i denne faste projeksjonens betingede relasjon.
 
-Vurder rangering(AUC motC1 og0,5), sideNLL/Brier motprior ogC1 samtjoint/event-
-tap. Laverekonfidens alene er utilstrekkelig. UtviklingsCONTROL er eksponert;
-ingenhandel/økonomi/edge bekreftes av et positivt utviklingstall.
+Det er ikke bevist om dette skyldes periodetilpasning, markedsendring,
+representasjon eller effekter av overlappende utfall i læringen. Memorering,
+regimeskifte, kausal featureverdi og full rotårsak er fortsatt uisolert.
+Ingen konklusjon om fravær av markedssignal eller hele prosjektets potensial.
 
-Den tidligere frosne bidragsdiagnosen nedenfor er bevart. Varigedge-mål er
-UOPPNÅDD. Ingen brukt plan relanseres eller globale porter åpnes uteneksaktadmisjon.
+## Kandidaten og forhåndsbestemt vurdering
 
-## Målt mekanisme og årsaksgrense
+Kun C ble endret fra 1 til 1/48, bestemt før kjøring av kanonisk H4-horisont/M5-tick.
+Forholdet 48 er geometrisk overlapp, ikke målt effektiv utvalgsstørrelse eller
+optimal C. Samme to logistiske komponenter, 6264 features, masker, tidsrekkefølge,
+egen FIT-prefix-normalisering og frossen prior. Ingen C-søk, kalibrator,
+featurekassering, klassevekt, ny månedssortering eller utvidet dataperiode.
 
-Diagnosen gjelder den frosne LINEÆRE H4-referansen, ikke attribusjon av den native
-Transformer. Samme tidlig2021 FIT / senere2021 CONTROL,34926/35653issues,
-29774/30418kjente og15186/15943kjenteUP/DOWN. UNKNOWN5152/5235beholdes.
-Egen kausal FIT-prefix-normalisering, prior, masker, alle6264kolonner,
-49kanoniske familie/overflategrupper, alleåttefamilier/femTF, to ulikeM5historier,
-75kontekstaliaser, kategorier/static ogfireegneXAU-D1felt er beholdt.
-
-Frosne bidrag som utlignet hverandre påFIT gir mindre utligning eller forsterkning
-påCONTROL. Dette forklarer aritmetisk mer ekstreme logits; det beviser ikke
-hvorfor bidragenes felles fordeling endret seg. Alle issues brukes i tabellen:
-
-| All-issue variansledd | Event FIT | Event CONTROL | Side FIT | Side CONTROL |
-|---|---:|---:|---:|---:|
-| Sum av49gruppevarianser |108,51249|106,32901|369,31547|351,40886|
-| Netto2×sum krysskovarians |−103,46652|−65,07777|−261,65129|149,01207|
-| Samlet logitvarians |5,04597|41,25124|107,66418|500,42093|
-| Sum individuelle vektede kolonnevarianser |163,99524|158,75399|296,88971|288,20228|
-
-Identitet: Var(z)=sumVar(g)+2sumCov(g_i,g_j), interceptvar=0. Netto kryssleddet er
-AVLEDET fra samlede/gruppemomenter; full parvis kovariansmatrise er ikke lagret.
-Samlet marginal varians synker på både kolonne- og gruppenivå. Det er dermed
-ikke dokumentert en generell marginal forsterkning av inputvarians. Logits var
-allerede store påFIT: sideRMS10,377→22,391; eventRMS2,268→6,592. Intercept er
-uendret og lite: event0,080517/side0,046939.
-
-Samtidig forsvinner koblingen til fasit. Dette er F64-LOGIT mot binær fasit,
-IKKE tidligere sannsynlighetskovarians/Brier-ledd, og bruker egne kjente masker:
-
-| Kobling | FIT | CONTROL | Kjent n FIT/CONTROL |
+| Senere CONTROL, samme 15943 UP/DOWN | C=1 | Kandidat C=1/48 | Frossen FIT-prior |
 |---|---:|---:|---:|
-| Event-logit/utfall-kovarians |0,480897|−0,017916|29774/30418|
-| Side-logit/UP-kovarians |4,309748|−0,142700|15186/15943|
+| Side AUC, høyere bedre |0,486125|0,483151|0,500000|
+| Side NLL, lavere bedre |9,260804|2,609045|0,693464|
+| Side Brier, sum over to klasser |1,006893|0,920526|0,500316|
+| Joint NLL, 30418 kjente |7,531641|2,510000|1,055845|
+| Joint Brier, sum over tre klasser |1,176299|0,980128|0,636569|
 
-SMC/liquidity har størst netto tap i summerte sidebidrags fasitkobling:
-1,594848→−0,155922. Eksempler: H4-SMC0,526808→−0,040040,
-D1-SMC0,384648→−0,048083 ogH1-SMC0,354530→−0,013923. Ingen familie er valgt
-bort eller erklært unyttig. Alle grupper/familier/overflater og alle12UTC-måneder
-står i rapportene. Gruppert RMS/absoluttbidrag er ikke additive andeler;
-variansallokeringer kan være negative.
+Kandidatens FIT-side-AUC er 0,994467 mot gammel 1,000000. Lavere senere tap mot
+C=1 gjenoppretter ikke retningen. Alle seks senere måneder taper mot egen
+frossen prior på side- og joint-tap; event-NLL er også dårligere. Event-Brier
+står ikke i de lagrede JSON-ene og rapporteres ikke. Ny C fikk ingen fase-/uke-
+lesing etter at nødvendige pooled/månedskrav feilet. Gamle C=1-resultater fra
+48 fase-/27 ukeslettingskontroller er kun gjenbrukt i C=1-diagnosen, ikke overført.
+Utviklings-CONTROL er eksponert; dette er ingen uavhengig TEST eller handelsøkonomi.
 
-Dette lokaliserer tapt temporal stabilitet i den frosne lineære funksjonen.
-Memorering, regimeskifte, feil regularisering, featurefeil og kausal featureutility
-er fortsatt ubevist. OverlappendeH4utfall og gjenbrukt2021CONTROL er avhengig
-utvikling, ikke uavhengigTEST, ekte hendelser/ledetid eller handelsøkonomi.
-NativeTransformer, andre horisonters årsak, stabil edge og økonomi er ikke
-undersøkt av denne attribusjonen.
+## Kvalifisering og kjøring
 
-## Gjennomføring og verifikasjon
+Frossen avhengighetsanalyse: H4_FROZEN_DEPENDENCY_20261205_001, 654,444 s,
+peakRSS 3921784 KiB, 7 NPZ / 8 åpninger / 78 dekodinger, 70579 rader / 736 batcher.
+Alle zero_work-tellere er 0. Lagrede F32-logits er bitidentiske; F64 klasse-,
+måneds- og kovariansidentiteter består opprinnelige operasjonsbaserte grenser.
+63 fokuserte kildekontroller bestod. 47 JSON-ankere og 234 kildefiler ble
+uavhengig verifisert før kandidatens metadataendring.
 
-H4_FROZEN_CONTRIBUTION_20261205_001 er CLOSED_CONSUMED_COMPLETE, exit0,
-686,264s (11min26s), peakRSS3828112KiB (ca3,65GiB). Eksisterende
-producer12G/512M/900s, CPU0–7, tråd1, pids64, prosjektlås og cgroupvakter bestod.
-Ingen runner-/vaktendring. Én delt provider og én fullF64matrise om gangen.
-Matrixarbeid304,143sFIT/311,926sCONTROL; rapport/publisering26,133/26,568s.
-Dette er målt omfang, ingen ETA eller vedtak om svakere ressursvakter.
+Kandidat: 79 fokuserte kildekontroller bestod; reelt metadataløp med alle payloads
+sperret og eksakte historiske kildebroer bestod. Bare metadatafactory/-validator
+og planbinding er utvidet. Numeriske fit/predict/state/context/matrix/execute-
+kropper og eksisterende ressursvakter er bevart. Ingen fit i kildekvalifiseringen.
 
-Begge primitiveF32logitkolonner er bitidentiske med originale SCI002 på alle70579
-rader, med originale issue/source-akser og validmasker. Kanonisk helmatrise-F64→F32
-beholdes. Største bidragsrekonstruksjonsrest7,11e−14; operasjonstellerbaserteF64-
-grenser bestod. Grupperegnestykker erstatter aldri publiserte primitive logits.
-Faktisk sjuNPZstier, åtteåpninger,78arraydekodinger,736viewbatcher/70579rader.
-Parentens28logiske truthfelt pluss tosource_rows er30fysiske dekodinger.
-Alle ni zero_work-tellere er0: fit, optimizer, NN, normalisering, targetstatistikk,
-featurebuild, statewrite, checkpointlast ogTEST. Én frossen lineærNPZstate er lest;
-det er ikke et NN-checkpoint eller en ny fit. Kilde/input/policybookends bestod,
-payloaddenials0. Originale logger/claim/terminal/admitted-policy er bevart.
+Fire friske engangsjobber, H4_LINEAR_CONTROL_<ROLE>_20261205_001:
+- INITIAL: 321,463 s, 0 fits, full FIT-mekanikk.
+- WARM: 16,653 s, 2 små genuine komponentfits.
+- COLD: 16,174 s, 0 fits, fersk prosess og bitparitet.
+- SCIENTIFIC: 709,911 s, 2 friske hovedkomponentfits; ingen kvalifiseringsvekter.
 
-60fokuserte tilfeller bestod:15ren beregning/paritet og45worker/gate/bridge/F64-
-batchtilfeller. Tidligere14lineagetester er gjenbrukt, ikke gjentatt.
-Syntaks/stalepath/diffcheck og faktisk CLI-preflight bestod. Repoets obligatoriske
-kontraktkontroll bestod ved kildecommit `d2c072cd7`. Alle22gamle funksjoner og hele
-pure-prefikset er byteidentiske; gamle worker-/prediktor-/datafunksjoner bevares
-med eksakt kildeprojeksjon for den nye metadata-/dispatch-ruten.
+Én kandidat, totalt fire faktiske fit-kall: to nødvendige små kvalifiseringsfits
+og to hovedkomponentfits. Alle fire porter er CLOSED_CONSUMED_COMPLETE, hver
+1 claim / 1 complete / 0 remaining. Ingen relansering eller annen C tillates.
+MAIN: 70579 rader / 736 batcher, ingen normaliseringsfit, targetstatistikkfit,
+NN-forward, checkpointlast eller TEST-rad. Kilde/policy/input-bookends bestod.
+Én tung jobb om gangen gjennom capped-runner, producer12G/512M, CPU0–7/tråd1,
+pids64, prosjektlås og opprinnelige tids-/ressursvakter. Ingen warnings aksepteres.
 
-SOURCE5506745B ogFINAL7000230B er fysisk verifisert på separatMac med F_FULLFSYNC
-og uavhengig medlemsreadback. Uavhengig leser kontrollerte41JSON/SHA-bindinger,
-234kildefiler, originalparentSOURCE/FINAL, nyeSOURCE269/FINAL18medlemmer,
-38988momentdicts og56kovarians-/variansidentiteter i28kohorter. Maksimal
-uavhengig summeringsrest3,98e−13 lå innen opprinnelige grenser. Revieweren åpnet
-ikke råarkiver; fysisk arkivkontroll og faktisk prognosereplay er roots bevis.
-Porten står1claim/1complete/0remaining; prosessen er avsluttet.
+SOURCE og FINAL er fysisk verifisert på separat Mac med F_FULLFSYNC og uavhengig
+medlemsreadback for alle fire kandidatjobber og avhengighetsjobben. Uavhengig
+sluttsjekk: 74 JSON-ankere, 40 scoresegl, 2780 kontroller, alle 39 felles inputrefs
+uendret mot C=1 og 234 kildefiler kontrollert. Maksimal pooled/månedskjederest
+3,638e−12. Reviewerne leste JSON/kilde; faktisk binærreplay og arkivkontroll er
+roots originale kjørings-/backupbevis. Ingen ny råarkivlesing i sluttvurderingen.
 
-## Aktuelle bevis og neste grense
+## Gjeldende bevis og neste grense
 
-Maskinlesbar eier: `current_work.direction_low_adverse_work.next_H4_frozen_contribution`.
+Status: `current_work.direction_low_adverse_work.active_goal_1_4` og
+`next_H4_horizon_regularization`. Gamle porter og originalkvitteringer er bevart.
 WSL: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-Mac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Separat Mac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 
-- `H4_CONTRIBUTION_SCIENTIFIC_REVIEW_20261205_001.json`, SHA
-  `e7d6d77d059bf436eb61e19c279dfe320995c6e5fb18ba18f8db08c224cf8dfb`.
-- `H4_CONTRIBUTION_INDEPENDENT_CHECK_20261205_001.json`, SHA
-  `3754292b7af09e493c652f6f5721d70fbe50c092874665bad55b9ded050a028a`.
-- `H4_FROZEN_CONTRIBUTION_20261205_001/RESULT.json`, SHA
-  `743361fea67b6d8f55dbc0deaa85a683a1535118a9084ef421abd538b765d759`.
-- Samme runmappe har FIT/CONTROL_CONTRIBUTIONS.json og originale kvitteringer.
-- `H4_BIDRAGSANALYSE_20261205.png` påMac er aggregert og visuelt kontrollert.
+- H4_GOAL_1_4_FINAL_REVIEW_20261205_001.json — SHA
+  0c80ecf6e429ea00d187ca8a72b7e17fbb9fa97a99d2fc9e18a74816aba3a198.
+- H4_HORIZON_FIXED_CANDIDATE_ACCEPTANCE_20261205_001.json — SHA
+  fbe6c2011a27f70d2efe00b8dbcca3fae41cc2511739656e0f4c1170086ba9b2.
+- H4_HORIZON_INDEPENDENT_FINAL_CHECK_20261205_001.json — SHA
+  6a14054127fbe44e5b823ce25b7e3cd144a5cd320a9c98d5cd88ef6294bc6d05.
+- H4_DEPENDENCY_SCIENTIFIC_DIAGNOSIS_20261205_001.json — SHA
+  cdfac052571107ce179b2db2fff8c15ca04d41ba0f36a9b128d8ceb72bae40aa.
+- H4_DATA_TEMPORAL_SEMANTICS_AUDIT_20261205_001.json — SHA
+  5a85e3315e7e079f49adcfe925e68a17646205f8337002c7d073951f76db93a1.
 
-Rapport og uavhengig sjekk er også SHA-kontrollert på separatMac. Tidligere
-lineær-/stabilitetsresultater, originalmodeller og33konfigurasjonsfiler er bevart.
-Ikke relanser denne eller gamle SCI002-/stabilitetsplaner.
+Sluttrapport, kandidatvurdering og uavhengige kontroller er også SHA-verifisert
+på separat Mac. Brukerutgaver og visuelt kontrollert H4_MAAL_1_4_20261205.png
+ligger i chatens outputs. Alle NPZ-/modell-/originalartefakter er bevart.
 
-Neste avgrensede KUN-metadata-spørsmål: hvilke faste gruppe-/TF-par og
-avhengigheter bærer skiftet fra negativ til positiv netto samvariasjon?
-Dagens rapport identifiserer ikke bestemte par. Eventuell ny binærlesing krever
-egen eksakt null-fit-design, kilde-/payload-/ressurskvalifikasjon og engangsport.
-Ingen ny kjøring er innrømmet. Brukerens forbud mot ny trening og TEST består;
-ingen featurekassering, CONTROL-utvalg, kalibrator, nyttC eller modellvalg følger.
+Ingen ytterligere trening eller kandidat er innrømmet. Et nytt læringsforslag må
+ha konkret, falsifiserbar begrunnelse etter dette negative resultatet. Ingen valg
+av C, fortegn, terskel, kalibrator eller månedssubsett fra CONTROL. Det finnes
+ingen operativ blokkering; den vitenskapelige begrensningen er manglende fungerende
+rettelse og uisolert rotårsak. Gamle eller brukte engangsplaner må ikke relanseres.
 
-Varig M5/MTF/26månedersmål består. Ingen M1/GC/ekstern makro/Entry/Exit/broker/
-ordre/live/paper/demo/spending/promotion; H4 er beregningshorisont, ingen fast
-holdetid eller tapsgrense. TEST fra juli2026 er forseglet, juni2026 er utviklings-
-VAL. All tung jobb gjennom cappedrunner, én om gangen og fryst kilde; stabil
-kontroll15–30min, ingen minuttpolling. DATA/RUNS bare via retention-eieren;
-ingen sletting. Push tillatt for ferdig kode/docs/interne refs/aggregerte bevis,
-aldri rådata/vekter/secrets/forcepush. Git er historikkilden.
+Varig M5/MTF/26-månedersmål, åtte spesialistfamilier og niende D1/makro-kontekst
+består. Ingen M1/GC/ekstern makrobygging/Entry/Exit/broker/ordre/live/paper/demo/
+spending/promotion. Ingen fast holdetid eller tapsgrense. TEST fra juli 2026 er
+forseglet; juni 2026 er utviklings-VAL. All tung jobb gjennom eksisterende vakter
+og fryst kilde; stabil kontroll omtrent hvert 15.–30. minutt. DATA/RUNS bare via
+retention-eieren, ingen sletting. Push tillatt for ferdig kode/docs/interne refs/
+aggregerte bevis; aldri rådata, vekter, secrets eller force-push. Git er historikk.
