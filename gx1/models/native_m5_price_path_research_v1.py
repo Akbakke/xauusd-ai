@@ -20,7 +20,10 @@ from torch import nn
 from gx1.contracts import entry_model_native_input_normalization_v1 as normalization
 from gx1.contracts import market_state_tabular_lightgbm_v1 as lightgbm_owner
 from gx1.contracts.market_state_native_m5_feature_inputs_v1 import native_m5_feature_provider_contract
-from gx1.features.entry_specialist_feature_groups_v1 import compile_technical_only_entry_execution_profile
+from gx1.features.entry_specialist_feature_groups_v1 import (
+    compile_technical_only_entry_execution_profile,
+    model_native_context_specialist_routing_contract,
+)
 from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import _sequence_readout
 
 SCHEMA = "gx1_native_m5_price_path_research_v1"
@@ -127,6 +130,71 @@ def contract(profile_binding=None):
         "normalization": "existing own-prefix native surface normalization, before landmark extraction; categorical domains preserved",
         "ctx_alias_rule": "omit ctx_cont only after actual F32 bit identity against current signal aliases",
         "full_native_equal_information_claim": False, "research_only": True}
+    return {**value, "contract_sha256": _sha(value)}
+
+
+def flat_column_lineage(profile_binding=None):
+    """Describe the exact existing flat view without reading or changing inputs."""
+    c = contract(profile_binding)
+    profile = compile_technical_only_entry_execution_profile()
+    families = tuple(profile["local_specialists"])
+
+    def owners(names, routes):
+        result = {}
+        _need(set(routes) == set(families), "LINEAGE_FAMILY_PARTITION")
+        for family, indices in routes.items():
+            for index in indices:
+                _need(type(index) is int and 0 <= index < len(names) and index not in result,
+                      "LINEAGE_UNIQUE_FIELD_OWNER")
+                result[index] = family
+        _need(set(result) == set(range(len(names))), "LINEAGE_COMPLETE_FIELD_OWNERS")
+        return result
+
+    local_owners = owners(profile["physical_field_names"]["signal"],
+                          profile["local_signal_indices_by_specialist"])
+    mtf_owners = owners(profile["physical_field_names"]["mtf"],
+                        profile["mtf_indices_by_specialist"])
+    context = model_native_context_specialist_routing_contract()
+    static_routes = {family: tuple(c["ctx_cat_names"].index(name)
+        for name in context["ctx_cat_names"][family]) for family in families}
+    static_owners = owners(c["ctx_cat_names"], static_routes)
+    aliases = {signal_index: context_index for context_index, signal_index
+               in enumerate(c["ctx_cont_signal_alias_indices"])}
+    context_owners = owners(c["ctx_cont_names"], profile["ctx_cont_indices_by_specialist"])
+    _need(all(local_owners[index] == context_owners[alias] for index, alias in aliases.items()),
+          "LINEAGE_CONTEXT_ALIAS_OWNER")
+    own_d1 = set(profile["native_xau_d1_context_fields"])
+    columns = []
+    for landmark in range(c["sequence_shape"][0]):
+        for surface in c["surfaces"]:
+            local = surface["key"] == "seq_x"
+            names = surface["field_names"]
+            _need(names == list(profile["physical_field_names"]["signal" if local else "mtf"]),
+                  "LINEAGE_SURFACE_FIELDS")
+            encoded = []
+            for index, name in enumerate(names):
+                for category in surface["categorical_domains"].get(name, [None]):
+                    encoded_name = surface["key"] + "." + name + ("=" + str(category) if category is not None else "")
+                    encoded.append(encoded_name)
+                    columns.append({"index": len(columns), "surface": surface["key"],
+                        "timeframe": "M5" if local else surface["key"][4:].upper(),
+                        "landmark_position": landmark, "source_row": surface["landmark_indices"][landmark],
+                        "field_name": name, "field_index": index, "encoded_name": encoded_name,
+                        "category_value": category, "specialist": (local_owners if local else mtf_owners)[index],
+                        "native_xau_d1": local and name.removeprefix("ctx_cont.") in own_d1,
+                        "ctx_cont_alias_index": aliases.get(index) if local else None})
+            _need(encoded == surface["encoded_names"], "LINEAGE_ENCODED_ORDER")
+    for index, name in enumerate(c["ctx_cat_names"]):
+        for category in c["static_categorical_domains"][name]:
+            columns.append({"index": len(columns), "surface": "ctx_cat", "timeframe": None,
+                "landmark_position": None, "source_row": None, "field_name": name, "field_index": index,
+                "encoded_name": "ctx_cat." + name + "=" + str(category), "category_value": category,
+                "specialist": static_owners[index], "native_xau_d1": False, "ctx_cont_alias_index": None})
+    identities = [(v["surface"], v["landmark_position"], v["field_index"], v["category_value"]) for v in columns]
+    _need(len(columns) == c["flat_width"] == len(set(identities))
+          and [v["index"] for v in columns] == list(range(c["flat_width"])), "LINEAGE_EXACT_FLAT_PARTITION")
+    value = {"schema_version": SCHEMA + "_flat_column_lineage", "view_contract_sha256": c["contract_sha256"],
+        "profile_binding": c["profile_binding"], "flat_width": c["flat_width"], "columns": columns}
     return {**value, "contract_sha256": _sha(value)}
 
 

@@ -69,6 +69,91 @@ def test_four_landmarks_keep_every_surface_and_declare_history_loss():
     assert sum(len(s["field_names"]) for s in c["surfaces"]) == 261 + 5 * 256
 
 
+def test_flat_column_lineage_matches_every_actual_adapter_column():
+    c = m.contract(); p = packet()
+    # Distinguish every continuous field, surface and source row independently.
+    for surface_index, surface in enumerate(c["surfaces"]):
+        a = p[surface["key"]]
+        for j, name in enumerate(surface["field_names"]):
+            rows = np.arange(surface["window_rows"])[None, :]
+            if name in surface["categorical_domains"]:
+                domain = np.asarray(surface["categorical_domains"][name])
+                a[..., j] = domain[(rows + np.arange(len(a))[:, None]) % len(domain)]
+            else:
+                a[..., j] = (surface_index + 1) * 10000 + j * 300 + rows + np.arange(len(a))[:, None]
+    p["snap_x"] = p["seq_x"][:, -1].copy()
+    p["ctx_cont"] = p["snap_x"][:, c["ctx_cont_signal_alias_indices"]].copy()
+    actual = m.take(p)["flat_f32"]
+    lineage = m.flat_column_lineage(c["profile_binding"])
+    assert lineage["view_contract_sha256"] == c["contract_sha256"]
+    assert lineage["flat_width"] == actual.shape[1]
+    assert [v["index"] for v in lineage["columns"]] == list(range(actual.shape[1]))
+    assert lineage["contract_sha256"] == m._sha({k: v for k, v in lineage.items() if k != "contract_sha256"})
+    for column in lineage["columns"]:
+        if column["surface"] == "ctx_cat":
+            source = p["ctx_cat"][:, column["field_index"]]
+            assert column["landmark_position"] is column["source_row"] is column["timeframe"] is None
+        else:
+            source = p[column["surface"]][:, column["source_row"], column["field_index"]]
+            surface = next(s for s in c["surfaces"] if s["key"] == column["surface"])
+            assert column["source_row"] == surface["landmark_indices"][column["landmark_position"]]
+            assert column["encoded_name"] in surface["encoded_names"]
+        expected = source if column["category_value"] is None else source == column["category_value"]
+        np.testing.assert_array_equal(actual[:, column["index"]], expected.astype(np.float32))
+
+
+def test_flat_column_lineage_preserves_alias_onehot_static_and_own_D1_owners():
+    from gx1.features import entry_specialist_feature_groups_v1 as owners
+    c = m.contract(); profile = owners.compile_technical_only_entry_execution_profile()
+    columns = m.flat_column_lineage()["columns"]
+    assert {v["specialist"] for v in columns} == set(profile["local_specialists"])
+    aliases = [v for v in columns if v["ctx_cont_alias_index"] is not None]
+    assert len(aliases) == len(c["ctx_cont_names"]) * c["sequence_shape"][0]
+    for column in aliases:
+        assert column["surface"] == "seq_x"
+        name = c["ctx_cont_names"][column["ctx_cont_alias_index"]]
+        assert column["field_name"] == "ctx_cont." + name
+        assert column["specialist"] == owners.classify_entry_specialist_feature("ctx_cont." + name)
+    assert {v["surface"] for v in columns} == {s["key"] for s in c["surfaces"]} | {"ctx_cat"}
+    native_d1 = [v for v in columns if v["native_xau_d1"]]
+    assert len(native_d1) == len(profile["native_xau_d1_context_fields"]) * c["sequence_shape"][0]
+    assert {v["field_name"].removeprefix("ctx_cont.") for v in native_d1} == set(profile["native_xau_d1_context_fields"])
+    for surface in c["surfaces"]:
+        for name, domain in surface["categorical_domains"].items():
+            selected = [v for v in columns if v["surface"] == surface["key"] and v["field_name"] == name]
+            assert [v["category_value"] for v in selected] == domain * c["sequence_shape"][0]
+    static = [v for v in columns if v["surface"] == "ctx_cat"]
+    assert [v["category_value"] for v in static] == c["static_categorical_domains"]["session_id"]
+    assert {v["specialist"] for v in static} == {owners.classify_entry_specialist_feature("ctx_cat.session_id")}
+    # The sequence contract is flattened landmark first, then all surfaces.
+    expected = [(landmark, s["key"]) for landmark in range(c["sequence_shape"][0]) for s in c["surfaces"]]
+    actual = []
+    for column in columns[:-len(static)]:
+        identity = (column["landmark_position"], column["surface"])
+        if not actual or actual[-1] != identity:
+            actual.append(identity)
+    assert actual == expected
+
+
+def test_flat_column_lineage_rejects_wrong_profile():
+    binding = m.contract()["profile_binding"]
+    with pytest.raises(ValueError, match="EXACT_TECHNICAL_PROFILE"):
+        m.flat_column_lineage({**binding, "contract_sha256": "0" * 64})
+
+
+@pytest.mark.parametrize("fault", ["duplicate", "missing", "out_of_range"])
+def test_flat_column_lineage_rejects_ambiguous_or_missing_field_owner(monkeypatch, fault):
+    profile = m.compile_technical_only_entry_execution_profile()
+    routes = profile["local_signal_indices_by_specialist"]
+    first, second = tuple(routes)[:2]
+    if fault == "duplicate": routes[second] += (routes[first][0],)
+    elif fault == "missing": routes[first] = routes[first][1:]
+    else: routes[first] += (len(profile["physical_field_names"]["signal"]),)
+    monkeypatch.setattr(m, "compile_technical_only_entry_execution_profile", lambda: profile)
+    with pytest.raises(ValueError, match="LINEAGE_.*FIELD_OWNER"):
+        m.flat_column_lineage()
+
+
 def test_recipe_encoder_values_match_existing_bound_source_without_old_launch():
     root = Path(__file__).resolve().parents[1]
     binding = m.SOURCE_RECIPES["encoder"]; path = root / binding["path"]

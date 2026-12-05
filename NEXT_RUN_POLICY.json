@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Next agent: read the ready_for_next_agent metadata/source anchors, preserve the completed studies, and prepare one bounded frozen-linear contribution/input-distribution design before any newly qualified capped run. No next analysis or fit is admitted.",
+  "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Verified handoff ready; completed H4stability diagnosis retained. No active work, fit or newplan.",
+    "current_activity": "Frozen H4 canonical column lineage and bounded contribution design prepared; saved-output diagnosis preserved. No active/prepared run plan or job; all six global flags false.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33972,7 +33972,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Next agent: read the ready_for_next_agent metadata/source anchors, preserve the completed studies, and prepare one bounded frozen-linear contribution/input-distribution design before any newly qualified capped run. No next analysis or fit is admitted.",
+      "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42473,7 +42473,7 @@
         "execution_authorized": false,
         "training_authorized": false,
         "goal_complete": true,
-        "next_action": "Next agent: read the ready_for_next_agent metadata/source anchors, preserve the completed studies, and prepare one bounded frozen-linear contribution/input-distribution design before any newly qualified capped run. No next analysis or fit is admitted.",
+        "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted.",
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_STABILITY_SOURCE_QUALIFICATION_001.json",
           "sha256": "788322dd276d34a9ab44e079d01884562eb5b934b02f03f3007bdbb6252e9be4"
@@ -42543,7 +42543,7 @@
         }
       },
       "ready_for_next_agent": {
-        "status": "READY_FOR_METADATA_AND_SOURCE_PREPARATION_ONLY",
+        "status": "READY_FOR_BOUNDED_CONTRIBUTION_WORKER_QUALIFICATION",
         "prepared_utc": "2026-12-05T09:01:58.411912+00:00",
         "last_completed_status": "H4_STABILITY_DIAGNOSIS_COMPLETE",
         "proposed_question": "Which fixed canonical input contributions account for persistent/extreme linear H4 logits and lost target association from earlier2021 FIT to later2021 CONTROL?",
@@ -42617,7 +42617,8 @@
         "source_owners_to_read": {
           "gx1/models/native_m5_price_path_research_v1.py": [
             "contract",
-            "take"
+            "take",
+            "flat_column_lineage"
           ],
           "gx1/audit/native_m5_full_direction_study_v1.py": [
             "_h4_linear_context",
@@ -42636,7 +42637,41 @@
         "new_goal_or_plan_created": false,
         "payloads_opened_during_handoff": 0,
         "TEST_authorized": false,
-        "pre_handoff_verified_head": "b9cdd05ab2ae5250c3c701661a53be35dbd31e66"
+        "pre_handoff_verified_head": "b9cdd05ab2ae5250c3c701661a53be35dbd31e66",
+        "source_preparation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_SOURCE_PREPARATION_20261205_001.json",
+          "sha256": "03613594b4a233353a7ecfccbbe76f417e113c68b3ce81fa81b7544073cc385e"
+        },
+        "contribution_design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json",
+          "sha256": "4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c"
+        }
+      },
+      "next_H4_frozen_contribution": {
+        "status": "SOURCE_PREPARATION_COMPLETE_EXECUTION_NOT_QUALIFIED",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json",
+          "sha256": "4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c"
+        },
+        "source_preparation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_FROZEN_CONTRIBUTION_SOURCE_PREPARATION_20261205_001.json",
+          "sha256": "03613594b4a233353a7ecfccbbe76f417e113c68b3ce81fa81b7544073cc385e"
+        },
+        "lineage_contract_sha256": "9645d19f0a6a3a59dbe86be7bdd6ba49e7d4f61ea68409e584770305e23013c1",
+        "view_contract_sha256": "2774290cd66ae647c44cabdb8ebeb33f8824943a27bf3ba3fa38dd2241cd3e3a",
+        "source_base_commit": "15153fcbe2f7b66b5fec406f19955a83cd188cc1",
+        "focused_pytest_passed": 14,
+        "focused_pytest_command": ".venv/bin/python -m pytest -q tests/test_native_m5_price_path_research_models_v1.py -k 'flat_column_lineage or four_landmarks or adapter' --disable-warnings",
+        "preexisting_view_definitions_byteidentical": 30,
+        "JSON_anchors_verified": 12,
+        "binary_payloads_opened": 0,
+        "worker_implemented": false,
+        "actual_saved_logit_parity_measured": false,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "new_run_plan_or_claim_created": false,
+        "whole_project_edge_goal_complete": false,
+        "next_action": "Implement and qualify one bounded frozen H4 contribution worker in the existing study owner using the source-prepared design and flat_column_lineage; require exact saved-logit parity and new payload/resource/source-bound one-use admission before any data run. No fit or execution admitted."
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

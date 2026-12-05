@@ -14,41 +14,55 @@ globale porter er false; ingen aktiv eller forberedt plan eller jobb.
 Bevar 33 utracked `configs/research/NATIVE_TA_OOF_*`; disse forklarer
 BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS er forventet, ingen universell fit-PASS.
 
-## Startgrense for neste agent
+## Neste steg: kildeforberedelse er fullført, datakjøring er ikke kvalifisert
 
-Overleveringen er klargjort. Maskinlesbare ankre står i
-`current_work.direction_low_adverse_work.ready_for_next_agent`. Ingen ny analyse,
-treningsjobb, goal eller kjøreplan er opprettet av denne overleveringen.
+Referansen `15153fcbe` er verifisert som overleveringscommit i dette repoet.
+Siste målte status nedenfor er bevart; årsaken til svikten er fortsatt uisolert.
+Policyens `next_H4_frozen_contribution` eier den nye kildeforberedelsen.
 
-Neste avgrensede spørsmål: hvilke frosne lineære input-/logitbidrag forklarer
-vedvarende eller ekstreme prognoser fra FIT til CONTROL? Start slik:
+`flat_column_lineage()` i eksisterende
+`gx1/models/native_m5_price_path_research_v1.py` beskriver alle 6264 kolonner.
+Rekkefølgen avledes fra kontrakten: landmark → overflate → felt/kategori,
+deretter statiske kategorier. Alle åtte familier, fem TF, to ulike M5-historier,
+75 kontekstaliaser, onehot og fire egne XAU D1-felt har kanonisk eierskap.
+Ingen nye modellinputs eller endret prognosefunksjon er innført.
 
-1. Les de to reviewene nedenfor og deres SHA-bindinger. Gjenbruk ferdige resultater;
-   ikke relanser lineær SCI002 eller stabilitetsreplay001.
-2. Les `contract()/take()` i `gx1/models/native_m5_price_path_research_v1.py`,
-   `_h4_linear_context/_h4_linear_matrix` i `gx1/audit/native_m5_full_direction_study_v1.py`
-   og statevalidator/predictor i `gx1/contracts/entry_direction_probability_reference_v1.py`.
-3. Før attribusjon: planlegg paritet mot lagrede logits med samme frosne state,
-   genuine 6264-F32-view, F64-beregning, F32-publisering og egen prefix-normalisering.
-   Kolonnerekkefølge, familier, TF, onehot/static felt og aliaser skal avledes fra
-   faktisk kontrakteier, aldri håndskrevne flat-slices eller bare vektenes størrelse.
-4. Avgrens én null-fit-design med alle genuine familier/TF og intercept, uendrede
-   masker/prior og beskrivende input-/bidragsfordelinger. Ingen featurekassering,
-   kalibrator, modell-/terskelvalg eller nytt C på CONTROL.
+14 fokuserte syntetiske tester bestod, hvorav seks nye; faktisk `take()` og
+hver enkelt kolonne sammenlignes. Alle 30 eksisterende funksjoner/klasser i
+vieweieren er kilde-byteidentiske mot `15153fcbe`; viewkontrakten er uendret
+`2774290cd66ae647c44cabdb8ebeb33f8824943a27bf3ba3fa38dd2241cd3e3a`.
+Lineagekontrakt: `9645d19f0a6a3a59dbe86be7bdd6ba49e7d4f61ea68409e584770305e23013c1`.
+Tolv JSON-ankre er SHA-verifisert. Metadataeieren kjørte med payload-/modell-/
+optimizerlasting sperret; ingen binærpayload, provider eller ny fit er åpnet.
 
-Viktige eksisterende ankre under WSL-evidensroten:
-- `H4_STABILITY_SCIENTIFIC_REVIEW_001.json` og `H4_STABILITY_AGGREGATE_CHECK_001.json`.
-- `H4_LINEAR_SCIENTIFIC_REVIEW_002.json` og `H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002_PLAN.json`.
-- `H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002/LINEAR_STATE.json` og tilhørende NPZ;
-  bare metadata er lest nå. Fullstendige refs/SHA ligger i policyankrene.
-- `DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json`, egen normalisering
-  og inputbinding. Bruk ikke gammel hel2021-normalisering for tidligere FIT.
+WSL-evidensroten nedenfor inneholder:
+- `H4_FROZEN_CONTRIBUTION_DESIGN_20261205_001.json`, SHA
+  `4c5a933fd4afb72175b2bc52e95160d0667ad4349ebc677deb06ead28cf7258c`.
+- `H4_FROZEN_CONTRIBUTION_SOURCE_PREPARATION_20261205_001.json` med fokuserte
+  testbevis og kildehasher. Dette er IKKE kvalifikasjon av en datakjøring.
 
-Den brukte stabilitetsplanens seks-NPZ-guard åpner IKKE state eller featurecache.
-Neste datalesing krever en separat kvalifisert payload-/ressursbundet engangsplan;
-4G-audit er ikke automatisk tilstrekkelig for featureprovider. All tung jobb må gå
-via eksisterende cappedrunner/vakter. Ingen gammel tillatelse relanseres. Oppdater
-handover sammen med neste kodebølge; ingen brede historikksøk eller nye fullsuiter.
+Neste arbeid er én avgrenset null-fit-worker i eksisterende
+`gx1/audit/native_m5_full_direction_study_v1.py`. Gjenbruk `_h4_linear_context`,
+`_h4_linear_matrix`, samme frosne F64-state, egen prefix-normalisering og
+kanonisk F64-beregning → F32-publisering. Hele FIT-/CONTROL-matrisens geometri
+skal først gi bitidentiske lagrede primitive logits, akser og validmasker.
+Gruppebidrag summeres separat med kontrollert F64-avrundingsrest. Behold alle
+familier/TF/intercept, sanne masker og priorer; ingen CONTROL-basert kassering,
+kalibrator, C-/modell-/terskelvalg eller nye labels.
+
+Designet binder sju unike NPZ, åtte åpninger og 78 fysiske arraydekodinger.
+De 28 logiske parent-truth-feltene teller ikke de to ekstra `source_rows`-
+dekodingene. Featurecache har 27 felt og 1233362731 ukomprimerte arraybytes;
+hele F64-matrisen er 1750211712 FIT / 1786643136 CONTROL bytes. Designet bruker
+foreslått eksisterende producer12G/512M/900s, én delt provider og én matrise
+om gangen. Dette er ingen målt peak-RSS, ETA eller admisjon. Ikke anta at den
+brukte stabilitetsplanens audit4G/seks-NPZ-guard dekker den nye jobben.
+
+Worker, feilveier, faktisk metadata-preflight, ressurs-/payloadvakter og
+SOURCE/FINAL må kvalifiseres før en separat eksakt engangsplan innrømmes.
+Ingen plan/claim/goal er opprettet; ingen aktiv jobb, nye dataresultater eller
+reell saved-logit-paritet er målt nå. Alle seks globale porter er false og
+TEST er forseglet. Ikke relanser SCI002 eller stabilitetsreplay001.
 
 ## Målt diagnose
 
