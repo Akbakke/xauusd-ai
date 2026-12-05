@@ -9,19 +9,22 @@ Mac og andre worktrees er lagring. Bevar de 33 untracked
 `configs/research/NATIVE_TA_OOF_*`; disse gir forventet BLOCK_DIRTY_WORKTREE.
 Eldre metode-/resultathistorikk finnes i Git og åpnes bare ved konkret behov.
 
-M5-deloppgaven er fullført: én kandidat er implementert, kvalifisert og testtrent.
-Kandidaten er AVVIST av det forhåndslåste prisbanekravet. Det langsiktige
-edge-målet er fortsatt UOPPNÅDD. Ingen jobb eller plan er aktiv eller forberedt.
-Alle seks globale trenings-/launch-/VAL-porter er false; alle fem nye engangsporter
-har 1 claim / 1 complete / 0 remaining. Ingen ny kandidat eller fit er innrømmet.
-TEST er fortsatt forseglet, og ingen Entry/Exit/live/paper/broker/ordre/spending/
-promotion er autorisert.
-
-Statuseier: `current_work.direction_low_adverse_work.next_M5_primary_protocol`.
-Langsiktig eier: `current_work.direction_low_adverse_work.long_term_edge_goal`.
-Brukeren bestilte M5-retning med liten motbevegelse og M15/H1/H4/D1 som støtte;
-scope/design ble låst før nye M5-SCORE-payloads. Det gamle ufullførte appmålet
-kunne ikke erstattes med et nytt gjennom målverktøyet; M5-fasen eies av policy.
+Det aktive edge-målet videreføres nå med et nytt M5-delmål: forklar svak
+terminalretning og tapet mot alltid-SHORT, og kvalifiser én konkret løsning.
+INGEN NY TRENING. TEST forblir forseglet. Tre agenter har avgrenset lesetilgang
+til kilde/JSON; root eier policy, eventuell éngangs saved-output CPU-diagnose og
+samlet konklusjon. 44 unike avgrensede kildecases og faktisk metadata med alle payload/modellkall
+sperret bestod; 252 kildeeiere, hvorav de gamle248 er bytebevart. Ingen NPZ-/
+modelljobb er innrømmet ennå; seks globale porter false.
+Ny statuseier: current_work.direction_low_adverse_work.next_M5_direction_diagnosis.
+Låst null-fit-design: M5_DIRECTION_PRICE_PATH_DIAG_DESIGN_20261205_001.json.
+Panelene skiller T=terminal, Q=MFE-sideforskjell, A=øvre-MAE-fordel og
+S=framtidig close-midtpunkt; unequal-RMS common/contrast/cross lukker originaltapet.
+Én streng Pareto-lesning er forhåndsbundet diagnostikk, aldri valgt vinner.
+Ukjent/uløst er ikke markeds-FLAT. Ingen nye model/target/statistikkfits.
+Scope: M5_DIRECTION_PRICE_PATH_DIAG_SCOPE_20261205_001.json. Det gamle M5-forsøket
+er fullført og vitenskapelig avvist; alle fem engangsplaner er forbrukt og lukkede.
+Målet nedenfor og tidligere resultater beholdes; teknisk PASS er ikke edge.
 
 ## Implementasjon og kvalifisering
 
