@@ -3,153 +3,135 @@
 ## Start her
 
 Eneste arbeidsrepo er `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-Start med branch/log, les GX1_RULES.md helt, kjør `bash scripts/gx1_handover.sh --check`.
-Les aktuelle policyfelt. Terminalkvitteringer og prosesser overstyrer prosa;
-NEXT_RUN_POLICY eier arbeidsstatus. Mac og andre worktrees er bare lagring.
+Start med branch/log, les GX1_RULES.md helt og kjør `bash scripts/gx1_handover.sh --check`.
+Les aktuelle policyfelt. Prosesser og terminalkvitteringer overstyrer prosa;
+NEXT_RUN_POLICY eier status. Mac og andre worktrees er lagring.
 
-Status: H4_STABILITY_SOURCE_QUALIFIED. Nytt brukerautorisert null-fitmål undersøker
-tidsstabilitet/overkonfidens i lagrede H4-prognoser. Den bestilte avgrensede
-C1-lineær/native/prior-kontrollen er FULLFØRT, med negativ senere generalisering.
-Prosjektets edge-/handelsmål er fortsatt UOPPNÅDD. Alle seks globale porter er false;
-ingen aktiv/forberedt plan, ingen nyfit eller automatisk serie.33 utracked
-`configs/research/NATIVE_TA_OOF_*` beholdes; de forklarer BLOCK_DIRTY_WORKTREE.
-OPEN_QUALIFICATION_REQUIREMENTS består; teknisk PASS er ingen universell mainfit-PASS.
+Status: H4_STABILITY_DIAGNOSIS_COMPLETE. Målet om tidsstabilitet og overkonfidens
+fra lagrede H4-prognoser er FULLFØRT. Prosjektets edge-/handelsmål er UOPPNÅDD.
+Ingen nye fits, endrede prognoser, kalibratorer eller CONTROL-utvalg. Alle seks
+globale porter er false; ingen aktiv eller forberedt plan eller jobb.
+Bevar 33 utracked `configs/research/NATIVE_TA_OOF_*`; disse forklarer
+BLOCK_DIRTY_WORKTREE. OPEN_QUALIFICATION_REQUIREMENTS er forventet, ingen universell fit-PASS.
 
-## Aktuell null-fitgrense
+## Målt diagnose
 
-H4_STABILITY_DESIGN_20261205_001.json, SHA23bb553dd77ca75583f9123edb8886b9c88d6611bdc7240a90570a1145049614,
-er adoptert for kildeforberedelse. Bare6eksakte NPZ/26felt:fire lagrede prognosepakker
-(lineær/native FIT/CONTROL) ogtocachedH4fasitpakker. Ingenfeaturecache/state/vekter,
-2022SCOREepisodes ellerTEST. Alle treningsporter forblirfalse, ogsåunderreplay.
-Metodeprotokollc4c133… brukerfaste10reliabilitybins, sammepropermasker/prior, alle12
-UTCmåneder, korrekte Brier-momenter m/klasseskift, confidence/tapsfordeling,eksakte
-nativeTF-lagpar, labelruns medUNKNOWN/gap-brudd, alle48UnixUTCfaser ogukesletting.
-Dette erbeskrivende avhengighets-/kalibreringsdiagnostikk, aldri uavhengigehendelser,
-markedsledetid, CI, temperaturfit eller terskel-/modell-/CONTROL-utvalg.
-Kildekvalifikasjon001 består:19pure+156workercase og faktiskcanonicalmetadata med
-np.load/evaluator sperret.17eiere,36inputs(30JSON+6NPZ),26felt; gamleworkerbytes og
-pureprefix erbevartuendret, uavhengigkildefunnPASS. Neste: eksaktplan,
-preflight/fysiskSOURCE og én audit4G/512M/900s/tråd1 medprosjektlås. Ingenfit åpnes.
+DIRECTION_H4_STABILITY_20261205_001 er CLOSED_CONSUMED_COMPLETE, exit0, 2,001371s.
+Samlet bevis: H4_STABILITY_SCIENTIFIC_REVIEW_001.json,
+SHA f1a1524ad9acc2f0133e5877e2f1c21a0c65cd316775c1d7b64b9d2bca70f20b.
+RESULT SHA 4ecea19b87a91de30f80f9f2a2a213e977bf157daad39673de4c4fa86564043a;
+rapportsegl 01db3fd21261e37724de77476a2b87f90f3691aa215260c7b254940ad050b9bf.
 
-## Målt resultat — sterk FIT, svak overføring
+Tallene gjelder retrospektivt kjent UP/DOWN-fasit og fast binær diagnoseregel.
+De gjelder ikke forecastvalgte handler, handelstreffrate eller økonomi.
 
-H4_LINEAR_CONTROL_SCIENTIFIC_20261204_002 er CLOSED_CONSUMED_COMPLETE, exit0.
-Samlet bevis: H4_LINEAR_SCIENTIFIC_REVIEW_002.json, SHAfe9a887c9ec738311b1258eaf24993b903360915069b662f4f96c0fd3b1875e8.
-Egen tidligere normalisering/prior, C1/L2/LBFGS/tol1e-4/no weights/no warmstart.
-To ferske fits konvergerte uten warning: event1359 ogside344 iterasjoner innen2000.
-Runtime908,129065s innen forhåndslåst4479s. Først sluttFIT, deretter én sluttCONTROL;
-ingen modell-, terskel-, fortegns-, måneds- eller oppskriftsvalg på CONTROL.
-
-| Måling | Lineær FIT | Lineær CONTROL | Native CONTROL | Egen FIT-prior CONTROL |
+| Måling | Lineær FIT | Lineær CONTROL | Native FIT | Native CONTROL |
 |---|---:|---:|---:|---:|
-| Betinget UP/DOWN AUC |1,000000|0,486125|0,499744|0,500000|
-| Betinget NLL |0,021941|9,260804|0,895396|0,693464|
-| Joint NLL |0,504003|7,531641|1,161968|1,055845|
-| Joint Brier |0,322977|1,176299|0,673245|0,636569|
+| Side-AUC |1,000000|0,486125|0,859114|0,499744|
+| Riktig binær retning |99,9934%|47,9144%|77,9731%|49,7773%|
+| Gj.snittlig betinget konfidens |97,9488%|97,7151%|73,6504%|73,0219%|
+| ECE, ti faste bins |0,020446|0,498007|0,059836|0,232458|
+| Side-NLL |0,021941|9,260804|0,485585|0,895396|
+| Side-Brier, én kvadratfeil |0,002471|0,503446|0,157893|0,319375|
 
-Brier er summen av tre kvadratfeil, uten divisjon med3. Lineær conditional/joint
-NLL og Brier er verre enn både prior og native i ALLE6 CONTROL-måneder. Måneds-AUC
-for lineærside spenner0,457339–0,532669. Native FIT-AUC var0,859114, jointNLL0,931038.
-Den faste lineære modellen kan tilpasse FIT meget sterkt, men forholdet overføres
-ikke til senere2021. Dette er målt generaliseringssvikt, ingen isolert årsaksforklaring.
-Tidsustabilitet, avhengighet, representasjon og regulariseringens egnethet er fortsatt
-uisolert. C1 er ikke hevdet optimalt. Ingen generell dom over alle XAUUSD/TF følger.
+Tidligere H4 conditional Brier er TO kvadratfeil, nøyaktig 2× denne binary Brier.
+Lineærmodellen beholder konfidensen, mens kovariansfordelen fra FIT forsvinner:
+Var(P) 0,231574→0,233365 og 2Cov(P,Y) 0,478720→−0,020082. Native 2Cov går
+0,161486→−0,000209 mens konfidensen nesten består. Dette lokaliserer feilen
+aritmetisk, uten å bevise memorering, regimeskifte, feil regularisering eller featurefeil.
 
-H4_LINEAR_INDEPENDENT_SCORE_CHECK_001.json gjenberegnet FIT/CONTROL direkte fra
-lagrede primitive logits og bundne cachedlabels: separat float64 BCE/logaddexp,
-Brier/expit og sklearn-AUC ga maksimal absolutt differanse0,0 for alle10 skårer.
-Uavhengig lesende sluttreview verifiserte44JSON/SHA-bindinger og32propersegl utenavvik.
-Kun små egne prognose-/state-/labelarkiver ble åpnet avroot, ingen feature-/råcache, fit
-eller modellforward. Source/policy/input-bookends bestod; alle faktiske tellere
-matcher plan:2fits,736views/70579rader,2predictions/70579,1statewrite/2readbacks,
-0state-load/NN/normaliseringsfit/targetstatfit/TEST. Native referanse2pakker/8arrays;
-prisbanekilde1NPZ/15arrays. Originale stdout/guardlogger og admitted-policy er bevart.
-SOURCE6202474B og FINAL4688472B er fysisk verifisert på separat Mac med fullfsync
-og uavhengig medlemsreadback. Port1claim/1complete/0remaining; aldri relaunch.
+UP-andelen i kjent UP/DOWN-fasit flytter seg 48,0443→49,4261%; lineær meanP(UP)
+i CONTROL er 48,8583%. Nesten riktig samlet andel skjuler feilaktig individuell
+sikkerhet. Eksakt momentidentitet, med populasjonsmomenter og frossen prior q:
+BS=π(1−π)+(meanP−π)²+Var(P)−2Cov(P,Y); priorBS=π(1−π)+(q−π)².
+Lineær ekstra side-Brier 0,253288 består av varians 0,233365, −2Cov 0,020082 og
+netto meanbias−priorshift −0,000159. Priorklasseskiftleddet alene er 0,000191.
+99,86% av side-NLL kommer fra 8304 feilretninger, med gj.snittlig konfidens 97,72%.
+Alle seks CONTROL-måneder har lineær ECE 0,4627–0,5442 og native 0,1986–0,2868.
 
-## Samme prisbanecohort og fulle utvalg
+Lineærevent, UP/DOWN-preferanse versus UNRES, svikter også: CONTROL AUC 0,495745,
+konfidens 91,7394%, accuracy 50,2499%, NLL 2,677771 mot prior 0,692379. Nativeevent
+ligger nær prior; sidedelen dominerer natives joint-tapsgap. UNRES betyr relativ
+MFE/MAE-konflikt/likhet, ikke automatisk støy, rolig marked eller FLAT.
 
-CONTROLprognoser lineær:UP10920/DOWN10139/UNRES14594; native:UP870/DOWN4028/UNRES30755.
-Alle21059 lineære retningsvalg beholdes:17494observerbare+3565UNKNOWN/manglende;
-181negative egneMFE er med. Native4898=4506observerbare+392UNKNOWN/manglende.
-Retningsunion23104, begge2853, kunlineær18206, kunnative2045. Direkte sammenligning
-bruker samme2538observerbare rader fra begge2853valg;315UNKNOWN/manglende beholdes
-som egne supporttall. Ingen side gis tilUNRES. Alle4referanser og beggeenheter
-har samme observerbare mask; bps/ATR fullrapporten beholder også MAE-lower/kvantiler.
+## Tids- og avhengighetskontroller
 
-| Referanse på samme2538 | MFE-snitt ATR | preMFE-MAE-upper ATR |
-|---|---:|---:|
-| Lineær valgt side |0,507498|0,218374|
-| Native valgt side |0,606273|0,207672|
-| Alltid-LONG, primary |0,472472|0,219920|
-| Alltid-DOWN, secondary |0,618862|0,201196|
+Alle 12 UTC-måneder, alle uker og alle 48 faste H4-faser beholdes uten utvalg.
+Alle 48 CONTROL-faser har joint-NLL verre enn prior: lineærdelta 5,7135–7,8066;
+nativedelta 0,06344–0,15448. Etter sletting av hver av 27 CONTROL-uker er gapet
+fortsatt positivt: lineær 6,3165–6,5669, native 0,10115–0,11055. Dette er
+evalueringssletting fra radsum/count, ingen CV, refit eller konfidensintervall.
 
-Lineær har svakere snitt enn native på begge mål i dette matchede utvalget.
-Alltid-DOWN har høyere MFE og lavere MAE enn begge, uten at dette velges som nyregel.
-Lineær/native negativeMFE29/21 er beholdt. Overlappende H4issues er avhengige;
-disse beskrivende quote-/prisbanetallene beviser ingen lavMAE- eller handelsøkonomi.
+Fase=(issue_ns//TICK_NS)%48 fra 240min/5min, fast Unix/UTC-anker. Innen hver fase
+er utfallsvinduenes interiører ikkeoverlappende. Modellene ble fortsatt trent på
+original FIT; dette tester ikke trening på tynnede data. Fasene overlapper
+hverandre, og inputhistorier/marked kan deles. Fase-AUC gjennomsnittes aldri til pooled.
 
-## Identitet, tidsdeling og representasjonsgrenser
+FIT/CONTROL har 8936/9270 labelrun-fragmenter. UNKNOWN, klokkehull og klasseendring
+bryter runs. CONTROL UP/DOWN har i snitt 3,21/3,31 issues per fragment; observert
+første–siste-span er 11,04/11,55min. Dette er ikke markedshendelser eller regimevarighet.
+Eksakte lagpar bruker native 5/15/60/240/1440min, ikke radforskyvning. På samme kjente
+UP/DOWN-endepunktpar i CONTROL er 4h label-Pearson 0,06194, mot lineær/native
+logit-Pearson 0,72930/0,41568. Lagpopulasjonene varierer; interne gap/UNKNOWN og
+støtte er rapportert separat. Tall fra alle lagpar er ikke nevner for sidekorrelasjonene.
 
-Strengt tidligere2021 FIT/senere2021 CONTROL, identisk SCI003-fasit/sanne masker:
-FIT34926 issues/29774kjente/5152UNKNOWN; UP7296/DOWN7890/UNRES14588, side15186.
-CONTROL35653/30418/5235; UP7880/DOWN8063/UNRES14475, side15943.
-Cutoff01.07.2021UTC, strengt issue+240min<cutoff, likhet avvist;23grenseutfall ble
-UNKNOWN iFIT. Aksen slutter30.12.2021kl22UTC. Fulle kausale historier beholdes;
-ingen ekstraD1embargo. CONTROL er eksponert utvikling, aldri urørt TEST.
-Manifest DIRECTION_H4_TEMPORAL_DATA_20261204_002/H4_TEMPORAL_MANIFEST.json,
-SHA3167eeb4742dc966eeeaec0d81b3707694bd90e9fc53671db00f17c3de3bd0a9.
+Cachedtargets har ingen ekte event-ID. preference_available_ns=issue+240min er
+labelmodning, aldri markedsledetid. Uavhengig hendelsesantall, onset, intrabartid
+og kausal forhåndsfangst er fortsatt ubevist. Ingen 2022-SCORE-episodes ble gjenbrukt.
 
-Lineærview6264F32felt:fire observerte kvartvindu-landmarks per lokal+5TF-strøm,
-alle8genuinefamilier/femTF/fireegneD1felt,75bitlikekontekstaliaser ikke duplisert.
-Native bruker fulle opprinnelige sekvenser; komprimeringen er ikke samme
-informasjonstetthet. F64L2/LBFGS versus nativeAdamW/to pass og forskjellig
-INITIAL(null versus prior-bias) hindrer ren kapasitets-/arkitekturårsaksisolasjon.
-UNRES er relativ MFE/MAE-konflikt/likhet, ikke automatisk støy, FLAT eller tålmodighet.
+## Gjennomføring og kontrollbevis
 
-## Målt teknisk feil og minste rettelse
+Design H4_STABILITY_DESIGN_20261205_001.json,
+SHA 23bb553dd77ca75583f9123edb8886b9c88d6611bdc7240a90570a1145049614;
+metodeprotokoll c4c133e15cf31a613c916825e9e7bd81ba5d5b78cdc2fba8dd1229858562904c.
+Bare seks NPZ/26 felt: fire originale prognosepakker og to cached H4-fasitpakker.
+Labels kommer fra temporalmanifest[fit/score].arrays, aldri certens eldre 70579-alias.
+Tre COMPLETE-foreldre med SOURCE/FINAL er autentisert. 36 flate inputrefs:
+30 JSON og seks NPZ; ingen rekursiv state-flattening eller feature-/råcache.
 
-OriginalSCI001 ble konsumert på generisk FIT-warning uten bevart varseltekst;
-den opprinnelige kategorien forblir UNKNOWN. Separat FIT_DIAGNOSTIC002 målte
-faktisk eventConvergenceWarning ved500iterasjoner, TOTAL ITERATIONS LIMIT, førCONTROL.
-H4_LINEAR_FIT_WARNING_DIAGNOSTIC_REVIEW_001.json bevarer det; failedFINAL er intakt.
-Kun fast numerisk max_iter ble endret500→2000 i H4_LINEAR_CONTROL_DESIGN_002.json,
-SHAf4c614a33e0ac2bf1272aa1ed6bde241e34d1daf10d4db9f9e6f5fec608b2375, før nyCONTROL.
-4479s er konservativt målt-envelope, ikke garantert ETA. CPUproducer12G/512M,
-affinitet0–7/tråd1 og alle eksisterende vakter beholdes. Gamle binære500-kontrakter
-har uendret oppførsel. Ingen gammel state ommerkes eller gjenbrukes.
+Audit4G/512M/900s, CPU0–7, tråd1, pids64 og prosjektlås; gamle producer12G-ruter
+beholdes. Decode_counts er eksakt 6/26: fire predictionarkiver/16 felt, to targets/10.
+Alle 13 zero_work er 0: fit, konstruksjon, NN, optimizer, features, cache, provider,
+projection, normalizer, targetstats, state, checkpoint og TEST. Globalflagg var
+false før, under og etter kjøringen. Kildecommit 2388ca0c7 er pushet. Kilde-, input-
+og policybookends bestod; payloaddenials=0. SOURCE3289225B og FINAL4313626B er fysisk
+verifisert på separat Mac med F_FULLFSYNC og uavhengig medlemsreadback. Originale
+kvitteringer, logger og admitted-policy er bevart. Port1claim/1complete/0remaining.
 
-Nycontract852f8454d1079c58bd2265598d039e1d60da00f2db9c873125aeca8d4a3761f0 fikk
-fersk INITIAL002(320,080s/34926/0fits), WARM003(16,459s/110/2fits/readback) og
-COLD002(16,094s/110/0fits/freshprocessbitexact). AlleSOURCE/FINAL verifisert;
-H4_LINEAR_MODEL_MECHANICS_ACCEPTANCE_002.json binder3ferskeforeldre. Primitive-state/
-prediksjonsparitet er kvalifisert, aldri LBFGSoptimizerresume. SOURCE_QUALIFICATION_005
-binder234eiere,31pure+132workertester og faktiskcanonicalmetadata0payload/state/fit/CLAIM.
-Utførelses-/data-/skåringskode ble bevart byteidentisk. Kildecommitbee9eeec8 er pushet.
-Tidligere publiseringsnoncefeil og canonical-parentpreflightfeil ble rettet minimalt;
-brukte/avviste planer og originalkvitteringer er bevart i policy/Git, aldri relansert.
+19 pure- og 156 worker-case, syntax/stalepath/diffcheck og faktisk canonical metadata
+med np.load/evaluator sperret bestod. Gammel worker rekonstrueres eksakt til20e642e69;
+hele gamle pure-prefix og 12 funksjoner er byteidentiske. Rapportseglet bevares under
+RESULT.stability_report. H4_STABILITY_AGGREGATE_CHECK_001.json og uavhengig review
+bekrefter 44 JSON/SHA-bindinger, 330 segl, fire bitidentiske originale proper-dicts,
+12 partisjonsrekonstruksjoner og 324 ukeslettinger. NLL-sumavrunding maks5,82e−11.
+Sluttreviewer åpnet ikke råarkiver; fysisk backup er roots separate kontroll.
 
-## Ikke gjort og neste grense
+## Originalmodellene og neste grense
 
-Den avgrensede lineære kontrollen er ferdig, uten senereedge. Neste eventuelle
-forslag bør isolere tidsmessig generalisering/overkonfidens med lagrede outputs
-før ny modell-/oppskriftsendring. Ingen automatiskfitserie, nyttC-søk, terskelvalg,
-fortegnsvalg eller nyepoke følger. Optimalregularisering, hendelsesavhengighet,
-ledetid, kausal hendelsesfangst, stabil edge, øvrigeTF og realisert økonomi gjenstår.
-Stående16.11-autorisasjon gir integrator nye kvalifiserte lokale ikkeGC-planer innen
-aktivt mål uten gjentattja; hvernyplan trenger fortsatt eksaktadmisjon og alle vakter.
-Brukte engangsplaner relanseres aldri. Prosjektets M5/MTF/26månedersmål bevares.
+Samme tidligere2021 FIT/senere2021 CONTROL som SCI003: 34926/35653 issues,
+29774/30418 kjente, 5152/5235 UNKNOWN; conditional UP/DOWN 15186/15943.
+Streng cutoff01.07.2021UTC med issue+240min<cutoff; 23 grenseutfall er UNKNOWN.
+Aksen slutter30.12kl22UTC. Alle åtte genuine familier, fem TF, fire egne D1-felt
+og egen kausal prefix-normalisering beholdes. Lineær har fire landmarks per strøm,
+native fulle sekvenser og ulik optimizer/INITIAL. Dette isolerer ikke arkitekturårsaken.
+CONTROL er eksponert utvikling. Originalkontroll: H4_LINEAR_SCIENTIFIC_REVIEW_002.json,
+SHA fe9a887c9ec738311b1258eaf24993b903360915069b662f4f96c0fd3b1875e8.
 
-## Faste grenser
+Vi har dokumentert svak senere rangering og overkonfidens; kausal opprinnelse gjenstår.
+Neste forslag er en avgrenset analyse av frosne lineære logitbidrag fra alle kanoniske
+featurefamilier/TF gjennom FIT→CONTROL og egne prefix-inputfordelinger/labels. Det er
+IKKE startet. Ingen nye fits, temperatur-/C-/terskelsøk eller CONTROL-utvalg følger.
+Årsak, featureutility, ekte hendelser/ledetid, øvrige TF, stabil edge og økonomi er ubevist.
 
-GX1_RULES.md gjelder. TEST fra juli2026 er forseglet, bare vedtatt månedlig
-forward-journal scorer; juni2026 er utviklingsVAL. IngenM1/GC/eksternmakro/Entry/Exit/
-broker/ordre/live/paper/demo/spending/promotion. Ingen fasttap-/holdetidsgrense;
-H4 er beregningshorisont. Én tungCURRENTjobb med cappedrunner, kildefrys og alle
-vakter; stabilobservasjon15–30min, ingenminuttpolling. DATA/RUNS bare med retention-
-eier etterregel9; ingen sletting er utført. Stående push gjelder ferdig kode/docs/
-interne refs/aggregertebevis til Akbakke/xauusd-ai work/gx1-current, aldri rådata/
-vekter/hemmeligheter/forcepush. Git er historikkilden; ingen daglige vedlegg.
+GX1_RULES gjelder. TEST fra juli2026 er forseglet, bare vedtatt månedlig forward-journal;
+juni2026 er utviklings-VAL. Ingen M1/GC/ekstern makro/Entry/Exit/broker/ordre/live/paper/
+demo/spending/promotion. Ingen fast taps- eller holdetidsgrense; H4 er beregningshorisont.
+Én tung jobb via cappedrunner og kildefrys; stabil kontroll15–30min, ingen minuttpolling.
+DATA/RUNS bare med retention-eier; ingen sletting. Stående16.11-adgang til nye kvalifiserte
+lokale ikkeGC-planer innen aktivt mål består; aldri relaunch av brukt plan. Push tillatt
+for ferdig kode/docs/interne refs/aggregerte bevis, aldri rådata/vekter/secrets/forcepush.
+Git er historikkilden, ingen daglige vedlegg. Varig M5/MTF/26-månedersmål består.
 
 WSL: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
 Mac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Figur: H4_STABILITY_CONFIDENCE_20261205_001.png i Macmappen, aggregert og visuelt kontrollert.
