@@ -386,3 +386,153 @@ def test_bridge_large_signed_row_cancellation_uses_absolute_contribution_scale()
 
 
 # END GX1 M5 SAME COHORT BRIDGE TESTS 20261205
+
+
+
+def _support_fixture(n=211):
+    from gx1.audit.native_m5_price_path_dataset_v1 import model_schema
+    levels = {'path': '/synthetic/F1_LEVELS.json', 'sha256': '1'*64}
+    schema = model_schema('F1', levels)
+    start = int(np.datetime64('2021-01-04', 'ns').astype(np.int64))
+    issue = start+np.arange(n, dtype=np.int64)*target_owner.TICK_NS
+    duration = np.repeat(np.asarray([5, 15, 60, 240, 1440], np.int64)*60_000_000_000, 7)
+    # A signed negative UP MFE is valid; it must never be floored at zero.
+    y = np.tile(np.asarray([-1.5, -.5, 1., 2., 2., 0., 0.], np.float64), (n, 5))
+    arrays = {'issue_ns': issue, 'source_rows': np.arange(1000, 1000+n, dtype=np.int64),
+        'regression': y, 'regression_mask': np.ones((n, 35), np.bool_),
+        'regression_available_ns': issue[:, None]+duration[None, :]}
+    cert = {'schema_version': 'gx1_native_m5_price_path_dataset_v1_population_certificate',
+        'fold_id': 'F1', 'population_role': 'FIT', 'M1_used': False, 'TEST_rows': 0,
+        'levels': levels, 'model_schema': {'path': '/synthetic/F1_MODEL_SCHEMA.json', 'sha256': '2'*64},
+        'arrays': {'path': '/synthetic/F1_FIT_TARGETS.npz', 'sha256': '3'*64},
+        'target_contract_sha256': schema['contract_sha256'], 'rows': n, 'lower_ns': start,
+        'upper_ns': int(np.datetime64('2022-01-01', 'ns').astype(np.int64))}
+    _support_rebind_headers(arrays, cert)
+    return arrays, schema, cert
+
+
+def _support_rebind_headers(arrays, cert):
+    cert['array_headers'] = target_owner._headers(arrays)
+    cert['issue_ns_sha256'] = cert['array_headers']['issue_ns']['sha256']
+    cert['source_rows_sha256'] = cert['array_headers']['source_rows']['sha256']
+
+
+def _support_unknown(arrays, rows, columns):
+    arrays['regression'][rows, columns] = np.nan
+    arrays['regression_mask'][rows, columns] = False
+    arrays['regression_available_ns'][rows, columns] = -1
+
+
+def _support_run(case, **kw):
+    arrays, schema, cert = case
+    return owner.audit_issue_target_support(arrays, source_schema=schema, source_certificate=cert, **kw)
+
+
+def test_support_independent_counts_zero_head_batches_and_tail_keep_full_axis():
+    arrays, schema, cert = case = _support_fixture()
+    _support_unknown(arrays, slice(96, 192), slice(28, 35))
+    _support_unknown(arrays, slice(192, None), 7)  # M15 terminal differs from its six path masks.
+    _support_rebind_headers(arrays, cert)
+    result = _support_run(case); batches = result['canonical_batch_support']
+    assert batches['batches'] == 3 and batches['tail_rows'] == 19
+    assert [(b['left'], b['right_exclusive'], b['rows']) for b in batches['by_batch']] == [(0, 96, 96), (96, 192, 96), (192, 211, 19)]
+    assert batches['unsupported_batch_indices'] == [1, 2]
+    assert batches['by_batch'][1]['zero_support_columns'] == list(range(28, 35))
+    assert batches['by_batch'][2]['zero_support_columns'] == [7]
+    assert batches['zero_support_head_batch_pairs'] == 8
+    for j, name in enumerate(schema['regression_names']):
+        expected = sum(bool(row[j]) for row in arrays['regression_mask'])
+        assert result['per_coordinate'][name]['known_count'] == expected
+        assert result['per_coordinate'][name]['unknown_count'] == 211-expected
+        assert sum(b['known_counts'][j] for b in batches['by_batch']) == expected
+    assert result['per_timeframe']['M15']['path_known_terminal_unknown_count'] == 19
+    assert result['per_timeframe']['D1']['known_counts'] == [115]*7
+    assert result['all_issue_axis_and_UNKNOWN_preserved'] is True
+    assert result['scope']['raw_gap_clock_and_ATR_independently_verified'] is False
+    json.dumps(result, allow_nan=False)
+
+
+def test_support_actual_size_geometry_is_736_batches_and_tail19_without_payload():
+    result = _support_run(_support_fixture(70579))
+    geometry = result['canonical_batch_support']
+    assert geometry['batches'] == 736 and geometry['tail_rows'] == 19
+    assert geometry['by_batch'][-1]['left'] == 70560
+    assert geometry['by_batch'][-1]['right_exclusive'] == 70579
+    assert geometry['all_batches_all35_supported'] is True
+    assert all(c['known_count'] == 70579 for c in result['per_coordinate'].values())
+
+
+def test_support_terminal_path_masks_are_separate_and_coverage_is_independent_control():
+    arrays, schema, cert = case = _support_fixture()
+    _support_unknown(arrays, slice(0, 3), 0)
+    _support_unknown(arrays, slice(4, 9), slice(8, 14))
+    _support_rebind_headers(arrays, cert)
+    coverage = {tf: {'issue_rows': 211, 'terminal_ATR_usable': 208 if tf == 'M5' else 211,
+        'full_path_ATR_usable': 206 if tf == 'M15' else 211} for tf in ('M5', 'M15', 'H1', 'H4', 'D1')}
+    result = _support_run(case, declared_coverage=coverage)
+    assert result['declared_coverage_control']['status'] == 'MATCHED_DECLARED_COUNTS'
+    assert result['per_timeframe']['M5']['path_known_terminal_unknown_count'] == 3
+    assert result['per_timeframe']['M15']['terminal_known_path_unknown_count'] == 5
+    coverage['D1']['full_path_ATR_usable'] -= 1
+    with pytest.raises(RuntimeError, match='SUPPORT_DECLARED_COVERAGE:D1'):
+        _support_run(case, declared_coverage=coverage)
+
+
+def test_support_individual_masks_are_reported_without_inventing_all7_equality():
+    arrays, schema, cert = case = _support_fixture(19)
+    _support_unknown(arrays, 0, 30)
+    _support_rebind_headers(arrays, cert)
+    result = _support_run(case)
+    assert result['per_timeframe']['D1']['path_mask_disagreement_rows'] == 1
+    assert result['per_coordinate']['pre_mfe_mae_lower.D1.UP.ATR']['known_count'] == 18
+    assert result['per_coordinate']['pre_mfe_mae_upper.D1.UP.ATR']['known_count'] == 19
+
+
+@pytest.mark.parametrize('bad', ['wrong_clock', 'immature_equal_cutoff', 'known_nan', 'unknown_value',
+    'unknown_available', 'lower_negative', 'upper_negative', 'upper_below_lower', 'dtype',
+    'mask_dtype', 'issue_order', 'source_order', 'source_negative', 'shape', 'header', 'issue_hash',
+    'schema_layout', 'SCORE', 'extra_array'])
+def test_support_rejects_exact_observed_semantic_or_header_defects(bad):
+    arrays, schema, cert = case = _support_fixture(19)
+    if bad == 'wrong_clock': arrays['regression_available_ns'][0, 14] += target_owner.TICK_NS
+    elif bad == 'immature_equal_cutoff': cert['upper_ns'] = int(arrays['regression_available_ns'].max())
+    elif bad == 'known_nan': arrays['regression'][0, 2] = np.nan
+    elif bad == 'unknown_value':
+        _support_unknown(arrays, 0, 2); arrays['regression'][0, 2] = 0.
+    elif bad == 'unknown_available':
+        _support_unknown(arrays, 0, 2); arrays['regression_available_ns'][0, 2] = 0
+    elif bad == 'lower_negative': arrays['regression'][0, 23] = -.1
+    elif bad == 'upper_negative': arrays['regression'][0, 27] = -.1
+    elif bad == 'upper_below_lower': arrays['regression'][0, 31] = .5
+    elif bad == 'dtype': arrays['regression'] = arrays['regression'].astype(np.float32)
+    elif bad == 'mask_dtype': arrays['regression_mask'] = arrays['regression_mask'].astype(np.int8)
+    elif bad == 'issue_order': arrays['issue_ns'][1] = arrays['issue_ns'][0]
+    elif bad == 'source_order': arrays['source_rows'][1] = arrays['source_rows'][0]
+    elif bad == 'source_negative': arrays['source_rows'][0] = -1
+    elif bad == 'shape': arrays['regression'] = arrays['regression'][:, :7]
+    elif bad == 'schema_layout': schema['regression_names'][7] = 'invented_clock'
+    elif bad == 'SCORE': cert['population_role'] = 'SCORE'
+    elif bad == 'extra_array': arrays['event'] = np.zeros((19, 40), np.bool_)
+    if bad not in ('header', 'issue_hash'): _support_rebind_headers(arrays, cert)
+    if bad == 'header': cert['array_headers']['regression']['sha256'] = '0'*64
+    if bad == 'issue_hash': cert['issue_ns_sha256'] = '0'*64
+    with pytest.raises(RuntimeError, match='SUPPORT_'):
+        _support_run(case)
+
+
+def test_support_zero_global_head_is_reported_and_inputs_readonly_no_IO(monkeypatch):
+    arrays, schema, cert = case = _support_fixture(19)
+    _support_unknown(arrays, slice(None), 28); _support_rebind_headers(arrays, cert)
+    before = copy.deepcopy(case)
+    for a in arrays.values(): a.flags.writeable = False
+    def forbidden(*a, **kw): raise AssertionError('pure support function attempted IO')
+    monkeypatch.setattr('builtins.open', forbidden)
+    monkeypatch.setattr(np, 'load', forbidden); monkeypatch.setattr(np, 'savez', forbidden)
+    result = _support_run(case)
+    head = result['per_coordinate']['terminal.D1.ATR']
+    assert head['status'] == 'ZERO_SUPPORT' and head['known_count'] == 0 and head['unknown_count'] == 19
+    assert head['zero_support_batch_indices'] == [0]
+    assert not result['canonical_batch_support']['all_batches_all35_supported']
+    assert all(np.array_equal(a, before[0][k], equal_nan=True) for k, a in arrays.items())
+    assert schema == before[1] and cert == before[2]
+    assert result['contract_sha256'] == target_owner._sha({k: v for k, v in result.items() if k != 'contract_sha256'})

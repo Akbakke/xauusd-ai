@@ -422,3 +422,103 @@ def same_cohort_bridge(prediction, targets, *, expected_months, design):
             'Both forecast rules and original rejection remain unchanged; no new training, threshold, mappingadoption or trade authority.']})
 
 # END GX1 M5 SAME COHORT BRIDGE 20261205
+
+
+
+def audit_issue_target_support(arrays, *, source_schema, source_certificate, declared_coverage=None):
+    """Pure F1 FIT support of 35 issue-relative targets; caller authenticates JSON IO.
+
+    Five saved arrays suffice for their declared endpoint/support checks. They
+    do not independently reconstruct native-bar clocks, ATR or missing bars.
+    """
+    from gx1.audit.native_m5_price_path_dataset_v1 import model_schema
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    keys = target_owner.SOURCE_KEYS; cert = source_certificate; schema = source_schema
+    _need(type(cert) is dict and cert.get('schema_version') == 'gx1_native_m5_price_path_dataset_v1_population_certificate'
+        and cert.get('fold_id') == 'F1' and cert.get('population_role') == 'FIT'
+        and cert.get('M1_used') is False and type(cert.get('TEST_rows')) is int and cert['TEST_rows'] == 0,
+        'SUPPORT_F1_FIT_CERTIFICATE')
+    levels = target_owner._ref(cert['levels']); target_owner._ref(cert['model_schema']); target_owner._ref(cert['arrays'])
+    _need(type(schema) is dict and schema == model_schema('F1', levels)
+        and cert.get('target_contract_sha256') == schema['contract_sha256'], 'SUPPORT_35_LAYOUT')
+    spec = issue_path_contract(); timeframes = tuple(spec['timeframes']); names = schema['regression_names']
+    _need(len(timeframes) == 5 and len(names) == 35 and type(arrays) is dict and set(arrays) == set(keys)
+        and all(isinstance(a, np.ndarray) and not a.dtype.hasobject for a in arrays.values()), 'SUPPORT_FIVE_ARRAYS')
+    n, lower, cutoff = (cert.get(k) for k in ('rows', 'lower_ns', 'upper_ns'))
+    _need(type(n) is int and n > 0 and type(lower) is int and type(cutoff) is int
+        and 0 < lower < cutoff <= target_owner.TEST_END_NS
+        and lower % target_owner.TICK_NS == cutoff % target_owner.TICK_NS == 0, 'SUPPORT_CERTIFICATE_AXIS')
+    issue, rows, y, known, available = (arrays[k] for k in keys)
+    _need(issue.dtype == rows.dtype == np.dtype('<i8') and issue.shape == rows.shape == (n,)
+        and np.all(np.diff(issue) > 0) and np.all(np.diff(rows) > 0) and np.all(rows >= 0)
+        and np.all(issue >= lower) and np.all(issue < cutoff) and np.all(issue % target_owner.TICK_NS == 0)
+        and y.dtype == np.dtype('<f8') and known.dtype == np.bool_ and available.dtype == np.dtype('<i8')
+        and y.shape == known.shape == available.shape == (n, 35), 'SUPPORT_AXES_DTYPES')
+    headers = target_owner._headers(arrays)
+    _need(type(cert.get('array_headers')) is dict and all(cert['array_headers'].get(k) == v for k, v in headers.items())
+        and headers['issue_ns']['sha256'] == cert.get('issue_ns_sha256')
+        and headers['source_rows']['sha256'] == cert.get('source_rows_sha256'), 'SUPPORT_AUTHENTICATED_HEADERS')
+    durations = np.asarray(spec['horizon_minutes'], np.int64)*60_000_000_000
+    _need(np.all(issue <= np.iinfo(np.int64).max-int(durations.max())), 'SUPPORT_ENDPOINT_OVERFLOW')
+    endpoint = issue[:, None]+np.repeat(durations, 7)[None, :]
+    _need(np.isfinite(y[known]).all() and np.isnan(y[~known]).all()
+        and np.array_equal(available, np.where(known, endpoint, -1))
+        and np.all(available[known] < cutoff), 'SUPPORT_KNOWN_UNKNOWN_ENDPOINT_MATURITY')
+    counts = known.sum(axis=0, dtype=np.int64)
+    by_tf = {}
+    for j, tf in enumerate(timeframes):
+        offset = 7*j; columns = list(range(offset, offset+7))
+        for lo, hi in ((offset+2, offset+3), (offset+5, offset+6)):
+            joint = known[:, lo] & known[:, hi]
+            _need(np.all(y[known[:, lo], lo] >= 0) and np.all(y[known[:, hi], hi] >= 0)
+                and np.all(y[joint, hi] >= y[joint, lo]), 'SUPPORT_MAE_DOMAIN:'+tf)
+        path = known[:, offset+1:offset+7]
+        all_path, any_path = path.all(axis=1), path.any(axis=1)
+        terminal = known[:, offset]
+        by_tf[tf] = {'horizon_minutes': int(spec['horizon_minutes'][j]), 'horizon_ns': int(durations[j]),
+            'columns': columns, 'known_counts': counts[columns].tolist(),
+            'unknown_counts': (n-counts[columns]).tolist(), 'terminal_known_count': int(terminal.sum()),
+            'all_six_path_known_count': int(all_path.sum()), 'any_path_known_count': int(any_path.sum()),
+            'path_mask_disagreement_rows': int((any_path & ~all_path).sum()),
+            'all_seven_known_count': int((terminal & all_path).sum()),
+            'terminal_known_path_unknown_count': int((terminal & ~all_path).sum()),
+            'path_known_terminal_unknown_count': int((all_path & ~terminal).sum())}
+    coverage_check = {'status': 'NOT_SUPPLIED'}
+    if declared_coverage is not None:
+        _need(type(declared_coverage) is dict and set(declared_coverage) == set(timeframes), 'SUPPORT_COVERAGE_TIMEFRAMES')
+        for tf, measured in by_tf.items():
+            expected = declared_coverage[tf]
+            _need(type(expected) is dict and all(type(expected.get(k)) is int for k in
+                    ('issue_rows', 'terminal_ATR_usable', 'full_path_ATR_usable'))
+                and expected['issue_rows'] == n and expected['terminal_ATR_usable'] == measured['terminal_known_count']
+                and all(v == expected['full_path_ATR_usable'] for v in measured['known_counts'][1:]),
+                'SUPPORT_DECLARED_COVERAGE:'+tf)
+        coverage_check = {'status': 'MATCHED_DECLARED_COUNTS', 'raw_observation_clock_independently_verified': False}
+    batches = []
+    for left in range(0, n, 96):
+        right = min(left+96, n); batch_counts = known[left:right].sum(axis=0, dtype=np.int64)
+        batches.append({'batch_index': len(batches), 'left': left, 'right_exclusive': right, 'rows': right-left,
+            'known_counts': batch_counts.tolist(), 'zero_support_columns': np.flatnonzero(batch_counts == 0).tolist()})
+    summed = np.asarray([v['known_counts'] for v in batches], np.int64).sum(axis=0, dtype=np.int64)
+    _need(np.array_equal(summed, counts) and sum(v['rows'] for v in batches) == n, 'SUPPORT_EXACT_INTEGER_CLOSURE')
+    unsupported = [v['batch_index'] for v in batches if v['zero_support_columns']]
+    per_coordinate = {name: {'column': j, 'timeframe': timeframes[j//7], 'known_count': int(counts[j]),
+        'unknown_count': int(n-counts[j]), 'status': 'KNOWN' if counts[j] else 'ZERO_SUPPORT',
+        'zero_support_batch_indices': [v['batch_index'] for v in batches if j in v['zero_support_columns']]}
+        for j, name in enumerate(names)}
+    return target_owner._seal({'schema_version': SCHEMA+'_issue_target_support', 'rows': n,
+        'target_names': list(names), 'timeframes': list(timeframes), 'input_array_headers': headers,
+        'source_schema_contract_sha256': schema['contract_sha256'],
+        'source_arrays': cert['arrays'], 'population_role': 'F1_FIT',
+        'clock': 'issue_relative_elapsed_windows_not_next_entirely_future_native_TF_bars',
+        'availability': 'known_issue_plus_TF_duration_strictly_before_own_fold_cutoff_UNKNOWN_minus1',
+        'ATR_unit': 'corresponding_TF_issue_causal_WilderATR14', 'per_coordinate': per_coordinate,
+        'per_timeframe': by_tf, 'declared_coverage_control': coverage_check,
+        'canonical_batch_support': {'batch_rows': 96, 'batches': len(batches), 'tail_rows': batches[-1]['rows'],
+            'all_batches_all35_supported': not unsupported, 'unsupported_batch_indices': unsupported,
+            'zero_support_head_batch_pairs': sum(len(v['zero_support_columns']) for v in batches),
+            'known_count_sum_exact': True, 'row_count_sum_exact': True, 'by_batch': batches},
+        'all_issue_axis_and_UNKNOWN_preserved': True, 'targets_or_masks_modified': False,
+        'scope': {'IO': 0, 'NN_forwards': 0, 'model_constructions': 0, 'fits': 0,
+            'target_statistics_fits': 0, 'header_bytes_verified': True, 'metadata_file_authentication_owner': 'caller',
+            'raw_gap_clock_and_ATR_independently_verified': False, 'predictive_utility_proven': False}})
