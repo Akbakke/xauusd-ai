@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_HORIZON_PATH_DATA_ADMITTED_ONE_USE_NOT_CLAIMED",
+  "status": "M5_H48_DATA_LOADER_CONTRACT_FAILURE_CONSUMED_MINIMAL_SOURCE_FIX",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_HORIZON_PATH_DATA_ADMITTED_ONE_USE_NOT_CLAIMED",
+      "status": "M5_H48_DATA_LOADER_CONTRACT_FAILURE_CONSUMED_MINIMAL_SOURCE_FIX",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -44452,7 +44452,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "DATA_ADMITTED_ONE_USE_NO_NN_OR_TRAINING",
+        "status": "DATA001_FAILED_CONSUMED_NO_TARGET_GATHER_OR_NN",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -44515,16 +44515,13 @@
           "H4",
           "D1"
         ],
-        "active_plan": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
-          "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
-        },
-        "new_plan_exists": true,
+        "active_plan": null,
+        "new_plan_exists": false,
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_TARGET_MODEL_SOURCE_QUALIFICATION_20261206_001.json",
           "sha256": "3b6e5332f028cab49766ed0db8390d26df907f21aa7059bc8af3d7f732d9a91e"
         },
-        "execution_authorized": true,
+        "execution_authorized": false,
         "training_authorized": false,
         "TEST_authorized": false,
         "input_reuse_review": {
@@ -44532,25 +44529,19 @@
           "sha256": "5db46244b98d1de4a519ea883a63901ad72dc0176225323793993cacdc78f1aa"
         },
         "next_data_materialization": {
-          "status": "ADMITTED_ONE_USE",
+          "status": "SOURCE_FIX_ONLY_OLD001_CONSUMED_NO_RELAUNCH",
           "scope_authorization": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_PREPARATION_SCOPE_20261206_001.json",
-            "sha256": "64acb0cbe07f6cfb2c32e29aca435daf7b5dd83d4a8e51f7975f851985dad6d1"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_PREPARATION_SCOPE_20261207_002.json",
+            "sha256": "21b3ecfddd834400f781bbbd328104679f6cb8d4cd6e84734d7d7bb298981e39"
           },
           "source_preparation_authorized": true,
-          "execution_authorized": true,
+          "execution_authorized": false,
           "training_authorized": false,
           "TEST_authorized": false,
           "max_new_one_use_data_materializations": 1,
-          "active_plan": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
-            "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
-          },
-          "new_plan_exists": true,
-          "source_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_QUALIFICATION_20261207_001.json",
-            "sha256": "62e76903724c699bb28e0dacc6b4b15a18e14bc6e36aa6e1f014a19258aca3fe"
-          },
+          "active_plan": null,
+          "new_plan_exists": false,
+          "source_qualification": null,
           "metadata_preflight": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_METADATA_PREFLIGHT.json",
             "sha256": "e6c5006ca9ceb7f49f2801b28c629366bffbbf697199785b9e2c6cc1b206dfc5"
@@ -44564,6 +44555,14 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_SOURCE_MANIFEST.json",
               "sha256": "64fad30b1c37db575efdf00deebbd76642350f875d82e181d429e34530281e14"
             }
+          },
+          "last_failed_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
+            "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
+          },
+          "last_failed_terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001/TERMINAL.json",
+            "sha256": "d28cce991dad134f98799d8405f9044b02fbed65c488f8b0dbb883344340fe1a"
           }
         },
         "next_native_runtime": {
@@ -142590,7 +142589,7 @@
     }
   },
   "m5_horizon_path_data_20261206_001": {
-    "status": "ADMITTED_ONE_USE",
+    "status": "FAILED_CONSUMED",
     "plan": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
       "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
@@ -142599,14 +142598,14 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_QUALIFICATION_20261207_001.json",
       "sha256": "62e76903724c699bb28e0dacc6b4b15a18e14bc6e36aa6e1f014a19258aca3fe"
     },
-    "execution_authorized": true,
+    "execution_authorized": false,
     "training_authorized": false,
     "TEST_authorized": false,
     "relaunch_authorized": false,
     "max_invocations": 1,
-    "claimed_invocations": 0,
+    "claimed_invocations": 1,
     "completed_invocations": 0,
-    "remaining_invocations": 1,
+    "remaining_invocations": 0,
     "metadata_preflight": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_METADATA_PREFLIGHT.json",
       "sha256": "e6c5006ca9ceb7f49f2801b28c629366bffbbf697199785b9e2c6cc1b206dfc5"
@@ -142621,6 +142620,19 @@
         "sha256": "64fad30b1c37db575efdf00deebbd76642350f875d82e181d429e34530281e14"
       }
     },
-    "admission_authority": "Standing local exact qualified-step authority in current handover/user goal; source-only scope alone was not execution admission."
+    "admission_authority": "Standing local exact qualified-step authority in current handover/user goal; source-only scope alone was not execution admission.",
+    "failed_invocations": 1,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001/CLAIM.json",
+      "sha256": "e08fceae799d1076760cbb89c474ecaa37c966ff52a69402244e9614a0218bf8"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001/TERMINAL.json",
+      "sha256": "d28cce991dad134f98799d8405f9044b02fbed65c488f8b0dbb883344340fe1a"
+    },
+    "actual_exit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_ACTUAL_EXIT.json",
+      "sha256": "65a35760989b644541e7196e000197ac593195fa462810839da5c4ae81431603"
+    }
   }
 }

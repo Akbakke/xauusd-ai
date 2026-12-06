@@ -2,18 +2,26 @@
 
 ## Aktivt mål og statuseier
 
-`M5_HORIZON_PATH_DATA_ADMITTED_ONE_USE_NOT_CLAIMED`.
+`M5_H48_DATA_LOADER_CONTRACT_FAILURE_CONSUMED_MINIMAL_SOURCE_FIX`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
 NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal: `M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001`, COMPLETE/exit0,
-1,753809s, forbrukt1/1/0. Eksplisitt source_unchanged=true og TEST=false.
-Én ny DATA-plan91aae249… er admitted1/1/0, ennå uten CLAIM. Metadata-preflight
-passerte med0binary/0NN; SOURCE329 er fysisk Mac-verifisert. Alle seks globale
-treningsporter er false; kun CPU-DATAproduksjon12G/512M er admitted.
-Alle tidligere kjørte planer er lukket og forbrukt. Convex SOURCE306/FINAL27 er fysisk Mac-verifisert; uavhengig JSON-review341kontroller/81aritmetikklukkinger bestod.
+Siste ekte terminal: `M5_HORIZON_PATH_DATA_20261206_001`, FAILED_CONSUMED/exit1,
+3,120838s. Ekte12G/512M/CPU0–7/1thread64tasks/prosjektlås er bevist av CLAIM.
+Ingen targetgather/statfit/NN/optimizer startet. Lasterens kontraktkontroll stoppet:
+NativeTFBarDirections har11felt, så gammel kanonisk load_tape leser59arrays;
+nywrapper forventet64 inkludert fem redundante bars_*_row-indekser som ikke ble lest.
+Feilen er i adapterens eksplisitte konsumkontrakt, ikke påvist markedslæringssvikt.
+Opprinnelig TERMINAL har source_unchanged=null; originalkvitteringen beholdes uendret.
+Integratorens etterkontroll fant alle282repoeiere byteuendret; ingen automatisk omkjøring.
+001 er consumed: maks1/claimed1/complete0/failed1/remaining0. Alle seks treningsporter false.
+Kun kildeforberedelse til ny separat002 er scoped: autentiser de fem allerede
+budsjetterte barindeksfeltene i wrapperen. Gammel kanonisk laster/targets/modell
+endres ikke. Ny scope er ikke execution admission; ingen002-plan ellerCLAIM finnes.
+001 SOURCE329 er fysisk Mac-verifisert. Feil-TERMINAL/logg må bevares i separat
+FAILED_FINAL uten råinputs. Convex sisteCOMPLETE/SOURCE306/FINAL27 bevares.
 
 ## Påviste forhold i den aktive modellen
 
@@ -196,46 +204,36 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste arbeid: rett hele horisontkjeden før ny trening
+## Neste arbeid: rett målt loaderkontrakt, så ny separat DATA-kvalifisering
 
-Statuseier `multi_hour_path_alignment`; ny opt-in runtime/DATA-kilde er kvalifisert.
-69 unike runtime-,56 DATAguard- og66 backupguard-cases bestod;128 komponentcases
-gjenbrukes. [Kildebevis](docs/M5_HORIZON_PATH_SOURCE_QUALIFICATION_20261207.json).
-Gamle capped-/guardruter er bytebevart. Ny SCI krever egen fysisk bevart WARM/COLD
-full10-/gradientaksept; LONG/SHORT er eksplisitte terminalreferanser på samme kohort.
-Ny DATA-plan `M5_HORIZON_PATH_DATA_20261206_001`/91aae249… har maks1invokasjon;
-ROOT/CLAIM finnes ikke ennå; kun denne ene DATA-invokasjonen er admitted.
-Ingen ekte DATA/NN/INITIAL/fit er gjennomført. Metadatafeil og fixturefail ble rettet
-før plan; første feillogger er beholdt. Original featurecache er nå separat Mac-bevart med13egne filer, fysisk fullsync/
-hash/uavhengig medlemslesing. Ingen regenerering eller nyH48inputkopi.
-Statuseier `multi_hour_path_alignment`; target/modell-kilde er komponentkvalifisert.
-87target-/41modellcases bestod; ingen genuineDATA/NN/INITIAL/fit er kjørt ennå.
-Helt nytt[batch,48,7]-hode og fastglobalmaskedloss er implementert; gammelmodell
-er byteuendret. FullTRAIN354550akse og eksisterendenormalisering matcher eksakte
-issue/sourcehashes ogcutoff2026Jan1 (metadatareview5db46244…). Ingen refit avinputs.
-`next_data_materialization` tillater bare kildeforberedelse til ny12GCPUproducer.
-4Gaudit er forlite forgrids; eksisterende12Gguard beholdes medstreamingNPZ-publisering
-ogfrigivelseavavlededegrids. Fullråparitet mot5/15/60/240min må bestå førdataadopsjon.
-Sammeissue-M5close er ankerforalle48horisonter. Bevar råterminal/MFE/konservative
-preMFE-MAElo/hi, pris/bps og eksplisittsameissue-M5ATR14. InputTF er fortsattfem;
-10min er en prognosehorisont, ingen oppfunnetTF. Fremtidsmasker blir aldriinput.
-BevarUNKNOWN ogalle kvalifiserteTRAINissues; ingen globalHmax/completecasefiltrering.
+Target/modell128cases og ny runtime69unike cases er kildekvalifisert. DATAguard56
+og backupguard66 bestod, men ekte001 avdekket at de ikke testet det kanoniske
+lasterens faktiske11dataclassfelt/59lesninger mot64feltbudsjettet. Ingen genuine
+mål eller modell er kvalifisert av de syntetiske testene. [Kildebevis](docs/M5_HORIZON_PATH_SOURCE_QUALIFICATION_20261207.json).
 
-Ny native runtime forberedes nå som opt-in: gammel runtime er F1/70579/Nx7 og
-avviser nullhoder. Kun ny worker/kontrakt og eksakt additive capped-ruter endres;
-alle gamle ruter/vakter beholdes. Ingen ekte NN/oppdatering eller plan er admitted.
-Ny opt-in modell/hode/tap/score må ha egenhorizonakse, nyidentitet, ferskINITIAL og
-kaldnextstep-paritet. Ingen gammelcheckpoint merkesom eller brukes somvitenskapelig
-initializer. Alle genuinehistorier/familier/D1kontekst beholdes. Lossmå brukevalid
-korterehoder når andrehoder mangler; ingen batchdrop fordi énhorisont har0støtte.
-FasteTRAIN-denominatorer/vekter, heleSSE/counts ogaktualhalebatch må kvalifiseres.
-Senerehovedfit skal dekkealle354550kvalifiserteTRAINissueskronologisk, ikke bare
-F1/2021. Kun én nyDATA-materialisering er admitted nå; ingen nytrening og alle seks
-globale treningsporter er false.
+Statuseier `multi_hour_path_alignment.next_data_materialization` viser nå kun
+ny002-kildeforberedelse (scope21b3ecfd…). 001/plan91aae249… er forbrukt og skal aldri
+relanseres. Nyadapter skal eksplisitt autentisere fem allerede budsjetterte
+bars_{TF}_row-felt før uendret kanonisk load_tape leser sine59felt. Dette bevarer
+samme64native+28legacy/2NPZ/12åpninger og samme12G/512M-vakt. Én ny syntetisk
+regresjon må faktisk kalle den genuine kanoniske lasteren, ikke stubbe den bort.
+Ingen002plan, CLAIM eller execution er admitted. Alle seks treningsporter false.
 
-Frossenrepresentasjon/OLS-sporet er SUPERSEDED førplan/capture/fit. Egenukvalifisert
-OLSdraft fjernes ettereierskaps-/prefixkontroll; allecommittedeconvexbevis ogoriginale
-kvitteringer bevares. Førsteårsaksarbeidsmåler fortsattaktivt ogikkeoppnådd.
+FullTRAIN har354550issues, eksakt eksisterende normaliserings-/aksejoin til2026Jan1.
+Ingen inputrefit. 48horisonter5–240min bruker sammeissueclose/M5ATR14 og egne
+terminal-/MFE-/konservativepreMAE-mål. BevarUNKNOWN, alleissues ogalle5TF/familier/D1.
+Ingen globalHmaxtrim, nyTF, framtidsinput, stoppregel eller maksimalholdetid.
+DATA må bestå full råparitet5/15/60/240min og fullTRAINstatistikk før model_ready.
+Runtime må senere ha egen genuineINITIAL/WARM/COLD full10-/gradientaksept førSCI;
+SCI full354550kronologisk/B96/3694/tail22, ett nytt pass og egne frosne scorekort.
+2022/2023 er da TRAIN, ikke generalisering. TEST forblir forseglet.
+
+Original featurecache er separat Mac-bevart:13egne originalfiler inklusive
+FEATURE_INPUTS5630e2…/NORMALIZATIONd9483…/INPUT_BINDING99f762…, ingen regenerering.
+Kvittering7c75e586…/manifest1e69ab44… beviser fullsync og uavhengig medlemslesing.
+001 SOURCE329 er fysisk bevart; egen FAILED_FINAL må bevare feilkvittering/logg uten
+råinputs. Runtime-/target-/modellkilde er uendret av loaderfeilen. OLS-sporet er
+SUPERSEDED førplan/capture/fit. Hovedmålet er aktivt og ikke oppnådd.
 
 ## Arbeidsgrenser
 
