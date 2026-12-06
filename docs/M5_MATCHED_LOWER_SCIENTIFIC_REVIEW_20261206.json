@@ -1,14 +1,10 @@
 {
   "causal_interpretation": {
     "aggregate_explanation": "Allfour2022path marginalMSEs improve but sidecontrast errors worsen. Headsum improvements coexist with lower raw paired error crossmoments; commonMSE improves while contrastMSE worsens. These are accounting identities, not optimizer mechanism isolation.",
-    "finding": "Neither Q nor A improved on fullFIT or2022 in this single matched control. Local lower/contrast gradient opposition is not sufficient to explain weak learned contrast. Removing directlower supervision worsens measured contrast here.",
+    "finding": "Directlower-removal worsensbothQ/A onwholeFIT,2022,2023 underonefixedmatchedseed/recipe/budget. Localgradientopposition isnotasufficientexplanation; thisspecificremoval isnotafix. Bothlaterperiods alsofailsameFITconstant Q/A references.",
     "limitations": [
-      "One seed and fixed1472updates; no universal loss/indicator conclusion.",
-      "2022 and2023 exposeddevelopment, not untouchedconfirmation.",
       "Later2023 ownFINAL test is locked and pending, not omitted after negativeFIT/2022.",
-      "Allcontinuous indicator contact is scoped evidence, not predictive utility.",
-      "Activecandidate only7M5+300smeans; requested hours/days forecasts remain uncovered.",
-      "No tradeeconomics, executionfills, stableedge, TEST, HPO orpromotion."
+      "Locked2023 completeddespite negativeFIT/2022; no selectiveomission or extra fit."
     ],
     "lower_outputs": "Not directly supervised identified means in new arm; their errors and all7 are descriptive, no candidateadoption.",
     "tested_change": "Remove only direct lowerUP/DOWN loss terms, active0/1/3/4/6 dividedby7, unchanged inputs/modelgeometry/factory/RNG/recipe/order/budget. Optimizer/clipping changes are downstream of the tested objective."
@@ -17,10 +13,128 @@
     "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V003.json",
     "sha256": "bb319ff1957ab61e399c9e33c0e17c336794ea50cee8095bf921e26bd71238b5"
   },
+  "frozen_2023": {
+    "FINAL": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_FINAL_MANIFEST.json",
+        "sha256": "57881769f9c37b96c9939331388ef7b625f7a604349d9183cddc3c4deb73772e"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_FINAL_RECEIPT.json",
+        "sha256": "c2998d473ce92edd1897c88250e2523ffabcce71ecf3127c46abcde437a9412e"
+      }
+    },
+    "SOURCE": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_SOURCE_MANIFEST.json",
+        "sha256": "e1e755428a94cc533b23bddb1cda2b983a41de88683d287d6c1ff57e4a1da3e2"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_SOURCE_RECEIPT.json",
+        "sha256": "39432e07cab3d0f9205d3c9dbf5f9a03a230816a2fb44753912dbf7254b2906e"
+      }
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_ACTUAL_ACCEPTANCE.json",
+      "sha256": "36a881871e182f798a659cf542136d70fe07cd24800caa544d7515eae15bf326"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002/CLAIM.json",
+      "sha256": "8bfb27ffb031ba27e7afede1075fcd1b4026d0a41b00969135c4c7566197cbb7"
+    },
+    "counts": {
+      "F1_FIT_target_rows": 0,
+      "F2_FIT_rows": 0,
+      "NN_forwards": 277,
+      "SCORE_rows": 70684,
+      "SCORE_target_statistics_fits": 0,
+      "TEST_rows": 0,
+      "autograd_grad_calls": 0,
+      "backward_calls": 0,
+      "calibration_fits": 0,
+      "checkpoint_loads": 1,
+      "checkpoint_readbacks": 0,
+      "checkpoint_writes": 0,
+      "feature_archive_decodes": 1,
+      "feature_fields_decoded": 27,
+      "forward_rows": 70684,
+      "full_input_qualifications": 1,
+      "input_npz_decodes": 3,
+      "model_constructions": 1,
+      "model_fits": 0,
+      "model_restores": 1,
+      "native_target_archive_decodes": 1,
+      "native_target_arrays_decoded": 15,
+      "normalization_fits": 0,
+      "optimizer_constructions": 0,
+      "optimizer_updates": 0,
+      "own_target_archive_decodes": 1,
+      "own_target_arrays_decoded": 5,
+      "prediction_archive_readbacks": 1,
+      "prediction_archive_writes": 1,
+      "prior_fits": 0,
+      "provider_packet_gathers": 277,
+      "raw_feature_materializations": 0,
+      "score_calls": 1,
+      "source_arrays_decoded": 47,
+      "state_exact_window_joins": 1,
+      "target_projections": 0,
+      "target_statistics_fits": 0
+    },
+    "elapsed_seconds": 181.8199881939945,
+    "inconsistencies": 0,
+    "independent_JSON_arithmetic_checks": 493,
+    "own_FINAL_factory_full10_modelonlyrestore_RNGmodes_preserved": true,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_PLAN.json",
+      "sha256": "4ed6862dd21967cd3d4d9ea3df687197053b07797e432b2e275d64ce1a89a992"
+    },
+    "primary": {
+      "UNKNOWN": 217,
+      "UTC_Monday_week_blocks": 52,
+      "UTC_day_blocks": 309,
+      "all6_point_signs_favorable": true,
+      "all8_vs_LONG_SHORT_intervals_cross_zero": true,
+      "block_exchangeability_assumption_no_effective_sample_size_proof": true,
+      "common_directional_rows": 65295,
+      "intervals": 12,
+      "known": 65078,
+      "old_new_selected_means_not_compared_across_different_cohorts": true,
+      "per_interval_alpha": 0.004166666666666667,
+      "replicates_each": 10000,
+      "supported_intervals": 4,
+      "supported_only_P_vs_own_T_DAY_WEEK": true,
+      "undefined_replicates": 0
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002/RESULT.json",
+      "sha256": "c0d297b3d00a6ed3140249dc046f98aab5b8ad6e659908290a93e256d2fe716a"
+    },
+    "same_original_DATA_creation_scope_contract": true,
+    "scientific_qualification": "COMPLETE_NOT_QUALIFIED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002/TERMINAL.json",
+      "sha256": "26627b5a21c405bb4df9c3cdb0d2c87f263dfd4b45bd94666647cc73a1993705"
+    }
+  },
   "main_project_goal": "ACTIVE_NOT_COMPLETE",
+  "new_target_support_gap": {
+    "D1_declared_empty": 48,
+    "D1_declared_missing_expected_open_bar": 57529,
+    "active_supervision": "M5/300s/first7only; crossTFinputs do notsupervisehigherdurations.",
+    "available_targets": "35issue-relative5TF-durationATR targets, not nextwholeTFbars.",
+    "declared_path_known_of70579": {
+      "D1": 13002,
+      "H1": 67901,
+      "H4": 60215,
+      "M15": 69871,
+      "M5": 70311
+    },
+    "rootgapcause_or_perbatch_feasibility_notyet_bytequalified": true
+  },
   "next_falsifiable_control": {
-    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_FROZEN_2023_DESIGN_20261206_001.json",
-    "sha256": "2d6de48d059d21ced41470b2f383ddbe432fe8f9dbdc756605fbfc23765c2309"
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_SCOPE_20261206_001.json",
+    "sha256": "c270c9cf359368e6a54d22816bbe54a17cec9a02200cc7324d615c766841e50a"
   },
   "own_INITIAL_review": {
     "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_OWN_INITIAL_INTEGRATED_REVIEW_20261206_001.json",
@@ -504,7 +618,93 @@
           "sha256": "94ad625221fb2464c5b8dde397d150aa841f184b5ed754ad45f0acffc1304ea4"
         }
       }
+    },
+    "SCORE2023": {
+      "joint_Q_A": {
+        "A": {
+          "new": {
+            "MSE": 0.7375146025785794,
+            "SSE": 51940.940915801606,
+            "count": 70427
+          },
+          "new_minus_old_MSE_ATR2": 0.00048684683787092453,
+          "old": {
+            "MSE": 0.7370277557407084,
+            "SSE": 51906.653753550876,
+            "count": 70427
+          },
+          "own_F64_FIT_constant": {
+            "MSE": 0.7368486335690319,
+            "SSE": 51894.03871636621,
+            "count": 70427
+          },
+          "prior_minus_new_MSE_ATR2": -0.0006659690095475179
+        },
+        "Q": {
+          "new": {
+            "MSE": 0.7517951238198162,
+            "SSE": 52946.675185258195,
+            "count": 70427
+          },
+          "new_minus_old_MSE_ATR2": 0.00023033587061049854,
+          "old": {
+            "MSE": 0.7515647879492057,
+            "SSE": 52930.453320898705,
+            "count": 70427
+          },
+          "own_F64_FIT_constant": {
+            "MSE": 0.7515317343767353,
+            "SSE": 52928.125456950336,
+            "count": 70427
+          },
+          "prior_minus_new_MSE_ATR2": -0.00026338944308090806
+        }
+      },
+      "known_invalid_predictions": {
+        "new": 0,
+        "old": 0
+      },
+      "known_per_coordinate": [
+        70427,
+        70427,
+        70427,
+        70427,
+        70427,
+        70427,
+        70427
+      ],
+      "months_descriptive": {
+        "months": 12,
+        "new_A_worse_than_original": 10,
+        "new_Q_worse_than_original": 9,
+        "no_selection_or_new_test": true
+      },
+      "rows": 70684,
+      "same_targets_normalizer_F1_statistics_baselines": true,
+      "score_refs": {
+        "new": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002/EVAL2023_SCORE.json",
+          "sha256": "0e758fe33475ac9cec765d17deedaf933c58a2402a741974e19e2919d241fd21"
+        },
+        "old": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_001/EVAL2023_SCORE.json",
+          "sha256": "692474742cf8db3cf882bca0fd135e1459b3468d57c3897614c786b2902d2745"
+        }
+      },
+      "unknown_per_coordinate": [
+        257,
+        257,
+        257,
+        257,
+        257,
+        257,
+        257
+      ]
     }
+  },
+  "previous_scoped_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SCIENTIFIC_INTEGRATED_REVIEW_20261206_001.json",
+    "sha256": "f83da94fad4208635e2c26e9f156cf3a2b8b6d9dfbd2a713a88a1e17ab17c803"
   },
   "saved_QA": {
     "actual_launch_log": {
@@ -644,5 +844,5 @@
       "sha256": "eaf10e57b17ba55eaf6af75e00d7cf8eb9ed4d65860f2debaf810ad4f924f870"
     }
   },
-  "status": "MATCHED_LOWER_REMOVAL_DOES_NOT_IMPROVE_QA_FIT_OR_2022_LATER2023_PENDING"
+  "status": "MATCHED_DIRECT_LOWER_REMOVAL_WORSENS_QA_ON_FIT_2022_2023_NO_ADOPTION"
 }

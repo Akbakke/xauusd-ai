@@ -2,18 +2,18 @@
 
 ## Aktivt årsaksmål og status
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LATER2023_SOURCE_PREPARATION`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_PREPARATION`.
 Brukeren06.12 ber om målrettet årsaksarbeid: hvorfor gir genuine indikatorer og
 fem TF ikke stabile prognoser om nyttige svingninger med liten konservativ MAE
 før MFE? Målet er aktivt, ikke oppnådd. Teknisk PASS er ikke prognosenytte/edge.
 NEXT_RUN_POLICY er eneste statuseier. Prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal er `M5_MATCHED_SAVED_QA_20261206_002`, COMPLETE/exit0,
-forbrukt1/1/0. Ingen aktiv eller forberedt plan; alle seks globale treningsporterfalse.
-Ny scientific001 er også COMPLETE/forbrukt1/1/0; det ene fitbudsjettet er brukt.
-Ingen relaunch, ekstraepoch, ekstra controlfit, adopsjon eller TEST er innrømmet.
-TERMINAL mangler source_unchanged; null beholdes med separat RESULT-vitne.
-Originalkvitteringer og checkpoints er urørt.
+Siste ekte terminal er `M5_FROZEN_2023_INFERENCE_20261206_002`, COMPLETE/exit0,
+181,819988s, forbrukt1/1/0. Hele matchedkontrollen er fullført, vitenskapelig negativ.
+Ingen aktiv eller forberedt plan; alle seks globale treningsporterfalse. EgenSCI001,
+SavedQA002 og frossen2023_002 er lukket/forbrukt, ingen relaunch eller nyfit.
+TERMINALs manglende source_unchanged beholdesnull med separat RESULT-vitne=true.
+Originalkvitteringer/checkpoints er urørt. Hovedmålet er fortsatt aktivt, ikke oppnådd.
 
 ## Hovedfunn så langt
 
@@ -63,9 +63,10 @@ publisher vistefinalnavn førfsync;002 bruker eksisterende atomiskpublisher.001 
 |---|---:|---:|
 | HeleFIT pass2 |+0,000533449645|+0,000785339193|
 | SCORE2022 |+0,000276689405|+0,000461349593|
+| SCORE2023 |+0,000230335871|+0,000486846838|
 
 Nyarm er fortsatt bedre enn egenFIT-konstant påFIT, men beggeQ/A er dårligere enn
-konstanten i2022. Direkte lowerfjerning forbedrer ingen av de to primærkontrastene
+konstanten i både2022 og2023. Direkte lowerfjerning forbedrer ingen av de to primærkontrastene
 på disse populasjonene. Lokalgradientmotvirkning er derfor ikke tilstrekkelig
 forklaring på svak læring i dette ene matchede oppsettet. Énseed/tofastepass er
 ikke en generell dom over loss, kapasitet eller indikatorene.
@@ -81,33 +82,61 @@ SavedQA-metadata25filer er F_FULLFSYNC/hash/uavhengig readback-verifisert påMac
 alle6NPZ og273kilder er bevist dekket av eksisterende fysiskeSOURCE/FINAL, ikke
 kopiert om igjen. Ingen rådata, parentvekter eller nye vekter er pushet.
 
-## Neste låste kontroll
+## Frossen2023 er også gjennomført
 
-Ny frossen2023-inferens er kildekvalifisert, men ingen plan/payload/admission ennå:
-[Design](docs/M5_MATCHED_LOWER_FROZEN_2023_DESIGN_20261206.json).
-Eksakt navn `M5_FROZEN_2023_INFERENCE_20261206_002`, egne FINAL001472-vekter.
-Gjenbruk ferdige70684issues/70427known/257UNKNOWN, F1-statistikk og originale
-DATA2023-kontrakt med opprinnelig creation-scope. Nyttscope autoriserer konsum,
-ingen nydatajobb/fit.277B256forwards/tail28 og fastQ/A/uncertainty som originalen.
+EgneFINAL001472-vekter, samme ferdige2023data/creation-scope og låst Q/A/uncertainty.
+70684issues/70427known/257UNKNOWN beholdt;277B256forward/tail28. Én modell/strict
+model-onlyrestore, full10/RNG/modes og alle source/policy/inputbokenderbevart.
+0optimizer/backward/updates/refit/F1-targetpayload/TEST.19fysiske payloadåpninger,
+3NPZ/47felt+1PT; begge IO-vakter denied0.493uavhengige kontroller,0avvik.
+SOURCE447/FINAL183 fysisk F_FULLFSYNC/hash/uavhengig medlemsreadback på separatMac.
 
-Bare frozenworker og dens testfil er endret fra egenSCI273:271byteuendrede.
-OriginalDATA260→nyroute273:249uendrede,11endredefelles,13tilførte; eksplisitte
-hashbroer skiller historiske objective/metadataendringer fra de to nye eierne.
-Numerisk model/runtime/loss/metrics/contract/cap og alle vakter er uendret fraSCI.
-Creation-scope og ny consumption-scope holdes eksplisitt; originalgren/default består.
-71fokuserte workertester og28privatebackup-guards bestod. Første67PASS/4FAIL-logg er
-bevart; konkret manglende shortjob-refprojeksjon og testfixture ble rettet minimalt.
-Metadata-builder er testet med NPZ/PT/model/CUDA blokkert; ingen predictionclaim.
-Overleveringsleseren fikk en separat, avgrenset metadataobservasjon for QA002s
-manglende TEST-felt:382/382fokuserte testerbestod, originalterminal/sourceNone
-er urørt. Reader/test ligger utenfor273jobbeiere og endrer ingen numerisk funksjon.
-Fire historiske testforventninger ble forankret i faktiskgjeldende SCI/recovery-scope.
+Vitenskapelig `COMPLETE_NOT_QUALIFIED`: alle6pooledpunkter har gunstig fortegn,
+men bare4/12dag-/ukeintervaller støtter, alle mot egenT. Alle8intervaller mot
+alltidLONG/SHORT krysser0.309dag-/52ukeblokker,10000gyldige replikater hver,
+0udefinerte; ingen n_eff/uavhengighetsgaranti. Old/new-utvalgte pathmidler er ikke
+sammenlignet på ulike sidekohorter. Q/A-heleknownMSE er direkte sammenlignbar.
+NyQ er verre ennoriginal9/12måneder, A10/12, kun deskriptivt/ingen nyevalg.
 
-Neste: integrer/commit kilde, bygg eksakt plan, fersk preflight og fysiskSOURCE,
-deretter engangsadmission under stående autoritet. Fullfør2023 selv omFIT/2022
-allerede er negativt; ingen head/epoch/horizon/thresholdutvalg.2022/2023 er eksponert
-utvikling, ikke urørt bekreftelse. Individuell indikator-/TF-nytte, høyerehorisonters
-prognoser, stabil generalisering og handelsøkonomi er fortsatt åpne.
+Guard120samples/child0:GPU60/66°C,189,04W,1534MiB;CPU41°C/26,054W;
+minhost52,885GB/commit55,422GB. Faktisk200W-start og alle opprinnelige grenserPASS.
+Første signerte2s-probe feilet førpreflight/CLAIM; uendret andreprobe/preflightbestod,
+ingen nettverk-/timeout-/vaktendring. Varig timeoutårsak er ikke fastslått.
+71workercases,28privatebackup-guards og382readercases bestod; uendrede tester gjenbrukes.
+Bare to av273jobbeiere ble endret til nyfrossenroute; numerisk core/guards uendret.
+
+## Neste falsifiserbare årsakskontroll
+
+Aktivscope: `next_issue_relative_5TF_target_support_audit`, kun kildeforberedelse.
+Ingen nyplan, payloadjobb, NN eller fit er innrømmet. Gammelmatched/frozen-scope er
+lukket og kan ikke brukes pånytt. Nybounded TRAIN-only audit kan kvalifiseres under
+stående lokal autoritet uten rutinemessig brukerspørsmål.
+
+Nytt dokumentert dekningsgap: aktivsupervisjon er M5/300s/førstesju targets.
+HøyereTF-inputs innebærer ikke supervisjon av prognoser over timer/dager. Eksisterende
+arkiv har allerede35ATR-targets for issue-relative5/15/60/240/1440minutter. Dette er
+elapsedvinduer fra M5-issue, ikke neste hele nativeTF-bar. Terminal krever eksakt
+M5-close på issue+varighet; kjent availability=endpoint og endpoint<TRAINcutoff.
+ATR er egenTFs sist tilgjengeligeWilderATR14 etter deklarert kontrakt. D1=24timer,
+ingen fler-døgns-/holdregel. Ingen nyepriser/targets trenger genereres for støtteauditen.
+
+Eksisterende coverage-metadata deklarerer path-known av70579:
+M5=70311,M15=69871,H1=67901,H4=60215,D1=13002. D1 har57529sensurerte issues med
+code2(manglende forventet åpenbar) og48empty. Dette er en faktisk metadataindikert
+støttebegrensning, ikke en bevist klokke-/rådatadefekt eller forklaring på M5-fit.
+
+Minste nestejobb leser kun issue_ns/source_rows/regression/regression_mask/
+regression_available_ns fra det ene eksisterende F1_FIT_TARGETS.npz. Verifiser35
+kolonner/dtype/UNKNOWN/domene/endpointmodenhet og støtte i alle736B96batcher/tail19,
+uten å fjerneissues/fylle/klippe/endrecensor. Gjenbruk schema/cert/coverage i stedet
+for å beviseeksistens/horizonter en gangtil. Dagens allhead-positive tapsgate kan
+ikke ukritisk gjenbrukes før nullstøttebatcher er målt.
+
+Disse5feltene kan ikke selv revidere rååpningstidsklokke, ATR-asof eller nativebar-
+alignment. Eventuell gapårsaksrevisjon krever separat bundne råfelt; ukjent bevares.
+Individuell indikator-/TF-nytte, lengrehorisonters prognosenytte, stabil generalisering
+og handelsøkonomi er fortsatt åpne. Alle2022/2023resultater er eksponert utvikling,
+ikke urørt bekreftelse. Ingen adopsjon eller loss-/horizon-/threshold-/epochutvalg.
 
 ## Arbeidsgrenser og bevis
 
