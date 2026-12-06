@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_MULTI_HOUR_DIRECTION_LOW_ADVERSE_ALIGNMENT_SOURCE_PREPARATION",
+  "status": "M5_MULTI_HOUR_SOURCE_QUALIFIED_FULL_TRAIN_DATA_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Aligncanonicaltargets/fullnativemodel/loss/score to48sameissue5min-step horizons through4h; retainall5TForderedinputs. RemoveonlyownunqualifiedOLSdraft; qualifynewdata/fullTRAINaxis/freshINITIAL/mechanicsbeforetraining. Allsixflagsfalse.",
+  "next_action": "Prepareguarded12GCPUdata producer, fullTRAIN4-anchorparity andstreamingimmutablepublication; no rawdatajob/traininguntilnewexactqualification/oneuseadmission. Components128syntheticcasesqualified; genuineINITIAL/cold/learningpending.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_MULTI_HOUR_DIRECTION_LOW_ADVERSE_ALIGNMENT_SOURCE_PREPARATION",
+      "status": "M5_MULTI_HOUR_SOURCE_QUALIFIED_FULL_TRAIN_DATA_PREPARATION",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33988,7 +33988,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Aligncanonicaltargets/fullnativemodel/loss/score to48sameissue5min-step horizons through4h; retainall5TForderedinputs. RemoveonlyownunqualifiedOLSdraft; qualifynewdata/fullTRAINaxis/freshINITIAL/mechanicsbeforetraining. Allsixflagsfalse.",
+      "next_action": "Prepareguarded12GCPUdata producer, fullTRAIN4-anchorparity andstreamingimmutablepublication; no rawdatajob/traininguntilnewexactqualification/oneuseadmission. Components128syntheticcasesqualified; genuineINITIAL/cold/learningpending.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44452,7 +44452,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_DATA_OR_TRAINING",
+        "status": "TARGET_MODEL_COMPONENT_SOURCE_QUALIFIED_DATA_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -44517,10 +44517,32 @@
         ],
         "active_plan": null,
         "new_plan_exists": false,
-        "source_qualification": null,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_TARGET_MODEL_SOURCE_QUALIFICATION_20261206_001.json",
+          "sha256": "3b6e5332f028cab49766ed0db8390d26df907f21aa7059bc8af3d7f732d9a91e"
+        },
         "execution_authorized": false,
         "training_authorized": false,
-        "TEST_authorized": false
+        "TEST_authorized": false,
+        "input_reuse_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_TRAIN_INPUT_REUSE_METADATA_REVIEW_20261206_001.json",
+          "sha256": "5db46244b98d1de4a519ea883a63901ad72dc0176225323793993cacdc78f1aa"
+        },
+        "next_data_materialization": {
+          "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_DATA_JOB",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_PREPARATION_SCOPE_20261206_001.json",
+            "sha256": "64acb0cbe07f6cfb2c32e29aca435daf7b5dd83d4a8e51f7975f851985dad6d1"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "max_new_one_use_data_materializations": 1,
+          "active_plan": null,
+          "new_plan_exists": false,
+          "source_qualification": null
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

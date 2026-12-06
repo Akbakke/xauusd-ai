@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_MULTI_HOUR_DIRECTION_LOW_ADVERSE_ALIGNMENT_SOURCE_PREPARATION`.
+`M5_MULTI_HOUR_SOURCE_QUALIFIED_FULL_TRAIN_DATA_PREPARATION`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -196,7 +196,14 @@ vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneder
 
 ## Neste arbeid: rett hele horisontkjeden før ny trening
 
-Statuseier `multi_hour_path_alignment`; nytt scope er SOURCE_PREPARATION-only.
+Statuseier `multi_hour_path_alignment`; target/modell-kilde er komponentkvalifisert.
+87target-/41modellcases bestod; ingen genuineDATA/NN/INITIAL/fit er kjørt ennå.
+Helt nytt[batch,48,7]-hode og fastglobalmaskedloss er implementert; gammelmodell
+er byteuendret. FullTRAIN354550akse og eksisterendenormalisering matcher eksakte
+issue/sourcehashes ogcutoff2026Jan1 (metadatareview5db46244…). Ingen refit avinputs.
+`next_data_materialization` tillater bare kildeforberedelse til ny12GCPUproducer.
+4Gaudit er forlite forgrids; eksisterende12Gguard beholdes medstreamingNPZ-publisering
+ogfrigivelseavavlededegrids. Fullråparitet mot5/15/60/240min må bestå førdataadopsjon.
 Sammeissue-M5close er ankerforalle48horisonter. Bevar råterminal/MFE/konservative
 preMFE-MAElo/hi, pris/bps og eksplisittsameissue-M5ATR14. InputTF er fortsattfem;
 10min er en prognosehorisont, ingen oppfunnetTF. Fremtidsmasker blir aldriinput.

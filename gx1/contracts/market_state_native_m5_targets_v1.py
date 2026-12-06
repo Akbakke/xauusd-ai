@@ -258,8 +258,7 @@ def issue_path_contract():
     return {**json.loads(raw), 'contract_sha256': hashlib.sha256(raw).hexdigest()}
 
 
-def issue_path_excursion_bounds(ohlc, reference_price, *, direction):
-    """Pure price algebra, reusable with a separately qualified quote-side anchor."""
+def _issue_path_excursion_vectors(ohlc, reference_price, *, direction):
     _need(isinstance(ohlc, np.ndarray) and ohlc.dtype == np.float64
           and ohlc.ndim == 2 and ohlc.shape[1] == 4 and len(ohlc) > 0
           and np.isfinite(ohlc).all() and np.all(ohlc > 0)
@@ -276,6 +275,12 @@ def issue_path_excursion_bounds(ohlc, reference_price, *, direction):
         favorable = reference_price - ohlc[:, 2]
         adverse = ohlc[:, 1] - reference_price
         adverse_open = ohlc[:, 0] - reference_price
+    return favorable, adverse, adverse_open
+
+
+def issue_path_excursion_bounds(ohlc, reference_price, *, direction):
+    """Pure price algebra, reusable with a separately qualified quote-side anchor."""
+    favorable, adverse, adverse_open = _issue_path_excursion_vectors(ohlc, reference_price, direction=direction)
     peak = int(np.argmax(favorable))
     before = max(0., float(adverse[:peak].max())) if peak else 0.
     lower = max(before, 0., float(adverse_open[peak]))
@@ -285,6 +290,31 @@ def issue_path_excursion_bounds(ohlc, reference_price, *, direction):
     return {'mfe_price': float(favorable[peak]), 'pre_mfe_mae_lower_price': lower,
             'pre_mfe_mae_upper_price': upper, 'first_peak_index': peak,
             'first_worst_adverse_index': worst, 'extrema_order_code': order}
+
+
+def issue_path_excursion_prefix_bounds(ohlc, reference_price, *, direction):
+    """Canonical excursion facts for every nonempty prefix in one linear pass.
+
+    Strict new maxima preserve the scalar owner's first-tie convention. This
+    adds no event level, intrabar-order inference, clipping or calendar rule.
+    """
+    favorable, adverse, adverse_open = _issue_path_excursion_vectors(ohlc, reference_price, direction=direction)
+    index = np.arange(len(ohlc), dtype=np.int64)
+    favorable_max = np.maximum.accumulate(favorable)
+    new_peak = np.r_[True, favorable[1:] > favorable_max[:-1]]
+    peak = np.maximum.accumulate(np.where(new_peak, index, 0))
+    adverse_max = np.maximum.accumulate(adverse)
+    new_worst = np.r_[True, adverse[1:] > adverse_max[:-1]]
+    worst = np.maximum.accumulate(np.where(new_worst, index, 0))
+    before = np.r_[0., np.maximum(0., adverse_max[:-1])]
+    lower = np.maximum(np.maximum(before, adverse_open), 0.)[peak]
+    upper = np.maximum(np.maximum(before, adverse), 0.)[peak]
+    order = np.where(adverse[worst] <= 0, 3,
+        np.where(worst == peak, 0, np.where(worst < peak, 1, 2))).astype(np.int8)
+    return {'mfe_price': favorable[peak], 'pre_mfe_mae_lower_price': lower,
+        'pre_mfe_mae_upper_price': upper, 'first_peak_index': peak,
+        'first_worst_adverse_index': worst, 'extrema_order_code': order}
+
 
 
 def _issue_path_levels(value, *, source_ref, fold_upper_ns):
