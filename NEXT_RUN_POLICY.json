@@ -44542,6 +44542,19 @@
           "active_plan": null,
           "new_plan_exists": false,
           "source_qualification": null
+        },
+        "next_native_runtime": {
+          "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_NN",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_NATIVE_RUNTIME_SOURCE_PREPARATION_SCOPE_20261206_001.json",
+            "sha256": "0783673862143eda273c5b71e4b0f9daf575bbe5224a14757c8154e1aa38f9d3"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "active_plan": null,
+          "new_plan_exists": false
         }
       }
     },

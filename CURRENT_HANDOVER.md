@@ -209,6 +209,9 @@ preMFE-MAElo/hi, pris/bps og eksplisittsameissue-M5ATR14. InputTF er fortsattfem
 10min er en prognosehorisont, ingen oppfunnetTF. Fremtidsmasker blir aldriinput.
 BevarUNKNOWN ogalle kvalifiserteTRAINissues; ingen globalHmax/completecasefiltrering.
 
+Ny native runtime forberedes nå som opt-in: gammel runtime er F1/70579/Nx7 og
+avviser nullhoder. Kun ny worker/kontrakt og eksakt additive capped-ruter endres;
+alle gamle ruter/vakter beholdes. Ingen ekte NN/oppdatering eller plan er admitted.
 Ny opt-in modell/hode/tap/score må ha egenhorizonakse, nyidentitet, ferskINITIAL og
 kaldnextstep-paritet. Ingen gammelcheckpoint merkesom eller brukes somvitenskapelig
 initializer. Alle genuinehistorier/familier/D1kontekst beholdes. Lossmå brukevalid
