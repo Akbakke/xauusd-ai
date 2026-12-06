@@ -2,68 +2,90 @@
 
 ## Aktiv overtakelse og vedvarende årsaksmål
 
-Brukeren06.12 har bestilt at root overtar og arbeider målrettet med hvorfor
-alle genuine indikatorer og fem tidsrammer ennå ikke gir stabile, nyttige
-prognoser om markedssvingninger. Målet forblir aktivt; kontakt eller teknisk
-PASS avslutter det ikke. Eksisterende inputs/masker og den fullførte
-JSON-diagnosen nedenfor gjenbrukes.
+Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_ABLATION_DESIGN_NEXT`.
+Brukeren06.12 har bestilt målrettet årsaksarbeid om indikatorer, fem TF og
+prognoser om nyttige svingninger med liten konservativ MAE før MFE. Målet er
+aktivt og ikke oppnådd. Teknisk kontakt/PASS er ikke prediktiv nytte eller edge.
+NEXT_RUN_POLICY er eneste statuseier.
 
-Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_OPTIMIZER_SOURCE_TESTS_PASS`.
-Fullført scope: `current_work.direction_low_adverse_work.next_M5_gradient_diagnosis`.
-Faktisk FINAL/TRAIN96-audit er COMPLETE/exit0,52,5747s: én eval-forward,
-seks autograd.grad, null optimizer/oppdateringer/backward/fits/SCORE/TEST.
-Porten er lukket1/1/0; ingen aktiv eller forberedt plan. Alle seks globale
-treningsporter er false. Siste ekte terminal er denne gradientauditen.
-Modell/ONLINE/input/mål/tap og de259 gamle ikke-launcherkildene er uendret;
-fem eksakte additive capped-bindinger pluss åtte nye audit-/testeiere er bundet.
+Begge FINAL/TRAIN96-diagnoser er COMPLETE/exit0 og forbrukt1/1/0. Ingen aktiv
+eller forberedt plan; alle seks globale treningsporter false.001 tok52,5747s,
+002 tok54,7403s. Hver brukte samme FINAL001472 og første96 egne2021FIT-rader,
+én eval-forward/seks autograd.grad.002 leste autentiserte originale AdamW-
+momenter; ingen optimizerconstruct/restore/step, backward, fit, checkpoint-
+skriving, SCORE- eller TEST-payload. Original model/ONLINE/input/mål/tap/
+treningskode og generiske vakter er uendret. Siste ekte terminal er002.
 
-Hele FIT70579 og de eksakte96-raders issue/source-hashene ble kvalifisert
-før modellbygging.3NPZ/47felt+FINAL ble autentisert,16binære inputåpninger,
-én model-only restore, full10/RNG/modes/input/source/policy-bokender bevart,
-null IO/firewallavslag. SOURCE på separat Mac har339 SHA/readback-verifiserte
-medlemmer og F_FULLFSYNC. FINAL har87 uavhengig SHA-/medlemsreadback-
-verifiserte medlemmer på separat Mac. Begge kvitteringer er bundet i policy.
+Samlet bevis:
+- [docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json](docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json)
+- [docs/M5_FINAL_TRAIN96_OPTIMIZER_REVIEW_20261206.json](docs/M5_FINAL_TRAIN96_OPTIMIZER_REVIEW_20261206.json)
 
-Samlet kontroll: [docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json](docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json).
+Hele FIT70579 ble kvalifisert før modellbygging; samme96-raders issue/source-
+hasher og alle sju mål kjente96/96.3NPZ/47felt+FINAL ble autentisert med16
+åpninger per jobb. Full10/model/input/source/policy/RNG/modes/.grad-bokender
+bevart, null IO-/firewallavslag.001 SOURCE339/FINAL87 og002 SOURCE360/FINAL101
+på separat Mac er F_FULLFSYNC/hash/uavhengig medlemsreadback-verifisert.
+002 har271kildeeiere:262gamlebyteuendret, seks avgrensede audit-/test-/matcher-
+utvidelser og tre nye helper-/testeiere. Kjernegradientdiagnosen er JSON-
+identisk med001 når planbinding og ny optimizergeometri tas ut.
+
 Alle seks tapsgradienter når88 familie-/TF-ruter og557 parametertensorer.
-Ingen frakoblede genuine kontinuerlige felt ble målt på dette panelet;82nuller
+Ingen frakoblede genuine kontinuerlige felt ble målt på panelet.82nullpartials
 er75 bevisst dedupliserte kontekstaliaser og7 nominelle kategori-inputs.
-Dette beviser kontakt, ikke brukbar informasjon eller indikatornytte.
+Dette beviser kontakt, ikke at alle indikatorer gir prediktiv merverdi.
 
-NedreMAE/retningskontrast har negativt parameterdot i30/35 backbonegrupper
-(samlet backbonecos−0,1470083), mens samlet tapsgradient mot kontrast fortsatt
-er positiv (backbonecos+0,2247876). Rånormen for nedreMAE er5,53ganger
-kontrastnormen;99,46% av samlet gradientkvadrat ligger i readout. Normer er
-parameteriseringsavhengige og beviser ikke AdamW-oppdateringer eller en rotårsak.
-Alle outputadjoints er eksakte analytiskeF32casts. Målt parameterklosurrelativL2
-er omtrent1,08e−7; ingen kvalifisert fullnativeVJP-feilgrense er konstruert.
-Egen konsistenskontroll39063 sammenligninger ga0avvik; dette er JSON-kontroll,
-ikke nye testcases eller rågradientreplay.
+NedreMAE/retningskontrast motvirker hverandre i30/35 backbonegrupper i rå
+parametergeometri; samlet backbonegradient støtter fortsatt kontrast lokalt.
+Den nye AdamW-kontrollen fant faktisk557momenttilstander med teller1472,
+0lazy-init/skip. Målt CUDA-F32norm1,851294994 gir c=0,5401621461. Felles total-
+basert skalering og innkommende momenter gir F64-forslag med g_contrast·delta:
 
-Neste scope er kildeforberedelse: `next_M5_optimizer_direction_diagnosis`, ny002.
-Lagrede momenter og felles totalbasert clipping/skalering må undersøkes før
-rågradientmotvirkning kan tilskrives faktisk læringsretning. Eksakt002-utvidelse
-bruker eksisterende worker/guards og en renCPU/F64-geometrihelper; ingen
-optimizerconstruct/restore/step.271kildeeiere,262gamlebyteuendret; fem eksisterende
-audit-/testeiere og én matcherlinje utvides, tre nye helper-/testeiere tilføyes.
-230fokusertecases er kvalifisert:107kontrakt/cap+37worker+29nyprobe+29helper+9runtime,
-pluss19uendrede metrics-cases gjenbrukt. CPUskalarer er eksplisitt CPUbundet,
-også under ambient meta-device. En ny testfixtureimport ble rettet før payload;
-originale logger er bevart. Metadata/preflight/SOURCE gjenstår før002admisjon.
-001 er forbrukt og skal aldri relanseres. Plan/admisjon/payload er ennå ikke startet.
+| Omfang/bidrag | Dot, negativt betyr lokal kontrastnedgang |
+|---|---:|
+| Samlet forslag |−0,000143643648|
+| Backbone samlet |−0,000072005251|
+| Readout samlet |−0,000071638397|
+| Backbone nedreMAE-bidrag |+0,000037761019|
+| Backbone innkommende momentum |−0,000023793082|
 
-GPU-topp48/50°C,168,03W,9370MiB; CPU40°C/50,18W, hostminne minst54,22GB og
-commitheadroom48,56GB. Fersk200W-startkontroll bestod. Første metadata-preflight
-stoppet på uendret2s-telemetri før CLAIM; samme signerte probe og ny preflight
-bestod uten reset/timeout-/vaktendring. En for snever metadata-pakkesti ble rettet
-i privat kopiverktøy før arkiv/NN; originale feil og scopekopier er bevart.
+Bare5/35 backbonegrupper har ugunstig samlet fortegn.99,9853% av forslagets
+norm² ligger i backbone, selv om rågradientnormen var dominert av readout.
+Rånormen beviser derfor ikke at backbone ikke oppdateres. Dette F64-forslaget
+inkluderer ideell decay; separat F32-faktoravrundingskorreksjon inngår ikke i
+summen. Faktor0,99999999 avrundes til1,0F32, men full native stegparitet er
+ikke målt. Ingen parameter ble oppdatert. Fortegn gjelder lokal infinitesimal
+retning i FINAL/eval96, ikke faktisk endelig steg, historisk dropouttrening,
+heleFIT eller generalisering. Målt F64-proposalclosureL2=8,22e−18 og native
+VJP-residual er rapportert uten gjettet hard feilgrense.
 
-Designpresisering før payload: en sumfeilgrense for returnerte gradienter
-dekker ikke seks separate F32-backwards. Ekte taps-/adjointalgebra er kvalifisert;
-fullnative gradientklosur rapporteres som målt residual uten gjettet PASS.
-Kategorier, masker, konstanter og aliaser skilles fra kontinuerlige felt;
-null lokalderivert er ikke et bevis for en ubrukelig indikator.
-Underliggende læringsårsak, prediktiv TF-nytte og edge krever tolkning og egne bevis.
+001 fikk39063 konsistenskontroller uten avvik.002 fikk2714 gyldige JSON- og
+aritmetikkontroller uten faktisk inkonsistens;60 kontroller med feil antakelse
+om separat decaykorreksjon ble ekskludert, ikke kalt PASS.230 fokuserte cases
+kvalifiserer002, inkl19 gjenbrukte uendrede metrics-cases. Påkrevde repo-hooks,
+syntaks, shellsyntaks og diffkontroll bestod.002s39 vaktsamples: GPU48/50°C,
+172,7W,9370MiB; CPU39°C/45,518W; minhost53,686GB/commit47,888GB.200W-start og
+alle eksisterende grenser bestod. Første uendrede2s telemetripreflight feilet
+curl28 førCLAIM; samme signerte probe og neste preflight bestod uten endring.
+Originale logger er bevart. TERMINAL mangler source_unchanged; policy beholder
+null, med separat autentisert RESULT-vitne=true.
+
+Påviste forhold er liten målt fullFIT-kontrastgevinst i de trente prognosene,
+svak senere overføring og lokal motvirkning fra nedreMAE. Full frakobling og
+samlet feilrettet AdamW-forslag støttes ikke på panelet. Motvirkning er ennå
+ikke vist å være årsaken til dårlig læring. Aktiv kandidat trener bare sju
+M5+300s-midler; fem TF som inputs er ingen egen prognosekvalifikasjon over
+timer/dager. Verken full læringsårsak, TF-/indikatornytte eller edge er isolert.
+
+Neste ene årsaksspørsmål er om direkte nedreMAE-supervisjon hemmer nyttig
+retningslæring. `next_M5_matched_loss_ablation_design` gir bare kilde-/design-
+forberedelse av én matchet ablasjon: samme genuineinputs/femTF, fersk matchet
+initialisering, samme batchorden/budsjett og forhåndslåste fullFIT-/senere
+kontrastmetrikker; bare direkte nedreMAE-supervisjon skal avvike. Fysisk
+lower/upper-kobling og tapsidentitet må avklares. Dette er en forsknings-
+kontroll, ikke adopsjon av usuperviserte lower-prognoser. BedreFIT uten bedre
+senere score avgrenser overføring; ingen forbedring svekker denne hypotesen.
+INGEN ablasjonskode, ny plan, fit eller trening er innrømmet.001/002 relanseres
+aldri, og ingen ny gradientpanelserie er nødvendig før dette designarbeidet.
 
 ## Gjeldende status og arbeidssted
 
@@ -218,17 +240,13 @@ EksakteSHA og anker: node.final_review; node.scope_authorization/design/source_q
 - M5_FROZEN_2023_INFERENCE_20261206_001/RESULT.json
 - M5_FROZEN_2023_INTEGRATED_FINAL_REVIEW_20261206_001.json
 
-Neste begrunnede mekanikkdesign er `FROZEN_FINAL_TRAIN96_ADAMW_PROPOSAL_GEOMETRY`:
-samme FINAL og faste96rader, én eval-forward/seksVJPs, originale optimizer-
-momenter lest kun etter full10autentisering; ingen optimizerconstruct/restore/step.
-Alle komponenter må bruke samme canonical clipping og totalbaserte andre-moment-
-nevner. Innkommende momentum, komponentbidrag og målt VJP-residual skilles.
-F64-formelen og ideell decay er ingen bitlik F32CUDA-oppdatering. Fortegnet mot
-kontrast er kun lokal infinitesimal retning på frossent eval-panel, ikke historisk
-trening, endelig oppdatering eller generalisering. Kodeforberedelse er autorisert;
-ny eksakt kilde-/ressurs-/IO-kvalifisering, plan og SOURCE/FINAL må bestå før en
-separat automatisk engangsadmisjon. Gammel001plan åpnes aldri igjen. Ingen ny
-trening,2023-fit, terskel-/readoutvalg, SCORE eller TEST åpnes.
+De to FINAL/TRAIN96-mekanikkspørsmålene er nå fullført som001/002 ovenfor.
+Neste er bare matchet nedreMAE-supervisjonsablasjon som kildedesign. Ingen
+ny fit, løpende epokeserie, lossvekt-/terskel-/readoutvalg, SCORE/TEST eller
+gammel plan er åpnet. Eksakt ny kvalifisering og separat adgang trengs før
+et eventuelt senere forsøk; training_enabled=false består inntil riktig admisjon.
+Integrator kan kvalifisere og registrere ny eksakt lokal engangsadgang innen
+stående autoritet uten rutinemessig nytt brukerspørsmål.
 DATA/RUNS ryddes baremed retention-eier. Periodisk omstart07/19Europe/Oslo består,
 skipvedaktivitet/ukjent. Siste07-kontrollutsattførdispatch: gammelvedlikeholds-kildebinding
 trenger kvalifisering motnykilde. Ingennyomstart i dennestudien; sisteverifiserteWindowsboot8.

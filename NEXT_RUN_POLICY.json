@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_OPTIMIZER_SOURCE_TESTS_PASS",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_ABLATION_DESIGN_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Authenticate actual metadata-only worker, publish one fresh002plan after source qualification, pass unchanged preflight and physical SOURCE, then admit one frozen read-only AdamW geometry diagnosis. No training/optimizer update/SCORE/TEST or001replay.",
+  "next_action": "Prepare one matched lowerMAE-supervision ablation design from the measured shared-gradient opposition and favorable total AdamW proposal. Source/design only; training remains disabled, no new plan, fit, SCORE/TEST or old001/002replay.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Gradient001 reviewed and closed; exact002 CPUproposal geometry source/focusedtests complete. Qualify metadata and unchanged guarded one-use diagnosis next.",
+    "current_activity": "Allcontinuousfield contact and sharedcomponent opposition measured. TotalF64AdamWproposal locally supportscontrast; causalinterference on fullFIT/latertransfer remains open. Prepare matchedresearchdesign only.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,11 +7407,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "M5_FINAL_TRAIN96_ZERO_UPDATE_GRADIENT",
+    "latest_terminal_role": "M5_FINAL_TRAIN96_ZERO_UPDATE_OPTIMIZER_GEOMETRY",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/TERMINAL.json",
-      "sha256": "a837a2accca5c43d2992724402ef9e28644c5d09fe7d2131066c82aa878393ca"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/TERMINAL.json",
+      "sha256": "3b2339889f9a406a404682079b963db1b41d904531313c2eae13f084beb48f23"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": null,
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Authenticate actual metadata-only worker, publish one fresh002plan after source qualification, pass unchanged preflight and physical SOURCE, then admit one frozen read-only AdamW geometry diagnosis. No training/optimizer update/SCORE/TEST or001replay.",
+    "next_action": "Prepare one matched lowerMAE-supervision ablation design from the measured shared-gradient opposition and favorable total AdamW proposal. Source/design only; training remains disabled, no new plan, fit, SCORE/TEST or old001/002replay.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -16031,9 +16031,9 @@
       "required_next_boundary": "Define a separate native GC mask/representation/contract and fresh input parity before considering a source-bound native M5 learning plan; do not relaunch 007 or auto-launch the old D1 recipe."
     },
     "latest_terminal_evidence_gaps": [
-      "One fixed earlier TRAIN96 panel does not establish predictive indicator/TF utility or generalization.",
-      "Separate F32 native VJP error bound is unqualified; residual is reported, not a numerical PASS.",
-      "Actual findings still require independent review and FINAL preservation before scientific interpretation."
+      "One fixed FINAL/eval96 panel does not establish predictive indicator/TF utility or generalization.",
+      "Native F32 VJP/optimizer-step parity is unqualified; F64idealdecayproposal and all closure residuals are reported as measurements.",
+      "Causal effect of direct lowerMAE supervision on wholeFIT learning and latertransfer is untested; next matchedablation is source/design-only."
     ],
     "strategic_feature_review_20261017": {
       "status": "ANALYSIS_AND_GAP_REPORT_COMPLETE_NO_NEW_EXPERIMENT",
@@ -23079,7 +23079,7 @@
         "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
         "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
       },
-      "current_phase": "Ongoing cause diagnosis after all genuine continuous field contact and shared-gradient opposition were measured; next read-only optimizer proposal geometry. Higher-TF predictive utility, later transfer and economic edge remain unqualified.",
+      "current_phase": "Ongoing cause diagnosis: allcontinuousfieldcontact; local lowerMAE opposition but favorable totalF64AdamWproposal. Next matched supervision-ablation source/design only; trainingdisabled and minutes-to-days/featureutility/transfer/edge unqualified.",
       "entry_decision_cadence_seconds": 300,
       "future_outcome_queries": "Next entirely future bar high-low state window is explicitly bound on all five current TF; this does not qualify a universal latent regime, arbitrary dynamic horizons, intrabar extrema order or trade holding limits.",
       "latest_operator_clarification_date": "2026-11-21",
@@ -23096,7 +23096,7 @@
       "main_goal_not_completed_by_coverage_audits": true,
       "issue_path_research_priority": "Operator03.12: meaningful trends from minutes to hours/days, little preceding adverse movement; small/noisy changes not target opportunities; no guessed threshold or utilityweight."
     },
-    "active_readiness_generation": "Optimizer002 implementation:271owners/262oldbyteunchanged;230focusedcases qualified including19unchangedmetrics reused. Actual metadata/preflight/SOURCE/one-use admission still pending.",
+    "active_readiness_generation": "Optimizer002 source63657bfdf/271owners COMPLETE with SOURCE360/FINAL101. Both001/002consumed. Next matchedlowerMAE ablation is source/design-only, no fitplan or executionauthority.",
     "read_only_oanda_terms_20261019": {
       "status": "COMPLETE_CONSUMED_EXACT_TWO_READS_NO_REMAINING_AUTHORITY",
       "authorized_utc_recorded": "2026-10-19T04:32:07.684970+00:00",
@@ -24744,7 +24744,7 @@
       "path": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_DIRECTION_READOUT_COMPARISON_20261108_001/TERMINAL.json",
       "sha256": "ffd6757329a659536c020b5068f429e25a80fc444c641d7424d7017dc5c423f1"
     },
-    "terminal_exit_code_origin": "Exact latest gradient001 TERMINAL.exit_code0; original terminal lacks source_unchanged, preserved null; separate RESULT source witness true.",
+    "terminal_exit_code_origin": "Exact latest optimizer002 TERMINAL.exit_code0; originalterminal lacks source_unchanged, retainednull; authenticated RESULT supplies separate true source/policy/input witness.",
     "latest_throughput_measurement_design": {
       "path": "/home/andre2/GX1_RUNS/DIRECTION_DIAGNOSTIC_EXECUTION_PROGRAM_20261025_01a171d2/F_FROZEN_EXTRACTION_THROUGHPUT_MEASUREMENT_DESIGN_001.json",
       "sha256": "572bcbe54cb67e7d477c40272c3bde3ff179d9b349499643849d09493c1f4684"
@@ -24906,8 +24906,8 @@
       "sha256": "c30946767a52650ec071f0457ea8b127d0d7bd38c556922b34d139897edc040e"
     },
     "latest_terminal_review": {
-      "path": "/home/andre2/src/GX1_CURRENT/docs/TA_M5_LOCKED_SHRINK_NATIVE_REVIEW.json",
-      "sha256": "8f02405954730e4e9cf62da45131d7ae2c1fe76f2501b4f63cb2667147b13bab"
+      "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FINAL_TRAIN96_OPTIMIZER_REVIEW_20261206.json",
+      "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
     },
     "frozen_partition_completed_units": {
       "terminal_later_full": {
@@ -25020,7 +25020,7 @@
       "unsaved_updates": 25,
       "FINAL_verified": true
     },
-    "current_native_launch_scope": "NO_ACTIVE_LAUNCH_GRADIENT001_CONSUMED_OPTIMIZER_DESIGN_ONLY",
+    "current_native_launch_scope": "NO_ACTIVE_LAUNCH_GRADIENT001_AND_OPTIMIZER002_CONSUMED",
     "current_host_interruption": {
       "path": "/home/andre2/GX1_RUNS/DIRECTION_FAMILY_ADDED_VALUE_20261030_01a18c19/FIT_CHART_GEOMETRY_001/CONNECTION_LOSS_OBSERVATION_001.json",
       "sha256": "b399a59dc7af1e8b0af84c8c135d5b4efe96ac3eaa74aa4f7fb54ee8a3ce9882"
@@ -28035,7 +28035,7 @@
       "path": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_ANCHOR_SPAN_SHORT_LEARNING_20261112_002/EXPERIMENT_REVIEW.json",
       "sha256": "11a77d1a4b16103ef9455664c13c63b2358ccd8b1ce1e047239eeaff61ed72c8"
     },
-    "source_unchanged_terminal_scope": "Gradient001 TERMINAL omitted source_unchanged; policy keeps null. Authenticated RESULT independently binds true source/policy/input bookends during the completed job.",
+    "source_unchanged_terminal_scope": "Optimizer002 TERMINAL omits source_unchanged; policyretainsnull. Authenticated RESULT independently binds true source/policy/input bookends during completed job. SOURCE360/FINAL101 and independent review are complete.",
     "latest_full_prefix_learning_review": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/TA_FULL_PREFIX_LEARNING_REVIEW.json",
       "sha256": "488e11dd8c8fcc0a49b026da1e4833754136f36dbb4f4a74b0f9159a64a1524b"
@@ -28204,7 +28204,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_OPTIMIZER_SOURCE_TESTS_PASS",
+    "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_ABLATION_DESIGN_NEXT",
     "observed_utc": "2026-12-06T13:23:58.779933+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -28641,7 +28641,7 @@
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
     "training_started_scope": "Original M5 low-adverse seven-mean model completed two2021FITpasses/1472updates; later2023 evaluation and current aggregate diagnosis performed zero parameter updates. Historical training_started=true records that original fit, not an active job.",
-    "current_execution_mode": "optimizer002_source_tests_complete_no_plan_no_payload",
+    "current_execution_mode": "optimizer002_complete_matched_loss_ablation_source_design_only",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
       "sha256": "4636ee737998ab1e2e0b310d942c42d4e17edd467c43763574f2246db25c4394"
@@ -33976,7 +33976,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_OPTIMIZER_SOURCE_TESTS_PASS",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_ABLATION_DESIGN_NEXT",
       "observed_utc": "2026-12-06T12:41:24.168713+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33989,14 +33989,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Authenticate actual metadata-only worker, publish one fresh002plan after source qualification, pass unchanged preflight and physical SOURCE, then admit one frozen read-only AdamW geometry diagnosis. No training/optimizer update/SCORE/TEST or001replay.",
+      "next_action": "Prepare one matched lowerMAE-supervision ablation design from the measured shared-gradient opposition and favorable total AdamW proposal. Source/design only; training remains disabled, no new plan, fit, SCORE/TEST or old001/002replay.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "M5_OPTIMIZER_DIRECTION_METADATA_QUALIFICATION",
+      "current_stage": "M5_MATCHED_LOWER_SUPERVISION_ABLATION_SOURCE_DESIGN",
       "known_limits": [
         "2021FIT and2022/2023 SCORE are exposed internal research;2023 is not untouched confirmation.",
         "Current candidate supervises seven M5 five-minute means. M15/H1/H4/D1 are causal inputs, not four additional trained targets in this pilot; broader future horizons remain unqualified.",
@@ -42947,8 +42947,8 @@
         },
         "progress_reporting": "Meaningful changes/results/blockers; no minute polling or filler work.",
         "latest_diagnosis": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_INTEGRATED_REVIEW_20261206_001.json",
-          "sha256": "54792e83f1aa02866de278cc4e5115b2efc0ba4ee5bfcbdbbc9bfaeb1d37b8d8"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_INTEGRATED_REVIEW_20261206_002.json",
+          "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
         },
         "first_phase_completed_utc": "2026-12-05T16:29:52.529307+00:00",
         "root_cause_fully_isolated": false,
@@ -43004,7 +43004,8 @@
         "latest_M5_frozen_evaluation_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INTEGRATED_FINAL_REVIEW_20261206_001.json",
           "sha256": "83879131afbe7cbfd6e046944a7a44b84d4fa05b2f3284c5e8a96b24870e4adf"
-        }
+        },
+        "phase": "LOCAL_OPTIMIZER_GEOMETRY_MEASURED_MATCHED_CAUSAL_ABLATION_DESIGN_NEXT"
       },
       "next_H4_support_signal": {
         "status": "DIAGNOSIS_COMPLETE_NO_WORKING_CORRECTION",
@@ -43771,14 +43772,14 @@
         "sha256": "54792e83f1aa02866de278cc4e5115b2efc0ba4ee5bfcbdbbc9bfaeb1d37b8d8"
       },
       "next_M5_optimizer_direction_diagnosis": {
-        "status": "SOURCE_TESTS_PASS_METADATA_PREFLIGHT_SOURCE_NEXT",
+        "status": "COMPLETE_REVIEWED_LOCAL_PROPOSAL_NOT_GLOBAL_OPTIMIZER_BLOCK_ROOT_CAUSE_OPEN",
         "parent_gradient_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_INTEGRATED_REVIEW_20261206_001.json",
           "sha256": "54792e83f1aa02866de278cc4e5115b2efc0ba4ee5bfcbdbbc9bfaeb1d37b8d8"
         },
         "question": "At the same fixed frozen diagnostic point, how do incoming optimizer momentum, shared clipping and total-gradient second-moment scaling transform the observed component opposition?",
         "proposed_new_run_id": "M5_FINAL_TRAIN96_GRADIENT_20261206_002",
-        "source_preparation_authorized": true,
+        "source_preparation_authorized": false,
         "execution_authorized": false,
         "training_authorized": false,
         "optimizer_construction_or_update_authorized": false,
@@ -43798,7 +43799,71 @@
         "extension_delta": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_EXTENSION_DELTA_20261206_002_V002.json",
           "sha256": "c3c429cd5d96680ed73999749d001a59d47d54f66499bf4a4659f05adbd3ccaf"
+        },
+        "source_qualification": {
+          "gx1_native_m5_low_adverse_optimizer_geometry_v1_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_SOURCE_QUALIFICATION_20261206_002.json",
+            "sha256": "646bad657f9c4b71ac1fb6ecd46add9a3d514ffffc10f5a197acd2fafb289ba8"
+          }
+        },
+        "jobs": {
+          "gradient": {
+            "stage": "m5_final_train96_gradient_20261206_002",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_PLAN.json",
+              "sha256": "9b52a5980c12e1135c9020ed57482f4e2e95542e69ff4c925f69762eb0470de7"
+            },
+            "role": "gradient",
+            "status": "CLOSED_CONSUMED_COMPLETE",
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/CLAIM.json",
+              "sha256": "bb05599c9faeba89194e1cda93e97af5d80f1674b97fcbab7dcd1d731275355e"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/RESULT.json",
+              "sha256": "7b1e590b414c062252f87bb6c77f4c62752c44928dd940751d03f3d10e8b91b4"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/TERMINAL.json",
+              "sha256": "3b2339889f9a406a404682079b963db1b41d904531313c2eae13f084beb48f23"
+            }
+          }
+        },
+        "final_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_INTEGRATED_REVIEW_20261206_002.json",
+          "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
+        },
+        "published_report": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FINAL_TRAIN96_OPTIMIZER_REVIEW_20261206.json",
+          "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
         }
+      },
+      "latest_optimizer_geometry_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_INTEGRATED_REVIEW_20261206_002.json",
+        "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
+      },
+      "next_M5_matched_loss_ablation_design": {
+        "name": "MATCHED_LOWER_MAE_SUPERVISION_ABLATION_SOURCE_DESIGN_ONLY",
+        "question": "Does removing only direct lowerMAE supervision improve wholeFIT directional contrast and the same locked laterdevelopment relative to matched original supervision?",
+        "purpose": "Test causal lossinterference rather than infer it from localgradient opposition. ImprovedFIT without improvedlaterscore localizes transfer; neither improvement weakens this specific explanation.",
+        "required_future_controls": [
+          "Fresh matched initialstate and ownfullINITIAL qualification, unchanged genuineinputs/families/fiveTF/normalization/trainingorder/budget.",
+          "Only direct lowerMAE supervision differs; physicalpredictioncoupling and lossidentity must be explicitly documented. Ablation is a researchcontrol, not an adopted sevenmean model.",
+          "One preregistered matchedcontrast, fullissue/knownUNKNOWN accounting and sameprior references. No grid/threshold/head/epochselection or TEST.",
+          "Active mean7M5 study remains five-minute scope; broader minutes-to-days objective requires separately qualified target coverage."
+        ],
+        "source_preparation_authorized": true,
+        "training_authorized": false,
+        "execution_authorized": false,
+        "new_plan_exists": false,
+        "parent_optimizer_geometry_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_INTEGRATED_REVIEW_20261206_002.json",
+          "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
+        },
+        "active_plan": null,
+        "repeat_operator_confirmation_for_source_preparation_required": false,
+        "new_exact_qualified_local_one_use_admission_may_be_registered_by_integrator_under_standing_authority": true,
+        "repeat_operator_question_not_required_merely_because_technical_gate_is_currently_closed": true
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -141041,6 +141106,83 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_FINAL_MANIFEST.json",
         "sha256": "4cd77ff0745e252569808cd2f13ebacd263078b80b4296f257fdaec182559c48"
+      }
+    }
+  },
+  "m5_final_train96_gradient_20261206_002": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_PLAN.json",
+      "sha256": "9b52a5980c12e1135c9020ed57482f4e2e95542e69ff4c925f69762eb0470de7"
+    },
+    "role": "gradient",
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_SOURCE_QUALIFICATION_20261206_002.json",
+      "sha256": "646bad657f9c4b71ac1fb6ecd46add9a3d514ffffc10f5a197acd2fafb289ba8"
+    },
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_verified": true,
+    "FINAL_backup_verified": true,
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_SOURCE_RECEIPT.json",
+        "sha256": "0295c90287ab4fedcdc56f89ee0eca365f121c57cce7aa6b8859d25169f70441"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_SOURCE_MANIFEST.json",
+        "sha256": "d83be315b26c3466464371f5d77f153ff1ee1a632cfea96f431ad0ff790017f5"
+      }
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_PREFLIGHT.json",
+      "sha256": "764cba1bc4cbf20e5613c5ebaabc0f3c8a3e13e6e3d2f10a0d424a9934bd63ac"
+    },
+    "preflight_observation": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_PREFLIGHT_OBSERVATION.json",
+      "sha256": "8786901af0a3a55c1d12d8de98d7aabaa59552b087e547f84202a0b78b1005f0"
+    },
+    "admitted_utc": "2026-12-06T14:17:30.934058+00:00",
+    "optimizer_authorized": false,
+    "actual_launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_ACTUAL_LAUNCH.log",
+      "sha256": "394ce6e052bf3300692834e292dde4da71bebf980998825f053616846c4d002f"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/CLAIM.json",
+      "sha256": "bb05599c9faeba89194e1cda93e97af5d80f1674b97fcbab7dcd1d731275355e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/RESULT.json",
+      "sha256": "7b1e590b414c062252f87bb6c77f4c62752c44928dd940751d03f3d10e8b91b4"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/TERMINAL.json",
+      "sha256": "3b2339889f9a406a404682079b963db1b41d904531313c2eae13f084beb48f23"
+    },
+    "actual_guard_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FINAL_TRAIN96_GRADIENT_20261206_002.guard.XQlhL7KG.log",
+      "sha256": "e6fb9f9a1a57c54070112c789403f84c6207f08921e12f3fda163bd47e98fdce"
+    },
+    "actual_stdio_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FINAL_TRAIN96_GRADIENT_20261206_002.trainer.dh1zkxN5.log",
+      "sha256": "53a5cfa2fde8283d0a1dbc4c5d9fb86f306fc7b790ad6855136438654b4f122c"
+    },
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_FINAL_RECEIPT.json",
+        "sha256": "2aea97ce914b45d3e9d405fe07e3365064d1a93af28684dccb2969b0f61a3c3f"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_FINAL_MANIFEST.json",
+        "sha256": "6818fdefa78f503ed175647688756fc7ed7d26452f1b150ce79748fcf601711f"
       }
     }
   }

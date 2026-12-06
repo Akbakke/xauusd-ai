@@ -1,0 +1,547 @@
+{
+  "FINAL_backup": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_FINAL_MANIFEST.json",
+      "sha256": "6818fdefa78f503ed175647688756fc7ed7d26452f1b150ce79748fcf601711f"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_FINAL_RECEIPT.json",
+      "sha256": "2aea97ce914b45d3e9d405fe07e3365064d1a93af28684dccb2969b0f61a3c3f"
+    }
+  },
+  "SOURCE_backup": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_SOURCE_MANIFEST.json",
+      "sha256": "d83be315b26c3466464371f5d77f153ff1ee1a632cfea96f431ad0ff790017f5"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_SOURCE_RECEIPT.json",
+      "sha256": "0295c90287ab4fedcdc56f89ee0eca365f121c57cce7aa6b8859d25169f70441"
+    }
+  },
+  "actual_acceptance": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_ACTUAL_ACCEPTANCE.json",
+    "sha256": "e051b7748e0f0e6fcc9203d9c503595f9f0bdc8b5040e25449d3dd9c77f3fa7a"
+  },
+  "aggregate_proposal_geometry": {
+    "body": {
+      "coordinates": 6913245,
+      "parameters": 555,
+      "proposal_closure_L2": 8.220029756516273e-18,
+      "proposal_closure_max_abs": 8.131516293641283e-20,
+      "raw_VJP_residual_L2": 2.5695398059718173e-08,
+      "terms": {
+        "additive_sum": {
+          "L2": 0.052901595368824106,
+          "dot_canonical": -0.001377656606138352,
+          "dot_contrast": -7.2005250654831e-05,
+          "squared_L2": 0.002798578792566792
+        },
+        "common": {
+          "L2": 0.016166631038733358,
+          "dot_canonical": -0.00043657588954716843,
+          "dot_contrast": -2.7397368405709726e-06,
+          "squared_L2": 0.0002613599591425368
+        },
+        "contrast": {
+          "L2": 0.003902566543949364,
+          "dot_canonical": -4.821210182347179e-05,
+          "dot_contrast": -4.954143643415211e-05,
+          "squared_L2": 1.5230025629952884e-05
+        },
+        "decay_factor_rounding_correction": {
+          "L2": 1.711073717780364e-06,
+          "dot_canonical": 4.815854392208121e-10,
+          "dot_contrast": 6.729026007254354e-11,
+          "squared_L2": 2.927773267678716e-12
+        },
+        "direct_proposal": {
+          "L2": 0.052901595368824106,
+          "dot_canonical": -0.001377656606138352,
+          "dot_contrast": -7.2005250654831e-05,
+          "squared_L2": 0.002798578792566792
+        },
+        "ideal_decay": {
+          "L2": 1.711073717780364e-06,
+          "dot_canonical": -4.815854392208121e-10,
+          "dot_contrast": -6.729026007254354e-11,
+          "squared_L2": 2.927773267678716e-12
+        },
+        "incoming_momentum": {
+          "L2": 0.04573762383881515,
+          "dot_canonical": -0.00023869123821100623,
+          "dot_contrast": -2.3793081541099242e-05,
+          "squared_L2": 0.002091930234420952
+        },
+        "lower": {
+          "L2": 0.015459437406247232,
+          "dot_canonical": -0.0006066223468675062,
+          "dot_contrast": 3.7761018883992385e-05,
+          "squared_L2": 0.00023899420491767614
+        },
+        "signed_cross": {
+          "L2": 0.0011293771864353945,
+          "dot_canonical": -1.1226607420559357e-05,
+          "dot_contrast": -9.228784046356831e-07,
+          "squared_L2": 1.2754928292407279e-06
+        },
+        "terminal": {
+          "L2": 0.0035569467945199044,
+          "dot_canonical": -3.632793403598739e-05,
+          "dot_contrast": -3.276906640334687e-05,
+          "squared_L2": 1.2651870499045422e-05
+        },
+        "vjp_closure_residual": {
+          "L2": 1.291508579832886e-07,
+          "dot_canonical": -6.647214693685897e-12,
+          "dot_contrast": -2.6247585852830277e-12,
+          "squared_L2": 1.6679944117819584e-14
+        }
+      }
+    },
+    "global": {
+      "coordinates": 6914148,
+      "parameters": 557,
+      "proposal_closure_L2": 8.220566770001633e-18,
+      "proposal_closure_max_abs": 8.131516293641283e-20,
+      "raw_VJP_residual_L2": 1.9982347770168494e-07,
+      "terms": {
+        "additive_sum": {
+          "L2": 0.052905484147062413,
+          "dot_canonical": -0.001811508352743173,
+          "dot_contrast": -0.00014364364768532038,
+          "squared_L2": 0.0027989902528350722
+        },
+        "common": {
+          "L2": 0.016167044497801417,
+          "dot_canonical": -0.0004618898991110902,
+          "dot_contrast": -1.50472351127872e-06,
+          "squared_L2": 0.00026137332779389106
+        },
+        "contrast": {
+          "L2": 0.0039051412049472384,
+          "dot_canonical": -8.767782128877734e-05,
+          "dot_contrast": -8.547211603901216e-05,
+          "squared_L2": 1.525012783057677e-05
+        },
+        "decay_factor_rounding_correction": {
+          "L2": 1.7111184870172956e-06,
+          "dot_canonical": 7.201320174318751e-10,
+          "dot_contrast": 1.0398599304691157e-10,
+          "squared_L2": 2.927926476612359e-12
+        },
+        "direct_proposal": {
+          "L2": 0.052905484147062413,
+          "dot_canonical": -0.001811508352743173,
+          "dot_contrast": -0.00014364364768532038,
+          "squared_L2": 0.0027989902528350722
+        },
+        "ideal_decay": {
+          "L2": 1.7111184870172956e-06,
+          "dot_canonical": -7.201320174318751e-10,
+          "dot_contrast": -1.0398599304691157e-10,
+          "squared_L2": 2.927926476612359e-12
+        },
+        "incoming_momentum": {
+          "L2": 0.04574065268753039,
+          "dot_canonical": -0.0003463588409906907,
+          "dot_contrast": -5.596572241055012e-05,
+          "squared_L2": 0.0020922073082812816
+        },
+        "lower": {
+          "L2": 0.01546042827768889,
+          "dot_canonical": -0.0008376765213305137,
+          "dot_contrast": 3.380865080557904e-05,
+          "squared_L2": 0.00023902484252956224
+        },
+        "signed_cross": {
+          "L2": 0.001129404478032469,
+          "dot_canonical": -1.2985273062822406e-05,
+          "dot_contrast": -1.7405621567422834e-06,
+          "squared_L2": 1.2755544749997938e-06
+        },
+        "terminal": {
+          "L2": 0.003558843519046927,
+          "dot_canonical": -6.491927395665625e-05,
+          "dot_contrast": -3.276906640334687e-05,
+          "squared_L2": 1.2665367193062313e-05
+        },
+        "vjp_closure_residual": {
+          "L2": 1.2915086223432194e-07,
+          "dot_canonical": -2.8706063110425e-12,
+          "dot_contrast": -3.9839763797583945e-12,
+          "squared_L2": 1.6679945215868803e-14
+        }
+      }
+    },
+    "readout": {
+      "coordinates": 903,
+      "parameters": 2,
+      "proposal_closure_L2": 9.396181161574153e-20,
+      "proposal_closure_max_abs": 2.710505431213761e-20,
+      "raw_VJP_residual_L2": 1.9816449924077826e-07,
+      "terms": {
+        "additive_sum": {
+          "L2": 0.000641451688188674,
+          "dot_canonical": -0.00043385174660482106,
+          "dot_contrast": -7.16383970304894e-05,
+          "squared_L2": 4.114602682800999e-07
+        },
+        "common": {
+          "L2": 0.00011562288421550352,
+          "dot_canonical": -2.5314009563921783e-05,
+          "dot_contrast": 1.2350133292922526e-06,
+          "squared_L2": 1.3368651354311735e-08
+        },
+        "contrast": {
+          "L2": 0.00014178222957721295,
+          "dot_canonical": -3.9465719465305545e-05,
+          "dot_contrast": -3.593067960486006e-05,
+          "squared_L2": 2.0102200623885517e-08
+        },
+        "decay_factor_rounding_correction": {
+          "L2": 1.2377759637484385e-08,
+          "dot_canonical": 2.3854657821106304e-10,
+          "dot_contrast": 3.669573297436804e-11,
+          "squared_L2": 1.5320893364333757e-16
+        },
+        "direct_proposal": {
+          "L2": 0.000641451688188674,
+          "dot_canonical": -0.00043385174660482106,
+          "dot_contrast": -7.16383970304894e-05,
+          "squared_L2": 4.114602682800999e-07
+        },
+        "ideal_decay": {
+          "L2": 1.2377759637484385e-08,
+          "dot_canonical": -2.3854657821106304e-10,
+          "dot_contrast": -3.669573297436804e-11,
+          "squared_L2": 1.5320893364333757e-16
+        },
+        "incoming_momentum": {
+          "L2": 0.000526378058366445,
+          "dot_canonical": -0.0001076676027796845,
+          "dot_contrast": -3.217264086945088e-05,
+          "squared_L2": 2.770738603296286e-07
+        },
+        "lower": {
+          "L2": 0.00017503603025120632,
+          "dot_canonical": -0.0002310541744630075,
+          "dot_contrast": -3.952368078413337e-06,
+          "squared_L2": 3.0637611886101215e-08
+        },
+        "signed_cross": {
+          "L2": 7.8514813294024e-06,
+          "dot_canonical": -1.758665642263049e-06,
+          "dot_contrast": -8.176837521066002e-07,
+          "squared_L2": 6.164575906595447e-11
+        },
+        "terminal": {
+          "L2": 0.0001161752728289903,
+          "dot_canonical": -2.8591339920668864e-05,
+          "dot_contrast": 0.0,
+          "squared_L2": 1.349669401689033e-08
+        },
+        "vjp_closure_residual": {
+          "L2": 3.3136825704879947e-11,
+          "dot_canonical": 3.776608382643397e-12,
+          "dot_contrast": -1.359217794475366e-12,
+          "squared_L2": 1.0980492177955923e-21
+        }
+      }
+    }
+  },
+  "claim": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/CLAIM.json",
+    "sha256": "bb05599c9faeba89194e1cda93e97af5d80f1674b97fcbab7dcd1d731275355e"
+  },
+  "design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_DESIGN_20261206_002_V003.json",
+    "sha256": "7edc62978c6af723d1bcc6e3efaf2f33db4cb02c8371d5e4e18d33ce314b15cc"
+  },
+  "diagnosis": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/GRADIENT_DIAGNOSIS.json",
+    "sha256": "a959144ef23604892f19dbd35b94f1502610748398f36c8cd619ffd3bdbc219a"
+  },
+  "economic_edge_proven": false,
+  "execution": {
+    "RESULT_source_unchanged_separate_witness": true,
+    "TERMINAL_source_unchanged_field_present": false,
+    "actual_exit": 0,
+    "admitted_policy_copy": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_ADMITTED_POLICY.json",
+      "sha256": "afc07aa7ce78b76dea7502a8ee1edf8fbfd76944b6fd70ae365a8c3018218bc4"
+    },
+    "checkpoint_full10_preserved": true,
+    "counts": {
+      "GC_rows": 0,
+      "HPO_trials": 0,
+      "M1_rows": 0,
+      "NN_forwards": 1,
+      "SCORE_rows": 0,
+      "TEST_rows": 0,
+      "additional_model_fits": 0,
+      "autograd_grad_calls": 6,
+      "backward_calls": 0,
+      "calibration_fits": 0,
+      "checkpoint_loads": 1,
+      "checkpoint_readbacks": 0,
+      "checkpoint_writes": 0,
+      "context_loads": 1,
+      "feature_archive_decodes": 1,
+      "feature_fields_decoded": 27,
+      "forward_rows": 96,
+      "full_input_qualifications": 1,
+      "input_npz_decodes": 3,
+      "model_constructions": 1,
+      "model_fits": 0,
+      "model_restores": 1,
+      "native_target_archive_decodes": 1,
+      "native_target_arrays_decoded": 15,
+      "normalization_fits": 0,
+      "optimizer_constructions": 0,
+      "optimizer_geometry_calls": 1,
+      "optimizer_moment_reads": 1,
+      "optimizer_updates": 0,
+      "output_npz_writes": 0,
+      "own_target_archive_decodes": 1,
+      "own_target_arrays_decoded": 5,
+      "prediction_archive_readbacks": 0,
+      "prediction_archive_writes": 0,
+      "prior_fits": 0,
+      "provider_packet_gathers": 1,
+      "raw_feature_materializations": 0,
+      "score_calls": 0,
+      "source_arrays_decoded": 47,
+      "target_statistics_fits": 0
+    },
+    "elapsed_seconds": 54.74032897100551,
+    "firewall_denials": 0,
+    "payload_denials": 0,
+    "payload_opens": 16,
+    "policy_source_unchanged_at_terminal": null,
+    "source_policy_inputs_bookends": true,
+    "state_RNG_modes_preserved": true
+  },
+  "findings": [
+    {
+      "finding": "All557 actual optimizer moment slots had step1472; no lazyzero/skip. Same FINAL/FIT96/core6VJP diagnosis as001.",
+      "status": "OBSERVED"
+    },
+    {
+      "finding": "Source-defined total AdamW proposal has negative contrast dot globally, in combinedbody and readout. Incomingbody momentum also supports contrast locally.",
+      "status": "OBSERVED"
+    },
+    {
+      "finding": "Scaled lowerMAE contribution opposes contrast in combinedbody but other terms outweigh it at this point;5/35bodyroots have adverse totaldot.",
+      "status": "OBSERVED"
+    },
+    {
+      "finding": "99.9853% of proposalnorm2 is in body despite rawgradientnorm2 dominated by readout. Rawgradientnorm cannot establish that backbone is not updated.",
+      "status": "OBSERVED"
+    },
+    {
+      "finding": "Complete wiring disconnection, absentbackbone influence or globally backward AdamW direction do not explain this fixed FINAL/eval96panel.",
+      "status": "SCOPED_ALTERNATIVE_NOT_SUPPORTED"
+    },
+    {
+      "finding": "Whether shared lowerMAE supervision causally harms wholeFIT contrast learning or later transfer is untested. No new loss weight or candidate is adopted.",
+      "status": "OPEN"
+    },
+    {
+      "finding": "Active candidate has seven M5+300s mean targets with fiveTF inputs. These results do not qualify own M15/H1/H4/D1 swing forecasts or useful trading.",
+      "status": "SCOPE_LIMIT"
+    }
+  ],
+  "generalization_qualified": false,
+  "goal_status": "ACTIVE_NOT_ACHIEVED",
+  "guard": {
+    "CPU_C_max": 39,
+    "CPU_package_W_max": 45.51812,
+    "GPU_core_C_max": 48,
+    "GPU_draw_W_max": 172.7,
+    "GPU_memory_C_max": 50,
+    "GPU_memory_MiB_max": 9370,
+    "all_existing_hardware_guards_unchanged": true,
+    "child_exit": 0,
+    "fatal_or_stop": false,
+    "host_available_bytes_min": 53685874688,
+    "host_commit_headroom_bytes_min": 47888154624,
+    "launch": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_ACTUAL_LAUNCH.log",
+      "sha256": "394ce6e052bf3300692834e292dde4da71bebf980998825f053616846c4d002f"
+    },
+    "log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FINAL_TRAIN96_GRADIENT_20261206_002.guard.XQlhL7KG.log",
+      "sha256": "e6fb9f9a1a57c54070112c789403f84c6207f08921e12f3fda163bd47e98fdce"
+    },
+    "samples": 39,
+    "start_power_W": 200,
+    "stdio": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FINAL_TRAIN96_GRADIENT_20261206_002.trainer.dh1zkxN5.log",
+      "sha256": "53a5cfa2fde8283d0a1dbc4c5d9fb86f306fc7b790ad6855136438654b4f122c"
+    }
+  },
+  "independent_review": {
+    "actual_inconsistencies": 0,
+    "excluded_reason": "Those checks incorrectly included separate scalar-factor-rounding correction in additive proposal; V003 explicit eight-term definition resolved interpretation, no sourcechange.",
+    "invalid_reviewer_assumption_checks_excluded": 60,
+    "mathematical_and_guard_reviews": "Independent source/geometry and resource/policy reviews found no blocker. These are JSON/source/log reviews, not rawgradient replays or new statistical tests.",
+    "valid_JSON_arithmetic_assertions": 2714
+  },
+  "next_falsifiable_question": {
+    "execution_authorized": false,
+    "name": "MATCHED_LOWER_MAE_SUPERVISION_ABLATION_SOURCE_DESIGN_ONLY",
+    "new_plan_exists": false,
+    "purpose": "Test causal lossinterference rather than infer it from localgradient opposition. ImprovedFIT without improvedlaterscore localizes transfer; neither improvement weakens this specific explanation.",
+    "question": "Does removing only direct lowerMAE supervision improve wholeFIT directional contrast and the same locked laterdevelopment relative to matched original supervision?",
+    "required_future_controls": [
+      "Fresh matched initialstate and ownfullINITIAL qualification, unchanged genuineinputs/families/fiveTF/normalization/trainingorder/budget.",
+      "Only direct lowerMAE supervision differs; physicalpredictioncoupling and lossidentity must be explicitly documented. Ablation is a researchcontrol, not an adopted sevenmean model.",
+      "One preregistered matchedcontrast, fullissue/knownUNKNOWN accounting and sameprior references. No grid/threshold/head/epochselection or TEST.",
+      "Active mean7M5 study remains five-minute scope; broader minutes-to-days objective requires separately qualified target coverage."
+    ],
+    "source_preparation_authorized": true,
+    "training_authorized": false
+  },
+  "observed_utc": "2026-12-06T14:25:09.110243+00:00",
+  "operations_notes": [
+    "First unchanged2s signedtelemetry preflight failed curl28 beforeCLAIM; sameunchangedprobe and newpreflight passed. Original logs retained; no timeout/network/firewall/guard change.",
+    "Privatepreflightreader initially looked for workerJSON in wrapperstdout. Read original boundstdio instead; did not rerun successfulpreflight.",
+    "Allsource/model/policy frozen during actual54.74s job; no active CURRENTnative job after completion."
+  ],
+  "optimizer_state_observed": {
+    "clipping": {
+      "CPU_F64_raw_gradient_norm": 1.8512948898768977,
+      "CPU_norm_never_substituted_for_measured_coefficient": true,
+      "actual_total_norm": 1.851294994354248,
+      "clip_coefficient": 0.5401621460914612,
+      "common_coefficient_used_for_all_components": true,
+      "max_norm": 1.0,
+      "source_dtype": "torch.float32",
+      "source_dtype_coefficient_minus_F64_formula": 9.377709608848761e-09,
+      "source_epsilon": 1e-06
+    },
+    "component_connected_parameter_counts": {
+      "common": 557,
+      "contrast": 557,
+      "lower": 557,
+      "signed_cross": 557,
+      "terminal": 557
+    },
+    "counter_dtypes": [
+      "torch.float32"
+    ],
+    "decay_factors": {
+      "torch.float32": {
+        "factor_rounded_to_parameter_dtype": 1.0,
+        "ideal_factor_F64": 0.99999999,
+        "parameters": 557,
+        "scalar_factor_has_no_shrink": true
+      }
+    },
+    "incoming_step_range": [
+      1472.0,
+      1472.0
+    ],
+    "next_source_dtype_step_range": [
+      1473.0,
+      1473.0
+    ],
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "lr": 0.0001,
+      "weight_decay": 0.0001
+    },
+    "parameters": 557,
+    "skipped_canonical_None_parameters": 0,
+    "source_defined_lazy_initialization_parameters": 0
+  },
+  "parent_gradient_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_INTEGRATED_REVIEW_20261206_001.json",
+    "sha256": "54792e83f1aa02866de278cc4e5115b2efc0ba4ee5bfcbdbbc9bfaeb1d37b8d8"
+  },
+  "physical_evidence": {
+    "FINAL_members": 101,
+    "SOURCE_members": 360,
+    "raw_data_or_weights_copied": false,
+    "separate_mac_F_FULLFSYNC_archive_hash_and_independent_member_readback": true
+  },
+  "plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_PLAN.json",
+    "sha256": "9b52a5980c12e1135c9020ed57482f4e2e95542e69ff4c925f69762eb0470de7"
+  },
+  "proposal_definition": {
+    "all_terms_share_measured_canonical_clipping_and_total_based_secondmoment_denominator": true,
+    "arithmetic": "Read-only source-defined CPU/F64 proposal; not native F32 step parity",
+    "decay_factor_rounding_correction_not_in_direct_proposal_or_additive_sum": true,
+    "direct_proposal_includes_exactly_these_eight_terms": [
+      "incoming_momentum",
+      "terminal",
+      "lower",
+      "common",
+      "contrast",
+      "signed_cross",
+      "vjp_closure_residual",
+      "ideal_decay"
+    ],
+    "dot_contrast_interpretation": "Negative g_contrast dot proposal means infinitesimal frozen-eval contrast decrease only. Positive means local opposition. These are no actual finite step or historical training results.",
+    "ideal_decay": "-lr*weight_decay*theta; retained in F64proposal. Separate correction only describes scalar-factor rounding, not complete native multiplication/addcdiv.",
+    "native_VJP_or_F64_geometry_error_bound_qualified": false
+  },
+  "result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/RESULT.json",
+    "sha256": "7b1e590b414c062252f87bb6c77f4c62752c44928dd940751d03f3d10e8b91b4"
+  },
+  "root_cause_fully_isolated": false,
+  "root_summary": {
+    "adverse_body_root_names": [
+      "ctx_cat_embeddings",
+      "family_tf_context_gate",
+      "family_tf_token_gate",
+      "mtf_feature_context_gate",
+      "specialist_ctx_cat_proj"
+    ],
+    "body_roots": 35,
+    "body_roots_adverse_direct_proposal": 5,
+    "direct_proposal_squared_norm_fraction_in_body": 0.9998529968913384,
+    "meaning": "Parameterization/coordinate-count dependent hypothetical parameter direction, not feature importance or realized update utility."
+  },
+  "schema_version": "gx1_M5_FINAL_TRAIN96_optimizer_geometry_integrated_review_v1",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_SCOPE_20261206_002.json",
+    "sha256": "6deb52512f36ba7ba7eeb431d89644e8e62acd4ba44cacfacb5e192d6d174902"
+  },
+  "source_commit": "63657bfdfd8a7a4aaaf7696b99494fcc900f7991",
+  "source_identity": {
+    "core_gradient_diagnosis_excluding_plan_and_new_geometry_JSON_exactly_equal_001": true,
+    "exact_changed_extension_owners": [
+      "gx1/audit/native_m5_low_adverse_gradient_diagnosis_v1.py",
+      "gx1/audit/native_m5_low_adverse_gradient_runtime_v1.py",
+      "gx1/contracts/native_m5_low_adverse_gradient_diagnosis_v1.py",
+      "scripts/gx1_capped_run.sh",
+      "tests/test_native_m5_low_adverse_gradient_diagnosis_contract_v1.py",
+      "tests/test_native_m5_low_adverse_gradient_diagnosis_v1.py"
+    ],
+    "new_owners": [
+      "gx1/audit/native_m5_low_adverse_optimizer_geometry_v1.py",
+      "tests/test_native_m5_low_adverse_optimizer_geometry_v1.py",
+      "tests/test_native_m5_low_adverse_optimizer_probe_v1.py"
+    ],
+    "old_owners_byteunchanged": 262,
+    "original_model_input_target_loss_training_generic_guards_unchanged": true,
+    "owners": 271
+  },
+  "source_qualification": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_SOURCE_QUALIFICATION_20261206_002.json",
+    "sha256": "646bad657f9c4b71ac1fb6ecd46add9a3d514ffffc10f5a197acd2fafb289ba8"
+  },
+  "status": "COMPLETE_SCOPED_MECHANICAL_REVIEW_ROOT_CAUSE_AND_EDGE_OPEN",
+  "terminal": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002/TERMINAL.json",
+    "sha256": "3b2339889f9a406a404682079b963db1b41d904531313c2eae13f084beb48f23"
+  }
+}
