@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_MULTI_HOUR_SOURCE_QUALIFIED_FULL_TRAIN_DATA_PREPARATION`.
+`M5_HORIZON_PATH_SOURCE_QUALIFIED_PREPARE_FULL_TRAIN_DATA`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -196,6 +196,14 @@ vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneder
 
 ## Neste arbeid: rett hele horisontkjeden før ny trening
 
+Statuseier `multi_hour_path_alignment`; ny opt-in runtime/DATA-kilde er kvalifisert.
+69 unike runtime-,56 DATAguard- og66 backupguard-cases bestod;128 komponentcases
+gjenbrukes. [Kildebevis](docs/M5_HORIZON_PATH_SOURCE_QUALIFICATION_20261207.json).
+Gamle capped-/guardruter er bytebevart. Ny SCI krever egen fysisk bevart WARM/COLD
+full10-/gradientaksept; LONG/SHORT er eksplisitte terminalreferanser på samme kohort.
+Ingen ekte DATA/NN/INITIAL/fit er gjennomført. Metadatafeil og fixturefail ble rettet
+før plan; første feillogger er beholdt. Featurecachebinary mangler fysisk backup og
+må bevares separat som original lukket produsents eget output før INITIAL.
 Statuseier `multi_hour_path_alignment`; target/modell-kilde er komponentkvalifisert.
 87target-/41modellcases bestod; ingen genuineDATA/NN/INITIAL/fit er kjørt ennå.
 Helt nytt[batch,48,7]-hode og fastglobalmaskedloss er implementert; gammelmodell

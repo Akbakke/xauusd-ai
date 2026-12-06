@@ -8508,3 +8508,10 @@ def full_direction_cuda_temporal_scientific_source_bridge(expected_before):
         'source_after_sha256':{n:hashlib.sha256(v.encode()).hexdigest() for n,v in current.items()}}
 # END GX1 H4 TEMPORAL SCIENTIFIC SOURCE BRIDGE 20261204
 # END GX1 FULL DIRECTION CUDA SCIENTIFIC GUARDS 20261203
+
+# BEGIN GX1 HORIZON PATH EXACT EXECUTION 20261206
+def require_native_m5_horizon_path_execution(plan_path,plan_sha256,role,*,bound_metadata,**kwargs):
+    """New opt-in authority; common hardware/project/resource guards remain owners."""
+    from gx1.contracts.native_m5_horizon_path_execution_v1 import require_execution
+    return require_execution(plan_path,plan_sha256,role,bound_metadata=bound_metadata,**kwargs)
+# END GX1 HORIZON PATH EXACT EXECUTION 20261206

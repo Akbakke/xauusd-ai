@@ -150,6 +150,19 @@ NATIVE_PROVIDER_HLC_ALL_TF_REPLAY_LANE=
 NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_initial_v1
 # BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001
 # BEGIN GX1 BATCH ORDER STATE 20261130 001
+# BEGIN GX1 HORIZON PATH STATE 20261206
+NATIVE_M5_HORIZON_PATH=false
+NATIVE_M5_HORIZON_PATH_ROLE=
+NATIVE_M5_HORIZON_PATH_PLAN_JSON=
+NATIVE_M5_HORIZON_PATH_PLAN_SHA256=
+if [[ "${GX1_CAPPED_VERIFIED:-false}" != true ]]; then
+  for horizon_path_env in "${!GX1_NATIVE_M5_HORIZON_PATH@}"; do
+    [[ -z "$horizon_path_env" ]] && continue
+    [[ "$horizon_path_env" == GX1_NATIVE_M5_HORIZON_PATH && "${!horizon_path_env}" == false \
+      || -z "${!horizon_path_env}" ]] || { echo 'FATAL: ambient H48 route authority forbidden' >&2; exit 75; }
+  done
+fi
+# END GX1 HORIZON PATH STATE 20261206
 # BEGIN GX1 M5 LOW ADVERSE STATE 20261205
 NATIVE_M5_LOW_ADVERSE=false
 NATIVE_M5_LOW_ADVERSE_ROLE=
@@ -1509,6 +1522,60 @@ configure_native_provider_hlc_learning_resume() {
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
 
+# BEGIN GX1 HORIZON PATH ROUTE 20261206
+matches_bound_m5_horizon_path() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_horizon_path_study_v1 \
+    && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local name="${5##*/}"
+  name="${name%_PLAN.json}"
+  [[ "$name" =~ ^M5_HORIZON_PATH_(INITIAL|WARM|COLD|SCI)_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+    && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
+    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_m5_horizon_path() {
+  matches_bound_m5_horizon_path "$@" || { echo 'FATAL: exact H48 CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+      echo 'FATAL: H48 requires unchanged canonical trainer resources' >&2; exit 75;
+  }
+  local fact role outer inner output="${5%_PLAN.json}"
+  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_horizon_path_execution_v1 import launch_facts;v=launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
+    echo 'FATAL: H48 metadata/deadline binding failed' >&2; exit 75;
+  }
+  read -r role outer inner <<< "$fact"
+  [[ "$role" =~ ^(initial|warm|cold|scientific)$ && "$outer" =~ ^[0-9]+$ && "$inner" =~ ^[0-9]+$ ]] || {
+    echo 'FATAL: malformed H48 role/deadline facts' >&2; exit 75;
+  }
+  NATIVE_M5_HORIZON_PATH=true
+  NATIVE_M5_HORIZON_PATH_ROLE="$role"
+  NATIVE_M5_HORIZON_PATH_PLAN_JSON="$5"
+  NATIVE_M5_HORIZON_PATH_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS="$outer"
+  TRAINER_MODEL_MAX_WALL_SECONDS="$inner"
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 HORIZON PATH ROUTE 20261206
 # BEGIN GX1 M5 LOW ADVERSE ROUTE 20261205
 matches_bound_m5_low_adverse() {
   if [[ $# -eq 8 ]]; then
@@ -4402,6 +4469,15 @@ validate_target_command() {
     return
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
+# BEGIN GX1 HORIZON PATH DISPATCH 20261206
+  local horizon_path_arg
+  for horizon_path_arg in "$@"; do
+    case "$horizon_path_arg" in
+      gx1.audit.native_m5_horizon_path_study_v1|*/gx1/audit/native_m5_horizon_path_study_v1.py|gx1/audit/native_m5_horizon_path_study_v1.py)
+        configure_m5_horizon_path "$@"; return ;;
+    esac
+  done
+# END GX1 HORIZON PATH DISPATCH 20261206
 # BEGIN GX1 M5 LOW ADVERSE DISPATCH 20261205
   local m5_low_adverse_arg
   for m5_low_adverse_arg in "$@"; do
@@ -5785,6 +5861,25 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     echo "FATAL: nested capped job canonical lock ancestry proof failed" >&2
     exit 75
   }
+# BEGIN GX1 HORIZON PATH NESTED 20261206
+  [[ "${GX1_NATIVE_M5_HORIZON_PATH:-false}" == "$NATIVE_M5_HORIZON_PATH" ]] || {
+    echo 'FATAL: nested H48 mode differs from parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_M5_HORIZON_PATH" == true ]]; then
+    [[ "${GX1_NATIVE_M5_HORIZON_PATH_ROLE:-}" == "$NATIVE_M5_HORIZON_PATH_ROLE" \
+      && "${GX1_NATIVE_M5_HORIZON_PATH_PLAN_JSON:-}" == "$NATIVE_M5_HORIZON_PATH_PLAN_JSON" \
+      && "${GX1_NATIVE_M5_HORIZON_PATH_PLAN_SHA256:-}" == "$NATIVE_M5_HORIZON_PATH_PLAN_SHA256" \
+      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" ]] || {
+        echo 'FATAL: nested H48 plan/deadline differs from parent' >&2; exit 75;
+    }
+  else
+    [[ -z "${GX1_NATIVE_M5_HORIZON_PATH_ROLE:-}${GX1_NATIVE_M5_HORIZON_PATH_PLAN_JSON:-}${GX1_NATIVE_M5_HORIZON_PATH_PLAN_SHA256:-}" ]] || {
+      echo 'FATAL: inactive H48 parent forbids child binding' >&2; exit 75;
+    }
+  fi
+# END GX1 HORIZON PATH NESTED 20261206
 # BEGIN GX1 M5 LOW ADVERSE NESTED 20261205
   [[ "${GX1_NATIVE_M5_LOW_ADVERSE:-false}" == "$NATIVE_M5_LOW_ADVERSE" ]] || {
     echo 'FATAL: nested M5 low-adverse mode differs from protected parent' >&2; exit 75;
@@ -6805,6 +6900,10 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_M5_HORIZON_PATH="$NATIVE_M5_HORIZON_PATH" \
+  --setenv=GX1_NATIVE_M5_HORIZON_PATH_ROLE="$NATIVE_M5_HORIZON_PATH_ROLE" \
+  --setenv=GX1_NATIVE_M5_HORIZON_PATH_PLAN_JSON="$NATIVE_M5_HORIZON_PATH_PLAN_JSON" \
+  --setenv=GX1_NATIVE_M5_HORIZON_PATH_PLAN_SHA256="$NATIVE_M5_HORIZON_PATH_PLAN_SHA256" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE="$NATIVE_M5_LOW_ADVERSE" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_ROLE="$NATIVE_M5_LOW_ADVERSE_ROLE" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_PLAN_JSON="$NATIVE_M5_LOW_ADVERSE_PLAN_JSON" \
