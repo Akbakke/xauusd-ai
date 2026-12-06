@@ -2,7 +2,7 @@
 
 ## Aktiv overtakelse og vedvarende årsaksmål
 
-Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_INITIAL002_METADATA_QUALIFICATION`.
+Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_WARM_COLD_QUALIFICATION_NEXT`.
 Brukeren06.12 har bestilt målrettet årsaksarbeid om indikatorer, fem TF og
 prognoser om nyttige svingninger med liten konservativ MAE før MFE. Målet er
 aktivt og ikke oppnådd. Teknisk kontakt/PASS er ikke prediktiv nytte eller edge.
@@ -114,18 +114,38 @@ bestod. INITIAL001/plan/q/feillogger er bevart som superseded førCLAIM med0fors
 Ny INITIAL heter M5_LOW_ADVERSE_INITIAL_20261206_002; WARM/COLD/SCI er fortsatt001.
 DESIGN_V003 binder disse navnene. Ingen originalplan er omskrevet eller relansert.
 
-Neste faktiske gate er egen fersk INITIAL på hele70579FIT, null oppdateringer.
-Den skal bevise fabrikkmatch mot original kontroll ved ekstern projeksjon
-av bare kontraktSHA-bufferen; alle funksjonelle parametre/buffere/RNG/modes/
-nonpersistent/outside må ellers være eksakte. Ingen gamle vekter lastes som
-initializer. Etterpå kreves egne WARM/COLD med ekte96+19 og ny loss/full10.
-Først da kan integrator registrere én ny avgrenset scientificarm under stående
-autoritet: samme F1, seed, batchorden, AdamW, clipping og to pass/1472updates.
-Originalkontrollen gjenbrukes bare ved bevist match; ellers ingen skjult ekstra
-controlfit. HeleFIT Q/A og låst senere2022/2023-utvikling sammenlignes med
-originalen uten epoch-/terskel-/head-/lossvektvalg. Ingen ablasjons-NN/payload,
-ny plan eller fit er ennå startet. Alle globale treningsporter er false.
-001/002 og gammel kandidatprotokoll forblir forbrukt. TEST forblir forseglet.
+Egen INITIAL002 er COMPLETE/exit0 etter282,0386s,736B96-forward/70579FIT,
+0optimizer/backward/fit og0gamlecheckpointloads. Én egenINITIAL.pt-rundtur ble
+lest/strictrestored; dette er ikke en gammel initializer. Faktisk ekstern
+projeksjon av bare modellkontraktSHA-bufferen matcher originalens alle andre
+parametre/buffere/RNG/modes/nonpersistent/outside eksakt. Faktisk modelltilstand
+var urørt før/etter helelesningen. Alle fire prediksjonsarray-hasher og hele
+NPZ-hashen, samt alle metrikker, er identiske med originalINITIAL.420uavhengige
+JSON-/hashkontroller ga0avvik. Dette er ekte fabrikk-/forecastmatch, ikke læring.
+[docs/M5_MATCHED_LOWER_INITIAL_REVIEW_20261206.json](docs/M5_MATCHED_LOWER_INITIAL_REVIEW_20261206.json).
+
+SOURCE354/FINAL94 er F_FULLFSYNC/hash/medlemsreadback-verifisert på separatMac;
+FINAL inneholder bare egne genererte INITIAL-vekter/prognoser og metadata,
+ingen råinputs eller parentvekter. Guard182samples/child0: GPU61/68°C,
+183,39W,892MiB; CPU42°C/29,736W, hostmin56,435GB/commit59,515GB; allegrenserbestod.
+Faktisk200W-startkontrollPASS. OriginalTERMINAL mangler source_unchanged;
+policybeholdernull og separat RESULTvitne=true. INITIAL002 er forbrukt1/1/0;
+ingen aktiv eller forberedt plan, alle globale treningsporterfalse.
+
+Fra lagrede pooledF64-summer er ACTIVE5/original7 INITIAL-objective0,44069245766506454;
+kanonisk all7 deskriptivMSE0,615957693589518. Dette er ulike objektiver på identiske
+prognoser, ingen forbedring. JSON-utledningen er ikke en ny CUDA-/helperlosskjøring
+eller et middel av batchloss.70311kjente/268ukjente perhead beholdes.
+
+Neste er egen WARM på ekte96+19, to tekniske updates og genuine gradient-/maskebevis,
+etterfulgt av egen freshprocessCOLD med ny loss/full10 og bitidentisk neste steg.
+Først etter faktisk PASS kan integrator innrømme én ny avgrenset scientificarm
+under ståendeautoritet: samme F1, seed, batchorden, AdamW, clipping og to pass/
+1472updates. Originalkontrollen gjenbrukes bare ved fortsatt bevist match;
+ingen skjult ekstra controlfit eller bruk av tekniske vekter somscienceinitializer.
+HeleFIT Q/A og låst senere2022/2023-utvikling sammenlignes uten epoch-/terskel-/
+head-/lossvektvalg.001/002 og gammel kandidatprotokoll forblir forbrukt.
+TEST er forseglet; ingen handel, broker, spending eller promotion.
 
 ## Gjeldende status og arbeidssted
 
