@@ -536,3 +536,216 @@ def test_support_zero_global_head_is_reported_and_inputs_readonly_no_IO(monkeypa
     assert all(np.array_equal(a, before[0][k], equal_nan=True) for k, a in arrays.items())
     assert schema == before[1] and cert == before[2]
     assert result['contract_sha256'] == target_owner._sha({k: v for k, v in result.items() if k != 'contract_sha256'})
+
+
+
+def _clock_ns(value):
+    return int(np.datetime64(value, 'ns').astype(np.int64))
+
+
+def _clock_fixture(issue_text='2021-02-01T12:00', *, absent_starts=(), extra_closes=(), issues=None):
+    """Scalar window fixture, no production target/price producer or binary IO."""
+    import pandas as pd
+    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+    tick = target_owner.TICK_NS; cutoff = _clock_ns('2022-01-01')
+    issue = np.asarray([_clock_ns(issue_text)] if issues is None else issues, np.int64)
+    duration = np.asarray(issue_path_contract()['horizon_minutes'], np.int64)*60_000_000_000
+    starts = np.arange(int(issue[0])-tick, min(int(issue[-1]+duration[-1]), cutoff+tick), tick, dtype=np.int64)
+    open_starts = starts[~scheduled_weekly_closure_mask(pd.to_datetime(starts, utc=True))]
+    open_starts = open_starts[~np.isin(open_starts, np.asarray(absent_starts, np.int64))]
+    raw = np.unique(np.r_[open_starts+tick, issue, np.asarray(extra_closes, np.int64)])
+    n = len(issue); shape = (n, 5)
+    a = {'issue_ns': issue, 'source_rows': np.arange(n, dtype=np.int64)+10,
+        'reference_available_ns': issue.copy(), 'endpoint_ns': issue[:, None]+duration,
+        'scale_known': np.ones(shape, bool)}
+    for key in ('path_mature', 'terminal_observed', 'path_observed'): a[key] = np.zeros(shape, bool)
+    for key in ('expected_open_bars', 'observed_bars', 'missing_open_bars', 'first_missing_open_ns', 'prefix_observed_until_ns'):
+        a[key] = np.full(shape, -1, np.int64)
+    for key in ('terminal_censor_reason', 'path_censor_reason'): a[key] = np.zeros(shape, np.int8)
+    for i, issued in enumerate(issue):
+        for j, endpoint in enumerate(a['endpoint_ns'][i]):
+            until = min(int(endpoint), cutoff-tick); mature = endpoint < cutoff
+            candidates = np.arange(int(issued), until, tick, dtype=np.int64)
+            slots = candidates[~scheduled_weekly_closure_mask(pd.to_datetime(candidates, utc=True))]
+            missing = [int(s) for s in slots if s+tick not in raw]
+            observed = sum(issued < c <= until for c in raw)
+            terminal = mature and endpoint in raw
+            path = mature and observed > 0 and not missing
+            a['path_mature'][i,j] = mature; a['terminal_observed'][i,j] = terminal; a['path_observed'][i,j] = path
+            a['expected_open_bars'][i,j] = len(slots); a['observed_bars'][i,j] = observed; a['missing_open_bars'][i,j] = len(missing)
+            a['first_missing_open_ns'][i,j] = missing[0] if missing else -1
+            a['prefix_observed_until_ns'][i,j] = missing[0] if missing else until
+            a['terminal_censor_reason'][i,j] = 0 if terminal else 1 if not mature else 4
+            a['path_censor_reason'][i,j] = 0 if path else 1 if not mature else 2 if missing else 3
+    cert = {'schema_version': 'gx1_native_m5_price_path_dataset_v1_population_certificate',
+        'fold_id': 'F1', 'population_role': 'FIT', 'M1_used': False, 'TEST_rows': 0,
+        'arrays': {'path': '/synthetic/F1_FIT_TARGETS.npz', 'sha256': 'a'*64},
+        'rows': n, 'lower_ns': _clock_ns('2021-01-01'), 'upper_ns': cutoff}
+    _clock_rebind(a, cert)
+    meta = {'entries': len(raw), 'fields': ['issue_ns'], 'first_ns': int(raw[0]), 'last_ns': int(raw[-1]),
+        'sealed_TEST_start_ns': _clock_ns('2026-07-01'), 'strictly_preseal_reported_clock': True,
+        'wholefield_is_not_2021only': True, 'derived_2026Jan_cutoff_is_not_raw_wholefield_limit': True}
+    return a, raw, cert, meta
+
+
+def _clock_rebind(a, cert):
+    cert['array_headers'] = target_owner._headers(a)
+    for key in ('issue_ns', 'source_rows'): cert[key+'_sha256'] = cert['array_headers'][key]['sha256']
+
+
+def _clock_run(case):
+    a, raw, cert, meta = case
+    return owner.audit_f1_temporal_gap_clock(a, raw, source_certificate=cert, raw_clock_metadata=meta)
+
+
+def test_clock_regular_windows_exact_replay_and_conditional_scale_support():
+    case = _clock_fixture(); a = case[0]
+    a['scale_known'][0,4] = False; _clock_rebind(a, case[2])
+    r = _clock_run(case)
+    assert r['replay_matches_all_stored_temporal_fields'] is True
+    assert a['expected_open_bars'].tolist() == [[1,3,12,48,288]]
+    assert r['per_timeframe']['D1']['terminal_observed'] == r['per_timeframe']['D1']['path_observed'] == 1
+    assert r['per_timeframe']['D1']['terminal_ATR_support_using_saved_scale'] == 0
+    assert r['D1_ATR_disjoint_cohorts']['replay']['neither']['rows'] == 1
+    assert r['authenticated_not_reconstructed'] == ['issue_ns','source_rows','scale_known']
+    json.dumps(r, allow_nan=False)
+
+
+@pytest.mark.parametrize('friday,utc_close', [('2021-01-08',22),('2021-03-12',22),('2021-03-19',21),('2021-11-05',21),('2021-11-12',22)])
+def test_clock_DST_Friday17_boundary_uses_endpoint_minus_tick(friday, utc_close):
+    before = _clock_fixture(f'{friday}T{utc_close-1:02d}:55')
+    r = _clock_run(before)
+    assert before[0]['terminal_observed'][0,0] and before[0]['path_observed'][0,0]
+    assert r['per_timeframe']['M5']['mature_endpoint_barstart_weekly_excluded'] == 0
+    assert r['D1_ATR_disjoint_cohorts']['replay']['path_only']['rows'] == 1
+    assert before[0]['observed_bars'][0,4] == before[0]['expected_open_bars'][0,4] == 1
+    at_close = _clock_fixture(f'{friday}T{utc_close:02d}:00')
+    r = _clock_run(at_close)
+    assert not at_close[0]['terminal_observed'][0,0] and not at_close[0]['path_observed'][0,0]
+    assert at_close[0]['expected_open_bars'][0,0] == 0 and at_close[0]['path_censor_reason'][0,0] == 3
+    assert r['per_timeframe']['M5']['mature_endpoint_barstart_weekly_excluded'] == 1
+    assert r['replay_matches_all_stored_temporal_fields']
+
+
+@pytest.mark.parametrize('sunday,utc_open', [('2021-01-10',23),('2021-03-14',22),('2021-11-07',23)])
+def test_clock_DST_Sunday18_reopening_bar_first_close_is_plus5minutes(sunday,utc_open):
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+    import pandas as pd
+    endpoint = _clock_ns(f'{sunday}T{utc_open:02d}:00'); tick = target_owner.TICK_NS
+    # A close exactly at Sunday18 belongs to the excluded17:55 bar.
+    assert scheduled_weekly_closure_mask(pd.to_datetime([endpoint-tick,endpoint],utc=True)).tolist() == [True,False]
+    case = _clock_fixture(f'{sunday}T{utc_open:02d}:05'); r = _clock_run(case)
+    assert r['replay_matches_all_stored_temporal_fields']
+    assert case[0]['observed_bars'][0,0] == case[0]['expected_open_bars'][0,0] == 1
+    assert case[0]['terminal_observed'][0,0] and r['per_timeframe']['M5']['mature_endpoint_barstart_weekly_excluded'] == 0
+
+
+def test_clock_interior_gap_preserves_exact_terminal_and_unknown_path_phase():
+    missing = _clock_ns('2021-02-01T12:10'); case = _clock_fixture(absent_starts=[missing]); a = case[0]
+    r = _clock_run(case)
+    assert r['replay_matches_all_stored_temporal_fields']
+    assert a['expected_open_bars'][0,1] == 3 and a['observed_bars'][0,1] == 2 and a['missing_open_bars'][0,1] == 1
+    assert not a['terminal_observed'][0,1] and a['terminal_censor_reason'][0,1] == 4
+    assert a['terminal_observed'][0,2] and not a['path_observed'][0,2]
+    assert a['first_missing_open_ns'][0,4] == a['prefix_observed_until_ns'][0,4] == missing
+    assert r['D1_ATR_disjoint_cohorts']['replay']['terminal_only']['rows'] == 1
+    assert r['F1_expected_clock']['unexpected_missing_NY']['weekday_minute_counts'] == {'0:0430':1}
+    assert r['D1_ATR_disjoint_cohorts']['replay']['terminal_only']['first_gap_NY']['weekday_minute_counts'] == {'0:0430':1}
+    assert r['scope']['calendar_or_censor_repair'] is False
+
+
+def test_clock_cutoff_equality_immaturity_truncates_all_queries_and_keeps_endpoints():
+    cutoff = _clock_ns('2022-01-01'); tick = target_owner.TICK_NS
+    case = _clock_fixture('2021-12-31T23:50', extra_closes=[cutoff,cutoff+tick,_clock_ns('2026-06-30T23:55')])
+    a = case[0]; r = _clock_run(case)
+    assert a['endpoint_ns'][0,1] > cutoff and not a['path_mature'][0,1]
+    assert a['observed_bars'][0,1] == 0  # Friday22UTC weekly closure already began.
+    assert np.all(a['prefix_observed_until_ns'] <= cutoff-tick)
+    assert r['logical_query']['maximum_observation_queried_ns'] < cutoff
+    assert r['raw_global_range_validated']['last_ns'] == _clock_ns('2026-06-30T23:55')
+    assert r['all_clock_queries_before_F1_cutoff'] and r['replay_matches_all_stored_temporal_fields']
+    # The source issue was injected for this synthetic closed period; count residuals are reported.
+    exact = _clock_fixture('2021-12-31T23:55', extra_closes=[cutoff-tick,cutoff])
+    r = _clock_run(exact)
+    assert exact[0]['endpoint_ns'][0,0] == cutoff and not exact[0]['path_mature'][0,0]
+    assert exact[0]['terminal_censor_reason'][0,0] == exact[0]['path_censor_reason'][0,0] == 1
+    assert r['replay_matches_all_stored_temporal_fields']
+
+
+def test_clock_unexpected_observed_closed_slot_is_counted_not_subtracted_or_silently_repaired():
+    case = _clock_fixture('2021-01-08T22:00', extra_closes=[_clock_ns('2021-01-08T22:05')])
+    r = _clock_run(case); m5 = r['per_timeframe']['M5']
+    assert m5['expected_open_bars_sum'] == 0 and m5['unexpected_missing_open_bars_sum'] == 0
+    assert m5['observed_bars_sum'] == 1 and m5['source_clock_count_identity_mismatch_cells'] == 1
+    assert r['F1_expected_clock']['observed_weekly_excluded_barstarts'] == 1
+    assert r['replay_matches_all_stored_temporal_fields']
+
+
+@pytest.mark.parametrize('field', ['endpoint_ns','path_mature','terminal_observed','path_observed',
+    'reference_available_ns','terminal_censor_reason','path_censor_reason','expected_open_bars',
+    'observed_bars','missing_open_bars','first_missing_open_ns','prefix_observed_until_ns'])
+def test_clock_authenticated_temporal_defects_are_findings_with_signed_residuals(field):
+    case = _clock_fixture(); a = case[0]; index = 0 if a[field].ndim == 1 else (0,0)
+    a[field][index] = not a[field][index] if a[field].dtype == np.bool_ else a[field][index]+1
+    _clock_rebind(a, case[2]); r = _clock_run(case)
+    assert not r['replay_matches_all_stored_temporal_fields'] and r['field_replay'][field]['mismatch_cells'] == 1
+    assert r['field_replay'][field]['maximum_absolute_residual'] == 1
+    assert r['rows'] == 1 and r['all_issue_axis_preserved'] and not r['targets_or_masks_modified']
+
+
+@pytest.mark.parametrize('bad', ['header','axis','dtype','extra','SCORE','cutoff','raw_dtype','raw_order','raw_range','TEST','sentinel_shape'])
+def test_clock_wrong_input_contract_fails_closed(bad):
+    case = _clock_fixture(); a,raw,cert,meta=case
+    if bad=='header':cert['array_headers']['endpoint_ns']['sha256']='0'*64
+    elif bad=='axis':a['issue_ns'][0] += 1;_clock_rebind(a,cert)
+    elif bad=='dtype':a['path_mature']=a['path_mature'].astype(np.int8);_clock_rebind(a,cert)
+    elif bad=='extra':a['price']=np.ones(1)
+    elif bad=='SCORE':cert['population_role']='SCORE'
+    elif bad=='cutoff':cert['upper_ns']-=target_owner.TICK_NS
+    elif bad=='raw_dtype':raw=raw.astype(np.float64)
+    elif bad=='raw_order':raw[1]=raw[0]
+    elif bad=='raw_range':meta['last_ns']-=target_owner.TICK_NS
+    elif bad=='TEST':raw[-1]=meta['sealed_TEST_start_ns'];meta['last_ns']=int(raw[-1])
+    elif bad=='sentinel_shape':a['first_missing_open_ns']=a['first_missing_open_ns'][:,:4];_clock_rebind(a,cert)
+    with pytest.raises(RuntimeError,match='CLOCK_'):_clock_run((a,raw,cert,meta))
+
+
+def test_clock_readonly_deterministic_sealed_and_no_payload_IO(monkeypatch):
+    case = _clock_fixture(absent_starts=[_clock_ns('2021-02-01T12:10')]); before=copy.deepcopy(case)
+    # Import the declared owner before IO guards; the audit itself is pure.
+    from gx1.contracts import xau_tape_provenance_v1
+    for a in case[0].values():a.flags.writeable=False
+    case[1].flags.writeable=False
+    def forbidden(*a,**kw):raise AssertionError('temporal audit attempted IO')
+    monkeypatch.setattr('builtins.open',forbidden);monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(np,'savez',forbidden)
+    r=_clock_run(case)
+    assert r==_clock_run(case) and r['contract_sha256']==target_owner._sha({k:v for k,v in r.items() if k!='contract_sha256'})
+    assert all(np.array_equal(a,before[0][k]) for k,a in case[0].items()) and np.array_equal(case[1],before[1])
+    assert case[2:]==before[2:]
+    assert r['raw_issue_ns_header']==target_owner._headers({'issue_ns':case[1]})['issue_ns']
+
+
+
+def test_clock_saved_gap_mismatch_uses_saved_phase_and_replay_retains_observed_phase():
+    case = _clock_fixture(absent_starts=[_clock_ns('2021-02-01T12:10')]); a=case[0]
+    a['first_missing_open_ns'][0,4] = _clock_ns('2021-02-01T13:10')
+    _clock_rebind(a,case[2]); r=_clock_run(case)
+    cohorts=r['D1_ATR_disjoint_cohorts']
+    assert r['field_replay']['first_missing_open_ns']['mismatch_cells']==1
+    assert cohorts['saved']['terminal_only']['first_gap_NY']['weekday_minute_counts']=={'0:0490':1}
+    assert cohorts['replay']['terminal_only']['first_gap_NY']['weekday_minute_counts']=={'0:0430':1}
+    a['first_missing_open_ns'][0,4]=-1;_clock_rebind(a,case[2]);r=_clock_run(case)
+    assert r['D1_ATR_disjoint_cohorts']['saved']['terminal_only']['first_gap_unknown_rows']==1
+    assert r['D1_ATR_disjoint_cohorts']['replay']['terminal_only']['first_gap_known_rows']==1
+
+
+def test_clock_observed_weekly_closed_slots_after_replay_grid_are_outside_summary_scope():
+    # The issue-relative grid ends Saturday17NY; a later synthetic Sunday closed
+    # observation remains in the authenticated rawclock without entering this count.
+    case=_clock_fixture('2021-01-08T22:00',extra_closes=[_clock_ns('2021-01-08T22:05'),_clock_ns('2021-01-10T12:00')])
+    r=_clock_run(case)
+    assert r['F1_expected_clock']['observed_weekly_excluded_barstarts']==1
+    assert r['raw_global_range_validated']['last_ns']==_clock_ns('2021-01-10T12:00')
+    assert r['per_timeframe']['M5']['source_clock_count_identity_mismatch_cells']==1
+    assert r['replay_matches_all_stored_temporal_fields']

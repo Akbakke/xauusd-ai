@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_SOURCE_QUALIFIED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -12,7 +12,7 @@ Siste ekte terminal: `M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001`,
 COMPLETE/exit0, forbrukt 1/1/0. Den har eksplisitt source_unchanged=true og
 TEST=false. Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
 Alle tidligere fit-/inference-/auditplaner er fortsatt lukket og forbrukt.
-Neste scope tillater bare kildeforberedelse til en ny, separat klokkeaudit.
+Klokkekilden er kvalifisert; ingen ny klokkeplan, admission eller payload ennå.
 
 ## Påviste forhold i den aktive modellen
 
@@ -99,8 +99,18 @@ bevart. Ingen masker, censor, priser, kalender eller modell ble endret i auditen
 ## Neste falsifiserbare kontroll: uavhengig tids-/gapklokke
 
 Statuseier: `next_F1_temporal_gap_clock_audit`. Scope og metadataproveniens ligger i
-policy. Bare kildeforberedelse er autorisert; ingen ny plan/payload/admission ennå.
+policy. Kilde og fokuserte vakter er kvalifisert; ingen ny plan/payload/admission ennå.
 D1-mønsteret må avklares før et større treningsmål tas i bruk.
+
+Additiv temporal-only replay i eksisterende metrics-eier er statisk kontrollert mot
+gather_issue_path og project_raw. Gammelt funksjonsprefiks er byteuendret. 99metrics-,
+50operator- og48backupguard-cases bestod under capped4G/512M; 274kildeeiere inkluderer
+ukeklokken eksplisitt. To rapportfeil ble rettet før ekte payload: saved-cohort
+firstgap bruker lagret felt, og observerte ukestengte slots bruker samme gridgrenser.
+Rå TARGETS49be65ca… fra den opprinnelige, lukkede20261119-produsenten er nå separat
+Mac-bevart med fem medlems-hasher/F_FULLFSYNC/uavhengig readback. Dette er bevaring
+av produsentens eget output uten omkjøring; ingen ny klokkeaudit kopierer råinputs.
+F1ae5ba534… er fortsatt dekket av EVENTS_001_FINAL. Faktisk replay er ennå uprøvd.
 
 Kildekontrakten ekskluderer bare ukestenging [fredag17:00,søndag18:00) America/New_York,
 ikke deklarerte daglige pauser/helligdager. Expected/missing gjelder BARSTART; riktig

@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -33975,8 +33975,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION",
-      "observed_utc": "2026-12-06T12:41:24.168713+00:00",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-06T19:41:20.240565+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33988,7 +33988,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Preparequalifiedtemporal-onlyclockreplay undernewscope;alloldauditsconsumed. ValidatepresealglobalclockcontextandF1projection, no newdataread/admissionyet. No model/fit/labelcalendarrepair.",
+      "next_action": "Prepare exact one-use temporal-only F1 clock plan, metadata-preflight and SOURCE preservation; admit only the qualified audit, with all six global training flags false.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44207,7 +44207,7 @@
         }
       },
       "next_F1_temporal_gap_clock_audit": {
-        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_PAYLOAD",
+        "status": "SOURCE_QUALIFIED_NO_PLAN_OR_ADMISSION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_SCOPE_20261206_001.json",
           "sha256": "5e13a8bc2ce417fc1a0cda074eb8e878a6066fbae9a9e53286b775154d441ff3"
@@ -44224,8 +44224,51 @@
         "max_new_one_use_audits": 1,
         "active_plan": null,
         "new_plan_exists": false,
-        "source_qualification": null,
-        "question": "DoesexistingF1D1maskdisjointness followrawtimestampgaps underweekly-onlyclock, withoutlabelorcalendarrepair?"
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_SOURCE_QUALIFICATION_20261206_001.json",
+          "sha256": "bb004974f0f702aac341babb5f9016c97df45ccda186282dff58a93df69c3b56"
+        },
+        "question": "DoesexistingF1D1maskdisjointness followrawtimestampgaps underweekly-onlyclock, withoutlabelorcalendarrepair?",
+        "operator": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_F1_temporal_gap_clock_20261206_001.py",
+          "sha256": "b0145daf57081381c4b217dc0f7dc792099a9f6422c562a83750689a096d1f7a"
+        },
+        "backup_operator_sources": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_backup_pack_20261206_v005.py",
+            "sha256": "2f5c80eda5d1e5056edd9e140cefbe63b6edfbce89f69dfec108ed83bcad7d75"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_mac_backup_operator_20261206_v005.py",
+            "sha256": "8210e96f859e2c1b311b62dcf7c435cd9fb60ab521cb73d2402dd14d59f19afb"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_backup_guards_test_20261206_v005.py",
+            "sha256": "065cb6bb5ac52ac8d87010dc734020813d3b152611fde5bff2cc94947f0cef64"
+          }
+        ],
+        "existing_input_physical_preservation": {
+          "F1_targets": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001_FINAL_RECEIPT.json",
+              "sha256": "33101fed6a728b519fda89cd7e2fb9f8265bc9268bca3dd779fa001b4707997e"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001_FINAL_MANIFEST.json",
+              "sha256": "00af7d9826923219936f314b21860f085b0e0571d203ee48c3898ef607b8f883"
+            }
+          },
+          "raw_clock_original_producer_output": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_RAW_CLOCK_PARENT_PRESERVATION_20261206_001_FINAL_RECEIPT.json",
+              "sha256": "0afdd76a5790dd9394b806a76f473f237754609a1aa06aeeed0ba762785b6eb2"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_RAW_CLOCK_PARENT_PRESERVATION_20261206_001_FINAL_MANIFEST.json",
+              "sha256": "3fab63b15016a1a458678f84b19740eda9b7047d3cc8003f259acb4fc2158015"
+            }
+          }
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

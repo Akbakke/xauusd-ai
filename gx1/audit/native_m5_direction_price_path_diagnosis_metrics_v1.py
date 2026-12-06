@@ -522,3 +522,173 @@ def audit_issue_target_support(arrays, *, source_schema, source_certificate, dec
         'scope': {'IO': 0, 'NN_forwards': 0, 'model_constructions': 0, 'fits': 0,
             'target_statistics_fits': 0, 'header_bytes_verified': True, 'metadata_file_authentication_owner': 'caller',
             'raw_gap_clock_and_ATR_independently_verified': False, 'predictive_utility_proven': False}})
+
+
+F1_TEMPORAL_KEYS = ('issue_ns', 'source_rows', 'endpoint_ns', 'path_mature',
+    'terminal_observed', 'path_observed', 'scale_known', 'terminal_censor_reason',
+    'path_censor_reason', 'expected_open_bars', 'observed_bars', 'missing_open_bars',
+    'first_missing_open_ns', 'prefix_observed_until_ns', 'reference_available_ns')
+
+
+def _temporal_phase(times, *, timezone):
+    """Descriptive counts only; recurrence never grants a calendar exception."""
+    import pandas as pd
+    times = np.asarray(times, np.int64)
+    if not len(times):
+        return {'status': 'UNKNOWN_EMPTY', 'count': 0, 'weekday_counts': {}, 'weekday_minute_counts': {}}
+    local = pd.to_datetime(times, utc=True).tz_convert(timezone)
+    weekday = np.asarray(local.weekday); minute = np.asarray(local.hour*60+local.minute)
+    keys, counts = np.unique(weekday*1440+minute, return_counts=True)
+    return {'status': 'KNOWN', 'count': len(times),
+        'weekday_counts': {str(int(k)): int(v) for k, v in zip(*np.unique(weekday, return_counts=True))},
+        'weekday_minute_counts': {f'{int(k)//1440}:{int(k)%1440:04d}': int(v) for k, v in zip(keys, counts)}}
+
+
+def audit_f1_temporal_gap_clock(arrays, raw_issue_ns, *, source_certificate, raw_clock_metadata):
+    """Replay F1 temporal metadata without prices, ATR reconstruction, IO or repair.
+
+    The caller authenticates certificate/provenance files and input NPZ bytes.
+    Only the admitted 15 fields and the complete preseal raw issue clock enter.
+    Global clock validation precedes a strict F1 slice for every observation query.
+    """
+    import pandas as pd
+    from gx1.contracts.market_state_native_m5_targets_v1 import TICK_NS, issue_path_contract
+    from gx1.contracts.xau_tape_provenance_v1 import (
+        scheduled_weekly_closure_mask, XAU_WEEKLY_CLOSURE_TIMEZONE,
+        XAU_WEEKLY_CLOSE_LOCAL, XAU_WEEKLY_REOPEN_LOCAL)
+    cert, meta = source_certificate, raw_clock_metadata
+    lower = int(np.datetime64('2021-01-01', 'ns').astype(np.int64))
+    cutoff = int(np.datetime64('2022-01-01', 'ns').astype(np.int64))
+    sealed = int(np.datetime64('2026-07-01', 'ns').astype(np.int64))
+    spec = issue_path_contract(); tfs = spec['timeframes']
+    duration = np.asarray(spec['horizon_minutes'], np.int64)*60_000_000_000
+    _need(type(arrays) is dict and set(arrays) == set(F1_TEMPORAL_KEYS)
+        and all(isinstance(v, np.ndarray) and not v.dtype.hasobject for v in arrays.values()), 'CLOCK_15_FIELDS')
+    _need(type(cert) is dict and cert.get('schema_version') == 'gx1_native_m5_price_path_dataset_v1_population_certificate'
+        and cert.get('fold_id') == 'F1' and cert.get('population_role') == 'FIT'
+        and cert.get('M1_used') is False and type(cert.get('TEST_rows')) is int and cert['TEST_rows'] == 0
+        and cert.get('lower_ns') == lower and cert.get('upper_ns') == cutoff, 'CLOCK_F1_CERTIFICATE')
+    target_owner._ref(cert['arrays'])
+    issue, source = arrays['issue_ns'], arrays['source_rows']; n = cert.get('rows')
+    _need(type(n) is int and n > 0 and issue.dtype == source.dtype == np.int64
+        and issue.shape == source.shape == (n,) and np.all(np.diff(issue) > 0)
+        and np.all(np.diff(source) > 0) and np.all(source >= 0)
+        and np.all(issue >= lower) and np.all(issue < cutoff) and np.all(issue % TICK_NS == 0), 'CLOCK_F1_AXES')
+    bools = ('path_mature', 'terminal_observed', 'path_observed', 'scale_known')
+    censors = ('terminal_censor_reason', 'path_censor_reason')
+    for key in F1_TEMPORAL_KEYS:
+        if key in ('issue_ns', 'source_rows'): continue
+        shape = (n,) if key == 'reference_available_ns' else (n, len(tfs))
+        dtype = np.bool_ if key in bools else np.int8 if key in censors else np.int64
+        _need(arrays[key].shape == shape and arrays[key].dtype == dtype, 'CLOCK_SHAPE_DTYPE:'+key)
+    headers = target_owner._headers(arrays)
+    _need(type(cert.get('array_headers')) is dict and all(cert['array_headers'].get(k) == v for k, v in headers.items())
+        and cert.get('issue_ns_sha256') == headers['issue_ns']['sha256']
+        and cert.get('source_rows_sha256') == headers['source_rows']['sha256'], 'CLOCK_CERTIFICATE_HEADERS')
+    _need(type(meta) is dict and meta.get('fields') == ['issue_ns']
+        and type(meta.get('entries')) is int and meta['entries'] > 0
+        and type(meta.get('first_ns')) is int and type(meta.get('last_ns')) is int
+        and meta.get('sealed_TEST_start_ns') == sealed, 'CLOCK_RAW_METADATA')
+    _need(isinstance(raw_issue_ns, np.ndarray) and raw_issue_ns.dtype == np.int64 and raw_issue_ns.ndim == 1
+        and len(raw_issue_ns) == meta['entries'] and np.all(np.diff(raw_issue_ns) > 0)
+        and int(raw_issue_ns[0]) == meta['first_ns'] and int(raw_issue_ns[-1]) == meta['last_ns']
+        and 0 < int(raw_issue_ns[0]) <= int(raw_issue_ns[-1]) < sealed
+        and np.all(raw_issue_ns % TICK_NS == 0), 'CLOCK_RAW_GLOBAL_RANGE')
+    # No replay or histogram below uses observations outside this slice.
+    raw = raw_issue_ns[(raw_issue_ns >= lower) & (raw_issue_ns < cutoff)]
+    at = np.searchsorted(raw, issue); present_issue = at < len(raw)
+    loc = np.flatnonzero(present_issue); present_issue[loc] &= raw[at[loc]] == issue[loc]
+    _need(present_issue.all(), 'CLOCK_ISSUE_RAW_JOIN')
+    endpoint = issue[:, None]+duration[None, :]; until = np.minimum(endpoint, cutoff-TICK_NS)
+    mature = endpoint < cutoff
+    grid = np.arange(int(issue[0]), int(until.max()), TICK_NS, dtype=np.int64)
+    weekly = scheduled_weekly_closure_mask(pd.to_datetime(grid, utc=True))
+    expected = grid[~weekly]; starts = raw-TICK_NS
+    at = np.searchsorted(starts, expected); present = at < len(starts)
+    loc = np.flatnonzero(present); present[loc] &= starts[at[loc]] == expected[loc]
+    missing = expected[~present]
+    expected_count = np.searchsorted(expected, until)-np.searchsorted(expected, issue)[:, None]
+    missing_left = np.searchsorted(missing, issue)[:, None]
+    missing_count = np.searchsorted(missing, until)-missing_left
+    observed_count = np.searchsorted(raw, until, side='right')-np.searchsorted(raw, issue, side='right')[:, None]
+    gap = np.full(endpoint.shape, -1, np.int64)
+    has_gap = missing_count > 0
+    if has_gap.any(): gap[has_gap] = missing[np.broadcast_to(missing_left, endpoint.shape)[has_gap]]
+    terminal = np.zeros(endpoint.shape, np.bool_)
+    terminal_at = np.searchsorted(raw, endpoint[mature]); found = terminal_at < len(raw)
+    loc = np.flatnonzero(found); found[loc] &= raw[terminal_at[loc]] == endpoint[mature][loc]
+    terminal[mature] = found
+    path = mature & (observed_count > 0) & (missing_count == 0)
+    replay = {'endpoint_ns': endpoint, 'path_mature': mature, 'terminal_observed': terminal,
+        'path_observed': path, 'reference_available_ns': issue,
+        'expected_open_bars': expected_count, 'observed_bars': observed_count,
+        'missing_open_bars': missing_count, 'first_missing_open_ns': gap,
+        'prefix_observed_until_ns': np.where(has_gap, gap, until),
+        'terminal_censor_reason': np.where(terminal, 0, np.where(~mature, 1, 4)).astype(np.int8),
+        'path_censor_reason': np.where(path, 0, np.where(~mature, 1, np.where(has_gap, 2, 3))).astype(np.int8)}
+    comparisons = {}
+    for key, value in replay.items():
+        saved = arrays[key]; mismatch = saved != value
+        residual = saved.astype(object)-value.astype(object)
+        comparisons[key] = {'status': 'MISMATCH' if mismatch.any() else 'MATCHED', 'cells': int(value.size), 'mismatch_cells': int(mismatch.sum()),
+            'mismatch_issue_rows': int(mismatch.any(axis=1).sum()) if mismatch.ndim == 2 else int(mismatch.sum()),
+            'minimum_saved_minus_replay': int(residual.min()), 'maximum_saved_minus_replay': int(residual.max()),
+            'maximum_absolute_residual': int(np.abs(residual).max()),
+            'mismatches_by_timeframe': {tf: int(mismatch[:, j].sum()) for j, tf in enumerate(tfs)} if mismatch.ndim == 2 else None}
+    # Endpoint presence is evaluated at the close; closure applies to its start.
+    endpoint_weekly = scheduled_weekly_closure_mask(pd.to_datetime((endpoint-TICK_NS).ravel(), utc=True)).reshape(endpoint.shape)
+    per_tf = {}
+    for j, tf in enumerate(tfs):
+        scale = arrays['scale_known'][:, j]
+        per_tf[tf] = {'horizon_minutes': spec['horizon_minutes'][j], 'mature_rows': int(mature[:, j].sum()),
+            'immature_rows': int((~mature[:, j]).sum()), 'terminal_observed': int(terminal[:, j].sum()),
+            'path_observed': int(path[:, j].sum()), 'terminal_ATR_support_using_saved_scale': int((terminal[:, j]&scale).sum()),
+            'path_ATR_support_using_saved_scale': int((path[:, j]&scale).sum()),
+            'mature_endpoint_barstart_weekly_excluded': int((mature[:, j]&endpoint_weekly[:, j]).sum()),
+            'path_observed_terminal_missing_weekly_endpoint': int((path[:, j]&~terminal[:, j]&endpoint_weekly[:, j]).sum()),
+            'expected_open_bars_sum': int(expected_count[:, j].sum()), 'observed_bars_sum': int(observed_count[:, j].sum()),
+            'unexpected_missing_open_bars_sum': int(missing_count[:, j].sum()),
+            'source_clock_count_identity_mismatch_cells': int((observed_count[:, j] != expected_count[:, j]-missing_count[:, j]).sum())}
+    d1 = tfs.index('D1'); cohorts = {}
+    for basis, t, p in (('saved', arrays['terminal_observed'], arrays['path_observed']), ('replay', terminal, path)):
+        t, p = t[:, d1]&arrays['scale_known'][:, d1], p[:, d1]&arrays['scale_known'][:, d1]
+        groups = {'both': t&p, 'terminal_only': t&~p, 'path_only': p&~t, 'neither': ~t&~p}
+        cohorts[basis] = {}
+        for name, use in groups.items():
+            first = (arrays['first_missing_open_ns'] if basis == 'saved' else gap)[use, d1]; known_gap = first >= 0
+            cohorts[basis][name] = {'rows': int(use.sum()), 'issue_UTC': _temporal_phase(issue[use], timezone='UTC'),
+                'issue_NY': _temporal_phase(issue[use], timezone=XAU_WEEKLY_CLOSURE_TIMEZONE),
+                'first_gap_known_rows': int(known_gap.sum()), 'first_gap_unknown_rows': int((~known_gap).sum()),
+                'first_gap_NY': _temporal_phase(first[known_gap], timezone=XAU_WEEKLY_CLOSURE_TIMEZONE),
+                'mature_weekly_excluded_endpoint_rows': int((use&mature[:, d1]&endpoint_weekly[:, d1]).sum()),
+                'immature_rows': int((use&~mature[:, d1]).sum()),
+                'saved_scale_unknown_rows': int((use&~arrays['scale_known'][:, d1]).sum())}
+        _need(sum(v['rows'] for v in cohorts[basis].values()) == n, 'CLOCK_D1_COHORT_CLOSURE')
+    return target_owner._seal({'schema_version': SCHEMA+'_F1_temporal_gap_clock', 'rows': n,
+        'population_role': 'F1_FIT', 'all_issue_axis_preserved': True, 'all_clock_queries_before_F1_cutoff': True,
+        'input_array_headers': headers, 'raw_issue_ns_header': target_owner._headers({'issue_ns': raw_issue_ns})['issue_ns'],
+        'raw_global_range_validated': {'entries': len(raw_issue_ns), 'first_ns': int(raw_issue_ns[0]),
+            'last_ns': int(raw_issue_ns[-1]), 'sealed_TEST_start_ns': sealed},
+        'logical_query': {'lower_inclusive_ns': lower, 'cutoff_exclusive_ns': cutoff,
+            'raw_F1_observations': len(raw), 'maximum_observation_queried_ns': int(raw[-1])},
+        'clock_owners': {'durations': 'gx1.contracts.market_state_native_m5_targets_v1.issue_path_contract',
+            'projection': 'gx1.audit.native_m5_price_path_dataset_v1.project_raw',
+            'weekly_closure': 'gx1.contracts.xau_tape_provenance_v1.scheduled_weekly_closure_mask',
+            'timezone': XAU_WEEKLY_CLOSURE_TIMEZONE, 'close_local': list(XAU_WEEKLY_CLOSE_LOCAL),
+            'reopen_local': list(XAU_WEEKLY_REOPEN_LOCAL), 'endpoint_barstart': 'endpoint_ns-minus-TICK_NS'},
+        'field_replay': comparisons, 'replay_matches_all_stored_temporal_fields': all(v['mismatch_cells'] == 0 for v in comparisons.values()),
+        'per_timeframe': per_tf, 'D1_ATR_disjoint_cohorts': cohorts,
+        'F1_expected_clock': {'grid_barstart_slots': len(grid), 'weekly_excluded_slots': int(weekly.sum()),
+            'expected_open_slots': len(expected), 'unexpected_missing_open_slots': len(missing),
+            'unexpected_missing_NY': _temporal_phase(missing, timezone=XAU_WEEKLY_CLOSURE_TIMEZONE),
+            'unexpected_missing_UTC': _temporal_phase(missing, timezone='UTC'),
+            'observed_weekly_excluded_barstarts': int(scheduled_weekly_closure_mask(pd.to_datetime(starts[(starts >= issue[0]) & (starts < until.max())], utc=True)).sum())},
+        'authenticated_not_reconstructed': ['issue_ns', 'source_rows', 'scale_known'],
+        'all_issue_axis_and_UNKNOWN_preserved': True, 'targets_or_masks_modified': False,
+        'scope': {'IO': 0, 'fits': 0, 'NN_forwards': 0, 'model_constructions': 0, 'prices_or_ATR_decoded': False,
+            'metadata_file_authentication_owner': 'caller', 'ATR_asof_or_price_correctness_proven': False,
+            'calendar_or_censor_repair': False, 'predictive_utility_proven': False},
+        'interpretation_limits': ['Repeated unexpected-gap phases are observations, never authorized closures.',
+            'Only weekly BARSTART exclusions are declared; exact terminal and complete path are separate facts.',
+            'Saved scale_known is authenticated, not reconstructed; ATR support is conditional on that metadata.',
+            'Temporal replay consistency does not prove M5 learning cause, indicator value or profitable predictions.']})
