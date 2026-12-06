@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-05T23:01:21.459142+00:00",
+  "observed_utc": "2026-12-06T06:58:33.975673+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_DIAGNOSIS_COMPLETE_FROZEN_2023_SCOPE_AWAITING_AUTHORIZATION",
+  "status": "M5_FROZEN_2023_SOURCE_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Await fresh explicit authority for qualifying/evaluating the unchanged frozen M5 model on registered2023development. No training/NN/payload replay admitted; active07/19safe restart schedule unchanged.",
+  "next_action": "Qualify the exact frozen2023 data/inference/readout routes and admit/run automatically once gates pass; no new operator question, no training/TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33976,8 +33976,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_DIAGNOSIS_COMPLETE_FROZEN_2023_SCOPE_AWAITING_AUTHORIZATION",
-      "observed_utc": "2026-12-05T23:01:21.459142+00:00",
+      "status": "M5_FROZEN_2023_SOURCE_PREPARATION",
+      "observed_utc": "2026-12-06T06:58:33.975673+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Await fresh explicit authority for qualifying/evaluating the unchanged frozen M5 model on registered2023development. No training/NN/payload replay admitted; active07/19safe restart schedule unchanged.",
+      "next_action": "Qualify the exact frozen2023 data/inference/readout routes and admit/run automatically once gates pass; no new operator question, no training/TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42918,7 +42918,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "M5_DIAGNOSIS_COMPLETE_AWAITING_FROZEN_2023_SCOPE_AUTHORITY",
+        "current_phase": "M5_FROZEN_2023_EVALUATION_QUALIFICATION",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -43026,6 +43026,10 @@
         "latest_current_state_alignment": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EDGE_CURRENT_STATUS_ALIGNMENT_20261205_001.json",
           "sha256": "0690cefdd118dd4c2a16e89c6d9103f6416f14656818b88852625dd4f9fea439"
+        },
+        "latest_M5_frozen_evaluation_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_SCOPE_AUTHORIZATION_20261206_001.json",
+          "sha256": "a89f104cb62209733be85331ff392e8ff1a7bc25f94bd6b123498d1a01dc3fc5"
         }
       },
       "next_H4_support_signal": {
@@ -43558,7 +43562,7 @@
         }
       },
       "next_M5_frozen_2023_evaluation": {
-        "status": "PENDING_USER_AUTHORIZATION_METADATA_ONLY",
+        "status": "SOURCE_PREPARATION_AUTHORIZED_AUTORUN_AFTER_QUALIFICATION",
         "objective": "Test the locked aligned M5 readout on later2023 development with the exact already-fitted2021 model; no new training or candidate selection.",
         "model_checkpoint": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/FINAL001472.pt",
@@ -43597,11 +43601,10 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_ALIGNED_READOUT_RESEARCH_CONTRACT_20261205_001.json",
           "sha256": "b54a7f82945c0a92a82565822855ca26ee2bd11335732bdce3df575518b6475c"
         },
-        "source_preparation_authorized": false,
+        "source_preparation_authorized": true,
         "execution_authorized": false,
         "training_authorized": false,
         "TEST_authorized": false,
-        "no_scope_or_plan_admitted": true,
         "later2023_predictions_from_this_candidate_exist_in_qualified_outputs": false,
         "requires_zero_update_NN_inference_not_JSON_only": true,
         "before_first_payload_required": [
@@ -43611,7 +43614,26 @@
           "Prebind existing qualified day/week uncertainty and stability method before2023payload reads; no n_eff or independent-bars claim.",
           "Preserve physicalSOURCE/FINAL, source and modelstate bookends; stop consumed on failure."
         ],
-        "approval_question_pending_in_current_chat": true
+        "approval_question_pending_in_current_chat": false,
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_SCOPE_AUTHORIZATION_20261206_001.json",
+          "sha256": "a89f104cb62209733be85331ff392e8ff1a7bc25f94bd6b123498d1a01dc3fc5"
+        },
+        "automatic_exact_admission_after_qualification_authorized": true,
+        "execution_plan_admitted": false,
+        "repeat_operator_confirmation_required": false,
+        "source_qualification": {},
+        "jobs": {},
+        "active_plan": null
+      },
+      "operator_autonomy": {
+        "authority": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_SCOPE_AUTHORIZATION_20261206_001.json",
+          "sha256": "a89f104cb62209733be85331ff392e8ff1a7bc25f94bd6b123498d1a01dc3fc5"
+        },
+        "repeat_confirmation_for_already_authorized_local_test_required": false,
+        "integrator_exact_admission_after_qualification_authorized": true,
+        "safety_gates_waived": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

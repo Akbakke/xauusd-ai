@@ -16,9 +16,12 @@ nye CPU-planene er claimet1/fullført1/gjenstående0 og skal aldri relanseres.
 Statuseier: current_work.direction_low_adverse_work.next_M5_direction_diagnosis.
 Langtidsmålets latest_diagnosis peker nå på siste M5-sluttreview. Metadata bekrefter
 70684 registrerte2023issues, eksisterende råmål/inputcache og FINAL001472-checkpoint.
-Denne kandidatens kvalifiserte outputs har bare2021FIT/2022SCORE. Neste forslag er
-frossen2023inferens med2021-normalisering og0updates; brukersvar avventes.
-Ingen sourceprep, nyplan, payload/NN eller trening er innrømmet av forslaget.
+Denne kandidatens kvalifiserte outputs har bare2021FIT/2022SCORE. Brukeren06.12
+godkjenner kildekvalifisering og automatisk frossen2023evaluering med2021-normalisering
+og0updates når kontrollene består. Ingen ny bekreftelse skal etterspørres.
+Kildescope er innrømmet; ingen ny data-/NN-plan er kvalifisert eller utført ennå.
+Statuseier for neste jobb: current_work.direction_low_adverse_work.next_M5_frozen_2023_evaluation.
+Trening/TEST og de seks globale treningsportene forblir stengt.
 
 ## Målt forklaring
 

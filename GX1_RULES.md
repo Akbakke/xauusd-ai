@@ -15,6 +15,23 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørpresisering06.12.2026: kvalifiser og kjør lokale tester automatisk
+
+Brukeren presiserer: «Ja, fjern denne regelen om å spørre meg hele tiden,
+kjør test automatisk». Innen et allerede autorisert lokalt offline mål eller
+avgrenset test skal integrator fullføre kvalifisering, registrere en eksakt ny
+engangsadmisjon og kjøre uten nytt operatørspørsmål når kontrollene består.
+En stengt utførelsesport frem til teknisk kvalifisering er ikke i seg selv krav
+om et nytt «ja». Ikke opprett nye bekreftelsesblokker for allerede gitt relevant
+autorisasjon. Dette presiserer den stående05.11/16.11-autoriteten.
+
+Den foreslåtte frosne M5-evalueringen på hele2023 med2021-normalisering er
+uttrykkelig godkjent etter kvalifisering, med null trening/parameteroppdateringer.
+Dette åpner ikke ny modelltrening eller flere kandidater. Kilde-/input-/mål-/
+ressursbinding, maskinvarevakter, én tung jobb og fysisk SOURCE/FINAL består.
+Forbrukte planer relanseres aldri. M1/GC, TEST, betalte API-/modellkall,
+Entry/Exit, live/paper, broker/ordre, spending og promotion forblir stengt.
+
 ## Operatørbestilling03.12.2026: meningsfull retning med liten motbevegelse
 
 Brukeren godkjenner den foreslåtte trinnvise edgeplanen og bestiller et aktivt
