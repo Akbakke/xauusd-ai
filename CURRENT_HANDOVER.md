@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_HORIZON_PATH_SOURCE_QUALIFIED_PREPARE_FULL_TRAIN_DATA`.
+`M5_HORIZON_PATH_DATA_PLAN_PREPARED_NOT_ADMITTED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -10,8 +10,9 @@ NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer
 
 Siste ekte terminal: `M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001`, COMPLETE/exit0,
 1,753809s, forbrukt1/1/0. Eksplisitt source_unchanged=true og TEST=false.
-Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
-Alle tidligere planer er lukket og forbrukt. Convex SOURCE306/FINAL27 er fysisk Mac-verifisert; uavhengig JSON-review341kontroller/81aritmetikklukkinger bestod.
+Én ny DATA-plan91aae249… er forberedt, ikke admitted; metadata-preflight og
+fysisk SOURCE mangler. Alle seks globale treningsporter er false.
+Alle tidligere kjørte planer er lukket og forbrukt. Convex SOURCE306/FINAL27 er fysisk Mac-verifisert; uavhengig JSON-review341kontroller/81aritmetikklukkinger bestod.
 
 ## Påviste forhold i den aktive modellen
 
@@ -201,6 +202,8 @@ Statuseier `multi_hour_path_alignment`; ny opt-in runtime/DATA-kilde er kvalifis
 gjenbrukes. [Kildebevis](docs/M5_HORIZON_PATH_SOURCE_QUALIFICATION_20261207.json).
 Gamle capped-/guardruter er bytebevart. Ny SCI krever egen fysisk bevart WARM/COLD
 full10-/gradientaksept; LONG/SHORT er eksplisitte terminalreferanser på samme kohort.
+Ny DATA-plan `M5_HORIZON_PATH_DATA_20261206_001`/91aae249… har maks1invokasjon;
+ROOT/CLAIM finnes ikke, og ingen execution er admitted.
 Ingen ekte DATA/NN/INITIAL/fit er gjennomført. Metadatafeil og fixturefail ble rettet
 før plan; første feillogger er beholdt. Featurecachebinary mangler fysisk backup og
 må bevares separat som original lukket produsents eget output før INITIAL.

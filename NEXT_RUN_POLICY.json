@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_HORIZON_PATH_SOURCE_QUALIFIED_PREPARE_FULL_TRAIN_DATA",
+  "status": "M5_HORIZON_PATH_DATA_PLAN_PREPARED_NOT_ADMITTED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_HORIZON_PATH_SOURCE_QUALIFIED_PREPARE_FULL_TRAIN_DATA",
+      "status": "M5_HORIZON_PATH_DATA_PLAN_PREPARED_NOT_ADMITTED",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -44452,7 +44452,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "DATA_AND_NATIVE_RUNTIME_SOURCE_QUALIFIED_NO_GENUINE_EXECUTION",
+        "status": "DATA_PLAN_PREPARED_NO_GENUINE_EXECUTION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -44515,8 +44515,11 @@
           "H4",
           "D1"
         ],
-        "active_plan": null,
-        "new_plan_exists": false,
+        "active_plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
+          "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
+        },
+        "new_plan_exists": true,
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_TARGET_MODEL_SOURCE_QUALIFICATION_20261206_001.json",
           "sha256": "3b6e5332f028cab49766ed0db8390d26df907f21aa7059bc8af3d7f732d9a91e"
@@ -44529,7 +44532,7 @@
           "sha256": "5db46244b98d1de4a519ea883a63901ad72dc0176225323793993cacdc78f1aa"
         },
         "next_data_materialization": {
-          "status": "SOURCE_QUALIFIED_NO_PLAN_OR_DATA_JOB",
+          "status": "PLAN_PREPARED_METADATA_PREFLIGHT_AND_SOURCE_BACKUP_PENDING",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_PREPARATION_SCOPE_20261206_001.json",
             "sha256": "64acb0cbe07f6cfb2c32e29aca435daf7b5dd83d4a8e51f7975f851985dad6d1"
@@ -44539,8 +44542,11 @@
           "training_authorized": false,
           "TEST_authorized": false,
           "max_new_one_use_data_materializations": 1,
-          "active_plan": null,
-          "new_plan_exists": false,
+          "active_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
+            "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
+          },
+          "new_plan_exists": true,
           "source_qualification": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_QUALIFICATION_20261207_001.json",
             "sha256": "62e76903724c699bb28e0dacc6b4b15a18e14bc6e36aa6e1f014a19258aca3fe"
@@ -142557,5 +142563,24 @@
         "sha256": "110b0c3e20d48361faedf0250560951ac55ea6bb3f290ee2e4ae65b5cbcdc2c4"
       }
     }
+  },
+  "m5_horizon_path_data_20261206_001": {
+    "status": "PREPARED_NOT_ADMITTED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_PLAN.json",
+      "sha256": "91aae249ddf96cf6c61d19743994bba3d8714535034b5221a30a215376f00719"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_QUALIFICATION_20261207_001.json",
+      "sha256": "62e76903724c699bb28e0dacc6b4b15a18e14bc6e36aa6e1f014a19258aca3fe"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "remaining_invocations": 0
   }
 }
