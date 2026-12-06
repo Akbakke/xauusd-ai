@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_SOURCE_QUALIFIED`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -10,9 +10,9 @@ NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer
 
 Siste ekte terminal: `M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001`,
 COMPLETE/exit0, forbrukt 1/1/0. Den har eksplisitt source_unchanged=true og
-TEST=false. Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
+TEST=false. Ingen aktiv jobb; én ny separat klokkeplan er forberedt, ikke admitted. Alle seks globale treningsporter false.
 Alle tidligere fit-/inference-/auditplaner er fortsatt lukket og forbrukt.
-Klokkekilden er kvalifisert; ingen ny klokkeplan, admission eller payload ennå.
+Klokkekilden er kvalifisert. Én fersk clockplan er forberedt; metadata-only exit0/0binary og SOURCE304 er fysisk verifisert; admission gjenstår.
 
 ## Påviste forhold i den aktive modellen
 
@@ -99,7 +99,10 @@ bevart. Ingen masker, censor, priser, kalender eller modell ble endret i auditen
 ## Neste falsifiserbare kontroll: uavhengig tids-/gapklokke
 
 Statuseier: `next_F1_temporal_gap_clock_audit`. Scope og metadataproveniens ligger i
-policy. Kilde og fokuserte vakter er kvalifisert; ingen ny plan/payload/admission ennå.
+policy. Kilde og fokuserte vakter er kvalifisert. Ny separat one-use plan er forberedt; ingen payload/admission ennå.
+Plan d801f839… binder 274eiere, 2NPZ/16felt/4SHA/6åpninger/1replay og null NN/fits.
+Metadata-only exit0 uten CLAIM/binary. SOURCE304 er fysisk Mac/F_FULLFSYNC/readback-
+verifisert; inputarkivene er ikke kopiert i den nye jobbens SOURCE/FINAL.
 D1-mønsteret må avklares før et større treningsmål tas i bruk.
 
 Additiv temporal-only replay i eksisterende metrics-eier er statisk kontrollert mot
