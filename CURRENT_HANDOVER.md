@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_DATA_LOADER_CONTRACT_FAILURE_CONSUMED_MINIMAL_SOURCE_FIX`.
+`M5_H48_DATA002_REPAIR_QUALIFIED_PLAN_PREPARED_NOT_ADMITTED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -20,8 +20,8 @@ Integratorens etterkontroll fant alle282repoeiere byteuendret; ingen automatisk 
 Kun kildeforberedelse til ny separat002 er scoped: autentiser de fem allerede
 budsjetterte barindeksfeltene i wrapperen. Gammel kanonisk laster/targets/modell
 endres ikke. Ny scope er ikke execution admission; ingen002-plan ellerCLAIM finnes.
-001 SOURCE329 er fysisk Mac-verifisert. Feil-TERMINAL/logg må bevares i separat
-FAILED_FINAL uten råinputs. Convex sisteCOMPLETE/SOURCE306/FINAL27 bevares.
+001 SOURCE329 og FAILED_FINAL12 er fysisk Mac-verifisert, fullsync/hash/
+uavhengig readback. Original feil-TERMINAL/null/partialcounts er uendret. Convex sisteCOMPLETE/SOURCE306/FINAL27 bevares.
 
 ## Påviste forhold i den aktive modellen
 
@@ -217,7 +217,7 @@ relanseres. Nyadapter skal eksplisitt autentisere fem allerede budsjetterte
 bars_{TF}_row-felt før uendret kanonisk load_tape leser sine59felt. Dette bevarer
 samme64native+28legacy/2NPZ/12åpninger og samme12G/512M-vakt. Én ny syntetisk
 regresjon må faktisk kalle den genuine kanoniske lasteren, ikke stubbe den bort.
-Ingen002plan, CLAIM eller execution er admitted. Alle seks treningsporter false.
+Ny002plan er nå forberedt, ikke admitted; ingen002CLAIM. Alle seks treningsporter false.
 
 FullTRAIN har354550issues, eksakt eksisterende normaliserings-/aksejoin til2026Jan1.
 Ingen inputrefit. 48horisonter5–240min bruker sammeissueclose/M5ATR14 og egne
@@ -231,8 +231,11 @@ SCI full354550kronologisk/B96/3694/tail22, ett nytt pass og egne frosne scorekor
 Original featurecache er separat Mac-bevart:13egne originalfiler inklusive
 FEATURE_INPUTS5630e2…/NORMALIZATIONd9483…/INPUT_BINDING99f762…, ingen regenerering.
 Kvittering7c75e586…/manifest1e69ab44… beviser fullsync og uavhengig medlemslesing.
-001 SOURCE329 er fysisk bevart; egen FAILED_FINAL må bevare feilkvittering/logg uten
-råinputs. Runtime-/target-/modellkilde er uendret av loaderfeilen. OLS-sporet er
+001 SOURCE329 og FAILED_FINAL12 er fysisk bevart uten råinputs.
+Ny002adapter har kun eksplisitt autentisering av fem budsjetterte radindeksfelt;
+gammel kanonisk laster er uendret. Én ny case kaller ekte11felt-laster og beviser
+64+28dekoder/no12futurefelt. 56gamle DATA-/66backupcases gjenbrukes; én ny
+backupidentitetscase bestod.002scope21b3ecfd… og nyplan er forberedt, ikke admitted. Runtime-/target-/modellkilde er uendret av loaderfeilen. OLS-sporet er
 SUPERSEDED førplan/capture/fit. Hovedmålet er aktivt og ikke oppnådd.
 
 ## Arbeidsgrenser
