@@ -82,6 +82,51 @@ bestås ikke. Underliggende lærings-/TF-/gradientårsak er ikke fullt isolert. 
 ett frossent forsøk, ingen generell dom over prosjektet, inputfamiliene eller kapasitet.
 Originalkandidaten forblir avvist; ingen handelsøkonomi, selektivitet eller edge er bevist.
 
+## Fullført diagnose etter 2023-evalueringen
+
+Gjeldende aktive status er
+`COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED`.
+Overordnet policy/status/nestehandling og siste ekte terminal er samordnet.
+Leseren fulgte policy korrekt; ingen endring i leser, modell eller treningskode.
+Historiske noder/current_generation-bindinger og alle33 private planer er bevart.
+Siste ekte terminal er M5_FROZEN_2023_INFERENCE, ikke den eldre H4-jobben.
+TERMINAL mangler source_unchanged og policy beholder null. RESULT har separat
+autentisert source_unchanged/policy_unchanged/all_input_bookends=true; originalene
+er urørt.
+
+Samlet bevis:
+[docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json](docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json).
+Bare eksisterende hashbundne JSON og kilde ble lest: null nye NPZ/PT-dekodinger,
+modeller, forwards, fits eller oppdateringer. Alle fire direkte modell-/runtime-/
+backbonekilder er fortsatt bitlike original kvalifisering.628 uavhengige
+regnskapskontroller bestod; egen tallrevisjon ga4235 sammenligninger uten avvik.
+
+| Populasjon | Known / UNKNOWN | Mean7-gevinst mot egen FIT-konstant | Q-MSE-gevinst | A-MSE-gevinst |
+|---|---:|---:|---:|---:|
+| FIT pass1 |70311 /268|+0,039534643|+0,000778994|+0,000662267|
+| FIT pass2 |70311 /268|+0,042645291|+0,001487867|+0,001318846|
+| SCORE2022 |70614 /267|+0,023154786|+0,000077737|−0,000014450|
+| SCORE2023 |70427 /257|−0,004386538|−0,000033054|−0,000179122|
+
+Positive tall betyr lavere modellfeil på identiske kjente rader. Q/A er ATR-
+kontraster; mean7 bruker de opprinnelige egne FIT-RMS-enhetene. Dette er
+ulike metrikker, ikke alternative tapsvekter. FIT lærer noe kontrast, men
+mesteparten av gevinsten gjelder fellesnivå. Kontrastoverføring svekkes senere.
+
+2023s mean7-endring er eksakt fordelt: MFE+0,008799824,
+øvreMAE+0,009086019, nedreMAE−0,022210169 og terminal−0,000062212.
+NedreMAE forverres gjennom både større bias² og sentrert residualvarians.
+Dette forklarer tapsregnskapet, ikke hele retningssvikten; Q/A har egne svakheter.
+Terminal-UP trekker ned mot alltid-SHORT i2022, mens terminal-DOWN taper mot
+alltid-LONG i2023. En permanent ødelagt SHORT-head er ikke bevist.
+Nødvendige betingede middelverdiulikheter brytes på6891/15929 av70684 prognoser;
+fasitkontrollene bestod. Ingen etterpåklipping eller feasibility-utvalg er innført.
+
+Kandidaten trener bare sju femminutters M5-mål. Alle fem TF og åtte familier
+er inputs; tidligere88 genuine gradientruter beviser kontakt på WARM-panelet,
+ikke egne høyere-TF-prognoser, prediktiv TF-nytte eller FINAL-kontrastgradienter.
+Underliggende optimizer-/TF-/gradientårsak og stabil edge er fortsatt ubevist.
+
 ## Kvalifisering og bevis
 
 Regel-/autonomipresisering:6ec585566. Numerisk kilde:5b456bc04.260kildeeiere:
@@ -107,9 +152,18 @@ EksakteSHA og anker: node.final_review; node.scope_authorization/design/source_q
 - M5_FROZEN_2023_INFERENCE_20261206_001/RESULT.json
 - M5_FROZEN_2023_INTEGRATED_FINAL_REVIEW_20261206_001.json
 
-Neste steg skal begrunnes i målte gjenværende mangler og kvalifiseres separat innen
-stående autoritet, uten gjentatt bekreftelsesspørsmål. Ikke gjenåpne disse planene,
-fit på2023 ellervelgnyterskel/readout etterresultatet. TEST/ordre/spending er stengt.
+Neste eneste begrunnede mekanikkdesign er `FINAL_TRAIN96_ZERO_UPDATE_COMPONENT_GRADIENT_DIAGNOSIS`:
+samme FINAL, samme første96 genuine2021FIT-rader, eval-mode, én forward og seks
+autograd-kall, null optimizer/fit/update/checkpointskriving. Terminal, lower,
+common, contrast og signert cross skal summere til opprinnelig tap og faktiske
+parametergradienter innen kvalifisert numerisk grense. Alle masker, ukjente
+utfall, RNG/modes/buffere/full10 og faktiske vakter bevares. Dette er et bundet
+design, ikke implementert eller innrømmet utførelse. Eksakt ny kilde-/ressurs-/
+IO-kvalifisering og SOURCE/FINAL må bestå før automatisk engangsadmisjon innen
+stående autoritet; nytt bekreftelsesspørsmål kreves ikke rutinemessig.
+Panelet kan måle mekanisk kontakt/kansellering, aldri alene prediktiv TF-nytte,
+generalisering eller økonomi. Ingen ny trening,2023-fit, terskel-/readoutvalg,
+gammel plan eller TEST åpnes.
 DATA/RUNS ryddes baremed retention-eier. Periodisk omstart07/19Europe/Oslo består,
 skipvedaktivitet/ukjent. Siste07-kontrollutsattførdispatch: gammelvedlikeholds-kildebinding
 trenger kvalifisering motnykilde. Ingennyomstart i dennestudien; sisteverifiserteWindowsboot8.

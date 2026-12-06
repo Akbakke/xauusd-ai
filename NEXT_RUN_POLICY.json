@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-06T08:13:10.041791+00:00",
+  "observed_utc": "2026-12-06T11:37:54.901029+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "COMPLETE_FROZEN_2023_NOT_QUALIFIED_ZERO_UPDATES",
+  "status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Use the completed frozen2023 evidence to justify the next minimal local zero-fit diagnosis/design under standing autonomy, with a fresh exact scope and qualified admission. No repeat user confirmation for already authorized work; no new training, used-plan replay, TEST or promotion.",
+  "next_action": "The existing-output M5 diagnosis is complete. Next justified scope: separately qualify one deterministic FINAL/TRAIN96 zero-update component-gradient audit with the exact report design. No new fit, threshold/readout selection, TEST, used-plan replay or promotion; no repeat confirmation for already authorized local qualification.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Diagnose frozen M5 direction and SHORT deficit; three disjoint read-only agents, exact saved-output CPU gate if needed, no training or TEST.",
+    "current_activity": "Completed source and aggregate-JSON diagnosis of frozen M5 FIT/2022/2023 learning and transfer; active policy aligned, no active payload/model job or new training.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,11 +7407,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "H4_LINEAR_SCIENTIFIC",
+    "latest_terminal_role": "M5_FROZEN_2023_INFERENCE_ZERO_UPDATES",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_CONTROL_SCIENTIFIC_20261205_002/TERMINAL.json",
-      "sha256": "9881ae3900468bc5f4893f7e0444743c1d7382d78f3cddd1d1031de49d3fb206"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_001/TERMINAL.json",
+      "sha256": "ccd8797113fc11da70221e77d5530679b4c6e086e2f4e254330ed45e7de8496f"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": null,
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Reuse exact full2021 F1normalization/inputbinding/H4targets/prior andqualified2022inlineprojection. Prepare minimum deterministic SCOREcache ifneeded plus exact linearcontext/metadata/resource gates, INITIAL nofit and sourcequalification. NoWARM ormainfit without explicitnewscope.",
+    "next_action": "The existing-output M5 diagnosis is complete. Next justified scope: separately qualify one deterministic FINAL/TRAIN96 zero-update component-gradient audit with the exact report design. No new fit, threshold/readout selection, TEST, used-plan replay or promotion; no repeat confirmation for already authorized local qualification.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -16031,9 +16031,9 @@
       "required_next_boundary": "Define a separate native GC mask/representation/contract and fresh input parity before considering a source-bound native M5 learning plan; do not relaunch 007 or auto-launch the old D1 recipe."
     },
     "latest_terminal_evidence_gaps": [
-      "RetrospectivetrueUPDOWN confidence/accuracy is not tradehit rate orprofit.",
-      "Temporal labelruns/phases/lagpairs are not independent events orcausal leadtime evidence.",
-      "Input/projection attribution and causal reason for associationloss remainunisolated; no newfit orCONTROLselection admitted."
+      "Scientific COMPLETE_NOT_QUALIFIED:8/12 intervals support; both LONG contrasts cross0 under day/week blocks.",
+      "2023 and2022 are exposed development, not untouched confirmation; forecasts/markouts are not economic fills.",
+      "FINAL component-specific gradient mechanism and causal predictive family/TF contributions remain unmeasured."
     ],
     "strategic_feature_review_20261017": {
       "status": "ANALYSIS_AND_GAP_REPORT_COMPLETE_NO_NEW_EXPERIMENT",
@@ -23079,7 +23079,7 @@
         "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
         "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
       },
-      "current_phase": "Forecast meaningful UP/DOWN with low conservative preMFE-MAE before eventual trades; output diagnosis complete, one fullnative research-head candidate to qualify.",
+      "current_phase": "Completed M5-only five-minute mean/readout learning-transfer diagnosis. Higher-TF predictive utility, wider forecast horizons and durable economic edge remain unqualified; one zero-update gradient design is specified but not admitted.",
       "entry_decision_cadence_seconds": 300,
       "future_outcome_queries": "Next entirely future bar high-low state window is explicitly bound on all five current TF; this does not qualify a universal latent regime, arbitrary dynamic horizons, intrabar extrema order or trade holding limits.",
       "latest_operator_clarification_date": "2026-11-21",
@@ -23096,7 +23096,7 @@
       "main_goal_not_completed_by_coverage_audits": true,
       "issue_path_research_priority": "Operator03.12: meaningful trends from minutes to hours/days, little preceding adverse movement; small/noisy changes not target opportunities; no guessed threshold or utilityweight."
     },
-    "active_readiness_generation": "Own-prefix H4 temporal SCI003 completed622updates and finalCONTROL with qualified ownINITIAL/WARM/COLD; source5f0874fff/231owners. Consumed, no further plan or fit admitted.",
+    "active_readiness_generation": "Frozen M5 FINAL001472 and2023 inference are consumed and scientifically NOT_QUALIFIED;260-owner numerical source is unchanged. Existing-JSON/source diagnosis complete; next gradient design is not implemented/admitted.",
     "read_only_oanda_terms_20261019": {
       "status": "COMPLETE_CONSUMED_EXACT_TWO_READS_NO_REMAINING_AUTHORITY",
       "authorized_utc_recorded": "2026-10-19T04:32:07.684970+00:00",
@@ -23373,7 +23373,7 @@
         "Originals preserved; unusedwindows3/4revoked. No new epoch,HPO,checkpoint/threshold selection,normalization refit,trading,broker,Exit or promotion."
       ]
     },
-    "latest_terminal_evidence_scope": "Fixed622updates,34926FIT/35653CONTROL, all6months scored; strongFIT/noCONTROLtransfer, not predictive/economic edge.",
+    "latest_terminal_evidence_scope": "Exact closed frozen2023 inference:70684issues/277forwards/0updates, COMPLETEexit0, TESTfalse. TERMINAL source_unchanged is absent/null; separately authenticated RESULT proves source_unchanged/policy_unchanged/all_input_bookends. Post2023 aggregate diagnosis adds no execution terminal.",
     "training_efficiency_request_20261019": {
       "operator_request": "Effektivisertreningenmaks;unngågjentatteTB-ogunødvendigelesinger;organiserogoptimaliser heledataflyten.",
       "status": "ACTUAL108_SINGLE_EPOCH_TIMINGS_AND_SPARSE_IO_OBSERVED_NO_CONTROLLED_SPEEDUP_CLAIM",
@@ -24598,7 +24598,7 @@
       "sha256": "ab1a21e50ee7f1a403c0c910295ab608aada0775c2a7173618cf8d69599f5a76"
     },
     "current_native_launch_authorized": false,
-    "current_training_scope": "NONE: all qualified one-use plans closed/consumed or withdrawn before admission; no new fit or automatic resume admitted.",
+    "current_training_scope": "NONE: all qualified one-use plans remain closed/consumed; no new fit, gradient-audit execution or automatic resume admitted.",
     "latest_reference_TRAIN_fit_diagnosis": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_M5_GC_SIX_QUARTER_SAVED_TRAIN_SCORING_20261023_212/DECISION.json",
       "sha256": "38f0bea856432fcc70d758209959a1cc04516b68f29426a8541b91095fb28948"
@@ -24744,7 +24744,7 @@
       "path": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_DIRECTION_READOUT_COMPARISON_20261108_001/TERMINAL.json",
       "sha256": "ffd6757329a659536c020b5068f429e25a80fc444c641d7424d7017dc5c423f1"
     },
-    "terminal_exit_code_origin": "Exact latest TERMINAL.exit_code; failed WARM001 consumed, original preserved.",
+    "terminal_exit_code_origin": "Exact latest M5_FROZEN_2023_INFERENCE_20261206_001/TERMINAL.json.exit_code=0; original bytes preserved.",
     "latest_throughput_measurement_design": {
       "path": "/home/andre2/GX1_RUNS/DIRECTION_DIAGNOSTIC_EXECUTION_PROGRAM_20261025_01a171d2/F_FROZEN_EXTRACTION_THROUGHPUT_MEASUREMENT_DESIGN_001.json",
       "sha256": "572bcbe54cb67e7d477c40272c3bde3ff179d9b349499643849d09493c1f4684"
@@ -25020,7 +25020,7 @@
       "unsaved_updates": 25,
       "FINAL_verified": true
     },
-    "current_native_launch_scope": "NO_ACTIVE_LAUNCH_F1_COMPLETE_F2_F4_NOT_ADMITTED",
+    "current_native_launch_scope": "NO_ACTIVE_LAUNCH_POST2023_ZERO_FIT_DIAGNOSIS_COMPLETE",
     "current_host_interruption": {
       "path": "/home/andre2/GX1_RUNS/DIRECTION_FAMILY_ADDED_VALUE_20261030_01a18c19/FIT_CHART_GEOMETRY_001/CONNECTION_LOSS_OBSERVATION_001.json",
       "sha256": "b399a59dc7af1e8b0af84c8c135d5b4efe96ac3eaa74aa4f7fb54ee8a3ce9882"
@@ -28035,7 +28035,7 @@
       "path": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_ANCHOR_SPAN_SHORT_LEARNING_20261112_002/EXPERIMENT_REVIEW.json",
       "sha256": "11a77d1a4b16103ef9455664c13c63b2358ccd8b1ce1e047239eeaff61ed72c8"
     },
-    "source_unchanged_terminal_scope": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_M5_SIDE_BOUNDARY_GRADIENT_20261113_001/TERMINAL.json",
+    "source_unchanged_terminal_scope": "Latest M5 frozen TERMINAL omits source_unchanged; null remains unknown. Its exact policy-bound RESULT separately supplies the unchanged-source/input/policy witness; no terminal field synthesized.",
     "latest_full_prefix_learning_review": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/TA_FULL_PREFIX_LEARNING_REVIEW.json",
       "sha256": "488e11dd8c8fcc0a49b026da1e4833754136f36dbb4f4a74b0f9159a64a1524b"
@@ -28204,8 +28204,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "DIRECTION_LOW_ADVERSE_H4_SCIENTIFIC_SOURCE_IMPLEMENTATION",
-    "observed_utc": "2026-12-03T22:43:22.523912+00:00",
+    "status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
+    "observed_utc": "2026-12-06T11:37:54.901029+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -28640,7 +28640,7 @@
       },
       "scope": "Superseded active status projection only; original receipt files and all dated historical lanes retained."
     },
-    "training_started_scope": "Latest temporal scientific scope:622updates on strict earlier2021, bothFITreadouts and finalCONTROL2021 complete; prior Campaign002 retained only in its historical policy nodes.",
+    "training_started_scope": "Original M5 low-adverse seven-mean model completed two2021FITpasses/1472updates; later2023 evaluation and current aggregate diagnosis performed zero parameter updates. Historical training_started=true records that original fit, not an active job.",
     "current_execution_mode": "raw_full_population_materialization",
     "latest_native_diagnostic_result": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_NONE_ENDPOINT_CROSS_20261124_002/RESULT.json",
@@ -33976,8 +33976,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "COMPLETE_FROZEN_2023_NOT_QUALIFIED_ZERO_UPDATES",
-      "observed_utc": "2026-12-06T08:13:10.041791+00:00",
+      "status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
+      "observed_utc": "2026-12-06T11:37:54.901029+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33989,20 +33989,20 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Use the completed frozen2023 evidence to justify the next minimal local zero-fit diagnosis/design under standing autonomy, with a fresh exact scope and qualified admission. No repeat user confirmation for already authorized work; no new training, used-plan replay, TEST or promotion.",
+      "next_action": "The existing-output M5 diagnosis is complete. Next justified scope: separately qualify one deterministic FINAL/TRAIN96 zero-update component-gradient audit with the exact report design. No new fit, threshold/readout selection, TEST, used-plan replay or promotion; no repeat confirmation for already authorized local qualification.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "M5_DIRECTION_ZERO_FIT_SOURCE_DIAGNOSIS",
+      "current_stage": "M5_POST2023_ZERO_FIT_DIAGNOSIS_COMPLETE",
       "known_limits": [
-        "CONTROL2021 and older SCORE2022 are exposed development, not untouched confirmation.",
-        "This scientific loss trains H4 relative path preference; five native TF are retained inputs, not five trained targets in this pilot.",
-        "Overlapping H4 issues are not independent events; leadtime and causal event capture remain unqualified.",
-        "Underlying transfer failure is not isolated; no stable lowMAE predictive edge or realized economics proved.",
-        "No new candidate, plan, refit, threshold, epoch or sign selection is admitted."
+        "2021FIT and2022/2023 SCORE are exposed internal research;2023 is not untouched confirmation.",
+        "Current candidate supervises seven M5 five-minute means. M15/H1/H4/D1 are causal inputs, not four additional trained targets in this pilot; broader future horizons remain unqualified.",
+        "Existing WARM88-route gradient contact is panel-specific total-loss contact, not FINAL contrast-specific gradients or predictive feature/TF utility.",
+        "Mean7 deterioration, weak Q/A transfer and cross-head mean incoherence are separate measured deficits; no unique causal optimizer/TF explanation is proved.",
+        "No new fit/readout/threshold/model winner, TEST, trading or economics is admitted."
       ],
       "jobs": {
         "DIRECTION_PATH_READOUT_20261203_001": {
@@ -34636,56 +34636,22 @@
         "sha256": "fb8bb2f898bf7d7997d58d5829141cc394c29c2aca22ae0ccf324b39c0721c53"
       },
       "diagnostic_summary": {
-        "status": "NEGATIVE_DIRECTIONAL_CANDIDATE_SAVED_JSON_SCORES_PENDING_ARRAY_REPORT",
-        "original_terminal": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_005/TERMINAL.json",
-          "sha256": "fc88449af51b851ffb958223087d6d6a8fb6a7d7987c63a5b88c17310ae27d1b"
+        "status": "COMPLETE_EXISTING_JSON_AND_SOURCE_ONLY",
+        "report": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json",
+          "sha256": "b2884995f1839ee2cde707eb0ecb27e0e2c59609fb03198cf3b7351e6028c6b0"
         },
-        "original_FINAL": {
-          "receipt": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_005_FINAL_RECEIPT.json",
-            "sha256": "3b8ffea7024c5bedff15fea86ba8ccfebbc324a70c53c9191c29389589f74682"
-          },
-          "manifest": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_005_FINAL_MANIFEST.json",
-            "sha256": "42543e51f0a2ddcb2ebbf64bad4652b1a129ca283dff0838a12c4d52a74f2907"
-          }
-        },
-        "FIT_PASS002_score": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_005/FIT_PASS002_SCORE.json",
-          "sha256": "6e14a1e6578bedea4bfffbf6d70894f1b000058a052cb65ca45835e6eec3b70e"
-        },
-        "SCORE_score": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/NATIVE_FULL_DIRECTION_CUDA_SCI_20261203_005/SCORE_PREDICTIONS_SCORE.json",
-          "sha256": "ae0d162316395e7d75573c21474fbc431cf5a5569665a840a2de312445a181dc"
-        },
-        "FIT_known_rows": 60215,
-        "FIT_NLL": 1.0505158121917577,
-        "FIT_prior_NLL": 1.0508025445305247,
-        "SCORE_rows": 70881,
-        "SCORE_known_rows": 60694,
-        "SCORE_unknown_rows": 10187,
-        "SCORE_prediction_counts": {
-          "DOWN": 0,
-          "UNRESOLVED": 70881,
-          "UP": 0,
-          "exact_tie": 0,
-          "unavailable": 0
-        },
-        "SCORE_NLL": 1.0524084429225486,
-        "SCORE_prior_NLL": 1.0507366944186416,
-        "SCORE_Brier": 0.6337517926639339,
-        "SCORE_prior_Brier": 0.6329379302197473,
-        "SCORE_UP_AUC": 0.4951931051925447,
-        "SCORE_DOWN_AUC": 0.5121907910015056,
-        "directional_path_cohort_rows": 0,
-        "low_MAE_advantage_proven": false,
-        "raw_array_report_recomputed": true,
-        "scope": "Saved immutable score JSON observations; original SCI remains failedconsumed, no relaunch/refit/SCOREselection. NoUPDOWN is not qualified noise filtering or patience.",
-        "saved_array_readout": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/DIRECTION_H4_SAVED_READOUT_20261204_001/RESULT.json",
-          "sha256": "1498010610b37748ed96504985a3a24d5198527e7ec283e7aa3eb272492067f2"
-        }
+        "FIT_rows": 70579,
+        "SCORE2022_rows": 70881,
+        "SCORE2023_rows": 70684,
+        "FIT_Q_A_learning_observed": true,
+        "later_Q_A_transfer_qualified": false,
+        "lowerMAE_accounts_for_main_2023_mean7_deterioration": true,
+        "permanent_broken_SHORT_head_proven": false,
+        "root_cause_fully_isolated": false,
+        "new_model_forwards": 0,
+        "new_optimizer_updates": 0,
+        "TEST_data_used": false
       },
       "next_candidate": {
         "status": "FIXED_SCIENTIFIC_FIT_COMPLETE_FINAL_VERIFIED_LOW_ADVERSE_NOT_QUALIFIED",
@@ -38570,7 +38536,7 @@
         "current_H1_candidate_affected": false,
         "next_minimum_if_long_horizon_claims_needed": "Separate bounded existing F1SCORE expected/actual gap timestamps in NewYorktime, counts and observedopenminutes byweekday; no calendarreclassification without dated source-matchedauthority."
       },
-      "source_qualification_scope": "869 scopedtests PASS: pure322/readout99/worker194/guard254; unchanged model155/publisher4+own genuine mechanics reused. Canonical230owner metadata with0payload/NN/CUDA, strict originalFAILED+closedproofs; nofitadmitted.",
+      "source_qualification_scope": "Frozen2023 original260-owner qualification and unchanged prior PASS are reused; four direct model/runtime/backbone hashes independently reverified. This wave changes only policy/handover and an aggregate report, not numerical source.",
       "scientific_comparative_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/SCIENTIFIC_LOW_ADVERSE_COMPARATIVE_REVIEW_001.json",
         "sha256": "a4a3845e24eadb2027ab820b050de5452e211342680ab79d7c4fe1a5d39d19f1"
@@ -42918,7 +42884,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "FROZEN_2023_COMPLETE_READOUT_NOT_QUALIFIED",
+        "current_phase": "POST2023_ZERO_FIT_DIAGNOSIS_COMPLETE_NEXT_GRADIENT_DESIGN_ONLY",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -42977,8 +42943,8 @@
         },
         "progress_reporting": "Meaningful changes/results/blockers; no minute polling or filler work.",
         "latest_diagnosis": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INTEGRATED_FINAL_REVIEW_20261206_001.json",
-          "sha256": "83879131afbe7cbfd6e046944a7a44b84d4fa05b2f3284c5e8a96b24870e4adf"
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json",
+          "sha256": "b2884995f1839ee2cde707eb0ecb27e0e2c59609fb03198cf3b7351e6028c6b0"
         },
         "first_phase_completed_utc": "2026-12-05T16:29:52.529307+00:00",
         "root_cause_fully_isolated": false,
@@ -43014,7 +42980,7 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PRICE_PATH_DIAG_SCOPE_20261205_001.json",
           "sha256": "6f698aec31b5ab2351faeca2b785f0f76f10b99da12e4e2571d4f9305afeb96c"
         },
-        "last_completed_phase": "M5_DIRECTION_PRICE_PATH_AND_IDENTICAL_COHORT_ZERO_FIT_DIAGNOSIS",
+        "last_completed_phase": "M5_POST2023_SOURCE_AND_EXISTING_OUTPUT_LEARNING_TRANSFER_DIAGNOSIS",
         "latest_M5_diagnostic_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_DIAGNOSIS_FINAL_REVIEW_20261205_001.json",
           "sha256": "3d5ddc08f76903f096ed1e4f812e9437210088bfaac0ff467332f56b63ce7b04"
@@ -43714,6 +43680,31 @@
         "next_qualified_local_scope_requires_repeat_user_confirmation": false,
         "specific_no_training_TEST_and_other_scope_restrictions_remain": true,
         "consumed_scopes_remain_closed": true
+      },
+      "observed_reporting_gap_scope": "Historical first-output episode-cohort note retained as lineage; current active M5 deficit and complete pooled/month accounting are owned by post2023_zero_fit_diagnosis.",
+      "post2023_zero_fit_diagnosis": {
+        "status": "COMPLETE_EXISTING_JSON_AND_SOURCE_ONLY",
+        "operator_request": "Lag deg et mål og fullfør alt dette",
+        "goal_thread_id": "01a24ab5-c760-7c93-ab67-5057850ebc97",
+        "result": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json",
+          "sha256": "b2884995f1839ee2cde707eb0ecb27e0e2c59609fb03198cf3b7351e6028c6b0"
+        },
+        "independent_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_POST2023_INDEPENDENT_METADATA_REVIEW_20261206_001.json",
+          "sha256": "cac4d8f6f3e3f3eee950616cf9d22df8f0a5b5671022c0ef4c54fd7041d6534c"
+        },
+        "active_plan": null,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "new_NN_forwards": 0,
+        "new_optimizer_updates": 0,
+        "new_payload_decodes": 0,
+        "new_fits": 0,
+        "next_single_design": "FINAL_TRAIN96_ZERO_UPDATE_COMPONENT_GRADIENT_DIAGNOSIS",
+        "next_design_implemented_or_admitted": false,
+        "repeat_operator_confirmation_required": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -61801,7 +61792,7 @@
     },
     "reference_identity": "S_PRICE66_247_NOT_B_R1"
   },
-  "training_enabled_scope": "CLOSED_NATIVE_V3_OBSERVED_TRAIN_CONTINUATION_20261128_004",
+  "training_enabled_scope": "CLOSED_ALL_TRAINING_POST2023_ZERO_FIT_DIAGNOSIS",
   "direction_1_60_reference_attempt001": {
     "status": "FAILED_BEFORE_DATA_CONSUMED",
     "plan": {
@@ -85690,8 +85681,8 @@
       "sha256": "abc1c3e7af24c04d682ee05ddc002dc45a6893aa8271d51453058883fad61df0"
     }
   },
-  "recorded_status": "GC_BOOK_TW_FOLD2_RAW_M5_S_POSITIVE_ORIENTATION_UNSUPPORTED_EDGE_UNQUALIFIED",
-  "recorded_observed_utc": "2026-11-15T01:57:57.165354Z",
+  "recorded_status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
+  "recorded_observed_utc": "2026-12-06T11:37:54.901029+00:00",
   "market_state_time_query_fold1_fit_20261107_002": {
     "status": "COMPLETE_CONSUMED_NO_DIRECTION_GAIN",
     "decision": "BLOCK",
