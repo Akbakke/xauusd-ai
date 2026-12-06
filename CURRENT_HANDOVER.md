@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_DATA002_REPAIR_QUALIFIED_PLAN_PREPARED_NOT_ADMITTED`.
+`M5_H48_DATA002_ADMITTED_ONE_USE_NOT_CLAIMED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -217,7 +217,9 @@ relanseres. Nyadapter skal eksplisitt autentisere fem allerede budsjetterte
 bars_{TF}_row-felt før uendret kanonisk load_tape leser sine59felt. Dette bevarer
 samme64native+28legacy/2NPZ/12åpninger og samme12G/512M-vakt. Én ny syntetisk
 regresjon må faktisk kalle den genuine kanoniske lasteren, ikke stubbe den bort.
-Ny002plan er nå forberedt, ikke admitted; ingen002CLAIM. Alle seks treningsporter false.
+Ny002plan d873818b… er separat admitted, maks1/claimed0/remaining1; ingen002CLAIM ennå.
+Metadata-preflight0binary/0NN og SOURCE324 fysiskfullsync/readback bestod.
+Kun CPU-DATA12G/512M er admitted; alle seks treningsporter er false.
 
 FullTRAIN har354550issues, eksakt eksisterende normaliserings-/aksejoin til2026Jan1.
 Ingen inputrefit. 48horisonter5–240min bruker sammeissueclose/M5ATR14 og egne
@@ -235,7 +237,8 @@ Kvittering7c75e586…/manifest1e69ab44… beviser fullsync og uavhengig medlemsl
 Ny002adapter har kun eksplisitt autentisering av fem budsjetterte radindeksfelt;
 gammel kanonisk laster er uendret. Én ny case kaller ekte11felt-laster og beviser
 64+28dekoder/no12futurefelt. 56gamle DATA-/66backupcases gjenbrukes; én ny
-backupidentitetscase bestod.002scope21b3ecfd… og nyplan er forberedt, ikke admitted. Runtime-/target-/modellkilde er uendret av loaderfeilen. OLS-sporet er
+backupidentitetscase bestod.002scope21b3ecfd… og nyplan d873818b… er separat
+admitted én gang etter preflight/SOURCE324. Ingen NN eller nytrening er admitted. Runtime-/target-/modellkilde er uendret av loaderfeilen. OLS-sporet er
 SUPERSEDED førplan/capture/fit. Hovedmålet er aktivt og ikke oppnådd.
 
 ## Arbeidsgrenser

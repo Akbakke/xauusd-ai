@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_H48_DATA002_REPAIR_QUALIFIED_PLAN_PREPARED_NOT_ADMITTED",
+  "status": "M5_H48_DATA002_ADMITTED_ONE_USE_NOT_CLAIMED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_H48_DATA002_REPAIR_QUALIFIED_PLAN_PREPARED_NOT_ADMITTED",
+      "status": "M5_H48_DATA002_ADMITTED_ONE_USE_NOT_CLAIMED",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -44452,7 +44452,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "DATA002_PLAN_PREPARED_NO_TARGET_GATHER_OR_NN",
+        "status": "DATA002_ADMITTED_NO_NN_OR_TRAINING",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -44524,7 +44524,7 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_TARGET_MODEL_SOURCE_QUALIFICATION_20261206_001.json",
           "sha256": "3b6e5332f028cab49766ed0db8390d26df907f21aa7059bc8af3d7f732d9a91e"
         },
-        "execution_authorized": false,
+        "execution_authorized": true,
         "training_authorized": false,
         "TEST_authorized": false,
         "input_reuse_review": {
@@ -44532,13 +44532,13 @@
           "sha256": "5db46244b98d1de4a519ea883a63901ad72dc0176225323793993cacdc78f1aa"
         },
         "next_data_materialization": {
-          "status": "REPAIR_SOURCE_QUALIFIED_PLAN_PREPARED",
+          "status": "ADMITTED_ONE_USE",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_PREPARATION_SCOPE_20261207_002.json",
             "sha256": "21b3ecfddd834400f781bbbd328104679f6cb8d4cd6e84734d7d7bb298981e39"
           },
           "source_preparation_authorized": true,
-          "execution_authorized": false,
+          "execution_authorized": true,
           "training_authorized": false,
           "TEST_authorized": false,
           "max_new_one_use_data_materializations": 1,
@@ -44552,17 +44552,17 @@
             "sha256": "93dd652572a7512e636a1b4988347b79f57984cf70f7cee66808c963bfc8dea1"
           },
           "metadata_preflight": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_METADATA_PREFLIGHT.json",
-            "sha256": "e6c5006ca9ceb7f49f2801b28c629366bffbbf697199785b9e2c6cc1b206dfc5"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_METADATA_PREFLIGHT.json",
+            "sha256": "3152036e780ba4cedc9a034161545f3328bbeeaea85ce4a57297c685e860901b"
           },
           "source_backup": {
             "receipt": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_SOURCE_RECEIPT.json",
-              "sha256": "d2db1bc913c6f7f65a2b45ff35438a4963c97b727c73e5448e732c3a55e6ac4f"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_SOURCE_RECEIPT.json",
+              "sha256": "ea403ad643f4e24672949e52536256a11530e2c26d9d477625265493b1ef9758"
             },
             "manifest": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261206_001_SOURCE_MANIFEST.json",
-              "sha256": "64fad30b1c37db575efdf00deebbd76642350f875d82e181d429e34530281e14"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_SOURCE_MANIFEST.json",
+              "sha256": "8c989b1326186e12d7edc61fd98d3fa5bab06072e0e847565fbdb4da4e125484"
             }
           },
           "last_failed_plan": {
@@ -142655,7 +142655,7 @@
     }
   },
   "m5_horizon_path_data_20261207_002": {
-    "status": "PREPARED_NOT_ADMITTED",
+    "status": "ADMITTED_ONE_USE",
     "plan": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_PLAN.json",
       "sha256": "d873818bd3022892e8d111a7a74d05732114506f4ffc9b23af821d60a39b6eac"
@@ -142664,13 +142664,28 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_SOURCE_QUALIFICATION_20261207_002.json",
       "sha256": "93dd652572a7512e636a1b4988347b79f57984cf70f7cee66808c963bfc8dea1"
     },
-    "execution_authorized": false,
+    "execution_authorized": true,
     "training_authorized": false,
     "TEST_authorized": false,
     "relaunch_authorized": false,
     "max_invocations": 1,
     "claimed_invocations": 0,
     "completed_invocations": 0,
-    "remaining_invocations": 0
+    "remaining_invocations": 1,
+    "metadata_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_METADATA_PREFLIGHT.json",
+      "sha256": "3152036e780ba4cedc9a034161545f3328bbeeaea85ce4a57297c685e860901b"
+    },
+    "source_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_SOURCE_RECEIPT.json",
+        "sha256": "ea403ad643f4e24672949e52536256a11530e2c26d9d477625265493b1ef9758"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_DATA_20261207_002_SOURCE_MANIFEST.json",
+        "sha256": "8c989b1326186e12d7edc61fd98d3fa5bab06072e0e847565fbdb4da4e125484"
+      }
+    },
+    "admission_authority": "New exact source-tested correction of measured canonical-loader failure, qualified separate scope002 under standing current user goal/local-step authority; not old001 reuse."
   }
 }
