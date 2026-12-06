@@ -1,0 +1,294 @@
+{
+  "calendar_end_exclusive_UTC": "2024-01-01",
+  "calendar_start_inclusive_UTC": "2023-01-01",
+  "canonical_job_names": {
+    "data": "M5_FROZEN_2023_DATA_20261206_001",
+    "inference": "M5_FROZEN_2023_INFERENCE_20261206_002"
+  },
+  "checkpoint": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/FINAL001472.pt",
+    "sha256": "6887832aaf8345c9bfba29d75acd04ddd8d8f72bd25db5fe4f27057b25c0b6bd"
+  },
+  "checkpoint_alias": "FINAL001472_after_two_fixed_passes",
+  "checkpoint_updates_before_this_test": 1472,
+  "data_execution": {
+    "class": "audit",
+    "internal_seconds": 900,
+    "memory": "4G",
+    "swap": "512M"
+  },
+  "descriptive_panels": [
+    "wholeaxis and all12UTCmonths,T/S/Q/A semantics and ranks, sevenhead MSE versus own frozenFITmean, common/contrast/cross closure",
+    "targetalgebra and necessary conditionalmean-domain checks, no clipping or feasible-onlyfilter",
+    "fullR/commonC/noncomparable/UNKNOWN, bothconstants, originalTfull/retained/excluded, fixedflips and rawsum/denominatorclosures"
+  ],
+  "descriptive_quantiles": [
+    0.0,
+    0.5,
+    0.9,
+    0.95,
+    0.99,
+    1.0
+  ],
+  "exact_semantic_work_budget": {
+    "NN_forwards": 277,
+    "checkpoint_loads": 1,
+    "data_input_NPZ": 2,
+    "data_selected_decoded_bytes": 51740688,
+    "data_selected_fields": 14,
+    "feature_snapshot_fields": 27,
+    "inference_batch_rows": 256,
+    "inference_input_NPZ": 3,
+    "inference_input_fields": 47,
+    "inference_rows": 70684,
+    "inference_tail_rows": 28,
+    "model_constructions": 1,
+    "model_restores": 1,
+    "native_STATE_fields": 15,
+    "own_target_fields": 5,
+    "paired_uncertainty_weight_draws": 20000,
+    "prediction_archive_readbacks": 1,
+    "prediction_archive_writes": 1,
+    "prediction_output_fields": 4,
+    "primary_marginal_intervals": 12,
+    "provider_packet_gathers": 277,
+    "target_output_arrays": 5,
+    "target_output_logical_bytes": 9542340
+  },
+  "existing_data_plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_DATA_20261206_001_PLAN.json",
+    "sha256": "2c203ce3daf52b02942a26cfb02c1ff2b6a88f0f091c5f1e0c6f6e924155c5b4"
+  },
+  "expected_UNKNOWN_counts": [
+    257,
+    257,
+    257,
+    257,
+    257,
+    257,
+    257
+  ],
+  "expected_known_counts": [
+    70427,
+    70427,
+    70427,
+    70427,
+    70427,
+    70427,
+    70427
+  ],
+  "expected_months": [
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12"
+  ],
+  "factory_note": "Own matched lossidentity factory from INITIAL002 is qualified. New arm numerical architecture/physicaldecode/inputs stay original; no_direct_lower supervised objective differs during completed1472updates. Inference binds own newmodelcontract and consumes only frozenFINAL.",
+  "frozen_F1_model_inputs": {
+    "FIT_certificate": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_DATA_20261205_001/FIT_TARGET_CERTIFICATE.json",
+      "sha256": "9fbd70113ab95057691d6def28f109fce80b1f80ca6f467e97e4374a013930b2"
+    },
+    "FIT_statistics": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_DATA_20261205_001/FIT_STATISTICS.json",
+      "sha256": "b34546608d56fa5e332e98bad57735b9fb4648bf92584e612e68ddb9f71a1c40"
+    },
+    "normalization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_PREFIX_DATA_20261201_001/F1_NORMALIZATION.json",
+      "sha256": "f0c732258919d8e9d940001ad5ee94bd115106c84dfe184785f3156862f7a65f"
+    },
+    "task_contract": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_DATA_20261205_001/TASK_CONTRACT.json",
+      "sha256": "29ddf506fc38db421f24cc764d63c46bda3b401f315cf29f3f1a4246b13d174a"
+    }
+  },
+  "full_axis_and_true_UNKNOWN_retained": true,
+  "inference_execution": {
+    "CPU_package_stop_W": 125,
+    "CPU_stop_C": 80,
+    "GPU_core_stop_C": 75,
+    "GPU_draw_stop_W": 250,
+    "GPU_memory_stop_C": 80,
+    "GPU_power_limit_W": 250,
+    "class": "trainer",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "cuda_peak_reserved_bytes_max": 12884901888,
+    "device": "cuda:0",
+    "host_min_available_bytes": 8589934592,
+    "host_min_commit_headroom_bytes": 8589934592,
+    "internal_seconds": 1770,
+    "kill_after_seconds": 10,
+    "memory": "20G",
+    "numerical_threads": 8,
+    "outer_seconds": 1800,
+    "swap": "512M",
+    "tasks_max": 128,
+    "watchdog_interval_seconds": 1
+  },
+  "issue_ns_sha256": "85ced752df57c9dc2435b3182682a0e640c4907c8d7fcfd099e51b003cf5cdf2",
+  "loss_variant": "gx1_native_m5_low_adverse_no_direct_lower_loss_v1",
+  "model_contract_sha256": "36f7cc93abfc698af5be71a16b47cf2aa9aa19499177f26913cc04bfa43abf7f",
+  "original_data_creation_design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_DESIGN_20261206_001.json",
+    "sha256": "56515aaa4f40ec3f46f9b224ea81470ad543165bd617c7f5934a77cb698b18de"
+  },
+  "original_data_creation_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_SCOPE_AUTHORIZATION_20261206_001.json",
+    "sha256": "a89f104cb62209733be85331ff392e8ff1a7bc25f94bd6b123498d1a01dc3fc5"
+  },
+  "original_function": "native_m5_low_adverse_mean",
+  "original_model_and_F1_factory_function_unchanged": false,
+  "parent_matched_design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V003.json",
+    "sha256": "bb319ff1957ab61e399c9e33c0e17c336794ea50cee8095bf921e26bd71238b5"
+  },
+  "parent_scientific": {
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/CLAIM.json",
+      "sha256": "83ecfb856d088207a908bdd9eefb9d61f0f36555691f0cad7811dc2b5fc3426a"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_PLAN.json",
+      "sha256": "81e4aa87f3b76fff5f0f04699ccceaa0f8b6d892c86d320574b4fe7b62aa8b2e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/RESULT.json",
+      "sha256": "28913d0f7c773c8b90785203c6e2c9bf23d120e474bd02200887000805a6d4dc"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/TERMINAL.json",
+      "sha256": "eaf10e57b17ba55eaf6af75e00d7cf8eb9ed4d65860f2debaf810ad4f924f870"
+    }
+  },
+  "physical_IO_budget": "Each exact plan binds all binary opens/SHA bookends/output writes from frozen staged source before any payload decode; no uncounted checkpoint or normalization work.",
+  "populations": [
+    "SCORE2023"
+  ],
+  "preserved_source_policy": "Consume original qualified2023 data with original creationcontract/scope; separately qualify exact consumption by ownSCI273 source with additive optin frozenworker/test change. Original frozen branch/default remain unchanged; sourcebridges explicitly list actual metadata/objective-owner deltas. No new target/datajob/model/loss/math/guard/cap change.",
+  "primary_outcome": {
+    "cohort": "C=Pareto-resolved AND original-T-directional AND known genuine M5path; identical rows for P/T/LONG/SHORT",
+    "interval_rule": "All12 day/week multiplicity-adjusted marginal intervals have MFE lower>0 or upperMAE upper<0; minimum8 full-calendar blocks and zero undefined primary replicates, no reseeding.",
+    "point_rule": "All six pooled paired means have the required strict sign.",
+    "scientific_status_only": "Development evidence, not untouched confirmation, causal feature attribution, adoption or economicprofit.",
+    "unknown_or_failure": "Insufficient support/undefined interval yields UNKNOWN/NOT_QUALIFIED, not a fabricated pass. Negative scientific outcomes still produce technical COMPLETE."
+  },
+  "prohibited_work": {
+    "F1FIT_target_payload_read": false,
+    "F2fit_or_statistics_use": false,
+    "M1_GC_external_macro": false,
+    "TEST": false,
+    "backward": false,
+    "later2024_2025_target_or_prediction_read": false,
+    "new_model_fit": false,
+    "normalization_fit": false,
+    "optimizer_constructions": false,
+    "optimizer_updates": false,
+    "parameter_or_readout_winner_selection": false,
+    "target_statistics_fit": false,
+    "trade_or_promotion": false,
+    "training": false
+  },
+  "readout_contract": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_ALIGNED_READOUT_RESEARCH_CONTRACT_20261205_001.json",
+    "sha256": "b54a7f82945c0a92a82565822855ca26ee2bd11335732bdce3df575518b6475c"
+  },
+  "registered_issue_rows": 70684,
+  "roles": [
+    "inference"
+  ],
+  "schema_version": "gx1_m5_frozen_2023_design_v1",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_FROZEN_2023_SCOPE_20261206_001.json",
+    "sha256": "61948b65041c1d8cb013d364701ea7a46bf729e47de0a66aa72fd43a140c51f5"
+  },
+  "selection": "StrictQ/A Pareto unchanged: UP ifQ>0&A>0,DOWN ifboth<0,conflict/equalityUNRESOLVED,invalidUNAVAILABLE; no mapping/threshold selection.",
+  "source_metadata": {
+    "OOF_calendar_only_not_F2_fit_or_normalization": {
+      "path": "/home/andre2/GX1_RUNS/GX1_FOUR_IMPROVEMENTS_PREPARATION_20261201_001/OOF_PLAN_QUALIFIED.json",
+      "sha256": "aea6e788d493fce68bed7a31224ca3bf3bffb361a702cc02db160eec997afb92"
+    },
+    "continuous_target_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F2_SCORE_TARGETS.npz",
+      "sha256": "8fd54eda439fcdcdd0edf932481c01b5d048674fc23a4196809d32c857e27065"
+    },
+    "frozen2021_normalization": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_TA_OOF_PREFIX_DATA_20261201_001/F1_NORMALIZATION.json",
+      "sha256": "f0c732258919d8e9d940001ad5ee94bd115106c84dfe184785f3156862f7a65f"
+    },
+    "native_feature_archive": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz",
+      "sha256": "5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b"
+    },
+    "native_feature_snapshot": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+      "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+    },
+    "target_certificate": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/F2_SCORE_CERTIFICATE.json",
+      "sha256": "5fa4f1f6a5d279885c0a6c6a05a557f2dcccfa108b1ddbbb5e9b1b8a3f4f8a78"
+    }
+  },
+  "source_rows_sha256": "65db0ed227cd6faaf7ce9868e4d1b36ff2acb366b1622bead93ca7b74dca1404",
+  "status": "LOCKED_BEFORE_NEW_PAYLOAD_OR_CHECKPOINT_READ",
+  "stopping": "One exact admitted frozeninference, no newdatajob orfit. COMPLETE negative scientific result remains COMPLETE. No model/threshold/head/horizonselection.",
+  "target_names": [
+    "terminal.M5.ATR",
+    "mfe.M5.UP.ATR",
+    "pre_mfe_mae_lower.M5.UP.ATR",
+    "pre_mfe_mae_upper.M5.UP.ATR",
+    "mfe.M5.DOWN.ATR",
+    "pre_mfe_mae_lower.M5.DOWN.ATR",
+    "pre_mfe_mae_upper.M5.DOWN.ATR"
+  ],
+  "uncertainty": {
+    "block_population": "all_fixed_2023_issue_rows_before_forecast_or_target_masks",
+    "day_seed": 20261027,
+    "groupings": [
+      "UTC_DAY",
+      "UTC_WEEK_MONDAY"
+    ],
+    "minimum_blocks": 8,
+    "per_interval_alpha": 0.004166666666666667,
+    "primary_contrasts": [
+      "MFE_P_minus_T",
+      "upperMAE_P_minus_T",
+      "MFE_P_minus_LONG",
+      "upperMAE_P_minus_LONG",
+      "MFE_P_minus_SHORT",
+      "upperMAE_P_minus_SHORT"
+    ],
+    "quantile_method": "linear",
+    "replicates": 10000,
+    "shared_weights_across_six_contrasts": true,
+    "undefined_primary_draws_qualify": false,
+    "week_seed": 20261028
+  }
+}

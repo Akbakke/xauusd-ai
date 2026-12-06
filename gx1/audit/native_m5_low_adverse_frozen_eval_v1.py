@@ -51,6 +51,17 @@ SCOPE = {'path': str(EVIDENCE/'M5_FROZEN_2023_SCOPE_AUTHORIZATION_20261206_001.j
 LAUNCH_DELTA = {'path': str(EVIDENCE/'M5_FROZEN_2023_LAUNCH_ONLY_SOURCE_DELTA_20261206_002.json'),
     'sha256': '4f98a5f67fdfc05954c49081d556bb03688699da52a0b5859fc4698af3b20756'}
 NAMES = {r: 'M5_FROZEN_2023_'+r.upper()+'_20261206_001' for r in ('data','inference')}
+MATCHED_NODE = 'next_M5_matched_loss_frozen_2023'
+MATCHED_NAME = 'M5_FROZEN_2023_INFERENCE_20261206_002'
+MATCHED_SCOPE = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_FROZEN_2023_SCOPE_20261206_001.json'),
+    'sha256': '61948b65041c1d8cb013d364701ea7a46bf729e47de0a66aa72fd43a140c51f5'}
+MATCHED_DESIGN = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_FROZEN_2023_DESIGN_20261206_001.json'),
+    'sha256': '2d6de48d059d21ced41470b2f383ddbe432fe8f9dbdc756605fbfc23765c2309'}
+MATCHED_PARENT_DELTAS = {'scripts/gx1_capped_run.sh',
+    'gx1/models/native_m5_low_adverse_mean_v1.py', 'tests/test_native_m5_low_adverse_mean_v1.py',
+    'gx1/audit/native_m5_low_adverse_runtime_v1.py', 'tests/test_native_m5_low_adverse_runtime_v1.py',
+    'gx1/audit/native_m5_low_adverse_study_v1.py', 'tests/test_native_m5_low_adverse_study_v1.py',
+    'gx1/contracts/native_m5_low_adverse_execution_v1.py', 'tests/test_native_m5_low_adverse_execution_v1.py'}
 COMMON_OUTPUTS = ('CLAIM.json','RESULT.json','TERMINAL.json')
 OUTPUTS = {'data': (*COMMON_OUTPUTS,'EVAL2023_TARGETS.npz','EVAL2023_TARGET_CERTIFICATE.json',
     'EVALUATION_CONTRACT.json','FULL_AXIS_PROOF.json','EXACT_STATE_WINDOW_JOIN.json'),
@@ -78,7 +89,21 @@ def metadata_only():
         yield
 
 
-def _scope(policy):
+def _scope(policy, *, design=DESIGN):
+    if design == MATCHED_DESIGN:
+        node = policy['current_work'][WORK][MATCHED_NODE]; auth = _read(MATCHED_SCOPE)
+        need(node.get('scope_authorization') == MATCHED_SCOPE and node.get('design') == MATCHED_DESIGN
+            and node.get('source_preparation_authorized') is True
+            and node.get('training_authorized') is False and node.get('TEST_authorized') is False
+            and type(node.get('max_new_data_jobs')) is int and node['max_new_data_jobs'] == 0
+            and type(node.get('max_new_inference_jobs')) is int and node['max_new_inference_jobs'] == 1,
+            'MATCHED_OWN_SCOPE')
+        need(auth.get('training_authorized') is False and auth.get('TEST_authorized') is False
+            and auth.get('optimizer_constructions_authorized') is False and auth.get('backward_authorized') is False
+            and type(auth.get('max_new_data_qualification_jobs')) is int and auth['max_new_data_qualification_jobs'] == 0
+            and type(auth.get('max_new_frozen_inference_jobs')) is int and auth['max_new_frozen_inference_jobs'] == 1, 'MATCHED_SCOPE_NO_TRAINING')
+        return node
+    need(design == DESIGN, 'DESIGN')
     node = policy['current_work'][WORK][NODE]
     need(node.get('scope_authorization') == SCOPE and node.get('design') == DESIGN
          and node.get('source_preparation_authorized') is True
@@ -142,21 +167,83 @@ def source_compatibility(parent, current):
         'launcher_only_projected_delta':current[shell] != parent[shell], 'model_and_runtime_unchanged':True}
 
 
-def _facts(policy, source_owners, role):
-    node = _scope(policy); design = _read(DESIGN)
+def _matched_source_compatibility(data_sources, scientific_sources, current):
+    """Explicit historical objective/metadata delta plus two new opt-in owners."""
+    own = {SELF, SELF_TEST}
+    need(type(data_sources) is dict and len(data_sources) == 260
+        and type(scientific_sources) is dict and len(scientific_sources) == 273
+        and type(current) is dict and set(current) == set(scientific_sources)
+        and set(data_sources) <= set(scientific_sources), 'MATCHED_SOURCE_SETS')
+    changed = {k for k in data_sources if data_sources[k] != scientific_sources[k]}
+    added = set(scientific_sources) - set(data_sources)
+    need(changed == MATCHED_PARENT_DELTAS and len(added) == 13, 'MATCHED_HISTORICAL_OWNER_DELTAS')
+    need(all(current[k] == v for k, v in scientific_sources.items() if k not in own)
+        and all(current[k] != scientific_sources[k] and base.sha(base.REPO/k) == current[k] for k in own),
+        'MATCHED_TWO_OPT_IN_SOURCES_ONLY')
+    records = [{'path': k, 'data_creation_sha256': data_sources.get(k),
+        'own_scientific_sha256': scientific_sources[k], 'current_sha256': current[k]}
+        for k in sorted(changed | added | own)]
+    return {'original_data_source_count': 260, 'own_scientific_source_count': 273,
+        'current_source_count': 273, 'own_scientific_unchanged_sources': 271,
+        'current_opt_in_owners': sorted(own),
+        'original_data_unchanged_sources': sum(current[k] == v for k, v in data_sources.items()),
+        'original_data_changed_shared_sources': sorted(changed | own),
+        'original_data_added_sources': sorted(added), 'explicit_owner_deltas': records,
+        'original_model_and_F1_factory_function_unchanged': False,
+        'own_scientific_model_runtime_loss_metrics_and_guards_unchanged': True}
+
+
+def _facts(policy, source_owners, role, *, design_ref=DESIGN):
+    matched = design_ref == MATCHED_DESIGN
+    node = _scope(policy, design=design_ref) if matched else _scope(policy)
+    design = _read(design_ref)
     need(design.get('schema_version') == 'gx1_m5_frozen_2023_design_v1'
-         and design.get('scope_authorization') == SCOPE and design.get('registered_issue_rows') == 70684, 'DESIGN')
+         and design.get('scope_authorization') == (MATCHED_SCOPE if matched else SCOPE)
+         and design.get('registered_issue_rows') == 70684, 'DESIGN')
+    if matched:
+        need(role == 'inference' and design.get('canonical_job_names', {}).get('inference') == MATCHED_NAME
+            and design.get('roles') == ['inference'] and design.get('original_data_creation_scope') == SCOPE
+            and design.get('original_data_creation_design') == DESIGN, 'MATCHED_INFERENCE_ONLY')
+        original = _read(DESIGN); auth = _read(MATCHED_SCOPE)
+        preserved = ('registered_issue_rows', 'expected_known_counts', 'expected_UNKNOWN_counts', 'expected_months',
+            'issue_ns_sha256', 'source_rows_sha256', 'target_names', 'frozen_F1_model_inputs', 'source_metadata',
+            'uncertainty', 'descriptive_quantiles', 'exact_semantic_work_budget', 'inference_execution')
+        need(all(design.get(k) == original[k] for k in preserved)
+            and auth.get('parent_scientific') == design['parent_scientific']
+            and auth.get('model_checkpoint') == design['checkpoint']
+            and auth.get('existing_data_plan') == design['existing_data_plan']
+            and auth.get('original_data_creation_scope') == SCOPE, 'MATCHED_LOCKED_ORIGINAL_EVALUATION')
     inputs = {}; past = {}
     jobs = policy['current_work'][WORK]['next_M5_primary_protocol']['jobs']
-    selected = [('data',jobs['data']),('scientific',jobs['scientific']),
+    scientific = (policy['current_work'][WORK]['next_M5_matched_loss_ablation_design']['jobs']['scientific']
+        if matched else jobs['scientific'])
+    if matched:
+        refs = design['parent_scientific']
+        need(type(refs) is dict and set(refs) == {'plan', 'claim', 'result', 'terminal'}
+            and scientific.get('plan') == refs['plan']
+            and all(k not in scientific or scientific[k] == v for k, v in refs.items()),
+            'MATCHED_SCIENTIFIC_JOB_REFS')
+        # The work node stores a short job; immutable refs supplement it without mutation.
+        scientific = {**scientific, **refs}
+    selected = [('data',jobs['data']),('scientific',scientific),
         ('bridge',policy['current_work'][WORK]['next_M5_direction_diagnosis']['jobs']['bridge']),
         ('events',policy['current_work']['twelve_point_research']['jobs']['EVENTS_001'])]
     if role == 'inference': selected.append(('evaluation_data',node['jobs']['data']))
     for label, job in selected:
         refs, p, result, pairs = _closed(policy,job,label); inputs.update(refs); past[label]=(p,result,pairs)
     dp, dr, dpairs = past['data']; sp,sr,spairs = past['scientific']; bp,_,_ = past['bridge']
-    compat = source_compatibility(bp['source_owners'],source_owners)
-    need(len(sp['source_owners']) == 248 and all(bp['source_owners'][k] == v for k,v in sp['source_owners'].items()), 'ORIGINAL248_FUNCTION')
+    if matched:
+        need(all(inputs['parent_scientific_'+k] == design['parent_scientific'][k]
+                 for k in ('plan', 'claim', 'result', 'terminal'))
+            and inputs['parent_evaluation_data_plan'] == design['existing_data_plan']
+            and sp['metadata']['model_contract'].get('loss_variant') == design.get('loss_variant')
+                == runtime_owner.means.LOSS_VARIANT_NO_DIRECT_LOWER
+            and sp['metadata']['model_contract']['contract_sha256'] == design['model_contract_sha256'],
+            'MATCHED_OWN_SCIENTIFIC')
+        compat = _matched_source_compatibility(past['evaluation_data'][0]['source_owners'], sp['source_owners'], source_owners)
+    else:
+        compat = source_compatibility(bp['source_owners'],source_owners)
+        need(len(sp['source_owners']) == 248 and all(bp['source_owners'][k] == v for k,v in sp['source_owners'].items()), 'ORIGINAL248_FUNCTION')
     f1 = _read(dp['inputs']['fold_manifest'])
     f2ref = past['events'][1]['folds']['F2']['old_fold_manifest']; f2 = _read(f2ref)
     need(f1['fold_id'] == 'F1' and f2['fold_id'] == 'F2' and f2['target_contract'] == f1['target_contract'], 'FOLD_AXES_ONLY')
@@ -200,12 +287,16 @@ def _facts(policy, source_owners, role):
          and receipt['checkpoint'] == inputs['checkpoint'] and receipt['plan'] == inputs['parent_scientific_plan'], 'CHECKPOINT_METADATA')
     if role == 'inference':
         ep,er,epairs=past['evaluation_data']
-        need(ep['role'] == 'data' and ep['schema_version'] == SCHEMA and ep['source_owners'] == source_owners
+        need(ep['role'] == 'data' and ep['schema_version'] == SCHEMA
+             and (ep['source_owners'] == source_owners if not matched else
+                  ep['inputs']['design'] == DESIGN and ep['inputs']['scope_authorization'] == SCOPE)
              and er['evaluation_contract_value'] == evaluation, 'OWN_EVAL_DATA')
         for key, resultkey in (('eval_arrays','eval_arrays'),('eval_certificate','eval_certificate'),('full_axis_proof','full_axis_proof'),('exact_state_window_join','exact_state_window_join')):
             inputs[key]=er[resultkey];r=inputs[key];need((r['path'],r['sha256']) in epairs['FINAL'],'EVAL_DATA_FINAL_MEMBER')
     # Historical parent membership was checked before current scope/design are added.
-    inputs.update(design=DESIGN,scope_authorization=SCOPE,launch_source_delta=LAUNCH_DELTA)
+    inputs.update(design=design_ref,scope_authorization=MATCHED_SCOPE if matched else SCOPE,launch_source_delta=LAUNCH_DELTA)
+    if matched:
+        inputs.update(original_data_creation_design=DESIGN, original_data_creation_scope=SCOPE)
     metadata={'evaluation_contract':evaluation,'native_descriptor':descriptor,
         'native_target_contract':f2['target_contract'],'target_observation_certificate_ref':docs['native_dataset']['target_observation_certificate_ref'],
         'source_headers':docs['path_certificate']['array_headers'], 'native_headers':descriptor['array_headers'],
@@ -217,6 +308,10 @@ def _facts(policy, source_owners, role):
         'expected_months':design['expected_months'],'F1_normalization_contract_sha256':docs['normalization']['contract_sha256'],
         'F1_input_binding_contract_sha256':docs['input_binding']['contract_sha256']}
     if role=='inference':metadata['eval_headers']=_read(inputs['eval_certificate'])['array_headers']
+    if matched:
+        metadata.update(loss_variant=design['loss_variant'], original_data_creation_scope=SCOPE,
+            original_model_and_F1_factory_function_unchanged=False,
+            lower_output_role=sp['metadata']['model_contract']['lower_output_role'])
     return inputs,metadata,sp
 
 
@@ -243,11 +338,15 @@ def physical_io(plan):
 
 
 def build_plan(*,name,role,source_owners,design,runtime=None):
-    need(role in NAMES and name == NAMES[role] and design == DESIGN,'EXACT_ROLE_NAME_DESIGN')
+    matched = design == MATCHED_DESIGN
+    need((matched and role == 'inference' and name == MATCHED_NAME)
+        or (not matched and role in NAMES and name == NAMES[role] and design == DESIGN), 'EXACT_ROLE_NAME_DESIGN')
     need(type(source_owners) is dict and all(type(k) is str and not Path(k).is_absolute() and '..' not in Path(k).parts
          and type(v) is str and len(v)==64 and set(v)<=set('0123456789abcdef') for k,v in source_owners.items()), 'SOURCES')
     with metadata_only():
-        policy=json.loads(base.POLICY.read_text());inputs,metadata,sp=_facts(policy,source_owners,role)
+        policy=json.loads(base.POLICY.read_text())
+        inputs,metadata,sp=(_facts(policy,source_owners,role,design_ref=design) if matched
+            else _facts(policy,source_owners,role))
     if role=='inference':
         need(type(runtime) is dict,'FRESH_RUNTIME_REQUIRED');core.future_cuda_require_runtime(runtime)
         train.runtime_compatible(metadata['checkpoint_trajectory']['runtime_compatibility'],runtime)
@@ -268,7 +367,9 @@ def build_plan(*,name,role,source_owners,design,runtime=None):
 
 def validate_gate(policy,plan,binding,*,admitted):
     need(all(policy.get(k) is False for k in base.CLOSED_FLAGS),'GLOBAL_FLAGS')
-    node=_scope(policy);gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(plan['role'],{})
+    matched = plan.get('inputs', {}).get('design') == MATCHED_DESIGN
+    node = _scope(policy, design=MATCHED_DESIGN) if matched else _scope(policy)
+    gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(plan['role'],{})
     need(job.get('stage')==plan['stage'] and job.get('plan')==binding
          and node.get('source_qualification',{}).get(SCHEMA)==gate.get('source_qualification'),'OWN_JOB')
     need(gate.get('status')==('ADMITTED_ONE_USE' if admitted else 'PREPARED_NOT_ADMITTED')
@@ -492,9 +593,13 @@ def frozen_inference(plan,binding,root,counts):
     ctx,target,stats,proof=qualify_context(plan,counts)
     inputproof=base.publish_json(root,'INPUT_QUALIFICATION.json',{'plan':binding,**proof})
     runtime=core.future_cuda_seed_and_runtime(plan)
+    matched = plan['inputs']['design'] == MATCHED_DESIGN
+    variant = plan['metadata']['model_contract'].get('loss_variant')
+    need(variant == means.LOSS_VARIANT_NO_DIRECT_LOWER if matched else variant is None, 'INFERENCE_LOSS_VARIANT')
     model=means.build_model(input_normalization=ctx['normalization'],input_binding=ctx['input_binding'],
         architecture=plan['architecture'],task_contract=_read(plan['inputs']['task_contract']),
-        target_certificate=_read(plan['inputs']['FIT_certificate']),fit_statistics=stats,device=torch.device('cuda:0'))
+        target_certificate=_read(plan['inputs']['FIT_certificate']),fit_statistics=stats,device=torch.device('cuda:0'),
+        **({'loss_variant': variant} if matched else {}))
     counts['model_constructions']+=1
     need(model.research_objective==plan['metadata']['model_contract']
          and old.cuda_state(model)==plan['metadata']['factory']['factory_state']
@@ -508,14 +613,20 @@ def frozen_inference(plan,binding,root,counts):
     def score(packet,target,statistics,context):
         report=metrics.score(packet,target,statistics,native_state=context['truth'],native_source_rows=context['source_rows'],
             expected_months=plan['metadata']['expected_months'],
-            design={'reference':DESIGN,'value':_read(DESIGN),'descriptive_quantiles':[0.,.5,.9,.95,.99,1.]},
+            design={'reference':plan['inputs']['design'],'value':_read(plan['inputs']['design']),
+                 'descriptive_quantiles':[0.,.5,.9,.95,.99,1.]},
             task_contract=context['task_contract'],target_certificate=context['target_certificate'])
         counts['state_exact_window_joins']+=1
         return report
     readout=runtime_owner._readout(model,ctx,target,stats,plan,root,'EVAL2023',counts,score,score=True)
     need(old.cuda_state(model)==before and train.checkpoint_proof(checkpoint)==plan['metadata']['checkpoint_proof'], 'FINAL_MODEL_RNG_MODES_FULL10_BOOKENDS')
-    return {'readout':readout,'input_qualification':inputproof,'checkpoint_authentication':auth,'runtime':runtime,
+    result = {'readout':readout,'input_qualification':inputproof,'checkpoint_authentication':auth,'runtime':runtime,
         'state_RNG_modes_preserved':True,'checkpoint_full10_preserved':True,'scientific_qualification':readout['metrics']['primary_status']}
+    if matched:
+        result.update(loss_variant=variant, source_model_code_changed=True,
+            original_model_and_F1_factory_function_unchanged=False,
+            original_data_creation_scope=SCOPE, lower_output_role=plan['metadata']['lower_output_role'])
+    return result
 
 
 def run(path,sha256,*,preflight=False):

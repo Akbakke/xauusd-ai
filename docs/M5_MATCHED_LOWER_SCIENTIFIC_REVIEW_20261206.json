@@ -1,0 +1,648 @@
+{
+  "causal_interpretation": {
+    "aggregate_explanation": "Allfour2022path marginalMSEs improve but sidecontrast errors worsen. Headsum improvements coexist with lower raw paired error crossmoments; commonMSE improves while contrastMSE worsens. These are accounting identities, not optimizer mechanism isolation.",
+    "finding": "Neither Q nor A improved on fullFIT or2022 in this single matched control. Local lower/contrast gradient opposition is not sufficient to explain weak learned contrast. Removing directlower supervision worsens measured contrast here.",
+    "limitations": [
+      "One seed and fixed1472updates; no universal loss/indicator conclusion.",
+      "2022 and2023 exposeddevelopment, not untouchedconfirmation.",
+      "Later2023 ownFINAL test is locked and pending, not omitted after negativeFIT/2022.",
+      "Allcontinuous indicator contact is scoped evidence, not predictive utility.",
+      "Activecandidate only7M5+300smeans; requested hours/days forecasts remain uncovered.",
+      "No tradeeconomics, executionfills, stableedge, TEST, HPO orpromotion."
+    ],
+    "lower_outputs": "Not directly supervised identified means in new arm; their errors and all7 are descriptive, no candidateadoption.",
+    "tested_change": "Remove only direct lowerUP/DOWN loss terms, active0/1/3/4/6 dividedby7, unchanged inputs/modelgeometry/factory/RNG/recipe/order/budget. Optimizer/clipping changes are downstream of the tested objective."
+  },
+  "design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V003.json",
+    "sha256": "bb319ff1957ab61e399c9e33c0e17c336794ea50cee8095bf921e26bd71238b5"
+  },
+  "main_project_goal": "ACTIVE_NOT_COMPLETE",
+  "next_falsifiable_control": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_FROZEN_2023_DESIGN_20261206_001.json",
+    "sha256": "2d6de48d059d21ced41470b2f383ddbe432fe8f9dbdc756605fbfc23765c2309"
+  },
+  "own_INITIAL_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_OWN_INITIAL_INTEGRATED_REVIEW_20261206_001.json",
+    "sha256": "00421a8df059cda6af9a364d8789c4fcd172c5a3d2d4f371e823b996a76c832c"
+  },
+  "own_WARM_COLD_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_WARM_COLD_INTEGRATED_REVIEW_20261206_001.json",
+    "sha256": "c5f64ad08fba572e120b398068d7520c2c26f8625c8a19ef48531925cb1b3af4"
+  },
+  "populations": {
+    "FIT_PASS002": {
+      "joint_Q_A": {
+        "all_issue_rows_retained": true,
+        "contrasts": {
+          "A": {
+            "new": {
+              "MSE": 0.7320790979464852,
+              "SSE": 51473.21345571532,
+              "count": 70311
+            },
+            "new_minus_old_MSE_ATR2": 0.0007853391926089248,
+            "old": {
+              "MSE": 0.7312937587538763,
+              "SSE": 51417.995471743794,
+              "count": 70311
+            },
+            "old_positive_control": {
+              "FIT_constant_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "FIT_constant_SSE": {
+                "bound": 5.856091414085827e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_SSE": {
+                "bound": 5.8455493071669246e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              }
+            },
+            "own_F64_FIT_constant": {
+              "MSE": 0.7326126043556843,
+              "SSE": 51510.72482485252,
+              "count": 70311
+            },
+            "prior_minus_new_MSE_ATR2": 0.0005335064091991359
+          },
+          "Q": {
+            "new": {
+              "MSE": 0.7466641876761454,
+              "SSE": 52498.70569969746,
+              "count": 70311
+            },
+            "new_minus_old_MSE_ATR2": 0.0005334496454691973,
+            "old": {
+              "MSE": 0.7461307380306762,
+              "SSE": 52461.19832167488,
+              "count": 70311
+            },
+            "old_positive_control": {
+              "FIT_constant_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "FIT_constant_SSE": {
+                "bound": 5.976040906849299e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_SSE": {
+                "bound": 5.964147740277767e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              }
+            },
+            "own_F64_FIT_constant": {
+              "MSE": 0.7476186047868284,
+              "SSE": 52565.81172116669,
+              "count": 70311
+            },
+            "prior_minus_new_MSE_ATR2": 0.0009544171106830035
+          }
+        },
+        "known_invalid_predictions": {
+          "new": 0,
+          "old": 0
+        },
+        "known_per_coordinate": [
+          70311,
+          70311,
+          70311,
+          70311,
+          70311,
+          70311,
+          70311
+        ],
+        "rows": 70579,
+        "target_and_prediction_axes_verified": true,
+        "unknown_per_coordinate": [
+          268,
+          268,
+          268,
+          268,
+          268,
+          268,
+          268
+        ]
+      },
+      "marginal_raw_MSE_ATR2": {
+        "mfe.M5.DOWN.ATR": {
+          "new": 0.276193324842712,
+          "old": 0.2762635403105158
+        },
+        "mfe.M5.UP.ATR": {
+          "new": 0.2434250766034006,
+          "old": 0.24351788436032978
+        },
+        "pre_mfe_mae_lower.M5.DOWN.ATR": {
+          "new": 0.0015166252298607892,
+          "old": 0.0009467907658187745
+        },
+        "pre_mfe_mae_lower.M5.UP.ATR": {
+          "new": 0.001548931908121817,
+          "old": 0.0009519745883135802
+        },
+        "pre_mfe_mae_upper.M5.DOWN.ATR": {
+          "new": 0.23980300893839096,
+          "old": 0.23982776561328528
+        },
+        "pre_mfe_mae_upper.M5.UP.ATR": {
+          "new": 0.27275387115449945,
+          "old": 0.2725725009160042
+        },
+        "terminal.M5.ATR": {
+          "new": 0.5442347292154811,
+          "old": 0.5441207210849143
+        }
+      },
+      "normalized_summary": {
+        "new": {
+          "active5_over_original7": 0.4216542464161915,
+          "all7_descriptive": 0.6665006441310402
+        },
+        "old": {
+          "active5_over_original7": 0.42162878658457065,
+          "all7_descriptive": 0.5733124022077829
+        }
+      },
+      "pair_raw_error_accounting": {
+        "A": {
+          "new": {
+            "common_MSE_ATR2": 0.07325866555982388,
+            "contrast_MSE_ATR2": 0.7320790979464852,
+            "head_MSE_sum_ATR2": 0.5125568800928904,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.10976110892679741
+          },
+          "new_minus_old": {
+            "common_MSE_ATR2": -0.00011802801635180105,
+            "contrast_MSE_ATR2": 0.0007853391926089248,
+            "head_MSE_sum_ATR2": 0.00015661356360086032,
+            "raw_error_cross_moment_ATR2": -0.00031436281450403225
+          },
+          "old": {
+            "common_MSE_ATR2": 0.07337669357617568,
+            "contrast_MSE_ATR2": 0.7312937587538763,
+            "head_MSE_sum_ATR2": 0.5124002665292895,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.10944674611229338
+          }
+        },
+        "Q": {
+          "new": {
+            "common_MSE_ATR2": 0.07314315380401995,
+            "contrast_MSE_ATR2": 0.7466641876761454,
+            "head_MSE_sum_ATR2": 0.5196184014461126,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.1135228931150164
+          },
+          "new_minus_old": {
+            "common_MSE_ATR2": -0.00021487402373382425,
+            "contrast_MSE_ATR2": 0.0005334496454691973,
+            "head_MSE_sum_ATR2": -0.00016302322473304987,
+            "raw_error_cross_moment_ATR2": -0.00034823643510112356
+          },
+          "old": {
+            "common_MSE_ATR2": 0.07335802782775377,
+            "contrast_MSE_ATR2": 0.7461307380306762,
+            "head_MSE_sum_ATR2": 0.5197814246708456,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.11317465667991528
+          }
+        }
+      },
+      "score_refs": {
+        "new": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/FIT_PASS002_SCORE.json",
+          "sha256": "afdc44530b365fbe017281308976949080a81c2ef12c8b5ad3eb43dcf900f2d1"
+        },
+        "old": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/FIT_PASS002_SCORE.json",
+          "sha256": "14aa738b1f38cf1b9fd6f22e6960bfaed73eefa3dd4258eb23c05626f84bef9b"
+        }
+      }
+    },
+    "SCORE2022": {
+      "joint_Q_A": {
+        "all_issue_rows_retained": true,
+        "contrasts": {
+          "A": {
+            "new": {
+              "MSE": 0.7277932222080289,
+              "SSE": 51392.39059299775,
+              "count": 70614
+            },
+            "new_minus_old_MSE_ATR2": 0.00046134959317623014,
+            "old": {
+              "MSE": 0.7273318726148527,
+              "SSE": 51359.812852825205,
+              "count": 70614
+            },
+            "old_positive_control": {
+              "FIT_constant_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "FIT_constant_SSE": {
+                "bound": 5.838818703846279e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_SSE": {
+                "bound": 5.838934709211708e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              }
+            },
+            "own_F64_FIT_constant": {
+              "MSE": 0.7273174223077551,
+              "SSE": 51358.79245883982,
+              "count": 70614
+            },
+            "prior_minus_new_MSE_ATR2": -0.0004757999002737989
+          },
+          "Q": {
+            "new": {
+              "MSE": 0.7370978396043124,
+              "SSE": 52049.42684581892,
+              "count": 70614
+            },
+            "new_minus_old_MSE_ATR2": 0.0002766894053536362,
+            "old": {
+              "MSE": 0.7368211501989588,
+              "SSE": 52029.88870014928,
+              "count": 70614
+            },
+            "old_positive_control": {
+              "FIT_constant_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "FIT_constant_SSE": {
+                "bound": 5.9157375780719785e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_MSE": {
+                "bound": 1.1368683772161603e-13,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              },
+              "old_model_SSE": {
+                "bound": 5.915113513327614e-09,
+                "residual": 0.0,
+                "status": "KNOWN",
+                "within_bound": true
+              }
+            },
+            "own_F64_FIT_constant": {
+              "MSE": 0.7368988873550937,
+              "SSE": 52035.378031692584,
+              "count": 70614
+            },
+            "prior_minus_new_MSE_ATR2": -0.00019895224921873123
+          }
+        },
+        "known_invalid_predictions": {
+          "new": 0,
+          "old": 0
+        },
+        "known_per_coordinate": [
+          70614,
+          70614,
+          70614,
+          70614,
+          70614,
+          70614,
+          70614
+        ],
+        "rows": 70881,
+        "target_and_prediction_axes_verified": true,
+        "unknown_per_coordinate": [
+          267,
+          267,
+          267,
+          267,
+          267,
+          267,
+          267
+        ]
+      },
+      "marginal_raw_MSE_ATR2": {
+        "mfe.M5.DOWN.ATR": {
+          "new": 0.2566361663770924,
+          "old": 0.2568949209988358
+        },
+        "mfe.M5.UP.ATR": {
+          "new": 0.2558417788140029,
+          "old": 0.2567577273884128
+        },
+        "pre_mfe_mae_lower.M5.DOWN.ATR": {
+          "new": 0.0012663523818107344,
+          "old": 0.0009541657559106368
+        },
+        "pre_mfe_mae_lower.M5.UP.ATR": {
+          "new": 0.0013448263047085122,
+          "old": 0.0010899361108819968
+        },
+        "pre_mfe_mae_upper.M5.DOWN.ATR": {
+          "new": 0.25325806214492125,
+          "old": 0.2540747095218671
+        },
+        "pre_mfe_mae_upper.M5.UP.ATR": {
+          "new": 0.254496883201544,
+          "old": 0.2545227121917098
+        },
+        "terminal.M5.ATR": {
+          "new": 0.5287784008429257,
+          "old": 0.5286495044627251
+        }
+      },
+      "normalized_summary": {
+        "new": {
+          "active5_over_original7": 0.41512255183872565,
+          "all7_descriptive": 0.6235779873542201
+        },
+        "old": {
+          "active5_over_original7": 0.4156525840632094,
+          "all7_descriptive": 0.5786917258369738
+        }
+      },
+      "pair_raw_error_accounting": {
+        "A": {
+          "new": {
+            "common_MSE_ATR2": 0.0719291671212254,
+            "contrast_MSE_ATR2": 0.7277932222080289,
+            "head_MSE_sum_ATR2": 0.5077549453464653,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.11001913843078182
+          },
+          "new_minus_old": {
+            "common_MSE_ATR2": -0.0005365755818498852,
+            "contrast_MSE_ATR2": 0.00046134959317623014,
+            "head_MSE_sum_ATR2": -0.0008424763671116553,
+            "raw_error_cross_moment_ATR2": -0.0006519129801439427
+          },
+          "old": {
+            "common_MSE_ATR2": 0.07246574270307529,
+            "contrast_MSE_ATR2": 0.7273318726148527,
+            "head_MSE_sum_ATR2": 0.5085974217135769,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.10936722545063787
+          }
+        },
+        "Q": {
+          "new": {
+            "common_MSE_ATR2": 0.07196451269446952,
+            "contrast_MSE_ATR2": 0.7370978396043124,
+            "head_MSE_sum_ATR2": 0.5124779451910952,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.11230994720660858
+          },
+          "new_minus_old": {
+            "common_MSE_ATR2": -0.0006565239494150665,
+            "contrast_MSE_ATR2": 0.0002766894053536362,
+            "head_MSE_sum_ATR2": -0.001174703196153315,
+            "raw_error_cross_moment_ATR2": -0.0007256963007534756
+          },
+          "old": {
+            "common_MSE_ATR2": 0.07262103664388458,
+            "contrast_MSE_ATR2": 0.7368211501989588,
+            "head_MSE_sum_ATR2": 0.5136526483872486,
+            "pair_identity_closure": {
+              "bound": 1.1368683772161603e-13,
+              "residual": 0.0,
+              "status": "KNOWN",
+              "within_bound": true
+            },
+            "raw_error_cross_moment_ATR2": -0.11158425090585511
+          }
+        }
+      },
+      "score_refs": {
+        "new": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/SCORE_PREDICTIONS_SCORE.json",
+          "sha256": "cd377cd1b0845fa7fe9355e86a371ba5ee392a7e7c8039d00b552593696a2373"
+        },
+        "old": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/SCORE_PREDICTIONS_SCORE.json",
+          "sha256": "94ad625221fb2464c5b8dde397d150aa841f184b5ed754ad45f0acffc1304ea4"
+        }
+      }
+    }
+  },
+  "saved_QA": {
+    "actual_launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_SAVED_QA_20261206_002_ACTUAL_LAUNCH.log",
+      "sha256": "4b82fa58eef3de3ff5438e7084117db14bd91fbc73773c9d4d559e447203980d"
+    },
+    "all16_original_positive_controls_residual_exact_zero": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_SAVED_QA_20261206_002/CLAIM.json",
+      "sha256": "0451831fddd94ff7696de8900f2688e78584cbe75f42c8e6649119a6cc81a675"
+    },
+    "counts": {
+      "HPO_trials": 0,
+      "NN_forwards": 0,
+      "NPZ_archive_decodes": 6,
+      "NPZ_arrays_decoded": 26,
+      "NPZ_file_SHA_checks": 12,
+      "PT_decodes": 0,
+      "TEST_rows": 0,
+      "backward_calls": 0,
+      "calibration_fits": 0,
+      "feature_archive_decodes": 0,
+      "model_constructions": 0,
+      "model_fits": 0,
+      "normalization_fits": 0,
+      "optimizer_constructions": 0,
+      "optimizer_updates": 0,
+      "prior_fits": 0,
+      "target_statistics_fits": 0
+    },
+    "inconsistencies": 0,
+    "independent_JSON_comparisons": 153,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_SAVED_QA_20261206_002_PLAN.json",
+      "sha256": "17d32046ae125ff5b3097a3f583933b41adce679e3ad41a96f22c4e3f535e188"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_SAVED_QA_20261206_002_METADATA_QUALIFICATION.json",
+      "sha256": "ca415555efb1ade698b68b989caaa1ed9711445666eebffa280147146ef95ed0"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_SAVED_QA_20261206_002/RESULT.json",
+      "sha256": "0243029a68be4c1a0483bf08e4d4cd552890841fd48ac353c4646cc3ec9ae597"
+    },
+    "source273_bookends_are_at_actual_closed_audit_not_after_later_authorized_route_edits": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_SAVED_QA_20261206_002/TERMINAL.json",
+      "sha256": "45d4eb342b0255add5e29aa3a065cf4a6596afc3ccaa94d169c8009d50bbcd60"
+    }
+  },
+  "schema_version": "gx1_M5_matched_lower_scientific_integrated_review_v1",
+  "scientific": {
+    "FINAL": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_FINAL_MANIFEST.json",
+        "sha256": "917359044ff228c34b2205ef197e977e26b648053e7f0c41f6c9854dd36567bb"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_FINAL_RECEIPT.json",
+        "sha256": "e94df145210bebfb16dba1d6a1357014ecbbfa70f6d7379df25fc20eea94131c"
+      }
+    },
+    "SOURCE": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_SOURCE_MANIFEST.json",
+        "sha256": "fcff1d1d912b6431b0d1df48363b85374098c4acff9a7432b3aaafdfebc34098"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_SOURCE_RECEIPT.json",
+        "sha256": "5067336ade679a3a40d3a0e62eeeafd9c31d73687fa607948a1e371c111b78e4"
+      }
+    },
+    "acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_ACTUAL_ACCEPTANCE.json",
+      "sha256": "aa264257861a8be2886a1d3902109a1872a75492ef542f09cf034e17aba108a1"
+    },
+    "all1472_canonical_issue_source_batch_hashes_match_original": true,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/CLAIM.json",
+      "sha256": "83ecfb856d088207a908bdd9eefb9d61f0f36555691f0cad7811dc2b5fc3426a"
+    },
+    "counts": {
+      "GC_rows": 0,
+      "HPO_trials": 0,
+      "M1_rows": 0,
+      "NN_forwards": 2301,
+      "SCORE_rows": 70881,
+      "TEST_rows": 0,
+      "additional_model_fits": 0,
+      "backward_calls": 1472,
+      "calibration_fits": 0,
+      "checkpoint_loads": 0,
+      "checkpoint_readbacks": 6,
+      "checkpoint_writes": 6,
+      "contact_probe_calls": 0,
+      "context_loads": 2,
+      "feature_archive_decodes": 1,
+      "forward_rows": 353197,
+      "loss_only_autograd_grad_calls": 0,
+      "loss_only_forward_calls": 0,
+      "loss_only_probe_rows": 0,
+      "model_constructions": 1,
+      "model_fits": 1,
+      "model_restores": 0,
+      "native_target_archive_decodes": 2,
+      "native_target_arrays_decoded": 30,
+      "normalization_fits": 0,
+      "optimizer_constructions": 1,
+      "optimizer_updates": 1472,
+      "own_target_archive_decodes": 2,
+      "own_target_arrays_decoded": 10,
+      "prediction_archive_readbacks": 3,
+      "prediction_archive_writes": 3,
+      "prior_fits": 0,
+      "provider_packet_gathers": 2301,
+      "raw_feature_materializations": 0,
+      "score_calls": 3,
+      "state_exact_window_joins": 3,
+      "target_statistics_fits": 0
+    },
+    "elapsed_seconds": 2780.4583335550124,
+    "final_pass_primary": true,
+    "fresh_model_empty_AdamW_no_technical_initializer": true,
+    "inconsistencies": 0,
+    "independent_JSON_comparisons": 378,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001_PLAN.json",
+      "sha256": "81e4aa87f3b76fff5f0f04699ccceaa0f8b6d892c86d320574b4fe7b62aa8b2e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/RESULT.json",
+      "sha256": "28913d0f7c773c8b90785203c6e2c9bf23d120e474bd02200887000805a6d4dc"
+    },
+    "source_and_policy_input_bookends": true,
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261206_001/TERMINAL.json",
+      "sha256": "eaf10e57b17ba55eaf6af75e00d7cf8eb9ed4d65860f2debaf810ad4f924f870"
+    }
+  },
+  "status": "MATCHED_LOWER_REMOVAL_DOES_NOT_IMPROVE_QA_FIT_OR_2022_LATER2023_PENDING"
+}

@@ -307,3 +307,185 @@ def test_frozen_guard_rejects_unbound_malformed_or_read_staging(monkeypatch,tmp_
     with pytest.raises(PermissionError,match='STAGING'):
         hooks[0]('open',(str(path),mode,flags))
     assert guard['denied_attempts']==1 and guard['physical_payload_opens']=={}
+
+
+@pytest.fixture
+def matched_parents():
+    design = w._read(w.MATCHED_DESIGN)
+    data = w._read(design['existing_data_plan'])
+    scientific = w._read(design['parent_scientific']['plan'])
+    sources = dict(scientific['source_owners'])
+    for name in (w.SELF, w.SELF_TEST):
+        sources[name] = w.base.sha(w.base.REPO/name)
+    return design, data, scientific, sources
+
+
+@pytest.mark.parametrize('role,name', [('data', w.NAMES['data']),
+    ('inference', w.NAMES['inference']), ('inference', w.MATCHED_NAME.replace('_002', '_003'))])
+def test_matched_route_rejects_data_original_or_unlocked_name(role, name):
+    with pytest.raises(RuntimeError, match='EXACT_ROLE_NAME_DESIGN'):
+        w.build_plan(name=name, role=role, source_owners={}, design=w.MATCHED_DESIGN)
+
+
+def test_matched_source_bridge_lists_exact_two_owner_delta_and_historical_deltas(matched_parents):
+    _, data, scientific, sources = matched_parents
+    proof = w._matched_source_compatibility(data['source_owners'], scientific['source_owners'], sources)
+    assert proof['current_source_count'] == proof['own_scientific_source_count'] == 273
+    assert proof['own_scientific_unchanged_sources'] == 271
+    assert proof['original_data_unchanged_sources'] == 249
+    assert len(proof['original_data_changed_shared_sources']) == 11
+    assert len(proof['original_data_added_sources']) == 13
+    assert proof['current_opt_in_owners'] == sorted((w.SELF, w.SELF_TEST))
+    assert len(proof['explicit_owner_deltas']) == 24
+    assert proof['original_model_and_F1_factory_function_unchanged'] is False
+    assert proof['own_scientific_model_runtime_loss_metrics_and_guards_unchanged'] is True
+    for record in proof['explicit_owner_deltas']:
+        k = record['path']
+        assert record == {'path': k, 'data_creation_sha256': data['source_owners'].get(k),
+            'own_scientific_sha256': scientific['source_owners'][k], 'current_sha256': sources[k]}
+
+
+@pytest.mark.parametrize('case', ['third_owner', 'missing_owner', 'extra_owner', 'wrong_own_hash', 'wrong_historical_delta'])
+def test_matched_source_bridge_rejects_any_unqualified_delta(matched_parents, case):
+    _, data, scientific, sources = copy.deepcopy(matched_parents)
+    if case == 'third_owner': sources['gx1/models/native_m5_low_adverse_mean_v1.py'] = '0'*64
+    elif case == 'missing_owner': sources.pop(w.SELF_TEST)
+    elif case == 'extra_owner': sources['unqualified.py'] = '0'*64
+    elif case == 'wrong_own_hash': sources[w.SELF] = '0'*64
+    elif case == 'wrong_historical_delta':
+        k = next(k for k in data['source_owners'] if k not in w.MATCHED_PARENT_DELTAS)
+        data['source_owners'][k] = '0'*64
+    with pytest.raises(RuntimeError, match='MATCHED_'):
+        w._matched_source_compatibility(data['source_owners'], scientific['source_owners'], sources)
+
+
+@pytest.mark.parametrize('field,value', [('training_authorized', True), ('TEST_authorized', True),
+    ('source_preparation_authorized', False), ('max_new_data_jobs', 1),
+    ('max_new_inference_jobs', 2), ('max_new_inference_jobs', True)])
+def test_matched_scope_keeps_zero_data_one_inference_budget(field, value):
+    node = {'scope_authorization': w.MATCHED_SCOPE, 'design': w.MATCHED_DESIGN,
+        'source_preparation_authorized': True, 'training_authorized': False, 'TEST_authorized': False,
+        'max_new_data_jobs': 0, 'max_new_inference_jobs': 1}
+    policy = {'current_work': {w.WORK: {w.MATCHED_NODE: node}}}
+    assert w._scope(policy, design=w.MATCHED_DESIGN) is node
+    node[field] = value
+    with pytest.raises(RuntimeError, match='MATCHED_OWN_SCOPE'):
+        w._scope(policy, design=w.MATCHED_DESIGN)
+
+
+def _real_matched_build(sources):
+    return w.build_plan(name=w.MATCHED_NAME, role='inference', source_owners=sources,
+        design=w.MATCHED_DESIGN, runtime=w.core.collect_future_cuda_runtime_metadata())
+
+
+def test_matched_actual_metadata_build_reuses_original_creation_contract_without_payload(monkeypatch, matched_parents):
+    import torch
+    design, data, scientific, sources = matched_parents
+    def forbidden(*args, **kwargs):
+        raise AssertionError('real payload/model/CUDA forbidden in metadata qualification')
+    with monkeypatch.context() as m:
+        for obj, key in ((np, 'load'), (torch, 'load'), (torch.nn.Module, '__init__'), (torch.cuda, '_lazy_init')):
+            m.setattr(obj, key, forbidden)
+        plan = _real_matched_build(sources)
+    assert plan['inputs']['design'] == w.MATCHED_DESIGN
+    assert plan['inputs']['scope_authorization'] == w.MATCHED_SCOPE
+    assert plan['inputs']['original_data_creation_design'] == w.DESIGN
+    assert plan['inputs']['original_data_creation_scope'] == w.SCOPE
+    assert plan['inputs']['parent_evaluation_data_plan'] == design['existing_data_plan']
+    assert plan['inputs']['parent_scientific_plan'] == design['parent_scientific']['plan']
+    assert plan['metadata']['model_contract'] == scientific['metadata']['model_contract']
+    assert plan['metadata']['factory'] == scientific['factory']
+    assert plan['inputs']['checkpoint'] == design['checkpoint']
+    assert plan['metadata']['source_compatibility']['original_data_unchanged_sources'] == 249
+    # The source DATA contract is consumed with its original creation scope.
+    policy = __import__('json').loads(w.base.POLICY.read_text())
+    old = policy['current_work'][w.WORK][w.NODE]['jobs']['data']
+    original = w._read(old['result'])
+    assert plan['metadata']['evaluation_contract'] == original['evaluation_contract_value']
+    assert plan['inputs']['eval_arrays'] == original['eval_arrays']
+    assert plan['inputs']['eval_certificate'] == original['eval_certificate']
+    assert plan['limits'] == w.limits('inference')
+    assert plan['physical_io']['total_payload_opens'] == 19
+    assert plan['payload_keys'] == ['feature_archive', 'native_arrays', 'eval_arrays', 'checkpoint']
+    assert not Path(plan['output_root']).exists()
+    assert not torch.cuda.is_initialized()
+
+
+@pytest.mark.parametrize('case', ['uncertainty', 'creation_scope', 'scientific_ref', 'model_identity', 'data_ref'])
+def test_matched_actual_metadata_rejects_relabelled_creation_or_wrong_parent(monkeypatch, matched_parents, case):
+    design, _, _, sources = copy.deepcopy(matched_parents)
+    if case == 'uncertainty': design['uncertainty']['replicates'] += 1
+    elif case == 'creation_scope': design['original_data_creation_scope'] = w.MATCHED_SCOPE
+    elif case == 'scientific_ref': design['parent_scientific']['result']['sha256'] = '0'*64
+    elif case == 'model_identity': design['model_contract_sha256'] = '0'*64
+    elif case == 'data_ref': design['existing_data_plan']['sha256'] = '0'*64
+    original_read = w._read
+    monkeypatch.setattr(w, '_read', lambda ref: copy.deepcopy(design) if ref == w.MATCHED_DESIGN else original_read(ref))
+    with pytest.raises(RuntimeError, match='MATCHED_'):
+        _real_matched_build(sources)
+
+
+def _synthetic_frozen_inference(monkeypatch, *, matched, wrong_variant=False):
+    import torch
+    from gx1.audit import native_m5_low_adverse_frozen_metrics_v1 as metrics
+    calls = []; design = w.MATCHED_DESIGN if matched else w.DESIGN
+    variant = w.runtime_owner.means.LOSS_VARIANT_NO_DIRECT_LOWER
+    spec = {'loss_variant': variant} if matched else {}
+    if wrong_variant: spec = {} if matched else {'loss_variant': variant}
+    plan = {'inputs': {'design': design, 'task_contract': {'path': '/task.json'},
+            'FIT_certificate': {'path': '/fit.json'}, 'checkpoint': {'path': '/fake.pt', 'sha256': 'a'*64}},
+        'architecture': {}, 'metadata': {'model_contract': spec, 'factory': {'factory_state': {}, 'outside': {}},
+            'runtime': {}, 'checkpoint_proof': {}, 'expected_months': [], 'lower_output_role': 'unidentified'}}
+    model = SimpleNamespace(research_objective=spec, eval=lambda: calls.append('eval'))
+    ctx = {'normalization': {}, 'input_binding': {}, 'truth': {}, 'source_rows': [],
+        'task_contract': {}, 'target_certificate': {}}
+    counts = dict.fromkeys(['model_constructions', 'checkpoint_loads', 'model_restores', 'state_exact_window_joins'], 0)
+    monkeypatch.setattr(w, 'qualify_context', lambda *a: (ctx, {}, {}, {}))
+    monkeypatch.setattr(w.base, 'publish_json', lambda *a: {'path': '/synthetic.json', 'sha256': 'b'*64})
+    monkeypatch.setattr(w.core, 'future_cuda_seed_and_runtime', lambda p: {})
+    monkeypatch.setattr(w, '_read', lambda ref: {'loaded_reference': ref})
+    monkeypatch.setattr(w.runtime_owner.means, 'build_model', lambda **kw: (calls.append(('build', kw)) or model))
+    monkeypatch.setattr(w.old, 'cuda_state', lambda model: {})
+    monkeypatch.setattr(w.old, '_qualification_outside', lambda model: {})
+    monkeypatch.setattr(w.base, 'ref', lambda path: plan['inputs']['checkpoint'])
+    monkeypatch.setattr(torch, 'load', lambda *a, **kw: (calls.append('synthetic_load') or {}))
+    monkeypatch.setattr(w, 'restore_frozen', lambda *a: (calls.append('strict_full10_restore') or {}))
+    monkeypatch.setattr(w.train, 'checkpoint_proof', lambda checkpoint: {})
+    def score(*a, **kw):
+        assert kw['design']['reference'] == design
+        assert kw['design']['value'] == {'loaded_reference': design}
+        calls.append('score_current_design')
+        return {'primary_status': 'synthetic'}
+    monkeypatch.setattr(metrics, 'score', score)
+    monkeypatch.setattr(w.runtime_owner, '_readout', lambda model, ctx, target, stats, plan, root, name, counts, score_fn, **kw:
+        {'metrics': score_fn({}, target, stats, ctx)})
+    def forbidden(*a, **kw): raise AssertionError('zero-training inference attempted forbidden work')
+    for obj, key in ((torch.optim.Optimizer, '__init__'), (torch.Tensor, 'backward'),
+            (torch.autograd, 'grad'), (torch, 'save'), (torch.cuda, '_lazy_init')):
+        monkeypatch.setattr(obj, key, forbidden)
+    return plan, counts, calls
+
+
+@pytest.mark.parametrize('matched', [False, True])
+def test_matched_and_default_inference_keep_constructor_and_score_identity_explicit(monkeypatch, matched):
+    plan, counts, calls = _synthetic_frozen_inference(monkeypatch, matched=matched)
+    result = w.frozen_inference(plan, {}, '/synthetic', counts)
+    kwargs = next(c[1] for c in calls if isinstance(c, tuple) and c[0] == 'build')
+    assert ('loss_variant' in kwargs) is matched
+    if matched:
+        assert kwargs['loss_variant'] == w.runtime_owner.means.LOSS_VARIANT_NO_DIRECT_LOWER
+        assert result['original_model_and_F1_factory_function_unchanged'] is False
+        assert result['lower_output_role'] == 'unidentified'
+        assert result['original_data_creation_scope'] == w.SCOPE
+    else:
+        assert 'loss_variant' not in result and 'source_model_code_changed' not in result
+    assert calls.index('synthetic_load') < calls.index('strict_full10_restore') < calls.index('score_current_design')
+    assert counts == {'model_constructions': 1, 'checkpoint_loads': 1, 'model_restores': 1, 'state_exact_window_joins': 1}
+
+
+@pytest.mark.parametrize('matched', [False, True])
+def test_matched_inference_rejects_wrong_objective_before_model(monkeypatch, matched):
+    plan, counts, calls = _synthetic_frozen_inference(monkeypatch, matched=matched, wrong_variant=True)
+    with pytest.raises(RuntimeError, match='INFERENCE_LOSS_VARIANT'):
+        w.frozen_inference(plan, {}, '/synthetic', counts)
+    assert not calls and counts['model_constructions'] == 0

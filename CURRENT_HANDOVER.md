@@ -1,110 +1,126 @@
 # CURRENT HANDOVER — GX1, 06.12.2026
 
-## Aktivt mål og status
+## Aktivt årsaksmål og status
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_SCIENTIFIC_PREPARATION`.
-Brukeren06.12 har bestilt målrettet årsaksarbeid: hvorfor gir genuine indikatorer
-og fem TF ikke stabile prognoser om nyttige svingninger med liten konservativ
-MAE før MFE? Målet er aktivt, ikke oppnådd. Teknisk PASS er ikke prediktiv nytte.
-NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LATER2023_SOURCE_PREPARATION`.
+Brukeren06.12 ber om målrettet årsaksarbeid: hvorfor gir genuine indikatorer og
+fem TF ikke stabile prognoser om nyttige svingninger med liten konservativ MAE
+før MFE? Målet er aktivt, ikke oppnådd. Teknisk PASS er ikke prognosenytte/edge.
+NEXT_RUN_POLICY er eneste statuseier. Prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal er egen `M5_LOW_ADVERSE_COLD_20261206_001`, COMPLETE/exit0,
-32,865287s, forbrukt1/1/0. Ingen aktiv eller forberedt plan. Alle seks globale
-treningsporterfalse. Ingen ny scientificfit er innrømmet eller startet.
-TERMINAL mangler source_unchanged; policy beholdernull og bruker separat
-hashautentisert RESULT-vitne=true. Originalkvitteringer er urørt.
+Siste ekte terminal er `M5_MATCHED_SAVED_QA_20261206_002`, COMPLETE/exit0,
+forbrukt1/1/0. Ingen aktiv eller forberedt plan; alle seks globale treningsporterfalse.
+Ny scientific001 er også COMPLETE/forbrukt1/1/0; det ene fitbudsjettet er brukt.
+Ingen relaunch, ekstraepoch, ekstra controlfit, adopsjon eller TEST er innrømmet.
+TERMINAL mangler source_unchanged; null beholdes med separat RESULT-vitne.
+Originalkvitteringer og checkpoints er urørt.
 
-## Påvist og fortsatt ubevist
+## Hovedfunn så langt
 
-Originalmodellens to2021FIT-pass/1472updates lærer lite retningskontrast:
-Q-MSE-gevinsten mot egen FIT-konstant er0,001487867ATR² og A-gevinsten0,001318846.
-I2022 er de0,000077737/−0,000014450; i2023 −0,000033054/−0,000179122.
-HeleFIT70579/known70311,2022 70881/70614,2023 70684/70427; alle UNKNOWN beholdt.
-Senere2022/2023 er eksponert utvikling, ikke urørt bekreftelse. Originalkandidaten
-har ikke kvalifisert stabil forbedring eller handelsøkonomi.
-[Samlet diagnose](docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json).
+Originalmodellen lærer lite Q/A-kontrast på heleFIT og overfører svakt til senere
+eksponert utvikling2022/2023. Alle fem TF er inputs, men kandidaten har bare sju
+M5+300s-mål. Dette kvalifiserer ikke egne prognoser over timer/dager.
+[Opprinnelig diagnose](docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json).
 
-FINAL/TRAIN96-audit001/002 er COMPLETE og forbrukt, hver én evalforward/seksVJP,
-null parameterupdates. Alle seks tapsgradienter når88familie-/TF-ruter/557tensorer.
-Ingen genuine kontinuerlige felt var frakoblet på panelet;82nullpartials var
-75bevisst dedupliserte kontekstaliaser og7nominale kategorier. Dette viser kontakt,
-ikke indikatornytte. LowerMAE/kontrast motvirker hverandre i30/35 backbonegrupper.
-Samlet F64-AdamW-forslag støtter likevel kontrast lokalt: dot−0,000143643648,
-backbone−0,000072005251; lowerMAE-bidraget er+0,000037761019.99,9853% av
-forslagsnorm² ligger i backbone. Rå readoutgradientdominans beviser ikke at
-backbone står stille. Native endelig steg og historisk læringsårsak er ikke bevist;
-F64-closure og målt nativeVJP-residual har ingen gjettet global feilgrense.
+FINAL/TRAIN96-audit001/002: alle seks tapsgradienter når88familie-/TF-ruter og
+557tensorer. Ingen frakoblede genuine kontinuerlige felt målt på panelet;
+82nullpartials er75dedupliserte kontekstaliaser+7nominale kategorier. Kontakt er
+ikke indikatornytte. LowerMAE/kontrast motvirker hverandre i30/35backbonegrupper,
+men samlet lokalt F64-AdamW-forslag støtter kontrast.99,9853% av forslagsnorm² er
+backbone; rå readoutgradientdominans beviser ikke stillestående backbone.
+Nativeendeligsteg/historiskårsak er ikke bevist; ingen gjettet global feilgrense.
 [Gradient](docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json),
 [optimizer](docs/M5_FINAL_TRAIN96_OPTIMIZER_REVIEW_20261206.json).
 
-Aktiv modell har sju M5+300s-mål. M15/H1/H4/D1 som inputs kvalifiserer ikke egne
-prognoser over timer/dager. AllTF-/indikatornytte og bredere målhorisonter er åpne.
-Ingen fast tapsgrense, maksimal holdetid, M1/GC/ekstern makro eller TEST er innført.
+## Matchet kausal kontroll er gjennomført
 
-## Aktuell kausal kontroll og kvalifisering
+Bare direkte lowerUP/DOWN-supervisjon er fjernet: ACTIVE(0,1,3,4,6)/original7.
+Samme genuineinputs/femTF, targets/masks/RMS, arkitektur/physicaldecode, factory/
+RNG/seed, kronologisk batchorden, AdamW/clipping og toF1-pass/1472updates.
+[Design](docs/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206.json).
+Lowerlatentene får fortsatt upper-gradient; lowerutgangene er ikke identifiserte
+superviserte middelverdier i nyarm. All7/lowerfeil er deskriptive, ingen adopsjon.
 
-[Design](docs/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206.json) binder én
-matchet arm: bare direkte lowerUP/DOWN-supervisjon fjernes, ACTIVE(0,1,3,4,6)/7.
-Samme genuineinputs, femTF, mål/masker/RMS, arkitektur, physicaldecode, seed,
-chronologisk batchorden, AdamW/clipping og toF1-pass/1472updates. Lowerlatentene
-mottar fortsatt upper-gradient; lowerutgangene er ikke identifiserte superviserte
-middelverdier i denne armen. Ingen adopsjon eller ny lossvekt-/terskel-/epochjakt.
+Egen INITIAL002 matcher originalens vekter/buffere/RNG og heleFITprognoser
+bitidentisk når bare kontraktidentitetsbufferen projiseres eksternt. WARM001 og
+COLD001 beviser nytap/headmasker/88ruter og freshprocess full10/outside bitparitet.
+[INITIAL](docs/M5_MATCHED_LOWER_INITIAL_REVIEW_20261206.json),
+[WARM/COLD](docs/M5_MATCHED_LOWER_WARM_COLD_REVIEW_20261206.json).
 
-273kildeeiere; samme bytes gjennom eget INITIAL/WARM/COLD. Gammeldefault er
-bevart. OriginalDATA240 har237uendrede eiere; to avgrensede executionmetadata-
-/testutvidelser og eksakt capkildebro. Cap/ressursvakter er uendret. Eksisterende
-runtime/roller brukes; ingen ny treningssløyfe eller launcher.268fokuserte cases
-og23pureloss bestod; etter minste sibling-env-fix bestod165contract/study og
-19privatebackup-guards, uendrede tester gjenbrukes. INITIAL001 stoppet førCLAIM
-på inaktive siblingexports,0forsøk; bevart superseded. Ny INITIAL002 brukes.
+Scientific001: COMPLETE2780,458334s;1472updates,2301forwards/353197rowvisits,
+énfreshmodel/tomAdamW,0checkpointloads/restores/statfits/TEST. Alle1472batchhashes
+matcher originalkontrollen; samme273sourceeiere og bokenderbestod.736batch/pass,
+tail19 beholdt. HeleFIT70579 etterbeggepass; fastSCORE2022 70881 etter sistepass.
+378uavhengige JSON-kontroller,0avvik. Fysisk SOURCE382/FINAL136 på separatMac.
 
-Egen INITIAL002: COMPLETE282,0386s/736B96forward/70579FIT,0backward/update/fit.
-Bare modellidentitetsbufferen ble projisert eksternt ved sammenligning; alleandre
-vekter/buffere/RNG/modes og heleFITprognoser/NPZ/metrikker matcher originalINITIAL
-bitidentisk. Ingen gammelcheckpointinitializer.420uavhengige kontroller,0avvik.
-SOURCE354/FINAL94 fysiskverifisert på separatMac.
-[INITIAL-review](docs/M5_MATCHED_LOWER_INITIAL_REVIEW_20261206.json).
+Native perhead-MSE manglet Q/A-kryssresidualene. SavedQA002 leste derfor kun seks
+lagredeNPZ/26felt,12SHA-bokender,0NN/model/fit/updates.16gamle Q/A-positivkontroller
+har residual0;153uavhengige sammenligninger ga0avvik. FIT70311known+268UNKNOWN,
+SCORE2022 70614+267 beholdt;0knowninvalid.001 var superseded førCLAIM fordi privat
+publisher vistefinalnavn førfsync;002 bruker eksisterende atomiskpublisher.001 er urørt.
 
-WARM001: COMPLETE38,3884s,96+19rader/to tekniskeupdates,88genuineruter.
-Tre headcases viser eksakt0 direkte loweradjoint med4/2/2kjente nonzeroresidualer,
-bevart upper→lowerlatent-kjede og eksakt0UNKNOWNadjoint. Kontaktproben bevarer
-full10/RNG/modes.477uavhengige JSON-kontroller,0avvik. SOURCE356/FINAL95 bevart.
-COLD001: egenWARM CURSOR001-restoring og én tail19-update(18known/1UNKNOWN).
-Nyprosess full10 og outside bitidentisk med egenREFERENCE_CURSOR002. To lagrede
-steps inkluderer det arvede første steget, ikke en ekstra kjørt update.
-369uavhengige kontroller,0avvik. SOURCE367/FINAL105 bevart. All F_FULLFSYNC/hash/
-uavhengig medlemsreadback på separatMac. Ingen parentvekter/råinputs kopiert.
-[WARM/COLD-review](docs/M5_MATCHED_LOWER_WARM_COLD_REVIEW_20261206.json).
+| MSE-endring ny−original, ATR² (positivt er verre) | Q | A |
+|---|---:|---:|
+| HeleFIT pass2 |+0,000533449645|+0,000785339193|
+| SCORE2022 |+0,000276689405|+0,000461349593|
 
-COLDguard25samples: GPU45/48°C,130,42W,2458MiB;CPU39°C/31,051275W;
-minhost56,168GB/commit57,681GB. Faktisk200W-start og alle eksisterende grenserPASS.
-WARM/COLD og INITIAL-prosesser er avsluttet. Ingen CURRENT-/GPU-jobb observert.
-Teknisk paritet er kvalifisert; nyarms læring og senere generalisering er ikke målt.
+Nyarm er fortsatt bedre enn egenFIT-konstant påFIT, men beggeQ/A er dårligere enn
+konstanten i2022. Direkte lowerfjerning forbedrer ingen av de to primærkontrastene
+på disse populasjonene. Lokalgradientmotvirkning er derfor ikke tilstrekkelig
+forklaring på svak læring i dette ene matchede oppsettet. Énseed/tofastepass er
+ikke en generell dom over loss, kapasitet eller indikatorene.
 
-## Neste falsifiserbare steg
+Allefire2022path-marginaler bedres, mens kontrasten forverres. Regnskapet lukker:
+MSE(eU−eD)=MSE(eU)+MSE(eD)−2E[eUeD]. Fellesnivåfeilen faller; kontrastfeilen
+øker. Råtverrmomentet er ikke sentrert korrelasjon eller optimizerårsak.
+[Samlet scientific/Q/A-review](docs/M5_MATCHED_LOWER_SCIENTIFIC_REVIEW_20261206.json).
 
-Integrator kvalifiserer eksakt `M5_LOW_ADVERSE_SCI_20261206_001`: freshfactory/
-optimizer, én matchet arm/toF1-pass/1472updates, ikke tekniskeweights som initializer.
-Originalkontrollen gjenbrukes etter faktisk match; ingen ekstra canonicalfit.
-Plan, fersk preflight, fysiskSOURCE og eksakt engangsadmission må bestå først.
-Så sammenlignes heleFIT Q/A og låst senere2022/2023 uten head/epoch/horizon/threshold-
-utvalg; sistepass er primært. ForbedretFIT alene støtter ikke bedre overføring.
-Gamle protokoller/planer forblir forbrukt; ingen relaunch. TEST er forseglet.
+Scienceguard1754samples/child0:GPU63/72°C,199,76W,10066MiB;CPU47°C/36,293W;
+minhost55,204GB/commit49,233GB.200W-start og alle eksisterende grenserbestod.
+SavedQA-metadata25filer er F_FULLFSYNC/hash/uavhengig readback-verifisert påMac;
+alle6NPZ og273kilder er bevist dekket av eksisterende fysiskeSOURCE/FINAL, ikke
+kopiert om igjen. Ingen rådata, parentvekter eller nye vekter er pushet.
+
+## Neste låste kontroll
+
+Ny frossen2023-inferens er kildekvalifisert, men ingen plan/payload/admission ennå:
+[Design](docs/M5_MATCHED_LOWER_FROZEN_2023_DESIGN_20261206.json).
+Eksakt navn `M5_FROZEN_2023_INFERENCE_20261206_002`, egne FINAL001472-vekter.
+Gjenbruk ferdige70684issues/70427known/257UNKNOWN, F1-statistikk og originale
+DATA2023-kontrakt med opprinnelig creation-scope. Nyttscope autoriserer konsum,
+ingen nydatajobb/fit.277B256forwards/tail28 og fastQ/A/uncertainty som originalen.
+
+Bare frozenworker og dens testfil er endret fra egenSCI273:271byteuendrede.
+OriginalDATA260→nyroute273:249uendrede,11endredefelles,13tilførte; eksplisitte
+hashbroer skiller historiske objective/metadataendringer fra de to nye eierne.
+Numerisk model/runtime/loss/metrics/contract/cap og alle vakter er uendret fraSCI.
+Creation-scope og ny consumption-scope holdes eksplisitt; originalgren/default består.
+71fokuserte workertester og28privatebackup-guards bestod. Første67PASS/4FAIL-logg er
+bevart; konkret manglende shortjob-refprojeksjon og testfixture ble rettet minimalt.
+Metadata-builder er testet med NPZ/PT/model/CUDA blokkert; ingen predictionclaim.
+Overleveringsleseren fikk en separat, avgrenset metadataobservasjon for QA002s
+manglende TEST-felt:382/382fokuserte testerbestod, originalterminal/sourceNone
+er urørt. Reader/test ligger utenfor273jobbeiere og endrer ingen numerisk funksjon.
+Fire historiske testforventninger ble forankret i faktiskgjeldende SCI/recovery-scope.
+
+Neste: integrer/commit kilde, bygg eksakt plan, fersk preflight og fysiskSOURCE,
+deretter engangsadmission under stående autoritet. Fullfør2023 selv omFIT/2022
+allerede er negativt; ingen head/epoch/horizon/thresholdutvalg.2022/2023 er eksponert
+utvikling, ikke urørt bekreftelse. Individuell indikator-/TF-nytte, høyerehorisonters
+prognoser, stabil generalisering og handelsøkonomi er fortsatt åpne.
 
 ## Arbeidsgrenser og bevis
 
 Bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`. Les GX1_RULES.md
 helt, branch/log og `bash scripts/gx1_handover.sh --check`. Mac er lagring.
 Bevar33private untracked `configs/research/NATIVE_TA_OOF_*`; forventet
-BLOCK_DIRTY_WORKTREE og bredere OPEN_QUALIFICATION_REQUIREMENTS er ikke nyadmission.
-Bruk stående autoritet til eksakte kvalifiserte lokale steg, uten gjentatte spørsmål.
-Én capped tungjobb, ingen kilde-/policyendring under faktisk kjøring; sjekk stabil
-langkjøring omtrent15–30minutt, ingen minuttvis modellpolling. Ingen handel/broker/
-spending/promotion. DATA/RUNS ryddes bare med retention-eier.
-
-Evidensrot: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-SeparatMac: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-EksakteSHA ligger i policyens next_M5_matched_loss_ablation_design og reviewene.
-Eldre logger/planer/receipts/checkpoints er bevart; detaljer finnes i Git og bevisene,
-ikke i nye daglige historikkvedlegg. Periodisk omstart07/19Oslo beholdes med
+BLOCK_DIRTY_WORKTREE og bredere OPEN_QUALIFICATION_REQUIREMENTS er ingen admission.
+Integrator kvalifiserer eksakte lokale steg uten gjentatte brukerspørsmål innen
+stående autoritet. Én capped tungjobb; frys kilde/policy under faktisk kjøring.
+Stabil langkjøring sjekkes omtrent15–30minutt, ingen minuttvis modellpolling.
+Ingen M1/GC/ekstern makroinnføring, TEST, handel/broker/spending/promotion.
+DATA/RUNS ryddes bare med retention-eier. Periodisk omstart07/19Oslo beholdes med
 skipvedaktivitet/ukjent; ingen omstart inngår i denne studien.
+Evidensrot `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`;
+separatMac `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+EksakteSHA/status i policy/reviewene; eldre detaljer finnes i Git og bevisene.

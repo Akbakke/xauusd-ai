@@ -661,6 +661,132 @@ def completed_technical_only_terminal_observation(policy, binding, terminal):
         'test_witness': 'Exact closed '+('OOF' if oof else 'technical')+' RESULT.test_data_used', 'original_terminal_unchanged': True}
 
 
+def completed_matched_saved_qa_terminal_observation(policy, binding, terminal):
+    """Observe only the closed saved-Q/A002 JSON chain; never grant execution."""
+    name = 'M5_MATCHED_SAVED_QA_20261206_002'; stage = name.lower()
+    root = Path(binding.get('path', '')).parent
+    if root.name != name or Path(binding.get('path', '')).name != 'TERMINAL.json':
+        return None
+    fail = 'CURRENT_MATCHED_SAVED_QA_WITNESS'
+    gate = policy.get(stage, {})
+    read = _technical_preparation_json
+    plan_ref = terminal.get('plan'); claim_ref = terminal.get('claim'); result_ref = terminal.get('result')
+    plan = read(plan_ref, 'saved_qa_plan'); claim = read(claim_ref, 'saved_qa_claim')
+    result = read(result_ref, 'saved_qa_result')
+    limits = dict.fromkeys(('NN_forwards', 'model_constructions', 'optimizer_constructions',
+        'optimizer_updates', 'backward_calls', 'model_fits', 'normalization_fits',
+        'target_statistics_fits', 'prior_fits', 'calibration_fits', 'HPO_trials',
+        'TEST_rows', 'feature_archive_decodes', 'PT_decodes'), 0)
+    limits.update(NPZ_archive_decodes=6, NPZ_arrays_decoded=26, NPZ_file_SHA_checks=12)
+    if (read(binding, 'saved_qa_terminal') != terminal or gate.get('terminal') != binding
+            or gate.get('plan') != plan_ref or gate.get('claim') != claim_ref or gate.get('result') != result_ref
+            or gate.get('status') != 'CLOSED_CONSUMED_COMPLETE'
+            or any(type(gate.get(k)) is not int or gate[k] != v for k,v in
+                (('max_invocations',1), ('claimed_invocations',1), ('completed_invocations',1), ('remaining_invocations',0)))
+            or any(gate.get(k) is not False for k in
+                ('execution_authorized','training_authorized','TEST_authorized','relaunch_authorized'))
+            or terminal.get('status') != 'COMPLETE' or type(terminal.get('exit_code')) is not int
+            or terminal['exit_code'] != 0 or plan_ref['path'] != str(root.parent/(name+'_PLAN.json'))
+            or claim_ref['path'] != str(root/'CLAIM.json') or result_ref['path'] != str(root/'RESULT.json')
+            or plan.get('schema_version') != 'gx1_m5_matched_saved_qa_v1_plan'
+            or plan.get('name') != name or plan.get('stage') != stage or plan.get('output_root') != str(root)
+            or type(plan.get('max_invocations')) is not int or plan['max_invocations'] != 1
+            or plan.get('training_authorized') is not False or plan.get('TEST_authorized') is not False
+            or plan.get('execution_authorized_by_plan_alone') is not False
+            or plan.get('execution') != {'class':'audit','existing_guard':'require_capped_cpu_audit_execution',
+                'memory':'4G','swap':'512M'}
+            or result.get('schema_version') != 'gx1_m5_matched_saved_qa_v1_result'
+            or result.get('status') != 'COMPLETE' or result.get('plan') != plan_ref
+            or result.get('claim') != claim_ref or claim.get('plan') != plan_ref
+            or any(type(obj.get('limits' if obj is plan else 'counts')) is not dict
+                or obj['limits' if obj is plan else 'counts'] != limits
+                or any(type(v) is not int for v in obj['limits' if obj is plan else 'counts'].values())
+                for obj in (plan,result))
+            or type(result.get('old_positive_control_comparisons')) is not int
+            or result['old_positive_control_comparisons'] != 16
+            or any(result.get(k) is not True for k in ('source273_unchanged','operator_unchanged',
+                'policy_unchanged','all_input_bookends','no_NN_model_fits_or_selection'))
+            or any(obj.get(k, False) is not False for obj in (terminal,result)
+                for k in ('test_data_used','TEST_accessed'))
+            or type(result.get('payload_denied_attempts')) is not int or result['payload_denied_attempts'] != 0
+            or type(result.get('direction_io_firewall',{}).get('denied_attempts')) is not int
+            or result['direction_io_firewall']['denied_attempts'] != 0):
+        raise ValueError(fail)
+    operator = plan.get('operator', {})
+    execution = claim.get('execution', {})
+    if (set(operator) != {'path','sha256'} or operator.get('path') !=
+            str(root.parent/'gx1_m5_matched_saved_qa_20261206_002.py')
+            or not isinstance(operator.get('sha256'), str) or re.fullmatch('[0-9a-f]{64}', operator['sha256']) is None
+            or claim.get('operator') != operator or gate.get('operator') != operator
+            or _sha256(_regular_file(operator['path'], label='saved_qa_operator')) != operator['sha256']
+            or execution.get('class') != 'audit' or execution.get('execution_mode') != 'cpu_audit'
+            or any(type(execution.get(k)) is not int or execution[k] != v for k,v in
+                (('memory_max',4*1024**3), ('memory_high',4*1024**3), ('swap',512*1024**2), ('numerical_threads',1)))):
+        raise ValueError(fail)
+    npz_keys = {'new_fit_prediction','old_fit_prediction','new_score_prediction',
+                'old_score_prediction','fit_targets','score_targets'}
+    json_keys = {'design','fit_certificate','fit_statistics','new_fit_score','new_plan','new_result',
+        'new_score_score','old_fit_diagnostic','old_fit_score','old_plan','old_result','old_score_diagnostic',
+        'old_score_score','score_certificate','task_contract'}
+    inputs = plan.get('inputs', {}); headers = plan.get('array_headers', {})
+    if set(inputs) != npz_keys | json_keys or set(headers) != npz_keys:
+        raise ValueError(fail)
+    docs = {k:read(inputs[k], 'saved_qa_'+k) for k in json_keys}
+    for key in npz_keys:
+        ref = inputs[key]; path = Path(ref.get('path',''))
+        if (set(ref) != {'path','sha256'} or not path.is_absolute() or str(path) != ref['path']
+                or '..' in path.parts or any(p.upper() == 'TEST' for p in path.parts)
+                or path.suffix != '.npz' or not isinstance(ref.get('sha256'),str)
+                or re.fullmatch('[0-9a-f]{64}',ref['sha256']) is None
+                or set(headers[key]) != ({'issue_ns','source_rows','target_atr','target_mask','target_available_ns'}
+                    if key.endswith('targets') else
+                    {'issue_ns','source_rows','m5_low_adverse_mean_atr','m5_low_adverse_prediction_valid'})):
+            raise ValueError(fail)
+    if (len({inputs[k]['path'] for k in npz_keys}) != 6
+            or not isinstance(plan.get('source_owners'),dict) or len(plan['source_owners']) != 273
+            or plan['source_owners'] != docs['new_plan'].get('source_owners')
+            or inputs['design'] != docs['new_plan'].get('inputs',{}).get('design')):
+        raise ValueError(fail)
+    for arm, science_name in (('old','M5_LOW_ADVERSE_SCI_20261205_001'), ('new','M5_LOW_ADVERSE_SCI_20261206_001')):
+        science = docs[arm+'_plan']; science_result = docs[arm+'_result']; closed = policy.get(science_name.lower(),{})
+        if (inputs[arm+'_plan']['path'] != str(root.parent/(science_name+'_PLAN.json'))
+                or inputs[arm+'_result']['path'] != str(root.parent/science_name/'RESULT.json')
+                or closed.get('status') != 'CLOSED_CONSUMED_COMPLETE'
+                or closed.get('plan') != inputs[arm+'_plan'] or closed.get('result') != inputs[arm+'_result']
+                or science.get('name') != science_name or science.get('role') != 'scientific'
+                or science.get('output_root') != str(root.parent/science_name)
+                or science.get('TEST_read_allowed') is not False or science_result.get('complete') is not True
+                or science_result.get('plan') != inputs[arm+'_plan'] or science_result.get('TEST_accessed') is not False
+                or any(science_result.get(k) is not True for k in ('source_unchanged','policy_unchanged','all_input_bookends'))):
+            raise ValueError(fail)
+        for pop, tag in (('fit','FIT_PASS002'), ('score','SCORE')):
+            out = science_result.get('readouts',{}).get(tag,{}) if pop == 'fit' else science_result.get('SCORE',{})
+            score = docs[arm+'_'+pop+'_score']; predicted = out.get('prediction',{})
+            expected_prediction = str(root.parent/science_name/('FIT_PASS002.npz' if pop == 'fit' else 'SCORE_PREDICTIONS.npz'))
+            if (inputs[arm+'_'+pop+'_score'] != out.get('score') or score.get('prediction') != predicted
+                    or predicted.get('arrays') != inputs[arm+'_'+pop+'_prediction']
+                    or inputs[arm+'_'+pop+'_prediction']['path'] != expected_prediction
+                    or predicted.get('array_headers') != headers[arm+'_'+pop+'_prediction']
+                    or inputs[pop+'_targets'] != science.get('inputs',{}).get(pop+'_arrays')):
+                raise ValueError(fail)
+        if any(inputs[key] != science.get('inputs',{}).get(parent_key) for key,parent_key in
+                (('fit_statistics','fit_statistics'), ('task_contract','task_contract'),
+                 ('fit_certificate','target_certificate'), ('score_certificate','score_target_certificate'))):
+            raise ValueError(fail)
+    for pop in ('fit','score'):
+        diagnostic = docs['old_'+pop+'_diagnostic'].get('input_array_headers',{})
+        if (headers[pop+'_targets'] != docs[pop+'_certificate'].get('array_headers')
+                or diagnostic.get('targets') != headers[pop+'_targets']
+                or diagnostic.get('prediction') != headers['old_'+pop+'_prediction']):
+            raise ValueError(fail)
+    return {'scope':stage, 'result':result_ref, 'claim':claim_ref, 'plan':plan_ref,
+        'source_unchanged':terminal.get('source_unchanged'), 'test_data_used':False,
+        'source273_result_witness':{'value':True,'result':result_ref,'field':'source273_unchanged'},
+        'source_witness':'Original TERMINAL.source_unchanged; source273 RESULT witness is separate',
+        'test_witness':'Exact closed saved-Q/A002 counts, sealed SCI input bindings and RESULT bookends',
+        'run_authority':False, 'original_terminal_unchanged':True}
+
+
 def _prepared_technical_main_observation(repo, gate, ready, main_root):
     # Observe completed metadata prerequisites; this grants no run authority.
     binding = gate.get('plan');plan = _technical_preparation_json(binding, 'MAIN_plan')
@@ -970,6 +1096,8 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
     replay_observation = completed_all_tf_replay_observation(policy, binding, terminal)
     if replay_observation is None:
         replay_observation = completed_technical_only_terminal_observation(policy, binding, terminal)
+    if replay_observation is None:
+        replay_observation = completed_matched_saved_qa_terminal_observation(policy, binding, terminal)
     source_witness = terminal.get("source_unchanged")
     if replay_observation is not None:
         out["latest_terminal_observation_witness"] = replay_observation

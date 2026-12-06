@@ -161,6 +161,18 @@ def test_terminal_test_isolation_cannot_be_soft_passed(fixture, monkeypatch, exi
         current_status(repo)
 
 
+def _assert_current_direction_training_is_consumed(policy):
+    work = policy['current_work']
+    assert work['current_research_id'] == 'GX1_DIRECTION_LOW_ADVERSE_20261203_001'
+    assert work['training_started'] is True
+    for stage in ('m5_low_adverse_sci_20261205_001', 'm5_low_adverse_sci_20261206_001'):
+        gate = policy[stage]
+        assert gate['status'] == 'CLOSED_CONSUMED_COMPLETE'
+        assert [gate[k] for k in ('max_invocations','claimed_invocations','completed_invocations','remaining_invocations')] == [1,1,1,0]
+        for key in ('execution_authorized','training_authorized','TEST_authorized','relaunch_authorized'):
+            assert gate[key] is False
+
+
 def test_gc_source_resume_preserves_retraining_boundaries_and_gc_evidence():
     repo = Path(__file__).resolve().parents[1]
     policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
@@ -182,7 +194,7 @@ def test_gc_source_resume_preserves_retraining_boundaries_and_gc_evidence():
     assert rebuild['run_root'] != prep['run_root']
     assert gc['indicator_removal_authorized'] is False
     assert gc['native_architecture_change_authorized'] is False
-    assert work['training_started'] is False
+    _assert_current_direction_training_is_consumed(policy)
     # Consumed research keeps its scoped result while a later native goal owns
     # current status. Never project that old conclusion onto the new generation.
     assert gc['status'] != work['gc_goal_status']
@@ -307,7 +319,7 @@ def test_native_preprocessing_scope_cannot_fit_open_test_or_admit_a_model():
         assert stage[key] is False
     assert stage['focused_control_cases_passed'] == 37
     assert policy['training_enabled'] is False
-    assert policy['current_work']['training_started'] is False
+    _assert_current_direction_training_is_consumed(policy)
 
 
 def test_new_rebuild_plan_preserves_periods_and_requires_complete_m1_before_smoke():
@@ -878,14 +890,12 @@ def test_current_handover_separates_new_rebuild_from_consumed_preprocessing():
     assert work["restart_and_smoke_goal"]["physical_reboot_executed"] is True
     repair = work['feature_repair_rebuild_20261010']
     current = work['native_d1_rebuild_20261011_003']
-    # Historical native rebuilds retain their identity; the exact newer TA
-    # preparation owns current status and never inherits their launch authority.
-    from scripts.collect_gx1_handover_readonly import TECHNICAL_MAIN_STAGE, PERFORMANCE_STAGE, RECOVERY_STAGE
-    assert work['current_research_id'] in (TECHNICAL_MAIN_STAGE, PERFORMANCE_STAGE, RECOVERY_STAGE)
-    goal = policy[work['current_research_id']]
-    assert goal['source_preparation_authorized'] is True
-    assert goal['main_fit_authorized'] is False
-    assert goal['test_authorized'] is False
+    # The current cause study owns its two completed scientific fits; historical
+    # rebuilds and technical preparation never inherit that admission.
+    assert work['current_research_id'] == 'GX1_DIRECTION_LOW_ADVERSE_20261203_001'
+    goal = work['direction_low_adverse_work']['next_M5_matched_loss_ablation_design']
+    assert goal['jobs']['scientific']['plan'] == policy['m5_low_adverse_sci_20261206_001']['plan']
+    assert goal['training_authorized'] is False and goal['execution_authorized'] is False
     assert Path(current['run_root']).name == 'NATIVE_D1_REBUILD_20261011_003'
     native_terminal = work['native_preprocessing_terminal_20261013']
     assert native_terminal['path'].startswith(current['run_root'] + '/')
@@ -897,7 +907,7 @@ def test_current_handover_separates_new_rebuild_from_consumed_preprocessing():
     assert latest['remaining_invocations'] == 0
     assert latest['execution_authorized'] is False
     assert latest['training_authorized'] is False
-    assert latest['relaunch_allowed'] is False
+    assert latest.get('relaunch_authorized', latest.get('relaunch_allowed')) is False
     assert repair['core_build_authorized'] is False
     assert repair['core_relaunch_allowed'] is False
     assert repair['complete_m1_stage']['authorized'] is False
@@ -905,7 +915,7 @@ def test_current_handover_separates_new_rebuild_from_consumed_preprocessing():
     assert repair['baseline_optimizer_steps'] == 0
     assert repair['test_outcome_access_authorized'] is False
     assert repair['completed_plan_relaunch_allowed'] is False
-    assert work["training_started"] is False
+    _assert_current_direction_training_is_consumed(policy)
     assert repair['fresh_initial_baseline_stage']['training_sampler_admission'] is False
     previous = policy['native_v38_rebuild_20261007']['native_preprocessing_stage_001']
     assert previous['physical_preprocessing_complete'] is True
@@ -1938,7 +1948,11 @@ def test_recovery_display_rejects_scope_drift(fixture,fault):
 def test_actual_current_recovery_observation_matches_bound_design():
     from scripts import collect_gx1_handover_readonly as reader
     repo=Path(__file__).resolve().parents[1];p=json.loads((repo/'NEXT_RUN_POLICY.json').read_text())
-    out=reader.recovery_qualification_observation(repo,p)
+    assert p['current_work']['current_research_id'] == 'GX1_DIRECTION_LOW_ADVERSE_20261203_001'
+    assert reader.recovery_qualification_observation(repo,p) is None
+    historical=json.loads(json.dumps(p))
+    historical['current_work'].update(active_stage=reader.RECOVERY_STAGE,current_research_id=reader.RECOVERY_STAGE)
+    out=reader.recovery_qualification_observation(repo,historical)
     design=json.loads(Path(p[reader.RECOVERY_STAGE]['source_design']['path']).read_text())
     assert out['source_design']==p[reader.RECOVERY_STAGE]['source_design']
     assert [x['scope'] for x in out['trials']]==[design['qualification_roles'][r]['run_id'].lower() for r in ('reference','interrupted','cold')]
@@ -2228,3 +2242,186 @@ def test_completed_oof_rejects_undeclared_META_sequence_and_readout_folds(fixtur
     path = Path(binding['path'])
     binding = dict(binding, path=str(path.parent.parent / ('NATIVE_TA_OOF_' + token + '_20261201_' + sequence) / 'TERMINAL.json'))
     assert reader.completed_technical_only_terminal_observation(policy, binding, terminal) is None
+
+def _completed_matched_saved_qa_fixture(repo):
+    path, policy = _policy(repo)
+    name = 'M5_MATCHED_SAVED_QA_20261206_002'; stage = name.lower()
+    evidence = repo.parent/'runs'; root = evidence/name
+    def write(file, value):
+        file.parent.mkdir(parents=True,exist_ok=True)
+        file.write_text(json.dumps(value,sort_keys=True))
+        return {'path':str(file),'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}
+    def payload(file):
+        return {'path':str(file),'sha256':'a'*64}
+    def headers(targets=False):
+        keys = ('issue_ns','source_rows','target_atr','target_mask','target_available_ns') if targets else (
+            'issue_ns','source_rows','m5_low_adverse_mean_atr','m5_low_adverse_prediction_valid')
+        return {k:{'dtype':'|b1' if 'mask' in k or 'valid' in k else '<i8' if k in
+            ('issue_ns','source_rows','target_available_ns') else '<f8' if targets else '<f4',
+            'shape':[70579], 'sha256':'b'*64}for k in keys}
+    source_owners = {'gx1/source_'+str(i)+'.py':'c'*64 for i in range(273)}
+    design = write(evidence/'design.json', {'scope':'matched_source_design'})
+    common = {'design':design,'fit_statistics':write(evidence/'fit_statistics.json',{}),
+        'task_contract':write(evidence/'task_contract.json',{}),
+        'fit_certificate':write(evidence/'fit_certificate.json',{'array_headers':headers(True)}),
+        'score_certificate':write(evidence/'score_certificate.json',{'array_headers':headers(True)})}
+    inputs = dict(common); array_headers = {}
+    for pop in ('fit','score'):
+        inputs[pop+'_targets'] = payload(evidence/'DATA'/(pop.upper()+'_TARGETS.npz'))
+        array_headers[pop+'_targets'] = headers(True)
+    parents = {}
+    for arm,science_name in (('old','M5_LOW_ADVERSE_SCI_20261205_001'),('new','M5_LOW_ADVERSE_SCI_20261206_001')):
+        science_root = evidence/science_name
+        science_inputs = {'design':design,'fit_arrays':inputs['fit_targets'],'score_arrays':inputs['score_targets'],
+            'fit_statistics':common['fit_statistics'],'task_contract':common['task_contract'],
+            'target_certificate':common['fit_certificate'],'score_target_certificate':common['score_certificate']}
+        science_plan = {'name':science_name,'role':'scientific','output_root':str(science_root),
+            'TEST_read_allowed':False,'inputs':science_inputs,
+            'source_owners':source_owners if arm=='new' else {}}
+        plan_ref = write(evidence/(science_name+'_PLAN.json'),science_plan)
+        science_result = {'complete':True,'plan':plan_ref,'TEST_accessed':False,
+            'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,'readouts':{}}
+        for pop in ('fit','score'):
+            leaf = 'FIT_PASS002' if pop=='fit' else 'SCORE_PREDICTIONS'
+            prediction = {'arrays':payload(science_root/(leaf+'.npz')),'array_headers':headers()}
+            score = write(science_root/(leaf+'_SCORE.json'),{'prediction':prediction})
+            out = {'prediction':prediction,'score':score}
+            if pop=='fit':science_result['readouts']['FIT_PASS002']=out
+            else:science_result['SCORE']=out
+            inputs[arm+'_'+pop+'_prediction']=prediction['arrays']
+            inputs[arm+'_'+pop+'_score']=score
+            array_headers[arm+'_'+pop+'_prediction']=headers()
+        inputs[arm+'_plan']=plan_ref
+        inputs[arm+'_result']=write(science_root/'RESULT.json',science_result)
+        policy[science_name.lower()]={'status':'CLOSED_CONSUMED_COMPLETE','plan':plan_ref,'result':inputs[arm+'_result']}
+        parents[arm]=science_result
+    for pop in ('fit','score'):
+        inputs['old_'+pop+'_diagnostic']=write(evidence/(pop+'_diagnostic.json'),
+            {'input_array_headers':{'prediction':headers(),'targets':headers(True)}})
+    operator_path=evidence/'gx1_m5_matched_saved_qa_20261206_002.py'
+    operator_path.write_text('# immutable synthetic operator\n')
+    operator={'path':str(operator_path),'sha256':hashlib.sha256(operator_path.read_bytes()).hexdigest()}
+    limits=dict.fromkeys(('NN_forwards','model_constructions','optimizer_constructions','optimizer_updates',
+        'backward_calls','model_fits','normalization_fits','target_statistics_fits','prior_fits','calibration_fits',
+        'HPO_trials','TEST_rows','feature_archive_decodes','PT_decodes'),0)
+    limits.update(NPZ_archive_decodes=6,NPZ_arrays_decoded=26,NPZ_file_SHA_checks=12)
+    plan={'schema_version':'gx1_m5_matched_saved_qa_v1_plan','name':name,'stage':stage,
+        'output_root':str(root),'max_invocations':1,'training_authorized':False,'TEST_authorized':False,
+        'execution_authorized_by_plan_alone':False,'limits':dict(limits),'source_owners':source_owners,
+        'operator':operator,'inputs':inputs,'array_headers':array_headers,
+        'execution':{'class':'audit','existing_guard':'require_capped_cpu_audit_execution','memory':'4G','swap':'512M'}}
+    claim={'operator':operator,'execution':{'class':'audit','execution_mode':'cpu_audit',
+        'memory_max':4*1024**3,'memory_high':4*1024**3,'swap':512*1024**2,'numerical_threads':1}}
+    result={'schema_version':'gx1_m5_matched_saved_qa_v1_result','status':'COMPLETE','counts':dict(limits),
+        'source273_unchanged':True,'operator_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,
+        'no_NN_model_fits_or_selection':True,'old_positive_control_comparisons':16,'payload_denied_attempts':0,
+        'direction_io_firewall':{'denied_attempts':0}}
+    gate={'status':'CLOSED_CONSUMED_COMPLETE','max_invocations':1,'claimed_invocations':1,
+        'completed_invocations':1,'remaining_invocations':0,'execution_authorized':False,
+        'training_authorized':False,'TEST_authorized':False,'relaunch_authorized':False}
+    policy[stage]=gate
+    def publish(extra=None):
+        plan_ref=write(evidence/(name+'_PLAN.json'),plan);claim['plan']=plan_ref
+        claim_ref=write(root/'CLAIM.json',claim);result.update(plan=plan_ref,claim=claim_ref)
+        result_ref=write(root/'RESULT.json',result)
+        terminal={'status':'COMPLETE','exit_code':0,'plan':plan_ref,'claim':claim_ref,'result':result_ref}
+        terminal.update(extra or {});binding=write(root/'TERMINAL.json',terminal)
+        gate.update(plan=plan_ref,claim=claim_ref,result=result_ref,terminal=binding,operator=operator)
+        policy['current_work'].update(latest_terminal=binding,terminal_exit_code=0,source_unchanged_at_terminal=None)
+        path.write_text(json.dumps(policy))
+        return binding,terminal
+    publish()
+    return policy,plan,claim,result,gate,parents,write,publish
+
+
+def test_completed_matched_saved_qa_preserves_terminal_unknown_source_without_payload(fixture,monkeypatch):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy,_,_,_,_,_,_,publish=_completed_matched_saved_qa_fixture(fixture)
+    binding,terminal=publish();before=Path(binding['path']).read_bytes()
+    original=reader._regular_file
+    def metadata_only(path,*,label):
+        assert Path(path).suffix in ('.json','.py')
+        return original(path,label=label)
+    monkeypatch.setattr(reader,'_regular_file',metadata_only)
+    witness=reader.completed_matched_saved_qa_terminal_observation(policy,binding,terminal)
+    assert witness['source_unchanged']is None and witness['test_data_used']is False
+    assert witness['source273_result_witness']['value']is True
+    assert witness['run_authority']is False and witness['original_terminal_unchanged']is True
+    assert 'source_unchanged'not in terminal and 'test_data_used'not in terminal
+    assert Path(binding['path']).read_bytes()==before
+
+
+def test_completed_matched_saved_qa_current_status_routes_after_existing_observers(fixture,monkeypatch):
+    from scripts import collect_gx1_handover_readonly as reader
+    _,_,_,_,_,_,_,publish=_completed_matched_saved_qa_fixture(fixture)
+    binding,terminal=publish()
+    monkeypatch.setattr(reader,'_current_processes',lambda _:[])
+    monkeypatch.setattr(reader,'next_run_readiness',lambda _:{'decision':'BLOCKED','blocked_reasons':['no_admission']})
+    observed=reader.current_status(fixture)
+    assert observed['latest_terminal_receipt']==terminal
+    assert observed['latest_terminal_observation_witness']['source_unchanged']is None
+    assert observed['latest_terminal_observation_witness']['source273_result_witness']['value']is True
+    assert observed['next_run']['decision']=='BLOCKED'
+    earlier={'source_unchanged':None,'test_data_used':False,'run_authority':False}
+    monkeypatch.setattr(reader,'completed_all_tf_replay_observation',lambda *_:earlier)
+    monkeypatch.setattr(reader,'completed_matched_saved_qa_terminal_observation',
+        lambda *_:(_ for _ in ()).throw(AssertionError('later observer must not run')))
+    assert reader.current_status(fixture)['latest_terminal_observation_witness']==earlier
+
+
+@pytest.mark.parametrize('fault',['gate_open','budget_bool','plan_schema','plan_TEST','plan_training',
+    'plan_counts','result_counts','TEST_count','NN_count','PT_count','features_count','fit_count','update_count',
+    'controls','source_bookend','operator_bookend','policy_bookend','input_bookend','payload_denied','firewall_denied',
+    'terminal_TEST','result_TEST','claim_plan','claim_operator','cap','source273','payload_ref','array_headers',
+    'parent_TEST','parent_ref','gate_ref','result_sha','operator_sha'])
+def test_completed_matched_saved_qa_rejects_forged_or_open_witnesses(fixture,fault):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy,plan,claim,result,gate,parents,write,publish=_completed_matched_saved_qa_fixture(fixture)
+    if fault=='gate_open':gate['execution_authorized']=True
+    elif fault=='budget_bool':gate['remaining_invocations']=False
+    elif fault=='plan_schema':plan['schema_version']='other'
+    elif fault=='plan_TEST':plan['TEST_authorized']=True
+    elif fault=='plan_training':plan['training_authorized']=True
+    elif fault=='plan_counts':plan['limits']['NPZ_arrays_decoded']=25
+    elif fault=='result_counts':result['counts']['NPZ_file_SHA_checks']=11
+    elif fault in ('TEST_count','NN_count','PT_count','features_count','fit_count','update_count'):
+        key={'TEST_count':'TEST_rows','NN_count':'NN_forwards','PT_count':'PT_decodes',
+             'features_count':'feature_archive_decodes','fit_count':'model_fits','update_count':'optimizer_updates'}[fault]
+        result['counts'][key]=1
+    elif fault=='controls':result['old_positive_control_comparisons']=15
+    elif fault.endswith('_bookend'):
+        result[{'source_bookend':'source273_unchanged','operator_bookend':'operator_unchanged',
+                'policy_bookend':'policy_unchanged','input_bookend':'all_input_bookends'}[fault]]=False
+    elif fault=='payload_denied':result['payload_denied_attempts']=1
+    elif fault=='firewall_denied':result['direction_io_firewall']['denied_attempts']=1
+    elif fault=='result_TEST':result['test_data_used']=True
+    elif fault=='cap':claim['execution']['memory_max']=8*1024**3
+    elif fault=='source273':plan['source_owners']={}
+    elif fault=='payload_ref':plan['inputs']['new_fit_prediction']={'path':'/outside/FEATURE_INPUTS.npz','sha256':'a'*64}
+    elif fault=='array_headers':plan['array_headers']['new_fit_prediction']={}
+    elif fault=='parent_TEST':
+        parents['new']['TEST_accessed']=True
+        changed=write(Path(plan['inputs']['new_result']['path']),parents['new'])
+        plan['inputs']['new_result']=changed;policy['m5_low_adverse_sci_20261206_001']['result']=changed
+    elif fault=='parent_ref':plan['inputs']['new_result']=dict(plan['inputs']['new_result'],sha256='0'*64)
+    binding,terminal=publish({'test_data_used':True}if fault=='terminal_TEST'else None)
+    if fault=='claim_plan':
+        claim['plan']={'path':'/outside/PLAN.json','sha256':'a'*64}
+        terminal['claim']=write(Path(terminal['claim']['path']),claim)
+    elif fault=='claim_operator':
+        claim['operator']={'path':'/outside/operator.py','sha256':'a'*64}
+        terminal['claim']=write(Path(terminal['claim']['path']),claim)
+    elif fault=='gate_ref':gate['terminal']=dict(binding,sha256='0'*64)
+    elif fault=='result_sha':Path(terminal['result']['path']).write_text('{}')
+    elif fault=='operator_sha':Path(plan['operator']['path']).write_text('# changed')
+    with pytest.raises(ValueError):
+        reader.completed_matched_saved_qa_terminal_observation(policy,binding,terminal)
+
+
+@pytest.mark.parametrize('name',['M5_MATCHED_SAVED_QA_20261206_001','M5_MATCHED_SAVED_QA_20261206_003',
+                               'M5_MATCHED_SAVED_QA_20261207_002'])
+def test_completed_matched_saved_qa_unsupported_names_have_no_observation(fixture,name):
+    from scripts import collect_gx1_handover_readonly as reader
+    policy,_,_,_,_,_,_,publish=_completed_matched_saved_qa_fixture(fixture)
+    binding,terminal=publish();binding=dict(binding,path=str(Path(binding['path']).parent.parent/name/'TERMINAL.json'))
+    assert reader.completed_matched_saved_qa_terminal_observation(policy,binding,terminal)is None
