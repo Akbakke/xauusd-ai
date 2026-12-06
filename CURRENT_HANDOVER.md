@@ -5,22 +5,58 @@
 Brukeren06.12 har bestilt at root overtar og arbeider målrettet med hvorfor
 alle genuine indikatorer og fem tidsrammer ennå ikke gir stabile, nyttige
 prognoser om markedssvingninger. Målet forblir aktivt; kontakt eller teknisk
-PASS avslutter det ikke. Eksisterende kilde/inputs/masker og resultatene fra
-den fullførte JSON-diagnosen nedenfor gjenbrukes.
+PASS avslutter det ikke. Eksisterende inputs/masker og den fullførte
+JSON-diagnosen nedenfor gjenbrukes.
 
-Aktiv scope er `current_work.direction_low_adverse_work.next_M5_gradient_diagnosis`,
-status `M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION`. En ny avgrenset
-FINAL/TRAIN96-audit kvalifiseres: én eval-forward, seks autograd.grad,
-null optimizer/oppdateringer og individuelle feltpartials pluss de88 rutene.
-SCOPE/DESIGN20261206_001 er immutable og bundet i policy. Ingen plan er innrømmet
-og ingen payload/modelljobb er startet av forberedelsen. Alle seks globale
-treningsporter er false. Gammel2023-terminal er fortsatt siste ekte terminal.
+Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_ADAMW_GEOMETRY_DESIGN_NEXT`.
+Fullført scope: `current_work.direction_low_adverse_work.next_M5_gradient_diagnosis`.
+Faktisk FINAL/TRAIN96-audit er COMPLETE/exit0,52,5747s: én eval-forward,
+seks autograd.grad, null optimizer/oppdateringer/backward/fits/SCORE/TEST.
+Porten er lukket1/1/0; ingen aktiv eller forberedt plan. Alle seks globale
+treningsporter er false. Siste ekte terminal er denne gradientauditen.
+Modell/ONLINE/input/mål/tap og de259 gamle ikke-launcherkildene er uendret;
+fem eksakte additive capped-bindinger pluss åtte nye audit-/testeiere er bundet.
+
+Hele FIT70579 og de eksakte96-raders issue/source-hashene ble kvalifisert
+før modellbygging.3NPZ/47felt+FINAL ble autentisert,16binære inputåpninger,
+én model-only restore, full10/RNG/modes/input/source/policy-bokender bevart,
+null IO/firewallavslag. SOURCE på separat Mac har339 SHA/readback-verifiserte
+medlemmer og F_FULLFSYNC. FINAL har87 uavhengig SHA-/medlemsreadback-
+verifiserte medlemmer på separat Mac. Begge kvitteringer er bundet i policy.
+
+Samlet kontroll: [docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json](docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json).
+Alle seks tapsgradienter når88 familie-/TF-ruter og557 parametertensorer.
+Ingen frakoblede genuine kontinuerlige felt ble målt på dette panelet;82nuller
+er75 bevisst dedupliserte kontekstaliaser og7 nominelle kategori-inputs.
+Dette beviser kontakt, ikke brukbar informasjon eller indikatornytte.
+
+NedreMAE/retningskontrast har negativt parameterdot i30/35 backbonegrupper
+(samlet backbonecos−0,1470083), mens samlet tapsgradient mot kontrast fortsatt
+er positiv (backbonecos+0,2247876). Rånormen for nedreMAE er5,53ganger
+kontrastnormen;99,46% av samlet gradientkvadrat ligger i readout. Normer er
+parameteriseringsavhengige og beviser ikke AdamW-oppdateringer eller en rotårsak.
+Alle outputadjoints er eksakte analytiskeF32casts. Målt parameterklosurrelativL2
+er omtrent1,08e−7; ingen kvalifisert fullnativeVJP-feilgrense er konstruert.
+Egen konsistenskontroll39063 sammenligninger ga0avvik; dette er JSON-kontroll,
+ikke nye testcases eller rågradientreplay.
+
+Neste scope er kun kildedesign: `next_M5_optimizer_direction_diagnosis`, foreslått
+ny002. Lagrede momenter og felles totalbasert clipping/skalering må undersøkes
+før rågradientmotvirkning kan tilskrives faktisk læringsretning. Ingen002plan,
+admisjon eller utførelse finnes ennå.001 er forbrukt og skal aldri relanseres.
+
+GPU-topp48/50°C,168,03W,9370MiB; CPU40°C/50,18W, hostminne minst54,22GB og
+commitheadroom48,56GB. Fersk200W-startkontroll bestod. Første metadata-preflight
+stoppet på uendret2s-telemetri før CLAIM; samme signerte probe og ny preflight
+bestod uten reset/timeout-/vaktendring. En for snever metadata-pakkesti ble rettet
+i privat kopiverktøy før arkiv/NN; originale feil og scopekopier er bevart.
 
 Designpresisering før payload: en sumfeilgrense for returnerte gradienter
-dekker ikke seks separate F32-backwards. Ekte taps-/adjointalgebra kvalifiseres;
+dekker ikke seks separate F32-backwards. Ekte taps-/adjointalgebra er kvalifisert;
 fullnative gradientklosur rapporteres som målt residual uten gjettet PASS.
 Kategorier, masker, konstanter og aliaser skilles fra kontinuerlige felt;
 null lokalderivert er ikke et bevis for en ubrukelig indikator.
+Underliggende læringsårsak, prediktiv TF-nytte og edge krever tolkning og egne bevis.
 
 ## Gjeldende status og arbeidssted
 
@@ -39,7 +75,7 @@ INGEN NY TRENING. TEST er forseglet; ingen broker/live/paper/ordre/spending/prom
 
 Frossen M5-evaluering av hele2023 er COMPLETE/exit0, men vitenskapelig NOT_QUALIFIED.
 Statuseier: current_work.direction_low_adverse_work.next_M5_frozen_2023_evaluation.
-Begge nye jobber er forbrukt/lukkede1/1/0; ingen aktiv/prepared plan. Alle seks globale
+De to2023-jobbene er forbrukt/lukkede1/1/0; ingen aktiv/prepared plan. Alle seks globale
 treningsporter false. Alle tidligere engangsplaner forblir lukket. Edge-målet er IKKE
 oppnådd. Ingen automatisk ny fit, flere epoker, readout-/terskelvalg eller adopsjon.
 
@@ -106,12 +142,13 @@ Originalkandidaten forblir avvist; ingen handelsøkonomi, selektivitet eller edg
 
 ## Fullført diagnose etter 2023-evalueringen
 
-Gjeldende aktive status er
+Denne tidligere fasen ble avsluttet med status
 `COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED`.
-Overordnet policy/status/nestehandling og siste ekte terminal er samordnet.
+Den er erstattet av aktiv årsaksdiagnose øverst; originalbevisene er bevart.
 Leseren fulgte policy korrekt; ingen endring i leser, modell eller treningskode.
 Historiske noder/current_generation-bindinger og alle33 private planer er bevart.
-Siste ekte terminal er M5_FROZEN_2023_INFERENCE, ikke den eldre H4-jobben.
+Fasens ekte terminal var M5_FROZEN_2023_INFERENCE; siste ekte terminal er nå
+FINAL/TRAIN96-gradientauditen ovenfor.
 TERMINAL mangler source_unchanged og policy beholder null. RESULT har separat
 autentisert source_unchanged/policy_unchanged/all_input_bookends=true; originalene
 er urørt.
@@ -174,18 +211,17 @@ EksakteSHA og anker: node.final_review; node.scope_authorization/design/source_q
 - M5_FROZEN_2023_INFERENCE_20261206_001/RESULT.json
 - M5_FROZEN_2023_INTEGRATED_FINAL_REVIEW_20261206_001.json
 
-Neste eneste begrunnede mekanikkdesign er `FINAL_TRAIN96_ZERO_UPDATE_COMPONENT_GRADIENT_DIAGNOSIS`:
-samme FINAL, samme første96 genuine2021FIT-rader, eval-mode, én forward og seks
-autograd-kall, null optimizer/fit/update/checkpointskriving. Terminal, lower,
-common, contrast og signert cross skal summere til opprinnelig tap og faktiske
-parametergradienter innen kvalifisert numerisk grense. Alle masker, ukjente
-utfall, RNG/modes/buffere/full10 og faktiske vakter bevares. Dette er et bundet
-design, ikke implementert eller innrømmet utførelse. Eksakt ny kilde-/ressurs-/
-IO-kvalifisering og SOURCE/FINAL må bestå før automatisk engangsadmisjon innen
-stående autoritet; nytt bekreftelsesspørsmål kreves ikke rutinemessig.
-Panelet kan måle mekanisk kontakt/kansellering, aldri alene prediktiv TF-nytte,
-generalisering eller økonomi. Ingen ny trening,2023-fit, terskel-/readoutvalg,
-gammel plan eller TEST åpnes.
+Neste begrunnede mekanikkdesign er `FROZEN_FINAL_TRAIN96_ADAMW_PROPOSAL_GEOMETRY`:
+samme FINAL og faste96rader, én eval-forward/seksVJPs, originale optimizer-
+momenter lest kun etter full10autentisering; ingen optimizerconstruct/restore/step.
+Alle komponenter må bruke samme canonical clipping og totalbaserte andre-moment-
+nevner. Innkommende momentum, komponentbidrag og målt VJP-residual skilles.
+F64-formelen og ideell decay er ingen bitlik F32CUDA-oppdatering. Fortegnet mot
+kontrast er kun lokal infinitesimal retning på frossent eval-panel, ikke historisk
+trening, endelig oppdatering eller generalisering. Kodeforberedelse er autorisert;
+ny eksakt kilde-/ressurs-/IO-kvalifisering, plan og SOURCE/FINAL må bestå før en
+separat automatisk engangsadmisjon. Gammel001plan åpnes aldri igjen. Ingen ny
+trening,2023-fit, terskel-/readoutvalg, SCORE eller TEST åpnes.
 DATA/RUNS ryddes baremed retention-eier. Periodisk omstart07/19Europe/Oslo består,
 skipvedaktivitet/ukjent. Siste07-kontrollutsattførdispatch: gammelvedlikeholds-kildebinding
 trenger kvalifisering motnykilde. Ingennyomstart i dennestudien; sisteverifiserteWindowsboot8.

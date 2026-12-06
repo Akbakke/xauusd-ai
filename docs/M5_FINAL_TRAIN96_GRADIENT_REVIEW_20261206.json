@@ -1,0 +1,492 @@
+{
+  "schema_version": "gx1_M5_FINAL_TRAIN96_gradient_integrated_review_v1",
+  "status": "COMPLETE_REVIEWED_CONTACT_AND_INTERFERENCE_CAUSAL_TRAINING_EXPLANATION_OPEN",
+  "observed_utc": "2026-12-06T13:48:05.957535+00:00",
+  "objective": "Advance the standing cause diagnosis from all genuine indicators/timeframes through learned representation, loss/optimization and later swing forecasts. This measured milestone does not complete the goal.",
+  "evidence": {
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_PLAN.json",
+      "sha256": "abcc6013ad955e2048872c361ea84ba78880958b4c2f119291dfe311ecde9c96"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION_20261206_001.json",
+      "sha256": "733cd8f75922575cd449a5841edb6ed1c5f97537a37ebc483860cfff8d71cdd3"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/CLAIM.json",
+      "sha256": "781f80e62797959e6f6d574ad564111beb803ffd96c4013d513bca6d3b88a226"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/RESULT.json",
+      "sha256": "4303189b06d985ec70dd6e617f027794449918fce1f5b16b18588b22298393d8"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/TERMINAL.json",
+      "sha256": "a837a2accca5c43d2992724402ef9e28644c5d09fe7d2131066c82aa878393ca"
+    },
+    "input_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/INPUT_QUALIFICATION.json",
+      "sha256": "0a6e2a922110c44da2d8031d86f001923c84feec819487d324d2b0215e1c3c56"
+    },
+    "checkpoint_authentication": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/CHECKPOINT_AUTHENTICATION.json",
+      "sha256": "ffba513557eb4d8e6037bdd52cde2129a01fe6008e0e8374e8bbb3afcc1c642a"
+    },
+    "gradient_diagnosis": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001/GRADIENT_DIAGNOSIS.json",
+      "sha256": "33ef54e587aa1ac91ab74b76072daffb6499cf0b4c99721532c9dcc9208e919b"
+    },
+    "actual_acceptance": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_ACTUAL_ACCEPTANCE.json",
+      "sha256": "82d3ce2b3e7d19b4af1090a7c5952acb4928efce1160f3191419e37962229560"
+    },
+    "SOURCE": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_SOURCE_RECEIPT.json",
+        "sha256": "68822452fbf522d6a1b55e31cc15d0f243b7dd133733fe7515b8434932473058"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_SOURCE_MANIFEST.json",
+        "sha256": "5ddfbc6e2325a6d837e59e8110dc2915c51abb52aab877b76ce01ab0d831655a"
+      }
+    },
+    "FINAL": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_FINAL_RECEIPT.json",
+        "sha256": "07ef9031fae4cf42e4c1b545c84c14cc7e0621b6d60be2d2d16985b1494e19af"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_001_FINAL_MANIFEST.json",
+        "sha256": "4cd77ff0745e252569808cd2f13ebacd263078b80b4296f257fdaec182559c48"
+      }
+    }
+  },
+  "scope": {
+    "FIT_rows_authenticated": 70579,
+    "fixed_panel_rows": 96,
+    "panel_issue_ns_sha256": "8680d9bf04d705a5a83c5eb4d0ee9e75be0919aadd0f4389311e7e8463606299",
+    "panel_source_rows_sha256": "57b8afa403780c67f135f2f8e39e3066331a0ffaee34e7ad1fed5c921f2647fd",
+    "known_counts": [
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96
+    ],
+    "mode": "eval",
+    "native_forward_count": 1,
+    "autograd_calls": 6,
+    "optimizer_constructions": 0,
+    "optimizer_updates": 0,
+    "model_fits": 0,
+    "SCORE_rows": 0,
+    "TEST_rows": 0,
+    "elapsed_seconds": 52.57469130399113,
+    "source_owners_reverified": 268
+  },
+  "component_measurements": {
+    "canonical": {
+      "scalar": 0.4319689493110213,
+      "parameter_L2": 1.8512948898768977,
+      "backbone_without_readout_L2": 0.1357976908057765,
+      "readout_L2": 1.8463076007144998,
+      "connected_parameter_tensors": 557,
+      "connected_observed_roots": 36
+    },
+    "terminal": {
+      "scalar": 0.1415486486273433,
+      "parameter_L2": 0.3115671496673305,
+      "backbone_without_readout_L2": 0.024496200036058326,
+      "readout_L2": 0.31060268018099607,
+      "connected_parameter_tensors": 557,
+      "connected_observed_roots": 36
+    },
+    "lower": {
+      "scalar": 0.05604505662896784,
+      "parameter_L2": 1.778457932375531,
+      "backbone_without_readout_L2": 0.11274719738503282,
+      "readout_L2": 1.7748804711053836,
+      "connected_parameter_tensors": 557,
+      "connected_observed_roots": 36
+    },
+    "common": {
+      "scalar": 0.07246118516538465,
+      "parameter_L2": 0.3406644940835441,
+      "backbone_without_readout_L2": 0.0777007792183534,
+      "readout_L2": 0.3316849204260841,
+      "connected_parameter_tensors": 557,
+      "connected_observed_roots": 36
+    },
+    "contrast": {
+      "scalar": 0.1624977933343772,
+      "parameter_L2": 0.32175000359539696,
+      "backbone_without_readout_L2": 0.028214757235339154,
+      "readout_L2": 0.320510518217092,
+      "connected_parameter_tensors": 557,
+      "connected_observed_roots": 36
+    },
+    "signed_cross": {
+      "scalar": -0.0005837344450516946,
+      "parameter_L2": 0.020441722789637965,
+      "backbone_without_readout_L2": 0.004145336753980199,
+      "readout_L2": 0.020016998121709085,
+      "connected_parameter_tensors": 557,
+      "connected_observed_roots": 36
+    }
+  },
+  "parameter_alignment": {
+    "canonical__contrast": {
+      "all_parameter_dot": 0.14782911521320566,
+      "all_parameter_cosine": 0.24817944829544716,
+      "backbone_dot": 0.0008612734609163656,
+      "backbone_cosine": 0.2247876061222167,
+      "backbone_negative_roots": 6,
+      "backbone_positive_roots": 29,
+      "backbone_zero_roots": 0,
+      "backbone_roots": 35
+    },
+    "lower__contrast": {
+      "all_parameter_dot": 0.04371692271726492,
+      "all_parameter_cosine": 0.07639895647000036,
+      "backbone_dot": -0.0004676532818469086,
+      "backbone_cosine": -0.1470083196030856,
+      "backbone_negative_roots": 30,
+      "backbone_positive_roots": 5,
+      "backbone_zero_roots": 0,
+      "backbone_roots": 35
+    },
+    "common__contrast": {
+      "all_parameter_dot": -0.0025300235854926493,
+      "all_parameter_cosine": -0.023082303015808894,
+      "backbone_dot": 1.2937018396730716e-05,
+      "backbone_cosine": 0.005901093606582141,
+      "backbone_negative_roots": 15,
+      "backbone_positive_roots": 20,
+      "backbone_zero_roots": 0,
+      "backbone_roots": 35
+    },
+    "terminal__contrast": {
+      "all_parameter_dot": 0.0005118188742428144,
+      "all_parameter_cosine": 0.005105591638284464,
+      "backbone_dot": 0.0005118188742428142,
+      "backbone_cosine": 0.7405276169025815,
+      "backbone_negative_roots": 0,
+      "backbone_positive_roots": 35,
+      "backbone_zero_roots": 0,
+      "backbone_roots": 35
+    },
+    "canonical__lower": {
+      "all_parameter_dot": 3.1331113527701193,
+      "all_parameter_cosine": 0.9516048154638505,
+      "backbone_dot": 0.011114230444137735,
+      "backbone_cosine": 0.7259074558406733,
+      "backbone_negative_roots": 4,
+      "backbone_positive_roots": 31,
+      "backbone_zero_roots": 0,
+      "backbone_roots": 35
+    }
+  },
+  "activation_route_alignment_signs": {
+    "canonical__contrast": {
+      "family_tf": {
+        "positive": 40,
+        "negative": 0,
+        "zero": 0,
+        "unknown": 0
+      },
+      "gate": {
+        "positive": 40,
+        "negative": 0,
+        "zero": 0,
+        "unknown": 0
+      },
+      "local": {
+        "positive": 0,
+        "negative": 8,
+        "zero": 0,
+        "unknown": 0
+      }
+    },
+    "lower__contrast": {
+      "family_tf": {
+        "positive": 25,
+        "negative": 15,
+        "zero": 0,
+        "unknown": 0
+      },
+      "gate": {
+        "positive": 15,
+        "negative": 25,
+        "zero": 0,
+        "unknown": 0
+      },
+      "local": {
+        "positive": 1,
+        "negative": 7,
+        "zero": 0,
+        "unknown": 0
+      }
+    },
+    "common__contrast": {
+      "family_tf": {
+        "positive": 18,
+        "negative": 22,
+        "zero": 0,
+        "unknown": 0
+      },
+      "gate": {
+        "positive": 16,
+        "negative": 24,
+        "zero": 0,
+        "unknown": 0
+      },
+      "local": {
+        "positive": 0,
+        "negative": 8,
+        "zero": 0,
+        "unknown": 0
+      }
+    },
+    "terminal__contrast": {
+      "family_tf": {
+        "positive": 40,
+        "negative": 0,
+        "zero": 0,
+        "unknown": 0
+      },
+      "gate": {
+        "positive": 40,
+        "negative": 0,
+        "zero": 0,
+        "unknown": 0
+      },
+      "local": {
+        "positive": 8,
+        "negative": 0,
+        "zero": 0,
+        "unknown": 0
+      }
+    }
+  },
+  "field_contact": {
+    "canonical": {
+      "reported_float_field_positions": 1877,
+      "nonzero_partial_columns": 1795,
+      "zero_partial_columns": 82,
+      "expected_snapshot_alias_zero_columns": 75,
+      "expected_nominal_raw_derivative_zero_columns": 7,
+      "additional_zero_columns": 0,
+      "roles": {
+        "continuous_value": 1492,
+        "observation_mask": 8,
+        "binary_market_event": 349,
+        "signed_ternary_market_state": 20,
+        "nominal_category": 7,
+        "source_constant": 1
+      },
+      "all_reported_observation_support_true_on_panel": true
+    },
+    "terminal": {
+      "reported_float_field_positions": 1877,
+      "nonzero_partial_columns": 1795,
+      "zero_partial_columns": 82,
+      "expected_snapshot_alias_zero_columns": 75,
+      "expected_nominal_raw_derivative_zero_columns": 7,
+      "additional_zero_columns": 0,
+      "roles": {
+        "continuous_value": 1492,
+        "observation_mask": 8,
+        "binary_market_event": 349,
+        "signed_ternary_market_state": 20,
+        "nominal_category": 7,
+        "source_constant": 1
+      },
+      "all_reported_observation_support_true_on_panel": true
+    },
+    "lower": {
+      "reported_float_field_positions": 1877,
+      "nonzero_partial_columns": 1795,
+      "zero_partial_columns": 82,
+      "expected_snapshot_alias_zero_columns": 75,
+      "expected_nominal_raw_derivative_zero_columns": 7,
+      "additional_zero_columns": 0,
+      "roles": {
+        "continuous_value": 1492,
+        "observation_mask": 8,
+        "binary_market_event": 349,
+        "signed_ternary_market_state": 20,
+        "nominal_category": 7,
+        "source_constant": 1
+      },
+      "all_reported_observation_support_true_on_panel": true
+    },
+    "common": {
+      "reported_float_field_positions": 1877,
+      "nonzero_partial_columns": 1795,
+      "zero_partial_columns": 82,
+      "expected_snapshot_alias_zero_columns": 75,
+      "expected_nominal_raw_derivative_zero_columns": 7,
+      "additional_zero_columns": 0,
+      "roles": {
+        "continuous_value": 1492,
+        "observation_mask": 8,
+        "binary_market_event": 349,
+        "signed_ternary_market_state": 20,
+        "nominal_category": 7,
+        "source_constant": 1
+      },
+      "all_reported_observation_support_true_on_panel": true
+    },
+    "contrast": {
+      "reported_float_field_positions": 1877,
+      "nonzero_partial_columns": 1795,
+      "zero_partial_columns": 82,
+      "expected_snapshot_alias_zero_columns": 75,
+      "expected_nominal_raw_derivative_zero_columns": 7,
+      "additional_zero_columns": 0,
+      "roles": {
+        "continuous_value": 1492,
+        "observation_mask": 8,
+        "binary_market_event": 349,
+        "signed_ternary_market_state": 20,
+        "nominal_category": 7,
+        "source_constant": 1
+      },
+      "all_reported_observation_support_true_on_panel": true
+    },
+    "signed_cross": {
+      "reported_float_field_positions": 1877,
+      "nonzero_partial_columns": 1795,
+      "zero_partial_columns": 82,
+      "expected_snapshot_alias_zero_columns": 75,
+      "expected_nominal_raw_derivative_zero_columns": 7,
+      "additional_zero_columns": 0,
+      "roles": {
+        "continuous_value": 1492,
+        "observation_mask": 8,
+        "binary_market_event": 349,
+        "signed_ternary_market_state": 20,
+        "nominal_category": 7,
+        "source_constant": 1
+      },
+      "all_reported_observation_support_true_on_panel": true
+    }
+  },
+  "actual_readout_fraction_of_canonical_squared_parameter_gradient_norm": 0.9946193645919452,
+  "norm_interpretation": "Raw Euclidean norms depend on parameterization and units. They are not task weights, indicator importance, effective AdamW updates or generalization evidence.",
+  "numerical_measurements": {
+    "scalar_closure": {
+      "absolute_residual": 5.551115123125783e-17,
+      "canonical_loss": 0.4319689493110213,
+      "component_absolute_operand_sum": 0.4331364182011247,
+      "component_sum": 0.43196894931102126,
+      "exact_real_algebra": "a*eU^2+b*eD^2=(a+b)*m^2+(a+b)*c^2+2*(a-b)*m*c",
+      "floating_point_residual_is_measured_not_a_native_VJP_bound": true,
+      "relative_to_operand_sum": 1.2816089550216835e-16,
+      "signed_residual": -5.551115123125783e-17
+    },
+    "all_six_actual_output_adjoints_equal_analytic_F32_cast": true,
+    "parameter_gradient_closure": {
+      "None_is_zero_only_for_vector_accounting": true,
+      "absolute_max_residual": 1.1204974725842476e-07,
+      "actual_L2": 1.8512948898768977,
+      "component_absolute_operand_L1_sum": 148.41937961848163,
+      "different_disconnected_support_tensors": 0,
+      "interpretation": "measured_separate_VJP_roundoff_and_component_residual_no_PASS_or_tolerance",
+      "native_VJP_error_bound_qualified": false,
+      "relative_L2_to_actual": 1.0793714107587272e-07,
+      "residual_L2": 1.9982347770168494e-07,
+      "summed_component_L2": 1.8512948947136996
+    },
+    "input_gradient_closure": {
+      "None_is_zero_only_for_vector_accounting": true,
+      "absolute_max_residual": 7.811468094587326e-08,
+      "actual_L2": 0.8069604622285774,
+      "component_absolute_operand_L1_sum": 38.42755509110914,
+      "different_disconnected_support_tensors": 0,
+      "interpretation": "measured_separate_VJP_roundoff_and_component_residual_no_PASS_or_tolerance",
+      "native_VJP_error_bound_qualified": false,
+      "relative_L2_to_actual": 2.610718684194677e-07,
+      "residual_L2": 2.10674675614652e-07,
+      "summed_component_L2": 0.8069604481974638
+    },
+    "route_max_absolute_residual": 4.04156708100345e-11,
+    "route_max_relative_L2_residual": 9.178806304096677e-07,
+    "native_VJP_error_bound_qualified": false
+  },
+  "independent_review": {
+    "execution_receipts_hash_counts_and_guards_review": "PASS_EXACT_EXECUTION_SCOPE_NOT_EDGE_OR_NATIVE_VJP_BOUND",
+    "independent_existing_JSON_consistency_assertions": 39063,
+    "consistency_assertion_failures": 0,
+    "assertions_are_not_new_pytest_cases_or_raw_gradient_replay": true,
+    "two_independent_interpretations_agree_on_contact_body_opposition_and_positive_total_body_contrast_alignment": true
+  },
+  "preservation": {
+    "checkpoint_full10": true,
+    "model_RNG_modes": true,
+    "packet_bytes": true,
+    "grad_fields_none": true,
+    "source": true,
+    "policy_during_job": true,
+    "all_inputs": true,
+    "physical_SOURCE_members": 339,
+    "physical_FINAL_members": 87,
+    "separate_Mac_disk_F_FULLFSYNC_and_member_readback": true
+  },
+  "findings": [
+    {
+      "class": "measured_genuine_fixed_TRAIN_panel",
+      "finding": "Canonical and contrast gradients reach all88 observed routes and557 actual parameter tensors. All genuine continuous field exposures outside75 deliberately deduplicated snapshot aliases have nonzero local loss partials. A complete missing-wiring explanation is not supported on this panel."
+    },
+    {
+      "class": "source_and_measured_field_roles",
+      "finding": "The82 zero columns are exactly75 snapshot-context aliases and7 raw nominal casts/embeddings. The1795 nonzero columns also include masks and a source constant;1877 is a count of packet field positions, not distinct indicator formulas or proven useful indicators."
+    },
+    {
+      "class": "measured_raw_gradient_geometry",
+      "finding": "LowerMAE opposes contrast in30/35 backbone roots; combined backbone dot is negative. The total canonical backbone dot with contrast remains positive. This is specific component interference, not global elimination of contrast learning."
+    },
+    {
+      "class": "measured_raw_gradient_geometry",
+      "finding": "Canonical versus contrast activation cotangents oppose in8/8 local projections, but align positively in40TF-family and40gate routes. Activation-space dot products are not parameter updates."
+    },
+    {
+      "class": "source_proven_scope_gap",
+      "finding": "This candidate supervises seven five-minute M5 means. All five TF are causal inputs; own higher-TF swing/state predictions and hours-to-days movement capture are not directly qualified by this pilot."
+    },
+    {
+      "class": "unproven_causal_training_explanation",
+      "finding": "Actual AdamW momentum, adaptive preconditioning, clipping and finite arithmetic were not evaluated. Raw-gradient opposition on one eval panel does not reconstruct historical training or explain later generalization."
+    }
+  ],
+  "limits": [
+    "One fixed earlier TRAIN96 panel, not a population estimate or independent events.",
+    "All7targets known on96/96 and all reported observation support true: native UNKNOWN and missing-input gradient flags are vacuous here; synthetic mask qualification is separate.",
+    "Local loss partials do not prove useful predictive information, causal importance, appropriate horizon or profitable trades.",
+    "Alias cotangents across duplicated packet/history exposures are not summed into independent market variables.",
+    "Native closure residuals are measured without a qualified whole-VJP floating-point bound.",
+    "No stable selective swing edge, untouched confirmation or economic profit is proved."
+  ],
+  "next_single_question": {
+    "name": "FROZEN_FINAL_TRAIN96_ADAMW_PROPOSAL_GEOMETRY",
+    "status": "SOURCE_DESIGN_ONLY_NOT_IMPLEMENTED_OR_ADMITTED",
+    "question": "At the same fixed frozen diagnostic point, how do incoming optimizer momentum, shared clipping and total-gradient second-moment scaling transform the observed component opposition?",
+    "proposed_new_run_id": "M5_FINAL_TRAIN96_GRADIENT_20261206_002",
+    "reuse": "Same original FINAL/F1 statistics/input axis/fixed96 panel, one new forward and six VJPs only after its own source qualification and exact admission. Never replay001.",
+    "allowed_checkpoint_read": "After full10authentication, inspect exact named optimizer moments and actual per-parameter steps read-only; no optimizerconstruct/restore or parameter update.",
+    "formula_requirements": [
+      "One actual canonical CUDA totalnorm/clipfactor from the installed clipping owner. Source epsilon1e-6 differs from Adam epsilon1e-8.",
+      "Shared total-gradient denominator and bias corrections for all five components; include incoming momentum, decay and separately transformed measured VJP-closure residual.",
+      "Use actual state parameter-ID/name mapping, finite moments/shapes/dtypes and each actual step; no guessed global step.",
+      "F64 source-defined proposal geometry is not F32 CUDA-step bit parity. Separate ideal decay from F32 scalar-factor rounding; no finite-step or generalization claim."
+    ],
+    "training_authorized": false,
+    "execution_admitted": false,
+    "repeat_operator_confirmation_required_for_already_authorized_qualified_local_work": false
+  },
+  "economic_edge_qualified": false,
+  "root_cause_fully_isolated": false,
+  "run_authority": false
+}
