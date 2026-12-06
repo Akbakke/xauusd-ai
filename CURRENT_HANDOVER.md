@@ -2,17 +2,16 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARED`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_M5_TARGET_GEOMETRY_SOURCE_REVIEW`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
 NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal: `M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001`,
-COMPLETE/exit0, forbrukt 1/1/0. Den har eksplisitt source_unchanged=true og
-TEST=false. Ingen aktiv jobb; én ny separat klokkeplan er forberedt, ikke admitted. Alle seks globale treningsporter false.
-Alle tidligere fit-/inference-/auditplaner er fortsatt lukket og forbrukt.
-Klokkekilden er kvalifisert. Én fersk clockplan er forberedt; metadata-only exit0/0binary og SOURCE304 er fysisk verifisert; admission gjenstår.
+Siste ekte terminal: `M5_F1_TEMPORAL_GAP_CLOCK_20261206_001`, COMPLETE/exit0,
+4,594095s, forbrukt1/1/0. Eksplisitt source_unchanged=true og TEST=false.
+Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
+Alle tidligere planer er lukket og forbrukt. SOURCE304/FINAL26 er fysisk Mac-verifisert; uavhengig JSON-review108/0avvik.
 
 ## Påviste forhold i den aktive modellen
 
@@ -96,46 +95,52 @@ byteuendret. 61metrics-,20metadata-/operator- og37backupguard-cases bestod. Før
 57-feltsforventning ble rettet før plan/payload til certens faktiske56 felt; feillogg
 bevart. Ingen masker, censor, priser, kalender eller modell ble endret i auditen.
 
-## Neste falsifiserbare kontroll: uavhengig tids-/gapklokke
+## Råklokkeaudit er fullført; D1-støtten er forklart
 
-Statuseier: `next_F1_temporal_gap_clock_audit`. Scope og metadataproveniens ligger i
-policy. Kilde og fokuserte vakter er kvalifisert. Ny separat one-use plan er forberedt; ingen payload/admission ennå.
-Plan d801f839… binder 274eiere, 2NPZ/16felt/4SHA/6åpninger/1replay og null NN/fits.
-Metadata-only exit0 uten CLAIM/binary. SOURCE304 er fysisk Mac/F_FULLFSYNC/readback-
-verifisert; inputarkivene er ikke kopiert i den nye jobbens SOURCE/FINAL.
-D1-mønsteret må avklares før et større treningsmål tas i bruk.
+[Samlet bevis](docs/M5_F1_TEMPORAL_GAP_CLOCK_REVIEW_20261206.json).
+Plan d801f839… brukte 2NPZ/16felt/4SHA/6åpninger/1replay og null pris/ATR/features/
+NN/model/fit/SCORE/TEST. Alle70579 issues og UNKNOWN beholdt. Kilde/API/operator/
+policy/inputbokender bestod. Alle12 temporalfelt/3952424celler ble gjenskapt uten
+ett avvik: endpoints, maturity, terminal/pathmasker, censor, expected/observed/
+missing, firstgap/prefix og referenceavailability. Ingen temporal off-by-one eller
+projeksjonsfeil er påvist. 99metrics-/50operator-/48backupguard-cases bestod.
 
-Additiv temporal-only replay i eksisterende metrics-eier er statisk kontrollert mot
-gather_issue_path og project_raw. Gammelt funksjonsprefiks er byteuendret. 99metrics-,
-50operator- og48backupguard-cases bestod under capped4G/512M; 274kildeeiere inkluderer
-ukeklokken eksplisitt. To rapportfeil ble rettet før ekte payload: saved-cohort
-firstgap bruker lagret felt, og observerte ukestengte slots bruker samme gridgrenser.
-Rå TARGETS49be65ca… fra den opprinnelige, lukkede20261119-produsenten er nå separat
-Mac-bevart med fem medlems-hasher/F_FULLFSYNC/uavhengig readback. Dette er bevaring
-av produsentens eget output uten omkjøring; ingen ny klokkeaudit kopierer råinputs.
-F1ae5ba534… er fortsatt dekket av EVENTS_001_FINAL. Faktisk replay er ennå uprøvd.
+F1-klokken:104243 BARSTARTslots =29988ukestengt+74255forventetåpne. 3401forventede
+slots mangler; ingen observerte barstarter er ukestengt. 2496/3401 (73,3902%) er
+mandag–torsdag17:00–17:55 America/New_York,48faser med52forekomster hver.905andre
+mangler er UNKNOWN. Gjentakelse er ikke en autorisert kalenderregel.
 
-Kildekontrakten ekskluderer bare ukestenging [fredag17:00,søndag18:00) America/New_York,
-ikke deklarerte daglige pauser/helligdager. Expected/missing gjelder BARSTART; riktig
-endpoint-slot er endpoint−300s. Full path kan være kjent når endpointet ligger i
-ukestenging, mens eksakt terminal forblir UNKNOWN. Daglige kildehull kombinert med
-ukestengte endpoints er en plausibel forklaring, ikke en bevist feil eller off-by-one.
+D1:56483terminal-only/13002path-only/0begge/1094ingen; alle modne, alle savedscale
+kjente. Alle terminal-only har et hull;54360 (96,2413%) har første hull kl17NY.
+Alle path-only har endepunktets BARSTART i deklarert ukestenging. Dette forklarer
+D1-disjunktheten under dagens ukeklokke, uten pris-/ATR-/kalenderreparasjon.
+M5 har70311/70579kjente (99,6203%);268UNKNOWN =48ukestengte endpoints+220neste-slot-hull.
+Dette forklarer ikke svak M5-FIT-læring.
 
-Neste minimum er temporal-only replay av de eksisterende F1-tids-/censor-/tellefeltene
-mot bare issue_ns fra den autentiserte råtapen. Ingen pris-/ATR-/featuredekoding,
-regenerering, maskereparasjon eller ny læring. Sammenlikn expected/observed/missing,
-firstgap/prefix, eksakt terminal og originale masker/censor. Gjentakende hull er
-ikke automatisk autorisert markedslukking. Klokkeeieren må bindes eksplisitt; den
-ligger utenfor de tidligere273 jobbeierne.
+Kilde er autentisert OANDApractice XAU_USD/M5 MBA, bar_start_utc. Manifestca0012e5…
+og to produsentsnapshots har bare ukestenging [fredag17,søndag18)NY; rå plan/result
+har closure_authority=null. Ingen historisk daglig-/helligdagsregel er bundet.
+Nåværende offentlige OANDA/Canada-tider og API-definisjoner er sett som primær
+kontekst, ikke datert2021-autoritet for denne practice-tapen. Ingen kalenderendring.
 
-F1 i EVENTS_001 er fold-projisert til 2022-01-01, inkludert path_mature og censor,
-ikke urørt RAW_001 med global2026-01-cutoff. Endpoint er uendret. Reproduser samme
-project_raw-semantikk og spør aldri etter F1-observasjoner ved/etter cutoff.
-Rå issue_ns-feltet har 1215513 elementer fra 2009-06-01T00:05Z til
-2026-06-30T23:55Z ifølge autentisert originalprodusent. Siste verdi er strengt før
-forseglingen2026-07-01. Rawcertens2026-01-cutoff avgrenser bare avledet prefix,
-ikke hele råfeltet. Hele klokkeinputen er derfor førseglet kontekst, ikke kun2021;
-alle replay-/histogramspørringer skal begrenses til F1. Ingen SCORE/TEST-utfall leses.
+F1 EVENTS er allerede ownfold-projisert til2022Jan1, ikke urørt RAWglobal2026Jan.
+Alle klokke-/histspørringer var F1-only; fullråissue_ns på1215513strengt førseglede
+verdier ble autentisert separat. Endpointslot er endpoint−300s. D1 betyr1440min.
+F1ae5ba534… er fysisk dekket av EVENTS_001_FINAL. Rå49be65ca… er separat Mac-bevart
+som den opprinnelige20261119-produsentens eget output, femmedlemmer og ingen omkjøring.
+Ny klokkeSOURCE/FINAL kopierer ingen råinputs. Begge fikk F_FULLFSYNC/hash/uavhengig
+medlemsreadback. Ingen checkpoints eller mål ble skrevet.
+
+## Neste falsifiserbare kontroll
+
+`next_M5_single_bar_target_geometry_review`: bare kilde-/metadatareview, ingen ny
+plan eller kjøring. Utled relasjonene mellom M5/300s terminal/MFE/lower/upper og
+Q/A før ny modellendring; gjenbruk allerede målte forhold. Bare en faktisk manglende
+kontroll av lagrede TRAIN-mål/prognoser kan få egen kvalifisert engangsplan. Ingen
+ny fit, kalibrering eller automatisk fjerning av tapsledd er vedtatt. Den matchede
+lower-fjerningen ovenfor er fortsatt fullført og dårligere, ikke en ny kandidat.
+Daterte2021 OANDA-sessionkilder må autentiseres før eventuell kalenderreparasjon;
+de905 øvrige hullene forblir UNKNOWN. Indikatorverdi, M5-læringsårsak og edge er åpne.
 
 ## Arbeidsgrenser
 
