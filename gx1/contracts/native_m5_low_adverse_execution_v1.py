@@ -25,9 +25,9 @@ SHELL_BEFORE_SHA256 = "f1a01a6bd7c43a6576546f381132596b138d6b169f309cc0fd58816f9
 ROLES = ("initial", "warm", "cold", "scientific")
 ABLATION_LOSS_VARIANT = "gx1_native_m5_low_adverse_no_direct_lower_loss_v1"
 ABLATION_NAMES = {role: "M5_LOW_ADVERSE_" + ("SCI" if role == "scientific" else role.upper())
-                  + "_20261206_001" for role in ROLES}
-ABLATION_DESIGN = {"path": str(EVIDENCE / "M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V002.json"),
-                   "sha256": "2fe390a740175954cbb45f30df6aab33e7ddb1593ba4a6a33fd8ae9f0082016b"}
+                  + ("_20261206_002" if role == "initial" else "_20261206_001") for role in ROLES}
+ABLATION_DESIGN = {"path": str(EVIDENCE / "M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V003.json"),
+                   "sha256": "bb319ff1957ab61e399c9e33c0e17c336794ea50cee8095bf921e26bd71238b5"}
 ABLATION_SHELL_SHA256 = "a4e7507671915bee5508e363b97e38df8248a9d7c6492dc53a3071bf23bf0e5b"
 # Immutable metadata-only provenance; include these refs in each fresh SOURCE backup.
 ABLATION_SOURCE_BRIDGE_REFS = {
@@ -173,15 +173,22 @@ def require_execution(plan_path, plan_sha256, role, *, bound_metadata,
     required = required_limits(role)
     _need(type(limits) is dict and all(type(v) is int and v >= 0 for v in limits.values())
           and all(type(limits.get(k)) is int and limits[k] == v for k, v in required.items()), "LIMITS")
-    env = os.environ if environ is None else environ
-    expected = environment_binding(path, plan_sha256, role)
-    _need(all(not k.startswith(PREFIX) or k in expected for k in env), "UNKNOWN_ENV")
-    _need(all(v in ("", "false") for k, v in env.items()
-              if k.startswith("GX1_NATIVE_") and not k.startswith(PREFIX)), "MIXED_ROUTE")
-    _need(all(env.get(k) == v for k, v in expected.items()), "ENV")
     metadata = plan.get("metadata")
     model_contract = metadata.get("model_contract", {}) if type(metadata) is dict else {}
     loss_variant = model_contract.get("loss_variant") if type(model_contract) is dict else None
+    env = os.environ if environ is None else environ
+    expected = environment_binding(path, plan_sha256, role)
+    # The unchanged cap exports these inactive siblings alongside this opt-in.
+    parked = {PREFIX + "_" + sibling + suffix: "false" if suffix == "" else ""
+              for sibling in ("FROZEN", "GRADIENT")
+              for suffix in ("", "_ROLE", "_PLAN_JSON", "_PLAN_SHA256")} if (
+                  type(loss_variant) is str and loss_variant == ABLATION_LOSS_VARIANT
+                  and name == ABLATION_NAMES[role]) else {}
+    _need(all(not k.startswith(PREFIX) or k in expected
+              or (k in parked and env[k] == parked[k]) for k in env), "UNKNOWN_ENV")
+    _need(all(v in ("", "false") for k, v in env.items()
+              if k.startswith("GX1_NATIVE_") and not k.startswith(PREFIX)), "MIXED_ROUTE")
+    _need(all(env.get(k) == v for k, v in expected.items()), "ENV")
     if loss_variant is not None or name in ABLATION_NAMES.values():
         from gx1.audit.native_m5_low_adverse_no_direct_lower_loss_v1 import objective_contract
         _need(type(loss_variant) is str and loss_variant == ABLATION_LOSS_VARIANT

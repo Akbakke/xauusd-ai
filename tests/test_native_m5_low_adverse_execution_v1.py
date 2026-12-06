@@ -311,7 +311,7 @@ def test_exact_ablation_source_bridge_returns_same_legacy_bytes_and_binds_proven
     for ref in gate.ABLATION_SOURCE_BRIDGE_REFS.values():
         assert Path(ref["path"]).suffix == ".json"
         assert hashlib.sha256(Path(ref["path"]).read_bytes()).hexdigest() == ref["sha256"]
-    assert gate.ABLATION_DESIGN["path"].endswith("_001_V002.json")
+    assert gate.ABLATION_DESIGN["path"].endswith("_001_V003.json")
     assert hashlib.sha256(Path(gate.ABLATION_DESIGN["path"]).read_bytes()).hexdigest() == gate.ABLATION_DESIGN["sha256"]
 
 
@@ -346,3 +346,59 @@ def test_original_role_limits_and_profile_are_unchanged(role, forwards, rows, up
     assert gate.required_limits(role) == expected
     assert gate.execution_profile(role) == {**gate.guards.full_direction_cuda_probe_execution(),
         "outer_seconds": outer, "internal_seconds": inner}
+
+
+# Exact inactive values emitted by the current cap, independent of gate internals.
+PARKED_CAP_ENV = {
+    "GX1_NATIVE_M5_LOW_ADVERSE_FROZEN": "false",
+    "GX1_NATIVE_M5_LOW_ADVERSE_FROZEN_ROLE": "",
+    "GX1_NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_JSON": "",
+    "GX1_NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_SHA256": "",
+    "GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT": "false",
+    "GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE": "",
+    "GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON": "",
+    "GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256": "",
+}
+
+
+def test_actual_cap_parked_siblings_allow_exact_initial_preflight_then_original_guards(monkeypatch, tmp_path):
+    c = ablation_fixture(monkeypatch, tmp_path, role="initial", preflight=True)
+    assert c["plan"]["name"] == "M5_LOW_ADVERSE_INITIAL_20261206_002"
+    c["env"].update(PARKED_CAP_ENV)
+    result = invoke(c)
+    assert c["events"] == ["unchanged_resource_guard", "unchanged_signed_NVML_power"]
+    assert result["actual_start_verified_before_NN"] is True
+    assert result["evaluation_authority_granted"] is False
+    assert result["training_authority_granted"] is False
+    assert result["optimizer_authority_granted"] is False
+
+
+@pytest.mark.parametrize("key", [*PARKED_CAP_ENV, "GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_UNKNOWN"])
+def test_active_nonempty_or_unknown_siblings_stop_before_guards(monkeypatch, tmp_path, key):
+    c = ablation_fixture(monkeypatch, tmp_path, role="initial", preflight=True)
+    c["env"].update(PARKED_CAP_ENV)
+    c["env"][key] = "" if key.endswith("_UNKNOWN") else ("true" if PARKED_CAP_ENV.get(key) == "false" else "unbound")
+    with pytest.raises(RuntimeError, match="UNKNOWN_ENV"):
+        invoke(c)
+    assert c["events"] == []
+
+
+def test_canonical_default_still_rejects_even_exactly_parked_siblings(monkeypatch, tmp_path):
+    c = fixture(monkeypatch, tmp_path, role="initial", preflight=True)
+    c["env"].update(PARKED_CAP_ENV)
+    with pytest.raises(RuntimeError, match="UNKNOWN_ENV"):
+        invoke(c)
+    assert c["events"] == []
+
+
+def test_superseded_initial001_cannot_use_new_variant(monkeypatch, tmp_path):
+    c = ablation_fixture(monkeypatch, tmp_path, role="initial", preflight=True)
+    c["path"].unlink()
+    name = "M5_LOW_ADVERSE_INITIAL_20261206_001"
+    c["path"] = tmp_path / (name + "_PLAN.json")
+    c["plan"].update(name=name, stage=name.lower(), output_root=str(tmp_path / name))
+    c["bound"]["output_root"] = c["plan"]["output_root"]
+    sync(c)
+    with pytest.raises(RuntimeError, match="EXACT_ABLATION_VARIANT_NAME"):
+        invoke(c)
+    assert c["events"] == []

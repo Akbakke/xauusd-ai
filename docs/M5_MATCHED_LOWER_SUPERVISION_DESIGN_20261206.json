@@ -79,7 +79,7 @@
   "physical_preservation": "SOURCE/FINAL per newrole, retainingoriginalreceipts/checkpoints. Generatedown checkpoints/predictions may be privatelybacked up with boundoutputownership; rawinputs/weights/secrets never pushed.",
   "planned_fresh_role_names": {
     "cold": "M5_LOW_ADVERSE_COLD_20261206_001",
-    "initial": "M5_LOW_ADVERSE_INITIAL_20261206_001",
+    "initial": "M5_LOW_ADVERSE_INITIAL_20261206_002",
     "scientific": "M5_LOW_ADVERSE_SCI_20261206_001",
     "warm": "M5_LOW_ADVERSE_WARM_20261206_001"
   },
@@ -96,6 +96,19 @@
       "A=upperMAE_DOWN-upperMAE_UP proper MSE in raw ATR against ownFIT constant, sameknownpair support"
     ]
   },
+  "preflight_environment_correction": {
+    "minimum_fix": "Only exactopt-in accepts exact8parked siblingvalues; active/nonempty/unknown rejected, canonicaldefault unchanged. No cap/guard/network/timeout change.",
+    "new_INITIAL_name": "M5_LOW_ADVERSE_INITIAL_20261206_002",
+    "observed": "Actualguarded preflight failed UNKNOWN_ENV because currentcap exports explicitlyfalse/emptyFROZEN+GRADIENT siblingfields underbaseprefix. BeforeCLAIM/model/data.",
+    "superseded_initial_plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_INITIAL_20261206_001_PLAN.json",
+      "sha256": "2e2f3f3a253c2102471a01bae169954ed0f426a36970289288332b35c059a214"
+    },
+    "worker_failure_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_LOW_ADVERSE_INITIAL_20261206_001.trainer.b8iRXWej.log",
+      "sha256": "279ac78fb17230fc0d82f28ac89085e8828575b19459631f213c7970400a4b54"
+    }
+  },
   "run_authority": false,
   "schema_version": "gx1_M5_matched_lower_supervision_ablation_design_v1",
   "scope_authorization": {
@@ -104,8 +117,8 @@
   },
   "status": "LOCKED_SOURCE_DESIGN_BEFORE_ABLATION_NATIVE_PAYLOAD",
   "supersedes_pre_payload_design": {
-    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001.json",
-    "sha256": "81269da2faf9fa6159fefc881cd44c7e347682c4b0013e1d29307a2fbaf2f034"
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V002.json",
+    "sha256": "2fe390a740175954cbb45f30df6aab33e7ddb1593ba4a6a33fd8ae9f0082016b"
   },
   "training_enabled_now": false,
   "unchanged": {

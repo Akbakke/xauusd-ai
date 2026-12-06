@@ -44,8 +44,8 @@ ADDENDUM = {'path': str(EVIDENCE/'M5_LOW_ADVERSE_DESIGN_ADDENDUM_20261205_001.js
 WORK = data_owner.WORK
 ABLATION_SCOPE = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_SUPERVISION_SCOPE_20261206_001.json'),
     'sha256': '2cb645317254da727117fbe974e9ad139aa8996545c3b948dc7ad1aef1990d02'}
-ABLATION_DESIGN = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V002.json'),
-    'sha256': '2fe390a740175954cbb45f30df6aab33e7ddb1593ba4a6a33fd8ae9f0082016b'}
+ABLATION_DESIGN = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V003.json'),
+    'sha256': 'bb319ff1957ab61e399c9e33c0e17c336794ea50cee8095bf921e26bd71238b5'}
 ABLATION_OWNER_PARENT = {'path': str(EVIDENCE/'M5_FINAL_TRAIN96_GRADIENT_20261206_002_PLAN.json'),
     'sha256': '9b52a5980c12e1135c9020ed57482f4e2e95542e69ff4c925f69762eb0470de7'}
 ABLATION_NEW_OWNERS = {'gx1/audit/native_m5_low_adverse_no_direct_lower_loss_v1.py',
@@ -54,8 +54,8 @@ ABLATION_NEW_OWNERS = {'gx1/audit/native_m5_low_adverse_no_direct_lower_loss_v1.
 
 def _loss_variant(design, name, role):
     if design == ABLATION_DESIGN:
-        tag = 'SCI' if role == 'scientific' else role.upper()
-        need(name == 'M5_LOW_ADVERSE_' + tag + '_20261206_001', 'EXACT_ABLATION_ROLE_NAME')
+        need(role in execution_owner.ABLATION_NAMES and name == execution_owner.ABLATION_NAMES[role],
+            'EXACT_ABLATION_ROLE_NAME')
         return means.LOSS_VARIANT_NO_DIRECT_LOWER
     need(design == DESIGN, 'DESIGN')
     return None

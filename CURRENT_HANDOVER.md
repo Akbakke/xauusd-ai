@@ -2,7 +2,7 @@
 
 ## Aktiv overtakelse og vedvarende årsaksmål
 
-Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_SOURCE_TESTS_PASS`.
+Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_INITIAL002_METADATA_QUALIFICATION`.
 Brukeren06.12 har bestilt målrettet årsaksarbeid om indikatorer, fem TF og
 prognoser om nyttige svingninger med liten konservativ MAE før MFE. Målet er
 aktivt og ikke oppnådd. Teknisk kontakt/PASS er ikke prediktiv nytte eller edge.
@@ -95,13 +95,24 @@ Kildebroen reverserer optimizer→gradient→frozen til DATA-cap98d3…; den ful
 legacyprojeksjonen fortsetter til førM5-base f1a01…. Originale kvitteringer er
 urørt. En feilaktig INITIAL_B256-utledning i første design ble rettet før
 plan/payload: originalINITIAL brukerB96/736forwards/tail19. V1 er bevart,
-DESIGN_V002 er gjeldende. Ingen faktisk datajobb ble startet for rettelsen.
+DESIGN_V002 rettet dette; DESIGN_V003 nedenfor er gjeldende. Ingen faktisk datajobb ble startet for rettelsen.
 
 268 fokuserte modell/runtime/study/execution-cases bestod i én cappedCPU-runde
 på13,46s;23 pureloss-cases gjenbrukes (original maskedMSE/decode er ASTuendret).
 22 uavhengige metadata-/hashkontroller ga0avvik, og read-only kryssreview fant
 ingen gjenværende konkret blokkering. Reelt INITIAL-planbygg i minnet ble
 kvalifisert med NPZ/PT/modellconstruct/CUDA avvist; ingen plan ble publisert.
+
+Første INITIAL001-plan ble bygget, men faktisk preflight stoppet førCLAIM,
+modell og datapayload på UNKNOWN_ENV: gammel grunnprofil avviste de åtte
+inaktive FROZEN/GRADIENT-feltene som senere capversjoner eksporterer. Minste
+rettelse tillater bare eksaktefalse/tomme siblings for den nye opt-in-armen;
+aktive/ikke-tomme/ukjente felter avvises fortsatt. Canonicalstandard, cap og alle
+ressursvakter er uendret.165 fokuserte contract/study-cases bestod etter rettelsen;
+uendrede model/runtime- og23loss-cases gjenbrukes.19nye privatebackup-guards
+bestod. INITIAL001/plan/q/feillogger er bevart som superseded førCLAIM med0forsøk.
+Ny INITIAL heter M5_LOW_ADVERSE_INITIAL_20261206_002; WARM/COLD/SCI er fortsatt001.
+DESIGN_V003 binder disse navnene. Ingen originalplan er omskrevet eller relansert.
 
 Neste faktiske gate er egen fersk INITIAL på hele70579FIT, null oppdateringer.
 Den skal bevise fabrikkmatch mot original kontroll ved ekstern projeksjon

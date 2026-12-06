@@ -297,10 +297,10 @@ def test_inspect_rejects_changed_current_source_bytes(monkeypatch,tmp_path):
 
 @pytest.mark.parametrize('role,tag', [('initial','INITIAL'),('warm','WARM'),('cold','COLD'),('scientific','SCI')])
 def test_ablation_binds_only_fresh_exact_role_names(role, tag):
-    name = 'M5_LOW_ADVERSE_' + tag + '_20261206_001'
+    name = worker.execution_owner.ABLATION_NAMES[role]
     assert worker._loss_variant(worker.ABLATION_DESIGN,name,role) == worker.means.LOSS_VARIANT_NO_DIRECT_LOWER
     assert worker._loss_variant(worker.DESIGN,name,role) is None
-    for bad in (name.replace('20261206','20261205'),name.replace('_001','_002')):
+    for bad in (name.replace('20261206','20261205'),name.rsplit('_',1)[0]+'_003'):
         with pytest.raises(RuntimeError,match='EXACT_ABLATION_ROLE_NAME'):
             worker._loss_variant(worker.ABLATION_DESIGN,bad,role)
 
@@ -351,7 +351,7 @@ def test_real_ablation_initial_builder_is_metadata_only_and_uses_original_factor
     with monkeypatch.context() as m:
         for obj,key in [(np,'load'),(torch,'load'),(torch.nn.Module,'__init__'),(torch.cuda,'_lazy_init')]:
             m.setattr(obj,key,blocked)
-        plan=worker.build_plan(name='M5_LOW_ADVERSE_INITIAL_20261206_001',role='initial',
+        plan=worker.build_plan(name=worker.execution_owner.ABLATION_NAMES['initial'],role='initial',
             source_owners=owners,runtime=collect_future_cuda_runtime_metadata(),design=worker.ABLATION_DESIGN)
     spec=plan['metadata']['model_contract']
     assert spec['loss_variant']==worker.means.LOSS_VARIANT_NO_DIRECT_LOWER

@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_SOURCE_TESTS_PASS",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_INITIAL002_METADATA_QUALIFICATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Bind committed273owner source and metadata-only qualification, then prepare one fresh ownINITIAL with zero updates and strict matched originalfactory/RNG projection. Only after ownINITIAL and new WARM/COLD may one exact ablation scientificfit be admitted. No oldplan replay/extra panelseries/TEST.",
+  "next_action": "Bind minimal parked-sibling environment fix source and freshINITIAL002 under V003; preserve unclaimedINITIAL001/q/logs, then preflight and physicalSOURCE before zero-updateINITIAL. No scientificfit before actual factorymatch and ownWARM/COLD.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Bind committed273owner source and metadata-only qualification, then prepare one fresh ownINITIAL with zero updates and strict matched originalfactory/RNG projection. Only after ownINITIAL and new WARM/COLD may one exact ablation scientificfit be admitted. No oldplan replay/extra panelseries/TEST.",
+    "next_action": "Bind minimal parked-sibling environment fix source and freshINITIAL002 under V003; preserve unclaimedINITIAL001/q/logs, then preflight and physicalSOURCE before zero-updateINITIAL. No scientificfit before actual factorymatch and ownWARM/COLD.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28204,7 +28204,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_SOURCE_TESTS_PASS",
+    "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_INITIAL002_METADATA_QUALIFICATION",
     "observed_utc": "2026-12-06T13:23:58.779933+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33976,7 +33976,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_SOURCE_TESTS_PASS",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_INITIAL002_METADATA_QUALIFICATION",
       "observed_utc": "2026-12-06T12:41:24.168713+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Bind committed273owner source and metadata-only qualification, then prepare one fresh ownINITIAL with zero updates and strict matched originalfactory/RNG projection. Only after ownINITIAL and new WARM/COLD may one exact ablation scientificfit be admitted. No oldplan replay/extra panelseries/TEST.",
+      "next_action": "Bind minimal parked-sibling environment fix source and freshINITIAL002 under V003; preserve unclaimedINITIAL001/q/logs, then preflight and physicalSOURCE before zero-updateINITIAL. No scientificfit before actual factorymatch and ownWARM/COLD.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -43855,7 +43855,7 @@
         "source_preparation_authorized": true,
         "training_authorized": false,
         "execution_authorized": false,
-        "new_plan_exists": false,
+        "new_plan_exists": true,
         "parent_optimizer_geometry_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_INTEGRATED_REVIEW_20261206_002.json",
           "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
@@ -43864,14 +43864,14 @@
         "repeat_operator_confirmation_for_source_preparation_required": false,
         "new_exact_qualified_local_one_use_admission_may_be_registered_by_integrator_under_standing_authority": true,
         "repeat_operator_question_not_required_merely_because_technical_gate_is_currently_closed": true,
-        "status": "SOURCE_IMPLEMENTED_291_FOCUSED_CASES_PASS_OWN_INITIAL_PENDING",
+        "status": "PREFLIGHT_METADATA_ENV_FIX_SOURCE_TESTS_PASS_NEW_INITIAL002_NEXT",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_SCOPE_20261206_001.json",
           "sha256": "2cb645317254da727117fbe974e9ad139aa8996545c3b948dc7ad1aef1990d02"
         },
         "design": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V002.json",
-          "sha256": "2fe390a740175954cbb45f30df6aab33e7ddb1593ba4a6a33fd8ae9f0082016b"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V003.json",
+          "sha256": "bb319ff1957ab61e399c9e33c0e17c336794ea50cee8095bf921e26bd71238b5"
         },
         "jobs": {
           "data": {
@@ -43894,6 +43894,15 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_DATA_20261205_001/RESULT.json",
               "sha256": "5b0ee72f2ebc05e758522c63fb212084a41a8c3a252d190c50fd32e537bb1c4e"
             }
+          },
+          "initial": {
+            "stage": "m5_low_adverse_initial_20261206_001",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_INITIAL_20261206_001_PLAN.json",
+              "sha256": "2e2f3f3a253c2102471a01bae169954ed0f426a36970289288332b35c059a214"
+            },
+            "role": "initial",
+            "status": "PREPARED_NOT_ADMITTED"
           }
         },
         "max_new_scientific_fits_if_control_match_verified": 1,
@@ -43901,6 +43910,21 @@
         "published_design": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206.json",
           "sha256": "2fe390a740175954cbb45f30df6aab33e7ddb1593ba4a6a33fd8ae9f0082016b"
+        },
+        "source_qualification": {
+          "gx1_native_m5_low_adverse_study_v1_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SOURCE_QUALIFICATION_20261206_001.json",
+            "sha256": "a2ce28fe3e3100285607b06fa30c0d28aa73248bafcbcda98258357a09923136"
+          }
+        },
+        "superseded_preclaim_initial": {
+          "stage": "m5_low_adverse_initial_20261206_001",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_INITIAL_20261206_001_PLAN.json",
+            "sha256": "2e2f3f3a253c2102471a01bae169954ed0f426a36970289288332b35c059a214"
+          },
+          "role": "initial",
+          "status": "SUPERSEDED_UNCLAIMED_PREFLIGHT_METADATA_FAILURE"
         }
       }
     },
@@ -141222,6 +141246,33 @@
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_20261206_002_FINAL_MANIFEST.json",
         "sha256": "6818fdefa78f503ed175647688756fc7ed7d26452f1b150ce79748fcf601711f"
       }
+    }
+  },
+  "m5_low_adverse_initial_20261206_001": {
+    "status": "SUPERSEDED_UNCLAIMED_PREFLIGHT_METADATA_FAILURE",
+    "role": "initial",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_INITIAL_20261206_001_PLAN.json",
+      "sha256": "2e2f3f3a253c2102471a01bae169954ed0f426a36970289288332b35c059a214"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SOURCE_QUALIFICATION_20261206_001.json",
+      "sha256": "a2ce28fe3e3100285607b06fa30c0d28aa73248bafcbcda98258357a09923136"
+    },
+    "max_invocations": 1,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "remaining_invocations": 0,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "relaunch_authorized": false,
+    "TEST_authorized": false,
+    "SOURCE_backup_verified": false,
+    "FINAL_backup_verified": false,
+    "preflight_failure_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_LOW_ADVERSE_INITIAL_20261206_001.trainer.b8iRXWej.log",
+      "sha256": "279ac78fb17230fc0d82f28ac89085e8828575b19459631f213c7970400a4b54"
     }
   }
 }
