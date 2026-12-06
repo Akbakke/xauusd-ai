@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_SOURCE_QUALIFIED",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare exactone-use frozenFIT convex projection plan, freshmetadata-only preflight and physicalSOURCE, then qualifiedlocal admission with allsixtrainingflagsfalse.",
+  "next_action": "Admit only the exactqualified one-use savedFIT convex control, SOURCE306/metadataPASS satisfied; allsixglobaltrainingflagsremainfalse.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_SOURCE_QUALIFIED",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARED",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33988,7 +33988,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare exactone-use frozenFIT convex projection plan, freshmetadata-only preflight and physicalSOURCE, then qualifiedlocal admission with allsixtrainingflagsfalse.",
+      "next_action": "Admit only the exactqualified one-use savedFIT convex control, SOURCE306/metadataPASS satisfied; allsixglobaltrainingflagsremainfalse.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -34586,7 +34586,10 @@
           }
         }
       },
-      "prepared_plan": null,
+      "prepared_plan": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
+        "sha256": "dff48c944553a2a5fc33bd38e789e5ee6eea6b9b58c030c9c5e2572b791995c4"
+      },
       "source_qualification": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_001.json",
         "sha256": "0b5d4897e6a99cbd02844eb684cced3161dc1d7dcff6bb9c7f266d94b524391b"
@@ -44338,7 +44341,7 @@
         "new_audit_needed_for_existing_identities": false
       },
       "next_M5_FIT_convex_mean_coherence_audit": {
-        "status": "SOURCE_QUALIFIED_NO_PLAN_OR_ADMISSION",
+        "status": "PREPARED_ONE_USE_NOT_ADMITTED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SCOPE_20261206_001.json",
           "sha256": "8ffaf95cf25b7b8143e28d04b32b1851016518ec269181ffd1b5afe5dfe887b6"
@@ -44348,8 +44351,11 @@
         "training_authorized": false,
         "TEST_authorized": false,
         "max_new_one_use_audits": 1,
-        "active_plan": null,
-        "new_plan_exists": false,
+        "active_plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
+          "sha256": "dff48c944553a2a5fc33bd38e789e5ee6eea6b9b58c030c9c5e2572b791995c4"
+        },
+        "new_plan_exists": true,
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SOURCE_QUALIFICATION_20261206_001.json",
           "sha256": "453bb2e604726f54a7c23fcfccef2b5d2bba2fdc0a7d75cbd9a54b7652cb8620"
@@ -44376,7 +44382,22 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_backup_guards_test_20261206_v006.py",
             "sha256": "2c4e0e91fc505c0467320fd967b5218861d5234c98da99b601bdf91900971ced"
           }
-        ]
+        ],
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_METADATA_PREFLIGHT.json",
+          "sha256": "396776e91ee0ed0f6b049eab9272bba2563d3efffc68562336a6ed14e11d757c"
+        },
+        "SOURCE_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_SOURCE_RECEIPT.json",
+            "sha256": "5509a5ea070b98c1e32cee7b20c7aa06f458aabe15546e3962d1c47ee49c9cfa"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_SOURCE_MANIFEST.json",
+            "sha256": "b1d60d20f2826584c80dd7a65dee76d62c61f63f04f36cdfaf16eb4376f58737"
+          }
+        },
+        "SOURCE_backup_verified": true
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -44384,7 +44405,10 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_INTEGRATED_REVIEW_20261206_001.json",
       "sha256": "a0bff6bea0d62392a538f64a54435b395d970df3164dccb16dfa353498f4a9c8"
     },
-    "prepared_plan": null,
+    "prepared_plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
+      "sha256": "dff48c944553a2a5fc33bd38e789e5ee6eea6b9b58c030c9c5e2572b791995c4"
+    },
     "latest_terminal_exit_code": 0
   },
   "gc_order_flow_research_20261006": {
@@ -142295,6 +142319,46 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_20261206_001_FINAL_MANIFEST.json",
         "sha256": "cb6fbbf86a7d491dbc3f522ccc49667a7ce419b0fe2dcaec664c5d1ad425e27b"
+      }
+    }
+  },
+  "m5_fit_convex_mean_coherence_20261206_001": {
+    "status": "PREPARED_ONE_USE_NOT_ADMITTED",
+    "role": "convex_coherence",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
+      "sha256": "dff48c944553a2a5fc33bd38e789e5ee6eea6b9b58c030c9c5e2572b791995c4"
+    },
+    "operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_M5_FIT_convex_mean_coherence_20261206_001.py",
+      "sha256": "ce1d82972fb20560a1ab196f1676320eab6e7906712f4e749e725c3d5d5f8e88"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SOURCE_QUALIFICATION_20261206_001.json",
+      "sha256": "453bb2e604726f54a7c23fcfccef2b5d2bba2fdc0a7d75cbd9a54b7652cb8620"
+    },
+    "max_invocations": 1,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "remaining_invocations": 0,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "SOURCE_backup_verified": true,
+    "FINAL_backup_verified": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_METADATA_PREFLIGHT.json",
+      "sha256": "396776e91ee0ed0f6b049eab9272bba2563d3efffc68562336a6ed14e11d757c"
+    },
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_SOURCE_RECEIPT.json",
+        "sha256": "5509a5ea070b98c1e32cee7b20c7aa06f458aabe15546e3962d1c47ee49c9cfa"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_SOURCE_MANIFEST.json",
+        "sha256": "b1d60d20f2826584c80dd7a65dee76d62c61f63f04f36cdfaf16eb4376f58737"
       }
     }
   }

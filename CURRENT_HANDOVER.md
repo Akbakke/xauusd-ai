@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_SOURCE_QUALIFIED`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -10,7 +10,7 @@ NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer
 
 Siste ekte terminal: `M5_F1_TEMPORAL_GAP_CLOCK_20261206_001`, COMPLETE/exit0,
 4,594095s, forbrukt1/1/0. Eksplisitt source_unchanged=true og TEST=false.
-Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
+Ingen aktiv jobb; én ny convex-FIT-plan er forberedt og ikke admitted. Alle seks globale treningsporter false.
 Alle tidligere planer er lukket og forbrukt. SOURCE304/FINAL26 er fysisk Mac-verifisert; uavhengig JSON-review108/0avvik.
 
 ## Påviste forhold i den aktive modellen
@@ -150,7 +150,10 @@ påvist læringsårsak. Eksisterende13lineære mean-begrensninger er forventning
 ## Neste falsifiserbare kontroll
 
 `next_M5_FIT_convex_mean_coherence_audit`: kilde og vakter er kvalifisert under nytt scope,
-ingen ny plan/admission/payload. Lag en ren offlinekontroll som projiserer frosne
+én fersk engangsplan forberedt; ingen admission/payload.
+Plan dff48c94… binder274eiere,2NPZ/9felt/4SHA/6åpninger/1projection. Metadata-only
+exit0/0binary/noCLAIM; SOURCE306 er separatMac/F_FULLFSYNC/readback-verifisert.
+Uavhengig metadatakontroll fant ingen avvik. Eksakt lokal admission gjenstår. Lag en ren offlinekontroll som projiserer frosne
 originale FIT-pass2-midler inn i de13lineære ulikhetene, med allerede frossen FIT-RMS-
 vektet avstand. Ingen mål brukes i projeksjonen; original/projisert/frossenFITkonstant
 sammenliknes på samme kjente rader. En mekanisk totalMSE-forbedring er ingen edge;
