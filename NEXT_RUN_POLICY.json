@@ -39498,7 +39498,7 @@
         "force_terminate_apps_or_jobs_authorized": false,
         "fresh_idle_boot_hardware_proof_required_after_restart": true,
         "consumed_plans_must_not_restart_automatically": true,
-        "current_status": "ACTIVE_07_19_SCHEDULE_LATEST_FULL_IDLE_CHECK_DEFERRED",
+        "current_status": "ACTIVE_07_19_SCHEDULE_SOURCE_GUARD_DEFERRED",
         "last_verified_windows_uptime_hours": 7.174023918444444,
         "last_verified_windows_boot_utc": "2026-12-05T15:49:01.5000000Z",
         "readiness_observed_utc": "2026-12-03T15:27:53.5781101Z",
@@ -39526,7 +39526,12 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EDGE_CURRENT_STATUS_ALIGNMENT_20261205_001.json",
           "sha256": "0690cefdd118dd4c2a16e89c6d9103f6416f14656818b88852625dd4f9fea439"
         },
-        "last_reconciled_utc": "2026-12-05T23:01:21.459142+00:00"
+        "last_reconciled_utc": "2026-12-06T06:04:07.242951+00:00",
+        "latest_maintenance_check": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PC_IDLE_MAINTENANCE_20261206_0700_001_REVIEW.json",
+          "sha256": "51e942c6e40ec4183b62b24b6de56ae74e991e59e26d4ccc9c1e7882412cf55f"
+        },
+        "maintenance_readiness_blocker": "EXISTING_MAINTENANCE_GUARDS_BOUND_TO_SUPERSEDED_SOURCE"
       },
       "mechanics_training_admitted": false,
       "next_observation_not_before_utc": null,
@@ -42963,12 +42968,12 @@
             "sha256": "4ad1895145bbd0837b75497424267d6cb2e32d8b4a0661f80482d69a7ee533a3"
           },
           "latest_maintenance_check": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_IDLE_MAINTENANCE_20261205_002_REVIEW.json",
-            "sha256": "d07a40cd4e8b441bbf806f3240308d53c71bec5fb36e3522a058654a3c755ff9"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PC_IDLE_MAINTENANCE_20261206_0700_001_REVIEW.json",
+            "sha256": "51e942c6e40ec4183b62b24b6de56ae74e991e59e26d4ccc9c1e7882412cf55f"
           },
-          "latest_check_utc": "2026-12-05T18:08:14.073663+00:00",
+          "latest_check_utc": "2026-12-06T06:04:07.242951+00:00",
           "latest_check_result": "DEFERRED_NO_DISPATCH",
-          "latest_check_reason": "Windows final idle query exit1; complete proof absent; no shutdown or retry."
+          "latest_check_reason": "Both documented maintenance prechecks require historical source hashes that no longer match CURRENT. Current252-source qualification matches all current source bytes, but a new whole-host restart clearance cannot be claimed by bypassing or rewriting the existing guards."
         },
         "progress_reporting": "Meaningful changes/results/blockers; no minute polling or filler work.",
         "latest_diagnosis": {

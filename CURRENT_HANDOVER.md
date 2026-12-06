@@ -100,5 +100,10 @@ månedlig etter GX1_RULES, aldri for tilpasning. DATA/RUNS ryddes bare med reten
 Eksisterende omstartsautomatisering er ACTIVE07/19 Europe/Oslo; skip ved aktivitet/ukjent.
 Runtime-status er samstemt med denne gjeldende planen. Fersk OS-observasjon05.12
 kl22:59:27.986UTC bekrefterboot8 fra15:49:01.500UTC; dette er ingen full idle-klarering.
-Siste komplette vedlikeholdssjekk002 varDEFERRED_NO_DISPATCH. Ingen ny omstart utført.
-Eksakte bindinger: long_term_edge_goal.latest_current_state_alignment.
+Siste planlagte vedlikeholdskontroll06.12kl07 bleDEFERRED_NO_DISPATCH før omstart.
+De eksisterende001/002-kildevaktene peker på eldre kildehashes; gjeldende252
+kildeeiere matcher aktuell kvalifisering. Ingen vakt ble endret eller omgått,
+og ingen full whole-host-idle-klarering eller omstart er påstått.
+Siste kontroll: long_term_edge_goal.restart_request.latest_maintenance_check.
+Omstartsplanen er fortsatt aktiv; kildebindingen må kvalifiseres før ny klarering.
+Siste status-samstemming: long_term_edge_goal.latest_current_state_alignment.
