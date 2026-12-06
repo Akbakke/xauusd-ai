@@ -172,6 +172,21 @@ NATIVE_M5_LOW_ADVERSE_FROZEN_ROLE=
 NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_JSON=
 NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_SHA256=
 # END GX1 M5 FROZEN2023 STATE 20261206
+# BEGIN GX1 M5 TRAIN96 GRADIENT STATE 20261206
+NATIVE_M5_LOW_ADVERSE_GRADIENT=false
+NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE=
+NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON=
+NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256=
+if [[ -z "${GX1_CAPPED_CLASS:-}${GX1_CAPPED_MEMORY_BYTES:-}${GX1_CAPPED_SWAP_BYTES:-}${GX1_CAPPED_TASKS_MAX:-}" ]]; then
+  for m5_gradient_env in "${!GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT@}"; do
+    [[ -z "$m5_gradient_env" ]] && continue
+    [[ "$m5_gradient_env" == GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT && "${!m5_gradient_env}" == false \
+      || -z "${!m5_gradient_env}" ]] || {
+      echo 'FATAL: ambient M5 TRAIN96 gradient authority is forbidden' >&2; exit 75;
+    }
+  done
+fi
+# END GX1 M5 TRAIN96 GRADIENT STATE 20261206
 # BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC STATE 20261203
 NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC=false
 NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON=
@@ -1602,6 +1617,58 @@ configure_m5_low_adverse_frozen_eval() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 M5 FROZEN2023 MATCHERS 20261206
+# BEGIN GX1 M5 TRAIN96 GRADIENT MATCHERS 20261206
+matches_bound_m5_low_adverse_gradient_diagnosis() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_low_adverse_gradient_diagnosis_v1 \
+    && "$4" == --plan-json && "$6" == --plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local name="${5##*/}"
+  name="${name%_PLAN.json}"
+  [[ "$name" =~ ^M5_FINAL_TRAIN96_GRADIENT_20261206_001$ && "$name" != *_000 \
+    && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
+    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_m5_low_adverse_gradient_diagnosis() {
+  matches_bound_m5_low_adverse_gradient_diagnosis "$@" || { echo 'FATAL: exact M5 TRAIN96 gradient diagnosis CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: M5 TRAIN96 gradient diagnosis requires unchanged canonical trainer resources' >&2; exit 75;
+  }
+  local output="${5%_PLAN.json}"
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \
+    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: M5 TRAIN96 gradient diagnosis output must be fresh and canonical' >&2; exit 75;
+  }
+  NATIVE_M5_LOW_ADVERSE_GRADIENT=true
+  NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE=gradient
+  NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON="$5"
+  NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256="$7"
+  TRAINER_MAX_WALL_SECONDS=900
+  TRAINER_MODEL_MAX_WALL_SECONDS=870
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 M5 TRAIN96 GRADIENT MATCHERS 20261206
 
 # BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC ROUTE 20261203
 matches_bound_full_direction_cuda_scientific() {
@@ -4357,6 +4424,15 @@ validate_target_command() {
     esac
   done
 # END GX1 M5 FROZEN2023 DISPATCH 20261206
+# BEGIN GX1 M5 TRAIN96 GRADIENT DISPATCH 20261206
+  local m5_gradient_arg
+  for m5_gradient_arg in "$@"; do
+    case "$m5_gradient_arg" in
+      gx1.audit.native_m5_low_adverse_gradient_diagnosis_v1|*/gx1/audit/native_m5_low_adverse_gradient_diagnosis_v1.py|gx1/audit/native_m5_low_adverse_gradient_diagnosis_v1.py)
+        configure_m5_low_adverse_gradient_diagnosis "$@"; return ;;
+    esac
+  done
+# END GX1 M5 TRAIN96 GRADIENT DISPATCH 20261206
 # BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC DISPATCH 20261203
   local full_direction_scientific_arg
   for full_direction_scientific_arg in "$@"; do
@@ -5747,6 +5823,25 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     }
   fi
 # END GX1 M5 FROZEN2023 NESTED 20261206
+# BEGIN GX1 M5 TRAIN96 GRADIENT NESTED 20261206
+  [[ "${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT:-false}" == "$NATIVE_M5_LOW_ADVERSE_GRADIENT" ]] || {
+    echo 'FATAL: nested M5 TRAIN96 gradient mode differs from protected parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_M5_LOW_ADVERSE_GRADIENT" == true ]]; then
+    [[ "${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE:-}" == "$NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE" \
+      && "${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON:-}" == "$NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON" \
+      && "${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256:-}" == "$NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256" \
+      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" ]] || {
+      echo 'FATAL: nested M5 TRAIN96 gradient binding differs from protected parent' >&2; exit 75;
+    }
+  else
+    [[ -z "${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE:-}${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON:-}${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256:-}" ]] || {
+      echo 'FATAL: inactive M5 TRAIN96 gradient route has ambient plan fields' >&2; exit 75;
+    }
+  fi
+# END GX1 M5 TRAIN96 GRADIENT NESTED 20261206
 # BEGIN GX1 FULL DIRECTION CUDA SCIENTIFIC NESTED 20261203
   [[ "${GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC:-false}" == "$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC" ]] || {
     echo 'FATAL: nested full-direction CUDA scientific study mode differs from protected parent' >&2; exit 75;
@@ -6718,6 +6813,10 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_FROZEN_ROLE="$NATIVE_M5_LOW_ADVERSE_FROZEN_ROLE" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_JSON="$NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_JSON" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_SHA256="$NATIVE_M5_LOW_ADVERSE_FROZEN_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT="$NATIVE_M5_LOW_ADVERSE_GRADIENT" \
+  --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE="$NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE" \
+  --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON="$NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON" \
+  --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256="$NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_SHA256" \
   --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC="$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC" \
   --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON="$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_JSON" \
   --setenv=GX1_NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256="$NATIVE_FULL_DIRECTION_CUDA_SCIENTIFIC_PLAN_SHA256" \

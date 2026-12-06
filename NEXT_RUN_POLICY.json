@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-06T11:37:54.901029+00:00",
+  "observed_utc": "2026-12-06T12:41:24.168713+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
+  "status": "M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "The existing-output M5 diagnosis is complete. Next justified scope: separately qualify one deterministic FINAL/TRAIN96 zero-update component-gradient audit with the exact report design. No new fit, threshold/readout selection, TEST, used-plan replay or promotion; no repeat confirmation for already authorized local qualification.",
+  "next_action": "Qualify and execute one exact frozen FINAL/TRAIN96 zero-update gradient/component/field audit under the new scope, then follow measured findings toward the standing indicator-to-swing prediction goal. No training, TEST, used-plan replay or trading.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Completed source and aggregate-JSON diagnosis of frozen M5 FIT/2022/2023 learning and transfer; active policy aligned, no active payload/model job or new training.",
+    "current_activity": "Root takes over persistent indicator-to-swing cause diagnosis; qualify one frozen TRAIN96 component/field gradient audit, no training.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "The existing-output M5 diagnosis is complete. Next justified scope: separately qualify one deterministic FINAL/TRAIN96 zero-update component-gradient audit with the exact report design. No new fit, threshold/readout selection, TEST, used-plan replay or promotion; no repeat confirmation for already authorized local qualification.",
+    "next_action": "Qualify and execute one exact frozen FINAL/TRAIN96 zero-update gradient/component/field audit under the new scope, then follow measured findings toward the standing indicator-to-swing prediction goal. No training, TEST, used-plan replay or trading.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28204,8 +28204,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
-    "observed_utc": "2026-12-06T11:37:54.901029+00:00",
+    "status": "M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION",
+    "observed_utc": "2026-12-06T12:41:24.168713+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33976,8 +33976,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
-      "observed_utc": "2026-12-06T11:37:54.901029+00:00",
+      "status": "M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION",
+      "observed_utc": "2026-12-06T12:41:24.168713+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33989,14 +33989,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "The existing-output M5 diagnosis is complete. Next justified scope: separately qualify one deterministic FINAL/TRAIN96 zero-update component-gradient audit with the exact report design. No new fit, threshold/readout selection, TEST, used-plan replay or promotion; no repeat confirmation for already authorized local qualification.",
+      "next_action": "Qualify and execute one exact frozen FINAL/TRAIN96 zero-update gradient/component/field audit under the new scope, then follow measured findings toward the standing indicator-to-swing prediction goal. No training, TEST, used-plan replay or trading.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "M5_POST2023_ZERO_FIT_DIAGNOSIS_COMPLETE",
+      "current_stage": "M5_FINAL_TRAIN96_GRADIENT_SOURCE_PREPARATION",
       "known_limits": [
         "2021FIT and2022/2023 SCORE are exposed internal research;2023 is not untouched confirmation.",
         "Current candidate supervises seven M5 five-minute means. M15/H1/H4/D1 are causal inputs, not four additional trained targets in this pilot; broader future horizons remain unqualified.",
@@ -42884,7 +42884,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "POST2023_ZERO_FIT_DIAGNOSIS_COMPLETE_NEXT_GRADIENT_DESIGN_ONLY",
+        "current_phase": "FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -43704,6 +43704,27 @@
         "new_fits": 0,
         "next_single_design": "FINAL_TRAIN96_ZERO_UPDATE_COMPONENT_GRADIENT_DIAGNOSIS",
         "next_design_implemented_or_admitted": false,
+        "repeat_operator_confirmation_required": false
+      },
+      "next_M5_gradient_diagnosis": {
+        "status": "SOURCE_PREPARATION_ONLY_NOT_ADMITTED",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_SCOPE_20261206_001.json",
+          "sha256": "1092cfce7d0d8127ad470ff07d904cd78677d556f473cfceb62860ccc078bc89"
+        },
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_GRADIENT_DESIGN_20261206_001.json",
+          "sha256": "0c01d15fa568692cf912b601245e9b3044ed1909c04d6f0a1310d008f5e0bcc0"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "active_plan": null,
+        "jobs": {},
+        "source_qualification": {},
+        "goal_thread_id": "01a24ab5-c760-7c93-ab67-5057850ebc97",
+        "max_new_gradient_invocations": 1,
         "repeat_operator_confirmation_required": false
       }
     },
@@ -85681,8 +85702,8 @@
       "sha256": "abc1c3e7af24c04d682ee05ddc002dc45a6893aa8271d51453058883fad61df0"
     }
   },
-  "recorded_status": "COMPLETE_M5_POST2023_ZERO_FIT_DIAGNOSIS_NO_TRAINING_ADMITTED",
-  "recorded_observed_utc": "2026-12-06T11:37:54.901029+00:00",
+  "recorded_status": "M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION",
+  "recorded_observed_utc": "2026-12-06T12:41:24.168713+00:00",
   "market_state_time_query_fold1_fit_20261107_002": {
     "status": "COMPLETE_CONSUMED_NO_DIRECTION_GAIN",
     "decision": "BLOCK",

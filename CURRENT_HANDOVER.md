@@ -1,5 +1,27 @@
 # CURRENT HANDOVER — GX1, 06.12.2026
 
+## Aktiv overtakelse og vedvarende årsaksmål
+
+Brukeren06.12 har bestilt at root overtar og arbeider målrettet med hvorfor
+alle genuine indikatorer og fem tidsrammer ennå ikke gir stabile, nyttige
+prognoser om markedssvingninger. Målet forblir aktivt; kontakt eller teknisk
+PASS avslutter det ikke. Eksisterende kilde/inputs/masker og resultatene fra
+den fullførte JSON-diagnosen nedenfor gjenbrukes.
+
+Aktiv scope er `current_work.direction_low_adverse_work.next_M5_gradient_diagnosis`,
+status `M5_FINAL_TRAIN96_GRADIENT_SOURCE_QUALIFICATION`. En ny avgrenset
+FINAL/TRAIN96-audit kvalifiseres: én eval-forward, seks autograd.grad,
+null optimizer/oppdateringer og individuelle feltpartials pluss de88 rutene.
+SCOPE/DESIGN20261206_001 er immutable og bundet i policy. Ingen plan er innrømmet
+og ingen payload/modelljobb er startet av forberedelsen. Alle seks globale
+treningsporter er false. Gammel2023-terminal er fortsatt siste ekte terminal.
+
+Designpresisering før payload: en sumfeilgrense for returnerte gradienter
+dekker ikke seks separate F32-backwards. Ekte taps-/adjointalgebra kvalifiseres;
+fullnative gradientklosur rapporteres som målt residual uten gjettet PASS.
+Kategorier, masker, konstanter og aliaser skilles fra kontinuerlige felt;
+null lokalderivert er ikke et bevis for en ubrukelig indikator.
+
 ## Gjeldende status og arbeidssted
 
 Eneste arbeidsrepo er `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.

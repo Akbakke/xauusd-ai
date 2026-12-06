@@ -1,0 +1,290 @@
+"""Focused metadata/guard/one-shot tests; synthetic payloads only."""
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+import torch
+
+from gx1.audit import native_m5_low_adverse_gradient_diagnosis_v1 as owner
+
+
+def test_metadata_only_rejects_payload_model_and_CUDA():
+    with owner.metadata_only():
+        for call in (lambda: np.load("forbidden.npz"),
+                     lambda: torch.load("forbidden.pt"),
+                     lambda: torch.nn.Linear(1, 1),
+                     lambda: torch.cuda._lazy_init()):
+            with pytest.raises(RuntimeError, match="FORBIDDEN"):
+                call()
+
+
+def synthetic_source(monkeypatch, tmp_path):
+    shell = "scripts/gx1_capped_run.sh"
+    (tmp_path / "scripts").mkdir()
+    before = "original source\n"
+    fragments = [{"label": str(i), "exact_text": "addition" + str(i) + "\n"} for i in range(5)]
+    after = before + "".join(v["exact_text"] for v in fragments)
+    (tmp_path / shell).write_text(after)
+    parent = {f"owner{i}.py": "a"*64 for i in range(259)}
+    parent[shell] = hashlib.sha256(before.encode()).hexdigest()
+    current = {**parent, **dict.fromkeys(owner.NEW_SOURCES, "b"*64)}
+    current[shell] = hashlib.sha256(after.encode()).hexdigest()
+    delta = {"schema_version": "gx1_M5_gradient_exact_launch_only_source_delta_v1",
+             "before_sha256": parent[shell], "after_sha256": current[shell], "fragments": fragments}
+    monkeypatch.setattr(owner.base, "REPO", tmp_path)
+    monkeypatch.setattr(owner, "_read", lambda ref: copy.deepcopy(delta))
+    return parent, current, delta
+
+
+def test_exact_source_projection_preserves_all_old_bytes(monkeypatch, tmp_path):
+    parent, current, _ = synthetic_source(monkeypatch, tmp_path)
+    result = owner.source_compatibility(parent, current)
+    assert result["previous_owners"] == 260
+    assert result["unchanged_nonlauncher_sources"] == 259
+    assert result["exact_additive_launch_fragments"] == 5
+
+
+@pytest.mark.parametrize("change", ["old_owner", "missing_new", "extra_owner", "duplicate_fragment", "before_hash", "after_hash"])
+def test_source_projection_rejects_tamper(monkeypatch, tmp_path, change):
+    parent, current, delta = synthetic_source(monkeypatch, tmp_path)
+    if change == "old_owner": current["owner0.py"] = "c"*64
+    elif change == "missing_new": current.pop(next(iter(owner.NEW_SOURCES)))
+    elif change == "extra_owner": current["unbound.py"] = "c"*64
+    elif change == "duplicate_fragment": delta["fragments"][1] = copy.deepcopy(delta["fragments"][0])
+    elif change == "before_hash": delta["before_sha256"] = "c"*64
+    elif change == "after_hash": delta["after_sha256"] = "c"*64
+    with pytest.raises(RuntimeError):
+        owner.source_compatibility(parent, current)
+
+
+def gate_fixture(monkeypatch):
+    binding = {"path": str(owner.EVIDENCE / (owner.NAME+"_PLAN.json")), "sha256": "a"*64}
+    qref = {"path": "/synthetic/sourceq.json", "sha256": "b"*64}
+    plan = {"stage": owner.NAME.lower(), "source_owners": {"source.py": "c"*64}}
+    gate = {"status": "PREPARED_NOT_ADMITTED", "execution_authorized": False, "plan": binding,
+        "training_authorized": False, "scientific_fit_authorized": False,
+        "relaunch_authorized": False, "TEST_authorized": False,
+        "max_invocations": 1, "claimed_invocations": 0, "completed_invocations": 0,
+        "remaining_invocations": 0, "source_qualification": qref}
+    node = {"jobs": {owner.ROLE: {"stage": plan["stage"], "plan": binding}},
+            "source_qualification": {owner.SCHEMA: qref}}
+    policy = {**dict.fromkeys(owner.base.CLOSED_FLAGS, False), plan["stage"]: gate}
+    q = {"status": "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
+         "source_owner_scopes": {owner.SCHEMA: plan["source_owners"]}}
+    monkeypatch.setattr(owner, "_scope", lambda policy: node)
+    monkeypatch.setattr(owner, "_read", lambda ref: copy.deepcopy(q))
+    return policy, plan, binding, q
+
+
+def test_prepared_gate_has_no_execution_authority(monkeypatch):
+    policy, plan, binding, _ = gate_fixture(monkeypatch)
+    owner.validate_gate(policy, plan, binding, admitted=False)
+    with pytest.raises(RuntimeError, match="ONE_USE"):
+        owner.validate_gate(policy, plan, binding, admitted=True)
+
+
+@pytest.mark.parametrize("key,value", [("claimed_invocations",1),("completed_invocations",1),
+    ("remaining_invocations",1),("max_invocations",2),("training_authorized",True),
+    ("scientific_fit_authorized",True),("TEST_authorized",True),("relaunch_authorized",True),
+    ("status","CLOSED_CONSUMED_COMPLETE")])
+def test_gate_rejects_consumed_or_extra_authority(monkeypatch,key,value):
+    policy, plan, binding, _ = gate_fixture(monkeypatch)
+    policy[plan["stage"]][key] = value
+    with pytest.raises(RuntimeError):
+        owner.validate_gate(policy, plan, binding, admitted=False)
+
+
+def test_gate_rejects_source_qualification_mismatch(monkeypatch):
+    policy, plan, binding, q = gate_fixture(monkeypatch)
+    q["source_owner_scopes"][owner.SCHEMA] = {}
+    with pytest.raises(RuntimeError, match="SOURCE_QUALIFICATION"):
+        owner.validate_gate(policy, plan, binding, admitted=False)
+
+
+def captured_guard(monkeypatch, tmp_path):
+    callbacks = []
+    monkeypatch.setattr(owner.sys, "addaudithook", callbacks.append)
+    refs = {key: {"path": str(tmp_path / (key + (".pt" if key=="checkpoint" else ".npz"))),
+                  "sha256": "a"*64} for key in owner.PAYLOAD_KEYS}
+    state = owner.payload_guard({"inputs": refs})
+    return refs, callbacks[0], state
+
+
+def test_payload_guard_allows_only_read_bound_four_containers(monkeypatch,tmp_path):
+    refs, check, state = captured_guard(monkeypatch,tmp_path)
+    for ref in refs.values():
+        check("open",(ref["path"],"r",0))
+    assert len(state["allowed_payload_paths"]) == 4
+    assert state["physical_payload_opens"] == {v["path"]:1 for v in refs.values()}
+    assert state["denied_attempts"] == 0
+
+
+@pytest.mark.parametrize("mode,flags", [("w",0),("a",0),("r+",0),(None,os.O_RDWR),(None,os.O_WRONLY|os.O_CREAT)])
+def test_bound_input_write_is_forbidden(monkeypatch,tmp_path,mode,flags):
+    refs, check, state = captured_guard(monkeypatch,tmp_path)
+    with pytest.raises(PermissionError):
+        check("open",(refs["fit_arrays"]["path"],mode,flags))
+    assert state["denied_attempts"] == 1
+
+
+@pytest.mark.parametrize("name", ["SCORE2023.npz", "output.npz", ".output.npz.staging."+"a"*32,
+                                 "unbound.pt", "raw.parquet"])
+def test_unbound_or_output_binary_is_forbidden(monkeypatch,tmp_path,name):
+    _, check, state = captured_guard(monkeypatch,tmp_path)
+    with pytest.raises(PermissionError):
+        check("open",(str(tmp_path/name),"r",0))
+    assert state["denied_attempts"] == 1
+
+
+def test_real_own_fit_decoder_afterhash_and_job_bookend_are_exactly_four_opens(tmp_path):
+    path = tmp_path / "FIT_TARGETS.npz"
+    array = np.arange(6,dtype=np.float64).reshape(3,2)
+    np.savez_compressed(path, synthetic=array)
+    script = """
+import json
+from pathlib import Path
+from gx1.audit import native_m5_low_adverse_gradient_diagnosis_v1 as owner
+from gx1.audit import native_m5_full_direction_study_v1 as old
+from gx1.audit import native_m5_price_path_research_v1 as base
+import numpy as np
+p=Path(PATH)
+a=np.arange(6,dtype=np.float64).reshape(3,2)
+ref=base.ref(p)
+plan={'inputs':{k:{'path':str(p.parent/(k+'.pt' if k=='checkpoint' else k+'.npz')),'sha256':'a'*64}
+                for k in owner.PAYLOAD_KEYS}}
+plan['inputs']['fit_arrays']=ref
+guard=owner.payload_guard(plan)
+value=old.decode_npz(ref,{'synthetic':{'dtype':a.dtype.str,'shape':list(a.shape),'sha256':base.digest(a)}})
+assert base.ref(p)==ref  # explicit new post-decode bookend
+assert base.ref(p)==ref  # whole-job final bookend
+assert guard['physical_payload_opens']=={str(p):4},guard
+assert np.array_equal(value['synthetic'],a)
+print(json.dumps(guard))
+""".replace("PATH",repr(str(path)))
+    result = subprocess.run([sys.executable,"-c",script],capture_output=True,text=True)
+    assert result.returncode == 0,result.stderr
+    assert json.loads(result.stdout)["physical_payload_opens"] == {str(path):4}
+
+
+def test_no_training_allows_only_bounded_grad_and_load(monkeypatch):
+    counts = dict.fromkeys(("autograd_grad_calls","checkpoint_loads"),0)
+    monkeypatch.setattr(torch,"load",lambda *a,**k:"synthetic-checkpoint")
+    x=torch.tensor([2.],requires_grad=True)
+    with owner.no_training(counts):
+        assert torch.load("synthetic.pt")=="synthetic-checkpoint"
+        with pytest.raises(RuntimeError,match="LOAD_LIMIT"):
+            torch.load("second.pt")
+        for _ in range(6):
+            assert torch.autograd.grad(x.square().sum(),x)[0].item()==4
+        with pytest.raises(RuntimeError,match="AUTOGRAD_LIMIT"):
+            torch.autograd.grad(x.square().sum(),x)
+        for call in (lambda:torch.save({},"forbidden.pt"),
+                     lambda:x.sum().backward(),
+                     lambda:torch.autograd.backward(x.sum()),
+                     lambda:torch.optim.SGD([x],lr=1.),
+                     lambda:owner.targets.fit_statistics()):
+            with pytest.raises(RuntimeError,match="FORBIDDEN"):
+                call()
+    assert x.grad is None
+
+
+def fake_run(monkeypatch,tmp_path):
+    root=tmp_path/"new-run"
+    binding={"path":str(tmp_path/"plan.json"),"sha256":"a"*64}
+    policy_ref={"path":str(tmp_path/"policy.json"),"sha256":"b"*64}
+    plan={"output_root":str(root),"limits":{"synthetic_work":0},
+          "execution":{"internal_seconds":870}}
+    guard={"denied_attempts":0,"physical_payload_opens":{}}
+    bound={"plan_value":plan,"plan":binding,"policy":policy_ref,"payload_guard":guard}
+    monkeypatch.setattr(owner,"_DIRECTION_FIREWALL",{"denied_attempts":0})
+    monkeypatch.setattr(owner,"inspect",lambda *a,**k:bound)
+    executions=[]
+    def execution(*args,**kwargs):
+        executions.append((args,kwargs))
+        return {"actual_start_verified_before_NN":True}
+    monkeypatch.setattr(owner.contract,"require_execution",execution)
+    monkeypatch.setattr(owner,"_final_bookends",lambda *a:None)
+    return root,binding,plan,executions
+
+
+def test_preflight_invokes_guard_once_without_claim_payload_or_diagnose(monkeypatch,tmp_path):
+    root,binding,_,calls=fake_run(monkeypatch,tmp_path)
+    monkeypatch.setattr(owner,"diagnose",lambda *a:pytest.fail("preflight diagnosis"))
+    result=owner.run(binding["path"],binding["sha256"],preflight=True)
+    assert result["status"]=="PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL"
+    assert len(calls)==1 and not root.exists()
+
+
+def test_execution_guard_failure_precedes_claim(monkeypatch,tmp_path):
+    root,binding,_,_=fake_run(monkeypatch,tmp_path)
+    def reject(*a,**k):raise RuntimeError("synthetic_guard_rejection")
+    monkeypatch.setattr(owner.contract,"require_execution",reject)
+    with pytest.raises(RuntimeError,match="guard_rejection"):
+        owner.run(binding["path"],binding["sha256"])
+    assert not root.exists()
+
+
+def test_named_firewall_rejection_precedes_inspect(monkeypatch):
+    monkeypatch.setattr(owner,"_DIRECTION_FIREWALL",None)
+    monkeypatch.setattr(owner,"inspect",lambda *a,**k:pytest.fail("inspect before firewall"))
+    with pytest.raises(RuntimeError,match="NAMED_FIREWALL"):
+        owner.run("/unused","a"*64)
+
+
+def test_actual_immutable_success_and_failure_reporting(monkeypatch,tmp_path):
+    root,binding,_,calls=fake_run(monkeypatch,tmp_path)
+    def diagnose(plan,reference,path,counts):
+        for name in ("INPUT_QUALIFICATION.json","CHECKPOINT_AUTHENTICATION.json","GRADIENT_DIAGNOSIS.json"):
+            owner.base.publish_json(path,name,{"synthetic":True,"plan":reference})
+        return {"synthetic":True}
+    monkeypatch.setattr(owner,"diagnose",diagnose)
+    terminal=owner.run(binding["path"],binding["sha256"])
+    assert terminal["status"]=="COMPLETE" and len(calls)==1
+    assert {p.name for p in root.iterdir()}==set(owner.OUTPUTS)
+    saved=json.loads((root/"RESULT.json").read_text())
+    assert saved["training_performed"] is saved["TEST_accessed"] is False
+    original_claim=(root/"CLAIM.json").read_bytes()
+    def reject(*a,**k):raise RuntimeError("synthetic_count_or_payload_failure")
+    nextroot=root.parent/"failed-run"
+    monkeypatch.setattr(owner,"inspect",lambda *a,**k:{"plan_value":{
+        "output_root":str(nextroot),"limits":{"synthetic_work":0},"execution":{"internal_seconds":870}},
+        "plan":binding,"policy":{"path":"/synthetic/policy.json","sha256":"b"*64},
+        "payload_guard":{"denied_attempts":0}})
+    monkeypatch.setattr(owner,"diagnose",reject)
+    with pytest.raises(RuntimeError,match="count_or_payload_failure"):
+        owner.run(binding["path"],binding["sha256"])
+    failed=json.loads((nextroot/"TERMINAL.json").read_text())
+    assert failed["status"]=="FAILED_CONSUMED" and failed["exit_code"]==1
+    assert failed["counts"]=={"synthetic_work":0}
+    assert (root/"CLAIM.json").read_bytes()==original_claim
+    assert not (nextroot/"RESULT.json").exists()
+
+
+def test_actual_existing_F1_metadata_builder_without_payload_or_model():
+    # Real JSON/source receipts only. A fresh in-memory scope does not admit a run.
+    policy=json.loads(owner.base.POLICY.read_text())
+    work=policy["current_work"][owner.WORK]
+    work[owner.NODE]={"scope_authorization":owner.SCOPE,"design":owner.DESIGN,
+        "source_preparation_authorized":True,"training_authorized":False,"TEST_authorized":False}
+    frozen_plan=owner._read(work["next_M5_frozen_2023_evaluation"]["jobs"]["inference"]["plan"])
+    sources={**frozen_plan["source_owners"],
+             **{name:owner.base.sha(owner.base.REPO/name) for name in owner.NEW_SOURCES}}
+    sources["scripts/gx1_capped_run.sh"]=owner.base.sha(owner.base.REPO/"scripts/gx1_capped_run.sh")
+    with owner.metadata_only():
+        inputs,metadata,parent=owner._facts(policy,sources)
+    assert set(owner.PAYLOAD_KEYS)<=set(inputs)
+    assert len(sources)==268 and metadata["gradient_panel"]==owner.contract.GRADIENT_PANEL
+    assert metadata["panel_known_counts"]==[96]*7
+    assert set(inputs["source_observation_certificate"])=={"path","sha256"}
+    assert set(metadata["source_observation_certificate_binding"])=={"path","sha256","source_binding_sha256","target_contract_sha256"}
+    assert metadata["source_compatibility"]["previous_model_runtime_and_guards_unchanged"]
+    assert all(Path(inputs[k]["path"]).suffix==".json" for k in (
+        "OOF_plan","source_dataset","source_observation_certificate","native_prior","native_score_certificate"))
+    assert Path(inputs["population_count_helper"]["path"]).suffix==".py"
+    assert parent["model_function"]==owner.contract.MODEL_FUNCTION

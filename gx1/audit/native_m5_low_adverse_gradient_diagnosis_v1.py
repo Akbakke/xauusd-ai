@@ -1,0 +1,512 @@
+"""One-use frozen FINAL/TRAIN96 component-gradient diagnosis; no fit or updates."""
+from __future__ import annotations
+
+_DIRECTION_FIREWALL = None
+if __name__ == "__main__":
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    _DIRECTION_FIREWALL = install_native_m5_direction_io_firewall()
+
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+from unittest.mock import patch
+
+import numpy as np
+
+from gx1.audit import native_m5_price_path_research_v1 as base
+from gx1.audit import native_m5_low_adverse_frozen_eval_v1 as frozen
+from gx1.audit import native_m5_low_adverse_study_v1 as study
+from gx1.audit import native_m5_low_adverse_runtime_v1 as previous_runtime
+from gx1.audit import native_m5_full_direction_study_v1 as old
+from gx1.audit import native_future_state_training_v1 as train
+from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as contract
+
+SCHEMA, KIND, ROLE, NAME = contract.SCHEMA, contract.KIND, contract.ROLE, contract.NAME
+EVIDENCE, WORK, NODE = contract.EVIDENCE, "direction_low_adverse_work", "next_M5_gradient_diagnosis"
+SELF = contract.WORKER
+NEW_SOURCES = {
+    SELF, "tests/test_native_m5_low_adverse_gradient_diagnosis_v1.py",
+    "gx1/audit/native_m5_low_adverse_gradient_runtime_v1.py",
+    "tests/test_native_m5_low_adverse_gradient_runtime_v1.py",
+    "gx1/audit/native_m5_low_adverse_gradient_metrics_v1.py",
+    "tests/test_native_m5_low_adverse_gradient_metrics_v1.py",
+    "gx1/contracts/native_m5_low_adverse_gradient_diagnosis_v1.py",
+    "tests/test_native_m5_low_adverse_gradient_diagnosis_contract_v1.py",
+}
+SCOPE = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_GRADIENT_SCOPE_20261206_001.json"),
+         "sha256": "1092cfce7d0d8127ad470ff07d904cd78677d556f473cfceb62860ccc078bc89"}
+DESIGN = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_GRADIENT_DESIGN_20261206_001.json"),
+          "sha256": "0c01d15fa568692cf912b601245e9b3044ed1909c04d6f0a1310d008f5e0bcc0"}
+LAUNCH_DELTA = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_GRADIENT_LAUNCH_ONLY_DELTA_20261206_001.json"),
+                "sha256": "e9d59b895e602f6e0e7dd34f9babfbe833a65ceba752ae0ee647b0775615a2b1"}
+OUTPUTS = ("CLAIM.json", "INPUT_QUALIFICATION.json", "CHECKPOINT_AUTHENTICATION.json",
+           "GRADIENT_DIAGNOSIS.json", "RESULT.json", "TERMINAL.json")
+PAYLOAD_KEYS = ("feature_archive", "native_fit_arrays", "fit_arrays", "checkpoint")
+
+
+def need(ok, reason):
+    if not bool(ok):
+        raise RuntimeError("M5_FINAL_TRAIN96_GRADIENT_" + reason)
+
+
+def _read(ref):
+    return frozen._read(ref)
+
+
+@contextmanager
+def metadata_only():
+    with frozen.metadata_only():
+        yield
+
+
+def _scope(policy):
+    node = policy["current_work"][WORK][NODE]
+    need(node.get("scope_authorization") == SCOPE and node.get("design") == DESIGN
+         and node.get("source_preparation_authorized") is True
+         and node.get("training_authorized") is False and node.get("TEST_authorized") is False, "OWN_SCOPE")
+    auth = _read(SCOPE)
+    need(auth.get("training_authorized") is False and auth.get("TEST_authorized") is False, "SCOPE_NO_TRAINING")
+    return node
+
+
+def source_compatibility(parent, current):
+    need(type(parent) is dict and len(parent) == 260
+         and type(current) is dict and set(current) == set(parent) | NEW_SOURCES, "EXACT_260_PLUS_8_SOURCES")
+    shell = "scripts/gx1_capped_run.sh"
+    need(all(current[k] == v for k, v in parent.items() if k != shell), "PREVIOUS259_BYTES_UNCHANGED")
+    value = _read(LAUNCH_DELTA)
+    source = (base.REPO / shell).read_text()
+    fragments = value.get("fragments")
+    need(value.get("schema_version") == "gx1_M5_gradient_exact_launch_only_source_delta_v1"
+         and type(fragments) is list and len(fragments) == 5
+         and all(type(v) is dict and set(v) == {"label", "exact_text"}
+                 and type(v["label"]) is str and v["label"]
+                 and type(v["exact_text"]) is str and v["exact_text"] for v in fragments)
+         and len({v["label"] for v in fragments}) == len({v["exact_text"] for v in fragments}) == 5
+         and hashlib.sha256(source.encode()).hexdigest() == current[shell] == value.get("after_sha256"),
+         "EXACT_LAUNCH_DELTA")
+    before = source
+    for fragment in fragments:
+        text = fragment["exact_text"]
+        need(before.count(text) == 1, "EXACT_UNIQUE_LAUNCH_FRAGMENT")
+        before = before.replace(text, "", 1)
+    need(hashlib.sha256(before.encode()).hexdigest() == parent[shell] == value.get("before_sha256"),
+         "RECONSTRUCT_PARENT_LAUNCH_BYTES")
+    return {"previous_owners": 260, "unchanged_nonlauncher_sources": 259,
+            "exact_additive_launch_fragments": 5, "new_owners": 8,
+            "previous_model_runtime_and_guards_unchanged": True}
+
+
+def _facts(policy, source_owners):
+    _scope(policy)
+    design = _read(DESIGN)
+    need(design.get("schema_version") == "gx1_M5_FINAL_TRAIN96_gradient_design_v1"
+         and design.get("scope_authorization") == SCOPE and design.get("name") == NAME
+         and design.get("gradient_panel") == contract.GRADIENT_PANEL
+         and design.get("panel_known_counts") == [96] * 7
+         and design.get("forward_count") == 1 and design.get("autograd_grad_calls") == 6
+         and design.get("fit_or_optimizer_updates") == 0, "FIXED_DESIGN")
+    work = policy["current_work"][WORK]
+    original_jobs = work["next_M5_primary_protocol"]["jobs"]
+    chosen = (("data", original_jobs["data"]),
+              ("scientific", original_jobs["scientific"]),
+              ("warm", original_jobs["warm"]),
+              ("frozen2023", work["next_M5_frozen_2023_evaluation"]["jobs"]["inference"]))
+    inputs, parents = {}, {}
+    for label, job in chosen:
+        refs, plan, result, pairs = frozen._closed(policy, job, label)
+        inputs.update(refs)
+        parents[label] = (plan, result, pairs)
+    sp, sr, scientific_pairs = parents["scientific"]
+    _, data_result, data_pairs = parents["data"]
+    fp, _, _ = parents["frozen2023"]
+    _, warm, _ = parents["warm"]
+    compat = source_compatibility(fp["source_owners"], source_owners)
+    need(all(fp["source_owners"].get(k) == v for k, v in sp["source_owners"].items()
+             if k != "scripts/gx1_capped_run.sh"), "ORIGINAL_SCIENTIFIC_MODEL_SOURCES")
+    # Only these three FIT/feature archives may be opened. SCORE refs in the
+    # immutable fold manifest remain metadata lineage, never payload inputs.
+    keys = ("fold_manifest", "fit_arrays", "target_certificate", "task_contract",
+            "fit_statistics", "normalization", "input_binding", "source_snapshot",
+            "feature_archive", "native_fit_arrays", "native_fit_certificate")
+    inputs.update({key: sp["inputs"][key] for key in keys})
+    m = study.data.metadata(inputs["fold_manifest"])
+    fold, qualified = m["manifest_value"], m["qualified_plan"]
+    from gx1.contracts.native_future_state_provider_hlc_v1 import require_all_tf_provider_hlc_certificate_ref
+    observation_binding = require_all_tf_provider_hlc_certificate_ref(fold["source_observation_certificate"])
+    need(fold["fold_id"] == "F1" and fold["fit"]["rows"] == 70579
+         and fold["fit"]["arrays"] == inputs["native_fit_arrays"]
+         and fold["fit"]["certificate"] == inputs["native_fit_certificate"]
+         and fold["normalization"] == inputs["normalization"]
+         and fold["input_binding_ref"] == inputs["input_binding"]
+         and fold["source_snapshot"] == inputs["source_snapshot"], "EXACT_F1_METADATA")
+    inputs.update(OOF_plan=fold["OOF_plan"], source_dataset=fold["source_dataset"],
+                  source_observation_certificate={k: observation_binding[k] for k in ("path", "sha256")},
+                  native_prior=fold["prior"], native_score_certificate=fold["score"]["certificate"],
+                  population_count_helper=qualified["lineage"]["immutable_population_count_helper"])
+    helper = inputs["population_count_helper"]
+    need(Path(helper["path"]).suffix == ".py" and base.ref(helper["path"]) == helper, "IMMUTABLE_HELPER_BYTES")
+    dataset = _read(inputs["source_dataset"])
+    need(dataset["target_observation_certificate_ref"] == observation_binding,
+         "ORIGINAL_OBSERVATION_CERTIFICATE")
+    for key in ("OOF_plan", "source_dataset", "source_observation_certificate",
+                "native_prior", "native_score_certificate"):
+        _read(inputs[key])
+    task, cert, stats = targets.require_model_data(
+        _read(inputs["task_contract"]), _read(inputs["target_certificate"]), _read(inputs["fit_statistics"]))
+    snapshot = _read(inputs["source_snapshot"])
+    need(snapshot["archive"] == inputs["feature_archive"] and len(snapshot["arrays"]) == 27
+         and task["rows"] == cert["rows"] == 70579
+         and cert["known_counts"] == contract.GRADIENT_PANEL["FIT_known_counts"]
+         and sp["metadata"]["model_contract"]["input_binding"] == fold["input_binding"], "OWN_F1_MODEL_DATA")
+    for key in ("fit_arrays", "target_certificate", "task_contract", "fit_statistics"):
+        ref = inputs[key]
+        need((ref["path"], ref["sha256"]) in data_pairs["FINAL"], "ORIGINAL_DATA_FINAL_MEMBER:" + key)
+    checkpoint = sr["checkpoints"]["FINAL001472"]
+    inputs.update(checkpoint=checkpoint["checkpoint"], checkpoint_receipt=checkpoint["receipt"])
+    need(inputs["checkpoint"] == design["checkpoint"]
+         and all((ref["path"], ref["sha256"]) in scientific_pairs["FINAL"]
+                 for ref in (inputs["checkpoint"], inputs["checkpoint_receipt"])), "ORIGINAL_FINAL_MEMBER")
+    receipt = _read(inputs["checkpoint_receipt"])
+    need(receipt == checkpoint["receipt_document"] and receipt["cursor"] == 1472
+         and receipt["checkpoint"] == inputs["checkpoint"]
+         and receipt["plan"] == inputs["parent_scientific_plan"], "ORIGINAL_FINAL_RECEIPT")
+    panel = warm["steps"][0]
+    need(panel["canonical_batch"] == 0 and panel["rows"] == 96
+         and panel["known_counts"] == design["panel_known_counts"]
+         and all(panel[k] == design["panel_" + k] for k in ("issue_ns_sha256", "source_rows_sha256")),
+         "ORIGINAL_GENUINE_CONTACT_PANEL")
+    inputs.update(design=DESIGN, scope_authorization=SCOPE, launch_source_delta=LAUNCH_DELTA)
+    metadata = {"model_contract": sp["metadata"]["model_contract"],
+        "factory": sp["factory"], "checkpoint_trajectory": sr["trajectory"],
+        "checkpoint_proof": receipt["proof"], "checkpoint_outside": receipt["outside"],
+        "normalization_contract_sha256": sp["metadata"]["normalization_contract_sha256"],
+        "input_binding_contract_sha256": sp["metadata"]["input_binding_contract_sha256"],
+        "native_descriptor": fold["fit"], "native_target_contract": fold["target_contract"],
+        "source_observation_certificate_binding": observation_binding,
+        "feature_headers": snapshot["arrays"], "FIT_target_headers": cert["array_headers"],
+        "gradient_panel": design["gradient_panel"], "panel_known_counts": design["panel_known_counts"],
+        "panel_issue_ns_sha256": design["panel_issue_ns_sha256"],
+        "panel_source_rows_sha256": design["panel_source_rows_sha256"],
+        "source_compatibility": compat}
+    return inputs, metadata, sp
+
+
+def limits():
+    return {**contract.required_limits(), "context_loads": 1}
+
+
+def physical_io(plan):
+    return {"per_path_open_counts": {plan["inputs"][k]["path"]: 4 for k in PAYLOAD_KEYS},
+            "total_payload_opens": 16, "input_container_loads": 4,
+            "input_file_SHA_calls": 12, "output_binary_writes": 0,
+            "own_FIT_after_decode_SHA_added": 1}
+
+
+def build_plan(*, name, role, source_owners, design, runtime):
+    need(name == NAME and role == ROLE and design == DESIGN, "EXACT_NAME_ROLE_DESIGN")
+    need(type(source_owners) is dict and all(type(k) is str and not Path(k).is_absolute()
+         and ".." not in Path(k).parts and type(v) is str and len(v) == 64
+         and set(v) <= set("0123456789abcdef") for k, v in source_owners.items()), "SOURCE_BINDINGS")
+    with metadata_only():
+        policy = json.loads(base.POLICY.read_text())
+        inputs, metadata, scientific = _facts(policy, source_owners)
+    need(type(runtime) is dict, "FRESH_RUNTIME_REQUIRED")
+    core.future_cuda_require_runtime(runtime)
+    train.runtime_compatible(metadata["checkpoint_trajectory"]["runtime_compatibility"], runtime)
+    metadata["runtime"] = runtime
+    plan = {"schema_version": SCHEMA, "kind": KIND, "model_function": contract.MODEL_FUNCTION,
+        "profile": contract.PROFILE, "name": name, "stage": name.lower(), "role": role,
+        "source_commit": base.git("rev-parse", "HEAD"), "source_owners": dict(source_owners),
+        "inputs": inputs, "metadata": metadata, "architecture": scientific["architecture"],
+        "recipe": scientific["recipe"], "payload_keys": list(PAYLOAD_KEYS),
+        "payload_stat": {k: old.payload_stat(inputs[k]) for k in PAYLOAD_KEYS},
+        "limits": limits(), "execution": contract.execution_profile(),
+        "output_root": str(EVIDENCE / name), "output_names": list(OUTPUTS), "max_invocations": 1,
+        "training_authorized": False, "scientific_fit_authorized": False, "TEST_read_allowed": False,
+        "M1_used": False, "GC_used": False,
+        "Entry_Exit_broker_orders_spending_promotion_authority": False}
+    plan["physical_io"] = physical_io(plan)
+    return plan
+
+
+def validate_gate(policy, plan, binding, *, admitted):
+    need(all(policy.get(k) is False for k in base.CLOSED_FLAGS), "GLOBAL_FLAGS")
+    node = _scope(policy)
+    gate, job = policy.get(plan["stage"], {}), node.get("jobs", {}).get(ROLE, {})
+    need(job.get("stage") == plan["stage"] and job.get("plan") == binding
+         and node.get("source_qualification", {}).get(SCHEMA) == gate.get("source_qualification"), "OWN_JOB")
+    need(gate.get("status") == ("ADMITTED_ONE_USE" if admitted else "PREPARED_NOT_ADMITTED")
+         and gate.get("execution_authorized") is admitted and gate.get("plan") == binding
+         and all(gate.get(k) is False for k in ("training_authorized", "scientific_fit_authorized",
+                                              "relaunch_authorized", "TEST_authorized"))
+         and all(type(gate.get(k)) is int and gate[k] == v for k, v in {
+             "max_invocations": 1, "claimed_invocations": 0, "completed_invocations": 0,
+             "remaining_invocations": int(admitted)}.items()), "ONE_USE_GATE")
+    q = _read(gate["source_qualification"])
+    need(q.get("status") == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+         and q.get("source_owner_scopes", {}).get(SCHEMA) == plan["source_owners"], "SOURCE_QUALIFICATION")
+    if admitted:
+        work = policy["current_work"][WORK]
+        need(work.get("active_stage") == plan["stage"] and work.get("active_plan") == binding
+             and work.get("prepared_plan") is None and gate.get("SOURCE_backup_verified") is True, "ACTIVE_SOURCE")
+        receipt, manifest = (_read(gate["SOURCE_backup"][k]) for k in ("receipt", "manifest"))
+        need(receipt.get("label") == "SOURCE" and receipt.get("plan") == manifest.get("plan") == binding
+             and receipt.get("manifest_sha256") == gate["SOURCE_backup"]["manifest"]["sha256"]
+             and all(receipt.get(k) is True for k in ("separate_mac_disk", "F_FULLFSYNC", "independent_member_readback"))
+             and type(receipt.get("members_verified")) is int
+             and receipt["members_verified"] == len(manifest["files"]), "PHYSICAL_SOURCE")
+        pairs = {(v["path"], v["sha256"]) for v in manifest["files"]}
+        required = [binding, gate["source_qualification"]]
+        required += [v for v in plan["inputs"].values() if Path(v["path"]).suffix in (".json", ".py")]
+        required += [{"path": str(base.REPO / k), "sha256": v} for k, v in plan["source_owners"].items()]
+        need(all((v["path"], v["sha256"]) in pairs for v in required), "SOURCE_MEMBERS")
+
+
+def payload_guard(plan):
+    allowed = {plan["inputs"][k]["path"] for k in PAYLOAD_KEYS}
+    suffixes = (".npz", ".npy", ".pt", ".parquet", ".safetensors")
+    state = {"allowed_payload_paths": sorted(allowed), "denied_attempts": 0, "physical_payload_opens": {}}
+    def check(event, args):
+        if event != "open" or not args or isinstance(args[0], int):
+            return
+        try:
+            path = os.fsdecode(os.fspath(args[0]))
+        except TypeError:
+            return
+        candidate = Path(path)
+        if candidate.suffix.lower() not in suffixes and not any(s + "." in candidate.name.lower() for s in suffixes):
+            return
+        mode, flags = args[1] if len(args) > 1 else None, args[2] if len(args) > 2 else 0
+        writing = (isinstance(mode, str) and any(c in mode for c in "wa+")) or (
+            isinstance(flags, int) and bool(flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)))
+        if path not in allowed or path != str(candidate) or writing:
+            state["denied_attempts"] += 1
+            raise PermissionError("M5_FINAL_TRAIN96_GRADIENT_UNBOUND_OR_WRITABLE_PAYLOAD:" + path)
+        state["physical_payload_opens"][path] = state["physical_payload_opens"].get(path, 0) + 1
+    sys.addaudithook(check)
+    return state
+
+
+def inspect(path, sha256, *, admitted):
+    import torch
+    need(Path.cwd().resolve() == base.REPO
+         and base.git("branch", "--show-current") == "work/gx1-current", "CURRENT")
+    binding = {"path": str(path), "sha256": sha256}
+    with metadata_only():
+        path = Path(path)
+        need(path.is_file() and not path.is_symlink() and path.resolve() == path, "CANONICAL_PLAN_FILE")
+        plan = _read(binding)
+        root = Path(plan["output_root"])
+        need(plan.get("schema_version") == SCHEMA and plan.get("name") == NAME
+             and plan.get("source_commit") == base.git("rev-parse", "HEAD")
+             and path == EVIDENCE / (NAME + "_PLAN.json") and root == EVIDENCE / NAME
+             and root.resolve() == root and not root.exists() and not root.is_symlink(), "FRESH_CANONICAL")
+        dirty = set(base.git("diff", "--name-only").splitlines()) | set(base.git("diff", "--cached", "--name-only").splitlines())
+        need(dirty <= {"CURRENT_HANDOVER.md", "NEXT_RUN_POLICY.json"}
+             and all(base.sha(base.REPO / k) == v for k, v in plan["source_owners"].items()), "FROZEN_SOURCE")
+        policy_ref = base.ref(base.POLICY)
+        policy = _read(policy_ref)
+        validate_gate(policy, plan, binding, admitted=admitted)
+        rebuilt = build_plan(name=NAME, role=ROLE, source_owners=plan["source_owners"],
+                             design=plan["inputs"]["design"], runtime=plan["metadata"]["runtime"])
+        need(plan == rebuilt and not torch.cuda.is_initialized(), "CANONICAL_NO_PAYLOAD_NO_CUDA")
+    live = core.collect_future_cuda_runtime_metadata()
+    core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
+    return {"plan": binding, "plan_value": plan, "policy": policy_ref, "output_root": str(root),
+            "preflight": not admitted, "live_runtime": live, "payload_guard": payload_guard(plan)}
+
+
+@contextmanager
+def no_training(counts):
+    import torch
+    def forbidden(*args, **kwargs):
+        raise RuntimeError("M5_FINAL_TRAIN96_GRADIENT_TRAINING_OR_WRITE_FORBIDDEN")
+    actual_grad, actual_load = torch.autograd.grad, torch.load
+    def gradient(*args, **kwargs):
+        counts["autograd_grad_calls"] += 1
+        need(counts["autograd_grad_calls"] <= 6, "AUTOGRAD_LIMIT")
+        return actual_grad(*args, **kwargs)
+    def load(*args, **kwargs):
+        counts["checkpoint_loads"] += 1
+        need(counts["checkpoint_loads"] <= 1, "CHECKPOINT_LOAD_LIMIT")
+        return actual_load(*args, **kwargs)
+    with patch.object(torch, "save", forbidden), patch.object(torch.optim.Optimizer, "__init__", forbidden), \
+         patch.object(torch.Tensor, "backward", forbidden), patch.object(torch.autograd, "backward", forbidden), \
+         patch.object(torch.autograd, "grad", gradient), patch.object(torch, "load", load), \
+         patch.object(targets, "fit_statistics", forbidden):
+        yield
+
+
+def qualify_context(plan, counts):
+    from gx1.contracts import market_state_native_m5_feature_inputs_v1 as feature_owner
+    from gx1.contracts import entry_model_native_input_normalization_v1 as norm
+    from gx1.features import htf_features as htf
+    ctx, target, stats = study.context_loader(plan)("fit", counts)
+    # This original loader hashes own FIT before decode but has no after-hash.
+    # Add its missing decode bookend explicitly; the old helper stays unchanged.
+    need(base.ref(plan["inputs"]["fit_arrays"]["path"]) == plan["inputs"]["fit_arrays"], "OWN_FIT_AFTER_DECODE_SHA")
+    provider, rows, issue = ctx["provider"], ctx["source_rows"], target["issue_ns"]
+    need(ctx["population"] == "fit" and ctx["rows"] == len(rows) == len(issue) == 70579
+         and np.array_equal(rows, target["source_rows"])
+         and np.array_equal(ctx["truth"]["issue_ns"], issue)
+         and np.all(np.diff(rows) > 0) and rows[0] >= 0 and rows[-1] < len(provider.issue_ns)
+         and np.array_equal(provider.issue_ns[rows], issue)
+         and np.array_equal(provider.source_row[rows], rows)
+         and target["target_mask"].sum(axis=0).tolist() == [70311] * 7, "WHOLE_F1_FIT_AXES")
+    ready, support = provider.readiness_report(rows), provider.support_report(rows)
+    need(ready["input_not_ready"] == 0 and all(v == 0 for v in ready["failed_conditions"].values()), "ALL_FIT_INPUT_READY")
+    need(all(all(v == r["physical_rows"] for v in r["observed_counts"])
+             for r in support["surfaces"].values()), "PHYSICAL_WINDOWS_OBSERVED")
+    normalization = ctx["normalization"]
+    positions = provider._feature_positions(rows)
+    categories = provider.surfaces["ctx_cat"][positions]
+    domain = normalization["ctx_cat"]
+    need(all(np.isin(categories[:, i], domain["domains"][name]).all()
+             for i, name in enumerate(domain["field_names"])), "CATEGORY_DOMAINS")
+    causal = {}
+    for tf in provider.tf_tails:
+        tails = provider.tf_tails[tf][rows]
+        left = tails - feature_owner.WINDOWS[tf] + 1
+        need(np.all(left >= 0)
+             and np.all(provider.tf_times[tf][tails] + int(htf.MULTI_TF_SHIFT[tf].value) <= issue)
+             and np.all(provider.tf_source_rows[tf][tails] - provider.tf_source_rows[tf][left]
+                        == feature_owner.WINDOWS[tf] - 1), "CAUSAL_NATIVE_WINDOW:" + tf)
+        causal[tf] = {"rows": len(rows), "window": feature_owner.WINDOWS[tf]}
+    surfaces = [
+        ("signal", provider.surfaces["signal"], provider._feature_positions(
+            feature_owner._window_union(rows, feature_owner.MODEL_NATIVE_SEQ_LEN, len(provider.issue_ns)))),
+        ("ctx_cont", provider.surfaces["ctx_cont"], positions)]
+    for tf in provider.tf_tails:
+        take = feature_owner._window_union(provider.tf_tails[tf][rows], feature_owner.WINDOWS[tf], len(provider.tf_times[tf]))
+        surfaces.append(("mtf_" + tf.lower(), provider.tf_values[tf], take))
+    physical = {}
+    for name, matrix, take in surfaces:
+        for left in range(0, len(take), 2048):
+            norm.apply_surface_normalization(matrix[take[left:left + 2048]], normalization["surfaces"][name])
+        physical[name] = len(take)
+    take = np.arange(96, dtype=np.int64)
+    need(all(base.digest(target[key][take]) == plan["metadata"]["panel_" + key + "_sha256"]
+             for key in ("issue_ns", "source_rows"))
+         and target["target_mask"][take].sum(axis=0).tolist() == [96] * 7, "EXACT_ORIGINAL_TRAIN96_PANEL")
+    counts.update(input_npz_decodes=3, source_arrays_decoded=47, feature_fields_decoded=27, full_input_qualifications=1)
+    return ctx, target, stats, {
+        "rows": len(rows), "full_FIT_axis_authenticated": True, "SCORE_payload_used": False,
+        "issue_ns_sha256": base.digest(issue), "source_rows_sha256": base.digest(rows),
+        "readiness": ready, "support": support, "causal_windows": causal,
+        "frozen_transform_domain_physical_rows": physical, "category_domain_all_rows": True,
+        "panel_issue_ns_sha256": base.digest(issue[take]), "panel_source_rows_sha256": base.digest(rows[take]),
+        "panel_known_counts": [96] * 7, "provider_gathers_before_model": 0,
+        "model_constructed_at_qualification": False}
+
+
+def diagnose(plan, binding, root, counts):
+    import torch
+    from gx1.models import native_m5_low_adverse_mean_v1 as means
+    from gx1.audit import native_m5_low_adverse_gradient_runtime_v1 as runtime
+    ctx, target, stats, proof = qualify_context(plan, counts)
+    input_proof = base.publish_json(root, "INPUT_QUALIFICATION.json", {"plan": binding, **proof})
+    current_runtime = core.future_cuda_seed_and_runtime(plan)
+    model = means.build_model(input_normalization=ctx["normalization"], input_binding=ctx["input_binding"],
+        architecture=plan["architecture"], task_contract=ctx["task_contract"],
+        target_certificate=ctx["target_certificate"], fit_statistics=stats, device=torch.device("cuda:0"))
+    counts["model_constructions"] += 1
+    need(model.research_objective == plan["metadata"]["model_contract"]
+         and old.cuda_state(model) == plan["metadata"]["factory"]["factory_state"]
+         and old._qualification_outside(model) == plan["metadata"]["factory"]["outside"], "ORIGINAL_FACTORY_CONTRACT")
+    need(base.ref(plan["inputs"]["checkpoint"]["path"]) == plan["inputs"]["checkpoint"], "CHECKPOINT_FILE_BEFORE")
+    checkpoint = torch.load(plan["inputs"]["checkpoint"]["path"], map_location="cpu", weights_only=True)
+    restored = frozen.restore_frozen(model, checkpoint, plan, plan["metadata"]["runtime"])
+    counts["model_restores"] += 1
+    need(base.ref(plan["inputs"]["checkpoint"]["path"]) == plan["inputs"]["checkpoint"], "CHECKPOINT_FILE_AFTER")
+    authentication = base.publish_json(root, "CHECKPOINT_AUTHENTICATION.json", {"plan": binding, **restored})
+    before, outside = old.cuda_state(model), old._qualification_outside(model)
+    report = runtime.audit(model, ctx, target, plan, counts)
+    need(old.cuda_state(model) == before and old._qualification_outside(model) == outside
+         and train.checkpoint_proof(checkpoint) == plan["metadata"]["checkpoint_proof"],
+         "FINAL_MODEL_RNG_MODES_OUTSIDE_FULL10_BOOKENDS")
+    diagnosis = base.publish_json(root, "GRADIENT_DIAGNOSIS.json", {"plan": binding, **report})
+    return {"diagnosis": diagnosis, "input_qualification": input_proof,
+        "checkpoint_authentication": authentication, "runtime": current_runtime,
+        "state_RNG_modes_preserved": True, "checkpoint_full10_preserved": True,
+        "scientific_qualification": "MECHANICAL_PANEL_DIAGNOSIS_NOT_PREDICTIVE_UTILITY"}
+
+
+def _final_bookends(plan, policy_ref, guard):
+    need(base.ref(base.POLICY) == policy_ref
+         and all(base.sha(base.REPO / k) == v for k, v in plan["source_owners"].items()), "SOURCE_POLICY_BOOKENDS")
+    need(all(old.payload_stat(plan["inputs"][k]) == v for k, v in plan["payload_stat"].items())
+         and all(base.ref(v["path"]) == v for v in plan["inputs"].values()
+                 if Path(v["path"]).suffix in (".json", ".py"))
+         and all(base.ref(plan["inputs"][k]["path"]) == plan["inputs"][k] for k in PAYLOAD_KEYS)
+         and guard["denied_attempts"] == _DIRECTION_FIREWALL["denied_attempts"] == 0, "INPUT_BOOKENDS")
+    need(guard["physical_payload_opens"] == plan["physical_io"]["per_path_open_counts"], "EXACT_16_INPUT_OPENS")
+
+
+def run(path, sha256, *, preflight=False):
+    need(type(_DIRECTION_FIREWALL) is dict and _DIRECTION_FIREWALL.get("denied_attempts") == 0,
+         "NAMED_FIREWALL_REQUIRED")
+    bound = inspect(path, sha256, admitted=not preflight)
+    plan, binding, policy_ref, guard = (bound[k] for k in ("plan_value", "plan", "policy", "payload_guard"))
+    # The new execution contract invokes the unchanged resource/power guards once.
+    execution = contract.require_execution(path, sha256, ROLE, bound_metadata=bound,
+        environ=dict(os.environ), argv=sys.argv, executable=sys.executable, cwd=str(Path.cwd()))
+    if preflight:
+        return {"status": "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL", "plan": binding, "execution": execution}
+    root = Path(plan["output_root"])
+    root.mkdir()
+    claim = base.publish_json(root, "CLAIM.json", {"plan": binding, "policy": policy_ref,
+        "pid": os.getpid(), "observed_utc": datetime.now(timezone.utc).isoformat(), "execution": execution})
+    def timeout(_signal, _frame):
+        raise TimeoutError("M5_FINAL_TRAIN96_GRADIENT_DEADLINE")
+    previous = signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(plan["execution"]["internal_seconds"])
+    began = time.monotonic()
+    counts = dict.fromkeys(plan["limits"], 0)
+    try:
+        with no_training(counts):
+            report = diagnose(plan, binding, root, counts)
+        need(counts == plan["limits"], "EXACT_WORK_COUNTS")
+        _final_bookends(plan, policy_ref, guard)
+        need({p.name for p in root.iterdir()} == set(OUTPUTS) - {"RESULT.json", "TERMINAL.json"}, "EXACT_OUTPUT_INVENTORY")
+        result = base.publish_json(root, "RESULT.json", {"schema_version": SCHEMA + "_result",
+            "complete": True, "role": ROLE, "plan": binding, "claim": claim, **report,
+            "counts": counts, "elapsed_seconds": time.monotonic() - began, "execution": execution,
+            "payload_guard": guard, "direction_io_firewall": _DIRECTION_FIREWALL,
+            "source_unchanged": True, "policy_unchanged": True, "all_input_bookends": True,
+            "TEST_accessed": False, "SCORE_payload_used": False, "training_performed": False,
+            "economic_edge_proven": False})
+        terminal = {"status": "COMPLETE", "exit_code": 0, "plan": binding, "claim": claim,
+                    "result": result, "test_data_used": False}
+        base.publish_json(root, "TERMINAL.json", terminal)
+        return terminal
+    except BaseException as exc:
+        base.publish_json(root, "TERMINAL.json", {"status": "FAILED_CONSUMED", "exit_code": 1,
+            "plan": binding, "claim": claim, "counts": counts, "error_type": type(exc).__name__,
+            "error": str(exc), "test_data_used": False})
+        raise
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def main():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--plan-json", type=Path, required=True)
+    parser.add_argument("--plan-sha256", required=True)
+    parser.add_argument("--preflight", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(run(args.plan_json, args.plan_sha256, preflight=args.preflight), allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
