@@ -1,163 +1,140 @@
 # CURRENT HANDOVER — GX1, 06.12.2026
 
-## Aktivt årsaksmål og status
+## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_PREPARATION`.
-Brukeren06.12 ber om målrettet årsaksarbeid: hvorfor gir genuine indikatorer og
-fem TF ikke stabile prognoser om nyttige svingninger med liten konservativ MAE
-før MFE? Målet er aktivt, ikke oppnådd. Teknisk PASS er ikke prognosenytte/edge.
-NEXT_RUN_POLICY er eneste statuseier. Prosess og eksakte kvitteringer overstyrer prosa.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION`.
+Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
+ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
+MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
+NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal er `M5_FROZEN_2023_INFERENCE_20261206_002`, COMPLETE/exit0,
-181,819988s, forbrukt1/1/0. Hele matchedkontrollen er fullført, vitenskapelig negativ.
-Ingen aktiv eller forberedt plan; alle seks globale treningsporterfalse. EgenSCI001,
-SavedQA002 og frossen2023_002 er lukket/forbrukt, ingen relaunch eller nyfit.
-TERMINALs manglende source_unchanged beholdesnull med separat RESULT-vitne=true.
-Originalkvitteringer/checkpoints er urørt. Hovedmålet er fortsatt aktivt, ikke oppnådd.
+Siste ekte terminal: `M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001`,
+COMPLETE/exit0, forbrukt 1/1/0. Den har eksplisitt source_unchanged=true og
+TEST=false. Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
+Alle tidligere fit-/inference-/auditplaner er fortsatt lukket og forbrukt.
+Neste scope tillater bare kildeforberedelse til en ny, separat klokkeaudit.
 
-## Hovedfunn så langt
+## Påviste forhold i den aktive modellen
 
-Originalmodellen lærer lite Q/A-kontrast på heleFIT og overfører svakt til senere
-eksponert utvikling2022/2023. Alle fem TF er inputs, men kandidaten har bare sju
-M5+300s-mål. Dette kvalifiserer ikke egne prognoser over timer/dager.
-[Opprinnelig diagnose](docs/M5_POST2023_ZERO_FIT_DIAGNOSIS_20261206.json).
+Modellen bruker fem TF som inputs, men superviseres bare på sju M5/300s-mål.
+Høyere-TF-inputs betyr ikke at prognoser over timer/dager er trent eller kvalifisert.
+FINAL/TRAIN96-auditene fant kontakt fra alle seks tapsgradienter til 88 familie-/TF-
+ruter og 557 tensorer. Ingen genuine kontinuerlige felt var frakoblet på panelet;
+82 nullpartials var 75 dedupliserte kontekstaliaser og 7 nominelle kategorier.
+Dette beviser kontakt, ikke individuell indikator-/TF-nytte.
 
-FINAL/TRAIN96-audit001/002: alle seks tapsgradienter når88familie-/TF-ruter og
-557tensorer. Ingen frakoblede genuine kontinuerlige felt målt på panelet;
-82nullpartials er75dedupliserte kontekstaliaser+7nominale kategorier. Kontakt er
-ikke indikatornytte. LowerMAE/kontrast motvirker hverandre i30/35backbonegrupper,
-men samlet lokalt F64-AdamW-forslag støtter kontrast.99,9853% av forslagsnorm² er
-backbone; rå readoutgradientdominans beviser ikke stillestående backbone.
-Nativeendeligsteg/historiskårsak er ikke bevist; ingen gjettet global feilgrense.
+LowerMAE og kontrast motvirket hverandre lokalt i 30/35 backbonegrupper, men samlet
+F64-AdamW-forslag støttet kontrast. 99,9853% av forslagsnorm² var backbone; rå
+readoutgradientdominans beviser ikke stillestående backbone. Ingen parameter ble
+oppdatert i denne diagnosen. Native endelig steg/historisk årsak er ikke isolert.
 [Gradient](docs/M5_FINAL_TRAIN96_GRADIENT_REVIEW_20261206.json),
 [optimizer](docs/M5_FINAL_TRAIN96_OPTIMIZER_REVIEW_20261206.json).
 
-## Matchet kausal kontroll er gjennomført
+## Matchet lower-supervisjonskontroll er fullført
 
-Bare direkte lowerUP/DOWN-supervisjon er fjernet: ACTIVE(0,1,3,4,6)/original7.
-Samme genuineinputs/femTF, targets/masks/RMS, arkitektur/physicaldecode, factory/
-RNG/seed, kronologisk batchorden, AdamW/clipping og toF1-pass/1472updates.
-[Design](docs/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206.json).
-Lowerlatentene får fortsatt upper-gradient; lowerutgangene er ikke identifiserte
-superviserte middelverdier i nyarm. All7/lowerfeil er deskriptive, ingen adopsjon.
+Én ny arm fjernet bare direkte lowerUP/DOWN-loss: ACTIVE(0,1,3,4,6)/original7.
+Samme genuine inputs/TF, factory/RNG/seed, targets/masker/RMS, physicaldecode,
+batchorden, AdamW/clipping og to F1-pass/1472updates. Egen INITIAL matchet originalens
+hele FIT-prognoser bitidentisk; WARM/COLD beviste headmasker, kontakt og full10-paritet.
+Originalkontrollen ble gjenbrukt, ingen ekstra controlfit eller tekniske initializervekter.
 
-Egen INITIAL002 matcher originalens vekter/buffere/RNG og heleFITprognoser
-bitidentisk når bare kontraktidentitetsbufferen projiseres eksternt. WARM001 og
-COLD001 beviser nytap/headmasker/88ruter og freshprocess full10/outside bitparitet.
-[INITIAL](docs/M5_MATCHED_LOWER_INITIAL_REVIEW_20261206.json),
-[WARM/COLD](docs/M5_MATCHED_LOWER_WARM_COLD_REVIEW_20261206.json).
-
-Scientific001: COMPLETE2780,458334s;1472updates,2301forwards/353197rowvisits,
-énfreshmodel/tomAdamW,0checkpointloads/restores/statfits/TEST. Alle1472batchhashes
-matcher originalkontrollen; samme273sourceeiere og bokenderbestod.736batch/pass,
-tail19 beholdt. HeleFIT70579 etterbeggepass; fastSCORE2022 70881 etter sistepass.
-378uavhengige JSON-kontroller,0avvik. Fysisk SOURCE382/FINAL136 på separatMac.
-
-Native perhead-MSE manglet Q/A-kryssresidualene. SavedQA002 leste derfor kun seks
-lagredeNPZ/26felt,12SHA-bokender,0NN/model/fit/updates.16gamle Q/A-positivkontroller
-har residual0;153uavhengige sammenligninger ga0avvik. FIT70311known+268UNKNOWN,
-SCORE2022 70614+267 beholdt;0knowninvalid.001 var superseded førCLAIM fordi privat
-publisher vistefinalnavn førfsync;002 bruker eksisterende atomiskpublisher.001 er urørt.
-
-| MSE-endring ny−original, ATR² (positivt er verre) | Q | A |
+| Q/A MSE-endring ny−original, ATR²; positivt er verre | Q | A |
 |---|---:|---:|
-| HeleFIT pass2 |+0,000533449645|+0,000785339193|
+| FIT pass2 |+0,000533449645|+0,000785339193|
 | SCORE2022 |+0,000276689405|+0,000461349593|
 | SCORE2023 |+0,000230335871|+0,000486846838|
 
-Nyarm er fortsatt bedre enn egenFIT-konstant påFIT, men beggeQ/A er dårligere enn
-konstanten i både2022 og2023. Direkte lowerfjerning forbedrer ingen av de to primærkontrastene
-på disse populasjonene. Lokalgradientmotvirkning er derfor ikke tilstrekkelig
-forklaring på svak læring i dette ene matchede oppsettet. Énseed/tofastepass er
-ikke en generell dom over loss, kapasitet eller indikatorene.
+Begge kontraster forverres på alle tre populasjoner. Begge er også verre enn egen
+FIT-konstant i 2022/2023. Dette svekker den konkrete hypotesen om at direkte lower-
+supervisjon er hovedårsaken i dette ene matchede oppsettet; det opphever ikke lokal
+motvirkning eller beviser generell indikatorunyttighet. Common-feil kan falle mens
+kontrastfeil øker: MSE(eU−eD)=MSE(eU)+MSE(eD)−2E[eUeD].
 
-Allefire2022path-marginaler bedres, mens kontrasten forverres. Regnskapet lukker:
-MSE(eU−eD)=MSE(eU)+MSE(eD)−2E[eUeD]. Fellesnivåfeilen faller; kontrastfeilen
-øker. Råtverrmomentet er ikke sentrert korrelasjon eller optimizerårsak.
-[Samlet scientific/Q/A-review](docs/M5_MATCHED_LOWER_SCIENTIFIC_REVIEW_20261206.json).
+Frossen egenFINAL2023: COMPLETE181,819988s, 277B256/tail28, 70684 issues med
+70427 known/257 UNKNOWN beholdt. Null updates/optimizer/refit; full10/RNG/modes og
+alle bokender bevart. Vitenskapelig NOT_QUALIFIED: 6 gunstige punktfortegn, men bare
+4/12 intervaller støtter, alle mot egenT; ingen mot LONG/SHORT. Gamle/nye selekterte
+pathmidler ble ikke sammenlignet på ulike kohorter. 2022/2023 er eksponert utvikling.
+[Samlet årsakskontroll](docs/M5_MATCHED_LOWER_SCIENTIFIC_REVIEW_20261206.json).
+Science SOURCE382/FINAL136 og frozen2023 SOURCE447/FINAL183 er fysisk verifisert.
+Ingen adopsjon, TEST, handelsøkonomi eller stabil edge er kvalifisert.
 
-Scienceguard1754samples/child0:GPU63/72°C,199,76W,10066MiB;CPU47°C/36,293W;
-minhost55,204GB/commit49,233GB.200W-start og alle eksisterende grenserbestod.
-SavedQA-metadata25filer er F_FULLFSYNC/hash/uavhengig readback-verifisert påMac;
-alle6NPZ og273kilder er bevist dekket av eksisterende fysiskeSOURCE/FINAL, ikke
-kopiert om igjen. Ingen rådata, parentvekter eller nye vekter er pushet.
+## TRAIN-støtteauditen er nå gjennomført
 
-## Frossen2023 er også gjennomført
+[Samlet bevis](docs/M5_TRAIN_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_REVIEW_20261206.json).
+Én eksisterende F1_NPZ, bare issue_ns/source_rows/regression/regression_mask/
+regression_available_ns: 1NPZ/5 arrays/2 SHA-bokender/3 åpninger, null NN/model/fit/
+features/PT/SCORE/TEST. 70579 issues og alle UNKNOWN beholdt. 35 kolonner, header-
+hasher, akser, known-domener, UNKNOWN NaN/−1 og endpoint=issue+varighet<foldcutoff
+bestod. Rene issue-vinduer på 5/15/60/240/1440min, ikke neste hele native TF-bar.
+ATR er per TF etter deklarert kontrakt; den ble ikke rekonstruert fra rådata.
 
-EgneFINAL001472-vekter, samme ferdige2023data/creation-scope og låst Q/A/uncertainty.
-70684issues/70427known/257UNKNOWN beholdt;277B256forward/tail28. Én modell/strict
-model-onlyrestore, full10/RNG/modes og alle source/policy/inputbokenderbevart.
-0optimizer/backward/updates/refit/F1-targetpayload/TEST.19fysiske payloadåpninger,
-3NPZ/47felt+1PT; begge IO-vakter denied0.493uavhengige kontroller,0avvik.
-SOURCE447/FINAL183 fysisk F_FULLFSYNC/hash/uavhengig medlemsreadback på separatMac.
+| TF | Terminal known | Alle seks path known | Alle sju samtidig | Nullbatcher terminal / hvert path-hode |
+|---|---:|---:|---:|---:|
+| M5 |70311|70311|70311|0 / 0|
+| M15 |69794|69871|69775|0 / 0|
+| H1 |67486|67901|67373|0 / 0|
+| H4 |65429|60215|57959|0 / 1, kun tailbatch735|
+| D1 |56483|13002|0|94 / 552|
 
-Vitenskapelig `COMPLETE_NOT_QUALIFIED`: alle6pooledpunkter har gunstig fortegn,
-men bare4/12dag-/ukeintervaller støtter, alle mot egenT. Alle8intervaller mot
-alltidLONG/SHORT krysser0.309dag-/52ukeblokker,10000gyldige replikater hver,
-0udefinerte; ingen n_eff/uavhengighetsgaranti. Old/new-utvalgte pathmidler er ikke
-sammenlignet på ulike sidekohorter. Q/A-heleknownMSE er direkte sammenlignbar.
-NyQ er verre ennoriginal9/12måneder, A10/12, kun deskriptivt/ingen nyevalg.
+736 B96-batcher/tail19: bare 95 har positiv støtte for alle35; 641 har minst ett
+nullhode. 3412 hode/batch-par har null støtte: 3406 D1 og 6 H4. D1 terminal/path-
+kjente sett er helt disjunkte; 1094 issues har ingen av dem. Derfor er også all35-
+radinterseksjonen null. D1 har ingen terminal- eller path-støtte i batchene
+181,667,668,721,722. Alle heltallslukkinger stemmer; uavhengig review1612/0avvik.
 
-Guard120samples/child0:GPU60/66°C,189,04W,1534MiB;CPU41°C/26,054W;
-minhost52,885GB/commit55,422GB. Faktisk200W-start og alle opprinnelige grenserPASS.
-Første signerte2s-probe feilet førpreflight/CLAIM; uendret andreprobe/preflightbestod,
-ingen nettverk-/timeout-/vaktendring. Varig timeoutårsak er ikke fastslått.
-71workercases,28privatebackup-guards og382readercases bestod; uendrede tester gjenbrukes.
-Bare to av273jobbeiere ble endret til nyfrossenroute; numerisk core/guards uendret.
+Viktig: dagens WIDTH7 maskedMSE krever positiv knowncount per hode/batch, ikke
+samme kjent rad for alle hoder. Radinterseksjon0 alene forbyr ikke koordinatvisloss.
+Det konkrete hinderet for en utvidelse med samme støttekrav er de 641 nullbatchene.
+Dagens M5-only-loss har støtte i alle batcher; dette forklarer ikke M5-fit-svikten.
+Ingen 35-outputmodell, ny loss eller ny trening er kvalifisert.
 
-## Neste falsifiserbare årsakskontroll
+SOURCE297/FINAL29 er F_FULLFSYNC/hash/uavhengig readback-verifisert på separatMac.
+Inputarkivet ae5ba534… er allerede dekket av EVENTS_001_FINAL; ingen ny råkopi.
+Støttefunksjonen er additiv i eksisterende metrics-eier, gammelt funksjonsprefiks er
+byteuendret. 61metrics-,20metadata-/operator- og37backupguard-cases bestod. Første
+57-feltsforventning ble rettet før plan/payload til certens faktiske56 felt; feillogg
+bevart. Ingen masker, censor, priser, kalender eller modell ble endret i auditen.
 
-Aktivscope: `next_issue_relative_5TF_target_support_audit`, kilde/testkvalifisert.
-Ingen nyplan, payloadjobb, NN eller fit er innrømmet. Gammelmatched/frozen-scope er
-lukket og kan ikke brukes pånytt. Nybounded TRAIN-only audit kan kvalifiseres under
-stående lokal autoritet uten rutinemessig brukerspørsmål.
+## Neste falsifiserbare kontroll: uavhengig tids-/gapklokke
 
-Nytt dokumentert dekningsgap: aktivsupervisjon er M5/300s/førstesju targets.
-HøyereTF-inputs innebærer ikke supervisjon av prognoser over timer/dager. Eksisterende
-arkiv har allerede35ATR-targets for issue-relative5/15/60/240/1440minutter. Dette er
-elapsedvinduer fra M5-issue, ikke neste hele nativeTF-bar. Terminal krever eksakt
-M5-close på issue+varighet; kjent availability=endpoint og endpoint<TRAINcutoff.
-ATR er egenTFs sist tilgjengeligeWilderATR14 etter deklarert kontrakt. D1=24timer,
-ingen fler-døgns-/holdregel. Ingen nyepriser/targets trenger genereres for støtteauditen.
+Statuseier: `next_F1_temporal_gap_clock_audit`. Scope og metadataproveniens ligger i
+policy. Bare kildeforberedelse er autorisert; ingen ny plan/payload/admission ennå.
+D1-mønsteret må avklares før et større treningsmål tas i bruk.
 
-Eksisterende coverage-metadata deklarerer path-known av70579:
-M5=70311,M15=69871,H1=67901,H4=60215,D1=13002. D1 har57529sensurerte issues med
-code2(manglende forventet åpenbar) og48empty. Dette er en faktisk metadataindikert
-støttebegrensning, ikke en bevist klokke-/rådatadefekt eller forklaring på M5-fit.
+Kildekontrakten ekskluderer bare ukestenging [fredag17:00,søndag18:00) America/New_York,
+ikke deklarerte daglige pauser/helligdager. Expected/missing gjelder BARSTART; riktig
+endpoint-slot er endpoint−300s. Full path kan være kjent når endpointet ligger i
+ukestenging, mens eksakt terminal forblir UNKNOWN. Daglige kildehull kombinert med
+ukestengte endpoints er en plausibel forklaring, ikke en bevist feil eller off-by-one.
 
-Minste nestejobb leser kun issue_ns/source_rows/regression/regression_mask/
-regression_available_ns fra det ene eksisterende F1_FIT_TARGETS.npz. Verifiser35
-kolonner/dtype/UNKNOWN/domene/endpointmodenhet og støtte i alle736B96batcher/tail19,
-uten å fjerneissues/fylle/klippe/endrecensor. Gjenbruk schema/cert/coverage i stedet
-for å beviseeksistens/horizonter en gangtil. Dagens allhead-positive tapsgate kan
-ikke ukritisk gjenbrukes før nullstøttebatcher er målt.
+Neste minimum er temporal-only replay av de eksisterende F1-tids-/censor-/tellefeltene
+mot bare issue_ns fra den autentiserte råtapen. Ingen pris-/ATR-/featuredekoding,
+regenerering, maskereparasjon eller ny læring. Sammenlikn expected/observed/missing,
+firstgap/prefix, eksakt terminal og originale masker/censor. Gjentakende hull er
+ikke automatisk autorisert markedslukking. Klokkeeieren må bindes eksplisitt; den
+ligger utenfor de tidligere273 jobbeierne.
 
-Støttekoden er additiv i eksisterende metrics-eier; hele tidligerefunksjonsprefikset
-er byteuendret.61puremetrics-,20operator-/metadata- og37backupguard-casesPASS.
-Actualmetadata matcher model_schema-eieren; originalcerten deklarerer56arkivfelt,
-men bare5skal dekodes. Første hardkodede57-forventning ble avvist førplan/CLAIM/
-payload og rettet til certens eksaktefeltsett; feilloggbevart. Ingen actualsupport-
-PASS påstås før engangsjobben.307386681byte-F1arkivet er allerede fysiskdekket av
-EVENTS_001_FINAL med matchende ae5ba534…-medlem; ikke kopier råarkivet pånytt.
+F1 i EVENTS_001 er fold-projisert til 2022-01-01, inkludert path_mature og censor,
+ikke urørt RAW_001 med global2026-01-cutoff. Endpoint er uendret. Reproduser samme
+project_raw-semantikk og spør aldri etter F1-observasjoner ved/etter cutoff.
+Rå issue_ns-feltet har 1215513 elementer fra 2009-06-01T00:05Z til
+2026-06-30T23:55Z ifølge autentisert originalprodusent. Siste verdi er strengt før
+forseglingen2026-07-01. Rawcertens2026-01-cutoff avgrenser bare avledet prefix,
+ikke hele råfeltet. Hele klokkeinputen er derfor førseglet kontekst, ikke kun2021;
+alle replay-/histogramspørringer skal begrenses til F1. Ingen SCORE/TEST-utfall leses.
 
-Disse5feltene kan ikke selv revidere rååpningstidsklokke, ATR-asof eller nativebar-
-alignment. Eventuell gapårsaksrevisjon krever separat bundne råfelt; ukjent bevares.
-Individuell indikator-/TF-nytte, lengrehorisonters prognosenytte, stabil generalisering
-og handelsøkonomi er fortsatt åpne. Alle2022/2023resultater er eksponert utvikling,
-ikke urørt bekreftelse. Ingen adopsjon eller loss-/horizon-/threshold-/epochutvalg.
+## Arbeidsgrenser
 
-## Arbeidsgrenser og bevis
-
-Bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`. Les GX1_RULES.md
-helt, branch/log og `bash scripts/gx1_handover.sh --check`. Mac er lagring.
-Bevar33private untracked `configs/research/NATIVE_TA_OOF_*`; forventet
-BLOCK_DIRTY_WORKTREE og bredere OPEN_QUALIFICATION_REQUIREMENTS er ingen admission.
-Integrator kvalifiserer eksakte lokale steg uten gjentatte brukerspørsmål innen
-stående autoritet. Én capped tungjobb; frys kilde/policy under faktisk kjøring.
+Bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`; Mac er lagring.
+Les GX1_RULES.md helt, branch/log og `bash scripts/gx1_handover.sh --check`.
+Bevar33 private untracked NATIVE_TA_OOF-planer. BLOCK_DIRTY_WORKTREE og bredere
+OPEN_QUALIFICATION_REQUIREMENTS er forventet observasjon, ingen admission.
+Eksakt kvalifisert lokalt steg kan registreres under stående autoritet uten nye
+rutinespørsmål. Én capped tungjobb; kilde/policy fryses under faktisk kjøring.
 Stabil langkjøring sjekkes omtrent15–30minutt, ingen minuttvis modellpolling.
-Ingen M1/GC/ekstern makroinnføring, TEST, handel/broker/spending/promotion.
-DATA/RUNS ryddes bare med retention-eier. Periodisk omstart07/19Oslo beholdes med
-skipvedaktivitet/ukjent; ingen omstart inngår i denne studien.
+Ingen M1/GC/ekstern makroinnføring, TEST, broker/handel/spending/promotion.
+DATA/RUNS ryddes bare med retention-eier. Ingen sletting eller omstart inngår her.
 Evidensrot `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`;
-separatMac `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
-EksakteSHA/status i policy/reviewene; eldre detaljer finnes i Git og bevisene.
+Mac `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Indikator-/TF-verdi, timer/dager-prognoser, generalisering og handelsnytte gjenstår.

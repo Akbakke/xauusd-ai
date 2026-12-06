@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_PREPARATION",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Matchedlower-removal cycle complete: Q/AworseFIT/2022/2023,noadoption. Activecausegoal nextisexisting35issue-durationTRAINtarget support/endpointaudit; nojobadmitted.",
+    "current_activity": "35targetTRAINauditcomplete:641null-supportbatches,D1terminal/pathdisjoint. NextsourcepreparationisindependentF1gapclockreplay; noactivejob.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,14 +7407,14 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "M5_MATCHED_LOWER_SUPERVISION_FROZEN2023_002",
+    "latest_terminal_role": "M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT001",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002/TERMINAL.json",
-      "sha256": "26627b5a21c405bb4df9c3cdb0d2c87f263dfd4b45bd94666647cc73a1993705"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001/TERMINAL.json",
+      "sha256": "f2b6af18cc2c6110eaa4a3c84526453614f9c8340794c5929f4517cffa5b3c22"
     },
     "terminal_exit_code": 0,
-    "source_unchanged_at_terminal": null,
+    "source_unchanged_at_terminal": true,
     "full_benchmark_completed": false,
     "sampler_selection_measured": true,
     "selected_sampler_published": true,
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "PrepareminimalTRAIN-only5field/oneNPZ supportaudit undernewscope; reusemetadata,qualifyfreshsource/plan/admission beforepayload. NoNN/fit/datarebuild oroldplanrelaunch.",
+    "next_action": "Preparequalifiedtemporal-onlyclockreplay undernewscope;alloldauditsconsumed. ValidatepresealglobalclockcontextandF1projection, no newdataread/admissionyet. No model/fit/labelcalendarrepair.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -16031,9 +16031,8 @@
       "required_next_boundary": "Define a separate native GC mask/representation/contract and fresh input parity before considering a source-bound native M5 learning plan; do not relaunch 007 or auto-launch the old D1 recipe."
     },
     "latest_terminal_evidence_gaps": [
-      "Onematchedseed/fixedbudget;2022/2023 exposeddevelopment.",
-      "Percolumn/batch higherdurationtargetsupport/endpoints notbyteaudited;D1gapcauseunknown.",
-      "Individualindicator/TFutility,hours/days modelcoverage,economics remainunqualified."
+      "UnderlyingD1expected-open gapcauses/ATR-asof notindependentlybyteaudited.",
+      "Higherdurationmodellearning, indicator/TFpredictiveutility and economics unqualified."
     ],
     "strategic_feature_review_20261017": {
       "status": "ANALYSIS_AND_GAP_REPORT_COMPLETE_NO_NEW_EXPERIMENT",
@@ -23079,7 +23078,7 @@
         "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
         "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
       },
-      "current_phase": "Activecausediagnosis: localopposition notsufficient; removalworsensbothcontrastsall3pops. CurrentmodelonlyM5/300s; declaredD1support13002/70579 isnewauditquestion, notprovenclockdefect. Noactivefit/inference/TEST.",
+      "current_phase": "Activecause diagnosis: M5onlysupervision; existing35durationlabels have641null-supportbatches andD1disjointterminal/pathcohorts. Auditcomplete,no labelrepair. Next independentclockprovenance/replay sourcepreparation only; M5learningcause/featurevalue/edge remainopen.",
       "entry_decision_cadence_seconds": 300,
       "future_outcome_queries": "Next entirely future bar high-low state window is explicitly bound on all five current TF; this does not qualify a universal latent regime, arbitrary dynamic horizons, intrabar extrema order or trade holding limits.",
       "latest_operator_clarification_date": "2026-11-21",
@@ -23373,7 +23372,7 @@
         "Originals preserved; unusedwindows3/4revoked. No new epoch,HPO,checkpoint/threshold selection,normalization refit,trading,broker,Exit or promotion."
       ]
     },
-    "latest_terminal_evidence_scope": "Zero-update ownFINAL2023 frozenevaluation,3NPZ47fields/1PT/277FW,allinput/source/policy/stateRNG/full10bookends; negativeprimary scientificstatus.",
+    "latest_terminal_evidence_scope": "OneexistingTRAINNPZ/fivearrays,exactissue-durationendpoints/domain/UNKNOWNand35headsupportacross736B96batches; no rawcalendar/ATR-clock reconstruction orpredictiveproof.",
     "training_efficiency_request_20261019": {
       "operator_request": "Effektivisertreningenmaks;unngågjentatteTB-ogunødvendigelesinger;organiserogoptimaliser heledataflyten.",
       "status": "ACTUAL108_SINGLE_EPOCH_TIMINGS_AND_SPARSE_IO_OBSERVED_NO_CONTROLLED_SPEEDUP_CLAIM",
@@ -24906,8 +24905,8 @@
       "sha256": "c30946767a52650ec071f0457ea8b127d0d7bd38c556922b34d139897edc040e"
     },
     "latest_terminal_review": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SCIENTIFIC_INTEGRATED_REVIEW_20261206_002.json",
-      "sha256": "90721e4a84d8ed6847f8870c0358246c28b1758c39c01b67eee604edf2fc9cb9"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_TRAIN_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_INTEGRATED_REVIEW_20261206_001.json",
+      "sha256": "97e4b20903909545ef19f15ab283e2e384015d8c35d36908c990bc7ff4dec1af"
     },
     "frozen_partition_completed_units": {
       "terminal_later_full": {
@@ -28035,7 +28034,7 @@
       "path": "/home/andre2/GX1_RUNS/MARKET_STATE_TA_ANCHOR_SPAN_SHORT_LEARNING_20261112_002/EXPERIMENT_REVIEW.json",
       "sha256": "11a77d1a4b16103ef9455664c13c63b2358ccd8b1ce1e047239eeaff61ed72c8"
     },
-    "source_unchanged_terminal_scope": "Frozen002 originalTERMINAL missingfieldnull; separateRESULTsource_unchangedtrue.",
+    "source_unchanged_terminal_scope": "ActualSUPPORT001 TERMINAL explicitsource_unchangedtrue and RESULTbookendstrue.",
     "latest_full_prefix_learning_review": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/TA_FULL_PREFIX_LEARNING_REVIEW.json",
       "sha256": "488e11dd8c8fcc0a49b026da1e4833754136f36dbb4f4a74b0f9159a64a1524b"
@@ -28204,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_PREPARATION",
+    "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION",
     "observed_utc": "2026-12-06T13:23:58.779933+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33976,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_PREPARATION",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_F1_TEMPORAL_GAP_CLOCK_PREPARATION",
       "observed_utc": "2026-12-06T12:41:24.168713+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33989,7 +33988,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "PrepareminimalTRAIN-only5field/oneNPZ supportaudit undernewscope; reusemetadata,qualifyfreshsource/plan/admission beforepayload. NoNN/fit/datarebuild oroldplanrelaunch.",
+      "next_action": "Preparequalifiedtemporal-onlyclockreplay undernewscope;alloldauditsconsumed. ValidatepresealglobalclockcontextandF1projection, no newdataread/admissionyet. No model/fit/labelcalendarrepair.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44146,19 +44145,19 @@
         }
       },
       "next_issue_relative_5TF_target_support_audit": {
-        "status": "SOURCE_QUALIFIED_NO_PLAN_OR_PAYLOAD",
+        "status": "COMPLETE_35TARGET_SUPPORT_AUDIT_GATE_AND_COHORT_GAPS",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_SCOPE_20261206_001.json",
           "sha256": "c270c9cf359368e6a54d22816bbe54a17cec9a02200cc7324d615c766841e50a"
         },
-        "source_preparation_authorized": true,
+        "source_preparation_authorized": false,
         "execution_authorized": false,
         "training_authorized": false,
         "TEST_authorized": false,
         "repeat_operator_confirmation_required": false,
         "max_new_one_use_audits": 1,
         "active_plan": null,
-        "new_plan_exists": false,
+        "new_plan_exists": true,
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_SOURCE_QUALIFICATION_20261206_001.json",
           "sha256": "c44b2cee070fc17214294f43d3f459f111896c269eb86f12ad19e804ff8d1d27"
@@ -44178,7 +44177,55 @@
             "sha256": "00af7d9826923219936f314b21860f085b0e0571d203ee48c3898ef607b8f883"
           }
         },
-        "source_owner_count": 273
+        "source_owner_count": 273,
+        "stage": "m5_issue_relative_5tf_target_support_20261206_001",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_PLAN.json",
+          "sha256": "1eed7d42ad73ab742d182c96e133689f46855b3fba647d806b3c513568b11417"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001/RESULT.json",
+          "sha256": "f7e4d076ddac9d270ff4fb4cf0641df68a8a32e14fd8c1503b0f73b999a741af"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001/TERMINAL.json",
+          "sha256": "f2b6af18cc2c6110eaa4a3c84526453614f9c8340794c5929f4517cffa5b3c22"
+        },
+        "final_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_TRAIN_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_INTEGRATED_REVIEW_20261206_001.json",
+          "sha256": "97e4b20903909545ef19f15ab283e2e384015d8c35d36908c990bc7ff4dec1af"
+        },
+        "published_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_TRAIN_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_REVIEW_20261206.json",
+          "sha256": "97e4b20903909545ef19f15ab283e2e384015d8c35d36908c990bc7ff4dec1af"
+        },
+        "audit_budget": {
+          "maximum": 1,
+          "claimed": 1,
+          "completed": 1,
+          "remaining": 0
+        }
+      },
+      "next_F1_temporal_gap_clock_audit": {
+        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_PAYLOAD",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_SCOPE_20261206_001.json",
+          "sha256": "5e13a8bc2ce417fc1a0cda074eb8e878a6066fbae9a9e53286b775154d441ff3"
+        },
+        "metadata_provenance_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_GAP_CLOCK_METADATA_PROVENANCE_REVIEW_20261206_001.json",
+          "sha256": "e614264832f829598f06a57f07fb12fab460b164c518c57b7f1385aad3f0d5a1"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "repeat_operator_confirmation_required": false,
+        "max_new_one_use_audits": 1,
+        "active_plan": null,
+        "new_plan_exists": false,
+        "source_qualification": null,
+        "question": "DoesexistingF1D1maskdisjointness followrawtimestampgaps underweekly-onlyclock, withoutlabelorcalendarrepair?"
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -141958,6 +142005,73 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_INFERENCE_20261206_002_FINAL_MANIFEST.json",
         "sha256": "57881769f9c37b96c9939331388ef7b625f7a604349d9183cddc3c4deb73772e"
+      }
+    }
+  },
+  "m5_issue_relative_5tf_target_support_20261206_001": {
+    "status": "CLOSED_CONSUMED_COMPLETE",
+    "role": "target_support",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_PLAN.json",
+      "sha256": "1eed7d42ad73ab742d182c96e133689f46855b3fba647d806b3c513568b11417"
+    },
+    "operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_issue_relative_5TF_target_support_20261206_001.py",
+      "sha256": "7b50506971e7a47032959d6ca6693bb3a669089709d56d0692d4995e05bd60ff"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_SOURCE_QUALIFICATION_20261206_001.json",
+      "sha256": "c44b2cee070fc17214294f43d3f459f111896c269eb86f12ad19e804ff8d1d27"
+    },
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "execution_authorized": false,
+    "training_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "SOURCE_backup_verified": true,
+    "FINAL_backup_verified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_METADATA_PREFLIGHT.json",
+      "sha256": "a46494739e5097b8b0730a6f0313ec59ffda825927f5a370307ac5ef90ba61f7"
+    },
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_SOURCE_RECEIPT.json",
+        "sha256": "56be48eb39ff49cd52190061f0c3182ed76dbca836056716d1452e84e47c8553"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_SOURCE_MANIFEST.json",
+        "sha256": "432a6f40f02219f957c0f30fb3f4b05a78e203fa880a247113aced7f0160ca99"
+      }
+    },
+    "admitted_utc": "2026-12-06T18:54:58.386800+00:00",
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001/CLAIM.json",
+      "sha256": "42f3471a3f53b3a64796971620b58a15d72d71b341986dfb43132610e02e896b"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001/RESULT.json",
+      "sha256": "f7e4d076ddac9d270ff4fb4cf0641df68a8a32e14fd8c1503b0f73b999a741af"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001/TERMINAL.json",
+      "sha256": "f2b6af18cc2c6110eaa4a3c84526453614f9c8340794c5929f4517cffa5b3c22"
+    },
+    "actual_launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_ACTUAL_LAUNCH.log",
+      "sha256": "493d80014f3e114a4d254960be23be413def99f4b36e7b78a251185e94d9ac53"
+    },
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_FINAL_RECEIPT.json",
+        "sha256": "237157cf023dbd6b02b6ae33d860e26761a3d0c8851faa679c06f342f0510afb"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_20261206_001_FINAL_MANIFEST.json",
+        "sha256": "b330474b0ee722803f1efbaea152d0bd3ab8b94ce79c8bd99c5399f8366e23ff"
       }
     }
   }
