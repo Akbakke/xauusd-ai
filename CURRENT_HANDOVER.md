@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_M5_TARGET_GEOMETRY_SOURCE_REVIEW`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARATION`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -131,16 +131,37 @@ som den opprinnelige20261119-produsentens eget output, femmedlemmer og ingen omk
 Ny klokkeSOURCE/FINAL kopierer ingen råinputs. Begge fikk F_FULLFSYNC/hash/uavhengig
 medlemsreadback. Ingen checkpoints eller mål ble skrevet.
 
+## M5-geometri er allerede målt; ingen duplikataudit
+
+[Revidert kilde-/bevislesning](docs/M5_SINGLE_BAR_TARGET_GEOMETRY_REVIEW_20261206.json).
+Eksisterende FIT_PASS002_DIAGNOSTIC679c5f26… fra lukket M5_DIRECTION_PATH_DIAG ble
+SHA-autentisert og gjenbrukt, ingen NPZ eller nye tester. For én framtidig bar er
+U=(H-r)/s,D=(r-L)/s; upperUP=D+,upperDOWN=U+, lower er åpningsgapets ±positive deler.
+Q=U-D og A=U+−D+ har samme realiserte fortegn, men er bare numerisk like når
+L<=r<=H. Av70311kjente ligger4759referanser overH og4667underL;60885har Q=A.
+Målidentiteter og alle13lineære ulikheter hadde0avvik. Ikke tving ikke-lineære
+radidentiteter eller samme Q/A-fortegn på betingede modellmidler.
+
+Original FIT_PASS002 har derimot17292brudd på upperUP>=MFE_DOWN og8664på
+upperDOWN>=MFE_UP, utover F32operandavrunding; maks0,03204/0,03346ATR. Ytterligere
+1097/513brudd finnes på motsatte øvre grenser. Dette er målt inkonsistens, ikke
+påvist læringsårsak. Eksisterende13lineære mean-begrensninger er forventningsgyldige.
+
 ## Neste falsifiserbare kontroll
 
-`next_M5_single_bar_target_geometry_review`: bare kilde-/metadatareview, ingen ny
-plan eller kjøring. Utled relasjonene mellom M5/300s terminal/MFE/lower/upper og
-Q/A før ny modellendring; gjenbruk allerede målte forhold. Bare en faktisk manglende
-kontroll av lagrede TRAIN-mål/prognoser kan få egen kvalifisert engangsplan. Ingen
-ny fit, kalibrering eller automatisk fjerning av tapsledd er vedtatt. Den matchede
-lower-fjerningen ovenfor er fortsatt fullført og dårligere, ikke en ny kandidat.
-Daterte2021 OANDA-sessionkilder må autentiseres før eventuell kalenderreparasjon;
-de905 øvrige hullene forblir UNKNOWN. Indikatorverdi, M5-læringsårsak og edge er åpne.
+`next_M5_FIT_convex_mean_coherence_audit`: bare kildeforberedelse under nytt scope,
+ingen ny plan/admission/payload. Lag en ren offlinekontroll som projiserer frosne
+originale FIT-pass2-midler inn i de13lineære ulikhetene, med allerede frossen FIT-RMS-
+vektet avstand. Ingen mål brukes i projeksjonen; original/projisert/frossenFITkonstant
+sammenliknes på samme kjente rader. En mekanisk totalMSE-forbedring er ingen edge;
+Q/A-kontrastene kan forbedres eller forverres og er kontrollens falsifiserbare utfall.
+Numerisk konvergens/KKT og endelige grenser må kvalifiseres før ekte engangsplan.
+
+Scope binder2NPZ/9felt, eksisterende mål/prognosebackups, ingen features/PT/NN/fit/
+SCORE/TEST og ingen prognose-/checkpointskriving. Bare eksisterende metrics-eier og
+dens test kan utvides; private adapter-/backupvakter gjenbrukes. Ingen ONLINE-funksjon,
+loss, kalender eller mål endres. Lower-fjerningen er fortsatt avsluttet og dårligere.
+Historisk2021 OANDA-sessionautoritet og905gapårsaker forblir ubevist.
 
 ## Arbeidsgrenser
 

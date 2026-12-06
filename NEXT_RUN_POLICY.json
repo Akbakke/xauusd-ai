@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_M5_TARGET_GEOMETRY_SOURCE_REVIEW",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Source-only M5singlebar targetgeometry review and reuse existingproof; qualify only a genuinely missing frozenTRAINtarget/output control. Calendar/target changes remain unqualified; historical OANDA2021daily/holiday authority not found.",
+  "next_action": "Qualify pure savedFIT RMS-weighted joint convex-mean projection diagnostic and focused numerical/IO guards. Sourcepreparation only; no plan, payload, training, SCORE, TEST or modeladoption.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "F1 temporal replay complete: all12fields matched, D1supportdisjointness explained by recordedgaps andweeklyendpoints. CoreM5learningcause remainsopen; sourcegeometry review active, no job.",
+    "current_activity": "Clockaudit closed. Existing M5geometry evidence reused without rerun. Preparing one frozenFIT convex-mean control for measured incoherence; noactivejob.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_M5_TARGET_GEOMETRY_SOURCE_REVIEW",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARATION",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33988,7 +33988,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Source-only M5singlebar targetgeometry review and reuse existingproof; qualify only a genuinely missing frozenTRAINtarget/output control. Calendar/target changes remain unqualified; historical OANDA2021daily/holiday authority not found.",
+      "next_action": "Qualify pure savedFIT RMS-weighted joint convex-mean projection diagnostic and focused numerical/IO guards. Sourcepreparation only; no plan, payload, training, SCORE, TEST or modeladoption.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44324,13 +44324,33 @@
         "sha256": "33578039617d3606bfca9cf55d2a441f86481313d5817e6c284bc75570d8a974"
       },
       "next_M5_single_bar_target_geometry_review": {
-        "status": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS",
+        "status": "CLOSED_SOURCE_ALGEBRA_AND_EXISTING_EVIDENCE_REUSED",
         "source_or_metadata_read_only": true,
         "new_plan_exists": false,
         "execution_authorized": false,
         "training_authorized": false,
         "TEST_authorized": false,
-        "question": "Which M5singlebar targetrelationships are algebraic vs already measured, and can savedTRAINpredictionerrors isolate representation redundancy without refit?"
+        "question": "Which M5singlebar targetrelationships are algebraic vs already measured, and can savedTRAINpredictionerrors isolate representation redundancy without refit?",
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_SINGLE_BAR_TARGET_GEOMETRY_REUSE_REVIEW_20261206_001.json",
+          "sha256": "85e60e3a99d776c54560fa2b9bbe0e64082d632197d4ffb9fd94434fdeb1c1ac"
+        },
+        "new_audit_needed_for_existing_identities": false
+      },
+      "next_M5_FIT_convex_mean_coherence_audit": {
+        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_PAYLOAD",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SCOPE_20261206_001.json",
+          "sha256": "8ffaf95cf25b7b8143e28d04b32b1851016518ec269181ffd1b5afe5dfe887b6"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "max_new_one_use_audits": 1,
+        "active_plan": null,
+        "new_plan_exists": false,
+        "source_qualification": null
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

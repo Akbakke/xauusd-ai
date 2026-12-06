@@ -1,0 +1,125 @@
+{
+  "existing_TRAIN_evidence": {
+    "UNKNOWN_rows": 268,
+    "all_rows": 70579,
+    "anchor_above_high": 4759,
+    "anchor_below_low": 4667,
+    "implied_Q_A_alias_fraction_known": 0.8659384733540982,
+    "implied_Q_A_numeric_alias_rows": 60885,
+    "known_target_rows": 70311,
+    "predicted_linear_conditional_mean_constraints": {
+      "DOWN_lower_nonnegative": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "DOWN_upper_above_lower": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "DOWN_upper_above_opposite_signed_MFE": {
+        "count": 70579,
+        "max_deficit_ATR": 0.03345942497253418,
+        "violations_beyond_operand_rounding": 8664
+      },
+      "DOWN_upper_below_UP_MFE_plus_UP_lower": {
+        "count": 70579,
+        "max_deficit_ATR": 0.17366276681423187,
+        "violations_beyond_operand_rounding": 513
+      },
+      "UP_lower_nonnegative": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "UP_upper_above_lower": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "UP_upper_above_opposite_signed_MFE": {
+        "count": 70579,
+        "max_deficit_ATR": 0.032041966915130615,
+        "violations_beyond_operand_rounding": 17292
+      },
+      "UP_upper_below_DOWN_MFE_plus_DOWN_lower": {
+        "count": 70579,
+        "max_deficit_ATR": 0.16367529518902302,
+        "violations_beyond_operand_rounding": 1097
+      },
+      "open_above_low": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "open_below_high": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "range": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "terminal_above_low": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      },
+      "terminal_below_high": {
+        "count": 70579,
+        "max_deficit_ATR": 0.0,
+        "violations_beyond_operand_rounding": 0
+      }
+    },
+    "target_Q_A_sign_mismatches": 0,
+    "target_identity_violations_beyond_rounding": 0
+  },
+  "existing_diagnostic": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DIAG_20261205_001/FIT_PASS002_DIAGNOSTIC.json",
+    "sha256": "679c5f261b4ecf1ffc4793a95a4cb3fae816d1f0e02492b9f316a0dde2ff8b0d"
+  },
+  "interpretation": [
+    "Seven M5targets describe one futurebar; lowerMAE is the opening-gap bound, not resolved intrabar high/low order.",
+    "The old diagnostic already measured these identities and mean-domain violations. No duplicate2NPZ/9array identityaudit is needed.",
+    "Recorded modelmean incoherence is observed, but not established as the cause of failed contrastlearning.",
+    "Rowwise nonlinear identities must not be imposed on conditionalmeans; only expectation-preserving linear inequalities define the nextcontrol.",
+    "The matched lowerloss removal is complete and worse, so it is not relaunched."
+  ],
+  "new_binary_opens_or_replay": 0,
+  "next_falsifiable_control": "Project frozen original FITmean7 predictions into the13existing linear conditionalmean inequalities under frozen FIT-RMS weighted Euclidean distance. Compare original, projected and frozen FITconstant MSE/contrasts on identical knownrows; no target-fitted projection or newlearning. Aggregate-only offline diagnostic, not a forecastfunction adoption.",
+  "original_diagnostic_result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DIAG_20261205_001/RESULT.json",
+    "sha256": "7fe300635dc7b9e74a73c287e17fac9f62670a3c1e98e15bfad66f0e0767bae1"
+  },
+  "schema_version": "gx1_M5_single_bar_geometry_reused_evidence_review_v1",
+  "single_bar_algebra": {
+    "A": "max(U,0)-max(D,0)",
+    "Q": "U-D",
+    "definitions": "T=(C-r)/s,U=(H-r)/s,D=(r-L)/s; g=(O-r)/s; s>0",
+    "lowerDOWN": "max(g,0)",
+    "lowerUP": "max(-g,0)",
+    "numeric_Q_A_alias_iff": "L<=r<=H",
+    "realized_Q_A_sign_alias": true,
+    "these_nonlinear_identities_required_for_conditional_means": false,
+    "upperDOWN": "max(U,0)",
+    "upperUP": "max(D,0)"
+  },
+  "source_owners": [
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_native_m5_targets_v1.py",
+      "sha256": "2936ee19cdecf25b46f84593d2e41a135e3657ce91f80a92865b56500deecf7b"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_low_adverse_targets_v1.py",
+      "sha256": "bb4193fd00dd92739e6a1f6c8a00b718e0ca0d65f86752e6bcfd62c36d7ab93c"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_direction_price_path_diagnosis_metrics_v1.py",
+      "sha256": "f771d3508eb34607dc2a8092964f75cea27a0e323411d5e430f10439f81c9ac6"
+    }
+  ],
+  "status": "SOURCE_ALGEBRA_CONFIRMED_EXISTING_TRAIN_EVIDENCE_REUSED"
+}
