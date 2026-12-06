@@ -2,7 +2,9 @@
 
 Seven latent coordinates decode to signed terminal/MFE means and ordered,
 nonnegative MAE means. These point forecasts are not probabilities, path samples,
-or coverage guarantees. The existing native backbone is unchanged.
+or coverage guarantees. The existing native backbone is unchanged. The opt-in
+no-direct-lower control keeps the decoder but does not independently fit the
+lower coordinates as conditional means.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ MODEL_FUNCTION = 'native_m5_low_adverse_mean'
 TIMEFRAMES = reference.TIMEFRAMES
 REPRESENTATION_PARAMETER_ROOTS = reference.REPRESENTATION_PARAMETER_ROOTS
 WIDTH = 7
+LOSS_VARIANT_NO_DIRECT_LOWER = 'gx1_native_m5_low_adverse_no_direct_lower_loss_v1'
 
 
 def _need(ok, reason):
@@ -54,8 +57,10 @@ def decode_latents(latents):
 
 
 def contract(*, input_normalization, input_binding, architecture, task_contract,
-             target_certificate, fit_statistics):
+             target_certificate, fit_statistics, loss_variant=None):
     """Metadata gate only; no backbone, optimizer or forward is constructed."""
+    _need(loss_variant is None or (type(loss_variant) is str
+          and loss_variant == LOSS_VARIANT_NO_DIRECT_LOWER), 'LOSS_VARIANT')
     binding = reference.native.require_native_bar_input_binding(input_binding)
     norm = reference.normalization.require_native_m5_input_normalization_contract(input_normalization)
     profile = reference.families.compile_technical_only_entry_execution_profile()
@@ -118,17 +123,24 @@ def contract(*, input_normalization, input_binding, architecture, task_contract,
         'means_are_probabilities': False, 'MAE_means_are_prediction_intervals': False,
         'latent_regularization_equals_free_mean_regularization': False,
         'GC_external_macro_M1_inputs': False, 'Entry_Exit_trade_authority': False, 'training_admitted': False}
+    if loss_variant is not None:
+        from gx1.audit.native_m5_low_adverse_no_direct_lower_loss_v1 import objective_contract
+        objective = objective_contract()
+        _need(objective['objective_identity'] == loss_variant, 'LOSS_OBJECTIVE_IDENTITY')
+        value.update(loss_variant=loss_variant, training_objective=objective,
+            loss='F64_sum_of_ACTIVE5_coordinate_known_MSE_over_frozen_own_FIT_RMS_squared_divided_by_original_7',
+            lower_output_role=objective['lower_output_role'])
     return {**value, 'contract_sha256': reference._sha(value)}
 
 
 class NativeM5LowAdverseMeanModel(reference.NativeConditionalDirectionModel):
     """Inherit only the existing trainable-membership and strict-restore methods."""
     def __init__(self, backbone, *, input_normalization, input_binding, architecture,
-                 task_contract, target_certificate, fit_statistics):
+                 task_contract, target_certificate, fit_statistics, loss_variant=None):
         nn.Module.__init__(self)
         self._spec = contract(input_normalization=input_normalization, input_binding=input_binding,
             architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
-            fit_statistics=fit_statistics)
+            fit_statistics=fit_statistics, loss_variant=loss_variant)
         _need(type(backbone) is reference.native.EntryV10CtxHybridTransformer, 'BACKBONE_TYPE')
         self.backbone = backbone
         for name, parameter in backbone.named_parameters():
@@ -197,16 +209,16 @@ class NativeM5LowAdverseMeanModel(reference.NativeConditionalDirectionModel):
 
 
 def build_model(*, input_normalization, input_binding, architecture, task_contract,
-                target_certificate, fit_statistics, device):
+                target_certificate, fit_statistics, device, loss_variant=None):
     """Fresh existing backbone only; no checkpoint, source IO or optimizer."""
     contract(input_normalization=input_normalization, input_binding=input_binding,
         architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
-        fit_statistics=fit_statistics)
+        fit_statistics=fit_statistics, loss_variant=loss_variant)
     backbone = reference.native.build_native_bar_direction_model(input_normalization=input_normalization,
         input_binding=input_binding, architecture=architecture, device=device, return_backbone_only=True)
     return NativeM5LowAdverseMeanModel(backbone, input_normalization=input_normalization,
         input_binding=input_binding, architecture=architecture, task_contract=task_contract,
-        target_certificate=target_certificate, fit_statistics=fit_statistics).to(device)
+        target_certificate=target_certificate, fit_statistics=fit_statistics, loss_variant=loss_variant).to(device)
 
 
 def masked_mse(prediction_atr, target_atr, target_known, fit_rms_atr):

@@ -189,9 +189,14 @@ def test_bad_shell_routes_fail_before_any_launcher_or_guard(tmp_path, change):
 
 def test_source_projection_restores_exact_legacy_shell_and_rejects_unscoped_changes():
     source = (REPO / "scripts/gx1_capped_run.sh").read_text()
-    restored = gate.source_projection(source)
+    # Later launch additions never become accepted by the historical default.
+    with pytest.raises(RuntimeError, match="SOURCE_INSERTION"):
+        gate.source_projection(source)
+    historical = gate._ablation_source_before(source)
+    assert hashlib.sha256(historical.encode()).hexdigest() == "98d3c28f09629e76b0c5242588f0daf797b8ea04655767c9b310fd59abca021f"
+    restored = gate.source_projection(historical)
     assert hashlib.sha256(restored.encode()).hexdigest() == gate.SHELL_BEFORE_SHA256
-    for changed in (source + "\n", source.replace("TRAINER_GPU_MAX_MEMORY_USED_MIB=12288", "TRAINER_GPU_MAX_MEMORY_USED_MIB=12289", 1)):
+    for changed in (historical + "\n", historical.replace("TRAINER_GPU_MAX_MEMORY_USED_MIB=12288", "TRAINER_GPU_MAX_MEMORY_USED_MIB=12289", 1)):
         with pytest.raises(RuntimeError): gate.source_projection(changed)
 
 
@@ -241,3 +246,103 @@ def test_old_guard_contract_and_runtime_wrapper_remain_byte_exact():
     expected = {"gx1/contracts/gx1_capped_execution_v1.py": "cbd9f2519f9d4bcf41043090fd29f7e1f56d3573d395e1554da93348c0a95db2",
                 "scripts/gx1_guarded_trainer_exec.sh": "8d528853c90071daf4b8fa3bbb639d01ef75138767dbdc64e6c80c932ba2a66d"}
     assert all(hashlib.sha256((REPO / path).read_bytes()).hexdigest() == sha for path, sha in expected.items())
+
+
+def ablation_fixture(monkeypatch, tmp_path, role="warm", preflight=False):
+    from gx1.audit.native_m5_low_adverse_no_direct_lower_loss_v1 import objective_contract
+    c = fixture(monkeypatch, tmp_path, role, preflight)
+    c["path"].unlink()
+    name = gate.ABLATION_NAMES[role]
+    c["path"] = tmp_path / (name + "_PLAN.json")
+    c["plan"].update(name=name, stage=name.lower(), output_root=str(tmp_path / name),
+                     inputs={"design": copy.deepcopy(gate.ABLATION_DESIGN)})
+    c["plan"]["metadata"]["model_contract"] = {
+        "loss_variant": gate.ABLATION_LOSS_VARIANT, "training_objective": objective_contract()}
+    c["bound"]["output_root"] = c["plan"]["output_root"]
+    sync(c)
+    return c
+
+
+@pytest.mark.parametrize("role", gate.ROLES)
+@pytest.mark.parametrize("preflight", [False, True])
+def test_exact_ablation_keeps_original_limits_and_actual_start_guards(monkeypatch, tmp_path, role, preflight):
+    c = ablation_fixture(monkeypatch, tmp_path, role, preflight)
+    proof = invoke(c)
+    assert c["events"] == ["unchanged_resource_guard", "unchanged_signed_NVML_power"]
+    assert proof["execution"] == gate.execution_profile(role)
+    assert proof["forward_limit"] == {"initial": 736, "warm": 3, "cold": 1, "scientific": 2301}[role]
+    assert proof["optimizer_update_limit"] == {"initial": 0, "warm": 2, "cold": 1, "scientific": 1472}[role]
+    assert proof["training_authority_granted"] is (role != "initial" and not preflight)
+    assert proof["scientific_fit_authority_granted"] is (role == "scientific" and not preflight)
+    assert proof["main_fit_authority_granted"] is False
+
+
+@pytest.mark.parametrize("change", ["missing_variant", "wrong_variant", "old_name", "other_fresh_name",
+    "missing_objective", "objective_extra", "objective_bool", "missing_design", "old_design", "wrong_design_sha"])
+def test_ablation_needs_exact_new_name_objective_and_design_before_guards(monkeypatch, tmp_path, change):
+    c = ablation_fixture(monkeypatch, tmp_path)
+    model = c["plan"]["metadata"]["model_contract"]
+    if change == "missing_variant": model.pop("loss_variant")
+    elif change == "wrong_variant": model["loss_variant"] = "unknown_loss"
+    elif change in ("old_name", "other_fresh_name"):
+        c["path"].unlink()
+        name = "M5_LOW_ADVERSE_WARM_" + ("20261205_001" if change == "old_name" else "20261206_002")
+        c["path"] = tmp_path / (name + "_PLAN.json")
+        c["plan"].update(name=name, stage=name.lower(), output_root=str(tmp_path / name))
+        c["bound"]["output_root"] = c["plan"]["output_root"]
+    elif change == "missing_objective": model.pop("training_objective")
+    elif change == "objective_extra": model["training_objective"]["extra"] = False
+    elif change == "objective_bool": model["training_objective"]["loss_divisor"] = True
+    elif change == "missing_design": c["plan"]["inputs"].pop("design")
+    elif change == "old_design": c["plan"]["inputs"]["design"]["path"] = str(gate.EVIDENCE / "old.json")
+    elif change == "wrong_design_sha": c["plan"]["inputs"]["design"]["sha256"] = "0" * 64
+    sync(c)
+    with pytest.raises(RuntimeError, match="ABLATION"):
+        invoke(c)
+    assert c["events"] == []
+
+
+def test_exact_ablation_source_bridge_returns_same_legacy_bytes_and_binds_provenance():
+    source = (REPO / "scripts/gx1_capped_run.sh").read_text()
+    projected = gate.source_projection(source, loss_variant=gate.ABLATION_LOSS_VARIANT)
+    assert hashlib.sha256(source.encode()).hexdigest() == gate.ABLATION_SHELL_SHA256
+    assert hashlib.sha256(projected.encode()).hexdigest() == gate.SHELL_BEFORE_SHA256
+    assert len(gate.ABLATION_SOURCE_BRIDGE_REFS) == 4
+    for ref in gate.ABLATION_SOURCE_BRIDGE_REFS.values():
+        assert Path(ref["path"]).suffix == ".json"
+        assert hashlib.sha256(Path(ref["path"]).read_bytes()).hexdigest() == ref["sha256"]
+    assert gate.ABLATION_DESIGN["path"].endswith("_001_V002.json")
+    assert hashlib.sha256(Path(gate.ABLATION_DESIGN["path"]).read_bytes()).hexdigest() == gate.ABLATION_DESIGN["sha256"]
+
+
+@pytest.mark.parametrize("change", ["extra_byte", "hardware_cap", "unknown_variant", "wrong_json_sha"])
+def test_ablation_source_bridge_never_weakens_exact_hashes(monkeypatch, change):
+    source = (REPO / "scripts/gx1_capped_run.sh").read_text()
+    variant = gate.ABLATION_LOSS_VARIANT
+    if change == "extra_byte": source += "\n"
+    elif change == "hardware_cap":
+        source = source.replace("TRAINER_GPU_MAX_MEMORY_USED_MIB=12288", "TRAINER_GPU_MAX_MEMORY_USED_MIB=12289", 1)
+    elif change == "unknown_variant": variant = "unknown_loss"
+    else:
+        refs = copy.deepcopy(gate.ABLATION_SOURCE_BRIDGE_REFS)
+        refs["ablation_optimizer_launch_delta"]["sha256"] = "0" * 64
+        monkeypatch.setattr(gate, "ABLATION_SOURCE_BRIDGE_REFS", refs)
+    with pytest.raises(RuntimeError): gate.source_projection(source, loss_variant=variant)
+
+
+@pytest.mark.parametrize("role,forwards,rows,updates,backward,outer,inner", [
+    ("initial", 736, 70579, 0, 0, 900, 870),
+    ("warm", 3, 211, 2, 3, 900, 870),
+    ("cold", 1, 19, 1, 1, 900, 870),
+    ("scientific", 2301, 353197, 1472, 1472, 9000, 8970)])
+def test_original_role_limits_and_profile_are_unchanged(role, forwards, rows, updates, backward, outer, inner):
+    expected = dict.fromkeys(("normalization_fits", "raw_feature_materializations", "target_statistics_fits",
+        "TEST_rows", "prior_fits", "calibration_fits", "additional_model_fits", "HPO_trials", "M1_rows", "GC_rows"), 0)
+    expected.update(model_constructions=1, NN_forwards=forwards, provider_packet_gathers=forwards,
+        forward_rows=rows, optimizer_constructions=int(role != "initial"), optimizer_updates=updates,
+        backward_calls=backward, loss_only_forward_calls=int(role == "warm"),
+        loss_only_autograd_grad_calls=3 * int(role == "warm"), loss_only_probe_rows=6 * int(role == "warm"),
+        SCORE_rows=70881 * int(role == "scientific"), model_fits=int(role == "scientific"))
+    assert gate.required_limits(role) == expected
+    assert gate.execution_profile(role) == {**gate.guards.full_direction_cuda_probe_execution(),
+        "outer_seconds": outer, "internal_seconds": inner}

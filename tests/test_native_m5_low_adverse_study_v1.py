@@ -293,3 +293,70 @@ def test_inspect_rejects_changed_current_source_bytes(monkeypatch,tmp_path):
     monkeypatch.setattr(worker.base,'sha',lambda path:'c'*64)
     with pytest.raises(RuntimeError,match='FROZEN_SOURCE'):
         worker.inspect(binding['path'],binding['sha256'],admitted=False)
+
+
+@pytest.mark.parametrize('role,tag', [('initial','INITIAL'),('warm','WARM'),('cold','COLD'),('scientific','SCI')])
+def test_ablation_binds_only_fresh_exact_role_names(role, tag):
+    name = 'M5_LOW_ADVERSE_' + tag + '_20261206_001'
+    assert worker._loss_variant(worker.ABLATION_DESIGN,name,role) == worker.means.LOSS_VARIANT_NO_DIRECT_LOWER
+    assert worker._loss_variant(worker.DESIGN,name,role) is None
+    for bad in (name.replace('20261206','20261205'),name.replace('_001','_002')):
+        with pytest.raises(RuntimeError,match='EXACT_ABLATION_ROLE_NAME'):
+            worker._loss_variant(worker.ABLATION_DESIGN,bad,role)
+
+
+@pytest.mark.parametrize('field,value', [('training_authorized',True),('TEST_authorized',True),
+    ('source_preparation_authorized',False),('max_new_scientific_fits_if_control_match_verified',2),
+    ('design',_ref('wrong_design')),('scope_authorization',_ref('wrong_scope'))])
+def test_ablation_source_scope_does_not_inherit_old_candidate_budget(field,value):
+    spec={'schema_version':'gx1_M5_matched_lower_supervision_ablation_design_v1',
+        'scope_authorization':worker.ABLATION_SCOPE}
+    node={'design':worker.ABLATION_DESIGN,'scope_authorization':worker.ABLATION_SCOPE,
+        'source_preparation_authorized':True,'training_authorized':False,'TEST_authorized':False,
+        'max_new_scientific_fits_if_control_match_verified':1}
+    policy={'current_work':{worker.WORK:{'next_M5_matched_loss_ablation_design':node}}}
+    assert worker._scope(policy,spec) is node
+    node[field]=value
+    with pytest.raises(RuntimeError,match='OWN_ABLATION_SCOPE'):
+        worker._scope(policy,spec)
+
+
+def test_real_ablation_data_bridge_retains_237_data_owners_and_distinct_cap_boundary():
+    parent=worker.base.read(worker.ABLATION_OWNER_PARENT)
+    owners={name:worker.base.sha(worker.base.REPO/name) for name in set(parent['source_owners'])|worker.ABLATION_NEW_OWNERS}
+    policy=json.loads(worker.base.POLICY.read_text())
+    job=policy['current_work'][worker.WORK]['next_M5_primary_protocol']['jobs']['data']
+    data_plan=worker.base.read(job['plan'])
+    with worker.metadata_only():
+        proof=worker.source_compatibility(data_plan['source_owners'],owners,role='data',
+            loss_variant=worker.means.LOSS_VARIANT_NO_DIRECT_LOWER)
+    assert proof['unchanged_data_sources']==237
+    shell=(worker.base.REPO/'scripts/gx1_capped_run.sh').read_text()
+    historical=worker.execution_owner._ablation_source_before(shell)
+    legacy=worker.execution_owner.source_projection(shell,loss_variant=worker.means.LOSS_VARIANT_NO_DIRECT_LOWER)
+    assert hashlib.sha256(historical.encode()).hexdigest()==data_plan['source_owners']['scripts/gx1_capped_run.sh']
+    assert historical!=legacy
+    mutated=dict(owners);key=next(k for k in data_plan['source_owners'] if k not in proof['exact_metadata_extension_owners']);mutated[key]='0'*64
+    with pytest.raises(RuntimeError,match='UNCHANGED237_DATA_NUMERICAL_SOURCES'):
+        worker.source_compatibility(data_plan['source_owners'],mutated,role='data',loss_variant=worker.means.LOSS_VARIANT_NO_DIRECT_LOWER)
+
+
+def test_real_ablation_initial_builder_is_metadata_only_and_uses_original_factory(monkeypatch):
+    import torch
+    from gx1.audit.qualify_native_m5_full_gc_direction_v1 import collect_future_cuda_runtime_metadata
+    parent=worker.base.read(worker.ABLATION_OWNER_PARENT)
+    owners={name:worker.base.sha(worker.base.REPO/name) for name in set(parent['source_owners'])|worker.ABLATION_NEW_OWNERS}
+    def blocked(*args,**kwargs):
+        raise AssertionError('actual native payload/model/CUDA is forbidden')
+    with monkeypatch.context() as m:
+        for obj,key in [(np,'load'),(torch,'load'),(torch.nn.Module,'__init__'),(torch.cuda,'_lazy_init')]:
+            m.setattr(obj,key,blocked)
+        plan=worker.build_plan(name='M5_LOW_ADVERSE_INITIAL_20261206_001',role='initial',
+            source_owners=owners,runtime=collect_future_cuda_runtime_metadata(),design=worker.ABLATION_DESIGN)
+    spec=plan['metadata']['model_contract']
+    assert spec['loss_variant']==worker.means.LOSS_VARIANT_NO_DIRECT_LOWER
+    assert plan['metadata']['matched_control_factory']['model_contract_sha256']!=spec['contract_sha256']
+    assert plan['limits']['NN_forwards']==736 and plan['limits']['optimizer_updates']==0
+    assert len(plan['source_owners'])==273
+    assert plan['inputs']['design']==worker.ABLATION_DESIGN
+    assert not Path(plan['output_root']).exists()

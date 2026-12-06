@@ -91,13 +91,84 @@ def _target(ctx, target):
           'TARGET_SEVEN_AXES')
 
 
+def _loss_variant(plan):
+    metadata = plan.get('metadata', {})
+    need(type(metadata) is dict, 'LOSS_VARIANT_METADATA')
+    spec = metadata.get('model_contract', {})
+    need(type(spec) is dict, 'LOSS_VARIANT_MODEL_CONTRACT')
+    variant = spec.get('loss_variant')
+    if variant is not None:
+        need(variant == means.LOSS_VARIANT_NO_DIRECT_LOWER, 'LOSS_VARIANT')
+    return variant
+
+
+def _loss_function(variant):
+    if variant is None:
+        return means.masked_mse
+    need(variant == means.LOSS_VARIANT_NO_DIRECT_LOWER, 'LOSS_VARIANT')
+    from gx1.audit.native_m5_low_adverse_no_direct_lower_loss_v1 import masked_mse_without_direct_lower
+    return masked_mse_without_direct_lower
+
+
+def _loss_identity(variant):
+    if variant is None:
+        return {}
+    need(variant == means.LOSS_VARIANT_NO_DIRECT_LOWER, 'LOSS_VARIANT')
+    from gx1.audit.native_m5_low_adverse_no_direct_lower_loss_v1 import objective_contract
+    spec = objective_contract()
+    return {'loss_variant': variant, 'objective_identity': spec['objective_identity'],
+            'objective_contract_sha256': spec['contract_sha256'],
+            'directly_supervised_columns': spec['directly_supervised_columns'],
+            'loss_divisor': spec['loss_divisor']}
+
+
+def _matched_control_factory(model, control):
+    """Hash an external projection of only the model-contract identity buffer."""
+    need(type(control) is dict and set(control) == {
+        'model_contract_sha256', 'factory_state', 'outside'}, 'MATCHED_CONTROL_FACTORY_FIELDS')
+    canonical = control['model_contract_sha256']
+    spec = model.research_objective
+    current = spec.get('contract_sha256')
+    need(spec.get('loss_variant') == means.LOSS_VARIANT_NO_DIRECT_LOWER
+          and all(type(value) is str and len(value) == 64
+                  and set(value) <= set('0123456789abcdef') for value in (canonical, current))
+          and canonical != current and type(control['factory_state']) is dict
+          and type(control['outside']) is dict, 'MATCHED_CONTROL_CONTRACT_IDENTITIES')
+    key = 'm5_low_adverse_model_sha256'
+    state, buffers = dict(model.state_dict()), dict(model.named_buffers())
+    need(key in state and key in buffers and state[key].dtype == torch.uint8
+          and state[key].shape == buffers[key].shape == (32,), 'MATCHED_CONTROL_IDENTITY_BUFFER')
+    actual = buffers[key]
+    expected_current = torch.tensor(list(bytes.fromhex(current)), dtype=torch.uint8, device=actual.device)
+    need(torch.equal(actual, expected_current), 'MATCHED_CONTROL_CURRENT_IDENTITY')
+    before, outside = old.cuda_state(model), old._qualification_outside(model)
+    canonical_buffer = torch.tensor(list(bytes.fromhex(canonical)), dtype=torch.uint8, device=actual.device)
+    projected_state = {**state, key: canonical_buffer}
+    projected_buffers = {**buffers, key: canonical_buffer}
+    factory_projection = {**before, 'state': core.state_sha(projected_state)}
+    outside_projection = {**outside, 'buffers_sha256': core.state_sha(projected_buffers)}
+    need(factory_projection == control['factory_state']
+          and outside_projection == control['outside'], 'MATCHED_CONTROL_FACTORY_EXACT_PROJECTION')
+    need(old.cuda_state(model) == before and old._qualification_outside(model) == outside
+          and torch.equal(actual, expected_current), 'MATCHED_CONTROL_PROJECTION_NONMUTATION')
+    return {'canonical_model_contract_sha256': canonical,
+        'candidate_model_contract_sha256': current, 'projected_buffer_name': key,
+        'external_model_contract_buffer_projection_only': True,
+        'projected_factory_state': factory_projection, 'projected_outside': outside_projection,
+        'actual_factory_state': before, 'actual_outside': outside,
+        'all_other_parameters_buffers_RNG_modes_exact': True,
+        'actual_model_state_preserved': True, 'old_weights_loaded': False}
+
+
 def _setup(plan, context_loader, counts):
     began = time.monotonic()
+    variant = _loss_variant(plan)
     ctx, target, stats = context_loader('fit', counts, shared_ctx=None); _target(ctx, target)
     runtime = core.future_cuda_seed_and_runtime({'recipe': plan['recipe'], 'metadata': {'runtime': plan['metadata']['runtime']}})
     model = means.build_model(input_normalization=ctx['normalization'], input_binding=ctx['input_binding'],
         architecture=plan['architecture'], task_contract=ctx['task_contract'],
-        target_certificate=ctx['target_certificate'], fit_statistics=stats, device=torch.device('cuda:0'))
+        target_certificate=ctx['target_certificate'], fit_statistics=stats, device=torch.device('cuda:0'),
+        **({} if variant is None else {'loss_variant': variant}))
     _count(counts, 'model_constructions')
     need(model.research_objective == plan['metadata']['model_contract']
           and all(p.device.type == 'cuda' and p.dtype == torch.float32 for p in model.parameters()), 'EXACT_MODEL_FACTORY')
@@ -125,9 +196,9 @@ def _forward(model, ctx, take, counts):
     return output
 
 
-def _loss(model, output, target, take):
+def _loss(model, output, target, take, *, loss_variant=None):
     device = output[MEAN_KEY].device
-    return means.masked_mse(output[MEAN_KEY], torch.as_tensor(target['target_atr'][take], device=device),
+    return _loss_function(loss_variant)(output[MEAN_KEY], torch.as_tensor(target['target_atr'][take], device=device),
         torch.as_tensor(target['target_mask'][take], device=device), model.m5_low_adverse_fit_rms_atr)
 
 
@@ -203,22 +274,28 @@ def _checkpoint(root, name, model, optimizer, trajectory, origin, cursor, steps,
 
 
 def _step(model, optimizer, ctx, target, take, plan, counts, logical, canonical):
+    variant = _loss_variant(plan)
     optimizer.zero_grad(set_to_none=True)
-    output = _forward(model, ctx, take, counts); sums = _loss(model, output, target, take)
+    output = _forward(model, ctx, take, counts)
+    sums = _loss(model, output, target, take) if variant is None else _loss(
+        model, output, target, take, loss_variant=variant)
     need(sums['loss'] is not None and all(value > 0 for value in sums['known_counts']), 'NO_ZERO_SUPPORTED_COORDINATE_UPDATE')
     sums['loss'].backward(); _count(counts, 'backward_calls')
     gradients = old._qualification_gradient_witness(model)
     norm = torch.nn.utils.clip_grad_norm_(model.trainable_parameters(), plan['recipe']['gradient_clip_norm'], error_if_nonfinite=True)
     optimizer.step(); _count(counts, 'optimizer_updates'); optimizer.zero_grad(set_to_none=True)
     need(all(p.grad is None for p in model.parameters()), 'GRADS_NONE_AFTER_UPDATE')
-    return {'logical_index': logical, 'canonical_batch': canonical, 'rows': len(take),
+    record = {'logical_index': logical, 'canonical_batch': canonical, 'rows': len(take),
         'issue_ns_sha256': old.base.digest(target['issue_ns'][take]), 'source_rows_sha256': old.base.digest(target['source_rows'][take]),
         'known_counts': list(sums['known_counts']), 'normalized_squared_sums': sums['loss_sums'].detach().cpu().tolist(),
         'raw_squared_sums': sums['raw_squared_sums'].detach().cpu().tolist(), 'loss': float(sums['loss'].detach()),
         'preclip_total_norm': float(norm), 'gradient_witness': gradients}
+    if variant is not None:
+        record.update(**_loss_identity(variant), canonical_comparison_loss=float(sums['canonical_comparison_loss']))
+    return record
 
 
-def _head_mask_witness(model, hidden, target, take, counts):
+def _head_mask_witness(model, hidden, target, take, counts, *, loss_variant=None):
     complete = np.flatnonzero(target['target_mask'][take].all(axis=1))[:2]
     need(len(complete) == 2, 'HEAD_PROBE_TWO_GENUINE_COMPLETE_ROWS')
     chosen = take[complete]
@@ -232,11 +309,20 @@ def _head_mask_witness(model, hidden, target, take, counts):
         if name == 'terminal_then_path': mask[0, 1:] = False; mask[1, 0] = False
         if name == 'path_then_terminal': mask[0, 0] = False; mask[1, 1:] = False
         own_truth = truth.clone(); own_truth[~mask] = float('nan')
-        sums = means.masked_mse(prediction, own_truth, mask, model.m5_low_adverse_fit_rms_atr)
+        sums = _loss_function(loss_variant)(prediction, own_truth, mask, model.m5_low_adverse_fit_rms_atr)
         need(sums['loss'] is not None, 'HEAD_PROBE_LEGAL_PAIRED_SUPPORT')
-        gradients = torch.autograd.grad(sums['loss'], (latent, *tuple(model.readout.parameters())), retain_graph=index < 2)
+        requested = (latent, *tuple(model.readout.parameters())) if loss_variant is None else (
+            latent, prediction, *tuple(model.readout.parameters()))
+        gradients = torch.autograd.grad(sums['loss'], requested, retain_graph=index < 2)
         _count(counts, 'loss_only_autograd_grad_calls'); _count(counts, 'loss_only_probe_rows', 2)
-        direct, weight, bias = gradients; unknown = ~mask
+        if loss_variant is None:
+            direct, weight, bias = gradients
+            mean_adjoint = None
+        else:
+            direct, mean_adjoint, weight, bias = gradients
+            need(torch.equal(mean_adjoint[:, (2, 5)], torch.zeros_like(mean_adjoint[:, (2, 5)])),
+                 'ABLATION_DIRECT_LOWER_OUTPUT_GRADIENT_ZERO')
+        unknown = ~mask
         need(all(bool(torch.isfinite(g).all()) for g in gradients)
               and torch.equal(direct[unknown], torch.zeros_like(direct[unknown]))
               and bool(torch.count_nonzero(direct[~unknown])), 'HEAD_MASK_NONVACUOUS_AND_EXACT_ZERO_UNKNOWN')
@@ -253,13 +339,32 @@ def _head_mask_witness(model, hidden, target, take, counts):
         bias_residual = (bias.to(torch.float64)-expected_bias).abs()
         need(bool((weight_residual <= weight_bound).all()) and bool((bias_residual <= bias_bound).all()),
              'ACTUAL_LINEAR_PARAMETER_KNOWN_ROW_GRADIENT_ORACLE')
+        chain = {}
+        if loss_variant is not None:
+            expected_lower = torch.stack((
+                2*latent[:, 2].to(torch.float64)*mean_adjoint[:, 3].to(torch.float64),
+                2*latent[:, 5].to(torch.float64)*mean_adjoint[:, 6].to(torch.float64)), dim=1)
+            actual_lower = direct[:, (2, 5)].to(torch.float64)
+            chain_residual = (actual_lower-expected_lower).abs()
+            chain_bound = gamma*expected_lower.abs()+operations*floating.tiny
+            need(bool((chain_residual <= chain_bound).all()), 'ABLATION_UPPER_TO_LOWER_LATENT_CHAIN')
+            known_lower = mask[:, (2, 5)]
+            chain = {**_loss_identity(loss_variant),
+                'removed_direct_output_gradient_exact_zero': True,
+                'removed_direct_output_known_cells': int(known_lower.sum()),
+                'removed_known_nonzero_residual_cells': int(torch.count_nonzero(
+                    (prediction[:, (2, 5)].to(torch.float64)-truth[:, (2, 5)])[known_lower])),
+                'upper_to_lower_latent_chain_verified': True,
+                'upper_to_lower_chain_max_residual': float(chain_residual.max()),
+                'upper_to_lower_chain_max_bound': float(chain_bound.max()),
+                'lower_latents_not_frozen_or_removed': True}
         result[name] = {'known_counts': list(sums['known_counts']), 'known_cells': int(mask.sum()),
             'unknown_cells': int(unknown.sum()), 'unknown_direct_gradient_exact_zero': True,
             'actual_Linear_parameter_known_row_gradient_oracle': True,
             'known_gradient_cells': int(torch.count_nonzero(direct[~unknown])),
             'weight_oracle_max_residual': float(weight_residual.max()), 'weight_oracle_max_bound': float(weight_bound.max()),
             'bias_oracle_max_residual': float(bias_residual.max()), 'bias_oracle_max_bound': float(bias_bound.max()),
-            'scope': 'one_actual_Linear7_forward_reused_for_three_legal_mask_autograd_interventions_no_update'}
+            'scope': 'one_actual_Linear7_forward_reused_for_three_legal_mask_autograd_interventions_no_update', **chain}
     return {'cases': result, 'unique_hidden_rows': 2, 'head_only_forward_calls': 1,
         'autograd_calls': 3, 'probe_row_visits': 6, 'known_cell_visits': 28, 'unknown_cell_visits': 14,
         'selection': 'first_two_all7known_rows_in_predeclared_contact_first96_whole_FIT_batch',
@@ -282,14 +387,18 @@ def _contact_probe(model, optimizer, ctx, target, plan, trajectory, origin, step
     try:
         layout = evidence.compile_technical_evidence_layout(input_normalization=ctx['normalization'])
         with old.scientific_contact(model, layout) as contact:
-            output = _forward(model, ctx, take, counts); sums = _loss(model, output, target, take)
+            output = _forward(model, ctx, take, counts)
+            variant = _loss_variant(plan)
+            sums = _loss(model, output, target, take) if variant is None else _loss(
+                model, output, target, take, loss_variant=variant)
             need(sums['loss'] is not None, 'CONTACT_POSITIVE_SUPPORT')
             sums['loss'].backward(); _count(counts, 'backward_calls')
             gradients = old._qualification_gradient_witness(model)
         need(len(contact) == 88 and all(value['nonzero_gradient_cells'] > 0 for value in contact.values()), 'ALL_LOCAL8_TF40_AND_GATES_NONZERO_AFTER_ACTIVE_HEAD')
         optimizer.zero_grad(set_to_none=True)
         handle.remove(); handle = None
-        heads = _head_mask_witness(model, capture['hidden'], target, take, counts)
+        heads = _head_mask_witness(model, capture['hidden'], target, take, counts) if variant is None else _head_mask_witness(
+            model, capture['hidden'], target, take, counts, loss_variant=variant)
     finally:
         if handle is not None: handle.remove()
         optimizer.zero_grad(set_to_none=True)
@@ -303,7 +412,13 @@ def _contact_probe(model, optimizer, ctx, target, plan, trajectory, origin, step
         'scope': 'one_gradient_only_forward_after_two_WARM_updates_not_predictive_utility'}
 
 
-def _initial(plan, binding, root, model, ctx, target, stats, runtime, counts, score_fn):
+def _initial(plan, binding, root, model, ctx, target, stats, runtime, counts, score_fn, *, matched_control_factory_proof=None):
+    variant = _loss_variant(plan)
+    if variant is not None:
+        need(type(matched_control_factory_proof) is dict
+              and matched_control_factory_proof.get('actual_model_state_preserved') is True
+              and matched_control_factory_proof.get('external_model_contract_buffer_projection_only') is True,
+              'INITIAL_MATCHED_CONTROL_PROOF_REQUIRED')
     before, outside = old.cuda_state(model), old._qualification_outside(model)
     readout = _readout(model, ctx, target, stats, plan, root, 'INITIAL_PREDICTIONS', counts, score_fn, initial=True)
     names = [name for name, _ in model.trainable_named_parameters()]
@@ -320,6 +435,8 @@ def _initial(plan, binding, root, model, ctx, target, stats, runtime, counts, sc
         'factory_state': before, 'outside': outside, 'optimizer_parameter_names': names,
         'initial_score': readout['score'], 'initial_checkpoint': checkpoint, 'initial_only': True,
         'FIT_rows': ctx['rows'], 'actual_F32_factory_decode_exact': True}
+    if variant is not None:
+        factory_doc.update(**_loss_identity(variant), matched_control_factory=matched_control_factory_proof)
     factory = old.base.publish_json(root, 'FACTORY_REFERENCE.json', factory_doc)
     return {'factory_reference': factory, 'factory': factory_doc, 'initial_score': readout['score'],
         'initial_prediction': readout['prediction'], 'initial_checkpoint': checkpoint,
@@ -334,8 +451,15 @@ def run_role(plan, binding, root, *, context_loader, score_fn, counts):
     model, ctx, target, stats, runtime, setup = _setup(plan, context_loader, counts)
     expected = role_limits(role, fit_rows=ctx['rows'], score_rows=plan['metadata'].get('SCORE_rows', 0), recipe=plan['recipe'])
     need(all(plan['limits'].get(key) == value for key, value in expected.items()), 'EXACT_RUNTIME_LIMITS')
+    variant = _loss_variant(plan)
+    factory_matching = None
     if role == 'initial':
-        report = _initial(plan, binding, root, model, ctx, target, stats, runtime, counts, score_fn)
+        if variant is None:
+            report = _initial(plan, binding, root, model, ctx, target, stats, runtime, counts, score_fn)
+        else:
+            factory_matching = _matched_control_factory(model, plan['metadata']['matched_control_factory'])
+            report = _initial(plan, binding, root, model, ctx, target, stats, runtime, counts, score_fn,
+                              matched_control_factory_proof=factory_matching)
     else:
         model.train(True); outside = old._qualification_outside(model)
         optimizer = torch.optim.AdamW(model.trainable_parameters(), **plan['recipe']['optimizer']); _count(counts, 'optimizer_constructions')
@@ -399,6 +523,13 @@ def run_role(plan, binding, root, *, context_loader, score_fn, counts):
             report['SCORE'] = _readout(model, score_ctx, score_target, stats, plan, root, 'SCORE_PREDICTIONS', counts, score_fn, score=True)
             report['final_pass_is_primary_no_selection'] = True
     need(all(counts[key] == value for key, value in expected.items()), 'ACTUAL_RUNTIME_COUNTS')
-    return {**report, 'complete': True, 'model_function': means.MODEL_FUNCTION, 'role': role,
-        'counts': counts, 'setup_seconds': setup, 'runtime': runtime, 'source_model_code_changed': False,
+    result = {**report, 'complete': True, 'model_function': means.MODEL_FUNCTION, 'role': role,
+        'counts': counts, 'setup_seconds': setup, 'runtime': runtime, 'source_model_code_changed': variant is not None,
         'TEST_accessed': False, 'economic_edge_proven': False}
+    if variant is not None:
+        result.update(**_loss_identity(variant), factory_matching_proof=(
+            factory_matching if role == 'initial' else {'basis': 'fresh_factory_matches_own_INITIAL',
+                'model_contract_sha256': model.research_objective['contract_sha256'],
+                'factory_state': plan['factory']['factory_state'], 'outside': plan['factory']['outside'],
+                'optimizer_parameter_names_exact': True}))
+    return result

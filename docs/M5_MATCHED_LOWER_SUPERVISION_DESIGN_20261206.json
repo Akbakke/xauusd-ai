@@ -1,0 +1,156 @@
+{
+  "candidate_qualification": {
+    "INITIAL_predictions": "Qualify actual whole70579 genuine F1 at zero updates; same originalF32 factorydecode, no mere analyticprior substitute.",
+    "factory_numeric_match": "Check exact whole modelstate/RNG/modes/nonpersistent/frozenmembership versus original; only documented model-contractSHA buffer may be projected to oldbinding in an external comparison dictionary. Do not load oldweights or generally ignore state fields.",
+    "head_witness": "Zero direct outputadjoints columns2/5 and correct nonzero lowerlatent chainrule throughupper on synthetic tests plus genuine warm protocol; missing targets remainunknown.",
+    "initial_science_starts_from_freshconstruction_not_qualificationweights_or_FINAL": true,
+    "one_new_scientific_arm_only_after_all_gates": "If originalcontrol match fails, stop before scientific admission and revise design; do not silently add canonicalrefit or second candidate.",
+    "own_fresh_INITIAL_required": true,
+    "own_new_loss_WARM_and_freshprocess_COLD_required": true,
+    "source_bridge": "Current capped script exactSHA bound. Preserve original240/248owner receipts; fresh sourceprojection must be explicit, not rewrite oldfragment anchors. Existing caprole matcher already accepts fresh M5_LOW_ADVERSE role/date names."
+  },
+  "execution_authorized_now": false,
+  "geometry": {
+    "FIT_rows": 70579,
+    "INITIAL_batch_rows": 96,
+    "INITIAL_forwards": 736,
+    "INITIAL_tail_rows": 19,
+    "SCORE2022_known": 70614,
+    "SCORE2022_rows": 70881,
+    "batches_per_pass": 736,
+    "eval_batch_rows": 256,
+    "known_per_coordinate": 70311,
+    "later2023_known": 70427,
+    "later2023_rows": 70684,
+    "passes": 2,
+    "scientific_updates": 1472,
+    "tail_rows": 19,
+    "train_batch_rows": 96
+  },
+  "implementation_scope": "Reuse existing model/runtime/study/execution/capped/control flow. New pureloss helper+focusedtests, minimal exactopt-in contract/runtime/settings/sourcebridge changes; no new trainingloop/framework or launcher.",
+  "loss": {
+    "active_coordinates": [
+      0,
+      1,
+      3,
+      4,
+      6
+    ],
+    "all_original_seven_targets_masks_RMS_and_domain_support_guards_retained": true,
+    "formula": "sum_j_in_active(loss_sums[j]/known_counts[j])/7; loss_sums original F64 masked squaredresidual/frozenownRMS squared",
+    "loweroutputs_not_identified_or_adopted_as_supervised_conditionalmeans": true,
+    "no_division_by_five_or_subtracting_two_computed_losses": true,
+    "optimizer_clipping_and_moment_history_can_change_indirectly_with_omitted_gradient": "Expected effect of one objective intervention; same optimizer recipe is retained, not same oldclipcoefficient perstep.",
+    "original_lower_label_information_in_factory_and_diagnostic_metrics_retained": true,
+    "physical_decode": "Unchanged lower=z_lower^2; upper=lower+z_gap^2. Lowerlatents are not frozen and still receive upperloss gradients.",
+    "removed_direct_coordinates": [
+      2,
+      5
+    ]
+  },
+  "objective_identity": "gx1_native_m5_low_adverse_no_direct_lower_loss_v1",
+  "original_control": {
+    "factory_RNG_sha256": "902914e20c0c0d2fd8cab2309c65aa52f1f93c1dc7cde938fd0a36affd8fab91",
+    "factory_initial_checkpoint_not_a_scientific_initializer": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_INITIAL_20261205_001/INITIAL.pt",
+      "sha256": "6cdd801b9d8e0e06a995ead060a8a607efed606fef61b3b54b472af53d3dad91"
+    },
+    "factory_reference": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_INITIAL_20261205_001/FACTORY_REFERENCE.json",
+      "sha256": "5ffc2b31484d79a81c86c2d8da5a3cf7006457f8620cce4c132546e42ad7a22d"
+    },
+    "factory_state_sha256": "4987a03a6fbd28e5678696fcc04de96d6b0bbd4128ba5412ad220b2331297c31",
+    "metadata_model_contract_sha256": "c2810b5011140cebaca81d4d56206b76c2d6fbf20de5f3d333bdad89f1046748",
+    "no_relaunch_of_original_scientific_plan": true,
+    "original_control_reuse_conditional_on_exact_match": true,
+    "scientific_plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001_PLAN.json",
+      "sha256": "a82475c437864d728643313bed9663c882537a88c80658892ec1fd47fa46140d"
+    },
+    "scientific_result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/RESULT.json",
+      "sha256": "cc7d6e8352f315940e6381bcbf2d47b132cdbcd76eb0671471d79d8667477557"
+    }
+  },
+  "parent_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FINAL_TRAIN96_OPTIMIZER_INTEGRATED_REVIEW_20261206_002.json",
+    "sha256": "638c8edf8710faf4b2770585757eb45a4d901ee96dbe964b87e3a5f03deb404f"
+  },
+  "physical_preservation": "SOURCE/FINAL per newrole, retainingoriginalreceipts/checkpoints. Generatedown checkpoints/predictions may be privatelybacked up with boundoutputownership; rawinputs/weights/secrets never pushed.",
+  "planned_fresh_role_names": {
+    "cold": "M5_LOW_ADVERSE_COLD_20261206_001",
+    "initial": "M5_LOW_ADVERSE_INITIAL_20261206_001",
+    "scientific": "M5_LOW_ADVERSE_SCI_20261206_001",
+    "warm": "M5_LOW_ADVERSE_WARM_20261206_001"
+  },
+  "pre_payload_correction": "Original INITIAL role explicitly uses trainingB96/736/tail19; scientific readout evalB256 was incorrectly used to infer initial276 in first source design. Preserve original role implementation/limits, no payload or plan had started.",
+  "predeclared_comparison": {
+    "fit": "Same original completeFIT readouts at INITIAL/pass1/pass2; finalpass is primary, no epochselection.",
+    "later": "Same frozen2021 normalizer and no refit on original2022 and reuseddevelopment2023; TEST sealed.",
+    "limits": "One seed/two passes/currentM5+300s scope; no conclusion on broad architecturecapacity, allhigherTF swingforecasting or economics.",
+    "no_further_gradientpanelseries_before_this_causalcontrol": true,
+    "original_sevenmetric_reports_retained": "Lower errors remaindescriptive unsupervised-coordinate diagnostics; trainingloss values betweenobjectives not reported as comparable predictive improvement.",
+    "primary_comparisons": "Ablation minus original control permetric/perpopulation; no new metricblend, losstuning, threshold, side/head or horizonselection.",
+    "primary_metrics": [
+      "Q=MFE_UP-MFE_DOWN proper MSE in raw ATR against ownFIT constant, sameknownpair support",
+      "A=upperMAE_DOWN-upperMAE_UP proper MSE in raw ATR against ownFIT constant, sameknownpair support"
+    ]
+  },
+  "run_authority": false,
+  "schema_version": "gx1_M5_matched_lower_supervision_ablation_design_v1",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_SCOPE_20261206_001.json",
+    "sha256": "2cb645317254da727117fbe974e9ad139aa8996545c3b948dc7ad1aef1990d02"
+  },
+  "status": "LOCKED_SOURCE_DESIGN_BEFORE_ABLATION_NATIVE_PAYLOAD",
+  "supersedes_pre_payload_design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001.json",
+    "sha256": "81269da2faf9fa6159fefc881cd44c7e347682c4b0013e1d29307a2fbaf2f034"
+  },
+  "training_enabled_now": false,
+  "unchanged": {
+    "architecture": {
+      "cross_family_fusion_scale": 0.25,
+      "dropout": 0.05,
+      "multi_tf_num_layers": 2,
+      "multi_tf_scale": 0.5,
+      "specialist_fusion_scale": 0.25,
+      "specialist_num_layers": 1
+    },
+    "features": "All current genuine261signal/75context/1categorical/256perTF inputs, fiveTF and four technicalD1context; no feature deletion or M1/GC/externalmacro introduction",
+    "known_UNKNOWN_and_fullissue_axes_retained": true,
+    "physical_forward_and_trainable_membership": "Same sevenlatent decode/backbone/557trainable tensors; only opt-in objective identity metadata buffer differs.",
+    "recipe": {
+      "allocator_phase_policy": {
+        "boundaries": "score_to_train_train_to_score_score_to_final_diagnostics_and_changed_diagnostic_shape",
+        "function": "release_phase_allocator_cache",
+        "peak_reset": false,
+        "per_step": false,
+        "unused_cache_only": true
+      },
+      "checkpoint_every_optimizer_updates": 256,
+      "eval_batch_rows": 256,
+      "gradient_clip_norm": 1.0,
+      "optimizer": {
+        "amsgrad": false,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "capturable": false,
+        "differentiable": false,
+        "eps": 1e-08,
+        "foreach": null,
+        "fused": null,
+        "lr": 0.0001,
+        "maximize": false,
+        "weight_decay": 0.0001
+      },
+      "passes": 2,
+      "scheduler": null,
+      "seed": 20260911,
+      "train_batch_rows": 96
+    },
+    "source_targets_normalization_factory_prior": "Reuse exact F1 cutoff-correct originals; no data producer or statistic/refit"
+  }
+}

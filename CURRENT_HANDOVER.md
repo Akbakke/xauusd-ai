@@ -2,7 +2,7 @@
 
 ## Aktiv overtakelse og vedvarende årsaksmål
 
-Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_ABLATION_DESIGN_NEXT`.
+Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_MATCHED_LOSS_SOURCE_TESTS_PASS`.
 Brukeren06.12 har bestilt målrettet årsaksarbeid om indikatorer, fem TF og
 prognoser om nyttige svingninger med liten konservativ MAE før MFE. Målet er
 aktivt og ikke oppnådd. Teknisk kontakt/PASS er ikke prediktiv nytte eller edge.
@@ -76,16 +76,45 @@ ikke vist å være årsaken til dårlig læring. Aktiv kandidat trener bare sju
 M5+300s-midler; fem TF som inputs er ingen egen prognosekvalifikasjon over
 timer/dager. Verken full læringsårsak, TF-/indikatornytte eller edge er isolert.
 
-Neste ene årsaksspørsmål er om direkte nedreMAE-supervisjon hemmer nyttig
-retningslæring. `next_M5_matched_loss_ablation_design` gir bare kilde-/design-
-forberedelse av én matchet ablasjon: samme genuineinputs/femTF, fersk matchet
-initialisering, samme batchorden/budsjett og forhåndslåste fullFIT-/senere
-kontrastmetrikker; bare direkte nedreMAE-supervisjon skal avvike. Fysisk
-lower/upper-kobling og tapsidentitet må avklares. Dette er en forsknings-
-kontroll, ikke adopsjon av usuperviserte lower-prognoser. BedreFIT uten bedre
-senere score avgrenser overføring; ingen forbedring svekker denne hypotesen.
-INGEN ablasjonskode, ny plan, fit eller trening er innrømmet.001/002 relanseres
-aldri, og ingen ny gradientpanelserie er nødvendig før dette designarbeidet.
+Neste årsakskontroll er nå implementert som eksplisitt opt-in:
+[docs/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206.json](docs/M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206.json).
+Den nye tapsidentiteten fjerner bare direkte koordinat2/5(lowerUP/DOWN),
+beholder ACTIVE(0,1,3,4,6)/7, alle originale mål/masker/RMS/supportporter og
+samme physicaldecode/557parametre. Ingen delingpå5 eller subtraksjon av to
+beregnede tap. Lowerlatentene får fortsatt upper-gradient; lowerlabelinformasjon
+i INITIAL og diagnostikk består. Lower-utgangene er ikke identifiserte
+middelverdiprognoser i denne armen og kan ikke adopteres som det.
+
+Modellkontrakten får egen opt-in SHA; gammeldefault har samme kontrakt/hash,
+decode/maskedMSE/forward/immutablebufferstruktur og syntetisk parameter-/RNG-
+likhet. Eksisterende runtime/study/executionroller er utvidet, ingen ny
+treningssløyfe eller launcher. Cap og alle opprinnelige ressursgrenser er
+uendret.273kildeeiere; originalDATA240 har237byteuendrede dataeiere, to
+avgrensede executionkontrakt-/testutvidelser og eksakt capkildebro.
+Kildebroen reverserer optimizer→gradient→frozen til DATA-cap98d3…; den fulle
+legacyprojeksjonen fortsetter til førM5-base f1a01…. Originale kvitteringer er
+urørt. En feilaktig INITIAL_B256-utledning i første design ble rettet før
+plan/payload: originalINITIAL brukerB96/736forwards/tail19. V1 er bevart,
+DESIGN_V002 er gjeldende. Ingen faktisk datajobb ble startet for rettelsen.
+
+268 fokuserte modell/runtime/study/execution-cases bestod i én cappedCPU-runde
+på13,46s;23 pureloss-cases gjenbrukes (original maskedMSE/decode er ASTuendret).
+22 uavhengige metadata-/hashkontroller ga0avvik, og read-only kryssreview fant
+ingen gjenværende konkret blokkering. Reelt INITIAL-planbygg i minnet ble
+kvalifisert med NPZ/PT/modellconstruct/CUDA avvist; ingen plan ble publisert.
+
+Neste faktiske gate er egen fersk INITIAL på hele70579FIT, null oppdateringer.
+Den skal bevise fabrikkmatch mot original kontroll ved ekstern projeksjon
+av bare kontraktSHA-bufferen; alle funksjonelle parametre/buffere/RNG/modes/
+nonpersistent/outside må ellers være eksakte. Ingen gamle vekter lastes som
+initializer. Etterpå kreves egne WARM/COLD med ekte96+19 og ny loss/full10.
+Først da kan integrator registrere én ny avgrenset scientificarm under stående
+autoritet: samme F1, seed, batchorden, AdamW, clipping og to pass/1472updates.
+Originalkontrollen gjenbrukes bare ved bevist match; ellers ingen skjult ekstra
+controlfit. HeleFIT Q/A og låst senere2022/2023-utvikling sammenlignes med
+originalen uten epoch-/terskel-/head-/lossvektvalg. Ingen ablasjons-NN/payload,
+ny plan eller fit er ennå startet. Alle globale treningsporter er false.
+001/002 og gammel kandidatprotokoll forblir forbrukt. TEST forblir forseglet.
 
 ## Gjeldende status og arbeidssted
 

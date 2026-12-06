@@ -181,6 +181,7 @@ def test_scientific_schedule_uses_all_rows_two_passes_and_SCORE_only_after_fixed
     assert [e[3]for e in updates]==[list(range(96)),[96],list(range(96)),[96]]
     assert events.index('FIT_PASS001')<events.index('FIT_PASS002')<events.index('checkpoint')<events.index('load_SCORE')<events.index('SCORE_PREDICTIONS')
     assert result['final_pass_is_primary_no_selection'] is True and result['counts']==plan['limits']
+    assert result['source_model_code_changed'] is False
 
 
 @pytest.mark.parametrize('fault',['none','only_one_known','bad_parameter_oracle'])
@@ -265,3 +266,238 @@ def test_checkpoint_steps_are_deterministic_and_exclude_variable_walltime(monkey
     assert first==second and 'elapsed_seconds'not in first
     assert runtime.core.state_sha([first])==runtime.core.state_sha([second])
     assert counters=={'backward_calls':2,'optimizer_updates':2} and parameter.grad is None
+
+
+def _variant():
+    return runtime.means.LOSS_VARIANT_NO_DIRECT_LOWER
+
+
+@pytest.mark.parametrize('metadata,expected', [
+    ({}, None), ({'model_contract': {}}, None),
+    ({'model_contract': {'loss_variant': None}}, None)])
+def test_loss_variant_default_keeps_canonical_path(metadata, expected):
+    assert runtime._loss_variant({'metadata': metadata}) is expected
+    assert runtime._loss_function(None) is runtime.means.masked_mse
+    assert runtime._loss_identity(None) == {}
+
+
+@pytest.mark.parametrize('bad', ['unknown', False, 7])
+def test_unknown_loss_variant_fails_before_work(bad):
+    with pytest.raises(ValueError, match='LOSS_VARIANT'):
+        runtime._loss_variant({'metadata': {'model_contract': {'loss_variant': bad}}})
+
+
+def test_optin_loss_routing_preserves_seven_diagnostics_and_zero_direct_lower_gradient():
+    prediction=torch.full((2,7),.5,dtype=torch.float32,requires_grad=True)
+    output={runtime.MEAN_KEY:prediction}
+    model=SimpleNamespace(m5_low_adverse_fit_rms_atr=torch.ones(7,dtype=torch.float64))
+    t=target(2);take=np.arange(2,dtype=np.int64)
+    canonical=runtime._loss(model,output,t,take)
+    ablation=runtime._loss(model,output,t,take,loss_variant=_variant())
+    actual,=torch.autograd.grad(ablation['loss'],prediction)
+    assert torch.equal(actual[:,(2,5)],torch.zeros_like(actual[:,(2,5)]))
+    assert bool(torch.count_nonzero(actual[:,(0,1,3,4,6)]))
+    assert torch.equal(ablation['loss_sums'],canonical['loss_sums'])
+    assert ablation['loss']<ablation['canonical_comparison_loss']==canonical['loss']
+    assert runtime._loss_identity(_variant())['loss_divisor']==7
+
+
+@pytest.mark.parametrize('optin',[False,True])
+def test_setup_adds_variant_only_for_explicit_optin_without_extra_constructor(monkeypatch,optin):
+    calls=[];spec={'loss_variant':_variant()} if optin else {}
+    fake=SimpleNamespace(research_objective=spec,
+        parameters=lambda:iter((SimpleNamespace(device=SimpleNamespace(type='cuda'),dtype=torch.float32),)))
+    def build(**kwargs):calls.append(kwargs);return fake
+    monkeypatch.setattr(runtime.means,'build_model',build)
+    monkeypatch.setattr(runtime.core,'future_cuda_seed_and_runtime',lambda value:{'same_runtime':True})
+    ctx={'rows':97,'normalization':{},'input_binding':{},'task_contract':{},'target_certificate':{}}
+    plan={'role':'initial','recipe':RECIPE,'architecture':{},
+          'metadata':{'runtime':{},'model_contract':spec}}
+    counts={'model_constructions':0}
+    result=runtime._setup(plan,lambda *a,**k:(ctx,target(97),{}),counts)
+    assert result[0]is fake and len(calls)==1 and counts=={'model_constructions':1}
+    assert ('loss_variant'in calls[0])is optin
+    if optin:assert calls[0]['loss_variant']==_variant()
+
+
+def _CPU_factory_state(model):
+    persistent=set(model.state_dict())
+    return {'state':runtime.core.state_sha(model.state_dict()),
+        'full_RNG':runtime.core.state_sha(torch.get_rng_state()),
+        'modes':{n:m.training for n,m in model.named_modules()},
+        'nonpersistent_buffers':runtime.core.state_sha(
+            {n:b for n,b in model.named_buffers()if n not in persistent}),
+        'grad_none':all(p.grad is None for p in model.parameters()),
+        'CUDA_initialized':True}  # synthetic signature; no CUDA call
+
+
+def _CPU_factory_outside(model):
+    persistent=set(model.state_dict())
+    return {'named_modes':{n:m.training for n,m in model.named_modules()},
+        'buffers_sha256':runtime.core.state_sha(dict(model.named_buffers())),
+        'nonpersistent_buffer_names':sorted(n for n,_ in model.named_buffers()if n not in persistent),
+        'nonpersistent_buffers_sha256':runtime.core.state_sha(
+            {n:b for n,b in model.named_buffers()if n not in persistent}),
+        'parameter_names_sha256':runtime.core.state_sha([n for n,_ in model.named_parameters()]),
+        'grad_none':all(p.grad is None for p in model.parameters()),
+        'frozen_parameters_sha256':runtime.core.state_sha(
+            {n:p for n,p in model.named_parameters()if not p.requires_grad})}
+
+
+class ProjectionModel(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.weight=torch.nn.Parameter(torch.tensor([.25,.5],device='cpu'))
+        self.frozen=torch.nn.Parameter(torch.tensor([.75],device='cpu'),requires_grad=False)
+        self.register_buffer('m5_low_adverse_model_sha256',
+            torch.tensor(list(bytes.fromhex('b'*64)),dtype=torch.uint8,device='cpu'))
+        self.register_buffer('fixed',torch.tensor([1.,2.],dtype=torch.float64,device='cpu'))
+        self.register_buffer('nonpersistent',torch.tensor([3.],device='cpu'),persistent=False)
+    @property
+    def research_objective(self):
+        return {'contract_sha256':'b'*64,'loss_variant':_variant()}
+
+
+def projected_fixture(monkeypatch):
+    model=ProjectionModel();canonical='a'*64
+    monkeypatch.setattr(runtime.old,'cuda_state',_CPU_factory_state)
+    monkeypatch.setattr(runtime.old,'_qualification_outside',_CPU_factory_outside)
+    state=dict(model.state_dict());buffers=dict(model.named_buffers())
+    old=torch.tensor(list(bytes.fromhex(canonical)),dtype=torch.uint8,device='cpu')
+    # Independent fixture's declared old control differs solely in contract bytes.
+    state['m5_low_adverse_model_sha256']=old
+    buffers['m5_low_adverse_model_sha256']=old
+    control={'model_contract_sha256':canonical,
+        'factory_state':{**_CPU_factory_state(model),'state':runtime.core.state_sha(state)},
+        'outside':{**_CPU_factory_outside(model),'buffers_sha256':runtime.core.state_sha(buffers)}}
+    return model,control
+
+
+def test_matched_control_projection_changes_only_external_dictionary_and_never_loads_old_weights(monkeypatch):
+    model,control=projected_fixture(monkeypatch)
+    before={k:v.clone() for k,v in model.state_dict().items()}
+    rng=torch.get_rng_state().clone()
+    monkeypatch.setattr(torch,'load',lambda *a,**k:pytest.fail('old checkpoint load'))
+    proof=runtime._matched_control_factory(model,control)
+    assert proof['projected_factory_state']==control['factory_state']
+    assert proof['projected_outside']==control['outside']
+    assert proof['old_weights_loaded']is False
+    assert proof['actual_model_state_preserved']is True
+    assert proof['actual_factory_state']['state']!=control['factory_state']['state']
+    assert all(torch.equal(v,before[k])for k,v in model.state_dict().items())
+    assert torch.equal(torch.get_rng_state(),rng)
+
+
+@pytest.mark.parametrize('fault',['weight','frozen','fixed_buffer','nonpersistent','mode','RNG',
+                                  'current_identity','canonical_identity','outside_hash','missing_field'])
+def test_projection_cannot_hide_any_other_factory_change(monkeypatch,fault):
+    with torch.random.fork_rng(devices=[]):
+        model,control=projected_fixture(monkeypatch)
+        with torch.no_grad():
+            if fault=='weight':model.weight.add_(.125)
+            elif fault=='frozen':model.frozen.add_(.125)
+            elif fault=='fixed_buffer':model.fixed.add_(.125)
+            elif fault=='nonpersistent':model.nonpersistent.add_(.125)
+            elif fault=='mode':model.eval()
+            elif fault=='RNG':torch.rand(1,device='cpu')
+            elif fault=='current_identity':model.m5_low_adverse_model_sha256[0]^=1
+            elif fault=='canonical_identity':control['model_contract_sha256']='c'*64
+            elif fault=='outside_hash':control['outside']['buffers_sha256']='c'*64
+            else:del control['outside']
+        with pytest.raises(ValueError,match='MATCHED_CONTROL'):
+            runtime._matched_control_factory(model,control)
+
+
+def test_variant_INITIAL_requires_control_proof_before_readout(monkeypatch,tmp_path):
+    plan={'metadata':{'model_contract':{'loss_variant':_variant()}}}
+    monkeypatch.setattr(runtime,'_readout',lambda *a,**k:pytest.fail('forward before match'))
+    with pytest.raises(ValueError,match='INITIAL_MATCHED_CONTROL_PROOF_REQUIRED'):
+        runtime._initial(plan,{},tmp_path,object(),{},target(97),{},{},{},lambda *a:{})
+
+
+@pytest.mark.parametrize('tamper',[False,True])
+def test_run_role_matches_control_before_first_variant_INITIAL_work_and_reports_variant(monkeypatch,tmp_path,tamper):
+    model,control=projected_fixture(monkeypatch)
+    if tamper:control['factory_state']['state']='c'*64
+    expected=runtime.role_limits('initial',fit_rows=97,score_rows=0,recipe=RECIPE)
+    plan={'role':'initial','model_function':runtime.means.MODEL_FUNCTION,'recipe':RECIPE,
+        'limits':expected,'metadata':{'runtime':{},'model_contract':model.research_objective,
+                                     'matched_control_factory':control}}
+    counts=dict.fromkeys(expected,0);calls=[]
+    def setup(*args):
+        counts['model_constructions']=1
+        return model,{'rows':97},target(97),{},{},0.
+    monkeypatch.setattr(runtime,'_setup',setup)
+    def initial(*args,**kwargs):
+        calls.append('INITIAL_after_matched_control')
+        proof=kwargs['matched_control_factory_proof']
+        assert proof['projected_factory_state']==control['factory_state']
+        counts.update(expected)
+        return {'factory':{'matched_control_factory':proof}}
+    monkeypatch.setattr(runtime,'_initial',initial)
+    if tamper:
+        with pytest.raises(ValueError,match='MATCHED_CONTROL_FACTORY_EXACT_PROJECTION'):
+            runtime.run_role(plan,{},tmp_path,context_loader=lambda *a:{},score_fn=lambda *a:{},counts=counts)
+        assert calls==[]
+    else:
+        result=runtime.run_role(plan,{},tmp_path,context_loader=lambda *a:{},score_fn=lambda *a:{},counts=counts)
+        assert calls==['INITIAL_after_matched_control']
+        assert result['source_model_code_changed']is True
+        assert result['objective_identity']=='gx1_native_m5_low_adverse_no_direct_lower_loss_v1'
+        assert result['factory_matching_proof']['actual_model_state_preserved']
+
+
+def test_optin_head_witness_keeps_one_forward_three_autograds_and_checks_lower_coupling():
+    head=torch.nn.Linear(3,7)
+    with torch.no_grad():
+        head.weight.fill_(.01)
+        head.bias.copy_(torch.tensor([.1,.2,.4,.5,.3,.6,.7]))
+    model=SimpleNamespace(readout=head,m5_low_adverse_fit_rms_atr=torch.ones(7,dtype=torch.float64))
+    hidden=torch.arange(96*3,dtype=torch.float32).reshape(96,3)/1000
+    t=target(97);t['target_mask'][0]=False
+    counts={'loss_only_forward_calls':0,'loss_only_autograd_grad_calls':0,'loss_only_probe_rows':0}
+    calls=[];hook=head.register_forward_hook(lambda *a:calls.append('Linear7'))
+    try:
+        result=runtime._head_mask_witness(model,hidden,t,np.arange(96,dtype=np.int64),counts,loss_variant=_variant())
+    finally:hook.remove()
+    assert calls==['Linear7']
+    assert counts=={'loss_only_forward_calls':1,'loss_only_autograd_grad_calls':3,'loss_only_probe_rows':6}
+    assert all(v['removed_direct_output_gradient_exact_zero'] and v['upper_to_lower_latent_chain_verified']
+               and v['removed_direct_output_known_cells']>0 for v in result['cases'].values())
+    assert all(p.grad is None for p in head.parameters())
+
+
+def test_optin_head_witness_rejects_nonzero_direct_lower_output_adjoint(monkeypatch):
+    head=torch.nn.Linear(3,7)
+    with torch.no_grad():head.weight.fill_(.01);head.bias.fill_(.5)
+    model=SimpleNamespace(readout=head,m5_low_adverse_fit_rms_atr=torch.ones(7,dtype=torch.float64))
+    hidden=torch.arange(96*3,dtype=torch.float32).reshape(96,3)/1000
+    t=target(97);counts={'loss_only_forward_calls':0,'loss_only_autograd_grad_calls':0,'loss_only_probe_rows':0}
+    actual=torch.autograd.grad
+    def corrupt(*args,**kwargs):
+        gradients=list(actual(*args,**kwargs))
+        gradients[1]=gradients[1].clone();gradients[1][:,(2,5)]+=.01
+        return tuple(gradients)
+    monkeypatch.setattr(torch.autograd,'grad',corrupt)
+    with pytest.raises(ValueError,match='ABLATION_DIRECT_LOWER_OUTPUT_GRADIENT_ZERO'):
+        runtime._head_mask_witness(model,hidden,t,np.arange(96,dtype=np.int64),counts,loss_variant=_variant())
+
+
+def test_optin_step_routes_loss_and_logs_identity_without_changing_recipe_or_counters(monkeypatch):
+    parameter=torch.nn.Parameter(torch.full((2,7),.5,dtype=torch.float32))
+    model=SimpleNamespace(m5_low_adverse_fit_rms_atr=torch.ones(7,dtype=torch.float64),
+        trainable_parameters=lambda:(parameter,),parameters=lambda:iter((parameter,)))
+    captured=[]
+    optimizer=SimpleNamespace(zero_grad=lambda **kw:setattr(parameter,'grad',None),
+        step=lambda:captured.append(parameter.grad.clone()))
+    monkeypatch.setattr(runtime,'_forward',lambda *a:{runtime.MEAN_KEY:parameter})
+    monkeypatch.setattr(runtime.old,'_qualification_gradient_witness',lambda m:{'synthetic':True})
+    plan={'recipe':copy.deepcopy(RECIPE),'metadata':{'model_contract':{'loss_variant':_variant()}}}
+    before=copy.deepcopy(plan['recipe'])
+    counts={'backward_calls':0,'optimizer_updates':0}
+    result=runtime._step(model,optimizer,{},target(2),np.arange(2,dtype=np.int64),plan,counts,0,0)
+    assert counts=={'backward_calls':1,'optimizer_updates':1} and plan['recipe']==before
+    assert torch.equal(captured[0][:,(2,5)],torch.zeros_like(captured[0][:,(2,5)]))
+    assert result['objective_identity']=='gx1_native_m5_low_adverse_no_direct_lower_loss_v1'
+    assert result['canonical_comparison_loss']>result['loss']
+    assert parameter.grad is None

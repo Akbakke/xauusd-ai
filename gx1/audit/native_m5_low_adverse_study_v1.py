@@ -42,6 +42,24 @@ DESIGN = data_owner.DESIGN
 ADDENDUM = {'path': str(EVIDENCE/'M5_LOW_ADVERSE_DESIGN_ADDENDUM_20261205_001.json'),
     'sha256': '17eca8c23b3f0705f8a9de9403f78cb34be438ca606a89ad622462288d1126c6'}
 WORK = data_owner.WORK
+ABLATION_SCOPE = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_SUPERVISION_SCOPE_20261206_001.json'),
+    'sha256': '2cb645317254da727117fbe974e9ad139aa8996545c3b948dc7ad1aef1990d02'}
+ABLATION_DESIGN = {'path': str(EVIDENCE/'M5_MATCHED_LOWER_SUPERVISION_DESIGN_20261206_001_V002.json'),
+    'sha256': '2fe390a740175954cbb45f30df6aab33e7ddb1593ba4a6a33fd8ae9f0082016b'}
+ABLATION_OWNER_PARENT = {'path': str(EVIDENCE/'M5_FINAL_TRAIN96_GRADIENT_20261206_002_PLAN.json'),
+    'sha256': '9b52a5980c12e1135c9020ed57482f4e2e95542e69ff4c925f69762eb0470de7'}
+ABLATION_NEW_OWNERS = {'gx1/audit/native_m5_low_adverse_no_direct_lower_loss_v1.py',
+    'tests/test_native_m5_low_adverse_no_direct_lower_loss_v1.py'}
+
+
+def _loss_variant(design, name, role):
+    if design == ABLATION_DESIGN:
+        tag = 'SCI' if role == 'scientific' else role.upper()
+        need(name == 'M5_LOW_ADVERSE_' + tag + '_20261206_001', 'EXACT_ABLATION_ROLE_NAME')
+        return means.LOSS_VARIANT_NO_DIRECT_LOWER
+    need(design == DESIGN, 'DESIGN')
+    return None
+
 PARENT_KEYS = (*ancestry.PARENT_KEYS, 'SOURCE_receipt', 'SOURCE_manifest')
 REQUIRED_SOURCE_OWNERS = data_owner.REQUIRED_SOURCE_OWNERS | {SELF, SELF_TEST,
     'gx1/audit/native_m5_low_adverse_runtime_v1.py', 'tests/test_native_m5_low_adverse_runtime_v1.py',
@@ -72,7 +90,24 @@ def required_parent_roles(role):
         'cold': {'data', 'initial', 'warm'}, 'scientific': {'data', 'initial', 'warm', 'cold'}}[role]
 
 
-def source_compatibility(parent, current, *, role):
+def source_compatibility(parent, current, *, role, loss_variant=None):
+    if loss_variant is not None:
+        need(loss_variant == means.LOSS_VARIANT_NO_DIRECT_LOWER, 'LOSS_VARIANT')
+        if role == 'data':
+            need(type(parent) is dict and len(parent) == 240 and type(current) is dict
+                and len(current) == 273 and set(parent) <= set(current), 'ABLATION_DATA_SOURCE_SET')
+            shell = 'scripts/gx1_capped_run.sh'
+            metadata_extensions = {shell, 'gx1/contracts/native_m5_low_adverse_execution_v1.py',
+                'tests/test_native_m5_low_adverse_execution_v1.py'}
+            need(all(current[k] == v for k, v in parent.items() if k not in metadata_extensions),
+                'UNCHANGED237_DATA_NUMERICAL_SOURCES')
+            source = (base.REPO/shell).read_text()
+            projected = execution_owner._ablation_source_before(source)
+            need(hashlib.sha256(source.encode()).hexdigest() == current[shell]
+                and hashlib.sha256(projected.encode()).hexdigest() == parent[shell], 'EXACT_DATA_CAP_SOURCE_BRIDGE')
+            return {'parent_source_count': 240, 'unchanged_data_sources': 237, 'exact_metadata_extension_owners': sorted(metadata_extensions),
+                'explicit_historical_capped_projection_bitexact': True,
+                'new_loss_does_not_modify_original_target_data_or_normalization_owners': True}
     need(type(parent) is dict and type(current) is dict and set(parent) <= set(current)
         and all(current[k] == v for k, v in parent.items()), 'PARENT_SOURCE_BYTES')
     need(role == 'data' or parent == current, 'FRESH_SAME_FUNCTION_SOURCE')
@@ -82,6 +117,14 @@ def source_compatibility(parent, current, *, role):
 
 
 def _scope(policy, design):
+    if design.get('schema_version') == 'gx1_M5_matched_lower_supervision_ablation_design_v1':
+        node = policy['current_work'][WORK]['next_M5_matched_loss_ablation_design']
+        need(node.get('design') == ABLATION_DESIGN
+            and node.get('scope_authorization') == design.get('scope_authorization') == ABLATION_SCOPE
+            and node.get('source_preparation_authorized') is True
+            and node.get('training_authorized') is False and node.get('TEST_authorized') is False
+            and node.get('max_new_scientific_fits_if_control_match_verified') == 1, 'OWN_ABLATION_SCOPE')
+        return node
     node = policy['current_work'][WORK]['next_M5_primary_protocol']
     need(node.get('design') == DESIGN and node.get('design_addendum') == ADDENDUM
         and node.get('scope_authorization') == design['scope_authorization']
@@ -105,7 +148,7 @@ def _backup(documents, inputs, prefix, label, plan_ref):
     return pairs
 
 
-def _parent(role, refs, policy, current_sources):
+def _parent(role, refs, policy, current_sources, *, loss_variant=None):
     need(type(refs) is dict and set(refs) == set(PARENT_KEYS), 'PARENT_REFS:' + role)
     prefix = 'parent_' + role
     inputs = {prefix + '_' + k: targets._ref(v) for k, v in refs.items()}
@@ -129,7 +172,8 @@ def _parent(role, refs, policy, current_sources):
     ancestry.validate_parents({'inputs': inputs, 'parents': parents}, policy, documents)
     _backup(documents, inputs, prefix, 'SOURCE', refs['plan'])
     final_pairs = _backup(documents, inputs, prefix, 'FINAL', refs['plan'])
-    compatibility = source_compatibility(p['source_owners'], current_sources, role=role)
+    compatibility = source_compatibility(p['source_owners'], current_sources, role=role,
+        **({'loss_variant': loss_variant} if loss_variant is not None else {}))
     if role != 'data':
         need(p.get('schema_version') == SCHEMA and p.get('model_function') == MODEL_FUNCTION
             and p.get('profile') == PROFILE and result.get('model_function') == MODEL_FUNCTION
@@ -142,7 +186,7 @@ def _parent(role, refs, policy, current_sources):
     return inputs, parents[role], documents, p, result, final_pairs, compatibility
 
 
-def _data_facts(parent, parent_plan, final_pairs, design):
+def _data_facts(parent, parent_plan, final_pairs, design, *, loss_variant=None):
     mapping = {'fit_arrays': 'fit_arrays', 'score_arrays': 'score_arrays', 'task_contract': 'task_contract',
         'target_certificate': 'FIT_target_certificate', 'score_target_certificate': 'SCORE_target_certificate',
         'fit_statistics': 'FIT_statistics', 'full_axis_proof': 'full_axis_proof',
@@ -185,7 +229,8 @@ def _data_facts(parent, parent_plan, final_pairs, design):
     contact_lower_bound = max(0, first[0] + first[1] - 96)
     need(contact_lower_bound >= 2, 'FIRST_CONTACT_TWO_GENUINE_ROWS_PROVEN')
     contract = means.contract(input_normalization=m['normalization'], input_binding=fold['input_binding'],
-        architecture=design['backbone_architecture'], task_contract=task, target_certificate=cert, fit_statistics=stats)
+        architecture=design['backbone_architecture'], task_contract=task, target_certificate=cert, fit_statistics=stats,
+        **({'loss_variant': loss_variant} if loss_variant is not None else {}))
     metadata = {'model_contract': contract, 'FIT_rows': task['rows'], 'SCORE_rows': score['rows'],
         'target_names': list(targets.TARGET_NAMES), 'FIT_known_counts': cert['known_counts'],
         'SCORE_known_counts': score['known_counts'], 'first_contact_all7known_lower_bound': contact_lower_bound,
@@ -238,18 +283,28 @@ def _limits(role, recipe):
 
 def build_plan(*, name, role, source_owners, runtime, parents=None, design=DESIGN):
     label = 'SCI' if role == 'scientific' else role.upper()
+    loss_variant = _loss_variant(design, name, role)
     need(role in execution_owner.ROLES and type(name) is str
         and re.fullmatch('M5_LOW_ADVERSE_' + label + r'_[0-9]{8}_(?!000)[0-9]{3}', name) is not None, 'ROLE_NAME')
     need(type(source_owners) is dict and REQUIRED_SOURCE_OWNERS <= set(source_owners)
         and all(type(k) is str and not Path(k).is_absolute() and '..' not in Path(k).parts
             and targets._hash(v) and base.sha(base.REPO/k) == v for k, v in source_owners.items())
-        and type(runtime) is dict and design == DESIGN, 'SOURCE_RUNTIME_DESIGN')
+        and type(runtime) is dict, 'SOURCE_RUNTIME_DESIGN')
     with metadata_only():
-        spec = base.read(design); policy = json.loads(base.POLICY.read_text()); node = _scope(policy, spec)
+        experiment = base.read(design); policy = json.loads(base.POLICY.read_text()); node = _scope(policy, experiment)
+        spec = base.read(DESIGN) if loss_variant is not None else experiment
         addendum = base.read(ADDENDUM); procedure = base.read(spec['recipe_source'])
+        if loss_variant is not None:
+            owner_parent = base.read(ABLATION_OWNER_PARENT)
+            need(set(source_owners) == set(owner_parent['source_owners']) | ABLATION_NEW_OWNERS
+                and len(source_owners) == 273
+                and experiment['objective_identity'] == loss_variant
+                and experiment['unchanged']['recipe'] == spec['recipe']
+                and experiment['unchanged']['architecture'] == spec['backbone_architecture'],
+                'EXACT_MATCHED_ABLATION_DESIGN_OWNERS')
         need(spec['model_function'] == MODEL_FUNCTION and spec['target_names'] == list(targets.TARGET_NAMES)
             and spec['recipe'] == procedure['recipe'] and spec['backbone_architecture'] == procedure['architecture']
-            and addendum['design'] == design and addendum['loss_only_probe_rows'] == 6
+            and addendum['design'] == DESIGN and addendum['loss_only_probe_rows'] == 6
             and addendum['unique_genuine_hidden_rows'] == 2 and addendum['native_forward_added'] is False
             and addendum['optimizer_updates_added'] == 0, 'ADOPTED_DESIGN_RECIPE_ADDENDUM')
         if parents is None:
@@ -260,14 +315,41 @@ def build_plan(*, name, role, source_owners, runtime, parents=None, design=DESIG
         need(type(parents) is dict and set(parents) == required_parent_roles(role), 'EXACT_PARENT_ROLES')
         inputs = {}; parent_map = {}; parent_results = {}; compatibility = {}; parent_plans = {}; data_final = None
         for parent_role, refs in parents.items():
-            added, keys, docs, pp, rr, members, bridge = _parent(parent_role, refs, policy, source_owners)
+            added, keys, docs, pp, rr, members, bridge = _parent(parent_role, refs, policy, source_owners,
+                **({'loss_variant': loss_variant} if loss_variant is not None else {}))
             inputs.update(added); parent_map[parent_role] = keys; parent_results[parent_role] = rr
             parent_plans[parent_role] = pp; compatibility[parent_role] = bridge
             if parent_role == 'data': data_final = members
         # Historical witnesses are complete before current design/proof refs are appended.
-        added, metadata = _data_facts(parent_results['data'], parent_plans['data'], data_final, spec)
-        inputs.update(added, design=design, design_addendum=ADDENDUM, scope_authorization=spec['scope_authorization'],
-            procedure=spec['recipe_source'])
+        added, metadata = _data_facts(parent_results['data'], parent_plans['data'], data_final, spec,
+            **({'loss_variant': loss_variant} if loss_variant is not None else {}))
+        inputs.update(added, design=design, design_addendum=design if loss_variant is not None else ADDENDUM,
+            scope_authorization=experiment['scope_authorization'], procedure=spec['recipe_source'])
+        if loss_variant is not None:
+            from gx1.audit.native_m5_low_adverse_frozen_eval_v1 import _closed
+            control_jobs = policy['current_work'][WORK]['next_M5_primary_protocol']['jobs']
+            controls = {}
+            for control_role in ('initial', 'scientific'):
+                refs, cp, cr, pairs = _closed(policy, control_jobs[control_role], 'matched_control_' + control_role)
+                inputs.update(refs); controls[control_role] = (cp, cr)
+            control_plan, control_result = controls['scientific']
+            original = control_plan['factory']; original_spec = original['model_contract']
+            projected_spec = dict(metadata['model_contract'])
+            for key in ('loss_variant', 'training_objective', 'lower_output_role', 'contract_sha256'):
+                projected_spec.pop(key, None)
+            projected_spec['loss'] = original_spec['loss']
+            need(projected_spec == {k:v for k,v in original_spec.items() if k != 'contract_sha256'}
+                and control_plan['recipe'] == spec['recipe']
+                and control_plan['architecture'] == spec['backbone_architecture']
+                and control_result['counts']['optimizer_updates'] == 1472,
+                'MATCHED_ORIGINAL_FORWARD_FACTORY_RECIPE')
+            inputs.update(original_model_design=DESIGN, original_model_addendum=ADDENDUM,
+                matched_control_factory_reference=controls['initial'][1]['factory_reference'])
+            for key, ref in execution_owner.ABLATION_SOURCE_BRIDGE_REFS.items():
+                inputs[key] = ref
+            metadata['matched_control_factory'] = {'model_contract_sha256': original_spec['contract_sha256'],
+                'factory_state': original['factory_state'], 'outside': original['outside']}
+            metadata['loss_variant'] = loss_variant
         factory = restore = None
         if role != 'initial':
             initial = parent_results['initial']; factory = base.read(initial['factory_reference'])
@@ -288,7 +370,8 @@ def build_plan(*, name, role, source_owners, runtime, parents=None, design=DESIG
             if role == 'scientific':
                 parity = parent_results['cold']['cold_parity']
                 need(all(parity.get(k) is True for k in ('fresh_process', 'full10_bitexact', 'outside_bitexact')), 'COLD_FULL10_REQUIRED')
-        shell = execution_owner.source_projection((base.REPO/'scripts/gx1_capped_run.sh').read_text())
+        shell = execution_owner.source_projection((base.REPO/'scripts/gx1_capped_run.sh').read_text(),
+            **({'loss_variant': loss_variant} if loss_variant is not None else {}))
         metadata.update(runtime=runtime, legacy_shell_projection_sha256=hashlib.sha256(shell.encode()).hexdigest())
         payloads = ['feature_archive', 'native_fit_arrays', 'fit_arrays']
         if role == 'scientific': payloads += ['native_score_arrays', 'score_arrays']

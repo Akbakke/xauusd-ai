@@ -243,3 +243,114 @@ def test_model_binding_rejects_mutation_without_any_backbone_forward(setup,fault
     elif fault == 'normalizer':model.backbone.input_norm_identity[0] += 1
     else:model.readout = nn.Linear(model.research_objective['d_model'],6)
     with pytest.raises(ValueError):model.trainable_named_parameters()
+
+
+_CANONICAL_CONTRACT_KEYS = {
+    'Entry_Exit_trade_authority', 'F64_constant_mean_reference', 'FIT_issue_ns_sha256',
+    'FIT_rows', 'FIT_source_rows_sha256', 'GC_external_macro_M1_inputs',
+    'MAE_means_are_prediction_intervals', 'architecture', 'backbone_geometry', 'd_model',
+    'decode', 'decode_dtype', 'factory_decoded_mean_atr_float32', 'factory_latent_bias_float32',
+    'fit_cutoff_ns', 'fit_mean_atr_float64', 'fit_rms_atr_float64', 'fit_statistics_sha256',
+    'initial', 'input_binding', 'input_normalization_sha256', 'known_counts',
+    'latent_regularization_equals_free_mean_regularization', 'loss', 'means_are_probabilities',
+    'model_function', 'normalization', 'original_state_targets_changed', 'readout',
+    'representation', 'schema_version', 'target_certificate_sha256', 'target_dtype',
+    'target_names', 'task_contract_sha256', 'timeframes', 'trainable_backbone_parameter_roots',
+    'training_admitted', 'unknown_counts', 'unused_backbone_parameters', 'zero_known',
+}
+
+
+def _contract_args(setup):
+    return {key: value for key, value in setup[0].items() if key != 'device'}
+
+
+def test_default_and_explicit_none_keep_original_contract_keys_values_and_hash(setup):
+    default = owner.contract(**_contract_args(setup))
+    explicit = owner.contract(**_contract_args(setup), loss_variant=None)
+    assert default == explicit
+    assert set(default) == _CANONICAL_CONTRACT_KEYS | {'contract_sha256'}
+    assert default['loss'] == 'F64_equal_mean_of_seven_coordinate_known_MSE_over_frozen_own_FIT_RMS_squared'
+    assert default['contract_sha256'] == owner.reference._sha(
+        {key: value for key, value in default.items() if key != 'contract_sha256'})
+
+
+def test_no_direct_lower_contract_changes_only_declared_objective_identity(setup):
+    from gx1.audit.native_m5_low_adverse_no_direct_lower_loss_v1 import objective_contract
+    default = owner.contract(**_contract_args(setup))
+    changed = owner.contract(**_contract_args(setup), loss_variant=owner.LOSS_VARIANT_NO_DIRECT_LOWER)
+    assert changed['contract_sha256'] != default['contract_sha256']
+    assert changed['loss_variant'] == owner.LOSS_VARIANT_NO_DIRECT_LOWER
+    assert changed['training_objective'] == objective_contract()
+    assert changed['training_objective']['directly_supervised_columns'] == [0, 1, 3, 4, 6]
+    assert changed['training_objective']['removed_direct_supervision_columns'] == [2, 5]
+    assert changed['training_objective']['loss_divisor'] == 7
+    assert changed['lower_output_role'] == 'unidentified_upper_decomposition_not_fitted_lower_conditional_mean'
+    assert 'ACTIVE5' in changed['loss'] and 'original_7' in changed['loss']
+    original_shape = {key: value for key, value in changed.items()
+                      if key not in ('contract_sha256', 'loss_variant', 'training_objective', 'lower_output_role')}
+    original_shape['loss'] = default['loss']
+    assert original_shape == {key: value for key, value in default.items() if key != 'contract_sha256'}
+    assert changed['contract_sha256'] == owner.reference._sha(
+        {key: value for key, value in changed.items() if key != 'contract_sha256'})
+
+
+@pytest.mark.parametrize('variant', [False, True, '', 'unknown', 0, {}])
+def test_unknown_loss_variant_rejects_before_backbone_factory(setup, variant):
+    with pytest.raises(ValueError, match='LOSS_VARIANT'):
+        owner.build_model(**setup[0], loss_variant=variant)
+    assert setup[1] == []
+
+
+def _variant_build(setup, loss_variant):
+    torch.manual_seed(73)
+    model = owner.build_model(**setup[0], loss_variant=loss_variant)
+    return model, torch.get_rng_state().clone()
+
+
+def test_opt_in_factory_preserves_parameters_decode_and_rng_except_identity_buffer(setup):
+    default, default_rng = _variant_build(setup, None)
+    changed, changed_rng = _variant_build(setup, owner.LOSS_VARIANT_NO_DIRECT_LOWER)
+    assert torch.equal(default_rng, changed_rng)
+    original_state, changed_state = default.state_dict(), changed.state_dict()
+    assert set(original_state) == set(changed_state)
+    different = {key for key in original_state if not torch.equal(original_state[key], changed_state[key])}
+    assert different == {'m5_low_adverse_model_sha256'}
+    assert [name for name, _ in default.trainable_named_parameters()] == [
+        name for name, _ in changed.trainable_named_parameters()]
+    assert torch.equal(owner.decode_latents(default.readout.bias[None]),
+                       owner.decode_latents(changed.readout.bias[None]))
+    assert changed.research_objective['training_objective']['training_admitted'] is False
+
+
+def test_opt_in_and_default_forward_remain_bit_identical_on_synthetic_backbone(setup, monkeypatch):
+    default, _ = _variant_build(setup, None)
+    changed, _ = _variant_build(setup, owner.LOSS_VARIANT_NO_DIRECT_LOWER)
+    def synthetic_forward(body, **features):
+        assert features.pop('research_representation_only') is True
+        assert features.pop('research_timeframe_representations') is True
+        hidden = body.entry_q_joint_in(body.seq_proj(features['seq_x'][:, -1]))
+        return {'entry_q_timeframe_hidden': hidden[:, None].expand(-1, len(owner.TIMEFRAMES), -1)}
+    monkeypatch.setattr(TinyBackbone, 'forward', synthetic_forward)
+    monkeypatch.setattr(owner.reference.native, '_native_bar_feature_keys', lambda _: {'seq_x'})
+    with torch.no_grad():
+        for model in (default, changed):
+            model.readout.weight.fill_(0.02)
+        features = {'seq_x': torch.tensor([[[0.2, -0.3]], [[-0.4, 0.5]]])}
+        left, right = default(**features), changed(**features)
+    assert set(left) == set(right)
+    assert all(torch.equal(left[key], right[key]) for key in left)
+
+
+@pytest.mark.parametrize('source_variant,target_variant', [
+    (None, owner.LOSS_VARIANT_NO_DIRECT_LOWER),
+    (owner.LOSS_VARIANT_NO_DIRECT_LOWER, None),
+])
+def test_loss_variant_state_cannot_restore_into_other_objective(setup, source_variant, target_variant):
+    source, _ = _variant_build(setup, source_variant)
+    target, _ = _variant_build(setup, target_variant)
+    before = copy.deepcopy(target.state_dict())
+    incoming = copy.deepcopy(source.state_dict())
+    incoming['readout.weight'].add_(0.125)
+    with pytest.raises(ValueError):
+        target.load_state_dict(incoming)
+    assert all(torch.equal(target.state_dict()[key], value) for key, value in before.items())
