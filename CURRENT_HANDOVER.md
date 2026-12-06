@@ -2,16 +2,16 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARED`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_FROZEN_REPRESENTATION_READOUT_PREPARATION`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
 NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal: `M5_F1_TEMPORAL_GAP_CLOCK_20261206_001`, COMPLETE/exit0,
-4,594095s, forbrukt1/1/0. Eksplisitt source_unchanged=true og TEST=false.
-Ingen aktiv jobb; én ny convex-FIT-plan er forberedt og ikke admitted. Alle seks globale treningsporter false.
-Alle tidligere planer er lukket og forbrukt. SOURCE304/FINAL26 er fysisk Mac-verifisert; uavhengig JSON-review108/0avvik.
+Siste ekte terminal: `M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001`, COMPLETE/exit0,
+1,753809s, forbrukt1/1/0. Eksplisitt source_unchanged=true og TEST=false.
+Ingen aktiv eller forberedt plan; alle seks globale treningsporter false.
+Alle tidligere planer er lukket og forbrukt. Convex SOURCE306/FINAL27 er fysisk Mac-verifisert; uavhengig JSON-review341kontroller/81aritmetikklukkinger bestod.
 
 ## Påviste forhold i den aktive modellen
 
@@ -147,29 +147,54 @@ upperDOWN>=MFE_UP, utover F32operandavrunding; maks0,03204/0,03346ATR. Ytterlige
 1097/513brudd finnes på motsatte øvre grenser. Dette er målt inkonsistens, ikke
 påvist læringsårsak. Eksisterende13lineære mean-begrensninger er forventningsgyldige.
 
-## Neste falsifiserbare kontroll
+## Convex-FIT-kontrollen er gjennomført
 
-`next_M5_FIT_convex_mean_coherence_audit`: kilde og vakter er kvalifisert under nytt scope,
-én fersk engangsplan forberedt; ingen admission/payload.
-Plan dff48c94… binder274eiere,2NPZ/9felt/4SHA/6åpninger/1projection. Metadata-only
-exit0/0binary/noCLAIM; SOURCE306 er separatMac/F_FULLFSYNC/readback-verifisert.
-Uavhengig metadatakontroll fant ingen avvik. Eksakt lokal admission gjenstår. Lag en ren offlinekontroll som projiserer frosne
-originale FIT-pass2-midler inn i de13lineære ulikhetene, med allerede frossen FIT-RMS-
-vektet avstand. Ingen mål brukes i projeksjonen; original/projisert/frossenFITkonstant
-sammenliknes på samme kjente rader. En mekanisk totalMSE-forbedring er ingen edge;
-Q/A-kontrastene kan forbedres eller forverres og er kontrollens falsifiserbare utfall.
-Numerisk konvergens/KKT er kildekvalifisert: sqrt(F64eps)-relativtol,4096sweeps,
-normalisert halvplan-Dykstra.120metrics-/77operator-/56backup-cases bestod. Første
-119PASS/1historiskprefix-testFAIL er bevart; kun testens tilbakeføring av den
-autoriserte13map-ekstraksjonen ble rettet og1casebestod. Ingen ny historiskhash.
-Kun gammel expressions-literal ble delt som konstant; AST-verdien er identisk.
-KKT-nonconvergence stenger scoring/COMPLETE. Faktisk savedFIT-projeksjon er uprøvd.
+[Samlet bevis](docs/M5_FIT_CONVEX_MEAN_COHERENCE_REVIEW_20261206.json).
+Én capped CPUaudit4G/512M,2NPZ/9felt/4SHA/6åpninger/1projection. Null NN/
+updates/model/fit/features/PT/pris/ATR/SCORE/TEST. Alle70579valid/projectable;70311kjente
+og268UNKNOWN beholdt i samtlige koordinat-/Q/A-sammenlikninger. 23061rader flyttet,
+47518allerede feasible. Én sweep,0unconverged; største relative KKT-rest2,382e−16.
+Alle13brudd utover operandavrunding forsvant. Mål/originalprognoser er uendret.
 
-Scope binder2NPZ/9felt, eksisterende mål/prognosebackups, ingen features/PT/NN/fit/
-SCORE/TEST og ingen prognose-/checkpointskriving. Bare eksisterende metrics-eier og
-dens test kan utvides; private adapter-/backupvakter gjenbrukes. Ingen ONLINE-funksjon,
-loss, kalender eller mål endres. Lower-fjerningen er fortsatt avsluttet og dårligere.
-Historisk2021 OANDA-sessionautoritet og905gapårsaker forblir ubevist.
+| FIT MSE,ATR² | Original | Projisert | FrossenFITkonstant |
+|---|---:|---:|---:|
+| Q |0,746130738031|0,746138440377|0,747618604787|
+| A |0,731293758754|0,731275666935|0,732612604356|
+
+Mean7normalisert0,573312402208→0,573307554213, mekanisk forbedring4,848e−6.
+Q ble7,702e−6verre; A1,809e−5bedre. Fortegnriktig falt14Q-/16A-rader. Dette er ingen
+felles Q/A-redning. Inkonsistens i frosne outputs er utilstrekkelig som forklaring/
+løsning alene; ny gradienttrent coherenthead, komplett convexhull og generalisering
+ble ikke testet. Ingen ONLINE-adopsjon eller endring i modell/vekter/loss/kalender.
+
+120metrics-/77operator-/56backup-cases kvalifiserte. Første119PASS/1historiskprefix-
+fixtureFAIL og fokusert rettelse1PASS er bevart. Kun13map-literal ble delt somkonstant;
+AST-verdien er identisk og opprinnelig historiskhash beholdt ved tilbakeføring.
+SOURCE306/FINAL27 er F_FULLFSYNC/hash/uavhengig medlemsreadback-verifisert. Nye
+backups kopierer ingen inputarkiver; eksisterende DATA/SCI-finaler dekker inputs.
+
+## Neste falsifiserbare kontroll: frossen representasjon og utgang
+
+`next_M5_frozen_representation_QA_readout`: nytt SOURCE_PREPARATION-only scope;
+ingen plan, capture, fit eller admission. Ingen full-FIT-representasjon er lagret.
+Originalens exactreadoutinput er128d hidden[:,0]. Q er affin i denne; A er kvadratisk
+fordi MAE-latenter kvadreres. LineærQ-OLS kan teste tilgjengelig informasjon i samme
+klasse som dagensQ; lineærA-probe er bare lineær tilgjengelighet, ikke samme A-klasse.
+
+Forslag er én fast INITIAL/FINAL-kontroll med to estimatorfits, ikkeén: uendret
+frossenbody, X=[1,h], Y=[Q,A],70311samme kjenterader, ingen ridge/rank/thresholdsearch.
+Rapporter F64OLS, fast F32-implementasjonsfeil, rank/singulærverdier og rå koeffisient-
+normer. INITIAL er bare separat frossenrandomreferanse og fortsatt
+INITIAL_ONLY_NOT_SCIENCE_INITIALIZER; aldri nativewarmstart. INITIAL-kapsel og FINAL-
+full10 har ulike restoreformater som må kvalifiseres separat. Fullprognoseparitet,
+RNG/modes/statebokender og allgenuine5TF-kontekst er obligatorisk.
+
+Eksakt INPUT-/header-/IO-/ressursplan og numerikk må kvalifiseres først. Historisk
+frozen2023-trainer20G/512M/1770s er bare metode-/vaktreferanse, ikke kjøreautoritet.
+training_enabled=false stenger også readoutfit; to fits krever senere fersk eksakt
+admission. Alle seks globale porter er fortsatt false. Bare auditmetrics/test og
+private observer-/backupadaptere kan forberedes; modell/treningsruntime/mål/kalender
+endres ikke. Historisk2021 OANDA-sessionautoritet og905gapårsaker er fortsatt åpne.
 
 ## Arbeidsgrenser
 

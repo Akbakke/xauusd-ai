@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARED",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FROZEN_REPRESENTATION_READOUT_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Admit only the exactqualified one-use savedFIT convex control, SOURCE306/metadataPASS satisfied; allsixglobaltrainingflagsremainfalse.",
+  "next_action": "Qualify narroworiginal INITIAL/FINAL frozen128d representation observer and fixed two-state QAOLS control. Sourcepreparation only: no capture/fit until exactinputs/restoration/parity/numerics/resources and freshone-use authority qualified. training_enabled=false blocksfitting.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Clockaudit closed. Existing M5geometry evidence reused without rerun. Preparing one frozenFIT convex-mean control for measured incoherence; noactivejob.",
+    "current_activity": "ConvexFIT control COMPLETE: nojointQArescue. Nextfrozenrepresentation control sourceprep only, noactivejob/capture/fit.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -7407,11 +7407,11 @@
     "gc_goal_status": "GENUINE_NATIVE_GC_JOINT_TECHNICAL_PASS_DIRECTION_QUALITY_UNQUALIFIED",
     "existing_indicator_surface_changed": true,
     "training_started": true,
-    "latest_terminal_role": "M5_F1_TEMPORAL_GAP_CLOCK_20261206_001",
+    "latest_terminal_role": "M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001",
     "runtime_root": null,
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_20261206_001/TERMINAL.json",
-      "sha256": "b92190d44ece74d8f898edf0d0b84d2eee28a9542754ab97e442944be349373b"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/TERMINAL.json",
+      "sha256": "d5c8c19b27918e3c2d910f231bd971a4aa3bd1c67b1a7eb2e184961f4eaf5226"
     },
     "terminal_exit_code": 0,
     "source_unchanged_at_terminal": true,
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARED",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FROZEN_REPRESENTATION_READOUT_PREPARATION",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33988,14 +33988,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Admit only the exactqualified one-use savedFIT convex control, SOURCE306/metadataPASS satisfied; allsixglobaltrainingflagsremainfalse.",
+      "next_action": "Qualify narroworiginal INITIAL/FINAL frozen128d representation observer and fixed two-state QAOLS control. Sourcepreparation only: no capture/fit until exactinputs/restoration/parity/numerics/resources and freshone-use authority qualified. training_enabled=false blocksfitting.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "F1_TEMPORAL_GAP_CLOCK_CLOSED_SOURCE_GEOMETRY_REVIEW",
+      "current_stage": "CONVEX_COHERENCE_CLOSED_FROZEN_REPRESENTATION_SOURCE_PREP",
       "known_limits": [
         "2021FIT and2022/2023 SCORE are exposed internal research;2023 is not untouched confirmation.",
         "Current candidate supervises seven M5 five-minute means. M15/H1/H4/D1 are causal inputs, not four additional trained targets in this pilot; broader future horizons remain unqualified.",
@@ -34586,10 +34586,7 @@
           }
         }
       },
-      "prepared_plan": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
-        "sha256": "dff48c944553a2a5fc33bd38e789e5ee6eea6b9b58c030c9c5e2572b791995c4"
-      },
+      "prepared_plan": null,
       "source_qualification": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_LINEAR_SOURCE_QUALIFICATION_001.json",
         "sha256": "0b5d4897e6a99cbd02844eb684cced3161dc1d7dcff6bb9c7f266d94b524391b"
@@ -44341,12 +44338,12 @@
         "new_audit_needed_for_existing_identities": false
       },
       "next_M5_FIT_convex_mean_coherence_audit": {
-        "status": "PREPARED_ONE_USE_NOT_ADMITTED",
+        "status": "CLOSED_CONSUMED_COMPLETE",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SCOPE_20261206_001.json",
           "sha256": "8ffaf95cf25b7b8143e28d04b32b1851016518ec269181ffd1b5afe5dfe887b6"
         },
-        "source_preparation_authorized": true,
+        "source_preparation_authorized": false,
         "execution_authorized": false,
         "training_authorized": false,
         "TEST_authorized": false,
@@ -44397,18 +44394,66 @@
             "sha256": "b1d60d20f2826584c80dd7a65dee76d62c61f63f04f36cdfaf16eb4376f58737"
           }
         },
-        "SOURCE_backup_verified": true
+        "SOURCE_backup_verified": true,
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/TERMINAL.json",
+          "sha256": "d5c8c19b27918e3c2d910f231bd971a4aa3bd1c67b1a7eb2e184961f4eaf5226"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/RESULT.json",
+          "sha256": "4c1e8924b16c59b7026117b5ef7053674555983cd644a49c611348f6ea1b5cf3"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/CLAIM.json",
+          "sha256": "a2e5d7df01527cd96aa5de631a23d1bb2393ad6cded66eb1beb2621592dca84f"
+        },
+        "FINAL_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_FINAL_RECEIPT.json",
+            "sha256": "1d2bc78212143394891ce4615c9351abb51b76a1c741aeadc1901a85df9a93df"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_FINAL_MANIFEST.json",
+            "sha256": "110b0c3e20d48361faedf0250560951ac55ea6bb3f290ee2e4ae65b5cbcdc2c4"
+          }
+        },
+        "FINAL_backup_verified": true,
+        "integrated_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_INTEGRATED_REVIEW_20261206_001.json",
+          "sha256": "ea236c3aa95825586bf15d7eb3ab812bfc85ca3958f27e3837002740e727f238"
+        }
+      },
+      "M5_FIT_convex_mean_coherence_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_INTEGRATED_REVIEW_20261206_001.json",
+        "sha256": "ea236c3aa95825586bf15d7eb3ab812bfc85ca3958f27e3837002740e727f238"
+      },
+      "frozen_representation_source_assessment": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_REPRESENTATION_SOURCE_ASSESSMENT_20261206_001.json",
+        "sha256": "e58cf026d5744ed5257c3e0f9ca8588a3d2c59a163b4ab631fe527f640f0bfb8"
+      },
+      "next_M5_frozen_representation_QA_readout": {
+        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_CAPTURE_OR_FIT",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_REPRESENTATION_QA_READOUT_SOURCE_PREPARATION_SCOPE_20261206_001.json",
+          "sha256": "2889c7aa6b493909b7105b396fe33a3418ebf0433e333876c5905a7d606e27ac"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "readout_fit_authorized": false,
+        "native_training_authorized": false,
+        "TEST_authorized": false,
+        "max_new_one_use_experiments": 1,
+        "active_plan": null,
+        "new_plan_exists": false,
+        "source_qualification": null
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
     "latest_direction_low_adverse_review": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_F1_TEMPORAL_GAP_CLOCK_INTEGRATED_REVIEW_20261206_001.json",
-      "sha256": "a0bff6bea0d62392a538f64a54435b395d970df3164dccb16dfa353498f4a9c8"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_INTEGRATED_REVIEW_20261206_001.json",
+      "sha256": "ea236c3aa95825586bf15d7eb3ab812bfc85ca3958f27e3837002740e727f238"
     },
-    "prepared_plan": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
-      "sha256": "dff48c944553a2a5fc33bd38e789e5ee6eea6b9b58c030c9c5e2572b791995c4"
-    },
+    "prepared_plan": null,
     "latest_terminal_exit_code": 0
   },
   "gc_order_flow_research_20261006": {
@@ -142323,7 +142368,7 @@
     }
   },
   "m5_fit_convex_mean_coherence_20261206_001": {
-    "status": "PREPARED_ONE_USE_NOT_ADMITTED",
+    "status": "CLOSED_CONSUMED_COMPLETE",
     "role": "convex_coherence",
     "plan": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_PLAN.json",
@@ -142338,15 +142383,15 @@
       "sha256": "453bb2e604726f54a7c23fcfccef2b5d2bba2fdc0a7d75cbd9a54b7652cb8620"
     },
     "max_invocations": 1,
-    "claimed_invocations": 0,
-    "completed_invocations": 0,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
     "remaining_invocations": 0,
     "execution_authorized": false,
     "training_authorized": false,
     "TEST_authorized": false,
     "relaunch_authorized": false,
     "SOURCE_backup_verified": true,
-    "FINAL_backup_verified": false,
+    "FINAL_backup_verified": true,
     "preflight": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_METADATA_PREFLIGHT.json",
       "sha256": "396776e91ee0ed0f6b049eab9272bba2563d3efffc68562336a6ed14e11d757c"
@@ -142359,6 +142404,38 @@
       "manifest": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_SOURCE_MANIFEST.json",
         "sha256": "b1d60d20f2826584c80dd7a65dee76d62c61f63f04f36cdfaf16eb4376f58737"
+      }
+    },
+    "admitted_utc": "2026-12-06T20:22:56.714018+00:00",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/TERMINAL.json",
+      "sha256": "d5c8c19b27918e3c2d910f231bd971a4aa3bd1c67b1a7eb2e184961f4eaf5226"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/RESULT.json",
+      "sha256": "4c1e8924b16c59b7026117b5ef7053674555983cd644a49c611348f6ea1b5cf3"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001/CLAIM.json",
+      "sha256": "a2e5d7df01527cd96aa5de631a23d1bb2393ad6cded66eb1beb2621592dca84f"
+    },
+    "actual_launch_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_ACTUAL_LAUNCH.log",
+      "sha256": "4774ea18b35f6452b692a0bcf0839ec9a7c3ed20ab71f73e4bd805e198b8fe21"
+    },
+    "actual_process": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_ACTUAL_PROCESS.json",
+      "sha256": "1fb17d8982b70cce8fe29ea580d6a5754ab6c702a8b78f30a8347e4311f02f4a"
+    },
+    "completed_utc": "2026-12-06T20:26:55.286591+00:00",
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_FINAL_RECEIPT.json",
+        "sha256": "1d2bc78212143394891ce4615c9351abb51b76a1c741aeadc1901a85df9a93df"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_20261206_001_FINAL_MANIFEST.json",
+        "sha256": "110b0c3e20d48361faedf0250560951ac55ea6bb3f290ee2e4ae65b5cbcdc2c4"
       }
     }
   }
