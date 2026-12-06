@@ -1,0 +1,161 @@
+{
+  "FEATURE_INPUTS_metadata": {
+    "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+    "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+  },
+  "actual_scientific_plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001_PLAN.json",
+    "sha256": "a82475c437864d728643313bed9663c882537a88c80658892ec1fd47fa46140d"
+  },
+  "actual_scientific_result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/RESULT.json",
+    "sha256": "cc7d6e8352f315940e6381bcbf2d47b132cdbcd76eb0671471d79d8667477557"
+  },
+  "actual_training_scope": {
+    "F1_2021_rows": 70579,
+    "batch_size": 96,
+    "batches_per_pass": 736,
+    "current_horizon_minutes": [
+      5
+    ],
+    "current_output_shape": "[batch,7]",
+    "optimizer_updates": 1472,
+    "passes": 2,
+    "shuffle": false,
+    "tail_rows": 19
+  },
+  "confirmed_mismatch": "Theactivefunction has no10min/15min/...multi-hour target/head/loss. Itsone-bar results do not answer requestedmulti-hour forecasts.",
+  "evidence_class": "Authenticated existingmetadata andcurrentstaticsource; no newpayload/NN/fit",
+  "input_windows": {
+    "D1": {
+      "bars": 252,
+      "fields": 256,
+      "unit": "observed closedD1bars"
+    },
+    "H1": {
+      "bars": 96,
+      "fields": 256,
+      "nominal_minutes": 5760
+    },
+    "H4": {
+      "bars": 96,
+      "fields": 256,
+      "nominal_minutes": 23040
+    },
+    "M15": {
+      "bars": 64,
+      "fields": 256,
+      "nominal_minutes": 960
+    },
+    "M5": {
+      "bars": 16,
+      "fields": 256,
+      "nominal_minutes": 80
+    },
+    "local_M5": {
+      "bars": 96,
+      "fields": 261,
+      "nominal_minutes": 480
+    }
+  },
+  "not_proven": [
+    "No measuredsequence-disconnection defect found; staticsource doesnotprove learnedtemporalutility.",
+    "No completecause ofweakM5learning/generalization identified.",
+    "No claimthat26months mustbeoneforward/recurrentgraph."
+  ],
+  "observed_utc": "2026-12-06T21:17:03.731751+00:00",
+  "old_readout_probe": "Superseded beforeplan/capture/fit; unqualifiedownOLSdraftmustberemoved, closedconvexreceipts preserved.",
+  "schema_version": "gx1_sequential_input_and_horizon_alignment_review_v1",
+  "source_owners": [
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_native_m5_feature_inputs_v1.py",
+      "sha256": "f7b5577b6f497c944a08a46e2a9d17a9426ca4e0866f16e8af62d668f7bfca78"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/models/entry_v10/entry_v10_ctx_hybrid_transformer.py",
+      "sha256": "7a825995dc516e56a74e84c07c821fcebf7256b6cf6e41f946bc6d945f816447"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_low_adverse_mean_v1.py",
+      "sha256": "590008838fdbdbb7208736fcdfbc867486b8458ec1640d8e68bc3a65ea995e8e"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_low_adverse_runtime_v1.py",
+      "sha256": "f6ef6577871c09d1fc8101b07952ef358ed8c94ccecd8dcaa3017c5b1c5ddc68"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_future_state_training_v1.py",
+      "sha256": "7292a20c62cbd9b842962b08e66d09851df1711d76adb80ce0baa4052fd81137"
+    }
+  ],
+  "source_sequence_facts": [
+    "Provider windows preserve oldest-to-latest ownerrows and require eachTFclose<=issue.",
+    "All75continuousctx fields alsohaveexactlocal-sequencealiases.",
+    "Whole positional sequences go through Transformer attention before mean+last pooling andfamily/TFfusion.",
+    "Withinpastwindow unmaskedattention isissue-causal; no persistenthidden/KV orgraph threadedbetweenbatchcalls.",
+    "Learnedweights/AdamW/RNG persistbetweenbatches andpasses; eachbatch constructs itsownautogradgraph.",
+    "96localM5history vs354550TRAINcoverage vs26monthMBPcoverage aredifferentconcepts; currentpureXAUphase excludesGC/MBP/externalmacro."
+  ],
+  "status": "SEQUENTIAL_INPUT_CONSUMED_BUT_ACTIVE_SUPERVISION_WRONG_HORIZON_SCOPE",
+  "user_clarified_objective": "Fromoneforecastissue predict 5minute-step future direction/path overnearbyhours, preferringlittle adverseexcursion beforefavourablemovement. Positive1h outcome canbecorrect despiteearly5mdecline.",
+  "working_profile_decision": {
+    "horizon_minutes": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110,
+      115,
+      120,
+      125,
+      130,
+      135,
+      140,
+      145,
+      150,
+      155,
+      160,
+      165,
+      170,
+      175,
+      180,
+      185,
+      190,
+      195,
+      200,
+      205,
+      210,
+      215,
+      220,
+      225,
+      230,
+      235,
+      240
+    ],
+    "input_timeframes": [
+      "M5",
+      "M15",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "why": "Firstboundedmulti-hour profile usesexistingH4extent; horizonaxisconfigurable, notatradeholdlimit orclaimedusermaximum."
+  }
+}

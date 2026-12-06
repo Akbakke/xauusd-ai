@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FROZEN_REPRESENTATION_READOUT_PREPARATION",
+  "status": "M5_MULTI_HOUR_DIRECTION_LOW_ADVERSE_ALIGNMENT_SOURCE_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify narroworiginal INITIAL/FINAL frozen128d representation observer and fixed two-state QAOLS control. Sourcepreparation only: no capture/fit until exactinputs/restoration/parity/numerics/resources and freshone-use authority qualified. training_enabled=false blocksfitting.",
+  "next_action": "Aligncanonicaltargets/fullnativemodel/loss/score to48sameissue5min-step horizons through4h; retainall5TForderedinputs. RemoveonlyownunqualifiedOLSdraft; qualifynewdata/fullTRAINaxis/freshINITIAL/mechanicsbeforetraining. Allsixflagsfalse.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "ConvexFIT control COMPLETE: nojointQArescue. Nextfrozenrepresentation control sourceprep only, noactivejob/capture/fit.",
+    "current_activity": "Userclarifiedmulti-hourdirectionwithsmallpreMFEadverse. CurrentonebarM5supervision mismatch confirmed; sequenceinputconsumptionnotdisconnected. NewH48sourceprep only,noactivejob/fit.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FROZEN_REPRESENTATION_READOUT_PREPARATION",
+      "status": "M5_MULTI_HOUR_DIRECTION_LOW_ADVERSE_ALIGNMENT_SOURCE_PREPARATION",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33988,14 +33988,14 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify narroworiginal INITIAL/FINAL frozen128d representation observer and fixed two-state QAOLS control. Sourcepreparation only: no capture/fit until exactinputs/restoration/parity/numerics/resources and freshone-use authority qualified. training_enabled=false blocksfitting.",
+      "next_action": "Aligncanonicaltargets/fullnativemodel/loss/score to48sameissue5min-step horizons through4h; retainall5TForderedinputs. RemoveonlyownunqualifiedOLSdraft; qualifynewdata/fullTRAINaxis/freshINITIAL/mechanicsbeforetraining. Allsixflagsfalse.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "CONVEX_COHERENCE_CLOSED_FROZEN_REPRESENTATION_SOURCE_PREP",
+      "current_stage": "MULTI_HOUR_HORIZON_ALIGNMENT",
       "known_limits": [
         "2021FIT and2022/2023 SCORE are exposed internal research;2023 is not untouched confirmation.",
         "Current candidate supervises seven M5 five-minute means. M15/H1/H4/D1 are causal inputs, not four additional trained targets in this pilot; broader future horizons remain unqualified.",
@@ -44432,12 +44432,12 @@
         "sha256": "e58cf026d5744ed5257c3e0f9ca8588a3d2c59a163b4ab631fe527f640f0bfb8"
       },
       "next_M5_frozen_representation_QA_readout": {
-        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_CAPTURE_OR_FIT",
+        "status": "SUPERSEDED_BEFORE_PLAN_BY_USER_MULTI_HOUR_ALIGNMENT",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_REPRESENTATION_QA_READOUT_SOURCE_PREPARATION_SCOPE_20261206_001.json",
           "sha256": "2889c7aa6b493909b7105b396fe33a3418ebf0433e333876c5905a7d606e27ac"
         },
-        "source_preparation_authorized": true,
+        "source_preparation_authorized": false,
         "execution_authorized": false,
         "readout_fit_authorized": false,
         "native_training_authorized": false,
@@ -44446,6 +44446,81 @@
         "active_plan": null,
         "new_plan_exists": false,
         "source_qualification": null
+      },
+      "sequential_and_horizon_alignment_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_SEQUENTIAL_AND_MULTI_HOUR_ALIGNMENT_REVIEW_20261206_001.json",
+        "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
+      },
+      "multi_hour_path_alignment": {
+        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_DATA_OR_TRAINING",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
+          "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
+        },
+        "source_preparation_authorized": true,
+        "horizon_minutes": [
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45,
+          50,
+          55,
+          60,
+          65,
+          70,
+          75,
+          80,
+          85,
+          90,
+          95,
+          100,
+          105,
+          110,
+          115,
+          120,
+          125,
+          130,
+          135,
+          140,
+          145,
+          150,
+          155,
+          160,
+          165,
+          170,
+          175,
+          180,
+          185,
+          190,
+          195,
+          200,
+          205,
+          210,
+          215,
+          220,
+          225,
+          230,
+          235,
+          240
+        ],
+        "input_timeframes": [
+          "M5",
+          "M15",
+          "H1",
+          "H4",
+          "D1"
+        ],
+        "active_plan": null,
+        "new_plan_exists": false,
+        "source_qualification": null,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

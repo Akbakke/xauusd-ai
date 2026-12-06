@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_FROZEN_REPRESENTATION_READOUT_PREPARATION`.
+`M5_MULTI_HOUR_DIRECTION_LOW_ADVERSE_ALIGNMENT_SOURCE_PREPARATION`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -173,28 +173,46 @@ AST-verdien er identisk og opprinnelig historiskhash beholdt ved tilbakeføring.
 SOURCE306/FINAL27 er F_FULLFSYNC/hash/uavhengig medlemsreadback-verifisert. Nye
 backups kopierer ingen inputarkiver; eksisterende DATA/SCI-finaler dekker inputs.
 
-## Neste falsifiserbare kontroll: frossen representasjon og utgang
+## Brukeravklart hovedoppgave: retning med liten motbevegelse over flere timer
 
-`next_M5_frozen_representation_QA_readout`: nytt SOURCE_PREPARATION-only scope;
-ingen plan, capture, fit eller admission. Ingen full-FIT-representasjon er lagret.
-Originalens exactreadoutinput er128d hidden[:,0]. Q er affin i denne; A er kvadratisk
-fordi MAE-latenter kvadreres. LineærQ-OLS kan teste tilgjengelig informasjon i samme
-klasse som dagensQ; lineærA-probe er bare lineær tilgjengelighet, ikke samme A-klasse.
+[Input-/horisontgjennomgang](docs/M5_SEQUENTIAL_AND_MULTI_HOUR_ALIGNMENT_REVIEW_20261206.json).
+Brukeren presiserte nå at prognosen gjelder5,10,15…minutter og videreflere timer.
+Oppgang etterén time er korrekt timeutfall selv om én tidlig5minbar falt; en liten
+motbevegelse er akseptabel men skal helst unngås og teller i kvaliteten før MFE.
+Første konkrete arbeidsprofil er48horisonter5–240min, konfigurerbar; firetimer er
+et teknisk første arbeidsområde, ikke maksimalholdetid eller hevdet brukergrense.
 
-Forslag er én fast INITIAL/FINAL-kontroll med to estimatorfits, ikkeén: uendret
-frossenbody, X=[1,h], Y=[Q,A],70311samme kjenterader, ingen ridge/rank/thresholdsearch.
-Rapporter F64OLS, fast F32-implementasjonsfeil, rank/singulærverdier og rå koeffisient-
-normer. INITIAL er bare separat frossenrandomreferanse og fortsatt
-INITIAL_ONLY_NOT_SCIENCE_INITIALIZER; aldri nativewarmstart. INITIAL-kapsel og FINAL-
-full10 har ulike restoreformater som må kvalifiseres separat. Fullprognoseparitet,
-RNG/modes/statebokender og allgenuine5TF-kontekst er obligatorisk.
+Bekreftet mismatch: dagensmodell/tap har bare sjuM5/300s-utganger. Den har ikke
+lært eller kvalifisert time-/fleretimersprognoser. Dette er ikke et bevis for at
+indikatorene mangler signal eller en komplett forklaring på svakM5-læring.
 
-Eksakt INPUT-/header-/IO-/ressursplan og numerikk må kvalifiseres først. Historisk
-frozen2023-trainer20G/512M/1770s er bare metode-/vaktreferanse, ikke kjøreautoritet.
-training_enabled=false stenger også readoutfit; to fits krever senere fersk eksakt
-admission. Alle seks globale porter er fortsatt false. Bare auditmetrics/test og
-private observer-/backupadaptere kan forberedes; modell/treningsruntime/mål/kalender
-endres ikke. Historisk2021 OANDA-sessionautoritet og905gapårsaker er fortsatt åpne.
+Sekvenskonsum er faktisk tilstede: local96×261, M5TF16×256,M15=64×256,H1=96×256,
+H4=96×256,D1=252×256. Alle75kontinuerligectx-felt finnes også i lokalhistorikken.
+Provider holderstigendeorden ogclose<=issue. Heleposisjonskodede vinduer gårgjennom
+Transformer førmean+last-pooling ogfamilie/TF-fusion. Ingen vedvarendehidden/KV/
+BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitte
+vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
+énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
+
+## Neste arbeid: rett hele horisontkjeden før ny trening
+
+Statuseier `multi_hour_path_alignment`; nytt scope er SOURCE_PREPARATION-only.
+Sammeissue-M5close er ankerforalle48horisonter. Bevar råterminal/MFE/konservative
+preMFE-MAElo/hi, pris/bps og eksplisittsameissue-M5ATR14. InputTF er fortsattfem;
+10min er en prognosehorisont, ingen oppfunnetTF. Fremtidsmasker blir aldriinput.
+BevarUNKNOWN ogalle kvalifiserteTRAINissues; ingen globalHmax/completecasefiltrering.
+
+Ny opt-in modell/hode/tap/score må ha egenhorizonakse, nyidentitet, ferskINITIAL og
+kaldnextstep-paritet. Ingen gammelcheckpoint merkesom eller brukes somvitenskapelig
+initializer. Alle genuinehistorier/familier/D1kontekst beholdes. Lossmå brukevalid
+korterehoder når andrehoder mangler; ingen batchdrop fordi énhorisont har0støtte.
+FasteTRAIN-denominatorer/vekter, heleSSE/counts ogaktualhalebatch må kvalifiseres.
+Senerehovedfit skal dekkealle354550kvalifiserteTRAINissueskronologisk, ikke bare
+F1/2021. Ingen nytrening/datamaterialisering er admitted nå; allseksporterfalse.
+
+Frossenrepresentasjon/OLS-sporet er SUPERSEDED førplan/capture/fit. Egenukvalifisert
+OLSdraft fjernes ettereierskaps-/prefixkontroll; allecommittedeconvexbevis ogoriginale
+kvitteringer bevares. Førsteårsaksarbeidsmåler fortsattaktivt ogikkeoppnådd.
 
 ## Arbeidsgrenser
 
