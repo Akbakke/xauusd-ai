@@ -140,9 +140,7 @@ def _positive_part_residual(actual, expected):
         'max_rounding_bound': float(bound.max()) if len(actual) else None}
 
 
-def _inequalities(a, masks, rows, *, dtype):
-    # Every expression is a nonnegative linear conditional-mean constraint.
-    expressions = {'range': {1: 1, 4: 1}, 'terminal_below_high': {1: 1, 0: -1},
+M5_LINEAR_MEAN_CONSTRAINTS = {'range': {1: 1, 4: 1}, 'terminal_below_high': {1: 1, 0: -1},
         'terminal_above_low': {0: 1, 4: 1}, 'open_below_high': {1: 1, 5: -1, 2: 1},
         'open_above_low': {5: 1, 2: -1, 4: 1},
         'UP_lower_nonnegative': {2: 1}, 'DOWN_lower_nonnegative': {5: 1},
@@ -151,6 +149,11 @@ def _inequalities(a, masks, rows, *, dtype):
         'DOWN_upper_above_opposite_signed_MFE': {6: 1, 1: -1},
         'UP_upper_below_DOWN_MFE_plus_DOWN_lower': {4: 1, 5: 1, 3: -1},
         'DOWN_upper_below_UP_MFE_plus_UP_lower': {1: 1, 2: 1, 6: -1}}
+
+
+def _inequalities(a, masks, rows, *, dtype):
+    # Every expression is a nonnegative linear conditional-mean constraint.
+    expressions = M5_LINEAR_MEAN_CONSTRAINTS
     u = np.finfo(dtype).eps/2; eta = float(np.nextafter(dtype(0), dtype(1)))/2; output = {}
     for name, coefs in expressions.items():
         keys = list(coefs); use = rows & masks[:, keys].all(axis=1)
@@ -692,3 +695,199 @@ def audit_f1_temporal_gap_clock(arrays, raw_issue_ns, *, source_certificate, raw
             'Only weekly BARSTART exclusions are declared; exact terminal and complete path are separate facts.',
             'Saved scale_known is authenticated, not reconstructed; ATR support is conditional on that metadata.',
             'Temporal replay consistency does not prove M5 learning cause, indicator value or profitable predictions.']})
+
+
+# Fixed before genuine payload admission; numerical, not outcome-selected.
+CONVEX_MEAN_RELATIVE_TOLERANCE = math.sqrt(np.finfo(np.float64).eps)
+CONVEX_MEAN_MAX_SWEEPS = 4096
+
+
+def _convex_mean_matrix():
+    names = tuple(M5_LINEAR_MEAN_CONSTRAINTS)
+    matrix = np.zeros((len(names), 7), np.float64)
+    for i, name in enumerate(names):
+        for j, coefficient in M5_LINEAR_MEAN_CONSTRAINTS[name].items(): matrix[i, j] = coefficient
+    _need(matrix.shape == (13, 7) and np.all(np.linalg.norm(matrix, axis=1) > 0), 'CONVEX_13_LINEAR_CONSTRAINTS')
+    return names, matrix
+
+
+def _convex_mean_project(values, rms, matrix):
+    """Weighted halfspace Dykstra, equivalently cyclic nonnegative dual descent.
+
+    min .5||z-z0||^2 subject to Cz>=0, where z=x/RMS and rows of
+    C=A*diag(RMS) are normalized. No truth/mask/statistics fitting occurs.
+    """
+    _need(values.dtype == np.float64 and values.ndim == 2 and values.shape[1] == 7
+        and rms.shape == (7,) and np.isfinite(values).all() and np.isfinite(rms).all()
+        and np.all(rms > 0) and matrix.shape == (13, 7), 'CONVEX_SOLVER_INPUT')
+    weighted = matrix*rms[None, :]; normals = weighted/np.linalg.norm(weighted, axis=1)[:, None]
+    z0 = values/rms; z = z0.copy(); dual = np.zeros((len(values), len(matrix)), np.float64)
+    _need(np.isfinite(z0).all() and np.isfinite(normals).all(), 'CONVEX_FINITE_NORMALIZATION')
+    scale = np.maximum(1., np.max(np.abs(z0), axis=1)) if len(z0) else np.empty(0)
+    sweeps = np.zeros(len(z), np.int64); done = np.all(z@normals.T >= 0, axis=1)
+    tolerance = CONVEX_MEAN_RELATIVE_TOLERANCE
+
+    def evidence(indices):
+        a, b, d, q = z[indices], z0[indices], dual[indices], scale[indices]
+        slack = a@normals.T; correction = d@normals
+        primal = .5*np.sum((a-b)**2, axis=1)
+        objective_dual = -.5*np.sum(correction**2, axis=1)-np.sum(d*(b@normals.T), axis=1)
+        stationarity = np.max(np.abs(a-b-correction), axis=1)/q
+        primal_deficit = np.maximum(0., -np.min(slack, axis=1))/q
+        dual_negative = np.maximum(0., -np.min(d, axis=1))/q
+        complementarity = np.max(np.abs(d*slack), axis=1)/(q*q)
+        gap = np.abs(primal-objective_dual)/(q*q)
+        return {'primal_deficit': primal_deficit, 'dual_negative': dual_negative,
+            'stationarity': stationarity, 'complementarity': complementarity, 'primal_dual_gap': gap}, primal, objective_dual
+
+    for iteration in range(1, CONVEX_MEAN_MAX_SWEEPS+1):
+        active = np.flatnonzero(~done)
+        if not len(active): break
+        a = z[active].copy(); d = dual[active].copy()
+        for j, normal in enumerate(normals):
+            new = np.maximum(0., d[:, j]-a@normal)
+            a += (new-d[:, j])[:, None]*normal[None, :]; d[:, j] = new
+        z[active] = a; dual[active] = d; sweeps[active] = iteration
+        _need(np.isfinite(a).all() and np.isfinite(d).all(), 'CONVEX_FINITE_ITERATION')
+        residuals, _, _ = evidence(active)
+        done[active] = np.logical_and.reduce([v <= tolerance for v in residuals.values()])
+    all_rows = np.arange(len(z)); residuals, primal, objective_dual = evidence(all_rows) if len(z) else ({k: np.empty(0) for k in
+        ('primal_deficit', 'dual_negative', 'stationarity', 'complementarity', 'primal_dual_gap')}, np.empty(0), np.empty(0))
+    qualified = bool(len(values)) and all(np.isfinite(v).all() and np.all(v <= tolerance) for v in residuals.values())
+    projected = z*rms
+    # Rows already feasible keep their exact original F64 values.
+    projected[sweeps == 0] = values[sweeps == 0]
+    histogram = {str(int(k)): int(v) for k, v in zip(*np.unique(sweeps, return_counts=True))}
+    certificate = {'status': 'CONVERGED_KKT' if qualified else 'NUMERIC_NOT_QUALIFIED',
+        'numerically_qualified': bool(qualified), 'relative_tolerance': tolerance,
+        'tolerance_owner': 'sqrt(numpy.finfo(float64).eps)', 'maximum_sweeps': CONVEX_MEAN_MAX_SWEEPS,
+        'completed_sweeps': int(sweeps.max()) if len(sweeps) else 0, 'rows': len(values),
+        'unconverged_rows': int((~done).sum()), 'sweep_count_histogram': histogram,
+        **{key+'_relative_max': float(v.max()) if len(v) else 0. for key, v in residuals.items()},
+        'primal_objective_sum': _sum(primal), 'dual_objective_sum': _sum(objective_dual),
+        'signed_primal_minus_dual_sum': _sum(primal-objective_dual),
+        'dual_multiplier_min': float(dual.min()) if dual.size else None,
+        'dual_multiplier_max': float(dual.max()) if dual.size else None,
+        'relative_scale': 'max(1,max_j_abs(original_j/frozenFIT_RMS_j)); squared for complementarity/gap',
+        'stationarity': 'z-z0-C.T*lambda=0; C*z>=0; lambda>=0; lambda_i*(C*z)_i=0',
+        'dual_objective': '-0.5*||C.T*lambda||^2-lambda.T*C*z0',
+        'constraint_normalization': 'C_i=(A_i*RMS)/Euclidean_norm(A_i*RMS)',
+        'method': 'cyclic_normalized_halfspace_Dykstra_nonnegative_dual_coordinate_descent',
+        'targets_or_masks_consumed': False, 'complete_requires_numerically_qualified': True}
+    return projected, certificate
+
+
+def _convex_error(prediction, truth):
+    if not len(truth): return {'status': 'UNKNOWN', 'count': 0, 'SSE': None, 'MSE': None}
+    sse = _sum((prediction-truth)**2)
+    return {'status': 'KNOWN', 'count': len(truth), 'SSE': sse, 'MSE': sse/len(truth)}
+
+
+def audit_m5_fit_convex_mean_coherence(target_arrays, prediction_arrays, *, target_certificate, prediction_metadata, fit_statistics):
+    """Pure frozen FIT-only coherence control; no output arrays or learned mapping."""
+    targets, prediction = target_arrays, prediction_arrays
+    cert = target_owner._sealed(target_certificate, 'CONVEX_TARGET_CERTIFICATE_SEAL')
+    stats, mean, rms, _ = original._statistics(fit_statistics)
+    lower = int(np.datetime64('2021-01-01', 'ns').astype(np.int64)); cutoff = int(np.datetime64('2022-01-01', 'ns').astype(np.int64))
+    _need(type(targets) is dict and set(targets) == set(target_owner.TARGET_KEYS), 'CONVEX_FIVE_TARGET_FIELDS')
+    n = target_owner._domain(targets, lower_ns=lower, upper_ns=cutoff)
+    _need(type(prediction) is dict and set(prediction) == {'issue_ns','source_rows',original.MEAN_KEY,original.VALID_KEY}
+        and all(isinstance(v,np.ndarray) for v in prediction.values()), 'CONVEX_FOUR_PREDICTION_FIELDS')
+    headers = {'targets': target_owner._headers(targets), 'prediction': target_owner._headers(prediction)}
+    _need(cert.get('schema_version') == target_owner.SCHEMA+'_target_certificate'
+        and cert.get('population_role') == 'FIT' and cert.get('fold_id') == 'F1'
+        and cert.get('target_names') == list(target_owner.TARGET_NAMES) and cert.get('rows') == n
+        and cert.get('target_storage_dtype') == '<f8' and cert.get('lower_ns') == lower
+        and cert.get('upper_ns') == cert.get('fit_cutoff_ns') == cutoff
+        and all(cert.get(k) == 0 for k in ('target_statistics_fits','model_constructions','NN_forwards','TEST_rows'))
+        and cert.get('input_normalization_refit') is False and cert.get('state_targets_changed') is False
+        and cert.get('array_headers') == headers['targets'], 'CONVEX_FROZEN_F1_TARGET_CERTIFICATE')
+    known = targets['target_mask']; counts = known.sum(axis=0).tolist()
+    _need(cert.get('known_counts') == counts and cert.get('unknown_counts') == (n-known.sum(axis=0)).tolist()
+        and all(cert.get(k+'_sha256') == headers['targets'][k]['sha256'] for k in ('issue_ns','source_rows')), 'CONVEX_TARGET_COUNTS_AXES')
+    _need(stats.get('target_certificate_sha256') == cert['contract_sha256']
+        and stats.get('task_contract_sha256') == cert.get('task_contract_sha256')
+        and stats.get('target_array_headers') == headers['targets'] and stats.get('rows') == n
+        and stats.get('known_counts') == cert['known_counts'] and stats.get('unknown_counts') == cert['unknown_counts']
+        and all(stats.get(k+'_sha256') == cert[k+'_sha256'] for k in ('issue_ns','source_rows'))
+        and all(stats.get(k) is False for k in ('epsilon_used','clipping_used'))
+        and all(stats.get(k) == 0 for k in ('model_constructions','NN_forwards','TEST_rows')), 'CONVEX_FROZEN_STATISTICS_BINDING')
+    _need(type(prediction) is dict and set(prediction) == {'issue_ns','source_rows',original.MEAN_KEY,original.VALID_KEY}
+        and all(isinstance(v,np.ndarray) for v in prediction.values()), 'CONVEX_FOUR_PREDICTION_FIELDS')
+    p, valid = prediction[original.MEAN_KEY], prediction[original.VALID_KEY]
+    _need(p.dtype == np.float32 and p.shape == (n,7) and valid.dtype == np.bool_ and valid.shape == (n,7)
+        and np.isfinite(p[valid]).all() and prediction['issue_ns'].dtype == prediction['source_rows'].dtype == np.int64
+        and np.array_equal(prediction['issue_ns'],targets['issue_ns'])
+        and np.array_equal(prediction['source_rows'],targets['source_rows']), 'CONVEX_PREDICTION_AXIS_DOMAIN')
+    meta = prediction_metadata
+    _need(type(meta) is dict and meta.get('population') == 'FIT' and meta.get('rows') == n
+        and type(meta.get('prediction')) is dict and set(meta['prediction']) == {'arrays','array_headers'}
+        and meta['prediction']['array_headers'] == headers['prediction'], 'CONVEX_PREDICTION_METADATA')
+    target_owner._ref(meta['prediction']['arrays'])
+    previous = target_owner._sealed(meta['metrics'], 'CONVEX_PREDICTION_METRICS_SEAL')
+    _need(previous.get('schema_version') == original.SCHEMA and previous.get('input_array_headers') == headers
+        and previous.get('fit_statistics_contract_sha256') == stats['contract_sha256']
+        and previous.get('FIT_cutoff_ns') == cutoff and previous.get('target_names') == list(target_owner.TARGET_NAMES),
+        'CONVEX_PREDICTION_FROZEN_STATISTICS')
+    names, matrix = _convex_mean_matrix(); projectable = valid.all(axis=1)
+    projected = p.astype(np.float64); chosen, certificate = _convex_mean_project(projected[projectable], rms, matrix)
+    projected[projectable] = chosen
+    movement = projected[projectable]-p[projectable].astype(np.float64)
+    rows = np.ones(n,bool); constant = np.broadcast_to(mean,(n,7))
+    constraints = {'original': _inequalities(p.astype(np.float64),valid,rows,dtype=np.float32),
+        'projected': _inequalities(projected,valid,rows,dtype=np.float64),
+        'frozen_FIT_constant': _inequalities(constant,np.ones((n,7),bool),rows,dtype=np.float64)}
+    scores = None
+    if certificate['numerically_qualified']:
+        coordinates = {}; normalized = {key: [] for key in ('original','projected','frozen_FIT_constant')}
+        references = {'original':p.astype(np.float64),'projected':projected,'frozen_FIT_constant':constant}
+        for j,name in enumerate(target_owner.TARGET_NAMES):
+            use = known[:,j]&valid[:,j]; truth = targets['target_atr'][use,j]
+            cell = {'known_count':int(known[:,j].sum()),'unknown_count':int((~known[:,j]).sum()),
+                'same_cohort_count':int(use.sum()),'known_invalid_prediction_count':int((known[:,j]&~valid[:,j]).sum())}
+            for label,values in references.items():
+                cell[label] = original._square_summary(values[use,j]-truth,rms[j]); normalized[label].append(cell[label]['normalized_MSE'])
+            coordinates[name] = cell
+        contrasts = {}
+        for name in ('Q','A'):
+            weights = np.asarray(CONTRASTS[name]); truth, truth_valid = _linear(targets['target_atr'],known,weights)
+            original_values, prediction_valid = _linear(p.astype(np.float64),valid,weights)
+            use = truth_valid&prediction_valid; cell={'same_cohort_count':int(use.sum()),
+                'truth_known_count':int(truth_valid.sum()),'truth_unknown_count':int((~truth_valid).sum()),'references':{}}
+            for label,values in references.items():
+                forecast, _ = _linear(values,np.ones((n,7),bool) if label=='frozen_FIT_constant' else valid,weights)
+                f,t = forecast[use],truth[use]; fs,ts=np.sign(f),np.sign(t)
+                cell['references'][label] = {**_convex_error(f,t),
+                    'forecast_sign_counts':{str(s):int((fs==s).sum()) for s in (-1,0,1)},
+                    'truth_sign_counts':{str(s):int((ts==s).sum()) for s in (-1,0,1)},
+                    'three_sign_correct_count':int((fs==ts).sum()),
+                    'three_sign_accuracy':float((fs==ts).mean()) if len(t) else None}
+            contrasts[name]=cell
+        scores = {'coordinates':coordinates,'contrasts':contrasts,
+            'original_mean7_normalized_MSE':{k:sum(v)/7 if all(x is not None for x in v) else None for k,v in normalized.items()},
+            'cohort_rule':'Each coordinate/contrast uses identical original-valid and truth-known rows for all three references.'}
+    return target_owner._seal({'schema_version':SCHEMA+'_M5_FIT_convex_mean_coherence',
+        'rows':n,'population_role':'F1_FIT','input_array_headers':headers,
+        'target_certificate_contract_sha256':cert['contract_sha256'],'fit_statistics_contract_sha256':stats['contract_sha256'],
+        'prediction_arrays':meta['prediction']['arrays'],'projection_certificate':certificate,
+        'constraint_owner':'M5_LINEAR_MEAN_CONSTRAINTS shared unchanged with _inequalities',
+        'constraint_names':list(names),'constraint_matrix':matrix.tolist(),
+        'constraints_are_necessary_not_complete_convex_hull':True,'nonlinear_realized_identities_forced':False,
+        'scores_status':'KNOWN' if scores is not None else 'BLOCKED_NUMERIC_NOT_QUALIFIED','scores':scores,
+        'constraint_violations':constraints,
+        'movement':{'projectable_rows':int(projectable.sum()),'nonprojectable_rows':int((~projectable).sum()),
+            'rows_moved':int(np.any(movement!=0,axis=1).sum()),
+            'weighted_squared_distance_sum':_sum((movement/rms)**2),
+            'coordinate_squared_movement_sums':np.sum(movement**2,axis=0).tolist(),
+            'maximum_absolute_coordinate_movement':float(np.abs(movement).max()) if movement.size else None,
+            'projected_prediction_sha256':target_owner._array_sha(projected),
+            'prediction_valid_sha256_unchanged':headers['prediction'][original.VALID_KEY]['sha256']},
+        'all_issue_axis_and_UNKNOWN_preserved':True,'target_masks_or_statistics_modified':False,
+        'partial_invalid_prediction_rows':'Retained unchanged; no invented missing coordinate for joint projection.',
+        'projection_uses_targets_or_target_masks':False,'projected_arrays_returned_or_written':False,
+        'scope':{'IO':0,'fits':0,'NN_forwards':0,'model_constructions':0,'target_statistics_fits':0,
+            'SCORE_rows':0,'TEST_rows':0,'ONLINE_function_change':False,'metadata_file_authentication_owner':'caller'},
+        'interpretation_limits':['Weighted projection may mechanically reduce total squared error to feasible truths; it adds no information.',
+            'Q/A contrast MSE can improve or worsen; no sign, threshold, model or outcome subset is selected.',
+            'The13 linear inequalities are necessary conditional-mean constraints, not a complete hull or realised-row nonlinear identities.',
+            'FIT coherence does not prove generalization, profitable predictions or authorize an ONLINE change.']})

@@ -356,6 +356,13 @@ def test_bridge_never_calls_full_diagnosis_state_or_statistics_and_keeps_old_pre
     assert all(np.array_equal(v,before[1][k],equal_nan=True)for k,v in case[1].items())
     import hashlib
     prefix=Path(owner.__file__).read_text().split('# BEGIN GX1 M5 SAME COHORT BRIDGE 20261205')[0].rstrip()+'\n'
+    # Authorized audit-only extraction: reconstruct the unchanged historical
+    # prefix, proving both old bytes and the shared13 coefficient literal.
+    tree=ast.parse(prefix)
+    shared=next(n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='M5_LINEAR_MEAN_CONSTRAINTS' for t in n.targets))
+    literal=ast.get_source_segment(prefix,shared.value)
+    prefix=prefix.replace(ast.get_source_segment(prefix,shared)+'\n\n\n','',1)
+    prefix=prefix.replace('expressions = M5_LINEAR_MEAN_CONSTRAINTS','expressions = '+literal,1)
     assert hashlib.sha256(prefix.encode()).hexdigest()=='dde00b8c82fcc31ec6bd0ba4230d9546099d279759fdd7914fba59c3f5c53ed2'
 
 
@@ -749,3 +756,164 @@ def test_clock_observed_weekly_closed_slots_after_replay_grid_are_outside_summar
     assert r['raw_global_range_validated']['last_ns']==_clock_ns('2021-01-10T12:00')
     assert r['per_timeframe']['M5']['source_clock_count_identity_mismatch_cells']==1
     assert r['replay_matches_all_stored_temporal_fields']
+
+
+
+def _convex_fixture():
+    p,t,s,_,_=_fixture(take=slice(0,4),year=2021)
+    n=len(t['issue_ns']);h=target_owner._headers(t)
+    c=target_owner._seal({'schema_version':target_owner.SCHEMA+'_target_certificate','population_role':'FIT','fold_id':'F1',
+        'target_names':list(target_owner.TARGET_NAMES),'rows':n,'target_storage_dtype':'<f8',
+        'lower_ns':_clock_ns('2021-01-01'),'upper_ns':_clock_ns('2022-01-01'),'fit_cutoff_ns':_clock_ns('2022-01-01'),
+        'target_statistics_fits':0,'model_constructions':0,'NN_forwards':0,'TEST_rows':0,
+        'input_normalization_refit':False,'state_targets_changed':False,'array_headers':h,
+        'known_counts':t['target_mask'].sum(axis=0).tolist(),'unknown_counts':(~t['target_mask']).sum(axis=0).tolist(),
+        'issue_ns_sha256':h['issue_ns']['sha256'],'source_rows_sha256':h['source_rows']['sha256'],'task_contract_sha256':'c'*64})
+    s.update({'target_certificate_sha256':c['contract_sha256'],'task_contract_sha256':c['task_contract_sha256'],
+        'target_array_headers':h,'rows':n,'known_counts':c['known_counts'],'unknown_counts':c['unknown_counts'],
+        'issue_ns_sha256':c['issue_ns_sha256'],'source_rows_sha256':c['source_rows_sha256'],
+        'epsilon_used':False,'clipping_used':False,'model_constructions':0,'NN_forwards':0,'TEST_rows':0})
+    s=target_owner._seal({k:v for k,v in s.items() if k!='contract_sha256'})
+    meta={'population':'FIT','rows':n,'prediction':{'arrays':{'path':'/synthetic/FIT_PASS002.npz','sha256':'d'*64},'array_headers':target_owner._headers(p)}}
+    metrics={'schema_version':old_metrics.SCHEMA,'input_array_headers':{'prediction':target_owner._headers(p),'targets':h},
+        'fit_statistics_contract_sha256':s['contract_sha256'],'FIT_cutoff_ns':_clock_ns('2022-01-01'),'target_names':list(target_owner.TARGET_NAMES)}
+    meta['metrics']=target_owner._seal(metrics)
+    return t,p,c,meta,s
+
+
+def _convex_rebind(case):
+    t,p,c,m,s=case;h=target_owner._headers(t)
+    c.update(array_headers=h,known_counts=t['target_mask'].sum(axis=0).tolist(),unknown_counts=(~t['target_mask']).sum(axis=0).tolist(),
+        issue_ns_sha256=h['issue_ns']['sha256'],source_rows_sha256=h['source_rows']['sha256'])
+    c.update(target_owner._seal({k:v for k,v in c.items() if k!='contract_sha256'}))
+    s.update(target_certificate_sha256=c['contract_sha256'],target_array_headers=h,known_counts=c['known_counts'],unknown_counts=c['unknown_counts'],
+        issue_ns_sha256=c['issue_ns_sha256'],source_rows_sha256=c['source_rows_sha256'])
+    s.update(target_owner._seal({k:v for k,v in s.items() if k!='contract_sha256'}))
+    m['prediction']['array_headers']=target_owner._headers(p)
+    mm=m['metrics'];mm.update(input_array_headers={'prediction':target_owner._headers(p),'targets':h},fit_statistics_contract_sha256=s['contract_sha256'])
+    m['metrics']=target_owner._seal({k:v for k,v in mm.items() if k!='contract_sha256'})
+
+
+def _convex_run(case):
+    t,p,c,m,s=case
+    return owner.audit_m5_fit_convex_mean_coherence(t,p,target_certificate=c,prediction_metadata=m,fit_statistics=s)
+
+
+def test_convex_single_active_halfspace_has_analytic_weighted_projection_and_KKT():
+    _,matrix=owner._convex_mean_matrix();rms=np.asarray([1.,2.,1.,3.,4.,1.,5.])
+    p=np.asarray([[0.,2.,.5,.8,1.,.5,2.25]],np.float64)
+    # Only upperUP >= DOWN_MFE is violated; exact weighted plane solution.
+    expected=p.copy();delta=1.-.8
+    expected[0,3]+=delta*rms[3]**2/(rms[3]**2+rms[4]**2)
+    expected[0,4]-=delta*rms[4]**2/(rms[3]**2+rms[4]**2)
+    projected,c=owner._convex_mean_project(p,rms,matrix)
+    assert np.allclose(projected,expected,rtol=0,atol=1e-13)
+    assert c['status']=='CONVERGED_KKT' and c['numerically_qualified'] and c['completed_sweeps']==1
+    assert c['stationarity_relative_max']<1e-14 and c['primal_dual_gap_relative_max']<1e-14
+    assert c['dual_multiplier_min']==0 and c['dual_multiplier_max']>0
+
+
+def test_convex_feasible_expectation_not_realized_nonlinear_geometry_is_unchanged():
+    _,matrix=owner._convex_mean_matrix()
+    p=np.asarray([[0.,2.,.5,1.25,1.,.5,2.25]],np.float64)
+    assert p[0,3]!=max(p[0,4],0) and p[0,2]*p[0,5]>0
+    out,c=owner._convex_mean_project(p,np.ones(7),matrix)
+    assert np.array_equal(out,p) and c['completed_sweeps']==0 and c['numerically_qualified']
+    assert c['primal_objective_sum']==c['dual_objective_sum']==0
+
+
+def test_convex_multiple_active_planes_zero_origin_has_constructed_dual_KKT_solution():
+    _,matrix=owner._convex_mean_matrix();rms=np.asarray([.738,.711,.0428,.742,.743,.0418,.711])
+    normals=matrix*rms;normals/=np.linalg.norm(normals,axis=1)[:,None]
+    # Any nonnegative dual at z*=0 constructs an independent known optimum.
+    lam=np.arange(1.,14.)/13;p=(-(lam@normals)*rms)[None,:]
+    projected,c=owner._convex_mean_project(p,rms,matrix)
+    assert c['numerically_qualified'],c
+    assert np.linalg.norm(projected/rms)<1e-5
+    assert all(c[k]<=c['relative_tolerance'] for k in ('primal_deficit_relative_max','dual_negative_relative_max',
+        'stationarity_relative_max','complementarity_relative_max','primal_dual_gap_relative_max'))
+
+
+def test_convex_coherent_truth_weighted_projection_bound_and_idempotence():
+    _,matrix=owner._convex_mean_matrix();rms=np.asarray([.738,.711,.0428,.742,.743,.0418,.711])
+    p=np.asarray([[5.,.1,-2.,-.8,1.,-.5,.25],[-5.,-2.,.5,4.,3.,2.,-.5]],np.float64)
+    truth=np.asarray([[0.,2.,.5,1.25,1.,.5,2.25]],np.float64)
+    out,c=owner._convex_mean_project(p,rms,matrix);again,c2=owner._convex_mean_project(out,rms,matrix)
+    assert c['numerically_qualified'] and c2['numerically_qualified']
+    original_error=np.sum(((p-truth)/rms)**2,axis=1);new_error=np.sum(((out-truth)/rms)**2,axis=1)
+    movement=np.sum(((out-p)/rms)**2,axis=1)
+    assert np.all(new_error<=original_error-movement+1e-5)
+    assert np.max(np.abs((again-out)/rms))<1e-5
+
+
+def test_convex_capped_nonconvergence_is_explicit_and_scoring_is_blocked(monkeypatch):
+    case=_convex_fixture();case[1][old_metrics.MEAN_KEY][:]=[5.,.1,-2.,-.8,1.,-.5,.25];_convex_rebind(case)
+    monkeypatch.setattr(owner,'CONVEX_MEAN_MAX_SWEEPS',1)
+    r=_convex_run(case)
+    assert not r['projection_certificate']['numerically_qualified']
+    assert r['projection_certificate']['status']=='NUMERIC_NOT_QUALIFIED' and r['projection_certificate']['unconverged_rows']>0
+    assert r['scores'] is None and r['scores_status']=='BLOCKED_NUMERIC_NOT_QUALIFIED'
+
+
+def test_convex_scores_original_projected_constant_same_cohort_and_sign_closures():
+    case=_convex_fixture();p=case[1][old_metrics.MEAN_KEY];p[:,3]=p[:,4]-.3;_convex_rebind(case)
+    r=_convex_run(case);assert r['projection_certificate']['numerically_qualified']
+    assert len(r['constraint_names'])==13 and len(r['constraint_violations'])==3
+    for j,name in enumerate(target_owner.TARGET_NAMES):
+        c=r['scores']['coordinates'][name]
+        assert c['same_cohort_count']==4 and c['known_count']+c['unknown_count']==4
+        assert c['original']['MSE']==pytest.approx(np.mean((p[:,j].astype(np.float64)-case[0]['target_atr'][:,j])**2))
+    for name,c in r['scores']['contrasts'].items():
+        for ref,x in c['references'].items():assert sum(x['forecast_sign_counts'].values())==sum(x['truth_sign_counts'].values())==x['count']==c['same_cohort_count']
+    assert r['scores']['original_mean7_normalized_MSE']['projected']<r['scores']['original_mean7_normalized_MSE']['original']
+    assert r['nonlinear_realized_identities_forced'] is False and r['constraints_are_necessary_not_complete_convex_hull']
+
+
+def test_convex_UNKNOWN_targets_do_not_change_projection_and_partial_invalid_rows_retained():
+    case=_convex_fixture();case[1][old_metrics.MEAN_KEY][:]=[0.,2.,.5,.8,1.,.5,2.25];_convex_rebind(case)
+    a=_convex_run(case);_unknown(case[0],0,slice(None));_convex_rebind(case);b=_convex_run(case)
+    assert a['movement']['projected_prediction_sha256']==b['movement']['projected_prediction_sha256']
+    assert b['rows']==4 and b['movement']['projectable_rows']==4 and b['all_issue_axis_and_UNKNOWN_preserved']
+    for c in b['scores']['coordinates'].values():assert c['same_cohort_count']==3 and c['unknown_count']==1
+    case[1][old_metrics.VALID_KEY][1,0]=False;case[1][old_metrics.MEAN_KEY][1,0]=np.nan;_convex_rebind(case);r=_convex_run(case)
+    assert r['movement']['projectable_rows']==3 and r['movement']['nonprojectable_rows']==1 and r['rows']==4
+    assert r['scores']['coordinates'][target_owner.TARGET_NAMES[0]]['same_cohort_count']==2
+    assert r['scores']['coordinates'][target_owner.TARGET_NAMES[1]]['same_cohort_count']==3
+
+
+@pytest.mark.parametrize('bad',['target_header','prediction_header','statistics_binding','target_seal','prediction_metrics_seal',
+    'axis','dtype','known_nan','unknown_available','extra_prediction','SCORE','statistics_rms','statistics_refit'])
+def test_convex_input_guards_reject_unauthenticated_or_misaligned_inputs(bad):
+    case=_convex_fixture();t,p,c,m,s=case
+    if bad=='target_header':c['array_headers']['target_atr']['sha256']='0'*64;c.update(target_owner._seal({k:v for k,v in c.items() if k!='contract_sha256'}))
+    elif bad=='prediction_header':m['prediction']['array_headers'][old_metrics.MEAN_KEY]['sha256']='0'*64
+    elif bad=='statistics_binding':s['target_certificate_sha256']='0'*64;s.update(target_owner._seal({k:v for k,v in s.items() if k!='contract_sha256'}))
+    elif bad=='target_seal':c['rows']+=1
+    elif bad=='prediction_metrics_seal':m['metrics']['FIT_cutoff_ns']-=target_owner.TICK_NS
+    elif bad=='axis':p['source_rows'][0]+=1;_convex_rebind(case)
+    elif bad=='dtype':p[old_metrics.MEAN_KEY]=p[old_metrics.MEAN_KEY].astype(np.float64);_convex_rebind(case)
+    elif bad=='known_nan':t['target_atr'][0,0]=np.nan;_convex_rebind(case)
+    elif bad=='unknown_available':_unknown(t,0,slice(None));t['target_available_ns'][0,0]=0;_convex_rebind(case)
+    elif bad=='extra_prediction':p['unexpected']=np.ones(1)
+    elif bad=='SCORE':m['population']='SCORE'
+    elif bad=='statistics_rms':s['fit_rms_atr_float64'][0]=0.;s.update(target_owner._seal({k:v for k,v in s.items() if k!='contract_sha256'}))
+    elif bad=='statistics_refit':s['SCORE_statistics']=True;s.update(target_owner._seal({k:v for k,v in s.items() if k!='contract_sha256'}))
+    with pytest.raises((RuntimeError,ValueError)):_convex_run(case)
+
+
+def test_convex_readonly_pure_deterministic_no_arrays_returned(monkeypatch):
+    case=_convex_fixture();case[1][old_metrics.MEAN_KEY][:]=[0.,2.,.5,.8,1.,.5,2.25];_convex_rebind(case);before=copy.deepcopy(case)
+    for arrays in case[:2]:
+        for a in arrays.values():a.flags.writeable=False
+    def forbidden(*a,**kw):raise AssertionError('convex audit attempted IO')
+    monkeypatch.setattr('builtins.open',forbidden);monkeypatch.setattr(np,'load',forbidden);monkeypatch.setattr(np,'savez',forbidden)
+    a=_convex_run(case);assert a==_convex_run(case)
+    assert all(np.array_equal(a,before[i][k],equal_nan=True) for i in range(2) for k,a in case[i].items())
+    assert a['contract_sha256']==target_owner._sha({k:v for k,v in a.items() if k!='contract_sha256'})
+    def no_arrays(value):
+        assert not isinstance(value,np.ndarray)
+        if isinstance(value,dict):
+            for x in value.values():no_arrays(x)
+        elif isinstance(value,list):
+            for x in value:no_arrays(x)
+    no_arrays(a);json.dumps(a,allow_nan=False)

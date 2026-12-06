@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARATION",
+  "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify pure savedFIT RMS-weighted joint convex-mean projection diagnostic and focused numerical/IO guards. Sourcepreparation only; no plan, payload, training, SCORE, TEST or modeladoption.",
+  "next_action": "Prepare exactone-use frozenFIT convex projection plan, freshmetadata-only preflight and physicalSOURCE, then qualifiedlocal admission with allsixtrainingflagsfalse.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33975,7 +33975,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARATION",
+      "status": "M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33988,7 +33988,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify pure savedFIT RMS-weighted joint convex-mean projection diagnostic and focused numerical/IO guards. Sourcepreparation only; no plan, payload, training, SCORE, TEST or modeladoption.",
+      "next_action": "Prepare exactone-use frozenFIT convex projection plan, freshmetadata-only preflight and physicalSOURCE, then qualifiedlocal admission with allsixtrainingflagsfalse.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44338,7 +44338,7 @@
         "new_audit_needed_for_existing_identities": false
       },
       "next_M5_FIT_convex_mean_coherence_audit": {
-        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_PAYLOAD",
+        "status": "SOURCE_QUALIFIED_NO_PLAN_OR_ADMISSION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SCOPE_20261206_001.json",
           "sha256": "8ffaf95cf25b7b8143e28d04b32b1851016518ec269181ffd1b5afe5dfe887b6"
@@ -44350,7 +44350,33 @@
         "max_new_one_use_audits": 1,
         "active_plan": null,
         "new_plan_exists": false,
-        "source_qualification": null
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIT_CONVEX_MEAN_COHERENCE_SOURCE_QUALIFICATION_20261206_001.json",
+          "sha256": "453bb2e604726f54a7c23fcfccef2b5d2bba2fdc0a7d75cbd9a54b7652cb8620"
+        },
+        "projection_numerics": {
+          "relative_tolerance": 1.4901161193847656e-08,
+          "maximum_sweeps": 4096,
+          "method": "cyclic_normalized_halfspace_Dykstra_nonnegative_dual_coordinate_descent"
+        },
+        "operator": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_M5_FIT_convex_mean_coherence_20261206_001.py",
+          "sha256": "ce1d82972fb20560a1ab196f1676320eab6e7906712f4e749e725c3d5d5f8e88"
+        },
+        "backup_operator_sources": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_backup_pack_20261206_v006.py",
+            "sha256": "3e333a6884db86903f353c2fe917bb8fdb0ff00c849a42802f82ad66ef95791c"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_mac_backup_operator_20261206_v006.py",
+            "sha256": "6a6a1effb2275266907b8920b2964ce2c806c4883fafb15ca58587041333e915"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_m5_ablation_backup_guards_test_20261206_v006.py",
+            "sha256": "2c4e0e91fc505c0467320fd967b5218861d5234c98da99b601bdf91900971ced"
+          }
+        ]
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_PREPARATION`.
+`M5_CAUSE_DIAGNOSIS_ACTIVE_FIT_CONVEX_COHERENCE_SOURCE_QUALIFIED`.
 Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
 ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
 MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
@@ -149,13 +149,18 @@ påvist læringsårsak. Eksisterende13lineære mean-begrensninger er forventning
 
 ## Neste falsifiserbare kontroll
 
-`next_M5_FIT_convex_mean_coherence_audit`: bare kildeforberedelse under nytt scope,
+`next_M5_FIT_convex_mean_coherence_audit`: kilde og vakter er kvalifisert under nytt scope,
 ingen ny plan/admission/payload. Lag en ren offlinekontroll som projiserer frosne
 originale FIT-pass2-midler inn i de13lineære ulikhetene, med allerede frossen FIT-RMS-
 vektet avstand. Ingen mål brukes i projeksjonen; original/projisert/frossenFITkonstant
 sammenliknes på samme kjente rader. En mekanisk totalMSE-forbedring er ingen edge;
 Q/A-kontrastene kan forbedres eller forverres og er kontrollens falsifiserbare utfall.
-Numerisk konvergens/KKT og endelige grenser må kvalifiseres før ekte engangsplan.
+Numerisk konvergens/KKT er kildekvalifisert: sqrt(F64eps)-relativtol,4096sweeps,
+normalisert halvplan-Dykstra.120metrics-/77operator-/56backup-cases bestod. Første
+119PASS/1historiskprefix-testFAIL er bevart; kun testens tilbakeføring av den
+autoriserte13map-ekstraksjonen ble rettet og1casebestod. Ingen ny historiskhash.
+Kun gammel expressions-literal ble delt som konstant; AST-verdien er identisk.
+KKT-nonconvergence stenger scoring/COMPLETE. Faktisk savedFIT-projeksjon er uprøvd.
 
 Scope binder2NPZ/9felt, eksisterende mål/prognosebackups, ingen features/PT/NN/fit/
 SCORE/TEST og ingen prognose-/checkpointskriving. Bare eksisterende metrics-eier og
