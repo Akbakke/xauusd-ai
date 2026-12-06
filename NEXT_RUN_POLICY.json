@@ -44146,7 +44146,7 @@
         }
       },
       "next_issue_relative_5TF_target_support_audit": {
-        "status": "SOURCE_PREPARATION_ONLY_NO_PLAN_OR_PAYLOAD",
+        "status": "SOURCE_QUALIFIED_NO_PLAN_OR_PAYLOAD",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_SCOPE_20261206_001.json",
           "sha256": "c270c9cf359368e6a54d22816bbe54a17cec9a02200cc7324d615c766841e50a"
@@ -44159,12 +44159,26 @@
         "max_new_one_use_audits": 1,
         "active_plan": null,
         "new_plan_exists": false,
-        "source_qualification": null,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_ISSUE_RELATIVE_5TF_TARGET_SUPPORT_SOURCE_QUALIFICATION_20261206_001.json",
+          "sha256": "c44b2cee070fc17214294f43d3f459f111896c269eb86f12ad19e804ff8d1d27"
+        },
         "question": "Canexisting35issue-relative labels supporteachcanonicalbatch,especiallyD1,withoutchangingtargets/masks/clocks/removingissues?",
         "existing_coverage_metadata": {
           "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001/COVERAGE.json",
           "sha256": "18b44d9747383a2a44f722b7c417180868faafbc530b69eb54c9f0386d87caa7"
-        }
+        },
+        "existing_input_physical_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001_FINAL_RECEIPT.json",
+            "sha256": "33101fed6a728b519fda89cd7e2fb9f8265bc9268bca3dd779fa001b4707997e"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/EVENTS_001_FINAL_MANIFEST.json",
+            "sha256": "00af7d9826923219936f314b21860f085b0e0571d203ee48c3898ef607b8f883"
+          }
+        },
+        "source_owner_count": 273
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

@@ -107,7 +107,7 @@ Bare to av273jobbeiere ble endret til nyfrossenroute; numerisk core/guards uendr
 
 ## Neste falsifiserbare årsakskontroll
 
-Aktivscope: `next_issue_relative_5TF_target_support_audit`, kun kildeforberedelse.
+Aktivscope: `next_issue_relative_5TF_target_support_audit`, kilde/testkvalifisert.
 Ingen nyplan, payloadjobb, NN eller fit er innrømmet. Gammelmatched/frozen-scope er
 lukket og kan ikke brukes pånytt. Nybounded TRAIN-only audit kan kvalifiseres under
 stående lokal autoritet uten rutinemessig brukerspørsmål.
@@ -131,6 +131,14 @@ kolonner/dtype/UNKNOWN/domene/endpointmodenhet og støtte i alle736B96batcher/ta
 uten å fjerneissues/fylle/klippe/endrecensor. Gjenbruk schema/cert/coverage i stedet
 for å beviseeksistens/horizonter en gangtil. Dagens allhead-positive tapsgate kan
 ikke ukritisk gjenbrukes før nullstøttebatcher er målt.
+
+Støttekoden er additiv i eksisterende metrics-eier; hele tidligerefunksjonsprefikset
+er byteuendret.61puremetrics-,20operator-/metadata- og37backupguard-casesPASS.
+Actualmetadata matcher model_schema-eieren; originalcerten deklarerer56arkivfelt,
+men bare5skal dekodes. Første hardkodede57-forventning ble avvist førplan/CLAIM/
+payload og rettet til certens eksaktefeltsett; feilloggbevart. Ingen actualsupport-
+PASS påstås før engangsjobben.307386681byte-F1arkivet er allerede fysiskdekket av
+EVENTS_001_FINAL med matchende ae5ba534…-medlem; ikke kopier råarkivet pånytt.
 
 Disse5feltene kan ikke selv revidere rååpningstidsklokke, ATR-asof eller nativebar-
 alignment. Eventuell gapårsaksrevisjon krever separat bundne råfelt; ukjent bevares.
