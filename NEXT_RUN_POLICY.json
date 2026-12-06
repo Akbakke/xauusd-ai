@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-06T06:58:33.975673+00:00",
+  "observed_utc": "2026-12-06T07:41:34.461211+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FROZEN_2023_SOURCE_PREPARATION",
+  "status": "SOURCE_QUALIFIED_AUTOMATIC_DATA_ADMISSION_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify the exact frozen2023 data/inference/readout routes and admit/run automatically once gates pass; no new operator question, no training/TEST.",
+  "next_action": "Automatically prepare/preflight/physically back up/admit one2023 DATA qualification, then frozen inference after exact metadata/HW gates; no further user question, no training/TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33976,8 +33976,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FROZEN_2023_SOURCE_PREPARATION",
-      "observed_utc": "2026-12-06T06:58:33.975673+00:00",
+      "status": "SOURCE_QUALIFIED_AUTOMATIC_DATA_ADMISSION_NEXT",
+      "observed_utc": "2026-12-06T07:41:34.461211+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33989,7 +33989,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify the exact frozen2023 data/inference/readout routes and admit/run automatically once gates pass; no new operator question, no training/TEST.",
+      "next_action": "Automatically prepare/preflight/physically back up/admit one2023 DATA qualification, then frozen inference after exact metadata/HW gates; no further user question, no training/TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -43562,7 +43562,7 @@
         }
       },
       "next_M5_frozen_2023_evaluation": {
-        "status": "SOURCE_PREPARATION_AUTHORIZED_AUTORUN_AFTER_QUALIFICATION",
+        "status": "SOURCE_QUALIFIED_AUTOMATIC_DATA_ADMISSION_NEXT",
         "objective": "Test the locked aligned M5 readout on later2023 development with the exact already-fitted2021 model; no new training or candidate selection.",
         "model_checkpoint": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LOW_ADVERSE_SCI_20261205_001/FINAL001472.pt",
@@ -43622,9 +43622,28 @@
         "automatic_exact_admission_after_qualification_authorized": true,
         "execution_plan_admitted": false,
         "repeat_operator_confirmation_required": false,
-        "source_qualification": {},
+        "source_qualification": {
+          "gx1_native_m5_low_adverse_frozen_eval_v1_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_SOURCE_QUALIFICATION_20261206_002.json",
+            "sha256": "c0f36b96251c44a908d5eb630524e8bad68b91357a15bafea7032d759d3ebbc0"
+          }
+        },
         "jobs": {},
-        "active_plan": null
+        "active_plan": null,
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_DESIGN_20261206_001.json",
+          "sha256": "56515aaa4f40ec3f46f9b224ea81470ad543165bd617c7f5934a77cb698b18de"
+        },
+        "source_qualification_history": [
+          {
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_2023_SOURCE_QUALIFICATION_20261206_001.json",
+              "sha256": "57e699e845ffba1d75d79327413087dda7fc7b069df43d04370b965d47d566a5"
+            },
+            "status": "SUPERSEDED_BEFORE_ANY_PLAN_OR_PAYLOAD",
+            "reason": "Root source review found atomic staging writes were not included by the new payload-open filter; qualify the minimal new-worker correction before use."
+          }
+        ]
       },
       "operator_autonomy": {
         "authority": {
