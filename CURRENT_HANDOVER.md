@@ -8,7 +8,7 @@ prognoser om markedssvingninger. Målet forblir aktivt; kontakt eller teknisk
 PASS avslutter det ikke. Eksisterende inputs/masker og den fullførte
 JSON-diagnosen nedenfor gjenbrukes.
 
-Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_ADAMW_GEOMETRY_DESIGN_NEXT`.
+Aktiv status: `M5_CAUSE_DIAGNOSIS_ACTIVE_OPTIMIZER_SOURCE_TESTS_PASS`.
 Fullført scope: `current_work.direction_low_adverse_work.next_M5_gradient_diagnosis`.
 Faktisk FINAL/TRAIN96-audit er COMPLETE/exit0,52,5747s: én eval-forward,
 seks autograd.grad, null optimizer/oppdateringer/backward/fits/SCORE/TEST.
@@ -40,10 +40,17 @@ er omtrent1,08e−7; ingen kvalifisert fullnativeVJP-feilgrense er konstruert.
 Egen konsistenskontroll39063 sammenligninger ga0avvik; dette er JSON-kontroll,
 ikke nye testcases eller rågradientreplay.
 
-Neste scope er kun kildedesign: `next_M5_optimizer_direction_diagnosis`, foreslått
-ny002. Lagrede momenter og felles totalbasert clipping/skalering må undersøkes
-før rågradientmotvirkning kan tilskrives faktisk læringsretning. Ingen002plan,
-admisjon eller utførelse finnes ennå.001 er forbrukt og skal aldri relanseres.
+Neste scope er kildeforberedelse: `next_M5_optimizer_direction_diagnosis`, ny002.
+Lagrede momenter og felles totalbasert clipping/skalering må undersøkes før
+rågradientmotvirkning kan tilskrives faktisk læringsretning. Eksakt002-utvidelse
+bruker eksisterende worker/guards og en renCPU/F64-geometrihelper; ingen
+optimizerconstruct/restore/step.271kildeeiere,262gamlebyteuendret; fem eksisterende
+audit-/testeiere og én matcherlinje utvides, tre nye helper-/testeiere tilføyes.
+230fokusertecases er kvalifisert:107kontrakt/cap+37worker+29nyprobe+29helper+9runtime,
+pluss19uendrede metrics-cases gjenbrukt. CPUskalarer er eksplisitt CPUbundet,
+også under ambient meta-device. En ny testfixtureimport ble rettet før payload;
+originale logger er bevart. Metadata/preflight/SOURCE gjenstår før002admisjon.
+001 er forbrukt og skal aldri relanseres. Plan/admisjon/payload er ennå ikke startet.
 
 GPU-topp48/50°C,168,03W,9370MiB; CPU40°C/50,18W, hostminne minst54,22GB og
 commitheadroom48,56GB. Fersk200W-startkontroll bestod. Første metadata-preflight

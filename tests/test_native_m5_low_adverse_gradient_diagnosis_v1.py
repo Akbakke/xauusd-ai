@@ -66,7 +66,7 @@ def test_source_projection_rejects_tamper(monkeypatch, tmp_path, change):
 def gate_fixture(monkeypatch):
     binding = {"path": str(owner.EVIDENCE / (owner.NAME+"_PLAN.json")), "sha256": "a"*64}
     qref = {"path": "/synthetic/sourceq.json", "sha256": "b"*64}
-    plan = {"stage": owner.NAME.lower(), "source_owners": {"source.py": "c"*64}}
+    plan = {"name": owner.NAME, "stage": owner.NAME.lower(), "source_owners": {"source.py": "c"*64}}
     gate = {"status": "PREPARED_NOT_ADMITTED", "execution_authorized": False, "plan": binding,
         "training_authorized": False, "scientific_fit_authorized": False,
         "relaunch_authorized": False, "TEST_authorized": False,
@@ -77,7 +77,7 @@ def gate_fixture(monkeypatch):
     policy = {**dict.fromkeys(owner.base.CLOSED_FLAGS, False), plan["stage"]: gate}
     q = {"status": "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
          "source_owner_scopes": {owner.SCHEMA: plan["source_owners"]}}
-    monkeypatch.setattr(owner, "_scope", lambda policy: node)
+    monkeypatch.setattr(owner, "_scope", lambda policy, name=owner.NAME: node)
     monkeypatch.setattr(owner, "_read", lambda ref: copy.deepcopy(q))
     return policy, plan, binding, q
 
@@ -198,7 +198,7 @@ def fake_run(monkeypatch,tmp_path):
     root=tmp_path/"new-run"
     binding={"path":str(tmp_path/"plan.json"),"sha256":"a"*64}
     policy_ref={"path":str(tmp_path/"policy.json"),"sha256":"b"*64}
-    plan={"output_root":str(root),"limits":{"synthetic_work":0},
+    plan={"schema_version":owner.SCHEMA,"output_root":str(root),"limits":{"synthetic_work":0},
           "execution":{"internal_seconds":870}}
     guard={"denied_attempts":0,"physical_payload_opens":{}}
     bound={"plan_value":plan,"plan":binding,"policy":policy_ref,"payload_guard":guard}
@@ -266,8 +266,9 @@ def test_actual_immutable_success_and_failure_reporting(monkeypatch,tmp_path):
     assert not (nextroot/"RESULT.json").exists()
 
 
-def test_actual_existing_F1_metadata_builder_without_payload_or_model():
-    # Real JSON/source receipts only. A fresh in-memory scope does not admit a run.
+def test_consumed001_is_not_requalified_under_optimizer002_launcher():
+    # Real immutable JSON/source lineage only. A modified launcher is not the
+    # historical 001 generation, and an in-memory scope cannot revive it.
     policy=json.loads(owner.base.POLICY.read_text())
     work=policy["current_work"][owner.WORK]
     work[owner.NODE]={"scope_authorization":owner.SCOPE,"design":owner.DESIGN,
@@ -276,15 +277,6 @@ def test_actual_existing_F1_metadata_builder_without_payload_or_model():
     sources={**frozen_plan["source_owners"],
              **{name:owner.base.sha(owner.base.REPO/name) for name in owner.NEW_SOURCES}}
     sources["scripts/gx1_capped_run.sh"]=owner.base.sha(owner.base.REPO/"scripts/gx1_capped_run.sh")
-    with owner.metadata_only():
-        inputs,metadata,parent=owner._facts(policy,sources)
-    assert set(owner.PAYLOAD_KEYS)<=set(inputs)
-    assert len(sources)==268 and metadata["gradient_panel"]==owner.contract.GRADIENT_PANEL
-    assert metadata["panel_known_counts"]==[96]*7
-    assert set(inputs["source_observation_certificate"])=={"path","sha256"}
-    assert set(metadata["source_observation_certificate_binding"])=={"path","sha256","source_binding_sha256","target_contract_sha256"}
-    assert metadata["source_compatibility"]["previous_model_runtime_and_guards_unchanged"]
-    assert all(Path(inputs[k]["path"]).suffix==".json" for k in (
-        "OOF_plan","source_dataset","source_observation_certificate","native_prior","native_score_certificate"))
-    assert Path(inputs["population_count_helper"]["path"]).suffix==".py"
-    assert parent["model_function"]==owner.contract.MODEL_FUNCTION
+    with owner.metadata_only(), pytest.raises(RuntimeError,match="EXACT_LAUNCH_DELTA"):
+        owner._facts(policy,sources)
+    assert len(sources)==268

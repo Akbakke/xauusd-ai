@@ -13,16 +13,16 @@ from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as owner
 REPO = Path(__file__).resolve().parents[1]
 
 
-def _case(monkeypatch, tmp_path, preflight=False):
+def _case(monkeypatch, tmp_path, preflight=False, name=owner.NAME):
     monkeypatch.setattr(owner, "EVIDENCE", tmp_path)
-    path = tmp_path / (owner.NAME + "_PLAN.json")
+    path = tmp_path / (name + "_PLAN.json")
     runtime = {"observed_utc": "planned", "version": "fixed", "boot": 8}
     plan = {
-        "schema_version": owner.SCHEMA, "kind": owner.KIND,
+        "schema_version": owner.plan_name_spec(name)["schema_version"], "kind": owner.KIND,
         "model_function": owner.MODEL_FUNCTION, "profile": owner.PROFILE,
-        "role": owner.ROLE, "name": owner.NAME, "stage": owner.NAME.lower(),
-        "output_root": str(tmp_path / owner.NAME), "execution": owner.execution_profile(),
-        "max_invocations": 1, "limits": owner.required_limits(),
+        "role": owner.ROLE, "name": name, "stage": name.lower(),
+        "output_root": str(tmp_path / name), "execution": owner.execution_profile(),
+        "max_invocations": 1, "limits": owner.required_limits(name=name),
         "metadata": {
             "runtime": runtime, "gradient_panel": copy.deepcopy(owner.GRADIENT_PANEL),
             "panel_known_counts": [96] * 7, "panel_issue_ns_sha256": "1" * 64,
@@ -32,6 +32,11 @@ def _case(monkeypatch, tmp_path, preflight=False):
             "training_authorized", "scientific_fit_authorized", "M1_used", "GC_used",
             "TEST_read_allowed", "Entry_Exit_broker_orders_spending_promotion_authority")},
     }
+    if name == owner.OPTIMIZER_NAME:
+        design = {"path": str(tmp_path / "OPTIMIZER_DESIGN.json"), "sha256": "4" * 64}
+        plan["inputs"] = {"design": copy.deepcopy(design), "optimizer_geometry_design": copy.deepcopy(design)}
+        plan["metadata"].update(optimizer_geometry_design=copy.deepcopy(design),
+                                optimizer_direction_mode=owner.OPTIMIZER_DIRECTION_MODE)
     bound = {
         "plan_value": plan, "output_root": plan["output_root"], "preflight": preflight,
         "policy": {"path": "/tmp/synthetic_policy.json", "sha256": "3" * 64},
@@ -203,7 +208,7 @@ def test_gradient_launcher_rejects_wrong_or_used_binding(tmp_path, bad):
     elif bad == "wrong_cwd": cwd = tmp_path
     elif bad == "extra": args.append("--extra")
     elif bad == "wrong_name":
-        other = evidence / "M5_FINAL_TRAIN96_GRADIENT_20261206_002_PLAN.json"; other.write_text("{}"); args[4] = str(other)
+        other = evidence / "M5_FINAL_TRAIN96_GRADIENT_20261206_003_PLAN.json"; other.write_text("{}"); args[4] = str(other)
     elif bad == "wrong_sha": args[-1] = "0" * 64
     elif bad == "audit_class": job = "audit"
     elif bad == "raised_memory": memory = "21G"
@@ -217,11 +222,12 @@ def test_gradient_launcher_rejects_wrong_or_used_binding(tmp_path, bad):
     assert result.returncode == 75
 
 
+@pytest.mark.parametrize("name", [owner.NAME, owner.OPTIMIZER_NAME])
 @pytest.mark.parametrize("preflight", [False, True])
-def test_gradient_launcher_binds_exact_900_870_profile(tmp_path, preflight):
+def test_gradient_launcher_binds_exact_900_870_profile(tmp_path, preflight, name):
     root = tmp_path / "repo"; root.mkdir()
     evidence = tmp_path / "evidence"; evidence.mkdir()
-    path = evidence / (owner.NAME + "_PLAN.json"); path.write_text("{}")
+    path = evidence / (name + "_PLAN.json"); path.write_text("{}")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     python = str(root / ".venv/bin/python")
     args = [python, "-m", owner.MODULE, "--plan-json", str(path), "--plan-sha256", digest]
@@ -266,3 +272,68 @@ def test_gradient_nested_route_cannot_inherit_changed_authority(change):
     result = subprocess.run(["bash", "-c", "set -euo pipefail\n" + shell + _fragment("NESTED")],
                             capture_output=True, text=True)
     assert result.returncode == 75
+
+
+@pytest.mark.parametrize("preflight", [False, True])
+def test_optimizer_geometry_successor_is_exact_separate_zero_update_authority(monkeypatch, tmp_path, preflight):
+    case = _case(monkeypatch, tmp_path, preflight, name=owner.OPTIMIZER_NAME)
+    result = _invoke(case)
+    assert result["preflight"] is preflight
+    assert result["optimizer_update_limit"] == 0
+    assert result["training_authority_granted"] is result["optimizer_authority_granted"] is False
+    assert case["plan"]["schema_version"] == owner.OPTIMIZER_SCHEMA
+    assert case["plan"]["limits"]["optimizer_geometry_calls"] == 1
+    assert case["plan"]["limits"]["optimizer_moment_reads"] == 1
+    unchanged = {k: v for k, v in owner.required_limits(name=owner.OPTIMIZER_NAME).items()
+                 if k not in ("optimizer_geometry_calls", "optimizer_moment_reads")}
+    assert unchanged == owner.required_limits()
+    assert case["events"] == ["unchanged_resource_guard", "unchanged_signed_NVML_power"]
+
+
+@pytest.mark.parametrize("bad", [
+    "old_schema", "geometry_zero", "moment_zero", "geometry_bool", "moment_bool",
+    "metadata_missing", "input_missing", "different_input", "different_parent_design",
+    "relative_ref", "parent_ref", "non_json_ref", "extra_ref_key", "bad_ref_hash", "wrong_mode",
+])
+def test_optimizer_geometry_rejects_relaxed_or_crossed_design_bindings(monkeypatch, tmp_path, bad):
+    case = _case(monkeypatch, tmp_path, name=owner.OPTIMIZER_NAME)
+    p = case["plan"]; metadata = p["metadata"]
+    if bad == "old_schema": p["schema_version"] = owner.SCHEMA
+    elif bad == "geometry_zero": p["limits"]["optimizer_geometry_calls"] = 0
+    elif bad == "moment_zero": p["limits"]["optimizer_moment_reads"] = 0
+    elif bad == "geometry_bool": p["limits"]["optimizer_geometry_calls"] = True
+    elif bad == "moment_bool": p["limits"]["optimizer_moment_reads"] = True
+    elif bad == "metadata_missing": metadata.pop("optimizer_geometry_design")
+    elif bad == "input_missing": p["inputs"].pop("optimizer_geometry_design")
+    elif bad == "different_input": p["inputs"]["optimizer_geometry_design"]["sha256"] = "5" * 64
+    elif bad == "different_parent_design": p["inputs"]["design"]["sha256"] = "5" * 64
+    elif bad == "wrong_mode": metadata["optimizer_direction_mode"] = "restore_or_update"
+    else:
+        ref = metadata["optimizer_geometry_design"]
+        if bad == "relative_ref": ref["path"] = "OPTIMIZER_DESIGN.json"
+        elif bad == "parent_ref": ref["path"] = "/tmp/../OPTIMIZER_DESIGN.json"
+        elif bad == "non_json_ref": ref["path"] = "/tmp/OPTIMIZER_DESIGN.pt"
+        elif bad == "extra_ref_key": ref["authority"] = True
+        else: ref["sha256"] = "bad"
+        p["inputs"]["design"] = p["inputs"]["optimizer_geometry_design"] = copy.deepcopy(ref)
+    _sync(case)
+    with pytest.raises(RuntimeError): _invoke(case)
+    assert case["events"] == []
+
+
+def test_original_gradient_plan_cannot_use_successor_schema(monkeypatch, tmp_path):
+    case = _case(monkeypatch, tmp_path)
+    case["plan"]["schema_version"] = owner.OPTIMIZER_SCHEMA
+    _sync(case)
+    with pytest.raises(RuntimeError): _invoke(case)
+    assert case["events"] == []
+
+
+@pytest.mark.parametrize("name", [
+    "M5_FINAL_TRAIN96_GRADIENT_20261206_000", "M5_FINAL_TRAIN96_GRADIENT_20261206_003",
+    "M5_FINAL_TRAIN96_GRADIENT_20261207_002", "M5_FINAL_TRAIN96_GRADIENT_20261206_002_EXTRA",
+    True, None,
+])
+def test_only_the_two_exact_plan_names_have_execution_specs(name):
+    with pytest.raises(RuntimeError): owner.plan_name_spec(name)
+    with pytest.raises(RuntimeError): owner.required_limits(name=name)

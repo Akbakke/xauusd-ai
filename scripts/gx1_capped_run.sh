@@ -1630,7 +1630,7 @@ matches_bound_m5_low_adverse_gradient_diagnosis() {
     && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^M5_FINAL_TRAIN96_GRADIENT_20261206_001$ && "$name" != *_000 \
+  [[ "$name" =~ ^M5_FINAL_TRAIN96_GRADIENT_20261206_00[12]$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]

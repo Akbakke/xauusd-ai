@@ -140,7 +140,7 @@ def _root(name):
     return name.removeprefix("backbone.").split(".")[0]
 
 
-def audit(model, ctx, target, plan, counts):
+def audit(model, ctx, target, plan, counts, *, optimizer_geometry=None):
     """Use one exact first-96 FIT packet and six VJPs without populating .grad."""
     import numpy as np
     import torch
@@ -181,6 +181,7 @@ def audit(model, ctx, target, plan, counts):
     known = torch.as_tensor(target["target_mask"][take], device=device)
     order = ("canonical", *metrics.COMPONENT_NAMES)
     parameter_gradients, input_gradients, route_reports, adjoints = {}, {}, {}, {}
+    clipping = None
     modes = {name: module.training for name, module in model.named_modules()}
     try:
         model.eval()
@@ -202,6 +203,15 @@ def audit(model, ctx, target, plan, counts):
                 route_cpu_gradients[name] = {}
                 returned = torch.autograd.grad(scalars[name], requested, retain_graph=index < len(order)-1,
                                                create_graph=False, allow_unused=True)
+                if optimizer_geometry is not None and name == "canonical":
+                    from torch.nn.utils.clip_grad import _get_total_norm
+                    _need(all(g is not None for g in returned[:len(parameters)]), "ALL_CANONICAL_GRADIENTS_FOR_CLIPPING")
+                    total_norm = _get_total_norm(returned[:len(parameters)], norm_type=2.0,
+                        error_if_nonfinite=True, foreach=None)
+                    max_norm = plan["recipe"]["gradient_clip_norm"]
+                    coefficient = (float(max_norm) / (total_norm + 1e-6)).clamp(max=1.0)
+                    clipping = {"actual_total_norm": float(total_norm), "clip_coefficient": float(coefficient),
+                        "max_norm": float(max_norm), "source_epsilon": 1e-6, "source_dtype": str(total_norm.dtype)}
                 pgrads = tuple(_cpu_gradient(g) for g in returned[:len(parameters)])
                 igrads = tuple(_cpu_gradient(g) for g in returned[len(parameters):-1])
                 actual = _cpu_gradient(returned[-1])
@@ -250,7 +260,7 @@ def audit(model, ctx, target, plan, counts):
             "hook_missing_is_not_a_measured_zero": True}
     route_cpu_bytes = sum(value.numel()*value.element_size()
         for phase_values in route_cpu_gradients.values() for value in phase_values.values())
-    return {"schema_version": SCHEMA, "scope": "one_exact_FINAL_first96_FIT_eval_forward_six_zero_update_VJPs",
+    report = {"schema_version": SCHEMA, "scope": "one_exact_FINAL_first96_FIT_eval_forward_six_zero_update_VJPs",
         "panel": panel, "panel_issue_ns_sha256": meta["panel_issue_ns_sha256"],
         "panel_source_rows_sha256": meta["panel_source_rows_sha256"], "panel_known_counts": list(losses["known_counts"]),
         "layout_sha256": layout["contract_sha256"], "scalar_closure": losses["scalar_closure"],
@@ -284,3 +294,12 @@ def audit(model, ctx, target, plan, counts):
             "Input requires_grad leaves do not change packet values; no new forward parity experiment was performed.",
             "This panel measures contact/cancellation, not predictive feature or TF utility, generalization or economics.",
             "Separate native VJP residuals are measured; no tolerance, PASS or summation-only error bound is inferred."]}
+
+    if optimizer_geometry is not None:
+        _need(callable(optimizer_geometry) and clipping is not None, "OPTIMIZER_GEOMETRY_CALLBACK")
+        report["optimizer_geometry"] = optimizer_geometry(
+            named_parameters_cpu=tuple((name, p.detach().to(device="cpu", copy=True)) for name, p in named),
+            canonical_gradients_cpu=parameter_gradients["canonical"],
+            component_gradients_cpu={name: parameter_gradients[name] for name in metrics.COMPONENT_NAMES},
+            clipping=clipping)
+    return report

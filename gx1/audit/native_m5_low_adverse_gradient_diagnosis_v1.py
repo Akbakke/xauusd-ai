@@ -48,6 +48,34 @@ DESIGN = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_GRADIENT_DESIGN_20261206_001.
           "sha256": "0c01d15fa568692cf912b601245e9b3044ed1909c04d6f0a1310d008f5e0bcc0"}
 LAUNCH_DELTA = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_GRADIENT_LAUNCH_ONLY_DELTA_20261206_001.json"),
                 "sha256": "e9d59b895e602f6e0e7dd34f9babfbe833a65ceba752ae0ee647b0775615a2b1"}
+OPTIMIZER_SCOPE = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_OPTIMIZER_SCOPE_20261206_002.json"),
+    "sha256": "6deb52512f36ba7ba7eeb431d89644e8e62acd4ba44cacfacb5e192d6d174902"}
+OPTIMIZER_DESIGN = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_OPTIMIZER_DESIGN_20261206_002_V003.json"),
+    "sha256": "7edc62978c6af723d1bcc6e3efaf2f33db4cb02c8371d5e4e18d33ce314b15cc"}
+OPTIMIZER_DELTA = {"path": str(EVIDENCE / "M5_FINAL_TRAIN96_OPTIMIZER_EXTENSION_DELTA_20261206_002_V002.json"),
+    "sha256": "c3c429cd5d96680ed73999749d001a59d47d54f66499bf4a4659f05adbd3ccaf"}
+OPTIMIZER_NEW_SOURCES = {
+    "gx1/audit/native_m5_low_adverse_optimizer_geometry_v1.py",
+    "tests/test_native_m5_low_adverse_optimizer_geometry_v1.py",
+    "tests/test_native_m5_low_adverse_optimizer_probe_v1.py",
+}
+OPTIMIZER_CHANGED_SOURCES = {SELF,
+    "gx1/audit/native_m5_low_adverse_gradient_runtime_v1.py",
+    "gx1/contracts/native_m5_low_adverse_gradient_diagnosis_v1.py",
+    "tests/test_native_m5_low_adverse_gradient_diagnosis_contract_v1.py",
+    "tests/test_native_m5_low_adverse_gradient_diagnosis_v1.py",
+    "scripts/gx1_capped_run.sh"}
+
+
+def _settings(name=NAME):
+    spec = contract.plan_name_spec(name)
+    optimizer = name == contract.OPTIMIZER_NAME
+    return {**spec, "node": "next_M5_optimizer_direction_diagnosis" if optimizer else NODE,
+        "scope": OPTIMIZER_SCOPE if optimizer else SCOPE,
+        "design": OPTIMIZER_DESIGN if optimizer else DESIGN,
+        "launch_delta": OPTIMIZER_DELTA if optimizer else LAUNCH_DELTA}
+
+
 OUTPUTS = ("CLAIM.json", "INPUT_QUALIFICATION.json", "CHECKPOINT_AUTHENTICATION.json",
            "GRADIENT_DIAGNOSIS.json", "RESULT.json", "TERMINAL.json")
 PAYLOAD_KEYS = ("feature_archive", "native_fit_arrays", "fit_arrays", "checkpoint")
@@ -68,12 +96,13 @@ def metadata_only():
         yield
 
 
-def _scope(policy):
-    node = policy["current_work"][WORK][NODE]
-    need(node.get("scope_authorization") == SCOPE and node.get("design") == DESIGN
+def _scope(policy, name=NAME):
+    spec = _settings(name)
+    node = policy["current_work"][WORK][spec["node"]]
+    need(node.get("scope_authorization") == spec["scope"] and node.get("design") == spec["design"]
          and node.get("source_preparation_authorized") is True
          and node.get("training_authorized") is False and node.get("TEST_authorized") is False, "OWN_SCOPE")
-    auth = _read(SCOPE)
+    auth = _read(spec["scope"])
     need(auth.get("training_authorized") is False and auth.get("TEST_authorized") is False, "SCOPE_NO_TRAINING")
     return node
 
@@ -106,11 +135,37 @@ def source_compatibility(parent, current):
             "previous_model_runtime_and_guards_unchanged": True}
 
 
-def _facts(policy, source_owners):
-    _scope(policy)
-    design = _read(DESIGN)
+def _optimizer_source_compatibility(parent, current):
+    need(type(parent) is dict and len(parent) == 268 and type(current) is dict
+         and set(current) == set(parent) | OPTIMIZER_NEW_SOURCES, "EXACT_268_PLUS_3_SOURCES")
+    need(all(current[k] == v for k, v in parent.items() if k not in OPTIMIZER_CHANGED_SOURCES),
+         "PREVIOUS262_BYTES_UNCHANGED")
+    value = _read(OPTIMIZER_DELTA)
+    shell = "scripts/gx1_capped_run.sh"
+    source = (base.REPO / shell).read_text()
+    fragments = value.get("fragments")
+    need(value.get("schema_version") == "gx1_M5_optimizer_exact_extension_delta_v1"
+         and type(fragments) is list and len(fragments) == 1
+         and set(fragments[0]) == {"before", "after"}
+         and all(type(v) is str and v for v in fragments[0].values())
+         and hashlib.sha256(source.encode()).hexdigest() == current[shell] == value.get("after_sha256"),
+         "EXACT_OPTIMIZER_LAUNCH_DELTA")
+    fragment = fragments[0]
+    need(source.count(fragment["after"]) == 1, "EXACT_OPTIMIZER_LAUNCH_FRAGMENT")
+    before = source.replace(fragment["after"], fragment["before"], 1)
+    need(hashlib.sha256(before.encode()).hexdigest() == parent[shell] == value.get("before_sha256"),
+         "RECONSTRUCT_GRADIENT001_LAUNCH_BYTES")
+    return {"previous_owners": 268, "unchanged_nonextension_sources": 262,
+        "changed_extension_sources": sorted(OPTIMIZER_CHANGED_SOURCES), "new_owners": 3,
+        "exact_capped_matcher_replacement": 1, "original_model_input_target_loss_training_and_guards_unchanged": True}
+
+
+def _facts(policy, source_owners, name=NAME):
+    spec = _settings(name)
+    _scope(policy, name)
+    design = _read(spec["design"])
     need(design.get("schema_version") == "gx1_M5_FINAL_TRAIN96_gradient_design_v1"
-         and design.get("scope_authorization") == SCOPE and design.get("name") == NAME
+         and design.get("scope_authorization") == spec["scope"] and design.get("name") == name
          and design.get("gradient_panel") == contract.GRADIENT_PANEL
          and design.get("panel_known_counts") == [96] * 7
          and design.get("forward_count") == 1 and design.get("autograd_grad_calls") == 6
@@ -130,7 +185,16 @@ def _facts(policy, source_owners):
     _, data_result, data_pairs = parents["data"]
     fp, _, _ = parents["frozen2023"]
     _, warm, _ = parents["warm"]
-    compat = source_compatibility(fp["source_owners"], source_owners)
+    if name == contract.OPTIMIZER_NAME:
+        refs, gradient_plan, gradient_result, gradient_pairs = frozen._closed(policy,
+            work["next_M5_gradient_diagnosis"]["jobs"][ROLE], "gradient001")
+        need(refs["parent_gradient001_plan"] == design["parent_gradient_plan"]
+             and gradient_plan["name"] == NAME and gradient_result["checkpoint_full10_preserved"] is True,
+             "ORIGINAL_GRADIENT001_COMPLETE")
+        inputs.update(refs)
+        compat = _optimizer_source_compatibility(gradient_plan["source_owners"], source_owners)
+    else:
+        compat = source_compatibility(fp["source_owners"], source_owners)
     need(all(fp["source_owners"].get(k) == v for k, v in sp["source_owners"].items()
              if k != "scripts/gx1_capped_run.sh"), "ORIGINAL_SCIENTIFIC_MODEL_SOURCES")
     # Only these three FIT/feature archives may be opened. SCORE refs in the
@@ -185,7 +249,7 @@ def _facts(policy, source_owners):
          and panel["known_counts"] == design["panel_known_counts"]
          and all(panel[k] == design["panel_" + k] for k in ("issue_ns_sha256", "source_rows_sha256")),
          "ORIGINAL_GENUINE_CONTACT_PANEL")
-    inputs.update(design=DESIGN, scope_authorization=SCOPE, launch_source_delta=LAUNCH_DELTA)
+    inputs.update(design=spec["design"], scope_authorization=spec["scope"], launch_source_delta=spec["launch_delta"])
     metadata = {"model_contract": sp["metadata"]["model_contract"],
         "factory": sp["factory"], "checkpoint_trajectory": sr["trajectory"],
         "checkpoint_proof": receipt["proof"], "checkpoint_outside": receipt["outside"],
@@ -198,11 +262,24 @@ def _facts(policy, source_owners):
         "panel_issue_ns_sha256": design["panel_issue_ns_sha256"],
         "panel_source_rows_sha256": design["panel_source_rows_sha256"],
         "source_compatibility": compat}
+    if name == contract.OPTIMIZER_NAME:
+        geometry = design["optimizer_geometry"]
+        need(geometry["mode"] == contract.OPTIMIZER_DIRECTION_MODE
+             and geometry["all_components_share_canonical_clipping_and_denominator"] is True
+             and geometry["optimizer_construct_restore_step_parameter_update_count"] == 0,
+             "OPTIMIZER_READ_ONLY_DESIGN")
+        for source in geometry["installed_sources"]:
+            need(base.ref(source["installed"]["path"]) == source["installed"]
+                 and source["copy"]["sha256"] == source["installed"]["sha256"], "INSTALLED_OPTIMIZER_SOURCE")
+            inputs["optimizer_" + source["kind"] + "_source"] = source["copy"]
+        need(len(geometry["installed_sources"]) == 2, "TWO_INSTALLED_OPTIMIZER_OWNERS")
+        inputs.update(optimizer_geometry_design=spec["design"], parent_gradient_review=design["parent_gradient_review"])
+        metadata.update(optimizer_geometry_design=spec["design"], optimizer_direction_mode=geometry["mode"])
     return inputs, metadata, sp
 
 
-def limits():
-    return {**contract.required_limits(), "context_loads": 1}
+def limits(name=NAME):
+    return {**contract.required_limits(name=name), "context_loads": 1}
 
 
 def physical_io(plan):
@@ -213,24 +290,25 @@ def physical_io(plan):
 
 
 def build_plan(*, name, role, source_owners, design, runtime):
-    need(name == NAME and role == ROLE and design == DESIGN, "EXACT_NAME_ROLE_DESIGN")
+    spec = _settings(name)
+    need(role == ROLE and design == spec["design"], "EXACT_NAME_ROLE_DESIGN")
     need(type(source_owners) is dict and all(type(k) is str and not Path(k).is_absolute()
          and ".." not in Path(k).parts and type(v) is str and len(v) == 64
          and set(v) <= set("0123456789abcdef") for k, v in source_owners.items()), "SOURCE_BINDINGS")
     with metadata_only():
         policy = json.loads(base.POLICY.read_text())
-        inputs, metadata, scientific = _facts(policy, source_owners)
+        inputs, metadata, scientific = _facts(policy, source_owners, name)
     need(type(runtime) is dict, "FRESH_RUNTIME_REQUIRED")
     core.future_cuda_require_runtime(runtime)
     train.runtime_compatible(metadata["checkpoint_trajectory"]["runtime_compatibility"], runtime)
     metadata["runtime"] = runtime
-    plan = {"schema_version": SCHEMA, "kind": KIND, "model_function": contract.MODEL_FUNCTION,
+    plan = {"schema_version": spec["schema_version"], "kind": KIND, "model_function": contract.MODEL_FUNCTION,
         "profile": contract.PROFILE, "name": name, "stage": name.lower(), "role": role,
         "source_commit": base.git("rev-parse", "HEAD"), "source_owners": dict(source_owners),
         "inputs": inputs, "metadata": metadata, "architecture": scientific["architecture"],
         "recipe": scientific["recipe"], "payload_keys": list(PAYLOAD_KEYS),
         "payload_stat": {k: old.payload_stat(inputs[k]) for k in PAYLOAD_KEYS},
-        "limits": limits(), "execution": contract.execution_profile(),
+        "limits": limits(name), "execution": contract.execution_profile(),
         "output_root": str(EVIDENCE / name), "output_names": list(OUTPUTS), "max_invocations": 1,
         "training_authorized": False, "scientific_fit_authorized": False, "TEST_read_allowed": False,
         "M1_used": False, "GC_used": False,
@@ -241,10 +319,11 @@ def build_plan(*, name, role, source_owners, design, runtime):
 
 def validate_gate(policy, plan, binding, *, admitted):
     need(all(policy.get(k) is False for k in base.CLOSED_FLAGS), "GLOBAL_FLAGS")
-    node = _scope(policy)
+    spec = _settings(plan["name"])
+    node = _scope(policy, plan["name"])
     gate, job = policy.get(plan["stage"], {}), node.get("jobs", {}).get(ROLE, {})
     need(job.get("stage") == plan["stage"] and job.get("plan") == binding
-         and node.get("source_qualification", {}).get(SCHEMA) == gate.get("source_qualification"), "OWN_JOB")
+         and node.get("source_qualification", {}).get(spec["schema_version"]) == gate.get("source_qualification"), "OWN_JOB")
     need(gate.get("status") == ("ADMITTED_ONE_USE" if admitted else "PREPARED_NOT_ADMITTED")
          and gate.get("execution_authorized") is admitted and gate.get("plan") == binding
          and all(gate.get(k) is False for k in ("training_authorized", "scientific_fit_authorized",
@@ -254,7 +333,7 @@ def validate_gate(policy, plan, binding, *, admitted):
              "remaining_invocations": int(admitted)}.items()), "ONE_USE_GATE")
     q = _read(gate["source_qualification"])
     need(q.get("status") == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
-         and q.get("source_owner_scopes", {}).get(SCHEMA) == plan["source_owners"], "SOURCE_QUALIFICATION")
+         and q.get("source_owner_scopes", {}).get(spec["schema_version"]) == plan["source_owners"], "SOURCE_QUALIFICATION")
     if admitted:
         work = policy["current_work"][WORK]
         need(work.get("active_stage") == plan["stage"] and work.get("active_plan") == binding
@@ -307,9 +386,11 @@ def inspect(path, sha256, *, admitted):
         need(path.is_file() and not path.is_symlink() and path.resolve() == path, "CANONICAL_PLAN_FILE")
         plan = _read(binding)
         root = Path(plan["output_root"])
-        need(plan.get("schema_version") == SCHEMA and plan.get("name") == NAME
+        spec = _settings(plan.get("name"))
+        name = spec["name"]
+        need(plan.get("schema_version") == spec["schema_version"]
              and plan.get("source_commit") == base.git("rev-parse", "HEAD")
-             and path == EVIDENCE / (NAME + "_PLAN.json") and root == EVIDENCE / NAME
+             and path == EVIDENCE / (name + "_PLAN.json") and root == EVIDENCE / name
              and root.resolve() == root and not root.exists() and not root.is_symlink(), "FRESH_CANONICAL")
         dirty = set(base.git("diff", "--name-only").splitlines()) | set(base.git("diff", "--cached", "--name-only").splitlines())
         need(dirty <= {"CURRENT_HANDOVER.md", "NEXT_RUN_POLICY.json"}
@@ -317,7 +398,7 @@ def inspect(path, sha256, *, admitted):
         policy_ref = base.ref(base.POLICY)
         policy = _read(policy_ref)
         validate_gate(policy, plan, binding, admitted=admitted)
-        rebuilt = build_plan(name=NAME, role=ROLE, source_owners=plan["source_owners"],
+        rebuilt = build_plan(name=name, role=ROLE, source_owners=plan["source_owners"],
                              design=plan["inputs"]["design"], runtime=plan["metadata"]["runtime"])
         need(plan == rebuilt and not torch.cuda.is_initialized(), "CANONICAL_NO_PAYLOAD_NO_CUDA")
     live = core.collect_future_cuda_runtime_metadata()
@@ -430,7 +511,20 @@ def diagnose(plan, binding, root, counts):
     need(base.ref(plan["inputs"]["checkpoint"]["path"]) == plan["inputs"]["checkpoint"], "CHECKPOINT_FILE_AFTER")
     authentication = base.publish_json(root, "CHECKPOINT_AUTHENTICATION.json", {"plan": binding, **restored})
     before, outside = old.cuda_state(model), old._qualification_outside(model)
-    report = runtime.audit(model, ctx, target, plan, counts)
+    if plan["name"] == contract.OPTIMIZER_NAME:
+        from gx1.audit.native_m5_low_adverse_optimizer_geometry_v1 import optimizer_geometry
+        counts["optimizer_moment_reads"] += 1
+        # Full10 is authenticated by restore_frozen above, before any moment read.
+        optimizer_state = checkpoint["optimizer_state"]
+        optimizer_names = checkpoint["optimizer_parameter_names"]
+        def geometry(**kwargs):
+            counts["optimizer_geometry_calls"] += 1
+            need(counts["optimizer_geometry_calls"] == 1, "SINGLE_OPTIMIZER_GEOMETRY")
+            return optimizer_geometry(**kwargs, optimizer_state=optimizer_state,
+                optimizer_parameter_names=optimizer_names, recipe=plan["recipe"])
+        report = runtime.audit(model, ctx, target, plan, counts, optimizer_geometry=geometry)
+    else:
+        report = runtime.audit(model, ctx, target, plan, counts)
     need(old.cuda_state(model) == before and old._qualification_outside(model) == outside
          and train.checkpoint_proof(checkpoint) == plan["metadata"]["checkpoint_proof"],
          "FINAL_MODEL_RNG_MODES_OUTSIDE_FULL10_BOOKENDS")
@@ -442,6 +536,9 @@ def diagnose(plan, binding, root, counts):
 
 
 def _final_bookends(plan, policy_ref, guard):
+    if plan["name"] == contract.OPTIMIZER_NAME:
+        for source in _read(plan["inputs"]["design"])["optimizer_geometry"]["installed_sources"]:
+            need(base.ref(source["installed"]["path"]) == source["installed"], "INSTALLED_OPTIMIZER_SOURCE_BOOKEND")
     need(base.ref(base.POLICY) == policy_ref
          and all(base.sha(base.REPO / k) == v for k, v in plan["source_owners"].items()), "SOURCE_POLICY_BOOKENDS")
     need(all(old.payload_stat(plan["inputs"][k]) == v for k, v in plan["payload_stat"].items())
@@ -478,7 +575,7 @@ def run(path, sha256, *, preflight=False):
         need(counts == plan["limits"], "EXACT_WORK_COUNTS")
         _final_bookends(plan, policy_ref, guard)
         need({p.name for p in root.iterdir()} == set(OUTPUTS) - {"RESULT.json", "TERMINAL.json"}, "EXACT_OUTPUT_INVENTORY")
-        result = base.publish_json(root, "RESULT.json", {"schema_version": SCHEMA + "_result",
+        result = base.publish_json(root, "RESULT.json", {"schema_version": plan["schema_version"] + "_result",
             "complete": True, "role": ROLE, "plan": binding, "claim": claim, **report,
             "counts": counts, "elapsed_seconds": time.monotonic() - began, "execution": execution,
             "payload_guard": guard, "direction_io_firewall": _DIRECTION_FIREWALL,
