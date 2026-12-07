@@ -2,25 +2,26 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_WARM_PRESERVED_READY_FOR_OWN_COLD_METADATA`.
-Brukeren ba 06.12 om å avdekke hvorfor genuine indikatorer på fem tidsrammer
-ikke gir stabile prognoser om nyttige markedssvingninger med liten konservativ
-MAE før MFE. Målet er aktivt og ikke oppnådd. Teknisk PASS er ikke prognosenytte.
+`M5_H48_INITIAL_WARM_COLD_PRESERVED_PREPARE_ONE_FULL_TRAIN_PASS`.
+Brukerens aktive mål er nyttig retning fra5minutter til flere timer, helst med
+liten konservativ MAE før MFE. Målet er ikke oppnådd. Teknisk PASS er ikke prognosenytte.
 NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
 
-Siste ekte terminal: `M5_HORIZON_PATH_WARM_20261207_001`, COMPLETE/exit0,
-57,022419s yttertid. Egen nyfactory matchet egenH48INITIAL bitidentisk førto updates;
-ingen INITIALvekter lastet. To ekteAdamW-steg på første96/siste22 ogén datagradientprobe
-bestod;3NNforwards/214rader, ingenSCI-fit/SCORE/TEST/refit. Begge egne full10checkpoints
-ble forhåndsvalidert ogdiskreadback-verifisert;11payloadåpninger, alle bokender uendret.
-WARM er forbrukt maks1/claimed1/complete1/remaining0. Alle seks treningsporter er
-stengt igjen. SOURCE322/FINAL27 er fysiskfullsync/hash/uavhengigreadback-bevart;
-uavhengigJSON-review26/26bestod. Ingen aktivplan.
-Teknisktrace er[0,3693], ikke vitenskapeligTRAINprefix; WARMvekter er aldri SCIinitializer.
-Egen INITIAL COMPLETE/1430,869295s/3694forwards/354550issues/0updates er SOURCE320/
-FINAL27-Mac-bevart; datagrunnlagH48 DATA002 SOURCE324/FINAL27 bevart. Ingenedgeclaim.
-HEAD52713c2e… var fryst gjennomWARM; denne avslutningsbølgen committes før ny
-COLDmetadata, og nyplan/runtime må deretter binde nyHEAD tilCOLDterminal.
+Siste ekte terminal: `M5_HORIZON_PATH_COLD_20261207_001`, COMPLETE/exit0,
+53,476111s yttertid. Egen WARMcursor1 ble gjenopprettet i fersk prosess etter
+kontrollert parentstopp. Ett ekte22radersAdamW-steg gir alle ti logiske tilstands-
+digester og outside bitidentisk mot WARMcursor2. Dette er logisk tilstand, ikke
+påstand om identiske serialiserte PT-bytes. Arvet96raderssteg telles ikke på nytt.
+COLD er forbrukt1/1/0, uavhengigreview21/21 og SOURCE329/FINAL25 fysisk bevart.
+Egen INITIAL354550/H48/3694forwards/0updates, WARM2updates/genuingradient
+og DATA002354550/H48 er fysisk bevart. Ingen nyttig læring eller senere generalisering
+følger av mekanikkbeviset. [COLD](docs/M5_H48_OWN_COLD_REVIEW_20261207.json).
+
+Alle seks globale porter er stengt. Ingen aktivplan eller SCI er admitted.
+Neste: bygg metadata til én ny fersk-factory kronologisk fullTRAIN-passering
+354550rader/B96/3694steg/tail22, deretter frosset TRAIN-readout. Ingen tekniske
+checkpointvekter som initializer. Hvert5min-steg5–240min er første konfigurerbare
+beregningsprofil, ingen maksimal holdetid. Senere generalisering og økonomi er ubevist.
 
 ## Påviste forhold i den aktive modellen
 
@@ -203,44 +204,33 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste arbeid: bevare WARM, så egen COLD full10-replay
+## Neste arbeid: bevare COLD, så forberede ett nytt fullTRAIN-pass
 
-Statuseier `multi_hour_path_alignment.next_native_runtime`: INITIAL COMPLETE,
-FINAL27 og uavhengigJSON-review27/27bestod. v008 autentiserte ekteINITIAL-output
-uten schemafeil eller binarydekoding. [Samlet baseline](docs/M5_H48_OWN_INITIAL_REVIEW_20261207.json).
-Alle48baseline-T er positive og retningsscorematcher alltidLONG; ingen lærtforbedring.
-WARM-metadatabygger passerte capped4G:0binary/0CUDA/model, ferskHEAD52713c2e….
-WARMplan er admitted med2oppdateringer/1probe/3forwards214rader;
-preflight og SOURCE322 passerte; ingen andre oppdateringer ellerSCI er admitted;
-Egen WARM-plan1c20c176… er admitted kunfor2updates/1probe; SOURCE322 fysiskbevart. Datasettnormalisering/featurefunksjon,
-modell/targets/tap og282kildefiler er uendret. INITIALvekter har kun tekniskautoritet;
-WARM/COLD/SCI må starte egetnytt modelobjekt fra kvalifisert seed/fabrikk, aldri
-INITIAL.pt somvitenskapeliginitializer. Egen factoryskal matcheINITIAL bitidentisk.
+Statuseier `multi_hour_path_alignment.next_native_runtime`: COLD full10-paritet
+COMPLETE, FINAL og uavhengigJSON-review underarbeid. Privat SCI-metadatabygger er
+skrevet/AST-kontrollert, ikke kjørt. IngenSCI-plan ellertrening er admitted.
+Datakjede/normalisering/genuinefeatures/48horisonter/modell/tap og282kildefiler er uendret.
 
-WARM har brukt første96 ogsiste22 fra fullTRAIN til2kontrollerteAdamWupdates,
-pluss ekteH48gradientprobe. [Samlet kontroll](docs/M5_H48_BOUNDED_WARM_REVIEW_20261207.json).
-35bodyrøtter+readout/557tensors hadde endeligeikke-nullgradienter; encoderL2=0,0182219.
-Alle336hoder haddeikke-null direktegradient påførste96somvarheltkjente. UNKNOWNzero
-var dermedvakuøs påproben; tailens189nullhoder haddederimot0rå/normalisertSSE.
-Tap0,47355/0,01827 gjelderulikekohorter ogbeviserikke konvergens eller edge.
-Privat COLDmetadatabygger er skrevet/AST-kontrollert, ikke kjørt. COLD skal gjenoppta egenWARMcursor1og bevise nestesteg
-full10-bitparitet motWARMreferansen; tekniskcursor erikke en vitenskapeligTRAINprefix.
-Allactualupdate krever fremtidig eksaktadmission og nødvendige to treningsporter;
-alle seks er fortsattfalse nå. SCI kreveregenINITIAL/WARM/COLD/genuingradientaksept,
-hele354550kronologisk/B96/3694/tail22/ettpass.2022/2023 erTRAIN, ikke generalisering.
+Et fremtidig nyttSCI skal starte ferskegenmodell med samme kvalifiserte seed/fabrikk
+somINITIAL, ingen INITIAL-/WARM-/COLDvekter som vitenskapeliginitializer. EgenINIT,
+WARM-genuingradient ogCOLDfull10 må bindes ogfysiskbevares i eksaktplan/gate førlaunch.
+Hovedpasset skal brukealle354550kronologisk/B96/3694/tail22/ettpass, ingen shuffle/drop.
+Frosset heltTRAIN-scorekort etterpasset brukerB256/1385forwards ogalle48horisonter,
+sammeegenINITIAL/FIT-konstant/alwaysLONG-referanse ogegneknown-kohorter.2022/2023 erTRAIN,
+ikke generalisering. Ingen ekstraepoch/autorefit/SCORE/TEST er gitt autoritet av dette.
 
-[Datakvalifisering](docs/M5_H48_FULL_TRAIN_DATA_REVIEW_20261207.json):48horisonter5–240min,
-sammeissueclose/M5ATR14, terminal/MFE/konservativepreMAE; alleissues/UNKNOWNbeholdt.
-Known5min353230;60minT339037/path341589;240minT328483/path303767. Ikke samme kohorter.
-Alle3694batcher harnoekjent, ikkeallrader/hoder. Tail22 har21knownved5min nedtil1ved
-105min og0fra110–240min. Nye loss bruker korteremål uten presenthead-renormalisering.
+[WARMkontroll](docs/M5_H48_BOUNDED_WARM_REVIEW_20261207.json): begge ekteupdatessteg
+og336head-gradienter fungerte; encoderL2=0,0182219. Probenpå96haddeingenUNKNOWN,
+såunknownzero-vurderingen varvakuøs; tailens189nullhoder hadde0rå/normalisertSSE.
+To tapgjelderulikekohorter ogbeviserikke konvergens elleredge. Tekniske [0,3693]-
+checkpoints erikke vitenskapeligTRAINprefix, ogskal aldri brukes somSCIinitializer.
+
+[DATA](docs/M5_H48_FULL_TRAIN_DATA_REVIEW_20261207.json):354550/H48/4anchor0avvik,
+fullTRAINstatistikk, alleissues/UNKNOWNbeholdt. Korteremål kanlæres ved null langehoder.
+[INITIAL](docs/M5_H48_OWN_INITIAL_REVIEW_20261207.json): egenF32baseline, all48Tpositive/
+alltidLONG-lik retning; ingen læring bevist. Originalfeaturecache ogalleegneNPZ/PT erbevart.
 Ingen Hmaxtrim/completecase, framtidsinput, kalenderreparasjon, stoppregel eller makshold.
-
-Originalfeaturecache13/ DATA002-FINAL27 og alle råforeldre er fysiskbevart uten inputkopi.
-Første nativepreflight-timeout er bevart; årsakUNKNOWN. Ny sammekontroll passerte med
-uendrede2s-/sikkerhetsgrenser og frisk signertrust, uten service-/kodeendring. SOURCE320
-og actualguardlogs bevarer allebevis. Ingen M1/GC/makroinnføring, TEST eller handel/spending.
-OLS er SUPERSEDED førplan/capture/fit. Hovedmålet eraktivt ogikkeoppnådd.
+Ingen M1/GC/eksternmakroinnføring, TEST, broker/ordre/spending/promotion. Hovedmålet eraktivt.
 
 ## Arbeidsgrenser
 
