@@ -15,6 +15,26 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørbestilling07.12.2026: retning, FLAT og omstart før trening
+
+Brukeren bestiller fullføring og et langsiktig mål: senere LONG i oppgang,
+SHORT i nedgang og avståelse ved FLAT. M5 er hovedklokke; alle genuine
+features/familier og kausal M15/H1/H4/D1 skal samarbeide. Radvis fasit må
+kontrolleres mot faktisk observerte barer, med sanne masker og synlig UNKNOWN;
+manglende eller tvetydige utfall gjøres aldri til gjettet retning eller FLAT.
+Fasit, tap, output og evaluering må harmonere med dette handelsmålet.
+
+Fullfør frossen juni-kontroll først. Let aktivt etter konkrete feil/mangler/
+mismatches, rett minste målte avvik og prøv én falsifiserbar forbedring om
+gangen med nødvendig kvalifisering. Ingen brede søk eller kodearbeid uten
+målbar relevans. Fysisk PC restartes ved verifisert tomgang før hver ny
+trening; bekreft ny Windows-boot og eksisterende vakter før launch. Frossen
+nulloppdaterings-evaluering er ikke trening. Dette skjerper tidligere adgang
+til å dele fysisk boot mellom treningsdeltester. Ingen aktiv jobb avbrytes.
+Eksakt ny engangsadmisjon, én capped tung jobb, TEST-segl og grensene mot
+live/paper/broker/ordre/spending/promotion består. Målt TRAIN-læring er ikke
+senere prognoseverdi eller økonomisk edge; det langsiktige målet er aktivt.
+
 ## Operatørpresisering06.12.2026: kvalifiser og kjør lokale tester automatisk
 
 Brukeren presiserer: «Ja, fjern denne regelen om å spørre meg hele tiden,

@@ -2,8 +2,11 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_DEV_JUNE_HANDOVER_READY_RUNTIME_FIX_QUALIFIED_FROZEN002_PENDING`.
-Brukeren ba om overlevering. Hovedmålet er fortsatt aktivt og ikke oppnådd.
+`M5_FIRST_HIT_DEV_JUNE_FROZEN002_PREPARATION_ACTIVE`.
+Brukeren har bestilt fullføring, kritisk mål-/fasitkontroll og et langsiktig
+LONG/SHORT/FLAT-mål. Fysisk PC restartes før hver ny trening ved verifisert
+tomgang; juni-kontrollen har null updates og er ikke trening. Hovedmålet er
+aktivt og ikke oppnådd.
 NEXT_RUN_POLICY er eneste statuseier, under `current_work.direction_low_adverse_work`.
 Ingen aktiv jobb eller plan; alle seks globale porter er false. Ingen ny kjøring
 skal utledes fra gamle godkjenninger. frozen001 er mislykket og forbrukt.
@@ -125,7 +128,7 @@ ble endret for testrettelsen. Original FAIL-kvittering er bevart. Én issue-M5-W
 0,5-ATR-prisgrense gjennom alle 48 horisonter; M5/M15/H1/H4/D1 er fortsatt
 fulle genuine inputs, ikke fem terskelskalaer. Eget kompakt ledger og nye
 TRAIN-statistikker er nå kvalifisert på alle 354550 rader og 96 hazardhoder. [DATA-bevis](docs/M5_FIRST_HIT_TASK_DATA_REVIEW_20261207.json). Ny native INITIAL er nå gjennomført;
-læring og senere generalisering er ikke testet. Ingen DATA-/treningsjobb er
+TRAIN-læring er senere målt; senere generalisering er ikke testet. Ingen DATA-/treningsjobb er
 admittert av SOURCE-scope alene. DATA-planen er nå forbrukt; ingen jobb kjører. Metoden står i [NATIVE_LEARNING](docs/NATIVE_LEARNING.md).
 
 Forrige selector-terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
@@ -401,29 +404,19 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste arbeid: måle læring på første-treff-oppgaven
+## Neste arbeid og langsiktig mål
 
-Egen fullTRAIN INITIAL er gjennomført og kvalifisert. SOURCE339 og FINAL25
-er fysisk fullsync/hash/readback-bevart; uavhengig review15/15 består.
-[Baselinebevis](docs/M5_FIRST_HIT_NATIVE_INITIAL_REVIEW_20261207.json).
+WARM/COLD/SCI og egen fullTRAIN INITIAL er fullført og forbrukt, som oppsummert
+øverst. Neste handling er frossen juni002 etter de fire konkrete trinnene over;
+ingen gammel kildeutvidelse eller fit skal gjentas. Aktuell status og autoritet
+eies bare av current_work.direction_low_adverse_work i policy.
 
-Neste nødvendige kildeendring er en avgrenset WARM/COLD/SCI-utvidelse i de
-eksisterende første-treff worker-/eksekveringseierne og deres tester, med
-separat treningsschema/rute. Modell, targets, proper loss, genuine inputs,
-backbone, normalisering og AdamW-oppskrift beholdes. Ny egen SOURCE-scope tillater kun denne kildeutvidelsen og fokuserte CPU-kontroller;
-ingen faktisk WARM/COLD/SCI-plan eller trening er admittert.
-
-Gjenbruk full10/checkpoint/cursor-mekanikken fra gammel horizon-eier. Nytt tap
-og rapporter bruker NLL/exposure/events/mark-SSE; de gamle syvhodetensorene
-og target_mask kan ikke brukes. SCI starter fra fersk egen factory, aldri
-INITIAL- eller WARM/COLD-vekter. Helt tomme batcher forbruker cursor uten
-optimizer/scheduler/EMA. Alle3694rader av batchstøtte er kjent fra eget DATA.
-
-Finalreadout forblir B96: én full passering gir3694train+3694score =7388forwards
-og709100forwardrader. All score summerer komponenter før divisjon på egen2N.
-Framtidig faktisk WARM/COLD og fit krever ny konkret SOURCE-Q/plan/preflight/
-fysisk SOURCE/éngangsadmisjon; alle seks globale porter er nå stengt.
-
+Brukerens langsiktige mål er nyttig M5-retning for senere LONG/SHORT og avståelse
+ved FLAT, med genuine8familier og alle5TF. Første-treff-marginaler er ikke alene
+en ferdig treveis tilstand eller handelsregel. Etter frossen juni måles konkrete
+mål-/fasit-/tap-/prognosemismatches før én ny forbedring kvalifiseres. Alle barfakta
+og UNKNOWN beholdes; ingen manglende fasit fylles. Hver ny trening krever fysisk
+PC-omstart ved verifisert tomgang, ny bootbekreftelse og eksisterende vakter.
 Kalibrering, senere generalisering, indikatorenes merverdi og økonomisk edge
 er ubevist. TEST forblir forseglet.
 
