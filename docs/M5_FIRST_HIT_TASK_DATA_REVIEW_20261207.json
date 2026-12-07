@@ -1,0 +1,1126 @@
+{
+  "all_six_global_flags_false": true,
+  "claimed_invocations": 1,
+  "completed_invocations": 1,
+  "counts": {
+    "NN_forwards": 0,
+    "NPZ_archive_decodes": 1,
+    "NPZ_arrays_decoded": 5,
+    "NPZ_file_SHA_checks": 2,
+    "binary_opens": 3,
+    "input_normalization_refits": 0,
+    "model_fits": 0,
+    "new_frozen_TRAIN_statistics_fits": 1,
+    "new_target_derivations": 1,
+    "optimizer_updates": 0,
+    "raw_price_ATR_features_PT_SCORE_TEST_reads": 0
+  },
+  "elapsed_seconds": 71.30491636900115,
+  "generated_output_io": {
+    "output_NPZ_archive_writes": 1,
+    "output_NPZ_arrays_readback": 9,
+    "output_NPZ_arrays_written": 9,
+    "output_NPZ_readback_loads": 1,
+    "output_binary_opens": 3,
+    "output_file_SHA_checks": 1
+  },
+  "independent_JSON_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_INDEPENDENT_JSON_REVIEW_20261207_001.json",
+    "sha256": "faa1eebe9fd9d096a94f144bfa0010b54a8faa73cdaf75cb82636ce3778e06a8"
+  },
+  "independent_review_failures": 0,
+  "independent_review_groups": 15,
+  "limitations": [
+    "No genuine first-hit backbone construction or forward has run.",
+    "No optimizer/training or later generalization has run.",
+    "Observed-prefix hazards and OHLC endpoint means do not prove unconditional calibration or latent intrabar risk.",
+    "No trading/profit/fill or model promotion claim."
+  ],
+  "model_ready": true,
+  "model_ready_meaning": "Saved target/statistics contract eligible for new native construction; actual native GPU factory/INITIAL/learning not qualified by this DATA job.",
+  "name": "M5_FIRST_HIT_TASK_DATA_20261207_001",
+  "next_required": "Minimal opt-in first-hit INITIAL worker/execution/capped identity route qualification, then fresh fullTRAIN B96 zero-update baseline; old weights and INITIAL cannot initialize new science.",
+  "outputs": {
+    "data_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/DATA_QUALIFICATION.json",
+      "sha256": "7103d8d8afbc3431e787ad3930966fa75bea5279738fc23fc99c94c8379f31e5"
+    },
+    "first_hit_targets": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/FIRST_HIT_TARGETS.npz",
+      "sha256": "b60c74cda094351e98f4f03c1e4456baaa9e29f545e969801257559d7c38c236"
+    },
+    "fit_statistics": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/FIT_STATISTICS.json",
+      "sha256": "cda36248aeee7e06716c6273456bdb684639e1293e13da429651bbd4d8e56dd9"
+    },
+    "target_certificate": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/TARGET_CERTIFICATE.json",
+      "sha256": "f1e4bcf266fcda5812d5ac403ff5a4126173416d9c2dce4df82704e9d79d03c2"
+    },
+    "task_contract": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/TASK_CONTRACT.json",
+      "sha256": "cf44e3446d1ddcde9b10d98ccdf9301d2f0ee3fce60b43a43e547b3bf187fd9e"
+    }
+  },
+  "physical_preservation": {
+    "FINAL": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001_FINAL_MANIFEST.json",
+        "sha256": "3502c9638784ce8857e0d25578e80187560b418032b62113b83cd0a8002d0fc5"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001_FINAL_RECEIPT.json",
+        "sha256": "e4621288b062aa95d01d989bb17f9eee6d739b0d164fa8ed5478d39dbe53d097"
+      }
+    },
+    "SOURCE": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001_SOURCE_MANIFEST.json",
+        "sha256": "df0cd6716b91f6d0b947aeeeec570b1b73ae297c00bc14e401f867039dc9e012"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001_SOURCE_RECEIPT.json",
+        "sha256": "841f41e77a293304c8321dd7af2c620d3d9c27ea0cd18c7784483482c4a451f1"
+      }
+    }
+  },
+  "plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001_PLAN.json",
+    "sha256": "3e33b5b6b7b262d5bada1ae37d568472020feb8a93e06775505a97e587140dda"
+  },
+  "remaining_invocations": 0,
+  "result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/RESULT.json",
+    "sha256": "be325aa01ce66b7f4272ef69df73d621da2d2787fdb5ff15e433f011e3da93ea"
+  },
+  "schema_version": "gx1_first_hit_task_data_integrated_review_v1",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_LEARNING_TASK_SOURCE_SCOPE_20261207_001.json",
+    "sha256": "0632ea1d1a2ca42d046348a2072cca6dba549aeed80ca78577ffe3fa66425aae"
+  },
+  "source_qualification": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_SOURCE_QUALIFICATION_20261207_001.json",
+    "sha256": "33fc073cbd419f0a3eaef478358c493fa4b7a6fc1fdbc1ffc8c0ad83497ad94f"
+  },
+  "status": "DATA_AND_STATISTICS_QUALIFIED_NOT_NATIVE_LEARNING",
+  "support": {
+    "B96_batches": 3694,
+    "all_48_horizon_support": [
+      {
+        "OPEN_exposure_counts": [
+          353230,
+          353230
+        ],
+        "cumulative_identified": [
+          138314,
+          138100
+        ],
+        "event_counts": [
+          138314,
+          138100
+        ],
+        "horizon_minutes": 5,
+        "observed_positive": [
+          138314,
+          138100
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          214012,
+          214225
+        ],
+        "cumulative_identified": [
+          190721,
+          189882
+        ],
+        "event_counts": [
+          52407,
+          51782
+        ],
+        "horizon_minutes": 10,
+        "observed_positive": [
+          190721,
+          189882
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          161028,
+          161661
+        ],
+        "cumulative_identified": [
+          217863,
+          216430
+        ],
+        "event_counts": [
+          27142,
+          26548
+        ],
+        "horizon_minutes": 15,
+        "observed_positive": [
+          217863,
+          216430
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          133367,
+          134455
+        ],
+        "cumulative_identified": [
+          234761,
+          233141
+        ],
+        "event_counts": [
+          16898,
+          16711
+        ],
+        "horizon_minutes": 20,
+        "observed_positive": [
+          234761,
+          233141
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          115983,
+          117102
+        ],
+        "cumulative_identified": [
+          246692,
+          244835
+        ],
+        "event_counts": [
+          11931,
+          11694
+        ],
+        "horizon_minutes": 25,
+        "observed_positive": [
+          246692,
+          244835
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          103589,
+          104825
+        ],
+        "cumulative_identified": [
+          255529,
+          253528
+        ],
+        "event_counts": [
+          8837,
+          8693
+        ],
+        "horizon_minutes": 30,
+        "observed_positive": [
+          255529,
+          253528
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          94290,
+          95609
+        ],
+        "cumulative_identified": [
+          262380,
+          260335
+        ],
+        "event_counts": [
+          6851,
+          6807
+        ],
+        "horizon_minutes": 35,
+        "observed_positive": [
+          262380,
+          260335
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          87002,
+          88321
+        ],
+        "cumulative_identified": [
+          267894,
+          265914
+        ],
+        "event_counts": [
+          5514,
+          5579
+        ],
+        "horizon_minutes": 40,
+        "observed_positive": [
+          267894,
+          265914
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          81040,
+          82282
+        ],
+        "cumulative_identified": [
+          272479,
+          270478
+        ],
+        "event_counts": [
+          4585,
+          4564
+        ],
+        "horizon_minutes": 45,
+        "observed_positive": [
+          272479,
+          270478
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          76009,
+          77283
+        ],
+        "cumulative_identified": [
+          276489,
+          274352
+        ],
+        "event_counts": [
+          4010,
+          3874
+        ],
+        "horizon_minutes": 50,
+        "observed_positive": [
+          276489,
+          274352
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          71552,
+          72991
+        ],
+        "cumulative_identified": [
+          279830,
+          277667
+        ],
+        "event_counts": [
+          3341,
+          3315
+        ],
+        "horizon_minutes": 55,
+        "observed_positive": [
+          279830,
+          277667
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          67777,
+          69283
+        ],
+        "cumulative_identified": [
+          282767,
+          280642
+        ],
+        "event_counts": [
+          2937,
+          2975
+        ],
+        "horizon_minutes": 60,
+        "observed_positive": [
+          282767,
+          280642
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          64462,
+          65913
+        ],
+        "cumulative_identified": [
+          285285,
+          283135
+        ],
+        "event_counts": [
+          2518,
+          2493
+        ],
+        "horizon_minutes": 65,
+        "observed_positive": [
+          285285,
+          283135
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          61622,
+          63105
+        ],
+        "cumulative_identified": [
+          287544,
+          285365
+        ],
+        "event_counts": [
+          2259,
+          2230
+        ],
+        "horizon_minutes": 70,
+        "observed_positive": [
+          287544,
+          285365
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          59063,
+          60538
+        ],
+        "cumulative_identified": [
+          289627,
+          287271
+        ],
+        "event_counts": [
+          2083,
+          1906
+        ],
+        "horizon_minutes": 75,
+        "observed_positive": [
+          289627,
+          287271
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          56668,
+          58333
+        ],
+        "cumulative_identified": [
+          291484,
+          289074
+        ],
+        "event_counts": [
+          1857,
+          1803
+        ],
+        "horizon_minutes": 80,
+        "observed_positive": [
+          291484,
+          289074
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          54515,
+          56227
+        ],
+        "cumulative_identified": [
+          293155,
+          290690
+        ],
+        "event_counts": [
+          1671,
+          1616
+        ],
+        "horizon_minutes": 85,
+        "observed_positive": [
+          293155,
+          290690
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          52573,
+          54311
+        ],
+        "cumulative_identified": [
+          294687,
+          292176
+        ],
+        "event_counts": [
+          1532,
+          1486
+        ],
+        "horizon_minutes": 90,
+        "observed_positive": [
+          294687,
+          292176
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          50743,
+          52555
+        ],
+        "cumulative_identified": [
+          296135,
+          293536
+        ],
+        "event_counts": [
+          1448,
+          1360
+        ],
+        "horizon_minutes": 95,
+        "observed_positive": [
+          296135,
+          293536
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          49008,
+          50945
+        ],
+        "cumulative_identified": [
+          297418,
+          294785
+        ],
+        "event_counts": [
+          1283,
+          1249
+        ],
+        "horizon_minutes": 100,
+        "observed_positive": [
+          297418,
+          294785
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          47453,
+          49437
+        ],
+        "cumulative_identified": [
+          298602,
+          295948
+        ],
+        "event_counts": [
+          1184,
+          1163
+        ],
+        "horizon_minutes": 105,
+        "observed_positive": [
+          298602,
+          295948
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          46020,
+          48008
+        ],
+        "cumulative_identified": [
+          299686,
+          297031
+        ],
+        "event_counts": [
+          1084,
+          1083
+        ],
+        "horizon_minutes": 110,
+        "observed_positive": [
+          299686,
+          297031
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          44696,
+          46659
+        ],
+        "cumulative_identified": [
+          300713,
+          298030
+        ],
+        "event_counts": [
+          1027,
+          999
+        ],
+        "horizon_minutes": 115,
+        "observed_positive": [
+          300713,
+          298030
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          43433,
+          45379
+        ],
+        "cumulative_identified": [
+          301648,
+          298988
+        ],
+        "event_counts": [
+          935,
+          958
+        ],
+        "horizon_minutes": 120,
+        "observed_positive": [
+          301648,
+          298988
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          42240,
+          44183
+        ],
+        "cumulative_identified": [
+          302509,
+          299884
+        ],
+        "event_counts": [
+          861,
+          896
+        ],
+        "horizon_minutes": 125,
+        "observed_positive": [
+          302509,
+          299884
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          41131,
+          43068
+        ],
+        "cumulative_identified": [
+          303352,
+          300687
+        ],
+        "event_counts": [
+          843,
+          803
+        ],
+        "horizon_minutes": 130,
+        "observed_positive": [
+          303352,
+          300687
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          40057,
+          42042
+        ],
+        "cumulative_identified": [
+          304112,
+          301422
+        ],
+        "event_counts": [
+          760,
+          735
+        ],
+        "horizon_minutes": 135,
+        "observed_positive": [
+          304112,
+          301422
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          39073,
+          41068
+        ],
+        "cumulative_identified": [
+          304839,
+          302142
+        ],
+        "event_counts": [
+          727,
+          720
+        ],
+        "horizon_minutes": 140,
+        "observed_positive": [
+          304839,
+          302142
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          38126,
+          40124
+        ],
+        "cumulative_identified": [
+          305523,
+          302859
+        ],
+        "event_counts": [
+          684,
+          717
+        ],
+        "horizon_minutes": 145,
+        "observed_positive": [
+          305523,
+          302859
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          37227,
+          39182
+        ],
+        "cumulative_identified": [
+          306172,
+          303521
+        ],
+        "event_counts": [
+          649,
+          662
+        ],
+        "horizon_minutes": 150,
+        "observed_positive": [
+          306172,
+          303521
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          36376,
+          38302
+        ],
+        "cumulative_identified": [
+          306825,
+          304148
+        ],
+        "event_counts": [
+          653,
+          627
+        ],
+        "horizon_minutes": 155,
+        "observed_positive": [
+          306825,
+          304148
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          35530,
+          37449
+        ],
+        "cumulative_identified": [
+          307406,
+          304717
+        ],
+        "event_counts": [
+          581,
+          569
+        ],
+        "horizon_minutes": 160,
+        "observed_positive": [
+          307406,
+          304717
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          34734,
+          36642
+        ],
+        "cumulative_identified": [
+          307971,
+          305283
+        ],
+        "event_counts": [
+          565,
+          566
+        ],
+        "horizon_minutes": 165,
+        "observed_positive": [
+          307971,
+          305283
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          33953,
+          35840
+        ],
+        "cumulative_identified": [
+          308456,
+          305795
+        ],
+        "event_counts": [
+          485,
+          512
+        ],
+        "horizon_minutes": 170,
+        "observed_positive": [
+          308456,
+          305795
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          33252,
+          35094
+        ],
+        "cumulative_identified": [
+          308962,
+          306290
+        ],
+        "event_counts": [
+          506,
+          495
+        ],
+        "horizon_minutes": 175,
+        "observed_positive": [
+          308962,
+          306290
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          32522,
+          34367
+        ],
+        "cumulative_identified": [
+          309426,
+          306750
+        ],
+        "event_counts": [
+          464,
+          460
+        ],
+        "horizon_minutes": 180,
+        "observed_positive": [
+          309426,
+          306750
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          31854,
+          33699
+        ],
+        "cumulative_identified": [
+          309876,
+          307221
+        ],
+        "event_counts": [
+          450,
+          471
+        ],
+        "horizon_minutes": 185,
+        "observed_positive": [
+          309876,
+          307221
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          31201,
+          33013
+        ],
+        "cumulative_identified": [
+          310301,
+          307619
+        ],
+        "event_counts": [
+          425,
+          398
+        ],
+        "horizon_minutes": 190,
+        "observed_positive": [
+          310301,
+          307619
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          30586,
+          32398
+        ],
+        "cumulative_identified": [
+          310699,
+          308031
+        ],
+        "event_counts": [
+          398,
+          412
+        ],
+        "horizon_minutes": 195,
+        "observed_positive": [
+          310699,
+          308031
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          29990,
+          31777
+        ],
+        "cumulative_identified": [
+          311097,
+          308419
+        ],
+        "event_counts": [
+          398,
+          388
+        ],
+        "horizon_minutes": 200,
+        "observed_positive": [
+          311097,
+          308419
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          29381,
+          31183
+        ],
+        "cumulative_identified": [
+          311484,
+          308777
+        ],
+        "event_counts": [
+          387,
+          358
+        ],
+        "horizon_minutes": 205,
+        "observed_positive": [
+          311484,
+          308777
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          28787,
+          30610
+        ],
+        "cumulative_identified": [
+          311828,
+          309164
+        ],
+        "event_counts": [
+          344,
+          387
+        ],
+        "horizon_minutes": 210,
+        "observed_positive": [
+          311828,
+          309164
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          28238,
+          30022
+        ],
+        "cumulative_identified": [
+          312173,
+          309513
+        ],
+        "event_counts": [
+          345,
+          349
+        ],
+        "horizon_minutes": 215,
+        "observed_positive": [
+          312173,
+          309513
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          27698,
+          29498
+        ],
+        "cumulative_identified": [
+          312493,
+          309865
+        ],
+        "event_counts": [
+          320,
+          352
+        ],
+        "horizon_minutes": 220,
+        "observed_positive": [
+          312493,
+          309865
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          27192,
+          28961
+        ],
+        "cumulative_identified": [
+          312782,
+          310196
+        ],
+        "event_counts": [
+          289,
+          331
+        ],
+        "horizon_minutes": 225,
+        "observed_positive": [
+          312782,
+          310196
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          26719,
+          28464
+        ],
+        "cumulative_identified": [
+          313082,
+          310518
+        ],
+        "event_counts": [
+          300,
+          322
+        ],
+        "horizon_minutes": 230,
+        "observed_positive": [
+          313082,
+          310518
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          26237,
+          27965
+        ],
+        "cumulative_identified": [
+          313354,
+          310796
+        ],
+        "event_counts": [
+          272,
+          278
+        ],
+        "horizon_minutes": 235,
+        "observed_positive": [
+          313354,
+          310796
+        ]
+      },
+      {
+        "OPEN_exposure_counts": [
+          25800,
+          27519
+        ],
+        "cumulative_identified": [
+          313620,
+          311085
+        ],
+        "event_counts": [
+          266,
+          289
+        ],
+        "horizon_minutes": 240,
+        "observed_positive": [
+          313620,
+          311085
+        ]
+      }
+    ],
+    "all_null_batches": 0,
+    "blocked_heads": [],
+    "censor_code_counts": [
+      [
+        313620,
+        27790,
+        11820,
+        1320
+      ],
+      [
+        311085,
+        30068,
+        12077,
+        1320
+      ]
+    ],
+    "event_totals": [
+      313620,
+      311085
+    ],
+    "exact_prior_comparisons": 288,
+    "global_mark_RMS_atr": [
+      [
+        1.5678607017054615,
+        1.6218580278711148
+      ],
+      [
+        1.5189034743867589,
+        1.5708713691742886
+      ]
+    ],
+    "hazard_exposure_total": 6032186,
+    "status": "QUALIFIED",
+    "tail_rows": 22
+  },
+  "task": {
+    "global_trajectory_denominator": 709100,
+    "horizon_minutes": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110,
+      115,
+      120,
+      125,
+      130,
+      135,
+      140,
+      145,
+      150,
+      155,
+      160,
+      165,
+      170,
+      175,
+      180,
+      185,
+      190,
+      195,
+      200,
+      205,
+      210,
+      215,
+      220,
+      225,
+      230,
+      235,
+      240
+    ],
+    "input_normalization_refit": false,
+    "mark_order": [
+      "lower",
+      "upper"
+    ],
+    "one_issue_price_and_M5_ATR_scale_shared_all_horizons": true,
+    "rows": 354550,
+    "side_order": [
+      "UP",
+      "DOWN"
+    ],
+    "threshold_issue_M5_ATR14": 0.5
+  },
+  "terminal": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/TERMINAL.json",
+    "sha256": "eb02c0baca09215366def74dde142509e7f6389a858d014cf9888b8946749f21"
+  }
+}

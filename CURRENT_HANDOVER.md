@@ -2,8 +2,16 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_LEARNING_TASK_SOURCE_KERNELS_QUALIFIED_DATA_PREPARATION`.
+`M5_FIRST_HIT_TASK_DATA_COMPLETE_NATIVE_INITIAL_PENDING`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+DATA-plan `M5_FIRST_HIT_TASK_DATA_20261207_001` er COMPLETE/exit0, forbrukt 1/1/0.
+Privat produsent/backup har 13 unike fokuserte metoder kvalifisert som 8 første
+PASS og 5 separat rettede TEST-forventninger; produksjonskoden er uendret.
+Metadata-preflight og uavhengig 11-punkts planreview består; fysisk SOURCE326 er fullsync/hash/readback-bevart.
+286 kildeeiere er bundet til ef019c3bf. Alle seks globale porter er stengt.
+Kjøringen brukte 71,304916 s i audit4G; NN/optimizer=0. Egne åtte outputs er FINAL24-bevart.
+
 
 Den nye første-treff-oppgavens opt-in-kilde er uavhengig gjennomgått.
 50 unike fokuserte syntetiske CPU-tilfeller er kvalifisert: 49 opprinnelige PASS
@@ -11,9 +19,9 @@ og én konkret testisolasjon rettet og bestått separat; ingen produksjonskode
 ble endret for testrettelsen. Original FAIL-kvittering er bevart. Én issue-M5-Wilder ATR14 og startpris gir samme
 0,5-ATR-prisgrense gjennom alle 48 horisonter; M5/M15/H1/H4/D1 er fortsatt
 fulle genuine inputs, ikke fem terskelskalaer. Eget kompakt ledger og nye
-TRAIN-statistikker krever separat kvalifisert DATA-plan. Ny native INITIAL,
+TRAIN-statistikker er nå kvalifisert på alle 354550 rader og 96 hazardhoder. [DATA-bevis](docs/M5_FIRST_HIT_TASK_DATA_REVIEW_20261207.json). Ny native INITIAL,
 læring og generalisering er ikke gjennomført. Ingen DATA-/treningsjobb er
-admittert av SOURCE-scope alene. Metoden står i [NATIVE_LEARNING](docs/NATIVE_LEARNING.md).
+admittert av SOURCE-scope alene. DATA-planen er nå forbrukt; ingen jobb kjører. Metoden står i [NATIVE_LEARNING](docs/NATIVE_LEARNING.md).
 
 Siste ekte terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
 155,566713s.3NPZ/12felt/6SHA/9åpninger;nullNN/fit.288kandidat-/96fullakse-/960par-/
@@ -288,26 +296,25 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste arbeid: kvalifisere første-treff-læringsoppgaven
+## Neste arbeid: egen native INITIAL for første-treff-oppgaven
 
-Statuseier `multi_hour_path_alignment.first_hit_learning_task`. Ny kilde-scope
-godkjenner kun nye opt-in target-/modellmoduler og fokuserte CPU-tensor-/metadatatester.
-Ingen gammel kode/vekter/inputnormalisering endres. Hele native backbone med alle
-genuine indikatorer/femTF/nativeD1 beholdes; ny head har48×2×3 utganger.
-Én hazardprosess per side over48slots, ikke48dupliserte episoder. Førstetreff
-gir én event og L/U-supervisjon; ukjent prefix er sensurering, ikke nullhendelse.
-Fast all-issue nevnere og TRAIN-frosne globale per-side/boundRMS; ingen lokalbatch-
-renormalisering eller predikert-sannsynlighetsvekt på observerte risikofeil.
-CDF og risikomomenter følger hazards/deklarert ukeklokke; ingen faktiske framtidsmasker
-er prognoseinputs. VedCDF0 er conditionalriskUNKNOWN, aldri epsilon/nullrisiko.
+Første-treff-kilde og eget DATA-ledger/statistikk er kvalifisert. SOURCE326 og
+FINAL24 er fysisk fullsync/hash/readback-bevart; uavhengig JSON-review15/15 består. 288 kontroller mot tidligere
+førstehit-JSON er eksakte. Alle354550 issues beholdes, 3694 B96-batcher/tail22,
+ingen helt tomme batcher. Kjente førstehit UP313620/DOWN311085; ukjente forløp
+beholdes som sensurering. Alle96 hazardhoder har begge utfall og positive
+globale per-side/grense-RMS; ingen støtte-/F32-degenerasjonsblokkering.
 
-Deretter kreves én separat kvalifisert DATAjobb fra eksisterende MODEL_TARGETS
-for kompakt riskprefix/event/markledger og nye TRAINstatistikker. Ingen råpris-/
-ATR-/feature-regenerering. Gammelt global-MFE/RMS og gammelINITIAL kan ikke
-kvalifisere nyfunksjon: fersk egen fullTRAININITIAL må komme før eventuell læring.
-Ingen genuineNN, optimizer/fit, datalesing eller ONLINE-adopsjon er admitted.
-Censoring/coarseninguavhengighet og kalibrering er ubevist; OHLC-bounds er ikke
-sannsynlighetsintervaller ellerlatent-adverse-likelihood. TEST forblir forseglet.
+Neste er minste opt-in-kobling fra den fulle native treningskjeden til det
+nye hazard-/marktapet og de nye outputaksene. Gammel syvhode-worker kan ikke
+brukes uendret. Ny worker/kilde krever egen konkret SOURCE-kvalifisering og
+fersk fullTRAIN nulloppdaterings-INITIAL før eventuell læring. Gamle vekter,
+global-peak-risk-statistikk eller gammel INITIAL er ingen ny baseline.
+
+Alle seks globale porter er stengt, DATA-gaten er forbrukt, ingen native jobb
+eller optimizer er admittert. Full native backbone/genuine indikatorer/femTF
+og normalisering beholdes. Kalibrering, senere generalisering og økonomisk
+edge er fortsatt ubevist. TEST forblir forseglet.
 
 ## Arbeidsgrenser
 
