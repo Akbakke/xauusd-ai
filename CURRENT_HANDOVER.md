@@ -2,46 +2,31 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_ORDER_ONLY_SOURCE_AND_BACKUP_QUALIFIED`.
-Målet er nyttig retning5minutter–flere timer medliten konservativ preMFE-MAE.
-Målet er aktivt/ikkeoppnådd. NEXT_RUN_POLICY er eneste statuseier.
+`M5_H48_REVERSE_WARM_PRESERVED_PREPARE_OWN_COLD_002`.
+Målet er nyttig retning5minutter–flere timer medliten preMFE-MAE; aktivt/ikkeoppnådd.
+NEXT_RUN_POLICY er eneste statuseier. Ingen tekniskPASS er prognosenytte.
 
-Siste ekte terminal: `M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001`,
-COMPLETE/exit0 etter91,315250s. Ny2ceb00e7…-plan er forbrukt1/1/0.
-Alle seks globale porter og auditporten er stengt; ingen aktivplan eller nyadmisjon.
-Statistikk på to bevarte TRAIN-NPZ:8felt/4SHA/6åpninger, nullNN/fit.
-672SCI-SSE-regresjoner/4032algebraidentiteter består; alle akser/masker beholdt.
-Alle336prognoser er ikke-konstante. Terminalkorrelasjon er bare0,003–0,033;
-prognose-/fasit-std2,15–3,78% er beskrivende, ikke krav om kunstig variasjonsøkning.
-Retningsfeil verre2021–2023, bedre2024–2025; samletprisbanemål forbedres allefemår.
-Dette beviser ikke forgetting/rekkefølgeårsak. SOURCE44 er fysiskbevart; review14/14
-består og FINAL21 er fysiskbevart/fullsync/medlemsreadback. Auditen er lukket.
-Dette er ikke nytrening eller generalisering. Faktiske teller-/regresjonsbevis overstyrer prosa.
+Siste ekte terminal: `M5_HORIZON_PATH_WARM_20261207_002`, COMPLETE/exit0,
+57,497207s. ToekteAdamW-steg påkanoniske[3693,0]/rader[22,96], separat
+kanonisk0/full96-gradientprobe. Ferskfactory matcher heleoriginaleINITIAL bitidentisk;
+ingenINITIAL/tekniskevekter blelastet. Alle source/policy/inputbokender består.
+WARM_002 er forbrukt1/1/0; alle seks globale porter er stengt igjen/ingenaktivplan.
+SOURCE338/FINAL33 er fysiskbevart/fullsync/medlemsreadback; review12/12 består.
+36gradientrøtter/557tensors ogalle336heads har nonzero kjentprobekontakt;
+encoderL2.00859195. UNKNOWN-proben varvakuøs, tailens189nullheads har0SSE.
+[ReverseWARM](docs/M5_H48_REVERSE_WARM_REVIEW_20261207.json).
+Neste er fersk egenCOLD_002 påkanonisk0/full96 fraegenWARMcursor1 etterstopp,
+full10bitparitet motegenreferencecursor2. IngenCOLD/SCIplan/admisjon finnesennå.
 
-FullH48TRAIN-fit er tidligere ferdig/pushet/bevartSOURCE338/FINAL55:
-354550rader/3694updates, samlet336head-feil−5,6214% fraMFE/preMAE-midler,
-terminalfeil+0,03163% verre. Skårbar85–240min bareOPP;5min49,6651% treff motLONG50,2786%.
-EgenINITIAL/WARM/COLD ogDATA002 er bevart. Énpass beviser ikke konvergens/umulighet.
-[SCI-resultat](docs/M5_H48_FULL_TRAIN_SCI_REVIEW_20261207.json).
-5–240min er første konfigurerbare beregningsprofil, ingen holdregel.
-Neste vedtatte falsifiserbare design: én freshfactory order-only-kontroll medhele
-TRAIN-batcher besøkt3693..0, menallebarsekvenserinniinputvinduer beholderkronologi.
-Samme data/masker/norm/RMS/336vekter/model/seed/AdamW/3694updates/ettpass.
-Originale ferdigeSCI er kontroll; ingen nyplan er publisert/fit admittedennå.
-Ny immutable order-only-scope tillater kun fireR-eiere (worker/execution/deres2tester)
-og privatbackupadapter. Kildeendringen er kvalifisert:86fokuserte tester og
-15uavhengige statiske kontroller består, alle278beskyttedeeiere uendret.
-Modeller/targets/provider/cap/sharedfull10 endresikke. Privatv011-backup er kvalifisert4faeeb12…:7nyeguardmetoder bestått/2berørteQ-bindingsjekker.
-Kun nye reverse_documents hadde kopiertgammelQ/schema; minimalrettelse i nygren
-besto berørteomkjøringer. Senereharness-tagfeil ble bare rettetiharness; kvitteringerbevart.
-Alle gamlebackupgrener/stream/fullsync/readback er uendret.
-Ferske rollemetadata/preflight/SOURCE/engangsadmisjon gjenstår før ekteNN.
-[Kildevurdering](docs/M5_H48_REVERSE_ORDER_SOURCE_REVIEW_20261207.json).
-Ny schema skiller reversevariant fra gammel; WARM/COLD/SCI_20261207_002
-er bare fremtidigenavn. Egen INITIAL_001 gjenbrukes kunmed uendretONLINE og
-fersk bitidentisk fullfactory; ingen tekniske initializervekter. Ny scope,
-kilde-/mekanikkvalifisering, fysiskSOURCE og eksakt engangsadmisjon kreves.
-[Diagnose](docs/M5_H48_FROZEN_PREDICTION_DIAGNOSIS_REVIEW_20261207.json).
+Original normalSCI er bevartSOURCE338/FINAL55 ognulNN-diagnosenSOURCE44/FINAL21.
+Samlet336head-feil bedres5,6214%, terminalfeil blir0,03163% verre. All336 varierer,
+menlang85–240min er bareOPP; terminalkorrelasjon0,003–0,033. Terminalbedring i2024–25
+motverre2021–23 motiverer order-only-kontrollen, beviserikkeforgetting/rekkeårsaken.
+Reversekoden er kvalifisert86tester/15statiske kontroller, 278beskyttedeeiereuendret.
+Modell/input/target/loss/provider/cap/sharedfull10 uendret; barebesøksrekkefølgepåhele
+batcher, aldri barsekvenserinnivinduer. INITIALgjenbruk kreverfreshfullfactoryproof.
+FørsteWARM-preflight fikk2s telemetritimeout førmodell; uendretquery/oppgave/listenere
+var operative, årsakUNKNOWN; retryPASSuten guardendring/serviceomstart.
 
 ## Påviste forhold i den aktive modellen
 

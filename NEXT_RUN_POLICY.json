@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_H48_ORDER_ONLY_SOURCE_AND_BACKUP_QUALIFIED",
+  "status": "M5_H48_REVERSE_WARM_PRESERVED_PREPARE_OWN_COLD_002",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -44991,7 +44991,7 @@
           }
         },
         "order_control": {
-          "status": "SOURCE_AND_BACKUP_QUALIFIED_FRESH_WARM_METADATA_NEXT",
+          "status": "REVERSE_WARM_PRESERVED_PREPARE_OWN_COLD_002",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_ORDER_ONLY_SOURCE_PREPARATION_SCOPE_20261207_001.json",
             "sha256": "d03068866df76f7ea7c4b923931afcc3c385e717d7fa4d1c14085d772a580078"
@@ -45006,7 +45006,38 @@
               "sha256": "f8bf5124455407aaea9a07b0d8b718b2f692ec1841671cbc394e573b1bdaac97"
             }
           },
-          "jobs": {},
+          "jobs": {
+            "warm": {
+              "stage": "m5_horizon_path_warm_20261207_002",
+              "plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PLAN.json",
+                "sha256": "786eb0dcf06ebff99626663d6d512208edb1bf0e20073c28ad21fbcbb1ccf18a"
+              },
+              "status": "COMPLETE_CONSUMED_PHYSICALLY_PRESERVED",
+              "result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/RESULT.json",
+                "sha256": "4cfb186a6306146a26c8322fea197df3f41512c9f252f809bae8fbee6d8618a2"
+              },
+              "terminal": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/TERMINAL.json",
+                "sha256": "426052db8857b09ad72db5001127d4f8ca98970735c26ef40e2ebaebb6cd6c43"
+              },
+              "final_backup": {
+                "receipt": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_RECEIPT.json",
+                  "sha256": "5fb1db5fe88757c0b6d031bdccbe4c595d8673a1c2a1e7b0735cb0802e7354ad"
+                },
+                "manifest": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_MANIFEST.json",
+                  "sha256": "bf20c05088fba930dc27ae5452730b2111f2af15107be5b82a7a5ab24147ed33"
+                }
+              },
+              "independent_completion_review": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_INDEPENDENT_JSON_REVIEW_20261207_001.json",
+                "sha256": "3893b63191938dd6610902820a9fe621cc54e7299190d4727f8aed22b001f66e"
+              }
+            }
+          },
           "normal_order_comparator": {
             "plan": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_001_PLAN.json",
@@ -45038,6 +45069,37 @@
           "metadata_blueprint_source": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_H48_reverse_order_metadata_blueprint_20261207_001.py",
             "sha256": "81c2c6d40a92a13fe6cfc30f93fe376d928a6fcd7769a62a4cf51222205a63a2"
+          },
+          "metadata_blueprint": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_METADATA_BLUEPRINT.json",
+            "sha256": "2fd97440ccbb32bed2878cb6fd7d3b1eb62931989c7814a4fbf97ae4556f1160"
+          },
+          "preflight": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PREFLIGHT_RETRY_002_RECEIPT.json",
+            "sha256": "8b5d18e182b40727c1025e2ca669a5d2d92dcae51d56fa3e3f4092a4f57bd5eb"
+          },
+          "preflight_failure": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PREFLIGHT_RECEIPT.json",
+            "sha256": "c26cdcf628e4790314a09099a4c92b0cb42b235a79bdc35b0f51709e3ba3f020"
+          },
+          "telemetry_diagnosis": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_OPERATOR_TELEMETRY_DIAG_001.json",
+            "sha256": "60af298d00fa9ed862181ef580ab2887db5b8cc7ba53f91d05aaa9f41698d531"
+          },
+          "active_plan": null,
+          "warm_final_preservation": {
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_RECEIPT.json",
+              "sha256": "5fb1db5fe88757c0b6d031bdccbe4c595d8673a1c2a1e7b0735cb0802e7354ad"
+            },
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_MANIFEST.json",
+              "sha256": "bf20c05088fba930dc27ae5452730b2111f2af15107be5b82a7a5ab24147ed33"
+            }
+          },
+          "warm_integrated_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_REVERSE_WARM_INTEGRATED_REVIEW_20261207_002.json",
+            "sha256": "c39fc3a71c780b51d5952772600134bed767c3db92264beb9d34617d3246c021"
           }
         }
       }
@@ -143521,6 +143583,89 @@
     "integrated_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_DISPERSION_INTEGRATED_REVIEW_20261207_001.json",
       "sha256": "c5707f90df8ee1fcafb09477a1d4e02fc4f0a1207dbe072986a45655bbb6712c"
+    }
+  },
+  "m5_horizon_path_warm_20261207_002": {
+    "status": "COMPLETE_CONSUMED_PHYSICALLY_PRESERVED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PLAN.json",
+      "sha256": "786eb0dcf06ebff99626663d6d512208edb1bf0e20073c28ad21fbcbb1ccf18a"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_ORDER_ONLY_NATIVE_SOURCE_QUALIFICATION_20261207_001.json",
+      "sha256": "f8bf5124455407aaea9a07b0d8b718b2f692ec1841671cbc394e573b1bdaac97"
+    },
+    "backup_helper_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_REVERSE_ORDER_BACKUP_SOURCE_QUALIFICATION_20261207_001.json",
+      "sha256": "4faeeb12f50aaeee5b037b97ddd73ddc1e743edd4e128a0ae7f868e7e6e47856"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "preflight_failure": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PREFLIGHT_RECEIPT.json",
+      "sha256": "c26cdcf628e4790314a09099a4c92b0cb42b235a79bdc35b0f51709e3ba3f020"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PREFLIGHT_RETRY_002_RECEIPT.json",
+      "sha256": "8b5d18e182b40727c1025e2ca669a5d2d92dcae51d56fa3e3f4092a4f57bd5eb"
+    },
+    "telemetry_diagnosis": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_OPERATOR_TELEMETRY_DIAG_001.json",
+      "sha256": "60af298d00fa9ed862181ef580ab2887db5b8cc7ba53f91d05aaa9f41698d531"
+    },
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_SOURCE_RECEIPT.json",
+        "sha256": "bc04ae391971969d7c2d5c88a58aff529d36b62614c377db38764b1f3b11e8a4"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_SOURCE_MANIFEST.json",
+        "sha256": "304e3e0a195793c7749c4aa1b9f7a4d88e5219c225125a9a64852b2c728b1ee2"
+      }
+    },
+    "admission_authority": "Standingofflinegoal +qualifiedorder-onlySCOPE d030/sourcef8/v011. Exactlytwo reverseendpointAdamWupdates3693then0 +independentcanonical0gradientprobe; freshfactoryoriginalINITIALbitexactrequired, noSCIinitializer/SCORE/TEST/relaunch.",
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/CLAIM.json",
+      "sha256": "bd9409e75b0508766fa588cd5de68c622911236c5e810f812d3d3d3279875f6d"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/RESULT.json",
+      "sha256": "4cfb186a6306146a26c8322fea197df3f41512c9f252f809bae8fbee6d8618a2"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/TERMINAL.json",
+      "sha256": "426052db8857b09ad72db5001127d4f8ca98970735c26ef40e2ebaebb6cd6c43"
+    },
+    "actual_exit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_ACTUAL_EXIT.json",
+      "sha256": "919219caed7ad9076b2e0ae4e3ddcb4316eedc8099a4496525752f751e3f90e0"
+    },
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_RECEIPT.json",
+        "sha256": "5fb1db5fe88757c0b6d031bdccbe4c595d8673a1c2a1e7b0735cb0802e7354ad"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_MANIFEST.json",
+        "sha256": "bf20c05088fba930dc27ae5452730b2111f2af15107be5b82a7a5ab24147ed33"
+      }
+    },
+    "independent_completion_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_INDEPENDENT_JSON_REVIEW_20261207_001.json",
+      "sha256": "3893b63191938dd6610902820a9fe621cc54e7299190d4727f8aed22b001f66e"
+    },
+    "integrated_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_REVERSE_WARM_INTEGRATED_REVIEW_20261207_002.json",
+      "sha256": "c39fc3a71c780b51d5952772600134bed767c3db92264beb9d34617d3246c021"
     }
   }
 }

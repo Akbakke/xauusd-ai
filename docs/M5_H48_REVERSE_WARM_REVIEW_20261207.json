@@ -1,0 +1,113 @@
+{
+  "FINAL_backup": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_MANIFEST.json",
+      "sha256": "bf20c05088fba930dc27ae5452730b2111f2af15107be5b82a7a5ab24147ed33"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_FINAL_RECEIPT.json",
+      "sha256": "5fb1db5fe88757c0b6d031bdccbe4c595d8673a1c2a1e7b0735cb0802e7354ad"
+    }
+  },
+  "INITIAL_or_technical_weights_loaded": false,
+  "SOURCE_backup": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_SOURCE_MANIFEST.json",
+      "sha256": "304e3e0a195793c7749c4aa1b9f7a4d88e5219c225125a9a64852b2c728b1ee2"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_SOURCE_RECEIPT.json",
+      "sha256": "bc04ae391971969d7c2d5c88a58aff529d36b62614c377db38764b1f3b11e8a4"
+    }
+  },
+  "TEST_used": false,
+  "UNKNOWN_zero_probe_flag_vacuous": true,
+  "all336_direct_head_known_probe_gradients_nonzero": true,
+  "all336_readout_latent_row_norms_nonzero": true,
+  "canonical_update_batches": [
+    3693,
+    0
+  ],
+  "cold_next_step_parity_proven": false,
+  "counts": {
+    "EMA_updates": 0,
+    "GC_rows": 0,
+    "HPO_trials": 0,
+    "M1_rows": 0,
+    "NN_forwards": 3,
+    "SCORE_rows": 0,
+    "TEST_rows": 0,
+    "all_null_batches": 0,
+    "backward_calls": 3,
+    "calibration_fits": 0,
+    "checkpoint_loads": 0,
+    "checkpoint_prepublication_roundtrips": 2,
+    "checkpoint_readbacks": 2,
+    "checkpoint_writes": 2,
+    "context_loads": 1,
+    "direct_loss_autograd_calls": 1,
+    "feature_archive_decodes": 1,
+    "feature_arrays_decoded": 27,
+    "forward_rows": 214,
+    "gradient_probe_calls": 1,
+    "logical_batches_consumed": 2,
+    "model_constructions": 1,
+    "model_fits": 0,
+    "model_restores": 0,
+    "normalization_fits": 0,
+    "optimizer_constructions": 1,
+    "optimizer_updates": 2,
+    "prediction_archive_readbacks": 0,
+    "prediction_archive_writes": 0,
+    "prediction_prepublication_validations": 0,
+    "prior_fits": 0,
+    "provider_packet_gathers": 3,
+    "raw_feature_materializations": 0,
+    "scheduler_updates": 0,
+    "score_calls": 0,
+    "target_archive_decodes": 1,
+    "target_arrays_decoded": 5,
+    "target_statistics_fits": 0
+  },
+  "encoder_data_gradient_L2": 0.008591950235033527,
+  "first_tail_null_SSE_zero": true,
+  "first_tail_null_head_cells": 189,
+  "fresh_factory_entirely_matches_original_INITIAL": true,
+  "full10_checkpoints_written_and_readback": 2,
+  "genuine_all_null_probe": false,
+  "gradient_nonzero_parameter_tensors": 557,
+  "gradient_nonzero_roots": 36,
+  "gradient_probe_canonical_batch": 0,
+  "gradient_probe_rows": 96,
+  "independent_completion_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_INDEPENDENT_JSON_REVIEW_20261207_001.json",
+    "sha256": "3893b63191938dd6610902820a9fe621cc54e7299190d4727f8aed22b001f66e"
+  },
+  "integrated_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_REVERSE_WARM_INTEGRATED_REVIEW_20261207_002.json",
+    "sha256": "c39fc3a71c780b51d5952772600134bed767c3db92264beb9d34617d3246c021"
+  },
+  "learning_generalization_or_edge_proven": false,
+  "main_goal_achieved": false,
+  "new_science_initializer_authorized": false,
+  "outer_elapsed_seconds": 57.49720720600453,
+  "plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002_PLAN.json",
+    "sha256": "786eb0dcf06ebff99626663d6d512208edb1bf0e20073c28ad21fbcbb1ccf18a"
+  },
+  "result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/RESULT.json",
+    "sha256": "4cfb186a6306146a26c8322fea197df3f41512c9f252f809bae8fbee6d8618a2"
+  },
+  "schema_version": "gx1_H48_reverse_WARM_integrated_technical_review_v1",
+  "status": "TWO_REVERSE_ENDPOINT_UPDATES_AND_FRESH_FACTORY_GRADIENT_MECHANICS_NOT_SCIENCE",
+  "technical_selected_endpoints_not_scientific_prefix": true,
+  "terminal": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_WARM_20261207_002/TERMINAL.json",
+    "sha256": "426052db8857b09ad72db5001127d4f8ca98970735c26ef40e2ebaebb6cd6c43"
+  },
+  "update_rows": [
+    22,
+    96
+  ]
+}
