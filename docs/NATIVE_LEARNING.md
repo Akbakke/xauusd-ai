@@ -1474,3 +1474,40 @@ pluss to ferske frosne-headpass sammenlignes med TCN-to-pass og har eksplisitt
 ulik compute og ekstra sessionbottleneck. Ingen ren kausal pretrainingeffekt
 kan tilskrives denne sammenligningen. Genuine INITIAL/cold/fit/resultater må
 måles separat; syntaks og syntetiske tester er ingen slik gjennomføring.
+
+
+### Første 0,5-ATR-treff med full native historikk (07.12)
+
+Den nye opt-in-oppgaven bruker én kausalt lukket M5-Wilder ATR14 og samme
+native M5-close ved utstedelsen. Grensen er 0,5 ganger denne ATR-en i begge
+retninger, uendret gjennom alle 5-minutterssteg til 240 minutter. De fem
+inputtidsrammene M5/M15/H1/H4/D1 beholder alle genuine felt og hele native
+historikken. De gir ikke fem forskjellige prisgrenser. Dette er en egen
+oppgave, forskjellig fra de eldre TF-spesifikke ATR-/kvantilkontrollene over.
+240 minutter er første konfigurerbare beregningsprofil, ingen holdetidsregel.
+
+Hver issue har to uavhengige første-treff-forløp; begge sider kan treffe.
+Bare sammenhengende kjente prefixer gir hazardeksponering, med erklærte
+ukestengte barer utelatt. Et positivt funn etter et uavklart gap beholdes som
+forekomstbevis, uten å bli en kjent første trefftid. Close-retur opphever
+ikke et high-/low-treff. L/U ved første treff er observerte konservative
+OHLC-grenser for motbevegelsen fram dit, ikke en fordeling for den skjulte
+intrabar-rekkefølgen. Tidspunkt og grenser er framtidige lossdata, aldri input.
+
+Samme fulle native backbone gir hazardlogit og to marklatenter per ledetid
+og side; dekodingen er L=a² og U=L+b². Loss summerer kjent OPEN-prefix-NLL
+og, bare ved sanne identifiserte treff, halvparten av summen av de to
+kvadrerte markfeilene. Markfeil bruker nye TRAIN-faste globale RMS-enheter
+per side/grense. Predikert treffsjans må aldri nedvekte markfeilen. Fast
+nevner er 2*N_TRAIN, også for issues uten eksponering; batchskala er
+N_TRAIN/96 uten egen hale- eller maskerenormalisering. En helt tom batch
+forbruker issuecursoren uten optimizer-, scheduler- eller EMA-oppdatering.
+
+CDF og treffvektede markmomenter integreres med bare den erklærte klokken.
+Sannsynligheter og momenter summeres før eventuell divisjon; null CDF gir
+ukjent betinget markmean uten epsilon. Nytt kompakt targetledger og nye
+TRAIN-statistikker må kvalifiseres før egen full-TRAIN nulloppdaterings-
+INITIAL og senere læring. Manglende støtte eller degenererte positive
+F32/RMS-størrelser blokkerer modellklarering. Kilde-/syntetiske kontroller
+beviser verken genuin læring, ubetinget kalibrering, generalisering eller
+profitt. Gjeldende kildeautorisasjon er ikke en treningsautorisasjon.

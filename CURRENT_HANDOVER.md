@@ -2,8 +2,18 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_JOINT_SELECTOR_COMPLETE_NO_CONSISTENT_GAIN`.
+`M5_FIRST_HIT_LEARNING_TASK_SOURCE_KERNELS_QUALIFIED_DATA_PREPARATION`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+Den nye første-treff-oppgavens opt-in-kilde er uavhengig gjennomgått.
+50 unike fokuserte syntetiske CPU-tilfeller er kvalifisert: 49 opprinnelige PASS
+og én konkret testisolasjon rettet og bestått separat; ingen produksjonskode
+ble endret for testrettelsen. Original FAIL-kvittering er bevart. Én issue-M5-Wilder ATR14 og startpris gir samme
+0,5-ATR-prisgrense gjennom alle 48 horisonter; M5/M15/H1/H4/D1 er fortsatt
+fulle genuine inputs, ikke fem terskelskalaer. Eget kompakt ledger og nye
+TRAIN-statistikker krever separat kvalifisert DATA-plan. Ny native INITIAL,
+læring og generalisering er ikke gjennomført. Ingen DATA-/treningsjobb er
+admittert av SOURCE-scope alene. Metoden står i [NATIVE_LEARNING](docs/NATIVE_LEARNING.md).
 
 Siste ekte terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
 155,566713s.3NPZ/12felt/6SHA/9åpninger;nullNN/fit.288kandidat-/96fullakse-/960par-/
@@ -278,20 +288,26 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste vitenskapelige kontroll
+## Neste arbeid: kvalifisere første-treff-læringsoppgaven
 
-Statuseier `multi_hour_path_alignment.joint_selector_assessment`.002 er fullført/
-reviewet og fysisk SOURCE67/FINAL22-bevart.001 er retired uten claim/data, aldri relanser.
-Kildegapet er målt: terminalfortegn alene valgte side i gammelt scorekort. Den
-faste A/B/C-kontrollen viser at en enkel Pareto-kobling til de fire MAE-hodene
-ikke er en konsistent løsning. C skal derfor ikke promoveres til senere score.
-Neste kildearbeid skal definere én matchet læringsoppgave for første0,5-treff og
-første-treff-adverse, med alle genuine inputs/femTF/48H/begge sider beholdt.
-Gammelt global-MFE/globalpeak-MAE er en annen oppgave; dette beviser ikke at
-MSE forårsaket utfallet eller at indikatorene/alle felles metoder er verdiløse.
-Output/loss/masker/initialbaseline/referanser må defineres før eventuell ny fit.
-Ingen ny arkitektur, sannsynlighetskalibrering, nyttevekt, risikoterskel, NN, fit
-eller ONLINE-adopsjon er valgt/admitted. TEST forblir forseglet.
+Statuseier `multi_hour_path_alignment.first_hit_learning_task`. Ny kilde-scope
+godkjenner kun nye opt-in target-/modellmoduler og fokuserte CPU-tensor-/metadatatester.
+Ingen gammel kode/vekter/inputnormalisering endres. Hele native backbone med alle
+genuine indikatorer/femTF/nativeD1 beholdes; ny head har48×2×3 utganger.
+Én hazardprosess per side over48slots, ikke48dupliserte episoder. Førstetreff
+gir én event og L/U-supervisjon; ukjent prefix er sensurering, ikke nullhendelse.
+Fast all-issue nevnere og TRAIN-frosne globale per-side/boundRMS; ingen lokalbatch-
+renormalisering eller predikert-sannsynlighetsvekt på observerte risikofeil.
+CDF og risikomomenter følger hazards/deklarert ukeklokke; ingen faktiske framtidsmasker
+er prognoseinputs. VedCDF0 er conditionalriskUNKNOWN, aldri epsilon/nullrisiko.
+
+Deretter kreves én separat kvalifisert DATAjobb fra eksisterende MODEL_TARGETS
+for kompakt riskprefix/event/markledger og nye TRAINstatistikker. Ingen råpris-/
+ATR-/feature-regenerering. Gammelt global-MFE/RMS og gammelINITIAL kan ikke
+kvalifisere nyfunksjon: fersk egen fullTRAININITIAL må komme før eventuell læring.
+Ingen genuineNN, optimizer/fit, datalesing eller ONLINE-adopsjon er admitted.
+Censoring/coarseninguavhengighet og kalibrering er ubevist; OHLC-bounds er ikke
+sannsynlighetsintervaller ellerlatent-adverse-likelihood. TEST forblir forseglet.
 
 ## Arbeidsgrenser
 
