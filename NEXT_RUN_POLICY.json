@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FIRST_HIT_FIRST_SIDE_SOURCE_PREPARATION",
+  "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify one zeroNN first0.5-side ordering/ranking control from existingledgers and savedpredictions, all48H/ref3; both-later-spikes kept, samebarorderUNKNOWN. Newexactscope/oneuse; no model/fit until directsidequestion reviewed. Oldaudit001 consumed.",
+  "next_action": "Prepare one direct conditional first-side candidate with exact known-first masks and unweighted proper BCE; reuse full native inputs/backbone. No payload/model/training plan admitted. Physical PC restart before every optimizer-update job.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Qualifying first-side ranking source on existing immutable forecasts/labels; no actualjob, NN or fit.",
+    "current_activity": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Qualify one zeroNN first0.5-side ordering/ranking control from existingledgers and savedpredictions, all48H/ref3; both-later-spikes kept, samebarorderUNKNOWN. Newexactscope/oneuse; no model/fit until directsidequestion reviewed. Oldaudit001 consumed.",
+    "next_action": "Prepare one direct conditional first-side candidate with exact known-first masks and unweighted proper BCE; reuse full native inputs/backbone. No payload/model/training plan admitted. Physical PC restart before every optimizer-update job.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_FIRST_HIT_FIRST_SIDE_SOURCE_PREPARATION",
+    "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
     "observed_utc": "2026-12-07T20:51:01.885606+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_HIT_FIRST_SIDE_SOURCE_PREPARATION",
+      "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
       "observed_utc": "2026-12-07T20:51:01.885606+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify one zeroNN first0.5-side ordering/ranking control from existingledgers and savedpredictions, all48H/ref3; both-later-spikes kept, samebarorderUNKNOWN. Newexactscope/oneuse; no model/fit until directsidequestion reviewed. Oldaudit001 consumed.",
+      "next_action": "Prepare one direct conditional first-side candidate with exact known-first masks and unweighted proper BCE; reuse full native inputs/backbone. No payload/model/training plan admitted. Physical PC restart before every optimizer-update job.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44330,7 +44330,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_FIRST_HIT_FIRST_SIDE_SOURCE_PREPARATION",
+        "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46158,7 +46158,7 @@
         "training_authorized": false
       },
       "first_side_order_control": {
-        "status": "SOURCE_IMPLEMENTED_FOCUSED9_PASS_NOT_ADMITTED",
+        "status": "COMPLETE_QUALIFIED_CONSUMED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_SOURCE_SCOPE_20261207_001.json",
           "sha256": "400d58bb2c30854ed95c9ac72c4d3a7f4ac9c89d840db62d7462160259682147"
@@ -46174,7 +46174,42 @@
         },
         "new_focused_methods_passed": 9,
         "unchanged24_tests_AST_reused": true,
-        "unchanged_CDF_IO_metadata_AST_reused": true
+        "unchanged_CDF_IO_metadata_AST_reused": true,
+        "FINAL_backup": {
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_FINAL_MANIFEST.json",
+            "sha256": "87ec77ecdb5ff5d1956fbb7963c0010740755c48987e480c878013d915068a6c"
+          },
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_FINAL_RECEIPT.json",
+            "sha256": "9017dd5535e6fe90104eac1d85c69e62b392a03d743b94a1e92d04610507cf19"
+          }
+        },
+        "admission": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_ADMISSION_20261207_001.json",
+          "sha256": "d33249205d394642153374db8929248463f900a6d47d11617a71b6e0ed52083e"
+        },
+        "prepared_plan": null,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001/RESULT.json",
+          "sha256": "35c44e60027c6ce480e1247b000c09d95342badaa24dfba37654ef9787bf8d8f"
+        },
+        "review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json",
+          "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_SOURCE_QUALIFICATION_20261207_001.json",
+          "sha256": "d14a17a7dcd6c68c8812bc332a681ed517207a7d5074c59a9e6afd7e8e541c0d"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001/TERMINAL.json",
+          "sha256": "dd9cfa1bbf30dbb749ee07941be0c906707adcead86c4990f3e0f1b1451d983e"
+        }
+      },
+      "latest_first_side_review": {
+        "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json",
+        "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -145923,5 +145958,70 @@
       "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_ACTIVITY_DIRECTION_REVIEW_20261207.json",
       "sha256": "1bd3775c9f9b3f5364b7c42cc86ec729cab1eb8b4e26ccf01bcac53bcfb3719a"
     }
+  },
+  "m5_first_hit_first_side_audit_20261207_001": {
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_FINAL_MANIFEST.json",
+        "sha256": "87ec77ecdb5ff5d1956fbb7963c0010740755c48987e480c878013d915068a6c"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_FINAL_RECEIPT.json",
+        "sha256": "9017dd5535e6fe90104eac1d85c69e62b392a03d743b94a1e92d04610507cf19"
+      }
+    },
+    "FINAL_backup_verified": true,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_SOURCE_MANIFEST.json",
+        "sha256": "d65fe9144872d4221f754801e1b1a11c79280e669f0b0c416a75439f2b500849"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_SOURCE_RECEIPT.json",
+        "sha256": "15dab51890d5e1198de631472aef1260ad48b7eb289616ee5b102b51e7602765"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "TEST_authorized": false,
+    "actual_exit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_ACTUAL_EXIT.json",
+      "sha256": "9f3295c0738dae3ec67e47bd2535d559fd29ccc8673e612884e632bd7e2c6680"
+    },
+    "admission": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_ADMISSION_20261207_001.json",
+      "sha256": "d33249205d394642153374db8929248463f900a6d47d11617a71b6e0ed52083e"
+    },
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "integrated_review": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json",
+      "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
+    },
+    "max_invocations": 1,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_PLAN.json",
+      "sha256": "79b60cdde5ffac854d6c26f2e3e2c28ab72c50a6fd72772bff1995713f282a91"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_PREFLIGHT_001_RECEIPT.json",
+      "sha256": "c9cdd5cb05799c286a268441bb897e850eb0aa95f0a2259d38623c3f8809b112"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001/RESULT.json",
+      "sha256": "35c44e60027c6ce480e1247b000c09d95342badaa24dfba37654ef9787bf8d8f"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_SOURCE_QUALIFICATION_20261207_001.json",
+      "sha256": "d14a17a7dcd6c68c8812bc332a681ed517207a7d5074c59a9e6afd7e8e541c0d"
+    },
+    "status": "COMPLETE_CONSUMED_QUALIFIED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001/TERMINAL.json",
+      "sha256": "dd9cfa1bbf30dbb749ee07941be0c906707adcead86c4990f3e0f1b1451d983e"
+    },
+    "training_authorized": false
   }
 }

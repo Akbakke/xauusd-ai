@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_FIRST_SIDE_SOURCE_PREPARATION`.
+`M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE`.
 Det langsiktige målet er aktivt og ikke oppnådd: nyttige kausale M5-prognoser
 for senere LONG i oppgang, SHORT i nedgang og avståelse ved FLAT. Alle genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved
@@ -124,34 +124,52 @@ Rå åpning-/sluttfortegn per observerte TF-bar er separat fra første-treff- og
 FLAT-fasit. Alle barer med kjent forgjenger skal ha slike sanne prisfakta;
 ukjent kilde/orden/målmodning fylles aldri som gjettet side eller FLAT.
 
+## Fullført: faktisk første treffside
+
+Første-side-audit001 er COMPLETE/exit0 og forbrukt1/1/0. Alle354550TRAIN- og
+6024DEV-issues/48H/3refs, kalender-only CDF_UP−CDF_DOWN som rangeringsscore.
+Actualparent190,983208s, null NN/modellimport/fit; eksakte4NPZ/26arrays/8SHA/
+12åpninger. FysiskSOURCE322/FINAL5 er fullsync/SHA/uavhengig readback-verifisert
+på separatMac.9nye fokuserte metoder består;24uendrede tester og tidligere
+CDF-/IO-/metadatakjerner gjenbrukes med AST-bevis. Uavhengig kilde- og JSONreview
+lukker tellere, strata, dag/uke og konservative prehit-MAE-bounds.
+[Alle48H/refs/strata/blokker](docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json).
+
+| Første-side-AUC | TRAIN | JuniDEV |
+|---|---:|---:|
+| Samlet spenn alle48H |0,50619–0,51395|0,49783–0,51338|
+| Bedre enn egenINITIAL |48/48|47/48|
+| Senere begge treff, AUC-spenn |0,48969–0,50355|0,47154–0,49994|
+| Senere begge, bedre/verre enn INITIAL |18/29|3/44|
+
+Samlet rangløft er lite, og senere-BOTH-rekkefølge er svak. Juni har26dager/
+5uker: ved5min er10/1/15dager bedre/lik/verre; ved60min16/0/10 og240min19/0/7.
+Alle5uker er bedre ved60/240min, bare2av5ved5min. Gjentatte blokker/horisonter
+er ikke uavhengige tester. Ingen kilde eller features er generelt dømt uten signal.
+
+Første side er kjent bare når motsatt kjent prefix dekker det tidligere treffet.
+Treff i samme M5-bar har ukjent intern orden; ukjente gap forblir UNKNOWN. Kjent
+ingen treff er separat, aldri automatisk FLAT. Senere-begge og prehit-MAE er
+beskrivende fasitgrupper, aldri framtidsfilter eller input. Score er ikke
+P(førstUP); ingen cross-side-uavhengighet er antatt.
+
 ## Neste konkrete arbeid
 
-Én null-fit kontroll av FØRSTE0,5ATR-side er neste valgte årsakskontroll:
-Rangerer de eksisterende prognosene hvilken side som treffes først bedre enn
-egen frossen INITIAL, også når begge sider senere gir gyldige spikes?
-Ny SOURCE-scope er registrert i policy; ingen actualplan eller payloadadmisjon
-finnes for dette ennå. Implementasjon og9nye fokuserte tester består;24uendrede tester og CDF-/IO-/
-metadatakjerner gjenbrukes med AST-bevis. Første-side-source er kvalifisert,
-men actualplan/preflight/fysiskSOURCE/engangsadgang gjenstår.
-Begge gjennomførte engangsauditer og frozen001/002 relanseres aldri.
+Én valgt forbedring: direkte supervisjon av første side på ALLE identifiserte
+første-side-utfall, inkludert senere-begge.48betingede første-UP-sannsynligheter
+ved5–240min får egen forseglet task/statistikk/modelidentity. Bruk ordinær
+maskert BCE med fast fullTRAIN-denominator, ingen utility-/klasse-/horizonvekter.
+Samme fulle native8familier/5TF, normalisering, kronologiskB96, seed og AdamW
+beholdes. Denne komponenten predikerer betinget side, ikke aktivitet/FLAT.
 
-Gjenbruk eksisterende kompaktledger/event_lead/risk_end og savedpredictions.
-Et tidligere identifisert treff er først bare når motsatt kjent prefix dekker
-dette tidspunktet. Treff i samme M5-bar har ukjent innbyrdes orden; gap som
-hindrer bevis forblir UNKNOWN. Kjent ingen treff beholdes separat, aldri FLAT.
-Bruk kalender-only CDF_UP−CDF_DOWN som ukalibrert rangeringsscore ved alle48H
-mot3frosne referanser. Rapporter AUC/coverage/unknown, først-only og senere-begge
-separat, dag-/ukeblokker og observerte prehit-MAE-bounds uten framtidsfilter.
-Rangeringskontrast er ikke P(førstUP); ingen ubevist cross-side-uavhengighet.
-
-Utvid bare den eksisterende outputaudit-eieren så langt denne konkrete nye
-kontrollen krever. Gjenbruk beståtte24tester og uendrede CDF-/metadata-/IO-kjerner;
-kvalifiser bare nødvendige nye fasit-/rekkefølge-/rank-gater. Ny eksakt source-Q,
-plan, metadata-preflight, fysiskSOURCE og engangsadmisjon må bindes før payload.
-Ingen ny modell/fit eller bred hyperparameter-/terskelserie er åpnet av auditen.
-Før senere trening velges én falsifiserbar forbedring ut fra målt underskudd;
-endret funksjon krever ferskINITIAL/mekanikk og fysisk PC-omstart før hver trening.
+Minste nødvendige endring er ny sidefasit/tap/readout i eksisterende eiere;
+bevar fungerende marginal-hazard/marktask og alle konsumertplaner. Ny fersk
+fullTRAIN INITIAL og egen mekanikk/full10-kaldreplay kreves før SCI. Fysisk PC
+restartes ved verifisert tomgang før HVER jobb med optimizeroppdateringer.
+Ingen ny actualmodell-/treningsplan er admitert. Ikke gjenta fullførte auditer.
+Senere uendret juni sammenlignes mot kandidatens egenINITIAL og gamle rangscore;
+ingen horisontvalg eller terskelsøk basert på resultatet.
 
 TEST, M1, live/paper, broker/ordre/spending/promotion er fortsatt stengt.
-DATA/RUNS ryddes bare med retention-eier. Ingen sletting eller PC-omstart ble
-nødvendig i disse nulloppdateringskontrollene. Målet er aktivt og ikke oppnådd.
+DATA/RUNS ryddes bare med retention-eier. Ingen sletting eller PC-omstart var
+nødvendig i nulloppdateringskontrollene. Målet er aktivt og ikke oppnådd.
