@@ -2,36 +2,34 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_FROZEN_PREDICTION_DIAGNOSIS_SOURCE_QUALIFIED`.
-Brukerens mål er nyttig retning fra5minutter til flere timer, helst liten konservativ
-MAE førMFE. Målet er aktivt ogikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+`M5_H48_WEAK_DIRECTION_DIAGNOSIS_PRESERVED_ORDER_CONTROL_SOURCE_DESIGN`.
+Målet er nyttig retning5minutter–flere timer medliten konservativ preMFE-MAE.
+Målet er aktivt/ikkeoppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
-Siste ekte terminal: `M5_HORIZON_PATH_SCI_20261207_001`, COMPLETE/exit0,
-5490,375455s yttertid. Plan6a12bf7e…/HEAD3f81d0514… forbrukt1/1/0;
-alle seks globale porter er stengt igjen. Ingen aktivplan eller nyadmisjon.
-Kilden var fryst. Faktiske tellere matcher5079forwards/709100rader/3694updates,
-15checkpointpar/40payloadåpninger, nullgamlevekter/SCORE/TEST/refit. Alle bokender består.
-Samlet fastnormalisert336head-feil er0,615506949→0,580906783 (−5,6214%) påTRAIN.
-MFE/preMFE-MAE-middelverdier forbedres ca5,8–9,7%, mens terminalfeil samlet blir
-0,03163% verre. Dette er læring av prisbanestørrelser, ikke nyttig retningslæring.
-På skårbar terminalfasit er85–240min alltidOPP.5min treff49,6651% motLONG50,2786%;
-60min50,8526% mot50,8455%;240min nøyaktigLONG51,6797%. Alle336støtter matcher
-INITIAL/ugyldigkjent0. Ukjent terminal/prisbane har fortsatt forskjellige kohorter.
-Én passering beviser ikke konvergens eller at indikatorene er uten signal.
-[Resultat](docs/M5_H48_FULL_TRAIN_SCI_REVIEW_20261207.json).
-Uavhengigfullføringsreview31/31 består. SCI SOURCE338/FINAL55 er fysiskbevart
-medfullsync/medlemsreadback; FINAL inneholder alle34egne outputs,15PT+prognoser.
-EgenINITIAL/WARM/COLD ogDATA002 er tidligere fysiskbevart. Målet er aktivt/ikkeoppnådd.
-Neste falsifiserbare kontroll: scope47ef8951… tillater kilde-/syntetisk kvalifisering
-av nullNN-statistikk på allerede frosne
-TRAIN-prognoser/fasit: spredning, kovarians/SSE motkonstant og kronologiskeTRAIN-år.
-Privat helper4c394ba1… er kildekvalifisertf452ccef…:12syntetiske tester bestått,
-3berørte metadata/gatetester omkjørt etter kunSCOPEbinding. Statiskreview16/16.
-v010-backup kvalifisert8152114d… med8beståtte tester/2berørte omkjørt.
-Bevarte tidligereharness001 feilet førtester på manglendeMac.read_ref; kunharness
-ble rettet, scopebundet hjelpersource uendret. Ingen faktiskNPZ-åpning eller plan.
-Ingen nyfit før målt blokkering/vedtatt minste designendring. Alle porter er stengt.
-Fem-minutterssteg5–240min er konfigurerbar beregningsprofil, ingen holdregel.
+Siste ekte terminal: `M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001`,
+COMPLETE/exit0 etter91,315250s. Ny2ceb00e7…-plan er forbrukt1/1/0.
+Alle seks globale porter og auditporten er stengt; ingen aktivplan eller nyadmisjon.
+Statistikk på to bevarte TRAIN-NPZ:8felt/4SHA/6åpninger, nullNN/fit.
+672SCI-SSE-regresjoner/4032algebraidentiteter består; alle akser/masker beholdt.
+Alle336prognoser er ikke-konstante. Terminalkorrelasjon er bare0,003–0,033;
+prognose-/fasit-std2,15–3,78% er beskrivende, ikke krav om kunstig variasjonsøkning.
+Retningsfeil verre2021–2023, bedre2024–2025; samletprisbanemål forbedres allefemår.
+Dette beviser ikke forgetting/rekkefølgeårsak. SOURCE44 er fysiskbevart; review14/14
+består og FINAL21 er fysiskbevart/fullsync/medlemsreadback. Auditen er lukket.
+Dette er ikke nytrening eller generalisering. Faktiske teller-/regresjonsbevis overstyrer prosa.
+
+FullH48TRAIN-fit er tidligere ferdig/pushet/bevartSOURCE338/FINAL55:
+354550rader/3694updates, samlet336head-feil−5,6214% fraMFE/preMAE-midler,
+terminalfeil+0,03163% verre. Skårbar85–240min bareOPP;5min49,6651% treff motLONG50,2786%.
+EgenINITIAL/WARM/COLD ogDATA002 er bevart. Énpass beviser ikke konvergens/umulighet.
+[SCI-resultat](docs/M5_H48_FULL_TRAIN_SCI_REVIEW_20261207.json).
+5–240min er første konfigurerbare beregningsprofil, ingen holdregel.
+Neste vedtatte falsifiserbare design: én freshfactory order-only-kontroll medhele
+TRAIN-batcher besøkt3693..0, menallebarsekvenserinniinputvinduer beholderkronologi.
+Samme data/masker/norm/RMS/336vekter/model/seed/AdamW/3694updates/ettpass.
+Originale ferdigeSCI er kontroll; ingen nyplan er publisert/fit admittedennå. Ny scope,
+kilde-/mekanikkvalifisering, fysiskSOURCE og eksakt engangsadmisjon kreves.
+[Diagnose](docs/M5_H48_FROZEN_PREDICTION_DIAGNOSIS_REVIEW_20261207.json).
 
 ## Påviste forhold i den aktive modellen
 
