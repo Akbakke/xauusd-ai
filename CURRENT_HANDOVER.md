@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_TRAIN_DIRECTION_FAILURE_PRESERVED_ZERO_NN_DIAGNOSIS_PREPARATION`.
+`M5_H48_FROZEN_PREDICTION_DIAGNOSIS_SOURCE_QUALIFIED`.
 Brukerens mål er nyttig retning fra5minutter til flere timer, helst liten konservativ
 MAE førMFE. Målet er aktivt ogikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
@@ -22,8 +22,14 @@ INITIAL/ugyldigkjent0. Ukjent terminal/prisbane har fortsatt forskjellige kohort
 Uavhengigfullføringsreview31/31 består. SCI SOURCE338/FINAL55 er fysiskbevart
 medfullsync/medlemsreadback; FINAL inneholder alle34egne outputs,15PT+prognoser.
 EgenINITIAL/WARM/COLD ogDATA002 er tidligere fysiskbevart. Målet er aktivt/ikkeoppnådd.
-Neste falsifiserbare kontroll: kvalifiser nullNN-statistikk på allerede frosne
+Neste falsifiserbare kontroll: scope47ef8951… tillater kilde-/syntetisk kvalifisering
+av nullNN-statistikk på allerede frosne
 TRAIN-prognoser/fasit: spredning, kovarians/SSE motkonstant og kronologiskeTRAIN-år.
+Privat helper4c394ba1… er kildekvalifisertf452ccef…:12syntetiske tester bestått,
+3berørte metadata/gatetester omkjørt etter kunSCOPEbinding. Statiskreview16/16.
+v010-backup kvalifisert8152114d… med8beståtte tester/2berørte omkjørt.
+Bevarte tidligereharness001 feilet førtester på manglendeMac.read_ref; kunharness
+ble rettet, scopebundet hjelpersource uendret. Ingen faktiskNPZ-åpning eller plan.
 Ingen nyfit før målt blokkering/vedtatt minste designendring. Alle porter er stengt.
 Fem-minutterssteg5–240min er konfigurerbar beregningsprofil, ingen holdregel.
 

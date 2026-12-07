@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_H48_TRAIN_DIRECTION_FAILURE_PRESERVED_ZERO_NN_DIAGNOSIS_PREPARATION",
+  "status": "M5_H48_FROZEN_PREDICTION_DIAGNOSIS_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -44916,6 +44916,26 @@
           "sci_integrated_review": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FULL_TRAIN_SCI_INTEGRATED_REVIEW_20261207_001.json",
             "sha256": "ccb97a51af7c3d554bbc4eab0ced39ae1b2504f3c1c7f5fe7abc57e4b8624f6b"
+          }
+        },
+        "frozen_prediction_diagnosis": {
+          "status": "SOURCE_QUALIFIED_NO_ACTUAL_PLAN_OR_PAYLOAD",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_SCOPE_20261207_001.json",
+            "sha256": "47ef89519c06c8eaec4b831681dd68e65b6a24391063cead659697d548191e7b"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_SOURCE_QUALIFICATION_20261207_001.json",
+            "sha256": "f452ccef5b5b214be46808b332ff9f8aa75368d355c88a859a3e0a8f8c18ed85"
+          },
+          "jobs": {},
+          "backup_helper_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_DISPERSION_BACKUP_SOURCE_QUALIFICATION_20261207_001.json",
+            "sha256": "8152114dcd551233c398067317d4316b497890390037d10244bb5bd8feaba82f"
           }
         }
       }
