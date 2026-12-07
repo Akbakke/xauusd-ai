@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
+  "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_PASS_NEXT_DATA_QUALIFICATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Qualify one direct conditional first-side task/statistics/model within existing owners using synthetic CPU controls only; actual payload/model/fit closed. Preserve full native inputs. Physical reboot before EACH future optimizerupdate job.",
+  "next_action": "Compile one exact DATA sourceQ/plan and qualify genuine first-side labels/masks/support/priors from existing compactledger once; no newrawsource/targetNPZ. Then ownfullTRAININITIAL. Requalify minimumwholehostidle/reboot before EACH optimizerjob; actualtraining remainsclosed.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
+    "current_activity": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_PASS_NEXT_DATA_QUALIFICATION",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Qualify one direct conditional first-side task/statistics/model within existing owners using synthetic CPU controls only; actual payload/model/fit closed. Preserve full native inputs. Physical reboot before EACH future optimizerupdate job.",
+    "next_action": "Compile one exact DATA sourceQ/plan and qualify genuine first-side labels/masks/support/priors from existing compactledger once; no newrawsource/targetNPZ. Then ownfullTRAININITIAL. Requalify minimumwholehostidle/reboot before EACH optimizerjob; actualtraining remainsclosed.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
+    "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_PASS_NEXT_DATA_QUALIFICATION",
     "observed_utc": "2026-12-07T20:51:01.885606+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
+      "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_PASS_NEXT_DATA_QUALIFICATION",
       "observed_utc": "2026-12-07T20:51:01.885606+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify one direct conditional first-side task/statistics/model within existing owners using synthetic CPU controls only; actual payload/model/fit closed. Preserve full native inputs. Physical reboot before EACH future optimizerupdate job.",
+      "next_action": "Compile one exact DATA sourceQ/plan and qualify genuine first-side labels/masks/support/priors from existing compactledger once; no newrawsource/targetNPZ. Then ownfullTRAININITIAL. Requalify minimumwholehostidle/reboot before EACH optimizerjob; actualtraining remainsclosed.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44331,7 +44331,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
+        "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_PASS_NEXT_DATA_QUALIFICATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46213,7 +46213,7 @@
         "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
       },
       "next_first_side_candidate": {
-        "status": "SOURCE_PREPARATION_ONLY",
+        "status": "SOURCE_FOCUSED_PASS_NO_ACTUAL_JOB_ADMITTED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_SCOPE_20261207_001.json",
           "sha256": "9c15388763c62ca4ea79a67aaeac712df897089a85ee3dcb134522518c66f4ba"
@@ -46227,18 +46227,40 @@
         "physical_reboot_qualification_required_before_each_training": true,
         "component_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_CONDITIONAL_SOURCE_REVIEW_20261208.json",
-          "sha256": "830f70b19537a21ef94089ff41e2a6b86b329f975c9fa6e4c96615a6494831f1"
+          "sha256": "62113098899d8395c673846038da572670872f49b4f09143041a9637d955248e"
         },
         "component_focused_receipt": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_20261207_002_RECEIPT.json",
           "sha256": "38fb12dd76828c78a1da74d6d91ec9ca62c6cb2f24615f7486a99eb7c942e86e"
         },
-        "component_status": "TARGET_MODEL_PASS_INTEGRATION_PENDING",
+        "component_status": "TARGET_MODEL_COMPONENT_PASS",
         "integration_scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_SOURCE_SCOPE_20261207_001.json",
           "sha256": "616aed55432fff2e9b292d520257bb1d37d6aaa634791537e8a55f1a4dee3604"
         },
-        "jobs": {}
+        "jobs": {},
+        "integration_status": "FOCUSED_AND_INDEPENDENT_REVIEW_PASS",
+        "integration_first_focused_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_FOCUSED_20261208_001_RECEIPT.json",
+          "sha256": "c13c02ca9a3f7b52c1a5848c785d9dfbddccde083d912fc1f0804ef00eadda83"
+        },
+        "integration_review_findings": [
+          "Reject cross-task schema/function alias in is_training",
+          "Bind original feature/normalization references exactly",
+          "Require exact DATA kernel resource proof",
+          "Complete candidate INITIAL/COLD claim and bookend links",
+          "Delegate AUC to existing authority",
+          "Historical tests must explicitly reject stale current source and use honest synthetic context for positive coverage; preserve original byte proof"
+        ],
+        "integration_full_focused_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_FOCUSED_20261208_002_RECEIPT.json",
+          "sha256": "08f3f23b5789e932248a85cf1fee0c3f8607fa707619e12d96bc3b3cc8b921b7"
+        },
+        "integration_final_focused_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_FOCUSED_20261208_003_RECEIPT.json",
+          "sha256": "502d3b9b5071a4fe5c0c9172fa22e019e1edde9b581bb02cb45f1f24670d8d8b"
+        },
+        "integration_review_findings_resolved": true
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

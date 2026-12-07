@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION`.
+`M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_PASS_NEXT_DATA_QUALIFICATION`.
 Det langsiktige målet er aktivt og ikke oppnådd: nyttige kausale M5-prognoser
 for senere LONG i oppgang, SHORT i nedgang og avståelse ved FLAT. Alle genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved
@@ -172,7 +172,20 @@ kontroller er åpnet. Ingen ekte payload/NN eller actualmodell-/treningsplan er 
 Egen første-side-fasit/task/statistikk/readout/tap er implementert.20fokuserte
 metoder består (11nye og9delt-fasit); uendret gammel kilde/tester gjenbrukes
 med AST-bevis. Uavhengig review består. Integrasjon i eksisterende study/
-execution og ekte data/INITIAL/mekanikk gjenstår.
+execution er nå rettet og fokusert kvalifisert:149tester i de to berørte filene
+består; siste parent-/reuse-scope-lukking består46fokuserte tester. Tidligere20
+modell-/fasitmetoder gjenbrukes uendret. Tallene er ikke uavhengige forsøk.
+Uavhengig review av eksakte bytes består. Første3historiske source-/prefixfeil
+og alle kvitteringer bevares. Konkrete gatehull er rettet: kryss-task-schemaalias,
+original feature-/normaliseringsbinding, eksakt DATA-kernelgrense, claimlenker,
+delt AUC-eier og deklarerte parent/reuse-JSON-inputs med SOURCE/bokender.
+Gamle livekildesperrer og originale produsenthashes er bevart.
+
+Ingen ekte nydata-/modelljobb er kjørt eller admitert. Neste steg er én eksakt
+ny DATA-sourceQ/plan og ekte kjent/ukjent-fasit, masker, støtte og priorer fra
+eksisterende kompaktledger. Ingen ny råkilde eller targetNPZ skal produseres.
+Deretter egen fullTRAIN INITIAL, egen WARM/COLD/full10 og SCI fra ferskfactory.
+Actualtrening feiler eksplisitt lukket inntil fysisk omstartsrute er kvalifisert.
 [Komponentkvalifikasjon](docs/M5_FIRST_SIDE_CONDITIONAL_SOURCE_REVIEW_20261208.json).
 
 Eksisterende omstartsprecheck er bundet til eldre kilde, og eksakt privat helper

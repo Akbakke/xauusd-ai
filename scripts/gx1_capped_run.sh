@@ -1609,6 +1609,41 @@ configure_m5_first_hit_dev_june() {
   TRAINER_MODEL_MAX_WALL_SECONDS="$inner"
 }
 # END GX1 FIRST HIT DEV JUNE ROUTE 20261207
+# BEGIN GX1 FIRST SIDE DATA ROUTE 20261207
+matches_bound_m5_first_side_data() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_first_hit_opportunity_study_v1 \
+    && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
+    && "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json \
+    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_m5_first_side_data() {
+  matches_bound_m5_first_side_data "$@" || { echo 'FATAL: exact first-side DATA CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == audit && "$MEM" == 4G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+      echo 'FATAL: first-side DATA requires unchanged audit resources' >&2; exit 75;
+  }
+  local fact
+  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_execution_v1 import first_side_launch_facts;v=first_side_launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
+    echo 'FATAL: first-side DATA metadata binding failed' >&2; exit 75;
+  }
+  [[ "$fact" == 'data 600 570' ]] || { echo 'FATAL: first-side DATA role/deadline differs' >&2; exit 75; }
+  NATIVE_M5_FIRST_HIT_OPPORTUNITY=true
+  NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE=data
+  NATIVE_M5_FIRST_HIT_OPPORTUNITY_PLAN_JSON="$5"
+  NATIVE_M5_FIRST_HIT_OPPORTUNITY_PLAN_SHA256="$7"
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_MAX_WALL_SECONDS=600
+  TRAINER_MODEL_MAX_WALL_SECONDS=570
+}
+# END GX1 FIRST SIDE DATA ROUTE 20261207
 # BEGIN GX1 FIRST HIT TRAINING ROUTE 20261207
 matches_bound_m5_first_hit_training() {
   if [[ $# -eq 8 ]]; then
@@ -1621,7 +1656,7 @@ matches_bound_m5_first_hit_training() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^M5_FIRST_HIT_TASK_(WARM|COLD|SCI)_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
@@ -1675,7 +1710,7 @@ matches_bound_m5_first_hit_opportunity() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^M5_FIRST_HIT_TASK_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
@@ -4674,6 +4709,9 @@ validate_target_command() {
     esac
   done
 # END GX1 FIRST HIT DEV JUNE DISPATCH 20261207
+  if matches_bound_m5_first_side_data "$@"; then
+    configure_m5_first_side_data "$@"; return
+  fi
   if matches_bound_m5_first_hit_training "$@"; then
     configure_m5_first_hit_training "$@"; return
   fi
@@ -7127,6 +7165,10 @@ fi
 if [[ "$GX1_H4_LINE_AUDIT_GUARD" == true ]]; then
   exec /usr/bin/taskset -c "$verified_cpu_affinity" /usr/bin/ionice -c 3 /usr/bin/nice -n 10 \
     /usr/bin/timeout --signal=TERM --kill-after=10s 1800s "$@"
+fi
+if [[ "$GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY" == true && "$GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" == data ]]; then
+  exec /usr/bin/taskset -c "$verified_cpu_affinity" /usr/bin/ionice -c 3 /usr/bin/nice -n 10 \
+    /usr/bin/timeout --signal=TERM --kill-after=10s 600s "$@"
 fi
 exec /usr/bin/taskset -c "$verified_cpu_affinity" /usr/bin/ionice -c 3 /usr/bin/nice -n 10 "$@"
 '

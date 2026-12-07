@@ -59,7 +59,7 @@ def metadata():
     work={'multi_hour_path_alignment':{'first_hit_learning_task':{'initial_baseline':node}}};policy={**{k:False for k in worker.FLAGS},'current_work':{'direction_low_adverse_work':work},plan['stage']:gate}
     return scope,plan,binding,docs,q,policy
 class FirstHitInitialWorkerTests(unittest.TestCase):
-    def test_actual_metadata_contract_preflight_without_payload_or_factory(self):
+    def test_consumed_INITIAL_stale_source_rejected_before_payload_or_factory(self):
         scope,plan,binding,docs,q,policy=metadata();original=worker.base.read;pref=fake_ref(worker.base.POLICY);original_ref=worker.base.ref
         def read(v):
             if v==plan['source_qualification']:return q
@@ -67,7 +67,9 @@ class FirstHitInitialWorkerTests(unittest.TestCase):
             return original(v)
         def git(*args):return 'work/gx1-current'if args==('branch','--show-current')else plan['source_commit']if args==('rev-parse','HEAD')else''
         with patch.object(worker.execution,'launch_facts',return_value={'output_root':plan['output_root']}),patch.object(worker.execution,'read_plan',return_value=plan),patch.object(worker.previous,'payload_guard',return_value={'physical_payload_opens':{}}),patch.object(worker.previous,'_physical_backups'),patch.object(worker.base,'git',side_effect=git),patch.object(worker.base,'read',side_effect=read),patch.object(worker.base,'ref',side_effect=lambda path:pref if Path(path)==worker.base.POLICY else original_ref(path)),patch('gx1.audit.qualify_native_m5_full_gc_direction_v1.collect_future_cuda_runtime_metadata',return_value=plan['metadata']['runtime']),patch('gx1.audit.qualify_native_m5_full_gc_direction_v1.future_cuda_runtime_matches'),patch.object(first_hit,'build_model')as factory:
-            bound=worker.inspect(Path(binding['path']),binding['sha256'],admitted=False);self.assertTrue(bound['preflight']);self.assertEqual(bound['documents']['target_certificate']['array_headers'],docs['target_certificate']['array_headers']);factory.assert_not_called()
+            with patch.object(old,'decode_npz')as decode:
+                with self.assertRaisesRegex(ValueError,'FROZEN_REUSED_OWNERS'):worker.inspect(Path(binding['path']),binding['sha256'],admitted=False)
+                factory.assert_not_called();decode.assert_not_called()
     def test_literal_role_existing_node_job_Q_and_zero_update_gate(self):
         _,plan,binding,_,q,policy=metadata()
         with patch.object(worker.base,'read',return_value=q),patch.object(worker.previous,'_physical_backups'):
@@ -199,19 +201,38 @@ def technical_chain(plan,docs):
     return docs
 
 class TrainingWorkerTests(unittest.TestCase):
-    def test_INITIAL_reconstruction_and_single_final_entrypoint_stub(self):
-        source=(R/worker.SELF).read_text();prefix=source.split('\n# BEGIN exact first-hit training extension;')[0];restored=prefix+"if __name__=='__main__':main()\n";self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),'7791d6d8a166a317ea27f7cffbd5259221aaa76fcc125a53d8761f290de4f709')
-        initial_tests=Path(__file__).read_text().split('\n# Training-only qualification:')[0];self.assertEqual(hashlib.sha256(initial_tests.encode()).hexdigest(),'5a221947c6d76d42554f30cc560ec7425b9195fb798d03289df4d3fa5f6f50b2')
-        tree=ast.parse(source);guards=[n for n in tree.body if isinstance(n,ast.If)and any(isinstance(x,ast.Call)and isinstance(x.func,ast.Name)and x.func.id=='main'for x in ast.walk(n))];self.assertEqual(len(guards),1);self.assertGreater(guards[0].lineno,max(n.lineno for n in tree.body if isinstance(n,ast.FunctionDef)));calls=[];exec(compile(ast.Module(body=guards,type_ignores=[]),'<entrypoint-stub>','exec'),{'__name__':'__main__','main':lambda:calls.append(1)});self.assertEqual(calls,[1])
+    def test_authenticated_producer_legacy_bodies_and_single_final_entrypoint_stub(self):
+        import subprocess
+        producer='b13f01ac0'
+        historical=subprocess.check_output(['git','show',producer+':'+worker.SELF],cwd=R,text=True)
+        prefix=historical.split('\n# BEGIN exact first-hit training extension;')[0]
+        self.assertEqual(hashlib.sha256((prefix+"if __name__=='__main__':main()\n").encode()).hexdigest(),'7791d6d8a166a317ea27f7cffbd5259221aaa76fcc125a53d8761f290de4f709')
+        historical_tests=subprocess.check_output(['git','show',producer+':tests/test_native_m5_first_hit_opportunity_study_v1.py'],cwd=R,text=True)
+        self.assertEqual(hashlib.sha256(historical_tests.split('\n# Training-only qualification:')[0].encode()).hexdigest(),'5a221947c6d76d42554f30cc560ec7425b9195fb798d03289df4d3fa5f6f50b2')
+        source=(R/worker.SELF).read_text();tree=ast.parse(source);oldtree=ast.parse(historical)
+        current={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+        previous={n.name:n for n in oldtree.body if isinstance(n,ast.FunctionDef)}
+        # Remove only the explicit early candidate dispatch; retained legacy bodies must match producer AST.
+        for name in('_forward','_readout','_training_readout','_training_gradient_probe'):
+            node=copy.deepcopy(current[name]);guards=[n for n in node.body if isinstance(n,ast.If)and any(
+                isinstance(x,ast.Name)and x.id=='_first_side_model'or isinstance(x,ast.Constant)and x.value=='first_side'
+                for x in ast.walk(n.test))]
+            self.assertEqual(len(guards),1);node.body.remove(guards[0])
+            self.assertEqual(ast.dump(node,include_attributes=False),ast.dump(previous[name],include_attributes=False),name)
+        guards=[n for n in tree.body if isinstance(n,ast.If)and any(isinstance(x,ast.Call)and isinstance(x.func,ast.Name)and x.func.id=='main'for x in ast.walk(n))]
+        self.assertEqual(len(guards),1);self.assertGreater(guards[0].lineno,max(n.lineno for n in tree.body if isinstance(n,ast.FunctionDef)))
+        calls=[];exec(compile(ast.Module(body=guards,type_ignores=[]),'<entrypoint-stub>','exec'),{'__name__':'__main__','main':lambda:calls.append(1)});self.assertEqual(calls,[1])
     def test_INITIAL_dispatch_still_delegates_without_training_authority(self):
         with patch.object(worker,'_initial_execute',return_value='INITIAL')as method:self.assertEqual(worker.execute({'schema_version':worker.SCHEMA},{},Path('/synthetic'),{},{}),'INITIAL');method.assert_called_once()
         with patch.object(worker,'_initial_run',return_value='INITIAL')as method:self.assertEqual(worker.run(Path('/synthetic/INITIAL_PLAN.json'),'1'*64,preflight=True),'INITIAL');method.assert_called_once()
-    def test_training_actual_JSON_WARM_contract_no_payload_or_factory(self):
+    def test_consumed_WARM_stale_math_source_rejected_before_payload_or_factory(self):
         _,plan,binding,docs,q,policy=training_metadata();original=worker.base.read;original_ref=worker.base.ref;pref=fake_ref(worker.base.POLICY)
         def read(v):return q if v==plan['source_qualification']else policy if v==pref else original(v)
         def git(*args):return 'work/gx1-current'if args==('branch','--show-current')else plan['source_commit']if args==('rev-parse','HEAD')else''
         with patch.object(worker.execution,'training_launch_facts',return_value={'output_root':plan['output_root']}),patch.object(worker.execution,'read_plan',return_value=plan),patch.object(worker.previous,'payload_guard',return_value={'physical_payload_opens':{}}),patch.object(worker.previous,'_physical_backups'),patch.object(worker.base,'git',side_effect=git),patch.object(worker.base,'read',side_effect=read),patch.object(worker.base,'ref',side_effect=lambda p:pref if Path(p)==worker.base.POLICY else original_ref(p)),patch.object(core,'collect_future_cuda_runtime_metadata',return_value=plan['metadata']['runtime']),patch.object(core,'future_cuda_runtime_matches'),patch.object(first_hit,'build_model')as factory:
-            result=worker._inspect_training(Path(binding['path']),binding['sha256'],admitted=False);self.assertTrue(result['preflight']);self.assertEqual(len(plan['inputs']),15);factory.assert_not_called()
+            with patch.object(old,'decode_npz')as decode:
+                with self.assertRaisesRegex(ValueError,'TRAINING_SCOPE_IDENTITY_IMMUTABLE_MATH'):worker._inspect_training(Path(binding['path']),binding['sha256'],admitted=False)
+                factory.assert_not_called();decode.assert_not_called()
     def test_training_scope_role_gate_and_declared_chronological_schedule(self):
         _,plan,binding,_,q,policy=training_metadata()
         with patch.object(worker.base,'read',return_value=q),patch.object(worker.previous,'_physical_backups'):
@@ -268,3 +289,140 @@ class TrainingWorkerTests(unittest.TestCase):
             result=worker._run_training(Path('/synthetic/WARM_PLAN.json'),'1'*64,preflight=True);self.assertEqual(result['status'],'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL');execute.assert_not_called();publish.assert_not_called();mkdir.assert_not_called()
 
 def toy_forward_wrapper(model,n):return model(dummy=torch.zeros(n,1))
+
+
+def first_side_tiny(n=4):
+    positive=np.zeros((n,48),bool);known=np.zeros_like(positive);positive[0]=True;known[:2]=True
+    stats=sealed({'schema_version':targets.FIRST_SIDE_SCHEMA+'_FIT_statistics','status':'QUALIFIED','rows':n,
+        'nominal_batch_rows':96,'global_known_first_cells':96,'horizon_minutes':list(range(5,241,5)),
+        'known_counts':[2]*48,'UP_counts':[1]*48,'DOWN_counts':[1]*48,'probability_UP_float64':[.5]*48,
+        'factory_logits_float32':[0.]*48,'horizon_class_or_utility_weights':False})
+    target={'issue_ns':np.arange(n,dtype=np.int64),'source_rows':100+np.arange(n,dtype=np.int64)}
+    return target,(positive,known),stats
+
+
+class FirstSideIntegrationTests(unittest.TestCase):
+    def test_known_support_preserves_unknown_and_partial_tail(self):
+        known=np.zeros((98,48),bool);known[0]=True;known[-1,:3]=True
+        packet=worker.first_side_batch_support(known)
+        self.assertEqual(packet,{'nominal_batch_rows':96,'batches':2,'tail_rows':2,'any_first_side_by_batch':[True,True],'known_first_cells_by_batch':[48,3]})
+        known[-1]=False;self.assertEqual(worker.first_side_batch_support(known)['any_first_side_by_batch'],[True,False])
+
+    def test_all48_scores_known_same_cohort_closed_form_and_ties(self):
+        _,(positive,known),stats=first_side_tiny();z=np.zeros((4,48),np.float32);z[2:]=1000
+        report=worker.first_side_scores(z,positive,known,stats)
+        self.assertEqual(report['horizon_minutes'],list(range(5,241,5)));self.assertTrue(report['conditional_side_only']);self.assertFalse(report['FLAT_quality_proven'])
+        for ref in report['references'].values():
+            self.assertEqual(ref['known_counts'],[2]*48);self.assertEqual(ref['AUC'],[.5]*48)
+            np.testing.assert_allclose(ref['conditional_NLL'],np.log(2),rtol=0,atol=1e-15)
+            np.testing.assert_array_equal(ref['Brier'],[.25]*48);self.assertAlmostEqual(ref['objective'],np.log(2),places=14)
+        self.assertEqual(worker.first_side_auc([0.,1.,1.,2.],[False,False,True,True]),.875)
+        self.assertIsNone(worker.first_side_auc([1.,2.],[True,True]))
+        positive[2,0]=True
+        with self.assertRaisesRegex(ValueError,'SCORE_AXES'):worker.first_side_scores(z,positive,known,stats)
+
+    def test_masked_loss_scale_and_zero_direct_unknown_gradient(self):
+        target,supervision,stats=first_side_tiny();z=torch.zeros((4,48),dtype=torch.float32,requires_grad=True)
+        packet=worker._components({worker.FIRST_SIDE_LOGIT_KEY:z},target,np.arange(4),stats,supervision)
+        self.assertAlmostEqual(float(packet['loss']),4/96*np.log(2),places=14);packet['loss'].backward()
+        self.assertTrue(torch.equal(z.grad[2:],torch.zeros_like(z.grad[2:])));self.assertTrue(bool((z.grad[:2]!=0).all()))
+        empty=tuple(np.zeros_like(v)for v in supervision)
+        packet=worker._components({worker.FIRST_SIDE_LOGIT_KEY:z},target,np.arange(4),stats,empty)
+        self.assertIsNone(packet['loss']);self.assertFalse(packet['optimizer_step_allowed']);self.assertTrue(packet['all_null_batch'])
+
+    def test_DATA_reuses_original_compact_only_and_publishes_JSON(self):
+        source=fake_ref('/synthetic/original.npz');task={'rows':4,'horizon_minutes':list(range(5,241,5))};cert={'array_headers':{},'supervision_headers':{}}
+        stats={'status':'QUALIFIED','batch_support':{}};docs={'ledger_task':{},'ledger_certificate':{'array_headers':{}},'normalization':{},'input_binding':{}}
+        plan={'inputs':{'target_arrays':source,'normalization':fake_ref('/synthetic/norm.json'),'input_binding':fake_ref('/synthetic/binding.json')}}
+        counts=dict.fromkeys(worker.execution.FIRST_SIDE_DATA_LIMITS,0);published=[]
+        def publish(root,name,value):published.append((name,value));return fake_ref(root/name)
+        with patch.object(targets,'define_first_side_task',return_value=task),patch.object(targets,'make_first_side_target_certificate',return_value=cert),patch.object(targets,'fit_first_side_statistics',return_value=stats),patch.object(targets,'require_first_side_model_data'),patch.object(old,'decode_npz',return_value={})as decode,patch.object(worker.base,'publish_json',side_effect=publish),patch.object(first_hit,'build_first_side_model')as factory,patch.object(old,'_publish_qualification_npz')as archive:
+            result=worker._execute_first_side_data(plan,docs,Path('/synthetic'),counts)
+        decode.assert_called_once_with(source,{});factory.assert_not_called();archive.assert_not_called()
+        self.assertEqual(result['outputs']['first_hit_targets'],source);self.assertEqual(counts,worker.execution.FIRST_SIDE_DATA_LIMITS)
+        self.assertEqual({name for name,_ in published},{'TASK_CONTRACT.json','TARGET_CERTIFICATE.json','FIT_STATISTICS.json','DATA_QUALIFICATION.json'})
+        q=dict(published)['DATA_QUALIFICATION.json'];self.assertTrue(q['existing_compact_archive_reused']);self.assertEqual(q['new_target_NPZ_writes'],0)
+
+    def test_first_side_factory_readout_tail_and_four_prediction_arrays(self):
+        target,supervision,stats=first_side_tiny(98)
+        class Model(torch.nn.Module):
+            def __init__(self):
+                super().__init__();self.weight=torch.nn.Parameter(torch.zeros(()));self.register_buffer('first_side_initial_logits',torch.zeros(48))
+                self.research_objective={'model_function':worker.execution.FIRST_SIDE_MODEL_FUNCTION,'horizon_minutes':list(range(5,241,5))}
+        model=Model();ctx={'target':target,'declared_open':supervision,'statistics':stats,'rows':98,'first_side':True};counts=dict.fromkeys(worker.execution.role_limits(),0);visits=[];published={}
+        def forward(model,ctx,take,counts):
+            visits.append(len(take));z=model.first_side_initial_logits[None].expand(len(take),48)
+            return {worker.FIRST_SIDE_LOGIT_KEY:z,worker.FIRST_SIDE_VALID_KEY:torch.ones_like(z,dtype=torch.bool)}
+        with patch.object(worker,'_forward',side_effect=forward),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}),patch.object(old,'_publish_qualification_npz',side_effect=lambda root,name,prediction:published.update(prediction)or fake_ref(root/name)):
+            result=worker._readout(model,ctx,counts,Path('/synthetic'));self.assertEqual(visits,[96,2]);self.assertTrue(result['actual_device_raw_logits_match_factory_exactly'])
+        self.assertEqual(set(published),{'issue_ns','source_rows',worker.FIRST_SIDE_LOGIT_KEY,worker.FIRST_SIDE_VALID_KEY});self.assertEqual(published[worker.FIRST_SIDE_LOGIT_KEY].shape,(98,48))
+
+    def test_shared_qualification_schedule_uses_candidate_known_support(self):
+        support={'batches':3694,'tail_rows':22,'any_first_side_by_batch':[True]*3694};support['any_first_side_by_batch'][-1]=False
+        plan={'model_function':worker.execution.FIRST_SIDE_MODEL_FUNCTION,'role':'warm','metadata':{'batch_support':support}}
+        self.assertEqual(worker._training_schedule(plan)['qualification_batch_order'],[0,3693]);self.assertEqual(worker._training_schedule(plan)['update_flags'],[True,False])
+        plan['role']='scientific';self.assertEqual(worker._training_schedule(plan)['logical_batches'],3694)
+
+    def test_candidate_DATA_gate_is_independent_and_never_training(self):
+        binding=fake_ref('/synthetic/PLAN.json');qref=fake_ref('/synthetic/Q.json');stage='synthetic_first_side_data'
+        plan={'role':'data','schema_version':worker.execution.FIRST_SIDE_SCHEMAS['data'],'model_function':worker.execution.FIRST_SIDE_MODEL_FUNCTION,
+            'stage':stage,'source_qualification':qref,'source_commit':'a'*40,'operator':fake_ref('/synthetic/operator.py'),'source_owners':{},'inputs':copy.deepcopy(worker.execution.FIRST_SIDE_SCOPE_DEPENDENCIES)}
+        node={'integration_scope_authorization':worker.execution.FIRST_SIDE_SCOPE,'source_preparation_authorized':True,
+            'source_qualification':qref,'jobs':{'data':{'stage':stage,'plan':binding}}}
+        gate={'status':'PREPARED_NOT_ADMITTED','plan':binding,'source_qualification':qref,'execution_authorized':False,
+            'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':0,
+            **{k:False for k in('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','relaunch_authorized')}}
+        work={'next_first_side_candidate':node};policy={**{k:False for k in worker.FLAGS},'current_work':{'direction_low_adverse_work':work},stage:gate}
+        q={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','operator':plan['operator'],'source_commit':plan['source_commit'],
+            'scope_authorization':worker.execution.FIRST_SIDE_SCOPE,'source_owner_scopes':{plan['schema_version']:{}}}
+        with patch.object(worker.base,'read',return_value=q),patch.object(worker.previous,'_physical_backups')as backups:
+            worker.validate_gate(policy,plan,binding,admitted=False)
+            gate.update(status='ADMITTED_ONE_USE',execution_authorized=True,remaining_invocations=1,SOURCE_backup_verified=True,SOURCE_backup={})
+            work.update(active_stage=stage,active_plan=binding,prepared_plan=None);worker.validate_gate(policy,plan,binding,admitted=True)
+            preserved=backups.call_args.args[1]
+            for dependency in worker.execution.FIRST_SIDE_SCOPE_DEPENDENCIES.values():self.assertIn(dependency,preserved)
+            gate['training_authorized']=True
+            with self.assertRaisesRegex(ValueError,'FIRST_SIDE_ONE_USE'):worker.validate_gate(policy,plan,binding,admitted=True)
+
+    def test_candidate_uses_canonical_auc_owner_and_requires_its_source(self):
+        score=np.array([0.,1.]);label=np.array([False,True])
+        with patch('gx1.audit.native_future_state_accuracy_bias_metrics_v1.exact_auc',return_value=.75)as auc:
+            self.assertEqual(worker.first_side_auc(score,label),.75);auc.assert_called_once()
+            np.testing.assert_array_equal(auc.call_args.args[0],score);np.testing.assert_array_equal(auc.call_args.args[1],label)
+        _,plan,_,_,_,_=metadata();name='gx1/audit/native_future_state_accuracy_bias_metrics_v1.py'
+        plan['model_function']=worker.execution.FIRST_SIDE_MODEL_FUNCTION;plan['source_owners'].pop(name,None);plan['source_owner_count']=len(plan['source_owners'])
+        with self.assertRaisesRegex(ValueError,'SOURCE_OWNER_SET'):worker._source(plan)
+        plan['source_owners'][name]=ref(R/name)['sha256'];plan['source_owner_count']=len(plan['source_owners']);worker._source(plan)
+
+    def test_candidate_DATA_and_model_inputs_pin_original_reuse_refs(self):
+        reuse=worker.base.read(worker.SCOPE)['reuse']
+        for role in('data','initial','warm'):
+            keys=('normalization','input_binding')if role=='data'else('feature_snapshot','feature_archive','normalization','input_binding')
+            inputs={k:copy.deepcopy(reuse[k])for k in keys}
+            if role=='data':inputs.update(ledger_result=reuse['data_result'],ledger_task=reuse['data_outputs']['task_contract'],ledger_certificate=reuse['data_outputs']['target_certificate'],target_arrays=reuse['data_outputs']['first_hit_targets'])
+            if role=='initial':inputs['recipe_reference']=reuse['historical_INITIAL_recipe_and_mechanics_only']
+            plan={'role':role,'inputs':inputs,'recipe':copy.deepcopy(reuse['recipe']),'architecture':copy.deepcopy(reuse['architecture'])}
+            worker.require_first_side_reused_inputs(plan,reuse)
+            for key in keys:
+                bad=copy.deepcopy(plan);bad['inputs'][key]['sha256']='f'*64
+                with self.assertRaisesRegex(ValueError,'EXACT_ORIGINAL_INPUTS'):worker.require_first_side_reused_inputs(bad,reuse)
+            if role=='data':
+                bad=copy.deepcopy(plan);bad['inputs']['ledger_task']={'path':'/synthetic/new.json','sha256':'f'*64}
+                with self.assertRaisesRegex(ValueError,'EXACT_ORIGINAL_LEDGER'):worker.require_first_side_reused_inputs(bad,reuse)
+            else:
+                bad=copy.deepcopy(plan);bad['recipe']['seed']+=1
+                with self.assertRaisesRegex(ValueError,'EXACT_ORIGINAL_RECIPE_ARCHITECTURE'):worker.require_first_side_reused_inputs(bad,reuse)
+
+    def test_candidate_completed_INITIAL_and_WARM_claim_bookends_before_factory(self):
+        for role in('initial','warm'):
+            result={'complete':True,'role':role,'claim':fake_ref('/synthetic/claim.json'),'test_data_used':False,
+                **{k:True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged')}}
+            terminal={'status':'COMPLETE','exit_code':0,'claim':result['claim'],'test_data_used':False}
+            with patch.object(first_hit,'build_first_side_model')as factory:
+                worker.require_first_side_completed_chain(result,terminal)
+                for field in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged','test_data_used'):
+                    bad=copy.deepcopy(result);bad[field]=field=='test_data_used'
+                    with self.assertRaisesRegex(ValueError,'COMPLETED_CLAIM_AND_BOOKENDS'):worker.require_first_side_completed_chain(bad,terminal)
+                bad=copy.deepcopy(terminal);bad['claim']=fake_ref('/synthetic/foreign_claim.json')
+                with self.assertRaisesRegex(ValueError,'COMPLETED_CLAIM_AND_BOOKENDS'):worker.require_first_side_completed_chain(result,bad)
+                factory.assert_not_called()

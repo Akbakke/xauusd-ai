@@ -356,3 +356,113 @@ def test_training_deadline_fresh_root_and_support_types(training_setup):
     with pytest.raises(ValueError,match='TRAINING_EXACT_COUNTS'):owner.training_launch_facts(path,sha)
     path,p=training_setup();Path(p['output_root']).mkdir();path,sha=write_plan(path,p)
     with pytest.raises(ValueError,match='TRAINING_FRESH_ROOT'):owner.training_launch_facts(path,sha)
+
+
+def first_side_case(tmp_path,role):
+    ref=lambda path:{'path':str(path),'sha256':'c'*64};name=owner.FIRST_SIDE_NAMES[role]
+    keys=owner.FIRST_SIDE_DATA_INPUTS if role=='data'else owner.FIRST_SIDE_CORE_INPUTS
+    if role in owner.TRAINING_ROLES:keys=keys|{'initial_result','initial_terminal'}
+    if role=='cold':keys=keys|owner.TRAINING_COLD_INPUTS
+    if role=='scientific':keys=keys|owner.TRAINING_SCI_INPUTS
+    inputs={k:ref(tmp_path/(k+'.json'))for k in keys};inputs['scope_authorization']=copy.deepcopy(owner.FIRST_SIDE_SCOPE)
+    inputs.update(copy.deepcopy(owner.FIRST_SIDE_SCOPE_DEPENDENCIES))
+    inputs['target_arrays']=ref(tmp_path/'compact.npz')
+    if role=='data':
+        for key,old in(('ledger_result','data_result'),('ledger_task','task_contract'),('ledger_certificate','target_certificate'),('target_arrays','target_arrays')):
+            inputs[key]=copy.deepcopy(owner.TRAINING_DATA_REFS[old])
+    else:inputs['feature_archive']=ref(tmp_path/'features.npz')
+    if role in owner.TRAINING_ROLES:
+        initial=tmp_path/owner.FIRST_SIDE_NAMES['initial'];inputs.update(recipe_reference=ref(tmp_path/(initial.name+'_PLAN.json')),initial_result=ref(initial/'RESULT.json'),initial_terminal=ref(initial/'TERMINAL.json'))
+    if role=='cold':inputs['restore_checkpoint']=ref(tmp_path/'own_WARM_CURSOR001.pt')
+    support={'nominal_batch_rows':96,'batches':3694,'tail_rows':22,'any_first_side_by_batch':[True]*3694,'known_first_cells_by_batch':[1]*3694}
+    plan={'schema_version':owner.first_side_schema(role),'name':name,'stage':name.lower(),'role':role,'kind':owner.FIRST_SIDE_MODEL_FUNCTION,
+        'model_function':owner.FIRST_SIDE_MODEL_FUNCTION,'profile':owner.first_side_profile(role),'max_invocations':1,'output_root':str(tmp_path/name),
+        'operator':ref(owner.REPO/owner.WORKER),'source_owners':{owner.WORKER:'c'*64},'source_qualification':ref(tmp_path/'SOURCE_Q.json'),
+        'inputs':inputs,'recipe':copy.deepcopy(owner.RECIPE),'execution':copy.deepcopy(owner.FIRST_SIDE_DATA_EXECUTION)if role=='data'else owner.execution_profile()if role=='initial'else owner.training_execution_profile(role),
+        'metadata':{'batch_support':support,'runtime':{'observed_utc':'old','torch_version':'synthetic','cuda_device':'synthetic'}},
+        'limits':owner.first_side_limits(role,support),'output_names':owner.first_side_output_names(role),
+        'training_authorized':role in owner.TRAINING_ROLES,'scientific_fit_authorized':role=='scientific','bounded_optimizer_updates_authorized':role in('warm','cold')}
+    plan.update({k:False for k in('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')})
+    plan['physical_io']=owner.first_side_physical_io(plan);return tmp_path/(name+'_PLAN.json'),plan
+
+
+class TestFirstSideExecution:
+    @pytest.mark.parametrize('role',['data','initial','warm','cold','scientific'])
+    def test_distinct_exact_identity_and_shared_resources(self,tmp_path,monkeypatch,role):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,plan=first_side_case(tmp_path,role);path,sha=write_plan(path,plan)
+        facts=owner.launch_facts(path,sha);assert facts['role']==role and facts['name']==owner.FIRST_SIDE_NAMES[role]
+        assert plan['schema_version']!=owner.SCHEMA and plan['model_function']!=owner.MODEL_FUNCTION
+        if role=='data':
+            assert plan['output_names']==owner.FIRST_SIDE_DATA_OUTPUTS and all(Path(v).suffix=='.json'for v in plan['output_names'])
+            assert plan['physical_io']=={'per_path_open_counts':{plan['inputs']['target_arrays']['path']:3},'total_payload_opens':3}
+            assert plan['limits']['target_archive_writes']==plan['limits']['NN_forwards']==0
+        else:
+            assert plan['recipe']==owner.RECIPE and plan['execution']==(owner.execution_profile()if role=='initial'else owner.training_execution_profile(role))
+            assert plan['limits']['target_arrays_decoded']==9 and plan['limits']['feature_arrays_decoded']==27
+
+    @pytest.mark.parametrize('fault',['schema','model','name','scope','extra_payload','resources','recipe','authority'])
+    def test_candidate_cannot_alias_old_identity_or_escape_scope(self,tmp_path,monkeypatch,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,plan=first_side_case(tmp_path,'initial')
+        if fault=='schema':plan['schema_version']=owner.SCHEMA
+        elif fault=='model':plan['model_function']=owner.MODEL_FUNCTION
+        elif fault=='name':plan['name']=owner.NAME
+        elif fault=='scope':plan['inputs']['scope_authorization']=copy.deepcopy(owner.SCOPE)
+        elif fault=='extra_payload':plan['inputs']['old_weights']={'path':str(tmp_path/'old.pt'),'sha256':'d'*64}
+        elif fault=='resources':plan['execution']['memory']='21G'
+        elif fault=='recipe':plan['recipe']['seed']+=1
+        elif fault=='authority':plan['training_authorized']=True
+        path,sha=write_plan(path,plan)
+        with pytest.raises(ValueError):owner.launch_facts(path,sha)
+
+    def test_actual_training_is_closed_until_reboot_route_is_qualified(self,tmp_path,monkeypatch):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);case=first_side_case(tmp_path,'warm');calls=[]
+        with pytest.raises(ValueError,match='FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE'):
+            training_invoke(case,trainer_calls=calls)
+        assert calls==[]
+        proof=training_invoke(case,preflight=True,trainer_calls=calls)
+        assert calls==['trainer']and proof['preflight']is True and proof['training_authority_granted']is False
+
+    def test_DATA_cannot_replace_original_ledger(self,tmp_path,monkeypatch):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,plan=first_side_case(tmp_path,'data')
+        plan['inputs']['target_arrays']={'path':str(tmp_path/'new.npz'),'sha256':'d'*64};plan['physical_io']=owner.first_side_physical_io(plan)
+        path,sha=write_plan(path,plan)
+        with pytest.raises(ValueError,match='ORIGINAL_COMPACT_REFS'):owner.launch_facts(path,sha)
+
+    def test_cross_identity_schemas_cannot_enter_either_training_contract(self,tmp_path,monkeypatch):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path)
+        oldpath,oldplan=training_case(tmp_path,'warm');oldplan['schema_version']=owner.FIRST_SIDE_SCHEMAS['training']
+        assert owner.is_training(oldplan)is False
+        path,sha=write_plan(oldpath,oldplan)
+        with pytest.raises(ValueError):owner.training_launch_facts(path,sha)
+        newpath,newplan=first_side_case(tmp_path,'warm');newplan['schema_version']=owner.TRAINING_SCHEMA
+        path,sha=write_plan(newpath,newplan)
+        with pytest.raises(ValueError):owner.training_launch_facts(path,sha)
+
+    @pytest.mark.parametrize('field,value',[('memory_max',2*1024**3),('memory_high',2*1024**3),('swap',256*1024**2),
+        ('pids',32),('cpu_affinity',[0,1]),('numerical_threads',2),('numerical_threads',True),('cpu_affinity',[False,1,2,3,4,5,6,7])])
+    def test_DATA_rejects_smaller_or_mistyped_kernel_caps_before_lock(self,tmp_path,monkeypatch,field,value):
+        from unittest.mock import Mock
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,plan=first_side_case(tmp_path,'data');path,sha=write_plan(path,plan)
+        bound={'plan':{'path':path,'sha256':sha},'plan_value':plan,'preflight':True,'output_root':plan['output_root'],'payload_guard':{'physical_payload_opens':{}}}
+        env={owner.PREFIX:'true',owner.PREFIX+'_ROLE':'data',owner.PREFIX+'_PLAN_JSON':path,owner.PREFIX+'_PLAN_SHA256':sha,
+            'GX1_CAPPED_CLASS':'audit','GX1_TRAINER_EXECUTION_MODE':'canonical','GX1_TRAINER_MAX_WALL_SECONDS':'600','GX1_TRAINER_MODEL_MAX_WALL_SECONDS':'570'}
+        proof={'memory_max':4*1024**3,'memory_high':4*1024**3,'swap':512*1024**2,'pids':64,'cpu_affinity':list(range(8)),'numerical_threads':1}
+        assert owner.require_first_side_data_kernel(proof)is proof
+        proof[field]=value;lock=Mock();monkeypatch.setattr(owner.guards,'require_capped_cpu_audit_execution',lambda:proof);monkeypatch.setattr(owner.guards,'require_capped_lock_ancestry',lock)
+        with pytest.raises(ValueError,match='FIRST_SIDE_DATA_EXACT_KERNEL_CAPS'):
+            owner.require_first_side_data_execution(path,sha,bound_metadata=bound,environ=env,
+                argv=[str(owner.REPO/owner.WORKER),'--plan-json',path,'--plan-sha256',sha,'--preflight'],
+                executable=str(owner.REPO/'.venv/bin/python'),cwd=owner.REPO)
+        lock.assert_not_called()
+
+
+    @pytest.mark.parametrize('role',['data','initial','warm'])
+    @pytest.mark.parametrize('key',['parent_scope_authorization','reuse_scope_authorization'])
+    @pytest.mark.parametrize('fault',['missing','foreign_ref'])
+    def test_candidate_scope_dependencies_are_exact_inputs(self,tmp_path,monkeypatch,role,key,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,plan=first_side_case(tmp_path,role)
+        if fault=='missing':plan['inputs'].pop(key)
+        else:plan['inputs'][key]['sha256']='f'*64
+        path,sha=write_plan(path,plan)
+        with pytest.raises(ValueError,match='FIRST_SIDE_EXACT_INPUTS'if fault=='missing'else'FIRST_SIDE_SCOPE_DEPENDENCIES'):
+            owner.launch_facts(path,sha)

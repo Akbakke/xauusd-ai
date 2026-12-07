@@ -183,7 +183,9 @@ TRAINING_COLD_INPUTS={'restore_plan','restore_result','restore_terminal','restor
 TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold_result','cold_terminal','warm_restore_receipt','warm_reference_receipt','cold_replay_receipt'}
 
 
-def is_training(plan):return type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
+def is_training(plan):
+    return type(plan)is dict and (plan.get('schema_version')==TRAINING_SCHEMA or
+        (plan.get('schema_version')==FIRST_SIDE_SCHEMAS['training']and is_first_side(plan)))
 
 
 def training_execution_profile(role,outer_seconds=None):
@@ -220,6 +222,7 @@ def training_output_names(role,recipe=None):
 
 
 def training_physical_io(plan):
+    if is_first_side(plan):return first_side_physical_io(plan)
     role=plan.get('role');need(role in TRAINING_NAMES and plan.get('name')==TRAINING_NAMES[role]
         and plan.get('output_root')==str(EVIDENCE/TRAINING_NAMES[role]),'TRAINING_IO_IDENTITY')
     counts={plan['inputs']['feature_archive']['path']:4,plan['inputs']['target_arrays']['path']:3}
@@ -231,6 +234,7 @@ def training_physical_io(plan):
 
 
 def training_launch_facts(path,sha256):
+    if is_first_side(read_plan(path,sha256)):return first_side_launch_facts(path,sha256)
     p=read_plan(path,sha256);role=p.get('role');name=TRAINING_NAMES.get(role)
     need(is_training(p)and role in TRAINING_ROLES and p.get('name')==name and Path(path)==EVIDENCE/(str(name)+'_PLAN.json')
          and p.get('kind')==p.get('model_function')==MODEL_FUNCTION and p.get('profile')==TRAINING_PROFILE
@@ -283,7 +287,9 @@ def training_environment_binding(path,sha256,role,execution):
 def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,argv=None,executable=None,cwd=None,
                                trainer_check=None,power_check=None):
     facts=training_launch_facts(path,sha256);plan=read_plan(path,sha256);args=sys.argv if argv is None else argv
-    preflight=args[-1:]==['--preflight'];expected_args=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
+    preflight=args[-1:]==['--preflight']
+    if is_first_side(plan):need(preflight,'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
+    expected_args=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
     need(type(role)is str and role in TRAINING_ROLES and facts['role']==role and Path(Path.cwd()if cwd is None else cwd)==REPO
          and Path(sys.executable if executable is None else executable).absolute()==REPO/'.venv/bin/python'
          and len(args)==len(expected_args)+1 and Path(args[0])==REPO/WORKER and Path(args[0]).resolve()==REPO/WORKER
@@ -308,3 +314,159 @@ def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,ar
         'power_proof':power,'actual_start_verified_before_NN':True,'initial_baseline_authority_granted':False,
         'training_authority_granted':not preflight,'bounded_update_authority_granted':not preflight and role in('warm','cold'),
         'scientific_fit_authority_granted':not preflight and role=='scientific'}
+
+
+# Explicit additional task identities. Consumed first-hit identities remain unchanged.
+FIRST_SIDE_MODEL_FUNCTION='native_m5_first_side_conditional'
+FIRST_SIDE_SCOPE={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_SOURCE_SCOPE_20261207_001.json'),
+    'sha256':'616aed55432fff2e9b292d520257bb1d37d6aaa634791537e8a55f1a4dee3604'}
+FIRST_SIDE_NAMES={r:'M5_FIRST_SIDE_CONDITIONAL_'+label+'_20261207_001'for r,label in
+    (('data','DATA'),('initial','INITIAL'),('warm','WARM'),('cold','COLD'),('scientific','SCI'))}
+FIRST_SIDE_SCHEMAS={r:'gx1_native_m5_first_side_conditional_'+r+'_v1_plan'for r in('data','initial','training')}
+FIRST_SIDE_PARENT_SCOPE={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_SOURCE_SCOPE_20261207_001.json'),
+    'sha256':'9c15388763c62ca4ea79a67aaeac712df897089a85ee3dcb134522518c66f4ba'}
+FIRST_SIDE_SCOPE_DEPENDENCIES={'parent_scope_authorization':FIRST_SIDE_PARENT_SCOPE,'reuse_scope_authorization':copy.deepcopy(SCOPE)}
+FIRST_SIDE_CORE_INPUTS=TRAINING_CORE_INPUTS|set(FIRST_SIDE_SCOPE_DEPENDENCIES)
+FIRST_SIDE_DATA_INPUTS={'scope_authorization','ledger_result','ledger_terminal','ledger_task','ledger_certificate',
+    'target_arrays','normalization','input_binding'}|set(FIRST_SIDE_SCOPE_DEPENDENCIES)
+FIRST_SIDE_DATA_EXECUTION={'class':'audit','cpu_affinity':list(range(8)),'internal_seconds':570,'memory':'4G',
+    'numerical_threads':1,'outer_seconds':600,'swap':'512M','tasks_max':64}
+FIRST_SIDE_DATA_LIMITS={'target_archive_decodes':1,'target_arrays_decoded':9,'target_statistics_fits':1,
+    'model_constructions':0,'NN_forwards':0,'optimizer_updates':0,'normalization_fits':0,'target_archive_writes':0,'TEST_rows':0}
+FIRST_SIDE_DATA_OUTPUTS=sorted(['CLAIM.json','TASK_CONTRACT.json','TARGET_CERTIFICATE.json','FIT_STATISTICS.json',
+    'DATA_QUALIFICATION.json','RESULT.json','TERMINAL.json'])
+
+
+def is_first_side(plan):
+    return type(plan)is dict and plan.get('model_function')==FIRST_SIDE_MODEL_FUNCTION
+
+
+def first_side_schema(role):return FIRST_SIDE_SCHEMAS[role if role in('data','initial')else'training']
+
+
+def first_side_profile(role):
+    return 'gx1_capped_cpu_audit_v1'if role=='data'else FIRST_SIDE_MODEL_FUNCTION+('_cuda_v1'if role=='initial'else'_training_cuda_v1')
+
+
+def first_side_support_flags(support):
+    flags=support['any_first_side_by_batch']
+    need(type(flags)is list and len(flags)==recipe_geometry()[0]and all(type(v)is bool for v in flags),'FIRST_SIDE_BATCH_FLAGS')
+    return flags
+
+
+def first_side_limits(role,support=None):
+    if role=='data':return copy.deepcopy(FIRST_SIDE_DATA_LIMITS)
+    if role=='initial':return role_limits()
+    return training_role_limits(role,TRAINING_RECIPE,first_side_support_flags(support))
+
+
+def first_side_output_names(role):
+    return list(FIRST_SIDE_DATA_OUTPUTS)if role=='data'else output_names()if role=='initial'else training_output_names(role)
+
+
+def first_side_physical_io(plan):
+    role=plan['role'];name=FIRST_SIDE_NAMES.get(role)
+    need(name is not None and plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'FIRST_SIDE_IO_IDENTITY')
+    counts={plan['inputs']['target_arrays']['path']:3}
+    if role!='data':
+        counts[plan['inputs']['feature_archive']['path']]=4
+        if role=='cold':counts[plan['inputs']['restore_checkpoint']['path']]=4
+        labels=['INITIAL']if role=='initial'else training_checkpoint_names(role)
+        for label in labels:counts[str(Path(plan['output_root'])/(label+'.pt'))]=2
+        if role in('initial','scientific'):
+            counts[str(Path(plan['output_root'])/('INITIAL_PREDICTIONS.npz'if role=='initial'else'TRAIN_FINAL.npz'))]=3
+        need(len(counts)==2+len(labels)+int(role=='cold')+int(role in('initial','scientific')),'FIRST_SIDE_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def first_side_launch_facts(path,sha256):
+    p=read_plan(path,sha256);role=p.get('role');name=FIRST_SIDE_NAMES.get(role)
+    need(name is not None and is_first_side(p)and p.get('kind')==FIRST_SIDE_MODEL_FUNCTION
+        and p.get('schema_version')==first_side_schema(role)and p.get('name')==name
+        and Path(path)==EVIDENCE/(name+'_PLAN.json')and p.get('stage')==name.lower()
+        and p.get('profile')==first_side_profile(role)and p.get('output_root')==str(EVIDENCE/name)
+        and type(p.get('max_invocations'))is int and p['max_invocations']==1,'FIRST_SIDE_PLAN_IDENTITY')
+    expected=FIRST_SIDE_DATA_INPUTS if role=='data'else FIRST_SIDE_CORE_INPUTS
+    if role in TRAINING_ROLES:expected=expected|{'initial_result','initial_terminal'}
+    if role=='cold':expected=expected|TRAINING_COLD_INPUTS
+    if role=='scientific':expected=expected|TRAINING_SCI_INPUTS
+    need(type(p.get('inputs'))is dict and set(p['inputs'])==expected
+        and p['inputs']['scope_authorization']==FIRST_SIDE_SCOPE,'FIRST_SIDE_EXACT_INPUTS')
+    need(all(p['inputs'][k]==v for k,v in FIRST_SIDE_SCOPE_DEPENDENCIES.items()),'FIRST_SIDE_SCOPE_DEPENDENCIES')
+    for ref in p['inputs'].values():_typed_ref(ref)
+    if role=='data':
+        reused={'ledger_result':'data_result','ledger_task':'task_contract','ledger_certificate':'target_certificate','target_arrays':'target_arrays'}
+        need(all(p['inputs'][k]==TRAINING_DATA_REFS[v]for k,v in reused.items()),'FIRST_SIDE_ORIGINAL_COMPACT_REFS')
+    if role in TRAINING_ROLES:
+        need(p['inputs']['recipe_reference']['path']==str(EVIDENCE/(FIRST_SIDE_NAMES['initial']+'_PLAN.json'))
+            and p['inputs']['initial_result']['path']==str(EVIDENCE/FIRST_SIDE_NAMES['initial']/'RESULT.json')
+            and p['inputs']['initial_terminal']['path']==str(EVIDENCE/FIRST_SIDE_NAMES['initial']/'TERMINAL.json'),'FIRST_SIDE_OWN_INITIAL_PATHS')
+    binary={k for k,v in p['inputs'].items()if Path(v['path']).suffix!='.json'}
+    need(binary==({'target_arrays'}if role=='data'else{'feature_archive','target_arrays','restore_checkpoint'}if role=='cold'else{'feature_archive','target_arrays'})
+        and all(Path(p['inputs'][k]['path']).suffix==('.pt'if k=='restore_checkpoint'else'.npz')for k in binary),'FIRST_SIDE_BINARY_INPUTS')
+    owners=p.get('source_owners');need(type(owners)is dict and WORKER in owners,'FIRST_SIDE_SOURCE_OWNERS')
+    operator=_typed_ref(p.get('operator'));q=_typed_ref(p.get('source_qualification'))
+    need(operator=={'path':str(REPO/WORKER),'sha256':owners[WORKER]}and Path(q['path']).parent==EVIDENCE
+        and Path(q['path']).suffix=='.json','FIRST_SIDE_SOURCE_Q_OPERATOR')
+    profile=FIRST_SIDE_DATA_EXECUTION if role=='data'else execution_profile()if role=='initial'else training_execution_profile(role)
+    need(p.get('execution')==profile and p.get('limits')==first_side_limits(role,p.get('metadata',{}).get('batch_support'))
+        and all(type(v)is int for v in p['limits'].values())and p.get('output_names')==first_side_output_names(role)
+        and p.get('physical_io')==first_side_physical_io(p),'FIRST_SIDE_RESOURCES_COUNTS_IO')
+    if role!='data':need(p.get('recipe')==RECIPE and 'training_order_identity'not in p,'FIRST_SIDE_UNCHANGED_RECIPE')
+    training=role in TRAINING_ROLES
+    need(p.get('training_authorized')is training and p.get('scientific_fit_authorized')is(role=='scientific')
+        and p.get('bounded_optimizer_updates_authorized')is(role in('warm','cold'))
+        and all(p.get(k)is False for k in('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed',
+            'Entry_Exit_broker_orders_spending_promotion_authority')),'FIRST_SIDE_ROLE_AUTHORITY')
+    root=Path(p['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'FIRST_SIDE_FRESH_ROOT')
+    return {'role':role,'execution':profile,'name':name,'output_root':str(root)}
+
+
+def require_first_side_data_execution(path,sha256,*,bound_metadata,environ=None,argv=None,executable=None,cwd=None):
+    p=read_plan(path,sha256);facts=first_side_launch_facts(path,sha256);args=sys.argv if argv is None else argv
+    preflight=args[-1:]==['--preflight'];expected=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
+    need(p['role']=='data'and Path(Path.cwd()if cwd is None else cwd)==REPO
+        and Path(sys.executable if executable is None else executable).absolute()==REPO/'.venv/bin/python'
+        and len(args)==len(expected)+1 and Path(args[0])==REPO/WORKER and args[1:]==expected,'FIRST_SIDE_DATA_CLI')
+    need(bound_metadata.get('plan')=={'path':str(path),'sha256':sha256}and bound_metadata.get('plan_value')==p
+        and bound_metadata.get('preflight')is preflight and bound_metadata.get('output_root')==facts['output_root']
+        and bound_metadata['payload_guard']['physical_payload_opens']=={},'FIRST_SIDE_DATA_METADATA')
+    env=os.environ if environ is None else environ
+    expected={PREFIX:'true',PREFIX+'_ROLE':'data',PREFIX+'_PLAN_JSON':str(path),PREFIX+'_PLAN_SHA256':sha256,
+        'GX1_CAPPED_CLASS':'audit','GX1_TRAINER_EXECUTION_MODE':'canonical','GX1_TRAINER_MAX_WALL_SECONDS':'600',
+        'GX1_TRAINER_MODEL_MAX_WALL_SECONDS':'570'}
+    need(all(env.get(k)==v for k,v in expected.items())and all(not k.startswith(PREFIX)or k in expected for k in env),'FIRST_SIDE_DATA_PROTECTED_ENV')
+    proof=guards.require_capped_cpu_audit_execution();require_first_side_data_kernel(proof);guards.require_capped_lock_ancestry()
+    return {'role':'data','preflight':preflight,'execution':proof,'training_authority_granted':False,
+        'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}
+
+
+_first_hit_initial_launch_facts=launch_facts
+_first_hit_initial_physical_io=physical_io
+_first_hit_initial_require_execution=require_execution
+
+
+def launch_facts(path,sha256):
+    if is_first_side(read_plan(path,sha256)):return first_side_launch_facts(path,sha256)
+    return _first_hit_initial_launch_facts(path,sha256)
+
+
+def physical_io(plan):
+    return first_side_physical_io(plan)if is_first_side(plan)else _first_hit_initial_physical_io(plan)
+
+
+def require_execution(path,sha256,role,*,bound_metadata,**kwargs):
+    plan=read_plan(path,sha256)
+    if is_first_side(plan)and plan['role']=='data':
+        return require_first_side_data_execution(path,sha256,bound_metadata=bound_metadata,
+            **{k:v for k,v in kwargs.items()if k in('environ','argv','executable','cwd')})
+    return _first_hit_initial_require_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+
+
+
+def require_first_side_data_kernel(proof):
+    expected={'memory_max':4*1024**3,'memory_high':4*1024**3,'swap':512*1024**2,'pids':64,'numerical_threads':1}
+    need(type(proof)is dict and all(type(proof.get(k))is int and proof[k]==v for k,v in expected.items())
+        and type(proof.get('cpu_affinity'))is list and proof['cpu_affinity']==list(range(8))
+        and all(type(v)is int for v in proof['cpu_affinity']),'FIRST_SIDE_DATA_EXACT_KERNEL_CAPS')
+    return proof
