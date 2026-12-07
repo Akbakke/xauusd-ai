@@ -2,42 +2,79 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_DEV_JUNE_SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION`.
-Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+`M5_FIRST_HIT_DEV_JUNE_HANDOVER_READY_RUNTIME_FIX_QUALIFIED_FROZEN002_PENDING`.
+Brukeren ba om overlevering. Hovedmålet er fortsatt aktivt og ikke oppnådd.
+NEXT_RUN_POLICY er eneste statuseier, under `current_work.direction_low_adverse_work`.
+Ingen aktiv jobb eller plan; alle seks globale porter er false. Ingen ny kjøring
+skal utledes fra gamle godkjenninger. frozen001 er mislykket og forbrukt.
 
-DEV_JUNE2026-adaptere er kildekvalifisert:32fokuserte metoder/51undertester
-og uavhengig statisk review18/18 består. Den mekaniske prefix-/ledger-
-uttrekkingen reverserer til originalkilden og består fem TRAIN-paritetsprøver.
-Modell/decoder/loss/TRAIN-statistikker/normalisering/TRAIN-scorer og287andre
-opprinnelige eiere er uendret. Ny DEV-scorer bruker egen2N og begge frosne
-referanser på de samme DEV-kohortene. Dette er forberedelse, ingen senere læring.
-Rå nativeM5-OHLC førJul1 finnes; faktiske6024June-issues/providerjoin/full5TF-
-vinduer/ATR/masker må ennå kvalifiseres. Neste steg er faktisk294eier-SOURCE-Q
-og eksakt CPU-DATA-plan, deretter preflight/fysiskSOURCE/ny engangsadgang.
-Ingen ekte payloadlesing, DATA-/CUDA-jobb eller optimizer er admittert;
-alle seks globale porter er stengt. Juni er gjenbrukt utviklings-VAL, ikke TEST.
+Arbeidssted: `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
+Mac-mappen er lagring. Start med branch/log5, `bash scripts/gx1_handover.sh --check`,
+hele GX1_RULES og dette dokumentet. Ikke start en ny gjennomgang av gamle bevis.
+Evidensrot E: `/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001`.
+Eksakte referanser, status og videre rekkefølge står i
+`E/M5_FIRST_HIT_DEV_JUNE_HANDOVER_20261207_001.json` (SHA 8107efeed42dff84a0bdab288a6d653d2b2633ac39b68211a3597f1cc3f1795b).
 
-[Samlet læringsbevis og alle48H](docs/M5_FIRST_HIT_NATIVE_TRAINING_REVIEW_20261207.json).
-Hazard-NLL er0,90505% lavere; alle96H×side-celler forbedres. Normalisert mark-SSE
-er21,95802% lavere;190/192celler forbedres. Bare5min lowerUP/DOWN forverres
-(+15,6582%/+6,0830%SSE). Ingen horisont/side/checkpoint er valgt bort.
-Neste kildebølge er ærlig DEV_JUNE2026-data/inference: bevar modell/loss/TRAIN-
-scorer og frosne statistikker, bruk egen DEV2N, kvalifiser Juneaksene/full5TF-
-vinduer. Eksisterende TRAIN-sertifikater/scorer kan ikke ommerkes til DEV.
-En nødvendig mekanisk prefix-/ledger-kjerneuttrekking må bevise kildekompatibilitet
-med originalt FINAL3694-checkpoint. Ingen ny data-/evaljobb er admittert.
+## Bekreftet gjort
 
+- FullTRAIN2021–25/354550issues ga2,8324% lavere proper loss mot egenINITIAL-F32.
+  Hazard-NLL forbedret0,90505%; normalisert mark-SSE21,95802%. Dette er fitted
+  TRAIN-læring, ingen senere prognose-/tradingverdi. [Alle48H og bevis](docs/M5_FIRST_HIT_NATIVE_TRAINING_REVIEW_20261207.json).
+- DATA001 er kvalifisert på alle6024June2026-issues: full kausal M5/M15/H1/H4/D1,
+  frosne inputtransformer, korrekt issue-close/lukket M5-WilderATR14, UNKNOWN og
+  cutoffJul1.63B96/hale72 er innen fryst TRAIN-støtte. Ingen modell/refit/TEST.
+  Egne9outputs er fysisk FINAL19-bevart; JSON-review14/14 og integrert review
+  `E/M5_FIRST_HIT_DEV_JUNE_DATA_INTEGRATED_REVIEW_20261207_001.json` består.
+- frozen001 feilet etter36,659673s ved runtime-skjema før modellkopiering:
+  modellkonstruksjon1/checkpointlast1/restore0/forward0/score0/optimizer0.
+  CLAIM/TERMINAL/logger og SOURCE403 er bevart. Gate FAILED_CONSUMED1/0/0;
+  `E/M5_FIRST_HIT_DEV_JUNE_FROZEN_RUNTIME_FAILURE_REVIEW_20261207_001.json`.
+- Årsaken er isolert: aktive CUDA-/FP32-flagg ble sendt til kompatibilitets-
+  kontrollen, som krever komplett `plan.metadata.runtime`. Produksjonsrettelsen
+  endrer bare dette ene kallargumentet. Aktivt utførelsesbevis bevares.
+  Kontraktnavnet og én testforventning flyttes001→002, siden001 er forbrukt.
+- Tre fokuserte CPU-tester består med reell runtime-/skjemavalidering, ikke
+  no-op-mock.294kildebookends like, ingen genuin payload/CUDA/forward/optimizer.
+  Kvittering `E/M5_FIRST_HIT_DEV_JUNE_RUNTIME_REPAIR_FOCUSED_20261207_001_RECEIPT.json`
+  SHA3fbe070ae9c010f1378203f07c84cc217f5e3954acacadfacd79b1bf407340d1.
+  Originale32metoder/51undertester og øvrige beståtte kontroller gjenbrukes.
 
-SCI er COMPLETE/exit0, forbrukt1/1/0. Worker5794,582458s/parent5805,039148s;
-eksakte38tellere:3694updates/7388forwards/709100rader,15egnecheckpoints og
-B96-sluttavlesning på alle354550TRAIN-issues/48horisonter/begge sider.
-ProperTRAIN-score2,404445453955287 mot egenINITIAL-F32 2,4745342042900424
-(−2,832401759%). Dette er kvalifisert fittedTRAIN-læring, ikke senere-perioderesultat
-eller edge. Alle seks globale porter og SCI-gaten er stengt; ingen aktivjobb.
-Egne outputs er fysisk FINAL58-bevart og uavhengig review17/17 består. Ingen refit/ekstraepoch.
-SSH-observatørsesjonen mistet forbindelsen; egne native terminal/actual_exit og
-guard bekrefter normal exit0. Jobben er ikke relansert. Neste etter sluttkontroll
-er separat kvalifisert frossen Juni2026 utviklingskontroll; TEST er forseglet.
+## Ikke gjort og neste nødvendige steg
+
+Ingen juni-prognose eller juni-score finnes ennå. frozen002 har ingen plan,
+ny source-Q, preflight, SOURCE eller engangsadgang. Tidligere Qb22 tilhører
+kilden før rettelsen og må ikke brukes mot nåværende kilde.
+
+1. Lag **bare private backupv021** fra fungerende v020. v021 er ikke implementert;
+   de tre hjelper-/testfilene og gjenbruksbeviset er bekreftet fraværende.
+   Bevar alle v020-bytes/roller og fysiske/numeriske kjerner via inversjonsbevis.
+   Legg til bare eksakt frozen002 og de fire navn-/pin-avhengige inngangsvaktene.
+   Original Scope840/proposed_names001 og DATA001-seals beholdes; amendment002
+   autoriserer002 via obligatorisk `Q.source_amendment`. DATA-parent bruker
+   opprinnelig v020-sti/pins. Kvalifiser bare nye fokuserte metadatavakter i4G-cap.
+2. Publiser faktisk source-Q for gjeldende endelige HEAD/294eiere med
+   `source_amendment` = amendment002 SHA8d32cc5ab89c537bf6c4661a1d32664b23229c7096c05cf9aff11754b4ebd280.
+   De290andre eierne og alle modell-/loss-/statistikk-/normaliseringsfunksjoner
+   er uendret. Bare fire kildepins er oppdatert; eksakte verdier finnes i JSON-overleveringen.
+3. Gjenbruk ferdig, **ukjørt** `E/gx1_first_hit_dev_june_frozen_plan_payload_20261207_002.py`
+   SHA6a22af896d15ef52f636280fd6b9738e88f129de9f89d0208976e417b5ba4861.
+   AST/inversjonsbevis finnes, men ingen import/kompilering/kjøring er utført.
+   Kjør én faktisk metadatakompilering i audit4G med ekte ny Q/HEAD, registrer
+   frozen002 PREPARED, og kvalifiser eksakt20G-preflight/fersk signert+NVML200W,
+   fysisk SOURCE og ny engangsadgang. Ingen gammel plan relanseres.
+4. Les egen SCI-FINAL3694 modell-only på alle6024June-issues:63B96forwards,
+   25inputs/14åpninger/7outputs, null optimizer/backward/refit. Bevar FINAL og
+   sammenlign alle48H/begge sider med begge frosne referanser på samme DEV-kohorter.
+
+Dette ligger innen stående lokal autoritet; neste integrator trenger ikke spørre
+brukeren på nytt om allerede autorisert klargjøring. Én capped tung CURRENT-jobb,
+alle vakter/TF/genuine indikatorer bevares. Juni er gjenbrukt utviklings-VAL;
+TEST/live/paper/broker/ordre/spending/promotion og ekstra trening er stengt.
+Én issue-M5-ATR14/close gjelder alle48horisonter5–240min; ingen TF-spesifikke
+fem grenser. Beregningshorisonten er ingen holdetids-/stopregel.
+
+Detaljert SCI er COMPLETE/exit0, forbrukt1/1/0, modellfit fra fersk factory;
+FINAL58 og integrert review er bevart. Ingen ekstra epoch eller relansering.
 
 COLD er COMPLETE/exit0 og forbrukt1/1/0. Eget CURSOR001 ble gjenopptatt i en
 ny prosess; ett tail22-steg ga eksakt full10-/outside-paritet mot eget

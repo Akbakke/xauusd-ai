@@ -1537,3 +1537,10 @@ nye statistikkfit eller utvalg etter forbedring. Bare eget SCI-FINAL3694 kan gi
 modellvektene; hele checkpointidentiteten autentiseres før modell-only restore,
 uten optimizer, backward eller refit. TEST forblir forseglet. Kildekontroller
 kvalifiserer ikke faktiske DEV-data, senere prognoseforbedring eller tradingverdi.
+
+Checkpointets runtime-kompatibilitet kontrolleres mot det komplette frosne
+beviset i `plan.metadata.runtime`, som i eksisterende COLD-/frossen-
+restore. Den aktive CUDA-/FP32-flaggpakken fra `future_cuda_seed_and_runtime`
+er en annen type og bevares som utførelsesbevis; den er ingen erstatning for
+metadataene. Reell skjemavalidering skal inngå i caller-/restore-regresjonen.
+Et mislykket engangsforsøk bevares og forbrukes; rettet avlesning får ny identitet.

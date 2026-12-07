@@ -162,7 +162,7 @@ class FirstHitFrozenEvalTests(unittest.TestCase):
             self.bundle()
         self.assertEqual({x for x in sys.modules if x=='torch'or x.startswith('torch.')},before)
     def test_normative_roles_profiles_names_limits_outputs_and_dynamic_tail(self):
-        self.assertEqual(e.ROLES,('data','frozen'));self.assertEqual(e.NAMES['frozen'],'M5_FIRST_HIT_DEV_JUNE_FROZEN_20261207_001')
+        self.assertEqual(e.ROLES,('data','frozen'));self.assertEqual(e.NAMES['frozen'],'M5_FIRST_HIT_DEV_JUNE_FROZEN_20261207_002')
         for role in e.ROLES:
             limits=e.role_limits(role,193);self.assertTrue(all(type(v)is int for v in limits.values()))
             for key in e.ZERO_WORK:self.assertEqual(limits[key],0)

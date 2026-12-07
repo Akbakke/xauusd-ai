@@ -11,6 +11,14 @@ def counts(role='data'):return dict.fromkeys(contract.role_limits(role,6024),0)
 def tr(path):return {'path':str(path),'sha256':'1'*64}
 
 
+def runtime_metadata_fixture(core):
+    return {'schema_version':'gx1_native_future_state_cuda_runtime_proof_v1','status':'VERIFIED_IDLE_RUNTIME_CURRENT_BOOT',
+        'observed_utc':'2026-12-07T00:00:00+00:00','source_commit':'a'*40,'wsl_boot_id':'synthetic-boot','physical_windows_boot_id':1,
+        'library_versions':{'python':'synthetic','numpy':'synthetic','torch':'synthetic','torch_cuda':'synthetic','cudnn':1},
+        'gpu':{'index':0,'uuid':core.FUTURE_CUDA_GPU_UUID,'name':'synthetic GPU','driver_version':'synthetic','total_memory_bytes':core.LARGER_VRAM_MAX+1},
+        'idle':{'gpu_compute_processes':[],'current_project_model_processes':[]},'cuda_initialized':False,'no_model_or_checkpoint_opened':True}
+
+
 def provider_fixture():
     from gx1.contracts import market_state_native_m5_feature_inputs_v1 as features
     from gx1.features import htf_features as htf
@@ -109,13 +117,44 @@ class JuneFrozenWorkerTests(unittest.TestCase):
         class Tiny(torch.nn.Module):
             def __init__(self):super().__init__();self.weight=torch.nn.Parameter(torch.tensor([1.]));self.register_buffer('fixed',torch.tensor([3.]))
             def trainable_named_parameters(self):return self.named_parameters()
-        model=Tiny();state={k:v.detach().clone()for k,v in model.state_dict().items()};state['weight'].fill_(2.);trajectory={'schedule':{'synthetic':True},'runtime_compatibility':{},'optimizer_parameter_names':['weight']};binding=tr('/synthetic/SCI_PLAN.json')
+        runtime=runtime_metadata_fixture(core)
+        model=Tiny();state={k:v.detach().clone()for k,v in model.state_dict().items()};state['weight'].fill_(2.);trajectory={'schedule':{'synthetic':True},'runtime_compatibility':{k:runtime[k]for k in('library_versions','gpu')},'optimizer_parameter_names':['weight']};binding=tr('/synthetic/SCI_PLAN.json')
         checkpoint={'schema_version':'gx1_native_future_state_training_checkpoint_v1','trajectory':trajectory,'producer':{'original_plan':binding},'position':{'cursor':3694},'model_state':state,'optimizer_state':{},'scheduler_state':None,'rng_state':{},'training':True,'optimizer_parameter_names':['weight'],'steps':[None]*3694,'scores':{}}
         proof=train.checkpoint_proof(checkpoint);docs={'checkpoint_receipt':{'proof':proof,'outside':{'same':True}}};plan={'inputs':{'parent_scientific_plan':binding,'checkpoint':tr('/synthetic/FINAL003694.pt'),'target_extraction_compatibility':tr('/synthetic/proof.json')}}
-        with patch.object(worker,'_checkpoint_trajectory',return_value=trajectory),patch.object(train,'position',return_value={'cursor':3694}),patch.object(train,'runtime_compatible'),patch.object(core,'training_rng',return_value={}),patch.object(first,'_outside',return_value={'same':True}),patch.object(torch.optim,'AdamW',side_effect=AssertionError('NO_OPTIMIZER')):
-            result=worker.restore_frozen(model,checkpoint,plan,docs,{});self.assertFalse(result['optimizer_constructed_or_restored']);self.assertTrue(model.training);self.assertEqual(model.weight.item(),2.);self.assertEqual(train.checkpoint_proof(checkpoint),proof)
+        with patch.object(worker,'_checkpoint_trajectory',return_value=trajectory),patch.object(train,'position',return_value={'cursor':3694}),patch.object(core,'training_rng',return_value={}),patch.object(first,'_outside',return_value={'same':True}),patch.object(torch.optim,'AdamW',side_effect=AssertionError('NO_OPTIMIZER')):
+            result=worker.restore_frozen(model,checkpoint,plan,docs,runtime);self.assertFalse(result['optimizer_constructed_or_restored']);self.assertTrue(model.training);self.assertEqual(model.weight.item(),2.);self.assertEqual(train.checkpoint_proof(checkpoint),proof)
             bad=copy.deepcopy(checkpoint);bad['optimizer_state']={'corruption':1}
-            with self.assertRaisesRegex(RuntimeError,'AUTHENTIC_ALL10_BEFORE_MODEL_COPY'):worker.restore_frozen(model,bad,plan,docs,{})
+            with self.assertRaisesRegex(RuntimeError,'AUTHENTIC_ALL10_BEFORE_MODEL_COPY'):worker.restore_frozen(model,bad,plan,docs,runtime)
+            with patch.object(model,'load_state_dict',side_effect=AssertionError('NO_MODEL_COPY_BEFORE_REAL_SCHEMA')):
+                with self.assertRaisesRegex(ValueError,'FUTURE_CUDA_RUNTIME_SCHEMA'):worker.restore_frozen(model,checkpoint,plan,docs,{'device':'cuda:0','gpu':runtime['gpu']})
+
+    def test_frozen_caller_routes_full_metadata_to_real_validator_before_forward(self):
+        import torch
+        from gx1.audit import native_future_state_training_v1 as train
+        from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+        from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first
+        from gx1.models import native_m5_first_hit_opportunity_v1 as model_owner
+        runtime=runtime_metadata_fixture(core);original={k:runtime[k]for k in('library_versions','gpu')}
+        active={'CUBLAS_WORKSPACE_CONFIG':':4096:8','deterministic_algorithms':True,'cudnn_deterministic':True,
+            'cudnn_benchmark':False,'matmul_allow_tf32':False,'cudnn_allow_tf32':False,'autocast':False,
+            'parameter_dtype':'float32','device':'cuda:0','gpu':runtime['gpu'],'cuda_usable_memory_bytes':runtime['gpu']['total_memory_bytes']}
+        with self.assertRaisesRegex(ValueError,'FUTURE_CUDA_RUNTIME_SCHEMA'):train.runtime_compatible(original,active)
+        class BeforeForward(Exception):pass
+        model=types.SimpleNamespace(research_objective={'synthetic':'contract'},trainable_named_parameters=lambda:iter(()))
+        factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,
+            'factory_state':{'fixture':True},'outside':{'same':True},'optimizer_parameter_names':[]}
+        checkpoint={'in_memory_only':True};binding=tr('/synthetic/FINAL003694.pt')
+        plan={'metadata':{'runtime':runtime},'inputs':{'checkpoint':binding},'architecture':{}}
+        docs={k:{}for k in('normalization','input_binding','task_contract','target_certificate','fit_statistics')}
+        docs.update(initial_result={'factory':factory},checkpoint_receipt={'parent_process':{}})
+        def validate_then_stop(model_arg,checkpoint_arg,plan_arg,docs_arg,current_runtime):
+            self.assertIs(checkpoint_arg,checkpoint);train.runtime_compatible(original,current_runtime)
+            self.assertIs(current_runtime,runtime);raise BeforeForward()
+        before=torch.cuda.is_initialized();c=counts('frozen')
+        with patch.object(worker,'qualify_context',return_value=({},{})),patch.object(core,'future_cuda_seed_and_runtime',return_value=active),patch.object(model_owner,'build_model',return_value=model),patch.object(first,'_state',return_value={'fixture':True}),patch.object(first,'_outside',return_value={'same':True}),patch.object(core,'require_checkpoint_parent_stopped'),patch.object(worker,'ref',return_value=binding),patch.object(torch,'load',return_value=checkpoint),patch.object(worker,'restore_frozen',side_effect=validate_then_stop)as restore,patch.object(first,'_forward',side_effect=AssertionError('NO_FORWARD')),patch.object(worker,'publish',side_effect=AssertionError('NO_PUBLICATION')):
+            with self.assertRaises(BeforeForward):worker.frozen_inference(plan,Path('/synthetic'),docs,c)
+        self.assertEqual(restore.call_count,1);self.assertEqual(c['NN_forwards'],0);self.assertEqual(c['optimizer_updates'],0)
+        self.assertEqual(torch.cuda.is_initialized(),before)
 
     def test_each_actual_DEV_batch_support_checked_before_TRAIN_loss_SUMS(self):
         from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first

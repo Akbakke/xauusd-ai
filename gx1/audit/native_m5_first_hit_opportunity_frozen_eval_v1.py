@@ -377,7 +377,7 @@ def frozen_inference(plan,root,docs,counts):
     factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,'factory_state':first._state(model),'outside':first._outside(model),'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()]}
     need(factory==docs['initial_result']['factory'],'UNCHANGED_FACTORY_ROUTE_NOT_INITIAL_WEIGHT_LOAD');core.require_checkpoint_parent_stopped(docs['checkpoint_receipt']['parent_process'])
     need(ref(plan['inputs']['checkpoint']['path'])==plan['inputs']['checkpoint'],'CHECKPOINT_BEFORE_SHA');checkpoint=torch.load(plan['inputs']['checkpoint']['path'],map_location='cpu',weights_only=True);_count(counts,'checkpoint_loads');need(ref(plan['inputs']['checkpoint']['path'])==plan['inputs']['checkpoint'],'CHECKPOINT_AFTER_SHA')
-    authenticated=restore_frozen(model,checkpoint,plan,docs,runtime);_count(counts,'model_restores');del checkpoint
+    authenticated=restore_frozen(model,checkpoint,plan,docs,plan['metadata']['runtime']);_count(counts,'model_restores');del checkpoint
     checkpoint_ref=publish(root,'CHECKPOINT_AUTHENTICATION.json',authenticated);qualification_ref=publish(root,'INPUT_QUALIFICATION.json',input_proof)
     n=ctx['rows'];target=ctx['target'];prediction={LOGIT_KEY:np.empty((n,48,2),np.float32),MARK_KEY:np.empty((n,48,2,2),np.float32),VALID_KEY:np.empty((n,48,2),bool),'issue_ns':target['issue_ns'],'source_rows':target['source_rows']}
     total=first._score_accumulator(48);total['per_horizon_raw_mark_squared_sums']=np.zeros((48,2,2),np.float64);before,outside=first._state(model),first._outside(model)
