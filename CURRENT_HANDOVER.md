@@ -2,10 +2,27 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_JOINT_SELECTOR_002_CORRECT_ROLE_SOURCE_QUALIFIED`.
+`M5_H48_JOINT_SELECTOR_COMPLETE_NO_CONSISTENT_GAIN`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
-Siste ekte terminal: `M5_H48_FIRST_HIT_RISK_05ATR_20261207_001`, COMPLETE/exit0,
+Siste ekte terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
+155,566713s.3NPZ/12felt/6SHA/9åpninger;nullNN/fit.288kandidat-/96fullakse-/960par-/
+384beholdt-/avstått-grupper målt på alle48H/begge modeller.96førstehit-referanser
+er eksakt uendret og C=B-side på felles valgte issues. Plan forbrukt1/1/0; alle
+seks globale porter og joint-gaten stengt. SOURCE67 og FINAL22 er fysisk fullsync/hash/readback-bevart; review15/15 består.
+Integrert sluttbevis og all48H-vurdering er registrert i policy. Ingen aktivjobb eller adopsjon av ny selector.001forblir retired0claims.
+
+FastParetoC gir ingen konsistent felles kvalitetsforbedring. Dekning normal
+41,820–74,185%, reverse72,896–99,015%; ingen ugyldige/negativeMAE-/ordensbrudd.
+CvsB på felles issues er identisk0 og er ingen forbedring. Beholdt mot avstått B
+har blandede treff-/risikofunn. På samme C-valgte issues mot terminalA er event-
+forskjellens øvre identifikasjonsgrense<0 ved14normal/21reversehorisonter, aldri
+nedre>0. Pairedriskens OHLC-mean-differansebounds omfatter0 vedalle48/beggemodeller.
+Dette gjelder én fast regel på TRAIN, ikke alle mulige felles metoder eller
+årsaken til hele treningssvikten. Ingen selector er promotert.
+[Alle48H](docs/M5_H48_JOINT_SELECTOR_05ATR_REVIEW_20261207.json).
+
+Forrige førstehitterminal: `M5_H48_FIRST_HIT_RISK_05ATR_20261207_001`, COMPLETE/exit0,
 259,810914 s; 3NPZ/12felt/6SHA/9åpninger; nullNN/fit. Alle48H/begge sider,
 96wholeaxis-/5760frosnebin-paneler er målt. Plan forbrukt1/1/0; alle seks globale
 porter og firsthit-gaten er stengt. SOURCE57 og FINAL22 er fysisk fullsync/hash/readback-bevart; review15/15 består.
@@ -21,7 +38,7 @@ Førstetid-uidentifisert=0 på alle48H i dette datasettet; ingen generell impute
 Alle48H/4modell-sidegrupper har høyere gjennomsnittlig førstehit-L/U i topp enn bunn
 for egen og motsatt MFE-rangering; ingen-treff-adverse er også høyere i topp.
 Dette støtter aktivitets-/risikoutveksling, ikke en kausal dom over alle modellhoder.
-De fire predikerte MAE-hodene er ikke rangert i denne kontrollen.
+Denne førstehitkontrollen rangerte MFE; felles MAE-sidevalg er senere vurdert i002 over.
 [Alle48H](docs/M5_H48_FIRST_HIT_RISK_05ATR_REVIEW_20261207.json).
 
 Intrabar L/U er konservative bounds; ingen-treff-adverse gjennomH er ikke realisert
@@ -55,7 +72,7 @@ er konsistent med felles aktivitetslæring, ikke bevis for bare volatilitet.
 Normal5minUP: eventrate39,1569%, øverste egenMFE-desil53,1934%. Alle fire modell-/
 sidegrupper har høyere topdesil-eventrate enn egenprevalens ved alle48horisonter.
 Men både lower/upper-MAE før globalt gunstig ekstrempunkt er høyere i top enn bunn
-overalt. Lite motbevegelse før FØRSTE0,5-treff er ikke målt.
+overalt. Første0,5-treff-risiko ble ikke målt i denne eventauditen; senerekontroller er oppsummert over.
 
 Opp/ned-kontrastens rangering bytter mønster ved ALLE48horisonter: normalUP-AUC
 0,5204–0,5947/DOWN0,4096–0,4732, reverseUP0,4468–0,4723/DOWN0,5325–0,5523.
@@ -261,31 +278,20 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste kontroll: felles bruk av MFE- og MAE-prognoser
+## Neste vitenskapelige kontroll
 
-Kildeworker443–449 velger side kun fra terminalfortegn. MFE/MAE-prognoser inngår
-ikke i dette diagnostiske sidevalget. Dette er en konkret vurderingsfrakobling,
-ikke en bevist årsak til hele treningssvikten. Ny kilde er kvalifisert:14 unike
-fokuserte tester (én fixtureNameError rettet/rerun, original bevart), statisk16
-og backupv015 med6 tester. Bibliotek9a og førstehit-stream er uendret.
-Ny kilde-scope er publisert;
-statuseier `multi_hour_path_alignment.joint_selector_assessment`; ingen aktivplan.
-001preflight stanset på kopiert ROLE før CLAIM/NPZ.001plan er immutable/retired,
-ingen relansering. Ny002kilde retter bare identiteter/ROLE og binder korrektrolle
-eksplisitt:3 berørte metadataPASS/uavhengigdelta8/backup3. Alle matematiske og
-I/O-funksjoner er uendret;14 metode- og6guardtester gjenbrukes. Ny002plan/preflight
-gjenstår; samme metode/risikogrenser/caps og alle seks globale porter er stengt.
-
-Én fast offlinekontroll: A=terminalsign, B=MFE-kontrastsign, C=dominans i alle
-seks pathmiddel (størreMFE/lavereMAElo+hi, én streng). Ellers UNDECIDED, ikke FLAT.
-C er et filter av Bs side når kontrasten er uliknull; derfor vurderes både
-C-beholdte og C-uavklarte B-issues, pluss C-valg ved MFE-ties. Ingen vekter,
-risikoterskel, hold-/stoppregel eller forhåndspåstand om edge. Fullakse LONG/SHORT
-og matchede forecastbestemte kohorter beholdes. Førstehit/opprinnelige masker
-håndteres separat; parevent-known bruker avledet positiv evidens/kjent ingen treff.
-Sammeside forskjeller er eksakt0; motsattside risikodifferanse har OHLC-bounds.
-Kun privatkilde/fokuserte tester før ny kvalifisert plan/preflight/SOURCE/admission.
-Ingen ONLINE-endring, NN, fit eller handel er admitted; TEST forblir forseglet.
+Statuseier `multi_hour_path_alignment.joint_selector_assessment`.002 er fullført/
+reviewet og fysisk SOURCE67/FINAL22-bevart.001 er retired uten claim/data, aldri relanser.
+Kildegapet er målt: terminalfortegn alene valgte side i gammelt scorekort. Den
+faste A/B/C-kontrollen viser at en enkel Pareto-kobling til de fire MAE-hodene
+ikke er en konsistent løsning. C skal derfor ikke promoveres til senere score.
+Neste kildearbeid skal definere én matchet læringsoppgave for første0,5-treff og
+første-treff-adverse, med alle genuine inputs/femTF/48H/begge sider beholdt.
+Gammelt global-MFE/globalpeak-MAE er en annen oppgave; dette beviser ikke at
+MSE forårsaket utfallet eller at indikatorene/alle felles metoder er verdiløse.
+Output/loss/masker/initialbaseline/referanser må defineres før eventuell ny fit.
+Ingen ny arkitektur, sannsynlighetskalibrering, nyttevekt, risikoterskel, NN, fit
+eller ONLINE-adopsjon er valgt/admitted. TEST forblir forseglet.
 
 ## Arbeidsgrenser
 
