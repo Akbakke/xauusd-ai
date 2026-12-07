@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_JOINT_SELECTOR_SOURCE_QUALIFIED_NO_PLAN`.
+`M5_H48_JOINT_SELECTOR_002_CORRECT_ROLE_SOURCE_QUALIFIED`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
 Siste ekte terminal: `M5_H48_FIRST_HIT_RISK_05ATR_20261207_001`, COMPLETE/exit0,
@@ -269,7 +269,12 @@ ikke en bevist årsak til hele treningssvikten. Ny kilde er kvalifisert:14 unike
 fokuserte tester (én fixtureNameError rettet/rerun, original bevart), statisk16
 og backupv015 med6 tester. Bibliotek9a og førstehit-stream er uendret.
 Ny kilde-scope er publisert;
-statuseier `multi_hour_path_alignment.joint_selector_assessment`, ingen aktivplan.
+statuseier `multi_hour_path_alignment.joint_selector_assessment`; ingen aktivplan.
+001preflight stanset på kopiert ROLE før CLAIM/NPZ.001plan er immutable/retired,
+ingen relansering. Ny002kilde retter bare identiteter/ROLE og binder korrektrolle
+eksplisitt:3 berørte metadataPASS/uavhengigdelta8/backup3. Alle matematiske og
+I/O-funksjoner er uendret;14 metode- og6guardtester gjenbrukes. Ny002plan/preflight
+gjenstår; samme metode/risikogrenser/caps og alle seks globale porter er stengt.
 
 Én fast offlinekontroll: A=terminalsign, B=MFE-kontrastsign, C=dominans i alle
 seks pathmiddel (størreMFE/lavereMAElo+hi, én streng). Ellers UNDECIDED, ikke FLAT.
