@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_H48_ORDER_CONTROL_PRESERVED_REVERSE_YEAR_AUDIT_NEXT",
+  "status": "M5_H48_REVERSE_YEAR_DIAGNOSIS_002_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -44919,75 +44919,28 @@
           }
         },
         "frozen_prediction_diagnosis": {
-          "status": "COMPLETE_CONSUMED_PHYSICALLY_PRESERVED",
+          "status": "REVERSE_002_SOURCE_AND_BACKUP_QUALIFIED_NO_PLAN",
           "scope_authorization": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_SCOPE_20261207_001.json",
-            "sha256": "47ef89519c06c8eaec4b831681dd68e65b6a24391063cead659697d548191e7b"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_SCOPE_20261207_002.json",
+            "sha256": "e403ccc39ff4d93548623eb9af2fe6234a6df01fa77df42246f24477fc5f8e0f"
           },
           "source_preparation_authorized": true,
           "execution_authorized": false,
           "training_authorized": false,
           "TEST_authorized": false,
           "source_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_SOURCE_QUALIFICATION_20261207_001.json",
-            "sha256": "f452ccef5b5b214be46808b332ff9f8aa75368d355c88a859a3e0a8f8c18ed85"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_SOURCE_QUALIFICATION_20261207_002.json",
+            "sha256": "4baaa76a4c611c0c764275507cc478778d73f7661c85e77051bc3ab3c12c0298"
           },
-          "jobs": {
-            "zero_nn_frozen_prediction_diagnosis": {
-              "stage": "m5_h48_frozen_prediction_dispersion_20261207_001",
-              "plan": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001_PLAN.json",
-                "sha256": "2ceb00e7e83ec6940f689166e54c7ca6f1766b9d9714ad2fc973db85863b4a20"
-              },
-              "status": "COMPLETE_CONSUMED_PHYSICALLY_PRESERVED",
-              "result": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001/RESULT.json",
-                "sha256": "9270652434b187c8f5e7cba7596783e5e3650b28c0b421d1f642e08e3cd6fd8f"
-              },
-              "terminal": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001/TERMINAL.json",
-                "sha256": "0199af3ef416468a22bed317e6e9e416671c3a25fa7d842539a53d17a848a9b1"
-              }
-            }
-          },
-          "backup_helper_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_DISPERSION_BACKUP_SOURCE_QUALIFICATION_20261207_001.json",
-            "sha256": "8152114dcd551233c398067317d4316b497890390037d10244bb5bd8feaba82f"
-          },
-          "preflight": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001_PREFLIGHT_RECEIPT.json",
-            "sha256": "fa7cae46c8db4f248427bdc1f7774df9552b57164904eed98347812fe5834573"
-          },
-          "active_plan": null,
-          "scientific_analysis": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_DISPERSION_SCIENTIFIC_ANALYSIS_20261207_001.json",
-            "sha256": "3c0f145bcc9aae365e4f6103d00025716763a3d388da6527d21ca38a1f707c3d"
-          },
-          "next_selected_falsifiable_design": {
-            "status": "DESIGN_ONLY_NO_PLAN_OR_EXECUTION",
-            "change": "Reverse only complete TRAIN minibatch visitation; preserve chronology within all five genuine input sequences.",
-            "comparator": "Reuse completed genuine normal-order fresh-factory fullTRAIN SCI.",
-            "fixed": "Same354550TRAINrows/true masks/globalTRAINmean/RMS/336weights/model/seed/AdamW/batch96/3694updates/onepass; originaltail22becomesfirstbatch.",
-            "question": "Does temporal error advantage follow lastvisited years? Unchangedcalendarpattern weakens simpleorder explanation.",
-            "authority": "Source design only; fresh exact scope/sourcequalification/oneuse mechanics/physicalSOURCE/admission required before any newfit."
-          },
-          "FINAL_backup": {
-            "receipt": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001_FINAL_RECEIPT.json",
-              "sha256": "e8297fc5db08893147259c77b5f46d64b2779cabb9948255b928937e1354951d"
-            },
-            "manifest": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001_FINAL_MANIFEST.json",
-              "sha256": "cfeb57881fed802e935055182f5f3f9d6c465b6729fb350e35e29087faac4db6"
-            }
-          },
-          "integrated_review": {
+          "jobs": {},
+          "previous_completed_stage": "m5_h48_frozen_prediction_dispersion_20261207_001",
+          "previous_integrated_review": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_DISPERSION_INTEGRATED_REVIEW_20261207_001.json",
             "sha256": "c5707f90df8ee1fcafb09477a1d4e02fc4f0a1207dbe072986a45655bbb6712c"
           },
-          "independent_completion_review": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_001_INDEPENDENT_JSON_REVIEW_20261207_001.json",
-            "sha256": "c566e529b65033e211e7b088ddd4c90a8655a082833ebb5ef5ef7db5e742549a"
+          "backup_helper_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_DISPERSION_002_BACKUP_SOURCE_QUALIFICATION_20261207_001.json",
+            "sha256": "22fd2a9827f231a97037adeeb50fb8f21ac5522fb50cd6de4286ba6bffd632cf"
           }
         },
         "order_control": {

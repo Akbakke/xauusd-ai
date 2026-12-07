@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_ORDER_CONTROL_PRESERVED_REVERSE_YEAR_AUDIT_NEXT`.
+`M5_H48_REVERSE_YEAR_DIAGNOSIS_002_SOURCE_QUALIFIED`.
 Målet er nyttig retning fra 5 minutter til flere timer, helst med liten MAE før MFE.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
@@ -27,7 +27,12 @@ ved95/175min er ikke markeds-FLAT.95-pathsammenligning bruker ekte felleskohort.
 Neste kontroll: separat kvalifisert null-NN års-/spredningsaudit på allerede frosne
 reverse-prognoser og samme DATA002-fasit, med uendret global TRAIN-middel/RMS.
 Sammenlign eksisterende normale årsresultater. Ingen ny fit trengs for dette.
-Private _002-audit/v012-kopier er kun kildeklare med SCOPE=None; ingen ny plan.
+Scope e403ccc3… er bundet. Auditkilde4baaa76a… og v012-backup22fd2a98…
+er kvalifisert. Alle funksjonskropper/matematikk/I/O er identiske med audit001;
+kun identitet/path/scope er endret. De12 opprinnelige mattestene gjenbrukes;
+3 berørte metadata/gatetester besto. Backup6 tester gjenbrukt/2 berørte besto.
+Ingen ny plan, binaryåpning eller utførelsesadmisjon.
+Tidligere normal-audit001 er bevart i sin forbrukte top-gate og separate kvitteringer.
 Modell/input/target/provider/forward/loss/factory/cap/sharedfull10 er uendret.
 Normal-SCI SOURCE338/FINAL55 og normal null-NN SOURCE44/FINAL21 er bevart.
 Reverse WARM/COLD er SOURCE338/340 og FINAL33/26 bevart. Alle fem år er TRAIN;
