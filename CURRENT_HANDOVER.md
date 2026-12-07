@@ -2,8 +2,25 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_NATIVE_INITIAL_SOURCE_QUALIFIED_PLAN_PREPARATION`.
+`M5_FIRST_HIT_NATIVE_INITIAL_QUALIFIED_TRAINING_SOURCE_PENDING`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+Ny native INITIAL fullførte1385,471942s: modell1/3694B96-forwards/all354550rader,
+oppdateringer0. Råfactoryutganger og state/RNG/modes er eksakt bevart.
+ModelF32-score2,4745342042900424 mot frosset F64-konstant2,4745342042900567;
+dette er fabrikkbaseline, ingen læringsforbedring. Egne INITIAL.pt/råprediksjoner
+er fysisk FINAL25 fullsync/hash/readback-bevart og uavhengig review15/15 består. Ingen aktiv jobb eller plan.
+
+
+Fersk INITIAL-plan `M5_FIRST_HIT_TASK_INITIAL_20261207_001` er forberedt,
+COMPLETE/exit0 og forbrukt1/1/0. Faktisk JSON-modellkontrakt/runtime er kompilert uten payloads
+eller CUDA-initialisering. Source95fd binder290eiere/38tellere/12planlagteåpninger.
+Native metadata-preflight består; v018 backup-rute har7guards og10statiske kontroller.
+Første telemetritimeout er bevart; ny signert lesing og preflight bestod uten
+endring av tjeneste, kilde eller vakter. Neste er fysisk
+SOURCE339 er fysisk fullsync/hash/readback-bevart. Én INITIAL er nå tillatt;
+terminalen er bekreftet. Alle seks globale porter og INITIAL-gaten er stengt.
+
 
 DATA-plan `M5_FIRST_HIT_TASK_DATA_20261207_001` er COMPLETE/exit0, forbrukt 1/1/0.
 Privat produsent/backup har 13 unike fokuserte metoder kvalifisert som 8 første
@@ -19,8 +36,8 @@ og én konkret testisolasjon rettet og bestått separat; ingen produksjonskode
 ble endret for testrettelsen. Original FAIL-kvittering er bevart. Én issue-M5-Wilder ATR14 og startpris gir samme
 0,5-ATR-prisgrense gjennom alle 48 horisonter; M5/M15/H1/H4/D1 er fortsatt
 fulle genuine inputs, ikke fem terskelskalaer. Eget kompakt ledger og nye
-TRAIN-statistikker er nå kvalifisert på alle 354550 rader og 96 hazardhoder. [DATA-bevis](docs/M5_FIRST_HIT_TASK_DATA_REVIEW_20261207.json). Ny native INITIAL,
-læring og generalisering er ikke gjennomført. Ingen DATA-/treningsjobb er
+TRAIN-statistikker er nå kvalifisert på alle 354550 rader og 96 hazardhoder. [DATA-bevis](docs/M5_FIRST_HIT_TASK_DATA_REVIEW_20261207.json). Ny native INITIAL er nå gjennomført;
+læring og senere generalisering er ikke testet. Ingen DATA-/treningsjobb er
 admittert av SOURCE-scope alene. DATA-planen er nå forbrukt; ingen jobb kjører. Metoden står i [NATIVE_LEARNING](docs/NATIVE_LEARNING.md).
 
 Forrige selector-terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
@@ -296,36 +313,31 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste arbeid: egen native INITIAL for første-treff-oppgaven
+## Neste arbeid: måle læring på første-treff-oppgaven
 
-INITIAL-worker, eksekveringseier og additiv capped-rute er kildekvalifisert:
-59 unike fokuserte CPU-tilfeller (58 første PASS + ett separat rettet TEST-tilfelle),
-uavhengig statisk review15/15. Gammel63-kvalifisering gjenbrukes. De fem
-launcher-tilleggene kan fjernes og gjenskaper alle gamle bytes/vakter eksakt.
-Ingen genuine payloads/native bygging/forwards eller optimizer er kjørt.
-Neste er backup-rute, eksakt SOURCE-Q/plan og separat fysisk/admisjonskontroll.
+Egen fullTRAIN INITIAL er gjennomført og kvalifisert. SOURCE339 og FINAL25
+er fysisk fullsync/hash/readback-bevart; uavhengig review15/15 består.
+[Baselinebevis](docs/M5_FIRST_HIT_NATIVE_INITIAL_REVIEW_20261207.json).
 
-Ny SOURCE-scope tillater kun INITIAL-worker, eksekveringseier og eksakt additiv
-capped-identitetsrute med fokuserte CPU-kontroller. Ingen faktisk native plan er
-admittert; Scope alene tillater ikke genuine payloads, bygging eller forwards.
+Neste nødvendige kildeendring er en avgrenset WARM/COLD/SCI-utvidelse i de
+eksisterende første-treff worker-/eksekveringseierne og deres tester, med
+separat treningsschema/rute. Modell, targets, proper loss, genuine inputs,
+backbone, normalisering og AdamW-oppskrift beholdes. Ingen slik kilde- eller
+treningsadmisjon er gitt av denne sluttkontrollen.
 
-Første-treff-kilde og eget DATA-ledger/statistikk er kvalifisert. SOURCE326 og
-FINAL24 er fysisk fullsync/hash/readback-bevart; uavhengig JSON-review15/15 består. 288 kontroller mot tidligere
-førstehit-JSON er eksakte. Alle354550 issues beholdes, 3694 B96-batcher/tail22,
-ingen helt tomme batcher. Kjente førstehit UP313620/DOWN311085; ukjente forløp
-beholdes som sensurering. Alle96 hazardhoder har begge utfall og positive
-globale per-side/grense-RMS; ingen støtte-/F32-degenerasjonsblokkering.
+Gjenbruk full10/checkpoint/cursor-mekanikken fra gammel horizon-eier. Nytt tap
+og rapporter bruker NLL/exposure/events/mark-SSE; de gamle syvhodetensorene
+og target_mask kan ikke brukes. SCI starter fra fersk egen factory, aldri
+INITIAL- eller WARM/COLD-vekter. Helt tomme batcher forbruker cursor uten
+optimizer/scheduler/EMA. Alle3694rader av batchstøtte er kjent fra eget DATA.
 
-Neste er minste opt-in-kobling fra den fulle native treningskjeden til det
-nye hazard-/marktapet og de nye outputaksene. Gammel syvhode-worker kan ikke
-brukes uendret. Ny worker/kilde krever egen konkret SOURCE-kvalifisering og
-fersk fullTRAIN nulloppdaterings-INITIAL før eventuell læring. Gamle vekter,
-global-peak-risk-statistikk eller gammel INITIAL er ingen ny baseline.
+Finalreadout forblir B96: én full passering gir3694train+3694score =7388forwards
+og709100forwardrader. All score summerer komponenter før divisjon på egen2N.
+Framtidig faktisk WARM/COLD og fit krever ny konkret SOURCE-Q/plan/preflight/
+fysisk SOURCE/éngangsadmisjon; alle seks globale porter er nå stengt.
 
-Alle seks globale porter er stengt, DATA-gaten er forbrukt, ingen native jobb
-eller optimizer er admittert. Full native backbone/genuine indikatorer/femTF
-og normalisering beholdes. Kalibrering, senere generalisering og økonomisk
-edge er fortsatt ubevist. TEST forblir forseglet.
+Kalibrering, senere generalisering, indikatorenes merverdi og økonomisk edge
+er ubevist. TEST forblir forseglet.
 
 ## Arbeidsgrenser
 
