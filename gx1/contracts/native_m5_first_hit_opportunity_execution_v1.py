@@ -164,3 +164,147 @@ def require_execution(path,sha256,role,*,bound_metadata,environ=None,argv=None,e
         'execution':facts['execution'],'power_proof':power,'actual_start_verified_before_NN':True,
         'initial_baseline_authority_granted':not preflight,'training_authority_granted':False,
         'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}
+
+
+# Separate training campaign. The consumed INITIAL owner above is unchanged.
+TRAINING_SCHEMA='gx1_native_m5_first_hit_opportunity_training_v1_plan'
+TRAINING_PROFILE='native_m5_first_hit_opportunity_training_cuda_v1'
+TRAINING_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_NATIVE_TRAINING_SOURCE_SCOPE_20261207_001.json', 'sha256': 'b8c3a0633af3d23e61532bbea15f4d4a0077334e6490f5945eeb4f4de3b44220'}
+TRAINING_NAMES={'cold': 'M5_FIRST_HIT_TASK_COLD_20261207_001', 'scientific': 'M5_FIRST_HIT_TASK_SCI_20261207_001', 'warm': 'M5_FIRST_HIT_TASK_WARM_20261207_001'}
+TRAINING_ENVELOPES={'cold': {'CPU_package_stop_W': 125, 'CPU_stop_C': 80, 'GPU_core_stop_C': 75, 'GPU_draw_stop_W': 250, 'GPU_memory_stop_C': 80, 'GPU_power_limit_W': 250, 'class': 'trainer', 'cpu_affinity': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], 'cuda_peak_reserved_bytes_max': 12884901888, 'device': 'cuda:0', 'host_min_available_bytes': 8589934592, 'host_min_commit_headroom_bytes': 8589934592, 'internal_seconds': 870, 'kill_after_seconds': 10, 'memory': '20G', 'numerical_threads': 8, 'outer_seconds': 900, 'swap': '512M', 'tasks_max': 128, 'watchdog_interval_seconds': 1}, 'scientific': {'CPU_package_stop_W': 125, 'CPU_stop_C': 80, 'GPU_core_stop_C': 75, 'GPU_draw_stop_W': 250, 'GPU_memory_stop_C': 80, 'GPU_power_limit_W': 250, 'class': 'trainer', 'cpu_affinity': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], 'cuda_peak_reserved_bytes_max': 12884901888, 'device': 'cuda:0', 'host_min_available_bytes': 8589934592, 'host_min_commit_headroom_bytes': 8589934592, 'internal_seconds': 8970, 'kill_after_seconds': 10, 'memory': '20G', 'numerical_threads': 8, 'outer_seconds': 9000, 'swap': '512M', 'tasks_max': 128, 'watchdog_interval_seconds': 1}, 'warm': {'CPU_package_stop_W': 125, 'CPU_stop_C': 80, 'GPU_core_stop_C': 75, 'GPU_draw_stop_W': 250, 'GPU_memory_stop_C': 80, 'GPU_power_limit_W': 250, 'class': 'trainer', 'cpu_affinity': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], 'cuda_peak_reserved_bytes_max': 12884901888, 'device': 'cuda:0', 'host_min_available_bytes': 8589934592, 'host_min_commit_headroom_bytes': 8589934592, 'internal_seconds': 870, 'kill_after_seconds': 10, 'memory': '20G', 'numerical_threads': 8, 'outer_seconds': 900, 'swap': '512M', 'tasks_max': 128, 'watchdog_interval_seconds': 1}}
+TRAINING_CURRENT_LIMITS={'cold': {'EMA_updates': 0, 'GC_rows': 0, 'HPO_trials': 0, 'M1_rows': 0, 'NN_forwards': 1, 'SCORE_rows': 0, 'TEST_rows': 0, 'all_null_batches': 0, 'backward_calls': 1, 'calibration_fits': 0, 'checkpoint_loads': 1, 'checkpoint_prepublication_roundtrips': 1, 'checkpoint_readbacks': 1, 'checkpoint_writes': 1, 'context_loads': 1, 'direct_loss_autograd_calls': 0, 'feature_archive_decodes': 1, 'feature_arrays_decoded': 27, 'forward_rows': 22, 'gradient_probe_calls': 0, 'logical_batches_consumed': 1, 'model_constructions': 1, 'model_fits': 0, 'model_restores': 1, 'normalization_fits': 0, 'optimizer_constructions': 1, 'optimizer_updates': 1, 'prediction_archive_readbacks': 0, 'prediction_archive_writes': 0, 'prediction_prepublication_validations': 0, 'prior_fits': 0, 'provider_packet_gathers': 1, 'raw_feature_materializations': 0, 'scheduler_updates': 0, 'score_calls': 0, 'target_archive_decodes': 1, 'target_arrays_decoded': 9, 'target_statistics_fits': 0}, 'scientific': {'EMA_updates': 0, 'GC_rows': 0, 'HPO_trials': 0, 'M1_rows': 0, 'NN_forwards': 7388, 'SCORE_rows': 0, 'TEST_rows': 0, 'all_null_batches': 0, 'backward_calls': 3694, 'calibration_fits': 0, 'checkpoint_loads': 0, 'checkpoint_prepublication_roundtrips': 15, 'checkpoint_readbacks': 15, 'checkpoint_writes': 15, 'context_loads': 1, 'direct_loss_autograd_calls': 0, 'feature_archive_decodes': 1, 'feature_arrays_decoded': 27, 'forward_rows': 709100, 'gradient_probe_calls': 0, 'logical_batches_consumed': 3694, 'model_constructions': 1, 'model_fits': 1, 'model_restores': 0, 'normalization_fits': 0, 'optimizer_constructions': 1, 'optimizer_updates': 3694, 'prediction_archive_readbacks': 1, 'prediction_archive_writes': 1, 'prediction_prepublication_validations': 1, 'prior_fits': 0, 'provider_packet_gathers': 7388, 'raw_feature_materializations': 0, 'scheduler_updates': 0, 'score_calls': 1, 'target_archive_decodes': 1, 'target_arrays_decoded': 9, 'target_statistics_fits': 0}, 'warm': {'EMA_updates': 0, 'GC_rows': 0, 'HPO_trials': 0, 'M1_rows': 0, 'NN_forwards': 3, 'SCORE_rows': 0, 'TEST_rows': 0, 'all_null_batches': 0, 'backward_calls': 3, 'calibration_fits': 0, 'checkpoint_loads': 0, 'checkpoint_prepublication_roundtrips': 2, 'checkpoint_readbacks': 2, 'checkpoint_writes': 2, 'context_loads': 1, 'direct_loss_autograd_calls': 1, 'feature_archive_decodes': 1, 'feature_arrays_decoded': 27, 'forward_rows': 214, 'gradient_probe_calls': 1, 'logical_batches_consumed': 2, 'model_constructions': 1, 'model_fits': 0, 'model_restores': 0, 'normalization_fits': 0, 'optimizer_constructions': 1, 'optimizer_updates': 2, 'prediction_archive_readbacks': 0, 'prediction_archive_writes': 0, 'prediction_prepublication_validations': 0, 'prior_fits': 0, 'provider_packet_gathers': 3, 'raw_feature_materializations': 0, 'scheduler_updates': 0, 'score_calls': 0, 'target_archive_decodes': 1, 'target_arrays_decoded': 9, 'target_statistics_fits': 0}}
+TRAINING_RECIPE={'allocator_phase_policy': {'boundaries': 'score_to_train_train_to_score_score_to_final_diagnostics_and_changed_diagnostic_shape', 'function': 'release_phase_allocator_cache', 'peak_reset': False, 'per_step': False, 'unused_cache_only': True}, 'checkpoint_every_logical_batches': 256, 'eval_batch_rows': 256, 'gradient_clip_norm': 1.0, 'optimizer': {'amsgrad': False, 'betas': [0.9, 0.999], 'capturable': False, 'differentiable': False, 'eps': 1e-08, 'foreach': None, 'fused': None, 'lr': 0.0001, 'maximize': False, 'weight_decay': 0.0001}, 'passes': 1, 'scheduler': None, 'seed': 20260911, 'train_batch_rows': 96}
+TRAINING_INITIAL_REFS={'recipe_reference': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_INITIAL_20261207_001_PLAN.json', 'sha256': 'c7f6593a717306a338b98efb10b176bcc1f2fdefe1687261e9f7ace37367ad17'}, 'initial_result': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_INITIAL_20261207_001/RESULT.json', 'sha256': '46f957bea2aee2f753dbbba901f134337a790eeab431eebef4b9ea418df0aee2'}, 'initial_terminal': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_INITIAL_20261207_001/TERMINAL.json', 'sha256': '6ddce5abb54652621ec54758b3436d228a9fdabb5cd9294358d066937e1a746b'}}
+TRAINING_DATA_REFS={'data_result': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/RESULT.json', 'sha256': 'be325aa01ce66b7f4272ef69df73d621da2d2787fdb5ff15e433f011e3da93ea'}, 'target_arrays': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/FIRST_HIT_TARGETS.npz', 'sha256': 'b60c74cda094351e98f4f03c1e4456baaa9e29f545e969801257559d7c38c236'}, 'target_certificate': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/TARGET_CERTIFICATE.json', 'sha256': 'f1e4bcf266fcda5812d5ac403ff5a4126173416d9c2dce4df82704e9d79d03c2'}, 'task_contract': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/TASK_CONTRACT.json', 'sha256': 'cf44e3446d1ddcde9b10d98ccdf9301d2f0ee3fce60b43a43e547b3bf187fd9e'}, 'fit_statistics': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/FIT_STATISTICS.json', 'sha256': 'cda36248aeee7e06716c6273456bdb684639e1293e13da429651bbd4d8e56dd9'}, 'data_qualification': {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/DATA_QUALIFICATION.json', 'sha256': '7103d8d8afbc3431e787ad3930966fa75bea5279738fc23fc99c94c8379f31e5'}}
+TRAINING_ROLES=('warm','cold','scientific')
+TRAINING_FINAL_BATCH_ROWS=96
+TRAINING_CORE_INPUTS={'scope_authorization','data_result','data_terminal','data_qualification','target_arrays','target_certificate','task_contract','fit_statistics','feature_snapshot','feature_archive','normalization','input_binding','recipe_reference'}
+TRAINING_COLD_INPUTS={'restore_plan','restore_result','restore_terminal','restore_receipt','reference_receipt','restore_checkpoint'}
+TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold_result','cold_terminal','warm_restore_receipt','warm_reference_receipt','cold_replay_receipt'}
+
+
+def is_training(plan):return type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
+
+
+def training_execution_profile(role,outer_seconds=None):
+    need(type(role)is str and role in TRAINING_ROLES,'TRAINING_ROLE')
+    expected=TRAINING_ENVELOPES[role]
+    need(outer_seconds is None or type(outer_seconds)is int and outer_seconds==expected['outer_seconds'],'TRAINING_DEADLINE')
+    value={**guards.full_direction_cuda_probe_execution(),'outer_seconds':expected['outer_seconds'],'internal_seconds':expected['internal_seconds']}
+    need(value==expected,'UNCHANGED_TRAINING_HARDWARE_PROFILE');return value
+
+
+def training_role_limits(role,recipe=None,update_flags=None):
+    need(type(role)is str and role in TRAINING_ROLES and (recipe is None or recipe==TRAINING_RECIPE),'TRAINING_ROLE_RECIPE')
+    batches,_=recipe_geometry(recipe);need(type(update_flags)is list and len(update_flags)==batches and all(type(v)is bool for v in update_flags),'TRAINING_BATCH_SUPPORT')
+    selected=[update_flags[0],update_flags[-1]]if role=='warm'else[update_flags[-1]]if role=='cold'else update_flags
+    out=copy.deepcopy(TRAINING_CURRENT_LIMITS[role]);updates=sum(selected);probe=int(update_flags[0])if role=='warm'else 0
+    out.update(optimizer_updates=updates,backward_calls=updates+probe,direct_loss_autograd_calls=probe,
+        all_null_batches=len(selected)-updates)
+    return out
+
+
+def training_checkpoint_names(role,recipe=None):
+    need(type(role)is str and role in TRAINING_ROLES and (recipe is None or recipe==TRAINING_RECIPE),'TRAINING_ROLE_RECIPE')
+    batches,_=recipe_geometry(recipe)
+    if role=='warm':return ['CURSOR001','REFERENCE_CURSOR002']
+    if role=='cold':return ['REPLAYED_CURSOR002']
+    return ['CURSOR'+str(i).zfill(6)for i in range(256,batches,256)]+['FINAL'+str(batches).zfill(6)]
+
+
+def training_output_names(role,recipe=None):
+    names=['CLAIM.json','RESULT.json','TERMINAL.json']
+    for label in training_checkpoint_names(role,recipe):names.extend((label+'.pt',label+'_RECEIPT.json'))
+    if role=='scientific':names.append('TRAIN_FINAL.npz')
+    return sorted(names)
+
+
+def training_physical_io(plan):
+    role=plan.get('role');need(role in TRAINING_NAMES and plan.get('name')==TRAINING_NAMES[role]
+        and plan.get('output_root')==str(EVIDENCE/TRAINING_NAMES[role]),'TRAINING_IO_IDENTITY')
+    counts={plan['inputs']['feature_archive']['path']:4,plan['inputs']['target_arrays']['path']:3}
+    if role=='cold':counts[plan['inputs']['restore_checkpoint']['path']]=4
+    for label in training_checkpoint_names(role,plan['recipe']):counts[str(Path(plan['output_root'])/(label+'.pt'))]=2
+    if role=='scientific':counts[str(Path(plan['output_root'])/'TRAIN_FINAL.npz')]=3
+    need(len(counts)==2+int(role=='cold')+len(training_checkpoint_names(role,plan['recipe']))+int(role=='scientific'),'TRAINING_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def training_launch_facts(path,sha256):
+    p=read_plan(path,sha256);role=p.get('role');name=TRAINING_NAMES.get(role)
+    need(is_training(p)and role in TRAINING_ROLES and p.get('name')==name and Path(path)==EVIDENCE/(str(name)+'_PLAN.json')
+         and p.get('kind')==p.get('model_function')==MODEL_FUNCTION and p.get('profile')==TRAINING_PROFILE
+         and p.get('stage')==name.lower()and p.get('output_root')==str(EVIDENCE/name)
+         and type(p.get('max_invocations'))is int and p['max_invocations']==1,'TRAINING_PLAN_IDENTITY')
+    expected=TRAINING_CORE_INPUTS|{'initial_result','initial_terminal'}
+    if role=='cold':expected|=TRAINING_COLD_INPUTS
+    if role=='scientific':expected|=TRAINING_SCI_INPUTS
+    need(type(p.get('inputs'))is dict and set(p['inputs'])==expected and p['inputs']['scope_authorization']==TRAINING_SCOPE
+         and all(p['inputs'].get(k)==v for k,v in TRAINING_INITIAL_REFS.items())
+         and all(p['inputs'].get(k)==v for k,v in TRAINING_DATA_REFS.items()),'TRAINING_EXACT_INPUTS_OWN_INITIAL_DATA')
+    for value in p['inputs'].values():_typed_ref(value)
+    binary={k for k,v in p['inputs'].items()if Path(v['path']).suffix in('.npz','.pt','.npy','.parquet','.safetensors')}
+    need(binary==({'feature_archive','target_arrays','restore_checkpoint'}if role=='cold'else{'feature_archive','target_arrays'})
+         and all(Path(p['inputs'][k]['path']).suffix==('.pt'if k=='restore_checkpoint'else'.npz')for k in binary)
+         and all(Path(v['path']).suffix=='.json'for k,v in p['inputs'].items()if k not in binary),'TRAINING_NO_INITIAL_OR_SCI_WEIGHTS')
+    warm=EVIDENCE/TRAINING_NAMES['warm'];cold=EVIDENCE/TRAINING_NAMES['cold']
+    refs={'restore_plan':EVIDENCE/(warm.name+'_PLAN.json'),'restore_result':warm/'RESULT.json','restore_terminal':warm/'TERMINAL.json',
+          'restore_receipt':warm/'CURSOR001_RECEIPT.json','reference_receipt':warm/'REFERENCE_CURSOR002_RECEIPT.json','restore_checkpoint':warm/'CURSOR001.pt'}if role=='cold'else{
+          'warm_plan':EVIDENCE/(warm.name+'_PLAN.json'),'warm_result':warm/'RESULT.json','warm_terminal':warm/'TERMINAL.json',
+          'cold_plan':EVIDENCE/(cold.name+'_PLAN.json'),'cold_result':cold/'RESULT.json','cold_terminal':cold/'TERMINAL.json',
+          'warm_restore_receipt':warm/'CURSOR001_RECEIPT.json','warm_reference_receipt':warm/'REFERENCE_CURSOR002_RECEIPT.json','cold_replay_receipt':cold/'REPLAYED_CURSOR002_RECEIPT.json'}if role=='scientific'else{}
+    need(all(p['inputs'][k]['path']==str(v)for k,v in refs.items()),'TRAINING_OWN_WARM_COLD_CHAIN')
+    owners=p.get('source_owners');need(type(owners)is dict and WORKER in owners,'TRAINING_SOURCE_OWNERS')
+    operator=_typed_ref(p.get('operator'));q=_typed_ref(p.get('source_qualification'))
+    need(operator['path']==str(REPO/WORKER)and operator['sha256']==owners[WORKER]
+         and Path(q['path']).parent==EVIDENCE and Path(q['path']).suffix=='.json','TRAINING_OPERATOR_SOURCE_Q')
+    support=p['metadata']['batch_support'];batches,tail=recipe_geometry(p['recipe'])
+    need(support['nominal_batch_rows']==TRAIN_BATCH_ROWS and support['batches']==batches and support['tail_rows']==tail,'TRAINING_FULL_BATCH_AXIS')
+    execution=training_execution_profile(role,p['execution']['outer_seconds'])
+    need(p['execution']==execution and p['recipe']==TRAINING_RECIPE
+         and p.get('limits')==training_role_limits(role,p['recipe'],support['any_risk_by_batch'])and all(type(v)is int for v in p['limits'].values())
+         and p.get('output_names')==training_output_names(role,p['recipe'])and p.get('physical_io')==training_physical_io(p),'TRAINING_EXACT_COUNTS_OUTPUTS_IO')
+    need(p.get('training_authorized')is True and p.get('scientific_fit_authorized')is(role=='scientific')
+         and p.get('bounded_optimizer_updates_authorized')is(role in('warm','cold'))and all(p.get(k)is False for k in
+             ('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority'))
+         and 'training_order_identity'not in p,'TRAINING_ONLY_EXACT_ROLE_AUTHORITY')
+    root=Path(p['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'TRAINING_FRESH_ROOT')
+    return {'role':role,'execution':execution,'name':name,'output_root':str(root)}
+
+
+def training_environment_binding(path,sha256,role,execution):
+    need(execution==training_execution_profile(role),'TRAINING_ENVIRONMENT_PROFILE')
+    expected=environment_binding(path,sha256,'initial',execution_profile())
+    expected.update({PREFIX+'_ROLE':role,'GX1_TRAINER_MAX_WALL_SECONDS':str(execution['outer_seconds']),
+        'GX1_TRAINER_MODEL_MAX_WALL_SECONDS':str(execution['internal_seconds'])})
+    return expected
+
+
+def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,argv=None,executable=None,cwd=None,
+                               trainer_check=None,power_check=None):
+    facts=training_launch_facts(path,sha256);plan=read_plan(path,sha256);args=sys.argv if argv is None else argv
+    preflight=args[-1:]==['--preflight'];expected_args=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
+    need(type(role)is str and role in TRAINING_ROLES and facts['role']==role and Path(Path.cwd()if cwd is None else cwd)==REPO
+         and Path(sys.executable if executable is None else executable).absolute()==REPO/'.venv/bin/python'
+         and len(args)==len(expected_args)+1 and Path(args[0])==REPO/WORKER and Path(args[0]).resolve()==REPO/WORKER
+         and args[1:]==expected_args,'TRAINING_EXACT_CLI')
+    need(type(bound_metadata)is dict and bound_metadata.get('plan')=={'path':str(path),'sha256':sha256}
+         and bound_metadata.get('plan_value')==plan and bound_metadata.get('preflight')is preflight
+         and bound_metadata.get('output_root')==facts['output_root']and type(bound_metadata.get('policy'))is dict
+         and type(bound_metadata.get('payload_guard'))is dict and type(bound_metadata['payload_guard'].get('physical_payload_opens'))is dict
+         and type(bound_metadata.get('documents'))is dict,'TRAINING_INSPECTED_METADATA')
+    env=os.environ if environ is None else environ;expected=training_environment_binding(path,sha256,role,facts['execution'])
+    need(all(not k.startswith(PREFIX)or k in expected for k in env)
+         and all(v in('false','')for k,v in env.items()if k.startswith('GX1_NATIVE_')and not k.startswith(PREFIX))
+         and all(env.get(k)==v for k,v in expected.items()),'TRAINING_EXACT_PROTECTED_ENV')
+    need(type(plan['metadata']['runtime'])is dict and type(bound_metadata.get('live_runtime'))is dict
+         and set(plan['metadata']['runtime'])==set(bound_metadata['live_runtime'])and all(plan['metadata']['runtime'][k]==bound_metadata['live_runtime'][k]
+             for k in plan['metadata']['runtime']if k!='observed_utc'),'TRAINING_LIVE_RUNTIME_BINDING')
+    execution=(trainer_check or guards.require_guarded_cuda_trainer_execution)()
+    power=(power_check or guards._native_ta_accuracy_bias_evaluation_power_proof)(bound_metadata)
+    need(type(power)is dict and power.get('exact_power_verified_before_NN')is True and type(power.get('target_power_limit_w'))is int
+         and power['target_power_limit_w']==200,'TRAINING_SIGNED_AND_NVML_ACTUAL_200W')
+    return {**execution,'plan':bound_metadata['plan'],'role':role,'preflight':preflight,'execution':facts['execution'],
+        'power_proof':power,'actual_start_verified_before_NN':True,'initial_baseline_authority_granted':False,
+        'training_authority_granted':not preflight,'bounded_update_authority_granted':not preflight and role in('warm','cold'),
+        'scientific_fit_authority_granted':not preflight and role=='scientific'}

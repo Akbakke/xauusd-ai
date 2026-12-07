@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "Fresh first-hit fullTRAIN INITIAL qualified/preserved SOURCE339/FINAL25, independent15PASS. Actual1385.471942s/3694B96forwards/354550rows/update0; factoryF32 and frozenF64 objectives equalwithinrounding. No training/generaleconomy claim; allsixfalse/noactiveplan.",
+    "current_activity": "Matched first-hit training source qualified56/56CPUcases and independent15sourcegroups; INITIAL/math/guards preserved. No genuinepayload/optimizer/forward/newplan; allsixfalse.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_HIT_NATIVE_INITIAL_QUALIFIED_TRAINING_SOURCE_PENDING",
+      "status": "M5_FIRST_HIT_NATIVE_TRAINING_SOURCE_QUALIFIED_PLAN_PREPARATION",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Qualify matched first-hit WARM/COLD full10 mechanics and one chronological fullTRAIN pass from fresh own factory, preserving model/targets/loss/recipe. Final evaluation remains B96; no fit admitted by this review.",
+      "next_action": "Commit source then qualify exact WARM/COLD/SCI plans and backup route; first actual WARM only after fresh sourceQ/preflight/physicalSOURCE/oneuse. All six globalflags remain false.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44337,7 +44337,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "FIRST_HIT_NATIVE_INITIAL_QUALIFIED_TRAINING_SOURCE_PENDING",
+        "status": "FIRST_HIT_NATIVE_TRAINING_SOURCE_QUALIFIED_PLAN_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -45359,7 +45359,7 @@
           }
         },
         "first_hit_learning_task": {
-          "status": "NATIVE_INITIAL_QUALIFIED_TRAINING_SOURCE_PENDING",
+          "status": "NATIVE_TRAINING_SOURCE_QUALIFIED_PLAN_PREPARATION",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_LEARNING_TASK_SOURCE_SCOPE_20261207_001.json",
             "sha256": "0632ea1d1a2ca42d046348a2072cca6dba549aeed80ca78577ffe3fa66425aae"
@@ -45634,6 +45634,38 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_NATIVE_INITIAL_INTEGRATED_REVIEW_20261207_001.json",
               "sha256": "0db14f611c561bcfde7a0f4dc663ad0df5467f9f7a35fb5c9ef7a41bccb17645"
             }
+          },
+          "training_campaign": {
+            "status": "SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION",
+            "scope_authorization": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_NATIVE_TRAINING_SOURCE_SCOPE_20261207_001.json",
+              "sha256": "b8c3a0633af3d23e61532bbea15f4d4a0077334e6490f5945eeb4f4de3b44220"
+            },
+            "source_preparation_authorized": true,
+            "execution_authorized": false,
+            "training_authorized": false,
+            "TEST_authorized": false,
+            "active_plan": null,
+            "source_qualification": null,
+            "jobs": {},
+            "file_ownership": {
+              "worker": [
+                "gx1/audit/native_m5_first_hit_opportunity_study_v1.py",
+                "tests/test_native_m5_first_hit_opportunity_study_v1.py"
+              ],
+              "execution": [
+                "gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py",
+                "tests/test_native_m5_first_hit_opportunity_execution_v1.py"
+              ],
+              "launch_integrator": [
+                "scripts/gx1_capped_run.sh"
+              ]
+            },
+            "kernel_source_review": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_NATIVE_TRAINING_SOURCE_KERNEL_REVIEW_20261207_001.json",
+              "sha256": "6d1bc043f0512567ad3a37825e35259e0d17111bb9a02af4320a6f39e45a4162"
+            },
+            "backup_source_preparation_authorized": true
           }
         }
       }

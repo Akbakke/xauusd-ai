@@ -1512,7 +1512,12 @@ scorer summert prefix-NLL pluss halvparten av normalisert mark-SSE, delt
 på egen 2*N. Middelverdien av batchskalerte tap er ingen fullpopulasjonsscore.
 F64-fabrikkreferanser skilles fra faktisk F32-dekoding; rå logits/marks og
 begge issueakser bevares. INITIAL-kapselen er bare en referanse, uten
-optimizer; senere læring krever fersk egen factory og separat autoritet. Manglende støtte eller degenererte positive
+optimizer; senere læring krever fersk egen factory og separat autoritet. Senere
+sluttscoring beholder B96 selv om den historiske oppskriften angir eval256.
+Alle horisonter/sider sammenlignes med egen INITIAL: hazard-NLL og rå/
+normalisert mark-SSE per første trefftid. INITIALs F32-markreferanse følger
+den verifiserte factorydekodingen; diagnostikken bruker allerede lastede
+labels og fitter ingen statistikk. Per-horisontsummer lukkes mot global2x2. Manglende støtte eller degenererte positive
 F32/RMS-størrelser blokkerer modellklarering. Kilde-/syntetiske kontroller
 beviser verken genuin læring, ubetinget kalibrering, generalisering eller
 profitt. Gjeldende kildeautorisasjon er ikke en treningsautorisasjon.

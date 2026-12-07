@@ -2,8 +2,16 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_NATIVE_INITIAL_QUALIFIED_TRAINING_SOURCE_PENDING`.
+`M5_FIRST_HIT_NATIVE_TRAINING_SOURCE_QUALIFIED_PLAN_PREPARATION`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+WARM/COLD/SCI-kildeutvidelsen er kvalifisert:56/56nyeCPUtilfeller og uavhengig
+statisk review15/15. INITIAL-funksjonene og modell/targets/loss/oppskrift er
+bevart. Bare additiv treningrute i capped-script; gamle bytes/vakter gjenskapes
+eksakt. Gamle59+63kvalifiseringer gjenbrukes. Ingen faktisk oppdatering,
+genuin optimizer/forward eller ny treningsplan er utført/admittert.
+Neste er konkret WARM-plan/backup-rute og ferske én-gangsporter.
+
 
 Ny native INITIAL fullførte1385,471942s: modell1/3694B96-forwards/all354550rader,
 oppdateringer0. Råfactoryutganger og state/RNG/modes er eksakt bevart.
@@ -322,8 +330,8 @@ er fysisk fullsync/hash/readback-bevart; uavhengig review15/15 består.
 Neste nødvendige kildeendring er en avgrenset WARM/COLD/SCI-utvidelse i de
 eksisterende første-treff worker-/eksekveringseierne og deres tester, med
 separat treningsschema/rute. Modell, targets, proper loss, genuine inputs,
-backbone, normalisering og AdamW-oppskrift beholdes. Ingen slik kilde- eller
-treningsadmisjon er gitt av denne sluttkontrollen.
+backbone, normalisering og AdamW-oppskrift beholdes. Ny egen SOURCE-scope tillater kun denne kildeutvidelsen og fokuserte CPU-kontroller;
+ingen faktisk WARM/COLD/SCI-plan eller trening er admittert.
 
 Gjenbruk full10/checkpoint/cursor-mekanikken fra gammel horizon-eier. Nytt tap
 og rapporter bruker NLL/exposure/events/mark-SSE; de gamle syvhodetensorene

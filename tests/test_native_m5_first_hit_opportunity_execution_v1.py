@@ -167,3 +167,192 @@ def test_plan_SHA_duplicate_nonfinite_and_alias_rejected(setup):
     for text,reason in(('{"x":1,"x":2}','DUPLICATE_JSON_KEY'),('{"x":NaN}','NONFINITE_JSON')):
         Path(path).write_text(text);digest=hashlib.sha256(text.encode()).hexdigest()
         with pytest.raises(ValueError,match=reason):owner.read_plan(path,digest)
+
+
+# Separate training metadata fixtures. Existing INITIAL cases above are unchanged.
+def training_case(tmp_path,role,flags=None):
+    name=owner.TRAINING_NAMES[role];ref=lambda path:{'path':str(path),'sha256':'c'*64}
+    inputs={k:ref(tmp_path/(k+'.json'))for k in owner.TRAINING_CORE_INPUTS}
+    inputs.update(copy.deepcopy(owner.TRAINING_INITIAL_REFS));inputs.update(copy.deepcopy(owner.TRAINING_DATA_REFS))
+    inputs['scope_authorization']=copy.deepcopy(owner.TRAINING_SCOPE)
+    inputs['feature_archive']=ref(tmp_path/'features.npz')
+    warm=tmp_path/owner.TRAINING_NAMES['warm'];cold=tmp_path/owner.TRAINING_NAMES['cold']
+    if role=='cold':
+        inputs.update({k:ref(v)for k,v in {'restore_plan':tmp_path/(warm.name+'_PLAN.json'),'restore_result':warm/'RESULT.json',
+            'restore_terminal':warm/'TERMINAL.json','restore_receipt':warm/'CURSOR001_RECEIPT.json',
+            'reference_receipt':warm/'REFERENCE_CURSOR002_RECEIPT.json','restore_checkpoint':warm/'CURSOR001.pt'}.items()})
+    if role=='scientific':
+        inputs.update({k:ref(v)for k,v in {'warm_plan':tmp_path/(warm.name+'_PLAN.json'),'warm_result':warm/'RESULT.json',
+            'warm_terminal':warm/'TERMINAL.json','cold_plan':tmp_path/(cold.name+'_PLAN.json'),'cold_result':cold/'RESULT.json',
+            'cold_terminal':cold/'TERMINAL.json','warm_restore_receipt':warm/'CURSOR001_RECEIPT.json',
+            'warm_reference_receipt':warm/'REFERENCE_CURSOR002_RECEIPT.json','cold_replay_receipt':cold/'REPLAYED_CURSOR002_RECEIPT.json'}.items()})
+    flags=[True]*3694 if flags is None else flags
+    plan={'schema_version':owner.TRAINING_SCHEMA,'name':name,'stage':name.lower(),'role':role,'kind':owner.MODEL_FUNCTION,
+        'model_function':owner.MODEL_FUNCTION,'profile':owner.TRAINING_PROFILE,'max_invocations':1,'output_root':str(tmp_path/name),
+        'operator':ref(owner.REPO/owner.WORKER),'source_owners':{owner.WORKER:'c'*64},'source_qualification':ref(tmp_path/'SOURCE_Q.json'),
+        'inputs':inputs,'recipe':copy.deepcopy(owner.TRAINING_RECIPE),'execution':owner.training_execution_profile(role),
+        'metadata':{'runtime':{'observed_utc':'old','torch_version':'synthetic','cuda_device':'synthetic'},
+            'batch_support':{'nominal_batch_rows':96,'batches':3694,'tail_rows':22,'any_risk_by_batch':flags}},
+        'limits':owner.training_role_limits(role,update_flags=flags),'output_names':owner.training_output_names(role),
+        'training_authorized':True,'scientific_fit_authorized':role=='scientific','bounded_optimizer_updates_authorized':role in('warm','cold')}
+    plan.update({k:False for k in('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed',
+        'Entry_Exit_broker_orders_spending_promotion_authority')})
+    plan['physical_io']=owner.training_physical_io(plan)
+    return tmp_path/(name+'_PLAN.json'),plan
+
+
+@pytest.fixture
+def training_setup(tmp_path,monkeypatch):
+    monkeypatch.setattr(owner,'EVIDENCE',tmp_path)
+    return lambda role='warm',flags=None:training_case(tmp_path,role,flags)
+
+
+def training_invoke(case,*,preflight=False,env_change=None,meta_change=None,args_change=None,power=None,trainer_calls=None):
+    path,plan=case;path,sha=write_plan(path,plan);role=plan['role']
+    bound={'plan':{'path':path,'sha256':sha},'plan_value':copy.deepcopy(plan),'policy':{},'output_root':plan['output_root'],
+        'preflight':preflight,'live_runtime':{**plan['metadata']['runtime'],'observed_utc':'now'},
+        'payload_guard':{'physical_payload_opens':{}},'documents':{}}
+    if meta_change:meta_change(bound)
+    env=owner.training_environment_binding(path,sha,role,plan['execution'])
+    if env_change:env_change(env)
+    args=[str(owner.REPO/owner.WORKER),'--plan-json',path,'--plan-sha256',sha]+(['--preflight']if preflight else[])
+    if args_change:args_change(args)
+    def trainer():
+        if trainer_calls is not None:trainer_calls.append('trainer')
+        return {'lock':'synthetic'}
+    def proof(metadata):
+        assert metadata is bound
+        return {'exact_power_verified_before_NN':True,'target_power_limit_w':200}if power is None else power
+    return owner.require_training_execution(path,sha,role,bound_metadata=bound,environ=env,argv=args,
+        executable=str(owner.REPO/'.venv/bin/python'),cwd=owner.REPO,trainer_check=trainer,power_check=proof)
+
+
+def test_training_consumed_INITIAL_bytes_and_normative_scope_preserved():
+    raw=Path(owner.__file__).read_bytes()
+    assert hashlib.sha256(raw[:12087]).hexdigest()=='2d39269b7e9c5e7761de3967c6563d4a40c089ebf5847774c66ca0d720131622'
+    scope_raw=Path(owner.TRAINING_SCOPE['path']).read_bytes()
+    assert hashlib.sha256(scope_raw).hexdigest()==owner.TRAINING_SCOPE['sha256']
+    scope=json.loads(scope_raw)
+    assert owner.ROLES==('initial',)and owner.TRAINING_ROLES==('warm','cold','scientific')
+    assert owner.TRAINING_SCHEMA==scope['proposed_plan_schema']and owner.TRAINING_NAMES==scope['proposed_names']
+    assert owner.TRAINING_PROFILE==scope['proposed_profile']and owner.TRAINING_RECIPE==scope['recipe']==owner.RECIPE
+    assert owner.TRAINING_FINAL_BATCH_ROWS==scope['nominal_and_final_readout_batch_rows']==96
+    for role in owner.TRAINING_ROLES:
+        assert owner.training_execution_profile(role)==scope['future_role_envelopes'][role]
+        assert owner.training_role_limits(role,update_flags=[True]*3694)==scope['future_role_limits'][role]
+        assert owner.training_output_names(role)==sorted(scope['future_role_outputs'][role])
+
+
+@pytest.mark.parametrize('role,inputs,outputs,opens',[('warm',15,7,11),('cold',21,5,13),('scientific',24,34,40)])
+def test_training_exact_role_geometry_outputs_and_protected_authority(training_setup,role,inputs,outputs,opens):
+    case=training_setup(role);p=case[1]
+    assert len(p['inputs'])==inputs and len(p['output_names'])==outputs and p['physical_io']['total_payload_opens']==opens
+    assert p['limits']['target_arrays_decoded']==9 and p['limits']['logical_batches_consumed']==({'warm':2,'cold':1,'scientific':3694}[role])
+    if role=='scientific':
+        assert p['limits']['NN_forwards']==7388 and p['limits']['forward_rows']==709100
+        assert p['recipe']['eval_batch_rows']==256 and owner.TRAINING_FINAL_BATCH_ROWS==96
+        assert len(owner.training_checkpoint_names(role))==15 and owner.training_checkpoint_names(role)[-1]=='FINAL003694'
+    for preflight in(False,True):
+        calls=[];actual=training_invoke(case,preflight=preflight,trainer_calls=calls)
+        assert calls==['trainer']and actual['training_authority_granted']is(not preflight)
+        assert actual['bounded_update_authority_granted']is(not preflight and role in('warm','cold'))
+        assert actual['scientific_fit_authority_granted']is(not preflight and role=='scientific')
+        assert actual['initial_baseline_authority_granted']is False and actual['actual_start_verified_before_NN']is True
+
+
+@pytest.mark.parametrize('first,tail',[(False,False),(False,True),(True,False),(True,True)])
+def test_training_all_null_cursor_and_probe_counts_have_no_fake_backward(training_setup,first,tail):
+    flags=[False]*3694;flags[0]=first;flags[-1]=tail
+    for role in owner.TRAINING_ROLES:
+        case=training_setup(role,flags);p=case[1];limits=p['limits'];updates=int(first)+int(tail)if role!='cold'else int(tail)
+        assert limits['optimizer_updates']==updates
+        assert limits['backward_calls']==updates+(int(first)if role=='warm'else 0)
+        assert limits['direct_loss_autograd_calls']==(int(first)if role=='warm'else 0)
+        assert limits['gradient_probe_calls']==(1 if role=='warm'else 0)
+        assert limits['all_null_batches']==limits['logical_batches_consumed']-updates
+        assert training_invoke(case)['role']==role
+
+
+@pytest.mark.parametrize('fault,reason',[('schema','TRAINING_PLAN_IDENTITY'),('name','TRAINING_PLAN_IDENTITY'),
+    ('profile','TRAINING_PLAN_IDENTITY'),('role','TRAINING_PLAN_IDENTITY'),('scope','TRAINING_EXACT_INPUTS'),
+    ('initial','TRAINING_EXACT_INPUTS'),('data','TRAINING_EXACT_INPUTS'),('operator','TRAINING_OPERATOR_SOURCE_Q'),
+    ('Q','TRAINING_OPERATOR_SOURCE_Q'),('extra_input','TRAINING_EXACT_INPUTS'),('counts','TRAINING_EXACT_COUNTS'),
+    ('io','TRAINING_EXACT_COUNTS'),('outputs','TRAINING_EXACT_COUNTS'),('training','TRAINING_ONLY_EXACT_ROLE_AUTHORITY'),
+    ('science','TRAINING_ONLY_EXACT_ROLE_AUTHORITY'),('bounded','TRAINING_ONLY_EXACT_ROLE_AUTHORITY'),('TEST','TRAINING_ONLY_EXACT_ROLE_AUTHORITY')])
+def test_training_literal_scope_role_identity_and_authority_boundaries(training_setup,fault,reason):
+    case=training_setup();path,p=case
+    if fault=='schema':p['schema_version']=owner.SCHEMA
+    elif fault=='name':p['name']=owner.NAME
+    elif fault=='profile':p['profile']=owner.PROFILE
+    elif fault=='role':p['role']='initial'
+    elif fault=='scope':p['inputs']['scope_authorization']=copy.deepcopy(owner.SCOPE)
+    elif fault=='initial':p['inputs']['initial_result']['sha256']='f'*64
+    elif fault=='data':p['inputs']['target_arrays']['sha256']='f'*64
+    elif fault=='operator':p['operator']['sha256']='f'*64
+    elif fault=='Q':p['source_qualification']['path']=str(path.parent/'foreign.npz')
+    elif fault=='extra_input':p['inputs']['initial_weights']={'path':str(path.parent/'INITIAL.pt'),'sha256':'f'*64}
+    elif fault=='counts':p['limits']['optimizer_updates']=3
+    elif fault=='io':p['physical_io']['total_payload_opens']=40
+    elif fault=='outputs':p['output_names'].append('INITIAL.pt')
+    elif fault=='training':p['training_authorized']=False
+    elif fault=='science':p['scientific_fit_authorized']=True
+    elif fault=='bounded':p['bounded_optimizer_updates_authorized']=False
+    else:p['TEST_authorized']=True
+    path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match=reason):owner.training_launch_facts(path,sha)
+
+
+@pytest.mark.parametrize('role,key',[('cold','restore_checkpoint'),('cold','reference_receipt'),('scientific','warm_plan'),('scientific','cold_replay_receipt')])
+def test_training_own_WARM_COLD_chain_rejects_old_or_foreign_members(training_setup,role,key):
+    path,p=training_setup(role);p['inputs'][key]['path']=p['inputs'][key]['path'].replace('TASK_','FOREIGN_')
+    path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match='TRAINING_OWN_WARM_COLD_CHAIN'):owner.training_launch_facts(path,sha)
+
+
+def test_training_no_weight_input_SCI_or_INITIAL_route_cross_admission(training_setup,setup):
+    path,p=training_setup('scientific');p['inputs']['warm_plan']['path']=str(path.parent/'WARM.pt');path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match='TRAINING_NO_INITIAL_OR_SCI_WEIGHTS'):owner.training_launch_facts(path,sha)
+    path,p=training_setup();path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match='PLAN_IDENTITY'):owner.launch_facts(path,sha)
+    path,p=setup;path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match='TRAINING_PLAN_IDENTITY'):owner.training_launch_facts(path,sha)
+
+
+@pytest.mark.parametrize('fault',['role','deadline','unrelated','alias','ceiling'])
+def test_training_protected_environment_rejected_before_hardware(training_setup,fault):
+    calls=[]
+    def change(env):
+        key,value={'role':(owner.PREFIX+'_ROLE','initial'),'deadline':('GX1_TRAINER_MODEL_MAX_WALL_SECONDS','1770'),
+            'unrelated':('GX1_NATIVE_M5_HORIZON_PATH','true'),'alias':(owner.PREFIX+'_ENABLE','true'),
+            'ceiling':('GX1_TRAINER_GPU_MAX_POWER_LIMIT_W','200')}[fault];env[key]=value
+    with pytest.raises(ValueError,match='TRAINING_EXACT_PROTECTED_ENV'):training_invoke(training_setup(),env_change=change,trainer_calls=calls)
+    assert calls==[]
+
+
+@pytest.mark.parametrize('power',[{}, {'exact_power_verified_before_NN':True,'target_power_limit_w':250},
+    {'exact_power_verified_before_NN':False,'target_power_limit_w':200}, {'exact_power_verified_before_NN':True,'target_power_limit_w':200.0}])
+def test_training_exact_signed_200W_proof_stays_required(training_setup,power):
+    with pytest.raises(ValueError,match='TRAINING_SIGNED_AND_NVML_ACTUAL_200W'):training_invoke(training_setup(),power=power)
+
+
+@pytest.mark.parametrize('fault',['args','plan','runtime','payload_guard'])
+def test_training_exact_cli_and_inspected_metadata(training_setup,fault):
+    def args(a):
+        if fault=='args':a.extend(['--role','warm'])
+    def meta(m):
+        if fault=='plan':m['plan']['sha256']='f'*64
+        elif fault=='runtime':m['live_runtime']['torch_version']='wrong'
+        elif fault=='payload_guard':m['payload_guard']={}
+    with pytest.raises(ValueError):training_invoke(training_setup(),args_change=args,meta_change=meta)
+
+
+def test_training_deadline_fresh_root_and_support_types(training_setup):
+    for role in owner.TRAINING_ROLES:
+        for deadline in(True,1800,9001):
+            with pytest.raises(ValueError,match='TRAINING_DEADLINE'):owner.training_execution_profile(role,deadline)
+        for flags in(None,[True],[1]*3694):
+            with pytest.raises(ValueError,match='TRAINING_BATCH_SUPPORT'):owner.training_role_limits(role,update_flags=flags)
+    path,p=training_setup();p['limits']['model_fits']=False;path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match='TRAINING_EXACT_COUNTS'):owner.training_launch_facts(path,sha)
+    path,p=training_setup();Path(p['output_root']).mkdir();path,sha=write_plan(path,p)
+    with pytest.raises(ValueError,match='TRAINING_FRESH_ROOT'):owner.training_launch_facts(path,sha)
