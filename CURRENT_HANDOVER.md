@@ -2,29 +2,36 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_REVERSE_WARM_COLD_PRESERVED_PREPARE_ONE_FRESH_SCI`.
-Målet er nyttig retning5minutter–flere timer medliten preMFE-MAE; aktivt/ikkeoppnådd.
-NEXT_RUN_POLICY er eneste statuseier. TekniskPASS er ikke prognosenytte.
+`M5_H48_ORDER_CONTROL_PRESERVED_REVERSE_YEAR_AUDIT_NEXT`.
+Målet er nyttig retning fra 5 minutter til flere timer, helst med liten MAE før MFE.
+Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
-Siste ekte terminal: `M5_HORIZON_PATH_COLD_20261207_002`, COMPLETE/exit0,
-53,597536s. EgenreverseWARMcursor1 ble gjenopprettet etterparentstopp i ferskprosess.
-Ett ektekanonisk0/full96-steg gir alle10logiske tilstandsdigester ogoutside bitidentisk
-med egenWARMcursor2reference. Arvet22raderssteg ble ikke rekalkulert/taltpånytt.
-Receipt.plan beholderoriginalWARM_002-plan; COLDegenidentitet finnes iRESULT/CLAIM/TERMINAL.
-COLD er forbrukt1/1/0; alle seks globale porter er stengt igjen/ingenaktivplan.
-SOURCE340/FINAL26 er fysiskbevart/fullsync/medlemsreadback, review11/11 består.
-[ReverseCOLD](docs/M5_H48_REVERSE_COLD_REVIEW_20261207.json).
-NesteerferskSCI_002-metadata forénhel reverseTRAINpassering. IngenSCIplan/admisjonennå.
+Siste ekte terminal: `M5_HORIZON_PATH_SCI_20261207_002`, COMPLETE/exit0,
+5514,182803s. Én reverse TRAIN-passering og frosset kronologisk readout er ferdig.
+Plan a223c26f… er forbrukt1/1/0. Alle seks globale porter og SCI-gaten er stengt.
+Ingen aktiv plan eller ny admisjon. SOURCE347/FINAL57 er fysisk bevart med fullsync
+og medlemsreadback; uavhengig fullføringsreview15/15 består. Alle3694 kanoniske
+batchers issue-/source-radhasher, rader og masker matcher normal-SCI nøyaktig.
 
-ReverseWARM2updates/probe medfreshfactory==originalINITIAL erSOURCE338/FINAL33bevart.
-36røtter/557tensors/336heads har kjentprobekontakt; UNKNOWN-proben vakuøs,
-firsttail189nullheads0SSE. Modeller/input/targets/provider/loss/cap/sharedfull10 uendret.
-OriginalnormalSCI erSOURCE338/FINAL55bevart; nulNN-diagnoseSOURCE44/FINAL21.
-Samletprisbanefeilbedring5,6214% skjuler terminalfeil0,03163% verre og svakkorrelasjon.
-All336varierer, lang85–240min bareOPP; temporalasymmetri erikke bevistforgetting.
-Nestevitenskapelige sammenligning er én ferskfactory reverse-visitTRAINpassering
-medsammedata/336vekter/recipe/3694updates og kronologiskfrossetfullTRAINreadout.
-Ingen tekniskevekter kaninitialisereSCI. Ingen TEST/SCORE/handel/promotion.
+Matchet mot normal-SCI: fast samlet336head-feil0,580906783→0,577997578 (−0,5008%).
+Terminal-MSE er likevel verre ved alle48 horisonter, samlet+0,06458%; også verre
+enn konstanten ved alle48. Retningstreff er under LONG ved alle48 og verre enn
+normal ved47/48. Ved60min øker negativ prognoseandel0,234%→95,124%, mens treff
+faller50,853%→49,225%. Dette viser stokastisk rekkefølgefølsomhet; deterministisk
+recency/forgetting er ikke isolert. Per-issue dropoutmasker følger ikke samme saker
+når rekkefølge/første batchstørrelse endres. Ingen adopsjon eller promotion.
+Alle336 koordinerte skåringskohorter er like og ugyldig kjent prognose=0. Eksaktzero
+ved95/175min er ikke markeds-FLAT.95-pathsammenligning bruker ekte felleskohort.
+[Matchet resultat](docs/M5_H48_ORDER_ONLY_SCI_REVIEW_20261207.json).
+
+Neste kontroll: separat kvalifisert null-NN års-/spredningsaudit på allerede frosne
+reverse-prognoser og samme DATA002-fasit, med uendret global TRAIN-middel/RMS.
+Sammenlign eksisterende normale årsresultater. Ingen ny fit trengs for dette.
+Private _002-audit/v012-kopier er kun kildeklare med SCOPE=None; ingen ny plan.
+Modell/input/target/provider/forward/loss/factory/cap/sharedfull10 er uendret.
+Normal-SCI SOURCE338/FINAL55 og normal null-NN SOURCE44/FINAL21 er bevart.
+Reverse WARM/COLD er SOURCE338/340 og FINAL33/26 bevart. Alle fem år er TRAIN;
+generalisering, økonomi og brukbar trading-edge er fortsatt ubevist.
 
 ## Påviste forhold i den aktive modellen
 

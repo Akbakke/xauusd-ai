@@ -1,0 +1,162 @@
+{
+  "60min_accuracy": {
+    "alwaysLONG": 0.5084548294138987,
+    "normal": 0.5085256181478718,
+    "reverse": 0.49225305792583113
+  },
+  "60min_negative_forecast_share": {
+    "normal": 0.002344876812855234,
+    "reverse": 0.9512383604149399
+  },
+  "95min_path_comparison": "One reverse zero excludes one pathknownrow; use reversecommoncohort and existingnormalfullaxisallUP proof toidentify normal=LONG outcome onthatcohort. Broadernormalledger reportedseparately.",
+  "FINAL_backup": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002_FINAL_MANIFEST.json",
+      "sha256": "6fd4f2ad4562dc381cd0c8a0c5059d1606e665d3f0287a41b513d5753e9449e6"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002_FINAL_RECEIPT.json",
+      "sha256": "f058930ef53fc8472575313e53bf5856c0c5428139c7baa4daf5ae78e0e36b8e"
+    }
+  },
+  "SOURCE_backup": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002_SOURCE_MANIFEST.json",
+      "sha256": "ea918211a5675417ce1a7cb99ee1db39f2f0df482d58973c93349e8d411c25be"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002_SOURCE_RECEIPT.json",
+      "sha256": "f4354db839fac188159cdf220a203af2c188d380f3ba6116395b152e7f586b9d"
+    }
+  },
+  "all336_coordinate_supports_and_frozen_baselines_identical": true,
+  "causal_recency_or_forgetting_proven": false,
+  "caveats": [
+    "Both fixed onepass runs fit the same full2021..2025 TRAIN. No generalization, sealedTEST, realized economy or edge is proved.",
+    "Global objective uses fixed Hx7 weights, own known-cohort counts and frozen TRAIN RMS; no batchloss convergence/stopping/extraepoch inference.",
+    "Same initial RNG/seed/dropout recipe does not preserve per-issue masks after changed visitation/firstbatch shape. This is stochastic training-order sensitivity, not isolated deterministic recency.",
+    "Global SCI JSON provides sign counts and errors, not reverse annual moments/dispersion/correlation. No new year/covariance claim is possible before a separately admitted frozenprediction audit after FINAL.",
+    "At95min one reverse exactzero removes one path-known row. Cross-run matched95 uses reverse common cohort; normal side equals LONG there, proven by the existing normal full-axis allUP JSON witness. Broader normal ledger remains separate.",
+    "At175min one reverse zero lies outside path-known support; matched path cohort remains unchanged. Zero forecast is never a marketFLAT label or a new trade rule.",
+    "All336 coordinate and all48 terminal-direction cohorts match exactly, invalidknown0. Other path cohorts are explicitly retained; no UNKNOWN row is converted to zero.",
+    "Continuous MFE/adverse labels are not trading PnL/risk/hold rules. Both LONG/SHORT references retained; no hindsight horizon/side selection or significance claim.",
+    "Source qualification/scope and this analysis create no outcome authority, recalibration, nextplan, newfit or promotion."
+  ],
+  "economic_edge_proven": false,
+  "fixed_global_objective": {
+    "frozen_TRAIN_F64_constant": 0.6155069489833235,
+    "normal": 0.5809067825758126,
+    "own_INITIAL_F32": 0.6155069489833243,
+    "reverse": 0.5779975776744003
+  },
+  "generalization_proven": false,
+  "independent_completion_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002_INDEPENDENT_JSON_REVIEW_20261207_001.json",
+    "sha256": "cbda6ad3216e0db9c763635a13663e733d890381aba53f3d1fb07fc60840f835"
+  },
+  "integrated_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_REVERSE_SCI_INTEGRATED_REVIEW_20261207_002.json",
+    "sha256": "b8c1013a4123ba8e8167b73aff641cf253780b10861fa63e7b4a8f59d411cef9"
+  },
+  "invalid_known_predictions": 0,
+  "joint_relative_error_improvement_reverse_vs_INITIAL": 0.060940613864523874,
+  "joint_relative_error_improvement_reverse_vs_normal": 0.005008040857282792,
+  "main_goal_achieved": false,
+  "next_falsifiable_check": "AfterphysicalFINAL, qualify a separatezeroNN audit of alreadyfrozenreversepredictions/targets, samefixedF64TRAINconstant/RMS, all48x7/fiveTRAINyear moments/SSEvariance-covariance-bias decomposition. Compareoriginalaudit, never refit/scorenewmodel for thisquestion.",
+  "not_adopted_or_promoted": true,
+  "outer_elapsed_seconds": 5514.182802652009,
+  "plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002_PLAN.json",
+    "sha256": "a223c26fd491b8c2199c61a37f31b344dc220f531e009e1ad5e17a206a1faa24"
+  },
+  "result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002/RESULT.json",
+    "sha256": "d52d4db263c8bf183d2c94df409c55c436618bc09ae19f028246b36687c0f21c"
+  },
+  "schema_version": "gx1_H48_order_only_SCI_scientific_review_v1",
+  "scientific_analysis": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_ORDER_ONLY_MATCHED_SCIENTIFIC_ANALYSIS_20261207_001.json",
+    "sha256": "a3db9a5a8a6db250ac849def7e031d74f5b2a1af909dc9a24edc22e68f2aaf3f"
+  },
+  "scientific_summary": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_ORDER_ONLY_MATCHED_SCIENTIFIC_SUMMARY_20261207_001.json",
+    "sha256": "ba1a45d1e93d9e5d6a137bfd0b6f20f8dc28d9ef122a4732bbbd497ffe374a77"
+  },
+  "scope": "Matched onepass fresh-factory full2021..2025TRAIN; identicaldata/model/recipe/336weights/RMS/3694updates. Only wholebatch visitation reversed; within-window chronology retained.",
+  "status": "STOCHASTIC_ORDER_SENSITIVITY_WITH_WORSE_POOLED_TERMINAL_QUALITY",
+  "terminal": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HORIZON_PATH_SCI_20261207_002/TERMINAL.json",
+    "sha256": "da7f856689de0901a6ac6f53528fab4c6919263b9573fc8b342f19249b75983f"
+  },
+  "terminal_MSE_reverse_worse_all48_vs_normal_and_constant": true,
+  "terminal_accuracy_reverse_below_LONG_all48": true,
+  "terminal_accuracy_reverse_better_normal_horizons": [
+    5
+  ],
+  "terminal_accuracy_reverse_worse_normal_horizons": [
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135,
+    140,
+    145,
+    150,
+    155,
+    160,
+    165,
+    170,
+    175,
+    180,
+    185,
+    190,
+    195,
+    200,
+    205,
+    210,
+    215,
+    220,
+    225,
+    230,
+    235,
+    240
+  ],
+  "terminal_relative_error_change_reverse_vs_frozen_constant": 0.0009623077443940975,
+  "terminal_relative_error_change_reverse_vs_normal": 0.0006458102456485815,
+  "zero_forecast_is_market_FLAT": false,
+  "zero_forecast_path_cohort_exceptions": {
+    "175": {
+      "full_axis_exact_zero_forecasts": 1,
+      "normal_path_rows": 317417,
+      "reverse_path_rows": 317417,
+      "terminal_known_exact_zero_forecasts": 0
+    },
+    "95": {
+      "full_axis_exact_zero_forecasts": 1,
+      "normal_path_rows": 334219,
+      "reverse_path_rows": 334218,
+      "terminal_known_exact_zero_forecasts": 1
+    }
+  }
+}
