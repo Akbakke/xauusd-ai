@@ -1,7 +1,8 @@
-"""One-use CPU-only first-hit activity/direction Brier decomposition.
+"""One-use CPU-only first-hit first-side ranking audit.
 
-No-hit is not FLAT. Scores describe each horizon's common observed cohort.
-Forecasts use the declared weekly clock, never future exposure or censor masks.
+No-hit is not FLAT. First-side order requires two-sided prefix evidence.
+Calendar-only marginal CDF contrast is a ranking score, not P(first UP).
+The completed activity/direction decomposition helpers remain for reuse/tests.
 """
 from __future__ import annotations
 import sys
@@ -19,6 +20,7 @@ import subprocess
 from datetime import datetime, timezone
 import numpy as np
 from gx1.contracts import native_m5_first_hit_opportunity_targets_v1 as targets
+from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import exact_auc
 from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_audit_execution, require_capped_lock_ancestry
 from gx1.contracts.immutable_event_authority_v1 import _publish_bytes, _unique_json_object, _reject_json_constant, _finite_json_float
 
@@ -27,10 +29,10 @@ EVIDENCE = Path("/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001")
 POLICY = REPO / "NEXT_RUN_POLICY.json"
 SELF = "gx1/audit/native_m5_first_hit_direction_audit_v1.py"
 TEST = "tests/test_native_m5_first_hit_direction_audit_v1.py"
-SCHEMA = "gx1_native_m5_first_hit_direction_audit_v1"
-NAME = "M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001"
-SCOPE = {"path": str(EVIDENCE / "M5_FIRST_HIT_ACTIVITY_DIRECTION_SOURCE_SCOPE_20261207_001.json"),
-         "sha256": "e0b3421771f5f60f87e69e586ac4638dec51f3e7fb7fbbb249100c57da657aa3"}
+SCHEMA = "gx1_native_m5_first_hit_first_side_audit_v1"
+NAME = "M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001"
+SCOPE = {"path": str(EVIDENCE / "M5_FIRST_HIT_FIRST_SIDE_SOURCE_SCOPE_20261207_001.json"),
+         "sha256": "400d58bb2c30854ed95c9ac72c4d3a7f4ac9c89d840db62d7462160259682147"}
 HORIZONS = list(range(5, 241, 5))
 BATCH = 96
 FLAGS = ("training_enabled", "native_training_enabled", "full_epoch_training_allowed",
@@ -49,7 +51,7 @@ INPUTS = set(JSON_INPUTS + NPZ_INPUTS)
 COUNT_COLUMNS = ("rows", "common_known", "UP_only", "DOWN_only", "both", "neither",
                  "UP_known_DOWN_unknown", "UP_unknown_DOWN_known", "both_unknown")
 ERROR_COLUMNS = ("sum_two_marginal_Brier", "activity_SSE", "direction_contrast_SSE")
-REQUIRED_OWNERS = {SELF, TEST, "gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py",
+REQUIRED_OWNERS = {SELF, TEST, "gx1/audit/native_future_state_accuracy_bias_metrics_v1.py", "gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py",
                    "gx1/contracts/native_m5_horizon_path_targets_v1.py",
                    "gx1/contracts/market_state_native_m5_targets_v1.py",
                    "gx1/features/htf_features.py", "gx1/features/technical_indicators_v1.py",
@@ -275,7 +277,7 @@ def inspect(path, sha256, *, preflight):
     docs = {key: read(plan["inputs"][key]) for key in JSON_INPUTS}
     scope = docs["scope_authorization"]
     need(plan["inputs"]["scope_authorization"] == SCOPE
-         and scope["schema_version"] == "gx1_first_hit_activity_direction_source_scope_v1" and scope["name"] == NAME
+         and scope["schema_version"] == "gx1_first_hit_first_side_source_scope_v1" and scope["name"] == NAME
          and scope["source_preparation_and_focused_CPU_tests_authorized"] is True
          and scope["horizon_minutes"] == HORIZONS and scope["references"] == list(REFERENCES)
          and all(scope[key] is False for key in ("actual_payload_execution_authorized",
@@ -457,6 +459,128 @@ def audit_population(prediction, ledger, stats, initial):
                        for key, values in blocks.items()}}
 
 
+
+FIRST_SIDE_COUNT_COLUMNS = ("rows", "first_side_known", "first_UP", "first_DOWN", "known_no_hit",
+                            "same_bar_both_order_UNKNOWN", "other_order_UNKNOWN")
+FIRST_SIDE_STRATA = ("known_only_one_occurrence", "later_both_occurrence", "other_side_occurrence_UNKNOWN")
+
+
+def first_side_labels(ledger, lead):
+    """Identify first order only when the opposite contiguous prefix proves it."""
+    need(type(lead) is int and 1 <= lead <= 48, "LEAD")
+    event, end = ledger["event_lead"], ledger["risk_end_lead"]
+    up, down = event[:, 0], event[:, 1]
+    first_up = (up > 0) & (up <= lead) & (end[:, 1] >= up) & ((down == 0) | (up < down))
+    first_down = (down > 0) & (down <= lead) & (end[:, 0] >= down) & ((up == 0) | (down < up))
+    first_known = first_up | first_down
+    no_hit = (end >= lead).all(axis=1) & ((event == 0) | (event > lead)).all(axis=1)
+    same_bar = (up > 0) & (up <= lead) & (up == down)
+    other_unknown = ~(first_known | no_hit | same_bar)
+    need(np.all(first_up.astype(np.int8) + first_down + no_hit + same_bar + other_unknown == 1),
+         "FIRST_SIDE_PARTITION")
+    positive, known = occurrence_labels(ledger, lead)
+    strata = {"known_only_one_occurrence": first_known & known.all(axis=1) & ~positive.all(axis=1),
+              "later_both_occurrence": first_known & positive.all(axis=1),
+              "other_side_occurrence_UNKNOWN": first_known & ~known.all(axis=1)}
+    need(np.array_equal(sum(mask.astype(np.int8) for mask in strata.values()), first_known.astype(np.int8)),
+         "FIRST_SIDE_STRATA_PARTITION")
+    return first_up, first_down, no_hit, same_bar, other_unknown, strata
+
+
+def _first_side_report(ledger, scores, *, include_strata, include_risk):
+    n = len(ledger["issue_ns"])
+    need(set(scores) == set(REFERENCES), "THREE_REFERENCES")
+    for value in scores.values():
+        need(value.dtype == np.float64 and value.shape == (n, 48) and np.isfinite(value).all()
+             and np.all((value >= -1) & (value <= 1)), "CDF_CONTRAST_DOMAIN")
+    counts = []
+    auc = {key: [] for key in REFERENCES}
+    strata_out = {name: {"counts": [], "coverage_of_all_rows": [], "AUC": {key: [] for key in REFERENCES}}
+                  for name in FIRST_SIDE_STRATA} if include_strata else {}
+    risk = []
+    for j in range(48):
+        up, down, no_hit, same_bar, other_unknown, strata = first_side_labels(ledger, j + 1)
+        first_known = up | down
+        count = int(first_known.sum())
+        counts.append([n, count, int(up.sum()), int(down.sum()), int(no_hit.sum()),
+                       int(same_bar.sum()), int(other_unknown.sum())])
+        for key in REFERENCES:
+            auc[key].append(exact_auc(scores[key][first_known, j], up[first_known]))
+        for name, result in strata_out.items():
+            selected = strata[name]
+            size = int(selected.sum())
+            result["counts"].append([size, int(up[selected].sum()), int(down[selected].sum())])
+            result["coverage_of_all_rows"].append(size / n if n else None)
+            for key in REFERENCES:
+                result["AUC"][key].append(exact_auc(scores[key][selected, j], up[selected]))
+        if include_risk:
+            by_side = []
+            for side, selected in enumerate((up, down)):
+                marks = ledger["risk_mark_atr"][selected, side]
+                need(np.isfinite(marks).all() and np.all(marks[:, 0] >= 0)
+                     and np.all(marks[:, 1] >= marks[:, 0]), "FIRST_SIDE_RISK_BOUNDS")
+                by_side.append({"count": len(marks), "sum_bounds_atr": marks.sum(axis=0).tolist(),
+                    "mean_bounds_atr": marks.mean(axis=0).tolist() if len(marks) else [None, None],
+                    "min_bounds_atr": marks.min(axis=0).tolist() if len(marks) else [None, None],
+                    "max_bounds_atr": marks.max(axis=0).tolist() if len(marks) else [None, None]})
+            risk.append(by_side)
+    result = {"counts": counts, "coverage_of_all_rows": [row[1] / n if n else None for row in counts],
+              "AUC": auc}
+    if include_strata:
+        result["strata"] = strata_out
+    if include_risk:
+        result["descriptive_first_side_prehit_MAE_bounds"] = risk
+    return result
+
+
+def audit_first_side_population(prediction, ledger, stats, initial):
+    need(set(prediction) == set(PRED_KEYS) and np.array_equal(prediction["issue_ns"], ledger["issue_ns"])
+         and np.array_equal(prediction["source_rows"], ledger["source_rows"]), "EXACT_PAYLOAD_AXES")
+    need(prediction[VALID].dtype == np.bool_ and prediction[VALID].shape == prediction[LOGITS].shape
+         and bool(prediction[VALID].all()), "ALL_GENUINE_PREDICTIONS_VALID")
+    prior = np.asarray(stats["hazard_probability_float64"], np.float64)
+    initial_z = np.asarray(initial["factory_latent_bias_float32"], np.float32)[:, :, 0].astype(np.float64)
+    need(prior.shape == initial_z.shape == (48, 2) and np.all((prior > 0) & (prior < 1))
+         and np.isfinite(initial_z).all(), "FROZEN_REFERENCE_DOMAIN")
+    n = len(ledger["issue_ns"])
+    scores = {key: np.empty((n, 48), np.float64) for key in REFERENCES}
+    for left in range(0, n, BATCH):
+        right = min(left + BATCH, n)
+        cdf, opened = cdf_from_logits(prediction[LOGITS][left:right], ledger["issue_ns"][left:right])
+        clock = opened[:, :, None]
+        p32 = -np.expm1(np.cumsum(np.where(clock, -np.logaddexp(0., initial_z[None]), 0.), axis=1))
+        p64 = -np.expm1(np.cumsum(np.where(clock, np.log1p(-prior[None]), 0.), axis=1))
+        for key, value in zip(REFERENCES, (cdf, p32, p64)):
+            scores[key][left:right] = value[:, :, 0] - value[:, :, 1]
+    pooled = _first_side_report(ledger, scores, include_strata=True, include_risk=True)
+    blocks = {"day_UTC": {}, "week_start_Monday_UTC": {}}
+    days = ledger["issue_ns"].astype("datetime64[ns]").astype("datetime64[D]").astype(np.int64)
+    for block_name, ids in (("day_UTC", days), ("week_start_Monday_UTC", days - (days + 3) % 7)):
+        combined = np.zeros((48, len(FIRST_SIDE_COUNT_COLUMNS)), np.int64)
+        block_ids, starts, sizes = np.unique(ids, return_index=True, return_counts=True)
+        for block_id, start, size in zip(block_ids, starts, sizes):
+            selected = slice(int(start), int(start + size))
+            need(np.all(ids[selected] == block_id), "CONTIGUOUS_UTC_BLOCK")
+            label = str(np.datetime64("1970-01-01") + np.timedelta64(int(block_id), "D"))
+            packet = _first_side_report({key: value[selected] for key, value in ledger.items()},
+                {key: value[selected] for key, value in scores.items()}, include_strata=False, include_risk=False)
+            blocks[block_name][label] = packet
+            combined += np.asarray(packet["counts"], np.int64)
+        need(np.array_equal(combined, np.asarray(pooled["counts"], np.int64)), "FIRST_SIDE_BLOCK_COUNT_CLOSURE")
+    return {"rows": n, "horizon_minutes": HORIZONS, "side_order": ["UP", "DOWN"],
+            "count_columns": list(FIRST_SIDE_COUNT_COLUMNS),
+            "stratum_count_columns": ["first_side_known", "first_UP", "first_DOWN"],
+            "strata_are_descriptive_future_outcomes_not_selection_rules": True,
+            "risk_mark_order": ["lower", "upper"], "risk_is_descriptive_never_cohort_filter": True,
+            "same_first_side_known_cohort_for_all_references": True,
+            "ranking_score": "calendar_only_CDF_UP_minus_CDF_DOWN_not_P_first_UP",
+            "CDF_clock": "declared_weekly_OPEN_from_issue_and_lead_never_future_masks",
+            "cross_side_independence_assumed": False, "no_hit_is_FLAT": False,
+            "AUC_owner": "gx1.audit.native_future_state_accuracy_bias_metrics_v1.exact_auc",
+            "AUC_ties": "exact_equal_score_half_credit", "absent_class_AUC": None,
+            "CI_or_independent_samples_claimed": False, "pooled": pooled, "blocks": blocks}
+
+
 def run(path, sha256, *, preflight=False):
     binding, plan, docs, metadata, policy_ref, guard, execution = inspect(path, sha256, preflight=preflight)
     if preflight:
@@ -484,7 +608,7 @@ def run(path, sha256, *, preflight=False):
                 targets.validate_prefix_ledger_arrays(ledger, expected_rows=certificate["rows"], horizon_minutes=HORIZONS,
                     lower_ns=certificate["lower_ns"], observation_cutoff_ns=certificate["observation_cutoff_ns"],
                     issue_ns_sha256=certificate["issue_ns_sha256"], source_rows_sha256=certificate["source_rows_sha256"])
-            reports["TRAIN" if population == "train" else "DEV_JUNE2026"] = audit_population(
+            reports["TRAIN" if population == "train" else "DEV_JUNE2026"] = audit_first_side_population(
                 prediction, ledger, docs["fit_statistics"], docs["initial_result"]["factory"]["model_contract"])
             del prediction, ledger
         for key in NPZ_INPUTS:

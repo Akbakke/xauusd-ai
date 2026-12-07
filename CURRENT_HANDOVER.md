@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_SIDE_CONTRAST_DEFICIT_MEASURED_FIRST_SIDE_CONTROL_NEXT`.
+`M5_FIRST_HIT_FIRST_SIDE_SOURCE_PREPARATION`.
 Det langsiktige målet er aktivt og ikke oppnådd: nyttige kausale M5-prognoser
 for senere LONG i oppgang, SHORT i nedgang og avståelse ved FLAT. Alle genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved
@@ -129,7 +129,10 @@ ukjent kilde/orden/målmodning fylles aldri som gjettet side eller FLAT.
 Én null-fit kontroll av FØRSTE0,5ATR-side er neste valgte årsakskontroll:
 Rangerer de eksisterende prognosene hvilken side som treffes først bedre enn
 egen frossen INITIAL, også når begge sider senere gir gyldige spikes?
-Ingen ny actualplan/SOURCE-scope eller payloadadmisjon finnes for dette ennå.
+Ny SOURCE-scope er registrert i policy; ingen actualplan eller payloadadmisjon
+finnes for dette ennå. Implementasjon og9nye fokuserte tester består;24uendrede tester og CDF-/IO-/
+metadatakjerner gjenbrukes med AST-bevis. Første-side-source er kvalifisert,
+men actualplan/preflight/fysiskSOURCE/engangsadgang gjenstår.
 Begge gjennomførte engangsauditer og frozen001/002 relanseres aldri.
 
 Gjenbruk eksisterende kompaktledger/event_lead/risk_end og savedpredictions.

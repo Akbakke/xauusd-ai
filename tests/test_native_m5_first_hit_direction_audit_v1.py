@@ -210,6 +210,161 @@ class TruthAndScoreTests(unittest.TestCase):
             validate(data)
 
 
+
+class FirstSideTests(unittest.TestCase):
+    def test_first_side_boundary_nohit_samebar_and_order_unknown_partition(self):
+        data = ledger(5)
+        set_hit(data, 0, 0, 2)
+        set_hit(data, 0, 1, 4)
+        set_hit(data, 1, 1, 2)
+        set_hit(data, 1, 0, 4)
+        set_hit(data, 2, 0, 2)
+        set_hit(data, 2, 1, 2)
+        set_unknown(data, 4, 0, end=1)
+        validate(data)
+        before = audit.first_side_labels(data, 1)
+        self.assertEqual(int(before[2].sum()), 5)
+        up, down, nohit, samebar, unknown, strata = audit.first_side_labels(data, 2)
+        np.testing.assert_array_equal(up, [True, False, False, False, False])
+        np.testing.assert_array_equal(down, [False, True, False, False, False])
+        np.testing.assert_array_equal(nohit, [False, False, False, True, False])
+        np.testing.assert_array_equal(samebar, [False, False, True, False, False])
+        np.testing.assert_array_equal(unknown, [False, False, False, False, True])
+        self.assertEqual(int(strata["known_only_one_occurrence"].sum()), 2)
+        self.assertEqual(int(audit.first_side_labels(data, 4)[5]["later_both_occurrence"].sum()), 2)
+        for lead in (0, 49):
+            with self.assertRaises(RuntimeError):
+                audit.first_side_labels(data, lead)
+
+    def test_opposite_prefix_is_required_even_when_both_later_observed(self):
+        data = ledger(2)
+        set_hit(data, 0, 0, 2)
+        set_unknown(data, 0, 1, end=1, seen=4)
+        set_hit(data, 1, 1, 2)
+        set_unknown(data, 1, 0, end=1, seen=4)
+        validate(data)
+        up, down, nohit, samebar, unknown, strata = audit.first_side_labels(data, 4)
+        self.assertFalse((up | down | nohit | samebar).any())
+        self.assertTrue(unknown.all())
+        self.assertTrue(audit.occurrence_labels(data, 4)[0].all())
+        self.assertFalse(any(value.any() for value in strata.values()))
+
+    def test_known_first_survives_later_gap_and_positive_occurrence(self):
+        data = ledger(2)
+        set_hit(data, 0, 0, 2)
+        set_unknown(data, 0, 1, end=3, seen=6)
+        set_hit(data, 1, 1, 2)
+        set_unknown(data, 1, 0, end=3, seen=6)
+        validate(data)
+        self.assertTrue(audit.first_side_labels(data, 3)[5]["known_only_one_occurrence"].all())
+        at5 = audit.first_side_labels(data, 5)
+        self.assertTrue((at5[0] | at5[1]).all())
+        self.assertTrue(at5[5]["other_side_occurrence_UNKNOWN"].all())
+        at6 = audit.first_side_labels(data, 6)
+        self.assertTrue((at6[0] | at6[1]).all())
+        self.assertTrue(at6[5]["later_both_occurrence"].all())
+
+    def test_exact_auc_ties_reversal_and_absent_class(self):
+        y = np.asarray([False, True, False, True])
+        z = np.asarray([0., 1., 1., 2.], np.float64)
+        self.assertEqual(audit.exact_auc(z, y), .875)
+        self.assertEqual(audit.exact_auc(-z, y), .125)
+        self.assertEqual(audit.exact_auc(np.ones(4), y), .5)
+        self.assertIsNone(audit.exact_auc(z, np.ones(4, bool)))
+        self.assertIsNone(audit.exact_auc(z[:0], y[:0]))
+        self.assertIn("gx1/audit/native_future_state_accuracy_bias_metrics_v1.py", audit.REQUIRED_OWNERS)
+
+    def test_all_horizon_auc_is_full_population_and_risk_never_filters(self):
+        data = ledger(100, "2021-01-10T23:55")
+        for row in range(100):
+            side = 0 if row < audit.BATCH else 1
+            set_hit(data, row, side, 1)
+            set_hit(data, row, 1-side, 2)
+            data["risk_mark_atr"][row, side] = [row / 100., row / 100. + 1.]
+        p = prediction(data)
+        for row in range(100):
+            side = 0 if row < audit.BATCH else 1
+            p[audit.LOGITS][row, :, side] = 1.
+            p[audit.LOGITS][row, :, 1-side] = -1.
+        result = audit.audit_first_side_population(p, data, *constants())
+        self.assertEqual(result["pooled"]["AUC"]["model_F32"][0], 1.)
+        self.assertEqual(result["pooled"]["AUC"]["own_INITIAL_F32"], [.5] * 48)
+        self.assertEqual(result["pooled"]["counts"][0], [100, 100, 96, 4, 0, 0, 0])
+        strata = result["pooled"]["strata"]
+        self.assertEqual(strata["known_only_one_occurrence"]["counts"][0], [100, 96, 4])
+        self.assertEqual(strata["later_both_occurrence"]["counts"][1], [100, 96, 4])
+        self.assertIsNone(strata["later_both_occurrence"]["AUC"]["model_F32"][0])
+        self.assertEqual(strata["later_both_occurrence"]["AUC"]["model_F32"][1], 1.)
+        self.assertEqual(len(result["blocks"]["day_UTC"]), 2)
+        self.assertEqual(len(result["blocks"]["week_start_Monday_UTC"]), 2)
+        self.assertIsNone(result["blocks"]["day_UTC"]["2021-01-10"]["AUC"]["model_F32"][0])
+        self.assertEqual(result["blocks"]["day_UTC"]["2021-01-11"]["AUC"]["model_F32"][0], 1.)
+        for grouped in result["blocks"].values():
+            combined = sum(np.asarray(packet["counts"], np.int64) for packet in grouped.values())
+            np.testing.assert_array_equal(combined, result["pooled"]["counts"])
+        marks = result["pooled"]["descriptive_first_side_prehit_MAE_bounds"][0]
+        self.assertEqual([value["count"] for value in marks], [96, 4])
+        self.assertGreater(marks[0]["max_bounds_atr"][1], 1.)
+        self.assertFalse(result["cross_side_independence_assumed"])
+        self.assertFalse(result["no_hit_is_FLAT"])
+
+    def test_f32_initial_score_identity_and_f64_reference_precision(self):
+        data = ledger(4)
+        for row in range(4):
+            set_hit(data, row, row % 2, 1)
+        stats, initial = constants(.13)
+        initial["factory_latent_bias_float32"][0][0][0] = float(np.float32(.3))
+        p = prediction(data)
+        p[audit.LOGITS][:] = np.asarray(initial["factory_latent_bias_float32"], np.float32)[:, :, 0]
+        original = audit._first_side_report
+        captured = []
+        def observe(ledger_value, scores, **kwargs):
+            if kwargs["include_strata"]:
+                np.testing.assert_array_equal(scores["model_F32"], scores["own_INITIAL_F32"])
+                self.assertFalse(np.array_equal(scores["own_INITIAL_F32"], scores["frozen_TRAIN_F64_constant"]))
+                captured.append(True)
+            return original(ledger_value, scores, **kwargs)
+        with mock.patch.object(audit, "_first_side_report", side_effect=observe):
+            result = audit.audit_first_side_population(p, data, stats, initial)
+        self.assertEqual(captured, [True])
+        self.assertEqual(result["pooled"]["AUC"]["model_F32"], result["pooled"]["AUC"]["own_INITIAL_F32"])
+
+    def test_nohit_and_unknown_support_do_not_invent_auc_or_marks(self):
+        data = ledger(2)
+        for side in range(2):
+            set_unknown(data, 1, side)
+        result = audit.audit_first_side_population(prediction(data), data, *constants())
+        self.assertEqual(result["pooled"]["counts"][0], [2, 0, 0, 0, 1, 0, 1])
+        self.assertEqual(result["pooled"]["coverage_of_all_rows"], [0.] * 48)
+        for values in result["pooled"]["AUC"].values():
+            self.assertEqual(values, [None] * 48)
+        for marks in result["pooled"]["descriptive_first_side_prehit_MAE_bounds"]:
+            for side in marks:
+                self.assertEqual(side["count"], 0)
+                self.assertEqual(side["mean_bounds_atr"], [None, None])
+
+    def test_new_population_reuses_axis_valid_and_contrast_domain_gates(self):
+        data = ledger(2)
+        p = prediction(data)
+        p["source_rows"] += 1
+        with self.assertRaises(RuntimeError):
+            audit.audit_first_side_population(p, data, *constants())
+        p = prediction(data)
+        p[audit.VALID][0, 0, 0] = False
+        with self.assertRaises(RuntimeError):
+            audit.audit_first_side_population(p, data, *constants())
+        scores = {key: np.zeros((2, 48), np.float64) for key in audit.REFERENCES}
+        scores["model_F32"][0, 0] = np.nan
+        with self.assertRaises(RuntimeError):
+            audit._first_side_report(data, scores, include_strata=False, include_risk=False)
+
+    def test_new_exact_identity_and_scope_do_not_reopen_completed_audit(self):
+        self.assertEqual(audit.NAME, "M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001")
+        self.assertEqual(audit.SCHEMA, "gx1_native_m5_first_hit_first_side_audit_v1")
+        self.assertEqual(Path(audit.SCOPE["path"]).name, "M5_FIRST_HIT_FIRST_SIDE_SOURCE_SCOPE_20261207_001.json")
+        self.assertEqual(audit.SCOPE["sha256"], "400d58bb2c30854ed95c9ac72c4d3a7f4ac9c89d840db62d7462160259682147")
+
+
 class StorageAndGuardTests(unittest.TestCase):
     def archive(self, root):
         data = prediction(ledger(2))
