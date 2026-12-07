@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FIRST_HIT_DEV_JUNE_COMPLETE_ACTIVITY_DIRECTION_AUDIT_PREPARATION",
+  "status": "M5_FIRST_HIT_SIDE_CONTRAST_DEFICIT_MEASURED_FIRST_SIDE_CONTROL_NEXT",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "ZeroNN saved-output A/D Brier decomposition on same common-known issues for each H/reference, TRAIN and DEV, with days/weeks and4outcome/UNKNOWN counts. No threshold/H/model selection; calendar-only CDF.",
+  "next_action": "Qualify one zeroNN first0.5-side ordering/ranking control from existingledgers and savedpredictions, all48H/ref3; both-later-spikes kept, samebarorderUNKNOWN. Newexactscope/oneuse; no model/fit until directsidequestion reviewed. Oldaudit001 consumed.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "FrozenJune complete and FINAL15 preserved; preparing zeroNN activity-versus-sidecontrast audit. No activejob/training.",
+    "current_activity": "June and activity-direction audit COMPLETE/physicallypreserved; first-order side control next, no activejob/training.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "ZeroNN saved-output A/D Brier decomposition on same common-known issues for each H/reference, TRAIN and DEV, with days/weeks and4outcome/UNKNOWN counts. No threshold/H/model selection; calendar-only CDF.",
+    "next_action": "Qualify one zeroNN first0.5-side ordering/ranking control from existingledgers and savedpredictions, all48H/ref3; both-later-spikes kept, samebarorderUNKNOWN. Newexactscope/oneuse; no model/fit until directsidequestion reviewed. Oldaudit001 consumed.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_FIRST_HIT_DEV_JUNE_COMPLETE_ACTIVITY_DIRECTION_AUDIT_PREPARATION",
+    "status": "M5_FIRST_HIT_SIDE_CONTRAST_DEFICIT_MEASURED_FIRST_SIDE_CONTROL_NEXT",
     "observed_utc": "2026-12-07T20:51:01.885606+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_HIT_DEV_JUNE_COMPLETE_ACTIVITY_DIRECTION_AUDIT_PREPARATION",
+      "status": "M5_FIRST_HIT_SIDE_CONTRAST_DEFICIT_MEASURED_FIRST_SIDE_CONTROL_NEXT",
       "observed_utc": "2026-12-07T20:51:01.885606+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "ZeroNN saved-output A/D Brier decomposition on same common-known issues for each H/reference, TRAIN and DEV, with days/weeks and4outcome/UNKNOWN counts. No threshold/H/model selection; calendar-only CDF.",
+      "next_action": "Qualify one zeroNN first0.5-side ordering/ranking control from existingledgers and savedpredictions, all48H/ref3; both-later-spikes kept, samebarorderUNKNOWN. Newexactscope/oneuse; no model/fit until directsidequestion reviewed. Oldaudit001 consumed.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44330,7 +44330,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_FIRST_HIT_DEV_JUNE_FROZEN002_PREPARATION_ACTIVE",
+        "status": "M5_FIRST_HIT_SIDE_CONTRAST_DEFICIT_MEASURED_FIRST_SIDE_CONTROL_NEXT",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46084,14 +46084,15 @@
         "reboot_requires_verified_machine_idle_and_unchanged_artifacts": true,
         "frozen_zero_update_evaluation_is_not_training": true,
         "technical_PASS_or_TRAIN_fit_completes_goal": false,
-        "TEST_live_paper_broker_orders_spending_promotion_authorized": false
+        "TEST_live_paper_broker_orders_spending_promotion_authorized": false,
+        "current_measured_deficit": "AuditedDcontrast worse37/48TRAIN and47/48DEV; BOTH0 is not fullmarketdirection, so first-order opportunityside must be measured before loss/architecture choice."
       },
       "all_bar_truth_alignment_review": {
         "path": "/home/andre2/src/GX1_CURRENT/docs/M5_ALL_BAR_TRUTH_ALIGNMENT_REVIEW_20261207.json",
         "sha256": "c7ac1e77d4c579006221b210661c2b1b551e7fa5cfcaf77fb50ebd00a5d0529f"
       },
       "first_hit_activity_direction_audit": {
-        "status": "SOURCE_IMPLEMENTED_FOCUSED24_PASS_NOT_ADMITTED",
+        "status": "COMPLETE_QUALIFIED_CONSUMED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_SOURCE_SCOPE_20261207_001.json",
           "sha256": "e0b3421771f5f60f87e69e586ac4638dec51f3e7fb7fbbb249100c57da657aa3"
@@ -46109,7 +46110,52 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_FOCUSED_20261207_001_RECEIPT.json",
           "sha256": "56eccc060cbb4996c4566685aaf88789eb918d38dd6b90e1b092a1c2f313a25a"
         },
-        "focused_methods_passed": 24
+        "focused_methods_passed": 24,
+        "prepared_plan": null,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_SOURCE_QUALIFICATION_20261207_001.json",
+          "sha256": "41e70b892024b1af71019a3ff09951e7079d06b4cbb3715884e83fbcf28a453d"
+        },
+        "admission": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_ADMISSION_20261207_001.json",
+          "sha256": "8f6588da96fc66c1f2ec84df381d3608283e915be696acad0601fc19d54fb749"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001/RESULT.json",
+          "sha256": "6f5a10988d8efae75e3bc9302f578690d8eef1912e6910a060e29b80277a7eff"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001/TERMINAL.json",
+          "sha256": "a14e2b6327597b6119676b5245b8c952f9a147bfe223f22eb13be381672fa41e"
+        },
+        "integrated_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_ACTIVITY_DIRECTION_REVIEW_20261207.json",
+          "sha256": "1bd3775c9f9b3f5364b7c42cc86ec729cab1eb8b4e26ccf01bcac53bcfb3719a"
+        },
+        "FINAL_backup": {
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_FINAL_RECEIPT.json",
+            "sha256": "ec64f8caa113a47904e77fe6e0906b7335d0c28d77393cfcdd92eddf38e6f05e"
+          },
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_FINAL_MANIFEST.json",
+            "sha256": "e9e973aaf6b3e817af567e2f9835694a245d49bb76e6abcd3f91f48d7c4ce961"
+          }
+        }
+      },
+      "latest_activity_direction_review": {
+        "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_ACTIVITY_DIRECTION_REVIEW_20261207.json",
+        "sha256": "1bd3775c9f9b3f5364b7c42cc86ec729cab1eb8b4e26ccf01bcac53bcfb3719a"
+      },
+      "next_first_side_control": {
+        "kind": "ZERO_FIT_FIRST_05ATR_SIDE_ORDER_RANKING_CONTROL",
+        "question": "Does the frozen model rank the first0.5ATR side better than its frozen references, including issues where both sides later hit?",
+        "truth": "Identified earlier event only if opposite knownprefix covers that lead; sameM5bar bothhits remain unknownorder; censoredorder remainsUNKNOWN. Knownnohit kept separately, neverFLAT.",
+        "score": "Existing calendar-only CDF_UP-CDF_DOWN as uncalibrated ranking score, all48H; same cohorts/ref3. AUC and coverage/unknown, first-only vs later-both strata, descriptive days/weeks, prehitL/U description without futurefilter.",
+        "authority": "Fresh exact SOURCE/plan/oneuse needed; oldaudit001 is consumed. No NN/fit/newmodel authority from this report.",
+        "later_training_requires_physical_PC_reboot_and_fresh_INITIAL_mechanics_when_function_changes": true,
+        "execution_authorized": false,
+        "training_authorized": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -145792,6 +145838,71 @@
     "integrated_review": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_DEV_JUNE_REVIEW_20261207.json",
       "sha256": "7047d3f29ed497a1076d4e947efe68a424a9d9a1ad878abba40df641dfd680a9"
+    }
+  },
+  "m5_first_hit_activity_direction_audit_20261207_001": {
+    "status": "COMPLETE_CONSUMED_QUALIFIED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_PLAN.json",
+      "sha256": "c22c40328035e2f5a4b0742c3ccad0e84d3a235ea32443b81a10ed7b9c83c36c"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_SOURCE_QUALIFICATION_20261207_001.json",
+      "sha256": "41e70b892024b1af71019a3ff09951e7079d06b4cbb3715884e83fbcf28a453d"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "SOURCE_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_SOURCE_RECEIPT.json",
+        "sha256": "921f842139e4507f391c539887a32de1453b054087de501e722082de12815e16"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_SOURCE_MANIFEST.json",
+        "sha256": "5687725890878ad4576e60913c8c277984896307f38504f03b9466afe88b6cec"
+      }
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_PREFLIGHT_001_RECEIPT.json",
+      "sha256": "1169bc990920894e708f91ef6ea0d4f0407510092243c942e38dc20eeb8d7caf"
+    },
+    "admission": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_ADMISSION_20261207_001.json",
+      "sha256": "8f6588da96fc66c1f2ec84df381d3608283e915be696acad0601fc19d54fb749"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001/RESULT.json",
+      "sha256": "6f5a10988d8efae75e3bc9302f578690d8eef1912e6910a060e29b80277a7eff"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001/TERMINAL.json",
+      "sha256": "a14e2b6327597b6119676b5245b8c952f9a147bfe223f22eb13be381672fa41e"
+    },
+    "actual_exit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_ACTUAL_EXIT.json",
+      "sha256": "0de86cd53784607062f3106f75c80134eac425b437288c32367df72931a5d01b"
+    },
+    "FINAL_backup_verified": true,
+    "FINAL_backup": {
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_FINAL_RECEIPT.json",
+        "sha256": "ec64f8caa113a47904e77fe6e0906b7335d0c28d77393cfcdd92eddf38e6f05e"
+      },
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_ACTIVITY_DIRECTION_AUDIT_20261207_001_FINAL_MANIFEST.json",
+        "sha256": "e9e973aaf6b3e817af567e2f9835694a245d49bb76e6abcd3f91f48d7c4ce961"
+      }
+    },
+    "integrated_review": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_ACTIVITY_DIRECTION_REVIEW_20261207.json",
+      "sha256": "1bd3775c9f9b3f5364b7c42cc86ec729cab1eb8b4e26ccf01bcac53bcfb3719a"
     }
   }
 }

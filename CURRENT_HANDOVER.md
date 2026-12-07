@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_DEV_JUNE_COMPLETE_ACTIVITY_DIRECTION_AUDIT_PREPARATION`.
+`M5_FIRST_HIT_SIDE_CONTRAST_DEFICIT_MEASURED_FIRST_SIDE_CONTROL_NEXT`.
 Det langsiktige målet er aktivt og ikke oppnådd: nyttige kausale M5-prognoser
 for senere LONG i oppgang, SHORT i nedgang og avståelse ved FLAT. Alle genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved
@@ -55,6 +55,35 @@ rettet privat admiter og inversjonsbevis; originalSOURCE og feilet admiter er
 urørt. Eksakte refs/SHA står i policy og integrertreview. frozen001 er fortsatt
 FAILED_CONSUMED; ingen juni-score eller prosess fra001 er ommerket.
 
+## Fullført: skille aktivitet fra sidekontrast
+
+A/Daudit001 er COMPLETE/exit0 og forbrukt1/1/0. Alle354550TRAIN- og6024DEV-issues,
+alle48H og3refs er kontrollert på samme dobbeltside-known-kohort perH. Null NN/
+modellimport/fit. Eksakte4NPZ/26arrays/8SHA/12åpninger; parent235,837048s.
+CDF brukte bare erklært kausal ukeklokke. FysiskSOURCE322/FINAL5 er fullsync/
+SHA/uavhengig readback-verifisert på separatMac. 24fokuserte CPU-tester består;
+parent-inputmapping og direkte firewall-eier ble rettet før test/kildefrys.
+
+| Bedre enn egenINITIAL, av48H | TRAIN | JuniDEV |
+|---|---:|---:|
+| MarginalBrier |48|27|
+| Aktivitet A |48|33|
+| Sidekontrast D |11|1|
+
+D er punktmessig verre ved37/48TRAIN og47/48DEV. All-H/common-cell-vektet
+D-MSE er0,00754%verre påTRAIN og0,35542%verre påDEV; aktivitet er2,56950% og
+1,25888%bedre. Dette er beskrivende gjentatte horizon/issueceller, ingenCI.
+1553TRAIN-/26DEV-UTCdager og262/5ukeblokker lukker nøyaktig i tellere og innen
+F64-grense for feil. Uavhengig JSONreview av hashkjede/cohort/algebra består.
+[Alle48H/refs/blokker](docs/M5_FIRST_HIT_ACTIVITY_DIRECTION_REVIEW_20261207.json).
+
+Viktig avgrensning: D=(YU−YD)/2 er0 både ved begge treff og ingen treff.
+Ved240min er begge observert på272642/330422TRAIN-commonknown og4619/5578DEV.
+Store gyldige spikes i begge retninger kanselleres derfor i denne kontrasten.
+Resultatet kvalifiserer ikke stabil sidekontrast, men er heller ingen full dom
+over markedsretning, første treffrekkefølge, alle spike-muligheter eller signal.
+Riktig neste kontroll skal bevare denne forskjellen før ny modell/loss velges.
+
 ## Kontrollerte feil og grenser
 
 Runtimefeilen i001 ble rettet med kun korrekt komplett plan.metadata.runtime
@@ -97,23 +126,29 @@ ukjent kilde/orden/målmodning fylles aldri som gjettet side eller FLAT.
 
 ## Neste konkrete arbeid
 
-Ny avgrenset CPUaudit forberedes i eksisterende repo, med egen unik autoritet:
-`gx1/audit/native_m5_first_hit_direction_audit_v1.py` og fokuserte tester.
-Sourceforberedelse gir ingen faktisk payloadadgang eller auditadmisjon.
-Ingen gammel plan eller ekstra trening er åpnet.
+Én null-fit kontroll av FØRSTE0,5ATR-side er neste valgte årsakskontroll:
+Rangerer de eksisterende prognosene hvilken side som treffes først bedre enn
+egen frossen INITIAL, også når begge sider senere gir gyldige spikes?
+Ingen ny actualplan/SOURCE-scope eller payloadadmisjon finnes for dette ennå.
+Begge gjennomførte engangsauditer og frozen001/002 relanseres aldri.
 
-Bruk lagrede TRAIN_FINAL/DEV_JUNE-prognoser og kompakte labels. Beregn CDF med
-bare erklært kausal ukeklokke, aldri faktisk framtidig exposure/missingness.
-På samme dobbeltside-known-kohort per horisont deles marginal Brier eksakt i
-aktivitet A=(YU+YD)/2 og sidekontrast D=(YU−YD)/2. Sammenlign modell mot egen
-INITIAL-F32 og frossenF64-prior på alle48H, TRAIN/DEV og dag-/ukeblokker;
-rapporter UP-only/DOWN-only/begge/ingen/UNKNOWN. Ingen terskel eller vinner velges.
-Spørsmålet er om observert gevinst inneholder faktisk sidekontrastforbedring.
+Gjenbruk eksisterende kompaktledger/event_lead/risk_end og savedpredictions.
+Et tidligere identifisert treff er først bare når motsatt kjent prefix dekker
+dette tidspunktet. Treff i samme M5-bar har ukjent innbyrdes orden; gap som
+hindrer bevis forblir UNKNOWN. Kjent ingen treff beholdes separat, aldri FLAT.
+Bruk kalender-only CDF_UP−CDF_DOWN som ukalibrert rangeringsscore ved alle48H
+mot3frosne referanser. Rapporter AUC/coverage/unknown, først-only og senere-begge
+separat, dag-/ukeblokker og observerte prehit-MAE-bounds uten framtidsfilter.
+Rangeringskontrast er ikke P(førstUP); ingen ubevist cross-side-uavhengighet.
 
-Etter målingen kvalifiseres bare én falsifiserbar forbedring på en konkret
-mangel. Ny modellfunksjon krever egen INITIAL og mekanikk; ny trening krever
-fysisk PC-omstart ved verifisert tomgang og eksakt ny engangsadmisjon. Fasiten,
-output/tap/masker og senere score må harmonere med LONG/SHORT/FLAT-målet.
+Utvid bare den eksisterende outputaudit-eieren så langt denne konkrete nye
+kontrollen krever. Gjenbruk beståtte24tester og uendrede CDF-/metadata-/IO-kjerner;
+kvalifiser bare nødvendige nye fasit-/rekkefølge-/rank-gater. Ny eksakt source-Q,
+plan, metadata-preflight, fysiskSOURCE og engangsadmisjon må bindes før payload.
+Ingen ny modell/fit eller bred hyperparameter-/terskelserie er åpnet av auditen.
+Før senere trening velges én falsifiserbar forbedring ut fra målt underskudd;
+endret funksjon krever ferskINITIAL/mekanikk og fysisk PC-omstart før hver trening.
+
 TEST, M1, live/paper, broker/ordre/spending/promotion er fortsatt stengt.
-DATA/RUNS ryddes bare med retention-eier; ingen sletting eller omstart er gjort
-i denne nulloppdateringskontrollen. Det langsiktige målet er fortsatt aktivt.
+DATA/RUNS ryddes bare med retention-eier. Ingen sletting eller PC-omstart ble
+nødvendig i disse nulloppdateringskontrollene. Målet er aktivt og ikke oppnådd.

@@ -1563,3 +1563,13 @@ ukeblokker. Overlappende issues antas ikke uavhengige, og ingen terskel,
 horisont eller modellvinner velges. Ingen treff er ikke markeds-FLAT.
 Aktivitetsforbedring alene kvalifiserer ikke retning; heller ikke sidekontrast
 alene beviser en kalibrert felles markedsprognose eller handelsøkonomi.
+
+
+D-kontrasten er ikke hele markedsretningen: både ingen treff og to gyldige
+sidebevegelser gir D=0. En separat første-side-kontroll bruker derfor bare
+identifisert tidligere event når motsatt observerte prefix dekker tiden.
+Samme M5-bars begge treff beholder ukjent rekkefølge. CDF_UP−CDF_DOWN kan
+prøves som ukalibrert rangeringsscore mot først-UP/først-DOWN, med samme
+referanser/cohorts og alle48H; den er ikke en identifisert felles først-side-
+sannsynlighet. Først-only, senere-begge og UNKNOWN rapporteres separat.
+Ingen slik kontroll alene kvalifiserer hele OPP/NED/FLAT eller handel.
