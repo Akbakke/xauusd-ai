@@ -2,8 +2,31 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_FIRST05_HIT_RISK_SOURCE_QUALIFIED_NO_PLAN`.
+`M5_H48_FIRST05_HIT_RISK_COMPLETE_TIMING_MISMATCH_MEASURED`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+Siste ekte terminal: `M5_H48_FIRST_HIT_RISK_05ATR_20261207_001`, COMPLETE/exit0,
+259,810914 s; 3NPZ/12felt/6SHA/9åpninger; nullNN/fit. Alle48H/begge sider,
+96wholeaxis-/5760frosnebin-paneler er målt. Plan forbrukt1/1/0; alle seks globale
+porter og firsthit-gaten er stengt. SOURCE57 og FINAL22 er fysisk fullsync/hash/readback-bevart; review15/15 består.
+Integrert sluttbevis og all48H-vurdering er registrert i policy.
+På samme275977kjente4timeUP-treff: øvre MAE-mean1,79037global mot0,95907førstehit
+(−46,432%); DOWN1,75175mot0,93444(−46,657%,273699rader). Første5min er identisk;
+gjennomsnittene for begge bounds er lavere før førstehit ved alle47lengrehorisonter. Dette korrigerer
+tidsmålet i vurderingen, ikke prognosene eller modellen.
+
+Ved240min bevares37643UP/37386DOWN tidligere sikre førstehit der originalHmasken
+er UNKNOWN. OriginalUNKNOWN50783 er uendret; avledet uavklart13140/13397.
+Førstetid-uidentifisert=0 på alle48H i dette datasettet; ingen generell imputering.
+Alle48H/4modell-sidegrupper har høyere gjennomsnittlig førstehit-L/U i topp enn bunn
+for egen og motsatt MFE-rangering; ingen-treff-adverse er også høyere i topp.
+Dette støtter aktivitets-/risikoutveksling, ikke en kausal dom over alle modellhoder.
+De fire predikerte MAE-hodene er ikke rangert i denne kontrollen.
+[Alle48H](docs/M5_H48_FIRST_HIT_RISK_05ATR_REVIEW_20261207.json).
+
+Intrabar L/U er konservative bounds; ingen-treff-adverse gjennomH er ikke realisert
+tap. WholeTRAIN-desiler er retrospektive, ikke kvalifiserte inngangsgrenser.
+Ingen ny modell/fit eller aktivjobb. Generalisering/økonomi/edge er ubevist.
 
 Brukeren presiserer nå: en stor nok framtidig high/low-spike er et positivt utfall
 selv når close returnerer omtrent til utstedelsesprisen. Hovedkriteriet er derfor
@@ -19,7 +42,7 @@ close-retur kansellerer ikke eventet, begge sider kan inntreffe. Modellenes
 MFE-middelverdier er ikke kalibrerte event-sannsynligheter. Eksisterende MAE-mål
 gjelder før første gunstige ekstrempunkt, ikke nøyaktig risiko til første0,5-treff.
 
-Siste ekte terminal: `M5_H48_MFE_EVENT_05ATR_20261207_001`, COMPLETE/exit0,
+Forrige eventterminal: `M5_H48_MFE_EVENT_05ATR_20261207_001`, COMPLETE/exit0,
 167,859161s. Tre NPZ/12felt/6SHA/9åpninger; nullNN/model/fit. Alle48horisonter,
 begge sider/modeller og tre prognoserangeringer med ti desiler er rapportert.
 Plan er forbrukt1/1/0; alle seks globale porter og eventporten er stengt.
@@ -238,24 +261,17 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste kontroll: motbevegelse før første0,5-treff
+## Neste vitenskapelige kontroll
 
-Metoden er spesifisert i ny scope; privatkilde er kvalifisert:14 fokuserte metoder,
-uavhengig statisk16-kontroll og backupv014 med6 tester. Første metadatafixture
-hadde13inventory-headers i stedet for12selected; kun stub rettet og berørt
-metode rerunPASS. Originalfeilen er bevart; helper/matematikk var uendret.
-Ingen faktiskpayload før egen plan/preflight/fysiskSOURCE/engangsadmisjon.
-Statuseier `multi_hour_path_alignment.first_hit_risk_assessment`; ingen aktivplan.
-Første5min-prefix med MFE>=0,5 og alle tidligereprefix kjent/<0,5 gir treffbaren.
-Eksisterende preMFE lower/upper ved akkurat dette prefixet gir konservative
-første-treff-bounds. Ingen råpris-/ATR-/target-regenerering trengs. Ukjent tidligere
-prefix sensurerer første tid/risiko. Et tidligere kjent positivt treff består ved
-senere gap; slik positiv evidens rapporteres separat uten å endre originale masker.
-Alle fire utfallsteller beholdes, inkludert kjent ingen treff og uavklart.
-Tidligere fryste prognosedesiler gjenbrukes nøyaktig, uten ny rangering eller AUC.
-Samme-kohort-sammenlikning mot gammel globalpeak-MAE skiller feil tidsmål fra ny
-risikokvalitet. Ingen side-/horisontregel, tapsgrense, makshold eller ny fit.
-Eksakt intrabarrekkefølge, generalisering og trading-edge er fortsatt ubevist.
+Statuseier `multi_hour_path_alignment.first_hit_risk_assessment`. Fullført/reviewet
+én gang; SOURCE57/FINAL22 er fysisk bevart. Ingen relansering eller ny fit denne bølgen.
+Gammelt tap lærer global-MFE og MAE før globalt ekstrempunkt, mens brukerens
+0,5-mulighet krever første-treff-/risikokvalitet. Dette er et målt mål-/tidsmisforhold,
+ikke bevist årsak til hele treningssvikten. Fire eksisterende MAE-prognosehoder er
+fortsatt ikke vurdert i MFE-rangeringene. Neste metode må skille eksisterende
+felles beslutningskvalitet fra en matchet første-treff-læringsoppgave, med samme
+genuine features/TF og ekte egeninitial/frosne referanser ved eventuell ONLINE-endring.
+Ingen modell-/tapsendring, NN eller fit er admitted. TEST forblir forseglet.
 
 ## Arbeidsgrenser
 
