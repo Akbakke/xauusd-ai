@@ -1,0 +1,174 @@
+"""Focused synthetic June worker tests; no genuine blobs/native model or CUDA."""
+import ast,copy,hashlib,json,os,sys,types,unittest
+from pathlib import Path
+from unittest.mock import patch
+import numpy as np
+from gx1.audit import native_m5_first_hit_opportunity_frozen_eval_v1 as worker
+from gx1.contracts import native_m5_first_hit_opportunity_frozen_eval_v1 as contract
+
+
+def counts(role='data'):return dict.fromkeys(contract.role_limits(role,6024),0)
+def tr(path):return {'path':str(path),'sha256':'1'*64}
+
+
+def provider_fixture():
+    from gx1.contracts import market_state_native_m5_feature_inputs_v1 as features
+    from gx1.features import htf_features as htf
+    n=2000;base=contract.LOWER_NS;tick=300_000_000_000;issue=base+np.arange(n,dtype=np.int64)*tick
+    p=types.SimpleNamespace(issue_ns=issue,source_row=np.arange(n,dtype=np.int64),input_ready=np.ones(n,bool),tf_tails={},tf_times={},tf_source_rows={},tf_values={})
+    p.surfaces={'signal':np.zeros((n,1),np.float32),'ctx_cont':np.zeros((n,1),np.float32),'ctx_cat':np.zeros((n,1),np.int64)}
+    p._feature_positions=lambda x:np.asarray(x);p.input_binding=lambda norm:{'synthetic':True}
+    p.readiness_report=lambda rows:{'input_not_ready':0,'failed_conditions':{'all':0}}
+    p.support_report=lambda rows:{'surfaces':{'signal':{'physical_rows':len(rows),'observed_counts':[len(rows)]}}}
+    for tf in features.TIMEFRAMES:
+        p.tf_tails[tf]=np.arange(n,dtype=np.int64);p.tf_times[tf]=issue-int(htf.MULTI_TF_SHIFT[tf].value);p.tf_source_rows[tf]=np.arange(n,dtype=np.int64);p.tf_values[tf]=np.zeros((n,1),np.float32)
+    norm={'ctx_cat':{'field_names':['state'],'domains':{'state':[0,1]}},'surfaces':{k:{}for k in('signal','ctx_cont',*('mtf_'+tf.lower()for tf in features.TIMEFRAMES))}}
+    rows=np.array([1800,1801],np.int64);return p,issue[rows],rows,norm
+
+
+class JuneFrozenWorkerTests(unittest.TestCase):
+    def test_data_fresh_process_import_guard(self):
+        with patch.object(worker.sys,'modules',{'torch':object()}):
+            with self.assertRaisesRegex(RuntimeError,'DATA_FRESH_PROCESS_NO_TORCH'):worker._data_import_guard()
+        hooks=[]
+        with patch.object(worker.sys,'modules',{}),patch.object(worker.sys,'addaudithook',side_effect=hooks.append):worker._data_import_guard()
+        hooks[0]('import',('numpy',))
+        with self.assertRaises(PermissionError):hooks[0]('import',('torch',))
+
+    def test_exact_provider_join_full_five_windows_and_frozen_domains(self):
+        target='gx1.contracts.entry_model_native_input_normalization_v1.apply_surface_normalization'
+        p,issue,rows,norm=provider_fixture()
+        with patch(target)as apply:proof=worker._qualify_provider(p,issue,rows,norm,{'synthetic':True});self.assertTrue(apply.called)
+        self.assertEqual(set(proof['causal_windows']),{'M5','M15','H1','H4','D1'});self.assertEqual(proof['rows'],2)
+        for fault in('source_axis','not_ready','future_tail','nonconsecutive','category'):
+            p,issue,rows,norm=provider_fixture()
+            if fault=='source_axis':p.source_row[1800]+=1
+            elif fault=='not_ready':p.input_ready[1800]=False
+            elif fault=='future_tail':p.tf_times['H1'][1800]+=300_000_000_000
+            elif fault=='nonconsecutive':p.tf_source_rows['H4'][1800]+=1
+            else:p.surfaces['ctx_cat'][1800]=2
+            with self.subTest(fault=fault),patch(target),self.assertRaises(RuntimeError):worker._qualify_provider(p,issue,rows,norm,{'synthetic':True})
+
+    def test_native_loader_reads_exact64_without_future_fields_and_restores_numpy(self):
+        from gx1.audit import native_m5_price_path_research_v1 as base
+        fields=worker.RAW_FIELDS|{'future_'+str(i)for i in range(12)};arrays={k:np.arange(2,dtype=np.int64)for k in fields};shapes={k:[2]for k in fields}
+        class Archive:
+            files=list(fields)
+            def __getitem__(self,key):return arrays[key]
+            def close(self):pass
+        original=lambda *a,**k:Archive()
+        plan={'inputs':{'raw_tape':tr('/synthetic/raw.npz')}};docs={'raw_result':{'report':{'array_shapes':shapes,'source_first_bar_ns':1}},'raw_plan':{'source_spec':{'issue_start_ns':1}}}
+        def load(plan):
+            with worker.np.load('/synthetic/raw.npz',allow_pickle=False)as a:
+                for key in sorted(worker.RAW_FIELDS):
+                    if not key.endswith('_row')or key=='source_row':a[key]
+            return 'tape'
+        with patch.object(worker.np,'load',original),patch.object(base,'load_tape',side_effect=load):
+            c=counts();self.assertEqual(worker._load_tape(plan,docs,c),'tape');self.assertIs(worker.np.load,original);self.assertEqual(c['raw_arrays_decoded'],64)
+        def fail(plan):raise RuntimeError('stop')
+        with patch.object(worker.np,'load',original),patch.object(base,'load_tape',side_effect=fail):
+            with self.assertRaisesRegex(RuntimeError,'stop'):worker._load_tape(plan,docs,counts())
+            self.assertIs(worker.np.load,original)
+
+    def test_all_registered_June_issues_are_required_without_readiness_filter(self):
+        from gx1.contracts import native_m5_horizon_path_targets_v1 as horizons
+        plan={'inputs':{}};docs={'raw_result':{'report':{'fact_period_rows':{'reused_development_VAL_2026_06':6024}}},'normalization':{},'input_binding':{}}
+        for n in(6023,6024):
+            tape=types.SimpleNamespace(issue_ns=contract.LOWER_NS+np.arange(n,dtype=np.int64)*300_000_000_000,source_row=np.arange(n,dtype=np.int64))
+            with patch.object(worker,'_load_provider',return_value=object()),patch.object(worker,'_load_tape',return_value=tape),patch.object(worker,'_qualify_provider',return_value={})as qualify,patch.object(horizons,'gather_horizon_path',side_effect=RuntimeError('ALL6024_REACHED'))as gather:
+                with self.assertRaisesRegex(RuntimeError,'ALL6024_REACHED'if n==6024 else'ALL_REGISTERED_JUNE_MEMBERSHIP_NO_FILTER'):worker.materialize(plan,Path('/synthetic'),docs,counts())
+                self.assertEqual(qualify.call_count,int(n==6024));self.assertEqual(gather.call_count,int(n==6024))
+                if n==6024:self.assertEqual(len(gather.call_args.args[1]),6024)
+
+    def test_nan_safe_target_publication_is_single_derive_compatible_in_memory(self):
+        from gx1.contracts import immutable_event_authority_v1 as immutable
+        values={'issue_ns':np.array([1],np.int64),'unknown':np.array([np.nan],np.float64)};saved={};original=np.load;root=Path('/synthetic')
+        def publish(path,raw):saved[str(path)]=raw
+        def reference(path):return {'path':str(path),'sha256':hashlib.sha256(saved[str(path)]).hexdigest()}
+        def load(path,*args,**kwargs):return original(worker.io.BytesIO(saved[str(path)])if isinstance(path,Path)else path,*args,**kwargs)
+        with patch.object(immutable,'_publish_bytes',side_effect=publish),patch.object(worker,'ref',side_effect=reference),patch.object(worker.np,'load',side_effect=load):
+            c=counts();binding=worker._publish_target_npz(root,'DEV_JUNE_TARGETS.npz',values,c)
+        self.assertEqual(binding,reference(root/'DEV_JUNE_TARGETS.npz'));self.assertTrue(np.isnan(values['unknown'][0]));self.assertEqual([c[k]for k in('target_archive_writes','target_archive_readbacks','target_prepublication_validations')],[1,1,1])
+
+    def test_payload_firewall_preclaim_input_write_and_own_staging(self):
+        plan={'role':'data','output_root':'/synthetic/root','inputs':{'feature_archive':tr('/synthetic/features.npz'),'raw_tape':tr('/synthetic/raw.npz')},'output_names':['DEV_JUNE_TARGETS.npz']};hooks=[]
+        with patch.object(worker.sys,'addaudithook',side_effect=hooks.append):guard=worker.payload_guard(plan)
+        audit=hooks[0]
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/raw.npz','r',0))
+        guard['enabled']=True;audit('open',('/synthetic/raw.npz','r',0))
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/raw.npz','wb',os.O_WRONLY))
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/other.npz','r',0))
+        flags=os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_BINARY',0)
+        audit('open',('/synthetic/root/.DEV_JUNE_TARGETS.npz.staging.'+'a'*32,None,flags));self.assertEqual(guard['physical_payload_opens']['/synthetic/root/DEV_JUNE_TARGETS.npz'],1)
+
+    def test_model_only_full10_restore_cpu_toy_has_no_optimizer_and_preserves_modes(self):
+        import torch
+        from gx1.audit import native_future_state_training_v1 as train
+        from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+        from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first
+        class Tiny(torch.nn.Module):
+            def __init__(self):super().__init__();self.weight=torch.nn.Parameter(torch.tensor([1.]));self.register_buffer('fixed',torch.tensor([3.]))
+            def trainable_named_parameters(self):return self.named_parameters()
+        model=Tiny();state={k:v.detach().clone()for k,v in model.state_dict().items()};state['weight'].fill_(2.);trajectory={'schedule':{'synthetic':True},'runtime_compatibility':{},'optimizer_parameter_names':['weight']};binding=tr('/synthetic/SCI_PLAN.json')
+        checkpoint={'schema_version':'gx1_native_future_state_training_checkpoint_v1','trajectory':trajectory,'producer':{'original_plan':binding},'position':{'cursor':3694},'model_state':state,'optimizer_state':{},'scheduler_state':None,'rng_state':{},'training':True,'optimizer_parameter_names':['weight'],'steps':[None]*3694,'scores':{}}
+        proof=train.checkpoint_proof(checkpoint);docs={'checkpoint_receipt':{'proof':proof,'outside':{'same':True}}};plan={'inputs':{'parent_scientific_plan':binding,'checkpoint':tr('/synthetic/FINAL003694.pt'),'target_extraction_compatibility':tr('/synthetic/proof.json')}}
+        with patch.object(worker,'_checkpoint_trajectory',return_value=trajectory),patch.object(train,'position',return_value={'cursor':3694}),patch.object(train,'runtime_compatible'),patch.object(core,'training_rng',return_value={}),patch.object(first,'_outside',return_value={'same':True}),patch.object(torch.optim,'AdamW',side_effect=AssertionError('NO_OPTIMIZER')):
+            result=worker.restore_frozen(model,checkpoint,plan,docs,{});self.assertFalse(result['optimizer_constructed_or_restored']);self.assertTrue(model.training);self.assertEqual(model.weight.item(),2.);self.assertEqual(train.checkpoint_proof(checkpoint),proof)
+            bad=copy.deepcopy(checkpoint);bad['optimizer_state']={'corruption':1}
+            with self.assertRaisesRegex(RuntimeError,'AUTHENTIC_ALL10_BEFORE_MODEL_COPY'):worker.restore_frozen(model,bad,plan,docs,{})
+
+    def test_each_actual_DEV_batch_support_checked_before_TRAIN_loss_SUMS(self):
+        from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first
+        target={'risk_end_lead':np.array([[1,1]],np.int16),'event_lead':np.array([[1,1]],np.int16)};stats={'hazard_exposure_counts':[[1,1]for _ in range(48)],'event_counts':[[1,1]for _ in range(48)]};ctx={'target':target,'statistics':stats,'declared_open':np.ones((1,48),bool)}
+        with patch.object(first,'_components',return_value='SUMS')as components:self.assertEqual(worker._batch_components({},ctx,np.array([0])),'SUMS');self.assertEqual(components.call_count,1)
+        stats['event_counts'][0][0]=0
+        with patch.object(first,'_components',side_effect=AssertionError('must reject first')):
+            with self.assertRaisesRegex(RuntimeError,'EACH_ACTUAL_DEV_BATCH_WITHIN_FROZEN_TRAIN_SUPPORT'):worker._batch_components({},ctx,np.array([0]))
+
+    def test_normative_development_node_and_each_literal_role_gate(self):
+        self.assertEqual(worker.NODE,'development_control')
+        for role in('data','frozen'):
+            stage=contract.NAMES[role].lower();binding=tr('/synthetic/PLAN.json');q=tr('/synthetic/Q.json');plan={'role':role,'stage':stage,'source_qualification':q,'operator':tr('/synthetic/worker.py'),'source_commit':'a'*40,'source_owners':{'worker':'1'*64}}
+            qdoc={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','operator':plan['operator'],'source_commit':plan['source_commit'],'scope_authorization':worker.SCOPE,'source_owner_scopes':{worker.SCHEMA:plan['source_owners']}}
+            gate={'status':'PREPARED_NOT_ADMITTED','plan':binding,'source_qualification':q,'execution_authorized':False,'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':0};gate.update({k:False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized','relaunch_authorized')})
+            node={'scope_authorization':worker.SCOPE,'source_preparation_authorized':True,'source_qualification':q,'jobs':{role:{'role':role,'stage':stage,'plan':binding}}};policy={k:False for k in worker.FLAGS};policy[stage]=gate;policy['current_work']={'direction_low_adverse_work':{'multi_hour_path_alignment':{'first_hit_learning_task':{worker.NODE:node}}}}
+            with patch.object(worker,'_read',return_value=qdoc):
+                worker.validate_gate(policy,plan,binding,admitted=False);node['jobs'][role]['role']='initial'
+                with self.assertRaisesRegex(RuntimeError,'NORMATIVE_SCOPE_ROLE_JOB'):worker.validate_gate(policy,plan,binding,admitted=False)
+
+    def test_preflight_has_no_claim_payload_model_or_output(self):
+        for role in('data','frozen'):
+            bound={'plan_value':{'role':role},'plan':tr('/synthetic/PLAN.json')}
+            with patch.object(worker,'_DIRECTION_FIREWALL',{'denied_attempts':0}),patch.object(worker,'inspect',return_value=bound),patch.object(contract,'require_execution',return_value={}),patch.object(worker,'publish',side_effect=AssertionError('NO_PUBLISH')):
+                result=worker.run('/synthetic/PLAN.json','1'*64,preflight=True);self.assertEqual(result['status'],'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL')
+
+    def test_actual_JSON_DATA_contract_and_original_checkpoint_compatibility_metadata_only(self):
+        scope=worker._read(worker.SCOPE);t=scope['TRAIN_and_INITIAL_refs'];p=scope['parent_scientific'];inputs={'scope_authorization':worker.SCOPE,**{k:t[k]for k in('task_contract','target_certificate','fit_statistics','recipe_reference','initial_result','initial_terminal')},**scope['feature_inputs'],
+            'parent_scientific_plan':p['plan'],'parent_scientific_terminal':p['terminal'],'parent_scientific_review':p['integrated_review'],'checkpoint_receipt':p['checkpoint_receipt'],
+            'raw_plan':scope['raw_source']['configuration'],'raw_result':scope['raw_source']['report'],'raw_tape':scope['raw_source']['archive_ref_copied_without_open_or_hash'],
+            'target_extraction_compatibility':{'path':str(worker.EVIDENCE/'M5_FIRST_HIT_DEV_PREFIX_LEDGER_MECHANICAL_EXTRACTION_PROOF_20261207_001.json'),'sha256':'a0a1c818661817d2fedd8b8e34cd7e7edd53d323cd39df602baa979f9f6e70c7'}}
+        original_read=worker._read;pending=original_read(inputs['target_extraction_compatibility']);compat=copy.deepcopy(pending);focused=tr(worker.EVIDENCE/'SYNTHETIC_IN_MEMORY_FOCUSED_RECEIPT.json')
+        compat.update(status='PASS_MECHANICAL_EXTRACTION_AND_FOCUSED_TRAIN_PARITY',tests_executed=True,focused_parity_methods_passed=5,focused_test_receipt=focused)
+        inputs['target_extraction_compatibility']=tr(worker.EVIDENCE/'SYNTHETIC_IN_MEMORY_QUALIFIED_COMPATIBILITY.json')
+        owners=copy.deepcopy(p['original_source_owners'])
+        for key in('current_target_owner','current_test_owner'):owners[str(Path(compat[key]['path']).relative_to(worker.REPO))]=compat[key]['sha256']
+        owners[worker.SELF]=hashlib.sha256(Path(worker.__file__).read_bytes()).hexdigest();bookends={compat[k]['path']:compat[k]['sha256']for k in('current_target_owner','current_test_owner')}
+        receipt={'exit_code':0,'source_unchanged':True,'source_before':bookends,'source_after':bookends}
+        def read(ref):
+            if ref==inputs['target_extraction_compatibility']:return compat
+            if ref==focused:return receipt
+            return original_read(ref)
+        backups={**scope['existing_parent_physical_backups'],'own_SCI_FINAL':p['FINAL'],'original_raw_FINAL':worker.RAW_PARENT};plan=worker.build_plan(role='data',inputs=inputs,source_owners=owners,source_qualification=tr(worker.EVIDENCE/'SYNTHETIC_IN_MEMORY_Q.json'),existing_input_physical_backup=backups,source_commit=scope['source_commit_at_preparation'])
+        with patch.object(worker,'_read',side_effect=read):
+            docs=worker._documents(plan);self.assertEqual(docs['task_contract']['rows'],354550);self.assertEqual(plan['metadata']['rows'],6024);self.assertEqual(plan['physical_io']['total_payload_opens'],13)
+            bad=copy.deepcopy(docs);bad['target_extraction_compatibility']['all_other_definitions_byte_identical']=False
+            with self.assertRaisesRegex(RuntimeError,'MECHANICAL_TARGET_COMPATIBILITY'):worker._compatibility(plan,bad)
+        bad=copy.deepcopy(docs);bad['target_extraction_compatibility']=pending
+        with patch.object(worker,'_read',side_effect=AssertionError('PENDING_MUST_REJECT_BEFORE_RECEIPT_OR_PAYLOAD')):
+            with self.assertRaisesRegex(RuntimeError,'FOCUSED_TRAIN_PARITY_REQUIRED'):worker._compatibility(plan,bad)
+
+    def test_single_final_main_guard_and_no_old_F1_2023_cursor_assumptions(self):
+        text=Path(worker.__file__).read_text();tree=ast.parse(text);calls=[n for n in ast.walk(tree)if isinstance(n,ast.Call)and isinstance(n.func,ast.Name)and n.func.id=='main']
+        self.assertEqual(len(calls),1);self.assertEqual(tree.body[-1].body[0].value.func.id,'main');self.assertNotIn('1472',text);self.assertNotIn('EVAL2023',text)
+
+if __name__=='__main__':unittest.main()

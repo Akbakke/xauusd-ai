@@ -151,6 +151,19 @@ NATIVE_PROVIDER_HLC_INITIAL_MODULE=gx1.audit.native_future_state_provider_hlc_in
 # BEGIN GX1 ACCURACY BIAS EVALUATION STATE 20261130 001
 # BEGIN GX1 BATCH ORDER STATE 20261130 001
 # BEGIN GX1 FIRST HIT INITIAL STATE 20261207
+# BEGIN GX1 FIRST HIT DEV JUNE FLAGS 20261207
+NATIVE_M5_FIRST_HIT_DEV_JUNE=false
+NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE=
+NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON=
+NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256=
+if [[ "${GX1_CAPPED_NESTED:-0}" != 1 ]]; then
+  for dev_june_env in "${!GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE@}"; do
+    [[ -z "$dev_june_env" ]] && continue
+    [[ "$dev_june_env" == GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE && "${!dev_june_env}" == false \
+      || -z "${!dev_june_env}" ]] || { echo 'FATAL: ambient first-hit DEV authority forbidden' >&2; exit 75; }
+  done
+fi
+# END GX1 FIRST HIT DEV JUNE FLAGS 20261207
 NATIVE_M5_FIRST_HIT_OPPORTUNITY=false
 NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE=
 NATIVE_M5_FIRST_HIT_OPPORTUNITY_PLAN_JSON=
@@ -1535,6 +1548,67 @@ configure_native_provider_hlc_learning_resume() {
 }
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
 
+# BEGIN GX1 FIRST HIT DEV JUNE ROUTE 20261207
+matches_bound_m5_first_hit_dev_june() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_first_hit_opportunity_frozen_eval_v1 \
+    && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
+  local name="${5##*/}"
+  name="${name%_PLAN.json}"
+  [[ "$name" =~ ^M5_FIRST_HIT_DEV_JUNE_(DATA|FROZEN)_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+    && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
+    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_m5_first_hit_dev_june() {
+  matches_bound_m5_first_hit_dev_june "$@" || { echo 'FATAL: exact first-hit DEV CLI/plan required' >&2; exit 75; }
+  [[ "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+      echo 'FATAL: first-hit DEV requires canonical bounded resources' >&2; exit 75;
+  }
+  local fact role outer inner output="${5%_PLAN.json}"
+  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_frozen_eval_v1 import launch_facts;v=launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
+    echo 'FATAL: first-hit DEV metadata/deadline binding failed' >&2; exit 75;
+  }
+  read -r role outer inner <<< "$fact"
+  [[ "$outer" =~ ^[0-9]+$ && "$inner" =~ ^[0-9]+$ ]] || { echo 'FATAL: malformed first-hit DEV deadlines' >&2; exit 75; }
+  if [[ "$role" == data ]]; then
+    [[ "$JOB_CLASS" == producer && "$MEM" == 12G && "$SWAP" == 512M \
+      && "$outer" == 900 && "$inner" == 870 ]] || { echo 'FATAL: first-hit DEV DATA requires existing producer12G' >&2; exit 75; }
+    TRAINER_DEVICE=
+  elif [[ "$role" == frozen ]]; then
+    [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+      && "$outer" == 1800 && "$inner" == 1770 ]] || { echo 'FATAL: first-hit DEV frozen requires unchanged trainer20G' >&2; exit 75; }
+    TRAINER_DEVICE=cuda
+    TRAINER_GPU_INDEX=0
+    TRAINER_GPU_MAX_POWER_LIMIT_W=250
+    TRAINER_GPU_MAX_POWER_DRAW_W=250
+    TRAINER_GPU_MAX_CORE_TEMP_C=75
+    TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+    TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+    TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+    TRAINER_CPU_MAX_TEMP_C=80
+    TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+    TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+    TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+  else
+    echo 'FATAL: unknown first-hit DEV role' >&2; exit 75
+  fi
+  NATIVE_M5_FIRST_HIT_DEV_JUNE=true
+  NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE="$role"
+  NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON="$5"
+  NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256="$7"
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS="$outer"
+  TRAINER_MODEL_MAX_WALL_SECONDS="$inner"
+}
+# END GX1 FIRST HIT DEV JUNE ROUTE 20261207
 # BEGIN GX1 FIRST HIT TRAINING ROUTE 20261207
 matches_bound_m5_first_hit_training() {
   if [[ $# -eq 8 ]]; then
@@ -4591,6 +4665,15 @@ validate_target_command() {
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
 # BEGIN GX1 FIRST HIT TRAINING DISPATCH 20261207
+# BEGIN GX1 FIRST HIT DEV JUNE DISPATCH 20261207
+  local dev_june_arg
+  for dev_june_arg in "$@"; do
+    case "$dev_june_arg" in
+      gx1.audit.native_m5_first_hit_opportunity_frozen_eval_v1|*/gx1/audit/native_m5_first_hit_opportunity_frozen_eval_v1.py|gx1/audit/native_m5_first_hit_opportunity_frozen_eval_v1.py)
+        configure_m5_first_hit_dev_june "$@"; return ;;
+    esac
+  done
+# END GX1 FIRST HIT DEV JUNE DISPATCH 20261207
   if matches_bound_m5_first_hit_training "$@"; then
     configure_m5_first_hit_training "$@"; return
   fi
@@ -5996,6 +6079,26 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     echo "FATAL: nested capped job canonical lock ancestry proof failed" >&2
     exit 75
   }
+# BEGIN GX1 FIRST HIT DEV JUNE NESTED 20261207
+  [[ "${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE:-false}" == "$NATIVE_M5_FIRST_HIT_DEV_JUNE" ]] || {
+    echo 'FATAL: nested first-hit DEV mode differs from parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_M5_FIRST_HIT_DEV_JUNE" == true ]]; then
+    [[ "${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE:-}" == "$NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE" \
+      && "${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON:-}" == "$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON" \
+      && "${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256:-}" == "$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256" \
+      && "${GX1_TRAINER_DEVICE:-}" == "$TRAINER_DEVICE" \
+      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" ]] || {
+        echo 'FATAL: nested first-hit DEV binding differs from parent' >&2; exit 75;
+    }
+  else
+    [[ -z "${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE:-}${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON:-}${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256:-}" ]] || {
+      echo 'FATAL: inactive first-hit DEV parent forbids child binding' >&2; exit 75;
+    }
+  fi
+# END GX1 FIRST HIT DEV JUNE NESTED 20261207
 # BEGIN GX1 FIRST HIT INITIAL NESTED 20261207
   [[ "${GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY:-false}" == "$NATIVE_M5_FIRST_HIT_OPPORTUNITY" ]] || {
     echo 'FATAL: nested first-hit INITIAL mode differs from parent' >&2; exit 75;
@@ -7054,6 +7157,10 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256="$NATIVE_PROVIDER_HLC_GRADIENT_PROFILE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS" \
   --setenv=GX1_NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256="$NATIVE_PROVIDER_HLC_ENDPOINT_CROSS_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE="$NATIVE_M5_FIRST_HIT_DEV_JUNE" \
+  --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE="$NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE" \
+  --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON="$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON" \
+  --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256="$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY="$NATIVE_M5_FIRST_HIT_OPPORTUNITY" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE="$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY_PLAN_JSON="$NATIVE_M5_FIRST_HIT_OPPORTUNITY_PLAN_JSON" \

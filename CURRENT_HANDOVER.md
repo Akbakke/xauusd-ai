@@ -2,8 +2,20 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_NATIVE_SCI_QUALIFIED_LATER_CONTROL_SOURCE_PREPARATION`.
+`M5_FIRST_HIT_DEV_JUNE_SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+DEV_JUNE2026-adaptere er kildekvalifisert:32fokuserte metoder/51undertester
+og uavhengig statisk review18/18 består. Den mekaniske prefix-/ledger-
+uttrekkingen reverserer til originalkilden og består fem TRAIN-paritetsprøver.
+Modell/decoder/loss/TRAIN-statistikker/normalisering/TRAIN-scorer og287andre
+opprinnelige eiere er uendret. Ny DEV-scorer bruker egen2N og begge frosne
+referanser på de samme DEV-kohortene. Dette er forberedelse, ingen senere læring.
+Rå nativeM5-OHLC førJul1 finnes; faktiske6024June-issues/providerjoin/full5TF-
+vinduer/ATR/masker må ennå kvalifiseres. Neste steg er faktisk294eier-SOURCE-Q
+og eksakt CPU-DATA-plan, deretter preflight/fysiskSOURCE/ny engangsadgang.
+Ingen ekte payloadlesing, DATA-/CUDA-jobb eller optimizer er admittert;
+alle seks globale porter er stengt. Juni er gjenbrukt utviklings-VAL, ikke TEST.
 
 [Samlet læringsbevis og alle48H](docs/M5_FIRST_HIT_NATIVE_TRAINING_REVIEW_20261207.json).
 Hazard-NLL er0,90505% lavere; alle96H×side-celler forbedres. Normalisert mark-SSE

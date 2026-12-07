@@ -184,4 +184,142 @@ class FirstHitTargetsTests(unittest.TestCase):
         with self.assertRaises(TypeError):t.declared_open_mask(np.array([BASE],np.int64),H,target_mask=np.ones(1,bool))
 
 
+# Exact pre-extraction functions from target source e4ebaff8014dce58fab3fbf3c4c3418ccaf2d819fd6dcdfd89a14b1c5ec3b23a.
+_PRE_EXTRACTION_FUNCTIONS = r"""def derive_targets(source_arrays,source_certificate):
+    task,clock=_source_arrays(source_arrays,source_certificate);issue=source_arrays['issue_ns'];n=len(issue);h=len(task['horizon_minutes'])
+    y,known=source_arrays['target_atr'],source_arrays['target_mask'];shape=(n,2)
+    end=np.zeros(shape,np.int16);event=np.zeros(shape,np.int16);seen=np.zeros(shape,np.int16)
+    mark=np.full((n,2,2),np.nan,np.float64);mark_at=np.full(shape,-1,np.int64);prefix_at=np.full(shape,-1,np.int64)
+    code=np.full(shape,1,np.int8);active=np.ones(shape,bool);positive_seen=np.zeros(shape,bool)
+    for j in range(h):
+        path=known[:,j,1];lead=j+1
+        for side,mf,opposite,lo,hi in((0,1,4,2,3),(1,4,1,5,6)):
+            positive=np.zeros(n,bool);positive[path]=y[path,j,mf]>=THRESHOLD
+            _need(not np.any(positive_seen[:,side]&path&~positive),'SOURCE_POSITIVE_CONTRADICTION')
+            first=(seen[:,side]==0)&positive;seen[first,side]=lead;positive_seen[:,side]|=positive
+            unknown=active[:,side]&~path;code[unknown,side]=np.where(end[unknown,side]>0,2,3);active[unknown,side]=False
+            keep=active[:,side]&path;end[keep,side]=lead;prefix_at[keep,side]=issue[keep]+lead*TICK_NS
+            hit=keep&positive
+            if hit.any():
+                lower=y[hit,j,lo];upper=y[hit,j,hi];before=np.maximum(0.,y[hit,j-1,opposite])if j else np.zeros(int(hit.sum()))
+                _need(np.all(clock[hit,j])and np.isfinite(before).all()and np.all(lower>=before)
+                    and np.array_equal(upper,np.maximum(0.,y[hit,j,opposite])),'EXACT_FIRST_HIT_BOUNDS')
+                event[hit,side]=lead;mark[hit,side,0]=lower;mark[hit,side,1]=upper;mark_at[hit,side]=issue[hit]+lead*TICK_NS
+                code[hit,side]=0;active[hit,side]=False
+    out={'issue_ns':issue.copy(),'source_rows':source_arrays['source_rows'].copy(),'risk_end_lead':end,'event_lead':event,
+        'first_observed_positive_lead':seen,'risk_mark_atr':mark,'risk_mark_available_ns':mark_at,'risk_prefix_available_ns':prefix_at,'censor_code':code}
+    validate_arrays(out,task)
+    for a in out.values():a.flags.writeable=False
+    return out
+
+
+def validate_arrays(arrays,task_contract):
+    task=_task(task_contract);n=task['rows'];h=len(task['horizon_minutes'])
+    _need(type(arrays)is dict and set(arrays)==set(TARGET_KEYS),'NINE_ARRAYS')
+    shapes={key:([n]if key in('issue_ns','source_rows')else[n,2,2]if key=='risk_mark_atr'else[n,2])for key in TARGET_KEYS}
+    for key,a in arrays.items():
+        dtype='<i8'if key in('issue_ns','source_rows','risk_mark_available_ns','risk_prefix_available_ns')else'<i2'if key.endswith('lead')else'<f8'if key=='risk_mark_atr'else'|i1'
+        _need(isinstance(a,np.ndarray)and a.dtype.str==dtype and list(a.shape)==shapes[key]and a.flags.c_contiguous,'LEDGER_STORAGE:'+key)
+    issue,rows=arrays['issue_ns'],arrays['source_rows']
+    _need(np.all(np.diff(issue)>0)and np.all(np.diff(rows)>0)and np.all(rows>=0)and np.all(issue>=task['lower_ns'])and np.all(issue<task['fit_cutoff_ns'])
+        and np.all(issue%TICK_NS==0)and _digest(issue)==task['issue_ns_sha256']and _digest(rows)==task['source_rows_sha256'],'PRESERVED_AXES')
+    end,event,seen=(arrays[k]for k in('risk_end_lead','event_lead','first_observed_positive_lead'));code=arrays['censor_code'];mark=arrays['risk_mark_atr'];at=arrays['risk_mark_available_ns'];prefix=arrays['risk_prefix_available_ns']
+    _need(np.all((end>=0)&(end<=h))and np.all((event>=0)&(event<=h))and np.all((seen>=0)&(seen<=h))and np.all((code>=0)&(code<=3)),'LEAD_CODE_DOMAINS')
+    hit=event>0;known=end>0
+    _need(np.array_equal(code==0,hit)and np.all(end[hit]==event[hit])and np.all(seen[hit]==event[hit])
+        and np.all(end[code==1]==h)and np.all(event[code!=0]==0)
+        and np.all((end[code==2]>0)&(end[code==2]<h))and np.all(end[code==3]==0)
+        and np.all(seen[code==1]==0)and np.all((seen[(code>=2)]==0)|(seen[(code>=2)]>end[(code>=2)]+1)),'CENSOR_CONSISTENCY')
+    _need(np.isfinite(mark[hit]).all()and np.isnan(mark[~hit]).all()and np.all(mark[hit,0]>=0)and np.all(mark[hit,1]>=mark[hit,0]),'MARK_KNOWN_UNKNOWN')
+    _need(np.array_equal(at,np.where(hit,issue[:,None]+event.astype(np.int64)*TICK_NS,-1))
+        and np.array_equal(prefix,np.where(known,issue[:,None]+end.astype(np.int64)*TICK_NS,-1))
+        and np.all(at[hit]<task['fit_cutoff_ns'])and np.all(prefix[known]<task['fit_cutoff_ns']),'STRICT_AVAILABILITY')
+    clock=declared_open_mask(issue,task['horizon_minutes'])
+    for side in range(2):
+        ids=np.flatnonzero(hit[:,side]);_need(np.all(clock[ids,event[ids,side]-1]),'EVENT_ON_DECLARED_OPEN_SLOT')
+    return n
+"""
+
+
+class PrefixLedgerExtractionTests(unittest.TestCase):
+    def legacy(self):
+        namespace=vars(t).copy()
+        exec(compile(_PRE_EXTRACTION_FUNCTIONS,'<qualified_pre_extraction_functions>','exec'),namespace)
+        return namespace['derive_targets'],namespace['validate_arrays']
+    def geometry(self,arrays,task):
+        return dict(expected_rows=task['rows'],horizon_minutes=task['horizon_minutes'],lower_ns=task['lower_ns'],
+            observation_cutoff_ns=task['fit_cutoff_ns'],issue_ns_sha256=t._digest(arrays['issue_ns']),source_rows_sha256=t._digest(arrays['source_rows']))
+    def equal_arrays(self,expected,actual):
+        self.assertEqual(tuple(expected),tuple(t.TARGET_KEYS));self.assertEqual(tuple(actual),tuple(t.TARGET_KEYS))
+        self.assertEqual(t._headers(expected),t._headers(actual))
+        for key in t.TARGET_KEYS:
+            with self.subTest(array=key):
+                self.assertEqual(expected[key].dtype.str,actual[key].dtype.str)
+                self.assertEqual(expected[key].shape,actual[key].shape)
+                self.assertEqual(expected[key].tobytes(),actual[key].tobytes())
+                self.assertFalse(expected[key].flags.writeable);self.assertFalse(actual[key].flags.writeable)
+    def test_train_exact_nine_bytes_with_all_censors_and_late_positive(self):
+        arrays,_=supported_packet();unknown(arrays,0,1);unknown(arrays,1,0);unknown(arrays,2,1);cert=certificate(arrays)
+        before={key:value.tobytes()for key,value in arrays.items()};task=t.define_task(cert);legacy_derive,legacy_validate=self.legacy()
+        expected=legacy_derive(arrays,cert);actual=t.derive_targets(arrays,cert)
+        direct=t.derive_prefix_ledger_arrays(arrays,horizon_minutes=H,declared_open=t.declared_open_mask(arrays['issue_ns'],H))
+        self.equal_arrays(expected,actual);self.equal_arrays(expected,direct)
+        self.assertEqual(set(actual['censor_code'].ravel()),{0,1,2,3})
+        self.assertEqual(actual['first_observed_positive_lead'][1,0],2);self.assertEqual(actual['event_lead'][1,0],0)
+        self.assertEqual(actual['first_observed_positive_lead'][2,0],3);self.assertEqual(actual['event_lead'][2,0],0)
+        self.assertEqual(legacy_validate(expected,task),t.validate_arrays(actual,task))
+        self.assertEqual(t.validate_prefix_ledger_arrays(direct,**self.geometry(arrays,task)),len(arrays['issue_ns']))
+        self.assertEqual(before,{key:value.tobytes()for key,value in arrays.items()})
+    def test_train_cutoff_nan_and_minus_one_sentinels_match_qualified_original(self):
+        issue=BASE+np.arange(3,dtype=np.int64)*t.TICK_NS;cut=int(issue[-1]+t.TICK_NS)
+        arrays,cert=packet(np.tile([100.,100.2,99.8,100.],(3,3,1)),issue,cut);task=t.define_task(cert)
+        legacy_derive,_=self.legacy();expected=legacy_derive(arrays,cert);actual=t.derive_targets(arrays,cert)
+        self.equal_arrays(expected,actual);self.assertEqual(actual['risk_end_lead'][:,0].tolist(),[2,1,0])
+        self.assertTrue(np.isnan(actual['risk_mark_atr']).all());self.assertTrue(np.all(actual['risk_mark_available_ns']==-1))
+        self.assertEqual(actual['risk_prefix_available_ns'][-1].tolist(),[-1,-1])
+        self.assertEqual(t.validate_prefix_ledger_arrays(actual,**self.geometry(arrays,task)),3)
+    def test_explicit_june_geometry_needs_no_TRAIN_task_or_seal(self):
+        arrays,_=supported_packet();shift=int(np.datetime64('2026-06-01T12:00','ns').astype(np.int64))-BASE
+        arrays['issue_ns']+=shift;available=arrays['target_available_ns'];available[available>=0]+=shift
+        lower=int(arrays['issue_ns'][0]);cut=int(arrays['issue_ns'][-1]+5*t.TICK_NS)
+        geometry=dict(expected_rows=len(arrays['issue_ns']),horizon_minutes=H,lower_ns=lower,observation_cutoff_ns=cut,
+            issue_ns_sha256=t._digest(arrays['issue_ns']),source_rows_sha256=t._digest(arrays['source_rows']))
+        clock=t.declared_open_mask(arrays['issue_ns'],H)
+        with mock.patch.object(t,'_task',side_effect=AssertionError('NO_TRAIN_SHIM')),mock.patch.object(t,'_source_arrays',side_effect=AssertionError('CALLER_AUTHENTICATES')):
+            ledger=t.derive_prefix_ledger_arrays(arrays,horizon_minutes=H,declared_open=clock)
+            self.assertEqual(t.validate_prefix_ledger_arrays(ledger,**geometry),len(arrays['issue_ns']))
+        self.assertTrue(all(not a.flags.writeable for a in ledger.values()))
+        bad=dict(geometry,observation_cutoff_ns=int(ledger['risk_prefix_available_ns'].max()))
+        with self.assertRaisesRegex(ValueError,'STRICT_AVAILABILITY'):t.validate_prefix_ledger_arrays(ledger,**bad)
+        with self.assertRaisesRegex(ValueError,'PRESERVED_AXES'):t.validate_prefix_ledger_arrays(ledger,**dict(geometry,source_rows_sha256='0'*64))
+        with self.assertRaisesRegex(ValueError,'PRESERVED_AXES'):t.validate_prefix_ledger_arrays(ledger,**dict(geometry,lower_ns=lower+t.TICK_NS))
+    def test_validator_rejections_match_original_predicates_and_messages(self):
+        arrays,cert=supported_packet();task=t.define_task(cert);ledger=t.derive_targets(arrays,cert);_,legacy_validate=self.legacy()
+        for fault in('axis','dtype','unknown_mark','availability','code'):
+            with self.subTest(fault=fault):
+                a=writable(ledger)
+                if fault=='axis':a['source_rows'][0]=999
+                elif fault=='dtype':a['event_lead']=a['event_lead'].astype(np.int64)
+                elif fault=='unknown_mark':a['risk_mark_atr'][-1,0]=0.
+                elif fault=='availability':a['risk_mark_available_ns'][0,0]=task['fit_cutoff_ns']
+                else:a['censor_code'][0,0]=3
+                errors=[]
+                for call in(lambda:legacy_validate(a,task),lambda:t.validate_arrays(a,task),lambda:t.validate_prefix_ledger_arrays(a,**self.geometry(arrays,task))):
+                    with self.assertRaises(ValueError)as caught:call()
+                    errors.append(str(caught.exception))
+                self.assertEqual(errors,[errors[0]]*3)
+    def test_source_contradiction_and_first_hit_bounds_keep_original_errors(self):
+        legacy_derive,_=self.legacy()
+        for fault in('positive_contradiction','first_hit_bounds'):
+            with self.subTest(fault=fault):
+                arrays,_=supported_packet()
+                if fault=='positive_contradiction':arrays['target_atr'][0,1,1]=.2
+                else:arrays['target_atr'][0,0,3]+=.1
+                cert=certificate(arrays);errors=[]
+                for call in(lambda:legacy_derive(arrays,cert),lambda:t.derive_targets(arrays,cert),lambda:t.derive_prefix_ledger_arrays(arrays,horizon_minutes=H,declared_open=t.declared_open_mask(arrays['issue_ns'],H))):
+                    with self.assertRaises(ValueError)as caught:call()
+                    errors.append(str(caught.exception))
+                self.assertEqual(errors,[errors[0]]*3)
+
+
 if __name__=='__main__':unittest.main(verbosity=2)

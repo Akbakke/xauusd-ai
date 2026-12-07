@@ -1,0 +1,430 @@
+"""One-use honest June development data and frozen first-hit readout; no fitting."""
+from __future__ import annotations
+_DIRECTION_FIREWALL=None
+if __name__=='__main__':
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    _DIRECTION_FIREWALL=install_native_m5_direction_io_firewall()
+import argparse,copy,hashlib,io,json,math,os,re,signal,subprocess,sys,time
+from datetime import datetime,timezone
+from pathlib import Path
+import numpy as np
+from gx1.contracts import native_m5_first_hit_opportunity_frozen_eval_v1 as contract
+
+REPO=contract.REPO;EVIDENCE=contract.EVIDENCE;POLICY=REPO/'NEXT_RUN_POLICY.json'
+SCHEMA=contract.SCHEMA;SCOPE=contract.SCOPE;SELF=contract.WORKER
+NODE='development_control'
+FLAGS=('training_enabled','native_training_enabled','full_epoch_training_allowed','full_val_allowed','native_launch_authorized','exit_training_and_evaluation_this_wave')
+BINARY=('.npz','.npy','.pt','.parquet','.safetensors')
+FULL10={'trajectory','position','model_state','optimizer_state','scheduler_state','rng_state','training','optimizer_parameter_names','steps','scores'}
+BAR_FIELDS=('bar_start_ns','available_ns','open_available_ns','ohlc','previous_open','previous_close','open_sign','close_sign','observed_previous','m5_count','source_gap')
+RAW_FIELDS={'issue_ns','source_row','ohlc','source_gap'}|{'bars_'+tf+'_'+key for tf in('M5','M15','H1','H4','D1')for key in BAR_FIELDS+('row',)}
+LOGIT_KEY='m5_first_hit_hazard_logits';MARK_KEY='m5_first_hit_risk_mean_atr';VALID_KEY='m5_first_hit_prediction_valid'
+RAW_PARENT={'manifest':{'path':str(EVIDENCE/'M5_F1_RAW_CLOCK_PARENT_PRESERVATION_20261206_001_FINAL_MANIFEST.json'),'sha256':'3fab63b15016a1a458678f84b19740eda9b7047d3cc8003f259acb4fc2158015'},'receipt':{'path':str(EVIDENCE/'M5_F1_RAW_CLOCK_PARENT_PRESERVATION_20261206_001_FINAL_RECEIPT.json'),'sha256':'0afdd76a5790dd9394b806a76f473f237754609a1aa06aeeed0ba762785b6eb2'}}
+
+
+def need(ok,reason):
+    if not bool(ok):raise RuntimeError('FIRST_HIT_DEV_JUNE_'+reason)
+
+
+def _typed(value):
+    return contract.old_execution._typed_ref(value)
+
+
+def digest(value):
+    need(isinstance(value,np.ndarray)and value.flags.c_contiguous and not value.dtype.hasobject,'CANONICAL_ARRAY')
+    return hashlib.sha256(memoryview(value).cast('B')).hexdigest()
+
+
+def ref(path):
+    path=Path(path);need(path.is_file()and not path.is_symlink()and path.resolve()==path,'CANONICAL_FILE')
+    h=hashlib.sha256()
+    with path.open('rb')as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+    return {'path':str(path),'sha256':h.hexdigest()}
+
+
+def _read(binding):
+    _typed(binding);need(Path(binding['path']).suffix=='.json','METADATA_JSON_ONLY')
+    return contract.read_plan(binding['path'],binding['sha256'])
+
+
+def git(*args):return subprocess.check_output(['git',*args],cwd=REPO,text=True).strip()
+
+
+def _count(counts,key,n=1):
+    need(key in counts and type(n)is int and n>=0,'DECLARED_COUNT:'+key);counts[key]+=n
+
+
+def publish(root,name,value):
+    from gx1.contracts.immutable_event_authority_v1 import _publish_bytes
+    raw=(json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+'\n').encode();path=Path(root)/name;_publish_bytes(path,raw)
+    return {'path':str(path),'sha256':hashlib.sha256(raw).hexdigest()}
+
+
+def _source(plan):
+    need(git('branch','--show-current')=='work/gx1-current'and git('rev-parse','HEAD')==plan['source_commit'],'CURRENT_HEAD')
+    dirty=set(git('diff','--name-only').splitlines())|set(git('diff','--cached','--name-only').splitlines())
+    need(dirty<={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'FROZEN_SOURCE')
+    for path,sha in plan['source_owners'].items():
+        need(not Path(path).is_absolute()and '..'not in Path(path).parts and ref(REPO/path)['sha256']==sha,'SOURCE_BOOKEND:'+path)
+
+
+def _compatibility(plan,docs):
+    scope=docs['scope_authorization'];proof=docs['target_extraction_compatibility'];key='gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py'
+    need(proof.get('status')=='PASS_MECHANICAL_EXTRACTION_AND_FOCUSED_TRAIN_PARITY'and proof.get('tests_executed')is True
+        and type(proof.get('focused_parity_methods_passed'))is int and proof['focused_parity_methods_passed']==5,'FOCUSED_TRAIN_PARITY_REQUIRED')
+    receipt=_read(_typed(proof['focused_test_receipt']));test_key='tests/test_native_m5_first_hit_opportunity_targets_v1.py'
+    need(type(receipt.get('exit_code'))is int and receipt['exit_code']==0 and receipt.get('source_unchanged')is True
+        and proof['current_test_owner']=={'path':str(REPO/test_key),'sha256':plan['source_owners'][test_key]}
+        and all(receipt.get('source_before',{}).get(v['path'])==receipt.get('source_after',{}).get(v['path'])==v['sha256']
+            for v in(proof['current_target_owner'],proof['current_test_owner'])),'FOCUSED_TRAIN_PARITY_RECEIPT')
+    need(proof['scope_authorization']==SCOPE and proof['original_target_owner']['sha256']==scope['parent_scientific']['original_source_owners'][key]
+        and proof['current_target_owner']=={'path':str(REPO/key),'sha256':plan['source_owners'][key]}
+        and proof['full_original_inverse_sha256']==scope['prechange_owned_sources'][key]['sha256']
+        and all(proof[k]is True for k in('full_original_inverse_byte_equality','derive_numerical_allocation_loop_output_readonly_AST_identical',
+            'validator_full_predicate_AST_identical_under_explicit_argument_mapping','all_other_definitions_byte_identical',
+            'all_original_nonfunction_AST_identical','TRAIN_definition_certificate_statistics_seal_owners_unchanged')),'MECHANICAL_TARGET_COMPATIBILITY')
+    need(all(plan['source_owners'].get(k)==v for k,v in scope['immutable_original_training_source_owners'].items())
+        and all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['additional_immutable_math_owners'].items()),'IMMUTABLE_NN_AND_MATH_OWNERS')
+
+
+def _physical_backups(backups,required):
+    from gx1.audit.native_m5_horizon_path_study_v1 import _physical_backups as check
+    check(backups,required)
+
+
+def _documents(plan):
+    docs={k:_read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'};scope=docs['scope_authorization']
+    need(contract.source._sha(scope)==contract.SCOPE_VALUE_SHA256 and scope['population_role']=='DEV_JUNE2026'
+        and scope['evaluation_lower_ns']==contract.LOWER_NS and scope['evaluation_upper_ns']==scope['observation_cutoff_ns']==contract.UPPER_NS
+        and scope['frozen_TRAIN_upper_ns']==contract.TRAIN_UPPER_NS and scope['threshold_issue_M5_ATR14']==.5
+        and scope['source_preparation_and_focused_CPU_tests_authorized']is True and all(scope[k]is False for k in
+            ('training_authorized','TEST_authorized','genuine_payload_reads_authorized','genuine_native_model_construct_or_forward_authorized','actual_execution_authorized_by_this_document')),'SOURCE_SCOPE')
+    train=scope['TRAIN_and_INITIAL_refs'];features=scope['feature_inputs'];parent=scope['parent_scientific']
+    for k in('task_contract','target_certificate','fit_statistics','recipe_reference','initial_result','initial_terminal'):need(plan['inputs'][k]==train[k],'OWN_TRAIN_INITIAL_REF:'+k)
+    for k in features:need(plan['inputs'][k]==features[k],'GENUINE_FEATURE_REF:'+k)
+    for key,value in(('parent_scientific_plan','plan'),('parent_scientific_terminal','terminal'),('parent_scientific_review','integrated_review'),('checkpoint_receipt','checkpoint_receipt')):need(plan['inputs'][key]==parent[value],'OWN_SCI_REF:'+key)
+    _compatibility(plan,docs)
+    task,cert,stats=contract.original.require_model_data(docs['task_contract'],docs['target_certificate'],docs['fit_statistics'])
+    initial,terminal,prior=docs['initial_result'],docs['initial_terminal'],docs['parent_scientific_plan'];pt=docs['parent_scientific_terminal'];receipt=docs['checkpoint_receipt']
+    need(task['rows']==354550 and task['fit_cutoff_ns']==contract.TRAIN_UPPER_NS and initial['complete']is True and initial['role']=='initial'
+        and initial['plan']==plan['inputs']['recipe_reference']and initial['test_data_used']is False and initial['factory']['initial_only']is True
+        and initial['factory']['authority']=='INITIAL_ONLY_NOT_SCIENCE_INITIALIZER'and initial['readout']['actual_device_raw_logits_and_marks_match_factory_exactly']is True
+        and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0 and terminal['test_data_used']is False
+        and terminal['plan']==initial['plan']and terminal['result']==plan['inputs']['initial_result']and terminal['claim']==initial['claim'],'OWN_INITIAL_REFERENCE_NOT_WEIGHTS')
+    spec=initial['factory']['model_contract'];need(plan['metadata']['model_contract']==spec==prior['metadata']['model_contract']
+        and spec['task_contract_sha256']==task['contract_sha256']and spec['target_certificate_sha256']==cert['contract_sha256']
+        and spec['fit_statistics_sha256']==stats['contract_sha256']and prior['architecture']==plan['architecture']==docs['recipe_reference']['architecture']
+        and prior['recipe']==plan['recipe']==docs['recipe_reference']['recipe']and prior['source_owners']==parent['original_source_owners'],'FROZEN_ORIGINAL_MODEL_TUPLE')
+    need(prior['role']=='scientific'and prior['limits']['logical_batches_consumed']==prior['limits']['optimizer_updates']==3694
+        and pt['status']=='COMPLETE'and type(pt['exit_code'])is int and pt['exit_code']==0 and pt['source_unchanged']is True and pt['test_data_used']is False
+        and pt['plan']==receipt['plan']==parent['plan']and pt['result']==parent['result']and receipt['checkpoint']==parent['checkpoint']
+        and receipt['cursor']==3694 and receipt['cursor_semantics']=='complete_consecutive_TRAIN_prefix'and receipt['selected_canonical_batches']==[]
+        and set(receipt['proof'])==FULL10 and all(type(v)is str and re.fullmatch('[0-9a-f]{64}',v)for v in receipt['proof'].values()),'OWN_COMPLETE_FINAL3694_METADATA')
+    need(docs['feature_snapshot']['archive']==plan['inputs']['feature_archive']and len(docs['feature_snapshot']['arrays'])==27
+        and docs['normalization']['contract_sha256']==spec['input_normalization_sha256']and docs['input_binding']==spec['input_binding']
+        and docs['normalization']['fit_population']['issue_rows']==354550 and docs['normalization']['fit_population']['cutoff_ns']==contract.TRAIN_UPPER_NS,'FROZEN_INPUT_TRANSFORMS')
+    if plan['role']=='data':
+        raw=scope['raw_source'];need(plan['inputs']['raw_plan']==raw['configuration']and plan['inputs']['raw_result']==raw['report']
+            and plan['inputs']['raw_tape']==raw['archive_ref_copied_without_open_or_hash'],'RAW_NATIVE_BINDINGS')
+        r,p=docs['raw_result'],docs['raw_plan'];need(r['target_tape']==plan['inputs']['raw_tape']and r['plan']==plan['inputs']['raw_plan']
+            and r['status']=='COMPLETE_NATIVE_M5_BAR_DIRECTION_TARGET_AUDIT'and r['source_unchanged']is True and r['test_data_used']is False
+            and p['source_spec']['cutoff_ns']==r['source_spec']['cutoff_ns']==contract.UPPER_NS
+            and r['report']['fact_period_rows']['reused_development_VAL_2026_06']==contract.REGISTERED_ROWS,'RAW_COMPLETE_PRETEST_JUNE_FACTS')
+    else:
+        need(plan['inputs']['checkpoint']==parent['checkpoint'],'ONLY_OWN_FINAL3694_CHECKPOINT')
+        data,dt,dq=docs['eval_data_result'],docs['eval_data_terminal'],docs['eval_qualification']
+        need(data['complete']is data['data_qualified']is True and data['role']=='data'and data['population_role']=='DEV_JUNE2026'
+            and all(data[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends'))and data['test_data_used']is False
+            and dt['status']=='COMPLETE'and dt['exit_code']==0 and dt['plan']==data['plan']==plan['inputs']['eval_data_plan']
+            and dt['result']==plan['inputs']['eval_data_result']and dt['claim']==data['claim']and dt['test_data_used']is False,'COMPLETE_OWN_DEV_DATA')
+        for key,out in(('eval_contract','evaluation_contract'),('eval_source_certificate','source_certificate'),('eval_certificate','target_certificate'),('eval_arrays','targets'),('eval_qualification','data_qualification')):need(plan['inputs'][key]==data['outputs'][out],'OWN_DEV_OUTPUT:'+key)
+        contract.require_score_data(task,docs['eval_certificate'],stats)
+        need(dq['data_qualified']is True and dq['rows']==contract.REGISTERED_ROWS and dq['population_role']=='DEV_JUNE2026'
+            and dq['all_registered_June_issues_preserved']is dq['all_issue_axis_and_UNKNOWN_preserved']is True
+            and dq['source_certificate']==plan['inputs']['eval_source_certificate']and dq['target_certificate']==plan['inputs']['eval_certificate']
+            and dq['evaluation_contract']==plan['inputs']['eval_contract']and docs['eval_certificate']['evaluation_contract']==docs['eval_contract']
+            and docs['eval_contract']['source_certificate']==docs['eval_source_certificate'],'HONEST_DEV_CHAIN')
+    required=[plan['inputs'][k]for k in('feature_archive','recipe_reference','initial_result','initial_terminal','parent_scientific_plan','parent_scientific_terminal','checkpoint_receipt')]
+    if plan['role']=='data':required += [plan['inputs'][k]for k in('raw_plan','raw_result','raw_tape')]
+    else:required += [plan['inputs'][k]for k in('checkpoint','eval_data_plan','eval_data_result','eval_data_terminal','eval_contract','eval_source_certificate','eval_certificate','eval_arrays','eval_qualification')]
+    backups=plan['existing_input_physical_backup'];need(parent['FINAL']in backups.values()and all(pair in backups.values()for pair in scope['existing_parent_physical_backups'].values()),'DECLARED_PHYSICAL_PARENTS')
+    if plan['role']=='data':need(RAW_PARENT in backups.values(),'ORIGINAL_RAW_ALREADY_PRESERVED')
+    _physical_backups(backups,required);return docs
+
+
+def build_plan(*,role,inputs,source_owners,source_qualification,existing_input_physical_backup,source_commit=None,runtime=None):
+    need(role in contract.ROLES and set(inputs)==contract.INPUTS[role],'EXACT_BUILD_INPUTS')
+    initial=_read(inputs['initial_result']);prior=_read(inputs['parent_scientific_plan']);metadata={'rows':contract.REGISTERED_ROWS,'model_contract':copy.deepcopy(initial['factory']['model_contract'])}
+    if role=='frozen':metadata.update(runtime=copy.deepcopy(runtime),evaluation_contract=_read(inputs['eval_contract']),target_certificate=_read(inputs['eval_certificate']))
+    name=contract.NAMES[role];plan={'schema_version':SCHEMA,'name':name,'stage':name.lower(),'kind':'native_m5_first_hit_opportunity_frozen_eval','model_function':contract.MODEL_FUNCTION,
+        'profile':contract.profile(role),'role':role,'max_invocations':1,'output_root':str(EVIDENCE/name),'inputs':copy.deepcopy(inputs),'architecture':copy.deepcopy(prior['architecture']),
+        'recipe':copy.deepcopy(prior['recipe']),'metadata':metadata,'source_commit':source_commit or git('rev-parse','HEAD'),'source_owners':copy.deepcopy(source_owners),
+        'source_owner_count':len(source_owners),'operator':{'path':str(REPO/SELF),'sha256':source_owners[SELF]},'source_qualification':copy.deepcopy(source_qualification),
+        'existing_input_physical_backup':copy.deepcopy(existing_input_physical_backup),'execution':contract.execution_profile(role),'limits':contract.role_limits(role,contract.REGISTERED_ROWS),'output_names':contract.output_names(role)}
+    plan.update({k:False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')});plan['physical_io']=contract.physical_io(plan);return plan
+
+
+def validate_gate(policy,plan,binding,*,admitted):
+    need(all(policy.get(k)is False for k in FLAGS),'ALL_GLOBAL_FLAGS_CLOSED')
+    node=policy['current_work']['direction_low_adverse_work']['multi_hour_path_alignment']['first_hit_learning_task'][NODE];gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(plan['role'],{})
+    need(node['scope_authorization']==SCOPE and node['source_preparation_authorized']is True and job.get('role')==plan['role']
+        and job.get('stage')==plan['stage']and job.get('plan')==gate.get('plan')==binding and node.get('source_qualification')==gate.get('source_qualification')==plan['source_qualification'],'NORMATIVE_SCOPE_ROLE_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')and gate.get('execution_authorized')is admitted
+        and all(gate.get(k)is False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized','relaunch_authorized'))
+        and all(type(gate.get(k))is int and gate[k]==v for k,v in {'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),'EXACT_ONE_USE_GATE')
+    q=_read(plan['source_qualification']);need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['operator']==plan['operator']
+        and q['source_commit']==plan['source_commit']and q['scope_authorization']==SCOPE and q['source_owner_scopes'][SCHEMA]==plan['source_owners'],'SOURCE_Q')
+    if admitted:
+        work=policy['current_work']['direction_low_adverse_work'];need(work['active_stage']==plan['stage']and work['active_plan']==binding and work['prepared_plan']is None
+            and gate.get('SOURCE_backup_verified')is True,'ACTIVE_PHYSICAL_SOURCE')
+        required=[binding,plan['source_qualification'],plan['operator']]+[v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json']+[{'path':str(REPO/k),'sha256':v}for k,v in plan['source_owners'].items()]
+        _physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+
+def payload_guard(plan):
+    inputs={plan['inputs'][k]['path']for k in(('feature_archive','raw_tape')if plan['role']=='data'else('feature_archive','eval_arrays','checkpoint'))}
+    root=Path(plan['output_root']);outputs={str(root/n)for n in plan['output_names']if Path(n).suffix in BINARY};state={'enabled':False,'denied_attempts':0,'physical_payload_opens':{}}
+    def deny(path):state['denied_attempts']+=1;raise PermissionError('FIRST_HIT_DEV_UNBOUND_OR_WRITE_PAYLOAD:'+path)
+    def audit(event,args):
+        if event!='open'or not args or isinstance(args[0],int):return
+        try:path=os.fsdecode(os.fspath(args[0]))
+        except TypeError:return
+        p=Path(path);stage_like=any(ext+'.'in p.name.lower()for ext in BINARY)
+        if p.suffix.lower()not in BINARY and not stage_like:return
+        if not state['enabled']:deny(path)
+        mode=args[1]if len(args)>1 else None;flags=args[2]if len(args)>2 else 0
+        if stage_like:
+            m=re.fullmatch(r'\.(.+)\.staging\.([0-9a-f]{32})',p.name);canonical=str(root/m.group(1))if m else None
+            allowed=os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_BINARY',0)
+            if not m or p.parent!=root or path!=str(p)or canonical not in outputs or mode is not None or type(flags)is not int or flags not in(allowed,allowed|getattr(os,'O_CLOEXEC',0)):deny(path)
+            path=canonical
+        else:
+            writing=isinstance(mode,str)and any(c in mode for c in'wa+x')or isinstance(flags,int)and bool(flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC))
+            if path not in inputs|outputs or writing:deny(path)
+        state['physical_payload_opens'][path]=state['physical_payload_opens'].get(path,0)+1
+    sys.addaudithook(audit);return state
+
+
+def _data_import_guard():
+    need(not any(k=='torch'or k.startswith('torch.')for k in sys.modules),'DATA_FRESH_PROCESS_NO_TORCH')
+    def audit(event,args):
+        if event=='import'and args and (args[0]=='torch'or args[0].startswith(('torch.','tensorflow','jax','sklearn'))):raise PermissionError('FIRST_HIT_DEV_DATA_NO_TORCH_OR_FIT_LIBRARY')
+    sys.addaudithook(audit)
+
+
+def inspect(path,sha256,*,admitted):
+    facts=contract.launch_facts(path,sha256);plan=contract.read_plan(path,sha256);guard=payload_guard(plan);binding={'path':str(path),'sha256':sha256}
+    need(Path.cwd()==REPO and type(plan.get('source_owner_count'))is int and len(plan['source_owners'])==plan['source_owner_count'],'CURRENT_AND_SOURCE_OWNER_COUNT');_source(plan)
+    if plan['role']=='data':_data_import_guard()
+    docs=_documents(plan);pref=ref(POLICY);validate_gate(_read(pref),plan,binding,admitted=admitted);live=None
+    if plan['role']=='frozen':
+        import torch
+        from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+        need(not torch.cuda.is_initialized(),'METADATA_NO_CUDA');live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    need(guard['physical_payload_opens']=={},'METADATA_NO_PAYLOAD')
+    return {'plan':binding,'plan_value':plan,'policy':pref,'output_root':facts['output_root'],'preflight':not admitted,'live_runtime':live,'payload_guard':guard,'documents':docs}
+
+
+def _qualify_provider(provider,issue,source_rows,normalization,binding):
+    from gx1.contracts import market_state_native_m5_feature_inputs_v1 as features
+    from gx1.contracts import entry_model_native_input_normalization_v1 as norm
+    from gx1.features import htf_features as htf
+    positions=np.searchsorted(provider.issue_ns,issue)
+    need(len(issue)>0 and np.all(np.diff(issue)>0)and np.all(np.diff(source_rows)>0)and np.all(positions<len(provider.issue_ns))
+        and np.array_equal(provider.issue_ns[positions],issue)and np.array_equal(provider.source_row[positions],source_rows)
+        and provider.input_binding(normalization)==binding,'EXACT_REGISTERED_ISSUE_PROVIDER_SOURCE_JOIN')
+    ready=provider.readiness_report(source_rows);support=provider.support_report(source_rows)
+    need(provider.input_ready[positions].all()and ready['input_not_ready']==0 and all(v==0 for v in ready['failed_conditions'].values()),'ALL_REGISTERED_ISSUES_INPUT_READY')
+    need(all(all(v==r['physical_rows']for v in r['observed_counts'])for r in support['surfaces'].values()),'FULL_OBSERVED_PHYSICAL_WINDOWS')
+    pos=provider._feature_positions(source_rows);cat=provider.surfaces['ctx_cat'][pos];domains=normalization['ctx_cat']
+    need(all(np.isin(cat[:,i],domains['domains'][name]).all()for i,name in enumerate(domains['field_names'])),'FROZEN_CATEGORY_DOMAINS')
+    causal={}
+    for tf in provider.tf_tails:
+        tails=provider.tf_tails[tf][positions];left=tails-features.WINDOWS[tf]+1
+        need(np.all(left>=0)and np.all(provider.tf_times[tf][tails]+int(htf.MULTI_TF_SHIFT[tf].value)<=issue)
+            and np.all(provider.tf_source_rows[tf][tails]-provider.tf_source_rows[tf][left]==features.WINDOWS[tf]-1),'CAUSAL_CONSECUTIVE_NATIVE_WINDOW:'+tf)
+        causal[tf]={'rows':len(issue),'window':features.WINDOWS[tf],'causal_closed_tails':len(issue),'consecutive_source_windows':len(issue)}
+    need(set(causal)=={'M5','M15','H1','H4','D1'},'ALL_FIVE_TIMEFRAMES')
+    surfaces=[('signal',provider.surfaces['signal'],provider._feature_positions(features._window_union(source_rows,features.MODEL_NATIVE_SEQ_LEN,len(provider.issue_ns)))),('ctx_cont',provider.surfaces['ctx_cont'],pos)];domain_rows={}
+    for tf in provider.tf_tails:surfaces.append(('mtf_'+tf.lower(),provider.tf_values[tf],features._window_union(provider.tf_tails[tf][positions],features.WINDOWS[tf],len(provider.tf_times[tf]))))
+    for name,values,take in surfaces:
+        for left in range(0,len(take),2048):norm.apply_surface_normalization(values[take[left:left+2048]],normalization['surfaces'][name])
+        domain_rows[name]=len(take)
+    return {'rows':len(issue),'all_registered_June_issues_preserved':True,'all_issue_axis_preserved':True,'input_ready_all':True,'readiness':ready,'support':support,'causal_windows':causal,
+        'frozen_transform_domain_physical_rows':domain_rows,'category_domain_all_rows':True,'issue_ns_sha256':digest(np.ascontiguousarray(issue)),'source_rows_sha256':digest(np.ascontiguousarray(source_rows)),
+        'provider_gathers_before_model':0,'model_constructed_at_qualification':False,'input_normalization_refit':False}
+
+
+def _load_provider(plan,counts):
+    from gx1.audit.build_native_m5_ta_feature_cache_v1 import load_snapshot
+    provider=load_snapshot(plan['inputs']['feature_snapshot']);_count(counts,'context_loads');_count(counts,'feature_archive_decodes');_count(counts,'feature_arrays_decoded',27);return provider
+
+
+def _load_tape(plan,docs,counts):
+    from gx1.audit.native_m5_price_path_research_v1 import load_tape
+    original=np.load;decoded=set();binding=plan['inputs']['raw_tape'];shapes=docs['raw_result']['report']['array_shapes']
+    class Archive:
+        def __init__(self,a):self.a=a;self.files=a.files
+        def __enter__(self):return self
+        def __exit__(self,*args):self.a.close()
+        def __getitem__(self,key):
+            need(key in RAW_FIELDS and key not in decoded,'EXACT_RAW_FIELD_ONCE:'+key);value=self.a[key];need(list(value.shape)==shapes[key]and not value.dtype.hasobject,'RAW_FIELD_HEADER:'+key);decoded.add(key);return value
+    def checked(path,*args,**kwargs):
+        need(str(path)==binding['path']and args==()and kwargs=={'allow_pickle':False},'EXACT_RAW_LOAD');archive=Archive(original(path,*args,**kwargs));need(set(archive.files)==set(shapes),'COMPLETE_RAW_INVENTORY')
+        try:
+            need(docs['raw_result']['report']['source_first_bar_ns']==docs['raw_plan']['source_spec']['issue_start_ns'],'FULL_NATIVE_SOURCE_ORIGIN')
+            for tf in('M5','M15','H1','H4','D1'):
+                row=archive['bars_'+tf+'_row'];need(row.dtype==np.int64 and row.ndim==1 and np.array_equal(row,np.arange(len(row),dtype=np.int64))and list(row.shape)==shapes['bars_'+tf+'_available_ns'],'NATIVE_BAR_ROW:'+tf)
+        except BaseException:archive.a.close();raise
+        return archive
+    np.load=checked
+    try:tape=load_tape(plan)
+    finally:np.load=original
+    need(decoded==RAW_FIELDS and len(decoded)==64,'EXACT_64_RAW_FIELDS');_count(counts,'raw_tape_decodes');_count(counts,'raw_arrays_decoded',64);return tape
+
+
+def _publish_target_npz(root,name,arrays,counts):
+    from gx1.contracts.immutable_event_authority_v1 import _publish_bytes
+    headers=contract.original._headers(arrays);stream=io.BytesIO();np.savez_compressed(stream,**arrays);raw=stream.getvalue();stream.close()
+    with np.load(io.BytesIO(raw),allow_pickle=False)as saved:
+        need(set(saved.files)==set(arrays)and all(contract.original._headers({k:saved[k]})[k]==headers[k]for k in arrays),'TARGET_PREPUBLICATION_HEADERS_BYTES')
+    _count(counts,'target_prepublication_validations');path=Path(root)/name;_publish_bytes(path,raw);_count(counts,'target_archive_writes');binding=ref(path);need(binding['sha256']==hashlib.sha256(raw).hexdigest(),'TARGET_PUBLISHED_SHA')
+    with np.load(path,allow_pickle=False)as saved:
+        need(set(saved.files)==set(arrays)and all(contract.original._headers({k:saved[k]})[k]==headers[k]for k in arrays),'TARGET_DISK_READBACK_HEADERS_BYTES')
+    _count(counts,'target_archive_readbacks');return binding
+
+
+def materialize(plan,root,docs,counts):
+    from gx1.contracts import native_m5_horizon_path_targets_v1 as horizons
+    provider=_load_provider(plan,counts);tape=_load_tape(plan,docs,counts);take=np.flatnonzero((tape.issue_ns>=contract.LOWER_NS)&(tape.issue_ns<contract.UPPER_NS));issue=np.ascontiguousarray(tape.issue_ns[take]);rows=np.ascontiguousarray(tape.source_row[take])
+    need(len(issue)==docs['raw_result']['report']['fact_period_rows']['reused_development_VAL_2026_06']==contract.REGISTERED_ROWS,'ALL_REGISTERED_JUNE_MEMBERSHIP_NO_FILTER')
+    qualified=_qualify_provider(provider,issue,rows,docs['normalization'],docs['input_binding']);_count(counts,'full_input_qualifications')
+    gathered=horizons.gather_horizon_path(tape,issue,source_rows=rows,horizon_minutes=contract.HORIZONS,fold_upper_ns=contract.UPPER_NS);_count(counts,'source_target_projections')
+    bars=tape.bars_by_timeframe['M5'];closed=np.searchsorted(bars.available_ns,issue,side='right')-1
+    need(np.all(closed>=0)and np.array_equal(gathered['native_source_rows'],rows)and np.array_equal(gathered['reference_price'],tape.ohlc[take,3])
+        and np.array_equal(gathered['reference_available_ns'],issue)and np.array_equal(gathered['atr_asof_available_ns'],bars.available_ns[closed])
+        and np.all(gathered['atr_asof_available_ns']<=issue)and np.isfinite(gathered['atr_asof']).all()and np.all(gathered['atr_asof']>0)and gathered['scale_known'].all(),'EXACT_ISSUE_CLOSE_CLOSED_M5_ATR14_SCALE')
+    source_arrays=horizons.model_arrays(gathered);source_ref=_publish_target_npz(root,'DEV_JUNE_SOURCE_TARGETS.npz',source_arrays,counts);source_cert=contract.make_source_certificate(source_arrays,source_ref);source_cert_ref=publish(root,'DEV_JUNE_SOURCE_CERTIFICATE.json',source_cert)
+    evaluation=contract.metadata(task_contract=docs['task_contract'],FIT_target_certificate=docs['target_certificate'],fit_statistics=docs['fit_statistics'],source_certificate=source_cert,source_certificate_ref=source_cert_ref,scope={'reference':SCOPE,'value':docs['scope_authorization']})
+    evaluation_ref=publish(root,'EVALUATION_CONTRACT.json',evaluation);compact,_,projection=contract.project(source_arrays=source_arrays,source_certificate=source_cert,contract=evaluation,source_ref=None);_count(counts,'compact_target_projections')
+    compact_ref=_publish_target_npz(root,'DEV_JUNE_TARGETS.npz',compact,counts);cert=contract.make_target_certificate(compact,evaluation,compact_ref);cert_ref=publish(root,'DEV_JUNE_TARGET_CERTIFICATE.json',cert);projection['target_certificate_sha256']=cert['contract_sha256']
+    qualification={'schema_version':contract.TARGET_SCHEMA+'_data_qualification','population_role':'DEV_JUNE2026','data_qualified':True,'rows':len(issue),'lower_ns':contract.LOWER_NS,'upper_ns':contract.UPPER_NS,'observation_cutoff_ns':contract.UPPER_NS,'frozen_TRAIN_upper_ns':contract.TRAIN_UPPER_NS,
+        'source_certificate':source_cert_ref,'target_certificate':cert_ref,'evaluation_contract':evaluation_ref,'all_registered_June_issues_preserved':True,'all_issue_axis_and_UNKNOWN_preserved':True,
+        'input_qualification':qualified,'projection':projection,'batch_support':cert['batch_support'],'input_normalization':plan['inputs']['normalization'],'input_binding':plan['inputs']['input_binding'],
+        'input_normalization_refit':False,'new_fit_statistics_created':False,'future_target_metadata_as_model_input':False,'June_is_reused_development':True,
+        'raw_anchor_and_scale':{'raw_tape':plan['inputs']['raw_tape'],'issue_close_exact':True,'M5_closed_ATR14_all_finite_positive':True,'ATR_owner':'gx1.features.technical_indicators_v1.wilder_atr','ATR_period':14,'entire_stored_closed_prefix_no_June_restart':True,'shared_all_horizons':True,'ATR_sha256':digest(gathered['atr_asof']),'ATR_available_ns_sha256':digest(gathered['atr_asof_available_ns']),'reference_price_sha256':digest(gathered['reference_price']),'all_ATR_available_at_issue':True},'TEST_rows':0}
+    dq_ref=publish(root,'DATA_QUALIFICATION.json',qualification);_count(counts,'DEV_rows',len(issue))
+    return {'data_qualified':True,'population_role':'DEV_JUNE2026','rows':len(issue),'outputs':{'source_targets':source_ref,'source_certificate':source_cert_ref,'evaluation_contract':evaluation_ref,'targets':compact_ref,'target_certificate':cert_ref,'data_qualification':dq_ref}}
+
+
+def qualify_context(plan,docs,counts):
+    from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
+    provider=_load_provider(plan,counts);cert=docs['eval_certificate'];arrays=decode_npz(plan['inputs']['eval_arrays'],cert['array_headers']);_count(counts,'target_archive_decodes');_count(counts,'target_arrays_decoded',9)
+    _,_,stats=contract.require_score_data(docs['task_contract'],cert,docs['fit_statistics'],targets=arrays)
+    for array in arrays.values():array.flags.writeable=False
+    proof=_qualify_provider(provider,arrays['issue_ns'],arrays['source_rows'],docs['normalization'],docs['input_binding']);_count(counts,'full_input_qualifications')
+    opened=contract.original.declared_open_mask(arrays['issue_ns'],contract.HORIZONS)
+    need(contract.batch_support(arrays,opened,stats['hazard_exposure_counts'],stats['event_counts'])==cert['batch_support'],'ACTUAL_DEV_BATCH_SUPPORT')
+    return {'provider':provider,'normalization':docs['normalization'],'input_binding':docs['input_binding'],'target':arrays,'statistics':stats,'rows':len(arrays['issue_ns']),'declared_open':opened},proof
+
+
+def _checkpoint_trajectory(docs):
+    p=docs['parent_scientific_plan'];task=docs['task_contract'];factory=docs['initial_result']['factory'];flags=p['metadata']['batch_support']['any_risk_by_batch']
+    return {'schema_version':p['schema_version']+'_trajectory','model_function':contract.MODEL_FUNCTION,'model_contract':p['metadata']['model_contract'],'recipe':p['recipe'],
+        'schedule':{'batch_rows':96,'batches_per_pass':3694,'tail_rows':22,'logical_batches':3694,'update_flags':flags,'passes':1,'qualification_batch_order':[],'scope':'one_complete_chronological_full_TRAIN_pass'},
+        'optimizer_parameter_names':factory['optimizer_parameter_names'],'runtime_compatibility':{k:p['metadata']['runtime'][k]for k in('library_versions','gpu')},'source_owners':p['source_owners'],
+        'data_refs':{k:p['inputs'][k]for k in('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics')},'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],'TRAIN_source_rows_sha256':task['source_rows_sha256']}
+
+
+def restore_frozen(model,checkpoint,plan,docs,current_runtime):
+    import torch
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first
+    receipt=docs['checkpoint_receipt'];trajectory=_checkpoint_trajectory(docs);proof=receipt['proof'];expected_keys={'schema_version','trajectory','producer','position','model_state','optimizer_state','scheduler_state','rng_state','training','optimizer_parameter_names','steps','scores'}
+    need(type(checkpoint)is dict and set(checkpoint)==expected_keys and checkpoint['schema_version']=='gx1_native_future_state_training_checkpoint_v1'
+        and checkpoint['trajectory']==trajectory and checkpoint['producer']['original_plan']==plan['inputs']['parent_scientific_plan']
+        and checkpoint['position']==train.position(trajectory['schedule'],3694)and checkpoint['scheduler_state']is None and checkpoint['training']is True
+        and len(checkpoint['steps'])==3694 and train.checkpoint_proof(checkpoint)==proof,'AUTHENTIC_ALL10_BEFORE_MODEL_COPY')
+    train.runtime_compatible(trajectory['runtime_compatibility'],current_runtime);need(checkpoint['optimizer_parameter_names']==[n for n,_ in model.trainable_named_parameters()],'EXACT_OPTIMIZER_PARAMETER_NAMES_NO_OPTIMIZER')
+    expected=model.state_dict();state=checkpoint['model_state'];need(set(state)==set(expected),'STRICT_MODEL_KEYS')
+    for key,value in state.items():need(isinstance(value,torch.Tensor)and value.device.type=='cpu'and value.shape==expected[key].shape and value.dtype==expected[key].dtype and bool(torch.isfinite(value).all()),'STRICT_MODEL_HEADER:'+key)
+    for key,value in model.named_buffers():
+        if key in expected:need(torch.equal(state[key],value.detach().cpu()),'FROZEN_IDENTITY_BUFFER:'+key)
+    rng=core.state_sha(core.training_rng());modes={k:v.training for k,v in model.named_modules()};model.load_state_dict(state,strict=True)
+    need(core.state_sha(model.state_dict())==proof['model_state']and core.state_sha(core.training_rng())==rng and {k:v.training for k,v in model.named_modules()}==modes
+        and first._outside(model)==receipt['outside']and train.checkpoint_proof(checkpoint)==proof,'STRICT_MODEL_ONLY_RESTORE_FULL10_RNG_MODES_OUTSIDE')
+    return {'checkpoint':plan['inputs']['checkpoint'],'original_plan':plan['inputs']['parent_scientific_plan'],'cursor':3694,'full10_proof':proof,'all10_authenticated_before_copy':True,'all10_preserved_after_copy':True,'model_state_strict_restored':True,'optimizer_constructed_or_restored':False,'process_RNG_and_modes_preserved':True,'checkpoint_RNG_opaque_preserved':True,'new_cold_training_resume_claimed':False,'target_extraction_compatibility':plan['inputs']['target_extraction_compatibility']}
+
+
+def _batch_components(out,ctx,take):
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first
+    target=ctx['target'];stats=ctx['statistics'];end=target['risk_end_lead'][take];event=target['event_lead'][take];lead=np.arange(1,49)[None,:,None]
+    exposure=(ctx['declared_open'][take,:,None]&(lead<=end[:,None,:])).sum(axis=0,dtype=np.int64);events=((event[:,None,:]>0)&(lead==event[:,None,:])).sum(axis=0,dtype=np.int64)
+    need(np.all(exposure<=np.asarray(stats['hazard_exposure_counts']))and np.all(events<=np.asarray(stats['event_counts'])),'EACH_ACTUAL_DEV_BATCH_WITHIN_FROZEN_TRAIN_SUPPORT')
+    return first._components(out,target,take,stats,ctx['declared_open'])
+
+
+def frozen_inference(plan,root,docs,counts):
+    import torch
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as first
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.models import native_m5_first_hit_opportunity_v1 as model_owner
+    ctx,input_proof=qualify_context(plan,docs,counts);runtime=core.future_cuda_seed_and_runtime(plan)
+    model=model_owner.build_model(input_normalization=docs['normalization'],input_binding=docs['input_binding'],architecture=plan['architecture'],task_contract=docs['task_contract'],target_certificate=docs['target_certificate'],fit_statistics=docs['fit_statistics'],device=torch.device('cuda:0'));_count(counts,'model_constructions')
+    factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,'factory_state':first._state(model),'outside':first._outside(model),'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()]}
+    need(factory==docs['initial_result']['factory'],'UNCHANGED_FACTORY_ROUTE_NOT_INITIAL_WEIGHT_LOAD');core.require_checkpoint_parent_stopped(docs['checkpoint_receipt']['parent_process'])
+    need(ref(plan['inputs']['checkpoint']['path'])==plan['inputs']['checkpoint'],'CHECKPOINT_BEFORE_SHA');checkpoint=torch.load(plan['inputs']['checkpoint']['path'],map_location='cpu',weights_only=True);_count(counts,'checkpoint_loads');need(ref(plan['inputs']['checkpoint']['path'])==plan['inputs']['checkpoint'],'CHECKPOINT_AFTER_SHA')
+    authenticated=restore_frozen(model,checkpoint,plan,docs,runtime);_count(counts,'model_restores');del checkpoint
+    checkpoint_ref=publish(root,'CHECKPOINT_AUTHENTICATION.json',authenticated);qualification_ref=publish(root,'INPUT_QUALIFICATION.json',input_proof)
+    n=ctx['rows'];target=ctx['target'];prediction={LOGIT_KEY:np.empty((n,48,2),np.float32),MARK_KEY:np.empty((n,48,2,2),np.float32),VALID_KEY:np.empty((n,48,2),bool),'issue_ns':target['issue_ns'],'source_rows':target['source_rows']}
+    total=first._score_accumulator(48);total['per_horizon_raw_mark_squared_sums']=np.zeros((48,2,2),np.float64);before,outside=first._state(model),first._outside(model)
+    try:
+        model.eval()
+        with torch.inference_mode():
+            for left in range(0,n,96):
+                take=np.arange(left,min(left+96,n),dtype=np.int64);out=first._forward(model,ctx,take,counts);packet=_batch_components(out,ctx,take)
+                for key in(LOGIT_KEY,MARK_KEY,VALID_KEY):prediction[key][take]=out[key].cpu().numpy()
+                for key in first._score_accumulator(48):
+                    if key=='evaluation_all_null_batches':total[key]+=int(packet['all_null_batch'])
+                    else:total[key]+=packet[key].detach().cpu().numpy()
+                rr,ss=np.nonzero(target['event_lead'][take]>0);jj=target['event_lead'][take][rr,ss].astype(np.int64)-1
+                forecast=out[MARK_KEY].detach().cpu().numpy()[rr,jj,ss].astype(np.float64);truth=target['risk_mark_atr'][take][rr,ss];np.add.at(total['per_horizon_raw_mark_squared_sums'],(jj,ss),(forecast-truth)**2)
+    finally:
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(first._state(model)==before and first._outside(model)==outside,'FROZEN_FORWARD_STATE_RNG_MODES_OUTSIDE')
+    score=contract.score_report(total,targets=target,task_contract=docs['task_contract'],target_certificate=docs['eval_certificate'],fit_statistics=docs['fit_statistics'],initial_model_contract=docs['initial_result']['factory']['model_contract']);_count(counts,'score_calls')
+    saved=old._publish_qualification_npz(root,'DEV_JUNE.npz',prediction)
+    for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)
+    need(first._state(model)==before and first._outside(model)==outside,'FROZEN_PUBLICATION_STATE_BOOKENDS');score_ref=publish(root,'DEV_JUNE_SCORE.json',score);_count(counts,'DEV_rows',n)
+    return {'population_role':'DEV_JUNE2026','rows':n,'prediction':saved,'score':score_ref,'checkpoint_authentication':checkpoint_ref,'input_qualification':qualification_ref,'state_RNG_modes_outside_preserved':True,'all_raw_published_arrays_finite':True,'training_performed':False,'June_is_reused_development':True}
+
+
+def run(path,sha256,*,preflight=False):
+    need(type(_DIRECTION_FIREWALL)is dict and _DIRECTION_FIREWALL.get('denied_attempts')==0,'NAMED_FIREWALL_REQUIRED')
+    bound=inspect(path,sha256,admitted=not preflight);plan=bound['plan_value'];proof=contract.require_execution(path,sha256,plan['role'],bound_metadata=bound)
+    if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
+    root=Path(bound['output_root']);root.mkdir();claim=publish(root,'CLAIM.json',{'plan':bound['plan'],'policy':bound['policy'],'role':plan['role'],'pid':os.getpid(),'observed_utc':datetime.now(timezone.utc).isoformat(),'execution':proof});guard=bound['payload_guard'];guard['enabled']=True;counts=dict.fromkeys(plan['limits'],0)
+    def timeout(_s,_f):raise TimeoutError('DEV_JUNE_DEADLINE_CONSUMED_NO_AUTO_RELAUNCH')
+    previous=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
+    try:
+        report=(materialize if plan['role']=='data'else frozen_inference)(plan,root,bound['documents'],counts)
+        need(counts==plan['limits'],'EXACT_ROLE_WORK_COUNTS');_source(plan);need(ref(POLICY)==bound['policy']and ref(path)==bound['plan']and ref(plan['source_qualification']['path'])==plan['source_qualification'],'POLICY_PLAN_Q_BOOKENDS')
+        for key,value in plan['inputs'].items():need(ref(value['path'])==value,'INPUT_BOOKEND:'+key)
+        need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']and guard['denied_attempts']==_DIRECTION_FIREWALL['denied_attempts']==0,'EXACT_PHYSICAL_IO_AND_FIREWALL')
+        need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'EXACT_OWN_OUTPUT_INVENTORY')
+        result=publish(root,'RESULT.json',{'schema_version':SCHEMA+'_result','complete':True,'role':plan['role'],'plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,
+            'execution':proof,'payload_guard':guard,'direction_io_firewall':_DIRECTION_FIREWALL,'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,'plan_unchanged':True,'source_qualification_unchanged':True,
+            'scope_authorization':SCOPE,'test_data_used':False,'TRAIN_statistics_modified':False,'training_performed':False,'generalization_proven':False,'economic_edge_proven':False})
+        terminal={'status':'COMPLETE','exit_code':0,'plan':bound['plan'],'claim':claim,'result':result,'source_unchanged':True,'test_data_used':False};publish(root,'TERMINAL.json',terminal);return terminal
+    except BaseException as exc:
+        publish(root,'TERMINAL.json',{'status':'FAILED_CONSUMED','exit_code':1,'plan':bound['plan'],'claim':claim,'counts':counts,'error_type':type(exc).__name__,'error':str(exc),'source_unchanged':None,'test_data_used':False});raise
+    finally:guard['enabled']=False;signal.alarm(0);signal.signal(signal.SIGALRM,previous)
+
+
+def main():
+    a=argparse.ArgumentParser(allow_abbrev=False);a.add_argument('--plan-json',type=Path,required=True);a.add_argument('--plan-sha256',required=True);a.add_argument('--preflight',action='store_true');v=a.parse_args();print(json.dumps(run(v.plan_json,v.plan_sha256,preflight=v.preflight),sort_keys=True))
+
+if __name__=='__main__':main()

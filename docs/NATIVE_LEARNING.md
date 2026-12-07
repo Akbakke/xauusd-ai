@@ -1521,3 +1521,19 @@ labels og fitter ingen statistikk. Per-horisontsummer lukkes mot global2x2. Mang
 F32/RMS-størrelser blokkerer modellklarering. Kilde-/syntetiske kontroller
 beviser verken genuin læring, ubetinget kalibrering, generalisering eller
 profitt. Gjeldende kildeautorisasjon er ikke en treningsautorisasjon.
+
+
+### Frossen første-treff-kontroll på senere utviklingsdata
+
+Etter eget full-TRAIN-fit skal senere data beholde ærlig DEV_JUNE2026-identitet.
+TRAIN-grensen og alle modell-, inputtransform-, prior- og RMS-statistikker fryses.
+En mekanisk delt prefix-/ledger-kjerne er kvalifisert med kildeinversjon og fem
+originale TRAIN-paritetsprøver; gamle TRAIN-sertifikater og scorer ommerkes ikke.
+Eget DEV-ledger beholder hele det registrerte utvalget og UNKNOWN, krever kausale
+fullstendige fem-TF-inputvinduer og samme lukkede issue-M5-ATR14/close.
+DEV bruker egen2N, summerte loss-komponenter og de samme kohortene for modellen,
+F64-TRAIN-konstanter og autentisert egen INITIAL-F32-factory. Ingen batchmiddel,
+nye statistikkfit eller utvalg etter forbedring. Bare eget SCI-FINAL3694 kan gi
+modellvektene; hele checkpointidentiteten autentiseres før modell-only restore,
+uten optimizer, backward eller refit. TEST forblir forseglet. Kildekontroller
+kvalifiserer ikke faktiske DEV-data, senere prognoseforbedring eller tradingverdi.

@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "SCI qualified: TRAINobjective improves2.832401759%, hazardNLL96/96cells improve, markSSE190/192improve/two5minlowerworse. Independent17PASS and physicalFINAL58 verified. Allsixfalse/no job; laterJunecontrol remains unprepared/unqualified.",
+    "current_activity": "New DEV_JUNE2026 SOURCEscope binds qualifiedSCI final3694/58physicaloutputs and originalNNsource map; only targetkernel extraction/newDEV contract/audit/Rootroute source permitted. RawOHLC exists preseal, June join/full5TF/ATR remains unqualified. Allsixfalse/no jobs.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_HIT_NATIVE_SCI_QUALIFIED_LATER_CONTROL_SOURCE_PREPARATION",
+      "status": "M5_FIRST_HIT_DEV_JUNE_SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Commit verified fullTRAIN evidence then prepare narrow honest DEV_JUNE2026 target/inference source adapters. Preserve model/decoder/loss/normalization/TRAIN scorer; any mechanical target-kernel extraction requires originalcheckpoint sourcecompatibility proof. Fresh sourceQ/DATA qualification/oneuse gates before any later readout, no refit/extraepoch/TEST.",
+      "next_action": "Source kernels qualified32methods+51subtests/static18. Register current294owner sourceQ and compile exact CPU DATA metadata; then preflight/physicalSOURCE/freshoneuse for actual June6024 inputs/targets. Frozen ownFINAL3694 inference follows qualified DATA only. No newfit/TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44337,7 +44337,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "FIRST_HIT_NATIVE_SCI_QUALIFIED_LATER_CONTROL_SOURCE_PREPARATION",
+        "status": "FIRST_HIT_DEV_JUNE_SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -45359,7 +45359,7 @@
           }
         },
         "first_hit_learning_task": {
-          "status": "NATIVE_SCI_QUALIFIED_LATER_CONTROL_SOURCE_PREPARATION",
+          "status": "DEV_JUNE_SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_LEARNING_TASK_SOURCE_SCOPE_20261207_001.json",
             "sha256": "0632ea1d1a2ca42d046348a2072cca6dba549aeed80ca78577ffe3fa66425aae"
@@ -45853,6 +45853,53 @@
             "public_review": {
               "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_NATIVE_TRAINING_REVIEW_20261207.json",
               "sha256": "9b257f9b2513ec69b778c5e1b00ccfdc19a3800e981d28ab5e1d58334709df4d"
+            }
+          },
+          "development_control": {
+            "status": "SOURCE_KERNELS_QUALIFIED_PLAN_PREPARATION",
+            "scope_authorization": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_DEV_JUNE_FROZEN_SOURCE_SCOPE_20261207_001.json",
+              "sha256": "840d5b3cdc5f6d9621cfd14a3aec8cc4bfb95d71576649c00065d56e840f8399"
+            },
+            "source_preparation_authorized": true,
+            "execution_authorized": false,
+            "training_authorized": false,
+            "TEST_authorized": false,
+            "active_plan": null,
+            "source_qualification": null,
+            "jobs": {},
+            "file_ownership": {
+              "target_extraction": [
+                "gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py",
+                "tests/test_native_m5_first_hit_opportunity_targets_v1.py"
+              ],
+              "contract": [
+                "gx1/contracts/native_m5_first_hit_opportunity_frozen_eval_v1.py",
+                "tests/test_native_m5_first_hit_opportunity_frozen_eval_v1.py"
+              ],
+              "worker": [
+                "gx1/audit/native_m5_first_hit_opportunity_frozen_eval_v1.py",
+                "tests/test_native_m5_first_hit_opportunity_frozen_eval_worker_v1.py"
+              ],
+              "launch_integrator": [
+                "scripts/gx1_capped_run.sh"
+              ]
+            },
+            "kernel_source_review": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_DEV_JUNE_SOURCE_KERNEL_REVIEW_20261207_001.json",
+              "sha256": "d6624904e2f6540a3bca118efcf75f5fb87a19dc7e14a765dab0554ba4e481f6"
+            },
+            "focused_source_receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_DEV_JUNE_FOCUSED_SOURCE_20261207_001_RECEIPT.json",
+              "sha256": "c42e833c9f263c5b0d6aa83d0782aca2ad4c0c6997a22764e2942232f3a946ed"
+            },
+            "target_extraction_compatibility": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_DEV_PREFIX_LEDGER_CHECKPOINT_COMPATIBILITY_20261207_001.json",
+              "sha256": "498e76995fc6bd38fddd99172f695f1d306a90ab3a4ed7ad70e59e6bf5a574de"
+            },
+            "independent_static_review": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_DEV_JUNE_INDEPENDENT_STATIC_REVIEW_20261207_001.json",
+              "sha256": "cf74ec0657fb577e3c42367935a8dec6e5aeed92fe13dca9b321927ebdd4c090"
             }
           }
         }

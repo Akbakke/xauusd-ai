@@ -126,7 +126,15 @@ def _source_arrays(arrays,certificate):
 
 
 def derive_targets(source_arrays,source_certificate):
-    task,clock=_source_arrays(source_arrays,source_certificate);issue=source_arrays['issue_ns'];n=len(issue);h=len(task['horizon_minutes'])
+    task,clock=_source_arrays(source_arrays,source_certificate)
+    out=derive_prefix_ledger_arrays(source_arrays,horizon_minutes=task['horizon_minutes'],declared_open=clock)
+    validate_arrays(out,task)
+    return out
+
+
+def derive_prefix_ledger_arrays(source_arrays, *, horizon_minutes, declared_open):
+    """Derive readonly compact arrays from caller-authenticated source paths and clock."""
+    issue=source_arrays['issue_ns'];n=len(issue);h=len(horizon_minutes);clock=declared_open
     y,known=source_arrays['target_atr'],source_arrays['target_mask'];shape=(n,2)
     end=np.zeros(shape,np.int16);event=np.zeros(shape,np.int16);seen=np.zeros(shape,np.int16)
     mark=np.full((n,2,2),np.nan,np.float64);mark_at=np.full(shape,-1,np.int64);prefix_at=np.full(shape,-1,np.int64)
@@ -148,21 +156,28 @@ def derive_targets(source_arrays,source_certificate):
                 code[hit,side]=0;active[hit,side]=False
     out={'issue_ns':issue.copy(),'source_rows':source_arrays['source_rows'].copy(),'risk_end_lead':end,'event_lead':event,
         'first_observed_positive_lead':seen,'risk_mark_atr':mark,'risk_mark_available_ns':mark_at,'risk_prefix_available_ns':prefix_at,'censor_code':code}
-    validate_arrays(out,task)
     for a in out.values():a.flags.writeable=False
     return out
 
 
 def validate_arrays(arrays,task_contract):
-    task=_task(task_contract);n=task['rows'];h=len(task['horizon_minutes'])
+    task=_task(task_contract)
+    return validate_prefix_ledger_arrays(arrays,expected_rows=task['rows'],horizon_minutes=task['horizon_minutes'],
+        lower_ns=task['lower_ns'],observation_cutoff_ns=task['fit_cutoff_ns'],
+        issue_ns_sha256=task['issue_ns_sha256'],source_rows_sha256=task['source_rows_sha256'])
+
+
+def validate_prefix_ledger_arrays(arrays, *, expected_rows, horizon_minutes, lower_ns, observation_cutoff_ns, issue_ns_sha256, source_rows_sha256):
+    """Validate compact storage, axes and strict availability for the supplied cohort."""
+    n=expected_rows;h=len(horizon_minutes)
     _need(type(arrays)is dict and set(arrays)==set(TARGET_KEYS),'NINE_ARRAYS')
     shapes={key:([n]if key in('issue_ns','source_rows')else[n,2,2]if key=='risk_mark_atr'else[n,2])for key in TARGET_KEYS}
     for key,a in arrays.items():
         dtype='<i8'if key in('issue_ns','source_rows','risk_mark_available_ns','risk_prefix_available_ns')else'<i2'if key.endswith('lead')else'<f8'if key=='risk_mark_atr'else'|i1'
         _need(isinstance(a,np.ndarray)and a.dtype.str==dtype and list(a.shape)==shapes[key]and a.flags.c_contiguous,'LEDGER_STORAGE:'+key)
     issue,rows=arrays['issue_ns'],arrays['source_rows']
-    _need(np.all(np.diff(issue)>0)and np.all(np.diff(rows)>0)and np.all(rows>=0)and np.all(issue>=task['lower_ns'])and np.all(issue<task['fit_cutoff_ns'])
-        and np.all(issue%TICK_NS==0)and _digest(issue)==task['issue_ns_sha256']and _digest(rows)==task['source_rows_sha256'],'PRESERVED_AXES')
+    _need(np.all(np.diff(issue)>0)and np.all(np.diff(rows)>0)and np.all(rows>=0)and np.all(issue>=lower_ns)and np.all(issue<observation_cutoff_ns)
+        and np.all(issue%TICK_NS==0)and _digest(issue)==issue_ns_sha256 and _digest(rows)==source_rows_sha256,'PRESERVED_AXES')
     end,event,seen=(arrays[k]for k in('risk_end_lead','event_lead','first_observed_positive_lead'));code=arrays['censor_code'];mark=arrays['risk_mark_atr'];at=arrays['risk_mark_available_ns'];prefix=arrays['risk_prefix_available_ns']
     _need(np.all((end>=0)&(end<=h))and np.all((event>=0)&(event<=h))and np.all((seen>=0)&(seen<=h))and np.all((code>=0)&(code<=3)),'LEAD_CODE_DOMAINS')
     hit=event>0;known=end>0
@@ -173,8 +188,8 @@ def validate_arrays(arrays,task_contract):
     _need(np.isfinite(mark[hit]).all()and np.isnan(mark[~hit]).all()and np.all(mark[hit,0]>=0)and np.all(mark[hit,1]>=mark[hit,0]),'MARK_KNOWN_UNKNOWN')
     _need(np.array_equal(at,np.where(hit,issue[:,None]+event.astype(np.int64)*TICK_NS,-1))
         and np.array_equal(prefix,np.where(known,issue[:,None]+end.astype(np.int64)*TICK_NS,-1))
-        and np.all(at[hit]<task['fit_cutoff_ns'])and np.all(prefix[known]<task['fit_cutoff_ns']),'STRICT_AVAILABILITY')
-    clock=declared_open_mask(issue,task['horizon_minutes'])
+        and np.all(at[hit]<observation_cutoff_ns)and np.all(prefix[known]<observation_cutoff_ns),'STRICT_AVAILABILITY')
+    clock=declared_open_mask(issue,horizon_minutes)
     for side in range(2):
         ids=np.flatnonzero(hit[:,side]);_need(np.all(clock[ids,event[ids,side]-1]),'EVENT_ON_DECLARED_OPEN_SLOT')
     return n
