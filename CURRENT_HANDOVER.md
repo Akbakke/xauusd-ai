@@ -2,31 +2,29 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_REVERSE_WARM_PRESERVED_PREPARE_OWN_COLD_002`.
+`M5_H48_REVERSE_WARM_COLD_PRESERVED_PREPARE_ONE_FRESH_SCI`.
 Målet er nyttig retning5minutter–flere timer medliten preMFE-MAE; aktivt/ikkeoppnådd.
-NEXT_RUN_POLICY er eneste statuseier. Ingen tekniskPASS er prognosenytte.
+NEXT_RUN_POLICY er eneste statuseier. TekniskPASS er ikke prognosenytte.
 
-Siste ekte terminal: `M5_HORIZON_PATH_WARM_20261207_002`, COMPLETE/exit0,
-57,497207s. ToekteAdamW-steg påkanoniske[3693,0]/rader[22,96], separat
-kanonisk0/full96-gradientprobe. Ferskfactory matcher heleoriginaleINITIAL bitidentisk;
-ingenINITIAL/tekniskevekter blelastet. Alle source/policy/inputbokender består.
-WARM_002 er forbrukt1/1/0; alle seks globale porter er stengt igjen/ingenaktivplan.
-SOURCE338/FINAL33 er fysiskbevart/fullsync/medlemsreadback; review12/12 består.
-36gradientrøtter/557tensors ogalle336heads har nonzero kjentprobekontakt;
-encoderL2.00859195. UNKNOWN-proben varvakuøs, tailens189nullheads har0SSE.
-[ReverseWARM](docs/M5_H48_REVERSE_WARM_REVIEW_20261207.json).
-Neste er fersk egenCOLD_002 påkanonisk0/full96 fraegenWARMcursor1 etterstopp,
-full10bitparitet motegenreferencecursor2. IngenCOLD/SCIplan/admisjon finnesennå.
+Siste ekte terminal: `M5_HORIZON_PATH_COLD_20261207_002`, COMPLETE/exit0,
+53,597536s. EgenreverseWARMcursor1 ble gjenopprettet etterparentstopp i ferskprosess.
+Ett ektekanonisk0/full96-steg gir alle10logiske tilstandsdigester ogoutside bitidentisk
+med egenWARMcursor2reference. Arvet22raderssteg ble ikke rekalkulert/taltpånytt.
+Receipt.plan beholderoriginalWARM_002-plan; COLDegenidentitet finnes iRESULT/CLAIM/TERMINAL.
+COLD er forbrukt1/1/0; alle seks globale porter er stengt igjen/ingenaktivplan.
+SOURCE340/FINAL26 er fysiskbevart/fullsync/medlemsreadback, review11/11 består.
+[ReverseCOLD](docs/M5_H48_REVERSE_COLD_REVIEW_20261207.json).
+NesteerferskSCI_002-metadata forénhel reverseTRAINpassering. IngenSCIplan/admisjonennå.
 
-Original normalSCI er bevartSOURCE338/FINAL55 ognulNN-diagnosenSOURCE44/FINAL21.
-Samlet336head-feil bedres5,6214%, terminalfeil blir0,03163% verre. All336 varierer,
-menlang85–240min er bareOPP; terminalkorrelasjon0,003–0,033. Terminalbedring i2024–25
-motverre2021–23 motiverer order-only-kontrollen, beviserikkeforgetting/rekkeårsaken.
-Reversekoden er kvalifisert86tester/15statiske kontroller, 278beskyttedeeiereuendret.
-Modell/input/target/loss/provider/cap/sharedfull10 uendret; barebesøksrekkefølgepåhele
-batcher, aldri barsekvenserinnivinduer. INITIALgjenbruk kreverfreshfullfactoryproof.
-FørsteWARM-preflight fikk2s telemetritimeout førmodell; uendretquery/oppgave/listenere
-var operative, årsakUNKNOWN; retryPASSuten guardendring/serviceomstart.
+ReverseWARM2updates/probe medfreshfactory==originalINITIAL erSOURCE338/FINAL33bevart.
+36røtter/557tensors/336heads har kjentprobekontakt; UNKNOWN-proben vakuøs,
+firsttail189nullheads0SSE. Modeller/input/targets/provider/loss/cap/sharedfull10 uendret.
+OriginalnormalSCI erSOURCE338/FINAL55bevart; nulNN-diagnoseSOURCE44/FINAL21.
+Samletprisbanefeilbedring5,6214% skjuler terminalfeil0,03163% verre og svakkorrelasjon.
+All336varierer, lang85–240min bareOPP; temporalasymmetri erikke bevistforgetting.
+Nestevitenskapelige sammenligning er én ferskfactory reverse-visitTRAINpassering
+medsammedata/336vekter/recipe/3694updates og kronologiskfrossetfullTRAINreadout.
+Ingen tekniskevekter kaninitialisereSCI. Ingen TEST/SCORE/handel/promotion.
 
 ## Påviste forhold i den aktive modellen
 
