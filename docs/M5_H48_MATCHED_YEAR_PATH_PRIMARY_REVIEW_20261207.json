@@ -1,0 +1,239 @@
+{
+  "MFE_DOWN_Pearson_whole_TRAIN": {
+    "normal_range": [
+      0.186,
+      0.336
+    ],
+    "reverse_range": [
+      0.21,
+      0.356
+    ]
+  },
+  "MFE_UP_Pearson_whole_TRAIN": {
+    "normal_range": [
+      0.203,
+      0.355
+    ],
+    "reverse_range": [
+      0.218,
+      0.376
+    ]
+  },
+  "analysis": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_MATCHED_YEAR_PATH_PRIMARY_ANALYSIS_20261207_001.json",
+    "sha256": "46a6b88e14a920c0788729920257f1989e3416e8fe61d171854880919a012a66"
+  },
+  "caveats": [
+    "All2021..2025 are fitted TRAIN; no later generalization/TEST, significance, convergence, causal forgetting or realized edge proof.",
+    "Same trueknown masks/validity and frozen global TRAIN F64 means/RMS; F32INITIAL separate. Year diagnostic means are witnesses, never refitted references.",
+    "Low conditional-mean dispersion relative to noisy targets is not itself a defect or a requirement to match target variance.",
+    "Same seed/dropout recipe does not preserve per-issue masks under changed visitation/firstbatch shape; this is stochastic training-order sensitivity.",
+    "MFE/adverse lower-upper are continuous path summaries, not entry at future high/low, realized profit, risk limits or threshold-event probabilities.",
+    "All48 horizons and both sides retained; no threshold, horizon or side chosen from fitted outcomes."
+  ],
+  "endpoint_overweight_in_previous_assessment_corrected": true,
+  "existing_JSON_cannot_supply_threshold_event_AUC_or_precision": true,
+  "findings": {
+    "between_model_algebraic_closures_checked": 2016,
+    "known_invalid_predictions_all_cells": 0,
+    "last_visited_year_effect": "Reverse vs normal improves all6 path-coordinate aggregates2021; worsens5/6 in2025 (upperMAE.DOWN exception). Compatible with stochastic order effect, not pure-cause proof.",
+    "original_SCI_regressions_each_run": 672,
+    "primary_goal": "favorable UP/DOWN MFE beyond a predeclared threshold with small pre-MFE MAE; endpoint auxiliary",
+    "same_known_UNKNOWN_support_all2016_cells": true,
+    "source_algebraic_closures_checked": 8064,
+    "threshold_event_metrics_available_from_current_JSON": false,
+    "threshold_status": "USER_SELECTED0.5_ISSUE_ATR14_AFTER_SOURCE_SUMMARY; eventmetrics not yetcomputed",
+    "whole_TRAIN_grouped_contributions": {
+      "MFE_pair": {
+        "INITIAL_F32": 0.1449653343598804,
+        "frozen_TRAIN_F64": 0.14496533435988032,
+        "normal": 0.13195648439045796,
+        "reverse": 0.1315083154611803
+      },
+      "all7_original_objective": {
+        "INITIAL_F32": 0.6155069489833243,
+        "frozen_TRAIN_F64": 0.6155069489833235,
+        "normal": 0.5809067825758126,
+        "reverse": 0.5779975776744003
+      },
+      "pre_MFE_MAE": {
+        "INITIAL_F32": 0.3277712444107717,
+        "frozen_TRAIN_F64": 0.32777124441077105,
+        "normal": 0.3061347706706635,
+        "reverse": 0.3035815029676222
+      },
+      "primary_path": {
+        "INITIAL_F32": 0.4727365787706521,
+        "frozen_TRAIN_F64": 0.47273657877065134,
+        "normal": 0.4380912550611215,
+        "reverse": 0.4350898184288025
+      },
+      "terminal_aux": {
+        "INITIAL_F32": 0.1427703702126721,
+        "frozen_TRAIN_F64": 0.1427703702126721,
+        "normal": 0.1428155275146911,
+        "reverse": 0.1429077592455978
+      }
+    },
+    "whole_TRAIN_relative_error_improvement_reverse_vs_normal": {
+      "MFE_pair": 0.0033963388108425585,
+      "all7_original_objective": 0.005008040857282792,
+      "pre_MFE_MAE": 0.008340338790813417,
+      "primary_path": 0.0068511676451981085,
+      "terminal_aux": -0.0006458102456485815
+    },
+    "year_contribution_to_global_order_delta": {
+      "2021": {
+        "MFE_pair": -0.0006584958036580709,
+        "pre_MFE_MAE": -0.0014225562958396578,
+        "primary_path": -0.002081052099497729,
+        "terminal_aux": -0.00011986308816549085
+      },
+      "2022": {
+        "MFE_pair": -0.00016360046663849504,
+        "pre_MFE_MAE": -0.0008456485102219559,
+        "primary_path": -0.001009248976860451,
+        "terminal_aux": -6.821185543658347e-05
+      },
+      "2023": {
+        "MFE_pair": 6.402912009091302e-05,
+        "pre_MFE_MAE": -0.00029747867559427524,
+        "primary_path": -0.0002334495555033622,
+        "terminal_aux": 1.7830806775574722e-05
+      },
+      "2024": {
+        "MFE_pair": 9.294795531413325e-05,
+        "pre_MFE_MAE": -5.101210792545029e-05,
+        "primary_path": 4.193584738868297e-05,
+        "terminal_aux": 0.00010027770971758843
+      },
+      "2025": {
+        "MFE_pair": 0.0002169502656138654,
+        "pre_MFE_MAE": 6.34278865400413e-05,
+        "primary_path": 0.0002803781521539067,
+        "terminal_aux": 0.0001621981580155993
+      }
+    },
+    "yearly_matched_order_effect": {
+      "2021": {
+        "MFE_pair_relative_improvement_reverse_vs_normal": 0.023916086774275147,
+        "coordinate_relative_improvements_reverse_vs_normal": {
+          "mfe.DOWN": 0.025495193498821345,
+          "mfe.UP": 0.021971218023797312,
+          "pre_mfe_mae_lower.DOWN": 0.029614123009027993,
+          "pre_mfe_mae_lower.UP": 0.022265124891499233,
+          "pre_mfe_mae_upper.DOWN": 0.020286939541242055,
+          "pre_mfe_mae_upper.UP": 0.01829726868125503,
+          "terminal": 0.004062227369802995
+        },
+        "pre_MFE_MAE_relative_improvement_reverse_vs_normal": 0.02275488767846423,
+        "primary_path_relative_improvement_reverse_vs_normal": 0.02311002684319252
+      },
+      "2022": {
+        "MFE_pair_relative_improvement_reverse_vs_normal": 0.006357928496631637,
+        "coordinate_relative_improvements_reverse_vs_normal": {
+          "mfe.DOWN": -0.004570912786237669,
+          "mfe.UP": 0.016265785987129577,
+          "pre_mfe_mae_lower.DOWN": 0.021434661885518014,
+          "pre_mfe_mae_lower.UP": 0.007984045982201371,
+          "pre_mfe_mae_upper.DOWN": 0.02112484394599312,
+          "pre_mfe_mae_upper.UP": 0.005737401472960202,
+          "terminal": 0.0024531980557267463
+        },
+        "pre_MFE_MAE_relative_improvement_reverse_vs_normal": 0.013865137259654436,
+        "primary_path_relative_improvement_reverse_vs_normal": 0.011637542405944279
+      },
+      "2023": {
+        "MFE_pair_relative_improvement_reverse_vs_normal": -0.002214698197377629,
+        "coordinate_relative_improvements_reverse_vs_normal": {
+          "mfe.DOWN": -0.010830481288284677,
+          "mfe.UP": 0.005251157339445811,
+          "pre_mfe_mae_lower.DOWN": 0.010701374206814496,
+          "pre_mfe_mae_lower.UP": -0.0012109648531428707,
+          "pre_mfe_mae_upper.DOWN": 0.008714326543823425,
+          "pre_mfe_mae_upper.UP": -0.0017724797465392683,
+          "terminal": -0.0005694497715373892
+        },
+        "pre_MFE_MAE_relative_improvement_reverse_vs_normal": 0.004515264457244483,
+        "primary_path_relative_improvement_reverse_vs_normal": 0.002461339465376744
+      },
+      "2024": {
+        "MFE_pair_relative_improvement_reverse_vs_normal": -0.0033538447733529875,
+        "coordinate_relative_improvements_reverse_vs_normal": {
+          "mfe.DOWN": -0.015354583524822552,
+          "mfe.UP": 0.009666366965818463,
+          "pre_mfe_mae_lower.DOWN": -0.00021086091764765946,
+          "pre_mfe_mae_lower.UP": 0.001208030782722691,
+          "pre_mfe_mae_upper.DOWN": 0.0006249509840250411,
+          "pre_mfe_mae_upper.UP": 0.0016145223409872456,
+          "terminal": -0.0034045780993356978
+        },
+        "pre_MFE_MAE_relative_improvement_reverse_vs_normal": 0.0007959529808132526,
+        "primary_path_relative_improvement_reverse_vs_normal": -0.00045889586346370415
+      },
+      "2025": {
+        "MFE_pair_relative_improvement_reverse_vs_normal": -0.009860510208523854,
+        "coordinate_relative_improvements_reverse_vs_normal": {
+          "mfe.DOWN": -0.016854957922635583,
+          "mfe.UP": -0.0021740624232244876,
+          "pre_mfe_mae_lower.DOWN": -0.0023444819137590223,
+          "pre_mfe_mae_lower.UP": -0.0006675041886936572,
+          "pre_mfe_mae_upper.DOWN": 0.0012631843493554618,
+          "pre_mfe_mae_upper.UP": -0.002832063332062873,
+          "terminal": -0.006557160924994809
+        },
+        "pre_MFE_MAE_relative_improvement_reverse_vs_normal": -0.0012023385166759493,
+        "primary_path_relative_improvement_reverse_vs_normal": -0.003750626211988184
+      }
+    }
+  },
+  "generalization_or_profit_proven": false,
+  "interpretation": [
+    "Primary user goal is favorable UP/DOWN MFE above a user/predeclared threshold, preferably small pre-MFE MAE. A favorable high/low spike remains relevant when the endpoint is flat; terminal is auxiliary.",
+    "Continuous MFE/adverse mean alignment survives both orders in fitted TRAIN. Endpoint-close weakness alone does not reject the clarified primary spike goal.",
+    "The matched order differential moves toward the last-visited year: reverse improves all6 path-coordinate aggregates in2021, while in2025 it worsens5/6. This is not a universal flip of absolute annual quality or isolated proof of forgetting.",
+    "Higher correlation need not lower MSE: covariance benefit competes with prediction variance and year-relative bias. Both exact shifted and centered-year identities are retained.",
+    "MFE conditional means are not probabilities of threshold-exceedance. Current aggregate JSON cannot supply threshold-event AUC, precision, recall, false-positive rates or event calibration.",
+    "No threshold/noise-flat definition is chosen here. Pending range-vs-issueMFE clarification stays unresolved; no new threshold labels, fit or selection is authorized."
+  ],
+  "main_goal_achieved": false,
+  "mean_forecast_is_not_event_probability": true,
+  "new_NN_or_fit_calls": 0,
+  "no_more_model_changes_this_wave": true,
+  "path6_error_improvement_reverse_vs_normal_by_TRAIN_year": {
+    "2021": 0.02311,
+    "2022": 0.011638,
+    "2023": 0.002461,
+    "2024": -0.000459,
+    "2025": -0.003751
+  },
+  "primary_criterion": "Forecast side-specific favorable MFE>=0.5issueATR14 during horizon, preferablysmallpreMFE-MAE; flatendpoint doesnotcancelpositiveevent.",
+  "risk_label": "Existing preMFE_MAE interval is tofirstfavorableextreme, notexactrisktofirst0.5thresholdhit.",
+  "schema_version": "gx1_H48_matched_year_path_primary_review_v1",
+  "status": "MFE_MAE_CONTINUOUS_LEARNING_AND_STOCHASTIC_ORDER_PATTERN_NOT_EVENT_FORECAST_PROOF",
+  "summary": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_MATCHED_YEAR_PATH_PRIMARY_SUMMARY_20261207_001.json",
+    "sha256": "5502e8b269ab203af9c798a854bee716d6f588cf07c89863661992a2a5b6939f"
+  },
+  "user_selected_threshold": {
+    "ATR14": 0.5,
+    "comparison": ">=",
+    "scale": "nativeM5WilderATR14 knownatissue",
+    "sides_separate_both_can_occur": true
+  },
+  "FINAL_backup": {
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_002_FINAL_RECEIPT.json",
+      "sha256": "9f4329528edeb96d364830823cea7974052e172d6644b4151d619d1cb38ec1ed"
+    },
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_002_FINAL_MANIFEST.json",
+      "sha256": "12922fb1348732e03f4733a3f2efbf70dff7c9bd1822636668474dc5f269723c"
+    }
+  },
+  "integrated_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_MATCHED_YEAR_PATH_PRIMARY_INTEGRATED_REVIEW_20261207_001.json",
+    "sha256": "4b411dac6677912fac734c59307cea8b0447e607b15a2ba29f120898f07f9c06"
+  },
+  "threshold_scale": "One nativeM5WilderATR14_asof_issue sharedall48H; fiveTF remaininputs."
+}

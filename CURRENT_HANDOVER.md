@@ -1,46 +1,51 @@
-# CURRENT HANDOVER — GX1, 06.12.2026
+# CURRENT HANDOVER — GX1, 07.12.2026
 
 ## Aktivt mål og statuseier
 
-`M5_H48_REVERSE_YEAR_DIAGNOSIS_002_SOURCE_QUALIFIED`.
-Målet er nyttig retning fra 5 minutter til flere timer, helst med liten MAE før MFE.
+`M5_H48_MFE05_EVENT_SOURCE_PREPARATION_AFTER_REVIEWED_FINAL`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
-Siste ekte terminal: `M5_HORIZON_PATH_SCI_20261207_002`, COMPLETE/exit0,
-5514,182803s. Én reverse TRAIN-passering og frosset kronologisk readout er ferdig.
-Plan a223c26f… er forbrukt1/1/0. Alle seks globale porter og SCI-gaten er stengt.
-Ingen aktiv plan eller ny admisjon. SOURCE347/FINAL57 er fysisk bevart med fullsync
-og medlemsreadback; uavhengig fullføringsreview15/15 består. Alle3694 kanoniske
-batchers issue-/source-radhasher, rader og masker matcher normal-SCI nøyaktig.
+Brukeren presiserer nå: en stor nok framtidig high/low-spike er et positivt utfall
+selv når close returnerer omtrent til utstedelsesprisen. Hovedkriteriet er derfor
+kausalt forutsagt gunstig MFE over støysperren, helst liten pre-MFE-MAE, ved alle
+5-minutterssteg til flere timer. Terminal/netto-close er støtte, ikke eneste dom.
+Siste vurdering la for stor vekt på terminalretning. Modellenes forbedrede MFE/MAE
+må nå vurderes mot dette primærkriteriet. Opp/ned-hendelser kan begge inntreffe;
+ukjent OHLC-rekkefølge og konservative MAE-grenser beholdes. Framtidig high/low
+kan aldri være input til selve prognosen eller bevise inngang/fylling/profitt.
+Brukeren har valgt 0,5 ATR14 som første forskningsgrense for gunstig issue-relativ
+MFE på hver side, med kausal M5-WilderATR14 ved utstedelsen. Event=MFE>=0,5;
+close-retur kansellerer ikke eventet, begge sider kan inntreffe. Modellenes
+MFE-middelverdier er ikke kalibrerte event-sannsynligheter. Eksisterende MAE-mål
+gjelder før første gunstige ekstrempunkt, ikke nøyaktig risiko til første0,5-treff.
 
-Matchet mot normal-SCI: fast samlet336head-feil0,580906783→0,577997578 (−0,5008%).
-Terminal-MSE er likevel verre ved alle48 horisonter, samlet+0,06458%; også verre
-enn konstanten ved alle48. Retningstreff er under LONG ved alle48 og verre enn
-normal ved47/48. Ved60min øker negativ prognoseandel0,234%→95,124%, mens treff
-faller50,853%→49,225%. Dette viser stokastisk rekkefølgefølsomhet; deterministisk
-recency/forgetting er ikke isolert. Per-issue dropoutmasker følger ikke samme saker
-når rekkefølge/første batchstørrelse endres. Ingen adopsjon eller promotion.
-Alle336 koordinerte skåringskohorter er like og ugyldig kjent prognose=0. Eksaktzero
-ved95/175min er ikke markeds-FLAT.95-pathsammenligning bruker ekte felleskohort.
-[Matchet resultat](docs/M5_H48_ORDER_ONLY_SCI_REVIEW_20261207.json).
+Siste ekte terminal: `M5_H48_FROZEN_PREDICTION_DISPERSION_20261207_002`,
+COMPLETE/exit0,91,457557s; to egne NPZ/8felt/6åpninger, nullNN/fit.
+Audit er forbrukt1/1/0, alle seks globale porter og auditporten stengt.
+SOURCE53 og FINAL22 er fysisk bevart med F_FULLFSYNC/hash/uavhengig readback;
+uavhengigreview16/16 består. Integrert bevis er registrert i policy.
+Matchet årsanalyse viser kontinuerlig MFE/MAE-læring: reverse pooledpath6-feil
+er0,6851% lavere ennnormal. MFE-korrelasjoner eromtrent0,20–0,38.
+Årsforskjellen følger sistebesøkteperiode deskriptivt: path6-feil2,311% bedre2021,
+0,3751% verre2025 underreverse. Stokastiskordereffekt støttes; renforgetting
+erikkeisolert. Endpoint-feil alene avviserikke brukerens spikemuligheter.
+[Primærvurdering](docs/M5_H48_MATCHED_YEAR_PATH_PRIMARY_REVIEW_20261207.json).
+Eksisterende JSON-momenter kanikke gi event-AUC/precision ved0,5ATR.
+Neste nødvendige evaluering bruker kun bevarte prognoser/fasit; ingen nyNN/fit.
+Ingen aktivplan. Ny kildeavgrensning for lagret MFE>=0,5-eventaudit er publisert;
+kun kilde/fokuserte tester før egen kvalifisert plan. Samme kausale M5-ATR14 fra
+hvert issue brukes for alle48horisonter. De femTF er fortsatt modellinputs;
+ingen egen M15/H1/H4/D1-ATR eller terskel per input-TF. Ingen ny modelltrening.
 
-Neste kontroll: separat kvalifisert null-NN års-/spredningsaudit på allerede frosne
-reverse-prognoser og samme DATA002-fasit, med uendret global TRAIN-middel/RMS.
-Sammenlign eksisterende normale årsresultater. Ingen ny fit trengs for dette.
-Scope e403ccc3… er bundet. Auditkilde4baaa76a… og v012-backup22fd2a98…
-er kvalifisert. Alle funksjonskropper/matematikk/I/O er identiske med audit001;
-kun identitet/path/scope er endret. De12 opprinnelige mattestene gjenbrukes;
-3 berørte metadata/gatetester besto. Backup6 tester gjenbrukt/2 berørte besto.
-Ingen ny plan, binaryåpning eller utførelsesadmisjon.
-Tidligere normal-audit001 er bevart i sin forbrukte top-gate og separate kvitteringer.
-Modell/input/target/provider/forward/loss/factory/cap/sharedfull10 er uendret.
-Normal-SCI SOURCE338/FINAL55 og normal null-NN SOURCE44/FINAL21 er bevart.
-Reverse WARM/COLD er SOURCE338/340 og FINAL33/26 bevart. Alle fem år er TRAIN;
-generalisering, økonomi og brukbar trading-edge er fortsatt ubevist.
+Begge fulle TRAIN-fits er bevart: normalSOURCE338/FINAL55, reverseSOURCE347/FINAL57.
+Reverse besøksrekkefølge endret signskjevhet kraftig og svekket pooledterminal-MSE,
+men forbedret samlet MFE/MAE-dominert336head-feil ytterligere0,5008% motnormal.
+Det er ikke en tilstrekkelig dom over spike-/mulighetsprognosene. Alle fem år erTRAIN;
+generalisering, gjennomførbar handel og edge er fortsatt ubevist.
 
 ## Påviste forhold i den aktive modellen
 
-Modellen bruker fem TF som inputs, men superviseres bare på sju M5/300s-mål.
+Den opprinnelige modellen brukte fem TF-inputs, men bare sju M5/300s-mål.
 Høyere-TF-inputs betyr ikke at prognoser over timer/dager er trent eller kvalifisert.
 FINAL/TRAIN96-auditene fant kontakt fra alle seks tapsgradienter til 88 familie-/TF-
 ruter og 557 tensorer. Ingen genuine kontinuerlige felt var frakoblet på panelet;
@@ -219,33 +224,13 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste arbeid: bevare COLD, så forberede ett nytt fullTRAIN-pass
+## Neste arbeid: avgrenset audit av lagrede 0,5-ATR-hendelser
 
-Statuseier `multi_hour_path_alignment.next_native_runtime`: COLD full10-paritet
-COMPLETE, FINAL og uavhengigJSON-review underarbeid. Privat SCI-metadatabygger er
-skrevet/AST-kontrollert, ikke kjørt. IngenSCI-plan ellertrening er admitted.
-Datakjede/normalisering/genuinefeatures/48horisonter/modell/tap og282kildefiler er uendret.
-
-Et fremtidig nyttSCI skal starte ferskegenmodell med samme kvalifiserte seed/fabrikk
-somINITIAL, ingen INITIAL-/WARM-/COLDvekter som vitenskapeliginitializer. EgenINIT,
-WARM-genuingradient ogCOLDfull10 må bindes ogfysiskbevares i eksaktplan/gate førlaunch.
-Hovedpasset skal brukealle354550kronologisk/B96/3694/tail22/ettpass, ingen shuffle/drop.
-Frosset heltTRAIN-scorekort etterpasset brukerB256/1385forwards ogalle48horisonter,
-sammeegenINITIAL/FIT-konstant/alwaysLONG-referanse ogegneknown-kohorter.2022/2023 erTRAIN,
-ikke generalisering. Ingen ekstraepoch/autorefit/SCORE/TEST er gitt autoritet av dette.
-
-[WARMkontroll](docs/M5_H48_BOUNDED_WARM_REVIEW_20261207.json): begge ekteupdatessteg
-og336head-gradienter fungerte; encoderL2=0,0182219. Probenpå96haddeingenUNKNOWN,
-såunknownzero-vurderingen varvakuøs; tailens189nullhoder hadde0rå/normalisertSSE.
-To tapgjelderulikekohorter ogbeviserikke konvergens elleredge. Tekniske [0,3693]-
-checkpoints erikke vitenskapeligTRAINprefix, ogskal aldri brukes somSCIinitializer.
-
-[DATA](docs/M5_H48_FULL_TRAIN_DATA_REVIEW_20261207.json):354550/H48/4anchor0avvik,
-fullTRAINstatistikk, alleissues/UNKNOWNbeholdt. Korteremål kanlæres ved null langehoder.
-[INITIAL](docs/M5_H48_OWN_INITIAL_REVIEW_20261207.json): egenF32baseline, all48Tpositive/
-alltidLONG-lik retning; ingen læring bevist. Originalfeaturecache ogalleegneNPZ/PT erbevart.
-Ingen Hmaxtrim/completecase, framtidsinput, kalenderreparasjon, stoppregel eller makshold.
-Ingen M1/GC/eksternmakroinnføring, TEST, broker/ordre/spending/promotion. Hovedmålet eraktivt.
+Statuseier `multi_hour_path_alignment.mfe_event_assessment`. Kilde/fokuserte tester
+før separat eksakt plan/kvalifisering/SOURCE/admission. Normal/reverse SCI og DATA002
+gjenbrukes. Alle48horisonter/begge sider rapporteres; close er ikke eventfilter.
+Tie-aware AUC og ti prognosebestemte desiler, med egne known-tall per MFE/MAE.
+Ingen kalibrert sannsynlighet, første terskeltreff-MAE, handel eller edge er bevist.
 
 ## Arbeidsgrenser
 
