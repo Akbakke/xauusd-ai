@@ -1,0 +1,357 @@
+{
+  "schema_version": "gx1_native_m5_first_side_conditional_data_review_v1",
+  "observed_utc": "2026-12-07T23:57:24.773583+00:00",
+  "run_id": "M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001",
+  "status": "COMPLETE_QUALIFIED_CONSUMED",
+  "source_commit": "d03ba74922b62f625465ed94f862426c348d6841",
+  "source_owner_count": 296,
+  "plan": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json",
+    "sha256": "b355941b098ee8ef93035370be74e748eb931bdf04edbad4be36e89a98c50a6e"
+  },
+  "source_qualification": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_SOURCE_QUALIFICATION_20261208_001.json",
+    "sha256": "7b43a164920d49f11ab7f10da727a825a7e638693bfc89d7f40ddc6b6c3a5d19"
+  },
+  "metadata_compilation_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_METADATA_20261208_001_RECEIPT.json",
+    "sha256": "5d3f8bad1d730e335f2a5206ccde582ec6641f83a7ce6de00ff5ba50e649fa5c"
+  },
+  "preflight": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PREFLIGHT_001_RECEIPT.json",
+    "sha256": "9c066ebfba895d0a0d2d2d1b5fdb6d162f8355382e78946ea72e2213e693d94b"
+  },
+  "admission": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_ADMISSION_20261208_001.json",
+    "sha256": "12120e2a2b13d1b728b930c3cffabe7b3ca674a19263593f3ad9ec699c2dd0b9"
+  },
+  "result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001/RESULT.json",
+    "sha256": "e80896cca4acbfe30eb249ad9efafef2acf2dcda981688cd9071b26312dca1d4"
+  },
+  "terminal": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001/TERMINAL.json",
+    "sha256": "d8e0f03005ab7a53bdbdeb48bde026b588201c961ba795bd76342c6fe09d5ff0"
+  },
+  "actual_exit": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_ACTUAL_EXIT.json",
+    "sha256": "4b64475d7dc37f6d413ca4ef208a3786f96a969e7fc84d7a793cd312fd0b4f1a"
+  },
+  "outputs": {
+    "data_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001/DATA_QUALIFICATION.json",
+      "sha256": "82fb263f34033bcbe64bc19b10cf979005f79bf9834831f857391a256e03db20"
+    },
+    "first_hit_targets": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/FIRST_HIT_TARGETS.npz",
+      "sha256": "b60c74cda094351e98f4f03c1e4456baaa9e29f545e969801257559d7c38c236"
+    },
+    "fit_statistics": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001/FIT_STATISTICS.json",
+      "sha256": "9db6330e4b819705224562d8e8ce7276f272d0dd8dfb6542afd2e32604faaa21"
+    },
+    "target_certificate": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001/TARGET_CERTIFICATE.json",
+      "sha256": "96cfd9aa68305ea35c8ab63178ca99eedbc7ac386c1c39b7b51c6ac076cbd19a"
+    },
+    "task_contract": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001/TASK_CONTRACT.json",
+      "sha256": "326f2f448fa90071315eb9250b68183cc63b04ce704e07d0df717f96fc9718bc"
+    }
+  },
+  "worker_elapsed_seconds": 17.419962342013605,
+  "actual_parent_seconds": 18.940133832977153,
+  "counts": {
+    "NN_forwards": 0,
+    "TEST_rows": 0,
+    "model_constructions": 0,
+    "normalization_fits": 0,
+    "optimizer_updates": 0,
+    "target_archive_decodes": 1,
+    "target_archive_writes": 0,
+    "target_arrays_decoded": 9,
+    "target_statistics_fits": 1
+  },
+  "physical_payload_opens": {
+    "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_TASK_DATA_20261207_001/FIRST_HIT_TARGETS.npz": 3
+  },
+  "source_policy_plan_Q_input_bookends": true,
+  "guard_denied_attempts": 0,
+  "SOURCE_backup": {
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_SOURCE_RECEIPT.json",
+      "sha256": "5844f13f4eab271344b86e86efb5ede83b9539d20adfde4032a022d0dc22ec48"
+    },
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_SOURCE_MANIFEST.json",
+      "sha256": "9cdcc38f25341cc7c0969f4b9f12bc079808dd48752af54455807ab056da64bb"
+    }
+  },
+  "SOURCE_members": 321,
+  "FINAL_backup": {
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_FINAL_RECEIPT.json",
+      "sha256": "c65a49863f47611166de34ed8bc42201c0aad0d57f457210c01b887fea539cef"
+    },
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_FINAL_MANIFEST.json",
+      "sha256": "e74b2c8212cd55ea7db27e53514830df5fa024c4192e6b329fa8cdd5d8935b7c"
+    }
+  },
+  "FINAL_members": 9,
+  "physical_backups": "SeparateMac F_FULLFSYNC/SHA/independent member readback; no newtargetNPZ",
+  "actual_model_ready": true,
+  "goal_status": "ACTIVE_NOT_ACHIEVED",
+  "rows": 354550,
+  "horizon_minutes": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135,
+    140,
+    145,
+    150,
+    155,
+    160,
+    165,
+    170,
+    175,
+    180,
+    185,
+    190,
+    195,
+    200,
+    205,
+    210,
+    215,
+    220,
+    225,
+    230,
+    235,
+    240
+  ],
+  "known_counts": [
+    236222,
+    297881,
+    316467,
+    323043,
+    325817,
+    327043,
+    327618,
+    327923,
+    328079,
+    328167,
+    328213,
+    328239,
+    328249,
+    328263,
+    328268,
+    328275,
+    328278,
+    328280,
+    328282,
+    328282,
+    328283,
+    328283,
+    328284,
+    328284,
+    328284,
+    328284,
+    328284,
+    328284,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285,
+    328285
+  ],
+  "UP_counts": [
+    118218,
+    149114,
+    158432,
+    161667,
+    163009,
+    163661,
+    163957,
+    164116,
+    164184,
+    164232,
+    164252,
+    164268,
+    164273,
+    164277,
+    164280,
+    164284,
+    164284,
+    164286,
+    164287,
+    164287,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288,
+    164288
+  ],
+  "DOWN_counts": [
+    118004,
+    148767,
+    158035,
+    161376,
+    162808,
+    163382,
+    163661,
+    163807,
+    163895,
+    163935,
+    163961,
+    163971,
+    163976,
+    163986,
+    163988,
+    163991,
+    163994,
+    163994,
+    163995,
+    163995,
+    163995,
+    163995,
+    163996,
+    163996,
+    163996,
+    163996,
+    163996,
+    163996,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997,
+    163997
+  ],
+  "global_known_first_cells": 15612859,
+  "supervision_headers": {
+    "first_UP": {
+      "dtype": "|b1",
+      "sha256": "33836cd943a8a268f0abb6f0bae58862a23f169fb11d6aa0b6cac4c2b51878ff",
+      "shape": [
+        354550,
+        48
+      ]
+    },
+    "first_side_known": {
+      "dtype": "|b1",
+      "sha256": "c548345dc20f4222a903a8bcc8b4c0430148c8183b2431762db5c808d6ebbcf6",
+      "shape": [
+        354550,
+        48
+      ]
+    }
+  },
+  "sum_UP": 7813432,
+  "sum_DOWN": 7799427,
+  "known_fraction_of_repeated_issue_horizon_cells": 0.9174105086259577,
+  "all_horizons_both_classes": true,
+  "F64_prior_exact_UP_over_known": true,
+  "prior_UP_range": [
+    0.5003084553599106,
+    0.5006272375950731
+  ],
+  "batch_support_summary": {
+    "batches": 3694,
+    "supported_batches": 3694,
+    "tail_rows": 22,
+    "tail_known_cells": 996,
+    "batch_cell_sum": 15612859
+  },
+  "independent_JSON_review": "PASS hashes/seals/lineage/axes/headers/counts/priors/F32factory/B96support; stdlibJSON/math/struct only, no rawarray replay/model",
+  "prior_cohort_review": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json",
+    "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
+  },
+  "all48_known_UP_DOWN_counts_exactly_match_prior_audit": true,
+  "limits": [
+    "M counts repeated issue-horizon cells, not independent observations.",
+    "All354550issues retained; only proven first-side masks supervise, including laterBOTH; samebar/gaps UNKNOWN and knownnohit separate, never guessed FLAT.",
+    "Original compactledger and normalizer reused; no rawsource/newtargetarchive/inputnormalizationfit.",
+    "Target qualification only: no newmodel inference/training or predictive/FLAT/economic conclusion."
+  ],
+  "controller_dependency_correction": "NewSOURCE preserves exact Linuxmirror of actual Mac/tmp controller45da25de; actualruntimebytes checked before import; frozenphysicalcores and oldarchives untouched.",
+  "preflight_receipt_alignment": "Officialschema/exactCLI/status/caps checked, no invented topcounters/projection or preflight rerun.",
+  "next": "Own fullTRAIN INITIAL freshfactory/15exactinputs/currentQ+HEAD/signedruntime,3694B96forwards and0optimizer. Each laterWARM/COLD/SCI optimizerjob requires physicalnewWindowsboot/wholehostidle qualification.",
+  "TEST_live_paper_orders_spending_promotion": false
+}
