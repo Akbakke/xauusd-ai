@@ -1,0 +1,352 @@
+{
+  "active_TRAIN_identity": {
+    "TEST_rows": 0,
+    "cutoff_ns": 1767225600000000000,
+    "higher_TF_counts_are_unique_available_bars_not_repeated_M5_forecast_issues": true,
+    "rows": 354550,
+    "same_raw_tape_recorded_ref": true,
+    "years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "alignment_with_user_goal": {
+    "active_TRAIN_raw_previous_bar_coverage_complete_per_saved_year_metadata": true,
+    "all_observed_bar_price_comparisons_present_in_saved_metadata": true,
+    "exact_price_equality_is_not_complete_flat_market_definition": true,
+    "first_hit_task_is_separate_supervision_not_automatic_training_on_all_raw_bar_signs": true,
+    "five_input_streams_do_not_prove_five_learned_state_targets_or_feature_added_value": true,
+    "no_concrete_raw_sign_or_availability_mapping_defect_identified_in_this_review": true,
+    "raw_sign_is_not_market_FLAT_or_first_hit_label": true
+  },
+  "canonical_branch": "work/gx1-current",
+  "coverage_by_timeframe": {
+    "D1": {
+      "TRAIN_2021_2025_available_bar_years": {
+        "cross_year_previous_bars": 5,
+        "missing_previous_bars": 0,
+        "observed_bars": 1290,
+        "prior_observed_bars": 1290
+      },
+      "TRAIN_saved_integer_accounting": {
+        "all_observed_have_previous": true,
+        "observed_equals_known_plus_unknown": true,
+        "raw_sign_class_counts_recorded_for_this_subset": false
+      },
+      "full_history": {
+        "close_sign_counts": {
+          "-1": 2068,
+          "0": 1,
+          "1": 2347
+        },
+        "cross_year_previous_bars": 17,
+        "future_eligible": 1215228,
+        "future_missing_previous": 262,
+        "future_unavailable_tail": 23,
+        "future_unique_eligible_bar_rows": 4416,
+        "missing_previous_bars": 1,
+        "mixed_open_close_sign_bars": 2305,
+        "observed_bars": 4417,
+        "open_sign_counts": {
+          "-1": 2070,
+          "0": 0,
+          "1": 2346
+        },
+        "prior_observed_bars": 4416,
+        "source_gap_bars": 4364
+      },
+      "full_history_saved_integer_accounting": {
+        "both_sign_sums_equal_prior_observed": true,
+        "close_sign_sum": 4416,
+        "observed_equals_known_plus_unknown": true,
+        "open_sign_sum": 4416
+      }
+    },
+    "H1": {
+      "TRAIN_2021_2025_available_bar_years": {
+        "cross_year_previous_bars": 5,
+        "missing_previous_bars": 0,
+        "observed_bars": 29567,
+        "prior_observed_bars": 29567
+      },
+      "TRAIN_saved_integer_accounting": {
+        "all_observed_have_previous": true,
+        "observed_equals_known_plus_unknown": true,
+        "raw_sign_class_counts_recorded_for_this_subset": false
+      },
+      "full_history": {
+        "close_sign_counts": {
+          "-1": 50225,
+          "0": 124,
+          "1": 52004
+        },
+        "cross_year_previous_bars": 17,
+        "future_eligible": 1215490,
+        "future_missing_previous": 11,
+        "future_unavailable_tail": 12,
+        "future_unique_eligible_bar_rows": 102349,
+        "missing_previous_bars": 1,
+        "mixed_open_close_sign_bars": 52953,
+        "observed_bars": 102354,
+        "open_sign_counts": {
+          "-1": 50199,
+          "0": 94,
+          "1": 52060
+        },
+        "prior_observed_bars": 102353,
+        "source_gap_bars": 5169
+      },
+      "full_history_saved_integer_accounting": {
+        "both_sign_sums_equal_prior_observed": true,
+        "close_sign_sum": 102353,
+        "observed_equals_known_plus_unknown": true,
+        "open_sign_sum": 102353
+      }
+    },
+    "H4": {
+      "TRAIN_2021_2025_available_bar_years": {
+        "cross_year_previous_bars": 5,
+        "missing_previous_bars": 0,
+        "observed_bars": 7733,
+        "prior_observed_bars": 7733
+      },
+      "TRAIN_saved_integer_accounting": {
+        "all_observed_have_previous": true,
+        "observed_equals_known_plus_unknown": true,
+        "raw_sign_class_counts_recorded_for_this_subset": false
+      },
+      "full_history": {
+        "close_sign_counts": {
+          "-1": 12861,
+          "0": 20,
+          "1": 13545
+        },
+        "cross_year_previous_bars": 17,
+        "future_eligible": 1215467,
+        "future_missing_previous": 23,
+        "future_unavailable_tail": 23,
+        "future_unique_eligible_bar_rows": 26426,
+        "missing_previous_bars": 1,
+        "mixed_open_close_sign_bars": 13381,
+        "observed_bars": 26427,
+        "open_sign_counts": {
+          "-1": 12839,
+          "0": 6,
+          "1": 13581
+        },
+        "prior_observed_bars": 26426,
+        "source_gap_bars": 4879
+      },
+      "full_history_saved_integer_accounting": {
+        "both_sign_sums_equal_prior_observed": true,
+        "close_sign_sum": 26426,
+        "observed_equals_known_plus_unknown": true,
+        "open_sign_sum": 26426
+      }
+    },
+    "M15": {
+      "TRAIN_2021_2025_available_bar_years": {
+        "cross_year_previous_bars": 5,
+        "missing_previous_bars": 0,
+        "observed_bars": 118207,
+        "prior_observed_bars": 118207
+      },
+      "TRAIN_saved_integer_accounting": {
+        "all_observed_have_previous": true,
+        "observed_equals_known_plus_unknown": true,
+        "raw_sign_class_counts_recorded_for_this_subset": false
+      },
+      "full_history": {
+        "close_sign_counts": {
+          "-1": 201013,
+          "0": 988,
+          "1": 204107
+        },
+        "cross_year_previous_bars": 17,
+        "future_eligible": 1215508,
+        "future_missing_previous": 2,
+        "future_unavailable_tail": 3,
+        "future_unique_eligible_bar_rows": 405955,
+        "missing_previous_bars": 1,
+        "mixed_open_close_sign_bars": 210415,
+        "observed_bars": 406109,
+        "open_sign_counts": {
+          "-1": 201155,
+          "0": 903,
+          "1": 204050
+        },
+        "prior_observed_bars": 406108,
+        "source_gap_bars": 5482
+      },
+      "full_history_saved_integer_accounting": {
+        "both_sign_sums_equal_prior_observed": true,
+        "close_sign_sum": 406108,
+        "observed_equals_known_plus_unknown": true,
+        "open_sign_sum": 406108
+      }
+    },
+    "M5": {
+      "TRAIN_2021_2025_available_bar_years": {
+        "cross_year_previous_bars": 5,
+        "missing_previous_bars": 0,
+        "observed_bars": 354550,
+        "prior_observed_bars": 354550
+      },
+      "TRAIN_saved_integer_accounting": {
+        "all_observed_have_previous": true,
+        "observed_equals_known_plus_unknown": true,
+        "raw_sign_class_counts_recorded_for_this_subset": false
+      },
+      "full_history": {
+        "close_sign_counts": {
+          "-1": 602478,
+          "0": 5096,
+          "1": 607938
+        },
+        "cross_year_previous_bars": 17,
+        "future_eligible": 1215512,
+        "future_missing_previous": 0,
+        "future_unavailable_tail": 1,
+        "future_unique_eligible_bar_rows": 1215512,
+        "missing_previous_bars": 1,
+        "mixed_open_close_sign_bars": 623615,
+        "observed_bars": 1215513,
+        "open_sign_counts": {
+          "-1": 602344,
+          "0": 4815,
+          "1": 608353
+        },
+        "prior_observed_bars": 1215512,
+        "source_gap_bars": 5558
+      },
+      "full_history_saved_integer_accounting": {
+        "both_sign_sums_equal_prior_observed": true,
+        "close_sign_sum": 1215512,
+        "observed_equals_known_plus_unknown": true,
+        "open_sign_sum": 1215512
+      }
+    }
+  },
+  "evidence_class": "saved_genuine_run_metadata_and_current_source_AST_proof_not_new_array_replay",
+  "limits": [
+    "The NPZ tape, raw prices, PT checkpoints and source parquet were not opened or rehashed by this review; recorded payload hashes are reused refs.",
+    "This is not a fresh full-source or rowwise raw-array reconstruction.",
+    "The preserved report records full-history sign distributions and per-year observed/predecessor counts; it does not record per-class raw sign distributions for the active2021-25 subset. No such distribution is inferred or fabricated.",
+    "Known raw open/close comparisons do not prove complete price paths across missing source slots, historical daily closure rules, intrabar extreme order, market-FLAT semantics or first-hit masks.",
+    "Unavailable future tail and unavailable predecessor masks are separate from stored known bar facts.",
+    "Repeated higher-TF outcomes on M5 issues are not independent higher-TF observations.",
+    "No new model fitting, model-quality evidence, later generalization, indicator/TF added value, tradability or economic edge is established."
+  ],
+  "observed_utc": "2026-12-07T21:23:02.466793+00:00",
+  "preserved_actual_run": {
+    "fact_period_rows_are_original_report_labels_not_active_TRAIN": {
+      "TRAIN_before_2026_06_01": 1209489,
+      "reused_development_VAL_2026_06": 6024
+    },
+    "first_issue_ns": 1243814700000000000,
+    "issue_rows_by_year": {
+      "2009": 42471,
+      "2010": 72225,
+      "2011": 72040,
+      "2012": 71532,
+      "2013": 71328,
+      "2014": 71330,
+      "2015": 71107,
+      "2016": 70873,
+      "2017": 70568,
+      "2018": 70830,
+      "2019": 70692,
+      "2020": 71033,
+      "2021": 70855,
+      "2022": 70881,
+      "2023": 70684,
+      "2024": 71208,
+      "2025": 70922,
+      "2026": 34934
+    },
+    "last_issue_ns": 1782863700000000000,
+    "model_forwards": 0,
+    "optimizer_steps": 0,
+    "source_first_bar_ns": 1243814400000000000,
+    "source_gap_count": 5558,
+    "source_last_bar_ns": 1782863400000000000,
+    "source_rows": 1215513,
+    "source_unchanged": true,
+    "status": "COMPLETE_NATIVE_M5_BAR_DIRECTION_TARGET_AUDIT",
+    "test_data_used": false
+  },
+  "references": {
+    "active_June_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_HIT_DEV_JUNE_FROZEN_SOURCE_SCOPE_20261207_001.json",
+      "sha256": "840d5b3cdc5f6d9621cfd14a3aec8cc4bfb95d71576649c00065d56e840f8399"
+    },
+    "active_TRAIN_RAW_certificate": {
+      "path": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/RAW_CERTIFICATE.json",
+      "sha256": "63c807468f84dc510931efc78d86903b2fb463fb015fc53e5bbe367c1ec06c65"
+    },
+    "active_TRAIN_source_dataset_recorded_ref": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_DATASET001.json",
+      "sha256": "a2090061047f9befcca7befcf645aa9084e51cd2922b66836db2014efcba089d"
+    },
+    "native_bar_plan": {
+      "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003.json",
+      "sha256": "6c7d1c93a30b68d609a275bccceb0c4b37d3728831ab4beefc29bb666f91026e"
+    },
+    "native_bar_result": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/RESULT.json",
+      "sha256": "d2c300b6f3c8164b84bd4c0a8b4cf743feeb303019fac6d5b2488d66d7255980"
+    },
+    "native_bar_tape_recorded_ref_not_opened_or_rehashed": {
+      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TARGETS.npz",
+      "sha256": "49be65ca13f79b3a97eb869cb63bf4718ddc166f1178465857a31e93dc236e3b"
+    },
+    "native_manifest_recorded_ref_not_rehashed": {
+      "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+      "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+    }
+  },
+  "review_execution_scope": {
+    "API_calls": 0,
+    "JSON_metadata_reads_only": true,
+    "NN_forwards": 0,
+    "current_and_original_Git_source_read_only": true,
+    "data_or_label_changes": false,
+    "new_tests_or_heavy_jobs": 0,
+    "optimizer_updates": 0,
+    "raw_or_NPZ_or_PT_payload_opens": 0
+  },
+  "schema_version": "gx1_m5_all_bar_truth_alignment_review_v1",
+  "source_bridge": {
+    "already_measured_current_core_AST_equality": {
+      "_bar_directions": true,
+      "build_native_m5_targets": true,
+      "contract": true,
+      "gather_next_bar": true
+    },
+    "comparison_uses_ast_dump_without_location_attributes": true,
+    "full_current_file_byte_parity_claimed": false,
+    "original_git_blob_matches_plan_pin": true,
+    "original_git_blob_sha256": "27201859b40ed0d1a63056482b4ddc5a01c75c181dd8937e5b5a62972c6cc291",
+    "original_source_base_commit": "d804a38d683e0268c29ee6661d11a6d775b69954",
+    "owner": "gx1/contracts/market_state_native_m5_targets_v1.py"
+  },
+  "source_commit_at_review_publication": "b320c4d41947ab1132e80534f4724e8034526223",
+  "source_repo": "/home/andre2/src/GX1_CURRENT",
+  "source_semantics": {
+    "close_sign": "sign(current_observed_TF_close - previous_observed_TF_close)",
+    "cross_year_predecessor": "same whole-source predecessor maintained across year boundaries",
+    "first_actual_bar_per_TF": "NaN previous prices, zero stored signs, false observed_previous; not FLAT",
+    "future_mapping": "first observed TF available_ns strictly greater than M5 issue",
+    "known_equality": "zero is known only where observed_previous is true",
+    "known_open_at_issue": "first actual M5 member close can be <= issue; separate from future close predictive scoring",
+    "maturity": "selected available_ns strictly less than fold cutoff",
+    "open_sign": "sign(current_observed_TF_open - previous_observed_TF_open)",
+    "partial_TF_bars": "actual first observed open and last observed close; m5_count recorded; missing members not invented",
+    "source_gaps": "reported separately; do not erase known current/previous observed open/close comparisons",
+    "target_metadata_never_input": true
+  },
+  "status": "PASS_SCOPED_SAVED_METADATA_AND_RAW_BAR_CORE_SOURCE_PARITY"
+}

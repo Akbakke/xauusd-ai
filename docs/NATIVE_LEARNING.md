@@ -1544,3 +1544,22 @@ restore. Den aktive CUDA-/FP32-flaggpakken fra `future_cuda_seed_and_runtime`
 er en annen type og bevares som utførelsesbevis; den er ingen erstatning for
 metadataene. Reell skjemavalidering skal inngå i caller-/restore-regresjonen.
 Et mislykket engangsforsøk bevares og forbrukes; rettet avlesning får ny identitet.
+
+
+### Skille aktivitet fra sidekontrast i første-treff-prognoser
+
+En nulloppdateringskontroll bruker lagrede genuine hazardlogits og kompakt
+fasit, med separate TRAIN- og senere utviklingspopulasjoner. CDF integreres
+fra utstedelse med bare den erklærte kausale ukeklokken; faktisk framtidig
+eksponering, gap eller sensur kan aldri endre prognosen. INITIAL-F32-factory
+og frosset TRAIN-F64-prior beholdes som ulike autentiserte referanser.
+
+På samme dobbeltside-known-kohort per horisont settes A=(YU+YD)/2 og
+D=(YU−YD)/2, tilsvarende for prognosene. Identiteten er
+(pU−YU)^2+(pD−YD)^2=2[(Ahat−A)^2+(Dhat−D)^2]. Summer før divisjon med faktisk
+felleskohort; null støtte er ukjent middelverdi, aldri gjettet null. Alle48H,
+UP-only/DOWN-only/begge/ingen og UNKNOWN rapporteres med beskrivende dag-/
+ukeblokker. Overlappende issues antas ikke uavhengige, og ingen terskel,
+horisont eller modellvinner velges. Ingen treff er ikke markeds-FLAT.
+Aktivitetsforbedring alene kvalifiserer ikke retning; heller ikke sidekontrast
+alene beviser en kalibrert felles markedsprognose eller handelsøkonomi.
