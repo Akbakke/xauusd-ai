@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_FIRST05_HIT_RISK_COMPLETE_TIMING_MISMATCH_MEASURED`.
+`M5_H48_JOINT_SELECTOR_SOURCE_QUALIFIED_NO_PLAN`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
 Siste ekte terminal: `M5_H48_FIRST_HIT_RISK_05ATR_20261207_001`, COMPLETE/exit0,
@@ -261,17 +261,26 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Neste vitenskapelige kontroll
+## Neste kontroll: felles bruk av MFE- og MAE-prognoser
 
-Statuseier `multi_hour_path_alignment.first_hit_risk_assessment`. Fullført/reviewet
-én gang; SOURCE57/FINAL22 er fysisk bevart. Ingen relansering eller ny fit denne bølgen.
-Gammelt tap lærer global-MFE og MAE før globalt ekstrempunkt, mens brukerens
-0,5-mulighet krever første-treff-/risikokvalitet. Dette er et målt mål-/tidsmisforhold,
-ikke bevist årsak til hele treningssvikten. Fire eksisterende MAE-prognosehoder er
-fortsatt ikke vurdert i MFE-rangeringene. Neste metode må skille eksisterende
-felles beslutningskvalitet fra en matchet første-treff-læringsoppgave, med samme
-genuine features/TF og ekte egeninitial/frosne referanser ved eventuell ONLINE-endring.
-Ingen modell-/tapsendring, NN eller fit er admitted. TEST forblir forseglet.
+Kildeworker443–449 velger side kun fra terminalfortegn. MFE/MAE-prognoser inngår
+ikke i dette diagnostiske sidevalget. Dette er en konkret vurderingsfrakobling,
+ikke en bevist årsak til hele treningssvikten. Ny kilde er kvalifisert:14 unike
+fokuserte tester (én fixtureNameError rettet/rerun, original bevart), statisk16
+og backupv015 med6 tester. Bibliotek9a og førstehit-stream er uendret.
+Ny kilde-scope er publisert;
+statuseier `multi_hour_path_alignment.joint_selector_assessment`, ingen aktivplan.
+
+Én fast offlinekontroll: A=terminalsign, B=MFE-kontrastsign, C=dominans i alle
+seks pathmiddel (størreMFE/lavereMAElo+hi, én streng). Ellers UNDECIDED, ikke FLAT.
+C er et filter av Bs side når kontrasten er uliknull; derfor vurderes både
+C-beholdte og C-uavklarte B-issues, pluss C-valg ved MFE-ties. Ingen vekter,
+risikoterskel, hold-/stoppregel eller forhåndspåstand om edge. Fullakse LONG/SHORT
+og matchede forecastbestemte kohorter beholdes. Førstehit/opprinnelige masker
+håndteres separat; parevent-known bruker avledet positiv evidens/kjent ingen treff.
+Sammeside forskjeller er eksakt0; motsattside risikodifferanse har OHLC-bounds.
+Kun privatkilde/fokuserte tester før ny kvalifisert plan/preflight/SOURCE/admission.
+Ingen ONLINE-endring, NN, fit eller handel er admitted; TEST forblir forseglet.
 
 ## Arbeidsgrenser
 
