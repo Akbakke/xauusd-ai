@@ -1,0 +1,339 @@
+"""Opt-in first-hit full-TRAIN INITIAL only; no authority or work at import."""
+from __future__ import annotations
+_FIREWALL=None
+if __name__=='__main__':
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    _FIREWALL=install_native_m5_direction_io_firewall()
+import argparse,json,math,os,signal,time
+from pathlib import Path
+from datetime import datetime,timezone
+import numpy as np
+from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as execution
+from gx1.audit import native_m5_price_path_research_v1 as base
+from gx1.audit import native_m5_horizon_path_study_v1 as previous
+
+SCHEMA='gx1_native_m5_first_hit_opportunity_initial_v1_plan'
+ROLE='initial'
+SELF='gx1/audit/native_m5_first_hit_opportunity_study_v1.py'
+SCOPE={'path':str(execution.EVIDENCE/'M5_FIRST_HIT_NATIVE_INITIAL_SOURCE_SCOPE_20261207_001.json'),
+       'sha256':'cc4cf5c711c8bb1e163dd841d059648495d5afba8ee223f6ce28d8460d046b68'}
+LOGIT_KEY='m5_first_hit_hazard_logits'
+MARK_KEY='m5_first_hit_risk_mean_atr'
+VALID_KEY='m5_first_hit_prediction_valid'
+FLAGS=('training_enabled','native_training_enabled','full_epoch_training_allowed','full_val_allowed',
+       'native_launch_authorized','exit_training_and_evaluation_this_wave')
+INPUTS={'scope_authorization','data_result','data_terminal','data_qualification','target_arrays',
+        'target_certificate','task_contract','fit_statistics','feature_snapshot','feature_archive',
+        'normalization','input_binding','recipe_reference'}
+
+
+def need(ok,reason):
+    if not bool(ok):raise ValueError('FIRST_HIT_INITIAL_'+reason)
+
+
+def _count(counts,key,value=1):counts[key]+=value
+
+
+def _source(plan):
+    required={SELF,'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py',
+        'gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py','gx1/models/native_m5_first_hit_opportunity_v1.py',
+        'gx1/audit/native_m5_horizon_path_study_v1.py','gx1/audit/native_m5_full_direction_study_v1.py',
+        'gx1/audit/build_native_m5_ta_feature_cache_v1.py','gx1/contracts/immutable_event_authority_v1.py',
+        'gx1/contracts/native_m5_direction_io_firewall_v1.py','gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh'}
+    owners=plan['source_owners']
+    need(type(owners)is dict and required<=set(owners)and type(plan['source_owner_count'])is int
+         and len(owners)==plan['source_owner_count'],'SOURCE_OWNER_SET')
+    for name,digest in owners.items():
+        path=base.REPO/name
+        need(not Path(name).is_absolute()and '..'not in Path(name).parts and path.is_file()
+             and not path.is_symlink()and path.resolve()==path and base.sha(path)==digest,'SOURCE_BYTES:'+name)
+    need(plan['operator']=={'path':str(base.REPO/SELF),'sha256':owners[SELF]},'EXACT_OPERATOR')
+
+
+def validate_gate(policy,plan,binding,*,admitted):
+    need(plan['role']==ROLE and all(policy.get(k)is False for k in FLAGS),'INITIAL_ROLE_GLOBAL_FLAGS')
+    work=policy['current_work']['direction_low_adverse_work']
+    node=work['multi_hour_path_alignment']['first_hit_learning_task']['initial_baseline']
+    gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(ROLE,{})
+    need(node['scope_authorization']==SCOPE and node['source_preparation_authorized']is True
+         and job.get('stage')==plan['stage']and job.get('plan')==binding
+         and node.get('source_qualification')==gate.get('source_qualification')==plan['source_qualification'],'NORMATIVE_SCOPE_ROLE_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')
+         and gate.get('execution_authorized')is admitted
+         and all(gate.get(k)is False for k in('training_authorized','bounded_optimizer_updates_authorized',
+             'scientific_fit_authorized','relaunch_authorized','TEST_authorized'))and gate.get('plan')==binding
+         and all(type(gate.get(k))is int and gate[k]==v for k,v in
+             {'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),'EXACT_ZERO_UPDATE_ONE_USE_GATE')
+    q=base.read(plan['source_qualification'])
+    need(q.get('status')=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q.get('operator')==plan['operator']
+         and q.get('source_commit')==plan['source_commit']and q.get('scope_authorization')==SCOPE
+         and q.get('source_owner_scopes',{}).get(SCHEMA)==plan['source_owners'],'SOURCE_QUALIFICATION')
+    if admitted:
+        need(work.get('active_stage')==plan['stage']and work.get('active_plan')==binding
+             and work.get('prepared_plan')is None and gate.get('SOURCE_backup_verified')is True,'ACTIVE_PHYSICAL_SOURCE')
+        required=[binding,plan['source_qualification'],plan['operator']]+[v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json']
+        required += [{'path':str(base.REPO/k),'sha256':v}for k,v in plan['source_owners'].items()]
+        previous._physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+
+def inspect(path,sha256,*,admitted):
+    from gx1.contracts import native_m5_first_hit_opportunity_targets_v1 as targets
+    from gx1.models import native_m5_first_hit_opportunity_v1 as model
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    facts=execution.launch_facts(path,sha256);plan=execution.read_plan(path,sha256)
+    binding={'path':str(path),'sha256':sha256};guard=previous.payload_guard(plan)
+    need(Path.cwd().resolve()==base.REPO and base.git('branch','--show-current')=='work/gx1-current'
+         and plan['source_commit']==base.git('rev-parse','HEAD'),'CURRENT')
+    dirty=set(base.git('diff','--name-only').splitlines())|set(base.git('diff','--cached','--name-only').splitlines())
+    need(dirty<={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'FROZEN_SOURCE');_source(plan)
+    need(set(plan['inputs'])==INPUTS and plan['inputs']['scope_authorization']==SCOPE,'EXACT_THIRTEEN_INPUTS')
+    docs={k:base.read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
+    scope=docs['scope_authorization'];reuse=scope['reuse']
+    need(all(plan['source_owners'].get(name)==value['sha256']for name,value in scope['frozen_sources'].items()if name!='scripts/gx1_capped_run.sh'),'FROZEN_REUSED_OWNERS')
+    need(scope['proposed_role']==plan['role']==ROLE and scope['proposed_plan_schema']==SCHEMA
+         and scope['source_preparation_and_focused_CPU_tests_authorized']is True
+         and scope['genuine_payload_reads_authorized']is scope['genuine_native_backbone_construction_or_forward_authorized']is False
+         and scope['future_INITIAL_limits']==plan['limits']==execution.role_limits()
+         and sorted(scope['future_INITIAL_outputs'])==plan['output_names']==execution.output_names()
+         and scope['future_INITIAL_envelope']==plan['execution']and scope['prediction_array_keys']==['issue_ns','source_rows',LOGIT_KEY,MARK_KEY,VALID_KEY],'EXACT_SCOPE_INITIAL')
+    for key in('data_result','feature_snapshot','feature_archive','normalization','input_binding'):
+        need(plan['inputs'][key]==reuse[key],'SCOPED_REUSE:'+key)
+    need(plan['inputs']['recipe_reference']==reuse['historical_INITIAL_recipe_and_mechanics_only']
+         and plan['recipe']==reuse['recipe']==docs['recipe_reference']['recipe']
+         and plan['architecture']==reuse['architecture']==docs['recipe_reference']['architecture'],'HISTORICAL_RECIPE_MECHANICS_ONLY')
+    data,terminal,q=docs['data_result'],docs['data_terminal'],docs['data_qualification']
+    need(data['complete']is data['data_qualified']is data['model_ready']is True and data['test_data_used']is False
+         and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and terminal['test_data_used']is False
+         and terminal['result']==plan['inputs']['data_result']and terminal['claim']==data['claim']and terminal['plan']==data['plan'],'COMPLETED_OWN_DATA')
+    for key,output in(('target_arrays','first_hit_targets'),('target_certificate','target_certificate'),
+                      ('task_contract','task_contract'),('fit_statistics','fit_statistics'),('data_qualification','data_qualification')):
+        need(data['outputs'][output]==reuse['data_outputs'][output]==plan['inputs'][key],'OWN_DATA_OUTPUT:'+key)
+    task,cert,stats=targets.require_model_data(docs['task_contract'],docs['target_certificate'],docs['fit_statistics'])
+    need(task['rows']==q['rows']==execution.TRAIN_ROWS and task['horizon_minutes']==q['horizon_minutes']==execution.HORIZON_MINUTES
+         and task['nominal_batch_rows']==96 and cert['population_role']=='TRAIN'and cert['source_ref']==plan['inputs']['target_arrays']
+         and q['schema_version']=='gx1_h48_first_hit_task_data_v1_plan_data_qualification'
+         and q['model_ready']is q['data_qualified']is q['all_issue_axis_and_UNKNOWN_preserved']is True
+         and q['input_normalization_refit']is q['future_target_metadata_as_forward_input']is False
+         and q['input_normalization']==plan['inputs']['normalization']and q['input_binding']==plan['inputs']['input_binding']
+         and q['output_array_headers']==cert['array_headers']and q['batch_support']==stats['batch_support']==plan['metadata']['batch_support'],
+         'FULL_TRAIN_COMPACT_DATA_IDENTITY')
+    snapshot=docs['feature_snapshot'];need(snapshot['archive']==plan['inputs']['feature_archive']and len(snapshot['arrays'])==27,'GENUINE_FEATURE_SNAPSHOT')
+    spec=model.contract(input_normalization=docs['normalization'],input_binding=docs['input_binding'],
+        architecture=plan['architecture'],task_contract=task,target_certificate=cert,fit_statistics=stats)
+    need(spec==plan['metadata']['model_contract'],'EXACT_NEW_MODEL_CONTRACT')
+    backups=plan['existing_input_physical_backup']
+    need(reuse['data_preservation']['FINAL']in backups.values(),'OWN_DATA_FINAL_PRESERVED')
+    previous._physical_backups(backups,[plan['inputs'][key]for key in('feature_archive','target_arrays')])
+    pref=base.ref(base.POLICY);validate_gate(base.read(pref),plan,binding,admitted=admitted)
+    import torch
+    need(not torch.cuda.is_initialized()and guard['physical_payload_opens']=={},'METADATA_NO_CUDA_OR_PAYLOAD')
+    live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    return {'plan':binding,'plan_value':plan,'policy':pref,'output_root':facts['output_root'],
+        'preflight':not admitted,'live_runtime':live,'payload_guard':guard,'documents':docs}
+
+
+def batch_support(target,opened):
+    n=len(target['issue_ns']);lead=np.arange(1,opened.shape[1]+1)[None,:,None]
+    result={'nominal_batch_rows':96,'batches':(n+95)//96,'tail_rows':n-((n+95)//96-1)*96,
+            'any_risk_by_batch':[],'risk_cells_by_batch':[],'exact_events_by_batch':[]}
+    for left in range(0,n,96):
+        end=target['risk_end_lead'][left:left+96]
+        risk=int((opened[left:left+96,:,None]&(lead<=end[:,None,:])).sum())
+        result['any_risk_by_batch'].append(risk>0);result['risk_cells_by_batch'].append(risk)
+        result['exact_events_by_batch'].append(int((target['event_lead'][left:left+96]>0).sum()))
+    return result
+
+
+def _context(plan,docs,counts):
+    from gx1.audit import build_native_m5_ta_feature_cache_v1 as cache
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.contracts import native_m5_first_hit_opportunity_targets_v1 as targets
+    provider=cache.load_snapshot(plan['inputs']['feature_snapshot'])
+    _count(counts,'feature_archive_decodes');_count(counts,'feature_arrays_decoded',27);_count(counts,'context_loads')
+    task,cert=docs['task_contract'],docs['target_certificate'];target=old.decode_npz(plan['inputs']['target_arrays'],cert['array_headers'])
+    _count(counts,'target_archive_decodes');_count(counts,'target_arrays_decoded',9)
+    rows=targets.validate_arrays(target,task)
+    for array in target.values():array.flags.writeable=False
+    norm,binding=docs['normalization'],docs['input_binding'];positions=np.searchsorted(provider.issue_ns,target['issue_ns'])
+    need(provider.input_binding(norm)==binding and np.all(positions<len(provider.issue_ns))
+         and np.array_equal(provider.issue_ns[positions],target['issue_ns'])
+         and np.array_equal(provider.source_row[positions],target['source_rows'])and provider.input_ready[positions].all(),'EXACT_PROVIDER_COMPACT_JOIN')
+    opened=targets.declared_open_mask(target['issue_ns'],task['horizon_minutes'])
+    need(batch_support(target,opened)==docs['fit_statistics']['batch_support']==plan['metadata']['batch_support'],'ACTUAL_ALL_BATCH_SUPPORT')
+    return {'provider':provider,'normalization':norm,'input_binding':binding,'target':target,
+            'statistics':docs['fit_statistics'],'rows':rows,'declared_open':opened}
+
+
+def _forward(model,ctx,take,counts):
+    import torch
+    from gx1.models.entry_v10 import entry_v10_ctx_hybrid_transformer as body
+    from gx1.contracts.market_state_ta_integrated_model_v1 import _native_bar_feature_keys
+    raw=ctx['provider'].gather(ctx['target']['source_rows'][take],max_rows=len(take))
+    need(set(raw)==set(_native_bar_feature_keys(ctx['input_binding']))and len(raw)==9
+         and all(len(v)==len(take)and v.dtype in(np.dtype('float32'),np.dtype('int64'))and np.isfinite(v).all()for v in raw.values()),'NINE_GENUINE_FEATURES')
+    _count(counts,'provider_packet_gathers');device=next(model.parameters()).device
+    with torch.autocast(device_type=device.type,enabled=False),body.model_finite_check_scope('grouped'):
+        out=model(**{key:torch.from_numpy(value).to(device)for key,value in raw.items()})
+    _count(counts,'NN_forwards');_count(counts,'forward_rows',len(take));h=len(model.research_objective['horizon_minutes'])
+    need(set(out)=={LOGIT_KEY,MARK_KEY,VALID_KEY}and out[LOGIT_KEY].dtype==out[MARK_KEY].dtype==torch.float32
+         and out[VALID_KEY].dtype==torch.bool and out[LOGIT_KEY].shape==out[VALID_KEY].shape==(len(take),h,2)
+         and out[MARK_KEY].shape==(len(take),h,2,2)and bool(torch.isfinite(out[LOGIT_KEY]).all())
+         and bool(torch.isfinite(out[MARK_KEY]).all())and bool(out[VALID_KEY].all())
+         and bool((out[MARK_KEY][...,0]>=0).all())and bool((out[MARK_KEY][...,1]>=out[MARK_KEY][...,0]).all()),'FIRST_HIT_RAW_FORWARD')
+    return out
+
+
+def _components(out,target,take,statistics,opened):
+    import torch
+    from gx1.models.native_m5_first_hit_opportunity_v1 import observed_prefix_loss
+    device=out[LOGIT_KEY].device
+    compact={key:torch.as_tensor(target[key][take],device=device)for key in('risk_end_lead','event_lead','risk_mark_atr')}
+    return observed_prefix_loss(out[LOGIT_KEY],out[MARK_KEY],compact,statistics,torch.as_tensor(opened[take],device=device))
+
+
+def _score_accumulator(h):
+    return {'observed_prefix_NLL_sums':np.zeros((h,2),np.float64),
+        'hazard_exposure_counts':np.zeros((h,2),np.int64),'event_counts':np.zeros((h,2),np.int64),
+        'mark_counts':np.zeros((h,2),np.int64),'raw_mark_squared_sums':np.zeros((2,2),np.float64),
+        'normalized_mark_squared_sums':np.zeros((2,2),np.float64),'evaluation_all_null_batches':0}
+
+
+def _add_components(total,packet):
+    for key in total:
+        if key=='evaluation_all_null_batches':total[key]+=int(packet['all_null_batch'])
+        else:total[key]+=packet[key].detach().cpu().numpy()
+
+
+def _f64_constant_mark_sse(target,statistics):
+    mean=np.asarray(statistics['mark_mean_atr_float64'],np.float64);sse=np.zeros((2,2),np.float64)
+    for left in range(0,len(target['issue_ns']),96):
+        event=target['event_lead'][left:left+96];rr,ss=np.nonzero(event>0);jj=event[rr,ss].astype(np.int64)-1
+        residual=mean[jj,ss]-target['risk_mark_atr'][left:left+96][rr,ss]
+        for side in range(2):sse[side]+=np.sum(residual[ss==side]**2,axis=0,dtype=np.float64)
+    return sse
+
+
+def _score_report(total,target,statistics):
+    exposure=total['hazard_exposure_counts'];events=total['event_counts'];n=len(target['issue_ns'])
+    need(np.array_equal(exposure,np.asarray(statistics['hazard_exposure_counts']))
+         and np.array_equal(events,np.asarray(statistics['event_counts']))
+         and np.array_equal(total['mark_counts'],events),'WHOLE_TRAIN_OWN_COHORT_COUNTS')
+    denominator=2*n;need(denominator==statistics['global_trajectory_denominator'],'OWN_2N_DENOMINATOR')
+    def report(nll,raw,normalized):
+        numerator=math.fsum(nll.flat)+0.5*math.fsum(normalized.flat)
+        return {'observed_prefix_NLL_sums':nll.tolist(),'hazard_exposure_counts':exposure.tolist(),
+            'event_counts':events.tolist(),'mark_counts':events.tolist(),'raw_mark_squared_sums':raw.tolist(),
+            'normalized_mark_squared_sums':normalized.tolist(),'numerator':numerator,'denominator':denominator,
+            'objective':numerator/denominator,'aggregation':'component_SUMS_divided_by_own_2N'}
+    priors=np.asarray(statistics['hazard_probability_float64'],np.float64)
+    reference_nll=-events*np.log(priors)-(exposure-events)*np.log1p(-priors)
+    reference_raw=_f64_constant_mark_sse(target,statistics);rms=np.asarray(statistics['global_mark_rms_atr_float64'],np.float64)
+    return {'schema_version':SCHEMA+'_frozen_observed_prefix_scores','population_role':'TRAIN','rows':n,
+        'horizon_minutes':statistics['horizon_minutes'],'side_order':statistics['side_order'],'mark_order':statistics['mark_order'],
+        'references':{'model_F32':report(total['observed_prefix_NLL_sums'],total['raw_mark_squared_sums'],total['normalized_mark_squared_sums']),
+            'frozen_TRAIN_F64_constant':report(reference_nll,reference_raw,reference_raw/(rms*rms))},
+        'evaluation_all_null_batches':total['evaluation_all_null_batches'],'all_issue_axis_and_UNKNOWN_preserved':True,
+        'true_event_marks_only':True,'predicted_probability_weight_on_mark_loss':False,'batch_scaled_losses_averaged':False,
+        'target_statistics_fits':0,'generalization_or_economic_edge_proven':False,
+        'F64_constant_is_not_GPU_sigmoid_bitidentity_claim':True}
+
+
+def _state(model):
+    from gx1.audit.native_m5_full_direction_study_v1 import cuda_state
+    return cuda_state(model)
+
+
+def _outside(model):
+    from gx1.audit.native_m5_full_direction_study_v1 import _qualification_outside
+    return _qualification_outside(model)
+
+
+def _readout(model,ctx,counts,root):
+    import torch
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    before,outside=_state(model),_outside(model);n=ctx['rows'];target=ctx['target'];h=len(model.research_objective['horizon_minutes'])
+    prediction={LOGIT_KEY:np.empty((n,h,2),np.float32),MARK_KEY:np.empty((n,h,2,2),np.float32),
+        VALID_KEY:np.empty((n,h,2),bool),'issue_ns':target['issue_ns'],'source_rows':target['source_rows']}
+    total=_score_accumulator(h)
+    try:
+        model.eval()
+        with torch.inference_mode():
+            for left in range(0,n,96):
+                take=np.arange(left,min(left+96,n),dtype=np.int64);out=_forward(model,ctx,take,counts)
+                need(torch.equal(out[LOGIT_KEY],model.first_hit_initial_latent_bias[...,0][None].expand_as(out[LOGIT_KEY]))
+                     and torch.equal(out[MARK_KEY],model.first_hit_initial_mark_mean_atr[None].expand_as(out[MARK_KEY])),'ACTUAL_DEVICE_F32_FACTORY_OUTPUTS')
+                for key in(LOGIT_KEY,MARK_KEY,VALID_KEY):prediction[key][take]=out[key].cpu().numpy()
+                _add_components(total,_components(out,target,take,ctx['statistics'],ctx['declared_open']))
+    finally:
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(_state(model)==before and _outside(model)==outside,'READOUT_STATE_RNG_MODES')
+    metrics=_score_report(total,target,ctx['statistics']);_count(counts,'score_calls')
+    saved=old._publish_qualification_npz(root,'INITIAL_PREDICTIONS.npz',prediction)
+    for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)
+    need(_state(model)==before and _outside(model)==outside,'SCORING_STATE_BOOKENDS')
+    return {'prediction':saved,'metrics':metrics,'state_RNG_modes_preserved':True,
+        'actual_device_raw_logits_and_marks_match_factory_exactly':True,'all_raw_published_arrays_finite':True}
+
+
+def execute(plan,binding,root,docs,counts):
+    import torch
+    from gx1.models import native_m5_first_hit_opportunity_v1 as first_hit
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(plan['role']==ROLE,'NO_TRAINING_ROLE');ctx=_context(plan,docs,counts);runtime=core.future_cuda_seed_and_runtime(plan)
+    model=first_hit.build_model(input_normalization=ctx['normalization'],input_binding=ctx['input_binding'],
+        architecture=plan['architecture'],task_contract=docs['task_contract'],target_certificate=docs['target_certificate'],
+        fit_statistics=docs['fit_statistics'],device=torch.device('cuda:0'))
+    _count(counts,'model_constructions');need(model.research_objective==plan['metadata']['model_contract'],'FRESH_FIRST_HIT_MODEL_IDENTITY')
+    factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,
+        'factory_state':_state(model),'outside':_outside(model),'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()]}
+    readout=_readout(model,ctx,counts,root)
+    capsule={'schema_version':SCHEMA+'_factory_checkpoint','plan':binding,'model_function':execution.MODEL_FUNCTION,
+        'model_contract':model.research_objective,'model_state':model.state_dict(),'rng_state':core.training_rng(),
+        'named_modes':factory['factory_state']['modes'],'optimizer_parameter_names':factory['optimizer_parameter_names'],
+        'optimizer_state':None,'scheduler_state':None,'optimizer_updates':0,'authority':factory['authority']}
+    saved=core.publish_checkpoint(root/'INITIAL.pt',capsule);checked=torch.load(saved['path'],map_location='cpu',weights_only=True)
+    need(core.state_sha(checked)==core.state_sha(capsule),'OWN_INITIAL_CAPSULE_DISK_TREE');model.load_state_dict(checked['model_state'],strict=True)
+    need(_state(model)==factory['factory_state']and _outside(model)==factory['outside'],'INITIAL_FRESH_STATE_BOOKENDS')
+    for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips','model_restores'):_count(counts,key)
+    return {'factory':factory,'initial_checkpoint':saved,'readout':readout,'old_weights_loaded':False,
+            'training_performed':False,'runtime':runtime}
+
+
+def run(path,sha256,*,preflight=False):
+    need(type(_FIREWALL)is dict and _FIREWALL.get('denied_attempts')==0,'NAMED_FIREWALL_REQUIRED')
+    bound=inspect(path,sha256,admitted=not preflight);plan=bound['plan_value'];root=Path(bound['output_root'])
+    proof=execution.require_execution(path,sha256,ROLE,bound_metadata=bound)
+    if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
+    root.mkdir();claim=base.publish_json(root,'CLAIM.json',{'plan':bound['plan'],'policy':bound['policy'],
+        'role':ROLE,'pid':os.getpid(),'observed_utc':datetime.now(timezone.utc).isoformat(),'execution':proof})
+    counts=dict.fromkeys(plan['limits'],0);guard=bound['payload_guard'];guard['enabled']=True
+    def timeout(_s,_f):raise TimeoutError('FIRST_HIT_INITIAL_DEADLINE_CONSUMED_NO_AUTO_RELAUNCH')
+    old_alarm=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
+    try:
+        report=execute(plan,bound['plan'],root,bound['documents'],counts);need(counts==plan['limits'],'EXACT_ZERO_UPDATE_WORK_COUNTS')
+        need(base.ref(base.POLICY)==bound['policy'],'POLICY_BOOKEND');_source(plan)
+        need(base.ref(path)==bound['plan']and base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'PLAN_Q_BOOKENDS')
+        for key,ref in plan['inputs'].items():need(base.ref(ref['path'])==ref,'INPUT_BOOKEND:'+key)
+        need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
+             and guard['denied_attempts']==_FIREWALL['denied_attempts']==0,'EXACT_PHYSICAL_IO')
+        need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'EXACT_OUTPUT_INVENTORY')
+        result=base.publish_json(root,'RESULT.json',{'schema_version':SCHEMA+'_result','complete':True,'role':ROLE,
+            'plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,
+            'execution':proof,'payload_guard':guard,'direction_io_firewall':_FIREWALL,'source_unchanged':True,
+            'policy_unchanged':True,'all_input_bookends':True,'plan_unchanged':True,'source_qualification_unchanged':True,
+            'scope_authorization':SCOPE,'test_data_used':False,'SCORE_rows':0,'generalization_proven':False,'economic_edge_proven':False})
+        terminal={'status':'COMPLETE','exit_code':0,'plan':bound['plan'],'claim':claim,'result':result,
+                  'source_unchanged':True,'test_data_used':False};base.publish_json(root,'TERMINAL.json',terminal);return terminal
+    except BaseException as exc:
+        base.publish_json(root,'TERMINAL.json',{'status':'FAILED_CONSUMED','exit_code':1,'plan':bound['plan'],'claim':claim,
+            'counts':counts,'error_type':type(exc).__name__,'error':str(exc),'source_unchanged':None,'test_data_used':False});raise
+    finally:guard['enabled']=False;signal.alarm(0);signal.signal(signal.SIGALRM,old_alarm)
+
+
+def main():
+    parser=argparse.ArgumentParser(allow_abbrev=False);parser.add_argument('--plan-json',type=Path,required=True)
+    parser.add_argument('--plan-sha256',required=True);parser.add_argument('--preflight',action='store_true');args=parser.parse_args()
+    print(json.dumps(run(args.plan_json,args.plan_sha256,preflight=args.preflight),sort_keys=True))
+
+
+if __name__=='__main__':main()

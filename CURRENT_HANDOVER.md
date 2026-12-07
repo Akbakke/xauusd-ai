@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_TASK_DATA_COMPLETE_NATIVE_INITIAL_PENDING`.
+`M5_FIRST_HIT_NATIVE_INITIAL_SOURCE_QUALIFIED_PLAN_PREPARATION`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
 DATA-plan `M5_FIRST_HIT_TASK_DATA_20261207_001` er COMPLETE/exit0, forbrukt 1/1/0.
@@ -23,7 +23,7 @@ TRAIN-statistikker er nå kvalifisert på alle 354550 rader og 96 hazardhoder. [
 læring og generalisering er ikke gjennomført. Ingen DATA-/treningsjobb er
 admittert av SOURCE-scope alene. DATA-planen er nå forbrukt; ingen jobb kjører. Metoden står i [NATIVE_LEARNING](docs/NATIVE_LEARNING.md).
 
-Siste ekte terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
+Forrige selector-terminal: `M5_H48_JOINT_SELECTOR_05ATR_20261207_002`, COMPLETE/exit0,
 155,566713s.3NPZ/12felt/6SHA/9åpninger;nullNN/fit.288kandidat-/96fullakse-/960par-/
 384beholdt-/avstått-grupper målt på alle48H/begge modeller.96førstehit-referanser
 er eksakt uendret og C=B-side på felles valgte issues. Plan forbrukt1/1/0; alle
@@ -297,6 +297,17 @@ vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneder
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
 ## Neste arbeid: egen native INITIAL for første-treff-oppgaven
+
+INITIAL-worker, eksekveringseier og additiv capped-rute er kildekvalifisert:
+59 unike fokuserte CPU-tilfeller (58 første PASS + ett separat rettet TEST-tilfelle),
+uavhengig statisk review15/15. Gammel63-kvalifisering gjenbrukes. De fem
+launcher-tilleggene kan fjernes og gjenskaper alle gamle bytes/vakter eksakt.
+Ingen genuine payloads/native bygging/forwards eller optimizer er kjørt.
+Neste er backup-rute, eksakt SOURCE-Q/plan og separat fysisk/admisjonskontroll.
+
+Ny SOURCE-scope tillater kun INITIAL-worker, eksekveringseier og eksakt additiv
+capped-identitetsrute med fokuserte CPU-kontroller. Ingen faktisk native plan er
+admittert; Scope alene tillater ikke genuine payloads, bygging eller forwards.
 
 Første-treff-kilde og eget DATA-ledger/statistikk er kvalifisert. SOURCE326 og
 FINAL24 er fysisk fullsync/hash/readback-bevart; uavhengig JSON-review15/15 består. 288 kontroller mot tidligere

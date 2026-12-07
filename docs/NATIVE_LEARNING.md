@@ -1507,7 +1507,12 @@ CDF og treffvektede markmomenter integreres med bare den erklærte klokken.
 Sannsynligheter og momenter summeres før eventuell divisjon; null CDF gir
 ukjent betinget markmean uten epsilon. Nytt kompakt targetledger og nye
 TRAIN-statistikker må kvalifiseres før egen full-TRAIN nulloppdaterings-
-INITIAL og senere læring. Manglende støtte eller degenererte positive
+INITIAL og senere læring. INITIAL leser hele TRAIN kronologisk i B96 og
+scorer summert prefix-NLL pluss halvparten av normalisert mark-SSE, delt
+på egen 2*N. Middelverdien av batchskalerte tap er ingen fullpopulasjonsscore.
+F64-fabrikkreferanser skilles fra faktisk F32-dekoding; rå logits/marks og
+begge issueakser bevares. INITIAL-kapselen er bare en referanse, uten
+optimizer; senere læring krever fersk egen factory og separat autoritet. Manglende støtte eller degenererte positive
 F32/RMS-størrelser blokkerer modellklarering. Kilde-/syntetiske kontroller
 beviser verken genuin læring, ubetinget kalibrering, generalisering eller
 profitt. Gjeldende kildeautorisasjon er ikke en treningsautorisasjon.
