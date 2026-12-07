@@ -2,33 +2,64 @@
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_NATIVE_TRAINING_SOURCE_QUALIFIED_PLAN_PREPARATION`.
+`M5_FIRST_HIT_NATIVE_SCI_QUALIFIED_LATER_CONTROL_SOURCE_PREPARATION`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
+
+[Samlet læringsbevis og alle48H](docs/M5_FIRST_HIT_NATIVE_TRAINING_REVIEW_20261207.json).
+Hazard-NLL er0,90505% lavere; alle96H×side-celler forbedres. Normalisert mark-SSE
+er21,95802% lavere;190/192celler forbedres. Bare5min lowerUP/DOWN forverres
+(+15,6582%/+6,0830%SSE). Ingen horisont/side/checkpoint er valgt bort.
+Neste kildebølge er ærlig DEV_JUNE2026-data/inference: bevar modell/loss/TRAIN-
+scorer og frosne statistikker, bruk egen DEV2N, kvalifiser Juneaksene/full5TF-
+vinduer. Eksisterende TRAIN-sertifikater/scorer kan ikke ommerkes til DEV.
+En nødvendig mekanisk prefix-/ledger-kjerneuttrekking må bevise kildekompatibilitet
+med originalt FINAL3694-checkpoint. Ingen ny data-/evaljobb er admittert.
+
+
+SCI er COMPLETE/exit0, forbrukt1/1/0. Worker5794,582458s/parent5805,039148s;
+eksakte38tellere:3694updates/7388forwards/709100rader,15egnecheckpoints og
+B96-sluttavlesning på alle354550TRAIN-issues/48horisonter/begge sider.
+ProperTRAIN-score2,404445453955287 mot egenINITIAL-F32 2,4745342042900424
+(−2,832401759%). Dette er kvalifisert fittedTRAIN-læring, ikke senere-perioderesultat
+eller edge. Alle seks globale porter og SCI-gaten er stengt; ingen aktivjobb.
+Egne outputs er fysisk FINAL58-bevart og uavhengig review17/17 består. Ingen refit/ekstraepoch.
+SSH-observatørsesjonen mistet forbindelsen; egne native terminal/actual_exit og
+guard bekrefter normal exit0. Jobben er ikke relansert. Neste etter sluttkontroll
+er separat kvalifisert frossen Juni2026 utviklingskontroll; TEST er forseglet.
+
+COLD er COMPLETE/exit0 og forbrukt1/1/0. Eget CURSOR001 ble gjenopptatt i en
+ny prosess; ett tail22-steg ga eksakt full10-/outside-paritet mot eget
+REFERENCE_CURSOR002. Worker45,293600s,1forward/1backward/1update/22rader,
+eksakte38tellere/13åpninger. Egne outputs er fysisk FINAL28-bevart og uavhengig
+review12/12 består. COLD-gaten er stengt. SCI er senere fullført fra fersk factory uten tekniske initializervekter.
+
+WARM er COMPLETE/exit0 og forbrukt1/1/0. To genuine AdamW-steg og én
+etterfølgende gradientprobe fullførte49,600244s, med3forwards/214rader og
+eksakte38tellere/11payloadåpninger. Alle direkte gradienter er finite og null
+utenfor støtte; encodergradientens L2=0,030629749096. To egne full10-checkpoints
+er skrevet og lest tilbake. Dette beviser teknisk kontakt, ikke prognoseforbedring.
+WARM-gaten er stengt. Egne outputs er fysisk
+FINAL30-bevart og uavhengig review15/15 består. Egen COLD er nå fullført, se
+over. SCI fullTRAIN-fit er også fullført.
 
 WARM/COLD/SCI-kildeutvidelsen er kvalifisert:56/56nyeCPUtilfeller og uavhengig
 statisk review15/15. INITIAL-funksjonene og modell/targets/loss/oppskrift er
 bevart. Bare additiv treningrute i capped-script; gamle bytes/vakter gjenskapes
-eksakt. Gamle59+63kvalifiseringer gjenbrukes. Ingen faktisk oppdatering,
-genuin optimizer/forward eller ny treningsplan er utført/admittert.
-Neste er konkret WARM-plan/backup-rute og ferske én-gangsporter.
+eksakt. Gamle59+63kvalifiseringer gjenbrukes. WARM er senere gjennomført som
+oppsummert over. COLD er også fullført; vitenskapelig fullTRAIN-fit er nå fullført og forbrukt over.
 
 
 Ny native INITIAL fullførte1385,471942s: modell1/3694B96-forwards/all354550rader,
 oppdateringer0. Råfactoryutganger og state/RNG/modes er eksakt bevart.
 ModelF32-score2,4745342042900424 mot frosset F64-konstant2,4745342042900567;
 dette er fabrikkbaseline, ingen læringsforbedring. Egne INITIAL.pt/råprediksjoner
-er fysisk FINAL25 fullsync/hash/readback-bevart og uavhengig review15/15 består. Ingen aktiv jobb eller plan.
+er fysisk FINAL25 fullsync/hash/readback-bevart og uavhengig review15/15 består. INITIAL-gaten er stengt.
 
 
-Fersk INITIAL-plan `M5_FIRST_HIT_TASK_INITIAL_20261207_001` er forberedt,
-COMPLETE/exit0 og forbrukt1/1/0. Faktisk JSON-modellkontrakt/runtime er kompilert uten payloads
-eller CUDA-initialisering. Source95fd binder290eiere/38tellere/12planlagteåpninger.
-Native metadata-preflight består; v018 backup-rute har7guards og10statiske kontroller.
-Første telemetritimeout er bevart; ny signert lesing og preflight bestod uten
-endring av tjeneste, kilde eller vakter. Neste er fysisk
-SOURCE339 er fysisk fullsync/hash/readback-bevart. Én INITIAL er nå tillatt;
-terminalen er bekreftet. Alle seks globale porter og INITIAL-gaten er stengt.
-
+INITIAL-planen er fullført og forbrukt1/1/0. Source95fd bandt290eiere/38tellere/12åpninger.
+Metadata-preflight og SOURCE339 er kvalifisert og fysisk bevart. Første
+telemetritimeout er bevart; ny signert lesing og preflight bestod uten endring
+av tjeneste, kilde eller vakter. INITIAL-gaten er stengt; ingen relansering.
 
 DATA-plan `M5_FIRST_HIT_TASK_DATA_20261207_001` er COMPLETE/exit0, forbrukt 1/1/0.
 Privat produsent/backup har 13 unike fokuserte metoder kvalifisert som 8 første
