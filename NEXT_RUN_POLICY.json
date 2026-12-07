@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "MFE0.5eventassessment complete/reviewed/physicalSOURCE57FINAL22. Learningpresent, commonactivitycomponent supported; directionalcontrastorder-sensitive andfirsthitadverserisk unmeasured. No activejob/modelchange/fit.",
+    "current_activity": "Firsthit source14unique focusedmethods/static16 +backup6 qualified; noactualplan/payload/NN.",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_H48_MFE05_COMPLETE_MEASURED_LEARNING_NOT_STABLE_DIRECTION_OR_EDGE",
+      "status": "M5_H48_FIRST_HIT_RISK_SOURCE_QUALIFIED",
       "observed_utc": "2026-12-06T19:53:47.009051+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "No relaunch/modelchange/fit thiswave. Remainingresearchgap: causallyusable side selection with favorable0.5M5ATR event and adversepath until FIRSTcrossing; current preGLOBAL-MFE targets do not measureit. Specify minimal falsifiable method before any newsource/run; TESTstayssealed.",
+      "next_action": "Publishfresh exactzeroNNplan thenpreflight/physicalSOURCE/separateoneuseadmission; reuseall48forecasts/targets/frozenbins. No modelchanges/fit.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44337,7 +44337,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "MFE05_SAVED_EVENT_REVIEW_COMPLETE_SIDE_ORDER_SENSITIVE_FIRST_HIT_RISK_UNMEASURED",
+        "status": "FIRST_HIT_RISK_ASSESSMENT_SOURCE_QUALIFIED_NO_MODEL_CHANGE",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -45197,6 +45197,27 @@
           "integrated_review": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_MFE_EVENT_05ATR_INTEGRATED_REVIEW_20261207_001.json",
             "sha256": "2aa49e4765356899a307ef20bff08128f6955a488a421582ad57cd772251f645"
+          }
+        },
+        "first_hit_risk_assessment": {
+          "status": "SOURCE_QUALIFIED_NO_PLAN_OR_PAYLOAD",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FIRST_HIT_RISK_05ATR_SCOPE_20261207_001.json",
+            "sha256": "8135e7f35730848361ec73dc5c41e07d0aa92e922b267e6e82332d7270740390"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "active_plan": null,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FIRST_HIT_RISK_05ATR_SOURCE_QUALIFICATION_20261207_001.json",
+            "sha256": "ef5e084f4dd5ad8c73655fd70d3d6348d7a2e5c0b8db2f0c89d6188b0b4be1ed"
+          },
+          "jobs": {},
+          "backup_helper_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H48_FIRST_HIT_RISK_05ATR_BACKUP_SOURCE_QUALIFICATION_20261207_001.json",
+            "sha256": "93592a247b4e722dc92fb86ef1e7228790d01942076c0146b22fab3340eae1d2"
           }
         }
       }

@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_MFE05_COMPLETE_LEARNING_PRESENT_DIRECTION_NOT_QUALIFIED`.
+`M5_H48_FIRST05_HIT_RISK_SOURCE_QUALIFIED_NO_PLAN`.
 Målet er aktivt og ikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
 Brukeren presiserer nå: en stor nok framtidig high/low-spike er et positivt utfall
@@ -225,8 +225,9 @@ motbevegelse er akseptabel men skal helst unngås og teller i kvaliteten før MF
 Første konkrete arbeidsprofil er48horisonter5–240min, konfigurerbar; firetimer er
 et teknisk første arbeidsområde, ikke maksimalholdetid eller hevdet brukergrense.
 
-Bekreftet mismatch: dagensmodell/tap har bare sjuM5/300s-utganger. Den har ikke
-lært eller kvalifisert time-/fleretimersprognoser. Dette er ikke et bevis for at
+Ved den opprinnelige gjennomgangen hadde modellen bare sjuM5/300s-utganger.
+Dette supervisjonsmismatchet er siden adressert med H48; stabil sidekvalitet og
+generalisering er fortsatt ikke kvalifisert. Dette er ikke et bevis for at
 indikatorene mangler signal eller en komplett forklaring på svakM5-læring.
 
 Sekvenskonsum er faktisk tilstede: local96×261, M5TF16×256,M15=64×256,H1=96×256,
@@ -237,14 +238,24 @@ BPTT-graf mellom issuebatcher; vekter/AdamW fortsettermellombatcher/pass. Finitt
 vinduer er ikke snapshot-only.26måneder gjelder datasettdekning, ikke26måneders
 énforward. GC/MBP/eksternmakro er fortsatt utsatt i aktivpureXAU-profil.
 
-## Gjenværende vitenskapelige grense
+## Neste kontroll: motbevegelse før første0,5-treff
 
-Statuseier `multi_hour_path_alignment.mfe_event_assessment`. Fullført én gang;
-ingen relansering. Uavhengig JSON-sluttkontroll12/12, alle48horisonter-vurdering og fysisk FINAL22 består. Ingen modell-/tapsendring eller ny fit denne bølgen.
-Før en eventuell ny metode/kjøring må det avklares hvordan gunstig0,5-treff og
-motbevegelse fram til FØRSTE treff måles, uten å bruke framtiden til inngang.
-Eksisterende pre-GLOBAL-MFE-MAE kan inkludere tid etter første treff. Ingen ny plan
-er admitted. Generalisering, kausal handelsregel og edge er ubevist.
+Metoden er spesifisert i ny scope; privatkilde er kvalifisert:14 fokuserte metoder,
+uavhengig statisk16-kontroll og backupv014 med6 tester. Første metadatafixture
+hadde13inventory-headers i stedet for12selected; kun stub rettet og berørt
+metode rerunPASS. Originalfeilen er bevart; helper/matematikk var uendret.
+Ingen faktiskpayload før egen plan/preflight/fysiskSOURCE/engangsadmisjon.
+Statuseier `multi_hour_path_alignment.first_hit_risk_assessment`; ingen aktivplan.
+Første5min-prefix med MFE>=0,5 og alle tidligereprefix kjent/<0,5 gir treffbaren.
+Eksisterende preMFE lower/upper ved akkurat dette prefixet gir konservative
+første-treff-bounds. Ingen råpris-/ATR-/target-regenerering trengs. Ukjent tidligere
+prefix sensurerer første tid/risiko. Et tidligere kjent positivt treff består ved
+senere gap; slik positiv evidens rapporteres separat uten å endre originale masker.
+Alle fire utfallsteller beholdes, inkludert kjent ingen treff og uavklart.
+Tidligere fryste prognosedesiler gjenbrukes nøyaktig, uten ny rangering eller AUC.
+Samme-kohort-sammenlikning mot gammel globalpeak-MAE skiller feil tidsmål fra ny
+risikokvalitet. Ingen side-/horisontregel, tapsgrense, makshold eller ny fit.
+Eksakt intrabarrekkefølge, generalisering og trading-edge er fortsatt ubevist.
 
 ## Arbeidsgrenser
 
