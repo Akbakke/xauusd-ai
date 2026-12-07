@@ -120,3 +120,55 @@ def test_additive_dispatch_and_guard_leave_all_old_bytes_unchanged():
     guard=(repo/'gx1/contracts/gx1_capped_execution_v1.py').read_text()
     prefix=guard.split('\n# BEGIN GX1 HORIZON PATH EXACT EXECUTION 20261206\n')[0]
     assert hashlib.sha256(prefix.encode()).hexdigest()=='cbd9f2519f9d4bcf41043090fd29f7e1f56d3573d395e1554da93348c0a95db2'
+
+
+REVERSE_ID='reverse_whole_TRAIN_batches_v1'
+
+
+def test_reverse_full_batch_permutation_preserves_ascending_issue_slices():
+    order=owner.batch_order(recipe(),reverse=True)
+    assert order==list(range(3693,-1,-1))and sorted(order)==list(range(3694))
+    first=list(range(order[0]*96,min((order[0]+1)*96,354550)))
+    last=list(range(order[-1]*96,min((order[-1]+1)*96,354550)))
+    assert first==list(range(354528,354550))and last==list(range(96))
+    assert sum(min((b+1)*96,354550)-b*96 for b in order)==354550
+    assert owner.batch_order(recipe())==list(range(3694))
+
+
+def test_reverse_role_limits_change_only_COLD_rows_and_declared_support_order():
+    flags=[True]*3694;r=recipe()
+    for role in('warm','cold','scientific'):
+        old=owner.role_limits(role,r,flags);new=owner.role_limits(role,r,flags,reverse=True)
+        expected={**old,'forward_rows':96}if role=='cold'else old
+        assert new==expected
+    flags[0]=False
+    assert owner.role_limits('cold',r,flags,reverse=True)['optimizer_updates']==0
+    assert owner.role_limits('cold',r,flags,reverse=True)['all_null_batches']==1
+    assert owner.role_limits('warm',r,flags,reverse=True)['optimizer_updates']==1
+    flags[-1]=False
+    with pytest.raises(ValueError,match='WARM_FIRST_BATCH_SUPPORTED'):owner.role_limits('warm',r,flags,reverse=True)
+    with pytest.raises(ValueError):owner.role_limits('initial',r,[True]*3694,reverse=True)
+
+
+@pytest.mark.parametrize('role',['warm','cold','scientific'])
+def test_exact_reverse_schema_order_names_and_update_authority(plan,role):
+    p,_=plan;p.update(schema_version=owner.REVERSE_SCHEMA,role=role,name=owner.REVERSE_NAMES[role],
+        stage=owner.REVERSE_NAMES[role].lower(),output_root=str(owner.EVIDENCE/owner.REVERSE_NAMES[role]),
+        training_order_identity=REVERSE_ID,training_authorized=True,scientific_fit_authorized=role=='scientific',
+        execution=owner.execution_profile(role,900 if role!='scientific'else 9000))
+    path=owner.EVIDENCE/(p['name']+'_PLAN.json')
+    def save():
+        raw=json.dumps(p,sort_keys=True).encode();path.write_bytes(raw);return hashlib.sha256(raw).hexdigest()
+    digest=save();assert owner.launch_facts(str(path),digest)['role']==role
+    for key,value in [('training_order_identity','chronological'),('schema_version',owner.SCHEMA),('name',p['name'][:-3]+'003')]:
+        original=p[key];p[key]=value;digest=save()
+        with pytest.raises(ValueError):owner.launch_facts(str(path),digest)
+        p[key]=original
+
+
+def test_reverse_variant_uses_unchanged_caps_and_output_inventory():
+    flags=[True]*3694;r=recipe()
+    for role,total in{'warm':11,'cold':13,'scientific':40}.items():
+        p={'role':role,'recipe':r,'output_root':'synthetic','inputs':{k:{'path':k}for k in('feature_archive','target_arrays','restore_checkpoint')}}
+        assert owner.physical_io(p)['total_payload_opens']==total
+        assert owner.execution_profile(role,owner.ROLE_CEILINGS[role])['memory']=='20G'

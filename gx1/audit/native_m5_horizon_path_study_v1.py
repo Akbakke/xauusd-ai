@@ -12,6 +12,9 @@ from gx1.contracts import native_m5_horizon_path_execution_v1 as execution
 from gx1.audit import native_m5_price_path_research_v1 as base
 
 SCHEMA=execution.SCHEMA
+REVERSE_SCHEMA=execution.REVERSE_SCHEMA
+ORDER_SCOPE={'path':str(execution.EVIDENCE/'M5_H48_ORDER_ONLY_SOURCE_PREPARATION_SCOPE_20261207_001.json'),
+             'sha256':'d03068866df76f7ea7c4b923931afcc3c385e717d7fa4d1c14085d772a580078'}
 SELF=execution.WORKER
 WORK='direction_low_adverse_work'
 SCOPE={'path':str(execution.EVIDENCE/'M5_HORIZON_PATH_NATIVE_RUNTIME_SOURCE_PREPARATION_SCOPE_20261206_001.json'),
@@ -63,15 +66,51 @@ def _physical_backups(refs,required):
     need(all((ref['path'],ref['sha256'])in members for ref in required),'PHYSICAL_PRESERVATION_MEMBERS')
 
 
+def _plan_scope(plan):return ORDER_SCOPE if execution.is_reverse(plan)else SCOPE
+
+
+def _plan_schema(plan):return REVERSE_SCHEMA if execution.is_reverse(plan)else SCHEMA
+
+
+def _schedule(plan):
+    support=plan['metadata']['train_batch_support'];b=support['batches'];reverse=execution.is_reverse(plan)
+    technical=plan['role']in('warm','cold');order=list(range(b-1,-1,-1))if reverse else list(range(b))
+    canonical=[order[0],order[-1]]if technical else order
+    flags=[support['any_known_by_batch'][i]for i in canonical]
+    value={'batch_rows':96,'batches_per_pass':b,'tail_rows':22,'logical_batches':len(flags),
+        'update_flags':flags,'passes':1,'qualification_batch_order':canonical if technical else[],
+        'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'if technical else'one_complete_chronological_full_TRAIN_pass'}
+    if reverse:
+        value.update(training_order_identity=execution.REVERSE_ORDER_IDENTITY,canonical_batch_order=canonical,
+            scope='first_and_last_reverse_visit_batches_NOT_scientific_prefix'if technical else'one_complete_reverse_whole_batch_full_TRAIN_pass')
+    return value
+
+
+def _reverse_scope(plan,scope,specification):
+    need(scope['schema_version']=='gx1_h48_order_only_source_preparation_scope_v1'
+         and scope['source_preparation_authorized']is scope['focused_synthetic_tests_authorized']is True
+         and scope['execution_authorized']is scope['training_authorized']is scope['TEST_authorized']is False
+         and scope['new_plan_schema']==plan['schema_version']==REVERSE_SCHEMA
+         and scope['training_order_identity']==plan['training_order_identity']==execution.REVERSE_ORDER_IDENTITY
+         and scope['names_by_role'][plan['role']]==plan['name']
+         and scope['scientific_canonical_order']==execution.batch_order(plan['recipe'],reverse=True)
+         and scope['baseline_model_contract']==specification and scope['unchanged_recipe']==plan['recipe']
+         and all(plan['inputs'][k]==v for k,v in scope['unchanged_core_inputs'].items())
+         and all(plan['inputs'][k]==v for k,v in scope['reused_full_INITIAL'].items()),'EXACT_REVERSE_ORDER_SCOPE')
+    owners=plan['source_owners'];baseline=scope['baseline_source_owners'];allowed=scope['allowed_R_source_edits']
+    need(set(owners)==set(baseline)and set(scope['frozen_other_runtime_owners'])==set(baseline)-set(allowed)
+         and all(owners[k]==v for k,v in scope['frozen_other_runtime_owners'].items()),'UNCHANGED_278_ONLINE_FACTORY_OWNERS')
+
+
 def validate_gate(policy,plan,binding,*,admitted):
     training=admitted and plan['role']!='initial'
     need(all(policy.get(k)is(training if k in('training_enabled','native_training_enabled')else False)
              for k in FLAGS),'GLOBAL_FLAGS')
-    node=policy['current_work'][WORK]['multi_hour_path_alignment']['next_native_runtime']
+    node=policy['current_work'][WORK]['multi_hour_path_alignment']['order_control'if execution.is_reverse(plan)else'next_native_runtime']
     gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(plan['role'],{})
-    need(node['scope_authorization']==SCOPE and node['source_preparation_authorized']is True
+    need(node['scope_authorization']==_plan_scope(plan)and node['source_preparation_authorized']is True
          and job.get('stage')==plan['stage']and job.get('plan')==binding
-         and node.get('source_qualification',{}).get(SCHEMA)==gate.get('source_qualification'),'SCOPE_JOB')
+         and node.get('source_qualification',{}).get(_plan_schema(plan))==gate.get('source_qualification'),'SCOPE_JOB')
     need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')
          and gate.get('execution_authorized')is admitted and gate.get('training_authorized')is training
          and gate.get('bounded_optimizer_updates_authorized')is(admitted and plan['role']in('warm','cold'))
@@ -82,7 +121,7 @@ def validate_gate(policy,plan,binding,*,admitted):
          'EXACT_ONE_USE_GATE')
     q=base.read(gate['source_qualification'])
     need(q.get('status')=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
-         and q.get('source_owner_scopes',{}).get(SCHEMA)==plan['source_owners'],'SOURCE_QUALIFICATION')
+         and q.get('source_owner_scopes',{}).get(_plan_schema(plan))==plan['source_owners'],'SOURCE_QUALIFICATION')
     if admitted:
         work=policy['current_work'][WORK]
         need(work.get('active_stage')==plan['stage']and work.get('active_plan')==binding
@@ -126,28 +165,33 @@ def payload_guard(plan):
 def _scientific_prerequisites(plan,docs,specification):
     """Require own completed technical evidence; return preservation refs, never PT IO."""
     support=plan['metadata']['train_batch_support'];flags=support['any_known_by_batch']
+    reverse=execution.is_reverse(plan);expected_schema=_plan_schema(plan)
     factory=docs['initial_result']['factory'];warm=docs['warm_result'];cold=docs['cold_result']
     for role in('warm','cold'):
         prior=docs[role+'_plan'];result=docs[role+'_result'];terminal=docs[role+'_terminal']
         binding=plan['inputs'][role+'_plan']
-        need(prior['schema_version']==SCHEMA and prior['role']==result['role']==role
+        need(prior['schema_version']==expected_schema and prior['role']==result['role']==role
              and prior['source_owners']==plan['source_owners']and prior['recipe']==plan['recipe']
              and prior['architecture']==plan['architecture']and prior['metadata']['model_contract']==specification
              and prior['metadata']['train_batch_support']==support
              and all(prior['inputs'][k]==plan['inputs'][k]for k in CORE_INPUTS|{'initial_result','initial_terminal'})
              and result['factory']==factory and result['old_weights_loaded']is False,
              'SCI_OWN_'+role.upper()+'_IDENTITY')
+        if reverse:
+            need(prior['name']==execution.REVERSE_NAMES[role]
+                 and prior['training_order_identity']==plan['training_order_identity']==execution.REVERSE_ORDER_IDENTITY,
+                 'SCI_OWN_REVERSE_ROLE_IDENTITY')
         need(result['complete']is result['source_unchanged']is result['policy_unchanged']is result['all_input_bookends']is True
              and result['test_data_used']is False and result['SCORE_rows']==0
              and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
              and terminal['source_unchanged']is True and terminal['test_data_used']is False
              and result['plan']==terminal['plan']==binding
              and terminal['result']==plan['inputs'][role+'_result']and terminal['claim']==result['claim']
-             and prior['limits']==result['counts']==execution.role_limits(role,plan['recipe'],flags)
+             and prior['limits']==result['counts']==execution.role_limits(role,plan['recipe'],flags,reverse=reverse)
              and result['payload_guard']['denied_attempts']==result['direction_io_firewall']['denied_attempts']==0,
              'SCI_COMPLETED_'+role.upper()+'_BOOKENDS_AND_COUNTS')
         trajectory=result['trajectory']
-        need(trajectory['schema_version']==SCHEMA+'_trajectory'and trajectory['model_function']==execution.MODEL_FUNCTION
+        need(trajectory['schema_version']==expected_schema+'_trajectory'and trajectory['model_function']==execution.MODEL_FUNCTION
              and trajectory['model_contract']==specification and trajectory['recipe']==plan['recipe']
              and trajectory['source_owners']==plan['source_owners']
              and trajectory['data_refs']=={k:plan['inputs'][k]for k in
@@ -155,9 +199,7 @@ def _scientific_prerequisites(plan,docs,specification):
              and trajectory['TRAIN_issue_ns_sha256']==docs['task_contract']['issue_ns_sha256']
              and trajectory['TRAIN_source_rows_sha256']==docs['task_contract']['source_rows_sha256']
              and trajectory['optimizer_parameter_names']==factory['optimizer_parameter_names']
-             and trajectory['schedule']=={'batch_rows':96,'batches_per_pass':3694,'tail_rows':22,
-                 'logical_batches':2,'update_flags':[flags[0],flags[-1]],'passes':1,
-                 'qualification_batch_order':[0,3693],'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'},
+             and trajectory['schedule']==_schedule({**plan,'role':role}),
              'SCI_OWN_'+role.upper()+'_TECHNICAL_TRAJECTORY')
     need(warm['trajectory']==cold['trajectory'],'SCI_WARM_COLD_SAME_TRAJECTORY')
     cr,rr,ar=(docs[k]for k in('warm_restore_receipt','warm_reference_receipt','cold_replay_receipt'))
@@ -178,10 +220,11 @@ def _scientific_prerequisites(plan,docs,specification):
         need(slot['receipt_document']==receipt and slot['checkpoint']==receipt['checkpoint']
              and receipt['plan']==plan['inputs']['warm_plan']and receipt['cursor']==cursor
              and receipt['cursor_semantics']=='selected_qualification_batch_count_not_scientific_TRAIN_prefix'
-             and receipt['selected_canonical_batches']==[0,3693]and receipt['outside']==factory['outside']
+             and receipt['selected_canonical_batches']==([3693,0]if reverse else[0,3693])and receipt['outside']==factory['outside']
              and set(receipt['proof'])==proof_keys
              and all(isinstance(v,str)and re.fullmatch('[0-9a-f]{64}',v)for v in receipt['proof'].values()),
              'SCI_OWN_FULL10_RECEIPTS')
+        if reverse:need(receipt['consumed_canonical_batches']==[3693,0][:cursor],'SCI_REVERSE_RECEIPT_PREFIX')
     need(cold['restored_full10_proof']==cr['proof']and ar['proof']==rr['proof']
          and ar['parent_process']!=cr['parent_process']
          and cold['cold_parity']=={'fresh_process':True,'full10_bitexact':True,'outside_bitexact':True},
@@ -214,10 +257,10 @@ def inspect(path,sha256,*,admitted):
     if plan['role']!='initial':expected|={'initial_result','initial_terminal'}
     if plan['role']=='cold':expected|={'restore_plan','restore_result','restore_receipt','restore_checkpoint','reference_receipt','restore_terminal'}
     if plan['role']=='scientific':expected|=SCI_PREREQUISITES
-    need(set(plan['inputs'])==expected and plan['inputs']['scope_authorization']==SCOPE,'EXACT_INPUTS')
+    need(set(plan['inputs'])==expected and plan['inputs']['scope_authorization']==_plan_scope(plan),'EXACT_INPUTS')
     docs={k:base.read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
     s=docs['scope_authorization'];d=docs['data_result'];terminal=docs['data_terminal'];q=docs['data_qualification']
-    need(s['source_preparation_and_focused_synthetic_tests_authorized']is True
+    need((s.get('source_preparation_authorized')if execution.is_reverse(plan)else s.get('source_preparation_and_focused_synthetic_tests_authorized'))is True
          and d['complete']is d['data_qualified']is d['model_ready']is True
          and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and terminal['test_data_used']is False
          and terminal['result']==plan['inputs']['data_result'],'READY_COMPLETED_DATA')
@@ -246,12 +289,13 @@ def inspect(path,sha256,*,admitted):
     need(support==plan['metadata']['train_batch_support']and support['nominal_batch_rows']==96
          and support['batches']==batches and support['tail_rows']==tail,'TRAIN_BATCH_SUPPORT')
     flags=support['any_known_by_batch']
-    need(plan['limits']==execution.role_limits(plan['role'],recipe,flags)
+    need(plan['limits']==execution.role_limits(plan['role'],recipe,flags,reverse=execution.is_reverse(plan))
          and plan['output_names']==execution.output_names(plan['role'],recipe)
          and plan['physical_io']==execution.physical_io(plan),'EXACT_WORK_AND_IO_COUNTS')
     specification=model.contract(input_normalization=docs['normalization'],input_binding=docs['input_binding'],
         architecture=plan['architecture'],task_contract=task,target_certificate=cert,fit_statistics=stats)
     need(specification==plan['metadata']['model_contract'],'EXACT_NEW_MODEL_CONTRACT')
+    if execution.is_reverse(plan):_reverse_scope(plan,s,specification)
     if plan['role']!='initial':
         initial=docs['initial_result'];it=docs['initial_terminal']
         need(initial['complete']is True and initial['role']=='initial'and it['status']=='COMPLETE'
@@ -271,6 +315,9 @@ def inspect(path,sha256,*,admitted):
              and wr['checkpoints']['REFERENCE_CURSOR002']['receipt']==plan['inputs']['reference_receipt']
              and cr['cursor']==1 and rr['cursor']==2
              and warm['metadata']['model_contract']==specification,'OWN_COMPLETED_WARM_CHECKPOINT_SCOPE')
+        if execution.is_reverse(plan):
+            need(warm['schema_version']==REVERSE_SCHEMA and warm['name']==execution.REVERSE_NAMES['warm']
+                 and warm['training_order_identity']==plan['training_order_identity'],'OWN_REVERSE_WARM_ORDER_IDENTITY')
     required=[plan['inputs'][k]for k in('feature_archive','target_arrays')]
     if plan['role']=='cold':required.append(plan['inputs']['restore_checkpoint'])
     if plan['role']=='scientific':required+=_scientific_prerequisites(plan,docs,specification)
@@ -476,21 +523,14 @@ def _gradient_probe(model,optimizer,ctx,counts):
 
 
 def _trajectory(plan,binding,model,ctx):
-    support=plan['metadata']['train_batch_support'];b=support['batches']
-    technical=plan['role']in('warm','cold')
-    flags=[support['any_known_by_batch'][0],support['any_known_by_batch'][-1]]if technical else support['any_known_by_batch']
-    return {'schema_version':SCHEMA+'_trajectory','model_function':execution.MODEL_FUNCTION,
-        'model_contract':model.research_objective,'recipe':plan['recipe'],
-        'schedule':{'batch_rows':96,'batches_per_pass':b,'tail_rows':22,'logical_batches':len(flags),
-            'update_flags':flags,'passes':1,'qualification_batch_order':[0,b-1]if technical else[],
-            'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'if technical else'one_complete_chronological_full_TRAIN_pass'},
+    return {'schema_version':_plan_schema(plan)+'_trajectory','model_function':execution.MODEL_FUNCTION,
+        'model_contract':model.research_objective,'recipe':plan['recipe'],'schedule':_schedule(plan),
         'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()],
         'runtime_compatibility':{k:plan['metadata']['runtime'][k]for k in('library_versions','gpu')},
         'source_owners':plan['source_owners'],'data_refs':{k:plan['inputs'][k]for k in
             ('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics')},
         'TRAIN_issue_ns_sha256':base.digest(ctx['target']['issue_ns']),
         'TRAIN_source_rows_sha256':base.digest(ctx['target']['source_rows'])}
-
 
 def _checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,root,name,counts):
     import torch
@@ -510,6 +550,9 @@ def _checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,ro
              'cursor_semantics':'selected_qualification_batch_count_not_scientific_TRAIN_prefix'if trajectory['schedule']['qualification_batch_order']else'complete_consecutive_TRAIN_prefix',
              'selected_canonical_batches':trajectory['schedule']['qualification_batch_order'],
              'parent_process':core.checkpoint_process_identity()}
+    if 'training_order_identity'in trajectory['schedule']:
+        receipt['consumed_canonical_batches']=trajectory['schedule']['canonical_batch_order'][:cursor]
+        if not trajectory['schedule']['qualification_batch_order']:receipt['cursor_semantics']='complete_declared_reverse_TRAIN_visit_prefix'
     ref=base.publish_json(root,name+'_RECEIPT.json',receipt)
     for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips'):_count(counts,key)
     return {'checkpoint':saved,'receipt':ref,'receipt_document':receipt}
@@ -567,7 +610,8 @@ def execute(plan,binding,root,docs,counts):
         _count(counts,'model_restores');steps=copy.deepcopy(checkpoint['steps']);start=1;restored=receipt['proof']
     batches=plan['metadata']['train_batch_support']['batches'];maximum=2 if role in('warm','cold')else batches
     for logical in range(start,maximum):
-        canonical=([0,batches-1][logical]if role in('warm','cold')else logical)
+        canonical=(trajectory['schedule']['canonical_batch_order'][logical]if execution.is_reverse(plan)else
+                   [0,batches-1][logical]if role in('warm','cold')else logical)
         take=np.arange(canonical*96,min((canonical+1)*96,ctx['rows']),dtype=np.int64)
         record=step(model,optimizer,ctx,take,counts,logical=logical,canonical=canonical)
         record.update(issue_ns_sha256=base.digest(ctx['target']['issue_ns'][take]),
@@ -615,7 +659,7 @@ def run(path,sha256,*,preflight=False):
         need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
              and guard['denied_attempts']==_FIREWALL['denied_attempts']==0,'EXACT_PHYSICAL_IO')
         need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'EXACT_OUTPUT_INVENTORY')
-        result=base.publish_json(root,'RESULT.json',{'schema_version':SCHEMA+'_result','complete':True,
+        result=base.publish_json(root,'RESULT.json',{'schema_version':_plan_schema(plan)+'_result','complete':True,
             'role':plan['role'],'plan':bound['plan'],'claim':claim,**report,'counts':counts,
             'elapsed_seconds':time.monotonic()-started,'execution':proof,'payload_guard':guard,
             'direction_io_firewall':_FIREWALL,'source_unchanged':True,'policy_unchanged':True,

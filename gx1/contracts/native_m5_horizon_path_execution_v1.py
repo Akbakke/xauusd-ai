@@ -5,6 +5,10 @@ from pathlib import Path
 from gx1.contracts import gx1_capped_execution_v1 as guards
 
 SCHEMA='gx1_native_m5_horizon_path_v1_plan'
+REVERSE_SCHEMA='gx1_native_m5_horizon_path_reverse_order_v1_plan'
+REVERSE_ORDER_IDENTITY='reverse_whole_TRAIN_batches_v1'
+REVERSE_NAMES={role:'M5_HORIZON_PATH_'+label+'_20261207_002'for role,label in
+               (('warm','WARM'),('cold','COLD'),('scientific','SCI'))}
 MODEL_FUNCTION='native_m5_horizon_path_mean'
 PROFILE='native_m5_horizon_path_cuda_v1'
 PREFIX='GX1_NATIVE_M5_HORIZON_PATH'
@@ -51,10 +55,14 @@ def launch_facts(path,sha256):
     name=p.get('name','')
     need(role in ROLES and re.fullmatch('M5_HORIZON_PATH_'+label+r'_[0-9]{8}_(?!000)[0-9]{3}',name)
          and Path(path)==EVIDENCE/(name+'_PLAN.json')
-         and p.get('schema_version')==SCHEMA and p.get('kind')==p.get('model_function')==MODEL_FUNCTION
+         and p.get('schema_version')in(SCHEMA,REVERSE_SCHEMA)and p.get('kind')==p.get('model_function')==MODEL_FUNCTION
          and p.get('profile')==PROFILE and p.get('stage')==name.lower()
          and p.get('output_root')==str(EVIDENCE/name)
          and type(p.get('max_invocations'))is int and p['max_invocations']==1,'PLAN_IDENTITY')
+    if is_reverse(p):
+        need(role in REVERSE_NAMES and name==REVERSE_NAMES[role]
+             and p.get('training_order_identity')==REVERSE_ORDER_IDENTITY,'EXACT_REVERSE_ORDER_IDENTITY')
+    else:need('training_order_identity'not in p,'NO_REVERSE_IDENTITY_ON_OLD_SCHEMA')
     execution=execution_profile(role,p['execution']['outer_seconds'])
     need(p['execution']==execution and p.get('training_authorized')is(role!='initial')
          and p.get('scientific_fit_authorized')is(role=='scientific')
@@ -73,17 +81,26 @@ def recipe_geometry(recipe):
     return b,n-(b-1)*96
 
 
-def role_limits(role,recipe,update_flags):
-    need(role in ROLES,'ROLE')
+def is_reverse(plan):return plan.get('schema_version')==REVERSE_SCHEMA
+
+
+def batch_order(recipe,*,reverse=False):
+    need(type(reverse)is bool,'ORDER_FLAG')
+    batches,_=recipe_geometry(recipe)
+    return list(range(batches-1,-1,-1))if reverse else list(range(batches))
+
+
+def role_limits(role,recipe,update_flags,*,reverse=False):
+    need(role in ROLES and type(reverse)is bool and(not reverse or role!='initial'),'ROLE')
     batches,tail=recipe_geometry(recipe)
     need(type(update_flags)is list and len(update_flags)==batches
          and all(type(v)is bool for v in update_flags),'BATCH_UPDATE_FLAGS')
     ev=(TRAIN_ROWS+EVAL_BATCH_ROWS-1)//EVAL_BATCH_ROWS
-    selected=[update_flags[0],update_flags[-1]]
+    selected=[update_flags[-1],update_flags[0]]if reverse else[update_flags[0],update_flags[-1]]
     updates=0 if role=='initial'else int(selected[-1])if role=='cold'else sum(selected)if role=='warm'else sum(update_flags)
-    need(role not in('warm','cold')or update_flags[0],'WARM_FIRST_BATCH_SUPPORTED')
+    need(role not in('warm','cold')or selected[0],'WARM_FIRST_BATCH_SUPPORTED')
     forward,rows={'initial':(batches,TRAIN_ROWS),'warm':(3,96+tail+96),
-        'cold':(1,tail),'scientific':(batches+ev,2*TRAIN_ROWS)}[role]
+        'cold':(1,96 if reverse else tail),'scientific':(batches+ev,2*TRAIN_ROWS)}[role]
     checkpoints={'initial':1,'warm':2,'cold':1,
         'scientific':batches//256+int(batches%256!=0)}[role]
     out=dict.fromkeys(('normalization_fits','target_statistics_fits','prior_fits','calibration_fits',

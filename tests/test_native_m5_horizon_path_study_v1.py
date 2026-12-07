@@ -311,3 +311,106 @@ def test_scientific_prerequisites_need_physical_preservation_of_all_typed_checkp
     owner._physical_backups(refs,required)
     files.pop();receipt['members_verified']-=1
     with pytest.raises(ValueError,match='PHYSICAL_PRESERVATION_MEMBERS'):owner._physical_backups(refs,required)
+
+
+def _reverse(plan):
+    plan.update(schema_version=owner.REVERSE_SCHEMA,training_order_identity=owner.execution.REVERSE_ORDER_IDENTITY)
+    if 'role'in plan:plan['name']=owner.execution.REVERSE_NAMES[plan['role']]
+    return plan
+
+
+def test_reverse_schedule_exact_mapping_and_technical_not_science_prefix():
+    plan={'role':'scientific','recipe':{},'metadata':{'train_batch_support':{'batches':3694,'any_known_by_batch':[True]*3694}}}
+    _reverse(plan);schedule=owner._schedule(plan)
+    assert schedule['canonical_batch_order']==list(range(3693,-1,-1))
+    assert schedule['scope']=='one_complete_reverse_whole_batch_full_TRAIN_pass'
+    assert schedule['logical_batches']==3694 and schedule['update_flags']==[True]*3694
+    plan['role']='warm';schedule=owner._schedule(plan)
+    assert schedule['canonical_batch_order']==schedule['qualification_batch_order']==[3693,0]
+    assert 'NOT_scientific_prefix'in schedule['scope']
+    assert schedule['canonical_batch_order']!=[3693,3692]
+
+
+@pytest.mark.parametrize('role',['warm','cold','scientific'])
+@pytest.mark.parametrize('admitted',[False,True])
+def test_reverse_gate_isolated_scope_schema_and_policy_node(monkeypatch,role,admitted):
+    policy,plan,binding,q=_gate_fixture(role,admitted);_reverse(plan)
+    work=policy['current_work'][owner.WORK]['multi_hour_path_alignment'];node=work.pop('next_native_runtime')
+    work['order_control']=node;node['scope_authorization']=owner.ORDER_SCOPE
+    node['source_qualification']={owner.REVERSE_SCHEMA:policy[plan['stage']]['source_qualification']}
+    q['source_owner_scopes']={owner.REVERSE_SCHEMA:plan['source_owners']}
+    monkeypatch.setattr(owner.base,'read',lambda _:q);monkeypatch.setattr(owner,'_physical_backups',lambda *_:None)
+    owner.validate_gate(policy,plan,binding,admitted=admitted)
+    node['scope_authorization']=owner.SCOPE
+    with pytest.raises(ValueError,match='SCOPE_JOB'):owner.validate_gate(policy,plan,binding,admitted=admitted)
+
+
+def test_reverse_scope_exact_original_factory_recipe_inputs_and_278_protected_owners():
+    scope=owner.base.read(owner.ORDER_SCOPE)
+    plan={'role':'warm','recipe':copy.deepcopy(scope['unchanged_recipe']),
+        'inputs':{**scope['unchanged_core_inputs'],**scope['reused_full_INITIAL']},
+        'source_owners':copy.deepcopy(scope['baseline_source_owners'])}
+    _reverse(plan);spec=scope['baseline_model_contract'];owner._reverse_scope(plan,scope,spec)
+    for fault in('order','name','recipe','normalization','INITIAL','factory','protected_owner'):
+        candidate=copy.deepcopy(plan)
+        if fault=='order':candidate['training_order_identity']='ascending'
+        elif fault=='name':candidate['name']='M5_HORIZON_PATH_WARM_20261207_001'
+        elif fault=='recipe':candidate['recipe']['optimizer']['lr']*=2
+        elif fault=='normalization':candidate['inputs']['normalization']={'path':'other.json','sha256':'0'*64}
+        elif fault=='INITIAL':candidate['inputs']['initial_result']={'path':'other.json','sha256':'0'*64}
+        elif fault=='factory':
+            with pytest.raises(ValueError):owner._reverse_scope(candidate,scope,{'old':'model'})
+            continue
+        else:candidate['source_owners'][next(iter(scope['frozen_other_runtime_owners']))]='0'*64
+        with pytest.raises(ValueError):owner._reverse_scope(candidate,scope,spec)
+
+
+def _reverse_prerequisites(plan,docs):
+    _reverse(plan)
+    for role in('warm','cold'):
+        prior=docs[role+'_plan'];_reverse(prior)
+        prior['limits']=owner.execution.role_limits(role,plan['recipe'],plan['metadata']['train_batch_support']['any_known_by_batch'],reverse=True)
+        docs[role+'_result']['counts']=prior['limits']
+        trajectory=docs[role+'_result']['trajectory'];trajectory['schema_version']=owner.REVERSE_SCHEMA+'_trajectory'
+        trajectory['schedule']=owner._schedule({**plan,'role':role})
+    for key,cursor in(('warm_restore_receipt',1),('warm_reference_receipt',2),('cold_replay_receipt',2)):
+        docs[key]['selected_canonical_batches']=[3693,0];docs[key]['consumed_canonical_batches']=[3693,0][:cursor]
+    return plan,docs
+
+
+def test_reverse_SCI_requires_own_reverse_warm_cold_and_receipt_visit_prefix(scientific_prerequisites):
+    plan,docs,spec=scientific_prerequisites;_reverse_prerequisites(plan,docs)
+    assert len(owner._scientific_prerequisites(plan,docs,spec))==12
+    for fault in('normal_schema','normal_order','ascending_receipt','wrong_prefix','wrong_cold_rows'):
+        p,d=copy.deepcopy((plan,docs))
+        if fault=='normal_schema':d['warm_plan']['schema_version']=owner.SCHEMA
+        elif fault=='normal_order':d['cold_plan']['training_order_identity']='chronological'
+        elif fault=='ascending_receipt':d['warm_restore_receipt']['selected_canonical_batches']=[0,3693]
+        elif fault=='wrong_prefix':d['cold_replay_receipt']['consumed_canonical_batches']=[3693,3692]
+        else:d['cold_result']['counts']={**d['cold_result']['counts'],'forward_rows':22}
+        with pytest.raises(ValueError):owner._scientific_prerequisites(p,d,spec)
+
+
+def test_reverse_mechanics_keeps_canonical_zero_96_gradient_probe_and_forward_owners_unchanged():
+    import ast,subprocess
+    from pathlib import Path
+    repo=Path(__file__).resolve().parents[1];file='gx1/audit/native_m5_horizon_path_study_v1.py'
+    old=subprocess.check_output(['git','show','3b1c4075fd9d8a0eaaa279cb2f5bda8433516c83:'+file],cwd=repo,text=True)
+    current=(repo/file).read_text()
+    def functions(text):return {n.name:ast.get_source_segment(text,n)for n in ast.parse(text).body if isinstance(n,ast.FunctionDef)}
+    a,b=functions(old),functions(current)
+    for name in('_context','_forward','_loss','step','score_packet','_readout','_gradient_probe'):
+        assert a[name]==b[name],name
+    assert 'take=np.arange(96,dtype=np.int64)'in b['_gradient_probe']
+    scope=owner.base.read(owner.ORDER_SCOPE)
+    for name,h in scope['frozen_other_runtime_owners'].items():assert owner.base.sha(repo/name)==h,name
+
+
+def test_reverse_logical_cursor_tracks_update_flags_without_reinterpreting_canonical_id():
+    from gx1.audit import native_future_state_training_v1 as train
+    plan=_reverse({'role':'scientific','metadata':{'train_batch_support':{'batches':3694,'any_known_by_batch':[True]*3694}}})
+    schedule=owner._schedule(plan)
+    assert train.position(schedule,1)=={'logical_cursor':1,'completed_passes':0,'next_batch_in_pass':1,'optimizer_updates':1,'skipped_batches':0}
+    assert schedule['canonical_batch_order'][:1]==[3693]
+    assert train.position(schedule,3694)['completed_passes']==1
+    assert train.position(schedule,3694)['optimizer_updates']==3694

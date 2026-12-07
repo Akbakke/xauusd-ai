@@ -2,7 +2,7 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_WEAK_DIRECTION_DIAGNOSIS_PRESERVED_ORDER_CONTROL_SOURCE_DESIGN`.
+`M5_H48_ORDER_ONLY_SOURCE_AND_BACKUP_QUALIFIED`.
 Målet er nyttig retning5minutter–flere timer medliten konservativ preMFE-MAE.
 Målet er aktivt/ikkeoppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
@@ -27,7 +27,19 @@ EgenINITIAL/WARM/COLD ogDATA002 er bevart. Énpass beviser ikke konvergens/umuli
 Neste vedtatte falsifiserbare design: én freshfactory order-only-kontroll medhele
 TRAIN-batcher besøkt3693..0, menallebarsekvenserinniinputvinduer beholderkronologi.
 Samme data/masker/norm/RMS/336vekter/model/seed/AdamW/3694updates/ettpass.
-Originale ferdigeSCI er kontroll; ingen nyplan er publisert/fit admittedennå. Ny scope,
+Originale ferdigeSCI er kontroll; ingen nyplan er publisert/fit admittedennå.
+Ny immutable order-only-scope tillater kun fireR-eiere (worker/execution/deres2tester)
+og privatbackupadapter. Kildeendringen er kvalifisert:86fokuserte tester og
+15uavhengige statiske kontroller består, alle278beskyttedeeiere uendret.
+Modeller/targets/provider/cap/sharedfull10 endresikke. Privatv011-backup er kvalifisert4faeeb12…:7nyeguardmetoder bestått/2berørteQ-bindingsjekker.
+Kun nye reverse_documents hadde kopiertgammelQ/schema; minimalrettelse i nygren
+besto berørteomkjøringer. Senereharness-tagfeil ble bare rettetiharness; kvitteringerbevart.
+Alle gamlebackupgrener/stream/fullsync/readback er uendret.
+Ferske rollemetadata/preflight/SOURCE/engangsadmisjon gjenstår før ekteNN.
+[Kildevurdering](docs/M5_H48_REVERSE_ORDER_SOURCE_REVIEW_20261207.json).
+Ny schema skiller reversevariant fra gammel; WARM/COLD/SCI_20261207_002
+er bare fremtidigenavn. Egen INITIAL_001 gjenbrukes kunmed uendretONLINE og
+fersk bitidentisk fullfactory; ingen tekniske initializervekter. Ny scope,
 kilde-/mekanikkvalifisering, fysiskSOURCE og eksakt engangsadmisjon kreves.
 [Diagnose](docs/M5_H48_FROZEN_PREDICTION_DIAGNOSIS_REVIEW_20261207.json).
 
