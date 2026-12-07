@@ -257,3 +257,97 @@ def test_attached_tiny_encoder_autograd_without_optimizer(setup):
     r['loss'].backward()
     assert m.backbone.seq_proj.weight.grad.abs().sum()>0 and m.backbone.entry_q_joint_in.weight.grad.abs().sum()>0
     assert m.readout.weight.grad.abs().sum()>0 and m.backbone.head_entry_action_q.weight.grad is None
+
+
+# New conditional task tests use the existing synthetic native factory fixture.
+def first_side_setup(setup,monkeypatch):
+    args=copy.deepcopy(setup[0]);task=args['task_contract']
+    task.update(model_function=owner.FIRST_SIDE_MODEL_FUNCTION,horizon_minutes=list(range(5,241,5)),nominal_batch_rows=96,
+        meaning='P(first_UP_given_first_side_identifiable_by_H_and_issue_inputs)',
+        ledger_task={'contract_sha256':'5'*64},ledger_certificate={'contract_sha256':'6'*64})
+    args['task_contract']=seal(task);args['target_certificate']=seal({'task_contract_sha256':args['task_contract']['contract_sha256']})
+    p=np.full(48,1/3,np.float64);factory=(np.log(p)-np.log1p(-p)).astype(np.float32).astype(np.float64)
+    args['fit_statistics']=seal({'schema_version':owner.targets.FIRST_SIDE_SCHEMA+'_FIT_statistics','status':'QUALIFIED',
+        'rows':6,'nominal_batch_rows':96,'horizon_minutes':list(range(5,241,5)),
+        'known_counts':[6]*48,'UP_counts':[2]*48,'DOWN_counts':[4]*48,'global_known_first_cells':288,
+        'probability_UP_float64':p.tolist(),'factory_logits_float32':factory.tolist(),
+        'supervision_headers':{'first_UP':{'sha256':'7'*64},'first_side_known':{'sha256':'8'*64}},
+        'horizon_class_or_utility_weights':False})
+    monkeypatch.setattr(owner.targets,'require_first_side_model_data',lambda t,c,s:(copy.deepcopy(t),copy.deepcopy(c),copy.deepcopy(s)))
+    return args,setup[1]
+
+
+class TestFirstSideConditionalModel:
+    def test_fresh_full_native_route_factory_output_and_frozen_membership(self,setup,monkeypatch):
+        args,calls=first_side_setup(setup,monkeypatch);torch.manual_seed(73);model=owner.build_first_side_model(**args)
+        out=model(seq_x=torch.tensor([[[.2,-.3]],[[-.4,.5]]]))
+        assert calls==['unchanged_native_factory_stub']and model.readout.out_features==48
+        assert model.readout.weight.count_nonzero()==0
+        assert torch.equal(out[owner.FIRST_SIDE_LOGIT_KEY],model.first_side_initial_logits[None].expand(2,-1))
+        assert out[owner.FIRST_SIDE_VALID_KEY].all()and set(out)=={owner.FIRST_SIDE_LOGIT_KEY,owner.FIRST_SIDE_VALID_KEY}
+        spec=model.research_objective
+        assert spec['backbone_geometry']=={'local':96,'M5':16,'M15':64,'H1':96,'H4':96,'D1':252}
+        assert spec['timeframes']==['M5','M15','H1','H4','D1']and spec['global_known_first_cells']==288
+        assert spec['new_own_INITIAL_required']and not spec['old_checkpoints_may_initialize_new_science']
+        assert not spec['known_no_hit_is_FLAT']and not spec['unconditional_first_UP_probability']
+        assert model.backbone.head_entry_action_q.weight.requires_grad is False
+        with pytest.raises(ValueError,match='FEATURE_KEYS'):model(seq_x=torch.zeros(1,1,2),first_side_known=torch.ones(1,48))
+
+    def test_new_metadata_gate_precedes_factory_and_preserves_normalizer(self,setup,monkeypatch):
+        args,calls=first_side_setup(setup,monkeypatch);args['input_normalization']['fit_population']['issue_rows']+=1
+        with pytest.raises(ValueError,match='FULL_TRAIN_POPULATION'):owner.build_first_side_model(**args)
+        assert calls==[]
+        args,calls=first_side_setup(setup,monkeypatch)
+        def reject(*_):raise ValueError('UNQUALIFIED_FIRST_SIDE_DATA')
+        monkeypatch.setattr(owner.targets,'require_first_side_model_data',reject)
+        with pytest.raises(ValueError,match='UNQUALIFIED_FIRST_SIDE_DATA'):owner.build_first_side_model(**args)
+        assert calls==[]
+
+    def test_strict_restore_rejects_new_buffers_and_frozen_state(self,setup,monkeypatch):
+        args,_=first_side_setup(setup,monkeypatch);model=owner.build_first_side_model(**args);state=copy.deepcopy(model.state_dict())
+        model.load_state_dict(state)
+        for key in('first_side_global_known_cells','backbone.head_entry_action_q.weight'):
+            bad=copy.deepcopy(state);bad[key].view(-1)[0]+=1
+            with pytest.raises(ValueError,match='IMMUTABLE'):model.load_state_dict(bad)
+        with pytest.raises(ValueError,match='STRICT'):model.load_state_dict(state,strict=False)
+        bad=copy.deepcopy(state);bad['readout.bias']=bad['readout.bias'][:-1]
+        with pytest.raises(ValueError):model.load_state_dict(bad)
+
+    def test_fixed_M_loss_tail_additivity_unknown_gradient_and_extremes(self,setup,monkeypatch):
+        args,_=first_side_setup(setup,monkeypatch);stats=args['fit_statistics']
+        known=torch.zeros((2,48),dtype=torch.bool);known[0,:2]=True;known[1,0]=True
+        positive=torch.zeros_like(known);positive[0,0]=True
+        z=torch.zeros((2,48),dtype=torch.float32,requires_grad=True)
+        with torch.no_grad():z[~known]=float('nan')
+        result=owner.first_side_loss(z,positive,known,stats);factor=(6/96)/288
+        assert result['loss'].dtype==torch.float64 and result['fixed_all_issue_loss_scale']==factor
+        assert torch.allclose(result['loss'],torch.tensor(3*math.log(2)*factor,dtype=torch.float64))
+        parts=[owner.first_side_loss(z[i:i+1],positive[i:i+1],known[i:i+1],stats)['loss']for i in range(2)]
+        assert torch.allclose(result['loss'],sum(parts))
+        result['loss'].backward();assert z.grad[~known].count_nonzero()==0 and torch.isfinite(z.grad).all()
+        assert z.grad[0,0]==-.5*factor and z.grad[1,0]==.5*factor
+        extreme=z.detach().clone().requires_grad_()
+        with torch.no_grad():extreme[known]=torch.where(positive[known],1000.,-1000.)
+        stable=owner.first_side_loss(extreme,positive,known,stats);stable['loss'].backward()
+        assert stable['batch_numerator']==0 and torch.isfinite(extreme.grad).all()
+
+    def test_all_null_is_None_and_resealed_or_unknown_labels_fail_closed(self,setup,monkeypatch):
+        args,_=first_side_setup(setup,monkeypatch);stats=args['fit_statistics']
+        z=torch.full((1,48),float('nan'),dtype=torch.float32,requires_grad=True);mask=torch.zeros((1,48),dtype=torch.bool)
+        result=owner.first_side_loss(z,mask,mask,stats)
+        assert result['loss']is None and not result['optimizer_step_allowed']and result['all_null_batch']
+        bad=copy.deepcopy(stats);bad['global_known_first_cells']+=1;bad=seal(bad)
+        with pytest.raises(ValueError):owner.first_side_loss(z,mask,mask,bad)
+        positive=mask.clone();positive[0,0]=True
+        with pytest.raises(ValueError,match='UNKNOWN_LABEL_SENTINEL'):owner.first_side_loss(z,positive,mask,stats)
+        with pytest.raises(ValueError):owner.first_side_loss(z.double(),mask,mask,stats)
+
+    def test_attached_encoder_gradients_without_any_optimizer(self,setup,monkeypatch):
+        args,_=first_side_setup(setup,monkeypatch);model=owner.build_first_side_model(**args)
+        with torch.no_grad():model.readout.weight.fill_(.01)
+        out=model(seq_x=torch.tensor([[[.2,-.3]],[[-.4,.5]]]))
+        known=torch.ones((2,48),dtype=torch.bool);positive=torch.zeros_like(known);positive[0]=True
+        owner.first_side_loss(out[owner.FIRST_SIDE_LOGIT_KEY],positive,known,args['fit_statistics'])['loss'].backward()
+        assert model.backbone.seq_proj.weight.grad.abs().sum()>0
+        assert model.backbone.entry_q_joint_in.weight.grad.abs().sum()>0
+        assert model.readout.weight.grad.abs().sum()>0 and model.backbone.head_entry_action_q.weight.grad is None

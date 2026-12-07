@@ -295,3 +295,135 @@ def require_model_data(task,certificate,stats):
     decoded=np.asarray(factory[1],np.float64);gap=np.asarray(factory[2],np.float64)
     _need(np.all((means[:,:,0]==0)|(decoded[:,:,0]>0))and np.all(((means[:,:,1]-means[:,:,0])==0)|(gap>0)),'FACTORY_NO_POSITIVE_COLLAPSE')
     return task,cert,stats
+
+
+# Separate conditional first-side task; original hazard/mark contracts remain unchanged.
+FIRST_SIDE_SCHEMA='gx1_native_m5_first_side_conditional_targets_v1'
+FIRST_SIDE_MODEL_FUNCTION='native_m5_first_side_conditional'
+FIRST_SIDE_HORIZONS=list(range(5,241,5))
+
+
+def first_side_labels(ledger,lead):
+    """Exact audited order evidence; later occurrence never supplies missing order."""
+    _need(type(lead)is int and 1<=lead<=48,'FIRST_SIDE_LEAD')
+    event,end=ledger['event_lead'],ledger['risk_end_lead'];up,down=event[:,0],event[:,1]
+    first_up=(up>0)&(up<=lead)&(end[:,1]>=up)&((down==0)|(up<down))
+    first_down=(down>0)&(down<=lead)&(end[:,0]>=down)&((up==0)|(down<up))
+    first_known=first_up|first_down
+    no_hit=(end>=lead).all(axis=1)&((event==0)|(event>lead)).all(axis=1)
+    same_bar=(up>0)&(up<=lead)&(up==down);other_unknown=~(first_known|no_hit|same_bar)
+    _need(np.all(first_up.astype(np.int8)+first_down+no_hit+same_bar+other_unknown==1),'FIRST_SIDE_PARTITION')
+    seen=ledger['first_observed_positive_lead'];positive=(seen>0)&(seen<=lead)
+    negative=(end>=lead)&((event==0)|(event>lead))
+    _need(not np.any(positive&negative),'FIRST_SIDE_DISJOINT_OCCURRENCE_EVIDENCE')
+    known=positive|negative
+    strata={'known_only_one_occurrence':first_known&known.all(axis=1)&~positive.all(axis=1),
+        'later_both_occurrence':first_known&positive.all(axis=1),
+        'other_side_occurrence_UNKNOWN':first_known&~known.all(axis=1)}
+    _need(np.array_equal(sum(mask.astype(np.int8)for mask in strata.values()),first_known.astype(np.int8)),
+        'FIRST_SIDE_STRATA_PARTITION')
+    return first_up,first_down,no_hit,same_bar,other_unknown,strata
+
+
+def first_side_supervision(ledger,horizon_minutes):
+    _need(horizon_minutes==FIRST_SIDE_HORIZONS,'FIRST_SIDE_ALL48_HORIZONS')
+    n=len(ledger['issue_ns']);positive=np.empty((n,48),bool);known=np.empty_like(positive)
+    for j in range(48):
+        up,down,*_=first_side_labels(ledger,j+1);positive[:,j]=up;known[:,j]=up|down
+    positive.flags.writeable=known.flags.writeable=False
+    return positive,known
+
+
+def define_first_side_task(ledger_task,ledger_certificate):
+    task=_task(ledger_task);cert=_certificate(ledger_certificate,task)
+    _need(task['horizon_minutes']==FIRST_SIDE_HORIZONS,'FIRST_SIDE_ALL48_HORIZONS')
+    return _seal({'schema_version':FIRST_SIDE_SCHEMA+'_task','model_function':FIRST_SIDE_MODEL_FUNCTION,
+        'ledger_task':task,'ledger_certificate':cert,
+        **{k:task[k]for k in('rows','lower_ns','fit_cutoff_ns','issue_ns_sha256','source_rows_sha256','horizon_minutes','nominal_batch_rows')},
+        'meaning':'P(first_UP_given_first_side_identifiable_by_H_and_issue_inputs)',
+        'truth_owner':'gx1.contracts.native_m5_first_hit_opportunity_targets_v1.first_side_labels',
+        'same_bar_order_known':False,'known_no_hit_is_FLAT':False,'future_outcome_filter':False,
+        'all_identified_first_side_including_later_BOTH':True,'risk_or_MAE_filter':False,
+        'input_normalization_refit':False,'future_target_metadata_as_model_input':False,'TEST_authorized':False})
+
+
+def _first_side_task(value):
+    task=_sealed(value,'FIRST_SIDE_TASK_SEAL')
+    _need(task==define_first_side_task(task['ledger_task'],task['ledger_certificate']),'FIRST_SIDE_TASK_IDENTITY')
+    return task
+
+
+def make_first_side_target_certificate(arrays,task_contract):
+    task=_first_side_task(task_contract);ledger_cert=task['ledger_certificate']
+    validate_arrays(arrays,task['ledger_task'])
+    _need(_headers(arrays)==ledger_cert['array_headers'],'FIRST_SIDE_EXACT_LEDGER_BYTES')
+    positive,known=first_side_supervision(arrays,task['horizon_minutes']);n=task['rows']
+    batch_counts=[int(known[left:left+96].sum())for left in range(0,n,96)]
+    return _seal({'schema_version':FIRST_SIDE_SCHEMA+'_target_certificate','population_role':'TRAIN',
+        'task_contract_sha256':task['contract_sha256'],'ledger_certificate_sha256':ledger_cert['contract_sha256'],
+        **{k:task[k]for k in('rows','fit_cutoff_ns','issue_ns_sha256','source_rows_sha256','horizon_minutes','nominal_batch_rows')},
+        'source_ref':ledger_cert['source_ref'],'array_headers':ledger_cert['array_headers'],
+        'supervision_headers':_headers({'first_UP':positive,'first_side_known':known}),
+        'known_counts':known.sum(axis=0,dtype=np.int64).tolist(),'UP_counts':positive.sum(axis=0,dtype=np.int64).tolist(),
+        'DOWN_counts':(known&~positive).sum(axis=0,dtype=np.int64).tolist(),
+        'batch_support':{'nominal_batch_rows':96,'batches':len(batch_counts),'tail_rows':n-(len(batch_counts)-1)*96,
+            'any_first_side_by_batch':[count>0 for count in batch_counts],'known_first_cells_by_batch':batch_counts},
+        'target_statistics_fits':0,'input_normalization_refit':False,'future_target_metadata_as_model_input':False,'TEST_rows':0})
+
+
+def _first_side_certificate(certificate,task):
+    cert=_sealed(certificate,'FIRST_SIDE_CERTIFICATE_SEAL');n=task['rows'];old=task['ledger_certificate']
+    _need(cert.get('schema_version')==FIRST_SIDE_SCHEMA+'_target_certificate'and cert.get('population_role')=='TRAIN'
+        and cert.get('task_contract_sha256')==task['contract_sha256']and cert.get('ledger_certificate_sha256')==old['contract_sha256']
+        and all(cert.get(k)==task[k]for k in('rows','fit_cutoff_ns','issue_ns_sha256','source_rows_sha256','horizon_minutes','nominal_batch_rows'))
+        and cert.get('source_ref')==old['source_ref']and cert.get('array_headers')==old['array_headers']
+        and all(type(cert.get(k))is int and cert[k]==0 for k in('target_statistics_fits','TEST_rows'))
+        and cert.get('input_normalization_refit')is cert.get('future_target_metadata_as_model_input')is False,'FIRST_SIDE_CERTIFICATE_IDENTITY')
+    headers=cert['supervision_headers'];_need(set(headers)=={'first_UP','first_side_known'},'FIRST_SIDE_SUPERVISION_KEYS')
+    for header in headers.values():
+        _need(set(header)=={'dtype','shape','sha256'}and header['dtype']=='|b1'and header['shape']==[n,48]
+            and type(header['sha256'])is str and len(header['sha256'])==64 and all(c in'0123456789abcdef'for c in header['sha256']),
+            'FIRST_SIDE_SUPERVISION_HEADER')
+    for key in('known_counts','UP_counts','DOWN_counts'):
+        values=cert[key];_need(type(values)is list and len(values)==48 and all(type(v)is int and 0<=v<=n for v in values),'FIRST_SIDE_COUNTS')
+    known,up,down=(np.asarray(cert[k],np.int64)for k in('known_counts','UP_counts','DOWN_counts'))
+    _need(np.array_equal(known,up+down),'FIRST_SIDE_CLASS_COUNT_CLOSURE')
+    support=cert['batch_support'];b=(n+95)//96;counts=support['known_first_cells_by_batch']
+    _need(set(support)=={'nominal_batch_rows','batches','tail_rows','any_first_side_by_batch','known_first_cells_by_batch'}
+        and all(type(support[k])is int for k in('nominal_batch_rows','batches','tail_rows'))
+        and support['nominal_batch_rows']==96 and support['batches']==b and support['tail_rows']==n-(b-1)*96
+        and type(counts)is list and len(counts)==b and all(type(v)is int and 0<=v<=min(96,n-i*96)*48 for i,v in enumerate(counts))
+        and support['any_first_side_by_batch']==[v>0 for v in counts]
+        and all(type(v)is bool for v in support['any_first_side_by_batch'])and sum(counts)==int(known.sum()),'FIRST_SIDE_BATCH_SUPPORT')
+    return cert
+
+
+def _first_side_statistics(task,cert):
+    known=np.asarray(cert['known_counts'],np.int64);up=np.asarray(cert['UP_counts'],np.int64)
+    supported=(up>0)&(up<known);qualified=bool(supported.all());p=np.full(48,np.nan,np.float64)
+    nonempty=known>0;p[nonempty]=up[nonempty]/known[nonempty]
+    factory=(np.log(p)-np.log1p(-p)).astype(np.float32).astype(np.float64).tolist()if qualified else None
+    return _seal({'schema_version':FIRST_SIDE_SCHEMA+'_FIT_statistics','status':'QUALIFIED'if qualified else'BLOCKED_SUPPORT',
+        'task_contract_sha256':task['contract_sha256'],'target_certificate_sha256':cert['contract_sha256'],
+        **{k:task[k]for k in('rows','fit_cutoff_ns','issue_ns_sha256','source_rows_sha256','horizon_minutes','nominal_batch_rows')},
+        'supervision_headers':cert['supervision_headers'],'known_counts':cert['known_counts'],'UP_counts':cert['UP_counts'],
+        'DOWN_counts':cert['DOWN_counts'],'global_known_first_cells':int(known.sum()),'batch_support':cert['batch_support'],
+        'probability_UP_float64':np.where(np.isfinite(p),p,None).tolist(),'factory_logits_float32':factory,
+        'blocked_horizons':[int(j)for j in np.flatnonzero(~supported)],'target_statistics_fits':1,'FIT_population_count':1,
+        'input_normalization_refit':False,'SCORE_statistics':False,'epsilon_used':False,'clipping_used':False,
+        'horizon_class_or_utility_weights':False,'model_constructions':0,'NN_forwards':0,'TEST_rows':0})
+
+
+def fit_first_side_statistics(arrays,task_contract,certificate):
+    task=_first_side_task(task_contract);cert=_first_side_certificate(certificate,task)
+    _need(make_first_side_target_certificate(arrays,task)==cert,'FIRST_SIDE_STATISTICS_EXACT_BYTES')
+    return _first_side_statistics(task,cert)
+
+
+def require_first_side_model_data(task,certificate,stats):
+    task=_first_side_task(task);cert=_first_side_certificate(certificate,task);stats=_sealed(stats,'FIRST_SIDE_STATISTICS_SEAL')
+    _need(stats==_first_side_statistics(task,cert)and stats['status']=='QUALIFIED'
+        and all(type(stats.get(k))is int and stats[k]==v for k,v in
+            (('target_statistics_fits',1),('FIT_population_count',1),('model_constructions',0),('NN_forwards',0),('TEST_rows',0))),
+        'FIRST_SIDE_QUALIFIED_TRAIN_STATISTICS')
+    return task,cert,stats

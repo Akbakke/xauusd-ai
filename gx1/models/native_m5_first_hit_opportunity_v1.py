@@ -322,3 +322,166 @@ def observed_prefix_loss(logits,mark_means,compact_batch,stats,declared_open):
         'mark_counts':events,'raw_mark_squared_sums':raw,'normalized_mark_squared_sums':normalized,
         'batch_numerator':numerator,'fixed_all_issue_loss_scale':factor,'global_trajectory_denominator':2*rows,
         'predicted_probability_weight_on_mark_loss':False}
+
+
+# Separate conditional first-side function; no changes to the hazard/mark model.
+FIRST_SIDE_SCHEMA='gx1_native_m5_first_side_conditional_v1'
+FIRST_SIDE_MODEL_FUNCTION=targets.FIRST_SIDE_MODEL_FUNCTION
+FIRST_SIDE_LOGIT_KEY='m5_first_side_UP_logits'
+FIRST_SIDE_VALID_KEY='m5_first_side_prediction_valid'
+
+
+def first_side_contract(*,input_normalization,input_binding,architecture,task_contract,target_certificate,fit_statistics):
+    binding=reference.native.require_native_bar_input_binding(input_binding)
+    norm=reference.normalization.require_native_m5_input_normalization_contract(input_normalization)
+    profile=reference.families.compile_technical_only_entry_execution_profile()
+    expected={'name':profile['name'],'contract_sha256':profile['contract_sha256']}
+    _need(binding['schema_version']=='gx1_native_m5_bar_direction_inputs_v1'
+        and binding['execution_profile']==norm['execution_profile']==expected
+        and binding['input_normalization_sha256']==norm['contract_sha256']
+        and binding['source_axes_sha256']==norm['source_axes_sha256']
+        and binding['feature_provider_contract_sha256']==norm['feature_provider_contract_sha256'],'FIRST_SIDE_PURE_XAU_INPUT_IDENTITY')
+    task,cert,stats=targets.require_first_side_model_data(task_contract,target_certificate,fit_statistics)
+    pop=norm['fit_population'];n=task['rows']
+    _need(task['model_function']==FIRST_SIDE_MODEL_FUNCTION and task['horizon_minutes']==targets.FIRST_SIDE_HORIZONS
+        and type(n)is int and n>0 and type(task['nominal_batch_rows'])is int and task['nominal_batch_rows']==96
+        and pop['cutoff_ns']==task['fit_cutoff_ns']and pop['issue_rows']==n
+        and pop['selected_issue_ns_sha256']==task['issue_ns_sha256']
+        and pop['selected_source_rows_sha256']==task['source_rows_sha256'],'FIRST_SIDE_EXACT_FULL_TRAIN_POPULATION')
+    keys={'dropout','multi_tf_num_layers','multi_tf_scale','specialist_num_layers','specialist_fusion_scale','cross_family_fusion_scale'}
+    _need(type(architecture)is dict and set(architecture)==keys,'FIRST_SIDE_ARCHITECTURE_KEYS')
+    for key,value in architecture.items():
+        _need((type(value)is int and value>0)if key.endswith('num_layers')else
+            (type(value)in(int,float)and math.isfinite(value)and(0<=value<1 if key=='dropout'else value>0)),'FIRST_SIDE_ARCHITECTURE_VALUE')
+    logits=_nested(stats['factory_logits_float32'],(48,),'FIRST_SIDE_FACTORY_LOGITS',encoded=True)
+    known=_nested(stats['known_counts'],(48,),'FIRST_SIDE_KNOWN_COUNTS',integer=True)
+    up=_nested(stats['UP_counts'],(48,),'FIRST_SIDE_UP_COUNTS',integer=True)
+    down=_nested(stats['DOWN_counts'],(48,),'FIRST_SIDE_DOWN_COUNTS',integer=True)
+    priors=_nested(stats['probability_UP_float64'],(48,),'FIRST_SIDE_PRIORS')
+    total=stats['global_known_first_cells']
+    _need(type(total)is int and total==sum(known)>0 and all(0<up[j]<known[j]<=n and known[j]==up[j]+down[j]
+        and priors[j]==up[j]/known[j]for j in range(48)),'FIRST_SIDE_QUALIFIED_SUPPORT')
+    from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import CtxModelConfig
+    value={'schema_version':FIRST_SIDE_SCHEMA,'model_function':FIRST_SIDE_MODEL_FUNCTION,'input_binding':copy.deepcopy(binding),
+        'input_normalization_sha256':norm['contract_sha256'],'architecture':copy.deepcopy(architecture),
+        'backbone_geometry':reference.native.native_bar_backbone_geometry(),'d_model':CtxModelConfig.__dataclass_fields__['d_model'].default,
+        'task_contract_sha256':task['contract_sha256'],'target_certificate_sha256':cert['contract_sha256'],
+        'fit_statistics_sha256':stats['contract_sha256'],'ledger_task_sha256':task['ledger_task']['contract_sha256'],
+        'ledger_certificate_sha256':task['ledger_certificate']['contract_sha256'],
+        'horizon_minutes':copy.deepcopy(task['horizon_minutes']),'horizon_count':48,'FIT_rows':n,
+        'fit_cutoff_ns':task['fit_cutoff_ns'],'FIT_issue_ns_sha256':task['issue_ns_sha256'],
+        'FIT_source_rows_sha256':task['source_rows_sha256'],'nominal_batch_rows':96,
+        'known_counts':known,'UP_counts':up,'DOWN_counts':down,'global_known_first_cells':total,
+        'probability_UP_float64':priors,'factory_logits_float32':logits,'supervision_headers':copy.deepcopy(stats['supervision_headers']),
+        'meaning':task['meaning'],'readout':'fresh_Linear_128_to_48_first_UP_conditional_logits',
+        'representation':'unchanged_full_native_entry_q_timeframe_hidden[:,0]',
+        'loss':'(N_TRAIN/Bnom)*masked_F64_BCE_sum/fixed_TRAIN_known_first_cells',
+        'horizon_class_or_utility_weights':False,'all_identified_first_side_including_later_BOTH':True,
+        'risk_or_MAE_filter':False,'known_no_hit_is_FLAT':False,'unconditional_first_UP_probability':False,
+        'cross_side_independence_assumed':False,'future_target_metadata_as_model_input':False,
+        'all_null_batch':'loss_None_consume_cursor_without_optimizer_scheduler_or_EMA_update',
+        'new_own_INITIAL_required':True,'old_checkpoints_may_initialize_new_science':False,
+        'comparability':'same_backbone_factory_route_new_head_shape_changes_RNG_draws_not_pure_loss_only_effect',
+        'normalization':'unchanged_genuine_provider_features_normalized_once_inside_existing_backbone',
+        'trainable_backbone_parameter_roots':list(REPRESENTATION_PARAMETER_ROOTS),
+        'unused_backbone_parameters':'frozen_excluded_from_optimizer_and_immutable_at_restore','timeframes':list(TIMEFRAMES),
+        'GC_external_macro_M1_inputs':False,'Entry_Exit_trade_authority':False,'training_admitted':False}
+    return {**value,'contract_sha256':reference._sha(value)}
+
+
+class NativeM5FirstSideConditionalModel(reference.NativeConditionalDirectionModel):
+    """Reuse native membership/strict restore; train only its full representation and new head."""
+    def __init__(self,backbone,*,input_normalization,input_binding,architecture,task_contract,target_certificate,fit_statistics):
+        nn.Module.__init__(self)
+        self._spec=first_side_contract(input_normalization=input_normalization,input_binding=input_binding,architecture=architecture,
+            task_contract=task_contract,target_certificate=target_certificate,fit_statistics=fit_statistics)
+        _need(type(backbone)is reference.native.EntryV10CtxHybridTransformer,'FIRST_SIDE_BACKBONE_TYPE')
+        self.backbone=backbone
+        for name,parameter in backbone.named_parameters():parameter.requires_grad_(name.split('.')[0]in REPRESENTATION_PARAMETER_ROOTS)
+        device=backbone.entry_q_joint_in.weight.device
+        self.readout=nn.Linear(self._spec['d_model'],48,device=device,dtype=torch.float32)
+        for name,values,dtype in self._immutable_buffers():self.register_buffer(name,torch.tensor(values,dtype=dtype,device=device))
+        with torch.no_grad():
+            self.readout.weight.zero_();self.readout.bias.copy_(self.first_side_initial_logits)
+        self._require_binding()
+
+    def _immutable_buffers(self):
+        s=self._spec
+        return(('first_side_model_sha256',list(bytes.fromhex(s['contract_sha256'])),torch.uint8),
+            ('first_side_horizon_minutes',s['horizon_minutes'],torch.int64),
+            ('first_side_train_known_counts',s['known_counts'],torch.int64),('first_side_train_UP_counts',s['UP_counts'],torch.int64),
+            ('first_side_train_DOWN_counts',s['DOWN_counts'],torch.int64),
+            ('first_side_global_known_cells',[s['global_known_first_cells']],torch.int64),
+            ('first_side_train_rows',[s['FIT_rows']],torch.int64),('first_side_nominal_batch_rows',[96],torch.int64),
+            ('first_side_initial_logits',s['factory_logits_float32'],torch.float32))
+
+    def _require_binding(self):
+        s=self._spec
+        _need(s.get('contract_sha256')==reference._sha({k:v for k,v in s.items()if k!='contract_sha256'}),'FIRST_SIDE_MODEL_SPEC_HASH')
+        body,binding=self.backbone,s['input_binding'];norm=body._input_normalization_contract
+        _need(body.gc_mtf_history is None and body._native_bar_direction_only is True
+            and body.cfg.dynamic_m5_query_minutes is None and body.entry_execution_profile==binding['execution_profile']
+            and body.cfg.d_model==s['d_model']and norm['contract_sha256']==binding['input_normalization_sha256']
+            and norm['source_axes_sha256']==binding['source_axes_sha256']
+            and norm['feature_provider_contract_sha256']==binding['feature_provider_contract_sha256']
+            and all(getattr(body.cfg,key)==value for key,value in s['architecture'].items())
+            and body.cfg.seq_len==s['backbone_geometry']['local']
+            and all(getattr(body.cfg,tf.lower()+'_seq_len')==s['backbone_geometry'][tf]for tf in TIMEFRAMES),'FIRST_SIDE_BODY_IDENTITY')
+        body.require_input_normalization_state();device=body.entry_q_joint_in.weight.device
+        for name,values,dtype in self._immutable_buffers():
+            actual=getattr(self,name);expected=torch.tensor(values,dtype=dtype,device=device)
+            _need(actual.dtype==dtype and actual.device==device and torch.equal(actual,expected),'FIRST_SIDE_IMMUTABLE_BUFFER:'+name)
+        _need(type(self.readout)is nn.Linear and self.readout.in_features==s['d_model']and self.readout.out_features==48
+            and all(p.requires_grad and p.dtype==torch.float32 and p.device==device and bool(torch.isfinite(p).all())for p in self.readout.parameters()),
+            'FIRST_SIDE_READOUT_BINDING')
+        for name,parameter in body.named_parameters():
+            _need(parameter.requires_grad==(name.split('.')[0]in REPRESENTATION_PARAMETER_ROOTS),'FIRST_SIDE_TRAINABLE_PARAMETER_MASK')
+
+    def forward(self,**features):
+        self._require_binding()
+        _need(set(features)==reference.native._native_bar_feature_keys(self._spec['input_binding'])
+            and all(isinstance(v,torch.Tensor)for v in features.values()),'FIRST_SIDE_FEATURE_KEYS')
+        output=self.backbone(**features,research_representation_only=True,research_timeframe_representations=True)
+        hidden=output['entry_q_timeframe_hidden']
+        _need(hidden.dtype==torch.float32 and hidden.shape==(features['seq_x'].shape[0],len(TIMEFRAMES),self._spec['d_model'])
+            and bool(torch.isfinite(hidden).all()),'FIRST_SIDE_HIDDEN_AXIS')
+        logits=self.readout(hidden[:,0]);_need(bool(torch.isfinite(logits).all()),'FIRST_SIDE_FINITE_LOGITS')
+        return {FIRST_SIDE_LOGIT_KEY:logits,FIRST_SIDE_VALID_KEY:torch.ones_like(logits,dtype=torch.bool)}
+
+
+def build_first_side_model(*,input_normalization,input_binding,architecture,task_contract,target_certificate,fit_statistics,device):
+    first_side_contract(input_normalization=input_normalization,input_binding=input_binding,architecture=architecture,
+        task_contract=task_contract,target_certificate=target_certificate,fit_statistics=fit_statistics)
+    backbone=reference.native.build_native_bar_direction_model(input_normalization=input_normalization,
+        input_binding=input_binding,architecture=architecture,device=device,return_backbone_only=True)
+    return NativeM5FirstSideConditionalModel(backbone,input_normalization=input_normalization,input_binding=input_binding,
+        architecture=architecture,task_contract=task_contract,target_certificate=target_certificate,fit_statistics=fit_statistics).to(device)
+
+
+def first_side_loss(logits,positive,known,statistics):
+    """Gather known cells before BCE; fixed full-TRAIN M and nominal batch scale."""
+    stats=targets._sealed(statistics,'FIRST_SIDE_LOSS_STATISTICS_SEAL')
+    n,nominal,total=(stats[k]for k in('rows','nominal_batch_rows','global_known_first_cells'))
+    _need(stats['schema_version']==targets.FIRST_SIDE_SCHEMA+'_FIT_statistics'and stats['status']=='QUALIFIED'
+        and stats['horizon_minutes']==targets.FIRST_SIDE_HORIZONS
+        and type(n)is int and n>0 and type(nominal)is int and nominal==96
+        and type(total)is int and total==sum(stats['known_counts'])>0
+        and stats['horizon_class_or_utility_weights']is False,'FIRST_SIDE_LOSS_FIXED_POPULATION')
+    _need(isinstance(logits,torch.Tensor)and logits.dtype==torch.float32 and logits.ndim==2
+        and 0<logits.shape[0]<=nominal and logits.shape[1]==48
+        and all(isinstance(v,torch.Tensor)and v.device==logits.device and v.dtype==torch.bool
+            and v.shape==logits.shape and not v.requires_grad for v in(positive,known)),'FIRST_SIDE_LOSS_AXES')
+    _need(not bool((positive&~known).any()),'FIRST_SIDE_UNKNOWN_LABEL_SENTINEL')
+    known_counts=known.sum(dim=0);up_counts=(positive&known).sum(dim=0);down_counts=(~positive&known).sum(dim=0)
+    for observed,key in((known_counts,'known_counts'),(up_counts,'UP_counts'),(down_counts,'DOWN_counts')):
+        train=torch.as_tensor(stats[key],device=logits.device,dtype=torch.int64)
+        _need(train.shape==(48,)and bool((train>0).all())and bool((observed<=train).all()),'FIRST_SIDE_LOSS_TRAIN_SUPPORT')
+    selected=logits[known].to(torch.float64);_need(bool(torch.isfinite(selected).all()),'FIRST_SIDE_KNOWN_LOGITS_FINITE')
+    values=F.softplus(torch.where(positive[known],-selected,selected))
+    grid=torch.zeros_like(logits,dtype=torch.float64).masked_scatter(known,values)
+    sums=grid.sum(dim=0);numerator=sums.sum();factor=(n/nominal)/total;supported=bool(known.any())
+    _need(bool(torch.isfinite(numerator)),'FIRST_SIDE_FINITE_LOSS')
+    return {'loss':factor*numerator if supported else None,'all_null_batch':not supported,'optimizer_step_allowed':supported,
+        'first_side_NLL_sums':sums,'known_counts':known_counts,'UP_counts':up_counts,'DOWN_counts':down_counts,
+        'batch_numerator':numerator,'fixed_all_issue_loss_scale':factor,'global_known_first_cells':total,
+        'horizon_class_or_utility_weights':False}

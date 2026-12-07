@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
+  "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Prepare one direct conditional first-side candidate with exact known-first masks and unweighted proper BCE; reuse full native inputs/backbone. No payload/model/training plan admitted. Physical PC restart before every optimizer-update job.",
+  "next_action": "Qualify one direct conditional first-side task/statistics/model within existing owners using synthetic CPU controls only; actual payload/model/fit closed. Preserve full native inputs. Physical reboot before EACH future optimizerupdate job.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
+    "current_activity": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Prepare one direct conditional first-side candidate with exact known-first masks and unweighted proper BCE; reuse full native inputs/backbone. No payload/model/training plan admitted. Physical PC restart before every optimizer-update job.",
+    "next_action": "Qualify one direct conditional first-side task/statistics/model within existing owners using synthetic CPU controls only; actual payload/model/fit closed. Preserve full native inputs. Physical reboot before EACH future optimizerupdate job.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
+    "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
     "observed_utc": "2026-12-07T20:51:01.885606+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
+      "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
       "observed_utc": "2026-12-07T20:51:01.885606+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Prepare one direct conditional first-side candidate with exact known-first masks and unweighted proper BCE; reuse full native inputs/backbone. No payload/model/training plan admitted. Physical PC restart before every optimizer-update job.",
+      "next_action": "Qualify one direct conditional first-side task/statistics/model within existing owners using synthetic CPU controls only; actual payload/model/fit closed. Preserve full native inputs. Physical reboot before EACH future optimizerupdate job.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -39374,7 +39374,7 @@
         }
       },
       "runtime_maintenance": {
-        "operator_instruction": "Husk å restarte pc’en en gang i blant så den ikke stopper opp",
+        "operator_instruction": "07.12.2026: fysisk PC restartes før HVER ny trening, også tekniske optimizerjobber, ved verifisert helmaskin-tomgang.",
         "recorded_utc": "2026-12-03T15:26:32.691409+00:00",
         "scope": "gx1-3090 Windows PC and WSL",
         "periodic_planned_restart_requested": true,
@@ -39384,7 +39384,7 @@
         "force_terminate_apps_or_jobs_authorized": false,
         "fresh_idle_boot_hardware_proof_required_after_restart": true,
         "consumed_plans_must_not_restart_automatically": true,
-        "current_status": "ACTIVE_07_19_SCHEDULE_SOURCE_GUARD_DEFERRED",
+        "current_status": "EACH_NEW_TRAINING_REBOOT_REQUIRED_CURRENT_SOURCE_BINDING_NOT_QUALIFIED",
         "last_verified_windows_uptime_hours": 7.174023918444444,
         "last_verified_windows_boot_utc": "2026-12-05T15:49:01.5000000Z",
         "readiness_observed_utc": "2026-12-03T15:27:53.5781101Z",
@@ -39405,7 +39405,7 @@
         "last_restart_windows_boot_utc": "2026-12-05T15:49:01.5000000Z",
         "last_restart_wsl_boot_id": "17186d7d-f395-4462-b8d2-9351b41298bd",
         "last_restart_windows_boot_id": 8,
-        "next_rule": "Use existing ACTIVE07/19Europe/Oslo automation only; each dispatch requires complete fresh whole-host idle and saved-work/backup proof. Skip busy or unknown; never force or relaunch consumed jobs.",
+        "next_rule": "Before EACH optimizer-update WARM/COLD/SCI job: preserve source/results/checkpoints and physicalbackup, verify wholehostidle and savedwork using existing guards, physically reboot withoutforce, verify changedWindowsboot and freshhardware/runtime proof, bind to exactlyone newqualifiedjob. Old07/19schedule is not sufficient evidence. No consumedplan relaunch.",
         "schedule_owner": "current_work.direction_low_adverse_work.long_term_edge_goal.restart_request",
         "last_verified_windows_uptime_observed_utc": "2026-12-05T22:59:27.9861064Z",
         "latest_boot_observation": {
@@ -39417,7 +39417,8 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PC_IDLE_MAINTENANCE_20261206_0700_001_REVIEW.json",
           "sha256": "51e942c6e40ec4183b62b24b6de56ae74e991e59e26d4ccc9c1e7882412cf55f"
         },
-        "maintenance_readiness_blocker": "EXISTING_MAINTENANCE_GUARDS_BOUND_TO_SUPERSEDED_SOURCE"
+        "maintenance_readiness_blocker": "Existing successful maintenanceprecheck is bound to supersededsource; locate/reuse exacthelper and requalify onlycurrent sourcebinding before any training. No reboot dispatched during source work.",
+        "exact_previous_helper_source_available": false
       },
       "mechanics_training_admitted": false,
       "next_observation_not_before_utc": null,
@@ -44330,7 +44331,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE",
+        "status": "M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46085,7 +46086,7 @@
         "frozen_zero_update_evaluation_is_not_training": true,
         "technical_PASS_or_TRAIN_fit_completes_goal": false,
         "TEST_live_paper_broker_orders_spending_promotion_authorized": false,
-        "current_measured_deficit": "AuditedDcontrast worse37/48TRAIN and47/48DEV; BOTH0 is not fullmarketdirection, so first-order opportunityside must be measured before loss/architecture choice."
+        "current_measured_deficit": "Direct first-side audit shows small overall ranking lift (JuneAUC0.49783–0.51338); laterBOTH JuneAUC0.47154–0.49994 and worse44/47H. One direct conditionalfirstside candidate selected; noFLAT/economic qualification."
       },
       "all_bar_truth_alignment_review": {
         "path": "/home/andre2/src/GX1_CURRENT/docs/M5_ALL_BAR_TRUTH_ALIGNMENT_REVIEW_20261207.json",
@@ -46210,6 +46211,34 @@
       "latest_first_side_review": {
         "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json",
         "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
+      },
+      "next_first_side_candidate": {
+        "status": "SOURCE_PREPARATION_ONLY",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_SCOPE_20261207_001.json",
+          "sha256": "9c15388763c62ca4ea79a67aaeac712df897089a85ee3dcb134522518c66f4ba"
+        },
+        "source_preparation_authorized": true,
+        "synthetic_CPU_tests_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "prepared_plan": null,
+        "physical_reboot_qualification_required_before_each_training": true,
+        "component_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_CONDITIONAL_SOURCE_REVIEW_20261208.json",
+          "sha256": "830f70b19537a21ef94089ff41e2a6b86b329f975c9fa6e4c96615a6494831f1"
+        },
+        "component_focused_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_20261207_002_RECEIPT.json",
+          "sha256": "38fb12dd76828c78a1da74d6d91ec9ca62c6cb2f24615f7486a99eb7c942e86e"
+        },
+        "component_status": "TARGET_MODEL_PASS_INTEGRATION_PENDING",
+        "integration_scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_SOURCE_SCOPE_20261207_001.json",
+          "sha256": "616aed55432fff2e9b292d520257bb1d37d6aaa634791537e8a55f1a4dee3604"
+        },
+        "jobs": {}
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

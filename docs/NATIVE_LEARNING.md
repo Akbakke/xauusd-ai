@@ -1486,7 +1486,7 @@ historikken. De gir ikke fem forskjellige prisgrenser. Dette er en egen
 oppgave, forskjellig fra de eldre TF-spesifikke ATR-/kvantilkontrollene over.
 240 minutter er første konfigurerbare beregningsprofil, ingen holdetidsregel.
 
-Hver issue har to uavhengige første-treff-forløp; begge sider kan treffe.
+Hver issue har to separate marginale første-treff-forløp; begge sider kan treffe.
 Bare sammenhengende kjente prefixer gir hazardeksponering, med erklærte
 ukestengte barer utelatt. Et positivt funn etter et uavklart gap beholdes som
 forekomstbevis, uten å bli en kjent første trefftid. Close-retur opphever
@@ -1573,3 +1573,45 @@ prøves som ukalibrert rangeringsscore mot først-UP/først-DOWN, med samme
 referanser/cohorts og alle48H; den er ikke en identifisert felles først-side-
 sannsynlighet. Først-only, senere-begge og UNKNOWN rapporteres separat.
 Ingen slik kontroll alene kvalifiserer hele OPP/NED/FLAT eller handel.
+
+
+### Direkte første-side-supervisjon (07.12, kildeklargjøring)
+
+Den frosne første-side-kontrollen viser bare et lite samlet rangeringsløft og
+svak juni-rekkefølge når begge sider senere treffer. Én valgt forbedring lærer
+derfor første side direkte. Alle48horisonter5–240min beholdes. En ny task og
+modellfunksjon predikerer P(førstUP | første side identifiserbar innenH, issueinput).
+Denne betingede komponenten predikerer ikke aktivitet eller markedstilstand FLAT.
+Ingen ubetinget fellesfordeling utledes fra gamle separate marginaler.
+
+Fasit bruker bare eksakte event_lead/risk_end-prefixer fra eksisterende kompakt-
+ledger. Tidlig UP er kjent først dersom DOWN-prefix dekker UP-tidspunktet og
+ingen tidligere eller samtidig DOWN er påvist; motsatt for DOWN. Sammebar-treff,
+uavklart gap og kjent ingen treff er separate tilstander. De to første er
+ordre-UNKNOWN; ingen treff er heller ikke automatisk FLAT. Et identifisert første
+treff forblir kjent selv om motsatt side senere sensureres.
+
+Alle kjente første-side-utfall inngår, inkludert senere-begge. Ingen trening
+filtreres på framtidig BOTH, MAE, gevinst eller modellkonfidens. Binærmasken og
+UP-labels hasjes, allbar-issueaksen bevares, og perH UP/DOWN/known-tellinger og
+B96-støtte må lukke. Begge klasser må finnes ved alle48H. TRAIN-prior er eksakt
+UP/known uten smoothing/clipping; F64-prior og F32-factorylogits føres separat.
+
+Tapet er ordinær stabil maskert BCE. Fast TRAIN-denominator er
+M=sum(issue,H)known_first_side; minibatchtap=(NTRAIN/Bnom)*BCEsum/M, også på hale.
+Det er ingen klasse-, horisont- eller utilityvekter. Nullstøtte gir ingen optimizer-,
+scheduler- eller EMAoppdatering. Score summerer NLL og deler på erklært denominator;
+batchtap gjennomsnittberegnes aldri som evalueringsscore.
+
+Full native8familier og M5/M15/H1/H4/D1, inputnormalisering, kronologiskB96, seed
+og AdamW gjenbrukes. Bare task/readout/tap endres. Ny geometri endrer RNG-forbruk,
+så sammenligningen isolerer ikke tapet alene. Egen fersk fullTRAIN INITIAL og
+WARM/COLD/full10 kreves før SCI; tekniske vekter initialiserer aldri SCI. Fysisk
+PC restartes ved verifisert tomgang før hver optimizeroppdaterende kjøring.
+
+Én forhåndsvalgt hypotese: direkte supervisjon forbedrer kandidatens betingede
+proper score og første-side-rangering mot egenINITIAL på uendret senere juni.
+Alle48H, også negative funn, og senere-begge beskrives. Ingen horisont/terskel
+velges på juni. Juni er gjenbrukt utviklings-VAL; framgang der kvalifiserer ikke
+TEST-generalisering, ubetinget kalibrering eller økonomi. Denne klargjøringen
+åpner bare kilde og syntetiske kontroller, ingen ekte payload/NN/fit.

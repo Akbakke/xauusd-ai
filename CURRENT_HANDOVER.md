@@ -1,8 +1,8 @@
-# CURRENT HANDOVER — GX1, 07.12.2026
+# CURRENT HANDOVER — GX1, 08.12.2026
 
 ## Aktivt mål og statuseier
 
-`M5_FIRST_HIT_FIRST_SIDE_REVIEW_COMPLETE_NEXT_DIRECT_SIDE_SOURCE`.
+`M5_FIRST_SIDE_CONDITIONAL_SOURCE_PREPARATION`.
 Det langsiktige målet er aktivt og ikke oppnådd: nyttige kausale M5-prognoser
 for senere LONG i oppgang, SHORT i nedgang og avståelse ved FLAT. Alle genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved
@@ -166,7 +166,19 @@ Minste nødvendige endring er ny sidefasit/tap/readout i eksisterende eiere;
 bevar fungerende marginal-hazard/marktask og alle konsumertplaner. Ny fersk
 fullTRAIN INITIAL og egen mekanikk/full10-kaldreplay kreves før SCI. Fysisk PC
 restartes ved verifisert tomgang før HVER jobb med optimizeroppdateringer.
-Ingen ny actualmodell-/treningsplan er admitert. Ikke gjenta fullførte auditer.
+Ny source-only scope og avgrenset integrasjonsscope er registrert i policy;
+bare kildearbeid og syntetiskeCPU-
+kontroller er åpnet. Ingen ekte payload/NN eller actualmodell-/treningsplan er admitert. Ikke gjenta fullførte auditer.
+Egen første-side-fasit/task/statistikk/readout/tap er implementert.20fokuserte
+metoder består (11nye og9delt-fasit); uendret gammel kilde/tester gjenbrukes
+med AST-bevis. Uavhengig review består. Integrasjon i eksisterende study/
+execution og ekte data/INITIAL/mekanikk gjenstår.
+[Komponentkvalifikasjon](docs/M5_FIRST_SIDE_CONDITIONAL_SOURCE_REVIEW_20261208.json).
+
+Eksisterende omstartsprecheck er bundet til eldre kilde, og eksakt privat helper
+ble ikke funnet i avgrenset kilde-/sesjonsoppslag. Kvalifiser minste nødvendige
+gjenbruk av eksisterende protokoll/vakter før neste trening; fysisk nyWindowsboot og alle vakter må
+bekreftes. Tidligere07/19-skjema oppfyller ikke alene kravet før hver trening.
 Senere uendret juni sammenlignes mot kandidatens egenINITIAL og gamle rangscore;
 ingen horisontvalg eller terskelsøk basert på resultatet.
 

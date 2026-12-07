@@ -322,4 +322,103 @@ class PrefixLedgerExtractionTests(unittest.TestCase):
                 self.assertEqual(errors,[errors[0]]*3)
 
 
+
+def first_side_case(n=8):
+    paths=np.tile(np.array([100.,100.2,99.8,100.]),(n,48,1))
+    for row in range(n):
+        side=0 if(n==8 and row in(0,4,6,7))or(n!=8 and row<96)else 1
+        if n==8 and row==3:continue
+        paths[row,0]=[100.,100.8,99.8,100.4]if side==0 else[100.,100.2,99.2,99.6]
+        if n==8 and row==2:paths[row,0]=[100.,100.8,99.2,100.]
+        if n==8 and row in(4,5,6):
+            at=3 if row==6 else 2
+            paths[row,at]=[100.,100.2,99.2,100.]if side==0 else[100.,100.8,99.8,100.]
+    arrays,sourcecert=packet(paths)
+    if n==8:
+        unknown(arrays,6,1);unknown(arrays,7,0)
+        sourcecert=certificate(arrays)
+    oldtask=t.define_task(sourcecert);ledger=t.derive_targets(arrays,sourcecert)
+    oldcert=t.make_target_certificate(ledger,oldtask,OWN_REF)
+    task=t.define_first_side_task(oldtask,oldcert);cert=t.make_first_side_target_certificate(ledger,task)
+    return ledger,task,cert,t.fit_first_side_statistics(ledger,task,cert)
+
+
+class FirstSideConditionalTargetsTests(unittest.TestCase):
+    def test_shared_truth_keeps_later_both_gap_unknown_and_nohit_separate(self):
+        ledger,task,cert,stats=first_side_case()
+        positive,known=t.first_side_supervision(ledger,t.FIRST_SIDE_HORIZONS)
+        self.assertEqual(positive[:,0].tolist(),[True,False,False,False,True,False,True,False])
+        self.assertEqual(known[:,0].tolist(),[True,True,False,False,True,True,True,False])
+        self.assertTrue(np.array_equal(known,np.broadcast_to(known[:,0,None],known.shape)))
+        self.assertEqual(int(t.first_side_labels(ledger,1)[2].sum()),1)
+        self.assertEqual(int(t.first_side_labels(ledger,1)[3].sum()),1)
+        self.assertTrue(t.first_side_labels(ledger,2)[5]['other_side_occurrence_UNKNOWN'][6])
+        self.assertTrue(t.first_side_labels(ledger,4)[5]['later_both_occurrence'][6])
+        changed=writable(ledger);changed['risk_mark_atr'][:]=999.
+        np.testing.assert_array_equal(t.first_side_supervision(changed,t.FIRST_SIDE_HORIZONS)[1],known)
+        self.assertFalse(positive.flags.writeable or known.flags.writeable)
+
+    def test_new_sealed_statistics_qualify_zero_late_event_bins_without_IO(self):
+        with mock.patch.object(np,'load',side_effect=AssertionError('NO_PAYLOAD_IO')):
+            ledger,task,cert,stats=first_side_case()
+            t.require_first_side_model_data(task,cert,stats)
+        self.assertEqual(stats['status'],'QUALIFIED');self.assertEqual(stats['known_counts'],[5]*48)
+        self.assertEqual(stats['UP_counts'],[3]*48);self.assertEqual(stats['DOWN_counts'],[2]*48)
+        self.assertEqual(stats['global_known_first_cells'],240)
+        self.assertEqual(stats['probability_UP_float64'],[.6]*48)
+        expected=np.float32(np.log(.6)-np.log1p(-.6))
+        self.assertEqual(stats['factory_logits_float32'],[float(expected)]*48)
+        self.assertEqual(cert['source_ref'],OWN_REF)
+        self.assertEqual(cert['array_headers'],task['ledger_certificate']['array_headers'])
+        self.assertEqual(stats['supervision_headers'],cert['supervision_headers'])
+        self.assertFalse(task['known_no_hit_is_FLAT']or task['future_target_metadata_as_model_input'])
+        self.assertEqual(task['model_function'],'native_m5_first_side_conditional')
+        self.assertEqual(task['ledger_certificate']['event_counts'][-1],[0,0])
+        with self.assertRaises(ValueError):t.require_model_data(task,cert,stats)
+
+    def test_mask_labels_and_resealed_prior_factory_or_task_tamper_rejected(self):
+        ledger,task,cert,stats=first_side_case()
+        for key in('probability_UP_float64','factory_logits_float32'):
+            bad=copy.deepcopy(stats);bad[key][0]+=.01;bad=t._seal({k:v for k,v in bad.items()if k!='contract_sha256'})
+            with self.assertRaises(ValueError):t.require_first_side_model_data(task,cert,bad)
+        bad=copy.deepcopy(cert);bad['supervision_headers']['first_side_known']['sha256']='0'*64
+        bad=t._seal({k:v for k,v in bad.items()if k!='contract_sha256'})
+        with self.assertRaises(ValueError):t.fit_first_side_statistics(ledger,task,bad)
+        bad=copy.deepcopy(cert);bad['batch_support']['batches']=True
+        bad=t._seal({k:v for k,v in bad.items()if k!='contract_sha256'})
+        with self.assertRaises(ValueError):t.require_first_side_model_data(task,bad,stats)
+        bad=copy.deepcopy(task);bad['future_outcome_filter']=True;bad=t._seal({k:v for k,v in bad.items()if k!='contract_sha256'})
+        with self.assertRaises(ValueError):t.make_first_side_target_certificate(ledger,bad)
+        bad=writable(ledger);bad['source_rows'][0]+=1
+        with self.assertRaises(ValueError):t.fit_first_side_statistics(bad,task,cert)
+
+    def test_single_class_blocks_without_smoothing_and_exact48_required(self):
+        ledger,task,_,_=first_side_case()
+        ledger=writable(ledger)
+        for row in range(len(ledger['issue_ns'])):
+            ledger['event_lead'][row]=[1,0];ledger['risk_end_lead'][row]=[1,48]
+            ledger['first_observed_positive_lead'][row]=[1,0];ledger['censor_code'][row]=[0,1]
+            ledger['risk_mark_atr'][row,0]=[0.,.2];ledger['risk_mark_atr'][row,1]=np.nan
+            ledger['risk_mark_available_ns'][row]=[ledger['issue_ns'][row]+t.TICK_NS,-1]
+            ledger['risk_prefix_available_ns'][row]=ledger['issue_ns'][row]+np.array([1,48])*t.TICK_NS
+        oldtask=task['ledger_task'];oldcert=t.make_target_certificate(ledger,oldtask,OWN_REF)
+        task=t.define_first_side_task(oldtask,oldcert);cert=t.make_first_side_target_certificate(ledger,task)
+        stats=t.fit_first_side_statistics(ledger,task,cert)
+        self.assertEqual(stats['status'],'BLOCKED_SUPPORT');self.assertIsNone(stats['factory_logits_float32'])
+        self.assertEqual(stats['probability_UP_float64'],[1.]*48)
+        with self.assertRaises(ValueError):t.require_first_side_model_data(task,cert,stats)
+        _,_,oldtask,_,oldcert,_=qualified()
+        with self.assertRaises(ValueError):t.define_first_side_task(oldtask,oldcert)
+
+    def test_B96_tail_support_and_hashes_cover_all_rows(self):
+        ledger,task,cert,stats=first_side_case(100)
+        support=stats['batch_support']
+        self.assertEqual(support,{'nominal_batch_rows':96,'batches':2,'tail_rows':4,
+            'any_first_side_by_batch':[True,True],'known_first_cells_by_batch':[96*48,4*48]})
+        self.assertEqual(stats['global_known_first_cells'],100*48)
+        self.assertEqual(stats['UP_counts'],[96]*48);self.assertEqual(stats['DOWN_counts'],[4]*48)
+        y,known=t.first_side_supervision(ledger,t.FIRST_SIDE_HORIZONS)
+        self.assertEqual(cert['supervision_headers'],t._headers({'first_UP':y,'first_side_known':known}))
+
+
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -1,0 +1,64 @@
+{
+  "schema_version": "gx1_native_m5_first_side_conditional_source_review_v1",
+  "observed_utc": "2026-12-07T23:02:01.026486+00:00",
+  "status": "TARGET_MODEL_COMPONENT_PASS_INTEGRATION_PENDING",
+  "source_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_SCOPE_20261207_001.json",
+    "sha256": "9c15388763c62ca4ea79a67aaeac712df897089a85ee3dcb134522518c66f4ba"
+  },
+  "integration_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INTEGRATION_SOURCE_SCOPE_20261207_001.json",
+    "sha256": "616aed55432fff2e9b292d520257bb1d37d6aaa634791537e8a55f1a4dee3604"
+  },
+  "measured_reason": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_HIT_FIRST_SIDE_REVIEW_20261207.json",
+    "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
+  },
+  "candidate": "native_m5_first_side_conditional",
+  "meaning": "P(first_UP | first side identifiable by H, issue inputs), 48H; not unconditional firstUP or activity/FLAT",
+  "component_owners": {
+    "gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py": "2aef7846771a366c5623969955a9a7732e4a020a9aca7eeca536b0c048cdfc87",
+    "gx1/models/native_m5_first_hit_opportunity_v1.py": "15cb95ee66b3b89387a733f48ac944178df25a2a51106d2395b41bf23265e5ed",
+    "tests/test_native_m5_first_hit_opportunity_targets_v1.py": "9caf3202b5f1d36261ced4304e928a878d43f81542e486b7ef3b55ddc3133380",
+    "tests/test_native_m5_first_hit_opportunity_v1.py": "fa0d166f4e5e15d72310e8d0b1f79c20316131a0186a74e54d84ba2cf76cd503",
+    "gx1/audit/native_m5_first_hit_direction_audit_v1.py": "005a3d57faee6aa4eabe32126cbe510e929be95bf7066b6e48d71d1173ebb7b6"
+  },
+  "AST_reuse_proof": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_COMPONENT_AST_REUSE_20261208_001.json",
+    "sha256": "71dcfd24118b2cc2dc0b05d717a82ccaf68eadd99f05a8f21527110a6701bfc5"
+  },
+  "focused_tests": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_FOCUSED_20261207_002_RECEIPT.json",
+    "sha256": "38fb12dd76828c78a1da74d6d91ec9ca62c6cb2f24615f7486a99eb7c942e86e"
+  },
+  "passed_methods": 20,
+  "new_target_model_methods": 11,
+  "shared_truth_audit_methods": 9,
+  "focused_parent_seconds": 6.541374699008884,
+  "independent_review": "PASS final exact source and receipt hashes, truth, counts/support/priors/M/tail, unknown-first BCE, strict state and normalizer guards; old definitions/tests unchanged except intended shared truth delegate",
+  "corrections": [
+    "Strict numeric/counter validation rejects bool==int metadata aliases; rejection covered by focused tests.",
+    "First test attempt used unittest against a plain pytest class and stopped at collection; corrected only the runner. Preserved failure55955a77; subsequent20methods pass stable source.",
+    "Method text corrected two independent processes to separate marginal processes; no mathematical cross-side independence assumed."
+  ],
+  "no_genuine_payload_or_model_or_training": true,
+  "new_genuine_TRAIN_statistics_fitted": false,
+  "new_genuine_INITIAL_completed": false,
+  "new_genuine_WARM_COLD_SCI_completed": false,
+  "preserved_design": [
+    "Exact audited first-side labels promoted to target owner; auditor delegates.",
+    "All known-first cells including laterBOTH; UNKNOWN/nohit never guessed, no futureMAE/BOTH filter.",
+    "Full eight genuine technical families and five timeframe backbone/input normalization retained.",
+    "Sealed own task/statistics/model identities; unweighted stable F64 BCE fixedTRAIN known-cell denominator and B96 tail scale.",
+    "Original hazard/mark task and consumed plans remain unchanged."
+  ],
+  "remaining": [
+    "Finish minimal study/execution/data/shell dispatch qualification, no actual admission yet.",
+    "Qualify own compactledger-derived TRAIN labels/masks/support and priors without rawsource or newtargetNPZ.",
+    "Own fullTRAIN INITIAL then own WARM/COLD/full10 and scientificfit; newphysicalWindowsboot before each optimizerjob.",
+    "Existing reboot helper source unavailable in scoped artifacts/logs; minimum existing-guard protocol must be requalified against current source, without bypass.",
+    "Unchanged laterJune comparison against ownINITIAL/oldranking; all48H, no horizon/threshold selection.",
+    "Activity/FLAT, causalfeatureinteraction, later generalization and economics remain unproven."
+  ],
+  "goal_status": "ACTIVE_NOT_ACHIEVED"
+}

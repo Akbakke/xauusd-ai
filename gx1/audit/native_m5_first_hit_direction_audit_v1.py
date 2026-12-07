@@ -466,25 +466,9 @@ FIRST_SIDE_STRATA = ("known_only_one_occurrence", "later_both_occurrence", "othe
 
 
 def first_side_labels(ledger, lead):
-    """Identify first order only when the opposite contiguous prefix proves it."""
+    """Use the shared target authority for the previously audited exact formula."""
     need(type(lead) is int and 1 <= lead <= 48, "LEAD")
-    event, end = ledger["event_lead"], ledger["risk_end_lead"]
-    up, down = event[:, 0], event[:, 1]
-    first_up = (up > 0) & (up <= lead) & (end[:, 1] >= up) & ((down == 0) | (up < down))
-    first_down = (down > 0) & (down <= lead) & (end[:, 0] >= down) & ((up == 0) | (down < up))
-    first_known = first_up | first_down
-    no_hit = (end >= lead).all(axis=1) & ((event == 0) | (event > lead)).all(axis=1)
-    same_bar = (up > 0) & (up <= lead) & (up == down)
-    other_unknown = ~(first_known | no_hit | same_bar)
-    need(np.all(first_up.astype(np.int8) + first_down + no_hit + same_bar + other_unknown == 1),
-         "FIRST_SIDE_PARTITION")
-    positive, known = occurrence_labels(ledger, lead)
-    strata = {"known_only_one_occurrence": first_known & known.all(axis=1) & ~positive.all(axis=1),
-              "later_both_occurrence": first_known & positive.all(axis=1),
-              "other_side_occurrence_UNKNOWN": first_known & ~known.all(axis=1)}
-    need(np.array_equal(sum(mask.astype(np.int8) for mask in strata.values()), first_known.astype(np.int8)),
-         "FIRST_SIDE_STRATA_PARTITION")
-    return first_up, first_down, no_hit, same_bar, other_unknown, strata
+    return targets.first_side_labels(ledger, lead)
 
 
 def _first_side_report(ledger, scores, *, include_strata, include_risk):
