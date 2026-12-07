@@ -2,26 +2,30 @@
 
 ## Aktivt mål og statuseier
 
-`M5_H48_INITIAL_WARM_COLD_PRESERVED_PREPARE_ONE_FULL_TRAIN_PASS`.
-Brukerens aktive mål er nyttig retning fra5minutter til flere timer, helst med
-liten konservativ MAE før MFE. Målet er ikke oppnådd. Teknisk PASS er ikke prognosenytte.
-NEXT_RUN_POLICY er eneste statuseier; prosess og eksakte kvitteringer overstyrer prosa.
+`M5_H48_TRAIN_DIRECTION_FAILURE_PRESERVED_ZERO_NN_DIAGNOSIS_PREPARATION`.
+Brukerens mål er nyttig retning fra5minutter til flere timer, helst liten konservativ
+MAE førMFE. Målet er aktivt ogikke oppnådd. NEXT_RUN_POLICY er eneste statuseier.
 
-Siste ekte terminal: `M5_HORIZON_PATH_COLD_20261207_001`, COMPLETE/exit0,
-53,476111s yttertid. Egen WARMcursor1 ble gjenopprettet i fersk prosess etter
-kontrollert parentstopp. Ett ekte22radersAdamW-steg gir alle ti logiske tilstands-
-digester og outside bitidentisk mot WARMcursor2. Dette er logisk tilstand, ikke
-påstand om identiske serialiserte PT-bytes. Arvet96raderssteg telles ikke på nytt.
-COLD er forbrukt1/1/0, uavhengigreview21/21 og SOURCE329/FINAL25 fysisk bevart.
-Egen INITIAL354550/H48/3694forwards/0updates, WARM2updates/genuingradient
-og DATA002354550/H48 er fysisk bevart. Ingen nyttig læring eller senere generalisering
-følger av mekanikkbeviset. [COLD](docs/M5_H48_OWN_COLD_REVIEW_20261207.json).
-
-Alle seks globale porter er stengt. Ingen aktivplan eller SCI er admitted.
-Neste: bygg metadata til én ny fersk-factory kronologisk fullTRAIN-passering
-354550rader/B96/3694steg/tail22, deretter frosset TRAIN-readout. Ingen tekniske
-checkpointvekter som initializer. Hvert5min-steg5–240min er første konfigurerbare
-beregningsprofil, ingen maksimal holdetid. Senere generalisering og økonomi er ubevist.
+Siste ekte terminal: `M5_HORIZON_PATH_SCI_20261207_001`, COMPLETE/exit0,
+5490,375455s yttertid. Plan6a12bf7e…/HEAD3f81d0514… forbrukt1/1/0;
+alle seks globale porter er stengt igjen. Ingen aktivplan eller nyadmisjon.
+Kilden var fryst. Faktiske tellere matcher5079forwards/709100rader/3694updates,
+15checkpointpar/40payloadåpninger, nullgamlevekter/SCORE/TEST/refit. Alle bokender består.
+Samlet fastnormalisert336head-feil er0,615506949→0,580906783 (−5,6214%) påTRAIN.
+MFE/preMFE-MAE-middelverdier forbedres ca5,8–9,7%, mens terminalfeil samlet blir
+0,03163% verre. Dette er læring av prisbanestørrelser, ikke nyttig retningslæring.
+På skårbar terminalfasit er85–240min alltidOPP.5min treff49,6651% motLONG50,2786%;
+60min50,8526% mot50,8455%;240min nøyaktigLONG51,6797%. Alle336støtter matcher
+INITIAL/ugyldigkjent0. Ukjent terminal/prisbane har fortsatt forskjellige kohorter.
+Én passering beviser ikke konvergens eller at indikatorene er uten signal.
+[Resultat](docs/M5_H48_FULL_TRAIN_SCI_REVIEW_20261207.json).
+Uavhengigfullføringsreview31/31 består. SCI SOURCE338/FINAL55 er fysiskbevart
+medfullsync/medlemsreadback; FINAL inneholder alle34egne outputs,15PT+prognoser.
+EgenINITIAL/WARM/COLD ogDATA002 er tidligere fysiskbevart. Målet er aktivt/ikkeoppnådd.
+Neste falsifiserbare kontroll: kvalifiser nullNN-statistikk på allerede frosne
+TRAIN-prognoser/fasit: spredning, kovarians/SSE motkonstant og kronologiskeTRAIN-år.
+Ingen nyfit før målt blokkering/vedtatt minste designendring. Alle porter er stengt.
+Fem-minutterssteg5–240min er konfigurerbar beregningsprofil, ingen holdregel.
 
 ## Påviste forhold i den aktive modellen
 
