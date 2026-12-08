@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T01:51:06.538342+00:00",
+  "observed_utc": "2026-12-08T02:00:51.638957+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Finish measured private collector/adapter corrections and bounded identity refinement; qualify actual wholehost idle plus one nonforce physical reboot before EACH WARM/COLD/SCI. Reuse ownINITIAL if numerical/library/GPU identities and actual fresh factory remain exact. No ML redesign or HPO.",
+  "next_action": "Complete bounded current-host identity refinement and qualify actual idle; use one nonforce physical Windows reboot before EACH optimizer job, then current runtime/signed200W and exact one-use WARM/COLD/full10 before one fresh SCI. Reuse completed DATA/INITIAL and all unchanged tests.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33893,7 +33893,7 @@
     "active_plan": null,
     "direction_low_adverse_work": {
       "status": "M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS",
-      "observed_utc": "2026-12-08T01:51:06.538342+00:00",
+      "observed_utc": "2026-12-08T02:00:51.638957+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Finish measured private collector/adapter corrections and bounded identity refinement; qualify actual wholehost idle plus one nonforce physical reboot before EACH WARM/COLD/SCI. Reuse ownINITIAL if numerical/library/GPU identities and actual fresh factory remain exact. No ML redesign or HPO.",
+      "next_action": "Complete bounded current-host identity refinement and qualify actual idle; use one nonforce physical Windows reboot before EACH optimizer job, then current runtime/signed200W and exact one-use WARM/COLD/full10 before one fresh SCI. Reuse completed DATA/INITIAL and all unchanged tests.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42761,7 +42761,7 @@
         "optional_new_C_phase_week_readout": "NOT_PERFORMED_AFTER_PREDECLARED_NECESSARY_CONDITIONS_FAILED",
         "next_fit_authorized": false
       },
-      "current_blocker": "PHYSICAL_REBOOT_FRESH_WHOLE_HOST_IDLE_AND_POSTBOOT_PROOF_UNQUALIFIED",
+      "current_blocker": "PHYSICAL_REBOOT_HOST_IDENTITY_REFINEMENT_AND_ACTUAL_POSTBOOT_PROOF_UNQUALIFIED",
       "latest_goal_1_4_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_GOAL_1_4_FINAL_REVIEW_20261205_001.json",
         "sha256": "0c80ecf6e429ea00d187ca8a72b7e17fbb9fa97a99d2fc9e18a74816aba3a198"
@@ -46218,7 +46218,7 @@
         "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
       },
       "next_first_side_candidate": {
-        "status": "INITIAL_QUALIFIED_CONSUMED_REBOOT_MECHANICS_NOT_PREPARED",
+        "status": "INITIAL_QUALIFIED_CONSUMED_REBOOT_IDENTITY_REFINEMENT_NOT_ADMITTED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_SCOPE_20261207_001.json",
           "sha256": "9c15388763c62ca4ea79a67aaeac712df897089a85ee3dcb134522518c66f4ba"
@@ -46447,7 +46447,7 @@
           "sha256": "1e425b5b126acaea1a45c84ee44857e226a18d91ff2876b4e3b94e8a6c560c62"
         },
         "physical_reboot_preparation": {
-          "status": "EXECUTION_GUARD_SYNTHETIC_PASS_ACTUAL_REBOOT_NOT_QUALIFIED",
+          "status": "SOURCE_AND_ADAPTER_PASS_HOST_IDENTITY_REFINEMENT_REQUIRED",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json",
             "sha256": "de564a3bdfcd2ac1e805104b9a4d763899d4be2f2bdf96e7b55fe3bd93b94198"
@@ -46460,7 +46460,16 @@
           "training_authorized": false,
           "actual_reboots": 0,
           "active_plan": null,
-          "prepared_plan": null
+          "prepared_plan": null,
+          "adapter_review": {
+            "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_ADAPTER_REVIEW_20261208.json",
+            "sha256": "2125dae2670a172556423525ffaaf4bc271a0bea1ae2c9073f0f690adb4e1b11"
+          },
+          "latest_inventory": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_003.json",
+            "sha256": "9d0508f719e44620f537374420b5d61bbc22f5d83b719492d0407d7d80635cdd"
+          },
+          "whole_host_idle_qualified": false
         }
       }
     },

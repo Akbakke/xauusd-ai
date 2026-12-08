@@ -105,11 +105,16 @@ lukket uten kvalifisert engangs-omstartskvittering. Ny executionguard består25n
 syntetiske tester;14uendrede legacytester gjenbrukes. Modell/target/worker/capped
 er urørt. Nytestfixtures Path/str-feil er rettet; originalfeilen bevares.
 [Operasjonelt kildebevis](docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_SOURCE_REVIEW_20261208.json).
-Privatadapterens første20syntetiske grupper består, men review krever fersk
-inventarinnsamling under dispatch-lås og streng runtime/UTC-kompatibilitet.
-Inventar002 observerte40Linuxprosesser/0lesefeil/toidleprompts; Windows
-UpdateLibrary-actionmetadata feiler fortsatt. Ingen faktiskidle-/omstartsklarering
-er gitt. Rett bare målte privatehelperfeil og avklar observerte identiteter. Gamle helpers/kvitteringer
+Korrigert privatadaptere700 består26syntetiske grupper og uavhengig kilde-review:
+fersk innsamling under dispatch-lås, fersk pre-ref i INTENT/dispatch, kanoniskUTC
+og full runtime/type-kontroll. Rootverify må bruke `dispatch.pre_inspection`.
+[Adapter/aktuell inspeksjon](docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_ADAPTER_REVIEW_20261208.json).
+Inventar003 er COMPLETE/0lesefeil,39Linuxprosesser/toidleprompts; Windows task-
+innsamlingsfeilen er rettet uten actionkjøring. To eksakte Python-systemtjenester
+har nå root/script/argumentbevis. Avklar kun observerte Windows-identiteter,
+tjeneste-/VM-aktivitet og de kjente GX1-maintainerne med avgrenset readonlyrefinement.
+Bare to tasks var Running (GX1-vaktene); Ready/Queued er ingen automatisk dom om
+aktiv forskning. Ingen faktiskhelmaskin-idle eller omstartskvittering er kvalifisert. Gamle helpers/kvitteringer
 relanseres ikke. Andreprosjekter/ukjent aktivt arbeid blokkerer; aldri force eller
 prosessdrap. GPU-idle alene er ikke helmaskin-tomgang. Bekreft ny fysiskWindowsboot,
 fersk signerttelemetri og alle vakter før HVER optimizerjobb, også WARM/COLD;

@@ -1,0 +1,65 @@
+{
+  "schema_version": "gx1_first_side_physical_reboot_adapter_review_v1",
+  "observed_utc": "2026-12-08T02:00:51.638957+00:00",
+  "status": "SOURCE_AND_ADAPTER_PASS_HOST_IDENTITY_REFINEMENT_REQUIRED",
+  "goal_status": "ACTIVE_NOT_ACHIEVED",
+  "source_commit": "48e252b542df653fcf9ad2b40159efe1f70b93f5",
+  "execution_guard_review": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_SOURCE_REVIEW_20261208.json",
+    "sha256": "923fa992bd97012a80ecb19c811c3a64eb4d92644912d8a29cc6edfeae03ee9f"
+  },
+  "adapter": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_physical_reboot_20261208_001.py",
+    "sha256": "e700843aa1af3a62ed1ed037cd36bd31ba8d48c134087f2abb29087dc6175be1"
+  },
+  "preserved_original_adapter": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_physical_reboot_20261208_001_PRESERVED_89274186.py",
+    "sha256": "89274186353ecd137d0083073e2723d210f6d5a7a60b97f647a3e98f7c7989b6"
+  },
+  "adapter_synthetic_source": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_reboot_adapter_focused_20261208_002.py",
+    "sha256": "7d2819242c3dc5b83a1047830e37c0732e6d230ecad57036cea0277ba92c9d82"
+  },
+  "adapter_focused_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_REBOOT_ADAPTER_FOCUSED_20261208_002_RECEIPT.json",
+    "sha256": "aaa9c23b297ef95b39a3c7eca8bdfa33cae760064682730ea4b1b28ea16b4fbe"
+  },
+  "synthetic_assertion_groups": 26,
+  "independent_source_review": "PASS exact e700: fresh collector inherits held cap/lock; binds fresh pre in INTENT/dispatch; no redispatch; canonical UTC and complete runtime/type comparison excluding only observed_utc.",
+  "root_source_review": "PASS readback of exact diff and synthetic harness; entire subprocess/live interfaces replaced before calls.",
+  "corrected_measured_findings": [
+    "Stored inventory TTL alone did not prove dispatch-time idle; adapter now runs pinned collector under dispatch-held context and publishes fresh observation/pre. Root must verify using dispatch.pre_inspection, not requested_inspection.",
+    "Require exact six-digit-Z UTC and complete plan runtime equality including HEAD/libs/noCUDA/noModel; bool/int aliases rejected.",
+    "Ambiguous WSL string overload and invalid raw TaskAction.Execute path probe corrected; action metadata read without execution."
+  ],
+  "latest_actual_inventory": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_003.json",
+    "sha256": "9d0508f719e44620f537374420b5d61bbc22f5d83b719492d0407d7d80635cdd"
+  },
+  "inventory_execution_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_003_RECEIPT.json",
+    "sha256": "963baa1952627516fa2c3fa86d5a55d776beff0078f6f607e486454e5ce5d5f5"
+  },
+  "actual_inventory_complete": true,
+  "actual_inventory_read_errors": 0,
+  "actual_Linux_processes": 39,
+  "idle_foreground_prompts": 2,
+  "actual_windows_task_states": {
+    "Running": 2,
+    "Ready": 173,
+    "Queued": 49,
+    "Disabled": 121
+  },
+  "inventory_source_SHA_at_actual003": "fbe2e5a79bc2c5189234fc9d482502ea5f20dcc29ef8ff8779a57934eecf98d0",
+  "whole_host_idle_qualified": false,
+  "remaining": [
+    "Two Python Linux services have exact root-owned script/hash/args evidence; minimally classify only these measured idle maintenance invocations.",
+    "Bounded native-image/publisher/SCM/GPU/known-task/VM refinement for observed Windows identities; services or future queued tasks are not automatically active research work.",
+    "No actual physical reboot receipt, WARM plan, training admission or optimizer update."
+  ],
+  "actual_reboots": 0,
+  "actual_WARM_COLD_SCI_invocations": 0,
+  "training_authority_granted": false,
+  "TEST_authority_granted": false,
+  "next": "Complete bounded current-host identity refinement and qualify actual idle; use one nonforce physical Windows reboot before EACH optimizer job, then current runtime/signed200W and exact one-use WARM/COLD/full10 before one fresh SCI. Reuse completed DATA/INITIAL and all unchanged tests."
+}
