@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_COLD_QUALIFIED_SCI_PREPARATION`.
+`M5_FIRST_SIDE_CONDITIONAL_SCI_QUALIFIED_FROZEN_JUNE_PREPARATION`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for senere LONG i oppgang,
 SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved verifisert
@@ -10,7 +10,8 @@ helmaskin-tomgang før HVER optimizerjobb, også WARM/COLD. Nullupdate-DATA,
 evaluering og INITIAL er ikke trening.
 
 NEXT_RUN_POLICY er eneste statuseier under `current_work.direction_low_adverse_work`;
-goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb. DATA, INITIAL, WARM og COLD er fullført, kvalifisert og konsumert.
+goal-thread `01a25206-3249-7293-8631-98f004d96d84`. SCI er fullført/kvalifisert/konsumert; ingen aktiv ellerklargjortjobb. DATA, INITIAL, WARM og COLD
+er fullført, kvalifisert og konsumert.
 Alle seks globale porter er false. Konsumerte engangsplaner relanseres aldri.
 Arbeid bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`; Mac er lagring.
 Start branch/log5, hele GX1_RULES og `bash scripts/gx1_handover.sh --check`.
@@ -155,16 +156,43 @@ Transienttimedated fikk15min tilåavslutte utenkildeendring. Førstemetadataeffe
 Eksakte23inputs, compiler451b45ef, fireadaptere oguendredefrosnearkivkjerner består.
 IngenMLkode bleendret. NyeSCIforberedelser endrerikkeWARM/COLD-originaler.
 
+## Nytt fullført: én full SCI-fit
+
+`M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001`: COMPLETE/QUALIFIED/konsumert1/1/0.
+Fryst144eba514/296eiere, Qb9fd9876/plan d02f04ac. Parent5398,455219s/worker5389,884037s,
+exit0. Ferskfactory er eksakt egenINITIAL, nulltekniske/andrecheckpointloads/restores.
+Alle3694kronologiskeupdates/B96/hale22,7388forwards709100rader,15checkpoints og34outputs
+består; énfullTRAIN-pass ogénfullTRAIN-readout. Nullrefit/EMA/HPO/M1/GC/TEST.
+Alle kilde/input/policy/plan/Q-bokender består; alle seksporter erlukket.
+
+Hele354550TRAIN-barer fra2021-01-03T23:05Z tilfør2026-01-01 er med. Alle48horisonter/
+M15612859kjente issue-horizonceller og1405541ukjente/nohit/ordreuløste celler beholdes.
+M erikkeuavhengige samples. ActualTRAIN-NLL0,6927594143232144 motegenINITIAL
+0,6931467753598762:0,0558844%relativgevinst. AUC0,51388995–0,51833145 mot0,5; globalBrier
+0,249806216 mot0,249999797. Alle48bedre påsammeTRAIN-koorter, menliteutslag ogingen
+påvistsenereverdi. Uavhengig45JSON/hash-/aritmetikkreview består; råmodell erikke
+replayet avrevieweren. [SCI-bevis](docs/M5_FIRST_SIDE_CONDITIONAL_SCI_REVIEW_20261208.json).
+
+FysiskSOURCE390/FINAL36 er F_FULLFSYNC/SHA/uavhengigreadback-verifisert påseparatMac;
+alle15egnePT/full10kvitteringer ogTRAIN_FINAL.npz bevart. Guard3406samples/exit0:
+GPUcore63C/minne72C/196,95W/9780MiB, CPU49C/43,40W, minstehostavailable55,47GB.
+Signert200W/20G/512M/8tråder ogsamtligevakter erbeholdt. Nyfysiskomstartboot11→12
+varverifisert førSCI, omstart0337f8e1 erkonsumert. Timedated/ClipSVC fikkstabilisere
+utenkildeendring; telemetritimeout oguendretmetadataretry eroriginalbevart.
+Allefireomstartsnavnerom ogallefemDATA/INITIAL/WARM/COLD/SCI-planer erkonsumert.
+Ingenrelansering. Modellenpredikererbetingetførsteside, ikkeaktivitet/FLAT/økonomi.
+
 ## Neste konkrete arbeid
 
-ÉnSCI frafersk egenINITIAL-factory, aldri tekniskeWARM/COLD-vekter sominitialisering.
-Samme alle genuinefeatures/5TF, norm/statistikk/seed/B96/kronologiskTRAIN beholdes.
-Eksakt26inputs:24JSON ogtoeksisterendeNPZ; nultekniskePTinputs/loads/restores.
-3694updates/7388forwards inkl3694finaleTRAIN-readouts,15checkpoints+kvitteringer+
-TRAIN_FINAL.npz; ingenlaterkontroll iTRAIN-score. Eksaktegrenser/arkiv-/metadata-rute
-klargjøres; SOURCEQ/plan/PC-omstart/admisjon for SCI finnesikkeennå. Før SCI kreves
-nyfysiskboot>11 vedtomgang, ferskruntime/signert200W ogfysiskSOURCE. Alle tre gamle
-omstartsnavnerom er konsumert, aldriredispatch. Ingen nyMLdesign/HPO er vedtatt.
+Egenfrystjuni2026-evaluering, alle6024issues/48H/senereBOTH/UNKNOWN beholdes; ingen
+fit/refit/terskel-/horisontutvalg. TRAINnorm/prior/alle genuinefeatures/5TF gjenbrukes.
+EgenFINAL003694 er påforhånd valgt, aldribestecheckpointutvalg. GammelJune002 er
+konsumert/urørt ogkanikkecheckpoint-swappes: guard/worker binderførste-treff-hazard/
+markmodell oggammelscope. EksisterendeTRAIN-bundnefirst_side_scores kanikke ommerkes
+tilDEV. Minsteførstesideadapter/scopedguard trengs, meduendretbinary_summary/exact_auc
+ogdenalleredekvalifisertejunicachen/targets/provider/full10auth. Ingennymaterialisering.
+NySCI-læring/ONLINEfunksjon ellerHPO erikkevedtatt; model/target/training beholdes.
+EvalueringtrengerikkenyPC-omstart; ingenoptimizer. Scope/plan/admisjon finnesikkeennå.
 
 Gjenbruk fullført DATA/INITIAL, inputs, fysisk dekning og uendrede beståtte tester.
 Bare konkret execution-/omstartsblokkering rettes nå; ingen ny MLdesign eller HPO.
@@ -179,8 +207,8 @@ utsatt i aktiv renTA-profil, D1 beholdes. DATA/RUNS ryddes bare med retention-ei
 
 ## Ubeviste grenser
 
-DATA/INITIAL/WARM/COLD-PASS er ikke prognoseverdi. ToWARMupdates og énreplayupdate
-verifiserer teknikk; ingen vitenskapeligfit eller senere kontroll for kandidaten.
+DATA/INITIAL/WARM/COLD/SCI-TRAIN-PASS er ikke prognoseverdi. Énvitenskapeligfit erfullført,
+senerejuniverdi ogøkonomi erfortsattubevist.
 Nyttig feature-/timeframesamvirke, aktivitet/FLAT, kalibrering, seneregeneralisering
 og økonomi er ubevist. Samebarorden/gap/modning som ikke kan bevises forblir UNKNOWN,
 aldri gjettet side/FLAT. Kjent ingen0,5ATR-treff er ikke automatisk markedstilstand
