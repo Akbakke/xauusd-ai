@@ -2,7 +2,7 @@
 
 ## Aktivt mål og status
 
-`M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED`.
+`M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN`.
 Hovedmålet er aktivt og ikke oppnådd: kausale M5-prognoser som støtter LONG i
 oppgang, SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5; D1-kontekst beholdes. Det varige
@@ -101,32 +101,67 @@ Private adapterendringer gjelder målte metadata-/importrekkefølge-/namespacefe
 ikke numerikk, ONLINE-funksjon eller vakter. [Ordenskilde](docs/M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_SOURCE_REVIEW_20261208.json)
 og [juni-kilde](docs/M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_DEV_JUNE_SOURCE_REVIEW_20261208.json).
 
-## Konkret neste steg og åpne grenser
+## Ny måling: faktisk TRAIN-fasit mot det trente første-side-målet
 
-Scope én avgrenset CPU-kontroll av **eksisterende TRAIN-fasit og maskenes overlapp**:
-hvilke kjente aktivitet-/side-/terminal-/prisbanefakta faller utenfor dagens
-betingede første-side-supervisjon? Gjenbruk eksisterende definisjoner, akser og inputs;
-ingen nye labels, terskler, prognoser eller fit. Kun kildeforberedelse nå under SourceScope3a0ad893; én supplied-arrayfunksjon og
-fokuserte syntetiske tester i eksisterende første-side-auditeier. Root eier privat
-read-only-wrapper og metadata-backupadapter. Åtte distinkte syntetiske tester er
-faktisk bestått på2,163s under4G-cap uten ektepayload/modell/skriveforsøk. Gamle26
-auditorfunksjoner og11testdefinisjoner er byteuendret. V3-providerHLC og eksakt
-TF-vinduslengde er bevart; D1 kobles ikke til240min.
-[Kilde og tester](docs/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_REVIEW_20261208.json).
-Ingen ny auditplan/payload/NN/fit/TEST-admisjon. Gjenbruk
-`gx1/contracts/market_state_native_m5_targets_v1.py`, eksisterende RAW001 og
-[allbar/kildebro](docs/M5_ALL_BAR_TRUTH_ALIGNMENT_REVIEW_20261207.json). Broen var
-metadata/AST, ikke fersk arrayreplay. Relevante metodeseksjoner er i
-[docs/NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md): Retning med liten motbevegelse,
-Prognosemål før Entry og Issue-relativ native M5-prisbane.
+`M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001` er fullført, uavhengig
+kontrollert og fysisk bevart; konsumert1/1/0. Én capped4G/512M/1tråd CPUavlesning
+på26,918s/exit0: tre eksisterendeTRAIN-NPZ,29sertifiserte arrays,9opens/6SHA,
+0modellimport/NN/fit/optimizer/skriveforsøk. Alle354550issues2021–2025,48H og femTF
+beholdt. Eksaktefirst-UP33836cd9/knownc548345d matcher maskene som faktisk trente.
+630faktapakker/30TFpaneler og alleårsummer er kontrollert punktvis motpooled;
+unikeTF-targetbarer og min/max-forsinkelser summeres ikke som uavhengige utfall.
 
-Conditional first-side er en deloppgave, ikke aktivitet/FLAT, vedvarende retning
-eller prognose for liten preMFE-MAE. Alle tillatte issueakser er bevart, men dette
-beviser ikke komplett observerbar handelsfasit på alle bars. Rå prisfortegn,
-første-treff og vedvarende markedsretning er ulike sannheter. Det strukturelle
-målgapet er påvist; at det alene forklarer de negative resultatene er ubevist.
-Nyttig feature-/TF-samvirke, senere prognoseverdi, selektivitet og økonomi er fortsatt
-ubevist. Ingen enkelt fullstendig årsak er etablert. Teknisk PASS og TRAIN-fit
-avslutter ikke hovedmålet. Beregningshorisont er ingen maksimal holdetid/tapsgrense.
-TEST scores bare etter forward-journalen i GX1_RULES; alle åpne posisjoner og valgte
-handler må med i eventuell senere økonomi.
+Målt mål-/supervisjonsgap, ikke en ny rådatafeil:
+
+| Tidsramme | Kjente lokale FLAT-issues | Kjent konservativ side | Kjent hel issue-prisbane |
+| --- | ---: | ---: | ---: |
+| M5 | 35 847 | 228 951 | 353 230 |
+| M15 | 51 542 | 209 939 | 351 107 |
+| H1 | 60 757 | 193 317 | 341 589 |
+| H4 | 53 830 | 202 161 | 303 767 |
+| D1 | 17 617 | 238 858 | 67 930 |
+
+Dagens betingede første-side-output/BCE har ingen FLAT- eller preMFE-MAE-prognose.
+VedH5 faller34987av35847kjenteM5-FLAT-issues utenforfirst-side-masken (97,6009%).
+SammeH5 har117008kjente terminal-/prisbanerader utenfor denne masken. VedH240 er
+33553av dekjente lokaleM5-FLAT-issues med i første-side-supervisjonen: spørsmålene
+har ulike vinduer/ankre og dette er ikke selvmotsigende labels eller målte feil.
+Alle48viser15612859kjente førsteceller;1405541utelates:156520kjent-nohit,
+1136518sammebar-ordreUNKNOWN og112503annenUNKNOWN. Ingen av disse blir gjettet FLAT.
+
+V3-providerHLC beholdes: kjent side krever kjentACTIVE+autentisert HLC, ikke alltid
+komplettM5-bane. Restituerte HLC-fakta uten komplettM5-vindu er124M15/716H1/51296H4/
+289964D1-issues. NativeTF-vindu kan starte etterissue; rå issue-prisbane er separat.
+D1/1440 har ingen matchet første-side-head innen240min. Terminal kan være kjent over
+et gap mens prisbane er ukjent, og omvendt; signert negativ/nullMFE og0≤preMAE-L≤U
+beholdes. Dette er sertifisert-arrayavlesning, ikke ny råOHLC-/ATR-/kalenderreplay.
+[Fullt målegrunnlag, alleår/TF/48H og grenser](docs/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_REVIEW_20261208.json).
+
+Resultat250b8aba/receipt0fe2462a/terminal6a4c4d9b og uavhengig JSONreviewec4aa49a.
+MetadataSOURCE38 56641f9e/286eee16 og FINAL14 29080e4d/5caf9ca8 har separatMac
+F_FULLFSYNC/SHA/uavhengigmemberreadback. Tre eksakteinput-NPZ har gjenbrukte
+originale fysiske medlemsbevis; ingen inputkopiering. HLC sitt historiskeMac-
+manifest/schema er bevart. Åtte faktiske distinkte syntetiske tester på2,163s og
+11små nye policyguardcases består. Gamle26auditorfunksjoner og11testdefinisjoner
+er byteuendret. Teststarterens egne parse-/sys.path-feil er bevart/omtalt; de
+skjedde førtester/payload og er ikke produksjons- eller treningsfeil.
+[Kilde-/testbevis](docs/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_REVIEW_20261208.json).
+
+## Neste konkrete steg og ubeviste grenser
+
+Design én samlet native tilstands-/prisbanekandidat i eksisterende modell-/tapseiere.
+Gjenbruk alle genuine familier, femTF, full nativebackbone og eksisterende kjente
+aktivitet/FLAT-/side-/MFE-/preMFE-MAE-mål med sanne separate masker. Bind eksakte
+outputs, proper tap/denominatorer og fast senere evaluering før implementasjon/fit.
+Ingen gjettet terskel, nyttevekt, klassekvote eller utvalg av bestehorisont. Ny
+ONLINE-funksjon krever fersk samlet INITIAL og ekte WARM/COLD; fysisk PC-omstart
+før hver optimizerjobb. Ingen ny modell-/fitplan er innrømmet nå.
+
+Rå prisfortegn, første-treff, lokal TF-tilstand og vedvarende markedsretning er
+ulike sannheter. Det strukturelle målgapet er målt; at det alene forklarer svak
+læring er ubevist. Nyttig feature-/TF-samvirke, senere prognoseverdi, selektivitet,
+liten motbevegelse og økonomi gjenstår. Teknisk PASS/TRAIN-fit avslutter ikke målet.
+Beregningshorisont er ingen holdetids-/tapsgrense. TEST følger bare forwardjournalen
+i GX1_RULES; ingen ny TEST-adgang, live/paper/broker/ordre/spending/promotion.
+Metode: [NATIVE_LEARNING](docs/NATIVE_LEARNING.md), relevante seksjoner om retning
+med liten motbevegelse, prognosemål før Entry og issue-relativ nativeM5-prisbane.
