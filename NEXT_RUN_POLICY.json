@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
+  "status": "M5_JOINT_STATE_PATH_TRAIN_STATISTICS_QUALIFIED_FACTORY_INITIAL_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
+  "next_action": "All354550TRAIN issues/2021-2025 joint target projection,35RMS/F32statistics and known-mask support qualified, independently reviewed and SOURCE44/FINAL15 physically verified. Next minimal own DATA materialization and full native input-normalization/factory zero-update INITIAL in existing owners; no CUDA/model/optimizer/TEST plan admitted. Changed ONLINE needs fresh INITIAL/WARM/COLD, physical reboot before every optimizer job.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
+    "status": "M5_JOINT_STATE_PATH_TRAIN_STATISTICS_QUALIFIED_FACTORY_INITIAL_PREPARATION",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
+      "status": "M5_JOINT_STATE_PATH_TRAIN_STATISTICS_QUALIFIED_FACTORY_INITIAL_PREPARATION",
       "observed_utc": "2026-12-08T16:38:51.347392+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
+        "status": "M5_JOINT_STATE_PATH_TRAIN_STATISTICS_QUALIFIED_FACTORY_INITIAL_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -47703,7 +47703,7 @@
         "FINAL_backup_verified": true
       },
       "joint_state_path_candidate": {
-        "status": "CORE_SOURCE_SYNTHETIC_QUALIFIED_DATA_INITIAL_SOURCE_PENDING",
+        "status": "REAL_TRAIN_TARGET_STATISTICS_QUALIFIED_FACTORY_INITIAL_PENDING",
         "name": "M5_JOINT_NATIVE_STATE_PATH_20261208_001",
         "model_function": "native_m5_joint_state_path",
         "design": {
@@ -47752,7 +47752,75 @@
           }
         ],
         "distinct_qualified_PASS_nodes": 72,
-        "genuine_data_or_factory_qualified": false
+        "genuine_data_or_factory_qualified": false,
+        "TRAIN_statistics_audit": {
+          "name": "M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001",
+          "status": "COMPLETE_CONSUMED",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_SOURCE_SCOPE.json",
+            "sha256": "b975d8beb7cf99dd7024faeb311ed5a3fd003b9e205d7881103bbcc0e9fc6ed9"
+          },
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "max_invocations": 1,
+          "claimed_invocations": 1,
+          "completed_invocations": 1,
+          "remaining_invocations": 0,
+          "active_plan": null,
+          "prepared_plan": null,
+          "import_clarification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_IMPORT_CLARIFICATION.json",
+            "sha256": "401d29bd01d2c5d86f124fb62962bb6016efd4c7a4907ae02c66945cc304f14b"
+          },
+          "configuration": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_CONFIGURATION.json",
+            "sha256": "aa4c6444833c365056dbe2a9e88712148efb4fbe1dc025842b030b747c44d9f2"
+          },
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_PLAN.json",
+            "sha256": "ec8ab9b7fc19d36a40465f91f7c2c8b7840497d927d35b72beefbf7b83657adb"
+          },
+          "source_physical_receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_SOURCE_RECEIPT.json",
+            "sha256": "fb5670128ac1ca2066a0f52e60bdcabbe654294c67c35632b581e055dc1ec61b"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_RESULT.json",
+            "sha256": "67891d44bbb721899a9f97e640911f3a5d123b0c74548414c363827678f18430"
+          },
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_RECEIPT.json",
+            "sha256": "4d15f5db2896170e44af8460cea5ad87716e5f73952a06200d0238f59232a773"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_TERMINAL.json",
+            "sha256": "ae1235c38d9633d1e4d9ee229450bc5c49bda9f65421d381854cde014eee55a2"
+          },
+          "independent_JSON_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_INDEPENDENT_RESULT_REVIEW.json",
+            "sha256": "db238950fe9af6d95d52aa1f3ecda452288d6ea9b2f2b2b53468325fef3afa28"
+          },
+          "integrated_review": {
+            "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_STATE_PATH_TRAIN_STATISTICS_REVIEW_20261208.json",
+            "sha256": "c406a87a47a2acee148ed2bda5056921e8a4978d6d2239e67d181243b6a5eb78"
+          },
+          "final_physical_receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_FINAL_RECEIPT.json",
+            "sha256": "cbcc6cfdb4dc277960a0ac844cd3d556bd20981070fb6128ec2f379a8a3cc2b3"
+          },
+          "final_physical_manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_FINAL_MANIFEST.json",
+            "sha256": "d3a3c9eed2239b9293b32ae8613d6707dbefe92c4a2758a529fe2a971a66c197"
+          },
+          "physical_preservation_qualified": true
+        },
+        "genuine_TRAIN_target_statistics_qualified": true,
+        "TRAIN_target_statistics_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_STATE_PATH_TRAIN_STATISTICS_REVIEW_20261208.json",
+          "sha256": "c406a87a47a2acee148ed2bda5056921e8a4978d6d2239e67d181243b6a5eb78"
+        },
+        "full_input_normalization_or_native_factory_qualified": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

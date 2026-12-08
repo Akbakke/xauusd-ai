@@ -1,0 +1,455 @@
+{
+  "CUDA_initialized": false,
+  "INITIAL_or_optimizer_or_later_skill_qualified": false,
+  "RMS_min_max": [
+    0.04147721105414751,
+    0.7835100891661816
+  ],
+  "all20_decoded_MAE_means_and10gaps_positive": true,
+  "all35RMS_finite_positive": true,
+  "coordinate_names": [
+    "terminal",
+    "MFE_UP",
+    "preMAE_L_UP",
+    "preMAE_U_UP",
+    "MFE_DOWN",
+    "preMAE_L_DOWN",
+    "preMAE_U_DOWN"
+  ],
+  "counts": {
+    "CUDA_initializations": 0,
+    "JSON_publications": 0,
+    "NN_forwards": 0,
+    "NPZ_archive_decodes": 2,
+    "NPZ_arrays_decoded": 25,
+    "NPZ_file_SHA_checks": 4,
+    "backward_calls": 0,
+    "binary_opens": 6,
+    "canonical_prior_calls": 1,
+    "denied_payload_attempts": 0,
+    "forbidden_import_attempts": 0,
+    "model_constructions": 0,
+    "model_payload_calls": 0,
+    "optimizer_constructions": 0,
+    "producer_certificate_calls": 1,
+    "project_write_opens": 0,
+    "projection_calls": 1,
+    "qualification_calls": 1,
+    "statistics_calls": 1
+  },
+  "existing_numerical_source_unchanged": true,
+  "factory_decoded_MAE_gaps_float32": [
+    [
+      0.4899553060531616,
+      0.4853198528289795
+    ],
+    [
+      0.16533741354942322,
+      0.16675664484500885
+    ],
+    [
+      0.0445622056722641,
+      0.046372488141059875
+    ],
+    [
+      0.013325169682502747,
+      0.014606118202209473
+    ],
+    [
+      0.003756090998649597,
+      0.006015121936798096
+    ]
+  ],
+  "factory_decoded_mean_atr_float32": [
+    [
+      0.003454010235145688,
+      0.49985450506210327,
+      0.017275439575314522,
+      0.5072307586669922,
+      0.5054276585578918,
+      0.0164295956492424,
+      0.5017494559288025
+    ],
+    [
+      0.005647757556289434,
+      0.5052168965339661,
+      0.1549157202243805,
+      0.3202531337738037,
+      0.512859046459198,
+      0.14921747148036957,
+      0.3159741163253784
+    ],
+    [
+      0.009717500768601894,
+      0.5135999917984009,
+      0.1877378523349762,
+      0.2323000580072403,
+      0.5229036808013916,
+      0.18037699162960052,
+      0.2267494797706604
+    ],
+    [
+      0.020152568817138672,
+      0.5410245656967163,
+      0.2057194858789444,
+      0.21904465556144714,
+      0.5481211543083191,
+      0.1983596533536911,
+      0.21296577155590057
+    ],
+    [
+      0.04898817464709282,
+      0.3893722891807556,
+      0.1327252984046936,
+      0.1364813894033432,
+      0.37136098742485046,
+      0.13510239124298096,
+      0.14111751317977905
+    ]
+  ],
+  "factory_statistics_are_algebraic_not_NN_construction": true,
+  "final_physical_manifest": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_FINAL_MANIFEST.json",
+    "sha256": "d3a3c9eed2239b9293b32ae8613d6707dbefe92c4a2758a529fe2a971a66c197"
+  },
+  "final_physical_members": 15,
+  "final_physical_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_FINAL_RECEIPT.json",
+    "sha256": "cbcc6cfdb4dc277960a0ac844cd3d556bd20981070fb6128ec2f379a8a3cc2b3"
+  },
+  "fit_rms_atr_float64": [
+    [
+      0.7193149245836113,
+      0.7120320014705078,
+      0.04899718158141382,
+      0.7268665480247879,
+      0.7270812628392413,
+      0.04147721105414751,
+      0.7113535542040024
+    ],
+    [
+      0.7346782320703442,
+      0.7341104339568328,
+      0.2812231561859357,
+      0.46822203622122216,
+      0.7544902637379555,
+      0.2682805819998745,
+      0.4569243908238951
+    ],
+    [
+      0.7588231068725203,
+      0.7558629826640336,
+      0.313093630109764,
+      0.35277924141236283,
+      0.7835100891661816,
+      0.29345282302204284,
+      0.33742742649015134
+    ],
+    [
+      0.7408753558090033,
+      0.7621875223349651,
+      0.3195435272586469,
+      0.32824763593297157,
+      0.7822540440049945,
+      0.30662964610911553,
+      0.3174447128548194
+    ],
+    [
+      0.6493359171273558,
+      0.5703865657310514,
+      0.20747388885780746,
+      0.20866675215265978,
+      0.5617715175965344,
+      0.22173142066932686,
+      0.22579674356993001
+    ]
+  ],
+  "full_input_normalization_or_native_factory_qualified": false,
+  "global_TRAIN_M": 11931025,
+  "global_continuous_known_cells": 10158615,
+  "global_state_known_A": 1772410,
+  "horizon_minutes": [
+    5,
+    15,
+    60,
+    240,
+    1440
+  ],
+  "independent_JSON_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_INDEPENDENT_RESULT_REVIEW.json",
+    "sha256": "db238950fe9af6d95d52aa1f3ecda452288d6ea9b2f2b2b53468325fef3afa28"
+  },
+  "known_counts": [
+    [
+      353230,
+      353230,
+      353230,
+      353230,
+      353230,
+      353230,
+      353230
+    ],
+    [
+      350645,
+      351107,
+      351107,
+      351107,
+      351107,
+      351107,
+      351107
+    ],
+    [
+      339037,
+      341589,
+      341589,
+      341589,
+      341589,
+      341589,
+      341589
+    ],
+    [
+      328483,
+      303767,
+      303767,
+      303767,
+      303767,
+      303767,
+      303767
+    ],
+    [
+      281482,
+      67930,
+      67930,
+      67930,
+      67930,
+      67930,
+      67930
+    ]
+  ],
+  "labels_invented_or_UNKNOWN_changed_to_FLAT": false,
+  "limits": [
+    "Only previously certified HLC/RAW projections and TRAIN statistics; no new raw-tape replay.",
+    "Known counts vary by target/TF; unknown outcomes remain masked. D1 complete path support67930 of354550, terminal281482.",
+    "No persistent19-array target archive materialized. No native NN/model factory, normalization, CUDA, INITIAL, WARM/COLD, learning or later evaluation performed.",
+    "Positive RMS and F32 MAE gaps do not establish equal optimization conditioning or predictive utility."
+  ],
+  "physical_F_FULLFSYNC_and_independent_member_readback": true,
+  "population": "TRAIN 2021-2025 only",
+  "receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_RECEIPT.json",
+    "sha256": "4d15f5db2896170e44af8460cea5ad87716e5f73952a06200d0238f59232a773"
+  },
+  "result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_RESULT.json",
+    "sha256": "67891d44bbb721899a9f97e640911f3a5d123b0c74548414c363827678f18430"
+  },
+  "rows": 354550,
+  "run_id": "M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001",
+  "schema_version": "gx1_joint_train_statistics_review_v1",
+  "source_physical_members": 44,
+  "source_physical_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_SOURCE_RECEIPT.json",
+    "sha256": "fb5670128ac1ca2066a0f52e60bdcabbe654294c67c35632b581e055dc1ec61b"
+  },
+  "source_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_SOURCE_REVIEW.json",
+    "sha256": "43b6df4f8903b60e58ea29d53aff83725763d3e333da55e5a508939d345b0db2"
+  },
+  "state_counts": {
+    "A": [
+      [
+        35847,
+        318702
+      ],
+      [
+        51542,
+        303005
+      ],
+      [
+        60757,
+        293781
+      ],
+      [
+        53830,
+        300672
+      ],
+      [
+        17617,
+        336657
+      ]
+    ],
+    "C": [
+      [
+        89751,
+        228951
+      ],
+      [
+        93066,
+        209939
+      ],
+      [
+        100464,
+        193317
+      ],
+      [
+        98511,
+        202161
+      ],
+      [
+        97799,
+        238858
+      ]
+    ],
+    "S": [
+      [
+        111916,
+        117035
+      ],
+      [
+        101088,
+        108851
+      ],
+      [
+        89632,
+        103685
+      ],
+      [
+        90284,
+        111877
+      ],
+      [
+        108699,
+        130159
+      ]
+    ]
+  },
+  "state_known_counts": {
+    "A": [
+      354549,
+      354547,
+      354538,
+      354502,
+      354274
+    ],
+    "C": [
+      318702,
+      303005,
+      293781,
+      300672,
+      336657
+    ],
+    "S": [
+      228951,
+      209939,
+      193317,
+      202161,
+      238858
+    ]
+  },
+  "status": "PASS_REAL_TRAIN_TARGET_STATISTICS_ONLY",
+  "terminal": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_TERMINAL.json",
+    "sha256": "ae1235c38d9633d1e4d9ee229450bc5c49bda9f65421d381854cde014eee55a2"
+  },
+  "timeframes": [
+    "M5",
+    "M15",
+    "H1",
+    "H4",
+    "D1"
+  ],
+  "unknown_counts": [
+    [
+      1320,
+      1320,
+      1320,
+      1320,
+      1320,
+      1320,
+      1320
+    ],
+    [
+      3905,
+      3443,
+      3443,
+      3443,
+      3443,
+      3443,
+      3443
+    ],
+    [
+      15513,
+      12961,
+      12961,
+      12961,
+      12961,
+      12961,
+      12961
+    ],
+    [
+      26067,
+      50783,
+      50783,
+      50783,
+      50783,
+      50783,
+      50783
+    ],
+    [
+      73068,
+      286620,
+      286620,
+      286620,
+      286620,
+      286620,
+      286620
+    ]
+  ],
+  "year_support": {
+    "2021": {
+      "continuous_known_cells": 2026593,
+      "rows": 70855,
+      "state_known_counts": {
+        "A": 354275,
+        "C": 303380,
+        "S": 211005
+      }
+    },
+    "2022": {
+      "continuous_known_cells": 2031397,
+      "rows": 70881,
+      "state_known_counts": {
+        "A": 354405,
+        "C": 312391,
+        "S": 218751
+      }
+    },
+    "2023": {
+      "continuous_known_cells": 2027990,
+      "rows": 70684,
+      "state_known_counts": {
+        "A": 353420,
+        "C": 304242,
+        "S": 208450
+      }
+    },
+    "2024": {
+      "continuous_known_cells": 2041703,
+      "rows": 71208,
+      "state_known_counts": {
+        "A": 356040,
+        "C": 312380,
+        "S": 214295
+      }
+    },
+    "2025": {
+      "continuous_known_cells": 2030932,
+      "rows": 70922,
+      "state_known_counts": {
+        "A": 354270,
+        "C": 320424,
+        "S": 220725
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Aktivt mål og status
 
-`M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION`.
+`M5_JOINT_STATE_PATH_TRAIN_STATISTICS_QUALIFIED_FACTORY_INITIAL_PREPARATION`.
 Hovedmålet er aktivt og ikke oppnådd: kausale M5-prognoser som støtter LONG i
 oppgang, SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5; D1-kontekst beholdes. Det varige
@@ -29,7 +29,7 @@ bevares i Git og originale evidensområder; ikke nye historikkmapper.
 
 ## Gjort og målt
 
-Aktiv `native_m5_first_side_conditional`, contract44ad4cc2:48 betingede første-UP-
+Fullført `native_m5_first_side_conditional`, contract44ad4cc2:48 betingede første-UP-
 logits5–240min, maskert BCE på alle identifiserbare førsteutfall, også senere-BOTH.
 Samme åtte familier/fem TF/norm/seed/AdamW. TRAIN354550issues2021–2025,15612859kjente
 issue-horisontceller;1405541ukjente/no-hit/ordreuløste celler beholdes med masker.
@@ -161,10 +161,11 @@ kjent ACTIVE_AMBIG fra FLAT og manglende HLC. Samlet72distinkte syntetiske CPU-n
 er kvalifisert via64+7+1; ingen fersk72-PASS-fullsuite påstås. Begge negative runder
 og eksakt fixture-delta er bevart. Nye metadata-/head-aksegap er lukket før kvalifisering.
 [Kjerne-/testbevis og presise begrensninger](docs/M5_JOINT_NATIVE_STATE_PATH_CORE_SOURCE_REVIEW_20261208.json).
-Ekte DATA,35RMS, inputnormalisering/fullnativefactory, CUDA og egenINITIAL/WARM/COLD/SCI
-er fortsatt ukvalifisert. Neste er bare minste DATA/INITIAL-dispatch i eksisterende
-execution-/studyeiere og capped-script, med uendrede kapasitets-/runtimevakter.
-Ingen ny payload-/GPU-/optimizer-/fitplan er innrømmet nå.
+Ekte TRAIN-projeksjon og35RMS/F32-statistikk er nå kvalifisert, se nedenfor.
+Egen19-array target-NPZ, inputnormalisering/fullnativefactory, CUDA og egen
+INITIAL/WARM/COLD/SCI er fortsatt ukvalifisert. Neste er bare minste egen
+DATA-materialisering/fullnativefactory og null-updateINITIAL i eksisterende
+eiere/vakter. Ingen ny payload-/GPU-/optimizer-/fitplan er innrømmet nå.
 
 Rå prisfortegn, første-treff, lokal TF-tilstand og vedvarende markedsretning er
 ulike sannheter. Det strukturelle målgapet er målt; at det alene forklarer svak
@@ -174,3 +175,28 @@ Beregningshorisont er ingen holdetids-/tapsgrense. TEST følger bare forwardjour
 i GX1_RULES; ingen ny TEST-adgang, live/paper/broker/ordre/spending/promotion.
 Metode: [NATIVE_LEARNING](docs/NATIVE_LEARNING.md), relevante seksjoner om retning
 med liten motbevegelse, prognosemål før Entry og issue-relativ nativeM5-prisbane.
+
+## Ekte TRAIN-statistikk for samlet tilstand/prisbane
+
+`M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001` fullført13,798s/exit0, konsumert1/1/0.
+Alle354550issues2021–2025: to sertifiserteHLC/RAW-NPZ,25arrays,6opens/4SHA.
+Canonical joint-projeksjon/prior/certificate/statistikk/require-model-data kjørt én
+gang;0modellbygg/NN/optimizer/CUDA/backward/payloadmodeller/prosjektskriving.
+Modellklasseimports er eksplisitt tillatt av401d29bd etter målt importavhengighet;
+bygg/forward/optimizer/CUDA er hardblokket før canonicalimport. Ingen kildeendring
+i numeriske eiere. Eksaktmetadata-preflight4,432s og18små guardcases består;
+for stor -c-argumentstart feilet før cap/child/payload og er bevart i guardreceipt.
+
+Alle35RMS er endelige/positive:0,041477211–0,783510089. Alle20F32preMAE-midler og
+10F32L/U-gap er positive; minstegap0,003756091. Masker/klasse-/årssummer lukker:
+10158615kjente kontinuerlige celler +1772410kjenteACT =frossenM11931025.
+Alle3694B96-batcher har støtte, tail22; dette er ikke uavhengige observasjoner.
+KjenteD1-prisbaner67930/354550, terminal281482; UNKNOWN beholdes. Ingen nye terskler,
+labels eller gjettet FLAT. Dette kvalifiserer targetstatistikk, ikke NNfactory,
+likegod gradientkondisjonering, læring eller senere prognoseverdi.
+
+Resultat67891d44/receipt4d15f5db/terminalae1235c3; uavhengig JSONreviewdb238950
+rekonstruerer F32scale/bias/decode/gap eksakt og kontrollerer alleår/batcher/masker.
+SOURCE44fb567012/a64e0dca og FINAL15cbcc6cfd/d3a3c9ee har separatMac
+F_FULLFSYNC/SHA/uavhengigmemberreadback. Gamleinput-NPZ kopieres ikke på nytt.
+[Samlet statistikkbevis og grenser](docs/M5_JOINT_STATE_PATH_TRAIN_STATISTICS_REVIEW_20261208.json).
