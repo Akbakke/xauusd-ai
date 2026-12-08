@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_DATA_QUALIFIED_NEXT_INITIAL`.
+`M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for senere LONG i oppgang,
 SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved verifisert
@@ -10,7 +10,7 @@ helmaskin-tomgang før HVER optimizerjobb, også WARM/COLD. Nullupdate-DATA,
 evaluering og INITIAL er ikke trening.
 
 NEXT_RUN_POLICY er eneste statuseier under `current_work.direction_low_adverse_work`;
-goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv/prepared jobb.
+goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb. DATA og INITIAL er fullført, kvalifisert og konsumert.
 Alle seks globale porter er false. Konsumerte engangsplaner relanseres aldri.
 Arbeid bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`; Mac er lagring.
 Start branch/log5, hele GX1_RULES og `bash scripts/gx1_handover.sh --check`.
@@ -72,28 +72,46 @@ Macadapteren sjekker runtimefilen før import. Gamle arkiver/frosne kjerner urø
 FINAL inneholder egne7JSON+plan/lukketpolicy, ingenNPZ/PT. Originalpreflight er
 bevart; backupadapteren følger faktisk schema/CLI, ingen oppdiktede ekstra tellere.
 
+## Nytt fullført: egen INITIAL
+
+`M5_FIRST_SIDE_CONDITIONAL_INITIAL_20261207_001`: COMPLETE/QUALIFIED/konsumert1/1/0.
+Fryst0c084ec57/296kildeeiere,15eksakte inputs.3694B96forwards/354550rader/hale22;
+null backward, optimizer, targetstat-/normaliseringsrefit eller TEST. Actualparent
+1331,894019s, worker1323,873042s. Alle kilde/input/policy/plan/Q-bokender består.
+FaktiskeF32factorylogits er eksaktlike på hver forward; state/RNG/modi urørt.
+
+ProperBCE0,6931467753598762 på M15612859 kjente celler. Alle48H har AUC0,5 ved
+egenINITIAL og konstant TRAIN-F64-referanse. Dette er en utrent startreferanse.
+EgenINITIAL.pt203c0ad7… og prediksjonsarkiv1e425b5b… er disk-roundtrip-verifisert.
+FysiskSOURCE341/FINAL7 er fullsync/SHA/uavhengig readback-verifisert på separatMac.
+Guard avsluttet rent:837samples, GPUcore62C/minne70C/185,79W, CPU46C;
+minste hostavailable57,43GB. Trainer20G/512M/8tråder, signert200W beholdt.
+Uavhengig JSON-/closedformkontroll består; ingen ny PT/NPZ-replay i reviewet.
+[INITIAL-bevis](docs/M5_FIRST_SIDE_CONDITIONAL_INITIAL_REVIEW_20261208.json).
+
+Originale metadatafeil er bevart: telemetritimeout, deretter seks blokkerte NumBa-
+cacheprober. Separat recovery med ekstern cache verifiserte uendrede Q/plan,
+296kilder/15inputs og målte null payload/NN/prosjektskriving; den ommerker ikke
+original compiler til PASS. Første preflight-recorder leste feil stdout fordi
+worker bruker skjult trainerlogg; fersk preflight002 fanget riktig JSON og
+uendret policy. Begge negative kvitteringer bevares. Ingen modellendring var nødvendig.
+
 ## Neste konkrete arbeid
 
-Forbered én egen fullTRAIN INITIAL; ingen ny modell-/treningsplan er admitert.
-15eksakte inputs:3scopeJSON,7DATArefs,4originale feature-/normaliseringsrefs og
-original recipe_reference. Bruk nye DATA-outputrefs/FINAL fra policy. Egen fersk
-sourceQ/HEAD, faktiskF32factory, fersk signertCUDA/NVML-runtime og uendrede vakter
-kreves. INITIAL:3694B96forwards/354550rader/hale22, null backward/optimizer/statrefit.
-Uendret trainer20G/512M/8tråder/1800s; payloadbudsjett12åpninger og5outputs.
+Kvalifiser minste nødvendige helmaskin-tomgangs- og fysisk omstartsprotokoll med
+feiltilfeller, deretter egen WARM/COLD/full10 før én SCI fra ferskfactory.
+Tekniske vekter initialiserer aldri SCI. Actualtrening feiler fortsatt eksplisitt
+lukket fordi dagens omstartsrute ikke er kvalifisert. Gamle helpers/kvitteringer
+relanseres ikke. Andreprosjekter/ukjent aktivt arbeid blokkerer; aldri force eller
+prosessdrap. GPU-idle alene er ikke helmaskin-tomgang. Bekreft ny fysiskWindowsboot,
+fersk signerttelemetri og alle vakter før HVER optimizerjobb, også WARM/COLD;
+bare WSL-boot eller07/19-skjema oppfyller ikke kravet. Ingen PC-omstart er utført
+i nullupdatefasen. Inspeksjonen fra08.12 er observasjon, ikke omstartsklarering.
 
-Fysisk dekning: featurecache parentFINAL, original FIRST_HIT_DATA_FINAL og
-historisk HORIZON_PATH_INITIAL_FINAL for recipe_reference. Gammel FIRST_HIT_INITIAL_FINAL
-inneholder ikke riktig recipe_reference. Ny egen DATA_FINAL dekker de nyeJSONene.
-Bruk eksisterende scope.reuse og manifestrefs; ingen ny råkopi eller ny DATA-kjøring.
-
-Etter INITIAL kreves egen WARM/COLD/full10 før SCI fra ferskfactory; tekniske
-vekter initialiserer aldri SCI. Actualtrening feiler eksplisitt lukket fordi
-helmaskin-omstartsruten ikke er kvalifisert mot dagens kilde. Gammel privat helper
-ble ikke funnet i avgrenset oppslag. Kvalifiser minste nødvendige protokoll med
-feiltilfeller: andreprosjekter/ukjente prosesser/ulest åpentarbeid blokkerer;
-aldri force. GPU-idle-powerguard er ikke helmaskin-tomgang. Bekreft fysisk ny
-Windowsboot og alle vakter før HVER optimizerjobb;07/19-skjema eller bare WSL-boot
-oppfyller ikke alene kravet. Ingen PC-omstart er gjort i nullupdatefasen.
+Gjenbruk fullført DATA/INITIAL, inputs, fysisk dekning og uendrede beståtte tester.
+Bare konkret execution-/omstartsblokkering rettes nå; ingen ny MLdesign eller HPO.
+Fysisk originaldekning: featurecache parentFINAL, FIRST_HIT_DATA_FINAL,
+historisk HORIZON_PATH_INITIAL_FINAL for recipe_reference og egenDATA_FINAL.
 
 Senere uendret juni måles mot egenINITIAL og gamle rangscore ved alle48H,
 inkludert negative funn/senere-BOTH; ingen horizon-/terskelutvalg. Juni er gjenbrukt
@@ -103,7 +121,7 @@ utsatt i aktiv renTA-profil, D1 beholdes. DATA/RUNS ryddes bare med retention-ei
 
 ## Ubeviste grenser
 
-DATA-PASS er ikke prognoseverdi. Ny modell er ennå ikke konstruert/kjørt/trent.
+DATA/INITIAL-PASS er ikke prognoseverdi. Ny modell er kjørt utrent, aldri trent.
 Nyttig feature-/timeframesamvirke, aktivitet/FLAT, kalibrering, seneregeneralisering
 og økonomi er ubevist. Samebarorden/gap/modning som ikke kan bevises forblir UNKNOWN,
 aldri gjettet side/FLAT. Kjent ingen0,5ATR-treff er ikke automatisk markedstilstand
