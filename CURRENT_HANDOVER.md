@@ -2,7 +2,7 @@
 
 ## Aktivt mål og status
 
-`M5_JOINT_STATE_PATH_DATA_INITIAL_QUALIFIED_MECHANICS_SOURCE_PREPARATION`.
+`M5_JOINT_STATE_PATH_MECHANICS_SOURCE_QUALIFIED_WARM_PENDING`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser som støtter LONG i oppgang,
 SHORT i nedgang, avståelse ved FLAT og liten preMFE-MAE. Åtte genuine tekniske
 familier og M15/H1/H4/D1 støtter M5; D1-kontekst beholdes. Det varige MTF/26måneders-
@@ -120,10 +120,15 @@ selvmotsigende fasiter. Dette gapet alene er ikke bevist årsak til svak læring
 
 ## Neste konkrete steg og ubeviste grenser
 
-Kvalifiser minste egne WARM/COLD-mekanikkgrener i eksisterende execution-/study-/
-capped-eiere. Gjenbruk DATA, norm/binding, target-/modell-/tapskjerne og INITIAL-
-referansen. Ingen forebyggende refaktorering, nye rammeverk, nye mål, statsrefit
-eller flere beståtte fullsuiter. Nye optimiserplaner er ikke innrømmet nå.
+Egne WARM/COLD-grener i eksisterende execution-/study-/capped-eiere er nå
+kildekvalifisert med53distinkteCPU-PASS og uavhengig reviewdc98b0fb uten konkrete
+blokkeringer.44execution+8worker+1legacyAST;0genuinepayload/projectwrites/CUDA.
+Syntaks, fem eierhash, målrettet stale-path og diff-check består. Numeriske
+kjerner/ONLINE er uendret. [Kildebevis og grenser](docs/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_REVIEW_20261208.json).
+Bind nå eksakt WARM-plan og fersk HEAD-kvalifisering, kontroller fysisk tomgang,
+restart PC og verifiser SOURCE før én bounded optimizeradmisjon. Gjenbruk DATA,
+norm/binding og INITIAL; ingen nye mål, statsrefit eller beståtte fullsuiter.
+Ingen optimiserplan er innrømmet nå; ekte CUDA-gradient og COLD er ubevist.
 
 WARM må starte freshfactory og kontrollere faktisk felles tap/gradientkontakt;
 COLD må restaurere eget checkpoint med eksakt full10/outside/RNG/modus-/stepparitet
@@ -138,3 +143,9 @@ første treff, lokalTF-tilstand og vedvarende markedsretning er forskjellige må
 Beregningshorisont er ingen holdetids-/tapsgrense. TEST følger bare månedsvis
 forwardjournal i GX1_RULES, uten refit; juni er gjenbrukt utviklings-VAL.
 Metode: [NATIVE_LEARNING](docs/NATIVE_LEARNING.md). Historikk finnes i Git.
+
+WARM/COLD er konkretbundet til Scope9e3af412 og operativrebootscopea637bd37.
+Private adapter079837c6 og reboothelper495eb8d6 er kildekontrollert; eksisterende
+backupkjerner/hostcollector/wholehost- og nonforce-protokoll er bevart.
+53CPU-PASS og source review gir ingen ekte jobb-/reboot-/optimizeradmisjon.
+Neste to eksakte optimizerjobber krever hver sin fysiske PC-omstart. Ingen SCI.

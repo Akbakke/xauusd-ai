@@ -1,0 +1,109 @@
+{
+  "allowed_future_roles": [
+    "warm",
+    "cold"
+  ],
+  "basis_source_commit": "3d293db5ff49f4b90fc6af9f606a18e5aa411f0c",
+  "focused_CPU_evidence": {
+    "CUDA_initialized": false,
+    "FAIL": 0,
+    "PASS": 53,
+    "by_group": {
+      "execution": 44,
+      "legacy_AST": 1,
+      "worker": 8
+    },
+    "configuration": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_FOCUSED_20261208_001_CONFIGURATION.json",
+      "sha256": "eef0b5e3e402cd0a04e8125c915b6f04cb419ce5975bab522f143fbd9875e57f"
+    },
+    "distinct_JUnit_nodes": 53,
+    "elapsed_seconds": 14.714864107998437,
+    "errors": 0,
+    "guard_counts": {
+      "genuine_payload_attempts": 0,
+      "project_write_attempts": 0,
+      "synthetic_scratch_payload_opens": 0
+    },
+    "independent_scientific_trials": false,
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
+      "sha256": "3f4dd594c27af3593398270f743ffe512df45873ceb4db95f66725f9f0bd3bf8"
+    },
+    "skips": 0,
+    "source_policy_bookends": true
+  },
+  "frozen_numerical_core": {
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_ta_integrated_objective_v1.py",
+      "sha256": "d5221b0a1a3edf11c585cbeae3295158982d4df54dac6a3df73f9f538b3006a0"
+    },
+    "gx1/contracts/native_m5_low_adverse_targets_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_low_adverse_targets_v1.py",
+      "sha256": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25"
+    },
+    "gx1/models/native_m5_low_adverse_mean_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_low_adverse_mean_v1.py",
+      "sha256": "5f0251a5c7f0d0320b61e5e7bf62566623a507269ffa506dabe99513b25a2dbb"
+    }
+  },
+  "independent_source_review": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_INDEPENDENT_SOURCE_REVIEW.json",
+    "sha256": "dc98b0fbfd616b1dd1f1ba884a61344c47d88a93eb3b09981989e2367736d911"
+  },
+  "integration_checks": {
+    "factory_and_cold": "Fresh joint factory must equal ownINITIAL factory before optimizer; no INITIAL weight input. COLD uses only own WARM CURSOR001, original WARM receipt plan origin, unchanged generic strict_restore/full10 and next-step/outside equality to own REFERENCE_CURSOR002 in a fresh process.",
+    "gates_and_runtime": "One-use joint training_campaign child jobs; only two global training flags become true on exact admission, full_epoch/SCI/TEST stay false. Existing900/870s,20G/512M/8threads/live runtime/protectedCLI and signed+actual200W guard retained.",
+    "gradient_probe": "A/C/S plus35 decoded path direct gradients use canonical masks and F64 analytic derivatives; finite/offmask0 and8F32eps relative roundoff bound, generic encoder/root witness and nested readout norms. Probe restores gradients/modes and verifies model/optimizer/RNG/outside nonmutation.",
+    "identity_and_roles": "Exact joint WARM/COLD only,18/24 input contracts, same model81dd/data/INITIAL/recipe/architecture, strict no SCI; capped change is one exact WARM/COLD regex opt-in.",
+    "legacy_boundaries": "DATA/INITIAL routes remain explicit separate opt-ins. Target/objective/model numerical owners unchanged; old defaults are not weakened to recognize joint identity.",
+    "loss": "Calls frozen joint_state_path_loss with cached immutable model RMS/count buffers, full TRAIN M11931025, N354550/nominal96 including tail22; UNKNOWN remains masked and all-null skips optimizer.",
+    "optimizer_and_schedule": "Existing AdamW/clip1/full10 loop; selected canonical batches[0,3693], WARM2updates/3forwards214rows, COLD1tail22update/forward. Technical cursors are selected qualification batch counts, never scientific TRAIN-prefix claims.",
+    "physical_SOURCE": "Shared strict reboot consumer uses explicit joint scope/schema/helper/Q context. SeparateBACKUP_PLAN allowed only when exact execution_plan/role/name/model/source/privateoperator bind actual job and all direct reboot dependencies plus actual plan are SOURCE members.",
+    "private_protocol": "Previously reviewed079/495 retain whole-host all-distro unknown-work blockers, fresh collector before durable intent, one nonforce shutdown /r /t0, no retry, new physical Windows+WSL boot/event and full postboot runtime/200W binding; own WARM/COLD output maps never copy raw inputs."
+  },
+  "limits": [
+    "Reviewer read source and saved JSON/JUnit only; no project imports, test job, NPZ/PT payload, reboot or hardware query.",
+    "53 synthetic CPU nodes prove bounded source mechanics/API tests; they do not prove genuine CUDA WARM updates, actual fullnative gradient contact or fresh-boot COLD parity.",
+    "Private helper review is source-only; no actual idle clearance, reboot, SOURCE/FINAL archive or launch admission is conferred.",
+    "No scientific epoch, useful feature/MTF contribution, generalization, economics or new training authority."
+  ],
+  "model_function": "native_m5_joint_state_path",
+  "new_genuine_payload_model_optimizer_or_reboot_authority": false,
+  "next_step": "Root binds current-HEAD qualification, exact own WARM plan, verified whole-host idle physical reboot and SOURCE preservation before one-use bounded optimizer admission; then independent fresh-boot COLD. No SCI route in this source wave.",
+  "observed_utc": "2026-12-08T19:41:36.353817+00:00",
+  "physical_reboot_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json",
+    "sha256": "a637bd3782cfe73fc1306065499a9f9c2ab8ecf48323349f27809930611e1364"
+  },
+  "private_operators": {
+    "backup_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_joint_state_path_warm_cold_backup_20261208_001.py",
+      "sha256": "079837c6dca3820e0a39e34a69a2d0963edbd25379d9874b509b7ea25bccf6a9"
+    },
+    "physical_reboot_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_joint_state_path_physical_reboot_20261208_001.py",
+      "sha256": "495eb8d608c71e9fa1cc3d693e438d0a7a44da504ba97e15ed97bcea04cc51e6"
+    }
+  },
+  "reused_qualification": "Prior DATA/INITIAL source and numerical-core tests remain qualified; no repeated full suite.",
+  "root_checks": {
+    "added_owner_lines_stale_worktree_path_scan": "PASS",
+    "five_owner_hashes_and_AST_or_bash_syntax": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "schema_version": "gx1_joint_state_path_warm_cold_source_review_v1",
+  "scientific_or_TEST_authority": false,
+  "source_owners": {
+    "gx1/audit/native_m5_first_hit_opportunity_study_v1.py": "53d80b611369fe32b61c954ecbcd28a8b85f0b6a4473e269f47a1580f54b5fa5",
+    "gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py": "c450ba33436e00a624b30f29c601e626256f8285ce90f4481d33c4d98d9b9dab",
+    "scripts/gx1_capped_run.sh": "d3c134aa6699640df884018f3737be22dac69fa83613760da2e22982640f7f9c",
+    "tests/test_native_m5_first_hit_opportunity_execution_v1.py": "7b2c63d487cce8d4802df3a90bb6a412887bfd3eef7194a7082b8e759c2bf513",
+    "tests/test_native_m5_first_hit_opportunity_study_v1.py": "4fed7a05dd72ec9a88429b0dd69fdc3d95236825cbf6230d34de8d369a8dde32"
+  },
+  "source_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_SOURCE_SCOPE.json",
+    "sha256": "9e3af412bb86e0107096be574f96703c41b0d8aa1a386b9216f8bc2c2f3a09dd"
+  },
+  "status": "PASS_SCOPED_SOURCE_AND_53_FOCUSED_SYNTHETIC_CPU_ONLY"
+}

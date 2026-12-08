@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T16:38:51.347392+00:00",
+  "observed_utc": "2026-12-08T19:41:36.353817+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_JOINT_STATE_PATH_DATA_INITIAL_QUALIFIED_MECHANICS_SOURCE_PREPARATION",
+  "status": "M5_JOINT_STATE_PATH_MECHANICS_SOURCE_QUALIFIED_WARM_PENDING",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "OwnDATA and fullnativejointINITIAL qualified over all354550TRAIN rows, SOURCE/FINAL physicallyverified; modelcontract81dd,3694forwards0updates, strictcheckpoint/RNG/modes/F32factory/properreferences close. Next ONLY minimal own WARM/COLD mechanics source qualification in existing owners before any fresh one-use optimizeradmission. PhysicalPCrestart before every optimizerjob includingWARM/COLD; all6globaltrainingflagsfalse. Later predictive value and usefulMTFinteraction remain unproven.",
+  "next_action": "OwnjointWARM/COLD source qualified53CPU+independentreview; bindcurrentHEADQ/exactWARM, actualwholehostidle physicalreboot and SOURCE before boundedoneuseadmission. Reusefrozen DATA/INITIAL/norm/model/loss; noSCI/TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33892,8 +33892,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_JOINT_STATE_PATH_DATA_INITIAL_QUALIFIED_MECHANICS_SOURCE_PREPARATION",
-      "observed_utc": "2026-12-08T16:38:51.347392+00:00",
+      "status": "M5_JOINT_STATE_PATH_MECHANICS_SOURCE_QUALIFIED_WARM_PENDING",
+      "observed_utc": "2026-12-08T19:41:36.353817+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
+      "next_action": "OwnjointWARM/COLD source qualified53CPU+independentreview; bindcurrentHEADQ/exactWARM, actualwholehostidle physicalreboot and SOURCE before boundedoneuseadmission. Reusefrozen DATA/INITIAL/norm/model/loss; noSCI/TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -47995,7 +47995,37 @@
           "sha256": "ab3bdd57e0233bf69a15f1ec3faf6e2ad824b90b9aa9a5d77e988a8ecf0ac5b0"
         },
         "predictive_skill_qualified": false,
-        "next_mechanics": "Prepare minimal ownjoint WARM/COLD source in existing owners, reuse qualified ONLINE/data/norm/modelcontract81dd. No optimizerplan admitted. Each future optimizerjob requires fresh physicalPCrestart at verifiedidle. INITIALis reference only, not scienceinitializer."
+        "next_mechanics": "Prepare minimal ownjoint WARM/COLD source in existing owners, reuse qualified ONLINE/data/norm/modelcontract81dd. No optimizerplan admitted. Each future optimizerjob requires fresh physicalPCrestart at verifiedidle. INITIALis reference only, not scienceinitializer.",
+        "training_campaign": {
+          "status": "SOURCE_QUALIFIED_EXACT_PLAN_AND_PHYSICAL_REBOOT_PENDING",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_SOURCE_SCOPE.json",
+            "sha256": "9e3af412bb86e0107096be574f96703c41b0d8aa1a386b9216f8bc2c2f3a09dd"
+          },
+          "physical_reboot_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json",
+            "sha256": "a637bd3782cfe73fc1306065499a9f9c2ab8ecf48323349f27809930611e1364"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "jobs": {},
+          "source_qualified": true,
+          "source_review": {
+            "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_REVIEW_20261208.json",
+            "sha256": "f76ad2e25e25fb937abac58972f1d7ee606bbe18eb6c3f3be6e062854221a30d"
+          },
+          "independent_source_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_INDEPENDENT_SOURCE_REVIEW.json",
+            "sha256": "dc98b0fbfd616b1dd1f1ba884a61344c47d88a93eb3b09981989e2367736d911"
+          },
+          "focused_receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
+            "sha256": "3f4dd594c27af3593398270f743ffe512df45873ceb4db95f66725f9f0bd3bf8"
+          },
+          "focused_distinct_PASS_nodes": 53
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

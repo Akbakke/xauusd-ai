@@ -830,3 +830,205 @@ class TestJointExecution:
         with pytest.raises(ValueError):
             invoke(joint_case(tmp_path,'initial'),meta_change=meta,env_change=env,args_change=args,
                 power={'exact_power_verified_before_NN':True,'target_power_limit_w':True}if fault=='power'else None)
+
+
+def joint_training_case(tmp_path,role):
+    path,p=joint_case(tmp_path,'initial')
+    scope=json.loads(Path(owner.JOINT_TRAINING_SCOPE['path']).read_text())
+    name=owner.JOINT_TRAINING_NAMES[role]
+    p.update(name=name,stage=name.lower(),role=role,schema_version=owner.JOINT_TRAINING_SCHEMA,
+        profile=owner.JOINT_MODEL_FUNCTION+'_training_cuda_v1',output_root=str(tmp_path/name),
+        execution=owner.training_execution_profile(role),architecture=copy.deepcopy(scope['architecture']),
+        source_commit='a'*40,training_authorized=True,bounded_optimizer_updates_authorized=True)
+    p['inputs'].update(scope_authorization=copy.deepcopy(owner.JOINT_TRAINING_SCOPE),
+        recipe_reference=copy.deepcopy(scope['own_INITIAL']['plan']),initial_result=copy.deepcopy(scope['own_INITIAL']['result']),
+        initial_terminal=copy.deepcopy(scope['own_INITIAL']['terminal']),data_result=copy.deepcopy(scope['data']['result']),
+        data_terminal=copy.deepcopy(scope['data']['terminal']))
+    for key,out in(('data_qualification','data_qualification'),('target_arrays','joint_targets'),
+        ('target_certificate','target_certificate'),('task_contract','task_contract'),('fit_statistics','fit_statistics')):
+        p['inputs'][key]=copy.deepcopy(scope['data']['outputs'][out])
+    if role=='cold':
+        warm=tmp_path/owner.JOINT_TRAINING_NAMES['warm']
+        p['inputs'].update({k:{'path':str(v),'sha256':'e'*64}for k,v in{
+            'restore_plan':tmp_path/(warm.name+'_PLAN.json'),'restore_result':warm/'RESULT.json',
+            'restore_terminal':warm/'TERMINAL.json','restore_receipt':warm/'CURSOR001_RECEIPT.json',
+            'reference_receipt':warm/'REFERENCE_CURSOR002_RECEIPT.json','restore_checkpoint':warm/'CURSOR001.pt'}.items()})
+    p['metadata']['model_contract']['contract_sha256']=scope['model_contract_sha256']
+    p['limits']=owner.joint_training_limits(role,p['metadata']['batch_support'])
+    p['output_names']=owner.training_output_names(role);p['physical_io']=owner.joint_training_physical_io(p)
+    return tmp_path/(name+'_PLAN.json'),p
+
+
+def joint_reboot_case(tmp_path,monkeypatch,*,fault=None,prior_boot=None):
+    repo=tmp_path/'repo';repo.mkdir();monkeypatch.setattr(owner,'REPO',repo);monkeypatch.setattr(owner,'EVIDENCE',tmp_path)
+    path,p=joint_training_case(tmp_path,'cold'if prior_boot is not None else'warm')
+    catalog=[]
+    def put(name,value,seal=False):
+        value=copy.deepcopy(value)
+        if seal:
+            value.pop('contract_sha256',None)
+            value['contract_sha256']=hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+        path,digest=write_plan(tmp_path/name,value);ref={'path':path,'sha256':digest};catalog.append(ref);return ref
+    helper={'path':str(tmp_path/'joint_reboot.py'),'sha256':'1'*64}
+    backup={'path':str(tmp_path/'joint_backup.py'),'sha256':'2'*64}
+    collector={'path':str(tmp_path/'collector.py'),'sha256':'3'*64}
+    scope=put('JOINT_REBOOT_SCOPE.json',{'schema_version':'gx1_joint_state_path_physical_reboot_source_scope_v1',
+        'source_preparation_authorized':True,'physical_reboot_already_user_authorized':True,
+        'actual_reboot_or_training_authority_granted_by_this_scope':False,'training_authorized':False,
+        'parent_scope':owner.JOINT_TRAINING_SCOPE,'model_function':owner.JOINT_MODEL_FUNCTION,
+        'roles':['warm','cold'],'names':owner.JOINT_TRAINING_NAMES,'receipt_schema':owner.JOINT_REBOOT_SCHEMA,
+        'backup_authority_schema':'gx1_joint_state_path_warm_cold_physical_backup_v1',
+        'private_helper_authorized':helper['path'],'private_backup_operator_authorized':backup['path'],
+        'immutable_owners':{k:{'path':str(repo/k),'sha256':v}for k,v in owner.JOINT_NUMERICAL_OWNERS.items()}})
+    monkeypatch.setattr(owner,'JOINT_PHYSICAL_REBOOT_SCOPE',scope)
+    private={'backup_operator':backup,'physical_reboot_operator':helper}
+    if fault=='unqualified_helper':private['physical_reboot_operator']={**helper,'sha256':'4'*64}
+    q=put('JOINT_Q.json',{'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','source_commit':p['source_commit'],
+        'scope_authorization':owner.JOINT_TRAINING_SCOPE,'source_owner_scopes':{owner.JOINT_TRAINING_SCHEMA:p['source_owners']},
+        'private_operators':private})
+    p['source_qualification']=q
+    before={'physical_windows_boot_id':51,'windows_boot_utc':'2026-12-08T00:00:00.000000Z','wsl_boot_id':'11111111-1111-1111-1111-111111111111'}
+    after={'physical_windows_boot_id':52,'windows_boot_utc':'2026-12-08T01:00:00.000000Z','wsl_boot_id':'22222222-2222-2222-2222-222222222222'}
+    if fault=='same_boot':after['physical_windows_boot_id']=51
+    if fault=='same_wsl':after['wsl_boot_id']=before['wsl_boot_id']
+    if fault=='bool_boot':after['physical_windows_boot_id']=True
+    p['metadata']['runtime']={'observed_utc':'prepared','source_commit':p['source_commit'],'gpu':{'uuid':'GPU-joint'},
+        'library_versions':{'python':'synthetic'},'physical_windows_boot_id':after['physical_windows_boot_id'],
+        'wsl_boot_id':after['wsl_boot_id'],'cuda_initialized':False,'no_model_or_checkpoint_opened':True}
+    if fault=='numerics':p['source_owners']['gx1/models/native_m5_low_adverse_mean_v1.py']='f'*64
+    path,digest=write_plan(path,p);binding={'path':path,'sha256':digest};catalog.append(binding)
+    configuration=put('CONFIG.json',{'target_name':p['name']});observation=put('OBSERVATION.json',{'synthetic':True})
+    common={'role':p['role'],'target_name':p['name'],'source_commit':p['source_commit'],'scope_authorization':scope,
+        'source_qualification':q,'helper_source':helper,'configuration':configuration}
+    pre={**common,'readiness_clearance':True,'unknowns':[],'boot':before,'collector_source':collector,'observation':observation,
+        'sources':[helper,collector],'evidence':[q]}
+    post={**pre,'boot':after}
+    if fault=='unknown':post['unknowns']=['other_work_UNKNOWN']
+    if fault=='child_boot':post['boot']=before
+    if fault=='target':post['target_name']='foreign'
+    pre_ref=put('PRE.json',pre,True);post_ref=put('POST.json',post,True)
+    command=['shutdown.exe','/r','/t','0'];intent=put('INTENT.json',{**common,'pre_inspection':pre_ref,'command':command},True)
+    dispatch={**common,'intent':intent,'pre_inspection':pre_ref,'before':before,'command':command,
+        'physical_reboots_dispatched':1,'force':False,'retry_authorized':False,'returncode':0}
+    if fault=='force':dispatch['force']=True
+    if fault=='retry':dispatch['retry_authorized']=True
+    if fault=='bool_dispatch':dispatch['physical_reboots_dispatched']=True
+    dispatch_ref=put('DISPATCH.json',dispatch,True)
+    power={'exact_power_verified_before_NN':True,'target_power_limit_w':200,'gpu_uuid':'GPU-joint'}
+    if fault=='power':power['target_power_limit_w']=199
+    proof=put('POSTBOOT.json',{'runtime':p['metadata']['runtime'],'windows_boot_utc':after['windows_boot_utc'],'power_proof':power})
+    receipt={'schema_version':owner.JOINT_REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED','role':p['role'],'plan':binding,
+        'source_commit':p['source_commit'],'source_qualification':q,'scope_authorization':scope,'before':before,'after':after,
+        'pre_inspection':pre_ref,'dispatch':dispatch_ref,'post_inspection':post_ref,'postboot_proof':proof,'training_authority':False}
+    if fault=='receipt_schema':receipt['schema_version']=owner.FIRST_SIDE_REBOOT_SCHEMA
+    if fault=='receipt_plan':receipt['plan']={**binding,'sha256':'f'*64}
+    receipt_ref=put('REBOOT.json',receipt,True)
+    gate={'status':'ADMITTED_ONE_USE','execution_authorized':True,'plan':binding,'physical_reboot_scope':scope,
+        'physical_reboot':receipt_ref,'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}
+    jobs={p['role']:{'plan':binding,'stage':p['stage']}};policy={p['stage']:gate}
+    if prior_boot is not None:
+        oldplan={'path':str(tmp_path/'OLD_WARM_PLAN.json'),'sha256':'b'*64}
+        prior=put('OLD_WARM_REBOOT.json',{'schema_version':owner.JOINT_REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED',
+            'role':'warm','plan':oldplan,'after':{**after,'physical_windows_boot_id':prior_boot}},True)
+        policy['old_warm']={'plan':oldplan,'physical_reboot':prior,'claimed_invocations':1,'completed_invocations':1}
+        jobs['warm']={'plan':oldplan,'stage':'old_warm'}
+    authority={'schema_version':'gx1_joint_state_path_warm_cold_physical_backup_v1','execution_plan':binding,
+        'role':p['role'],'name':p['name'],'run_id':p['name'],'model_function':owner.JOINT_MODEL_FUNCTION,
+        'source_commit':p['source_commit'],'source_qualification':q,'scope_authorization':owner.JOINT_TRAINING_SCOPE,
+        'physical_reboot_scope':scope,'backup_operator':backup}
+    if fault=='backup_schema':authority['schema_version']='legacy'
+    if fault=='backup_plan':authority['execution_plan']={**binding,'sha256':'f'*64}
+    if fault=='backup_role':authority['role']='scientific'
+    if fault=='backup_source':authority['source_commit']='f'*40
+    if fault=='backup_operator':authority['backup_operator']={**backup,'sha256':'4'*64}
+    authority_ref=put('BACKUP_PLAN.json',authority)
+    required={r['path']:r['sha256']for r in catalog+[helper,collector,backup,owner.JOINT_TRAINING_SCOPE]}
+    if fault=='missing_execution_plan':required.pop(binding['path'])
+    if fault=='missing_reboot_dependency':required.pop(dispatch_ref['path'])
+    manifest=put('SOURCE_MANIFEST.json',{'plan':authority_ref,'run_id':p['name'],'label':'SOURCE',
+        'files':[{'path':k,'sha256':v}for k,v in required.items()]})
+    physical=put('SOURCE_RECEIPT.json',{'plan':authority_ref,'run_id':p['name'],'label':'SOURCE','manifest_sha256':manifest['sha256'],
+        'members_verified':len(required),'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True})
+    gate['SOURCE_backup']={'receipt':physical,'manifest':manifest}
+    policy['current_work']={'direction_low_adverse_work':{'joint_state_path_candidate':{'training_campaign':{'jobs':jobs}}}}
+    policy_path,digest=write_plan(repo/'NEXT_RUN_POLICY.json',policy)
+    bound={'policy':{'path':policy_path,'sha256':digest},'live_runtime':{**p['metadata']['runtime'],'observed_utc':'live'}}
+    return (Path(path),p),binding,bound
+
+
+class TestJointWarmColdExecution:
+    @pytest.mark.parametrize('role',['warm','cold'])
+    def test_exact_joint_mechanics_counts_own_inputs_and_existing_guard_profile(self,tmp_path,monkeypatch,role):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,p=joint_training_case(tmp_path,role);path,sha=write_plan(path,p)
+        assert owner.is_training(p)and owner.is_joint_training(p)and not owner.is_first_side(p)
+        assert owner.launch_facts(path,sha)==owner.training_launch_facts(path,sha)
+        assert len(p['inputs'])==(18 if role=='warm'else 24)and len(p['output_names'])==(7 if role=='warm'else 5)
+        assert owner.physical_io(p)['total_payload_opens']==(11 if role=='warm'else 13)
+        assert p['limits']['target_arrays_decoded']==19 and p['limits']['feature_arrays_decoded']==27
+        assert p['limits']['NN_forwards']==(3 if role=='warm'else 1)and p['limits']['forward_rows']==(214 if role=='warm'else 22)
+        assert p['limits']['optimizer_updates']==(2 if role=='warm'else 1)and p['limits']['model_fits']==0
+        proof=training_invoke((Path(path),p),preflight=True)
+        assert proof['preflight']and not proof['training_authority_granted']and not proof['scientific_fit_authority_granted']
+
+    @pytest.mark.parametrize('fault',['schema','name','scope','INITIALweights','data','initial','recipe','model','role','authority','count','resources'])
+    def test_joint_training_cannot_alias_consumed_plans_or_change_math_and_authority(self,tmp_path,monkeypatch,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,p=joint_training_case(tmp_path,'warm')
+        if fault=='schema':p['schema_version']=owner.TRAINING_SCHEMA
+        elif fault=='name':p['name']=owner.FIRST_SIDE_NAMES['warm']
+        elif fault=='scope':p['inputs']['scope_authorization']=owner.JOINT_SCOPE
+        elif fault=='INITIALweights':p['inputs']['INITIAL_checkpoint']={'path':str(tmp_path/'INITIAL.pt'),'sha256':'f'*64}
+        elif fault=='data':p['inputs']['target_arrays']['sha256']='f'*64
+        elif fault=='initial':p['inputs']['recipe_reference']['sha256']='f'*64
+        elif fault=='recipe':p['recipe']['seed']+=1
+        elif fault=='model':p['metadata']['model_contract']['contract_sha256']='f'*64
+        elif fault=='role':p['role']='scientific'
+        elif fault=='authority':p['scientific_fit_authorized']=True
+        elif fault=='count':p['limits']['model_constructions']=True
+        else:p['execution']['numerical_threads']=1
+        path,sha=write_plan(path,p)
+        with pytest.raises(ValueError):owner.launch_facts(path,sha)
+
+    def test_joint_COLD_accepts_only_own_WARM_checkpoint_path(self,tmp_path,monkeypatch):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,p=joint_training_case(tmp_path,'cold')
+        p['inputs']['restore_checkpoint']['path']=str(tmp_path/'INITIAL.pt');path,sha=write_plan(path,p)
+        with pytest.raises(ValueError,match='OWN_WARM_RESTORE_PATHS'):owner.training_launch_facts(path,sha)
+
+    @pytest.mark.parametrize('first,tail',[(False,False),(False,True),(True,False),(True,True)])
+    def test_global_support_controls_whole_update_and_probe_without_tail_renormalization(self,tmp_path,monkeypatch,first,tail):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);_,p=joint_training_case(tmp_path,'warm');s=p['metadata']['batch_support']
+        for index,known in((0,first),(-1,tail)):
+            if not known:
+                for rows in s['state_known_counts_by_batch'].values():rows[index]=[0]*5
+                s['continuous_known_counts_by_batch'][index]=[[0]*7 for _ in range(5)]
+                s['any_known_by_batch'][index]=False
+        s['all_batches_any_known']=all(s['any_known_by_batch'])
+        warm=owner.joint_training_limits('warm',s);cold=owner.joint_training_limits('cold',s)
+        assert warm['optimizer_updates']==int(first)+int(tail)and warm['backward_calls']==int(first)*2+int(tail)
+        assert warm['all_null_batches']==2-int(first)-int(tail)and warm['direct_loss_autograd_calls']==int(first)
+        assert cold['optimizer_updates']==int(tail)and cold['backward_calls']==int(tail)and cold['forward_rows']==22
+
+    def test_joint_reboot_uses_separate_SOURCE_authority_and_exact_new_context(self,tmp_path,monkeypatch):
+        case,binding,bound=joint_reboot_case(tmp_path,monkeypatch)
+        proof=owner.require_first_side_physical_reboot(case[1],binding,bound)
+        assert proof['scope_authorization']==owner.JOINT_PHYSICAL_REBOOT_SCOPE and proof['plan']==binding
+        assert proof['physical_windows_boot_id']==52 and proof['one_job_only']
+        def attach(meta):meta.update(bound)
+        actual=training_invoke(case,meta_change=attach)
+        assert actual['physical_reboot']==proof and actual['training_authority_granted']and actual['bounded_update_authority_granted']
+        assert actual['scientific_fit_authority_granted']is False
+
+    @pytest.mark.parametrize('fault',['same_boot','same_wsl','bool_boot','unknown','child_boot','target','force','retry','bool_dispatch',
+        'power','receipt_schema','receipt_plan','numerics','unqualified_helper','backup_schema','backup_plan','backup_role',
+        'backup_source','backup_operator','missing_execution_plan','missing_reboot_dependency'])
+    def test_joint_reboot_fails_closed_on_boot_lineage_authority_or_SOURCE_gap(self,tmp_path,monkeypatch,fault):
+        case,binding,bound=joint_reboot_case(tmp_path,monkeypatch,fault=fault)
+        with pytest.raises(ValueError):owner.require_first_side_physical_reboot(case[1],binding,bound)
+
+    @pytest.mark.parametrize('old_boot',[52,53])
+    def test_joint_COLD_cannot_reuse_WARM_physical_boot(self,tmp_path,monkeypatch,old_boot):
+        case,binding,bound=joint_reboot_case(tmp_path,monkeypatch,prior_boot=old_boot)
+        with pytest.raises(ValueError,match='BOOT_NOT_REUSED'):owner.require_first_side_physical_reboot(case[1],binding,bound)
+
+    def test_joint_COLD_accepts_strictly_newer_physical_boot(self,tmp_path,monkeypatch):
+        case,binding,bound=joint_reboot_case(tmp_path,monkeypatch,prior_boot=51)
+        assert owner.require_first_side_physical_reboot(case[1],binding,bound)['physical_windows_boot_id']==52

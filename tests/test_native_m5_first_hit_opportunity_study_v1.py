@@ -221,7 +221,7 @@ class TrainingWorkerTests(unittest.TestCase):
             joint=[n for n in node.body if isinstance(n,ast.If)and any(
                 isinstance(x,ast.Name)and x.id=='_joint_model'or isinstance(x,ast.Constant)and x.value=='joint'
                 for x in ast.walk(n.test))]
-            self.assertEqual(len(joint),int(name in('_forward','_readout')))
+            self.assertEqual(len(joint),int(name in('_forward','_readout','_training_gradient_probe')))
             for branch in joint:node.body.remove(branch)
             self.assertEqual(ast.dump(node,include_attributes=False),ast.dump(previous[name],include_attributes=False),name)
         guards=[n for n in tree.body if isinstance(n,ast.If)and any(isinstance(x,ast.Call)and isinstance(x.func,ast.Name)and x.func.id=='main'for x in ast.walk(n))]
@@ -721,3 +721,169 @@ class JointDataInitialWorkerTests(unittest.TestCase):
                 for key in('A','C','S'):self.assertEqual(score['per_tf'][tf]['binary'][key]['known_count'],stats['state_known_counts'][key][j])
                 self.assertEqual([cell['known_count']for cell in score['per_tf'][tf]['continuous']],stats['known_counts'][j])
                 self.assertEqual(score['per_tf'][tf]['geometry4']['count'],n)
+
+# CPU-only joint mechanics use the existing valid synthetic packet and a tiny head graph.
+class JointTrainingToy(torch.nn.Module):
+    def __init__(self,stats):
+        super().__init__();self.backbone=torch.nn.Module();self.backbone.encoder=torch.nn.Linear(1,3)
+        self.readout=torch.nn.Module();self.readout.state=torch.nn.Module()
+        tfs=('M5','M15','H1','H4','D1')
+        self.readout.state.activity_heads=torch.nn.ModuleDict({tf:torch.nn.Linear(3,1)for tf in tfs})
+        self.readout.state.side_heads=torch.nn.ModuleDict({tf:torch.nn.Linear(3,1)for tf in tfs})
+        self.readout.certification=torch.nn.ModuleDict({tf:torch.nn.Linear(3,1)for tf in tfs})
+        self.readout.path=torch.nn.ModuleDict({tf:torch.nn.Linear(3,7)for tf in tfs})
+        self.register_buffer('joint_fit_rms_atr',torch.tensor(stats['fit_rms_atr_float64'],dtype=torch.float64))
+        self.register_buffer('joint_known_counts',torch.tensor(stats['known_counts'],dtype=torch.int64))
+        self.register_buffer('joint_state_known_counts',torch.tensor([stats['state_known_counts'][k]for k in('A','C','S')],dtype=torch.int64))
+        self.register_buffer('prescales',torch.tensor(stats['factory_latent_prescales_float32'],dtype=torch.float32))
+        self.research_objective={'model_function':worker.execution.JOINT_MODEL_FUNCTION,'horizon_minutes':[5,15,60,240,1440],'contract_sha256':'c'*64}
+        with torch.no_grad():
+            for j,tf in enumerate(tfs):
+                for key,group in(('A',self.readout.state.activity_heads),('C',self.readout.certification),('S',self.readout.state.side_heads)):
+                    group[tf].weight.zero_();group[tf].bias.copy_(torch.tensor([stats['state_factory_logits_float32'][key][j]],dtype=torch.float32))
+                self.readout.path[tf].weight.zero_();self.readout.path[tf].bias.copy_(torch.tensor(stats['factory_dimensionless_bias_float32'][j],dtype=torch.float32))
+    def forward(self,x):
+        from gx1.models.native_m5_low_adverse_mean_v1 import decode_latents
+        hidden=self.backbone.encoder(x);tfs=('M5','M15','H1','H4','D1')
+        result={key:torch.cat([group[tf](hidden)for tf in tfs],dim=1)for key,group in
+            (('activity_logits',self.readout.state.activity_heads),('certifiability_logits',self.readout.certification),('side_logits',self.readout.state.side_heads))}
+        result['joint_path_mean_atr']=torch.stack([decode_latents(self.readout.path[tf](hidden)*self.prescales[j])for j,tf in enumerate(tfs)],dim=1)
+        result['joint_path_prediction_valid']=torch.ones_like(result['joint_path_mean_atr'],dtype=torch.bool);return result
+    def trainable_named_parameters(self):return list(self.named_parameters())
+    def trainable_parameters(self):return list(self.parameters())
+
+
+def joint_training_context():
+    from tests.test_native_m5_low_adverse_targets_v1 import _joint_qualified
+    def unknown(raw):raw['terminal_observed'][0,2]=False;raw['path_observed'][1,3]=False;raw['scale_known'][2,4]=False
+    task,cert,stats,target,_,_=_joint_qualified(raw_change=unknown)
+    return {'joint':True,'target':target,'task':task,'statistics':stats,'rows':task['rows'],
+        'normalization':{},'input_binding':{},'x':torch.arange(1,task['rows']+1,dtype=torch.float32)[:,None]/100}
+
+
+def joint_null_context(ctx):
+    ctx=copy.deepcopy(ctx);truth=ctx['target']['state_truth']
+    for key,value in truth.items():
+        if isinstance(value,np.ndarray):
+            value.flags.writeable=True
+            if value.dtype==np.bool_:value[:]=False
+            elif key in('target_start_ns','validity_ns'):value[:]=-1
+    for key in('target_atr','target_mask','target_available_ns'):ctx['target'][key].flags.writeable=True
+    ctx['target']['target_atr'][:]=np.nan;ctx['target']['target_mask'][:]=False;ctx['target']['target_available_ns'][:]=-1
+    return ctx
+
+
+def joint_training_counts(role='warm'):
+    return dict.fromkeys(worker.execution.TRAINING_CURRENT_LIMITS[role],0)
+
+
+def joint_training_plan(role,ctx,model):
+    return {'model_function':worker.execution.JOINT_MODEL_FUNCTION,'schema_version':worker.execution.JOINT_TRAINING_SCHEMA,
+        'role':role,'name':worker.execution.JOINT_TRAINING_NAMES[role],'recipe':worker.execution.RECIPE,'architecture':{},
+        'source_owners':{'synthetic.py':'a'*64},'metadata':{'model_contract':model.research_objective,
+            'batch_support':ctx['statistics']['prefit_batch_support'],'runtime':{'library_versions':{},'gpu':{}}},
+        'inputs':{k:fake_ref('/synthetic/'+k+'.json')for k in('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics','initial_result')}}
+
+
+class JointWarmColdWorkerTests(unittest.TestCase):
+    def test_joint_schedule_first_and_tail_only_and_no_scientific_role(self):
+        ctx=joint_training_context();model=JointTrainingToy(ctx['statistics'])
+        for role in('warm','cold'):
+            plan=joint_training_plan(role,ctx,model);schedule=worker._training_schedule(plan)
+            self.assertEqual(schedule['qualification_batch_order'],[0,2]);self.assertEqual(schedule['logical_batches'],2);self.assertEqual(schedule['tail_rows'],22);self.assertEqual(schedule['update_flags'],[True,True])
+            trajectory=worker._training_trajectory(plan,model,ctx);self.assertEqual(trajectory['schema_version'],worker.execution.JOINT_TRAINING_SCHEMA+'_trajectory');self.assertEqual(trajectory['TRAIN_issue_ns_sha256'],worker.base.digest(ctx['target']['issue_ns']))
+        with self.assertRaises(ValueError):worker._joint_training_schedule({**plan,'role':'scientific'})
+    def test_real_joint_loss_immutable_constants_fixed_M_tail_and_wholly_unknown_skip(self):
+        torch.manual_seed(7);ctx=joint_training_context();model=JointTrainingToy(ctx['statistics']);ctx['joint_loss_context']=worker._joint_loss_context(model,ctx)
+        self.assertIs(ctx['joint_loss_context']['fit_rms_atr'],model.joint_fit_rms_atr);self.assertIs(ctx['joint_loss_context']['train_state_known_counts'],model.joint_state_known_counts)
+        optimizer=torch.optim.AdamW(model.trainable_parameters(),**worker.execution.RECIPE['optimizer']);counts=joint_training_counts()
+        for logical,take in enumerate((np.arange(96),np.arange(192,214))):
+            record=worker.training_step(model,optimizer,ctx,take,counts,logical=logical,canonical=(0,2)[logical],forward=toy_forward)
+            numerator=sum(sum(v)for v in record['state_loss_sums'].values())+float(np.asarray(record['normalized_squared_sums']).sum())
+            self.assertAlmostEqual(record['loss'],(214/96)*numerator/ctx['statistics']['global_TRAIN_M'],places=12)
+            self.assertEqual(record['frozen_TRAIN_M'],ctx['statistics']['global_TRAIN_M']);self.assertTrue(all(p.grad is None for p in model.parameters()))
+        self.assertEqual((counts['optimizer_updates'],counts['backward_calls']),(2,2))
+        null=joint_null_context(ctx);before=(state(model),core.state_sha(optimizer.state_dict()))
+        with patch.object(optimizer,'step',wraps=optimizer.step)as step,patch('torch.nn.utils.clip_grad_norm_')as clip:
+            record=worker.training_step(model,optimizer,null,np.arange(22),counts,logical=2,canonical=2,forward=toy_forward);step.assert_not_called();clip.assert_not_called()
+        self.assertFalse(record['optimizer_update_applied']);self.assertEqual(counts['all_null_batches'],1);self.assertEqual(before,(state(model),core.state_sha(optimizer.state_dict())))
+    def test_joint_probe_real_loss_all50_oracle_offmask_zero_and_nonmutation(self):
+        torch.manual_seed(7);ctx=joint_training_context();model=JointTrainingToy(ctx['statistics']);ctx['joint_loss_context']=worker._joint_loss_context(model,ctx);optimizer=torch.optim.AdamW(model.trainable_parameters(),**worker.execution.RECIPE['optimizer']);counts=joint_training_counts()
+        for i,take in enumerate((np.arange(96),np.arange(192,214))):worker.training_step(model,optimizer,ctx,take,counts,logical=i,canonical=(0,2)[i],forward=toy_forward)
+        before=(state(model),core.state_sha(optimizer.state_dict()))
+        with patch.object(worker,'_forward',side_effect=toy_forward),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}):report=worker._training_gradient_probe(model,optimizer,ctx,counts)
+        self.assertEqual(before,(state(model),core.state_sha(optimizer.state_dict())));self.assertTrue(report['outside_support_direct_gradients_zero']);self.assertTrue(all(v['within_F32_roundoff_bound']for v in report['F64_derivative_oracle']))
+        self.assertEqual(np.asarray(report['nonzero_direct_gradient_counts']['joint_path_mean_atr']).shape,(5,7));self.assertEqual(set(report['readout_weight_gradient_norm2']),{'A','C','S','path_q'})
+        self.assertGreater(report['parameter_gradient_witness']['encoder_data_gradient_L2'],0);self.assertEqual((counts['NN_forwards'],counts['forward_rows'],counts['backward_calls'],counts['direct_loss_autograd_calls']),(3,214,3,1))
+    def test_probe_rejects_injected_offmask_gradient_and_wrong_loss_derivative(self):
+        torch.manual_seed(7);ctx=joint_training_context();model=JointTrainingToy(ctx['statistics']);ctx['joint_loss_context']=worker._joint_loss_context(model,ctx);optimizer=torch.optim.AdamW(model.trainable_parameters(),**worker.execution.RECIPE['optimizer']);counts=joint_training_counts()
+        for i,take in enumerate((np.arange(96),np.arange(192,214))):worker.training_step(model,optimizer,ctx,take,counts,logical=i,canonical=i,forward=toy_forward)
+        real=worker._joint_components;before=(state(model),core.state_sha(optimizer.state_dict()))
+        for mode,reason in(('offmask','JOINT_FINITE_OFFMASK'),('scaled','JOINT_F64_DIRECT_DERIVATIVE_ORACLE')):
+            def poison(out,context,take):
+                packet=real(out,context,take)
+                if mode=='offmask':packet['loss']=packet['loss']+out['certifiability_logits'][0,0]
+                else:packet['loss']=2*packet['loss']
+                return packet
+            with patch.object(worker,'_forward',side_effect=toy_forward),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}),patch.object(worker,'_joint_components',side_effect=poison):
+                with self.assertRaisesRegex(ValueError,reason):worker._training_gradient_probe(model,optimizer,ctx,joint_training_counts())
+            self.assertEqual(before,(state(model),core.state_sha(optimizer.state_dict())))
+    def test_null_joint_probe_does_not_invent_backward_or_encoder_contact(self):
+        ctx=joint_training_context();model=JointTrainingToy(ctx['statistics']);ctx['joint_loss_context']=worker._joint_loss_context(model,ctx);null=joint_null_context(ctx);optimizer=torch.optim.AdamW(model.trainable_parameters(),**worker.execution.RECIPE['optimizer']);counts=joint_training_counts()
+        with patch.object(worker,'_forward',side_effect=toy_forward),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}):report=worker._training_gradient_probe(model,optimizer,null,counts)
+        self.assertFalse(report['probe_has_risk']);self.assertEqual(report['parameter_gradient_witness']['encoder_data_gradient_L2'],0);self.assertEqual((counts['backward_calls'],counts['direct_loss_autograd_calls']),(0,0))
+    def test_common_execute_fresh_factory_and_own_cold_full10_next_tail_bitexact(self):
+        from gx1.models import native_m5_low_adverse_mean_v1 as joint
+        ctx=joint_training_context();torch.manual_seed(7);template=JointTrainingToy(ctx['statistics']);plan=joint_training_plan('warm',ctx,template);names=[n for n,_ in template.trainable_named_parameters()]
+        factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':template.research_objective,'factory_state':state(template),'outside':{},'optimizer_parameter_names':names}
+        docs={'initial_result':{'factory':factory},'task_contract':{},'target_certificate':{},'fit_statistics':{}};saved={};origin=fake_ref('/synthetic/WARM_PLAN.json')
+        def seed(plan):torch.manual_seed(7);return {}
+        def build(**kw):return JointTrainingToy(ctx['statistics'])
+        def rng():return {'torch_cpu':torch.get_rng_state(),'torch_cuda':[]}
+        def restore_rng(v):torch.set_rng_state(v['torch_cpu'])
+        def checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,root,name,counts):
+            value=copy.deepcopy(train.make_checkpoint(model,optimizer,trajectory=trajectory,original_plan_ref=origin,lane='qualification',cursor=cursor,steps=copy.deepcopy(steps),scores=scores,producer_runtime=runtime,optimizer_parameter_names=names));saved[name]=value
+            receipt={'plan':origin,'checkpoint':fake_ref(root/(name+'.pt')),'cursor':cursor,'proof':train.checkpoint_proof(value),'outside':{},'parent_process':{'pid':101}}
+            for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips'):counts[key]+=1
+            return {'checkpoint':receipt['checkpoint'],'receipt':fake_ref(root/(name+'_RECEIPT.json')),'receipt_document':receipt}
+        with patch.object(worker,'_context',return_value=ctx),patch.object(core,'future_cuda_seed_and_runtime',side_effect=seed),patch.object(joint,'build_joint_model',side_effect=build)as builder,patch.object(first_hit,'build_model')as legacy,patch.object(first_hit,'build_first_side_model')as side,patch.object(worker,'_forward',side_effect=toy_forward),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}),patch.object(core,'training_rng',side_effect=rng),patch.object(core,'restore_training_rng',side_effect=restore_rng),patch.object(train,'runtime_compatible',return_value=True),patch.object(worker.previous,'_checkpoint',side_effect=checkpoint),patch.object(core,'require_checkpoint_parent_stopped'),patch.object(core,'checkpoint_process_identity',return_value={'pid':202}):
+            warm_counts=joint_training_counts();warm=worker._execute_training(plan,origin,Path('/synthetic/warm'),docs,warm_counts)
+            self.assertEqual([v['rows']for v in warm['steps']],[96,22]);self.assertEqual(set(warm['checkpoints']),{'CURSOR001','REFERENCE_CURSOR002'});self.assertEqual((warm_counts['optimizer_updates'],warm_counts['NN_forwards']),(2,3));self.assertEqual(builder.call_count,1);legacy.assert_not_called();side.assert_not_called()
+            cold=joint_training_plan('cold',ctx,template);cold['inputs'].update(restore_plan=origin,restore_checkpoint=warm['checkpoints']['CURSOR001']['checkpoint']);cold_docs={**docs,'restore_receipt':warm['checkpoints']['CURSOR001']['receipt_document'],'reference_receipt':warm['checkpoints']['REFERENCE_CURSOR002']['receipt_document']}
+            with patch.object(worker.base,'ref',return_value=cold['inputs']['restore_checkpoint']),patch.object(torch,'load',return_value=copy.deepcopy(saved['CURSOR001'])):
+                cold_counts=joint_training_counts('cold');replay=worker._execute_training(cold,fake_ref('/synthetic/COLD_PLAN.json'),Path('/synthetic/cold'),cold_docs,cold_counts)
+            self.assertEqual(train.checkpoint_proof(saved['REFERENCE_CURSOR002']),train.checkpoint_proof(saved['REPLAYED_CURSOR002']));self.assertTrue(replay['cold_parity']['full10_bitexact']);self.assertEqual((cold_counts['optimizer_updates'],cold_counts['NN_forwards'],cold_counts['forward_rows'],cold_counts['model_restores']),(1,1,22,1));self.assertFalse(replay['old_weights_loaded'])
+            bad=copy.deepcopy(docs);bad['initial_result']['factory']['authority']='WRONG'
+            with patch.object(torch.optim,'AdamW')as optimizer:
+                with self.assertRaisesRegex(ValueError,'FRESH_FACTORY_EQUAL_OWN_INITIAL'):worker._execute_training(plan,origin,Path('/synthetic/bad'),bad,joint_training_counts())
+                optimizer.assert_not_called()
+    def test_joint_training_preflight_consumes_no_factory_claim_or_payload(self):
+        for role,name in worker.execution.JOINT_TRAINING_NAMES.items():
+            plan={'role':role};bound={'plan_value':plan,'output_root':'/synthetic/'+name,'plan':fake_ref('/synthetic/'+name+'_PLAN.json')}
+            with patch.object(worker,'_FIREWALL',{'denied_attempts':0}),patch.object(worker,'_inspect_training',return_value=bound),patch.object(worker.execution,'require_training_execution',return_value={}),patch.object(worker,'_execute_training')as execute,patch.object(worker.base,'publish_json')as publish,patch.object(Path,'mkdir')as mkdir:
+                report=worker.run(Path(bound['plan']['path']),'1'*64,preflight=True);self.assertEqual(report['status'],'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL');execute.assert_not_called();publish.assert_not_called();mkdir.assert_not_called()
+    def test_joint_own_INITIAL_metadata_and_cold_receipt_chain_fail_before_payload(self):
+        scope=worker.base.read(worker.execution.JOINT_TRAINING_SCOPE);initial_plan=worker.base.read(scope['own_INITIAL']['plan']);initial=worker.base.read(scope['own_INITIAL']['result']);terminal=worker.base.read(scope['own_INITIAL']['terminal']);spec=initial_plan['metadata']['model_contract']
+        plan=copy.deepcopy(initial_plan);plan.update(role='warm',name=worker.execution.JOINT_TRAINING_NAMES['warm'],schema_version=worker.execution.JOINT_TRAINING_SCHEMA)
+        plan['inputs'].update(scope_authorization=worker.execution.JOINT_TRAINING_SCOPE,recipe_reference=scope['own_INITIAL']['plan'],initial_result=scope['own_INITIAL']['result'],initial_terminal=scope['own_INITIAL']['terminal']);plan['existing_input_physical_backup']['own_INITIAL_FINAL']=scope['own_INITIAL']['physical_preservation']['FINAL']
+        docs={'scope_authorization':scope,'recipe_reference':initial_plan,'initial_result':initial,'initial_terminal':terminal}
+        with patch.object(old,'decode_npz')as decode:
+            self.assertEqual(worker._joint_training_prerequisites(plan,docs,spec),[plan['inputs']['initial_result'],plan['inputs']['initial_terminal']]);decode.assert_not_called()
+            for key,value in(('claim',fake_ref('/wrong/CLAIM.json')),('result',fake_ref('/wrong/RESULT.json'))):
+                bad=copy.deepcopy(docs);bad['initial_terminal'][key]=value
+                with self.assertRaisesRegex(ValueError,'JOINT_TRAINING_QUALIFIED_INITIAL'):worker._joint_training_prerequisites(plan,bad,spec)
+            bad=copy.deepcopy(docs);bad['initial_result']['readout']['actual_device_50_outputs_match_factory_exactly']=False
+            with self.assertRaisesRegex(ValueError,'JOINT_TRAINING_QUALIFIED_INITIAL'):worker._joint_training_prerequisites(plan,bad,spec)
+            warm=copy.deepcopy(plan);cold=copy.deepcopy(plan);cold.update(role='cold',name=worker.execution.JOINT_TRAINING_NAMES['cold']);root=Path('/synthetic/ownWARM');origin=fake_ref(root/'PLAN.json')
+            cold['inputs'].update({k:fake_ref(root/name)for k,name in(('restore_plan','PLAN.json'),('restore_result','RESULT.json'),('restore_terminal','TERMINAL.json'),('restore_receipt','CURSOR001_RECEIPT.json'),('reference_receipt','REFERENCE_CURSOR002_RECEIPT.json'),('restore_checkpoint','CURSOR001.pt'))})
+            cr={'plan':origin,'cursor':1,'checkpoint':cold['inputs']['restore_checkpoint']};rr={'plan':origin,'cursor':2,'checkpoint':fake_ref(root/'REFERENCE_CURSOR002.pt')}
+            wr={'role':'warm','complete':True,'test_data_used':False,'training_performed':True,'old_weights_loaded':False,'factory':initial['factory'],'plan':origin,'claim':fake_ref(root/'CLAIM.json'),'counts':{'optimizer_updates':2},**{k:True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged')},'checkpoints':{'CURSOR001':{'checkpoint':cr['checkpoint'],'receipt':cold['inputs']['restore_receipt']},'REFERENCE_CURSOR002':{'checkpoint':rr['checkpoint'],'receipt':cold['inputs']['reference_receipt']}}}
+            wt={'status':'COMPLETE','exit_code':0,'test_data_used':False,'plan':origin,'claim':wr['claim'],'result':cold['inputs']['restore_result']}
+            cold_docs={**docs,'restore_plan':warm,'restore_result':wr,'restore_terminal':wt,'restore_receipt':cr,'reference_receipt':rr}
+            self.assertEqual(len(worker._joint_training_prerequisites(cold,cold_docs,spec)),3)
+            for obj,key,value in((wt,'claim',fake_ref('/wrong/CLAIM.json')),(rr,'cursor',1),(rr,'checkpoint',fake_ref('/wrong/CURSOR.pt')),(wr,'factory',{})):
+                oldvalue=obj[key];obj[key]=value
+                try:
+                    with self.assertRaisesRegex(ValueError,'JOINT_COLD_OWN_WARM_FULL10_LINEAGE'):worker._joint_training_prerequisites(cold,cold_docs,spec)
+                finally:obj[key]=oldvalue
+            decode.assert_not_called()

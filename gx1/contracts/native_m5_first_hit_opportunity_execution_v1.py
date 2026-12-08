@@ -184,6 +184,7 @@ TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold
 
 
 def is_training(plan):
+    if is_joint_training(plan):return True
     return type(plan)is dict and (plan.get('schema_version')==TRAINING_SCHEMA or
         (plan.get('schema_version')==FIRST_SIDE_SCHEMAS['training']and is_first_side(plan)))
 
@@ -222,6 +223,7 @@ def training_output_names(role,recipe=None):
 
 
 def training_physical_io(plan):
+    if is_joint_training(plan):return joint_training_physical_io(plan)
     if is_first_side(plan):return first_side_physical_io(plan)
     role=plan.get('role');need(role in TRAINING_NAMES and plan.get('name')==TRAINING_NAMES[role]
         and plan.get('output_root')==str(EVIDENCE/TRAINING_NAMES[role]),'TRAINING_IO_IDENTITY')
@@ -234,6 +236,7 @@ def training_physical_io(plan):
 
 
 def training_launch_facts(path,sha256):
+    if is_joint_training(read_plan(path,sha256)):return joint_training_launch_facts(path,sha256)
     if is_first_side(read_plan(path,sha256)):return first_side_launch_facts(path,sha256)
     p=read_plan(path,sha256);role=p.get('role');name=TRAINING_NAMES.get(role)
     need(is_training(p)and role in TRAINING_ROLES and p.get('name')==name and Path(path)==EVIDENCE/(str(name)+'_PLAN.json')
@@ -289,7 +292,7 @@ def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,ar
     facts=training_launch_facts(path,sha256);plan=read_plan(path,sha256);args=sys.argv if argv is None else argv
     preflight=args[-1:]==['--preflight']
     reboot={}
-    if is_first_side(plan)and not preflight:
+    if (is_first_side(plan)or is_joint_training(plan))and not preflight:
         reboot={'physical_reboot':require_first_side_physical_reboot(plan,{'path':str(path),'sha256':sha256},bound_metadata)}
     expected_args=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
     need(type(role)is str and role in TRAINING_ROLES and facts['role']==role and Path(Path.cwd()if cwd is None else cwd)==REPO
@@ -451,18 +454,24 @@ _first_hit_initial_require_execution=require_execution
 
 
 def launch_facts(path,sha256):
+    if is_joint_training(read_plan(path,sha256)):return joint_training_launch_facts(path,sha256)
     if is_joint(read_plan(path,sha256)):return joint_launch_facts(path,sha256)
     if is_first_side(read_plan(path,sha256)):return first_side_launch_facts(path,sha256)
     return _first_hit_initial_launch_facts(path,sha256)
 
 
 def physical_io(plan):
+    if is_joint_training(plan):return joint_training_physical_io(plan)
     if is_joint(plan):return joint_physical_io(plan)
     return first_side_physical_io(plan)if is_first_side(plan)else _first_hit_initial_physical_io(plan)
 
 
 def require_execution(path,sha256,role,*,bound_metadata,**kwargs):
     plan=read_plan(path,sha256)
+    if is_joint_training(plan):
+        need(type(bound_metadata)is dict and type(bound_metadata.get('payload_guard'))is dict
+            and bound_metadata['payload_guard'].get('physical_payload_opens')=={},'JOINT_TRAINING_PRECLAIM_NO_PAYLOAD')
+        return require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
     if is_joint(plan):
         need(type(role)is str and role==plan.get('role')and role in JOINT_NAMES,'JOINT_EXECUTION_ROLE')
         need(type(bound_metadata)is dict and type(bound_metadata.get('payload_guard'))is dict
@@ -523,20 +532,25 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
     need(type(bound_metadata)is dict and type(bound_metadata.get('policy'))is dict
         and set(bound_metadata['policy'])=={'path','sha256'},'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
     policyref=bound_metadata['policy'];need(policyref['path']==str(REPO/'NEXT_RUN_POLICY.json'),'PHYSICAL_REBOOT_CURRENT_POLICY')
-    policy=_first_side_reboot_read(policyref);gate=policy[plan['stage']];candidate=policy['current_work']['direction_low_adverse_work']['next_first_side_candidate'];jobs=candidate['batch_order_candidate']['jobs']if is_batch_order_candidate(plan)else candidate['jobs']
-    need(is_first_side(plan)and plan['role']in TRAINING_ROLES and gate['plan']==binding
+    policy=_first_side_reboot_read(policyref);gate=policy[plan['stage']];joint=is_joint_training(plan)
+    work=policy['current_work']['direction_low_adverse_work']
+    candidate=work['joint_state_path_candidate']['training_campaign']if joint else work['next_first_side_candidate']
+    jobs=candidate['batch_order_candidate']['jobs']if is_batch_order_candidate(plan)else candidate['jobs']
+    scope_ref=JOINT_PHYSICAL_REBOOT_SCOPE if joint else FIRST_SIDE_PHYSICAL_REBOOT_SCOPE
+    receipt_schema=JOINT_REBOOT_SCHEMA if joint else FIRST_SIDE_REBOOT_SCHEMA
+    need((is_joint_training(plan)if joint else is_first_side(plan))and plan['role']in TRAINING_ROLES and gate['plan']==binding
         and jobs[plan['role']]['plan']==binding and jobs[plan['role']]['stage']==plan['stage']
-        and gate.get('physical_reboot_scope')==FIRST_SIDE_PHYSICAL_REBOOT_SCOPE and type(gate.get('physical_reboot'))is dict,
+        and gate.get('physical_reboot_scope')==scope_ref and type(gate.get('physical_reboot'))is dict,
         'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
     need(gate['status']=='ADMITTED_ONE_USE'and gate['execution_authorized']is True
         and all(type(gate[k])is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}.items()),
         'PHYSICAL_REBOOT_EXACT_ONE_USE_GATE')
-    scope=_first_side_reboot_read(FIRST_SIDE_PHYSICAL_REBOOT_SCOPE);scope_ref=FIRST_SIDE_PHYSICAL_REBOOT_SCOPE
-    need(scope['schema_version']=='gx1_first_side_physical_reboot_source_scope_v1'and scope['source_preparation_authorized']is True
+    scope=_first_side_reboot_read(scope_ref)
+    need(scope['schema_version']==('gx1_joint_state_path_physical_reboot_source_scope_v1'if joint else'gx1_first_side_physical_reboot_source_scope_v1')and scope['source_preparation_authorized']is True
         and scope['physical_reboot_already_user_authorized']is True and scope['actual_reboot_or_training_authority_granted_by_this_scope']is False
         and (batch_order_physical_sources(plan,scope)if is_batch_order_candidate(plan)else all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['immutable_owners'].items())),'PHYSICAL_REBOOT_OPERATIONAL_SCOPE_UNCHANGED_NUMERICS')
     receiptref=_typed_ref(gate['physical_reboot']);receipt=_first_side_reboot_read(receiptref,sealed=True)
-    need(receipt['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and receipt['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
+    need(receipt['schema_version']==receipt_schema and receipt['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
         and receipt['role']==plan['role']and receipt['plan']==binding and receipt['source_commit']==plan['source_commit']
         and receipt['source_qualification']==plan['source_qualification']and receipt['scope_authorization']==scope_ref
         and receipt['training_authority']is False,'PHYSICAL_REBOOT_EXACT_PLAN_SOURCE_ROLE')
@@ -558,6 +572,18 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
         and pre['helper_source']['path']==scope['private_helper_authorized']and pre['collector_source']==post['collector_source']
         and all(v['pre_inspection']==receipt['pre_inspection']and v['command']==dispatch['command']for v in(intent,dispatch)),
         'PHYSICAL_REBOOT_INTENT_AND_INSPECTION_LINEAGE')
+    if joint:
+        q=_first_side_reboot_read(plan['source_qualification'])
+        helper=_typed_ref(q['private_operators']['physical_reboot_operator'])
+        need(scope['parent_scope']==JOINT_TRAINING_SCOPE and scope['model_function']==JOINT_MODEL_FUNCTION
+            and scope['roles']==['warm','cold']and scope['names']==JOINT_TRAINING_NAMES
+            and scope['receipt_schema']==JOINT_REBOOT_SCHEMA and scope['training_authorized']is False
+            and q['scope_authorization']==JOINT_TRAINING_SCOPE and q['source_commit']==plan['source_commit']
+            and q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+            and q['source_owner_scopes'][JOINT_TRAINING_SCHEMA]==plan['source_owners']
+            and pre['helper_source']==helper and helper['path']==scope['private_helper_authorized'],
+            'JOINT_PHYSICAL_REBOOT_QUALIFIED_HELPER_SCOPE')
+
     live=bound_metadata['live_runtime'];runtime=proof['runtime'];power=proof['power_proof']
     need(proof['windows_boot_utc']==after['windows_boot_utc']and set(runtime)==set(live)
         and all(runtime[k]==live[k]for k in runtime if k!='observed_utc')
@@ -575,7 +601,7 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
         if previous_gate['claimed_invocations']or previous_gate['completed_invocations']:
             prior_refs.append(_typed_ref(previous_gate['physical_reboot']))
             previous=_first_side_reboot_read(prior_refs[-1],sealed=True);_first_side_reboot_boot(previous['after'])
-            need(previous['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
+            need(previous['schema_version']==receipt_schema and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
                 and previous['role']==other and previous['plan']==previous_gate['plan']==jobs[other]['plan']
                 and after['physical_windows_boot_id']>previous['after']['physical_windows_boot_id'],'PHYSICAL_REBOOT_BOOT_NOT_REUSED')
     if is_batch_order_candidate(plan):
@@ -583,13 +609,25 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
     refs=[receiptref,scope_ref,*prior_refs]+_first_side_reboot_direct_refs(receipt)
     for value in(pre,dispatch,post,proof,intent):refs.extend(_first_side_reboot_direct_refs(value))
     pair=gate['SOURCE_backup'];manifest=_first_side_reboot_read(pair['manifest']);physical=_first_side_reboot_read(pair['receipt'])
-    need(physical['plan']==manifest['plan']==binding and physical['manifest_sha256']==pair['manifest']['sha256']
+    source_plan=binding;extra=[]
+    if joint:
+        source_plan=_typed_ref(physical['plan']);authority=_first_side_reboot_read(source_plan)
+        backup_operator=_typed_ref(authority['backup_operator'])
+        need(authority['schema_version']==scope['backup_authority_schema']
+            and authority['execution_plan']==binding and authority['role']==plan['role']
+            and authority['name']==authority['run_id']==plan['name']and authority['model_function']==JOINT_MODEL_FUNCTION
+            and authority['source_commit']==plan['source_commit']and authority['source_qualification']==plan['source_qualification']
+            and authority['scope_authorization']==JOINT_TRAINING_SCOPE and authority['physical_reboot_scope']==scope_ref
+            and backup_operator==q['private_operators']['backup_operator']
+            and backup_operator['path']==scope['private_backup_operator_authorized'],'JOINT_PHYSICAL_REBOOT_BACKUP_AUTHORITY')
+        extra=[source_plan,binding,backup_operator]
+    need(physical['plan']==manifest['plan']==source_plan and physical['manifest_sha256']==pair['manifest']['sha256']
         and physical['label']==manifest['label']=='SOURCE'and physical['run_id']==manifest['run_id']==plan['name']
         and type(physical['members_verified'])is int and physical['members_verified']==len(manifest['files'])
         and all(physical[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback')),
         'PHYSICAL_REBOOT_SOURCE_BACKUP')
     members={(v['path'],v['sha256'])for v in manifest['files']}
-    need(all((v['path'],v['sha256'])in members for v in refs),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
+    need(all((v['path'],v['sha256'])in members for v in refs+extra),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
     return {'receipt':receiptref,'scope_authorization':scope_ref,'plan':binding,'physical_windows_boot_id':after['physical_windows_boot_id'],
         'windows_boot_utc':after['windows_boot_utc'],'wsl_boot_id':after['wsl_boot_id'],'one_job_only':True}
 
@@ -846,3 +884,89 @@ def require_joint_data_execution(path,sha256,*,bound_metadata,environ=None,argv=
     proof=guards.require_capped_cpu_audit_execution();require_first_side_data_kernel(proof);guards.require_capped_lock_ancestry()
     return {'role':'data','preflight':preflight,'execution':proof,'training_authority_granted':False,
         'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}
+
+# Exact bounded joint mechanics only; DATA/INITIAL and scientific identities are not changed.
+JOINT_TRAINING_NAMES={r:'M5_JOINT_STATE_PATH_'+r.upper()+'_20261208_001'for r in('warm','cold')}
+JOINT_TRAINING_SCHEMA='gx1_native_m5_joint_state_path_training_v1_plan'
+JOINT_TRAINING_SCOPE={'path':str(EVIDENCE/'M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_SOURCE_SCOPE.json'),
+    'sha256':'9e3af412bb86e0107096be574f96703c41b0d8aa1a386b9216f8bc2c2f3a09dd'}
+JOINT_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json'),
+    'sha256':'a637bd3782cfe73fc1306065499a9f9c2ab8ecf48323349f27809930611e1364'}
+JOINT_REBOOT_SCHEMA='gx1_joint_state_path_physical_reboot_receipt_v1'
+JOINT_TRAINING_INPUTS=JOINT_INITIAL_INPUTS|{'initial_result','initial_terminal'}
+
+
+def is_joint_training(plan):
+    return is_joint(plan)and plan.get('schema_version')==JOINT_TRAINING_SCHEMA and plan.get('role')in JOINT_TRAINING_NAMES
+
+
+def joint_training_limits(role,support):
+    need(type(role)is str and role in JOINT_TRAINING_NAMES,'JOINT_WARM_COLD_ONLY')
+    flags=joint_batch_support(support)['any_known_by_batch']
+    return {**training_role_limits(role,RECIPE,flags),'target_arrays_decoded':19}
+
+
+def joint_training_physical_io(plan):
+    role=plan.get('role');name=JOINT_TRAINING_NAMES.get(role)
+    need(name is not None and is_joint_training(plan)and plan.get('name')==name
+        and plan.get('output_root')==str(EVIDENCE/name),'JOINT_TRAINING_IO_IDENTITY')
+    counts={plan['inputs']['feature_archive']['path']:4,plan['inputs']['target_arrays']['path']:3}
+    if role=='cold':counts[plan['inputs']['restore_checkpoint']['path']]=4
+    for label in training_checkpoint_names(role):counts[str(EVIDENCE/name/(label+'.pt'))]=2
+    need(len(counts)==2+int(role=='cold')+len(training_checkpoint_names(role)),'JOINT_TRAINING_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def joint_training_launch_facts(path,sha256):
+    p=read_plan(path,sha256);role=p.get('role');name=JOINT_TRAINING_NAMES.get(role)
+    need(name is not None and is_joint_training(p)and p.get('kind')==JOINT_MODEL_FUNCTION
+        and p.get('name')==name and Path(path)==EVIDENCE/(name+'_PLAN.json')and p.get('stage')==name.lower()
+        and p.get('profile')==JOINT_MODEL_FUNCTION+'_training_cuda_v1'and p.get('output_root')==str(EVIDENCE/name)
+        and type(p.get('max_invocations'))is int and p['max_invocations']==1,'JOINT_TRAINING_PLAN_IDENTITY')
+    need(type(p.get('inputs'))is dict and set(p['inputs'])==JOINT_TRAINING_INPUTS|(TRAINING_COLD_INPUTS if role=='cold'else set())
+        and p['inputs']['scope_authorization']==JOINT_TRAINING_SCOPE,'JOINT_TRAINING_EXACT_INPUTS')
+    for ref in p['inputs'].values():
+        _typed_ref(ref);need('..'not in Path(ref['path']).parts,'JOINT_TRAINING_CANONICAL_INPUT')
+    scope=_first_side_reboot_read(JOINT_TRAINING_SCOPE)
+    need(scope['schema_version']=='gx1_joint_state_path_warm_cold_source_scope_v1'
+        and scope['schema']==JOINT_TRAINING_SCHEMA and scope['names']==JOINT_TRAINING_NAMES
+        and scope['roles']==['warm','cold']and scope['model_function']==JOINT_MODEL_FUNCTION
+        and scope['source_preparation_and_focused_CPU_tests_authorized']is True
+        and scope['genuine_payload_reads_authorized']is scope['genuine_native_model_or_optimizer_work_authorized']is False,
+        'JOINT_TRAINING_SOURCE_SCOPE')
+    fixed={k:v for k,v in JOINT_FIXED_REFS.items()if k!='scope_authorization'}
+    fixed.update({k:v for k,v in JOINT_INITIAL_REFS.items()if k!='recipe_reference'})
+    fixed.update(recipe_reference=scope['own_INITIAL']['plan'],initial_result=scope['own_INITIAL']['result'],
+        initial_terminal=scope['own_INITIAL']['terminal'],data_result=scope['data']['result'],data_terminal=scope['data']['terminal'])
+    fixed.update({key:scope['data']['outputs'][out]for key,out in(('data_qualification','data_qualification'),
+        ('target_arrays','joint_targets'),('target_certificate','target_certificate'),('task_contract','task_contract'),('fit_statistics','fit_statistics'))})
+    need(all(p['inputs'][k]==v for k,v in fixed.items()),'JOINT_TRAINING_OWN_DATA_INITIAL_REFS')
+    warm=EVIDENCE/JOINT_TRAINING_NAMES['warm']
+    if role=='cold':
+        cold={'restore_plan':EVIDENCE/(warm.name+'_PLAN.json'),'restore_result':warm/'RESULT.json','restore_terminal':warm/'TERMINAL.json',
+            'restore_receipt':warm/'CURSOR001_RECEIPT.json','reference_receipt':warm/'REFERENCE_CURSOR002_RECEIPT.json','restore_checkpoint':warm/'CURSOR001.pt'}
+        need(all(p['inputs'][k]['path']==str(v)for k,v in cold.items()),'JOINT_TRAINING_OWN_WARM_RESTORE_PATHS')
+    binary={k for k,v in p['inputs'].items()if Path(v['path']).suffix!='.json'}
+    need(binary==({'feature_archive','target_arrays','restore_checkpoint'}if role=='cold'else{'feature_archive','target_arrays'})
+        and all(Path(p['inputs'][k]['path']).suffix==('.pt'if k=='restore_checkpoint'else'.npz')for k in binary),'JOINT_TRAINING_NO_INITIAL_WEIGHTS')
+    owners=p.get('source_owners')
+    need(type(owners)is dict and WORKER in owners and all(type(v)is str and re.fullmatch('[0-9a-f]{64}',v)for v in owners.values())
+        and all(owners.get(k)==v['sha256']for k,v in scope['immutable_math_owners'].items()),'JOINT_TRAINING_IMMUTABLE_NUMERICS')
+    operator=_typed_ref(p.get('operator'));q=_typed_ref(p.get('source_qualification'))
+    need(operator=={'path':str(REPO/WORKER),'sha256':owners[WORKER]}and Path(q['path']).parent==EVIDENCE
+        and Path(q['path']).suffix=='.json','JOINT_TRAINING_Q_OPERATOR')
+    execution=training_execution_profile(role);support=p.get('metadata',{}).get('batch_support')
+    spec=p.get('metadata',{}).get('model_contract',{})
+    need(p.get('recipe')==scope['recipe']==RECIPE and p.get('architecture')==scope['architecture']
+        and spec.get('contract_sha256')==scope['model_contract_sha256']and spec.get('model_function')==JOINT_MODEL_FUNCTION
+        and p.get('execution')==execution and all(type(p['execution'][k])is int for k,v in execution.items()if type(v)is int)
+        and type(p['execution'].get('cpu_affinity'))is list and all(type(v)is int for v in p['execution']['cpu_affinity'])
+        and p.get('limits')==joint_training_limits(role,support)and all(type(v)is int for v in p['limits'].values())
+        and p.get('output_names')==training_output_names(role)and p.get('physical_io')==joint_training_physical_io(p)
+        and type(p['physical_io']['total_payload_opens'])is int and all(type(v)is int for v in p['physical_io']['per_path_open_counts'].values()),
+        'JOINT_TRAINING_RECIPE_COUNTS_IO')
+    need(p.get('training_authorized')is p.get('bounded_optimizer_updates_authorized')is True
+        and all(p.get(k)is False for k in('scientific_fit_authorized','TEST_authorized','run_authority','M1_used','GC_used',
+        'TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority'))and 'training_order_identity'not in p,'JOINT_TRAINING_BOUND_ROLE_AUTHORITY')
+    root=Path(p['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'JOINT_TRAINING_FRESH_ROOT')
+    return {'role':role,'execution':execution,'name':name,'output_root':str(root)}
