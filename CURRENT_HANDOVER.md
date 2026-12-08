@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_CORE_SOURCE_QUALIFIED_PRIVATE_PREPARATION`.
+`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_CONTROLS_SOURCE_QUALIFIED`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for LONG i oppgang, SHORT i
 nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine tekniske
 familier og M15/H1/H4/D1 skal støtte M5; varig MTF/26måneder-MBP-mål følger
@@ -11,8 +11,10 @@ innen den aktuelle rene TA-profilen, ikke permanent fjernet fra prosjektmålet.
 
 NEXT_RUN_POLICY er eneste statuseier under `current_work.direction_low_adverse_work`;
 goal-thread `01a25206-3249-7293-8631-98f004d96d84`. DATA, INITIAL, WARM, COLD,
-SCI, egen frozenJune003 og TRAIN-årsanalysen er COMPLETE/QUALIFIED/konsumert. Ingen aktiv eller
-klargjort jobb; alle seks globale porter er false. Konsumerte engangsplaner,
+SCI, egen frozenJune003 og TRAIN-årsanalysen er COMPLETE/QUALIFIED/konsumert.
+Ny batch-order SCI er fullført/konsumert én gang. Ingen aktiv eller klargjort jobb;
+alle seks globale porter er false. SOURCE413/FINAL36 og uavhengig review består;
+års-/kvartalskontroll og låst June004 gjenstår. Konsumerte engangsplaner,
 inkludert gammelJune002, relanseres aldri. TEST er forseglet; juni er gjenbrukt
 utviklings-VAL. Ingen live/paper/broker/ordre/spending/promotion.
 
@@ -181,13 +183,55 @@ NPZ/PT-forsøk ellerCUDA-kontekst i testene. Modell/targets/capped/optimizer/res
 norm og290andre source-eiere er byteuendret. Kun3produksjonskilder+3tester er endret.
 
 Privatbootadapter60d53055 endrer bare setup-targetpredikat for eksakt nySCI/Scope37;
-originale973 er bevart,13stdltilfeller oguavhengigreviewc0d18172 består. Ingen OS-/
-inspect-/dispatch-/verifyfunksjoner er endret, og ingen omstart er utført. Fire
-eksisterende privateSCI-adaptere tilpasses nå metadata/pack/admit/launch; Mac6a635
-ogfysiskev021kjerner beholdes. SourceScope4fd12858 åpner bare kilder, ingen kjøring.
+originale973 er bevart,13stdltilfeller oguavhengigreviewc0d18172 består. OS-/inspect-/
+dispatch-/verifyfunksjoner er uendret. Faktisk egenSCI-omstart og fullførtkjøring
+er kvalifisert nedenfor; Mac6a635 ogfysiskev021kjerner er beholdt.
 
 Evaluering004 er forhåndsbundet i readiness4fdb57f2. Kjerne585 sin numeriske score/
 forward/copy beholdes; ordens-/checkpointautentisering trenger separat avgrenset
 metadataendring etterSCI-terminal. Ingen gammelt003-runrelanseres. Alle6024/48H/
 267100kjenteceller ogsenereBOTH/dag/uke/fastereferanser beholdes; ingenutvalg.
 [Samlet kilde-/gjenbruksbevis](docs/M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_SOURCE_REVIEW_20261208.json).
+
+## Ny batch-order SCI: gjort, grenser og neste steg
+
+M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001 er COMPLETE_CONSUMED_QUALIFIED,1/1/0.
+Plan7a6419f1/result ec408a6e/terminal8c6a4e7b/actualexit1aae25ba, sourceQfe42134d.
+Egen fysiskboot13/rebootreceipt890d2847; 3694updates/7388forwards/709100rader,
+15checkpoints/34outputs/40payloadopens. Alle3694visits og15forsegledeprefikser følger
+03b/d67. Freshfactory matcher egenINITIAL; modell44ad, alle8familier/5TF, targets,
+norm, optimizer ogmaskinvarevakter er beholdt. Parent5659,020s/worker5650,216s.
+Kilde296/policy/inputbokender oguavhengig355metadataref-review3e0ede65 består.
+Ingen aktiv/klargjort plan; alle6globaleporter er false. Ingen ekstra fit er autorisert.
+
+SOURCE413 er fysiskverifisert a44ecf43/af41a8cd; FINAL36 f89d364e/8a967067.
+Begge er F_FULLFSYNC/SHA/uavhengigmemberreadback påseparatMac. Alle15egnePT og
+TRAIN_FINAL.npz6c6bd826 er bevart; originalSCI/data/checkpoints er urørt.
+Privatadmit90b1 CLI feilet førpublisering på importrekkefølge. Root kjørte metadata-kontrollen førmodellimport ogderetter øvrige
+strengekontroller: controlreceipt567eb69d,
+admissioneac8170d, ingen guardpatch/modulsletting/kildeendring. Originalfeil er bevart.
+Dette er Rootmetadataadmission; 90b1 CLI påstås ikke å ha bestått.
+
+TRAIN AUC0,519883–0,520629 er bedre48/48 ennkronologisk, meanpaired+0,00218039.
+PooledNLL0,692767750 er litt svakereennchron0,692759414; bare2/48Hproperbedre.
+EgenINITIAL0,693146775 er fortsatt fastreferanse. Dette er TRAIN, ikke senereverdi.
+Bias/2025/June, nyttigfeature-/TF-samvirke, FLAT/litenpreMFE-MAE ogøkonomi er ubevist.
+[Samlet SCI-bevis](docs/M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_SCI_REVIEW_20261208.json).
+
+Neste steg er én års002 og én låstJune004, ingen seed/orden/epoch/kalibratorsøk.
+Års-SourceScopea9816410 er kvalifisert: auditb6f6d1ed/backup17046114, bare3literaler;
+originalcefe/f4 bevart. Source-reviewfa897ab5 oguavhengige0392bfb består, numerikk,
+import-/payloadvakter ogCLI er urørt. Actualårs002 er ennå ikke kjørt.
+June004 forberedes under aktuellSourceScope002/354ebcc6 med4eksisterendeevaluering/
+testeiere ognyprivat002kernel. Gammel585 ogmodell/training/capped beholdes.
+Én statuseier er batch_order_candidate.development_control.jobs.frozen; års002eies
+avtrain_year_audit. Ingenagent har kjørt importer/tester/payload/NN. Root harfrosset/revidertkildene ogkjørtfokusertecappedCPUtester. KvalifisertHEAD
+kreves førfaktiskeaudits.
+NEXT_RUN_POLICY er eneste arbeidsstatus; gamle konsumerte jobber relanseres aldri.
+
+June004Source er kvalifisert: contract5b414323/workercf9e4e3a/tests81ed21fd/f298f3ee,
+kernel00267ecc675;292øvrigeeiere oghele585 er uendret. Source-reviewd8bbeffc og
+faktiskcappedtest255e1451 består:50distinktetestnoder(40gamle+10nye),127rapporterte
+XMLutfall/77summariskeekstra,0fail/error/skip. Ingen127unike elleruavhengigetrials
+påstås. CUDAfalse/ingenektepayloadforsøk; Source/Pbokender består. XMLbytes bevares
+iJSONcapture93f245f4. IngenekstraNN/fit, faktisk004 ogårs002gjenstår.

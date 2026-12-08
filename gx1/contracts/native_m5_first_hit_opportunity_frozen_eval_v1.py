@@ -358,7 +358,7 @@ def read_plan(path,sha256):return old_execution.read_plan(path,sha256)
 
 
 def launch_facts(path,sha256):
-    if Path(path).name==FIRST_SIDE_NAME+'_PLAN.json':return first_side_launch_facts(path,sha256)
+    if Path(path).name in{FIRST_SIDE_NAME+'_PLAN.json',PERMUTED_FIRST_SIDE_NAME+'_PLAN.json'}:return first_side_launch_facts(path,sha256)
     p=read_plan(path,sha256);role=p.get('role');profile(role);name=NAMES[role]
     need(Path(path)==EVIDENCE/(name+'_PLAN.json')and p.get('name')==name and p.get('schema_version')==SCHEMA
         and p.get('kind')=='native_m5_first_hit_opportunity_frozen_eval'and p.get('model_function')==MODEL_FUNCTION
@@ -449,7 +449,7 @@ def first_side_role_limits():
 
 
 def first_side_physical_io(plan):
-    root=EVIDENCE/FIRST_SIDE_NAME;inputs=plan['inputs']
+    binding=first_side_binding(plan);root=EVIDENCE/binding['name'];inputs=plan['inputs']
     counts={inputs['feature_archive']['path']:4,inputs['eval_arrays']['path']:3,
         inputs['checkpoint']['path']:4,str(root/'DEV_JUNE.npz'):3}
     need(len(counts)==4,'FIRST_SIDE_DISTINCT_PAYLOAD_PATHS')
@@ -457,24 +457,24 @@ def first_side_physical_io(plan):
 
 
 def first_side_launch_facts(path,sha256):
-    p=read_plan(path,sha256);meta=p.get('metadata',{});root=EVIDENCE/FIRST_SIDE_NAME
-    need(Path(path)==EVIDENCE/(FIRST_SIDE_NAME+'_PLAN.json')and p.get('name')==FIRST_SIDE_NAME
-        and p.get('stage')==FIRST_SIDE_NAME.lower()and p.get('schema_version')==FIRST_SIDE_SCHEMA
+    p=read_plan(path,sha256);binding=first_side_binding(p);meta=p.get('metadata',{});root=EVIDENCE/binding['name']
+    need(Path(path)==EVIDENCE/(binding['name']+'_PLAN.json')and p.get('name')==binding['name']
+        and p.get('stage')==binding['name'].lower()and p.get('schema_version')==FIRST_SIDE_SCHEMA
         and p.get('kind')==FIRST_SIDE_KIND and p.get('model_function')==FIRST_SIDE_MODEL
         and p.get('profile')==FIRST_SIDE_PROFILE and p.get('role')=='frozen'and p.get('output_root')==str(root)
         and type(p.get('max_invocations'))is int and p['max_invocations']==1,'FIRST_SIDE_EXACT_NEW_IDENTITY')
     need(type(p.get('inputs'))is dict and set(p['inputs'])==FIRST_SIDE_INPUTS
-        and p['inputs']['scope_authorization']==FIRST_SIDE_SCOPE,'FIRST_SIDE_EXACT_INPUTS')
-    for binding in p['inputs'].values():old_execution._typed_ref(binding)
+        and p['inputs']['scope_authorization']==binding['scope'],'FIRST_SIDE_EXACT_INPUTS')
+    for input_ref in p['inputs'].values():old_execution._typed_ref(input_ref)
     binary={k for k,v in p['inputs'].items()if Path(v['path']).suffix!='.json'}
     need(binary=={'feature_archive','eval_arrays','checkpoint'}and all(Path(p['inputs'][k]['path']).suffix=='.npz'for k in('feature_archive','eval_arrays'))
-        and p['inputs']['checkpoint']==FIRST_SIDE_CHECKPOINT and p['inputs']['parent_scientific_plan']==FIRST_SIDE_SCI_PLAN
-        and p['inputs']['parent_scientific_result']==FIRST_SIDE_SCI_RESULT,'FIRST_SIDE_OWN_SCI_AND_EXISTING_JUNE_ONLY')
+        and p['inputs']['checkpoint']==binding['checkpoint'] and p['inputs']['parent_scientific_plan']==binding['scientific_plan']
+        and p['inputs']['parent_scientific_result']==binding['scientific_result'],'FIRST_SIDE_OWN_SCI_AND_EXISTING_JUNE_ONLY')
     owners=p.get('source_owners');operator=old_execution._typed_ref(p.get('operator'));q=old_execution._typed_ref(p.get('source_qualification'))
     need(type(owners)is dict and len(owners)==296 and operator=={'path':str(REPO/WORKER),'sha256':owners.get(WORKER)}
         and Path(q['path']).parent==EVIDENCE and Path(q['path']).suffix=='.json','FIRST_SIDE_SOURCE_OWNER_PACKET')
     need(type(meta.get('rows'))is int and meta['rows']==6024 and type(meta.get('known_first_cells'))is int
-        and meta['known_first_cells']==267100 and meta.get('numerical_kernel')==FIRST_SIDE_KERNEL
+        and meta['known_first_cells']==267100 and meta.get('numerical_kernel')==binding['kernel']
         and meta.get('model_contract',{}).get('contract_sha256')==FIRST_SIDE_MODEL_SHA,'FIRST_SIDE_JUNE_NOT_TRAIN_POPULATION')
     need(p.get('execution')==execution_profile('frozen')and p.get('limits')==first_side_role_limits()
         and all(type(v)is int for v in p['limits'].values())and p.get('output_names')==output_names('frozen')
@@ -482,7 +482,7 @@ def first_side_launch_facts(path,sha256):
     need(all(p.get(k)is False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
         'TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')),'FIRST_SIDE_ZERO_UPDATE_AUTHORITY')
     need(root.resolve()==root and not root.exists()and not root.is_symlink(),'FIRST_SIDE_FRESH_ROOT')
-    return {'role':'frozen','execution':p['execution'],'name':FIRST_SIDE_NAME,'output_root':str(root)}
+    return {'role':'frozen','execution':p['execution'],'name':binding['name'],'output_root':str(root)}
 
 
 def first_side_environment_binding(path,sha256):
@@ -494,3 +494,19 @@ def first_side_require_execution(path,sha256,*,bound_metadata,**checks):
     need(bound_metadata.get('payload_guard',{}).get('physical_payload_opens')=={},'FIRST_SIDE_PRECLAIM_NO_PAYLOAD')
     # The existing role-frozen CLI/env/runtime/trainer/power guard is shared intact.
     return require_execution(path,sha256,'frozen',bound_metadata=bound_metadata,**checks)
+
+
+# Exact second frozen candidate; original003 bindings remain immutable.
+PERMUTED_FIRST_SIDE_NAME='M5_FIRST_HIT_DEV_JUNE_FROZEN_20261208_004'
+PERMUTED_FIRST_SIDE_SCOPE={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_DEV_JUNE_SOURCE_SCOPE_20261208_002.json'),'sha256':'354ebcc6a04cba804823742f6cc3e86ede2ffba6891077170ee90be1977dfe07'}
+PERMUTED_FIRST_SIDE_KERNEL={'path':str(EVIDENCE/'gx1_first_side_conditional_dev_june_evaluator_20261208_002.py'),'sha256':'67ecc67560351e4e77f2ffff4f3d5bfddce955f1eded9a5e1173af428f3b4760'}
+PERMUTED_FIRST_SIDE_CHECKPOINT={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001/FINAL003694.pt'),'sha256':'8a67123919dfd98942542ddf60ba377534d2d7846731681af175f897ef1498b8'}
+PERMUTED_FIRST_SIDE_SCI_PLAN={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001_PLAN.json'),'sha256':'7a6419f1c521f11f3705a19a8c2231a72ef0aaea68c91aeb720a9edadd8a4e34'}
+PERMUTED_FIRST_SIDE_SCI_RESULT={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001/RESULT.json'),'sha256':'ec408a6e05c50d50da246ca606ee1723138e156eef57a4a4e23232ffb17e2627'}
+
+def first_side_binding(value=None):
+    import copy
+    name=FIRST_SIDE_NAME if value is None else value.get('name',FIRST_SIDE_NAME)if type(value)is dict else Path(value).name.removesuffix('_PLAN.json')
+    need(name in(FIRST_SIDE_NAME,PERMUTED_FIRST_SIDE_NAME),'FIRST_SIDE_EXACT_CANDIDATE_BINDING')
+    permuted=name==PERMUTED_FIRST_SIDE_NAME
+    return copy.deepcopy({'name':name,'permuted':permuted,'scope':PERMUTED_FIRST_SIDE_SCOPE if permuted else FIRST_SIDE_SCOPE,'kernel':PERMUTED_FIRST_SIDE_KERNEL if permuted else FIRST_SIDE_KERNEL,'checkpoint':PERMUTED_FIRST_SIDE_CHECKPOINT if permuted else FIRST_SIDE_CHECKPOINT,'scientific_plan':PERMUTED_FIRST_SIDE_SCI_PLAN if permuted else FIRST_SIDE_SCI_PLAN,'scientific_result':PERMUTED_FIRST_SIDE_SCI_RESULT if permuted else FIRST_SIDE_SCI_RESULT,'scientific_name':'M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001'if permuted else'M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001'})

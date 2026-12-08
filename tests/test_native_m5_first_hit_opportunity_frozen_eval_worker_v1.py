@@ -310,4 +310,78 @@ class FirstSideJuneWorkerTests(unittest.TestCase):
             plan['inputs'][fault]={**plan['inputs'][fault],'sha256':'0'*64}
             with self.subTest(fault=fault),patch.object(worker,'_read',side_effect=lambda r:values[r['path']]),self.assertRaisesRegex(RuntimeError,'OWN_SCI_PARENT|EXACT_FINAL_RECEIPT_AND_PT'):worker._first_side_scientific_chain(plan,docs,scope)
 
+
+
+def permuted_first_side_SCI_fixture():
+    import random
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    plan,docs,scope,values=first_side_SCI_fixture();b=contract.first_side_binding(contract.PERMUTED_FIRST_SIDE_NAME)
+    plan.update(name=b['name'],inputs={**plan['inputs'],'parent_scientific_plan':b['scientific_plan'],'parent_scientific_result':b['scientific_result'],'checkpoint':b['checkpoint'],'initial_result':tr('/synthetic/INITIAL_RESULT.json')})
+    interior=list(range(1,3693));random.Random(20260911).shuffle(interior);order=[0]+interior+[3693]
+    identity={'schema_version':contract.old_execution.BATCH_ORDER_SCHEMA,'name':contract.old_execution.BATCH_ORDER_NAME,'algorithm':'python_random_Random_shuffle_interior_v1','seed':20260911,'rows':354550,'batch_rows':96,'batches':3694,'tail_rows':22,'fixed_first_batch':0,'fixed_last_batch':3693,'canonical_batch_order':order,'canonical_batch_order_sha256':contract.old_execution.BATCH_ORDER_VECTOR_SHA}
+    identity['contract_sha256']=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    prior=docs['parent_scientific_plan'];prior.update(name=contract.old_execution.BATCH_ORDER_NAME,schema_version=contract.old_execution.FIRST_SIDE_SCHEMAS['training'],recipe=copy.deepcopy(contract.old_execution.RECIPE),inputs={'scope_authorization':contract.old_execution.BATCH_ORDER_SCOPE},training_order_identity=identity,metadata={'model_contract':{'contract_sha256':contract.FIRST_SIDE_MODEL_SHA}})
+    scope.update(scientific_plan=b['scientific_plan'],scientific_result=b['scientific_result'],scientific_final_checkpoint=b['checkpoint'],scientific_source_owners=copy.deepcopy(prior['source_owners']),parent_batch_order_scope=contract.old_execution.BATCH_ORDER_SCOPE,training_order_identity=identity)
+    result=docs['parent_scientific_result'];result['plan']=b['scientific_plan'];result['steps']=[{'logical_index':i,'canonical_batch':k,'rows':22 if k==3693 else 96,'optimizer_update_applied':True}for i,k in enumerate(order)]
+    schedule={'batch_rows':96,'batches_per_pass':3694,'tail_rows':22,'logical_batches':3694,'update_flags':[True]*3694,'passes':1,'qualification_batch_order':[],'scope':contract.old_execution.BATCH_ORDER_VISIT_SCOPE,'training_order_identity':identity,'canonical_batch_order':order}
+    result['trajectory']={'source_owners':prior['source_owners'],'recipe':prior['recipe'],'model_function':contract.FIRST_SIDE_MODEL,'model_contract':prior['metadata']['model_contract'],'schedule':schedule,'optimizer_parameter_names':[]}
+    result['checkpoints']={};values={}
+    for name in contract.old_execution.training_checkpoint_names('scientific'):
+        cp=b['checkpoint'].copy()if name=='FINAL003694'else tr(Path(b['checkpoint']['path']).parent/(name+'.pt'));rr=tr(Path(cp['path']).with_name(name+'_RECEIPT.json'));cursor=int(name[-6:])
+        metadata={'trajectory':result['trajectory'],'position':train.position(schedule,cursor),'steps':result['steps'][:cursor],'scores':{'INITIAL':plan['inputs']['initial_result']},'scheduler_state':None,'training':True,'optimizer_parameter_names':[]};proof={k:core.state_sha(v)for k,v in metadata.items()};proof.update({k:'a'*64 for k in worker.FULL10-set(proof)})
+        value={'checkpoint':cp,'plan':b['scientific_plan'],'cursor':cursor,'cursor_semantics':contract.old_execution.BATCH_ORDER_CURSOR,'selected_canonical_batches':[],'consumed_canonical_batches':order[:cursor],'outside':result['factory']['outside'],'proof':proof}
+        result['checkpoints'][name]={'checkpoint':cp,'receipt':rr,'receipt_document':value};values[rr['path']]=value
+    final=result['checkpoints']['FINAL003694'];plan['inputs']['checkpoint_receipt']=final['receipt'];docs['checkpoint_receipt']=final['receipt_document'];docs['parent_scientific_terminal'].update(plan=b['scientific_plan'],result=b['scientific_result'])
+    return plan,docs,scope,values
+
+class PermutedFirstSideJuneWorkerTests(unittest.TestCase):
+    def test_004_dispatch_and_preflight_have_no_kernel_claim_or_output(self):
+        path=contract.EVIDENCE/(contract.PERMUTED_FIRST_SIDE_NAME+'_PLAN.json')
+        with patch.object(worker,'_first_side_run',return_value={'new':True})as run:
+            self.assertEqual(worker.run(path,'a'*64,preflight=True),{'new':True});run.assert_called_once_with(path,'a'*64,preflight=True)
+        bound={'plan_value':{'name':contract.PERMUTED_FIRST_SIDE_NAME,'role':'frozen'},'plan':tr('/synthetic/PLAN.json')}
+        with patch.object(worker,'_DIRECTION_FIREWALL',{'denied_attempts':0}),patch.object(worker,'_first_side_inspect',return_value=bound),patch.object(contract,'first_side_require_execution',return_value={}),patch.object(worker,'publish',side_effect=AssertionError('NO_PUBLICATION')),patch.object(worker,'_first_side_kernel',side_effect=AssertionError('NO_KERNEL')),patch.object(Path,'mkdir',side_effect=AssertionError('NO_OUTPUT')):
+            self.assertEqual(worker._first_side_run(path,'a'*64,preflight=True)['status'],'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL')
+    def test_004_gate_has_one_batch_candidate_owner_and_all6_closed(self):
+        plan,binding,p,q=first_side_gate_fixture();b=contract.first_side_binding(contract.PERMUTED_FIRST_SIDE_NAME);old=copy.deepcopy(p['current_work']['direction_low_adverse_work']['next_first_side_candidate']['development_control']);old_stage=plan['stage']
+        plan.update(name=b['name'],stage=b['name'].lower());p[plan['stage']]=p.pop(old_stage);node=copy.deepcopy(old);node['scope_authorization']=b['scope'];node['jobs']['frozen']['stage']=plan['stage'];parent=p['current_work']['direction_low_adverse_work']['next_first_side_candidate'];parent['development_control']=old;parent['batch_order_candidate']={'development_control':node};q.update(scope_authorization=b['scope'],private_numerical_kernel=b['kernel'])
+        with patch.object(worker,'_read',return_value=q):worker._first_side_validate_gate(p,plan,binding,admitted=False)
+        self.assertEqual(parent['development_control'],old)
+        for key in worker.FLAGS:
+            bad=copy.deepcopy(p);bad[key]=True
+            with self.subTest(flag=key),patch.object(worker,'_read',return_value=q),self.assertRaises(RuntimeError):worker._first_side_validate_gate(bad,plan,binding,admitted=False)
+        q['private_numerical_kernel']=contract.FIRST_SIDE_KERNEL
+        with patch.object(worker,'_read',return_value=q),self.assertRaises(RuntimeError):worker._first_side_validate_gate(p,plan,binding,admitted=False)
+    def test_004_authenticates_full15_declared_prefix_and_metadata_full10(self):
+        plan,docs,scope,values=permuted_first_side_SCI_fixture();seen=[]
+        with patch.object(worker,'_read',side_effect=lambda r:(seen.append(r['path']),values[r['path']])[1]):refs=worker._first_side_scientific_chain(plan,docs,scope)
+        self.assertEqual(len(refs),15);self.assertEqual(len(seen),15);self.assertTrue(all(Path(v).suffix=='.json'for v in seen));self.assertEqual(docs['parent_scientific_result']['trajectory']['source_owners'],scope['scientific_source_owners'])
+    def test_004_rejects_wrong_prefix_position_steps_or_producer_map(self):
+        for fault in('prefix','position_proof','step_proof','step_visit','producer_map','chronological_receipt','checkpoint','checkpoint_receipt'):
+            plan,docs,scope,values=permuted_first_side_SCI_fixture();slot=docs['parent_scientific_result']['checkpoints']['CURSOR000256'];value=slot['receipt_document']
+            if fault=='prefix':value['consumed_canonical_batches'][1],value['consumed_canonical_batches'][2]=value['consumed_canonical_batches'][2],value['consumed_canonical_batches'][1]
+            elif fault=='position_proof':value['proof']['position']='0'*64
+            elif fault=='step_proof':value['proof']['steps']='0'*64
+            elif fault=='step_visit':docs['parent_scientific_result']['steps'][1]['canonical_batch']=0
+            elif fault=='producer_map':docs['parent_scientific_result']['trajectory']['source_owners']={'synthetic.py':'f'*64}
+            elif fault=='chronological_receipt':value['cursor_semantics']='complete_consecutive_TRAIN_prefix'
+            else:plan['inputs'][fault]={**plan['inputs'][fault],'sha256':'0'*64}
+            with self.subTest(fault=fault),patch.object(worker,'_read',side_effect=lambda r:values[r['path']]),self.assertRaises(RuntimeError):worker._first_side_scientific_chain(plan,docs,scope)
+    def test_004_scope_rejects_protected_owner_change_or_producer_relabelling(self):
+        b=contract.first_side_binding(contract.PERMUTED_FIRST_SIDE_NAME);keys=['eval_'+str(i)+'.py'for i in range(4)];original={k:'a'*64 for k in keys+['protected_'+str(i)+'.py'for i in range(292)]};current={k:('b'*64 if k in keys else v)for k,v in original.items()}
+        scope={'schema_version':'gx1_first_side_batch_order_dev_june_source_scope_v1','name':b['name'],'source_preparation_authorized':True,'synthetic_CPU_tests_authorized':True,**{k:False for k in('training_authorized','TEST_authorized','actual_payload_reads_authorized','NN_genuine_forwards_authorized')},'new_private_kernel_path':b['kernel']['path'],'scientific_source_owners':original,'owners_before':{k:{'sha256':'a'*64}for k in keys},'immutable_owners':{k:{'sha256':'a'*64}for k in original if k not in keys}}
+        for fault in('protected','relabel'):
+            p={'name':b['name'],'source_owners':copy.deepcopy(current)};s=copy.deepcopy(scope)
+            if fault=='protected':p['source_owners']['protected_0.py']='c'*64
+            else:s['scientific_source_owners']=copy.deepcopy(current)
+            with self.subTest(fault=fault),self.assertRaisesRegex(RuntimeError,'ONLY_FOUR_EVAL_OWNER_DELTAS'):worker._permuted_first_side_scope(p,{'scope_authorization':s})
+    def test_kernel002_preserves585_score_inference_and_model_copy_tail(self):
+        original=Path(contract.FIRST_SIDE_KERNEL['path']).read_text();updated=Path(contract.PERMUTED_FIRST_SIDE_KERNEL['path']).read_text();self.assertEqual(hashlib.sha256(original.encode()).hexdigest(),contract.FIRST_SIDE_KERNEL['sha256']);self.assertEqual(hashlib.sha256(updated.encode()).hexdigest(),contract.PERMUTED_FIRST_SIDE_KERNEL['sha256'])
+        def functions(text):return {n.name:ast.get_source_segment(text,n)for n in ast.parse(text).body if isinstance(n,ast.FunctionDef)}
+        old,new=functions(original),functions(updated);self.assertEqual(set(old),set(new))
+        for key in old:
+            if key!='restore_model_only':self.assertEqual(old[key],new[key],key)
+        marker='    expected_state=model.state_dict();';self.assertEqual(old['restore_model_only'].split(marker)[1],new['restore_model_only'].split(marker)[1])
+
 if __name__=='__main__':unittest.main()

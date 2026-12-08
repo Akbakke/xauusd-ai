@@ -274,4 +274,45 @@ class FirstSideJuneRouteTests(unittest.TestCase):
         for kwargs in({'env_change':{e.PREFIX+'_ROLE':'data'}},{'env_change':{'GX1_NATIVE_UNRELATED':'true'}},{'args_change':lambda a:[a[0],'--other',*a[2:]]},{'live_change':{'source_commit':'other'}},{'payload':True},{'power':True},{'power':250}):
             with self.subTest(kwargs=list(kwargs)),self.assertRaises(ValueError):self.execution(first_side_plan_fixture(),**kwargs)
 
+
+
+def permuted_first_side_plan_fixture():
+    p=first_side_plan_fixture();b=e.first_side_binding(e.PERMUTED_FIRST_SIDE_NAME)
+    p.update(name=b['name'],stage=b['name'].lower(),output_root=str(e.EVIDENCE/b['name']))
+    p['inputs'].update(scope_authorization=b['scope'],checkpoint=b['checkpoint'],parent_scientific_plan=b['scientific_plan'],parent_scientific_result=b['scientific_result'])
+    p['metadata']['numerical_kernel']=b['kernel'];p['physical_io']=e.first_side_physical_io(p);return p
+
+class PermutedFirstSideJuneRouteTests(unittest.TestCase):
+    def launch(self,change=None):
+        import tempfile
+        with tempfile.TemporaryDirectory()as directory,mock.patch.object(e,'EVIDENCE',Path(directory)):
+            p=permuted_first_side_plan_fixture()
+            if change:change(p)
+            path=e.EVIDENCE/(e.PERMUTED_FIRST_SIDE_NAME+'_PLAN.json')
+            with mock.patch.object(e,'read_plan',return_value=p):return e.launch_facts(path,'a'*64)
+    def test_exact004_binding_preserves003_and_returns_independent_refs(self):
+        old=e.first_side_binding();new=e.first_side_binding(e.PERMUTED_FIRST_SIDE_NAME)
+        self.assertEqual(old['name'],e.FIRST_SIDE_NAME);self.assertEqual(old['kernel'],e.FIRST_SIDE_KERNEL);self.assertFalse(old['permuted'])
+        self.assertEqual(new['scope'],e.PERMUTED_FIRST_SIDE_SCOPE);self.assertTrue(new['permuted']);new['kernel']['sha256']='0'*64
+        self.assertNotEqual(e.first_side_binding(e.PERMUTED_FIRST_SIDE_NAME)['kernel']['sha256'],'0'*64)
+        with self.assertRaises(ValueError):e.first_side_binding('M5_FIRST_HIT_DEV_JUNE_FROZEN_20261208_005')
+    def test_004_uses_same63forward14open_zero_update_envelope(self):
+        facts=self.launch();self.assertEqual(facts['name'],e.PERMUTED_FIRST_SIDE_NAME);self.assertEqual(facts['role'],'frozen')
+        p=permuted_first_side_plan_fixture();self.assertEqual(len(p['inputs']),25);self.assertEqual(p['limits']['NN_forwards'],63);self.assertEqual(p['limits']['optimizer_updates'],0);self.assertEqual(p['physical_io']['total_payload_opens'],14)
+        self.assertIn(str(e.EVIDENCE/e.PERMUTED_FIRST_SIDE_NAME/'DEV_JUNE.npz'),p['physical_io']['per_path_open_counts'])
+    def test_004_rejects003_scope_parent_checkpoint_kernel_and_authority(self):
+        faults=[lambda p:p['inputs'].update(scope_authorization=e.FIRST_SIDE_SCOPE),lambda p:p['inputs'].update(parent_scientific_plan=e.FIRST_SIDE_SCI_PLAN),lambda p:p['inputs'].update(parent_scientific_result=e.FIRST_SIDE_SCI_RESULT),lambda p:p['inputs'].update(checkpoint=e.FIRST_SIDE_CHECKPOINT),lambda p:p['metadata'].update(numerical_kernel=e.FIRST_SIDE_KERNEL),lambda p:p.update(training_authorized=True),lambda p:p['limits'].update(NN_forwards=64)]
+        for i,change in enumerate(faults):
+            with self.subTest(fault=i),self.assertRaises(ValueError):self.launch(change)
+    def test_004_reuses_exact_preflight_environment_runtime_and_signed_power(self):
+        import tempfile
+        with tempfile.TemporaryDirectory()as directory,mock.patch.object(e,'EVIDENCE',Path(directory)):
+            p=permuted_first_side_plan_fixture();path=e.EVIDENCE/(e.PERMUTED_FIRST_SIDE_NAME+'_PLAN.json');binding={'path':str(path),'sha256':'a'*64};runtime=copy.deepcopy(p['metadata']['runtime']);env=e.first_side_environment_binding(path,'a'*64)
+            args=[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256','a'*64,'--preflight'];bound={'plan':binding,'plan_value':p,'preflight':True,'output_root':p['output_root'],'policy':{},'documents':{},'payload_guard':{'physical_payload_opens':{}},'live_runtime':runtime}
+            with mock.patch.object(e,'read_plan',return_value=p):
+                proof=e.first_side_require_execution(path,'a'*64,bound_metadata=bound,environ=env,argv=args,executable=e.REPO/'.venv/bin/python',cwd=e.REPO,trainer_check=lambda:{},power_check=lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':200})
+                self.assertEqual(proof['forward_limit'],63);self.assertEqual(proof['optimizer_update_limit'],0);self.assertFalse(proof['training_authority_granted'])
+                for power in(250,True):
+                    with self.subTest(power=power),self.assertRaises(ValueError):e.first_side_require_execution(path,'a'*64,bound_metadata=bound,environ=env,argv=args,executable=e.REPO/'.venv/bin/python',cwd=e.REPO,trainer_check=lambda:{},power_check=lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':power})
+
 if __name__=='__main__':unittest.main()
