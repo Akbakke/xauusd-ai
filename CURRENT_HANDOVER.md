@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_IDLE_PROTOCOL_QUALIFIED_NEXT_WARM`.
+`M5_FIRST_SIDE_CONDITIONAL_WARM_QUALIFIED_COLD_PREPARATION`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for senere LONG i oppgang,
 SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved verifisert
@@ -10,7 +10,7 @@ helmaskin-tomgang før HVER optimizerjobb, også WARM/COLD. Nullupdate-DATA,
 evaluering og INITIAL er ikke trening.
 
 NEXT_RUN_POLICY er eneste statuseier under `current_work.direction_low_adverse_work`;
-goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb. DATA og INITIAL er fullført, kvalifisert og konsumert.
+goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb. DATA, INITIAL og WARM er fullført, kvalifisert og konsumert.
 Alle seks globale porter er false. Konsumerte engangsplaner relanseres aldri.
 Arbeid bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`; Mac er lagring.
 Start branch/log5, hele GX1_RULES og `bash scripts/gx1_handover.sh --check`.
@@ -96,45 +96,48 @@ original compiler til PASS. Første preflight-recorder leste feil stdout fordi
 worker bruker skjult trainerlogg; fersk preflight002 fanget riktig JSON og
 uendret policy. Begge negative kvitteringer bevares. Ingen modellendring var nødvendig.
 
+## Nytt fullført: WARM etter fysisk PC-omstart
+
+`M5_FIRST_SIDE_CONDITIONAL_WARM_20261207_001`: COMPLETE/QUALIFIED/konsumert1/1/0.
+Frystab7c1540b/296eiere, egenQf16daeb0 og plan4c69fb69. Actualparent53,990471s,
+worker45,657494s. Eksakt2optimizerupdates/3forwards214rader/3backwards/én direkte
+lossgradientprobe, ingen modellrestore/refit/SCORE/DEV/TEST. Egenfactory er eksakt
+lik egenINITIAL; alle kilde/policy/input/plan/Q-bokender består. Alle seks porter
+ble lukket ved terminal. Ingen gammel WARM-plan kan relanseres.
+
+Første96rader/4214kjente celler: skalertloss0,6908750856337318. Siste22/996kjente:
+0,1632113282236655. FastnominalB96/TRAIN-M15612859 beholdes også i halen; dette er
+ulike batcher, ingen påvist læringsgevinst. Alle48 direkte kjente gradientkoordinater
+er endelige/ikke-null, utenforstøtte eksaktnull.36trainablerøtter har endelig/ikke-null
+gradient, aggregateencoderL2=0,004219611881389676. Fellesrøtter isolerer ikke nytte
+perfeature/familie/TF. Begge egne checkpointkvitteringer har alle10state/RNG-felt.
+Uavhengig JSON-/aritmetikkreview består; ingen ny PT/NPZ-replay i reviewet.
+[WARM og omstartsbevis](docs/M5_FIRST_SIDE_CONDITIONAL_WARM_REVIEW_20261208.json).
+
+FysiskSOURCE369/FINAL9 er F_FULLFSYNC/SHA/uavhengig readback-verifisert på separatMac;
+FINAL bevarer begge egnePT/full10kvitteringer. Guard33samples/exit0: GPUcore47C,
+minne48C/163,7W/9731MiB, CPU39C/29,10W, minstehostavailable57,10GB. Signert200W,
+20G/512M/8tråder og alle eksisterende maskinvaregrenser er beholdt.
+
+Fysiskomstart1 boot8→9 ble aldri treningsklarering: PackageKit var verifisert
+fraværende etterboot, AppXSvc/Codex krevde målte eksakte SCM/signatur/tomgangsbevis.
+Minste collectorrettelser og19feiltilfeller/7bindinger består; PID0-selektormangel
+ble målt/rettet med11nye rene tilfeller. Originale kilder/negativekvitteringer bevares.
+Windows Update ble observert og fikk fullføre; ingenforce/service-stop/prosessdrap.
+NyQ/collector krevde nyfysiskomstart2 boot9→10, nyWindowsUTC/bootevent/WSLUUID.
+Oppstartstjenester avsluttet utenkildeendring; ferskpost004 er COMPLETE/0ukjente/
+0aktive/0lesefeil. Kvalifisert8fad11d6 binder egenplan og eksakt dispatch.pre50ea3f91.
+Begge omstartsnavnerom er konsumert; aldri redispatch. Telemetritimeout førplan
+og Mac/tmp-argumentfeil førtransfer bevares; uendret metadataretry og kanonisk
+/private/tmp-argument består. Ingen nyMLkode var nødvendig.
+
 ## Neste konkrete arbeid
 
-Kvalifiser minste nødvendige helmaskin-tomgangs- og fysisk omstartsprotokoll med
-feiltilfeller, deretter egen WARM/COLD/full10 før én SCI fra ferskfactory.
-Tekniske vekter initialiserer aldri SCI. Actualtrening feiler fortsatt eksplisitt
-lukket uten kvalifisert engangs-omstartskvittering. Ny executionguard består25nye
-syntetiske tester;14uendrede legacytester gjenbrukes. Modell/target/worker/capped
-er urørt. Nytestfixtures Path/str-feil er rettet; originalfeilen bevares.
-[Operasjonelt kildebevis](docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_SOURCE_REVIEW_20261208.json).
-Korrigert privatadaptere700 består26syntetiske grupper og uavhengig kilde-review:
-fersk innsamling under dispatch-lås, fersk pre-ref i INTENT/dispatch, kanoniskUTC
-og full runtime/type-kontroll. Rootverify må bruke `dispatch.pre_inspection`.
-[Adapter/aktuell inspeksjon](docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_ADAPTER_REVIEW_20261208.json).
-Inventar004 på frystcollector2a47 er COMPLETE/0lesefeil/0ukjente/0aktivearbeidslaster,
-39Linuxprosesser/toidleprompts, eksakténHCS-VM eierWSL og full gjesteprosessdekning.
-[Nyeste protokollbevis](docs/M5_FIRST_SIDE_HOST_IDLE_PROTOCOL_REVIEW_20261208.json).
-Nativeimage/SCM/signatur/registreringsbevis avklarer de målte Windows-rollene.
-47queuede signerte OS-actionmaler og to eksakte COM-registreringer kontrolleres med
-ferske AdminGetInstances(0). Trailingfolder-feilen er målt/rettet; null instanser
-ved beggeCOM-probene. COM-binæridentitet/nytte er fortsatt uavklart, ikke aktivejobber.
-Tre kernelroller følger av målte Session0/System4-parent/identitet; vmmemWSL og
-Cowork kvalifiseres bare med eksaktWSL/HCS-eier og fullgjestedekning. Alle nye,
-endrede eller uavklarte arbeidslaster blokkerer. Ready/Disabled er ikke utførelse.
-
-Tolv rene negative bindingstester består på faktiske PowerShell-funksjoner; første
-fixture-scopefeil er bevart. Adapterens26grupper og guardens25nye/14legacy gjenbrukes.
-Windows lange kommandotekst bruker målt stdin/gzip-overføring; ingen lange encodedargs.
-Ingen faktisk PC-omstart, WARM-plan eller optimizerjobb er utført/admitert ennå.
-Inventar004 er tidsavgrenset observasjon, ikke framtidig dispatchklarering.
-
-Neste: kjør kun egen WARM-kildeQ før fysiskomstart. Metadatakompilatora2a0 har
-rettet de to målte feltene (INITIAL_PLAN.metadata.runtime og3ps1eiere); øvrig
-plan/spec/17inputs/2oppdateringer er uendret. EtterQ: verifisert fysiskbevaring,
-fersk helmaskin-kontroll under lås, én `shutdown.exe /r /t 0`, nyWindowsBootId/
-bootevent/UTC og nyWSLUUID. Deretter ferskpostinspeksjon, runtime/signert200W,
-WARM-plan+runtimeproof, preflight/fysiskSOURCE/engangsadmisjon. WARM-arkivene er
-kildevurdert, ikke kjørt: pack4f611574/Maccb22a449, FINAL9; frosne kjerner beholdt.
-Ingen force/prosessdrap eller gammel engangsplan relanseres. Før HVER optimizerjobb,
-også COLD/SCI, kreves egen ny fysisk oppstart. Alle grenser og TEST-seglet beholdes.
+Egen COLD: kvalifiser minste metadata/arkivrute, fersk fysisk PC-omstart ved tomgang,
+restore egenCURSOR001, én tail22-update og eksakt full10-sammenligning med egen
+REFERENCE_CURSOR002. Deretter én SCI fra ferskfactory, aldri tekniske WARM/COLD-
+vekter somSCI-initialisering. FørHVERoptimizerjobb kreves egen nyfysiskboot.
+COLD-plan/omstart/admisjon finnes ikke ennå. Ingen ny MLdesign ellerHPO er vedtatt.
 
 Gjenbruk fullført DATA/INITIAL, inputs, fysisk dekning og uendrede beståtte tester.
 Bare konkret execution-/omstartsblokkering rettes nå; ingen ny MLdesign eller HPO.
@@ -149,7 +152,8 @@ utsatt i aktiv renTA-profil, D1 beholdes. DATA/RUNS ryddes bare med retention-ei
 
 ## Ubeviste grenser
 
-DATA/INITIAL-PASS er ikke prognoseverdi. Ny modell er kjørt utrent, aldri trent.
+DATA/INITIAL/WARM-PASS er ikke prognoseverdi. Ny modell har bare to tekniske oppdateringer;
+ingen vitenskapeligfit eller senere kontroll for kandidaten.
 Nyttig feature-/timeframesamvirke, aktivitet/FLAT, kalibrering, seneregeneralisering
 og økonomi er ubevist. Samebarorden/gap/modning som ikke kan bevises forblir UNKNOWN,
 aldri gjettet side/FLAT. Kjent ingen0,5ATR-treff er ikke automatisk markedstilstand
