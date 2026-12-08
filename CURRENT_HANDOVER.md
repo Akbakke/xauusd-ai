@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_TRAIN_FAILED_FROZEN_JUNE_READY_FOR_METADATA`.
+`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_SAVED_STRATA_SOURCE_QUALIFIED`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for LONG i oppgang, SHORT i
 nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine tekniske
 familier og M15/H1/H4/D1 skal støtte M5; varig MTF/26måneder-MBP-mål følger
@@ -266,3 +266,37 @@ admit193e4dd0/launch3a1d3541. Original5e978/3985/9d08/3747 er bevart. Samlet
 uavhengigSource7b955797 bekrefter31portableSourceRefs/15egneprefikser ogFINAL9,
 samme7/13-feltsABI ogkorrektpackkontrollførworkerimport. Mac5e0,14cec/440a/45da,
 67+585 ogrepo4/292 er uendret. KunstatiskSourcePASS; Q/PLAN/preflight/NN004 gjenstår.
+
+June004Q9a06b5d1/planeb2a1aff er PREPARED_NOT_ADMITTED,all6false. Metadata002
+består77JSON/303sourcehashes,0payload/modelbuild/importguard/projectwrite/CUDA,
+signert200W/sammeboot13/libs/GPU. Metadata001 fikktelemetritimeout utenQ/PLANpub,
+uendretretry002 består; original4805ad8c bevart. Ingenkilde-/vaktendring ellerNN.
+
+June004preflight00161da210b stoppet førclaim/payload fordi Rootmanglet job.role.
+Kunpolicyfeltet role=frozen er korrigert; kode/plan/alle6false ogvakter erurørt.
+Originalførpubliseringsfeil er bevart; ny20G-preflight002 brukeruendretkommando.
+
+June004 er innrømmeténfrozenkjøring: admission86e8cef5, planeb2a1aff/Q9a06b5d1.
+Actualpreflight00275219628 består; SOURCE400 b2881813/a2adee91 er fysiskF_FULLFSYNC/
+SHA/uavhengigmemberreadback påMac. All6globalflaggfalse/0updates/refit/selection/TEST.
+FrosneSource/policy beholdes fremtilterminal; parent er stdlibogbrukeruendretcapped
+20G/512M/8tråder/signed200W med1800s/1770sgrense. Årsnegativefunn beholdes.
+
+June004 er faktiskferdig/exit0: parent65,031s;63forwards/6024rader/14payloadopens/
+7outputs/0updates/refit. Kilde296/P/inputs ogRNG/modes/outside/allrawfinite består,
+allepayloadvakter0denied. Nodeerkonsumert1/1/0, ingenaktiv/prepared, all6false.
+FINAL9 ogsammenligning/fastekohorter gjenstår; ingenforbedringsclaim foretasnå.
+
+June004 er COMPLETE_CONSUMED_QUALIFIED: FINAL9 9ff9a0ae/cf7ee4a0 er fysisk
+F_FULLFSYNC/SHA/uavhengigmemberreadback; peer3203a936 bestårfull10/akser/counts/
+63forwards/14opens/7outputs/0updates. NLL0,694194985/Brier0,250521810 erverre48/48H
+ennchron0,693536100/0,250194137 ogINITIAL0,693172037/0,250012428. AUC0,509702–
+0,512893 erbedreennchron48/48; dette oppveierikkeproperfeilen ellerbevisertrading.
+TRAINogJunepooled-primærkriterier feiler. IngenmerNN/nyvariant. Kunénforhåndslåst
+4strata/26dager/5uker CPUavlesningavlagret004 gjenstår, SourceScoped2privateeiere,
+3literalendringer oguendret numerikk/vakter. Alle6globaleporterfalse.
+
+SisteCPUstrataSource er kvalifisert: helper5cfd3c72/backupb2594d9e, bare3konstanter;
+alle26funksjoner erbyte/ASTuendret. Original74/170 erbevart. Source-reviewda208256/
+uavhengig5c0b6ac1 bestårABI5/INPUTS9/faste128grupper/nullAUC/caps. Actualaudit
+erennåikkekjørt; old35c44holdesforhistoriskaksekontroll,003strata8021forJSONparing.
