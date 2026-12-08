@@ -542,3 +542,141 @@ def build_joint_model(*, input_normalization, input_binding, architecture, task_
     return NativeM5JointStatePathModel(backbone, input_normalization=input_normalization,
         input_binding=input_binding, architecture=architecture, task_contract=task_contract,
         target_certificate=target_certificate, fit_statistics=fit_statistics).to(device)
+
+
+# A distinct ONLINE function: old joint50 auxiliary outputs plus twenty dynamic
+# logits from the SAME existing full-native hidden tensor. No old weights load.
+DYNAMIC_MODEL_FUNCTION = 'native_m5_dynamic_state_transition'
+DYNAMIC_SCHEMA = 'gx1_native_m5_dynamic_state_transition_v1'
+
+
+def dynamic_transition_contract(*, input_normalization, input_binding, architecture,
+        task_contract, target_certificate, fit_statistics, dynamic_task_contract, dynamic_fit_statistics):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    base = joint_contract(input_normalization=input_normalization, input_binding=input_binding,
+        architecture=architecture, task_contract=task_contract,
+        target_certificate=target_certificate, fit_statistics=fit_statistics)
+    task = objective.require_dynamic_transition_task(dynamic_task_contract)
+    stats = objective.require_dynamic_transition_statistics(dynamic_fit_statistics,
+        dynamic_task_contract=task, base_joint_fit_statistics=fit_statistics)
+    _need(task['base_joint_task_contract_sha256'] == task_contract['contract_sha256']
+        and task['base_joint_target_certificate_sha256'] == target_certificate['contract_sha256']
+        and task['base_joint_fit_statistics_sha256'] == fit_statistics['contract_sha256']
+        and task['rows'] == base['FIT_rows'] and task['fit_cutoff_ns'] == base['fit_cutoff_ns']
+        and task['issue_ns_sha256'] == base['FIT_issue_ns_sha256']
+        and task['source_rows_sha256'] == base['FIT_source_rows_sha256'], 'DYNAMIC_BASE_POPULATION_IDENTITY')
+    old_objective = objective.joint_state_path_objective_contract(observation_contracts=task_contract['observation_contracts'])
+    new_objective = objective.dynamic_transition_objective_contract(dynamic_task_contract=task,
+        base_joint_objective_contract=old_objective)
+    value = {**{k: v for k, v in base.items() if k != 'contract_sha256'},
+        'schema_version': DYNAMIC_SCHEMA, 'model_function': DYNAMIC_MODEL_FUNCTION,
+        'base_joint_model_contract': base, 'dynamic_task_contract': task,
+        'dynamic_fit_statistics': stats, 'dynamic_objective_contract': new_objective,
+        'objective_contract_sha256': new_objective['contract_sha256'],
+        'dynamic_logit_order': list(objective.DYNAMIC_LOGIT_KEYS),
+        'dynamic_state_class_order': list(objective.DYNAMIC_CLASS_ORDER),
+        'readout': 'unchanged_joint50_auxiliary_plus4fresh_perTF_dynamic_logits_on_same_hidden',
+        'loss': '(NTRAIN/96)*(unaveraged_joint50_plus_coarsened_dynamic_state_plus_first_turn_BCE)/new_frozen_TRAIN_M',
+        'dynamic_class_mapping': {'DOWN': 'active_DOWN', 'FLAT': 'quiet_DOWN+quiet_UP', 'UP': 'active_UP'},
+        'quiet_direction_supervised': True, 'first_turn_is_endpoint_transition': False,
+        'state_event_path_is_joint_path_law': False, 'duplicate_transition_loss': False,
+        'old_weights_may_initialize': False, 'training_admitted': False}
+    return {**value, 'contract_sha256': reference._sha(value)}
+
+
+class NativeM5DynamicStateTransitionModel(NativeM5JointStatePathModel):
+    """Add heads under readout.*; preserve one body and strict immutable restore."""
+    def __init__(self, backbone, *, input_normalization, input_binding, architecture,
+            task_contract, target_certificate, fit_statistics, dynamic_task_contract, dynamic_fit_statistics):
+        nn.Module.__init__(self)
+        self._spec = dynamic_transition_contract(input_normalization=input_normalization,
+            input_binding=input_binding, architecture=architecture, task_contract=task_contract,
+            target_certificate=target_certificate, fit_statistics=fit_statistics,
+            dynamic_task_contract=dynamic_task_contract, dynamic_fit_statistics=dynamic_fit_statistics)
+        _need(type(backbone) is reference.native.EntryV10CtxHybridTransformer, 'DYNAMIC_BACKBONE_TYPE')
+        self.backbone = backbone
+        for name, parameter in backbone.named_parameters():
+            parameter.requires_grad_(name.split('.')[0] in REPRESENTATION_PARAMETER_ROOTS)
+        device = backbone.entry_q_joint_in.weight.device
+        self.readout = _JointNativeStatePathReadout(self._spec, device)
+        self.readout.dynamic_heads = nn.ModuleDict({key: nn.ModuleDict({tf: nn.Linear(
+            self._spec['d_model'], 1, dtype=torch.float32, device=device) for tf in TIMEFRAMES})
+            for key in self._spec['dynamic_logit_order']})
+        with torch.no_grad():
+            for key, heads in self.readout.dynamic_heads.items():
+                for j, tf in enumerate(TIMEFRAMES):
+                    heads[tf].weight.zero_()
+                    heads[tf].bias.fill_(self._spec['dynamic_fit_statistics']['factory_logits_float32'][key][j])
+        for name, values, dtype in self._immutable_buffers():
+            self.register_buffer(name, torch.tensor(values, dtype=dtype, device=device))
+        self._require_binding()
+        with torch.no_grad():
+            for j, key in enumerate(self._spec['dynamic_logit_order']):
+                for k, tf in enumerate(TIMEFRAMES):
+                    head = self.readout.dynamic_heads[key][tf]
+                    _need(head.weight.count_nonzero().item() == 0
+                        and torch.equal(head.bias, self.dynamic_factory_logits[j, k:k+1]), 'DYNAMIC_ACTUAL_FACTORY')
+
+    def _immutable_buffers(self):
+        stats = self._spec['dynamic_fit_statistics']; order = self._spec['dynamic_logit_order']
+        return super()._immutable_buffers() + (
+            ('dynamic_factory_logits', [stats['factory_logits_float32'][k] for k in order], torch.float32),
+            ('dynamic_prior_probability', [stats['prior_probability_float64'][k] for k in order], torch.float64),
+            ('dynamic_state_known_counts', stats['state_union_known_counts'], torch.int64),
+            ('dynamic_first_turn_known_counts', stats['first_turn_known_counts'], torch.int64),
+            ('dynamic_global_TRAIN_M', [stats['global_TRAIN_M']], torch.int64))
+
+    def _require_binding(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+        _need(self._spec.get('schema_version') == DYNAMIC_SCHEMA
+            and self._spec.get('model_function') == DYNAMIC_MODEL_FUNCTION
+            and self._spec.get('dynamic_logit_order') == list(objective.DYNAMIC_LOGIT_KEYS)
+            and self._spec.get('dynamic_state_class_order') == list(objective.DYNAMIC_CLASS_ORDER), 'DYNAMIC_MODEL_IDENTITY')
+        super()._require_binding()
+        task = objective.require_dynamic_transition_task(self._spec['dynamic_task_contract'])
+        stats = objective.require_dynamic_transition_statistics(self._spec['dynamic_fit_statistics'],
+            dynamic_task_contract=task, base_joint_fit_statistics={
+                'contract_sha256': task['base_joint_fit_statistics_sha256'],
+                'global_TRAIN_M': self._spec['base_joint_model_contract']['global_TRAIN_M']})
+        _need(stats['global_TRAIN_M'] == int(self.dynamic_global_TRAIN_M[0])
+            and self._spec['base_joint_model_contract']['model_function'] == JOINT_MODEL_FUNCTION,
+            'DYNAMIC_EMBEDDED_BASE_IDENTITY')
+        heads = self.readout.dynamic_heads
+        _need(type(heads) is nn.ModuleDict and tuple(heads) == tuple(objective.DYNAMIC_LOGIT_KEYS), 'DYNAMIC_HEAD_KEYS')
+        device = self.backbone.entry_q_joint_in.weight.device
+        for group in heads.values():
+            _need(type(group) is nn.ModuleDict and tuple(group) == TIMEFRAMES, 'DYNAMIC_HEAD_TF_ORDER')
+            for head in group.values():
+                _need(type(head) is nn.Linear and head.in_features == self._spec['d_model'] and head.out_features == 1
+                    and all(p.requires_grad and p.dtype == torch.float32 and p.device == device
+                        and bool(torch.isfinite(p).all()) for p in head.parameters()), 'DYNAMIC_HEAD_AXES')
+
+    def forward(self, **features):
+        self._require_binding()
+        _need(set(features) == reference.native._native_bar_feature_keys(self._spec['input_binding'])
+            and all(isinstance(v, torch.Tensor) for v in features.values()), 'DYNAMIC_FEATURE_KEYS')
+        output = self.backbone(**features, research_representation_only=True,
+            research_timeframe_representations=True)
+        hidden = output['entry_q_timeframe_hidden']
+        _need(isinstance(hidden, torch.Tensor) and hidden.dtype == torch.float32
+            and hidden.shape == (features['seq_x'].shape[0], 5, self._spec['d_model'])
+            and bool(torch.isfinite(hidden).all()), 'DYNAMIC_HIDDEN_AXIS')
+        result = self.readout(hidden, self.joint_factory_prescales)
+        for key, group in self.readout.dynamic_heads.items():
+            result[key] = torch.stack([group[tf](hidden[:, j]).squeeze(-1) for j, tf in enumerate(TIMEFRAMES)], dim=1)
+            _need(result[key].dtype == torch.float32 and result[key].shape == hidden.shape[:2]
+                and bool(torch.isfinite(result[key]).all()), 'DYNAMIC_FINITE_OUTPUT:' + key)
+        return result
+
+
+def build_dynamic_transition_model(*, input_normalization, input_binding, architecture,
+        task_contract, target_certificate, fit_statistics, dynamic_task_contract, dynamic_fit_statistics, device):
+    """Fresh single body only; caller owns seed, genuine IO and exact admission."""
+    kwargs = dict(input_normalization=input_normalization, input_binding=input_binding,
+        architecture=architecture, task_contract=task_contract, target_certificate=target_certificate,
+        fit_statistics=fit_statistics, dynamic_task_contract=dynamic_task_contract,
+        dynamic_fit_statistics=dynamic_fit_statistics)
+    dynamic_transition_contract(**kwargs)
+    backbone = reference.native.build_native_bar_direction_model(input_normalization=input_normalization,
+        input_binding=input_binding, architecture=architecture, device=device, return_backbone_only=True)
+    return NativeM5DynamicStateTransitionModel(backbone, **kwargs).to(device)

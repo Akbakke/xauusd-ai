@@ -1620,7 +1620,8 @@ matches_bound_m5_first_side_data() {
     && "$3" == gx1.audit.native_m5_first_hit_opportunity_study_v1 \
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
     && ( "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json \
-      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_20261208_001_PLAN.json ) \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_20261208_001_PLAN.json \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json ) \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }
@@ -1711,7 +1712,7 @@ matches_bound_m5_first_hit_opportunity() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL|M5_JOINT_STATE_PATH)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL|M5_JOINT_STATE_PATH|M5_DYNAMIC_STATE_TRANSITION)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]

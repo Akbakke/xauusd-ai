@@ -2,16 +2,30 @@
 
 ## Aktivt mål og status
 
-`M5_JOINT_STATE_PATH_MECHANICS_SOURCE_QUALIFIED_WARM_PENDING`.
-Målet er aktivt og ikke oppnådd: kausale M5-prognoser som støtter LONG i oppgang,
+`M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION`.
+Brukeren gjenopptok arbeidet08.12 med bestilling om å rette det målte gapet
+mellom treningsoppgaven og handelsmålet. Målet er ikke oppnådd. Målet er
+kausale M5-prognoser som støtter LONG i oppgang,
 SHORT i nedgang, avståelse ved FLAT og liten preMFE-MAE. Åtte genuine tekniske
 familier og M15/H1/H4/D1 støtter M5; D1-kontekst beholdes. Det varige MTF/26måneders-
 MBP-målet følger GX1_RULES.md. Nåværende profil er ren TA; GC/MBP/eksternmakro er
 utsatt, ikke permanent fjernet. M1 er stengt.
 
+Siste brukerpresisering08.12 krever alle observerte barfakta på alle fem TF
+og læring/måling av fortsettelse og vending før senere LONG/SHORT/avståelse.
+Lagret genuin TRAIN-kontroll viser full rå O/O- og C/C-dekning: M5=354550,
+M15=118207,H1=29567,H4=7733,D1=1290; ingen manglende forgjenger i aktiv TRAIN.
+Alle354550issues er beholdt i den gamle joint-funksjonen. Review fant at
+den manglet eksplisitt dynamisk vendingsfasit og matched overgangsmåling.
+Ny70-kandidat implementerer én konkret slik definisjon; kilde og85syntetiske
+CPU-noder er kvalifisert, men ekte mål-/klasse-/hendelsesdekning gjenstår.
+Flere råfortegnshoder alene er ikke løsningen. Status/evidens eies av
+current_work.direction_low_adverse_work.dynamic_state_transition_work i policy.
+
 NEXT_RUN_POLICY er eneste statuseier under
-`current_work.direction_low_adverse_work.joint_state_path_candidate`.
-Goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb;
+`current_work.direction_low_adverse_work`: dynamic_state_transition_work eier neste arbeid,
+og joint-kandidaten beholder sin avgrensede tekniske kvalifikasjon.
+Goal-thread `01a2574c-5060-7e32-82b8-183a5387018e`. Ingen aktiv eller klargjort jobb;
 alle seks globale treningsporter er false. Alle nedenfor nevnte engangsjobber er
 konsumert; ingen relanseres. TEST er forseglet; juni2026 er gjenbrukt utviklings-VAL.
 Ingen live/paper/broker/ordre/spending/promotion.
@@ -33,6 +47,41 @@ Ingen DATA/RUNS-sletting uten retention-eier. Historikk/originale feilkvittering
 og checkpoints bevares i Git og originale evidensområder, ikke nye historikkmapper.
 Stående push til Akbakke/xauusd-ai/work/gx1-current gjelder kode/dokumentasjon/
 interne artefaktstier/aggregerte bevis; aldri rådata, vekter eller hemmeligheter.
+
+## Aktiv ny kandidat — kildekvalifisert, genuine DATA gjenstår
+
+Brukeren08.12 har bestilt langsiktig mål og utførelse. Egen source-scope
+M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json er bundet i policy
+under dynamic_state_transition_work; gjeldende kildebevis:
+[Ny dynamisk kildevurdering](docs/M5_DYNAMIC_STATE_TRANSITION_SOURCE_REVIEW_20261208.json).
+
+85distinkteCPU-PASS=57uendredebeståtte+28målrettetpostfix, ikke en fersk85suite.
+Original001 har72PASS/10ERROR/1FAIL; faktisk feil var intnøkler i censor_codes
+som JSON gjorde til strenger ved andre strenge taskvalidering. Canonicale
+strengnøkler er rettet uten svakere gate/enumendring; target/task/stats
+JSON-roundtrip har egne regresjoner. OriginalJUnit/feilkvittering bevares.
+Ingen pre-jobfullfilmanifest finnes for001; ingen etterkonstruerte hasher.
+002har ekte12filers før/etter-binding. AST11, shellsyntax, stale-path og diffPASS.
+
+Nye70outputs beholder alle gamle50mål og bruker én fullnativebody. Fire
+ekstra logits perTF lærer aktivitet, UP gittQUIET, UP gittACTIVE og faktisk
+første bekreftede vending innen5/15/60/240/1440min. Modus læres også vedQUIET;
+quietDOWN/quietUP summeres til markeds-FLAT. Dynamisk close-fasit har stabil
+ekstrem-ATR/confirmationtid og unike event-ID-er uavhengig av prognoseissue.
+Gamle q90-, råbar-, geometriske og prisbanemål ommerkes aldri.
+
+Uavhengig kildekontroll lukket råRESULT→råPLAN/source_spec-binding og ulik
+modningsregel mellom eiere. DATA dekoder59av råarkivets76arrays;20state+
+25gatherarrays publiseres uten NN. Fysisk foreldrecache har preJul2026bytes,
+men alle nye numeriske tilstander/statistikker bruker strictTRAINprefiks
+før2026-01-01. DATA12ogINITIAL15payloadopens er kildebundet. Capped-ruten
+åpner bare navngitt DATA/INITIAL med uendrede vakter, ingen optimizerrolle.
+
+Neste: ferdig kilde/docs committes/pushes og får egen fersk Q/HEAD-binding.
+Kvalifiser så nativeforeldre/legacyjoint50/norm, fysiskSOURCE og nøyaktig
+CPU-DATA-admisjon. Ingen genuineDATA/newpriors/70INITIAL/WARM/COLD/fit/DEV
+er kvalifisert ennå. Gamle50DATA/INITIAL nedenfor er bare originale bevis.
+SOURCE-sikkerhet og nyeeksakte engangsporter gjelder før all ekte kjøring.
 
 ## Samlet kandidat og kvalifisert DATA
 
@@ -120,32 +169,38 @@ selvmotsigende fasiter. Dette gapet alene er ikke bevist årsak til svak læring
 
 ## Neste konkrete steg og ubeviste grenser
 
-Egne WARM/COLD-grener i eksisterende execution-/study-/capped-eiere er nå
-kildekvalifisert med53distinkteCPU-PASS og uavhengig reviewdc98b0fb uten konkrete
-blokkeringer.44execution+8worker+1legacyAST;0genuinepayload/projectwrites/CUDA.
-Syntaks, fem eierhash, målrettet stale-path og diff-check består. Numeriske
-kjerner/ONLINE er uendret. [Kildebevis og grenser](docs/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_REVIEW_20261208.json).
-Bind nå eksakt WARM-plan og fersk HEAD-kvalifisering, kontroller fysisk tomgang,
-restart PC og verifiser SOURCE før én bounded optimizeradmisjon. Gjenbruk DATA,
-norm/binding og INITIAL; ingen nye mål, statsrefit eller beståtte fullsuiter.
-Ingen optimiserplan er innrømmet nå; ekte CUDA-gradient og COLD er ubevist.
+1. Commit/push ferdig kilde og dokumentasjon; bind ferskQ til faktisk HEAD.
+   Bevar33privateOOF-planer uten staging. Bare kvalifiserte DATA/INITIAL-roller
+   finnes nå; ingen optimizer-/SCI-/DEV-dispatch er åpnet i ny kandidat.
+2. Kvalifiser eksakt CPU-DATA: gammel native rawplan/result/tape/manifest,
+   gamlejoint50DATA og samme354550TRAIN-akser/norm/recipe. Bekreft fysisk
+   foreldrebevaring, lag egenSOURCE og kjør noCLAIM/noPAYLOAD-preflight før
+   én eksakt engangsadmisjon. Ingen ny rårekonstruksjon eller TRAINnormalisering.
+3. Kontroller ekte nye klasser, episode-/gapstøtte, conditionalpriors og
+   alle25header-/20statearrays. Gjenbruk gamle35RMS kun ved byteidentisk
+   populasjon. Deretter egen70output fullTRAIN INITIAL med0updates.
+4. Kvalifiser så egne WARM/COLD/full10 og én bounded TRAIN-fit med frossen
+   senere utviklingskontroll. Hver optimizerjobb trenger fersk fysiskPC-boot
+   ved verifisert wholehost-tomgang, alle vakter og egen SOURCE/FINAL.
+   Ny optimizerdispatch/operasjonsscope må implementeres og testes først.
+5. Rapporter alle femTF, properstate/event-skår, eventfangst/falske/oversette
+   vendinger og bekreftelsesledetid. Ingen seed/terskel/horisont/kalendervinner
+   på senere score. Nyttig featuresamvirke og handelsøkonomi er fortsatt ubevist.
 
-WARM må starte freshfactory og kontrollere faktisk felles tap/gradientkontakt;
-COLD må restaurere eget checkpoint med eksakt full10/outside/RNG/modus-/stepparitet
-mot egen referanse. Fysisk PC-omstart før hver optimizerjobb ved verifisert tomgang,
-én capped tung jobb, kildefrys og alle vakter. Deretter én kvalifisert TRAIN-fit
-og den forhåndsbundne senere utviklingskontrollen etter design3503a742.
+Tidligere konkrete reboot/metadata-WARM-filer gjelder bare gammel50-funksjon
+og HEAD7a1ec3eb. Ingen slik gammel binding kan starte ny70. Nye metadata og
+fersk fysisk tomgang må måles ved faktisk optimizerberedskap; gamlePOST/PID-er
+er ikke nåværende hoststatus. Alle originale kvitteringer ligger i policy/E.
 
-Ingen læring, nyttig bidrag fra hver feature/TF, senere prognoseverdi, selektivitet,
-liten motbevegelse eller økonomisk edge er bevist. Alltid FLAT/HOLD er ikke
-selektivitet. Langehorisonter skal ha alltid-LONG/kjøp-og-hold-referanse; råsign,
-første treff, lokalTF-tilstand og vedvarende markedsretning er forskjellige mål.
-Beregningshorisont er ingen holdetids-/tapsgrense. TEST følger bare månedsvis
-forwardjournal i GX1_RULES, uten refit; juni er gjenbrukt utviklings-VAL.
-Metode: [NATIVE_LEARNING](docs/NATIVE_LEARNING.md). Historikk finnes i Git.
+Hovedmålet er ikke oppnådd. AlltidFLAT/HOLD er ikke selektivitet. QUIET,
+bekreftet modus, faktisk første vending og senere avståelseshandling skilles.
+Langhorisonters senere økonomi trenger alltidLONG/kjøp-og-hold-referanse.
+TEST følger bare månedsvis forwardjournal i GX1_RULES; juni er gjenbruktDEV.
+Ingen live/paper/broker/ordre/spending/promotion. Beregningsdomener er ingen
+maksimal holdetids-/tapsregel. Originale feil, checkpoints og privateplaner
+bevares; DATA/RUNS ryddes bare gjennom retention-eieren.
 
-WARM/COLD er konkretbundet til Scope9e3af412 og operativrebootscopea637bd37.
-Private adapter079837c6 og reboothelper495eb8d6 er kildekontrollert; eksisterende
-backupkjerner/hostcollector/wholehost- og nonforce-protokoll er bevart.
-53CPU-PASS og source review gir ingen ekte jobb-/reboot-/optimizeradmisjon.
-Neste to eksakte optimizerjobber krever hver sin fysiske PC-omstart. Ingen SCI.
+Ny brukerbestilling har åpnet source-endringen mens ingen tung jobb kjørte.
+Før ekte launch kreves ny kildekvalifisering og eksakt metadata-/HEAD-binding.
+Ingen eldre kvitteringer ommerkes. Status eies bare av policy; metode av
+[NATIVE_LEARNING](docs/NATIVE_LEARNING.md), historikk av Git.

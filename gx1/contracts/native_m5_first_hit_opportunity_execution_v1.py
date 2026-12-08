@@ -970,3 +970,205 @@ def joint_training_launch_facts(path,sha256):
         'TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority'))and 'training_order_identity'not in p,'JOINT_TRAINING_BOUND_ROLE_AUTHORITY')
     root=Path(p['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'JOINT_TRAINING_FRESH_ROOT')
     return {'role':role,'execution':execution,'name':name,'output_root':str(root)}
+
+
+# Explicit dynamic-state/first-turn generation; legacy one-use campaigns stay closed.
+DYNAMIC_MODEL_FUNCTION = 'native_m5_dynamic_state_transition'
+DYNAMIC_SCHEMA = 'gx1_native_m5_dynamic_state_transition_v1_plan'
+DYNAMIC_SCOPE = {'path': str(EVIDENCE / 'M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json'),
+    'sha256': 'f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b'}
+DYNAMIC_NAMES = {'data': 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001',
+                 'initial': 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001'}
+DYNAMIC_DATA_INPUTS = {'scope_authorization', 'task_contract', 'target_certificate', 'fit_statistics',
+    'target_arrays', 'raw_result', 'raw_plan', 'raw_tape', 'native_manifest', 'normalization',
+    'input_binding', 'recipe_reference'}
+DYNAMIC_INITIAL_INPUTS = TRAINING_CORE_INPUTS | {'dynamic_target_arrays', 'dynamic_target_certificate',
+    'dynamic_task_contract', 'dynamic_fit_statistics', 'native_manifest'}
+DYNAMIC_DATA_LIMITS = {'raw_archive_decodes': 1, 'raw_arrays_decoded': 59,
+    'target_archive_decodes': 1, 'target_arrays_decoded': 19, 'state_tape_builds': 1,
+    'dynamic_projection_calls': 1, 'target_statistics_fits': 1, 'prior_fits': 1,
+    'base_statistics_refits': 0, 'normalization_fits': 0, 'target_archive_writes': 2,
+    'target_archive_readbacks': 2, 'target_prepublication_validations': 2,
+    'target_arrays_readback': 45, 'NPZ_file_SHA_checks': 4, 'output_payload_SHA_checks': 2,
+    'model_constructions': 0, 'NN_forwards': 0, 'optimizer_constructions': 0,
+    'optimizer_updates': 0, 'backward_calls': 0, 'model_fits': 0, 'TEST_rows': 0}
+
+
+def is_dynamic(plan):
+    return type(plan) is dict and plan.get('model_function') == DYNAMIC_MODEL_FUNCTION
+
+
+def dynamic_role_limits(role):
+    need(type(role) is str and role in DYNAMIC_NAMES, 'DYNAMIC_SOURCE_QUALIFIED_ROLES_ONLY')
+    if role == 'data':
+        return copy.deepcopy(DYNAMIC_DATA_LIMITS)
+    value = joint_limits('initial')
+    value.update(score_calls=2, dynamic_target_archive_decodes=1,
+                 dynamic_target_arrays_decoded=25, base_statistics_refits=0)
+    return value
+
+
+def dynamic_output_names(role):
+    dynamic_role_limits(role)
+    if role == 'initial':
+        return joint_output_names('initial')
+    return sorted(['CLAIM.json', 'RESULT.json', 'TERMINAL.json', 'DYNAMIC_STATE_TAPE.npz',
+        'DYNAMIC_TARGETS.npz', 'DYNAMIC_TARGET_CERTIFICATE.json', 'DYNAMIC_TASK_CONTRACT.json',
+        'DYNAMIC_FIT_STATISTICS.json', 'DATA_QUALIFICATION.json'])
+
+
+def dynamic_execution_profile(role):
+    dynamic_role_limits(role)
+    return copy.deepcopy(FIRST_SIDE_DATA_EXECUTION) if role == 'data' else execution_profile()
+
+
+def dynamic_physical_io(plan):
+    role = plan.get('role'); dynamic_role_limits(role); root = Path(plan['output_root'])
+    if role == 'data':
+        counts = {plan['inputs'][k]['path']: 3 for k in ('raw_tape', 'target_arrays')}
+        counts.update({str(root / name): 3 for name in ('DYNAMIC_STATE_TAPE.npz', 'DYNAMIC_TARGETS.npz')})
+        need(len(counts) == 4, 'DYNAMIC_DATA_DISTINCT_PAYLOADS')
+    else:
+        counts = {plan['inputs']['feature_archive']['path']: 4,
+            plan['inputs']['target_arrays']['path']: 3,
+            plan['inputs']['dynamic_target_arrays']['path']: 3,
+            str(root / 'INITIAL.pt'): 2, str(root / 'INITIAL_PREDICTIONS.npz'): 3}
+        need(len(counts) == 5, 'DYNAMIC_INITIAL_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts': counts, 'total_payload_opens': sum(counts.values())}
+
+
+def dynamic_launch_facts(path, sha256):
+    plan = read_plan(path, sha256); role = plan.get('role')
+    need(type(role) is str and role in DYNAMIC_NAMES, 'DYNAMIC_ROLES_SOURCE_NOT_YET_QUALIFIED')
+    name = DYNAMIC_NAMES[role]; root = EVIDENCE / name
+    need(is_dynamic(plan) and plan.get('schema_version') == DYNAMIC_SCHEMA
+        and plan.get('kind') == DYNAMIC_MODEL_FUNCTION and plan.get('name') == name
+        and Path(path) == EVIDENCE / (name + '_PLAN.json') and plan.get('stage') == name.lower()
+        and plan.get('profile') == DYNAMIC_MODEL_FUNCTION + '_' + role + '_v1'
+        and plan.get('output_root') == str(root)
+        and type(plan.get('max_invocations')) is int and plan['max_invocations'] == 1,
+        'DYNAMIC_EXACT_PLAN_ROLE_IDENTITY')
+    expected = DYNAMIC_DATA_INPUTS if role == 'data' else DYNAMIC_INITIAL_INPUTS
+    need(type(plan.get('inputs')) is dict and set(plan['inputs']) == expected
+        and plan['inputs']['scope_authorization'] == DYNAMIC_SCOPE, 'DYNAMIC_EXACT_INPUT_ROLES')
+    for value in plan['inputs'].values():
+        _typed_ref(value); p = Path(value['path'])
+        need('..' not in p.parts and p.resolve() == p and p.is_file() and not p.is_symlink(),
+             'DYNAMIC_CANONICAL_INPUT_PATH')
+    binary = {k for k, v in plan['inputs'].items() if Path(v['path']).suffix != '.json'}
+    need(binary == ({'raw_tape', 'target_arrays'} if role == 'data'
+                    else {'feature_archive', 'target_arrays', 'dynamic_target_arrays'})
+        and all(Path(plan['inputs'][k]['path']).suffix == '.npz' for k in binary),
+        'DYNAMIC_NO_WEIGHT_OR_UNBOUND_PAYLOAD')
+    owners = plan.get('source_owners')
+    required = {WORKER, 'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py',
+        'gx1/contracts/market_state_native_m5_targets_v1.py',
+        'gx1/models/native_m5_low_adverse_mean_v1.py',
+        'gx1/contracts/market_state_ta_integrated_objective_v1.py',
+        'gx1/audit/native_ta_feature_evidence_v1.py',
+        'gx1/contracts/native_m5_direction_io_firewall_v1.py', 'scripts/gx1_capped_run.sh'}
+    need(type(owners) is dict and required <= set(owners)
+        and type(plan.get('source_owner_count')) is int and plan['source_owner_count'] == len(owners)
+        and all(type(v) is str and re.fullmatch('[0-9a-f]{64}', v) for v in owners.values()),
+        'DYNAMIC_EXACT_SOURCE_OWNER_SET')
+    operator, q = _typed_ref(plan.get('operator')), _typed_ref(plan.get('source_qualification'))
+    need(operator == {'path': str(REPO / WORKER), 'sha256': owners[WORKER]}
+        and Path(q['path']).parent == EVIDENCE and Path(q['path']).suffix == '.json',
+        'DYNAMIC_CANONICAL_OPERATOR_AND_QUALIFICATION')
+    profile = dynamic_execution_profile(role)
+    need(plan.get('execution') == profile and plan.get('limits') == dynamic_role_limits(role)
+        and all(type(v) is int for v in plan['limits'].values())
+        and plan.get('output_names') == dynamic_output_names(role)
+        and plan.get('physical_io') == dynamic_physical_io(plan)
+        and plan.get('recipe') == RECIPE and type(plan.get('architecture')) is dict,
+        'DYNAMIC_BOUND_RECIPE_COUNTS_RESOURCES_IO')
+    need(type(plan.get('metadata')) is dict, 'DYNAMIC_METADATA')
+    joint_batch_support(plan['metadata'].get('batch_support'))
+    if role == 'initial':
+        spec = plan['metadata'].get('model_contract')
+        need(type(spec) is dict and spec.get('model_function') == DYNAMIC_MODEL_FUNCTION
+            and type(spec.get('contract_sha256')) is str
+            and re.fullmatch('[0-9a-f]{64}', spec['contract_sha256'])
+            and type(plan['metadata'].get('runtime')) is dict, 'DYNAMIC_OWN_FACTORY_RUNTIME')
+    need(all(plan.get(k) is False for k in ('training_authorized', 'scientific_fit_authorized',
+        'bounded_optimizer_updates_authorized', 'TEST_authorized', 'run_authority', 'M1_used',
+        'GC_used', 'TEST_read_allowed', 'Entry_Exit_broker_orders_spending_promotion_authority'))
+        and 'training_order_identity' not in plan, 'DYNAMIC_DATA_INITIAL_ONLY_AUTHORITY')
+    need(root.resolve() == root and not root.exists() and not root.is_symlink(),
+         'DYNAMIC_FRESH_OUTPUT_ROOT')
+    return {'role': role, 'name': name, 'output_root': str(root), 'execution': profile}
+
+
+def require_dynamic_execution(path, sha256, role, *, bound_metadata, environ=None,
+                              argv=None, executable=None, cwd=None,
+                              trainer_check=None, power_check=None):
+    plan = read_plan(path, sha256); facts = dynamic_launch_facts(path, sha256)
+    args = sys.argv if argv is None else argv; preflight = args[-1:] == ['--preflight']
+    expected_args = ['--plan-json', str(path), '--plan-sha256', sha256] + (['--preflight'] if preflight else [])
+    need(type(role) is str and role == plan['role']
+        and Path(Path.cwd() if cwd is None else cwd) == REPO
+        and Path(sys.executable if executable is None else executable).absolute() == REPO / '.venv/bin/python'
+        and len(args) == len(expected_args) + 1 and Path(args[0]) == REPO / WORKER
+        and Path(args[0]).resolve() == REPO / WORKER and args[1:] == expected_args,
+        'DYNAMIC_EXACT_CLI')
+    b = bound_metadata
+    need(type(b) is dict and b.get('plan') == {'path': str(path), 'sha256': sha256}
+        and b.get('plan_value') == plan and b.get('preflight') is preflight
+        and b.get('output_root') == facts['output_root'] and type(b.get('policy')) is dict
+        and type(b.get('documents')) is dict and type(b.get('payload_guard')) is dict
+        and b['payload_guard'].get('physical_payload_opens') == {},
+        'DYNAMIC_ZERO_PAYLOAD_INSPECTED_METADATA')
+    env = os.environ if environ is None else environ
+    if role == 'data':
+        expected = {PREFIX: 'true', PREFIX + '_ROLE': 'data', PREFIX + '_PLAN_JSON': str(path),
+            PREFIX + '_PLAN_SHA256': sha256, 'GX1_CAPPED_CLASS': 'audit',
+            'GX1_TRAINER_EXECUTION_MODE': 'canonical', 'GX1_TRAINER_MAX_WALL_SECONDS': '600',
+            'GX1_TRAINER_MODEL_MAX_WALL_SECONDS': '570'}
+    else:
+        expected = environment_binding(path, sha256, 'initial', facts['execution'])
+    need(all(env.get(k) == v for k, v in expected.items())
+        and all(not k.startswith(PREFIX) or k in expected for k in env)
+        and all(v in ('false', '') for k, v in env.items()
+                if k.startswith('GX1_NATIVE_') and not k.startswith(PREFIX)),
+        'DYNAMIC_EXACT_PROTECTED_ENVIRONMENT')
+    if role == 'data':
+        proof = guards.require_capped_cpu_audit_execution()
+        require_first_side_data_kernel(proof); guards.require_capped_lock_ancestry()
+        return {'role': role, 'preflight': preflight, 'execution': proof,
+            'training_authority_granted': False, 'bounded_update_authority_granted': False,
+            'scientific_fit_authority_granted': False}
+    live, recorded = b.get('live_runtime'), plan['metadata']['runtime']
+    need(type(live) is dict and set(live) == set(recorded)
+        and all(live[k] == recorded[k] for k in recorded if k != 'observed_utc'),
+        'DYNAMIC_EXACT_LIVE_RUNTIME')
+    proof = (trainer_check or guards.require_guarded_cuda_trainer_execution)()
+    power = (power_check or guards._native_ta_accuracy_bias_evaluation_power_proof)(b)
+    need(type(power) is dict and power.get('exact_power_verified_before_NN') is True
+        and type(power.get('target_power_limit_w')) is int and power['target_power_limit_w'] == 200,
+        'DYNAMIC_SIGNED_NVML_200W_BEFORE_NN')
+    return {**proof, 'role': role, 'plan': b['plan'], 'preflight': preflight,
+        'execution': facts['execution'], 'power_proof': power,
+        'initial_baseline_authority_granted': not preflight,
+        'training_authority_granted': False, 'bounded_update_authority_granted': False,
+        'scientific_fit_authority_granted': False}
+
+
+_pre_dynamic_launch_facts = launch_facts
+_pre_dynamic_physical_io = physical_io
+_pre_dynamic_require_execution = require_execution
+
+
+def launch_facts(path, sha256):
+    plan = read_plan(path, sha256)
+    return dynamic_launch_facts(path, sha256) if is_dynamic(plan) else _pre_dynamic_launch_facts(path, sha256)
+
+
+def physical_io(plan):
+    return dynamic_physical_io(plan) if is_dynamic(plan) else _pre_dynamic_physical_io(plan)
+
+
+def require_execution(path, sha256, role, *, bound_metadata, **kwargs):
+    plan = read_plan(path, sha256)
+    if is_dynamic(plan):
+        return require_dynamic_execution(path, sha256, role, bound_metadata=bound_metadata, **kwargs)
+    return _pre_dynamic_require_execution(path, sha256, role, bound_metadata=bound_metadata, **kwargs)

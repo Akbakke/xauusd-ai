@@ -1,0 +1,246 @@
+"""Synthetic math/readout checks; no genuine IO, CUDA or native model factory.
+
+Existing tiny joint fixtures mock only the input/data boundary. These tests do
+not qualify genuine dynamic targets, fullnative gradients or predictive value.
+"""
+import copy
+import hashlib
+
+import numpy as np
+import pytest
+import torch
+from torch import nn
+
+from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+from gx1.models import native_m5_low_adverse_mean_v1 as owner
+from tests.test_native_m5_low_adverse_mean_v1 import setup, joint_setup, _joint_features
+from tests.test_market_state_ta_integrated_objective_v1 import _joint_objective_inputs
+
+
+def _digest(a):
+    return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+
+
+def _truth(issues):
+    n = len(issues); shape = (n, 5); row = np.arange(n) % 4
+    value = {key: np.zeros((n,) if key in ('issue_ns', 'source_rows') else shape, dtype=dtype)
+        for key, dtype in objective._DYNAMIC_ARRAY_DTYPES.items()}
+    value['issue_ns'] = issues.copy(); value['source_rows'] = np.arange(n, dtype=np.int64)
+    value['endpoint_ns'] = issues[:, None] + np.asarray([5, 15, 60, 240, 1440], np.int64)[None] * 60_000_000_000
+    value['state_activity'][:] = (row >= 2)[:, None]
+    value['state_direction'][:] = np.where(row % 2, 1, -1)[:, None]
+    for key in ('state_activity_known', 'state_direction_known', 'first_turn_known',
+                'endpoint_observed', 'reversal_count_known', 'current_activity_known', 'current_direction_known'):
+        value[key][:] = True
+    value['first_turn'][:] = (row % 2 == 1)[:, None]
+    value['first_turn_ns'][:] = np.where(value['first_turn'], issues[:, None]+300_000_000_000, -1)
+    value['first_turn_id'][:] = np.where(value['first_turn'], b'synthetic_real_opposite_confirmation', b'')
+    value['first_turn_risk_end_ns'][:] = value['endpoint_ns']
+    value['reversal_count'][:] = np.where(value['first_turn'], 2, 0)
+    value['current_direction'][:] = value['state_direction']
+    value['current_segment_id'][:] = 0; value['target_segment_id'][:] = 2
+    for key in ('current_available_ns', 'current_atr_available_ns', 'current_anchor_atr_available_ns'):
+        value[key][:] = issues[:, None]
+    return value
+
+
+def _metadata(truth, base_task, base_cert, base_stats):
+    refs = {key: {'path': '/synthetic/'+key+'.json', 'sha256': str(j+1)*64}
+        for j, key in enumerate(('native_source', 'dynamic_target_arrays', 'dynamic_target_certificate'))}
+    task = objective.dynamic_transition_task_contract(base_task_contract=base_task,
+        base_target_certificate=base_cert, base_fit_statistics=base_stats,
+        source_refs=refs, array_headers=objective._dynamic_array_headers(truth), lower_ns=base_task['lower_ns'])
+    stats = objective.dynamic_transition_fit_statistics(dynamic_truth=truth,
+        dynamic_task_contract=task, base_joint_fit_statistics=base_stats)
+    return task, stats
+
+
+@pytest.fixture
+def dynamic_setup(joint_setup):
+    args = copy.deepcopy(joint_setup[0]); n = args['task_contract']['rows']
+    issues = np.arange(1, n+1, dtype=np.int64)*300_000_000_000
+    truth = _truth(issues)
+    task, stats = _metadata(truth, args['task_contract'], args['target_certificate'], args['fit_statistics'])
+    args.update(dynamic_task_contract=task, dynamic_fit_statistics=stats)
+    return args, joint_setup[1], truth
+
+
+def _build(context):
+    torch.manual_seed(20260911)
+    return owner.build_dynamic_transition_model(**context[0])
+
+
+def _dynamic_outputs(n=4, dtype=torch.float32):
+    return {key: torch.full((n, 5), (.2, -.7, 1.1, -.3)[j], dtype=dtype, requires_grad=True)
+        for j, key in enumerate(objective.DYNAMIC_LOGIT_KEYS)}
+
+
+def test_all70_fresh_factory_same_single_body_and_old50_preserved(dynamic_setup):
+    model = _build(dynamic_setup); result = model(**_joint_features())
+    assert dynamic_setup[1] == ['joint_existing_backbone_factory_stub'] and model.backbone.calls == 1
+    assert model.research_objective['model_function'] == owner.DYNAMIC_MODEL_FUNCTION
+    assert model.research_objective['base_joint_model_contract']['model_function'] == owner.JOINT_MODEL_FUNCTION
+    assert sum(result[k][0].numel() for k in result if k != owner.JOINT_VALID_KEY) == 70
+    for j, key in enumerate(objective.DYNAMIC_LOGIT_KEYS):
+        assert torch.equal(result[key], model.dynamic_factory_logits[j][None].expand(2, -1))
+        for head in model.readout.dynamic_heads[key].values():
+            assert head.weight.count_nonzero() == 0
+    for j, key in enumerate(('activity_logits', 'certifiability_logits', 'side_logits')):
+        assert torch.equal(result[key], model.joint_state_factory_logits[j][None].expand(2, -1))
+    assert torch.equal(result[owner.JOINT_PATH_KEY], model.joint_factory_mean_atr[None].expand(2, -1, -1))
+    assert model.dynamic_prior_probability.dtype == torch.float64
+    assert int(model.dynamic_global_TRAIN_M[0]) == dynamic_setup[0]['dynamic_fit_statistics']['global_TRAIN_M']
+    names = [name for name, _ in model.trainable_named_parameters()]
+    assert all(name.startswith(('backbone.', 'readout.')) for name in names)
+    assert sum(name.startswith('readout.dynamic_heads.') for name in names) == 40
+
+
+def test_all_new_heads_share_same_hidden_and_all_TF_graph_without_second_body(dynamic_setup):
+    model = _build(dynamic_setup); seen = []; handles = []
+    for group in model.readout.dynamic_heads.values():
+        for j, tf in enumerate(owner.TIMEFRAMES):
+            handles.append(group[tf].register_forward_pre_hook(lambda module, values, j=j: seen.append((j, values[0]))))
+            with torch.no_grad(): group[tf].weight.fill_(.01)
+    features = _joint_features(gradients=True); result = model(**features)
+    assert model.backbone.calls == 1 and len(seen) == 20
+    assert all(torch.equal(value, model.backbone.last_hidden[:, j]) for j, value in seen)
+    result['first_turn_logits'][:, 0].sum().backward()
+    assert all(v.grad is not None and v.grad.count_nonzero() for v in features.values())
+    for handle in handles: handle.remove()
+
+
+@pytest.mark.parametrize('fault', ['model_identity', 'factory_logits', 'global_M', 'head_width', 'missing_head'])
+def test_strict_dynamic_restore_rejects_poison_before_copy(dynamic_setup, fault):
+    model = _build(dynamic_setup); before = copy.deepcopy(model.state_dict()); incoming = copy.deepcopy(before)
+    if fault == 'model_identity': incoming['joint_model_sha256'][0] ^= 1
+    elif fault == 'factory_logits': incoming['dynamic_factory_logits'][0, 0] += 1
+    elif fault == 'global_M': incoming['dynamic_global_TRAIN_M'][0] += 1
+    elif fault == 'head_width': incoming['readout.dynamic_heads.first_turn_logits.M5.weight'] = torch.zeros(2, model._spec['d_model'])
+    else: incoming.pop('readout.dynamic_heads.first_turn_logits.M5.weight')
+    with pytest.raises(ValueError): model.load_state_dict(incoming)
+    assert all(torch.equal(v, model.state_dict()[key]) for key, v in before.items())
+
+
+def test_old_joint_state_cannot_restore_and_exact_dynamic_state_can(dynamic_setup):
+    first = _build(dynamic_setup); second = _build(dynamic_setup)
+    second.load_state_dict(first.state_dict())
+    assert all(torch.equal(v, second.state_dict()[key]) for key, v in first.state_dict().items())
+    args = {k:v for k,v in dynamic_setup[0].items() if k not in ('dynamic_task_contract', 'dynamic_fit_statistics')}
+    old = owner.build_joint_model(**args)
+    with pytest.raises(ValueError): first.load_state_dict(old.state_dict())
+    with pytest.raises(ValueError): old.load_state_dict(first.state_dict())
+    with pytest.raises(ValueError, match='STRICT_RESTORE_ONLY'): first.load_state_dict(first.state_dict(), strict=False)
+
+
+def test_task_mutated_header_or_wrong_base_rejected_before_factory(dynamic_setup):
+    args = copy.deepcopy(dynamic_setup[0]); args['dynamic_task_contract']['array_headers']['state_direction']['sha256'] = '0'*64
+    with pytest.raises(ValueError): owner.build_dynamic_transition_model(**args)
+    assert dynamic_setup[1] == []
+
+
+def test_A_only_has_positive_activity_gradient_and_exact_zero_direction_gradient():
+    truth = _truth(np.arange(1, 5, dtype=np.int64)*300_000_000_000)
+    truth['state_direction_known'][:] = False; truth['state_direction'][:] = 0
+    out = _dynamic_outputs(); packet = objective.dynamic_transition_loss_sums(model_output=out, dynamic_truth=truth)
+    packet['state_loss_sums'].sum().backward()
+    assert out['dynamic_activity_logits'].grad.count_nonzero() == 20
+    assert torch.count_nonzero(out['dynamic_quiet_direction_logits'].grad) == 0
+    assert torch.count_nonzero(out['dynamic_active_direction_logits'].grad) == 0
+    assert torch.count_nonzero(out['first_turn_logits'].grad) == 0
+
+
+def test_partial_D_only_F64_likelihood_matches_independent_numpy_oracle():
+    truth = _truth(np.arange(1, 5, dtype=np.int64)*300_000_000_000)
+    truth['state_activity_known'][1] = False; truth['state_activity'][1] = False
+    truth['state_direction_known'][2] = False; truth['state_direction'][2] = 0
+    truth['state_activity_known'][3] = False; truth['state_activity'][3] = False
+    truth['state_direction_known'][3] = False; truth['state_direction'][3] = 0
+    truth['first_turn_known'][:] = False; truth['first_turn'][:] = False
+    out = _dynamic_outputs(dtype=torch.float64)
+    packet = objective.dynamic_transition_loss_sums(model_output=out, dynamic_truth=truth)
+    sigmoid = lambda z: 1/(1+np.exp(-z))
+    a, q, s = (sigmoid(v) for v in (.2, -.7, 1.1))
+    # row0 quietDOWN; row1 onlyUP; row2 onlyACTIVE; row3 completelyUNKNOWN.
+    expected = -np.log((1-a)*(1-q)) - np.log((1-a)*q+a*s) - np.log(a)
+    assert packet['numerator'].dtype == torch.float64
+    assert packet['numerator'].item() == pytest.approx(5*expected, rel=1e-14)
+    assert packet['state_known_counts'].tolist() == [3]*5
+    packet['numerator'].backward()
+    assert all(torch.isfinite(v.grad).all() for v in out.values())
+    assert all(torch.count_nonzero(v.grad[3]) == 0 for v in out.values())
+    assert out['dynamic_activity_logits'].grad[1].count_nonzero() == 5
+    assert out['dynamic_quiet_direction_logits'].grad[1].count_nonzero() == 5
+    assert out['dynamic_active_direction_logits'].grad[1].count_nonzero() == 5
+
+
+def test_extreme_logits_stable_and_probabilities_sum_exactly_in_logspace():
+    truth = _truth(np.arange(1, 5, dtype=np.int64)*300_000_000_000)
+    truth['state_activity_known'][1] = False; truth['state_activity'][1] = False
+    out = {key: torch.tensor([[1e30]*5, [-1e30]*5, [0.]*5, [1e30]*5], requires_grad=True)
+        for key in objective.DYNAMIC_LOGIT_KEYS}
+    packet = objective.dynamic_transition_loss_sums(model_output=out, dynamic_truth=truth)
+    logp = objective.dynamic_transition_log_probabilities(model_output=out)
+    assert torch.isfinite(packet['numerator']) and torch.isfinite(logp).all()
+    assert torch.allclose(torch.logsumexp(logp, dim=-1), torch.zeros(4, 5, dtype=torch.float64), atol=1e-14, rtol=0)
+    packet['numerator'].backward(); assert all(torch.isfinite(v.grad).all() for v in out.values())
+
+
+def test_real_first_turn_not_erased_when_endpoint_direction_returns_to_current():
+    truth = _truth(np.arange(1, 5, dtype=np.int64)*300_000_000_000)
+    assert np.array_equal(truth['state_direction'], truth['current_direction'])
+    assert truth['first_turn'][1].all() and (truth['reversal_count'][1] == 2).all()
+    out = _dynamic_outputs(); packet = objective.dynamic_transition_loss_sums(model_output=out, dynamic_truth=truth)
+    packet['first_turn_loss_sums'].sum().backward()
+    assert (out['first_turn_logits'].grad[1] < 0).all()
+    assert all(torch.count_nonzero(out[key].grad) == 0 for key in objective.DYNAMIC_LOGIT_KEYS[:3])
+
+
+def test_D_only_not_fabricated_into_conditional_prior_and_one_class_is_supported(dynamic_setup):
+    args, _, truth = dynamic_setup; truth = copy.deepcopy(truth)
+    truth['state_activity_known'][0] = False; truth['state_activity'][0] = False
+    task, stats = _metadata(truth, args['task_contract'], args['target_certificate'], args['fit_statistics'])
+    assert stats['prior_class_counts']['dynamic_quiet_direction_logits'] == [[0, 1]]*5
+    assert stats['prior_probability_float64']['dynamic_quiet_direction_logits'] == [2/3]*5
+    assert stats['state_union_known_counts'] == [4]*5
+    truth['state_direction_known'][:2] = False; truth['state_direction'][:2] = 0
+    task = copy.deepcopy(task); task['array_headers'] = objective._dynamic_array_headers(truth)
+    task = objective._native_prior_seal({k:v for k,v in task.items() if k != 'contract_sha256'})
+    with pytest.raises(ValueError, match='DYNAMIC_SUPPORTED_PRIOR'):
+        objective.dynamic_transition_fit_statistics(dynamic_truth=truth, dynamic_task_contract=task,
+            base_joint_fit_statistics=args['fit_statistics'])
+
+
+def test_full_B96_tail22_one_global_denominator_and_unaveraged_old_numerator(monkeypatch):
+    n = 214; case = _joint_objective_inputs(n); truth = _truth(case['truth']['issue_ns'])
+    base_task = {'contract_sha256':'a'*64, 'rows':n, 'lower_ns':int(truth['issue_ns'][0]),
+        'fit_cutoff_ns':case['fold_upper_ns'], 'issue_ns_sha256':_digest(truth['issue_ns']),
+        'source_rows_sha256':_digest(truth['source_rows'])}
+    base_cert = {'contract_sha256':'b'*64}; base_stats = {'contract_sha256':'c'*64, 'global_TRAIN_M':case['train_M']}
+    monkeypatch.setattr(owner.targets, 'require_joint_model_data', lambda *args: copy.deepcopy(args))
+    task, stats = _metadata(truth, base_task, base_cert, base_stats)
+    case['model_output'].update(_dynamic_outputs(n)); numerators = []; losses = []
+    for start in (0, 96, 192):
+        stop = min(start+96, n); batch = dict(case)
+        batch['model_output'] = {k:v[start:stop] for k,v in case['model_output'].items()}
+        batch['truth'] = {k:v[start:stop] if isinstance(v,np.ndarray) else v for k,v in case['truth'].items()}
+        batch['target_atr'] = case['target_atr'][start:stop]; batch['target_known'] = case['target_known'][start:stop]
+        batch.update(train_M=stats['global_TRAIN_M'], dynamic_truth={k:v[start:stop] for k,v in truth.items()},
+            dynamic_task_contract=task, dynamic_fit_statistics=stats)
+        result = objective.dynamic_state_transition_loss(**batch)
+        assert result['frozen_TRAIN_M'] == n*50 and result['observed_denominator'] == (stop-start)*50
+        assert result['numerator'].item() == pytest.approx(result['base_joint']['numerator'].item()+result['dynamic']['numerator'].item(), rel=1e-14)
+        numerators.append(result['numerator'].item()); losses.append(result['loss'].item())
+    assert sum(losses) == pytest.approx((n/96)*sum(numerators)/stats['global_TRAIN_M'], rel=1e-14)
+
+
+def test_dynamic_target_task_and_statistics_JSON_roundtrip_preserves_exact_identity(dynamic_setup):
+    import json
+    from gx1.contracts.market_state_native_m5_targets_v1 import dynamic_transition_contract
+    args = dynamic_setup[0]; target = dynamic_transition_contract()
+    assert json.loads(json.dumps(target)) == target
+    task = args['dynamic_task_contract']; parsed = json.loads(json.dumps(task))
+    assert parsed == task and parsed['target_contract'] == target
+    assert objective.require_dynamic_transition_task(parsed) == task
+    stats = args['dynamic_fit_statistics']; parsed_stats = json.loads(json.dumps(stats))
+    assert objective.require_dynamic_transition_statistics(parsed_stats,
+        dynamic_task_contract=parsed, base_joint_fit_statistics=args['fit_statistics']) == stats

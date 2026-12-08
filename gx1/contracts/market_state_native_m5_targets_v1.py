@@ -895,3 +895,301 @@ def build_native_m5_targets(bar_start_ns, ohlc, *, source_ref, cutoff_ns):
         _owned(issue), _owned(np.arange(len(issue), dtype=np.int64)),
         _owned(ohlc), _owned(gap), MappingProxyType(bars),
         MappingProxyType(dict(source_ref)), cutoff_ns)
+
+
+# Explicit native opt-in. Existing raw bar, geometric and issue-path APIs above
+# retain their identities and bytes; this is not the old q90 episode contract.
+DYNAMIC_TRANSITION_MOVE_ATR = 0.5
+DYNAMIC_TRANSITION_HORIZONS = (5, 15, 60, 240, 1440)
+
+
+def dynamic_transition_contract():
+    value = {
+        'schema_version': 'gx1_native_m5_dynamic_transition_targets_v1',
+        'qualification': 'explicit_new_candidate_requires_genuine_TRAIN_qualification',
+        'timeframes': list(TIMEFRAMES), 'minimum_move_atr': DYNAMIC_TRANSITION_MOVE_ATR,
+        'horizon_minutes': list(DYNAMIC_TRANSITION_HORIZONS), 'source_resolution_seconds': 300,
+        'source_clock': 'every_observed_native_M5_close_once_independent_of_forecast_issue',
+        'ATR': 'own_TF_Wilder14_last_closed_at_running_close_extreme_frozen_until_strict_new_extreme',
+        'direction': 'UP_reverses_at_peak_close_minus_close_ge_half_peak_ATR_DOWN_symmetric',
+        'ties': 'strict_close_extremes_only_exact_tie_keeps_first_source_row_and_ATR',
+        'confirmation': 'current_observed_close_never_backdated_to_pivot',
+        'bootstrap': 'unknown_until_unique_confirmation_first_confirmation_is_not_a_reversal',
+        'quiet': 'last_TF_duration_divided_by_M5_observed_bars_HL_plus_proven_predecessor_close',
+        'quiet_scale': 'half_own_TF_ATR_asof_state_close_not_forecast_issue',
+        'quiet_mask': 'full_post_gap_local_span_and_range_lt_scale_or_exact_zero',
+        'positive_partial': 'last_N_observed_bars_may_straddle_unknown_gap_positive_range_is_lower_bound_only_no_unseen_path_claim',
+        'quiet_direction': 'quiet_never_resets_FSM_direction_direction_is_supervised_also_when_quiet',
+        'missing_ATR': 'no_epsilon_or_fallback_required_new_extreme_censors_and_resets',
+        'zero_range': 'complete_exact_zero_is_quiet_even_without_positive_ATR',
+        'unknown_gap': 'first_missing_expected_open_M5_bar_censors_segment_and_resets',
+        'closure_contract': fully_future_state_contract()['source_closure_contract'],
+        'closure': 'only_manifest_bound_weekly_closure_exempt_no_daily_or_holiday_guess',
+        'future': 'exact_M5_close_at_issue_plus_each_horizon_strictly_before_fold_cutoff',
+        'first_turn': 'first_real_reversal_after_issue_in_same_continuous_FSM_segment',
+        'positive_turn': 'confirmed_before_censor_remains_known_even_if_later_gap_or_return_to_initial_mode',
+        'negative_turn': 'known_only_with_known_current_direction_and_complete_risk_window',
+        'direction_values': {'DOWN': -1, 'UNKNOWN': 0, 'UP': 1},
+        'censor_codes': {'0': 'complete', '1': 'immature', '2': 'source_gap', '3': 'ATR_reset',
+                         '4': 'current_direction_unknown', '5': 'source_tail', '6': 'bootstrap_ambiguity'},
+        'raw_bar_and_geometric_and_path_contracts_unchanged': True,
+        'intrabar_turn_order_inferred': False, 'target_metadata_as_model_input': False,
+        'native_TEST_read_end_exclusive': issue_path_contract()['native_TEST_read_end_exclusive'],
+        'holding_limit': False, 'training_or_trade_authority': False,
+    }
+    return {**value, 'contract_sha256': hashlib.sha256(json.dumps(
+        value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()}
+
+
+@dataclass(frozen=True)
+class NativeDynamicTransitionTape:
+    arrays: MappingProxyType
+    metadata: MappingProxyType
+
+
+def _dynamic_freeze(value):
+    if isinstance(value, dict):
+        return MappingProxyType({k: _dynamic_freeze(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return tuple(_dynamic_freeze(v) for v in value)
+    return value
+
+
+def _dynamic_plain(value):
+    if isinstance(value, (dict, MappingProxyType)):
+        return {k: _dynamic_plain(v) for k, v in value.items()}
+    if isinstance(value, tuple):
+        return [_dynamic_plain(v) for v in value]
+    return value
+
+
+def _dynamic_digest(value):
+    return hashlib.sha256(np.ascontiguousarray(value).tobytes()).hexdigest()
+
+
+def _dynamic_source_identity(tape):
+    return {'source_ref': dict(tape.source_ref), 'rows': len(tape.issue_ns),
+            'cutoff_ns': tape.cutoff_ns, 'issue_ns_sha256': _dynamic_digest(tape.issue_ns),
+            'source_rows_sha256': _dynamic_digest(tape.source_row),
+            'ohlc_sha256': _dynamic_digest(tape.ohlc),
+            'TF_source_headers': {tf: {'available_ns_sha256': _dynamic_digest(b.available_ns),
+                'ohlc_sha256': _dynamic_digest(b.ohlc)} for tf, b in tape.bars_by_timeframe.items()}}
+
+
+def _dynamic_missing_start(left_close, right_close, *, terminal_missing=False):
+    """First absent expected M5 start; only supplied interval is examined."""
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+    stop = right_close if terminal_missing else right_close - TICK_NS
+    if stop <= left_close:
+        return -1
+    starts = np.arange(left_close, stop, TICK_NS, dtype=np.int64)
+    absent = starts[~scheduled_weekly_closure_mask(pd.to_datetime(starts, utc=True))]
+    return int(absent[0]) if len(absent) else -1
+
+
+def build_dynamic_transition_tape(native_tape, *, source_closure_contract, max_rows):
+    """Pure native source projection; no IO, issue sampling or model construction."""
+    _need(isinstance(native_tape, NativeM5Targets) and type(max_rows) is int
+          and 0 < len(native_tape.issue_ns) <= max_rows, 'DYNAMIC_SOURCE_ROWS')
+    spec = dynamic_transition_contract()
+    _need(source_closure_contract == spec['closure_contract'], 'DYNAMIC_CLOSURE')
+    _need(type(native_tape.cutoff_ns) is int and 0 < native_tape.cutoff_ns
+          <= int(pd.Timestamp(spec['native_TEST_read_end_exclusive']).value), 'DYNAMIC_TEST_SEAL')
+    clock, rows, prices = native_tape.issue_ns, native_tape.source_row, native_tape.ohlc
+    n, width = len(clock), len(TIMEFRAMES)
+    _need(clock.dtype == rows.dtype == np.dtype('int64') and clock.shape == rows.shape == (n,)
+          and prices.dtype == np.float64 and prices.shape == (n, 4)
+          and np.all(np.diff(clock) > 0) and np.all(clock % TICK_NS == 0)
+          and np.all(np.diff(rows) > 0) and np.all(rows >= 0)
+          and np.isfinite(prices).all() and np.all(prices > 0)
+          and np.all(prices[:, 1] >= prices[:, [0, 3]].max(axis=1))
+          and np.all(prices[:, 2] <= prices[:, [0, 3]].min(axis=1))
+          and np.all(clock < native_tape.cutoff_ns), 'DYNAMIC_SOURCE_DOMAIN')
+    shape = (n, width)
+    out = {'close_ns': clock.copy(), 'source_rows': rows.copy()}
+    for key in ('activity', 'activity_known', 'direction_known', 'window_complete', 'real_reversal'):
+        out[key] = np.zeros(shape, bool)
+    for key in ('direction', 'reversal_from'):
+        out[key] = np.zeros(shape, np.int8)
+    for key in ('atr_asof', 'threshold', 'local_range'):
+        out[key] = np.full(shape, np.nan, np.float64)
+    for key in ('atr_available_ns', 'anchor_atr_available_ns', 'segment_id', 'segment_risk_end_ns'):
+        out[key] = np.full(shape, -1, np.int64)
+    out['segment_censor_reason'] = np.zeros(shape, np.uint8)
+    reset_cause = np.zeros(shape, np.uint8)
+    out['reversal_id'] = np.zeros(shape, 'S64')
+    missing = np.full(n, -1, np.int64)
+    for i in np.flatnonzero(np.diff(clock) != TICK_NS) + 1:
+        missing[i] = _dynamic_missing_start(int(clock[i-1]), int(clock[i]))
+    linked = np.r_[False, missing[1:] < 0]
+    out['continuity'] = linked
+    out['first_missing_before_ns'] = missing
+    hi, lo = prices[:, 1].copy(), prices[:, 2].copy()
+    ids = np.flatnonzero(linked)
+    hi[ids] = np.maximum(hi[ids], prices[ids-1, 3])
+    lo[ids] = np.minimum(lo[ids], prices[ids-1, 3])
+    last_gap = np.maximum.accumulate(np.where(missing >= 0, np.arange(n), 0))
+    for j, tf in enumerate(TIMEFRAMES):
+        bars = native_tape.bars_by_timeframe[tf]
+        _need(bars.available_ns.dtype == np.int64 and np.all(np.diff(bars.available_ns) > 0)
+              and bars.ohlc.dtype == np.float64 and bars.ohlc.shape == (len(bars.available_ns), 4)
+              and np.isfinite(bars.ohlc).all(), 'DYNAMIC_TF_SOURCE')
+        at = np.searchsorted(bars.available_ns, clock, side='right') - 1
+        have = at >= 0
+        if have.any():
+            prefix = bars.ohlc[:int(at[have].max())+1]
+            frame = pd.DataFrame(prefix, columns=('open', 'high', 'low', 'close'), copy=False)
+            atr = wilder_atr(frame['high'], frame['low'], frame['close'], EMA50_200_ATR_PERIOD).to_numpy(np.float64)
+            _need(atr.shape == (len(prefix),) and np.all(np.isnan(atr) | (np.isfinite(atr) & (atr >= 0))), 'DYNAMIC_ATR_DOMAIN')
+            out['atr_asof'][have, j] = atr[at[have]]
+            out['atr_available_ns'][have, j] = bars.available_ns[at[have]]
+        scale = out['atr_asof'][:, j]
+        good = np.isfinite(scale) & (scale > 0)
+        theta = np.where(good, DYNAMIC_TRANSITION_MOVE_ATR * scale, np.nan)
+        out['threshold'][:, j] = theta
+        window = int(MULTI_TF_SHIFT[tf].value // TICK_NS)
+        local = (pd.Series(hi).rolling(window, min_periods=1).max()
+                 - pd.Series(lo).rolling(window, min_periods=1).min()).to_numpy(np.float64)
+        complete = np.arange(n) - last_gap + 1 >= window
+        flat = complete & ((local == 0) | (good & (local < theta)))
+        active = good & (local > 0) & (local >= theta)
+        out['local_range'][:, j] = local
+        out['window_complete'][:, j] = complete
+        out['activity'][:, j] = active
+        out['activity_known'][:, j] = flat | active
+        mode, segment = 0, -1
+        low = high = extreme = None
+        # Points retain the ATR known when their close first became an extreme.
+        for i in range(n):
+            p, a = float(prices[i, 3]), float(scale[i])
+            if missing[i] >= 0:
+                mode, segment, low, high, extreme = 0, -1, None, None, None
+            if segment < 0:
+                if good[i]:
+                    segment = int(rows[i]); low = high = (p, a, int(rows[i]), int(out['atr_available_ns'][i, j])); mode = 0
+            elif mode == 0:
+                up = p - low[0] >= DYNAMIC_TRANSITION_MOVE_ATR * low[1]
+                down = high[0] - p >= DYNAMIC_TRANSITION_MOVE_ATR * high[1]
+                if (up and down) or ((up or down or p < low[0] or p > high[0]) and not good[i]):
+                    reset_cause[i, j] = 6 if up and down else 3
+                    mode, segment, low, high, extreme = 0, -1, None, None, None
+                    if good[i]:
+                        segment = int(rows[i]); low = high = (p, a, int(rows[i]), int(out['atr_available_ns'][i, j]))
+                elif up or down:
+                    mode = 1 if up else -1; extreme = (p, a, int(rows[i]), int(out['atr_available_ns'][i, j]))
+                else:
+                    if p < low[0]: low = (p, a, int(rows[i]), int(out['atr_available_ns'][i, j]))
+                    if p > high[0]: high = (p, a, int(rows[i]), int(out['atr_available_ns'][i, j]))
+            else:
+                fresh = p > extreme[0] if mode == 1 else p < extreme[0]
+                reverse = extreme[0] - p >= DYNAMIC_TRANSITION_MOVE_ATR * extreme[1] if mode == 1 else p - extreme[0] >= DYNAMIC_TRANSITION_MOVE_ATR * extreme[1]
+                if fresh or reverse:
+                    if not good[i]:
+                        reset_cause[i, j] = 3
+                        mode, segment, low, high, extreme = 0, -1, None, None, None
+                    else:
+                        if reverse:
+                            before = mode; mode = -mode
+                            key = [spec['contract_sha256'], native_tape.source_ref['sha256'], tf,
+                                   int(rows[i]), segment, before, mode]
+                            out['real_reversal'][i, j] = True
+                            out['reversal_from'][i, j] = before
+                            out['reversal_id'][i, j] = hashlib.sha256(json.dumps(key, separators=(',', ':')).encode()).hexdigest().encode()
+                        extreme = (p, a, int(rows[i]), int(out['atr_available_ns'][i, j]))
+            out['segment_id'][i, j] = segment
+            out['direction'][i, j] = mode
+            out['direction_known'][i, j] = mode != 0
+            if mode != 0:
+                out['anchor_atr_available_ns'][i, j] = extreme[3]
+        for i in range(n-2, -1, -1):
+            sid = out['segment_id'][i, j]
+            if sid < 0:
+                continue
+            if out['segment_id'][i+1, j] == sid:
+                out['segment_risk_end_ns'][i, j] = out['segment_risk_end_ns'][i+1, j]
+                out['segment_censor_reason'][i, j] = out['segment_censor_reason'][i+1, j]
+            else:
+                out['segment_risk_end_ns'][i, j] = missing[i+1] if missing[i+1] >= 0 else clock[i]
+                out['segment_censor_reason'][i, j] = 2 if missing[i+1] >= 0 else reset_cause[i+1, j]
+    metadata = {'contract': spec, 'source_identity': _dynamic_source_identity(native_tape),
+                'rows': n, 'model_input': False, 'IO_performed': False}
+    return NativeDynamicTransitionTape(MappingProxyType({k: _owned(v) for k, v in out.items()}),
+                                       _dynamic_freeze(metadata))
+
+
+def gather_dynamic_transition(native_tape, state_tape, issue_ns, *, fold_upper_ns):
+    """Whole-axis future labels; current metadata uses the exact same source close."""
+    _need(isinstance(native_tape, NativeM5Targets) and isinstance(state_tape, NativeDynamicTransitionTape)
+          and type(fold_upper_ns) is int and 0 < fold_upper_ns <= native_tape.cutoff_ns
+          and _dynamic_plain(state_tape.metadata['contract']) == dynamic_transition_contract()
+          and _dynamic_plain(state_tape.metadata['source_identity']) == _dynamic_source_identity(native_tape), 'DYNAMIC_TAPE_IDENTITY')
+    clock = state_tape.arrays['close_ns']; a = state_tape.arrays
+    _need(isinstance(issue_ns, np.ndarray) and issue_ns.dtype == np.int64 and issue_ns.ndim == 1
+          and len(issue_ns) > 0 and np.all(np.diff(issue_ns) > 0)
+          and np.all(issue_ns < fold_upper_ns)
+          and np.all(issue_ns <= np.iinfo(np.int64).max - DYNAMIC_TRANSITION_HORIZONS[-1]*60_000_000_000), 'DYNAMIC_ISSUE_AXIS')
+    pos = np.searchsorted(clock, issue_ns)
+    _need(np.all(pos < len(clock)) and np.array_equal(clock[pos], issue_ns), 'DYNAMIC_EXACT_ISSUE')
+    endpoint = issue_ns[:, None] + np.asarray(DYNAMIC_TRANSITION_HORIZONS, np.int64)[None] * 60_000_000_000
+    shape = endpoint.shape
+    out = {'issue_ns': issue_ns.copy(), 'source_rows': native_tape.source_row[pos].copy(), 'endpoint_ns': endpoint}
+    for key in ('state_activity', 'state_activity_known', 'state_direction_known', 'first_turn',
+                'first_turn_known', 'endpoint_observed', 'reversal_count_known'):
+        out[key] = np.zeros(shape, bool)
+    out['state_direction'] = np.zeros(shape, np.int8)
+    for key in ('first_turn_ns', 'first_turn_risk_end_ns', 'target_segment_id'):
+        out[key] = np.full(shape, -1, np.int64)
+    out['first_turn_id'] = np.zeros(shape, 'S64')
+    out['first_turn_censor_reason'] = np.zeros(shape, np.uint8)
+    out['reversal_count'] = np.zeros(shape, np.int64)
+    out['current_available_ns'] = np.broadcast_to(issue_ns[:, None], shape).copy()
+    for suffix in ('atr_available_ns', 'anchor_atr_available_ns', 'activity', 'activity_known', 'direction', 'direction_known', 'segment_id'):
+        out['current_' + suffix] = a[suffix][pos].copy()
+    for j in range(len(TIMEFRAMES)):
+        mature = endpoint[:, j] < fold_upper_ns
+        target = np.searchsorted(clock, endpoint[:, j]); present = target < len(clock)
+        safe = np.minimum(target, len(clock)-1)
+        present &= clock[safe] == endpoint[:, j]
+        eligible = mature & present
+        out['endpoint_observed'][:, j] = eligible
+        for name, source in (('state_activity', 'activity'), ('state_activity_known', 'activity_known'),
+                             ('state_direction', 'direction'), ('state_direction_known', 'direction_known'),
+                             ('target_segment_id', 'segment_id')):
+            out[name][eligible, j] = a[source][safe[eligible], j]
+        risk = np.minimum(endpoint[:, j], fold_upper_ns-TICK_NS)
+        end = a['segment_risk_end_ns'][pos, j]
+        broken = (end >= 0) & (end < risk)
+        risk[broken] = end[broken]
+        reason = np.where(broken, a['segment_censor_reason'][pos, j], 0).astype(np.uint8)
+        # The source tail has no successor to carry its missing-clock proof.
+        for i in np.flatnonzero(risk > clock[-1]):
+            gap = _dynamic_missing_start(int(clock[-1]), int(risk[i]), terminal_missing=True)
+            if gap >= 0:
+                risk[i] = gap; reason[i] = 5
+        out['first_turn_risk_end_ns'][:, j] = risk
+        direction_known = out['current_direction_known'][:, j]
+        complete = mature & direction_known & (risk == endpoint[:, j])
+        events = np.flatnonzero(a['real_reversal'][:, j])
+        times = clock[events]
+        left = np.searchsorted(times, issue_ns, side='right')
+        right = np.searchsorted(times, risk, side='right')
+        count = np.maximum(right-left, 0)
+        positive = (left < len(events)) & (count > 0)
+        if len(events):
+            event = events[np.minimum(left, len(events)-1)]
+            positive &= a['segment_id'][event, j] == out['current_segment_id'][:, j]
+        positive &= mature & direction_known
+        out['first_turn_known'][:, j] = complete | positive
+        out['first_turn'][:, j] = positive
+        out['reversal_count'][:, j] = np.where(direction_known, count, 0)
+        out['reversal_count_known'][:, j] = complete
+        if len(events):
+            out['first_turn_ns'][positive, j] = clock[event[positive]]
+            out['first_turn_id'][positive, j] = a['reversal_id'][event[positive], j]
+        reason[~direction_known] = 4
+        reason[~mature] = 1
+        out['first_turn_censor_reason'][:, j] = reason
+    result = {k: _owned(v) for k, v in out.items()}
+    result.update(dynamic_transition_contract=dynamic_transition_contract(),
+                  source_identity=_dynamic_plain(state_tape.metadata['source_identity']), model_input=False)
+    return result

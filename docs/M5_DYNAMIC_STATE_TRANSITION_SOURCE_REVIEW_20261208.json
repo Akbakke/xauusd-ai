@@ -1,0 +1,116 @@
+{
+  "schema_version": "gx1_native_dynamic_transition_source_review_v1",
+  "observed_utc": "2026-12-08T22:37:21.594391+00:00",
+  "basis_source_commit": "7a1ec3eb1b9739b7520d024da8742e1ffeb88275",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
+    "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
+  },
+  "status": "PASS_SCOPED_SOURCE_AND_DISTINCT_SYNTHETIC_CPU_ONLY",
+  "model_function": "native_m5_dynamic_state_transition",
+  "source_bindings": {
+    "gx1/contracts/market_state_native_m5_targets_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_native_m5_targets_v1.py",
+      "sha256": "dd501928af3c0ef35e25e1a377eedd3b735a065fcd7a5911896a6abae012d605"
+    },
+    "gx1/models/native_m5_low_adverse_mean_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_low_adverse_mean_v1.py",
+      "sha256": "7dd93059c85dd9a066f9c164b50827691894a20b15501c7bb7841998dac6905f"
+    },
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_ta_integrated_objective_v1.py",
+      "sha256": "c2294ec2f4d2f9b768cc1f3609d401c92d4daf74025b03ee2c13d610a61cdf7c"
+    },
+    "gx1/audit/native_ta_feature_evidence_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_ta_feature_evidence_v1.py",
+      "sha256": "b64f0f6e08658e981ee8ee17dc269b21bb1d2a6e1a5f134d69fc9fa407259638"
+    },
+    "gx1/audit/native_m5_first_hit_opportunity_study_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_hit_opportunity_study_v1.py",
+      "sha256": "ccd86991f596b3e081684a82eec2a18a611a412481adc46a61f27b592c8fd8c8"
+    },
+    "gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py",
+      "sha256": "215dee3eabca9d12128e29af04c52ed750d273e572b3bfccddf919bcb78ad4d1"
+    },
+    "scripts/gx1_capped_run.sh": {
+      "path": "/home/andre2/src/GX1_CURRENT/scripts/gx1_capped_run.sh",
+      "sha256": "cc6274b2c6cb7fb7f23623e85bf2df143626c4af12adab4ef6c7d4d727cf3536"
+    },
+    "tests/test_native_m5_dynamic_transition_targets_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_targets_v1.py",
+      "sha256": "bd73c2f56d5354cad125a281b1becd6709a9306af55bb313f5605f3fb2fa97cd"
+    },
+    "tests/test_native_m5_dynamic_transition_model_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_model_v1.py",
+      "sha256": "2a0be0084fce172044b4ce2339d3e993db452fbdfd975d8d78f3a5fc7d9a422f"
+    },
+    "tests/test_native_m5_dynamic_transition_metrics_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_metrics_v1.py",
+      "sha256": "6421f9b50846f6dea46a572c3c7a97678a6000f582ff595a53bb00374b19a104"
+    },
+    "tests/test_native_m5_dynamic_transition_worker_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_worker_v1.py",
+      "sha256": "6f0890bfe40491cbdd9e189e76dc11c067a1ed20d56219f81c04e6df82cb7b6e"
+    },
+    "tests/test_native_m5_dynamic_transition_execution_v1.py": {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_execution_v1.py",
+      "sha256": "8ed7b5fcc1763853768a0b4a11d2c8636a53796cacfdfe6eb29ae2f00df744cd"
+    }
+  },
+  "focused_CPU_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_FOCUSED_20261208_002_RECEIPT.json",
+    "sha256": "7a15442301008ffe664cb6382ef0dc8e38772d4af05463246e80f30922a8c2c8"
+  },
+  "distinct_qualified_PASS_nodes": 85,
+  "fresh_postfix_nodes": 28,
+  "reused_unchanged_successful_nodes": 57,
+  "original_failed_run_preserved": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
+    "sha256": "9145a70a9840ba364886368fbf26d0f70e121280d3fbc11d1a60461dd0a67eaf"
+  },
+  "independent_review_tracks": [
+    {
+      "scope": "Targets+causalclock+stableeventidentity",
+      "result": "PASS_SOURCE_AFTER_EXPLICIT_PREGAP_LOWERBOUND_WORDING",
+      "evidence": "Separateauthorreview checkedcurrentstateprefix, frozenextremeATR/confirmationclock, bootstrap/gap/weekly/ATR/tail, truefirstturnsurvivesreturnmode; no hiddenfutureinputs."
+    },
+    {
+      "scope": "Model+objective+partialtruth+strictrestore",
+      "result": "PASS_SOURCE",
+      "evidence": "Onebody, old50+20newoutputs, F64coarsened4state+properfirstturn, unaveragedoldnumerator+extra/newM, trueUNKNOWN andsame5TF. No newarchitecture/guessedweights."
+    },
+    {
+      "scope": "Worker/execution/directcallers",
+      "result": "PASS_SOURCE_AFTER_RAW_PLAN_RESULT_BINDING_FIX",
+      "evidence": "OwnDATA/INITIALonly, no preflightpayload/claim, exactsourceQ/CURRENT/parents/SOURCE/runtime/200W, canonicalrawplan/spec/result lineage and12/15physicalopenmaps."
+    }
+  ],
+  "concrete_repairs": [
+    "Bound actualoldrawRESULT plan/source_spec/status/sourceunchanged/testfalse beforepayload.",
+    "Unified strictmaturity ofpositivefirstturn in target/objective/evaluation.",
+    "Canonical censor_codes JSONstringkeys beforeseal; preservedenumbytes andstrictidentity.",
+    "Grouped eventcapture without per-event fullN scan.",
+    "Actualrawdecoder59arrays distinguishedfrom76inventory."
+  ],
+  "integrator_checks": {
+    "AST_Python_files": 11,
+    "shell_syntax": "PASS",
+    "git_diff_check": "PASS",
+    "targeted_added_line_stale_path_scan": "PASS",
+    "source_bookend_12files": "PASS"
+  },
+  "genuine_DATA_qualified": false,
+  "genuine_70output_INITIAL_qualified": false,
+  "genuine_gradient_COLD_qualified": false,
+  "scientific_or_later_dispatch_qualified": false,
+  "learning_generalization_or_economics_proven": false,
+  "limits": [
+    "All85nodes syntheticCPU; not85newgenuinecases or a fullrepositorysuite.",
+    "Initialfailedsourcefilemanifest notcaptured; originalJUnit/receiptpreserved withoutretrospectivehashclaims.",
+    "Legacyjoint50DATA/INITIAL remain theiroriginalfunction, nevernew70qualification.",
+    "DATAphysicalparentcontainspreJulyDEVbytes; numericTRAINusesstrictpre2026prefix.",
+    "Newstate/event/pathloss iscomposite, notonejointpathlaw or knownutilitybalance.",
+    "All6globalflagsfalse; no DATA/NN/optimizer/PCreboot authority bythisreport."
+  ]
+}

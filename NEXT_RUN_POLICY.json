@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T19:41:36.353817+00:00",
+  "observed_utc": "2026-12-08T20:06:32.743245+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_JOINT_STATE_PATH_MECHANICS_SOURCE_QUALIFIED_WARM_PENDING",
+  "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "OwnjointWARM/COLD source qualified53CPU+independentreview; bindcurrentHEADQ/exactWARM, actualwholehostidle physicalreboot and SOURCE before boundedoneuseadmission. Reusefrozen DATA/INITIAL/norm/model/loss; noSCI/TEST.",
+  "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
+    "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -23069,7 +23069,7 @@
       "optional_timeframe": "M30 only after declared added-value comparison",
       "feature_scope": "Every genuine indicator reviewed individually for formula, ownership, causal clock, availability, all-timeframe coverage and actual learned consumption; eight specialist families plus retained ninth D1/macro context. Unsupported/duplicate inputs are reported explicitly.",
       "data_priority": "Complete and exploit all genuinely observable GC MBP-1 information on the existing26month window before considering10year OHLC expansion. Preserve unknown aggressor, actual coverage, raw price grid, contract identity and GC/XAU basis alignment.",
-      "entry_objective_alignment": "Forecast the state of the next entirely future native M5/M15/H1/H4/D1 bar via its high-low range and conservative endpoint-side certificate. M5 is the decision clock with higher-TF context; raw open/close and old0.3ATR facts remain separate references, not the new FLAT objective.",
+      "entry_objective_alignment": "Preserve all observed rawbar facts and forecast future dynamic continuation/turns/FLAT on nativeM5/MTF. Existing next-entirelyfuture-bar endpointgeometry and issueanchored path means are narrower references, not a complete turn or entry definition. Exact causal transition contract and decisionqualification remain required.",
       "evidence_rule": "An earlier short CPU/rule/smoke test is scoped evidence and never a project-wide impossibility conclusion. Preserve measured results and original receipts.",
       "execution_rule": "Disjoint agents and one capped heavy CURRENT job; source and policy frozen across a declared replay pair. Reuse qualified inputs and tests. Check stable long jobs about every15-30minutes, less often when stable; no minute-by-minute model polling.",
       "audit_document": "docs/FEATURE_AUDIT.md",
@@ -23078,10 +23078,10 @@
         "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
         "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
       },
-      "current_phase": "One50-output joint native-state/path core is implemented and source/synthetic-qualified; genuine DATA,35RMS/F32factory,fullnative input/normalization coupling and ownINITIAL/mechanics remain unqualified. No fitting authority; main goal ONGOING_NOT_MET.",
+      "current_phase": "New70-outputdynamicstate/firstturnsource and85distinctsyntheticCPU nodesqualified, notgenuineDATA/INITIAL/learning. Next exactCPU-DATA and70INITIAL, thenownWARM/COLD/scientificfit/frozenDEV afterqualification. Maintradinggoal remains ongoing/notmet.",
       "entry_decision_cadence_seconds": 300,
       "future_outcome_queries": "Next entirely future bar high-low state window is explicitly bound on all five current TF; this does not qualify a universal latent regime, arbitrary dynamic horizons, intrabar extrema order or trade holding limits.",
-      "latest_operator_clarification_date": "2026-11-21",
+      "latest_operator_clarification_date": "2026-12-08",
       "current_forecast_role": "Issue at completed M5 bars with M15/H1/H4/D1 assistance; target first observed TF bar with nominal start at or after issue and nominal end strictly before fold cutoff. Future timestamps/indices/eligibility remain target metadata only. Active29.11 profile keeps eight genuine XAU technicalfamilies and allfiveTF plusfour nativeXAU-D1 contextfields; GC/57externalmacrofields deferred. M30 extension separatelyscoped.",
       "required_forecast_timeframes": [
         "M5",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_JOINT_STATE_PATH_DATA_INITIAL_QUALIFIED_MECHANICS_SOURCE_PREPARATION",
+    "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,27 +33892,27 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_JOINT_STATE_PATH_MECHANICS_SOURCE_QUALIFIED_WARM_PENDING",
-      "observed_utc": "2026-12-08T19:41:36.353817+00:00",
+      "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+      "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
         "scope": "Execute approved staged offline edge plan, one qualified exact plan at a time; future trades are an objective, not current order authority."
       },
-      "goal_thread_id": "01a240f0-fac9-7710-aea5-cee09fc965c7",
+      "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
       "objective": "Meaningful UP/DOWN forecast with low conservative preMFE-MAE from minutes to hours/days, toward later movement capture by trades; no guessed noise/MAE thresholds or utility weights.",
       "parent_completed_research": "current_work.twelve_point_research",
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "OwnjointWARM/COLD source qualified53CPU+independentreview; bindcurrentHEADQ/exactWARM, actualwholehostidle physicalreboot and SOURCE before boundedoneuseadmission. Reusefrozen DATA/INITIAL/norm/model/loss; noSCI/TEST.",
+      "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
       "TEST_authorized": false,
       "M1_authorized": false,
       "Entry_Exit_broker_orders_spending_promotion_authorized": false,
-      "current_stage": "MULTI_HOUR_HORIZON_ALIGNMENT",
+      "current_stage": "DYNAMIC_SOURCE_QUALIFIED_CPU_DATA_PREPARATION",
       "known_limits": [
         "2021FIT and2022/2023 SCORE are exposed internal research;2023 is not untouched confirmation.",
         "Current candidate supervises seven M5 five-minute means. M15/H1/H4/D1 are causal inputs, not four additional trained targets in this pilot; broader future horizons remain unqualified.",
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_JOINT_STATE_PATH_DATA_INITIAL_QUALIFIED_MECHANICS_SOURCE_PREPARATION",
+        "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46079,7 +46079,7 @@
             }
           }
         },
-        "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
+        "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
         "observed_utc": "2026-12-08T10:45:19.942834+00:00"
       },
       "long_term_direction_goal": {
@@ -47995,9 +47995,9 @@
           "sha256": "ab3bdd57e0233bf69a15f1ec3faf6e2ad824b90b9aa9a5d77e988a8ecf0ac5b0"
         },
         "predictive_skill_qualified": false,
-        "next_mechanics": "Prepare minimal ownjoint WARM/COLD source in existing owners, reuse qualified ONLINE/data/norm/modelcontract81dd. No optimizerplan admitted. Each future optimizerjob requires fresh physicalPCrestart at verifiedidle. INITIALis reference only, not scienceinitializer.",
+        "next_mechanics": "Oldjoint50 mechanics staysdeferred; new70dynamic DATA/INITIAL is next under own scope/Q. Old7a metadata/reboothelper cannot launch new70.",
         "training_campaign": {
-          "status": "SOURCE_QUALIFIED_EXACT_PLAN_AND_PHYSICAL_REBOOT_PENDING",
+          "status": "DEFERRED_UNTIL_DYNAMIC_TARGET_AND_TRANSITION_ACCEPTANCE_ALIGNED",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_SOURCE_SCOPE.json",
             "sha256": "9e3af412bb86e0107096be574f96703c41b0d8aa1a386b9216f8bc2c2f3a09dd"
@@ -48024,8 +48024,224 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
             "sha256": "3f4dd594c27af3593398270f743ffe512df45873ceb4db95f66725f9f0bd3bf8"
           },
-          "focused_distinct_PASS_nodes": 53
+          "focused_distinct_PASS_nodes": 53,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_WARM_COLD_SOURCE_20261208_001_QUALIFICATION.json",
+            "sha256": "281ab854f8e1b0652886bbb534d5ca7be7a8706e48924a1dc799e4e74615e0b4"
+          },
+          "source_commit": "7a1ec3eb1b9739b7520d024da8742e1ffeb88275",
+          "physical_reboot_preparation": {
+            "configuration": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_WARM_20261208_002_CONFIGURATION.json",
+              "sha256": "79b122e61c7cdf8a5359eca883c941797123396a871d66971ad995c347fff3ac"
+            },
+            "previous_read_only_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_WARM_20261208_001/PRE_INSPECTION.json",
+              "sha256": "903a0706102aa18b5137f31af493cc3f9cce36338074eae6ccd2f73fc7349cc8"
+            },
+            "previous_configuration_dispatch_authority_absent": true,
+            "previous_namespace_never_dispatched": true,
+            "physical_reboots_dispatched": 1,
+            "training_authorized": false,
+            "dispatch": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_WARM_20261208_002/DISPATCH.json",
+              "sha256": "3eaef10be72da6fc27d497dd10ff17a1e64b13c184c41cc8725623d723a0ffe0"
+            },
+            "last_post_observation": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_PHYSICAL_REBOOT_WARM_20261208_002_POST_OBSERVATION_003.json",
+              "sha256": "db17293069890895228e3db810a46eef3af6fbd69afdf99eaa4d98ee3c706a3e"
+            },
+            "physical_windows_boot_id": 14,
+            "post_readiness_clear": false,
+            "post_readiness_blockers": [
+              {
+                "where": "windows_process",
+                "name": "wuaucltcore.exe",
+                "pid": 8952,
+                "service_names": [],
+                "reason": "unclassified_live_process"
+              },
+              {
+                "where": "windows_process",
+                "name": "vds.exe",
+                "pid": 7428,
+                "service_names": [
+                  "vds"
+                ],
+                "reason": "unclassified_live_process"
+              },
+              {
+                "where": "windows_process",
+                "name": "SearchFilterHost.exe",
+                "pid": 1764,
+                "service_names": [],
+                "reason": "unclassified_live_process"
+              }
+            ],
+            "last_post_observed_utc": "2026-12-08T20:18:33.411173+00:00",
+            "last_post_completed_utc": "2026-12-08T20:18:56.380261+00:00",
+            "post_readiness_unknown_count": 3,
+            "post_readiness_active_workload_count": 3,
+            "post_inspection": null,
+            "physical_reboot_receipt": null,
+            "post_readiness_active_workloads": [
+              {
+                "where": "windows_process",
+                "name": "MoUsoCoreWorker.exe",
+                "pid": 9728,
+                "service_names": [],
+                "reason": "installer_or_update_process"
+              },
+              {
+                "where": "windows_process",
+                "name": "TrustedInstaller.exe",
+                "pid": 7048,
+                "service_names": [
+                  "TrustedInstaller"
+                ],
+                "reason": "installer_or_update_process"
+              },
+              {
+                "where": "windows_process",
+                "name": "TiWorker.exe",
+                "pid": 9004,
+                "service_names": [],
+                "reason": "installer_or_update_process"
+              }
+            ]
+          },
+          "metadata_operator_prepared": {
+            "source": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_joint_state_path_warm_cold_metadata_20261208_001.py",
+              "sha256": "9660f968e64455193ba718b03952bc456f384083bbb37686b6ebf611c08b3c0c"
+            },
+            "root_and_independent_source_review": "PASS_SOURCE_READ_ONLY",
+            "actual_execution": false,
+            "genuine_runtime_or_payload_qualification": false,
+            "canonical_cli": "audit4G/512M/1thread .venv/bin/python -B <source> --role warm|cold --post-inspection-json <freshPOST> --post-inspection-sha256 <SHA>",
+            "COLD_requires_WARM_gate_status": "COMPLETE_CONSUMED_QUALIFIED"
+          },
+          "handover_frozen_head": "7a1ec3eb1b9739b7520d024da8742e1ffeb88275",
+          "only_intentionally_dirty_files": [
+            "CURRENT_HANDOVER.md",
+            "NEXT_RUN_POLICY.json"
+          ]
+        },
+        "latest_operator_goal_alignment_qualified": false,
+        "alignment_with_latest_operator_clarification": "Own joint50 DATA/INITIAL remain valid only for that narrower function. Explicit dynamic target/transition acceptance contract remains unresolved; no automatic extra rawsign heads prescribed."
+      },
+      "goal_state": {
+        "status": "active",
+        "thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
+        "paused_by_user": false,
+        "observed_utc": "2026-12-08T22:03:51.891907+00:00",
+        "reason": "User08.12 requested longtermgoal and authorized full proposedoffline round; source implementation started.",
+        "objective_achieved": false
+      },
+      "all_bar_reversal_alignment": {
+        "status": "NEW_DYNAMIC_CANDIDATE_SOURCE_QUALIFIED_GENUINE_TARGET_CHECK_PENDING",
+        "observed_utc": "2026-12-08T20:53:01.777124+00:00",
+        "operator_clarification": "Vi skal jo ikke utelatte noen ting, og absolutt alle bars på alle timeframes skal så klart være kjente. Ellers vet vi jo ikke hva vi ser etter. Og modellen skal lære seg når markedet snur, slik at vi vet hvor vi skal legge inn en trade og/eller ikke (long,short og holde seg unna (flat))",
+        "saved_genuine_bar_truth_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_ALL_BAR_TRUTH_ALIGNMENT_REVIEW_20261207.json",
+          "sha256": "c7ac1e77d4c579006221b210661c2b1b551e7fa5cfcaf77fb50ebd00a5d0529f"
+        },
+        "TRAIN_unique_bars_with_known_OO_CC": {
+          "M5": 354550,
+          "M15": 118207,
+          "H1": 29567,
+          "H4": 7733,
+          "D1": 1290
+        },
+        "TRAIN_unknown_raw_comparisons_per_TF": {
+          "M5": 0,
+          "M15": 0,
+          "H1": 0,
+          "H4": 0,
+          "D1": 0
+        },
+        "all_TRAIN_issues_retained": 354550,
+        "joint_raw_OO_CC_supervision_present": false,
+        "joint_explicit_reversal_evaluation_present": false,
+        "evidence_class": "Saved genuine coverage/statistics plus current source review; no fresh payload reconstruction or learning result.",
+        "source_evidence": {
+          "gx1/contracts/market_state_native_m5_targets_v1.py": {
+            "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_native_m5_targets_v1.py",
+            "sha256": "0ada067432c3d1556aeb6cc3f6a5ac330e92f222c6a22aefaa7cfb4d83b80420"
+          },
+          "gx1/contracts/native_m5_low_adverse_targets_v1.py": {
+            "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_low_adverse_targets_v1.py",
+            "sha256": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25"
+          },
+          "gx1/contracts/market_state_ta_integrated_objective_v1.py": {
+            "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/market_state_ta_integrated_objective_v1.py",
+            "sha256": "d5221b0a1a3edf11c585cbeae3295158982d4df54dac6a3df73f9f538b3006a0"
+          },
+          "gx1/models/native_m5_low_adverse_mean_v1.py": {
+            "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_low_adverse_mean_v1.py",
+            "sha256": "5f0251a5c7f0d0320b61e5e7bf62566623a507269ffa506dabe99513b25a2dbb"
+          }
+        },
+        "requirements": [
+          "Retain all observed bars and known O/H/L/C plus separate exact O/O and C/C signs on all5TF. ATR/range/intrabar order/gaps must not filter known raw price facts.",
+          "Preserve complete known rawbar facts in the target/reference ledger. Bind forecast supervision to explicit dynamic target semantics; extra rawsign heads are a design choice requiring justification, not an assumed solution.",
+          "Report future continuation/reversal/equality separately for O/O and C/C against last TF bar actually closed at issue. Report intervening bars; future predecessor signs never become inputs.",
+          "Measure anticipated/missed/false turns and continuation/FLAT transitions against causal state-persistence and ownINITIAL/frozenTRAIN controls on the same chronological known cohort. Report unique bars/events; no later threshold/winner selection.",
+          "Exact raw price equality differs from semantic market FLAT. Preserve chosen activity/FLAT semantics/path; trading abstention remains later decision qualification.",
+          "Missing source/intrabar order/immature future targets remain honestly UNKNOWN. A separate incomplete path never erases known observed bar facts.",
+          "Old joint50 INITIAL/tests qualify only unchanged function. Changed ONLINE requires own source qualification/INITIAL/mechanics."
+        ],
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "goal_achieved": false,
+        "review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LEARNING_EXPECTATIONS_REVIEW_20261208_001.json",
+          "sha256": "c202831b5080ec26d7a4735cbe27da5c04d512481c1f6751de2c53880d1b85a1"
+        },
+        "rawsign_extra_heads_are_proven_necessary": false,
+        "source_implementation": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_SOURCE_REVIEW_20261208.json",
+          "sha256": "60f4f7960d2927992dcc1d2f102c34a76dc1dfcada7c692c9088888e9fd13581"
         }
+      },
+      "learning_expectations_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_LEARNING_EXPECTATIONS_REVIEW_20261208_001.json",
+        "sha256": "c202831b5080ec26d7a4735cbe27da5c04d512481c1f6751de2c53880d1b85a1"
+      },
+      "dynamic_state_transition_work": {
+        "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
+          "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "active_plan": null,
+        "prepared_plan": null,
+        "jobs": {},
+        "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
+        "candidate_model_function": "native_m5_dynamic_state_transition",
+        "current_blocker": null,
+        "source_qualification_required": true,
+        "old_joint50_launch_deferred": true,
+        "model_input_cache_and_normalization_to_reuse": true,
+        "rawfacts_or_legacytargets_removed": false,
+        "source_qualified": true,
+        "source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_SOURCE_REVIEW_20261208.json",
+          "sha256": "60f4f7960d2927992dcc1d2f102c34a76dc1dfcada7c692c9088888e9fd13581"
+        },
+        "focused_CPU_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_FOCUSED_20261208_002_RECEIPT.json",
+          "sha256": "7a15442301008ffe664cb6382ef0dc8e38772d4af05463246e80f30922a8c2c8"
+        },
+        "distinct_qualified_PASS_nodes": 85,
+        "genuine_DATA_qualified": false,
+        "genuine_INITIAL_qualified": false,
+        "genuine_WARM_COLD_qualified": false,
+        "scientific_fit_or_DEV_qualified": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

@@ -15,6 +15,27 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørbestilling08.12.2026: langsiktig mål og dynamisk vendingsfasit
+
+Brukeren godkjenner foreslått fremdrift og bestiller: «Ja, lag deg et langsiktig
+mål og gjør dette». Fullfør én sammenhengende offline runde: presis kausal
+tilstands-/vendingsfasit, implementasjon og ekte TRAIN-kontroll, matched
+fortsettelses-/vendings-/FLAT-måling med persistens og faste referanser,
+minste nødvendige modellendring, egen INITIAL/gradient/COLD og deretter én
+eksakt kvalifisert bounded fit med frossen senere utviklingskontroll.
+Dårlig senere score gir ingen automatisk ny seed, terskel, epoke eller fitserie.
+
+Alle observerte barfakta og genuine familier/TF bevares. Kjent prisinformasjon,
+lokal quiet/FLAT, sist bekreftet close-retning, framtidig tilstand og første
+bekreftede vending er ulike sannheter. Flere råfortegnshoder alene er ingen
+bevist rettelse. En framtidig lik enderetning utelukker ikke mellomliggende
+vendinger. Et eksakt nytt close-ekstrem kan binde sin da kausalt kjente TF-ATR;
+en vendingsbekreftelse tilbakedateres aldri til pivoten. En ny eksplisitt
+kandidat får egen mål-/data-/modellidentitet; gamle q90-/joint50-kvitteringer
+ommerkes aldri. Kandidatens matematiske definisjon og sanne UNKNOWN-grenser
+kontrolleres før egen ekte læring. Alle tidligere vakter, TEST-segl, M1-forbud
+og grenser mot live/paper/broker/ordre/spending/promotion består.
+
 ## Operatørbestilling07.12.2026: retning, FLAT og omstart før trening
 
 Brukeren bestiller fullføring og et langsiktig mål: senere LONG i oppgang,

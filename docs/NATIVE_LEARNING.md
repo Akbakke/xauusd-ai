@@ -1680,3 +1680,66 @@ N>0 er nok for proper NLL/Brier med én klasse; AUC er da null. N=0 er null/ikke
 kvalifisert. Partial ACTIVE uten HLC blir ikke en firetilstands-singleton. Juni er
 gjenbrukt utvikling; nyttig featuresamvirke, senere generalisering og økonomi må
 fortsatt kvalifiseres særskilt. Nåstatus og engangsadmisjon eies bare av policy.
+
+### Kausal dynamisk tilstand og første bekreftede vending (08.12)
+
+Brukerbestillingen08.12 åpner én avgrenset offline runde med egen eksakt
+kvalifisering per jobb. Kandidaten `native_m5_dynamic_state_transition`
+beholder alle genuine inputs, åtte familier, fem nativeTF og fire egne D1-felt.
+Eksisterende joint50-bar-/geometrifakta og35prisbanemål omskrives ikke.
+
+Ny fasit bygges én gang fra hele tillatte nativeM5-prefikset, uavhengig av
+hvilke prognoseissues som senere spør. Fem tilstandsmaskiner følger samme
+genuine M5-close på hver sin siste lukkede nativeTF-WilderATR14-skala.
+Ved strengt nytt løpende close-ekstrem lagres ekstremets da kjente ATR;
+eksakt pristie beholder første ekstremtid/ATR. Motbevegelse på minst
+0,5×lagret ekstrem-ATR bekrefter motsatt retning fra aktuell close, aldri
+tilbake til pivot. Første bootstrapbekreftelse er ikke en bevist vending.
+
+Lokal aktivitet bruker sisteN observerte M5-barer, N=1/3/12/48/288 fra de
+eksisterende TF-varighetene, med kjent forgjengerclose ved bevist kontinuitet
+eller erklært ukestenging. Komplett range under0,5×aktuell kausalTF-ATR
+betyr QUIET/FLAT; komplett eksakt nullrange er FLAT uten gjettet epsilon.
+Positiv observert delrange kan bevise ACTIVE også over ukjente hull, men
+liten delrange beviser aldri FLAT. Gap/ukjent pris eller nødvendig ukjent
+ekstrem-ATR sensurerer/resetter retning; bare manifestbundet ukestenging
+unntas. QUIET sletter ikke sist bekreftet retning eller ekstremet.
+
+Framtidig dynamisk tilstand spørres ved issue+5/15/60/240/1440minutter,
+separat fra joint50s neste helt framtidige TF-bar. Eksakt observert
+M5-endpoint og streng endpoint<foldcutoff kreves for tilstandsfasit.
+Første ekte motsatte bekreftelse etter issue og innen samme tidsdomene er
+et eget mål: positivt kjent treff før senere gap beholdes; negativt svar
+krever hele erklærte risikovinduet. Bootstrap, gap, manglende ATR og umodne
+utfall blir UNKNOWN. Unike hendelser binder TF, confirmation-source-row,
+retning og målkontrakt; flere vendinger kan ende i opprinnelig retning.
+
+Én fullnativebody gir gamle50outputs pluss fire nye logits perTF: aktivitet,
+UP gitt QUIET, UP gitt ACTIVE og første vending innen intervallet. De tre
+tilstandslogitsene gir koherente quietDOWN/quietUP/activeDOWN/activeUP.
+Markeds-FLAT er summen av quietklassene; bekreftet retning læres også der.
+Delvis kjente A/D-fakta skåres med log-sum-exp over nøyaktig kompatible
+klasser, uten gjettede labels. Første-vendings-BCE er en separat proper
+marginal og ommerkes aldri til endpointskifte eller felles prisbanelov.
+
+F64-telleren er gammel joint50-teller + dynamisk tilstands-NLL + første-
+vendings-BCE. Fast TRAIN-M er gammelM + union(Aknown,Dknown) én gang +
+firstturnknown. B96/tail22 bruker sammeNTRAIN/96 uten batchrenormalisering.
+Nye binærpriorer følger eksisterende Laplace1-konvensjon; gamle35RMS og
+inputnormalisering gjenbrukes bare med eksakt uendret populasjonsbevis.
+
+Evalueringen beholder alle femTF, faktiske current→future-overganger,
+første-vendings-TP/FP/FN, uløste varsler og ledetid til closebekreftelse,
+ikke en oppfunnet fysisk intrabar-pivot. Hendelsesuniverset i skåreren er
+kjente event-ID-er nådd av den erklærte issue-/horisontkohorten; dette er
+ikke automatisk alle råtapehendelser. Persistens er deterministisk med
+ærlig uendelig NLL ved nullsannsynlighetsfeil, aldri clipping. Proper
+NLL/Brier sammenlignes også med egen faktisk F32-INITIAL og fryste
+TRAIN-F64-priorer på samme støtte. En uendelig referanse alene gir ingen
+aksept. Ingen confidence-, MAE-, lead-, kalender- eller horisontvinner velges.
+
+Implementasjon og syntetisk PASS er ikke ekte targetdekning, læring eller
+handelsverdi. Ny funksjon krever egen DATA/INITIAL og ekte WARM/COLD/full10
+før en eksakt bounded fit og frossen senere utviklingskontroll. Senere juni
+er gjenbrukt DEV. TEST, Entry/Exit, broker/ordre og spending er stengt.
+Aktuell status og alle kjøringsbindinger eies bare av policy/handover.

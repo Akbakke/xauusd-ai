@@ -1071,3 +1071,319 @@ def joint_state_path_score_sums(*, model_output, truth, target_atr, target_known
         'numerator': total, 'denominator': denominator, 'objective': total/denominator if denominator else None,
         'TRAIN_statistics_modified': False, 'new_labels_or_thresholds': False,
         'ambiguous_or_missing_HLC_is_FLAT': False, 'unconditional_market_direction_claimed': False}
+
+
+# Additive causal dynamic-state/first-turn supervision. Legacy objectives above
+# retain their identities, denominators and output APIs.
+DYNAMIC_MODEL_FUNCTION = 'native_m5_dynamic_state_transition'
+DYNAMIC_SCHEMA = 'gx1_native_m5_dynamic_state_transition_v1'
+DYNAMIC_LOGIT_KEYS = ('dynamic_activity_logits', 'dynamic_quiet_direction_logits',
+                      'dynamic_active_direction_logits', 'first_turn_logits')
+DYNAMIC_CLASS_ORDER = ('quiet_DOWN', 'quiet_UP', 'active_DOWN', 'active_UP')
+_DYNAMIC_ARRAY_DTYPES = {
+    'issue_ns': '<i8', 'source_rows': '<i8', 'endpoint_ns': '<i8',
+    'state_activity': '|b1', 'state_activity_known': '|b1',
+    'state_direction': '|i1', 'state_direction_known': '|b1',
+    'first_turn': '|b1', 'first_turn_known': '|b1', 'first_turn_ns': '<i8',
+    'first_turn_id': '|S64', 'first_turn_risk_end_ns': '<i8',
+    'first_turn_censor_reason': '|u1', 'endpoint_observed': '|b1',
+    'reversal_count': '<i8', 'reversal_count_known': '|b1', 'target_segment_id': '<i8',
+    'current_activity': '|b1', 'current_activity_known': '|b1',
+    'current_direction': '|i1', 'current_direction_known': '|b1', 'current_segment_id': '<i8',
+    'current_available_ns': '<i8', 'current_atr_available_ns': '<i8', 'current_anchor_atr_available_ns': '<i8'}
+
+
+def _dynamic_target_contract():
+    from gx1.contracts.market_state_native_m5_targets_v1 import dynamic_transition_contract
+    return dynamic_transition_contract()
+
+
+def _dynamic_sha(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+
+
+def _dynamic_array_headers(truth):
+    return {k: {'shape': list(truth[k].shape), 'dtype': truth[k].dtype.str,
+        'sha256': hashlib.sha256(np.ascontiguousarray(truth[k]).tobytes()).hexdigest()}
+        for k in _DYNAMIC_ARRAY_DTYPES}
+
+
+def dynamic_transition_task_contract(*, base_task_contract, base_target_certificate,
+                                     base_fit_statistics, source_refs, array_headers, lower_ns):
+    """Bind a previously published dynamic certificate; no IO or fitting occurs.
+
+    The certificate precedes this task and binds source/arrays/population, never
+    this task or its future statistics. This makes the reference graph acyclic.
+    """
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as base
+    task, cert, stats = base.require_joint_model_data(base_task_contract,
+        base_target_certificate, base_fit_statistics)
+    _native_future_state_need(lower_ns == task['lower_ns'], 'DYNAMIC_EXACT_BASE_LOWER')
+    value = _native_prior_seal({'schema_version': DYNAMIC_SCHEMA + '_task',
+        'model_function': DYNAMIC_MODEL_FUNCTION, 'target_contract': _dynamic_target_contract(),
+        'base_joint_task_contract_sha256': task['contract_sha256'],
+        'base_joint_target_certificate_sha256': cert['contract_sha256'],
+        'base_joint_fit_statistics_sha256': stats['contract_sha256'],
+        'source_refs': source_refs, 'array_headers': array_headers, 'rows': task['rows'],
+        'lower_ns': lower_ns, 'fit_cutoff_ns': task['fit_cutoff_ns'],
+        'issue_ns_sha256': task['issue_ns_sha256'], 'source_rows_sha256': task['source_rows_sha256'],
+        'timeframes': list(TIMEFRAMES), 'nominal_batch_rows': 96, 'training_admitted': False})
+    return require_dynamic_transition_task(value)
+
+
+def require_dynamic_transition_task(value):
+    """Exact semantic, population and materialized-header identity, metadata only."""
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as base
+    need = _native_future_state_need
+    keys = {'schema_version', 'model_function', 'target_contract',
+        'base_joint_task_contract_sha256', 'base_joint_target_certificate_sha256',
+        'base_joint_fit_statistics_sha256', 'source_refs', 'array_headers', 'rows',
+        'lower_ns', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'timeframes',
+        'nominal_batch_rows', 'training_admitted', 'contract_sha256'}
+    need(type(value) is dict and set(value) == keys
+        and value['contract_sha256'] == _dynamic_sha({k: v for k, v in value.items() if k != 'contract_sha256'}),
+        'DYNAMIC_TASK_SEAL')
+    need(value['schema_version'] == DYNAMIC_SCHEMA + '_task'
+        and value['model_function'] == DYNAMIC_MODEL_FUNCTION
+        and value['target_contract'] == _dynamic_target_contract()
+        and value['timeframes'] == list(TIMEFRAMES)
+        and type(value['nominal_batch_rows']) is int and value['nominal_batch_rows'] == 96
+        and value['training_admitted'] is False, 'DYNAMIC_TASK_IDENTITY')
+    n, lo, hi = (value[k] for k in ('rows', 'lower_ns', 'fit_cutoff_ns'))
+    tick = 300_000_000_000
+    need(type(n) is int and n > 0 and type(lo) is int and type(hi) is int
+        and 0 < lo < hi <= int(np.datetime64('2026-01-01', 'ns').astype(np.int64))
+        and lo % tick == hi % tick == 0, 'DYNAMIC_TASK_TRAIN_POPULATION')
+    for key in ('issue_ns_sha256', 'source_rows_sha256', 'base_joint_task_contract_sha256',
+                'base_joint_target_certificate_sha256', 'base_joint_fit_statistics_sha256'):
+        need(base._hash(value[key]), 'DYNAMIC_TASK_HASH:' + key)
+    need(type(value['source_refs']) is dict and set(value['source_refs']) ==
+        {'native_source', 'dynamic_target_arrays', 'dynamic_target_certificate'}, 'DYNAMIC_SOURCE_ROLES')
+    for ref in value['source_refs'].values(): base._ref(ref)
+    headers = value['array_headers']
+    need(type(headers) is dict and set(headers) == set(_DYNAMIC_ARRAY_DTYPES), 'DYNAMIC_HEADER_KEYS')
+    for key, dtype in _DYNAMIC_ARRAY_DTYPES.items():
+        h = headers[key]; shape = [n] if key in ('issue_ns', 'source_rows') else [n, 5]
+        need(type(h) is dict and set(h) == {'shape', 'dtype', 'sha256'}
+            and h['shape'] == shape and h['dtype'] == dtype and base._hash(h['sha256']),
+            'DYNAMIC_HEADER:' + key)
+    need(headers['issue_ns']['sha256'] == value['issue_ns_sha256']
+        and headers['source_rows']['sha256'] == value['source_rows_sha256'], 'DYNAMIC_TASK_AXES')
+    return json.loads(json.dumps(value))
+
+
+def _dynamic_truth_labels(truth, rows):
+    need = _native_future_state_need; shape = (rows, 5)
+    for key in ('state_activity', 'state_activity_known', 'state_direction_known',
+                'first_turn', 'first_turn_known'):
+        a = truth.get(key)
+        need(isinstance(a, np.ndarray) and a.dtype == np.bool_ and a.shape == shape,
+            'DYNAMIC_TRUTH:' + key)
+    d = truth.get('state_direction'); known = truth['state_direction_known']
+    need(isinstance(d, np.ndarray) and d.dtype == np.int8 and d.shape == shape
+        and np.isin(d[known], (-1, 1)).all() and np.all(d[~known] == 0)
+        and not np.any(truth['state_activity'] & ~truth['state_activity_known'])
+        and not np.any(truth['first_turn'] & ~truth['first_turn_known']), 'DYNAMIC_TRUTH_DOMAINS')
+    return truth['state_activity_known'], truth['state_activity'], known, d == 1, truth['first_turn_known'], truth['first_turn']
+
+
+def _dynamic_full_truth(truth, task):
+    need = _native_future_state_need; n = task['rows']
+    for key, dtype in _DYNAMIC_ARRAY_DTYPES.items():
+        a = truth.get(key); shape = (n,) if key in ('issue_ns', 'source_rows') else (n, 5)
+        need(isinstance(a, np.ndarray) and a.dtype.str == dtype and a.shape == shape,
+            'DYNAMIC_MATERIALIZED_ARRAY:' + key)
+    need(_dynamic_array_headers(truth) == task['array_headers'], 'DYNAMIC_MATERIALIZED_HEADERS')
+    issues, rows, endpoint = (truth[k] for k in ('issue_ns', 'source_rows', 'endpoint_ns'))
+    need(np.all(np.diff(issues) > 0) and np.all(np.diff(rows) > 0) and np.all(rows >= 0)
+        and np.all(issues >= task['lower_ns']) and np.all(issues < task['fit_cutoff_ns'])
+        and np.all(issues % 300_000_000_000 == 0)
+        and np.array_equal(endpoint, issues[:, None] + np.asarray([5, 15, 60, 240, 1440], np.int64)[None] * 60_000_000_000),
+        'DYNAMIC_MATERIALIZED_AXIS_AND_HORIZONS')
+    labels = _dynamic_truth_labels(truth, n)
+    a_known, _, d_known, _, t_known, turn = labels
+    need(not np.any((a_known | d_known) & (endpoint >= task['fit_cutoff_ns']))
+        and np.all(truth['first_turn_ns'][turn] > np.broadcast_to(issues[:, None], endpoint.shape)[turn])
+        and np.all(truth['first_turn_ns'][turn] <= endpoint[turn])
+        and np.all(truth['first_turn_ns'][turn] < task['fit_cutoff_ns'])
+        and np.all(truth['first_turn_ns'][~turn] == -1)
+        and np.all(truth['first_turn_id'][turn] != b'')
+        and np.all(truth['first_turn_id'][~turn] == b'')
+        and not np.any(t_known & (endpoint >= task['fit_cutoff_ns'])),
+        'DYNAMIC_MATERIALIZED_MATURITY_AND_EVENT')
+    return labels
+
+
+def dynamic_transition_fit_statistics(*, dynamic_truth, dynamic_task_contract, base_joint_fit_statistics):
+    """Own TRAIN binary priors; D-only observations create no conditional labels."""
+    task = require_dynamic_transition_task(dynamic_task_contract)
+    _native_future_state_need(base_joint_fit_statistics['contract_sha256'] == task['base_joint_fit_statistics_sha256'],
+        'DYNAMIC_BASE_STATISTICS')
+    ak, a, dk, up, tk, turn = _dynamic_full_truth(dynamic_truth, task)
+    masks = (ak, ak & ~a & dk, ak & a & dk, tk)
+    labels = (a, up, up, turn); counts = {}; probabilities = {}; logits = {}
+    for key, mask, label in zip(DYNAMIC_LOGIT_KEYS, masks, labels):
+        cells = [[int((mask[:, j] & ~label[:, j]).sum()), int((mask[:, j] & label[:, j]).sum())] for j in range(5)]
+        _native_future_state_need(all(sum(cell) > 0 for cell in cells), 'DYNAMIC_SUPPORTED_PRIOR:' + key)
+        p = [(cell[1] + 1) / (sum(cell) + 2) for cell in cells]
+        z = (np.log(np.asarray(p)) - np.log1p(-np.asarray(p))).astype(np.float32)
+        counts[key] = cells; probabilities[key] = p; logits[key] = z.astype(np.float64).tolist()
+    state_counts = (ak | dk).sum(axis=0, dtype=np.int64).tolist()
+    turn_counts = tk.sum(axis=0, dtype=np.int64).tolist()
+    base_m = base_joint_fit_statistics['global_TRAIN_M']
+    value = _native_prior_seal({'schema_version': DYNAMIC_SCHEMA + '_FIT_statistics',
+        'dynamic_task_contract_sha256': task['contract_sha256'],
+        'base_joint_fit_statistics_sha256': task['base_joint_fit_statistics_sha256'],
+        **{k: task[k] for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')},
+        'prior_class_counts': counts, 'prior_probability_float64': probabilities,
+        'factory_logits_float32': logits, 'state_union_known_counts': state_counts,
+        'first_turn_known_counts': turn_counts, 'base_joint_TRAIN_M': base_m,
+        'global_TRAIN_M': base_m + sum(state_counts) + sum(turn_counts),
+        'conditional_direction_prior_support': 'both_activity_and_direction_known_in_own_stratum_only',
+        'prior_style': 'canonical_Laplace_one_positive_plus1_total_plus2_no_label_pseudocounts',
+        'input_normalization_refit': False, 'SCORE_statistics': False, 'TEST_rows': 0,
+        'target_statistics_fits': 1, 'model_constructions': 0, 'training_admitted': False})
+    return require_dynamic_transition_statistics(value, dynamic_task_contract=task,
+        base_joint_fit_statistics=base_joint_fit_statistics)
+
+
+def require_dynamic_transition_statistics(value, *, dynamic_task_contract, base_joint_fit_statistics):
+    task = require_dynamic_transition_task(dynamic_task_contract); need = _native_future_state_need
+    keys = {'schema_version', 'dynamic_task_contract_sha256', 'base_joint_fit_statistics_sha256',
+        'rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'prior_class_counts',
+        'prior_probability_float64', 'factory_logits_float32', 'state_union_known_counts',
+        'first_turn_known_counts', 'base_joint_TRAIN_M', 'global_TRAIN_M',
+        'conditional_direction_prior_support', 'prior_style', 'input_normalization_refit',
+        'SCORE_statistics', 'TEST_rows', 'target_statistics_fits', 'model_constructions',
+        'training_admitted', 'contract_sha256'}
+    need(type(value) is dict and set(value) == keys
+        and value['contract_sha256'] == _dynamic_sha({k: v for k, v in value.items() if k != 'contract_sha256'}), 'DYNAMIC_STATISTICS_SEAL')
+    need(value['schema_version'] == DYNAMIC_SCHEMA + '_FIT_statistics'
+        and value['dynamic_task_contract_sha256'] == task['contract_sha256']
+        and value['base_joint_fit_statistics_sha256'] == task['base_joint_fit_statistics_sha256'] == base_joint_fit_statistics['contract_sha256']
+        and all(value[k] == task[k] for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')),
+        'DYNAMIC_STATISTICS_IDENTITY')
+    n = task['rows']
+    for field in ('prior_class_counts', 'prior_probability_float64', 'factory_logits_float32'):
+        need(type(value[field]) is dict and set(value[field]) == set(DYNAMIC_LOGIT_KEYS), 'DYNAMIC_PRIOR_KEYS')
+    for key in DYNAMIC_LOGIT_KEYS:
+        cells = value['prior_class_counts'][key]
+        need(type(cells) is list and len(cells) == 5 and all(type(cell) is list and len(cell) == 2
+            and all(type(v) is int and v >= 0 for v in cell) and 0 < sum(cell) <= n for cell in cells), 'DYNAMIC_PRIOR_COUNTS')
+        p = [(cell[1] + 1) / (sum(cell) + 2) for cell in cells]
+        z = (np.log(np.asarray(p)) - np.log1p(-np.asarray(p))).astype(np.float32).astype(np.float64).tolist()
+        need(value['prior_probability_float64'][key] == p and value['factory_logits_float32'][key] == z,
+            'DYNAMIC_PRIOR_FACTORY_EXACT')
+    for key in ('state_union_known_counts', 'first_turn_known_counts'):
+        need(type(value[key]) is list and len(value[key]) == 5
+            and all(type(v) is int and 0 <= v <= n for v in value[key]), 'DYNAMIC_SUPPORT_COUNTS')
+    counts = value['prior_class_counts']
+    need([sum(c) for c in counts['first_turn_logits']] == value['first_turn_known_counts']
+        and all(sum(counts['dynamic_activity_logits'][j]) <= value['state_union_known_counts'][j]
+            and sum(counts['dynamic_quiet_direction_logits'][j]) <= counts['dynamic_activity_logits'][j][0]
+            and sum(counts['dynamic_active_direction_logits'][j]) <= counts['dynamic_activity_logits'][j][1] for j in range(5)),
+        'DYNAMIC_SUPPORT_SUBSETS')
+    need(type(value['base_joint_TRAIN_M']) is int and value['base_joint_TRAIN_M'] == base_joint_fit_statistics['global_TRAIN_M'] > 0
+        and type(value['global_TRAIN_M']) is int and value['global_TRAIN_M'] == value['base_joint_TRAIN_M']
+            + sum(value['state_union_known_counts']) + sum(value['first_turn_known_counts'])
+        and value['conditional_direction_prior_support'] == 'both_activity_and_direction_known_in_own_stratum_only'
+        and value['prior_style'] == 'canonical_Laplace_one_positive_plus1_total_plus2_no_label_pseudocounts'
+        and value['input_normalization_refit'] is value['SCORE_statistics'] is value['training_admitted'] is False
+        and type(value['TEST_rows']) is int and value['TEST_rows'] == 0
+        and type(value['target_statistics_fits']) is int and value['target_statistics_fits'] == 1
+        and type(value['model_constructions']) is int and value['model_constructions'] == 0, 'DYNAMIC_GLOBAL_M_AND_SCOPE')
+    return json.loads(json.dumps(value))
+
+
+def dynamic_transition_objective_contract(*, dynamic_task_contract, base_joint_objective_contract):
+    task = require_dynamic_transition_task(dynamic_task_contract)
+    return _native_prior_seal({'schema_version': DYNAMIC_SCHEMA + '_objective',
+        'model_function': DYNAMIC_MODEL_FUNCTION, 'dynamic_task_contract_sha256': task['contract_sha256'],
+        'base_joint_objective_contract_sha256': base_joint_objective_contract['contract_sha256'],
+        'state_class_order': list(DYNAMIC_CLASS_ORDER),
+        'state_factorization': ['(1-a)*(1-q)', '(1-a)*q', 'a*(1-s)', 'a*s'],
+        'state_loss': 'F64_negative_logsumexp_over_exact_compatible_observed_states',
+        'first_turn_loss': 'F64_proper_masked_BCE_independent_marginal_not_endpoint_transition',
+        'new_M': 'base_joint_M_plus_known_state_union_once_plus_known_first_turn',
+        'batch_loss': '(TRAIN_rows/96)*unaveraged_composite_numerator/new_frozen_TRAIN_M_including_tail',
+        'quiet_direction_supervised': True, 'duplicate_transition_loss': False,
+        'shared_path_law_or_utility_balance_claimed': False, 'future_metadata_as_model_input': False,
+        'training_admitted': False})
+
+
+def _dynamic_outputs(model_output):
+    need = _native_future_state_need
+    values = [model_output.get(k) for k in DYNAMIC_LOGIT_KEYS]
+    first = values[0]
+    need(isinstance(first, torch.Tensor) and first.dtype in (torch.float32, torch.float64)
+        and first.ndim == 2 and first.shape[0] > 0 and first.shape[1] == 5, 'DYNAMIC_OUTPUT_ROWS')
+    need(all(isinstance(v, torch.Tensor) and v.dtype == first.dtype and v.shape == first.shape
+        and v.device == first.device and bool(torch.isfinite(v).all()) for v in values), 'DYNAMIC_OUTPUT_STORAGE')
+    return values
+
+
+def dynamic_transition_log_probabilities(*, model_output):
+    a, q, s, _ = (v.to(torch.float64) for v in _dynamic_outputs(model_output))
+    f = torch.nn.functional.logsigmoid
+    value = torch.stack((f(-a)+f(-q), f(-a)+f(q), f(a)+f(-s), f(a)+f(s)), dim=-1)
+    _native_future_state_need(bool(torch.isfinite(value).all()), 'DYNAMIC_FINITE_STATE_LOG_PROBABILITIES')
+    return value
+
+
+def dynamic_transition_loss_sums(*, model_output, dynamic_truth):
+    """Coarsened proper state likelihood plus independently masked first event."""
+    values = _dynamic_outputs(model_output); rows = len(values[0]); device = values[0].device
+    ak, active, dk, up, tk, turn = (torch.as_tensor(v, device=device) for v in _dynamic_truth_labels(dynamic_truth, rows))
+    logp = dynamic_transition_log_probabilities(model_output=model_output)
+    zero = sum(v.reshape(-1)[:0].sum().to(torch.float64) for v in values)
+    parts = []
+    for j in range(5):
+        both = ak[:, j] & dk[:, j]; only_a = ak[:, j] & ~dk[:, j]; only_d = dk[:, j] & ~ak[:, j]
+        label = active[:, j].long()*2 + up[:, j].long()
+        singleton = -logp[both, j].gather(1, label[both, None]).sum()
+        activity = torch.nn.functional.binary_cross_entropy_with_logits(values[0][only_a, j].to(torch.float64),
+            active[only_a, j].to(torch.float64), reduction='sum')
+        compatible_down = torch.logsumexp(logp[only_d, j][:, [0, 2]], dim=-1)
+        compatible_up = torch.logsumexp(logp[only_d, j][:, [1, 3]], dim=-1)
+        direction = -torch.where(up[only_d, j], compatible_up, compatible_down).sum()
+        parts.append(singleton + activity + direction + zero)
+    state_sums = torch.stack(parts)
+    turn_sums = torch.stack([torch.nn.functional.binary_cross_entropy_with_logits(values[3][tk[:, j], j].to(torch.float64),
+        turn[tk[:, j], j].to(torch.float64), reduction='sum') + zero for j in range(5)])
+    numerator = state_sums.sum() + turn_sums.sum()
+    _native_future_state_need(bool(torch.isfinite(numerator)), 'DYNAMIC_FINITE_LOSS_SUMS')
+    return {'numerator': numerator, 'state_loss_sums': state_sums, 'first_turn_loss_sums': turn_sums,
+        'state_known_counts': (ak | dk).sum(dim=0), 'first_turn_known_counts': tk.sum(dim=0),
+        'state_both_known_counts': (ak & dk).sum(dim=0),
+        'activity_only_counts': (ak & ~dk).sum(dim=0), 'direction_only_counts': (dk & ~ak).sum(dim=0),
+        'zero_loss_anchor': zero}
+
+
+def dynamic_state_transition_loss(*, model_output, truth, target_atr, target_known, fold_upper_ns,
+        observation_contracts, fit_rms_atr, train_known_counts, train_state_known_counts,
+        train_M, fit_rows, dynamic_truth, dynamic_task_contract, dynamic_fit_statistics, nominal_batch_rows=96):
+    """Combine unaveraged old50 and new state/event sums with one frozen M."""
+    task = require_dynamic_transition_task(dynamic_task_contract); need = _native_future_state_need
+    stats = require_dynamic_transition_statistics(dynamic_fit_statistics, dynamic_task_contract=task,
+        base_joint_fit_statistics={'contract_sha256': task['base_joint_fit_statistics_sha256'],
+            'global_TRAIN_M': int(train_state_known_counts[0].sum()) + int(train_known_counts.sum())})
+    need(set(model_output) == _JOINT_STATE_PATH_OUTPUTS | set(DYNAMIC_LOGIT_KEYS)
+        and type(train_M) is int and train_M == stats['global_TRAIN_M']
+        and fit_rows == task['rows'] and fold_upper_ns == task['fit_cutoff_ns']
+        and nominal_batch_rows == task['nominal_batch_rows'], 'DYNAMIC_FIXED_LOSS_IDENTITY')
+    base = joint_state_path_loss(model_output={k: model_output[k] for k in _JOINT_STATE_PATH_OUTPUTS},
+        truth=truth, target_atr=target_atr, target_known=target_known, fold_upper_ns=fold_upper_ns,
+        observation_contracts=observation_contracts, fit_rms_atr=fit_rms_atr,
+        train_known_counts=train_known_counts, train_state_known_counts=train_state_known_counts,
+        train_M=stats['base_joint_TRAIN_M'], fit_rows=fit_rows, nominal_batch_rows=nominal_batch_rows)
+    extra = dynamic_transition_loss_sums(model_output=model_output, dynamic_truth=dynamic_truth)
+    need(bool((extra['state_known_counts'] <= torch.as_tensor(stats['state_union_known_counts'], device=target_atr.device)).all())
+        and bool((extra['first_turn_known_counts'] <= torch.as_tensor(stats['first_turn_known_counts'], device=target_atr.device)).all()),
+        'DYNAMIC_BATCH_SUPPORT')
+    observed = base['observed_denominator'] + int(extra['state_known_counts'].sum()) + int(extra['first_turn_known_counts'].sum())
+    numerator = base['numerator'] + extra['numerator']
+    return {'loss': (fit_rows/nominal_batch_rows)*numerator/train_M if observed else None,
+        'numerator': numerator, 'base_joint_numerator': base['numerator'], 'dynamic_numerator': extra['numerator'],
+        'base_joint': base, 'dynamic': extra, 'observed_denominator': observed,
+        'frozen_TRAIN_M': train_M, 'zero_loss_anchor': base['zero_loss_anchor'] + extra['zero_loss_anchor'],
+        'all_null_batch': not bool(observed), 'skip_update': not bool(observed), 'optimizer_step_allowed': bool(observed)}

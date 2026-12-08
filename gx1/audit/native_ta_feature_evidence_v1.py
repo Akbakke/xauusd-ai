@@ -2692,3 +2692,415 @@ def review_h4_fit_target_path_alignment(*, source_arrays, source_array_headers, 
         'target_statistics_fits':0,'level_fits':0,'normalization_fits':0,'model_fits':0,'model_constructions':0,'NN_forwards':0,
         'optimizer_updates':0,'SCORE_rows':0,'TEST_rows':0,'forecast_or_calibration_claim':False,'economic_edge_proven':False,
         'forecast_rule_changed':False,'training_authorized':False,'trading_authority':False})
+
+
+# Opt-in dynamic-mode/turn evaluation. All arrays are caller-authenticated metadata;
+# no IO, fitting, model construction, trade rule, or probability repair occurs here.
+_DYNAMIC_LOGITS = ('dynamic_activity_logits', 'dynamic_quiet_direction_logits',
+                   'dynamic_active_direction_logits', 'first_turn_logits')
+_DYNAMIC_REFERENCES = ('own_INITIAL_F32', 'frozen_TRAIN_F64')
+_DYNAMIC_FOUR = ('QUIET_DOWN', 'QUIET_UP', 'ACTIVE_DOWN', 'ACTIVE_UP')
+_DYNAMIC_THREE = ('DOWN', 'FLAT', 'UP')
+
+
+def dynamic_transition_acceptance_contract():
+    """Predeclared bounded-test criteria; parent joint50 criteria stay separate."""
+    return _seal({'schema_version': 'gx1_dynamic_transition_acceptance_v1',
+        'timeframes': list(TIMEFRAMES), 'finite_references': list(_DYNAMIC_REFERENCES),
+        'state': 'each_TF_coarsened_NLL_and_Brier_strictly_better_both_finite_references',
+        'first_turn': 'each_TF_first_turn_NLL_and_Brier_strictly_better_both_finite_references',
+        'persistence': 'each_TF_state_and_first_turn_Brier_strictly_better_on_identical_known_cohorts',
+        'ranking': 'each_TF_first_turn_AUC_above_half_when_both_classes_exist',
+        'unsupported': 'UNKNOWN_not_qualified_no_guessed_metric',
+        'parent_requirements': 'retain_parent50_proper_score_and_all35_nonworsening_requirements',
+        'hard_alert': 'unique_argmax_binary_logit_strictly_positive_tie_unresolved',
+        'lead': 'first_confirmed_opposite_event_time_minus_issue_not_physical_pivot_time',
+        'weights_or_selection': False, 'trading_authority': False})
+
+
+def _dynamic_storage(value, shape, kind, name):
+    _need(isinstance(value, np.ndarray) and value.shape == shape, 'DYNAMIC_' + name + '_SHAPE')
+    if kind == 'float':
+        _need(value.dtype in (np.dtype('float32'), np.dtype('float64'))
+              and np.isfinite(value).all(), 'DYNAMIC_' + name + '_FLOAT')
+    elif kind == 'id':
+        _need(value.dtype == np.dtype('S64'), 'DYNAMIC_' + name + '_ID')
+    else:
+        _need(value.dtype == np.dtype(kind), 'DYNAMIC_' + name + '_DTYPE')
+    return value
+
+
+def _dynamic_validate(model_output, truth, reference_outputs, fold_upper_ns, target_contract):
+    from gx1.contracts.market_state_native_m5_targets_v1 import dynamic_transition_contract, DYNAMIC_TRANSITION_HORIZONS
+    _need(target_contract == dynamic_transition_contract(), 'DYNAMIC_CANONICAL_CONTRACT')
+    _need(type(truth) is dict and isinstance(truth.get('issue_ns'), np.ndarray), 'DYNAMIC_TRUTH')
+    issues = truth['issue_ns']; n = len(issues); shape = (n, len(TIMEFRAMES))
+    _dynamic_storage(issues, (n,), 'int64', 'ISSUE')
+    _need(n > 0 and np.all(issues > 0) and np.all(issues % TICK_NS == 0)
+          and np.all(np.diff(issues) > 0) and type(fold_upper_ns) is int
+          and 0 < fold_upper_ns and np.all(issues < fold_upper_ns), 'DYNAMIC_CLOCK')
+    for key in ('state_activity', 'state_activity_known', 'state_direction_known',
+                'first_turn', 'first_turn_known', 'current_activity',
+                'current_activity_known', 'current_direction_known',
+                'endpoint_observed', 'reversal_count_known'):
+        _dynamic_storage(truth.get(key), shape, 'bool', key)
+    for key in ('state_direction', 'current_direction'):
+        value = _dynamic_storage(truth.get(key), shape, 'int8', key)
+        _need(np.isin(value, (-1, 0, 1)).all()
+              and np.array_equal(value != 0, truth[key + '_known']), 'DYNAMIC_DIRECTION_' + key)
+    for key in ('endpoint_ns', 'current_available_ns', 'first_turn_ns', 'first_turn_risk_end_ns'):
+        _dynamic_storage(truth.get(key), shape, 'int64', key)
+    for key in ('current_segment_id', 'target_segment_id'):
+        _dynamic_storage(truth.get(key), shape, 'int64', key)
+        _need(np.all(truth[key] >= -1), 'DYNAMIC_SEGMENT_ID')
+    _dynamic_storage(truth.get('first_turn_id'), shape, 'id', 'first_turn_id')
+    count = truth.get('reversal_count')
+    _need(isinstance(count, np.ndarray) and count.shape == shape and count.dtype.kind in 'iu'
+          and np.all(count[truth['reversal_count_known']] >= 0), 'DYNAMIC_REVERSAL_COUNT')
+    censor = truth.get('first_turn_censor_reason')
+    _need(isinstance(censor, np.ndarray) and censor.shape == shape
+          and censor.dtype == np.dtype('uint8') and np.isin(censor, tuple(range(7))).all(), 'DYNAMIC_CENSOR_REASON')
+    endpoint = issues[:, None] + np.asarray(DYNAMIC_TRANSITION_HORIZONS, np.int64)[None] * 60_000_000_000
+    _need(np.array_equal(endpoint, truth['endpoint_ns']), 'DYNAMIC_EXACT_ENDPOINTS')
+    available = truth['current_available_ns']; current_known = truth['current_activity_known'] | truth['current_direction_known']
+    _need(np.all(available >= -1) and np.all(available[available >= 0] <= np.broadcast_to(issues[:, None], shape)[available >= 0])
+          and np.all(available[current_known] >= 0), 'DYNAMIC_NO_FUTURE_CURRENT')
+    for key in ('current_atr_available_ns', 'current_anchor_atr_available_ns'):
+        if key in truth:
+            stamp = _dynamic_storage(truth[key], shape, 'int64', key)
+            _need(np.all(stamp >= -1) and np.all(stamp[stamp >= 0] <= np.broadcast_to(issues[:, None], shape)[stamp >= 0]),
+                  'DYNAMIC_NO_FUTURE_CURRENT_' + key)
+    state_known = truth['state_activity_known'] | truth['state_direction_known']
+    _need(not np.any(state_known & ((endpoint >= fold_upper_ns) | ~truth['endpoint_observed'])),
+          'DYNAMIC_STATE_MATURITY')
+    first_known, positive = truth['first_turn_known'], truth['first_turn']
+    hit = first_known & positive; event_ns = truth['first_turn_ns']; risk_end = truth['first_turn_risk_end_ns']
+    issue_grid = np.broadcast_to(issues[:, None], shape)
+    _need(np.all((risk_end >= issue_grid) & (risk_end <= endpoint) & (risk_end <= fold_upper_ns))
+          and not np.any(first_known & (endpoint >= fold_upper_ns))
+          and np.all((event_ns[hit] > issue_grid[hit]) & (event_ns[hit] <= risk_end[hit])
+                     & (event_ns[hit] < fold_upper_ns))
+          and np.all(truth['first_turn_id'][hit] != b'')
+          and np.all(event_ns[~hit] == -1) and np.all(truth['first_turn_id'][~hit] == b'')
+          and not np.any(first_known & ~positive & ((endpoint >= fold_upper_ns) | (risk_end != endpoint))),
+          'DYNAMIC_FIRST_EVENT_CLOCK')
+    _need(type(reference_outputs) is dict and set(reference_outputs) == set(_DYNAMIC_REFERENCES),
+          'DYNAMIC_REFERENCE_KEYS')
+    all_outputs = {'model': model_output, **reference_outputs}
+    for name, output in all_outputs.items():
+        _need(type(output) is dict and set(output) == set(_DYNAMIC_LOGITS), 'DYNAMIC_OUTPUT_KEYS_' + name)
+        for key in _DYNAMIC_LOGITS:
+            _dynamic_storage(output[key], shape, 'float', name + '_' + key)
+    return issues, all_outputs
+
+
+def _dynamic_decode(output):
+    a, q, s, e = (output[key].astype(np.float64) for key in _DYNAMIC_LOGITS)
+    neg = lambda z: -np.logaddexp(0., z)
+    pos = lambda z: -np.logaddexp(0., -z)
+    logs = np.stack((neg(a) + neg(q), neg(a) + pos(q),
+                     pos(a) + neg(s), pos(a) + pos(s)), axis=-1)
+    up = np.logaddexp(logs[..., 1], logs[..., 3])
+    down = np.logaddexp(logs[..., 0], logs[..., 2])
+    market = np.stack((logs[..., 2], neg(a), logs[..., 3]), axis=-1)
+    _need(np.isfinite(logs).all() and np.isfinite(market).all()
+          and np.isfinite(up - down).all(), 'DYNAMIC_FINITE_DECODE')
+    return {'log4': logs, 'log3': market, 'mode_logits': up - down,
+            'activity_logits': a, 'quiet_logits': q, 'active_logits': s,
+            'event_logits': e}
+
+
+def _dynamic_argmax(logs):
+    greatest = logs.max(axis=1, keepdims=True)
+    return np.where((logs == greatest).sum(axis=1) == 1, logs.argmax(axis=1), -1)
+
+
+def _dynamic_sums(loss, brier, endpoints):
+    n = len(loss)
+    _need(loss.shape == brier.shape == endpoints.shape
+          and np.isfinite(loss).all() and np.isfinite(brier).all(), 'DYNAMIC_FINITE_SUMS')
+    weights, unique = metrics._review_weights(endpoints)
+    return {'known_count': n, 'unique_endpoint_count': unique,
+            'NLL_sum': float(loss.sum()), 'Brier_sum': float(brier.sum()),
+            'NLL': float(loss.mean()) if n else None, 'Brier': float(brier.mean()) if n else None,
+            'equal_endpoint_NLL': _mean(loss, weights), 'equal_endpoint_Brier': _mean(brier, weights),
+            'status': 'KNOWN' if n else 'UNKNOWN_NO_SUPPORT'}
+
+
+def _dynamic_binary(logits, labels, endpoints):
+    z = logits.astype(np.float64); y = labels.astype(np.bool_)
+    p = np.exp(-np.logaddexp(0., -z))
+    out = _dynamic_sums(np.logaddexp(0., np.where(y, -z, z)), np.square(p - y), endpoints)
+    positive, negative, tie = z > 0, z < 0, z == 0
+    tp = int((positive & y).sum()); fp = int((positive & ~y).sum())
+    tn = int((negative & ~y).sum()); fn = int((~positive & y).sum())
+    out.update(positive_count=int(y.sum()), negative_count=int((~y).sum()),
+        AUC=metrics.exact_auc(z, y), TP=tp, FP=fp, TN=tn, FN=fn,
+        predicted_positive_count=int(positive.sum()), unresolved_count=int(tie.sum()),
+        unresolved_positive_count=int((tie & y).sum()), unresolved_negative_count=int((tie & ~y).sum()),
+        precision=tp / (tp + fp) if tp + fp else None,
+        recall=tp / int(y.sum()) if y.any() else None,
+        hard_rule='logit>0_positive_logit<0_negative_exact_tie_unresolved')
+    return out
+
+
+def _dynamic_multiclass(logs, labels, endpoints, names):
+    labels = labels.astype(np.int64); n = len(labels); width = len(names)
+    p = np.exp(logs)
+    loss = -logs[np.arange(n), labels]
+    brier = np.square(p - np.eye(width)[labels]).sum(axis=1)
+    out = _dynamic_sums(loss, brier, endpoints)
+    pred = _dynamic_argmax(logs) if n else np.empty(0, np.int64)
+    confusion = np.zeros((width, width + 1), np.int64)
+    if n: np.add.at(confusion, (labels, np.where(pred < 0, width, pred)), 1)
+    out.update(class_order=list(names), confusion_true_by_prediction_with_unresolved=confusion.tolist(),
+        unresolved_count=int((pred < 0).sum()))
+    return out
+
+
+def _dynamic_coarsened(decoded, truth, j, rows):
+    ak, dk = truth['state_activity_known'][:, j], truth['state_direction_known'][:, j]
+    a, up = truth['state_activity'][:, j], truth['state_direction'][:, j] == 1
+    full = rows & ak & dk; only_a = rows & ak & ~dk; only_d = rows & dk & ~ak
+    known = full | only_a | only_d
+    loss = np.zeros(len(rows), np.float64); brier = np.zeros_like(loss)
+    labels = 2 * a.astype(np.int64) + up.astype(np.int64)
+    logs = decoded['log4'][:, j]
+    indices = np.flatnonzero(full)
+    loss[full] = -logs[indices, labels[full]]
+    brier[full] = np.square(np.exp(logs[full]) - np.eye(4)[labels[full]]).sum(axis=1)
+    for mask, z, y in ((only_a, decoded['activity_logits'][:, j], a),
+                       (only_d, decoded['mode_logits'][:, j], up)):
+        loss[mask] = np.logaddexp(0., np.where(y[mask], -z[mask], z[mask]))
+        brier[mask] = 2 * np.square(np.exp(-np.logaddexp(0., -z[mask])) - y[mask])
+    out = _dynamic_sums(loss[known], brier[known], truth['endpoint_ns'][known, j])
+    out.update(full4_count=int(full.sum()), activity_only_count=int(only_a.sum()),
+        direction_only_count=int(only_d.sum()),
+        Brier_convention='sum_squared_partition_mass_error_full4_or_observed_binary_partition')
+    return out
+
+
+def _dynamic_panel(decoded, truth, j, rows):
+    a, up = truth['state_activity'][:, j], truth['state_direction'][:, j] == 1
+    ak, dk = truth['state_activity_known'][:, j], truth['state_direction_known'][:, j]
+    endpoint = truth['endpoint_ns'][:, j]
+    full = rows & ak & dk; market = rows & ak & (~a | dk)
+    y4 = 2 * a.astype(np.int64) + up.astype(np.int64)
+    y3 = np.where(~a, 1, np.where(up, 2, 0))
+    out = {'state_coarsened': _dynamic_coarsened(decoded, truth, j, rows),
+           'state4': _dynamic_multiclass(decoded['log4'][full, j], y4[full], endpoint[full], _DYNAMIC_FOUR),
+           'state3': _dynamic_multiclass(decoded['log3'][market, j], y3[market], endpoint[market], _DYNAMIC_THREE)}
+    for name, key, mask, label in (
+            ('activity', 'activity_logits', rows & ak, a),
+            ('quiet_direction', 'quiet_logits', rows & ak & ~a & dk, up),
+            ('active_direction', 'active_logits', rows & ak & a & dk, up),
+            ('mode', 'mode_logits', rows & dk, up),
+            ('first_turn', 'event_logits', rows & truth['first_turn_known'][:, j], truth['first_turn'][:, j])):
+        out[name] = _dynamic_binary(decoded[key][mask, j], label[mask], endpoint[mask])
+    return out
+
+
+def _dynamic_transition_tables(decoded, truth, j, rows):
+    ca, cd = truth['current_activity'][:, j], truth['current_direction'][:, j]
+    current_known = truth['current_activity_known'][:, j] & truth['current_direction_known'][:, j]
+    future_known = truth['state_activity_known'][:, j] & truth['state_direction_known'][:, j]
+    now = 2 * ca.astype(np.int64) + (cd == 1).astype(np.int64)
+    future = 2 * truth['state_activity'][:, j].astype(np.int64) + (truth['state_direction'][:, j] == 1).astype(np.int64)
+    current_id, target_id = truth['current_segment_id'][:, j], truth['target_segment_id'][:, j]
+    segment_known = (current_id >= 0) & (target_id >= 0)
+    same = segment_known & (current_id == target_id)
+    out = {}
+    for name, segment in (('same_segment', same), ('cross_gap', segment_known & ~same),
+                           ('unresolved_segment', ~segment_known)):
+        mask = rows & current_known & future_known & segment
+        counts = np.zeros((4, 4), np.int64)
+        if mask.any(): np.add.at(counts, (now[mask], future[mask]), 1)
+        out[name] = {'known_count': int(mask.sum()), 'true_current_by_future': counts.tolist(),
+            'future_scores': _dynamic_multiclass(decoded['log4'][mask, j], future[mask],
+                                                 truth['endpoint_ns'][mask, j], _DYNAMIC_FOUR)}
+    return out
+
+
+def _dynamic_event_capture(event_logits, truth, j, rows):
+    known = rows & truth['first_turn_known'][:, j]
+    positive = known & truth['first_turn'][:, j]
+    indices = np.flatnonzero(positive)
+    ids = truth['first_turn_id'][:, j]; issues = truth['issue_ns']
+    event_ns = truth['first_turn_ns'][:, j]
+    all_ids, inverse = np.unique(ids[indices], return_inverse=True)
+    groups = len(all_ids); maximum = np.iinfo(np.int64).max
+    counts = np.bincount(inverse, minlength=groups)
+    lower = np.full(groups, maximum, np.int64)
+    upper = np.full(groups, -1, np.int64)
+    np.minimum.at(lower, inverse, event_ns[indices])
+    np.maximum.at(upper, inverse, event_ns[indices])
+    _need(np.array_equal(lower, upper), 'DYNAMIC_EVENT_ID_TIME_IDENTITY')
+    eligible = truth['current_direction_known'][indices, j] & (issues[indices] < event_ns[indices])
+    eligible_counts = np.bincount(inverse[eligible], minlength=groups)
+    alerts = event_logits[:, j] > 0
+    captured = eligible & alerts[indices]
+    first = np.full(groups, maximum, np.int64)
+    np.minimum.at(first, inverse[captured], issues[indices[captured]])
+    records = []
+    for k, event_id in enumerate(all_ids):
+        observed = first[k] != maximum
+        records.append({'first_turn_id': event_id.decode('ascii'), 'confirmation_ns': int(lower[k]),
+            'known_positive_issue_windows': int(counts[k]),
+            'eligible_issue_windows': int(eligible_counts[k]), 'eligible': bool(eligible_counts[k]),
+            'captured': bool(observed), 'missed': bool(eligible_counts[k] and not observed),
+            'earliest_captured_issue_ns': int(first[k]) if observed else None,
+            'lead_to_confirmation_ns': int(lower[k] - first[k]) if observed else None})
+    negatives = known & ~truth['first_turn'][:, j]
+    false_windows = negatives & alerts
+    return {'all_known_actual_first_turn_events': groups,
+        'eligible_actual_first_turn_events': sum(v['eligible'] for v in records),
+        'captured_actual_first_turn_events': sum(v['captured'] for v in records),
+        'missed_eligible_actual_first_turn_events': sum(v['missed'] for v in records),
+        'actual_events_without_eligible_issue': sum(not v['eligible'] for v in records),
+        'false_positive_known_issue_windows': int(false_windows.sum()),
+        'unique_false_positive_endpoint_windows': int(np.unique(truth['endpoint_ns'][false_windows, j]).size),
+        'unknown_issue_windows': int((rows & ~truth['first_turn_known'][:, j]).sum()),
+        'records': records, 'lead_is_to_confirmation_not_backdated_physical_pivot': True,
+        'event_universe': 'known_positive_first_turn_IDs_reachable_by_declared_issue_horizon_cohort_not_independent_raw_tape_universe',
+        'false_alerts_are_windows_not_invented_market_event_clusters': True}
+
+def _dynamic_moment(values):
+    return {'count': len(values), 'sum': float(values.sum()),
+            'mean': float(values.mean()) if len(values) else None,
+            'minimum': float(values.min()) if len(values) else None,
+            'maximum': float(values.max()) if len(values) else None}
+
+
+def _dynamic_discrepancy(decoded, truth, j, rows):
+    current_id, target_id = truth['current_segment_id'][:, j], truth['target_segment_id'][:, j]
+    mask = rows & (current_id >= 0) & (current_id == target_id) & truth['current_direction_known'][:, j]
+    mask &= truth['state_direction_known'][:, j] & truth['first_turn_known'][:, j]
+    was_up = truth['current_direction'][:, j] == 1
+    z = decoded['mode_logits'][:, j]
+    opposite = np.exp(-np.logaddexp(0., np.where(was_up, z, -z)))
+    event = np.exp(-np.logaddexp(0., -decoded['event_logits'][:, j]))
+    actual_opposite = truth['state_direction'][:, j] != truth['current_direction'][:, j]
+    count_known = truth['reversal_count_known'][:, j]
+    return {'known_same_segment_count': int(mask.sum()),
+        'first_event_minus_mode_opposite_probability': _dynamic_moment((event - opposite)[mask]),
+        'first_event_probability_below_mode_opposite_count': int((mask & (event < opposite)).sum()),
+        'observed_endpoint_opposite_without_known_first_event_count': int((mask & actual_opposite & ~truth['first_turn'][:, j]).sum()),
+        'observed_first_event_with_endpoint_return_mode_count': int((mask & truth['first_turn'][:, j] & ~actual_opposite).sum()),
+        'known_multiple_reversal_endpoint_return_mode_count': int((mask & count_known & (truth['reversal_count'][:, j] >= 2) & ~actual_opposite).sum()),
+        'probability_discrepancy_is_diagnostic_not_joint_path_law_or_penalty': True}
+
+
+def _dynamic_infinite_summary(wrong, brier, endpoints):
+    errors = int(wrong.sum()); n = len(wrong)
+    weights, unique = metrics._review_weights(endpoints)
+    return {'known_count': n, 'unique_endpoint_count': unique,
+        'NLL_sum': None if errors or not n else 0.0, 'NLL': None if errors or not n else 0.0,
+        'NLL_status': 'POSITIVE_INFINITY' if errors else ('FINITE' if n else 'UNKNOWN_NO_SUPPORT'),
+        'zero_assigned_probability_error_count': errors, 'Brier_sum': float(brier.sum()),
+        'Brier': float(brier.mean()) if n else None, 'equal_endpoint_Brier': _mean(brier, weights),
+        'status': 'KNOWN' if n else 'UNKNOWN_NO_SUPPORT'}
+
+
+def _dynamic_persistence(truth, j, rows):
+    current_known = truth['current_activity_known'][:, j] & truth['current_direction_known'][:, j]
+    a, d = truth['state_activity'][:, j], truth['state_direction'][:, j]
+    ak, dk = truth['state_activity_known'][:, j], truth['state_direction_known'][:, j]
+    full = rows & current_known & ak & dk
+    only_a = rows & current_known & ak & ~dk
+    only_d = rows & current_known & dk & ~ak
+    ca, cd = truth['current_activity'][:, j], truth['current_direction'][:, j]
+    wrong = np.zeros(len(rows), bool)
+    wrong[full] = (ca[full] != a[full]) | (cd[full] != d[full])
+    wrong[only_a] = ca[only_a] != a[only_a]
+    wrong[only_d] = cd[only_d] != d[only_d]
+    known = full | only_a | only_d
+    state = _dynamic_infinite_summary(wrong[known], 2 * wrong[known].astype(np.float64),
+                                      truth['endpoint_ns'][known, j])
+    event_known = rows & truth['first_turn_known'][:, j]
+    y = truth['first_turn'][event_known, j]
+    event = _dynamic_infinite_summary(y, y.astype(np.float64), truth['endpoint_ns'][event_known, j])
+    event.update(positive_count=int(y.sum()), negative_count=int((~y).sum()), TP=0, FP=0,
+        FN=int(y.sum()), TN=int((~y).sum()), predicted_positive_count=0,
+        AUC=0.5 if y.any() and (~y).any() else None, unresolved_count=0)
+    return {'state_coarsened': state, 'first_turn': event,
+            'state_cohort': 'known_current_activity_and_mode_with_observed_future_partition',
+            'NLL_infinity_is_reported_not_clipped_or_used_as_acceptance_gain': True}
+
+
+def dynamic_transition_score_sums(*, model_output, truth, reference_outputs,
+                                  fold_upper_ns, target_contract):
+    """Pure all-issue new20-output scores; proper sums/counts and raw event ledger.
+
+    AUC, equal-endpoint means, and unique-event capture require the full declared
+    cohort; they are not averages of batch reports. Parent50 scoring is separate.
+    """
+    issues, outputs = _dynamic_validate(model_output, truth, reference_outputs,
+                                       fold_upper_ns, target_contract)
+    n = len(issues); rows = np.ones(n, bool); scores = {}
+    for name, output in outputs.items():
+        decoded = _dynamic_decode(output); per_tf = {}
+        for j, tf in enumerate(TIMEFRAMES):
+            panel = _dynamic_panel(decoded, truth, j, rows)
+            current_full = truth['current_activity_known'][:, j] & truth['current_direction_known'][:, j]
+            panel['persistence_state_cohort'] = _dynamic_coarsened(decoded, truth, j, current_full)
+            panel['transitions'] = _dynamic_transition_tables(decoded, truth, j, rows)
+            strata = {
+                'CURRENT_QUIET': truth['current_activity_known'][:, j] & ~truth['current_activity'][:, j],
+                'CURRENT_ACTIVE': truth['current_activity_known'][:, j] & truth['current_activity'][:, j],
+                'CURRENT_ACTIVITY_UNKNOWN': ~truth['current_activity_known'][:, j],
+                'CURRENT_DOWN': truth['current_direction_known'][:, j] & (truth['current_direction'][:, j] == -1),
+                'CURRENT_UP': truth['current_direction_known'][:, j] & (truth['current_direction'][:, j] == 1),
+                'CURRENT_MODE_UNKNOWN': ~truth['current_direction_known'][:, j]}
+            panel['by_current_state'] = {key: _dynamic_panel(decoded, truth, j, mask) for key, mask in strata.items()}
+            panel['event_capture'] = _dynamic_event_capture(decoded['event_logits'], truth, j, rows)
+            panel['mode_first_event_diagnostic'] = _dynamic_discrepancy(decoded, truth, j, rows)
+            panel['support'] = {'issue_rows': n, 'unique_endpoints': int(np.unique(truth['endpoint_ns'][:, j]).size),
+                'endpoint_observed': int(truth['endpoint_observed'][:, j].sum()),
+                'state_activity_known': int(truth['state_activity_known'][:, j].sum()),
+                'state_direction_known': int(truth['state_direction_known'][:, j].sum()),
+                'first_turn_known': int(truth['first_turn_known'][:, j].sum()),
+                'first_turn_unknown': int((~truth['first_turn_known'][:, j]).sum())}
+            per_tf[tf] = panel
+        scores[name] = {'per_tf': per_tf}
+    scores['persistence'] = {'per_tf': {tf: _dynamic_persistence(truth, j, rows) for j, tf in enumerate(TIMEFRAMES)}}
+    result = {'schema_version': 'gx1_native_m5_dynamic_transition_score_sums_v1',
+        'target_contract_sha256': target_contract['contract_sha256'], 'timeframes': list(TIMEFRAMES),
+        'class4_order': list(_DYNAMIC_FOUR), 'market3_order': list(_DYNAMIC_THREE),
+        'rows': n, 'issue_ns_sha256': metrics.digest(issues), 'references': scores,
+        'independent_binary_first_event_not_global_joint_path_law': True,
+        'all_issues_preserved': True, 'new_threshold_or_fit': False,
+        'unique_event_and_AUC_not_batch_additive': True, 'trading_authority': False}
+    # Serialization itself is a check: infinities must use explicit typed status.
+    json.dumps(result, sort_keys=True, allow_nan=False)
+    return result
+
+
+def dynamic_transition_acceptance(score):
+    """Return bounded-test outcome; no refitting, future selection, or parent claim."""
+    _need(type(score) is dict and score.get('schema_version') == 'gx1_native_m5_dynamic_transition_score_sums_v1',
+          'DYNAMIC_ACCEPTANCE_SCORE')
+    refs = score['references']; results = {}; failures = []; unsupported = []
+    for tf in TIMEFRAMES:
+        model, persistence = refs['model']['per_tf'][tf], refs['persistence']['per_tf'][tf]
+        tests = {}
+        for metric_name in ('state_coarsened', 'first_turn'):
+            for field in ('NLL', 'Brier'):
+                cell = model[metric_name]; key = metric_name + '_' + field + '_better_both_finite'
+                values = [refs[name]['per_tf'][tf][metric_name][field] for name in _DYNAMIC_REFERENCES]
+                value = cell[field]
+                tests[key] = None if value is None or any(v is None for v in values) else all(value < v for v in values)
+        for metric_name, model_name in (('state_coarsened', 'persistence_state_cohort'), ('first_turn', 'first_turn')):
+            cell, baseline = model[model_name], persistence[metric_name]
+            _need(cell['known_count'] == baseline['known_count'], 'DYNAMIC_PERSISTENCE_MATCHED_COHORT')
+            tests[metric_name + '_Brier_better_persistence'] = (
+                None if cell['Brier'] is None or baseline['Brier'] is None else cell['Brier'] < baseline['Brier'])
+        event = model['first_turn']
+        tests['first_turn_AUC_above_half'] = None if event['AUC'] is None else event['AUC'] > 0.5
+        results[tf] = tests
+        failures.extend(tf + ':' + key for key, value in tests.items() if value is False)
+        unsupported.extend(tf + ':' + key for key, value in tests.items() if value is None)
+    return {'schema_version': 'gx1_dynamic_transition_acceptance_result_v1',
+        'contract_sha256': dynamic_transition_acceptance_contract()['contract_sha256'],
+        'status': 'FAIL' if failures else ('UNKNOWN_NOT_QUALIFIED' if unsupported else 'PASS_BOUNDED_PREDICTIVE_CRITERIA'),
+        'per_tf': results, 'failed_checks': failures, 'unsupported_checks': unsupported,
+        'parent50_acceptance_required_separately': True, 'economic_edge_or_trading_authority': False}
