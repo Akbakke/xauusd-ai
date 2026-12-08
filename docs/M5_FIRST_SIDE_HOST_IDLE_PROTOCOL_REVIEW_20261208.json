@@ -1,0 +1,128 @@
+{
+  "schema_version": "gx1_first_side_host_idle_protocol_review_v1",
+  "observed_utc": "2026-12-08T02:54:15.275262+00:00",
+  "status": "SOURCE_TESTS_AND_IDLE_INVENTORY_PASS_FRESH_DISPATCH_CLEARANCE_PENDING",
+  "goal_status": "ACTIVE_NOT_ACHIEVED",
+  "source_commit_before": "31223610c702bb8a97c624b8d24ca7529e4a7cbf",
+  "collector": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_host_inventory_20261208_001.py",
+    "sha256": "2a47d409a7173ebe2b2658c40b1cbc4e5ec87cd781baa1beac5f7bd03d202b44"
+  },
+  "adapter": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_physical_reboot_20261208_001.py",
+    "sha256": "e700843aa1af3a62ed1ed037cd36bd31ba8d48c134087f2abb29087dc6175be1"
+  },
+  "actual_inventory": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_004.json",
+    "sha256": "d1cd4d35a4125fca0d3dc41a9fea6aad5e543f7ab248bb842f5ab394060ab379"
+  },
+  "inventory_execution_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_004_RECEIPT.json",
+    "sha256": "bb83736507eb8d4cdb43c46cd9bc01b290253acf8ff0153efaf010bb39b4cfe5"
+  },
+  "actual_inventory_complete": true,
+  "actual_unknowns": 0,
+  "actual_active_workloads": 0,
+  "Linux_processes": 39,
+  "idle_foreground_prompts": 2,
+  "exactly_one_running_WSL_VM": true,
+  "guest_coverage": {
+    "all_running_distros_observed_and_no_unknown_active_process_writer_or_lock": true,
+    "only_current_WSL_VM_observed": true
+  },
+  "source_identity_basis": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_IDENTITY_REFINEMENT_20261208_001.json",
+      "sha256": "7de0ff7a1a29085a07d0c8409b6dbe1acfa0cfe5e51be1684906f3446689f63c"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_host_identity_refinement_20261208_001.py",
+      "sha256": "9d7e891c5fd38f62321a2a50b64f71b8f0dfc02f8bf15b0d2b808e35807003e6"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_IDENTITY_GAPS_20261208_001.json",
+      "sha256": "f8fd571f8da269406f3c973467cbec32bd6bc2b82a50f977b74faa3a6666913e"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_host_identity_gaps_20261208_001.py",
+      "sha256": "360b6864b7f3da7a64e74addff43f21df04373a4e6139470b258a89d455a7ba1"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TASK_FOLDER_PROBE_20261208_001_RECEIPT.json",
+      "sha256": "72538b4f1ef17a1f3f8850f22b49933b8f9b88d59bcdf637c19e326582b1b90e"
+    }
+  ],
+  "actual_identity_refinement": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_IDENTITY_REFINEMENT_20261208_001.json",
+    "sha256": "7de0ff7a1a29085a07d0c8409b6dbe1acfa0cfe5e51be1684906f3446689f63c"
+  },
+  "actual_gap_refinement": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_IDENTITY_GAPS_20261208_001.json",
+    "sha256": "f8fd571f8da269406f3c973467cbec32bd6bc2b82a50f977b74faa3a6666913e"
+  },
+  "actual_timer_refinement": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_LINUX_TIMER_REFINEMENT_20261208_001.json",
+    "sha256": "51e092c616422eac2b9a999aa0289d4031b82ffe1d270f9e4ca454c76e2c9fd0"
+  },
+  "actual_task_path_probe_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TASK_FOLDER_PROBE_20261208_001_RECEIPT.json",
+    "sha256": "72538b4f1ef17a1f3f8850f22b49933b8f9b88d59bcdf637c19e326582b1b90e"
+  },
+  "actual_stdin_transport_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_PS_STDIN_TRANSPORT_20261208_001_RECEIPT.json",
+    "sha256": "b8420c6d27682c7d9aef6a0e36011ca74d9d53dc7e473097dc99f01d4e7b062a"
+  },
+  "pure_binding_negative_assertion_groups": 12,
+  "pure_binding_receipts": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_COLLECTOR_PREDICATE_FOCUSED_20261208_001_RECEIPT.json",
+      "sha256": "22f9b6921c170d0af13a01f78dae4852769dfc853882bf99108a152aa9f7adee"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_COLLECTOR_PREDICATE_FOCUSED_20261208_002_RECEIPT.json",
+      "sha256": "e931c3b02a7d8d719917ccfd36ada495b87be68bc6bb8f534815ea5fa41ea7e5"
+    }
+  ],
+  "adapter_focused_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_REBOOT_ADAPTER_FOCUSED_20261208_002_RECEIPT.json",
+    "sha256": "aaa9c23b297ef95b39a3c7eca8bdfa33cae760064682730ea4b1b28ea16b4fbe"
+  },
+  "adapter_synthetic_assertion_groups": 26,
+  "reused_execution_guard_new_cases": 25,
+  "reused_execution_guard_legacy_cases": 14,
+  "corrections": [
+    "Long PS source/config exceeded Windows command-line limit; actual stdin/gzip/SHA echo and full diagnostic prove short848-char bootstrap, no transport source mutation.",
+    "Native limited-information image query resolves protected image paths; exact current SCM/task/script and file/signature bytes qualify measured roles.",
+    "Correct previous path-string SHA versus file-content SHA comparison; task EnginePID equals actual guard action PID in measured scheduler.",
+    "Trailing task-folder separator caused COM query error; exact normalized-folder probe succeeds with zero instances for both queued COM registrations. COM binary identity remains unresolved and no utility claim is made.",
+    "Two exact Linux Python maintenance roles and four dormant unit/package/service proofs; no generic Python or unknown active workload exception.",
+    "Pure predicate test first extracted functions into child scope; corrected only test dot-sourcing; consumed failure preserved."
+  ],
+  "kernel_role_basis_is_bounded_normal_OS_inference": true,
+  "primary_OS_sources": [
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/finding-the-process-id",
+    "https://devblogs.microsoft.com/oldnewthing/20180717-00/?p=99265/",
+    "https://learn.microsoft.com/en-us/windows/win32/api/taskschd/ne-taskschd-task_state",
+    "https://learn.microsoft.com/en-us/windows/win32/api/taskschd/nf-taskschd-iregisteredtask-getinstances"
+  ],
+  "WARM_metadata_helper": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_warm_metadata_20261208_001.py",
+    "sha256": "a2a0fc497eabf0b1b53cbca4ca57865c7d47162c5f6c357d1fb87e7dc984b318"
+  },
+  "WARM_metadata_source_review": "Root plus independent actual-JSON review: use ownINITIAL_PLAN.metadata.runtime, accept3actual.ps1 source owners; all prepublication checks retained; no execution yet.",
+  "WARM_backup_pack": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_warm_backup_pack_20261208_001.py",
+    "sha256": "4f611574c79058815fe36bbb31f12e619f02fb6155ec53a612d2cab22de5669b"
+  },
+  "WARM_mac_backup_operator": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_warm_mac_backup_20261208_001.py",
+    "sha256": "cb22a4496ee434e94b8cd950030eeb310f960507329148e860516e7eae5c360d"
+  },
+  "backup_adapter_source_review": "Independent source review PASS, actual configuration/validate-only/archives not yet run. FINAL exact9, SOURCE bounded direct refs plus explicit metadata-only source_evidence. Frozen cores unchanged.",
+  "actual_physical_reboots": 0,
+  "actual_WARM_COLD_SCI_invocations": 0,
+  "model_or_target_or_worker_changes": 0,
+  "training_authority_granted": false,
+  "TEST_authority_granted": false,
+  "next": "Publish current-source WARM Q only; verify preserved ownINITIAL/DATA; take new wholehost inspection under current lock and dispatch exactlyone nonforce physical Windows restart. Verify newWindowsBootId/event/UTC plus newWSLUUID and all guards; compilepostbootruntimeproof/WARMplan, preflight/physicalSOURCE/one-useadmit. Then ownWARM/COLD/full10 beforeonefreshSCI; no ML redesign/HPO."
+}

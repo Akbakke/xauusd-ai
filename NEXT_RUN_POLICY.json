@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T02:00:51.638957+00:00",
+  "observed_utc": "2026-12-08T02:54:15.275262+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS",
+  "status": "M5_FIRST_SIDE_CONDITIONAL_IDLE_PROTOCOL_QUALIFIED_NEXT_WARM",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Complete bounded current-host identity refinement and qualify actual idle; use one nonforce physical Windows reboot before EACH optimizer job, then current runtime/signed200W and exact one-use WARM/COLD/full10 before one fresh SCI. Reuse completed DATA/INITIAL and all unchanged tests.",
+  "next_action": "Publish current-source WARM Q only; verify preserved ownINITIAL/DATA; take new wholehost inspection under current lock and dispatch exactlyone nonforce physical Windows restart. Verify newWindowsBootId/event/UTC plus newWSLUUID and all guards; compilepostbootruntimeproof/WARMplan, preflight/physicalSOURCE/one-useadmit. Then ownWARM/COLD/full10 beforeonefreshSCI; no ML redesign/HPO.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS",
+    "status": "M5_FIRST_SIDE_CONDITIONAL_IDLE_PROTOCOL_QUALIFIED_NEXT_WARM",
     "observed_utc": "2026-12-07T20:51:01.885606+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,8 +33892,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS",
-      "observed_utc": "2026-12-08T02:00:51.638957+00:00",
+      "status": "M5_FIRST_SIDE_CONDITIONAL_IDLE_PROTOCOL_QUALIFIED_NEXT_WARM",
+      "observed_utc": "2026-12-08T02:54:15.275262+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Complete bounded current-host identity refinement and qualify actual idle; use one nonforce physical Windows reboot before EACH optimizer job, then current runtime/signed200W and exact one-use WARM/COLD/full10 before one fresh SCI. Reuse completed DATA/INITIAL and all unchanged tests.",
+      "next_action": "Publish current-source WARM Q only; verify preserved ownINITIAL/DATA; take new wholehost inspection under current lock and dispatch exactlyone nonforce physical Windows restart. Verify newWindowsBootId/event/UTC plus newWSLUUID and all guards; compilepostbootruntimeproof/WARMplan, preflight/physicalSOURCE/one-useadmit. Then ownWARM/COLD/full10 beforeonefreshSCI; no ML redesign/HPO.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42761,7 +42761,7 @@
         "optional_new_C_phase_week_readout": "NOT_PERFORMED_AFTER_PREDECLARED_NECESSARY_CONDITIONS_FAILED",
         "next_fit_authorized": false
       },
-      "current_blocker": "PHYSICAL_REBOOT_HOST_IDENTITY_REFINEMENT_AND_ACTUAL_POSTBOOT_PROOF_UNQUALIFIED",
+      "current_blocker": "FRESH_WARM_SOURCE_Q_PHYSICAL_REBOOT_POSTBOOT_PLAN_AND_MECHANICS_PENDING",
       "latest_goal_1_4_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_GOAL_1_4_FINAL_REVIEW_20261205_001.json",
         "sha256": "0c80ecf6e429ea00d187ca8a72b7e17fbb9fa97a99d2fc9e18a74816aba3a198"
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS",
+        "status": "M5_FIRST_SIDE_CONDITIONAL_IDLE_PROTOCOL_QUALIFIED_NEXT_WARM",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46218,7 +46218,7 @@
         "sha256": "b40065a25c03198ccdc7df85c480a294070269c890b9864eef2bc7bd07a2d1fb"
       },
       "next_first_side_candidate": {
-        "status": "INITIAL_QUALIFIED_CONSUMED_REBOOT_IDENTITY_REFINEMENT_NOT_ADMITTED",
+        "status": "INITIAL_QUALIFIED_WARM_SOURCE_Q_NOT_YET_PUBLISHED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SOURCE_SCOPE_20261207_001.json",
           "sha256": "9c15388763c62ca4ea79a67aaeac712df897089a85ee3dcb134522518c66f4ba"
@@ -46447,7 +46447,7 @@
           "sha256": "1e425b5b126acaea1a45c84ee44857e226a18d91ff2876b4e3b94e8a6c560c62"
         },
         "physical_reboot_preparation": {
-          "status": "SOURCE_AND_ADAPTER_PASS_HOST_IDENTITY_REFINEMENT_REQUIRED",
+          "status": "SOURCE_TESTS_AND_IDLE_INVENTORY_PASS_FRESH_DISPATCH_CLEARANCE_PENDING",
           "scope_authorization": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json",
             "sha256": "de564a3bdfcd2ac1e805104b9a4d763899d4be2f2bdf96e7b55fe3bd93b94198"
@@ -46466,10 +46466,27 @@
             "sha256": "2125dae2670a172556423525ffaaf4bc271a0bea1ae2c9073f0f690adb4e1b11"
           },
           "latest_inventory": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_003.json",
-            "sha256": "9d0508f719e44620f537374420b5d61bbc22f5d83b719492d0407d7d80635cdd"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_004.json",
+            "sha256": "d1cd4d35a4125fca0d3dc41a9fea6aad5e543f7ab248bb842f5ab394060ab379"
           },
-          "whole_host_idle_qualified": false
+          "whole_host_idle_qualified": false,
+          "protocol_review": {
+            "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_HOST_IDLE_PROTOCOL_REVIEW_20261208.json",
+            "sha256": "c1e2deea8e40739c42a4035c9cea143a64581788b4d103f9c1547511fde97e0c"
+          },
+          "whole_host_idle_qualified_at_inventory004": true
+        },
+        "WARM_metadata_helper": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_warm_metadata_20261208_001.py",
+          "sha256": "a2a0fc497eabf0b1b53cbca4ca57865c7d47162c5f6c357d1fb87e7dc984b318"
+        },
+        "WARM_backup_pack": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_warm_backup_pack_20261208_001.py",
+          "sha256": "4f611574c79058815fe36bbb31f12e619f02fb6155ec53a612d2cab22de5669b"
+        },
+        "WARM_mac_backup_operator": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_warm_mac_backup_20261208_001.py",
+          "sha256": "cb22a4496ee434e94b8cd950030eeb310f960507329148e860516e7eae5c360d"
         }
       }
     },

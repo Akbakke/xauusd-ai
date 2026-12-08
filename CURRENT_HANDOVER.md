@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS`.
+`M5_FIRST_SIDE_CONDITIONAL_IDLE_PROTOCOL_QUALIFIED_NEXT_WARM`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for senere LONG i oppgang,
 SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved verifisert
@@ -109,17 +109,32 @@ Korrigert privatadaptere700 består26syntetiske grupper og uavhengig kilde-revie
 fersk innsamling under dispatch-lås, fersk pre-ref i INTENT/dispatch, kanoniskUTC
 og full runtime/type-kontroll. Rootverify må bruke `dispatch.pre_inspection`.
 [Adapter/aktuell inspeksjon](docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_ADAPTER_REVIEW_20261208.json).
-Inventar003 er COMPLETE/0lesefeil,39Linuxprosesser/toidleprompts; Windows task-
-innsamlingsfeilen er rettet uten actionkjøring. To eksakte Python-systemtjenester
-har nå root/script/argumentbevis. Avklar kun observerte Windows-identiteter,
-tjeneste-/VM-aktivitet og de kjente GX1-maintainerne med avgrenset readonlyrefinement.
-Bare to tasks var Running (GX1-vaktene); Ready/Queued er ingen automatisk dom om
-aktiv forskning. Ingen faktiskhelmaskin-idle eller omstartskvittering er kvalifisert. Gamle helpers/kvitteringer
-relanseres ikke. Andreprosjekter/ukjent aktivt arbeid blokkerer; aldri force eller
-prosessdrap. GPU-idle alene er ikke helmaskin-tomgang. Bekreft ny fysiskWindowsboot,
-fersk signerttelemetri og alle vakter før HVER optimizerjobb, også WARM/COLD;
-bare WSL-boot eller07/19-skjema oppfyller ikke kravet. Ingen PC-omstart er utført
-i nullupdatefasen. Inspeksjonen fra08.12 er observasjon, ikke omstartsklarering.
+Inventar004 på frystcollector2a47 er COMPLETE/0lesefeil/0ukjente/0aktivearbeidslaster,
+39Linuxprosesser/toidleprompts, eksakténHCS-VM eierWSL og full gjesteprosessdekning.
+[Nyeste protokollbevis](docs/M5_FIRST_SIDE_HOST_IDLE_PROTOCOL_REVIEW_20261208.json).
+Nativeimage/SCM/signatur/registreringsbevis avklarer de målte Windows-rollene.
+47queuede signerte OS-actionmaler og to eksakte COM-registreringer kontrolleres med
+ferske AdminGetInstances(0). Trailingfolder-feilen er målt/rettet; null instanser
+ved beggeCOM-probene. COM-binæridentitet/nytte er fortsatt uavklart, ikke aktivejobber.
+Tre kernelroller følger av målte Session0/System4-parent/identitet; vmmemWSL og
+Cowork kvalifiseres bare med eksaktWSL/HCS-eier og fullgjestedekning. Alle nye,
+endrede eller uavklarte arbeidslaster blokkerer. Ready/Disabled er ikke utførelse.
+
+Tolv rene negative bindingstester består på faktiske PowerShell-funksjoner; første
+fixture-scopefeil er bevart. Adapterens26grupper og guardens25nye/14legacy gjenbrukes.
+Windows lange kommandotekst bruker målt stdin/gzip-overføring; ingen lange encodedargs.
+Ingen faktisk PC-omstart, WARM-plan eller optimizerjobb er utført/admitert ennå.
+Inventar004 er tidsavgrenset observasjon, ikke framtidig dispatchklarering.
+
+Neste: kjør kun egen WARM-kildeQ før fysiskomstart. Metadatakompilatora2a0 har
+rettet de to målte feltene (INITIAL_PLAN.metadata.runtime og3ps1eiere); øvrig
+plan/spec/17inputs/2oppdateringer er uendret. EtterQ: verifisert fysiskbevaring,
+fersk helmaskin-kontroll under lås, én `shutdown.exe /r /t 0`, nyWindowsBootId/
+bootevent/UTC og nyWSLUUID. Deretter ferskpostinspeksjon, runtime/signert200W,
+WARM-plan+runtimeproof, preflight/fysiskSOURCE/engangsadmisjon. WARM-arkivene er
+kildevurdert, ikke kjørt: pack4f611574/Maccb22a449, FINAL9; frosne kjerner beholdt.
+Ingen force/prosessdrap eller gammel engangsplan relanseres. Før HVER optimizerjobb,
+også COLD/SCI, kreves egen ny fysisk oppstart. Alle grenser og TEST-seglet beholdes.
 
 Gjenbruk fullført DATA/INITIAL, inputs, fysisk dekning og uendrede beståtte tester.
 Bare konkret execution-/omstartsblokkering rettes nå; ingen ny MLdesign eller HPO.
