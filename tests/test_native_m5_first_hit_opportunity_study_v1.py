@@ -218,6 +218,11 @@ class TrainingWorkerTests(unittest.TestCase):
                 isinstance(x,ast.Name)and x.id=='_first_side_model'or isinstance(x,ast.Constant)and x.value=='first_side'
                 for x in ast.walk(n.test))]
             self.assertEqual(len(guards),1);node.body.remove(guards[0])
+            joint=[n for n in node.body if isinstance(n,ast.If)and any(
+                isinstance(x,ast.Name)and x.id=='_joint_model'or isinstance(x,ast.Constant)and x.value=='joint'
+                for x in ast.walk(n.test))]
+            self.assertEqual(len(joint),int(name in('_forward','_readout')))
+            for branch in joint:node.body.remove(branch)
             self.assertEqual(ast.dump(node,include_attributes=False),ast.dump(previous[name],include_attributes=False),name)
         guards=[n for n in tree.body if isinstance(n,ast.If)and any(isinstance(x,ast.Call)and isinstance(x.func,ast.Name)and x.func.id=='main'for x in ast.walk(n))]
         self.assertEqual(len(guards),1);self.assertGreater(guards[0].lineno,max(n.lineno for n in tree.body if isinstance(n,ast.FunctionDef)))
@@ -510,3 +515,209 @@ class FixedFirstSideHistoricalReuseTests(unittest.TestCase):
                 else:docs['warm_result']['gradient_contact']['parameter_gradient_witness']['encoder_data_gradient_L2']=0.
                 with patch.object(worker.execution,'_first_side_reboot_read',return_value={}):
                     with self.assertRaises(ValueError):worker._training_scientific_prerequisites(plan,docs,plan['metadata']['model_contract'])
+
+# Joint worker tests use only declared synthetic packets/stubs; no native model or payload.
+def joint_tiny(n=98):
+    issue=1609715100000000000+np.arange(n,dtype=np.int64)*300000000000;source=100+10*np.arange(n,dtype=np.int64)
+    known=np.ones((n,5),bool);known[-2:]=False;active=known.copy();active[::3]=False
+    side=active.copy();side[::2]=False;up=side.copy();up[::3]=False
+    truth={'issue_ns':issue,'activity_known':known,'activity':active,'state_hlc_observed':known.copy(),
+        'side_known':side,'side_up':up}
+    for key in('mature','nominal_complete','partial_range_active','provider_hlc_observed','state_window_complete','target_present'):
+        truth[key]=np.zeros((n,5),bool)
+    truth['target_start_ns']=np.broadcast_to(issue[:,None],(n,5)).copy();truth['validity_ns']=truth['target_start_ns'].copy()
+    mask=np.ones((n,5,7),bool);mask[-2:]=False;mask[0,4,1:]=False
+    y=np.broadcast_to(np.array([-1.,-2.,1.,3.,-4.,2.,5.]),(n,5,7)).copy();y[~mask]=np.nan
+    target={'issue_ns':issue,'source_rows':source,'target_atr':y,'target_mask':mask,
+        'target_available_ns':np.where(mask,issue[:,None,None]+np.array([5,15,60,240,1440])[None,:,None]*60_000_000_000,-1),
+        'state_truth':truth}
+    masks={'A':known,'C':known&active&truth['state_hlc_observed'],'S':side}
+    stats={'rows':n,'state_factory_logits_float32':{k:[0.]*5 for k in('A','C','S')},
+        'factory_decoded_mean_atr_float32':np.tile([-1.,-2.,1.,3.,-4.,2.,5.],(5,1)).tolist(),
+        'fit_mean_atr_float64':np.tile([-1.,-2.,1.,3.,-4.,2.,5.],(5,1)).tolist(),
+        'fit_rms_atr_float64':np.ones((5,7)).tolist(),'state_probability_float64':{k:[.5]*5 for k in('A','C','S')},
+        'state_known_counts':{k:v.sum(axis=0).tolist()for k,v in masks.items()},
+        'known_counts':mask.sum(axis=0).tolist(),'unknown_counts':(~mask).sum(axis=0).tolist(),
+        'global_TRAIN_M':int(known.sum()+mask.sum())}
+    return target,stats
+
+
+class JointStub(torch.nn.Module):
+    def __init__(self,stats):
+        super().__init__();self.weight=torch.nn.Parameter(torch.zeros(()));self.child=torch.nn.Dropout(.1);self.child.eval()
+        self.register_buffer('joint_state_factory_logits',torch.tensor([stats['state_factory_logits_float32'][k]for k in('A','C','S')],dtype=torch.float32))
+        self.register_buffer('joint_factory_mean_atr',torch.tensor(stats['factory_decoded_mean_atr_float32'],dtype=torch.float32))
+        self.research_objective={'model_function':worker.execution.JOINT_MODEL_FUNCTION,'horizon_minutes':[5,15,60,240,1440]}
+    def forward(self,**features):
+        n=len(next(iter(features.values())));path=self.joint_factory_mean_atr[None].expand(n,-1,-1)
+        return {**{k:self.joint_state_factory_logits[j][None].expand(n,-1)for j,k in enumerate(worker.JOINT_OUTPUT_KEYS[:3])},
+            'joint_path_mean_atr':path,'joint_path_prediction_valid':torch.ones_like(path,dtype=torch.bool)}
+    def trainable_named_parameters(self):return list(self.named_parameters())
+
+
+class JointDataInitialWorkerTests(unittest.TestCase):
+    def test_joint_support_uses_existing_prefit_shape_all_masks_and_tail(self):
+        target,_=joint_tiny();before={k:v.copy()for k,v in target.items()if isinstance(v,np.ndarray)}
+        support=worker.joint_batch_support(target)
+        self.assertEqual(set(support),{'rows','batch_rows','batches','tail_rows','state_known_counts_by_batch','continuous_known_counts_by_batch','any_known_by_batch','all_batches_any_known'})
+        self.assertEqual((support['rows'],support['batch_rows'],support['batches'],support['tail_rows']),(98,96,2,2))
+        self.assertEqual(support['any_known_by_batch'],[True,False]);self.assertFalse(support['all_batches_any_known'])
+        self.assertEqual(support['state_known_counts_by_batch']['A'],[[96]*5,[0]*5]);self.assertEqual(support['continuous_known_counts_by_batch'][0][4],[96,95,95,95,95,95,95])
+        for k,v in before.items():np.testing.assert_array_equal(v,target[k])
+    def test_data_guard_accepts_only_own_two_reads_and_immutable_stage(self):
+        hooks=[];plan={'inputs':{'state_arrays':fake_ref('/synthetic/STATE.npz'),'raw_arrays':fake_ref('/synthetic/RAW.npz')},'output_root':'/synthetic/new'}
+        with patch('sys.addaudithook',side_effect=hooks.append):guard=worker._joint_data_guard(plan)
+        audit=hooks[0]
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/STATE.npz','rb',0))
+        guard['enabled']=True
+        for name in('STATE','RAW'):audit('open',('/synthetic/'+name+'.npz','rb',0))
+        import os
+        flags=os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_BINARY',0)
+        audit('open',('/synthetic/new/.JOINT_TARGETS.npz.staging.'+'a'*32,None,flags))
+        self.assertEqual(guard['physical_payload_opens'],{'/synthetic/STATE.npz':1,'/synthetic/RAW.npz':1,'/synthetic/new/JOINT_TARGETS.npz':1})
+        for path,mode in(('/synthetic/RAW.npz','wb'),('/synthetic/OTHER.npz','rb'),('/synthetic/new/JOINT_TARGETS.npz','wb'),('/synthetic/new/.JOINT_TARGETS.npz.other','rb')):
+            with self.assertRaises(PermissionError):audit('open',(path,mode,0))
+    def test_joint19_publisher_preserves_UNKNOWN_nan_and_exact_bytes(self):
+        import tempfile
+        target,_=joint_tiny(4);arrays={k:v for k,v in target.items()if k!='state_truth'}
+        arrays.update({'state__'+k:v for k,v in target['state_truth'].items()})
+        headers={k:{'shape':list(v.shape),'dtype':v.dtype.str,'sha256':worker.base.digest(v)}for k,v in arrays.items()}
+        self.assertEqual(len(arrays),19)
+        with tempfile.TemporaryDirectory(prefix='gx1-joint19-synthetic-')as tmp:
+            root=Path(tmp);saved=worker._publish_joint_targets(root,arrays,headers)
+            self.assertEqual(saved['array_headers'],headers)
+            with np.load(saved['arrays']['path'],allow_pickle=False)as archived:self.assertTrue(np.isnan(archived['target_atr'][-1]).all())
+            loaded=old.decode_npz(saved['arrays'],headers)
+            self.assertEqual({k:worker.base.digest(v)for k,v in loaded.items()},{k:h['sha256']for k,h in headers.items()})
+        bad=copy.deepcopy(headers);bad['target_atr']['sha256']='0'*64
+        with patch('gx1.contracts.immutable_event_authority_v1._publish_bytes')as publish:
+            with self.assertRaisesRegex(ValueError,'PREPUBLICATION_19_HEADERS'):worker._publish_joint_targets(Path('/synthetic'),arrays,bad)
+            publish.assert_not_called()
+    def test_joint_context_decodes19_once_exact_provider_join_and_support(self):
+        from gx1.contracts import native_m5_low_adverse_targets_v1 as joint
+        target,stats=joint_tiny();task={'rows':98};cert={'array_headers':{}};stats['prefit_batch_support']=worker.joint_batch_support(target);stats['state_prior']={'contract_sha256':'2'*64}
+        flat={k:v for k,v in target.items()if isinstance(v,np.ndarray)};binding={'genuine':True}
+        provider=types.SimpleNamespace(issue_ns=target['issue_ns'],source_row=target['source_rows'].copy(),input_ready=np.ones(98,bool),input_binding=lambda norm:binding)
+        docs={'task_contract':task,'target_certificate':cert,'fit_statistics':stats,'normalization':{},'input_binding':binding}
+        plan={'inputs':{'feature_snapshot':{},'target_arrays':{}},'metadata':{'batch_support':stats['prefit_batch_support']}}
+        keys=('feature_archive_decodes','feature_arrays_decoded','context_loads','target_archive_decodes','target_arrays_decoded');counts=dict.fromkeys(keys,0)
+        with patch.object(joint,'require_joint_model_data',return_value=(task,cert,stats)),patch.object(joint,'unflatten_joint_targets',return_value=target),patch.object(joint,'make_joint_target_certificate',return_value=cert),patch('gx1.audit.build_native_m5_ta_feature_cache_v1.load_snapshot',return_value=provider),patch.object(old,'decode_npz',return_value=flat)as decode:
+            ctx=worker._joint_context(plan,docs,counts);self.assertTrue(ctx['joint']);self.assertEqual(counts['target_arrays_decoded'],19);self.assertEqual(counts['feature_arrays_decoded'],27);decode.assert_called_once();self.assertTrue(all(not v.flags.writeable for v in flat.values()))
+            provider.source_row=np.arange(98)
+            with self.assertRaisesRegex(ValueError,'JOINT_EXACT_PROVIDER_JOIN'):worker._joint_context(plan,docs,dict.fromkeys(keys,0))
+    def test_joint_forward_uses_same_nine_genuine_inputs_no_future_masks(self):
+        target,stats=joint_tiny(4);model=JointStub(stats);keys={'k'+str(i)for i in range(9)};gathers=[]
+        def gather(rows,max_rows):gathers.append(rows.copy());return {k:np.zeros((len(rows),1),np.float32)for k in keys}
+        ctx={'provider':types.SimpleNamespace(gather=gather),'target':target,'input_binding':{}}
+        counts=dict.fromkeys(('provider_packet_gathers','NN_forwards','forward_rows'),0)
+        with patch('gx1.contracts.market_state_ta_integrated_model_v1._native_bar_feature_keys',return_value=keys),patch('gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer.model_finite_check_scope',return_value=contextlib.nullcontext()):
+            value=worker._forward(model,ctx,np.arange(4),counts);self.assertEqual(set(value),set(worker.JOINT_OUTPUT_KEYS));np.testing.assert_array_equal(gathers[0],target['source_rows']);self.assertEqual(counts['forward_rows'],4)
+        for key in worker.JOINT_OUTPUT_KEYS:
+            value=model(dummy=torch.zeros(4,1));value[key]=value[key][...,:1]
+            with self.assertRaisesRegex(ValueError,'JOINT_RAW_FORWARD'):worker._joint_forward_output(value,4,torch.device('cpu'))
+    def test_full_population_score_routes_frozen_F64_without_refit_or_batch_AUC(self):
+        target,stats=joint_tiny();task={'fit_cutoff_ns':1,'observation_contracts':{},'timeframes':['M5','M15','H1','H4','D1']};model=JointStub(stats)
+        prediction={k:v.numpy()for k,v in model(dummy=torch.zeros(98,1)).items()};calls=[]
+        def score(**kw):
+            calls.append(kw);self.assertIs(kw['truth'],target['state_truth']);self.assertIs(kw['target_known'],target['target_mask']);self.assertEqual(len(kw['model_output']['activity_logits']),98)
+            return {'denominator':stats['global_TRAIN_M'],'per_tf':{tf:{'binary':{k:{'known_count':stats['state_known_counts'][k][j]}for k in('A','C','S')},'continuous':[{'known_count':v}for v in stats['known_counts'][j]]}for j,tf in enumerate(task['timeframes'])}}
+        with patch('gx1.contracts.market_state_ta_integrated_objective_v1.joint_state_path_score_sums',side_effect=score):report=worker.joint_initial_scores(prediction,target,stats,task)
+        self.assertEqual(len(calls),2);self.assertEqual(calls[0]['model_output']['activity_logits'].dtype,torch.float32);self.assertEqual(calls[1]['model_output']['activity_logits'].dtype,torch.float64)
+        self.assertIs(report['references']['model_F32'],report['references']['own_INITIAL_F32']);self.assertEqual(report['global_TRAIN_M'],stats['global_TRAIN_M']);self.assertFalse(report['generalization_or_economic_edge_proven'])
+    def test_joint_readout_B96_tail_full_factory_modes_and_all_seven_arrays(self):
+        target,stats=joint_tiny();model=JointStub(stats);ctx={'joint':True,'rows':98,'target':target,'statistics':stats,'task':{}};before=state(model);visits=[];published={}
+        def forward(model,ctx,take,counts):
+            visits.append(take.copy());counts['NN_forwards']+=1;counts['provider_packet_gathers']+=1;counts['forward_rows']+=len(take);return model(dummy=torch.zeros(len(take),1))
+        def publish(root,name,prediction):published.update(prediction);return {'arrays':fake_ref(root/name),'array_headers':{}}
+        counts={k:0 for k in worker.execution.joint_limits('initial')}
+        with patch.object(worker,'_forward',side_effect=forward),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}),patch.object(worker,'joint_initial_scores',return_value={'full_population':True})as score,patch.object(old,'_publish_qualification_npz',side_effect=publish):
+            report=worker._readout(model,ctx,counts,Path('/synthetic'));self.assertEqual([len(v)for v in visits],[96,2]);self.assertEqual(counts['score_calls'],1);self.assertEqual(state(model),before);self.assertEqual(set(published),{'issue_ns','source_rows',*worker.JOINT_OUTPUT_KEYS});self.assertTrue(report['actual_device_50_outputs_match_factory_exactly']);score.assert_called_once()
+    def test_wrong_joint_factory_fails_before_publication_and_restores_modes(self):
+        target,stats=joint_tiny(4);model=JointStub(stats);ctx={'joint':True,'rows':4,'target':target,'statistics':stats,'task':{}};before=state(model);value=model(dummy=torch.zeros(4,1));value['side_logits']=value['side_logits']+.01
+        with patch.object(worker,'_forward',return_value=value),patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}),patch.object(old,'_publish_qualification_npz')as publish:
+            with self.assertRaisesRegex(ValueError,'JOINT_ACTUAL_DEVICE_F32_FACTORY'):worker._readout(model,ctx,{k:0 for k in worker.execution.joint_limits('initial')},Path('/synthetic'))
+            publish.assert_not_called();self.assertEqual(state(model),before)
+    def test_joint_fresh_factory_reuses_checkpoint_loop_without_legacy_builder(self):
+        from gx1.models import native_m5_low_adverse_mean_v1 as joint
+        target,stats=joint_tiny(4);model=JointStub(stats);ctx={'joint':True,'rows':4,'target':target,'statistics':stats,'normalization':{},'input_binding':{}}
+        plan={'role':'initial','name':worker.execution.JOINT_NAMES['initial'],'kind':worker.execution.JOINT_MODEL_FUNCTION,'profile':worker.execution.joint_profile('initial'),'model_function':worker.execution.JOINT_MODEL_FUNCTION,'schema_version':worker.execution.JOINT_SCHEMAS['initial'],'architecture':{},'metadata':{'model_contract':model.research_objective}};docs={'task_contract':{},'target_certificate':{},'fit_statistics':{}};counts={k:0 for k in worker.execution.joint_limits('initial')};saved={}
+        def publish(path,value):saved['capsule']=value;return fake_ref(path)
+        with patch.object(worker,'_context',return_value=ctx),patch.object(core,'future_cuda_seed_and_runtime',return_value={}),patch.object(joint,'build_joint_model',return_value=model)as factory,patch.object(first_hit,'build_model')as legacy,patch.object(first_hit,'build_first_side_model')as firstside,patch.object(worker,'_state',side_effect=state),patch.object(worker,'_outside',return_value={}),patch.object(worker,'_readout',return_value={}),patch.object(core,'training_rng',return_value={'CPU':torch.get_rng_state()}),patch.object(core,'publish_checkpoint',side_effect=publish),patch.object(torch,'load',side_effect=lambda *a,**kw:saved['capsule']):
+            report=worker.execute(plan,fake_ref('/synthetic/PLAN.json'),Path('/synthetic'),docs,counts);factory.assert_called_once();legacy.assert_not_called();firstside.assert_not_called();self.assertFalse(report['old_weights_loaded']);self.assertFalse(report['training_performed']);self.assertIsNone(saved['capsule']['optimizer_state']);self.assertEqual(saved['capsule']['optimizer_updates'],0);self.assertEqual(counts['model_restores'],1)
+    def test_exact_joint_data_and_initial_preflight_return_before_claim_or_model(self):
+        for role,name in worker.execution.JOINT_NAMES.items():
+            plan={'role':role};bound={'plan_value':plan,'output_root':'/synthetic/'+name,'plan':fake_ref('/synthetic/'+name+'_PLAN.json')}
+            with patch.object(worker,'_FIREWALL',{'denied_attempts':0}),patch.object(worker,'inspect',return_value=bound),patch.object(worker.execution,'require_execution',return_value={}),patch.object(worker,'execute')as execute,patch.object(worker.base,'publish_json')as publish,patch.object(Path,'mkdir')as mkdir:
+                value=worker.run(Path(bound['plan']['path']),'1'*64,preflight=True);self.assertEqual(value['status'],'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL');execute.assert_not_called();publish.assert_not_called();mkdir.assert_not_called()
+    def test_joint_DATA_projects_once_copies_qualified_metadata_without_fitting(self):
+        from gx1.audit import native_m5_first_hit_direction_audit_v1 as audited
+        from gx1.contracts import native_m5_low_adverse_targets_v1 as joint
+        target,stats=joint_tiny(4);stats['prefit_batch_support']=worker.joint_batch_support(target);stats['state_prior']={'contract_sha256':'2'*64}
+        task={'rows':4,'horizon_minutes':[5,15,60,240,1440]};cert={'array_headers':{}};flat={'synthetic':True};root=Path('/synthetic')
+        plan={'inputs':{k:fake_ref('/synthetic/'+k+('.npz'if k.endswith('_arrays')else'.json'))for k in('state_arrays','raw_arrays','statistics_result','normalization','input_binding')},'metadata':{'batch_support':stats['prefit_batch_support']}}
+        docs={'HLC_dataset':{'array_headers':{}},'raw_headers':{}};counts={k:0 for k in worker.execution.joint_limits('data')};published={}
+        def load(binding,headers,keys,counts):counts['NPZ_file_SHA_checks']+=1;counts['NPZ_archive_decodes']+=1;counts['NPZ_arrays_decoded']+=len(keys);return {'synthetic_source':binding}
+        def publish(root,name,value):published[name]=copy.deepcopy(value);return fake_ref(root/name)
+        with patch.object(worker,'_joint_metadata',return_value=(task,cert,stats)),patch.object(audited,'load_arrays',side_effect=load)as decoded,patch.object(joint,'project_joint_fit_targets',return_value=target)as project,patch.object(joint,'make_joint_target_certificate',return_value=cert),patch.object(joint,'flatten_joint_targets',return_value=flat),patch.object(joint,'fit_joint_statistics')as fit,patch('gx1.contracts.market_state_ta_integrated_objective_v1.fit_native_future_state_train_prior')as prior,patch.object(worker,'_publish_joint_targets',return_value={'arrays':fake_ref(root/'JOINT_TARGETS.npz'),'array_headers':{}}),patch.object(worker.base,'publish_json',side_effect=publish),patch.object(worker.base,'read',side_effect=lambda ref:published[Path(ref['path']).name]):
+            report=worker._execute_joint_data(plan,docs,root,counts);project.assert_called_once();self.assertEqual(decoded.call_count,2);fit.assert_not_called();prior.assert_not_called()
+            self.assertEqual(published['FIT_STATISTICS.json'],stats);self.assertEqual(published['TASK_CONTRACT.json'],task);self.assertEqual(published['TARGET_CERTIFICATE.json'],cert);self.assertEqual(counts['NPZ_arrays_decoded'],25);self.assertEqual(counts['target_arrays_readback'],19);self.assertEqual(counts['target_statistics_fits'],0)
+            self.assertEqual(published['DATA_QUALIFICATION.json']['output_ref'],report['outputs']['joint_targets']);self.assertEqual(published['DATA_QUALIFICATION.json']['batch_support'],stats['prefit_batch_support'])
+            with patch.object(joint,'make_joint_target_certificate',return_value={'wrong':True}),patch.object(worker,'_publish_joint_targets')as save:
+                with self.assertRaisesRegex(ValueError,'JOINT_PROJECTED_CERTIFICATE_EXACT'):worker._execute_joint_data(plan,docs,root,{k:0 for k in counts})
+                save.assert_not_called()
+    def test_joint_gate_requires_exact_new_child_job_Q_and_zero_update_flags(self):
+        binding=fake_ref('/synthetic/PLAN.json');plan={'role':'initial','stage':'joint_initial','operator':fake_ref('/synthetic/worker.py'),'source_commit':'a'*40,'source_qualification':fake_ref('/synthetic/Q.json'),'source_owners':{'gx1/owner.py':'2'*64},'inputs':{'scope_authorization':worker.execution.JOINT_SCOPE}}
+        q={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','operator':plan['operator'],'source_commit':plan['source_commit'],'scope_authorization':worker.execution.JOINT_SCOPE,'source_owner_scopes':{worker.execution.JOINT_SCHEMAS['initial']:plan['source_owners']}}
+        gate={'status':'PREPARED_NOT_ADMITTED','plan':binding,'source_qualification':plan['source_qualification'],'execution_authorized':False,'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':0,**{k:False for k in('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','relaunch_authorized')}}
+        node={'scope_authorization':worker.execution.JOINT_SCOPE,'source_preparation_authorized':True,'source_qualification':plan['source_qualification'],'jobs':{'initial':{'stage':plan['stage'],'plan':binding}}}
+        work={'joint_state_path_candidate':{'data_initial_dispatch':node}};policy={**{k:False for k in worker.FLAGS},'current_work':{'direction_low_adverse_work':work},plan['stage']:gate}
+        with patch.object(worker.execution,'is_joint',return_value=True),patch.object(worker.base,'read',return_value=q),patch.object(worker.previous,'_physical_backups')as backup:
+            worker._joint_gate(policy,plan,binding,admitted=False)
+            for key in worker.FLAGS:
+                bad=copy.deepcopy(policy);bad[key]=True
+                with self.assertRaisesRegex(ValueError,'JOINT_ROLE_FLAGS'):worker._joint_gate(bad,plan,binding,admitted=False)
+            gate.update(status='ADMITTED_ONE_USE',execution_authorized=True,remaining_invocations=1,SOURCE_backup_verified=True,SOURCE_backup={});work.update(active_stage=plan['stage'],active_plan=binding,prepared_plan=None)
+            worker._joint_gate(policy,plan,binding,admitted=True);backup.assert_called_once()
+            gate['training_authorized']=True
+            with self.assertRaisesRegex(ValueError,'JOINT_ZERO_UPDATE_ONE_USE'):worker._joint_gate(policy,plan,binding,admitted=True)
+    def test_joint_initial_ownDATA_claim_and_output_mismatches_precede_model_contract(self):
+        from gx1.models import native_m5_low_adverse_mean_v1 as joint
+        target,stats=joint_tiny(4);task={'rows':4,'horizon_minutes':[5,15,60,240,1440]};cert={'array_headers':{}};stats['state_prior']={'contract_sha256':'2'*64};support=worker.joint_batch_support(target)
+        names=('scope_authorization','statistics_result','statistics_review','design','data_result','data_terminal','data_qualification','target_arrays','target_certificate','task_contract','fit_statistics','feature_snapshot','feature_archive','normalization','input_binding','recipe_reference')
+        inputs={k:fake_ref('/synthetic/'+k+('.npz'if k in('target_arrays','feature_archive')else'.json'))for k in names}
+        binding=fake_ref('/synthetic/'+worker.execution.JOINT_NAMES['initial']+'_PLAN.json');spec={'model_function':worker.execution.JOINT_MODEL_FUNCTION}
+        plan={'role':'initial','inputs':inputs,'source_commit':'a'*40,'metadata':{'batch_support':support,'model_contract':spec,'runtime':{}},'architecture':{},'existing_input_physical_backup':{}}
+        claim=fake_ref('/synthetic/data/CLAIM.json');data={'complete':True,'data_qualified':True,'model_ready':True,'test_data_used':False,'role':'data','schema_version':worker.execution.JOINT_SCHEMAS['data']+'_result','plan':fake_ref(worker.execution.EVIDENCE/(worker.execution.JOINT_NAMES['data']+'_PLAN.json')),'claim':claim,**{k:True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged')},'outputs':{'joint_targets':inputs['target_arrays'],**{k:inputs[k]for k in('task_contract','target_certificate','fit_statistics','data_qualification')}}}
+        terminal={'status':'COMPLETE','exit_code':0,'test_data_used':False,'result':inputs['data_result'],'plan':data['plan'],'claim':claim}
+        q={'schema_version':worker.execution.JOINT_SCHEMAS['data']+'_data_qualification',**{k:True for k in('model_ready','data_qualified','all_issue_axis_and_UNKNOWN_preserved','reused_metadata_byte_exact')},'target_statistics_fits':0,'prior_fits':0,'input_normalization_refit':False,'future_target_metadata_as_forward_input':False,'output_ref':inputs['target_arrays'],'output_array_headers':{},'statistics_result':inputs['statistics_result'],'rows':4,'horizon_minutes':task['horizon_minutes'],'input_normalization':inputs['normalization'],'input_binding':inputs['input_binding'],'batch_support':support,'state_prior_sha256':'2'*64,**{k:inputs[k]for k in('task_contract','target_certificate','fit_statistics')}}
+        docs={k:{}for k in names if k not in('target_arrays','feature_archive')};docs.update(task_contract=task,target_certificate=cert,fit_statistics=stats,data_result=data,data_terminal=terminal,data_qualification=q,recipe_reference={'inputs':{k:inputs[k]for k in('feature_snapshot','feature_archive')}},feature_snapshot={'archive':inputs['feature_archive'],'arrays':list(range(27))})
+        pref=fake_ref(worker.base.POLICY)
+        def read(ref):return {}if ref==pref else docs[next(k for k,v in inputs.items()if v==ref)]
+        def git(*args):return 'work/gx1-current'if args==('branch','--show-current')else'a'*40 if args==('rev-parse','HEAD')else''
+        with patch.object(worker.execution,'joint_launch_facts',return_value={'output_root':'/synthetic/new'}),patch.object(worker.execution,'read_plan',return_value=plan),patch.object(worker.previous,'payload_guard',return_value={'physical_payload_opens':{}}),patch.object(worker.base,'git',side_effect=git),patch.object(worker,'_source'),patch.object(worker.base,'read',side_effect=read),patch.object(worker.base,'ref',return_value=pref),patch.object(worker,'_joint_metadata',return_value=(task,cert,stats)),patch.object(joint,'joint_contract',return_value=spec)as contract,patch.object(worker.previous,'_physical_backups'),patch.object(worker,'_joint_gate'),patch.object(core,'collect_future_cuda_runtime_metadata',return_value={}),patch.object(core,'future_cuda_runtime_matches'),patch.object(old,'decode_npz')as decode:
+            worker._inspect_joint(Path(binding['path']),binding['sha256'],admitted=False);self.assertEqual(contract.call_count,1);decode.assert_not_called()
+            changes=[(terminal,'claim',fake_ref('/wrong/CLAIM.json')),(data,'source_qualification_unchanged',False),(q,'output_ref',fake_ref('/wrong/JOINT_TARGETS.npz')),(q,'task_contract',fake_ref('/wrong/TASK.json'))]
+            for obj,key,value in changes:
+                original=obj[key];obj[key]=value;contract.reset_mock()
+                try:
+                    with self.assertRaises(ValueError):worker._inspect_joint(Path(binding['path']),binding['sha256'],admitted=False)
+                    contract.assert_not_called();decode.assert_not_called()
+                finally:obj[key]=original
+
+    def test_joint_initial_scores_real_canonical_scorer_and_existing_valid_packet(self):
+        from tests.test_native_m5_low_adverse_targets_v1 import _joint_qualified
+        task,cert,stats,target,_,_=_joint_qualified(n=8);n=task['rows']
+        prediction={key:np.broadcast_to(np.asarray(stats['state_factory_logits_float32'][name],np.float32),(n,5)).copy()
+            for key,name in zip(worker.JOINT_OUTPUT_KEYS[:3],('A','C','S'))}
+        prediction['joint_path_mean_atr']=np.broadcast_to(np.asarray(stats['factory_decoded_mean_atr_float32'],np.float32),(n,5,7)).copy()
+        prediction['joint_path_prediction_valid']=np.ones((n,5,7),bool)
+        report=worker.joint_initial_scores(prediction,target,stats,task)
+        self.assertEqual(report['global_TRAIN_M'],stats['global_TRAIN_M'])
+        self.assertEqual(report['references']['model_F32'],report['references']['own_INITIAL_F32'])
+        for reference in('model_F32','frozen_TRAIN_F64'):
+            score=report['references'][reference];self.assertEqual(score['denominator'],stats['global_TRAIN_M']);self.assertTrue(np.isfinite(score['objective']))
+            self.assertEqual(score['observation_contract_sha256'],task['observation_contracts']['TRAIN']['contract_sha256'])
+            for j,tf in enumerate(task['timeframes']):
+                for key in('A','C','S'):self.assertEqual(score['per_tf'][tf]['binary'][key]['known_count'],stats['state_known_counts'][key][j])
+                self.assertEqual([cell['known_count']for cell in score['per_tf'][tf]['continuous']],stats['known_counts'][j])
+                self.assertEqual(score['per_tf'][tf]['geometry4']['count'],n)

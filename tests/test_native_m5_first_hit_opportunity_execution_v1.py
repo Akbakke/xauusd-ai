@@ -664,3 +664,169 @@ class TestFixedFirstSideBatchOrder:
         monkeypatch.setattr(owner,'batch_order_source_qualification',lambda _:{'scope':scope});monkeypatch.setattr(owner,'_first_side_reboot_read',lambda r,**_k:documents[r['path']])
         assert len(owner.batch_order_prior_reboots(policy,plan,{'physical_windows_boot_id':13}))==3
         with pytest.raises(ValueError):owner.batch_order_prior_reboots(policy,plan,{'physical_windows_boot_id':12})
+
+
+def joint_case(tmp_path,role):
+    ref=lambda path:{'path':str(path),'sha256':'c'*64}
+    name=owner.JOINT_NAMES[role];inputs=copy.deepcopy(owner.JOINT_FIXED_REFS)
+    inputs.update(copy.deepcopy(owner.JOINT_DATA_REFS if role=='data'else owner.JOINT_INITIAL_REFS))
+    if role=='initial':
+        for key,label in{'data_result':'RESULT.json','data_terminal':'TERMINAL.json','data_qualification':'DATA_QUALIFICATION.json',
+            'target_arrays':'JOINT_TARGETS.npz','target_certificate':'TARGET_CERTIFICATE.json',
+            'task_contract':'TASK_CONTRACT.json','fit_statistics':'FIT_STATISTICS.json'}.items():
+            inputs[key]=ref(tmp_path/owner.JOINT_NAMES['data']/label)
+    rows=[96]*3693+[22]
+    support={'rows':354550,'batch_rows':96,'batches':3694,'tail_rows':22,
+        'state_known_counts_by_batch':{k:[[n]*5 for n in rows]for k in('A','C','S')},
+        'continuous_known_counts_by_batch':[[[n]*7 for _ in range(5)]for n in rows],
+        'any_known_by_batch':[True]*3694,'all_batches_any_known':True}
+    owners={**owner.JOINT_NUMERICAL_OWNERS,owner.WORKER:'c'*64,
+        'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py':'d'*64}
+    plan={'name':name,'stage':name.lower(),'role':role,'schema_version':owner.joint_schema(role),
+        'kind':owner.JOINT_MODEL_FUNCTION,'model_function':owner.JOINT_MODEL_FUNCTION,'profile':owner.joint_profile(role),
+        'max_invocations':1,'output_root':str(tmp_path/name),'inputs':inputs,'source_owners':owners,
+        'operator':ref(owner.REPO/owner.WORKER),'source_qualification':ref(tmp_path/'JOINT_SOURCE_Q.json'),
+        'metadata':{'batch_support':support,'runtime':{'observed_utc':'old','torch_version':'synthetic','cuda_device':'synthetic'}},
+        'execution':copy.deepcopy(owner.FIRST_SIDE_DATA_EXECUTION)if role=='data'else owner.execution_profile(),
+        'limits':owner.joint_limits(role),'output_names':owner.joint_output_names(role)}
+    plan.update({k:False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+        'TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')})
+    if role=='initial':
+        plan['recipe']=copy.deepcopy(owner.RECIPE)
+        plan['metadata']['model_contract']={'model_function':owner.JOINT_MODEL_FUNCTION,'FIT_rows':354550,'contract_sha256':'b'*64}
+    plan['physical_io']=owner.joint_physical_io(plan)
+    return tmp_path/(name+'_PLAN.json'),plan
+
+
+def joint_data_invoke(case,monkeypatch,*,preflight=False,env_change=None,meta_change=None,args_change=None,calls=None,proof=None):
+    path,plan=case;path,sha=write_plan(path,plan)
+    bound={'plan':{'path':path,'sha256':sha},'plan_value':copy.deepcopy(plan),'preflight':preflight,
+        'output_root':plan['output_root'],'policy':{},'documents':{},'payload_guard':{'physical_payload_opens':{}}}
+    if meta_change:meta_change(bound)
+    env={owner.PREFIX:'true',owner.PREFIX+'_ROLE':'data',owner.PREFIX+'_PLAN_JSON':path,owner.PREFIX+'_PLAN_SHA256':sha,
+        'GX1_CAPPED_CLASS':'audit','GX1_TRAINER_EXECUTION_MODE':'canonical',
+        'GX1_TRAINER_MAX_WALL_SECONDS':'600','GX1_TRAINER_MODEL_MAX_WALL_SECONDS':'570'}
+    if env_change:env_change(env)
+    args=[str(owner.REPO/owner.WORKER),'--plan-json',path,'--plan-sha256',sha]+(['--preflight']if preflight else[])
+    if args_change:args_change(args)
+    def cpu():
+        if calls is not None:calls.append('cpu')
+        return {'memory_max':4*1024**3,'memory_high':4*1024**3,'swap':512*1024**2,
+            'pids':64,'numerical_threads':1,'cpu_affinity':list(range(8))}if proof is None else proof
+    monkeypatch.setattr(owner.guards,'require_capped_cpu_audit_execution',cpu)
+    monkeypatch.setattr(owner.guards,'require_capped_lock_ancestry',lambda:None)
+    return owner.require_execution(path,sha,'data',bound_metadata=bound,environ=env,argv=args,
+        executable=str(owner.REPO/'.venv/bin/python'),cwd=owner.REPO)
+
+
+class TestJointExecution:
+    @pytest.mark.parametrize('role',['data','initial'])
+    def test_exact_own_identity_resources_IO_and_zero_update_authority(self,tmp_path,monkeypatch,role):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,p=joint_case(tmp_path,role);path,sha=write_plan(path,p)
+        facts=owner.launch_facts(path,sha)
+        assert facts['role']==role and facts['name']==owner.JOINT_NAMES[role]
+        assert len(p['inputs'])==(13 if role=='data'else 16)
+        assert owner.physical_io(p)['total_payload_opens']==(9 if role=='data'else 12)
+        assert p['output_names']==owner.joint_output_names(role)
+        assert p['limits']['optimizer_updates']==p['limits']['target_statistics_fits']==0
+        if role=='data':
+            assert p['limits']['NPZ_arrays_decoded']==25 and p['limits']['NPZ_file_SHA_checks']==4
+            assert p['limits']['target_arrays_readback']==19 and len(p['output_names'])==8
+            assert p['inputs']['parent_physical_review']['sha256']=='b356e7b7e604d61612edac6a6fb80d3f6d2a1c3dfe867175cfc2aa6707ecb582'
+        else:
+            assert p['limits']['NN_forwards']==3694 and p['limits']['forward_rows']==354550
+            assert p['limits']['target_arrays_decoded']==19 and p['limits']['feature_arrays_decoded']==27
+            assert p['recipe']==owner.RECIPE and len(p['output_names'])==5
+        changed=owner.joint_limits(role);changed['optimizer_updates']=1
+        assert owner.joint_limits(p)['optimizer_updates']==0
+
+    @pytest.mark.parametrize('fault',['name','schema','kind','model','scope','stats','parent','normalization','extraPT',
+        'numerical_owner','operator','Q','counter_bool','execution_bool','CPU_bool','IO_bool','authority','root','recipe','ownDATA','spec'])
+    def test_joint_cannot_alias_legacy_or_expand_authority_inputs_or_caps(self,tmp_path,monkeypatch,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);role='data'if fault=='parent'else'initial';path,p=joint_case(tmp_path,role)
+        if fault=='name':p['name']=owner.FIRST_SIDE_NAMES[role]
+        elif fault=='schema':p['schema_version']=owner.first_side_schema(role)
+        elif fault=='kind':p['kind']=owner.FIRST_SIDE_MODEL_FUNCTION
+        elif fault=='model':p['model_function']=owner.MODEL_FUNCTION
+        elif fault=='scope':p['inputs']['scope_authorization']=copy.deepcopy(owner.FIRST_SIDE_SCOPE)
+        elif fault=='stats':p['inputs']['statistics_result']['sha256']='f'*64
+        elif fault=='parent':p['inputs']['parent_physical_review']['sha256']='f'*64
+        elif fault=='normalization':p['inputs']['normalization']['sha256']='f'*64
+        elif fault=='extraPT':p['inputs']['checkpoint']={'path':str(tmp_path/'old.pt'),'sha256':'f'*64}
+        elif fault=='numerical_owner':p['source_owners']['gx1/models/native_m5_low_adverse_mean_v1.py']='f'*64
+        elif fault=='operator':p['operator']['sha256']='f'*64
+        elif fault=='Q':p['source_qualification']['path']=str(tmp_path/'not_json.npz')
+        elif fault=='counter_bool':p['limits']['model_constructions']=True
+        elif fault=='execution_bool':p['execution']['watchdog_interval_seconds']=True
+        elif fault=='CPU_bool':p['execution']['cpu_affinity'][0]=False
+        elif fault=='IO_bool':p['physical_io']['total_payload_opens']=True
+        elif fault=='authority':p['training_authorized']=True
+        elif fault=='root':Path(p['output_root']).mkdir()
+        elif fault=='recipe':p['recipe']['seed']+=1
+        elif fault=='ownDATA':p['inputs']['target_arrays']['path']=str(tmp_path/'foreign.npz')
+        else:p['metadata']['model_contract']['FIT_rows']=True
+        path,sha=write_plan(path,p)
+        with pytest.raises(ValueError):owner.launch_facts(path,sha)
+
+    @pytest.mark.parametrize('fault',['rows_bool','tail','A_bool','C_above_A','S_above_C','path_count','flag','summary'])
+    def test_exact_canonical_perbatch_support_is_metadata_not_new_fit(self,tmp_path,monkeypatch,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);path,p=joint_case(tmp_path,'data');s=p['metadata']['batch_support']
+        if fault=='rows_bool':s['rows']=True
+        elif fault=='tail':s['tail_rows']=96
+        elif fault=='A_bool':s['state_known_counts_by_batch']['A'][0][0]=True
+        elif fault=='C_above_A':s['state_known_counts_by_batch']['A'][0][0]=95
+        elif fault=='S_above_C':s['state_known_counts_by_batch']['C'][0][0]=95
+        elif fault=='path_count':s['continuous_known_counts_by_batch'][-1][0][0]=23
+        elif fault=='flag':s['any_known_by_batch'][0]=False
+        else:s['all_batches_any_known']=False
+        path,sha=write_plan(path,p)
+        with pytest.raises(ValueError,match='JOINT_BATCH'):owner.launch_facts(path,sha)
+
+    @pytest.mark.parametrize('role',['warm','cold','scientific','training'])
+    def test_no_joint_training_profile_limits_or_name(self,role):
+        for function in(owner.joint_schema,owner.joint_profile,owner.joint_limits,owner.joint_output_names):
+            with pytest.raises(ValueError,match='JOINT_DATA_INITIAL_ONLY'):function(role)
+
+    @pytest.mark.parametrize('preflight',[True,False])
+    def test_DATA_exact_CPU_metadata_CLI_and_preflight(self,tmp_path,monkeypatch,preflight):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);calls=[]
+        proof=joint_data_invoke(joint_case(tmp_path,'data'),monkeypatch,preflight=preflight,calls=calls)
+        assert calls==['cpu']and proof['preflight']is preflight and proof['role']=='data'
+        assert all(proof[k]is False for k in('training_authority_granted','bounded_update_authority_granted','scientific_fit_authority_granted'))
+
+    @pytest.mark.parametrize('fault',['env_alias','other_native','deadline','CLI','plan','payload'])
+    def test_DATA_metadata_and_env_fail_before_CPU_guard(self,tmp_path,monkeypatch,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);calls=[]
+        def env(e):
+            if fault=='env_alias':e[owner.PREFIX+'_ENABLE']='true'
+            elif fault=='other_native':e['GX1_NATIVE_M5_HORIZON_PATH']='true'
+            elif fault=='deadline':e['GX1_TRAINER_MODEL_MAX_WALL_SECONDS']='1770'
+        def meta(m):
+            if fault=='plan':m['plan']['sha256']='f'*64
+            elif fault=='payload':m['payload_guard']['physical_payload_opens']={'forbidden.npz':1}
+        def args(a):
+            if fault=='CLI':a.extend(['--role','data'])
+        with pytest.raises(ValueError):
+            joint_data_invoke(joint_case(tmp_path,'data'),monkeypatch,env_change=env,meta_change=meta,args_change=args,calls=calls)
+        assert calls==[]
+
+    @pytest.mark.parametrize('preflight',[True,False])
+    def test_INITIAL_reuses_exact_CUDA_runtime_power_and_CLI_guard(self,tmp_path,monkeypatch,preflight):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);calls=[]
+        proof=invoke(joint_case(tmp_path,'initial'),preflight=preflight,trainer_calls=calls)
+        assert calls==['guarded_trainer_stub']and proof['initial_baseline_authority_granted']is(not preflight)
+        assert proof['power_proof']['target_power_limit_w']==200 and proof['training_authority_granted']is False
+
+    @pytest.mark.parametrize('fault',['power','runtime','payload','env','CLI'])
+    def test_INITIAL_rejects_mixed_runtime_power_payload_env_and_CLI(self,tmp_path,monkeypatch,fault):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path)
+        def meta(m):
+            if fault=='runtime':m['live_runtime']['torch_version']='other'
+            elif fault=='payload':m['payload_guard']['physical_payload_opens']={'forbidden.npz':1}
+        def env(e):
+            if fault=='env':e[owner.PREFIX+'_ROLE']='warm'
+        def args(a):
+            if fault=='CLI':a.append('--fit')
+        with pytest.raises(ValueError):
+            invoke(joint_case(tmp_path,'initial'),meta_change=meta,env_change=env,args_change=args,
+                power={'exact_power_verified_before_NN':True,'target_power_limit_w':True}if fault=='power'else None)

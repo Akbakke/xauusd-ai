@@ -1619,7 +1619,8 @@ matches_bound_m5_first_side_data() {
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
     && "$3" == gx1.audit.native_m5_first_hit_opportunity_study_v1 \
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
-    && "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json \
+    && ( "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_20261208_001_PLAN.json ) \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }
@@ -1631,7 +1632,7 @@ configure_m5_first_side_data() {
       echo 'FATAL: first-side DATA requires unchanged audit resources' >&2; exit 75;
   }
   local fact
-  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_execution_v1 import first_side_launch_facts;v=first_side_launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
+  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_execution_v1 import launch_facts;v=launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
     echo 'FATAL: first-side DATA metadata binding failed' >&2; exit 75;
   }
   [[ "$fact" == 'data 600 570' ]] || { echo 'FATAL: first-side DATA role/deadline differs' >&2; exit 75; }
@@ -1710,7 +1711,7 @@ matches_bound_m5_first_hit_opportunity() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL|M5_JOINT_STATE_PATH)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]

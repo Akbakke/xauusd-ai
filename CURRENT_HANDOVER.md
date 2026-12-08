@@ -149,7 +149,7 @@ skjedde førtester/payload og er ikke produksjons- eller treningsfeil.
 
 ## Neste konkrete steg og ubeviste grenser
 
-Design én samlet native tilstands-/prisbanekandidat i eksisterende modell-/tapseiere.
+Samlet native tilstands-/prisbanekandidat er designet i eksisterende modell-/tapseiere.
 Gjenbruk alle genuine familier, femTF, full nativebackbone og eksisterende kjente
 aktivitet/FLAT-/side-/MFE-/preMFE-MAE-mål med sanne separate masker. Bind eksakte
 outputs, proper tap/denominatorer og fast senere evaluering før implementasjon/fit.
@@ -200,3 +200,23 @@ rekonstruerer F32scale/bias/decode/gap eksakt og kontrollerer alleår/batcher/ma
 SOURCE44fb567012/a64e0dca og FINAL15cbcc6cfd/d3a3c9ee har separatMac
 F_FULLFSYNC/SHA/uavhengigmemberreadback. Gamleinput-NPZ kopieres ikke på nytt.
 [Samlet statistikkbevis og grenser](docs/M5_JOINT_STATE_PATH_TRAIN_STATISTICS_REVIEW_20261208.json).
+
+Egen DATA/INITIAL-dispatch er kilde-/syntetisk kvalifisert under
+M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_20261208_001, Scope41800470. Fem eksisterende
+kode-/testeiere; ingen numerisk kjerneendring, refit eller treningsrolle åpnet.
+DATA har egen19-array NPZ med sanneNaN/masker og byteeksakt gjenbruk av678-metadata;
+INITIAL har freshjoint50/fullnative/sammeprovider og3694forwards/0updates.
+
+Fokus00115,075s:63distinkte,62PASS/1fixtureFAIL; original8e8be382 bevart. To null-
+arbeidstellere, NaN-readback og ekteknown_count-ABI er lukket med minste rettelser.
+Fokus0023,554s fcb1316c:4/4PASS (to berørtefixtures, ektecanonical scorer, historiskAST).
+Samlet65distinktePASS=61uendrede+4; ingen fersk65suite påstås. Ingen genuinepayload/
+prosjektskriving/CUDA i testene. Uavhengig source-review58c318f1 består.
+
+Ekte normalisering/binding d948/99f7 og678task/cert/stats lukker jointmetadatakontrakt
+81dd1874 på4,010s/exit0; receipt2115b622.0payload/NN/optimizer/CUDA/refit, alle bokender.
+Dette er ikke lesing avfeaturematriser eller genuinefullnativefactory. Backupadapter
+D973 (ScopeAddendum52258670) beholder frosne14cec/440a/45da og eksakt own generated-map.
+[Dispatchekilde, tester og grenser](docs/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_REVIEW_20261208.json).
+Neste er egenDATA-plan/Q/metadatapreflight/SOURCE før én innrømmet19-array materialisering,
+deretter egenDATA-FINAL og nyguardedINITIAL. Ingen genuinjobb eller optimizeradmisjon nå.

@@ -451,16 +451,24 @@ _first_hit_initial_require_execution=require_execution
 
 
 def launch_facts(path,sha256):
+    if is_joint(read_plan(path,sha256)):return joint_launch_facts(path,sha256)
     if is_first_side(read_plan(path,sha256)):return first_side_launch_facts(path,sha256)
     return _first_hit_initial_launch_facts(path,sha256)
 
 
 def physical_io(plan):
+    if is_joint(plan):return joint_physical_io(plan)
     return first_side_physical_io(plan)if is_first_side(plan)else _first_hit_initial_physical_io(plan)
 
 
 def require_execution(path,sha256,role,*,bound_metadata,**kwargs):
     plan=read_plan(path,sha256)
+    if is_joint(plan):
+        need(type(role)is str and role==plan.get('role')and role in JOINT_NAMES,'JOINT_EXECUTION_ROLE')
+        need(type(bound_metadata)is dict and type(bound_metadata.get('payload_guard'))is dict
+            and bound_metadata['payload_guard'].get('physical_payload_opens')=={},'JOINT_PRECLAIM_NO_PAYLOAD')
+        if role=='data':return require_joint_data_execution(path,sha256,bound_metadata=bound_metadata,
+            **{k:v for k,v in kwargs.items()if k in('environ','argv','executable','cwd')})
     if is_first_side(plan)and plan['role']=='data':
         return require_first_side_data_execution(path,sha256,bound_metadata=bound_metadata,
             **{k:v for k,v in kwargs.items()if k in('environ','argv','executable','cwd')})
@@ -662,3 +670,179 @@ def batch_order_prior_reboots(policy,plan,after):
         need(previous['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'and previous['role']==role and previous['plan']==previous_gate['plan']==jobs[role]['plan']and after['physical_windows_boot_id']>previous['after']['physical_windows_boot_id'],'BATCH_ORDER_BOOT_AFTER_ALL_PRIOR_OPTIMIZER_JOBS')
         refs.append(binding)
     return refs
+
+# Joint DATA/INITIAL is a separate opt-in task; existing first-hit/first-side roles stay unchanged.
+JOINT_MODEL_FUNCTION='native_m5_joint_state_path'
+JOINT_NAMES={r:'M5_JOINT_STATE_PATH_'+r.upper()+'_20261208_001'for r in('data','initial')}
+JOINT_SCHEMAS={r:'gx1_native_m5_joint_state_path_'+r+'_v1_plan'for r in JOINT_NAMES}
+JOINT_SCOPE={'path':str(EVIDENCE/'M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_20261208_001_SOURCE_SCOPE.json'),
+    'sha256':'41800470711f30e64634daadcffcc6d1eb8f87863c47d6c74d9e643ce33dee82'}
+JOINT_FIXED_REFS={
+    'scope_authorization':JOINT_SCOPE,
+    'statistics_result':{'path':str(EVIDENCE/'M5_JOINT_STATE_PATH_TRAIN_STATS_20261208_001_RESULT.json'),'sha256':'67891d44bbb721899a9f97e640911f3a5d123b0c74548414c363827678f18430'},
+    'statistics_review':{'path':str(REPO/'docs/M5_JOINT_STATE_PATH_TRAIN_STATISTICS_REVIEW_20261208.json'),'sha256':'c406a87a47a2acee148ed2bda5056921e8a4978d6d2239e67d181243b6a5eb78'},
+    'design':{'path':str(EVIDENCE/'M5_JOINT_NATIVE_STATE_PATH_20261208_001_DESIGN.json'),'sha256':'3503a742be516d142a104de576a16e784686ed4bd74782118e87ba5601a00c91'},
+    'normalization':{'path':'/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/NORMALIZATION.json','sha256':'d9483e66e2db7575feb237aa2d3479216aa512938a43d242629a333b73f01157'},
+    'input_binding':{'path':'/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_BINDING.json','sha256':'99f7623880b32ae4f72d99a9309bde1a3b8b9b8562723abe6d825e4f4cbf38a3'}}
+JOINT_DATA_REFS={
+    'parent_physical_review':{'path':str(EVIDENCE/'M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_PARENT_PHYSICAL_REVIEW.json'),'sha256':'b356e7b7e604d61612edac6a6fb80d3f6d2a1c3dfe867175cfc2aa6707ecb582'},
+    'HLC_dataset':{'path':'/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_DATASET001.json','sha256':'a2090061047f9befcca7befcf645aa9084e51cd2922b66836db2014efcba089d'},
+    'HLC_certificate':{'path':'/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/ALL_TF_PROVIDER_HLC_CERTIFICATE001.json','sha256':'5d2df9f7ade9e29cd8dca17bb1d9b1ed7dd5ec88b6adc0c4a7bcb7153591bd2c'},
+    'state_arrays':{'path':'/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_TARGETS001.npz','sha256':'16928433b769b53935a5ca6ad5a04e7d903063f6f01b1c0f8736f8ec7af3fcee'},
+    'raw_certificate':{'path':'/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/RAW_CERTIFICATE.json','sha256':'63c807468f84dc510931efc78d86903b2fb463fb015fc53e5bbe367c1ec06c65'},
+    'raw_headers':{'path':'/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/RAW_ARRAY_HEADERS.json','sha256':'945f9fc934d7206987ae58a17a463985dae92bf85ac74e752e880b266ab98936'},
+    'raw_arrays':{'path':'/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001/RAW_001/RAW_TARGETS.npz','sha256':'01ecd004c16f2d7b8c1cc1e51bcc7091d19cbc996e3e3f8acd4f75ea1c0d631f'}}
+JOINT_INITIAL_REFS={
+    'recipe_reference':{'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001_PLAN.json'),'sha256':'7a6419f1c521f11f3705a19a8c2231a72ef0aaea68c91aeb720a9edadd8a4e34'},
+    'feature_snapshot':{'path':'/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json','sha256':'a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c'},
+    'feature_archive':{'path':'/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz','sha256':'5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b'}}
+JOINT_DATA_INPUTS=set(JOINT_FIXED_REFS)|set(JOINT_DATA_REFS)
+JOINT_INITIAL_INPUTS=set(JOINT_FIXED_REFS)|set(JOINT_INITIAL_REFS)|{
+    'data_result','data_terminal','data_qualification','target_arrays','target_certificate','task_contract','fit_statistics'}
+JOINT_NUMERICAL_OWNERS={
+    'gx1/contracts/native_m5_low_adverse_targets_v1.py':'24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25',
+    'gx1/contracts/market_state_ta_integrated_objective_v1.py':'d5221b0a1a3edf11c585cbeae3295158982d4df54dac6a3df73f9f538b3006a0',
+    'gx1/models/native_m5_low_adverse_mean_v1.py':'5f0251a5c7f0d0320b61e5e7bf62566623a507269ffa506dabe99513b25a2dbb'}
+JOINT_DATA_LIMITS={'NPZ_file_SHA_checks':4,'NPZ_archive_decodes':2,'NPZ_arrays_decoded':25,
+    'projection_calls':1,'target_archive_writes':1,'target_archive_readbacks':1,
+    'target_prepublication_validations':1,'target_arrays_readback':19,'target_statistics_fits':0,
+    'prior_fits':0,'normalization_fits':0,'model_constructions':0,'NN_forwards':0,'optimizer_updates':0,
+    'model_fits':0,'backward_calls':0,'TEST_rows':0}
+JOINT_DATA_OUTPUTS=sorted(['CLAIM.json','JOINT_TARGETS.npz','TASK_CONTRACT.json','TARGET_CERTIFICATE.json',
+    'FIT_STATISTICS.json','DATA_QUALIFICATION.json','RESULT.json','TERMINAL.json'])
+
+
+def is_joint(plan):
+    return type(plan)is dict and plan.get('model_function')==JOINT_MODEL_FUNCTION
+
+
+def joint_schema(role):
+    need(type(role)is str and role in JOINT_NAMES,'JOINT_DATA_INITIAL_ONLY')
+    return JOINT_SCHEMAS[role]
+
+
+def joint_profile(role):
+    joint_schema(role)
+    return 'gx1_capped_cpu_audit_v1'if role=='data'else JOINT_MODEL_FUNCTION+'_cuda_v1'
+
+
+def joint_limits(role):
+    role=role.get('role')if type(role)is dict else role
+    joint_schema(role)
+    if role=='data':return copy.deepcopy(JOINT_DATA_LIMITS)
+    return {**role_limits(),'target_arrays_decoded':19}
+
+
+def joint_output_names(role):
+    joint_schema(role)
+    return list(JOINT_DATA_OUTPUTS)if role=='data'else output_names()
+
+
+def joint_batch_support(support):
+    keys={'rows','batch_rows','batches','tail_rows','state_known_counts_by_batch',
+        'continuous_known_counts_by_batch','any_known_by_batch','all_batches_any_known'}
+    need(type(support)is dict and set(support)==keys,'JOINT_BATCH_SUPPORT_KEYS')
+    for key,value in(('rows',TRAIN_ROWS),('batch_rows',96),('batches',3694),('tail_rows',22)):
+        need(type(support[key])is int and support[key]==value,'JOINT_BATCH_GEOMETRY')
+    state=support['state_known_counts_by_batch'];continuous=support['continuous_known_counts_by_batch']
+    flags=support['any_known_by_batch']
+    need(type(state)is dict and set(state)=={'A','C','S'}and all(type(v)is list and len(v)==3694 for v in state.values())
+        and type(continuous)is list and len(continuous)==3694
+        and type(flags)is list and len(flags)==3694 and all(type(v)is bool for v in flags),'JOINT_BATCH_SUPPORT_AXES')
+    for i,paths in enumerate(continuous):
+        rows=22 if i==3693 else 96
+        need(all(type(state[k][i])is list and len(state[k][i])==5
+            and all(type(v)is int and 0<=v<=rows for v in state[k][i])for k in state)
+            and all(state['S'][i][j]<=state['C'][i][j]<=state['A'][i][j]for j in range(5))
+            and type(paths)is list and len(paths)==5 and all(type(row)is list and len(row)==7
+            and all(type(v)is int and 0<=v<=rows for v in row)for row in paths),'JOINT_BATCH_SUPPORT_COUNTS')
+        need(flags[i]is(sum(state['A'][i])+sum(map(sum,paths))>0),'JOINT_BATCH_SUPPORT_MEMBERSHIP')
+    need(type(support['all_batches_any_known'])is bool
+        and support['all_batches_any_known']is all(flags),'JOINT_BATCH_SUPPORT_CLOSURE')
+    return support
+
+
+def joint_physical_io(plan):
+    role=plan.get('role');joint_schema(role);name=JOINT_NAMES[role]
+    need(is_joint(plan)and plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'JOINT_IO_IDENTITY')
+    if role=='data':
+        counts={plan['inputs'][k]['path']:3 for k in('state_arrays','raw_arrays')}
+        counts[str(EVIDENCE/name/'JOINT_TARGETS.npz')]=3
+        need(len(counts)==3,'JOINT_DISTINCT_PAYLOADS')
+    else:
+        counts={plan['inputs']['feature_archive']['path']:4,plan['inputs']['target_arrays']['path']:3,
+            str(EVIDENCE/name/'INITIAL.pt'):2,str(EVIDENCE/name/'INITIAL_PREDICTIONS.npz'):3}
+        need(len(counts)==4,'JOINT_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def joint_launch_facts(path,sha256):
+    p=read_plan(path,sha256);role=p.get('role');joint_schema(role);name=JOINT_NAMES[role]
+    need(is_joint(p)and p.get('kind')==JOINT_MODEL_FUNCTION and p.get('schema_version')==joint_schema(role)
+        and p.get('name')==name and Path(path)==EVIDENCE/(name+'_PLAN.json')and p.get('stage')==name.lower()
+        and p.get('profile')==joint_profile(role)and p.get('output_root')==str(EVIDENCE/name)
+        and type(p.get('max_invocations'))is int and p['max_invocations']==1,'JOINT_PLAN_IDENTITY')
+    expected=JOINT_DATA_INPUTS if role=='data'else JOINT_INITIAL_INPUTS
+    need(type(p.get('inputs'))is dict and set(p['inputs'])==expected,'JOINT_EXACT_INPUTS')
+    for ref in p['inputs'].values():
+        _typed_ref(ref);need('..'not in Path(ref['path']).parts,'JOINT_CANONICAL_INPUT_PATH')
+    fixed={**JOINT_FIXED_REFS,**(JOINT_DATA_REFS if role=='data'else JOINT_INITIAL_REFS)}
+    need(all(p['inputs'][k]==v for k,v in fixed.items()),'JOINT_FROZEN_INPUT_REFS')
+    if role=='initial':
+        outputs={'data_result':'RESULT.json','data_terminal':'TERMINAL.json','data_qualification':'DATA_QUALIFICATION.json',
+            'target_arrays':'JOINT_TARGETS.npz','target_certificate':'TARGET_CERTIFICATE.json',
+            'task_contract':'TASK_CONTRACT.json','fit_statistics':'FIT_STATISTICS.json'}
+        need(all(p['inputs'][k]['path']==str(EVIDENCE/JOINT_NAMES['data']/v)for k,v in outputs.items()),'JOINT_OWN_DATA_PATHS')
+    binary={k for k,v in p['inputs'].items()if Path(v['path']).suffix!='.json'}
+    need(binary==({'state_arrays','raw_arrays'}if role=='data'else{'feature_archive','target_arrays'})
+        and all(Path(p['inputs'][k]['path']).suffix=='.npz'for k in binary),'JOINT_NO_WEIGHT_OR_RAW_FEATURE_INPUTS')
+    owners=p.get('source_owners')
+    need(type(owners)is dict and WORKER in owners
+        and 'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py'in owners
+        and all(type(v)is str and re.fullmatch('[0-9a-f]{64}',v)for v in owners.values())
+        and all(owners.get(k)==v for k,v in JOINT_NUMERICAL_OWNERS.items()),'JOINT_SOURCE_OWNERS')
+    operator=_typed_ref(p.get('operator'));q=_typed_ref(p.get('source_qualification'))
+    need(operator=={'path':str(REPO/WORKER),'sha256':owners[WORKER]}
+        and Path(q['path']).parent==EVIDENCE and Path(q['path']).suffix=='.json','JOINT_Q_OPERATOR')
+    profile=copy.deepcopy(FIRST_SIDE_DATA_EXECUTION)if role=='data'else execution_profile()
+    need(p.get('execution')==profile and all(type(p['execution'][k])is int for k,v in profile.items()if type(v)is int)
+        and type(p['execution'].get('cpu_affinity'))is list and all(type(v)is int for v in p['execution']['cpu_affinity'])
+        and p.get('limits')==joint_limits(role)and all(type(v)is int for v in p['limits'].values())
+        and p.get('output_names')==joint_output_names(role)and p.get('physical_io')==joint_physical_io(p)
+        and type(p['physical_io']['total_payload_opens'])is int
+        and all(type(v)is int for v in p['physical_io']['per_path_open_counts'].values()),'JOINT_RESOURCES_COUNTS_IO')
+    need(type(p.get('metadata'))is dict,'JOINT_METADATA')
+    joint_batch_support(p['metadata'].get('batch_support'))
+    if role=='initial':
+        spec=p['metadata'].get('model_contract')
+        need(p.get('recipe')==RECIPE and type(spec)is dict and spec.get('model_function')==JOINT_MODEL_FUNCTION
+            and type(spec.get('FIT_rows'))is int and spec['FIT_rows']==TRAIN_ROWS
+            and type(spec.get('contract_sha256'))is str and re.fullmatch('[0-9a-f]{64}',spec['contract_sha256']),'JOINT_FRESH_FACTORY_RECIPE')
+    need(all(p.get(k)is False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+        'TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority'))
+        and 'training_order_identity'not in p,'JOINT_NO_TRAINING_AUTHORITY')
+    root=Path(p['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'JOINT_FRESH_ROOT')
+    return {'role':role,'execution':profile,'name':name,'output_root':str(root)}
+
+
+def require_joint_data_execution(path,sha256,*,bound_metadata,environ=None,argv=None,executable=None,cwd=None):
+    p=read_plan(path,sha256);facts=joint_launch_facts(path,sha256);args=sys.argv if argv is None else argv
+    preflight=args[-1:]==['--preflight'];expected=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
+    need(p['role']=='data'and Path(Path.cwd()if cwd is None else cwd)==REPO
+        and Path(sys.executable if executable is None else executable).absolute()==REPO/'.venv/bin/python'
+        and len(args)==len(expected)+1 and Path(args[0])==REPO/WORKER
+        and Path(args[0]).resolve()==REPO/WORKER and args[1:]==expected,'JOINT_DATA_CLI')
+    need(type(bound_metadata)is dict and bound_metadata.get('plan')=={'path':str(path),'sha256':sha256}
+        and bound_metadata.get('plan_value')==p and bound_metadata.get('preflight')is preflight
+        and bound_metadata.get('output_root')==facts['output_root']and type(bound_metadata.get('policy'))is dict
+        and type(bound_metadata.get('documents'))is dict and type(bound_metadata.get('payload_guard'))is dict
+        and bound_metadata['payload_guard'].get('physical_payload_opens')=={},'JOINT_DATA_METADATA')
+    env=os.environ if environ is None else environ
+    expected={PREFIX:'true',PREFIX+'_ROLE':'data',PREFIX+'_PLAN_JSON':str(path),PREFIX+'_PLAN_SHA256':sha256,
+        'GX1_CAPPED_CLASS':'audit','GX1_TRAINER_EXECUTION_MODE':'canonical','GX1_TRAINER_MAX_WALL_SECONDS':'600',
+        'GX1_TRAINER_MODEL_MAX_WALL_SECONDS':'570'}
+    need(all(env.get(k)==v for k,v in expected.items())and all(not k.startswith(PREFIX)or k in expected for k in env)
+        and all(v in('false','')for k,v in env.items()if k.startswith('GX1_NATIVE_')and not k.startswith(PREFIX)),'JOINT_DATA_PROTECTED_ENV')
+    proof=guards.require_capped_cpu_audit_execution();require_first_side_data_kernel(proof);guards.require_capped_lock_ancestry()
+    return {'role':'data','preflight':preflight,'execution':proof,'training_authority_granted':False,
+        'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}

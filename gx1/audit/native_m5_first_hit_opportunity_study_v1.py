@@ -41,6 +41,9 @@ def _source(plan):
         'gx1/audit/build_native_m5_ta_feature_cache_v1.py','gx1/contracts/immutable_event_authority_v1.py',
         'gx1/contracts/native_m5_direction_io_firewall_v1.py','gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh'}
     if execution.is_first_side(plan):required.add('gx1/audit/native_future_state_accuracy_bias_metrics_v1.py')
+    if execution.is_joint(plan):required.update({'gx1/contracts/native_m5_low_adverse_targets_v1.py',
+        'gx1/models/native_m5_low_adverse_mean_v1.py','gx1/contracts/market_state_ta_integrated_objective_v1.py',
+        'gx1/audit/native_future_state_accuracy_bias_metrics_v1.py','gx1/audit/native_m5_first_hit_direction_audit_v1.py'})
     owners=plan['source_owners']
     need(type(owners)is dict and required<=set(owners)and type(plan['source_owner_count'])is int
          and len(owners)==plan['source_owner_count'],'SOURCE_OWNER_SET')
@@ -148,6 +151,7 @@ def batch_support(target,opened):
 
 
 def _context(plan,docs,counts):
+    if execution.is_joint(plan):return _joint_context(plan,docs,counts)
     from gx1.audit import build_native_m5_ta_feature_cache_v1 as cache
     from gx1.audit import native_m5_full_direction_study_v1 as old
     from gx1.contracts import native_m5_first_hit_opportunity_targets_v1 as targets
@@ -182,6 +186,7 @@ def _forward(model,ctx,take,counts):
     with torch.autocast(device_type=device.type,enabled=False),body.model_finite_check_scope('grouped'):
         out=model(**{key:torch.from_numpy(value).to(device)for key,value in raw.items()})
     _count(counts,'NN_forwards');_count(counts,'forward_rows',len(take));h=len(model.research_objective['horizon_minutes'])
+    if _joint_model(model):return _joint_forward_output(out,len(take),device)
     if _first_side_model(model):
         need(set(out)=={FIRST_SIDE_LOGIT_KEY,FIRST_SIDE_VALID_KEY}and out[FIRST_SIDE_LOGIT_KEY].dtype==torch.float32
             and out[FIRST_SIDE_VALID_KEY].dtype==torch.bool and out[FIRST_SIDE_LOGIT_KEY].shape==out[FIRST_SIDE_VALID_KEY].shape==(len(take),h)
@@ -264,6 +269,7 @@ def _outside(model):
 
 
 def _readout(model,ctx,counts,root):
+    if ctx.get('joint'):return _joint_readout(model,ctx,counts,root)
     if ctx.get('first_side'):return _first_side_readout(model,ctx,counts,root)
     import torch
     from gx1.audit import native_m5_full_direction_study_v1 as old
@@ -292,19 +298,24 @@ def _readout(model,ctx,counts,root):
 
 
 def execute(plan,binding,root,docs,counts):
+    if execution.is_joint(plan)and plan['role']=='data':return _execute_joint_data(plan,docs,root,counts)
     if execution.is_first_side(plan)and plan['role']=='data':return _execute_first_side_data(plan,docs,root,counts)
     import torch
     from gx1.models import native_m5_first_hit_opportunity_v1 as first_hit
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     need(plan['role']==ROLE,'NO_TRAINING_ROLE');ctx=_context(plan,docs,counts);runtime=core.future_cuda_seed_and_runtime(plan)
-    model=(first_hit.build_first_side_model if execution.is_first_side(plan)else first_hit.build_model)(input_normalization=ctx['normalization'],input_binding=ctx['input_binding'],
+    factory_builder=first_hit.build_first_side_model if execution.is_first_side(plan)else first_hit.build_model
+    if execution.is_joint(plan):
+        from gx1.models.native_m5_low_adverse_mean_v1 import build_joint_model
+        factory_builder=build_joint_model
+    model=factory_builder(input_normalization=ctx['normalization'],input_binding=ctx['input_binding'],
         architecture=plan['architecture'],task_contract=docs['task_contract'],target_certificate=docs['target_certificate'],
         fit_statistics=docs['fit_statistics'],device=torch.device('cuda:0'))
     _count(counts,'model_constructions');need(model.research_objective==plan['metadata']['model_contract'],'FRESH_FIRST_HIT_MODEL_IDENTITY')
     factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,
         'factory_state':_state(model),'outside':_outside(model),'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()]}
     readout=_readout(model,ctx,counts,root)
-    capsule={'schema_version':(plan['schema_version']if execution.is_first_side(plan)else SCHEMA)+'_factory_checkpoint','plan':binding,'model_function':plan.get('model_function',execution.MODEL_FUNCTION),
+    capsule={'schema_version':(plan['schema_version']if execution.is_first_side(plan)or execution.is_joint(plan)else SCHEMA)+'_factory_checkpoint','plan':binding,'model_function':plan.get('model_function',execution.MODEL_FUNCTION),
         'model_contract':model.research_objective,'model_state':model.state_dict(),'rng_state':core.training_rng(),
         'named_modes':factory['factory_state']['modes'],'optimizer_parameter_names':factory['optimizer_parameter_names'],
         'optimizer_state':None,'scheduler_state':None,'optimizer_updates':0,'authority':factory['authority']}
@@ -327,14 +338,18 @@ def run(path,sha256,*,preflight=False):
     def timeout(_s,_f):raise TimeoutError('FIRST_HIT_INITIAL_DEADLINE_CONSUMED_NO_AUTO_RELAUNCH')
     old_alarm=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
     try:
-        report=execute(plan,bound['plan'],root,bound['documents'],counts);need(counts==plan['limits'],'EXACT_ZERO_UPDATE_WORK_COUNTS')
+        report=execute(plan,bound['plan'],root,bound['documents'],counts)
+        if not execution.is_joint(plan):need(counts==plan['limits'],'EXACT_ZERO_UPDATE_WORK_COUNTS')
         need(base.ref(base.POLICY)==bound['policy'],'POLICY_BOOKEND');_source(plan)
         need(base.ref(path)==bound['plan']and base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'PLAN_Q_BOOKENDS')
         for key,ref in plan['inputs'].items():need(base.ref(ref['path'])==ref,'INPUT_BOOKEND:'+key)
+        if execution.is_joint(plan):
+            if plan['role']=='data':_count(counts,'NPZ_file_SHA_checks',2)
+            need(counts==plan['limits'],'EXACT_ZERO_UPDATE_WORK_COUNTS')
         need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
              and guard['denied_attempts']==_FIREWALL['denied_attempts']==0,'EXACT_PHYSICAL_IO')
         need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'EXACT_OUTPUT_INVENTORY')
-        result=base.publish_json(root,'RESULT.json',{'schema_version':(plan['schema_version']if execution.is_first_side(plan)else SCHEMA)+'_result','complete':True,'role':plan['role'],
+        result=base.publish_json(root,'RESULT.json',{'schema_version':(plan['schema_version']if execution.is_first_side(plan)or execution.is_joint(plan)else SCHEMA)+'_result','complete':True,'role':plan['role'],
             'plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,
             'execution':proof,'payload_guard':guard,'direction_io_firewall':_FIREWALL,'source_unchanged':True,
             'policy_unchanged':True,'all_input_bookends':True,'plan_unchanged':True,'source_qualification_unchanged':True,
@@ -702,10 +717,12 @@ _initial_execute=execute
 _initial_run=run
 
 def validate_gate(policy,plan,binding,*,admitted):
+    if execution.is_joint(plan):return _joint_gate(policy,plan,binding,admitted=admitted)
     if execution.is_training(plan):return _training_gate(policy,plan,binding,admitted=admitted)
     return _initial_validate_gate(policy,plan,binding,admitted=admitted)
 
 def inspect(path,sha256,*,admitted):
+    if Path(path).name in{value+'_PLAN.json'for value in execution.JOINT_NAMES.values()}:return _inspect_joint(path,sha256,admitted=admitted)
     if Path(path).name==execution.BATCH_ORDER_NAME+'_PLAN.json':return _inspect_training(path,sha256,admitted=admitted)
     if Path(path).name in{value+'_PLAN.json'for value in list(TRAINING_NAMES.values())+[execution.FIRST_SIDE_NAMES[r]for r in execution.TRAINING_ROLES]}:return _inspect_training(path,sha256,admitted=admitted)
     return _initial_inspect(path,sha256,admitted=admitted)
@@ -1086,5 +1103,308 @@ def _batch_order_scientific_prerequisites(plan,docs,spec):
     docs['_batch_order_mechanics_reuse']={k:v for k,v in qualified.items()if k not in('scope','baseline_source_owners')}
     docs['_batch_order_mechanics_reuse']['original_plans']={r:scope['baseline_plans'][r]for r in('initial','warm','cold')}
     return [plan['inputs'][k]for k in TRAINING_SCI_INPUTS]+[cr['checkpoint'],rr['checkpoint'],ar['checkpoint']]
+
+# Exact opt-in joint DATA and zero-update INITIAL; numerical owners remain separate.
+JOINT_OUTPUT_KEYS=('activity_logits','certifiability_logits','side_logits','joint_path_mean_atr','joint_path_prediction_valid')
+
+
+def joint_batch_support(target):
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+    masks=targets._joint_masks(target['state_truth']);n=len(target['issue_ns']);state={k:[]for k in masks};continuous=[];any_known=[]
+    for left in range(0,n,96):
+        for key,value in masks.items():state[key].append(value[left:left+96].sum(axis=0,dtype=np.int64).tolist())
+        cells=target['target_mask'][left:left+96].sum(axis=0,dtype=np.int64).tolist();continuous.append(cells)
+        any_known.append(bool(sum(state['A'][-1])+sum(sum(row)for row in cells)))
+    return {'rows':n,'batch_rows':96,'batches':len(any_known),'tail_rows':n-96*(len(any_known)-1),
+        'state_known_counts_by_batch':state,'continuous_known_counts_by_batch':continuous,
+        'any_known_by_batch':any_known,'all_batches_any_known':all(any_known)}
+
+
+def _joint_gate(policy,plan,binding,*,admitted):
+    role=plan['role'];need(execution.is_joint(plan)and role in('data','initial')and all(policy.get(k)is False for k in FLAGS),'JOINT_ROLE_FLAGS')
+    work=policy['current_work']['direction_low_adverse_work'];node=work['joint_state_path_candidate']['data_initial_dispatch']
+    gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(role,{})
+    need(node.get('scope_authorization')==execution.JOINT_SCOPE and node.get('source_preparation_authorized')is True
+        and job.get('stage')==plan['stage']and job.get('plan')==binding
+        and node.get('source_qualification')==gate.get('source_qualification')==plan['source_qualification'],'JOINT_SCOPE_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')and gate.get('plan')==binding
+        and gate.get('execution_authorized')is admitted
+        and all(gate.get(k)is False for k in('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','relaunch_authorized'))
+        and all(type(gate.get(k))is int and gate[k]==v for k,v in
+            {'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),'JOINT_ZERO_UPDATE_ONE_USE')
+    q=base.read(plan['source_qualification'])
+    need(q.get('status')=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q.get('operator')==plan['operator']
+        and q.get('source_commit')==plan['source_commit']and q.get('scope_authorization')==execution.JOINT_SCOPE
+        and q.get('source_owner_scopes',{}).get(execution.JOINT_SCHEMAS[role])==plan['source_owners'],'JOINT_SOURCE_Q')
+    if admitted:
+        need(work.get('active_stage')==plan['stage']and work.get('active_plan')==binding
+            and work.get('prepared_plan')is None and gate.get('SOURCE_backup_verified')is True,'JOINT_ACTIVE_SOURCE')
+        required=[binding,plan['source_qualification'],plan['operator']]+[v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json']
+        required += [{'path':str(base.REPO/k),'sha256':v}for k,v in plan['source_owners'].items()]
+        previous._physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+
+def _joint_data_guard(plan):
+    import re,sys
+    inputs={plan['inputs'][k]['path']for k in('state_arrays','raw_arrays')};root=Path(plan['output_root'])
+    outputs={str(root/'JOINT_TARGETS.npz')};state={'enabled':False,'denied_attempts':0,'physical_payload_opens':{}}
+    def deny(path):
+        state['denied_attempts']+=1;raise PermissionError('JOINT_DATA_UNBOUND_OR_WRITE_PAYLOAD:'+path)
+    def audit(event,args):
+        if event!='open'or not args or isinstance(args[0],int):return
+        try:path=os.fsdecode(os.fspath(args[0]))
+        except TypeError:return
+        p=Path(path);suffixes=('.npz','.npy','.pt','.parquet','.safetensors')
+        staging=any(ext+'.'in p.name.lower()for ext in suffixes)
+        if p.suffix.lower()not in suffixes and not staging:return
+        if not state['enabled']:deny(path)
+        mode=args[1]if len(args)>1 else None;flags=args[2]if len(args)>2 else 0
+        if staging:
+            match=re.fullmatch(r'\.(.+)\.staging\.([0-9a-f]{32})',p.name)
+            canonical=str(root/match.group(1))if match else None
+            allowed=os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_BINARY',0)
+            if not match or p.parent!=root or path!=str(p)or canonical not in outputs or mode is not None or type(flags)is not int or flags not in(allowed,allowed|getattr(os,'O_CLOEXEC',0)):deny(path)
+            path=canonical
+        else:
+            if path not in inputs|outputs:deny(path)
+            writing=(isinstance(mode,str)and any(c in mode for c in'wa+x'))or(isinstance(flags,int)and bool(flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND)))
+            if writing:deny(path)
+        state['physical_payload_opens'][path]=state['physical_payload_opens'].get(path,0)+1
+    sys.addaudithook(audit);return state
+
+
+def _joint_metadata(plan,docs):
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+    scope=docs['scope_authorization'];qualified=docs['statistics_result']
+    need(plan['inputs']['scope_authorization']==execution.JOINT_SCOPE and scope['source_preparation_authorized']is True
+        and all(scope[k]is False for k in('actual_payload_reads_authorized','genuine_model_construction_or_forward_authorized','training_authorized','TEST_authorized'))
+        and plan['inputs']['statistics_result']==scope['reuse']['statistics_result']
+        and all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['frozen_numerical_core'].items()),'JOINT_EXACT_SOURCE_SCOPE')
+    need(qualified['status']=='COMPLETE_TRAIN_STATS_NO_MODEL'and qualified['source_unchanged']is qualified['all_input_bookends']is True
+        and all(qualified[k]is False for k in('training_performed','test_data_used','model_construction_or_forward_performed','CUDA_initialized','new_price_labels_or_thresholds')),'JOINT_QUALIFIED_STATISTICS_RESULT')
+    original=qualified['result'];task,cert,stats=targets.require_joint_model_data(original['task_contract'],original['target_certificate'],original['fit_statistics'])
+    need((task,cert,stats)==(original['task_contract'],original['target_certificate'],original['fit_statistics'])
+        and original['state_prior']==stats['state_prior']and plan['metadata']['batch_support']==stats['prefit_batch_support'],'JOINT_REUSED_SEALED_METADATA_EXACT')
+    if plan['role']=='initial':
+        reference=docs['recipe_reference']
+        need(plan['inputs']['recipe_reference']==scope['reuse']['input_recipe_provenance_only']
+            and plan['recipe']==execution.RECIPE==reference['recipe']and plan['architecture']==reference['architecture'],'JOINT_REUSED_RECIPE')
+        for key in('normalization','input_binding'):
+            need(plan['inputs'][key]==reference['inputs'][key],'JOINT_REUSED_INPUT:'+key)
+    pop=docs['normalization']['fit_population']
+    need(task['rows']==execution.TRAIN_ROWS and task['nominal_batch_rows']==96
+        and pop['issue_rows']==task['rows']and pop['cutoff_ns']==task['fit_cutoff_ns']
+        and all(pop['selected_'+k+'_sha256']==task[k+'_sha256']for k in('issue_ns','source_rows'))
+        and docs['input_binding']['input_normalization_sha256']==docs['normalization']['contract_sha256'],'JOINT_FROZEN_FULL_TRAIN_NORMALIZATION')
+    return task,cert,stats
+
+
+def _inspect_joint(path,sha256,*,admitted):
+    facts=execution.joint_launch_facts(path,sha256);plan=execution.read_plan(path,sha256);role=plan['role'];binding={'path':str(path),'sha256':sha256}
+    guard=_joint_data_guard(plan)if role=='data'else previous.payload_guard(plan)
+    need(Path.cwd().resolve()==base.REPO and base.git('branch','--show-current')=='work/gx1-current'
+        and plan['source_commit']==base.git('rev-parse','HEAD'),'JOINT_CURRENT')
+    dirty=set(base.git('diff','--name-only').splitlines())|set(base.git('diff','--cached','--name-only').splitlines())
+    need(dirty<={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'JOINT_FROZEN_SOURCE');_source(plan)
+    docs={k:base.read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
+    task,cert,stats=_joint_metadata(plan,docs)
+    if role=='data':
+        for key in('state_arrays','raw_arrays','raw_headers'):
+            need(plan['inputs'][key]==task['source_refs'][key],'JOINT_SOURCE_INPUT:'+key)
+        need(plan['inputs']['HLC_dataset']==task['source_refs']['state_dataset']
+            and plan['inputs']['HLC_certificate']=={k:task['state_observation_certificate_ref'][k]for k in('path','sha256')}
+            and plan['inputs']['raw_certificate']==task['source_refs']['raw_certificate'],'JOINT_STATE_RAW_METADATA')
+        _joint_parent_preservation(plan,docs)
+    else:
+        from gx1.models import native_m5_low_adverse_mean_v1 as model
+        need((docs['task_contract'],docs['target_certificate'],docs['fit_statistics'])==(task,cert,stats),'JOINT_OWN_DATA_REUSED_METADATA_EXACT')
+        data,terminal,q=docs['data_result'],docs['data_terminal'],docs['data_qualification']
+        need(data['complete']is data['data_qualified']is data['model_ready']is True and data['test_data_used']is False
+            and data['role']=='data'and data['schema_version']==execution.JOINT_SCHEMAS['data']+'_result'
+            and data['plan']['path']==str(execution.EVIDENCE/(execution.JOINT_NAMES['data']+'_PLAN.json'))
+            and all(data[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged'))
+            and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and terminal['test_data_used']is False
+            and terminal['result']==plan['inputs']['data_result']and terminal['plan']==data['plan']and terminal['claim']==data['claim'],'JOINT_OWN_DATA_COMPLETE')
+        for key,output in(('target_arrays','joint_targets'),('task_contract','task_contract'),('target_certificate','target_certificate'),('fit_statistics','fit_statistics'),('data_qualification','data_qualification')):
+            need(data['outputs'][output]==plan['inputs'][key],'JOINT_OWN_DATA_OUTPUT:'+key)
+        need(q['schema_version']==execution.JOINT_SCHEMAS['data']+'_data_qualification'
+            and all(q[k]is True for k in('model_ready','data_qualified','all_issue_axis_and_UNKNOWN_preserved','reused_metadata_byte_exact'))
+            and q['target_statistics_fits']==q['prior_fits']==0 and q['input_normalization_refit']is q['future_target_metadata_as_forward_input']is False
+            and q['output_ref']==plan['inputs']['target_arrays']and q['output_array_headers']==cert['array_headers']
+            and q['statistics_result']==plan['inputs']['statistics_result']and q['rows']==task['rows']
+            and q['horizon_minutes']==task['horizon_minutes']and q['input_normalization']==plan['inputs']['normalization']
+            and q['input_binding']==plan['inputs']['input_binding']and q['batch_support']==plan['metadata']['batch_support'],'JOINT_DATA_QUALIFICATION')
+        need(all(q[key]==plan['inputs'][key]for key in('task_contract','target_certificate','fit_statistics'))
+            and q['state_prior_sha256']==stats['state_prior']['contract_sha256'],'JOINT_DQ_METADATA_OUTPUTS')
+        for key in('feature_snapshot','feature_archive'):
+            need(plan['inputs'][key]==docs['recipe_reference']['inputs'][key],'JOINT_REUSED_INPUT:'+key)
+        need(docs['feature_snapshot']['archive']==plan['inputs']['feature_archive']and len(docs['feature_snapshot']['arrays'])==27,'JOINT_GENUINE_FEATURE_SNAPSHOT')
+        spec=model.joint_contract(input_normalization=docs['normalization'],input_binding=docs['input_binding'],architecture=plan['architecture'],task_contract=task,target_certificate=cert,fit_statistics=stats)
+        need(spec==plan['metadata']['model_contract'],'JOINT_EXACT_MODEL_CONTRACT')
+        required=[plan['inputs'][k]for k in('feature_archive','target_arrays','recipe_reference')]
+    if role=='initial':previous._physical_backups(plan['existing_input_physical_backup'],required)
+    pref=base.ref(base.POLICY);_joint_gate(base.read(pref),plan,binding,admitted=admitted)
+    need(guard['physical_payload_opens']=={},'JOINT_METADATA_NO_PAYLOAD');live={}
+    if role=='initial':
+        import torch
+        from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+        need(not torch.cuda.is_initialized(),'JOINT_METADATA_NO_CUDA');live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    return {'plan':binding,'plan_value':plan,'policy':pref,'output_root':facts['output_root'],'preflight':not admitted,
+        'live_runtime':live,'payload_guard':guard,'documents':docs}
+
+
+def _joint_parent_preservation(plan,docs):
+    expected={'path':str(execution.EVIDENCE/'M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_PARENT_PHYSICAL_REVIEW.json'),
+        'sha256':'b356e7b7e604d61612edac6a6fb80d3f6d2a1c3dfe867175cfc2aa6707ecb582'}
+    review=docs['parent_physical_review'];need(plan['inputs']['parent_physical_review']==expected
+        and review['status']=='PASS_REGISTERED_PARENT_PHYSICAL_METADATA_COVERAGE_ALL_THREE_NOT_FRESH_PAYLOAD_READBACK','JOINT_REGISTERED_PARENT_REVIEW')
+    for name,key,member_key in(('FUTURE_STATE_HLC_TARGETS001','state_arrays','exact_original_manifest_member'),('RAW_TARGETS','raw_arrays','exact_manifest_member')):
+        parent=review['parents'][name];member=parent[member_key]
+        need(parent['payload']==plan['inputs'][key]and parent['registered_separate_Mac_preservation_proven']is True
+            and all(member[k]==parent['payload'][k]for k in('path','sha256'))
+            and parent['receipt_original_physical_fields']['F_FULLFSYNC']is True,'JOINT_REGISTERED_PARENT:'+name)
+    hlc=review['parents']['FUTURE_STATE_HLC_TARGETS001']
+    need(hlc['historical_schema_not_remapped_to_new_receipt_format']is True
+        and hlc['original_Mac_manifest_JSON_SHA_and_exact_member_checked_in_current_read_only_review']is True
+        and hlc['receipt_original_physical_fields']['independent_readback']is True
+        and hlc['manifest_original_physical_fields']['independent_local_readback']is True
+        and hlc['manifest_original_physical_fields']['F_FULLFSYNC']is True
+        and hlc['receipt_original_physical_fields']['manifest_sha256']==hlc['physical_metadata']['manifest']['sha256']==hlc['chain_value'],'JOINT_ORIGINAL_HLC_PHYSICAL_FIELDS')
+
+
+def _publish_joint_targets(root,arrays,headers):
+    import io
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.contracts.immutable_event_authority_v1 import _publish_bytes
+    actual={k:{'shape':list(v.shape),'dtype':v.dtype.str,'sha256':base.digest(v)}for k,v in arrays.items()}
+    need(len(actual)==19 and actual==headers,'JOINT_PREPUBLICATION_19_HEADERS')
+    stream=io.BytesIO();np.savez_compressed(stream,**arrays);raw=stream.getvalue();stream.close()
+    digest=old._strict_npz_bytes(raw,headers);path=root/'JOINT_TARGETS.npz';_publish_bytes(path,raw);binding=base.ref(path)
+    need(binding['sha256']==digest,'JOINT_PUBLISHED_ARCHIVE_SHA')
+    with np.load(path,allow_pickle=False)as saved:
+        need(len(saved.files)==19 and set(saved.files)==set(headers),'JOINT_READBACK_19_NAMES')
+        for key,h in headers.items():
+            value=saved[key];need(not value.dtype.hasobject and value.dtype.str==h['dtype']and list(value.shape)==h['shape']and base.digest(value)==h['sha256'],'JOINT_READBACK_BYTES:'+key)
+    return {'arrays':binding,'array_headers':actual}
+
+
+def _execute_joint_data(plan,docs,root,counts):
+    from gx1.audit import native_m5_first_hit_direction_audit_v1 as audited
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+    task,cert,stats=_joint_metadata(plan,docs)
+    state=audited.load_arrays(plan['inputs']['state_arrays'],docs['HLC_dataset']['array_headers'],targets.JOINT_STATE_KEYS,counts)
+    raw=audited.load_arrays(plan['inputs']['raw_arrays'],docs['raw_headers'],targets.JOINT_RAW_KEYS,counts)
+    packet=targets.project_joint_fit_targets(state_arrays=state,raw_arrays=raw,task_contract=task);_count(counts,'projection_calls')
+    need(targets.make_joint_target_certificate(targets=packet,task_contract=task,state_prior=stats['state_prior'])==cert,'JOINT_PROJECTED_CERTIFICATE_EXACT')
+    support=joint_batch_support(packet);need(support==stats['prefit_batch_support']==plan['metadata']['batch_support'],'JOINT_PROJECTED_BATCH_SUPPORT')
+    saved=_publish_joint_targets(root,targets.flatten_joint_targets(packet,task_contract=task),cert['array_headers'])
+    for key in('target_archive_writes','target_archive_readbacks','target_prepublication_validations'):_count(counts,key)
+    _count(counts,'target_arrays_readback',19)
+    outputs={'joint_targets':saved['arrays'],'task_contract':base.publish_json(root,'TASK_CONTRACT.json',task),
+        'target_certificate':base.publish_json(root,'TARGET_CERTIFICATE.json',cert),'fit_statistics':base.publish_json(root,'FIT_STATISTICS.json',stats)}
+    need(tuple(base.read(outputs[k])for k in('task_contract','target_certificate','fit_statistics'))==(task,cert,stats),'JOINT_METADATA_READBACK_EXACT')
+    q={'schema_version':execution.JOINT_SCHEMAS['data']+'_data_qualification','data_qualified':True,'model_ready':True,
+        'rows':task['rows'],'horizon_minutes':task['horizon_minutes'],'population_role':'TRAIN','statistics_result':plan['inputs']['statistics_result'],
+        'output_ref':saved['arrays'],'output_array_headers':saved['array_headers'],'reused_metadata_byte_exact':True,
+        'task_contract':outputs['task_contract'],'target_certificate':outputs['target_certificate'],'fit_statistics':outputs['fit_statistics'],
+        'state_prior_sha256':stats['state_prior']['contract_sha256'],'target_statistics_fits':0,'prior_fits':0,
+        'all_issue_axis_and_UNKNOWN_preserved':True,'input_normalization':plan['inputs']['normalization'],
+        'input_binding':plan['inputs']['input_binding'],'input_normalization_refit':False,'future_target_metadata_as_forward_input':False,'batch_support':support}
+    outputs['data_qualification']=base.publish_json(root,'DATA_QUALIFICATION.json',q)
+    return {'outputs':outputs,'data_qualified':True,'model_ready':True,'reused_metadata_byte_exact':True,'training_performed':False,'old_weights_loaded':False}
+
+
+def _joint_context(plan,docs,counts):
+    from gx1.audit import build_native_m5_ta_feature_cache_v1 as cache
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+    task,cert,stats=targets.require_joint_model_data(docs['task_contract'],docs['target_certificate'],docs['fit_statistics'])
+    provider=cache.load_snapshot(plan['inputs']['feature_snapshot'])
+    _count(counts,'feature_archive_decodes');_count(counts,'feature_arrays_decoded',27);_count(counts,'context_loads')
+    flat=old.decode_npz(plan['inputs']['target_arrays'],cert['array_headers'])
+    _count(counts,'target_archive_decodes');_count(counts,'target_arrays_decoded',19)
+    target=targets.unflatten_joint_targets(flat,task_contract=task)
+    need(targets.make_joint_target_certificate(targets=target,task_contract=task,state_prior=stats['state_prior'])==cert,'JOINT_ACTUAL_TARGET_CERTIFICATE')
+    for array in flat.values():array.flags.writeable=False
+    norm,binding=docs['normalization'],docs['input_binding'];positions=np.searchsorted(provider.issue_ns,target['issue_ns'])
+    need(provider.input_binding(norm)==binding and np.all(positions<len(provider.issue_ns))
+        and np.array_equal(provider.issue_ns[positions],target['issue_ns'])
+        and np.array_equal(provider.source_row[positions],target['source_rows'])and provider.input_ready[positions].all(),'JOINT_EXACT_PROVIDER_JOIN')
+    need(joint_batch_support(target)==stats['prefit_batch_support']==plan['metadata']['batch_support'],'JOINT_ACTUAL_BATCH_SUPPORT')
+    return {'joint':True,'provider':provider,'normalization':norm,'input_binding':binding,'target':target,
+        'statistics':stats,'task':task,'rows':task['rows']}
+
+
+def _joint_model(model):
+    return model.research_objective.get('model_function')==execution.JOINT_MODEL_FUNCTION
+
+
+def _joint_forward_output(out,n,device):
+    import torch
+    need(type(out)is dict and set(out)==set(JOINT_OUTPUT_KEYS),'JOINT_FORWARD_KEYS')
+    for key in JOINT_OUTPUT_KEYS:
+        value=out[key];shape=(n,5,7)if key in JOINT_OUTPUT_KEYS[3:]else(n,5)
+        need(isinstance(value,torch.Tensor)and value.shape==shape and value.device==device
+            and value.dtype==(torch.bool if key==JOINT_OUTPUT_KEYS[-1]else torch.float32)
+            and bool(value.all()if key==JOINT_OUTPUT_KEYS[-1]else torch.isfinite(value).all()),'JOINT_RAW_FORWARD:'+key)
+    for lo,hi in((2,3),(5,6)):
+        need(bool((out['joint_path_mean_atr'][...,lo]>=0).all())and bool((out['joint_path_mean_atr'][...,hi]>=out['joint_path_mean_atr'][...,lo]).all()),'JOINT_FORWARD_MAE_ORDER')
+    return out
+
+
+def joint_initial_scores(prediction,target,statistics,task):
+    import torch
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import joint_state_path_score_sums
+    kwargs={'truth':target['state_truth'],'target_atr':target['target_atr'],'target_known':target['target_mask'],
+        'fold_upper_ns':task['fit_cutoff_ns'],'observation_contracts':task['observation_contracts'],'observation_role':'TRAIN',
+        'fit_rms_atr':statistics['fit_rms_atr_float64'],'train_prior_probability':statistics['state_probability_float64']}
+    n=len(target['issue_ns'])
+    need(all(np.array_equal(prediction[key],np.broadcast_to(np.asarray(statistics['state_factory_logits_float32'][name],np.float32),(n,5)))for key,name in zip(JOINT_OUTPUT_KEYS[:3],('A','C','S')))
+        and np.array_equal(prediction['joint_path_mean_atr'],np.broadcast_to(np.asarray(statistics['factory_decoded_mean_atr_float32'],np.float32),(n,5,7))),'JOINT_SCORE_ACTUAL_F32_FACTORY')
+    actual={k:torch.from_numpy(prediction[k])for k in JOINT_OUTPUT_KEYS}
+    model=joint_state_path_score_sums(model_output=actual,**kwargs)
+    prior=statistics['state_probability_float64'];frozen={}
+    for key,name in zip(JOINT_OUTPUT_KEYS[:3],('A','C','S')):
+        p=np.asarray(prior[name],np.float64);frozen[key]=torch.from_numpy(np.log(p/(1-p))).expand(n,-1)
+    frozen['joint_path_mean_atr']=torch.tensor(statistics['fit_mean_atr_float64'],dtype=torch.float64).expand(n,-1,-1)
+    frozen['joint_path_prediction_valid']=torch.ones((n,5,7),dtype=torch.bool)
+    reference=joint_state_path_score_sums(model_output=frozen,**kwargs)
+    need(model['denominator']==reference['denominator']==statistics['global_TRAIN_M'],'JOINT_OWN_FIXED_TRAIN_DENOMINATOR')
+    for j,tf in enumerate(task['timeframes']):
+        for key in('A','C','S'):
+            need(model['per_tf'][tf]['binary'][key]['known_count']==statistics['state_known_counts'][key][j],'JOINT_BINARY_COHORT:'+tf+':'+key)
+        need([v['known_count']for v in model['per_tf'][tf]['continuous']]==statistics['known_counts'][j],'JOINT_CONTINUOUS_COHORT:'+tf)
+    return {'references':{'model_F32':model,'own_INITIAL_F32':model,'frozen_TRAIN_F64':reference},
+        'rows':n,'issue_ns_sha256':base.digest(target['issue_ns']),'source_rows_sha256':base.digest(target['source_rows']),
+        'state_known_counts':statistics['state_known_counts'],'continuous_known_counts':statistics['known_counts'],
+        'continuous_unknown_counts':statistics['unknown_counts'],'global_TRAIN_M':statistics['global_TRAIN_M'],
+        'all_issue_axis_and_UNKNOWN_preserved':True,'target_statistics_fits':0,'prior_fits':0,
+        'F64_reference_is_not_F32_device_bitidentity_claim':True,'generalization_or_economic_edge_proven':False}
+
+
+def _joint_readout(model,ctx,counts,root):
+    import torch
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    before,outside=_state(model),_outside(model);n=ctx['rows'];target=ctx['target']
+    prediction={'issue_ns':target['issue_ns'],'source_rows':target['source_rows'],
+        **{k:np.empty((n,5),np.float32)for k in JOINT_OUTPUT_KEYS[:3]},
+        'joint_path_mean_atr':np.empty((n,5,7),np.float32),'joint_path_prediction_valid':np.empty((n,5,7),bool)}
+    try:
+        model.eval()
+        with torch.inference_mode():
+            for left in range(0,n,96):
+                take=np.arange(left,min(left+96,n),dtype=np.int64);out=_forward(model,ctx,take,counts)
+                need(all(torch.equal(out[k],model.joint_state_factory_logits[j][None].expand_as(out[k]))for j,k in enumerate(JOINT_OUTPUT_KEYS[:3]))
+                    and torch.equal(out['joint_path_mean_atr'],model.joint_factory_mean_atr[None].expand_as(out['joint_path_mean_atr'])),'JOINT_ACTUAL_DEVICE_F32_FACTORY')
+                for key in JOINT_OUTPUT_KEYS:prediction[key][take]=out[key].cpu().numpy()
+    finally:
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(_state(model)==before and _outside(model)==outside,'JOINT_READOUT_STATE_RNG_MODES')
+    metrics=joint_initial_scores(prediction,target,ctx['statistics'],ctx['task']);_count(counts,'score_calls')
+    saved=old._publish_qualification_npz(root,'INITIAL_PREDICTIONS.npz',prediction)
+    for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)
+    need(_state(model)==before and _outside(model)==outside,'JOINT_SCORE_BOOKENDS')
+    return {'prediction':saved,'metrics':metrics,'state_RNG_modes_preserved':True,'all_raw_published_arrays_finite':True,
+        'actual_device_50_outputs_match_factory_exactly':True,'factory_output_equality_required':True}
 
 if __name__=='__main__':main()

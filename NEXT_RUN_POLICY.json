@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "All354550TRAIN issues/2021-2025 joint target projection,35RMS/F32statistics and known-mask support qualified, independently reviewed and SOURCE44/FINAL15 physically verified. Next minimal own DATA materialization and full native input-normalization/factory zero-update INITIAL in existing owners; no CUDA/model/optimizer/TEST plan admitted. Changed ONLINE needs fresh INITIAL/WARM/COLD, physical reboot before every optimizer job.",
+  "next_action": "OwnjointDATA/INITIAL source and65distinctCPU nodes qualified; actual bound normalization/input metadata closes joint contract81dd1874 with0payload/NN/CUDA. Prepare exact ownDATA plan/Q, same-command no-payload preflight, SOURCE then one-use materialization19arrays; no model/optimizer plan admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -47820,7 +47820,47 @@
           "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_STATE_PATH_TRAIN_STATISTICS_REVIEW_20261208.json",
           "sha256": "c406a87a47a2acee148ed2bda5056921e8a4978d6d2239e67d181243b6a5eb78"
         },
-        "full_input_normalization_or_native_factory_qualified": false
+        "full_input_normalization_or_native_factory_qualified": false,
+        "data_initial_dispatch": {
+          "status": "SOURCE_SYNTHETIC_AND_ACTUAL_NORMALIZATION_METADATA_QUALIFIED_NOT_ADMITTED",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_20261208_001_SOURCE_SCOPE.json",
+            "sha256": "41800470711f30e64634daadcffcc6d1eb8f87863c47d6c74d9e643ce33dee82"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "TEST_authorized": false,
+          "jobs": {},
+          "physical_backup_addendum": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_20261208_001_PHYSICAL_BACKUP_ADDENDUM.json",
+            "sha256": "522586706958f0e8a6801ef628aae8ba226a9783a9193372c32b886dbbfaa759"
+          },
+          "source_review": {
+            "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_REVIEW_20261208.json",
+            "sha256": "4939a45eda06ec65d3e5404e8b2c91986982cb6854fe822cd8b8e7ee5c41a2cb"
+          },
+          "independent_source_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_20261208_001_INDEPENDENT_SOURCE_REVIEW.json",
+            "sha256": "58c318f13473657ec15216f3de53d7ba533d7e9515870330275d981e6e4f07b2"
+          },
+          "focused_CPU_receipts": [
+            {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
+              "sha256": "8e8be3827d22f6f0b8f5e1a2efb14a73cf454191339c3281d0484ccb49f1d86c"
+            },
+            {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_INITIAL_SOURCE_FOCUSED_20261208_002_RECEIPT.json",
+              "sha256": "fcb1316c321b9989fa9c6cea9508a2934aa00f90ceed42461179e1ee9d8435a1"
+            }
+          ],
+          "distinct_qualified_PASS_nodes": 65,
+          "actual_normalization_metadata_result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_ACTUAL_NORMALIZATION_METADATA_20261208_001_RESULT.json",
+            "sha256": "2785e090705beb625072439284a7781220c78fa97242b2f0cf431f7799ffb4ba"
+          },
+          "actual_model_contract_sha256": "81dd18740f8848bef75e9bb024152bc9aa139e4091913b2590d1f3a7a8eade3a"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
