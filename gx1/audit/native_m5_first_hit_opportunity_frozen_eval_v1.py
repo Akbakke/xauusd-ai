@@ -403,6 +403,7 @@ def frozen_inference(plan,root,docs,counts):
 
 
 def run(path,sha256,*,preflight=False):
+    if Path(path).name==contract.FIRST_SIDE_NAME+'_PLAN.json':return _first_side_run(path,sha256,preflight=preflight)
     need(type(_DIRECTION_FIREWALL)is dict and _DIRECTION_FIREWALL.get('denied_attempts')==0,'NAMED_FIREWALL_REQUIRED')
     bound=inspect(path,sha256,admitted=not preflight);plan=bound['plan_value'];proof=contract.require_execution(path,sha256,plan['role'],bound_metadata=bound)
     if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
@@ -426,5 +427,179 @@ def run(path,sha256,*,preflight=False):
 
 def main():
     a=argparse.ArgumentParser(allow_abbrev=False);a.add_argument('--plan-json',type=Path,required=True);a.add_argument('--plan-sha256',required=True);a.add_argument('--preflight',action='store_true');v=a.parse_args();print(json.dumps(run(v.plan_json,v.plan_sha256,preflight=v.preflight),sort_keys=True))
+
+
+# Additive first-side frozen candidate; the June002 hazard/mark owner stays intact.
+def _first_side_scientific_chain(plan,docs,scope):
+    prior,result,terminal,receipt=(docs[k]for k in('parent_scientific_plan','parent_scientific_result','parent_scientific_terminal','checkpoint_receipt'))
+    old_owners={k:v['sha256']for group in('immutable_owners','owners_before')for k,v in scope[group].items()}
+    need(plan['inputs']['parent_scientific_plan']==scope['scientific_plan']==contract.FIRST_SIDE_SCI_PLAN
+        and plan['inputs']['parent_scientific_result']==scope['scientific_result']==contract.FIRST_SIDE_SCI_RESULT
+        and plan['inputs']['checkpoint']==scope['frozen_checkpoint']==contract.FIRST_SIDE_CHECKPOINT
+        and prior['role']==result['role']=='scientific'and prior['name']=='M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001'
+        and prior['model_function']==contract.FIRST_SIDE_MODEL and prior['source_owners']==old_owners,'FIRST_SIDE_OWN_SCI_PARENT')
+    need(result['complete']is True and all(result[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged','one_epoch_completed'))
+        and result['training_performed']is True and result['old_weights_loaded']is result['test_data_used']is False
+        and result['counts']==prior['limits']and all(type(v)is int for v in result['counts'].values())
+        and result['counts']['optimizer_updates']==result['counts']['logical_batches_consumed']==3694
+        and result['counts']['NN_forwards']==7388 and result['counts']['checkpoint_writes']==15
+        and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
+        and terminal['source_unchanged']is True and terminal['test_data_used']is False
+        and terminal['plan']==result['plan']==plan['inputs']['parent_scientific_plan']
+        and terminal['result']==plan['inputs']['parent_scientific_result']and terminal['claim']==result['claim'],'FIRST_SIDE_COMPLETE_SCI_CHAIN')
+    names=contract.old_execution.training_checkpoint_names('scientific');need(set(result['checkpoints'])==set(names),'FIRST_SIDE_FULL15_CHECKPOINT_CHAIN')
+    refs=[]
+    for name in names:
+        slot=result['checkpoints'][name];cp=_typed(slot['checkpoint']);rr=_typed(slot['receipt']);value=_read(rr)
+        need(cp['path']==str(Path(plan['inputs']['checkpoint']['path']).parent/(name+'.pt'))
+            and rr['path']==str(Path(cp['path']).with_name(name+'_RECEIPT.json'))and value==slot['receipt_document']
+            and value['checkpoint']==cp and value['plan']==plan['inputs']['parent_scientific_plan']
+            and type(value['cursor'])is int and value['cursor']==int(name[-6:])
+            and value['cursor_semantics']=='complete_consecutive_TRAIN_prefix'and value['selected_canonical_batches']==[]
+            and value['outside']==result['factory']['outside']and set(value['proof'])==FULL10
+            and all(type(v)is str and re.fullmatch('[0-9a-f]{64}',v)for v in value['proof'].values()),'FIRST_SIDE_FULL15_RECEIPT_METADATA')
+        refs.append(rr)
+    final=result['checkpoints']['FINAL003694']
+    need(final['checkpoint']==plan['inputs']['checkpoint']and final['receipt']==plan['inputs']['checkpoint_receipt']
+        and final['receipt_document']==receipt and receipt['checkpoint']==plan['inputs']['checkpoint'],'FIRST_SIDE_EXACT_FINAL_RECEIPT_AND_PT')
+    return refs
+
+
+def _first_side_comparison_axes(plan,docs):
+    old=docs['old_first_side_result'];opref=_typed(old['plan']);op=_read(opref)
+    need(opref['path']==str(EVIDENCE/'M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_PLAN.json')
+        and op['name']=='M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001'
+        and old['source_unchanged']is old['policy_unchanged']is old['all_input_bookends']is True
+        and old['training_performed']is old['test_data_used']is False and old['NN_forwards']==old['fits']==old['model_imports']==0,'FIRST_SIDE_OLD_RANK_REPORT_PROVENANCE')
+    inputs=op['inputs']
+    need(inputs['dev_targets']==plan['inputs']['eval_arrays']and inputs['dev_certificate']==plan['inputs']['eval_certificate']
+        and inputs['dev_evaluation_contract']==plan['inputs']['eval_contract'],'FIRST_SIDE_OLD_SAME_JUNE_LEDGER_REFS')
+    previous,report,terminal=(_read(inputs[k])for k in('dev_plan','dev_result','dev_terminal'))
+    need(previous['name']==contract.NAMES['frozen']and previous['schema_version']==contract.SCHEMA
+        and previous['model_function']==contract.MODEL_FUNCTION and report['complete']is True and report['role']=='frozen'
+        and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
+        and terminal['plan']==report['plan']==inputs['dev_plan']and terminal['result']==inputs['dev_result']
+        and terminal['claim']==report['claim']and report['prediction']['arrays']==inputs['dev_prediction']
+        and all(previous['inputs'][k]==plan['inputs'][k]for k in('feature_snapshot','feature_archive','normalization','input_binding')),'FIRST_SIDE_OLD_JUNE002_PREDICTION_PROVENANCE')
+    expected=docs['eval_certificate']['array_headers'];headers=report['prediction']['array_headers']
+    for key in('issue_ns','source_rows'):
+        need(headers[key]==expected[key]and headers[key]['shape']==[6024]and headers[key]['dtype']=='<i8'
+            and headers[key]['sha256']==docs['eval_contract'][key+'_sha256'],'FIRST_SIDE_OLD_CURRENT_JUNE_AXIS:'+key)
+    return [opref,*[_typed(inputs[k])for k in('dev_plan','dev_result','dev_terminal')]]
+
+
+def _first_side_documents(plan):
+    from gx1.contracts import native_m5_first_hit_opportunity_targets_v1 as targets
+    docs={k:_read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'};scope=docs['scope_authorization']
+    need(scope['schema_version']=='gx1_first_side_conditional_dev_june_source_scope_v1'
+        and scope['source_preparation_authorized']is True and scope['training_authorized']is scope['TEST_authorized']is False
+        and scope['actual_payload_model_NN_or_evaluation_authority_granted_by_this_scope']is False
+        and scope['fresh_evaluation_name']==contract.FIRST_SIDE_NAME and scope['private_numerical_kernel']==contract.FIRST_SIDE_KERNEL
+        and set(plan['source_owners'])==set(scope['immutable_owners'])|set(scope['owners_before'])
+        and all(plan['source_owners'][k]==v['sha256']for k,v in scope['immutable_owners'].items()),'FIRST_SIDE_SCOPED_UNCHANGED_MATH')
+    task,cert,stats=targets.require_first_side_model_data(docs['task_contract'],docs['target_certificate'],docs['fit_statistics'])
+    prior=docs['parent_scientific_plan'];initial,it=docs['initial_result'],docs['initial_terminal'];spec=initial['factory']['model_contract']
+    need(spec==plan['metadata']['model_contract']==prior['metadata']['model_contract']and spec['contract_sha256']==scope['model_contract_sha256']==contract.FIRST_SIDE_MODEL_SHA
+        and spec['model_function']==contract.FIRST_SIDE_MODEL and spec['task_contract_sha256']==task['contract_sha256']
+        and spec['target_certificate_sha256']==cert['contract_sha256']and spec['fit_statistics_sha256']==stats['contract_sha256']
+        and task['rows']==354550 and task['fit_cutoff_ns']==contract.TRAIN_UPPER_NS
+        and initial['complete']is True and initial['role']=='initial'and initial['plan']==plan['inputs']['recipe_reference']
+        and initial['training_performed']is initial['old_weights_loaded']is initial['test_data_used']is False
+        and initial['readout']['actual_device_raw_logits_match_factory_exactly']is True
+        and initial['factory']['authority']=='INITIAL_ONLY_NOT_SCIENCE_INITIALIZER'and initial['factory']['initial_only']is True
+        and it['status']=='COMPLETE'and type(it['exit_code'])is int and it['exit_code']==0 and it['test_data_used']is False
+        and it['plan']==initial['plan']and it['result']==plan['inputs']['initial_result']and it['claim']==initial['claim']
+        and prior['recipe']==plan['recipe']==docs['recipe_reference']['recipe']and prior['architecture']==plan['architecture']==docs['recipe_reference']['architecture']
+        and all(prior['inputs'][k]==plan['inputs'][k]for k in('task_contract','target_certificate','fit_statistics','recipe_reference','initial_result','initial_terminal','normalization','input_binding')),'FIRST_SIDE_OWN_FROZEN_TRAIN_INITIAL_TUPLE')
+    need(docs['normalization']['contract_sha256']==spec['input_normalization_sha256']and docs['input_binding']==spec['input_binding']
+        and docs['normalization']['fit_population']['issue_rows']==354550 and docs['normalization']['fit_population']['cutoff_ns']==contract.TRAIN_UPPER_NS
+        and docs['feature_snapshot']['archive']==plan['inputs']['feature_archive']and len(docs['feature_snapshot']['arrays'])==27,'FIRST_SIDE_FROZEN_INPUT_TRANSFORMS')
+    data,dt,dq,dp=(docs[k]for k in('eval_data_result','eval_data_terminal','eval_qualification','eval_data_plan'))
+    need(data['complete']is data['data_qualified']is True and data['role']=='data'and data['population_role']=='DEV_JUNE2026'
+        and all(data[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends'))and data['test_data_used']is False
+        and dp['name']==contract.NAMES['data']and dp['role']=='data'and dp['schema_version']==contract.SCHEMA
+        and dt['status']=='COMPLETE'and type(dt['exit_code'])is int and dt['exit_code']==0
+        and dt['plan']==data['plan']==plan['inputs']['eval_data_plan']and dt['result']==plan['inputs']['eval_data_result']
+        and dt['claim']==data['claim']and dt['test_data_used']is False
+        and all(dp['inputs'][k]==plan['inputs'][k]for k in('feature_snapshot','feature_archive','normalization','input_binding')),'FIRST_SIDE_ORIGINAL_QUALIFIED_JUNE_DATA')
+    for key,out in(('eval_contract','evaluation_contract'),('eval_source_certificate','source_certificate'),('eval_certificate','target_certificate'),('eval_arrays','targets'),('eval_qualification','data_qualification')):
+        need(plan['inputs'][key]==data['outputs'][out],'FIRST_SIDE_ORIGINAL_JUNE_OUTPUT:'+key)
+    # Keep the existing June ledger contract as provenance; never relabel it as TRAIN first-side metadata.
+    ec=contract._require_contract(docs['eval_contract']);evaluation=contract._sealed(docs['eval_certificate'],'FIRST_SIDE_EXISTING_JUNE_CERT_SEAL')
+    need(evaluation['schema_version']==contract.TARGET_SCHEMA+'_target_certificate'and evaluation['evaluation_contract']==ec
+        and evaluation['source_ref']==plan['inputs']['eval_arrays']and evaluation['rows']==6024 and evaluation['horizon_minutes']==contract.HORIZONS
+        and dq['data_qualified']is True and dq['rows']==6024 and dq['population_role']=='DEV_JUNE2026'
+        and dq['all_registered_June_issues_preserved']is dq['all_issue_axis_and_UNKNOWN_preserved']is True
+        and dq['source_certificate']==plan['inputs']['eval_source_certificate']and dq['target_certificate']==plan['inputs']['eval_certificate']
+        and dq['evaluation_contract']==plan['inputs']['eval_contract']and ec['source_certificate']==docs['eval_source_certificate'],'FIRST_SIDE_HONEST_EXISTING_JUNE_LEDGER')
+    contract._headers(evaluation['array_headers'],contract._target_spec(6024));contract._require_support(evaluation['batch_support'],ec)
+    refs=_first_side_scientific_chain(plan,docs,scope)+_first_side_comparison_axes(plan,docs)
+    required=[plan['inputs'][k]for k in('feature_archive','eval_arrays','checkpoint','recipe_reference','initial_result','initial_terminal','parent_scientific_plan','parent_scientific_result','parent_scientific_terminal','checkpoint_receipt','eval_data_plan','eval_data_result','eval_data_terminal','eval_contract','eval_source_certificate','eval_certificate','eval_qualification')]
+    need(scope['scientific_FINAL_backup']in plan['existing_input_physical_backup'].values(),'FIRST_SIDE_OWN_SCI_PHYSICAL_PARENT')
+    _physical_backups(plan['existing_input_physical_backup'],required)
+    docs['_first_side_required_source_refs']=[contract.FIRST_SIDE_KERNEL,*refs];return docs
+
+
+def _first_side_validate_gate(policy,plan,binding,*,admitted,documents=None):
+    need(plan['name']==contract.FIRST_SIDE_NAME and plan['schema_version']==contract.FIRST_SIDE_SCHEMA
+        and plan['model_function']==contract.FIRST_SIDE_MODEL and all(policy.get(k)is False for k in FLAGS),'FIRST_SIDE_ALL_GLOBAL_FLAGS_CLOSED')
+    work=policy['current_work']['direction_low_adverse_work'];node=work['next_first_side_candidate']['development_control']
+    gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get('frozen',{})
+    need(node['scope_authorization']==contract.FIRST_SIDE_SCOPE and node['source_preparation_authorized']is True
+        and job.get('role')=='frozen'and job.get('stage')==plan['stage']and job.get('plan')==gate.get('plan')==binding
+        and node.get('source_qualification')==gate.get('source_qualification')==plan['source_qualification'],'FIRST_SIDE_NORMATIVE_NEW_ROLE_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')and gate.get('execution_authorized')is admitted
+        and all(gate.get(k)is False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized','relaunch_authorized'))
+        and all(type(gate.get(k))is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),'FIRST_SIDE_EXACT_ZERO_UPDATE_ONE_USE')
+    q=_read(plan['source_qualification']);need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['operator']==plan['operator']
+        and q['source_commit']==plan['source_commit']and q['scope_authorization']==contract.FIRST_SIDE_SCOPE
+        and q['source_owner_scopes'][contract.FIRST_SIDE_SCHEMA]==plan['source_owners']and q['private_numerical_kernel']==contract.FIRST_SIDE_KERNEL,'FIRST_SIDE_SOURCE_Q')
+    if admitted:
+        need(work['active_stage']==plan['stage']and work['active_plan']==binding and work['prepared_plan']is None and gate.get('SOURCE_backup_verified')is True,'FIRST_SIDE_ACTIVE_PHYSICAL_SOURCE')
+        docs=_first_side_documents(plan)if documents is None else documents
+        required=[binding,plan['source_qualification'],plan['operator'],*[v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json'],*[{'path':str(REPO/k),'sha256':v}for k,v in plan['source_owners'].items()],*docs['_first_side_required_source_refs']]
+        _physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+
+def _first_side_inspect(path,sha256,*,admitted):
+    facts=contract.first_side_launch_facts(path,sha256);plan=contract.read_plan(path,sha256);guard=payload_guard(plan)
+    need(Path.cwd()==REPO and type(plan.get('source_owner_count'))is int and len(plan['source_owners'])==plan['source_owner_count'],'FIRST_SIDE_CURRENT_OWNER_COUNT')
+    _source(plan);docs=_first_side_documents(plan);pref=ref(POLICY);_first_side_validate_gate(_read(pref),plan,{'path':str(path),'sha256':sha256},admitted=admitted,documents=docs)
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(not torch.cuda.is_initialized(),'FIRST_SIDE_METADATA_NO_CUDA');live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    need(guard['physical_payload_opens']=={},'FIRST_SIDE_METADATA_NO_PAYLOAD')
+    return {'plan':{'path':str(path),'sha256':sha256},'plan_value':plan,'policy':pref,'output_root':facts['output_root'],'preflight':not admitted,'live_runtime':live,'payload_guard':guard,'documents':docs}
+
+
+def _first_side_kernel():
+    import importlib.util
+    binding=contract.FIRST_SIDE_KERNEL;need(ref(binding['path'])==binding,'FIRST_SIDE_PINNED_PRIVATE_KERNEL')
+    spec=importlib.util.spec_from_file_location('gx1_first_side_june_exact_private_kernel',binding['path']);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+
+def _first_side_run(path,sha256,*,preflight=False):
+    need(type(_DIRECTION_FIREWALL)is dict and _DIRECTION_FIREWALL.get('denied_attempts')==0,'FIRST_SIDE_NAMED_FIREWALL_REQUIRED')
+    bound=_first_side_inspect(path,sha256,admitted=not preflight);plan=bound['plan_value'];proof=contract.first_side_require_execution(path,sha256,bound_metadata=bound)
+    if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
+    root=Path(bound['output_root']);root.mkdir();claim=publish(root,'CLAIM.json',{'plan':bound['plan'],'policy':bound['policy'],'role':'frozen','pid':os.getpid(),'observed_utc':datetime.now(timezone.utc).isoformat(),'execution':proof})
+    guard=bound['payload_guard'];guard['enabled']=True;counts=dict.fromkeys(plan['limits'],0)
+    def timeout(_s,_f):raise TimeoutError('FIRST_SIDE_JUNE_DEADLINE_CONSUMED_NO_AUTO_RELAUNCH')
+    previous=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
+    try:
+        report=_first_side_kernel().frozen_inference(plan,root,bound['documents'],counts)
+        need(counts==plan['limits'],'FIRST_SIDE_EXACT_ROLE_WORK_COUNTS');_source(plan)
+        need(ref(POLICY)==bound['policy']and ref(path)==bound['plan']and ref(plan['source_qualification']['path'])==plan['source_qualification'],'FIRST_SIDE_POLICY_PLAN_Q_BOOKENDS')
+        for key,value in plan['inputs'].items():need(ref(value['path'])==value,'FIRST_SIDE_INPUT_BOOKEND:'+key)
+        need(ref(contract.FIRST_SIDE_KERNEL['path'])==contract.FIRST_SIDE_KERNEL and guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
+            and guard['denied_attempts']==_DIRECTION_FIREWALL['denied_attempts']==0,'FIRST_SIDE_EXACT_IO_AND_KERNEL_BOOKEND')
+        need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'FIRST_SIDE_EXACT_OUTPUT_INVENTORY')
+        result=publish(root,'RESULT.json',{'schema_version':contract.FIRST_SIDE_SCHEMA+'_result','complete':True,'role':'frozen','plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,
+            'execution':proof,'payload_guard':guard,'direction_io_firewall':_DIRECTION_FIREWALL,'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,'plan_unchanged':True,'source_qualification_unchanged':True,
+            'scope_authorization':contract.FIRST_SIDE_SCOPE,'test_data_used':False,'TRAIN_statistics_modified':False,'training_performed':False,'generalization_proven':False,'economic_edge_proven':False})
+        terminal={'status':'COMPLETE','exit_code':0,'plan':bound['plan'],'claim':claim,'result':result,'source_unchanged':True,'test_data_used':False};publish(root,'TERMINAL.json',terminal);return terminal
+    except BaseException as exc:
+        publish(root,'TERMINAL.json',{'status':'FAILED_CONSUMED','exit_code':1,'plan':bound['plan'],'claim':claim,'counts':counts,'error_type':type(exc).__name__,'error':str(exc),'source_unchanged':None,'test_data_used':False});raise
+    finally:guard['enabled']=False;signal.alarm(0);signal.signal(signal.SIGALRM,previous)
 
 if __name__=='__main__':main()

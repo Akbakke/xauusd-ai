@@ -173,31 +173,105 @@ class FirstHitFrozenEvalTests(unittest.TestCase):
             with self.assertRaises(ValueError):e.profile(bad)
         with self.assertRaises(ValueError):e.role_limits('frozen',True)
     def test_launch_facts_exact_IO_and_zero_update_authority(self):
-        for role in e.ROLES:
-            p=fake_plan(role);path=e.EVIDENCE/(e.NAMES[role]+'_PLAN.json')
-            with mock.patch.object(e,'read_plan',return_value=p):self.assertEqual(e.launch_facts(path,'a'*64)['role'],role)
-            self.assertEqual(p['physical_io']['total_payload_opens'],13 if role=='data'else 14)
-            for fault in('optimizer','role','input','deadline'):
-                q=copy.deepcopy(p)
-                if fault=='optimizer':q['training_authorized']=True
-                elif fault=='role':q['role']='initial'
-                elif fault=='input':q['inputs'].pop('initial_result')
-                else:q['execution']['internal_seconds']+=1
-                with mock.patch.object(e,'read_plan',return_value=q),self.assertRaises(ValueError):e.launch_facts(path,'a'*64)
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='gx1-june-contract-fixture-')as directory,mock.patch.object(e,'EVIDENCE',Path(directory)):
+            for role in e.ROLES:
+                p=fake_plan(role);path=e.EVIDENCE/(e.NAMES[role]+'_PLAN.json')
+                with mock.patch.object(e,'read_plan',return_value=p):self.assertEqual(e.launch_facts(path,'a'*64)['role'],role)
+                self.assertEqual(p['physical_io']['total_payload_opens'],13 if role=='data'else 14)
+                for fault in('optimizer','role','input','deadline'):
+                    q=copy.deepcopy(p)
+                    if fault=='optimizer':q['training_authorized']=True
+                    elif fault=='role':q['role']='initial'
+                    elif fault=='input':q['inputs'].pop('initial_result')
+                    else:q['execution']['internal_seconds']+=1
+                    with mock.patch.object(e,'read_plan',return_value=q),self.assertRaises(ValueError):e.launch_facts(path,'a'*64)
     def test_execution_metadata_only_CPU_or_frozen200W_and_mixed_route_denials(self):
-        for role in e.ROLES:
-            p=fake_plan(role);path=e.EVIDENCE/(e.NAMES[role]+'_PLAN.json');sha='a'*64;env=e.environment_binding(path,sha,role)
-            b={'plan':{'path':str(path),'sha256':sha},'plan_value':p,'preflight':True,'output_root':p['output_root'],
-               'policy':{},'payload_guard':{'physical_payload_opens':{}},'documents':{},'live_runtime':p['metadata']['runtime']}
-            kwargs={'bound_metadata':b,'environ':env,'argv':[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256',sha,'--preflight'],
-                'executable':str(e.REPO/'.venv/bin/python'),'cwd':str(e.REPO),'producer_check':lambda:{'class':'producer'},
-                'trainer_check':lambda:{'class':'trainer'},'power_check':lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':200}}
-            with mock.patch.object(e,'read_plan',return_value=p):
-                proof=e.require_execution(path,sha,role,**kwargs);self.assertFalse(proof['training_authority_granted']);self.assertEqual(proof['optimizer_update_limit'],0)
-                bad={**env,'GX1_NATIVE_UNRELATED':'true'}
-                with self.assertRaisesRegex(ValueError,'EXACT_PROTECTED_ENV'):e.require_execution(path,sha,role,**{**kwargs,'environ':bad})
-                if role=='frozen':
-                    with self.assertRaisesRegex(ValueError,'SIGNED_AND_NVML_ACTUAL_200W'):e.require_execution(path,sha,role,**{**kwargs,'power_check':lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':250}})
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='gx1-june-contract-fixture-')as directory,mock.patch.object(e,'EVIDENCE',Path(directory)):
+            for role in e.ROLES:
+                p=fake_plan(role);path=e.EVIDENCE/(e.NAMES[role]+'_PLAN.json');sha='a'*64;env=e.environment_binding(path,sha,role)
+                b={'plan':{'path':str(path),'sha256':sha},'plan_value':p,'preflight':True,'output_root':p['output_root'],
+                   'policy':{},'payload_guard':{'physical_payload_opens':{}},'documents':{},'live_runtime':p['metadata']['runtime']}
+                kwargs={'bound_metadata':b,'environ':env,'argv':[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256',sha,'--preflight'],
+                    'executable':str(e.REPO/'.venv/bin/python'),'cwd':str(e.REPO),'producer_check':lambda:{'class':'producer'},
+                    'trainer_check':lambda:{'class':'trainer'},'power_check':lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':200}}
+                with mock.patch.object(e,'read_plan',return_value=p):
+                    proof=e.require_execution(path,sha,role,**kwargs);self.assertFalse(proof['training_authority_granted']);self.assertEqual(proof['optimizer_update_limit'],0)
+                    bad={**env,'GX1_NATIVE_UNRELATED':'true'}
+                    with self.assertRaisesRegex(ValueError,'EXACT_PROTECTED_ENV'):e.require_execution(path,sha,role,**{**kwargs,'environ':bad})
+                    if role=='frozen':
+                        with self.assertRaisesRegex(ValueError,'SIGNED_AND_NVML_ACTUAL_200W'):e.require_execution(path,sha,role,**{**kwargs,'power_check':lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':250}})
 
+
+
+
+def first_side_plan_fixture():
+    p=fake_plan('frozen');p.update(name=e.FIRST_SIDE_NAME,stage=e.FIRST_SIDE_NAME.lower(),schema_version=e.FIRST_SIDE_SCHEMA,
+        kind=e.FIRST_SIDE_KIND,model_function=e.FIRST_SIDE_MODEL,profile=e.FIRST_SIDE_PROFILE,role='frozen',
+        output_root=str(e.EVIDENCE/e.FIRST_SIDE_NAME),recipe=copy.deepcopy(e.old_execution.RECIPE))
+    p['inputs']={k:{'path':'/synthetic/'+k+'.json','sha256':'a'*64}for k in e.FIRST_SIDE_INPUTS}
+    p['inputs'].update(scope_authorization=e.FIRST_SIDE_SCOPE.copy(),checkpoint=e.FIRST_SIDE_CHECKPOINT.copy(),
+        parent_scientific_plan=e.FIRST_SIDE_SCI_PLAN.copy(),parent_scientific_result=e.FIRST_SIDE_SCI_RESULT.copy())
+    for k in('feature_archive','eval_arrays'):p['inputs'][k]['path']='/synthetic/'+k+'.npz'
+    p['source_owners']={e.WORKER:'a'*64,**{'synthetic_owner_'+str(i)+'.py':'a'*64 for i in range(295)}}
+    p['metadata'].update(rows=6024,known_first_cells=267100,numerical_kernel=e.FIRST_SIDE_KERNEL.copy(),
+        model_contract={'contract_sha256':e.FIRST_SIDE_MODEL_SHA})
+    p['limits']=e.first_side_role_limits();p['physical_io']=e.first_side_physical_io(p);return p
+
+
+class FirstSideJuneRouteTests(unittest.TestCase):
+    def launch(self,p):
+        with mock.patch.object(e,'read_plan',return_value=p),mock.patch.object(Path,'exists',return_value=False),mock.patch.object(Path,'is_symlink',return_value=False):
+            return e.launch_facts(e.EVIDENCE/(e.FIRST_SIDE_NAME+'_PLAN.json'),'a'*64)
+    def test_first_side_distinct_identity_and_old_study_namespace_route(self):
+        p=first_side_plan_fixture();facts=self.launch(p)
+        self.assertEqual(facts['name'],e.FIRST_SIDE_NAME);self.assertEqual(facts['role'],'frozen')
+        self.assertNotEqual(p['schema_version'],e.SCHEMA);self.assertNotEqual(p['model_function'],e.MODEL_FUNCTION)
+        self.assertEqual(len(p['inputs']),25);self.assertEqual(p['physical_io']['total_payload_opens'],14)
+    def test_first_side_identity_schema_model_scope_and_checkpoint_faults(self):
+        faults=(('schema_version',e.SCHEMA),('model_function',e.MODEL_FUNCTION),('kind','native_m5_first_hit_opportunity_frozen_eval'),('role','data'),('name',e.NAMES['frozen']))
+        for key,value in faults:
+            p=first_side_plan_fixture();p[key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):self.launch(p)
+        for key,value in(('scope_authorization',e.SCOPE),('checkpoint',{'path':e.FIRST_SIDE_CHECKPOINT['path'],'sha256':'0'*64})):
+            p=first_side_plan_fixture();p['inputs'][key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):self.launch(p)
+    def test_first_side_june_geometry_is_63_B96_tail72_and_own_M(self):
+        self.assertEqual(e.first_side_batch_geometry(),{'rows':6024,'batch_rows':96,'batches':63,'tail_rows':72,'horizon_count':48,'dense_prediction_cells':289152,'known_first_cells':267100})
+        for key,value in(('rows',6023),('rows',True),('known_first_cells',15612859),('numerical_kernel',{'path':e.FIRST_SIDE_KERNEL['path'],'sha256':'0'*64})):
+            p=first_side_plan_fixture();p['metadata'][key]=value
+            with self.subTest(key=key,value=value),self.assertRaises(ValueError):self.launch(p)
+    def test_first_side_exact_resources_counts_and_zero_authority(self):
+        for key,value in(('optimizer_updates',1),('NN_forwards',64),('forward_rows',6025),('target_statistics_fits',1),('TEST_rows',1),('SCORE_rows',1),('checkpoint_loads',True)):
+            p=first_side_plan_fixture();p['limits'][key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):self.launch(p)
+        for key in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized'):
+            p=first_side_plan_fixture();p[key]=True
+            with self.subTest(key=key),self.assertRaises(ValueError):self.launch(p)
+        p=first_side_plan_fixture();p['execution']['memory']='4G'
+        with self.assertRaises(ValueError):self.launch(p)
+    def test_legacy_June002_launch_body_still_routes_independently(self):
+        p=fake_plan('frozen')
+        with mock.patch.object(e,'read_plan',return_value=p),mock.patch.object(Path,'exists',return_value=False),mock.patch.object(Path,'is_symlink',return_value=False),mock.patch.object(e,'first_side_launch_facts',side_effect=AssertionError('NO_FIRST_SIDE_ALIAS')):
+            self.assertEqual(e.launch_facts(e.EVIDENCE/(e.NAMES['frozen']+'_PLAN.json'),'a'*64)['name'],e.NAMES['frozen'])
+    def execution(self,p,*,env_change=None,args_change=None,live_change=None,payload=False,power=200):
+        path=e.EVIDENCE/(e.FIRST_SIDE_NAME+'_PLAN.json');binding={'path':str(path),'sha256':'a'*64}
+        env=e.first_side_environment_binding(path,'a'*64)
+        if env_change:env.update(env_change)
+        args=[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256','a'*64,'--preflight']
+        if args_change:args=args_change(args)
+        live=copy.deepcopy(p['metadata']['runtime'])
+        if live_change:live.update(live_change)
+        bound={'plan':binding,'plan_value':p,'preflight':True,'output_root':p['output_root'],'policy':{'path':'/synthetic/policy.json','sha256':'a'*64},
+            'documents':{},'payload_guard':{'physical_payload_opens':{'/synthetic/forbidden.npz':1}if payload else{}},'live_runtime':live}
+        with mock.patch.object(e,'read_plan',return_value=p),mock.patch.object(Path,'exists',return_value=False),mock.patch.object(Path,'is_symlink',return_value=False):
+            return e.first_side_require_execution(path,'a'*64,bound_metadata=bound,environ=env,argv=args,executable=e.REPO/'.venv/bin/python',cwd=e.REPO,
+                trainer_check=lambda:{'synthetic_guard':True},power_check=lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':power})
+    def test_first_side_reuses_exact_CLI_env_runtime_power_guard(self):
+        proof=self.execution(first_side_plan_fixture());self.assertEqual(proof['forward_limit'],63);self.assertEqual(proof['optimizer_update_limit'],0)
+        self.assertTrue(all(proof[k]is False for k in('training_authority_granted','optimizer_authority_granted','scientific_fit_authority_granted')))
+        for kwargs in({'env_change':{e.PREFIX+'_ROLE':'data'}},{'env_change':{'GX1_NATIVE_UNRELATED':'true'}},{'args_change':lambda a:[a[0],'--other',*a[2:]]},{'live_change':{'source_commit':'other'}},{'payload':True},{'power':True},{'power':250}):
+            with self.subTest(kwargs=list(kwargs)),self.assertRaises(ValueError):self.execution(first_side_plan_fixture(),**kwargs)
 
 if __name__=='__main__':unittest.main()

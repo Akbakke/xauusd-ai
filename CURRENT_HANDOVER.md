@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_SCI_QUALIFIED_FROZEN_JUNE_PREPARATION`.
+`M5_FIRST_SIDE_CONDITIONAL_FROZEN_JUNE_SOURCE_QUALIFIED_METADATA_PREPARATION`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for senere LONG i oppgang,
 SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved verifisert
@@ -192,7 +192,21 @@ markmodell oggammelscope. EksisterendeTRAIN-bundnefirst_side_scores kanikke omme
 tilDEV. Minsteførstesideadapter/scopedguard trengs, meduendretbinary_summary/exact_auc
 ogdenalleredekvalifisertejunicachen/targets/provider/full10auth. Ingennymaterialisering.
 NySCI-læring/ONLINEfunksjon ellerHPO erikkevedtatt; model/target/training beholdes.
-EvalueringtrengerikkenyPC-omstart; ingenoptimizer. Scope/plan/admisjon finnesikkeennå.
+EvalueringtrengerikkenyPC-omstart; ingenoptimizer. SourceScope erpublisert for2eksisterendeevalfiler+2tester ogprivatkernel5856531e;
+Nytt, ubrukt studienavn M5_FIRST_HIT_DEV_JUNE_FROZEN_20261208_003 bruker en distinkt
+first_side-modell, schema og scope. Ingenmodellalias/oldJune002-swap. Capped91425693
+forblirbyteuendret. Plan/admisjon/NN-eval finnesikkeennå; SourceScope girbare
+kilde-/fokusertsyntetiskCPU-testautorisasjon.
+Toevalfiler+tester erkvalifisert: contractf86b277d/workerf9dcfb29, testb779295d/df1698eb.
+29gamlefunksjoner permodul erAST-like etterfjerning avbareénstrengdispatchprefix;
+capped/model/targets/TRAIN-worker og292andreeiere erbyteuendret. Root00283b7f2aa
+består40metoder (15nye/25gamle, subcasesikkeuavhengige). Root0014a318915 bevares:
+togamlepositivefixtures traffkonsumertemapper; barefixture bruker nåekteTempDirectory.
+Productionguard ersamme. [Kildebevis](docs/M5_FIRST_SIDE_CONDITIONAL_DEV_JUNE_SOURCE_REVIEW_20261208.json).
+Privatkernel5856531e ogsaved-outputCPUaudit53c5cfcd erkildevurdert, ikkeNN/auditkjørt.
+Eneprediksjonsartefakten skalderetterscores eksplisittpåsenereBOTH/alle48/dager/uker,
+ingenekstraforwards ellerutvalg. Model/targets/training ogONLINEfunksjon eruendret;
+ingenfreshINITIAL nødvendigforevaluering. Metadata/plan/fysiskSOURCE/admisjongjenstår.
 
 Gjenbruk fullført DATA/INITIAL, inputs, fysisk dekning og uendrede beståtte tester.
 Bare konkret execution-/omstartsblokkering rettes nå; ingen ny MLdesign eller HPO.

@@ -210,4 +210,104 @@ class JuneFrozenWorkerTests(unittest.TestCase):
         text=Path(worker.__file__).read_text();tree=ast.parse(text);calls=[n for n in ast.walk(tree)if isinstance(n,ast.Call)and isinstance(n.func,ast.Name)and n.func.id=='main']
         self.assertEqual(len(calls),1);self.assertEqual(tree.body[-1].body[0].value.func.id,'main');self.assertNotIn('1472',text);self.assertNotIn('EVAL2023',text)
 
+
+
+def first_side_gate_fixture():
+    plan={'name':contract.FIRST_SIDE_NAME,'schema_version':contract.FIRST_SIDE_SCHEMA,'model_function':contract.FIRST_SIDE_MODEL,
+        'role':'frozen','stage':contract.FIRST_SIDE_NAME.lower(),'source_qualification':tr('/synthetic/Q.json'),
+        'operator':tr('/synthetic/worker.py'),'source_commit':'a'*40,'source_owners':{'synthetic':'1'*64},'inputs':{}}
+    binding=tr('/synthetic/PLAN.json');gate={'status':'PREPARED_NOT_ADMITTED','plan':binding,'source_qualification':plan['source_qualification'],
+        'execution_authorized':False,'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':0}
+    gate.update({k:False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized','relaunch_authorized')})
+    node={'scope_authorization':contract.FIRST_SIDE_SCOPE,'source_preparation_authorized':True,'source_qualification':plan['source_qualification'],'jobs':{'frozen':{'role':'frozen','stage':plan['stage'],'plan':binding}}}
+    policy={k:False for k in worker.FLAGS};policy[plan['stage']]=gate;policy['current_work']={'direction_low_adverse_work':{'next_first_side_candidate':{'development_control':node}}}
+    q={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','operator':plan['operator'],'source_commit':plan['source_commit'],'scope_authorization':contract.FIRST_SIDE_SCOPE,
+        'source_owner_scopes':{contract.FIRST_SIDE_SCHEMA:plan['source_owners']},'private_numerical_kernel':contract.FIRST_SIDE_KERNEL}
+    return plan,binding,policy,q
+
+
+def first_side_axis_fixture():
+    inputs={k:tr('/synthetic/'+k+('.npz'if k in('eval_arrays','feature_archive')else'.json'))for k in('eval_arrays','eval_certificate','eval_contract','feature_snapshot','feature_archive','normalization','input_binding')}
+    plan={'inputs':inputs};headers={k:{'shape':[6024],'dtype':'<i8','sha256':v*64}for k,v in(('issue_ns','a'),('source_rows','b'))}
+    opref=tr(worker.EVIDENCE/'M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001_PLAN.json')
+    op={'name':'M5_FIRST_HIT_FIRST_SIDE_AUDIT_20261207_001','inputs':{'dev_targets':inputs['eval_arrays'],'dev_certificate':inputs['eval_certificate'],'dev_evaluation_contract':inputs['eval_contract'],
+        **{k:tr('/synthetic/'+k+('.npz'if k=='dev_prediction'else'.json'))for k in('dev_plan','dev_result','dev_terminal','dev_prediction')}}}
+    old={'plan':opref,'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,'training_performed':False,'test_data_used':False,'NN_forwards':0,'fits':0,'model_imports':0}
+    prior={'name':contract.NAMES['frozen'],'schema_version':contract.SCHEMA,'model_function':contract.MODEL_FUNCTION,'inputs':{k:inputs[k]for k in('feature_snapshot','feature_archive','normalization','input_binding')}}
+    report={'complete':True,'role':'frozen','plan':op['inputs']['dev_plan'],'claim':tr('/synthetic/claim.json'),'prediction':{'arrays':op['inputs']['dev_prediction'],'array_headers':headers}}
+    terminal={'status':'COMPLETE','exit_code':0,'plan':report['plan'],'result':op['inputs']['dev_result'],'claim':report['claim']}
+    docs={'old_first_side_result':old,'eval_certificate':{'array_headers':copy.deepcopy(headers)},'eval_contract':{k+'_sha256':v['sha256']for k,v in headers.items()}}
+    values={opref['path']:op,op['inputs']['dev_plan']['path']:prior,op['inputs']['dev_result']['path']:report,op['inputs']['dev_terminal']['path']:terminal}
+    return plan,docs,values,report
+
+
+def first_side_SCI_fixture():
+    owners={'synthetic.py':'a'*64};scope={'scientific_plan':contract.FIRST_SIDE_SCI_PLAN,'scientific_result':contract.FIRST_SIDE_SCI_RESULT,
+        'frozen_checkpoint':contract.FIRST_SIDE_CHECKPOINT,'immutable_owners':{},'owners_before':{'synthetic.py':{'sha256':'a'*64}}}
+    plan={'inputs':{'parent_scientific_plan':contract.FIRST_SIDE_SCI_PLAN,'parent_scientific_result':contract.FIRST_SIDE_SCI_RESULT,'checkpoint':contract.FIRST_SIDE_CHECKPOINT}}
+    limits={'optimizer_updates':3694,'logical_batches_consumed':3694,'NN_forwards':7388,'checkpoint_writes':15}
+    prior={'role':'scientific','name':'M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001','model_function':contract.FIRST_SIDE_MODEL,'source_owners':owners,'limits':limits}
+    result={'role':'scientific','complete':True,'training_performed':True,'old_weights_loaded':False,'test_data_used':False,'counts':limits,
+        'plan':contract.FIRST_SIDE_SCI_PLAN,'claim':tr('/synthetic/claim.json'),'factory':{'outside':{'synthetic':True}},'checkpoints':{}}
+    for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged','one_epoch_completed'):result[k]=True
+    values={}
+    for name in contract.old_execution.training_checkpoint_names('scientific'):
+        cp=contract.FIRST_SIDE_CHECKPOINT.copy()if name=='FINAL003694'else tr(Path(contract.FIRST_SIDE_CHECKPOINT['path']).parent/(name+'.pt'));rr=tr(Path(cp['path']).with_name(name+'_RECEIPT.json'))
+        doc={'checkpoint':cp,'plan':contract.FIRST_SIDE_SCI_PLAN,'cursor':int(name[-6:]),'cursor_semantics':'complete_consecutive_TRAIN_prefix','selected_canonical_batches':[],
+            'outside':result['factory']['outside'],'proof':{k:'a'*64 for k in worker.FULL10}}
+        result['checkpoints'][name]={'checkpoint':cp,'receipt':rr,'receipt_document':doc};values[rr['path']]=doc
+    final=result['checkpoints']['FINAL003694'];plan['inputs']['checkpoint_receipt']=final['receipt']
+    terminal={'status':'COMPLETE','exit_code':0,'source_unchanged':True,'test_data_used':False,'plan':contract.FIRST_SIDE_SCI_PLAN,'result':contract.FIRST_SIDE_SCI_RESULT,'claim':result['claim']}
+    docs={'parent_scientific_plan':prior,'parent_scientific_result':result,'parent_scientific_terminal':terminal,'checkpoint_receipt':final['receipt_document']}
+    return plan,docs,scope,values
+
+
+class FirstSideJuneWorkerTests(unittest.TestCase):
+    def test_first_side_public_run_dispatch_has_no_legacy_alias(self):
+        path=contract.EVIDENCE/(contract.FIRST_SIDE_NAME+'_PLAN.json')
+        with patch.object(worker,'_first_side_run',return_value={'new':True})as new,patch.object(worker,'inspect',side_effect=AssertionError('NO_OLD_BRANCH')):
+            self.assertEqual(worker.run(path,'a'*64,preflight=True),{'new':True});new.assert_called_once_with(path,'a'*64,preflight=True)
+    def test_first_side_preflight_never_claims_loads_kernel_or_creates_output(self):
+        bound={'plan_value':{'role':'frozen'},'plan':tr('/synthetic/PLAN.json')}
+        with patch.object(worker,'_DIRECTION_FIREWALL',{'denied_attempts':0}),patch.object(worker,'_first_side_inspect',return_value=bound),patch.object(contract,'first_side_require_execution',return_value={}),patch.object(worker,'publish',side_effect=AssertionError('NO_PUBLICATION')),patch.object(worker,'_first_side_kernel',side_effect=AssertionError('NO_KERNEL')),patch.object(Path,'mkdir',side_effect=AssertionError('NO_ROOT')):
+            self.assertEqual(worker.run(contract.EVIDENCE/(contract.FIRST_SIDE_NAME+'_PLAN.json'),'a'*64,preflight=True)['status'],'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL')
+    def test_first_side_new_node_closed_flags_and_strict_one_use(self):
+        plan,binding,p,q=first_side_gate_fixture()
+        with patch.object(worker,'_read',return_value=q):worker._first_side_validate_gate(p,plan,binding,admitted=False)
+        for key in worker.FLAGS:
+            broken=copy.deepcopy(p);broken[key]=True
+            with self.subTest(flag=key),patch.object(worker,'_read',return_value=q),self.assertRaisesRegex(RuntimeError,'ALL_GLOBAL_FLAGS'):worker._first_side_validate_gate(broken,plan,binding,admitted=False)
+        for key,value in(('max_invocations',True),('remaining_invocations',1),('training_authorized',True),('scientific_fit_authorized',True)):
+            broken=copy.deepcopy(p);broken[plan['stage']][key]=value
+            with self.subTest(gate=key),patch.object(worker,'_read',return_value=q),self.assertRaisesRegex(RuntimeError,'ZERO_UPDATE_ONE_USE'):worker._first_side_validate_gate(broken,plan,binding,admitted=False)
+    def test_first_side_q_requires_pinned_private_kernel(self):
+        plan,binding,p,q=first_side_gate_fixture();q['private_numerical_kernel']={**contract.FIRST_SIDE_KERNEL,'sha256':'0'*64}
+        with patch.object(worker,'_read',return_value=q),self.assertRaisesRegex(RuntimeError,'FIRST_SIDE_SOURCE_Q'):worker._first_side_validate_gate(p,plan,binding,admitted=False)
+    def test_first_side_payload_guard_denies_old_predictions_and_preclaim_PT(self):
+        plan={'role':'frozen','output_root':'/synthetic/new','inputs':{'feature_archive':tr('/synthetic/feature.npz'),'eval_arrays':tr('/synthetic/ledger.npz'),'checkpoint':tr('/synthetic/FINAL003694.pt')},'output_names':['DEV_JUNE.npz']};hooks=[]
+        with patch.object(worker.sys,'addaudithook',side_effect=hooks.append):guard=worker.payload_guard(plan)
+        audit=hooks[0]
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/FINAL003694.pt','rb',0))
+        guard['enabled']=True;audit('open',('/synthetic/FINAL003694.pt','rb',0))
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/old_prediction.npz','rb',0))
+        with self.assertRaises(PermissionError):audit('open',('/synthetic/ledger.npz','wb',os.O_WRONLY))
+    def test_first_side_kernel_SHA_rejected_before_import(self):
+        with patch.object(worker,'ref',return_value={**contract.FIRST_SIDE_KERNEL,'sha256':'0'*64}),patch('importlib.util.spec_from_file_location',side_effect=AssertionError('NO_IMPORT')),self.assertRaisesRegex(RuntimeError,'PINNED_PRIVATE_KERNEL'):worker._first_side_kernel()
+    def test_first_side_old_comparison_requires_both_exact_axis_SHAs(self):
+        plan,docs,values,report=first_side_axis_fixture()
+        with patch.object(worker,'_read',side_effect=lambda r:values[r['path']]):self.assertEqual(len(worker._first_side_comparison_axes(plan,docs)),4)
+        for key in('issue_ns','source_rows'):
+            p,d,v,r=first_side_axis_fixture();r['prediction']['array_headers'][key]['sha256']='c'*64
+            with self.subTest(axis=key),patch.object(worker,'_read',side_effect=lambda ref:v[ref['path']]),self.assertRaisesRegex(RuntimeError,'OLD_CURRENT_JUNE_AXIS'):worker._first_side_comparison_axes(p,d)
+    def test_first_side_SCI_authenticates_all15_JSON_receipts_before_kernel(self):
+        plan,docs,scope,values=first_side_SCI_fixture();seen=[]
+        def read(r):seen.append(r['path']);return values[r['path']]
+        with patch.object(worker,'_read',side_effect=read):self.assertEqual(len(worker._first_side_scientific_chain(plan,docs,scope)),15)
+        self.assertEqual(len(seen),15);self.assertTrue(all(Path(p).suffix=='.json'for p in seen))
+    def test_first_side_wrong_SCI_final_receipt_or_PT_is_rejected(self):
+        for fault in('checkpoint','checkpoint_receipt'):
+            plan,docs,scope,values=first_side_SCI_fixture()
+            plan['inputs'][fault]={**plan['inputs'][fault],'sha256':'0'*64}
+            with self.subTest(fault=fault),patch.object(worker,'_read',side_effect=lambda r:values[r['path']]),self.assertRaisesRegex(RuntimeError,'OWN_SCI_PARENT|EXACT_FINAL_RECEIPT_AND_PT'):worker._first_side_scientific_chain(plan,docs,scope)
+
 if __name__=='__main__':unittest.main()

@@ -358,6 +358,7 @@ def read_plan(path,sha256):return old_execution.read_plan(path,sha256)
 
 
 def launch_facts(path,sha256):
+    if Path(path).name==FIRST_SIDE_NAME+'_PLAN.json':return first_side_launch_facts(path,sha256)
     p=read_plan(path,sha256);role=p.get('role');profile(role);name=NAMES[role]
     need(Path(path)==EVIDENCE/(name+'_PLAN.json')and p.get('name')==name and p.get('schema_version')==SCHEMA
         and p.get('kind')=='native_m5_first_hit_opportunity_frozen_eval'and p.get('model_function')==MODEL_FUNCTION
@@ -422,3 +423,74 @@ def require_execution(path,sha256,role,*,bound_metadata,environ=None,argv=None,e
     return {**proof,'plan':b['plan'],'role':role,'preflight':preflight,'execution':facts['execution'],'power_proof':power,
         'actual_start_verified_before_NN':role=='frozen','training_authority_granted':False,'optimizer_authority_granted':False,
         'scientific_fit_authority_granted':False,'forward_limit':plan['limits']['NN_forwards'],'optimizer_update_limit':0}
+
+# Distinct first-side candidate in the existing frozen June study family.
+FIRST_SIDE_NAME='M5_FIRST_HIT_DEV_JUNE_FROZEN_20261208_003'
+FIRST_SIDE_SCHEMA='gx1_native_m5_first_side_conditional_frozen_eval_v1_plan'
+FIRST_SIDE_MODEL='native_m5_first_side_conditional'
+FIRST_SIDE_KIND='native_m5_first_side_conditional_frozen_eval'
+FIRST_SIDE_PROFILE='native_m5_first_side_conditional_dev_june_frozen_cuda_v1'
+FIRST_SIDE_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DEV_JUNE_SOURCE_SCOPE_20261208_001.json', 'sha256': '367004067b0eb4534485342768ad2490a9d589643e7318e90f18c5c3b63b9ac8'}
+FIRST_SIDE_KERNEL={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_first_side_conditional_dev_june_evaluator_20261208_001.py', 'sha256': '5856531e202f8b34f9975301a632687586f11dd9d97d942813e96d689c391209'}
+FIRST_SIDE_CHECKPOINT={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001/FINAL003694.pt', 'sha256': '3e120456d0280707e4937f2d8c7c842dffc59749cad75e38310dd78192a9efea'}
+FIRST_SIDE_SCI_PLAN={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001_PLAN.json', 'sha256': 'd02f04ac71f5afb92e7fbe1d23902ca97c32f9d17100d58288f95758ad4545af'}
+FIRST_SIDE_SCI_RESULT={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001/RESULT.json', 'sha256': 'ed36d274bd07c884a640c3b796c3685cb70819591b3bdeed5b54586859a5ed3d'}
+FIRST_SIDE_MODEL_SHA='44ad4cc2231bcd36ffbba3789b9b69123c5ddcfd3c8da584ca96521464851897'
+FIRST_SIDE_INPUTS=(INPUTS['frozen']-{'parent_scientific_review','target_extraction_compatibility'})|{'parent_scientific_result','old_first_side_result'}
+
+
+def first_side_batch_geometry():
+    return {'rows':6024,'batch_rows':96,'batches':63,'tail_rows':72,'horizon_count':48,
+        'dense_prediction_cells':289152,'known_first_cells':267100}
+
+
+def first_side_role_limits():
+    return role_limits('frozen',REGISTERED_ROWS)
+
+
+def first_side_physical_io(plan):
+    root=EVIDENCE/FIRST_SIDE_NAME;inputs=plan['inputs']
+    counts={inputs['feature_archive']['path']:4,inputs['eval_arrays']['path']:3,
+        inputs['checkpoint']['path']:4,str(root/'DEV_JUNE.npz'):3}
+    need(len(counts)==4,'FIRST_SIDE_DISTINCT_PAYLOAD_PATHS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def first_side_launch_facts(path,sha256):
+    p=read_plan(path,sha256);meta=p.get('metadata',{});root=EVIDENCE/FIRST_SIDE_NAME
+    need(Path(path)==EVIDENCE/(FIRST_SIDE_NAME+'_PLAN.json')and p.get('name')==FIRST_SIDE_NAME
+        and p.get('stage')==FIRST_SIDE_NAME.lower()and p.get('schema_version')==FIRST_SIDE_SCHEMA
+        and p.get('kind')==FIRST_SIDE_KIND and p.get('model_function')==FIRST_SIDE_MODEL
+        and p.get('profile')==FIRST_SIDE_PROFILE and p.get('role')=='frozen'and p.get('output_root')==str(root)
+        and type(p.get('max_invocations'))is int and p['max_invocations']==1,'FIRST_SIDE_EXACT_NEW_IDENTITY')
+    need(type(p.get('inputs'))is dict and set(p['inputs'])==FIRST_SIDE_INPUTS
+        and p['inputs']['scope_authorization']==FIRST_SIDE_SCOPE,'FIRST_SIDE_EXACT_INPUTS')
+    for binding in p['inputs'].values():old_execution._typed_ref(binding)
+    binary={k for k,v in p['inputs'].items()if Path(v['path']).suffix!='.json'}
+    need(binary=={'feature_archive','eval_arrays','checkpoint'}and all(Path(p['inputs'][k]['path']).suffix=='.npz'for k in('feature_archive','eval_arrays'))
+        and p['inputs']['checkpoint']==FIRST_SIDE_CHECKPOINT and p['inputs']['parent_scientific_plan']==FIRST_SIDE_SCI_PLAN
+        and p['inputs']['parent_scientific_result']==FIRST_SIDE_SCI_RESULT,'FIRST_SIDE_OWN_SCI_AND_EXISTING_JUNE_ONLY')
+    owners=p.get('source_owners');operator=old_execution._typed_ref(p.get('operator'));q=old_execution._typed_ref(p.get('source_qualification'))
+    need(type(owners)is dict and len(owners)==296 and operator=={'path':str(REPO/WORKER),'sha256':owners.get(WORKER)}
+        and Path(q['path']).parent==EVIDENCE and Path(q['path']).suffix=='.json','FIRST_SIDE_SOURCE_OWNER_PACKET')
+    need(type(meta.get('rows'))is int and meta['rows']==6024 and type(meta.get('known_first_cells'))is int
+        and meta['known_first_cells']==267100 and meta.get('numerical_kernel')==FIRST_SIDE_KERNEL
+        and meta.get('model_contract',{}).get('contract_sha256')==FIRST_SIDE_MODEL_SHA,'FIRST_SIDE_JUNE_NOT_TRAIN_POPULATION')
+    need(p.get('execution')==execution_profile('frozen')and p.get('limits')==first_side_role_limits()
+        and all(type(v)is int for v in p['limits'].values())and p.get('output_names')==output_names('frozen')
+        and p.get('physical_io')==first_side_physical_io(p)and p.get('recipe')==old_execution.RECIPE,'FIRST_SIDE_UNCHANGED_FROZEN_RESOURCES')
+    need(all(p.get(k)is False for k in('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+        'TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')),'FIRST_SIDE_ZERO_UPDATE_AUTHORITY')
+    need(root.resolve()==root and not root.exists()and not root.is_symlink(),'FIRST_SIDE_FRESH_ROOT')
+    return {'role':'frozen','execution':p['execution'],'name':FIRST_SIDE_NAME,'output_root':str(root)}
+
+
+def first_side_environment_binding(path,sha256):
+    return environment_binding(path,sha256,'frozen',execution_profile('frozen'))
+
+
+def first_side_require_execution(path,sha256,*,bound_metadata,**checks):
+    first_side_launch_facts(path,sha256)
+    need(bound_metadata.get('payload_guard',{}).get('physical_payload_opens')=={},'FIRST_SIDE_PRECLAIM_NO_PAYLOAD')
+    # The existing role-frozen CLI/env/runtime/trainer/power guard is shared intact.
+    return require_execution(path,sha256,'frozen',bound_metadata=bound_metadata,**checks)
