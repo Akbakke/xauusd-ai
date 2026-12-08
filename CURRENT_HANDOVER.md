@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_CONTROLS_SOURCE_QUALIFIED`.
+`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_TRAIN_FAILED_FROZEN_JUNE_READY_FOR_METADATA`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for LONG i oppgang, SHORT i
 nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine tekniske
 familier og M15/H1/H4/D1 skal støtte M5; varig MTF/26måneder-MBP-mål følger
@@ -235,3 +235,34 @@ faktiskcappedtest255e1451 består:50distinktetestnoder(40gamle+10nye),127rapport
 XMLutfall/77summariskeekstra,0fail/error/skip. Ingen127unike elleruavhengigetrials
 påstås. CUDAfalse/ingenektepayloadforsøk; Source/Pbokender består. XMLbytes bevares
 iJSONcapture93f245f4. IngenekstraNN/fit, faktisk004 ogårs002gjenstår.
+
+HEAD4ffae05c3 er kvalifisert/pushet; nyeårskontroll002 er PREPARED_NOT_ADMITTED
+underb.train_year_audit. Samme10inputsmedbare4nyeSCI/prognosereferanser, samme5
+numeriskeSource-eiere. Først0NPZ-preflight ogSOURCE, såett4G/512M/1tråds CPUaudit.
+Alle6globalflaggfalse; ingenNN/fit/nyfasit/statistikkfit ellerJune-utvalg.
+
+Års-/kvartalsaudit002 er faktisk ferdig40,705s/exit0: resultat7210b03a/receipt536465f2,
+2NPZ/13arrays/6opens/3744metriccalls+3småsyntetiskekontroller.0NN/fit/optimizer/
+modellimport/fremtidigJune/TEST. Kilde/P/inputs ogalleforventedecounts består.
+Nodeerkonsumert1/1/0, all6globalflaggfalse. MetadataFINAL ogparvisJSONsammenligning
+gjenstår førnyfrozenJune004; originalannual001 erurørt.
+
+Parvisårsreview7a8851a1 bekrefteralle26kohorter/48H. BeggeTRAIN-hypoteserfeiler:
+kjentUP-bias+0,006480317→+0,010367919(+59,99%).2025NLL0,693431806/Brier0,250142131
+erverreennbådeINITIAL0,693146022/0,249999421 ogchron0,693185312/0,250019025.
+Propermicrobedreennchron i2/5år og10/20kvartaler. PooledAUCgevinst skjuler
+svakereAUCalle48H i2024og2025. Ingenforbedrings-/generaliseringsclaim. Ingen nyvariant velges; forhåndslåstfullsammenligning omfatterfortsattettJune004 utenrefit/utvalg.
+
+Års002 er COMPLETE_CONSUMED_QUALIFIED: SOURCE43 a3bd32f3/7295e41c ogFINAL14
+9c85ae85/0cf7137d er F_FULLFSYNC/SHA/uavhengigmemberreadback påMac. Integrert
+årsreview99d4bec6 bevareralle26sammenligninger ogbeggefeiledeTRAIN-kriterier.
+Stoppregelen37 kreverénfullsammenligninginkludertJune; ingenekstrafit/nyvariant.
+PrivateJune004Scope er publisert for4eksisterendeLinuxops-eiere, Mac5e0cfae5 og
+14cec/440a/45da beholdes. Dette er kunsourceforberedelse; ingen004plan/admission
+ellerNN er innrømmet. Alle6globalflaggfalse.
+
+PrivateJune004kilder er frosset/kvalifisert: metadata c78e4b17/pack90938037/
+admit193e4dd0/launch3a1d3541. Original5e978/3985/9d08/3747 er bevart. Samlet
+uavhengigSource7b955797 bekrefter31portableSourceRefs/15egneprefikser ogFINAL9,
+samme7/13-feltsABI ogkorrektpackkontrollførworkerimport. Mac5e0,14cec/440a/45da,
+67+585 ogrepo4/292 er uendret. KunstatiskSourcePASS; Q/PLAN/preflight/NN004 gjenstår.
