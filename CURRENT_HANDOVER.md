@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_DEV_JUNE_COMPLETE_QUALIFIED_OVERALL_PROPER_FAIL`.
+`M5_FIRST_SIDE_CONDITIONAL_TRAIN_YEAR_COMPLETE_QUALIFIED_2025_PROPER_FAIL`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for LONG i oppgang, SHORT i
 nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine tekniske
 familier og M15/H1/H4/D1 skal støtte M5; varig MTF/26måneder-MBP-mål følger
@@ -11,7 +11,7 @@ innen den aktuelle rene TA-profilen, ikke permanent fjernet fra prosjektmålet.
 
 NEXT_RUN_POLICY er eneste statuseier under `current_work.direction_low_adverse_work`;
 goal-thread `01a25206-3249-7293-8631-98f004d96d84`. DATA, INITIAL, WARM, COLD,
-SCI og egen frozenJune003 er COMPLETE/QUALIFIED/konsumert. Ingen aktiv eller
+SCI, egen frozenJune003 og TRAIN-årsanalysen er COMPLETE/QUALIFIED/konsumert. Ingen aktiv eller
 klargjort jobb; alle seks globale porter er false. Konsumerte engangsplaner,
 inkludert gammelJune002, relanseres aldri. TEST er forseglet; juni er gjenbrukt
 utviklings-VAL. Ingen live/paper/broker/ordre/spending/promotion.
@@ -107,12 +107,13 @@ for å rette disse adapterfeilene. Ingen endring i modell/targets/TRAIN/capped.
 
 ## Neste konkrete steg og ubeviste grenser
 
-Avgrenset analyse av allerede lagrede TRAIN-prediksjoner per2021–2025år og kronologi,
-med fastealle48H/priors: avklar bredlæring mot tidsbias/kalibrering før eventuell nyfit.
-Null ekstraNN/fit/kalibreringsfit eller juni-basertutvalg. Ingen ny modell/trening/HPO
-eller endretONLINEfunksjon er vedtatt; nye funksjoner krever ferskINITIAL og optimizer
-krever nyfysiskomstart. Bruk eksisterende inputs/outputs/beståtte kontroller; ikke bygg
-et nytt rammeverk eller gjenta fulle suiter. Kun konkretblokkering begrunner nykode.
+Kvalifiser én matchet rekkefølgekandidat i eksisterende batch_order-/recipe-eier.
+Samme modell/tap/fasit/features/TF/norm/seed/3694updates, én forseglet permutasjon av hele batcher,
+ingen søking. Nåværende batch_order returnerer kronologiskrange; alternativet finnes
+ikke ennå. Kontroller identitet og hvilke uendrede INITIAL/WARM/COLD-bevis som faktisk
+kan gjenbrukes. Ingen ny fitplan er innrømmet. Kilde/recipe/mekanikk og ny fysisk
+PC-omstart kreves før optimizer. Årsak er ubevist; OPP/NED/FLAT/liten preMFE-MAE består.
+
 
 Ingen enkelt fullstendig årsak er bevist. Ny direkte supervisjon forbedret en målt
 svakhet i senere-BOTH, men forverret andregrupper og samletproper. Nyttig feature-/TF-
@@ -122,3 +123,35 @@ sannheter; en beregningshorisont er ingen holdetids-/stoppregel. Alle valgte han
 åpneposisjoner må med i senere økonomi. TEST scores bare månedlig via forwardjournal
 i GX1_RULES uten refit. [Allbar/kildebro](docs/M5_ALL_BAR_TRUTH_ALIGNMENT_REVIEW_20261207.json)
 er metadata/AST-bro, ikke fersk råreplay eller bevist kausal FLAT-fasit.
+
+## Nytt fullført: alle TRAIN-år og kvartaler
+
+M5_FIRST_SIDE_CONDITIONAL_TRAIN_YEAR_AUDIT_20261208_001 er kvalifisert/konsumert1/1/0.
+Fryst71de473f6, plan8b28408f/helpercefe98bc. Én capped4G/512M/1tråd CPUavlesning:
+354550rader/48H, to lagredeNPZ/13arrays/6opens,3744ekte scorekall og3småsyntetiske
+metrikktester. Ingen feature-/PT-payload, NN, backward, optimizer, statistikkfit,
+nyprognose, juni- eller TEST-lesing. Parent39,845s/exit0; GNUtime maxRSS428064kB.
+Alle kilde/policy/inputbokender og originalSCI-pooledscore består.
+
+2021–2024 er NLL/Brier bedre enn INITIAL alle48H. RelativNLL-gevinst:
+2021:0,1146574%;2022:0,0634406%;2023:0,0765772%;2024:0,0308970%.
+2025 er NLL/Brier verre48/48H, relativNLL−0,0056683%.17/20kvartaler forbedres;
+2025Q1/Q2/Q3 forverres, Q4 forbedres. Hypotesen om bare gevinst ved TRAIN-slutten
+støttes ikke. Dette er sluttmodell på egne TRAIN-rader, ikke årsaksbevis for
+forgetting, ferdigtrening, regimer eller generalisering. AUC2021:0,52995–0,53241;
+2025:0,50176–0,50803. Gjentatte issueceller/horisonter er ikke uavhengige trials.
+
+På kjente TRAIN-celler er observertUP50,04485%, gjennomsnittligpredikertUP50,69288%:
++0,64803prosentpoeng. Alle48H har positivt gjennomsnittlig p−y,0,00534–0,00681.
+Dette gir positiv analytisk BCE-følsomhet for ideelt additivt logitoffset,
+ikke parameterautograd eller fittet kalibrator. Rent offset endrer ikke rangering.
+Binærheadargmax erUP62,0276%avkjenteceller; det er ikke LONG-handler/FLAT/selvsikkerhet.
+Eksakte ties er0 og tvinges aldri tilside. Uavhengig JSONreview6126e5ad bekrefter
+26blokker/alle48H/tellinger/score/probabilitets-/TIE-summer og faste referanser.
+
+Fysisk metadataSOURCE35/FINAL14 er F_FULLFSYNC/SHA/uavhengigmemberreadback-verifisert
+på separatMac. InputNPZ/PT er allerede bevart i originaleDATA/SCI-arkiver og kopieres
+ikke. Minimal nybackupwiring bruker uendrede v021-kjerner14cec/440a/controller45da.
+Mac/tmp-feilen ble funnet/rettet ved kildevurdering før pack/transfer; original9fd
+bevart, rettetf4e83767 består begge faser. Ingen gammel run-id brukes som alias.
+[Års-/kvartalsbevis](docs/M5_FIRST_SIDE_CONDITIONAL_TRAIN_YEAR_REVIEW_20261208.json).
