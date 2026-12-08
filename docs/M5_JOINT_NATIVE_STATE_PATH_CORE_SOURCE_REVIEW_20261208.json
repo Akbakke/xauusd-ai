@@ -1,0 +1,94 @@
+{
+  "actual_focused_CPU_receipts": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
+      "sha256": "f00fdf50839e6adb92820c9dc1cb1ccb29722ec167c8d1802410fee12d5ecb01"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_FOCUSED_20261208_002_RECEIPT.json",
+      "sha256": "42113321868eeafa676f70d8e6cbd81705b30725c18d84ecab47226c3e898acc"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_FOCUSED_20261208_003_RECEIPT.json",
+      "sha256": "ee616accf984fb07c95ca306303c612e60488bddf82bf9b7143f93be25d5867c"
+    }
+  ],
+  "adopted_design": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_20261208_001_DESIGN.json",
+    "sha256": "3503a742be516d142a104de576a16e784686ed4bd74782118e87ba5601a00c91"
+  },
+  "function": {
+    "continuous_geometry": "Signedterminal/MFE,0<=preMAE-L<=U; dimensionlessq withfrozenTRAIN_RMS F32prescales andactualF32factorydecode distinctfromF64means.",
+    "legacy_APIs": "Completeoriginalfileprefixesunchanged; legacythreeclassdecoder isnotusedasnewfourgeometrydecoder.",
+    "objective": "F64knowncoarsenedstateNLL plus35fixedRMSsquaredsums; fixedM=TRAINknownA+continuousknown, NTRAIN/96batchfactor incltail; noC/Sextra-denominator/utilityweights/batchrenorm.",
+    "primitive_forecasts": "15A/C/S logits and35TF-specificissue-ATRmeans; observedgeometryFLAT/ACTIVE_AMBIG/CERT_DOWN/CERT_UP isnotlatentmarketdirection.",
+    "unchanged_input_body": "Samefullnative9featurepackets/eightfamilies/fiveTF/fourD1contextfields andnormalization; onebodyforward andexistinggloballyfusedperTFhidden."
+  },
+  "guard_corrections_before_qualification": [
+    "NewjointA/S headtypes, TForder andLinear(d,1) axes/outputshapes arebound beforeforward/restore.",
+    "Newcertauthority/count fields require exactint0/int1 andisFalse; resealedTEST/countbool casesfail."
+  ],
+  "independent_source_qualification": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_QUALIFICATION_REVIEW_20261208_001.json",
+    "sha256": "df7294e0162a25520b914776ee4a4d69bc568c52e4c58241acfb23f9e3c98585"
+  },
+  "limits": {
+    "CUDA_WARM_COLD_full10_or_SCI_qualified": false,
+    "genuine_DATA_and_35_RMS_qualification": false,
+    "genuine_fullnative_initial_factory_or_input_normalization_qualified": false,
+    "later_predictive_value_feature_utility_or_economics_proven": false,
+    "training_TEST_or_trading_authority": false
+  },
+  "measured_basis": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_REVIEW_20261208.json",
+    "sha256": "04f62d0570ba8504a35b9c14dad0c4e86ca04114337eda579877d2439c21843f"
+  },
+  "model_function": "native_m5_joint_state_path",
+  "next_step": "QualifyonlynecessaryexistingDATA/INITIALexecution-worker/cappeddispatch for thisexactnewmodel/schema. Then oneDATA and ownzero-updateINITIAL underfreshone-useplans/physicalSOURCE-FINAL. No WARM/COLD/SCI or optimizerauthorityyet.",
+  "old_six_file_bytes_are_complete_prefixes": true,
+  "preserved_failed_source": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/test_market_state_ta_integrated_objective_v1_PRESERVED_FOCUSED001.py",
+    "sha256": "c16694575a44cac3ca954c5d51a4912ddcdacecfed70761ef9fe420d76880338"
+  },
+  "qualification": {
+    "CUDA_initialized": false,
+    "all_runs_source_policy_bookends": true,
+    "distinct_PASS_nodes_union": 72,
+    "first_run": {
+      "FAIL": 7,
+      "PASS": 64,
+      "cause": "Negative tests expected RuntimeError while the correct canonical guards raised ValueError; only two testmethods corrected.",
+      "unique_nodes": 71
+    },
+    "fresh72_PASS_fullsuite_claimed": false,
+    "genuine_payload_or_project_write_attempts": 0,
+    "raw_union_attempted_XML_identities": 73,
+    "raw_union_extra_identity_reason": "Failed bridge XML classname differs from its later passing module classname; not an independent test/trial.",
+    "second_run": {
+      "FAIL": 1,
+      "PASS": 7,
+      "cause": "New bridge fixture passed factory device to metadata-only contract; production unchanged.",
+      "unique_nodes": 8
+    },
+    "synthetic_tiny_CPU_forward_optimizer_and_restore_only": true,
+    "third_run": {
+      "FAIL": 0,
+      "PASS": 1,
+      "scope": "Only correctedbridge; realnewtask/projection/cert/stats/require/joint_contract/loss/scorer, inheritedinput/normalizationboundary remainsmocked.",
+      "unique_nodes": 1
+    }
+  },
+  "schema_version": "gx1_joint_native_state_path_core_source_review_v1",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_20261208_001_SOURCE_SCOPE.json",
+    "sha256": "146d8182d5d2bdfcf8530a4784bc55cfe45f3239e887e05dbe54ec3305615f05"
+  },
+  "source_owners": {
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "d5221b0a1a3edf11c585cbeae3295158982d4df54dac6a3df73f9f538b3006a0",
+    "gx1/contracts/native_m5_low_adverse_targets_v1.py": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25",
+    "gx1/models/native_m5_low_adverse_mean_v1.py": "5f0251a5c7f0d0320b61e5e7bf62566623a507269ffa506dabe99513b25a2dbb",
+    "tests/test_market_state_ta_integrated_objective_v1.py": "fca1e9a42bb54909f2cff5e5aca6e3da6482ae517050c9a48a962a452d97d2ee",
+    "tests/test_native_m5_low_adverse_mean_v1.py": "6bffa0d7728e0706040994fce3c8c1c2e28964a103c12eff78aea58c38abae74",
+    "tests/test_native_m5_low_adverse_targets_v1.py": "8b32e859a5931e4d621543accadadc916523ce23b451c53a388760019d9379e7"
+  }
+}

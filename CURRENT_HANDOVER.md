@@ -2,7 +2,7 @@
 
 ## Aktivt mål og status
 
-`M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN`.
+`M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION`.
 Hovedmålet er aktivt og ikke oppnådd: kausale M5-prognoser som støtter LONG i
 oppgang, SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5; D1-kontekst beholdes. Det varige
@@ -155,7 +155,16 @@ aktivitet/FLAT-/side-/MFE-/preMFE-MAE-mål med sanne separate masker. Bind eksak
 outputs, proper tap/denominatorer og fast senere evaluering før implementasjon/fit.
 Ingen gjettet terskel, nyttevekt, klassekvote eller utvalg av bestehorisont. Ny
 ONLINE-funksjon krever fersk samlet INITIAL og ekte WARM/COLD; fysisk PC-omstart
-før hver optimizerjobb. Ingen ny modell-/fitplan er innrømmet nå.
+før hver optimizerjobb. 50-output-kjernen er implementert i seks eksisterende eiere under SourceScope146d8182.
+Alle gamle filbytes er eksakte prefikser. Egen certifiability-prognose skiller
+kjent ACTIVE_AMBIG fra FLAT og manglende HLC. Samlet72distinkte syntetiske CPU-noder
+er kvalifisert via64+7+1; ingen fersk72-PASS-fullsuite påstås. Begge negative runder
+og eksakt fixture-delta er bevart. Nye metadata-/head-aksegap er lukket før kvalifisering.
+[Kjerne-/testbevis og presise begrensninger](docs/M5_JOINT_NATIVE_STATE_PATH_CORE_SOURCE_REVIEW_20261208.json).
+Ekte DATA,35RMS, inputnormalisering/fullnativefactory, CUDA og egenINITIAL/WARM/COLD/SCI
+er fortsatt ukvalifisert. Neste er bare minste DATA/INITIAL-dispatch i eksisterende
+execution-/studyeiere og capped-script, med uendrede kapasitets-/runtimevakter.
+Ingen ny payload-/GPU-/optimizer-/fitplan er innrømmet nå.
 
 Rå prisfortegn, første-treff, lokal TF-tilstand og vedvarende markedsretning er
 ulike sannheter. Det strukturelle målgapet er målt; at det alene forklarer svak

@@ -406,3 +406,463 @@ def state_eval_masks(*, targets, native_state, native_source_rows):
         'table_rows': ['different_window', 'exact_window'], 'table_columns': ['path_unknown', 'path_known'],
         'counts': {k: int(v.sum()) for k, v in masks.items()}, 'training_filter': False,
         'source_issue_ns_sha256': _array_sha(issue), 'source_rows_sha256': _array_sha(native_source_rows)}}
+
+
+# Additive joint native state/issue-path candidate; legacy seven-target APIs stay intact.
+JOINT_SCHEMA = 'gx1_native_m5_joint_state_path_v1'
+JOINT_MODEL_FUNCTION = 'native_m5_joint_state_path'
+JOINT_COORDINATE_NAMES = ('terminal', 'MFE_UP', 'preMAE_L_UP', 'preMAE_U_UP',
+                          'MFE_DOWN', 'preMAE_L_DOWN', 'preMAE_U_DOWN')
+JOINT_HORIZONS = (5, 15, 60, 240, 1440)
+JOINT_DESIGN_SHA = '3503a742be516d142a104de576a16e784686ed4bd74782118e87ba5601a00c91'
+JOINT_STATE_SHA = '58fd7f15bdf35646680829a718caa2991f2029ed99f48030e3a85c86aae380c5'
+JOINT_DEV_STATE_SHA = 'f680c6972ebb9b920770cfc68db7ae717b1ea48149fddf061f17f29f193dad5f'
+JOINT_RAW_SHA = 'cb6f0ebc58979315a6a894376305ad45baa5a5f765d0fd011e427d699f0e043e'
+JOINT_STATE_KEYS = ('issue_ns', 'target_start_ns', 'validity_ns', 'target_present', 'mature',
+    'nominal_complete', 'state_window_complete', 'partial_range_active', 'activity_known',
+    'activity', 'side_known', 'side_up', 'provider_hlc_observed', 'state_hlc_observed')
+JOINT_RAW_KEYS = ('issue_ns', 'source_rows', 'horizon_minutes', 'endpoint_ns',
+    'terminal_observed', 'path_observed', 'scale_known', 'terminal_move_atr', 'mfe_atr',
+    'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+
+
+def _joint_coordinates():
+    result = []
+    for j, tf in enumerate(TIMEFRAMES):
+        result.append({'name': 'terminal.' + tf + '.ATR', 'field': 'terminal_move_atr',
+                       'index': [j], 'mask': 'terminal_observed&scale_known'})
+        for side, label in enumerate(('UP', 'DOWN')):
+            for field in ('mfe', 'pre_mfe_mae_lower', 'pre_mfe_mae_upper'):
+                result.append({'name': field + '.' + tf + '.' + label + '.ATR',
+                    'field': field + '_atr', 'index': [j, side],
+                    'mask': 'path_observed&scale_known'})
+    return result
+
+
+def joint_fit_task_contract(*, state_dataset, state_dataset_ref, raw_certificate,
+                            raw_certificate_ref, raw_array_headers, raw_array_headers_ref,
+                            development_state_contract, lower_ns, design_ref, coverage_ref,
+                            nominal_batch_rows=96):
+    """Bind existing raw-only35 and authentic TRAINv3/DEVv1 observation scopes."""
+    train = _sealed(state_dataset['contract'], 'JOINT_TRAIN_STATE_CONTRACT')
+    dev = _sealed(development_state_contract, 'JOINT_DEV_STATE_CONTRACT')
+    raw_spec = _sealed(raw_certificate['target_contract'], 'JOINT_RAW_CONTRACT')
+    n, cutoff = raw_certificate['rows'], raw_certificate['cutoff_ns']
+    _need(type(n) is int and n > 0 and type(lower_ns) is int and type(cutoff) is int
+          and 0 < lower_ns < cutoff <= int(np.datetime64('2026-01-01', 'ns').astype(np.int64))
+          and lower_ns % TICK_NS == cutoff % TICK_NS == 0
+          and type(nominal_batch_rows) is int and nominal_batch_rows == 96, 'JOINT_FIT_POPULATION')
+    _need(train['contract_sha256'] == JOINT_STATE_SHA and dev['contract_sha256'] == JOINT_DEV_STATE_SHA
+          and train['schema_version'] == 'gx1_native_m5_fully_future_state_dataset_v3_all_tf_provider_hlc'
+          and dev['schema_version'] == 'gx1_native_m5_fully_future_state_dataset_v1'
+          and train['timeframes'] == dev['timeframes'] == raw_spec['timeframes'] == list(TIMEFRAMES)
+          and raw_spec['horizon_minutes'] == list(JOINT_HORIZONS)
+          and raw_spec['contract_sha256'] == JOINT_RAW_SHA
+          and state_dataset['cutoff_ns'] == cutoff and raw_certificate['TEST_rows'] == 0
+          and raw_certificate['schema_version'] == 'gx1_native_m5_price_path_dataset_v1_raw_certificate',
+          'JOINT_OBSERVATION_SCOPES')
+    _need(_ref(design_ref)['sha256'] == JOINT_DESIGN_SHA
+          and raw_certificate['array_headers'] == _ref(raw_array_headers_ref), 'JOINT_SOURCE_REFS')
+    state_headers = {k: copy.deepcopy(state_dataset['array_headers'][k]) for k in JOINT_STATE_KEYS}
+    raw_headers = {k: copy.deepcopy(raw_array_headers[k]) for k in JOINT_RAW_KEYS}
+    _need(state_headers['issue_ns'] == raw_headers['issue_ns']
+          and state_headers['issue_ns']['sha256'] == state_dataset['TRAIN_issue_ns_sha256']
+          == raw_certificate['issue_ns_sha256']
+          and raw_headers['source_rows']['sha256'] == raw_certificate['source_rows_sha256'],
+          'JOINT_SAME_TRAIN_ISSUES')
+    task = _seal({'schema_version': JOINT_SCHEMA + '_task', 'model_function': JOINT_MODEL_FUNCTION,
+        'design': _ref(design_ref), 'coverage': _ref(coverage_ref),
+        'source_refs': {'state_dataset': _ref(state_dataset_ref),
+            'raw_certificate': _ref(raw_certificate_ref), 'raw_headers': _ref(raw_array_headers_ref),
+            'state_arrays': _ref(state_dataset['arrays']), 'raw_arrays': _ref(raw_certificate['arrays'])},
+        'source_state_headers': state_headers, 'source_raw_headers': raw_headers,
+        'source_raw_contract_sha256': raw_spec['contract_sha256'],
+        'state_observation_certificate_ref': copy.deepcopy(state_dataset['target_observation_certificate_ref']),
+        'observation_contracts': {'TRAIN': train, 'DEV': dev},
+        'rows': n, 'lower_ns': lower_ns, 'fit_cutoff_ns': cutoff,
+        'issue_ns_sha256': raw_certificate['issue_ns_sha256'],
+        'source_rows_sha256': raw_certificate['source_rows_sha256'],
+        'nominal_batch_rows': nominal_batch_rows, 'timeframes': list(TIMEFRAMES),
+        'horizon_minutes': list(JOINT_HORIZONS), 'coordinate_names': list(JOINT_COORDINATE_NAMES),
+        'target_names': [v['name'] for v in _joint_coordinates()],
+        'units': 'corresponding_TF_issue_causal_ATR',
+        'state_observation_denominator': 'known_A_once_no_C_or_S_pseudoobservations',
+        'continuous_denominator': 'all35_known_coordinate_cells',
+        'future_outcome_filter': False, 'input_normalization_refit': False, 'training_admitted': False})
+    return _joint_task(task)
+
+
+def _joint_task(value):
+    task = _sealed(value, 'JOINT_TASK_SEAL')
+    _need(task.get('schema_version') == JOINT_SCHEMA + '_task'
+          and task.get('model_function') == JOINT_MODEL_FUNCTION
+          and task.get('timeframes') == list(TIMEFRAMES)
+          and task.get('horizon_minutes') == list(JOINT_HORIZONS)
+          and task.get('coordinate_names') == list(JOINT_COORDINATE_NAMES)
+          and task.get('target_names') == [v['name'] for v in _joint_coordinates()]
+          and task.get('units') == 'corresponding_TF_issue_causal_ATR'
+          and task.get('source_raw_contract_sha256') == JOINT_RAW_SHA
+          and task.get('state_observation_denominator') == 'known_A_once_no_C_or_S_pseudoobservations'
+          and task.get('continuous_denominator') == 'all35_known_coordinate_cells'
+          and type(task.get('nominal_batch_rows')) is int and task['nominal_batch_rows'] == 96
+          and _ref(task['design'])['sha256'] == JOINT_DESIGN_SHA
+          and all(task.get(k) is False for k in ('future_outcome_filter', 'input_normalization_refit', 'training_admitted')),
+          'JOINT_TASK_IDENTITY')
+    _need(set(task) == {'schema_version', 'model_function', 'design', 'coverage', 'source_refs',
+          'source_state_headers', 'source_raw_headers', 'source_raw_contract_sha256',
+          'state_observation_certificate_ref', 'observation_contracts', 'rows', 'lower_ns',
+          'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'nominal_batch_rows',
+          'timeframes', 'horizon_minutes', 'coordinate_names', 'target_names', 'units',
+          'state_observation_denominator', 'continuous_denominator', 'future_outcome_filter',
+          'input_normalization_refit', 'training_admitted', 'contract_sha256'}, 'JOINT_EXACT_TASK_FIELDS')
+    n, lo, hi = task['rows'], task['lower_ns'], task['fit_cutoff_ns']
+    _need(type(n) is int and n > 0 and type(lo) is int and type(hi) is int and 0 < lo < hi
+          <= int(np.datetime64('2026-01-01', 'ns').astype(np.int64))
+          and lo % TICK_NS == hi % TICK_NS == 0
+          and _hash(task['issue_ns_sha256']) and _hash(task['source_rows_sha256']), 'JOINT_TASK_POPULATION')
+    _need(set(task['observation_contracts']) == {'TRAIN', 'DEV'}
+          and _sealed(task['observation_contracts']['TRAIN'], 'JOINT_TRAIN_SPEC')['contract_sha256'] == JOINT_STATE_SHA
+          and _sealed(task['observation_contracts']['DEV'], 'JOINT_DEV_SPEC')['contract_sha256'] == JOINT_DEV_STATE_SHA,
+          'JOINT_EXPLICIT_TRAIN_DEV_IDENTITY')
+    for refs in task['source_refs'].values(): _ref(refs)
+    _ref(task['coverage'])
+    ref = task['state_observation_certificate_ref']
+    _need(type(ref) is dict and set(ref) == {'path', 'sha256', 'source_binding_sha256', 'target_contract_sha256'}
+          and _ref({k: ref[k] for k in ('path', 'sha256')})
+          and _hash(ref['source_binding_sha256']) and ref['target_contract_sha256'] == JOINT_STATE_SHA,
+          'JOINT_AUTHENTIC_TRAIN_HLC_REF')
+    for kind, keys in (('state', JOINT_STATE_KEYS), ('raw', JOINT_RAW_KEYS)):
+        headers = task['source_' + kind + '_headers']
+        _need(type(headers) is dict and set(headers) == set(keys), 'JOINT_SOURCE_HEADER_KEYS')
+        for key in keys:
+            axis = key in ('issue_ns', 'source_rows')
+            sided = key in ('mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+            shape = [n] if axis else [5] if key == 'horizon_minutes' else [n, 5, 2] if sided else [n, 5]
+            integer = axis or key in ('target_start_ns', 'validity_ns', 'endpoint_ns', 'horizon_minutes')
+            floating = key in ('terminal_move_atr', 'mfe_atr', 'pre_mfe_mae_lower_atr', 'pre_mfe_mae_upper_atr')
+            header = headers[key]
+            _need(type(header) is dict and set(header) == {'shape', 'dtype', 'sha256'}
+                  and header['shape'] == shape and header['dtype'] == ('<i8' if integer else '<f8' if floating else '|b1')
+                  and _hash(header['sha256']), 'JOINT_SOURCE_HEADER:' + key)
+    _need(task['source_state_headers']['issue_ns'] == task['source_raw_headers']['issue_ns']
+          and task['source_raw_headers']['issue_ns']['sha256'] == task['issue_ns_sha256']
+          and task['source_raw_headers']['source_rows']['sha256'] == task['source_rows_sha256'],
+          'JOINT_HEADER_AXES')
+    return copy.deepcopy(task)
+
+
+def _joint_masks(truth):
+    a = truth['activity_known']; c = a & truth['activity'] & truth['state_hlc_observed']; s = truth['side_known']
+    _need(np.all(~s | c) and np.all(~truth['side_up'] | s)
+          and np.all(~truth['activity'] | a), 'JOINT_STORED_STATE_SUBSETS')
+    return {'A': a, 'C': c, 'S': s}
+
+
+def _joint_domain(arrays, task):
+    _need(type(arrays) is dict and set(arrays) == set(TARGET_KEYS) | {'state_truth'}, 'JOINT_TARGET_KEYS')
+    issue, rows, y, mask, available = (arrays[k] for k in TARGET_KEYS)
+    n = task['rows']
+    _need(issue.dtype == rows.dtype == np.dtype('<i8') and issue.shape == rows.shape == (n,)
+          and np.all(np.diff(issue) > 0) and np.all(np.diff(rows) > 0) and np.all(rows >= 0)
+          and np.all(issue >= task['lower_ns']) and np.all(issue < task['fit_cutoff_ns'])
+          and np.all(issue % TICK_NS == 0) and _array_sha(issue) == task['issue_ns_sha256']
+          and _array_sha(rows) == task['source_rows_sha256']
+          and y.dtype == np.dtype('<f8') and mask.dtype == np.bool_
+          and available.dtype == np.dtype('<i8') and y.shape == mask.shape == available.shape == (n, 5, 7),
+          'JOINT_TARGET_AXES')
+    _need(np.isfinite(y[mask]).all() and np.isnan(y[~mask]).all()
+          and np.all(mask[:, :, 1:] == mask[:, :, 1:2])
+          and np.array_equal(available, np.where(mask, issue[:, None, None]
+              + np.asarray(JOINT_HORIZONS, np.int64)[None, :, None] * 60_000_000_000, -1))
+          and np.all(available[mask] < task['fit_cutoff_ns']), 'JOINT_TARGET_MASK_AVAILABILITY')
+    for lo, hi in ((2, 3), (5, 6)):
+        _need(np.all(y[:, :, lo][mask[:, :, lo]] >= 0)
+              and np.all(y[:, :, hi][mask[:, :, hi]] >= y[:, :, lo][mask[:, :, lo]]),
+              'JOINT_TARGET_MAE_ORDER')
+    truth = arrays['state_truth']
+    _need(type(truth) is dict and set(truth) == set(JOINT_STATE_KEYS) | {'target_observation_certificate_ref'}
+          and truth['target_observation_certificate_ref'] == task['state_observation_certificate_ref']
+          and _headers({k: truth[k] for k in JOINT_STATE_KEYS}) == task['source_state_headers']
+          and np.array_equal(truth['issue_ns'], issue), 'JOINT_STATE_SOURCE_BYTES')
+    return _joint_masks(truth)
+
+
+def project_joint_fit_targets(*, state_arrays, raw_arrays, task_contract):
+    """Project canonical saved ATR coordinates only; no events, labels or ATR are fitted."""
+    task = _joint_task(task_contract)
+    _need(type(state_arrays) is dict and set(state_arrays) == set(JOINT_STATE_KEYS)
+          and type(raw_arrays) is dict and set(raw_arrays) == set(JOINT_RAW_KEYS)
+          and _headers(state_arrays) == task['source_state_headers']
+          and _headers(raw_arrays) == task['source_raw_headers'], 'JOINT_EXACT_SAVED_ARRAY_BYTES')
+    issue, rows = raw_arrays['issue_ns'], raw_arrays['source_rows']
+    horizons = np.asarray(JOINT_HORIZONS, np.int64)
+    _need(np.array_equal(state_arrays['issue_ns'], issue)
+          and np.array_equal(raw_arrays['horizon_minutes'], horizons)
+          and np.array_equal(raw_arrays['endpoint_ns'], issue[:, None] + horizons[None] * 60_000_000_000),
+          'JOINT_RAW_ISSUE_HORIZONS')
+    values, masks = [], []
+    for coordinate in _joint_coordinates():
+        at = tuple([slice(None)] + coordinate['index']); j = coordinate['index'][0]
+        value = raw_arrays[coordinate['field']][at]
+        known = (raw_arrays['terminal_observed'] if coordinate['field'] == 'terminal_move_atr'
+                 else raw_arrays['path_observed'])[:, j] & raw_arrays['scale_known'][:, j]
+        _need(np.isfinite(value[known]).all(), 'JOINT_KNOWN_RAW_FINITE')
+        values.append(np.where(known, value, np.nan)); masks.append(known)
+    y = np.stack(values, axis=1).reshape(task['rows'], 5, 7).astype(np.float64)
+    mask = np.stack(masks, axis=1).reshape(y.shape)
+    truth = {k: state_arrays[k].copy() for k in JOINT_STATE_KEYS}
+    truth['target_observation_certificate_ref'] = copy.deepcopy(task['state_observation_certificate_ref'])
+    result = {'issue_ns': issue.copy(), 'source_rows': rows.copy(), 'target_atr': y,
+        'target_mask': mask, 'target_available_ns': np.where(mask, raw_arrays['endpoint_ns'][:, :, None], -1),
+        'state_truth': truth}
+    _joint_domain(result, task)
+    for value in list(result.values()) + list(truth.values()):
+        if isinstance(value, np.ndarray): value.flags.writeable = False
+    return result
+
+
+def flatten_joint_targets(targets, *, task_contract):
+    """Pure19-array storage view; the authenticated observation ref stays in JSON."""
+    task = _joint_task(task_contract); _joint_domain(targets, task)
+    return {**{k: targets[k] for k in TARGET_KEYS},
+            **{'state__' + k: targets['state_truth'][k] for k in JOINT_STATE_KEYS}}
+
+
+def unflatten_joint_targets(arrays, *, task_contract):
+    task = _joint_task(task_contract)
+    keys = set(TARGET_KEYS) | {'state__' + k for k in JOINT_STATE_KEYS}
+    _need(type(arrays) is dict and set(arrays) == keys
+          and all(isinstance(v, np.ndarray) and not v.dtype.hasobject for v in arrays.values()),
+          'JOINT_FLAT19_ARRAYS_NO_OBJECT_STORAGE')
+    truth = {k: arrays['state__' + k] for k in JOINT_STATE_KEYS}
+    truth['target_observation_certificate_ref'] = copy.deepcopy(task['state_observation_certificate_ref'])
+    result = {**{k: arrays[k] for k in TARGET_KEYS}, 'state_truth': truth}
+    _joint_domain(result, task)
+    return result
+
+
+def _joint_prior(prior, task, truth=None):
+    prior = _sealed(prior, 'JOINT_CANONICAL_A_S_PRIOR_SEAL')
+    pop = prior['fit_population']
+    _need(prior['schema_version'] == 'gx1_native_m5_fully_future_state_train_prior_v1'
+          and prior['target_contract_sha256'] == JOINT_STATE_SHA and prior['timeframes'] == list(TIMEFRAMES)
+          and pop['scope'] == 'TRAIN' and pop['cutoff_ns'] == task['fit_cutoff_ns']
+          and pop['issue_rows'] == task['rows'] and pop['issue_ns_sha256'] == task['issue_ns_sha256']
+          and _hash(pop['truth_sha256']) and set(prior['per_task']) == {'activity', 'side'},
+          'JOINT_CANONICAL_A_S_PRIOR_IDENTITY')
+    for name, source in (('A', 'activity'), ('S', 'side')):
+        for j, tf in enumerate(TIMEFRAMES):
+            cell = prior['per_task'][source][tf]; counts = cell['class_counts']; count = cell['count']
+            _need(type(counts) is list and len(counts) == 2 and all(type(v) is int and v > 0 for v in counts)
+                  and type(count) is int and count == sum(counts) <= task['rows'] and cell['fit_status'] == 'FITTED'
+                  and cell['probabilities'] == [(v + 1) / (count + 2) for v in counts]
+                  and _hash(cell['mask_sha256']) and _hash(cell['population_sha256']), 'JOINT_TWO_CLASS_A_S_SUPPORT')
+            if truth is not None:
+                mask = _joint_masks(truth)[name][:, j]; label = truth['activity' if name == 'A' else 'side_up'][:, j]
+                expected = np.bincount(label[mask].astype(np.int64), minlength=2).tolist()
+                _need(counts == expected and cell['mask_sha256'] == _array_sha(mask)
+                      and cell['unique_target_starts'] == len(np.unique(truth['target_start_ns'][mask, j])),
+                      'JOINT_PRIOR_EXACT_STORED_SUPPORT')
+    return copy.deepcopy(prior)
+
+
+def make_joint_target_certificate(*, targets, task_contract, state_prior):
+    task = _joint_task(task_contract); masks = _joint_domain(targets, task)
+    prior = _joint_prior(state_prior, task, targets['state_truth'])
+    labels = {'A': targets['state_truth']['activity'], 'C': targets['state_truth']['side_known'],
+              'S': targets['state_truth']['side_up']}
+    counts = {key: [np.bincount(labels[key][mask[:, j], j].astype(np.int64), minlength=2).tolist()
+                    for j in range(5)] for key, mask in masks.items()}
+    _need(all(all(type(v) is int and v > 0 for v in row) for cells in counts.values() for row in cells),
+          'JOINT_TWO_CLASS_A_C_S_SUPPORT')
+    known = targets['target_mask'].sum(axis=0, dtype=np.int64)
+    return _seal({'schema_version': JOINT_SCHEMA + '_target_certificate', 'population_role': 'TRAIN',
+        'task_contract_sha256': task['contract_sha256'], 'state_prior_sha256': prior['contract_sha256'],
+        'state_truth_sha256': prior['fit_population']['truth_sha256'],
+        **{k: copy.deepcopy(task[k]) for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')},
+        'array_headers': _headers(flatten_joint_targets(targets, task_contract=task)),
+        'state_array_headers': copy.deepcopy(task['source_state_headers']), 'state_counts': counts,
+        'state_known_counts': {k: mask.sum(axis=0, dtype=np.int64).tolist() for k, mask in masks.items()},
+        'state_mask_sha256': {k: [_array_sha(mask[:, j]) for j in range(5)] for k, mask in masks.items()},
+        'known_counts': known.tolist(), 'unknown_counts': (task['rows'] - known).tolist(),
+        'state_contract_sha256': JOINT_STATE_SHA, 'target_statistics_fits': 0,
+        'new_price_labels_or_thresholds': False, 'NN_forwards': 0, 'TEST_rows': 0})
+
+
+def _joint_factory(means, rms):
+    means, rms = np.asarray(means, np.float64), np.asarray(rms, np.float64)
+    _need(means.shape == rms.shape == (5, 7) and np.isfinite(means).all()
+          and np.isfinite(rms).all() and np.all(rms > 0), 'JOINT_POSITIVE_RMS_AND_MEANS')
+    gaps = np.stack((means[:, 3] - means[:, 2], means[:, 6] - means[:, 5]), axis=1)
+    _need(np.all(means[:, (2, 5)] > 0) and np.all(gaps > 0), 'JOINT_POSITIVE_LOWER_AND_GAP_MEANS')
+    scales = rms.copy(); scales[:, (2, 3, 5, 6)] = np.sqrt(scales[:, (2, 3, 5, 6)])
+    with np.errstate(over='ignore', invalid='ignore', under='ignore'):
+        scales = scales.astype(np.float32)
+    latent = means.copy(); latent[:, (2, 5)] = np.sqrt(latent[:, (2, 5)])
+    latent[:, 3] = np.sqrt(gaps[:, 0]); latent[:, 6] = np.sqrt(gaps[:, 1])
+    with np.errstate(over='ignore', invalid='ignore', under='ignore', divide='ignore'):
+        q = (latent / scales.astype(np.float64)).astype(np.float32)
+        z = np.multiply(q, scales, dtype=np.float32)
+        decoded = z.copy()
+        decoded[:, 2] = np.multiply(z[:, 2], z[:, 2], dtype=np.float32)
+        decoded[:, 3] = np.add(decoded[:, 2], np.multiply(z[:, 3], z[:, 3], dtype=np.float32), dtype=np.float32)
+        decoded[:, 5] = np.multiply(z[:, 5], z[:, 5], dtype=np.float32)
+        decoded[:, 6] = np.add(decoded[:, 5], np.multiply(z[:, 6], z[:, 6], dtype=np.float32), dtype=np.float32)
+        actual_gaps = np.stack((decoded[:, 3] - decoded[:, 2], decoded[:, 6] - decoded[:, 5]), axis=1)
+    _need(np.isfinite(scales).all() and np.all(scales > 0) and np.isfinite(q).all()
+          and np.isfinite(decoded).all() and np.all(decoded[:, (2, 5)] > 0)
+          and np.all(actual_gaps > 0), 'JOINT_FINITE_POSITIVE_ACTUAL_F32_FACTORY')
+    return scales.tolist(), q.tolist(), decoded.tolist(), actual_gaps.tolist()
+
+
+def fit_joint_statistics(*, targets, target_certificate, task_contract, state_prior):
+    task = _joint_task(task_contract); masks = _joint_domain(targets, task)
+    prior = _joint_prior(state_prior, task, targets['state_truth'])
+    cert = make_joint_target_certificate(targets=targets, task_contract=task, state_prior=prior)
+    _need(cert == _sealed(target_certificate, 'JOINT_CERTIFICATE_SEAL'), 'JOINT_CERTIFICATE_EXACT_BYTES')
+    y, mask = targets['target_atr'], targets['target_mask']
+    counts = mask.sum(axis=0, dtype=np.int64); means = np.empty((5, 7), np.float64); rms = np.empty_like(means)
+    signs = []
+    for j in range(5):
+        row = []
+        for c in range(7):
+            value = y[:, j, c][mask[:, j, c]]
+            _need(len(value) > 0, 'JOINT_ZERO_CONTINUOUS_SUPPORT')
+            with np.errstate(over='ignore', invalid='ignore'):
+                means[j, c] = np.mean(value, dtype=np.float64)
+                rms[j, c] = np.sqrt(np.mean(np.square(value), dtype=np.float64))
+            row.append({'negative': int((value < 0).sum()), 'zero': int((value == 0).sum()), 'positive': int((value > 0).sum())})
+        signs.append(row)
+    scales, bias, decoded, gaps = _joint_factory(means, rms)
+    probabilities = {k: [(row[1] + 1) / (sum(row) + 2) for row in cert['state_counts'][k]] for k in ('A', 'C', 'S')}
+    logits = {k: (np.log(np.asarray(v, np.float64)) - np.log1p(-np.asarray(v, np.float64))).astype(np.float32).tolist()
+              for k, v in probabilities.items()}
+    # Canonical A/S logits use log(p1)-log(p0), preserving their actual F32 factory.
+    for key, name in (('A', 'activity'), ('S', 'side')):
+        p = np.asarray([prior['per_task'][name][tf]['probabilities'] for tf in TIMEFRAMES], np.float64)
+        logits[key] = (np.log(p[:, 1]) - np.log(p[:, 0])).astype(np.float32).tolist()
+    batch = task['nominal_batch_rows']; support_state = {k: [] for k in masks}; support_path = []; any_known = []
+    for start in range(0, task['rows'], batch):
+        for key, value in masks.items(): support_state[key].append(value[start:start + batch].sum(axis=0, dtype=np.int64).tolist())
+        cells = mask[start:start + batch].sum(axis=0, dtype=np.int64).tolist(); support_path.append(cells)
+        any_known.append(bool(sum(support_state['A'][-1]) + sum(sum(row) for row in cells)))
+    state_m = int(masks['A'].sum()); continuous_m = int(counts.sum())
+    return _seal({'schema_version': JOINT_SCHEMA + '_FIT_statistics', 'status': 'QUALIFIED',
+        'task_contract_sha256': task['contract_sha256'], 'target_certificate_sha256': cert['contract_sha256'],
+        **{k: copy.deepcopy(task[k]) for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'timeframes', 'horizon_minutes', 'coordinate_names', 'target_names')},
+        'target_array_headers': copy.deepcopy(cert['array_headers']),
+        'state_prior': prior, **{k: copy.deepcopy(cert[k]) for k in ('state_counts', 'state_known_counts', 'state_mask_sha256', 'known_counts', 'unknown_counts')},
+        'state_probability_float64': probabilities, 'state_factory_logits_float32': logits,
+        'fit_mean_atr_float64': means.tolist(), 'fit_rms_atr_float64': rms.tolist(), 'sign_counts': signs,
+        'factory_latent_prescales_float32': scales, 'factory_dimensionless_bias_float32': bias,
+        'factory_decoded_mean_atr_float32': decoded, 'factory_decoded_MAE_gaps_float32': gaps,
+        'global_TRAIN_M': state_m + continuous_m, 'global_state_known_A': state_m,
+        'global_continuous_known_cells': continuous_m,
+        'prefit_batch_support': {'rows': task['rows'], 'batch_rows': batch,
+            'batches': len(any_known), 'tail_rows': task['rows'] - batch * (len(any_known) - 1),
+            'state_known_counts_by_batch': support_state, 'continuous_known_counts_by_batch': support_path,
+            'any_known_by_batch': any_known, 'all_batches_any_known': all(any_known)},
+        'FIT_population_count': 1, 'target_statistics_fits': 1, 'input_normalization_refit': False,
+        'SCORE_statistics': False, 'epsilon_used': False, 'clipping_used': False,
+        'model_constructions': 0, 'NN_forwards': 0, 'TEST_rows': 0})
+
+
+def require_joint_model_data(task_contract, target_certificate, fit_statistics):
+    task = _joint_task(task_contract); cert = _sealed(target_certificate, 'JOINT_CERTIFICATE_SEAL')
+    stats = _sealed(fit_statistics, 'JOINT_STATISTICS_SEAL')
+    _need(cert['schema_version'] == JOINT_SCHEMA + '_target_certificate' and cert['population_role'] == 'TRAIN'
+          and all(type(cert.get(k)) is int and cert[k] == 0 for k in ('target_statistics_fits', 'NN_forwards', 'TEST_rows'))
+          and cert.get('new_price_labels_or_thresholds') is False
+          and cert['task_contract_sha256'] == task['contract_sha256']
+          and stats['schema_version'] == JOINT_SCHEMA + '_FIT_statistics' and stats['status'] == 'QUALIFIED'
+          and stats['task_contract_sha256'] == task['contract_sha256']
+          and stats['target_certificate_sha256'] == cert['contract_sha256']
+          and stats['target_array_headers'] == cert['array_headers']
+          and all(stats[k] == task[k] == cert[k] for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256'))
+          and all(stats[k] == task[k] for k in ('timeframes', 'horizon_minutes', 'coordinate_names', 'target_names'))
+          and all(stats[k] == cert[k] for k in ('state_counts', 'state_known_counts', 'state_mask_sha256', 'known_counts', 'unknown_counts'))
+          and all(type(stats.get(k)) is int and stats[k] == 1 for k in ('FIT_population_count', 'target_statistics_fits'))
+          and all(stats[k] is False for k in ('input_normalization_refit', 'SCORE_statistics', 'epsilon_used', 'clipping_used'))
+          and all(type(stats[k]) is int and stats[k] == 0 for k in ('model_constructions', 'NN_forwards', 'TEST_rows')),
+          'JOINT_QUALIFIED_METADATA_IDENTITY')
+    headers = cert['array_headers']
+    flat_keys = set(TARGET_KEYS) | {'state__' + k for k in JOINT_STATE_KEYS}
+    _need(type(headers) is dict and set(headers) == flat_keys
+          and all(headers['state__' + k] == task['source_state_headers'][k] for k in JOINT_STATE_KEYS),
+          'JOINT_CERTIFICATE_FLAT19_HEADERS')
+    for key in TARGET_KEYS:
+        shape = [task['rows']] if key in ('issue_ns', 'source_rows') else [task['rows'], 5, 7]
+        kind = '<f8' if key == 'target_atr' else '|b1' if key == 'target_mask' else '<i8'
+        h = headers[key]
+        _need(type(h) is dict and set(h) == {'shape', 'dtype', 'sha256'}
+              and h['shape'] == shape and h['dtype'] == kind and _hash(h['sha256']), 'JOINT_CERTIFICATE_HEADER:' + key)
+    _need(headers['issue_ns']['sha256'] == task['issue_ns_sha256']
+          and headers['source_rows']['sha256'] == task['source_rows_sha256'], 'JOINT_CERTIFICATE_AXES')
+    prior = _joint_prior(stats['state_prior'], task)
+    _need(prior['contract_sha256'] == cert['state_prior_sha256']
+          and prior['fit_population']['truth_sha256'] == cert['state_truth_sha256']
+          and cert['state_contract_sha256'] == JOINT_STATE_SHA
+          and cert['state_array_headers'] == task['source_state_headers'], 'JOINT_PRIOR_SOURCE_IDENTITY')
+    for key in ('A', 'C', 'S'):
+        counts = np.asarray(stats['state_counts'][key])
+        known = stats['state_known_counts'][key]
+        _need(counts.shape == (5, 2) and np.issubdtype(counts.dtype, np.integer)
+              and np.all(counts > 0) and counts.sum(axis=1).tolist() == known
+              and all(type(v) is int and 0 < v <= task['rows'] for v in known)
+              and len(stats['state_mask_sha256'][key]) == 5
+              and all(_hash(v) for v in stats['state_mask_sha256'][key]), 'JOINT_SUPPORTED_A_C_S')
+        expected = [(int(row[1]) + 1) / (int(row.sum()) + 2) for row in counts]
+        logits = (np.log(np.asarray(expected)) - np.log1p(-np.asarray(expected))).astype(np.float32).tolist()
+        if key in ('A', 'S'):
+            source = 'activity' if key == 'A' else 'side'
+            cells = [prior['per_task'][source][tf] for tf in TIMEFRAMES]
+            _need([c['class_counts'] for c in cells] == stats['state_counts'][key]
+                  and [c['mask_sha256'] for c in cells] == stats['state_mask_sha256'][key], 'JOINT_CANONICAL_A_S_COUNTS')
+            p = np.asarray([c['probabilities'] for c in cells])
+            logits = (np.log(p[:, 1]) - np.log(p[:, 0])).astype(np.float32).tolist()
+        _need(stats['state_probability_float64'][key] == expected
+              and stats['state_factory_logits_float32'][key] == logits, 'JOINT_STATE_FACTORY_EXACT')
+    a, c, s = (np.asarray(stats['state_counts'][k]) for k in ('A', 'C', 'S'))
+    _need(np.all(c.sum(axis=1) <= a[:, 1]) and np.array_equal(c[:, 1], s.sum(axis=1)),
+          'JOINT_CERTIFICATE_SAME_OBSERVATION_SUBSETS')
+    counts = np.asarray(stats['known_counts']); unknown = np.asarray(stats['unknown_counts'])
+    _need(counts.shape == unknown.shape == (5, 7) and np.issubdtype(counts.dtype, np.integer)
+          and np.issubdtype(unknown.dtype, np.integer) and np.all(counts > 0)
+          and np.all(unknown >= 0) and np.all(counts + unknown == task['rows']), 'JOINT_SUPPORTED35')
+    signs = stats['sign_counts']
+    _need(type(signs) is list and len(signs) == 5
+          and all(type(row) is list and len(row) == 7 for row in signs), 'JOINT_SIGN_COUNT_AXES')
+    for j in range(5):
+        for c in range(7):
+            cell = signs[j][c]
+            _need(type(cell) is dict and set(cell) == {'negative', 'zero', 'positive'}
+                  and all(type(v) is int and v >= 0 for v in cell.values())
+                  and sum(cell.values()) == int(counts[j, c])
+                  and (c not in (2, 3, 5, 6) or cell['negative'] == 0), 'JOINT_SIGN_COUNTS')
+    factory = _joint_factory(stats['fit_mean_atr_float64'], stats['fit_rms_atr_float64'])
+    _need(all(stats[k] == v for k, v in zip(('factory_latent_prescales_float32', 'factory_dimensionless_bias_float32',
+          'factory_decoded_mean_atr_float32', 'factory_decoded_MAE_gaps_float32'), factory)), 'JOINT_F32_FACTORY_METADATA_PARITY')
+    state_m, continuous_m = int(a.sum()), int(counts.sum())
+    _need(all(type(stats[k]) is int and stats[k] == v for k, v in
+              {'global_state_known_A': state_m, 'global_continuous_known_cells': continuous_m,
+               'global_TRAIN_M': state_m + continuous_m}.items()), 'JOINT_FROZEN_GLOBAL_M_NO_PSEUDOCOUNTS')
+    support = stats['prefit_batch_support']; b = task['nominal_batch_rows']; batches = (task['rows'] + b - 1) // b
+    _need(support['rows'] == task['rows'] and support['batch_rows'] == b and support['batches'] == batches
+          and support['tail_rows'] == task['rows'] - b * (batches - 1)
+          and len(support['continuous_known_counts_by_batch']) == batches
+          and all(len(support['state_known_counts_by_batch'][k]) == batches for k in ('A', 'C', 'S')),
+          'JOINT_CANONICAL_BATCH_GEOMETRY')
+    continuous = np.asarray(support['continuous_known_counts_by_batch'])
+    _need(continuous.shape == (batches, 5, 7) and np.issubdtype(continuous.dtype, np.integer)
+          and np.all(continuous >= 0) and np.array_equal(continuous.sum(axis=0), counts), 'JOINT_BATCH_CONTINUOUS_CLOSURE')
+    for key in ('A', 'C', 'S'):
+        cells = np.asarray(support['state_known_counts_by_batch'][key])
+        _need(cells.shape == (batches, 5) and np.issubdtype(cells.dtype, np.integer)
+              and np.all(cells >= 0) and cells.sum(axis=0).tolist() == stats['state_known_counts'][key],
+              'JOINT_BATCH_STATE_CLOSURE')
+        _need(all(np.all(cells[i] <= min(b, task['rows'] - i*b)) for i in range(batches)), 'JOINT_BATCH_STATE_COUNTS')
+    any_known = [bool(sum(support['state_known_counts_by_batch']['A'][i]) + int(continuous[i].sum())) for i in range(batches)]
+    _need(support['any_known_by_batch'] == any_known and support['all_batches_any_known'] is all(any_known)
+          and all(np.all(continuous[i] <= min(b, task['rows'] - i*b)) for i in range(batches)),
+          'JOINT_BATCH_SUPPORT_NO_PRESENT_HEAD_RENORMALIZATION')
+    return copy.deepcopy(task), copy.deepcopy(cert), copy.deepcopy(stats)

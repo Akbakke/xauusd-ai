@@ -272,3 +272,204 @@ def test_state_join_and_unknown_side_domain_fail_closed():
     state['side_known'][0, 0] = False; state['side_up'][0, 0] = True
     with pytest.raises(RuntimeError, match='STATE_MASK_DOMAIN'):
         owner.state_eval_masks(targets=targets, native_state=state, native_source_rows=targets['source_rows'])
+
+
+
+def _joint_case(n=214, *, raw_change=None, state_change=None):
+    from gx1.contracts.market_state_native_m5_targets_v1 import fully_future_state_contract
+    from gx1.contracts.native_future_state_provider_hlc_v1 import all_tf_provider_hlc_state_contract
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import fit_native_future_state_train_prior
+    spec = all_tf_provider_hlc_state_contract()
+    lower = int(np.datetime64('2021-01-04', 'ns').astype(np.int64))
+    cutoff = int(np.datetime64('2026-01-01', 'ns').astype(np.int64))
+    issue = lower + np.arange(n, dtype=np.int64) * owner.TICK_NS
+    durations = np.asarray([spec['tf_duration_ns'][tf] for tf in owner.TIMEFRAMES], np.int64)
+    origins = np.asarray([spec['tf_origin_ns'][tf] for tf in owner.TIMEFRAMES], np.int64)
+    starts = ((issue[:, None] - origins + durations - 1) // durations) * durations + origins
+    kind = np.arange(n) % 4
+    active = np.repeat((kind != 0)[:, None], 5, axis=1)
+    side = np.repeat((kind >= 2)[:, None], 5, axis=1)
+    truth = {'issue_ns': issue.copy(), 'target_start_ns': starts, 'validity_ns': starts + durations,
+        **{k: np.ones((n, 5), bool) for k in ('target_present', 'mature', 'nominal_complete', 'state_window_complete', 'activity_known', 'state_hlc_observed')},
+        'partial_range_active': np.zeros((n, 5), bool), 'activity': active, 'side_known': side,
+        'side_up': np.repeat((kind == 3)[:, None], 5, axis=1),
+        'provider_hlc_observed': np.tile(np.asarray([False, True, True, True, True]), (n, 1))}
+    observation = {'path': '/synthetic/ALL_TF_HLC_CERTIFICATE.json', 'sha256': 'b'*64,
+        'target_contract_sha256': spec['contract_sha256'],
+        'source_binding_sha256': spec['provider_hlc_source_binding_sha256']}
+    if state_change is not None: state_change(truth)
+    full_truth = {**truth, 'target_observation_certificate_ref': observation}
+    prior = fit_native_future_state_train_prior(truth=full_truth, fold_upper_ns=cutoff, target_contract=spec)
+    row = np.arange(n)[:, None]; tf = np.arange(5)[None, :]
+    y = np.empty((n, 5, 7), np.float64)
+    y[:, :, 0] = np.where(row % 2, -.5, .7) + .01*tf
+    y[:, :, 1] = np.where(row % 5, 1., -.2) + .1*tf
+    y[:, :, 2] = .1 + .01*(row % 2) + .02*tf
+    y[:, :, 3] = y[:, :, 2] + .4 + .03*(row % 3)
+    y[:, :, 4] = .2 - .4*(row % 4) + .01*tf
+    y[:, :, 5] = .2 + .02*(row % 3) + .01*tf
+    y[:, :, 6] = y[:, :, 5] + .5 + .04*(row % 4)
+    raw = {'issue_ns': issue.copy(), 'source_rows': np.arange(n, dtype=np.int64)+100,
+        'horizon_minutes': np.asarray(owner.JOINT_HORIZONS, np.int64),
+        'endpoint_ns': issue[:, None] + durations,
+        'terminal_observed': np.ones((n, 5), bool), 'path_observed': np.ones((n, 5), bool),
+        'scale_known': np.ones((n, 5), bool), 'terminal_move_atr': y[:, :, 0].copy(),
+        'mfe_atr': y[:, :, (1, 4)].copy(), 'pre_mfe_mae_lower_atr': y[:, :, (2, 5)].copy(),
+        'pre_mfe_mae_upper_atr': y[:, :, (3, 6)].copy()}
+    if raw_change is not None: raw_change(raw)
+    ref = lambda name: {'path': '/synthetic/'+name, 'sha256': 'a'*64}
+    raw_headers = owner._headers(raw)
+    raw_cert = {'schema_version': 'gx1_native_m5_price_path_dataset_v1_raw_certificate',
+        'rows': n, 'cutoff_ns': cutoff, 'target_contract': issue_path_contract(), 'TEST_rows': 0,
+        'array_headers': ref('RAW_HEADERS.json'), 'arrays': ref('RAW_TARGETS.npz'),
+        'issue_ns_sha256': owner._array_sha(issue), 'source_rows_sha256': owner._array_sha(raw['source_rows'])}
+    dataset = {'contract': spec, 'cutoff_ns': cutoff, 'arrays': ref('STATE.npz'),
+        'array_headers': owner._headers(truth), 'TRAIN_issue_ns_sha256': owner._array_sha(issue),
+        'target_observation_certificate_ref': observation}
+    task = owner.joint_fit_task_contract(state_dataset=dataset, state_dataset_ref=ref('STATE_DATASET.json'),
+        raw_certificate=raw_cert, raw_certificate_ref=ref('RAW_CERTIFICATE.json'),
+        raw_array_headers=raw_headers, raw_array_headers_ref=ref('RAW_HEADERS.json'),
+        development_state_contract=fully_future_state_contract(), lower_ns=lower,
+        design_ref={'path': '/synthetic/JOINT_DESIGN.json', 'sha256': owner.JOINT_DESIGN_SHA},
+        coverage_ref=ref('COVERAGE.json'))
+    arrays = owner.project_joint_fit_targets(state_arrays=truth, raw_arrays=raw, task_contract=task)
+    return task, arrays, prior, raw, y
+
+
+def _joint_qualified(n=214, **kwargs):
+    task, arrays, prior, raw, y = _joint_case(n, **kwargs)
+    cert = owner.make_joint_target_certificate(targets=arrays, task_contract=task, state_prior=prior)
+    stats = owner.fit_joint_statistics(targets=arrays, target_certificate=cert, task_contract=task, state_prior=prior)
+    return task, cert, stats, arrays, raw, y
+
+
+class TestJointTargets:
+    def test_raw_only_all35_genuine_coordinates_and_no_event_targets(self):
+        task, cert, stats, arrays, raw, expected = _joint_qualified()
+        assert arrays['target_atr'].shape == (214, 5, 7)
+        np.testing.assert_array_equal(arrays['target_atr'], expected)
+        assert len(task['target_names']) == 35 and task['target_names'][7] == 'terminal.M15.ATR'
+        assert set(arrays) == set(owner.TARGET_KEYS) | {'state_truth'}
+        assert not arrays['target_atr'].flags.writeable
+        flat = owner.flatten_joint_targets(arrays, task_contract=task)
+        assert len(flat) == 19 and set(flat) == set(cert['array_headers'])
+        assert all(isinstance(v, np.ndarray) and not v.dtype.hasobject for v in flat.values())
+        roundtrip = owner.unflatten_joint_targets(flat, task_contract=task)
+        np.testing.assert_array_equal(roundtrip['target_atr'], arrays['target_atr'])
+        assert roundtrip['state_truth']['target_observation_certificate_ref'] == task['state_observation_certificate_ref']
+        assert arrays['target_atr'] is not raw['terminal_move_atr']
+        assert task['observation_contracts']['TRAIN']['contract_sha256'] == owner.JOINT_STATE_SHA
+        assert task['observation_contracts']['DEV']['contract_sha256'] == owner.JOINT_DEV_STATE_SHA
+        got = owner.require_joint_model_data(task, cert, stats)
+        got[2]['state_probability_float64']['A'][0] = .1
+        assert stats['state_probability_float64']['A'][0] != .1
+
+    def test_A_C_S_counts_and_global_M_have_no_class_or_pseudocount_weights(self):
+        task, cert, stats, arrays, _, _ = _joint_qualified()
+        state_m = int(arrays['state_truth']['activity_known'].sum())
+        continuous_m = int(arrays['target_mask'].sum())
+        assert stats['global_TRAIN_M'] == state_m + continuous_m
+        assert stats['global_state_known_A'] == state_m == 214*5
+        assert stats['global_continuous_known_cells'] == continuous_m == 214*35
+        c = np.asarray(stats['state_counts']['C']); s = np.asarray(stats['state_counts']['S'])
+        np.testing.assert_array_equal(c[:, 1], s.sum(axis=1))
+        assert np.all(c > 0)
+        for key in ('A', 'C', 'S'):
+            for j, counts in enumerate(stats['state_counts'][key]):
+                assert stats['state_probability_float64'][key][j] == (counts[1]+1)/(sum(counts)+2)
+
+    def test_unit_aware_factory_uses_rounded_F32_scales_and_actual_decode(self):
+        _, _, stats, _, _, _ = _joint_qualified()
+        rms = np.asarray(stats['fit_rms_atr_float64'])
+        scales = rms.copy(); scales[:, (2, 3, 5, 6)] = np.sqrt(scales[:, (2, 3, 5, 6)])
+        scales = scales.astype(np.float32)
+        np.testing.assert_array_equal(scales, np.asarray(stats['factory_latent_prescales_float32'], np.float32))
+        q = np.asarray(stats['factory_dimensionless_bias_float32'], np.float32)
+        z = np.multiply(q, scales, dtype=np.float32)
+        actual = z.copy()
+        for lo, hi in ((2, 3), (5, 6)):
+            actual[:, lo] = z[:, lo]*z[:, lo]
+            actual[:, hi] = actual[:, lo]+z[:, hi]*z[:, hi]
+        np.testing.assert_array_equal(actual, np.asarray(stats['factory_decoded_mean_atr_float32'], np.float32))
+        assert np.all(actual[:, (2, 5)] > 0)
+        assert np.all(actual[:, (3, 6)] > actual[:, (2, 5)])
+        assert stats['sign_counts'][0][4]['negative'] > 0
+        assert np.asarray(stats['fit_mean_atr_float64'])[0, 4] < 0
+
+    def test_unknown_terminal_path_and_ATR_masks_preserve_all_issues(self):
+        def change(raw):
+            raw['terminal_observed'][0, 2] = False
+            raw['path_observed'][1, 3] = False
+            raw['scale_known'][2, 4] = False
+        task, cert, stats, arrays, _, _ = _joint_qualified(raw_change=change)
+        assert len(arrays['issue_ns']) == task['rows'] == 214
+        assert not arrays['target_mask'][0, 2, 0] and arrays['target_mask'][0, 2, 1:].all()
+        assert arrays['target_mask'][1, 3, 0] and not arrays['target_mask'][1, 3, 1:].any()
+        assert not arrays['target_mask'][2, 4].any()
+        assert np.isnan(arrays['target_atr'][~arrays['target_mask']]).all()
+        assert (arrays['target_available_ns'][~arrays['target_mask']] == -1).all()
+        owner.require_joint_model_data(task, cert, stats)
+
+    def test_fixed_B96_tail22_and_all_head_batch_counts_close(self):
+        task, cert, stats, _, _, _ = _joint_qualified()
+        support = stats['prefit_batch_support']
+        assert support['batches'] == 3 and support['tail_rows'] == 22
+        np.testing.assert_array_equal(np.sum(support['continuous_known_counts_by_batch'], axis=0), stats['known_counts'])
+        for key in ('A', 'C', 'S'):
+            np.testing.assert_array_equal(np.sum(support['state_known_counts_by_batch'][key], axis=0), stats['state_known_counts'][key])
+        assert all(support['any_known_by_batch'])
+        owner.require_joint_model_data(task, cert, stats)
+
+    @pytest.mark.parametrize('change', [
+        lambda raw: raw['terminal_move_atr'].__setitem__((0, 0), np.nan),
+        lambda raw: raw['pre_mfe_mae_lower_atr'].__setitem__((0, 0, 0), -1.),
+        lambda raw: raw['pre_mfe_mae_upper_atr'].__setitem__((0, 0, 0), 0.),
+        lambda raw: raw['endpoint_ns'].__setitem__((0, 0), 0)])
+    def test_known_raw_boundaries_fail_instead_of_repair(self, change):
+        with pytest.raises(RuntimeError): _joint_case(raw_change=change)
+
+    @pytest.mark.parametrize('change', [
+        lambda raw: raw['terminal_move_atr'].__setitem__((slice(None), slice(None)), 0.),
+        lambda raw: raw['pre_mfe_mae_lower_atr'].__setitem__((slice(None), slice(None), 0), 0.),
+        lambda raw: raw['pre_mfe_mae_upper_atr'].__setitem__((slice(None), slice(None), 0), raw['pre_mfe_mae_lower_atr'][:, :, 0])])
+    def test_zero_RMS_or_degenerate_lower_gap_cannot_qualify(self, change):
+        with pytest.raises(RuntimeError): _joint_qualified(raw_change=change)
+
+    def test_one_class_state_prior_cannot_qualify_by_uniform_fallback(self):
+        def change(state):
+            state['activity'][:] = False; state['side_known'][:] = False; state['side_up'][:] = False
+        with pytest.raises(RuntimeError, match='TWO_CLASS'):
+            _joint_qualified(state_change=change)
+
+    @pytest.mark.parametrize('field', ['global_TRAIN_M', 'factory_latent_prescales_float32',
+                                      'factory_dimensionless_bias_float32', 'fit_rms_atr_float64'])
+    def test_resealed_statistics_tamper_is_rejected(self, field):
+        task, cert, stats, _, _, _ = _joint_qualified()
+        bad = copy.deepcopy(stats); bad.pop('contract_sha256')
+        if field == 'global_TRAIN_M': bad[field] += 1
+        else: bad[field][0][0] *= 2
+        with pytest.raises(RuntimeError): owner.require_joint_model_data(task, cert, owner._seal(bad))
+
+    def test_TRAIN_and_DEV_observation_contracts_cannot_be_swapped_or_relabelled(self):
+        task, cert, stats, _, _, _ = _joint_qualified()
+        bad = copy.deepcopy(task); bad.pop('contract_sha256')
+        bad['observation_contracts']['TRAIN'], bad['observation_contracts']['DEV'] = bad['observation_contracts']['DEV'], bad['observation_contracts']['TRAIN']
+        with pytest.raises(RuntimeError, match='TRAIN_DEV'):
+            owner.require_joint_model_data(owner._seal(bad), cert, stats)
+
+    @pytest.mark.parametrize('kind,field,value', [
+        ('cert', 'target_statistics_fits', 1), ('cert', 'NN_forwards', 1),
+        ('cert', 'TEST_rows', 1), ('cert', 'TEST_rows', False),
+        ('cert', 'new_price_labels_or_thresholds', True),
+        ('stats', 'FIT_population_count', True), ('stats', 'target_statistics_fits', True)])
+    def test_resealed_authority_and_boolean_statistics_cannot_qualify(self, kind, field, value):
+        task, cert, stats, _, _, _ = _joint_qualified()
+        cert, stats = copy.deepcopy(cert), copy.deepcopy(stats)
+        if kind == 'cert':
+            cert.pop('contract_sha256'); cert[field] = value; cert = owner._seal(cert)
+            stats.pop('contract_sha256'); stats['target_certificate_sha256'] = cert['contract_sha256']
+        else:
+            stats.pop('contract_sha256'); stats[field] = value
+        stats = owner._seal(stats)
+        with pytest.raises(RuntimeError, match='QUALIFIED_METADATA_IDENTITY'):
+            owner.require_joint_model_data(task, cert, stats)

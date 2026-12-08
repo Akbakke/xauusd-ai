@@ -844,3 +844,230 @@ def _all_tf_provider_hlc_state_masks(truth, *, shape):
          and not np.any(side & ~(known & active & observed))
          and not np.any(up & ~side), 'STATE_MASKS')
     return {'activity': known, 'side': side, 'singleton': (known & ~active) | side}
+
+
+
+# Opt-in joint50 objective; existing state and paired objectives are unchanged.
+_JOINT_STATE_PATH_OUTPUTS = {'activity_logits', 'certifiability_logits', 'side_logits',
+                           'joint_path_mean_atr', 'joint_path_prediction_valid'}
+_JOINT_GEOMETRY_CLASSES = ('FLAT', 'ACTIVE_AMBIG', 'CERT_DOWN', 'CERT_UP')
+
+
+def joint_state_path_objective_contract(*, observation_contracts):
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as joint
+    need = _native_future_state_need
+    need(type(observation_contracts) is dict and set(observation_contracts) == {'TRAIN', 'DEV'}, 'JOINT_OBSERVATION_ROLES')
+    train, dev = (_native_future_state_spec(observation_contracts[k]) for k in ('TRAIN', 'DEV'))
+    need(train['contract_sha256'] == joint.JOINT_STATE_SHA and dev['contract_sha256'] == joint.JOINT_DEV_STATE_SHA,
+         'JOINT_TRAIN_V3_DEV_V1_NO_PROVIDER_ALIAS')
+    return _native_prior_seal({'schema_version': joint.JOINT_SCHEMA + '_objective',
+        'model_function': joint.JOINT_MODEL_FUNCTION,
+        'observation_contract_sha256': {'TRAIN': train['contract_sha256'], 'DEV': dev['contract_sha256']},
+        'class_order': list(_JOINT_GEOMETRY_CLASSES),
+        'factorization': ['1-a', 'a*(1-c)', 'a*c*(1-u)', 'a*c*u'],
+        'side_meaning': 'UP_given_ACTIVE_and_certificate_not_unconditional_market_UP',
+        'state_numerator': 'F64_known_A_BCE_plus_known_C_BCE_plus_certified_S_BCE',
+        'C_mask': 'known_ACTIVE_and_observed_HLC_partial_ACTIVE_without_HLC_is_UNKNOWN',
+        'continuous_numerator': 'F64_sum_known_squared_residual_over_frozen_TRAIN_RMS_squared',
+        'TRAIN_M': 'all_TRAIN_known_A_plus_all35continuous_known_no_C_or_S_pseudoobservations',
+        'batch_loss': '(TRAIN_rows/96)*batch_numerator/frozen_TRAIN_M_including_tail',
+        'score_denominator': 'own_cohort_known_A_plus_35continuous_known',
+        'unsupported_outputs': 'graph_connected_zero_direct_gradient',
+        'all_null_batch': 'consume_cursor_skip_optimizer_scheduler_EMA',
+        'class_horizon_utility_or_task_weights': False, 'training_admitted': False})
+
+
+def _joint_state_path_output(model_output, *, allow_f64=False):
+    need = _native_future_state_need
+    need(type(model_output) is dict and set(model_output) == _JOINT_STATE_PATH_OUTPUTS, 'JOINT_OUTPUT_KEYS')
+    values = [model_output[k] for k in ('activity_logits', 'certifiability_logits', 'side_logits', 'joint_path_mean_atr')]
+    first = values[0]; allowed = (torch.float32, torch.float64) if allow_f64 else (torch.float32,)
+    need(isinstance(first, torch.Tensor) and first.ndim == 2 and first.shape[0] > 0 and first.shape[1] == 5,
+         'JOINT_OUTPUT_ROWS')
+    n = len(first)
+    for i, value in enumerate(values):
+        need(isinstance(value, torch.Tensor) and value.dtype in allowed and value.device == first.device
+             and value.shape == ((n, 5, 7) if i == 3 else (n, 5)), 'JOINT_OUTPUT_STORAGE')
+    valid = model_output['joint_path_prediction_valid']
+    need(isinstance(valid, torch.Tensor) and valid.dtype == torch.bool and valid.shape == (n, 5, 7)
+         and valid.device == first.device and bool(valid.all()), 'JOINT_NO_NUMERICAL_VALIDITY_TARGET_FILTER')
+    return values
+
+
+def _joint_state_path_masks(truth, *, rows, fold_upper_ns, observation_contracts, observation_role):
+    joint_state_path_objective_contract(observation_contracts=observation_contracts)
+    _native_future_state_need(observation_role in ('TRAIN', 'DEV'), 'JOINT_OBSERVATION_ROLE')
+    spec = observation_contracts[observation_role]
+    canonical = _native_future_state_truth(truth, rows=rows, fold_upper_ns=fold_upper_ns, target_contract=spec)
+    observed = truth['state_hlc_observed'] if observation_role == 'TRAIN' else truth['state_window_complete']
+    masks = {'A': canonical['activity'],
+             'C': canonical['activity'] & truth['activity'] & observed,
+             'S': canonical['side']}
+    _native_future_state_need(np.all(~masks['S'] | masks['C']), 'JOINT_CERTIFIED_SIDE_SUBSET')
+    return masks
+
+
+def _joint_path_loss_inputs(prediction, target, known, rms):
+    need = _native_future_state_need
+    need(isinstance(target, torch.Tensor) and target.dtype == torch.float64
+         and isinstance(known, torch.Tensor) and known.dtype == torch.bool
+         and prediction.shape == target.shape == known.shape
+         and prediction.device == target.device == known.device == rms.device
+         and bool((known[:, :, 1:] == known[:, :, 1:2]).all()), 'JOINT_CONTINUOUS_AXES_COMMON_PATH_MASK')
+    for lo, hi in ((2, 3), (5, 6)):
+        mask = known[:, :, lo]
+        need(bool((target[:, :, lo][mask] >= 0).all()) and bool((target[:, :, hi][mask] >= target[:, :, lo][mask]).all())
+             and bool((prediction[:, :, lo][mask] >= 0).all())
+             and bool((prediction[:, :, hi][mask] >= prediction[:, :, lo][mask]).all()), 'JOINT_CONTINUOUS_MAE_ORDER')
+    truth, predicted = target[known], prediction[known].to(torch.float64)
+    need(bool(torch.isfinite(truth).all()) and bool(torch.isfinite(predicted).all()), 'JOINT_CONTINUOUS_KNOWN_FINITE')
+    residual = torch.zeros_like(target).masked_scatter(known, predicted - truth)
+    return residual.square().sum(dim=0), (residual / rms).square().sum(dim=0), known.sum(dim=0)
+
+
+def joint_state_path_loss(*, model_output, truth, target_atr, target_known, fold_upper_ns,
+                          observation_contracts, fit_rms_atr, train_known_counts,
+                          train_state_known_counts, train_M, fit_rows, nominal_batch_rows=96):
+    """One frozen global denominator; UNKNOWN is indexed out before arithmetic."""
+    a, c, s, means = _joint_state_path_output(model_output)
+    need = _native_future_state_need; n = len(a); device = a.device
+    need(type(fit_rows) is int and fit_rows > 0 and type(nominal_batch_rows) is int
+         and nominal_batch_rows == 96 and n <= nominal_batch_rows and type(train_M) is int and train_M > 0,
+         'JOINT_FIXED_BATCH_AND_M')
+    for value, dtype, shape, name in (
+            (fit_rms_atr, torch.float64, (5, 7), 'RMS'),
+            (train_known_counts, torch.int64, (5, 7), 'CONTINUOUS_COUNTS'),
+            (train_state_known_counts, torch.int64, (3, 5), 'STATE_COUNTS')):
+        need(isinstance(value, torch.Tensor) and value.dtype == dtype and value.shape == shape
+             and value.device == device and not value.requires_grad and bool(torch.isfinite(value).all())
+             and bool((value > 0).all()), 'JOINT_FIXED_' + name)
+    need(bool((train_known_counts <= fit_rows).all()) and bool((train_state_known_counts <= fit_rows).all())
+         and train_M == int(train_state_known_counts[0].sum()) + int(train_known_counts.sum()),
+         'JOINT_GLOBAL_M_WITHOUT_C_S_PSEUDOCOUNTS')
+    masks = _joint_state_path_masks(truth, rows=n, fold_upper_ns=fold_upper_ns,
+        observation_contracts=observation_contracts, observation_role='TRAIN')
+    # Empty slices keep every output connected without evaluating UNKNOWN NaNs.
+    zero = sum(value.reshape(-1)[:0].sum().to(torch.float64) for value in (a, c, s, means))
+    sums, counts = {}, {}
+    for index, (key, logits, label) in enumerate((('A', a, 'activity'), ('C', c, 'side_known'), ('S', s, 'side_up'))):
+        mask = torch.as_tensor(masks[key], device=device)
+        y = torch.as_tensor(truth[label], device=device)
+        cells = []
+        for j in range(5):
+            z = logits[:, j][mask[:, j]].to(torch.float64)
+            labels = y[:, j][mask[:, j]].to(torch.float64)
+            need(bool(torch.isfinite(z).all()), 'JOINT_STATE_KNOWN_FINITE')
+            cells.append(torch.nn.functional.binary_cross_entropy_with_logits(z, labels, reduction='sum'))
+        sums[key] = torch.stack(cells); counts[key] = mask.sum(dim=0)
+        need(bool((counts[key] <= train_state_known_counts[index]).all()), 'JOINT_BATCH_EXCEEDS_STATE_SUPPORT')
+    raw_sse, normalized_sse, continuous_counts = _joint_path_loss_inputs(means, target_atr, target_known, fit_rms_atr)
+    need(bool((continuous_counts <= train_known_counts).all()), 'JOINT_BATCH_EXCEEDS_CONTINUOUS_SUPPORT')
+    state_sum = sum(value.sum() for value in sums.values())
+    numerator = state_sum + normalized_sse.sum() + zero
+    observed = int(counts['A'].sum()) + int(continuous_counts.sum())
+    need(bool(torch.isfinite(numerator)), 'JOINT_FINITE_NUMERATOR')
+    scaled = (fit_rows / nominal_batch_rows) * numerator / train_M
+    return {'loss': scaled if observed else None, 'zero_loss_anchor': zero,
+        'numerator': numerator, 'state_loss_sums': sums, 'state_known_counts': counts,
+        'raw_squared_sums': raw_sse, 'normalized_squared_sums': normalized_sse,
+        'continuous_known_counts': continuous_counts, 'observed_denominator': observed,
+        'frozen_TRAIN_M': train_M, 'all_null_batch': not bool(observed),
+        'skip_update': not bool(observed), 'optimizer_step_allowed': bool(observed)}
+
+
+def joint_state_path_log_probabilities(*, model_output, observation_contracts, observation_role):
+    """Four observed geometry outcomes; AMBIG is not an imputed market class."""
+    joint_state_path_objective_contract(observation_contracts=observation_contracts)
+    _native_future_state_need(observation_role in ('TRAIN', 'DEV'), 'JOINT_OBSERVATION_ROLE')
+    a, c, s, _ = _joint_state_path_output(model_output, allow_f64=True)
+    _native_future_state_need(all(bool(torch.isfinite(v).all()) for v in (a, c, s)), 'JOINT_FINITE_STATE_LOGITS')
+    a, c, s = (v.to(torch.float64) for v in (a, c, s)); f = torch.nn.functional.logsigmoid
+    result = torch.stack((f(-a), f(a) + f(-c), f(a) + f(c) + f(-s), f(a) + f(c) + f(s)), dim=-1)
+    _native_future_state_need(bool(torch.isfinite(result).all()), 'JOINT_FINITE_GEOMETRY_LOG_PROBABILITIES')
+    return result
+
+
+def joint_state_path_score_sums(*, model_output, truth, target_atr, target_known,
+                                fold_upper_ns, observation_contracts, observation_role,
+                                fit_rms_atr, train_prior_probability):
+    """Own-cohort sums/counts; frozen TRAIN units, no score-time fitting."""
+    from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import binary_summary
+    from gx1.contracts.native_m5_low_adverse_targets_v1 import JOINT_COORDINATE_NAMES, JOINT_HORIZONS
+    a, c, s, means = _joint_state_path_output(model_output, allow_f64=True)
+    need = _native_future_state_need; n = len(a)
+    masks = _joint_state_path_masks(truth, rows=n, fold_upper_ns=fold_upper_ns,
+        observation_contracts=observation_contracts, observation_role=observation_role)
+    logp = joint_state_path_log_probabilities(model_output=model_output,
+        observation_contracts=observation_contracts, observation_role=observation_role)
+    need(isinstance(target_atr, np.ndarray) and target_atr.dtype == np.float64
+         and isinstance(target_known, np.ndarray) and target_known.dtype == np.bool_
+         and target_atr.shape == target_known.shape == (n, 5, 7), 'JOINT_SCORE_CONTINUOUS_ARRAYS')
+    rms = np.asarray(fit_rms_atr, np.float64)
+    need(rms.shape == (5, 7) and np.isfinite(rms).all() and np.all(rms > 0)
+         and set(train_prior_probability) == {'A', 'C', 'S'}, 'JOINT_FROZEN_SCORE_REFERENCES')
+    prior = {k: np.asarray(v, np.float64) for k, v in train_prior_probability.items()}
+    need(all(v.shape == (5,) and np.isfinite(v).all() and np.all((v > 0) & (v < 1)) for v in prior.values()),
+         'JOINT_SUPPORTED_FROZEN_BINARY_PRIORS')
+    raw = {key: value.detach().cpu().numpy().astype(np.float64)
+           for key, value in (('A', a), ('C', c), ('S', s))}
+    pred = means.detach().cpu().numpy().astype(np.float64)
+    need(np.all(target_known[:, :, 1:] == target_known[:, :, 1:2]), 'JOINT_SCORE_COMMON_PATH_MASK')
+    for lo, hi in ((2, 3), (5, 6)):
+        mask = target_known[:, :, lo]
+        need(np.all(target_atr[:, :, lo][mask] >= 0) and np.all(target_atr[:, :, hi][mask] >= target_atr[:, :, lo][mask])
+             and np.all(pred[:, :, lo][mask] >= 0) and np.all(pred[:, :, hi][mask] >= pred[:, :, lo][mask]),
+             'JOINT_SCORE_MAE_ORDER')
+    need(np.isfinite(target_atr[target_known]).all() and np.isfinite(pred[target_known]).all(), 'JOINT_SCORE_KNOWN_FINITE')
+    logs = logp.detach().cpu().numpy(); probs = np.exp(logs)
+    per_tf = {}; total = 0.0; denominator = 0
+    labels = {'A': truth['activity'], 'C': truth['side_known'], 'S': truth['side_up']}
+    for j, tf in enumerate(TIMEFRAMES):
+        cells = {}; state_nll = 0.0
+        for key in ('A', 'C', 'S'):
+            mask = masks[key][:, j]
+            cells[key] = binary_summary(raw[key][mask, j], labels[key][mask, j],
+                                       train_positive_prior=float(prior[key][j]))
+            cells[key]['unique_target_starts'] = int(np.unique(truth['target_start_ns'][mask, j]).size)
+            state_nll += cells[key]['log_loss_sum']
+        geometry_mask = (masks['A'][:, j] & ~truth['activity'][:, j]) | masks['C'][:, j]
+        geometry_labels = np.where(~truth['activity'][geometry_mask, j], 0,
+            np.where(~truth['side_known'][geometry_mask, j], 1, np.where(truth['side_up'][geometry_mask, j], 3, 2)))
+        selected = probs[geometry_mask, j]; selected_logs = logs[geometry_mask, j]; count = len(selected)
+        geometry = {'count': count,
+            'log_loss_sum': float(-selected_logs[np.arange(count), geometry_labels].sum()),
+            'Brier_sum': float(np.square(selected - np.eye(4)[geometry_labels]).sum()),
+            'log_loss_mean': float(-selected_logs[np.arange(count), geometry_labels].mean()) if count else None,
+            'Brier_mean': float(np.square(selected - np.eye(4)[geometry_labels]).sum(axis=1).mean()) if count else None,
+            'per_class': {}}
+        pa, pc, ps = (prior[k][j] for k in ('A', 'C', 'S'))
+        class_prior = (1-pa, pa*(1-pc), pa*pc*(1-ps), pa*pc*ps)
+        for k, name in enumerate(_JOINT_GEOMETRY_CLASSES):
+            others = torch.logsumexp(logp[:, j, [i for i in range(4) if i != k]], dim=-1)
+            logits = (logp[:, j, k] - others).detach().cpu().numpy()
+            geometry['per_class'][name] = binary_summary(logits[geometry_mask], geometry_labels == k,
+                                                        train_positive_prior=float(class_prior[k]))
+        continuous = []
+        for coordinate in range(7):
+            mask = target_known[:, j, coordinate]; count_known = int(mask.sum())
+            delta = pred[mask, j, coordinate] - target_atr[mask, j, coordinate]
+            raw_sum = float(np.square(delta).sum()); normalized = float(np.square(delta / rms[j, coordinate]).sum())
+            continuous.append({'coordinate_name': JOINT_COORDINATE_NAMES[coordinate],
+                'known_count': count_known, 'raw_squared_sum': raw_sum,
+                'normalized_squared_sum': normalized, 'raw_MSE': raw_sum/count_known if count_known else None,
+                'normalized_MSE': normalized/count_known if count_known else None})
+        known_a = int(masks['A'][:, j].sum())
+        total += state_nll + sum(v['normalized_squared_sum'] for v in continuous)
+        denominator += known_a + sum(v['known_count'] for v in continuous)
+        per_tf[tf] = {'binary': cells, 'coarsened_state_log_loss_sum': state_nll,
+            'coarsened_state_known_count': known_a, 'coarsened_state_NLL': state_nll/known_a if known_a else None,
+            'geometry4': geometry, 'continuous': continuous,
+            'equal_mean_of_seven_normalized_MSE': float(np.mean([v['normalized_MSE'] for v in continuous]))
+                if all(v['known_count'] for v in continuous) else None}
+    need(np.isfinite(total) and denominator >= 0, 'JOINT_FINITE_COHORT_SUMS')
+    return {'schema_version': 'gx1_native_m5_joint_state_path_score_sums_v1',
+        'observation_role': observation_role, 'observation_contract_sha256': observation_contracts[observation_role]['contract_sha256'],
+        'class_order': list(_JOINT_GEOMETRY_CLASSES), 'timeframes': list(TIMEFRAMES),
+        'coordinate_names': list(JOINT_COORDINATE_NAMES), 'issue_horizon_minutes': list(JOINT_HORIZONS), 'per_tf': per_tf,
+        'numerator': total, 'denominator': denominator, 'objective': total/denominator if denominator else None,
+        'TRAIN_statistics_modified': False, 'new_labels_or_thresholds': False,
+        'ambiguous_or_missing_HLC_is_FLAT': False, 'unconditional_market_direction_claimed': False}

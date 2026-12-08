@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T15:23:51.448277+00:00",
+  "observed_utc": "2026-12-08T16:38:51.347392+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN",
+  "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "The one-use TRAIN truth/mask audit is complete, independently reviewed and physically preserved. Use measured existing FLAT/native-side and path facts to design one joint native state/price-path forecast in existing model/loss owners. Bind exact output meanings, masks, proper loss denominators, fresh INITIAL/mechanics and fixed later evaluation before implementation/fit. Preserve all genuine families/timeframes/UNKNOWN; no arbitrary thresholds/weights, new labels, HPO or TEST. No NN/fit admitted.",
+  "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN",
+    "current_activity": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "The one-use TRAIN truth/mask audit is complete, independently reviewed and physically preserved. Use measured existing FLAT/native-side and path facts to design one joint native state/price-path forecast in existing model/loss owners. Bind exact output meanings, masks, proper loss denominators, fresh INITIAL/mechanics and fixed later evaluation before implementation/fit. Preserve all genuine families/timeframes/UNKNOWN; no arbitrary thresholds/weights, new labels, HPO or TEST. No NN/fit admitted.",
+    "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -23078,7 +23078,7 @@
         "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
         "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
       },
-      "current_phase": "TRAIN2021-2025 truth coverage measured on the exact trained issue/mask axes. Existing native activity/FLAT/partial-side and continuous path facts are outside the current conditional first-side task; no raw-label defect or complete learning cause established. One joint native state/path candidate design is next; no fitting authority yet. Main goal remains ONGOING_NOT_MET.",
+      "current_phase": "One50-output joint native-state/path core is implemented and source/synthetic-qualified; genuine DATA,35RMS/F32factory,fullnative input/normalization coupling and ownINITIAL/mechanics remain unqualified. No fitting authority; main goal ONGOING_NOT_MET.",
       "entry_decision_cadence_seconds": 300,
       "future_outcome_queries": "Next entirely future bar high-low state window is explicitly bound on all five current TF; this does not qualify a universal latent regime, arbitrary dynamic horizons, intrabar extrema order or trade holding limits.",
       "latest_operator_clarification_date": "2026-11-21",
@@ -28203,8 +28203,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN",
-    "observed_utc": "2026-12-08T15:23:51.448277+00:00",
+    "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
+    "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33892,8 +33892,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN",
-      "observed_utc": "2026-12-08T15:23:51.448277+00:00",
+      "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
+      "observed_utc": "2026-12-08T16:38:51.347392+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "The one-use TRAIN truth/mask audit is complete, independently reviewed and physically preserved. Use measured existing FLAT/native-side and path facts to design one joint native state/price-path forecast in existing model/loss owners. Bind exact output meanings, masks, proper loss denominators, fresh INITIAL/mechanics and fixed later evaluation before implementation/fit. Preserve all genuine families/timeframes/UNKNOWN; no arbitrary thresholds/weights, new labels, HPO or TEST. No NN/fit admitted.",
+      "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42771,7 +42771,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "TRAIN_TRUTH_COVERAGE_MEASURED_NEXT_JOINT_NATIVE_STATE_PATH_DESIGN",
+        "current_phase": "JOINT50_CORE_SOURCE_QUALIFIED_NEXT_GENUINE_DATA_INITIAL",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_TRAIN_TRUTH_COVERAGE_COMPLETE_JOINT_STATE_PATH_DESIGN",
+        "status": "M5_JOINT_NATIVE_STATE_PATH_CORE_QUALIFIED_DATA_INITIAL_PREPARATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46079,7 +46079,7 @@
             }
           }
         },
-        "next_action": "The one-use TRAIN truth/mask audit is complete, independently reviewed and physically preserved. Use measured existing FLAT/native-side and path facts to design one joint native state/price-path forecast in existing model/loss owners. Bind exact output meanings, masks, proper loss denominators, fresh INITIAL/mechanics and fixed later evaluation before implementation/fit. Preserve all genuine families/timeframes/UNKNOWN; no arbitrary thresholds/weights, new labels, HPO or TEST. No NN/fit admitted.",
+        "next_action": "Core50-output task/model/loss and72distinctsyntheticCPU nodes qualified, originalfailurespreserved; actualinputnorm/fullnativefactory stillunqualified. Nextonlyscopedexistingexecution/study/cappedDATA-INITIALdispatch, ownDATA stats/cert andzero-updateINITIAL. No genuinepayload/GPU/optimizer/PCreboot/TEST admittedyet.",
         "observed_utc": "2026-12-08T10:45:19.942834+00:00"
       },
       "long_term_direction_goal": {
@@ -47701,6 +47701,58 @@
           }
         },
         "FINAL_backup_verified": true
+      },
+      "joint_state_path_candidate": {
+        "status": "CORE_SOURCE_SYNTHETIC_QUALIFIED_DATA_INITIAL_SOURCE_PENDING",
+        "name": "M5_JOINT_NATIVE_STATE_PATH_20261208_001",
+        "model_function": "native_m5_joint_state_path",
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_20261208_001_DESIGN.json",
+          "sha256": "3503a742be516d142a104de576a16e784686ed4bd74782118e87ba5601a00c91"
+        },
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_20261208_001_SOURCE_SCOPE.json",
+          "sha256": "146d8182d5d2bdfcf8530a4784bc55cfe45f3239e887e05dbe54ec3305615f05"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "active_plan": null,
+        "prepared_plan": null,
+        "core_source_qualified": true,
+        "core_source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_NATIVE_STATE_PATH_CORE_SOURCE_REVIEW_20261208.json",
+          "sha256": "a7164451d43e30f9b744c3a9a7c7d9e47c2dfa5180f77862b2aa79dfd770cf3e"
+        },
+        "independent_core_source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_QUALIFICATION_REVIEW_20261208_001.json",
+          "sha256": "df7294e0162a25520b914776ee4a4d69bc568c52e4c58241acfb23f9e3c98585"
+        },
+        "source_owners": {
+          "gx1/contracts/market_state_ta_integrated_objective_v1.py": "d5221b0a1a3edf11c585cbeae3295158982d4df54dac6a3df73f9f538b3006a0",
+          "gx1/contracts/native_m5_low_adverse_targets_v1.py": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25",
+          "gx1/models/native_m5_low_adverse_mean_v1.py": "5f0251a5c7f0d0320b61e5e7bf62566623a507269ffa506dabe99513b25a2dbb",
+          "tests/test_market_state_ta_integrated_objective_v1.py": "fca1e9a42bb54909f2cff5e5aca6e3da6482ae517050c9a48a962a452d97d2ee",
+          "tests/test_native_m5_low_adverse_mean_v1.py": "6bffa0d7728e0706040994fce3c8c1c2e28964a103c12eff78aea58c38abae74",
+          "tests/test_native_m5_low_adverse_targets_v1.py": "8b32e859a5931e4d621543accadadc916523ce23b451c53a388760019d9379e7"
+        },
+        "focused_CPU_receipts": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_FOCUSED_20261208_001_RECEIPT.json",
+            "sha256": "f00fdf50839e6adb92820c9dc1cb1ccb29722ec167c8d1802410fee12d5ecb01"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_FOCUSED_20261208_002_RECEIPT.json",
+            "sha256": "42113321868eeafa676f70d8e6cbd81705b30725c18d84ecab47226c3e898acc"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_NATIVE_STATE_PATH_SOURCE_FOCUSED_20261208_003_RECEIPT.json",
+            "sha256": "ee616accf984fb07c95ca306303c612e60488bddf82bf9b7143f93be25d5867c"
+          }
+        ],
+        "distinct_qualified_PASS_nodes": 72,
+        "genuine_data_or_factory_qualified": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

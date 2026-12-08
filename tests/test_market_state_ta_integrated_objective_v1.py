@@ -512,3 +512,198 @@ def test_native_future_state_partial_positive_is_activity_only_and_needs_certifi
     truth['activity'][0, 0] = False
     with pytest.raises(ValueError, match='STATE_MASKS'):
         native_future_state_loss(**kwargs)
+
+
+
+def _joint_objective_inputs(n=4, *, role='TRAIN'):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+    from gx1.contracts.market_state_native_m5_targets_v1 import fully_future_state_contract
+    from gx1.contracts.native_future_state_provider_hlc_v1 import all_tf_provider_hlc_state_contract
+    train, dev = all_tf_provider_hlc_state_contract(), fully_future_state_contract()
+    spec = train if role == 'TRAIN' else dev
+    tick = 300_000_000_000
+    lower = int(np.datetime64('2021-01-04T12:00', 'ns').astype(np.int64))
+    issues = lower + np.arange(n, dtype=np.int64)*tick
+    duration = np.asarray([spec['tf_duration_ns'][tf] for tf in spec['timeframes']], np.int64)
+    origin = np.asarray([spec['tf_origin_ns'][tf] for tf in spec['timeframes']], np.int64)
+    starts = ((issues[:, None]-origin+duration-1)//duration)*duration+origin
+    kinds = np.arange(n) % 4
+    truth = {'issue_ns': issues, 'target_start_ns': starts, 'validity_ns': starts+duration,
+        **{k: np.ones((n, 5), bool) for k in ('target_present', 'mature', 'nominal_complete', 'state_window_complete', 'activity_known')},
+        'partial_range_active': np.zeros((n, 5), bool),
+        'activity': np.repeat((kinds != 0)[:, None], 5, axis=1),
+        'side_known': np.repeat((kinds >= 2)[:, None], 5, axis=1),
+        'side_up': np.repeat((kinds == 3)[:, None], 5, axis=1)}
+    if role == 'TRAIN':
+        truth.update(state_hlc_observed=np.ones((n, 5), bool),
+            provider_hlc_observed=np.tile(np.asarray([False, True, True, True, True]), (n, 1)),
+            target_observation_certificate_ref={'path': '/synthetic/ALL_TF_CERT.json', 'sha256': 'a'*64,
+                'target_contract_sha256': train['contract_sha256'],
+                'source_binding_sha256': train['provider_hlc_source_binding_sha256']})
+    output = {k: torch.zeros(n, 5, dtype=torch.float32, requires_grad=True)
+              for k in ('activity_logits', 'certifiability_logits', 'side_logits')}
+    output['joint_path_mean_atr'] = torch.zeros(n, 5, 7, dtype=torch.float32, requires_grad=True)
+    output['joint_path_prediction_valid'] = torch.ones(n, 5, 7, dtype=torch.bool)
+    target = torch.zeros(n, 5, 7, dtype=torch.float64)
+    target[:, :, (3, 6)] = 1
+    known = torch.ones(n, 5, 7, dtype=torch.bool)
+    a_count = truth['activity_known'].sum(axis=0)
+    c_count = (truth['activity_known'] & truth['activity']).sum(axis=0)
+    s_count = truth['side_known'].sum(axis=0)
+    return {'model_output': output, 'truth': truth, 'target_atr': target, 'target_known': known,
+        'fold_upper_ns': int(np.datetime64('2026-01-01', 'ns').astype(np.int64)),
+        'observation_contracts': {'TRAIN': train, 'DEV': dev},
+        'fit_rms_atr': torch.ones(5, 7, dtype=torch.float64),
+        'train_known_counts': torch.full((5, 7), n, dtype=torch.int64),
+        'train_state_known_counts': torch.from_numpy(np.stack((a_count, c_count, s_count)).copy()),
+        'train_M': n*40, 'fit_rows': n, 'nominal_batch_rows': 96}
+
+
+class TestJointStatePathObjective:
+    def test_F64_ACT_C_S_partial_NLL_and_four_geometry_probabilities(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs()
+        packet = joint.joint_state_path_loss(**case)
+        expected = 45*np.log(2.)+40
+        assert packet['numerator'].dtype == torch.float64
+        assert float(packet['numerator']) == pytest.approx(expected, rel=1e-14)
+        assert float(packet['loss']) == pytest.approx((4/96)*expected/160, rel=1e-14)
+        assert packet['observed_denominator'] == 160
+        logp = joint.joint_state_path_log_probabilities(model_output=case['model_output'],
+            observation_contracts=case['observation_contracts'], observation_role='TRAIN')
+        np.testing.assert_allclose(logp.exp().detach().numpy(), np.tile([.5, .25, .125, .125], (4, 5, 1)), rtol=1e-14, atol=0)
+        np.testing.assert_allclose(logp.exp().sum(-1).detach().numpy(), 1., rtol=1e-14, atol=0)
+
+    def test_UNKNOWN_poison_is_indexed_out_and_direct_gradients_are_zero(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs()
+        case['truth']['activity_known'][0] = False
+        case['target_known'][0] = False; case['target_atr'][0] = np.nan
+        with torch.no_grad():
+            for key in ('activity_logits', 'certifiability_logits', 'side_logits', 'joint_path_mean_atr'):
+                case['model_output'][key][0] = float('nan')
+            case['model_output']['side_logits'][1] = float('nan')
+        packet = joint.joint_state_path_loss(**case)
+        assert bool(torch.isfinite(packet['loss']))
+        packet['loss'].backward()
+        for key in ('activity_logits', 'certifiability_logits', 'side_logits', 'joint_path_mean_atr'):
+            assert torch.equal(case['model_output'][key].grad[0], torch.zeros_like(case['model_output'][key].grad[0]))
+        assert torch.equal(case['model_output']['side_logits'].grad[1], torch.zeros(5))
+        assert bool((case['model_output']['certifiability_logits'].grad[1] > 0).all())
+
+    def test_unsupported_outputs_get_graph_connected_zero_while_supported_heads_update(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs()
+        case['truth']['side_known'][:] = False; case['truth']['side_up'][:] = False
+        case['target_known'][:] = False; case['target_atr'][:] = np.nan
+        with torch.no_grad():
+            case['model_output']['side_logits'][:] = float('nan')
+            case['model_output']['joint_path_mean_atr'][:] = float('nan')
+        packet = joint.joint_state_path_loss(**case)
+        assert packet['optimizer_step_allowed'] and not packet['all_null_batch']
+        packet['loss'].backward()
+        for key in ('side_logits', 'joint_path_mean_atr'):
+            gradient = case['model_output'][key].grad
+            assert gradient is not None and torch.equal(gradient, torch.zeros_like(gradient))
+        assert bool((case['model_output']['activity_logits'].grad != 0).all())
+
+    def test_partial_ACTIVE_without_HLC_is_C_UNKNOWN_in_native_DEV(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs(role='DEV')
+        truth = case['truth']; truth['state_window_complete'][1] = False
+        truth['nominal_complete'][1] = False; truth['partial_range_active'][1] = True
+        score = joint.joint_state_path_score_sums(model_output=case['model_output'], truth=truth,
+            target_atr=case['target_atr'].numpy(), target_known=case['target_known'].numpy(),
+            fold_upper_ns=case['fold_upper_ns'], observation_contracts=case['observation_contracts'],
+            observation_role='DEV', fit_rms_atr=np.ones((5, 7)),
+            train_prior_probability={k: [.5]*5 for k in ('A', 'C', 'S')})
+        for cell in score['per_tf'].values():
+            assert cell['binary']['A']['known_count'] == 4
+            assert cell['binary']['C']['known_count'] == 2
+            assert cell['geometry4']['count'] == 3
+            assert cell['binary']['C']['AUC'] is None
+        assert score['observation_contract_sha256'] == case['observation_contracts']['DEV']['contract_sha256']
+
+    def test_TRAIN_v3_cannot_be_relabelled_from_DEV_native_flags(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs(role='DEV')
+        spec = case['observation_contracts']['TRAIN']; truth = case['truth']
+        truth.update(provider_hlc_observed=np.zeros((4, 5), bool),
+            state_hlc_observed=truth['state_window_complete'].copy(),
+            target_observation_certificate_ref={'path': '/synthetic/CERT.json', 'sha256': 'a'*64,
+                'target_contract_sha256': spec['contract_sha256'],
+                'source_binding_sha256': spec['provider_hlc_source_binding_sha256']})
+        with pytest.raises(ValueError, match='^NATIVE_FUTURE_STATE_ALL_TF_PROVIDER_HLC_OBSERVABILITY$'):
+            joint.joint_state_path_loss(**case)
+        bad = dict(case['observation_contracts']); bad['TRAIN'] = bad['DEV']
+        with pytest.raises(ValueError, match='^NATIVE_FUTURE_STATE_JOINT_TRAIN_V3_DEV_V1_NO_PROVIDER_ALIAS$'):
+            joint.joint_state_path_objective_contract(observation_contracts=bad)
+
+    def test_B96_tail22_and_whole_population_sums_use_one_frozen_M(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs(214); numerators = []; losses = []
+        for start in (0, 96, 192):
+            stop = min(start+96, 214)
+            batch = dict(case)
+            batch['model_output'] = {k: v[start:stop] for k, v in case['model_output'].items()}
+            batch['truth'] = {k: v[start:stop] if isinstance(v, np.ndarray) else v for k, v in case['truth'].items()}
+            batch['target_atr'] = case['target_atr'][start:stop]
+            batch['target_known'] = case['target_known'][start:stop]
+            packet = joint.joint_state_path_loss(**batch)
+            numerators.append(float(packet['numerator'])); losses.append(float(packet['loss']))
+            assert packet['frozen_TRAIN_M'] == case['train_M']
+        score = joint.joint_state_path_score_sums(model_output=case['model_output'], truth=case['truth'],
+            target_atr=case['target_atr'].numpy(), target_known=case['target_known'].numpy(),
+            fold_upper_ns=case['fold_upper_ns'], observation_contracts=case['observation_contracts'],
+            observation_role='TRAIN', fit_rms_atr=np.ones((5, 7)),
+            train_prior_probability={k: [.5]*5 for k in ('A', 'C', 'S')})
+        assert sum(numerators) == pytest.approx(score['numerator'], rel=1e-14)
+        assert score['denominator'] == case['train_M'] == 214*40
+        assert sum(losses) == pytest.approx((214/96)*score['objective'], rel=1e-14)
+
+    def test_one_class_proper_scores_remain_defined_but_AUC_is_null(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs(1)
+        score = joint.joint_state_path_score_sums(model_output=case['model_output'], truth=case['truth'],
+            target_atr=case['target_atr'].numpy(), target_known=case['target_known'].numpy(),
+            fold_upper_ns=case['fold_upper_ns'], observation_contracts=case['observation_contracts'],
+            observation_role='TRAIN', fit_rms_atr=np.ones((5, 7)),
+            train_prior_probability={k: [.5]*5 for k in ('A', 'C', 'S')})
+        for cell in score['per_tf'].values():
+            assert cell['binary']['A']['AUC'] is None and cell['binary']['A']['log_loss_mean'] is not None
+            assert cell['binary']['C']['log_loss_mean'] is None
+            assert cell['geometry4']['Brier_mean'] is not None
+            assert all(v['AUC'] is None and v['log_loss_mean'] is not None for v in cell['geometry4']['per_class'].values())
+
+    def test_wholly_UNKNOWN_skips_optimizer_and_preserves_zero_anchors(self):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs(1)
+        case['fold_upper_ns'] = int(case['truth']['issue_ns'][0]+300_000_000_000)
+        for key in ('mature', 'state_window_complete', 'activity_known', 'activity', 'side_known',
+                    'side_up', 'state_hlc_observed', 'provider_hlc_observed'):
+            case['truth'][key][:] = False
+        case['train_state_known_counts'] = torch.ones((3, 5), dtype=torch.int64)
+        case['target_known'][:] = False; case['target_atr'][:] = np.nan
+        packet = joint.joint_state_path_loss(**case)
+        assert packet['loss'] is None and packet['all_null_batch'] and not packet['optimizer_step_allowed']
+        packet['zero_loss_anchor'].backward()
+        for key in ('activity_logits', 'certifiability_logits', 'side_logits', 'joint_path_mean_atr'):
+            assert torch.equal(case['model_output'][key].grad, torch.zeros_like(case['model_output'][key]))
+
+    @pytest.mark.parametrize('fault', ['M', 'RMS', 'mean_order', 'validity_filter', 'head_dtype', 'path_mask'])
+    def test_negative_loss_boundaries_are_fail_closed(self, fault):
+        from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+        case = _joint_objective_inputs()
+        if fault == 'M': case['train_M'] += int(case['train_state_known_counts'][1:].sum())
+        elif fault == 'RMS': case['fit_rms_atr'][0, 0] = 0
+        elif fault == 'mean_order':
+            with torch.no_grad(): case['model_output']['joint_path_mean_atr'][0, 0, 2] = 1
+        elif fault == 'validity_filter': case['model_output']['joint_path_prediction_valid'][0, 0, 0] = False
+        elif fault == 'head_dtype': case['model_output']['activity_logits'] = case['model_output']['activity_logits'].double()
+        else: case['target_known'][0, 0, 1] = False
+        reasons = {'M': 'JOINT_GLOBAL_M_WITHOUT_C_S_PSEUDOCOUNTS', 'RMS': 'JOINT_FIXED_RMS',
+            'mean_order': 'JOINT_CONTINUOUS_MAE_ORDER',
+            'validity_filter': 'JOINT_NO_NUMERICAL_VALIDITY_TARGET_FILTER',
+            'head_dtype': 'JOINT_OUTPUT_STORAGE', 'path_mask': 'JOINT_CONTINUOUS_AXES_COMMON_PATH_MASK'}
+        with pytest.raises(ValueError, match='^NATIVE_FUTURE_STATE_' + reasons[fault] + '$'):
+            joint.joint_state_path_loss(**case)

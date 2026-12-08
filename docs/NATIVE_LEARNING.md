@@ -1615,3 +1615,68 @@ Alle48H, også negative funn, og senere-begge beskrives. Ingen horisont/terskel
 velges på juni. Juni er gjenbrukt utviklings-VAL; framgang der kvalifiserer ikke
 TEST-generalisering, ubetinget kalibrering eller økonomi. Denne klargjøringen
 åpner bare kilde og syntetiske kontroller, ingen ekte payload/NN/fit.
+
+
+### Samlet native tilstand, sertifiserbar side og prisbanemiddel
+
+Opt-in-funksjonen `native_m5_joint_state_path` bruker den eksisterende fulle native
+kroppen én gang. Alle fem tidsrammers `entry_q_timeframe_hidden` inneholder allerede
+global TF-/familiefusjon. Samme representasjoner brukes av alle nye hoder; ingen
+fire-landmark-encoder, høyere-TF-detach, ny inputnormalisering eller gammel
+vektinitialisering følger med. Parameterkontakt og denne kildebanen er fortsatt
+ikke bevis for nyttig prediktivt samvirke.
+
+Tre logits per TF beskriver aktivitet, sertifiserbar side gitt aktivitet og UP
+gitt aktivitet og sertifiserbar side. De bruker bare de eksisterende faktaene:
+
+- A: `activity_known`, label `activity`.
+- C: `activity_known & activity & state_hlc_observed`, label `side_known`.
+- U: `side_known`, label `side_up`.
+
+Med sannsynlighetene a, c og u er den observerbare fordelingen i fast rekkefølge
+`FLAT, ACTIVE_AMBIG, CERT_DOWN, CERT_UP` lik
+`1-a, a*(1-c), a*c*(1-u), a*c*u`. AMBIG er kjent tvetydig prisgeometri, ikke FLAT,
+manglende HLC eller en gjettet latent markedsretning. Partial ACTIVE uten observert
+HLC har ukjent C; den får bare marginal aktivitetsscore. Disse kategoriene gir
+ikke automatisk ubetinget markedsretningskalibrering eller en handelsregel.
+
+Sju kontinuerlige middelverdier per TF følger eksisterende RAW-koordinater:
+terminalretur, signert UP-MFE/L/U og signert DOWN-MFE/L/U. Terminal og bane har
+separate masker, begge i hver TFs kausale issue-ATR. Beregningsdomenet er
+5/15/60/240/1440 minutter, ikke en holdetidsregel. Native tilstandsvinduer kan starte
+senere enn issue og ommerkes aldri til de issue-forankrede prisbanevinduene.
+
+Path-readout bruker dimensjonsløse latenter med faste TRAIN-RMS-preskalaer før den
+eksisterende F32-mean7-dekoderen. Terminal/MFE forblir signerte; bare preMAE får
+`0 <= L <= U`. Det påtvinges ingen terminal/MFE-identitet. Faktiske F32-preskalaer,
+latente biaser og faktisk dekodet F32-factory bindes separat fra F64-midler/RMS;
+den algebraiske inverse factoryformelen er ikke en påstand om biteksakte F64-midler.
+Ugyldig støtte, RMS eller factorygeometri blokkerer; ingen epsilon eller clipping.
+
+Tapet summerer ACT-, C- og U-BCE med sine sanne masker samt de 35 maskerte,
+RMS-normaliserte kvadrerte feilene. Alt summeres i F64 fra faktiske F32-prognoser.
+Fast TRAIN-nevner er `M = sum(A_known) + sum(continuous_known)`: C/U deler samme
+stateobservasjon og legges ikke til nevneren. Batchtap er `NTRAIN/96 * numerator/M`,
+også på halen. Ingen batchrenormalisering, klasse-/horisont-/nyttevekter eller
+lærte taskvekter brukes. Null direkte støtte gir differensierbar null; bare en helt
+tom batch hopper over optimizer/scheduler/EMA. Dette er et komposittmål med synlig
+støttevekt, ikke en bevist felles prisbanelov eller nyttebalanse.
+
+TRAIN bruker autentisert provider-HLC v3 med uendrede TRAIN-vakter. Senere juni
+bruker separat native-v1-observasjonskontrakt der providerstøtte ikke er autentisert;
+TRAIN-sertifikatet eller providerflagg ommerkes aldri. Prisbaner på senere data
+projiseres med samme fem TF-ATR-varigheter fra eksisterende native tape. De eldre
+48 M5-horisontlabelene erstatter ikke disse målene. F64-TRAIN-konstanter og egen
+faktisk F32-INITIAL er separate referanser; ny ONLINE-funksjon trenger egen INITIAL
+og ekte gradient-/kald neste-stegskvalifikasjon før vitenskapelig fit.
+
+Fast senere utviklingskontroll beholder alle fem TF, alle tre binære komponenter,
+fire geometrikategorier og alle 35 kontinuerlige koordinater. Coarsened state-NLL,
+firetilstands-Brier og hvert TFs sju-koordinatsnitt må forbedres mot begge faste
+referanser; individuelle proper-scorer og alle 35 normaliserte MSE skal ikke
+forverres. M5-komponentenes AUC skal være over 0,5 der begge klasser finnes.
+Ingen beste TF, horisont, seed, rekkefølge, epoch, kalibrator eller checkpoint velges.
+N>0 er nok for proper NLL/Brier med én klasse; AUC er da null. N=0 er null/ikke
+kvalifisert. Partial ACTIVE uten HLC blir ikke en firetilstands-singleton. Juni er
+gjenbrukt utvikling; nyttig featuresamvirke, senere generalisering og økonomi må
+fortsatt kvalifiseres særskilt. Nåstatus og engangsadmisjon eies bare av policy.
