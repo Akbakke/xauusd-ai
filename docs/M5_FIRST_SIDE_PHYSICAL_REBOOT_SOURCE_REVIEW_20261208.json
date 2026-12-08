@@ -1,0 +1,79 @@
+{
+  "schema_version": "gx1_first_side_physical_reboot_source_review_v1",
+  "observed_utc": "2026-12-08T01:51:06.538342+00:00",
+  "status": "EXECUTION_GUARD_SYNTHETIC_PASS_ACTUAL_REBOOT_NOT_QUALIFIED",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json",
+    "sha256": "de564a3bdfcd2ac1e805104b9a4d763899d4be2f2bdf96e7b55fe3bd93b94198"
+  },
+  "source_commit_before": "c00df34aac623d6b9c921c1fc173827f4fd8dc5a",
+  "owners_after": {
+    "gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py": "45f3843efc511c2ad42d006ff7a391ea8ba49b8f3909bd716b04d4c53da70917",
+    "tests/test_native_m5_first_hit_opportunity_execution_v1.py": "87dc5bcd85bd9ada368b76da38a9131486bfeba56bbdc6546847a5537663de21"
+  },
+  "immutable_math_worker_and_capped_owners_unchanged": {
+    "gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py": {
+      "path": "gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py",
+      "sha256": "2aef7846771a366c5623969955a9a7732e4a020a9aca7eeca536b0c048cdfc87"
+    },
+    "gx1/models/native_m5_first_hit_opportunity_v1.py": {
+      "path": "gx1/models/native_m5_first_hit_opportunity_v1.py",
+      "sha256": "15cb95ee66b3b89387a733f48ac944178df25a2a51106d2395b41bf23265e5ed"
+    },
+    "gx1/audit/native_m5_first_hit_opportunity_study_v1.py": {
+      "path": "gx1/audit/native_m5_first_hit_opportunity_study_v1.py",
+      "sha256": "f0f7df6245ac9e78221635ad7a19c0ace9a59cd3be7919aaffab16ea8a31ea80"
+    },
+    "scripts/gx1_capped_run.sh": {
+      "path": "scripts/gx1_capped_run.sh",
+      "sha256": "914256934b5e6c153a23c4dfc5e038aea12ec55443eee8f9085380669b69f93f"
+    }
+  },
+  "old_source_AST_change_only": "require_training_execution occurrence1; old test definitions unchanged",
+  "new_execution_cases_passed": 25,
+  "unchanged_legacy_cases_reused_passed": 14,
+  "focused_counts_are_independent_trials": false,
+  "focused_receipts": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_PHYSICAL_REBOOT_FOCUSED_20261208_001_RECEIPT.json",
+      "sha256": "12a5f56b50fa32035d40ecb4c8315642b775b6637f054ec513868d14a0e3ff82"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_PHYSICAL_REBOOT_FOCUSED_20261208_002_RECEIPT.json",
+      "sha256": "4354e5bbb96630267220e0f26d9bcdbf69a89b26989008409cbf9ec25d074f04"
+    }
+  ],
+  "preserved_test_failure": "New fixture returned str where unchanged helper needs Path; fixed only fixture return. First38/39 PASS; corrected new25 PASS, unchanged14 legacy PASS reused.",
+  "adapter_draft_SHA_at_20_synthetic_fault_groups": "89274186353ecd137d0083073e2723d210f6d5a7a60b97f647a3e98f7c7989b6",
+  "adapter_independent_review_open": [
+    "Refresh actual inventory under dispatch-held context immediately before INTENT/native request.",
+    "Require canonical postproof Windows UTC and full runtime equality before helper PASS."
+  ],
+  "actual_readonly_inventory_receipts": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_001_RECEIPT.json",
+      "sha256": "a4db4e1520c32b080ed54d4c5a8238c8f4c634515017b1d8cb646b102622d50c"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_002_RECEIPT.json",
+      "sha256": "9ab0a1046e529442245d3335cc7990308c7d8371614cc2cee8e284e072cfac86"
+    }
+  ],
+  "latest_inventory_observation": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_HOST_INVENTORY_20261208_002.json",
+    "sha256": "aad334ad8879bc7bd668036f73d36b9af9b859d070f4cf68ee8e806247d2bfea"
+  },
+  "inventory_limits": [
+    "First WSL string overload corrected; second observed Ubuntu22.04 40processes, zero read errors and two proven idle prompts.",
+    "Windows UpdateLibrary actionmetadata raw path probe still InvalidArgument; metadata-only correction pending.",
+    "Five original active entries were three graphics/kernel GPU rows and two GX1 maintainers, not five proven research jobs.",
+    "Protected OS identity, other background services and queued tasks need bounded measured refinement. UNKNOWN remains blocking."
+  ],
+  "actual_reboots": 0,
+  "genuine_NN_forwards": 0,
+  "optimizer_updates": 0,
+  "training_authority_granted": false,
+  "TEST_authority_granted": false,
+  "goal_status": "ACTIVE_NOT_ACHIEVED",
+  "next": "Finish measured private collector/adapter corrections and bounded identity refinement; qualify actual wholehost idle plus one nonforce physical reboot before EACH WARM/COLD/SCI. Reuse ownINITIAL if numerical/library/GPU identities and actual fresh factory remain exact. No ML redesign or HPO."
+}

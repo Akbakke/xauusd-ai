@@ -101,7 +101,15 @@ uendret policy. Begge negative kvitteringer bevares. Ingen modellendring var nø
 Kvalifiser minste nødvendige helmaskin-tomgangs- og fysisk omstartsprotokoll med
 feiltilfeller, deretter egen WARM/COLD/full10 før én SCI fra ferskfactory.
 Tekniske vekter initialiserer aldri SCI. Actualtrening feiler fortsatt eksplisitt
-lukket fordi dagens omstartsrute ikke er kvalifisert. Gamle helpers/kvitteringer
+lukket uten kvalifisert engangs-omstartskvittering. Ny executionguard består25nye
+syntetiske tester;14uendrede legacytester gjenbrukes. Modell/target/worker/capped
+er urørt. Nytestfixtures Path/str-feil er rettet; originalfeilen bevares.
+[Operasjonelt kildebevis](docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_SOURCE_REVIEW_20261208.json).
+Privatadapterens første20syntetiske grupper består, men review krever fersk
+inventarinnsamling under dispatch-lås og streng runtime/UTC-kompatibilitet.
+Inventar002 observerte40Linuxprosesser/0lesefeil/toidleprompts; Windows
+UpdateLibrary-actionmetadata feiler fortsatt. Ingen faktiskidle-/omstartsklarering
+er gitt. Rett bare målte privatehelperfeil og avklar observerte identiteter. Gamle helpers/kvitteringer
 relanseres ikke. Andreprosjekter/ukjent aktivt arbeid blokkerer; aldri force eller
 prosessdrap. GPU-idle alene er ikke helmaskin-tomgang. Bekreft ny fysiskWindowsboot,
 fersk signerttelemetri og alle vakter før HVER optimizerjobb, også WARM/COLD;

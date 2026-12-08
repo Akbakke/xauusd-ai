@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-07T20:51:01.885606+00:00",
+  "observed_utc": "2026-12-08T01:51:06.538342+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Requalifyminimumwholehostidle/nonforcedphysicalPCreboot route and per-jobclearance; currenttrainingguard remainsclosed. Then freshWARM/COLD/full10 beforeonefreshSCI. ReusecompletedDATA/INITIAL/inputs/tests; no newMLdesign/epochs/HPO/TEST.",
+  "next_action": "Finish measured private collector/adapter corrections and bounded identity refinement; qualify actual wholehost idle plus one nonforce physical reboot before EACH WARM/COLD/SCI. Reuse ownINITIAL if numerical/library/GPU identities and actual fresh factory remain exact. No ML redesign or HPO.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -33893,7 +33893,7 @@
     "active_plan": null,
     "direction_low_adverse_work": {
       "status": "M5_FIRST_SIDE_CONDITIONAL_INITIAL_QUALIFIED_NEXT_REBOOT_MECHANICS",
-      "observed_utc": "2026-12-07T20:51:01.885606+00:00",
+      "observed_utc": "2026-12-08T01:51:06.538342+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Requalifyminimumwholehostidle/nonforcedphysicalPCreboot route and per-jobclearance; currenttrainingguard remainsclosed. Then freshWARM/COLD/full10 beforeonefreshSCI. ReusecompletedDATA/INITIAL/inputs/tests; no newMLdesign/epochs/HPO/TEST.",
+      "next_action": "Finish measured private collector/adapter corrections and bounded identity refinement; qualify actual wholehost idle plus one nonforce physical reboot before EACH WARM/COLD/SCI. Reuse ownINITIAL if numerical/library/GPU identities and actual fresh factory remain exact. No ML redesign or HPO.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42761,7 +42761,7 @@
         "optional_new_C_phase_week_readout": "NOT_PERFORMED_AFTER_PREDECLARED_NECESSARY_CONDITIONS_FAILED",
         "next_fit_authorized": false
       },
-      "current_blocker": "PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE_FOR_EACH_OPTIMIZER_JOB",
+      "current_blocker": "PHYSICAL_REBOOT_FRESH_WHOLE_HOST_IDLE_AND_POSTBOOT_PROOF_UNQUALIFIED",
       "latest_goal_1_4_review": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/H4_GOAL_1_4_FINAL_REVIEW_20261205_001.json",
         "sha256": "0c80ecf6e429ea00d187ca8a72b7e17fbb9fa97a99d2fc9e18a74816aba3a198"
@@ -46445,6 +46445,22 @@
         "initial_prediction": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_INITIAL_20261207_001/INITIAL_PREDICTIONS.npz",
           "sha256": "1e425b5b126acaea1a45c84ee44857e226a18d91ff2876b4e3b94e8a6c560c62"
+        },
+        "physical_reboot_preparation": {
+          "status": "EXECUTION_GUARD_SYNTHETIC_PASS_ACTUAL_REBOOT_NOT_QUALIFIED",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json",
+            "sha256": "de564a3bdfcd2ac1e805104b9a4d763899d4be2f2bdf96e7b55fe3bd93b94198"
+          },
+          "source_review": {
+            "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_PHYSICAL_REBOOT_SOURCE_REVIEW_20261208.json",
+            "sha256": "923fa992bd97012a80ecb19c811c3a64eb4d92644912d8a29cc6edfeae03ee9f"
+          },
+          "execution_authorized": false,
+          "training_authorized": false,
+          "actual_reboots": 0,
+          "active_plan": null,
+          "prepared_plan": null
         }
       }
     },

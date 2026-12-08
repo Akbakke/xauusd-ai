@@ -288,7 +288,9 @@ def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,ar
                                trainer_check=None,power_check=None):
     facts=training_launch_facts(path,sha256);plan=read_plan(path,sha256);args=sys.argv if argv is None else argv
     preflight=args[-1:]==['--preflight']
-    if is_first_side(plan):need(preflight,'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
+    reboot={}
+    if is_first_side(plan)and not preflight:
+        reboot={'physical_reboot':require_first_side_physical_reboot(plan,{'path':str(path),'sha256':sha256},bound_metadata)}
     expected_args=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
     need(type(role)is str and role in TRAINING_ROLES and facts['role']==role and Path(Path.cwd()if cwd is None else cwd)==REPO
          and Path(sys.executable if executable is None else executable).absolute()==REPO/'.venv/bin/python'
@@ -313,7 +315,7 @@ def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,ar
     return {**execution,'plan':bound_metadata['plan'],'role':role,'preflight':preflight,'execution':facts['execution'],
         'power_proof':power,'actual_start_verified_before_NN':True,'initial_baseline_authority_granted':False,
         'training_authority_granted':not preflight,'bounded_update_authority_granted':not preflight and role in('warm','cold'),
-        'scientific_fit_authority_granted':not preflight and role=='scientific'}
+        'scientific_fit_authority_granted':not preflight and role=='scientific',**reboot}
 
 
 # Explicit additional task identities. Consumed first-hit identities remain unchanged.
@@ -470,3 +472,111 @@ def require_first_side_data_kernel(proof):
         and type(proof.get('cpu_affinity'))is list and proof['cpu_affinity']==list(range(8))
         and all(type(v)is int for v in proof['cpu_affinity']),'FIRST_SIDE_DATA_EXACT_KERNEL_CAPS')
     return proof
+
+
+FIRST_SIDE_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261208_001.json'),
+    'sha256':'de564a3bdfcd2ac1e805104b9a4d763899d4be2f2bdf96e7b55fe3bd93b94198'}
+FIRST_SIDE_REBOOT_SCHEMA='gx1_first_side_physical_reboot_receipt_v1'
+
+
+def _first_side_reboot_read(binding,*,sealed=False):
+    _typed_ref(binding);need(Path(binding['path']).suffix=='.json','PHYSICAL_REBOOT_JSON_ONLY')
+    value=read_plan(binding['path'],binding['sha256']);need(type(value)is dict,'PHYSICAL_REBOOT_DOCUMENT')
+    if sealed or'contract_sha256'in value:
+        digest=hashlib.sha256(json.dumps({k:v for k,v in value.items()if k!='contract_sha256'},sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+        need(value.get('contract_sha256')==digest,'PHYSICAL_REBOOT_DOCUMENT_SEAL')
+    return value
+
+
+def _first_side_reboot_boot(value):
+    from datetime import datetime,timezone
+    need(type(value)is dict and set(value)=={'physical_windows_boot_id','windows_boot_utc','wsl_boot_id'}
+        and type(value['physical_windows_boot_id'])is int and value['physical_windows_boot_id']>0
+        and type(value['windows_boot_utc'])is str and value['windows_boot_utc'].endswith('Z')
+        and type(value['wsl_boot_id'])is str and re.fullmatch('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',value['wsl_boot_id']),
+        'PHYSICAL_REBOOT_BOOT_IDENTITY')
+    stamp=datetime.fromisoformat(value['windows_boot_utc'][:-1]+'+00:00')
+    need(stamp.tzinfo is not None and stamp.utcoffset()==timezone.utc.utcoffset(stamp),'PHYSICAL_REBOOT_WINDOWS_UTC')
+    return stamp
+
+
+def _first_side_reboot_direct_refs(document):
+    refs=[_typed_ref(v)for v in document.values()if type(v)is dict and set(v)=={'path','sha256'}]
+    for key in('sources','evidence'):
+        if key in document:
+            need(type(document[key])is list,'PHYSICAL_REBOOT_DIRECT_REF_LIST');refs.extend(_typed_ref(v)for v in document[key])
+    return refs
+
+
+def require_first_side_physical_reboot(plan,binding,bound_metadata):
+    """Read existing policy/immutable proof only; no reboot or telemetry side effects."""
+    need(type(bound_metadata)is dict and type(bound_metadata.get('policy'))is dict
+        and set(bound_metadata['policy'])=={'path','sha256'},'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
+    policyref=bound_metadata['policy'];need(policyref['path']==str(REPO/'NEXT_RUN_POLICY.json'),'PHYSICAL_REBOOT_CURRENT_POLICY')
+    policy=_first_side_reboot_read(policyref);gate=policy[plan['stage']];jobs=policy['current_work']['direction_low_adverse_work']['next_first_side_candidate']['jobs']
+    need(is_first_side(plan)and plan['role']in TRAINING_ROLES and gate['plan']==binding
+        and jobs[plan['role']]['plan']==binding and jobs[plan['role']]['stage']==plan['stage']
+        and gate.get('physical_reboot_scope')==FIRST_SIDE_PHYSICAL_REBOOT_SCOPE and type(gate.get('physical_reboot'))is dict,
+        'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
+    need(gate['status']=='ADMITTED_ONE_USE'and gate['execution_authorized']is True
+        and all(type(gate[k])is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}.items()),
+        'PHYSICAL_REBOOT_EXACT_ONE_USE_GATE')
+    scope=_first_side_reboot_read(FIRST_SIDE_PHYSICAL_REBOOT_SCOPE);scope_ref=FIRST_SIDE_PHYSICAL_REBOOT_SCOPE
+    need(scope['schema_version']=='gx1_first_side_physical_reboot_source_scope_v1'and scope['source_preparation_authorized']is True
+        and scope['physical_reboot_already_user_authorized']is True and scope['actual_reboot_or_training_authority_granted_by_this_scope']is False
+        and all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['immutable_owners'].items()),'PHYSICAL_REBOOT_OPERATIONAL_SCOPE_UNCHANGED_NUMERICS')
+    receiptref=_typed_ref(gate['physical_reboot']);receipt=_first_side_reboot_read(receiptref,sealed=True)
+    need(receipt['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and receipt['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
+        and receipt['role']==plan['role']and receipt['plan']==binding and receipt['source_commit']==plan['source_commit']
+        and receipt['source_qualification']==plan['source_qualification']and receipt['scope_authorization']==scope_ref
+        and receipt['training_authority']is False,'PHYSICAL_REBOOT_EXACT_PLAN_SOURCE_ROLE')
+    before,after=receipt['before'],receipt['after'];before_time=_first_side_reboot_boot(before);after_time=_first_side_reboot_boot(after)
+    need(after['physical_windows_boot_id']>before['physical_windows_boot_id']and after_time>before_time
+        and after['wsl_boot_id']!=before['wsl_boot_id'],'PHYSICAL_REBOOT_NEW_WINDOWS_AND_WSL_BOOT')
+    pre,dispatch,post,proof=(_first_side_reboot_read(receipt[k],sealed=k!='postboot_proof')for k in('pre_inspection','dispatch','post_inspection','postboot_proof'))
+    need(all(v['readiness_clearance']is True and type(v['unknowns'])is list and not v['unknowns']for v in(pre,post)),
+        'PHYSICAL_REBOOT_WHOLE_HOST_CLEARANCE')
+    need(dispatch['command']==['shutdown.exe','/r','/t','0']and type(dispatch['physical_reboots_dispatched'])is int
+        and dispatch['physical_reboots_dispatched']==1 and dispatch['force']is False and dispatch['retry_authorized']is False
+        and type(dispatch['returncode'])is int and dispatch['returncode']==0 and dispatch['pre_inspection']==receipt['pre_inspection'],
+        'PHYSICAL_REBOOT_ONE_NONFORCE_DISPATCH')
+    intent=_first_side_reboot_read(dispatch['intent'],sealed=True)
+    need(pre['boot']==before and post['boot']==after and dispatch['before']==before,'PHYSICAL_REBOOT_CHILD_BOOT_LINEAGE')
+    need(all(v['role']==plan['role']and v['target_name']==plan['name']and v['source_commit']==plan['source_commit']
+        and v['scope_authorization']==scope_ref and v['source_qualification']==plan['source_qualification']
+        and v['helper_source']==pre['helper_source']and v['configuration']==pre['configuration']for v in(pre,post,intent,dispatch))
+        and pre['helper_source']['path']==scope['private_helper_authorized']and pre['collector_source']==post['collector_source']
+        and all(v['pre_inspection']==receipt['pre_inspection']and v['command']==dispatch['command']for v in(intent,dispatch)),
+        'PHYSICAL_REBOOT_INTENT_AND_INSPECTION_LINEAGE')
+    live=bound_metadata['live_runtime'];runtime=proof['runtime'];power=proof['power_proof']
+    need(proof['windows_boot_utc']==after['windows_boot_utc']and set(runtime)==set(live)
+        and all(runtime[k]==live[k]for k in runtime if k!='observed_utc')
+        and type(live['physical_windows_boot_id'])is int and live['physical_windows_boot_id']==after['physical_windows_boot_id']
+        and live['wsl_boot_id']==after['wsl_boot_id']and live['source_commit']==plan['source_commit']
+        and runtime['cuda_initialized']is False and runtime['no_model_or_checkpoint_opened']is True
+        and power['exact_power_verified_before_NN']is True and type(power['target_power_limit_w'])is int
+        and power['target_power_limit_w']==200 and power['gpu_uuid']==live['gpu']['uuid'],'PHYSICAL_REBOOT_CURRENT_RUNTIME_AND_POSTBOOT_POWER')
+    prior_refs=[]
+    for other in TRAINING_ROLES:
+        if other==plan['role']or other not in jobs:continue
+        previous_gate=policy[jobs[other]['stage']]
+        need(all(type(previous_gate[k])is int and 0<=previous_gate[k]<=1 for k in('claimed_invocations','completed_invocations')),
+            'PHYSICAL_REBOOT_PRIOR_CLAIM_COUNTS')
+        if previous_gate['claimed_invocations']or previous_gate['completed_invocations']:
+            prior_refs.append(_typed_ref(previous_gate['physical_reboot']))
+            previous=_first_side_reboot_read(prior_refs[-1],sealed=True);_first_side_reboot_boot(previous['after'])
+            need(previous['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
+                and previous['role']==other and previous['plan']==previous_gate['plan']==jobs[other]['plan']
+                and after['physical_windows_boot_id']>previous['after']['physical_windows_boot_id'],'PHYSICAL_REBOOT_BOOT_NOT_REUSED')
+    refs=[receiptref,scope_ref,*prior_refs]+_first_side_reboot_direct_refs(receipt)
+    for value in(pre,dispatch,post,proof,intent):refs.extend(_first_side_reboot_direct_refs(value))
+    pair=gate['SOURCE_backup'];manifest=_first_side_reboot_read(pair['manifest']);physical=_first_side_reboot_read(pair['receipt'])
+    need(physical['plan']==manifest['plan']==binding and physical['manifest_sha256']==pair['manifest']['sha256']
+        and physical['label']==manifest['label']=='SOURCE'and physical['run_id']==manifest['run_id']==plan['name']
+        and type(physical['members_verified'])is int and physical['members_verified']==len(manifest['files'])
+        and all(physical[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback')),
+        'PHYSICAL_REBOOT_SOURCE_BACKUP')
+    members={(v['path'],v['sha256'])for v in manifest['files']}
+    need(all((v['path'],v['sha256'])in members for v in refs),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
+    return {'receipt':receiptref,'scope_authorization':scope_ref,'plan':binding,'physical_windows_boot_id':after['physical_windows_boot_id'],
+        'windows_boot_utc':after['windows_boot_utc'],'wsl_boot_id':after['wsl_boot_id'],'one_job_only':True}

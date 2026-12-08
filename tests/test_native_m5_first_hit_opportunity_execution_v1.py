@@ -466,3 +466,116 @@ class TestFirstSideExecution:
         path,sha=write_plan(path,plan)
         with pytest.raises(ValueError,match='FIRST_SIDE_EXACT_INPUTS'if fault=='missing'else'FIRST_SIDE_SCOPE_DEPENDENCIES'):
             owner.launch_facts(path,sha)
+
+
+# Synthetic immutable reboot documents only; no host query, dispatch, model or payload.
+def physical_reboot_case(tmp_path,monkeypatch,*,fault=None,prior_boot=None):
+    repo=tmp_path/'repo';repo.mkdir();monkeypatch.setattr(owner,'REPO',repo);monkeypatch.setattr(owner,'EVIDENCE',tmp_path)
+    path,plan=first_side_case(tmp_path,'cold'if prior_boot is not None else'warm')
+    names=('gx1/contracts/native_m5_first_hit_opportunity_targets_v1.py','gx1/models/native_m5_first_hit_opportunity_v1.py',owner.WORKER,'scripts/gx1_capped_run.sh')
+    plan['source_commit']='a'*40;plan['source_owners'].update({name:'c'*64 for name in names})
+    before={'physical_windows_boot_id':41,'windows_boot_utc':'2026-12-08T00:00:00.000000Z','wsl_boot_id':'11111111-1111-1111-1111-111111111111'}
+    after={'physical_windows_boot_id':42,'windows_boot_utc':'2026-12-08T01:00:00.000000Z','wsl_boot_id':'22222222-2222-2222-2222-222222222222'}
+    if fault=='same_windows_boot':after['physical_windows_boot_id']=41
+    if fault=='same_WSL_boot':after['wsl_boot_id']=before['wsl_boot_id']
+    if fault=='bool_boot':after['physical_windows_boot_id']=True
+    if fault=='old_windows_UTC':after['windows_boot_utc']=before['windows_boot_utc']
+    plan['metadata']['runtime']={'observed_utc':'prepared','physical_windows_boot_id':after['physical_windows_boot_id'],
+        'wsl_boot_id':after['wsl_boot_id'],'source_commit':plan['source_commit'],'gpu':{'uuid':'GPU-synthetic'},
+        'library_versions':{'python':'synthetic'},'cuda_initialized':False,'no_model_or_checkpoint_opened':True}
+    if fault=='changed_numerics':plan['source_owners'][names[1]]='d'*64
+    catalog=[]
+    def put(leaf,value,*,seal=False):
+        value=copy.deepcopy(value)
+        if seal:
+            value.pop('contract_sha256',None);value['contract_sha256']=hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+        path,digest=write_plan(tmp_path/leaf,value);ref={'path':str(path),'sha256':digest};catalog.append(ref);return ref
+    plan['source_qualification']=put('SOURCE_Q.json',{'source_commit':plan['source_commit']})
+    path,digest=write_plan(path,plan);binding={'path':str(path),'sha256':digest};catalog.append(binding)
+    helper={'path':str(tmp_path/'helper.py'),'sha256':'1'*64};collector={'path':str(tmp_path/'collector.py'),'sha256':'2'*64}
+    scope=put('REBOOT_SCOPE.json',{'schema_version':'gx1_first_side_physical_reboot_source_scope_v1','source_preparation_authorized':True,
+        'physical_reboot_already_user_authorized':True,'actual_reboot_or_training_authority_granted_by_this_scope':False,
+        'private_helper_authorized':helper['path'],'immutable_owners':{name:{'path':name,'sha256':'c'*64}for name in names}})
+    monkeypatch.setattr(owner,'FIRST_SIDE_PHYSICAL_REBOOT_SCOPE',scope)
+    configuration=put('CONFIGURATION.json',{'target_name':plan['name']});observation=put('OBSERVATION.json',{'synthetic':True})
+    common={'role':plan['role'],'target_name':plan['name'],'source_commit':plan['source_commit'],'scope_authorization':scope,
+        'source_qualification':plan['source_qualification'],'helper_source':helper,'configuration':configuration}
+    pre={**common,'readiness_clearance':True,'unknowns':[],'boot':before,'collector_source':collector,'observation':observation,'sources':[helper,collector],'evidence':[plan['source_qualification']]}
+    post={**common,'readiness_clearance':True,'unknowns':[],'boot':after,'collector_source':collector,'observation':observation,'sources':[helper,collector],'evidence':[plan['source_qualification']]}
+    if fault=='unknown_work':post['unknowns']=['saved_work_UNKNOWN']
+    if fault=='child_boot_mismatch':post['boot']=before
+    if fault=='wrong_target':post['target_name']='other_job'
+    if fault=='changed_helper':post['helper_source']={'path':helper['path'],'sha256':'3'*64}
+    pre_ref=put('PRE.json',pre,seal=True);post_ref=put('POST.json',post,seal=True)
+    command=['shutdown.exe','/r','/t','0']
+    intent=put('INTENT.json',{**common,'pre_inspection':pre_ref,'command':command},seal=True)
+    dispatch={**common,'intent':intent,'pre_inspection':pre_ref,'before':before,'command':command,
+        'physical_reboots_dispatched':1,'force':False,'retry_authorized':False,'returncode':0}
+    if fault=='force':dispatch['force']=True
+    if fault=='retry':dispatch['retry_authorized']=True
+    if fault=='bool_dispatch_count':dispatch['physical_reboots_dispatched']=True
+    if fault=='positive_timeout':dispatch['command']=['shutdown.exe','/r','/t','5']
+    dispatch_ref=put('DISPATCH.json',dispatch,seal=True)
+    power={'exact_power_verified_before_NN':True,'target_power_limit_w':200,'gpu_uuid':'GPU-synthetic'}
+    if fault=='post_power':power['target_power_limit_w']=199
+    proof=put('POSTBOOT.json',{'runtime':plan['metadata']['runtime'],'windows_boot_utc':after['windows_boot_utc'],'power_proof':power})
+    receipt={'schema_version':owner.FIRST_SIDE_REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED','role':plan['role'],
+        'plan':binding,'source_commit':plan['source_commit'],'source_qualification':plan['source_qualification'],'scope_authorization':scope,
+        'before':before,'after':after,'pre_inspection':pre_ref,'dispatch':dispatch_ref,'post_inspection':post_ref,'postboot_proof':proof,'training_authority':False}
+    if fault=='wrong_plan':receipt['plan']={'path':binding['path'],'sha256':'e'*64}
+    if fault=='wrong_role':receipt['role']='scientific'
+    if fault=='wrong_HEAD':receipt['source_commit']='f'*40
+    receipt_ref=put('REBOOT.json',receipt,seal=True)
+    gate={'status':'ADMITTED_ONE_USE','execution_authorized':True,'plan':binding,'physical_reboot_scope':scope,'physical_reboot':receipt_ref,
+        'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}
+    jobs={plan['role']:{'stage':plan['stage'],'plan':binding}};policy={plan['stage']:gate}
+    if prior_boot is not None:
+        previous_plan={'path':str(tmp_path/'OLD_PLAN.json'),'sha256':'b'*64};previous_after={**after,'physical_windows_boot_id':prior_boot}
+        previous=put('OLD_REBOOT.json',{'schema_version':owner.FIRST_SIDE_REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED',
+            'role':'warm','plan':previous_plan,'after':previous_after},seal=True)
+        policy['old_warm']={'plan':previous_plan,'physical_reboot':previous,'claimed_invocations':1,'completed_invocations':1}
+        jobs['warm']={'stage':'old_warm','plan':previous_plan}
+    required={ref['path']:ref['sha256']for ref in catalog+[helper,collector]}
+    if fault=='missing_source_dependency':required.pop(dispatch_ref['path'])
+    manifest=put('SOURCE_MANIFEST.json',{'plan':binding,'run_id':plan['name'],'label':'SOURCE','files':[{'path':p,'sha256':h}for p,h in required.items()]})
+    physical=put('SOURCE_RECEIPT.json',{'plan':binding,'run_id':plan['name'],'label':'SOURCE','manifest_sha256':manifest['sha256'],
+        'members_verified':len(required),'separate_mac_disk':True,'F_FULLFSYNC':fault!='physical_backup','independent_member_readback':True})
+    gate['SOURCE_backup']={'receipt':physical,'manifest':manifest}
+    policy['current_work']={'direction_low_adverse_work':{'next_first_side_candidate':{'jobs':jobs}}}
+    policy_path,digest=write_plan(repo/'NEXT_RUN_POLICY.json',policy)
+    live={**plan['metadata']['runtime'],'observed_utc':'live'}
+    if fault=='live_boot_mismatch':live['physical_windows_boot_id']=43
+    bound={'policy':{'path':str(policy_path),'sha256':digest},'live_runtime':live}
+    return(Path(path),plan),binding,bound
+
+
+class TestFirstSidePhysicalReboot:
+    def test_one_qualified_boot_returns_claim_proof_without_numerical_mutation(self,tmp_path,monkeypatch):
+        case,binding,bound=physical_reboot_case(tmp_path,monkeypatch);before=copy.deepcopy(case[1])
+        proof=owner.require_first_side_physical_reboot(case[1],binding,bound)
+        assert proof['plan']==binding and proof['physical_windows_boot_id']==42 and proof['one_job_only']is True
+        assert case[1]==before and case[1]['recipe']==owner.RECIPE
+
+    @pytest.mark.parametrize('fault',['same_windows_boot','same_WSL_boot','bool_boot','old_windows_UTC','unknown_work',
+        'child_boot_mismatch','wrong_target','changed_helper','force','retry','bool_dispatch_count','positive_timeout',
+        'post_power','wrong_plan','wrong_role','wrong_HEAD','missing_source_dependency','physical_backup','live_boot_mismatch','changed_numerics'])
+    def test_unqualified_or_misbound_boot_never_grants_authority(self,tmp_path,monkeypatch,fault):
+        case,binding,bound=physical_reboot_case(tmp_path,monkeypatch,fault=fault)
+        with pytest.raises(ValueError):owner.require_first_side_physical_reboot(case[1],binding,bound)
+
+    @pytest.mark.parametrize('previous_boot',[42,43])
+    def test_same_or_older_boot_cannot_be_reused_for_COLD(self,tmp_path,monkeypatch,previous_boot):
+        case,binding,bound=physical_reboot_case(tmp_path,monkeypatch,prior_boot=previous_boot)
+        with pytest.raises(ValueError,match='BOOT_NOT_REUSED'):owner.require_first_side_physical_reboot(case[1],binding,bound)
+
+    def test_new_COLD_boot_keeps_existing_trajectory_recipe(self,tmp_path,monkeypatch):
+        case,binding,bound=physical_reboot_case(tmp_path,monkeypatch,prior_boot=41)
+        assert owner.require_first_side_physical_reboot(case[1],binding,bound)['physical_windows_boot_id']==42
+        assert case[1]['recipe']==owner.TRAINING_RECIPE
+
+    def test_actual_guard_records_receipt_in_existing_execution_claim_proof(self,tmp_path,monkeypatch):
+        case,binding,bound=physical_reboot_case(tmp_path,monkeypatch);calls=[]
+        def metadata(value):value.update(bound)
+        proof=training_invoke(case,meta_change=metadata,trainer_calls=calls)
+        assert calls==['trainer']and proof['physical_reboot']['plan']==binding
+        assert proof['training_authority_granted']is True and proof['bounded_update_authority_granted']is True
