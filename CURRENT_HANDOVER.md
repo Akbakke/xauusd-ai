@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_WARM_QUALIFIED_COLD_PREPARATION`.
+`M5_FIRST_SIDE_CONDITIONAL_COLD_QUALIFIED_SCI_PREPARATION`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for senere LONG i oppgang,
 SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5. Fysisk PC restartes ved verifisert
@@ -10,7 +10,7 @@ helmaskin-tomgang før HVER optimizerjobb, også WARM/COLD. Nullupdate-DATA,
 evaluering og INITIAL er ikke trening.
 
 NEXT_RUN_POLICY er eneste statuseier under `current_work.direction_low_adverse_work`;
-goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb. DATA, INITIAL og WARM er fullført, kvalifisert og konsumert.
+goal-thread `01a25206-3249-7293-8631-98f004d96d84`. Ingen aktiv eller klargjort jobb. DATA, INITIAL, WARM og COLD er fullført, kvalifisert og konsumert.
 Alle seks globale porter er false. Konsumerte engangsplaner relanseres aldri.
 Arbeid bare `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`; Mac er lagring.
 Start branch/log5, hele GX1_RULES og `bash scripts/gx1_handover.sh --check`.
@@ -131,13 +131,40 @@ Begge omstartsnavnerom er konsumert; aldri redispatch. Telemetritimeout førplan
 og Mac/tmp-argumentfeil førtransfer bevares; uendret metadataretry og kanonisk
 /private/tmp-argument består. Ingen nyMLkode var nødvendig.
 
+## Nytt fullført: COLD/full10 etter ny fysisk omstart
+
+`M5_FIRST_SIDE_CONDITIONAL_COLD_20261207_001`: COMPLETE/QUALIFIED/konsumert1/1/0.
+Frystdaf60bd7a/296eiere, egenQc0e4b2e9 og planadcc7338. Parent49,059786s,
+worker41,081969s. Énload/restore av egenWARM-CURSOR001, én tail22-update/forward/
+backward på kanoniskbatch3693; nøyaktig13payloadopens og ingen refit/DEV/TEST.
+Alle kilde/policy/input/plan/Q-bokender består; alle seksporter er lukket.
+
+Actualworker viser ferskprosess, full10_bitexact og outside_bitexact mot egen
+WARM-REFERENCE_CURSOR002. Alle10felt inkludert RNG matcher; gjenopprettetførstesteg
+ognyhalen er eksaktlikeWARM sine2steg. Tail996kjente celler/NLL689,9640774413926 gir
+loss0,1632113282236655 medfastB96/TRAIN-M15612859. Replaykvitteringens plan er WARM-
+opprinnelsen somcheckpointkontrakten krever; nyCOLDparent/boot er separatbevist.
+ContainerSHA er ulik, logiskstate erlik. Uavhengig27JSON/hash-/aritmetikkreview består;
+ingen nycheckpointreplay ireviewet. [COLD-bevis](docs/M5_FIRST_SIDE_CONDITIONAL_COLD_REVIEW_20261208.json).
+
+FysiskSOURCE378/FINAL7 er F_FULLFSYNC/SHA/uavhengigreadback-verifisert på separatMac.
+Ferskpre008/POST006 består COMPLETE/0ukjente/0aktive/0lesefeil/ingenupdater. Ettnonforce-
+rebootRUN001 gavboot10→11, nyWindowsUTC/bootevent/WSLUUID; omstart7ce1172e er konsumert.
+Transienttimedated fikk15min tilåavslutte utenkildeendring. Førstemetadataeffektquery
+3f384f42timeoutet, uendretmetadataretry13b0ace6 består; beggeoriginalerbevares.
+Eksakte23inputs, compiler451b45ef, fireadaptere oguendredefrosnearkivkjerner består.
+IngenMLkode bleendret. NyeSCIforberedelser endrerikkeWARM/COLD-originaler.
+
 ## Neste konkrete arbeid
 
-Egen COLD: kvalifiser minste metadata/arkivrute, fersk fysisk PC-omstart ved tomgang,
-restore egenCURSOR001, én tail22-update og eksakt full10-sammenligning med egen
-REFERENCE_CURSOR002. Deretter én SCI fra ferskfactory, aldri tekniske WARM/COLD-
-vekter somSCI-initialisering. FørHVERoptimizerjobb kreves egen nyfysiskboot.
-COLD-plan/omstart/admisjon finnes ikke ennå. Ingen ny MLdesign ellerHPO er vedtatt.
+ÉnSCI frafersk egenINITIAL-factory, aldri tekniskeWARM/COLD-vekter sominitialisering.
+Samme alle genuinefeatures/5TF, norm/statistikk/seed/B96/kronologiskTRAIN beholdes.
+Eksakt26inputs:24JSON ogtoeksisterendeNPZ; nultekniskePTinputs/loads/restores.
+3694updates/7388forwards inkl3694finaleTRAIN-readouts,15checkpoints+kvitteringer+
+TRAIN_FINAL.npz; ingenlaterkontroll iTRAIN-score. Eksaktegrenser/arkiv-/metadata-rute
+klargjøres; SOURCEQ/plan/PC-omstart/admisjon for SCI finnesikkeennå. Før SCI kreves
+nyfysiskboot>11 vedtomgang, ferskruntime/signert200W ogfysiskSOURCE. Alle tre gamle
+omstartsnavnerom er konsumert, aldriredispatch. Ingen nyMLdesign/HPO er vedtatt.
 
 Gjenbruk fullført DATA/INITIAL, inputs, fysisk dekning og uendrede beståtte tester.
 Bare konkret execution-/omstartsblokkering rettes nå; ingen ny MLdesign eller HPO.
@@ -152,8 +179,8 @@ utsatt i aktiv renTA-profil, D1 beholdes. DATA/RUNS ryddes bare med retention-ei
 
 ## Ubeviste grenser
 
-DATA/INITIAL/WARM-PASS er ikke prognoseverdi. Ny modell har bare to tekniske oppdateringer;
-ingen vitenskapeligfit eller senere kontroll for kandidaten.
+DATA/INITIAL/WARM/COLD-PASS er ikke prognoseverdi. ToWARMupdates og énreplayupdate
+verifiserer teknikk; ingen vitenskapeligfit eller senere kontroll for kandidaten.
 Nyttig feature-/timeframesamvirke, aktivitet/FLAT, kalibrering, seneregeneralisering
 og økonomi er ubevist. Samebarorden/gap/modning som ikke kan bevises forblir UNKNOWN,
 aldri gjettet side/FLAT. Kjent ingen0,5ATR-treff er ikke automatisk markedstilstand
