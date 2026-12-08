@@ -48241,7 +48241,20 @@
         "genuine_DATA_qualified": false,
         "genuine_INITIAL_qualified": false,
         "genuine_WARM_COLD_qualified": false,
-        "scientific_fit_or_DEV_qualified": false
+        "scientific_fit_or_DEV_qualified": false,
+        "physical_backup_source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_BACKUP_SOURCE_REVIEW_20261208_001.json",
+          "sha256": "a7fb198556557ec86bc388618fa932b6fa408a32dbf732cf0b91dae9b5624872"
+        },
+        "physical_backup_source_qualified": true,
+        "physical_backup_operator": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_backup_20261208_001.py",
+          "sha256": "31266b95da9e024cf777229f74373b08c8a70b9d7b622ff96feca6336eb16f82"
+        },
+        "physical_backup_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_BACKUP_SOURCE_SCOPE_20261208_001.json",
+          "sha256": "8a3422cf4ffd8a0cfba9b6f99a546272136177b16bdffd8afd2ade972b30a23a"
+        }
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",

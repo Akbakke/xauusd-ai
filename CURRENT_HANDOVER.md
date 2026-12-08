@@ -79,7 +79,13 @@ før2026-01-01. DATA12ogINITIAL15payloadopens er kildebundet. Capped-ruten
 
 Neste: ferdig kilde/docs committes/pushes og får egen fersk Q/HEAD-binding.
 Kvalifiser så nativeforeldre/legacyjoint50/norm, fysiskSOURCE og nøyaktig
-CPU-DATA-admisjon. Ingen genuineDATA/newpriors/70INITIAL/WARM/COLD/fit/DEV
+CPU-DATA-admisjon. Ny fysisk adapter31266b95 og OPS-scope8a3422cf har13syntetiskeCPU-PASS
+og uavhengig kilde-PASS; fryste079/14cec/440a/45da er uendret. Bare eksakt
+native-manifestca0012 tillates ekstra i SOURCE, på begge sider; ingen payload.
+Gyldige foreldrepar for rawTARGETS49be65, jointDATA og recipe-reference er
+funnet; ingen inputarkiver må kopieres igjen. Egen faktisk SOURCE/FINAL
+gjenstår og gir ingen selvstendig modell-/treningsautoritet.
+Ingen genuineDATA/newpriors/70INITIAL/WARM/COLD/fit/DEV
 er kvalifisert ennå. Gamle50DATA/INITIAL nedenfor er bare originale bevis.
 SOURCE-sikkerhet og nyeeksakte engangsporter gjelder før all ekte kjøring.
 
