@@ -104,3 +104,181 @@ def test_wrong_authority_or_missing_closure_fails_closed(fault):
     elif fault=='training':ep['training_authorized']=True
     core=SimpleNamespace(validate_member_path=owner.scoped_member_validator(generic_member))
     with pytest.raises(ValueError):owner.configuration(conf,binding,read,core,'a'*64)
+
+
+RECOVERY_SOURCE=owner.E/'gx1_dynamic_state_transition_recovery_backup_20261209_001.py'
+recovery_spec=importlib.util.spec_from_file_location('gx1_dynamic_recovery_backup_test_owner',RECOVERY_SOURCE)
+recovery=importlib.util.module_from_spec(recovery_spec);recovery_spec.loader.exec_module(recovery)
+
+
+def failure_case():
+    name=recovery.PRESERVATION_NAME;epref=ref(owner.E/(name+'_PLAN.json'));binding=ref(owner.E/(name+'_BACKUP_PLAN.json'))
+    policyref=ref(owner.R/'NEXT_RUN_POLICY.json');qref=ref(owner.E/'OLD_SOURCE_Q.json')
+    sourcepair={'manifest':ref(owner.E/'OLD_SOURCE_MANIFEST.json'),'receipt':ref(owner.E/'OLD_SOURCE_RECEIPT.json')}
+    original={'name':recovery.FAILED_NAME,'stage':recovery.FAILED_NAME.lower(),'role':'data','schema_version':recovery.SCHEMA,
+        'kind':recovery.MODEL,'model_function':recovery.MODEL,'output_root':str(owner.E/recovery.FAILED_NAME),
+        'source_commit':'oldHEAD','operator':ref(owner.R/owner.WORKER),'source_qualification':qref,'source_owners':{owner.WORKER:'a'*64}}
+    ep={'schema_version':recovery.PRESERVATION_SCHEMA,'name':name,'kind':'failed_output_preservation','role':'failed_output_preservation',
+        'output_root':original['output_root'],'output_names':sorted(recovery.FAILED_OUTPUTS),'scope_authorization':recovery.OPS,
+        'source_commit':'currentHEAD','source_qualification':qref,'original_SOURCE_backup':sourcepair,**copy.deepcopy(recovery.FAILED_REFS),
+        **dict.fromkeys(('execution_authorized','training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+            'TEST_authorized','relaunch_authorized'),False)}
+    authority={'schema_version':recovery.AUTHORITY_SCHEMA,'name':name,'run_id':name,'role':'failed_output_preservation',
+        'source_commit':ep['source_commit'],'source_qualification':qref,'scope_authorization':recovery.OPS,
+        'physical_backup_scope':recovery.OPS,'backup_operator':ref(recovery.SELF),'backup_parent':recovery.PARENT,
+        'backup_cores':recovery.CORES,'frozen_dynamic_adapter':recovery.FROZEN_DYNAMIC,'execution_plan':epref}
+    claim={'plan':ep['original_plan'],'role':'data'}
+    terminal={'plan':ep['original_plan'],'claim':ep['original_claim'],'status':'FAILED_CONSUMED','exit_code':1,
+        'source_unchanged':None,'test_data_used':False,'error_type':'ValueError',
+        'error':'NATIVE_FUTURE_STATE_DYNAMIC_SUPPORTED_PRIOR:dynamic_quiet_direction_logits',
+        'counts':{'raw_arrays_decoded':59,'state_tape_builds':1,'dynamic_projection_calls':1,'target_archive_writes':2,
+            'target_arrays_readback':45,'prior_fits':0,'target_statistics_fits':0,'NN_forwards':0,'optimizer_updates':0,'TEST_rows':0}}
+    cert={'state_tape':{'arrays':ep['original_state_tape'],'array_headers':dict.fromkeys(range(20),{})},
+        'target_arrays':ep['original_target_arrays'],'array_headers':dict.fromkeys(range(25),{}),'rows':354550,'M1_used':False,'TEST_rows':0}
+    audit={'rows':354550,'target_archive':ep['original_target_arrays'],'target_certificate':ep['original_certificate'],
+        'status':'MEASURED_UNSUPPORTED_PRIOR_TRAIN_ONLY','decoded_arrays':25,'headers_exact':True,'archive_unchanged':True,
+        'NN_or_optimizer_used':False,'TEST_used':False,'new_priors_fitted':False}
+    q={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','source_commit':'oldHEAD','operator':original['operator'],
+        'source_owner_scopes':{recovery.SCHEMA:original['source_owners']}}
+    ops={'private_operator_path':str(recovery.SELF),'backup_authority_schema':recovery.AUTHORITY_SCHEMA,
+        'preservation_name':name,'preservation_plan_schema':recovery.PRESERVATION_SCHEMA,'frozen_parent':recovery.PARENT,
+        'frozen_dynamic_adapter':recovery.FROZEN_DYNAMIC,'source_preparation_authorized':True,
+        **dict.fromkeys(('actual_pack_or_mac_execution_authorized_by_this_document','training_authorized','TEST_authorized',
+            'numerical_execution_authorized','raw_payload_or_model_rebuild_authorized'),False)}
+    gate={'status':'FAILED_CONSUMED_NO_RELAUNCH','plan':ep['original_plan'],'source_qualification':qref,
+        'SOURCE_backup':sourcepair,'SOURCE_backup_verified':True,'max_invocations':1,'claimed_invocations':1,
+        'completed_invocations':1,'remaining_invocations':0,
+        **dict.fromkeys(('execution_authorized','training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+            'TEST_authorized','relaunch_authorized'),False)}
+    node={'status':'PREPARED_EXACT_FAILED_OUTPUT_PRESERVATION','plan':epref,'backup_plan':binding,
+        'scope_authorization':recovery.OPS,'backup_operator':authority['backup_operator'],'physical_preservation_authorized':True,
+        **dict.fromkeys(('execution_authorized','training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+            'TEST_authorized','relaunch_authorized'),False)}
+    policy={**dict.fromkeys(owner.FLAGS,False),original['stage']:gate,
+        'current_work':{'direction_low_adverse_work':{'dynamic_state_transition_work':{'failed_output_preservation':node}}}}
+    sourcefiles=[ep['original_plan'],qref,original['operator']]
+    manifest={'plan':ref(owner.E/'OLD_BACKUP_PLAN.json'),'files':sourcefiles}
+    receipt={'manifest_sha256':sourcepair['manifest']['sha256'],'plan':manifest['plan'],'members_verified':len(sourcefiles),
+        'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True}
+    docs={binding['path']:authority,epref['path']:ep,ep['original_plan']['path']:original,
+        ep['original_claim']['path']:claim,ep['original_terminal']['path']:terminal,ep['original_certificate']['path']:cert,
+        ep['support_audit']['path']:audit,qref['path']:q,recovery.OPS['path']:ops,policyref['path']:policy,
+        sourcepair['manifest']['path']:manifest,sourcepair['receipt']['path']:receipt}
+    read=lambda r:docs[r['path']]
+    completion={'claim':ep['original_claim'],'terminal':ep['original_terminal'],'target_certificate':ep['original_certificate']}
+    required=[binding,epref,policyref,*recovery.source_refs(authority,read),*completion.values(),ep['original_state_tape'],ep['original_target_arrays']]
+    conf={'run_id':name,'label':'FINAL','plan':binding,'completion':completion,'files':list({r['path']:r for r in required}.values())}
+    return conf,ref(owner.E/(name+'_FINAL_CONFIGURATION.json')),read,docs,ep,authority
+
+
+def test_preserve_actual_five_failed_outputs_without_fake_success_or_NN_plan():
+    conf,confref,read,docs,ep,authority=failure_case()
+    core=SimpleNamespace(validate_member_path=recovery.scoped_member_validator(generic_member))
+    plan,_,completion,wanted,generated=recovery.configuration(conf,confref,read,core,'a'*64)
+    assert plan==authority and 'result'not in completion and len(completion)==3
+    assert set(generated)=={ep['original_state_tape']['path'],ep['original_target_arrays']['path']}
+    assert docs[ep['original_terminal']['path']]['source_unchanged']is None
+    assert 'model_function'not in ep and ep['output_root'].endswith(recovery.FAILED_NAME)
+    assert {p for p in wanted if Path(p).parent==Path(ep['output_root'])}=={str(Path(ep['output_root'])/n)for n in recovery.FAILED_OUTPUTS}
+
+
+@pytest.mark.parametrize('fault',['SOURCE','NN_relabel','substitute_payload','fake_success','fake_source_PASS','wrong_gate',
+    'no_physical_authority','extra_payload','missing_original_SOURCE','traversal'])
+def test_failed_preservation_rejects_relabel_or_unproven_original(fault):
+    conf,confref,read,docs,ep,authority=failure_case()
+    policy=docs[str(owner.R/'NEXT_RUN_POLICY.json')]
+    if fault=='SOURCE':conf['label']='SOURCE'
+    elif fault=='NN_relabel':ep['model_function']=recovery.MODEL
+    elif fault=='substitute_payload':ep['original_state_tape']=ref(owner.E/'OTHER.npz')
+    elif fault=='fake_success':docs[ep['original_terminal']['path']]['status']='COMPLETE'
+    elif fault=='fake_source_PASS':docs[ep['original_terminal']['path']]['source_unchanged']=True
+    elif fault=='wrong_gate':policy[recovery.FAILED_NAME.lower()]['remaining_invocations']=1
+    elif fault=='no_physical_authority':policy['current_work']['direction_low_adverse_work']['dynamic_state_transition_work']['failed_output_preservation']['physical_preservation_authorized']=False
+    elif fault=='extra_payload':conf['files'].append(ref(owner.E/'OTHER.npz'))
+    elif fault=='missing_original_SOURCE':conf['files']=[r for r in conf['files']if r!=ep['original_SOURCE_backup']['receipt']]
+    elif fault=='traversal':conf['files'].append(ref('/home/andre2/GX1_RUNS/../OTHER.json'))
+    core=SimpleNamespace(validate_member_path=recovery.scoped_member_validator(generic_member))
+    with pytest.raises(ValueError):recovery.configuration(conf,confref,read,core,'a'*64)
+
+
+@pytest.mark.parametrize('kernel',['pack','mac'])
+def test_recovery_same_exact_manifest_exception_and_frozen_parent_for_both_kernels(kernel,tmp_path):
+    validate=recovery.scoped_member_validator(generic_member)
+    validate(recovery.MANIFEST['path'],recovery.MANIFEST['sha256'],'SOURCE',{})
+    with pytest.raises(ValueError):validate(recovery.MANIFEST['path'],'b'*64,'SOURCE',{})
+    with pytest.raises(ValueError):validate(recovery.MANIFEST['path'],recovery.MANIFEST['sha256'],'FINAL',{})
+    path=tmp_path/'untrusted.py';path.write_text('raise AssertionError("must not import")')
+    link=tmp_path/'link.py';link.symlink_to(path)
+    with pytest.raises(ValueError):recovery.physical(link)
+    with pytest.raises(ValueError):recovery.bind_parent(path)
+
+
+def recovery_data_case():
+    _,_,_,docs,ep,authority=case()
+    name=recovery.NAMES['data'];epref=ref(owner.E/(name+'_PLAN.json'));binding=ref(owner.E/(name+'_BACKUP_PLAN.json'))
+    ep.update(name=name,stage=name.lower(),output_root=str(owner.E/name),output_names=sorted(recovery.OUTPUTS['data']))
+    ep['inputs'].pop('raw_tape')
+    mapping={'failed_state_tape':'original_state_tape','failed_target_arrays':'original_target_arrays',
+        'failed_target_certificate':'original_certificate','failed_plan':'original_plan','failed_claim':'original_claim',
+        'failed_terminal':'original_terminal','support_audit':'support_audit'}
+    ep['inputs'].update({k:recovery.FAILED_REFS[v]for k,v in mapping.items()})
+    pair={'manifest':ref(owner.E/'ORIGINAL_SOURCE_MANIFEST.json'),'receipt':ref(owner.E/'ORIGINAL_SOURCE_RECEIPT.json')}
+    ep['metadata']={'failed_SOURCE_backup':pair}
+    failed={'source_qualification':ep['source_qualification'],'inputs':{'raw_plan':ref(owner.E/'RAW_PLAN.json'),'raw_result':ref(owner.E/'RAW_RESULT.json')}}
+    docs[ep['inputs']['failed_plan']['path']]=failed
+    authority.update(name=name,run_id=name,execution_plan=epref,schema_version=recovery.AUTHORITY_SCHEMA,
+        backup_operator=ref(recovery.SELF),physical_backup_scope=recovery.OPS,frozen_dynamic_adapter=recovery.FROZEN_DYNAMIC)
+    ops=copy.deepcopy(docs[owner.OPS['path']]);ops.update(private_operator_path=str(recovery.SELF),
+        backup_authority_schema=recovery.AUTHORITY_SCHEMA,names=recovery.NAMES,frozen_dynamic_adapter=recovery.FROZEN_DYNAMIC)
+    docs[recovery.OPS['path']]=ops;docs[epref['path']]=ep;docs[binding['path']]=authority
+    policy=docs[str(owner.R/'NEXT_RUN_POLICY.json')]
+    gate=policy.pop(owner.NAMES['data'].lower());gate['plan']=epref
+    policy[ep['stage']]=gate;policy[recovery.FAILED_NAME.lower()]={'SOURCE_backup':pair}
+    policy['current_work']['direction_low_adverse_work']['dynamic_state_transition_work']['jobs']['data']={'stage':ep['stage'],'plan':epref}
+    parent=ep['existing_input_physical_backup']['parents'];manifest=docs[parent['manifest']['path']]
+    manifest['files']+=[ep['inputs'][k]for k in mapping]
+    docs[parent['receipt']['path']]['members_verified']=len(manifest['files'])
+    read=lambda r:docs[r['path']]
+    required=[binding,ref(owner.R/'NEXT_RUN_POLICY.json'),*recovery.source_refs(authority,read),recovery.MANIFEST]
+    conf={'run_id':name,'label':'SOURCE','plan':binding,'completion':None,'files':list({r['path']:r for r in required}.values())}
+    return conf,ref(owner.E/(name+'_SOURCE_CONFIGURATION.json')),read,docs,ep,authority
+
+
+def test_DATA002_SOURCE_closes_failed_lineage_metadata_without_payload_copy():
+    conf,confref,read,docs,ep,authority=recovery_data_case()
+    core=SimpleNamespace(validate_member_path=recovery.scoped_member_validator(generic_member))
+    _,_,_,wanted,generated=recovery.configuration(conf,confref,read,core,'a'*64)
+    failed=read(ep['inputs']['failed_plan'])
+    for r in [failed['source_qualification'],*failed['inputs'].values(),*ep['metadata']['failed_SOURCE_backup'].values()]:
+        assert wanted[r['path']]==r['sha256']
+    assert generated=={} and all(Path(p).suffix not in('.npz','.pt')for p in wanted)
+    assert recovery.FROZEN_DYNAMIC['path']in wanted
+    conf['files'].append(ep['inputs']['failed_state_tape'])
+    with pytest.raises(ValueError):recovery.configuration(conf,confref,read,core,'a'*64)
+
+
+def test_DATA002_FINAL_preserves_only_six_JSON_and_refs_original_payloads():
+    conf,_,read,docs,ep,authority=recovery_data_case();name=ep['name'];root=Path(ep['output_root'])
+    keys={'claim':'CLAIM.json','result':'RESULT.json','terminal':'TERMINAL.json','dynamic_task_contract':'DYNAMIC_TASK_CONTRACT.json',
+        'dynamic_fit_statistics':'DYNAMIC_FIT_STATISTICS.json','data_qualification':'DATA_QUALIFICATION.json'}
+    completion={k:ref(root/v)for k,v in keys.items()};planref=authority['execution_plan']
+    claim={'role':'data','plan':planref}
+    result={'schema_version':recovery.SCHEMA+'_result','complete':True,'role':'data','plan':planref,'claim':completion['claim'],
+        **dict.fromkeys(('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged',
+            'data_qualified','model_ready','technical_data_readiness_is_not_full_class_learning'),True),
+        **dict.fromkeys(('test_data_used','training_performed','old_weights_loaded','generalization_proven','economic_edge_proven'),False),
+        'counts':{},'SCORE_rows':0,'scope_authorization':recovery.SCOPE,'base_statistics_refits':0,'failed_producer_source_unchanged':None,
+        'outputs':{k:completion[k]for k in('dynamic_task_contract','dynamic_fit_statistics','data_qualification')}}
+    result['outputs'].update(dynamic_state_tape=ep['inputs']['failed_state_tape'],dynamic_target_arrays=ep['inputs']['failed_target_arrays'],
+        dynamic_target_certificate=ep['inputs']['failed_target_certificate'])
+    terminal={'status':'COMPLETE','exit_code':0,'plan':planref,'claim':completion['claim'],'result':completion['result'],
+        'source_unchanged':True,'test_data_used':False}
+    docs.update({completion['claim']['path']:claim,completion['result']['path']:result,completion['terminal']['path']:terminal})
+    ep['limits']={};policy=docs[str(owner.R/'NEXT_RUN_POLICY.json')];gate=policy[ep['stage']]
+    gate.update(status='COMPLETE_CONSUMED_REVIEW_FINAL_PENDING',claimed_invocations=1,completed_invocations=1)
+    conf.update(label='FINAL',completion=completion,
+        files=[conf['plan'],planref,ref(owner.R/'NEXT_RUN_POLICY.json'),*completion.values()])
+    core=SimpleNamespace(validate_member_path=recovery.scoped_member_validator(generic_member))
+    _,_,_,wanted,generated=recovery.configuration(conf,ref(owner.E/(name+'_FINAL_CONFIGURATION.json')),read,core,'a'*64)
+    assert generated=={} and len([p for p in wanted if Path(p).parent==root])==6
+    assert not any(Path(p).suffix=='.npz'for p in wanted)

@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T20:06:32.743245+00:00",
+  "observed_utc": "2026-12-08T23:35:44.080257+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+  "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
+  "next_action": "ExactCPU-DATA prepared, ownQ/currentHEAD/sourceowners/parentphysicalpreservation qualified. Read-only exactCLIpreflight, ownSOURCE pack/macverify, then oneuseDATA admission. NoNN/optimizer/TEST authority.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
+    "next_action": "ExactCPU-DATA prepared, ownQ/currentHEAD/sourceowners/parentphysicalpreservation qualified. Read-only exactCLIpreflight, ownSOURCE pack/macverify, then oneuseDATA admission. NoNN/optimizer/TEST authority.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+    "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+      "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
       "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
+      "next_action": "ExactCPU-DATA prepared, ownQ/currentHEAD/sourceowners/parentphysicalpreservation qualified. Read-only exactCLIpreflight, ownSOURCE pack/macverify, then oneuseDATA admission. NoNN/optimizer/TEST authority.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -42771,7 +42771,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "JOINT50_CORE_SOURCE_QUALIFIED_NEXT_GENUINE_DATA_INITIAL",
+        "current_phase": "DYNAMIC70_RECOVERY_SOURCE_128_FRESH_CPU_PASS_NEXT_EXACT_FAILED_OUTPUT_PRESERVATION",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+        "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46079,7 +46079,7 @@
             }
           }
         },
-        "next_action": "85distinctsyntheticCPU nodesqualified (57reused+28postfix); originalJSONcontractfailurepreserved. Commit/pushfinishedsource/docs, bindfreshsourceQ/currentHEAD, thenprepareexactCPU-DATA withqualifiednativeparent/oldjoint50/norm references andphysicalSOURCE beforeoneuseadmission. Genuinecoverage/newpriors/70INITIAL/mechanics/scientificfit/DEV remainunqualified; nooldplanrelaunch or newoperatorquestion.",
+        "next_action": "ExactCPU-DATA prepared, ownQ/currentHEAD/sourceowners/parentphysicalpreservation qualified. Read-only exactCLIpreflight, ownSOURCE pack/macverify, then oneuseDATA admission. NoNN/optimizer/TEST authority.",
         "observed_utc": "2026-12-08T10:45:19.942834+00:00"
       },
       "long_term_direction_goal": {
@@ -48210,7 +48210,7 @@
         "sha256": "c202831b5080ec26d7a4735cbe27da5c04d512481c1f6751de2c53880d1b85a1"
       },
       "dynamic_state_transition_work": {
-        "status": "M5_DYNAMIC_STATE_TRANSITION_SOURCE_QUALIFIED_DATA_PREPARATION",
+        "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
           "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
@@ -48220,11 +48220,19 @@
         "training_authorized": false,
         "active_plan": null,
         "prepared_plan": null,
-        "jobs": {},
+        "jobs": {
+          "data": {
+            "stage": "m5_dynamic_state_transition_data_20261208_001",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json",
+              "sha256": "e2981cfc8a23ba51e17c62aa2b653f0dd3d47f14ed749bd04db04acc900aad70"
+            }
+          }
+        },
         "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
         "candidate_model_function": "native_m5_dynamic_state_transition",
-        "current_blocker": null,
-        "source_qualification_required": true,
+        "current_blocker": "Observed D1 future QUIET conditional has zero known TRAIN support. DATA001 consumed FAILED; thresholds/masks unchanged. Explicit UNFITTED canonical reference plus exact preserved-output recovery source being qualified.",
+        "source_qualification_required": false,
         "old_joint50_launch_deferred": true,
         "model_input_cache_and_normalization_to_reuse": true,
         "rawfacts_or_legacytargets_removed": false,
@@ -48254,6 +48262,33 @@
         "physical_backup_scope": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_BACKUP_SOURCE_SCOPE_20261208_001.json",
           "sha256": "8a3422cf4ffd8a0cfba9b6f99a546272136177b16bdffd8afd2ade972b30a23a"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_QUALIFICATION.json",
+          "sha256": "42b9487edcfdf5832170487af1243e8439a3bc4be4e4f939c3e287468ae5dfc1"
+        },
+        "source_commit": "7e0923d7bd4b0587a70e294ebff130588248bfae",
+        "source_owner_count": 305,
+        "support_audit": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_SUPPORT_AUDIT_002.json",
+          "sha256": "686459d050d2f7d70f9a6f2d967d30d1fac2dd2cb7bb16de53e8ad3ad053b768"
+        },
+        "recovery_source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_ZERO_SUPPORT_RECOVERY_REVIEW_20261209.json",
+          "sha256": "72c23fa94808d8597835dfd71a618afb96b1ae82b0fdd546f0859b2b9cd7c669"
+        },
+        "recovery_focused_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_FOCUSED_20261209_001_RECEIPT.json",
+          "sha256": "9c1a3a1a5e15f06fc47328deb84ea16bcd22724ffe0181306f59e1e963082118"
+        },
+        "recovery_fresh_PASS_nodes": 128,
+        "recovery_physical_operator": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_recovery_backup_20261209_001.py",
+          "sha256": "6fcde6fa3a35375bc97ef72b64753eb0e8f9fcad929de47e716c9a844f2eec7a"
+        },
+        "recovery_physical_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_PRESERVATION_SCOPE_20261209_001.json",
+          "sha256": "e8c6b61650b0bd9fa7d6807175da0d2698aa140215175605eedb9f9b192cbbc5"
         }
       }
     },
@@ -148794,6 +148829,47 @@
     "integrated_review": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/M5_JOINT_STATE_PATH_INITIAL_REVIEW_20261208.json",
       "sha256": "ab3bdd57e0233bf69a15f1ec3faf6e2ad824b90b9aa9a5d77e988a8ecf0ac5b0"
+    }
+  },
+  "m5_dynamic_state_transition_data_20261208_001": {
+    "status": "FAILED_CONSUMED_NO_RELAUNCH",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json",
+      "sha256": "e2981cfc8a23ba51e17c62aa2b653f0dd3d47f14ed749bd04db04acc900aad70"
+    },
+    "scope_authorization": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
+      "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_QUALIFICATION.json",
+      "sha256": "42b9487edcfdf5832170487af1243e8439a3bc4be4e4f939c3e287468ae5dfc1"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "FINAL_backup_verified": false,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_SOURCE_MANIFEST.json",
+        "sha256": "b884a0901340ca7ac0f613c84432fb192a72efad2296d0b60498b2bfd5b138e4"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_SOURCE_RECEIPT.json",
+        "sha256": "042c601d374484c316428a0eca9059bf23506cb58944adf82cc5d9e8d711fcc6"
+      }
+    },
+    "launch_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_LAUNCH_RECEIPT_001.json",
+      "sha256": "4f193add3367c5737e09d26a0082196e96882858e5ab8648806989ffb2ce059c"
     }
   }
 }

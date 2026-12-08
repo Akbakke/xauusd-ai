@@ -146,12 +146,14 @@ def test_source_prefix_retains_raw_fields_and_previous_bar_before_cutoff():
 def test_actual_decodes_are_fields59_not_inventory76_and_limits_are_canonical():
     assert len(dataclasses.fields(native.NativeTFBarDirections))*5+4==59
     assert owner.dynamic_role_limits('data')==execution.dynamic_role_limits('data')
-    assert owner.dynamic_role_limits('data')['raw_arrays_decoded']==59
-    assert owner.dynamic_role_limits('data')['target_arrays_readback']==20+25
+    assert owner.dynamic_role_limits('data')['raw_arrays_decoded']==0
+    assert owner.dynamic_role_limits('data')['target_arrays_readback']==0
+    assert owner.dynamic_role_limits('data')['failed_target_arrays_decoded']==25
+    assert owner.dynamic_role_limits('data')['NPZ_file_SHA_checks']==5
     assert owner.dynamic_role_limits('initial')['dynamic_target_arrays_decoded']==25
     assert owner.dynamic_role_limits('initial')['score_calls']==2
     assert owner.dynamic_output_names('data')==execution.dynamic_output_names('data')
-    assert len(owner.dynamic_output_names('data'))==9 and len(owner.dynamic_output_names('initial'))==5
+    assert len(owner.dynamic_output_names('data'))==6 and len(owner.dynamic_output_names('initial'))==5
 
 
 def test_dynamic_context_reuses_provider_and_validates_axes_and_priors(monkeypatch):
@@ -204,3 +206,109 @@ def test_raw_result_must_match_its_actual_original_plan_source_and_completion(fa
     elif fault=='test_data_used':result['test_data_used']=True
     elif fault=='target_tape':result['target_tape']=_ref('OTHER_TAPE.npz')
     with pytest.raises(ValueError,match='DYNAMIC_RAW_SOURCE_IDENTITY'):owner._dynamic_raw_lineage(plan,docs)
+
+
+def _failed_case():
+    inputs=copy.deepcopy(owner.DYNAMIC_FAILED_REFS)
+    inputs.update({k:_ref(k+'.json')for k in('scope_authorization','task_contract','target_certificate','fit_statistics',
+        'target_arrays','normalization','input_binding','recipe_reference','native_manifest')})
+    inputs['scope_authorization']=owner.DYNAMIC_SCOPE
+    name=execution.DYNAMIC_FAILED_DATA_NAME
+    failed={'name':name,'stage':name.lower(),'role':'data','schema_version':execution.DYNAMIC_SCHEMA,
+        'model_function':execution.DYNAMIC_MODEL_FUNCTION,'output_root':str(execution.EVIDENCE/name),
+        'source_commit':'old-frozen-head','operator':_ref('old-worker.py'),'source_qualification':_ref('old-Q.json'),
+        'source_owners':{'old-worker.py':'b'*64},'inputs':{k:inputs[k]for k in('scope_authorization','task_contract',
+            'target_certificate','fit_statistics','target_arrays','normalization','input_binding','recipe_reference','native_manifest')}}
+    rawplan=_ref('raw-plan.json');rawresult=_ref('raw-result.json')
+    failed['inputs'].update(raw_plan=rawplan,raw_result=rawresult,raw_tape=_ref('raw-tape.npz'))
+    claim={'plan':inputs['failed_plan'],'role':'data'}
+    terminal={'plan':inputs['failed_plan'],'claim':inputs['failed_claim'],'status':'FAILED_CONSUMED','exit_code':1,
+        'source_unchanged':None,'test_data_used':False,'error_type':'ValueError',
+        'error':'NATIVE_FUTURE_STATE_DYNAMIC_SUPPORTED_PRIOR:dynamic_quiet_direction_logits',
+        'counts':{'raw_archive_decodes':1,'raw_arrays_decoded':59,'state_tape_builds':1,'dynamic_projection_calls':1,
+            'target_archive_writes':2,'target_arrays_readback':45,'NN_forwards':0,'optimizer_updates':0,
+            'target_statistics_fits':0,'prior_fits':0,'TEST_rows':0}}
+    task={'rows':3,'issue_ns_sha256':'i','source_rows_sha256':'s','fit_cutoff_ns':10}
+    dc={'schema_version':execution.DYNAMIC_SCHEMA+'_target_certificate','target_contract':native.dynamic_transition_contract(),
+        'target_arrays':inputs['failed_target_arrays'],'state_tape':{'arrays':inputs['failed_state_tape'],'array_headers':dict.fromkeys(range(20),{})},
+        'array_headers':dict.fromkeys(range(25),{}),'source_manifest':inputs['native_manifest'],'raw_tape':failed['inputs']['raw_tape'],
+        **task,'numeric_TRAIN_use_cutoff_ns':10,'physical_parent_cutoff_ns':20,
+        'new_state_ATR_and_target_projection_after_TRAIN_cutoff':False,'M1_used':False,
+        'future_target_metadata_as_forward_input':False,'TEST_rows':0}
+    audit={'status':'MEASURED_UNSUPPORTED_PRIOR_TRAIN_ONLY','target_archive':inputs['failed_target_arrays'],
+        'target_certificate':inputs['failed_target_certificate'],'rows':3,'headers_exact':True,'archive_unchanged':True,
+        'decoded_arrays':25,'NN_or_optimizer_used':False,'TEST_used':False,'new_priors_fitted':False,
+        'per_timeframe':[{'timeframe':tf}for tf in native.TIMEFRAMES]}
+    gate={'status':'FAILED_CONSUMED_NO_RELAUNCH','plan':inputs['failed_plan'],'source_qualification':failed['source_qualification'],
+        'SOURCE_backup_verified':True,'SOURCE_backup':{'manifest':_ref('old-source-manifest.json'),'receipt':_ref('old-source-receipt.json')},'max_invocations':1,'claimed_invocations':1,'completed_invocations':1,'remaining_invocations':0,
+        **dict.fromkeys(('execution_authorized','training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized',
+            'TEST_authorized','relaunch_authorized'),False)}
+    q={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','source_commit':failed['source_commit'],'operator':failed['operator'],
+        'scope_authorization':owner.DYNAMIC_SCOPE,'source_owner_scopes':{execution.DYNAMIC_SCHEMA:failed['source_owners']}}
+    docs={'failed_plan':failed,'failed_claim':claim,'failed_terminal':terminal,'failed_target_certificate':dc,
+        'support_audit':audit,'task_contract':task}
+    remote={failed['source_qualification']['path']:q,rawplan['path']:{'source_spec':{'cutoff_ns':20}},rawresult['path']:{}}
+    return {'inputs':inputs,'metadata':{'failed_SOURCE_backup':gate['SOURCE_backup']}},docs,{failed['stage']:gate},remote
+
+
+def test_recovery_metadata_keeps_actual_failure_and_frozen_source(monkeypatch):
+    plan,docs,policy,remote=_failed_case()
+    monkeypatch.setattr(owner.base,'read',lambda r:remote[r['path']])
+    monkeypatch.setattr(owner,'_dynamic_raw_lineage',lambda *a:None)
+    monkeypatch.setattr(np,'load',lambda *a,**k:pytest.fail('metadata opened NPZ'))
+    assert owner._dynamic_failed_ancestor(plan,docs,policy)is docs['failed_target_certificate']
+    assert docs['failed_terminal']['source_unchanged']is None
+
+
+@pytest.mark.parametrize('fault',['original_ref','terminal','claim','old_gate','old_Q','base_axis','certificate','support_audit'])
+def test_recovery_rejects_wrong_original_failure_or_lineage(monkeypatch,fault):
+    plan,docs,policy,remote=_failed_case();failed=docs['failed_plan']
+    monkeypatch.setattr(owner.base,'read',lambda r:remote[r['path']])
+    monkeypatch.setattr(owner,'_dynamic_raw_lineage',lambda *a:None)
+    if fault=='original_ref':plan['inputs']['failed_state_tape']=_ref('substitute.npz')
+    elif fault=='terminal':docs['failed_terminal']['source_unchanged']=True
+    elif fault=='claim':docs['failed_claim']['plan']=_ref('different.json')
+    elif fault=='old_gate':policy[failed['stage']]['remaining_invocations']=1
+    elif fault=='old_Q':remote[failed['source_qualification']['path']]['source_commit']='current-but-not-original'
+    elif fault=='base_axis':failed['inputs']['target_arrays']=_ref('different.npz')
+    elif fault=='certificate':docs['failed_target_certificate']['state_tape']['arrays']=_ref('different.npz')
+    elif fault=='support_audit':docs['support_audit']['archive_unchanged']=False
+    with pytest.raises(ValueError):owner._dynamic_failed_ancestor(plan,docs,policy)
+
+
+def test_recovery_decodes_only_base19_and_fixed25_without_state_build_or_publication(monkeypatch,tmp_path):
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    issue=np.asarray([1,2,3],np.int64);rows=np.asarray([7,8,9],np.int64)
+    flat={'issue_ns':issue,'source_rows':rows};arrays={**flat,**{'field'+str(i):np.zeros((3,5))for i in range(23)}}
+    task={'rows':3,'lower_ns':1,'fit_cutoff_ns':10,'issue_ns_sha256':owner.base.digest(issue),'source_rows_sha256':owner.base.digest(rows)}
+    inputs={**copy.deepcopy(owner.DYNAMIC_FAILED_REFS),**{k:_ref(k+'.json')for k in('native_manifest','task_contract',
+        'target_certificate','fit_statistics','normalization','input_binding')}}
+    inputs['target_arrays']=_ref('BASE.npz')
+    plan={'inputs':inputs,'metadata':{'batch_support':{'batches':1}}}
+    support=[{'prior_support':{cohort:{'negative':0,'positive':0}for cohort in('activity','quiet_direction','active_direction','first_turn')}}for _ in range(5)]
+    ds={'prior_class_counts':{k:[[0,0]]*5 for k in owner.DYNAMIC_KEYS},'prior_fit_status':{k:['FITTED']*5 for k in owner.DYNAMIC_KEYS},
+        'first_turn_known_counts':[0]*5,'state_union_known_counts':[0]*5}
+    dc={'array_headers':{k:{}for k in arrays},'physical_parent_cutoff_ns':20,'numeric_TRAIN_use_cutoff_ns':10,'raw_array_inventory':76}
+    docs={'failed_target_certificate':dc,'support_audit':{'per_timeframe':support},'failed_terminal':{'source_unchanged':None}}
+    monkeypatch.setattr(owner,'_dynamic_metadata',lambda *a:(task,{'array_headers':{}},{}))
+    decoded=[]
+    def decode(ref,headers):
+        decoded.append(ref)
+        return flat if ref==inputs['target_arrays']else arrays
+    monkeypatch.setattr(old,'decode_npz',decode)
+    monkeypatch.setattr(owner.base,'load_tape',lambda *a:pytest.fail('raw reload'))
+    monkeypatch.setattr(native,'build_dynamic_transition_tape',lambda *a,**k:pytest.fail('FSM rebuild'))
+    monkeypatch.setattr(native,'gather_dynamic_transition',lambda *a,**k:pytest.fail('new projection'))
+    monkeypatch.setattr(owner,'_publish_dynamic_npz',lambda *a,**k:pytest.fail('NPZ republication'))
+    monkeypatch.setattr(objective,'dynamic_transition_task_contract',lambda **k:{'source_refs':k['source_refs']})
+    monkeypatch.setattr(objective,'dynamic_transition_fit_statistics',lambda **k:ds)
+    counts=dict.fromkeys(execution.dynamic_role_limits('data'),0)
+    result=owner.execute_dynamic_data(plan,docs,tmp_path,counts)
+    assert decoded==[inputs['target_arrays'],inputs['failed_target_arrays']]
+    assert counts['failed_target_arrays_decoded']==25 and counts['target_arrays_decoded']==19
+    assert counts['NPZ_file_SHA_checks']==2 and counts['raw_arrays_decoded']==counts['state_tape_builds']==counts['dynamic_projection_calls']==0
+    assert {p.name for p in tmp_path.iterdir()}=={'DYNAMIC_TASK_CONTRACT.json','DYNAMIC_FIT_STATISTICS.json','DATA_QUALIFICATION.json'}
+    assert result['outputs']['dynamic_state_tape']==inputs['failed_state_tape']
+    assert result['outputs']['dynamic_target_arrays']==inputs['failed_target_arrays']
+    assert result['failed_producer_source_unchanged']is None and result['prior_fit_status']==ds['prior_fit_status']

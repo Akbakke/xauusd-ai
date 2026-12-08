@@ -1621,7 +1621,7 @@ matches_bound_m5_first_side_data() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
     && ( "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json \
       || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_20261208_001_PLAN.json \
-      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json ) \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_PLAN.json ) \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }

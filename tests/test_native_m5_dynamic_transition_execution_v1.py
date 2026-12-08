@@ -27,7 +27,7 @@ def campaign(tmp_path, monkeypatch):
 
     def make(role):
         keys = e.DYNAMIC_DATA_INPUTS if role == 'data' else e.DYNAMIC_INITIAL_INPUTS
-        binary = {'raw_tape', 'target_arrays'} if role == 'data' else {
+        binary = {'target_arrays', 'failed_target_arrays', 'failed_state_tape'} if role == 'data' else {
             'feature_archive', 'target_arrays', 'dynamic_target_arrays'}
         inputs = {}
         for key in keys:
@@ -62,7 +62,7 @@ def campaign(tmp_path, monkeypatch):
     return make
 
 
-@pytest.mark.parametrize('role,opens', [('data', 12), ('initial', 15)])
+@pytest.mark.parametrize('role,opens', [('data', 7), ('initial', 15)])
 def test_only_exact_fresh_data_initial_metadata_is_accepted(campaign, role, opens):
     path, p = campaign(role)
     facts = e.dynamic_launch_facts(path, 'a'*64)
@@ -96,7 +96,7 @@ def test_no_update_or_test_authority_can_hide_in_zero_update_plan(campaign, flag
 
 def test_consumed_root_and_collapsed_binary_lineage_are_rejected(campaign):
     path, p = campaign('data')
-    p['inputs']['raw_tape'] = p['inputs']['target_arrays']
+    p['inputs']['failed_target_arrays'] = p['inputs']['target_arrays']
     with pytest.raises(ValueError): e.dynamic_launch_facts(path, 'a'*64)
     path, p = campaign('data'); Path(p['output_root']).mkdir()
     with pytest.raises(ValueError): e.dynamic_launch_facts(path, 'a'*64)
@@ -143,3 +143,22 @@ def test_guarded_initial_requires_signed_actual_200W_and_zero_preclaim_payload(c
     kwargs['power_check'] = lambda _: {'exact_power_verified_before_NN': True, 'target_power_limit_w': 200}
     b['payload_guard']['physical_payload_opens'] = {'/tmp/forbidden.npz': 1}
     with pytest.raises(ValueError): e.require_dynamic_execution(path, 'a'*64, 'initial', **kwargs)
+
+
+def test_recovery_never_rebuilds_or_republishes_genuine_targets(campaign):
+    path, p = campaign('data')
+    assert e.dynamic_launch_facts(path, 'a'*64)['name'].endswith('_002')
+    for key in ('raw_archive_decodes', 'raw_arrays_decoded', 'state_tape_builds',
+                'dynamic_projection_calls', 'target_archive_writes',
+                'target_archive_readbacks', 'target_prepublication_validations',
+                'target_arrays_readback', 'output_payload_SHA_checks'):
+        assert p['limits'][key] == 0
+    assert p['limits']['failed_target_archive_decodes'] == 1
+    assert p['limits']['failed_target_arrays_decoded'] == 25
+    assert len(p['inputs']) == 16
+    assert all(n.endswith('.json') for n in p['output_names'])
+    assert set(p['physical_io']['per_path_open_counts']) == {
+        p['inputs'][k]['path'] for k in ('target_arrays', 'failed_target_arrays', 'failed_state_tape')}
+    p['name'] = e.DYNAMIC_FAILED_DATA_NAME
+    with pytest.raises(ValueError):
+        e.dynamic_launch_facts(e.EVIDENCE/(e.DYNAMIC_FAILED_DATA_NAME+'_PLAN.json'), 'a'*64)

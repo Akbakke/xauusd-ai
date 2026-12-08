@@ -11,11 +11,14 @@ from gx1.audit.native_ta_feature_evidence_v1 import (
     dynamic_transition_score_sums,
 )
 from gx1.contracts.market_state_native_m5_targets_v1 import dynamic_transition_contract
+from gx1.contracts.market_state_ta_integrated_objective_v1 import (
+    DYNAMIC_PRIOR_FITTED_STATUS, DYNAMIC_PRIOR_UNFITTED_STATUS)
 
 TICK = 300_000_000_000
 HORIZONS = np.asarray([5, 15, 60, 240, 1440], np.int64)
 KEYS = ('dynamic_activity_logits', 'dynamic_quiet_direction_logits',
         'dynamic_active_direction_logits', 'first_turn_logits')
+_DEFAULT_TRAIN_SUPPORT = object()
 
 
 def fixture():
@@ -61,14 +64,16 @@ def fixture():
     return model, truth, refs, upper
 
 
-def score(model=None, truth=None, references=None, upper=None):
+def score(model=None, truth=None, references=None, upper=None, train_support_status=_DEFAULT_TRAIN_SUPPORT):
     defaults = fixture()
     return dynamic_transition_score_sums(
         model_output=defaults[0] if model is None else model,
         truth=defaults[1] if truth is None else truth,
         reference_outputs=defaults[2] if references is None else references,
         fold_upper_ns=defaults[3] if upper is None else upper,
-        target_contract=dynamic_transition_contract())
+        target_contract=dynamic_transition_contract(),
+        train_support_status=({key: [DYNAMIC_PRIOR_FITTED_STATUS] * 5 for key in KEYS}
+            if train_support_status is _DEFAULT_TRAIN_SUPPORT else train_support_status))
 
 
 def test_uniform_four_state_probability_and_known_counts_closed_form():
@@ -281,3 +286,111 @@ def test_positive_event_before_cutoff_does_not_override_strict_endpoint_maturity
     truth['first_turn_id'][0, -1] = b'immature-positive'
     with pytest.raises(ValueError, match='FIRST_EVENT_CLOCK'):
         score(model, truth, refs, upper)
+
+def _perfect_dynamic_logits(model, truth):
+    up = truth['state_direction'] == 1
+    model['dynamic_activity_logits'][:] = np.where(truth['state_activity'], 2, -2)
+    model['dynamic_quiet_direction_logits'][:] = np.where(up, 2, -2)
+    model['dynamic_active_direction_logits'][:] = np.where(up, 2, -2)
+    model['first_turn_logits'][:] = np.where(truth['first_turn'], 2, -2)
+
+
+def test_omitted_train_support_keeps_numeric_scores_but_cannot_qualify_full_scope():
+    model, truth, refs, upper = fixture()
+    _perfect_dynamic_logits(model, truth)
+    fitted = score(model, truth, refs, upper)
+    unknown = score(model, truth, refs, upper, train_support_status=None)
+    for tf in ('M5', 'M15', 'H1', 'H4', 'D1'):
+        for name in ('state_coarsened', 'state4', 'state3', 'first_turn'):
+            a = fitted['references']['model']['per_tf'][tf][name]
+            b = unknown['references']['model']['per_tf'][tf][name]
+            for field in ('known_count', 'NLL_sum', 'Brier_sum', 'NLL', 'Brier'):
+                assert a[field] == b[field]
+    accepted = dynamic_transition_acceptance(unknown)
+    assert accepted['numeric_criteria_status'] == 'PASS_BOUNDED_PREDICTIVE_CRITERIA'
+    assert accepted['status'] == 'UNKNOWN_NOT_QUALIFIED'
+    assert accepted['full_requested_scope_qualified'] is False
+    assert unknown['train_support']['provided'] is False
+    assert accepted['TRAIN_support_complete'] is False
+
+
+def test_unfitted_train_quiet_is_reference_only_even_with_observed_dev_quiet():
+    model, truth, refs, upper = fixture()
+    _perfect_dynamic_logits(model, truth)
+    support = {key: [DYNAMIC_PRIOR_FITTED_STATUS] * 5 for key in KEYS}
+    support['dynamic_quiet_direction_logits'][4] = DYNAMIC_PRIOR_UNFITTED_STATUS
+    before = json.dumps(support, sort_keys=True)
+    result = score(model, truth, refs, upper, train_support_status=support)
+    assert json.dumps(support, sort_keys=True) == before
+    d1 = result['references']['model']['per_tf']['D1']
+    assert d1['quiet_direction']['known_count'] == 2
+    assert d1['quiet_direction']['NLL'] is not None
+    assert d1['quiet_direction']['TRAIN_support_complete'] is False
+    assert d1['quiet_direction']['reference_only_due_to_unfitted_TRAIN_component'] is True
+    assert d1['state4']['TRAIN_support_complete'] is False
+    assert d1['state3']['TRAIN_support_complete'] is True
+    assert d1['active_direction']['TRAIN_support_complete'] is True
+    assert d1['first_turn']['TRAIN_support_complete'] is True
+    accepted = dynamic_transition_acceptance(result)
+    assert accepted['numeric_criteria_status'] == 'PASS_BOUNDED_PREDICTIVE_CRITERIA'
+    assert accepted['status'] == 'UNKNOWN_NOT_QUALIFIED'
+    assert accepted['full_requested_scope_qualified'] is False
+    assert accepted['qualified_scopes']['D1']['state_coarsened']['qualified'] is False
+    assert accepted['qualified_scopes']['D1']['first_turn']['qualified'] is True
+    assert accepted['full4_state_support_complete_by_tf']['D1'] is False
+    assert any('D1:dynamic_quiet_direction_logits:' in item
+               for item in accepted['unsupported_TRAIN_support_checks'])
+    assert not accepted['failed_checks']
+
+
+def test_zero_observed_quiet_is_not_created_or_erased_by_support_metadata():
+    model, truth, refs, upper = fixture()
+    truth['state_activity'][:, 4] = True
+    support = {key: [DYNAMIC_PRIOR_FITTED_STATUS] * 5 for key in KEYS}
+    support['dynamic_quiet_direction_logits'][4] = DYNAMIC_PRIOR_UNFITTED_STATUS
+    result = score(model, truth, refs, upper, train_support_status=support)
+    d1 = result['references']['model']['per_tf']['D1']
+    assert d1['quiet_direction']['known_count'] == 0
+    assert d1['quiet_direction']['NLL'] is None
+    assert d1['quiet_direction']['TRAIN_support_complete'] is False
+    assert d1['active_direction']['known_count'] == 6
+    assert d1['state4']['known_count'] == 6
+    assert d1['state_coarsened']['known_count'] == 6
+    assert result['rows'] == 6
+    assert result['all_issues_preserved'] is True
+    assert not dynamic_transition_acceptance(result)['full_requested_scope_qualified']
+
+
+def test_bad_frozen_train_support_metadata_fails_closed():
+    for mutation in ('missing_key', 'wrong_length', 'invented_status', 'unfitted_other_head'):
+        support = {key: [DYNAMIC_PRIOR_FITTED_STATUS] * 5 for key in KEYS}
+        if mutation == 'missing_key':
+            support.pop('dynamic_quiet_direction_logits')
+        elif mutation == 'wrong_length':
+            support['dynamic_quiet_direction_logits'] = [DYNAMIC_PRIOR_FITTED_STATUS] * 4
+        elif mutation == 'invented_status':
+            support['dynamic_quiet_direction_logits'][4] = 'ASSUMED_FITTED'
+        else:
+            support['dynamic_activity_logits'][4] = DYNAMIC_PRIOR_UNFITTED_STATUS
+        with pytest.raises(ValueError, match='DYNAMIC_TRAIN_SUPPORT'):
+            score(train_support_status=support)
+
+
+def test_legacy_score_without_support_record_cannot_recover_full_scope_pass():
+    model, truth, refs, upper = fixture()
+    _perfect_dynamic_logits(model, truth)
+    result = score(model, truth, refs, upper)
+    del result['train_support']
+    accepted = dynamic_transition_acceptance(result)
+    assert accepted['numeric_criteria_status'] == 'PASS_BOUNDED_PREDICTIVE_CRITERIA'
+    assert accepted['status'] == 'UNKNOWN_NOT_QUALIFIED'
+    assert accepted['full_requested_scope_qualified'] is False
+
+
+def test_unfitted_uniform_reference_cannot_be_replaced_by_nonuniform_prior():
+    model, truth, refs, upper = fixture()
+    support = {key: [DYNAMIC_PRIOR_FITTED_STATUS] * 5 for key in KEYS}
+    support['dynamic_quiet_direction_logits'][4] = DYNAMIC_PRIOR_UNFITTED_STATUS
+    refs['frozen_TRAIN_F64']['dynamic_quiet_direction_logits'][:, 4] = 0.25
+    with pytest.raises(ValueError, match='DYNAMIC_UNFITTED_REFERENCE_UNIFORM'):
+        score(model, truth, refs, upper, train_support_status=support)

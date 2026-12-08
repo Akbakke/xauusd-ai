@@ -977,19 +977,22 @@ DYNAMIC_MODEL_FUNCTION = 'native_m5_dynamic_state_transition'
 DYNAMIC_SCHEMA = 'gx1_native_m5_dynamic_state_transition_v1_plan'
 DYNAMIC_SCOPE = {'path': str(EVIDENCE / 'M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json'),
     'sha256': 'f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b'}
-DYNAMIC_NAMES = {'data': 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001',
+DYNAMIC_FAILED_DATA_NAME = 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001'
+DYNAMIC_NAMES = {'data': 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002',
                  'initial': 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001'}
 DYNAMIC_DATA_INPUTS = {'scope_authorization', 'task_contract', 'target_certificate', 'fit_statistics',
-    'target_arrays', 'raw_result', 'raw_plan', 'raw_tape', 'native_manifest', 'normalization',
-    'input_binding', 'recipe_reference'}
+    'target_arrays', 'native_manifest', 'normalization', 'input_binding', 'recipe_reference',
+    'failed_state_tape', 'failed_target_arrays', 'failed_target_certificate', 'failed_plan',
+    'failed_claim', 'failed_terminal', 'support_audit'}
 DYNAMIC_INITIAL_INPUTS = TRAINING_CORE_INPUTS | {'dynamic_target_arrays', 'dynamic_target_certificate',
     'dynamic_task_contract', 'dynamic_fit_statistics', 'native_manifest'}
-DYNAMIC_DATA_LIMITS = {'raw_archive_decodes': 1, 'raw_arrays_decoded': 59,
-    'target_archive_decodes': 1, 'target_arrays_decoded': 19, 'state_tape_builds': 1,
-    'dynamic_projection_calls': 1, 'target_statistics_fits': 1, 'prior_fits': 1,
-    'base_statistics_refits': 0, 'normalization_fits': 0, 'target_archive_writes': 2,
-    'target_archive_readbacks': 2, 'target_prepublication_validations': 2,
-    'target_arrays_readback': 45, 'NPZ_file_SHA_checks': 4, 'output_payload_SHA_checks': 2,
+DYNAMIC_DATA_LIMITS = {'raw_archive_decodes': 0, 'raw_arrays_decoded': 0,
+    'target_archive_decodes': 1, 'target_arrays_decoded': 19, 'state_tape_builds': 0,
+    'dynamic_projection_calls': 0, 'target_statistics_fits': 1, 'prior_fits': 1,
+    'base_statistics_refits': 0, 'normalization_fits': 0, 'target_archive_writes': 0,
+    'target_archive_readbacks': 0, 'target_prepublication_validations': 0,
+    'target_arrays_readback': 0, 'NPZ_file_SHA_checks': 5, 'output_payload_SHA_checks': 0,
+    'failed_target_archive_decodes': 1, 'failed_target_arrays_decoded': 25,
     'model_constructions': 0, 'NN_forwards': 0, 'optimizer_constructions': 0,
     'optimizer_updates': 0, 'backward_calls': 0, 'model_fits': 0, 'TEST_rows': 0}
 
@@ -1012,8 +1015,7 @@ def dynamic_output_names(role):
     dynamic_role_limits(role)
     if role == 'initial':
         return joint_output_names('initial')
-    return sorted(['CLAIM.json', 'RESULT.json', 'TERMINAL.json', 'DYNAMIC_STATE_TAPE.npz',
-        'DYNAMIC_TARGETS.npz', 'DYNAMIC_TARGET_CERTIFICATE.json', 'DYNAMIC_TASK_CONTRACT.json',
+    return sorted(['CLAIM.json', 'RESULT.json', 'TERMINAL.json', 'DYNAMIC_TASK_CONTRACT.json',
         'DYNAMIC_FIT_STATISTICS.json', 'DATA_QUALIFICATION.json'])
 
 
@@ -1025,9 +1027,9 @@ def dynamic_execution_profile(role):
 def dynamic_physical_io(plan):
     role = plan.get('role'); dynamic_role_limits(role); root = Path(plan['output_root'])
     if role == 'data':
-        counts = {plan['inputs'][k]['path']: 3 for k in ('raw_tape', 'target_arrays')}
-        counts.update({str(root / name): 3 for name in ('DYNAMIC_STATE_TAPE.npz', 'DYNAMIC_TARGETS.npz')})
-        need(len(counts) == 4, 'DYNAMIC_DATA_DISTINCT_PAYLOADS')
+        counts = {plan['inputs'][k]['path']: 3 for k in ('target_arrays', 'failed_target_arrays')}
+        counts[plan['inputs']['failed_state_tape']['path']] = 1
+        need(len(counts) == 3, 'DYNAMIC_DATA_DISTINCT_PAYLOADS')
     else:
         counts = {plan['inputs']['feature_archive']['path']: 4,
             plan['inputs']['target_arrays']['path']: 3,
@@ -1056,7 +1058,7 @@ def dynamic_launch_facts(path, sha256):
         need('..' not in p.parts and p.resolve() == p and p.is_file() and not p.is_symlink(),
              'DYNAMIC_CANONICAL_INPUT_PATH')
     binary = {k for k, v in plan['inputs'].items() if Path(v['path']).suffix != '.json'}
-    need(binary == ({'raw_tape', 'target_arrays'} if role == 'data'
+    need(binary == ({'target_arrays', 'failed_target_arrays', 'failed_state_tape'} if role == 'data'
                     else {'feature_archive', 'target_arrays', 'dynamic_target_arrays'})
         and all(Path(plan['inputs'][k]['path']).suffix == '.npz' for k in binary),
         'DYNAMIC_NO_WEIGHT_OR_UNBOUND_PAYLOAD')

@@ -109,11 +109,12 @@ def test_all_new_heads_share_same_hidden_and_all_TF_graph_without_second_body(dy
     for handle in handles: handle.remove()
 
 
-@pytest.mark.parametrize('fault', ['model_identity', 'factory_logits', 'global_M', 'head_width', 'missing_head'])
+@pytest.mark.parametrize('fault', ['model_identity', 'factory_logits', 'prior_fitted', 'global_M', 'head_width', 'missing_head'])
 def test_strict_dynamic_restore_rejects_poison_before_copy(dynamic_setup, fault):
     model = _build(dynamic_setup); before = copy.deepcopy(model.state_dict()); incoming = copy.deepcopy(before)
     if fault == 'model_identity': incoming['joint_model_sha256'][0] ^= 1
     elif fault == 'factory_logits': incoming['dynamic_factory_logits'][0, 0] += 1
+    elif fault == 'prior_fitted': incoming['dynamic_prior_fitted'][0, 0] = False
     elif fault == 'global_M': incoming['dynamic_global_TRAIN_M'][0] += 1
     elif fault == 'head_width': incoming['readout.dynamic_heads.first_turn_logits.M5.weight'] = torch.zeros(2, model._spec['d_model'])
     else: incoming.pop('readout.dynamic_heads.first_turn_logits.M5.weight')
@@ -205,9 +206,11 @@ def test_D_only_not_fabricated_into_conditional_prior_and_one_class_is_supported
     truth['state_direction_known'][:2] = False; truth['state_direction'][:2] = 0
     task = copy.deepcopy(task); task['array_headers'] = objective._dynamic_array_headers(truth)
     task = objective._native_prior_seal({k:v for k,v in task.items() if k != 'contract_sha256'})
-    with pytest.raises(ValueError, match='DYNAMIC_SUPPORTED_PRIOR'):
-        objective.dynamic_transition_fit_statistics(dynamic_truth=truth, dynamic_task_contract=task,
-            base_joint_fit_statistics=args['fit_statistics'])
+    unsupported = objective.dynamic_transition_fit_statistics(dynamic_truth=truth, dynamic_task_contract=task,
+        base_joint_fit_statistics=args['fit_statistics'])
+    assert unsupported['prior_class_counts']['dynamic_quiet_direction_logits'] == [[0, 0]]*5
+    assert unsupported['prior_fit_status']['dynamic_quiet_direction_logits'] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*5
+    assert unsupported['state_union_known_counts'] == [3]*5
 
 
 def test_full_B96_tail22_one_global_denominator_and_unaveraged_old_numerator(monkeypatch):
@@ -244,3 +247,69 @@ def test_dynamic_target_task_and_statistics_JSON_roundtrip_preserves_exact_ident
     stats = args['dynamic_fit_statistics']; parsed_stats = json.loads(json.dumps(stats))
     assert objective.require_dynamic_transition_statistics(parsed_stats,
         dynamic_task_contract=parsed, base_joint_fit_statistics=args['fit_statistics']) == stats
+
+
+def _empty_D1_quiet_metadata(dynamic_setup):
+    args, _, original = dynamic_setup; truth = copy.deepcopy(original)
+    truth['state_activity'][:, 4] = True
+    task, stats = _metadata(truth, args['task_contract'], args['target_certificate'], args['fit_statistics'])
+    return truth, task, stats
+
+
+def test_empty_quiet_prior_is_explicit_UNFITTED_reference_not_fitted_and_binds_restore(dynamic_setup):
+    args, _, _ = dynamic_setup; truth, task, stats = _empty_D1_quiet_metadata(dynamic_setup)
+    key = 'dynamic_quiet_direction_logits'
+    assert stats['prior_class_counts'][key][4] == [0, 0]
+    assert stats['prior_fit_status'][key] == [objective.DYNAMIC_PRIOR_FITTED_STATUS]*4 + [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]
+    assert stats['prior_probability_float64'][key][4] == .5 and stats['factory_logits_float32'][key][4] == 0.
+    assert stats['state_union_known_counts'] == [4]*5 and stats['first_turn_known_counts'] == [4]*5
+    assert stats['global_TRAIN_M'] == stats['base_joint_TRAIN_M'] + 40
+    model_args = {**copy.deepcopy(args), 'dynamic_task_contract': task, 'dynamic_fit_statistics': stats}
+    model = owner.build_dynamic_transition_model(**model_args)
+    expected = torch.ones(4, 5, dtype=torch.bool); expected[1, 4] = False
+    assert torch.equal(model.dynamic_prior_fitted, expected)
+    assert model.research_objective['dynamic_prior_fit_status'] == stats['prior_fit_status']
+    assert model.research_objective['unfitted_prior_is_fitted_probability'] is False
+    output = model(**_joint_features())
+    assert torch.count_nonzero(output[key][:, 4]) == 0
+    incoming = copy.deepcopy(model.state_dict()); before = copy.deepcopy(incoming)
+    incoming['dynamic_prior_fitted'][1, 4] = True
+    with pytest.raises(ValueError): model.load_state_dict(incoming)
+    assert all(torch.equal(v, model.state_dict()[name]) for name, v in before.items())
+
+
+@pytest.mark.parametrize('fault', ['false_FITTED', 'false_UNFITTED', 'wrong_uniform_probability', 'wrong_factory_logit'])
+def test_unfitted_quiet_status_counts_and_factory_cannot_be_forged(dynamic_setup, fault):
+    args = dynamic_setup[0]; _, task, stats = _empty_D1_quiet_metadata(dynamic_setup)
+    broken = copy.deepcopy(stats); key = 'dynamic_quiet_direction_logits'
+    if fault == 'false_FITTED': broken['prior_fit_status'][key][4] = objective.DYNAMIC_PRIOR_FITTED_STATUS
+    elif fault == 'false_UNFITTED': broken['prior_fit_status'][key][0] = objective.DYNAMIC_PRIOR_UNFITTED_STATUS
+    elif fault == 'wrong_uniform_probability': broken['prior_probability_float64'][key][4] = .6
+    else: broken['factory_logits_float32'][key][4] = .25
+    broken = objective._native_prior_seal({k:v for k,v in broken.items() if k != 'contract_sha256'})
+    with pytest.raises(ValueError): objective.require_dynamic_transition_statistics(broken,
+        dynamic_task_contract=task, base_joint_fit_statistics=args['fit_statistics'])
+
+
+@pytest.mark.parametrize('empty_head', ['dynamic_activity_logits', 'dynamic_active_direction_logits', 'first_turn_logits'])
+def test_empty_prior_exception_does_not_open_other_head_support(dynamic_setup, empty_head):
+    args, _, original = dynamic_setup; truth = copy.deepcopy(original)
+    if empty_head == 'dynamic_activity_logits':
+        truth['state_activity_known'][:] = False; truth['state_activity'][:] = False
+    elif empty_head == 'dynamic_active_direction_logits':
+        truth['state_activity'][:] = False
+    else:
+        truth['first_turn_known'][:] = False; truth['first_turn'][:] = False
+        truth['first_turn_ns'][:] = -1; truth['first_turn_id'][:] = b''
+    with pytest.raises(ValueError, match='DYNAMIC_SUPPORTED_PRIOR:' + empty_head):
+        _metadata(truth, args['task_contract'], args['target_certificate'], args['fit_statistics'])
+
+
+def test_UNFITTED_quiet_reference_JSON_roundtrip_preserves_status_and_real_counts(dynamic_setup):
+    import json
+    args = dynamic_setup[0]; _, task, stats = _empty_D1_quiet_metadata(dynamic_setup)
+    parsed = json.loads(json.dumps(stats))
+    assert objective.require_dynamic_transition_statistics(parsed, dynamic_task_contract=task,
+        base_joint_fit_statistics=args['fit_statistics']) == stats
+    assert parsed['prior_fit_status']['dynamic_quiet_direction_logits'][4] == objective.DYNAMIC_PRIOR_UNFITTED_STATUS
+    assert parsed['prior_class_counts']['dynamic_quiet_direction_logits'][4] == [0, 0]

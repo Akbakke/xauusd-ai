@@ -572,6 +572,8 @@ def dynamic_transition_contract(*, input_normalization, input_binding, architect
         'schema_version': DYNAMIC_SCHEMA, 'model_function': DYNAMIC_MODEL_FUNCTION,
         'base_joint_model_contract': base, 'dynamic_task_contract': task,
         'dynamic_fit_statistics': stats, 'dynamic_objective_contract': new_objective,
+        'dynamic_prior_fit_status': copy.deepcopy(stats['prior_fit_status']),
+        'unfitted_prior_is_fitted_probability': False,
         'objective_contract_sha256': new_objective['contract_sha256'],
         'dynamic_logit_order': list(objective.DYNAMIC_LOGIT_KEYS),
         'dynamic_state_class_order': list(objective.DYNAMIC_CLASS_ORDER),
@@ -618,10 +620,12 @@ class NativeM5DynamicStateTransitionModel(NativeM5JointStatePathModel):
                         and torch.equal(head.bias, self.dynamic_factory_logits[j, k:k+1]), 'DYNAMIC_ACTUAL_FACTORY')
 
     def _immutable_buffers(self):
+        from gx1.contracts.market_state_ta_integrated_objective_v1 import DYNAMIC_PRIOR_FITTED_STATUS
         stats = self._spec['dynamic_fit_statistics']; order = self._spec['dynamic_logit_order']
         return super()._immutable_buffers() + (
             ('dynamic_factory_logits', [stats['factory_logits_float32'][k] for k in order], torch.float32),
             ('dynamic_prior_probability', [stats['prior_probability_float64'][k] for k in order], torch.float64),
+            ('dynamic_prior_fitted', [[status == DYNAMIC_PRIOR_FITTED_STATUS for status in stats['prior_fit_status'][k]] for k in order], torch.bool),
             ('dynamic_state_known_counts', stats['state_union_known_counts'], torch.int64),
             ('dynamic_first_turn_known_counts', stats['first_turn_known_counts'], torch.int64),
             ('dynamic_global_TRAIN_M', [stats['global_TRAIN_M']], torch.int64))
@@ -639,7 +643,9 @@ class NativeM5DynamicStateTransitionModel(NativeM5JointStatePathModel):
                 'contract_sha256': task['base_joint_fit_statistics_sha256'],
                 'global_TRAIN_M': self._spec['base_joint_model_contract']['global_TRAIN_M']})
         _need(stats['global_TRAIN_M'] == int(self.dynamic_global_TRAIN_M[0])
-            and self._spec['base_joint_model_contract']['model_function'] == JOINT_MODEL_FUNCTION,
+            and self._spec['base_joint_model_contract']['model_function'] == JOINT_MODEL_FUNCTION
+            and self._spec['dynamic_prior_fit_status'] == stats['prior_fit_status']
+            and self._spec['unfitted_prior_is_fitted_probability'] is False,
             'DYNAMIC_EMBEDDED_BASE_IDENTITY')
         heads = self.readout.dynamic_heads
         _need(type(heads) is nn.ModuleDict and tuple(heads) == tuple(objective.DYNAMIC_LOGIT_KEYS), 'DYNAMIC_HEAD_KEYS')

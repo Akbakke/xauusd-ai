@@ -2712,6 +2712,8 @@ def dynamic_transition_acceptance_contract():
         'persistence': 'each_TF_state_and_first_turn_Brier_strictly_better_on_identical_known_cohorts',
         'ranking': 'each_TF_first_turn_AUC_above_half_when_both_classes_exist',
         'unsupported': 'UNKNOWN_not_qualified_no_guessed_metric',
+        'TRAIN_component_support': 'frozen_TRAIN_prior_fit_status_required_for_full_scope_qualification',
+        'unfitted_quiet': 'uniform_reference_only_numeric_scores_retained_no_full4_learning_or_calibration_claim',
         'parent_requirements': 'retain_parent50_proper_score_and_all35_nonworsening_requirements',
         'hard_alert': 'unique_argmax_binary_logit_strictly_positive_tie_unresolved',
         'lead': 'first_confirmed_opposite_event_time_minus_issue_not_physical_pivot_time',
@@ -3027,8 +3029,73 @@ def _dynamic_persistence(truth, j, rows):
             'NLL_infinity_is_reported_not_clipped_or_used_as_acceptance_gain': True}
 
 
+
+_DYNAMIC_UNKNOWN_SUPPORT = 'UNKNOWN_missing_frozen_TRAIN_support_metadata'
+
+
+def _dynamic_training_support(value):
+    """Frozen TRAIN status only; evaluation observations never refit support."""
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import (
+        DYNAMIC_LOGIT_KEYS, DYNAMIC_PRIOR_FITTED_STATUS, DYNAMIC_PRIOR_UNFITTED_STATUS)
+    _need(tuple(DYNAMIC_LOGIT_KEYS) == _DYNAMIC_LOGITS, 'DYNAMIC_TRAIN_SUPPORT_OWNER_KEYS')
+    provided = value is not None
+    if not provided:
+        status = {key: [_DYNAMIC_UNKNOWN_SUPPORT] * len(TIMEFRAMES) for key in _DYNAMIC_LOGITS}
+    else:
+        _need(type(value) is dict and set(value) == set(DYNAMIC_LOGIT_KEYS), 'DYNAMIC_TRAIN_SUPPORT_KEYS')
+        status = {}
+        for key in DYNAMIC_LOGIT_KEYS:
+            cells = value[key]
+            _need(type(cells) is list and len(cells) == len(TIMEFRAMES)
+                  and all(type(cell) is str and cell in (DYNAMIC_PRIOR_FITTED_STATUS,
+                      DYNAMIC_PRIOR_UNFITTED_STATUS) for cell in cells), 'DYNAMIC_TRAIN_SUPPORT_STATUS')
+            _need(key == DYNAMIC_LOGIT_KEYS[1]
+                  or all(cell == DYNAMIC_PRIOR_FITTED_STATUS for cell in cells),
+                  'DYNAMIC_TRAIN_SUPPORT_ONLY_DECLARED_QUIET_UNFITTED')
+            status[key] = list(cells)
+    scopes = {'state_coarsened': _DYNAMIC_LOGITS[:3], 'state4': _DYNAMIC_LOGITS[:3],
+        'state3': (_DYNAMIC_LOGITS[0], _DYNAMIC_LOGITS[2]),
+        'activity': (_DYNAMIC_LOGITS[0],), 'quiet_direction': (_DYNAMIC_LOGITS[1],),
+        'active_direction': (_DYNAMIC_LOGITS[2],), 'mode': _DYNAMIC_LOGITS[:3],
+        'first_turn': (_DYNAMIC_LOGITS[3],)}
+    per_tf = {}
+    unavailable = []
+    for j, tf in enumerate(TIMEFRAMES):
+        own = {key: status[key][j] for key in _DYNAMIC_LOGITS}
+        per_tf[tf] = {'by_logit': own,
+            'scope_complete': {scope: all(own[key] == DYNAMIC_PRIOR_FITTED_STATUS for key in keys)
+                               for scope, keys in scopes.items()},
+            'scope_status': {scope: {key: own[key] for key in keys} for scope, keys in scopes.items()},
+            'reference_only_logits': [key for key in _DYNAMIC_LOGITS if own[key] == DYNAMIC_PRIOR_UNFITTED_STATUS],
+            'unknown_support_logits': [key for key in _DYNAMIC_LOGITS if own[key] == _DYNAMIC_UNKNOWN_SUPPORT]}
+        unavailable.extend({'timeframe': tf, 'logit_key': key, 'status': own[key]}
+                           for key in _DYNAMIC_LOGITS if own[key] != DYNAMIC_PRIOR_FITTED_STATUS)
+    return {'provided': provided, 'by_logit': status, 'per_tf': per_tf,
+        'unsupported_or_unknown_logits': unavailable,
+        'all_requested_TRAIN_components_fitted': not unavailable,
+        'origin': 'caller_authenticated_frozen_TRAIN_prior_fit_status_never_evaluation_refit',
+        'support_metadata_alone_qualifies_learning_or_calibration': False}
+
+
+def _dynamic_annotate_support(panel, support):
+    for scope in ('state_coarsened', 'state4', 'state3', 'activity',
+                  'quiet_direction', 'active_direction', 'mode', 'first_turn'):
+        panel[scope]['TRAIN_support_complete'] = support['scope_complete'][scope]
+        panel[scope]['TRAIN_fit_status'] = dict(support['scope_status'][scope])
+        panel[scope]['reference_only_due_to_unfitted_TRAIN_component'] = bool(
+            set(support['scope_status'][scope]) & set(support['reference_only_logits']))
+    panel['TRAIN_support'] = support
+    return panel
+
+
+def _dynamic_numeric_status(checks):
+    if any(value is False for value in checks.values()):
+        return 'FAIL'
+    return 'UNKNOWN_NOT_QUALIFIED' if any(value is None for value in checks.values()) else 'PASS_BOUNDED_PREDICTIVE_CRITERIA'
+
+
 def dynamic_transition_score_sums(*, model_output, truth, reference_outputs,
-                                  fold_upper_ns, target_contract):
+                                  fold_upper_ns, target_contract, train_support_status=None):
     """Pure all-issue new20-output scores; proper sums/counts and raw event ledger.
 
     AUC, equal-endpoint means, and unique-event capture require the full declared
@@ -3036,11 +3103,17 @@ def dynamic_transition_score_sums(*, model_output, truth, reference_outputs,
     """
     issues, outputs = _dynamic_validate(model_output, truth, reference_outputs,
                                        fold_upper_ns, target_contract)
+    support = _dynamic_training_support(train_support_status)
+    for entry in support['unsupported_or_unknown_logits']:
+        if entry['logit_key'] in support['per_tf'][entry['timeframe']]['reference_only_logits']:
+            j = TIMEFRAMES.index(entry['timeframe'])
+            _need(all(np.all(reference_outputs[name][entry['logit_key']][:, j] == 0)
+                      for name in _DYNAMIC_REFERENCES), 'DYNAMIC_UNFITTED_REFERENCE_UNIFORM')
     n = len(issues); rows = np.ones(n, bool); scores = {}
     for name, output in outputs.items():
         decoded = _dynamic_decode(output); per_tf = {}
         for j, tf in enumerate(TIMEFRAMES):
-            panel = _dynamic_panel(decoded, truth, j, rows)
+            panel = _dynamic_annotate_support(_dynamic_panel(decoded, truth, j, rows), support['per_tf'][tf])
             current_full = truth['current_activity_known'][:, j] & truth['current_direction_known'][:, j]
             panel['persistence_state_cohort'] = _dynamic_coarsened(decoded, truth, j, current_full)
             panel['transitions'] = _dynamic_transition_tables(decoded, truth, j, rows)
@@ -3051,7 +3124,7 @@ def dynamic_transition_score_sums(*, model_output, truth, reference_outputs,
                 'CURRENT_DOWN': truth['current_direction_known'][:, j] & (truth['current_direction'][:, j] == -1),
                 'CURRENT_UP': truth['current_direction_known'][:, j] & (truth['current_direction'][:, j] == 1),
                 'CURRENT_MODE_UNKNOWN': ~truth['current_direction_known'][:, j]}
-            panel['by_current_state'] = {key: _dynamic_panel(decoded, truth, j, mask) for key, mask in strata.items()}
+            panel['by_current_state'] = {key: _dynamic_annotate_support(_dynamic_panel(decoded, truth, j, mask), support['per_tf'][tf]) for key, mask in strata.items()}
             panel['event_capture'] = _dynamic_event_capture(decoded['event_logits'], truth, j, rows)
             panel['mode_first_event_diagnostic'] = _dynamic_discrepancy(decoded, truth, j, rows)
             panel['support'] = {'issue_rows': n, 'unique_endpoints': int(np.unique(truth['endpoint_ns'][:, j]).size),
@@ -3067,6 +3140,7 @@ def dynamic_transition_score_sums(*, model_output, truth, reference_outputs,
         'target_contract_sha256': target_contract['contract_sha256'], 'timeframes': list(TIMEFRAMES),
         'class4_order': list(_DYNAMIC_FOUR), 'market3_order': list(_DYNAMIC_THREE),
         'rows': n, 'issue_ns_sha256': metrics.digest(issues), 'references': scores,
+        'train_support': support,
         'independent_binary_first_event_not_global_joint_path_law': True,
         'all_issues_preserved': True, 'new_threshold_or_fit': False,
         'unique_event_and_AUC_not_batch_additive': True, 'trading_authority': False}
@@ -3076,10 +3150,20 @@ def dynamic_transition_score_sums(*, model_output, truth, reference_outputs,
 
 
 def dynamic_transition_acceptance(score):
-    """Return bounded-test outcome; no refitting, future selection, or parent claim."""
+    """Separate observed numeric criteria from frozen-TRAIN support qualification."""
     _need(type(score) is dict and score.get('schema_version') == 'gx1_native_m5_dynamic_transition_score_sums_v1',
           'DYNAMIC_ACCEPTANCE_SCORE')
-    refs = score['references']; results = {}; failures = []; unsupported = []
+    saved_support = score.get('train_support')
+    _need(saved_support is None or type(saved_support) is dict, 'DYNAMIC_TRAIN_SUPPORT_RECORD')
+    if saved_support is None or saved_support.get('provided') is False:
+        support = _dynamic_training_support(None)
+    else:
+        _need(type(saved_support) is dict and saved_support.get('provided') is True,
+              'DYNAMIC_TRAIN_SUPPORT_RECORD')
+        support = _dynamic_training_support(saved_support.get('by_logit'))
+        _need(saved_support == support, 'DYNAMIC_TRAIN_SUPPORT_RECORD')
+    refs = score['references']; results = {}; failures = []; unsupported = []; qualified_scopes = {}
+    numeric_checks = {}
     for tf in TIMEFRAMES:
         model, persistence = refs['model']['per_tf'][tf], refs['persistence']['per_tf'][tf]
         tests = {}
@@ -3096,11 +3180,32 @@ def dynamic_transition_acceptance(score):
                 None if cell['Brier'] is None or baseline['Brier'] is None else cell['Brier'] < baseline['Brier'])
         event = model['first_turn']
         tests['first_turn_AUC_above_half'] = None if event['AUC'] is None else event['AUC'] > 0.5
+        numeric_checks.update({tf + ':' + key: value for key, value in tests.items()})
+        qualified_scopes[tf] = {}
+        for scope in ('state_coarsened', 'first_turn'):
+            checks = {key: value for key, value in tests.items() if key.startswith(scope + '_')}
+            numeric = _dynamic_numeric_status(checks)
+            fitted = support['per_tf'][tf]['scope_complete'][scope]
+            qualified_scopes[tf][scope] = {'numeric_criteria_status': numeric,
+                'TRAIN_support_complete': fitted,
+                'qualified': fitted and numeric == 'PASS_BOUNDED_PREDICTIVE_CRITERIA'}
         results[tf] = tests
         failures.extend(tf + ':' + key for key, value in tests.items() if value is False)
         unsupported.extend(tf + ':' + key for key, value in tests.items() if value is None)
+    support_checks = [entry['timeframe'] + ':' + entry['logit_key'] + ':' + entry['status']
+                      for entry in support['unsupported_or_unknown_logits']]
+    unsupported.extend(support_checks)
+    numeric_status = _dynamic_numeric_status(numeric_checks)
+    status = ('FAIL' if failures else
+              'UNKNOWN_NOT_QUALIFIED' if unsupported else 'PASS_BOUNDED_PREDICTIVE_CRITERIA')
     return {'schema_version': 'gx1_dynamic_transition_acceptance_result_v1',
         'contract_sha256': dynamic_transition_acceptance_contract()['contract_sha256'],
-        'status': 'FAIL' if failures else ('UNKNOWN_NOT_QUALIFIED' if unsupported else 'PASS_BOUNDED_PREDICTIVE_CRITERIA'),
-        'per_tf': results, 'failed_checks': failures, 'unsupported_checks': unsupported,
+        'status': status, 'numeric_criteria_status': numeric_status,
+        'full_requested_scope_qualified': status == 'PASS_BOUNDED_PREDICTIVE_CRITERIA',
+        'TRAIN_support_complete': support['all_requested_TRAIN_components_fitted'],
+        'per_tf': results, 'qualified_scopes': qualified_scopes,
+        'failed_checks': failures, 'unsupported_checks': unsupported,
+        'unsupported_TRAIN_support_checks': support_checks,
+        'full4_state_support_complete_by_tf': {tf: support['per_tf'][tf]['scope_complete']['state4'] for tf in TIMEFRAMES},
+        'support_metadata_alone_qualifies_full4_learning_or_calibration': False,
         'parent50_acceptance_required_separately': True, 'economic_edge_or_trading_authority': False}

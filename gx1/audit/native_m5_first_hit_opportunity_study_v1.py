@@ -1583,7 +1583,17 @@ def _joint_gradient_probe(model,optimizer,ctx,counts):
 DYNAMIC_SCOPE={'path':str(execution.EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json'),
     'sha256':'f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b'}
 DYNAMIC_DATA_INPUTS={'scope_authorization','task_contract','target_certificate','fit_statistics','target_arrays',
-    'raw_result','raw_plan','raw_tape','native_manifest','normalization','input_binding','recipe_reference'}
+    'normalization','input_binding','recipe_reference','native_manifest','failed_state_tape','failed_target_arrays',
+    'failed_target_certificate','failed_plan','failed_claim','failed_terminal','support_audit'}
+DYNAMIC_FAILED_REFS={
+    'failed_plan':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json','e2981cfc8a23ba51e17c62aa2b653f0dd3d47f14ed749bd04db04acc900aad70'),
+    'failed_claim':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/CLAIM.json','301c949e869eace0f6f3827d26d16e0e3042c2b57e8045a95c7b35c42d3d05bf'),
+    'failed_terminal':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/TERMINAL.json','8f8c7df4c4267c68cc56971c082b28e4375119589e1e3cefd580ed2ae246b5bd'),
+    'failed_target_certificate':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/DYNAMIC_TARGET_CERTIFICATE.json','f57869c13577fc26e5646a8a5655784a7736d73eb553ea3477e52c45fe188c15'),
+    'failed_state_tape':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/DYNAMIC_STATE_TAPE.npz','3de54482725ac5654731c6977867198ede9c2d5ebd4f76688881f6e94a2a6185'),
+    'failed_target_arrays':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/DYNAMIC_TARGETS.npz','0feeb65389bd3d02c54cf926dd93fd73780926609cf8fa6507ac183112a39c8f'),
+    'support_audit':('M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_SUPPORT_AUDIT_002.json','686459d050d2f7d70f9a6f2d967d30d1fac2dd2cb7bb16de53e8ad3ad053b768')}
+DYNAMIC_FAILED_REFS={k:{'path':str(execution.EVIDENCE/path),'sha256':digest}for k,(path,digest)in DYNAMIC_FAILED_REFS.items()}
 DYNAMIC_INITIAL_INPUTS=INPUTS|{'dynamic_target_arrays','dynamic_target_certificate','dynamic_task_contract',
     'dynamic_fit_statistics','native_manifest'}
 DYNAMIC_KEYS=('dynamic_activity_logits','dynamic_quiet_direction_logits','dynamic_active_direction_logits','first_turn_logits')
@@ -1689,6 +1699,9 @@ def _dynamic_metadata(plan,docs):
         need(q['data_qualified']is q['model_ready']is q['all_issue_axis_and_UNKNOWN_preserved']is True
             and q['input_normalization_refit']is q['future_target_metadata_as_forward_input']is False
             and q['base_statistics_refits']==0 and q['rows']==task['rows']
+            and q['prior_fit_status']==d['prior_fit_status']==docs['dynamic_fit_statistics']['prior_fit_status']
+            and q['technical_data_readiness_is_not_full_class_learning']is True
+            and q['unsupported_prior_reference_is_not_learned']is True
             and q['batch_support']==plan['metadata']['batch_support']
             and d_task['source_refs']=={'native_source':plan['inputs']['native_manifest'],
                 'dynamic_target_arrays':plan['inputs']['dynamic_target_arrays'],
@@ -1717,6 +1730,66 @@ def _dynamic_raw_lineage(plan,docs):
         'DYNAMIC_RAW_SOURCE_IDENTITY')
 
 
+
+def _dynamic_failed_ancestor(plan,docs,policy):
+    """Bind the consumed original, not its historical source to today's source."""
+    from gx1.contracts import market_state_native_m5_targets_v1 as target
+    failed,claim,terminal=docs['failed_plan'],docs['failed_claim'],docs['failed_terminal']
+    dc,audit=docs['failed_target_certificate'],docs['support_audit']
+    need(all(plan['inputs'][k]==v for k,v in DYNAMIC_FAILED_REFS.items()),'DYNAMIC_EXACT_FAILED_OBJECTS')
+    name=execution.DYNAMIC_FAILED_DATA_NAME;binding=plan['inputs']['failed_plan']
+    need(failed['name']==name and failed['stage']==name.lower()and failed['role']=='data'
+        and failed['schema_version']==execution.DYNAMIC_SCHEMA and failed['model_function']==execution.DYNAMIC_MODEL_FUNCTION
+        and failed['output_root']==str(execution.EVIDENCE/name)
+        and claim['plan']==terminal['plan']==binding and claim['role']=='data'
+        and terminal['claim']==plan['inputs']['failed_claim']and terminal['status']=='FAILED_CONSUMED'
+        and terminal['exit_code']==1 and terminal['test_data_used']is False and terminal['source_unchanged']is None
+        and terminal['error_type']=='ValueError'
+        and terminal['error']=='NATIVE_FUTURE_STATE_DYNAMIC_SUPPORTED_PRIOR:dynamic_quiet_direction_logits'
+        and all(terminal['counts'].get(k)==v for k,v in {'raw_archive_decodes':1,'raw_arrays_decoded':59,
+            'state_tape_builds':1,'dynamic_projection_calls':1,'target_archive_writes':2,'target_arrays_readback':45,
+            'NN_forwards':0,'optimizer_updates':0,'target_statistics_fits':0,'prior_fits':0,'TEST_rows':0}.items()),
+        'DYNAMIC_GENUINE_FAILED_CHAIN')
+    need(all(failed['inputs'][k]==plan['inputs'][k]for k in('scope_authorization','task_contract','target_certificate',
+        'fit_statistics','target_arrays','normalization','input_binding','recipe_reference','native_manifest')),
+        'DYNAMIC_FAILED_BASE_IDENTITY')
+    gate=policy[failed['stage']]
+    need(gate['status']=='FAILED_CONSUMED_NO_RELAUNCH'and gate['plan']==binding
+        and gate['source_qualification']==failed['source_qualification']and gate['SOURCE_backup_verified']is True
+        and plan['metadata']['failed_SOURCE_backup']==gate['SOURCE_backup']
+        and all(gate[k]is False for k in('execution_authorized','training_authorized','bounded_optimizer_updates_authorized',
+            'scientific_fit_authorized','TEST_authorized','relaunch_authorized'))
+        and all(type(gate[k])is int and gate[k]==v for k,v in
+            {'max_invocations':1,'claimed_invocations':1,'completed_invocations':1,'remaining_invocations':0}.items()),
+        'DYNAMIC_FAILED_CONSUMED_GATE')
+    q=base.read(failed['source_qualification'])
+    need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['source_commit']==failed['source_commit']
+        and q['operator']==failed['operator']and q['scope_authorization']==DYNAMIC_SCOPE
+        and q['source_owner_scopes'][execution.DYNAMIC_SCHEMA]==failed['source_owners'],'DYNAMIC_FAILED_FROZEN_SOURCE_Q')
+    rawdocs={k:base.read(failed['inputs'][k])for k in('raw_plan','raw_result')}
+    _dynamic_raw_lineage(failed,rawdocs)
+    task=docs['task_contract']
+    need(dc['schema_version']==execution.DYNAMIC_SCHEMA+'_target_certificate'
+        and dc['target_contract']==target.dynamic_transition_contract()
+        and dc['target_arrays']==plan['inputs']['failed_target_arrays']
+        and dc['state_tape']['arrays']==plan['inputs']['failed_state_tape']
+        and len(dc['array_headers'])==25 and len(dc['state_tape']['array_headers'])==20
+        and dc['source_manifest']==plan['inputs']['native_manifest']and dc['raw_tape']==failed['inputs']['raw_tape']
+        and all(dc[k]==task[k]for k in('rows','issue_ns_sha256','source_rows_sha256','fit_cutoff_ns'))
+        and dc['numeric_TRAIN_use_cutoff_ns']==task['fit_cutoff_ns']
+        and dc['physical_parent_cutoff_ns']==rawdocs['raw_plan']['source_spec']['cutoff_ns']
+        and dc['new_state_ATR_and_target_projection_after_TRAIN_cutoff']is False
+        and dc['M1_used']is dc['future_target_metadata_as_forward_input']is False and dc['TEST_rows']==0,
+        'DYNAMIC_FAILED_CERTIFICATE')
+    need(audit['status']=='MEASURED_UNSUPPORTED_PRIOR_TRAIN_ONLY'and audit['target_archive']==plan['inputs']['failed_target_arrays']
+        and audit['target_certificate']==plan['inputs']['failed_target_certificate']and audit['rows']==task['rows']
+        and audit['headers_exact']is audit['archive_unchanged']is True and audit['decoded_arrays']==25
+        and all(audit[k]is False for k in('NN_or_optimizer_used','TEST_used','new_priors_fitted'))
+        and [v['timeframe']for v in audit['per_timeframe']]==['M5','M15','H1','H4','D1'],
+        'DYNAMIC_FAILED_SUPPORT_AUDIT')
+    return dc
+
+
 def inspect_dynamic(path,sha256,*,admitted):
     plan=execution.read_plan(path,sha256);facts=execution.dynamic_launch_facts(path,sha256);binding={'path':str(path),'sha256':sha256}
     guard=_dynamic_payload_guard(plan)
@@ -1728,15 +1801,17 @@ def inspect_dynamic(path,sha256,*,admitted):
     docs={k:base.read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
     task,cert,stats=_dynamic_metadata(plan,docs)
     if plan['role']=='data':
-        _dynamic_raw_lineage(plan,docs)
-        required=[plan['inputs'][k]for k in('raw_tape','target_arrays','recipe_reference')]
+        _dynamic_failed_ancestor(plan,docs,base.read(base.ref(base.POLICY)))
+        required=[plan['inputs'][k]for k in('target_arrays','recipe_reference','failed_state_tape','failed_target_arrays',
+            'failed_target_certificate','failed_plan','failed_claim','failed_terminal','support_audit')]
     else:
         from gx1.models import native_m5_low_adverse_mean_v1 as model
         spec=model.dynamic_transition_contract(input_normalization=docs['normalization'],input_binding=docs['input_binding'],
             architecture=plan['architecture'],task_contract=task,target_certificate=cert,fit_statistics=stats,
             dynamic_task_contract=docs['dynamic_task_contract'],dynamic_fit_statistics=docs['dynamic_fit_statistics'])
         need(spec==plan['metadata']['model_contract'],'DYNAMIC_MODEL_METADATA')
-        required=[plan['inputs'][k]for k in('feature_archive','target_arrays','dynamic_target_arrays','recipe_reference')]
+        required=[plan['inputs'][k]for k in('feature_archive','target_arrays','dynamic_target_arrays','recipe_reference',
+            'data_result','data_terminal','data_qualification')]
     previous._physical_backups(plan['existing_input_physical_backup'],required)
     pref=base.ref(base.POLICY);_dynamic_gate(base.read(pref),plan,binding,admitted=admitted)
     need(guard['physical_payload_opens']=={},'DYNAMIC_METADATA_NO_PAYLOAD');live={}
@@ -1782,61 +1857,54 @@ def _dynamic_train_prefix(tape,cutoff):
 
 
 def execute_dynamic_data(plan,docs,root,counts):
-    from gx1.contracts import market_state_native_m5_targets_v1 as target
+    """DATA002: qualify the byte-fixed DATA001 targets without rebuilding them."""
     from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
     from gx1.audit import native_m5_full_direction_study_v1 as old
-    task,cert,stats=_dynamic_metadata(plan,docs)
-    tape=_dynamic_train_prefix(base.load_tape(plan),task['fit_cutoff_ns'])
-    _count(counts,'raw_archive_decodes');_count(counts,'raw_arrays_decoded',59);_count(counts,'NPZ_file_SHA_checks')
+    task,cert,stats=_dynamic_metadata(plan,docs);dc=docs['failed_target_certificate']
     flat=old.decode_npz(plan['inputs']['target_arrays'],cert['array_headers'])
     _count(counts,'target_archive_decodes');_count(counts,'target_arrays_decoded',19);_count(counts,'NPZ_file_SHA_checks')
-    issue=flat['issue_ns'];source_rows=flat['source_rows']
+    arrays=old.decode_npz(plan['inputs']['failed_target_arrays'],dc['array_headers'])
+    _count(counts,'failed_target_archive_decodes');_count(counts,'failed_target_arrays_decoded',25);_count(counts,'NPZ_file_SHA_checks')
+    issue,source_rows=flat['issue_ns'],flat['source_rows']
     need(base.digest(issue)==task['issue_ns_sha256']and base.digest(source_rows)==task['source_rows_sha256']
-        and len(issue)==task['rows']and np.all(issue<task['fit_cutoff_ns']),'DYNAMIC_BASE_ALL_ISSUES')
-    states=target.build_dynamic_transition_tape(tape,source_closure_contract=target.dynamic_transition_contract()['closure_contract'],max_rows=len(tape.issue_ns))
-    _count(counts,'state_tape_builds')
-    dynamic=target.gather_dynamic_transition(tape,states,issue,fold_upper_ns=task['fit_cutoff_ns']);_count(counts,'dynamic_projection_calls')
-    arrays={k:v for k,v in dynamic.items()if isinstance(v,np.ndarray)}
-    need(len(arrays)==25 and np.array_equal(arrays['source_rows'],source_rows),'DYNAMIC_PROJECTED_SOURCE_ROWS')
-    saved_state=_publish_dynamic_npz(root,'DYNAMIC_STATE_TAPE.npz',dict(states.arrays))
-    saved=_publish_dynamic_npz(root,'DYNAMIC_TARGETS.npz',arrays)
-    for key in('target_archive_writes','target_archive_readbacks','target_prepublication_validations','output_payload_SHA_checks'):_count(counts,key,2)
-    _count(counts,'target_arrays_readback',len(states.arrays)+len(arrays))
-    dc={'schema_version':execution.DYNAMIC_SCHEMA+'_target_certificate','target_contract':target.dynamic_transition_contract(),
-        'source_manifest':plan['inputs']['native_manifest'],'raw_tape':plan['inputs']['raw_tape'],
-        'raw_array_inventory':len(docs['raw_result']['report']['array_shapes']),'raw_arrays_decoded':59,
-        'state_tape':saved_state,'state_source_identity':target._dynamic_plain(states.metadata['source_identity']),
-        'physical_parent_cutoff_ns':docs['raw_plan']['source_spec']['cutoff_ns'],
-        'numeric_TRAIN_use_cutoff_ns':task['fit_cutoff_ns'],
-        'physical_parent_contains_reused_development_bytes':docs['raw_plan']['source_spec']['cutoff_ns']>task['fit_cutoff_ns'],
-        'new_state_ATR_and_target_projection_after_TRAIN_cutoff':False,
-        'target_arrays':saved['arrays'],'array_headers':saved['array_headers'],'rows':task['rows'],
-        **{k:task[k]for k in('issue_ns_sha256','source_rows_sha256','fit_cutoff_ns')},'M1_used':False,'TEST_rows':0,
-        'new_explicit_candidate_not_old_q90_or_issue_ATR_relabel':True,'future_target_metadata_as_forward_input':False}
-    certref=base.publish_json(root,'DYNAMIC_TARGET_CERTIFICATE.json',dc)
+        and len(issue)==task['rows']and np.all(issue<task['fit_cutoff_ns'])
+        and np.array_equal(arrays['issue_ns'],issue)and np.array_equal(arrays['source_rows'],source_rows),
+        'DYNAMIC_REUSED_ALL_BASE_ISSUES')
     dt=objective.dynamic_transition_task_contract(base_task_contract=task,base_target_certificate=cert,base_fit_statistics=stats,
-        source_refs={'native_source':plan['inputs']['native_manifest'],'dynamic_target_arrays':saved['arrays'],
-            'dynamic_target_certificate':certref},array_headers=saved['array_headers'],lower_ns=task['lower_ns'])
+        source_refs={'native_source':plan['inputs']['native_manifest'],'dynamic_target_arrays':plan['inputs']['failed_target_arrays'],
+            'dynamic_target_certificate':plan['inputs']['failed_target_certificate']},array_headers=dc['array_headers'],lower_ns=task['lower_ns'])
     ds=objective.dynamic_transition_fit_statistics(dynamic_truth=arrays,dynamic_task_contract=dt,base_joint_fit_statistics=stats)
     _count(counts,'target_statistics_fits');_count(counts,'prior_fits')
-    outputs={'dynamic_state_tape':saved_state['arrays'],'dynamic_target_arrays':saved['arrays'],
-        'dynamic_target_certificate':certref,'dynamic_task_contract':base.publish_json(root,'DYNAMIC_TASK_CONTRACT.json',dt),
+    for key,cohort in zip(DYNAMIC_KEYS,('activity','quiet_direction','active_direction','first_turn')):
+        expected=[[v['prior_support'][cohort]['negative'],v['prior_support'][cohort]['positive']]for v in docs['support_audit']['per_timeframe']]
+        need(ds['prior_class_counts'][key]==expected,'DYNAMIC_REUSE_SUPPORT_COUNTS:'+key)
+    outputs={'dynamic_state_tape':plan['inputs']['failed_state_tape'],'dynamic_target_arrays':plan['inputs']['failed_target_arrays'],
+        'dynamic_target_certificate':plan['inputs']['failed_target_certificate'],
+        'dynamic_task_contract':base.publish_json(root,'DYNAMIC_TASK_CONTRACT.json',dt),
         'dynamic_fit_statistics':base.publish_json(root,'DYNAMIC_FIT_STATISTICS.json',ds)}
+    provenance={k:plan['inputs'][k]for k in DYNAMIC_FAILED_REFS}
+    support={'prior_fit_status':ds['prior_fit_status'],
+        'technical_data_readiness_is_not_full_class_learning':True,
+        'unsupported_prior_reference_is_not_learned':True}
     q={'schema_version':execution.DYNAMIC_SCHEMA+'_data_qualification','data_qualified':True,'model_ready':True,
-        'rows':task['rows'],'batch_support':plan['metadata']['batch_support'],'dynamic_array_headers':saved['array_headers'],
+        'rows':task['rows'],'batch_support':plan['metadata']['batch_support'],'dynamic_array_headers':dc['array_headers'],
         'dynamic_outputs':outputs.copy(),'source_manifest':plan['inputs']['native_manifest'],
         'base_task_contract':plan['inputs']['task_contract'],'base_target_certificate':plan['inputs']['target_certificate'],
         'base_fit_statistics':plan['inputs']['fit_statistics'],'input_normalization':plan['inputs']['normalization'],
         'input_binding':plan['inputs']['input_binding'],'base_statistics_refits':0,'target_statistics_fits':1,'prior_fits':1,
         'input_normalization_refit':False,'all_issue_axis_and_UNKNOWN_preserved':True,'future_target_metadata_as_forward_input':False,
         'raw_bar_geometry_and_path_facts_unchanged':True,'first_turn_known_counts':ds['first_turn_known_counts'],
-        'state_union_known_counts':ds['state_union_known_counts'],'whole_native_source_prefix_rows':len(tape.issue_ns),
-        'TRAIN_source_cutoff_ns':task['fit_cutoff_ns'],'M1_used':False,'TEST_rows':0}
+        'state_union_known_counts':ds['state_union_known_counts'],'TRAIN_source_cutoff_ns':task['fit_cutoff_ns'],
+        'physical_parent_cutoff_ns':dc['physical_parent_cutoff_ns'],'numeric_TRAIN_use_cutoff_ns':dc['numeric_TRAIN_use_cutoff_ns'],
+        'new_raw_decode_FSM_projection_or_NPZ_publication':False,'reused_failed_producer':provenance,
+        'failed_producer_source_unchanged':docs['failed_terminal']['source_unchanged'],**support,'M1_used':False,'TEST_rows':0}
     outputs['data_qualification']=base.publish_json(root,'DATA_QUALIFICATION.json',q)
-    need(base.read(outputs['dynamic_task_contract'])==dt and base.read(outputs['dynamic_fit_statistics'])==ds
-        and base.read(certref)==dc,'DYNAMIC_METADATA_DISK_READBACK')
+    need(base.read(outputs['dynamic_task_contract'])==dt and base.read(outputs['dynamic_fit_statistics'])==ds,
+        'DYNAMIC_METADATA_DISK_READBACK')
     return {'outputs':outputs,'data_qualified':True,'model_ready':True,'base_statistics_refits':0,
-        'training_performed':False,'old_weights_loaded':False,'raw_array_inventory':76,'raw_arrays_decoded':59}
+        'training_performed':False,'old_weights_loaded':False,'raw_array_inventory':dc['raw_array_inventory'],
+        'raw_arrays_decoded':0,'reused_failed_producer':provenance,
+        'failed_producer_source_unchanged':docs['failed_terminal']['source_unchanged'],**support}
 
 
 def _dynamic_context(plan,docs,counts):
@@ -1892,7 +1960,7 @@ def _dynamic_readout(model,ctx,counts,root):
         reference[key]=np.broadcast_to(np.log(p)-np.log1p(-p),(n,5))
     scores=evidence.dynamic_transition_score_sums(model_output=factory,truth=ctx['dynamic_truth'],
         reference_outputs={'own_INITIAL_F32':factory,'frozen_TRAIN_F64':reference},fold_upper_ns=ctx['task']['fit_cutoff_ns'],
-        target_contract=ctx['dynamic_task']['target_contract'])
+        target_contract=ctx['dynamic_task']['target_contract'],train_support_status=ds['prior_fit_status'])
     _count(counts,'score_calls',2)
     saved=old._publish_qualification_npz(root,'INITIAL_PREDICTIONS.npz',prediction)
     for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)

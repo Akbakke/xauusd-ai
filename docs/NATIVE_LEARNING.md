@@ -1728,6 +1728,24 @@ firstturnknown. B96/tail22 bruker sammeNTRAIN/96 uten batchrenormalisering.
 Nye binærpriorer følger eksisterende Laplace1-konvensjon; gamle35RMS og
 inputnormalisering gjenbrukes bare med eksakt uendret populasjonsbevis.
 
+09.12 målte den første ekte DATA-jobben tom D1-QUIET-retning på framtidige
+TRAIN-endpoints: faktiske DOWN/UP=0/0. Dette endrer ingen fasit eller terskel.
+Bare et slikt tomt quiet-stratum kan bruke eksisterende Laplace1-resultat
+0,5/logit0 som eksplisitt UNFITTED_uniform_pseudocount_reference. Det er en
+ufittet referanse og initialisering, aldri en estimert sannsynlighet.
+Faktiske tellinger og prior_fit_status forsegles i statistikk og modell,
+og bindes i immutable checkpointbuffer. Andre nye heads krever fortsatt
+N>0. Tap og coarsened D-only-matematikk består uendret.
+Skåring får støttestatus fra frossen TRAIN; ukjent/ufittet quietstøtte kan
+aldri gi full firetilstands-, quietlærings- eller samlet aksept-PASS.
+Observerte proper-skår kan likevel rapporteres med eksplisitt begrensning.
+
+Den konsumerte feiljobben relanseres ikke. Begge ferdige fasitarkiver og
+sertifikatet skal fysisk bevares før en separat metadatajobb får gjenbruke
+dem. Den nye jobben kan dekode mål og fitte statistikk, men skal ikke bygge
+FSM, projisere nye targets, lese råarkivet eller publisere fasitarkivene på
+nytt. Originale feil, ukjente utfall og de faktiske baraksene bevares.
+
 Evalueringen beholder alle femTF, faktiske current→future-overganger,
 første-vendings-TP/FP/FN, uløste varsler og ledetid til closebekreftelse,
 ikke en oppfunnet fysisk intrabar-pivot. Hendelsesuniverset i skåreren er

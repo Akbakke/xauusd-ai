@@ -1,0 +1,259 @@
+{
+  "TEST_read_or_live_paper_broker_orders_spending_promotion": false,
+  "actual_per_timeframe": [
+    {
+      "current_quiet_known": 30076,
+      "prior_support": {
+        "active_direction": {
+          "known": 322747,
+          "negative": 158457,
+          "positive": 164290
+        },
+        "activity": {
+          "known": 353230,
+          "negative": 29443,
+          "positive": 323787
+        },
+        "first_turn": {
+          "known": 350872,
+          "negative": 263517,
+          "positive": 87355
+        },
+        "quiet_direction": {
+          "known": 28948,
+          "negative": 13435,
+          "positive": 15513
+        }
+      },
+      "quiet_direction_unknown": 495,
+      "quiet_known": 29443,
+      "state_activity_known": 353230,
+      "state_direction_known": 351695,
+      "state_direction_only": 0,
+      "timeframe": "M5",
+      "unique_known_first_turn_events": 87355
+    },
+    {
+      "current_quiet_known": 44464,
+      "prior_support": {
+        "active_direction": {
+          "known": 305291,
+          "negative": 148691,
+          "positive": 156600
+        },
+        "activity": {
+          "known": 350640,
+          "negative": 43940,
+          "positive": 306700
+        },
+        "first_turn": {
+          "known": 343845,
+          "negative": 208038,
+          "positive": 135807
+        },
+        "quiet_direction": {
+          "known": 40507,
+          "negative": 19180,
+          "positive": 21327
+        }
+      },
+      "quiet_direction_unknown": 3433,
+      "quiet_known": 43940,
+      "state_activity_known": 350640,
+      "state_direction_known": 345798,
+      "state_direction_only": 0,
+      "timeframe": "M15",
+      "unique_known_first_turn_events": 51406
+    },
+    {
+      "current_quiet_known": 45088,
+      "prior_support": {
+        "active_direction": {
+          "known": 292004,
+          "negative": 138965,
+          "positive": 153039
+        },
+        "activity": {
+          "known": 338976,
+          "negative": 43986,
+          "positive": 294990
+        },
+        "first_turn": {
+          "known": 320991,
+          "negative": 141310,
+          "positive": 179681
+        },
+        "quiet_direction": {
+          "known": 35967,
+          "negative": 16655,
+          "positive": 19312
+        }
+      },
+      "quiet_direction_unknown": 8019,
+      "quiet_known": 43986,
+      "state_activity_known": 338976,
+      "state_direction_known": 327971,
+      "state_direction_only": 0,
+      "timeframe": "H1",
+      "unique_known_first_turn_events": 21087
+    },
+    {
+      "current_quiet_known": 20330,
+      "prior_support": {
+        "active_direction": {
+          "known": 273750,
+          "negative": 126468,
+          "positive": 147282
+        },
+        "activity": {
+          "known": 313059,
+          "negative": 18501,
+          "positive": 294558
+        },
+        "first_turn": {
+          "known": 266902,
+          "negative": 79173,
+          "positive": 187729
+        },
+        "quiet_direction": {
+          "known": 13631,
+          "negative": 5586,
+          "positive": 8045
+        }
+      },
+      "quiet_direction_unknown": 4870,
+      "quiet_known": 18501,
+      "state_activity_known": 313059,
+      "state_direction_known": 287381,
+      "state_direction_only": 0,
+      "timeframe": "H4",
+      "unique_known_first_turn_events": 7146
+    },
+    {
+      "current_quiet_known": 1277,
+      "prior_support": {
+        "active_direction": {
+          "known": 123229,
+          "negative": 56732,
+          "positive": 66497
+        },
+        "activity": {
+          "known": 272002,
+          "negative": 0,
+          "positive": 272002
+        },
+        "first_turn": {
+          "known": 83921,
+          "negative": 22296,
+          "positive": 61625
+        },
+        "quiet_direction": {
+          "known": 0,
+          "negative": 0,
+          "positive": 0
+        }
+      },
+      "quiet_direction_unknown": 0,
+      "quiet_known": 0,
+      "state_activity_known": 272002,
+      "state_direction_known": 123229,
+      "state_direction_only": 0,
+      "timeframe": "D1",
+      "unique_known_first_turn_events": 869
+    }
+  ],
+  "focused_validation": {
+    "AST_files": 10,
+    "added_lines_stale_workspace_path_scan": "PASS",
+    "errors": 0,
+    "failures": 0,
+    "fresh_test_nodes": 128,
+    "genuine_DATA_INITIAL_WARM_COLD_fit_DEV_qualified": false,
+    "git_diff_check": "PASS",
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_FOCUSED_20261209_001_RECEIPT.json",
+      "sha256": "9c1a3a1a5e15f06fc47328deb84ea16bcd22724ffe0181306f59e1e963082118"
+    },
+    "shell_syntax": "PASS",
+    "skipped": 0,
+    "source_manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_FOCUSED_20261209_001_SOURCE.json",
+      "sha256": "391a7a363f9f2936bbd77c18cb36afd2f6012aacb77fa8df64967fbf4e9dc598"
+    }
+  },
+  "independent_source_review": {
+    "execution_worker": "PASS read-only by joint_goal_review",
+    "objective_model": "PASS read-only by evaluation_expectations_review; no loss/mask/threshold change",
+    "physical_adapter": "PASS read-only by joint_goal_review; failed status and exact output inventory preserved"
+  },
+  "learning_or_economic_edge_proven": false,
+  "measured_support_audit": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_SUPPORT_AUDIT_002.json",
+    "sha256": "686459d050d2f7d70f9a6f2d967d30d1fac2dd2cb7bb16de53e8ad3ad053b768"
+  },
+  "minimal_design": {
+    "all_other_heads_require_positive_support": true,
+    "canonical_factory_logit": 0.0,
+    "canonical_probability": 0.5,
+    "labels_masks_thresholds_or_likelihood_changed": false,
+    "observed_counts_fabricated": false,
+    "only_empty_quiet_conditional_reference": "UNFITTED_uniform_pseudocount_reference",
+    "recovery_rebuilds_raw_FSM_or_targets": false,
+    "recovery_republishes_NPZ": false,
+    "stats_model_checkpoint_and_metrics_bind_status": true,
+    "unsupported_full_scope_learning_qualification_allowed": false
+  },
+  "observed_failure": {
+    "NN_forwards": 0,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/CLAIM.json",
+      "sha256": "301c949e869eace0f6f3827d26d16e0e3042c2b57e8045a95c7b35c42d3d05bf"
+    },
+    "error": "NATIVE_FUTURE_STATE_DYNAMIC_SUPPORTED_PRIOR:dynamic_quiet_direction_logits",
+    "failed_job_relaunch_allowed": false,
+    "launch_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_LAUNCH_RECEIPT_001.json",
+      "sha256": "4f193add3367c5737e09d26a0082196e96882858e5ab8648806989ffb2ce059c"
+    },
+    "optimizer_updates": 0,
+    "original_source_end_bookend": null,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json",
+      "sha256": "e2981cfc8a23ba51e17c62aa2b653f0dd3d47f14ed749bd04db04acc900aad70"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/TERMINAL.json",
+      "sha256": "8f8c7df4c4267c68cc56971c082b28e4375119589e1e3cefd580ed2ae246b5bd"
+    }
+  },
+  "physical_operator": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_recovery_backup_20261209_001.py",
+    "sha256": "6fcde6fa3a35375bc97ef72b64753eb0e8f9fcad929de47e716c9a844f2eec7a"
+  },
+  "physical_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_PRESERVATION_SCOPE_20261209_001.json",
+    "sha256": "e8c6b61650b0bd9fa7d6807175da0d2698aa140215175605eedb9f9b192cbbc5"
+  },
+  "preserved_outputs": {
+    "dynamic_state_tape": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/DYNAMIC_STATE_TAPE.npz",
+      "sha256": "3de54482725ac5654731c6977867198ede9c2d5ebd4f76688881f6e94a2a6185"
+    },
+    "dynamic_target_arrays": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/DYNAMIC_TARGETS.npz",
+      "sha256": "0feeb65389bd3d02c54cf926dd93fd73780926609cf8fa6507ac183112a39c8f"
+    },
+    "dynamic_target_certificate": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001/DYNAMIC_TARGET_CERTIFICATE.json",
+      "sha256": "f57869c13577fc26e5646a8a5655784a7736d73eb553ea3477e52c45fe188c15"
+    }
+  },
+  "role_boundary": {
+    "DATA001": "FAILED_CONSUMED_NO_RELAUNCH",
+    "DATA002": "new exact metadata-only recovery, not admitted",
+    "INITIAL70": "not yet executed",
+    "WARM_COLD_or_science_DEV": "not yet source-qualified/admitted"
+  },
+  "schema_version": "gx1_dynamic_zero_support_recovery_review_v1",
+  "status": "PASS_SCOPED_SOURCE_AND_128_FOCUSED_SYNTHETIC_CPU_NODES_NOT_GENUINE_RECOVERY"
+}

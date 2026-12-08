@@ -1080,6 +1080,9 @@ DYNAMIC_SCHEMA = 'gx1_native_m5_dynamic_state_transition_v1'
 DYNAMIC_LOGIT_KEYS = ('dynamic_activity_logits', 'dynamic_quiet_direction_logits',
                       'dynamic_active_direction_logits', 'first_turn_logits')
 DYNAMIC_CLASS_ORDER = ('quiet_DOWN', 'quiet_UP', 'active_DOWN', 'active_UP')
+DYNAMIC_PRIOR_FITTED_STATUS = 'FITTED'
+DYNAMIC_PRIOR_UNFITTED_STATUS = 'UNFITTED_uniform_pseudocount_reference'
+DYNAMIC_PRIOR_ZERO_SUPPORT_POLICY = 'only_empty_quiet_direction_uniform_pseudocount_reference_no_fitted_prior'
 _DYNAMIC_ARRAY_DTYPES = {
     'issue_ns': '<i8', 'source_rows': '<i8', 'endpoint_ns': '<i8',
     'state_activity': '|b1', 'state_activity_known': '|b1',
@@ -1221,10 +1224,12 @@ def dynamic_transition_fit_statistics(*, dynamic_truth, dynamic_task_contract, b
         'DYNAMIC_BASE_STATISTICS')
     ak, a, dk, up, tk, turn = _dynamic_full_truth(dynamic_truth, task)
     masks = (ak, ak & ~a & dk, ak & a & dk, tk)
-    labels = (a, up, up, turn); counts = {}; probabilities = {}; logits = {}
+    labels = (a, up, up, turn); counts = {}; probabilities = {}; logits = {}; fit_status = {}
     for key, mask, label in zip(DYNAMIC_LOGIT_KEYS, masks, labels):
         cells = [[int((mask[:, j] & ~label[:, j]).sum()), int((mask[:, j] & label[:, j]).sum())] for j in range(5)]
-        _native_future_state_need(all(sum(cell) > 0 for cell in cells), 'DYNAMIC_SUPPORTED_PRIOR:' + key)
+        _native_future_state_need(all(sum(cell) > 0 or key == 'dynamic_quiet_direction_logits' for cell in cells),
+            'DYNAMIC_SUPPORTED_PRIOR:' + key)
+        fit_status[key] = [DYNAMIC_PRIOR_FITTED_STATUS if sum(cell) else DYNAMIC_PRIOR_UNFITTED_STATUS for cell in cells]
         p = [(cell[1] + 1) / (sum(cell) + 2) for cell in cells]
         z = (np.log(np.asarray(p)) - np.log1p(-np.asarray(p))).astype(np.float32)
         counts[key] = cells; probabilities[key] = p; logits[key] = z.astype(np.float64).tolist()
@@ -1235,7 +1240,8 @@ def dynamic_transition_fit_statistics(*, dynamic_truth, dynamic_task_contract, b
         'dynamic_task_contract_sha256': task['contract_sha256'],
         'base_joint_fit_statistics_sha256': task['base_joint_fit_statistics_sha256'],
         **{k: task[k] for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')},
-        'prior_class_counts': counts, 'prior_probability_float64': probabilities,
+        'prior_class_counts': counts, 'prior_fit_status': fit_status,
+        'zero_support_policy': DYNAMIC_PRIOR_ZERO_SUPPORT_POLICY, 'prior_probability_float64': probabilities,
         'factory_logits_float32': logits, 'state_union_known_counts': state_counts,
         'first_turn_known_counts': turn_counts, 'base_joint_TRAIN_M': base_m,
         'global_TRAIN_M': base_m + sum(state_counts) + sum(turn_counts),
@@ -1251,7 +1257,7 @@ def require_dynamic_transition_statistics(value, *, dynamic_task_contract, base_
     task = require_dynamic_transition_task(dynamic_task_contract); need = _native_future_state_need
     keys = {'schema_version', 'dynamic_task_contract_sha256', 'base_joint_fit_statistics_sha256',
         'rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'prior_class_counts',
-        'prior_probability_float64', 'factory_logits_float32', 'state_union_known_counts',
+        'prior_fit_status', 'zero_support_policy', 'prior_probability_float64', 'factory_logits_float32', 'state_union_known_counts',
         'first_turn_known_counts', 'base_joint_TRAIN_M', 'global_TRAIN_M',
         'conditional_direction_prior_support', 'prior_style', 'input_normalization_refit',
         'SCORE_statistics', 'TEST_rows', 'target_statistics_fits', 'model_constructions',
@@ -1264,12 +1270,15 @@ def require_dynamic_transition_statistics(value, *, dynamic_task_contract, base_
         and all(value[k] == task[k] for k in ('rows', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')),
         'DYNAMIC_STATISTICS_IDENTITY')
     n = task['rows']
-    for field in ('prior_class_counts', 'prior_probability_float64', 'factory_logits_float32'):
+    for field in ('prior_class_counts', 'prior_probability_float64', 'factory_logits_float32', 'prior_fit_status'):
         need(type(value[field]) is dict and set(value[field]) == set(DYNAMIC_LOGIT_KEYS), 'DYNAMIC_PRIOR_KEYS')
     for key in DYNAMIC_LOGIT_KEYS:
         cells = value['prior_class_counts'][key]
         need(type(cells) is list and len(cells) == 5 and all(type(cell) is list and len(cell) == 2
-            and all(type(v) is int and v >= 0 for v in cell) and 0 < sum(cell) <= n for cell in cells), 'DYNAMIC_PRIOR_COUNTS')
+            and all(type(v) is int and v >= 0 for v in cell) and 0 <= sum(cell) <= n
+            and (sum(cell) > 0 or key == 'dynamic_quiet_direction_logits') for cell in cells), 'DYNAMIC_PRIOR_COUNTS')
+        expected_status = [DYNAMIC_PRIOR_FITTED_STATUS if sum(cell) else DYNAMIC_PRIOR_UNFITTED_STATUS for cell in cells]
+        need(value['prior_fit_status'][key] == expected_status, 'DYNAMIC_PRIOR_SUPPORT_STATUS')
         p = [(cell[1] + 1) / (sum(cell) + 2) for cell in cells]
         z = (np.log(np.asarray(p)) - np.log1p(-np.asarray(p))).astype(np.float32).astype(np.float64).tolist()
         need(value['prior_probability_float64'][key] == p and value['factory_logits_float32'][key] == z,
@@ -1288,6 +1297,7 @@ def require_dynamic_transition_statistics(value, *, dynamic_task_contract, base_
             + sum(value['state_union_known_counts']) + sum(value['first_turn_known_counts'])
         and value['conditional_direction_prior_support'] == 'both_activity_and_direction_known_in_own_stratum_only'
         and value['prior_style'] == 'canonical_Laplace_one_positive_plus1_total_plus2_no_label_pseudocounts'
+        and value['zero_support_policy'] == DYNAMIC_PRIOR_ZERO_SUPPORT_POLICY
         and value['input_normalization_refit'] is value['SCORE_statistics'] is value['training_admitted'] is False
         and type(value['TEST_rows']) is int and value['TEST_rows'] == 0
         and type(value['target_statistics_fits']) is int and value['target_statistics_fits'] == 1
