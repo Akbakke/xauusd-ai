@@ -2,7 +2,7 @@
 
 ## Aktivt mål og status
 
-`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_REJECTED_GOAL_ALIGNMENT_REVIEW`.
+`M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED`.
 Hovedmålet er aktivt og ikke oppnådd: kausale M5-prognoser som støtter LONG i
 oppgang, SHORT i nedgang og avståelse ved FLAT, med liten preMFE-MAE. Åtte genuine
 tekniske familier og M15/H1/H4/D1 skal støtte M5; D1-kontekst beholdes. Det varige
@@ -106,8 +106,14 @@ og [juni-kilde](docs/M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_DEV_JUNE_SOURCE_REVIE
 Scope én avgrenset CPU-kontroll av **eksisterende TRAIN-fasit og maskenes overlapp**:
 hvilke kjente aktivitet-/side-/terminal-/prisbanefakta faller utenfor dagens
 betingede første-side-supervisjon? Gjenbruk eksisterende definisjoner, akser og inputs;
-ingen nye labels, terskler, prognoser eller fit. Kun kildeforberedelse nå; ingen ny
-auditplan/payload/NN/fit/TEST-admisjon. Gjenbruk
+ingen nye labels, terskler, prognoser eller fit. Kun kildeforberedelse nå under SourceScope3a0ad893; én supplied-arrayfunksjon og
+fokuserte syntetiske tester i eksisterende første-side-auditeier. Root eier privat
+read-only-wrapper og metadata-backupadapter. Åtte distinkte syntetiske tester er
+faktisk bestått på2,163s under4G-cap uten ektepayload/modell/skriveforsøk. Gamle26
+auditorfunksjoner og11testdefinisjoner er byteuendret. V3-providerHLC og eksakt
+TF-vinduslengde er bevart; D1 kobles ikke til240min.
+[Kilde og tester](docs/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_REVIEW_20261208.json).
+Ingen ny auditplan/payload/NN/fit/TEST-admisjon. Gjenbruk
 `gx1/contracts/market_state_native_m5_targets_v1.py`, eksisterende RAW001 og
 [allbar/kildebro](docs/M5_ALL_BAR_TRUTH_ALIGNMENT_REVIEW_20261207.json). Broen var
 metadata/AST, ikke fersk arrayreplay. Relevante metodeseksjoner er i

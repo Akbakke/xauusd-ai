@@ -489,5 +489,172 @@ class ParentLineageTests(unittest.TestCase):
             audit.require_parent_input_bindings(plan, docs)
 
 
+def truth_coverage_inputs():
+    value = ledger(6)
+    stamps = ["2021-01-04T12:05", "2022-01-03T12:05", "2023-01-02T12:05",
+              "2024-01-02T12:05", "2025-01-02T12:05", "2025-01-02T12:10"]
+    issue = np.asarray(stamps, dtype="datetime64[ns]").astype(np.int64)
+    value["issue_ns"] = issue
+    value["risk_prefix_available_ns"] = issue[:, None] + value["risk_end_lead"].astype(np.int64) * audit.targets.TICK_NS
+    set_hit(value, 0, 0, 1)
+    set_hit(value, 2, 1, 3)
+    set_hit(value, 3, 0, 1); set_hit(value, 3, 1, 1)
+    set_unknown(value, 4, 0, seen=2); set_unknown(value, 4, 1, seen=2)
+    set_hit(value, 5, 0, 1); set_hit(value, 5, 1, 3)
+    horizon = np.asarray([5, 15, 60, 240, 1440], np.int64)
+    duration = horizon * 60_000_000_000
+    origin = np.asarray([0, 0, 0, 120, 1320], np.int64) * 60_000_000_000
+    starts = ((issue[:, None] - origin[None] + duration[None] - 1) // duration[None]) * duration[None] + origin[None]
+    state = {"issue_ns": issue.copy(),
+             "activity_known": np.ones((6, 5), bool), "activity": np.zeros((6, 5), bool),
+             "side_known": np.zeros((6, 5), bool), "side_up": np.zeros((6, 5), bool),
+             "state_window_complete": np.ones((6, 5), bool),
+             "provider_hlc_observed": np.zeros((6, 5), bool),
+             "state_hlc_observed": np.ones((6, 5), bool),
+             "target_start_ns": starts, "validity_ns": starts + duration[None]}
+    state["state_window_complete"][4, 2] = False
+    state["provider_hlc_observed"][4, 2] = True
+    for key in ("activity_known", "activity", "side_known", "side_up"):
+        state[key][4, 2] = True
+    state["state_window_complete"][5, 1] = state["state_hlc_observed"][5, 1] = False
+    state["activity"][5, 1] = True
+    path = {"issue_ns": issue.copy(), "source_rows": value["source_rows"].copy(),
+            "horizon_minutes": horizon, "endpoint_ns": issue[:, None] + duration[None],
+            "terminal_observed": np.ones((6, 5), bool),
+            "terminal_move_price": np.repeat(np.asarray([1., -1., 0., 2., -2., 0.])[:, None], 5, axis=1),
+            "path_observed": np.ones((6, 5), bool),
+            "mfe_price": np.tile(np.asarray([1., -1.]), (6, 5, 1)),
+            "pre_mfe_mae_lower_price": np.zeros((6, 5, 2), np.float64),
+            "pre_mfe_mae_upper_price": np.ones((6, 5, 2), np.float64)}
+    path["path_observed"][1] = False
+    for key in ("mfe_price", "pre_mfe_mae_lower_price", "pre_mfe_mae_upper_price"):
+        path[key][1] = np.nan
+    path["terminal_observed"][2] = False
+    path["terminal_move_price"][2] = np.nan
+    cutoff = int(np.datetime64("2026-01-01", "ns").astype(np.int64))
+    return value, state, path, cutoff
+
+
+class TruthObjectiveCoverageTests(unittest.TestCase):
+    def report(self):
+        value, state, path, cutoff = truth_coverage_inputs()
+        return audit.audit_truth_objective_coverage(value, state, path, cutoff_ns=cutoff)
+
+    def test_all48_partition_year_closure_and_exact_training_mask_headers(self):
+        report = self.report()
+        self.assertEqual(report["pooled"]["first_side_partition"][0], [2, 0, 2, 1, 1])
+        self.assertEqual(report["pooled"]["first_side_partition"][2], [2, 1, 1, 1, 1])
+        self.assertEqual(report["first_side_horizon_minutes"], audit.HORIZONS)
+        self.assertEqual([report["years"][str(y)]["rows"] for y in range(2021, 2026)], [1, 1, 1, 1, 2])
+        pooled = np.asarray(report["pooled"]["first_side_partition"])
+        yearly = sum(np.asarray(v["first_side_partition"]) for v in report["years"].values())
+        np.testing.assert_array_equal(pooled, yearly)
+        np.testing.assert_array_equal(pooled.sum(axis=1), np.full(48, 6))
+        for tf, values in report["pooled"]["timeframes"].items():
+            for group in ("state_facts", "issue_path_facts"):
+                for key, packet in values[group].items():
+                    yearly_packets = [v["timeframes"][tf][group][key] for v in report["years"].values()]
+                    self.assertEqual(packet["rows"], sum(v["rows"] for v in yearly_packets))
+                    np.testing.assert_array_equal(
+                        np.asarray(packet["all48_first_side_membership"]),
+                        sum(np.asarray(v["all48_first_side_membership"]) for v in yearly_packets))
+        # Unique native target starts remain separate cohort set cardinalities.
+        up = np.zeros((6, 48), bool); up[[0, 5]] = True
+        known = up.copy(); known[2, 2:] = True
+        for key, expected in (("first_UP", up), ("first_side_known", known)):
+            self.assertEqual(report["first_side_supervision_headers"][key],
+                             {"shape": [6, 48], "dtype": "|b1", "sha256": audit.digest(expected)})
+
+    def test_known_FLAT_and_first_known_overlap_is_membership_not_truth_agreement(self):
+        report = self.report()
+        flat = report["pooled"]["timeframes"]["M5"]["state_facts"]["FLAT"]
+        self.assertEqual(flat["rows"], 6)
+        self.assertEqual(flat["all48_first_side_membership"][0], [2, 4])
+        self.assertEqual(flat["all48_first_side_membership"][2], [3, 3])
+        self.assertFalse(report["membership_is_truth_agreement"])
+        self.assertFalse(report["no_hit_or_unknown_is_FLAT"])
+
+    def test_terminal_and_path_gaps_remain_independent_in_both_directions(self):
+        report = self.report()
+        facts = report["pooled"]["timeframes"]["M5"]["issue_path_facts"]
+        self.assertEqual(facts["terminal_known"]["rows"], facts["path_known"]["rows"])
+        self.assertEqual(facts["terminal_known"]["all48_first_side_membership"][2], [2, 3])
+        self.assertEqual(facts["path_known"]["all48_first_side_membership"][2], [3, 2])
+
+    def test_provider_restored_known_side_and_partial_ACTIVE_without_HLC_are_retained(self):
+        report = self.report()
+        h1 = report["pooled"]["timeframes"]["H1"]["state_facts"]
+        self.assertEqual(h1["provider_restored_without_native_complete"]["rows"], 1)
+        self.assertEqual(h1["UP"]["rows"], 1)
+        self.assertEqual(h1["UP"]["all48_first_side_membership"][0], [0, 1])
+        m15 = report["pooled"]["timeframes"]["M15"]["state_facts"]
+        self.assertEqual(m15["ACTIVE"]["rows"], 1)
+        self.assertEqual(m15["ACTIVE"]["all48_first_side_membership"][0], [1, 0])
+        self.assertEqual(m15["state_hlc_observed"]["rows"], 5)
+        self.assertEqual(report["state_contract_sha256"], "58fd7f15bdf35646680829a718caa2991f2029ed99f48030e3a85c86aae380c5")
+
+    def test_native_window_delay_unique_bars_and_D1_unmatched_are_explicit(self):
+        report = self.report()
+        tf = report["pooled"]["timeframes"]
+        self.assertEqual(tf["H4"]["matched_first_side_horizon_minutes"], 240)
+        self.assertEqual(tf["H4"]["native_window_geometry"]["state_equals_issue_anchored_RAW_window_rows"], 0)
+        self.assertEqual(tf["H4"]["native_window_geometry"]["target_start_after_issue_rows"], 6)
+        self.assertEqual(tf["M15"]["state_facts"]["activity_known"]["rows"], 6)
+        self.assertEqual(tf["M15"]["state_facts"]["activity_known"]["unique_native_target_start_ns"], 5)
+        self.assertIsNone(tf["D1"]["matched_first_side_horizon_minutes"])
+        for group in ("state_facts", "issue_path_facts"):
+            self.assertTrue(all(v["matched_issue_duration_membership"] is None for v in tf["D1"][group].values()))
+        self.assertFalse(report["repeated_TF_issues_are_independent_native_bars"])
+
+    def test_signed_MFE_negative_zero_positive_and_price_bounds_have_no_clamp(self):
+        report = self.report()
+        tf = report["pooled"]["timeframes"]["M5"]
+        self.assertEqual(tf["issue_path_facts"]["signed_MFE_UP_positive"]["rows"], 5)
+        self.assertEqual(tf["issue_path_facts"]["signed_MFE_DOWN_negative"]["rows"], 5)
+        self.assertEqual(tf["issue_path_facts"]["signed_MFE_DOWN_zero"]["rows"], 0)
+        self.assertEqual(tf["issue_path_facts"]["terminal_UP"]["rows"], 2)
+        self.assertEqual(tf["issue_path_facts"]["terminal_zero"]["rows"], 1)
+        self.assertEqual(tf["issue_path_facts"]["terminal_DOWN"]["rows"], 2)
+        self.assertEqual(tf["pre_MFE_MAE_price_bounds"]["validated_side_cells"], 10)
+        self.assertTrue(tf["pre_MFE_MAE_price_bounds"]["finite_0_le_lower_le_upper"])
+
+    def test_bad_axes_shapes_types_and_invalid_known_facts_are_rejected(self):
+        faults = (
+            ("state_axis", lambda l, s, p: s["issue_ns"].__setitem__(0, s["issue_ns"][0] + audit.targets.TICK_NS)),
+            ("source_axis", lambda l, s, p: p["source_rows"].__setitem__(0, 999)),
+            ("horizons", lambda l, s, p: p["horizon_minutes"].__setitem__(0, 10)),
+            ("dtype", lambda l, s, p: s.update(activity_known=s["activity_known"].astype(np.int8))),
+            ("shape", lambda l, s, p: p.update(mfe_price=np.ones((6, 5), np.float64))),
+            ("side_without_ACTIVE", lambda l, s, p: s["side_known"].__setitem__((0, 0), True)),
+            ("HLC_union", lambda l, s, p: s["state_hlc_observed"].__setitem__((4, 2), False)),
+            ("known_window_cutoff", lambda l, s, p: s["validity_ns"].__setitem__((0, 0), int(np.datetime64("2026-01-01", "ns").astype(np.int64)))),
+            ("native_M15_duration", lambda l, s, p: s["validity_ns"].__setitem__((0, 1), s["target_start_ns"][0, 1] + 60_000_000_000)),
+            ("terminal_nan", lambda l, s, p: p["terminal_move_price"].__setitem__((0, 0), np.nan)),
+            ("path_nan", lambda l, s, p: p["mfe_price"].__setitem__((0, 0, 0), np.nan)),
+            ("negative_lower", lambda l, s, p: p["pre_mfe_mae_lower_price"].__setitem__((0, 0, 0), -1.)),
+            ("reversed_bounds", lambda l, s, p: p["pre_mfe_mae_upper_price"].__setitem__((0, 0, 0), -1.)),
+            ("wrong_endpoint", lambda l, s, p: p["endpoint_ns"].__setitem__((0, 0), 0)))
+        for name, mutate in faults:
+            value, state, path, cutoff = truth_coverage_inputs()
+            mutate(value, state, path)
+            with self.subTest(fault=name), self.assertRaisesRegex(RuntimeError, "TRUTH_COVERAGE"):
+                audit.audit_truth_objective_coverage(value, state, path, cutoff_ns=cutoff)
+        value, state, path, cutoff = truth_coverage_inputs()
+        state["state_window_complete"][0, 0] = state["state_hlc_observed"][0, 0] = False
+        with self.assertRaisesRegex(RuntimeError, "KNOWN_FACTS"):
+            audit.audit_truth_objective_coverage(value, state, path, cutoff_ns=cutoff)
+
+    def test_supplied_arrays_unchanged_and_no_loader_or_publication_is_called(self):
+        value, state, path, cutoff = truth_coverage_inputs()
+        originals = [{key: array.copy() for key, array in item.items()} for item in (value, state, path)]
+        with mock.patch.object(audit, "load_arrays", side_effect=AssertionError("NO_IO")), \
+                mock.patch.object(audit, "read", side_effect=AssertionError("NO_JSON_READ")), \
+                mock.patch.object(audit, "publish", side_effect=AssertionError("NO_PUBLICATION")):
+            audit.audit_truth_objective_coverage(value, state, path, cutoff_ns=cutoff)
+        for item, original in zip((value, state, path), originals):
+            for key in item:
+                np.testing.assert_array_equal(item[key], original[key])
+
+
 if __name__ == "__main__":
     unittest.main()

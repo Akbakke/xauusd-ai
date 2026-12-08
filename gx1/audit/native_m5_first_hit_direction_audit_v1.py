@@ -565,6 +565,183 @@ def audit_first_side_population(prediction, ledger, stats, initial):
             "CI_or_independent_samples_claimed": False, "pooled": pooled, "blocks": blocks}
 
 
+def audit_truth_objective_coverage(ledger, state, path, *, cutoff_ns):
+    """Describe existing truth support versus first-side supervision membership."""
+    from gx1.contracts.native_future_state_provider_hlc_v1 import all_tf_provider_hlc_state_contract
+
+    spec = all_tf_provider_hlc_state_contract()
+    need(spec["schema_version"] == "gx1_native_m5_fully_future_state_dataset_v3_all_tf_provider_hlc",
+         "TRUTH_COVERAGE_V3_HLC_CONTRACT")
+    state_keys = {"issue_ns", "activity_known", "activity", "side_known", "side_up",
+                  "state_window_complete", "state_hlc_observed", "provider_hlc_observed",
+                  "target_start_ns", "validity_ns"}
+    path_keys = {"issue_ns", "source_rows", "horizon_minutes", "endpoint_ns",
+                 "terminal_observed", "terminal_move_price", "path_observed", "mfe_price",
+                 "pre_mfe_mae_lower_price", "pre_mfe_mae_upper_price"}
+    need(type(ledger) is dict and set(ledger) == set(targets.TARGET_KEYS)
+         and type(state) is dict and set(state) == state_keys
+         and type(path) is dict and set(path) == path_keys, "TRUTH_COVERAGE_EXACT_FIELDS")
+    issue = ledger["issue_ns"]
+    need(isinstance(issue, np.ndarray) and issue.dtype.str == "<i8"
+         and issue.ndim == 1 and len(issue) > 0, "TRUTH_COVERAGE_ISSUE_STORAGE")
+    n = len(issue)
+    lower = int(np.datetime64("2021-01-01", "ns").astype(np.int64))
+    upper = int(np.datetime64("2026-01-01", "ns").astype(np.int64))
+    need(type(cutoff_ns) is int and lower < cutoff_ns <= upper
+         and cutoff_ns % targets.TICK_NS == 0, "TRUTH_COVERAGE_TRAIN_CUTOFF")
+    targets.validate_prefix_ledger_arrays(
+        ledger, expected_rows=n, horizon_minutes=HORIZONS, lower_ns=lower,
+        observation_cutoff_ns=cutoff_ns, issue_ns_sha256=digest(issue),
+        source_rows_sha256=digest(ledger["source_rows"]))
+    timeframes = spec["timeframes"]
+    durations = np.asarray([spec["tf_duration_ns"][tf] for tf in timeframes], np.int64)
+    raw_horizons = [5, 15, 60, 240, 1440]
+    need(timeframes == ["M5", "M15", "H1", "H4", "D1"]
+         and durations.tolist() == [v * 60_000_000_000 for v in raw_horizons],
+         "TRUTH_COVERAGE_NATIVE_DURATIONS")
+    for name, arrays, keys in (("STATE", state, state_keys), ("PATH", path, path_keys)):
+        for key in keys:
+            axis = key in ("issue_ns", "source_rows")
+            sided = key in ("mfe_price", "pre_mfe_mae_lower_price", "pre_mfe_mae_upper_price")
+            shape = [n] if axis else [5] if key == "horizon_minutes" else [n, 5, 2] if sided else [n, 5]
+            integer = axis or key in ("horizon_minutes", "endpoint_ns", "target_start_ns", "validity_ns")
+            floating = key in ("terminal_move_price", "mfe_price", "pre_mfe_mae_lower_price", "pre_mfe_mae_upper_price")
+            dtype = "<i8" if integer else "<f8" if floating else "|b1"
+            value = arrays[key]
+            need(isinstance(value, np.ndarray) and value.dtype.str == dtype
+                 and list(value.shape) == shape and value.flags.c_contiguous,
+                 "TRUTH_COVERAGE_" + name + "_STORAGE:" + key)
+    need(np.array_equal(state["issue_ns"], issue) and np.array_equal(path["issue_ns"], issue)
+         and np.array_equal(path["source_rows"], ledger["source_rows"]),
+         "TRUTH_COVERAGE_EXACT_JOIN_AXES")
+    need(path["horizon_minutes"].tolist() == raw_horizons
+         and np.array_equal(path["endpoint_ns"], issue[:, None] + durations[None]),
+         "TRUTH_COVERAGE_ISSUE_PATH_ENDPOINTS")
+    activity_known, activity, side_known, side_up = (
+        state[k] for k in ("activity_known", "activity", "side_known", "side_up"))
+    whole, observed, provider = (state[k] for k in (
+        "state_window_complete", "state_hlc_observed", "provider_hlc_observed"))
+    need(np.array_equal(observed, whole | provider)
+         and not np.any(provider[:, 0])
+         and np.all(~side_known | (activity_known & activity & observed))
+         and np.all(~(activity_known & ~activity) | observed),
+         "TRUTH_COVERAGE_EXISTING_V3_KNOWN_FACTS")
+    starts, ends = state["target_start_ns"], state["validity_ns"]
+    valid_window = ((starts >= issue[:, None]) & (ends > starts)
+                    & (ends - starts == durations[None]) & (ends < cutoff_ns))
+    need(np.all(~(activity_known | side_known | observed) | valid_window),
+         "TRUTH_COVERAGE_KNOWN_NATIVE_WINDOW_AVAILABILITY")
+    terminal, full_path = path["terminal_observed"], path["path_observed"]
+    need(np.all(~(terminal | full_path) | (path["endpoint_ns"] < cutoff_ns))
+         and np.isfinite(path["terminal_move_price"][terminal]).all(),
+         "TRUTH_COVERAGE_KNOWN_TERMINAL")
+    mfe, lo, hi = (path[k] for k in (
+        "mfe_price", "pre_mfe_mae_lower_price", "pre_mfe_mae_upper_price"))
+    need(np.isfinite(mfe[full_path]).all() and np.isfinite(lo[full_path]).all()
+         and np.isfinite(hi[full_path]).all() and np.all(lo[full_path] >= 0)
+         and np.all(hi[full_path] >= lo[full_path]), "TRUTH_COVERAGE_KNOWN_PATH_AND_BOUNDS")
+    first_up, first_known = targets.first_side_supervision(ledger, HORIZONS)
+    years = issue.astype("datetime64[ns]").astype("datetime64[Y]").astype(np.int64) + 1970
+    need(np.all((years >= 2021) & (years <= 2025)), "TRUTH_COVERAGE_TRAIN_YEARS")
+    cohorts = {"pooled": np.ones(n, bool),
+               **{str(year): years == year for year in range(2021, 2026)}}
+    partitions = {name: [] for name in cohorts}
+    for j in range(48):
+        up, down, no_hit, same_bar, unknown, _ = targets.first_side_labels(ledger, j + 1)
+        need(np.array_equal(up, first_up[:, j])
+             and np.array_equal(up | down, first_known[:, j]), "TRUTH_COVERAGE_CANONICAL_MASKS")
+        for name, cohort in cohorts.items():
+            row = [int(np.count_nonzero(cohort & value))
+                   for value in (up, down, no_hit, same_bar, unknown)]
+            need(sum(row) == int(cohort.sum()), "TRUTH_COVERAGE_PARTITION_CLOSURE")
+            partitions[name].append(row)
+
+    def fact(mask, cohort, j, *, native):
+        selected = mask & cohort
+        rows = int(selected.sum())
+        known = first_known[selected].sum(axis=0, dtype=np.int64)
+        matched = raw_horizons[j] if j < 4 else None
+        value = {"rows": rows,
+                 "all48_first_side_membership": np.column_stack((known, rows - known)).tolist(),
+                 "matched_issue_duration_membership": None if matched is None else {
+                     "horizon_minutes": matched,
+                     "first_side_known": int(known[matched // 5 - 1]),
+                     "first_side_not_known": rows - int(known[matched // 5 - 1])}}
+        if native:
+            value["unique_native_target_start_ns"] = int(np.unique(starts[selected, j]).size)
+        return value
+
+    reports = {}
+    for name, cohort in cohorts.items():
+        by_tf = {}
+        for j, tf in enumerate(timeframes):
+            state_facts = {
+                "activity_known": activity_known[:, j],
+                "ACTIVE": activity_known[:, j] & activity[:, j],
+                "FLAT": activity_known[:, j] & ~activity[:, j],
+                "side_known": side_known[:, j],
+                "UP": side_known[:, j] & side_up[:, j],
+                "DOWN": side_known[:, j] & ~side_up[:, j],
+                "native_M5_window_complete": whole[:, j],
+                "provider_hlc_observed": provider[:, j],
+                "state_hlc_observed": observed[:, j],
+                "provider_restored_without_native_complete": provider[:, j] & ~whole[:, j]}
+            terminal_j, path_j = terminal[:, j], full_path[:, j]
+            moves = path["terminal_move_price"][:, j]
+            path_facts = {"terminal_known": terminal_j,
+                          "terminal_UP": terminal_j & (moves > 0),
+                          "terminal_zero": terminal_j & (moves == 0),
+                          "terminal_DOWN": terminal_j & (moves < 0),
+                          "path_known": path_j}
+            for side, label in enumerate(("UP", "DOWN")):
+                values = mfe[:, j, side]
+                path_facts.update({
+                    "signed_MFE_" + label + "_positive": path_j & (values > 0),
+                    "signed_MFE_" + label + "_zero": path_j & (values == 0),
+                    "signed_MFE_" + label + "_negative": path_j & (values < 0)})
+            geometry = cohort & valid_window[:, j]
+            delays = starts[geometry, j] - issue[geometry]
+            equal = (starts[:, j] == issue) & (ends[:, j] == path["endpoint_ns"][:, j])
+            by_tf[tf] = {
+                "issue_duration_minutes": raw_horizons[j],
+                "matched_first_side_horizon_minutes": raw_horizons[j] if j < 4 else None,
+                "native_window_geometry": {
+                    "available_metadata_rows": int(geometry.sum()),
+                    "target_start_equals_issue_rows": int(np.count_nonzero(geometry & (starts[:, j] == issue))),
+                    "target_start_after_issue_rows": int(np.count_nonzero(geometry & (starts[:, j] > issue))),
+                    "minimum_target_start_delay_ns": int(delays.min()) if len(delays) else None,
+                    "maximum_target_start_delay_ns": int(delays.max()) if len(delays) else None,
+                    "state_equals_issue_anchored_RAW_window_rows": int(np.count_nonzero(geometry & equal)),
+                    "state_differs_from_issue_anchored_RAW_window_rows": int(np.count_nonzero(geometry & ~equal))},
+                "state_facts": {key: fact(mask, cohort, j, native=True) for key, mask in state_facts.items()},
+                "issue_path_facts": {key: fact(mask, cohort, j, native=False) for key, mask in path_facts.items()},
+                "pre_MFE_MAE_price_bounds": {
+                    "known_path_rows": int(np.count_nonzero(cohort & path_j)),
+                    "validated_side_cells": 2 * int(np.count_nonzero(cohort & path_j)),
+                    "finite_0_le_lower_le_upper": True}}
+        reports[name] = {"rows": int(cohort.sum()), "first_side_partition": partitions[name],
+                         "timeframes": by_tf}
+    need(sum(reports[str(y)]["rows"] for y in range(2021, 2026)) == n,
+         "TRUTH_COVERAGE_YEAR_PARTITION")
+    return {
+        "schema_version": "gx1_first_side_truth_objective_coverage_v1",
+        "population_role": "TRAIN", "rows": n, "cutoff_ns": cutoff_ns,
+        "issue_ns_sha256": digest(issue), "source_rows_sha256": digest(ledger["source_rows"]),
+        "state_contract_sha256": spec["contract_sha256"],
+        "first_side_horizon_minutes": list(HORIZONS), "raw_horizon_minutes": raw_horizons,
+        "side_order": ["UP", "DOWN"],
+        "first_side_partition_columns": ["UP", "DOWN", "known_no_hit", "same_bar_order_UNKNOWN", "other_order_UNKNOWN"],
+        "membership_columns": ["first_side_known", "first_side_not_known"],
+        "first_side_supervision_headers": {
+            key: {"shape": list(value.shape), "dtype": value.dtype.str, "sha256": digest(value)}
+            for key, value in (("first_UP", first_up), ("first_side_known", first_known))},
+        "membership_is_truth_agreement": False, "no_hit_or_unknown_is_FLAT": False,
+        "future_outcome_filter": False, "new_labels_thresholds_or_fits": False,
+        "repeated_TF_issues_are_independent_native_bars": False,
+        "pooled": reports["pooled"],
+        "years": {str(y): reports[str(y)] for y in range(2021, 2026)}}
+
+
 def run(path, sha256, *, preflight=False):
     binding, plan, docs, metadata, policy_ref, guard, execution = inspect(path, sha256, preflight=preflight)
     if preflight:

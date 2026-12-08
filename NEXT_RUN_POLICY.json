@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T14:49:13.836088+00:00",
+  "observed_utc": "2026-12-08T15:11:41.946230+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_REJECTED_GOAL_ALIGNMENT_REVIEW",
+  "status": "M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "The single fixed-order comparison is complete/rejected and physically preserved. No further order/seed/epoch/calibrator/checkpoint search. Next: scope one read-only CPU audit of existing TRAIN all-bar truth and first-side-mask overlap for activity/side/terminal/path facts, reusing existing definitions and inputs. Source preparation only; no audit plan, payload, NN, fit or TEST admitted. All six global training flags false.",
+  "next_action": "Source and eight focused genuine-payload-free synthetic tests qualified. Prepare the exact one-use TRAIN three-NPZ audit configuration, metadata-only preflight and physical SOURCE; then admit only that capped read. No model/fit, new labels, thresholds or TEST.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -7378,7 +7378,7 @@
       "additional_epoch_authorized": false
     },
     "operator_request": "NEVER M1 for direction. All direction inputs, labels, masks, row selection, priors, normalization, loss, model selection, evaluation and metadata must be native M5/higher. M1 is only for later management of an already opened trade. Direction quality precedes Entry.",
-    "current_activity": "M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_REJECTED_GOAL_ALIGNMENT_REVIEW",
+    "current_activity": "M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED",
     "restart_and_smoke_goal": {
       "operator_request": "Ja, restart pc’en du, og lag deg et mål som fikser",
       "created_utc": "2026-10-08T05:28:18Z",
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "The single fixed-order comparison is complete/rejected and physically preserved. No further order/seed/epoch/calibrator/checkpoint search. Next: scope one read-only CPU audit of existing TRAIN all-bar truth and first-side-mask overlap for activity/side/terminal/path facts, reusing existing definitions and inputs. Source preparation only; no audit plan, payload, NN, fit or TEST admitted. All six global training flags false.",
+    "next_action": "Source and eight focused genuine-payload-free synthetic tests qualified. Prepare the exact one-use TRAIN three-NPZ audit configuration, metadata-only preflight and physical SOURCE; then admit only that capped read. No model/fit, new labels, thresholds or TEST.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,8 +28203,8 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_REJECTED_GOAL_ALIGNMENT_REVIEW",
-    "observed_utc": "2026-12-08T14:49:13.836088+00:00",
+    "status": "M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED",
+    "observed_utc": "2026-12-08T15:11:41.946230+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
       "path": "/home/andre2/src/GX1_CURRENT/configs/research/NATIVE_FUTURE_WINDOW_COVERAGE_20261123_001.json",
@@ -33892,8 +33892,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_REJECTED_GOAL_ALIGNMENT_REVIEW",
-      "observed_utc": "2026-12-08T14:49:13.836088+00:00",
+      "status": "M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED",
+      "observed_utc": "2026-12-08T15:11:41.946230+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "The single fixed-order comparison is complete/rejected and physically preserved. No further order/seed/epoch/calibrator/checkpoint search. Next: scope one read-only CPU audit of existing TRAIN all-bar truth and first-side-mask overlap for activity/side/terminal/path facts, reusing existing definitions and inputs. Source preparation only; no audit plan, payload, NN, fit or TEST admitted. All six global training flags false.",
+      "next_action": "Source and eight focused genuine-payload-free synthetic tests qualified. Prepare the exact one-use TRAIN three-NPZ audit configuration, metadata-only preflight and physical SOURCE; then admit only that capped read. No model/fit, new labels, thresholds or TEST.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_REJECTED_GOAL_ALIGNMENT_REVIEW",
+        "status": "M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_QUALIFIED",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -46079,7 +46079,7 @@
             }
           }
         },
-        "next_action": "The single fixed-order comparison is complete/rejected and physically preserved. No further order/seed/epoch/calibrator/checkpoint search. Next: scope one read-only CPU audit of existing TRAIN all-bar truth and first-side-mask overlap for activity/side/terminal/path facts, reusing existing definitions and inputs. Source preparation only; no audit plan, payload, NN, fit or TEST admitted. All six global training flags false.",
+        "next_action": "Source and eight focused genuine-payload-free synthetic tests qualified. Prepare the exact one-use TRAIN three-NPZ audit configuration, metadata-only preflight and physical SOURCE; then admit only that capped read. No model/fit, new labels, thresholds or TEST.",
         "observed_utc": "2026-12-08T10:45:19.942834+00:00"
       },
       "long_term_direction_goal": {
@@ -47597,6 +47597,48 @@
           },
           "predeclared_comparison_passed": false,
           "stop_after_one_comparison_observed": true
+        }
+      },
+      "truth_objective_coverage_audit": {
+        "name": "M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001",
+        "status": "SOURCE_SYNTHETIC_QUALIFIED_NOT_ADMITTED",
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "TEST_authorized": false,
+        "max_invocations": 1,
+        "claimed_invocations": 0,
+        "completed_invocations": 0,
+        "remaining_invocations": 1,
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_SOURCE_SCOPE.json",
+          "sha256": "3a0ad893befc8bda284a91873c3829c0056b80fb2f24451a047bb3c4299d477a"
+        },
+        "private_source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_PRIVATE_SOURCE_REVIEW_002.json",
+          "sha256": "577eb3d24f7caff935080b0fbaa0824ec7662d4f03142bd09f8ba9aa37a63ed2"
+        },
+        "active_plan": null,
+        "prepared_plan": null,
+        "private_independent_source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_INDEPENDENT_PRIVATE_SOURCE_REVIEW.json",
+          "sha256": "ce8d8bf62be30fd05a137d86dae19cc690016ac34db08da65665d947bc68f305"
+        },
+        "source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_SOURCE_REVIEW_20261208.json",
+          "sha256": "812b8fbae359dcc8980fe740ca4c801cbc61b1d0c3a863c6adac6861ea5afbad"
+        },
+        "focused_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_FOCUSED_RECEIPT.json",
+          "sha256": "8419489f7b7d580a8ffff7ca0d723838e942ca59986777221d69906f40f00925"
+        },
+        "parent_physical_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_PARENT_PHYSICAL_REVIEW.json",
+          "sha256": "b356e7b7e604d61612edac6a6fb80d3f6d2a1c3dfe867175cfc2aa6707ecb582"
+        },
+        "independent_core_source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_TRUTH_OBJECTIVE_COVERAGE_20261208_001_INDEPENDENT_CORE_SOURCE_REVIEW.json",
+          "sha256": "fe961e3dc2dd4c59831fc4df3be83ea460edeffe7665cab4f18175328f8e65d6"
         }
       }
     },
