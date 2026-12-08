@@ -533,6 +533,7 @@ def _trajectory(plan,binding,model,ctx):
         'TRAIN_source_rows_sha256':base.digest(ctx['target']['source_rows'])}
 
 def _checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,root,name,counts):
+    fixed_prefix=_fixed_first_side_checkpoint_prefix(trajectory,cursor,steps)
     import torch
     from gx1.audit import native_future_state_training_v1 as train
     from gx1.audit import native_m5_full_direction_study_v1 as old
@@ -553,6 +554,7 @@ def _checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,ro
     if 'training_order_identity'in trajectory['schedule']:
         receipt['consumed_canonical_batches']=trajectory['schedule']['canonical_batch_order'][:cursor]
         if not trajectory['schedule']['qualification_batch_order']:receipt['cursor_semantics']='complete_declared_reverse_TRAIN_visit_prefix'
+    if fixed_prefix is not None:receipt.update(cursor_semantics='complete_declared_fixed_permutation_TRAIN_visit_prefix',consumed_canonical_batches=fixed_prefix)
     ref=base.publish_json(root,name+'_RECEIPT.json',receipt)
     for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips'):_count(counts,key)
     return {'checkpoint':saved,'receipt':ref,'receipt_document':receipt}
@@ -682,5 +684,16 @@ def main():
     parser.add_argument('--plan-sha256',required=True);parser.add_argument('--preflight',action='store_true')
     args=parser.parse_args();print(json.dumps(run(args.plan_json,args.plan_sha256,preflight=args.preflight),sort_keys=True))
 
+
+
+
+def _fixed_first_side_checkpoint_prefix(trajectory,cursor,steps):
+    identity=trajectory['schedule'].get('training_order_identity')
+    if not(type(identity)is dict and identity.get('schema_version')=='gx1_native_m5_first_side_fixed_interior_B96_permutation_v1'):return None
+    from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as first_side
+    order=first_side.validate_first_side_order_identity(identity);schedule=trajectory['schedule']
+    need(trajectory['model_function']==first_side.FIRST_SIDE_MODEL_FUNCTION and trajectory['schema_version']==first_side.FIRST_SIDE_SCHEMAS['training']+'_trajectory'and schedule['scope']==first_side.BATCH_ORDER_VISIT_SCOPE and schedule['qualification_batch_order']==[]and schedule['canonical_batch_order']==order and schedule['logical_batches']==3694 and type(cursor)is int and 0<cursor<=3694 and len(steps)==cursor,'FIRST_SIDE_FIXED_PERMUTATION_CHECKPOINT_IDENTITY')
+    need(all(type(step['logical_index'])is int and step['logical_index']==i and type(step['canonical_batch'])is int and step['canonical_batch']==order[i]and step['rows']==(22 if order[i]==3693 else 96)and step['optimizer_update_applied']is True for i,step in enumerate(steps)),'FIRST_SIDE_FIXED_PERMUTATION_CONSUMED_PREFIX')
+    return order[:cursor]
 
 if __name__=='__main__':main()

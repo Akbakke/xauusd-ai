@@ -579,3 +579,88 @@ class TestFirstSidePhysicalReboot:
         proof=training_invoke(case,meta_change=metadata,trainer_calls=calls)
         assert calls==['trainer']and proof['physical_reboot']['plan']==binding
         assert proof['training_authority_granted']is True and proof['bounded_update_authority_granted']is True
+
+
+def batch_order_test_identity():
+    import random
+    interior=list(range(1,3693));random.Random(20260911).shuffle(interior);order=[0]+interior+[3693]
+    value={'schema_version':owner.BATCH_ORDER_SCHEMA,'name':owner.BATCH_ORDER_NAME,'algorithm':'python_random_Random_shuffle_interior_v1','seed':20260911,'rows':354550,'batch_rows':96,'batches':3694,'tail_rows':22,'fixed_first_batch':0,'fixed_last_batch':3693,'canonical_batch_order':order,'canonical_batch_order_sha256':hashlib.sha256(json.dumps(order,separators=(',',':')).encode()).hexdigest()}
+    value['contract_sha256']=hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest();return value
+
+def batch_order_test_case():
+    owned=['gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py','gx1/audit/native_m5_first_hit_opportunity_study_v1.py','gx1/audit/native_m5_horizon_path_study_v1.py','tests/test_native_m5_first_hit_opportunity_execution_v1.py','tests/test_native_m5_first_hit_opportunity_study_v1.py','tests/test_native_m5_horizon_path_study_v1.py']
+    june=['gx1/contracts/native_m5_first_hit_opportunity_frozen_eval_v1.py','gx1/audit/native_m5_first_hit_opportunity_frozen_eval_v1.py','tests/test_native_m5_first_hit_opportunity_frozen_eval_v1.py','tests/test_native_m5_first_hit_opportunity_frozen_eval_worker_v1.py']
+    baseline={k:'a'*64 for k in owned+june+['protected_'+str(i)+'.py'for i in range(286)]};current={k:('b'*64 if k in owned else'c'*64 if k in june else v)for k,v in baseline.items()}
+    ref=lambda leaf:{'path':str(owner.EVIDENCE/leaf),'sha256':'d'*64}
+    inputs={k:ref(k+'.json')for k in owner.FIRST_SIDE_CORE_INPUTS|{'initial_result','initial_terminal'}|owner.TRAINING_SCI_INPUTS};inputs.update(copy.deepcopy(owner.FIRST_SIDE_SCOPE_DEPENDENCIES));inputs['scope_authorization']=copy.deepcopy(owner.BATCH_ORDER_SCOPE)
+    inputs['feature_archive']=ref('features.npz');inputs['target_arrays']=ref('targets.npz')
+    plans={r:ref(owner.FIRST_SIDE_NAMES[r]+'_PLAN.json')for r in('initial','warm','cold','scientific')};results={r:ref(owner.FIRST_SIDE_NAMES[r]+'/RESULT.json')for r in plans}
+    inputs.update(recipe_reference=plans['initial'],initial_result=results['initial'])
+    for r in('warm','cold'):inputs[r+'_plan']=plans[r];inputs[r+'_result']=results[r]
+    identity=batch_order_test_identity()
+    scope={'schema_version':'gx1_first_side_conditional_batch_order_source_scope_v1','fresh_scientific_name':owner.BATCH_ORDER_NAME,'source_preparation_authorized':True,'synthetic_CPU_tests_authorized':True,**{k:False for k in('actual_payload_reads_authorized','NN_genuine_forwards_authorized','training_authorized','TEST_authorized')},'model_function':owner.FIRST_SIDE_MODEL_FUNCTION,'model_contract_sha256':'44ad4cc2231bcd36ffbba3789b9b69123c5ddcfd3c8da584ca96521464851897','training_order_identity':identity,'training_order_identity_sha256':owner.BATCH_ORDER_SEAL,'baseline_source_owners':baseline,'owners_before':{k:{'path':str(owner.REPO/k),'sha256':baseline[k]}for k in owned},'immutable_owners':{k:{'path':str(owner.REPO/k),'sha256':v}for k,v in current.items()if k not in owned},'already_qualified_preexisting_owner_differences':{k:{'baseline':baseline[k],'current':current[k]}for k in june},'preexisting_difference_qualification':ref('prior_review.json'),'baseline_plans':plans,'baseline_results':results,'original_integration_scope':owner.FIRST_SIDE_SCOPE}
+    plan={'name':owner.BATCH_ORDER_NAME,'schema_version':owner.FIRST_SIDE_SCHEMAS['training'],'model_function':owner.FIRST_SIDE_MODEL_FUNCTION,'kind':owner.FIRST_SIDE_MODEL_FUNCTION,'role':'scientific','stage':owner.BATCH_ORDER_NAME.lower(),'profile':owner.first_side_profile('scientific'),'output_root':str(owner.EVIDENCE/owner.BATCH_ORDER_NAME),'max_invocations':1,'training_order_identity':copy.deepcopy(identity),'inputs':inputs,'source_owners':current,'source_owner_count':296,'source_commit':'e'*40,'source_qualification':ref('new_Q.json'),'operator':{'path':str(owner.REPO/owner.WORKER),'sha256':current[owner.WORKER]},'recipe':copy.deepcopy(owner.RECIPE),'architecture':{},'metadata':{'model_contract':{'contract_sha256':scope['model_contract_sha256']},'batch_support':{'batches':3694,'tail_rows':22,'any_first_side_by_batch':[True]*3694},'runtime':{'library_versions':{},'gpu':{}}},'training_authorized':True,'scientific_fit_authorized':True,'bounded_optimizer_updates_authorized':False}
+    plan.update({k:False for k in('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')});plan['execution']=owner.training_execution_profile('scientific');plan['limits']=owner.first_side_limits('scientific',plan['metadata']['batch_support']);plan['output_names']=owner.first_side_output_names('scientific');plan['physical_io']=owner.batch_order_physical_io(plan)
+    return plan,scope
+
+class TestFixedFirstSideBatchOrder:
+    def test_fixed_vector_hashes_and_private_random_state(self):
+        import random
+        identity=batch_order_test_identity();before=random.getstate();order=owner.validate_first_side_order_identity(identity)
+        assert random.getstate()==before and identity['contract_sha256']==owner.BATCH_ORDER_SEAL and identity['canonical_batch_order_sha256']==owner.BATCH_ORDER_VECTOR_SHA
+        assert order[0]==0 and order[-1]==3693 and sorted(order)==list(range(3694))and order!=list(range(3694))
+        order[1]=-1;assert identity['canonical_batch_order'][1]>=1
+
+    @pytest.mark.parametrize('fault',['seed','boolean_seed','duplicate','endpoint','vector_hash','seal','name'])
+    def test_fixed_identity_rejects_unregistered_order(self,fault):
+        value=batch_order_test_identity()
+        if fault=='seed':value['seed']+=1
+        elif fault=='boolean_seed':value['seed']=True
+        elif fault=='duplicate':value['canonical_batch_order'][1]=value['canonical_batch_order'][2]
+        elif fault=='endpoint':value['canonical_batch_order'][0],value['canonical_batch_order'][1]=value['canonical_batch_order'][1],value['canonical_batch_order'][0]
+        elif fault=='vector_hash':value['canonical_batch_order_sha256']='0'*64
+        elif fault=='seal':value['contract_sha256']='0'*64
+        else:value['name']=owner.FIRST_SIDE_NAMES['scientific']
+        with pytest.raises(ValueError):owner.validate_first_side_order_identity(value)
+
+    def test_resolver_only_changes_new_scientific_order(self):
+        plan,_=batch_order_test_case();assert owner.first_side_training_order(plan)==plan['training_order_identity']['canonical_batch_order']
+        wrong=copy.deepcopy(plan);wrong['role']='warm'
+        with pytest.raises(ValueError):owner.first_side_training_order(wrong)
+        legacy={'role':'scientific','metadata':{'batch_support':{'batches':4}}}
+        assert owner.first_side_training_order(legacy)==[0,1,2,3]and owner.batch_order()==list(range(3694))
+
+    def test_exact_six_new_and_four_prequalified_differences(self,monkeypatch):
+        plan,scope=batch_order_test_case();monkeypatch.setattr(owner,'_first_side_reboot_read',lambda *_a,**_k:{})
+        result=owner.batch_order_source_qualification(plan,scope);assert len(result['qualified_source_owner_differences'])==10
+        for mode in('extra','missing_new','missing_june','foreign_initial'):
+            p=copy.deepcopy(plan)
+            if mode=='extra':p['source_owners']['protected_0.py']='f'*64
+            elif mode=='missing_new':p['source_owners'][owner.WORKER]=scope['baseline_source_owners'][owner.WORKER]
+            elif mode=='missing_june':
+                k=next(iter(scope['already_qualified_preexisting_owner_differences']));p['source_owners'][k]=scope['baseline_source_owners'][k]
+            else:p['inputs']['initial_result']={'path':'/tmp/foreign.json','sha256':'a'*64}
+            with pytest.raises(ValueError):owner.batch_order_source_qualification(p,scope)
+
+    def test_new_launch_facts_and_scope_never_admit_legacy_name(self,tmp_path,monkeypatch):
+        monkeypatch.setattr(owner,'EVIDENCE',tmp_path);plan,scope=batch_order_test_case();monkeypatch.setattr(owner,'read_plan',lambda *_:plan);monkeypatch.setattr(owner,'_first_side_reboot_read',lambda r,**_k:scope if r==owner.BATCH_ORDER_SCOPE else{})
+        path=tmp_path/(owner.BATCH_ORDER_NAME+'_PLAN.json');assert owner.training_launch_facts(path,'a'*64)['name']==owner.BATCH_ORDER_NAME
+        plan['name']=owner.FIRST_SIDE_NAMES['scientific']
+        with pytest.raises(ValueError):owner.first_side_launch_facts(path,'a'*64)
+
+    def test_physical_source_reuse_rejects_undeclared_owner(self,monkeypatch):
+        plan,scope=batch_order_test_case();monkeypatch.setattr(owner,'_first_side_reboot_read',lambda r,**_k:scope if r==owner.BATCH_ORDER_SCOPE else{})
+        physical={'immutable_owners':{k:{'sha256':v}for k,v in scope['baseline_source_owners'].items()}}
+        assert owner.batch_order_physical_sources(plan,physical)
+        physical['immutable_owners']['protected_0.py']['sha256']='f'*64
+        assert not owner.batch_order_physical_sources(plan,physical)
+
+    def test_new_boot_must_follow_prior_scientific_same_role(self,monkeypatch):
+        plan,scope=batch_order_test_case();jobs={};policy={'current_work':{'direction_low_adverse_work':{'next_first_side_candidate':{'jobs':jobs}}}};documents={}
+        for i,role in enumerate(owner.TRAINING_ROLES):
+            stage='old_'+role;binding={'path':'/tmp/'+role+'_reboot.json','sha256':'a'*64};jobs[role]={'stage':stage,'plan':scope['baseline_plans'][role]}
+            policy[stage]={'status':'COMPLETE_CONSUMED_QUALIFIED','claimed_invocations':1,'completed_invocations':1,'plan':jobs[role]['plan'],'physical_reboot':binding}
+            documents[binding['path']]={'schema_version':owner.FIRST_SIDE_REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED','role':role,'plan':jobs[role]['plan'],'after':{'physical_windows_boot_id':12 if role=='scientific'else 9+i,'windows_boot_utc':'2026-12-08T00:00:00.000000Z','wsl_boot_id':'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'}}
+        monkeypatch.setattr(owner,'batch_order_source_qualification',lambda _:{'scope':scope});monkeypatch.setattr(owner,'_first_side_reboot_read',lambda r,**_k:documents[r['path']])
+        assert len(owner.batch_order_prior_reboots(policy,plan,{'physical_windows_boot_id':13}))==3
+        with pytest.raises(ValueError):owner.batch_order_prior_reboots(policy,plan,{'physical_windows_boot_id':12})

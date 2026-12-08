@@ -367,6 +367,7 @@ def first_side_output_names(role):
 
 
 def first_side_physical_io(plan):
+    if is_batch_order_candidate(plan):return batch_order_physical_io(plan)
     role=plan['role'];name=FIRST_SIDE_NAMES.get(role)
     need(name is not None and plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'FIRST_SIDE_IO_IDENTITY')
     counts={plan['inputs']['target_arrays']['path']:3}
@@ -383,6 +384,7 @@ def first_side_physical_io(plan):
 
 def first_side_launch_facts(path,sha256):
     p=read_plan(path,sha256);role=p.get('role');name=FIRST_SIDE_NAMES.get(role)
+    if p.get('name')==BATCH_ORDER_NAME:return batch_order_launch_facts(path,sha256)
     need(name is not None and is_first_side(p)and p.get('kind')==FIRST_SIDE_MODEL_FUNCTION
         and p.get('schema_version')==first_side_schema(role)and p.get('name')==name
         and Path(path)==EVIDENCE/(name+'_PLAN.json')and p.get('stage')==name.lower()
@@ -513,7 +515,7 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
     need(type(bound_metadata)is dict and type(bound_metadata.get('policy'))is dict
         and set(bound_metadata['policy'])=={'path','sha256'},'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
     policyref=bound_metadata['policy'];need(policyref['path']==str(REPO/'NEXT_RUN_POLICY.json'),'PHYSICAL_REBOOT_CURRENT_POLICY')
-    policy=_first_side_reboot_read(policyref);gate=policy[plan['stage']];jobs=policy['current_work']['direction_low_adverse_work']['next_first_side_candidate']['jobs']
+    policy=_first_side_reboot_read(policyref);gate=policy[plan['stage']];candidate=policy['current_work']['direction_low_adverse_work']['next_first_side_candidate'];jobs=candidate['batch_order_candidate']['jobs']if is_batch_order_candidate(plan)else candidate['jobs']
     need(is_first_side(plan)and plan['role']in TRAINING_ROLES and gate['plan']==binding
         and jobs[plan['role']]['plan']==binding and jobs[plan['role']]['stage']==plan['stage']
         and gate.get('physical_reboot_scope')==FIRST_SIDE_PHYSICAL_REBOOT_SCOPE and type(gate.get('physical_reboot'))is dict,
@@ -524,7 +526,7 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
     scope=_first_side_reboot_read(FIRST_SIDE_PHYSICAL_REBOOT_SCOPE);scope_ref=FIRST_SIDE_PHYSICAL_REBOOT_SCOPE
     need(scope['schema_version']=='gx1_first_side_physical_reboot_source_scope_v1'and scope['source_preparation_authorized']is True
         and scope['physical_reboot_already_user_authorized']is True and scope['actual_reboot_or_training_authority_granted_by_this_scope']is False
-        and all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['immutable_owners'].items()),'PHYSICAL_REBOOT_OPERATIONAL_SCOPE_UNCHANGED_NUMERICS')
+        and (batch_order_physical_sources(plan,scope)if is_batch_order_candidate(plan)else all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['immutable_owners'].items())),'PHYSICAL_REBOOT_OPERATIONAL_SCOPE_UNCHANGED_NUMERICS')
     receiptref=_typed_ref(gate['physical_reboot']);receipt=_first_side_reboot_read(receiptref,sealed=True)
     need(receipt['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and receipt['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
         and receipt['role']==plan['role']and receipt['plan']==binding and receipt['source_commit']==plan['source_commit']
@@ -568,6 +570,8 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
             need(previous['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
                 and previous['role']==other and previous['plan']==previous_gate['plan']==jobs[other]['plan']
                 and after['physical_windows_boot_id']>previous['after']['physical_windows_boot_id'],'PHYSICAL_REBOOT_BOOT_NOT_REUSED')
+    if is_batch_order_candidate(plan):
+        prior_refs+=batch_order_prior_reboots(policy,plan,after)
     refs=[receiptref,scope_ref,*prior_refs]+_first_side_reboot_direct_refs(receipt)
     for value in(pre,dispatch,post,proof,intent):refs.extend(_first_side_reboot_direct_refs(value))
     pair=gate['SOURCE_backup'];manifest=_first_side_reboot_read(pair['manifest']);physical=_first_side_reboot_read(pair['receipt'])
@@ -580,3 +584,81 @@ def require_first_side_physical_reboot(plan,binding,bound_metadata):
     need(all((v['path'],v['sha256'])in members for v in refs),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
     return {'receipt':receiptref,'scope_authorization':scope_ref,'plan':binding,'physical_windows_boot_id':after['physical_windows_boot_id'],
         'windows_boot_utc':after['windows_boot_utc'],'wsl_boot_id':after['wsl_boot_id'],'one_job_only':True}
+
+
+# One scope-bound order intervention; original recipe and INITIAL order stay intact.
+BATCH_ORDER_NAME='M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001'
+BATCH_ORDER_SCOPE={'path':str(EVIDENCE/'M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_SOURCE_SCOPE_20261208_001.json'),'sha256':'37f43f08ddf34a96a090a26df4c74cb95dd67aebce3a077b3755f10ded0e6151'}
+BATCH_ORDER_SCHEMA='gx1_native_m5_first_side_fixed_interior_B96_permutation_v1'
+BATCH_ORDER_SEAL='03b51ebeb83111e71b029c7477fc42e5c018d566d1d32baad699b325ea216bc5'
+BATCH_ORDER_VECTOR_SHA='d67a387133ee89263b0a638dec0d099578bd60bc0c2e1a263e062a833ba13589'
+BATCH_ORDER_VISIT_SCOPE='one_complete_fixed_interior_permutation_full_TRAIN_pass'
+BATCH_ORDER_CURSOR='complete_declared_fixed_permutation_TRAIN_visit_prefix'
+
+def is_batch_order_candidate(plan):
+    return type(plan)is dict and plan.get('name')==BATCH_ORDER_NAME and plan.get('schema_version')==FIRST_SIDE_SCHEMAS['training']and is_first_side(plan)
+
+def validate_first_side_order_identity(identity):
+    import random
+    fields={'schema_version','name','algorithm','seed','rows','batch_rows','batches','tail_rows','fixed_first_batch','fixed_last_batch','canonical_batch_order','canonical_batch_order_sha256','contract_sha256'}
+    need(type(identity)is dict and set(identity)==fields,'BATCH_ORDER_IDENTITY_FIELDS')
+    fixed={'seed':20260911,'rows':354550,'batch_rows':96,'batches':3694,'tail_rows':22,'fixed_first_batch':0,'fixed_last_batch':3693}
+    need(all(type(identity[k])is int and identity[k]==v for k,v in fixed.items())and identity['schema_version']==BATCH_ORDER_SCHEMA and identity['name']==BATCH_ORDER_NAME and identity['algorithm']=='python_random_Random_shuffle_interior_v1','BATCH_ORDER_EXACT_FIXED_IDENTITY')
+    order=identity['canonical_batch_order'];need(type(order)is list and len(order)==3694 and all(type(v)is int for v in order)and set(order)==set(range(3694))and order[0]==0 and order[-1]==3693,'BATCH_ORDER_WHOLE_FIXED_ENDPOINTS')
+    interior=list(range(1,3693));random.Random(20260911).shuffle(interior)
+    need(order==[0]+interior+[3693],'BATCH_ORDER_PRIVATE_FIXED_PERMUTATION')
+    raw=json.dumps(order,separators=(',',':'),ensure_ascii=True,allow_nan=False).encode('ascii')
+    value={k:v for k,v in identity.items()if k!='contract_sha256'}
+    need(identity['canonical_batch_order_sha256']==hashlib.sha256(raw).hexdigest()==BATCH_ORDER_VECTOR_SHA and identity['contract_sha256']==hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False).encode('ascii')).hexdigest()==BATCH_ORDER_SEAL,'BATCH_ORDER_SEALED_VECTOR')
+    return list(order)
+
+def first_side_training_order(plan):
+    if is_batch_order_candidate(plan):
+        need(plan['role']=='scientific'and plan['inputs']['scope_authorization']==BATCH_ORDER_SCOPE and plan['recipe']==RECIPE,'BATCH_ORDER_SCI_ONLY_UNCHANGED_RECIPE')
+        return validate_first_side_order_identity(plan.get('training_order_identity'))
+    return list(range(plan['metadata']['batch_support']['batches']))
+
+def batch_order_source_qualification(plan,scope=None):
+    scope=_first_side_reboot_read(BATCH_ORDER_SCOPE)if scope is None else scope
+    need(is_batch_order_candidate(plan)and plan['role']=='scientific'and plan['inputs']['scope_authorization']==BATCH_ORDER_SCOPE and scope['schema_version']=='gx1_first_side_conditional_batch_order_source_scope_v1'and scope['fresh_scientific_name']==BATCH_ORDER_NAME and scope['source_preparation_authorized']is scope['synthetic_CPU_tests_authorized']is True and all(scope[k]is False for k in('actual_payload_reads_authorized','NN_genuine_forwards_authorized','training_authorized','TEST_authorized')),'BATCH_ORDER_EXACT_SOURCE_ONLY_SCOPE')
+    need(scope['model_function']==FIRST_SIDE_MODEL_FUNCTION and scope['model_contract_sha256']==plan['metadata']['model_contract']['contract_sha256']=='44ad4cc2231bcd36ffbba3789b9b69123c5ddcfd3c8da584ca96521464851897'and scope['training_order_identity']==plan['training_order_identity']and scope['training_order_identity_sha256']==BATCH_ORDER_SEAL,'BATCH_ORDER_SCOPE_MODEL_AND_VECTOR')
+    need(plan['inputs']['recipe_reference']==scope['baseline_plans']['initial']and plan['inputs']['initial_result']==scope['baseline_results']['initial']and all(plan['inputs'][r+'_plan']==scope['baseline_plans'][r]and plan['inputs'][r+'_result']==scope['baseline_results'][r]for r in('warm','cold')),'BATCH_ORDER_PINNED_BASELINE_INPUTS')
+    first_side_training_order(plan);owners=plan['source_owners'];baseline=scope['baseline_source_owners'];before=scope['owners_before'];immutable=scope['immutable_owners'];prior=scope['already_qualified_preexisting_owner_differences']
+    need(len(owners)==len(baseline)==296 and len(before)==6 and len(immutable)==290 and set(before).isdisjoint(immutable)and set(owners)==set(baseline)==set(before)|set(immutable)and all(owners[k]==v['sha256']for k,v in immutable.items())and all(baseline[k]==v['sha256']for k,v in before.items()),'BATCH_ORDER_CURRENT_AND_BASELINE_OWNER_MAPS')
+    need(len(prior)==4 and set(prior)<=set(immutable)and all(baseline[k]==v['baseline']and owners[k]==v['current']for k,v in prior.items()),'BATCH_ORDER_QUALIFIED_FOUR_JUNE_DIFFERENCES')
+    differences={k for k in owners if owners[k]!=baseline[k]};need(differences==set(before)|set(prior),'BATCH_ORDER_EXACT_SIX_PLUS_FOUR_DELTAS')
+    _first_side_reboot_read(scope['preexisting_difference_qualification'])
+    return {'scope_authorization':BATCH_ORDER_SCOPE,'scope':scope,'baseline_source_owners':baseline,'qualified_source_owner_differences':{k:{'baseline':baseline[k],'current':owners[k]}for k in sorted(differences)},'historical_technical_selected_batches':[0,3693],'technical_evidence_is_scientific_prefix':False,'new_order_is_only_scientific':True}
+
+def batch_order_physical_io(plan):
+    need(is_batch_order_candidate(plan)and plan['role']=='scientific'and plan['output_root']==str(EVIDENCE/BATCH_ORDER_NAME),'BATCH_ORDER_IO_IDENTITY')
+    counts={plan['inputs']['target_arrays']['path']:3,plan['inputs']['feature_archive']['path']:4}
+    for label in training_checkpoint_names('scientific'):counts[str(Path(plan['output_root'])/(label+'.pt'))]=2
+    counts[str(Path(plan['output_root'])/'TRAIN_FINAL.npz')]=3
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+def batch_order_launch_facts(path,sha256):
+    p=read_plan(path,sha256);need(is_batch_order_candidate(p)and p.get('role')=='scientific'and p.get('kind')==FIRST_SIDE_MODEL_FUNCTION and Path(path)==EVIDENCE/(BATCH_ORDER_NAME+'_PLAN.json')and p.get('stage')==BATCH_ORDER_NAME.lower()and p.get('profile')==first_side_profile('scientific')and p.get('output_root')==str(EVIDENCE/BATCH_ORDER_NAME)and type(p.get('max_invocations'))is int and p['max_invocations']==1,'BATCH_ORDER_SCI_EXACT_IDENTITY')
+    expected=FIRST_SIDE_CORE_INPUTS|{'initial_result','initial_terminal'}|TRAINING_SCI_INPUTS
+    need(type(p.get('inputs'))is dict and set(p['inputs'])==expected and all(p['inputs'][k]==v for k,v in FIRST_SIDE_SCOPE_DEPENDENCIES.items()),'BATCH_ORDER_EXACT_INPUTS')
+    for binding in p['inputs'].values():_typed_ref(binding)
+    need({k for k,v in p['inputs'].items()if Path(v['path']).suffix!='.json'}=={'feature_archive','target_arrays'}and all(Path(p['inputs'][k]['path']).suffix=='.npz'for k in('feature_archive','target_arrays')),'BATCH_ORDER_NO_CHECKPOINT_INPUT')
+    q=_typed_ref(p.get('source_qualification'));need(Path(q['path']).parent==EVIDENCE and Path(q['path']).suffix=='.json'and p.get('operator')=={'path':str(REPO/WORKER),'sha256':p['source_owners'][WORKER]},'BATCH_ORDER_Q_OPERATOR')
+    need(p['recipe']==RECIPE and all(first_side_support_flags(p['metadata']['batch_support']))and p['execution']==training_execution_profile('scientific')and p['limits']==first_side_limits('scientific',p['metadata']['batch_support'])and all(type(v)is int for v in p['limits'].values())and p['output_names']==first_side_output_names('scientific')and p['physical_io']==batch_order_physical_io(p),'BATCH_ORDER_UNCHANGED_RECIPE_COUNTS_RESOURCES')
+    need(p['training_authorized']is p['scientific_fit_authorized']is True and p['bounded_optimizer_updates_authorized']is False and all(p[k]is False for k in('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')),'BATCH_ORDER_ROLE_AUTHORITY')
+    batch_order_source_qualification(p);root=Path(p['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'BATCH_ORDER_FRESH_ROOT')
+    return {'role':'scientific','execution':p['execution'],'name':BATCH_ORDER_NAME,'output_root':str(root)}
+
+def batch_order_physical_sources(plan,physical_scope):
+    qualified=batch_order_source_qualification(plan);allowed=qualified['qualified_source_owner_differences'];owners=plan['source_owners']
+    return all(owners.get(k)==(allowed[k]['current']if k in allowed else v['sha256'])and(k not in allowed or v['sha256']==allowed[k]['baseline'])for k,v in physical_scope['immutable_owners'].items())
+
+def batch_order_prior_reboots(policy,plan,after):
+    scope=batch_order_source_qualification(plan)['scope'];jobs=policy['current_work']['direction_low_adverse_work']['next_first_side_candidate']['jobs'];refs=[]
+    for role in TRAINING_ROLES:
+        previous_gate=policy[jobs[role]['stage']]
+        need(all(type(previous_gate[k])is int and previous_gate[k]==1 for k in('claimed_invocations','completed_invocations'))and previous_gate['plan']==scope['baseline_plans'][role]and previous_gate['status']=='COMPLETE_CONSUMED_QUALIFIED','BATCH_ORDER_BASELINE_JOBS_CONSUMED')
+        binding=_typed_ref(previous_gate['physical_reboot']);previous=_first_side_reboot_read(binding,sealed=True);_first_side_reboot_boot(previous['after'])
+        need(previous['schema_version']==FIRST_SIDE_REBOOT_SCHEMA and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'and previous['role']==role and previous['plan']==previous_gate['plan']==jobs[role]['plan']and after['physical_windows_boot_id']>previous['after']['physical_windows_boot_id'],'BATCH_ORDER_BOOT_AFTER_ALL_PRIOR_OPTIMIZER_JOBS')
+        refs.append(binding)
+    return refs

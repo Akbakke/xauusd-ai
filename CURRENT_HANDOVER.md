@@ -2,7 +2,7 @@
 
 ## Aktivt mål og tilstand
 
-`M5_FIRST_SIDE_CONDITIONAL_TRAIN_YEAR_COMPLETE_QUALIFIED_2025_PROPER_FAIL`.
+`M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_CORE_SOURCE_QUALIFIED_PRIVATE_PREPARATION`.
 Målet er aktivt og ikke oppnådd: kausale M5-prognoser for LONG i oppgang, SHORT i
 nedgang og avståelse ved FLAT, med liten preMFE-MAE. Alle åtte genuine tekniske
 familier og M15/H1/H4/D1 skal støtte M5; varig MTF/26måneder-MBP-mål følger
@@ -109,8 +109,8 @@ for å rette disse adapterfeilene. Ingen endring i modell/targets/TRAIN/capped.
 
 Kvalifiser én matchet rekkefølgekandidat i eksisterende batch_order-/recipe-eier.
 Samme modell/tap/fasit/features/TF/norm/seed/3694updates, én forseglet permutasjon av hele batcher,
-ingen søking. Nåværende batch_order returnerer kronologiskrange; alternativet finnes
-ikke ennå. Kontroller identitet og hvilke uendrede INITIAL/WARM/COLD-bevis som faktisk
+ingen søking. INITIALbatch_order er uendret; SCI har nå én scopedresolver somstyrer både
+schedule og faktiskcanonicalvisit. Kontroller identitet og hvilke uendrede INITIAL/WARM/COLD-bevis som faktisk
 kan gjenbrukes. Ingen ny fitplan er innrømmet. Kilde/recipe/mekanikk og ny fysisk
 PC-omstart kreves før optimizer. Årsak er ubevist; OPP/NED/FLAT/liten preMFE-MAE består.
 
@@ -155,3 +155,39 @@ ikke. Minimal nybackupwiring bruker uendrede v021-kjerner14cec/440a/controller45
 Mac/tmp-feilen ble funnet/rettet ved kildevurdering før pack/transfer; original9fd
 bevart, rettetf4e83767 består begge faser. Ingen gammel run-id brukes som alias.
 [Års-/kvartalsbevis](docs/M5_FIRST_SIDE_CONDITIONAL_TRAIN_YEAR_REVIEW_20261208.json).
+
+Batch-orderSourceScope er publisert for3eksisterendekildeeiere+3eksisterendetester,
+med én forseglet3694-permutasjon: batch0 først/tail3693 sist og privateRandom20260911
+forinteriøret. INITIALbatch_order er ikke SCI-consumer; både faktiskvisit/schedule og
+checkpointprefixmetadata må kobles til nykanoniskeier. Kun kilde/syntetiskCPU er
+åpent; ingen payload/NN/fitplan elleromstart er innrømmet. Modell44ad/RECIPE beholdes.
+
+## Batch-order: kilde og fokuserte tester kvalifisert
+
+NySCI-identitet er M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001, modell44ad uendret.
+Scope37f43f08 har én påforhånd forseglet privatRandom20260911-permutasjon03b51ebe,
+vektorSHAd67a3871; første batch0 og hale3693/tail22 beholdes. Alle3694 besøkes én gang.
+INITIAL/WARM/COLD-data, numerikk og originalefull10kvitteringer bevares. Historisk
+mekanikk er ikke nyttSCI-prefiks; nySCI starter ferskfactory og må matche egenINITIAL.
+
+Én capped4G/512M/1tråd fullkjøring av3berørte testfiler rapporterte287utfall:
+286PASS/1historiskFAIL. XML hadde282distinkte testcase-noder:281PASS/1FAIL samt5ekstra
+summariske subtestutfall. Den ene foreldede testen sammenlignetdagenscapped91425693
+medgammelreverse-Scopeeb1c62a5. Kun testmetoden er rettet: Git3b1c bekrefter gammelhash,
+Scope37 bekrefter dagens. Egen målrettet1test består; øvrige281noder gjenbrukes med
+uendrede kildebytes. Totalt282distinkte noder er kvalifisert, ingen fersk287PASS påstås.
+Originalfeil36014610 og nyPASS98b92068 bevares; finalreview8d4aa9a2. Ingen ekte
+NPZ/PT-forsøk ellerCUDA-kontekst i testene. Modell/targets/capped/optimizer/restore/
+norm og290andre source-eiere er byteuendret. Kun3produksjonskilder+3tester er endret.
+
+Privatbootadapter60d53055 endrer bare setup-targetpredikat for eksakt nySCI/Scope37;
+originale973 er bevart,13stdltilfeller oguavhengigreviewc0d18172 består. Ingen OS-/
+inspect-/dispatch-/verifyfunksjoner er endret, og ingen omstart er utført. Fire
+eksisterende privateSCI-adaptere tilpasses nå metadata/pack/admit/launch; Mac6a635
+ogfysiskev021kjerner beholdes. SourceScope4fd12858 åpner bare kilder, ingen kjøring.
+
+Evaluering004 er forhåndsbundet i readiness4fdb57f2. Kjerne585 sin numeriske score/
+forward/copy beholdes; ordens-/checkpointautentisering trenger separat avgrenset
+metadataendring etterSCI-terminal. Ingen gammelt003-runrelanseres. Alle6024/48H/
+267100kjenteceller ogsenereBOTH/dag/uke/fastereferanser beholdes; ingenutvalg.
+[Samlet kilde-/gjenbruksbevis](docs/M5_FIRST_SIDE_CONDITIONAL_BATCH_ORDER_SOURCE_REVIEW_20261208.json).

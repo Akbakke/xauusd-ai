@@ -366,6 +366,7 @@ TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold
 
 
 def _training_schedule(plan):
+    if execution.is_batch_order_candidate(plan):return _batch_order_schedule(plan)
     support=plan['metadata']['batch_support'];b=support['batches'];technical=plan['role']in('warm','cold')
     order=[0,b-1]if technical else list(range(b));key='any_first_side_by_batch'if execution.is_first_side(plan)else'any_risk_by_batch';flags=[support[key][i]for i in order]
     return {'batch_rows':96,'batches_per_pass':b,'tail_rows':support['tail_rows'],'logical_batches':len(order),
@@ -410,6 +411,7 @@ def _training_gate(policy,plan,binding,*,admitted):
 
 
 def _training_scientific_prerequisites(plan,docs,spec):
+    if execution.is_batch_order_candidate(plan):return _batch_order_scientific_prerequisites(plan,docs,spec)
     first_side=execution.is_first_side(plan);names=execution.FIRST_SIDE_NAMES if first_side else TRAINING_NAMES;schema=plan['schema_version']if first_side else TRAINING_SCHEMA
     support=plan['metadata']['batch_support'];flags=support['any_first_side_by_batch'if first_side else'any_risk_by_batch'];factory=docs['initial_result']['factory']
     for role in('warm','cold'):
@@ -457,6 +459,7 @@ def _training_scientific_prerequisites(plan,docs,spec):
 
 
 def _inspect_training(path,sha256,*,admitted):
+    if Path(path).name==execution.BATCH_ORDER_NAME+'_PLAN.json':return _inspect_first_side(path,sha256,admitted=admitted)
     if Path(path).name in{v+'_PLAN.json'for v in execution.FIRST_SIDE_NAMES.values()}:return _inspect_first_side(path,sha256,admitted=admitted)
     from gx1.contracts import native_m5_first_hit_opportunity_targets_v1 as targets
     from gx1.models import native_m5_first_hit_opportunity_v1 as model
@@ -644,8 +647,9 @@ def _execute_training(plan,binding,root,docs,counts):
             expected_state_proof=receipt['proof'],optimizer_parameter_names=trajectory['optimizer_parameter_names'])
         need(base.ref(plan['inputs']['restore_checkpoint']['path'])==plan['inputs']['restore_checkpoint'],'COLD_AFTER_CHECKPOINT_SHA');_count(counts,'model_restores');steps=copy.deepcopy(checkpoint['steps']);start=1;restored=receipt['proof']
     batches=plan['metadata']['batch_support']['batches'];maximum=2 if role in('warm','cold')else batches
+    declared_order=execution.first_side_training_order(plan)if execution.is_batch_order_candidate(plan)else None
     for logical in range(start,maximum):
-        canonical=[0,batches-1][logical]if role in('warm','cold')else logical;take=np.arange(canonical*96,min((canonical+1)*96,ctx['rows']),dtype=np.int64)
+        canonical=(declared_order[logical]if declared_order is not None else[0,batches-1][logical]if role in('warm','cold')else logical);take=np.arange(canonical*96,min((canonical+1)*96,ctx['rows']),dtype=np.int64)
         record=training_step(model,optimizer,ctx,take,counts,logical=logical,canonical=canonical)
         record.update(issue_ns_sha256=base.digest(ctx['target']['issue_ns'][take]),source_rows_sha256=base.digest(ctx['target']['source_rows'][take]));steps.append(record)
         need(_outside(model)==outside,'TRAINING_OUTSIDE_IMMUTABLE');cursor=logical+1
@@ -653,6 +657,7 @@ def _execute_training(plan,binding,root,docs,counts):
             name=('CURSOR001'if cursor==1 else'REFERENCE_CURSOR002'if role=='warm'else'REPLAYED_CURSOR002')if role!='scientific'else('FINAL'if cursor==maximum else'CURSOR')+str(cursor).zfill(6)
             checkpoints[name]=previous._checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,root,name,counts)
     report={'factory':factory,'trajectory':trajectory,'steps':steps,'checkpoints':checkpoints,'restored_full10_proof':restored,'runtime':runtime,'old_weights_loaded':False,'training_performed':counts['optimizer_updates']>0}
+    if execution.is_batch_order_candidate(plan):report['mechanics_reuse_qualification']=docs['_batch_order_mechanics_reuse']
     if role=='warm':report['gradient_contact']=_training_gradient_probe(model,optimizer,ctx,counts)
     elif role=='cold':
         actual=checkpoints['REPLAYED_CURSOR002']['receipt_document'];reference=docs['reference_receipt']
@@ -701,6 +706,7 @@ def validate_gate(policy,plan,binding,*,admitted):
     return _initial_validate_gate(policy,plan,binding,admitted=admitted)
 
 def inspect(path,sha256,*,admitted):
+    if Path(path).name==execution.BATCH_ORDER_NAME+'_PLAN.json':return _inspect_training(path,sha256,admitted=admitted)
     if Path(path).name in{value+'_PLAN.json'for value in list(TRAINING_NAMES.values())+[execution.FIRST_SIDE_NAMES[r]for r in execution.TRAINING_ROLES]}:return _inspect_training(path,sha256,admitted=admitted)
     return _initial_inspect(path,sha256,admitted=admitted)
 
@@ -709,6 +715,7 @@ def execute(plan,binding,root,docs,counts):
     return _initial_execute(plan,binding,root,docs,counts)
 
 def run(path,sha256,*,preflight=False):
+    if Path(path).name==execution.BATCH_ORDER_NAME+'_PLAN.json':return _run_training(path,sha256,preflight=preflight)
     if Path(path).name in{value+'_PLAN.json'for value in list(TRAINING_NAMES.values())+[execution.FIRST_SIDE_NAMES[r]for r in execution.TRAINING_ROLES]}:return _run_training(path,sha256,preflight=preflight)
     return _initial_run(path,sha256,preflight=preflight)
 # END exact first-hit training extension.
@@ -730,6 +737,7 @@ def first_side_batch_support(known):
 
 
 def _first_side_gate(policy,plan,binding,*,admitted):
+    if execution.is_batch_order_candidate(plan):return _batch_order_gate(policy,plan,binding,admitted=admitted)
     role=plan['role'];training=role in execution.TRAINING_ROLES;schema=execution.first_side_schema(role)
     need(execution.is_first_side(plan)and plan['schema_version']==schema,'FIRST_SIDE_GATE_IDENTITY')
     need(all(policy.get(k)is(admitted and training if k in('training_enabled','native_training_enabled')else False)for k in FLAGS),'FIRST_SIDE_GLOBAL_FLAGS')
@@ -1007,5 +1015,76 @@ def require_first_side_completed_chain(result,terminal):
         and terminal.get('test_data_used')is False and terminal.get('claim')==result.get('claim')
         and type(result.get('claim'))is dict,'FIRST_SIDE_COMPLETED_CLAIM_AND_BOOKENDS')
 
+
+
+
+def _batch_order_schedule(plan):
+    order=execution.first_side_training_order(plan);support=plan['metadata']['batch_support'];flags=[support['any_first_side_by_batch'][i]for i in order]
+    need(plan['role']=='scientific'and support['batches']==3694 and support['tail_rows']==22 and all(type(v)is bool and v for v in flags),'BATCH_ORDER_FULL_SUPPORTED_SCI_PASS')
+    return {'batch_rows':96,'batches_per_pass':3694,'tail_rows':22,'logical_batches':3694,'update_flags':flags,'passes':1,'qualification_batch_order':[],'scope':execution.BATCH_ORDER_VISIT_SCOPE,'training_order_identity':plan['training_order_identity'],'canonical_batch_order':order}
+
+def _batch_order_gate(policy,plan,binding,*,admitted):
+    qualified=execution.batch_order_source_qualification(plan);scope=qualified['scope'];schema=execution.FIRST_SIDE_SCHEMAS['training']
+    need(all(policy.get(k)is(admitted if k in('training_enabled','native_training_enabled')else False)for k in FLAGS),'BATCH_ORDER_GLOBAL_FLAGS')
+    work=policy['current_work']['direction_low_adverse_work'];node=work['next_first_side_candidate']['batch_order_candidate'];gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get('scientific',{})
+    need(node['scope_authorization']==execution.BATCH_ORDER_SCOPE and node['source_preparation_authorized']is True and job.get('plan')==gate.get('plan')==binding and job.get('stage')==plan['stage']and node['source_qualification']==gate.get('source_qualification')==plan['source_qualification'],'BATCH_ORDER_SCOPE_NEW_SCI_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')and gate.get('execution_authorized')is admitted and gate.get('training_authorized')is admitted and gate.get('scientific_fit_authorized')is admitted and all(gate.get(k)is False for k in('bounded_optimizer_updates_authorized','TEST_authorized','relaunch_authorized'))and all(type(gate.get(k))is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),'BATCH_ORDER_ONE_USE_SCI_ONLY')
+    q=base.read(plan['source_qualification']);need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['operator']==plan['operator']and q['source_commit']==plan['source_commit']and q['scope_authorization']==execution.BATCH_ORDER_SCOPE and q['source_owner_scopes'][schema]==plan['source_owners'],'BATCH_ORDER_QUALIFIED_CURRENT_SOURCE')
+    if admitted:
+        need(work['active_stage']==plan['stage']and work['active_plan']==binding and work['prepared_plan']is None and gate['SOURCE_backup_verified']is True,'BATCH_ORDER_ACTIVE_PHYSICAL_SOURCE')
+        required=[binding,plan['source_qualification'],plan['operator'],*[v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json'],*[{'path':str(base.REPO/k),'sha256':v}for k,v in plan['source_owners'].items()],scope['preexisting_difference_qualification']]
+        previous._physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+
+def _batch_order_scientific_prerequisites(plan,docs,spec):
+    qualified=execution.batch_order_source_qualification(plan,docs['scope_authorization']);scope=qualified['scope'];baseline=qualified['baseline_source_owners']
+    first_side=execution.is_first_side(plan);names=execution.FIRST_SIDE_NAMES if first_side else TRAINING_NAMES;schema=plan['schema_version']if first_side else TRAINING_SCHEMA
+    support=plan['metadata']['batch_support'];flags=support['any_first_side_by_batch'if first_side else'any_risk_by_batch'];factory=docs['initial_result']['factory']
+    for role in('warm','cold'):
+        prior,result,terminal=(docs[role+'_'+key]for key in('plan','result','terminal'));binding=plan['inputs'][role+'_plan']
+        need(binding==scope['baseline_plans'][role]and plan['inputs'][role+'_result']==scope['baseline_results'][role],'BATCH_ORDER_PINNED_HISTORICAL_TECHNICAL')
+        need(execution.is_training(prior)and prior['name']==names[role]and prior['role']==result['role']==role
+             and prior['source_owners']==baseline and prior['recipe']==plan['recipe']and prior['architecture']==plan['architecture']
+             and prior['metadata']['model_contract']==spec and prior['metadata']['batch_support']==support
+             and prior['inputs']['scope_authorization']==scope['original_integration_scope']and all(prior['inputs'][k]==plan['inputs'][k]for k in execution.FIRST_SIDE_CORE_INPUTS-{'scope_authorization'}),'SCI_OWN_TECHNICAL_IDENTITY')
+        need(result['complete']is result['source_unchanged']is result['policy_unchanged']is result['all_input_bookends']is True
+             and result['factory']==factory and result['old_weights_loaded']is False and result['test_data_used']is False
+             and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and terminal['source_unchanged']is True
+             and terminal['test_data_used']is False and terminal['plan']==result['plan']==binding and terminal['claim']==result['claim']
+             and terminal['result']==plan['inputs'][role+'_result']and result['counts']==prior['limits']==execution.training_role_limits(role,plan['recipe'],flags)
+             and result['payload_guard']['denied_attempts']==result['direction_io_firewall']['denied_attempts']==0,'SCI_COMPLETED_OWN_TECHNICAL')
+        trajectory=result['trajectory']
+        need(trajectory['schema_version']==schema+'_trajectory'and trajectory['model_function']==plan.get('model_function',execution.MODEL_FUNCTION)
+             and trajectory['model_contract']==spec and trajectory['recipe']==plan['recipe']and trajectory['source_owners']==baseline
+             and trajectory['data_refs']=={k:plan['inputs'][k]for k in('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics')}
+             and trajectory['TRAIN_issue_ns_sha256']==docs['task_contract']['issue_ns_sha256']
+             and trajectory['TRAIN_source_rows_sha256']==docs['task_contract']['source_rows_sha256']
+             and trajectory['optimizer_parameter_names']==factory['optimizer_parameter_names']
+             and trajectory['schedule']==_training_schedule(prior),'SCI_OWN_TECHNICAL_TRAJECTORY')
+    warm,cold=docs['warm_result'],docs['cold_result'];need(warm['trajectory']==cold['trajectory'],'SCI_SAME_WARM_COLD_TRAJECTORY')
+    cr,rr,ar=(docs[k]for k in('warm_restore_receipt','warm_reference_receipt','cold_replay_receipt'));wc=warm['checkpoints'];cc=cold['checkpoints'];cp=docs['cold_plan']
+    need(set(wc)=={'CURSOR001','REFERENCE_CURSOR002'}and set(cc)=={'REPLAYED_CURSOR002'}
+         and wc['CURSOR001']['receipt']==plan['inputs']['warm_restore_receipt']and wc['REFERENCE_CURSOR002']['receipt']==plan['inputs']['warm_reference_receipt']
+         and cc['REPLAYED_CURSOR002']['receipt']==plan['inputs']['cold_replay_receipt']
+         and all(cp['inputs'][key]==plan['inputs'][value]for key,value in(('restore_plan','warm_plan'),('restore_result','warm_result'),('restore_terminal','warm_terminal'),
+             ('restore_receipt','warm_restore_receipt'),('reference_receipt','warm_reference_receipt')))
+         and cp['inputs']['restore_checkpoint']==cr['checkpoint'],'SCI_OWN_RESTORE_LINEAGE')
+    proof_keys={'trajectory','position','model_state','optimizer_state','scheduler_state','rng_state','training','optimizer_parameter_names','steps','scores'}
+    for slot,receipt,cursor in((wc['CURSOR001'],cr,1),(wc['REFERENCE_CURSOR002'],rr,2),(cc['REPLAYED_CURSOR002'],ar,2)):
+        need(slot['receipt_document']==receipt and slot['checkpoint']==receipt['checkpoint']and receipt['plan']==plan['inputs']['warm_plan']
+             and receipt['cursor']==cursor and receipt['cursor_semantics']=='selected_qualification_batch_count_not_scientific_TRAIN_prefix'
+             and receipt['selected_canonical_batches']==[0,3693]and receipt['outside']==factory['outside']and set(receipt['proof'])==proof_keys
+             and all(isinstance(v,str)and len(v)==64 and all(c in'0123456789abcdef'for c in v)for v in receipt['proof'].values()),'SCI_OWN_FULL10_RECEIPTS')
+    need(cold['restored_full10_proof']==cr['proof']and ar['proof']==rr['proof']and ar['parent_process']!=cr['parent_process']
+         and cold['cold_parity']=={'fresh_process':True,'full10_bitexact':True,'outside_bitexact':True},'SCI_FRESH_PROCESS_FULL10_PARITY')
+    gradient=warm['gradient_contact'];norms=np.asarray(gradient['readout_weight_gradient_norm2'],np.float64)
+    need(gradient['probe_has_risk']is True and gradient['all_direct_gradients_finite']is gradient['outside_support_direct_gradients_zero']is True
+         and norms.shape==((48,)if first_side else(48,2,3))and np.isfinite(norms).all()and np.all(norms>=0)
+         and (len(gradient['known_counts'])==48 if first_side else np.asarray(gradient['hazard_exposure_counts']).shape==np.asarray(gradient['event_counts']).shape==(48,2))
+         and gradient['parameter_gradient_witness']['encoder_data_gradient_L2']>0,'SCI_POSITIVE_AGGREGATE_ENCODER_CONTACT')
+    order=execution.first_side_training_order(plan);need([order[0],order[-1]]==cr['selected_canonical_batches']==[0,3693],'BATCH_ORDER_ENDPOINT_MECHANICS_COVERAGE')
+    docs['_batch_order_mechanics_reuse']={k:v for k,v in qualified.items()if k not in('scope','baseline_source_owners')}
+    docs['_batch_order_mechanics_reuse']['original_plans']={r:scope['baseline_plans'][r]for r in('initial','warm','cold')}
+    return [plan['inputs'][k]for k in TRAINING_SCI_INPUTS]+[cr['checkpoint'],rr['checkpoint'],ar['checkpoint']]
 
 if __name__=='__main__':main()

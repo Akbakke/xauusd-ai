@@ -392,7 +392,7 @@ def test_reverse_SCI_requires_own_reverse_warm_cold_and_receipt_visit_prefix(sci
 
 
 def test_reverse_mechanics_keeps_canonical_zero_96_gradient_probe_and_forward_owners_unchanged():
-    import ast,subprocess
+    import ast,subprocess,hashlib
     from pathlib import Path
     repo=Path(__file__).resolve().parents[1];file='gx1/audit/native_m5_horizon_path_study_v1.py'
     old=subprocess.check_output(['git','show','3b1c4075fd9d8a0eaaa279cb2f5bda8433516c83:'+file],cwd=repo,text=True)
@@ -403,7 +403,15 @@ def test_reverse_mechanics_keeps_canonical_zero_96_gradient_probe_and_forward_ow
         assert a[name]==b[name],name
     assert 'take=np.arange(96,dtype=np.int64)'in b['_gradient_probe']
     scope=owner.base.read(owner.ORDER_SCOPE)
-    for name,h in scope['frozen_other_runtime_owners'].items():assert owner.base.sha(repo/name)==h,name
+    capped='scripts/gx1_capped_run.sh'
+    for name,h in scope['frozen_other_runtime_owners'].items():
+        if name==capped:
+            historical=subprocess.check_output(['git','show','3b1c4075fd9d8a0eaaa279cb2f5bda8433516c83:'+name],cwd=repo)
+            assert hashlib.sha256(historical).hexdigest()==h,name
+        else:assert owner.base.sha(repo/name)==h,name
+    from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as first_side
+    current_scope=owner.base.read(first_side.BATCH_ORDER_SCOPE);pin=current_scope['immutable_owners'][capped]
+    assert pin['path']==str(repo/capped)and owner.base.sha(repo/capped)==pin['sha256']
 
 
 def test_reverse_logical_cursor_tracks_update_flags_without_reinterpreting_canonical_id():
@@ -414,3 +422,35 @@ def test_reverse_logical_cursor_tracks_update_flags_without_reinterpreting_canon
     assert schedule['canonical_batch_order'][:1]==[3693]
     assert train.position(schedule,3694)['completed_passes']==1
     assert train.position(schedule,3694)['optimizer_updates']==3694
+
+
+def fixed_first_side_prefix_case(cursor=256):
+    from tests.test_native_m5_first_hit_opportunity_execution_v1 import batch_order_test_identity
+    from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as first
+    identity=batch_order_test_identity();order=identity['canonical_batch_order']
+    trajectory={'schema_version':first.FIRST_SIDE_SCHEMAS['training']+'_trajectory','model_function':first.FIRST_SIDE_MODEL_FUNCTION,'schedule':{'training_order_identity':identity,'scope':first.BATCH_ORDER_VISIT_SCOPE,'qualification_batch_order':[],'canonical_batch_order':order,'logical_batches':3694}}
+    steps=[{'logical_index':i,'canonical_batch':k,'rows':22 if k==3693 else 96,'optimizer_update_applied':True}for i,k in enumerate(order[:cursor])]
+    return trajectory,steps
+
+@pytest.mark.parametrize('cursor',[1,256,3584,3694])
+def test_first_side_fixed_permutation_checkpoint_consumed_prefix(cursor):
+    trajectory,steps=fixed_first_side_prefix_case(cursor);actual=owner._fixed_first_side_checkpoint_prefix(trajectory,cursor,steps)
+    assert actual==trajectory['schedule']['canonical_batch_order'][:cursor]
+    assert(len(actual)==cursor and(actual[-1]==3693 if cursor==3694 else True))
+
+@pytest.mark.parametrize('fault',['wrong_visit','wrong_logical','short_steps','wrong_rows','wrong_model','qualification_prefix','wrong_scope','bad_order_hash'])
+def test_first_side_fixed_permutation_checkpoint_rejects_false_prefix(fault):
+    trajectory,steps=fixed_first_side_prefix_case();cursor=len(steps)
+    if fault=='wrong_visit':steps[1]['canonical_batch']=steps[2]['canonical_batch']
+    elif fault=='wrong_logical':steps[1]['logical_index']=2
+    elif fault=='short_steps':steps.pop()
+    elif fault=='wrong_rows':steps[1]['rows']=22
+    elif fault=='wrong_model':trajectory['model_function']='foreign'
+    elif fault=='qualification_prefix':trajectory['schedule']['qualification_batch_order']=[0,3693]
+    elif fault=='wrong_scope':trajectory['schedule']['scope']='one_complete_chronological_full_TRAIN_pass'
+    else:trajectory['schedule']['training_order_identity']['canonical_batch_order_sha256']='0'*64
+    with pytest.raises(ValueError):owner._fixed_first_side_checkpoint_prefix(trajectory,cursor,steps)
+
+def test_first_side_fixed_prefix_does_not_reclassify_legacy_schedules():
+    assert owner._fixed_first_side_checkpoint_prefix({'schedule':{'qualification_batch_order':[]}},1,[])is None
+    assert owner._fixed_first_side_checkpoint_prefix({'schedule':{'training_order_identity':{'schema_version':'legacy_reverse'}}},1,[])is None
