@@ -522,7 +522,7 @@ def _first_side_reboot_boot(value):
         and type(value['windows_boot_utc'])is str and value['windows_boot_utc'].endswith('Z')
         and type(value['wsl_boot_id'])is str and re.fullmatch('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',value['wsl_boot_id']),
         'PHYSICAL_REBOOT_BOOT_IDENTITY')
-    stamp=datetime.fromisoformat(value['windows_boot_utc'][:-1]+'+00:00')
+    stamp=datetime.fromisoformat(re.sub(r'(\.\d{6})\d(?=Z$)',r'\1',value['windows_boot_utc'])[:-1]+'+00:00')
     need(stamp.tzinfo is not None and stamp.utcoffset()==timezone.utc.utcoffset(stamp),'PHYSICAL_REBOOT_WINDOWS_UTC')
     return stamp
 

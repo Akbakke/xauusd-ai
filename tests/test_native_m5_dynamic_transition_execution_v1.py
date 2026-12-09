@@ -1024,3 +1024,26 @@ def test_direction_path_DEV_capped_rejects_ambient_authority(ambient):
     flags=re.search(r'# BEGIN GX1 DIRECTION PATH FROZEN DEV FLAGS 20261209\n.*?# END GX1 DIRECTION PATH FROZEN DEV FLAGS 20261209\n',shell,re.S).group(0)
     result=subprocess.run(['bash','-c','set -euo pipefail\n'+ambient+'\n'+flags],text=True,capture_output=True,env={'PATH':'/usr/bin:/bin'})
     assert result.returncode==75 and'FATAL:'in result.stderr
+
+
+@pytest.mark.parametrize('digit',['0','1','9'])
+def test_direction_path_windows_7digit_boot_timestamp_parses_without_changing_identity(digit):
+    from datetime import datetime,timezone
+    import copy
+    boot={'physical_windows_boot_id':19,'windows_boot_utc':'2026-12-09T12:59:23.500000'+digit+'Z',
+          'wsl_boot_id':'256388d1-07b8-422a-8fac-48863143a9e1'}
+    original=copy.deepcopy(boot)
+    actual=e._first_side_reboot_boot(boot)
+    assert actual==datetime(2026,12,9,12,59,23,500000,tzinfo=timezone.utc)
+    assert boot==original
+
+
+@pytest.mark.parametrize('suffix',['Z','+00:00'])
+def test_direction_path_INITIAL_metadata_accepts_actual_Windows_precision(suffix):
+    import importlib.util
+    from datetime import datetime,timezone
+    path=e.EVIDENCE/'gx1_direction_path_initial_metadata_prepare_20261209_002.py'
+    spec=importlib.util.spec_from_file_location('gx1_direction_path_timestamp_test',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    assert module.stamp('2026-12-09T12:59:23.5000000'+suffix)==datetime(2026,12,9,12,59,23,500000,tzinfo=timezone.utc)
+    with pytest.raises(ValueError):module.stamp('2026-12-09T12:59:23.500000+01:00')

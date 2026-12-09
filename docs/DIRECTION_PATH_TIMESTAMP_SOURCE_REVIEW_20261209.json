@@ -1,0 +1,71 @@
+{
+  "DATA_rebuild_required": false,
+  "MODEL_training_changed": false,
+  "NN_or_optimizer_started": false,
+  "TEST_used": false,
+  "distinct_latest_focused_PASS_nodes": 319,
+  "focused_receipts": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_001_RECEIPT.json",
+      "sha256": "63596f5239224357c5a0c4744b849632279f8838c85c7d9347e3c4ac32bddafb"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_002_RECEIPT.json",
+      "sha256": "214e8fd124937b717b38cf634b63f18103b43a3b3c75a402972ed05e4ddd8d1b"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_003_RECEIPT.json",
+      "sha256": "039d3f1c5b87c486923dfcc2a2932db11b75222038203e4341e4c1db6877ceb6"
+    }
+  ],
+  "fresh_complete_suite_claimed": false,
+  "genuine_DATA_model_contract_sha256": "ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641",
+  "genuine_INITIAL_PLAN_or_claim_created": false,
+  "immutable_original_metadata_preparer": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_initial_metadata_prepare_20261209_001.py",
+    "sha256": "fee2eace68699b22c70d55b15332b0ff3c85a17c4e9e71e6a75b7920cf742f6e"
+  },
+  "independent_physical_review": "readiness verified existing4d247 helper already canonicalizes raw7boot+event12 and TRAIN25691 receives<=6observed/runtime/power/compactedboot; no other measured parser blocker.",
+  "initial_metadata_preparer": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_initial_metadata_prepare_20261209_002.py",
+    "sha256": "90e1788f7349af74323c526070b62bb076ff3701f263e0544e4da71628a26da8"
+  },
+  "latest_execution_module_tests": 230,
+  "minimal_fix": "Parse-local truncation of exactly7 to6 fractional digits for supported WindowsUTC strings; original signed/host timestamp strings and boot IDs remain unchanged. Existing Z/UTC/order/role guards retained.",
+  "new_timestamp_nodes": 5,
+  "observed_blocker": {
+    "actual_windows_boot_utc": "2026-12-09T12:59:23.5000000Z",
+    "error": "Python3.10 fromisoformat rejects Windows7 fractional digits before PLAN/CLAIM/model/NN/CUDA construction.",
+    "failed_metadata_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_INITIAL_20261209_001_METADATA_STDIO_001.log",
+      "sha256": "de7c7b718a880001e5827da32afb8b0ffb0c20c2494a3d73ea6dc920d6971095"
+    },
+    "host_inventory": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_INITIAL_HOST_INVENTORY_20261209_001_OBSERVATION.json",
+      "sha256": "0988a990b65f985177f04fa62bf8ddee922373d21c10167718b26c188915a012"
+    }
+  },
+  "parent_review": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_TRAINING_SOURCE_REVIEW_20261209.json",
+    "sha256": "2e860c10aeaa995ce0c0e37e1c046dcce1486e305c20bc6289e4f06d7950c658"
+  },
+  "previous_commit": "60320185d4904657667bc77c7052b7090940fe8b",
+  "schema_version": "gx1_direction_path_timestamp_source_review_v1",
+  "source_files": [
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py",
+      "sha256": "c42bec79c507719b7a94e14eab49b8bd66f4ec2575a6d0723280ffb1c7470985"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_execution_v1.py",
+      "sha256": "19c141020a0b7625cb4c3b10c83d248e086a437424719121690b24b869b30ec5"
+    }
+  ],
+  "status": "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
+  "unchanged_four_math_owners": {
+    "gx1/contracts/market_state_native_m5_targets_v1.py": "7d4d8d288d6137bff0997362b614fafd37d3de042c49a488b5d4fc05a2f452e9",
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "bbebba22500e02a04b52c78314b31f82a7d43add3460f89b8344f839e4586210",
+    "gx1/contracts/native_m5_low_adverse_targets_v1.py": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25",
+    "gx1/models/native_m5_low_adverse_mean_v1.py": "3efc93d48467d0331d716265e61afbaf62cd588305efbebdc2bc43108dcd851a"
+  }
+}
