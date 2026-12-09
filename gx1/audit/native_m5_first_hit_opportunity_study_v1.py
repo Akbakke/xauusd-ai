@@ -2087,7 +2087,7 @@ def _dynamic_training_scope(plan,scope):
         and scope['data_scope_authorization']==DYNAMIC_SCOPE and scope['source_preparation_authorized']is True
         and all(scope[k]is False for k in('execution_authorized','genuine_payload_reads_authorized','genuine_native_model_or_optimizer_work_authorized',
             'training_authorized','TEST_authorized'))and scope['recipe']==plan['recipe']and scope['architecture']==plan['architecture']
-        and all(plan['source_owners'].get(k)==v['sha256']for k,v in scope['immutable_math_owners'].items()),
+        and all(type(v)is str and plan['source_owners'].get(k)==v for k,v in scope['immutable_math_owners'].items()),
         'DYNAMIC_TRAINING_EXPLICIT_SOURCE_SCOPE')
     need({'gx1/audit/native_future_state_training_v1.py','gx1/audit/qualify_native_m5_full_gc_direction_v1.py'}<=set(plan['source_owners']),
         'DYNAMIC_TRAINING_FULL10_OWNERS')

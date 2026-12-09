@@ -96,6 +96,28 @@
     "strict_physical_consumer_vs_actual_helper": "joint_goal_review, no blocker; sourceonly/config and initial-pre exception distinct from optimizer"
   },
   "learning_generalization_or_economic_edge_proven": false,
+  "measured_training_scope_SHA_ABI_correction": {
+    "INITIAL003_reused": "authentic unchanged numerical function/data/recipe/full INITIALchain/FINAL; cross-HEAD source-equality is not a production INITIAL prerequisite",
+    "changes": {
+      "gx1/audit/native_m5_first_hit_opportunity_study_v1.py": [
+        "_dynamic_training_scope"
+      ],
+      "gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py": [
+        "dynamic_training_launch_facts",
+        "require_dynamic_physical_reboot"
+      ]
+    },
+    "focused_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SCOPE_SHA_ABI_CPU_20261209_001_RECEIPT.json",
+      "sha256": "1c1beb52ee9d5e43f0335b00c750d5f87ee868f2819324cf3e90553026cb92b5"
+    },
+    "genuine_optimizer_work_performed": false,
+    "private_metadata_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_training_metadata_prepare_20261209_002.py",
+      "sha256": "758ed835d4f8f4fd22b75037668cd412e05b2445ec2048ba906a372b7275eda2"
+    },
+    "scope_immutable_math_owners": "four path-to-SHA-string entries; original scope unchanged"
+  },
   "model_contract_sha256": "ade320ef2e5188b5f16b15d8582889ff6a548ed451f9805636046372ffd9a276",
   "observed_utc": "2026-12-09T11:21:53.526475+00:00",
   "physical_blocker": {

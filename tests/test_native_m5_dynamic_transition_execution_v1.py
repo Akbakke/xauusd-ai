@@ -7,6 +7,9 @@ import pytest
 from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as e
 
 
+# Actual immutable_math_owners string-map ABI from signed TRAIN scope d349ffa1.
+DYNAMIC_MATH_OWNERS = {'gx1/contracts/market_state_native_m5_targets_v1.py': 'dd501928af3c0ef35e25e1a377eedd3b735a065fcd7a5911896a6abae012d605', 'gx1/contracts/market_state_ta_integrated_objective_v1.py': '01d3be6ce5d865f61d87bb0120b46a6825c15ca25f1a29f15d400bfca0171c31', 'gx1/contracts/native_m5_low_adverse_targets_v1.py': '24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25', 'gx1/models/native_m5_low_adverse_mean_v1.py': '838aa01859e77208205bfae835de9469378d9d321ba89b374dd88620704b5163'}
+
 @pytest.fixture
 def campaign(tmp_path, monkeypatch):
     repo = tmp_path / 'repo'; runs = tmp_path / 'runs'
@@ -182,7 +185,7 @@ def training_campaign(tmp_path,monkeypatch):
         'gx1/audit/native_ta_feature_evidence_v1.py','gx1/audit/native_future_state_training_v1.py',
         'gx1/audit/qualify_native_m5_full_gc_direction_v1.py','gx1/contracts/native_m5_direction_io_firewall_v1.py',
         'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh'}
-    owners={key:'b'*64 for key in required};support={'any_known_by_batch':[True]*3694}
+    owners={key:'b'*64 for key in required};owners.update(DYNAMIC_MATH_OWNERS);support={'any_known_by_batch':[True]*3694}
     def make(role):
         keys=e.DYNAMIC_TRAINING_CORE_INPUTS|(e.DYNAMIC_TRAINING_COLD_INPUTS if role=='cold'else e.DYNAMIC_TRAINING_SCI_INPUTS if role=='scientific'else set())
         binary={'feature_archive','target_arrays','dynamic_target_arrays','initial_prediction'}|({'warm_checkpoint'}if role=='cold'else set())
@@ -198,7 +201,7 @@ def training_campaign(tmp_path,monkeypatch):
         scope={'schema':e.DYNAMIC_TRAINING_SCHEMA,'model_function':e.DYNAMIC_MODEL_FUNCTION,'roles':['warm','cold','scientific'],
             'names':e.DYNAMIC_TRAINING_NAMES,'data_scope_authorization':data_scope,'source_preparation_authorized':True,
             'own_INITIAL':{'name':initial,'role':'initial','actual_references_required_at_plan_admission':True},
-            'data':{'result':inputs['data_result'],'terminal':inputs['data_terminal']},'immutable_math_owners':{},
+            'data':{'result':inputs['data_result'],'terminal':inputs['data_terminal']},'immutable_math_owners':copy.deepcopy(DYNAMIC_MATH_OWNERS),
             'recipe':copy.deepcopy(e.RECIPE),'architecture':{'test_only':True},'model_contract_sha256':'c'*64,'global_TRAIN_M':14925463,
             **dict.fromkeys(('execution_authorized','genuine_payload_reads_authorized','genuine_native_model_or_optimizer_work_authorized','training_authorized','TEST_authorized'),False)}
         monkeypatch.setattr(e,'_first_side_reboot_read',lambda *a,**k:scope)
@@ -231,6 +234,15 @@ def test_dynamic_training_exact_counts_IO_and_core23_roles(training_campaign,rol
     assert p['limits']['score_calls']==(4 if role=='scientific'else 0)
     assert e.launch_facts(path,'a'*64)==facts and e.physical_io(p)==p['physical_io']
     assert e.is_training(p)and not Path(p['output_root']).exists()
+
+
+def test_dynamic_training_scope_binds_actual_SHA_string_math_map(training_campaign):
+    path,p=training_campaign('warm')
+    assert all(type(v)is str for v in DYNAMIC_MATH_OWNERS.values())
+    assert e.dynamic_training_launch_facts(path,'a'*64)['role']=='warm'
+    p['source_owners'][next(iter(DYNAMIC_MATH_OWNERS))]='0'*64
+    with pytest.raises(ValueError,match='DYNAMIC_TRAINING_QUALIFIED_OWNER_CLOSURE'):
+        e.dynamic_training_launch_facts(path,'a'*64)
 
 
 @pytest.mark.parametrize('fault',['wrong_initial001','scope','data_scope','INITIAL_weight','SCI_weight','collapsed_ref',
@@ -298,7 +310,7 @@ def dynamic_reboot_case(tmp_path,monkeypatch,*,fault=None,prior_boot=None):
     collector={'path':str(tmp_path/'collector.py'),'sha256':'3'*64}
     role='cold'if prior_boot is not None else'warm';name=e.DYNAMIC_TRAINING_NAMES[role]
     plan={'schema_version':e.DYNAMIC_TRAINING_SCHEMA,'model_function':e.DYNAMIC_MODEL_FUNCTION,'role':role,'name':name,
-        'stage':name.lower(),'source_commit':'a'*40,'source_owners':{'model.py':'b'*64}}
+        'stage':name.lower(),'source_commit':'a'*40,'source_owners':copy.deepcopy(DYNAMIC_MATH_OWNERS)}
     before={'physical_windows_boot_id':51,'windows_boot_utc':'2026-12-09T00:00:00.000000Z','wsl_boot_id':'11111111-1111-1111-1111-111111111111'}
     after={'physical_windows_boot_id':52,'windows_boot_utc':'2026-12-09T01:00:00.000000Z','wsl_boot_id':'22222222-2222-2222-2222-222222222222'}
     if fault=='same_windows':after['physical_windows_boot_id']=51
@@ -360,7 +372,8 @@ def dynamic_reboot_case(tmp_path,monkeypatch,*,fault=None,prior_boot=None):
         policy['old_warm']={'plan':prior_plan,'physical_reboot':prior,'claimed_invocations':1,'completed_invocations':1}
         jobs['warm']={'plan':prior_plan,'stage':'old_warm'}
     training=e.DYNAMIC_TRAINING_SCOPE
-    documents[training['path']]={'immutable_math_owners':{'model.py':{'sha256':'b'*64}}}
+    documents[training['path']]={'immutable_math_owners':copy.deepcopy(DYNAMIC_MATH_OWNERS)}
+    if fault=='math_owner':documents[training['path']]['immutable_math_owners'][next(iter(DYNAMIC_MATH_OWNERS))]='0'*64
     required={r['path']:r['sha256']for r in catalog+[helper,backup,collector,training,e.DYNAMIC_SCOPE]}
     if fault=='missing_dependency':required.pop(dispatch_ref['path'])
     manifest=put('SOURCE_MANIFEST.json',{'plan':authority,'run_id':name,'label':'SOURCE','files':[{'path':p,'sha256':h}for p,h in required.items()]})
@@ -384,6 +397,12 @@ def test_dynamic_optimizer_reboot_has_distinct_scope_role_and_physical_SOURCE_au
 def test_dynamic_reboot_fails_closed_before_any_optimizer_work(tmp_path,monkeypatch,fault):
     plan,binding,bound=dynamic_reboot_case(tmp_path,monkeypatch,fault=fault)
     with pytest.raises(ValueError):e.require_dynamic_physical_reboot(plan,binding,bound)
+
+
+def test_dynamic_optimizer_reboot_rejects_wrong_SHA_in_actual_string_math_scope(tmp_path,monkeypatch):
+    plan,binding,bound=dynamic_reboot_case(tmp_path,monkeypatch,fault='math_owner')
+    with pytest.raises(ValueError,match='DYNAMIC_PHYSICAL_REBOOT_SOURCE_ONLY_SCOPE_UNCHANGED_NUMERICS'):
+        e.require_dynamic_physical_reboot(plan,binding,bound)
 
 
 @pytest.mark.parametrize('prior_boot',[52,53])

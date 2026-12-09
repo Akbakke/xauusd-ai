@@ -10,6 +10,9 @@ from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as execut
 from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
 
 
+# Actual immutable_math_owners string-map ABI from signed TRAIN scope d349ffa1.
+DYNAMIC_MATH_OWNERS = {'gx1/contracts/market_state_native_m5_targets_v1.py': 'dd501928af3c0ef35e25e1a377eedd3b735a065fcd7a5911896a6abae012d605', 'gx1/contracts/market_state_ta_integrated_objective_v1.py': '01d3be6ce5d865f61d87bb0120b46a6825c15ca25f1a29f15d400bfca0171c31', 'gx1/contracts/native_m5_low_adverse_targets_v1.py': '24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25', 'gx1/models/native_m5_low_adverse_mean_v1.py': '838aa01859e77208205bfae835de9469378d9d321ba89b374dd88620704b5163'}
+
 def ref(name):return {'path':'/synthetic/'+name,'sha256':'a'*64}
 
 
@@ -215,9 +218,13 @@ def test_TRAIN_source_scope_is_distinct_from_authenticated_DATA_scope():
         'gx1/audit/qualify_native_m5_full_gc_direction_v1.py':'a'*64})
     scope={'schema':execution.DYNAMIC_TRAINING_SCHEMA,'model_function':execution.DYNAMIC_MODEL_FUNCTION,
         'roles':['warm','cold','scientific'],'names':execution.DYNAMIC_TRAINING_NAMES,'data_scope_authorization':owner.DYNAMIC_SCOPE,
-        'source_preparation_authorized':True,'recipe':plan['recipe'],'architecture':plan['architecture'],'immutable_math_owners':{},
+        'source_preparation_authorized':True,'recipe':plan['recipe'],'architecture':plan['architecture'],'immutable_math_owners':copy.deepcopy(DYNAMIC_MATH_OWNERS),
         **dict.fromkeys(('execution_authorized','genuine_payload_reads_authorized','genuine_native_model_or_optimizer_work_authorized','training_authorized','TEST_authorized'),False)}
+    plan['source_owners'].update(DYNAMIC_MATH_OWNERS)
     owner._dynamic_training_scope(plan,scope)
+    key=next(iter(DYNAMIC_MATH_OWNERS));plan['source_owners'][key]='0'*64
+    with pytest.raises(ValueError,match='DYNAMIC_TRAINING_EXPLICIT_SOURCE_SCOPE'):owner._dynamic_training_scope(plan,scope)
+    plan['source_owners'][key]=DYNAMIC_MATH_OWNERS[key]
     plan['inputs']['scope_authorization']=owner.DYNAMIC_SCOPE
     with pytest.raises(ValueError,match='DYNAMIC_TRAINING_EXPLICIT_SOURCE_SCOPE'):owner._dynamic_training_scope(plan,scope)
 

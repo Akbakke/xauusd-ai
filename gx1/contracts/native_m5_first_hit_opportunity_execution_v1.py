@@ -1280,7 +1280,7 @@ def dynamic_training_launch_facts(path,sha256):
     need(type(owners)is dict and required<=set(owners)and type(plan.get('source_owner_count'))is int
         and plan['source_owner_count']==len(owners)
         and all(type(value)is str and re.fullmatch('[0-9a-f]{64}',value)for value in owners.values())
-        and all(owners.get(key)==ref['sha256']for key,ref in scope['immutable_math_owners'].items()),
+        and all(type(digest)is str and owners.get(key)==digest for key,digest in scope['immutable_math_owners'].items()),
         'DYNAMIC_TRAINING_QUALIFIED_OWNER_CLOSURE')
     for key in owners:need(not Path(key).is_absolute()and '..'not in Path(key).parts,'DYNAMIC_TRAINING_OWNER_PATH')
     operator=_typed_ref(plan.get('operator'));q=_typed_ref(plan.get('source_qualification'))
@@ -1345,7 +1345,7 @@ def require_dynamic_physical_reboot(plan,binding,bound_metadata):
         and scope['model_function']==DYNAMIC_MODEL_FUNCTION and scope['roles']==['initial','warm','cold','scientific']
         and scope['names']=={'initial':DYNAMIC_NAMES['initial'],**DYNAMIC_TRAINING_NAMES}
         and scope['receipt_schema']==DYNAMIC_REBOOT_SCHEMA
-        and all(plan['source_owners'].get(k)==v['sha256']for k,v in training_scope['immutable_math_owners'].items()),
+        and all(type(v)is str and plan['source_owners'].get(k)==v for k,v in training_scope['immutable_math_owners'].items()),
         'DYNAMIC_PHYSICAL_REBOOT_SOURCE_ONLY_SCOPE_UNCHANGED_NUMERICS')
     receiptref=_typed_ref(gate['physical_reboot']);receipt=_first_side_reboot_read(receiptref,sealed=True)
     need(receipt['schema_version']==receipt_schema and receipt['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
