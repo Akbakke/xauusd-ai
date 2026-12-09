@@ -151,7 +151,7 @@ def test_actual_decodes_are_fields59_not_inventory76_and_limits_are_canonical():
     assert owner.dynamic_role_limits('data')['failed_target_arrays_decoded']==25
     assert owner.dynamic_role_limits('data')['NPZ_file_SHA_checks']==5
     assert owner.dynamic_role_limits('initial')['dynamic_target_arrays_decoded']==25
-    assert owner.dynamic_role_limits('initial')['score_calls']==2
+    assert owner.dynamic_role_limits('initial')['score_calls']==3
     assert owner.dynamic_output_names('data')==execution.dynamic_output_names('data')
     assert len(owner.dynamic_output_names('data'))==6 and len(owner.dynamic_output_names('initial'))==5
 

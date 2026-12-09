@@ -4,7 +4,7 @@
 
 Status eies bare av NEXT_RUN_POLICY.json:
 current_work.direction_low_adverse_work.dynamic_state_transition_work.
-Aktuell status er M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION.
+Aktuell status er M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_527_CPU_PASS_HOST_AVAILABILITY_PENDING.
 Ingen aktiv eller klargjort numerisk jobb; alle seks globale treningsporter er false.
 Goal-thread: 01a2574c-5060-7e32-82b8-183a5387018e.
 
@@ -142,7 +142,127 @@ Framtidig økonomi må omfatte alle valgte handler og åpne posisjoner, med
 forhåndsvalgt alltidLONG/kjøp-og-hold på lange horisonter.
 
 Recovery-kilde: [128fokusertePASS og begrensninger](docs/M5_DYNAMIC_STATE_TRANSITION_ZERO_SUPPORT_RECOVERY_REVIEW_20261209.json).
-Alle128nodene bestod med20filers før/etter-binding,0fail/error/skip. AST9,
+Alle128nodene bestod med20filers før/etter-binding,0fail/error/skip. AST10,
 bashsyntax, endrede-linjers stale-workspace-scan og diffcheck består. Fryste
 079/14cec/440a/45da/312-kjerner uendret. Nyprivatadapter6fcde6fa og
 OPS e8c6b616 er kildekvalifisert, ikke faktisk fysiskbevaring.
+
+Recovery-kilde er pushet på HEAD53e598e9c, ny Q med306eiere er registrert.
+Egen preserveringsplan er PREPARED; bare fysisk bevaring er autorisert.
+
+Egen failed-preservation25medlemmer er faktisk separatMac F_FULLFSYNC/SHA/memberreadback-
+verifisert: manifestbc01f4d1,receiptce6016ee. Original001FAILED/null er uendret.
+DATA002 er nå PREPARED_NOT_ADMITTED med egen plan,16inputs/6JSON/IO7,
+ingen raw/FSM/projeksjon/NPZ-republisering. Egen SOURCE og eksakt preflight gjenstår.
+
+DATA002 eksakt preflight001 bestod noCLAIM/noPAYLOAD/noMODEL; SOURCEkopi gjenstår.
+
+DATA002 SOURCE343medlemmer fysiskverifisert. Én metadata-recovery er innrømmet; kilde/policy fryses til terminal.
+
+DATA002 terminal=COMPLETE, exit=0. Original001 er fortsatt FAILED/null; ingen relaunch.
+
+## Ekte recoveryDATA002 er nå fullført og kvalifisert
+
+DATA002 planb7b2368b fullførte5,635560s/exit0;counts eksakte,IO7/5SHA/0denials.
+Base19+failed25 ble dekodet,0raw/FSM/projeksjon/NPZ-publisering/NN/optimizer.
+Nye task8f83a4e8/stats19be5e1a/q244f288c er egne6JSON; original001
+state3de54482/targets0feeb653/certf57869c1 er uendret og fysiskbevart.
+M=11931025+1627907stateunion+1366531førsteturn=14925463.
+Bare D1quiet er UNFITTED_uniform_pseudocount_reference med[0,0]/0,5/logit0.
+Teknisk datareadiness er ikke full4-/quietlæring; gammel001FAILED/null består.
+RESULT11b4703c/launch83b9eeff; uavhengig JSONreviewa8fe643b kontrollerte
+12boundJSONs, alle20prioraritmetikker og akser uten ny payload-/NN-kjøring.
+SOURCE343: manifest67572070/receipt147175ae. FINAL19: manifest217d051d/
+receipt5afeda5e. Alle faktiske fysiskepar har separatMac F_FULLFSYNC/SHA/memberreadback.
+Ingen70INITIAL er utført ennå. Neste er fersk runtime/egenmodellkontrakt og
+metadata-/SOURCE-/engangsadmisjon for INITIAL001, full354550TRAIN0updates.
+Ingen optimizerrolle er åpnet; kilde/HEAD53e598e9c/Q2c05e994/306eiere består.
+
+Egen INITIAL-plan af88f9b6 er PREPARED_NOT_ADMITTED. Puremetadata55b9374a
+verifiserer ny70kontraktade320ef, aktuell Windowsboot14/HEAD53e598e9c og
+18inputs/15payloadopens, uten NN/optimizer/CUDAcontext/payloadåpning.
+Alle5inputbevaringspar dekker feature/base/dynamic/recipe/DATA-resultatene.
+Dette er ikke en optimizerrebootkvittering; INITIAL har0updates.
+
+## Målt maskinvareblokkering før70INITIAL
+
+INITIAL001 har ingenCLAIM/outputroot, fortsatt0/0/0 og ikke innrømmet.
+Preflight001 stanset75 ved signertbridge2s-timeout. Preflight002 fikk
+signert telemetri og stanset75 ved host_cbs_reboot_pending. Vaktene er
+uendret. Bare første årsak er ubevist; andre er faktisk WindowsCBS-tilstand.
+Ingen SOURCE/FINAL for denne INITIAL-planen er laget ennå.
+Før PC-restart skal fersk uendret collector e8a962b0 måle hele vertens
+reelle tomgang; gammel50reboot-adapter495eb8d6 er IKKE autoritet for70.
+Ved faktiskrestart må INITIAL få ny exact002plan med fersk boot/runtime,
+aldri overskrive immutable boot14plan001 eller late som den er konsumert.
+Minste nødvendige kildeendring er exactINITIAL002-admisjon og kvalifisert
+physical/rebootmetadataadapter; ingen modell/tap/targets/optimizerrolle endres.
+
+## Neste kildebølge mens Windows-avklaring er pending
+
+Fersk uendret e8a-collector a82ac822 målte boot14 og komplett inventory,
+CBS=true,WU=true,active_installers=[],reboot_in_progress=false. Men28aktive
+workload-registreringer og28ukjente prosesser, inkludert ChatGPT/Codex/Node.
+Ingen prosess ble stoppet; ingen PC-restart ble forsøkt. Brukeren er spurt
+asynkront om når annet Windowsarbeid er ferdig. Ikke omstart uten fersk
+verifisert wholehost-tomgang; ingen omklassifisering etter navn alene.
+
+INITIAL001boot14-plan af88f9b6 er nå NOT_ADMITTED_SUPERSEDED_FOR_REQUIRED_MAINTENANCE_BOOT,
+fortsatt0CLAIM/0completed/0remaining, ikke en konsumert jobb. NyexactINITIAL
+heter M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002 og lages først med fersk
+postmaintenance-runtime. Modell/tap/targets er uendret, kontraktade320ef.
+
+Root eier execution/capped/reboot/policy/launch. Readiness eier studyworker
+med ekte70 WARM/COLD/énSCI + tester. Joint eier nycampaign-backupadapter/test.
+Evaluation eier frozenDEV worker/contract/test. Ingen agenter kjører jobs/
+imports/heavytests/reboot eller committer. Alle6globale treningsporter=false.
+Ved sourcefreeze kjøres én koordinert fokusert cappedCPUbølge, ikke parallelle
+heavyjobber. Privatehistorikk079/14cec/440a/45da/312/6fc bevares uendret.
+Nye source-scope-filer forTRAINING ogFROZEN_DEV er source-only; faktiske
+framtidigeINITIAL/SCIrefs er ikke gjettet, de kreves autentisert ved admission.
+
+## Ny kampanjekilde – kontrollert, HEAD/Q-binding gjenstår
+
+INITIAL002/WARM/COLD/SCI/frozenDEV er implementert; ingen faktisk70baseline,
+optimizer ellerDEV kjørt. Source-matematikk/targets/modelade320ef er uendret.
+NyeSOURCE-scope1f0229(TRAIN)/04392f(DEV), campaignbackup7e7c01/scope0da657
+og fysiskhelper9bca48/scope2550c4 er source-only. De gir ingen handling.
+Allehistoriske079/14cec/440a/45da/312/6fc/495/60d/e8a er uendret.
+
+FokusertCPU001 hadde491noder: 488PASS/3FAIL. Alle3feil var ufullstendige
+trainingfixtures: UNKNOWN-firstturn var feilaktigTrue, og en fakeplan manglet
+architecture. Direction var allerede korrekt0 påukjente rader; ingen
+produksjonsvalidering ble svekket. Kun disse2fixturelinjene ble rettet.
+002kjørte bare berørt20nodersmodul og bestod. 471uendredePASS gjenbrukes:
+491distinkte latestPASS, ikke en nyfersk 491suite. Begge34filers ekte
+før/etterbokender erTrue; originale feil/JUnit/receipts bevares iE.
+Primitive score_calls er nå eksplisittINITIAL3/SCI4/DEV4; summering er ikke skårkall.
+DEV model-only restore validerer også alle SCI-steprecords mot eksakt
+chronologicalschedule før copy, med resealednegativregresjon.
+
+Aktuell rootarbeid: dokumentere/commit/push og gi ferskHEAD/Q-binding;
+siste exactDEVphysicalSOURCE/FINAL-adapter og kunnytest kvalifiseres før
+endeligkildestopp. Ingen aktivejobs. Windowsbrukersavklaring er fortsatt
+pending; ingen PC-restart/andreprosesserstopp eller baselineadmisjon.
+
+## Samlet ny kilde og alle bevaringsruter kontrollert
+
+[Samlet kampanjekilde](docs/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_SOURCE_REVIEW_20261209.json).
+491latestPASS +nyfrossenDEV-backup36=527distinktePASS. Konkret471uendrede
+001PASS+20berørtfixture-rerun+36nyenoder, ikke en nyfersk527suite.
+Før/etter34/34/37filer erTrue. Alle5nye testfiler/endrede Pythonfiler harAST,
+bashsyntax/stale-workspace-added-lines/diffcheck består. Numeriske modell-/
+target-/objective-eiere er byteuendret fra DATA002-kvalifikasjonen.
+
+NyDEVphysicaladapter66929e30/scope8560bf8e lukker egen SOURCE/FINAL uten
+inputpayloadrecopy; SOURCEonly/negativequalification/actualSCIrestore bevares.
+Campaign7e7c01/scope0da657 bareINITIAL002/WARM/COLD/SCI. PrivateQ skal binde
+riktigbackupoperator perprofil; fremtidig WARM/COLD/SCI BACKUP_PLAN må ha
+både physical_backup_scope=0da og physical_reboot_scope=2550. Allehelpers
+er kildekvalifisert, ingen faktisk nykampanje-copy/reboot/NN-jobb er startet.
+
+Fortsatt gjenstår: commit/push/ferskHEAD+separateQ for f9initial,1ftraining,
+043DEV; verifisertPCtilgjengelighet og ferskcompletewholehosttomgang;
+én eksplisitt nonforce-maintenance-reboot om fortsatt nødvendig; faktisk
+INITIAL0020updatebaseline+FINAL; deretter egenWARM/COLD/reboot/full10,
+énSCI/ferskegenreboot og frossenJuneDEV. Ingen gamle engangsjobber relanseres.

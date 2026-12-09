@@ -184,6 +184,7 @@ TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold
 
 
 def is_training(plan):
+    if is_dynamic_training(plan):return True
     if is_joint_training(plan):return True
     return type(plan)is dict and (plan.get('schema_version')==TRAINING_SCHEMA or
         (plan.get('schema_version')==FIRST_SIDE_SCHEMAS['training']and is_first_side(plan)))
@@ -223,6 +224,7 @@ def training_output_names(role,recipe=None):
 
 
 def training_physical_io(plan):
+    if is_dynamic_training(plan):return dynamic_training_physical_io(plan)
     if is_joint_training(plan):return joint_training_physical_io(plan)
     if is_first_side(plan):return first_side_physical_io(plan)
     role=plan.get('role');need(role in TRAINING_NAMES and plan.get('name')==TRAINING_NAMES[role]
@@ -236,6 +238,7 @@ def training_physical_io(plan):
 
 
 def training_launch_facts(path,sha256):
+    if is_dynamic_training(read_plan(path,sha256)):return dynamic_training_launch_facts(path,sha256)
     if is_joint_training(read_plan(path,sha256)):return joint_training_launch_facts(path,sha256)
     if is_first_side(read_plan(path,sha256)):return first_side_launch_facts(path,sha256)
     p=read_plan(path,sha256);role=p.get('role');name=TRAINING_NAMES.get(role)
@@ -292,7 +295,9 @@ def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,ar
     facts=training_launch_facts(path,sha256);plan=read_plan(path,sha256);args=sys.argv if argv is None else argv
     preflight=args[-1:]==['--preflight']
     reboot={}
-    if (is_first_side(plan)or is_joint_training(plan))and not preflight:
+    if is_dynamic_training(plan)and not preflight:
+        reboot={'physical_reboot':require_dynamic_physical_reboot(plan,{'path':str(path),'sha256':sha256},bound_metadata)}
+    elif (is_first_side(plan)or is_joint_training(plan))and not preflight:
         reboot={'physical_reboot':require_first_side_physical_reboot(plan,{'path':str(path),'sha256':sha256},bound_metadata)}
     expected_args=['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight']if preflight else[])
     need(type(role)is str and role in TRAINING_ROLES and facts['role']==role and Path(Path.cwd()if cwd is None else cwd)==REPO
@@ -304,6 +309,9 @@ def require_training_execution(path,sha256,role,*,bound_metadata,environ=None,ar
          and bound_metadata.get('output_root')==facts['output_root']and type(bound_metadata.get('policy'))is dict
          and type(bound_metadata.get('payload_guard'))is dict and type(bound_metadata['payload_guard'].get('physical_payload_opens'))is dict
          and type(bound_metadata.get('documents'))is dict,'TRAINING_INSPECTED_METADATA')
+    if is_dynamic_training(plan):
+        need(bound_metadata['payload_guard']['physical_payload_opens']=={}
+            and bound_metadata['payload_guard'].get('denied_attempts',0)==0,'DYNAMIC_TRAINING_ZERO_PRECLAIM_PAYLOAD')
     env=os.environ if environ is None else environ;expected=training_environment_binding(path,sha256,role,facts['execution'])
     need(all(not k.startswith(PREFIX)or k in expected for k in env)
          and all(v in('false','')for k,v in env.items()if k.startswith('GX1_NATIVE_')and not k.startswith(PREFIX))
@@ -979,7 +987,7 @@ DYNAMIC_SCOPE = {'path': str(EVIDENCE / 'M5_DYNAMIC_STATE_TRANSITION_SOURCE_2026
     'sha256': 'f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b'}
 DYNAMIC_FAILED_DATA_NAME = 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001'
 DYNAMIC_NAMES = {'data': 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002',
-                 'initial': 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001'}
+                 'initial': 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002'}
 DYNAMIC_DATA_INPUTS = {'scope_authorization', 'task_contract', 'target_certificate', 'fit_statistics',
     'target_arrays', 'native_manifest', 'normalization', 'input_binding', 'recipe_reference',
     'failed_state_tape', 'failed_target_arrays', 'failed_target_certificate', 'failed_plan',
@@ -1006,7 +1014,7 @@ def dynamic_role_limits(role):
     if role == 'data':
         return copy.deepcopy(DYNAMIC_DATA_LIMITS)
     value = joint_limits('initial')
-    value.update(score_calls=2, dynamic_target_archive_decodes=1,
+    value.update(score_calls=3, dynamic_target_archive_decodes=1,
                  dynamic_target_arrays_decoded=25, base_statistics_refits=0)
     return value
 
@@ -1162,15 +1170,259 @@ _pre_dynamic_require_execution = require_execution
 
 def launch_facts(path, sha256):
     plan = read_plan(path, sha256)
-    return dynamic_launch_facts(path, sha256) if is_dynamic(plan) else _pre_dynamic_launch_facts(path, sha256)
+    return dynamic_training_launch_facts(path,sha256)if is_dynamic_training(plan)else dynamic_launch_facts(path, sha256) if is_dynamic(plan) else _pre_dynamic_launch_facts(path, sha256)
 
 
 def physical_io(plan):
-    return dynamic_physical_io(plan) if is_dynamic(plan) else _pre_dynamic_physical_io(plan)
+    return dynamic_training_physical_io(plan)if is_dynamic_training(plan)else dynamic_physical_io(plan) if is_dynamic(plan) else _pre_dynamic_physical_io(plan)
 
 
 def require_execution(path, sha256, role, *, bound_metadata, **kwargs):
     plan = read_plan(path, sha256)
+    if is_dynamic_training(plan):
+        return require_dynamic_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
     if is_dynamic(plan):
         return require_dynamic_execution(path, sha256, role, bound_metadata=bound_metadata, **kwargs)
     return _pre_dynamic_require_execution(path, sha256, role, bound_metadata=bound_metadata, **kwargs)
+
+
+# Exact dynamic70 WARM/COLD and one chronological TRAIN pass. No launch at import.
+DYNAMIC_TRAINING_SCHEMA='gx1_native_m5_dynamic_state_transition_training_v1_plan'
+DYNAMIC_TRAINING_SCOPE={'path':str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_TRAINING_SOURCE_20261209_001_SCOPE.json'),
+    'sha256':'1f0229b596762957cea3265b5cff515214bcc128e9ac3090dd95d7c287ca66e5'}
+DYNAMIC_TRAINING_NAMES={r:'M5_DYNAMIC_STATE_TRANSITION_'+label+'_20261209_001'for r,label in
+    (('warm','WARM'),('cold','COLD'),('scientific','SCI'))}
+DYNAMIC_TRAINING_CORE_INPUTS=DYNAMIC_INITIAL_INPUTS|{'data_scope_authorization','initial_plan','initial_result',
+    'initial_terminal','initial_prediction'}
+DYNAMIC_TRAINING_COLD_INPUTS={'warm_plan','warm_result','warm_terminal','warm_checkpoint'}
+DYNAMIC_TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold_result','cold_terminal'}
+DYNAMIC_RECIPE_REFERENCE={'path':str(EVIDENCE/'M5_JOINT_STATE_PATH_INITIAL_20261208_001_PLAN.json'),
+    'sha256':'352e2d711f1211e48ba1fcb924c6bcc19e49c00e56ec82b1760ef65aa09fb3c0'}
+
+
+def is_dynamic_training(plan):
+    return is_dynamic(plan)and plan.get('schema_version')==DYNAMIC_TRAINING_SCHEMA and plan.get('role')in DYNAMIC_TRAINING_NAMES
+
+
+# Dynamic score_calls count primitive joint_state_path_score_sums and
+# dynamic_transition_score_sums calls; wrappers/full70 arithmetic add no calls.
+def dynamic_training_limits(role,support):
+    need(type(role)is str and role in DYNAMIC_TRAINING_NAMES,'DYNAMIC_TRAINING_EXACT_ROLES')
+    flags=joint_batch_support(support)['any_known_by_batch']
+    need(all(flags),'DYNAMIC_TRAINING_GENUINE_BASE_ALL_BATCHES_SUPPORTED')
+    value=training_role_limits(role,RECIPE,flags)
+    value.update(target_arrays_decoded=19,dynamic_target_archive_decodes=1,dynamic_target_arrays_decoded=25,
+        initial_prediction_archive_decodes=1,initial_prediction_arrays_decoded=11,base_statistics_refits=0)
+    if role=='scientific':value['score_calls']=4
+    return value
+
+
+def dynamic_training_output_names(role):
+    need(role in DYNAMIC_TRAINING_NAMES,'DYNAMIC_TRAINING_OUTPUT_ROLES');return training_output_names(role,RECIPE)
+
+
+def dynamic_training_physical_io(plan):
+    role=plan.get('role');name=DYNAMIC_TRAINING_NAMES.get(role)
+    need(is_dynamic_training(plan)and plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),
+        'DYNAMIC_TRAINING_IO_IDENTITY')
+    counts={plan['inputs'][key]['path']:opens for key,opens in(('feature_archive',4),('target_arrays',3),
+        ('dynamic_target_arrays',3),('initial_prediction',3))}
+    if role=='cold':counts[plan['inputs']['warm_checkpoint']['path']]=4
+    for label in training_checkpoint_names(role,RECIPE):counts[str(EVIDENCE/name/(label+'.pt'))]=2
+    if role=='scientific':counts[str(EVIDENCE/name/'TRAIN_FINAL.npz')]=3
+    need(len(counts)==4+int(role=='cold')+len(training_checkpoint_names(role,RECIPE))+int(role=='scientific'),
+        'DYNAMIC_TRAINING_DISTINCT_INPUT_OUTPUT_PAYLOADS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def dynamic_training_launch_facts(path,sha256):
+    plan=read_plan(path,sha256);role=plan.get('role');name=DYNAMIC_TRAINING_NAMES.get(role)
+    need(name is not None and is_dynamic_training(plan)and plan.get('kind')==DYNAMIC_MODEL_FUNCTION
+        and plan.get('name')==name and Path(path)==EVIDENCE/(name+'_PLAN.json')and plan.get('stage')==name.lower()
+        and plan.get('profile')==DYNAMIC_MODEL_FUNCTION+'_training_cuda_v1'and plan.get('output_root')==str(EVIDENCE/name)
+        and type(plan.get('max_invocations'))is int and plan['max_invocations']==1,'DYNAMIC_TRAINING_PLAN_IDENTITY')
+    expected=DYNAMIC_TRAINING_CORE_INPUTS|(DYNAMIC_TRAINING_COLD_INPUTS if role=='cold'else DYNAMIC_TRAINING_SCI_INPUTS if role=='scientific'else set())
+    need(type(plan.get('inputs'))is dict and set(plan['inputs'])==expected
+        and plan['inputs']['scope_authorization']==DYNAMIC_TRAINING_SCOPE
+        and plan['inputs']['data_scope_authorization']==DYNAMIC_SCOPE
+        and plan['inputs']['recipe_reference']==DYNAMIC_RECIPE_REFERENCE,'DYNAMIC_TRAINING_EXACT_SOURCE_DATA_INPUTS')
+    for ref in plan['inputs'].values():
+        _typed_ref(ref);p=Path(ref['path'])
+        need('..'not in p.parts and p.is_file()and not p.is_symlink()and p.resolve()==p,'DYNAMIC_TRAINING_CANONICAL_INPUT_PATH')
+    binary={key for key,ref in plan['inputs'].items()if Path(ref['path']).suffix!='.json'}
+    need(binary=={'feature_archive','target_arrays','dynamic_target_arrays','initial_prediction'}|({'warm_checkpoint'}if role=='cold'else set())
+        and all(Path(plan['inputs'][key]['path']).suffix==('.pt'if key=='warm_checkpoint'else'.npz')for key in binary),
+        'DYNAMIC_TRAINING_NO_INITIAL_OR_SCI_WEIGHT_INPUTS')
+    initial=EVIDENCE/DYNAMIC_NAMES['initial'];warm=EVIDENCE/DYNAMIC_TRAINING_NAMES['warm'];cold=EVIDENCE/DYNAMIC_TRAINING_NAMES['cold']
+    paths={'initial_plan':EVIDENCE/(initial.name+'_PLAN.json'),'initial_result':initial/'RESULT.json',
+        'initial_terminal':initial/'TERMINAL.json','initial_prediction':initial/'INITIAL_PREDICTIONS.npz'}
+    if role in('cold','scientific'):
+        paths.update(warm_plan=EVIDENCE/(warm.name+'_PLAN.json'),warm_result=warm/'RESULT.json',warm_terminal=warm/'TERMINAL.json')
+    if role=='cold':paths['warm_checkpoint']=warm/'CURSOR001.pt'
+    if role=='scientific':paths.update(cold_plan=EVIDENCE/(cold.name+'_PLAN.json'),cold_result=cold/'RESULT.json',cold_terminal=cold/'TERMINAL.json')
+    need(all(plan['inputs'][key]['path']==str(value)for key,value in paths.items()),'DYNAMIC_TRAINING_OWN70_INITIAL_WARM_COLD_PATHS')
+    scope=_first_side_reboot_read(DYNAMIC_TRAINING_SCOPE)
+    need(scope['schema']==DYNAMIC_TRAINING_SCHEMA and scope['model_function']==DYNAMIC_MODEL_FUNCTION
+        and scope['roles']==['warm','cold','scientific']and scope['names']==DYNAMIC_TRAINING_NAMES
+        and scope['data_scope_authorization']==DYNAMIC_SCOPE and scope['source_preparation_authorized']is True
+        and all(scope[key]is False for key in('execution_authorized','genuine_payload_reads_authorized','genuine_native_model_or_optimizer_work_authorized',
+            'training_authorized','TEST_authorized'))and scope['own_INITIAL']=={'name':DYNAMIC_NAMES['initial'],'role':'initial',
+                'actual_references_required_at_plan_admission':True}
+        and plan['inputs']['data_result']==scope['data']['result']and plan['inputs']['data_terminal']==scope['data']['terminal'],
+        'DYNAMIC_TRAINING_SOURCE_ONLY_SCOPE')
+    owners=plan.get('source_owners')
+    required={WORKER,'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py',
+        'gx1/contracts/market_state_native_m5_targets_v1.py','gx1/contracts/native_m5_low_adverse_targets_v1.py',
+        'gx1/contracts/market_state_ta_integrated_objective_v1.py','gx1/models/native_m5_low_adverse_mean_v1.py',
+        'gx1/audit/native_ta_feature_evidence_v1.py','gx1/audit/native_future_state_training_v1.py',
+        'gx1/audit/qualify_native_m5_full_gc_direction_v1.py','gx1/contracts/native_m5_direction_io_firewall_v1.py',
+        'gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh'}
+    need(type(owners)is dict and required<=set(owners)and type(plan.get('source_owner_count'))is int
+        and plan['source_owner_count']==len(owners)
+        and all(type(value)is str and re.fullmatch('[0-9a-f]{64}',value)for value in owners.values())
+        and all(owners.get(key)==ref['sha256']for key,ref in scope['immutable_math_owners'].items()),
+        'DYNAMIC_TRAINING_QUALIFIED_OWNER_CLOSURE')
+    for key in owners:need(not Path(key).is_absolute()and '..'not in Path(key).parts,'DYNAMIC_TRAINING_OWNER_PATH')
+    operator=_typed_ref(plan.get('operator'));q=_typed_ref(plan.get('source_qualification'))
+    need(operator=={'path':str(REPO/WORKER),'sha256':owners[WORKER]}and Path(q['path']).parent==EVIDENCE
+        and Path(q['path']).suffix=='.json','DYNAMIC_TRAINING_SOURCE_Q_OPERATOR')
+    support=plan.get('metadata',{}).get('batch_support');spec=plan.get('metadata',{}).get('model_contract',{})
+    profile=training_execution_profile(role)
+    need(plan.get('recipe')==scope['recipe']==RECIPE and plan.get('architecture')==scope['architecture']
+        and spec.get('contract_sha256')==scope['model_contract_sha256']and spec.get('model_function')==DYNAMIC_MODEL_FUNCTION
+        and spec.get('dynamic_fit_statistics',{}).get('global_TRAIN_M')==scope['global_TRAIN_M']
+        and plan.get('execution')==profile and all(type(plan['execution'][key])is int for key,value in profile.items()if type(value)is int)
+        and type(plan['execution']['cpu_affinity'])is list and all(type(v)is int for v in plan['execution']['cpu_affinity'])
+        and plan.get('limits')==dynamic_training_limits(role,support)and all(type(v)is int for v in plan['limits'].values())
+        and plan.get('output_names')==dynamic_training_output_names(role)and plan.get('physical_io')==dynamic_training_physical_io(plan)
+        and type(plan['physical_io']['total_payload_opens'])is int and all(type(v)is int for v in plan['physical_io']['per_path_open_counts'].values())
+        and type(plan['metadata'].get('runtime'))is dict,'DYNAMIC_TRAINING_FIXED_RECIPE_COUNTS_IO')
+    need(plan.get('training_authorized')is True and plan.get('bounded_optimizer_updates_authorized')is(role in('warm','cold'))
+        and plan.get('scientific_fit_authorized')is(role=='scientific')
+        and all(plan.get(key)is False for key in('TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed',
+            'Entry_Exit_broker_orders_spending_promotion_authority'))and 'training_order_identity'not in plan,
+        'DYNAMIC_TRAINING_EXACT_ROLE_ONLY_AUTHORITY')
+    root=Path(plan['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'DYNAMIC_TRAINING_FRESH_ROOT')
+    return {'role':role,'name':name,'output_root':str(root),'execution':profile}
+
+
+def require_dynamic_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
+    need(is_dynamic_training(read_plan(path,sha256)),'DYNAMIC_TRAINING_EXPLICIT_DISPATCH')
+    need(type(bound_metadata)is dict and type(bound_metadata.get('payload_guard'))is dict
+        and bound_metadata['payload_guard'].get('physical_payload_opens')=={}
+        and bound_metadata['payload_guard'].get('denied_attempts',0)==0,'DYNAMIC_TRAINING_ZERO_PRECLAIM_PAYLOAD')
+    # The shared owner calls require_dynamic_physical_reboot for every actual
+    # optimizer role; preflight never claims a reboot or training authority.
+    return require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+
+
+DYNAMIC_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_001.json'),
+    'sha256':'2550c45c1ac29d7e37e9b2dc275a1dceba68553c82005e3bca635001af4a7d7f'}
+DYNAMIC_REBOOT_SCHEMA='gx1_dynamic_state_transition_physical_reboot_receipt_v1'
+
+
+def require_dynamic_physical_reboot(plan,binding,bound_metadata):
+    """Read existing policy/immutable proof only; no reboot or telemetry side effects."""
+    need(type(bound_metadata)is dict and type(bound_metadata.get('policy'))is dict
+        and set(bound_metadata['policy'])=={'path','sha256'},'FIRST_SIDE_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
+    policyref=bound_metadata['policy'];need(policyref['path']==str(REPO/'NEXT_RUN_POLICY.json'),'PHYSICAL_REBOOT_CURRENT_POLICY')
+    policy=_first_side_reboot_read(policyref);gate=policy[plan['stage']]
+    jobs=policy['current_work']['direction_low_adverse_work']['dynamic_state_transition_work']['training_campaign']['jobs']
+    scope_ref=DYNAMIC_PHYSICAL_REBOOT_SCOPE;receipt_schema=DYNAMIC_REBOOT_SCHEMA
+    need(is_dynamic_training(plan)and plan['role']in TRAINING_ROLES and gate['plan']==binding
+        and jobs[plan['role']]['plan']==binding and jobs[plan['role']]['stage']==plan['stage']
+        and gate.get('physical_reboot_scope')==scope_ref and type(gate.get('physical_reboot'))is dict,
+        'DYNAMIC_PHYSICAL_REBOOT_QUALIFICATION_UNAVAILABLE')
+    need(gate['status']=='ADMITTED_ONE_USE'and gate['execution_authorized']is True
+        and all(type(gate[k])is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}.items()),
+        'PHYSICAL_REBOOT_EXACT_ONE_USE_GATE')
+    scope=_first_side_reboot_read(scope_ref);training_scope=_first_side_reboot_read(DYNAMIC_TRAINING_SCOPE)
+    need(scope['schema_version']=='gx1_dynamic_state_transition_physical_reboot_source_scope_v1'
+        and scope['source_preparation_authorized']is True and scope['physical_reboot_already_user_authorized']is False
+        and all(scope[k]is False for k in('actual_reboot_or_training_authority_granted_by_this_scope',
+            'execution_authorized','training_authorized','TEST_authorized'))
+        and scope['training_scope']==DYNAMIC_TRAINING_SCOPE and scope['data_scope']==DYNAMIC_SCOPE
+        and scope['model_function']==DYNAMIC_MODEL_FUNCTION and scope['roles']==['initial','warm','cold','scientific']
+        and scope['names']=={'initial':DYNAMIC_NAMES['initial'],**DYNAMIC_TRAINING_NAMES}
+        and scope['receipt_schema']==DYNAMIC_REBOOT_SCHEMA
+        and all(plan['source_owners'].get(k)==v['sha256']for k,v in training_scope['immutable_math_owners'].items()),
+        'DYNAMIC_PHYSICAL_REBOOT_SOURCE_ONLY_SCOPE_UNCHANGED_NUMERICS')
+    receiptref=_typed_ref(gate['physical_reboot']);receipt=_first_side_reboot_read(receiptref,sealed=True)
+    need(receipt['schema_version']==receipt_schema and receipt['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
+        and receipt['role']==plan['role']and receipt['plan']==binding and receipt['source_commit']==plan['source_commit']
+        and receipt['source_qualification']==plan['source_qualification']and receipt['scope_authorization']==scope_ref
+        and receipt['training_authority']is False,'PHYSICAL_REBOOT_EXACT_PLAN_SOURCE_ROLE')
+    before,after=receipt['before'],receipt['after'];before_time=_first_side_reboot_boot(before);after_time=_first_side_reboot_boot(after)
+    need(after['physical_windows_boot_id']>before['physical_windows_boot_id']and after_time>before_time
+        and after['wsl_boot_id']!=before['wsl_boot_id'],'PHYSICAL_REBOOT_NEW_WINDOWS_AND_WSL_BOOT')
+    pre,dispatch,post,proof=(_first_side_reboot_read(receipt[k],sealed=k!='postboot_proof')for k in('pre_inspection','dispatch','post_inspection','postboot_proof'))
+    need(all(v['readiness_clearance']is True and type(v['unknowns'])is list and not v['unknowns']
+        and v['initial_maintenance_pending_exception']is False for v in(pre,post)),
+        'PHYSICAL_REBOOT_WHOLE_HOST_CLEARANCE')
+    need(dispatch['command']==['shutdown.exe','/r','/t','0']and type(dispatch['physical_reboots_dispatched'])is int
+        and dispatch['physical_reboots_dispatched']==1 and dispatch['force']is False and dispatch['retry_authorized']is False
+        and type(dispatch['returncode'])is int and dispatch['returncode']==0 and dispatch['pre_inspection']==receipt['pre_inspection'],
+        'PHYSICAL_REBOOT_ONE_NONFORCE_DISPATCH')
+    intent=_first_side_reboot_read(dispatch['intent'],sealed=True)
+    need(pre['boot']==before and post['boot']==after and dispatch['before']==before,'PHYSICAL_REBOOT_CHILD_BOOT_LINEAGE')
+    need(all(v['role']==plan['role']and v['target_name']==plan['name']and v['source_commit']==plan['source_commit']
+        and v['scope_authorization']==scope_ref and v['source_qualification']==plan['source_qualification']
+        and v['helper_source']==pre['helper_source']and v['configuration']==pre['configuration']for v in(pre,post,intent,dispatch))
+        and pre['helper_source']['path']==scope['private_helper_authorized']and pre['collector_source']==post['collector_source']
+        and all(v['pre_inspection']==receipt['pre_inspection']and v['command']==dispatch['command']for v in(intent,dispatch)),
+        'PHYSICAL_REBOOT_INTENT_AND_INSPECTION_LINEAGE')
+    q=_first_side_reboot_read(plan['source_qualification']);helper=_typed_ref(q['private_operators']['physical_reboot_operator'])
+    need(q['scope_authorization']==DYNAMIC_TRAINING_SCOPE and q['source_commit']==plan['source_commit']
+        and q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+        and q['source_owner_scopes'][DYNAMIC_TRAINING_SCHEMA]==plan['source_owners']
+        and pre['helper_source']==helper and helper['path']==scope['private_helper_authorized'],
+        'DYNAMIC_PHYSICAL_REBOOT_QUALIFIED_HELPER_SCOPE')
+    configuration=_first_side_reboot_read(pre['configuration'])
+    need(configuration['schema_version']=='gx1_dynamic_state_transition_physical_reboot_configuration_v1'
+        and configuration['physical_reboot_authorized']is True and configuration['scope_authorization']==scope_ref
+        and configuration['role']==plan['role']and configuration['target_name']==plan['name']
+        and configuration['source_commit']==plan['source_commit']and configuration['source_qualification']==plan['source_qualification']
+        and configuration['helper_source']==helper,'DYNAMIC_EXPLICIT_ROOT_PHYSICAL_DISPATCH_CONFIGURATION')
+
+    live=bound_metadata['live_runtime'];runtime=proof['runtime'];power=proof['power_proof']
+    need(proof['windows_boot_utc']==after['windows_boot_utc']and set(runtime)==set(live)
+        and all(runtime[k]==live[k]for k in runtime if k!='observed_utc')
+        and type(live['physical_windows_boot_id'])is int and live['physical_windows_boot_id']==after['physical_windows_boot_id']
+        and live['wsl_boot_id']==after['wsl_boot_id']and live['source_commit']==plan['source_commit']
+        and runtime['cuda_initialized']is False and runtime['no_model_or_checkpoint_opened']is True
+        and power['exact_power_verified_before_NN']is True and type(power['target_power_limit_w'])is int
+        and power['target_power_limit_w']==200 and power['gpu_uuid']==live['gpu']['uuid'],'PHYSICAL_REBOOT_CURRENT_RUNTIME_AND_POSTBOOT_POWER')
+    prior_refs=[]
+    for other in TRAINING_ROLES:
+        if other==plan['role']or other not in jobs:continue
+        previous_gate=policy[jobs[other]['stage']]
+        need(all(type(previous_gate[k])is int and 0<=previous_gate[k]<=1 for k in('claimed_invocations','completed_invocations')),
+            'PHYSICAL_REBOOT_PRIOR_CLAIM_COUNTS')
+        if previous_gate['claimed_invocations']or previous_gate['completed_invocations']:
+            prior_refs.append(_typed_ref(previous_gate['physical_reboot']))
+            previous=_first_side_reboot_read(prior_refs[-1],sealed=True);_first_side_reboot_boot(previous['after'])
+            need(previous['schema_version']==receipt_schema and previous['status']=='PASS_NEW_PHYSICAL_BOOT_QUALIFIED'
+                and previous['role']==other and previous['plan']==previous_gate['plan']==jobs[other]['plan']
+                and after['physical_windows_boot_id']>previous['after']['physical_windows_boot_id'],'PHYSICAL_REBOOT_BOOT_NOT_REUSED')
+    refs=[receiptref,scope_ref,*prior_refs]+_first_side_reboot_direct_refs(receipt)
+    for value in(pre,dispatch,post,proof,intent,scope,configuration):refs.extend(_first_side_reboot_direct_refs(value))
+    pair=gate['SOURCE_backup'];manifest=_first_side_reboot_read(pair['manifest']);physical=_first_side_reboot_read(pair['receipt'])
+    source_plan=_typed_ref(physical['plan']);authority=_first_side_reboot_read(source_plan)
+    backup_operator=_typed_ref(authority['backup_operator'])
+    need(authority['schema_version']==scope['backup_authority_schema']
+        and authority['execution_plan']==binding and authority['role']==plan['role']
+        and authority['name']==authority['run_id']==plan['name']and authority['model_function']==DYNAMIC_MODEL_FUNCTION
+        and authority['source_commit']==plan['source_commit']and authority['source_qualification']==plan['source_qualification']
+        and authority['scope_authorization']==DYNAMIC_TRAINING_SCOPE and authority['physical_reboot_scope']==scope_ref
+        and backup_operator==q['private_operators']['backup_operator']
+        and backup_operator['path']==scope['private_backup_operator_authorized'],'DYNAMIC_PHYSICAL_REBOOT_BACKUP_AUTHORITY')
+    extra=[source_plan,binding,backup_operator,DYNAMIC_TRAINING_SCOPE]
+    need(physical['plan']==manifest['plan']==source_plan and physical['manifest_sha256']==pair['manifest']['sha256']
+        and physical['label']==manifest['label']=='SOURCE'and physical['run_id']==manifest['run_id']==plan['name']
+        and type(physical['members_verified'])is int and physical['members_verified']==len(manifest['files'])
+        and all(physical[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback')),
+        'PHYSICAL_REBOOT_SOURCE_BACKUP')
+    members={(v['path'],v['sha256'])for v in manifest['files']}
+    need(all((v['path'],v['sha256'])in members for v in refs+extra),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
+    return {'receipt':receiptref,'scope_authorization':scope_ref,'plan':binding,'physical_windows_boot_id':after['physical_windows_boot_id'],
+        'windows_boot_utc':after['windows_boot_utc'],'wsl_boot_id':after['wsl_boot_id'],'one_job_only':True}

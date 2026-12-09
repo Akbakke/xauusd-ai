@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-08T23:35:44.080257+00:00",
+  "observed_utc": "2026-12-08T23:56:48.892370+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
+  "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_527_CPU_PASS_HOST_AVAILABILITY_PENDING",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
+    "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_527_CPU_PASS_HOST_AVAILABILITY_PENDING",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
+      "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_527_CPU_PASS_HOST_AVAILABILITY_PENDING",
       "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -42771,7 +42771,7 @@
         "created_utc": "2026-12-05T15:26:11.026209+00:00",
         "operator_request": "Ja gjør dette, lag deg et langsiktig mål og sørg for å få Edge opp. Husk å restarte 3090 pc et par ganger om dagen",
         "objective": "Document durable meaningful XAUUSD M5/MTF directional and price-path edge; technical PASS and reused-development scores alone do not achieve this goal.",
-        "current_phase": "DYNAMIC70_RECOVERY_SOURCE_128_FRESH_CPU_PASS_NEXT_EXACT_FAILED_OUTPUT_PRESERVATION",
+        "current_phase": "DATA002_QUALIFIED_INITIAL001_UNCLAIMED_RETIRED_SOURCE_PREP_INITIAL002_TRAINING_DEV_PENDING_HOST_IDLE",
         "edge_proven": false,
         "training_authorized": false,
         "new_candidate_authorized": false,
@@ -44336,7 +44336,7 @@
         "sha256": "e5be9c6be0a0dde53ce7da5552060c00c9a4744cf81d11af24271e0c64b3fddd"
       },
       "multi_hour_path_alignment": {
-        "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
+        "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_527_CPU_PASS_HOST_AVAILABILITY_PENDING",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_MULTI_HOUR_PATH_ALIGNMENT_SOURCE_SCOPE_20261206_001.json",
           "sha256": "02347861f8ab0dd329cf42a9cf97e322e6dff0f378add36b5ac9a53b18472312"
@@ -48210,7 +48210,7 @@
         "sha256": "c202831b5080ec26d7a4735cbe27da5c04d512481c1f6751de2c53880d1b85a1"
       },
       "dynamic_state_transition_work": {
-        "status": "M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_128_CPU_PASS_NEXT_PHYSICAL_PRESERVATION",
+        "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_527_CPU_PASS_HOST_AVAILABILITY_PENDING",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
           "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
@@ -48222,31 +48222,31 @@
         "prepared_plan": null,
         "jobs": {
           "data": {
-            "stage": "m5_dynamic_state_transition_data_20261208_001",
+            "stage": "m5_dynamic_state_transition_data_20261208_002",
             "plan": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_PLAN.json",
-              "sha256": "e2981cfc8a23ba51e17c62aa2b653f0dd3d47f14ed749bd04db04acc900aad70"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_PLAN.json",
+              "sha256": "b7b2368b2e7c50f04e924e541c2300a72a5b899fbaf840d1ed351b63f729c456"
             }
           }
         },
         "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
         "candidate_model_function": "native_m5_dynamic_state_transition",
-        "current_blocker": "Observed D1 future QUIET conditional has zero known TRAIN support. DATA001 consumed FAILED; thresholds/masks unchanged. Explicit UNFITTED canonical reference plus exact preserved-output recovery source being qualified.",
+        "current_blocker": "Actual signed trainer guard reports host_cbs_reboot_pending. No INITIAL claim. Need fresh whole-host idle qualification and qualified physical restart; old boot14 INITIAL plan cannot be used after restart.",
         "source_qualification_required": false,
         "old_joint50_launch_deferred": true,
         "model_input_cache_and_normalization_to_reuse": true,
         "rawfacts_or_legacytargets_removed": false,
-        "source_qualified": true,
+        "source_qualified": false,
         "source_review": {
-          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_SOURCE_REVIEW_20261208.json",
-          "sha256": "60f4f7960d2927992dcc1d2f102c34a76dc1dfcada7c692c9088888e9fd13581"
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_ZERO_SUPPORT_RECOVERY_REVIEW_20261209.json",
+          "sha256": "72c23fa94808d8597835dfd71a618afb96b1ae82b0fdd546f0859b2b9cd7c669"
         },
         "focused_CPU_receipt": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_FOCUSED_20261208_002_RECEIPT.json",
           "sha256": "7a15442301008ffe664cb6382ef0dc8e38772d4af05463246e80f30922a8c2c8"
         },
         "distinct_qualified_PASS_nodes": 85,
-        "genuine_DATA_qualified": false,
+        "genuine_DATA_qualified": true,
         "genuine_INITIAL_qualified": false,
         "genuine_WARM_COLD_qualified": false,
         "scientific_fit_or_DEV_qualified": false,
@@ -48264,11 +48264,11 @@
           "sha256": "8a3422cf4ffd8a0cfba9b6f99a546272136177b16bdffd8afd2ade972b30a23a"
         },
         "source_qualification": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_QUALIFICATION.json",
-          "sha256": "42b9487edcfdf5832170487af1243e8439a3bc4be4e4f939c3e287468ae5dfc1"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_20261209_001_QUALIFICATION.json",
+          "sha256": "2c05e994db98dbf2a0bdaa935eb99699cb0a9c25bf0d92a99775a22c78878747"
         },
-        "source_commit": "7e0923d7bd4b0587a70e294ebff130588248bfae",
-        "source_owner_count": 305,
+        "source_commit": "53e598e9c1278df41a9d318cb3b8779a2d1dd9d7",
+        "source_owner_count": 306,
         "support_audit": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_SUPPORT_AUDIT_002.json",
           "sha256": "686459d050d2f7d70f9a6f2d967d30d1fac2dd2cb7bb16de53e8ad3ad053b768"
@@ -48289,7 +48289,194 @@
         "recovery_physical_scope": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_PRESERVATION_SCOPE_20261209_001.json",
           "sha256": "e8c6b61650b0bd9fa7d6807175da0d2698aa140215175605eedb9f9b192cbbc5"
-        }
+        },
+        "recovery_physical_source_qualified": true,
+        "failed_output_preservation": {
+          "status": "COMPLETE_VERIFIED_PHYSICAL_PRESERVATION",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA001_PRESERVATION_20261209_001_PLAN.json",
+            "sha256": "110115ad6dc60316372d06901f4f536a1d194ff90e8537b5d9692b80ed29d577"
+          },
+          "backup_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA001_PRESERVATION_20261209_001_BACKUP_PLAN.json",
+            "sha256": "8dc7a206317dc58e7f15b58b77908e4983cbbd23697f5e6b972d5ce26ca3b6f0"
+          },
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_PRESERVATION_SCOPE_20261209_001.json",
+            "sha256": "e8c6b61650b0bd9fa7d6807175da0d2698aa140215175605eedb9f9b192cbbc5"
+          },
+          "backup_operator": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_recovery_backup_20261209_001.py",
+            "sha256": "6fcde6fa3a35375bc97ef72b64753eb0e8f9fcad929de47e716c9a844f2eec7a"
+          },
+          "physical_preservation_authorized": false,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "scientific_fit_authorized": false,
+          "bounded_optimizer_updates_authorized": false,
+          "TEST_authorized": false,
+          "relaunch_authorized": false,
+          "FINAL_backup": {
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA001_PRESERVATION_20261209_001_FINAL_MANIFEST.json",
+              "sha256": "bc01f4d1cb5e14e4610fd3cdb70fbc86c0c50d55810320f53f749ffd7533ac70"
+            },
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA001_PRESERVATION_20261209_001_FINAL_RECEIPT.json",
+              "sha256": "ce6016ee0e5dff4ca3ae450506ada1826bb68ac83bd8a99cf48a7f3d0a6fd9cf"
+            }
+          },
+          "FINAL_backup_verified": true
+        },
+        "data_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002/RESULT.json",
+          "sha256": "11b4703c8371d6447a1c91f44e65b0cce9104f58fa049dd785976f46495e5767"
+        },
+        "data_terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002/TERMINAL.json",
+          "sha256": "eca2adaff3556a2f005559d14d429921934d8cb87abf44adc23761102015bfaf"
+        },
+        "data_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002/DATA_QUALIFICATION.json",
+          "sha256": "244f288c7422f993ec0134a28cbc68640f838a36ad1d96f81f77fa137d28b5e1"
+        },
+        "data_independent_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_INDEPENDENT_AGGREGATE_REVIEW_20261209_001.json",
+          "sha256": "a8fe643b02286ddd52ed5744c0c74d3ef240a2744c76e75e292c3ce73849c317"
+        },
+        "global_TRAIN_M": 14925463,
+        "D1_quiet_prior_fitted": false,
+        "all_TRAIN_components_fitted": false,
+        "initial_metadata_preparation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_METADATA_PREPARATION_20261209_001.json",
+          "sha256": "55b9374a409b4891aacfadc9014b4c425af95f53131f3772dd4af0bd6b086c52"
+        },
+        "initial_model_contract_sha256": "ade320ef2e5188b5f16b15d8582889ff6a548ed451f9805636046372ffd9a276",
+        "initial_preflight_failures": [
+          {
+            "log": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_PREFLIGHT_001.log",
+              "sha256": "76d153efc979739d674ff76bc52bb571c4130b2b22ec1aa3a382d5520b420a14"
+            },
+            "reason": "signed bridge 2s timeout; no CLAIM/payload/model"
+          },
+          {
+            "log": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_PREFLIGHT_002.log",
+              "sha256": "ce68c5abce30dc03fd1438592dbf5041658f5e61fb55892fa2c23dd8b7ecbabc"
+            },
+            "reason": "signed guard host_cbs_reboot_pending; no CLAIM/payload/model"
+          }
+        ],
+        "unclaimed_superseded_initial": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_PLAN.json",
+            "sha256": "af88f9b6bc166aa7f18c4c8585f76c86dedd2ea9d2430c55132ec566a233bd34"
+          },
+          "reason": "Immutable runtime is boot14; signed CBS+WU pending requires maintenance. No CLAIM/job/model ever opened.",
+          "preflight_logs": [
+            {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_PREFLIGHT_001.log",
+              "sha256": "76d153efc979739d674ff76bc52bb571c4130b2b22ec1aa3a382d5520b420a14"
+            },
+            {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_PREFLIGHT_002.log",
+              "sha256": "ce68c5abce30dc03fd1438592dbf5041658f5e61fb55892fa2c23dd8b7ecbabc"
+            }
+          ]
+        },
+        "required_initial_name": "M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002",
+        "host_inventory": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PRE_INITIAL_HOST_INVENTORY_20261209_001_OBSERVATION.json",
+          "sha256": "a82ac822d8966b6aa807e45075e5b840ba4d080e8d0b83eb28f8dfe490cbec58"
+        },
+        "user_host_availability_question_pending": true,
+        "training_campaign": {
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_TRAINING_SOURCE_20261209_001_SCOPE.json",
+            "sha256": "1f0229b596762957cea3265b5cff515214bcc128e9ac3090dd95d7c287ca66e5"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "source_qualification": null,
+          "jobs": {},
+          "status": "SOURCE_PREPARATION_ONLY_NO_OPTIMIZER_ADMISSION"
+        },
+        "frozen_dev": {
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_SOURCE_20261209_001_SCOPE.json",
+            "sha256": "04392fb5e58058a31489d5a47eea4cdfae628fc2cb73d3675a6f094af733cfb6"
+          },
+          "source_preparation_authorized": true,
+          "execution_authorized": false,
+          "training_authorized": false,
+          "source_qualification": null,
+          "jobs": {},
+          "status": "SOURCE_PREPARATION_ONLY_NO_DEV_ADMISSION"
+        },
+        "campaign_focused_receipts": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FOCUSED_20261209_001_RECEIPT.json",
+            "sha256": "f245622ad904a46ed3f5caa7679e9e61179a00966587fcfcc0907bfe63a8a80a"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FOCUSED_20261209_002_RECEIPT.json",
+            "sha256": "89d7e8a8c7e62d83e1586623e64576f9591dce98ff9a5e4fbfaf679b4cd4f83d"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FOCUSED_20261209_003_RECEIPT.json",
+            "sha256": "82fbfc24f3eac7afe4fe1fcd48b020d5efb79d0d45d3654ee92764c9b92ed646"
+          }
+        ],
+        "campaign_distinct_latest_PASS_nodes": 527,
+        "campaign_fresh_rerun_PASS_nodes": 20,
+        "campaign_source_CPU_qualified": true,
+        "source_binding_pending_commit": true,
+        "campaign_source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_SOURCE_REVIEW_20261209.json",
+          "sha256": "eb0bfc73210aa1c51607f8a3b1490eabaa8537a20deb8591c9984788d4408d8c"
+        },
+        "campaign_unchanged_reused_PASS_nodes": 471,
+        "campaign_fresh_affected_PASS_nodes": 20,
+        "campaign_fresh_DEV_backup_PASS_nodes": 36,
+        "source_only_private_operators": {
+          "campaign_backup": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_campaign_backup_20261209_001.py",
+            "sha256": "7e7c01f5a6098a804f526b7b37bd0a63657ce59c5375871319e5815fcf8ce6fe"
+          },
+          "physical_reboot": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_physical_reboot_20261209_001.py",
+            "sha256": "9bca48e8c827168f6fce98f4184008454601b10e16a8e1da9435e8d78f91c401"
+          },
+          "frozen_DEV_backup": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_dynamic_state_transition_frozen_dev_backup_20261209_001.py",
+            "sha256": "66929e3090282519e813598045923a5ee1d073261f8d12bf4a6d17493ba9dbda"
+          }
+        },
+        "source_only_operational_scopes": {
+          "training": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_TRAINING_SOURCE_20261209_001_SCOPE.json",
+            "sha256": "1f0229b596762957cea3265b5cff515214bcc128e9ac3090dd95d7c287ca66e5"
+          },
+          "frozen_DEV": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_SOURCE_20261209_001_SCOPE.json",
+            "sha256": "04392fb5e58058a31489d5a47eea4cdfae628fc2cb73d3675a6f094af733cfb6"
+          },
+          "campaign_backup": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_BACKUP_SOURCE_SCOPE_20261209_001.json",
+            "sha256": "0da657b1d3e62d0ec52d6b411f56f9cfa0bafeb6e36d170b0ec0b372058817e0"
+          },
+          "physical_reboot": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_001.json",
+            "sha256": "2550c45c1ac29d7e37e9b2dc275a1dceba68553c82005e3bca635001af4a7d7f"
+          },
+          "frozen_DEV_backup": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_BACKUP_SOURCE_SCOPE_20261209_001.json",
+            "sha256": "8560bf8e2fdd86c60e8be6d14ac828bedfe03c91b6e26f0a6e1ed06dbf50ffd2"
+          }
+        },
+        "host_availability_blocking_goal_turns": 1
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -148871,5 +149058,92 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001_LAUNCH_RECEIPT_001.json",
       "sha256": "4f193add3367c5737e09d26a0082196e96882858e5ab8648806989ffb2ce059c"
     }
+  },
+  "m5_dynamic_state_transition_data_20261208_002": {
+    "status": "COMPLETE_CONSUMED_REVIEWED_FINAL_VERIFIED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_PLAN.json",
+      "sha256": "b7b2368b2e7c50f04e924e541c2300a72a5b899fbaf840d1ed351b63f729c456"
+    },
+    "scope_authorization": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
+      "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_20261209_001_QUALIFICATION.json",
+      "sha256": "2c05e994db98dbf2a0bdaa935eb99699cb0a9c25bf0d92a99775a22c78878747"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "FINAL_backup_verified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_PREFLIGHT_REVIEW_001.json",
+      "sha256": "196589be708901b03c404fb106cac37240dc876c05925a0766425e88f2fa8b41"
+    },
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_SOURCE_MANIFEST.json",
+        "sha256": "6757207036e203f93afe7702468ff1b7f51b57048732ec2589f351878b2199d1"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_SOURCE_RECEIPT.json",
+        "sha256": "147175aeab70d3b3f12609144252ebdc1db807c47b8ce8a601ec1bd11f0e6854"
+      }
+    },
+    "launch_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_LAUNCH_RECEIPT_001.json",
+      "sha256": "83b9eeff970e04c5e7d7db4fbed73c6e7c859f6f69e66b78670335cea3f77ecf"
+    },
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_FINAL_MANIFEST.json",
+        "sha256": "217d051da9c1f29737aa7c3471092bd171454541c24ca96ca650387550587b1f"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_FINAL_RECEIPT.json",
+        "sha256": "5afeda5e32247e167e6fd7e3da8b07f2dc7d4daf5c9dc08f7763aed193133f66"
+      }
+    },
+    "independent_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_INDEPENDENT_AGGREGATE_REVIEW_20261209_001.json",
+      "sha256": "a8fe643b02286ddd52ed5744c0c74d3ef240a2744c76e75e292c3ce73849c317"
+    }
+  },
+  "m5_dynamic_state_transition_initial_20261208_001": {
+    "status": "NOT_ADMITTED_SUPERSEDED_FOR_REQUIRED_MAINTENANCE_BOOT",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001_PLAN.json",
+      "sha256": "af88f9b6bc166aa7f18c4c8585f76c86dedd2ea9d2430c55132ec566a233bd34"
+    },
+    "scope_authorization": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
+      "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_RECOVERY_SOURCE_20261209_001_QUALIFICATION.json",
+      "sha256": "2c05e994db98dbf2a0bdaa935eb99699cb0a9c25bf0d92a99775a22c78878747"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": false,
+    "FINAL_backup_verified": false,
+    "superseding_initial_name": "M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002"
   }
 }

@@ -510,3 +510,167 @@ def first_side_binding(value=None):
     need(name in(FIRST_SIDE_NAME,PERMUTED_FIRST_SIDE_NAME),'FIRST_SIDE_EXACT_CANDIDATE_BINDING')
     permuted=name==PERMUTED_FIRST_SIDE_NAME
     return copy.deepcopy({'name':name,'permuted':permuted,'scope':PERMUTED_FIRST_SIDE_SCOPE if permuted else FIRST_SIDE_SCOPE,'kernel':PERMUTED_FIRST_SIDE_KERNEL if permuted else FIRST_SIDE_KERNEL,'checkpoint':PERMUTED_FIRST_SIDE_CHECKPOINT if permuted else FIRST_SIDE_CHECKPOINT,'scientific_plan':PERMUTED_FIRST_SIDE_SCI_PLAN if permuted else FIRST_SIDE_SCI_PLAN,'scientific_result':PERMUTED_FIRST_SIDE_SCI_RESULT if permuted else FIRST_SIDE_SCI_RESULT,'scientific_name':'M5_FIRST_SIDE_CONDITIONAL_SCI_20261208_001'if permuted else'M5_FIRST_SIDE_CONDITIONAL_SCI_20261207_001'})
+
+
+# The dynamic70 June branch is additive; consumed first-hit/first-side IDs above
+# keep their original schemas, inputs and numerical owners.
+DYNAMIC_DEV_NAME = 'M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_20261209_001'
+DYNAMIC_DEV_SCHEMA = 'gx1_native_m5_dynamic_state_transition_frozen_dev_v1_plan'
+DYNAMIC_DEV_KIND = 'native_m5_dynamic_state_transition_frozen_dev'
+DYNAMIC_DEV_MODEL = 'native_m5_dynamic_state_transition'
+DYNAMIC_DEV_ROLE = 'frozen_dev'
+DYNAMIC_DEV_PROFILE = 'native_m5_dynamic_state_transition_frozen_dev_cuda_v1'
+DYNAMIC_DEV_PREFIX = 'GX1_NATIVE_M5_DYNAMIC_FROZEN_DEV'
+DYNAMIC_DEV_INITIAL_NAME = 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002'
+DYNAMIC_DEV_SCI_NAME = 'M5_DYNAMIC_STATE_TRANSITION_SCI_20261209_001'
+DYNAMIC_DEV_SCOPE = {'path': str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_SOURCE_20261209_001_SCOPE.json'),
+    'sha256': '04392fb5e58058a31489d5a47eea4cdfae628fc2cb73d3675a6f094af733cfb6'}
+DYNAMIC_DEV_MODEL_SHA = 'ade320ef2e5188b5f16b15d8582889ff6a548ed451f9805636046372ffd9a276'
+DYNAMIC_DEV_DATA_RESULT = {'path': str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002/RESULT.json'),
+    'sha256': '11b4703c8371d6447a1c91f44e65b0cce9104f58fa049dd785976f46495e5767'}
+DYNAMIC_DEV_INPUTS = frozenset((
+    'scope_authorization', 'task_contract', 'target_certificate', 'fit_statistics',
+    'dynamic_task_contract', 'dynamic_target_certificate', 'dynamic_fit_statistics',
+    'data_result', 'data_terminal', 'data_qualification', 'normalization', 'input_binding',
+    'feature_snapshot', 'feature_archive', 'raw_plan', 'raw_result', 'raw_tape',
+    'native_manifest', 'recipe_reference', 'initial_plan', 'initial_result',
+    'initial_terminal', 'initial_prediction', 'parent_scientific_plan',
+    'parent_scientific_result', 'parent_scientific_terminal', 'checkpoint_receipt', 'checkpoint'))
+DYNAMIC_DEV_OUTPUTS = ('CLAIM.json', 'RESULT.json', 'TERMINAL.json', 'DEV_JUNE_TARGETS.npz',
+    'DEV_JUNE_TARGET_CERTIFICATE.json', 'DEV_JUNE.npz', 'DEV_JUNE_SCORE.json',
+    'CHECKPOINT_AUTHENTICATION.json', 'INPUT_QUALIFICATION.json', 'INITIAL_REFERENCE_AUTHENTICATION.json')
+DYNAMIC_DEV_STATE_KEYS = ('issue_ns', 'target_start_ns', 'validity_ns', 'target_present', 'mature',
+    'nominal_complete', 'state_window_complete', 'partial_range_active',
+    'activity_known', 'activity', 'side_known', 'side_up')
+
+
+def dynamic_dev_batch_geometry():
+    return {'rows': 6024, 'batch_rows': 96, 'batches': 63, 'tail_rows': 72}
+
+
+def dynamic_dev_role_limits():
+    value = dict.fromkeys(old_execution.INITIAL_LIMITS, 0)
+    value.update(dict.fromkeys(ZERO_WORK, 0))
+    value.update(DEV_rows=6024, context_loads=1, feature_archive_decodes=1,
+        feature_arrays_decoded=27, full_input_qualifications=1,
+        raw_tape_decodes=1, raw_arrays_decoded=64, dynamic_tape_builds=1,
+        dynamic_target_gathers=1, legacy_state_gathers=1, raw35_gathers=1,
+        target_archive_writes=1, target_archive_readbacks=1,
+        target_prepublication_validations=1, initial_prediction_archive_decodes=1,
+        initial_prediction_arrays_decoded=11, model_constructions=1,
+        model_restores=1, checkpoint_loads=1, NN_forwards=63,
+        provider_packet_gathers=63, forward_rows=6024, prediction_archive_writes=1,
+        prediction_archive_readbacks=1, prediction_prepublication_validations=1, score_calls=4)
+    return value
+
+
+def dynamic_dev_physical_io(plan):
+    root = EVIDENCE/DYNAMIC_DEV_NAME
+    need(plan.get('name') == DYNAMIC_DEV_NAME and plan.get('output_root') == str(root), 'DYNAMIC_DEV_ROOT')
+    inputs = plan['inputs']
+    counts = {inputs['feature_archive']['path']: 4, inputs['raw_tape']['path']: 3,
+        inputs['initial_prediction']['path']: 3, inputs['checkpoint']['path']: 4,
+        str(root/'DEV_JUNE_TARGETS.npz'): 3, str(root/'DEV_JUNE.npz'): 3}
+    need(len(counts) == 6, 'DYNAMIC_DEV_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts': counts, 'total_payload_opens': sum(counts.values())}
+
+
+def dynamic_dev_launch_facts(path, sha256):
+    p = read_plan(path, sha256); root = EVIDENCE/DYNAMIC_DEV_NAME
+    need(Path(path) == EVIDENCE/(DYNAMIC_DEV_NAME+'_PLAN.json')
+        and p.get('name') == DYNAMIC_DEV_NAME and p.get('stage') == DYNAMIC_DEV_NAME.lower()
+        and p.get('schema_version') == DYNAMIC_DEV_SCHEMA and p.get('kind') == DYNAMIC_DEV_KIND
+        and p.get('model_function') == DYNAMIC_DEV_MODEL and p.get('role') == DYNAMIC_DEV_ROLE
+        and p.get('profile') == DYNAMIC_DEV_PROFILE and p.get('output_root') == str(root)
+        and type(p.get('max_invocations')) is int and p['max_invocations'] == 1, 'DYNAMIC_DEV_EXACT_IDENTITY')
+    need(type(p.get('inputs')) is dict and set(p['inputs']) == DYNAMIC_DEV_INPUTS, 'DYNAMIC_DEV_EXACT_INPUTS')
+    need(p['inputs']['scope_authorization'] == DYNAMIC_DEV_SCOPE, 'DYNAMIC_DEV_PINNED_SOURCE_SCOPE')
+    for binding in p['inputs'].values(): old_execution._typed_ref(binding)
+    binary = {k for k, v in p['inputs'].items() if Path(v['path']).suffix != '.json'}
+    need(binary == {'feature_archive', 'raw_tape', 'initial_prediction', 'checkpoint'}
+        and all(Path(p['inputs'][k]['path']).suffix == '.npz' for k in binary-{'checkpoint'})
+        and p['inputs']['checkpoint']['path'] == str(EVIDENCE/DYNAMIC_DEV_SCI_NAME/'FINAL003694.pt')
+        and p['inputs']['initial_prediction']['path'] == str(EVIDENCE/DYNAMIC_DEV_INITIAL_NAME/'INITIAL_PREDICTIONS.npz')
+        and p['inputs']['initial_plan']['path'] == str(EVIDENCE/(DYNAMIC_DEV_INITIAL_NAME+'_PLAN.json'))
+        and p['inputs']['parent_scientific_plan']['path'] == str(EVIDENCE/(DYNAMIC_DEV_SCI_NAME+'_PLAN.json'))
+        and p['inputs']['data_result'] == DYNAMIC_DEV_DATA_RESULT, 'DYNAMIC_DEV_EXACT_OWN_LINEAGE_PATHS')
+    owners = p.get('source_owners'); operator = old_execution._typed_ref(p.get('operator'))
+    q = old_execution._typed_ref(p.get('source_qualification')); meta = p.get('metadata', {})
+    need(type(owners) is dict and type(p.get('source_owner_count')) is int
+        and len(owners) == p['source_owner_count']
+        and operator == {'path': str(REPO/WORKER), 'sha256': owners.get(WORKER)}
+        and Path(q['path']).parent == EVIDENCE and Path(q['path']).suffix == '.json', 'DYNAMIC_DEV_SOURCE_OWNER_PACKET')
+    need(meta.get('batch_geometry') == dynamic_dev_batch_geometry()
+        and meta.get('rows') == 6024 and meta.get('lower_ns') == LOWER_NS
+        and meta.get('upper_ns') == meta.get('observation_cutoff_ns') == UPPER_NS
+        and meta.get('model_contract', {}).get('contract_sha256') == DYNAMIC_DEV_MODEL_SHA
+        and type(meta.get('runtime')) is dict, 'DYNAMIC_DEV_FROZEN_POPULATION_MODEL_RUNTIME')
+    need(p.get('execution') == execution_profile('frozen')
+        and p.get('limits') == dynamic_dev_role_limits() and all(type(v) is int for v in p['limits'].values())
+        and p.get('output_names') == sorted(DYNAMIC_DEV_OUTPUTS)
+        and p.get('physical_io') == dynamic_dev_physical_io(p)
+        and p.get('recipe') == old_execution.RECIPE, 'DYNAMIC_DEV_EXACT_ENVELOPE')
+    need(all(p.get(k) is False for k in ('training_authorized', 'scientific_fit_authorized',
+        'bounded_optimizer_updates_authorized', 'TEST_authorized', 'run_authority', 'M1_used', 'GC_used',
+        'TEST_read_allowed', 'Entry_Exit_broker_orders_spending_promotion_authority')), 'DYNAMIC_DEV_ZERO_UPDATE_AUTHORITY')
+    need(root.resolve() == root and not root.exists() and not root.is_symlink(), 'DYNAMIC_DEV_FRESH_ROOT')
+    return {'role': DYNAMIC_DEV_ROLE, 'execution': p['execution'], 'name': DYNAMIC_DEV_NAME, 'output_root': str(root)}
+
+
+def dynamic_dev_environment_binding(path, sha256):
+    env = {k: v for k, v in old_execution.environment_binding(path, sha256, 'initial',
+        execution_profile('frozen')).items() if not (k == old_execution.PREFIX or k.startswith(old_execution.PREFIX+'_'))}
+    env.update({DYNAMIC_DEV_PREFIX: 'true', DYNAMIC_DEV_PREFIX+'_ROLE': DYNAMIC_DEV_ROLE,
+        DYNAMIC_DEV_PREFIX+'_PLAN_JSON': str(path), DYNAMIC_DEV_PREFIX+'_PLAN_SHA256': sha256})
+    return env
+
+
+def dynamic_dev_require_execution(path, sha256, *, bound_metadata, environ=None, argv=None,
+        executable=None, cwd=None, trainer_check=None, power_check=None):
+    import os, sys
+    facts = dynamic_dev_launch_facts(path, sha256); plan = read_plan(path, sha256)
+    args = sys.argv if argv is None else argv; preflight = args[-1:] == ['--preflight']
+    expected_args = ['--plan-json', str(path), '--plan-sha256', sha256]+(['--preflight'] if preflight else [])
+    need(Path(Path.cwd() if cwd is None else cwd) == REPO
+        and Path(sys.executable if executable is None else executable).absolute() == REPO/'.venv/bin/python'
+        and type(args) is list and len(args) == len(expected_args)+1
+        and Path(args[0]) == REPO/WORKER and args[1:] == expected_args, 'DYNAMIC_DEV_EXACT_CLI')
+    b = bound_metadata
+    need(type(b) is dict and b.get('plan') == {'path': str(path), 'sha256': sha256}
+        and b.get('plan_value') == plan and b.get('preflight') is preflight
+        and b.get('output_root') == facts['output_root'] and type(b.get('policy')) is dict
+        and type(b.get('documents')) is dict and b.get('payload_guard', {}).get('physical_payload_opens') == {},
+        'DYNAMIC_DEV_METADATA_BEFORE_PAYLOAD')
+    env = os.environ if environ is None else environ; expected = dynamic_dev_environment_binding(path, sha256)
+    need(all(not k.startswith(DYNAMIC_DEV_PREFIX) or k in expected for k in env)
+        and all(v in ('false', '') for k, v in env.items() if k.startswith('GX1_NATIVE_') and not k.startswith(DYNAMIC_DEV_PREFIX))
+        and all(env.get(k) == v for k, v in expected.items()), 'DYNAMIC_DEV_EXACT_PROTECTED_ENV')
+    planned, live = plan['metadata']['runtime'], b.get('live_runtime')
+    need(type(live) is dict and set(planned) == set(live)
+        and all(planned[k] == live[k] for k in planned if k != 'observed_utc'), 'DYNAMIC_DEV_LIVE_RUNTIME')
+    proof = (trainer_check or old_execution.guards.require_guarded_cuda_trainer_execution)()
+    power = (power_check or old_execution.guards._native_ta_accuracy_bias_evaluation_power_proof)(b)
+    need(type(power) is dict and power.get('exact_power_verified_before_NN') is True
+        and type(power.get('target_power_limit_w')) is int and power['target_power_limit_w'] == 200,
+        'DYNAMIC_DEV_ACTUAL_SIGNED_200W')
+    return {**proof, 'plan': b['plan'], 'role': DYNAMIC_DEV_ROLE, 'preflight': preflight,
+        'execution': facts['execution'], 'power_proof': power, 'actual_start_verified_before_NN': True,
+        'training_authority_granted': False, 'optimizer_authority_granted': False,
+        'scientific_fit_authority_granted': False, 'forward_limit': 63, 'optimizer_update_limit': 0}
+
+
+_dynamic_dev_legacy_launch_facts = launch_facts
+_dynamic_dev_legacy_environment_binding = environment_binding
+
+
+def launch_facts(path, sha256):
+    if Path(path).name == DYNAMIC_DEV_NAME+'_PLAN.json':
+        return dynamic_dev_launch_facts(path, sha256)
+    return _dynamic_dev_legacy_launch_facts(path, sha256)
+
+
+def environment_binding(path, sha256, role, execution=None):
+    if role == DYNAMIC_DEV_ROLE:
+        need(execution is None or execution == execution_profile('frozen'), 'DYNAMIC_DEV_ENV_EXECUTION')
+        return dynamic_dev_environment_binding(path, sha256)
+    return _dynamic_dev_legacy_environment_binding(path, sha256, role, execution)

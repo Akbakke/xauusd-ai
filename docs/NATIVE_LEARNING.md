@@ -1761,3 +1761,44 @@ handelsverdi. Ny funksjon krever egen DATA/INITIAL og ekte WARM/COLD/full10
 før en eksakt bounded fit og frossen senere utviklingskontroll. Senere juni
 er gjenbrukt DEV. TEST, Entry/Exit, broker/ordre og spending er stengt.
 Aktuell status og alle kjøringsbindinger eies bare av policy/handover.
+
+09.12 er neste dynamiske kampanjerute kildeforberedt, uten ekte70INITIAL
+eller optimizerjobb. Uclaimet INITIAL001 ble stengt av faktisk signert
+CBS/WU-reboot-pending før datalesing og er pensjonert; ingen engangsjobb
+relanseres. Ny INITIAL002 må få fersk runtime og egen full-TRAIN0updatebaseline.
+
+WARM gjør to mekaniske oppdateringer, bevarer cursor1 og neste-tail22-reference.
+COLD gjenoppretter kun egen originale WARM-cursor1 og må reprodusere neste
+oppdatering med full10/RNG/modes/outside. Egen F64-gradientdiagnostikk bruker
+genuine TRAIN-rader og korrekt coarsened D-only-orakel, uten å endre SCI-order.
+D1quiet-UNFITTED blir ikke gjort til støttet eller lært av mekanisk PASS.
+Fysisk PC-restart ved komplett fersk wholehost-tomgang kreves før hver optimizerrolle.
+
+Den ene SCI-ruten besøker alle354550TRAIN-issues kronologisk i3694B96batcher
+medtail22 og uendret énpass/seed/AdamW/gradclip-recipe. SCI bygger fersk
+factory; INITIAL-/WARM-vekter er aldri initializer. Den faktiske autentiserte
+INITIAL_PREDICTIONS.npz med11arrays er fast F32-referanse. Full-TRAIN-readout
+sammenligner gamle50/all35 og nye20 på samme masker med frozenTRAIN-F64.
+Full70-teller = gammel50-teller + state-NLL + firstturn-BCE, delt på14925463;
+gammel50rapport beholder sin egen nevner. score_calls teller primitive
+joint_state_path_score_sums/dynamic_transition_score_sums-kall: nyINITIAL3,
+SCI4, frossenDEV4; wrappers og ren summering telles ikke.
+
+Frossen juni-DEV er én eksakt6024raders/63B96forwards kontroll medtail72.
+FSM bruker hele kausale prejuliprefikset, ikke ny bootstrap ved juni-start.
+Bare juni projiseres/skåres med streng julisensur. Actual INITIAL-F32
+autentiseres på hele TRAIN og konstante verdier broadcastes til juni, uten
+refit. Modell-only SCI-restore autentiserer full70kontrakt, trajectory og
+full10-pakke før kopiering, uten optimizer/RNG-restore i evalueringen.
+Gamle50-spørsmål og alle35koordinater beholder egen DEV-v1-identitet.
+Ingen kalender-/horisont-/threshold-/seed-/kalibratorvinner velges.
+
+Den private maintenance/rebootruten endrer ingen prosessklassifikasjon:
+INITIAL/pre kan vurdere kjent CBS/WU-pending som selve omstartsgrunnen,
+men aktive installere, arbeid, ukjente prosesser, låser og ikke-observerte
+distros blokkerer fortsatt. Post og alle optimizer-pre krever pending=false.
+Source-only scopes gir ingen dispatch- eller treningsmyndighet. Root må
+koordinere vertens tilgjengelighet, verifisere fersk komplett tomgang og
+innrømme hver konkret nonforce-engangshandling. INTENT bevares før native
+shutdown; ingen force/retry eller automatisk jobbstart. Teknisk kode/PASS
+er fortsatt ikke egen70baseline, læring, generalisering eller økonomisk edge.
