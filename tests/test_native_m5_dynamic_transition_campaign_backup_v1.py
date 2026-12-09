@@ -206,3 +206,37 @@ def test_manifest_exception_is_exact_for_both_frozen_kernels_and_historical_rout
     p=tmp_path/'untrusted.py';p.write_text('raise AssertionError("must not import")');link=tmp_path/'link.py';link.symlink_to(p)
     with pytest.raises(ValueError):owner.physical(link)
     with pytest.raises(ValueError,match='FROZEN_PARENT_SHA'):owner.bind_parent(p)
+
+
+# New direction-path namespace: genuine DATA metadata, never an NPZ/model open.
+DIRECTION_SOURCE=owner.E/'gx1_direction_path_campaign_backup_20261209_001.py'
+direction_spec=importlib.util.spec_from_file_location('gx1_direction_path_campaign_backup_test_owner',DIRECTION_SOURCE)
+direction_owner=importlib.util.module_from_spec(direction_spec);direction_spec.loader.exec_module(direction_owner)
+
+
+def _direction_data_spec():
+    path=owner.E/'M5_DIRECTION_PATH_DATA_20261209_001'/'RESULT.json'
+    return json.loads(path.read_text())['model_contract']
+
+
+def test_direction_path_campaign_accepts_actual_2321_DATA_and_rejects_old_model_namespace():
+    spec=_direction_data_spec()
+    assert direction_owner.model_contract({'metadata':{'model_contract':spec}})==spec
+    assert direction_owner.MODEL_SHA=='ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641'
+    assert direction_owner.MODEL!=owner.MODEL and direction_owner.DATA_SCOPE!=owner.DATA_SCOPE
+    assert direction_owner.NAMES['initial']=='M5_DIRECTION_PATH_INITIAL_20261209_001'
+    assert direction_owner.TRAINING_SCOPE['sha256']=='1c3b25fb5b6e310af7b7e3fcc039a9faadd374a9e704067ad7ae225856508606'
+    with pytest.raises(ValueError):owner.model_contract({'metadata':{'model_contract':spec}})
+
+
+@pytest.mark.parametrize('fault',['old50_M','wrong_outputs','wrong_rows','wrong_model'])
+def test_direction_path_campaign_rejects_resealed_wrong_training_identity(monkeypatch,fault):
+    spec=_direction_data_spec()
+    if fault=='old50_M':spec['direction_path_fit_statistics']['global_TRAIN_M']=11931025
+    elif fault=='wrong_outputs':spec['raw_scalar_outputs']=70
+    elif fault=='wrong_rows':spec['direction_path_task_contract']['rows']=354549
+    else:spec['model_function']=owner.MODEL
+    spec.pop('contract_sha256')
+    digest=hashlib.sha256(json.dumps(spec,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    spec['contract_sha256']=digest;monkeypatch.setattr(direction_owner,'MODEL_SHA',digest)
+    with pytest.raises(ValueError):direction_owner.model_contract({'metadata':{'model_contract':spec}})

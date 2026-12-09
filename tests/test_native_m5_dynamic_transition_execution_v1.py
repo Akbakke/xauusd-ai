@@ -620,7 +620,9 @@ def direction_path_shell_matcher(tmp_path):
     def invoke(role, name, *, preflight=False, fault=None):
         plan = runs / (name + '_PLAN.json'); plan.write_text('{"synthetic_matcher_only":true}\n')
         digest = hashlib.sha256(plan.read_bytes()).hexdigest()
-        args = [str(python), '-m', 'gx1.audit.native_m5_first_hit_opportunity_study_v1', '--plan-json', str(plan), '--plan-sha256', digest]
+        module = ('gx1.audit.native_m5_first_hit_opportunity_frozen_eval_v1' if role == 'frozen_dev' else
+            'gx1.audit.native_m5_first_hit_opportunity_study_v1')
+        args = [str(python), '-m', module, '--plan-json', str(plan), '--plan-sha256', digest]
         if preflight: args.append('--preflight')
         cwd = repo
         if fault == 'sha': args[6] = '0' * 64
@@ -640,7 +642,9 @@ def direction_path_shell_matcher(tmp_path):
         elif fault == 'cwd': cwd = tmp_path
         elif fault == 'preflight_position': args.insert(1, '--preflight')
         elif fault is not None: raise AssertionError(fault)
-        function = 'matches_bound_m5_first_side_data' if role == 'data' else 'matches_bound_m5_first_hit_opportunity'
+        function = ('matches_bound_m5_first_side_data' if role == 'data' else
+            'matches_bound_m5_direction_path_frozen_dev' if role == 'frozen_dev' else
+            'matches_bound_m5_first_hit_training' if role in e.TRAINING_ROLES else 'matches_bound_m5_first_hit_opportunity')
         code = 'set -euo pipefail\nREPO_ROOT=' + shlex.quote(str(repo))
         code += '\nCANONICAL_TRAINER_PYTHON=' + shlex.quote(str(python)) + '\n'
         code += fragment(function) + function + ' ' + shlex.join(args) + '\n'
@@ -696,3 +700,327 @@ def test_direction_path_capped_configuration_reuses_generic_metadata_deadlines_a
     assert 'TRAINER_MODEL_MAX_WALL_SECONDS="$inner"' in initial
     assert 'TRAINER_GPU_MAX_MEMORY_USED_MIB=12288' in initial
     assert 'TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592' in initial
+
+
+@pytest.fixture
+def direction_path_training_campaign(direction_path_campaign,tmp_path,monkeypatch):
+    def make(role):
+        _,initial,parent=direction_path_campaign('initial')
+        runs=e.EVIDENCE
+        def file(name,suffix='.json'):
+            path=runs/(name+suffix);path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'synthetic_metadata_only')
+            return {'path':str(path),'sha256':'a'*64}
+        train_ref=file('DIRECTION_PATH_TRAIN_SCOPE');monkeypatch.setattr(e,'DIRECTION_PATH_TRAINING_SCOPE',train_ref)
+        inputs=copy.deepcopy(initial['inputs']);inputs['scope_authorization']=train_ref
+        inputs['data_scope_authorization']=e.DIRECTION_PATH_SCOPE
+        own=e.DIRECTION_PATH_NAMES['initial'];warm=e.DIRECTION_PATH_TRAINING_NAMES['warm'];cold=e.DIRECTION_PATH_TRAINING_NAMES['cold']
+        fixed={'initial_plan':(own+'_PLAN','.json'),'initial_result':(own+'/RESULT','.json'),
+            'initial_terminal':(own+'/TERMINAL','.json'),'initial_prediction':(own+'/INITIAL_PREDICTIONS','.npz')}
+        if role in('cold','scientific'):fixed.update(warm_plan=(warm+'_PLAN','.json'),warm_result=(warm+'/RESULT','.json'),warm_terminal=(warm+'/TERMINAL','.json'))
+        if role=='cold':fixed['warm_checkpoint']=(warm+'/CURSOR001','.pt')
+        if role=='scientific':fixed.update(cold_plan=(cold+'_PLAN','.json'),cold_result=(cold+'/RESULT','.json'),cold_terminal=(cold+'/TERMINAL','.json'))
+        for key,(name,suffix)in fixed.items():inputs[key]=file(name,suffix)
+        owners=copy.deepcopy(initial['source_owners'])
+        for key in('gx1/audit/native_future_state_training_v1.py','gx1/audit/qualify_native_m5_full_gc_direction_v1.py','gx1/contracts/gx1_capped_execution_v1.py'):
+            owners.pop(next(k for k in owners if k.startswith('synthetic_owner_')));owners[key]='b'*64
+        math={key:owners[key]for key in DYNAMIC_MATH_OWNERS}
+        scope={'schema':e.DIRECTION_PATH_TRAINING_SCHEMA,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
+            'roles':['warm','cold','scientific'],'names':e.DIRECTION_PATH_TRAINING_NAMES,
+            'data_scope_authorization':e.DIRECTION_PATH_SCOPE,'source_preparation_authorized':True,
+            'own_INITIAL':{'name':own,'role':'initial','actual_references_required_at_plan_admission':True},
+            'data':{'result':inputs['data_result'],'terminal':inputs['data_terminal']},'immutable_math_owners':math,
+            'recipe':copy.deepcopy(e.RECIPE),'architecture':parent['architecture'],'model_contract_sha256':'c'*64,
+            'global_TRAIN_M':151128535,'base_global_TRAIN_M':11931025,'raw_scalar_outputs':2321,
+            **dict.fromkeys(('execution_authorized','genuine_payload_reads_authorized',
+                'genuine_native_model_or_optimizer_work_authorized','training_authorized','TEST_authorized'),False)}
+        data_outputs={k:inputs[k]for k in('data_qualification','direction_path_target_arrays','direction_path_target_certificate',
+            'direction_path_task_contract','direction_path_fit_statistics')}
+        docs={train_ref['path']:scope,e.DIRECTION_PATH_SCOPE['path']:parent,
+            parent['base_recipe_reference']['path']:{'inputs':{k:inputs[k]for k in('feature_archive','feature_snapshot')}},
+            inputs['data_result']['path']:{'outputs':data_outputs}}
+        monkeypatch.setattr(e,'_first_side_reboot_read',lambda ref,**kwargs:copy.deepcopy(docs[ref['path']]))
+        name=e.DIRECTION_PATH_TRAINING_NAMES[role];support={'any_known_by_batch':[True]*3694}
+        plan={**initial,'schema_version':e.DIRECTION_PATH_TRAINING_SCHEMA,'role':role,'name':name,'stage':name.lower(),
+            'profile':e.DIRECTION_PATH_MODEL_FUNCTION+'_training_cuda_v1','output_root':str(runs/name),'inputs':inputs,
+            'source_owners':owners,'source_owner_count':315,'execution':e.training_execution_profile(role),
+            'limits':e.direction_path_training_limits(role,support),'output_names':e.direction_path_training_output_names(role),
+            'metadata':{'batch_support':support,'runtime':{'same':True,'observed_utc':'old'},
+                'model_contract':{'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,'raw_scalar_outputs':2321,'contract_sha256':'c'*64,
+                    'direction_path_fit_statistics':{'global_TRAIN_M':151128535,'base_global_TRAIN_M':11931025}}},
+            'training_authorized':True,'bounded_optimizer_updates_authorized':role in('warm','cold'),
+            'scientific_fit_authorized':role=='scientific'}
+        plan['physical_io']=e.direction_path_training_physical_io(plan);path=runs/(name+'_PLAN.json');path.write_text('{}')
+        monkeypatch.setattr(e,'read_plan',lambda *args:copy.deepcopy(plan))
+        return path,plan,scope,docs
+    return make
+
+
+@pytest.mark.parametrize('role,inputs,opens,updates,forwards,rows,checkpoints',[
+    ('warm',23,17,2,3,214,2),('cold',27,19,1,1,22,1),('scientific',29,46,3694,7388,709100,15)])
+def test_direction_path_training_exact_counts_IO_full10_and_scope(direction_path_training_campaign,role,inputs,opens,updates,forwards,rows,checkpoints):
+    path,p,scope,_=direction_path_training_campaign(role);facts=e.direction_path_training_launch_facts(path,'a'*64)
+    assert facts['role']==role and len(p['inputs'])==inputs and p['physical_io']['total_payload_opens']==opens
+    assert p['limits']['optimizer_updates']==updates and p['limits']['NN_forwards']==forwards and p['limits']['forward_rows']==rows
+    assert p['limits']['checkpoint_writes']==checkpoints and p['limits']['target_arrays_decoded']==19
+    assert p['limits']['direction_path_target_arrays_decoded']==22 and p['limits']['initial_prediction_arrays_decoded']==13
+    assert p['limits']['native_projection_calls']==(3694 if role=='scientific'else 0)
+    assert p['limits']['score_calls']==(4 if role=='scientific'else 0)and p['limits']['base_statistics_refits']==0
+    assert facts==e.launch_facts(path,'a'*64)==e.training_launch_facts(path,'a'*64)
+    assert e.physical_io(p)==e.training_physical_io(p)==p['physical_io']and e.is_training(p)
+    assert not Path(p['output_root']).exists()and all(type(v)is str for v in scope['immutable_math_owners'].values())
+
+
+@pytest.mark.parametrize('fault',['scope','data_scope','INITIAL_weights','wrong_INITIAL','collapsed_pred','base_ref','data_output_SHA',
+    'math_SHA','model70','new_M','base_M','width','bool_count','bool_affinity','role_authority','root','order','unknown_batch'])
+def test_direction_path_training_rejects_misbinding_and_expanded_authority(direction_path_training_campaign,fault):
+    path,p,scope,docs=direction_path_training_campaign('scientific')
+    if fault=='scope':p['inputs']['scope_authorization']=p['inputs']['data_scope_authorization']
+    elif fault=='data_scope':p['inputs']['data_scope_authorization']={**p['inputs']['data_scope_authorization'],'sha256':'f'*64}
+    elif fault=='INITIAL_weights':p['inputs']['initial_checkpoint']=p['inputs']['initial_prediction']
+    elif fault=='wrong_INITIAL':p['inputs']['initial_plan']['path']=p['inputs']['initial_plan']['path'].replace(e.DIRECTION_PATH_NAMES['initial'],e.DYNAMIC_NAMES['initial'])
+    elif fault=='collapsed_pred':p['inputs']['initial_prediction']=p['inputs']['direction_path_target_arrays']
+    elif fault=='base_ref':p['inputs']['normalization']={**p['inputs']['normalization'],'sha256':'f'*64}
+    elif fault=='data_output_SHA':p['inputs']['direction_path_task_contract']={**p['inputs']['direction_path_task_contract'],'sha256':'f'*64}
+    elif fault=='math_SHA':p['source_owners'][next(iter(scope['immutable_math_owners']))]='f'*64
+    elif fault=='model70':p['metadata']['model_contract']['model_function']=e.DYNAMIC_MODEL_FUNCTION
+    elif fault=='new_M':p['metadata']['model_contract']['direction_path_fit_statistics']['global_TRAIN_M']=14925463
+    elif fault=='base_M':p['metadata']['model_contract']['direction_path_fit_statistics']['base_global_TRAIN_M']=151128535
+    elif fault=='width':p['metadata']['model_contract']['raw_scalar_outputs']=70
+    elif fault=='bool_count':p['limits']['optimizer_updates']=True
+    elif fault=='bool_affinity':p['execution']['cpu_affinity'][0]=False
+    elif fault=='role_authority':p['bounded_optimizer_updates_authorized']=True
+    elif fault=='root':Path(p['output_root']).mkdir()
+    elif fault=='order':p['training_order_identity']={'reverse':True}
+    else:p['metadata']['batch_support']['any_known_by_batch'][0]=False
+    with pytest.raises(ValueError):e.direction_path_training_launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('entrypoint',['require_direction_path_training_execution','require_training_execution','require_execution'])
+@pytest.mark.parametrize('preflight',[False,True])
+def test_direction_path_training_every_entrypoint_requires_own_boot_and_signed_200W(direction_path_training_campaign,monkeypatch,entrypoint,preflight):
+    path,p,_,_=direction_path_training_campaign('warm');bound=_bound(path,p,preflight);calls=[]
+    bound['live_runtime']={**p['metadata']['runtime'],'observed_utc':'live'}
+    monkeypatch.setattr(e,'require_direction_path_physical_reboot',lambda *args:(calls.append('own_reboot')or{'one_job_only':True}))
+    monkeypatch.setattr(e,'require_dynamic_physical_reboot',lambda *args:pytest.fail('used dynamic70 reboot'))
+    kwargs={'bound_metadata':bound,'environ':e.training_environment_binding(path,'a'*64,'warm',p['execution']),
+        'argv':[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256','a'*64]+(['--preflight']if preflight else[]),
+        'executable':e.REPO/'.venv/bin/python','cwd':e.REPO,
+        'trainer_check':lambda:(calls.append('guard')or{}),
+        'power_check':lambda b:(calls.append('actual200W')or{'exact_power_verified_before_NN':True,'target_power_limit_w':200})}
+    proof=getattr(e,entrypoint)(path,'a'*64,'warm',**kwargs)
+    assert calls==(['guard','actual200W']if preflight else['own_reboot','guard','actual200W'])
+    assert proof['training_authority_granted']is(not preflight)and('physical_reboot'in proof)is(not preflight)
+    kwargs['power_check']=lambda b:{'exact_power_verified_before_NN':True,'target_power_limit_w':250}
+    with pytest.raises(ValueError):getattr(e,entrypoint)(path,'a'*64,'warm',**kwargs)
+    bound['payload_guard']['physical_payload_opens']={'forbidden.npz':1}
+    with pytest.raises(ValueError,match='DIRECTION_PATH_TRAINING_ZERO_PRECLAIM_PAYLOAD'):getattr(e,entrypoint)(path,'a'*64,'warm',**kwargs)
+
+
+def test_direction_path_training_missing_own_reboot_cannot_reach_NN_guard(direction_path_training_campaign,monkeypatch):
+    path,p,_,_=direction_path_training_campaign('warm');bound=_bound(path,p,False)
+    def unavailable(*args):raise ValueError('own_direction_path_boot_unavailable')
+    monkeypatch.setattr(e,'require_direction_path_physical_reboot',unavailable)
+    with pytest.raises(ValueError,match='own_direction_path_boot_unavailable'):
+        e.require_training_execution(path,'a'*64,'warm',bound_metadata=bound,
+            argv=[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256','a'*64],
+            trainer_check=lambda:pytest.fail('guard reached before own physical boot'))
+
+
+DIRECTION_PATH_MATH_OWNERS={'gx1/contracts/market_state_native_m5_targets_v1.py': '7d4d8d288d6137bff0997362b614fafd37d3de042c49a488b5d4fc05a2f452e9', 'gx1/contracts/market_state_ta_integrated_objective_v1.py': 'bbebba22500e02a04b52c78314b31f82a7d43add3460f89b8344f839e4586210', 'gx1/contracts/native_m5_low_adverse_targets_v1.py': '24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25', 'gx1/models/native_m5_low_adverse_mean_v1.py': '3efc93d48467d0331d716265e61afbaf62cd588305efbebdc2bc43108dcd851a'}
+
+
+def direction_path_reboot_case(tmp_path,monkeypatch,*,fault=None,prior_boot=None):
+    import hashlib
+    repo=tmp_path/'repo';repo.mkdir();monkeypatch.setattr(e,'REPO',repo)
+    documents={};catalog=[]
+    def put(name,value):
+        binding={'path':str(tmp_path/name),'sha256':hashlib.sha256(name.encode()).hexdigest()}
+        documents[binding['path']]=copy.deepcopy(value);catalog.append(binding);return binding
+    helper={'path':str(tmp_path/'dynamic_reboot.py'),'sha256':'1'*64}
+    backup={'path':str(tmp_path/'dynamic_backup.py'),'sha256':'2'*64}
+    collector={'path':str(tmp_path/'collector.py'),'sha256':'3'*64}
+    role='cold'if prior_boot is not None else'warm';name=e.DIRECTION_PATH_TRAINING_NAMES[role]
+    plan={'schema_version':e.DIRECTION_PATH_TRAINING_SCHEMA,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,'role':role,'name':name,
+        'stage':name.lower(),'source_commit':'a'*40,'source_owners':copy.deepcopy(DIRECTION_PATH_MATH_OWNERS)}
+    before={'physical_windows_boot_id':51,'windows_boot_utc':'2026-12-09T00:00:00.000000Z','wsl_boot_id':'11111111-1111-1111-1111-111111111111'}
+    after={'physical_windows_boot_id':52,'windows_boot_utc':'2026-12-09T01:00:00.000000Z','wsl_boot_id':'22222222-2222-2222-2222-222222222222'}
+    if fault=='same_windows':after['physical_windows_boot_id']=51
+    elif fault=='same_wsl':after['wsl_boot_id']=before['wsl_boot_id']
+    elif fault=='bool_boot':after['physical_windows_boot_id']=True
+    live={'observed_utc':'live','physical_windows_boot_id':after['physical_windows_boot_id'],'wsl_boot_id':after['wsl_boot_id'],
+        'source_commit':plan['source_commit'],'gpu':{'uuid':'GPU-synthetic'},'cuda_initialized':False,'no_model_or_checkpoint_opened':True}
+    plan['metadata']={'runtime':live}
+    q=put('Q.json',{'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','source_commit':plan['source_commit'],
+        'scope_authorization':e.DIRECTION_PATH_TRAINING_SCOPE,'source_owner_scopes':{e.DIRECTION_PATH_TRAINING_SCHEMA:plan['source_owners']},
+        'private_operators':{'physical_reboot_operator':helper,'backup_operator':backup}})
+    plan['source_qualification']=q;binding=put('PLAN.json',plan)
+    names={'initial':e.DIRECTION_PATH_NAMES['initial'],**e.DIRECTION_PATH_TRAINING_NAMES}
+    scope=put('SCOPE.json',{'schema_version':'gx1_direction_path_physical_reboot_source_scope_v1',
+        'source_preparation_authorized':True,'physical_reboot_already_user_authorized':False,'execution_authorized':False,'TEST_authorized':False,
+        'actual_reboot_or_training_authority_granted_by_this_scope':False,'private_helper_authorized':helper['path'],
+        'private_backup_operator_authorized':backup['path'],'immutable_owners':{'model.py':{'path':'model.py','sha256':'b'*64}},
+        'training_scope':e.DIRECTION_PATH_TRAINING_SCOPE,'data_scope':e.DIRECTION_PATH_SCOPE,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
+        'roles':['initial','warm','cold','scientific'],'names':names,'training_authorized':False,
+        'receipt_schema':e.DIRECTION_PATH_REBOOT_SCHEMA,'backup_authority_schema':'gx1_direction_path_campaign_physical_backup_v1'})
+    monkeypatch.setattr(e,'DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE',scope)
+    configuration=put('CONFIGURATION.json',{'schema_version':'gx1_direction_path_physical_reboot_configuration_v1',
+        'physical_reboot_authorized':fault!='dispatch_not_authorized','scope_authorization':scope,'role':role,'target_name':name,
+        'source_commit':plan['source_commit'],'source_qualification':q,'helper_source':helper});observation=put('OBSERVATION.json',{})
+    common={'role':role,'target_name':name,'source_commit':plan['source_commit'],'scope_authorization':scope,
+        'source_qualification':q,'helper_source':helper,'configuration':configuration}
+    pre={**common,'readiness_clearance':True,'unknowns':[],'boot':before,'collector_source':collector,
+        'observation':observation,'initial_maintenance_pending_exception':False}
+    post={**common,'readiness_clearance':True,'unknowns':[],'boot':after,'collector_source':collector,
+        'observation':observation,'initial_maintenance_pending_exception':False}
+    if fault=='unknown_work':pre['unknowns']=['active_app_UNKNOWN']
+    elif fault=='initial_exception':pre['initial_maintenance_pending_exception']=True
+    pre_ref=put('PRE.json',pre);post_ref=put('POST.json',post);command=['shutdown.exe','/r','/t','0']
+    intent=put('INTENT.json',{**common,'pre_inspection':pre_ref,'command':command})
+    dispatch={**common,'intent':intent,'pre_inspection':pre_ref,'before':before,'command':command,
+        'physical_reboots_dispatched':1,'force':False,'retry_authorized':False,'returncode':0}
+    if fault=='force':dispatch['force']=True
+    elif fault=='retry':dispatch['retry_authorized']=True
+    dispatch_ref=put('DISPATCH.json',dispatch)
+    power={'exact_power_verified_before_NN':True,'target_power_limit_w':200,'gpu_uuid':'GPU-synthetic'}
+    if fault=='power':power['target_power_limit_w']=250
+    proof=put('POSTBOOT.json',{'runtime':live,'windows_boot_utc':after['windows_boot_utc'],'power_proof':power})
+    receipt=put('REBOOT.json',{'schema_version':e.DIRECTION_PATH_REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED','role':role,
+        'plan':binding,'source_commit':plan['source_commit'],'source_qualification':q,'scope_authorization':scope,
+        'before':before,'after':after,'pre_inspection':pre_ref,'dispatch':dispatch_ref,'post_inspection':post_ref,
+        'postboot_proof':proof,'training_authority':False})
+    if fault=='wrong_role':documents[receipt['path']]['role']='scientific'
+    authority=put('BACKUP_PLAN.json',{'schema_version':'gx1_direction_path_campaign_physical_backup_v1',
+        'execution_plan':binding,'role':role,'name':name,'run_id':name,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
+        'source_commit':plan['source_commit'],'source_qualification':q,'scope_authorization':e.DIRECTION_PATH_TRAINING_SCOPE,
+        'physical_reboot_scope':scope,'backup_operator':backup})
+    if fault=='backup_authority':documents[authority['path']]['model_function']='old_joint'
+    gate={'status':'ADMITTED_ONE_USE','execution_authorized':True,'plan':binding,'physical_reboot_scope':scope,'physical_reboot':receipt,
+        'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}
+    jobs={role:{'plan':binding,'stage':plan['stage']}};policy={plan['stage']:gate}
+    if prior_boot is not None:
+        prior_plan=put('OLD_PLAN.json',{});prior=put('OLD_REBOOT.json',{'schema_version':e.DIRECTION_PATH_REBOOT_SCHEMA,
+            'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED','role':'warm','plan':prior_plan,'after':{**after,'physical_windows_boot_id':prior_boot}})
+        policy['old_warm']={'plan':prior_plan,'physical_reboot':prior,'claimed_invocations':1,'completed_invocations':1}
+        jobs['warm']={'plan':prior_plan,'stage':'old_warm'}
+    training=e.DIRECTION_PATH_TRAINING_SCOPE
+    documents[training['path']]={'immutable_math_owners':copy.deepcopy(DIRECTION_PATH_MATH_OWNERS)}
+    if fault=='math_owner':documents[training['path']]['immutable_math_owners'][next(iter(DIRECTION_PATH_MATH_OWNERS))]='0'*64
+    required={r['path']:r['sha256']for r in catalog+[helper,backup,collector,training,e.DIRECTION_PATH_SCOPE]}
+    if fault=='missing_dependency':required.pop(dispatch_ref['path'])
+    manifest=put('SOURCE_MANIFEST.json',{'plan':authority,'run_id':name,'label':'SOURCE','files':[{'path':p,'sha256':h}for p,h in required.items()]})
+    physical=put('SOURCE_RECEIPT.json',{'plan':authority,'run_id':name,'label':'SOURCE','manifest_sha256':manifest['sha256'],
+        'members_verified':len(required),'separate_mac_disk':True,'F_FULLFSYNC':fault!='physical_backup','independent_member_readback':True})
+    gate['SOURCE_backup']={'manifest':manifest,'receipt':physical}
+    policy['current_work']={'direction_low_adverse_work':{'direction_path_work':{'training_campaign':{'jobs':jobs}}}}
+    policyref={'path':str(repo/'NEXT_RUN_POLICY.json'),'sha256':'f'*64};documents[policyref['path']]=policy
+    monkeypatch.setattr(e,'_first_side_reboot_read',lambda r,**kwargs:copy.deepcopy(documents[r['path']]))
+    return plan,binding,{'policy':policyref,'live_runtime':live}
+
+
+def test_direction_path_training_physical_reboot_binds_own_scope_SOURCE_and_actual_SHA_string_map(tmp_path,monkeypatch):
+    plan,binding,bound=direction_path_reboot_case(tmp_path,monkeypatch)
+    proof=e.require_direction_path_physical_reboot(plan,binding,bound)
+    assert proof['plan']==binding and proof['physical_windows_boot_id']==52 and proof['one_job_only']is True
+
+
+@pytest.mark.parametrize('fault',['same_windows','same_wsl','bool_boot','unknown_work','initial_exception','force','retry',
+    'power','wrong_role','backup_authority','missing_dependency','physical_backup','dispatch_not_authorized','math_owner'])
+def test_direction_path_training_physical_reboot_keeps_all_existing_fail_closed_boundaries(tmp_path,monkeypatch,fault):
+    plan,binding,bound=direction_path_reboot_case(tmp_path,monkeypatch,fault=fault)
+    with pytest.raises(ValueError):e.require_direction_path_physical_reboot(plan,binding,bound)
+
+
+@pytest.mark.parametrize('prior_boot',[52,53])
+def test_direction_path_training_physical_boot_cannot_be_reused(tmp_path,monkeypatch,prior_boot):
+    plan,binding,bound=direction_path_reboot_case(tmp_path,monkeypatch,prior_boot=prior_boot)
+    with pytest.raises(ValueError,match='BOOT_NOT_REUSED'):e.require_direction_path_physical_reboot(plan,binding,bound)
+
+
+def test_direction_path_training_physical_helper_preserves_classifier_and_guard_logic_with_namespace_only_changes():
+    import ast,hashlib
+    E=Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001')
+    old=E/'gx1_dynamic_state_transition_physical_reboot_20261209_003.py'
+    new=E/'gx1_direction_path_physical_reboot_20261209_001.py'
+    assert hashlib.sha256(old.read_bytes()).hexdigest()=='3a592f18542bd8ad3090f5b96b48340122bc71abb9da01338d800d6172c773a8'
+    assert hashlib.sha256(new.read_bytes()).hexdigest()=='4d2476d5f0f9b452e56bae2f967a3eea2ea1ef7dbea01f17fb2271fb189e2b00'
+    class Normalize(ast.NodeTransformer):
+        def visit_Constant(self,node):
+            if type(node.value)is str:
+                for actual,previous in(('gx1_direction_path_physical_reboot_','gx1_dynamic_state_transition_physical_reboot_'),
+                    ('M5_DIRECTION_PATH_PHYSICAL_REBOOT_','M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_'),
+                    ('DIRECTION_PATH_PHYSICAL_REBOOT_','DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_')):
+                    node.value=node.value.replace(actual,previous)
+            return node
+    functions=lambda tree:{n.name:ast.dump(n,include_attributes=False)for n in tree.body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
+    assert functions(ast.parse(old.read_text()))==functions(Normalize().visit(ast.parse(new.read_text())))
+
+
+@pytest.mark.parametrize('role',['warm','cold','scientific'])
+@pytest.mark.parametrize('preflight',[False,True])
+def test_direction_path_training_capped_matcher_accepts_exact_optimizer_namespace(direction_path_shell_matcher,role,preflight):
+    result=direction_path_shell_matcher(role,e.DIRECTION_PATH_TRAINING_NAMES[role],preflight=preflight)
+    assert result.returncode==0,result.stderr
+
+
+@pytest.mark.parametrize('role',['warm','cold','scientific'])
+@pytest.mark.parametrize('fault',['sha','symlink','parent_symlink','extra_arg','module','outside_path'])
+def test_direction_path_training_capped_matcher_rejects_unbound_optimizer_CLI(direction_path_shell_matcher,role,fault):
+    result=direction_path_shell_matcher(role,e.DIRECTION_PATH_TRAINING_NAMES[role],fault=fault)
+    assert result.returncode!=0,(role,fault,result.stdout,result.stderr)
+
+
+def test_direction_path_training_capped_configuration_keeps_generic_facts_and_existing_guards():
+    shell=(Path(__file__).resolve().parents[1]/'scripts/gx1_capped_run.sh').read_text()
+    body=shell.split('configure_m5_first_hit_training() {\n',1)[1].split('\n}\n',1)[0]
+    assert ' import training_launch_facts;v=training_launch_facts(' in body
+    assert 'TRAINER_MAX_WALL_SECONDS="$outer"'in body and'TRAINER_MODEL_MAX_WALL_SECONDS="$inner"'in body
+    assert 'TRAINER_GPU_MAX_MEMORY_USED_MIB=12288'in body and'TRAINER_CPU_MAX_PACKAGE_POWER_W=125'in body
+    assert 'TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592'in body
+
+
+@pytest.mark.parametrize('preflight',[False,True])
+def test_direction_path_DEV_capped_matcher_accepts_only_exact_frozen_namespace(direction_path_shell_matcher,preflight):
+    result=direction_path_shell_matcher('frozen_dev','M5_DIRECTION_PATH_FROZEN_DEV_20261209_001',preflight=preflight)
+    assert result.returncode==0,result.stderr
+
+
+@pytest.mark.parametrize('fault',['sha','symlink','parent_symlink','extra_arg','module','interpreter','flag',
+    'outside_path','path_alias','missing','cwd','preflight_position'])
+def test_direction_path_DEV_capped_matcher_rejects_unbound_CLI(direction_path_shell_matcher,fault):
+    result=direction_path_shell_matcher('frozen_dev','M5_DIRECTION_PATH_FROZEN_DEV_20261209_001',fault=fault)
+    assert result.returncode!=0,(fault,result.stdout,result.stderr)
+
+
+@pytest.mark.parametrize('name',['M5_DIRECTION_PATH_FROZEN_DEV_20261209_002','M5_DIRECTION_PATH_INITIAL_20261209_001',
+    'M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_20261209_001'])
+def test_direction_path_DEV_capped_matcher_rejects_other_namespace_or_phase(direction_path_shell_matcher,name):
+    result=direction_path_shell_matcher('frozen_dev',name)
+    assert result.returncode!=0,(name,result.stdout,result.stderr)
+
+
+def test_direction_path_DEV_capped_route_is_exact_namespace_clone_of_existing_guarded_DEV():
+    import re
+    shell=(Path(__file__).resolve().parents[1]/'scripts/gx1_capped_run.sh').read_text()
+    replacements=(('GX1 DIRECTION PATH FROZEN DEV','GX1 DYNAMIC FROZEN DEV'),
+        ('m5_direction_path_frozen_dev','m5_dynamic_frozen_dev'),
+        ('NATIVE_M5_DIRECTION_PATH_FROZEN_DEV','NATIVE_M5_DYNAMIC_FROZEN_DEV'),
+        ('M5_DIRECTION_PATH_FROZEN_DEV_20261209_001','M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_20261209_001'),
+        ('direction_path_dev_env','dynamic_dev_env'),('direction_path_dev_launch_facts','dynamic_dev_launch_facts'),
+        ('direction-path DEV','dynamic DEV'))
+    for label in('FLAGS','ROUTE','DISPATCH','NESTED'):
+        get=lambda family:re.search(r'# BEGIN GX1 '+family+' FROZEN DEV '+label+r' 20261209\n.*?# END GX1 '+family+' FROZEN DEV '+label+r' 20261209\n',shell,re.S).group(0)
+        new=get('DIRECTION PATH')
+        for actual,previous in replacements:new=new.replace(actual,previous)
+        assert new==get('DYNAMIC'),label
+    assert len(re.findall(r'^  --setenv=GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV(?:_ROLE|_PLAN_JSON|_PLAN_SHA256)?=',shell,re.M))==4
+
+
+@pytest.mark.parametrize('ambient',['GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV=true',
+    'GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE=frozen_dev',
+    'GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_UNQUALIFIED=true'])
+def test_direction_path_DEV_capped_rejects_ambient_authority(ambient):
+    import re,subprocess
+    shell=(Path(__file__).resolve().parents[1]/'scripts/gx1_capped_run.sh').read_text()
+    flags=re.search(r'# BEGIN GX1 DIRECTION PATH FROZEN DEV FLAGS 20261209\n.*?# END GX1 DIRECTION PATH FROZEN DEV FLAGS 20261209\n',shell,re.S).group(0)
+    result=subprocess.run(['bash','-c','set -euo pipefail\n'+ambient+'\n'+flags],text=True,capture_output=True,env={'PATH':'/usr/bin:/bin'})
+    assert result.returncode==75 and'FATAL:'in result.stderr

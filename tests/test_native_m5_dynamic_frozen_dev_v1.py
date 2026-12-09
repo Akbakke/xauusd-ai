@@ -332,3 +332,187 @@ def test_DEV_execution_retains_runtime_power_and_protected_env_guards(monkeypatc
     bound['live_runtime'] = {}; kwargs['power_check'] = lambda _: {'exact_power_verified_before_NN': True, 'target_power_limit_w': 199}
     with pytest.raises(ValueError, match='ACTUAL_SIGNED_200W'):
         contract.dynamic_dev_require_execution(path, '0'*64, **kwargs)
+
+
+def _direction_path_plan(monkeypatch, tmp_path):
+    monkeypatch.setattr(contract, 'EVIDENCE', tmp_path)
+    inputs = {k: {'path': str(tmp_path/(k+'.json')), 'sha256': '0'*64} for k in contract.DIRECTION_PATH_DEV_INPUTS}
+    for key in ('feature_archive', 'raw_tape', 'initial_prediction'):
+        inputs[key]['path'] = str(tmp_path/(key+'.npz'))
+    inputs['initial_plan']['path'] = str(tmp_path/(contract.DIRECTION_PATH_DEV_INITIAL_NAME+'_PLAN.json'))
+    inputs['parent_scientific_plan']['path'] = str(tmp_path/(contract.DIRECTION_PATH_DEV_SCI_NAME+'_PLAN.json'))
+    inputs['checkpoint']['path'] = str(tmp_path/contract.DIRECTION_PATH_DEV_SCI_NAME/'FINAL003694.pt')
+    inputs['initial_prediction']['path'] = str(tmp_path/contract.DIRECTION_PATH_DEV_INITIAL_NAME/'INITIAL_PREDICTIONS.npz')
+    inputs['scope_authorization'] = copy.deepcopy(contract.DIRECTION_PATH_DEV_SCOPE)
+    inputs['data_result'] = copy.deepcopy(contract.DIRECTION_PATH_DEV_DATA_RESULT)
+    plan = {'name': contract.DIRECTION_PATH_DEV_NAME, 'stage': contract.DIRECTION_PATH_DEV_NAME.lower(),
+        'schema_version': contract.DIRECTION_PATH_DEV_SCHEMA, 'kind': contract.DIRECTION_PATH_DEV_KIND,
+        'model_function': contract.DIRECTION_PATH_DEV_MODEL, 'role': contract.DIRECTION_PATH_DEV_ROLE,
+        'profile': contract.DIRECTION_PATH_DEV_PROFILE, 'output_root': str(tmp_path/contract.DIRECTION_PATH_DEV_NAME),
+        'max_invocations': 1, 'inputs': inputs, 'source_owners': {contract.WORKER: '0'*64},
+        'source_owner_count': 1, 'operator': {'path': str(contract.REPO/contract.WORKER), 'sha256': '0'*64},
+        'source_qualification': {'path': str(tmp_path/'qualification.json'), 'sha256': '0'*64},
+        'metadata': {'rows': 6024, 'batch_geometry': contract.direction_path_dev_batch_geometry(),
+            'lower_ns': contract.LOWER_NS, 'upper_ns': contract.UPPER_NS, 'observation_cutoff_ns': contract.UPPER_NS,
+            'model_contract': {'contract_sha256': contract.DIRECTION_PATH_DEV_MODEL_SHA}, 'runtime': {}},
+        'execution': contract.execution_profile('frozen'), 'limits': contract.direction_path_dev_role_limits(),
+        'output_names': sorted(contract.DIRECTION_PATH_DEV_OUTPUTS), 'recipe': contract.old_execution.RECIPE}
+    for key in ('training_authorized', 'scientific_fit_authorized', 'bounded_optimizer_updates_authorized',
+        'TEST_authorized', 'run_authority', 'M1_used', 'GC_used', 'TEST_read_allowed',
+        'Entry_Exit_broker_orders_spending_promotion_authority'): plan[key] = False
+    plan['physical_io'] = contract.direction_path_dev_physical_io(plan)
+    monkeypatch.setattr(contract, 'read_plan', lambda *_: plan)
+    return plan, tmp_path/(contract.DIRECTION_PATH_DEV_NAME+'_PLAN.json')
+
+# New2321 consumer: legacy dynamic70 tests above remain unchanged.
+def _direction_path_initial():
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    arrays,kwargs=_initial();arrays={k:v for k,v in arrays.items()if k not in KEYS[5:]}
+    shapes=((5,49),(5,49),(5,49),(5,288),(48,),(48,));ds={'factory_logits_float32':{}}
+    for i,(key,shape)in enumerate(zip(study.DIRECTION_PATH_KEYS,shapes)):
+        value=np.full(shape,np.float32(i+.25));ds['factory_logits_float32'][key]=value.tolist()
+        arrays[key]=np.broadcast_to(value,(4,*shape)).copy()
+    return arrays,{'task':kwargs['task'],'direction_task':kwargs['dynamic_task'],'statistics':kwargs['statistics'],
+        'direction_statistics':ds,'rows':kwargs['rows']}
+
+
+def test_direction_path_DEV_authenticates_actual_full_TRAIN13_F32_constants():
+    arrays,kwargs=_direction_path_initial();measured,proof=worker.direction_path_dev_initial_reference(arrays,**kwargs)
+    assert len(measured)==11 and len(arrays)==13
+    for key,value in measured.items():
+        assert value.dtype==arrays[key].dtype and not value.flags.writeable
+        assert np.array_equal(value,np.broadcast_to(arrays[key][0],value.shape))
+    assert proof['all_original_TRAIN_rows_and_constants_verified']is True
+    assert proof['CPU_reconstruction_used_as_REFERENCE']is False
+    assert proof['trained_model_used_as_REFERENCE']is False
+
+
+@pytest.mark.parametrize('fault',['nonconstant_hazard','F64_reference','axis'])
+def test_direction_path_DEV_INITIAL_rejects_trained_F64_or_unmatched_axes(fault):
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    arrays,kwargs=_direction_path_initial();key=study.DIRECTION_PATH_KEYS[3]
+    if fault=='nonconstant_hazard':arrays[key][-1,4,287]+=np.float32(.125)
+    elif fault=='F64_reference':arrays[key]=arrays[key].astype(np.float64)
+    else:arrays['source_rows'][-1]+=1
+    with pytest.raises(ValueError):worker.direction_path_dev_initial_reference(arrays,**kwargs)
+
+
+def test_direction_path_DEV_exact_source_envelope_28inputs10outputs_and_counts(monkeypatch,tmp_path):
+    plan,path=_direction_path_plan(monkeypatch,tmp_path)
+    assert contract.direction_path_dev_launch_facts(path,'0'*64)['role']=='frozen_dev'
+    assert len(plan['inputs'])==28 and len(plan['output_names'])==10 and plan['physical_io']['total_payload_opens']==20
+    assert plan['limits']['raw_arrays_decoded']==64 and plan['limits']['initial_prediction_arrays_decoded']==13
+    assert plan['limits']['target_arrays_readback']==37 and plan['limits']['prediction_arrays_readback']==13
+    assert plan['limits']['native_projection_calls']==63 and plan['limits']['score_calls']==4
+    assert all(plan['limits'][key]==0 for key in contract.ZERO_WORK)
+    assert contract.direction_path_dev_batch_geometry()=={'rows':6024,'batch_rows':96,'batches':63,'tail_rows':72}
+
+
+@pytest.mark.parametrize('fault',['old_model','old_INITIAL','wrong_rows','optimizer','source_scope','checkpoint','used_root'])
+def test_direction_path_DEV_has_no_legacy_identity_or_open_update_route(monkeypatch,tmp_path,fault):
+    plan,path=_direction_path_plan(monkeypatch,tmp_path)
+    if fault=='old_model':plan['model_function']=contract.DYNAMIC_DEV_MODEL
+    elif fault=='old_INITIAL':plan['inputs']['initial_prediction']['path']=str(tmp_path/contract.DYNAMIC_DEV_INITIAL_NAME/'INITIAL_PREDICTIONS.npz')
+    elif fault=='wrong_rows':plan['metadata']['rows']=6023
+    elif fault=='optimizer':plan['limits']['optimizer_updates']=1
+    elif fault=='source_scope':plan['inputs']['scope_authorization']=contract.DYNAMIC_DEV_SCOPE
+    elif fault=='checkpoint':plan['inputs']['checkpoint']['path']=str(tmp_path/'OTHER.pt')
+    else:Path(plan['output_root']).mkdir()
+    with pytest.raises(ValueError):contract.direction_path_dev_launch_facts(path,'0'*64)
+
+
+def _direction_path_restore_fixture(monkeypatch):
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    values=_restore_fixture(monkeypatch);trajectory=values[1]['trajectory']
+    monkeypatch.setattr(study,'_direction_path_training_trajectory',lambda p,names:trajectory if names==['weight']else None,raising=False)
+    return values
+
+
+def test_direction_path_DEV_full10_model_only_restore_preserves_process_RNG_and_modes(monkeypatch):
+    import torch
+    model,checkpoint,plan,docs,seen,runtime,train=_direction_path_restore_fixture(monkeypatch)
+    rng=torch.get_rng_state().clone();proof=train.checkpoint_proof(checkpoint)
+    report=worker._direction_path_dev_restore(model,checkpoint,plan,docs)
+    assert model.copies==1 and model.weight.item()==5.
+    assert seen==[({'SCI':True},runtime)] and torch.equal(rng,torch.get_rng_state())
+    assert train.checkpoint_proof(checkpoint)==proof
+    assert report['all10_authenticated_before_copy']is True and report['all10_preserved_after_copy']is True
+    assert report['optimizer_constructed_or_restored']is report['checkpoint_RNG_restored']is False
+
+
+@pytest.mark.parametrize('key',sorted(worker.FULL10))
+def test_direction_path_DEV_any_full10_corruption_fails_before_model_copy(monkeypatch,key):
+    model,checkpoint,plan,docs,*_=_direction_path_restore_fixture(monkeypatch);checkpoint[key]='corrupt'
+    with pytest.raises(RuntimeError):worker._direction_path_dev_restore(model,checkpoint,plan,docs)
+    assert model.copies==0 and model.weight.item()==2.
+
+
+def test_direction_path_DEV_immutable_prior_status_rejected_before_copy_even_if_full10_resealed(monkeypatch):
+    model,checkpoint,plan,docs,_,_,train=_direction_path_restore_fixture(monkeypatch)
+    checkpoint['model_state']['dynamic_prior_fitted'][0,1]=True;docs['checkpoint_receipt']['proof']=train.checkpoint_proof(checkpoint)
+    with pytest.raises(RuntimeError,match='IMMUTABLE_IDENTITY'):worker._direction_path_dev_restore(model,checkpoint,plan,docs)
+    assert model.copies==0
+
+
+def test_direction_path_DEV_context_builds_full_preJuly_FSM_once_and_only_projects_June(monkeypatch,tmp_path):
+    from types import SimpleNamespace
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    from gx1.contracts import market_state_native_m5_targets_v1 as target
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    n=6024;issue=contract.LOWER_NS+np.arange(n,dtype=np.int64)*300_000_000_000
+    full=np.concatenate((np.asarray([contract.LOWER_NS-600_000_000_000,contract.LOWER_NS-300_000_000_000]),issue))
+    tape=SimpleNamespace(issue_ns=full,source_row=np.arange(n+2,dtype=np.int64));seen={}
+    monkeypatch.setattr(worker,'_load_provider',lambda *_:object());monkeypatch.setattr(worker,'_load_tape',lambda *_:tape)
+    def prefix(value,cutoff):assert value is tape and cutoff==contract.UPPER_NS;return value
+    monkeypatch.setattr(study,'_dynamic_train_prefix',prefix);monkeypatch.setattr(worker,'_qualify_provider',lambda *_:{'qualified':True})
+    def build(value,**kw):
+        assert value is tape and value.issue_ns[0]<contract.LOWER_NS;seen['build_rows']=kw['max_rows'];return object()
+    monkeypatch.setattr(target,'build_dynamic_transition_tape',build)
+    direction={k:np.zeros(target._direction_path_shape(k,n),dtype=dtype)for k,dtype in target.DIRECTION_PATH_ARRAY_DTYPES.items()}
+    direction['issue_ns']=issue;direction['source_rows']=tape.source_row[2:]
+    def project(value,state,query,**kw):
+        assert value is tape and kw['fold_upper_ns']==contract.UPPER_NS and np.array_equal(query,issue)
+        seen['project_rows']=len(query);return direction
+    monkeypatch.setattr(target,'project_direction_path_targets',project)
+    state={'issue_ns':issue,**{k:np.zeros((n,5),np.int64 if k in('target_start_ns','validity_ns')else bool)for k in contract.DIRECTION_PATH_DEV_STATE_KEYS if k!='issue_ns'}}
+    tape.gather_fully_future_state=lambda query,**kw:state;tape.gather_issue_path=lambda query,**kw:{}
+    legacy={'issue_ns':issue,'source_rows':direction['source_rows'],'state_truth':state,'target_atr':np.full((n,5,7),np.nan),
+        'target_mask':np.zeros((n,5,7),bool),'target_available_ns':np.full((n,5,7),-1,np.int64)}
+    monkeypatch.setattr(worker,'direction_path_dev_legacy_projection',lambda *_:legacy)
+    def masks(*_a,**kw):assert kw['observation_role']=='DEV';return{}
+    monkeypatch.setattr(objective,'_joint_state_path_masks',masks);saved={};certificates=[]
+    monkeypatch.setattr(worker,'_publish_target_npz',lambda r,n,arrays,c:saved.update(arrays)or{'path':'/targets.npz','sha256':'0'*64})
+    monkeypatch.setattr(worker,'publish',lambda r,n,v:certificates.append(v)or{'path':'/cert.json','sha256':'1'*64})
+    docs={'normalization':{},'input_binding':{},'direction_path_task_contract':{'target_contract':target.direction_path_target_contract()},
+        'task_contract':{'observation_contracts':{'DEV':{}},'target_names':[str(i)for i in range(35)]}}
+    plan={'inputs':{'native_manifest':{'path':'/manifest','sha256':'2'*64},'raw_tape':{'path':'/raw.npz','sha256':'3'*64}}}
+    counts=dict.fromkeys(contract.direction_path_dev_role_limits(),0);ctx,_=worker._direction_path_dev_context(plan,docs,counts,tmp_path)
+    assert seen=={'build_rows':6026,'project_rows':6024}and ctx['rows']==6024 and len(saved)==37
+    assert counts['dynamic_tape_builds']==counts['direction_path_projection_calls']==1 and counts['target_arrays_readback']==37
+    assert certificates[0]['TRAIN_state_tape_extended_or_imputed']is False and certificates[0]['raw_arrays_decoded']==64
+    assert np.isnan(saved['target_atr']).all()and not saved['target_mask'].any()
+
+
+def test_direction_path_DEV_dispatch_keeps_legacy_routes_distinct(monkeypatch):
+    monkeypatch.setattr(worker,'direction_path_dev_run',lambda *_a,**_k:'new2321')
+    assert worker.run(Path(contract.DIRECTION_PATH_DEV_NAME+'_PLAN.json'),'0'*64)=='new2321'
+    monkeypatch.setattr(worker,'dynamic_dev_run',lambda *_a,**_k:'old70')
+    assert worker.run(Path(contract.DYNAMIC_DEV_NAME+'_PLAN.json'),'0'*64)=='old70'
+
+
+def test_direction_path_DEV_keeps_protected_environment_runtime_and_signed200W(monkeypatch,tmp_path):
+    plan,path=_direction_path_plan(monkeypatch,tmp_path)
+    bound={'plan':{'path':str(path),'sha256':'0'*64},'plan_value':plan,'preflight':True,'output_root':plan['output_root'],
+        'policy':{},'documents':{},'payload_guard':{'physical_payload_opens':{}},'live_runtime':{}}
+    env=contract.direction_path_dev_environment_binding(path,'0'*64)
+    kwargs={'bound_metadata':bound,'environ':env,'argv':[str(contract.REPO/contract.WORKER),'--plan-json',str(path),'--plan-sha256','0'*64,'--preflight'],
+        'cwd':contract.REPO,'executable':str(contract.REPO/'.venv/bin/python'),'trainer_check':lambda:{'guarded':True},
+        'power_check':lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':200}}
+    proof=contract.direction_path_dev_require_execution(path,'0'*64,**kwargs)
+    assert proof['optimizer_update_limit']==0 and proof['forward_limit']==63 and proof['training_authority_granted']is False
+    env['GX1_NATIVE_UNRELATED']='true'
+    with pytest.raises(ValueError,match='PROTECTED_ENV'):contract.direction_path_dev_require_execution(path,'0'*64,**kwargs)
+    del env['GX1_NATIVE_UNRELATED'];bound['live_runtime']={'unexpected':True}
+    with pytest.raises(ValueError,match='LIVE_RUNTIME'):contract.direction_path_dev_require_execution(path,'0'*64,**kwargs)
+    bound['live_runtime']={};kwargs['power_check']=lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':199}
+    with pytest.raises(ValueError,match='ACTUAL_SIGNED_200W'):contract.direction_path_dev_require_execution(path,'0'*64,**kwargs)

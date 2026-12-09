@@ -674,3 +674,167 @@ def environment_binding(path, sha256, role, execution=None):
         need(execution is None or execution == execution_profile('frozen'), 'DYNAMIC_DEV_ENV_EXECUTION')
         return dynamic_dev_environment_binding(path, sha256)
     return _dynamic_dev_legacy_environment_binding(path, sha256, role, execution)
+
+
+# Own chronological direction-path DEV; legacy routes above remain byte-identical.
+DIRECTION_PATH_DEV_NAME = 'M5_DIRECTION_PATH_FROZEN_DEV_20261209_001'
+DIRECTION_PATH_DEV_SCHEMA = 'gx1_native_m5_direction_path_frozen_dev_v1_plan'
+DIRECTION_PATH_DEV_KIND = 'native_m5_direction_path_frozen_dev'
+DIRECTION_PATH_DEV_MODEL = 'native_m5_direction_path'
+DIRECTION_PATH_DEV_ROLE = 'frozen_dev'
+DIRECTION_PATH_DEV_PROFILE = 'native_m5_direction_path_frozen_dev_cuda_v1'
+DIRECTION_PATH_DEV_PREFIX = 'GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV'
+DIRECTION_PATH_DEV_INITIAL_NAME = 'M5_DIRECTION_PATH_INITIAL_20261209_001'
+DIRECTION_PATH_DEV_SCI_NAME = 'M5_DIRECTION_PATH_SCI_20261209_001'
+DIRECTION_PATH_DEV_SCOPE = {'path': str(EVIDENCE/'M5_DIRECTION_PATH_FROZEN_DEV_SOURCE_20261209_001_SCOPE.json'),
+    'sha256': 'b839da5c9f7096e58b3aaf38097de4b6238c31fd2b36dc9052fb81ce5c1ccea9'}
+DIRECTION_PATH_DEV_MODEL_SHA = 'ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641'
+DIRECTION_PATH_DEV_DATA_RESULT = {'path': str(EVIDENCE/'M5_DIRECTION_PATH_DATA_20261209_001/RESULT.json'),
+    'sha256': '714d702c7747bd0d7bc937f8187e6d425b8b4c632a25211cf6a8813cdaaa07ce'}
+DIRECTION_PATH_DEV_INPUTS = frozenset((
+    'scope_authorization', 'task_contract', 'target_certificate', 'fit_statistics',
+    'direction_path_task_contract', 'direction_path_target_certificate', 'direction_path_fit_statistics',
+    'data_result', 'data_terminal', 'data_qualification', 'normalization', 'input_binding',
+    'feature_snapshot', 'feature_archive', 'raw_plan', 'raw_result', 'raw_tape',
+    'native_manifest', 'recipe_reference', 'initial_plan', 'initial_result',
+    'initial_terminal', 'initial_prediction', 'parent_scientific_plan',
+    'parent_scientific_result', 'parent_scientific_terminal', 'checkpoint_receipt', 'checkpoint'))
+DIRECTION_PATH_DEV_OUTPUTS = ('CLAIM.json', 'RESULT.json', 'TERMINAL.json', 'DEV_JUNE_TARGETS.npz',
+    'DEV_JUNE_TARGET_CERTIFICATE.json', 'DEV_JUNE.npz', 'DEV_JUNE_SCORE.json',
+    'CHECKPOINT_AUTHENTICATION.json', 'INPUT_QUALIFICATION.json', 'INITIAL_REFERENCE_AUTHENTICATION.json')
+DIRECTION_PATH_DEV_STATE_KEYS = ('issue_ns', 'target_start_ns', 'validity_ns', 'target_present', 'mature',
+    'nominal_complete', 'state_window_complete', 'partial_range_active',
+    'activity_known', 'activity', 'side_known', 'side_up')
+
+
+def direction_path_dev_batch_geometry():
+    return {'rows': 6024, 'batch_rows': 96, 'batches': 63, 'tail_rows': 72}
+
+
+def direction_path_dev_role_limits():
+    value = dict.fromkeys(old_execution.INITIAL_LIMITS, 0)
+    value.update(dict.fromkeys(ZERO_WORK, 0))
+    value.update(DEV_rows=6024, context_loads=1, feature_archive_decodes=1,
+        feature_arrays_decoded=27, full_input_qualifications=1,
+        raw_tape_decodes=1, raw_arrays_decoded=64, dynamic_tape_builds=1,
+        direction_path_projection_calls=1, legacy_state_gathers=1, raw35_gathers=1,
+        target_archive_writes=1, target_archive_readbacks=1,
+        target_prepublication_validations=1, initial_prediction_archive_decodes=1,
+        initial_prediction_arrays_decoded=13, model_constructions=1,
+        model_restores=1, checkpoint_loads=1, NN_forwards=63,
+        provider_packet_gathers=63, forward_rows=6024, prediction_archive_writes=1,
+        prediction_archive_readbacks=1, prediction_prepublication_validations=1,
+        target_arrays_readback=37,prediction_arrays_readback=13,native_projection_calls=63,score_calls=4)
+    return value
+
+
+def direction_path_dev_physical_io(plan):
+    root = EVIDENCE/DIRECTION_PATH_DEV_NAME
+    need(plan.get('name') == DIRECTION_PATH_DEV_NAME and plan.get('output_root') == str(root), 'DIRECTION_PATH_DEV_ROOT')
+    inputs = plan['inputs']
+    counts = {inputs['feature_archive']['path']: 4, inputs['raw_tape']['path']: 3,
+        inputs['initial_prediction']['path']: 3, inputs['checkpoint']['path']: 4,
+        str(root/'DEV_JUNE_TARGETS.npz'): 3, str(root/'DEV_JUNE.npz'): 3}
+    need(len(counts) == 6, 'DIRECTION_PATH_DEV_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts': counts, 'total_payload_opens': sum(counts.values())}
+
+
+def direction_path_dev_launch_facts(path, sha256):
+    p = read_plan(path, sha256); root = EVIDENCE/DIRECTION_PATH_DEV_NAME
+    need(Path(path) == EVIDENCE/(DIRECTION_PATH_DEV_NAME+'_PLAN.json')
+        and p.get('name') == DIRECTION_PATH_DEV_NAME and p.get('stage') == DIRECTION_PATH_DEV_NAME.lower()
+        and p.get('schema_version') == DIRECTION_PATH_DEV_SCHEMA and p.get('kind') == DIRECTION_PATH_DEV_KIND
+        and p.get('model_function') == DIRECTION_PATH_DEV_MODEL and p.get('role') == DIRECTION_PATH_DEV_ROLE
+        and p.get('profile') == DIRECTION_PATH_DEV_PROFILE and p.get('output_root') == str(root)
+        and type(p.get('max_invocations')) is int and p['max_invocations'] == 1, 'DIRECTION_PATH_DEV_EXACT_IDENTITY')
+    need(type(p.get('inputs')) is dict and set(p['inputs']) == DIRECTION_PATH_DEV_INPUTS, 'DIRECTION_PATH_DEV_EXACT_INPUTS')
+    need(p['inputs']['scope_authorization'] == DIRECTION_PATH_DEV_SCOPE, 'DIRECTION_PATH_DEV_PINNED_SOURCE_SCOPE')
+    for binding in p['inputs'].values(): old_execution._typed_ref(binding)
+    binary = {k for k, v in p['inputs'].items() if Path(v['path']).suffix != '.json'}
+    need(binary == {'feature_archive', 'raw_tape', 'initial_prediction', 'checkpoint'}
+        and all(Path(p['inputs'][k]['path']).suffix == '.npz' for k in binary-{'checkpoint'})
+        and p['inputs']['checkpoint']['path'] == str(EVIDENCE/DIRECTION_PATH_DEV_SCI_NAME/'FINAL003694.pt')
+        and p['inputs']['initial_prediction']['path'] == str(EVIDENCE/DIRECTION_PATH_DEV_INITIAL_NAME/'INITIAL_PREDICTIONS.npz')
+        and p['inputs']['initial_plan']['path'] == str(EVIDENCE/(DIRECTION_PATH_DEV_INITIAL_NAME+'_PLAN.json'))
+        and p['inputs']['parent_scientific_plan']['path'] == str(EVIDENCE/(DIRECTION_PATH_DEV_SCI_NAME+'_PLAN.json'))
+        and p['inputs']['data_result'] == DIRECTION_PATH_DEV_DATA_RESULT, 'DIRECTION_PATH_DEV_EXACT_OWN_LINEAGE_PATHS')
+    owners = p.get('source_owners'); operator = old_execution._typed_ref(p.get('operator'))
+    q = old_execution._typed_ref(p.get('source_qualification')); meta = p.get('metadata', {})
+    need(type(owners) is dict and type(p.get('source_owner_count')) is int
+        and len(owners) == p['source_owner_count']
+        and operator == {'path': str(REPO/WORKER), 'sha256': owners.get(WORKER)}
+        and Path(q['path']).parent == EVIDENCE and Path(q['path']).suffix == '.json', 'DIRECTION_PATH_DEV_SOURCE_OWNER_PACKET')
+    need(meta.get('batch_geometry') == direction_path_dev_batch_geometry()
+        and meta.get('rows') == 6024 and meta.get('lower_ns') == LOWER_NS
+        and meta.get('upper_ns') == meta.get('observation_cutoff_ns') == UPPER_NS
+        and meta.get('model_contract', {}).get('contract_sha256') == DIRECTION_PATH_DEV_MODEL_SHA
+        and type(meta.get('runtime')) is dict, 'DIRECTION_PATH_DEV_FROZEN_POPULATION_MODEL_RUNTIME')
+    need(p.get('execution') == execution_profile('frozen')
+        and p.get('limits') == direction_path_dev_role_limits() and all(type(v) is int for v in p['limits'].values())
+        and p.get('output_names') == sorted(DIRECTION_PATH_DEV_OUTPUTS)
+        and p.get('physical_io') == direction_path_dev_physical_io(p)
+        and p.get('recipe') == old_execution.RECIPE, 'DIRECTION_PATH_DEV_EXACT_ENVELOPE')
+    need(all(p.get(k) is False for k in ('training_authorized', 'scientific_fit_authorized',
+        'bounded_optimizer_updates_authorized', 'TEST_authorized', 'run_authority', 'M1_used', 'GC_used',
+        'TEST_read_allowed', 'Entry_Exit_broker_orders_spending_promotion_authority')), 'DIRECTION_PATH_DEV_ZERO_UPDATE_AUTHORITY')
+    need(root.resolve() == root and not root.exists() and not root.is_symlink(), 'DIRECTION_PATH_DEV_FRESH_ROOT')
+    return {'role': DIRECTION_PATH_DEV_ROLE, 'execution': p['execution'], 'name': DIRECTION_PATH_DEV_NAME, 'output_root': str(root)}
+
+
+def direction_path_dev_environment_binding(path, sha256):
+    env = {k: v for k, v in old_execution.environment_binding(path, sha256, 'initial',
+        execution_profile('frozen')).items() if not (k == old_execution.PREFIX or k.startswith(old_execution.PREFIX+'_'))}
+    env.update({DIRECTION_PATH_DEV_PREFIX: 'true', DIRECTION_PATH_DEV_PREFIX+'_ROLE': DIRECTION_PATH_DEV_ROLE,
+        DIRECTION_PATH_DEV_PREFIX+'_PLAN_JSON': str(path), DIRECTION_PATH_DEV_PREFIX+'_PLAN_SHA256': sha256})
+    return env
+
+
+def direction_path_dev_require_execution(path, sha256, *, bound_metadata, environ=None, argv=None,
+        executable=None, cwd=None, trainer_check=None, power_check=None):
+    import os, sys
+    facts = direction_path_dev_launch_facts(path, sha256); plan = read_plan(path, sha256)
+    args = sys.argv if argv is None else argv; preflight = args[-1:] == ['--preflight']
+    expected_args = ['--plan-json', str(path), '--plan-sha256', sha256]+(['--preflight'] if preflight else [])
+    need(Path(Path.cwd() if cwd is None else cwd) == REPO
+        and Path(sys.executable if executable is None else executable).absolute() == REPO/'.venv/bin/python'
+        and type(args) is list and len(args) == len(expected_args)+1
+        and Path(args[0]) == REPO/WORKER and args[1:] == expected_args, 'DIRECTION_PATH_DEV_EXACT_CLI')
+    b = bound_metadata
+    need(type(b) is dict and b.get('plan') == {'path': str(path), 'sha256': sha256}
+        and b.get('plan_value') == plan and b.get('preflight') is preflight
+        and b.get('output_root') == facts['output_root'] and type(b.get('policy')) is dict
+        and type(b.get('documents')) is dict and b.get('payload_guard', {}).get('physical_payload_opens') == {},
+        'DIRECTION_PATH_DEV_METADATA_BEFORE_PAYLOAD')
+    env = os.environ if environ is None else environ; expected = direction_path_dev_environment_binding(path, sha256)
+    need(all(not k.startswith(DIRECTION_PATH_DEV_PREFIX) or k in expected for k in env)
+        and all(v in ('false', '') for k, v in env.items() if k.startswith('GX1_NATIVE_') and not k.startswith(DIRECTION_PATH_DEV_PREFIX))
+        and all(env.get(k) == v for k, v in expected.items()), 'DIRECTION_PATH_DEV_EXACT_PROTECTED_ENV')
+    planned, live = plan['metadata']['runtime'], b.get('live_runtime')
+    need(type(live) is dict and set(planned) == set(live)
+        and all(planned[k] == live[k] for k in planned if k != 'observed_utc'), 'DIRECTION_PATH_DEV_LIVE_RUNTIME')
+    proof = (trainer_check or old_execution.guards.require_guarded_cuda_trainer_execution)()
+    power = (power_check or old_execution.guards._native_ta_accuracy_bias_evaluation_power_proof)(b)
+    need(type(power) is dict and power.get('exact_power_verified_before_NN') is True
+        and type(power.get('target_power_limit_w')) is int and power['target_power_limit_w'] == 200,
+        'DIRECTION_PATH_DEV_ACTUAL_SIGNED_200W')
+    return {**proof, 'plan': b['plan'], 'role': DIRECTION_PATH_DEV_ROLE, 'preflight': preflight,
+        'execution': facts['execution'], 'power_proof': power, 'actual_start_verified_before_NN': True,
+        'training_authority_granted': False, 'optimizer_authority_granted': False,
+        'scientific_fit_authority_granted': False, 'forward_limit': 63, 'optimizer_update_limit': 0}
+
+
+_direction_path_dev_previous_launch_facts = launch_facts
+_direction_path_dev_previous_environment_binding = environment_binding
+
+
+def launch_facts(path, sha256):
+    if Path(path).name == DIRECTION_PATH_DEV_NAME+'_PLAN.json':
+        return direction_path_dev_launch_facts(path, sha256)
+    return _direction_path_dev_previous_launch_facts(path, sha256)
+
+
+def environment_binding(path, sha256, role, execution=None):
+    if Path(path).name == DIRECTION_PATH_DEV_NAME+'_PLAN.json':
+        need(role == DIRECTION_PATH_DEV_ROLE and (execution is None or execution == execution_profile('frozen')), 'DIRECTION_PATH_DEV_ENV_EXECUTION')
+        return direction_path_dev_environment_binding(path, sha256)
+    return _direction_path_dev_previous_environment_binding(path, sha256, role, execution)

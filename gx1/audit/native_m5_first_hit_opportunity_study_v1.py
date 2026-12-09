@@ -152,6 +152,7 @@ def batch_support(target,opened):
 
 
 def _context(plan,docs,counts):
+    if execution.is_direction_path_training(plan):return _direction_path_training_context(plan,docs,counts)
     if execution.is_dynamic_training(plan):return _dynamic_training_context(plan,docs,counts)
     if execution.is_joint(plan):return _joint_context(plan,docs,counts)
     from gx1.audit import build_native_m5_ta_feature_cache_v1 as cache
@@ -384,6 +385,7 @@ TRAINING_SCI_INPUTS={'warm_plan','warm_result','warm_terminal','cold_plan','cold
 
 
 def _training_schedule(plan):
+    if execution.is_direction_path_training(plan):return _direction_path_training_schedule(plan)
     if execution.is_dynamic_training(plan):return _dynamic_training_schedule(plan)
     if execution.is_joint_training(plan):return _joint_training_schedule(plan)
     if execution.is_batch_order_candidate(plan):return _batch_order_schedule(plan)
@@ -395,6 +397,7 @@ def _training_schedule(plan):
 
 
 def _training_trajectory(plan,model,ctx):
+    if execution.is_direction_path_training(plan):return _direction_path_training_trajectory(plan,[n for n,_ in model.trainable_named_parameters()])
     if execution.is_dynamic_training(plan):
         return _dynamic_training_trajectory(plan,[n for n,_ in model.trainable_named_parameters()])
     value= {'schema_version':(plan['schema_version']if execution.is_first_side(plan)or execution.is_joint_training(plan)or execution.is_dynamic_training(plan)else TRAINING_SCHEMA)+'_trajectory','model_function':plan.get('model_function',execution.MODEL_FUNCTION),
@@ -482,6 +485,7 @@ def _training_scientific_prerequisites(plan,docs,spec):
 
 
 def _inspect_training(path,sha256,*,admitted):
+    if Path(path).name in{value+'_PLAN.json'for value in execution.DIRECTION_PATH_TRAINING_NAMES.values()}:return _inspect_direction_path_training(path,sha256,admitted=admitted)
     if Path(path).name in{v+'_PLAN.json'for v in execution.DYNAMIC_TRAINING_NAMES.values()}:return _inspect_dynamic_training(path,sha256,admitted=admitted)
     if Path(path).name in{v+'_PLAN.json'for v in execution.JOINT_TRAINING_NAMES.values()}:return _inspect_joint(path,sha256,admitted=admitted)
     if Path(path).name==execution.BATCH_ORDER_NAME+'_PLAN.json':return _inspect_first_side(path,sha256,admitted=admitted)
@@ -547,7 +551,7 @@ def _inspect_training(path,sha256,*,admitted):
 def training_step(model,optimizer,ctx,take,counts,*,logical,canonical,forward=None,components=None):
     import torch
     optimizer.zero_grad(set_to_none=True);out=(forward or _forward)(model,ctx,take,counts)
-    packet=_dynamic_components(out,ctx,take)if ctx.get('dynamic')else _joint_components(out,ctx,take)if ctx.get('joint')else(components or _components)(out,ctx['target'],take,ctx['statistics'],ctx['declared_open']);applied=packet['loss']is not None
+    packet=_direction_path_components(out,ctx,take)if ctx.get('direction_path')else _dynamic_components(out,ctx,take)if ctx.get('dynamic')else _joint_components(out,ctx,take)if ctx.get('joint')else(components or _components)(out,ctx['target'],take,ctx['statistics'],ctx['declared_open']);applied=packet['loss']is not None
     if applied:
         need(packet['optimizer_step_allowed']is True,'TRAINING_SUPPORTED_PERMISSION');packet['loss'].backward();_count(counts,'backward_calls')
         norm=torch.nn.utils.clip_grad_norm_(model.trainable_parameters(),1.,error_if_nonfinite=True);optimizer.step();_count(counts,'optimizer_updates')
@@ -555,11 +559,12 @@ def training_step(model,optimizer,ctx,take,counts,*,logical,canonical,forward=No
         need(packet['optimizer_step_allowed']is False and packet['all_null_batch']is True,'TRAINING_NULL_NO_UPDATE');norm=None;_count(counts,'all_null_batches')
     optimizer.zero_grad(set_to_none=True);_count(counts,'logical_batches_consumed');need(all(p.grad is None for p in model.parameters()),'TRAINING_GRADS_NONE')
     return {'logical_index':logical,'canonical_batch':canonical,'rows':len(take),'optimizer_update_applied':applied,
-        **(_dynamic_step_sums(packet)if ctx.get('dynamic')else _joint_step_sums(packet)if ctx.get('joint')else{k:packet[k].detach().cpu().tolist()for k in(('first_side_NLL_sums','known_counts','UP_counts','DOWN_counts')if ctx.get('first_side')else('observed_prefix_NLL_sums','hazard_exposure_counts','event_counts','mark_counts','raw_mark_squared_sums','normalized_mark_squared_sums'))}),
+        **(_direction_path_step_sums(packet)if ctx.get('direction_path')else _dynamic_step_sums(packet)if ctx.get('dynamic')else _joint_step_sums(packet)if ctx.get('joint')else{k:packet[k].detach().cpu().tolist()for k in(('first_side_NLL_sums','known_counts','UP_counts','DOWN_counts')if ctx.get('first_side')else('observed_prefix_NLL_sums','hazard_exposure_counts','event_counts','mark_counts','raw_mark_squared_sums','normalized_mark_squared_sums'))}),
         'loss':None if not applied else float(packet['loss'].detach()),'preclip_total_norm':None if norm is None else float(norm)}
 
 
 def _training_gradient_probe(model,optimizer,ctx,counts):
+    if ctx.get('direction_path'):return _direction_path_gradient_probe(model,optimizer,ctx,counts)
     if ctx.get('dynamic'):return _dynamic_gradient_probe(model,optimizer,ctx,counts)
     if ctx.get('joint'):return _joint_gradient_probe(model,optimizer,ctx,counts)
     if ctx.get('first_side'):return _first_side_gradient_probe(model,optimizer,ctx,counts)
@@ -624,6 +629,7 @@ def _training_score_comparison(metrics,initial,diagnostics,statistics,initial_re
 
 
 def _training_readout(model,ctx,counts,root,initial,initial_ref):
+    if ctx.get('direction_path'):return _direction_path_trained_readout(model,ctx,counts,root,initial,initial_ref)
     if ctx.get('dynamic'):return _dynamic_trained_readout(model,ctx,counts,root,initial,initial_ref)
     if ctx.get('first_side'):return _first_side_readout(model,ctx,counts,root,initial=initial,initial_ref=initial_ref)
     import torch
@@ -656,7 +662,7 @@ def _execute_training(plan,binding,root,docs,counts):
     from gx1.models import native_m5_first_hit_opportunity_v1 as model_owner
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.audit import native_future_state_training_v1 as train
-    need((execution.is_training(plan)or execution.is_dynamic_training(plan))and plan['role']in(execution.DYNAMIC_TRAINING_NAMES if execution.is_dynamic_training(plan)else execution.JOINT_TRAINING_NAMES if execution.is_joint_training(plan)else execution.FIRST_SIDE_NAMES if execution.is_first_side(plan)else TRAINING_NAMES),'EXACT_TRAINING_EXECUTION_ROLE')
+    need((execution.is_training(plan)or execution.is_dynamic_training(plan)or execution.is_direction_path_training(plan))and plan['role']in(execution.DIRECTION_PATH_TRAINING_NAMES if execution.is_direction_path_training(plan)else execution.DYNAMIC_TRAINING_NAMES if execution.is_dynamic_training(plan)else execution.JOINT_TRAINING_NAMES if execution.is_joint_training(plan)else execution.FIRST_SIDE_NAMES if execution.is_first_side(plan)else TRAINING_NAMES),'EXACT_TRAINING_EXECUTION_ROLE')
     ctx=_context(plan,docs,counts);runtime=core.future_cuda_seed_and_runtime(plan)
     factory_builder=model_owner.build_first_side_model if execution.is_first_side(plan)else model_owner.build_model
     if execution.is_joint_training(plan):
@@ -667,19 +673,24 @@ def _execute_training(plan,binding,root,docs,counts):
         from gx1.models.native_m5_low_adverse_mean_v1 import build_dynamic_transition_model
         factory_builder=build_dynamic_transition_model
         extra={'dynamic_task_contract':docs['dynamic_task_contract'],'dynamic_fit_statistics':docs['dynamic_fit_statistics']}
+    if execution.is_direction_path_training(plan):
+        from gx1.models.native_m5_low_adverse_mean_v1 import build_direction_path_model
+        factory_builder=build_direction_path_model
+        extra={'direction_path_task_contract':docs['direction_path_task_contract'],'direction_path_fit_statistics':docs['direction_path_fit_statistics']}
     model=factory_builder(input_normalization=ctx['normalization'],input_binding=ctx['input_binding'],architecture=plan['architecture'],
         task_contract=docs['task_contract'],target_certificate=docs['target_certificate'],fit_statistics=docs['fit_statistics'],device=torch.device('cuda:0'),**extra)
     _count(counts,'model_constructions');need(model.research_objective==plan['metadata']['model_contract'],'FRESH_TRAINING_MODEL_IDENTITY')
     factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,'factory_state':_state(model),
         'outside':_outside(model),'optimizer_parameter_names':[n for n,_ in model.trainable_named_parameters()]}
     need(factory==docs['initial_result']['factory'],'FRESH_FACTORY_EQUAL_OWN_INITIAL_NOT_WEIGHT_INITIALIZER')
-    if ctx.get('dynamic'):ctx['dynamic_loss_context']=_dynamic_loss_context(model,ctx)
+    if ctx.get('direction_path'):ctx['direction_loss_context']=_direction_path_loss_context(model,ctx)
+    elif ctx.get('dynamic'):ctx['dynamic_loss_context']=_dynamic_loss_context(model,ctx)
     elif ctx.get('joint'):ctx['joint_loss_context']=_joint_loss_context(model,ctx)
     optimizer=torch.optim.AdamW(model.trainable_parameters(),**plan['recipe']['optimizer']);_count(counts,'optimizer_constructions');role=plan['role']
     if role=='scientific':_count(counts,'model_fits')
     model.train(True);outside=_outside(model);trajectory=_training_trajectory(plan,model,ctx);origin=binding;start=0;steps=[];scores={'INITIAL':plan['inputs']['initial_result']};checkpoints={};restored=None
     if role=='cold':
-        if ctx.get('dynamic'):
+        if ctx.get('dynamic')or ctx.get('direction_path'):
             receipt,reference=_dynamic_warm_receipts(plan,docs)
             restore_plan,restore_checkpoint=plan['inputs']['warm_plan'],plan['inputs']['warm_checkpoint']
         else:
@@ -706,12 +717,17 @@ def _execute_training(plan,binding,root,docs,counts):
     if role=='warm':report['gradient_contact']=_training_gradient_probe(model,optimizer,ctx,counts)
     elif role=='cold':
         actual=checkpoints['REPLAYED_CURSOR002']['receipt_document']
-        if not ctx.get('dynamic'):reference=docs['reference_receipt'];receipt=docs['restore_receipt']
+        if not(ctx.get('dynamic')or ctx.get('direction_path')):reference=docs['reference_receipt'];receipt=docs['restore_receipt']
         need(actual['proof']==reference['proof']and actual['outside']==reference['outside']and core.checkpoint_process_identity()!=receipt['parent_process'],'OWN_COLD_NEXT_STEP_FULL10_BITEXACT')
         report['cold_parity']={'fresh_process':True,'full10_bitexact':True,'outside_bitexact':True}
     else:
         train.release_phase_allocator_cache(model,optimizer,label='TRAIN_to_final_readout')
         report['TRAIN_FINAL']=_training_readout(model,ctx,counts,root,docs['initial_result'],plan['inputs']['initial_result']);report['one_epoch_completed']=True
+    if ctx.get('direction_path'):
+        report.update(direction_path_prior_fit_status=ctx['direction_statistics']['prior_fit_status'],
+            frozen_TRAIN_M=ctx['direction_statistics']['global_TRAIN_M'],
+            technical_mechanics_are_not_learning=role in('warm','cold'),unsupported_prior_reference_is_not_learned=True,
+            native20_additional_training_observations=False)
     if ctx.get('dynamic'):
         report.update(dynamic_prior_fit_status=ctx['dynamic_statistics']['prior_fit_status'],
             frozen_TRAIN_M=ctx['dynamic_statistics']['global_TRAIN_M'],
@@ -722,7 +738,7 @@ def _execute_training(plan,binding,root,docs,counts):
 def _run_training(path,sha256,*,preflight=False):
     need(type(_FIREWALL)is dict and _FIREWALL.get('denied_attempts')==0,'TRAINING_NAMED_FIREWALL_REQUIRED')
     bound=_inspect_training(path,sha256,admitted=not preflight);plan=bound['plan_value'];root=Path(bound['output_root']);role=plan['role']
-    proof=(execution.require_dynamic_training_execution if execution.is_dynamic_training(plan)else execution.require_training_execution)(path,sha256,role,bound_metadata=bound)
+    proof=(execution.require_direction_path_training_execution if execution.is_direction_path_training(plan)else execution.require_dynamic_training_execution if execution.is_dynamic_training(plan)else execution.require_training_execution)(path,sha256,role,bound_metadata=bound)
     if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
     root.mkdir();claim=base.publish_json(root,'CLAIM.json',{'plan':bound['plan'],'policy':bound['policy'],'role':role,'pid':os.getpid(),'observed_utc':datetime.now(timezone.utc).isoformat(),'execution':proof})
     counts=dict.fromkeys(plan['limits'],0);guard=bound['payload_guard'];guard['enabled']=True
@@ -735,7 +751,7 @@ def _run_training(path,sha256,*,preflight=False):
         for key,ref in plan['inputs'].items():need(base.ref(ref['path'])==ref,'TRAINING_INPUT_BOOKEND:'+key)
         need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']and guard['denied_attempts']==_FIREWALL['denied_attempts']==0,'TRAINING_EXACT_PHYSICAL_IO')
         need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'TRAINING_EXACT_OUTPUT_INVENTORY')
-        result=base.publish_json(root,'RESULT.json',{'schema_version':(plan['schema_version']if execution.is_first_side(plan)or execution.is_joint_training(plan)or execution.is_dynamic_training(plan)else TRAINING_SCHEMA)+'_result','complete':True,'role':role,'plan':bound['plan'],'claim':claim,**report,
+        result=base.publish_json(root,'RESULT.json',{'schema_version':(plan['schema_version']if execution.is_first_side(plan)or execution.is_joint_training(plan)or execution.is_dynamic_training(plan)or execution.is_direction_path_training(plan)else TRAINING_SCHEMA)+'_result','complete':True,'role':role,'plan':bound['plan'],'claim':claim,**report,
             'counts':counts,'elapsed_seconds':time.monotonic()-started,'execution':proof,'payload_guard':guard,'direction_io_firewall':_FIREWALL,
             'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,'plan_unchanged':True,'source_qualification_unchanged':True,
             'scope_authorization':plan['inputs']['scope_authorization'],'test_data_used':False,'SCORE_rows':0,'generalization_proven':False,'economic_edge_proven':False})
@@ -2945,14 +2961,461 @@ _before_direction_path_run=run
 
 
 def inspect(path,sha256,*,admitted):
+    if Path(path).name in{v+'_PLAN.json'for v in execution.DIRECTION_PATH_TRAINING_NAMES.values()}:
+        return _inspect_direction_path_training(path,sha256,admitted=admitted)
     if Path(path).name in{v+'_PLAN.json'for v in DIRECTION_PATH_NAMES.values()}:
         return inspect_direction_path(path,sha256,admitted=admitted)
     return _before_direction_path_inspect(path,sha256,admitted=admitted)
 
 
 def run(path,sha256,*,preflight=False):
+    if Path(path).name in{v+'_PLAN.json'for v in execution.DIRECTION_PATH_TRAINING_NAMES.values()}:
+        return _run_training(path,sha256,preflight=preflight)
     if Path(path).name in{v+'_PLAN.json'for v in DIRECTION_PATH_NAMES.values()}:
         return run_direction_path(path,sha256,preflight=preflight)
     return _before_direction_path_run(path,sha256,preflight=preflight)
+
+
+
+# Explicit direction-path optimizer consumers; numerical owners and old routes stay fixed.
+def _direction_path_loss_context(model,ctx):
+    return {**_joint_loss_context(model,ctx),'train_M':ctx['direction_statistics']['global_TRAIN_M'],
+        'direction_path_task_contract':ctx['direction_task'],'direction_path_fit_statistics':ctx['direction_statistics']}
+
+
+def _direction_path_batch_truth(ctx,take):
+    return {key:value[take]for key,value in ctx['direction_truth'].items()}
+
+
+def _direction_path_components(out,ctx,take):
+    import torch
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import direction_path_loss
+    device=out['activity_logits'].device
+    return direction_path_loss(model_output=out,truth=_joint_batch_truth(ctx,take),
+        target_atr=torch.as_tensor(ctx['target']['target_atr'][take].copy(),device=device),
+        target_known=torch.as_tensor(ctx['target']['target_mask'][take].copy(),device=device),
+        direction_truth=_direction_path_batch_truth(ctx,take),**ctx['direction_loss_context'])
+
+
+def _direction_path_step_sums(packet):
+    path=packet['direction_path']
+    return {'base_joint50':_joint_step_sums(packet['base_joint']),
+        'direction_path':{**{key:float(path[key].detach())for key in('state_sum','hazard_sum','increment_sum')},
+            'state_loss_sums':path['state_loss_sums'].detach().cpu().tolist(),
+            'support_counts':{key:value.detach().cpu().tolist()for key,value in path['support_counts'].items()}},
+        'observed_denominator':packet['observed_denominator'],'frozen_TRAIN_M':packet['frozen_TRAIN_M']}
+
+
+def direction_path_training_initial_reference(arrays,*,task,direction_task,statistics,direction_statistics,rows):
+    """Authenticate every saved TRAIN value, retain only actual measured F32 constants."""
+    need(type(arrays)is dict and set(arrays)=={'issue_ns','source_rows',*JOINT_OUTPUT_KEYS,*DIRECTION_PATH_KEYS}
+        and type(rows)is int and rows>0,'DIRECTION_PATH_AUTHENTIC_INITIAL13_KEYS')
+    n=task['rows']
+    for key in('issue_ns','source_rows'):
+        value=arrays[key]
+        need(value.dtype==np.int64 and value.shape==(n,)and np.all(np.diff(value)>0)
+            and base.digest(value)==task[key+'_sha256']==direction_task[key+'_sha256'],'DIRECTION_PATH_INITIAL_TRAIN_AXIS:'+key)
+    need(np.all(arrays['issue_ns']>=task['lower_ns'])and np.all(arrays['issue_ns']<task['fit_cutoff_ns']),
+        'DIRECTION_PATH_INITIAL_TRAIN_ONLY')
+    expected={key:np.asarray(statistics['state_factory_logits_float32'][label],np.float32)
+        for key,label in zip(JOINT_OUTPUT_KEYS[:3],('A','C','S'))}
+    expected['joint_path_mean_atr']=np.asarray(statistics['factory_decoded_mean_atr_float32'],np.float32)
+    expected['joint_path_prediction_valid']=np.ones((5,7),bool)
+    expected.update({key:np.asarray(direction_statistics['factory_logits_float32'][key],np.float32)for key in DIRECTION_PATH_KEYS})
+    measured={};digests={}
+    for key in JOINT_OUTPUT_KEYS+DIRECTION_PATH_KEYS:
+        value=arrays[key];factory=expected[key]
+        need(value.dtype==factory.dtype and value.shape==(n,*factory.shape),'DIRECTION_PATH_INITIAL_FACTORY_SHAPE:'+key)
+        for left in range(0,n,96):
+            block=value[left:left+96]
+            need((block.dtype==bool or np.isfinite(block).all())and np.array_equal(block,np.broadcast_to(factory,block.shape)),
+                'DIRECTION_PATH_INITIAL_ACTUAL_F32_CONSTANT:'+key)
+        actual=value[0].copy();actual.flags.writeable=False
+        measured[key]=np.broadcast_to(actual,(rows,*actual.shape));digests[key]=base.digest(actual)
+    return measured,{'TRAIN_rows':n,'reference_rows':rows,'actual_archive_arrays':13,
+        'TRAIN_issue_ns_sha256':base.digest(arrays['issue_ns']),'TRAIN_source_rows_sha256':base.digest(arrays['source_rows']),
+        'actual_F32_constants_sha256':digests,'reference_origin':'authenticated_own_INITIAL_actual_device_F32_values_broadcast_to_TRAIN',
+        'all_original_TRAIN_rows_and_constants_verified':True,'full_INITIAL_archive_retained':False,
+        'CPU_reconstruction_used_as_REFERENCE':False,'trained_model_used_as_REFERENCE':False}
+
+
+def _direction_path_training_context(plan,docs,counts):
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    ctx=_direction_path_context(plan,docs,counts);saved=docs['initial_result']['readout']['prediction']
+    arrays=old.decode_npz(plan['inputs']['initial_prediction'],saved['array_headers'])
+    _count(counts,'initial_prediction_archive_decodes');_count(counts,'initial_prediction_arrays_decoded',13)
+    need(np.array_equal(arrays['issue_ns'],ctx['target']['issue_ns'])and np.array_equal(arrays['source_rows'],ctx['target']['source_rows']),
+        'DIRECTION_PATH_INITIAL_REFERENCE_EXACT_CURRENT_TRAIN_AXIS')
+    initial,proof=direction_path_training_initial_reference(arrays,task=ctx['task'],direction_task=ctx['direction_task'],
+        statistics=ctx['statistics'],direction_statistics=ctx['direction_statistics'],rows=ctx['rows'])
+    del arrays
+    return {**ctx,'direction_path':True,'initial_reference':initial,'initial_reference_authentication':proof}
+
+
+def _direction_path_training_trajectory(plan,optimizer_parameter_names):
+    spec=plan['metadata']['model_contract'];task=spec['direction_path_task_contract'];stats=spec['direction_path_fit_statistics']
+    need(execution.is_direction_path_training(plan)and type(optimizer_parameter_names)is list and optimizer_parameter_names
+        and all(type(value)is str for value in optimizer_parameter_names)and len(set(optimizer_parameter_names))==len(optimizer_parameter_names),
+        'DIRECTION_PATH_TRAJECTORY_PARAMETER_NAMES')
+    keys=('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics',
+        'direction_path_task_contract','direction_path_target_certificate','direction_path_fit_statistics','direction_path_target_arrays',
+        'initial_plan','initial_result','initial_terminal','initial_prediction')
+    return {'schema_version':execution.DIRECTION_PATH_TRAINING_SCHEMA+'_trajectory','model_function':DIRECTION_PATH_MODEL_FUNCTION,
+        'model_contract':spec,'recipe':plan['recipe'],'schedule':_direction_path_training_schedule(plan),
+        'optimizer_parameter_names':list(optimizer_parameter_names),'runtime_compatibility':{key:plan['metadata']['runtime'][key]for key in('library_versions','gpu')},
+        'source_owners':plan['source_owners'],'data_refs':{key:plan['inputs'][key]for key in keys},
+        'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],'TRAIN_source_rows_sha256':task['source_rows_sha256'],
+        'frozen_TRAIN_M':stats['global_TRAIN_M'],'direction_path_prior_fit_status':stats['prior_fit_status'],
+        'raw_scalar_outputs':2321,'native20_additional_training_observations':False}
+
+
+def _direction_path_probe_indices(ctx):
+    """At most B96 genuine diagnostic rows; never an optimizer visitation schedule."""
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import _joint_state_path_masks
+    truth=ctx['direction_truth'];ak,a,dk,u=(truth[key]for key in('state_activity_known','state_activity','state_direction_known','state_up'))
+    cohorts={};timeframes=ctx['task']['timeframes']
+    for key,mask in zip(DIRECTION_PATH_KEYS[:3],(ak,ak&~a&dk,ak&a&dk)):
+        for j,tf in enumerate(timeframes):cohorts[key+':'+tf]=mask[:,j].any(axis=1)
+    for j,tf in enumerate(timeframes):
+        cohorts['direction_only:'+tf]=(dk[:,j]&~ak[:,j]).any(axis=1)
+        cohorts['hazard_risk:'+tf]=truth['issue_direction_known'][:,j]&(truth['risk_known_through_ns'][:,j]>=truth['issue_ns']+300_000_000_000)
+        cohorts['first_event:'+tf]=truth['first_event_observed'][:,j]
+    known,sign=truth['increment_known'],truth['increment_sign']
+    for label,mask in(('known',known),('nonzero',known&(sign!=0)),('down',known&(sign<0)),('neutral',known&(sign==0)),('up',known&(sign>0))):
+        cohorts['increment:'+label]=mask.any(axis=1)
+    masks=_joint_state_path_masks(ctx['target']['state_truth'],rows=ctx['rows'],fold_upper_ns=ctx['task']['fit_cutoff_ns'],
+        observation_contracts=ctx['task']['observation_contracts'],observation_role='TRAIN')
+    for key in('A','C','S'):
+        for j,tf in enumerate(timeframes):cohorts['base_'+key+':'+tf]=masks[key][:,j]
+    for j,tf in enumerate(timeframes):
+        for k in range(7):cohorts['base_path:'+tf+':'+str(k)]=ctx['target']['target_mask'][:,j,k]
+    selected=set();unsupported=[]
+    for label,mask in cohorts.items():
+        where=np.flatnonzero(mask)
+        if len(where):selected.add(int(where[0]))
+        else:unsupported.append(label)
+    need(len(selected)<=96,'DIRECTION_PATH_DIAGNOSTIC_ROOT_COHORT_BOUND')
+    for row in range(ctx['rows']):
+        if len(selected)>=min(96,ctx['rows']):break
+        selected.add(row)
+    return np.asarray(sorted(selected),np.int64),unsupported
+
+
+def _direction_path_direct_oracle(model_output,direction_truth,*,fold_upper_ns,scale):
+    """Independent F64 derivatives of coarsened state, hazard risk and raw ternary sign."""
+    import torch
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import _direction_path_truth
+    from gx1.contracts.market_state_native_m5_targets_v1 import direction_path_hazard_truth
+    logits=[model_output[key].detach().to(torch.float64)for key in DIRECTION_PATH_KEYS];device=logits[0].device
+    ak,active,dk,up=(torch.as_tensor(value,device=device)for value in _direction_path_truth(direction_truth,rows=len(logits[0]),fold_upper_ns=fold_upper_ns))
+    def residual(z,label):return torch.where(label,-torch.sigmoid(-z),torch.sigmoid(z))
+    both=ak&dk;only_d=dk&~ak;values=[torch.zeros_like(value)for value in logits]
+    values[0][ak]=residual(logits[0],active)[ak]
+    values[1][both&~active]=residual(logits[1],up)[both&~active]
+    values[2][both&active]=residual(logits[2],up)[both&active]
+    signed=torch.where(up,1.,-1.);f=torch.nn.functional.logsigmoid
+    lq=f(-logits[0])+f(signed*logits[1]);ls=f(logits[0])+f(signed*logits[2]);normal=torch.logaddexp(lq,ls)
+    quiet,act=torch.exp(lq-normal),torch.exp(ls-normal)
+    values[0][only_d]=(torch.sigmoid(logits[0])-act)[only_d]
+    values[1][only_d]=(quiet*residual(logits[1],up))[only_d]
+    values[2][only_d]=(act*residual(logits[2],up))[only_d]
+    hazard=direction_path_hazard_truth(direction_truth)
+    risk,event=(torch.as_tensor(hazard[key],device=device)for key in('hazard_risk','hazard_event'))
+    values[3][risk]=residual(logits[3],event)[risk]
+    known=torch.as_tensor(direction_truth['increment_known'],device=device);sign=torch.as_tensor(direction_truth['increment_sign'],device=device)
+    nonzero=known&(sign!=0);values[4][known]=residual(logits[4],sign!=0)[known]
+    values[5][nonzero]=residual(logits[5],sign>0)[nonzero]
+    masks=(ak|dk,(both&~active)|only_d,(both&active)|only_d,risk,known,nonzero)
+    return [value*scale for value in values],masks
+
+
+def _direction_path_gradient_probe(model,optimizer,ctx,counts):
+    import torch
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import _joint_state_path_masks
+    before,outside=_state(model),_outside(model);opt=core.state_sha(optimizer.state_dict());take,unsupported=_direction_path_probe_indices(ctx)
+    keys=JOINT_OUTPUT_KEYS[:4]+DIRECTION_PATH_KEYS
+    try:
+        model.eval();optimizer.zero_grad(set_to_none=True);out=_forward(model,ctx,take,counts);packet=_direction_path_components(out,ctx,take)
+        need(packet['loss']is not None,'DIRECTION_PATH_GENUINE_DIAGNOSTIC_SUPPORTED')
+        direct=torch.autograd.grad(packet['loss'],tuple(out[key]for key in keys),retain_graph=True);_count(counts,'direct_loss_autograd_calls')
+        truth=_joint_batch_truth(ctx,take);device=out[keys[0]].device
+        masks=_joint_state_path_masks(truth,rows=len(take),fold_upper_ns=ctx['task']['fit_cutoff_ns'],
+            observation_contracts=ctx['task']['observation_contracts'],observation_role='TRAIN')
+        known=[torch.as_tensor(masks[key],device=device)for key in('A','C','S')]
+        known.append(torch.as_tensor(ctx['target']['target_mask'][take].copy(),device=device))
+        scale=(ctx['rows']/96)/ctx['direction_statistics']['global_TRAIN_M'];oracle=[]
+        for key,label,mask in zip(keys[:3],('activity','side_known','side_up'),known[:3]):
+            value=torch.zeros_like(out[key],dtype=torch.float64);z=out[key].detach().to(torch.float64);y=torch.as_tensor(truth[label],device=device).bool()
+            value[mask]=torch.where(y,-torch.sigmoid(-z),torch.sigmoid(z))[mask]*scale;oracle.append(value)
+        value=torch.zeros_like(out[keys[3]],dtype=torch.float64);mask=known[3]
+        target=torch.as_tensor(ctx['target']['target_atr'][take].copy(),device=device);rms=ctx['direction_loss_context']['fit_rms_atr'].expand_as(value)
+        value[mask]=2*(out[keys[3]][mask].detach().to(torch.float64)-target[mask])/rms[mask].square()*scale;oracle.append(value)
+        extra,extra_masks=_direction_path_direct_oracle(out,_direction_path_batch_truth(ctx,take),fold_upper_ns=ctx['task']['fit_cutoff_ns'],scale=scale)
+        oracle+=extra;known+=list(extra_masks);comparisons=[]
+        for key,gradient,expected,mask in zip(keys,direct,oracle,known):
+            difference=(gradient.to(torch.float64)-expected).abs();bound=8*torch.finfo(torch.float32).eps*expected.abs().clamp_min(scale)
+            need(bool(torch.isfinite(gradient).all())and bool((gradient[~mask]==0).all()),'DIRECTION_PATH_FINITE_OFFMASK_DIRECT_GRADIENT:'+key)
+            need(bool(torch.isfinite(expected).all())and bool((difference<=bound).all()),'DIRECTION_PATH_F64_DIRECT_DERIVATIVE_ORACLE:'+key)
+            comparisons.append({'output':key,'maximum_absolute_error':float(difference.max()),'maximum_absolute_roundoff_bound':float(bound.max()),
+                'within_F32_roundoff_bound':True,'expected_nonzero_cells':int(torch.count_nonzero(expected))})
+        packet['loss'].backward();_count(counts,'backward_calls');witness=old._qualification_gradient_witness(model)
+        need(witness['encoder_data_gradient_L2']>0,'DIRECTION_PATH_POSITIVE_ENCODER_CONTACT_AFTER_HEAD_UPDATES')
+        def norm(layer):
+            gradient=layer.weight.grad
+            return torch.zeros(layer.out_features,dtype=torch.float64,device=layer.weight.device)if gradient is None else gradient.to(torch.float64).square().sum(dim=1)
+        groups={'A':model.readout.state.activity_heads,'C':model.readout.certification,'S':model.readout.state.side_heads,'path_q':model.readout.path,
+            **{key:model.readout.direction_path_state_heads[key]for key in DIRECTION_PATH_KEYS[:3]},
+            DIRECTION_PATH_KEYS[3]:model.readout.direction_path_hazard_heads}
+        norms={key:torch.stack([norm(group[tf])for tf in ctx['task']['timeframes']])for key,group in groups.items()}
+        norms.update({key:norm(model.readout.direction_path_increment_heads[key])for key in DIRECTION_PATH_KEYS[4:]})
+        need(all(bool(torch.isfinite(value).all())for value in norms.values()),'DIRECTION_PATH_FINITE_ALL10_HEAD_GROUP_GRADIENTS')
+        report={'probe_has_risk':True,'direct_output_order':list(keys),'direct_gradients_materialized':[True]*10,
+            'nonzero_direct_gradient_counts':{key:(value!=0).sum(dim=0).cpu().tolist()for key,value in zip(keys,direct)},
+            'readout_weight_gradient_norm2':{key:value.cpu().tolist()for key,value in norms.items()},'F64_derivative_oracle':comparisons,
+            **_direction_path_step_sums(packet),'parameter_gradient_witness':witness,'all_direct_gradients_finite':True,'outside_support_direct_gradients_zero':True,
+            'future_mask_as_model_input':False,'diagnostic_cohort_not_training_visit_order':True,'diagnostic_TRAIN_rows':take.tolist(),
+            'diagnostic_issue_ns_sha256':base.digest(ctx['target']['issue_ns'][take]),'unsupported_diagnostic_cohorts':unsupported,
+            'direction_path_prior_fit_status':ctx['direction_statistics']['prior_fit_status'],'D_only_mixture_derivative_includes_all3_state_logits':True,
+            'zero_residual_or_latent_derivative_not_missing_support':True,'per_root_TF_or_latent_nonzero_required':False,
+            'unsupported_prior_reference_is_not_learned':True,'native20_additional_training_observations':False}
+    finally:
+        optimizer.zero_grad(set_to_none=True)
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(_state(model)==before and _outside(model)==outside and core.state_sha(optimizer.state_dict())==opt,'DIRECTION_PATH_PROBE_NONMUTATION')
+    _count(counts,'gradient_probe_calls');return report
+
+
+def _direction_path_trained_readout(model,ctx,counts,root,initial,initial_ref):
+    import torch,hashlib
+    from gx1.models import native_m5_low_adverse_mean_v1 as model_owner
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    n=ctx['rows'];target=ctx['target'];before,outside=_state(model),_outside(model)
+    shapes=((5,49),(5,49),(5,49),(5,288),(48,),(48,))
+    prediction={'issue_ns':target['issue_ns'],'source_rows':target['source_rows'],**{key:np.empty((n,5),np.float32)for key in JOINT_OUTPUT_KEYS[:3]},
+        'joint_path_mean_atr':np.empty((n,5,7),np.float32),'joint_path_prediction_valid':np.empty((n,5,7),bool),
+        **{key:np.empty((n,*shape),np.float32)for key,shape in zip(DIRECTION_PATH_KEYS,shapes)}}
+    hashes={key:hashlib.sha256()for key in DYNAMIC_KEYS};projection_dtypes={}
+    try:
+        model.eval()
+        with torch.inference_mode():
+            for left in range(0,n,96):
+                take=np.arange(left,min(left+96,n),dtype=np.int64);out=_forward(model,ctx,take,counts)
+                for key in JOINT_OUTPUT_KEYS+DIRECTION_PATH_KEYS:prediction[key][take]=out[key].cpu().numpy()
+                projection=model_owner.native_direction_path_projection(out,chunk_rows=96);_count(counts,'native_projection_calls')
+                for key,value in projection.items():
+                    array=value.cpu().numpy();need(np.isfinite(array).all(),'DIRECTION_PATH_TRAIN_FINITE_NATIVE20_VIEW')
+                    hashes[key].update(np.ascontiguousarray(array).tobytes());projection_dtypes[key]=array.dtype.str
+    finally:
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(_state(model)==before and _outside(model)==outside,'DIRECTION_PATH_TRAIN_READOUT_NONMUTATION')
+    base_scores=_dynamic_base_scores(prediction,ctx);ds=ctx['direction_statistics'];reference={}
+    for key,shape in zip(DIRECTION_PATH_KEYS,shapes):
+        probability=np.asarray(ds['prior_probability_float64'][key],np.float64)
+        reference[key]=np.broadcast_to(np.log(probability)-np.log1p(-probability),(n,*shape))
+    scores=evidence.direction_path_score_sums(model_output={key:prediction[key]for key in DIRECTION_PATH_KEYS},direction_truth=ctx['direction_truth'],
+        task_contract=ctx['direction_task'],fit_statistics=ds,fold_upper_ns=ctx['task']['fit_cutoff_ns'],
+        reference_outputs={'own_INITIAL_F32':{key:ctx['initial_reference'][key]for key in DIRECTION_PATH_KEYS},'frozen_TRAIN_F64':reference},chunk_rows=96)
+    need(base_scores['references']['own_INITIAL_F32']==initial['readout']['base_joint50_metrics']['references']['model_F32']
+        and scores['references']['own_INITIAL_F32']==initial['readout']['direction_path_metrics']['references']['model'],
+        'DIRECTION_PATH_AUTHENTIC_INITIAL_SAME_FULL_TRAIN_REFERENCE')
+    full=_direction_path_full_objective(base_scores,scores,ds);_count(counts,'score_calls',4)
+    saved=old._publish_qualification_npz(root,'TRAIN_FINAL.npz',prediction)
+    for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)
+    need(_state(model)==before and _outside(model)==outside,'DIRECTION_PATH_TRAIN_SCORE_BOOKENDS')
+    return {'prediction':saved,'base_joint50_metrics':base_scores,'direction_path_metrics':scores,'full2321_objective':full,
+        'own_INITIAL_result':initial_ref,'own_INITIAL_prediction':initial['readout']['prediction']['arrays'],
+        'initial_reference_authentication':ctx['initial_reference_authentication'],'state_RNG_modes_preserved':True,
+        'all_raw_published_arrays_finite':True,'factory_output_equality_required':False,'all_TRAIN_issues_scored':True,
+        'frozen_TRAIN_M':ds['global_TRAIN_M'],'direction_path_prior_fit_status':ds['prior_fit_status'],
+        'unsupported_prior_reference_is_not_learned':True,'generalization_or_economic_edge_proven':False,
+        'native20_projection':{'array_headers':{key:{'shape':[n,5],'dtype':projection_dtypes[key],'sha256':value.hexdigest()}for key,value in hashes.items()},
+            'state_query_indices':[0,2,11,47,48],'hazard_query_indices':[0,2,11,47,287],'first_turn_is_full_preceding_hazard_CDF':True,
+            'additional_training_observations':False,'all_projected_arrays_finite':True,'projection_is_not_F32_hazard_alias':True}}
+
+
+
+
+
+def _direction_path_training_metadata(plan,docs):
+    """Reuse the sealed DATA/INITIAL contract with an explicit metadata-only view."""
+    _direction_path_training_scope(plan,docs['scope_authorization'])
+    need(plan['inputs']['data_scope_authorization']==DIRECTION_PATH_SCOPE,'DIRECTION_PATH_TRAINING_DATA_SCOPE')
+    view={**plan,'role':'initial','inputs':{key:plan['inputs'][key]for key in DIRECTION_PATH_INITIAL_INPUTS}}
+    view['inputs']['scope_authorization']=DIRECTION_PATH_SCOPE
+    return _direction_path_metadata(view,{**docs,'scope_authorization':docs['data_scope_authorization']})
+
+
+def _direction_path_training_scope(plan,scope):
+    need(plan['inputs']['scope_authorization']==execution.DIRECTION_PATH_TRAINING_SCOPE
+        and scope['schema']==execution.DIRECTION_PATH_TRAINING_SCHEMA and scope['model_function']==execution.DIRECTION_PATH_MODEL_FUNCTION
+        and scope['roles']==['warm','cold','scientific']and scope['names']==execution.DIRECTION_PATH_TRAINING_NAMES
+        and scope['data_scope_authorization']==DIRECTION_PATH_SCOPE and scope['source_preparation_authorized']is True
+        and all(scope[k]is False for k in('execution_authorized','genuine_payload_reads_authorized','genuine_native_model_or_optimizer_work_authorized',
+            'training_authorized','TEST_authorized'))and scope['recipe']==plan['recipe']and scope['architecture']==plan['architecture']
+        and all(type(v)is str and plan['source_owners'].get(k)==v for k,v in scope['immutable_math_owners'].items()),
+        'DIRECTION_PATH_TRAINING_EXPLICIT_SOURCE_SCOPE')
+    need({'gx1/audit/native_future_state_training_v1.py','gx1/audit/qualify_native_m5_full_gc_direction_v1.py'}<=set(plan['source_owners']),
+        'DIRECTION_PATH_TRAINING_FULL10_OWNERS')
+
+
+def _direction_path_training_schedule(plan):
+    support=plan['metadata']['batch_support'];b=support['batches'];technical=plan['role']in('warm','cold')
+    order=[0,b-1]if technical else list(range(b))
+    need(execution.is_direction_path_training(plan)and plan['recipe']==execution.RECIPE,'DIRECTION_PATH_TRAINING_FIXED_RECIPE')
+    return {'batch_rows':96,'batches_per_pass':b,'tail_rows':support['tail_rows'],'logical_batches':len(order),
+        'update_flags':[support['any_known_by_batch'][i]for i in order],'passes':1,
+        'qualification_batch_order':order if technical else[],
+        'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'if technical else'one_complete_chronological_full_TRAIN_pass'}
+
+
+def _direction_path_training_gate(policy,plan,binding,*,admitted):
+    role=plan['role'];need(execution.is_direction_path_training(plan)
+        and all(policy.get(k)is(admitted if k in('training_enabled','native_training_enabled')else False)for k in FLAGS),
+        'DIRECTION_PATH_TRAINING_ROLE_GLOBAL_FLAGS')
+    work=policy['current_work']['direction_low_adverse_work'];node=work['direction_path_work']['training_campaign']
+    gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(role,{})
+    need(node['scope_authorization']==execution.DIRECTION_PATH_TRAINING_SCOPE and node['source_preparation_authorized']is True
+        and job.get('stage')==plan['stage']and job.get('plan')==binding
+        and node.get('source_qualification')==gate.get('source_qualification')==plan['source_qualification'],'DIRECTION_PATH_TRAINING_SCOPE_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')and gate.get('plan')==binding
+        and gate.get('execution_authorized')is admitted and gate.get('training_authorized')is admitted
+        and gate.get('bounded_optimizer_updates_authorized')is(admitted and role in('warm','cold'))
+        and gate.get('scientific_fit_authorized')is(admitted and role=='scientific')
+        and all(gate.get(k)is False for k in('TEST_authorized','relaunch_authorized'))
+        and all(type(gate.get(k))is int and gate[k]==v for k,v in
+            {'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),
+        'DIRECTION_PATH_TRAINING_ONE_USE_GATE')
+    q=base.read(plan['source_qualification'])
+    need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['scope_authorization']==execution.DIRECTION_PATH_TRAINING_SCOPE
+        and q['source_commit']==plan['source_commit']and q['operator']==plan['operator']
+        and q['source_owner_scopes'][execution.DIRECTION_PATH_TRAINING_SCHEMA]==plan['source_owners'],'DIRECTION_PATH_TRAINING_SOURCE_Q')
+    if admitted:
+        need(work.get('active_stage')==plan['stage']and work.get('active_plan')==binding and work.get('prepared_plan')is None
+            and gate.get('SOURCE_backup_verified')is True,'DIRECTION_PATH_TRAINING_ACTIVE_SOURCE')
+        required=[binding,plan['source_qualification'],plan['operator']]
+        required += [v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json']
+        required += [{'path':str(base.REPO/k),'sha256':v}for k,v in plan['source_owners'].items()]
+        required += _dynamic_receipt_refs(plan,base.read)
+        previous._physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+
+def _direction_path_complete_training_parent(plan,docs,role,spec):
+    prior,result,terminal=(docs[role+'_'+k]for k in('plan','result','terminal'));binding=plan['inputs'][role+'_plan']
+    need(execution.is_direction_path_training(prior)and prior['name']==execution.DIRECTION_PATH_TRAINING_NAMES[role]
+        and prior['role']==result['role']==role and prior['metadata']['model_contract']==spec
+        and prior['recipe']==plan['recipe']and prior['architecture']==plan['architecture']and prior['source_owners']==plan['source_owners']
+        and all(prior['inputs'][k]==plan['inputs'][k]for k in execution.DIRECTION_PATH_TRAINING_CORE_INPUTS)
+        and result['schema_version']==execution.DIRECTION_PATH_TRAINING_SCHEMA+'_result'and result['complete']is True
+        and result['factory']==docs['initial_result']['factory']and result['old_weights_loaded']is result['test_data_used']is False
+        and result['training_performed']is True
+        and all(result[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged'))
+        and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and terminal['source_unchanged']is True
+        and terminal['test_data_used']is False and terminal['plan']==result['plan']==binding
+        and terminal['claim']==result['claim']and terminal['result']==plan['inputs'][role+'_result']
+        and result['counts']==prior['limits']==execution.direction_path_training_limits(role,plan['metadata']['batch_support'])
+        and result['payload_guard']['denied_attempts']==result['direction_io_firewall']['denied_attempts']==0,
+        'DIRECTION_PATH_COMPLETE_OWN_TRAINING_PARENT:'+role)
+    need(result['trajectory']==_direction_path_training_trajectory(prior,result['factory']['optimizer_parameter_names']),
+        'DIRECTION_PATH_PARENT_TRAJECTORY:'+role)
+    return result
+
+
+def _direction_path_training_prerequisites(plan,docs,spec):
+    scope=docs['scope_authorization'];initial=docs['initial_result'];terminal=docs['initial_terminal'];ip=docs['initial_plan']
+    same=DIRECTION_PATH_INITIAL_INPUTS-{'scope_authorization'}
+    need(scope['model_contract_sha256']==spec['contract_sha256']and scope['own_INITIAL']=={
+        'name':execution.DIRECTION_PATH_NAMES['initial'],'role':'initial','actual_references_required_at_plan_admission':True}
+        and ip['schema_version']==execution.DIRECTION_PATH_SCHEMA and ip['name']==execution.DIRECTION_PATH_NAMES['initial']and ip['role']=='initial'
+        and ip['model_function']==execution.DIRECTION_PATH_MODEL_FUNCTION and ip['inputs']['scope_authorization']==DIRECTION_PATH_SCOPE
+        and ip['recipe']==plan['recipe']and ip['architecture']==plan['architecture']and ip['metadata']['model_contract']==spec
+        and all(ip['inputs'][k]==plan['inputs'][k]for k in same),'DIRECTION_PATH_OWN2321_INITIAL_PLAN')
+    need(all(ip['source_owners'].get(key)==plan['source_owners'].get(key)==value for key,value in scope['immutable_math_owners'].items()),
+        'DIRECTION_PATH_INITIAL_UNCHANGED_FOUR_MATH_OWNERS')
+    need(initial['complete']is True and initial['role']=='initial'and initial['plan']==plan['inputs']['initial_plan']
+        and initial['training_performed']is initial['old_weights_loaded']is initial['test_data_used']is False
+        and all(initial[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged'))
+        and terminal['status']=='COMPLETE'and terminal['exit_code']==0 and terminal['source_unchanged']is True
+        and terminal['test_data_used']is False and terminal['plan']==initial['plan']and terminal['claim']==initial['claim']
+        and terminal['result']==plan['inputs']['initial_result']and initial['factory']['initial_only']is True
+        and initial['factory']['authority']=='INITIAL_ONLY_NOT_SCIENCE_INITIALIZER'and initial['factory']['model_contract']==spec
+        and initial['readout']['actual_device_2321_outputs_match_factory_exactly']is initial['readout']['factory_output_equality_required']is True
+        and initial['readout']['state_RNG_modes_preserved']is initial['readout']['all_raw_published_arrays_finite']is True
+        and initial['counts']==ip['limits']and initial['counts']['NN_forwards']==3694
+        and initial['counts']['forward_rows']==execution.TRAIN_ROWS and initial['counts']['optimizer_updates']==0,
+        'DIRECTION_PATH_QUALIFIED2321_INITIAL_NO_WEIGHTS')
+    saved=initial['readout']['prediction'];need(saved['arrays']==plan['inputs']['initial_prediction']
+        and set(saved['array_headers'])=={'issue_ns','source_rows',*JOINT_OUTPUT_KEYS,*DIRECTION_PATH_KEYS}
+        and saved['array_headers']['issue_ns']['sha256']==docs['task_contract']['issue_ns_sha256']
+        and saved['array_headers']['source_rows']['sha256']==docs['task_contract']['source_rows_sha256'],
+        'DIRECTION_PATH_AUTHENTIC_INITIAL_PREDICTION_HEADERS')
+    need(plan['inputs']['data_result']==scope['data']['result']and plan['inputs']['data_terminal']==scope['data']['terminal'],
+        'DIRECTION_PATH_TRAINING_QUALIFIED_DATA_REFS')
+    required=[plan['inputs'][k]for k in('initial_plan','initial_result','initial_terminal','initial_prediction')]
+    proofkeys={'trajectory','position','model_state','optimizer_state','scheduler_state','rng_state','training','optimizer_parameter_names','steps','scores'}
+    if plan['role']in('cold','scientific'):
+        warm=_direction_path_complete_training_parent(plan,docs,'warm',spec);cr,rr=_dynamic_warm_receipts(plan,docs)
+        need(set(warm['checkpoints'])=={'CURSOR001','REFERENCE_CURSOR002'}and cr['cursor']==1 and rr['cursor']==2
+            and cr['plan']==rr['plan']==plan['inputs']['warm_plan']
+            and cr['outside']==rr['outside']==initial['factory']['outside'],'DIRECTION_PATH_OWN_WARM_FULL10_ORIGIN')
+        for receipt in(cr,rr):
+            need(receipt['cursor_semantics']=='selected_qualification_batch_count_not_scientific_TRAIN_prefix'
+                and receipt['selected_canonical_batches']==[0,3693]and set(receipt['proof'])==proofkeys,
+                'DIRECTION_PATH_OWN_WARM_FULL10_PROOF')
+        required += [plan['inputs'][k]for k in('warm_plan','warm_result','warm_terminal')]
+        if plan['role']=='cold':
+            need(plan['inputs']['warm_checkpoint']==cr['checkpoint'],'DIRECTION_PATH_COLD_EXACT_WARM_CHECKPOINT')
+            required.append(plan['inputs']['warm_checkpoint'])
+        else:
+            cold=_direction_path_complete_training_parent(plan,docs,'cold',spec);cp=docs['cold_plan']
+            need(cp['inputs']['warm_checkpoint']==cr['checkpoint']
+                and all(cp['inputs'][k]==plan['inputs'][k]for k in('warm_plan','warm_result','warm_terminal'))
+                and warm['trajectory']==cold['trajectory']and set(cold['checkpoints'])=={'REPLAYED_CURSOR002'},
+                'DIRECTION_PATH_SCI_OWN_WARM_COLD_LINEAGE')
+            slot=cold['checkpoints']['REPLAYED_CURSOR002'];actual=base.read(slot['receipt'])
+            need(actual==slot['receipt_document']and actual['checkpoint']==slot['checkpoint']and actual['plan']==plan['inputs']['warm_plan']
+                and actual['cursor']==2 and actual['proof']==rr['proof']and actual['outside']==rr['outside']
+                and cold['restored_full10_proof']==cr['proof']and actual['parent_process']!=cr['parent_process']
+                and cold['cold_parity']=={'fresh_process':True,'full10_bitexact':True,'outside_bitexact':True},
+                'DIRECTION_PATH_SCI_FRESH_PROCESS_FULL10_PARITY')
+            gradient=warm['gradient_contact']
+            need(gradient['probe_has_risk']is gradient['all_direct_gradients_finite']is gradient['outside_support_direct_gradients_zero']is True
+                and gradient['parameter_gradient_witness']['encoder_data_gradient_L2']>0
+                and gradient['frozen_TRAIN_M']==docs['direction_path_fit_statistics']['global_TRAIN_M']==scope['global_TRAIN_M']
+                and gradient['diagnostic_cohort_not_training_visit_order']is True
+                and set(DIRECTION_PATH_KEYS)<=set(gradient['readout_weight_gradient_norm2']),
+                'DIRECTION_PATH_SCI_GENUINE_DIAGNOSTIC_GRADIENT_CONTACT')
+            required += [plan['inputs'][k]for k in('cold_plan','cold_result','cold_terminal')]
+        required += _dynamic_receipt_refs(plan,base.read)
+    return required
+
+
+def _inspect_direction_path_training(path,sha256,*,admitted):
+    from gx1.models import native_m5_low_adverse_mean_v1 as model
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    plan=execution.read_plan(path,sha256);facts=execution.direction_path_training_launch_facts(path,sha256);binding={'path':str(path),'sha256':sha256}
+    guard=_dynamic_payload_guard(plan)
+    need(Path.cwd().resolve()==base.REPO and base.git('branch','--show-current')=='work/gx1-current'
+        and plan['source_commit']==base.git('rev-parse','HEAD'),'DIRECTION_PATH_TRAINING_CURRENT')
+    dirty=set(base.git('diff','--name-only').splitlines())|set(base.git('diff','--cached','--name-only').splitlines())
+    need(dirty<={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'DIRECTION_PATH_TRAINING_FROZEN_SOURCE');_dynamic_source(plan)
+    docs={k:base.read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
+    task,cert,stats=_direction_path_training_metadata(plan,docs)
+    spec=model.direction_path_contract(input_normalization=docs['normalization'],input_binding=docs['input_binding'],
+        architecture=plan['architecture'],task_contract=task,target_certificate=cert,fit_statistics=stats,
+        direction_path_task_contract=docs['direction_path_task_contract'],direction_path_fit_statistics=docs['direction_path_fit_statistics'])
+    need(spec==plan['metadata']['model_contract'],'DIRECTION_PATH_TRAINING_MODEL_METADATA')
+    required=[plan['inputs'][k]for k in('feature_archive','target_arrays','direction_path_target_arrays','recipe_reference',
+        'data_result','data_terminal','data_qualification')]+_direction_path_training_prerequisites(plan,docs,spec)
+    previous._physical_backups(plan['existing_input_physical_backup'],required)
+    pref=base.ref(base.POLICY);_direction_path_training_gate(base.read(pref),plan,binding,admitted=admitted)
+    import torch
+    need(not torch.cuda.is_initialized()and guard['physical_payload_opens']=={},'DIRECTION_PATH_TRAINING_METADATA_NO_CUDA_OR_PAYLOAD')
+    live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    return {'plan':binding,'plan_value':plan,'policy':pref,'output_root':facts['output_root'],'preflight':not admitted,
+        'live_runtime':live,'payload_guard':guard,'documents':docs}
+
 
 if __name__=='__main__':main()

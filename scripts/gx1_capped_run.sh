@@ -164,6 +164,19 @@ if [[ "${GX1_CAPPED_NESTED:-0}" != 1 ]]; then
   done
 fi
 # END GX1 FIRST HIT DEV JUNE FLAGS 20261207
+# BEGIN GX1 DIRECTION PATH FROZEN DEV FLAGS 20261209
+NATIVE_M5_DIRECTION_PATH_FROZEN_DEV=false
+NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE=
+NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON=
+NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256=
+if [[ "${GX1_CAPPED_NESTED:-0}" != 1 ]]; then
+  for direction_path_dev_env in "${!GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV@}"; do
+    [[ -z "$direction_path_dev_env" ]] && continue
+    [[ "$direction_path_dev_env" == GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV && "${!direction_path_dev_env}" == false \
+      || -z "${!direction_path_dev_env}" ]] || { echo 'FATAL: ambient direction-path DEV authority forbidden' >&2; exit 75; }
+  done
+fi
+# END GX1 DIRECTION PATH FROZEN DEV FLAGS 20261209
 # BEGIN GX1 DYNAMIC FROZEN DEV FLAGS 20261209
 NATIVE_M5_DYNAMIC_FROZEN_DEV=false
 NATIVE_M5_DYNAMIC_FROZEN_DEV_ROLE=
@@ -1562,6 +1575,54 @@ configure_native_provider_hlc_learning_resume() {
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
 
 
+# BEGIN GX1 DIRECTION PATH FROZEN DEV ROUTE 20261209
+matches_bound_m5_direction_path_frozen_dev() {
+  if [[ $# -eq 8 ]]; then
+    [[ "$8" == --preflight ]] || return 1
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_first_hit_opportunity_frozen_eval_v1 \
+    && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
+    && "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_FROZEN_DEV_20261209_001_PLAN.json \
+    && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
+}
+configure_m5_direction_path_frozen_dev() {
+  matches_bound_m5_direction_path_frozen_dev "$@" || { echo 'FATAL: exact direction-path DEV CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+      echo 'FATAL: direction-path DEV requires unchanged trainer20G resources' >&2; exit 75;
+  }
+  local fact
+  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_frozen_eval_v1 import direction_path_dev_launch_facts;v=direction_path_dev_launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
+    echo 'FATAL: direction-path DEV metadata binding failed' >&2; exit 75;
+  }
+  [[ "$fact" == 'frozen_dev 1800 1770' ]] || { echo 'FATAL: direction-path DEV role/deadline differs' >&2; exit 75; }
+  NATIVE_M5_DIRECTION_PATH_FROZEN_DEV=true
+  NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE=frozen_dev
+  NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON="$5"
+  NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="${5%_PLAN.json}"
+  TRAINER_MAX_WALL_SECONDS=1800
+  TRAINER_MODEL_MAX_WALL_SECONDS=1770
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 DIRECTION PATH FROZEN DEV ROUTE 20261209
 # BEGIN GX1 DYNAMIC FROZEN DEV ROUTE 20261209
 matches_bound_m5_dynamic_frozen_dev() {
   if [[ $# -eq 8 ]]; then
@@ -1722,7 +1783,7 @@ matches_bound_m5_first_hit_training() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI)|M5_DIRECTION_PATH_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
@@ -4766,6 +4827,11 @@ validate_target_command() {
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
 # BEGIN GX1 FIRST HIT TRAINING DISPATCH 20261207
+# BEGIN GX1 DIRECTION PATH FROZEN DEV DISPATCH 20261209
+  if matches_bound_m5_direction_path_frozen_dev "$@"; then
+    configure_m5_direction_path_frozen_dev "$@"; return
+  fi
+# END GX1 DIRECTION PATH FROZEN DEV DISPATCH 20261209
 # BEGIN GX1 DYNAMIC FROZEN DEV DISPATCH 20261209
   if matches_bound_m5_dynamic_frozen_dev "$@"; then
     configure_m5_dynamic_frozen_dev "$@"; return
@@ -6208,6 +6274,26 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     }
   fi
 # END GX1 FIRST HIT DEV JUNE NESTED 20261207
+# BEGIN GX1 DIRECTION PATH FROZEN DEV NESTED 20261209
+  [[ "${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV:-false}" == "$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV" ]] || {
+    echo 'FATAL: nested direction-path DEV mode differs from parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV" == true ]]; then
+    [[ "${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE:-}" == "$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE" \
+      && "${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON:-}" == "$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON" \
+      && "${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256:-}" == "$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256" \
+      && "${GX1_TRAINER_DEVICE:-}" == "$TRAINER_DEVICE" \
+      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" ]] || {
+        echo 'FATAL: nested direction-path DEV binding differs from parent' >&2; exit 75;
+    }
+  else
+    [[ -z "${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE:-}${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON:-}${GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256:-}" ]] || {
+      echo 'FATAL: inactive direction-path DEV parent forbids child binding' >&2; exit 75;
+    }
+  fi
+# END GX1 DIRECTION PATH FROZEN DEV NESTED 20261209
 # BEGIN GX1 DYNAMIC FROZEN DEV NESTED 20261209
   [[ "${GX1_NATIVE_M5_DYNAMIC_FROZEN_DEV:-false}" == "$NATIVE_M5_DYNAMIC_FROZEN_DEV" ]] || {
     echo 'FATAL: nested dynamic DEV mode differs from parent' >&2; exit 75;
@@ -7294,6 +7380,10 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE="$NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON="$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256="$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV="$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV" \
+  --setenv=GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE="$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_ROLE" \
+  --setenv=GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON="$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_JSON" \
+  --setenv=GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256="$NATIVE_M5_DIRECTION_PATH_FROZEN_DEV_PLAN_SHA256" \
   --setenv=GX1_NATIVE_M5_DYNAMIC_FROZEN_DEV="$NATIVE_M5_DYNAMIC_FROZEN_DEV" \
   --setenv=GX1_NATIVE_M5_DYNAMIC_FROZEN_DEV_ROLE="$NATIVE_M5_DYNAMIC_FROZEN_DEV_ROLE" \
   --setenv=GX1_NATIVE_M5_DYNAMIC_FROZEN_DEV_PLAN_JSON="$NATIVE_M5_DYNAMIC_FROZEN_DEV_PLAN_JSON" \

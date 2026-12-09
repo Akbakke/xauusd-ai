@@ -573,3 +573,50 @@ def test_direction_path_dispatch_preserves_old_routes(monkeypatch):
     assert owner.run(Path('/synthetic/old_PLAN.json'),'a'*64)=='legacy'
     for name in owner.DIRECTION_PATH_NAMES.values():
         assert owner.run(Path('/synthetic/'+name+'_PLAN.json'),'a'*64)=='path'
+
+
+def test_direction_path_training_metadata_reuses_initial_contract_view_without_changing_train_inputs(monkeypatch):
+    roles=execution.DIRECTION_PATH_INITIAL_INPUTS
+    inputs={key:_ref(key+('.npz'if key in('feature_archive','target_arrays','direction_path_target_arrays')else'.json'))for key in roles}
+    inputs.update(scope_authorization=execution.DIRECTION_PATH_TRAINING_SCOPE,data_scope_authorization=owner.DIRECTION_PATH_SCOPE,
+        **{key:_ref(key+('.npz'if key=='initial_prediction'else'.json'))for key in('initial_plan','initial_result','initial_terminal','initial_prediction')})
+    plan={'role':'scientific','inputs':inputs,'metadata':{'model_contract':{'model':'ce31'}}};before=copy.deepcopy(plan)
+    data_scope={'source':'DATA58'};docs={'scope_authorization':{'source':'TRAIN1c3'},'data_scope_authorization':data_scope}
+    seen=[]
+    monkeypatch.setattr(owner,'_direction_path_training_scope',lambda p,s:seen.append(('training',p,s)))
+    def metadata(view,documents):
+        assert view['role']=='initial'and set(view['inputs'])==roles
+        assert view['inputs']['scope_authorization']==owner.DIRECTION_PATH_SCOPE
+        assert documents['scope_authorization']is data_scope and view['metadata']==plan['metadata']
+        seen.append(('initial',view,documents));return ('task','certificate','stats')
+    monkeypatch.setattr(owner,'_direction_path_metadata',metadata)
+    assert owner._direction_path_training_metadata(plan,docs)==('task','certificate','stats')
+    assert plan==before and len(plan['inputs'])==23 and len(seen)==2
+
+
+@pytest.mark.parametrize('role',['warm','cold','scientific'])
+def test_direction_path_training_exact_dispatch_and_preflight_cannot_claim_or_open_payload(monkeypatch,tmp_path,role):
+    name=execution.DIRECTION_PATH_TRAINING_NAMES[role];path=execution.EVIDENCE/(name+'_PLAN.json')
+    root=tmp_path/name;plan={'schema_version':execution.DIRECTION_PATH_TRAINING_SCHEMA,'role':role,'model_function':owner.DIRECTION_PATH_MODEL_FUNCTION,'output_root':str(root)}
+    bound={'plan_value':plan,'output_root':str(root),'plan':{'path':str(path),'sha256':'a'*64}}
+    monkeypatch.setattr(owner,'_FIREWALL',{'denied_attempts':0})
+    monkeypatch.setattr(owner,'_inspect_training',lambda *a,**k:bound)
+    called=[]
+    def guard(p,d,r,**kwargs):
+        assert p==path and r==role and kwargs['bound_metadata']is bound;called.append(r);return {'preflight':True}
+    monkeypatch.setattr(execution,'require_direction_path_training_execution',guard)
+    monkeypatch.setattr(owner,'_execute_training',lambda *a:pytest.fail('preflight executed optimizer/model context'))
+    monkeypatch.setattr(owner.base,'publish_json',lambda *a:pytest.fail('preflight published CLAIM'))
+    result=owner.run(path,'a'*64,preflight=True)
+    assert result['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL'and called==[role]and not root.exists()
+
+
+def test_direction_path_training_prerequisites_reject_wrong_or_partial_INITIAL13_before_arrays(monkeypatch):
+    # The concrete initial discriminator is checked before accessing any payload.
+    spec={'contract_sha256':'ce31'}
+    scope={'model_contract_sha256':'ce31','own_INITIAL':{'name':execution.DIRECTION_PATH_NAMES['initial'],'role':'initial','actual_references_required_at_plan_admission':True}}
+    inputs={key:_ref(key+'.json')for key in owner.DIRECTION_PATH_INITIAL_INPUTS}
+    initial_plan={'schema_version':execution.DIRECTION_PATH_SCHEMA,'name':'WRONG_OLD_INITIAL','role':'initial'}
+    plan={'inputs':inputs};docs={'scope_authorization':scope,'initial_result':{},'initial_terminal':{},'initial_plan':initial_plan}
+    with pytest.raises(ValueError,match='DIRECTION_PATH_OWN2321_INITIAL_PLAN'):
+        owner._direction_path_training_prerequisites(plan,docs,spec)

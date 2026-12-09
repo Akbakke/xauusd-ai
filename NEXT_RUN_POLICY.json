@@ -48640,7 +48640,7 @@
         }
       },
       "direction_path_work": {
-        "status": "SOURCE_CPU_QUALIFIED_COMMIT_PENDING",
+        "status": "DATA_QUALIFIED_CONSUMER_CPU_257PASS_PENDING_COMMIT_SOURCE_Q",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_SOURCE_20261209_001_SCOPE.json",
           "sha256": "58e413d84c3c74cdff73520fcc0e1ef5dbffe3cb127662d4a9090ef136206c7c"
@@ -48648,8 +48648,8 @@
         "source_preparation_authorized": true,
         "execution_authorized": false,
         "training_authorized": false,
-        "source_qualified": false,
-        "genuine_DATA_qualified": false,
+        "source_qualified": true,
+        "genuine_DATA_qualified": true,
         "genuine_INITIAL_qualified": false,
         "genuine_WARM_COLD_qualified": false,
         "scientific_fit_or_DEV_qualified": false,
@@ -48659,7 +48659,15 @@
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_LEARNING_CONTRACT_20261209.json",
           "sha256": "ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc"
         },
-        "jobs": {},
+        "jobs": {
+          "data": {
+            "stage": "m5_direction_path_data_20261209_001",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_PLAN.json",
+              "sha256": "04e0b66147899762b1b1db3138813fcbf8dc41caa41a3e8fd9d43ae9bdf88500"
+            }
+          }
+        },
         "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
         "goal_status": "active",
         "input_review": {
@@ -48718,7 +48726,117 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_NATIVE_MANIFEST_PRESERVATION_20261209_001_FINAL_RECEIPT.json",
             "sha256": "7595dc6cdf8fdcb71e6fa0ceb7dcc2776c63476c7651eccf2e17b2facc59e533"
           }
-        }
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_SOURCE_20261209_001_QUALIFICATION.json",
+          "sha256": "0afca09d9671869f9d5e5f114089475c5fb82624ff405bd9ff9b71df05b052d9"
+        },
+        "source_commit": "a7de42e1284541b67a0e003e84ca289f7b980a8b",
+        "source_owner_count": 315,
+        "private_operators": {
+          "backup_operator": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_data_initial_backup_20261209_001.py",
+            "sha256": "a5a4fd5ad52cf319394b633f7fcf7d5a8aa128ac315d7df999fef2265cb9fbb3"
+          },
+          "data_metadata_preparer": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_data_metadata_prepare_20261209_001.py",
+            "sha256": "eb57d25bd69d84bb4b1e4877909057d825499733833d92fe2458852df855a978"
+          }
+        },
+        "physical_backup_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_PHYSICAL_BACKUP_SOURCE_SCOPE_20261209_001.json",
+          "sha256": "defa6f30ad5d414dd5527c40c184496584465b194c2b12fd4dc9b431264bee9a"
+        },
+        "data_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_PREFLIGHT_001.log",
+          "sha256": "768cb7abe80bc95e88997cb45b85ac84debf69cc6c1f307c5b756e00af280f23"
+        },
+        "data_backup_plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_BACKUP_PLAN.json",
+          "sha256": "6126f5975a50ea7695b469c9a9cf599b1587b5aa201b6439684952a0cde4a7ff"
+        },
+        "data_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001/RESULT.json",
+          "sha256": "714d702c7747bd0d7bc937f8187e6d425b8b4c632a25211cf6a8813cdaaa07ce"
+        },
+        "data_terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001/TERMINAL.json",
+          "sha256": "0f032538a440f30d70bc5002cb5ee75fa8793066eb7ea33564ccb4d8e0c2fcbf"
+        },
+        "data_independent_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_INDEPENDENT_REVIEW_001.json",
+          "sha256": "fc8739153cb830da137b9ffb7cda5d011059b4eaadafd80cbe7500a2f6dc22ac"
+        },
+        "data_model_contract_sha256": "ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641",
+        "global_TRAIN_M": 151128535,
+        "base_global_TRAIN_M": 11931025,
+        "unsupported_prior_reference": "Only quietUP,D1,h1440 hasN0;uniform.5/logit0 isUNFITTED,notlearned",
+        "data_FINAL_backup": {
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_FINAL_MANIFEST.json",
+            "sha256": "499d1cbc82a39e432465dc53bfe0f69952b3b6e6a41ad8e689e2acb468d9b922"
+          },
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_FINAL_RECEIPT.json",
+            "sha256": "7caffb39879a83bdeaf135c5cff7396d4d026d59ace7551b072cb63c89318615"
+          }
+        },
+        "data_FINAL_backup_verified": true,
+        "initial_source_qualified": false,
+        "training_consumers_qualified": false,
+        "frozen_DEV_consumer_qualified": false,
+        "efficiency_preparation": {
+          "status": "SOURCE_REVIEWED_CANDIDATES_NO_NUMERICAL_CHANGES",
+          "source_basis": "Independent efficiency agent; repeated binding work source-proven, cost unmeasured.",
+          "already_reused": [
+            "shared TF family encoders",
+            "mean+last histories with axial/crossTF/globalfusion",
+            "compact22targets",
+            "authentic INITIAL13 copied F32 broadcast; full archive released"
+          ],
+          "first_candidate": {
+            "source": "gx1/models/native_m5_low_adverse_mean_v1.py:845",
+            "issue": "Repeated task/stat validation, immutable expected-tensor construction, individual finite-check sync each forward.",
+            "prepare": "Use existing elapsed/counts. If materially slow, qualify preallocated immutable expectations and grouped predicates at same validation boundary. Preserve mutation/finiteness checks.",
+            "measured_speedup": null
+          },
+          "second_candidate": "Qualify existing equal-length MTF batching for evaluation; training dropout/RNG/COLD requires separate proof.",
+          "later_candidates": [
+            "BF16/AMP with matched numeric/quality qualification",
+            "torch.compile with execution qualification",
+            "reduced-rank or distillation only with matched chronological quality"
+          ],
+          "accepted_feature_or_TF_removals": [],
+          "current_math_owners_may_change": false,
+          "new_training_or_HPO_authority": false,
+          "comparison_requires": [
+            "same genuine input/TF scope and masks/targets",
+            "output and gradient correctness",
+            "proper scores and calibration",
+            "peak memory and normal/tail throughput",
+            "fresh own INITIAL for changed ONLINE function"
+          ],
+          "primary_references": [
+            "https://docs.pytorch.org/docs/2.15/profiler.html",
+            "https://docs.pytorch.org/docs/2.15/amp.html"
+          ]
+        },
+        "consumer_source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_TRAINING_SOURCE_REVIEW_20261209.json",
+          "sha256": "2e860c10aeaa995ce0c0e37e1c046dcce1486e305c20bc6289e4f06d7950c658"
+        },
+        "consumer_focused_CPU_receipts": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_001_RECEIPT.json",
+            "sha256": "63596f5239224357c5a0c4744b849632279f8838c85c7d9347e3c4ac32bddafb"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_002_RECEIPT.json",
+            "sha256": "214e8fd124937b717b38cf634b63f18103b43a3b3c75a402972ed05e4ddd8d1b"
+          }
+        ],
+        "consumer_distinct_latest_PASS_nodes": 257,
+        "consumer_fresh_complete_suite_claimed": false
       }
     },
     "current_status_owner": "current_work.direction_low_adverse_work",
@@ -149499,5 +149617,48 @@
         "sha256": "e4f131f2877a54bd98b13abd7a860f6aeafcd33d1bcc4f3a23188eddc35e6b77"
       }
     }
+  },
+  "m5_direction_path_data_20261209_001": {
+    "status": "COMPLETE_CONSUMED_REVIEWED_FINAL_VERIFIED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_PLAN.json",
+      "sha256": "04e0b66147899762b1b1db3138813fcbf8dc41caa41a3e8fd9d43ae9bdf88500"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_SOURCE_20261209_001_QUALIFICATION.json",
+      "sha256": "0afca09d9671869f9d5e5f114089475c5fb82624ff405bd9ff9b71df05b052d9"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_SOURCE_MANIFEST.json",
+        "sha256": "57a7696673d11ff952ec70bf2f3ba729bfe0e65c6a9c9f5a9d1332570b8928e8"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_SOURCE_RECEIPT.json",
+        "sha256": "6c9f7bfa0eb12b59149577bc71be3e3e3dd3118dc9a128f4160ce57c98c0256b"
+      }
+    },
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_FINAL_MANIFEST.json",
+        "sha256": "499d1cbc82a39e432465dc53bfe0f69952b3b6e6a41ad8e689e2acb468d9b922"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_FINAL_RECEIPT.json",
+        "sha256": "7caffb39879a83bdeaf135c5cff7396d4d026d59ace7551b072cb63c89318615"
+      }
+    },
+    "FINAL_backup_verified": true
   }
 }

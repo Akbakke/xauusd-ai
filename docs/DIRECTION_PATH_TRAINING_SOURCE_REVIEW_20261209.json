@@ -1,0 +1,197 @@
+{
+  "DEV_backup_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_FROZEN_DEV_BACKUP_SOURCE_SCOPE_20261209_001.json",
+    "sha256": "802f0ae99cb83432ddf5ce9d9cdcf270ab9b0337ee53c87ff50569a2fb18e043"
+  },
+  "DEV_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_FROZEN_DEV_SOURCE_20261209_001_SCOPE.json",
+    "sha256": "b839da5c9f7096e58b3aaf38097de4b6238c31fd2b36dc9052fb81ce5c1ccea9"
+  },
+  "TEST_used": false,
+  "actual_model_contract_sha256": "ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641",
+  "base_global_TRAIN_M": 11931025,
+  "bash_syntax": true,
+  "campaign_backup_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_CAMPAIGN_BACKUP_SOURCE_SCOPE_20261209_001.json",
+    "sha256": "8b5583aa04438907cca9b30fea7d12c98d7063aeee7645df4b8487d70dc4afb5"
+  },
+  "correction": "One fixture lacked required training schema; one test-plan field added. No production or numerical change due these3 failures. Only3 failed nodes rerun.",
+  "design": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_LEARNING_CONTRACT_20261209.json",
+    "sha256": "ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc"
+  },
+  "distinct_latest_focused_PASS_nodes": 257,
+  "efficiency_preparation": {
+    "accepted_feature_or_TF_removals": [],
+    "already_reused": [
+      "shared TF family encoders",
+      "mean+last histories with axial/crossTF/globalfusion",
+      "compact22targets",
+      "authentic INITIAL13 copied F32 broadcast; full archive released"
+    ],
+    "comparison_requires": [
+      "same genuine input/TF scope and masks/targets",
+      "output and gradient correctness",
+      "proper scores and calibration",
+      "peak memory and normal/tail throughput",
+      "fresh own INITIAL for changed ONLINE function"
+    ],
+    "current_math_owners_may_change": false,
+    "first_candidate": {
+      "issue": "Repeated task/stat validation, immutable expected-tensor construction, individual finite-check sync each forward.",
+      "measured_speedup": null,
+      "prepare": "Use existing elapsed/counts. If materially slow, qualify preallocated immutable expectations and grouped predicates at same validation boundary. Preserve mutation/finiteness checks.",
+      "source": "gx1/models/native_m5_low_adverse_mean_v1.py:845"
+    },
+    "later_candidates": [
+      "BF16/AMP with matched numeric/quality qualification",
+      "torch.compile with execution qualification",
+      "reduced-rank or distillation only with matched chronological quality"
+    ],
+    "new_training_or_HPO_authority": false,
+    "primary_references": [
+      "https://docs.pytorch.org/docs/2.15/profiler.html",
+      "https://docs.pytorch.org/docs/2.15/amp.html"
+    ],
+    "second_candidate": "Qualify existing equal-length MTF batching for evaluation; training dropout/RNG/COLD requires separate proof.",
+    "source_basis": "Independent efficiency agent; repeated binding work source-proven, cost unmeasured.",
+    "status": "SOURCE_REVIEWED_CANDIDATES_NO_NUMERICAL_CHANGES"
+  },
+  "focused_receipts": [
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_001_RECEIPT.json",
+      "sha256": "63596f5239224357c5a0c4744b849632279f8838c85c7d9347e3c4ac32bddafb"
+    },
+    {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_CPU_20261209_002_RECEIPT.json",
+      "sha256": "214e8fd124937b717b38cf634b63f18103b43a3b3c75a402972ed05e4ddd8d1b"
+    }
+  ],
+  "forecast_or_economic_edge_proven": false,
+  "fresh_complete257_suite_claimed": false,
+  "genuine_DATA_FINAL": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_FINAL_MANIFEST.json",
+      "sha256": "499d1cbc82a39e432465dc53bfe0f69952b3b6e6a41ad8e689e2acb468d9b922"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_FINAL_RECEIPT.json",
+      "sha256": "7caffb39879a83bdeaf135c5cff7396d4d026d59ace7551b072cb63c89318615"
+    }
+  },
+  "genuine_DATA_result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001/RESULT.json",
+    "sha256": "714d702c7747bd0d7bc937f8187e6d425b8b4c632a25211cf6a8813cdaaa07ce"
+  },
+  "git_diff_check": true,
+  "global_TRAIN_M": 151128535,
+  "independent_reviews": {
+    "DEV": "evaluation_expectations_review inspected worker41acb6+contract473b55 source, fullpreJulyFSM/June6024/13initial/37targets/full10beforemodelcopy/matchedpropermetrics/0refits; no blocker",
+    "TRAIN": "readiness_review inspected worker33998ab source, actualINITIAL13F32/allrows/drop, coarsening/hazard/raw gradientoracle/fullM, freshfactory/full10/onepass/counters; no blocker",
+    "campaign_backup": "readiness reviewed helperddd363 immutablekernels/13headers/CDF/fullM/closedroles; no blocker",
+    "physical_reboot": {
+      "classification_and_guard_logic_unchanged": true,
+      "normalized_function_AST_equivalent_count": 31,
+      "only_literal_namespace_prefix_normalization": true
+    }
+  },
+  "initial_SOURCE_explicit_extra_required_refs": "host_inventory, metadata preparation receipt and all metadata_preparation_dependencies beforepack and in Macverifiedmanifest; a5a source_refs does not recursively include this field.",
+  "new_genuine_INITIAL_gradient_COLD_SCI_DEV_performed": false,
+  "physical_reboot_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_001.json",
+    "sha256": "4ecc37d7e75082c17a863a411d5d8b08624bd6af4ec5705de452482cf361b18f"
+  },
+  "previous_commit": "a7de42e1284541b67a0e003e84ca289f7b980a8b",
+  "private_operators": {
+    "DEV_backup_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_frozen_dev_backup_20261209_001.py",
+      "sha256": "e2b0fe379a8ffd6729b6238ff2c352a2ed89fb31b1402089561dc3319c01f6e5"
+    },
+    "backup_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_campaign_backup_20261209_001.py",
+      "sha256": "ddd36344a437bf7ac52f281306f44300c07005ed5b1b124bf83d879f6a0fc944"
+    },
+    "initial_backup_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_data_initial_backup_20261209_001.py",
+      "sha256": "a5a4fd5ad52cf319394b633f7fcf7d5a8aa128ac315d7df999fef2265cb9fbb3"
+    },
+    "initial_metadata_preparer": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_initial_metadata_prepare_20261209_001.py",
+      "sha256": "fee2eace68699b22c70d55b15332b0ff3c85a17c4e9e71e6a75b7920cf742f6e"
+    },
+    "physical_reboot_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_physical_reboot_20261209_001.py",
+      "sha256": "4d2476d5f0f9b452e56bae2f967a3eea2ea1ef7dbea01f17fb2271fb189e2b00"
+    },
+    "training_metadata_preparer": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_training_metadata_prepare_20261209_001.py",
+      "sha256": "25691e079f9ee517982158492ed8f5692872e7d55f4ec550a15820ad660c5fad"
+    }
+  },
+  "remaining": "Actual current2321INITIAL, everyrole newphysicalboot, WARM/COLD, oneSCI pass and frozenJuneDEV;reportnegativeifnegative. No fulljointpricepath/multidaytrajectory or tradequalification.",
+  "reused_PASS_nodes": 254,
+  "schema_version": "gx1_direction_path_training_DEV_source_review_v1",
+  "source_files": [
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_hit_opportunity_frozen_eval_v1.py",
+      "sha256": "41acb6a274a75cb8cdcfd1e6d92376b4761741607d1349177d2c876cc392f2f8"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_hit_opportunity_study_v1.py",
+      "sha256": "33998ab1ff0b2fec1524a4605b06e8ed201e11e967deea1503c8ecf862df8467"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py",
+      "sha256": "213303dfcdbe4a1ca75e35961462e85553d88891fcf07430960234b1e493bf73"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_first_hit_opportunity_frozen_eval_v1.py",
+      "sha256": "473b55f43e804008e57f7d369671d7be0fe3c289fe5029436ba67f588d7f301b"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/scripts/gx1_capped_run.sh",
+      "sha256": "5b602debc6cae285444d305642a31fadb9ed95ae09f53580cecc7293d8af7db0"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_frozen_dev_backup_v1.py",
+      "sha256": "f1fa82b0c2387a92849b3fd7009a724feb5d6b5839776a2f79ff49623fe529c0"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_frozen_dev_v1.py",
+      "sha256": "5dafb1ff8943c4c033c81748ccb05226d38f2ea771211d2420604cfe1fec9c72"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_campaign_backup_v1.py",
+      "sha256": "42cc3797b46abb389ddaca4652e58794a6b5bfaa856dd37214932a81bc3402ed"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_execution_v1.py",
+      "sha256": "c5e150ca4985b31cbd6b8f938a0df674465c12e8e34b302dac78b14a3600a047"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_training_v1.py",
+      "sha256": "f893e82a4b3a9a945648bbb8ae0a3158a4af082e031e3dff349368a9691a53f5"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_worker_v1.py",
+      "sha256": "5b25fdc4c09ceed7c603740597a137456f3e44251d07dac7183daaa208d4415a"
+    }
+  ],
+  "source_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_SOURCE_20261209_001_SCOPE.json",
+    "sha256": "58e413d84c3c74cdff73520fcc0e1ef5dbffe3cb127662d4a9090ef136206c7c"
+  },
+  "status": "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
+  "syntax_private_files": 6,
+  "syntax_python_files": 10,
+  "training_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_SOURCE_20261209_001_SCOPE.json",
+    "sha256": "1c3b25fb5b6e310af7b7e3fcc039a9faadd374a9e704067ad7ae225856508606"
+  },
+  "unchanged_four_math_owners": {
+    "gx1/contracts/market_state_native_m5_targets_v1.py": "7d4d8d288d6137bff0997362b614fafd37d3de042c49a488b5d4fc05a2f452e9",
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "bbebba22500e02a04b52c78314b31f82a7d43add3460f89b8344f839e4586210",
+    "gx1/contracts/native_m5_low_adverse_targets_v1.py": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25",
+    "gx1/models/native_m5_low_adverse_mean_v1.py": "3efc93d48467d0331d716265e61afbaf62cd588305efbebdc2bc43108dcd851a"
+  }
+}
