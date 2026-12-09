@@ -987,7 +987,7 @@ DYNAMIC_SCOPE = {'path': str(EVIDENCE / 'M5_DYNAMIC_STATE_TRANSITION_SOURCE_2026
     'sha256': 'f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b'}
 DYNAMIC_FAILED_DATA_NAME = 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_001'
 DYNAMIC_NAMES = {'data': 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002',
-                 'initial': 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002'}
+                 'initial': 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_003'}
 DYNAMIC_DATA_INPUTS = {'scope_authorization', 'task_contract', 'target_certificate', 'fit_statistics',
     'target_arrays', 'native_manifest', 'normalization', 'input_binding', 'recipe_reference',
     'failed_state_tape', 'failed_target_arrays', 'failed_target_certificate', 'failed_plan',
@@ -1188,8 +1188,8 @@ def require_execution(path, sha256, role, *, bound_metadata, **kwargs):
 
 # Exact dynamic70 WARM/COLD and one chronological TRAIN pass. No launch at import.
 DYNAMIC_TRAINING_SCHEMA='gx1_native_m5_dynamic_state_transition_training_v1_plan'
-DYNAMIC_TRAINING_SCOPE={'path':str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_TRAINING_SOURCE_20261209_001_SCOPE.json'),
-    'sha256':'1f0229b596762957cea3265b5cff515214bcc128e9ac3090dd95d7c287ca66e5'}
+DYNAMIC_TRAINING_SCOPE={'path':str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_TRAINING_SOURCE_20261209_002_SCOPE.json'),
+    'sha256':'d349ffa1068e66b55ef47f57ae3fac68f8cc9ea0be7f1b0f82cd5065e8358e42'}
 DYNAMIC_TRAINING_NAMES={r:'M5_DYNAMIC_STATE_TRANSITION_'+label+'_20261209_001'for r,label in
     (('warm','WARM'),('cold','COLD'),('scientific','SCI'))}
 DYNAMIC_TRAINING_CORE_INPUTS=DYNAMIC_INITIAL_INPUTS|{'data_scope_authorization','initial_plan','initial_result',
@@ -1316,8 +1316,8 @@ def require_dynamic_training_execution(path,sha256,role,*,bound_metadata,**kwarg
     return require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
 
 
-DYNAMIC_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_001.json'),
-    'sha256':'2550c45c1ac29d7e37e9b2dc275a1dceba68553c82005e3bca635001af4a7d7f'}
+DYNAMIC_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_003.json'),
+    'sha256':'9f8ea83b064047ac160e741539d0bd765ad801f1ecf0d0f695b22c7700dafeb8'}
 DYNAMIC_REBOOT_SCHEMA='gx1_dynamic_state_transition_physical_reboot_receipt_v1'
 
 

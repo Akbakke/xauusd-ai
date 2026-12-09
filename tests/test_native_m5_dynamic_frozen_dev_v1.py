@@ -149,13 +149,14 @@ def test_exact_new_one_use_envelope_and_physical_counts(monkeypatch, tmp_path):
     assert plan['limits']['raw_arrays_decoded'] == 64
 
 
-@pytest.mark.parametrize('alter', ('role', 'rows', 'updates', 'INITIAL', 'scope', 'used_root'))
+@pytest.mark.parametrize('alter', ('role', 'rows', 'updates', 'INITIAL', 'consumed_INITIAL002', 'scope', 'used_root'))
 def test_no_relaxed_role_axis_updates_or_reference_paths(monkeypatch, tmp_path, alter):
     plan, path = _plan(monkeypatch, tmp_path)
     if alter == 'role': plan['role'] = 'frozen'
     elif alter == 'rows': plan['metadata']['rows'] = 6023
     elif alter == 'updates': plan['limits']['optimizer_updates'] = 1
     elif alter == 'INITIAL': plan['inputs']['initial_prediction']['path'] = str(tmp_path/'fake.npz')
+    elif alter == 'consumed_INITIAL002': plan['inputs']['initial_prediction']['path'] = str(tmp_path/'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002'/'INITIAL_PREDICTIONS.npz')
     elif alter == 'scope': plan['inputs']['scope_authorization']['sha256'] = '1'*64
     else: Path(plan['output_root']).mkdir()
     with pytest.raises(ValueError): contract.dynamic_dev_launch_facts(path, '0'*64)

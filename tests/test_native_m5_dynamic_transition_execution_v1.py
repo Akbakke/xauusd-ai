@@ -237,7 +237,10 @@ def test_dynamic_training_exact_counts_IO_and_core23_roles(training_campaign,rol
     'bad_recipe','bad_M','bad_roleflag','bool_count','stale_root','training_order','unknown_batch'])
 def test_dynamic_training_rejects_scope_weights_axis_alias_and_extra_authority(training_campaign,fault):
     path,p=training_campaign('scientific')
-    if fault=='wrong_initial001':p['inputs']['initial_plan']['path']=p['inputs']['initial_plan']['path'].replace('20261209_002','20261208_001')
+    if fault=='wrong_initial001':
+        initial_path=p['inputs']['initial_plan']['path']
+        p['inputs']['initial_plan']['path']=initial_path.replace(e.DYNAMIC_NAMES['initial'],'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001')
+        assert p['inputs']['initial_plan']['path']!=initial_path
     elif fault=='scope':p['inputs']['scope_authorization']=p['inputs']['data_scope_authorization']
     elif fault=='data_scope':p['inputs']['data_scope_authorization']={**e.DYNAMIC_SCOPE,'sha256':'f'*64}
     elif fault in('INITIAL_weight','SCI_weight'):p['inputs']['weights']=p['inputs']['feature_archive']
@@ -274,10 +277,11 @@ def test_dynamic_reuses_all_existing_signed_runtime_CLI_caps_and_requires_own_re
         e.require_dynamic_training_execution(path,'a'*64,'warm',**kwargs)
 
 
-def test_retired_unclaimed_INITIAL001_is_not_new_INITIAL002(campaign):
+@pytest.mark.parametrize('retired',['M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001',
+    'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002'])
+def test_retired_or_consumed_INITIAL_is_not_new_INITIAL003(campaign,retired):
     path,p=campaign('initial')
-    assert p['name']=='M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_002'
-    retired='M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261208_001'
+    assert p['name']=='M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_003'
     p.update(name=retired,stage=retired.lower(),output_root=str(e.EVIDENCE/retired))
     with pytest.raises(ValueError):e.dynamic_launch_facts(e.EVIDENCE/(retired+'_PLAN.json'),'a'*64)
 
