@@ -282,3 +282,198 @@ def test_DATA002_FINAL_preserves_only_six_JSON_and_refs_original_payloads():
     _,_,_,wanted,generated=recovery.configuration(conf,ref(owner.E/(name+'_FINAL_CONFIGURATION.json')),read,core,'a'*64)
     assert generated=={} and len([p for p in wanted if Path(p).parent==root])==6
     assert not any(Path(p).suffix=='.npz'for p in wanted)
+
+
+# New path candidate: metadata-only tests, no archives/model/native payload opens.
+import hashlib
+import json
+DIRECTION_PATH_SOURCE=owner.E/'gx1_direction_path_data_initial_backup_20261209_001.py'
+_direction_path_spec=importlib.util.spec_from_file_location('gx1_direction_path_backup_test_owner',DIRECTION_PATH_SOURCE)
+direction_path=importlib.util.module_from_spec(_direction_path_spec);_direction_path_spec.loader.exec_module(direction_path)
+
+
+def _direction_path_seal(value):
+    return {**value,'contract_sha256':hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()}
+
+
+def _direction_path_case(role='data',label='SOURCE'):
+    dp=direction_path;scope=json.loads(Path(dp.SCOPE['path']).read_text());ops=json.loads(Path(dp.OPS['path']).read_text())
+    data_name=dp.NAMES['data'];name=dp.NAMES[role];epref=ref(dp.E/(name+'_PLAN.json'));binding=ref(dp.E/(name+'_BACKUP_PLAN.json'))
+    qref=ref(dp.E/'DIRECTION_PATH_SYNTHETIC_SOURCE_Q.json');policyref=ref(dp.R/'NEXT_RUN_POLICY.json')
+    parent={'manifest':ref(dp.E/'DIRECTION_PATH_SYNTHETIC_PARENT_MANIFEST.json'),'receipt':ref(dp.E/'DIRECTION_PATH_SYNTHETIC_PARENT_RECEIPT.json')}
+    payloads={k:scope['base_data'][k]for k in('raw_tape','target_arrays','recipe_reference')}
+    payloads.update(state_tape=scope['qualified_full_state_tape'],state_certificate=scope['qualified_full_state_certificate'],feature_archive=ref(dp.E/'SYNTHETIC_FEATURES.npz'))
+    files=list(payloads.values());manifest={'run_id':'SYNTHETIC_HISTORICAL_PARENT','label':'FINAL','plan':ref(dp.E/'HISTORICAL_BACKUP_PLAN.json'),
+        'files':[{**v,'member':'FILES/'+str(i),'bytes':123}for i,v in enumerate(files)]}
+    receipt={'run_id':manifest['run_id'],'label':'FINAL','plan':manifest['plan'],'manifest_sha256':parent['manifest']['sha256'],
+        'members_verified':len(files),'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True}
+    docs={dp.SCOPE['path']:scope,dp.OPS['path']:ops,parent['manifest']['path']:manifest,parent['receipt']['path']:receipt}
+    zero=('optimizer_constructions','optimizer_updates','backward_calls','model_fits','normalization_fits','base_statistics_refits')
+    limits={**dict.fromkeys(zero,0),'model_constructions':0,'NN_forwards':0,'target_statistics_fits':1,'prior_fits':1}
+    inp={k:scope['base_data'][k]for k in('task_contract','target_certificate','fit_statistics','target_arrays','native_manifest','normalization','input_binding','recipe_reference','raw_plan','raw_result','raw_tape')}
+    inp.update(scope_authorization=dp.SCOPE,state_tape=payloads['state_tape'],state_certificate=payloads['state_certificate'])
+    ep={'schema_version':dp.SCHEMA,'name':data_name,'stage':data_name.lower(),'role':'data','model_function':dp.MODEL,'kind':dp.MODEL,
+        'source_commit':'syntheticHEAD','source_qualification':qref,'output_root':str(dp.E/data_name),'max_invocations':1,
+        'output_names':sorted(dp.OUTPUTS['data']),'source_owners':{dp.WORKER:'a'*64},'source_owner_count':1,
+        'operator':ref(dp.R/dp.WORKER),'inputs':inp,'existing_input_physical_backup':{'historical':parent},
+        'recipe':scope['recipe'],'architecture':scope['architecture'],'metadata':{},'limits':limits,
+        **dict.fromkeys(('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','M1_used','GC_used','TEST_read_allowed'),False)}
+    ep['physical_io']=dp.physical_io(ep)
+    q={'status':'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS','scope_authorization':dp.SCOPE,'source_commit':ep['source_commit'],
+        'operator':ep['operator'],'source_owner_scopes':{dp.SCHEMA:ep['source_owners']},
+        'private_operators':{'backup_operator':ref(dp.SELF)},'physical_backup_scope':dp.OPS};docs[qref['path']]=q
+    n=scope['TRAIN_rows'];axes={'rows':n,'fit_cutoff_ns':10**18,'issue_ns_sha256':'a'*64,'source_rows_sha256':'a'*64}
+    docs[inp['task_contract']['path']]={'contract_sha256':'b'*64,**axes}
+    docs[inp['target_certificate']['path']]={'contract_sha256':'c'*64}
+    docs[inp['fit_statistics']['path']]={'contract_sha256':'d'*64,'global_TRAIN_M':11931025}
+    dataref=ref(dp.E/(data_name+'_PLAN.json'));docs[dataref['path']]=ep
+    def data_outputs():
+        expected={'direction_path_target_arrays':'DIRECTION_PATH_TARGETS.npz','direction_path_target_certificate':'DIRECTION_PATH_TARGET_CERTIFICATE.json',
+            'direction_path_task_contract':'DIRECTION_PATH_TASK_CONTRACT.json','direction_path_fit_statistics':'DIRECTION_PATH_FIT_STATISTICS.json','data_qualification':'DATA_QUALIFICATION.json'}
+        outputs={k:ref(dp.E/data_name/v)for k,v in expected.items()};headers={str(i):{'shape':[n],'dtype':'|b1','sha256':'a'*64}for i in range(22)}
+        target=_direction_path_seal({'design_sha256':dp.DESIGN['sha256']})
+        task=_direction_path_seal({'schema_version':'gx1_native_m5_direction_path_v1_task','model_function':dp.MODEL,**axes,'lower_ns':1,
+            'target_contract':target,'array_headers':headers,'base_joint_task_contract_sha256':'b'*64,'base_joint_target_certificate_sha256':'c'*64,
+            'base_joint_fit_statistics_sha256':'d'*64,'source_refs':{'native_source':dp.MANIFEST,
+                'direction_path_target_arrays':outputs['direction_path_target_arrays'],'direction_path_target_certificate':outputs['direction_path_target_certificate']}})
+        stats=_direction_path_seal({'schema_version':'gx1_native_m5_direction_path_v1_FIT_statistics',**axes,
+            'base_joint_fit_statistics_sha256':'d'*64,'direction_path_task_contract_sha256':task['contract_sha256'],
+            'base_global_TRAIN_M':11931025,'global_TRAIN_M':11931026,'prior_fit_status':{}})
+        model=_direction_path_seal({'model_function':dp.MODEL,'raw_scalar_outputs':2321,'direction_path_output_keys':list(dp.PATH_KEYS),
+            'native20_is_additional_training_observation':False,'old_weights_may_initialize':False,'training_admitted':False,
+            'direction_path_task_contract':task,'direction_path_fit_statistics':stats})
+        cert={'target_contract':target,'target_arrays':outputs['direction_path_target_arrays'],'array_headers':headers,**axes,'lower_ns':1}
+        qualification={'direction_path_array_headers':headers,'model_contract':model,'global_TRAIN_M':11931026,'prior_fit_status':{},
+            **dict.fromkeys(('data_qualified','model_ready','all_issue_axis_and_UNKNOWN_preserved','old50_and_all35_unchanged','fullstate_reused_without_rebuild'),True),
+            'input_normalization_refit':False,'future_target_metadata_as_forward_input':False,'base_statistics_refits':0,'target_statistics_fits':1,'prior_fits':1}
+        for key,v in [('direction_path_target_certificate',cert),('direction_path_task_contract',task),('direction_path_fit_statistics',stats),('data_qualification',qualification)]:docs[outputs[key]['path']]=v
+        return outputs,model
+    outputs,model=data_outputs()
+    def completion_for(plan,pref,report):
+        root=Path(plan['output_root']);completion={k:ref(root/(k.upper()+'.json'))for k in('claim','result','terminal')}
+        claim={'plan':pref,'role':plan['role']}
+        result={'schema_version':dp.SCHEMA+'_result','role':plan['role'],'plan':pref,'claim':completion['claim'],'complete':True,
+            **report,'counts':plan['limits'],'scope_authorization':dp.SCOPE,'SCORE_rows':0,
+            'payload_guard':{'physical_payload_opens':plan['physical_io']['per_path_open_counts'],'denied_attempts':0},'direction_io_firewall':{'denied_attempts':0},
+            **dict.fromkeys(('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged'),True),
+            **dict.fromkeys(('test_data_used','training_performed','old_weights_loaded','generalization_proven','economic_edge_proven'),False)}
+        terminal={'status':'COMPLETE','exit_code':0,'plan':pref,'claim':completion['claim'],'result':completion['result'],'source_unchanged':True,'test_data_used':False}
+        for key,v in [('claim',claim),('result',result),('terminal',terminal)]:docs[completion[key]['path']]=v
+        return completion,result
+    data_completion,data_result=completion_for(ep,dataref,{'outputs':outputs,'model_contract':model,'data_qualified':True,'model_ready':True,
+        'fullstate_reused_without_rebuild':True,'base_statistics_refits':0,'prior_fit_status':{}})
+    if role=='initial':
+        data_members=[dataref,*data_completion.values(),*outputs.values()];pair={'manifest':ref(dp.E/'SYNTHETIC_OWN_DATA_FINAL_MANIFEST.json'),'receipt':ref(dp.E/'SYNTHETIC_OWN_DATA_FINAL_RECEIPT.json')}
+        m={'run_id':data_name,'label':'FINAL','plan':ref(dp.E/(data_name+'_BACKUP_PLAN.json')),'files':data_members}
+        rr={'run_id':data_name,'label':'FINAL','plan':m['plan'],'manifest_sha256':pair['manifest']['sha256'],'members_verified':len(data_members),
+            'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True};docs[pair['manifest']['path']]=m;docs[pair['receipt']['path']]=rr
+        ep=copy.deepcopy(ep);ep.update(name=name,stage=name.lower(),role=role,output_root=str(dp.E/name),output_names=sorted(dp.OUTPUTS[role]),metadata={'model_contract':model})
+        ep['inputs']={k:inp[k]for k in dp.INITIAL_INPUTS if k in inp};ep['inputs'].update(outputs)
+        ep['inputs'].update(data_result=data_completion['result'],data_terminal=data_completion['terminal'],feature_archive=payloads['feature_archive'],feature_snapshot=ref(dp.E/'SYNTHETIC_FEATURE_SNAPSHOT.json'))
+        ep['existing_input_physical_backup']['own_data']=pair;ep['limits'].update(model_constructions=1,NN_forwards=3694,target_statistics_fits=0,prior_fits=0)
+        ep['physical_io']=dp.physical_io(ep);docs[epref['path']]=ep
+    authority={'schema_version':dp.AUTHORITY_SCHEMA,'run_id':name,'name':name,'role':role,'model_function':dp.MODEL,
+        'source_commit':ep['source_commit'],'source_qualification':qref,'scope_authorization':dp.SCOPE,'physical_backup_scope':dp.OPS,
+        'design':dp.DESIGN,'raw_scalar_outputs':2321,'backup_operator':ref(dp.SELF),'backup_parent':dp.PARENT,'backup_cores':dp.CORES,
+        'frozen_dynamic_adapter':dp.FROZEN_DYNAMIC,'execution_plan':epref}
+    if role=='initial':authority['model_contract_sha256']=model['contract_sha256']
+    docs[binding['path']]=authority
+    gate={'plan':epref,'source_qualification':qref,'status':'PREPARED_NOT_ADMITTED'if label=='SOURCE'else'COMPLETE_CONSUMED_REVIEW_FINAL_PENDING',
+        **dict.fromkeys(('execution_authorized','training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized','TEST_authorized','relaunch_authorized'),False),
+        'max_invocations':1,'claimed_invocations':int(label=='FINAL'),'completed_invocations':int(label=='FINAL'),'remaining_invocations':0}
+    node={'scope_authorization':dp.SCOPE,'source_qualification':qref,'source_preparation_authorized':True,'jobs':{role:{'stage':ep['stage'],'plan':epref}}}
+    policy={**dict.fromkeys(dp.FLAGS,False),ep['stage']:gate,'current_work':{'direction_low_adverse_work':{'direction_path_work':node,'active_stage':None,'active_plan':None}}}
+    docs[policyref['path']]=policy;read=lambda r:docs[r['path']]
+    completion=None;generated={};sourcepair=[]
+    if label=='SOURCE':required=[binding,policyref,*dp.source_refs(authority,read),dp.MANIFEST]
+    else:
+        if role=='data':completion=data_completion.copy();result=data_result;completion.update({k:v for k,v in outputs.items()if k!='direction_path_target_arrays'})
+        else:
+            root=dp.E/name;headers={'issue_ns':{'shape':[n],'dtype':'<i8','sha256':'a'*64},'source_rows':{'shape':[n],'dtype':'<i8','sha256':'a'*64}}
+            headers.update({k:{'shape':[n,5],'dtype':'<f4','sha256':'a'*64}for k in('activity_logits','certifiability_logits','side_logits')})
+            headers.update(joint_path_mean_atr={'shape':[n,5,7],'dtype':'<f4','sha256':'a'*64},joint_path_prediction_valid={'shape':[n,5,7],'dtype':'|b1','sha256':'a'*64})
+            headers.update({k:{'shape':[n,*shape],'dtype':'<f4','sha256':'a'*64}for k,shape in zip(dp.PATH_KEYS,((5,49),(5,49),(5,49),(5,288),(48,),(48,)))})
+            projected={k:{'shape':[n,5],'dtype':'<f8'if k=='first_turn_logits'else'<f4','sha256':'a'*64}for k in('dynamic_activity_logits','dynamic_quiet_direction_logits','dynamic_active_direction_logits','first_turn_logits')}
+            report={'factory':{'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model},'initial_checkpoint':ref(root/'INITIAL.pt'),
+                'readout':{'prediction':{'arrays':ref(root/'INITIAL_PREDICTIONS.npz'),'array_headers':headers},
+                    **dict.fromkeys(('state_RNG_modes_preserved','all_raw_published_arrays_finite','actual_device_2321_outputs_match_factory_exactly','factory_output_equality_required'),True),
+                    'native20_projection':{'state_query_indices':[0,2,11,47,48],'hazard_query_indices':[0,2,11,47,287],
+                        'first_turn_is_full_preceding_hazard_CDF':True,'additional_training_observations':False,'all_projected_arrays_finite':True,'projection_is_not_F32_hazard_alias':True,'array_headers':projected}}}
+            completion,result=completion_for(ep,epref,report)
+        pair={'manifest':ref(dp.E/(name+'_SOURCE_MANIFEST.json')),'receipt':ref(dp.E/(name+'_SOURCE_RECEIPT.json'))}
+        m={'run_id':name,'label':'SOURCE','plan':binding,'files':[epref,qref,ep['operator'],dp.SCOPE,dp.OPS,dp.DESIGN]}
+        rr={'run_id':name,'label':'SOURCE','plan':binding,'manifest_sha256':pair['manifest']['sha256'],'members_verified':len(m['files']),
+            'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True};docs[pair['manifest']['path']]=m;docs[pair['receipt']['path']]=rr
+        gate.update(SOURCE_backup=pair,SOURCE_backup_verified=True);sourcepair=list(pair.values());generated=dp._generated(ep,result,read)
+        required=[binding,epref,policyref,*sourcepair,*completion.values(),*[{'path':p,'sha256':h}for p,h in generated.items()]]
+    conf={'run_id':name,'label':label,'plan':binding,'files':list({r['path']:r for r in required}.values()),'completion':completion}
+    return conf,ref(dp.E/(name+'_'+label+'_CONFIGURATION.json')),read,docs,ep,authority
+
+
+@pytest.mark.parametrize('role',['data','initial'])
+@pytest.mark.parametrize('label',['SOURCE','FINAL'])
+def test_direction_path_backup_exact_own_role_SOURCE_FINAL_and_no_input_recopy(role,label):
+    conf,confref,read,docs,ep,authority=_direction_path_case(role,label)
+    core=SimpleNamespace(validate_member_path=direction_path.scoped_member_validator(generic_member))
+    plan,_,_,wanted,generated=direction_path.configuration(conf,confref,read,core,'a'*64)
+    assert plan==authority
+    assert len(generated)==(0 if label=='SOURCE'else 1 if role=='data'else 2)
+    assert not(set(generated)&{v['path']for v in ep['inputs'].values()})
+    assert all(Path(p).suffix not in('.npz','.pt')for p in wanted)if label=='SOURCE'else True
+    assert ep['physical_io']['total_payload_opens']==(12 if role=='data'else 15)
+    assert ('model_contract_sha256'in authority)is(role=='initial')
+
+
+@pytest.mark.parametrize('fault',['old_name','old_model','unknown_role','fake_pre_DATA_model','SOURCE_payload','missing_owner','missing_parent','training','Q_old_helper','IO','scope'])
+def test_direction_path_backup_SOURCE_rejects_stale_identity_or_open_authority(fault):
+    conf,confref,read,docs,ep,authority=_direction_path_case()
+    if fault=='old_name':conf['run_id']=owner.NAMES['data']
+    elif fault=='old_model':ep['model_function']=owner.MODEL
+    elif fault=='unknown_role':ep['role']='scientific'
+    elif fault=='fake_pre_DATA_model':ep['metadata']['model_contract']={'contract_sha256':'ade3'}
+    elif fault=='SOURCE_payload':conf['files'].append(ep['inputs']['raw_tape'])
+    elif fault=='missing_owner':conf['files']=[v for v in conf['files']if v!=ep['operator']]
+    elif fault=='missing_parent':conf['files']=[v for v in conf['files']if v!=ep['existing_input_physical_backup']['historical']['receipt']]
+    elif fault=='training':ep['training_authorized']=True
+    elif fault=='Q_old_helper':docs[ep['source_qualification']['path']]['private_operators']['backup_operator']=owner.FROZEN_DYNAMIC if hasattr(owner,'FROZEN_DYNAMIC')else owner.PARENT
+    elif fault=='IO':ep['physical_io']['total_payload_opens']=13
+    elif fault=='scope':ep['inputs']['scope_authorization']=owner.SCOPE
+    core=SimpleNamespace(validate_member_path=direction_path.scoped_member_validator(generic_member))
+    with pytest.raises(ValueError):direction_path.configuration(conf,confref,read,core,'a'*64)
+
+
+@pytest.mark.parametrize('role,fault',[('data','failed_terminal'),('data','wrong_task'),('data','extra_payload'),('data','missing_SOURCE'),
+    ('initial','old_baseline'),('initial','CDF_hazard_alias'),('initial','missing_raw_head'),('initial','wrong_CDF_dtype')])
+def test_direction_path_backup_FINAL_rejects_fabrication_or_missing_actual_proof(role,fault):
+    conf,confref,read,docs,ep,authority=_direction_path_case(role,'FINAL');result=docs[conf['completion']['result']['path']]
+    if fault=='failed_terminal':docs[conf['completion']['terminal']['path']]['status']='FAILED_CONSUMED'
+    elif fault=='wrong_task':docs[result['outputs']['direction_path_task_contract']['path']]['rows']=1
+    elif fault=='extra_payload':conf['files'].append(ep['inputs']['target_arrays'])
+    elif fault=='missing_SOURCE':docs[str(direction_path.R/'NEXT_RUN_POLICY.json')][ep['stage']]['SOURCE_backup_verified']=False
+    elif fault=='old_baseline':ep['metadata']['model_contract']=_direction_path_seal({'model_function':owner.MODEL,'raw_scalar_outputs':70})
+    elif fault=='CDF_hazard_alias':result['readout']['native20_projection']['first_turn_is_full_preceding_hazard_CDF']=False
+    elif fault=='missing_raw_head':result['readout']['prediction']['array_headers'].pop(direction_path.PATH_KEYS[-1])
+    elif fault=='wrong_CDF_dtype':result['readout']['native20_projection']['array_headers']['first_turn_logits']['dtype']='<f4'
+    core=SimpleNamespace(validate_member_path=direction_path.scoped_member_validator(generic_member))
+    with pytest.raises(ValueError):direction_path.configuration(conf,confref,read,core,'a'*64)
+
+
+@pytest.mark.parametrize('kernel',['pack','mac'])
+def test_direction_path_backup_same_exact_native_manifest_exception_only(kernel,tmp_path):
+    validate=direction_path.scoped_member_validator(generic_member);validate(direction_path.MANIFEST['path'],direction_path.MANIFEST['sha256'],'SOURCE',{})
+    for path,digest,label in[(direction_path.MANIFEST['path'],'b'*64,'SOURCE'),(direction_path.MANIFEST['path'],direction_path.MANIFEST['sha256'],'FINAL'),
+        (str(direction_path.E/'RAW_INPUT.npz'),'a'*64,'SOURCE'),('/home/andre2/GX1_DATA/../OTHER.json','a'*64,'SOURCE')]:
+        with pytest.raises(ValueError):validate(path,digest,label,{})
+    p=tmp_path/'never_import.py';p.write_text('raise AssertionError("must not import")');link=tmp_path/'link.py';link.symlink_to(p)
+    with pytest.raises(ValueError):direction_path.physical(link)
+    with pytest.raises(ValueError):direction_path.bind_parent(p)
+
+
+def test_direction_path_backup_reuses_exact_frozen_physical_functions_and_no_top_level_work():
+    import ast
+    new=ast.parse(DIRECTION_PATH_SOURCE.read_text());old=ast.parse(SOURCE.read_text())
+    functions=lambda tree:{n.name:ast.dump(n,include_attributes=False)for n in tree.body if isinstance(n,ast.FunctionDef)}
+    actual,basis=functions(new),functions(old)
+    for name in('typed','physical','sha','scoped_member_validator','bind_parent','main'):assert actual[name]==basis[name]
+    assert not any(isinstance(n,ast.ImportFrom)and (n.module or'').startswith(('torch','gx1'))for n in new.body)
+    assert direction_path.PARENT==owner.PARENT and direction_path.CORES==owner.CORES

@@ -313,3 +313,158 @@ def test_UNFITTED_quiet_reference_JSON_roundtrip_preserves_status_and_real_count
         base_joint_fit_statistics=args['fit_statistics']) == stats
     assert parsed['prior_fit_status']['dynamic_quiet_direction_logits'][4] == objective.DYNAMIC_PRIOR_UNFITTED_STATUS
     assert parsed['prior_class_counts']['dynamic_quiet_direction_logits'][4] == [0, 0]
+
+
+# Direction-path model unit tests share the genuine compact math-schema fixture;
+# they exercise only the existing tiny backbone boundary, never native payload.
+def _path_metadata(truth, args):
+    refs = {key: {'path': '/synthetic/'+key+('.npz' if key.endswith('arrays') else '.json'),
+                 'sha256':str(j+1)*64}
+        for j,key in enumerate(('native_source','direction_path_target_arrays','direction_path_target_certificate'))}
+    task = objective.direction_path_task_contract(base_task_contract=args['task_contract'],
+        base_target_certificate=args['target_certificate'], base_fit_statistics=args['fit_statistics'],
+        source_refs=refs, array_headers=objective._direction_path_array_headers(truth),
+        lower_ns=args['task_contract']['lower_ns'])
+    stats = objective.direction_path_fit_statistics(direction_truth=truth,
+        direction_path_task_contract=task, base_joint_fit_statistics=args['fit_statistics'])
+    return task,stats
+
+
+@pytest.fixture
+def direction_path_setup(joint_setup):
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_truth
+    args = copy.deepcopy(joint_setup[0]); truth = _direction_path_truth(n=args['task_contract']['rows'])
+    task,stats = _path_metadata(truth,args)
+    args.update(direction_path_task_contract=task,direction_path_fit_statistics=stats)
+    return args,joint_setup[1],truth
+
+
+def _path_build(context):
+    torch.manual_seed(20260911)
+    return owner.build_direction_path_model(**context[0])
+
+
+def test_direction_path2321_fresh_F32_factory_single_body_preserves_old50(direction_path_setup):
+    import json
+    model = _path_build(direction_path_setup); result = model(**_joint_features())
+    assert direction_path_setup[1] == ['joint_existing_backbone_factory_stub'] and model.backbone.calls == 1
+    spec = model.research_objective
+    assert spec['model_function'] == 'native_m5_direction_path' and spec['raw_scalar_outputs'] == 2321
+    assert json.loads(json.dumps(spec)) == spec
+    assert spec['base_joint_model_contract']['model_function'] == owner.JOINT_MODEL_FUNCTION
+    assert spec['state_class_order'] == spec['base_joint_model_contract']['state_class_order']
+    assert set(result) == {owner.JOINT_PATH_KEY,owner.JOINT_VALID_KEY,'activity_logits','certifiability_logits','side_logits',*owner.DIRECTION_PATH_OUTPUT_KEYS}
+    assert sum(v[0].numel() for k,v in result.items() if k != owner.JOINT_VALID_KEY) == 2321
+    for j,key in enumerate(owner.DIRECTION_PATH_STATE_KEYS):
+        assert result[key].shape == (2,5,49)
+        assert torch.equal(result[key],model.direction_path_factory_state_logits[j][None].expand(2,-1,-1))
+    assert torch.equal(result[owner.DIRECTION_PATH_HAZARD_KEY],model.direction_path_factory_hazard_logits[None].expand(2,-1,-1))
+    assert result[owner.DIRECTION_PATH_HAZARD_KEY].shape == (2,5,288)
+    for j,key in enumerate(owner.DIRECTION_PATH_INCREMENT_KEYS):
+        assert result[key].shape == (2,48)
+        assert torch.equal(result[key],model.direction_path_factory_increment_logits[j][None].expand(2,-1))
+    for j,key in enumerate(('activity_logits','certifiability_logits','side_logits')):
+        assert torch.equal(result[key],model.joint_state_factory_logits[j][None].expand(2,-1))
+    assert torch.equal(result[owner.JOINT_PATH_KEY],model.joint_factory_mean_atr[None].expand(2,-1,-1))
+    assert model.direction_path_state_probability.dtype == model.direction_path_hazard_probability.dtype == model.direction_path_increment_probability.dtype == torch.float64
+    assert int(model.direction_path_global_TRAIN_M[0]) == direction_path_setup[0]['direction_path_fit_statistics']['global_TRAIN_M']
+    for group in model.readout.direction_path_state_heads.values():
+        assert all(head.weight.count_nonzero() == 0 for head in group.values())
+    assert all(head.weight.count_nonzero() == 0 for head in model.readout.direction_path_hazard_heads.values())
+    assert all(head.weight.count_nonzero() == 0 for head in model.readout.direction_path_increment_heads.values())
+
+
+def test_direction_path_heads_share_existing_TF_hidden_raw_uses_fused_M5_once(direction_path_setup):
+    model = _path_build(direction_path_setup); seen=[];handles=[]
+    def hook(j):return lambda module,values:seen.append((j,values[0]))
+    groups=[(j,head)for group in model.readout.direction_path_state_heads.values()for j,head in enumerate(group.values())]
+    groups += list(enumerate(model.readout.direction_path_hazard_heads.values()))
+    groups += [(0,head)for head in model.readout.direction_path_increment_heads.values()]
+    for j,head in groups:
+        handles.append(head.register_forward_pre_hook(hook(j)))
+        with torch.no_grad():head.weight.fill_(.01)
+    features = _joint_features(gradients=True);out = model(**features)
+    assert model.backbone.calls == 1 and len(seen) == 22
+    assert all(torch.equal(value,model.backbone.last_hidden[:,j])for j,value in seen)
+    (out[owner.DIRECTION_PATH_HAZARD_KEY][:,0,0].sum()+out[owner.DIRECTION_PATH_INCREMENT_KEYS[1]][:,0].sum()).backward()
+    assert all(value.grad is not None and torch.isfinite(value.grad).all()and value.grad.count_nonzero()for value in features.values())
+    for handle in handles:handle.remove()
+
+
+@pytest.mark.parametrize('fault',['identity','state_factory','hazard_factory','raw_factory','fitted','M','head_shape','missing_head'])
+def test_direction_path_strict_restore_rejects_before_any_copy(direction_path_setup,fault):
+    model = _path_build(direction_path_setup);before = copy.deepcopy(model.state_dict());incoming = copy.deepcopy(before)
+    incoming['readout.direction_path_increment_heads.direction_path_increment_up_logit.bias'].add_(.25)
+    if fault == 'identity':incoming['joint_model_sha256'][0] ^= 1
+    elif fault == 'state_factory':incoming['direction_path_factory_state_logits'][0,0,0] += 1
+    elif fault == 'hazard_factory':incoming['direction_path_factory_hazard_logits'][0,0] += 1
+    elif fault == 'raw_factory':incoming['direction_path_factory_increment_logits'][0,0] += 1
+    elif fault == 'fitted':incoming['direction_path_state_prior_fitted'][0,0,0] ^= True
+    elif fault == 'M':incoming['direction_path_global_TRAIN_M'][0] += 1
+    elif fault == 'head_shape':incoming['readout.direction_path_hazard_heads.M5.weight'] = torch.zeros(287,model._spec['d_model'])
+    else:incoming.pop('readout.direction_path_hazard_heads.M5.weight')
+    with pytest.raises(ValueError):model.load_state_dict(incoming)
+    assert all(torch.equal(value,model.state_dict()[key])for key,value in before.items())
+
+
+def test_direction_path_exact_restore_accepts_own_state_and_rejects_legacy70(direction_path_setup,dynamic_setup):
+    first = _path_build(direction_path_setup);second = _path_build(direction_path_setup)
+    incoming = copy.deepcopy(first.state_dict());incoming['readout.direction_path_increment_heads.direction_path_increment_up_logit.weight'].add_(.125)
+    second.load_state_dict(incoming)
+    assert all(torch.equal(value,second.state_dict()[key])for key,value in incoming.items())
+    old = _build(dynamic_setup)
+    with pytest.raises(ValueError):second.load_state_dict(old.state_dict())
+    with pytest.raises(ValueError):old.load_state_dict(second.state_dict())
+    with pytest.raises(ValueError,match='STRICT_RESTORE_ONLY'):second.load_state_dict(second.state_dict(),strict=False)
+
+
+def test_direction_path_N0_conditionals_keep_uniform_reference_heads_UNFITTED(direction_path_setup):
+    args = copy.deepcopy(direction_path_setup[0]);truth = copy.deepcopy(direction_path_setup[2])
+    truth['state_activity'][:,4,:] = True;truth['state_activity_known'][:,4,:] = True
+    truth['increment_sign'][:] = 0;truth['increment_move_price'][:] = 0.;truth['increment_known'][:] = True
+    task,stats = _path_metadata(truth,args);args.update(direction_path_task_contract=task,direction_path_fit_statistics=stats)
+    model = owner.build_direction_path_model(**args)
+    assert stats['prior_fit_status'][owner.DIRECTION_PATH_STATE_KEYS[1]][4] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*49
+    assert stats['prior_fit_status'][owner.DIRECTION_PATH_INCREMENT_KEYS[1]] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*48
+    assert not model.direction_path_state_prior_fitted[1,4].any()and not model.direction_path_increment_prior_fitted[1].any()
+    assert torch.equal(model.direction_path_state_probability[1,4],torch.full((49,),.5,dtype=torch.float64))
+    assert torch.equal(model.direction_path_increment_probability[1],torch.full((48,),.5,dtype=torch.float64))
+    assert model.readout.direction_path_state_heads[owner.DIRECTION_PATH_STATE_KEYS[1]]['D1'].bias.count_nonzero() == 0
+    assert model.readout.direction_path_increment_heads[owner.DIRECTION_PATH_INCREMENT_KEYS[1]].bias.count_nonzero() == 0
+
+
+def test_direction_path_poisoned_task_rejected_before_native_factory(direction_path_setup):
+    args = copy.deepcopy(direction_path_setup[0]);args['direction_path_task_contract']['array_headers']['state_up']['sha256'] = '0'*64
+    with pytest.raises(ValueError):owner.build_direction_path_model(**args)
+    assert direction_path_setup[1] == []
+
+
+def test_direction_path_native20_projection_uses_full_hazard_CDF_without_clipping():
+    n=2
+    values={key:torch.arange(n*5*49,dtype=torch.float32).reshape(n,5,49)+j for j,key in enumerate(owner.DIRECTION_PATH_STATE_KEYS)}
+    hazard=torch.zeros(n,5,288,requires_grad=True);values[owner.DIRECTION_PATH_HAZARD_KEY]=hazard
+    result=owner.native_direction_path_projection(values,chunk_rows=1)
+    whole=owner.native_direction_path_projection(values,chunk_rows=96)
+    assert all(torch.equal(v,whole[k])for k,v in result.items())
+    for key,old in zip(owner.DIRECTION_PATH_STATE_KEYS,objective.DYNAMIC_LOGIT_KEYS[:3]):
+        assert torch.equal(result[old],torch.stack([values[key][:,j,index]for j,index in enumerate((0,2,11,47,48))],dim=1))
+    bins=np.asarray([1,3,12,48,288],np.float64);logS=-bins*np.log(2.)
+    expected=np.log1p(-np.exp(logS))-logS
+    assert result['first_turn_logits'].dtype == torch.float64
+    np.testing.assert_allclose(result['first_turn_logits'].detach().numpy(),np.broadcast_to(expected,(n,5)),rtol=1e-14,atol=1e-14)
+    assert not torch.equal(result['first_turn_logits'][:,1],hazard[:,1,2].to(torch.float64))
+    result['first_turn_logits'].sum().backward()
+    assert torch.isfinite(hazard.grad).all()
+    for j,end in enumerate((1,3,12,48,288)):
+        assert (hazard.grad[:,j,:end] > 0).all()
+        assert hazard.grad[:,j,end:].count_nonzero() == 0
+
+
+@pytest.mark.parametrize('value',[-1e30,1e30])
+def test_direction_path_native_projection_extreme_finite_logits_no_epsilon(value):
+    outputs={key:torch.full((2,5,49),value)for key in owner.DIRECTION_PATH_STATE_KEYS}
+    outputs[owner.DIRECTION_PATH_HAZARD_KEY]=torch.full((2,5,288),value)
+    result=owner.native_direction_path_projection(outputs)
+    assert all(torch.isfinite(v).all()for v in result.values())
+    if value > 0:assert result['first_turn_logits'][0,4] > result['first_turn_logits'][0,0]
+    else:assert (result['first_turn_logits'] < 0).all()

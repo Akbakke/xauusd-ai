@@ -15,6 +15,12 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørpresisering09.12.2026: retning og begge bevegelser før inngang
+
+Retning prioriteres før riktig inngang. Alle genuine features/familier og M5/M15/H1/H4/D1 skal bidra til gjentakende, stabile prognoser over neste time og lengre. M5 er oppdateringsklokke, ikke krav om handel hver bar. Sikkerhet må bekreftes empirisk på senere data.
+
+UP i ti minutter og deretter DOWN i ti minutter er to riktige forløp, også ved uendret sluttpris. Begge bevegelser og framtidig vending skal læres og måles; én timesnettoetikett er utilstrekkelig. Rå prislikhet, sideveis/quiet, UNKNOWN og modellusikkerhet er forskjellige begreper. Ingen Entry-/handelsregel eller ny live/paper-adgang følger. Hver nye lukkede M5-bar gir ny vurdering, minst30min frem til timer/dager uten fast holdetid. Sekvensielle M5- og høyereTF-historier, H4/M15-kontekst og M5/H1-nivåsamspill skal bevares. Motbevegelse før forventet gevinst må måles med ekte prisbanefakta; ingen fast stoplossregel gjettes.
+
 ## Operatørbestilling08.12.2026: langsiktig mål og dynamisk vendingsfasit
 
 Brukeren godkjenner foreslått fremdrift og bestiller: «Ja, lag deg et langsiktig

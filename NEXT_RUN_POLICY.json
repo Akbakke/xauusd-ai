@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_SOURCE_QUALIFIED_WINDOWS_AVAILABILITY_PENDING",
+  "status": "M5_DIRECTION_PATH_SOURCE_INTEGRATION_IN_PROGRESS",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "ExactCPU-DATA prepared, ownQ/currentHEAD/sourceowners/parentphysicalpreservation qualified. Read-only exactCLIpreflight, ownSOURCE pack/macverify, then oneuseDATA admission. NoNN/optimizer/TEST authority.",
+  "next_action": "Finish direction-path CPU/worker integration, qualify exact new SOURCE and own DATA/INITIAL. No optimizer or TEST authority.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -14902,7 +14902,7 @@
         "consumed_utc": "2026-10-16T18:20:49Z"
       }
     },
-    "next_action": "ExactCPU-DATA prepared, ownQ/currentHEAD/sourceowners/parentphysicalpreservation qualified. Read-only exactCLIpreflight, ownSOURCE pack/macverify, then oneuseDATA admission. NoNN/optimizer/TEST authority.",
+    "next_action": "Finish direction-path CPU/worker integration, qualify exact new SOURCE and own DATA/INITIAL. No optimizer or TEST authority.",
     "gc_continuous_source_plan_004": {
       "plan_path": "configs/research/GC_CONTINUOUS_SOURCE_ADMISSION_20261016_004.json",
       "plan_sha256": "8eab7e5457a6b9e88899674bf24de551b346ee70b251f2eed4a44f8138a09aaf",
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_SOURCE_QUALIFIED_WINDOWS_AVAILABILITY_PENDING",
+    "status": "M5_DIRECTION_PATH_SOURCE_INTEGRATION_IN_PROGRESS",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_DYNAMIC_STATE_TRANSITION_INITIAL003_QUALIFIED_WARM_REBOOT_PREPARATION",
+      "status": "M5_DIRECTION_PATH_SOURCE_INTEGRATION_IN_PROGRESS",
       "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Fresh qualified physical WARM reboot, metadata-only exact WARMplan/source, genuine gradient/two-update check; then freshboot COLD, one SCI and frozen DEV.",
+      "next_action": "Finish direction-path CPU/worker integration, qualify exact new SOURCE and own DATA/INITIAL. No optimizer or TEST authority.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -48210,7 +48210,7 @@
         "sha256": "c202831b5080ec26d7a4735cbe27da5c04d512481c1f6751de2c53880d1b85a1"
       },
       "dynamic_state_transition_work": {
-        "status": "M5_DYNAMIC_STATE_TRANSITION_TRAINING_SCOPE_SHA_ABI_CORRECTED_NEW_HEAD_BINDING_PENDING",
+        "status": "M5_DIRECTION_PATH_TWO_LEG_TARGET_DESIGN_REVIEW",
         "scope_authorization": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SOURCE_20261208_001_SCOPE.json",
           "sha256": "f9e502723acc9a8dc6cef41a34f08806ce39c91957576f4201d23a92fb97c44b"
@@ -48238,8 +48238,8 @@
         },
         "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
         "candidate_model_function": "native_m5_dynamic_state_transition",
-        "current_blocker": null,
-        "source_qualification_required": true,
+        "current_blocker": "Measured current70 scope does not explicitly forecast both internal legs at multiple future times. No optimizer launched. Final user clarification requires time-resolved UP then DOWN episodes, not hourly net-endpoint classification.",
+        "source_qualification_required": false,
         "old_joint50_launch_deferred": true,
         "model_input_cache_and_normalization_to_reuse": true,
         "rawfacts_or_legacytargets_removed": false,
@@ -48407,12 +48407,12 @@
           "execution_authorized": false,
           "training_authorized": false,
           "source_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_TRAINING_SOURCE_20261209_002_QUALIFICATION.json",
-            "sha256": "8520773c01a1a3dab4217f75a3c0743b718d3542ca410d28fbd89c40214ee65c"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_TRAINING_SOURCE_20261209_003_QUALIFICATION.json",
+            "sha256": "b9272de17f795046581cdb929389021af5e3a66ddef376aead66d0ce6d69afb7"
           },
           "jobs": {},
-          "status": "SOURCE_ABI_CORRECTION_PENDING_NEW_HEAD_QUALIFICATION",
-          "source_qualified": false
+          "status": "DEFERRED_UNCLAIMED_PENDING_NEW_DIRECTION_PATH_CANDIDATE",
+          "source_qualified": true
         },
         "frozen_dev": {
           "scope_authorization": {
@@ -48423,12 +48423,12 @@
           "execution_authorized": false,
           "training_authorized": false,
           "source_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FROZEN_DEV_SOURCE_20261209_002_QUALIFICATION.json",
-            "sha256": "134e94853d4ccf8e31bd50cf2e6c933b8395941aa47a2de334deef0f8ec87459"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FROZEN_DEV_SOURCE_20261209_003_QUALIFICATION.json",
+            "sha256": "ba6cbc986c62d8280268fa2ad35519e5ef2d02a36f5c55342d04d3b66580b978"
           },
           "jobs": {},
-          "status": "NEW_HEAD_QUALIFICATION_PENDING",
-          "source_qualified": false
+          "status": "DEFERRED_PENDING_NEW_DIRECTION_PATH_CANDIDATE",
+          "source_qualified": true
         },
         "campaign_focused_receipts": [
           {
@@ -48447,7 +48447,7 @@
         "campaign_distinct_latest_PASS_nodes": 407,
         "campaign_fresh_rerun_PASS_nodes": 20,
         "campaign_source_CPU_qualified": true,
-        "source_binding_pending_commit": true,
+        "source_binding_pending_commit": false,
         "campaign_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_SOURCE_REVIEW_20261209.json",
           "sha256": "3dbfa61619d753ad5093b1c7499acb1dd8512378de88117497d0e8582c30a6bc"
@@ -48502,12 +48502,12 @@
             "sha256": "f403ce99127bd177ba58a777d61fc2d89ec49eaf060e6812f2e8c467131a667d"
           },
           "TRAINING": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_TRAINING_SOURCE_20261209_002_QUALIFICATION.json",
-            "sha256": "8520773c01a1a3dab4217f75a3c0743b718d3542ca410d28fbd89c40214ee65c"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_TRAINING_SOURCE_20261209_003_QUALIFICATION.json",
+            "sha256": "b9272de17f795046581cdb929389021af5e3a66ddef376aead66d0ce6d69afb7"
           },
           "FROZEN_DEV": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FROZEN_DEV_SOURCE_20261209_002_QUALIFICATION.json",
-            "sha256": "134e94853d4ccf8e31bd50cf2e6c933b8395941aa47a2de334deef0f8ec87459"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_CAMPAIGN_FROZEN_DEV_SOURCE_20261209_003_QUALIFICATION.json",
+            "sha256": "ba6cbc986c62d8280268fa2ad35519e5ef2d02a36f5c55342d04d3b66580b978"
           }
         },
         "pre_reboot_metadata_preservation": {
@@ -48586,6 +48586,138 @@
         "training_scope_ABI_focused_receipt": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_SCOPE_SHA_ABI_CPU_20261209_001_RECEIPT.json",
           "sha256": "1c1beb52ee9d5e43f0335b00c750d5f87ee868f2819324cf3e90553026cb92b5"
+        },
+        "training_source_commit": "99c97371c3ae95facedd9ee060e1e6aa91b65488",
+        "pre_reboot_metadata_preservation_002": {
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PRE_REBOOT_METADATA_PRESERVATION_20261209_002_PLAN.json",
+            "sha256": "41fa1f019237a47653f5767b5279511edc12dae2f279f88b856f0745461522ae"
+          },
+          "SOURCE_backup": {
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PRE_REBOOT_METADATA_PRESERVATION_20261209_002_SOURCE_MANIFEST.json",
+              "sha256": "cf5fa6c5e732534d2d0c90398d1897388f9dae0de59baf211e40d73410d21e5a"
+            },
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PRE_REBOOT_METADATA_PRESERVATION_20261209_002_SOURCE_RECEIPT.json",
+              "sha256": "433bd881c1d2f0b799cdd39d9108936426e8dcf197033a39ae3863b0cf17e598"
+            }
+          },
+          "SOURCE_backup_verified": true,
+          "members_verified": 13,
+          "actual_reboot_authorized": false,
+          "numerical_job_authorized": false
+        },
+        "user_direction_first_clarification": {
+          "date": "2026-12-09",
+          "priority": "Learn and evaluate UP/DOWN/FLAT direction over next60minutes and longer before entry research. All200user-mentionedfeatures require actual input inventory and consumption verification. M5issues are observations, never mandatorytrades; seek recurrent stable patterns with empirically supported confidence. Entry/tradeexecution comes later.",
+          "training_started_under_this_clarification": false
+        },
+        "physical_reboot_WARM002": {
+          "dispatch": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_PHYSICAL_REBOOT_WARM_20261209_002/DISPATCH.json",
+            "sha256": "40ba43a09b4b6105fbda8973ad70b462768fa233fe06d77e6151570f57105c8b"
+          },
+          "actual_physical_windows_boot_id": 19,
+          "actual_windows_boot_utc": "2026-12-09T12:59:23.5000000Z",
+          "actual_wsl_boot_id": "256388d1-07b8-422a-8fac-48863143a9e1",
+          "postboot_clearance_qualified": false
+        },
+        "direction_first_input_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FIRST_INPUT_REVIEW_20261209_001.json",
+          "sha256": "9879e7fb0ae959a4a18dac13c3df96d1d866e882495a1607ec22cc19c9157de4"
+        },
+        "direction_first_target_evaluation_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FIRST_TARGET_EVALUATION_REVIEW_20261209_001.json",
+          "sha256": "687a12bc64c58f1150f4c7e31ecf1f74160ffff4dc7fe47c53b8c2b865af0342"
+        },
+        "latest_direction_path_clarification": {
+          "date": "2026-12-09",
+          "example": "UP for10minutes followed by DOWN for10minutes are two correct directional legs even if endpoint netreturn is zero; forecast continuously and assess both legs, continuation and timely turns. Marketquiet, endpointneutral, UNKNOWN and confidence remain distinct. No entry/trade now.",
+          "do_not_implement": "Hourly net-only replacement or relabeling net0 as marketFLAT.",
+          "candidate_design_under_review": "Existing M5timegrid5..240step5 plus retained1440, across all5TF; future state-path/first-turn timing plus genuine future5minuteincrement ternary direction; all original facts/features retained. No new threshold/utilityweight or modelwinner selection.",
+          "execution_authorized": false
+        }
+      },
+      "direction_path_work": {
+        "status": "SOURCE_CPU_QUALIFIED_COMMIT_PENDING",
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_SOURCE_20261209_001_SCOPE.json",
+          "sha256": "58e413d84c3c74cdff73520fcc0e1ef5dbffe3cb127662d4a9090ef136206c7c"
+        },
+        "source_preparation_authorized": true,
+        "execution_authorized": false,
+        "training_authorized": false,
+        "source_qualified": false,
+        "genuine_DATA_qualified": false,
+        "genuine_INITIAL_qualified": false,
+        "genuine_WARM_COLD_qualified": false,
+        "scientific_fit_or_DEV_qualified": false,
+        "candidate_model_function": "native_m5_direction_path",
+        "raw_scalar_outputs": 2321,
+        "design": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_LEARNING_CONTRACT_20261209.json",
+          "sha256": "ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc"
+        },
+        "jobs": {},
+        "goal_thread_id": "01a2574c-5060-7e32-82b8-183a5387018e",
+        "goal_status": "active",
+        "input_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FIRST_INPUT_REVIEW_20261209_001.json",
+          "sha256": "9879e7fb0ae959a4a18dac13c3df96d1d866e882495a1607ec22cc19c9157de4"
+        },
+        "target_evaluation_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FIRST_TARGET_EVALUATION_REVIEW_20261209_001.json",
+          "sha256": "687a12bc64c58f1150f4c7e31ecf1f74160ffff4dc7fe47c53b8c2b865af0342"
+        },
+        "old_dynamic_candidate_deferred_unclaimed": true,
+        "entry_or_trading_authority": false,
+        "synthetic_tests_run": false,
+        "first_focused_CPU_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_CORE_CPU_20261209_001_RECEIPT.json",
+          "sha256": "8313620acd5af1ec3e94ca3df3da5831816567b69592bf65bb2866dd8915207d"
+        },
+        "core_focused_PASS_nodes_before_correction": 38,
+        "core_focused_failed_nodes_pending_rerun": 0,
+        "focused_CPU_receipts": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_CPU_20261209_002_RECEIPT.json",
+            "sha256": "375f3b9d0223bdb9a51b45f5f6c16a0846c78701037452a8ebfcd9f505f4bf55"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_CPU_20261209_003_RECEIPT.json",
+            "sha256": "9058b445b030cd6a60e9d4150a637cc111693d6730ef4c8f81a037a10d5b49b2"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_MATCHED_CPU_20261209_001_RECEIPT.json",
+            "sha256": "e03c68e6c13655e63bbf3c7a52c28c86cf2d96f529bc48af3148554c3f58238a"
+          }
+        ],
+        "distinct_latest_focused_PASS_nodes": 162,
+        "fresh_complete_suite_claimed": false,
+        "source_review": {
+          "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_SOURCE_REVIEW_20261209.json",
+          "sha256": "01706b5c2a782eb95c565292f4eade1ee538e2284b0f06d3f0dce015f21510a5"
+        },
+        "source_binding_pending_commit": true,
+        "latest_operator_clarification": "Reassess every closed M5; at least30min to hours/days, flexible forecasts not fixed holding time. Sequential261signals and genuine H4/M15/M5/H1 interaction plus adverse-before-favorable movement are required. No entry or fixedstoploss rule here.",
+        "sequence_history_lengths": {
+          "localM5": 96,
+          "MTF_M5": 16,
+          "MTF_M15": 64,
+          "MTF_H1": 96,
+          "MTF_H4": 96,
+          "MTF_D1": 252
+        },
+        "new_source_helper_parent_manifest_FINAL": {
+          "manifest": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_NATIVE_MANIFEST_PRESERVATION_20261209_001_FINAL_MANIFEST.json",
+            "sha256": "e0b2ae2a7b701dec8bed55adfb788343858a41b00451d728e61d9dd8fd69d4fa"
+          },
+          "receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_NATIVE_MANIFEST_PRESERVATION_20261209_001_FINAL_RECEIPT.json",
+            "sha256": "7595dc6cdf8fdcb71e6fa0ceb7dcc2776c63476c7651eccf2e17b2facc59e533"
+          }
         }
       }
     },

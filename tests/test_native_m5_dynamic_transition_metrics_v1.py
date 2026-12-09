@@ -394,3 +394,208 @@ def test_unfitted_uniform_reference_cannot_be_replaced_by_nonuniform_prior():
     refs['frozen_TRAIN_F64']['dynamic_quiet_direction_logits'][:, 4] = 0.25
     with pytest.raises(ValueError, match='DYNAMIC_UNFITTED_REFERENCE_UNIFORM'):
         score(model, truth, refs, upper, train_support_status=support)
+
+
+# The chronological candidate is scored independently of the legacy20 API.
+def _direction_path_metrics_fixture():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_truth,_direction_path_metadata
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth();task,stats,_=_direction_path_metadata(truth)
+    output={k:np.zeros((len(truth['issue_ns']),*shape),np.float32)
+        for k,shape in zip(objective.DIRECTION_PATH_LOGIT_KEYS,objective._DIRECTION_PATH_SHAPES)}
+    return output,truth,task,stats
+
+
+def _score_direction_path(output=None,truth=None,task=None,stats=None,chunk_rows=96):
+    from gx1.audit.native_ta_feature_evidence_v1 import direction_path_score_sums
+    defaults=_direction_path_metrics_fixture()
+    return direction_path_score_sums(model_output=defaults[0] if output is None else output,
+        direction_truth=defaults[1] if truth is None else truth,task_contract=defaults[2] if task is None else task,
+        fit_statistics=defaults[3] if stats is None else stats,
+        fold_upper_ns=(defaults[2] if task is None else task)['fit_cutoff_ns'],chunk_rows=chunk_rows)
+
+
+def test_direction_path_scores_match_F64_loss_oracle_and_do_not_duplicate_native_views():
+    import torch
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    output,truth,task,stats=_direction_path_metrics_fixture()
+    scored=_score_direction_path(output,truth,task,stats)
+    sums=objective.direction_path_loss_sums(model_output={k:torch.from_numpy(v.astype(np.float64)) for k,v in output.items()},
+        direction_truth=truth,fold_upper_ns=task['fit_cutoff_ns'])
+    raw=scored['references']['model']['new_objective']
+    assert raw['numerator']==pytest.approx(float(sums['numerator']))
+    assert raw['state_observations']==4*5*49 and raw['hazard_risk_observations']==5*579 and raw['increment_observations']==4*48
+    assert raw['old50_not_included'] is True
+    for j,tf in enumerate(('M5','M15','H1','H4','D1')):
+        per_tf=scored['references']['model']['per_tf'][tf]
+        assert per_tf['native20_diagnostic_query_minutes']==[5,15,60,240,1440][j]
+        assert per_tf['native20_adds_training_observations'] is False
+        assert len(per_tf['first_turn_hazard']['by_lead_minutes'])==288
+    json.dumps(scored,allow_nan=False)
+
+
+def test_direction_path_first_event_CDF_survives_return_mode_and_later_censor():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    output,truth,_,_=_direction_path_metrics_fixture()
+    # Row0 has a genuine turn at+5, followed by censor at+10; future mode can return.
+    truth['risk_known_through_ns'][0]=truth['issue_ns'][0]+2*TICK
+    truth['state_up'][0]=False;task,stats,_=_direction_path_metadata(truth)
+    scored=_score_direction_path(output,truth,task,stats)
+    q=scored['references']['model']['per_tf']['H1']['queries']['60']
+    assert q['event_capture']['unique_eligible_event_count']==2
+    assert q['first_turn_CDF']['known_count']==4
+    assert q['current_to_future_state']['known_mode_continuation_count']>=1
+    # Hazard event rows stop immediately at the first event, not the censor/endpoint.
+    lead=scored['references']['model']['per_tf']['H1']['first_turn_hazard']['by_lead_minutes']
+    assert lead['5']['risk_count']==4 and lead['10']['risk_count']==3 and lead['15']['risk_count']==2
+
+
+def test_direction_path_chunking_keeps_global_AUC_event_dedup_and_calendar_sums():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    output,truth,_,_=_direction_path_metrics_fixture()
+    stamp=int(truth['issue_ns'][2]+TICK)
+    truth['first_event_time_ns'][:2]=stamp;truth['first_event_source_rows'][:2]=3
+    for j in range(5):truth['first_event_id'][:2,j]=f'shared-{j}'.encode()
+    task,stats,_=_direction_path_metadata(truth)
+    one=_score_direction_path(output,truth,task,stats,chunk_rows=1)
+    whole=_score_direction_path(output,truth,task,stats,chunk_rows=96)
+    for tf in ('M5','M15','H1','H4','D1'):
+        a=one['references']['model']['per_tf'][tf]['queries']['15'];b=whole['references']['model']['per_tf'][tf]['queries']['15']
+        assert a['event_capture']==b['event_capture'];assert a['event_capture']['unique_eligible_event_count']==1
+        assert a['first_turn_CDF']['AUC']==b['first_turn_CDF']['AUC']
+        assert a['first_turn_CDF']['NLL_sum']==pytest.approx(b['first_turn_CDF']['NLL_sum'])
+        assert a['state_coarsened']['calendar_months']==b['state_coarsened']['calendar_months']
+    assert one['references']['model']['new_objective']['numerator']==pytest.approx(whole['references']['model']['new_objective']['numerator'])
+
+
+def test_direction_path_two_correct_opposite_legs_do_not_cancel_into_neutral():
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    output,truth,task,stats=_direction_path_metrics_fixture();nonzero=truth['increment_sign']!=0
+    output[objective.DIRECTION_PATH_LOGIT_KEYS[4]][:]=np.where(nonzero,20.,-20.)
+    output[objective.DIRECTION_PATH_LOGIT_KEYS[5]][:]=np.where(truth['increment_sign']>0,20.,-20.)
+    scored=_score_direction_path(output,truth,task,stats)
+    pairs=scored['references']['model']['rolling_two_leg_correctness']
+    assert np.all(truth['increment_move_price'].sum(axis=-1)==0)
+    assert pairs['UP_THEN_DOWN']['true_consecutive_leg_pairs']==4
+    assert pairs['UP_THEN_DOWN']['both_legs_all_increments_correct']==4
+    assert pairs['UP_THEN_DOWN']['exact_boundary_direction_correct']==4
+    assert pairs['DOWN_THEN_UP']['true_consecutive_leg_pairs']==0
+
+
+def test_direction_path_calibration_has_exact_ten_bins_and_preserves_known_neutral():
+    scored=_score_direction_path();raw=scored['references']['model']['raw_increment_queries']
+    assert raw['25']['known_count']==4
+    cal=raw['25']['reliability_10_fixed_bins'];assert len(cal)==3 and all(len(c['bins'])==10 for c in cal)
+    assert cal[1]['class']=='NEUTRAL' and cal[1]['bins'][5]['count']==4
+    assert cal[1]['bins'][5]['observed_fraction']==1.
+    assert raw['25']['confusion_true_by_prediction_with_unresolved'][1][1]==4
+    phase=scored['references']['model']['per_tf']['M5']['queries']['5']['phase3']
+    assert phase['class_order']==['DOWN','FLAT','UP']
+
+
+def test_direction_path_unknown_increment_has_no_fabricated_neutral_and_N0_stays_unfitted():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    output,truth,_,_=_direction_path_metrics_fixture();truth['increment_known'][:]=False
+    truth['increment_sign'][:]=0;truth['increment_move_price'][:]=np.nan;truth['state_activity'][:]=True
+    task,stats,_=_direction_path_metadata(truth);scored=_score_direction_path(output,truth,task,stats)
+    assert scored['references']['model']['raw_increment_queries']['5']['known_count']==0
+    assert scored['references']['model']['raw_increment_queries']['5']['NLL'] is None
+    assert scored['TRAIN_support']['all_requested_TRAIN_components_fitted'] is False
+    assert scored['TRAIN_support']['unfitted_reference_only_cell_counts'][objective.DIRECTION_PATH_LOGIT_KEYS[1]]==245
+    assert scored['TRAIN_support']['unfitted_reference_only_cell_counts'][objective.DIRECTION_PATH_LOGIT_KEYS[4]]==48
+
+
+def test_direction_path_scorer_rejects_future_labels_and_nonuniform_unfitted_reference():
+    from gx1.audit.native_ta_feature_evidence_v1 import direction_path_score_sums
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    output,truth,task,stats=_direction_path_metrics_fixture();bad=copy.deepcopy(truth)
+    bad['risk_known_through_ns'][0]=task['fit_cutoff_ns']
+    with pytest.raises(ValueError,match='DIRECTION_PATH_FIRST_EVENT_DOMAIN'):
+        _score_direction_path(output,bad,task,stats)
+    references={name:{k:value.astype(np.float64 if name=='frozen_TRAIN_F64' else np.float32).copy() for k,value in output.items()}
+        for name in ('own_INITIAL_F32','frozen_TRAIN_F64')}
+    references['frozen_TRAIN_F64'][objective.DIRECTION_PATH_LOGIT_KEYS[5]][:,4]=1.
+    with pytest.raises(ValueError,match='DIRECTION_PATH_UNFITTED_UNIFORM_REFERENCE'):
+        direction_path_score_sums(model_output=output,direction_truth=truth,task_contract=task,fit_statistics=stats,
+            fold_upper_ns=task['fit_cutoff_ns'],reference_outputs=references)
+
+
+
+def _direction_path_forget_current_mode(truth,rows):
+    truth['current_direction_known'][rows]=False;truth['current_up'][rows]=False
+    truth['issue_direction_known'][rows]=False;truth['risk_known_through_ns'][rows]=-1
+    truth['first_event_observed'][rows]=False;truth['first_event_time_ns'][rows]=-1
+    truth['first_event_source_rows'][rows]=-1;truth['first_event_id'][rows]=b''
+
+
+def test_direction_path_matched_state_phase_intersections_have_manual_proper_scores():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    output,truth,_,_=_direction_path_metrics_fixture()
+    # Currentquiet with unknownmode is a known phase, but no full currentstate.
+    _direction_path_forget_current_mode(truth,[0]);truth['current_activity_known'][1]=False
+    truth['current_activity'][2]=True;truth['current_up'][3]=True
+    truth['state_direction_known'][[0,2]]=False;truth['state_up'][[0,2]]=False
+    task,stats,_=_direction_path_metadata(truth);scored=_score_direction_path(output,truth,task,stats)
+    for name in ('model','own_INITIAL_F32','frozen_TRAIN_F64'):
+        query=scored['references'][name]['per_tf']['M5']['queries']['5'];matched=query['matched_persistence']
+        assert query['state_coarsened']['known_count']==4 and query['state4']['known_count']==2 and query['phase3']['known_count']==3
+        for field,count in [('state_coarsened',2),('state4',1),('phase3',2)]:
+            own=matched[field];assert own['forecast']['known_count']==own['persistence']['known_count']==count
+            assert own['persistence']['wrong_count']==1 and own['persistence']['Brier_sum']==2.
+            assert own['persistence']['NLL_status']=='INFINITE_DETERMINISTIC_WRONG' and own['persistence']['NLL'] is None
+            month=own['persistence']['calendar_months']['1970-01'];assert month['known_count']==count and month['wrong_count']==1
+    own=scored['references']['model']['per_tf']['M5']['queries']['5']['matched_persistence']
+    assert own['state_coarsened']['forecast']['NLL_sum']==pytest.approx(math.log(2)+math.log(4))
+    assert own['state_coarsened']['forecast']['Brier_sum']==pytest.approx(1.25)
+    assert own['state4']['forecast']['NLL_sum']==pytest.approx(math.log(4))
+    assert own['state4']['forecast']['Brier_sum']==pytest.approx(.75)
+    assert own['phase3']['forecast']['NLL_sum']==pytest.approx(math.log(2)+math.log(4))
+    assert own['phase3']['forecast']['Brier_sum']==pytest.approx(1.25)
+    assert own['phase3']['persistence']['accuracy']==.5
+
+
+def test_direction_path_matched_raw3_F64_prior_oracle_and_deterministic_infinite_loss():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    output,truth,_,_=_direction_path_metrics_fixture()
+    truth['current_increment_known'][:]=[True,False,True,False];truth['current_increment_sign'][:]=[-1,0,1,0]
+    truth['increment_known'][2,0]=False;truth['increment_sign'][2,0]=0;truth['increment_move_price'][2,0]=np.nan
+    task,stats,_=_direction_path_metadata(truth);scored=_score_direction_path(output,truth,task,stats)
+    for name in ('model','own_INITIAL_F32','frozen_TRAIN_F64'):
+        raw=scored['references'][name]['raw_increment_queries'];first=raw['5']['matched_persistence'];second=raw['10']['matched_persistence']
+        assert raw['5']['known_count']==3 and first['forecast']['known_count']==first['persistence']['known_count']==1
+        assert second['forecast']['known_count']==second['persistence']['known_count']==2
+        assert first['persistence']['accuracy']==0. and second['persistence']['accuracy']==.5
+        assert first['persistence']['Brier_sum']==2. and first['persistence']['Brier']==2.
+        assert first['persistence']['NLL_status']=='INFINITE_DETERMINISTIC_WRONG' and first['persistence']['NLL_sum'] is None
+        assert first['persistence']['calendar_months']['1970-01']['known_count']==1
+        assert sum(raw[str(h)]['matched_persistence']['persistence']['known_count']for h in range(5,241,5))==scored['references'][name]['last_increment_persistence']['known_count']
+    model=scored['references']['model']['raw_increment_queries']['5']['matched_persistence']['forecast']
+    assert model['NLL_sum']==pytest.approx(math.log(4)) and model['Brier_sum']==pytest.approx(.875)
+    # Independent F64 prior oracle for the one eligible row0 whose future is UP.
+    c=stats['prior_probability_float64'][objective.DIRECTION_PATH_LOGIT_KEYS[4]][0]
+    u=stats['prior_probability_float64'][objective.DIRECTION_PATH_LOGIT_KEYS[5]][0]
+    probabilities=np.asarray([c*(1-u),1-c,c*u],np.float64)
+    prior=scored['references']['frozen_TRAIN_F64']['raw_increment_queries']['5']['matched_persistence']['forecast']
+    assert prior['NLL_sum']==pytest.approx(-math.log(probabilities[2]))
+    assert prior['Brier_sum']==pytest.approx(float(np.square(probabilities-[0.,0.,1.]).sum()))
+    json.dumps(scored,allow_nan=False)
+
+
+def test_direction_path_all_current_unknown_keeps_all_future_panels_and_empty_matched_support():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    output,truth,_,_=_direction_path_metrics_fixture();_direction_path_forget_current_mode(truth,slice(None))
+    truth['current_activity_known'][:]=False;truth['current_activity'][:]=False
+    truth['current_increment_known'][:]=False;truth['current_increment_sign'][:]=0
+    task,stats,_=_direction_path_metadata(truth);scored=_score_direction_path(output,truth,task,stats)
+    for name in ('model','own_INITIAL_F32','frozen_TRAIN_F64'):
+        query=scored['references'][name]['per_tf']['M5']['queries']['5']
+        assert query['state_coarsened']['known_count']==query['state4']['known_count']==query['phase3']['known_count']==4
+        for own in query['matched_persistence'].values():
+            assert own['forecast']['known_count']==own['persistence']['known_count']==0
+            assert own['forecast']['NLL'] is own['forecast']['Brier'] is None
+            assert own['persistence']['NLL_status']=='UNKNOWN_NO_SUPPORT' and own['persistence']['accuracy'] is None
+        raw=scored['references'][name]['raw_increment_queries']['5']
+        assert raw['known_count']==4 and raw['matched_persistence']['forecast']['known_count']==0
+        assert raw['matched_persistence']['persistence']['NLL_status']=='UNKNOWN_NO_SUPPORT'

@@ -707,3 +707,142 @@ class TestJointStatePathObjective:
             'head_dtype': 'JOINT_OUTPUT_STORAGE', 'path_mask': 'JOINT_CONTINUOUS_AXES_COMMON_PATH_MASK'}
         with pytest.raises(ValueError, match='^NATIVE_FUTURE_STATE_' + reasons[fault] + '$'):
             joint.joint_state_path_loss(**case)
+
+
+# Explicit direction-path candidate; existing joint50 examples above are reused.
+def _direction_path_truth(n=4):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    tick=300_000_000_000;issues=(np.arange(n,dtype=np.int64)+1)*tick
+    kinds=np.arange(n)%4;active=np.broadcast_to((kinds>=2)[:,None,None],(n,5,49)).copy()
+    up=np.broadcast_to((kinds%2==1)[:,None,None],(n,5,49)).copy()
+    sign=np.zeros((n,48),np.int8);sign[:,:2]=1;sign[:,2:4]=-1
+    truth={'issue_ns':issues,'source_rows':np.arange(n,dtype=np.int64),
+        'endpoint_source_rows':np.arange(n,dtype=np.int64)[:,None]+np.asarray(objective.DIRECTION_PATH_STATE_HORIZONS)[None]//5,
+        'state_activity':active,'state_activity_known':np.ones((n,5,49),bool),'state_up':up,
+        'state_direction_known':np.ones((n,5,49),bool),'first_event_observed':np.zeros((n,5),bool),
+        'first_event_time_ns':np.full((n,5),-1,np.int64),'first_event_source_rows':np.full((n,5),-1,np.int64),
+        'first_event_id':np.full((n,5),b'',dtype='S64'),
+        'risk_known_through_ns':np.broadcast_to(issues[:,None]+288*tick,(n,5)).copy(),
+        'issue_direction_known':np.ones((n,5),bool),'increment_sign':sign,
+        'increment_known':np.ones((n,48),bool),'increment_move_price':sign.astype(np.float64),
+        'current_activity':np.zeros((n,5),bool),'current_activity_known':np.ones((n,5),bool),
+        'current_up':np.zeros((n,5),bool),'current_direction_known':np.ones((n,5),bool),
+        'current_increment_sign':np.ones(n,np.int8),'current_increment_known':np.ones(n,bool)}
+    for row in range(min(n,2)):
+        truth['first_event_observed'][row]=True;truth['first_event_time_ns'][row]=issues[row]+(row+1)*tick
+        truth['first_event_source_rows'][row]=row+row+1
+        for j in range(5):truth['first_event_id'][row,j]=f'event-{row}-{j}'.encode()
+    return truth
+
+
+def _direction_path_metadata(truth,base_m=None):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    n=len(truth['issue_ns']);headers=objective._direction_path_array_headers(truth)
+    base={'contract_sha256':'c'*64,'global_TRAIN_M':n*40 if base_m is None else base_m}
+    task=objective._native_prior_seal({'schema_version':objective.DIRECTION_PATH_SCHEMA+'_task',
+        'model_function':objective.DIRECTION_PATH_MODEL_FUNCTION,'target_contract':objective._direction_path_target_contract(),
+        'base_joint_task_contract_sha256':'a'*64,'base_joint_target_certificate_sha256':'b'*64,
+        'base_joint_fit_statistics_sha256':base['contract_sha256'],'rows':n,'lower_ns':int(truth['issue_ns'][0]),
+        'fit_cutoff_ns':int(truth['issue_ns'][-1]+2*86400_000_000_000),
+        'issue_ns_sha256':headers['issue_ns']['sha256'],'source_rows_sha256':headers['source_rows']['sha256'],
+        'source_refs':{k:{'path':'/synthetic/'+k+'.json','sha256':'d'*64} for k in
+            ('native_source','direction_path_target_arrays','direction_path_target_certificate')},
+        'array_headers':headers,'timeframes':list(objective.TIMEFRAMES),'nominal_batch_rows':96,'training_admitted':False})
+    stats=objective.direction_path_fit_statistics(direction_truth=truth,direction_path_task_contract=task,base_joint_fit_statistics=base,chunk_rows=2)
+    return task,stats,base
+
+
+def _direction_path_outputs(n=4,value=0.):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    return {k:torch.full((n,*shape),value,dtype=torch.float64,requires_grad=True)
+        for k,shape in zip(objective.DIRECTION_PATH_LOGIT_KEYS,objective._DIRECTION_PATH_SHAPES)}
+
+
+def test_direction_path_uniform_loss_matches_independent_closed_form_and_single_counts():
+    import math
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth();task,stats,_=_direction_path_metadata(truth);out=_direction_path_outputs()
+    sums=objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=task['fit_cutoff_ns'])
+    # Four known states:1/4; events at bins1,2,then two complete288-bin survivals.
+    assert float(sums['state_sum'])==pytest.approx(4*5*49*math.log(4))
+    assert float(sums['hazard_sum'])==pytest.approx(5*(1+2+288+288)*math.log(2))
+    assert float(sums['increment_sum'])==pytest.approx(4*(4*math.log(4)+44*math.log(2)))
+    assert int(sums['support_counts']['state_union_known_counts'].sum())==4*5*49
+    assert int(sums['support_counts']['hazard_risk_counts'].sum())==5*579
+    assert int(sums['support_counts']['increment_known_counts'].sum())==4*48
+    assert stats['global_TRAIN_M']==160+4*5*49+5*579+4*48
+
+
+def test_direction_path_unknown_side_has_zero_direct_gradient_but_activity_is_positive():
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth();truth['state_direction_known'][:]=False;truth['state_up'][:]=False
+    out=_direction_path_outputs();packet=objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=10**15)
+    packet['numerator'].backward()
+    assert torch.count_nonzero(out[objective.DIRECTION_PATH_LOGIT_KEYS[0]].grad)>0
+    assert torch.count_nonzero(out[objective.DIRECTION_PATH_LOGIT_KEYS[1]].grad)==0
+    assert torch.count_nonzero(out[objective.DIRECTION_PATH_LOGIT_KEYS[2]].grad)==0
+
+
+def test_direction_path_direction_only_is_exact_marginal_and_all_unknown_has_graph_zero():
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth();truth['state_activity_known'][:]=False;truth['state_activity'][:]=False
+    out=_direction_path_outputs(value=1.7);packet=objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=10**15)
+    logs=objective.direction_path_log_probabilities(model_output=out)['state_log_probabilities']
+    wanted=-torch.where(torch.from_numpy(truth['state_up']),torch.logsumexp(logs[...,[1,3]],-1),torch.logsumexp(logs[...,[0,2]],-1)).sum()
+    assert torch.equal(packet['state_sum'],wanted)
+    truth['state_direction_known'][:]=False;truth['state_up'][:]=False;truth['increment_known'][:]=False;truth['increment_sign'][:]=0
+    truth['increment_move_price'][:]=np.nan;truth['issue_direction_known'][:]=False;truth['current_direction_known'][:]=False
+    truth['risk_known_through_ns'][:]=-1;truth['first_event_observed'][:]=False;truth['first_event_time_ns'][:]=-1
+    truth['first_event_source_rows'][:]=-1;truth['first_event_id'][:]=b''
+    out=_direction_path_outputs();packet=objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=10**15)
+    packet['numerator'].backward();assert float(packet['numerator'])==0.
+    assert all(v.grad is not None and torch.count_nonzero(v.grad)==0 for v in out.values())
+
+
+def test_direction_path_hazard_is_normalized_monotone_and_stable_at_extreme_logits():
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    for value in (-1000.,0.,1000.):
+        decoded=objective.direction_path_log_probabilities(model_output=_direction_path_outputs(value=value))
+        event=decoded['hazard_log_event_probability'].exp();survival=decoded['hazard_log_survival'].exp()
+        assert torch.allclose(event.sum(-1)+survival[...,-1],torch.ones(4,5,dtype=torch.float64))
+        assert bool((torch.diff(decoded['first_turn_log_CDF'],dim=-1)>=0).all())
+        assert all(bool(torch.isfinite(v).all()) for v in decoded.values())
+
+
+def test_direction_path_stats_roundtrip_zero_support_is_exact_unfitted_uniform_reference():
+    import copy,json
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth();truth['state_activity'][:]=True
+    task,stats,base=_direction_path_metadata(truth);task=json.loads(json.dumps(task));stats=json.loads(json.dumps(stats))
+    assert objective.require_direction_path_task(task)==task
+    assert objective.require_direction_path_statistics(stats,direction_path_task_contract=task,base_joint_fit_statistics=base)==stats
+    quiet=objective.DIRECTION_PATH_LOGIT_KEYS[1]
+    assert np.all(np.asarray(stats['prior_fit_status'][quiet])==objective.DYNAMIC_PRIOR_UNFITTED_STATUS)
+    assert np.all(np.asarray(stats['factory_logits_float32'][quiet])==0)
+    assert np.all(np.asarray(stats['prior_probability_float64'][quiet])==.5)
+    bad=copy.deepcopy(stats);bad['prior_fit_status'][quiet][0][0]=objective.DYNAMIC_PRIOR_FITTED_STATUS
+    bad=objective._native_prior_seal({k:v for k,v in bad.items() if k!='contract_sha256'})
+    with pytest.raises(ValueError,match='DIRECTION_PATH_PRIOR_EXACT'):
+        objective.require_direction_path_statistics(bad,direction_path_task_contract=task,base_joint_fit_statistics=base)
+
+
+def test_direction_path_fixed_denominator_full_and_tail_sum_once_with_old50():
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    args=_joint_objective_inputs();truth=_direction_path_truth();truth['issue_ns']=args['truth']['issue_ns'].copy()
+    truth['risk_known_through_ns']=truth['issue_ns'][:,None]+np.full((4,5),288*300_000_000_000,np.int64)
+    for r in range(2):truth['first_event_time_ns'][r]=truth['issue_ns'][r]+(r+1)*300_000_000_000
+    task,stats,_=_direction_path_metadata(truth);task['fit_cutoff_ns']=args['fold_upper_ns']
+    task=objective._native_prior_seal({k:v for k,v in task.items() if k!='contract_sha256'})
+    stats=objective.direction_path_fit_statistics(direction_truth=truth,direction_path_task_contract=task,
+        base_joint_fit_statistics={'contract_sha256':'c'*64,'global_TRAIN_M':160})
+    args['model_output'].update({k:v.to(torch.float32) for k,v in _direction_path_outputs().items()});args['train_M']=stats['global_TRAIN_M']
+    packet=objective.direction_path_loss(**args,direction_truth=truth,direction_path_task_contract=task,direction_path_fit_statistics=stats)
+    assert float(packet['numerator'])==pytest.approx(float(packet['old50_sum']+packet['state_sum']+packet['hazard_sum']+packet['increment_sum']))
+    assert float(packet['loss'])==pytest.approx((4/96)*float(packet['numerator'])/stats['global_TRAIN_M'])
+    portions=[]
+    for sl in (slice(0,3),slice(3,4)):
+        sub=dict(args);sub['model_output']={k:v[sl] for k,v in args['model_output'].items()};sub['truth']={k:(v[sl] if isinstance(v,np.ndarray) else v) for k,v in args['truth'].items()}
+        sub['target_atr']=args['target_atr'][sl];sub['target_known']=args['target_known'][sl]
+        part=objective.direction_path_loss(**sub,direction_truth={k:v[sl] for k,v in truth.items()},direction_path_task_contract=task,direction_path_fit_statistics=stats)
+        portions.append(part['loss'])
+    assert float(sum(portions))==pytest.approx(float(packet['loss']))

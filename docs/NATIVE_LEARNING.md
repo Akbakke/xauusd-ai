@@ -1802,3 +1802,9 @@ koordinere vertens tilgjengelighet, verifisere fersk komplett tomgang og
 innrømme hver konkret nonforce-engangshandling. INTENT bevares før native
 shutdown; ingen force/retry eller automatisk jobbstart. Teknisk kode/PASS
 er fortsatt ikke egen70baseline, læring, generalisering eller økonomisk edge.
+
+### Tidsoppløst retningsbane (09.12)
+
+Den nye kildekontrakten er [DIRECTION_PATH_LEARNING_CONTRACT_20261209.json](DIRECTION_PATH_LEARNING_CONTRACT_20261209.json). Den definerer ekte framtidige faser ved49 klokker,288 M5-hazards for første vending og48 rå tilstøtende prisintervaller. UP10min→DOWN10min beholdes som begge bevegelser, aldri bare sluttens netto0. All input, gamle50/35fakta og native20-projeksjoner beholdes. Ingen nye pris-/nyttevekter eller støyterskler.
+
+Kandidaten har2321 rå outputs og egen DATA/statistikk/INITIAL. Baseline bruker eksisterende9000/8970-tak for den større nulloppdateringslesningen; alle hardware-/minne-/effekt-/temperaturvakter består. Gamle1800-profiler endres ikke. Kompakt truth/chunk-skåring hindrer kopiering av hele metadata-/F64-gridet. Sourcekontrakten, støtte/UNFITTED, kalibrering og faktiske to-leggsresultater skal kontrolleres før læringspåstander. Dette er proper komposittsupervisjon, ikke en bevist felles prisbanelov. Fint tidsforløp til240min og beholdt1440state/førsteevent er beregningsdomener, ingen maksimalholdetid.

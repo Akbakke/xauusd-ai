@@ -171,3 +171,224 @@ def test_dynamic_contract_is_JSON_canonical_before_sealing():
     assert set(contract['censor_codes'])=={str(v)for v in range(7)}
     assert contract['censor_codes']['2']=='source_gap'
     assert contract['censor_codes']['3']=='ATR_reset'
+
+
+# The direction-path candidate reuses the genuine fullstate owner above.
+def _path(tape, states, ids, *, cutoff=None, max_rows=None):
+    return owner.project_direction_path_targets(tape, states, tape.issue_ns[np.asarray(ids, np.int64)],
+        fold_upper_ns=tape.cutoff_ns if cutoff is None else int(cutoff), max_rows=max_rows)
+
+
+def test_direction_path_up10_down10_is_two_legs_even_at_zero_final_net(monkeypatch):
+    close = [98, 100, 102, 104, 102, 100]+[100]*300
+    tape, states = _build(monkeypatch, close)
+    saved = {k: v.tobytes() for k, v in states.arrays.items()}
+    monkeypatch.setattr(owner, 'build_dynamic_transition_tape',
+        lambda *_a, **_k: (_ for _ in ()).throw(AssertionError('FSM_REBUILD_FORBIDDEN')))
+    truth = _path(tape, states, [1])
+    assert truth['increment_known'][0, :4].all()
+    assert truth['increment_sign'][0, :4].tolist() == [1, 1, -1, -1]
+    assert truth['increment_move_price'][0, :4].tolist() == [2., 2., -2., -2.]
+    assert truth['increment_move_price'][0, :4].sum() == 0
+    assert truth['state_up'][0, 0, :4].tolist() == [True, True, False, False]
+    assert truth['first_event_observed'][0].all()
+    assert (truth['first_event_time_ns'][0] == tape.issue_ns[4]).all()
+    assert (truth['first_event_id'][0] == states.arrays['reversal_id'][4]).all()
+    hazard = owner.direction_path_hazard_truth(truth)
+    assert hazard['hazard_risk'][0, 0, :4].tolist() == [True, True, True, False]
+    assert hazard['hazard_event'][0, 0, :4].tolist() == [False, False, True, False]
+    assert hazard['hazard_event'].sum() == 5
+    assert {k: v.tobytes() for k, v in states.arrays.items()} == saved
+    assert len(truth) == 22 and truth['state_up'].shape == (1, 5, 49)
+    assert truth['endpoint_source_rows'].shape == (1, 49)
+    assert truth['first_event_id'].shape == (1, 5)
+    assert all(not a.flags.writeable for a in truth.values())
+    assert all(not a.flags.writeable for a in hazard.values())
+
+
+def test_direction_path_native_queries_match_unchanged_five_query_owner(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 104, 102, 100, 102]+[102]*305)
+    new = _path(tape, states, [1, 2])
+    old = _query(tape, states, [1, 2])
+    indices = owner.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES
+    for j in range(5):
+        for key in ('state_activity', 'state_activity_known', 'state_direction_known'):
+            assert np.array_equal(new[key][:, j, indices[j]], old[key][:, j])
+        up = new['state_up'][:, j, indices[j]]
+        assert np.array_equal(up, old['state_direction_known'][:, j] & (old['state_direction'][:, j] == 1))
+        assert np.array_equal(new['endpoint_source_rows'][:, indices[j]],
+            np.where(old['endpoint_observed'][:, j], old['source_rows']+np.asarray(owner.DYNAMIC_TRANSITION_HORIZONS)[j]//5, -1))
+    hazard = owner.direction_path_hazard_truth(new)
+    for j, k in enumerate(owner.DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES):
+        cdf = hazard['hazard_event'][:, j, :k+1].any(axis=1)
+        assert np.array_equal(cdf, old['first_turn'][:, j])
+    assert owner.DYNAMIC_TRANSITION_HORIZONS == (5, 15, 60, 240, 1440)
+
+
+def test_direction_path_increments_need_no_ATR_and_zero_is_known_NEUTRAL(monkeypatch):
+    tape, states = _build(monkeypatch, np.full(310, 100.), atr=np.nan)
+    truth = _path(tape, states, [1])
+    assert truth['increment_known'].all() and not truth['increment_sign'].any()
+    assert (truth['increment_move_price'] == 0).all()
+    assert truth['current_increment_known'].all() and not truth['current_increment_sign'].any()
+    assert not truth['issue_direction_known'].any()
+    assert not truth['first_event_observed'].any()
+    assert (truth['risk_known_through_ns'] == -1).all()
+    assert not owner.direction_path_hazard_truth(truth)['hazard_risk'].any()
+    # Exact zero range remains genuine quiet where the original rolling owner
+    # has enough observed bars, independently of raw increment NEUTRAL.
+    assert truth['state_activity_known'][0, 0].all()
+    assert not truth['state_activity'][0, 0].any()
+    assert not truth['state_direction_known'].any()
+
+
+def test_direction_path_first_bootstrap_confirmation_is_not_a_turn(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 100, 102]+[102]*300)
+    truth = _path(tape, states, [0])
+    assert not truth['current_direction_known'].any()
+    assert truth['state_direction_known'][0, :, 0].all()
+    assert truth['state_up'][0, :, 0].all()
+    assert not truth['first_event_observed'].any()
+    assert (truth['first_event_time_ns'] == -1).all()
+    assert (truth['first_event_source_rows'] == -1).all()
+    assert (truth['first_event_id'] == b'').all()
+    assert not owner.direction_path_hazard_truth(truth)['hazard_risk'].any()
+
+
+def test_direction_path_positive_before_later_gap_is_kept_and_gap_increments_unknown(monkeypatch):
+    clock = BASE+np.asarray([1, 2, 3, 6, 7, 8], np.int64)*T
+    tape, states = _build(monkeypatch, [100, 102, 100, 100, 102, 102], clock=clock)
+    truth = _path(tape, states, [1, 2])
+    assert truth['first_event_observed'][0].all()
+    assert (truth['first_event_time_ns'][0] == clock[2]).all()
+    assert not truth['first_event_observed'][1].any()
+    assert (truth['risk_known_through_ns'][1] == clock[2]).all()
+    hazard = owner.direction_path_hazard_truth(truth)
+    assert hazard['hazard_event'][0, :, 0].all()
+    assert hazard['hazard_risk'][0, :, 0].all() and not hazard['hazard_risk'][0, :, 1:].any()
+    assert not hazard['hazard_risk'][1].any()
+    assert truth['endpoint_source_rows'][0, :5].tolist() == [2, -1, -1, 3, 4]
+    assert truth['increment_known'][0, :5].tolist() == [True, False, False, False, True]
+    assert truth['increment_sign'][0, 4] == 1
+    assert np.isnan(truth['increment_move_price'][0, 1:4]).all()
+    assert not truth['increment_sign'][0, 1:4].any()
+
+
+def test_direction_path_ATR_reset_censors_risk_without_invented_event(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 104, 102, 100, 102], atr=[2, 2, np.nan, 2, 2, 2])
+    truth = _path(tape, states, [1])
+    assert truth['issue_direction_known'].all()
+    assert (truth['risk_known_through_ns'] == tape.issue_ns[1]).all()
+    assert not truth['first_event_observed'].any()
+    assert not owner.direction_path_hazard_truth(truth)['hazard_risk'].any()
+    assert truth['increment_known'][0, 0] and truth['increment_sign'][0, 0] == 1
+    assert not truth['state_direction_known'][0, :, 0].any()
+
+
+def test_direction_path_foldstrict_keeps_earlier_positive_without_maturing_1440(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 100, 100, 102, 102])
+    cutoff = int(tape.issue_ns[4])
+    truth = _path(tape, states, [1], cutoff=cutoff)
+    assert truth['first_event_observed'].all()
+    assert (truth['first_event_time_ns'] == tape.issue_ns[2]).all()
+    assert truth['endpoint_source_rows'][0, :4].tolist() == [2, 3, -1, -1]
+    assert not truth['state_activity_known'][:, :, 2:].any()
+    assert not truth['increment_known'][:, 2:].any()
+    assert np.isnan(truth['increment_move_price'][:, 2:]).all()
+    hazard = owner.direction_path_hazard_truth(truth)
+    assert hazard['hazard_event'][:, :, 0].all() and not hazard['hazard_risk'][:, :, 1:].any()
+
+
+def test_direction_path_event_exactly_at_foldcutoff_is_not_observed(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 102, 100, 102])
+    truth = _path(tape, states, [1], cutoff=int(tape.issue_ns[3]))
+    assert not truth['first_event_observed'].any()
+    hazard = owner.direction_path_hazard_truth(truth)
+    assert hazard['hazard_risk'][:, :, 0].all() and not hazard['hazard_risk'][:, :, 1:].any()
+    assert not hazard['hazard_event'].any()
+    assert not truth['increment_known'][:, 1:].any()
+
+
+def test_direction_path_tail_negative_risk_stops_at_last_known_close(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 103, 104, 104])
+    truth = _path(tape, states, [1])
+    assert (truth['risk_known_through_ns'] == tape.issue_ns[-1]).all()
+    hazard = owner.direction_path_hazard_truth(truth)
+    assert hazard['hazard_risk'][0, 0, :5].tolist() == [True, True, True, False, False]
+    assert not hazard['hazard_event'].any()
+    assert truth['increment_known'][0, :5].tolist() == [True, True, True, False, False]
+    assert truth['increment_sign'][0, :3].tolist() == [1, 1, 0]
+
+
+def test_direction_path_declared_closure_has_no_false_gap_and_no_filled_raw_closes(monkeypatch):
+    clock = np.asarray([pd.Timestamp(x).value for x in
+        ['2021-11-12T21:50Z', '2021-11-12T21:55Z', '2021-11-12T22:00Z', '2021-11-14T22:05Z']], np.int64)
+    tape, states = _build(monkeypatch, [100, 102, 103, 101], clock=clock)
+    truth = _path(tape, states, [1])
+    assert truth['issue_direction_known'].all()
+    assert not truth['first_event_observed'].any()  # reopening is later than 1440
+    assert (truth['risk_known_through_ns'] == clock[1]+288*T).all()
+    hazard = owner.direction_path_hazard_truth(truth)
+    assert hazard['hazard_risk'].all() and not hazard['hazard_event'].any()
+    assert truth['increment_known'][0, 0] and not truth['increment_known'][0, 1:].any()
+    assert (truth['endpoint_source_rows'][0, 1:] == -1).all()
+
+
+def test_direction_path_original_source_row_identity_is_not_prefix_position(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 104, 102, 100]+[100]*300)
+    rows = owner._owned(np.arange(len(tape.issue_ns), dtype=np.int64)*3+1000)
+    native = owner.NativeM5Targets(tape.issue_ns, rows, tape.ohlc, tape.source_gap, tape.bars_by_timeframe, tape.source_ref, tape.cutoff_ns)
+    # This synthetic build establishes an authentic matched fullstate for its
+    # deliberately sparse source identity; projection itself never builds.
+    states = owner.build_dynamic_transition_tape(native,
+        source_closure_contract=owner.dynamic_transition_contract()['closure_contract'], max_rows=len(rows))
+    truth = _path(native, states, [1])
+    assert truth['source_rows'][0] == rows[1]
+    assert truth['endpoint_source_rows'][0, 0] == rows[2]
+    assert truth['first_event_source_rows'][0, 0] == rows[3]
+
+
+def test_direction_path_lazy_hazard_chunk_selection_and_memory_bound(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 100, 102, 102])
+    small = _path(tape, states, [1, 2])
+    full = owner.direction_path_hazard_truth(small)
+    selected = owner.direction_path_hazard_truth(small, np.asarray([1], np.int64))
+    for key in full:
+        assert np.array_equal(selected[key], full[key][1:2])
+    empty = owner.direction_path_hazard_truth(small, slice(0, 0))
+    assert empty['hazard_risk'].shape == (0, 5, 288)
+    huge = {k: np.broadcast_to(v[0], (4097,)+v.shape[1:]) for k, v in small.items()}
+    with pytest.raises(ValueError, match='HAZARD_CHUNK_REQUIRED'):
+        owner.direction_path_hazard_truth(huge)
+    with pytest.raises(ValueError, match='HAZARD_CHUNK_BOUND'):
+        owner.direction_path_hazard_truth(huge, slice(None))
+    selected = owner.direction_path_hazard_truth(huge, np.asarray([0, 4096], np.int64))
+    assert selected['hazard_risk'].shape == (2, 5, 288)
+    with pytest.raises(ValueError, match='HAZARD_CHUNK_BOUND'):
+        owner.direction_path_hazard_truth(small, np.asarray([0, 0], np.int64))
+
+
+def test_direction_path_rejects_unmatched_tape_issue_and_row_bound(monkeypatch):
+    tape, states = _build(monkeypatch, [100, 102, 100, 102])
+    different = _tape([100, 102, 100, 104])
+    with pytest.raises(ValueError, match='AUTHENTIC_FULLSTATE'):
+        _path(different, states, [1])
+    with pytest.raises(ValueError, match='ROW_BOUND'):
+        _path(tape, states, [1, 2], max_rows=1)
+    with pytest.raises(ValueError, match='EXACT_ISSUES'):
+        owner.project_direction_path_targets(tape, states, np.asarray([tape.issue_ns[-1]+T]),
+            fold_upper_ns=tape.cutoff_ns)
+    with pytest.raises(ValueError, match='ISSUE_AXIS'):
+        _path(tape, states, [2, 1])
+
+
+def test_direction_path_contract_is_JSON_canonical_and_compact():
+    import json
+    spec = owner.direction_path_target_contract()
+    assert json.loads(json.dumps(spec, sort_keys=True, allow_nan=False)) == spec
+    assert spec['design_sha256'] == 'ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc'
+    assert spec['state_horizon_minutes'] == list(range(5, 241, 5))+[1440]
+    assert spec['hazard_horizon_minutes'] == list(range(5, 1441, 5))
+    assert len(spec['compact_array_dtypes']) == 22
+    assert [k for k, v in spec['compact_array_dtypes'].items() if v == '|S64'] == ['first_event_id']
+    assert spec['training_or_trade_authority'] is False

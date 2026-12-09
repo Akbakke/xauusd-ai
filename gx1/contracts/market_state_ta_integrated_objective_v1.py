@@ -1397,3 +1397,309 @@ def dynamic_state_transition_loss(*, model_output, truth, target_atr, target_kno
         'base_joint': base, 'dynamic': extra, 'observed_denominator': observed,
         'frozen_TRAIN_M': train_M, 'zero_loss_anchor': base['zero_loss_anchor'] + extra['zero_loss_anchor'],
         'all_null_batch': not bool(observed), 'skip_update': not bool(observed), 'optimizer_step_allowed': bool(observed)}
+
+
+# Explicit chronological direction-path candidate. Legacy 50/70 APIs above stay unchanged.
+DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_path_v1'
+DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_path'
+from gx1.contracts.market_state_native_m5_targets_v1 import (
+    DIRECTION_PATH_STATE_HORIZONS, DIRECTION_PATH_HAZARD_HORIZONS,
+    DIRECTION_PATH_INCREMENT_HORIZONS, DIRECTION_PATH_ARRAY_DTYPES)
+DIRECTION_PATH_LOGIT_KEYS = ('direction_path_activity_logit', 'direction_path_quiet_up_logit',
+    'direction_path_active_up_logit', 'direction_path_first_turn_hazard_logit',
+    'direction_path_increment_nonzero_logit', 'direction_path_increment_up_logit')
+_DIRECTION_PATH_SHAPES = ((5, 49), (5, 49), (5, 49), (5, 288), (48,), (48,))
+_DIRECTION_PATH_ARRAYS = {
+    'issue_ns': ('<i8', ()), 'source_rows': ('<i8', ()),
+    'endpoint_source_rows': ('<i8', (49,)),
+    **{k: ('|b1', (5, 49)) for k in ('state_activity', 'state_activity_known', 'state_up', 'state_direction_known')},
+    'first_event_observed': ('|b1', (5,)), 'first_event_time_ns': ('<i8', (5,)),
+    'first_event_source_rows': ('<i8', (5,)), 'first_event_id': ('|S64', (5,)),
+    'risk_known_through_ns': ('<i8', (5,)), 'issue_direction_known': ('|b1', (5,)),
+    'increment_sign': ('|i1', (48,)), 'increment_known': ('|b1', (48,)),
+    'increment_move_price': ('<f8', (48,)),
+    **{k: ('|b1', (5,)) for k in ('current_activity', 'current_activity_known', 'current_up', 'current_direction_known')},
+    'current_increment_sign': ('|i1', ()), 'current_increment_known': ('|b1', ())}
+# Dtypes/grids belong to the target owner; only consumer tail shapes live here.
+_DIRECTION_PATH_ARRAYS = {k:(DIRECTION_PATH_ARRAY_DTYPES[k],tail) for k,(_,tail) in _DIRECTION_PATH_ARRAYS.items()}
+
+
+def _direction_path_target_contract():
+    from gx1.contracts.market_state_native_m5_targets_v1 import direction_path_target_contract
+    return direction_path_target_contract()
+
+
+def _direction_path_array_headers(truth, chunk_rows=96):
+    """Hash C-order array bytes without a full-population bytes/cast allocation."""
+    _native_future_state_need(type(chunk_rows) is int and 0 < chunk_rows <= 4096, 'DIRECTION_PATH_CHUNK')
+    result = {}
+    for key in _DIRECTION_PATH_ARRAYS:
+        a = truth[key]; digest = hashlib.sha256()
+        for start in range(0, len(a), chunk_rows):
+            digest.update(memoryview(np.ascontiguousarray(a[start:start+chunk_rows])).cast('B'))
+        result[key] = {'shape': list(a.shape), 'dtype': a.dtype.str, 'sha256': digest.hexdigest()}
+    return result
+
+
+def direction_path_task_contract(*, base_task_contract, base_target_certificate,
+        base_fit_statistics, source_refs, array_headers, lower_ns):
+    """Bind the prior published target certificate and exact old50 population."""
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as base
+    task, cert, stats = base.require_joint_model_data(base_task_contract, base_target_certificate, base_fit_statistics)
+    _native_future_state_need(lower_ns == task['lower_ns'], 'DIRECTION_PATH_BASE_LOWER')
+    return require_direction_path_task(_native_prior_seal({
+        'schema_version': DIRECTION_PATH_SCHEMA + '_task', 'model_function': DIRECTION_PATH_MODEL_FUNCTION,
+        'target_contract': _direction_path_target_contract(),
+        'base_joint_task_contract_sha256': task['contract_sha256'],
+        'base_joint_target_certificate_sha256': cert['contract_sha256'],
+        'base_joint_fit_statistics_sha256': stats['contract_sha256'],
+        **{k: task[k] for k in ('rows', 'lower_ns', 'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256')},
+        'source_refs': source_refs, 'array_headers': array_headers,
+        'timeframes': list(TIMEFRAMES), 'nominal_batch_rows': 96, 'training_admitted': False}))
+
+
+def require_direction_path_task(value):
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as base
+    need = _native_future_state_need
+    keys = {'schema_version', 'model_function', 'target_contract', 'base_joint_task_contract_sha256',
+        'base_joint_target_certificate_sha256', 'base_joint_fit_statistics_sha256', 'rows', 'lower_ns',
+        'fit_cutoff_ns', 'issue_ns_sha256', 'source_rows_sha256', 'source_refs', 'array_headers',
+        'timeframes', 'nominal_batch_rows', 'training_admitted', 'contract_sha256'}
+    need(type(value) is dict and set(value) == keys and value['contract_sha256'] ==
+        _dynamic_sha({k:v for k,v in value.items() if k != 'contract_sha256'}), 'DIRECTION_PATH_TASK_SEAL')
+    need(value['schema_version'] == DIRECTION_PATH_SCHEMA+'_task'
+        and value['model_function'] == DIRECTION_PATH_MODEL_FUNCTION
+        and value['target_contract'] == _direction_path_target_contract()
+        and value['timeframes'] == list(TIMEFRAMES) and type(value['nominal_batch_rows']) is int
+        and value['nominal_batch_rows'] == 96 and value['training_admitted'] is False, 'DIRECTION_PATH_TASK_IDENTITY')
+    n, lo, hi = (value[k] for k in ('rows','lower_ns','fit_cutoff_ns'))
+    need(type(n) is int and n > 0 and type(lo) is int and type(hi) is int
+        and 0 < lo < hi <= int(np.datetime64('2026-01-01','ns').astype(np.int64))
+        and lo % 300_000_000_000 == hi % 300_000_000_000 == 0, 'DIRECTION_PATH_TRAIN_POPULATION')
+    for k in ('issue_ns_sha256','source_rows_sha256','base_joint_task_contract_sha256',
+              'base_joint_target_certificate_sha256','base_joint_fit_statistics_sha256'):
+        need(base._hash(value[k]), 'DIRECTION_PATH_TASK_HASH:'+k)
+    need(type(value['source_refs']) is dict and set(value['source_refs']) ==
+        {'native_source','direction_path_target_arrays','direction_path_target_certificate'}, 'DIRECTION_PATH_SOURCE_ROLES')
+    for ref in value['source_refs'].values(): base._ref(ref)
+    headers = value['array_headers']
+    need(type(headers) is dict and set(headers) == set(_DIRECTION_PATH_ARRAYS), 'DIRECTION_PATH_HEADER_KEYS')
+    for key, (dtype, tail) in _DIRECTION_PATH_ARRAYS.items():
+        h = headers[key]
+        need(type(h) is dict and set(h) == {'shape','dtype','sha256'} and h['shape'] == [n,*tail]
+            and h['dtype'] == dtype and base._hash(h['sha256']), 'DIRECTION_PATH_HEADER:'+key)
+    need(all(headers[k]['sha256'] == value[k+'_sha256'] for k in ('issue_ns','source_rows')), 'DIRECTION_PATH_AXES')
+    return json.loads(json.dumps(value, allow_nan=False))
+
+
+def _direction_path_truth(truth, *, rows, fold_upper_ns):
+    """Validate compact labels only; dense risk arrays are bounded owner projections."""
+    need = _native_future_state_need; tick = 300_000_000_000
+    need(type(truth) is dict and type(fold_upper_ns) is int and fold_upper_ns > 0, 'DIRECTION_PATH_TRUTH')
+    for k,(dtype,tail) in _DIRECTION_PATH_ARRAYS.items():
+        a = truth.get(k)
+        need(isinstance(a,np.ndarray) and a.dtype.str == dtype and a.shape == (rows,*tail), 'DIRECTION_PATH_TRUTH:'+k)
+    issue = truth['issue_ns']; ak,a,dk,u = (truth[k] for k in
+        ('state_activity_known','state_activity','state_direction_known','state_up'))
+    endpoint = issue[:,None] + np.asarray(DIRECTION_PATH_STATE_HORIZONS,np.int64)[None]*60_000_000_000
+    need(rows > 0 and np.all(issue > 0) and np.all(issue % tick == 0) and np.all(np.diff(issue) > 0)
+        and np.all(issue < fold_upper_ns) and np.all(truth['source_rows'] >= 0)
+        and np.all(np.diff(truth['source_rows']) > 0), 'DIRECTION_PATH_ISSUE_AXIS')
+    need(not np.any(a & ~ak) and not np.any(u & ~dk)
+        and not np.any((ak|dk) & (endpoint[:,None,:] >= fold_upper_ns))
+        and not np.any((ak|dk) & (truth['endpoint_source_rows'][:,None,:] <= truth['source_rows'][:,None,None])), 'DIRECTION_PATH_STATE_MATURITY')
+    known = truth['increment_known']; sign = truth['increment_sign']; move = truth['increment_move_price']
+    need(np.isin(sign,(-1,0,1)).all() and np.all(sign[~known] == 0)
+        and np.isfinite(move[known]).all() and np.array_equal(np.sign(move[known]).astype(np.int8),sign[known])
+        and not np.any(known & (endpoint[:,:48] >= fold_upper_ns)), 'DIRECTION_PATH_INCREMENT_DOMAIN')
+    seen = truth['first_event_observed']; event = truth['first_event_time_ns']; risk = truth['risk_known_through_ns']
+    origin = issue[:,None]; max_end = origin + 1440*60_000_000_000
+    need(np.all(np.where(truth['issue_direction_known'],risk >= origin,risk == -1))
+        and np.all(risk <= max_end) and np.all(risk < fold_upper_ns)
+        and not np.any(seen & ~truth['issue_direction_known'])
+        and np.all(event[seen] > np.broadcast_to(origin,event.shape)[seen])
+        and np.all(event[seen] <= risk[seen]) and np.all(event[seen] % tick == 0)
+        and np.all(event[~seen] == -1) and np.all(truth['first_event_source_rows'][seen] >= 0)
+        and np.all(truth['first_event_id'][seen] != b'') and np.all(truth['first_event_id'][~seen] == b''),
+        'DIRECTION_PATH_FIRST_EVENT_DOMAIN')
+    need(np.array_equal(truth['issue_direction_known'],truth['current_direction_known'])
+        and not np.any(truth['current_activity'] & ~truth['current_activity_known'])
+        and not np.any(truth['current_up'] & ~truth['current_direction_known'])
+        and np.isin(truth['current_increment_sign'],(-1,0,1)).all(), 'DIRECTION_PATH_CURRENT_DOMAIN')
+    return ak,a,dk,u
+
+
+def _direction_path_hazard_truth(truth, row_selection=None):
+    from gx1.contracts.market_state_native_m5_targets_v1 import direction_path_hazard_truth
+    return direction_path_hazard_truth(truth, row_selection=row_selection)
+
+
+def direction_path_fit_statistics(*, direction_truth, direction_path_task_contract,
+        base_joint_fit_statistics, chunk_rows=96):
+    task = require_direction_path_task(direction_path_task_contract); need = _native_future_state_need
+    need(base_joint_fit_statistics['contract_sha256'] == task['base_joint_fit_statistics_sha256'], 'DIRECTION_PATH_BASE_STATISTICS')
+    n = task['rows']; need(type(chunk_rows) is int and 0 < chunk_rows <= 4096, 'DIRECTION_PATH_CHUNK')
+    need(_direction_path_array_headers(direction_truth,chunk_rows) == task['array_headers'], 'DIRECTION_PATH_MATERIALIZED_HEADERS')
+    counts = {k:np.zeros((*shape,2),np.int64) for k,shape in zip(DIRECTION_PATH_LOGIT_KEYS,_DIRECTION_PATH_SHAPES)}
+    state_counts=np.zeros((5,49),np.int64); hazard_counts=np.zeros((5,288),np.int64); increment_counts=np.zeros(48,np.int64)
+    for start in range(0,n,chunk_rows):
+        stop=min(start+chunk_rows,n); batch={k:direction_truth[k][start:stop] for k in _DIRECTION_PATH_ARRAYS}
+        ak,a,dk,u=_direction_path_truth(batch,rows=stop-start,fold_upper_ns=task['fit_cutoff_ns'])
+        hazard=_direction_path_hazard_truth(batch); risk,event=hazard['hazard_risk'],hazard['hazard_event']
+        ik=batch['increment_known']; nonzero=batch['increment_sign']!=0; iup=batch['increment_sign']>0
+        masks=(ak,ak&~a&dk,ak&a&dk,risk,ik,ik&nonzero); labels=(a,u,u,event,nonzero,iup)
+        for key,mask,label in zip(DIRECTION_PATH_LOGIT_KEYS,masks,labels):
+            counts[key][...,0]+=(mask&~label).sum(axis=0,dtype=np.int64)
+            counts[key][...,1]+=(mask&label).sum(axis=0,dtype=np.int64)
+        state_counts+=(ak|dk).sum(axis=0,dtype=np.int64);hazard_counts+=risk.sum(axis=0,dtype=np.int64);increment_counts+=ik.sum(axis=0,dtype=np.int64)
+    # Chunk boundaries must not hide duplicate/out-of-order issues or source rows.
+    need(np.all(np.diff(direction_truth['issue_ns'])>0) and np.all(np.diff(direction_truth['source_rows'])>0)
+        and np.all(direction_truth['issue_ns']>=task['lower_ns']), 'DIRECTION_PATH_FULL_AXES')
+    probabilities={};logits={};statuses={}
+    for k,c in counts.items():
+        p=(c[...,1]+1)/(c.sum(axis=-1)+2)
+        probabilities[k]=p.tolist();logits[k]=(np.log(p)-np.log1p(-p)).astype(np.float32).astype(np.float64).tolist()
+        statuses[k]=np.where(c.sum(axis=-1)>0,DYNAMIC_PRIOR_FITTED_STATUS,DYNAMIC_PRIOR_UNFITTED_STATUS).tolist()
+    base_m=base_joint_fit_statistics['global_TRAIN_M']
+    value=_native_prior_seal({'schema_version':DIRECTION_PATH_SCHEMA+'_FIT_statistics',
+        'direction_path_task_contract_sha256':task['contract_sha256'],
+        'base_joint_fit_statistics_sha256':task['base_joint_fit_statistics_sha256'],
+        **{k:task[k] for k in ('rows','fit_cutoff_ns','issue_ns_sha256','source_rows_sha256')},
+        'nominal_batch_rows':96,'prior_class_counts':{k:c.tolist() for k,c in counts.items()},
+        'prior_probability_float64':probabilities,'factory_logits_float32':logits,'prior_fit_status':statuses,
+        'state_union_known_counts':state_counts.tolist(),'hazard_risk_counts':hazard_counts.tolist(),
+        'increment_known_counts':increment_counts.tolist(),'base_global_TRAIN_M':base_m,
+        'global_TRAIN_M':base_m+int(state_counts.sum()+hazard_counts.sum()+increment_counts.sum()),
+        'zero_support_policy':'UNFITTED_uniform_pseudocount_reference_not_fitted_or_learned',
+        'prior_style':'canonical_Laplace_one_positive_plus1_total_plus2_no_label_pseudocounts',
+        'input_normalization_refit':False,'SCORE_statistics':False,'TEST_rows':0,
+        'target_statistics_fits':1,'training_admitted':False})
+    return require_direction_path_statistics(value,direction_path_task_contract=task,base_joint_fit_statistics=base_joint_fit_statistics)
+
+
+def require_direction_path_statistics(value, *, direction_path_task_contract, base_joint_fit_statistics):
+    task=require_direction_path_task(direction_path_task_contract);need=_native_future_state_need
+    keys={'schema_version','direction_path_task_contract_sha256','base_joint_fit_statistics_sha256','rows','fit_cutoff_ns',
+        'issue_ns_sha256','source_rows_sha256','nominal_batch_rows','prior_class_counts','prior_probability_float64',
+        'factory_logits_float32','prior_fit_status','state_union_known_counts','hazard_risk_counts','increment_known_counts',
+        'base_global_TRAIN_M','global_TRAIN_M','zero_support_policy','prior_style','input_normalization_refit',
+        'SCORE_statistics','TEST_rows','target_statistics_fits','training_admitted','contract_sha256'}
+    need(type(value) is dict and set(value)==keys and value['contract_sha256']==_dynamic_sha({k:v for k,v in value.items() if k!='contract_sha256'}), 'DIRECTION_PATH_STATS_SEAL')
+    need(value['schema_version']==DIRECTION_PATH_SCHEMA+'_FIT_statistics'
+        and value['direction_path_task_contract_sha256']==task['contract_sha256']
+        and value['base_joint_fit_statistics_sha256']==task['base_joint_fit_statistics_sha256']==base_joint_fit_statistics['contract_sha256']
+        and all(value[k]==task[k] for k in ('rows','fit_cutoff_ns','issue_ns_sha256','source_rows_sha256','nominal_batch_rows')), 'DIRECTION_PATH_STATS_IDENTITY')
+    n=task['rows'];counts={}
+    for field in ('prior_class_counts','prior_probability_float64','factory_logits_float32','prior_fit_status'):
+        need(type(value[field]) is dict and set(value[field])==set(DIRECTION_PATH_LOGIT_KEYS),'DIRECTION_PATH_PRIOR_KEYS')
+    for k,shape in zip(DIRECTION_PATH_LOGIT_KEYS,_DIRECTION_PATH_SHAPES):
+        c=np.asarray(value['prior_class_counts'][k]);need(c.shape==(*shape,2) and c.dtype.kind in 'iu'
+            and np.all(c>=0) and np.all(c.sum(axis=-1)<=n),'DIRECTION_PATH_PRIOR_COUNTS')
+        p=(c[...,1]+1)/(c.sum(axis=-1)+2);z=(np.log(p)-np.log1p(-p)).astype(np.float32).astype(np.float64)
+        status=np.where(c.sum(axis=-1)>0,DYNAMIC_PRIOR_FITTED_STATUS,DYNAMIC_PRIOR_UNFITTED_STATUS).tolist()
+        need(value['prior_probability_float64'][k]==p.tolist() and value['factory_logits_float32'][k]==z.tolist()
+            and value['prior_fit_status'][k]==status,'DIRECTION_PATH_PRIOR_EXACT')
+        counts[k]=c
+    supports=[]
+    for key,shape in (('state_union_known_counts',(5,49)),('hazard_risk_counts',(5,288)),('increment_known_counts',(48,))):
+        c=np.asarray(value[key]);need(c.shape==shape and c.dtype.kind in 'iu' and np.all(c>=0) and np.all(c<=n),'DIRECTION_PATH_SUPPORT_COUNTS');supports.append(c)
+    a,q,s,h,c,u=(counts[k] for k in DIRECTION_PATH_LOGIT_KEYS)
+    need(np.all(a.sum(-1)<=supports[0]) and np.all(q.sum(-1)<=a[...,0]) and np.all(s.sum(-1)<=a[...,1])
+        and np.array_equal(h.sum(-1),supports[1]) and np.array_equal(c.sum(-1),supports[2])
+        and np.array_equal(u.sum(-1),c[...,1]),'DIRECTION_PATH_SUPPORT_SUBSETS')
+    need(type(value['base_global_TRAIN_M']) is int and value['base_global_TRAIN_M']==base_joint_fit_statistics['global_TRAIN_M']>0
+        and type(value['global_TRAIN_M']) is int and value['global_TRAIN_M']==value['base_global_TRAIN_M']+sum(int(c.sum()) for c in supports)
+        and value['zero_support_policy']=='UNFITTED_uniform_pseudocount_reference_not_fitted_or_learned'
+        and value['prior_style']=='canonical_Laplace_one_positive_plus1_total_plus2_no_label_pseudocounts'
+        and value['input_normalization_refit'] is value['SCORE_statistics'] is value['training_admitted'] is False
+        and type(value['TEST_rows']) is int and value['TEST_rows']==0
+        and type(value['target_statistics_fits']) is int and value['target_statistics_fits']==1, 'DIRECTION_PATH_FIXED_M_SCOPE')
+    return json.loads(json.dumps(value,allow_nan=False))
+
+
+def direction_path_objective_contract(*, direction_path_task_contract, base_joint_objective_contract):
+    task=require_direction_path_task(direction_path_task_contract)
+    return _native_prior_seal({'schema_version':DIRECTION_PATH_SCHEMA+'_objective','model_function':DIRECTION_PATH_MODEL_FUNCTION,
+        'direction_path_task_contract_sha256':task['contract_sha256'],
+        'base_joint_objective_contract_sha256':base_joint_objective_contract['contract_sha256'],
+        'raw_scalar_outputs':2321,'state_class_order':list(DYNAMIC_CLASS_ORDER),
+        'state':'coarsened_fourstate_union_one_observation','hazard':'observed_at_risk_M5_bins_first_event_stops_risk',
+        'increment':'known_ternary_DOWN_NEUTRAL_UP_one_observation',
+        'numerator':'unaveraged_old50_plus_state_plus_hazard_plus_increment',
+        'denominator':'frozen_full_TRAIN_M_old50_plus_state_union_plus_hazard_risk_plus_increment_known',
+        'batch_loss':'(TRAIN_rows/96)*numerator/global_TRAIN_M_including_tail',
+        'native20_diagnostic_views_only':True,'global_joint_path_law_claimed':False,
+        'task_class_horizon_utility_weights':False,'future_metadata_as_model_input':False,'training_admitted':False})
+
+
+def _direction_path_outputs(model_output):
+    values=[model_output.get(k) for k in DIRECTION_PATH_LOGIT_KEYS];first=values[0];need=_native_future_state_need
+    need(isinstance(first,torch.Tensor) and first.dtype in (torch.float32,torch.float64)
+        and first.ndim==3 and first.shape[0]>0,'DIRECTION_PATH_OUTPUT_ROWS')
+    for v,tail in zip(values,_DIRECTION_PATH_SHAPES):
+        need(isinstance(v,torch.Tensor) and v.dtype==first.dtype and v.device==first.device
+            and v.shape==(len(first),*tail) and bool(torch.isfinite(v).all()),'DIRECTION_PATH_OUTPUT_STORAGE')
+    return values
+
+
+def direction_path_log_probabilities(*, model_output):
+    a,q,s,h,c,u=(v.to(torch.float64) for v in _direction_path_outputs(model_output));f=torch.nn.functional.logsigmoid
+    state=torch.stack((f(-a)+f(-q),f(-a)+f(q),f(a)+f(-s),f(a)+f(s)),dim=-1)
+    survival=torch.cumsum(f(-h),dim=-1);before=torch.cat((torch.zeros_like(survival[...,:1]),survival[...,:-1]),dim=-1)
+    event=f(h)+before;cdf=torch.logcumsumexp(event,dim=-1)
+    increment=torch.stack((f(c)+f(-u),f(-c),f(c)+f(u)),dim=-1)
+    return {'state_log_probabilities':state,'hazard_log_survival':survival,'hazard_log_event_probability':event,
+        'first_turn_log_CDF':cdf,'first_turn_CDF_logit':cdf-survival,'increment_log_probabilities':increment}
+
+
+def direction_path_loss_sums(*, model_output, direction_truth, fold_upper_ns):
+    values=_direction_path_outputs(model_output);n=len(values[0]);device=values[0].device
+    ak,a,dk,u=(torch.as_tensor(v,device=device) for v in _direction_path_truth(direction_truth,rows=n,fold_upper_ns=fold_upper_ns))
+    hazards=_direction_path_hazard_truth(direction_truth);risk,event=(torch.as_tensor(hazards[k],device=device) for k in ('hazard_risk','hazard_event'))
+    # Training needs no survival/CDF tensor; only selected hazard BCE enters loss.
+    za,zq,zs,_,zc,zu=(v.to(torch.float64) for v in values);f=torch.nn.functional.logsigmoid
+    logp=torch.stack((f(-za)+f(-zq),f(-za)+f(zq),f(za)+f(-zs),f(za)+f(zs)),dim=-1)
+    increment_logp=torch.stack((f(zc)+f(-zu),f(-zc),f(zc)+f(zu)),dim=-1)
+    zero=sum(v.reshape(-1)[:0].sum().to(torch.float64) for v in values)
+    both=ak&dk;only_a=ak&~dk;only_d=dk&~ak;label=a.long()*2+u.long()
+    state_values=torch.zeros_like(values[0],dtype=torch.float64)
+    state_values[both]=-logp[both].gather(1,label[both].unsqueeze(1)).squeeze(1)
+    state_values[only_a]=torch.nn.functional.softplus(torch.where(a[only_a],-values[0][only_a],values[0][only_a]).to(torch.float64))
+    mode_up=torch.logsumexp(logp[only_d][:,[1,3]],dim=-1);mode_down=torch.logsumexp(logp[only_d][:,[0,2]],dim=-1)
+    state_values[only_d]=-torch.where(u[only_d],mode_up,mode_down)
+    state_sum=state_values.sum()+zero
+    hazard_sum=torch.nn.functional.softplus(torch.where(event[risk],-values[3][risk],values[3][risk]).to(torch.float64)).sum()+zero
+    known=torch.as_tensor(direction_truth['increment_known'],device=device);sign=torch.as_tensor(direction_truth['increment_sign'],device=device)
+    increment_sum=-increment_logp[known].gather(1,(sign[known].long()+1)[:,None]).sum()+zero
+    numerator=state_sum+hazard_sum+increment_sum
+    _native_future_state_need(bool(torch.isfinite(numerator)),'DIRECTION_PATH_FINITE_NUMERATOR')
+    return {'numerator':numerator,'state_sum':state_sum,'hazard_sum':hazard_sum,'increment_sum':increment_sum,
+        'state_loss_sums':state_values.sum(dim=0),'support_counts':{'state_union_known_counts':(ak|dk).sum(dim=0),
+        'hazard_risk_counts':risk.sum(dim=0),'increment_known_counts':known.sum(dim=0)},'zero_loss_anchor':zero}
+
+
+def direction_path_loss(*, model_output, truth, target_atr, target_known, fold_upper_ns,
+        observation_contracts, fit_rms_atr, train_known_counts, train_state_known_counts,
+        train_M, fit_rows, direction_truth, direction_path_task_contract, direction_path_fit_statistics,
+        nominal_batch_rows=96):
+    task=require_direction_path_task(direction_path_task_contract);need=_native_future_state_need
+    base_m=int(train_state_known_counts[0].sum())+int(train_known_counts.sum())
+    stats=require_direction_path_statistics(direction_path_fit_statistics,direction_path_task_contract=task,
+        base_joint_fit_statistics={'contract_sha256':task['base_joint_fit_statistics_sha256'],'global_TRAIN_M':base_m})
+    need(set(model_output)==_JOINT_STATE_PATH_OUTPUTS|set(DIRECTION_PATH_LOGIT_KEYS)
+        and type(train_M) is int and train_M==stats['global_TRAIN_M'] and fit_rows==task['rows']
+        and fold_upper_ns==task['fit_cutoff_ns'] and nominal_batch_rows==96,'DIRECTION_PATH_LOSS_IDENTITY')
+    base=joint_state_path_loss(model_output={k:model_output[k] for k in _JOINT_STATE_PATH_OUTPUTS},truth=truth,
+        target_atr=target_atr,target_known=target_known,fold_upper_ns=fold_upper_ns,observation_contracts=observation_contracts,
+        fit_rms_atr=fit_rms_atr,train_known_counts=train_known_counts,train_state_known_counts=train_state_known_counts,
+        train_M=base_m,fit_rows=fit_rows,nominal_batch_rows=nominal_batch_rows)
+    extra=direction_path_loss_sums(model_output=model_output,direction_truth=direction_truth,fold_upper_ns=fold_upper_ns)
+    for k,c in extra['support_counts'].items():
+        need(bool((c<=torch.as_tensor(stats[k],device=c.device)).all()),'DIRECTION_PATH_BATCH_SUPPORT')
+    observed=base['observed_denominator']+sum(int(c.sum()) for c in extra['support_counts'].values())
+    numerator=base['numerator']+extra['numerator']
+    return {'loss':(fit_rows/96)*numerator/train_M if observed else None,'numerator':numerator,'old50_sum':base['numerator'],
+        **{k:extra[k] for k in ('state_sum','hazard_sum','increment_sum','support_counts')},
+        'base_joint':base,'direction_path':extra,'observed_denominator':observed,'frozen_TRAIN_M':train_M,
+        'zero_loss_anchor':base['zero_loss_anchor']+extra['zero_loss_anchor'],
+        'all_null_batch':not bool(observed),'skip_update':not bool(observed),'optimizer_step_allowed':bool(observed)}

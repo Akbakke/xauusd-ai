@@ -1193,3 +1193,248 @@ def gather_dynamic_transition(native_tape, state_tape, issue_ns, *, fold_upper_n
     result.update(dynamic_transition_contract=dynamic_transition_contract(),
                   source_identity=_dynamic_plain(state_tape.metadata['source_identity']), model_input=False)
     return result
+
+
+# Explicit direction-path candidate. Existing dynamic/native APIs above retain
+# their numerical identities, defaults and five native queries unchanged.
+DIRECTION_PATH_TARGET_SCHEMA = 'gx1_native_m5_direction_path_targets_v1'
+DIRECTION_PATH_DESIGN_SHA256 = 'ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc'
+DIRECTION_PATH_STATE_HORIZONS = tuple(range(5, 241, 5)) + (1440,)
+DIRECTION_PATH_HAZARD_HORIZONS = tuple(range(5, 1441, 5))
+DIRECTION_PATH_INCREMENT_HORIZONS = tuple(range(5, 241, 5))
+DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES = (0, 2, 11, 47, 48)
+DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES = (0, 2, 11, 47, 287)
+DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS = 4096
+DIRECTION_PATH_ARRAY_DTYPES = {
+    'issue_ns': '<i8', 'source_rows': '<i8', 'endpoint_source_rows': '<i8',
+    'state_activity': '|b1', 'state_activity_known': '|b1',
+    'state_up': '|b1', 'state_direction_known': '|b1',
+    'first_event_observed': '|b1', 'first_event_time_ns': '<i8',
+    'first_event_source_rows': '<i8', 'first_event_id': '|S64',
+    'risk_known_through_ns': '<i8', 'issue_direction_known': '|b1',
+    'current_activity': '|b1', 'current_activity_known': '|b1',
+    'current_up': '|b1', 'current_direction_known': '|b1',
+    'current_increment_sign': '|i1', 'current_increment_known': '|b1',
+    'increment_sign': '|i1', 'increment_known': '|b1', 'increment_move_price': '<f8'}
+
+
+def direction_path_target_contract():
+    """Pure sealed semantic/layout identity; never reads a design or payload."""
+    value = {
+        'schema_version': DIRECTION_PATH_TARGET_SCHEMA,
+        'design_sha256': DIRECTION_PATH_DESIGN_SHA256,
+        'state_contract_sha256': dynamic_transition_contract()['contract_sha256'],
+        'timeframes': list(TIMEFRAMES),
+        'state_horizon_minutes': list(DIRECTION_PATH_STATE_HORIZONS),
+        'hazard_horizon_minutes': list(DIRECTION_PATH_HAZARD_HORIZONS),
+        'increment_horizon_minutes': list(DIRECTION_PATH_INCREMENT_HORIZONS),
+        'native_state_query_indices': list(DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES),
+        'native_hazard_query_indices': list(DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES),
+        'compact_array_dtypes': dict(DIRECTION_PATH_ARRAY_DTYPES),
+        'state': 'unchanged_causal_fullstate_snapshots_at_exact_future_M5_closes_no_FSM_rebuild',
+        'state_shape': 'N_5_49',
+        'endpoint_source_rows': 'N_49_original_native_source_row_minus1_absent_or_immature',
+        'first_event': 'first_real_confirmed_opposite_after_issue_in_same_FSM_segment_once_N_5',
+        'risk': 'known_through_min_1440_fold_exclusive_gap_ATRreset_or_source_tail_minus1_unknown_issue_mode',
+        'hazard': 'event_bin_included_observed_at_risk_bins_only_stop_after_first_event_declared_closure_excused',
+        'hazard_truth_shape': 'selected_rows_5_288_only_never_whole_TRAIN',
+        'hazard_max_chunk_rows': DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS,
+        'increment': 'exact_C_issue_plus_h_minus_C_issue_plus_h_minus5_no_ATR',
+        'increment_class_order': ['DOWN', 'NEUTRAL', 'UP'],
+        'unknown_increment': 'sign0_knownFalse_moveNaN_never_observed_zero_or_FLAT',
+        'known_zero': 'sign0_knownTrue_move0_NEUTRAL_not_automatic_market_FLAT',
+        'current_increment': 'same_exact_adjacent_5minute_close_comparison_ending_at_issue',
+        'source_and_original_state_facts_preserved': True,
+        'target_metadata_as_model_input': False,
+        'global_joint_price_path_law_claimed': False,
+        'training_or_trade_authority': False}
+    raw = json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    return {**value, 'contract_sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def _direction_path_shape(name, rows):
+    if name in ('issue_ns', 'source_rows', 'current_increment_sign', 'current_increment_known'):
+        return (rows,)
+    if name == 'endpoint_source_rows':
+        return (rows, 49)
+    if name.startswith('state_'):
+        return (rows, 5, 49)
+    if name.startswith('increment_'):
+        return (rows, 48)
+    return (rows, 5)
+
+
+def _direction_path_headers(arrays):
+    _need(type(arrays) is dict and set(arrays) == set(DIRECTION_PATH_ARRAY_DTYPES),
+          'DIRECTION_PATH_COMPACT22_KEYS')
+    issue = arrays['issue_ns']
+    _need(isinstance(issue, np.ndarray) and issue.ndim == 1 and len(issue) > 0,
+          'DIRECTION_PATH_ISSUES')
+    n = len(issue)
+    for name, dtype in DIRECTION_PATH_ARRAY_DTYPES.items():
+        a = arrays[name]
+        _need(isinstance(a, np.ndarray) and a.dtype.str == dtype
+              and a.shape == _direction_path_shape(name, n),
+              'DIRECTION_PATH_ARRAY_HEADER:' + name)
+    return n
+
+
+def project_direction_path_targets(native_tape, states, issue_ns, *,
+                                   fold_upper_ns, max_rows=None):
+    """Project compact future truth from the supplied authentic fullstate tape.
+
+    No state machine, ATR, feature, input normalization or fit is regenerated.
+    Raw source rows are identities rather than positions in this prefix.
+    """
+    _need(isinstance(native_tape, NativeM5Targets)
+          and isinstance(states, NativeDynamicTransitionTape)
+          and type(fold_upper_ns) is int and 0 < fold_upper_ns <= native_tape.cutoff_ns
+          <= int(pd.Timestamp(dynamic_transition_contract()['native_TEST_read_end_exclusive']).value)
+          and fold_upper_ns % TICK_NS == 0
+          and _dynamic_plain(states.metadata['contract']) == dynamic_transition_contract()
+          and _dynamic_plain(states.metadata['source_identity']) == _dynamic_source_identity(native_tape),
+          'DIRECTION_PATH_AUTHENTIC_FULLSTATE')
+    _need(isinstance(issue_ns, np.ndarray) and issue_ns.dtype == np.int64
+          and issue_ns.ndim == 1 and len(issue_ns) > 0
+          and np.all(np.diff(issue_ns) > 0) and np.all(issue_ns > 0)
+          and np.all(issue_ns % TICK_NS == 0) and np.all(issue_ns < fold_upper_ns)
+          and np.all(issue_ns <= np.iinfo(np.int64).max - 1440*60_000_000_000),
+          'DIRECTION_PATH_ISSUE_AXIS')
+    _need(max_rows is None or type(max_rows) is int and 0 < len(issue_ns) <= max_rows,
+          'DIRECTION_PATH_ROW_BOUND')
+    clock, source, prices = native_tape.issue_ns, native_tape.source_row, native_tape.ohlc
+    a = states.arrays; n = len(issue_ns); width = len(clock)
+    _need(width > 0 and clock.dtype == source.dtype == np.int64
+          and clock.shape == source.shape == (width,) and np.all(np.diff(clock) > 0)
+          and np.all(clock < native_tape.cutoff_ns) and np.all(clock % TICK_NS == 0)
+          and np.all(np.diff(source) > 0) and np.all(source >= 0)
+          and prices.dtype == np.float64 and prices.shape == (width, 4)
+          and np.isfinite(prices).all()
+          and np.array_equal(a['close_ns'], clock) and np.array_equal(a['source_rows'], source),
+          'DIRECTION_PATH_SOURCE_AXIS')
+    for name, dtype in (('activity', np.bool_), ('activity_known', np.bool_),
+                        ('direction', np.int8), ('direction_known', np.bool_),
+                        ('real_reversal', np.bool_), ('reversal_from', np.int8),
+                        ('segment_id', np.int64), ('segment_risk_end_ns', np.int64),
+                        ('atr_available_ns', np.int64), ('anchor_atr_available_ns', np.int64)):
+        _need(a[name].dtype == dtype and a[name].shape == (width, 5),
+              'DIRECTION_PATH_FULLSTATE_HEADER:' + name)
+    _need(a['reversal_id'].dtype == np.dtype('S64') and a['reversal_id'].shape == (width, 5),
+          'DIRECTION_PATH_EVENT_ID_HEADER')
+    pos = np.searchsorted(clock, issue_ns)
+    _need(np.all(pos < width) and np.array_equal(clock[pos], issue_ns),
+          'DIRECTION_PATH_EXACT_ISSUES')
+    current_known = a['direction_known'][pos]
+    _need(np.all(a['atr_available_ns'][pos] <= issue_ns[:, None])
+          and np.all(a['anchor_atr_available_ns'][pos] <= issue_ns[:, None]),
+          'DIRECTION_PATH_CURRENT_CAUSAL_AVAILABILITY')
+    out = {}
+    for name, dtype in DIRECTION_PATH_ARRAY_DTYPES.items():
+        shape = _direction_path_shape(name, n)
+        if name == 'increment_move_price':
+            out[name] = np.full(shape, np.nan, dtype=dtype)
+        elif dtype == '<i8' and name not in ('issue_ns', 'source_rows'):
+            out[name] = np.full(shape, -1, dtype=dtype)
+        else:
+            out[name] = np.zeros(shape, dtype=dtype)
+    out['issue_ns'] = issue_ns.copy(); out['source_rows'] = source[pos].copy()
+    for dest, origin in (('current_activity', 'activity'),
+                         ('current_activity_known', 'activity_known'),
+                         ('current_direction_known', 'direction_known')):
+        out[dest] = a[origin][pos].copy()
+    out['current_up'] = current_known & (a['direction'][pos] == 1)
+    out['issue_direction_known'] = current_known.copy()
+    for k, lead in enumerate(DIRECTION_PATH_STATE_HORIZONS):
+        endpoint = issue_ns + lead*60_000_000_000
+        at = np.searchsorted(clock, endpoint); safe = np.minimum(at, width-1)
+        observed = (endpoint < fold_upper_ns) & (at < width) & (clock[safe] == endpoint)
+        out['endpoint_source_rows'][observed, k] = source[safe[observed]]
+        for dest, origin in (('state_activity', 'activity'),
+                             ('state_activity_known', 'activity_known'),
+                             ('state_direction_known', 'direction_known')):
+            out[dest][observed, :, k] = a[origin][safe[observed]]
+        out['state_up'][observed, :, k] = (
+            a['direction_known'][safe[observed]] & (a['direction'][safe[observed]] == 1))
+    # Exact neighbouring source closes, including the observed current interval.
+    previous_time = issue_ns - TICK_NS
+    previous = np.searchsorted(clock, previous_time); safe = np.minimum(previous, width-1)
+    known = (previous < width) & (clock[safe] == previous_time)
+    delta = prices[pos[known], 3] - prices[safe[known], 3]
+    out['current_increment_known'] = known
+    out['current_increment_sign'][known] = np.sign(delta).astype(np.int8)
+    for k, lead in enumerate(DIRECTION_PATH_INCREMENT_HORIZONS):
+        right_time = issue_ns + lead*60_000_000_000
+        left_time = right_time - TICK_NS
+        right = np.searchsorted(clock, right_time); left = np.searchsorted(clock, left_time)
+        sr, sl = np.minimum(right, width-1), np.minimum(left, width-1)
+        known = ((right_time < fold_upper_ns) & (right < width) & (left < width)
+                 & (clock[sr] == right_time) & (clock[sl] == left_time))
+        delta = prices[sr[known], 3] - prices[sl[known], 3]
+        out['increment_known'][:, k] = known
+        out['increment_move_price'][known, k] = delta
+        out['increment_sign'][known, k] = np.sign(delta).astype(np.int8)
+    # A scalar risk limit per issue/TF is enough for the entire 288-bin law.
+    limit = np.minimum(issue_ns + 1440*60_000_000_000, fold_upper_ns-TICK_NS)
+    tail_limit = limit.copy()
+    for i in np.flatnonzero(limit > clock[-1]):
+        missing = _dynamic_missing_start(int(clock[-1]), int(limit[i]), terminal_missing=True)
+        if missing >= 0:
+            tail_limit[i] = missing
+    for j in range(5):
+        risk = tail_limit.copy(); segment_end = a['segment_risk_end_ns'][pos, j]
+        broken = (segment_end >= 0) & (segment_end < risk)
+        risk[broken] = segment_end[broken]
+        known = current_known[:, j]
+        out['risk_known_through_ns'][known, j] = risk[known]
+        events = np.flatnonzero(a['real_reversal'][:, j])
+        if not len(events):
+            continue
+        times = clock[events]; next_event = np.searchsorted(times, issue_ns, side='right')
+        event = events[np.minimum(next_event, len(events)-1)]
+        positive = (known & (next_event < len(events)) & (clock[event] <= risk)
+                    & (a['segment_id'][event, j] == a['segment_id'][pos, j]))
+        _need(np.all(a['reversal_from'][event[positive], j] == a['direction'][pos[positive], j]),
+              'DIRECTION_PATH_TRUE_FIRST_OPPOSITE')
+        out['first_event_observed'][:, j] = positive
+        out['first_event_time_ns'][positive, j] = clock[event[positive]]
+        out['first_event_source_rows'][positive, j] = source[event[positive]]
+        out['first_event_id'][positive, j] = a['reversal_id'][event[positive], j]
+    _direction_path_headers(out)
+    return {key: _owned(value) for key, value in out.items()}
+
+
+def direction_path_hazard_truth(arrays, row_selection=None):
+    """Materialize at most 4096 selected rows; never allocate TRAIN x5x288."""
+    n = _direction_path_headers(arrays)
+    if row_selection is None:
+        _need(n <= DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS, 'DIRECTION_PATH_HAZARD_CHUNK_REQUIRED')
+        take = np.arange(n, dtype=np.int64)
+    elif isinstance(row_selection, slice):
+        take = np.arange(*row_selection.indices(n), dtype=np.int64)
+    else:
+        take = np.asarray(row_selection)
+        _need(take.dtype == np.int64 and take.ndim == 1,
+              'DIRECTION_PATH_HAZARD_SELECTION')
+    _need(len(take) <= DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS
+          and np.all((take >= 0) & (take < n)) and len(np.unique(take)) == len(take),
+          'DIRECTION_PATH_HAZARD_CHUNK_BOUND')
+    issue = arrays['issue_ns'][take]
+    known = arrays['issue_direction_known'][take]
+    through = arrays['risk_known_through_ns'][take]
+    observed = arrays['first_event_observed'][take]
+    event_time = arrays['first_event_time_ns'][take]
+    _need(np.all(known | (through == -1)) and np.all(~known | (through >= issue[:, None]))
+          and np.all(~observed | (known & (event_time > issue[:, None]) & (event_time <= through)))
+          and np.all(event_time[~observed] == -1)
+          and np.all(arrays['first_event_source_rows'][take][~observed] == -1)
+          and np.all(arrays['first_event_id'][take][~observed] == b'')
+          and np.all(arrays['first_event_id'][take][observed] != b'')
+          and np.all((event_time[observed]-np.broadcast_to(issue[:, None], observed.shape)[observed]) % TICK_NS == 0),
+          'DIRECTION_PATH_HAZARD_COMPACT_DOMAIN')
+    endpoints = issue[:, None, None] + np.asarray(DIRECTION_PATH_HAZARD_HORIZONS, np.int64)[None, None, :]*60_000_000_000
+    risk = (known[:, :, None] & (endpoints <= through[:, :, None])
+            & (~observed[:, :, None] | (endpoints <= event_time[:, :, None])))
+    event = observed[:, :, None] & (endpoints == event_time[:, :, None]) & risk
+    _need(np.all(~event | risk) and np.all(event.sum(axis=2) == observed.astype(np.int64)),
+          'DIRECTION_PATH_HAZARD_EVENT_IN_RISK')
+    return {'hazard_risk': _owned(risk), 'hazard_event': _owned(event)}

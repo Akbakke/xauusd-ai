@@ -424,3 +424,275 @@ def test_generic_training_entrypoint_cannot_bypass_dynamic_physical_reboot(train
         e.require_training_execution(path,'a'*64,'warm',**kwargs)
     with pytest.raises(ValueError,match='own_dynamic_reboot_not_qualified'):
         e.require_execution(path,'a'*64,'warm',**kwargs)
+
+
+# Separate source-qualified direction-path DATA/INITIAL namespace. Fixtures are
+# metadata only: fake archive bytes are never decoded or used as genuine proof.
+@pytest.fixture
+def direction_path_campaign(tmp_path,monkeypatch):
+    repo=tmp_path/'repo';runs=tmp_path/'runs';repo.mkdir();runs.mkdir()
+    monkeypatch.setattr(e,'REPO',repo);monkeypatch.setattr(e,'EVIDENCE',runs)
+    def file(name,suffix='.json'):
+        p=runs/(name+suffix);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'metadata-fixture')
+        return {'path':str(p),'sha256':'a'*64}
+    scope_ref=file('DIRECTION_PATH_SCOPE');monkeypatch.setattr(e,'DIRECTION_PATH_SCOPE',scope_ref)
+    base_keys=e.DIRECTION_PATH_DATA_INPUTS-{'scope_authorization','state_tape','state_certificate'}
+    base={key:file('qualified_'+key,'.npz'if key in('raw_tape','target_arrays')else'.json')for key in base_keys}
+    base['scope_authorization']=file('historical_data_scope')
+    feature={key:file('qualified_'+key,'.npz'if key=='feature_archive'else'.json')for key in('feature_archive','feature_snapshot')}
+    scope={'schema':e.DIRECTION_PATH_SCHEMA,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
+        'roles':['data','initial'],'names':e.DIRECTION_PATH_NAMES,'source_preparation_authorized':True,
+        'source_only_not_job_admission':True,'prior_INITIAL003_is_not_current_baseline':True,
+        'raw_scalar_outputs':2321,'TRAIN_rows':354550,'base_data':base,'base_recipe_reference':base['recipe_reference'],
+        'qualified_full_state_tape':file('qualified_state','.npz'),'qualified_full_state_certificate':file('qualified_state_certificate'),
+        'recipe':copy.deepcopy(e.RECIPE),'architecture':{'test_only':True},
+        **dict.fromkeys(('execution_authorized','training_authorized','heavy_payload_authorized','TEST_authorized'),False)}
+    monkeypatch.setattr(e,'_first_side_reboot_read',lambda ref,**kwargs:copy.deepcopy(scope if ref==scope_ref else {'inputs':feature}))
+    monkeypatch.setattr(e,'joint_batch_support',lambda value:value)
+    required={e.WORKER,'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py',
+        'gx1/contracts/market_state_native_m5_targets_v1.py','gx1/contracts/native_m5_low_adverse_targets_v1.py',
+        'gx1/models/native_m5_low_adverse_mean_v1.py','gx1/contracts/market_state_ta_integrated_objective_v1.py',
+        'gx1/audit/native_ta_feature_evidence_v1.py','gx1/contracts/native_m5_direction_io_firewall_v1.py','scripts/gx1_capped_run.sh'}
+    owners={key:'b'*64 for key in required}
+    owners.update({f'synthetic_owner_{j}.py':'b'*64 for j in range(315-len(owners))})
+    def make(role):
+        keys=e.DIRECTION_PATH_DATA_INPUTS if role=='data'else e.DIRECTION_PATH_INITIAL_INPUTS
+        binary={'raw_tape','target_arrays','state_tape'}if role=='data'else{'feature_archive','target_arrays','direction_path_target_arrays'}
+        inputs={key:file(key,'.npz'if key in binary else'.json')for key in keys}
+        inputs.update({key:value for key,value in base.items()if key!='scope_authorization'and key in inputs})
+        inputs['scope_authorization']=scope_ref
+        if role=='data':inputs.update(state_tape=scope['qualified_full_state_tape'],state_certificate=scope['qualified_full_state_certificate'])
+        else:
+            inputs.update(feature);data=e.DIRECTION_PATH_NAMES['data']
+            leaves={'data_result':'RESULT.json','data_terminal':'TERMINAL.json','data_qualification':'DATA_QUALIFICATION.json',
+                'direction_path_target_arrays':'DIRECTION_PATH_TARGETS.npz','direction_path_target_certificate':'DIRECTION_PATH_TARGET_CERTIFICATE.json',
+                'direction_path_task_contract':'DIRECTION_PATH_TASK_CONTRACT.json','direction_path_fit_statistics':'DIRECTION_PATH_FIT_STATISTICS.json'}
+            for key,leaf in leaves.items():inputs[key]=file(data+'/'+leaf.rsplit('.',1)[0],'.'+leaf.rsplit('.',1)[1])
+        name=e.DIRECTION_PATH_NAMES[role]
+        plan={'schema_version':e.DIRECTION_PATH_SCHEMA,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,'kind':e.DIRECTION_PATH_MODEL_FUNCTION,
+            'role':role,'name':name,'stage':name.lower(),'profile':e.DIRECTION_PATH_MODEL_FUNCTION+('_data_cpu_v1'if role=='data'else'_initial_cuda_v1'),
+            'output_root':str(runs/name),'max_invocations':1,'inputs':inputs,'source_owners':copy.deepcopy(owners),'source_owner_count':315,
+            'operator':{'path':str(repo/e.WORKER),'sha256':'b'*64},'source_qualification':file('Q'),
+            'execution':e.direction_path_execution_profile(role),'limits':e.direction_path_role_limits(role),
+            'output_names':e.direction_path_output_names(role),'recipe':copy.deepcopy(e.RECIPE),'architecture':scope['architecture'],
+            'metadata':{'batch_support':{'isolated_metadata_boundary':True}},
+            **dict.fromkeys(('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+                'TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority'),False)}
+        if role=='initial':plan['metadata'].update(model_contract={'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
+            'raw_scalar_outputs':2321,'contract_sha256':'c'*64},runtime={'same':True,'observed_utc':'old'})
+        plan['physical_io']=e.direction_path_physical_io(plan);path=runs/(name+'_PLAN.json');path.write_text('{}')
+        monkeypatch.setattr(e,'read_plan',lambda *args:copy.deepcopy(plan))
+        return path,plan,scope
+    return make
+
+
+@pytest.mark.parametrize('role,inputs,opens,outputs,outer,inner',[('data',14,12,8,600,570),('initial',18,15,5,9000,8970)])
+def test_direction_path_exact_DATA_INITIAL_counts_profiles_IO_and_source315(direction_path_campaign,role,inputs,opens,outputs,outer,inner):
+    path,p,scope=direction_path_campaign(role);facts=e.direction_path_launch_facts(path,'a'*64)
+    assert facts['role']==role and len(p['inputs'])==inputs and len(p['output_names'])==outputs
+    assert p['physical_io']['total_payload_opens']==opens and len(p['source_owners'])==315
+    assert facts['execution']['outer_seconds']==outer and facts['execution']['internal_seconds']==inner
+    assert p['inputs']['scope_authorization']!=scope['base_data']['scope_authorization']
+    assert e.launch_facts(path,'a'*64)==facts and e.physical_io(p)==p['physical_io']
+    assert not Path(p['output_root']).exists()and p['limits']['NN_forwards']==(0 if role=='data' else 3694)
+    assert p['limits']['optimizer_updates']==p['limits']['model_fits']==0
+    if role=='data':
+        assert p['limits']['raw_arrays_decoded']==59 and p['limits']['state_tape_arrays_decoded']==20
+        assert p['limits']['target_arrays_readback']==22 and p['limits']['NPZ_file_SHA_checks']==6
+        assert p['limits']['state_tape_builds']==0
+    else:
+        assert p['limits']['direction_path_target_arrays_decoded']==22 and p['limits']['native_projection_calls']==3694
+        assert p['limits']['score_calls']==3
+
+
+@pytest.mark.parametrize('fault',['scope','base','state','state_certificate','source_count','operator','schema','profile','bool_count','root','authority','extra_input'])
+def test_direction_path_DATA_rejects_unbound_identity_and_authority(direction_path_campaign,fault):
+    path,p,scope=direction_path_campaign('data')
+    if fault=='scope':p['inputs']['scope_authorization']=scope['base_data']['scope_authorization']
+    elif fault=='base':p['inputs']['target_arrays']={**p['inputs']['target_arrays'],'sha256':'f'*64}
+    elif fault=='state':p['inputs']['state_tape']={**p['inputs']['state_tape'],'sha256':'f'*64}
+    elif fault=='state_certificate':p['inputs']['state_certificate']={**p['inputs']['state_certificate'],'sha256':'f'*64}
+    elif fault=='source_count':p['source_owner_count']=314
+    elif fault=='operator':p['operator']={**p['operator'],'sha256':'f'*64}
+    elif fault=='schema':p['schema_version']=e.DYNAMIC_SCHEMA
+    elif fault=='profile':p['profile']=e.DIRECTION_PATH_MODEL_FUNCTION+'_data_v1'
+    elif fault=='bool_count':p['limits']['prior_fits']=True
+    elif fault=='root':Path(p['output_root']).mkdir()
+    elif fault=='authority':p['training_authorized']=True
+    else:p['inputs']['weights']=p['inputs']['raw_tape']
+    with pytest.raises(ValueError):e.direction_path_launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('fault',['old70','legacyDATA','feature_alias','bool_deadline','bool_affinity','optimizer','wrong_path_SHA'])
+def test_direction_path_INITIAL_requires_own2321_data_and_exact_cache(direction_path_campaign,fault):
+    path,p,scope=direction_path_campaign('initial')
+    if fault=='old70':p['metadata']['model_contract']['model_function']=e.DYNAMIC_MODEL_FUNCTION
+    elif fault=='legacyDATA':p['inputs']['direction_path_task_contract']['path']=p['inputs']['task_contract']['path']
+    elif fault=='feature_alias':p['inputs']['feature_archive']=p['inputs']['target_arrays']
+    elif fault=='bool_deadline':p['execution']['outer_seconds']=True
+    elif fault=='bool_affinity':p['execution']['cpu_affinity'][1]=True
+    elif fault=='optimizer':p['limits']['optimizer_updates']=1
+    else:p['inputs']['normalization']={**p['inputs']['normalization'],'sha256':'f'*64}
+    with pytest.raises(ValueError):e.direction_path_launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('role',['warm','cold','scientific'])
+def test_direction_path_does_not_authorize_optimizer_roles(role):
+    with pytest.raises(ValueError,match='DIRECTION_PATH_DATA_INITIAL_ONLY'):e.direction_path_role_limits(role)
+
+
+def test_direction_path_IO_rejects_payload_aliases(direction_path_campaign):
+    _,p,_=direction_path_campaign('data');p['inputs']['state_tape']=p['inputs']['raw_tape']
+    with pytest.raises(ValueError,match='DIRECTION_PATH_DATA_DISTINCT_PAYLOADS'):e.direction_path_physical_io(p)
+
+
+@pytest.mark.parametrize('preflight',[False,True])
+def test_direction_path_INITIAL_requires_actual200W_runtime_and_zero_preclaim_payload(direction_path_campaign,preflight):
+    path,p,_=direction_path_campaign('initial');bound=_bound(path,p,preflight);bound['live_runtime']={**p['metadata']['runtime'],'observed_utc':'live'}
+    env=e.direction_path_environment_binding(path,'a'*64,'initial',p['execution']);calls=[]
+    argv=[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256','a'*64]+(['--preflight']if preflight else[])
+    kwargs={'bound_metadata':bound,'environ':env,'argv':argv,'executable':e.REPO/'.venv/bin/python','cwd':e.REPO,
+        'trainer_check':lambda:(calls.append('guard')or{}),'power_check':lambda b:(calls.append('200W')or{'exact_power_verified_before_NN':True,'target_power_limit_w':200})}
+    proof=e.require_direction_path_execution(path,'a'*64,'initial',**kwargs)
+    assert calls==['guard','200W']and proof['initial_baseline_authority_granted']is(not preflight)
+    assert all(proof[k]is False for k in('training_authority_granted','bounded_update_authority_granted','scientific_fit_authority_granted'))
+    assert env['GX1_TRAINER_MAX_WALL_SECONDS']=='9000'and env['GX1_TRAINER_MODEL_MAX_WALL_SECONDS']=='8970'
+    kwargs['power_check']=lambda b:{'exact_power_verified_before_NN':True,'target_power_limit_w':250}
+    with pytest.raises(ValueError,match='DIRECTION_PATH_SIGNED_NVML_200W_BEFORE_NN'):e.require_direction_path_execution(path,'a'*64,'initial',**kwargs)
+    kwargs['power_check']=lambda b:pytest.fail('power query before preclaim-payload guard')
+    bound['payload_guard']['physical_payload_opens']={'forbidden.npz':1}
+    with pytest.raises(ValueError,match='DIRECTION_PATH_ZERO_PAYLOAD_INSPECTED_METADATA'):e.require_direction_path_execution(path,'a'*64,'initial',**kwargs)
+
+
+def test_direction_path_DATA_uses_unchanged_audit_kernel_and_no_CUDA(direction_path_campaign,monkeypatch):
+    path,p,_=direction_path_campaign('data');bound=_bound(path,p,True);calls=[]
+    monkeypatch.setattr(e.guards,'require_capped_cpu_audit_execution',lambda:(calls.append('audit')or{}))
+    monkeypatch.setattr(e,'require_first_side_data_kernel',lambda proof:calls.append('kernel'))
+    monkeypatch.setattr(e.guards,'require_capped_lock_ancestry',lambda:calls.append('lock'))
+    env=e.direction_path_environment_binding(path,'a'*64,'data',p['execution'])
+    kwargs={'bound_metadata':bound,'environ':env,'argv':[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256','a'*64,'--preflight'],
+        'executable':e.REPO/'.venv/bin/python','cwd':e.REPO,'trainer_check':lambda:pytest.fail('DATA CUDA guard'),'power_check':lambda b:pytest.fail('DATA GPU query')}
+    result=e.require_direction_path_execution(path,'a'*64,'data',**kwargs)
+    assert calls==['audit','kernel','lock']and result['training_authority_granted']is False
+    env[e.PREFIX+'_UNDECLARED']='true'
+    with pytest.raises(ValueError,match='DIRECTION_PATH_EXACT_PROTECTED_ENVIRONMENT'):e.require_direction_path_execution(path,'a'*64,'data',**kwargs)
+
+
+def test_direction_path_metadata_never_opens_archive_and_old_routes_keep_fallback(direction_path_campaign,monkeypatch):
+    import builtins,io
+    path,p,_=direction_path_campaign('data')
+    def guarded(original):
+        def opened(file,*args,**kwargs):
+            if not isinstance(file,int)and Path(file).suffix in('.npz','.pt'):pytest.fail('metadata opened payload')
+            return original(file,*args,**kwargs)
+        return opened
+    monkeypatch.setattr(builtins,'open',guarded(builtins.open));monkeypatch.setattr(io,'open',guarded(io.open))
+    assert e.direction_path_launch_facts(path,'a'*64)['role']=='data'
+    p['model_function']='unrelated_legacy_route'
+    monkeypatch.setattr(e,'_pre_direction_path_launch_facts',lambda *args:{'old':'facts'})
+    monkeypatch.setattr(e,'_pre_direction_path_physical_io',lambda *args:{'old':'IO'})
+    monkeypatch.setattr(e,'_pre_direction_path_require_execution',lambda *args,**kwargs:{'old':'execution'})
+    assert e.launch_facts(path,'a'*64)=={'old':'facts'}and e.physical_io(p)=={'old':'IO'}
+    assert e.require_execution(path,'a'*64,'data',bound_metadata={})=={'old':'execution'}
+
+
+# Execute only the two real matcher functions, with their E literal relocated to
+# tmp_path. Never source/launch the capped script or create a genuine E plan.
+@pytest.fixture
+def direction_path_shell_matcher(tmp_path):
+    import hashlib
+    import shlex
+    import subprocess
+
+    shell = (Path(__file__).resolve().parents[1] / 'scripts/gx1_capped_run.sh').read_text()
+    canonical_runs = '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001'
+    repo = tmp_path / 'repo'; runs = tmp_path / 'runs'
+    repo.mkdir(); runs.mkdir()
+    python = repo / '.venv/bin/python'
+
+    def fragment(name):
+        marker = name + '() {\n'
+        assert shell.count(marker) == 1
+        body = shell.split(marker, 1)[1].split('\n}\n', 1)[0]
+        assert canonical_runs in body
+        return (marker + body + '\n}\n').replace(canonical_runs, str(runs))
+
+    def invoke(role, name, *, preflight=False, fault=None):
+        plan = runs / (name + '_PLAN.json'); plan.write_text('{"synthetic_matcher_only":true}\n')
+        digest = hashlib.sha256(plan.read_bytes()).hexdigest()
+        args = [str(python), '-m', 'gx1.audit.native_m5_first_hit_opportunity_study_v1', '--plan-json', str(plan), '--plan-sha256', digest]
+        if preflight: args.append('--preflight')
+        cwd = repo
+        if fault == 'sha': args[6] = '0' * 64
+        elif fault == 'symlink':
+            actual = tmp_path / 'actual.json'; plan.rename(actual); plan.symlink_to(actual)
+        elif fault == 'parent_symlink':
+            actual = tmp_path / 'actual_runs'; runs.rename(actual); runs.symlink_to(actual, target_is_directory=True)
+        elif fault == 'extra_arg': args.append('--unqualified')
+        elif fault == 'module': args[2] += '_other'
+        elif fault == 'interpreter': args[0] = '/usr/bin/python3'
+        elif fault == 'flag': args[3] = '--plan'
+        elif fault == 'outside_path':
+            actual = tmp_path / plan.name; plan.rename(actual); args[4] = str(actual)
+        elif fault == 'path_alias':
+            (runs / 'subdir').mkdir(); args[4] = str(runs / 'subdir') + '/../' + plan.name
+        elif fault == 'missing': plan.unlink()
+        elif fault == 'cwd': cwd = tmp_path
+        elif fault == 'preflight_position': args.insert(1, '--preflight')
+        elif fault is not None: raise AssertionError(fault)
+        function = 'matches_bound_m5_first_side_data' if role == 'data' else 'matches_bound_m5_first_hit_opportunity'
+        code = 'set -euo pipefail\nREPO_ROOT=' + shlex.quote(str(repo))
+        code += '\nCANONICAL_TRAINER_PYTHON=' + shlex.quote(str(python)) + '\n'
+        code += fragment(function) + function + ' ' + shlex.join(args) + '\n'
+        return subprocess.run(['bash', '-c', code], cwd=cwd, text=True, capture_output=True)
+
+    return invoke
+
+
+@pytest.mark.parametrize('role,name', [
+    ('data', 'M5_DIRECTION_PATH_DATA_20261209_001'),
+    ('data', 'M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001'),
+    ('data', 'M5_JOINT_STATE_PATH_DATA_20261208_001'),
+    ('data', 'M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002'),
+    ('initial', 'M5_DIRECTION_PATH_INITIAL_20261209_001'),
+    ('initial', 'M5_FIRST_HIT_TASK_INITIAL_20261207_001'),
+    ('initial', 'M5_FIRST_SIDE_CONDITIONAL_INITIAL_20261207_001'),
+    ('initial', 'M5_JOINT_STATE_PATH_INITIAL_20261208_001'),
+    ('initial', 'M5_DYNAMIC_STATE_TRANSITION_INITIAL_20261209_003'),
+])
+@pytest.mark.parametrize('preflight', [False, True])
+def test_direction_path_capped_matchers_accept_exact_new_and_legacy_plans(direction_path_shell_matcher, role, name, preflight):
+    result = direction_path_shell_matcher(role, name, preflight=preflight)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize('role', ['data', 'initial'])
+@pytest.mark.parametrize('fault', ['sha', 'symlink', 'parent_symlink', 'extra_arg', 'module',
+    'interpreter', 'flag', 'outside_path', 'path_alias', 'missing', 'cwd', 'preflight_position'])
+def test_direction_path_capped_matchers_reject_unbound_CLI_or_filesystem(direction_path_shell_matcher, role, fault):
+    result = direction_path_shell_matcher(role, e.DIRECTION_PATH_NAMES[role], fault=fault)
+    assert result.returncode != 0, (fault, result.stdout, result.stderr)
+
+
+@pytest.mark.parametrize('role,name', [
+    ('data', 'M5_DIRECTION_PATH_DATA_20261209_002'),
+    ('data', 'M5_DIRECTION_PATH_INITIAL_20261209_001'),
+    ('initial', 'M5_DIRECTION_PATH_INITIAL_20261209_000'),
+    ('initial', 'M5_DIRECTION_PATH_WARM_20261209_001'),
+])
+def test_direction_path_capped_matchers_do_not_expand_role_or_DATA_namespace(direction_path_shell_matcher, role, name):
+    result = direction_path_shell_matcher(role, name)
+    assert result.returncode != 0, (name, result.stdout, result.stderr)
+
+
+def test_direction_path_capped_configuration_reuses_generic_metadata_deadlines_and_guards():
+    shell = (Path(__file__).resolve().parents[1] / 'scripts/gx1_capped_run.sh').read_text()
+    for name in ('configure_m5_first_side_data', 'configure_m5_first_hit_opportunity'):
+        body = shell.split(name + '() {\n', 1)[1].split('\n}\n', 1)[0]
+        assert ' import launch_facts;v=launch_facts(' in body
+        assert 'direction_path_launch_facts' not in body
+    initial = shell.split('configure_m5_first_hit_opportunity() {\n', 1)[1].split('\n}\n', 1)[0]
+    assert 'TRAINER_MAX_WALL_SECONDS="$outer"' in initial
+    assert 'TRAINER_MODEL_MAX_WALL_SECONDS="$inner"' in initial
+    assert 'TRAINER_GPU_MAX_MEMORY_USED_MIB=12288' in initial
+    assert 'TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592' in initial

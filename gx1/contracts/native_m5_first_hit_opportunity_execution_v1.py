@@ -1426,3 +1426,208 @@ def require_dynamic_physical_reboot(plan,binding,bound_metadata):
     need(all((v['path'],v['sha256'])in members for v in refs+extra),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
     return {'receipt':receiptref,'scope_authorization':scope_ref,'plan':binding,'physical_windows_boot_id':after['physical_windows_boot_id'],
         'windows_boot_utc':after['windows_boot_utc'],'wsl_boot_id':after['wsl_boot_id'],'one_job_only':True}
+
+
+# Explicit compact direction-path DATA/zero-update INITIAL. No optimizer route.
+DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_path'
+DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_path_v1_plan'
+DIRECTION_PATH_SCOPE = {'path':str(EVIDENCE/'M5_DIRECTION_PATH_SOURCE_20261209_001_SCOPE.json'),
+    'sha256':'58e413d84c3c74cdff73520fcc0e1ef5dbffe3cb127662d4a9090ef136206c7c'}
+DIRECTION_PATH_NAMES = {'data':'M5_DIRECTION_PATH_DATA_20261209_001',
+    'initial':'M5_DIRECTION_PATH_INITIAL_20261209_001'}
+DIRECTION_PATH_DATA_INPUTS = {'scope_authorization','task_contract','target_certificate','fit_statistics',
+    'target_arrays','native_manifest','normalization','input_binding','recipe_reference',
+    'raw_plan','raw_result','raw_tape','state_tape','state_certificate'}
+DIRECTION_PATH_INITIAL_INPUTS = TRAINING_CORE_INPUTS | {'direction_path_target_arrays',
+    'direction_path_target_certificate','direction_path_task_contract','direction_path_fit_statistics','native_manifest'}
+DIRECTION_PATH_DATA_LIMITS = {'raw_archive_decodes':1,'raw_arrays_decoded':59,
+    'target_archive_decodes':1,'target_arrays_decoded':19,
+    'state_tape_archive_decodes':1,'state_tape_arrays_decoded':20,'state_tape_builds':0,
+    'direction_path_projection_calls':1,'target_statistics_fits':1,'prior_fits':1,
+    'base_statistics_refits':0,'normalization_fits':0,'target_archive_writes':1,
+    'target_archive_readbacks':1,'target_prepublication_validations':1,'target_arrays_readback':22,
+    'NPZ_file_SHA_checks':6,'output_payload_SHA_checks':1,'model_constructions':0,'NN_forwards':0,
+    'optimizer_constructions':0,'optimizer_updates':0,'backward_calls':0,'model_fits':0,'TEST_rows':0}
+
+
+def is_direction_path(plan):
+    return type(plan) is dict and plan.get('model_function') == DIRECTION_PATH_MODEL_FUNCTION
+
+
+def direction_path_role_limits(role):
+    need(type(role) is str and role in DIRECTION_PATH_NAMES, 'DIRECTION_PATH_DATA_INITIAL_ONLY')
+    if role == 'data':return copy.deepcopy(DIRECTION_PATH_DATA_LIMITS)
+    value = joint_limits('initial')
+    value.update(score_calls=3,direction_path_target_archive_decodes=1,
+        direction_path_target_arrays_decoded=22,base_statistics_refits=0,native_projection_calls=3694)
+    return value
+
+
+def direction_path_output_names(role):
+    direction_path_role_limits(role)
+    if role == 'initial':return joint_output_names('initial')
+    return sorted(['CLAIM.json','RESULT.json','TERMINAL.json','DIRECTION_PATH_TARGETS.npz',
+        'DIRECTION_PATH_TARGET_CERTIFICATE.json','DIRECTION_PATH_TASK_CONTRACT.json',
+        'DIRECTION_PATH_FIT_STATISTICS.json','DATA_QUALIFICATION.json'])
+
+
+def direction_path_execution_profile(role):
+    direction_path_role_limits(role)
+    return copy.deepcopy(FIRST_SIDE_DATA_EXECUTION) if role == 'data' else training_execution_profile('scientific')
+
+
+def direction_path_physical_io(plan):
+    role = plan.get('role');direction_path_role_limits(role);root = EVIDENCE/DIRECTION_PATH_NAMES[role]
+    need(is_direction_path(plan) and plan.get('name') == root.name and plan.get('output_root') == str(root), 'DIRECTION_PATH_IO_IDENTITY')
+    if role == 'data':
+        counts = {plan['inputs'][k]['path']:3 for k in ('raw_tape','target_arrays','state_tape')}
+        counts[str(root/'DIRECTION_PATH_TARGETS.npz')] = 3
+        need(len(counts) == 4, 'DIRECTION_PATH_DATA_DISTINCT_PAYLOADS')
+    else:
+        counts = {plan['inputs']['feature_archive']['path']:4,plan['inputs']['target_arrays']['path']:3,
+            plan['inputs']['direction_path_target_arrays']['path']:3,
+            str(root/'INITIAL_PREDICTIONS.npz'):3,str(root/'INITIAL.pt'):2}
+        need(len(counts) == 5, 'DIRECTION_PATH_INITIAL_DISTINCT_PAYLOADS')
+    return {'per_path_open_counts':counts,'total_payload_opens':sum(counts.values())}
+
+
+def direction_path_launch_facts(path,sha256):
+    plan = read_plan(path,sha256);role = plan.get('role')
+    need(type(role) is str and role in DIRECTION_PATH_NAMES, 'DIRECTION_PATH_DATA_INITIAL_ONLY')
+    name = DIRECTION_PATH_NAMES[role];root = EVIDENCE/name
+    need(is_direction_path(plan) and plan.get('schema_version') == DIRECTION_PATH_SCHEMA
+        and plan.get('kind') == DIRECTION_PATH_MODEL_FUNCTION and plan.get('name') == name
+        and Path(path) == EVIDENCE/(name+'_PLAN.json') and plan.get('stage') == name.lower()
+        and plan.get('profile') == DIRECTION_PATH_MODEL_FUNCTION+('_data_cpu_v1' if role == 'data' else '_initial_cuda_v1')
+        and plan.get('output_root') == str(root) and type(plan.get('max_invocations')) is int
+        and plan['max_invocations'] == 1, 'DIRECTION_PATH_EXACT_PLAN_IDENTITY')
+    expected = DIRECTION_PATH_DATA_INPUTS if role == 'data' else DIRECTION_PATH_INITIAL_INPUTS
+    need(type(plan.get('inputs')) is dict and set(plan['inputs']) == expected
+        and plan['inputs']['scope_authorization'] == DIRECTION_PATH_SCOPE, 'DIRECTION_PATH_EXACT_INPUT_ROLES')
+    for value in plan['inputs'].values():
+        _typed_ref(value);p = Path(value['path'])
+        need('..' not in p.parts and p.resolve() == p and p.is_file() and not p.is_symlink(), 'DIRECTION_PATH_CANONICAL_INPUT_PATH')
+    binary = {k for k,v in plan['inputs'].items() if Path(v['path']).suffix != '.json'}
+    need(binary == ({'raw_tape','target_arrays','state_tape'} if role == 'data' else
+        {'feature_archive','target_arrays','direction_path_target_arrays'})
+        and all(Path(plan['inputs'][k]['path']).suffix == '.npz' for k in binary), 'DIRECTION_PATH_NO_WEIGHTS_OR_UNBOUND_PAYLOAD')
+    scope = _first_side_reboot_read(DIRECTION_PATH_SCOPE)
+    need(scope['schema'] == DIRECTION_PATH_SCHEMA and scope['model_function'] == DIRECTION_PATH_MODEL_FUNCTION
+        and scope['roles'] == ['data','initial'] and scope['names'] == DIRECTION_PATH_NAMES
+        and scope['source_preparation_authorized'] is True and scope['source_only_not_job_admission'] is True
+        and scope['prior_INITIAL003_is_not_current_baseline'] is True and scope['raw_scalar_outputs'] == 2321
+        and scope['TRAIN_rows'] == TRAIN_ROWS and all(scope[k] is False for k in
+            ('execution_authorized','training_authorized','heavy_payload_authorized','TEST_authorized')),
+        'DIRECTION_PATH_SOURCE_ONLY_SCOPE')
+    need(all(plan['inputs'][k] == value for k,value in scope['base_data'].items()
+        if k != 'scope_authorization' and k in plan['inputs'])
+        and plan['inputs']['recipe_reference'] == scope['base_recipe_reference'], 'DIRECTION_PATH_EXACT_QUALIFIED_BASE_REFS')
+    if role == 'data':
+        need(plan['inputs']['state_tape'] == scope['qualified_full_state_tape']
+            and plan['inputs']['state_certificate'] == scope['qualified_full_state_certificate'], 'DIRECTION_PATH_PINNED_STATE_SOURCE')
+    else:
+        data = EVIDENCE/DIRECTION_PATH_NAMES['data']
+        paths = {'data_result':data/'RESULT.json','data_terminal':data/'TERMINAL.json',
+            'data_qualification':data/'DATA_QUALIFICATION.json','direction_path_target_arrays':data/'DIRECTION_PATH_TARGETS.npz',
+            'direction_path_target_certificate':data/'DIRECTION_PATH_TARGET_CERTIFICATE.json',
+            'direction_path_task_contract':data/'DIRECTION_PATH_TASK_CONTRACT.json',
+            'direction_path_fit_statistics':data/'DIRECTION_PATH_FIT_STATISTICS.json'}
+        need(all(plan['inputs'][k]['path'] == str(value) for k,value in paths.items()), 'DIRECTION_PATH_OWN_DATA_PATHS')
+        recipe = _first_side_reboot_read(scope['base_recipe_reference'])
+        need(all(plan['inputs'][k] == recipe['inputs'][k] for k in ('feature_archive','feature_snapshot')), 'DIRECTION_PATH_EXACT_FEATURE_CACHE')
+    owners = plan.get('source_owners')
+    required = {WORKER,'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py',
+        'gx1/contracts/market_state_native_m5_targets_v1.py','gx1/contracts/native_m5_low_adverse_targets_v1.py',
+        'gx1/models/native_m5_low_adverse_mean_v1.py','gx1/contracts/market_state_ta_integrated_objective_v1.py',
+        'gx1/audit/native_ta_feature_evidence_v1.py','gx1/contracts/native_m5_direction_io_firewall_v1.py','scripts/gx1_capped_run.sh'}
+    need(type(owners) is dict and required <= set(owners) and type(plan.get('source_owner_count')) is int
+        and plan['source_owner_count'] == len(owners) == 315
+        and all(type(v) is str and re.fullmatch('[0-9a-f]{64}',v) for v in owners.values())
+        and all(not Path(k).is_absolute() and '..' not in Path(k).parts for k in owners), 'DIRECTION_PATH_SOURCE315')
+    operator,q = _typed_ref(plan.get('operator')),_typed_ref(plan.get('source_qualification'))
+    need(operator == {'path':str(REPO/WORKER),'sha256':owners[WORKER]}
+        and Path(q['path']).parent == EVIDENCE and Path(q['path']).suffix == '.json', 'DIRECTION_PATH_OPERATOR_SOURCE_Q')
+    profile = direction_path_execution_profile(role)
+    need(plan.get('execution') == profile and all(type(plan['execution'][k]) is int for k,v in profile.items() if type(v) is int)
+        and type(plan['execution'].get('cpu_affinity')) is list and all(type(v) is int for v in plan['execution']['cpu_affinity'])
+        and plan.get('limits') == direction_path_role_limits(role) and all(type(v) is int for v in plan['limits'].values())
+        and plan.get('output_names') == direction_path_output_names(role) and plan.get('physical_io') == direction_path_physical_io(plan)
+        and type(plan['physical_io']['total_payload_opens']) is int and all(type(v) is int for v in plan['physical_io']['per_path_open_counts'].values())
+        and plan.get('recipe') == scope['recipe'] == RECIPE and plan.get('architecture') == scope['architecture'], 'DIRECTION_PATH_RECIPE_COUNTS_RESOURCES_IO')
+    need(type(plan.get('metadata')) is dict, 'DIRECTION_PATH_METADATA')
+    joint_batch_support(plan['metadata'].get('batch_support'))
+    if role == 'initial':
+        spec = plan['metadata'].get('model_contract')
+        need(type(spec) is dict and spec.get('model_function') == DIRECTION_PATH_MODEL_FUNCTION
+            and spec.get('raw_scalar_outputs') == 2321 and type(spec.get('contract_sha256')) is str
+            and re.fullmatch('[0-9a-f]{64}',spec['contract_sha256'])
+            and type(plan['metadata'].get('runtime')) is dict, 'DIRECTION_PATH_OWN_FACTORY_RUNTIME')
+    need(all(plan.get(k) is False for k in ('training_authorized','scientific_fit_authorized',
+        'bounded_optimizer_updates_authorized','TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed',
+        'Entry_Exit_broker_orders_spending_promotion_authority')) and 'training_order_identity' not in plan,
+        'DIRECTION_PATH_NO_TRAINING_OR_OTHER_AUTHORITY')
+    need(root.resolve() == root and not root.exists() and not root.is_symlink(), 'DIRECTION_PATH_FRESH_OUTPUT_ROOT')
+    return {'role':role,'name':name,'output_root':str(root),'execution':profile}
+
+
+def direction_path_environment_binding(path,sha256,role,execution):
+    need(execution == direction_path_execution_profile(role), 'DIRECTION_PATH_ENVIRONMENT_PROFILE')
+    if role == 'data':
+        return {PREFIX:'true',PREFIX+'_ROLE':'data',PREFIX+'_PLAN_JSON':str(path),PREFIX+'_PLAN_SHA256':sha256,
+            'GX1_CAPPED_CLASS':'audit','GX1_TRAINER_EXECUTION_MODE':'canonical',
+            'GX1_TRAINER_MAX_WALL_SECONDS':'600','GX1_TRAINER_MODEL_MAX_WALL_SECONDS':'570'}
+    expected = environment_binding(path,sha256,'initial',execution_profile())
+    expected.update(GX1_TRAINER_MAX_WALL_SECONDS='9000',GX1_TRAINER_MODEL_MAX_WALL_SECONDS='8970')
+    return expected
+
+
+def require_direction_path_execution(path,sha256,role,*,bound_metadata,environ=None,
+        argv=None,executable=None,cwd=None,trainer_check=None,power_check=None):
+    plan = read_plan(path,sha256);facts = direction_path_launch_facts(path,sha256)
+    args = sys.argv if argv is None else argv;preflight = args[-1:] == ['--preflight']
+    expected_args = ['--plan-json',str(path),'--plan-sha256',sha256]+(['--preflight'] if preflight else [])
+    need(type(role) is str and role == plan['role'] and Path(Path.cwd() if cwd is None else cwd) == REPO
+        and Path(sys.executable if executable is None else executable).absolute() == REPO/'.venv/bin/python'
+        and len(args) == len(expected_args)+1 and Path(args[0]) == REPO/WORKER
+        and Path(args[0]).resolve() == REPO/WORKER and args[1:] == expected_args, 'DIRECTION_PATH_EXACT_CLI')
+    b = bound_metadata
+    need(type(b) is dict and b.get('plan') == {'path':str(path),'sha256':sha256} and b.get('plan_value') == plan
+        and b.get('preflight') is preflight and b.get('output_root') == facts['output_root'] and type(b.get('policy')) is dict
+        and type(b.get('documents')) is dict and type(b.get('payload_guard')) is dict
+        and b['payload_guard'].get('physical_payload_opens') == {}, 'DIRECTION_PATH_ZERO_PAYLOAD_INSPECTED_METADATA')
+    env = os.environ if environ is None else environ;expected = direction_path_environment_binding(path,sha256,role,facts['execution'])
+    need(all(env.get(k) == v for k,v in expected.items()) and all(not k.startswith(PREFIX) or k in expected for k in env)
+        and all(v in ('false','') for k,v in env.items() if k.startswith('GX1_NATIVE_') and not k.startswith(PREFIX)), 'DIRECTION_PATH_EXACT_PROTECTED_ENVIRONMENT')
+    if role == 'data':
+        proof = guards.require_capped_cpu_audit_execution();require_first_side_data_kernel(proof);guards.require_capped_lock_ancestry()
+        return {'role':role,'preflight':preflight,'execution':proof,'training_authority_granted':False,
+            'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}
+    live,recorded = b.get('live_runtime'),plan['metadata']['runtime']
+    need(type(live) is dict and set(live) == set(recorded) and all(live[k] == recorded[k] for k in recorded if k != 'observed_utc'), 'DIRECTION_PATH_EXACT_LIVE_RUNTIME')
+    proof = (trainer_check or guards.require_guarded_cuda_trainer_execution)()
+    power = (power_check or guards._native_ta_accuracy_bias_evaluation_power_proof)(b)
+    need(type(power) is dict and power.get('exact_power_verified_before_NN') is True
+        and type(power.get('target_power_limit_w')) is int and power['target_power_limit_w'] == 200, 'DIRECTION_PATH_SIGNED_NVML_200W_BEFORE_NN')
+    return {**proof,'role':role,'plan':b['plan'],'preflight':preflight,'execution':facts['execution'],'power_proof':power,
+        'initial_baseline_authority_granted':not preflight,'training_authority_granted':False,
+        'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}
+
+
+_pre_direction_path_launch_facts = launch_facts
+_pre_direction_path_physical_io = physical_io
+_pre_direction_path_require_execution = require_execution
+
+
+def launch_facts(path,sha256):
+    plan = read_plan(path,sha256)
+    return direction_path_launch_facts(path,sha256) if is_direction_path(plan) else _pre_direction_path_launch_facts(path,sha256)
+
+
+def physical_io(plan):
+    return direction_path_physical_io(plan) if is_direction_path(plan) else _pre_direction_path_physical_io(plan)
+
+
+def require_execution(path,sha256,role,*,bound_metadata,**kwargs):
+    plan = read_plan(path,sha256)
+    if is_direction_path(plan):return require_direction_path_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+    return _pre_direction_path_require_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)

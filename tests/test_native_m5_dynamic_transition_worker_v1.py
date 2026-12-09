@@ -312,3 +312,264 @@ def test_recovery_decodes_only_base19_and_fixed25_without_state_build_or_publica
     assert result['outputs']['dynamic_state_tape']==inputs['failed_state_tape']
     assert result['outputs']['dynamic_target_arrays']==inputs['failed_target_arrays']
     assert result['failed_producer_source_unchanged']is None and result['prior_fit_status']==ds['prior_fit_status']
+
+
+# Direction-path source route: small synthetic metadata/caller tests only.
+def _direction_meta_case():
+    task={'rows':execution.TRAIN_ROWS,'lower_ns':300_000_000_000,'fit_cutoff_ns':1767225600000000000,
+        'issue_ns_sha256':'i','source_rows_sha256':'s'}
+    stats={'prefit_batch_support':{'batches':3694,'tail_rows':22}}
+    inputs={k:_ref(k+('.npz'if k in('target_arrays','raw_tape','state_tape')else'.json'))
+        for k in owner.DIRECTION_PATH_DATA_INPUTS}
+    inputs['scope_authorization']=owner.DIRECTION_PATH_SCOPE
+    scope={'schema':owner.DIRECTION_PATH_SCHEMA,'model_function':owner.DIRECTION_PATH_MODEL_FUNCTION,
+        'roles':['data','initial'],'names':owner.DIRECTION_PATH_NAMES,'source_preparation_authorized':True,
+        'execution_authorized':False,'training_authorized':False,'heavy_payload_authorized':False,'TEST_authorized':False,
+        'raw_scalar_outputs':2321,'recipe':execution.RECIPE,'architecture':{'synthetic':True},
+        'base_recipe_reference':inputs['recipe_reference'],'base_data':copy.deepcopy(inputs),
+        'qualified_full_state_tape':inputs['state_tape'],'qualified_full_state_certificate':inputs['state_certificate'],
+        'design':_ref('DIRECTION_PATH_DESIGN.json'),'state_horizon_minutes':list(range(5,241,5))+[1440],
+        'hazard_horizon_minutes':list(range(5,1441,5)),'increment_horizon_minutes':list(range(5,241,5)),
+        'timeframes':list(native.TIMEFRAMES)}
+    rawsource={'manifest':inputs['native_manifest'],'cutoff_ns':1782864000000000000}
+    docs={'scope_authorization':scope,'task_contract':task,'target_certificate':{},'fit_statistics':stats,
+        'recipe_reference':{'recipe':execution.RECIPE,'architecture':scope['architecture']},
+        'normalization':{'fit_population':{'issue_rows':task['rows'],'cutoff_ns':task['fit_cutoff_ns'],
+            'selected_issue_ns_sha256':'i','selected_source_rows_sha256':'s'},'contract_sha256':'norm'},
+        'input_binding':{'input_normalization_sha256':'norm'},
+        'raw_plan':{'source_spec':rawsource},
+        'raw_result':{'status':'COMPLETE_NATIVE_M5_BAR_DIRECTION_TARGET_AUDIT','source_unchanged':True,
+            'test_data_used':False,'plan':inputs['raw_plan'],'source_spec':rawsource,'target_tape':inputs['raw_tape']},
+        'state_certificate':{'target_contract':native.dynamic_transition_contract(),
+            'state_tape':{'arrays':inputs['state_tape'],'array_headers':{str(i):{}for i in range(20)}},
+            'source_manifest':inputs['native_manifest'],'raw_tape':inputs['raw_tape'],'rows':task['rows'],
+            'fit_cutoff_ns':task['fit_cutoff_ns'],'state_source_identity':{'cutoff_ns':task['fit_cutoff_ns']},
+            'M1_used':False,'TEST_rows':0,'new_state_ATR_and_target_projection_after_TRAIN_cutoff':False}}
+    plan={'role':'data','inputs':inputs,'recipe':execution.RECIPE,'architecture':scope['architecture'],
+        'metadata':{'batch_support':stats['prefit_batch_support']}}
+    design={k:scope[k]for k in('state_horizon_minutes','hazard_horizon_minutes','increment_horizon_minutes','timeframes')}
+    design.update(candidate_model_function=owner.DIRECTION_PATH_MODEL_FUNCTION,raw_scalar_outputs=2321)
+    return plan,docs,task,{},stats,design
+
+
+def test_direction_path_metadata_binds_exact_base_and_existing_state20_without_payload(monkeypatch):
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+    plan,docs,task,cert,stats,design=_direction_meta_case()
+    monkeypatch.setattr(targets,'require_joint_model_data',lambda *_:(task,cert,stats))
+    monkeypatch.setattr(owner.base,'read',lambda _:design)
+    monkeypatch.setattr(np,'load',lambda *_a,**_k:pytest.fail('metadata opened payload'))
+    assert owner._direction_path_metadata(plan,docs)==(task,cert,stats)
+    plan['inputs']['target_arrays']=_ref('changed_target.npz')
+    with pytest.raises(ValueError,match='BASE_REFERENCE'):
+        owner._direction_path_metadata(plan,docs)
+
+
+@pytest.mark.parametrize('fault',['state_ref','state_cutoff','state_headers','raw_source','design'])
+def test_direction_path_metadata_rejects_wrong_registered_fullstate_or_source(monkeypatch,fault):
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as targets
+    plan,docs,task,cert,stats,design=_direction_meta_case()
+    monkeypatch.setattr(targets,'require_joint_model_data',lambda *_:(task,cert,stats))
+    monkeypatch.setattr(owner.base,'read',lambda _:design)
+    if fault=='state_ref':plan['inputs']['state_tape']=_ref('different_state.npz')
+    elif fault=='state_cutoff':docs['state_certificate']['state_source_identity']['cutoff_ns']+=native.TICK_NS
+    elif fault=='state_headers':docs['state_certificate']['state_tape']['array_headers'].pop('0')
+    elif fault=='raw_source':docs['raw_result']['test_data_used']=True
+    else:design['raw_scalar_outputs']=70
+    with pytest.raises(ValueError):owner._direction_path_metadata(plan,docs)
+
+
+@pytest.mark.parametrize('admitted',[False,True])
+def test_direction_path_gate_exact_new_node_and_zero_optimizer_authority(monkeypatch,admitted):
+    policy,plan,binding,q=_gate_case(admitted)
+    work=policy['current_work']['direction_low_adverse_work'];node=work.pop('dynamic_state_transition_work')
+    work['direction_path_work']=node;node['scope_authorization']=owner.DIRECTION_PATH_SCOPE
+    plan['inputs']['scope_authorization']=owner.DIRECTION_PATH_SCOPE
+    q['scope_authorization']=owner.DIRECTION_PATH_SCOPE
+    q['source_owner_scopes']={owner.DIRECTION_PATH_SCHEMA:plan['source_owners']}
+    calls=[];monkeypatch.setattr(owner.base,'read',lambda _:q)
+    monkeypatch.setattr(owner.previous,'_physical_backups',lambda pair,required:calls.append(required))
+    design=_ref('design.json');docs={'scope_authorization':{'design':design}}
+    owner._direction_path_gate(policy,plan,binding,admitted=admitted,documents=docs)
+    assert bool(calls)==admitted
+    if admitted:assert design in calls[0]
+    policy['training_enabled']=True
+    with pytest.raises(ValueError,match='NORMATIVE_JOB'):
+        owner._direction_path_gate(policy,plan,binding,admitted=admitted,documents=docs)
+
+
+def test_direction_path_preflight_never_claims_reads_payload_or_executes_DATA(monkeypatch,tmp_path):
+    plan={'role':'data','output_root':str(tmp_path/'NO_CLAIM')};binding=_ref('PLAN.json')
+    bound={'plan_value':plan,'plan':binding,'output_root':plan['output_root'],
+        'payload_guard':{'physical_payload_opens':{}}}
+    calls=[];monkeypatch.setattr(owner,'_FIREWALL',{'denied_attempts':0})
+    monkeypatch.setattr(owner,'inspect_direction_path',lambda *_a,**k:calls.append(('inspect',k['admitted']))or bound)
+    monkeypatch.setattr(execution,'require_direction_path_execution',lambda *_a,**k:calls.append(('guard',k['bound_metadata']is bound))or {'ok':True})
+    monkeypatch.setattr(owner,'execute_direction_path_data',lambda *_a:pytest.fail('preflight DATA'))
+    result=owner.run_direction_path(Path(binding['path']),binding['sha256'],preflight=True)
+    assert result['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL'
+    assert calls==[('inspect',False),('guard',True)]
+    assert not Path(plan['output_root']).exists()
+
+
+def _compact_path(n=3):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    arrays={k:np.zeros((n,*tail),dtype=dtype)for k,(dtype,tail)in objective._DIRECTION_PATH_ARRAYS.items()}
+    arrays['issue_ns']=np.arange(1,n+1,dtype=np.int64)*native.TICK_NS
+    arrays['source_rows']=np.arange(n,dtype=np.int64)
+    arrays['increment_move_price'].fill(np.nan)
+    return arrays
+
+
+def test_direction_path_DATA_reuses_raw59_state20_and_releases_parents_before_publication(monkeypatch,tmp_path):
+    import weakref
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    from gx1.models import native_m5_low_adverse_mean_v1 as model
+    truth=_compact_path(3);task={'rows':3,'lower_ns':native.TICK_NS,'fit_cutoff_ns':10*native.TICK_NS,
+        'issue_ns_sha256':owner.base.digest(truth['issue_ns']),'source_rows_sha256':owner.base.digest(truth['source_rows'])}
+    plan={'inputs':{k:_ref(k+('.npz'if k in('target_arrays','raw_tape','state_tape')else'.json'))
+        for k in owner.DIRECTION_PATH_DATA_INPUTS},'architecture':{},'metadata':{'batch_support':{}}}
+    dc={'state_tape':{'array_headers':{}},'target_contract':native.dynamic_transition_contract(),
+        'state_source_identity':{'rows':3,'cutoff_ns':task['fit_cutoff_ns']}}
+    docs={'state_certificate':dc,'normalization':{},'input_binding':{},'task_contract':{},'target_certificate':{},'fit_statistics':{}}
+    monkeypatch.setattr(owner,'_direction_path_metadata',lambda *_:(task,{'array_headers':{}},{'global_TRAIN_M':7}))
+    parents={};seen={};published={}
+    class Raw:pass
+    def raw(_):
+        value=Raw();parents['raw']=weakref.ref(value);return value
+    monkeypatch.setattr(owner.base,'load_tape',raw)
+    monkeypatch.setattr(owner,'_dynamic_train_prefix',lambda value,cutoff:value)
+    def decode(binding,headers):
+        if binding==plan['inputs']['target_arrays']:
+            return {'issue_ns':truth['issue_ns'],'source_rows':truth['source_rows']}
+        values={str(i):np.zeros((3,5),bool)for i in range(20)}
+        parents['state_array']=weakref.ref(values['19'])
+        return values
+    monkeypatch.setattr(old,'decode_npz',decode)
+    def project(raw,states,issue,**kwargs):
+        assert isinstance(states,native.NativeDynamicTransitionTape)
+        assert len(states.arrays)==20 and all(not a.flags.writeable for a in states.arrays.values())
+        assert native._dynamic_plain(states.metadata['source_identity'])==dc['state_source_identity']
+        assert np.array_equal(issue,truth['issue_ns'])and kwargs['fold_upper_ns']==task['fit_cutoff_ns']
+        seen['projection']=1;return truth
+    monkeypatch.setattr(native,'project_direction_path_targets',project)
+    monkeypatch.setattr(native,'build_dynamic_transition_tape',lambda *_a,**_k:pytest.fail('DATA regenerated FSM'))
+    def publish_arrays(root,name,arrays):
+        assert parents['raw']()is None and parents['state_array']()is None
+        assert arrays is truth and len(arrays)==22
+        return {'arrays':_ref(name),'array_headers':{k:{}for k in arrays}}
+    monkeypatch.setattr(owner,'_publish_dynamic_npz',publish_arrays)
+    monkeypatch.setattr(owner.base,'publish_json',lambda root,name,value:published.setdefault(name,value)and _ref(name))
+    monkeypatch.setattr(owner.base,'read',lambda value:published[Path(value['path']).name])
+    monkeypatch.setattr(objective,'direction_path_task_contract',lambda **kwargs:seen.update(task_kwargs=kwargs)or {'task':True})
+    ds={'prior_fit_status':{k:['FITTED']for k in owner.DIRECTION_PATH_KEYS},
+        'global_TRAIN_M':100,'state_union_known_counts':[],'hazard_risk_counts':[],'increment_known_counts':[]}
+    monkeypatch.setattr(objective,'direction_path_fit_statistics',lambda **kwargs:seen.update(stats_truth=kwargs['direction_truth'])or ds)
+    monkeypatch.setattr(model,'direction_path_contract',lambda **kwargs:{'contract_sha256':'model'})
+    counts=dict.fromkeys(execution.direction_path_role_limits('data'),0)
+    result=owner.execute_direction_path_data(plan,docs,tmp_path,counts)
+    assert result['data_qualified']is result['model_ready']is True
+    assert seen['projection']==1 and seen['stats_truth']is truth
+    assert counts['raw_arrays_decoded']==59 and counts['state_tape_arrays_decoded']==20
+    assert counts['target_arrays_decoded']==19 and counts['target_arrays_readback']==22
+    assert counts['NPZ_file_SHA_checks']==3  # remaining three are final input bookends
+    assert counts['output_payload_SHA_checks']==1 and counts['direction_path_projection_calls']==1
+    assert set(result['outputs'])=={'direction_path_target_arrays','direction_path_target_certificate',
+        'direction_path_task_contract','direction_path_fit_statistics','data_qualification'}
+    assert published['DATA_QUALIFICATION.json']['fullstate_reused_without_rebuild']is True
+    assert published['DIRECTION_PATH_TARGET_CERTIFICATE.json']['raw_array_inventory']==76
+
+
+def test_direction_path_context_reuses_provider_and_validates_compact_chunks(monkeypatch):
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_compact_path(3);provider=object();ctx={'provider':provider,'target':truth,'rows':3}
+    monkeypatch.setattr(owner,'_joint_context',lambda *_:ctx)
+    monkeypatch.setattr(old,'decode_npz',lambda *_:truth);calls=[]
+    monkeypatch.setattr(objective,'_direction_path_truth',lambda value,**kw:calls.append(kw))
+    docs={'direction_path_task_contract':{'array_headers':{},'fit_cutoff_ns':10*native.TICK_NS},
+        'direction_path_fit_statistics':{}}
+    counts={'direction_path_target_archive_decodes':0,'direction_path_target_arrays_decoded':0}
+    out=owner._direction_path_context({'inputs':{'direction_path_target_arrays':_ref('path.npz')}},docs,counts)
+    assert out['provider']is provider and out['direction_truth']is truth
+    assert calls==[{'rows':3,'fold_upper_ns':10*native.TICK_NS}]
+    assert counts['direction_path_target_arrays_decoded']==22
+    assert all(not a.flags.writeable for a in truth.values())
+
+
+def _direction_score_packets():
+    base={'references':{key:{'numerator':10.,'denominator':7}for key in('model_F32','own_INITIAL_F32','frozen_TRAIN_F64')}}
+    path={'references':{key:{'new_objective':{'numerator':13.,'observed_denominator':9}}
+        for key in('model','own_INITIAL_F32','frozen_TRAIN_F64')}}
+    stats={'base_global_TRAIN_M':7,'global_TRAIN_M':16}
+    return base,path,stats
+
+
+def test_direction_path_full_objective_adds_raw_sums_once():
+    base,path,stats=_direction_score_packets()
+    report=owner._direction_path_full_objective(base,path,stats)
+    assert report['references']['model_F32']=={'base_old50_numerator':10.,'direction_path_numerator':13.,
+        'numerator':23.,'denominator':16,'objective':23/16}
+    stats['global_TRAIN_M']=17
+    with pytest.raises(ValueError,match='SAME_FROZEN_GLOBAL_M'):
+        owner._direction_path_full_objective(base,path,stats)
+
+
+def test_direction_path_initial_publishes_13_actual_F32_arrays_and_explicit_measured_reference(monkeypatch,tmp_path):
+    import torch
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    from gx1.audit import native_m5_full_direction_study_v1 as old
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__();self.weight=torch.nn.Parameter(torch.ones(1))
+            self.joint_state_factory_logits=torch.zeros((3,5))
+            self.joint_factory_mean_atr=torch.zeros((5,7))
+            self.direction_path_factory_state_logits=torch.zeros((3,5,49))
+            self.direction_path_factory_hazard_logits=torch.zeros((5,288))
+            self.direction_path_factory_increment_logits=torch.zeros((2,48))
+    model=Model();n=3;truth=_compact_path(n);base,path,stats=_direction_score_packets()
+    shapes=((5,49),(5,49),(5,49),(5,288),(48,),(48,))
+    stats['prior_probability_float64']={k:np.full(shape,.5).tolist()for k,shape in zip(owner.DIRECTION_PATH_KEYS,shapes)}
+    ctx={'rows':n,'target':truth,'direction_truth':truth,'statistics':{},'task':{'fit_cutoff_ns':10*native.TICK_NS},
+        'direction_statistics':stats,'direction_task':{}}
+    monkeypatch.setattr(owner,'_state',lambda m:{'modes':{'':m.training}})
+    monkeypatch.setattr(owner,'_outside',lambda m:{'fixed':True})
+    def forward(m,ctx,take,counts):
+        owner._count(counts,'NN_forwards');owner._count(counts,'forward_rows',len(take))
+        return {**{k:torch.zeros((len(take),5))for k in owner.JOINT_OUTPUT_KEYS[:3]},
+            'joint_path_mean_atr':torch.zeros((len(take),5,7)),'joint_path_prediction_valid':torch.ones((len(take),5,7),dtype=torch.bool),
+            **{k:torch.zeros((len(take),*shape))for k,shape in zip(owner.DIRECTION_PATH_KEYS,shapes)}}
+    monkeypatch.setattr(owner,'_forward',forward)
+    monkeypatch.setattr(owner,'joint_initial_scores',lambda *_:base)
+    seen={}
+    def score(**kwargs):
+        assert kwargs['reference_outputs']['own_INITIAL_F32']is kwargs['model_output']
+        assert all(a.dtype==np.float32 for a in kwargs['model_output'].values())
+        assert all(a.dtype==np.float64 for a in kwargs['reference_outputs']['frozen_TRAIN_F64'].values())
+        seen['score_kwargs']=kwargs;return path
+    monkeypatch.setattr(evidence,'direction_path_score_sums',score)
+    def publish(root,name,arrays):
+        assert name=='INITIAL_PREDICTIONS.npz'and len(arrays)==13
+        assert set(arrays)=={'issue_ns','source_rows',*owner.JOINT_OUTPUT_KEYS,*owner.DIRECTION_PATH_KEYS}
+        seen['prediction']=arrays
+        return {'arrays':_ref(name),'array_headers':{}}
+    monkeypatch.setattr(old,'_publish_qualification_npz',publish)
+    counts=dict.fromkeys(execution.direction_path_role_limits('initial'),0)
+    result=owner._direction_path_readout(model,ctx,counts,tmp_path)
+    assert counts['NN_forwards']==counts['native_projection_calls']==1 and counts['forward_rows']==3
+    assert counts['score_calls']==3
+    assert result['actual_device_2321_outputs_match_factory_exactly']is True
+    assert result['state_RNG_modes_preserved']is True and model.training
+    projection=result['native20_projection']
+    assert projection['first_turn_is_full_preceding_hazard_CDF']is True
+    assert projection['additional_training_observations']is False
+    assert projection['array_headers']['first_turn_logits']['dtype']=='<f8'
+    assert result['full2321_objective']['references']['model_F32']['objective']==23/16
+
+
+def test_direction_path_dispatch_preserves_old_routes(monkeypatch):
+    monkeypatch.setattr(owner,'_before_direction_path_run',lambda *_a,**_k:'legacy')
+    monkeypatch.setattr(owner,'run_direction_path',lambda *_a,**_k:'path')
+    assert owner.run(Path('/synthetic/old_PLAN.json'),'a'*64)=='legacy'
+    for name in owner.DIRECTION_PATH_NAMES.values():
+        assert owner.run(Path('/synthetic/'+name+'_PLAN.json'),'a'*64)=='path'
