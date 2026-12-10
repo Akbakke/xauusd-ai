@@ -1946,3 +1946,12 @@ def require_direction_path_physical_reboot(plan,binding,bound_metadata):
     need(all((v['path'],v['sha256'])in members for v in refs+extra),'PHYSICAL_REBOOT_ALL_DIRECT_SOURCE_DEPENDENCIES')
     return {'receipt':receiptref,'scope_authorization':scope_ref,'plan':binding,'physical_windows_boot_id':after['physical_windows_boot_id'],
         'windows_boot_utc':after['windows_boot_utc'],'wsl_boot_id':after['wsl_boot_id'],'one_job_only':True}
+
+
+# PRICE_FACT_EXACT_METADATA_ROUTE: the old ABIs and consumed plans stay unchanged.
+_before_price_fact_launch_facts=launch_facts
+def launch_facts(path,sha256):
+    if Path(path).name in {'M5_PRICE_FACT_FULL_DAY_'+role+'_20261210_001_PLAN.json'for role in('DATA','INITIAL','WARM','COLD','SCI')}:
+        from gx1.contracts.native_m5_price_fact_execution_v1 import launch_facts as price_launch_facts
+        return price_launch_facts(path,sha256)
+    return _before_price_fact_launch_facts(path,sha256)

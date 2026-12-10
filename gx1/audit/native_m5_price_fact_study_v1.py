@@ -1,0 +1,388 @@
+"""Opt-in price-fact DATA/INITIAL/qualification runtime over existing native kernels.
+
+No work at import. The canonical first-hit CLI supplies source/policy authority.
+"""
+from __future__ import annotations
+from pathlib import Path
+import contextlib,hashlib,json,os,re,signal,sys,time
+import numpy as np
+
+PRICE_KEYS=('net_price_mean_bps','net_price_nonzero_logit','net_price_up_logit')
+PRICE_REPORT_NAMES={'model':'PRICE_FACT_METRICS_MODEL.json','own_INITIAL_F32':'PRICE_FACT_METRICS_INITIAL.json','frozen_TRAIN_F64':'PRICE_FACT_METRICS_TRAIN.json'}
+
+def need(ok,why):
+    if not bool(ok):raise ValueError('PRICE_FACT_STUDY_'+why)
+
+def _old():
+    main=sys.modules.get('__main__')
+    if main is not None and Path(getattr(main,'__file__','')).name=='native_m5_first_hit_opportunity_study_v1.py'and hasattr(main,'_joint_context'):
+        return main
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1
+    return native_m5_first_hit_opportunity_study_v1
+
+def _model_args(plan,docs):
+    return dict(input_normalization=docs['normalization'],input_binding=docs['input_binding'],architecture=plan['architecture'],
+        task_contract=docs['task_contract'],target_certificate=docs['target_certificate'],fit_statistics=docs['fit_statistics'],
+        direction_path_task_contract=docs['direction_path_task_contract'],direction_path_fit_statistics=docs['direction_path_fit_statistics'],
+        price_fact_task_contract=docs['price_fact_task_contract'],price_fact_fit_statistics=docs['price_fact_fit_statistics'])
+
+def _price_context(plan,docs,counts):
+    old=_old()
+    from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
+    from gx1.contracts import native_m5_price_fact_targets_v1 as targets
+    ctx=old._direction_path_context(plan,docs,counts);task=targets.require_price_fact_task(docs['price_fact_task_contract'])
+    stats=targets.require_price_fact_statistics(docs['price_fact_fit_statistics'],price_fact_task_contract=task,
+        base_full_day_fit_statistics=ctx['direction_statistics'])
+    truth=decode_npz(plan['inputs']['price_fact_target_arrays'],task['array_headers'])
+    old._count(counts,'price_fact_target_archive_decodes');old._count(counts,'price_fact_target_arrays_decoded',5)
+    need(np.array_equal(truth['issue_ns'],ctx['target']['issue_ns'])and np.array_equal(truth['source_rows'],ctx['target']['source_rows']),'EXACT_PRICE_BASE_AXES')
+    for left in range(0,ctx['rows'],4096):
+        targets.require_price_fact_truth({k:v[left:left+4096]for k,v in truth.items()},fold_upper_ns=task['fit_cutoff_ns'])
+    for value in truth.values():value.flags.writeable=False
+    return {**ctx,'price_truth':truth,'price_task':task,'price_statistics':stats,'price_fact':True}
+
+def _build_price_model(plan,docs,ctx,device):
+    from gx1.models.native_m5_price_fact_direction_v1 import build_price_fact_model
+    model=build_price_fact_model(**_model_args(plan,docs),device=device)
+    need(model.research_objective==plan['metadata']['model_contract'],'EXACT_FACTORY_MODEL_CONTRACT')
+    return model
+
+def _price_forward(model,ctx,take,counts):
+    import torch
+    from gx1.models.entry_v10 import entry_v10_ctx_hybrid_transformer as body
+    from gx1.contracts.market_state_ta_integrated_model_v1 import _native_bar_feature_keys
+    old=_old();raw=ctx['provider'].gather(ctx['target']['source_rows'][take],max_rows=len(take))
+    need(set(raw)==set(_native_bar_feature_keys(ctx['input_binding']))and len(raw)==9
+        and all(len(v)==len(take)and v.dtype in(np.dtype('float32'),np.dtype('int64'))and np.isfinite(v).all()for v in raw.values()),'NINE_GENUINE_FEATURE_PACKETS')
+    old._count(counts,'provider_packet_gathers');device=next(model.parameters()).device
+    with torch.autocast(device_type=device.type,enabled=False),body.model_finite_check_scope('grouped'):
+        out=model(**{k:torch.from_numpy(v).to(device)for k,v in raw.items()})
+    old._count(counts,'NN_forwards');old._count(counts,'forward_rows',len(take))
+    keys=tuple(old.JOINT_OUTPUT_KEYS)+tuple(old.DIRECTION_PATH_KEYS)
+    need(type(out)is dict and set(out)==set(keys)|set(PRICE_KEYS),'EXACT_7250_OUTPUT_KEYS')
+    old._direction_path_forward_output({k:out[k]for k in keys},len(take),device)
+    for key in PRICE_KEYS:
+        v=out[key];need(isinstance(v,torch.Tensor)and v.dtype==torch.float32 and v.shape==(len(take),288)
+            and v.device==device and bool(torch.isfinite(v).all()),'FINITE_F32_PRICE_HEAD:'+key)
+    return out
+
+def _price_components(out,ctx,take):
+    import torch
+    from gx1.contracts.native_m5_price_fact_objective_v1 import price_fact_loss
+    device=out['activity_logits'].device
+    kwargs=dict(truth=_old()._joint_batch_truth(ctx,take),
+        target_atr=torch.as_tensor(ctx['target']['target_atr'][take].copy(),device=device),
+        target_known=torch.as_tensor(ctx['target']['target_mask'][take].copy(),device=device),
+        direction_truth={k:v[take]for k,v in ctx['direction_truth'].items()},**ctx['direction_loss_context'])
+    return price_fact_loss(model_output=out,price_truth={k:v[take]for k,v in ctx['price_truth'].items()},
+        price_fact_task_contract=ctx['price_task'],price_fact_fit_statistics=ctx['price_statistics'],
+        base_loss_kwargs=kwargs,train_M=ctx['price_statistics']['global_TRAIN_M'],fit_rows=ctx['rows'],nominal_batch_rows=96)
+
+def _factory_outputs(spec):
+    base=spec['base_full_day_model_contract'];old=_old();out={}
+    for channel,key in zip(('A','C','S'),old.JOINT_OUTPUT_KEYS[:3]):out[key]=np.asarray(base['state_factory_logits_float32'][channel],np.float32)
+    out['joint_path_mean_atr']=np.asarray(base['factory_decoded_mean_atr_float32'],np.float32)
+    out['joint_path_prediction_valid']=np.asarray(base['known_counts'],np.int64)>0
+    for key in old.DIRECTION_PATH_KEYS:out[key]=np.asarray(base['direction_path_fit_statistics']['factory_logits_float32'][key],np.float32)
+    out[PRICE_KEYS[0]]=np.asarray(spec['factory_mean_bps_float32'],np.float32)
+    for key in PRICE_KEYS[1:]:out[key]=np.asarray(spec['factory_logits_float32'][key],np.float32)
+    need(len(out)==14 and all(np.isfinite(v).all()for v in out.values()),'FOURTEEN_FINITE_FACTORY_OUTPUTS')
+    return out
+
+def _price_initial_constants(plan,docs,ctx,counts):
+    old=_old()
+    from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
+    ep,result,terminal=(docs[k]for k in('initial_plan','initial_result','initial_terminal'))
+    spec=plan['metadata']['model_contract'];record=result['readout']['prediction'];expected=_factory_outputs(spec)
+    need(ep['role']==result['role']=='initial'and ep['model_function']==spec['model_function']
+        and ep['metadata']['model_contract']==result['factory']['model_contract']==spec
+        and result['complete']is True and result['training_performed']is result['old_weights_loaded']is False
+        and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
+        and terminal['result']==plan['inputs']['initial_result']and result['plan']==terminal['plan']==plan['inputs']['initial_plan']
+        and record['arrays']==plan['inputs']['initial_prediction']
+        and result['readout']['actual_device_7250_outputs_match_factory_exactly']is True,'AUTHENTIC_OWN_INITIAL_CHAIN')
+    arrays=decode_npz(plan['inputs']['initial_prediction'],record['array_headers'])
+    old._count(counts,'initial_prediction_archive_decodes');old._count(counts,'initial_prediction_arrays_decoded',16)
+    task=spec['price_fact_task_contract'];n=task['rows'];need(set(arrays)==set(expected)|{'issue_ns','source_rows'},'EXACT_INITIAL_SIXTEEN_ARRAYS')
+    for key in('issue_ns','source_rows'):
+        need(arrays[key].dtype==np.int64 and arrays[key].shape==(n,)and old.base.digest(arrays[key])==task[key+'_sha256'],'INITIAL_ORIGINAL_TRAIN_AXIS:'+key)
+    constants={}
+    for key,value in expected.items():
+        actual=arrays[key];need(actual.dtype==value.dtype and actual.shape==(n,*value.shape),'INITIAL_RAW_HEADER:'+key)
+        for left in range(0,n,4096):need(np.array_equal(actual[left:left+4096],np.broadcast_to(value,actual[left:left+4096].shape)),'ALL_INITIAL_ROWS_FACTORY:'+key)
+        constants[key]=np.array(actual[0],copy=True)
+    del arrays
+    measured={k:np.broadcast_to(v,(ctx['rows'],*v.shape))for k,v in constants.items()}
+    proof={'prediction':plan['inputs']['initial_prediction'],'initial_plan':plan['inputs']['initial_plan'],
+        'initial_result':plan['inputs']['initial_result'],'initial_terminal':plan['inputs']['initial_terminal'],
+        'rows_verified':n,'arrays_verified':16,'all_raw_F32_factory_constants_verified':True,
+        'axes_match_original_TRAIN':True,'new_prior_fit_or_INITIAL_weights_used':False,'verification_chunk_max_rows':4096,
+        'actual_archive_arrays':16,'TRAIN_rows':n,'reference_rows':ctx['rows'],
+        'all_original_TRAIN_rows_and_constants_verified':True,'CPU_reconstruction_used_as_REFERENCE':False,
+        'trained_model_used_as_REFERENCE':False,'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],
+        'TRAIN_source_rows_sha256':task['source_rows_sha256'],
+        'actual_F32_constants_sha256':{k:old.base.digest(np.ascontiguousarray(v))for k,v in constants.items()}}
+    return measured,proof
+
+def _price_panel_writer(root,initial=None):
+    old=_old();written=set();replayed=[];shadow={}
+    def writer(reference,packet):
+        need(reference in PRICE_REPORT_NAMES and reference not in written,'EXACT_PRICE_REPORT_REFERENCE')
+        if initial is not None and reference=='own_INITIAL_F32':
+            binding=initial['readout']['price_fact_metrics']['references']['model'];preserved=old.base.read(binding)
+            need(packet['reference']=='own_INITIAL_F32'and preserved['reference']=='model'and old._direction_path_preserved_score_equal({**packet,'reference':'model'},preserved),'AUTHENTIC_INITIAL_PRICE_PACKET');del preserved
+            need(old.base.ref(binding['path'])==binding,'INITIAL_PRICE_PACKET_BOOKEND');replayed.append(binding)
+        cells=[v['cohorts']['all_price_known']for v in packet['queries'].values()]
+        numerator=sum((v['normalized_SSE']or 0.)+(v['NLL_sum']or 0.)for v in cells)
+        denominator=sum(v['normalized_known_count']+v['direction_known_count']for v in cells)
+        shadow[reference]={'numerator':numerator,'observed_denominator':denominator}
+        binding=old.base.publish_json(root,PRICE_REPORT_NAMES[reference],packet);written.add(reference);return binding
+    def finish():
+        need(written==set(PRICE_REPORT_NAMES)and len(replayed)==int(initial is not None),'COMPLETE_PRICE_REPORTS')
+        return {'complete_price_packets':3,'plain_JSON_all_details_preserved':True,'initial_packets_replayed':replayed,
+            'large_detail_packets_embedded_in_RESULT':False},shadow
+    return writer,finish
+
+def _price_full_objective(base_scores,price_shadow,stats):
+    references={}
+    for old_key,new_key in(('model_F32','model'),('own_INITIAL_F32','own_INITIAL_F32'),('frozen_TRAIN_F64','frozen_TRAIN_F64')):
+        b=base_scores['references'][old_key];p=price_shadow[new_key];numerator=b['numerator']+p['numerator'];denominator=b['denominator']+p['observed_denominator']
+        need(b['denominator']==stats['base_full_day_global_TRAIN_M']and denominator==stats['global_TRAIN_M']and np.isfinite(numerator),'SAME_NEW_GLOBAL_M')
+        references[old_key]={'base6386_numerator':b['numerator'],'price_fact_numerator':p['numerator'],
+            'numerator':numerator,'denominator':denominator,'objective':numerator/denominator}
+    return {'references':references,'global_TRAIN_M':stats['global_TRAIN_M'],'primary_price_quality_is_separate':True,
+        'composite_improvement_is_not_price_quality_generalization_or_economics':True}
+
+def _price_readout(model,ctx,counts,root):
+    import torch
+    from gx1.models import native_m5_low_adverse_mean_v1 as model_owner
+    from gx1.audit import native_ta_feature_evidence_v1 as direction_evidence
+    from gx1.audit.native_m5_price_fact_evidence_v1 import price_fact_score_sums
+    old=_old();n=ctx['rows'];before,outside=old._state(model),old._outside(model);expected=_factory_outputs(model.research_objective)
+    prediction={'issue_ns':ctx['target']['issue_ns'],'source_rows':ctx['target']['source_rows'],
+        **{k:np.empty((n,*v.shape),v.dtype)for k,v in expected.items()}}
+    hashes={k:hashlib.sha256()for k in old.DYNAMIC_KEYS};projection_dtypes={}
+    try:
+        model.eval()
+        with torch.inference_mode():
+            for left in range(0,n,96):
+                take=np.arange(left,min(left+96,n),dtype=np.int64);out=_price_forward(model,ctx,take,counts)
+                for key,value in expected.items():
+                    wanted=torch.as_tensor(np.array(value,copy=True),device=out[key].device)
+                    need(torch.equal(out[key],wanted[None].expand_as(out[key])),'ACTUAL_7250_FACTORY_F32:'+key)
+                    prediction[key][take]=out[key].cpu().numpy()
+                base_out={k:out[k]for k in tuple(old.JOINT_OUTPUT_KEYS)+tuple(old.DIRECTION_PATH_KEYS)}
+                projection=model_owner.native_direction_path_projection(base_out,chunk_rows=96);old._count(counts,'native_projection_calls')
+                for key,value in projection.items():
+                    array=value.cpu().numpy();need(np.isfinite(array).all(),'FINITE_NATIVE20');hashes[key].update(np.ascontiguousarray(array).tobytes());projection_dtypes[key]=array.dtype.str
+    finally:
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(old._state(model)==before and old._outside(model)==outside,'INITIAL_FORWARD_BOOKENDS')
+    base_scores=old.joint_initial_scores({k:prediction[k]for k in old.JOINT_OUTPUT_KEYS},ctx['target'],ctx['statistics'],ctx['task'])
+    own={k:prediction[k]for k in old.DIRECTION_PATH_KEYS};ds=ctx['direction_statistics'];reference={}
+    for key,shape in zip(old.DIRECTION_PATH_KEYS,old._direction_path_shapes()):
+        p=np.asarray(ds['prior_probability_float64'][key],np.float64);reference[key]=np.broadcast_to(np.log(p)-np.log1p(-p),(n,*shape))
+    dw,df=old._direction_path_panel_writer(root)
+    direction_scores=direction_evidence.direction_path_score_sums(model_output=own,direction_truth=ctx['direction_truth'],task_contract=ctx['direction_task'],fit_statistics=ds,
+        fold_upper_ns=ctx['task']['fit_cutoff_ns'],reference_outputs={'own_INITIAL_F32':own,'frozen_TRAIN_F64':reference},chunk_rows=4096,panel_writer=dw)
+    pw,pf=_price_panel_writer(root);price_out={k:prediction[k]for k in PRICE_KEYS}
+    price_scores=price_fact_score_sums(model_output=price_out,initial_output=price_out,price_truth=ctx['price_truth'],direction_truth=ctx['direction_truth'],
+        task_contract=ctx['price_task'],fit_statistics=ctx['price_statistics'],base_full_day_fit_statistics=ds,fold_upper_ns=ctx['task']['fit_cutoff_ns'],chunk_rows=4096,panel_writer=pw)
+    old._count(counts,'score_calls',4);price_storage,price_shadow=pf();old_full=old._direction_path_full_objective(base_scores,direction_scores,ds)
+    full=_price_full_objective(old_full,price_shadow,ctx['price_statistics']);saved=old._publish_direction_path_npz(root,'INITIAL_PREDICTIONS.npz',prediction)
+    for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):old._count(counts,key)
+    need(old._state(model)==before and old._outside(model)==outside,'INITIAL_SCORE_PUBLICATION_BOOKENDS')
+    return {'prediction':saved,'report_storage':df(),'price_fact_report_storage':price_storage,'base_joint50_metrics':base_scores,
+        'direction_path_metrics':direction_scores,'price_fact_metrics':price_scores,'full6386_objective':old_full,'full7250_objective':full,
+        'native20_projection':{'array_headers':{k:{'shape':[n,5],'dtype':projection_dtypes[k],'sha256':v.hexdigest()}for k,v in hashes.items()},
+            'state_query_indices':list(model_owner.DIRECTION_PATH_NATIVE_STATE_INDICES),'hazard_query_indices':list(model_owner.DIRECTION_PATH_NATIVE_HAZARD_INDICES),
+            'first_turn_is_full_preceding_hazard_CDF':True,'additional_training_observations':False,'all_projected_arrays_finite':True,'projection_is_not_F32_hazard_alias':True},
+        'state_RNG_modes_preserved':True,'all_raw_published_arrays_finite':True,'actual_device_7250_outputs_match_factory_exactly':True,
+        'actual_device_6386_outputs_match_factory_exactly':True,'factory_output_equality_required':True}
+
+
+def _price_payload_guard(plan):
+    "Exact payload boundary; only this candidate's five registered scratch files."
+    from gx1.contracts.native_m5_price_fact_targets_v1 import PRICE_FACT_MODEL_FUNCTION
+    inputs={v['path']for v in plan['inputs'].values()if Path(v['path']).suffix in('.npz','.pt')}
+    root=Path(plan['output_root']);outputs={str(root/n)for n in plan['output_names']if Path(n).suffix in('.npz','.pt')}
+    state={'enabled':False,'denied_attempts':0,'physical_payload_opens':{},'active_temporary_payloads':{},
+        'temporary_payload_opens':{},'temporary_payload_cleanup_complete':True}
+    def deny(path):state['denied_attempts']+=1;raise PermissionError('PRICE_FACT_UNBOUND_PAYLOAD:'+path)
+    def audit(event,args):
+        if event!='open'or not args or isinstance(args[0],int):return
+        try:path=os.fsdecode(os.fspath(args[0]))
+        except TypeError:return
+        value=Path(path);mode=args[1]if len(args)>1 else None;flags=args[2]if len(args)>2 else 0
+        allowed=os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_BINARY',0)
+        if value.suffix=='.gx1buf':
+            if not state['enabled']or plan['model_function']!=PRICE_FACT_MODEL_FUNCTION or path not in state['active_temporary_payloads']:deny(path)
+            parent=value.parent;st=parent.stat()
+            if parent.parent!=Path('/tmp')or parent.resolve()!=parent or not parent.name.startswith('gx1-price-fact-targets-')or st.st_uid!=os.getuid()or st.st_mode&0o777!=0o700 or mode is not None or flags not in(allowed,allowed|getattr(os,'O_CLOEXEC',0)):deny(path)
+            state['temporary_payload_opens'][path]=state['temporary_payload_opens'].get(path,0)+1
+            if state['temporary_payload_opens'][path]!=1:deny(path)
+            return
+        suffixes=('.npz','.npy','.pt','.parquet','.safetensors');stage=any(ext+'.'in value.name.lower()for ext in suffixes)
+        if value.suffix.lower()not in suffixes and not stage:return
+        if not state['enabled']:deny(path)
+        if stage:
+            match=re.fullmatch(r'\.(.+)\.staging\.([0-9a-f]{32})',value.name);canonical=str(root/match.group(1))if match else None
+            if not match or value.parent!=root or path!=str(value)or canonical not in outputs or mode is not None or type(flags)is not int or flags not in(allowed,allowed|getattr(os,'O_CLOEXEC',0)):deny(path)
+            path=canonical
+        else:
+            if path not in inputs|outputs:deny(path)
+            writing=(isinstance(mode,str)and any(c in mode for c in'wa+x'))or(isinstance(flags,int)and bool(flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND)))
+            if writing:deny(path)
+        state['physical_payload_opens'][path]=state['physical_payload_opens'].get(path,0)+1
+    sys.addaudithook(audit);return state
+
+def _source(plan):
+    old=_old();old._dynamic_source(plan)
+    required={'gx1/audit/native_m5_price_fact_study_v1.py','gx1/audit/native_m5_price_fact_data_v1.py',
+        'gx1/contracts/native_m5_price_fact_execution_v1.py','gx1/contracts/native_m5_price_fact_targets_v1.py',
+        'gx1/contracts/native_m5_price_fact_objective_v1.py','gx1/models/native_m5_price_fact_direction_v1.py',
+        'gx1/audit/native_m5_price_fact_evidence_v1.py'}
+    need(required<=set(plan['source_owners']),'ALL_PRICE_SOURCE_OWNERS')
+
+def _metadata(plan,docs):
+    from gx1.audit.native_m5_price_fact_data_v1 import price_fact_data_metadata
+    from gx1.models.native_m5_price_fact_direction_v1 import price_fact_contract
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    base,task,stats=price_fact_data_metadata(plan,docs)
+    if plan['role']=='data':return base,task,stats
+    data,terminal,q=(docs[k]for k in('data_result','data_terminal','data_qualification'))
+    need(data['complete']is data['data_qualified']is data['model_ready']is True and data['role']=='data'
+        and data['schema_version']==execution.SCHEMA+'_result'and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
+        and terminal['result']==plan['inputs']['data_result']and terminal['plan']==data['plan']and terminal['claim']==data['claim']
+        and data['plan']['path']==str(execution.EVIDENCE/(execution.NAMES['data']+'_PLAN.json'))
+        and data['training_performed']is data['old_weights_loaded']is data['test_data_used']is False,'COMPLETE_OWN_PRICE_DATA')
+    for key in('price_fact_target_arrays','price_fact_target_certificate','price_fact_task_contract','price_fact_fit_statistics','data_qualification'):
+        need(data['outputs'][key]==plan['inputs'][key],'OWN_PRICE_DATA_OUTPUT:'+key)
+    spec=price_fact_contract(**_model_args(plan,docs))
+    need(spec==data['model_contract']==q['model_contract']==plan['metadata']['model_contract']
+        and docs['price_fact_target_certificate']['array_headers']==docs['price_fact_task_contract']['array_headers'],'EXACT_NEW_DATA_MODEL')
+    return base,task,stats
+
+def _gate(policy,plan,binding,docs,*,admitted):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();work=policy['current_work']['direction_low_adverse_work'];node=work['direction_path_work']['price_fact_work']
+    gate=policy.get(plan['stage'],{});job=node.get('jobs',{}).get(plan['role'],{})
+    need(all(policy.get(k)is False for k in old.FLAGS)and node['scope_authorization']==execution.SCOPE
+        and node['source_preparation_authorized']is True and job.get('plan')==binding and job.get('stage')==plan['stage']
+        and node['source_qualification']==gate.get('source_qualification')==plan['source_qualification'],'NORMATIVE_PRICE_SCOPE_JOB')
+    need(gate.get('status')==('ADMITTED_ONE_USE'if admitted else'PREPARED_NOT_ADMITTED')and gate.get('execution_authorized')is admitted
+        and gate.get('plan')==binding and all(gate.get(k)is False for k in('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','relaunch_authorized'))
+        and all(type(gate.get(k))is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':int(admitted)}.items()),'EXACT_ONE_USE_ZERO_UPDATE_GATE')
+    q=old.base.read(plan['source_qualification'])
+    need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['operator']==plan['operator']and q['source_commit']==plan['source_commit']
+        and q['scope_authorization']==execution.SCOPE and q['source_owner_scopes'][execution.SCHEMA]==plan['source_owners'],'EXACT_SOURCE_Q')
+    if admitted:
+        need(work.get('active_stage')==plan['stage']and work.get('active_plan')==binding and work.get('prepared_plan')is None
+            and gate.get('SOURCE_backup_verified')is True,'ACTIVE_PRICE_SOURCE')
+        required=[binding,plan['source_qualification'],plan['operator'],docs['scope_authorization']['design']]
+        required += [v for v in plan['inputs'].values()if Path(v['path']).suffix=='.json']
+        required += [{'path':str(old.base.REPO/k),'sha256':v}for k,v in plan['source_owners'].items()]
+        old.previous._physical_backups({'SOURCE':gate['SOURCE_backup']},required)
+
+def inspect(path,sha256,*,admitted):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();plan=execution.read_plan(path,sha256);facts=execution.launch_facts(path,sha256)
+    binding={'path':str(path),'sha256':sha256};guard=_price_payload_guard(plan)
+    need(Path.cwd().resolve()==old.base.REPO and old.base.git('branch','--show-current')=='work/gx1-current'
+        and plan['source_commit']==old.base.git('rev-parse','HEAD'),'CURRENT_BRANCH_HEAD')
+    dirty=set(old.base.git('diff','--name-only').splitlines())|set(old.base.git('diff','--cached','--name-only').splitlines())
+    need(dirty<={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'FROZEN_SOURCE');_source(plan)
+    docs={k:old.base.read(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
+    _metadata(plan,docs);old.previous._physical_backups(plan['existing_input_physical_backup'],[v for k,v in plan['inputs'].items()if k!='scope_authorization'])
+    policy=old.base.ref(old.base.POLICY);_gate(old.base.read(policy),plan,binding,docs,admitted=admitted)
+    live={}
+    if plan['role']=='initial':
+        import torch
+        from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+        need(not torch.cuda.is_initialized(),'METADATA_NO_CUDA');live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    need(guard['physical_payload_opens']=={},'INSPECT_ZERO_PAYLOAD')
+    return {'plan':binding,'plan_value':plan,'policy':policy,'output_root':facts['output_root'],'preflight':not admitted,
+        'live_runtime':live,'payload_guard':guard,'documents':docs}
+
+def execute_initial(plan,binding,root,docs,counts):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();ctx=_price_context(plan,docs,counts);runtime=core.future_cuda_seed_and_runtime(plan)
+    model=_build_price_model(plan,docs,ctx,torch.device('cuda:0'));old._count(counts,'model_constructions')
+    factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,
+        'factory_state':old._state(model),'outside':old._outside(model),'optimizer_parameter_names':[k for k,_ in model.trainable_named_parameters()]}
+    readout=_price_readout(model,ctx,counts,root)
+    capsule={'schema_version':execution.SCHEMA+'_factory_checkpoint','plan':binding,'model_function':execution.MODEL_FUNCTION,
+        'model_contract':model.research_objective,'model_state':model.state_dict(),'rng_state':core.training_rng(),
+        'named_modes':factory['factory_state']['modes'],'optimizer_parameter_names':factory['optimizer_parameter_names'],
+        'optimizer_state':None,'scheduler_state':None,'optimizer_updates':0,'authority':factory['authority']}
+    saved=core.publish_checkpoint(root/'INITIAL.pt',capsule);checked=torch.load(saved['path'],map_location='cpu',weights_only=True)
+    need(core.state_sha(checked)==core.state_sha(capsule),'INITIAL_DISK_TREE');model.load_state_dict(checked['model_state'],strict=True)
+    need(old._state(model)==factory['factory_state']and old._outside(model)==factory['outside'],'INITIAL_FACTORY_BOOKENDS')
+    for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips','model_restores'):old._count(counts,key)
+    return {'factory':factory,'initial_checkpoint':saved,'readout':readout,'old_weights_loaded':False,'training_performed':False,'runtime':runtime}
+
+def run(path,sha256,*,preflight=False):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    firewall=install_native_m5_direction_io_firewall();need(firewall['denied_attempts']==0,'NAMED_M1_FIREWALL')
+    bound=inspect(path,sha256,admitted=not preflight);plan=bound['plan_value'];old=_old();root=Path(bound['output_root'])
+    proof=execution.require_execution(path,sha256,plan['role'],bound_metadata=bound)
+    if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
+    root.mkdir();claim=old.base.publish_json(root,'CLAIM.json',{'plan':bound['plan'],'policy':bound['policy'],'role':plan['role'],
+        'pid':os.getpid(),'observed_utc':old.datetime.now(old.timezone.utc).isoformat(),'execution':proof})
+    counts=dict.fromkeys(plan['limits'],0);guard=bound['payload_guard'];guard['enabled']=True
+    def timeout(*_):raise TimeoutError('PRICE_FACT_DEADLINE_CONSUMED_NO_RELAUNCH')
+    handler=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
+    try:
+        if plan['role']=='data':
+            import torch
+            from unittest.mock import patch
+            from gx1.audit.native_m5_price_fact_data_v1 import execute_price_fact_data
+            def forbidden(*_a,**_k):raise RuntimeError('PRICE_DATA_MODEL_OPTIMIZER_CUDA_FORBIDDEN')
+            need(not torch.cuda.is_initialized(),'DATA_NO_CUDA')
+            with patch.object(torch.nn.Module,'__init__',forbidden),patch.object(torch.optim.Optimizer,'__init__',forbidden),patch.object(torch.cuda,'_lazy_init',forbidden):
+                report=execute_price_fact_data(plan,bound['documents'],root,counts,buffer_guard=guard)
+            need(not torch.cuda.is_initialized(),'DATA_CUDA_BOOKEND')
+        else:report=execute_initial(plan,bound['plan'],root,bound['documents'],counts)
+        need(old.base.ref(old.base.POLICY)==bound['policy'],'POLICY_BOOKEND');_source(plan)
+        need(old.base.ref(path)==bound['plan']and old.base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'PLAN_Q_BOOKENDS')
+        for value in plan['inputs'].values():
+            if plan['role']=='initial'or Path(value['path']).suffix=='.json':need(old.base.ref(value['path'])==value,'INPUT_BOOKEND')
+        need(counts==plan['limits'],'EXACT_ROLE_COUNTERS')
+        need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']and guard['denied_attempts']==firewall['denied_attempts']==0
+            and guard['temporary_payload_cleanup_complete']is True,'EXACT_PAYLOAD_IO_AND_CLEANUP')
+        need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'EXACT_OUTPUT_INVENTORY')
+        result=old.base.publish_json(root,'RESULT.json',{'schema_version':execution.SCHEMA+'_result','complete':True,'role':plan['role'],
+            'plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,'execution':proof,
+            'payload_guard':guard,'direction_io_firewall':firewall,'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,
+            'plan_unchanged':True,'source_qualification_unchanged':True,'scope_authorization':execution.SCOPE,'test_data_used':False,
+            'SCORE_rows':0,'generalization_proven':False,'economic_edge_proven':False})
+        terminal={'status':'COMPLETE','exit_code':0,'plan':bound['plan'],'claim':claim,'result':result,'source_unchanged':True,'test_data_used':False}
+        old.base.publish_json(root,'TERMINAL.json',terminal);return terminal
+    except BaseException as error:
+        old.base.publish_json(root,'TERMINAL.json',{'status':'FAILED_CONSUMED','exit_code':1,'plan':bound['plan'],'claim':claim,
+            'counts':counts,'error_type':type(error).__name__,'error':str(error),'source_unchanged':None,'test_data_used':False})
+        raise
+    finally:guard['enabled']=False;signal.alarm(0);signal.signal(signal.SIGALRM,handler)
+
+def _price_training_trajectory(plan,parameter_names):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    spec=plan['metadata']['model_contract'];task=spec['price_fact_task_contract'];stats=spec['price_fact_fit_statistics'];support=plan['metadata']['batch_support']
+    need(plan['role']in('warm','cold','scientific')and plan['recipe']==execution.RECIPE and parameter_names
+        and len(set(parameter_names))==len(parameter_names)and all(type(k)is str for k in parameter_names),'EXACT_TRAINING_TRAJECTORY')
+    technical=plan['role']in('warm','cold');order=[0,support['batches']-1]if technical else list(range(support['batches']))
+    schedule={'batch_rows':96,'batches_per_pass':support['batches'],'tail_rows':support['tail_rows'],'logical_batches':len(order),
+        'update_flags':[support['any_known_by_batch'][i]for i in order],'passes':1,'qualification_batch_order':order if technical else[],
+        'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'if technical else'one_complete_chronological_full_TRAIN_pass'}
+    keys=('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics',
+        'direction_path_task_contract','direction_path_target_certificate','direction_path_fit_statistics','direction_path_target_arrays',
+        'price_fact_task_contract','price_fact_target_certificate','price_fact_fit_statistics','price_fact_target_arrays',
+        'initial_plan','initial_result','initial_terminal','initial_prediction')
+    return {'schema_version':execution.TRAINING_SCHEMA+'_trajectory','model_function':execution.MODEL_FUNCTION,'model_contract':spec,
+        'recipe':plan['recipe'],'schedule':schedule,'optimizer_parameter_names':list(parameter_names),
+        'runtime_compatibility':{k:plan['metadata']['runtime'][k]for k in('library_versions','gpu')},'source_owners':plan['source_owners'],
+        'data_refs':{k:plan['inputs'][k]for k in keys},'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],
+        'TRAIN_source_rows_sha256':task['source_rows_sha256'],'frozen_TRAIN_M':stats['global_TRAIN_M'],
+        'raw_scalar_outputs':7250,'native20_additional_training_observations':False,'price_known_independent_of_FSM':True}

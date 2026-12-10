@@ -3524,4 +3524,20 @@ def _inspect_direction_path_training(path,sha256,*,admitted):
         'live_runtime':live,'payload_guard':guard,'documents':docs}
 
 
+# PRICE_FACT_EXACT_STUDY_ROUTE: opt-in by exact unused plan identity only.
+_before_price_fact_inspect=inspect
+_before_price_fact_run=run
+def inspect(path,sha256,*,admitted):
+    if Path(path).name in {'M5_PRICE_FACT_FULL_DAY_'+role+'_20261210_001_PLAN.json'for role in('DATA','INITIAL','WARM','COLD','SCI')}:
+        from gx1.audit.native_m5_price_fact_study_v1 import inspect as price_inspect
+        return price_inspect(path,sha256,admitted=admitted)
+    return _before_price_fact_inspect(path,sha256,admitted=admitted)
+
+def run(path,sha256,*,preflight=False):
+    if Path(path).name in {'M5_PRICE_FACT_FULL_DAY_'+role+'_20261210_001_PLAN.json'for role in('DATA','INITIAL','WARM','COLD','SCI')}:
+        from gx1.audit.native_m5_price_fact_study_v1 import run as price_run
+        return price_run(path,sha256,preflight=preflight)
+    return _before_price_fact_run(path,sha256,preflight=preflight)
+
+
 if __name__=='__main__':main()
