@@ -1585,7 +1585,7 @@ matches_bound_m5_direction_path_frozen_dev() {
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
     && "$3" == gx1.audit.native_m5_first_hit_opportunity_frozen_eval_v1 \
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
-    && "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_FROZEN_DEV_20261209_001_PLAN.json \
+    && "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_FROZEN_DEV_20261210_001_PLAN.json \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }
@@ -1746,7 +1746,8 @@ matches_bound_m5_first_side_data() {
     && ( "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001_PLAN.json \
       || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_JOINT_STATE_PATH_DATA_20261208_001_PLAN.json \
       || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DYNAMIC_STATE_TRANSITION_DATA_20261208_002_PLAN.json \
-      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_PLAN.json ) \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_DATA_20261209_001_PLAN.json \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001_PLAN.json ) \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }
@@ -1783,7 +1784,7 @@ matches_bound_m5_first_hit_training() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI)|M5_DIRECTION_PATH_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI)|M5_DIRECTION_PATH_(WARM|COLD|SCI)|M5_DIRECTION_FULL_DAY_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
@@ -1837,7 +1838,7 @@ matches_bound_m5_first_hit_opportunity() {
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL|M5_JOINT_STATE_PATH|M5_DYNAMIC_STATE_TRANSITION|M5_DIRECTION_PATH)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
+  [[ "$name" =~ ^(M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL|M5_JOINT_STATE_PATH|M5_DYNAMIC_STATE_TRANSITION|M5_DIRECTION_PATH|M5_DIRECTION_FULL_DAY)_INITIAL_[0-9]{8}_[0-9]{3}$ && "$name" != *_000 \
     && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]

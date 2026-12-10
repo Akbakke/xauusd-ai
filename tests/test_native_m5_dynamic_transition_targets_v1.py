@@ -173,7 +173,7 @@ def test_dynamic_contract_is_JSON_canonical_before_sealing():
     assert contract['censor_codes']['3']=='ATR_reset'
 
 
-# The direction-path candidate reuses the genuine fullstate owner above.
+# The full-day direction candidate reuses the genuine fullstate owner above.
 def _path(tape, states, ids, *, cutoff=None, max_rows=None):
     return owner.project_direction_path_targets(tape, states, tape.issue_ns[np.asarray(ids, np.int64)],
         fold_upper_ns=tape.cutoff_ns if cutoff is None else int(cutoff), max_rows=max_rows)
@@ -199,8 +199,8 @@ def test_direction_path_up10_down10_is_two_legs_even_at_zero_final_net(monkeypat
     assert hazard['hazard_event'][0, 0, :4].tolist() == [False, False, True, False]
     assert hazard['hazard_event'].sum() == 5
     assert {k: v.tobytes() for k, v in states.arrays.items()} == saved
-    assert len(truth) == 22 and truth['state_up'].shape == (1, 5, 49)
-    assert truth['endpoint_source_rows'].shape == (1, 49)
+    assert len(truth) == 22 and truth['state_up'].shape == (1, len(owner.TIMEFRAMES), len(owner.DIRECTION_PATH_STATE_HORIZONS))
+    assert truth['endpoint_source_rows'].shape == (1, len(owner.DIRECTION_PATH_STATE_HORIZONS))
     assert truth['first_event_id'].shape == (1, 5)
     assert all(not a.flags.writeable for a in truth.values())
     assert all(not a.flags.writeable for a in hazard.values())
@@ -386,9 +386,67 @@ def test_direction_path_contract_is_JSON_canonical_and_compact():
     import json
     spec = owner.direction_path_target_contract()
     assert json.loads(json.dumps(spec, sort_keys=True, allow_nan=False)) == spec
-    assert spec['design_sha256'] == 'ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc'
-    assert spec['state_horizon_minutes'] == list(range(5, 241, 5))+[1440]
+    assert spec['design_sha256'] == 'ffa48b57a5c6bfad7d836249c58d9f8f3e9fa1086d0ba5bd6adb7e313932d703'
+    assert spec['state_horizon_minutes'] == list(range(5, 1441, 5))
     assert spec['hazard_horizon_minutes'] == list(range(5, 1441, 5))
     assert len(spec['compact_array_dtypes']) == 22
     assert [k for k, v in spec['compact_array_dtypes'].items() if v == '|S64'] == ['first_event_id']
     assert spec['training_or_trade_authority'] is False
+
+
+def test_direction_full_day_h245_h1435_h1440_preserve_repeated_raw_and_FSM_legs(monkeypatch):
+    # These late movements cancel in pairs; no terminal-net shortcut is valid.
+    moves=np.zeros(288,np.float64);moves[48:52]=[2.,2.,-2.,-2.];moves[286:]=[3.,-3.]
+    close=np.r_[98.,100.,100.+np.cumsum(moves)]
+    tape,states=_build(monkeypatch,close)
+    truth=_path(tape,states,[1])
+    assert truth['increment_sign'].shape==(1,288) and truth['state_up'].shape==(1,5,288)
+    assert truth['increment_known'].all()
+    assert truth['increment_sign'][0,48:52].tolist()==[1,1,-1,-1]
+    assert truth['increment_move_price'][0,48:52].sum()==0.
+    assert truth['state_up'][0,0,48:52].tolist()==[True,True,False,False]
+    for lead,q,move in ((245,48,2.),(1435,286,3.),(1440,287,-3.)):
+        assert owner.DIRECTION_PATH_STATE_HORIZONS[q]==owner.DIRECTION_PATH_INCREMENT_HORIZONS[q]==lead
+        assert truth['endpoint_source_rows'][0,q]==tape.source_row[1+lead//5]
+        assert truth['increment_move_price'][0,q]==move
+    assert truth['state_up'][0,0,286:].tolist()==[True,False]
+    assert owner.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES==(0,2,11,47,287)
+    assert owner.direction_path_target_contract()['schema_version']=='gx1_native_m5_direction_full_day_targets_v1'
+
+
+def test_direction_full_day_late_gap_and_strict_fold_never_fill_h1435_or_h1440(monkeypatch):
+    close=np.r_[98.,100.,np.full(288,100.)]
+    tape,states=_build(monkeypatch,close)
+    at_1440=int(tape.issue_ns[289])
+    immature=_path(tape,states,[1],cutoff=at_1440)
+    assert immature['increment_known'][0,286] and not immature['increment_known'][0,287]
+    assert immature['endpoint_source_rows'][0,286]>=0 and immature['endpoint_source_rows'][0,287]==-1
+    assert not immature['state_activity_known'][0,:,287].any()
+    # The h1435 close is absent; h1440 is observed, but its previous close is not.
+    clock=np.delete(tape.issue_ns,288);gap_close=np.delete(close,288)
+    gap_tape,gap_states=_build(monkeypatch,gap_close,clock=clock)
+    gap=_path(gap_tape,gap_states,[1])
+    assert gap['increment_known'][0,285] and not gap['increment_known'][0,286:].any()
+    assert np.isnan(gap['increment_move_price'][0,286:]).all()
+    assert gap['endpoint_source_rows'][0,286]==-1 and gap['endpoint_source_rows'][0,287]>=0
+    assert not gap['state_direction_known'][0,:,287].any()
+    assert (gap['risk_known_through_ns'][0]==tape.issue_ns[287]).all()
+    hazard=owner.direction_path_hazard_truth(gap)
+    assert not hazard['hazard_risk'][0,:,286:].any()
+
+
+def test_direction_full_day_rejects_historical_four_hour_shapes_and_unbounded_projection(monkeypatch):
+    tape,states=_build(monkeypatch,[100.,102.]+[102.]*300)
+    truth=_path(tape,states,[1])
+    historical=dict(truth)
+    for key in ('state_activity','state_activity_known','state_up','state_direction_known'):
+        historical[key]=truth[key][:,:,:49]
+    historical['endpoint_source_rows']=truth['endpoint_source_rows'][:,:49]
+    for key in ('increment_sign','increment_known','increment_move_price'):
+        historical[key]=truth[key][:,:48]
+    with pytest.raises(ValueError,match='DIRECTION_PATH_ARRAY_HEADER'):
+        owner.direction_path_hazard_truth(historical)
+    # Owner rejects full-population allocation even if a caller omits max_rows.
+    long_tape,long_states=_build(monkeypatch,[100.,102.]+[102.]*4096)
+    with pytest.raises(ValueError,match='DIRECTION_PATH_PROJECTION_CHUNK_BOUND'):
+        _path(long_tape,long_states,np.arange(4097,dtype=np.int64))

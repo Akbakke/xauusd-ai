@@ -709,22 +709,23 @@ class TestJointStatePathObjective:
             joint.joint_state_path_loss(**case)
 
 
-# Explicit direction-path candidate; existing joint50 examples above are reused.
+# Explicit full-day direction candidate; existing joint50 examples above are reused.
 def _direction_path_truth(n=4):
     from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
     tick=300_000_000_000;issues=(np.arange(n,dtype=np.int64)+1)*tick
-    kinds=np.arange(n)%4;active=np.broadcast_to((kinds>=2)[:,None,None],(n,5,49)).copy()
-    up=np.broadcast_to((kinds%2==1)[:,None,None],(n,5,49)).copy()
-    sign=np.zeros((n,48),np.int8);sign[:,:2]=1;sign[:,2:4]=-1
+    state_width=len(objective.DIRECTION_PATH_STATE_HORIZONS);increment_width=len(objective.DIRECTION_PATH_INCREMENT_HORIZONS)
+    kinds=np.arange(n)%4;active=np.broadcast_to((kinds>=2)[:,None,None],(n,5,state_width)).copy()
+    up=np.broadcast_to((kinds%2==1)[:,None,None],(n,5,state_width)).copy()
+    sign=np.zeros((n,increment_width),np.int8);sign[:,:2]=1;sign[:,2:4]=-1
     truth={'issue_ns':issues,'source_rows':np.arange(n,dtype=np.int64),
         'endpoint_source_rows':np.arange(n,dtype=np.int64)[:,None]+np.asarray(objective.DIRECTION_PATH_STATE_HORIZONS)[None]//5,
-        'state_activity':active,'state_activity_known':np.ones((n,5,49),bool),'state_up':up,
-        'state_direction_known':np.ones((n,5,49),bool),'first_event_observed':np.zeros((n,5),bool),
+        'state_activity':active,'state_activity_known':np.ones((n,5,state_width),bool),'state_up':up,
+        'state_direction_known':np.ones((n,5,state_width),bool),'first_event_observed':np.zeros((n,5),bool),
         'first_event_time_ns':np.full((n,5),-1,np.int64),'first_event_source_rows':np.full((n,5),-1,np.int64),
         'first_event_id':np.full((n,5),b'',dtype='S64'),
         'risk_known_through_ns':np.broadcast_to(issues[:,None]+288*tick,(n,5)).copy(),
         'issue_direction_known':np.ones((n,5),bool),'increment_sign':sign,
-        'increment_known':np.ones((n,48),bool),'increment_move_price':sign.astype(np.float64),
+        'increment_known':np.ones((n,increment_width),bool),'increment_move_price':sign.astype(np.float64),
         'current_activity':np.zeros((n,5),bool),'current_activity_known':np.ones((n,5),bool),
         'current_up':np.zeros((n,5),bool),'current_direction_known':np.ones((n,5),bool),
         'current_increment_sign':np.ones(n,np.int8),'current_increment_known':np.ones(n,bool)}
@@ -764,13 +765,13 @@ def test_direction_path_uniform_loss_matches_independent_closed_form_and_single_
     truth=_direction_path_truth();task,stats,_=_direction_path_metadata(truth);out=_direction_path_outputs()
     sums=objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=task['fit_cutoff_ns'])
     # Four known states:1/4; events at bins1,2,then two complete288-bin survivals.
-    assert float(sums['state_sum'])==pytest.approx(4*5*49*math.log(4))
+    assert float(sums['state_sum'])==pytest.approx(4*5*len(objective.DIRECTION_PATH_STATE_HORIZONS)*math.log(4))
     assert float(sums['hazard_sum'])==pytest.approx(5*(1+2+288+288)*math.log(2))
-    assert float(sums['increment_sum'])==pytest.approx(4*(4*math.log(4)+44*math.log(2)))
-    assert int(sums['support_counts']['state_union_known_counts'].sum())==4*5*49
+    assert float(sums['increment_sum'])==pytest.approx(4*(4*math.log(4)+(len(objective.DIRECTION_PATH_INCREMENT_HORIZONS)-4)*math.log(2)))
+    assert int(sums['support_counts']['state_union_known_counts'].sum())==4*5*len(objective.DIRECTION_PATH_STATE_HORIZONS)
     assert int(sums['support_counts']['hazard_risk_counts'].sum())==5*579
-    assert int(sums['support_counts']['increment_known_counts'].sum())==4*48
-    assert stats['global_TRAIN_M']==160+4*5*49+5*579+4*48
+    assert int(sums['support_counts']['increment_known_counts'].sum())==4*len(objective.DIRECTION_PATH_INCREMENT_HORIZONS)
+    assert stats['global_TRAIN_M']==160+4*5*len(objective.DIRECTION_PATH_STATE_HORIZONS)+5*579+4*len(objective.DIRECTION_PATH_INCREMENT_HORIZONS)
 
 
 def test_direction_path_unknown_side_has_zero_direct_gradient_but_activity_is_positive():
@@ -846,3 +847,68 @@ def test_direction_path_fixed_denominator_full_and_tail_sum_once_with_old50():
         part=objective.direction_path_loss(**sub,direction_truth={k:v[sl] for k,v in truth.items()},direction_path_task_contract=task,direction_path_fit_statistics=stats)
         portions.append(part['loss'])
     assert float(sum(portions))==pytest.approx(float(packet['loss']))
+
+
+def test_direction_full_day_tail_labels_receive_correct_masked_loss_and_gradient():
+    import math
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth(n=1);out=_direction_path_outputs(n=1)
+    queries=[48,286,287]  # h245/h1435/h1440, all outside old fine chronology.
+    truth['state_activity_known'][:]=False;truth['state_activity'][:]=False
+    truth['state_direction_known'][:]=False;truth['state_up'][:]=False
+    truth['increment_known'][:]=False;truth['increment_sign'][:]=0;truth['increment_move_price'][:]=np.nan
+    truth['issue_direction_known'][:]=False;truth['current_direction_known'][:]=False
+    truth['risk_known_through_ns'][:]=-1;truth['first_event_observed'][:]=False
+    truth['first_event_time_ns'][:]=-1;truth['first_event_source_rows'][:]=-1;truth['first_event_id'][:]=b''
+    for q,is_up in zip(queries,(True,False,True)):
+        truth['state_activity_known'][:,:,q]=True;truth['state_activity'][:,:,q]=True
+        truth['state_direction_known'][:,:,q]=True;truth['state_up'][:,:,q]=is_up
+    truth['increment_known'][0,queries]=True;truth['increment_sign'][0,queries]=[1,-1,0]
+    truth['increment_move_price'][0,queries]=[2.,-2.,0.]
+    packet=objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=10**15)
+    assert float(packet['state_sum'])==pytest.approx(15*math.log(4))
+    assert float(packet['increment_sum'])==pytest.approx(2*math.log(4)+math.log(2))
+    assert float(packet['hazard_sum'])==0.
+    packet['numerator'].backward()
+    active=out[objective.DIRECTION_PATH_LOGIT_KEYS[2]].grad
+    assert bool((active[:,:,queries[0]]<0).all()) and bool((active[:,:,queries[1]]>0).all())
+    assert bool((active[:,:,queries[2]]<0).all()) and torch.count_nonzero(active[:,:,:48])==0
+    raw=out[objective.DIRECTION_PATH_LOGIT_KEYS[5]].grad
+    assert raw[0,48]<0 and raw[0,286]>0 and raw[0,287]==0
+    assert objective.DIRECTION_PATH_SCHEMA=='gx1_native_m5_direction_full_day_v1'
+    assert objective.DIRECTION_PATH_MODEL_FUNCTION=='native_m5_direction_full_day'
+
+
+def test_direction_full_day_rejects_historical_output_shape_and_late_immaturity():
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth(n=1);out=_direction_path_outputs(n=1)
+    historical=dict(out)
+    for key in objective.DIRECTION_PATH_LOGIT_KEYS[:3]:historical[key]=out[key][:,:,:49]
+    with pytest.raises(ValueError,match='DIRECTION_PATH_OUTPUT_STORAGE'):
+        objective.direction_path_loss_sums(model_output=historical,direction_truth=truth,fold_upper_ns=10**15)
+    truth['state_activity_known'][:]=False;truth['state_activity'][:]=False
+    truth['state_direction_known'][:]=False;truth['state_up'][:]=False
+    cutoff=int(truth['issue_ns'][0]+1440*60_000_000_000)
+    truth['risk_known_through_ns'][:]=cutoff-300_000_000_000
+    with pytest.raises(ValueError,match='DIRECTION_PATH_INCREMENT_DOMAIN'):
+        objective.direction_path_loss_sums(model_output=out,direction_truth=truth,fold_upper_ns=cutoff)
+
+
+def test_direction_full_day_memmap_header_and_statistics_use_row_chunks(tmp_path,monkeypatch):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    truth=_direction_path_truth(n=5);task,expected,base=_direction_path_metadata(truth)
+    mapped={}
+    for key,value in truth.items():
+        array=np.lib.format.open_memmap(tmp_path/(key+'.npy'),mode='w+',dtype=value.dtype,shape=value.shape)
+        array[:]=value;array.flush();mapped[key]=array
+    real=np.ascontiguousarray;sizes=[]
+    def bounded(value,*args,**kwargs):
+        if isinstance(value,np.ndarray) and value.ndim>1:
+            sizes.append(len(value));assert len(value)<=2
+        return real(value,*args,**kwargs)
+    monkeypatch.setattr(objective.np,'ascontiguousarray',bounded)
+    measured=objective.direction_path_fit_statistics(direction_truth=mapped,direction_path_task_contract=task,
+        base_joint_fit_statistics=base,chunk_rows=2)
+    assert measured==expected and sizes and max(sizes)==2
+    assert measured['global_TRAIN_M']!=151128535
+    assert len(measured['increment_known_counts'])==len(measured['state_union_known_counts'][0])==288

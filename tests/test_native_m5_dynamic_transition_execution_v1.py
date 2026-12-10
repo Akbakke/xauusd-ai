@@ -443,7 +443,7 @@ def direction_path_campaign(tmp_path,monkeypatch):
     scope={'schema':e.DIRECTION_PATH_SCHEMA,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
         'roles':['data','initial'],'names':e.DIRECTION_PATH_NAMES,'source_preparation_authorized':True,
         'source_only_not_job_admission':True,'prior_INITIAL003_is_not_current_baseline':True,
-        'raw_scalar_outputs':2321,'TRAIN_rows':354550,'base_data':base,'base_recipe_reference':base['recipe_reference'],
+        'raw_scalar_outputs':6386,'TRAIN_rows':354550,'base_data':base,'base_recipe_reference':base['recipe_reference'],
         'qualified_full_state_tape':file('qualified_state','.npz'),'qualified_full_state_certificate':file('qualified_state_certificate'),
         'recipe':copy.deepcopy(e.RECIPE),'architecture':{'test_only':True},
         **dict.fromkeys(('execution_authorized','training_authorized','heavy_payload_authorized','TEST_authorized'),False)}
@@ -479,14 +479,14 @@ def direction_path_campaign(tmp_path,monkeypatch):
             **dict.fromkeys(('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
                 'TEST_authorized','run_authority','M1_used','GC_used','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority'),False)}
         if role=='initial':plan['metadata'].update(model_contract={'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
-            'raw_scalar_outputs':2321,'contract_sha256':'c'*64},runtime={'same':True,'observed_utc':'old'})
+            'raw_scalar_outputs':6386,'contract_sha256':'c'*64},runtime={'same':True,'observed_utc':'old'})
         plan['physical_io']=e.direction_path_physical_io(plan);path=runs/(name+'_PLAN.json');path.write_text('{}')
         monkeypatch.setattr(e,'read_plan',lambda *args:copy.deepcopy(plan))
         return path,plan,scope
     return make
 
 
-@pytest.mark.parametrize('role,inputs,opens,outputs,outer,inner',[('data',14,12,8,600,570),('initial',18,15,5,9000,8970)])
+@pytest.mark.parametrize('role,inputs,opens,outputs,outer,inner',[('data',14,12,8,600,570),('initial',18,15,23,9000,8970)])
 def test_direction_path_exact_DATA_INITIAL_counts_profiles_IO_and_source315(direction_path_campaign,role,inputs,opens,outputs,outer,inner):
     path,p,scope=direction_path_campaign(role);facts=e.direction_path_launch_facts(path,'a'*64)
     assert facts['role']==role and len(p['inputs'])==inputs and len(p['output_names'])==outputs
@@ -499,7 +499,7 @@ def test_direction_path_exact_DATA_INITIAL_counts_profiles_IO_and_source315(dire
     if role=='data':
         assert p['limits']['raw_arrays_decoded']==59 and p['limits']['state_tape_arrays_decoded']==20
         assert p['limits']['target_arrays_readback']==22 and p['limits']['NPZ_file_SHA_checks']==6
-        assert p['limits']['state_tape_builds']==0
+        assert p['limits']['state_tape_builds']==0 and p['limits']['direction_path_projection_calls']==87
     else:
         assert p['limits']['direction_path_target_arrays_decoded']==22 and p['limits']['native_projection_calls']==3694
         assert p['limits']['score_calls']==3
@@ -524,7 +524,7 @@ def test_direction_path_DATA_rejects_unbound_identity_and_authority(direction_pa
 
 
 @pytest.mark.parametrize('fault',['old70','legacyDATA','feature_alias','bool_deadline','bool_affinity','optimizer','wrong_path_SHA'])
-def test_direction_path_INITIAL_requires_own2321_data_and_exact_cache(direction_path_campaign,fault):
+def test_direction_full_day_INITIAL_requires_own6386_data_and_exact_cache(direction_path_campaign,fault):
     path,p,scope=direction_path_campaign('initial')
     if fault=='old70':p['metadata']['model_contract']['model_function']=e.DYNAMIC_MODEL_FUNCTION
     elif fault=='legacyDATA':p['inputs']['direction_path_task_contract']['path']=p['inputs']['task_contract']['path']
@@ -654,6 +654,8 @@ def direction_path_shell_matcher(tmp_path):
 
 
 @pytest.mark.parametrize('role,name', [
+    ('data', 'M5_DIRECTION_FULL_DAY_DATA_20261210_001'),
+    ('initial', 'M5_DIRECTION_FULL_DAY_INITIAL_20261210_001'),
     ('data', 'M5_DIRECTION_PATH_DATA_20261209_001'),
     ('data', 'M5_FIRST_SIDE_CONDITIONAL_DATA_20261207_001'),
     ('data', 'M5_JOINT_STATE_PATH_DATA_20261208_001'),
@@ -679,6 +681,10 @@ def test_direction_path_capped_matchers_reject_unbound_CLI_or_filesystem(directi
 
 
 @pytest.mark.parametrize('role,name', [
+    ('data', 'M5_DIRECTION_FULL_DAY_DATA_20261210_002'),
+    ('data', 'M5_DIRECTION_FULL_DAY_INITIAL_20261210_001'),
+    ('initial', 'M5_DIRECTION_FULL_DAY_INITIAL_20261210_000'),
+    ('initial', 'M5_DIRECTION_FULL_DAY_WARM_20261210_001'),
     ('data', 'M5_DIRECTION_PATH_DATA_20261209_002'),
     ('data', 'M5_DIRECTION_PATH_INITIAL_20261209_001'),
     ('initial', 'M5_DIRECTION_PATH_INITIAL_20261209_000'),
@@ -724,13 +730,14 @@ def direction_path_training_campaign(direction_path_campaign,tmp_path,monkeypatc
         for key in('gx1/audit/native_future_state_training_v1.py','gx1/audit/qualify_native_m5_full_gc_direction_v1.py','gx1/contracts/gx1_capped_execution_v1.py'):
             owners.pop(next(k for k in owners if k.startswith('synthetic_owner_')));owners[key]='b'*64
         math={key:owners[key]for key in DYNAMIC_MATH_OWNERS}
+        synthetic_M=987654321  # Tiny metadata boundary only; never genuine TRAIN support.
         scope={'schema':e.DIRECTION_PATH_TRAINING_SCHEMA,'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,
             'roles':['warm','cold','scientific'],'names':e.DIRECTION_PATH_TRAINING_NAMES,
             'data_scope_authorization':e.DIRECTION_PATH_SCOPE,'source_preparation_authorized':True,
             'own_INITIAL':{'name':own,'role':'initial','actual_references_required_at_plan_admission':True},
             'data':{'result':inputs['data_result'],'terminal':inputs['data_terminal']},'immutable_math_owners':math,
             'recipe':copy.deepcopy(e.RECIPE),'architecture':parent['architecture'],'model_contract_sha256':'c'*64,
-            'global_TRAIN_M':151128535,'base_global_TRAIN_M':11931025,'raw_scalar_outputs':2321,
+            'global_TRAIN_M':synthetic_M,'base_global_TRAIN_M':11931025,'raw_scalar_outputs':6386,
             **dict.fromkeys(('execution_authorized','genuine_payload_reads_authorized',
                 'genuine_native_model_or_optimizer_work_authorized','training_authorized','TEST_authorized'),False)}
         data_outputs={k:inputs[k]for k in('data_qualification','direction_path_target_arrays','direction_path_target_certificate',
@@ -745,8 +752,8 @@ def direction_path_training_campaign(direction_path_campaign,tmp_path,monkeypatc
             'source_owners':owners,'source_owner_count':315,'execution':e.training_execution_profile(role),
             'limits':e.direction_path_training_limits(role,support),'output_names':e.direction_path_training_output_names(role),
             'metadata':{'batch_support':support,'runtime':{'same':True,'observed_utc':'old'},
-                'model_contract':{'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,'raw_scalar_outputs':2321,'contract_sha256':'c'*64,
-                    'direction_path_fit_statistics':{'global_TRAIN_M':151128535,'base_global_TRAIN_M':11931025}}},
+                'model_contract':{'model_function':e.DIRECTION_PATH_MODEL_FUNCTION,'raw_scalar_outputs':6386,'contract_sha256':'c'*64,
+                    'direction_path_fit_statistics':{'global_TRAIN_M':synthetic_M,'base_global_TRAIN_M':11931025}}},
             'training_authorized':True,'bounded_optimizer_updates_authorized':role in('warm','cold'),
             'scientific_fit_authorized':role=='scientific'}
         plan['physical_io']=e.direction_path_training_physical_io(plan);path=runs/(name+'_PLAN.json');path.write_text('{}')
@@ -980,14 +987,14 @@ def test_direction_path_training_capped_configuration_keeps_generic_facts_and_ex
 
 @pytest.mark.parametrize('preflight',[False,True])
 def test_direction_path_DEV_capped_matcher_accepts_only_exact_frozen_namespace(direction_path_shell_matcher,preflight):
-    result=direction_path_shell_matcher('frozen_dev','M5_DIRECTION_PATH_FROZEN_DEV_20261209_001',preflight=preflight)
+    result=direction_path_shell_matcher('frozen_dev','M5_DIRECTION_FULL_DAY_FROZEN_DEV_20261210_001',preflight=preflight)
     assert result.returncode==0,result.stderr
 
 
 @pytest.mark.parametrize('fault',['sha','symlink','parent_symlink','extra_arg','module','interpreter','flag',
     'outside_path','path_alias','missing','cwd','preflight_position'])
 def test_direction_path_DEV_capped_matcher_rejects_unbound_CLI(direction_path_shell_matcher,fault):
-    result=direction_path_shell_matcher('frozen_dev','M5_DIRECTION_PATH_FROZEN_DEV_20261209_001',fault=fault)
+    result=direction_path_shell_matcher('frozen_dev','M5_DIRECTION_FULL_DAY_FROZEN_DEV_20261210_001',fault=fault)
     assert result.returncode!=0,(fault,result.stdout,result.stderr)
 
 
@@ -1004,7 +1011,7 @@ def test_direction_path_DEV_capped_route_is_exact_namespace_clone_of_existing_gu
     replacements=(('GX1 DIRECTION PATH FROZEN DEV','GX1 DYNAMIC FROZEN DEV'),
         ('m5_direction_path_frozen_dev','m5_dynamic_frozen_dev'),
         ('NATIVE_M5_DIRECTION_PATH_FROZEN_DEV','NATIVE_M5_DYNAMIC_FROZEN_DEV'),
-        ('M5_DIRECTION_PATH_FROZEN_DEV_20261209_001','M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_20261209_001'),
+        ('M5_DIRECTION_FULL_DAY_FROZEN_DEV_20261210_001','M5_DYNAMIC_STATE_TRANSITION_FROZEN_DEV_20261209_001'),
         ('direction_path_dev_env','dynamic_dev_env'),('direction_path_dev_launch_facts','dynamic_dev_launch_facts'),
         ('direction-path DEV','dynamic DEV'))
     for label in('FLAGS','ROUTE','DISPATCH','NESTED'):
@@ -1097,13 +1104,12 @@ def test_direction_path_training_supplemental_reboot_scope_closes_actual_identit
     assert all(receipt[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback','source_bookends'))
 
 
-def test_direction_path_current_host_repair_scope_preserves_reboot_and_explicit_evidence():
+def test_direction_path_historical_host_repair_scope_preserves_reboot_and_explicit_evidence():
     import ast,hashlib,json
     E=Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001')
     ref=lambda p:{'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
     scope_path=E/'M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261210_001.json'
-    assert e.DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE=={'path':str(scope_path),'sha256':'f8fe05aeffe03470da477f29d3b0012c40f260ab299b1f1fbda7151b34aed2e3'}
-    assert ref(scope_path)==e.DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE
+    assert ref(scope_path)=={'path':str(scope_path),'sha256':'f8fe05aeffe03470da477f29d3b0012c40f260ab299b1f1fbda7151b34aed2e3'}
     scope=json.loads(scope_path.read_text());prior=json.loads((E/'M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_002.json').read_text())
     old=E/'gx1_direction_path_physical_reboot_20261209_002.py';new=E/'gx1_direction_path_physical_reboot_20261210_001.py'
     assert ref(new)['sha256']=='a11654ebffdb06598b90b46cd8565dbe8b43db010712dc5cec6f16d6f5f3a80e'
@@ -1125,3 +1131,98 @@ def test_direction_path_current_host_repair_scope_preserves_reboot_and_explicit_
     assert cpu['tests']==36 and cpu['exit_code']==0 and cpu['source_unchanged']and cpu['source_bookends']and cpu['policy_bookend']
     assert scope['private_helper_authorized']==str(new)
     assert all(scope[k]is False for k in('physical_reboot_already_user_authorized','actual_reboot_or_training_authority_granted_by_this_scope','execution_authorized','training_authorized','TEST_authorized','NN_authorized','launch_authorized','genuine_payload_reads_authorized','ONLINE_function_changed'))
+
+
+
+def test_direction_full_day_namespace_report_names_and_chunk_geometry_are_exact():
+    assert e.DIRECTION_PATH_MODEL_FUNCTION == 'native_m5_direction_full_day'
+    assert e.DIRECTION_PATH_SCHEMA == 'gx1_native_m5_direction_full_day_v1_plan'
+    assert e.DIRECTION_PATH_TRAINING_SCHEMA == 'gx1_native_m5_direction_full_day_training_v1_plan'
+    assert e.DIRECTION_PATH_NAMES == {'data':'M5_DIRECTION_FULL_DAY_DATA_20261210_001',
+        'initial':'M5_DIRECTION_FULL_DAY_INITIAL_20261210_001'}
+    assert e.DIRECTION_PATH_TRAINING_NAMES == {'warm':'M5_DIRECTION_FULL_DAY_WARM_20261210_001',
+        'cold':'M5_DIRECTION_FULL_DAY_COLD_20261210_001','scientific':'M5_DIRECTION_FULL_DAY_SCI_20261210_001'}
+    assert e.DIRECTION_PATH_SCOPE == {'path':str(e.EVIDENCE/'M5_DIRECTION_FULL_DAY_SOURCE_20261210_001_SCOPE.json'),
+        'sha256':'cc813ca1feb464f2f55069d6eb736cd964346443c76fa56ccd17353d5c405734'}
+    assert e.DIRECTION_PATH_DATA_LIMITS['direction_path_projection_calls'] == 87
+    assert e.DIRECTION_PATH_DATA_LIMITS['target_statistics_fits'] == e.DIRECTION_PATH_DATA_LIMITS['prior_fits'] == 1
+    reports = e.direction_path_report_names()
+    expected = {reference:{'per_tf':{tf:'DIRECTION_PATH_METRICS_'+tag+'_'+tf+'.json'
+            for tf in ('M5','M15','H1','H4','D1')},'raw':'DIRECTION_PATH_METRICS_'+tag+'_RAW.json'}
+        for reference,tag in (('model','MODEL'),('own_INITIAL_F32','INITIAL'),('frozen_TRAIN_F64','TRAIN'))}
+    assert reports == expected
+    names = [name for value in reports.values() for name in (*value['per_tf'].values(),value['raw'])]
+    assert len(names) == len(set(names)) == 18
+    assert set(names) <= set(e.direction_path_output_names('initial'))
+    assert set(names) <= set(e.direction_path_training_output_names('scientific'))
+    assert len(e.direction_path_output_names('initial')) == 23
+    assert len(e.direction_path_training_output_names('scientific')) == 52
+    for role in ('warm','cold'): assert not set(names)&set(e.direction_path_training_output_names(role))
+    reports['model']['per_tf']['D1'] = 'mutated.json'
+    assert e.direction_path_report_names() == expected
+
+
+@pytest.mark.parametrize('fault',['missing','extra'])
+def test_direction_full_day_INITIAL_requires_exact_sidecar_inventory(direction_path_campaign,fault):
+    path,plan,_ = direction_path_campaign('initial')
+    if fault == 'missing': plan['output_names'].remove('DIRECTION_PATH_METRICS_TRAIN_D1.json')
+    else: plan['output_names'].append('DIRECTION_PATH_METRICS_UNBOUND_D1.json')
+    with pytest.raises(ValueError,match='DIRECTION_PATH_RECIPE_COUNTS_RESOURCES_IO'):
+        e.direction_path_launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('role',['data','initial'])
+@pytest.mark.parametrize('fault',['model','schema','name','width'])
+def test_direction_full_day_rejects_historical2321_identity(direction_path_campaign,role,fault):
+    path,plan,scope = direction_path_campaign(role)
+    if fault == 'model': plan['model_function'] = plan['kind'] = 'native_m5_direction_path'
+    elif fault == 'schema': plan['schema_version'] = 'gx1_native_m5_direction_path_v1_plan'
+    elif fault == 'name': plan['name'] = 'M5_DIRECTION_PATH_'+role.upper()+'_20261209_001'
+    elif role == 'data': scope['raw_scalar_outputs'] = 2321
+    else: plan['metadata']['model_contract']['raw_scalar_outputs'] = 2321
+    with pytest.raises(ValueError): e.direction_path_launch_facts(path,'a'*64)
+    with pytest.raises(ValueError): e.launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('synthetic_M',[123456789,987654321])
+def test_direction_full_day_training_M_is_authenticated_scope_value(direction_path_training_campaign,synthetic_M):
+    # Synthetic metadata only; this is not a fresh genuine TRAIN-count estimate.
+    path,plan,scope,_ = direction_path_training_campaign('warm')
+    scope['global_TRAIN_M'] = synthetic_M
+    plan['metadata']['model_contract']['direction_path_fit_statistics']['global_TRAIN_M'] = synthetic_M
+    assert e.direction_path_training_launch_facts(path,'a'*64)['role'] == 'warm'
+    plan['metadata']['model_contract']['direction_path_fit_statistics']['global_TRAIN_M'] += 1
+    with pytest.raises(ValueError,match='DIRECTION_PATH_TRAINING_FIXED_RECIPE_COUNTS_IO'):
+        e.direction_path_training_launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('invalid_M',[True,0,-1,123.])
+def test_direction_full_day_training_scope_M_requires_positive_exact_integer(direction_path_training_campaign,invalid_M):
+    path,plan,scope,_ = direction_path_training_campaign('warm')
+    scope['global_TRAIN_M'] = invalid_M
+    plan['metadata']['model_contract']['direction_path_fit_statistics']['global_TRAIN_M'] = invalid_M
+    with pytest.raises(ValueError,match='DIRECTION_PATH_TRAINING_SOURCE_ONLY_SCOPE'):
+        e.direction_path_training_launch_facts(path,'a'*64)
+
+
+@pytest.mark.parametrize('fault',['missing','extra'])
+def test_direction_full_day_SCI_requires_exact_sidecar_inventory(direction_path_training_campaign,fault):
+    path,plan,_,_ = direction_path_training_campaign('scientific')
+    if fault == 'missing': plan['output_names'].remove('DIRECTION_PATH_METRICS_INITIAL_H4.json')
+    else: plan['output_names'].append('DIRECTION_PATH_METRICS_UNBOUND_H4.json')
+    with pytest.raises(ValueError,match='DIRECTION_PATH_TRAINING_FIXED_RECIPE_COUNTS_IO'):
+        e.direction_path_training_launch_facts(path,'a'*64)
+
+
+def test_direction_full_day_historical_TRAIN_scope_stays_fail_closed(direction_path_training_campaign):
+    import hashlib,json
+    path,plan,_,docs = direction_path_training_campaign('warm')
+    historical_path = Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRAINING_SOURCE_20261209_001_SCOPE.json')
+    raw = historical_path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == '1c3b25fb5b6e310af7b7e3fcc039a9faadd374a9e704067ad7ae225856508606'
+    historical = json.loads(raw)
+    assert historical['model_function'] == 'native_m5_direction_path'
+    assert historical['model_contract_sha256'] == 'ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641'
+    docs[plan['inputs']['scope_authorization']['path']] = historical
+    with pytest.raises(ValueError,match='DIRECTION_PATH_TRAINING_SOURCE_ONLY_SCOPE'):
+        e.direction_path_training_launch_facts(path,'a'*64)

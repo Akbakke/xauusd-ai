@@ -677,17 +677,18 @@ def environment_binding(path, sha256, role, execution=None):
 
 
 # Own chronological direction-path DEV; legacy routes above remain byte-identical.
-DIRECTION_PATH_DEV_NAME = 'M5_DIRECTION_PATH_FROZEN_DEV_20261209_001'
-DIRECTION_PATH_DEV_SCHEMA = 'gx1_native_m5_direction_path_frozen_dev_v1_plan'
-DIRECTION_PATH_DEV_KIND = 'native_m5_direction_path_frozen_dev'
-DIRECTION_PATH_DEV_MODEL = 'native_m5_direction_path'
+DIRECTION_PATH_DEV_NAME = 'M5_DIRECTION_FULL_DAY_FROZEN_DEV_20261210_001'
+DIRECTION_PATH_DEV_SCHEMA = 'gx1_native_m5_direction_full_day_frozen_dev_v1_plan'
+DIRECTION_PATH_DEV_KIND = 'native_m5_direction_full_day_frozen_dev'
+DIRECTION_PATH_DEV_MODEL = 'native_m5_direction_full_day'
 DIRECTION_PATH_DEV_ROLE = 'frozen_dev'
-DIRECTION_PATH_DEV_PROFILE = 'native_m5_direction_path_frozen_dev_cuda_v1'
+DIRECTION_PATH_DEV_PROFILE = 'native_m5_direction_full_day_frozen_dev_cuda_v1'
 DIRECTION_PATH_DEV_PREFIX = 'GX1_NATIVE_M5_DIRECTION_PATH_FROZEN_DEV'
-DIRECTION_PATH_DEV_INITIAL_NAME = 'M5_DIRECTION_PATH_INITIAL_20261209_001'
-DIRECTION_PATH_DEV_SCI_NAME = 'M5_DIRECTION_PATH_SCI_20261209_001'
+DIRECTION_PATH_DEV_INITIAL_NAME = 'M5_DIRECTION_FULL_DAY_INITIAL_20261210_001'
+DIRECTION_PATH_DEV_SCI_NAME = 'M5_DIRECTION_FULL_DAY_SCI_20261210_001'
 DIRECTION_PATH_DEV_SCOPE = {'path': str(EVIDENCE/'M5_DIRECTION_PATH_FROZEN_DEV_SOURCE_20261209_001_SCOPE.json'),
     'sha256': 'b839da5c9f7096e58b3aaf38097de4b6238c31fd2b36dc9052fb81ce5c1ccea9'}
+# Old immutable DATA/model/scope refs remain fail-closed until genuine full-day DATA exists.
 DIRECTION_PATH_DEV_MODEL_SHA = 'ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641'
 DIRECTION_PATH_DEV_DATA_RESULT = {'path': str(EVIDENCE/'M5_DIRECTION_PATH_DATA_20261209_001/RESULT.json'),
     'sha256': '714d702c7747bd0d7bc937f8187e6d425b8b4c632a25211cf6a8813cdaaa07ce'}
@@ -701,7 +702,7 @@ DIRECTION_PATH_DEV_INPUTS = frozenset((
     'parent_scientific_result', 'parent_scientific_terminal', 'checkpoint_receipt', 'checkpoint'))
 DIRECTION_PATH_DEV_OUTPUTS = ('CLAIM.json', 'RESULT.json', 'TERMINAL.json', 'DEV_JUNE_TARGETS.npz',
     'DEV_JUNE_TARGET_CERTIFICATE.json', 'DEV_JUNE.npz', 'DEV_JUNE_SCORE.json',
-    'CHECKPOINT_AUTHENTICATION.json', 'INPUT_QUALIFICATION.json', 'INITIAL_REFERENCE_AUTHENTICATION.json')
+    'CHECKPOINT_AUTHENTICATION.json', 'INPUT_QUALIFICATION.json', 'INITIAL_REFERENCE_AUTHENTICATION.json') + tuple(leaf for packet in old_execution.direction_path_report_names().values() for leaf in (*packet['per_tf'].values(),packet['raw']))
 DIRECTION_PATH_DEV_STATE_KEYS = ('issue_ns', 'target_start_ns', 'validity_ns', 'target_present', 'mature',
     'nominal_complete', 'state_window_complete', 'partial_range_active',
     'activity_known', 'activity', 'side_known', 'side_up')
@@ -717,7 +718,7 @@ def direction_path_dev_role_limits():
     value.update(DEV_rows=6024, context_loads=1, feature_archive_decodes=1,
         feature_arrays_decoded=27, full_input_qualifications=1,
         raw_tape_decodes=1, raw_arrays_decoded=64, dynamic_tape_builds=1,
-        direction_path_projection_calls=1, legacy_state_gathers=1, raw35_gathers=1,
+        direction_path_projection_calls=2, legacy_state_gathers=1, raw35_gathers=1,  # 6024 rows:4096+1928
         target_archive_writes=1, target_archive_readbacks=1,
         target_prepublication_validations=1, initial_prediction_archive_decodes=1,
         initial_prediction_arrays_decoded=13, model_constructions=1,

@@ -887,6 +887,141 @@ def _publish_qualification_npz(root, name, arrays):
     return {'arrays': binding, 'array_headers': {k: {'shape': list(a.shape), 'dtype': a.dtype.str, 'sha256': base.digest(a)} for k, a in arrays.items()}}
 
 
+
+
+class _DirectionPathNPZBoundedReader:
+    # Zip/NPY readers must never turn an archive/member into an unbounded read.
+    def __init__(self, stream):
+        self.stream = stream
+
+    def read(self, size=-1):
+        limit = 1024 * 1024
+        if size is None or size < 0:
+            at = self.stream.tell(); self.stream.seek(0, os.SEEK_END)
+            size = self.stream.tell() - at; self.stream.seek(at)
+        need(type(size) is int and 0 <= size <= limit, 'DIRECTION_PATH_NPZ_READ_BOUND')
+        return self.stream.read(size)
+
+    def seek(self, *args):
+        return self.stream.seek(*args)
+
+    def tell(self):
+        return self.stream.tell()
+
+    def seekable(self):
+        return True
+
+
+def _direction_path_npz_array_headers(arrays):
+    "Hash the C serialization with bounded row/iterator views, including NaN bits."
+    import hashlib
+    need(type(arrays) is dict and bool(arrays), 'DIRECTION_PATH_NPZ_ARRAYS')
+    headers = {}
+    for key, value in arrays.items():
+        need(type(key) is str and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', key) is not None
+             and key != 'file', 'DIRECTION_PATH_NPZ_ARRAY_NAME')
+        need(isinstance(value, np.ndarray) and not value.dtype.hasobject
+             and value.dtype.fields is None and value.dtype.subdtype is None,
+             'DIRECTION_PATH_NPZ_ARRAY_DTYPE:' + key)
+        need(value.flags.c_contiguous or not value.flags.f_contiguous,
+             'DIRECTION_PATH_NPZ_FORTRAN_ONLY:' + key)
+        digest = hashlib.sha256(); count = value.shape[0] if value.ndim else 1
+        for left in range(0, count, 4096):
+            rows = value[left:left+4096] if value.ndim else value.reshape(1)
+            with np.nditer(rows, flags=['external_loop', 'buffered', 'zerosize_ok'],
+                    op_flags=['readonly', 'contig'], order='C',
+                    buffersize=max(1, (1024*1024)//max(1, value.dtype.itemsize))) as chunks:
+                for chunk in chunks:
+                    view = memoryview(chunk).cast('B')
+                    for start in range(0, len(view), 1024*1024):
+                        digest.update(view[start:start+1024*1024])
+        headers[key] = {'shape': list(value.shape), 'dtype': value.dtype.str,
+                        'sha256': digest.hexdigest()}
+    return headers
+
+
+def _direction_path_npz_stream_sha(stream):
+    import hashlib
+    digest = hashlib.sha256(); stream.seek(0)
+    while True:
+        block = stream.read(1024*1024)
+        if not block:
+            break
+        digest.update(block)
+    return digest.hexdigest()
+
+
+def _direction_path_npz_archive_check(stream, headers):
+    "Validate ZIP inventory and each NPY header/payload without ndarray decoding."
+    import hashlib, math, zipfile
+    stream.seek(0)
+    with zipfile.ZipFile(_DirectionPathNPZBoundedReader(stream), 'r') as archive:
+        members = archive.infolist(); names = [member.filename for member in members]
+        need(len(names) == len(headers) and set(names) == {key+'.npy' for key in headers},
+             'DIRECTION_PATH_NPZ_MEMBER_NAMES')
+        for info in members:
+            key = info.filename[:-4]; expected = headers[key]
+            need(not info.is_dir() and not (info.flag_bits & 1)
+                 and info.compress_type == zipfile.ZIP_DEFLATED, 'DIRECTION_PATH_NPZ_MEMBER_FORMAT:' + key)
+            with archive.open(info, 'r') as member:
+                reader = _DirectionPathNPZBoundedReader(member)
+                version = np.lib.format.read_magic(reader)
+                need(version in ((1, 0), (2, 0)), 'DIRECTION_PATH_NPZ_NPY_VERSION:' + key)
+                read_header = (np.lib.format.read_array_header_1_0 if version == (1, 0)
+                               else np.lib.format.read_array_header_2_0)
+                shape, fortran, dtype = read_header(reader)
+                need(not fortran and not dtype.hasobject and dtype.fields is None
+                     and dtype.subdtype is None and list(shape) == expected['shape']
+                     and dtype.str == expected['dtype'], 'DIRECTION_PATH_NPZ_HEADER:' + key)
+                remaining = math.prod(shape) * dtype.itemsize
+                need(info.file_size == member.tell()+remaining, 'DIRECTION_PATH_NPZ_PAYLOAD_SIZE:' + key)
+                digest = hashlib.sha256()
+                while remaining:
+                    size = min(remaining, 1024*1024); block = reader.read(size)
+                    need(len(block) == size, 'DIRECTION_PATH_NPZ_TRUNCATED:' + key)
+                    digest.update(block); remaining -= size
+                need(reader.read(1) == b'' and digest.hexdigest() == expected['sha256'],
+                     'DIRECTION_PATH_NPZ_PAYLOAD_SHA:' + key)
+
+
+def _publish_direction_path_npz(root, name, arrays):
+    "Disk-staged immutable NPZ: one stage FD, canonical SHA open, archive open."
+    import uuid
+    from gx1.contracts.immutable_event_authority_v1 import _publish_file_noreplace, _fsync_directory
+    root = Path(root); path = root/name
+    need(type(name) is str and Path(name).name == name and name.endswith('.npz')
+         and root.is_absolute() and root.resolve() == root and root.is_dir()
+         and not root.is_symlink(), 'DIRECTION_PATH_NPZ_CANONICAL_DESTINATION')
+    headers = _direction_path_npz_array_headers(arrays)
+    stage_path = root / f'.{path.name}.staging.{uuid.uuid4().hex}'
+    flags = (os.O_RDWR | os.O_CREAT | os.O_EXCL
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0))
+    fd = os.open(stage_path, flags, 0o600); published = False; stream = None
+    try:
+        os.fchmod(fd, 0o644); stream = os.fdopen(fd, 'w+b', closefd=False)
+        np.savez_compressed(stream, **arrays); stream.flush(); os.fsync(fd)
+        before = os.fstat(fd)
+        expected_sha = _direction_path_npz_stream_sha(stream)
+        _direction_path_npz_archive_check(stream, headers)
+        after = os.fstat(fd); registered = stage_path.lstat()
+        identity = ('st_dev', 'st_ino', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
+        need(all(getattr(before, key) == getattr(after, key) == getattr(registered, key)
+                 for key in identity), 'DIRECTION_PATH_NPZ_STAGED_IDENTITY')
+        stream.close(); stream = None; os.close(fd); fd = -1
+        _publish_file_noreplace(stage_path, path); published = True; _fsync_directory(root)
+        binding = base.ref(path)
+        need(binding['sha256'] == expected_sha, 'DIRECTION_PATH_NPZ_PUBLISHED_SHA')
+        with path.open('rb') as saved:
+            _direction_path_npz_archive_check(saved, headers)
+        return {'arrays': binding, 'array_headers': headers}
+    finally:
+        if stream is not None:
+            stream.close()
+        if fd >= 0:
+            os.close(fd)
+        if not published:
+            stage_path.unlink(missing_ok=True)
+
 def qualification_initial(plan, binding, root):
     import torch
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core

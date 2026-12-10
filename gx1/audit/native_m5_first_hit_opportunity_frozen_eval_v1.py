@@ -1188,7 +1188,7 @@ def _direction_path_dev_documents(plan):
     need(task['rows'] == dt['rows'] == 354550 and task['fit_cutoff_ns'] == dt['fit_cutoff_ns'] == contract.TRAIN_UPPER_NS
         and dt['issue_ns_sha256'] == task['issue_ns_sha256']
         and dt['source_rows_sha256'] == task['source_rows_sha256']
-        and ds['global_TRAIN_M'] == scope['global_TRAIN_M'] == 151128535
+        and ds['global_TRAIN_M'] == scope['global_TRAIN_M']
         and ds['base_global_TRAIN_M'] == stats['global_TRAIN_M'] == 11931025, 'DIRECTION_PATH_DEV_FROZEN_TRAIN_POPULATION')
     data, terminal, q, dc = (docs[k] for k in ('data_result', 'data_terminal', 'data_qualification', 'direction_path_target_certificate'))
     need(data['complete'] is data['data_qualified'] is data['model_ready'] is True
@@ -1213,7 +1213,7 @@ def _direction_path_dev_documents(plan):
         and initial['training_performed'] is initial['old_weights_loaded'] is initial['test_data_used'] is False
         and initial['factory']['initial_only'] is True
         and initial['factory']['authority'] == 'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER'
-        and initial['readout']['actual_device_2321_outputs_match_factory_exactly'] is True
+        and initial['readout']['actual_device_6386_outputs_match_factory_exactly'] is True
         and initial['readout']['state_RNG_modes_preserved'] is True
         and len(initial['readout']['prediction']['array_headers']) == 13
         and initial['readout']['native20_projection']['first_turn_is_full_preceding_hazard_CDF'] is True
@@ -1222,7 +1222,7 @@ def _direction_path_dev_documents(plan):
         and initial['counts']['forward_rows'] == 354550 and initial['counts']['NN_forwards'] == 3694
         and initial['counts']['optimizer_updates'] == 0 and initial['counts'] == ip['limits']
         and all(initial[k] is True for k in ('source_unchanged', 'policy_unchanged', 'all_input_bookends', 'plan_unchanged', 'source_qualification_unchanged')),
-        'DIRECTION_PATH_DEV_AUTHENTIC_OWN2321_INITIAL')
+        'DIRECTION_PATH_DEV_AUTHENTIC_OWN6386_INITIAL')
     _direction_path_dev_terminal(initial, it, plan['inputs']['initial_plan'], plan['inputs']['initial_result'])
     prior, result, pt, receipt = (docs[k] for k in ('parent_scientific_plan', 'parent_scientific_result', 'parent_scientific_terminal', 'checkpoint_receipt'))
     need(prior['name'] == contract.DIRECTION_PATH_DEV_SCI_NAME and prior['role'] == 'scientific'
@@ -1251,7 +1251,7 @@ def _direction_path_dev_documents(plan):
         and spec['contract_sha256'] == contract.DIRECTION_PATH_DEV_MODEL_SHA
         and plan['recipe'] == prior['recipe'] == ip['recipe'] == docs['recipe_reference']['recipe']
         and plan['architecture'] == prior['architecture'] == ip['architecture'] == docs['recipe_reference']['architecture'],
-        'DIRECTION_PATH_DEV_EXACT2321_FACTORY_AND_SCI')
+        'DIRECTION_PATH_DEV_EXACT6386_FACTORY_AND_SCI')
     shared = ('task_contract', 'target_certificate', 'fit_statistics', 'direction_path_task_contract',
         'direction_path_target_certificate', 'direction_path_fit_statistics', 'normalization', 'input_binding',
         'feature_snapshot', 'feature_archive', 'recipe_reference')
@@ -1397,20 +1397,36 @@ def _direction_path_dev_context(plan, docs, counts, root):
     closure=target.dynamic_transition_contract()['closure_contract']
     need(docs['direction_path_task_contract']['target_contract']==target.direction_path_target_contract(),'DIRECTION_PATH_DEV_FROZEN_TARGET_SEMANTICS')
     state_tape=target.build_dynamic_transition_tape(tape,source_closure_contract=closure,max_rows=len(tape.issue_ns));_count(counts,'dynamic_tape_builds')
-    direction=target.project_direction_path_targets(tape,state_tape,issue,fold_upper_ns=contract.UPPER_NS);_count(counts,'direction_path_projection_calls')
-    need(np.array_equal(direction['source_rows'],source_rows),'DIRECTION_PATH_DEV_EXACT_JUNE_SOURCE_ROWS')
+    chunk_rows=target.DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS
+    direction={key:np.empty(target._direction_path_shape(key,len(issue)),dtype=dtype)
+        for key,dtype in target.DIRECTION_PATH_ARRAY_DTYPES.items()}
+    for left in range(0,len(issue),chunk_rows):
+        right=min(left+chunk_rows,len(issue))
+        chunk=target.project_direction_path_targets(tape,state_tape,issue[left:right],fold_upper_ns=contract.UPPER_NS,max_rows=chunk_rows)
+        _count(counts,'direction_path_projection_calls')
+        need(set(chunk)==set(direction) and np.array_equal(chunk['issue_ns'],issue[left:right])
+            and np.array_equal(chunk['source_rows'],source_rows[left:right]),'DIRECTION_PATH_DEV_EXACT_JUNE_SOURCE_ROWS')
+        for key in direction:direction[key][left:right]=chunk[key]
+        del chunk
     state=tape.gather_fully_future_state(issue,fold_upper_ns=contract.UPPER_NS,source_closure_contract=closure);_count(counts,'legacy_state_gathers')
     raw=tape.gather_issue_path(issue,fold_upper_ns=contract.UPPER_NS,fit_levels=None);_count(counts,'raw35_gathers')
     legacy=direction_path_dev_legacy_projection(state,raw,issue,source_rows)
-    objective._joint_state_path_masks(legacy['state_truth'],rows=len(issue),fold_upper_ns=contract.UPPER_NS,
-        observation_contracts=docs['task_contract']['observation_contracts'],observation_role='DEV')
+    for left in range(0,len(issue),chunk_rows):
+        right=min(left+chunk_rows,len(issue))
+        objective._direction_path_truth({key:value[left:right]for key,value in direction.items()},
+            rows=right-left,fold_upper_ns=contract.UPPER_NS)
+        objective._joint_state_path_masks({key:value[left:right]for key,value in legacy['state_truth'].items()},
+            rows=right-left,fold_upper_ns=contract.UPPER_NS,
+            observation_contracts=docs['task_contract']['observation_contracts'],observation_role='DEV')
     arrays={**direction,**{'state__'+k:v for k,v in legacy['state_truth'].items()},
         **{k:legacy[k]for k in('target_atr','target_mask','target_available_ns')}}
     need(len(arrays)==37,'DIRECTION_PATH_DEV_COMPACT22_PLUS_LEGACY15')
-    target_ref=_publish_target_npz(root,'DEV_JUNE_TARGETS.npz',arrays,counts);_count(counts,'target_arrays_readback',37)
+    published=study._publish_direction_path_npz(root,'DEV_JUNE_TARGETS.npz',arrays);target_ref=published['arrays']
+    for key in ('target_prepublication_validations','target_archive_writes','target_archive_readbacks'):_count(counts,key)
+    _count(counts,'target_arrays_readback',37)
     certificate=contract._seal({'schema_version':contract.DIRECTION_PATH_DEV_SCHEMA+'_targets','population_role':'DEV_JUNE2026',
         'rows':len(issue),'lower_ns':contract.LOWER_NS,'observation_cutoff_ns':contract.UPPER_NS,'target_arrays':target_ref,
-        'array_headers':contract.original._headers(arrays),'direction_path_target_contract':target.direction_path_target_contract(),
+        'array_headers':published['array_headers'],'direction_path_target_contract':target.direction_path_target_contract(),
         'legacy_state_observation_contract':docs['task_contract']['observation_contracts']['DEV'],
         'legacy_continuous_target_names':docs['task_contract']['target_names'],'source_manifest':plan['inputs']['native_manifest'],
         'raw_tape':plan['inputs']['raw_tape'],'raw_array_inventory':76,'raw_arrays_decoded':64,'raw_retained_arrays':59,'raw_row_validation_arrays':5,
@@ -1454,11 +1470,11 @@ def _direction_path_dev_restore(model, checkpoint, plan, docs):
     need(checkpoint['optimizer_parameter_names'] == [n for n, _ in model.trainable_named_parameters()]
         == trajectory['optimizer_parameter_names'], 'DIRECTION_PATH_DEV_PARAMETER_NAMES_NO_OPTIMIZER')
     expected = model.state_dict(); state = checkpoint['model_state']
-    need(set(state) == set(expected), 'DIRECTION_PATH_DEV_STRICT2321_STATE_KEYS')
+    need(set(state) == set(expected), 'DIRECTION_PATH_DEV_STRICT6386_STATE_KEYS')
     for key, value in state.items():
         need(isinstance(value, torch.Tensor) and value.device.type == 'cpu'
             and value.shape == expected[key].shape and value.dtype == expected[key].dtype
-            and bool(torch.isfinite(value).all()), 'DIRECTION_PATH_DEV_STRICT2321_HEADER:'+key)
+            and bool(torch.isfinite(value).all()), 'DIRECTION_PATH_DEV_STRICT6386_HEADER:'+key)
     for key, value in model.named_buffers():
         need(torch.equal(state[key], value.detach().cpu()), 'DIRECTION_PATH_DEV_IMMUTABLE_IDENTITY:'+key)
     rng = core.state_sha(core.training_rng()); modes = {k: v.training for k, v in model.named_modules()}
@@ -1505,6 +1521,7 @@ def direction_path_dev_parent_acceptance(references):
 
 def direction_path_dev_direction_adverse(outputs,ctx):
     # Descriptive arithmetic on already decoded truth; no fit, selector or IO.
+    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
     truth=ctx['direction_truth'];legacy=ctx['target'];issues=truth['issue_ns'];n=len(issues)
     need(np.array_equal(issues,legacy['issue_ns']) and np.array_equal(truth['source_rows'],legacy['source_rows']),
         'DIRECTION_PATH_DEV_ADVERSE_COMMON_ISSUE_AXIS')
@@ -1515,7 +1532,8 @@ def direction_path_dev_direction_adverse(outputs,ctx):
     neg=lambda z:-np.logaddexp(0.,z);pos=lambda z:-np.logaddexp(0.,-z)
     for name,output in outputs.items():
         native={};primary={}
-        for j,(tf,h,q) in enumerate(zip(timeframes,(5,15,60,240,1440),(0,2,11,47,48))):
+        for j,(tf,q) in enumerate(zip(timeframes,target_owner.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES)):
+            h=target_owner.DIRECTION_PATH_STATE_HORIZONS[q]
             for view,direction_j in ((native,j),(primary,0)):
                 a,b,c=(output[k][:,direction_j,q].astype(np.float64) for k in ('direction_path_activity_logit','direction_path_quiet_up_logit','direction_path_active_up_logit'))
                 logup=np.logaddexp(neg(a)+pos(b),pos(a)+pos(c));logdown=np.logaddexp(neg(a)+neg(b),pos(a)+neg(c))
@@ -1552,7 +1570,7 @@ def direction_path_dev_direction_adverse(outputs,ctx):
         'overlapping_issues_not_independent':True,'threshold_fit_or_trading_rule':False}
 
 
-def _direction_path_dev_scores(prediction, initial, ctx, docs):
+def _direction_path_dev_scores(prediction, initial, ctx, docs, *, root):
     import torch
     from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
     from gx1.audit import native_ta_feature_evidence_v1 as evidence
@@ -1572,15 +1590,16 @@ def _direction_path_dev_scores(prediction, initial, ctx, docs):
     for key in study.DIRECTION_PATH_KEYS:
         probability=np.asarray(direction_stats['prior_probability_float64'][key],np.float64)
         direction_prior[key]=np.broadcast_to(np.log(probability)-np.log1p(-probability),(n,*probability.shape))
+    panel_writer,finish_panels=study._direction_path_panel_writer(root)
     direction=evidence.direction_path_score_sums(model_output={k:prediction[k]for k in study.DIRECTION_PATH_KEYS},
         direction_truth=ctx['direction_truth'],task_contract=docs['direction_path_task_contract'],fit_statistics=direction_stats,
         fold_upper_ns=contract.UPPER_NS,reference_outputs={'own_INITIAL_F32':{k:initial[k]for k in study.DIRECTION_PATH_KEYS},
-            'frozen_TRAIN_F64':direction_prior},chunk_rows=4096)
+            'frozen_TRAIN_F64':direction_prior},chunk_rows=4096,panel_writer=panel_writer)
     adverse=direction_path_dev_direction_adverse({'model_F32':prediction,'own_INITIAL_F32':initial,'frozen_TRAIN_F64':direction_prior},ctx)
     return {'schema_version':contract.DIRECTION_PATH_DEV_SCHEMA+'_score','population_role':'DEV_JUNE2026','rows':n,
         'issue_ns_sha256':digest(ctx['target']['issue_ns']),'source_rows_sha256':digest(ctx['target']['source_rows']),
         'base_joint50':{'references':panels,'acceptance':direction_path_dev_parent_acceptance(panels)},
-        'direction_path_metrics':direction,'direction_confidence_realized_adverse':adverse,
+        'direction_path_metrics':direction,'report_storage':finish_panels(),'direction_confidence_realized_adverse':adverse,
         'current_phase_quality':direction['current_phase_quality'],'frozen_TRAIN_global_M':direction_stats['global_TRAIN_M'],
         'frozen_TRAIN_base_M':stats['global_TRAIN_M'],'TRAIN_M_is_not_DEV_observation_count':True,
         'native20_is_diagnostic_not_duplicate_training_observation':True,'full_requested_scope_qualified':False,
@@ -1594,6 +1613,8 @@ def _direction_path_dev_inference(plan, root, docs, counts):
     from gx1.audit import native_m5_full_direction_study_v1 as old
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.models import native_m5_low_adverse_mean_v1 as model_owner
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
     ctx,data=_direction_path_dev_context(plan,docs,counts,root)
     actual=old.decode_npz(plan['inputs']['initial_prediction'],docs['initial_result']['readout']['prediction']['array_headers'])
     _count(counts,'initial_prediction_archive_decodes');_count(counts,'initial_prediction_arrays_decoded',13)
@@ -1616,7 +1637,7 @@ def _direction_path_dev_inference(plan, root, docs, counts):
     prediction={'issue_ns':ctx['target']['issue_ns'],'source_rows':ctx['target']['source_rows'],
         **{k:np.empty((n,5),np.float32)for k in study.JOINT_OUTPUT_KEYS[:3]},
         'joint_path_mean_atr':np.empty((n,5,7),np.float32),'joint_path_prediction_valid':np.empty((n,5,7),bool),
-        **{k:np.empty((n,*shape),np.float32)for k,shape in zip(study.DIRECTION_PATH_KEYS,((5,49),(5,49),(5,49),(5,288),(48,),(48,)))}}
+        **{k:np.empty((n,*shape),np.float32)for k,shape in zip(study.DIRECTION_PATH_KEYS,objective._DIRECTION_PATH_SHAPES)}}
     hashes={k:hashlib.sha256()for k in study.DYNAMIC_KEYS};projection_dtypes={}
     try:
         model.eval()
@@ -1631,16 +1652,17 @@ def _direction_path_dev_inference(plan, root, docs, counts):
     finally:
         for key,module in model.named_modules():module.training=before['modes'][key]
     need(study._state(model)==before and study._outside(model)==outside,'DIRECTION_PATH_DEV_FROZEN_MODEL_RNG_MODES_OUTSIDE')
-    scores=_direction_path_dev_scores(prediction,initial,ctx,docs);_count(counts,'score_calls',4)
-    saved=old._publish_qualification_npz(root,'DEV_JUNE.npz',prediction)
+    scores=_direction_path_dev_scores(prediction,initial,ctx,docs,root=root);_count(counts,'score_calls',4)
+    saved=study._publish_direction_path_npz(root,'DEV_JUNE.npz',prediction)
     for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)
     _count(counts,'prediction_arrays_readback',13)
     need(study._state(model)==before and study._outside(model)==outside,'DIRECTION_PATH_DEV_PUBLICATION_BOOKEND')
     score_ref=publish(root,'DEV_JUNE_SCORE.json',scores);_count(counts,'DEV_rows',n)
     return {'population_role':'DEV_JUNE2026','rows':n,'prediction':saved,'score':score_ref,**data,
         'checkpoint_authentication':checkpoint_ref,'input_qualification':qualification_ref,'initial_reference_authentication':initial_ref,
+        'report_storage':scores['report_storage'],
         'native20_projection':{'array_headers':{k:{'shape':[n,5],'dtype':projection_dtypes[k],'sha256':v.hexdigest()}for k,v in hashes.items()},
-            'state_query_indices':[0,2,11,47,48],'hazard_query_indices':[0,2,11,47,287],'first_turn_is_full_preceding_hazard_CDF':True,
+            'state_query_indices':list(target_owner.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES),'hazard_query_indices':list(target_owner.DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES),'first_turn_is_full_preceding_hazard_CDF':True,
             'additional_training_observations':False,'all_projected_arrays_finite':True,'projection_is_not_F32_hazard_alias':True},
         'state_RNG_modes_outside_preserved':True,'training_performed':False,'June_is_reused_development':True,'full_requested_scope_qualified':False}
 

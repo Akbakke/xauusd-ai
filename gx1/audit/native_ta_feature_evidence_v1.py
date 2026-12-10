@@ -3342,13 +3342,14 @@ def _direction_path_event_capture(scores,known,positive,truth,j,issues):
 
 
 def _direction_path_two_leg_counts(truth,pred,start,stop,totals,unique_pairs=None):
-    signs=truth['increment_sign'][start:stop];known=truth['increment_known'][start:stop]
+    signs=truth['increment_sign'][start:stop];known=truth['increment_known'][start:stop];width=signs.shape[1]
+    _need(pred.shape==known.shape==signs.shape,'DIRECTION_PATH_LEG_GRID')
     for row in range(stop-start):
         legs=[];at=0
-        while at<48:
+        while at<width:
             if not known[row,at] or signs[row,at]==0:at+=1;continue
             end=at+1
-            while end<48 and known[row,end] and signs[row,end]==signs[row,at]:end+=1
+            while end<width and known[row,end] and signs[row,end]==signs[row,at]:end+=1
             legs.append((at,end,int(signs[row,at])));at=end
         for left,right in zip(legs,legs[1:]):
             a,b,d=left;c,e,other=right
@@ -3360,7 +3361,7 @@ def _direction_path_two_leg_counts(truth,pred,start,stop,totals,unique_pairs=Non
             own['exact_boundary_direction_correct']+=int(pred[row,b-1]==d and pred[row,b]==other)
             if unique_pairs is not None:
                 # A complete pair needs observed brackets outside both legs.
-                complete=a>0 and e<48 and known[row,a-1] and known[row,e]
+                complete=a>0 and e<width and known[row,a-1] and known[row,e]
                 own['boundary_censored_pair_windows']+=int(not complete)
                 if complete:
                     issue=int(truth['issue_ns'][start+row])
@@ -3379,12 +3380,13 @@ def _direction_path_score_support(stats):
 
 def direction_path_quality_contract():
     # Declared before trained/later scores; no selector or trading policy.
-    return _seal({'schema_version':'gx1_direction_path_current_phase_quality_v1',
-        'primary_timeframe':'M5','primary_query_minutes':list(range(30,241,5)),
+    from gx1.contracts.market_state_native_m5_targets_v1 import DIRECTION_PATH_STATE_HORIZONS
+    return _seal({'schema_version':'gx1_direction_full_day_current_phase_quality_v1',
+        'primary_timeframe':'M5','primary_query_minutes':[h for h in DIRECTION_PATH_STATE_HORIZONS if h>=30],
         'pointwise_components':['FSM_mode_direction','raw_increment_3class','first_turn_CDF'],
         'finite_references':list(_DYNAMIC_REFERENCES),
         'finite_comparison':'each_primary_component_all_declared_queries_pooled_NLL_and_Brier_strictly_better_on_identical_support',
-        'pooling':'sum_proper_numerators_and_known_counts_over_all_M5_queries30_to240_no_task_or_query_weights',
+        'pooling':'sum_proper_numerators_and_known_counts_over_all_M5_queries30_to1440_no_task_or_query_weights',
         'per_query_comparisons':'complete_diagnostics_not_a_requirement_that_every_lead_wins_or_a_lead_selector',
         'persistence_comparison':'direction_and_raw_matched_Brier_strictly_better_no_turn_CDF_Brier_strictly_better',
         'support':'both_direction_classes_both_raw_sides_both_turn_classes_and_unique_eligible_turns_required',
@@ -3395,7 +3397,9 @@ def direction_path_quality_contract():
 def direction_path_quality_comparison(score):
     contract=direction_path_quality_contract();refs=score['references'];pointwise={}
     def comparison(a,b,field):
-        return None if a.get(field) is None or b.get(field) is None or a['known_count']!=b['known_count'] or not a['known_count'] else a[field]<b[field]
+        # The compact shadow retains exact proper sums/counts, not duplicate means.
+        left=a.get(field+'_sum');right=b.get(field+'_sum');n=a['known_count']
+        return None if left is None or right is None or n!=b['known_count'] or not n else left/n<right/n
     def classes(cell,indices):
         counts=np.asarray(cell['confusion_true_by_prediction_with_unresolved']).sum(axis=1)
         return bool(all(counts[i]>0 for i in indices))
@@ -3444,26 +3448,59 @@ def direction_path_quality_comparison(score):
         'current_phase_comparisons_satisfied':all(v is True for v in checks.values()),
         'full_requested_scope_qualified':False,'stable_recurring_setups_proven':False,
         'generalization_or_trading_edge_proven':False,
-        'scope_limits':['frozen_TRAIN_UNFITTED_cells_remain_reference_only','fine_path_domain_240_minutes_not_multiday',
+        'scope_limits':['frozen_TRAIN_UNFITTED_cells_remain_reference_only','full_5minute_grid_to1440_not_intrabar_multiday_or_joint_path_law',
             'overlapping_issues_and_runs_not_independent','later_June_is_reused_development'],
         'threshold_or_checkpoint_selection':False}
 
 
+def _direction_path_quality_cell(cell):
+    return {key:cell[key] for key in ('known_count','NLL_sum','Brier_sum',
+        'confusion_true_by_prediction_with_unresolved','NLL_status') if key in cell}
+
+
+def _direction_path_quality_M5_shadow(queries):
+    return {h:{'mode_direction':_direction_path_quality_cell(panel['mode_direction']),
+        'first_turn_CDF':_direction_path_quality_cell(panel['first_turn_CDF']),
+        'event_capture':{'unique_eligible_event_count':panel['event_capture']['unique_eligible_event_count']},
+        'matched_direction_persistence':{key:_direction_path_quality_cell(panel['matched_direction_persistence'][key])
+            for key in ('forecast','persistence')},'no_turn_reference':_direction_path_quality_cell(panel['no_turn_reference'])}
+        for h,panel in queries.items() if int(h)>=30}
+
+
+def _direction_path_quality_raw_shadow(queries):
+    return {h:{**_direction_path_quality_cell(panel),
+        'matched_persistence':{key:_direction_path_quality_cell(panel['matched_persistence'][key])
+            for key in ('forecast','persistence')}} for h,panel in queries.items() if int(h)>=30}
+
+
 def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_statistics,
-        fold_upper_ns,reference_outputs=None,chunk_rows=96):
+        fold_upper_ns,reference_outputs=None,chunk_rows=96,panel_writer=None):
     """Bounded F64 decoding, full-cohort exact ranking and unique-event summaries.
 
     Only one TF/query's one-dimensional ranking/run vectors span the cohort.
     No N*TF*query F64 forecast/probability tensor is materialized. Old50/35 scores
-    remain with their existing caller. This pure function chooses no winner.
+    remain with their existing caller. With panel_writer, only one complete TF
+    packet is assembled at a time; the caller owns immutable plain-JSON IO.
+    The default remains a pure full report. Neither mode chooses a winner.
     """
     from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
     task=objective.require_direction_path_task(task_contract)
     stats=objective.require_direction_path_statistics(fit_statistics,direction_path_task_contract=task,
         base_joint_fit_statistics={'contract_sha256':task['base_joint_fit_statistics_sha256'],
             'global_TRAIN_M':fit_statistics['base_global_TRAIN_M']})
     keys=objective.DIRECTION_PATH_LOGIT_KEYS;shapes=objective._DIRECTION_PATH_SHAPES
     _need(type(chunk_rows) is int and 0<chunk_rows<=4096,'DIRECTION_PATH_SCORE_CHUNK')
+    _need(panel_writer is None or callable(panel_writer),'DIRECTION_PATH_PANEL_WRITER')
+    quality_refs={};panel_paths=set();written_TF_packets=written_raw_packets=0
+    def write_panel(reference,kind,key,panel):
+        binding=panel_writer(reference,kind,key,panel)
+        _need(type(binding) is dict and set(binding)=={'path','sha256'}
+            and type(binding['path']) is str and binding['path'].startswith('/')
+            and type(binding['sha256']) is str and len(binding['sha256'])==64
+            and all(c in '0123456789abcdef' for c in binding['sha256'])
+            and binding['path'] not in panel_paths,'DIRECTION_PATH_PANEL_REFERENCE')
+        panel_paths.add(binding['path']);return dict(binding)
     issues=direction_truth['issue_ns'];n=len(issues)
     _need(n>0 and type(fold_upper_ns) is int and np.all(np.diff(issues)>0),'DIRECTION_PATH_SCORE_AXIS')
     if reference_outputs is None:
@@ -3491,14 +3528,16 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                     _need(not np.any(output[k][start:stop][:,unsupported]!=0),'DIRECTION_PATH_UNFITTED_UNIFORM_REFERENCE')
     block_names,block=np.unique(issues.astype('datetime64[ns]').astype('datetime64[M]').astype(str),return_inverse=True)
     nb=len(block_names);state_h=objective.DIRECTION_PATH_STATE_HORIZONS;hazard_h=np.asarray(objective.DIRECTION_PATH_HAZARD_HORIZONS)
+    increment_h=objective.DIRECTION_PATH_INCREMENT_HORIZONS;hazard_width=len(hazard_h);increment_width=len(increment_h)
     results={};neg=lambda z:-np.logaddexp(0.,z);pos=lambda z:-np.logaddexp(0.,-z)
     for name,output in outputs.items():
+        if panel_writer is not None:quality_refs[name]={'per_tf':{},'raw_increment_queries':{}}
         per_tf={};hazard_total=0.;state_total=0.;increment_total=0.;state_count=0;hazard_count=0;increment_count=0
         for j,tf in enumerate(TIMEFRAMES):
             queries={};hazard_acc=_direction_path_score_acc(2,nb)
             # No whole-cohort TF/query F64 surface: only one ranking column below.
-            hazard_bin_count=np.zeros(288,np.int64);hazard_bin_nll=np.zeros(288);hazard_bin_brier=np.zeros(288)
-            hazard_block_count=np.zeros((nb,288),np.int64);hazard_block_nll=np.zeros((nb,288));hazard_block_brier=np.zeros((nb,288))
+            hazard_bin_count=np.zeros(hazard_width,np.int64);hazard_bin_nll=np.zeros(hazard_width);hazard_bin_brier=np.zeros(hazard_width)
+            hazard_block_count=np.zeros((nb,hazard_width),np.int64);hazard_block_nll=np.zeros((nb,hazard_width));hazard_block_brier=np.zeros((nb,hazard_width))
             for start in range(0,n,chunk_rows):
                 stop=min(start+chunk_rows,n);z=output[keys[3]][start:stop,j].astype(np.float64)
                 hazard=objective._direction_path_hazard_truth(direction_truth,slice(start,stop));risk=hazard['hazard_risk'][:,j];event=hazard['hazard_event'][:,j]
@@ -3511,7 +3550,11 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                     selected=block[start:stop]==month;hazard_block_count[month]+=risk[selected].sum(axis=0,dtype=np.int64)
                     hazard_block_nll[month]+=loss_grid[selected].sum(axis=0);hazard_block_brier[month]+=brier_grid[selected].sum(axis=0)
             hazard_total+=hazard_acc['nll'];hazard_count+=hazard_acc['n']
+            # Advance log-space hazard prefixes once; never rescan all earlier bins per query.
+            prefix_log_survival=np.zeros(n,np.float64);prefix_log_event_CDF=np.full(n,-np.inf,np.float64)
             for q,h in enumerate(state_h):
+                hazard_start=int(np.searchsorted(hazard_h,state_h[q-1],side='right')) if q else 0
+                hazard_stop=int(np.searchsorted(hazard_h,h,side='right'))
                 coarsened=_direction_path_score_acc(4,nb);full4=_direction_path_score_acc(4,nb);phase3=_direction_path_score_acc(3,nb);event_acc=_direction_path_score_acc(2,nb)
                 mode_scores=[];mode_labels=[];pred=np.full(n,-1,np.int8)
                 phase_truth_all=np.zeros(n,np.int8);phase_known_all=np.zeros(n,bool)
@@ -3552,9 +3595,12 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                     seen=direction_truth['first_event_observed'][start:stop,j];hit=seen&(direction_truth['first_event_time_ns'][start:stop,j]<=endpoint)
                     ek=direction_truth['issue_direction_known'][start:stop,j]&(hit|(direction_truth['risk_known_through_ns'][start:stop,j]>=endpoint))&(endpoint<fold_upper_ns)
                     event_known[start:stop]=ek;event_positive[start:stop]=hit
-                    hz=output[keys[3]][start:stop,j,:h//5].astype(np.float64)
-                    logS=np.cumsum(neg(hz),axis=-1);before=np.concatenate((np.zeros((len(hz),1)),logS[:,:-1]),axis=-1)
-                    event_score=np.logaddexp.reduce(pos(hz)+before,axis=-1)-logS[:,-1]
+                    hz=output[keys[3]][start:stop,j,hazard_start:hazard_stop].astype(np.float64)
+                    logS=np.cumsum(neg(hz),axis=-1)
+                    before=np.concatenate((np.zeros((len(hz),1)),logS[:,:-1]),axis=-1)+prefix_log_survival[start:stop,None]
+                    prefix_log_event_CDF[start:stop]=np.logaddexp(prefix_log_event_CDF[start:stop],np.logaddexp.reduce(pos(hz)+before,axis=-1))
+                    prefix_log_survival[start:stop]+=logS[:,-1]
+                    event_score=prefix_log_event_CDF[start:stop]-prefix_log_survival[start:stop]
                     event_scores[start:stop]=event_score
                     _direction_path_binary_add(event_acc,event_score[ek],hit[ek],block[start:stop][ek])
                     ca,cu,cak,cdk=(direction_truth[k][start:stop,j] for k in ('current_activity','current_up','current_activity_known','current_direction_known'))
@@ -3630,20 +3676,29 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                         'Brier':int((event_known&event_positive).sum())/event_acc['n'] if event_acc['n'] else None,
                         'accuracy':int((event_known&~event_positive).sum())/event_acc['n'] if event_acc['n'] else None,'NLL_status':'INFINITE_DETERMINISTIC_WRONG' if np.any(event_known&event_positive) else ('KNOWN_ZERO' if event_acc['n'] else 'UNKNOWN_NO_SUPPORT')}}
                 panel['first_turn_CDF']['AUC']=event_auc;queries[str(h)]=panel
-            native_index=(0,2,11,47,48)[j]
-            per_tf[tf]={'queries':queries,'first_turn_hazard':{**_direction_path_score_finish(hazard_acc,('NO_EVENT_IN_BIN','EVENT_IN_BIN'),block_names),
-                    'by_lead_minutes':{str(5*(i+1)):{'risk_count':int(hazard_bin_count[i]),'NLL_sum':float(hazard_bin_nll[i]),
+            native_index=target_owner.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES[j]
+            tf_packet={'queries':queries,'first_turn_hazard':{**_direction_path_score_finish(hazard_acc,('NO_EVENT_IN_BIN','EVENT_IN_BIN'),block_names),
+                    'by_lead_minutes':{str(int(lead)):{'risk_count':int(hazard_bin_count[i]),'NLL_sum':float(hazard_bin_nll[i]),
                         'Brier_sum':float(hazard_bin_brier[i]),
                         'calendar_months':{str(month):{'risk_count':int(hazard_block_count[b,i]),'NLL_sum':float(hazard_block_nll[b,i]),
-                            'Brier_sum':float(hazard_block_brier[b,i])} for b,month in enumerate(block_names)}} for i in range(288)}},
+                            'Brier_sum':float(hazard_block_brier[b,i])} for b,month in enumerate(block_names)}} for i,lead in enumerate(hazard_h)}},
                 'native20_diagnostic_query_minutes':state_h[native_index],
                 'native20_diagnostic_view':queries[str(state_h[native_index])],
                 'native20_adds_training_observations':False}
+            if panel_writer is None:
+                per_tf[tf]=tf_packet
+            else:
+                if tf=='M5':quality_refs[name]['per_tf']['M5']={'queries':_direction_path_quality_M5_shadow(queries)}
+                del tf_packet['native20_diagnostic_view']
+                tf_packet['native20_diagnostic_query_index']=native_index
+                tf_packet['native20_diagnostic_query_ref']=['queries',str(state_h[native_index])]
+                per_tf[tf]=write_panel(name,'per_tf',tf,tf_packet);written_TF_packets+=1
+            del tf_packet,queries,panel
         raw_queries={};twolegs={k:{'true_consecutive_leg_pairs':0,'first_leg_all_increments_correct':0,'second_leg_all_increments_correct':0,
             'both_legs_all_increments_correct':0,'exact_boundary_direction_correct':0,'boundary_censored_pair_windows':0} for k in ('UP_THEN_DOWN','DOWN_THEN_UP')}
         unique_pairs={k:{} for k in twolegs}
         persistence_correct=0;persistence_known=0
-        for q in range(48):
+        for q,h in enumerate(increment_h):
             acc=_direction_path_score_acc(3,nb);pred_all=np.full(n,-1,np.int8)
             matched_raw=_direction_path_score_acc(3,nb);persist_raw=_direction_path_persistence_acc(nb)
             for start in range(0,n,chunk_rows):
@@ -3658,19 +3713,19 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                 _direction_path_score_add(matched_raw,-logs[jj,label[pk]],((prob[pk]-np.eye(3)[label[pk]])**2).sum(axis=-1),
                     block[start:stop][pk],probability=prob[pk],label=label[pk])
                 _direction_path_persistence_add(persist_raw,raw_wrong[pk],block[start:stop][pk])
-            increment_total+=acc['nll'];increment_count+=acc['n'];raw_queries[str(5*(q+1))]=_direction_path_score_finish(acc,('DOWN','NEUTRAL','UP'),block_names)
-            raw_queries[str(5*(q+1))]['prediction_runs']=_direction_path_run_summary(pred_all,issues,
+            increment_total+=acc['nll'];increment_count+=acc['n'];raw_queries[str(h)]=_direction_path_score_finish(acc,('DOWN','NEUTRAL','UP'),block_names)
+            raw_queries[str(h)]['prediction_runs']=_direction_path_run_summary(pred_all,issues,
                 truth=direction_truth['increment_sign'][:,q]+1,known=direction_truth['increment_known'][:,q])
-            raw_queries[str(5*(q+1))]['matched_persistence']={
+            raw_queries[str(h)]['matched_persistence']={
                 'forecast':_direction_path_score_finish(matched_raw,('DOWN','NEUTRAL','UP'),block_names),
                 'persistence':_direction_path_persistence_finish(persist_raw,block_names),
                 'cohort':'future_increment_known_AND_current_increment_known'}
         for start in range(0,n,chunk_rows):
             stop=min(start+chunk_rows,n);c,u=(output[k][start:stop].astype(np.float64) for k in keys[4:])
             logs=np.stack((pos(c)+neg(u),neg(c),pos(c)+pos(u)),axis=-1)
-            pred=_dynamic_argmax(logs.reshape(-1,3)).reshape(stop-start,48);pred=np.where(pred<0,9,pred-1)
+            pred=_dynamic_argmax(logs.reshape(-1,3)).reshape(stop-start,increment_width);pred=np.where(pred<0,9,pred-1)
             _direction_path_two_leg_counts(direction_truth,pred,start,stop,twolegs,unique_pairs)
-        results[name]={'per_tf':per_tf,'raw_increment_queries':raw_queries,'rolling_two_leg_correctness':twolegs,
+        reference_packet={'per_tf':per_tf,'raw_increment_queries':raw_queries,'rolling_two_leg_correctness':twolegs,
             'complete_unique_two_leg_correctness':{k:{'unique_complete_pair_count':len(v),
                 'first_leg_all_increments_correct':sum(int(x[1]) for x in v.values()),
                 'second_leg_all_increments_correct':sum(int(x[2]) for x in v.values()),
@@ -3684,14 +3739,30 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
             'new_objective':{'numerator':state_total+hazard_total+increment_total,'state_sum':state_total,'hazard_sum':hazard_total,
                 'increment_sum':increment_total,'state_observations':state_count,'hazard_risk_observations':hazard_count,'increment_observations':increment_count,
                 'observed_denominator':state_count+hazard_count+increment_count,'old50_not_included':True}}
-    result={'schema_version':'gx1_native_m5_direction_path_score_sums_v1','task_contract_sha256':task['contract_sha256'],
+        if panel_writer is None:
+            results[name]=reference_packet
+        else:
+            quality_refs[name]['raw_increment_queries']=_direction_path_quality_raw_shadow(raw_queries)
+            raw_packet={key:value for key,value in reference_packet.items() if key not in ('per_tf','new_objective')}
+            raw_ref=write_panel(name,'raw','M5',raw_packet);written_raw_packets+=1
+            results[name]={'per_tf_panel_refs':per_tf,'raw_panel_ref':raw_ref,'new_objective':reference_packet['new_objective']}
+            del raw_packet
+        del reference_packet,raw_queries,unique_pairs
+    result={'schema_version':objective.DIRECTION_PATH_SCHEMA.removesuffix('_v1')+'_score_sums_v1',
+        'model_function':objective.DIRECTION_PATH_MODEL_FUNCTION,'task_contract_sha256':task['contract_sha256'],
         'fit_statistics_sha256':stats['contract_sha256'],'rows':n,'issue_ns_sha256':metrics.digest(issues),
         'references':results,'TRAIN_support':_direction_path_score_support(stats),'chunk_rows':chunk_rows,
         'calendar_blocks':'all_issue_UTC_calendar_months_no_selection','AUC_and_event_ids_global_not_batch_means':True,
         'CDF_views_not_duplicate_loss':True,'composite_marginals_not_global_joint_price_path_law':True,
-        'intrabar_order_not_inferred':True,'chronological_price_legs_domain_minutes':240,
-        'later_1440_snapshot_and_first_event_only':True,'new_fit_threshold_or_winner_selection':False,
+        'intrabar_order_not_inferred':True,'chronological_price_legs_domain_minutes':int(increment_h[-1]),
+        'later_1440_snapshot_and_first_event_only':False,'new_fit_threshold_or_winner_selection':False,
         'overlapping_issues_not_independent':True,'economic_edge_or_trading_authority':False}
-    result['current_phase_quality']=direction_path_quality_comparison(result)
-    json.dumps(result,sort_keys=True,allow_nan=False)
+    result['current_phase_quality']=direction_path_quality_comparison(result if panel_writer is None else {'references':quality_refs})
+    if panel_writer is not None:
+        result['complete_panels_in_sidecars']=True
+        result['panel_storage']={'format':'plain_JSON','TF_packets':written_TF_packets,'raw_packets':written_raw_packets,
+            'max_complete_TF_packets_held_by_scorer':1,'writer_must_release_panels':True,
+            'native20_views':'query_index_and_local_query_ref_no_duplicate_panel',
+            'quality_shadow':'proper_sums_counts_confusions_status_eligible_events_and_matched_references_only'}
+    for _ in json.JSONEncoder(sort_keys=True,allow_nan=False).iterencode(result):pass
     return result

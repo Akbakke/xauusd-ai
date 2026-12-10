@@ -1399,25 +1399,29 @@ def dynamic_state_transition_loss(*, model_output, truth, target_atr, target_kno
         'all_null_batch': not bool(observed), 'skip_update': not bool(observed), 'optimizer_step_allowed': bool(observed)}
 
 
-# Explicit chronological direction-path candidate. Legacy 50/70 APIs above stay unchanged.
-DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_path_v1'
-DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_path'
+# Explicit full-day chronological direction candidate. Legacy 50/70 APIs above stay unchanged.
+DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_full_day_v1'
+DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_full_day'
 from gx1.contracts.market_state_native_m5_targets_v1 import (
     DIRECTION_PATH_STATE_HORIZONS, DIRECTION_PATH_HAZARD_HORIZONS,
-    DIRECTION_PATH_INCREMENT_HORIZONS, DIRECTION_PATH_ARRAY_DTYPES)
+    DIRECTION_PATH_INCREMENT_HORIZONS, DIRECTION_PATH_ARRAY_DTYPES,
+    DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS)
 DIRECTION_PATH_LOGIT_KEYS = ('direction_path_activity_logit', 'direction_path_quiet_up_logit',
     'direction_path_active_up_logit', 'direction_path_first_turn_hazard_logit',
     'direction_path_increment_nonzero_logit', 'direction_path_increment_up_logit')
-_DIRECTION_PATH_SHAPES = ((5, 49), (5, 49), (5, 49), (5, 288), (48,), (48,))
+_DIRECTION_PATH_SHAPES = ((len(TIMEFRAMES), len(DIRECTION_PATH_STATE_HORIZONS)),)*3 + (
+    (len(TIMEFRAMES), len(DIRECTION_PATH_HAZARD_HORIZONS)),
+    (len(DIRECTION_PATH_INCREMENT_HORIZONS),), (len(DIRECTION_PATH_INCREMENT_HORIZONS),))
 _DIRECTION_PATH_ARRAYS = {
     'issue_ns': ('<i8', ()), 'source_rows': ('<i8', ()),
-    'endpoint_source_rows': ('<i8', (49,)),
-    **{k: ('|b1', (5, 49)) for k in ('state_activity', 'state_activity_known', 'state_up', 'state_direction_known')},
+    'endpoint_source_rows': ('<i8', (len(DIRECTION_PATH_STATE_HORIZONS),)),
+    **{k: ('|b1', (len(TIMEFRAMES), len(DIRECTION_PATH_STATE_HORIZONS))) for k in ('state_activity', 'state_activity_known', 'state_up', 'state_direction_known')},
     'first_event_observed': ('|b1', (5,)), 'first_event_time_ns': ('<i8', (5,)),
     'first_event_source_rows': ('<i8', (5,)), 'first_event_id': ('|S64', (5,)),
     'risk_known_through_ns': ('<i8', (5,)), 'issue_direction_known': ('|b1', (5,)),
-    'increment_sign': ('|i1', (48,)), 'increment_known': ('|b1', (48,)),
-    'increment_move_price': ('<f8', (48,)),
+    'increment_sign': ('|i1', (len(DIRECTION_PATH_INCREMENT_HORIZONS),)),
+    'increment_known': ('|b1', (len(DIRECTION_PATH_INCREMENT_HORIZONS),)),
+    'increment_move_price': ('<f8', (len(DIRECTION_PATH_INCREMENT_HORIZONS),)),
     **{k: ('|b1', (5,)) for k in ('current_activity', 'current_activity_known', 'current_up', 'current_direction_known')},
     'current_increment_sign': ('|i1', ()), 'current_increment_known': ('|b1', ())}
 # Dtypes/grids belong to the target owner; only consumer tail shapes live here.
@@ -1496,6 +1500,7 @@ def _direction_path_truth(truth, *, rows, fold_upper_ns):
     """Validate compact labels only; dense risk arrays are bounded owner projections."""
     need = _native_future_state_need; tick = 300_000_000_000
     need(type(truth) is dict and type(fold_upper_ns) is int and fold_upper_ns > 0, 'DIRECTION_PATH_TRUTH')
+    need(type(rows) is int and 0 < rows <= DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS, 'DIRECTION_PATH_TRUTH_CHUNK_BOUND')
     for k,(dtype,tail) in _DIRECTION_PATH_ARRAYS.items():
         a = truth.get(k)
         need(isinstance(a,np.ndarray) and a.dtype.str == dtype and a.shape == (rows,*tail), 'DIRECTION_PATH_TRUTH:'+k)
@@ -1511,9 +1516,9 @@ def _direction_path_truth(truth, *, rows, fold_upper_ns):
     known = truth['increment_known']; sign = truth['increment_sign']; move = truth['increment_move_price']
     need(np.isin(sign,(-1,0,1)).all() and np.all(sign[~known] == 0)
         and np.isfinite(move[known]).all() and np.array_equal(np.sign(move[known]).astype(np.int8),sign[known])
-        and not np.any(known & (endpoint[:,:48] >= fold_upper_ns)), 'DIRECTION_PATH_INCREMENT_DOMAIN')
+        and not np.any(known & ((issue[:,None] + np.asarray(DIRECTION_PATH_INCREMENT_HORIZONS,np.int64)[None]*60_000_000_000) >= fold_upper_ns)), 'DIRECTION_PATH_INCREMENT_DOMAIN')
     seen = truth['first_event_observed']; event = truth['first_event_time_ns']; risk = truth['risk_known_through_ns']
-    origin = issue[:,None]; max_end = origin + 1440*60_000_000_000
+    origin = issue[:,None]; max_end = origin + DIRECTION_PATH_HAZARD_HORIZONS[-1]*60_000_000_000
     need(np.all(np.where(truth['issue_direction_known'],risk >= origin,risk == -1))
         and np.all(risk <= max_end) and np.all(risk < fold_upper_ns)
         and not np.any(seen & ~truth['issue_direction_known'])
@@ -1541,7 +1546,9 @@ def direction_path_fit_statistics(*, direction_truth, direction_path_task_contra
     n = task['rows']; need(type(chunk_rows) is int and 0 < chunk_rows <= 4096, 'DIRECTION_PATH_CHUNK')
     need(_direction_path_array_headers(direction_truth,chunk_rows) == task['array_headers'], 'DIRECTION_PATH_MATERIALIZED_HEADERS')
     counts = {k:np.zeros((*shape,2),np.int64) for k,shape in zip(DIRECTION_PATH_LOGIT_KEYS,_DIRECTION_PATH_SHAPES)}
-    state_counts=np.zeros((5,49),np.int64); hazard_counts=np.zeros((5,288),np.int64); increment_counts=np.zeros(48,np.int64)
+    state_counts=np.zeros(_DIRECTION_PATH_SHAPES[0],np.int64)
+    hazard_counts=np.zeros(_DIRECTION_PATH_SHAPES[3],np.int64)
+    increment_counts=np.zeros(_DIRECTION_PATH_SHAPES[4],np.int64)
     for start in range(0,n,chunk_rows):
         stop=min(start+chunk_rows,n); batch={k:direction_truth[k][start:stop] for k in _DIRECTION_PATH_ARRAYS}
         ak,a,dk,u=_direction_path_truth(batch,rows=stop-start,fold_upper_ns=task['fit_cutoff_ns'])
@@ -1601,7 +1608,8 @@ def require_direction_path_statistics(value, *, direction_path_task_contract, ba
             and value['prior_fit_status'][k]==status,'DIRECTION_PATH_PRIOR_EXACT')
         counts[k]=c
     supports=[]
-    for key,shape in (('state_union_known_counts',(5,49)),('hazard_risk_counts',(5,288)),('increment_known_counts',(48,))):
+    for key,shape in (('state_union_known_counts',_DIRECTION_PATH_SHAPES[0]),
+            ('hazard_risk_counts',_DIRECTION_PATH_SHAPES[3]),('increment_known_counts',_DIRECTION_PATH_SHAPES[4])):
         c=np.asarray(value[key]);need(c.shape==shape and c.dtype.kind in 'iu' and np.all(c>=0) and np.all(c<=n),'DIRECTION_PATH_SUPPORT_COUNTS');supports.append(c)
     a,q,s,h,c,u=(counts[k] for k in DIRECTION_PATH_LOGIT_KEYS)
     need(np.all(a.sum(-1)<=supports[0]) and np.all(q.sum(-1)<=a[...,0]) and np.all(s.sum(-1)<=a[...,1])
@@ -1622,7 +1630,8 @@ def direction_path_objective_contract(*, direction_path_task_contract, base_join
     return _native_prior_seal({'schema_version':DIRECTION_PATH_SCHEMA+'_objective','model_function':DIRECTION_PATH_MODEL_FUNCTION,
         'direction_path_task_contract_sha256':task['contract_sha256'],
         'base_joint_objective_contract_sha256':base_joint_objective_contract['contract_sha256'],
-        'raw_scalar_outputs':2321,'state_class_order':list(DYNAMIC_CLASS_ORDER),
+        'raw_scalar_outputs':50 + 3*len(TIMEFRAMES)*len(DIRECTION_PATH_STATE_HORIZONS)
+            + len(TIMEFRAMES)*len(DIRECTION_PATH_HAZARD_HORIZONS) + 2*len(DIRECTION_PATH_INCREMENT_HORIZONS),'state_class_order':list(DYNAMIC_CLASS_ORDER),
         'state':'coarsened_fourstate_union_one_observation','hazard':'observed_at_risk_M5_bins_first_event_stops_risk',
         'increment':'known_ternary_DOWN_NEUTRAL_UP_one_observation',
         'numerator':'unaveraged_old50_plus_state_plus_hazard_plus_increment',

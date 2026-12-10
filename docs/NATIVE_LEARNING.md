@@ -1803,8 +1803,24 @@ innrømme hver konkret nonforce-engangshandling. INTENT bevares før native
 shutdown; ingen force/retry eller automatisk jobbstart. Teknisk kode/PASS
 er fortsatt ikke egen70baseline, læring, generalisering eller økonomisk edge.
 
-### Tidsoppløst retningsbane (09.12)
+### Tidsoppløst retningsbane gjennom et helt døgn (10.12)
 
-Den nye kildekontrakten er [DIRECTION_PATH_LEARNING_CONTRACT_20261209.json](DIRECTION_PATH_LEARNING_CONTRACT_20261209.json). Den definerer ekte framtidige faser ved49 klokker,288 M5-hazards for første vending og48 rå tilstøtende prisintervaller. UP10min→DOWN10min beholdes som begge bevegelser, aldri bare sluttens netto0. All input, gamle50/35fakta og native20-projeksjoner beholdes. Ingen nye pris-/nyttevekter eller støyterskler.
+Den aktive kontrakten er [DIRECTION_FULL_DAY_LEARNING_CONTRACT_20261210.json](DIRECTION_FULL_DAY_LEARNING_CONTRACT_20261210.json).
+Kandidaten `native_m5_direction_full_day` beholder samme genuine inputs, native encoder, gamle50/all35-fakta og valgte kausale FSM/ATR-regler.
+Tilstand, rå påfølgende M5-prisintervaller og førstevendingshazard dekker alle 288 punkter fra5 til1440minutter. Alle femTF har egne tilstands- og hazardmål; native D1-projeksjonen bruker indeks287.
+Opp–ned–opp etter fire timer skal være representert som flere bevegelser. Førstevendingshazard er fortsatt bare første motsatte bekreftelse; senere retning og quiet-faser finnes i tilstandsgitteret og råintervallene.
+Kjente nabosluttkurser gir kjent råretning uten ATR-port. Ubefestet tilstand, manglende kilde, umodne utfall og modellusikkerhet er forskjellige forhold; ingen av dem fylles som FLAT.
 
-Kandidaten har2321 rå outputs og egen DATA/statistikk/INITIAL. Baseline bruker eksisterende9000/8970-tak for den større nulloppdateringslesningen; alle hardware-/minne-/effekt-/temperaturvakter består. Gamle1800-profiler endres ikke. Kompakt truth/chunk-skåring hindrer kopiering av hele metadata-/F64-gridet. Sourcekontrakten, støtte/UNFITTED, kalibrering og faktiske to-leggsresultater skal kontrolleres før læringspåstander. Dette er proper komposittsupervisjon, ikke en bevist felles prisbanelov. Fint tidsforløp til240min og beholdt1440state/førsteevent er beregningsdomener, ingen maksimalholdetid.
+6386 outputs bruker samme uvektede proper komposittmål og B96-oppskrift. Nye priorstøtter og fast hel-TRAIN-nevner beregnes fra faktisk ny fasit; gammel151128535 skaleres eller gjenbrukes ikke.
+Den historiske firetimerskandidaten ce310ac8/2321 og dens genuine DATA/INITIAL beholdes med opprinnelig identitet. Nye targets/statistikk/modell trenger egne DATA, faktisk hel-TRAIN-INITIAL, gradient/WARM, kald full10-replay og én eksakt bounded fit med frossen senere DEV.
+Inputs, normalisering, native bars, kvalifisert fullstate og gamle50/35 kan gjenbrukes med uendret populasjonsbevis. Ingen gammel checkpoint ommerkes eller brukes som ny initializer.
+
+Full geometri øker særlig hostbuffere og rapporter. DATA projiseres i høyst4096-raders biter til eksakt registrerte midlertidige filbuffere utenfor DATA/RUNS.
+NPZ-publisering bruker diskstaging, begrenset C-bytehash og ZIP/NPY-kontroll før og etter eksisterende atomiske no-replace/fsync; ingen hel komprimert BytesIO eller stor readback-kopi.
+Alle TF/lead/måned/bin/referanser beholdes i18 immutable plainJSON-pakker: femTF og råintervaller for hver av tre referanser. RESULT holder små aggregater og hashreferanser.
+Én komplett TF-pakke om gangen skal materialiseres og frigjøres. SCI replay­er genuine INITIAL-pakker med samme strenge strukturelle kontroll og F64-toleranse, ikke bare et samlet tall.
+NN og native projeksjon bruker96 rader; CPU-skåring høyst4096. CDF-prefikser utvides inkrementelt iF64. De uendrede4G/20G/VRAM- og maskinvarevaktene skal kvalifiseres med passende geometri før nye genuine kjøringer.
+
+Primærsammendraget dekker faste M5-forespørsler30–1440minutter, med full rapport for alleTF/forespørsler. DIR, råintervaller og første vending sammenlignes separat på samme støtte mot INITIAL, frysteTRAIN-konstanter og kausal persistens.
+Det kreves ikke at hvert minutt eller hver horisont vinner; ett M5-sammendrag er heller ikke fullmodell-, setup-, strategi- eller økonomisk godkjenning. Ingen senere terskel-/kalender-/horisont-/seed-/modellvinner velges.
+Detaljert døgnsupervisjon er fortsatt ikke en bevist felles prisbanelov, kjent intrabarrekkefølge eller prognose gjennom flere døgn. Beregningsdomenet er ingen maksimal holdetid. TEST, Entry/Exit, broker og spending forblir stengt.

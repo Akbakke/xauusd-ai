@@ -5962,3 +5962,120 @@ def test_h4_fullprefix_legacy_bridge_rejects_unlisted_old_worker_numeric_change(
         x.h4_linear_source_bridge()
 
 # END GX1 FULL PREFIX CACHED H4 LINEAR WORKER TESTS 20261205
+
+
+# Specialized full-day publication: synthetic arrays only; legacy publishers stay unchanged.
+def test_direction_path_disk_npz_preserves_nan_bits_endian_noncontiguous_and_broadcast(tmp_path):
+    import hashlib
+    nan=np.asarray([0x7ff8000000000001,0x7ff8000000000002],dtype='<u8').view('<f8')
+    arrays={'nan_bits':nan,'endian':np.arange(24,dtype='>i8').reshape(4,6)[:,::2],
+        'reversed':np.arange(30,dtype='<f8').reshape(5,6)[:,::-2],
+        'broadcast':np.broadcast_to(np.asarray([3.,4.],dtype='>f4'),(7,2)),
+        'scalar':np.asarray(7,dtype='>i4'),'empty':np.empty((0,3),np.float32)}
+    result=x._publish_direction_path_npz(tmp_path,'FULL_DAY.npz',arrays)
+    assert result['arrays']==x.base.ref(tmp_path/'FULL_DAY.npz')
+    with np.load(tmp_path/'FULL_DAY.npz',allow_pickle=False) as saved:
+        assert set(saved.files)==set(arrays)
+        for key,value in arrays.items():
+            actual=saved[key]
+            assert actual.dtype==value.dtype and actual.shape==value.shape
+            assert actual.tobytes(order='C')==value.tobytes(order='C')
+            assert result['array_headers'][key]=={'shape':list(value.shape),'dtype':value.dtype.str,
+                'sha256':hashlib.sha256(value.tobytes(order='C')).hexdigest()}
+    assert not list(tmp_path.glob('.*.staging.*'))
+
+
+def test_direction_path_disk_npz_has_three_physical_opens_and_bounded_one_pass_checks(monkeypatch,tmp_path):
+    import io,os,zipfile
+    from gx1.contracts import immutable_event_authority_v1 as authority
+    values=np.arange(300000,dtype='>f8');arrays={'values':values};final=tmp_path/'BOUNDED.npz'
+    events=[];staged=[];member_bytes=[];checks=[]
+    real_os_open=os.open;real_path_open=Path.open;real_save=np.savez_compressed
+    real_bytesio=io.BytesIO;real_member_read=zipfile.ZipExtFile.read
+    real_check=x._direction_path_npz_archive_check;real_publish=authority._publish_file_noreplace
+    class SmallBytesIO(real_bytesio):
+        def write(self,value):
+            assert self.tell()+len(value)<=1024*1024,'full archive was buffered in BytesIO'
+            return super().write(value)
+        def getvalue(self):
+            assert self.getbuffer().nbytes<=1024*1024
+            return super().getvalue()
+    def opened(path,flags,*args,**kwargs):
+        if '.staging.' in str(path):
+            events.append('stage');staged.append((Path(path),flags))
+            assert flags&os.O_RDWR and flags&os.O_CREAT and flags&os.O_EXCL
+            assert not hasattr(os,'O_NOFOLLOW') or flags&os.O_NOFOLLOW
+        return real_os_open(path,flags,*args,**kwargs)
+    def path_open(path,*args,**kwargs):
+        if path==final:events.append('canonical')
+        return real_path_open(path,*args,**kwargs)
+    def save(stream,**kwargs):
+        assert stream.fileno()>=0 and not isinstance(stream,real_bytesio)
+        return real_save(stream,**kwargs)
+    def read_member(member,size=-1):
+        assert 0<=size<=1024*1024
+        value=real_member_read(member,size);member_bytes.append(len(value));return value
+    def check(stream,headers):
+        checks.append((final.exists(),os.fstat(stream.fileno()).st_ino))
+        return real_check(stream,headers)
+    def publish(source,destination):
+        assert checks and checks[0][0] is False and checks[0][1]==source.stat().st_ino
+        assert source.stat().st_mode&0o777==0o644
+        return real_publish(source,destination)
+    with monkeypatch.context() as m:
+        m.setattr(os,'open',opened);m.setattr(Path,'open',path_open)
+        m.setattr(io,'BytesIO',SmallBytesIO);m.setattr(np,'savez_compressed',save)
+        m.setattr(np,'load',lambda *_a,**_k:pytest.fail('publisher decoded a full ndarray'))
+        m.setattr(x.base,'digest',lambda *_a,**_k:pytest.fail('whole-array digest helper used'))
+        m.setattr(zipfile.ZipExtFile,'read',read_member)
+        m.setattr(x,'_direction_path_npz_archive_check',check)
+        m.setattr(authority,'_publish_file_noreplace',publish)
+        result=x._publish_direction_path_npz(tmp_path,final.name,arrays)
+    assert events==['stage','canonical','canonical'] and len(staged)==1
+    assert len(checks)==2 and checks[0][0] is False and checks[1][0] is True
+    assert checks[0][1]==checks[1][1] and result['arrays']==x.base.ref(final)
+    with zipfile.ZipFile(final) as archive:
+        # Exactly one uncompressed pass per member before and after publication.
+        assert sum(member_bytes)==2*sum(info.file_size for info in archive.infolist())
+
+
+@pytest.mark.parametrize('kind',['duplicate','payload','header','archive','exception'])
+def test_direction_path_disk_npz_prepublication_failures_leave_no_final_or_stage(monkeypatch,tmp_path,kind):
+    import warnings,zipfile
+    arrays={'values':np.arange(8,dtype=np.int64)};real_save=np.savez_compressed
+    def broken(stream,**kwargs):
+        if kind=='archive':stream.write(b'not a ZIP archive');return
+        if kind=='exception':stream.write(b'partial');raise RuntimeError('synthetic serialization failure')
+        if kind=='payload':return real_save(stream,values=kwargs['values']+1)
+        if kind=='header':return real_save(stream,values=kwargs['values'].astype(np.float32))
+        with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as archive:
+            for _ in range(2):
+                with archive.open('values.npy','w') as member:
+                    np.lib.format.write_array(member,kwargs['values'],allow_pickle=False)
+    monkeypatch.setattr(np,'savez_compressed',broken)
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore',UserWarning)
+        with pytest.raises((ValueError,RuntimeError,zipfile.BadZipFile)):
+            x._publish_direction_path_npz(tmp_path,'FAILED.npz',arrays)
+    assert not (tmp_path/'FAILED.npz').exists() and not list(tmp_path.glob('.*.staging.*'))
+
+
+def test_direction_path_disk_npz_no_overwrite_and_fortran_or_object_rejected(tmp_path):
+    from gx1.contracts.immutable_event_authority_v1 import ImmutableEventAuthorityError
+    original={'values':np.arange(8,dtype=np.int64)}
+    before=x._publish_direction_path_npz(tmp_path,'IMMUTABLE.npz',original)
+    with pytest.raises(ImmutableEventAuthorityError,match='already exists'):
+        x._publish_direction_path_npz(tmp_path,'IMMUTABLE.npz',{'values':original['values']+1})
+    assert x.base.ref(tmp_path/'IMMUTABLE.npz')==before['arrays']
+    for value,reason in ((np.asfortranarray(np.arange(12).reshape(3,4)),'FORTRAN_ONLY'),
+                         (np.asarray([object()],dtype=object),'ARRAY_DTYPE')):
+        with pytest.raises(ValueError,match=reason):
+            x._publish_direction_path_npz(tmp_path,'REJECTED.npz',{'values':value})
+    assert not (tmp_path/'REJECTED.npz').exists() and not list(tmp_path.glob('.*.staging.*'))
+
+
+def test_direction_path_disk_npz_reader_rejects_unbounded_member_request():
+    import io
+    reader=x._DirectionPathNPZBoundedReader(io.BytesIO(b'x'*(1024*1024+1)))
+    with pytest.raises(ValueError,match='DIRECTION_PATH_NPZ_READ_BOUND'):reader.read()
+    assert len(reader.read(1024*1024))==1024*1024

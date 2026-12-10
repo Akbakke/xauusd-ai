@@ -344,24 +344,28 @@ def _path_build(context):
     return owner.build_direction_path_model(**context[0])
 
 
-def test_direction_path2321_fresh_F32_factory_single_body_preserves_old50(direction_path_setup):
+def test_direction_full_day6386_fresh_F32_factory_single_body_preserves_old50(direction_path_setup):
     import json
     model = _path_build(direction_path_setup); result = model(**_joint_features())
     assert direction_path_setup[1] == ['joint_existing_backbone_factory_stub'] and model.backbone.calls == 1
     spec = model.research_objective
-    assert spec['model_function'] == 'native_m5_direction_path' and spec['raw_scalar_outputs'] == 2321
+    assert spec['model_function'] == 'native_m5_direction_full_day' and spec['raw_scalar_outputs'] == 6386
+    assert spec['schema_version'] == 'gx1_native_m5_direction_full_day_v1'
+    assert spec['state_horizon_minutes'] == spec['hazard_horizon_minutes'] == spec['increment_horizon_minutes'] == list(range(5,1441,5))
+    assert spec['native_state_query_indices'] == spec['native_hazard_query_indices'] == [0,2,11,47,287]
     assert json.loads(json.dumps(spec)) == spec
     assert spec['base_joint_model_contract']['model_function'] == owner.JOINT_MODEL_FUNCTION
     assert spec['state_class_order'] == spec['base_joint_model_contract']['state_class_order']
     assert set(result) == {owner.JOINT_PATH_KEY,owner.JOINT_VALID_KEY,'activity_logits','certifiability_logits','side_logits',*owner.DIRECTION_PATH_OUTPUT_KEYS}
-    assert sum(v[0].numel() for k,v in result.items() if k != owner.JOINT_VALID_KEY) == 2321
+    assert sum(v[0].numel() for k,v in result.items() if k != owner.JOINT_VALID_KEY) == 6386
+    assert sum(isinstance(module,nn.Linear) for module in model.readout.modules()) == 42
     for j,key in enumerate(owner.DIRECTION_PATH_STATE_KEYS):
-        assert result[key].shape == (2,5,49)
+        assert result[key].shape == (2,5,288)
         assert torch.equal(result[key],model.direction_path_factory_state_logits[j][None].expand(2,-1,-1))
     assert torch.equal(result[owner.DIRECTION_PATH_HAZARD_KEY],model.direction_path_factory_hazard_logits[None].expand(2,-1,-1))
     assert result[owner.DIRECTION_PATH_HAZARD_KEY].shape == (2,5,288)
     for j,key in enumerate(owner.DIRECTION_PATH_INCREMENT_KEYS):
-        assert result[key].shape == (2,48)
+        assert result[key].shape == (2,288)
         assert torch.equal(result[key],model.direction_path_factory_increment_logits[j][None].expand(2,-1))
     for j,key in enumerate(('activity_logits','certifiability_logits','side_logits')):
         assert torch.equal(result[key],model.joint_state_factory_logits[j][None].expand(2,-1))
@@ -386,12 +390,14 @@ def test_direction_path_heads_share_existing_TF_hidden_raw_uses_fused_M5_once(di
     features = _joint_features(gradients=True);out = model(**features)
     assert model.backbone.calls == 1 and len(seen) == 22
     assert all(torch.equal(value,model.backbone.last_hidden[:,j])for j,value in seen)
-    (out[owner.DIRECTION_PATH_HAZARD_KEY][:,0,0].sum()+out[owner.DIRECTION_PATH_INCREMENT_KEYS[1]][:,0].sum()).backward()
+    (out[owner.DIRECTION_PATH_STATE_KEYS[2]][:,4,287].sum()
+        +out[owner.DIRECTION_PATH_HAZARD_KEY][:,4,287].sum()
+        +out[owner.DIRECTION_PATH_INCREMENT_KEYS[1]][:,287].sum()).backward()
     assert all(value.grad is not None and torch.isfinite(value.grad).all()and value.grad.count_nonzero()for value in features.values())
     for handle in handles:handle.remove()
 
 
-@pytest.mark.parametrize('fault',['identity','state_factory','hazard_factory','raw_factory','fitted','M','head_shape','missing_head'])
+@pytest.mark.parametrize('fault',['identity','state_factory','hazard_factory','raw_factory','fitted','M','head_shape','historical_state_width','historical_raw_width','historical_identity','missing_head'])
 def test_direction_path_strict_restore_rejects_before_any_copy(direction_path_setup,fault):
     model = _path_build(direction_path_setup);before = copy.deepcopy(model.state_dict());incoming = copy.deepcopy(before)
     incoming['readout.direction_path_increment_heads.direction_path_increment_up_logit.bias'].add_(.25)
@@ -402,6 +408,9 @@ def test_direction_path_strict_restore_rejects_before_any_copy(direction_path_se
     elif fault == 'fitted':incoming['direction_path_state_prior_fitted'][0,0,0] ^= True
     elif fault == 'M':incoming['direction_path_global_TRAIN_M'][0] += 1
     elif fault == 'head_shape':incoming['readout.direction_path_hazard_heads.M5.weight'] = torch.zeros(287,model._spec['d_model'])
+    elif fault == 'historical_state_width':incoming['readout.direction_path_state_heads.direction_path_activity_logit.D1.weight'] = torch.zeros(49,model._spec['d_model'])
+    elif fault == 'historical_raw_width':incoming['readout.direction_path_increment_heads.direction_path_increment_up_logit.weight'] = torch.zeros(48,model._spec['d_model'])
+    elif fault == 'historical_identity':incoming['joint_model_sha256'] = torch.tensor(list(bytes.fromhex('ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641')),dtype=torch.uint8)
     else:incoming.pop('readout.direction_path_hazard_heads.M5.weight')
     with pytest.raises(ValueError):model.load_state_dict(incoming)
     assert all(torch.equal(value,model.state_dict()[key])for key,value in before.items())
@@ -424,13 +433,58 @@ def test_direction_path_N0_conditionals_keep_uniform_reference_heads_UNFITTED(di
     truth['increment_sign'][:] = 0;truth['increment_move_price'][:] = 0.;truth['increment_known'][:] = True
     task,stats = _path_metadata(truth,args);args.update(direction_path_task_contract=task,direction_path_fit_statistics=stats)
     model = owner.build_direction_path_model(**args)
-    assert stats['prior_fit_status'][owner.DIRECTION_PATH_STATE_KEYS[1]][4] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*49
-    assert stats['prior_fit_status'][owner.DIRECTION_PATH_INCREMENT_KEYS[1]] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*48
+    assert stats['prior_fit_status'][owner.DIRECTION_PATH_STATE_KEYS[1]][4] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*288
+    assert stats['prior_fit_status'][owner.DIRECTION_PATH_INCREMENT_KEYS[1]] == [objective.DYNAMIC_PRIOR_UNFITTED_STATUS]*288
     assert not model.direction_path_state_prior_fitted[1,4].any()and not model.direction_path_increment_prior_fitted[1].any()
-    assert torch.equal(model.direction_path_state_probability[1,4],torch.full((49,),.5,dtype=torch.float64))
-    assert torch.equal(model.direction_path_increment_probability[1],torch.full((48,),.5,dtype=torch.float64))
+    assert torch.equal(model.direction_path_state_probability[1,4],torch.full((288,),.5,dtype=torch.float64))
+    assert torch.equal(model.direction_path_increment_probability[1],torch.full((288,),.5,dtype=torch.float64))
     assert model.readout.direction_path_state_heads[owner.DIRECTION_PATH_STATE_KEYS[1]]['D1'].bias.count_nonzero() == 0
     assert model.readout.direction_path_increment_heads[owner.DIRECTION_PATH_INCREMENT_KEYS[1]].bias.count_nonzero() == 0
+
+
+def test_direction_full_day_likelihood_masks_and_gradients_after_four_hours(direction_path_setup):
+    # Independent clocks:245min,360min,1440min; no selected-hazard/CDF alias.
+    args = copy.deepcopy(direction_path_setup[0]); truth = copy.deepcopy(direction_path_setup[2])
+    tick = 300_000_000_000; q245,q360,q1440 = 48,71,287
+    truth['first_event_observed'][0] = True
+    truth['first_event_time_ns'][0] = truth['issue_ns'][0]+72*tick
+    truth['first_event_source_rows'][0] = truth['source_rows'][0]+72
+    truth['first_event_id'][0] = b'known-first-confirmation-at-360-minutes'
+    truth['first_event_observed'][1] = False
+    truth['first_event_time_ns'][1] = -1; truth['first_event_source_rows'][1] = -1
+    truth['first_event_id'][1] = b''
+    for key in ('state_activity','state_activity_known','state_up','state_direction_known'):
+        truth[key][0,4,q245] = False
+    truth['state_activity'][0,4,q360] = False
+    truth['state_activity_known'][0,4,q360] = True
+    truth['state_up'][0,4,q360] = True
+    truth['state_direction_known'][0,4,q360] = True
+    truth['increment_known'][0,q360] = False
+    truth['increment_sign'][0,q360] = 0; truth['increment_move_price'][0,q360] = np.nan
+    truth['increment_sign'][0,q245] = 1; truth['increment_move_price'][0,q245] = 1.
+    truth['increment_sign'][1,q360] = -1; truth['increment_move_price'][1,q360] = -1.
+    truth['increment_sign'][:2,q1440] = 0; truth['increment_move_price'][:2,q1440] = 0.
+    task,stats = _path_metadata(truth,args)
+    args.update(direction_path_task_contract=task,direction_path_fit_statistics=stats)
+    model = owner.build_direction_path_model(**args); output = model(**_joint_features())
+    for key in owner.DIRECTION_PATH_OUTPUT_KEYS: output[key].retain_grad()
+    sums = objective.direction_path_loss_sums(model_output=output,
+        direction_truth={k:v[:2] for k,v in truth.items()},fold_upper_ns=task['fit_cutoff_ns'])
+    sums['numerator'].backward()
+    activity,quiet,active = (output[k].grad for k in owner.DIRECTION_PATH_STATE_KEYS)
+    assert all(g[0,4,q245] == 0 for g in (activity,quiet,active))
+    assert activity[0,4,q360] != 0 and quiet[0,4,q360] != 0 and active[0,4,q360] == 0
+    hazard = output[owner.DIRECTION_PATH_HAZARD_KEY].grad
+    assert hazard[0,4,q360] != 0 and hazard[0,4,q360+1:].count_nonzero() == 0
+    assert hazard[1,4,q1440] != 0
+    nonzero,up = (output[k].grad for k in owner.DIRECTION_PATH_INCREMENT_KEYS)
+    assert nonzero[0,q360] == up[0,q360] == 0
+    assert nonzero[0,q245] != 0 and up[0,q245] != 0
+    assert nonzero[1,q360] != 0 and up[1,q360] != 0
+    assert (nonzero[:,q1440] != 0).all() and up[:,q1440].count_nonzero() == 0
+    assert int(sums['support_counts']['state_union_known_counts'][4,q245]) == 1
+    assert int(sums['support_counts']['hazard_risk_counts'][4,q1440]) == 1
+    assert int(sums['support_counts']['increment_known_counts'][q360]) == 1
 
 
 def test_direction_path_poisoned_task_rejected_before_native_factory(direction_path_setup):
@@ -441,19 +495,25 @@ def test_direction_path_poisoned_task_rejected_before_native_factory(direction_p
 
 def test_direction_path_native20_projection_uses_full_hazard_CDF_without_clipping():
     n=2
-    values={key:torch.arange(n*5*49,dtype=torch.float32).reshape(n,5,49)+j for j,key in enumerate(owner.DIRECTION_PATH_STATE_KEYS)}
+    values={key:(torch.arange(n*5*288,dtype=torch.float32).reshape(n,5,288)+j).requires_grad_()
+        for j,key in enumerate(owner.DIRECTION_PATH_STATE_KEYS)}
     hazard=torch.zeros(n,5,288,requires_grad=True);values[owner.DIRECTION_PATH_HAZARD_KEY]=hazard
     result=owner.native_direction_path_projection(values,chunk_rows=1)
     whole=owner.native_direction_path_projection(values,chunk_rows=96)
     assert all(torch.equal(v,whole[k])for k,v in result.items())
     for key,old in zip(owner.DIRECTION_PATH_STATE_KEYS,objective.DYNAMIC_LOGIT_KEYS[:3]):
-        assert torch.equal(result[old],torch.stack([values[key][:,j,index]for j,index in enumerate((0,2,11,47,48))],dim=1))
+        assert torch.equal(result[old],torch.stack([values[key][:,j,index]for j,index in enumerate((0,2,11,47,287))],dim=1))
     bins=np.asarray([1,3,12,48,288],np.float64);logS=-bins*np.log(2.)
     expected=np.log1p(-np.exp(logS))-logS
     assert result['first_turn_logits'].dtype == torch.float64
     np.testing.assert_allclose(result['first_turn_logits'].detach().numpy(),np.broadcast_to(expected,(n,5)),rtol=1e-14,atol=1e-14)
     assert not torch.equal(result['first_turn_logits'][:,1],hazard[:,1,2].to(torch.float64))
-    result['first_turn_logits'].sum().backward()
+    (result['first_turn_logits'].sum()+sum(result[k].sum() for k in objective.DYNAMIC_LOGIT_KEYS[:3])).backward()
+    for key in owner.DIRECTION_PATH_STATE_KEYS:
+        expected_gradient = torch.zeros_like(values[key])
+        for j,index in enumerate((0,2,11,47,287)): expected_gradient[:,j,index] = 1.
+        assert torch.equal(values[key].grad,expected_gradient)
+        assert values[key].grad[:,4,48].count_nonzero() == 0
     assert torch.isfinite(hazard.grad).all()
     for j,end in enumerate((1,3,12,48,288)):
         assert (hazard.grad[:,j,:end] > 0).all()
@@ -462,7 +522,7 @@ def test_direction_path_native20_projection_uses_full_hazard_CDF_without_clippin
 
 @pytest.mark.parametrize('value',[-1e30,1e30])
 def test_direction_path_native_projection_extreme_finite_logits_no_epsilon(value):
-    outputs={key:torch.full((2,5,49),value)for key in owner.DIRECTION_PATH_STATE_KEYS}
+    outputs={key:torch.full((2,5,288),value)for key in owner.DIRECTION_PATH_STATE_KEYS}
     outputs[owner.DIRECTION_PATH_HAZARD_KEY]=torch.full((2,5,288),value)
     result=owner.native_direction_path_projection(outputs)
     assert all(torch.isfinite(v).all()for v in result.values())

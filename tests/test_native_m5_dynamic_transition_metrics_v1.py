@@ -424,7 +424,7 @@ def test_direction_path_scores_match_F64_loss_oracle_and_do_not_duplicate_native
         direction_truth=truth,fold_upper_ns=task['fit_cutoff_ns'])
     raw=scored['references']['model']['new_objective']
     assert raw['numerator']==pytest.approx(float(sums['numerator']))
-    assert raw['state_observations']==4*5*49 and raw['hazard_risk_observations']==5*579 and raw['increment_observations']==4*48
+    assert raw['state_observations']==4*5*len(objective.DIRECTION_PATH_STATE_HORIZONS) and raw['hazard_risk_observations']==5*579 and raw['increment_observations']==4*len(objective.DIRECTION_PATH_INCREMENT_HORIZONS)
     assert raw['old50_not_included'] is True
     for j,tf in enumerate(('M5','M15','H1','H4','D1')):
         per_tf=scored['references']['model']['per_tf'][tf]
@@ -502,8 +502,8 @@ def test_direction_path_unknown_increment_has_no_fabricated_neutral_and_N0_stays
     assert scored['references']['model']['raw_increment_queries']['5']['known_count']==0
     assert scored['references']['model']['raw_increment_queries']['5']['NLL'] is None
     assert scored['TRAIN_support']['all_requested_TRAIN_components_fitted'] is False
-    assert scored['TRAIN_support']['unfitted_reference_only_cell_counts'][objective.DIRECTION_PATH_LOGIT_KEYS[1]]==245
-    assert scored['TRAIN_support']['unfitted_reference_only_cell_counts'][objective.DIRECTION_PATH_LOGIT_KEYS[4]]==48
+    assert scored['TRAIN_support']['unfitted_reference_only_cell_counts'][objective.DIRECTION_PATH_LOGIT_KEYS[1]]==5*len(objective.DIRECTION_PATH_STATE_HORIZONS)
+    assert scored['TRAIN_support']['unfitted_reference_only_cell_counts'][objective.DIRECTION_PATH_LOGIT_KEYS[4]]==len(objective.DIRECTION_PATH_INCREMENT_HORIZONS)
 
 
 def test_direction_path_scorer_rejects_future_labels_and_nonuniform_unfitted_reference():
@@ -570,7 +570,7 @@ def test_direction_path_matched_raw3_F64_prior_oracle_and_deterministic_infinite
         assert first['persistence']['Brier_sum']==2. and first['persistence']['Brier']==2.
         assert first['persistence']['NLL_status']=='INFINITE_DETERMINISTIC_WRONG' and first['persistence']['NLL_sum'] is None
         assert first['persistence']['calendar_months']['1970-01']['known_count']==1
-        assert sum(raw[str(h)]['matched_persistence']['persistence']['known_count']for h in range(5,241,5))==scored['references'][name]['last_increment_persistence']['known_count']
+        assert sum(raw[str(h)]['matched_persistence']['persistence']['known_count']for h in objective.DIRECTION_PATH_INCREMENT_HORIZONS)==scored['references'][name]['last_increment_persistence']['known_count']
     model=scored['references']['model']['raw_increment_queries']['5']['matched_persistence']['forecast']
     assert model['NLL_sum']==pytest.approx(math.log(4)) and model['Brier_sum']==pytest.approx(.875)
     # Independent F64 prior oracle for the one eligible row0 whose future is UP.
@@ -616,11 +616,14 @@ def test_direction_path_run_membership_is_causal_and_correctness_keeps_unknowns(
     assert cell['total_known_truth_rows']==5 and cell['feature_defined_setups_identified'] is False
 
 
-def test_direction_path_complete_leg_pairs_are_deduplicated_by_absolute_times_and_earliest_forecast():
+@pytest.mark.parametrize('offset',[0,48,276])
+def test_direction_path_complete_leg_pairs_are_deduplicated_by_absolute_times_and_earliest_forecast(offset):
     from gx1.audit.native_ta_feature_evidence_v1 import _direction_path_two_leg_counts
-    signs=np.zeros((2,48),np.int8);signs[0,2:4]=1;signs[0,4:6]=-1;signs[1,1:3]=1;signs[1,3:5]=-1
-    truth={'issue_ns':np.asarray([TICK,2*TICK]),'increment_sign':signs,'increment_known':np.ones((2,48),bool)}
-    prediction=signs.copy();prediction[0,2]=-1
+    from gx1.contracts.market_state_native_m5_targets_v1 import DIRECTION_PATH_INCREMENT_HORIZONS
+    signs=np.zeros((2,len(DIRECTION_PATH_INCREMENT_HORIZONS)),np.int8)
+    signs[0,offset+2:offset+4]=1;signs[0,offset+4:offset+6]=-1;signs[1,offset+1:offset+3]=1;signs[1,offset+3:offset+5]=-1
+    truth={'issue_ns':np.asarray([TICK,2*TICK]),'increment_sign':signs,'increment_known':np.ones(signs.shape,bool)}
+    prediction=signs.copy();prediction[0,offset+2]=-1
     totals={k:{'true_consecutive_leg_pairs':0,'first_leg_all_increments_correct':0,'second_leg_all_increments_correct':0,
         'both_legs_all_increments_correct':0,'exact_boundary_direction_correct':0,'boundary_censored_pair_windows':0} for k in ('UP_THEN_DOWN','DOWN_THEN_UP')}
     unique={k:{} for k in totals};_direction_path_two_leg_counts(truth,prediction,0,2,totals,unique)
@@ -629,7 +632,7 @@ def test_direction_path_complete_leg_pairs_are_deduplicated_by_absolute_times_an
     value=next(iter(unique['UP_THEN_DOWN'].values()))
     assert value[0]==TICK and value[1] is False and value[2] is True
     # An unobserved outer bracket censors the episode, preserving rolling counts.
-    truth['increment_known'][0,1]=False;truth['increment_known'][1,0]=False
+    truth['increment_known'][0,offset+1]=False;truth['increment_known'][1,offset]=False
     unique={k:{} for k in totals};_direction_path_two_leg_counts(truth,prediction,0,2,totals,unique)
     assert not unique['UP_THEN_DOWN'] and totals['UP_THEN_DOWN']['boundary_censored_pair_windows']==2
 
@@ -661,7 +664,7 @@ def _primary_direction_comparison_example():
     refs={}
     for name in ('model','own_INITIAL_F32','frozen_TRAIN_F64'):
         queries={};raw={}
-        for h in range(30,241,5):
+        for h in range(30,1441,5):
             nll,brier=(1.,.1) if name=='model' else (2.,.4)
             if name=='model' and h==30:nll,brier=4.,.9
             mode=cell(nll,brier,2);turn=cell(nll,brier,2);r=cell(nll,brier,3)
@@ -677,10 +680,10 @@ def _primary_direction_comparison_example():
 def test_direction_path_primary_contract_reports_every_lead_without_requiring_every_lead_to_win():
     from gx1.audit.native_ta_feature_evidence_v1 import direction_path_quality_comparison
     score=_primary_direction_comparison_example();result=direction_path_quality_comparison(score)
-    assert result['contract']['primary_query_minutes']==list(range(30,241,5))
+    assert result['contract']['primary_query_minutes']==list(range(30,1441,5))
     assert result['status']=='PASS_CURRENT_PHASE_PRIMARY_COMPARISONS'
     assert result['complete_per_query_comparisons']['30']['direction/own_INITIAL_F32/NLL'] is False
-    assert len(result['complete_per_query_comparisons'])==43
+    assert len(result['complete_per_query_comparisons'])==283
     assert result['full_requested_scope_qualified'] is result['stable_recurring_setups_proven'] is False
     # Class support is not inferred from numeric proper-score improvement.
     for ref in score['references'].values():
@@ -688,3 +691,133 @@ def test_direction_path_primary_contract_reports_every_lead_without_requiring_ev
             raw['confusion_true_by_prediction_with_unresolved']=[[0,0,0,0],[0,2,0,0],[0,0,0,0]]
             raw['matched_persistence']['forecast']['confusion_true_by_prediction_with_unresolved']=copy.deepcopy(raw['confusion_true_by_prediction_with_unresolved'])
     assert direction_path_quality_comparison(score)['status']=='UNKNOWN_INSUFFICIENT_SUPPORT'
+
+
+
+def test_direction_full_day_late_state_raw_and_incremental_CDF_match_closed_form():
+    scored=_score_direction_path()
+    assert scored['model_function']=='native_m5_direction_full_day'
+    assert scored['chronological_price_legs_domain_minutes']==1440
+    assert scored['later_1440_snapshot_and_first_event_only'] is False
+    for tf in ('M5','M15','H1','H4','D1'):
+        panels=scored['references']['model']['per_tf'][tf]
+        assert len(panels['queries'])==288
+        for h in (245,1435,1440):
+            query=panels['queries'][str(h)];turn=query['first_turn_CDF']
+            assert query['state4']['known_count']==4
+            assert query['state4']['NLL_sum']==pytest.approx(4*math.log(4))
+            log_survival=-(h//5)*math.log(2)
+            expected=-2*math.log1p(-math.exp(log_survival))-2*log_survival
+            assert turn['known_count']==4 and turn['NLL_sum']==pytest.approx(expected,rel=2e-13)
+            assert panels['first_turn_hazard']['by_lead_minutes'][str(h)]['risk_count']==2
+            raw=scored['references']['model']['raw_increment_queries'][str(h)]
+            assert raw['known_count']==4 and raw['NLL_sum']==pytest.approx(4*math.log(2))
+        assert panels['native20_diagnostic_query_minutes']=={'M5':5,'M15':15,'H1':60,'H4':240,'D1':1440}[tf]
+    assert len(scored['references']['model']['raw_increment_queries'])==288
+    assert scored['current_phase_quality']['contract']['primary_query_minutes']==list(range(30,1441,5))
+
+
+def test_direction_full_day_late_UNKNOWN_calendar_and_CDF_chunks_preserve_references():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    output,truth,_,_=_direction_path_metrics_fixture()
+    shift=int(np.datetime64('2021-01-31T23:45','ns').astype(np.int64))
+    truth['issue_ns']+=shift
+    for key in ('first_event_time_ns','risk_known_through_ns'):
+        truth[key][truth[key]>=0]+=shift
+    for h in (245,1435,1440):
+        q=h//5-1
+        truth['state_activity_known'][0,:,q]=False;truth['state_activity'][0,:,q]=False
+        truth['state_direction_known'][0,:,q]=False;truth['state_up'][0,:,q]=False
+        truth['increment_known'][0,q]=False;truth['increment_sign'][0,q]=0;truth['increment_move_price'][0,q]=np.nan
+    truth['risk_known_through_ns'][2]=truth['issue_ns'][2]+48*TICK
+    task,stats,_=_direction_path_metadata(truth)
+    tiny=_score_direction_path(output,truth,task,stats,chunk_rows=1)
+    bounded=_score_direction_path(output,truth,task,stats,chunk_rows=4096)
+    for name in ('model','own_INITIAL_F32','frozen_TRAIN_F64'):
+        for tf in ('M5','M15','H1','H4','D1'):
+            for h in (245,1435,1440):
+                a=tiny['references'][name]['per_tf'][tf]['queries'][str(h)]
+                b=bounded['references'][name]['per_tf'][tf]['queries'][str(h)]
+                assert a['state_coarsened']['known_count']==a['mode_direction']['known_count']==3
+                assert a['first_turn_CDF']['known_count']==3
+                assert a['event_capture']==b['event_capture']
+                assert a['endpoint_opposite_vs_first_turn_CDF']['known_count']==b['endpoint_opposite_vs_first_turn_CDF']['known_count']==2
+                for component in ('state_coarsened','mode_direction','first_turn_CDF'):
+                    assert a[component]['NLL_sum']==pytest.approx(b[component]['NLL_sum'],rel=2e-13)
+                    assert a[component]['Brier_sum']==pytest.approx(b[component]['Brier_sum'],rel=2e-13)
+                    for month in ('2021-01','2021-02'):
+                        assert a[component]['calendar_months'][month]['known_count']==b[component]['calendar_months'][month]['known_count']
+                raw=tiny['references'][name]['raw_increment_queries'][str(h)]
+                other=bounded['references'][name]['raw_increment_queries'][str(h)]
+                assert raw['known_count']==3 and raw['NLL_sum']==pytest.approx(other['NLL_sum'],rel=2e-13)
+                assert raw['confusion_true_by_prediction_with_unresolved']==other['confusion_true_by_prediction_with_unresolved']
+        assert tiny['references'][name]['new_objective']['numerator']==pytest.approx(bounded['references'][name]['new_objective']['numerator'],rel=2e-13)
+    assert set(tiny['current_phase_quality']['complete_per_query_comparisons'])=={str(h)for h in range(30,1441,5)}
+
+
+
+def test_direction_full_day_plain_sidecars_reconstruct_full_report_and_release_each_TF(monkeypatch):
+    import hashlib
+    import weakref
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    output,truth,task,stats=_direction_path_metrics_fixture()
+    original_finish=evidence._direction_path_score_finish
+    class TrackedMetric(dict):pass
+    monkeypatch.setattr(evidence,'_direction_path_score_finish',lambda *a,**kw:TrackedMetric(original_finish(*a,**kw)))
+    full=_score_direction_path(output,truth,task,stats,chunk_rows=96)
+    sidecars={};calls=[];previous_TF_cell=None;released_TF_cells=[]
+    def writer(reference,kind,key,panel):
+        nonlocal previous_TF_cell
+        # A live whole previous TF packet would retain its first primary-query metric.
+        if previous_TF_cell is not None:assert previous_TF_cell() is None
+        if kind=='per_tf':
+            assert set(panel['queries'])=={str(h)for h in range(5,1441,5)}
+            assert 'native20_diagnostic_view' not in panel
+            previous_TF_cell=weakref.ref(panel['queries']['30']['mode_direction'])
+            released_TF_cells.append(previous_TF_cell)
+        else:
+            assert kind=='raw' and key=='M5'
+            assert set(panel)=={'raw_increment_queries','rolling_two_leg_correctness','complete_unique_two_leg_correctness','last_increment_persistence'}
+            assert set(panel['raw_increment_queries'])=={str(h)for h in range(5,1441,5)}
+            previous_TF_cell=None
+        path='/synthetic/panels/'+reference+'_'+kind+'_'+key+'.json'
+        encoded=json.dumps(panel,sort_keys=True,allow_nan=False)
+        assert path not in sidecars;sidecars[path]=encoded;calls.append((reference,kind,key))
+        return {'path':path,'sha256':hashlib.sha256(encoded.encode()).hexdigest()}
+    compact=evidence.direction_path_score_sums(model_output=output,direction_truth=truth,task_contract=task,
+        fit_statistics=stats,fold_upper_ns=task['fit_cutoff_ns'],chunk_rows=96,panel_writer=writer)
+    assert len(calls)==len(sidecars)==18 and all(ref() is None for ref in released_TF_cells)
+    assert compact['complete_panels_in_sidecars'] is True
+    assert compact['panel_storage']['TF_packets']==15 and compact['panel_storage']['raw_packets']==3
+    assert compact['panel_storage']['max_complete_TF_packets_held_by_scorer']==1
+    assert compact['current_phase_quality']==full['current_phase_quality']
+    restored={k:v for k,v in compact.items() if k not in ('references','complete_panels_in_sidecars','panel_storage')}
+    restored['references']={}
+    for name,summary in compact['references'].items():
+        assert set(summary)=={'per_tf_panel_refs','raw_panel_ref','new_objective'}
+        per_tf={}
+        for tf,binding in summary['per_tf_panel_refs'].items():
+            encoded=sidecars[binding['path']]
+            assert hashlib.sha256(encoded.encode()).hexdigest()==binding['sha256']
+            packet=json.loads(encoded);index=packet.pop('native20_diagnostic_query_index');query_ref=packet.pop('native20_diagnostic_query_ref')
+            assert query_ref==['queries',str(5*(index+1))]
+            packet['native20_diagnostic_view']=packet[query_ref[0]][query_ref[1]];per_tf[tf]=packet
+            for h in ('245','1435','1440'):
+                assert packet['queries'][h]==full['references'][name]['per_tf'][tf]['queries'][h]
+        raw=json.loads(sidecars[summary['raw_panel_ref']['path']])
+        restored['references'][name]={'per_tf':per_tf,**raw,'new_objective':summary['new_objective']}
+    assert restored==full
+    # The RESULT-size reduction does not depend on forecast-row count or lossy values.
+    assert len(json.dumps(compact,allow_nan=False))<len(json.dumps(full,allow_nan=False))
+
+
+@pytest.mark.parametrize('fault',['relative_path','bad_sha','duplicate_path'])
+def test_direction_full_day_sidecar_writer_rejects_invalid_or_reused_typed_reference(fault):
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
+    output,truth,task,stats=_direction_path_metrics_fixture()
+    def writer(reference,kind,key,panel):
+        return {'path':'relative.json' if fault=='relative_path' else '/synthetic/same.json',
+            'sha256':'bad' if fault=='bad_sha' else 'a'*64}
+    with pytest.raises(ValueError,match='DIRECTION_PATH_PANEL_REFERENCE'):
+        evidence.direction_path_score_sums(model_output=output,direction_truth=truth,task_contract=task,
+            fit_statistics=stats,fold_upper_ns=task['fit_cutoff_ns'],panel_writer=writer)

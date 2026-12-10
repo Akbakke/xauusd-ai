@@ -1,0 +1,98 @@
+{
+  "TRAIN_PHYS_DEV_old_immutable_pointers_still_fail_closed": true,
+  "candidate_model_function": "native_m5_direction_full_day",
+  "design": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_FULL_DAY_LEARNING_CONTRACT_20261210.json",
+    "sha256": "ffa48b57a5c6bfad7d836249c58d9f8f3e9fa1086d0ba5bd6adb7e313932d703"
+  },
+  "execution_authorized_by_this_document": false,
+  "focused_private_PASS_nodes": 28,
+  "focused_private_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_PRIVATE_BACKUP_CPU_20261210_002_RECEIPT.json",
+    "sha256": "1a7b8e7112c24c4b9db89aedd9e3403aff51e9b42a1f34c5c40918a374cb3b80"
+  },
+  "focused_public_PASS_nodes": 372,
+  "focused_public_coverage": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_FOCUSED_COVERAGE_20261210_002_RECEIPT.json",
+    "sha256": "784950520daa7a5cb1a04585451555e5345ed7d9a7fe474642e2dafcd1f5054d"
+  },
+  "fresh_complete_project_suite_claimed": false,
+  "genuine_new_DATA_INITIAL_or_optimizer_started": false,
+  "global_new_TRAIN_M_or_model_contract_SHA_already_measured": false,
+  "independent_static_review": "No newconcreteblocker:288grids/6386/D1index287, propermaskedloss/freshM,DATA87chunks/tail2294,SCI6actualINITIALpacketreplays/18publications. Staticonly, notgenuineDATA/INITIAL/skill.",
+  "math_owners": {
+    "gx1/contracts/market_state_native_m5_targets_v1.py": "dfd9246e2bb6c65149d70aee896db6f2671d0eb830000ca2828b5f15ff9c002b",
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "f3762b8283646a3baa18ff2e2b1bb32a0cadcd4c49a9339318d1c33a7ca270f7",
+    "gx1/contracts/native_m5_low_adverse_targets_v1.py": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25",
+    "gx1/models/native_m5_low_adverse_mean_v1.py": "1e4fd18b779870fb49419dbce4b49596e3d7c368b37928429609f86e80c7bbd2"
+  },
+  "metadata_import_smoke": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_METADATA_IMPORT_20261210_001_RECEIPT.json",
+    "sha256": "9983334e94fcab5676fe62f405f0890c2edd6ad5a9bb2d7a85d6b50e92c055da"
+  },
+  "method_document": {
+    "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_LEARNING.md",
+    "sha256": "a1ec4dcd19e2cd806192018be8db83d25afe9616975db31fdf17587c3073ce09"
+  },
+  "old_ce31_relabelled_or_relaunched": false,
+  "physical_backup_operator": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_full_day_data_initial_backup_20261210_001.py",
+    "sha256": "8acd9be6eec3a67413f874b1f3bc4328db3debe476a90e2235bc9f07783f51e7"
+  },
+  "physical_backup_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_PHYSICAL_BACKUP_SOURCE_SCOPE_20261210_001.json",
+    "sha256": "2a6a1e6728b7f5f37817a3920cf3e6e15ed6a5cc43cb976c7bc79940d27bbcce"
+  },
+  "physical_backup_test_source": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/test_direction_full_day_data_initial_backup_20261210_002.py",
+    "sha256": "7c821274ce0b5321b55629d96d8d97be141f871659ead5d581cfe2548201a0b7"
+  },
+  "pre_PATH_algebra_AST": {
+    "gx1/contracts/market_state_native_m5_targets_v1.py": "PRE_PATH_ALGEBRA_AST_EXACT_ignoring_only_added_PATH_target_owner_alias",
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "PRE_PATH_ALGEBRA_AST_EXACT_ignoring_only_added_PATH_target_owner_alias",
+    "gx1/models/native_m5_low_adverse_mean_v1.py": "PRE_PATH_ALGEBRA_AST_EXACT_ignoring_only_added_PATH_target_owner_alias"
+  },
+  "raw_scalar_outputs": 6386,
+  "resource_probe_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_RESOURCE_PROBE_SOURCE_SCOPE_20261210_001.json",
+    "sha256": "d5bf08df06ec3de5e4ea84e26097f64ab7a820000a7d403b418402b05a12ca0d"
+  },
+  "resource_probe_source": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_full_day_resource_probe_20261210_001.py",
+    "sha256": "2b511e0341e0603643004c03ae846fec28dcdf4326a2c29e9cd754f869a42c02"
+  },
+  "resource_requirements": {
+    "CPU_score_rows": 4096,
+    "DATA_projection_calls": 87,
+    "DATA_projection_chunk_rows": 4096,
+    "DATA_tail_rows": 2294,
+    "DEV_projection_calls": 2,
+    "DEV_projection_chunks": [
+      4096,
+      1928
+    ],
+    "NN_projection_rows": 96,
+    "TRAIN_rows": 354550,
+    "compact22_logical_bytes": 4053215600,
+    "full_calendar_report_probe_C_RUN": false,
+    "full_geometry_resource_probe_A_B_RUN": false,
+    "prediction13_logical_bytes": 9074707250,
+    "whole_NN_TRAIN20G_peak_qualified": false
+  },
+  "schema_version": "gx1_direction_full_day_source_review_v1",
+  "scope_authorization": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_SOURCE_20261210_001_SCOPE.json",
+    "sha256": "cc813ca1feb464f2f55069d6eb736cd964346443c76fa56ccd17353d5c405734"
+  },
+  "source_base_commit": "5409cb3160c65baa7f2cc8212cfeab56f0c315c8",
+  "status": "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
+  "synthetic_chunk_timing": {
+    "chunk4096_seconds": 81.32379480300006,
+    "chunk96_seconds": 282.26264914700005,
+    "full_TRAIN_speedup_claimed": false,
+    "months": 2,
+    "rows": 4097,
+    "same_complete_three_reference_fields": true
+  },
+  "total_scoped_PASS_nodes": 400
+}

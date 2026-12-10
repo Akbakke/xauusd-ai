@@ -1195,15 +1195,17 @@ def gather_dynamic_transition(native_tape, state_tape, issue_ns, *, fold_upper_n
     return result
 
 
-# Explicit direction-path candidate. Existing dynamic/native APIs above retain
+# Explicit full-day direction candidate. Existing dynamic/native APIs above retain
 # their numerical identities, defaults and five native queries unchanged.
-DIRECTION_PATH_TARGET_SCHEMA = 'gx1_native_m5_direction_path_targets_v1'
-DIRECTION_PATH_DESIGN_SHA256 = 'ba71decdf1e1f264244c38cc8546c186d03023b6df50adc1666c038f5cfc5cbc'
-DIRECTION_PATH_STATE_HORIZONS = tuple(range(5, 241, 5)) + (1440,)
+DIRECTION_PATH_TARGET_SCHEMA = 'gx1_native_m5_direction_full_day_targets_v1'
+DIRECTION_PATH_DESIGN_SHA256 = 'ffa48b57a5c6bfad7d836249c58d9f8f3e9fa1086d0ba5bd6adb7e313932d703'
+DIRECTION_PATH_STATE_HORIZONS = tuple(range(5, 1441, 5))
 DIRECTION_PATH_HAZARD_HORIZONS = tuple(range(5, 1441, 5))
-DIRECTION_PATH_INCREMENT_HORIZONS = tuple(range(5, 241, 5))
-DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES = (0, 2, 11, 47, 48)
-DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES = (0, 2, 11, 47, 287)
+DIRECTION_PATH_INCREMENT_HORIZONS = tuple(range(5, 1441, 5))
+DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES = tuple(
+    DIRECTION_PATH_STATE_HORIZONS.index(h) for h in DYNAMIC_TRANSITION_HORIZONS)
+DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES = tuple(
+    DIRECTION_PATH_HAZARD_HORIZONS.index(h) for h in DYNAMIC_TRANSITION_HORIZONS)
 DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS = 4096
 DIRECTION_PATH_ARRAY_DTYPES = {
     'issue_ns': '<i8', 'source_rows': '<i8', 'endpoint_source_rows': '<i8',
@@ -1232,13 +1234,14 @@ def direction_path_target_contract():
         'native_hazard_query_indices': list(DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES),
         'compact_array_dtypes': dict(DIRECTION_PATH_ARRAY_DTYPES),
         'state': 'unchanged_causal_fullstate_snapshots_at_exact_future_M5_closes_no_FSM_rebuild',
-        'state_shape': 'N_5_49',
-        'endpoint_source_rows': 'N_49_original_native_source_row_minus1_absent_or_immature',
+        'state_shape': f'N_{len(TIMEFRAMES)}_{len(DIRECTION_PATH_STATE_HORIZONS)}',
+        'endpoint_source_rows': f'N_{len(DIRECTION_PATH_STATE_HORIZONS)}_original_native_source_row_minus1_absent_or_immature',
         'first_event': 'first_real_confirmed_opposite_after_issue_in_same_FSM_segment_once_N_5',
         'risk': 'known_through_min_1440_fold_exclusive_gap_ATRreset_or_source_tail_minus1_unknown_issue_mode',
         'hazard': 'event_bin_included_observed_at_risk_bins_only_stop_after_first_event_declared_closure_excused',
         'hazard_truth_shape': 'selected_rows_5_288_only_never_whole_TRAIN',
         'hazard_max_chunk_rows': DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS,
+        'projection_max_chunk_rows': DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS,
         'increment': 'exact_C_issue_plus_h_minus_C_issue_plus_h_minus5_no_ATR',
         'increment_class_order': ['DOWN', 'NEUTRAL', 'UP'],
         'unknown_increment': 'sign0_knownFalse_moveNaN_never_observed_zero_or_FLAT',
@@ -1256,12 +1259,12 @@ def _direction_path_shape(name, rows):
     if name in ('issue_ns', 'source_rows', 'current_increment_sign', 'current_increment_known'):
         return (rows,)
     if name == 'endpoint_source_rows':
-        return (rows, 49)
+        return (rows, len(DIRECTION_PATH_STATE_HORIZONS))
     if name.startswith('state_'):
-        return (rows, 5, 49)
+        return (rows, len(TIMEFRAMES), len(DIRECTION_PATH_STATE_HORIZONS))
     if name.startswith('increment_'):
-        return (rows, 48)
-    return (rows, 5)
+        return (rows, len(DIRECTION_PATH_INCREMENT_HORIZONS))
+    return (rows, len(TIMEFRAMES))
 
 
 def _direction_path_headers(arrays):
@@ -1298,10 +1301,12 @@ def project_direction_path_targets(native_tape, states, issue_ns, *,
           and issue_ns.ndim == 1 and len(issue_ns) > 0
           and np.all(np.diff(issue_ns) > 0) and np.all(issue_ns > 0)
           and np.all(issue_ns % TICK_NS == 0) and np.all(issue_ns < fold_upper_ns)
-          and np.all(issue_ns <= np.iinfo(np.int64).max - 1440*60_000_000_000),
+          and np.all(issue_ns <= np.iinfo(np.int64).max - DIRECTION_PATH_HAZARD_HORIZONS[-1]*60_000_000_000),
           'DIRECTION_PATH_ISSUE_AXIS')
     _need(max_rows is None or type(max_rows) is int and 0 < len(issue_ns) <= max_rows,
           'DIRECTION_PATH_ROW_BOUND')
+    _need(len(issue_ns) <= DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS,
+          'DIRECTION_PATH_PROJECTION_CHUNK_BOUND')
     clock, source, prices = native_tape.issue_ns, native_tape.source_row, native_tape.ohlc
     a = states.arrays; n = len(issue_ns); width = len(clock)
     _need(width > 0 and clock.dtype == source.dtype == np.int64
@@ -1317,9 +1322,9 @@ def project_direction_path_targets(native_tape, states, issue_ns, *,
                         ('real_reversal', np.bool_), ('reversal_from', np.int8),
                         ('segment_id', np.int64), ('segment_risk_end_ns', np.int64),
                         ('atr_available_ns', np.int64), ('anchor_atr_available_ns', np.int64)):
-        _need(a[name].dtype == dtype and a[name].shape == (width, 5),
+        _need(a[name].dtype == dtype and a[name].shape == (width, len(TIMEFRAMES)),
               'DIRECTION_PATH_FULLSTATE_HEADER:' + name)
-    _need(a['reversal_id'].dtype == np.dtype('S64') and a['reversal_id'].shape == (width, 5),
+    _need(a['reversal_id'].dtype == np.dtype('S64') and a['reversal_id'].shape == (width, len(TIMEFRAMES)),
           'DIRECTION_PATH_EVENT_ID_HEADER')
     pos = np.searchsorted(clock, issue_ns)
     _need(np.all(pos < width) and np.array_equal(clock[pos], issue_ns),
@@ -1374,13 +1379,13 @@ def project_direction_path_targets(native_tape, states, issue_ns, *,
         out['increment_move_price'][known, k] = delta
         out['increment_sign'][known, k] = np.sign(delta).astype(np.int8)
     # A scalar risk limit per issue/TF is enough for the entire 288-bin law.
-    limit = np.minimum(issue_ns + 1440*60_000_000_000, fold_upper_ns-TICK_NS)
+    limit = np.minimum(issue_ns + DIRECTION_PATH_HAZARD_HORIZONS[-1]*60_000_000_000, fold_upper_ns-TICK_NS)
     tail_limit = limit.copy()
     for i in np.flatnonzero(limit > clock[-1]):
         missing = _dynamic_missing_start(int(clock[-1]), int(limit[i]), terminal_missing=True)
         if missing >= 0:
             tail_limit[i] = missing
-    for j in range(5):
+    for j in range(len(TIMEFRAMES)):
         risk = tail_limit.copy(); segment_end = a['segment_risk_end_ns'][pos, j]
         broken = (segment_end >= 0) & (segment_end < risk)
         risk[broken] = segment_end[broken]

@@ -688,21 +688,32 @@ def build_dynamic_transition_model(*, input_normalization, input_binding, archit
     return NativeM5DynamicStateTransitionModel(backbone, **kwargs).to(device)
 
 
-# Explicit direction-path candidate; existing 50/70 contracts and factories stay
-# unchanged. These axes are fixed source semantics, never a hold/trade rule.
-DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_path'
-DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_path_v1'
+# Explicit full-day candidate; existing 50/70 contracts and factories stay
+# unchanged. The former 2321-output path candidate remains historical evidence;
+# its checkpoints cannot initialize this fresh full-day factory.
+from gx1.contracts import market_state_native_m5_targets_v1 as direction_targets
+
+DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_full_day'
+DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_full_day_v1'
 DIRECTION_PATH_STATE_KEYS = ('direction_path_activity_logit',
     'direction_path_quiet_up_logit', 'direction_path_active_up_logit')
 DIRECTION_PATH_HAZARD_KEY = 'direction_path_first_turn_hazard_logit'
 DIRECTION_PATH_INCREMENT_KEYS = ('direction_path_increment_nonzero_logit',
     'direction_path_increment_up_logit')
 DIRECTION_PATH_OUTPUT_KEYS = DIRECTION_PATH_STATE_KEYS + (DIRECTION_PATH_HAZARD_KEY,) + DIRECTION_PATH_INCREMENT_KEYS
-DIRECTION_PATH_STATE_MINUTES = tuple(range(5, 241, 5)) + (1440,)
-DIRECTION_PATH_HAZARD_MINUTES = tuple(range(5, 1441, 5))
-DIRECTION_PATH_INCREMENT_MINUTES = tuple(range(5, 241, 5))
-DIRECTION_PATH_NATIVE_STATE_INDICES = (0, 2, 11, 47, 48)
-DIRECTION_PATH_NATIVE_HAZARD_INDICES = (0, 2, 11, 47, 287)
+DIRECTION_PATH_STATE_MINUTES = direction_targets.DIRECTION_PATH_STATE_HORIZONS
+DIRECTION_PATH_HAZARD_MINUTES = direction_targets.DIRECTION_PATH_HAZARD_HORIZONS
+DIRECTION_PATH_INCREMENT_MINUTES = direction_targets.DIRECTION_PATH_INCREMENT_HORIZONS
+DIRECTION_PATH_NATIVE_STATE_INDICES = direction_targets.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES
+DIRECTION_PATH_NATIVE_HAZARD_INDICES = direction_targets.DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES
+_DIRECTION_PATH_OUTPUT_WIDTHS = {
+    **{key: len(DIRECTION_PATH_STATE_MINUTES) for key in DIRECTION_PATH_STATE_KEYS},
+    DIRECTION_PATH_HAZARD_KEY: len(DIRECTION_PATH_HAZARD_MINUTES),
+    **{key: len(DIRECTION_PATH_INCREMENT_MINUTES) for key in DIRECTION_PATH_INCREMENT_KEYS}}
+_DIRECTION_PATH_RAW_SCALAR_OUTPUTS = (50
+    + len(DIRECTION_PATH_STATE_KEYS)*len(TIMEFRAMES)*len(DIRECTION_PATH_STATE_MINUTES)
+    + len(TIMEFRAMES)*len(DIRECTION_PATH_HAZARD_MINUTES)
+    + len(DIRECTION_PATH_INCREMENT_KEYS)*len(DIRECTION_PATH_INCREMENT_MINUTES))
 
 
 def direction_path_contract(*, input_normalization, input_binding, architecture,
@@ -751,8 +762,10 @@ def direction_path_contract(*, input_normalization, input_binding, architecture,
         'native_hazard_query_indices': list(DIRECTION_PATH_NATIVE_HAZARD_INDICES),
         'native20_projection': 'state_diagonal_and_F64_logspace_first_event_CDF_not_hazard_alias',
         'native20_is_additional_training_observation': False,
-        'raw_scalar_outputs': 50 + 3*5*49 + 5*288 + 2*48,
-        'readout': 'old50_plus_state3x5x49_hazard5x288_increment2x48_same_fullnative_hidden_once',
+        'raw_scalar_outputs': _DIRECTION_PATH_RAW_SCALAR_OUTPUTS,
+        'readout': (f'old50_plus_state3x5x{len(DIRECTION_PATH_STATE_MINUTES)}_'
+            f'hazard5x{len(DIRECTION_PATH_HAZARD_MINUTES)}_'
+            f'increment2x{len(DIRECTION_PATH_INCREMENT_MINUTES)}_same_fullnative_hidden_once'),
         'loss': '(NTRAIN/96)*(old50_sum+state_sum+observed_hazard_sum+increment_ternary_sum)/frozen_TRAIN_M',
         'first_turn_is_endpoint_transition': False, 'quiet_direction_supervised': True,
         'zero_increment_is_market_FLAT': False, 'state_event_path_is_joint_path_law': False,
@@ -779,12 +792,12 @@ class NativeM5DirectionPathModel(NativeM5JointStatePathModel):
         device = backbone.entry_q_joint_in.weight.device
         self.readout = _JointNativeStatePathReadout(self._spec, device)
         self.readout.direction_path_state_heads = nn.ModuleDict({key: nn.ModuleDict({tf: nn.Linear(
-            self._spec['d_model'], 49, dtype=torch.float32, device=device) for tf in TIMEFRAMES})
+            self._spec['d_model'], len(DIRECTION_PATH_STATE_MINUTES), dtype=torch.float32, device=device) for tf in TIMEFRAMES})
             for key in DIRECTION_PATH_STATE_KEYS})
         self.readout.direction_path_hazard_heads = nn.ModuleDict({tf: nn.Linear(
-            self._spec['d_model'], 288, dtype=torch.float32, device=device) for tf in TIMEFRAMES})
+            self._spec['d_model'], len(DIRECTION_PATH_HAZARD_MINUTES), dtype=torch.float32, device=device) for tf in TIMEFRAMES})
         self.readout.direction_path_increment_heads = nn.ModuleDict({key: nn.Linear(
-            self._spec['d_model'], 48, dtype=torch.float32, device=device) for key in DIRECTION_PATH_INCREMENT_KEYS})
+            self._spec['d_model'], len(DIRECTION_PATH_INCREMENT_MINUTES), dtype=torch.float32, device=device) for key in DIRECTION_PATH_INCREMENT_KEYS})
         stats = self._spec['direction_path_fit_statistics']
         with torch.no_grad():
             for key, group in self.readout.direction_path_state_heads.items():
@@ -847,7 +860,7 @@ class NativeM5DirectionPathModel(NativeM5JointStatePathModel):
         _need(self._spec.get('schema_version') == DIRECTION_PATH_SCHEMA
             and self._spec.get('model_function') == DIRECTION_PATH_MODEL_FUNCTION
             and self._spec.get('direction_path_output_keys') == list(DIRECTION_PATH_OUTPUT_KEYS)
-            and self._spec.get('raw_scalar_outputs') == 2321, 'DIRECTION_PATH_MODEL_IDENTITY')
+            and self._spec.get('raw_scalar_outputs') == _DIRECTION_PATH_RAW_SCALAR_OUTPUTS, 'DIRECTION_PATH_MODEL_IDENTITY')
         super()._require_binding()
         task = objective.require_direction_path_task(self._spec['direction_path_task_contract'])
         stats = objective.require_direction_path_statistics(self._spec['direction_path_fit_statistics'],
@@ -866,8 +879,9 @@ class NativeM5DirectionPathModel(NativeM5JointStatePathModel):
         groups = []
         for group in state.values():
             _need(type(group) is nn.ModuleDict and tuple(group) == TIMEFRAMES, 'DIRECTION_PATH_HEAD_TF_ORDER')
-            groups.extend((head,49) for head in group.values())
-        groups.extend((head,288) for head in hazard.values()); groups.extend((head,48) for head in raw.values())
+            groups.extend((head,len(DIRECTION_PATH_STATE_MINUTES)) for head in group.values())
+        groups.extend((head,len(DIRECTION_PATH_HAZARD_MINUTES)) for head in hazard.values())
+        groups.extend((head,len(DIRECTION_PATH_INCREMENT_MINUTES)) for head in raw.values())
         for head, width in groups:
             _need(type(head) is nn.Linear and head.in_features == self._spec['d_model'] and head.out_features == width
                 and all(p.requires_grad and p.dtype == torch.float32 and p.device == device
@@ -888,7 +902,7 @@ class NativeM5DirectionPathModel(NativeM5JointStatePathModel):
             self.readout.direction_path_hazard_heads[tf](hidden[:,j]) for j,tf in enumerate(TIMEFRAMES)], dim=1)
         for key, head in self.readout.direction_path_increment_heads.items(): result[key] = head(hidden[:,0])
         for key in DIRECTION_PATH_OUTPUT_KEYS:
-            width = 49 if key in DIRECTION_PATH_STATE_KEYS else 288 if key == DIRECTION_PATH_HAZARD_KEY else 48
+            width = _DIRECTION_PATH_OUTPUT_WIDTHS[key]
             shape = (n,width) if key in DIRECTION_PATH_INCREMENT_KEYS else (n,5,width)
             _need(result[key].dtype == torch.float32 and result[key].device == hidden.device
                 and result[key].shape == shape and bool(torch.isfinite(result[key]).all()), 'DIRECTION_PATH_FINITE_OUTPUT:'+key)
@@ -918,10 +932,10 @@ def native_direction_path_projection(model_output, *, chunk_rows=96):
     _need(type(chunk_rows) is int and 0 < chunk_rows <= 4096, 'DIRECTION_PATH_PROJECTION_CHUNK')
     _need(type(model_output) is dict and all(k in model_output for k in DIRECTION_PATH_STATE_KEYS+(DIRECTION_PATH_HAZARD_KEY,)), 'DIRECTION_PATH_PROJECTION_KEYS')
     first = model_output[DIRECTION_PATH_STATE_KEYS[0]]
-    _need(isinstance(first,torch.Tensor) and first.ndim == 3 and first.shape[0] > 0 and first.shape[1:] == (5,49), 'DIRECTION_PATH_PROJECTION_SHAPE')
+    _need(isinstance(first,torch.Tensor) and first.ndim == 3 and first.shape[0] > 0 and first.shape[1:] == (len(TIMEFRAMES),len(DIRECTION_PATH_STATE_MINUTES)), 'DIRECTION_PATH_PROJECTION_SHAPE')
     n = first.shape[0]
     for key in DIRECTION_PATH_STATE_KEYS+(DIRECTION_PATH_HAZARD_KEY,):
-        value = model_output[key]; width = 288 if key == DIRECTION_PATH_HAZARD_KEY else 49
+        value = model_output[key]; width = _DIRECTION_PATH_OUTPUT_WIDTHS[key]
         _need(isinstance(value,torch.Tensor) and value.shape == (n,5,width)
             and value.dtype in (torch.float32,torch.float64) and value.device == first.device, 'DIRECTION_PATH_PROJECTION_VALUE:'+key)
     result = {old:torch.stack([model_output[key][:,j,index] for j,index in enumerate(DIRECTION_PATH_NATIVE_STATE_INDICES)],dim=1)

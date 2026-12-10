@@ -1429,12 +1429,12 @@ def require_dynamic_physical_reboot(plan,binding,bound_metadata):
 
 
 # Explicit compact direction-path DATA/zero-update INITIAL. No optimizer route.
-DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_path'
-DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_path_v1_plan'
-DIRECTION_PATH_SCOPE = {'path':str(EVIDENCE/'M5_DIRECTION_PATH_SOURCE_20261209_001_SCOPE.json'),
-    'sha256':'58e413d84c3c74cdff73520fcc0e1ef5dbffe3cb127662d4a9090ef136206c7c'}
-DIRECTION_PATH_NAMES = {'data':'M5_DIRECTION_PATH_DATA_20261209_001',
-    'initial':'M5_DIRECTION_PATH_INITIAL_20261209_001'}
+DIRECTION_PATH_MODEL_FUNCTION = 'native_m5_direction_full_day'
+DIRECTION_PATH_SCHEMA = 'gx1_native_m5_direction_full_day_v1_plan'
+DIRECTION_PATH_SCOPE = {'path':str(EVIDENCE/'M5_DIRECTION_FULL_DAY_SOURCE_20261210_001_SCOPE.json'),
+    'sha256':'cc813ca1feb464f2f55069d6eb736cd964346443c76fa56ccd17353d5c405734'}
+DIRECTION_PATH_NAMES = {'data':'M5_DIRECTION_FULL_DAY_DATA_20261210_001',
+    'initial':'M5_DIRECTION_FULL_DAY_INITIAL_20261210_001'}
 DIRECTION_PATH_DATA_INPUTS = {'scope_authorization','task_contract','target_certificate','fit_statistics',
     'target_arrays','native_manifest','normalization','input_binding','recipe_reference',
     'raw_plan','raw_result','raw_tape','state_tape','state_certificate'}
@@ -1443,7 +1443,7 @@ DIRECTION_PATH_INITIAL_INPUTS = TRAINING_CORE_INPUTS | {'direction_path_target_a
 DIRECTION_PATH_DATA_LIMITS = {'raw_archive_decodes':1,'raw_arrays_decoded':59,
     'target_archive_decodes':1,'target_arrays_decoded':19,
     'state_tape_archive_decodes':1,'state_tape_arrays_decoded':20,'state_tape_builds':0,
-    'direction_path_projection_calls':1,'target_statistics_fits':1,'prior_fits':1,
+    'direction_path_projection_calls':(TRAIN_ROWS+4095)//4096,'target_statistics_fits':1,'prior_fits':1,
     'base_statistics_refits':0,'normalization_fits':0,'target_archive_writes':1,
     'target_archive_readbacks':1,'target_prepublication_validations':1,'target_arrays_readback':22,
     'NPZ_file_SHA_checks':6,'output_payload_SHA_checks':1,'model_constructions':0,'NN_forwards':0,
@@ -1463,9 +1463,21 @@ def direction_path_role_limits(role):
     return value
 
 
+
+def direction_path_report_names():
+    """Exact immutable score shards; shared axes keep every TF/lead/reference."""
+    return {reference:{'per_tf':{tf:'DIRECTION_PATH_METRICS_'+tag+'_'+tf+'.json'
+            for tf in ('M5','M15','H1','H4','D1')},
+        'raw':'DIRECTION_PATH_METRICS_'+tag+'_RAW.json'}
+        for reference,tag in (('model','MODEL'),('own_INITIAL_F32','INITIAL'),('frozen_TRAIN_F64','TRAIN'))}
+
+
 def direction_path_output_names(role):
     direction_path_role_limits(role)
-    if role == 'initial':return joint_output_names('initial')
+    if role == 'initial':
+        reports=direction_path_report_names()
+        return sorted(joint_output_names('initial')+[name for value in reports.values()
+            for name in (*value['per_tf'].values(),value['raw'])])
     return sorted(['CLAIM.json','RESULT.json','TERMINAL.json','DIRECTION_PATH_TARGETS.npz',
         'DIRECTION_PATH_TARGET_CERTIFICATE.json','DIRECTION_PATH_TASK_CONTRACT.json',
         'DIRECTION_PATH_FIT_STATISTICS.json','DATA_QUALIFICATION.json'])
@@ -1515,7 +1527,7 @@ def direction_path_launch_facts(path,sha256):
     need(scope['schema'] == DIRECTION_PATH_SCHEMA and scope['model_function'] == DIRECTION_PATH_MODEL_FUNCTION
         and scope['roles'] == ['data','initial'] and scope['names'] == DIRECTION_PATH_NAMES
         and scope['source_preparation_authorized'] is True and scope['source_only_not_job_admission'] is True
-        and scope['prior_INITIAL003_is_not_current_baseline'] is True and scope['raw_scalar_outputs'] == 2321
+        and scope['prior_INITIAL003_is_not_current_baseline'] is True and scope['raw_scalar_outputs'] == 6386
         and scope['TRAIN_rows'] == TRAIN_ROWS and all(scope[k] is False for k in
             ('execution_authorized','training_authorized','heavy_payload_authorized','TEST_authorized')),
         'DIRECTION_PATH_SOURCE_ONLY_SCOPE')
@@ -1559,7 +1571,7 @@ def direction_path_launch_facts(path,sha256):
     if role == 'initial':
         spec = plan['metadata'].get('model_contract')
         need(type(spec) is dict and spec.get('model_function') == DIRECTION_PATH_MODEL_FUNCTION
-            and spec.get('raw_scalar_outputs') == 2321 and type(spec.get('contract_sha256')) is str
+            and spec.get('raw_scalar_outputs') == 6386 and type(spec.get('contract_sha256')) is str
             and re.fullmatch('[0-9a-f]{64}',spec['contract_sha256'])
             and type(plan['metadata'].get('runtime')) is dict, 'DIRECTION_PATH_OWN_FACTORY_RUNTIME')
     need(all(plan.get(k) is False for k in ('training_authorized','scientific_fit_authorized',
@@ -1633,11 +1645,13 @@ def require_execution(path,sha256,role,*,bound_metadata,**kwargs):
     return _pre_direction_path_require_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
 
 
-# Explicit direction-path2321 WARM/COLD and one chronological TRAIN pass.
-DIRECTION_PATH_TRAINING_SCHEMA='gx1_native_m5_direction_path_training_v1_plan'
+# Explicit full-day6386 WARM/COLD and one chronological TRAIN pass.
+DIRECTION_PATH_TRAINING_SCHEMA='gx1_native_m5_direction_full_day_training_v1_plan'
+# Historical immutable pointers deliberately stay fail-closed until genuine new
+# DATA/model evidence can bind fresh TRAIN and physical-reboot source scopes.
 DIRECTION_PATH_TRAINING_SCOPE={'path':str(EVIDENCE/'M5_DIRECTION_PATH_TRAINING_SOURCE_20261209_001_SCOPE.json'),
     'sha256':'1c3b25fb5b6e310af7b7e3fcc039a9faadd374a9e704067ad7ae225856508606'}
-DIRECTION_PATH_TRAINING_NAMES={r:'M5_DIRECTION_PATH_'+label+'_20261209_001'for r,label in
+DIRECTION_PATH_TRAINING_NAMES={r:'M5_DIRECTION_FULL_DAY_'+label+'_20261210_001'for r,label in
     (('warm','WARM'),('cold','COLD'),('scientific','SCI'))}
 DIRECTION_PATH_TRAINING_CORE_INPUTS=DIRECTION_PATH_INITIAL_INPUTS|{'data_scope_authorization','initial_plan',
     'initial_result','initial_terminal','initial_prediction'}
@@ -1664,7 +1678,11 @@ def direction_path_training_limits(role,support):
 
 def direction_path_training_output_names(role):
     need(role in DIRECTION_PATH_TRAINING_NAMES,'DIRECTION_PATH_TRAINING_OUTPUT_ROLES')
-    return training_output_names(role,RECIPE)
+    names=training_output_names(role,RECIPE)
+    if role=='scientific':
+        names += [name for value in direction_path_report_names().values()
+            for name in (*value['per_tf'].values(),value['raw'])]
+    return sorted(names)
 
 
 def direction_path_training_physical_io(plan):
@@ -1718,7 +1736,8 @@ def direction_path_training_launch_facts(path,sha256):
             'training_authorized','TEST_authorized'))and scope['own_INITIAL']=={'name':DIRECTION_PATH_NAMES['initial'],'role':'initial',
                 'actual_references_required_at_plan_admission':True}
         and plan['inputs']['data_result']==scope['data']['result']and plan['inputs']['data_terminal']==scope['data']['terminal']
-        and scope['base_global_TRAIN_M']==11931025 and scope['global_TRAIN_M']==151128535 and scope['raw_scalar_outputs']==2321,
+        and scope['base_global_TRAIN_M']==11931025 and type(scope.get('global_TRAIN_M'))is int
+        and scope['global_TRAIN_M']>0 and scope['raw_scalar_outputs']==6386,
         'DIRECTION_PATH_TRAINING_SOURCE_ONLY_SCOPE')
     need(all(plan['inputs'][k]==value for k,value in parent['base_data'].items()if k!='scope_authorization'and k in plan['inputs'])
         and plan['inputs']['recipe_reference']==parent['base_recipe_reference'],'DIRECTION_PATH_TRAINING_EXACT_BASE_REFS')
@@ -1747,7 +1766,7 @@ def direction_path_training_launch_facts(path,sha256):
     support=plan.get('metadata',{}).get('batch_support');spec=plan.get('metadata',{}).get('model_contract',{});profile=training_execution_profile(role)
     need(plan.get('recipe')==scope['recipe']==RECIPE and plan.get('architecture')==scope['architecture']
         and spec.get('contract_sha256')==scope['model_contract_sha256']and spec.get('model_function')==DIRECTION_PATH_MODEL_FUNCTION
-        and spec.get('raw_scalar_outputs')==2321 and spec.get('direction_path_fit_statistics',{}).get('global_TRAIN_M')==scope['global_TRAIN_M']
+        and spec.get('raw_scalar_outputs')==6386 and spec.get('direction_path_fit_statistics',{}).get('global_TRAIN_M')==scope['global_TRAIN_M']
         and spec['direction_path_fit_statistics'].get('base_global_TRAIN_M')==scope['base_global_TRAIN_M']
         and plan.get('execution')==profile and all(type(plan['execution'][key])is int for key,value in profile.items()if type(value)is int)
         and type(plan['execution']['cpu_affinity'])is list and all(type(v)is int for v in plan['execution']['cpu_affinity'])
