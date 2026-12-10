@@ -104,3 +104,22 @@ def test_protected_environment_runtime_200W_and_exactCLI_remain_required(monkeyp
     with pytest.raises(ValueError,match='LIVE_RUNTIME'):contract.require_execution(path,'0'*64,**bad)
     bad=dict(kwargs);bad['power_check']=lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':201}
     with pytest.raises(ValueError,match='SIGNED_200W'):contract.require_execution(path,'0'*64,**bad)
+
+
+def test_frozen_DEV_reuses_current_canonical_DATA_INITIAL_and_SCI_names():
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    assert contract.INITIAL_NAME==execution.DATA_INITIAL_NAMES['initial']=='M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_002'
+    assert contract.DATA_NAME==execution.DATA_INITIAL_NAMES['data']
+    assert contract.SCI_NAME==execution.TRAINING_NAMES['scientific']
+
+
+@pytest.mark.parametrize('fault',['old_scope_name','old_result_path'])
+def test_consumed_INITIAL001_cannot_be_new_frozen_DEV_baseline(monkeypatch,tmp_path,fault):
+    plan,scope,path=_plan(monkeypatch,tmp_path)
+    old='M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001'
+    if fault=='old_scope_name':scope['own_INITIAL']['name']=old
+    else:
+        binding={'path':str(tmp_path/old/'RESULT.json'),'sha256':'0'*64}
+        scope['own_INITIAL']['result']=binding;plan['inputs']['initial_result']=binding
+    with pytest.raises(ValueError,match='ACTUAL_PARENT_SCOPE|EXACT_PARENT_RESULT_NAMESPACE'):
+        contract.launch_facts(path,'0'*64)

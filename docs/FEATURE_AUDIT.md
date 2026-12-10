@@ -140,17 +140,24 @@ UTC22-/H4UTC02-fasen med uavhengig heltallsfase-/OHLC-orakel og faktisk kausalt
 TRAIN-konsum. Kriteriet krever ingen NY-brokerdag. Historisk markedskalender
 er fortsatt åpen separat; ingen fase eller numerisk funksjon er endret.
 
-OBSERVATION_ENCODING_SCOPE_REVIEW002 presiserer krav07: en avledet indikator
-trenger ingen egen vendorfeed. `observed=isfinite(signal)` er en deklarert
-numerisk maske; denne definisjonen alene påviser ingen beregningsfeil.
-Kildeekte tilgjengelighet og faktisk udefinert/sensurert semantikk må fortsatt
-klassifiseres. Tolv level-recurrencefelt kan ha0 både ved manglende tidligere
-anker og reell re-anchor på samme pris. Seks squeeze-release-agefelt er
-venstresensurerte før første faktiske release; eksisterende autentisert
-nabohistorie/carry kan skille dette. Inlinekommentarens `release_event==age0`
-krever gyldig tidligere tilstand; første varme rad er ikke en release.
-Faktisk konsum av disse tvetydige tilfellene er ikke målt i denne kilde-
-gjennomgangen. Ingen ny inputbit eller numerisk rettelse er begrunnet ennå.
+OBSERVATION_ENCODING_SCOPE_REVIEW003 (SHA31f1e777) avløser002 for de18
+interne tilfellene:12level-recurrencefelt og6squeeze-release-agefelt.
+OBSERVATION_PREFIX_ACCEPTANCE001 (SHAf9a64e51) og
+OBSERVATION_D1_FOLLOWUP_ACCEPTANCE001 (SHA081da887) utelukker alle18
+tvetydige førsteanker-/første-release-tilfeller før faktisk TRAIN-konsum på
+femTF. D1-oppfølgingen gjenskapte153foreldrebarer eksakt og fortsatte8barer
+til begge førsteankre var irreversibelt terminale. Produsentene er uendret;
+ingen ny inputbit eller numerisk rettelse er begrunnet av disse tilfellene.
+Inlinekommentarens `release_event==age0` krever fortsatt gyldig tidligere
+tilstand; første varme rad er ikke en release.
+
+`observed=isfinite(signal)` er en deklarert numerisk maske, ingen uavhengig
+source-known-maske. Globalt krav07 står UNKNOWN for kildeekte tilgjengelighet/
+asof; de18interne PASS-tilfellene beviser ikke komplett historisk markedskalender
+eller alle andre fraværsforhold. En avledet indikator trenger ingen egen
+vendorfeed. Den aktive tekniske profilens uendrede femTF-/ikke-makroverdier
+gjenbruker dette interne beviset; utsatt ekstern makro inngår ikke. Ingen
+prediktiv nytte eller ny trening følger av denne dokumentrettelsen.
 
 ## Historisk kjøring og ubeviste grenser
 

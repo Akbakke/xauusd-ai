@@ -1951,7 +1951,7 @@ def require_direction_path_physical_reboot(plan,binding,bound_metadata):
 # PRICE_FACT_EXACT_METADATA_ROUTE: the old ABIs and consumed plans stay unchanged.
 _before_price_fact_launch_facts=launch_facts
 def launch_facts(path,sha256):
-    if Path(path).name in {'M5_PRICE_FACT_FULL_DAY_'+role+'_20261210_001_PLAN.json'for role in('DATA','INITIAL','WARM','COLD','SCI')}:
-        from gx1.contracts.native_m5_price_fact_execution_v1 import launch_facts as price_launch_facts
-        return price_launch_facts(path,sha256)
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+    if Path(path).name in {name+'_PLAN.json'for name in price.DATA_INITIAL_NAMES.values()}:
+        return price.launch_facts(path,sha256)
     return _before_price_fact_launch_facts(path,sha256)

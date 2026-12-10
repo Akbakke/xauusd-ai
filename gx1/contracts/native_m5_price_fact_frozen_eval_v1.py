@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from gx1.contracts import native_m5_first_hit_opportunity_frozen_eval_v1 as base
+from gx1.contracts import native_m5_price_fact_execution_v1 as price_execution
 
 REPO=base.REPO
 EVIDENCE=base.EVIDENCE
@@ -23,9 +24,9 @@ PROFILE='native_m5_price_fact_full_day_frozen_dev_cuda_v1'
 PREFIX='GX1_NATIVE_M5_PRICE_FACT_FROZEN_DEV'
 WORKER='gx1/audit/native_m5_price_fact_frozen_eval_v1.py'
 MODULE='gx1.audit.native_m5_price_fact_frozen_eval_v1'
-INITIAL_NAME='M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001'
-SCI_NAME='M5_PRICE_FACT_FULL_DAY_SCI_20261210_001'
-DATA_NAME='M5_PRICE_FACT_FULL_DAY_DATA_20261210_001'
+INITIAL_NAME=price_execution.DATA_INITIAL_NAMES['initial']
+SCI_NAME=price_execution.TRAINING_NAMES['scientific']
+DATA_NAME=price_execution.DATA_INITIAL_NAMES['data']
 SCOPE_PATH=EVIDENCE/(NAME+'_SOURCE_SCOPE.json')
 INPUTS=base.DIRECTION_PATH_DEV_INPUTS|{'price_fact_task_contract','price_fact_target_certificate','price_fact_fit_statistics'}
 PRICE_REPORT_NAMES={'model':'PRICE_FACT_METRICS_MODEL.json','own_INITIAL_F32':'PRICE_FACT_METRICS_INITIAL.json',

@@ -15,6 +15,31 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørbestilling10.12.2026: helhetsrevisjon og neste M5 til24timer
+
+Brukeren bestiller et langsiktig mål med to sammenhengende krav: revider hele
+aktive pipelinen for mismatches, feil og mangler, og lær framtidig OPP/NED/FLAT
+fra neste M5 til24timer. Alle genuine aktive indikatorer og familier skal
+kunne samarbeide på M5/M15/H1/H4/D1 om framtidige svingninger. Senere mål er
+LONG i oppgang, SHORT i nedgang og avståelse ved FLAT; Entry/handel åpnes ikke.
+
+Kontrollen følger kilde→indikator/asof/sekvens→normalisering→fasit/masker→
+modell/tap/gradient→checkpoint/resume→prognose/rapport/evaluering. Alle288
+femminuttspunkter5–1440min inngår i det deklarerte domenet, også5–25min i
+samlede domenevurderinger. Alle femTFs tilstands-/phase3-/vendingspaneler
+må vurderes; råprisens EXACT_ZERO eller én M5-aggregate kvalifiserer ikke
+lokalFLAT, vending eller hele modellen. UNKNOWN og modellusikkerhet er egne
+begreper. Full kildekobling beviser ikke lært samarbeid eller senere nytte.
+
+Avdekk og rett målte avvik med minste nødvendige endring; gjenbruk kvalifiserte
+uendrede inputs, mål og tester. Dokumenter kontrollomfang og ubeviste grenser;
+ingen absolutt feilfrihet, markedsdekning eller lønnsomhet hevdes uten bevis.
+TekniskPASS alene fullfører ikke dette målet. Egen INITIAL, ekte gradient og
+WARM/COLD samt eksakt kvalifisert TRAIN-/senereDEV-kontroll består. Behold
+alle eksisterende kilde-, engangs-, omstarts-, kapasitets- og maskinvarevakter,
+M1-forbud, GC-/eksternmakroavgrensning og TEST-segl. Ingen live/paper/broker/
+ordre/spending/promotion eller automatisk fit-/seed-/terskelserie følger.
+
 ## Operatørpresisering09.12.2026: retning og begge bevegelser før inngang
 
 Retning prioriteres før riktig inngang. Alle genuine features/familier og M5/M15/H1/H4/D1 skal bidra til gjentakende, stabile prognoser over neste time og lengre. M5 er oppdateringsklokke, ikke krav om handel hver bar. Sikkerhet må bekreftes empirisk på senere data.

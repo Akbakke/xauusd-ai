@@ -18,7 +18,7 @@ OUTPUT_KEYS = ('net_price_mean_bps', 'net_price_nonzero_logit', 'net_price_up_lo
 REFERENCES = ('model', 'own_INITIAL_F32', 'frozen_TRAIN_F64')
 CLASS_ORDER = ('DOWN', 'EXACT_ZERO', 'UP')
 COHORTS = ('all_price_known', 'price_known_FSM_confirmed', 'price_known_FSM_unconfirmed')
-PRIMARY_HORIZONS = tuple(h for h in PRICE_FACT_HORIZONS if h >= 30)
+PRIMARY_HORIZONS = PRICE_FACT_HORIZONS
 
 
 def _need(ok, reason):
@@ -287,8 +287,7 @@ def price_fact_score_sums(*, model_output, initial_output, price_truth, directio
                         mean, logs, price_truth['issue_close_price'][start:stop], rms)
                 for cohort, selected in zip(COHORTS, selections):
                     _add(accumulators[cohort], selected, *args)
-                    if horizon >= 30:
-                        _add(primary_acc[cohort], selected, *args)
+                    _add(primary_acc[cohort], selected, *args)
             cells = {}
             for cohort, acc in accumulators.items():
                 cells[cohort] = {**_finish(acc, 0),

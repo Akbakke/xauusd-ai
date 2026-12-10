@@ -92,7 +92,7 @@ def test_uniform_factorized_ternary_and_original_price_errors_closed_form(ordina
 def test_all_late_leads_calendar_bins_and_fixed_priors_retained(ordinary_report):
     report = ordinary_report
     assert report['query_minutes'] == list(range(5, 1441, 5))
-    assert price_fact_quality_contract()['primary_query_minutes'] == list(range(30, 1441, 5))
+    assert price_fact_quality_contract()['primary_query_minutes'] == list(range(5, 1441, 5))
     for name, packet in report['references'].items():
         assert set(packet['queries']) == {str(h) for h in range(5, 1441, 5)}
         for lead in (245, 1435, 1440):
@@ -126,6 +126,24 @@ def test_interior_missing_endpoint_does_not_censor_an_observed_later_endpoint():
     assert _cell(report, lead=10, cohort='price_known_FSM_unconfirmed')['known_count'] == 3
     assert report['references']['model']['queries']['5']['price_unknown_count'] == 1
     assert report['references']['model']['queries']['10']['price_unknown_count'] == 0
+
+
+
+def test_next_M5_support_enters_primary_even_without_later_observations():
+    args = _fixture()
+    args['price_truth']['net_price_known'][:, 1:] = False
+    args['price_truth']['net_change_bps'][:, 1:] = np.nan
+    report = price_fact_score_sums(**args)
+    first = _cell(report, lead=5)
+    primary = report['current_phase_quality']['primary']['model']['all_price_known']
+    assert first['known_count'] == primary['known_count'] == 4
+    assert primary['class_counts_down_zero_up'] == [1, 1, 2]
+    assert primary['NLL_sum'] == pytest.approx(first['NLL_sum'])
+    assert primary['Brier_sum'] == pytest.approx(first['Brier_sum'])
+    assert primary['normalized_SSE'] == pytest.approx(first['normalized_SSE'])
+    assert report['current_phase_quality']['status'] != 'UNKNOWN_INSUFFICIENT_MATCHED_SUPPORT'
+    assert report['hard_limits']['net_direction_is_relative_to_issue_close_not_consecutive_increment'] is True
+    assert report['current_phase_quality']['full_joint_path_stability_generalization_or_trading_qualified'] is False
 
 
 def test_small_fixture_chunk_invariance_no_statistics_adaptation(ordinary_report):

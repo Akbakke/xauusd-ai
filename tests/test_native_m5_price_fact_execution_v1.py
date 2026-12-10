@@ -207,3 +207,44 @@ def test_DATA_preflight_reuses_exact_audit_kernel_and_lock_with_no_NN_guard(camp
         argv=[str(e.REPO/e.WORKER),'--plan-json',str(path),'--plan-sha256',binding['sha256'],'--preflight'],
         executable=str(e.REPO/'.venv/bin/python'),cwd=e.REPO,trainer_check=no_NN,power_check=lambda b:no_NN())
     assert calls==['audit',('kernel',{'audit':True}),'lock']and result['training_authority_granted']is False
+
+
+@pytest.mark.parametrize('entrypoint',['metadata','inspect','run'])
+def test_current_DATA_INITIAL_namespace_routes_through_canonical_owner(monkeypatch,entrypoint):
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    from gx1.audit import native_m5_price_fact_study_v1 as price_study
+    owner=e.old if entrypoint=='metadata'else study
+    attribute='launch_facts'if entrypoint=='metadata'else entrypoint
+    target=e if entrypoint=='metadata'else price_study
+    names={'data':'M5_PRICE_FACT_FULL_DAY_DATA_20261210_001',
+        'initial':'M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_002'}
+    monkeypatch.setattr(e,'DATA_INITIAL_NAMES',names)
+    calls=[]
+    def selected(*args,**kwargs):calls.append((args,kwargs));return 'current_price_route'
+    def legacy(*args,**kwargs):raise AssertionError('current002 must enter price metadata/runtime route')
+    monkeypatch.setattr(target,attribute,selected)
+    monkeypatch.setattr(owner,'_before_price_fact_'+attribute,legacy)
+    for name in names.values():
+        path=Path('/synthetic')/(name+'_PLAN.json')
+        kwargs={}if entrypoint=='metadata'else {'admitted':False}if entrypoint=='inspect'else {'preflight':True}
+        assert getattr(owner,attribute)(path,'a'*64,**kwargs)=='current_price_route'
+        assert calls[-1]==((path,'a'*64),kwargs)
+
+
+@pytest.mark.parametrize('entrypoint',['metadata','inspect','run'])
+@pytest.mark.parametrize('name',['M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001',
+    'M5_PRICE_FACT_FULL_DAY_WARM_20261210_001','M5_PRICE_FACT_FULL_DAY_COLD_20261210_001',
+    'M5_PRICE_FACT_FULL_DAY_SCI_20261210_001'])
+def test_consumed_INITIAL_and_unqualified_TRAIN_cannot_enter_new_price_route(monkeypatch,entrypoint,name):
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    from gx1.audit import native_m5_price_fact_study_v1 as price_study
+    owner=e.old if entrypoint=='metadata'else study
+    attribute='launch_facts'if entrypoint=='metadata'else entrypoint
+    target=e if entrypoint=='metadata'else price_study
+    def forbidden(*args,**kwargs):raise AssertionError('consumed001 or unqualifiedTRAIN entered current price route')
+    def rejected(*args,**kwargs):raise ValueError('LEGACY_ROUTE_REJECTED')
+    monkeypatch.setattr(target,attribute,forbidden)
+    monkeypatch.setattr(owner,'_before_price_fact_'+attribute,rejected)
+    kwargs={}if entrypoint=='metadata'else {'admitted':False}if entrypoint=='inspect'else {'preflight':True}
+    with pytest.raises(ValueError,match='LEGACY_ROUTE_REJECTED'):
+        getattr(owner,attribute)(Path('/synthetic')/(name+'_PLAN.json'),'a'*64,**kwargs)
