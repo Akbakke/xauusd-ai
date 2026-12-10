@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-09T01:28:48.157143+00:00",
+  "observed_utc": "2026-12-10T18:49:10.083287+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "M5_DIRECTION_PATH_SOURCE_INTEGRATION_IN_PROGRESS",
+  "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Finish direction-path CPU/worker integration, qualify exact new SOURCE and own DATA/INITIAL. No optimizer or TEST authority.",
+  "next_action": "Continue exact historical provider/calendar cause investigation for source omissions; correct measured baseline reporting duplication before any fresh INITIAL. No new training admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "M5_DIRECTION_PATH_SOURCE_INTEGRATION_IN_PROGRESS",
+    "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "M5_DIRECTION_PATH_SOURCE_INTEGRATION_IN_PROGRESS",
+      "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
       "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Finish direction-path CPU/worker integration, qualify exact new SOURCE and own DATA/INITIAL. No optimizer or TEST authority.",
+      "next_action": "Continue exact historical provider/calendar cause investigation for source omissions; correct measured baseline reporting duplication before any fresh INITIAL. No new training admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -49370,7 +49370,7 @@
           }
         },
         "price_fact_work": {
-          "status": "PRICE_FACT_RUNTIME_CPU179_PASS_SCOPE_BOUND_SOURCE_Q_PENDING",
+          "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
           "design": {
             "path": "/home/andre2/src/GX1_CURRENT/docs/PRICE_FACT_PRIMARY_OBJECTIVE_20261210.json",
             "sha256": "0aa0fec3af5f5b17c581bac6906d2b19b64f1034fe1c02e904750a7c7c9835b0"
@@ -49383,8 +49383,11 @@
           "source_preparation_authorized": true,
           "execution_authorized": false,
           "training_authorized": false,
-          "source_qualification": null,
-          "genuine_DATA_qualified": false,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_003_QUALIFICATION.json",
+            "sha256": "dadcb71b0f244d217fa35558be614c93292fd40e2db0c801cfdcc217507f9adb"
+          },
+          "genuine_DATA_qualified": true,
           "own_INITIAL_qualified": false,
           "model_function": "native_m5_price_fact_full_day",
           "planned_raw_scalar_outputs": 7250,
@@ -49404,7 +49407,7 @@
             "tests/test_native_m5_price_fact_evidence_v1.py": "6a74c601662789765ac19d5e5a4650391c85fd3dba386b086a7b5a6799648f89"
           },
           "primitive_source_commit": "23c85dcdf54d1b8c65778598331c81892473cf01",
-          "runtime_integration_and_new_SOURCE_qualification_complete": false,
+          "runtime_integration_and_new_SOURCE_qualification_complete": true,
           "runtime_integration_focused_coverage": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_RUNTIME_INTEGRATION_CPU_20261210_001_RECEIPT.json",
             "sha256": "e034cc69ad4731e064f0b338031ce85b699e23dec5a8f3b70fcdaf46eebd8ce7"
@@ -49417,7 +49420,370 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_001_SCOPE.json",
             "sha256": "ecfb2f1b520bf7f6b8279bcbd69cfdb2d49ba294e24eb6a25595e86a3de9df51"
           },
-          "source_owner_count": 334
+          "source_owner_count": 334,
+          "source_commit": "7a316afdc89cf40aa302569034ef106b178fd5a9",
+          "private_operators": {
+            "backup_operator": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_data_initial_backup_20261210_001.py",
+              "sha256": "bc07d3a5fe87c6401da59eb91842daac0c26255229ddd1d452a3c19b8d3bc95c"
+            },
+            "data_initial_backup": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_data_initial_backup_20261210_001.py",
+              "sha256": "bc07d3a5fe87c6401da59eb91842daac0c26255229ddd1d452a3c19b8d3bc95c"
+            },
+            "data_metadata_preparer": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_metadata_prepare_20261210_001.py",
+              "sha256": "353f3749668facf6f69c0e794c220ba35e5ac40b321aa85ec9093277e2a2abed"
+            },
+            "host_inventory_collector": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_host_inventory_20261210_002.py",
+              "sha256": "19986616c3c2ceac4a13ab0ff79eb37b0fbde74360dbf85b54f3f4c0ddf0b930"
+            },
+            "host_inventory_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_HOST_INVENTORY_STDIN_SOURCE_SCOPE_20261210_001.json",
+              "sha256": "ad63fc134e2afc6d7e3bf1ae533822b3ffa5b576ec2f81d4cd8165ec73411bb5"
+            },
+            "initial_metadata_preparation_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_METADATA_PREPARATION_SOURCE_SCOPE_20261210_001.json",
+              "sha256": "23bf3cbf0aa79997aff771eda408434364b0e6b9310522b7087fe1ee54e02571"
+            },
+            "initial_metadata_preparer": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_initial_metadata_prepare_20261210_001.py",
+              "sha256": "47bba974b92456a1d48101cfc34bf8548bf80cec35ab3ba7ac0560a55ce8280c"
+            },
+            "metadata_preparation_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_METADATA_PREPARATION_SOURCE_SCOPE_20261210_001.json",
+              "sha256": "16f0d2bb414d2cae75b0af1b3671320c446891fa10cf4364a48a93c9ce01eeae"
+            },
+            "physical_reboot_operator": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_initial_physical_reboot_20261210_002.py",
+              "sha256": "7fc9f60f96ae7f5c64136da0c3bbfa02484b72e90b98f403b12dfe96f52afb73"
+            },
+            "physical_reboot_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261210_002.json",
+              "sha256": "c51615e196281f8496ec7a364ac2cc71d2a7934a8a5f9de0f92e6e45ea4c4d1c"
+            }
+          },
+          "physical_backup_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_BACKUP_SOURCE_SCOPE_20261210_001.json",
+            "sha256": "131668f3e8941b7807b83899fdb0d05e1054980be6dd7c1359dbb3daec538a4a"
+          },
+          "metadata_preparation_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_METADATA_PREPARATION_SOURCE_SCOPE_20261210_001.json",
+            "sha256": "16f0d2bb414d2cae75b0af1b3671320c446891fa10cf4364a48a93c9ce01eeae"
+          },
+          "source_delta_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_RUNTIME_SOURCE_DELTA_REVIEW_20261210_001.json",
+            "sha256": "2e16f4f1aebeed0b57d71eb17dda299ad0745adc34a6db312c9bd8b712bbc85f"
+          },
+          "jobs": {
+            "data": {
+              "stage": "m5_price_fact_full_day_data_20261210_001",
+              "plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_PLAN.json",
+                "sha256": "a9865b0b01e4fe34e69e8c59399d252caff8cf79107ed32bf72df099db9daa11"
+              },
+              "status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+              "claim": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001/CLAIM.json",
+                "sha256": "5be418d2a3b336b87c375c57c7cb80ead74864a251cd1ef4ac3f590df88d805e"
+              },
+              "result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001/RESULT.json",
+                "sha256": "da850fe37ff3692da0eacdcf32fa24c228b4588b220a567a9d0419e2e2af9dd2"
+              },
+              "terminal": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001/TERMINAL.json",
+                "sha256": "a8e4371dfcdb626cc3e340837c0a2e5e9559df0bc423762327114882809cf25c"
+              },
+              "metadata_review": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_METADATA_REVIEW_20261210_001.json",
+                "sha256": "8431d79d5165a3dc6a8239e5ff90d1e0fe9e3c690f00e566ddc8495ac85a2a8b"
+              },
+              "FINAL_backup": {
+                "manifest": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_FINAL_MANIFEST.json",
+                  "sha256": "3274927da3720495d59c6dea6ea1a5057a3b590d426598ab6d156c51c44bcd5d"
+                },
+                "receipt": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_FINAL_RECEIPT.json",
+                  "sha256": "fa7a0a0e1d1e77f295e001d96c5a59a9de7545028e992b6c33706c16374a90d1"
+                }
+              }
+            },
+            "initial": {
+              "stage": "m5_price_fact_full_day_initial_20261210_001",
+              "plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_PLAN.json",
+                "sha256": "e2446e7490f897b9449034e33bf49bd747bcca0f6df935ee8beae50d86b4bbe1"
+              },
+              "status": "FAILED_CONSUMED_NO_RELAUNCH",
+              "claim": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001/CLAIM.json",
+                "sha256": "7eabee0f3f71d333f3248ec349e3959cbc81141aa4709ab648d0257f026225d9"
+              },
+              "terminal": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001/TERMINAL.json",
+                "sha256": "6883d9d0220a03b9f981542cee2308e96d8ce3571ab0f0ed3d298ec19a8c3a6a"
+              },
+              "actual_launch_receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_ACTUAL_LAUNCH_001_RECEIPT.json",
+                "sha256": "ddec45723ea038abe69a6a12f23e0db5287bb759179fd9902b0fcd84a0e7bed9"
+              }
+            }
+          },
+          "data_metadata_preparation": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_METADATA_PREPARATION_20261210_001.json",
+            "sha256": "1192ec9e327faa4a558db2c21e05351b00a95658506eff772dc132f4f4474edb"
+          },
+          "private_backup_focused_coverage": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_PRIVATE_BACKUP_CPU_20261210_001_RECEIPT.json",
+            "sha256": "af50843732a03dace98a4538d44ee676abbb1a35453ef5867cb3050230926fbc"
+          },
+          "model_contract_sha256": "568c685f65688cd2e065873540a85acbedf827d057f172e7f7c84adfe1d62590",
+          "global_TRAIN_M": 743949693,
+          "known_price_endpoints": 87482665,
+          "data_metadata_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_METADATA_REVIEW_20261210_001.json",
+            "sha256": "8431d79d5165a3dc6a8239e5ff90d1e0fe9e3c690f00e566ddc8495ac85a2a8b"
+          },
+          "data_FINAL_backup": {
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_FINAL_MANIFEST.json",
+              "sha256": "3274927da3720495d59c6dea6ea1a5057a3b590d426598ab6d156c51c44bcd5d"
+            },
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_FINAL_RECEIPT.json",
+              "sha256": "fa7a0a0e1d1e77f295e001d96c5a59a9de7545028e992b6c33706c16374a90d1"
+            }
+          },
+          "data_actual_launch": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_ACTUAL_LAUNCH_001_RECEIPT.json",
+            "sha256": "fea61d02edb9477cf7ad7f3f37fbf1ffe0646b197381b09408f148206366786b"
+          },
+          "training_execution_draft": {
+            "path": "/tmp/gx1_price_fact_training_execution_20261210_DRAFT.py",
+            "sha256": "8375b7dcc1c6cafc14fdc60402567fd9cfd4caff70190f79f3a7e54827db134f",
+            "qualified": false,
+            "execution_authority": false
+          },
+          "price_unknown_cause_reconciliation": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_UNKNOWN_RECONCILIATION_20261210_001.json",
+            "sha256": "a7481cead4e202b3dec8365033076ddc63384c686b62c4dd5db36d9a46ebefff"
+          },
+          "price_unknown_by_existing_cause": {
+            "FOLD_IMMATURE": 35245,
+            "EXPECTED_WEEKLY_CLOSED": 10491070,
+            "EXPECTED_OPEN_BAR_ABSENT": 4095127,
+            "SOURCE_TAIL_EXPECTED_OPEN": 6293
+          },
+          "INITIAL_host_mandatory_array_floor": {
+            "component_bytes": {
+              "old19_targets": 267330700,
+              "old22_targets": 4053215600,
+              "price5_targets": 927502800,
+              "feature27_arrays": 1233362731,
+              "new_prediction_allocations_excluding_shared_axes": 10294359250,
+              "derived_provider_arrays": 87516936
+            },
+            "total_bytes": 16863288017,
+            "hardcap_bytes": 21474836480,
+            "bytes_above_array_floor": 4611548463,
+            "measurement": "SOURCE_AND_GENUINE_JSON_HEADERS_ONLY",
+            "payloads_reopened": false,
+            "actual_RSS_or_peak_NN_qualified": false,
+            "unavoidable_overcap_proven": false,
+            "refactor_proposed": false
+          },
+          "INITIAL_metadata_source_preparation": {
+            "helper": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_initial_metadata_prepare_20261210_001.py",
+              "sha256": "47bba974b92456a1d48101cfc34bf8548bf80cec35ab3ba7ac0560a55ce8280c"
+            },
+            "scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_METADATA_PREPARATION_SOURCE_SCOPE_20261210_001.json",
+              "sha256": "23bf3cbf0aa79997aff771eda408434364b0e6b9310522b7087fe1ee54e02571"
+            },
+            "status": "METADATA_PREPARATION_PASS_PLAN_PREPARED_NOT_ADMITTED",
+            "metadata_execution_performed": true,
+            "host_qualified": true,
+            "physical_reboot_performed": true,
+            "NN_execution_authorized": false,
+            "metadata_preparation": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_METADATA_PREPARATION_20261210_001.json",
+              "sha256": "3d50b67c5f2d19ac8af4ec8c4bc6e7ccc1a805532d1997a1c7f6224285dbd3b4"
+            }
+          },
+          "initial_metadata_preparation_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_METADATA_PREPARATION_SOURCE_SCOPE_20261210_001.json",
+            "sha256": "23bf3cbf0aa79997aff771eda408434364b0e6b9310522b7087fe1ee54e02571"
+          },
+          "physical_reboot_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261210_002.json",
+            "sha256": "c51615e196281f8496ec7a364ac2cc71d2a7934a8a5f9de0f92e6e45ea4c4d1c"
+          },
+          "initial_physical_focused_receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_INITIAL_PHYSICAL_CPU_20261210_001_RECEIPT.json",
+            "sha256": "5c02a9799d14b0bf9df0911d453706017ceebc7ea40dada74eac3696e1c3c3b6"
+          },
+          "INITIAL_physical_preparation": {
+            "status": "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
+            "scope_authorization": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_PHYSICAL_REBOOT_SOURCE_SCOPE_20261210_002.json",
+              "sha256": "c51615e196281f8496ec7a364ac2cc71d2a7934a8a5f9de0f92e6e45ea4c4d1c"
+            },
+            "helper": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_initial_physical_reboot_20261210_002.py",
+              "sha256": "7fc9f60f96ae7f5c64136da0c3bbfa02484b72e90b98f403b12dfe96f52afb73"
+            },
+            "collector": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_host_inventory_20261210_002.py",
+              "sha256": "19986616c3c2ceac4a13ab0ff79eb37b0fbde74360dbf85b54f3f4c0ddf0b930"
+            },
+            "focused_tests": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_INITIAL_PHYSICAL_CPU_20261210_001_RECEIPT.json",
+              "sha256": "5c02a9799d14b0bf9df0911d453706017ceebc7ea40dada74eac3696e1c3c3b6"
+            },
+            "physical_reboots_dispatched": 1,
+            "NN_execution_authorized": false,
+            "old_failed_observation": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001_PRE_OBSERVATION.json",
+              "sha256": "b2920a3ed2931acc9fc85769146c47ad5a22f3232e29ec210efb5fec3d658e72"
+            },
+            "transport_source_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_HOST_INVENTORY_STDIN_SOURCE_SCOPE_20261210_001.json",
+              "sha256": "ad63fc134e2afc6d7e3bf1ae533822b3ffa5b576ec2f81d4cd8165ec73411bb5"
+            },
+            "configuration": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001_CONFIGURATION.json",
+              "sha256": "14be41971676683a1ae401dbefc631b560f3d88addd9d6e50da556f4c8608765"
+            },
+            "control_FINAL": {
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_INITIAL_CONTROL_PRESERVATION_20261210_001_FINAL_MANIFEST.json",
+                "sha256": "c2450d1e91f3c3320d2834c8168a4238eb1c32e71520e2e399f24a116c39c0c9"
+              },
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_INITIAL_CONTROL_PRESERVATION_20261210_001_FINAL_RECEIPT.json",
+                "sha256": "93a8fca386c107aff9246e72e0bbd6c43f19473521ee55aaae99789a256fd1ae"
+              }
+            },
+            "latest_observation": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001_PRE_OBSERVATION_003.json",
+              "sha256": "eebc768387b8819a7bda1327aaca40ba1cec6e84c49f48e42215965e84bce266"
+            },
+            "pre_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001/PRE_INSPECTION.json",
+              "sha256": "5396edb83598aacf478a711dbd0a36c00efafb728e7dfe014bc572451d4ca965"
+            },
+            "dispatch": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001/DISPATCH.json",
+              "sha256": "77e90b5a14048b0458310bc28dc66604d77d879a70ed6fb466c5277e71e27ab4"
+            },
+            "physical_windows_boot_id_before": 19,
+            "physical_windows_boot_id_after_observed": 20,
+            "wsl_boot_id_after_observed": "5caaeacb-6be5-4013-a340-d850e4ab8550",
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001/RECEIPT.json",
+              "sha256": "6ad19f61ecc32f5c13fde51e5c4ca5e7ce02926d130e7ba7430867f8edabfb5c"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_POSTBOOT_RUNTIME_POWER_001.json",
+              "sha256": "242ffc36e9d88ce997f7cce4f60f3726c279deeaa41b9b4c6121173f532d5852"
+            },
+            "portproxy_refresh": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_INITIAL_BRIDGE_PROXY_REFRESH_20261210_001.json",
+              "sha256": "58c0b56f08e6099ddf3bda5cd1f11f748f80e19d92dfb718ead17c7d30fbc315"
+            }
+          },
+          "host_inventory_transport_source_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_HOST_INVENTORY_STDIN_SOURCE_SCOPE_20261210_001.json",
+            "sha256": "ad63fc134e2afc6d7e3bf1ae533822b3ffa5b576ec2f81d4cd8165ec73411bb5"
+          },
+          "initial_SOURCE_backup": {
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_SOURCE_MANIFEST.json",
+              "sha256": "c428fefe238f49f6376372dd8e604ff23b42b67732f493d824d9664255c9629c"
+            },
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_SOURCE_RECEIPT.json",
+              "sha256": "46361f7506b2c800bfc883d7bca36398da0fcddfe497429ec32229019ae744d6"
+            }
+          },
+          "initial_preflight": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_PREFLIGHT_LAUNCH_001_RECEIPT.json",
+            "sha256": "f228e879a9308cb264b978fca77dcf16eb1a03939d6b5f3e2dfd170db515d888"
+          },
+          "latest_operator_unknown_truth_requirement": "Investigate every UNKNOWN cause; all observed computable price endpoints must be known independently of FSM confirmation. Prove missing-source causes rather than invent prices or relabel gaps as FLAT.",
+          "initial_failure": {
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001/TERMINAL.json",
+              "sha256": "6883d9d0220a03b9f981542cee2308e96d8ce3571ab0f0ed3d298ec19a8c3a6a"
+            },
+            "launch_receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_ACTUAL_LAUNCH_001_RECEIPT.json",
+              "sha256": "ddec45723ea038abe69a6a12f23e0db5287bb759179fd9902b0fcd84a0e7bed9"
+            },
+            "actual_forwards": 3694,
+            "forward_rows": 354550,
+            "optimizer_updates": 0,
+            "complete_baseline_or_prediction_archive": false,
+            "independent_postfailure_source_owners_checked": 334,
+            "source_owners_unchanged": true
+          },
+          "source_gap_forensics_required_before_new_training": true,
+          "source_response_gap_audit": {
+            "stage": "m5_price_fact_source_response_gap_audit_20261210_001",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_PLAN.json",
+              "sha256": "f63d9ff6ccc83162e6c988cf16afa96cadd0be4ac85fcac8982a16c8d706f5cc"
+            },
+            "operator": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_source_response_gap_audit_20261210_001.py",
+              "sha256": "3e1480a1763ef8226b530805753ca31fc88f75050c0c88f252471fe4b2429123"
+            },
+            "source_qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_004_QUALIFICATION.json",
+              "sha256": "aa632cfec9b7d32cb8a2aa99435f6d6395f6a5f8bd3cd2bc37cd48a6d433c9a4"
+            }
+          },
+          "source_response_gap_audit_status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+          "source_response_gap_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_GAP_FORENSIC_REVIEW_20261210_001.json",
+            "sha256": "0de5e8c46ec6505fcf4f08bdc7b3e4a6b0b8ef8a10b2a02eaf6da36a76c07b51"
+          },
+          "source_coverage_qualified_for_training": false,
+          "source_response_gap_FINAL": {
+            "manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_FINAL_METADATA_MANIFEST.json",
+              "sha256": "6215cc6ce71c83d2c96a0a8a7c1bbd12b89e8b504732782ea0472f0baa532d30"
+            },
+            "receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_FINAL_METADATA_RECEIPT.json",
+              "sha256": "21094f4222fd6f58ef0cadac841a46cb611146748db714d6f64c19bfbc621dbf"
+            }
+          },
+          "historical_calendar_unqualified_evidence": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALENDAR_EVIDENCE_20261210_001_UNQUALIFIED.json",
+            "sha256": "a420a119a622119fc3f4e24c1835e814a40cc467f5bda8f076747cf0b03984e6"
+          },
+          "source_gap_short_slot_partition": {
+            "total": 70,
+            "intervals": 31,
+            "Sunday18_00_opening_slots": 14,
+            "Sunday18_05_near_opening_slots": 13,
+            "Thursday18_05_slots": 1,
+            "other_clock_slots": 42,
+            "partition_is_cause_proof": false
+          },
+          "data_coverage_interpretation": {
+            "all_observed_returned_TRAIN_candles": 354550,
+            "all_17869_audited_absences_also_absent_in_original_response": true,
+            "expected_open_is_only_current_weekly_calendar_predicate": true,
+            "complete_returned_source_not_complete_market_grid": true,
+            "physical_causes_still_unproven": true,
+            "new_trained_or_INITIAL_qualified_model": false
+          }
         },
         "source_qualification_role": "ARCHIVED_6386_PARENT_ONLY_NEW7250_SOURCE_PENDING"
       },
@@ -150422,6 +150788,185 @@
     "metadata_review": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001_METADATA_REVIEW_20261210_001.json",
       "sha256": "4c4241a847f78603b9ff04c5d370dfbc3ab2e060f5e65afd5556af3f4f79a8b1"
+    }
+  },
+  "m5_price_fact_full_day_data_20261210_001": {
+    "status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+    "role": "data",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_PLAN.json",
+      "sha256": "a9865b0b01e4fe34e69e8c59399d252caff8cf79107ed32bf72df099db9daa11"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_001_QUALIFICATION.json",
+      "sha256": "013d1c072062fbce8bb22c7aff43ef9037b3cfde9f50465007906d65392265e6"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_SOURCE_MANIFEST.json",
+        "sha256": "89386a0631dd4d6f76b69de70c61c85ebb484641d4668174323bb2269d0a8f7c"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_SOURCE_RECEIPT.json",
+        "sha256": "d0f77047173139865eef715a2d278cc9cb36e9764fdfcb39c1c965713235b686"
+      }
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001/CLAIM.json",
+      "sha256": "5be418d2a3b336b87c375c57c7cb80ead74864a251cd1ef4ac3f590df88d805e"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001/RESULT.json",
+      "sha256": "da850fe37ff3692da0eacdcf32fa24c228b4588b220a567a9d0419e2e2af9dd2"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001/TERMINAL.json",
+      "sha256": "a8e4371dfcdb626cc3e340837c0a2e5e9559df0bc423762327114882809cf25c"
+    },
+    "metadata_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_METADATA_REVIEW_20261210_001.json",
+      "sha256": "8431d79d5165a3dc6a8239e5ff90d1e0fe9e3c690f00e566ddc8495ac85a2a8b"
+    },
+    "FINAL_backup_verified": true,
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_FINAL_MANIFEST.json",
+        "sha256": "3274927da3720495d59c6dea6ea1a5057a3b590d426598ab6d156c51c44bcd5d"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_DATA_20261210_001_FINAL_RECEIPT.json",
+        "sha256": "fa7a0a0e1d1e77f295e001d96c5a59a9de7545028e992b6c33706c16374a90d1"
+      }
+    }
+  },
+  "m5_price_fact_full_day_initial_20261210_001": {
+    "status": "FAILED_CONSUMED_NO_RELAUNCH",
+    "role": "initial",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_PLAN.json",
+      "sha256": "e2446e7490f897b9449034e33bf49bd747bcca0f6df935ee8beae50d86b4bbe1"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_003_QUALIFICATION.json",
+      "sha256": "dadcb71b0f244d217fa35558be614c93292fd40e2db0c801cfdcc217507f9adb"
+    },
+    "execution_authorized": false,
+    "training_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "scientific_fit_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 0,
+    "remaining_invocations": 0,
+    "SOURCE_backup_verified": true,
+    "physical_reboot_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_INITIAL_20261210_001/RECEIPT.json",
+      "sha256": "6ad19f61ecc32f5c13fde51e5c4ca5e7ce02926d130e7ba7430867f8edabfb5c"
+    },
+    "physical_boot_and_host_qualified": true,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_SOURCE_MANIFEST.json",
+        "sha256": "c428fefe238f49f6376372dd8e604ff23b42b67732f493d824d9664255c9629c"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_SOURCE_RECEIPT.json",
+        "sha256": "46361f7506b2c800bfc883d7bca36398da0fcddfe497429ec32229019ae744d6"
+      }
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_PREFLIGHT_LAUNCH_001_RECEIPT.json",
+      "sha256": "f228e879a9308cb264b978fca77dcf16eb1a03939d6b5f3e2dfd170db515d888"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001/CLAIM.json",
+      "sha256": "7eabee0f3f71d333f3248ec349e3959cbc81141aa4709ab648d0257f026225d9"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001/TERMINAL.json",
+      "sha256": "6883d9d0220a03b9f981542cee2308e96d8ce3571ab0f0ed3d298ec19a8c3a6a"
+    },
+    "actual_launch_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001_ACTUAL_LAUNCH_001_RECEIPT.json",
+      "sha256": "ddec45723ea038abe69a6a12f23e0db5287bb759179fd9902b0fcd84a0e7bed9"
+    }
+  },
+  "m5_price_fact_source_response_gap_audit_20261210_001": {
+    "status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_PLAN.json",
+      "sha256": "f63d9ff6ccc83162e6c988cf16afa96cadd0be4ac85fcac8982a16c8d706f5cc"
+    },
+    "operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_source_response_gap_audit_20261210_001.py",
+      "sha256": "3e1480a1763ef8226b530805753ca31fc88f75050c0c88f252471fe4b2429123"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_004_QUALIFICATION.json",
+      "sha256": "aa632cfec9b7d32cb8a2aa99435f6d6395f6a5f8bd3cd2bc37cd48a6d433c9a4"
+    },
+    "execution_authorized": false,
+    "max_invocations": 1,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "remaining_invocations": 0,
+    "training_authorized": false,
+    "scientific_fit_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "TEST_authorized": false,
+    "relaunch_authorized": false,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_PREFLIGHT_RECEIPT.json",
+      "sha256": "0bf757606f0ca377266b3163b791c2b5d04b5cc8e32d8bf0dae9006bf674414f"
+    },
+    "SOURCE_metadata_preservation": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_SOURCE_METADATA_MANIFEST.json",
+        "sha256": "e44296ddcc79a927869b19fba27b10290d7d9747deac61fbfd6d1ac859552e0c"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_SOURCE_METADATA_RECEIPT.json",
+        "sha256": "8e9ad9b8245798b3a57366c95eeb2fd9fc407b02f6b67914fdfce7d2e56bec3f"
+      }
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001/CLAIM.json",
+      "sha256": "332cc3f0cdea206d901f7bc307d4899653ac6887915948b91e364655de3848e4"
+    },
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001/RESULT.json",
+      "sha256": "886919219561c7f5be3b1600fed4d0f227168f047ff4560606cee7bb8dbfaba3"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001/TERMINAL.json",
+      "sha256": "c4ca859aaa7d9df2eaaa3f99a0c57effa6602cab72b10491cef62d86d3aba814"
+    },
+    "review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_GAP_FORENSIC_REVIEW_20261210_001.json",
+      "sha256": "0de5e8c46ec6505fcf4f08bdc7b3e4a6b0b8ef8a10b2a02eaf6da36a76c07b51"
+    },
+    "FINAL_metadata_preservation": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_FINAL_METADATA_MANIFEST.json",
+        "sha256": "6215cc6ce71c83d2c96a0a8a7c1bbd12b89e8b504732782ea0472f0baa532d30"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_FINAL_METADATA_RECEIPT.json",
+        "sha256": "21094f4222fd6f58ef0cadac841a46cb611146748db714d6f64c19bfbc621dbf"
+      }
     }
   }
 }
