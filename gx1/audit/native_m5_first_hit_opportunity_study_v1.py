@@ -2553,11 +2553,10 @@ def _dynamic_gradient_probe(model,optimizer,ctx,counts):
 
 
 # Explicit direction-path DATA/INITIAL; consumed candidates above keep their ABIs.
-DIRECTION_PATH_SCOPE={'path':str(execution.EVIDENCE/'M5_DIRECTION_PATH_SOURCE_20261209_001_SCOPE.json'),
-    'sha256':'58e413d84c3c74cdff73520fcc0e1ef5dbffe3cb127662d4a9090ef136206c7c'}
-DIRECTION_PATH_SCHEMA='gx1_native_m5_direction_full_day_v1_plan'
-DIRECTION_PATH_MODEL_FUNCTION='native_m5_direction_full_day'
-DIRECTION_PATH_NAMES={r:'M5_DIRECTION_PATH_'+r.upper()+'_20261209_001'for r in('data','initial')}
+DIRECTION_PATH_SCOPE=execution.DIRECTION_PATH_SCOPE
+DIRECTION_PATH_SCHEMA=execution.DIRECTION_PATH_SCHEMA
+DIRECTION_PATH_MODEL_FUNCTION=execution.DIRECTION_PATH_MODEL_FUNCTION
+DIRECTION_PATH_NAMES=execution.DIRECTION_PATH_NAMES
 DIRECTION_PATH_DATA_INPUTS={'scope_authorization','task_contract','target_certificate','fit_statistics',
     'target_arrays','native_manifest','normalization','input_binding','recipe_reference',
     'raw_plan','raw_result','raw_tape','state_tape','state_certificate'}

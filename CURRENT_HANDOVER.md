@@ -1,8 +1,8 @@
 # CURRENT HANDOVER — GX1, 10.12.2026
 
 Eneste arbeidsstatus: NEXT_RUN_POLICY.json → current_work.direction_low_adverse_work.direction_path_work.
-Arbeidssted: /home/andre2/src/GX1_CURRENT, work/gx1-current. HEAD 5409cb316; full-day-koden er foreløpig ikke committet.
-Mål 01a2574c-5060-7e32-82b8-183a5387018e er aktivt. Ingen numerisk jobb, optimizer eller rebootdispatch er startet.
+Arbeidssted: /home/andre2/src/GX1_CURRENT, work/gx1-current. HEAD 14cdd6576; full-day-koden er committet og current SOURCE-Q er publisert.
+Mål 01a2574c-5060-7e32-82b8-183a5387018e er aktivt. Ingen aktiv numerisk jobb, optimizer eller rebootdispatch. A/B-lagringsproben er avsluttet.
 Alle seks globale porter er false. Root eier policy, launch og samlet kontroll.
 
 Brukerens mål er framtidig markedsoversikt med alle 261 signaler og M5/M15/H1/H4/D1 før strategi og innganger.
@@ -24,9 +24,9 @@ RESULT forblir liten; SCI skal replaye genuine INITIAL-pakker med eksisterende F
 CPU-CDF bruker inkrementelle F64-prefikser fremfor gjentatte fulle prefiksskann. NN/projection96 og CPUscore4096 beholdes.
 
 Gjort: kildeimplementasjon, 372 valgte offentlige tester og 28 private backuptester PASS. Dekning78495052, privatCPU1a7b8e71. Metadataimport9983334e: ingen Torch/payload eller avvist IO.
-Ikke gjort: full geometri/minnekontroll, commit/current SOURCE-Q eller nye genuine DATA/INITIAL. Source-review er publisert; kildefeil/navneforventninger og 6024-row-grense er rettet med fokuserte retester.
+Ikke gjort: full geometri/minnekontroll eller nye genuine DATA/INITIAL. Source-review er publisert; kildefeil/navneforventninger og 6024-row-grense er rettet med fokuserte retester.
 TRAIN/PHYS/DEV har fortsatt gamle immutable scope/kontraktreferanser som avviser ny full-day-kjøring.
-Neste: commit/push og current SOURCE-Q, deretter syntetisk A/B-geometriprobe innen4G. ProbeC/komplett kalenderrapport og helNN20G-peak er fortsatt ubevist.
+A/B resource002 bestod: RESULT7abe7436/TERMINAL41649465/launch a00037ec. Full22/13-geometri,87chunks/22midlertidige filer/6arkivåpninger og alle bookends stemmer. Cgrouppeak4GiB/max1262/oom0/swap0; helNN20G eller genuine labels er ikke kvalifisert. DATA-metadataforsøk med SOURCE-Q003/d730a53c stoppet før publisering: worker beholdt gamle4h scope/navn. Execution-eieren har korrekt full-day-scope/navn. Workerens fire identitetskonstanter bruker nå execution-eieren direkte. Ekte importregresjon1/1 PASS (f1baa42e), all øvrig numerisk kode uendret. Ny SOURCE-Q kreves før nytt forsøk. Første importforsøk stoppet på Numba-cache før output/geometri; NUMBA_DISABLE_JIT=1 er bundet i ny002-helper. Originaler/feilkvittering er bevart. ProbeC/komplett kalenderrapport og helNN20G-peak er fortsatt ubevist.
 A/B kvalifiserer lagring/publisering, ikke genuine labels, prediksjonsverdi eller fullNN-minne. Ny DATA kan deretter kvalifiseres separat; egen INITIAL krever også rapportkontroll og ny fysisk vertskvalifikasjon.
 Ny TRAIN-scope/M/priors/modelSHA bindes først til faktisk ny DATA. Ingen gjetting eller skalering av gammel M.
 

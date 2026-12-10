@@ -887,3 +887,14 @@ class JointWarmColdWorkerTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'JOINT_COLD_OWN_WARM_FULL10_LINEAGE'):worker._joint_training_prerequisites(cold,cold_docs,spec)
                 finally:obj[key]=oldvalue
             decode.assert_not_called()
+
+
+def test_direction_full_day_worker_identity_uses_real_execution_owner():
+    from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as execution
+    assert worker.DIRECTION_PATH_SCOPE is execution.DIRECTION_PATH_SCOPE
+    assert worker.DIRECTION_PATH_NAMES is execution.DIRECTION_PATH_NAMES
+    assert worker.DIRECTION_PATH_SCHEMA==execution.DIRECTION_PATH_SCHEMA=='gx1_native_m5_direction_full_day_v1_plan'
+    assert worker.DIRECTION_PATH_MODEL_FUNCTION==execution.DIRECTION_PATH_MODEL_FUNCTION=='native_m5_direction_full_day'
+    assert Path(worker.DIRECTION_PATH_SCOPE['path']).name=='M5_DIRECTION_FULL_DAY_SOURCE_20261210_001_SCOPE.json'
+    assert worker.DIRECTION_PATH_NAMES=={'data':'M5_DIRECTION_FULL_DAY_DATA_20261210_001',
+        'initial':'M5_DIRECTION_FULL_DAY_INITIAL_20261210_001'}
