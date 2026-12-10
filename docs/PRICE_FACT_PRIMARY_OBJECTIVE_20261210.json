@@ -1,0 +1,137 @@
+{
+  "schema_version": "gx1_price_fact_primary_objective_design_v1",
+  "status": "AUTHORIZED_DESIGN_IMPLEMENTATION_IN_PROGRESS_NUMERICAL_QUALIFICATION_REQUIRED",
+  "basis": {
+    "finding": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_FASIT_DEFINITION_FINDINGS_20261210_001.json",
+      "sha256": "a43729807088ab65c8c970a985ef4854e013627ab55a557aa1c12a2c5473c0a8"
+    },
+    "genuine_base_DATA_result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/RESULT.json",
+      "sha256": "ff7488513feccd02c6f1248c0647f6bf2dc9d3203e4a83d8ea761816de3558d4"
+    },
+    "source_formula": "market_state_native_m5_targets_v1.py:694 existing10000*(close_future-close_issue)/close_issue",
+    "independent_reviews": [
+      "objective_architecture_audit: full288 continuousnetpoints preserveobservedpricelevelpath and do notguessFSMdirection",
+      "evaluation_evidence_audit: conditionalmeans/marginalprobabilities are not jointrealizedpaths; calibratepriceanddirectionseparately"
+    ],
+    "actual_unknown_cause_audit": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_UNKNOWN_CAUSE_AUDIT_SUMMARY_20261210_001.json",
+      "sha256": "6433d190b2e3e685a81d5bbdd30e4f27984f4acbf74777431b0ac20f95b0d4f8"
+    }
+  },
+  "candidate": {
+    "preserve_all_existing6386_outputs_and_true_masks": true,
+    "new_scalars_per_lead": 3,
+    "leads": {
+      "first_minutes": 5,
+      "last_minutes": 1440,
+      "step_minutes": 5,
+      "count": 288
+    },
+    "candidate_total_scalars": 7250,
+    "unchanged_input_indicators": 261,
+    "unchanged_timeframes": [
+      "M5",
+      "M15",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "specialist_families": 8,
+    "technical_D1_fields": 4,
+    "native_backbone_and_training_recipe_change": false,
+    "model_function": "native_m5_price_fact_full_day"
+  },
+  "primary_price_fact": {
+    "target_bps": "10000*(C_endpoint-C_issue)/C_issue",
+    "issue_reference": "genuinelyobservedclosedM5closeatissue",
+    "known_predicate": "issuecloseknown AND exactendpointcloseobserved AND endpoint<declaredfoldcutoff",
+    "FSM_confirmation_activity_ATR_or_segment_masks_are_price_known_predicate": false,
+    "interior_missing_bars": "do_noteraseanotherwiseobservedendpointnetvalue; censorcompletepath/eventclaims",
+    "preserve_original_raw_increment_masks_and_all22base_arrays": true,
+    "zero_class": "originalstoredC_endpoint==C_issue; legitimateknownzero",
+    "zero_is_model_abstention_or_quiet_market": false
+  },
+  "new_readouts": {
+    "mean": "signednetbpsconditionalmean; MSEinperleadfrozenTRAIN_RMSunits",
+    "nonzero_logit": "P(net_price_change != 0)",
+    "up_logit": "P(net_price_change > 0 | net_price_change != 0)",
+    "probabilities": {
+      "DOWN": "sigmoid(nonzero)*(1-sigmoid(up))",
+      "ZERO": "1-sigmoid(nonzero)",
+      "UP": "sigmoid(nonzero)*sigmoid(up)"
+    },
+    "normalization": "onlymatureknownTRAINpoints; uncenteredperleadRMS; explicitzero/no-supportstatusbeforefit; nopostTRAINrefit/clipping",
+    "factory": "zeronewheadweights; actualTRAINmeanandLaplacecategoricalprior; genuineF32factoryreadoutseparatefromF64reference"
+  },
+  "loss_contract": {
+    "new_price_components": [
+      "one_standardized_MSE_per_known_net_point",
+      "one_proper_ternary_NLL_per_known_net_point"
+    ],
+    "two_direction_logits_are_one_categorical_observation": true,
+    "overlapping_endpoints_and_rawlegs_are_independent_market_observations": false,
+    "aggregation": "explicitfixedTRAINsupportdenominator; retainlegacyauxiliarylossesscopedasauxiliary; reportnewpricecomponentsseparately",
+    "primary_dominates_training_gradients_claimed": false,
+    "new_statistics_global_M_and_model_SHA": "derivefromactualnewDATA; neverguess/relabel/reuseoldglobalM"
+  },
+  "required_primary_matched_evaluation": {
+    "all288_leads": "completeperleadpanels; M5primary30..1440aggregatepredeclared; noteveryindividualleadtowin",
+    "price": [
+      "standardizedMSE",
+      "MAE_bps",
+      "errors_in_originalpriceunits"
+    ],
+    "references": [
+      "zero_net/current_close_randomwalkpersistence",
+      "frozenTRAIN_F64netmean_andproperternarypriors",
+      "actualownINITIAL_F32",
+      "learnedmodel"
+    ],
+    "direction": [
+      "properternaryNLL",
+      "Brier",
+      "classsupport/confusion",
+      "fixedbinprobabilitycalibration",
+      "preselectedalwaysUPdirectionaccuracyseparatelyfromproperprobabilityscores"
+    ],
+    "path": [
+      "existingconsecutiverawlegproperNLL/Brier",
+      "chronologicalruns",
+      "deduplicatedcompleteUP_then_DOWNandDOWN_then_UPevents",
+      "early_false_missedturnsandcensoring"
+    ],
+    "cohorts": [
+      "allcalendarpanels",
+      "price_known_FSM_known",
+      "price_known_FSM_unconfirmed_or_undefined"
+    ],
+    "overall_auxiliary_composite_improvement_is_sufficient_for_primary_direction_claim": false,
+    "auxiliary_FSM_target_undefined_is_actual_price_unobservability": false
+  },
+  "qualification_and_authority": {
+    "reuse_genuine_base_targets_stats_outputs_and_passed_checks": true,
+    "new_model_function_targets_statistics_source_scopes_INITIAL_gradient_WARM_COLD_required": true,
+    "one_chronological_TRAIN_pass": {
+      "rows": 354550,
+      "batch_rows": 96,
+      "steps": 3694,
+      "tail_rows": 22
+    },
+    "frozen_later_DEV": "June2026reuseddevelopment; noselection/refit/thresholdtuning",
+    "TEST": "July2026onwardsealedandunread",
+    "same_resources": "audit4G512M; NN20G512M/VRAM12GiB; exactsigned+NVML200W andexistingthermal/CPU/pids/lockguards",
+    "whole_new_NN_memory_fit_is_already_proven": false,
+    "live_paper_broker_orders_spending_promotion": false,
+    "execution_authorized_by_draft": false
+  },
+  "explicit_limits": [
+    "Full288continuousnettargets plusissueclose preserveobservedM5pricelevels; predictedconditionalmeansareexpectations, notknownrealizedfuturepaths.",
+    "Marginaldirections/meansdonotdefinejointturnorderorprobabilityofsustainedtrend.",
+    "M5closesdonotresolveintrabarhigh-loworderingorstop-lossfills.",
+    "KnownnetzeroisnotmarketQUIETandnotatradingFLATdecision.",
+    "Missingobservationsandfoldmaturityremaintruthfullymasked; noUNKNOWNtoinventedFLAT.",
+    "TechnicalPASS doesnotprovelearnedpredictivequality/generalization/economicprofit."
+  ]
+}
