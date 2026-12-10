@@ -1817,8 +1817,8 @@ def require_execution(path,sha256,role,*,bound_metadata,**kwargs):
     return _pre_direction_path_training_require_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
 
 
-DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_002.json'),
-    'sha256':'745c1f8d1bbaa17c70b2fcf2b431398e5da6f4f6d6fa68da2a95269f1134e600'}
+DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE={'path':str(EVIDENCE/'M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261210_001.json'),
+    'sha256':'f8fe05aeffe03470da477f29d3b0012c40f260ab299b1f1fbda7151b34aed2e3'}
 DIRECTION_PATH_REBOOT_SCHEMA='gx1_direction_path_physical_reboot_receipt_v1'
 
 
