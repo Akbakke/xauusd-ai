@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-10T19:55:38.934749+00:00",
+  "observed_utc": "2026-12-10T20:09:10.111435+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
+  "status": "HANDOVER_READY_FRESH_INITIAL002_PREPARATION_REQUIRED",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Perform exact INITIAL002 namespace rollover, prove only report/operational source deltas versus preserved DATA, and qualify fresh source/preparer/host before one new INITIAL. No optimizer admitted.",
+  "next_action": "Next agent: start exact INITIAL002 namespace/source rollover and preserved-DATA reuse qualification. No numerical launch is authorized by this handover.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
+    "status": "HANDOVER_READY_FRESH_INITIAL002_PREPARATION_REQUIRED",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
+      "status": "HANDOVER_READY_FRESH_INITIAL002_PREPARATION_REQUIRED",
       "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Perform exact INITIAL002 namespace rollover, prove only report/operational source deltas versus preserved DATA, and qualify fresh source/preparer/host before one new INITIAL. No optimizer admitted.",
+      "next_action": "Next agent: start exact INITIAL002 namespace/source rollover and preserved-DATA reuse qualification. No numerical launch is authorized by this handover.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -49370,7 +49370,7 @@
           }
         },
         "price_fact_work": {
-          "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
+          "status": "HANDOVER_READY_FRESH_INITIAL002_PREPARATION_REQUIRED",
           "design": {
             "path": "/home/andre2/src/GX1_CURRENT/docs/PRICE_FACT_PRIMARY_OBJECTIVE_20261210.json",
             "sha256": "0aa0fec3af5f5b17c581bac6906d2b19b64f1034fe1c02e904750a7c7c9835b0"
@@ -49562,7 +49562,7 @@
             "sha256": "fea61d02edb9477cf7ad7f3f37fbf1ffe0646b197381b09408f148206366786b"
           },
           "training_execution_draft": {
-            "path": "/tmp/gx1_price_fact_training_execution_20261210_DRAFT.py",
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_training_execution_20261210_DRAFT.py",
             "sha256": "8375b7dcc1c6cafc14fdc60402567fd9cfd4caff70190f79f3a7e54827db134f",
             "qualified": false,
             "execution_authority": false
@@ -49803,6 +49803,72 @@
             "existing_private_preparer_rejects_unchanged_DATA_due_to_HEAD_owner_equality": true,
             "original_data_prices_masks_M_model_identity_unchanged": true,
             "namespace_owner_delta_must_be_declared_separately_from_two_reporting_owners": true
+          },
+          "preserved_training_drafts": {
+            "training_execution": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_training_execution_20261210_DRAFT.py",
+              "sha256": "8375b7dcc1c6cafc14fdc60402567fd9cfd4caff70190f79f3a7e54827db134f",
+              "qualified": false,
+              "execution_authority": false
+            },
+            "training_worker": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_training_worker_additions_20261210_DRAFT.py",
+              "sha256": "e30037df14b8b57773dd9348d1aff90459df9e479ac7e6ab9aafb6020db5ecb1",
+              "qualified": false,
+              "execution_authority": false
+            },
+            "training_tests": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/test_price_fact_training_worker_additions_20261210_DRAFT.py",
+              "sha256": "4948d9a6b82d7875fe3bf1577082d977ea845aa3080806646ea447a30629de47",
+              "qualified": false,
+              "execution_authority": false
+            }
+          },
+          "handover": {
+            "status": "READY_FOR_NEXT_AGENT",
+            "requested_by_user": true,
+            "goal_id": "01a2574c-5060-7e32-82b8-183a5387018e",
+            "goal_remains_active_not_complete": true,
+            "working_source_commit": "9d9565ac5ffea4325b404a2e6c34121b34d68129",
+            "artifact_index": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_NEXT_AGENT_ARTIFACTS_20261210_001.json",
+              "sha256": "caf2a119888a58eeef13c68ccc9851d864533df4134c2ad8765e64c306a9722b"
+            },
+            "idle_snapshot": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_NEXT_AGENT_IDLE_SNAPSHOT_20261210_001.json",
+              "sha256": "0fbd18703e571b4b843d50ca8b8b2d9d1463685b2c8825e16c10a9785572e7a0"
+            },
+            "all_subagents_source_stopped": true,
+            "next_launch_host_qualified": false,
+            "next_admissible_action": "SOURCE_PREPARATION_AND_QUALIFICATION_FOR_FRESH_INITIAL002",
+            "new_NN_or_optimizer_plan_admitted": false,
+            "first_source_tasks": [
+              "Roll exact INITIAL identity from consumed001 to fresh002 in canonical execution owner and new immutable scope; preserve DATA001 identity.",
+              "Separate original DATA producer HEAD/Q/owners from current consumer HEAD/Q using exact report-only source equivalence proof; explicitly declare any operational namespace owner delta.",
+              "Preserve original DATA plan/result/terminal/Q/FINAL and all model/input/target/loss facts. No DATA rebuild for report-only changes.",
+              "Qualify only new namespace/reuse/preparation deltas, reuse the already passed19 scorer tests and unchanged earlier checks.",
+              "Prepare new SOURCE, metadata and fresh host/runtime/signed+NVML200W qualification, then exact one-use INITIAL002. Never relaunch INITIAL001."
+            ],
+            "remaining_required_research": [
+              "Complete own7250INITIAL with real16-array archive and21 panels/26 outputs.",
+              "Genuine13-output gradient and ownWARM/COLD full10/RNG qualification.",
+              "One chronological TRAIN pass354550/B96/3694steps/tail22.",
+              "Frozen later JuneDEV6024 with correct observed masks and references."
+            ],
+            "edge_or_profitability_proven": false,
+            "metadata_backup": {
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_NEXT_AGENT_HANDOVER_20261210_001_MANIFEST.json",
+                "sha256": "4cc263012889baabd05d0d6180f0caeab246b0df429457554cadf303154aa5a5"
+              },
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_NEXT_AGENT_HANDOVER_20261210_001_RECEIPT.json",
+                "sha256": "3e582e4bbe2c90eecb5a2a45d4e6a5b023a8ad0a4782cd2eedffbcce38d29915"
+              }
+            },
+            "metadata_backup_members": 37,
+            "artifact_paths_no_longer_require_temporary_storage": true,
+            "handover_checks_passed": true
           }
         },
         "source_qualification_role": "ARCHIVED_6386_PARENT_ONLY_NEW7250_SOURCE_PENDING"
