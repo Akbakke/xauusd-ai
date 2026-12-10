@@ -599,3 +599,92 @@ def test_direction_path_all_current_unknown_keeps_all_future_panels_and_empty_ma
         raw=scored['references'][name]['raw_increment_queries']['5']
         assert raw['known_count']==4 and raw['matched_persistence']['forecast']['known_count']==0
         assert raw['matched_persistence']['persistence']['NLL_status']=='UNKNOWN_NO_SUPPORT'
+
+
+
+def test_direction_path_run_membership_is_causal_and_correctness_keeps_unknowns():
+    from gx1.audit.native_ta_feature_evidence_v1 import _direction_path_run_summary
+    issues=np.arange(6,dtype=np.int64)*TICK;prediction=np.asarray([1,1,0,0,-1,1])
+    truth=np.asarray([1,0,0,1,1,0]);known=np.asarray([1,1,1,0,1,1],bool)
+    report=_direction_path_run_summary(prediction,issues,truth=truth,known=known)
+    other=_direction_path_run_summary(prediction,issues,truth=1-truth,known=known)
+    assert report['contiguous_prediction_runs']==other['contiguous_prediction_runs']==3
+    assert report['max_run_rows']==other['max_run_rows']==2
+    cell=report['causal_run_correctness']
+    assert cell['known_truth_rows']==4 and cell['correct_known_rows']==2 and cell['wrong_known_rows']==2
+    assert cell['unknown_truth_rows']==1 and cell['known_truth_unresolved_forecast_rows']==1
+    assert cell['total_known_truth_rows']==5 and cell['feature_defined_setups_identified'] is False
+
+
+def test_direction_path_complete_leg_pairs_are_deduplicated_by_absolute_times_and_earliest_forecast():
+    from gx1.audit.native_ta_feature_evidence_v1 import _direction_path_two_leg_counts
+    signs=np.zeros((2,48),np.int8);signs[0,2:4]=1;signs[0,4:6]=-1;signs[1,1:3]=1;signs[1,3:5]=-1
+    truth={'issue_ns':np.asarray([TICK,2*TICK]),'increment_sign':signs,'increment_known':np.ones((2,48),bool)}
+    prediction=signs.copy();prediction[0,2]=-1
+    totals={k:{'true_consecutive_leg_pairs':0,'first_leg_all_increments_correct':0,'second_leg_all_increments_correct':0,
+        'both_legs_all_increments_correct':0,'exact_boundary_direction_correct':0,'boundary_censored_pair_windows':0} for k in ('UP_THEN_DOWN','DOWN_THEN_UP')}
+    unique={k:{} for k in totals};_direction_path_two_leg_counts(truth,prediction,0,2,totals,unique)
+    assert totals['UP_THEN_DOWN']['true_consecutive_leg_pairs']==2
+    assert len(unique['UP_THEN_DOWN'])==1
+    value=next(iter(unique['UP_THEN_DOWN'].values()))
+    assert value[0]==TICK and value[1] is False and value[2] is True
+    # An unobserved outer bracket censors the episode, preserving rolling counts.
+    truth['increment_known'][0,1]=False;truth['increment_known'][1,0]=False
+    unique={k:{} for k in totals};_direction_path_two_leg_counts(truth,prediction,0,2,totals,unique)
+    assert not unique['UP_THEN_DOWN'] and totals['UP_THEN_DOWN']['boundary_censored_pair_windows']==2
+
+
+def test_direction_path_coherence_uses_continuous_support_and_always_UP_is_honest():
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    output,truth,_,_=_direction_path_metrics_fixture()
+    output[objective.DIRECTION_PATH_LOGIT_KEYS[1]][:]=10.;output[objective.DIRECTION_PATH_LOGIT_KEYS[2]][:]=10.
+    output[objective.DIRECTION_PATH_LOGIT_KEYS[3]][:]=-20.
+    truth['risk_known_through_ns'][0]=truth['issue_ns'][0]+2*TICK
+    task,stats,_=_direction_path_metadata(truth);scored=_score_direction_path(output,truth,task,stats)
+    panel=scored['references']['model']['per_tf']['M5']['queries']['60']
+    coherence=panel['endpoint_opposite_vs_first_turn_CDF']
+    assert coherence['known_count']==3 and coherence['opposite_exceeds_CDF_count']==3
+    assert coherence['maximum_excess']>.99 and coherence['no_tolerance_threshold_or_trading_rule'] is True
+    always=panel['always_UP_direction_reference']
+    assert always['known_count']==4 and always['accuracy']==.5 and always['Brier']==.5
+    assert always['NLL'] is None and always['NLL_status']=='INFINITE_DETERMINISTIC_WRONG'
+    assert panel['mode_direction']['known_count']==4
+    json.dumps(scored,allow_nan=False)
+
+
+def _primary_direction_comparison_example():
+    def cell(nll,brier,width):
+        confusion=[[0]*(width+1) for _ in range(width)];confusion[0][0]=1;confusion[-1][-2]=1
+        return {'known_count':2,'NLL_sum':2*nll,'NLL':nll,'Brier_sum':2*brier,'Brier':brier,
+            'confusion_true_by_prediction_with_unresolved':confusion}
+    refs={}
+    for name in ('model','own_INITIAL_F32','frozen_TRAIN_F64'):
+        queries={};raw={}
+        for h in range(30,241,5):
+            nll,brier=(1.,.1) if name=='model' else (2.,.4)
+            if name=='model' and h==30:nll,brier=4.,.9
+            mode=cell(nll,brier,2);turn=cell(nll,brier,2);r=cell(nll,brier,3)
+            persistence={'known_count':2,'NLL_sum':None,'NLL':None,'Brier_sum':1.,'Brier':.5}
+            r['matched_persistence']={'forecast':copy.deepcopy(r),'persistence':persistence}
+            queries[str(h)]={'mode_direction':mode,'first_turn_CDF':turn,'event_capture':{'unique_eligible_event_count':1},
+                'matched_direction_persistence':{'forecast':mode,'persistence':persistence},'no_turn_reference':persistence}
+            raw[str(h)]=r
+        refs[name]={'per_tf':{'M5':{'queries':queries}},'raw_increment_queries':raw}
+    return {'references':refs}
+
+
+def test_direction_path_primary_contract_reports_every_lead_without_requiring_every_lead_to_win():
+    from gx1.audit.native_ta_feature_evidence_v1 import direction_path_quality_comparison
+    score=_primary_direction_comparison_example();result=direction_path_quality_comparison(score)
+    assert result['contract']['primary_query_minutes']==list(range(30,241,5))
+    assert result['status']=='PASS_CURRENT_PHASE_PRIMARY_COMPARISONS'
+    assert result['complete_per_query_comparisons']['30']['direction/own_INITIAL_F32/NLL'] is False
+    assert len(result['complete_per_query_comparisons'])==43
+    assert result['full_requested_scope_qualified'] is result['stable_recurring_setups_proven'] is False
+    # Class support is not inferred from numeric proper-score improvement.
+    for ref in score['references'].values():
+        for raw in ref['raw_increment_queries'].values():
+            raw['confusion_true_by_prediction_with_unresolved']=[[0,0,0,0],[0,2,0,0],[0,0,0,0]]
+            raw['matched_persistence']['forecast']['confusion_true_by_prediction_with_unresolved']=copy.deepcopy(raw['confusion_true_by_prediction_with_unresolved'])
+    assert direction_path_quality_comparison(score)['status']=='UNKNOWN_INSUFFICIENT_SUPPORT'

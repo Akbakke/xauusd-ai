@@ -1,0 +1,147 @@
+{
+  "CPU_bottleneck_observation": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_INITIAL_20261209_001_NONBLOCKING_STACK_001.json",
+    "sha256": "e4efdcd60b2483e37b60bc7664f56263072aeafdc2b2aa2c0ee52106868bb5f4"
+  },
+  "DATA_INITIAL_rebuild_required": false,
+  "TEST_used": false,
+  "TRAIN_DEV_or_reboot_performed_in_wave": false,
+  "alignment_audit": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_TRADING_GOAL_ALIGNMENT_20261209_001.json",
+    "sha256": "f216c19f9f1021dd487d8e0402e26be37ec533626f5e6d49eecc0cdd1843c7a2"
+  },
+  "bash_syntax": true,
+  "focused_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_ALIGNMENT_CPU_20261210_001_RECEIPT.json",
+    "sha256": "6378f555b1584147e979439da94daa1fc670d0f1d14ae9b8ce5e63607d30a527"
+  },
+  "focused_tests": 274,
+  "fresh_complete_project_suite_claimed": false,
+  "full_trade_path_stability_generalization_qualified": false,
+  "genuine_INITIAL_FINAL": {
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_INITIAL_20261209_001_FINAL_MANIFEST.json",
+      "sha256": "67e4ba92dc250f941afff8b3d26529bb1f729430893f279ae17278c4a7a0d942"
+    },
+    "receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_INITIAL_20261209_001_FINAL_RECEIPT.json",
+      "sha256": "577a738c34df38f8ba47a24df89aa8c90945592cf9b7c325c8d9325d9cda3d26"
+    }
+  },
+  "genuine_INITIAL_elapsed_seconds": 5893.485865584,
+  "genuine_INITIAL_result": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_INITIAL_20261209_001/RESULT.json",
+    "sha256": "bf91487508111ddfa237baee7efce2073f78977599a8ab947a4736da39815289"
+  },
+  "git_diff_check": true,
+  "independent_diff_review": "direction_target_audit: no concrete issue; same-segment/cohort/causalgrouping/brackets/referenceunits verified; hazard/CDF chunkbounded; unique-pair dictionary scaleswithactualeventuniverse; fullTRAINpeaknotmeasured.",
+  "model_contract_sha256": "ce310ac883c69b2a83522cebaf2891c54e397df92772025518b044d51e644641",
+  "numerical_code_or_objective_changed": false,
+  "physical31function_AST_identical": true,
+  "physical_reboot_operator": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_physical_reboot_20261209_002.py",
+    "sha256": "80f2570537c47b081cef3f5a6104f121fc51151955839164117a93261c2066fa"
+  },
+  "physical_reboot_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_002.json",
+    "sha256": "745c1f8d1bbaa17c70b2fcf2b431398e5da6f4f6d6fa68da2a95269f1134e600"
+  },
+  "preserved_score_replay": {
+    "F64_absolute_tolerance": 1e-10,
+    "F64_relative_tolerance": 5e-12,
+    "actual13rawF32_archive_authentication_bitexact_unchanged": true,
+    "additive_diagnostics_allowed": true,
+    "all_original_fields_required": true,
+    "counts_IDs_status_exact": true
+  },
+  "previous_commit": "562de9bbd713167577daa18ffd6c41f014adf284",
+  "quality_comparison_function": "direction_path_quality_comparison",
+  "quality_contract_function": "direction_path_quality_contract",
+  "quality_controls": [
+    "properFSMdirection andalwaysUP longreference with honestinfiniteNLL",
+    "samecontinuoussupport endpoint/turnCDF coherence magnitudes",
+    "causalforecast-run correctness andunresolved/support reporting",
+    "fullybracketed dedup2legs andexplicitcensoredwindows",
+    "fixed all43M5queries30..240 pooledDIR/raw/turn comparisons;no individualleadmustwin",
+    "native andprimaryM5confidence/adverse panels preservingbothsides/errors/unknowns/ATR units/issueanchor"
+  ],
+  "quality_criteria_source": {
+    "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_ta_feature_evidence_v1.py",
+    "sha256": "860536f17ced54787e9ef9b55746a761e7b312f6b64162d69b4bb033e7071e38"
+  },
+  "remaining": "CurrentHEADQ/MacSOURCE/freshactualPCboot beforeeachWARM,COLD,SCI;genuinegradient/full10/onepass/laterJune report stillrequired.",
+  "schema_version": "gx1_direction_path_alignment_runtime_source_review_v1",
+  "score_chunk_change": {
+    "CPU_seconds": {
+      "4096": 17.856569909999962,
+      "96": 51.94692345899239
+    },
+    "NN_projection_authentication_training_batch_rows": 96,
+    "all_three_complete_reference_reports_equivalent": true,
+    "existing_supported_max": 4096,
+    "from": 96,
+    "full_TRAIN_runtime_speedup_measured": false,
+    "synthetic_rows": 4097,
+    "synthetic_speed_ratio": 2.909121052968929,
+    "to": 4096
+  },
+  "source_files": [
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_hit_opportunity_frozen_eval_v1.py",
+      "sha256": "3ec21511e7d2308776a3cb9675f39d5c17c1d1e15f250ca9b7bd7a0a95d61dab"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_hit_opportunity_study_v1.py",
+      "sha256": "0c92f8cf8b7da43d978c12e4fc1bf01354f0689b5cd3ab4e7e291c38be08f588"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_ta_feature_evidence_v1.py",
+      "sha256": "860536f17ced54787e9ef9b55746a761e7b312f6b64162d69b4bb033e7071e38"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py",
+      "sha256": "6bf07e1c5ac175d135e099791d6e0f2463b8105d290cf91822607ecaae6a09f6"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_frozen_dev_v1.py",
+      "sha256": "00a5e1f9002d1dcd827f6ad45504e762a6fc3945a9b98437008d57637a40ec6b"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_execution_v1.py",
+      "sha256": "fbf978dccf9f586ae26dda4ca2795951ac89aa5112716326b356c4a3fa2a0fdc"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_metrics_v1.py",
+      "sha256": "599d6c682e919d42991666349cfdfb45551ad15384deeb0a5deeed82ea16f0bc"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_training_v1.py",
+      "sha256": "c4f9aa9b82780ffc38082ac45630d333186b6364f38c60e7cad09b7af1e9615f"
+    },
+    {
+      "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_dynamic_transition_worker_v1.py",
+      "sha256": "769e19a14f188b8eaceef1fcc27b8ff75e9ed4d9146c2ed1015703277298a7f6"
+    }
+  ],
+  "stale_path_scan": true,
+  "status": "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
+  "supplemental_collector": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_direction_path_host_inventory_20261209_001.py",
+    "sha256": "e24fc071f45af27766e278b6e63701787f9ff0328f9def1f06daafbd9e096698"
+  },
+  "supplemental_collector_CPU_receipt": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_HOST_INVENTORY_FOCUSED_CPU_20261209_001_RECEIPT.json",
+    "sha256": "a0c1f988c10ab2913e7bfea8c273cad7f7ffb0af1c49481d99e231e9a9f7e5e9"
+  },
+  "supplemental_collector_source_scope": {
+    "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_PATH_HOST_INVENTORY_SOURCE_SCOPE_20261209_001.json",
+    "sha256": "89ecd3b2f5f8f529c1c846f75dae781524412d3c1a2699ef07279b3df50af95c"
+  },
+  "syntax_python_files": 9,
+  "unchanged_four_math_owners": {
+    "gx1/contracts/market_state_native_m5_targets_v1.py": "7d4d8d288d6137bff0997362b614fafd37d3de042c49a488b5d4fc05a2f452e9",
+    "gx1/contracts/market_state_ta_integrated_objective_v1.py": "bbebba22500e02a04b52c78314b31f82a7d43add3460f89b8344f839e4586210",
+    "gx1/contracts/native_m5_low_adverse_targets_v1.py": "24d9412d5299a89c8dfb2a24f9e1c10b3eac2efb0fe56145f13906c8ba6aeb25",
+    "gx1/models/native_m5_low_adverse_mean_v1.py": "3efc93d48467d0331d716265e61afbaf62cd588305efbebdc2bc43108dcd851a"
+  }
+}

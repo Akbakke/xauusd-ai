@@ -570,3 +570,93 @@ def test_direction_path_optimizer_gate_opens_only_training_flags_for_exact_role(
     policy['full_epoch_training_allowed']=True
     with pytest.raises(ValueError,match='DIRECTION_PATH_TRAINING_ROLE_GLOBAL_FLAGS'):
         owner._direction_path_training_gate(policy,plan,binding,admitted=admitted)
+
+
+def direction_score_chunk_case(n=4097):
+    """Minimum cohort crossing the CPU score bound; synthetic compact truth only."""
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    tick=300_000_000_000;sample,_=direction_truth_case();rows=np.arange(n,dtype=np.int64)
+    truth={key:value[rows%8].copy()for key,value in sample.items()}
+    # Both chunks contain complete months and a tail; source/issue axes stay strict.
+    start=int(np.datetime64('2024-01-25T00:00','ns').astype(np.int64))
+    truth['issue_ns']=start+rows*tick;truth['source_rows']=100+rows
+    truth['endpoint_source_rows']=truth['source_rows'][:,None]+np.asarray(objective.DIRECTION_PATH_STATE_HORIZONS,np.int64)[None]//5
+    current_known=truth['current_direction_known']
+    truth['current_activity_known'][:]=(rows%8!=6)[:,None]
+    truth['current_activity'][:]=truth['current_activity_known']&((rows%3==0)[:,None])
+    truth['current_up'][:]=current_known&((rows%2==1)[:,None])
+    truth['current_increment_known'][:]=rows%8!=7
+    truth['current_increment_sign'][:]=(rows%3-1).astype(np.int8)
+    # Negative windows include early censoring; positives share one real event
+    # across many issues, including the 4096 boundary and its final single row.
+    risk_steps=np.where(rows%8==2,1,288)
+    truth['risk_known_through_ns'][:]=np.where(current_known,truth['issue_ns'][:,None]+risk_steps[:,None]*tick,-1)
+    seen=truth['first_event_observed'];seen[-1]=True
+    event_rows=100*(rows//100+1);event_clock=start+event_rows*tick
+    truth['first_event_time_ns'].fill(-1);truth['first_event_source_rows'].fill(-1);truth['first_event_id'].fill(b'')
+    truth['first_event_time_ns'][seen]=np.broadcast_to(event_clock[:,None],seen.shape)[seen]
+    truth['first_event_source_rows'][seen]=np.broadcast_to((100+event_rows)[:,None],seen.shape)[seen]
+    for row in np.flatnonzero(seen.any(axis=1)):
+        for tf in range(5):truth['first_event_id'][row,tf]=f'chunk-event-{row//100}-{tf}'.encode()
+    # Both opposite legs, known exact zero and truly unknown raw intervals.
+    signs=np.zeros((n,48),np.int8);signs[:,:2]=1;signs[:,2:4]=-1;signs[:,5:7]=-1;signs[:,7:9]=1
+    signs[rows%2==1]*=-1;known=truth['increment_known']
+    truth['increment_sign'][:]=np.where(known,signs,0)
+    truth['increment_move_price'][:]=np.where(known,signs.astype(np.float64),np.nan)
+    task,stats,_=_direction_path_metadata(truth)
+    output={}
+    for index,(key,shape)in enumerate(zip(owner.DIRECTION_PATH_KEYS,DIRECTION_SHAPES)):
+        row_value=((rows%31).astype(np.float32)/np.float32(5)-np.float32(3)).reshape(n,*([1]*len(shape)))
+        query_value=np.linspace(-.6,.7,int(np.prod(shape)),dtype=np.float32).reshape(1,*shape)
+        output[key]=(row_value+query_value+np.float32(-5 if index==3 else index/13)).astype(np.float32)
+    return output,truth,task,stats
+
+
+def _assert_direction_score_panels_equal(actual,expected,path='report'):
+    """Keep every panel, float and count; only summation order may differ."""
+    import math
+    assert type(actual)is type(expected),path
+    if isinstance(actual,dict):
+        assert actual.keys()==expected.keys(),path
+        for key in actual:_assert_direction_score_panels_equal(actual[key],expected[key],path+'.'+str(key))
+    elif isinstance(actual,list):
+        assert len(actual)==len(expected),path
+        for index,(left,right)in enumerate(zip(actual,expected)):
+            _assert_direction_score_panels_equal(left,right,path+'['+str(index)+']')
+    elif isinstance(actual,float):
+        assert math.isfinite(actual)and math.isfinite(expected),path
+        assert math.isclose(actual,expected,rel_tol=5e-12,abs_tol=1e-10),(path,actual,expected)
+    else:assert actual==expected,(path,actual,expected)
+
+
+def test_direction_path_score_4096_chunk_matches_96_complete_panels_and_records_CPU_timing(record_property):
+    import json
+    import time
+    from gx1.audit.native_ta_feature_evidence_v1 import direction_path_score_sums
+    output,truth,task,stats=direction_score_chunk_case();reports={};elapsed={}
+    assert len(truth['issue_ns'])==4097 and len(truth['issue_ns'])%4096==1
+    for chunk in(96,4096):
+        started=time.perf_counter()
+        reports[chunk]=direction_path_score_sums(model_output=output,direction_truth=truth,
+            task_contract=task,fit_statistics=stats,fold_upper_ns=task['fit_cutoff_ns'],chunk_rows=chunk)
+        elapsed[str(chunk)]=time.perf_counter()-started
+        assert elapsed[str(chunk)]>0
+    record_property('direction_path_CPU_score_seconds',json.dumps(elapsed,sort_keys=True))
+    print('DIRECTION_PATH_CPU_SCORE_CHUNK_BENCHMARK '+json.dumps({'rows':4097,'seconds':elapsed},sort_keys=True))
+    small=reports[96];large=reports[4096]
+    assert small['chunk_rows']==96 and large['chunk_rows']==4096
+    _assert_direction_score_panels_equal({k:v for k,v in small.items()if k!='chunk_rows'},
+        {k:v for k,v in large.items()if k!='chunk_rows'})
+    assert set(large['references'])=={'model','own_INITIAL_F32','frozen_TRAIN_F64'}
+    for reference in large['references'].values():
+        for tf in('M5','M15','H1','H4','D1'):
+            query=reference['per_tf'][tf]['queries']['1440']
+            assert set(query['state_coarsened']['calendar_months'])=={'2024-01','2024-02'}
+            assert query['state_coarsened']['known_count']>query['state4']['known_count']>0
+            assert query['event_capture']['unique_eligible_event_count']==41
+            assert query['matched_persistence']['state4']['forecast']['known_count']>0
+        raw=reference['raw_increment_queries']['25']
+        assert raw['known_count']==int(truth['increment_known'][:,4].sum())
+        assert all(len(panel['bins'])==10 for panel in raw['reliability_10_fixed_bins'])
+        assert reference['rolling_two_leg_correctness']['UP_THEN_DOWN']['true_consecutive_leg_pairs']>0
+        assert reference['rolling_two_leg_correctness']['DOWN_THEN_UP']['true_consecutive_leg_pairs']>0

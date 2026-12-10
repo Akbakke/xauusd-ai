@@ -1,71 +1,76 @@
-# CURRENT HANDOVER — GX1, 09.12.2026
+# CURRENT HANDOVER — GX1, 10.12.2026
 
-Status eies av NEXT_RUN_POLICY.json, current_work.direction_low_adverse_work.direction_path_work.
-Aktivt mål01a2574c-5060-7e32-82b8-183a5387018e: egenINITIAL, gradient/COLD, én TRAIN-pass,
-fryst senere juni-DEV og ærlig kvalitetsrapport. Målet er ikke oppnådd ved tekniskPASS.
-Arbeid bare /home/andre2/src/GX1_CURRENT, work/gx1-current. ConsumerHEAD60320185d.
-Nye TRAIN/DEV-konsumenter har257latest fokusertePASS og uavhengig source-review; kode committet og alle tre phaseQ er publisert. Ingen NN/optimizer er startet.
-Alle seks globale porter er false. Ingen aktiv/prepared numeriskjobb. Root eier policy/launch.
-Brukeren har eksplisitt bedt root fortsette og restarte uten nye tillatelsesspørsmål.
+Eneste arbeidsstatus: NEXT_RUN_POLICY.json → current_work.direction_low_adverse_work.direction_path_work.
+Arbeid bare /home/andre2/src/GX1_CURRENT, work/gx1-current. Pushet numeriskHEAD562de9bbd;
+aktuell alignment/runtime-wave er CPUkvalifisert, commit/currentTRAIN-DEV-Q gjenstår.
+Mål01a2574c-5060-7e32-82b8-183a5387018e aktivt. Ingen numeriskjobb aktiv; alle seks globale
+porterfalse. DATA og egenINITIAL er faktisk ferdige/qualified/physicalFINAL. IngenWARM,
+COLD, SCI eller nyDEV er planpublisert/claimed. Root eier policy, launch og integrering.
 
-RETNING FØR INNGANG. Ny vurdering ved hver lukketM5;261 aktive signaler med genuine
-M5/M15/H1/H4/D1-sekvenser og åtte familier/fire tekniske D1-felt. Ingen200-cutoff.
-UP10min→DOWN10min er to riktige forløp også ved netto0. M5-kadens krever ikke handel.
-Design docs/DIRECTION_PATH_LEARNING_CONTRACT_20261209.json (ba71decdf):49 statequeryer
-5..240min og1440 på femTF,288 betingede M5-turnhazards til1440,48 rå M5-prisintervaller.
-2321 scalaroutputs/13predarrays; old50/all35MFE/preMAE bevares. Native20 er afledte
-state/CDF-visninger, ingen ekstra NN/tapsobs. Fintforløp til4t;1440state/førsteevent er ikke
-full døgnbane eller flerdøgnsprognose. Ingen ny støyterskel, nyttvekt, fastSL eller maxhold.
+BRUKER10Dec: Enkel strategi med robust positivnettofordel er sluttmålet; etpar enkle
+regler kan være nok. Modellen skal finne/gjenkjenne gjentakende situasjoner. Alle261signals
+ogM5/M15/H1/H4/D1 beholdes, men korrekthet vedhvertminutt/allehorisonter erikke suksesskrav.
+Aktuellfase erretningførEntry. Kostnader, tap, motbevegelser, feil ogåpneposisjoner måmed i
+senere strategibevis. Avgrenset forskningsrunde/tekniskPASS erikke bevistlønnssomstrategi.
+Ingen nyregel-/terskelsøk,HPO,ekstraepoch ellerhandelsautoritet er gittavdennepresiseringen.
 
-Faktisk inputreview9879e7fb/targetgap687a12bc står i policy. Local96M5, MTF16/64/96/96/252,
-fullt kausale lukkedevinduer. Mean+last-familiehistorier blandes med axial/crossTF/global
-attention. Felles M5pris/ATR for M5/H1-ekstremavstander er målt; ingen eksplisitt konfluens-
-feature eller bevist lært konfluens. Alias er ikke nye uavhengige indikatorer. Forwardkobling
-og syntetiskPASS beviser ikke featureverdi, stabil sikkerhet, generalisering eller økonomi.
+Forecast native_m5_direction_path/ce310ac8:2321scalar/13pred,old50/all35MFE-preMAE bevart.
+49statequeries(5..240step5+1440)×5TF,288first-oppositehazards×5TF,48rawM5legs.
+AlleFSMs bruker sammeM5close medegenkausalTFATR;ikkeventetilnestenativeTFclose.
+UP10→DOWN10 bevares selvnetto0. Finbane til4t;1440tilstand+førsteturn erikke fulldøgns-
+ellerflerdøgnsbane. QUIET,exactzeroNEUTRAL,UNKNOWN og avståelse erulike. IngenfastSL/maxhold.
+Inputreview9879e7fb:261/75ctx/1cat/256MTF,8familier+4nativeD1. Local96M5;MTF16/64/96/96/252.
+Mean+last→40tokens/axial/crossTF/globalfusion;ingenbevistfullbaralignment/featureutility.
 
-NY DATA001 ER FAKTISK KVALIFISERT, aldri relanser:
+DATA001:source58e413d8,plan04e0b661,RESULT714d702c/TERMINAL0f032538;reviewfc873915/16PASS.
+FINAL19 499d1cbc/7caffb39 faktiskMacFSYNC. Compact22target1ba6258b/stats6f7110ce.
+FullM151128535 nested direction_path_fit_statistics;topM11931025 erold50.2270/2271priors
+FITTED,quietUP,D1,h1440N0 er UNFITTED(.5). Ikke gjentaDATA:alle4mathowners erbyteuendret.
+INITIAL001:planb206279c/Qa217bb21,head562,354550/3694/0updates/15IO,98.22min.
+RESULTbf914875/TERMINAL9ccc9a8d/launch5893.49s source+policybookendstrue.
+Egen13F32factorequality/native20CDF_F64/RNG/nonmutation;review21checks/d922ff00.
+FINAL24 67e4ba92/577a738c fysiskMacFSYNC/readback. Gateclosed1/1/0. Aldri relanser.
+Modell/INITIALrefobjektiv0.6313630335260343;F64prior0.6313630335255072 eravrunding,ikkelæring.
+
+Treuavhengige alignmentaudits f216c19f: ingenbekreftetlabel/klokkefeil; egnet avgrenset
+retningsforsøk, ikkefulltradingkvalifikasjon. Nybølge leggerkunmålekontroller til:
+FSMdireksjon/persistens/alwaysUP,koherensmagnituder,sanntidsprognoseløpskorrekthet,
+fulltbracketed2legdedup medcensorgrenser,fastpooledM5lead30..240DIR/raw/turn,
+confidence+begge realiserteMFE/preMAE-sider/feil/unknown/ties/egneATRenheter.
+PrimærcomparisonsPASS erdiagnostikk,ikkeport somavviserengodselektivstrategi ellerbeviser
+stabilitet/fellesbane/generalisering/økonomi. June er reusedDEV;fullscopeflags forblirfalse.
+
+MåltCPUflaskehals:readoutfortsatt i direction_path_score_sums etterGPUforwards;stacke4efdcd6.
+KunCPUscorechunks96→eksisterendestøttet4096. NNB96/projection/INITIALauth erfortsatt96.
+CPU00110Dec:274/274PASS,82.009s,source/policybookendstrue;receipt6378f555.
+På4097syntetiskerader/to måneder:51.9469s→17.8566s,2.909×;allekomplette3refpaneler likemed
+F64toleranse. IngenmåltfullTRAINspeedup ennå. AlloriginalINITIALscorefelt replayes rekursivt,
+counts/IDs/status exact;F64rel5e-12/abs1e-10;actual13F32autentiseringerfortsattbitexact.
+Memory:hazard/CDFchunkbounded,ingenhelN×5×288F64;uniklegdictvoksermedeventunivers.
+FullTRAINpeak under20G erikkebevistavn4097test. Alleopprinnelige maskinvakter beholdes.
+
+MåltSearchFilterHost-blokkering erløstmedstramtprivatpredikat,ikketjenestestopp.
+Collectore24fc071/scope89ecd3/25CPU-PASSa0c1f988/actualhost004767713(all0).
+Eksaktsignertchild+forelder+SCMWSearchLocalSystem+samme250msPID/CIMsnapshots+CPU0,
+Session0,ingenbarn/vindu;annen/manglende/aktivtilstand forblirUNKNOWN.
+SupplementalSOURCE8 cb4136ce/be432309 og hostreadback31f37f68 erMacfysisk.
+NyPHYSscope745c1f8d/helper80f25705 binderdette;31funksjoner ASTidentiskmedforrige4d.
+Kunexecution-scopepekerendret. Gamle12a/4d/original214/allekvitteringer erurørt.
+
+Neste:commit/push/samme4mathkontrakt,kvalifisert315currentHEADTRAIN+DEVQ, deretter
+NYFYSISKPCBOOT førHVER WARM/COLD/SCIrolle,helehostidle/nyboot/signert+NVML200W.
+Gjenbrukce31DATA oggenuineINITIALbf914;ingenNNbaseline/Datarebuild forrapport/chunk/OSpeker.
+WARM2steps/3forwards214+gradient10grupper;COLD1tail22/full10bitexact;SCIénkronologiskpass
+3694updates+3694readout/15CP,freshseed20260911/B96/lr1e-4/wd1e-4/clip1;ingenINITIALvekter
+somSCIinitializer. FrystJune6024/63/tail72/37target/13pred/0updates. Ingenekstraepoch/HPO.
+
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001
-SOURCEscope58e413d8; DATAplan04e0b661; source-Qa7/0afca09d; COMPLETE49.3s/0NN/0optimizer.
-RESULT714d702c/TERMINAL0f032538; uavhengig JSON-reviewfc873915/16PASS.
-Own compact22target1ba6258b, fitstats6f7110ce, modelce310ac8; fullM151128535 ligger nested i
- direction_path_fit_statistics. Top globalM11931025 er fortsatt old50 og skal ikke brukes
-som samlet nevner.2270/2271priorerFITTED;quietUPD1@1440N0 er UNFITTED(.5),ikke lært.
-FINAL19medlemmer499d1cbc/7caffb39 er fysiskMacFSYNC/readback. Alle originale kvitteringer
-beholdes. Matematisk4eiere/modellce31 er uendret i nye TRAIN/DEV-konsumenter; ikke gjenta
-DATA bare fordi konsumentkoden får ny HEAD. Egen2321INITIAL er fortsatt ikke målt.
-
-TRAINscope1c3b25fb, PHYSscope4ecc37d7, DEVscopeb839da5c er source-only, ingen kjøreautoritet.
-Nye TRAINnavn M5_DIRECTION_PATH_{WARM,COLD,SCI}_20261209_001; INITIAL/DEV egne001navn.
-WARM2updates/3forwards214rader; COLD1tail22/full10+outside; SCI3694updates+3694readout=
-7388forwards/15CP, seed20260911/B96/tail22/én kronologiskpass. Ingen INITIALvekter som
-SCIstart. INITIAL13 skal autentiseres helt og komprimeres til målte F32-konstanter førfit.
-DEVjuni6024/63B96/tail72/0updates; fullpreJulyFSM brukes kausalt forjunifasit, ikke TRAIN-Jan-
-states som erstatning. Matched proper scores motINITIAL/TRAIN/persistens, ingen ny utvalgsregel.
-
-Neste: ferdigstill kilde, globalSOURCEPAUSE, én fokusert CPU-bølge og minste målte rettelse;
-syntax/stale-path/diffcheck, ny source-review/commit/push/Q til faktisk HEAD. Bevar DATAQs
-opprinnelige review; nyfase får eget review. Metadatahelperfee2 for INITIAL skal ha egen
-host_inventory+metadatareceipt+alle metadata_preparation_dependencies eksplisitt i fysisk
-SOURCE-konfig og verifisertMacmanifest (a5a source_refs følger ikke dette feltet automatisk).
-Deretter fersk hostidle/runtime/signed+NVML200W, metadata18inputs/15IO, preflight, fysisk
-SOURCE/Mac, INITIAL354550/3694forwards/0updates. INITIAL har eksisterende9000/8970tak.
-Etter genuine review/FINAL: NY FYSISK PCBOOT før HVER WARM/COLD/SCIoptimizerrolle, exact
-nonforce engangsdispatch med helmaskin tomgang og ny signed200W. Til slutt fryst juni-DEV.
-
-Én capped CURRENTjobb; kilde/policy fryst under kjøring. DATA/CPUaudit4G/512M/CPU0–7/thread1;
-NN20G/512M/8tråder/affinity0–18/pids128/VRAM12GiB/CPU80C125W/GPU75C/mem80C.
-Actualsigned+NVML200W før NN; monitor250Wvakt er uendret. Stabile langturer sjekkes15–30min
-eller sjeldnere, ingen minuttvis modellpolling eller fyllarbeid. SSHgx1-3090/Ubuntu-22.04.
-Siste måltePCboot19/12:59:23.5UTC, WSL256388d1; ikke ny tomgangsklarering. Collector12a30d47/
-identity214f00f3 beholdes; ingen løsere klassifisering, tjenestestopp eller force for PASS.
-Mac=/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
-TEST frajuli forseglet, juni reusedDEV. GC/26mMBP/57eksternmakro utsatt, ikke varigfjernet;
-M1 stengt. Ingen Entry/Exit/live/paper/broker/ordre/spending/promotion. Ingen DATA/RUNS-
-sletting uten retentioneier.33privateOOFplaner urørt. Stående push til Akbakke/xauusd-ai/
-work/gx1-current gjelder kode/docs/aggregat, aldri rådata/vekter/secrets/force.
-
-ConsumerCPU001:257tests/254PASS/3fixtureFAIL; bare schemafelt i én test er rettet,3/3repeatPASS i002. Kvitteringer63596f52/214e8fd1 beholdes; ingen produksjonsrettelse. Review2e860c10; fysiskhelper31funksjoner namespace-normalisert AST-identisk. Matematisk4eiere er byteuendret.
-
-CurrentconsumerHEAD60320185d4904657667bc77c7052b7090940fe8b; INITIAL/TRAIN/DEV Q refs er i policy, alle binder315eiere/sammece31. Alle porter fortsattstengt; nesteegenINITIAL18input/15IO.
-
-Målt metadata-blocker: Windows7desimal-UTC feilet iPython3.10 førPLAN/CLAIM/NN. Initialhelper002/90e1788f og fellesbootparser normaliserer bare lokalparse, originaltidsstrenger bevares. Execution230/230PASS inkl5nye precisiontests; kvittering039d3f1c. Ingen DATA-/modellendring. Nye phaseQ til nyHEAD kreves førlaunch; gamleQf499/5459/6718 er source-only og uconsumert. EgenINITIALplan finnes ennåikke.
+Mac=/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001
+SSHgx1-3090/Ubuntu-22.04. Sisteverifiserteboot19/WSL256388d1 erikkeferskclearance.
+ÉncappedCURRENTjob;NN20G/512M/8threads/affinity0–18/pids128/VRAM12GiB/CPU80C125W/
+GPU75C/mem80C;actual200W,monitor250Wvaktuendret. Audit4G/512M/CPU0–7/thread1/pids64.
+Frystsource/policy underkjøring. Stabillangtur15–30mincheck,ingenminuttmodellpolling/fyllarbeid.
+TESTfraJuly forseglet. GC/26mMBP/57eksternmakro utsattikkevarigfjernet;M1stengt.
+Ingenlive/paper/broker/ordre/spending/promotion. IngenDATA/RUNSsletting utenretentioneier.
+33privateOOFplaner urørt. Pushkode/docs/aggregat/internepaths tilAkbakke/xauusd-ai/work/gx1-current
+står,aldri rådata/vekter/secrets/force. SOURCE-Q girikkealene faktiskkjøreautoritet.

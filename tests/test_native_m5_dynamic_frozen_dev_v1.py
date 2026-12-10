@@ -516,3 +516,44 @@ def test_direction_path_DEV_keeps_protected_environment_runtime_and_signed200W(m
     with pytest.raises(ValueError,match='LIVE_RUNTIME'):contract.direction_path_dev_require_execution(path,'0'*64,**kwargs)
     bound['live_runtime']={};kwargs['power_check']=lambda _:{'exact_power_verified_before_NN':True,'target_power_limit_w':199}
     with pytest.raises(ValueError,match='ACTUAL_SIGNED_200W'):contract.direction_path_dev_require_execution(path,'0'*64,**kwargs)
+
+
+
+def _direction_adverse_example():
+    n=4;issue=np.arange(n,dtype=np.int64)*300_000_000_000+contract.LOWER_NS;rows=np.arange(n,dtype=np.int64)
+    truth={'issue_ns':issue,'source_rows':rows,'state_direction_known':np.ones((n,5,49),bool),
+        'state_up':np.broadcast_to(np.asarray([1,0,1,0],bool)[:,None,None],(n,5,49)).copy()}
+    truth['state_direction_known'][3]=False
+    values=np.arange(n*35,dtype=np.float64).reshape(n,5,7);known=np.ones((n,5,7),bool)
+    known[1,0,3]=False;values[1,0,3]=np.nan
+    ctx={'direction_truth':truth,'target':{'issue_ns':issue.copy(),'source_rows':rows.copy(),'target_atr':values,'target_mask':known}}
+    output={'direction_path_activity_logit':np.zeros((n,5,49),np.float32)}
+    for key in ('direction_path_quiet_up_logit','direction_path_active_up_logit'):
+        output[key]=np.broadcast_to(np.asarray([2.,2.,0.,-2.],np.float32)[:,None,None],(n,5,49)).copy()
+    return output,ctx
+
+
+def test_direction_path_DEV_confidence_adverse_join_retains_wrong_unknown_and_both_realized_sides():
+    output,ctx=_direction_adverse_example();report=worker.direction_path_dev_direction_adverse({'model_F32':output},ctx)
+    panel=report['references']['model_F32']['native_timeframe_context']['M5'];bins=panel['fixed_confidence_bins']
+    assert len(bins)==10 and sum(x['row_count'] for x in bins)==4
+    groups={x['direction_status']:x for x in bins[8]['groups']}
+    assert groups['CORRECT_DIRECTION']['row_count']==groups['WRONG_DIRECTION']['row_count']==groups['UNKNOWN_DIRECTION_TRUTH']['row_count']==1
+    wrong=groups['WRONG_DIRECTION']['outcomes_both_sides']
+    assert wrong['MFE_UP']['mean']==36. and wrong['MFE_DOWN']['mean']==39.
+    assert wrong['preMAE_U_UP']['known_count']==0 and wrong['preMAE_U_UP']['unknown_count']==1 and wrong['preMAE_U_UP']['mean'] is None
+    assert bins[5]['groups'][0]['direction_status']=='UNRESOLVED_FORECAST'
+    assert report['both_realized_sides_retained_no_future_winner_filter'] is True
+    assert report['threshold_fit_or_trading_rule'] is False
+    assert report['units']=='risk_truth_horizon_TF_issue_causal_ATR_old35'
+    primary=report['references']['model_F32']['primary_M5_by_risk_horizon']['H1']
+    assert primary['forecast_timeframe']=='M5' and primary['query_minutes']==60
+    assert primary['risk_truth_horizon_tf']=='H1' and primary['risk_units']=='H1_issue_causal_ATR'
+    primary_groups=primary['fixed_confidence_bins'][8]['groups']
+    assert next(x for x in primary_groups if x['direction_status']=='WRONG_DIRECTION')['outcomes_both_sides']['MFE_UP']['mean']==50.
+
+
+def test_direction_path_DEV_adverse_join_rejects_mismatched_existing_axes():
+    output,ctx=_direction_adverse_example();ctx['target']['source_rows'][0]+=1
+    with pytest.raises(RuntimeError,match='COMMON_ISSUE_AXIS'):
+        worker.direction_path_dev_direction_adverse({'model_F32':output},ctx)

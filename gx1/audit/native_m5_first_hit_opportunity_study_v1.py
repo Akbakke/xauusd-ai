@@ -2871,7 +2871,7 @@ def _direction_path_readout(model,ctx,counts,root):
         reference[key]=np.broadcast_to(np.log(p)-np.log1p(-p),(n,*shape))
     scores=evidence.direction_path_score_sums(model_output=own,direction_truth=ctx['direction_truth'],
         task_contract=ctx['direction_task'],fit_statistics=ds,fold_upper_ns=ctx['task']['fit_cutoff_ns'],
-        reference_outputs={'own_INITIAL_F32':own,'frozen_TRAIN_F64':reference},chunk_rows=96)
+        reference_outputs={'own_INITIAL_F32':own,'frozen_TRAIN_F64':reference},chunk_rows=4096)
     _count(counts,'score_calls',3)
     full=_direction_path_full_objective(base_scores,scores,ds)
     saved=old._publish_qualification_npz(root,'INITIAL_PREDICTIONS.npz',prediction)
@@ -3187,6 +3187,25 @@ def _direction_path_gradient_probe(model,optimizer,ctx,counts):
     _count(counts,'gradient_probe_calls');return report
 
 
+def _direction_path_preserved_score_equal(observed,preserved):
+    """Replay every preserved field; CPU chunk reduction permits only F64 rounding.
+
+    Additional diagnostic keys do not alter the authentic INITIAL result. Raw
+    thirteen-field INITIAL arrays remain bitexact-authenticated separately.
+    """
+    import math
+    if type(preserved)is dict:
+        return type(observed)is dict and all(key in observed and
+            _direction_path_preserved_score_equal(observed[key],value)for key,value in preserved.items())
+    if type(preserved)is list:
+        return type(observed)is list and len(observed)==len(preserved)and all(
+            _direction_path_preserved_score_equal(a,b)for a,b in zip(observed,preserved))
+    if type(preserved)is float:
+        return type(observed)is float and math.isfinite(observed)and math.isfinite(preserved)and math.isclose(
+            observed,preserved,rel_tol=5e-12,abs_tol=1e-10)
+    return type(observed)is type(preserved)and observed==preserved
+
+
 def _direction_path_trained_readout(model,ctx,counts,root,initial,initial_ref):
     import torch,hashlib
     from gx1.models import native_m5_low_adverse_mean_v1 as model_owner
@@ -3217,9 +3236,9 @@ def _direction_path_trained_readout(model,ctx,counts,root,initial,initial_ref):
         reference[key]=np.broadcast_to(np.log(probability)-np.log1p(-probability),(n,*shape))
     scores=evidence.direction_path_score_sums(model_output={key:prediction[key]for key in DIRECTION_PATH_KEYS},direction_truth=ctx['direction_truth'],
         task_contract=ctx['direction_task'],fit_statistics=ds,fold_upper_ns=ctx['task']['fit_cutoff_ns'],
-        reference_outputs={'own_INITIAL_F32':{key:ctx['initial_reference'][key]for key in DIRECTION_PATH_KEYS},'frozen_TRAIN_F64':reference},chunk_rows=96)
+        reference_outputs={'own_INITIAL_F32':{key:ctx['initial_reference'][key]for key in DIRECTION_PATH_KEYS},'frozen_TRAIN_F64':reference},chunk_rows=4096)
     need(base_scores['references']['own_INITIAL_F32']==initial['readout']['base_joint50_metrics']['references']['model_F32']
-        and scores['references']['own_INITIAL_F32']==initial['readout']['direction_path_metrics']['references']['model'],
+        and _direction_path_preserved_score_equal(scores['references']['own_INITIAL_F32'],initial['readout']['direction_path_metrics']['references']['model']),
         'DIRECTION_PATH_AUTHENTIC_INITIAL_SAME_FULL_TRAIN_REFERENCE')
     full=_direction_path_full_objective(base_scores,scores,ds);_count(counts,'score_calls',4)
     saved=old._publish_qualification_npz(root,'TRAIN_FINAL.npz',prediction)

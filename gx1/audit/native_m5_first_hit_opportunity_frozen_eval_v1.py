@@ -1503,6 +1503,55 @@ def direction_path_dev_parent_acceptance(references):
         'threshold_or_checkpoint_selection': False, 'economic_edge_proven': False}
 
 
+def direction_path_dev_direction_adverse(outputs,ctx):
+    # Descriptive arithmetic on already decoded truth; no fit, selector or IO.
+    truth=ctx['direction_truth'];legacy=ctx['target'];issues=truth['issue_ns'];n=len(issues)
+    need(np.array_equal(issues,legacy['issue_ns']) and np.array_equal(truth['source_rows'],legacy['source_rows']),
+        'DIRECTION_PATH_DEV_ADVERSE_COMMON_ISSUE_AXIS')
+    y=legacy['target_atr'];known=legacy['target_mask']
+    need(y.shape==known.shape==(n,5,7),'DIRECTION_PATH_DEV_ADVERSE_OLD35')
+    coordinate_names=('terminal','MFE_UP','preMAE_L_UP','preMAE_U_UP','MFE_DOWN','preMAE_L_DOWN','preMAE_U_DOWN')
+    timeframes=('M5','M15','H1','H4','D1');result={}
+    neg=lambda z:-np.logaddexp(0.,z);pos=lambda z:-np.logaddexp(0.,-z)
+    for name,output in outputs.items():
+        native={};primary={}
+        for j,(tf,h,q) in enumerate(zip(timeframes,(5,15,60,240,1440),(0,2,11,47,48))):
+            for view,direction_j in ((native,j),(primary,0)):
+                a,b,c=(output[k][:,direction_j,q].astype(np.float64) for k in ('direction_path_activity_logit','direction_path_quiet_up_logit','direction_path_active_up_logit'))
+                logup=np.logaddexp(neg(a)+pos(b),pos(a)+pos(c));logdown=np.logaddexp(neg(a)+neg(b),pos(a)+neg(c))
+                mode=logup-logdown;forecast=np.where(mode==0,0,np.where(mode>0,1,-1));probability=np.exp(logup)
+                confidence=np.maximum(probability,1-probability);bins=np.minimum((confidence*10).astype(np.int64),9)
+                dk=truth['state_direction_known'][:,direction_j,q];up=truth['state_up'][:,direction_j,q]
+                status=np.where(forecast==0,'UNRESOLVED_FORECAST',np.where(~dk,'UNKNOWN_DIRECTION_TRUTH',np.where((forecast>0)==up,'CORRECT_DIRECTION','WRONG_DIRECTION')))
+                cells=[]
+                for k in range(10):
+                    selected=bins==k;groups=[]
+                    for side,label in ((-1,'DOWN'),(0,'UNRESOLVED'),(1,'UP')):
+                        for state in ('CORRECT_DIRECTION','WRONG_DIRECTION','UNKNOWN_DIRECTION_TRUTH','UNRESOLVED_FORECAST'):
+                            use=selected&(forecast==side)&(status==state);count=int(use.sum())
+                            if not count:continue
+                            outcomes={}
+                            for coordinate,coordinate_name in enumerate(coordinate_names):
+                                available=use&known[:,j,coordinate];values=y[available,j,coordinate]
+                                need(np.isfinite(values).all(),'DIRECTION_PATH_DEV_ADVERSE_KNOWN_FINITE')
+                                outcomes[coordinate_name]={'known_count':len(values),'unknown_count':count-len(values),
+                                    'sum':float(values.sum()),'mean':float(values.mean()) if len(values) else None,
+                                    'minimum':float(values.min()) if len(values) else None,'maximum':float(values.max()) if len(values) else None}
+                            groups.append({'forecast_direction':label,'direction_status':state,'row_count':count,
+                                'unknown_direction_truth_count':int((use&~dk).sum()),'outcomes_both_sides':outcomes})
+                    cells.append({'lower':k/10,'upper':(k+1)/10,'upper_inclusive':k==9,'row_count':int(selected.sum()),'groups':groups})
+                view[tf]={'query_minutes':h,'forecast_timeframe':timeframes[direction_j],
+                    'risk_truth_horizon_tf':tf,'risk_truth_horizon_minutes':h,'risk_units':tf+'_issue_causal_ATR',
+                    'rows':n,'fixed_confidence_bins':cells,'direction_known_count':int(dk.sum()),
+                    'unresolved_forecast_count':int((forecast==0).sum()),'outcome_known_counts':known[:,j].sum(axis=0,dtype=np.int64).tolist()}
+        result[name]={'native_timeframe_context':native,'primary_M5_by_risk_horizon':primary}
+    return {'references':result,'confidence':'FUTURE_ENDPOINT_DIRECTION_max_FSM_UP_or_DOWN_probability_existing_fixed_ten_bins_not_LONG_at_issue_or_action_confidence',
+        'units':'risk_truth_horizon_TF_issue_causal_ATR_old35','outcome_anchor':'original_forecast_issue_not_predicted_turn_or_leg_start',
+        'both_realized_sides_retained_no_future_winner_filter':True,'wrong_unknown_and_unresolved_forecasts_retained':True,
+        'limits':'descriptive_observed_means_and_extrema_not_per_leg_risk_tail_probability_prediction_interval_or_trade_economics',
+        'overlapping_issues_not_independent':True,'threshold_fit_or_trading_rule':False}
+
+
 def _direction_path_dev_scores(prediction, initial, ctx, docs):
     import torch
     from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
@@ -1526,14 +1575,16 @@ def _direction_path_dev_scores(prediction, initial, ctx, docs):
     direction=evidence.direction_path_score_sums(model_output={k:prediction[k]for k in study.DIRECTION_PATH_KEYS},
         direction_truth=ctx['direction_truth'],task_contract=docs['direction_path_task_contract'],fit_statistics=direction_stats,
         fold_upper_ns=contract.UPPER_NS,reference_outputs={'own_INITIAL_F32':{k:initial[k]for k in study.DIRECTION_PATH_KEYS},
-            'frozen_TRAIN_F64':direction_prior},chunk_rows=96)
+            'frozen_TRAIN_F64':direction_prior},chunk_rows=4096)
+    adverse=direction_path_dev_direction_adverse({'model_F32':prediction,'own_INITIAL_F32':initial,'frozen_TRAIN_F64':direction_prior},ctx)
     return {'schema_version':contract.DIRECTION_PATH_DEV_SCHEMA+'_score','population_role':'DEV_JUNE2026','rows':n,
         'issue_ns_sha256':digest(ctx['target']['issue_ns']),'source_rows_sha256':digest(ctx['target']['source_rows']),
         'base_joint50':{'references':panels,'acceptance':direction_path_dev_parent_acceptance(panels)},
-        'direction_path_metrics':direction,'frozen_TRAIN_global_M':direction_stats['global_TRAIN_M'],
+        'direction_path_metrics':direction,'direction_confidence_realized_adverse':adverse,
+        'current_phase_quality':direction['current_phase_quality'],'frozen_TRAIN_global_M':direction_stats['global_TRAIN_M'],
         'frozen_TRAIN_base_M':stats['global_TRAIN_M'],'TRAIN_M_is_not_DEV_observation_count':True,
         'native20_is_diagnostic_not_duplicate_training_observation':True,'full_requested_scope_qualified':False,
-        'qualification_status':'REPORT_ONLY_NO_NEW_PATH_SELECTION_RULE','June_is_reused_development':True,
+        'qualification_status':'DECLARED_PRIMARY_COMPARISON_REPORT_NOT_FULL_PATH_OR_TRADING_ACCEPTANCE','June_is_reused_development':True,
         'TRAIN_statistics_modified':False,'threshold_or_checkpoint_selection':False,'economic_edge_proven':False,'trading_authority':False}
 
 

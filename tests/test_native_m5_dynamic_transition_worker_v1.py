@@ -620,3 +620,21 @@ def test_direction_path_training_prerequisites_reject_wrong_or_partial_INITIAL13
     plan={'inputs':inputs};docs={'scope_authorization':scope,'initial_result':{},'initial_terminal':{},'initial_plan':initial_plan}
     with pytest.raises(ValueError,match='DIRECTION_PATH_OWN2321_INITIAL_PLAN'):
         owner._direction_path_training_prerequisites(plan,docs,spec)
+
+
+@pytest.mark.parametrize('fault',['count','missing','status','float_type','large_rounding','list_length','nonfinite'])
+def test_direction_path_saved_score_replay_preserves_all_original_evidence(fault):
+    import copy
+    baseline={'count':7,'score':0.6313630335260343,'nested':[{'NLL':None,'status':'INFINITE_DETERMINISTIC_REFERENCE'}]}
+    observed=copy.deepcopy(baseline)
+    observed['new_alignment_diagnostic']={'source':'additive'}
+    observed['score']+=1e-13
+    assert owner._direction_path_preserved_score_equal(observed,baseline)
+    if fault=='count':observed['count']=8
+    elif fault=='missing':observed.pop('score')
+    elif fault=='status':observed['nested'][0]['status']='FINITE'
+    elif fault=='float_type':observed['count']=7.0
+    elif fault=='large_rounding':observed['score']+=1e-5
+    elif fault=='list_length':observed['nested'].append({})
+    else:observed['score']=float('nan')
+    assert not owner._direction_path_preserved_score_equal(observed,baseline)

@@ -1047,3 +1047,51 @@ def test_direction_path_INITIAL_metadata_accepts_actual_Windows_precision(suffix
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     assert module.stamp('2026-12-09T12:59:23.5000000'+suffix)==datetime(2026,12,9,12,59,23,500000,tzinfo=timezone.utc)
     with pytest.raises(ValueError):module.stamp('2026-12-09T12:59:23.500000+01:00')
+
+
+def test_direction_path_training_supplemental_collector_rebind_preserves_all31_reboot_functions():
+    import ast,hashlib,json
+    E=Path('/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001')
+    old=E/'gx1_direction_path_physical_reboot_20261209_001.py';new=E/'gx1_direction_path_physical_reboot_20261209_002.py'
+    scope_path=E/'M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_002.json'
+    assert e.DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE=={'path':str(scope_path),'sha256':'745c1f8d1bbaa17c70b2fcf2b431398e5da6f4f6d6fa68da2a95269f1134e600'}
+    assert hashlib.sha256(scope_path.read_bytes()).hexdigest()==e.DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE['sha256']
+    assert hashlib.sha256(old.read_bytes()).hexdigest()=='4d2476d5f0f9b452e56bae2f967a3eea2ea1ef7dbea01f17fb2271fb189e2b00'
+    assert hashlib.sha256(new.read_bytes()).hexdigest()=='80f2570537c47b081cef3f5a6104f121fc51151955839164117a93261c2066fa'
+    before=ast.parse(old.read_text());after=ast.parse(new.read_text())
+    functions=lambda tree:{n.name:ast.dump(n,include_attributes=False)for n in tree.body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
+    assert len(functions(before))==31 and functions(before)==functions(after)
+    allowed={'SELF','SCOPE','COLLECTOR','COLLECTOR_SHA'}
+    unchanged=lambda tree:ast.dump(ast.Module(body=[n for n in tree.body if not(isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id in allowed for t in n.targets))],type_ignores=[]),include_attributes=False)
+    assert unchanged(before)==unchanged(after)
+    scope=json.loads(scope_path.read_text());prior=json.loads((E/'M5_DIRECTION_PATH_PHYSICAL_REBOOT_SOURCE_SCOPE_20261209_001.json').read_text())
+    for key in('data_scope','training_scope','model_function','model_contract_sha256','roles','names','receipt_schema','backup_authority_schema','initial_maintenance_pending_exception','collector_identity_proof'):
+        assert scope[key]==prior[key],key
+    assert scope['collector_source']=={'path':str(E/'gx1_direction_path_host_inventory_20261209_001.py'),'sha256':'e24fc071f45af27766e278b6e63701787f9ff0328f9def1f06daafbd9e096698'}
+    assert scope['private_helper_authorized']==str(new)
+    assert all(scope[k]is False for k in('physical_reboot_already_user_authorized','actual_reboot_or_training_authority_granted_by_this_scope',
+        'execution_authorized','training_authorized','TEST_authorized','NN_authorized','launch_authorized','genuine_payload_reads_authorized','ONLINE_function_changed'))
+
+
+def test_direction_path_training_supplemental_reboot_scope_closes_actual_identity_tests_observation_and_Mac_evidence():
+    import hashlib,json
+    scope=json.loads(Path(e.DIRECTION_PATH_PHYSICAL_REBOOT_SCOPE['path']).read_text())
+    refs=e._first_side_reboot_direct_refs(scope);members={(v['path'],v['sha256'])for v in refs}
+    read=lambda ref:json.loads(Path(ref['path']).read_text())
+    supplemental=read(scope['supplemental_collector_scope']);cpu=read(scope['supplemental_collector_CPU_qualification'])
+    required=[scope['previous_direction_path_physical_scope'],scope['previous_direction_path_physical_helper'],
+        scope['collector_identity_proof'],*list(v for v in supplemental.values()if type(v)is dict and set(v)=={'path','sha256'}),
+        scope['supplemental_collector_observation'],scope['supplemental_collector_SOURCE_manifest'],
+        scope['supplemental_collector_SOURCE_receipt'],scope['supplemental_collector_observation_Mac_readback']]
+    assert all((v['path'],v['sha256'])in members for v in required)
+    for ref in refs:
+        assert Path(ref['path']).suffix in('.json','.py','.sh','.ps1')
+        assert hashlib.sha256(Path(ref['path']).read_bytes()).hexdigest()==ref['sha256']
+    assert cpu['exit_code']==0 and cpu['source_unchanged']is True
+    observation=read(scope['supplemental_collector_observation'])
+    assert observation['source']==observation['source_bookend']==scope['collector_source']and observation['complete']is True
+    manifest=read(scope['supplemental_collector_SOURCE_manifest']);receipt=read(scope['supplemental_collector_SOURCE_receipt'])
+    assert manifest['schema_version']=='gx1_private_diagnostic_source_preservation_v1'and manifest['label']=='SUPPLEMENTAL_PRIVATE_SOURCE'
+    assert receipt['schema_version']=='gx1_private_diagnostic_source_readback_receipt_v1'
+    assert receipt['manifest_sha256']==scope['supplemental_collector_SOURCE_manifest']['sha256']and receipt['members_verified']==len(manifest['files'])==8
+    assert all(receipt[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback','source_bookends'))

@@ -3248,7 +3248,10 @@ def _direction_path_score_finish(acc, class_names, block_names):
                 'mean_probability':float(acc['cal_probability'][j,k]/count) if count else None,
                 'observed_fraction':float(acc['cal_truth'][j,k]/count) if count else None})
         cal.append({'class':name,'bins':cells})
+    labelled=int(acc['confusion'].sum());correct=int(np.trace(acc['confusion'][:,:len(class_names)]))
     return {'known_count':n,'NLL_sum':acc['nll'],'Brier_sum':acc['brier'],
+        'labelled_count':labelled,'correct_count':correct if labelled==n else None,
+        'accuracy':correct/n if n and labelled==n else None,
         'NLL':acc['nll']/n if n else None,'Brier':acc['brier']/n if n else None,
         'status':'KNOWN' if n else 'UNKNOWN_NO_SUPPORT','class_order':list(class_names),
         'confusion_true_by_prediction_with_unresolved':acc['confusion'].tolist(),
@@ -3276,38 +3279,44 @@ def _direction_path_persistence_add(acc,wrong,blocks):
     acc['block_wrong']+=np.bincount(blocks,weights=wrong.astype(np.int64),minlength=nb).astype(np.int64)
 
 
-def _direction_path_persistence_finish(acc,block_names):
+def _direction_path_persistence_finish(acc,block_names,*,brier_factor=2):
     def cell(n,wrong):
         return {'known_count':n,'correct_count':n-wrong,'wrong_count':wrong,
             'accuracy':(n-wrong)/n if n else None,'NLL_sum':None if wrong else 0.,
             'NLL':None if wrong or not n else 0.,
             'NLL_status':'INFINITE_DETERMINISTIC_WRONG' if wrong else ('KNOWN_ZERO' if n else 'UNKNOWN_NO_SUPPORT'),
-            'Brier_sum':float(2*wrong),'Brier':2*wrong/n if n else None}
+            'Brier_sum':float(brier_factor*wrong),'Brier':brier_factor*wrong/n if n else None}
     return {**cell(acc['n'],acc['wrong']),
         'calendar_months':{str(name):cell(int(acc['block_count'][i]),int(acc['block_wrong'][i]))
             for i,name in enumerate(block_names)},
-        'Brier_convention':'sum_squared_observed_partition_or_class_mass_error',
+        'Brier_convention':('binary_probability_error' if brier_factor==1 else 'sum_squared_observed_partition_or_class_mass_error'),
         'deterministic_reference_no_epsilon':True}
 
 
-def _direction_path_run_summary(prediction,issues):
-    runs=[];flips=0;eligible=0;length=0;previous=-1;previous_issue=-1
-    for value,stamp in zip(prediction,issues):
-        value=int(value);stamp=int(stamp)
-        linked=value>=0 and previous>=0 and stamp-previous_issue==TICK_NS
-        if linked:
-            eligible+=1;flips+=int(value!=previous)
-        if value>=0 and linked and value==previous:length+=1
-        else:
-            if length:runs.append(length)
-            length=int(value>=0)
-        previous=value;previous_issue=stamp
-    if length:runs.append(length)
-    return {'known_unique_argmax_rows':int((prediction>=0).sum()),'unresolved_rows':int((prediction<0).sum()),
-        'contiguous_prediction_runs':len(runs),'max_run_rows':max(runs) if runs else None,
-        'mean_run_rows':float(np.mean(runs)) if runs else None,
+def _direction_path_run_summary(prediction,issues,*,truth=None,known=None):
+    # Membership uses forecasts and already observed issue clocks only.
+    valid=prediction>=0;previous=np.concatenate((np.asarray([-1]),prediction[:-1]))
+    linked=np.concatenate((np.asarray([False]),valid[1:]&valid[:-1]&(np.diff(issues)==TICK_NS)))
+    starts=valid&~(linked&(prediction==previous));count=int(starts.sum());groups=np.cumsum(starts)-1
+    lengths=np.bincount(groups[valid],minlength=count);eligible=int(linked.sum());flips=int((linked&(prediction!=previous)).sum())
+    result={'known_unique_argmax_rows':int(valid.sum()),'unresolved_rows':int((~valid).sum()),
+        'contiguous_prediction_runs':count,'max_run_rows':int(lengths.max()) if count else None,
+        'mean_run_rows':float(lengths.mean()) if count else None,
         'contiguous_adjacent_pairs':eligible,'flicker_count':flips,'flicker_fraction':flips/eligible if eligible else None,
         'breaks':'UNKNOWN_or_tie_or_nonadjacent_M5_issue_clock'}
+    if truth is not None:
+        selected=valid&known;correct=selected&(prediction==truth)
+        run_known=np.bincount(groups[selected],minlength=count);run_correct=np.bincount(groups[correct],minlength=count)
+        result['causal_run_correctness']={'runs_with_known_truth':int((run_known>0).sum()),
+            'complete_truth_runs':int((run_known==lengths).sum()),
+            'all_known_truth_correct_runs':int(((run_known>0)&(run_correct==run_known)).sum()),
+            'known_truth_rows':int(selected.sum()),'correct_known_rows':int(correct.sum()),
+            'wrong_known_rows':int((selected&~correct).sum()),'unknown_truth_rows':int((valid&~known).sum()),
+            'membership':'forecast_value_and_past_issue_clock_only_never_future_truth',
+            'unresolved_forecast_rows':int((~valid).sum()),
+            'known_truth_unresolved_forecast_rows':int(((~valid)&known).sum()),'total_known_truth_rows':int(known.sum()),
+            'overlapping_future_outcomes_not_independent':True,'feature_defined_setups_identified':False}
+    return result
 
 
 def _direction_path_event_capture(scores,known,positive,truth,j,issues):
@@ -3325,12 +3334,14 @@ def _direction_path_event_capture(scores,known,positive,truth,j,issues):
             'minimum':min(leads) if leads else None,'maximum':max(leads) if leads else None},
         'false_alert_known_windows':int((known&~positive&(scores>0)).sum()),
         'known_negative_windows':int((known&~positive).sum()),
+        'unique_missed_event_count':len(events)-len(leads),
+        'false_alert_unit':'overlapping_issue_windows_not_unique_market_events_or_event_precision',
         'event_selection':'first_chronological_eligible_CDF_above_half_not_largest_logit',
         'unique_event_ids_sha256':hashlib.sha256(b'\n'.join(sorted(events))).hexdigest(),
         'overlapping_windows_are_not_independent':True}
 
 
-def _direction_path_two_leg_counts(truth,pred,start,stop,totals):
+def _direction_path_two_leg_counts(truth,pred,start,stop,totals,unique_pairs=None):
     signs=truth['increment_sign'][start:stop];known=truth['increment_known'][start:stop]
     for row in range(stop-start):
         legs=[];at=0
@@ -3347,6 +3358,15 @@ def _direction_path_two_leg_counts(truth,pred,start,stop,totals):
             own['true_consecutive_leg_pairs']+=1;own['first_leg_all_increments_correct']+=int(first)
             own['second_leg_all_increments_correct']+=int(second);own['both_legs_all_increments_correct']+=int(first and second)
             own['exact_boundary_direction_correct']+=int(pred[row,b-1]==d and pred[row,b]==other)
+            if unique_pairs is not None:
+                # A complete pair needs observed brackets outside both legs.
+                complete=a>0 and e<48 and known[row,a-1] and known[row,e]
+                own['boundary_censored_pair_windows']+=int(not complete)
+                if complete:
+                    issue=int(truth['issue_ns'][start+row])
+                    identity=(issue+a*TICK_NS,issue+b*TICK_NS,issue+e*TICK_NS,d,other)
+                    unique_pairs[name].setdefault(identity,(issue,first,second,bool(pred[row,b-1]==d and pred[row,b]==other)))
+
 
 
 def _direction_path_score_support(stats):
@@ -3355,6 +3375,78 @@ def _direction_path_score_support(stats):
     return {'by_logit':status,'unfitted_reference_only_cell_counts':unfitted,
         'all_requested_TRAIN_components_fitted':not any(unfitted.values()),
         'uniform_N0_reference_is_not_fitted_learned_or_calibration_qualified':True}
+
+
+def direction_path_quality_contract():
+    # Declared before trained/later scores; no selector or trading policy.
+    return _seal({'schema_version':'gx1_direction_path_current_phase_quality_v1',
+        'primary_timeframe':'M5','primary_query_minutes':list(range(30,241,5)),
+        'pointwise_components':['FSM_mode_direction','raw_increment_3class','first_turn_CDF'],
+        'finite_references':list(_DYNAMIC_REFERENCES),
+        'finite_comparison':'each_primary_component_all_declared_queries_pooled_NLL_and_Brier_strictly_better_on_identical_support',
+        'pooling':'sum_proper_numerators_and_known_counts_over_all_M5_queries30_to240_no_task_or_query_weights',
+        'per_query_comparisons':'complete_diagnostics_not_a_requirement_that_every_lead_wins_or_a_lead_selector',
+        'persistence_comparison':'direction_and_raw_matched_Brier_strictly_better_no_turn_CDF_Brier_strictly_better',
+        'support':'both_direction_classes_both_raw_sides_both_turn_classes_and_unique_eligible_turns_required',
+        'aggregate_full_M_alone_is_acceptance':False,'new_threshold_weight_or_winner_selection':False,
+        'full_path_multiday_recurring_setup_stability_and_trading_qualification':False})
+
+
+def direction_path_quality_comparison(score):
+    contract=direction_path_quality_contract();refs=score['references'];pointwise={}
+    def comparison(a,b,field):
+        return None if a.get(field) is None or b.get(field) is None or a['known_count']!=b['known_count'] or not a['known_count'] else a[field]<b[field]
+    def classes(cell,indices):
+        counts=np.asarray(cell['confusion_true_by_prediction_with_unresolved']).sum(axis=1)
+        return bool(all(counts[i]>0 for i in indices))
+    pools={name:{component:[] for component in ('direction','raw','turn','matched_direction','matched_raw')} for name in refs}
+    persistence={'direction':[],'raw':[],'turn':[]}
+    for h in contract['primary_query_minutes']:
+        key=str(h);panel=refs['model']['per_tf']['M5']['queries'][key]
+        raw=refs['model']['raw_increment_queries'][key];turn=panel['first_turn_CDF'];mode=panel['mode_direction'];checks={}
+        checks['direction_both_classes']=classes(mode,(0,1)) or None
+        checks['raw_both_sides']=classes(raw,(0,2)) or None
+        checks['turn_both_classes_and_events']=(classes(turn,(0,1)) and panel['event_capture']['unique_eligible_event_count']>0) or None
+        for name in refs:
+            other=refs[name]['per_tf']['M5']['queries'][key];other_raw=refs[name]['raw_increment_queries'][key]
+            for component,cell in (('direction',other['mode_direction']),('raw',other_raw),('turn',other['first_turn_CDF']),
+                    ('matched_direction',other['matched_direction_persistence']['forecast']),('matched_raw',other_raw['matched_persistence']['forecast'])):
+                pools[name][component].append(cell)
+            if name!='model':
+                for component,a,b in (('direction',mode,other['mode_direction']),('raw',raw,other_raw),('turn',turn,other['first_turn_CDF'])):
+                    for metric in ('NLL','Brier'):checks[component+'/'+name+'/'+metric]=comparison(a,b,metric)
+        for component,matched in (('direction',panel['matched_direction_persistence']),('raw',raw['matched_persistence'])):
+            persistence[component].append(matched['persistence']);checks[component+'/persistence/Brier']=comparison(matched['forecast'],matched['persistence'],'Brier')
+        persistence['turn'].append(panel['no_turn_reference']);checks['turn/no_turn/Brier']=comparison(turn,panel['no_turn_reference'],'Brier')
+        pointwise[key]=checks
+    def pool(cells):
+        n=sum(x['known_count'] for x in cells)
+        out={'known_count':n,'NLL_sum':sum(x['NLL_sum'] for x in cells) if all(x.get('NLL_sum') is not None for x in cells) else None,
+            'Brier_sum':sum(x['Brier_sum'] for x in cells)}
+        out.update(NLL=out['NLL_sum']/n if n and out['NLL_sum'] is not None else None,Brier=out['Brier_sum']/n if n else None)
+        out['NLL_status']='FINITE' if n and out['NLL_sum'] is not None else 'INFINITE_DETERMINISTIC_WRONG' if any(x.get('NLL_status')=='INFINITE_DETERMINISTIC_WRONG' for x in cells) else 'UNKNOWN_NO_SUPPORT_OR_UNREPORTED_SUM'
+        if cells and 'confusion_true_by_prediction_with_unresolved' in cells[0]:
+            out['confusion_true_by_prediction_with_unresolved']=np.sum([x['confusion_true_by_prediction_with_unresolved'] for x in cells],axis=0).tolist()
+        return out
+    pooled={name:{key:pool(cells) for key,cells in components.items()} for name,components in pools.items()}
+    persistent={key:pool(cells) for key,cells in persistence.items()};checks={};model=pooled['model']
+    for component,indices in (('direction',(0,1)),('raw',(0,2)),('turn',(0,1)),('matched_direction',(0,1)),('matched_raw',(0,2))):
+        checks[component+'/both_classes']=classes(model[component],indices) or None
+    for component in ('direction','raw','turn'):
+        for name in _DYNAMIC_REFERENCES:
+            for metric in ('NLL','Brier'):checks[component+'/'+name+'/'+metric]=comparison(model[component],pooled[name][component],metric)
+        forecast=model['matched_'+component] if component!='turn' else model['turn']
+        checks[component+'/persistence/Brier']=comparison(forecast,persistent[component],'Brier')
+    checks['unique_eligible_turns']=any(refs['model']['per_tf']['M5']['queries'][str(h)]['event_capture']['unique_eligible_event_count']>0 for h in contract['primary_query_minutes']) or None
+    status='FAIL_PRIMARY_COMPARISON' if any(v is False for v in checks.values()) else 'UNKNOWN_INSUFFICIENT_SUPPORT' if any(v is None for v in checks.values()) else 'PASS_CURRENT_PHASE_PRIMARY_COMPARISONS'
+    return {'contract':contract,'status':status,'primary_checks':checks,'primary_pooled_references':pooled,
+        'primary_matched_persistence':persistent,'complete_per_query_comparisons':pointwise,
+        'current_phase_comparisons_satisfied':all(v is True for v in checks.values()),
+        'full_requested_scope_qualified':False,'stable_recurring_setups_proven':False,
+        'generalization_or_trading_edge_proven':False,
+        'scope_limits':['frozen_TRAIN_UNFITTED_cells_remain_reference_only','fine_path_domain_240_minutes_not_multiday',
+            'overlapping_issues_and_runs_not_independent','later_June_is_reused_development'],
+        'threshold_or_checkpoint_selection':False}
 
 
 def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_statistics,
@@ -3422,6 +3514,12 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
             for q,h in enumerate(state_h):
                 coarsened=_direction_path_score_acc(4,nb);full4=_direction_path_score_acc(4,nb);phase3=_direction_path_score_acc(3,nb);event_acc=_direction_path_score_acc(2,nb)
                 mode_scores=[];mode_labels=[];pred=np.full(n,-1,np.int8)
+                phase_truth_all=np.zeros(n,np.int8);phase_known_all=np.zeros(n,bool)
+                mode_pred=np.full(n,-1,np.int8);mode_truth=np.zeros(n,bool);mode_known=np.zeros(n,bool)
+                direction_acc=_direction_path_score_acc(2,nb);matched_direction=_direction_path_score_acc(2,nb)
+                persist_direction=_direction_path_persistence_acc(nb);always_up=_direction_path_persistence_acc(nb)
+                coherence={'known_count':0,'delta_sum':0.,'minimum':None,'maximum':None,'opposite_exceeds_CDF_count':0,
+                    'excess_sum':0.,'maximum_excess':0.,'endpoint_opposite_without_observed_turn_count':0,'turn_with_endpoint_return_mode_count':0}
                 event_known=np.zeros(n,bool);event_positive=np.zeros(n,bool);event_scores=np.empty(n,np.float64)
                 transition=np.zeros((4,4),np.int64);continuation_count=0;reversal_count=0;mode_correct=0;mode_unresolved=0
                 persistence_n=0;persistence_wrong=0;persistence_brier=0.
@@ -3446,6 +3544,10 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                         ((phase[phase_known]-np.eye(3)[phase_label[phase_known]])**2).sum(axis=-1),block[start:stop][phase_known],
                         probability=phase[phase_known],label=phase_label[phase_known])
                     pred[start:stop]=_dynamic_argmax(phase);mode_scores.append(mode[dk]);mode_labels.append(up[dk])
+                    phase_truth_all[start:stop]=phase_label;phase_known_all[start:stop]=phase_known
+                    mode_pred[start:stop]=np.where(mode==0,-1,(mode>0).astype(np.int8));mode_truth[start:stop]=up;mode_known[start:stop]=dk
+                    _direction_path_binary_add(direction_acc,mode[dk],up[dk],block[start:stop][dk])
+                    _direction_path_persistence_add(always_up,~up[dk],block[start:stop][dk])
                     endpoint=issues[start:stop]+h*60_000_000_000
                     seen=direction_truth['first_event_observed'][start:stop,j];hit=seen&(direction_truth['first_event_time_ns'][start:stop,j]<=endpoint)
                     ek=direction_truth['issue_direction_known'][start:stop,j]&(hit|(direction_truth['risk_known_through_ns'][start:stop,j]>=endpoint))&(endpoint<fold_upper_ns)
@@ -3456,6 +3558,20 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                     event_scores[start:stop]=event_score
                     _direction_path_binary_add(event_acc,event_score[ek],hit[ek],block[start:stop][ek])
                     ca,cu,cak,cdk=(direction_truth[k][start:stop,j] for k in ('current_activity','current_up','current_activity_known','current_direction_known'))
+                    matched=dk&cdk
+                    _direction_path_binary_add(matched_direction,mode[matched],up[matched],block[start:stop][matched])
+                    _direction_path_persistence_add(persist_direction,(cu!=up)[matched],block[start:stop][matched])
+                    continuous=dk&cdk&direction_truth['issue_direction_known'][start:stop,j]&(direction_truth['risk_known_through_ns'][start:stop,j]>=endpoint)&(endpoint<fold_upper_ns)
+                    opposite=np.where(cu,1-np.exp(pos(mode)),np.exp(pos(mode)));cdf=np.exp(pos(event_score))
+                    delta=(cdf-opposite)[continuous];excess=np.maximum(-delta,0.)
+                    coherence['known_count']+=len(delta);coherence['delta_sum']+=float(delta.sum())
+                    if len(delta):
+                        coherence['minimum']=float(delta.min()) if coherence['minimum'] is None else min(coherence['minimum'],float(delta.min()))
+                        coherence['maximum']=float(delta.max()) if coherence['maximum'] is None else max(coherence['maximum'],float(delta.max()))
+                        coherence['maximum_excess']=max(coherence['maximum_excess'],float(excess.max()))
+                    coherence['opposite_exceeds_CDF_count']+=int((delta<0).sum());coherence['excess_sum']+=float(excess.sum())
+                    coherence['endpoint_opposite_without_observed_turn_count']+=int((continuous&(cu!=up)&~hit).sum())
+                    coherence['turn_with_endpoint_return_mode_count']+=int((continuous&(cu==up)&hit).sum())
                     eligible=known&cak&cdk;compatible=(~ak|(ca==active))&(~dk|(cu==up));wrong=eligible&~compatible
                     persistence_n+=int(eligible.sum());persistence_wrong+=int(wrong.sum());persistence_brier+=float(2*wrong.sum())
                     # The same masks apply to model, own INITIAL and frozen TRAIN.
@@ -3480,7 +3596,18 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                     'phase3':_direction_path_score_finish(phase3,_DYNAMIC_THREE,block_names),
                     'first_turn_CDF':_direction_path_score_finish(event_acc,('NO_TURN','TURN'),block_names),
                     'mode_AUC':metrics.exact_auc(np.concatenate(mode_scores),np.concatenate(mode_labels)),
-                    'prediction_runs':_direction_path_run_summary(pred,issues),
+                    'prediction_runs':_direction_path_run_summary(pred,issues,truth=phase_truth_all,known=phase_known_all),
+                    'mode_direction':_direction_path_score_finish(direction_acc,('DOWN','UP'),block_names),
+                    'mode_prediction_runs':_direction_path_run_summary(mode_pred,issues,truth=mode_truth,known=mode_known),
+                    'matched_direction_persistence':{'forecast':_direction_path_score_finish(matched_direction,('DOWN','UP'),block_names),
+                        'persistence':_direction_path_persistence_finish(persist_direction,block_names,brier_factor=1),
+                        'cohort':'future_direction_known_AND_current_direction_known'},
+                    'always_UP_direction_reference':{**_direction_path_persistence_finish(always_up,block_names,brier_factor=1),
+                        'preselected':True,'cohort':'all_future_direction_known','trade_or_buy_and_hold_economics':False},
+                    'endpoint_opposite_vs_first_turn_CDF':{**coherence,
+                        'CDF_minus_opposite_probability_mean':coherence['delta_sum']/coherence['known_count'] if coherence['known_count'] else None,
+                        'cohort':'known_initial_and_endpoint_direction_with_continuous_observation_through_endpoint',
+                        'no_tolerance_threshold_or_trading_rule':True,'composite_marginals_not_joint_path_law':True},
                     'current_to_future_state':{'class_order':list(_DYNAMIC_FOUR),'true_current_by_future_counts':transition.tolist(),
                         'known_mode_continuation_count':continuation_count,'known_mode_reversal_count':reversal_count,
                         'mode_prediction_correct_count':mode_correct,'mode_prediction_unresolved_count':mode_unresolved},
@@ -3499,7 +3626,9 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                         'NLL':None if not persistence_n or persistence_wrong else 0.,
                         'NLL_status':'INFINITE_DETERMINISTIC_WRONG' if persistence_wrong else ('KNOWN_ZERO' if persistence_n else 'UNKNOWN_NO_SUPPORT')},
                     'no_turn_reference':{'known_count':event_acc['n'],'positive_count':int((event_known&event_positive).sum()),
-                        'Brier_sum':int((event_known&event_positive).sum()),'NLL_status':'INFINITE_DETERMINISTIC_WRONG' if np.any(event_known&event_positive) else ('KNOWN_ZERO' if event_acc['n'] else 'UNKNOWN_NO_SUPPORT')}}
+                        'Brier_sum':int((event_known&event_positive).sum()),
+                        'Brier':int((event_known&event_positive).sum())/event_acc['n'] if event_acc['n'] else None,
+                        'accuracy':int((event_known&~event_positive).sum())/event_acc['n'] if event_acc['n'] else None,'NLL_status':'INFINITE_DETERMINISTIC_WRONG' if np.any(event_known&event_positive) else ('KNOWN_ZERO' if event_acc['n'] else 'UNKNOWN_NO_SUPPORT')}}
                 panel['first_turn_CDF']['AUC']=event_auc;queries[str(h)]=panel
             native_index=(0,2,11,47,48)[j]
             per_tf[tf]={'queries':queries,'first_turn_hazard':{**_direction_path_score_finish(hazard_acc,('NO_EVENT_IN_BIN','EVENT_IN_BIN'),block_names),
@@ -3511,7 +3640,8 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                 'native20_diagnostic_view':queries[str(state_h[native_index])],
                 'native20_adds_training_observations':False}
         raw_queries={};twolegs={k:{'true_consecutive_leg_pairs':0,'first_leg_all_increments_correct':0,'second_leg_all_increments_correct':0,
-            'both_legs_all_increments_correct':0,'exact_boundary_direction_correct':0} for k in ('UP_THEN_DOWN','DOWN_THEN_UP')}
+            'both_legs_all_increments_correct':0,'exact_boundary_direction_correct':0,'boundary_censored_pair_windows':0} for k in ('UP_THEN_DOWN','DOWN_THEN_UP')}
+        unique_pairs={k:{} for k in twolegs}
         persistence_correct=0;persistence_known=0
         for q in range(48):
             acc=_direction_path_score_acc(3,nb);pred_all=np.full(n,-1,np.int8)
@@ -3529,7 +3659,8 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                     block[start:stop][pk],probability=prob[pk],label=label[pk])
                 _direction_path_persistence_add(persist_raw,raw_wrong[pk],block[start:stop][pk])
             increment_total+=acc['nll'];increment_count+=acc['n'];raw_queries[str(5*(q+1))]=_direction_path_score_finish(acc,('DOWN','NEUTRAL','UP'),block_names)
-            raw_queries[str(5*(q+1))]['prediction_runs']=_direction_path_run_summary(pred_all,issues)
+            raw_queries[str(5*(q+1))]['prediction_runs']=_direction_path_run_summary(pred_all,issues,
+                truth=direction_truth['increment_sign'][:,q]+1,known=direction_truth['increment_known'][:,q])
             raw_queries[str(5*(q+1))]['matched_persistence']={
                 'forecast':_direction_path_score_finish(matched_raw,('DOWN','NEUTRAL','UP'),block_names),
                 'persistence':_direction_path_persistence_finish(persist_raw,block_names),
@@ -3538,8 +3669,16 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
             stop=min(start+chunk_rows,n);c,u=(output[k][start:stop].astype(np.float64) for k in keys[4:])
             logs=np.stack((pos(c)+neg(u),neg(c),pos(c)+pos(u)),axis=-1)
             pred=_dynamic_argmax(logs.reshape(-1,3)).reshape(stop-start,48);pred=np.where(pred<0,9,pred-1)
-            _direction_path_two_leg_counts(direction_truth,pred,start,stop,twolegs)
+            _direction_path_two_leg_counts(direction_truth,pred,start,stop,twolegs,unique_pairs)
         results[name]={'per_tf':per_tf,'raw_increment_queries':raw_queries,'rolling_two_leg_correctness':twolegs,
+            'complete_unique_two_leg_correctness':{k:{'unique_complete_pair_count':len(v),
+                'first_leg_all_increments_correct':sum(int(x[1]) for x in v.values()),
+                'second_leg_all_increments_correct':sum(int(x[2]) for x in v.values()),
+                'both_legs_all_increments_correct':sum(int(x[1] and x[2]) for x in v.values()),
+                'exact_boundary_direction_correct':sum(int(x[3]) for x in v.values()),
+                'identity':'absolute_M5_start_turn_end_times_and_directions_with_observed_outer_brackets',
+                'forecast_selection':'earliest_eligible_issue_not_highest_score',
+                'limits':'raw_sign_legs_not_thresholded_FSM_events_or_feature_setups_censored_brackets_excluded'} for k,v in unique_pairs.items()},
             'last_increment_persistence':{'known_count':persistence_known,'correct_count':persistence_correct,
                 'accuracy':persistence_correct/persistence_known if persistence_known else None},
             'new_objective':{'numerator':state_total+hazard_total+increment_total,'state_sum':state_total,'hazard_sum':hazard_total,
@@ -3553,5 +3692,6 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
         'intrabar_order_not_inferred':True,'chronological_price_legs_domain_minutes':240,
         'later_1440_snapshot_and_first_event_only':True,'new_fit_threshold_or_winner_selection':False,
         'overlapping_issues_not_independent':True,'economic_edge_or_trading_authority':False}
+    result['current_phase_quality']=direction_path_quality_comparison(result)
     json.dumps(result,sort_keys=True,allow_nan=False)
     return result
