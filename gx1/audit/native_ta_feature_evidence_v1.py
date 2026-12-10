@@ -3526,13 +3526,19 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
                 if name!='model':
                     unsupported=np.asarray(stats['prior_fit_status'][k])==objective.DYNAMIC_PRIOR_UNFITTED_STATUS
                     _need(not np.any(output[k][start:stop][:,unsupported]!=0),'DIRECTION_PATH_UNFITTED_UNIFORM_REFERENCE')
+    # Same-call streamed reuse only after every reference has passed validation.
+    alias_initial=panel_writer is not None and all(model_output[k] is reference_outputs['own_INITIAL_F32'][k] for k in keys)
     block_names,block=np.unique(issues.astype('datetime64[ns]').astype('datetime64[M]').astype(str),return_inverse=True)
     nb=len(block_names);state_h=objective.DIRECTION_PATH_STATE_HORIZONS;hazard_h=np.asarray(objective.DIRECTION_PATH_HAZARD_HORIZONS)
     increment_h=objective.DIRECTION_PATH_INCREMENT_HORIZONS;hazard_width=len(hazard_h);increment_width=len(increment_h)
     results={};neg=lambda z:-np.logaddexp(0.,z);pos=lambda z:-np.logaddexp(0.,-z)
     for name,output in outputs.items():
-        if panel_writer is not None:quality_refs[name]={'per_tf':{},'raw_increment_queries':{}}
-        per_tf={};hazard_total=0.;state_total=0.;increment_total=0.;state_count=0;hazard_count=0;increment_count=0
+        if alias_initial and name=='own_INITIAL_F32':continue
+        aliases=('model','own_INITIAL_F32') if alias_initial and name=='model' else (name,)
+        if panel_writer is not None:
+            for reference in aliases:quality_refs[reference]={'per_tf':{},'raw_increment_queries':{}}
+        per_tf_by_reference={reference:{} for reference in aliases};per_tf=per_tf_by_reference[name]
+        hazard_total=0.;state_total=0.;increment_total=0.;state_count=0;hazard_count=0;increment_count=0
         for j,tf in enumerate(TIMEFRAMES):
             queries={};hazard_acc=_direction_path_score_acc(2,nb)
             # No whole-cohort TF/query F64 surface: only one ranking column below.
@@ -3688,11 +3694,12 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
             if panel_writer is None:
                 per_tf[tf]=tf_packet
             else:
-                if tf=='M5':quality_refs[name]['per_tf']['M5']={'queries':_direction_path_quality_M5_shadow(queries)}
                 del tf_packet['native20_diagnostic_view']
                 tf_packet['native20_diagnostic_query_index']=native_index
                 tf_packet['native20_diagnostic_query_ref']=['queries',str(state_h[native_index])]
-                per_tf[tf]=write_panel(name,'per_tf',tf,tf_packet);written_TF_packets+=1
+                for reference in aliases:
+                    if tf=='M5':quality_refs[reference]['per_tf']['M5']={'queries':_direction_path_quality_M5_shadow(queries)}
+                    per_tf_by_reference[reference][tf]=write_panel(reference,'per_tf',tf,tf_packet);written_TF_packets+=1
             del tf_packet,queries,panel
         raw_queries={};twolegs={k:{'true_consecutive_leg_pairs':0,'first_leg_all_increments_correct':0,'second_leg_all_increments_correct':0,
             'both_legs_all_increments_correct':0,'exact_boundary_direction_correct':0,'boundary_censored_pair_windows':0} for k in ('UP_THEN_DOWN','DOWN_THEN_UP')}
@@ -3742,12 +3749,15 @@ def direction_path_score_sums(*,model_output,direction_truth,task_contract,fit_s
         if panel_writer is None:
             results[name]=reference_packet
         else:
-            quality_refs[name]['raw_increment_queries']=_direction_path_quality_raw_shadow(raw_queries)
             raw_packet={key:value for key,value in reference_packet.items() if key not in ('per_tf','new_objective')}
-            raw_ref=write_panel(name,'raw','M5',raw_packet);written_raw_packets+=1
-            results[name]={'per_tf_panel_refs':per_tf,'raw_panel_ref':raw_ref,'new_objective':reference_packet['new_objective']}
+            for reference in aliases:
+                quality_refs[reference]['raw_increment_queries']=_direction_path_quality_raw_shadow(raw_queries)
+                raw_ref=write_panel(reference,'raw','M5',raw_packet);written_raw_packets+=1
+                results[reference]={'per_tf_panel_refs':per_tf_by_reference[reference],'raw_panel_ref':raw_ref,'new_objective':dict(reference_packet['new_objective'])}
             del raw_packet
         del reference_packet,raw_queries,unique_pairs
+    if alias_initial:
+        results={name:results[name] for name in outputs};quality_refs={name:quality_refs[name] for name in outputs}
     result={'schema_version':objective.DIRECTION_PATH_SCHEMA.removesuffix('_v1')+'_score_sums_v1',
         'model_function':objective.DIRECTION_PATH_MODEL_FUNCTION,'task_contract_sha256':task['contract_sha256'],
         'fit_statistics_sha256':stats['contract_sha256'],'rows':n,'issue_ns_sha256':metrics.digest(issues),

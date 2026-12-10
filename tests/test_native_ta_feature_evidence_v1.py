@@ -2457,3 +2457,234 @@ def test_h4_level_class_intersections_requires_exact_mode_design_pair(crossed):
     if crossed=='old_flag_new_design':a['level_class_intersections']=False
     if crossed=='changed_new_design':a['provenance']['design']={**a['provenance']['design'],'sha256':'0'*64}
     with pytest.raises(ValueError,match='H4_ALIGNMENT_ADOPTED_DESIGN'):e.review_h4_fit_target_path_alignment(**a)
+
+
+# Exact pre-fix HEAD source stays in Git; no duplicate scorer implementation.
+_DIRECTION_ALIAS_BASELINE_BLOB = '5aa8d260d0b2f267177ba7ca6b16c11cdd6f8918'
+_DIRECTION_ALIAS_BASELINE_SHA256 = '9d3769571c9b5da8f9e09bf3ee17de41fa2c9db57b9981376608d7206108d586'
+
+
+def _direction_alias_original_scorer():
+    import ast
+    import hashlib
+    import subprocess
+    from pathlib import Path
+    source = subprocess.check_output(['git', 'cat-file', 'blob', _DIRECTION_ALIAS_BASELINE_BLOB],
+                                     cwd=Path(__file__).resolve().parents[1])
+    assert hashlib.sha256(source).hexdigest() == _DIRECTION_ALIAS_BASELINE_SHA256
+    node = next(n for n in ast.parse(source).body
+                if isinstance(n, ast.FunctionDef) and n.name == 'direction_path_score_sums')
+    namespace = dict(e.__dict__)
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])),
+                 '<unedited-HEAD-direction-path-scorer>', 'exec'), namespace)
+    return namespace['direction_path_score_sums']
+
+
+def _direction_alias_case(kind='same_arrays'):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    from tests.test_market_state_ta_integrated_objective_v1 import _direction_path_metadata
+    from tests.test_native_m5_dynamic_transition_training_v1 import direction_score_chunk_case
+    output, truth, _, _ = direction_score_chunk_case(n=9)
+    # Keep genuine fixture masks/coarsening/legs/events; move clocks across a month.
+    shift = int(np.datetime64('2024-01-31T23:40', 'ns').astype(np.int64)) - int(truth['issue_ns'][0])
+    truth['issue_ns'] += shift
+    for key in ('first_event_time_ns', 'risk_known_through_ns'):
+        truth[key][truth[key] >= 0] += shift
+    # One explicit unsupported quiet-direction cell exercises reference validation.
+    truth['state_activity'][:, -1, 0] = True
+    truth['state_activity_known'][:, -1, 0] = True
+    task, stats, _ = _direction_path_metadata(truth)
+    train = {}
+    for key, value in output.items():
+        unsupported = np.asarray(stats['prior_fit_status'][key]) == objective.DYNAMIC_PRIOR_UNFITTED_STATUS
+        value[:, unsupported] = 0
+        p = np.asarray(stats['prior_probability_float64'][key], np.float64)
+        train[key] = np.broadcast_to(np.log(p) - np.log1p(-p), value.shape)
+    own = dict(output)
+    if kind == 'same_dict': own = output
+    elif kind == 'copies': own = {key: value.copy() for key, value in output.items()}
+    elif kind == 'one_copied_head':
+        key = next(iter(output)); own[key] = output[key].copy()
+    elif kind == 'near_equal_head':
+        key = next(iter(output)); own[key] = output[key].copy()
+        fitted = np.asarray(stats['prior_fit_status'][key]) != objective.DYNAMIC_PRIOR_UNFITTED_STATUS
+        cell = int(np.flatnonzero(fitted.ravel())[0])
+        flat = own[key].reshape(len(truth['issue_ns']), -1)
+        flat[0, cell] = np.nextafter(flat[0, cell], np.float32(np.inf))
+        assert np.allclose(own[key], output[key]) and not np.array_equal(own[key], output[key])
+    elif kind == 'F64_equal_copies': own = {key: value.astype(np.float64) for key, value in output.items()}
+    elif kind == 'TRAIN_same_F64_objects':
+        # Even contrived literal sharing must not group TRAIN with MODEL/INITIAL.
+        output = dict(train); own = dict(train)
+    else: assert kind == 'same_arrays'
+    return dict(model_output=output, direction_truth=truth, task_contract=task, fit_statistics=stats,
+                fold_upper_ns=task['fit_cutoff_ns'],
+                reference_outputs={'own_INITIAL_F32': own, 'frozen_TRAIN_F64': train}, chunk_rows=4)
+
+
+def _direction_alias_digest(value, bindings=None):
+    """Exact canonical JSON digest; normalize only registered path/SHA pairs."""
+    import hashlib
+    bindings = {} if bindings is None else bindings
+    def normalized(item):
+        if isinstance(item, dict):
+            if set(item) == {'path', 'sha256'} and item['path'] in bindings:
+                identity, digest = bindings[item['path']]
+                assert item['sha256'] == digest
+                return {'path': '/normalized/' + '/'.join(identity) + '.json', 'sha256': digest}
+            return {key: normalized(child) for key, child in item.items()}
+        if isinstance(item, list): return [normalized(child) for child in item]
+        if isinstance(item, tuple): return [normalized(child) for child in item]
+        return item
+    digest = hashlib.sha256()
+    # Pure mode already has no path bindings: avoid a second huge report tree.
+    comparable = normalized(value) if bindings else value
+    for part in json.JSONEncoder(sort_keys=True, allow_nan=False, separators=(',', ':')).iterencode(comparable):
+        digest.update(part.encode())
+    return digest.hexdigest()
+
+
+def _direction_alias_witness(monkeypatch):
+    calls = {'event_capture': 0, 'two_legs': 0}
+    capture, legs = e._direction_path_event_capture, e._direction_path_two_leg_counts
+    def event_capture(*args, **kwargs):
+        calls['event_capture'] += 1
+        return capture(*args, **kwargs)
+    def two_legs(*args, **kwargs):
+        calls['two_legs'] += 1
+        return legs(*args, **kwargs)
+    monkeypatch.setattr(e, '_direction_path_event_capture', event_capture)
+    monkeypatch.setattr(e, '_direction_path_two_leg_counts', two_legs)
+    return calls
+
+
+def _direction_alias_run(scorer, kwargs, *, streamed, prefix):
+    packets, bindings, order = {}, {}, []
+    def writer(reference, kind, key, packet):
+        identity = (reference, kind, key)
+        assert identity not in packets
+        packets[identity] = _direction_alias_digest(packet)
+        path = '/' + prefix + '/' + '/'.join(identity) + '.json'
+        bindings[path] = (identity, packets[identity]); order.append(identity)
+        return {'path': path, 'sha256': packets[identity]}
+    result = scorer(**kwargs, panel_writer=writer if streamed else None)
+    assert list(result['references']) == ['model', 'own_INITIAL_F32', 'frozen_TRAIN_F64']
+    if streamed:
+        expected = {(name, 'per_tf', tf) for name in result['references'] for tf in e.TIMEFRAMES}
+        expected |= {(name, 'raw', 'M5') for name in result['references']}
+        assert set(packets) == expected and len(bindings) == len(order) == 18
+        assert result['panel_storage']['TF_packets'] == 15
+        assert result['panel_storage']['raw_packets'] == 3
+        model, own = (result['references'][key] for key in ('model', 'own_INITIAL_F32'))
+        assert model['per_tf_panel_refs'] is not own['per_tf_panel_refs']
+        assert model['new_objective'] is not own['new_objective']
+        for tf in e.TIMEFRAMES:
+            assert model['per_tf_panel_refs'][tf] is not own['per_tf_panel_refs'][tf]
+            assert model['per_tf_panel_refs'][tf]['path'] != own['per_tf_panel_refs'][tf]['path']
+    else:
+        model, own = (result['references'][key] for key in ('model', 'own_INITIAL_F32'))
+        assert model['per_tf'] is not own['per_tf']
+        assert model['per_tf']['M5']['queries'] is not own['per_tf']['M5']['queries']
+    summary = (_direction_alias_digest(result, bindings), packets)
+    del result  # Do not retain old and new complete pure reports simultaneously.
+    return summary
+
+
+@pytest.mark.parametrize('streamed', [False, True], ids=['pure', 'streamed18'])
+@pytest.mark.parametrize('kind', ['same_dict', 'same_arrays', 'copies', 'one_copied_head',
+                                'near_equal_head', 'F64_equal_copies'])
+def test_direction_path_identity_alias_matches_unedited_HEAD_complete_reports(monkeypatch, streamed, kind):
+    kwargs = _direction_alias_case(kind)
+    before = {key: (value.dtype.str, value.shape, value.tobytes()) for key, value in kwargs['direction_truth'].items()}
+    calls = _direction_alias_witness(monkeypatch)
+    original = _direction_alias_original_scorer()
+    expected = _direction_alias_run(original, kwargs, streamed=streamed, prefix='head')
+    expected_calls = dict(calls)
+    calls.update(event_capture=0, two_legs=0)
+    actual = _direction_alias_run(e.direction_path_score_sums, kwargs, streamed=streamed, prefix='new')
+    assert actual == expected  # All fields, floats/counts, panels, quality and reference tags.
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    per_pass = {'event_capture': len(e.TIMEFRAMES) * len(objective.DIRECTION_PATH_STATE_HORIZONS),
+                'two_legs': math.ceil(len(kwargs['direction_truth']['issue_ns']) / kwargs['chunk_rows'])}
+    assert expected_calls == {key: 3 * value for key, value in per_pass.items()}
+    alias = streamed and kind in ('same_dict', 'same_arrays')
+    assert calls == {key: (2 if alias else 3) * value for key, value in per_pass.items()}
+    assert before == {key: (value.dtype.str, value.shape, value.tobytes()) for key, value in kwargs['direction_truth'].items()}
+
+
+def test_direction_path_streamed_alias_never_groups_frozen_TRAIN_even_literal_F64_sharing(monkeypatch):
+    kwargs = _direction_alias_case('TRAIN_same_F64_objects')
+    calls = _direction_alias_witness(monkeypatch)
+    expected = _direction_alias_run(_direction_alias_original_scorer(), kwargs, streamed=True, prefix='head')
+    calls.update(event_capture=0, two_legs=0)
+    actual = _direction_alias_run(e.direction_path_score_sums, kwargs, streamed=True, prefix='new')
+    assert actual == expected
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    assert calls['event_capture'] == 2 * len(e.TIMEFRAMES) * len(objective.DIRECTION_PATH_STATE_HORIZONS)
+    assert calls['two_legs'] == 2 * math.ceil(len(kwargs['direction_truth']['issue_ns']) / kwargs['chunk_rows'])
+
+
+@pytest.mark.parametrize('fault,reason', [('nonfinite_alias', 'DIRECTION_PATH_FINITE_PRIMITIVES'),
+    ('wrong_alias_shape', 'DIRECTION_PATH_OUTPUT_STORAGE'),
+    ('unsupported_alias', 'DIRECTION_PATH_UNFITTED_UNIFORM_REFERENCE'),
+    ('nonfinite_TRAIN', 'DIRECTION_PATH_FINITE_PRIMITIVES')])
+def test_direction_path_alias_preserves_validation_before_any_packet(monkeypatch, fault, reason):
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    kwargs = _direction_alias_case()
+    output = kwargs['model_output']; key = next(iter(output))
+    if fault == 'nonfinite_alias': output[key].flat[0] = np.nan
+    elif fault == 'wrong_alias_shape':
+        changed = output[key][:-1]
+        output[key] = kwargs['reference_outputs']['own_INITIAL_F32'][key] = changed
+    elif fault == 'unsupported_alias':
+        key = objective.DIRECTION_PATH_LOGIT_KEYS[1]
+        cells = np.asarray(kwargs['fit_statistics']['prior_fit_status'][key]) == objective.DYNAMIC_PRIOR_UNFITTED_STATUS
+        assert cells.any(); output[key][:, cells] = 1
+    else:
+        key = next(iter(kwargs['reference_outputs']['frozen_TRAIN_F64']))
+        changed = kwargs['reference_outputs']['frozen_TRAIN_F64'][key].copy(); changed.flat[0] = np.nan
+        kwargs['reference_outputs']['frozen_TRAIN_F64'][key] = changed
+    def forbidden_writer(*args): raise AssertionError('VALIDATION_MUST_FINISH_BEFORE_WRITER')
+    for scorer in (_direction_alias_original_scorer(), e.direction_path_score_sums):
+        with pytest.raises(ValueError, match=reason): scorer(**kwargs, panel_writer=forbidden_writer)
+
+
+def test_direction_path_alias_still_rejects_duplicate_panel_paths():
+    kwargs = _direction_alias_case()
+    def writer(*args): return {'path': '/duplicate/all-references.json', 'sha256': 'a' * 64}
+    for scorer in (_direction_alias_original_scorer(), e.direction_path_score_sums):
+        with pytest.raises(ValueError, match='DIRECTION_PATH_PANEL_REFERENCE'):
+            scorer(**kwargs, panel_writer=writer)
+
+
+def test_direction_path_streamed_alias_uses_actual_immutable_panel_publisher(tmp_path):
+    import hashlib
+    from pathlib import Path
+    from tests.test_native_m5_dynamic_transition_training_v1 import owner
+    kwargs = _direction_alias_case('same_arrays')
+    writer, finish = owner._direction_path_panel_writer(tmp_path)
+    result = e.direction_path_score_sums(**kwargs, panel_writer=writer)
+    storage = finish()
+    assert storage == {'complete_reference_TF_raw_packets': 18, 'plain_JSON_all_details_preserved': True,
+                       'initial_packets_replayed': [], 'large_detail_packets_embedded_in_RESULT': False}
+    assert result['panel_storage']['TF_packets'] == 15 and result['panel_storage']['raw_packets'] == 3
+    assert list(result['references']) == ['model', 'own_INITIAL_F32', 'frozen_TRAIN_F64']
+    packets = {}; paths = set()
+    for reference, report in result['references'].items():
+        bound = {('per_tf', tf): report['per_tf_panel_refs'][tf] for tf in e.TIMEFRAMES}
+        bound[('raw', 'M5')] = report['raw_panel_ref']
+        for identity, binding in bound.items():
+            path = Path(binding['path'])
+            assert path.parent == tmp_path and path.suffix == '.json' and not path.is_symlink()
+            assert str(path) not in paths; paths.add(str(path))
+            raw = path.read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == binding['sha256']
+            packets[(reference, *identity)] = json.loads(raw)
+    assert len(paths) == 18 and {str(path) for path in tmp_path.iterdir()} == paths
+    for kind, key in [('per_tf', tf) for tf in e.TIMEFRAMES] + [('raw', 'M5')]:
+        assert packets[('model', kind, key)] == packets[('own_INITIAL_F32', kind, key)]
+        # TRAIN remains its own immutable artifact even when a metric happens to match.
+        assert ('frozen_TRAIN_F64', kind, key) in packets
+        reports = result['references']
+        binding = lambda name: reports[name]['per_tf_panel_refs'][key] if kind == 'per_tf' else reports[name]['raw_panel_ref']
+        assert len({binding(name)['path'] for name in reports}) == 3

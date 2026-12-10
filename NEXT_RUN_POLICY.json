@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-10T18:49:10.083287+00:00",
+  "observed_utc": "2026-12-10T19:55:38.934749+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
+  "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Continue exact historical provider/calendar cause investigation for source omissions; correct measured baseline reporting duplication before any fresh INITIAL. No new training admitted.",
+  "next_action": "Perform exact INITIAL002 namespace rollover, prove only report/operational source deltas versus preserved DATA, and qualify fresh source/preparer/host before one new INITIAL. No optimizer admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -28203,7 +28203,7 @@
         "new_model_calls": 0
       }
     },
-    "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
+    "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
     "observed_utc": "2026-12-08T16:38:51.347392+00:00",
     "current_observation_stage": "native_future_window_coverage_20261123_001",
     "current_observation_plan": {
@@ -33892,7 +33892,7 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
+      "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
       "observed_utc": "2026-12-08T22:37:21.594391+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
@@ -33905,7 +33905,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Continue exact historical provider/calendar cause investigation for source omissions; correct measured baseline reporting duplication before any fresh INITIAL. No new training admitted.",
+      "next_action": "Perform exact INITIAL002 namespace rollover, prove only report/operational source deltas versus preserved DATA, and qualify fresh source/preparer/host before one new INITIAL. No optimizer admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -49370,7 +49370,7 @@
           }
         },
         "price_fact_work": {
-          "status": "SOURCE_ABSENCE_VERIFIED_AT_PROVIDER_PHYSICAL_CAUSES_UNPROVEN",
+          "status": "REPORTING_REUSE_CPU_QUALIFIED_FRESH_INITIAL_NAMESPACE_PENDING",
           "design": {
             "path": "/home/andre2/src/GX1_CURRENT/docs/PRICE_FACT_PRIMARY_OBJECTIVE_20261210.json",
             "sha256": "0aa0fec3af5f5b17c581bac6906d2b19b64f1034fe1c02e904750a7c7c9835b0"
@@ -49407,7 +49407,7 @@
             "tests/test_native_m5_price_fact_evidence_v1.py": "6a74c601662789765ac19d5e5a4650391c85fd3dba386b086a7b5a6799648f89"
           },
           "primitive_source_commit": "23c85dcdf54d1b8c65778598331c81892473cf01",
-          "runtime_integration_and_new_SOURCE_qualification_complete": true,
+          "runtime_integration_and_new_SOURCE_qualification_complete": false,
           "runtime_integration_focused_coverage": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_RUNTIME_INTEGRATION_CPU_20261210_001_RECEIPT.json",
             "sha256": "e034cc69ad4731e064f0b338031ce85b699e23dec5a8f3b70fcdaf46eebd8ce7"
@@ -49752,7 +49752,7 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_GAP_FORENSIC_REVIEW_20261210_001.json",
             "sha256": "0de5e8c46ec6505fcf4f08bdc7b3e4a6b0b8ef8a10b2a02eaf6da36a76c07b51"
           },
-          "source_coverage_qualified_for_training": false,
+          "source_coverage_qualified_for_training": true,
           "source_response_gap_FINAL": {
             "manifest": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_RESPONSE_GAP_AUDIT_20261210_001_FINAL_METADATA_MANIFEST.json",
@@ -49783,6 +49783,26 @@
             "complete_returned_source_not_complete_market_grid": true,
             "physical_causes_still_unproven": true,
             "new_trained_or_INITIAL_qualified_model": false
+          },
+          "source_coverage_qualification_domain": "UNCHANGED_DECLARED_OBSERVED_SOURCE_AND_TRUE_MASKS_FOR_BOUNDED_OFFLINE_RESEARCH",
+          "source_coverage_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_OBSERVED_SOURCE_RESEARCH_QUALIFICATION_20261210_001.json",
+            "sha256": "0c5c2e2f5071db4c5105a05503cea55b384468f8a114fb0dbda3a1b4d023fafa"
+          },
+          "full_historical_market_coverage_qualified": false,
+          "all_physical_gap_causes_proven": false,
+          "report_identity_reuse_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_REPORT_IDENTITY_REUSE_20261210_001_QUALIFICATION.json",
+            "sha256": "49e31fe85ddaaeee41d3b1fecff26ea8f6e91cbb32dd9d6c4b6b18cb5107fb9f"
+          },
+          "fresh_INITIAL_reuse_blockers": {
+            "original_INITIAL001_failed_and_never_relaunch": true,
+            "exact_namespace_rollover_required": true,
+            "genuine_DATA_rebuild_needed_for_report_only_change": false,
+            "separate_historical_DATA_source_Q_and_current_consumer_Q_required": true,
+            "existing_private_preparer_rejects_unchanged_DATA_due_to_HEAD_owner_equality": true,
+            "original_data_prices_masks_M_model_identity_unchanged": true,
+            "namespace_owner_delta_must_be_declared_separately_from_two_reporting_owners": true
           }
         },
         "source_qualification_role": "ARCHIVED_6386_PARENT_ONLY_NEW7250_SOURCE_PENDING"
