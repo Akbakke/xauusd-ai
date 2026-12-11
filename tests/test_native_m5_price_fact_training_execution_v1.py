@@ -130,7 +130,7 @@ def test_public_training_limits_inventory_IO_and_support_union_are_exact(origina
     with pytest.raises(ValueError):price.training_role_limits(role,damaged)
 
 
-@pytest.mark.parametrize('role',['scientific','frozen_dev','initial','data'])
+@pytest.mark.parametrize('role',['frozen_dev','initial','data'])
 def test_SCI_DEV_and_nontraining_roles_fail_before_private_guard_import(monkeypatch,role):
     p={'schema_version':price.TRAINING_SCHEMA,'model_function':price.MODEL_FUNCTION,'role':role}
     monkeypatch.setattr(price,'read_plan',lambda *_:p)
@@ -458,3 +458,174 @@ def test_shared_closure_rejects_conflicting_refs_and_binary_members(warm_case,mo
     else:proof['evidence'].append({'path':'/synthetic/NEVER_OPEN.npz','sha256':'f'*64})
     with pytest.raises(ValueError,match='CONFLICTING_DIRECT_REBOOT_REF|ONLY_DIRECT_REBOOT_METADATA'):
         c.owner.physical_reboot_source_refs(c.refs['receipt'],c.scope_ref,c.read)
+
+
+
+def test_scientific_scope_stays_closed_without_measured_budget(monkeypatch):
+    p={'schema_version':price.TRAINING_SCHEMA,'model_function':price.MODEL_FUNCTION,'role':'scientific','name':price.SCI_NAME}
+    monkeypatch.setattr(price,'read_plan',lambda *_:p);monkeypatch.setattr(price,'SCI_SCOPE',None)
+    import importlib.util
+    def forbidden(*a,**k):pytest.fail('unbound scientific scope imported a private guard')
+    monkeypatch.setattr(importlib.util,'spec_from_file_location',forbidden)
+    assert price.is_price_scientific(p)and not price.is_price_training(p)
+    for invoke in(lambda:price.training_launch_facts('/synthetic/SCI.json','a'*64),
+        lambda:price.require_training_execution('/synthetic/SCI.json','a'*64,'scientific',bound_metadata={}),
+        price.scientific_execution_profile):
+        with pytest.raises(ValueError,match='SCI_SCOPE_AND_MEASURED_TIMING_UNBOUND'):invoke()
+
+
+def test_scientific_counts_outputs_and_payload_opens_match_one_full_TRAIN_pass(original):
+    p=copy.deepcopy(original.documents['plan']);p.update(schema_version=price.TRAINING_SCHEMA,
+        model_function=price.MODEL_FUNCTION,role='scientific',name=price.SCI_NAME,output_root=str(E/price.SCI_NAME))
+    p['inputs']['initial_prediction']=copy.deepcopy(original.documents['result']['readout']['prediction']['arrays'])
+    limits=price.training_role_limits('scientific',p['metadata']['batch_support'])
+    assert {k:limits[k]for k in('NN_forwards','forward_rows','optimizer_updates','backward_calls','logical_batches_consumed',
+        'model_fits','checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips','score_calls',
+        'model_restores','checkpoint_loads','gradient_probe_calls','direct_loss_autograd_calls')}=={
+        'NN_forwards':7388,'forward_rows':709100,'optimizer_updates':3694,'backward_calls':3694,'logical_batches_consumed':3694,
+        'model_fits':1,'checkpoint_writes':15,'checkpoint_readbacks':15,'checkpoint_prepublication_roundtrips':15,
+        'score_calls':5,'model_restores':0,'checkpoint_loads':0,'gradient_probe_calls':0,'direct_loss_autograd_calls':0}
+    names=price.training_output_names('scientific');assert len(names)==len(set(names))==55
+    assert sum(n.endswith('.pt')for n in names)==15 and sum(n.endswith('.json')for n in names)==39
+    assert names.count('TRAIN_FINAL.npz')==1
+    io=price.training_physical_io(p);assert len(io['per_path_open_counts'])==21 and io['total_payload_opens']==49
+    assert all('CURSOR001.pt'not in path for path in io['per_path_open_counts'])
+
+
+@pytest.mark.parametrize('fault',['missing_timing','status','model','hardware','deadline_bool'])
+def test_scientific_budget_rejects_unqualified_or_changed_hardware(monkeypatch,fault):
+    binding={'path':'/synthetic/SCI_SCOPE.json','sha256':'a'*64};timeref={'path':'/synthetic/TIMING.json','sha256':'b'*64}
+    execution=copy.deepcopy(old.training_execution_profile('scientific'))
+    scope={'timing_budget_qualification':timeref,'model_contract_sha256':'c'*64,'execution':execution}
+    timing={'status':'PASS_MEASURED_7250_PHASE_TIMING_BUDGET','model_contract_sha256':'c'*64,'execution':copy.deepcopy(execution)}
+    if fault=='missing_timing':scope.pop('timing_budget_qualification')
+    elif fault=='status':timing['status']='UNMEASURED'
+    elif fault=='model':timing['model_contract_sha256']='d'*64
+    elif fault=='hardware':scope['execution']['memory']='21G';timing['execution']=copy.deepcopy(scope['execution'])
+    else:scope['execution']['outer_seconds']=True;timing['execution']=copy.deepcopy(scope['execution'])
+    monkeypatch.setattr(price,'SCI_SCOPE',binding)
+    monkeypatch.setattr(price,'read_ref',lambda v:scope if v==binding else timing)
+    with pytest.raises((ValueError,KeyError)):price.scientific_execution_profile()
+
+
+def _isolated_canonical_dispatch(monkeypatch,operation,kind):
+    path=price.REPO/'gx1/audit/native_m5_first_hit_opportunity_study_v1.py';tree=ast.parse(path.read_text())
+    node=[n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name==operation][-1]
+    events=[];p={'kind':kind};name='FOREIGN.json'
+    if kind in('data','initial'):name=price.DATA_INITIAL_NAMES[kind]+'_PLAN.json'
+    api=SimpleNamespace(DATA_INITIAL_NAMES=price.DATA_INITIAL_NAMES,is_price_training=lambda v:kind in('warm','cold'),
+        is_price_scientific=lambda v:kind=='scientific')
+    numerical=SimpleNamespace(inspect=lambda *a,**k:events.append('price')or{'price':True},
+        run=lambda *a,**k:events.append('price')or{'price':True})
+    import builtins
+    def imports(name,*a,**k):
+        if name=='gx1.contracts':return SimpleNamespace(native_m5_price_fact_execution_v1=api)
+        if name=='gx1.audit.native_m5_price_fact_study_v1':return numerical
+        raise AssertionError('isolated dispatch imported an unexpected numerical owner: '+name)
+    ns={'Path':Path,'execution':SimpleNamespace(read_plan=lambda *a:p),
+        '_before_price_fact_'+operation:lambda *a,**k:events.append('legacy')or{'legacy':True}}
+    exec(compile(ast.Module(body=[node],type_ignores=[]),str(path),'exec'),ns)
+    with monkeypatch.context()as m:
+        m.setattr(builtins,'__import__',imports)
+        kwargs={'admitted':False}if operation=='inspect'else{'preflight':True}
+        value=ns[operation]('/synthetic/'+name,'a'*64,**kwargs)
+    expected='legacy'if kind=='legacy'else'price';assert value=={expected:True}and events==[expected]
+
+
+@pytest.mark.parametrize('kind',['scientific','warm','cold','data','initial','legacy'])
+def test_canonical_inspect_routes_exact_science_and_preserves_old_cases(monkeypatch,kind):
+    _isolated_canonical_dispatch(monkeypatch,'inspect',kind)
+
+
+@pytest.mark.parametrize('kind',['scientific','warm','cold','data','initial','legacy'])
+def test_canonical_run_routes_exact_science_and_preserves_old_cases(monkeypatch,kind):
+    _isolated_canonical_dispatch(monkeypatch,'run',kind)
+
+
+
+@pytest.fixture
+def science_bridge_case(tmp_path):
+    """Actual accepted003 metadata plus a declared synthetic future SCI identity; no payload."""
+    import subprocess
+    path=price.SCI_GUARD_PATH;spec=importlib.util.spec_from_file_location('price_science_metadata_regression',path)
+    g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
+    acceptance_ref=ref(E/'M5_PRICE_FACT_GENUINE_WARM_COLD_20261211_003_ACCEPTANCE_CORRECTION.json')
+    accepted=price.read_ref(acceptance_ref);oq=price.read_ref(accepted['source_qualification'])
+    baseline=oq['source_owner_scopes'][price.TRAINING_SCHEMA]
+    owners={key:hashlib.sha256((price.REPO/key).read_bytes()).hexdigest()for key in baseline}
+    scope=json.loads((E/'M5_PRICE_FACT_FULL_DAY_SCI_SOURCE_SCOPE_20261211_001_DRAFT.json').read_text())
+    parent=price.read_ref(accepted['roles']['warm']['plan']);initial=price.read_ref(parent['inputs']['initial_result'])
+    plan=copy.deepcopy(parent);plan.update(role='scientific',name=price.SCI_NAME,source_commit='f'*40,source_owners=owners)
+    plan['inputs'].update(mechanics_acceptance=acceptance_ref,
+        **{role+'_'+key:accepted['roles'][role][key]for role in('warm','cold')for key in('plan','result','terminal')})
+    current_source={};deltas={};allowed={};protected={}
+    price_path='gx1/audit/native_m5_price_fact_study_v1.py'
+    protected_names={'_build_price_model','_price_forward','_price_components','_price_initial_constants','_price_capture',
+        '_price_readout','_price_training_trajectory','_price_gradient_probe','_price_step_sums','_price_training_step',
+        '_price_context','_factory_outputs'}
+    original_execute=None
+    for key in baseline:
+        if owners[key]==baseline[key]:continue
+        before=subprocess.check_output(['git','show',accepted['source_commit']+':'+key],cwd=price.REPO)
+        after=(price.REPO/key).read_bytes();delta=g.scientific_source_delta(before,after)
+        deltas[key]=delta;allowed[key]=delta['changed_nodes'];oldnodes=g._source_ast_nodes(before)
+        if key==price_path:
+            protected[key]={node:value for node,value in oldnodes.items()
+                if node in{'FunctionDef:'+name+'#0'for name in protected_names}}
+            original_execute=oldnodes['FunctionDef:_execute_price_training#0']
+        if key=='gx1/audit/native_m5_first_hit_opportunity_study_v1.py':
+            protected[key]={'FunctionDef:training_step#0':oldnodes['FunctionDef:training_step#0']}
+    timer_test=ast.parse((price.REPO/'tests/test_native_m5_price_fact_study_v1.py').read_text())
+    assignments=[node for node in ast.walk(timer_test)if isinstance(node,ast.Assign)
+        and any(isinstance(target,ast.Name)and target.id=='exact_timing_statements'for target in node.targets)]
+    assert len(assignments)==1
+    scope.update(allowed_source_delta_nodes=allowed,protected_function_asts=protected,
+        timing_AST_qualification={'exact_statement_sha256_counts':ast.literal_eval(assignments[0].value),
+            'original_execute_AST_sha256':original_execute},source_bridge_path=str(tmp_path/'SCI_BRIDGE.json'))
+    bridge={'schema_version':'gx1_price_fact_scientific_source_bridge_v1',
+        'status':'PASS_EXHAUSTIVE_AST_AND_CONSTANT_SOURCE_BRIDGE','mechanics_acceptance':acceptance_ref,
+        'original_source_commit':accepted['source_commit'],'original_source_qualification':accepted['source_qualification'],
+        'original_source_owners':baseline,'current_source_owners':owners,'current_source_commit':plan['source_commit'],
+        'source_deltas':deltas,'protected_function_asts':protected}
+    bridgeref=put(Path(scope['source_bridge_path']),bridge);plan['inputs']['source_bridge']=bridgeref
+    q={'source_bridge':bridgeref};plan['source_qualification']=put(tmp_path/'SCI_Q.json',q)
+    cold=price.read_ref(accepted['roles']['cold']['plan'])
+    plan['metadata']['runtime']=copy.deepcopy(cold['metadata']['runtime'])
+    plan['metadata']['runtime'].update(physical_windows_boot_id=cold['metadata']['runtime']['physical_windows_boot_id']+1,
+        wsl_boot_id='ffffffff-ffff-ffff-ffff-ffffffffffff')
+    return SimpleNamespace(g=g,plan=plan,scope=scope,spec=plan['metadata']['model_contract'],initial=initial,
+        accepted=accepted,baseline=baseline,bridge=bridge,bridgeref=bridgeref)
+
+
+def test_scientific_prerequisite_reuses_actual003_full10_and_source_under_separate_current_identity(science_bridge_case,monkeypatch):
+    c=science_bridge_case;opened=[]
+    def boundary(original):
+        def check(path,*a,**k):
+            if not isinstance(path,int)and Path(path).suffix.lower()in('.npz','.pt','.npy','.parquet','.safetensors'):
+                opened.append(str(path));pytest.fail('scientific metadata prerequisite opened a numerical payload')
+            return original(path,*a,**k)
+        return check
+    import builtins
+    monkeypatch.setattr(builtins,'open',boundary(builtins.open));monkeypatch.setattr(io,'open',boundary(io.open))
+    c.g._qualified_scientific_mechanics(c.plan,c.scope,c.spec,c.initial)
+    assert opened==[]
+
+
+@pytest.mark.parametrize('fault',['missing_delta','extra_delta','constant_delta','missing_protected_step','changed_timer_allowlist',
+    'original_owner_relabel','current_owner_relabel','old_boot','missing_SOURCE_pair'])
+def test_scientific_bridge_rejects_incomplete_source_or_mechanics_relabel(science_bridge_case,fault):
+    c=science_bridge_case
+    if fault=='missing_delta':c.scope['allowed_source_delta_nodes'].pop(next(iter(c.scope['allowed_source_delta_nodes'])))
+    elif fault=='extra_delta':c.scope['allowed_source_delta_nodes']['gx1/UNQUALIFIED.py']=[]
+    elif fault=='constant_delta':c.scope['allowed_source_delta_nodes'][next(iter(c.scope['allowed_source_delta_nodes']))]=[]
+    elif fault=='missing_protected_step':c.scope['protected_function_asts'].pop('gx1/audit/native_m5_first_hit_opportunity_study_v1.py')
+    elif fault=='changed_timer_allowlist':c.scope['timing_AST_qualification']['exact_statement_sha256_counts']={}
+    elif fault in('original_owner_relabel','current_owner_relabel'):
+        key='original_source_owners'if fault=='original_owner_relabel'else'current_source_owners'
+        bridge=copy.deepcopy(c.bridge);bridge[key][next(iter(bridge[key]))]='0'*64
+        put(Path(c.bridgeref['path']),bridge)
+    elif fault=='old_boot':
+        cold=price.read_ref(c.accepted['roles']['cold']['plan']);c.plan['metadata']['runtime']=copy.deepcopy(cold['metadata']['runtime'])
+    else:c.scope['mechanics_SOURCE_backup']={}
+    with pytest.raises((ValueError,KeyError)):
+        c.g._qualified_scientific_mechanics(c.plan,c.scope,c.spec,c.initial)

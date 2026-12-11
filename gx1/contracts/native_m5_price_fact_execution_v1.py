@@ -26,16 +26,20 @@ TRAIN_ROWS=old.TRAIN_ROWS
 TRAIN_END_NS=1767225600000000000
 RECIPE=copy.deepcopy(old.RECIPE)
 NAMES={'data':'M5_PRICE_FACT_FULL_DAY_DATA_20261210_001','initial':'M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001',
-    'warm':'M5_PRICE_FACT_FULL_DAY_WARM_20261211_003','cold':'M5_PRICE_FACT_FULL_DAY_COLD_20261211_003',
-    'scientific':'M5_PRICE_FACT_FULL_DAY_SCI_20261210_001'}
+    'warm':'M5_PRICE_FACT_FULL_DAY_WARM_20261211_004','cold':'M5_PRICE_FACT_FULL_DAY_COLD_20261211_004',
+    'scientific':'M5_PRICE_FACT_FULL_DAY_SCI_20261211_001'}
 DATA_INITIAL_NAMES={k:NAMES[k]for k in('data','initial')}
 TRAINING_NAMES={k:NAMES[k]for k in('warm','cold','scientific')}
 # Root binds the immutable source scope only after source/CPU qualification.
 SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261211_002_SCOPE.json', 'sha256': 'd07d5a6b17f85485a315cf8225415ee082abc4f7950681a7ff3be4f6dec82c66'}
-TRAINING_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_003_SCOPE.json', 'sha256': 'ef1e53281a963e2a6c1562976f37c59418206da7923a3614e74535a067cbaf96'}
+TRAINING_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_004_SCOPE.json', 'sha256': '7f340699975c81b5b431b6afedf996727118df7364341d690c2a552c0fab4a57'}
 TRAINING_ROLES=('warm','cold')
 WARM_COLD_NAMES={role:NAMES[role]for role in TRAINING_ROLES}
-TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_training_execution_20261211_003.py'
+TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_training_execution_20261211_004.py'
+# Scientific metadata stays closed until measured timing and its own source scope are bound.
+SCI_SCOPE=None
+SCI_NAME=NAMES['scientific']
+SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_scientific_execution_20261211_001.py'
 BASE_MODEL_SHA='fa13e7a87eaa7c60a4c621c2f92dcc1df3f2babcf032d6f6c1825a2ce50be6b9'
 BASE_FULL_DAY_M=568984363
 _BASE_ROOT=EVIDENCE/'M5_DIRECTION_FULL_DAY_DATA_20261210_001'
@@ -327,6 +331,10 @@ def is_price_training(plan):
 
 
 def training_role_limits(role,support):
+    if role=='scientific':
+        value=old.direction_path_training_limits(role,support)
+        value.update(price_fact_target_archive_decodes=1,price_fact_target_arrays_decoded=5,initial_prediction_arrays_decoded=16,score_calls=5)
+        return value
     need(role in TRAINING_ROLES,'WARM_COLD_ONLY_NO_SCI_DEV')
     # All3694 base6386 batches have observed support. Those labels remain a
     # subset of7250; price support cannot remove a supported base batch.
@@ -336,18 +344,20 @@ def training_role_limits(role,support):
 
 
 def training_output_names(role):
+    if role=='scientific':return sorted(old.direction_path_training_output_names(role)+list(PRICE_REPORTS.values()))
     need(role in TRAINING_ROLES,'WARM_COLD_ONLY_NO_SCI_DEV')
     return old.direction_path_training_output_names(role)
 
 
 def training_physical_io(plan):
-    need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV');role=plan['role'];name=WARM_COLD_NAMES[role]
+    need(is_price_training(plan)or is_price_scientific(plan),'WARM_COLD_ONLY_NO_SCI_DEV');role=plan['role'];name=SCI_NAME if role=='scientific'else WARM_COLD_NAMES[role]
     need(plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'TRAINING_IO_IDENTITY')
     paths={plan['inputs'][key]['path']:opens for key,opens in(('feature_archive',4),('target_arrays',3),
         ('direction_path_target_arrays',3),('price_fact_target_arrays',3),('initial_prediction',3))}
     if role=='cold':paths[plan['inputs']['warm_checkpoint']['path']]=4
     for label in old.training_checkpoint_names(role,RECIPE):paths[str(EVIDENCE/name/(label+'.pt'))]=2
-    need(len(paths)==5+int(role=='cold')+len(old.training_checkpoint_names(role,RECIPE)),'DISTINCT_TRAINING_PAYLOADS')
+    if role=='scientific':paths[str(EVIDENCE/name/'TRAIN_FINAL.npz')]=3
+    need(len(paths)==5+int(role=='cold')+int(role=='scientific')+len(old.training_checkpoint_names(role,RECIPE)),'DISTINCT_TRAINING_PAYLOADS')
     return {'per_path_open_counts':paths,'total_payload_opens':sum(paths.values())}
 
 
@@ -372,13 +382,56 @@ def _training_guard(plan):
 
 
 def training_launch_facts(path,sha256):
-    plan=read_plan(path,sha256);need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
+    plan=read_plan(path,sha256)
+    if is_price_scientific(plan):return _scientific_guard(plan).training_launch_facts(path,sha256)
+    need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
     return _training_guard(plan).training_launch_facts(path,sha256)
 
 
 def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
-    plan=read_plan(path,sha256);need(is_price_training(plan)and role==plan['role'],'WARM_COLD_ONLY_NO_SCI_DEV')
+    plan=read_plan(path,sha256)
+    if is_price_scientific(plan):return _scientific_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+    need(is_price_training(plan)and role==plan['role'],'WARM_COLD_ONLY_NO_SCI_DEV')
     return _training_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+
+
+def is_price_scientific(plan):
+    return (type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
+        and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')=='scientific'
+        and plan.get('name')==SCI_NAME)
+
+
+def scientific_execution_profile():
+    """No guessed deadline: Root binds measured timing and the exact existing hardware profile."""
+    need(type(SCI_SCOPE)is dict,'SCI_SCOPE_AND_MEASURED_TIMING_UNBOUND')
+    scope=read_ref(typed_ref(SCI_SCOPE));timing=read_ref(typed_ref(scope['timing_budget_qualification']))
+    value=scope['execution'];baseline=old.training_execution_profile('scientific');keys={'outer_seconds','internal_seconds'}
+    need(timing['status']=='PASS_MEASURED_7250_PHASE_TIMING_BUDGET'
+        and timing['model_contract_sha256']==scope['model_contract_sha256']
+        and timing['execution']==value and type(value)is dict and set(value)==set(baseline)
+        and all(value[k]==baseline[k]for k in baseline if k not in keys)
+        and all(type(value[k])is int and value[k]>0 for k in keys)
+        and value['outer_seconds']-value['internal_seconds']==baseline['outer_seconds']-baseline['internal_seconds'],
+        'SCI_EXACT_MEASURED_DEADLINE_UNCHANGED_HARDWARE')
+    return copy.deepcopy(value)
+
+
+def _scientific_guard(plan):
+    import importlib.util
+    need(is_price_scientific(plan)and type(SCI_SCOPE)is dict,'SCI_SCOPE_AND_MEASURED_TIMING_UNBOUND')
+    scope=read_ref(typed_ref(SCI_SCOPE));scientific_execution_profile()
+    binding=typed_ref(scope['private_training_guard_source']);q=read_ref(plan['source_qualification'])
+    need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['scope_authorization']==SCI_SCOPE
+        and q['source_commit']==plan['source_commit']and q['source_owner_scopes'][TRAINING_SCHEMA]==plan['source_owners']
+        and q['private_operators']['training_execution_guard']==binding,'SCI_CURRENT_SOURCE_Q_BEFORE_IMPORT')
+    path=Path(binding['path']);need(path==SCI_GUARD_PATH and path.is_file()and not path.is_symlink()and path.resolve()==path,'SCI_EXACT_PRIVATE_GUARD')
+    def sha():return hashlib.sha256(path.read_bytes()).hexdigest()
+    need(sha()==binding['sha256'],'SCI_GUARD_SHA_BEFORE_IMPORT')
+    spec=importlib.util.spec_from_file_location('_gx1_price_fact_scientific_guard',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    need(sha()==binding['sha256']and module.TRAINING_SCOPE==SCI_SCOPE and module.SCHEMA==TRAINING_SCHEMA
+        and module.NAMES=={'scientific':SCI_NAME},'SCI_GUARD_IMPORT_BOOKEND')
+    return module
 
 
 # A distinct CPU-only completion role; Root binds its source scope before NN.

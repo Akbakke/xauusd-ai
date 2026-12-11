@@ -3,7 +3,7 @@
   "canonical_source_repo": "/home/andre2/src/GX1_CURRENT",
   "current_work": {
     "active_plan": null,
-    "current_activity": "PRICE_FACT_WARM_COLD_SOURCE_QUALIFICATION",
+    "current_activity": "PRICE_FACT_TIMING004_SOURCE_QUALIFICATION",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -12,7 +12,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "WARM003_COMPLETE_PREFLIGHT_SOURCE_QUALIFICATION",
+      "current_stage": "CHRONOLOGICAL_TRAIN_SOURCE_AND_TIMING_QUALIFICATION",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -25,13 +25,13 @@
         "execution_authorized": false,
         "full_day_coverage_review": {
           "bounded_storage": "DATA temporary file-backed22arrays, rowchunks4096; streamedNPZ C-byte validation;18immutableJSON reportpackets, smallRESULT, realINITIALpacketreplay.",
-          "current_gap": "Fine state/raw5..240 only;4–24h onlyfirstoppositeturnlawand24hstate.",
+          "current_gap": "Fine state/raw5..240 only;4\u201324h onlyfirstoppositeturnlawand24hstate.",
           "implicit_observation_mix_changed_and_fresh_global_M_required": true,
           "new_candidate_already_implemented": true,
           "next_action": "Smallestsource/resourcecheckedextension across existing5..1440domain, no optimizerlaunch untilgoalaligned newfunction isqualified.",
           "old_DATA_INITIAL_remain_valid_only_for_ce31": true,
           "old_numeric_plans_relabelled": false,
-          "operator_clarification": "User10Dec explicitlychallenges detailed4–24h gap and UNKNOWN; currentfirstturnlaw+24hstateisnotcompletecontinuousdirection/quiet/repeatedturnoverview.",
+          "operator_clarification": "User10Dec explicitlychallenges detailed4\u201324h gap and UNKNOWN; currentfirstturnlaw+24hstateisnotcompletecontinuousdirection/quiet/repeatedturnoverview.",
           "reboot_dispatched": false,
           "status": "SOURCE_IMPLEMENTED_NOT_YET_CPU_OR_GENUINE_QUALIFIED",
           "training_execution_authorized": false
@@ -195,7 +195,7 @@
             },
             "completed_utc": "2026-12-11T10:30:00.216275+00:00",
             "execution_authorized_for_proven_inactive_targets": true,
-            "operator_request": "Slett ALT som ikke har noe med den aktive pipelinen å gjøre; rydd gamle filer på3090ogMac",
+            "operator_request": "Slett ALT som ikke har noe med den aktive pipelinen \u00e5 gj\u00f8re; rydd gamle filer p\u00e53090ogMac",
             "prebuilt_current_document_blocker": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_PREBUILT_CURRENT_DOCUMENT_REFERENCE_REVIEW_20261211_002_BLOCKED.json",
               "sha256": "cd48e1a379f05699170504ffb3a34c51e7fcb758daf25a5892914d2c40cd7028"
@@ -1074,7 +1074,7 @@
           },
           "model_contract_sha256": "568c685f65688cd2e065873540a85acbedf827d057f172e7f7c84adfe1d62590",
           "model_function": "native_m5_price_fact_full_day",
-          "next_action": "Commit003 control-only fix and current336-Q. Fresh WARM003 reboot, metadata/PLAN, closed prepared policy, complete SOURCE pack/Mac, then SAME full preflight; admit only after real full gate passes.",
+          "next_action": "Implement only missing SCI/trained-readout and monotonic phase-timing owners; preserve accepted003 original evidence and all model mathematics. No model admission during source edits.",
           "own_INITIAL_qualified": true,
           "parent_full_day_DATA_result": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/RESULT.json",
@@ -1263,24 +1263,84 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_GAP_FORENSIC_REVIEW_20261210_001.json",
             "sha256": "0de5e8c46ec6505fcf4f08bdc7b3e4a6b0b8ef8a10b2a02eaf6da36a76c07b51"
           },
-          "status": "PRICE_FACT_WARM003_COMPLETE_PREFLIGHT_SOURCE_COMMIT_Q_PENDING",
+          "status": "PRICE_FACT_SCI_AND_TIMING_SOURCE_IMPLEMENTATION_IN_PROGRESS",
           "training_campaign": {
+            "COLD_FINAL_backup": {
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_FINAL_MANIFEST.json",
+                "sha256": "279af72308480958aff32021c18ff63d332070ba75c858d9c507698b13f58097"
+              },
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_FINAL_RECEIPT.json",
+                "sha256": "655924e586102d7f7408aae33a6429468ff7fbf6f546b1f510c6acf1d5195c92"
+              }
+            },
+            "COLD_physical_reboot_configuration": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_COLD_20261211_003_CONFIGURATION.json",
+              "sha256": "aa0d08f7bc823430b689312aefb028edcc75344fc0775b92d5ea53065067b3f5"
+            },
+            "SCI_and_timing_source_CPU_receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_SCI_TIMING004_FOCUSED_CPU_20261211_001_RECEIPT.json",
+              "sha256": "2109efa658cb390d28d17c42dacaa44e181f1565a1c44c3124cce3dfc07ddce9"
+            },
             "SOURCE_before_complete_preflight_required": true,
+            "WARM_FINAL_backup": {
+              "manifest": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_FINAL_MANIFEST.json",
+                "sha256": "72da0bbce58333edeed9ab7de02f71b25f84c2857f01aeba54307eee56f2c24e"
+              },
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_FINAL_RECEIPT.json",
+                "sha256": "fb36afde69728f91f8c47adbca66f6962960aee2be48dac907008a4c82cd1759"
+              }
+            },
+            "acceptance": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_GENUINE_WARM_COLD_20261211_003_ACCEPTANCE_CORRECTION.json",
+              "sha256": "48f052781b84ec21e123362784c51801e03de8c80238672d2f4b29f50946cd7c"
+            },
             "binding_review": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_COMPLETE_PRECLAIM_GATE_20261211_003_SOURCE_BINDING_RECEIPT.json",
               "sha256": "921924d4c389082a7da973c98e07e47920c41eb3366bd02a3c45b5918202e3ed"
             },
             "complete_SOURCE_reboot_preflight_required": true,
+            "complete_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_WARM003_COMPLETE_PREFLIGHT_20261211_001_RECEIPT.json",
+              "sha256": "11fa3052bdd0a3eddb4febbb76948d7c366ceaac5a23cca50729a00f6561d48f"
+            },
             "execution_authorized": false,
             "focused_CPU_receipt": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_COMPLETE_PREFLIGHT_FOCUSED_CPU_20261211_003_RECEIPT.json",
               "sha256": "7b9354955f4a856335dc5ac401b8a7756efe0384346e7c3c4a6b51f2ff8e0274"
             },
-            "genuine_WARM_COLD_qualified": false,
-            "jobs": {},
+            "genuine_WARM_COLD_qualified": true,
+            "genuine_WARM_qualified": true,
+            "jobs": {
+              "cold": {
+                "plan": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_PLAN.json",
+                  "sha256": "6a63b4266de309df0dcea61acff22fc79d440d117b49808139823e6a9ceab0d4"
+                },
+                "stage": "m5_price_fact_full_day_cold_20261211_003"
+              },
+              "warm": {
+                "plan": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_PLAN.json",
+                  "sha256": "f6bf95ad94be2b4d7517a0841e528f07f27058ddb739784ba6bc903b068c7af4"
+                },
+                "stage": "m5_price_fact_full_day_warm_20261211_003"
+              }
+            },
+            "pending_timing004_source_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_004_SCOPE.json",
+              "sha256": "7f340699975c81b5b431b6afedf996727118df7364341d690c2a552c0fab4a57"
+            },
             "physical_backup_scope": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_BACKUP_SOURCE_SCOPE_20261211_003.json",
               "sha256": "bbf1a6f48014013ba9a387c732b589237a09635f2f5073a72533ed90a7614b02"
+            },
+            "physical_reboot_configuration": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_WARM_20261211_003_CONFIGURATION.json",
+              "sha256": "479e3973c2517f93d53e4241c6585c73728c5b7faf00a550bfdeefcb4155d4c1"
             },
             "physical_reboot_scope": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_003.json",
@@ -1338,9 +1398,13 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_003_SCOPE.json",
               "sha256": "ef1e53281a963e2a6c1562976f37c59418206da7923a3614e74535a067cbaf96"
             },
+            "source_commit": "36cb4d076253e6183650487f00614446830be745",
             "source_preparation_authorized": true,
-            "source_qualification": null,
-            "status": "SOURCE003_COMPLETE_PREFLIGHT_FIX_BOUND_PENDING_COMMIT_Q",
+            "source_qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_003_QUALIFICATION.json",
+              "sha256": "5e42e6cf70831b768624ec43e88b9ca78bb4cffcdd0cc7be55da8ac0349ec342"
+            },
+            "status": "GENUINE_WARM_COLD_COMPLETE_REVIEWED_FINAL_VERIFIED",
             "training_authorized": false
           }
         },
@@ -1363,31 +1427,31 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Commit003 control-only fix and current336-Q. Fresh WARM003 reboot, metadata/PLAN, closed prepared policy, complete SOURCE pack/Mac, then SAME full preflight; admit only after real full gate passes.",
+      "next_action": "Commit source, bind fresh004Q; fresh physical boot and own SOURCE/full closed preflight before one timed WARM004. SCI_SCOPE remains None.",
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
       "observed_utc": "2026-12-11T12:13:51.976979+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "scope": "Execute approved staged offline edge plan, one qualified exact plan at a time; future trades are an objective, not current order authority.",
-        "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette"
+        "verbatim": "Ja, gj\u00f8r dette. S\u00e5 lenge vi har retning til at vi ikke f\u00e5r s\u00e5 mye MAE er mye gjort, selv om dette er p\u00e5 5 min eller mange timer/dager. Lite retning/st\u00f8y bryr vi oss heller ikke om, det er ikke vits i. S\u00e5 lenge vi klarer s\u00e5 se opp og ned trender er mye gjort, med lite som g\u00e5r i mot. M\u00e5let er til slutt \u00e5 legge inn trades og catche disse bevegelsene. Lag deg et m\u00e5l til dette"
       },
       "prepared_plan": null,
-      "status": "PRICE_FACT_WARM003_COMPLETE_PREFLIGHT_SOURCE_COMMIT_Q_PENDING",
+      "status": "PRICE_FACT_SCI_SOURCE_CPU_PASS_TIMING004_NOT_ADMITTED",
       "threshold_selected_on_SCORE": false
     },
     "latest_native_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001/TERMINAL.json",
-      "sha256": "d5124853b9221706f73ce085c46fec2f322dceddc8150d139b5b031ed2dd33ac"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003/TERMINAL.json",
+      "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001/TERMINAL.json",
-      "sha256": "d5124853b9221706f73ce085c46fec2f322dceddc8150d139b5b031ed2dd33ac"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003/TERMINAL.json",
+      "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "initial",
+    "latest_terminal_role": "cold",
     "prepared_plan": null,
     "source_unchanged_at_terminal": true,
-    "status": "PRICE_FACT_WARM003_COMPLETE_PREFLIGHT_SOURCE_COMMIT_Q_PENDING",
+    "status": "PRICE_FACT_SCI_AND_TIMING_SOURCE_IMPLEMENTATION_IN_PROGRESS",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -1398,8 +1462,77 @@
     "current_function_selected_cohort_initial_baseline_scope": "All354550TRAIN/B96/3694/tail22, all288leads5..1440; normal COMPLETE INITIAL verified and physically preserved.",
     "current_training_source_qualified": false,
     "economic_edge_proven": false,
-    "genuine_price_fact_WARM_COLD_qualified": false,
+    "genuine_price_fact_WARM_COLD_qualified": true,
+    "genuine_price_fact_WARM_qualified": true,
     "later_generalization_proven": false
+  },
+  "m5_price_fact_full_day_cold_20261211_003": {
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_FINAL_MANIFEST.json",
+        "sha256": "279af72308480958aff32021c18ff63d332070ba75c858d9c507698b13f58097"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_FINAL_RECEIPT.json",
+        "sha256": "655924e586102d7f7408aae33a6429468ff7fbf6f546b1f510c6acf1d5195c92"
+      }
+    },
+    "FINAL_backup_verified": true,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_SOURCE_MANIFEST.json",
+        "sha256": "29aa23ad5b9c8585e2f4d3b5d287d88c78aa990f392feae101890277dc21c0f8"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_SOURCE_RECEIPT.json",
+        "sha256": "87ae3d4e3dcd3719529087b7b98f8c19a3f4c78e8139d7cd89916c87dc2b65be"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "TEST_authorized": false,
+    "actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_COLD003_ACTUAL_REVIEW_20261211_001.json",
+      "sha256": "419d0e96ceeddb1e649f5fb93fbad9bb206ad4a02dfc26ea52cfa26ed963eb24"
+    },
+    "attempted_starts": 1,
+    "bounded_optimizer_updates_authorized": false,
+    "claimed_invocations": 1,
+    "complete_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_COLD003_COMPLETE_PREFLIGHT_20261211_001_RECEIPT.json",
+      "sha256": "8265b3ec93c22f762a36ae41c04f5abfd0315f036d629218cec39090262191db"
+    },
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "max_invocations": 1,
+    "physical_reboot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_COLD_20261211_003/RECEIPT.json",
+      "sha256": "81cbb6cad55dad674f2cb9e5b73c5507e08fd3efb4f92352a659fd044bc4b13b"
+    },
+    "physical_reboot_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_003.json",
+      "sha256": "d30e84d9f10e15628d962f6c95031aa0ec57e16139a1913dc72a4144b12db2cb"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003_PLAN.json",
+      "sha256": "6a63b4266de309df0dcea61acff22fc79d440d117b49808139823e6a9ceab0d4"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003/RESULT.json",
+      "sha256": "821ea954b17192f0ac15ccd93890ab5c41df29e803c1eda6ed90ed9aa66713c7"
+    },
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_003_QUALIFICATION.json",
+      "sha256": "5e42e6cf70831b768624ec43e88b9ca78bb4cffcdd0cc7be55da8ac0349ec342"
+    },
+    "status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_COLD_20261211_003/TERMINAL.json",
+      "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
+    },
+    "training_authorized": false
   },
   "m5_price_fact_full_day_warm_20261211_001": {
     "SOURCE_backup": {
@@ -1505,16 +1638,84 @@
     "status": "FAILED_BEFORE_CLAIM_RELAUNCH_CLOSED",
     "training_authorized": false
   },
+  "m5_price_fact_full_day_warm_20261211_003": {
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_FINAL_MANIFEST.json",
+        "sha256": "72da0bbce58333edeed9ab7de02f71b25f84c2857f01aeba54307eee56f2c24e"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_FINAL_RECEIPT.json",
+        "sha256": "fb36afde69728f91f8c47adbca66f6962960aee2be48dac907008a4c82cd1759"
+      }
+    },
+    "FINAL_backup_verified": true,
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_SOURCE_MANIFEST.json",
+        "sha256": "d687c76170a68fc6201acbd2cefe8e5f3111b04d5aba96036f37ddd2c25d580e"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_SOURCE_RECEIPT.json",
+        "sha256": "e108463f19598ca8ee7ec12a3d0d05e96d86aac529c89f0245f488ae933ef658"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "TEST_authorized": false,
+    "actual_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_WARM003_ACTUAL_REVIEW_20261211_001.json",
+      "sha256": "4a4a0d2ffaf3e863252685e9fd6acba489194c85321d0e156bf337906b0f09cc"
+    },
+    "attempted_starts": 1,
+    "bounded_optimizer_updates_authorized": false,
+    "claimed_invocations": 1,
+    "complete_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_WARM003_COMPLETE_PREFLIGHT_20261211_001_RECEIPT.json",
+      "sha256": "11fa3052bdd0a3eddb4febbb76948d7c366ceaac5a23cca50729a00f6561d48f"
+    },
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "max_invocations": 1,
+    "physical_reboot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_WARM_20261211_003/RECEIPT.json",
+      "sha256": "29392150a40955a3a44d705b09c4b660b5dd090c125da107077b0c776071ba46"
+    },
+    "physical_reboot_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_003.json",
+      "sha256": "d30e84d9f10e15628d962f6c95031aa0ec57e16139a1913dc72a4144b12db2cb"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003_PLAN.json",
+      "sha256": "f6bf95ad94be2b4d7517a0841e528f07f27058ddb739784ba6bc903b068c7af4"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003/RESULT.json",
+      "sha256": "b5dd11f5ef16c05785ab157c5dbeddef516a4086de5e55d3b6f8190a3c9043d8"
+    },
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_003_QUALIFICATION.json",
+      "sha256": "5e42e6cf70831b768624ec43e88b9ca78bb4cffcdd0cc7be55da8ac0349ec342"
+    },
+    "status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_003/TERMINAL.json",
+      "sha256": "d5ff0b9f332e7a636318057de2d474f0ea21904d63f36915fd6d28cb76a5da1e"
+    },
+    "training_authorized": false
+  },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Commit003 control-only fix and current336-Q. Fresh WARM003 reboot, metadata/PLAN, closed prepared policy, complete SOURCE pack/Mac, then SAME full preflight; admit only after real full gate passes.",
-  "observed_utc": "2026-12-11T14:04:21.772906+00:00",
+  "next_action": "Commit source, bind fresh004Q; fresh physical boot and own SOURCE/full closed preflight before one timed WARM004. SCI_SCOPE remains None.",
+  "observed_utc": "2026-12-11T16:33:45.787900+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "PRICE_FACT_WARM003_COMPLETE_PREFLIGHT_SOURCE_COMMIT_Q_PENDING",
+  "status": "PRICE_FACT_SCI_SOURCE_CPU_PASS_TIMING004_NOT_ADMITTED",
   "tf32_allowed": false,
   "training_enabled": false
 }

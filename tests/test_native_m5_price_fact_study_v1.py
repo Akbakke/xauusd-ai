@@ -283,6 +283,7 @@ def test_run_preflight_cannot_create_root_claim_decode_payload_or_construct_mode
     path=tmp_path/'PLAN.json';binding={'path':str(path),'sha256':'a'*64};plan={'role':'data'};calls=[]
     bound={'plan':binding,'plan_value':plan,'output_root':str(tmp_path/'NEVER_CREATED'),'policy':ref('POLICY.json'),'payload_guard':{'enabled':False}}
     monkeypatch.setattr(firewall,'install_native_m5_direction_io_firewall',lambda:{'denied_attempts':0})
+    monkeypatch.setattr(execution,'read_plan',lambda p,s:plan)
     monkeypatch.setattr(w,'inspect',lambda p,s,*,admitted:calls.append(('inspect',admitted))or bound)
     monkeypatch.setattr(execution,'require_execution',lambda p,s,r,**kwargs:calls.append(('require',r,kwargs['bound_metadata']))or{'preflight':True})
     def forbidden(*args,**kwargs):raise AssertionError('preflight must end before any write/model/payload')
@@ -1147,3 +1148,253 @@ def test_price_loop_uses_real_full10_checkpoint_and_restore_for_WARM_COLD_endpoi
     a=wr['checkpoints']['REFERENCE_CURSOR002']['receipt_document'];b=cr['checkpoints']['REPLAYED_CURSOR002']['receipt_document']
     assert len(a['proof'])==10 and a['proof']==b['proof']and a['outside']==b['outside']
     assert cr['restored_full10_proof']==wr['checkpoints']['CURSOR001']['receipt_document']['proof']
+    assert [v['rows']for v in wr['phase_timing']['steps']]==[96,22]
+    assert [v['rows']for v in cr['phase_timing']['steps']]==[22]
+    assert len(wr['phase_timing']['checkpoints'])==2 and len(cr['phase_timing']['checkpoints'])==1
+    assert 'gradient_probe_seconds'in wr['phase_timing']and 'restore_seconds'in cr['phase_timing']
+    assert all('elapsed_seconds'not in step for step in wr['steps']+cr['steps'])
+
+
+def test_phase_clock_waits_only_for_initialized_CUDA_and_preserves_CPU_RNG(monkeypatch):
+    events=[];before=torch.get_rng_state().clone()
+    monkeypatch.setattr(torch.cuda,'is_initialized',lambda:True)
+    monkeypatch.setattr(torch.cuda,'synchronize',lambda:events.append('sync'))
+    monkeypatch.setattr(w.time,'monotonic',lambda:events.append('clock')or 17.)
+    assert w._price_phase_time()==17. and events==['sync','clock']
+    monkeypatch.setattr(torch.cuda,'is_initialized',lambda:False);events.clear()
+    assert w._price_phase_time()==17. and events==['clock']
+    assert torch.equal(before,torch.get_rng_state())
+
+
+def test_scientific_one_complete_chronological_pass_has15_checkpoints_and_no_restore(price_case,tmp_path,monkeypatch):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.audit import native_future_state_training_v1 as train
+    plan=training_plan(price_case,'scientific')
+    plan.update(schema_version=execution.TRAINING_SCHEMA,model_function=execution.MODEL_FUNCTION,name=execution.SCI_NAME)
+    axis=np.arange(354550,dtype=np.int64);reference={'authenticated':'INITIAL16'};proof={'arrays_verified':16}
+    ctx={'rows':354550,'target':{'issue_ns':axis,'source_rows':axis},'price_fact':True,
+        'price_statistics':plan['metadata']['model_contract']['price_fact_fit_statistics'],
+        'direction_statistics':{'prior_fit_status':'synthetic'}}
+    class Tiny(nn.Module):
+        def __init__(self):
+            super().__init__();self.parameter=nn.Parameter(torch.zeros(1));self.research_objective=plan['metadata']['model_contract']
+        def trainable_parameters(self):return self.parameters()
+        def trainable_named_parameters(self):return self.named_parameters()
+    state=lambda model:{'state':core.state_sha(model.state_dict()),'modes':{k:v.training for k,v in model.named_modules()}}
+    factory_model=Tiny();factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER',
+        'model_contract':factory_model.research_objective,'factory_state':state(factory_model),'outside':{},
+        'optimizer_parameter_names':[k for k,_ in factory_model.named_parameters()]}
+    docs={'initial_result':{'factory':factory}}
+    monkeypatch.setattr(old,'_state',state);monkeypatch.setattr(old,'_outside',lambda _: {})
+    monkeypatch.setattr(w,'_price_context',lambda *a:ctx.copy())
+    monkeypatch.setattr(w,'_price_initial_constants',lambda *a:(reference,proof))
+    monkeypatch.setattr(w,'_build_price_model',lambda *a:Tiny())
+    monkeypatch.setattr(core,'future_cuda_seed_and_runtime',lambda _:plan['metadata']['runtime'])
+    monkeypatch.setattr(old,'_direction_path_loss_context',lambda *a:{})
+    visits=[];saved=[]
+    def step(model,optimizer,context,take,counts,*,logical,canonical,expected_update):
+        assert expected_update is True and logical==canonical
+        assert np.array_equal(take,np.arange(logical*96,min((logical+1)*96,354550)))
+        visits.append((logical,len(take)))
+        for key in('NN_forwards','provider_packet_gathers','backward_calls','optimizer_updates','logical_batches_consumed'):
+            old._count(counts,key)
+        old._count(counts,'forward_rows',len(take))
+        return {'logical_index':logical,'canonical_batch':canonical,'rows':len(take)}
+    def checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,root,name,counts):
+        assert origin==ref('SCI_PLAN.json')and len(steps)==cursor and trajectory['schedule']['passes']==1
+        saved.append((name,cursor))
+        for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips'):old._count(counts,key)
+        return {'synthetic_cursor':cursor}
+    def readout(model,context,counts,root,initial,initial_ref):
+        assert context['initial_reference']is reference and context['initial_reference_authentication']is proof
+        for key in('NN_forwards','provider_packet_gathers','native_projection_calls'):old._count(counts,key,3694)
+        old._count(counts,'forward_rows',354550);old._count(counts,'score_calls',5)
+        for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):old._count(counts,key)
+        return {'synthetic_scoring_only':True}
+    def forbidden(*a,**k):pytest.fail('SCI must not restore technical weights or run WARM probes')
+    monkeypatch.setattr(w,'_price_training_step',step);monkeypatch.setattr(old.previous,'_checkpoint',checkpoint)
+    monkeypatch.setattr(w,'_price_trained_readout',readout);monkeypatch.setattr(train,'strict_restore',forbidden)
+    monkeypatch.setattr(w,'_price_gradient_probe',forbidden)
+    monkeypatch.setattr(train,'release_phase_allocator_cache',lambda model,optimizer,*,label:None)
+    keys=('model_constructions','optimizer_constructions','model_fits','NN_forwards','forward_rows','provider_packet_gathers',
+        'backward_calls','optimizer_updates','logical_batches_consumed','checkpoint_writes','checkpoint_readbacks',
+        'checkpoint_prepublication_roundtrips','native_projection_calls','score_calls','prediction_archive_writes',
+        'prediction_archive_readbacks','prediction_prepublication_validations','checkpoint_loads','model_restores')
+    counts=dict.fromkeys(keys,0);report=w._execute_price_scientific(plan,ref('SCI_PLAN.json'),tmp_path,docs,counts)
+    assert visits==[(i,96 if i<3693 else 22)for i in range(3694)]
+    assert saved==[('CURSOR'+str(i).zfill(6),i)for i in range(256,3694,256)]+[('FINAL003694',3694)]
+    assert counts['optimizer_updates']==counts['backward_calls']==counts['logical_batches_consumed']==3694
+    assert counts['NN_forwards']==counts['provider_packet_gathers']==7388 and counts['forward_rows']==709100
+    assert counts['checkpoint_writes']==counts['checkpoint_readbacks']==counts['checkpoint_prepublication_roundtrips']==15
+    assert counts['checkpoint_loads']==counts['model_restores']==0 and counts['score_calls']==5
+    assert report['one_epoch_completed']is True and report['old_weights_loaded']is False
+
+
+@pytest.fixture
+def scientific_readout_case(price_case,direction_path_setup,tmp_path,monkeypatch):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    args,base,truth,task,stats=price_case;spec=spec_from(price_case);n=len(truth['issue_ns']);events=[]
+    class Tiny(nn.Module):
+        def __init__(self):
+            super().__init__();self.marker=nn.Parameter(torch.zeros(()));self.research_objective=spec
+    model=Tiny()
+    def state(value):
+        return {'state':core.state_sha(value.state_dict()),'full_RNG':core.state_sha(torch.get_rng_state()),
+            'modes':{k:v.training for k,v in value.named_modules()},'grad_none':all(p.grad is None for p in value.parameters())}
+    monkeypatch.setattr(old,'_state',state);monkeypatch.setattr(old,'_outside',lambda _: {})
+    monkeypatch.setattr(w,'_price_phase_time',w.time.monotonic)
+    expected=w._factory_outputs(spec)
+    original={key:np.broadcast_to(value,(n,*value.shape)).copy()for key,value in expected.items()}
+    ctx={'rows':n,'target':{k:truth[k]for k in('issue_ns','source_rows')},'task':args['task_contract'],
+        'statistics':args['fit_statistics'],'direction_task':args['direction_path_task_contract'],
+        'direction_statistics':args['direction_path_fit_statistics'],'direction_truth':copy.deepcopy(direction_path_setup[2]),
+        'price_task':task,'price_statistics':stats,'price_truth':copy.deepcopy(truth),'initial_reference':original,
+        'initial_reference_authentication':{'arrays_verified':16,'all_original_TRAIN_rows_and_constants_verified':True,
+            'trained_model_used_as_REFERENCE':False}}
+    def joint_scores(*args):
+        return {'references':{key:{'numerator':1.,'denominator':base['direction_path_fit_statistics']['base_global_TRAIN_M']}
+            for key in('model_F32','own_INITIAL_F32','frozen_TRAIN_F64')}}
+    monkeypatch.setattr(old,'joint_initial_scores',joint_scores)
+    monkeypatch.setattr(old,'_dynamic_base_scores',lambda prediction,context:events.append('score')or joint_scores())
+    initial_root=tmp_path/'INITIAL';initial_root.mkdir();baseline_counts={'score_calls':0}
+    baseline=w._price_readout(original,ctx,baseline_counts,initial_root)
+    baseline['prediction']={'arrays':ref('GENUINE_IN_TEST_INITIAL16.npz')}
+    initial={'readout':baseline};trained={key:value.copy()for key,value in original.items()}
+    # One known price observation differs while every INITIAL reference stays immutable.
+    trained[w.PRICE_KEYS[0]][0,0]=np.float32(truth['net_change_bps'][0,0])
+    def forward(model,context,take,counts):
+        events.append('forward')
+        for key in('NN_forwards','provider_packet_gathers'):old._count(counts,key)
+        old._count(counts,'forward_rows',len(take))
+        return {key:torch.from_numpy(value[take].copy())for key,value in trained.items()}
+    monkeypatch.setattr(w,'_price_forward',forward)
+    publish=old._publish_direction_path_npz
+    def save(*args):
+        result=publish(*args);events.append('archive_readback');return result
+    monkeypatch.setattr(old,'_publish_direction_path_npz',save)
+    root=tmp_path/'SCI';root.mkdir()
+    counts=dict.fromkeys(('NN_forwards','provider_packet_gathers','forward_rows','native_projection_calls',
+        'prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations','score_calls'),0)
+    return SimpleNamespace(model=model,ctx=ctx,initial=initial,root=root,counts=counts,events=events,
+        original=original,trained=trained,state=state)
+
+
+def test_trained_readout_persists16_before_scoring_and_keeps_authentic_INITIAL_separate(scientific_readout_case):
+    c=scientific_readout_case;before=c.state(c.model)
+    result=w._price_trained_readout(c.model,c.ctx,c.counts,c.root,c.initial,ref('INITIAL_RESULT.json'))
+    assert c.events.index('archive_readback')<c.events.index('score')and c.state(c.model)==before
+    assert c.counts['score_calls']==5 and c.counts['NN_forwards']==1 and c.counts['forward_rows']==4
+    assert len(list(c.root.iterdir()))==22 and len(result['prediction']['array_headers'])==16
+    actual=archive.decode_npz(result['prediction']['arrays'],result['prediction']['array_headers'])
+    for key,value in c.trained.items():assert np.array_equal(actual[key],value)
+    assert all(np.array_equal(c.ctx['initial_reference'][key],value)for key,value in c.original.items())
+    current=old.base.read(result['price_fact_metrics']['references']['model'])
+    baseline=old.base.read(result['price_fact_metrics']['references']['own_INITIAL_F32'])
+    a=current['queries']['5']['cohorts']['all_price_known'];b=baseline['queries']['5']['cohorts']['all_price_known']
+    assert a['SSE_bps2']<b['SSE_bps2']and a['known_count']==b['known_count']
+    assert result['full7250_objective']['global_TRAIN_M']==c.ctx['price_statistics']['global_TRAIN_M']
+    assert result['native20_projection']['additional_training_observations']is False
+
+
+@pytest.mark.parametrize('fault',['scorer_failure','parameter','RNG','mode'])
+def test_trained_readout_failure_preserves_archive_without_complete_result(scientific_readout_case,monkeypatch,fault):
+    c=scientific_readout_case;real=old._dynamic_base_scores;rng=torch.get_rng_state().clone()
+    def scorer(*args):
+        if fault=='scorer_failure':raise RuntimeError('synthetic scorer failure')
+        if fault=='parameter':
+            with torch.no_grad():c.model.marker.add_(1.)
+        elif fault=='RNG':torch.rand(1)
+        elif fault=='mode':c.model.train(False)
+        return real(*args)
+    monkeypatch.setattr(old,'_dynamic_base_scores',scorer)
+    try:
+        with pytest.raises((ValueError,RuntimeError)):
+            w._price_trained_readout(c.model,c.ctx,c.counts,c.root,c.initial,ref('INITIAL_RESULT.json'))
+    finally:torch.set_rng_state(rng)
+    assert (c.root/'TRAIN_FINAL.npz').is_file()and not(c.root/'RESULT.json').exists()
+
+
+def test_SCI_unbound_scope_fails_before_context_payload_or_model(tmp_path,monkeypatch):
+    from gx1.contracts import native_m5_direction_io_firewall_v1 as firewall_owner
+    monkeypatch.setattr(firewall_owner,'install_native_m5_direction_io_firewall',lambda:{'denied_attempts':0})
+    plan={'schema_version':execution.TRAINING_SCHEMA,'model_function':execution.MODEL_FUNCTION,
+        'role':'scientific','name':execution.SCI_NAME,'output_root':str(tmp_path/'NO_CLAIM')}
+    monkeypatch.setattr(execution,'read_plan',lambda *a:plan)
+    def forbidden(*a,**k):pytest.fail('unqualified SCI entered payload or numerical work')
+    monkeypatch.setattr(w,'_price_context',forbidden);monkeypatch.setattr(w,'_execute_price_scientific',forbidden)
+    with pytest.raises((ValueError,RuntimeError)):
+        w.run('/synthetic/SCI_PLAN.json','a'*64,preflight=True)
+    assert not Path(plan['output_root']).exists()
+
+
+def test_price_training_delta_is_only_exact_phase_observation_and_numerical_owners_are_unchanged():
+    import ast
+    from collections import Counter
+    tree=ast.parse(Path(w.__file__).read_text());nodes={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+    digest=lambda node:hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest()
+    immutable={
+        '_build_price_model':'893cb2983bf682aa7bc97e68094e8446ad517b83da5a9741d4b546c2416eb987',
+        '_price_forward':'1698a7419fb50753da45769752659537d11cdbb5217248ffd7e635b98e1f0732',
+        '_price_components':'5e7fb876ce34be44a65656f10f71da1b8a3e4d47bb6a6e541e72849a1aeb203f',
+        '_price_initial_constants':'3c9d7a125876c9e44a521026348a349ae96ddb0767db217f8797f9c8f70246fb',
+        '_price_capture':'ad29d1b67ad83823bbc43a3a7206a8444e7e2fce15540f65a0dde4c8d49433b2',
+        '_price_readout':'1ad197806cf1ec05f5472fc5fb60de15a9b6489f818cfc8df8d09039382c3cde',
+        '_price_training_trajectory':'b574f5d64d5cf15bc19dd7420b39df5ebf0184d5b5569c78d585939313e72072',
+        '_price_gradient_probe':'564a305662273d34d4a02a07eeafb69a302f0143c88abf5936a264985a11c4bd',
+        '_price_step_sums':'59df956d9ac6241c60cb3a0b8731031d4fea7295ad45a055ed5664cb39eeaa5a',
+        '_price_training_step':'faccaebb1899caff6d4ce203b41780e98e27e47e514630aeeb63164d29b27689'}
+    assert {key:digest(nodes[key])for key in immutable}==immutable
+    assert digest(nodes['_price_phase_time'])=='85e5504e43e68789f3fb33e04cbc4add48b9ea0eb1fe2166e931310e0700dd53'
+    exact_timing_statements={
+        '09547b4f4f0e6902f455bf9384563bc4efae7f6874777c86cd10bb07f79dcd10':1,
+        '0b6cab8b06ef6bd834d785ffcb729edfacbc1196a607f865b6acd94045f08c71':1,
+        '183ba2c40866482f47a3b366780a0d984b53f90d883d460835454af6fe658d97':1,
+        '2a352f40d23ebd075003eb4e1e1a033609a970a298697c95602bf1455abd2493':1,
+        '2b65aebec5e2664612a130220b443adc76b844b1441ef95116697638983f55cf':1,
+        '80da4c8f93b27b713b2ea0981a707c5f53b35a453b51ff68ffaf5943d36fa79b':8,
+        '9be6127e6fd5d74b9dfcceff477a368acdaa044ac90446d3ec9e43d051a84e48':1,
+        'a0016659a5e5c791e632e6012709edf1097d74cf41e5f20c0b47e5bd41f6a41a':1,
+        'aa25aa802cdee9fc2c794a2d7396f4cf6d365c77a7845adccb58477f1168613c':1,
+        'b2ecef261f0df3727268ad1b3ac7db039ef434c8ac23a035a1ccf33c2e9cef3a':1,
+        'baa760506dace3b6fbfb118eab1756dd998cc4b8767b17aa9dd99aec581f1a23':1}
+    removed=Counter()
+    class StripExactTiming(ast.NodeTransformer):
+        def visit(self,node):
+            value=digest(node)
+            if isinstance(node,ast.stmt)and value in exact_timing_statements:
+                removed[value]+=1;return None
+            return super().visit(node)
+    original=StripExactTiming().visit(copy.deepcopy(nodes['_execute_price_training']))
+    assert dict(removed)==exact_timing_statements
+    assert digest(original)=='e1d045fbd6e3e0ecfdb7513944a7fb9f9d603f88bcd88c157a87a292c855919c'
+
+
+@pytest.mark.parametrize('role',['warm','scientific'])
+def test_SCI_original_input_backup_excludes_only_own_new_SOURCE_authorities(tmp_path,monkeypatch,role):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    plan={'schema_version':execution.TRAINING_SCHEMA,'model_function':execution.MODEL_FUNCTION,'role':role,
+        'name':execution.SCI_NAME if role=='scientific'else execution.WARM_COLD_NAMES['warm'],
+        'source_commit':'a'*40,'existing_input_physical_backup':{'fixture':'original physical copies'},
+        'inputs':{key:ref(key+suffix)for key,suffix in(('scope_authorization','.json'),('source_bridge','.json'),
+            ('mechanics_acceptance','.json'),('feature_archive','.npz'),('normalization','.json'),('target_arrays','.npz'))},
+        'metadata':{'runtime':{}}}
+    captured=[];guard={'physical_payload_opens':{}}
+    monkeypatch.setattr(execution,'read_plan',lambda *a:plan)
+    monkeypatch.setattr(execution,'training_launch_facts',lambda *a:{'output_root':str(tmp_path/'NO_CLAIM')})
+    monkeypatch.setattr(w,'_price_payload_guard',lambda _:guard);monkeypatch.setattr(w,'_source',lambda _:None)
+    monkeypatch.setattr(old.base,'REPO',Path.cwd().resolve())
+    def git(*args):
+        if args==('branch','--show-current'):return 'work/gx1-current'
+        if args==('rev-parse','HEAD'):return 'a'*40
+        assert args[0]=='diff';return ''
+    monkeypatch.setattr(old.base,'git',git);monkeypatch.setattr(old.base,'read',lambda _: {})
+    monkeypatch.setattr(old.base,'ref',lambda value:ref(str(value)))
+    monkeypatch.setattr(old.previous,'_physical_backups',lambda backup,values:captured.append((backup,values)))
+    monkeypatch.setattr(torch.cuda,'is_initialized',lambda:False)
+    monkeypatch.setattr(core,'collect_future_cuda_runtime_metadata',lambda:{})
+    monkeypatch.setattr(core,'future_cuda_runtime_matches',lambda *a:None)
+    bound=w._inspect_price_training('/synthetic/PLAN.json','a'*64,admitted=False)
+    kept={value['path']for value in captured[0][1]}
+    omitted={'scope_authorization'}|({'source_bridge','mechanics_acceptance'}if role=='scientific'else set())
+    assert kept=={value['path']for key,value in plan['inputs'].items()if key not in omitted}
+    assert bound['payload_guard']['physical_payload_opens']=={}and not(tmp_path/'NO_CLAIM').exists()

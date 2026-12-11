@@ -1966,7 +1966,7 @@ _before_price_training_require=require_training_execution
 
 def is_training(plan):
     from gx1.contracts import native_m5_price_fact_execution_v1 as price
-    return price.is_price_training(plan)or _before_price_training_is_training(plan)
+    return price.is_price_training(plan)or price.is_price_scientific(plan)or _before_price_training_is_training(plan)
 
 
 def training_launch_facts(path,sha256):
