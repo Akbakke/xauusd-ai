@@ -37,7 +37,7 @@ TRAINING_ROLES=('warm','cold')
 WARM_COLD_NAMES={role:NAMES[role]for role in TRAINING_ROLES}
 TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_training_execution_20261211_004.py'
 # Scientific metadata stays closed until measured timing and its own source scope are bound.
-SCI_SCOPE=None
+SCI_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SCI_SOURCE_SCOPE_20261211_001.json', 'sha256': 'f4c226b0fd556fb7e16729257605e6a5ba72d263c6ab2bfdf92a1808c6f38b39'}
 SCI_NAME=NAMES['scientific']
 SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_scientific_execution_20261211_001.py'
 BASE_MODEL_SHA='fa13e7a87eaa7c60a4c621c2f92dcc1df3f2babcf032d6f6c1825a2ce50be6b9'

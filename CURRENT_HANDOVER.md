@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — TRAIN source and measured timing qualification
+# CURRENT HANDOVER — first full SCI TRAIN source binding
 
 Arbeid bare i `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 Start med branch/log5 og `bash scripts/gx1_handover.sh --check`.
@@ -7,7 +7,12 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Faktisk tilstand
 
-Ingen aktiv tungjobb. Alle seks treningsporter er false; active/prepared=None.
+WARM004 er COMPLETE exit0, alle6porterfalse/active/prepared=None.
+FINAL11 ac82678a/640ed0a2 er fysisk påMac og independentlyreadback.
+Sourcefreeze er løftet; kun endeligSCI-scope/metadata skal nåbindes.
+Ingen SCI-admisjon. TimedB96=2,5213s/B22=1,4318s, kontekst49,4373s,
+INITIALauth47,0704s, CPmaks6,6950s; total129,6254s.
+Budsjett5f6e1d94e96cdb470a0ab2179c7ac01152db42b22cd36185d085cb730edd800f er ekstrapolasjon, ikke målt fullfit.
 Genuine WARM003 og COLD003 er COMPLETE, exit0, uavhengig gjennomgått og
 fysisk FINAL-verifisert på Mac. Original HEAD var
 36cb4d076253e6183650487f00614446830be745; originalplaner/Q/vekter/kvitteringer
@@ -29,29 +34,34 @@ ForegroundSSH må beholdes til terminal; ikke detach WSL-jobben.
 
 ## Aktuelt arbeid og neste steg
 
-Fryst003-kjøring er avsluttet. Minste nye endring implementerer én komplett
-kronologisk TRAIN-pass og TRAIN_FINAL-readout, ekte separat INITIAL-referanse,
-15checkpoints og eksakte tellere; ingen restore av gamle vekter. SCI er stengt
-med SCI_SCOPE=None inntil faktisk fasetiming og eksplisitt ressursbudsjett.
-TimingWARM004 endrer kun tidsobservasjon med monotonic/CUDA-synkronisering;
-modellmatematikk, steg, recipe og opprinnelige full10-definisjoner bevares.
-Nye004/privateSCI-kilder har235distinct fokuserte cappedCPU-casePASS:233
-i første run og2 fixture-only rettelser i omkjøring. Ingen prodendring mellom
-kjøringene. CPUreceipt PRICE_FACT_SCI_TIMING004_FOCUSED_CPU_20261211_001_RECEIPT.json
-SHA2109efa658cb390d28d17c42dacaa44e181f1565a1c44c3124cce3dfc07ddce9.
-Kildekvittering PRICE_FACT_SCI_AND_TIMING004_SOURCE_PREPARATION_20261211_001_RECEIPT.json
-SHA289807e1f37ebc61192a859c9d1beffd310ece8b41a359930a231188b0f72a9d.
-SCI-OPS-utkast er separate DRAFT-filer med lukkede None-holdere; ikke autoritet.
+WARM004 er COMPLETE med eksakte2updates/3forwards214rader,13gradientgrupper
+og allebookendsPASS. RESULT7b86d5e0, TERM7aed1367, actualreview8f56bf73.
+SOURCE418 a6f8f2f7/3a70a47c og FINAL11 ac82678a/640ed0a2 er fysisk påMac.
+Faktisk200W ble signert/NVML-verifisert førNN.250W er eksisterende ytre
+MAX-vaktgrense i bådeWARM/SCI, ingenSCI-effektøkning eller guardendring.
 
-Neste: avslutt fokusert CPU/review, syntaks/stale-path/diffcheck; commit/push.
-Publiser Q med full ny HEAD og faktiske source-eiere. Ny WARM004 krever fersk
-helvertklarering, fysisk reboot, signert/NVML200W, metadata, egen SOURCE/Mac
-og identisk komplett lukket preflight før én ny optimizeradmisjon.
-Bruk målt B96/B22/oppstart/checkpoint-tid og INITIAL-totalen som uttrykkelig
-merket readoutproxy til SCI-budsjett. Ingen oppdiktet presis ETA.
-Deretter bind kvalifisert SCI-scope/OPS, ny Q/sourcebridge som separat validerer
-original003 og ny kilde, fersk SCI-reboot/SOURCE/preflight og én ny cappedTRAIN.
-Gjenbruk original DATA/targets/norm/INITIAL og beståtte kontroller.
+Én full kronologisk SCI-TRAIN og TRAIN_FINAL-readout er implementert,
+med egen ekteINITIAL-referanse,15checkpoints og0gammelvektrestore.
+235distinct fokuserteCPU-casePASS:233første run og2fixture-only omkjøringer;
+prod uendret mellomkjøringene. CPUreceipt2109efa6. Alle328 matte-eiere og
+12numeriske workerAST-er er originale;18eksakte timingutsagn er isolert
+(proof46d35c78). ASTallowlistkorreksjon95cbc927 innlemmer kunnyfixturemock.
+
+MåltB96=2,521302552s, B22=1,431764006s, CPmaks6,694992329s.
+Budsjett M5_PRICE_FACT_FULL_DAY_SCI_MEASURED_PHASE_BUDGET_20261211_001.json
+SHA5f6e1d94e96cdb470a0ab2179c7ac01152db42b22cd36185d085cb730edd800f.
+Plananslag4,758timer inkluderer7612,8367s INITIAL-whole-job som readoutproxy.
+Hard internfrist35160s/ytter35190s; kun tidsgrenser endres fra eksisterende
+SCI-profil. FullSCI-varighet/minnetopp er ubevist; alle vakter beholdes.
+
+EndeligSCI-scopef4c226b0/OPS og offentligSCI_SCOPE er bundet; receipt3e768443.
+19målrettede CPU/binding/dispatchcaserPASS; øvrige235gjenbrukes. KunSCI_SCOPE-
+assignment er ny offentligASTdelta. Neste: commit/push, nyfullHEAD/Q/bridge.
+Commit/push; nyQ/full40HEAD og uttømmende sourcebridge skal skille original
+003-Q/HEAD fra nySCI-identitet. Deretter nyegenSCI fysiskreboot, komplett
+helvertklarering, signert/NVML200W, metadata, SOURCE/Mac og sammefulle
+lukkede preflight før én nyengangsSCI. IngenSCI-plan/CLAIM/admisjon ennå.
+WARM004-vekter gir ingenSCI-initialisering. DATA/targets/norm/INITIAL gjenbrukes.
 
 ## Baseline og ubeviste grenser
 
