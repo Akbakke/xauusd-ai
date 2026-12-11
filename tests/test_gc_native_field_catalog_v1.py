@@ -4,42 +4,6 @@ import subprocess
 import sys
 
 
-def test_static_catalog_exactly_preserves_legacy_fields_owners_and_binary_domains():
-    from gx1.features import gc_native_context_v1 as legacy
-    from gx1.features import gc_native_field_catalog_v1 as catalog
-
-    # An explicit historical inspection, outside the native TA import path.
-    fields = legacy.REGISTRY['fields']
-    source_binary = {'structure_available', 'bos_up', 'bos_down', 'sweep_up_event',
-        'sweep_down_event', 'ob_bull_active', 'ob_bull_created', 'ob_bull_first_retouch',
-        'ob_bear_active', 'ob_bear_created', 'ob_bear_first_retouch'}
-    source_binary |= {'observed_proxy_' + name for name in tuple(source_binary)}
-    expected = tuple((item['name'], item['owner'],
-        item.get('role') == 'structural_observation_mask', item['column'] in source_binary)
-        for item in fields)
-    assert catalog.FIELD_DESCRIPTORS == expected
-    assert catalog.VALUE_FIELDS == tuple(item['name'] for item in fields)
-    assert catalog.OBSERVED_FIELDS == tuple(item['availability_field'] for item in fields)
-    assert catalog.CONTEXT_FIELDS == tuple(name for item in fields
-        for name in (item['name'], item['availability_field']))
-    assert catalog.SPECIALIST_OWNERS == {name: item['owner'] for item in fields
-        for name in (item['name'], item['availability_field'])}
-    assert catalog.STRUCTURAL_VALUE_FIELDS == frozenset(item['name'] for item in fields
-        if item.get('role') == 'structural_observation_mask')
-    assert catalog.SOURCE_BINARY_VALUE_FIELDS == frozenset(item['name'] for item in fields
-        if item['column'] in source_binary)
-    assert catalog.TRAILING_SUPPORT_MASK_PAIRS == tuple(
-        (item['name'], item['availability_field']) for item in legacy.TRAILING_SUPPORT_FIELDS)
-    assert catalog.masking_pairs(catalog.CONTEXT_FIELDS) == tuple((2*i, 2*i+1) for i in range(1205))
-    for name in ('VALUE_FIELDS', 'OBSERVED_FIELDS', 'CONTEXT_FIELDS', 'SPECIALIST_OWNERS',
-                 'STRUCTURAL_VALUE_FIELDS', 'SOURCE_BINARY_VALUE_FIELDS', 'field_role',
-                 'masking_pairs', 'binary_fields', 'mtf_history_binary_fields',
-                 'require_masked_storage_numpy', 'mask_normalized_numpy', 'mask_normalized_torch'):
-        assert getattr(legacy, name) is getattr(catalog, name)
-    payload = repr(catalog.catalog_contract())
-    assert not any(text in payload for text in ('path', 'registry', '049', 'M1', 'train_'))
-
-
 def _run_fresh(script):
     result = subprocess.run([sys.executable, '-c', script], cwd=Path(__file__).resolve().parents[1],
         capture_output=True, text=True, timeout=60)

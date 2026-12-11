@@ -32,7 +32,6 @@ EVIDENCE = Path('/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001')
 PREFIX = Path('/home/andre2/GX1_RUNS/NATIVE_TA_OOF_PREFIX_DATA_20261201_001')
 POLICY = REPO / 'NEXT_RUN_POLICY.json'
 REFERENCE_HEAD = 'dfd7715948adb6856049ed174a6a1f7bc610dd91'
-REFERENCE_PLAN = REPO / 'configs/research/NATIVE_TA_OOF_F4_O_PASS2_20261201_001.json'
 RAW_RESULT = Path('/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/RESULT.json')
 STAGE = 'native_m5_price_path_research_20261202_001'
 BATCH_ROWS = 96  # Reuse the qualified native OOF recipe's batch size.
@@ -112,44 +111,7 @@ def preserved_state_ast():
 
 
 def build_qualification_plan(sequence):
-    need(type(sequence) is int and 1 <= sequence <= 999, 'SEQUENCE')
-    from gx1.contracts.market_state_native_m5_targets_v1 import issue_path_contract
-    previous = json.loads(REFERENCE_PLAN.read_text())
-    dataset = read(previous['inputs']['dataset'])
-    raw_result = json.loads(RAW_RESULT.read_text())
-    raw_plan = read(raw_result['plan'])
-    need(raw_result['status'] == 'COMPLETE' or raw_result['status'].startswith('COMPLETE_'), 'RAW_COMPLETE')
-    need(dataset['raw_target_tape'] == raw_result['target_tape']
-         and raw_plan['source_spec'] == raw_result['source_spec']
-         and raw_result['test_data_used'] is False and raw_result['source_unchanged'] is True
-         and raw_plan['source_spec']['manifest'] == dataset['native_manifest']
-         and dataset['source_closure_contract'] == issue_path_contract()['closure_contract'], 'RAW_NATIVE_SOURCE')
-    inputs = {'raw_result': ref(RAW_RESULT), 'raw_plan': raw_result['plan'],
-              'raw_tape': dataset['raw_target_tape'], 'native_manifest': dataset['native_manifest'],
-              'state_dataset': previous['inputs']['dataset']}
-    for fold in ('F1', 'F2', 'F3', 'F4'):
-        inputs[fold + '_manifest'] = ref(PREFIX / (fold + '_MANIFEST.json'))
-        manifest = read(inputs[fold + '_manifest'])
-        for population in ('fit', 'score'):
-            inputs[fold + '_' + population + '_arrays'] = manifest[population]['arrays']
-            inputs[fold + '_' + population + '_certificate'] = manifest[population]['certificate']
-    source_names = set(previous['source_owners']) | set(NEW_SOURCES)
-    name = 'QUALIFICATION_' + format(sequence, '03d')
-    return {'schema_version': 'gx1_native_m5_price_path_qualification_plan_v1',
-            'stage': STAGE, 'kind': 'qualification', 'name': name,
-            'source_commit': git('rev-parse', 'HEAD'),
-            'runtime_versions': {name: importlib.metadata.version(name) for name in ('numpy', 'pandas')},
-            'source_owners': {name: sha(REPO / name) for name in sorted(source_names)},
-            'state_functions_unchanged_from': REFERENCE_HEAD,
-            'preserved_state_ast': preserved_state_ast(), 'inputs': inputs,
-            'target_contract': issue_path_contract(),
-            'output_root': str(EVIDENCE / name), 'max_invocations': 1,
-            'execution': {'class': 'producer', 'memory': '12G', 'swap': '512M',
-                          'internal_seconds': QUALIFICATION_SECONDS},
-            'query_rule': 'first_and_last_B96_each_F1_F4_fit_score_with_own_cutoff_no_cross_cutoff_dedup',
-            'batch_rows': BATCH_ROWS, 'fits': 0, 'NN_forwards': 0, 'updates': 0,
-            'TEST_read_allowed': False, 'M1_used': False, 'GC_used': False,
-            'Entry_or_trading_authority': False}
+    raise ValueError('NATIVE_PATH_RESEARCH_RETIRED_OOF_QUALIFICATION_PLAN_FACTORY')
 
 
 def build_raw_dataset_plan(sequence):
@@ -251,68 +213,7 @@ def _closed_evidence(name, kind, stage):
 
 
 def _events_base_plan(sequence):
-    from gx1.audit import native_m5_price_path_dataset_v1 as dataset
-    plan = build_qualification_plan(sequence)
-    plan['inputs']['reference_source_plan'] = ref(REFERENCE_PLAN)
-    raw, raw_plan, refs, final_files = _closed_evidence('RAW_001', 'raw', STAGE + '_raw_001')
-    need(raw['status'] == 'COMPLETE_FULL_POPULATION_RAW_TARGET_MEASUREMENT'
-         and raw['materialization_stage'] == 'raw' and raw['raw_continuous_gathers'] == 1
-         and raw['event_projections'] == 0 and raw['statistical_level_fit_populations'] == 4
-         and raw['target_contract'] == plan['target_contract']
-         and raw['cutoff_ns'] == dataset.CUTOFF_NS and raw['logical_original_rows'] == 991230,
-         'GENUINE_RAW_PARENT')
-    complete_ref = raw['phase_completion']; complete = read(complete_ref)
-    parent = read(raw['dataset']); certificate = read(raw['raw_certificate']); headers = read(raw['raw_array_headers'])
-    need(complete['schema_version'] == dataset.SCHEMA + '_phase_complete'
-         and complete['status'] == 'COMPLETE' and complete['materialization_stage'] == 'raw'
-         and complete['dataset'] == raw['dataset']
-         and raw['rows'] == parent['rows'] == complete['rows']
-         and raw['issue_ns_sha256'] == parent['issue_ns_sha256'] == complete['issue_ns_sha256']
-         and all(complete[key] == raw[key] == parent[key] for key in
-                 ('raw_targets', 'raw_array_headers', 'raw_certificate', 'coverage'))
-         and certificate['arrays'] == raw['raw_targets'] and certificate['array_headers'] == raw['raw_array_headers']
-         and certificate['native_manifest'] == plan['inputs']['native_manifest']
-         and certificate['raw_tape'] == plan['inputs']['raw_tape']
-         and certificate['source_dataset'] == plan['inputs']['state_dataset']
-         and headers['issue_ns']['shape'] == [raw['rows']]
-         and headers['issue_ns']['sha256'] == raw['issue_ns_sha256'], 'RAW_COMPLETION_IDENTITY')
-    source = read(plan['inputs']['state_dataset']); canonical = source['array_headers']['issue_ns']
-    need(canonical == headers['issue_ns'] and canonical['shape'] == [354550]
-         and canonical['sha256'] == source['TRAIN_issue_ns_sha256'], 'CANONICAL_RAW_UNION')
-    for key, binding in refs.items(): plan['inputs']['raw_parent_' + key] = binding
-    plan['inputs']['raw_parent'] = complete_ref
-    for name, key in (('dataset', 'raw_parent_dataset'), ('raw_targets', 'raw_parent_targets'),
-                      ('raw_array_headers', 'raw_parent_headers'), ('raw_certificate', 'raw_parent_certificate'),
-                      ('coverage', 'raw_parent_coverage')):
-        plan['inputs'][key] = raw[name]
-    generated = [complete_ref, raw['dataset'], raw['raw_targets'], raw['raw_array_headers'],
-                 raw['raw_certificate'], raw['coverage']]
-    logical = 0; probe_rows = 0
-    for fold in dataset.FOLDS:
-        original = read(plan['inputs'][fold + '_manifest'])
-        out = complete['fold_outputs'][fold]; actual = parent['folds'][fold]
-        need(out['index_arrays'] == actual['index_arrays'] and out['levels'] == actual['levels']
-             and actual['old_fold_manifest'] == plan['inputs'][fold + '_manifest'], 'SAME_RAW_FOLD')
-        plan['inputs'][fold + '_raw_index_arrays'] = out['index_arrays']
-        plan['inputs'][fold + '_fit_levels'] = out['levels']
-        generated += [out['index_arrays'], out['levels']]
-        for population in ('fit', 'score'):
-            descriptor = original[population]
-            need(actual['populations'][population]['original_arrays'] == descriptor['arrays']
-                 and actual['populations'][population]['original_certificate'] == descriptor['certificate'],
-                 'SAME_ORIGINAL_POPULATION')
-            logical += descriptor['rows']; probe_rows += min(descriptor['rows'], 2 * BATCH_ROWS)
-    need(logical == raw['logical_original_rows'] == 991230, 'FULL_EVENT_LOGICAL_POPULATION')
-    for binding in generated:
-        need(final_files.get(binding['path'], {}).get('sha256') == binding['sha256'], 'RAW_FINAL_GENERATED_CONTENTS')
-    plan.update(cutoff_ns=dataset.CUTOFF_NS, parent_raw_terminal=refs['terminal'],
-        parent_raw_FINAL={'receipt': refs['FINAL_receipt'], 'manifest': refs['FINAL_manifest']},
-        expected_union_rows=raw['rows'], expected_union_issue_ns_sha256=raw['issue_ns_sha256'],
-        expected_logical_rows=logical, expected_probe_rows=probe_rows,
-        fits=0, max_statistical_level_fit_populations=0, statistical_level_fit_populations=0,
-        model_fits=0, normalization_fits=0, prior_fits=0, raw_continuous_gathers=0)
-    plan.pop('query_rule'); plan.pop('batch_rows')
-    return plan
+    raise ValueError('NATIVE_PATH_RESEARCH_RETIRED_OOF_EVENT_PLAN_FACTORY')
 
 
 def build_events_probe_plan(sequence):

@@ -399,6 +399,8 @@ def _gate(policy,plan,binding,docs,*,admitted):
 
 def inspect(path,sha256,*,admitted):
     from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    if execution.is_price_training(execution.read_plan(path,sha256)):
+        return _inspect_price_training(path,sha256,admitted=admitted)
     old=_old();plan=execution.read_plan(path,sha256);facts=execution.launch_facts(path,sha256)
     binding={'path':str(path),'sha256':sha256};guard=_price_payload_guard(plan)
     need(Path.cwd().resolve()==old.base.REPO and old.base.git('branch','--show-current')=='work/gx1-current'
@@ -437,6 +439,8 @@ def execute_initial(plan,binding,root,docs,counts):
 def run(path,sha256,*,preflight=False):
     from gx1.contracts import native_m5_price_fact_execution_v1 as execution
     from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    if execution.is_price_training(execution.read_plan(path,sha256)):
+        return _run_price_training(path,sha256,preflight=preflight)
     firewall=install_native_m5_direction_io_firewall();need(firewall['denied_attempts']==0,'NAMED_M1_FIREWALL')
     bound=inspect(path,sha256,admitted=not preflight);plan=bound['plan_value'];old=_old();root=Path(bound['output_root'])
     proof=execution.require_execution(path,sha256,plan['role'],bound_metadata=bound)
@@ -769,6 +773,280 @@ def _price_composite_initial_constants(plan,docs,ctx,counts):
         'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],'TRAIN_source_rows_sha256':task['source_rows_sha256'],
         'actual_F32_constants_sha256':{key:old.base.digest(np.ascontiguousarray(value))for key,value in constants.items()}}
     return measured,proof
+
+
+
+def _price_probe_indices(ctx):
+    """At most B96 genuine diagnostic rows; never an optimizer visitation schedule."""
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import _joint_state_path_masks
+    old=_old()
+    truth=ctx['direction_truth'];ak,a,dk,u=(truth[key]for key in('state_activity_known','state_activity','state_direction_known','state_up'))
+    cohorts={};timeframes=ctx['task']['timeframes']
+    for key,mask in zip(old.DIRECTION_PATH_KEYS[:3],(ak,ak&~a&dk,ak&a&dk)):
+        for j,tf in enumerate(timeframes):cohorts[key+':'+tf]=mask[:,j].any(axis=1)
+    for j,tf in enumerate(timeframes):
+        cohorts['direction_only:'+tf]=(dk[:,j]&~ak[:,j]).any(axis=1)
+        cohorts['hazard_risk:'+tf]=truth['issue_direction_known'][:,j]&(truth['risk_known_through_ns'][:,j]>=truth['issue_ns']+300_000_000_000)
+        cohorts['first_event:'+tf]=truth['first_event_observed'][:,j]
+    known,sign=truth['increment_known'],truth['increment_sign']
+    for label,mask in(('known',known),('nonzero',known&(sign!=0)),('down',known&(sign<0)),('neutral',known&(sign==0)),('up',known&(sign>0))):
+        cohorts['increment:'+label]=mask.any(axis=1)
+    masks=_joint_state_path_masks(ctx['target']['state_truth'],rows=ctx['rows'],fold_upper_ns=ctx['task']['fit_cutoff_ns'],
+        observation_contracts=ctx['task']['observation_contracts'],observation_role='TRAIN')
+    for key in('A','C','S'):
+        for j,tf in enumerate(timeframes):cohorts['base_'+key+':'+tf]=masks[key][:,j]
+    for j,tf in enumerate(timeframes):
+        for k in range(7):cohorts['base_path:'+tf+':'+str(k)]=ctx['target']['target_mask'][:,j,k]
+    # The existing85 base cohorts plus these7 have at most92 first witnesses.
+    facts=ctx['price_truth'];pk=facts['net_price_known'];y=facts['net_change_bps']
+    fsm=truth['state_activity_known'][:,0]&truth['state_direction_known'][:,0]
+    for label,mask in(('known',pk),('nonzero',pk&(y!=0)),('down',pk&(y<0)),
+                       ('exact_zero',pk&(y==0)),('up',pk&(y>0)),('unknown',~pk),
+                       ('known_FSM_unconfirmed',pk&~fsm)):
+        cohorts['price:'+label]=mask.any(axis=1)
+    selected=set();unsupported=[]
+    for label,mask in cohorts.items():
+        where=np.flatnonzero(mask)
+        if len(where):selected.add(int(where[0]))
+        else:unsupported.append(label)
+    need(len(selected)<=96,'DIRECTION_PATH_DIAGNOSTIC_ROOT_COHORT_BOUND')
+    for row in range(ctx['rows']):
+        if len(selected)>=min(96,ctx['rows']):break
+        selected.add(row)
+    return np.asarray(sorted(selected),np.int64),unsupported
+
+def _price_direct_oracle(model_output,price_truth,*,fit_rms_bps,scale):
+    """Independent F64 derivatives; NaN placeholders are indexed out first."""
+    import torch
+    mean,c,u=(model_output[key].detach().to(torch.float64)for key in PRICE_KEYS)
+    device=mean.device;known=torch.as_tensor(price_truth['net_price_known'],device=device)
+    target=torch.as_tensor(price_truth['net_change_bps'],dtype=torch.float64,device=device)
+    rms=torch.as_tensor(fit_rms_bps,dtype=torch.float64,device=device)
+    need(rms.shape==(288,)and bool(torch.isfinite(rms).all())and bool((rms>0).all()),'PRICE_PROBE_FROZEN_RMS')
+    masks=(known,known,torch.zeros_like(known));masks[2][known]=target[known]!=0
+    values=[torch.zeros_like(mean),torch.zeros_like(c),torch.zeros_like(u)]
+    expanded=rms.expand_as(mean)
+    values[0][known]=2*(mean[known]-target[known])/expanded[known].square()
+    def residual(z,label):return torch.where(label,-torch.sigmoid(-z),torch.sigmoid(z))
+    values[1][known]=residual(c[known],target[known]!=0)
+    nonzero=masks[2];values[2][nonzero]=residual(u[nonzero],target[nonzero]>0)
+    return [value*scale for value in values],masks
+
+def _price_gradient_probe(model,optimizer,ctx,counts):
+    import torch
+    from gx1.audit import native_m5_full_direction_study_v1 as witness_owner
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.contracts.market_state_ta_integrated_objective_v1 import _joint_state_path_masks
+    old=_old()
+    before,outside=old._state(model),old._outside(model);opt=core.state_sha(optimizer.state_dict());take,unsupported=_price_probe_indices(ctx)
+    keys=old.JOINT_OUTPUT_KEYS[:4]+old.DIRECTION_PATH_KEYS+PRICE_KEYS
+    try:
+        model.eval();optimizer.zero_grad(set_to_none=True);out=_price_forward(model,ctx,take,counts);packet=_price_components(out,ctx,take)
+        need(packet['loss']is not None,'PRICE_FACT_GENUINE_DIAGNOSTIC_SUPPORTED')
+        direct=torch.autograd.grad(packet['loss'],tuple(out[key]for key in keys),retain_graph=True);old._count(counts,'direct_loss_autograd_calls')
+        truth=old._joint_batch_truth(ctx,take);device=out[keys[0]].device
+        masks=_joint_state_path_masks(truth,rows=len(take),fold_upper_ns=ctx['task']['fit_cutoff_ns'],
+            observation_contracts=ctx['task']['observation_contracts'],observation_role='TRAIN')
+        known=[torch.as_tensor(masks[key],device=device)for key in('A','C','S')]
+        known.append(torch.as_tensor(ctx['target']['target_mask'][take].copy(),device=device))
+        scale=(ctx['rows']/96)/ctx['price_statistics']['global_TRAIN_M'];oracle=[]
+        for key,label,mask in zip(keys[:3],('activity','side_known','side_up'),known[:3]):
+            value=torch.zeros_like(out[key],dtype=torch.float64);z=out[key].detach().to(torch.float64);y=torch.as_tensor(truth[label],device=device).bool()
+            value[mask]=torch.where(y,-torch.sigmoid(-z),torch.sigmoid(z))[mask]*scale;oracle.append(value)
+        value=torch.zeros_like(out[keys[3]],dtype=torch.float64);mask=known[3]
+        target=torch.as_tensor(ctx['target']['target_atr'][take].copy(),device=device);rms=ctx['direction_loss_context']['fit_rms_atr'].expand_as(value)
+        value[mask]=2*(out[keys[3]][mask].detach().to(torch.float64)-target[mask])/rms[mask].square()*scale;oracle.append(value)
+        extra,extra_masks=old._direction_path_direct_oracle(out,old._direction_path_batch_truth(ctx,take),fold_upper_ns=ctx['task']['fit_cutoff_ns'],scale=scale)
+        oracle+=extra;known+=list(extra_masks)
+        price_oracle,price_masks=_price_direct_oracle(out,{k:v[take]for k,v in ctx['price_truth'].items()},
+            fit_rms_bps=ctx['price_statistics']['RMS_bps_float64'],scale=scale)
+        oracle+=price_oracle;known+=list(price_masks);comparisons=[]
+        for key,gradient,expected,mask in zip(keys,direct,oracle,known):
+            difference=(gradient.to(torch.float64)-expected).abs();bound=8*torch.finfo(torch.float32).eps*expected.abs().clamp_min(scale)
+            need(bool(torch.isfinite(gradient).all())and bool((gradient[~mask]==0).all()),'PRICE_FACT_FINITE_OFFMASK_DIRECT_GRADIENT:'+key)
+            need(bool(torch.isfinite(expected).all())and bool((difference<=bound).all()),'PRICE_FACT_F64_DIRECT_DERIVATIVE_ORACLE:'+key)
+            comparisons.append({'output':key,'maximum_absolute_error':float(difference.max()),'maximum_absolute_roundoff_bound':float(bound.max()),
+                'within_F32_roundoff_bound':True,'expected_nonzero_cells':int(torch.count_nonzero(expected))})
+        packet['loss'].backward();old._count(counts,'backward_calls');witness=witness_owner._qualification_gradient_witness(model)
+        need(witness['encoder_data_gradient_L2']>0,'PRICE_FACT_POSITIVE_ENCODER_CONTACT_AFTER_HEAD_UPDATES')
+        def norm(layer):
+            gradient=layer.weight.grad
+            return torch.zeros(layer.out_features,dtype=torch.float64,device=layer.weight.device)if gradient is None else gradient.to(torch.float64).square().sum(dim=1)
+        groups={'A':model.readout.state.activity_heads,'C':model.readout.certification,'S':model.readout.state.side_heads,'path_q':model.readout.path,
+            **{key:model.readout.direction_path_state_heads[key]for key in old.DIRECTION_PATH_KEYS[:3]},
+            old.DIRECTION_PATH_KEYS[3]:model.readout.direction_path_hazard_heads}
+        norms={key:torch.stack([norm(group[tf])for tf in ctx['task']['timeframes']])for key,group in groups.items()}
+        norms.update({key:norm(model.readout.direction_path_increment_heads[key])for key in old.DIRECTION_PATH_KEYS[4:]})
+        norms.update({key:norm(model.readout.price_fact_heads[key])for key in PRICE_KEYS})
+        need(all(bool(torch.isfinite(value).all())for value in norms.values()),'PRICE_FACT_FINITE_ALL13_HEAD_GROUP_GRADIENTS')
+        report={'probe_has_risk':True,'direct_output_order':list(keys),'direct_gradients_materialized':[True]*len(keys),
+            'nonzero_direct_gradient_counts':{key:(value!=0).sum(dim=0).cpu().tolist()for key,value in zip(keys,direct)},
+            'readout_weight_gradient_norm2':{key:value.cpu().tolist()for key,value in norms.items()},'F64_derivative_oracle':comparisons,
+            **old._direction_path_step_sums(packet['base_full_day']),'parameter_gradient_witness':witness,'all_direct_gradients_finite':True,'outside_support_direct_gradients_zero':True,
+            'future_mask_as_model_input':False,'diagnostic_cohort_not_training_visit_order':True,'diagnostic_TRAIN_rows':take.tolist(),
+            'diagnostic_issue_ns_sha256':old.base.digest(ctx['target']['issue_ns'][take]),'unsupported_diagnostic_cohorts':unsupported,
+            'direction_path_prior_fit_status':ctx['direction_statistics']['prior_fit_status'],'D_only_mixture_derivative_includes_all3_state_logits':True,
+            'zero_residual_or_latent_derivative_not_missing_support':True,'per_root_TF_or_latent_nonzero_required':False,
+            'unsupported_prior_reference_is_not_learned':True,'native20_additional_training_observations':False,
+            'observed_denominator':packet['observed_denominator'],'frozen_TRAIN_M':packet['frozen_TRAIN_M'],
+            'base_full_day_observed_denominator':packet['base_full_day']['observed_denominator'],
+            'price_MSE_sum':float(packet['price_MSE_sum'].detach()),
+            'price_ternary_NLL_sum':float(packet['price_ternary_NLL_sum'].detach()),
+            'price_known_counts':packet['price_fact']['known_counts'].detach().cpu().tolist(),
+            'price_direct_support_counts':{key:mask.sum(dim=0).cpu().tolist()for key,mask in zip(PRICE_KEYS,price_masks)},
+            'price_target_known_mask_independent_of_FSM':True,
+            'price_exact_zero_has_no_conditional_UP_gradient':True,
+            'aggregate_encoder_contact_is_not_price_predictive_utility':True}
+    finally:
+        optimizer.zero_grad(set_to_none=True)
+        for key,module in model.named_modules():module.training=before['modes'][key]
+    need(old._state(model)==before and old._outside(model)==outside and core.state_sha(optimizer.state_dict())==opt,'PRICE_FACT_PROBE_NONMUTATION')
+    old._count(counts,'gradient_probe_calls');return report
+
+
+def _price_step_sums(packet):
+    old=_old();price=packet['price_fact']
+    return {'base_full_day':old._direction_path_step_sums(packet['base_full_day']),
+        'numerator':float(packet['numerator'].detach()),'price_MSE_sum':float(packet['price_MSE_sum'].detach()),
+        'price_ternary_NLL_sum':float(packet['price_ternary_NLL_sum'].detach()),
+        'price_known_counts':price['known_counts'].detach().cpu().tolist(),
+        'observed_denominator':packet['observed_denominator'],'frozen_TRAIN_M':packet['frozen_TRAIN_M']}
+
+
+def _price_training_step(model,optimizer,ctx,take,counts,*,logical,canonical,expected_update=None):
+    """Explicit7250 objective; inherited joint flags never choose a different loss."""
+    import torch
+    old=_old();need(ctx.get('price_fact')is True,'PRICE_TRAINING_CONTEXT')
+    optimizer.zero_grad(set_to_none=True);out=_price_forward(model,ctx,take,counts);packet=_price_components(out,ctx,take)
+    applied=packet['loss']is not None
+    need(type(packet['frozen_TRAIN_M'])is int and packet['frozen_TRAIN_M']==ctx['price_statistics']['global_TRAIN_M']
+        and type(packet['observed_denominator'])is int and packet['observed_denominator']>=0
+        and applied is(packet['observed_denominator']>0)
+        and packet['optimizer_step_allowed']is applied and packet['all_null_batch']is(not applied)
+        and packet['skip_update']is(not applied)
+        and (expected_update is None or type(expected_update)is bool and applied is expected_update),
+        'EXACT_PRICE_POPULATION_SUPPORT_BEFORE_UPDATE')
+    if applied:
+        packet['loss'].backward();old._count(counts,'backward_calls')
+        norm=torch.nn.utils.clip_grad_norm_(model.trainable_parameters(),1.,error_if_nonfinite=True)
+        optimizer.step();old._count(counts,'optimizer_updates')
+    else:norm=None;old._count(counts,'all_null_batches')
+    optimizer.zero_grad(set_to_none=True);old._count(counts,'logical_batches_consumed')
+    need(all(p.grad is None for p in model.parameters()),'PRICE_TRAINING_GRADS_NONE')
+    return {'logical_index':logical,'canonical_batch':canonical,'rows':len(take),'optimizer_update_applied':applied,
+        **_price_step_sums(packet),'loss':None if not applied else float(packet['loss'].detach()),
+        'preclip_total_norm':None if norm is None else float(norm)}
+
+
+def _execute_price_training(plan,binding,root,docs,counts):
+    """WARM/COLD endpoints over the existing checkpoint and strict full10 owners."""
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    need(execution.is_price_training(plan)and plan['role']in('warm','cold'),'PRICE_WARM_COLD_ONLY')
+    old=_old();ctx=_price_context(plan,docs,counts)
+    initial,initial_proof=_price_initial_constants(plan,docs,ctx,counts)
+    ctx.update(initial_reference=initial,initial_reference_authentication=initial_proof)
+    runtime=core.future_cuda_seed_and_runtime(plan)
+    model=_build_price_model(plan,docs,ctx,torch.device('cuda:0'));old._count(counts,'model_constructions')
+    names=[name for name,_ in model.trainable_named_parameters()]
+    factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','model_contract':model.research_objective,
+        'factory_state':old._state(model),'outside':old._outside(model),'optimizer_parameter_names':names}
+    need(factory==docs['initial_result']['factory'],'FRESH_PRICE_FACTORY_EQUALS_INITIAL_NOT_WEIGHT_INITIALIZER')
+    ctx['direction_loss_context']=old._direction_path_loss_context(model,ctx)
+    optimizer=torch.optim.AdamW(model.trainable_parameters(),**plan['recipe']['optimizer']);old._count(counts,'optimizer_constructions')
+    model.train(True);outside=old._outside(model);trajectory=_price_training_trajectory(plan,names)
+    origin=binding;start=0;steps=[];scores={'INITIAL':plan['inputs']['initial_result']};checkpoints={};restored=None
+    role=plan['role']
+    if role=='cold':
+        receipt,reference=old._dynamic_warm_receipts(plan,docs)
+        restore_plan,restore_checkpoint=plan['inputs']['warm_plan'],plan['inputs']['warm_checkpoint']
+        need(receipt['plan']==reference['plan']==restore_plan and receipt['checkpoint']==restore_checkpoint,'PRICE_COLD_OWN_WARM_LINEAGE')
+        core.require_checkpoint_parent_stopped(receipt['parent_process'])
+        need(old.base.ref(restore_checkpoint['path'])==restore_checkpoint,'PRICE_COLD_BEFORE_CHECKPOINT_SHA')
+        checkpoint=torch.load(restore_checkpoint['path'],map_location='cpu',weights_only=True);old._count(counts,'checkpoint_loads');origin=restore_plan
+        train.strict_restore(model,optimizer,checkpoint,trajectory=trajectory,original_plan_ref=origin,expected_cursor=1,
+            current_runtime=plan['metadata']['runtime'],expected_state_proof=receipt['proof'],optimizer_parameter_names=names)
+        need(old.base.ref(restore_checkpoint['path'])==restore_checkpoint,'PRICE_COLD_AFTER_CHECKPOINT_SHA')
+        old._count(counts,'model_restores');steps=copy.deepcopy(checkpoint['steps']);start=1;restored=receipt['proof'];del checkpoint
+    order=trajectory['schedule']['qualification_batch_order']
+    need(order==[0,plan['metadata']['batch_support']['batches']-1]and len(order)==2,'PRICE_WARM_COLD_ENDPOINT_ORDER')
+    for logical in range(start,2):
+        canonical=order[logical];take=np.arange(canonical*96,min((canonical+1)*96,ctx['rows']),dtype=np.int64)
+        record=_price_training_step(model,optimizer,ctx,take,counts,logical=logical,canonical=canonical,
+            expected_update=trajectory['schedule']['update_flags'][logical])
+        record.update(issue_ns_sha256=old.base.digest(ctx['target']['issue_ns'][take]),source_rows_sha256=old.base.digest(ctx['target']['source_rows'][take]));steps.append(record)
+        need(old._outside(model)==outside,'PRICE_TRAINING_OUTSIDE_IMMUTABLE');cursor=logical+1
+        name='CURSOR001'if cursor==1 else'REFERENCE_CURSOR002'if role=='warm'else'REPLAYED_CURSOR002'
+        checkpoints[name]=old.previous._checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,root,name,counts)
+    report={'factory':factory,'trajectory':trajectory,'steps':steps,'checkpoints':checkpoints,'restored_full10_proof':restored,
+        'runtime':runtime,'old_weights_loaded':False,'training_performed':counts['optimizer_updates']>0,
+        'initial_reference_authentication':initial_proof,'frozen_TRAIN_M':ctx['price_statistics']['global_TRAIN_M'],
+        'direction_path_prior_fit_status':ctx['direction_statistics']['prior_fit_status'],
+        'technical_mechanics_are_not_learning':True,'unsupported_prior_reference_is_not_learned':True,
+        'native20_additional_training_observations':False,'price_target_known_mask_independent_of_FSM':True}
+    if role=='warm':report['gradient_contact']=_price_gradient_probe(model,optimizer,ctx,counts)
+    else:
+        actual=checkpoints['REPLAYED_CURSOR002']['receipt_document']
+        need(actual['proof']==reference['proof']and actual['outside']==reference['outside']
+            and core.checkpoint_process_identity()!=receipt['parent_process'],'PRICE_COLD_NEXT_STEP_FULL10_BITEXACT')
+        report['cold_parity']={'fresh_process':True,'full10_bitexact':True,'outside_bitexact':True}
+    return report
+
+
+def _inspect_price_training(path,sha256,*,admitted):
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();plan=execution.read_plan(path,sha256);facts=execution.training_launch_facts(path,sha256)
+    need(execution.is_price_training(plan)and plan['role']in('warm','cold'),'PRICE_TRAINING_INSPECTION_WARM_COLD_ONLY')
+    binding={'path':str(path),'sha256':sha256};guard=_price_payload_guard(plan)
+    need(Path.cwd().resolve()==old.base.REPO and old.base.git('branch','--show-current')=='work/gx1-current'
+        and plan['source_commit']==old.base.git('rev-parse','HEAD'),'PRICE_TRAINING_CURRENT_BRANCH_HEAD')
+    dirty=set(old.base.git('diff','--name-only').splitlines())|set(old.base.git('diff','--cached','--name-only').splitlines())
+    need(dirty<={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'PRICE_TRAINING_FROZEN_SOURCE');_source(plan)
+    docs={key:old.base.read(value)for key,value in plan['inputs'].items()if Path(value['path']).suffix=='.json'}
+    old.previous._physical_backups(plan['existing_input_physical_backup'],[v for k,v in plan['inputs'].items()if k!='scope_authorization'])
+    policy=old.base.ref(old.base.POLICY)
+    need(not torch.cuda.is_initialized()and guard['physical_payload_opens']=={},'PRICE_TRAINING_METADATA_NO_CUDA_PAYLOAD')
+    live=core.collect_future_cuda_runtime_metadata();core.future_cuda_runtime_matches(plan['metadata']['runtime'],live)
+    return {'plan':binding,'plan_value':plan,'policy':policy,'output_root':facts['output_root'],'preflight':not admitted,
+        'live_runtime':live,'payload_guard':guard,'documents':docs}
+
+
+def _run_price_training(path,sha256,*,preflight=False):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    firewall=install_native_m5_direction_io_firewall();need(firewall['denied_attempts']==0,'PRICE_TRAINING_NAMED_FIREWALL')
+    bound=_inspect_price_training(path,sha256,admitted=not preflight);plan=bound['plan_value'];old=_old();root=Path(bound['output_root'])
+    proof=execution.require_training_execution(path,sha256,plan['role'],bound_metadata=bound)
+    if preflight:return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
+    root.mkdir();claim=old.base.publish_json(root,'CLAIM.json',{'plan':bound['plan'],'policy':bound['policy'],'role':plan['role'],
+        'pid':os.getpid(),'observed_utc':old.datetime.now(old.timezone.utc).isoformat(),'execution':proof})
+    counts=dict.fromkeys(plan['limits'],0);guard=bound['payload_guard'];guard['enabled']=True
+    def timeout(*_):raise TimeoutError('PRICE_TRAINING_DEADLINE_CONSUMED_NO_RELAUNCH')
+    handler=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
+    try:
+        report=_execute_price_training(plan,bound['plan'],root,bound['documents'],counts)
+        need(counts==plan['limits'],'PRICE_EXACT_TRAINING_WORK_COUNTS')
+        need(old.base.ref(old.base.POLICY)==bound['policy'],'PRICE_TRAINING_POLICY_BOOKEND');_source(plan)
+        need(old.base.ref(path)==bound['plan']and old.base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'PRICE_TRAINING_PLAN_Q_BOOKENDS')
+        for key,value in plan['inputs'].items():need(old.base.ref(value['path'])==value,'PRICE_TRAINING_INPUT_BOOKEND:'+key)
+        need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
+            and guard['denied_attempts']==firewall['denied_attempts']==0,'PRICE_TRAINING_EXACT_PHYSICAL_IO')
+        need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'PRICE_TRAINING_EXACT_OUTPUT_INVENTORY')
+        result=old.base.publish_json(root,'RESULT.json',{'schema_version':execution.TRAINING_SCHEMA+'_result','complete':True,'role':plan['role'],
+            'plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,'execution':proof,
+            'payload_guard':guard,'direction_io_firewall':firewall,'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,
+            'plan_unchanged':True,'source_qualification_unchanged':True,'scope_authorization':plan['inputs']['scope_authorization'],
+            'test_data_used':False,'SCORE_rows':0,'generalization_proven':False,'economic_edge_proven':False})
+        terminal={'status':'COMPLETE','exit_code':0,'plan':bound['plan'],'claim':claim,'result':result,'source_unchanged':True,'test_data_used':False}
+        old.base.publish_json(root,'TERMINAL.json',terminal);return terminal
+    except BaseException as error:
+        old.base.publish_json(root,'TERMINAL.json',{'status':'FAILED_CONSUMED','exit_code':1,'plan':bound['plan'],'claim':claim,
+            'counts':counts,'error_type':type(error).__name__,'error':str(error),'source_unchanged':None,'test_data_used':False});raise
+    finally:guard['enabled']=False;signal.alarm(0);signal.signal(signal.SIGALRM,handler)
 
 
 def report_main():

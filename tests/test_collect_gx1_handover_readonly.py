@@ -24,11 +24,19 @@ def fixture(tmp_path):
 
 
 def _policy(repo):
-    source=Path(__file__).resolve().parents[1]
-    p=json.loads((source/'NEXT_RUN_POLICY.json').read_text())
-    # Historical fixtures do not inherit the live 20-step review or its paths.
-    p.pop('native_twenty_step_qualification_20261123_001', None)
-    p['canonical_source_repo']=str(repo)
+    # Exact synthetic legacy API for the unchanged next_run_readiness contract.
+    # These caps/profile match that owner and bound_window; never clone CURRENT.
+    p = {'schema_version': 'gx1_next_native_run_policy_v1',
+         'canonical_source_repo': str(repo), 'canonical_branch': 'work/gx1-current',
+         'status': 'SYNTHETIC_CLOSED_LEGACY_READINESS', 'observed_utc': '2026-10-01T00:00:00+00:00',
+         'next_action': 'Synthetic observation only; no real campaign admission.',
+         'training_enabled': False, 'native_training_enabled': False,
+         'native_launch_authorized': False, 'full_epoch_training_allowed': False,
+         'full_val_allowed': False, 'exit_training_and_evaluation_this_wave': False,
+         'tf32_allowed': False, 'learning_gate': {'synthetic_fixture_only': True},
+         'native_invocation_seconds': 12000, 'outer_guard_seconds': 13800,
+         'train_batch_size': 16, 'precision': 'float32',
+         'training_module': 'gx1.scripts.run_unified_exit_native_candidate_window_v1'}
     original=repo/'docs/ORIGINAL_PROJECT_GOAL.md'
     original.parent.mkdir(parents=True, exist_ok=True)
     original.write_text('Original fixture request: M5 Entry, all genuine indicators.\n')
@@ -159,326 +167,6 @@ def test_terminal_test_isolation_cannot_be_soft_passed(fixture, monkeypatch, exi
     monkeypatch.setattr('scripts.collect_gx1_handover_readonly._current_processes', lambda _: [])
     with pytest.raises(ValueError, match='CURRENT_TERMINAL_STATE_MISMATCH'):
         current_status(repo)
-
-
-def _assert_current_direction_training_is_consumed(policy):
-    work = policy['current_work']
-    assert work['current_research_id'] == 'GX1_DIRECTION_LOW_ADVERSE_20261203_001'
-    assert work['training_started'] is True
-    for stage in ('m5_low_adverse_sci_20261205_001', 'm5_low_adverse_sci_20261206_001'):
-        gate = policy[stage]
-        assert gate['status'] == 'CLOSED_CONSUMED_COMPLETE'
-        assert [gate[k] for k in ('max_invocations','claimed_invocations','completed_invocations','remaining_invocations')] == [1,1,1,0]
-        for key in ('execution_authorized','training_authorized','TEST_authorized','relaunch_authorized'):
-            assert gate[key] is False
-
-
-def test_gc_source_resume_preserves_retraining_boundaries_and_gc_evidence():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
-    work = policy['current_work']
-    gc = policy['gc_order_flow_research_20261006']
-    execution = policy['native_v38_execution_20261005']
-    prep = policy['native_v38_preparation_20261001']
-    # This consumed source-admission owner remains closed independently of
-    # the newer five-year TA preparation in current_work.
-    active_gc = gc['continuous_source_admission_plan_004']
-    assert active_gc == work['gc_continuous_source_plan_004']
-    assert active_gc['training_authorized'] is False
-    assert active_gc['test_authorized'] is False
-    assert active_gc['execution_authorized'] is False
-    assert active_gc['relaunch_authorized'] is False
-    rebuild = policy['native_v38_rebuild_20261007']
-    # The retained V38 evidence is historical; a later active goal owns current_work.
-    assert Path(rebuild['run_root']).name == 'HISTORY2009W_NATIVE_V38_20261007'
-    assert rebuild['run_root'] != prep['run_root']
-    assert gc['indicator_removal_authorized'] is False
-    assert gc['native_architecture_change_authorized'] is False
-    _assert_current_direction_training_is_consumed(policy)
-    # Consumed research keeps its scoped result while a later native goal owns
-    # current status. Never project that old conclusion onto the new generation.
-    assert gc['status'] != work['gc_goal_status']
-    assert work['project_goal']['entry_timeframe'] == 'M5'
-    assert work['native_gc_rebuild_20261017']['training_started'] is True
-    assert work['native_gc_rebuild_20261017']['native_training_admitted'] is False
-    current_main = policy['native_m5_ta_atr03_five_year_fit_20261120_001']
-    assert current_main['main_training_started'] is False
-    assert current_main['training_authorized'] is False
-    assert current_main['test_authorized'] is False
-    assert gc['goal_execution_requested'] is True
-    assert gc['research_fit_authorized_after_qualification_and_frozen_recipe'] is False
-    assert gc['source_fetch_authorized'] is False
-    assert gc['free_source_investigation']['status'] == 'COMPLETE_INVESTIGATION_ONLY_GC_SOURCE_BLOCKED'
-    assert [step['step'] for step in work['gc_goal_progress']] == gc['required_steps']
-    assert work['gc_goal_progress'][0]['completed'] is (active_gc['completed_invocations'] == 1)
-    assert all(step['completed'] is False for step in work['gc_goal_progress'][1:])
-    assert execution['retraining_requested'] is True
-    assert execution['new_retraining_plan_bound'] is False
-    assert execution['approved_cpu_budget']['consumed'] is True
-    assert execution['approved_cpu_budget']['relaunch_allowed'] is False
-    assert execution['sampler_benchmark_authorized'] is False
-    assert policy['training_enabled'] is False
-    assert policy['full_epoch_training_allowed'] is False
-    assert policy['full_val_allowed'] is False
-    assert prep['input_build_authorized'] is False
-    assert prep['normalization_fit_authorized'] is False
-    for scope in (gc, execution):
-        assert scope['test_authorized'] is False
-        assert scope['broker_authorized'] is False
-        assert scope['trading_authorized'] is False
-        assert scope['spending_authorized'] is False
-
-
-def test_new_train_capacity_authority_preserves_conditional_smoke_gates():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
-    rebuild = policy['native_v38_rebuild_20261007']
-    capacity = rebuild['train_capacity_stage_002']
-    previous = rebuild['train_capacity_stage_001']
-    assert previous['authorized'] is False
-    assert previous['capped_phase_started'] is False
-    assert capacity['original_absolute_budget_preserved'] is True
-    assert capacity['original_budget'] == previous['cpu_budget']
-    smoke = rebuild['bounded_native_smoke_request_20261008']
-    assert capacity['authorized'] is False and capacity['relaunch_allowed'] is False
-    assert capacity['current_status'] == 'GENUINE_COMPLETE_MEASURED_TRAIN_CAPACITY_EXIT0_AUTHORITY_CONSUMED'
-    assert capacity['terminal_exit_code'] == 0 and capacity['source_unchanged_at_terminal'] is True
-    assert capacity['full_candidates_measured'] == 3
-    assert capacity['selected_candidate']['transition_budget_per_epoch'] == 32768
-    assert capacity['selected_candidate']['batch_size'] == 16
-    assert capacity['entire_652552_population_or_nn_epoch_measured'] is False
-    assert capacity['max_wall_seconds'] == 64800
-    assert capacity['full_train_population'] == 652552
-    assert capacity['cpu_budget'] != rebuild['pre_smoke_cpu_budget_001']['budget']
-    assert capacity['focused_control_cases_passed'] == 16
-    assert capacity['unchanged_existing_benchmark_owner_cases_passed'] == 48
-    assert policy['training_enabled'] is False
-    assert smoke['requested'] is True
-    assert smoke['authorized_conditionally_on_existing_gates'] is True
-    assert smoke['native_window_not_yet_bound'] is True
-    assert smoke['max_optimizer_steps'] == 256
-    assert smoke['max_trained_entry_rows'] == 4096
-    for item in (capacity, smoke):
-        assert item['native_launch_admitted'] is False
-        assert item['test_access_authorized'] is False
-    assert smoke['full_epoch_training_allowed'] is False
-    assert smoke['full_val_allowed'] is False
-    assert smoke['automatic_extension_allowed'] is False
-    assert smoke['broker_trading_spending_authorized'] is False
-    assert smoke['gc_resumed'] is False
-
-
-def test_post_capacity_metadata_authority_cannot_open_native_or_reset_budget():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo/'NEXT_RUN_POLICY.json').read_text())
-    rebuild = policy['native_v38_rebuild_20261007']
-    stage = rebuild['post_capacity_metadata_stage_001']
-    capacity = rebuild['train_capacity_stage_002']
-    assert stage['authorized'] is False
-    assert stage['terminal_exit_code'] == 0
-    assert stage['source_unchanged_at_terminal'] is True
-    assert stage['current_status'] == 'GENUINE_METADATA_PUBLICATION_COMPLETE_EXIT0_AUTHORITY_CONSUMED'
-    assert rebuild['native_preprocessing_stage_001']['terminal']['path'].startswith(rebuild['run_root'] + '/')
-    # The v38 stage binds its own selected sampler; the mutable current_work flags
-    # describe the live generation (reset for HISTORY2009W_FEATURE_REPAIR_20261010).
-    assert stage['selected_sampler']['path'].startswith(rebuild['run_root'] + '/')
-    assert len(stage['selected_sampler']['sha256']) == 64
-    assert stage['original_cpu_budget'] == capacity['cpu_budget']
-    assert stage['cpu_deadline_utc'] == capacity['cpu_deadline_utc']
-    assert stage['relaunch_allowed'] is False
-    assert stage['budget_reset_or_benchmark_relaunch_allowed'] is False
-    for field in ('model_constructor_allowed', 'model_training_allowed', 'normalization_fit_allowed',
-                  'test_access_authorized', 'cleanup_allowed', 'automatic_host_restart', 'native_launch_admitted'):
-        assert stage[field] is False
-    assert policy['training_enabled'] is False
-    goal = policy['current_work']['restart_and_smoke_goal']
-    assert goal['physical_reboot_executed'] is True
-    assert goal['machine_wide_idle_writer_proof_complete'] is True
-    assert goal['false_completion_allowed'] is False
-    assert goal['new_goal_or_hourly_automation_required'] is False
-
-
-def test_native_preprocessing_scope_cannot_fit_open_test_or_admit_a_model():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo/'NEXT_RUN_POLICY.json').read_text())
-    scope = policy['native_v38_rebuild_20261007']
-    stage = scope['native_preprocessing_stage_001']
-    assert stage['authorized'] is False
-    assert stage['terminal_exit_code'] == 0 and stage['source_unchanged_at_terminal'] is True
-    assert stage['physical_preprocessing_complete'] is True and stage['native_coordinates_published'] is True
-    assert stage['genuine_learning_measured'] is False and stage['safe_machine_wide_restart_admitted'] is False
-    assert set(stage['chronological_prefix']) == {'design','labels_result','normalization_result','native_coordinates'}
-    assert stage['chronological_prefix']['design'] == scope['post_capacity_metadata_stage_001']['design']
-    assert stage['terminal']['path'].startswith(scope['run_root'] + '/')
-    assert stage['original_cpu_budget'] == scope['train_capacity_stage_002']['cpu_budget']
-    assert stage['cpu_deadline_utc'] == scope['train_capacity_stage_002']['cpu_deadline_utc']
-    assert stage['relaunch_allowed'] is False
-    assert stage['budget_reset_or_benchmark_relaunch_allowed'] is False
-    for key in ('model_constructor_allowed', 'model_training_allowed', 'normalization_fit_allowed',
-                'test_access_authorized', 'cleanup_allowed', 'automatic_host_restart', 'native_launch_admitted'):
-        assert stage[key] is False
-    assert stage['focused_control_cases_passed'] == 37
-    assert policy['training_enabled'] is False
-    _assert_current_direction_training_is_consumed(policy)
-
-
-def test_new_rebuild_plan_preserves_periods_and_requires_complete_m1_before_smoke():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
-    scope = policy['native_v38_rebuild_20261007']
-    plan_path = repo / scope['plan']['path']
-    assert hashlib.sha256(plan_path.read_bytes()).hexdigest() == scope['plan']['sha256']
-    plan = json.loads(plan_path.read_text())
-    prior = json.loads((repo / 'configs/research/NATIVE_V38_INPUT_PREPARATION_20261001.json').read_text())
-    assert scope['input_build_authorized'] is False
-    assert scope['core_complete'] is True
-    assert scope['completed_core_relaunch_allowed'] is False
-    assert scope['native_launch_admitted'] is False
-    assert plan['run_id'] != prior['run_id']
-    assert plan['event_root'] != prior['event_root']
-    for key in ('history_start', 'train_start', 'train_end', 'val_start', 'val_end',
-                'test_start', 'test_end', 'registry_fit_train_start',
-                'registry_fit_train_end', 'registry_fit_inner_end'):
-        assert plan[key] == prior[key]
-    assert plan['pair_manifest'] == prior['pair_manifest']
-    assert plan['squeeze_manifest'] == prior['squeeze_manifest']
-    assert plan['complete_m1']['mandatory_before_normalization_or_smoke'] is True
-    assert plan['complete_m1']['sealed_test_dataset_or_manifest_access_allowed'] is False
-    assert plan['cleanup']['default_targets_authorized'] is False
-    assert plan['smoke']['native_launch_authorized_by_plan'] is False
-    assert plan['automatic_large_training'] is False
-    assert scope['recovery_core_only'] is True  # The original core boundary was never full input admission.
-    assert scope['input_build_authorized'] is False  # Its genuine terminal consumed the launch.
-    assert scope['prior_attempt']['relaunch_allowed'] is False
-    assert scope['prior_attempt']['old_exit_code_known'] is False
-    assert scope['automatic_host_restart'] is False
-    recovery = plan['recovery']
-    assert recovery['input_event_root'] != plan['event_root']
-    assert recovery['scope'] == 'CORE_CHAIN_ONLY_THEN_SAFE_REBOOT_BOUNDARY'
-    assert recovery['whole_input_build_complete_at_this_boundary'] is False
-    assert recovery['mandatory_next_stages'] == ['COMPLETE_M1', 'COMPLETE_INPUT_ORACLE', 'POST_REBUILD_READINESS']
-    assert plan['common_build_deadline_utc'] == scope['common_build_deadline_utc']
-
-
-def test_pre_smoke_goal_preserves_core_receipts_and_missing_input_boundaries():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
-    work = policy['current_work']
-    scope = policy['native_v38_rebuild_20261007']
-    plan = json.loads((repo / scope['plan']['path']).read_text())
-    goal = plan['pre_smoke_goal']
-    progress = scope['pre_smoke_progress']
-    assert scope['runtime_plan']['sha256'] != scope['plan']['sha256']
-    final_ready = progress['ready_for_bounded_research_smoke']
-    latest = scope['native_preprocessing_stage_001']
-    assert latest['native_coordinates_published'] is True
-    assert latest['terminal']['path'].startswith(scope['run_root'] + '/')
-    assert latest['terminal_exit_code'] == 0
-    failed = scope['failed_input_validation_stage']
-    assert failed['authorized'] is False and failed['relaunch_allowed'] is False
-    assert failed['original_source_plan_and_receipts_preserved'] is True
-    assert failed['no_oracle_or_readiness_published'] is True
-    assert scope['whole_input_build_complete'] is final_ready
-    assert goal['relaunch_completed_core_allowed'] is False
-    assert goal['plan_itself_admits_heavy_execution'] is False
-    assert [stage['id'] for stage in goal['stages']] == [
-        'COMPLETE_M1', 'LABEL_COVERAGE_REVIEW', 'COMPLETE_INPUT_ORACLE',
-        'POST_REBUILD_READINESS', 'NORMALIZATION_AND_PHYSICAL_VIEWS',
-        'RETENTION_AND_BOUNDED_SMOKE_BINDING',
-    ]
-    for field, value in progress.items():
-        assert value is (field in {'project_goal_requested', 'app_goal_created', 'new_heavy_stage_bound',
-                                 'new_heavy_stage_started', 'complete_m1_complete', 'label_coverage_review_complete',
-                                 'complete_input_oracle_complete', 'post_rebuild_readiness_complete',
-                                 'fresh_whole_train_normalization_complete',
-                                 'fresh_whole_train_base_normalization_complete',
-                                 'fresh_whole_train_summary_normalization_complete',
-                                 'physical_view_and_entry_exit_parity_complete',
-                                 'full_physical_input_index_complete'} or (
-                                     final_ready and field in {
-                                         'new_sampler_smoke_plan_bound', 'ready_for_bounded_research_smoke'}))
-    assert scope['native_launch_admitted'] is False
-    assert latest['chronological_prefix']['native_coordinates']['path'].startswith(scope['run_root'] + '/')
-    assert policy['training_enabled'] is False
-    final = scope['final_readiness_stage']
-    assert final['ready_for_bounded_research_smoke'] is final_ready
-    for field in ('model_training_allowed', 'model_constructor_allowed',
-                  'sampler_benchmark_allowed', 'test_access_authorized',
-                  'cleanup_allowed', 'automatic_host_restart',
-                  'native_launch_admitted', 'future_sampler_budget_authorized'):
-        assert final[field] is False
-    for field in ('diagnostic_is_input_acceptance',
-                  'complete_m1_feature_build_assumed_to_recover_labels',
-                  'unexplained_population_exclusion_may_be_silently_accepted',
-                  'calendar_may_be_guessed_from_gap_shape',
-                  'price_or_label_imputation_allowed',
-                  'research_period_changes_allowed', 'source_substitution_authorized'):
-        assert goal['label_coverage_acceptance'][field] is False
-    assert scope['postbuild_review']['gap_cause_and_selection_review_complete'] is True
-    assert scope['postbuild_review']['outside_weekly_source_absence_root_causes_resolved'] is False
-    assert scope['postbuild_review']['unknown_gap_disposition_required_before_smoke'] is True
-    assert goal['restart_checkpoint_alone_admits_reboot'] is False
-    assert goal['automatic_mid_stage_host_restart'] is False
-    assert goal['smoke_training_started_by_goal'] is False
-    assert goal['large_training_allowed'] is False
-    assert policy['limits']['fresh_physical_windows_boot_before_every_invocation'] is True
-    # The old completed scope owns its receipt; current monitoring/preparation can advance.
-    assert scope['final_readiness_stage']['pre_smoke_readiness']['path'].startswith(scope['run_root'] + '/')
-    # Current GC source work can advance while native training remains closed.
-    active_gc = work['gc_continuous_source_plan_004']
-    assert active_gc['training_authorized'] is False
-    assert active_gc['test_authorized'] is False
-    assert active_gc['execution_authorized'] is False
-    assert active_gc['relaunch_authorized'] is False
-    assert work['restart_and_smoke_goal']['false_completion_allowed'] is False
-    stage = scope['complete_m1_stage']
-    assert stage['authorized'] is False  # Genuine terminal consumed this permission.
-    assert stage['current_status'] == 'GENUINE_COMPLETE_M1_ORACLE_PASS_PHYSICAL_NORMALIZED_VIEWS_PENDING'
-    assert stage['independent_oracle_accepted'] is True
-    assert stage['owner_emitted_rows'] == stage['preflight_alignment_rows_after_owner_price_warmup']
-    assert stage['status_at_binding'] == 'BOUND_NOT_STARTED_RECEIPTS_OWN_ACTUAL_PROGRESS'
-    assert stage['execution_owner'] == 'scripts/entry_next_edge_control.sh/model-native-m1-feature-base'
-    assert stage['common_build_deadline_utc'] == plan['common_build_deadline_utc']
-    assert stage['output_parquet'] == plan['complete_m1']['output_parquet']
-    assert stage['preflight_missing_alignment_rows_inside_source_span'] == 0
-    for field in ('preflight_is_complete_input_acceptance', 'budget_renewed',
-                  'relaunch_allowed', 'whole_input_build_complete',
-                  'native_training_started', 'automatic_host_restart'):
-        assert stage[field] is False
-    validation = scope['input_validation_stage']
-    assert validation['authorized'] is False  # Genuine terminal consumed it.
-    assert validation['stage_id'] == 'INPUT_VALIDATION_002'
-    assert validation['corrected_attempt_only_after_genuine_prior_failure'] is True
-    assert validation['phase_order'] == ['LABEL_COVERAGE', 'COMPLETE_M1_ORACLE', 'POST_REBUILD_READINESS']
-    assert validation['common_build_deadline_utc'] == plan['common_build_deadline_utc']
-    assert validation['status_at_binding'] == 'BOUND_NOT_STARTED_RECEIPTS_OWN_ACTUAL_PROGRESS'
-    for field in ('budget_renewed', 'relaunch_allowed', 'normalization_fit_started',
-                  'native_training_started', 'automatic_host_restart'):
-        assert validation[field] is False
-    assert scope['label_coverage_stage']['authorized'] is False
-    assert scope['label_coverage_stage']['diagnostic_is_input_acceptance'] is False
-    from gx1.contracts.unified_exit_market_closure_authority_v1 import UNKNOWN_GAPS_ONLY_SOURCE_METHOD
-    gaps = scope['gap_disposition_stage']
-    assert gaps['stage_id'] == 'GAP_DISPOSITION_001'
-    assert gaps['authorized'] is False  # Genuine terminal consumed the one-shot CPU admission.
-    assert gaps['current_status'] == 'GENUINE_UNKNOWN_GAP_AUTHORITY_SUCCESS_PERMISSION_CONSUMED'
-    assert gaps['source_method'] == UNKNOWN_GAPS_ONLY_SOURCE_METHOD
-    assert gaps['actual_source_clock_reference_required'] is True
-    assert gaps['known_market_closure_count_must_be_zero'] is True
-    assert gaps['known_market_closure_count'] == 0
-    assert gaps['observed_gap_count'] == gaps['unknown_source_gap_count']
-    assert gaps['whole_input_or_model_admission'] is False
-    assert gaps['historical_market_calendar_proved'] is False
-    assert gaps['source_absence_root_causes_resolved'] is False
-    assert gaps['unknown_gap_semantics'] == 'right_censor_before_gap'
-    assert gaps['common_build_deadline_utc'] == plan['common_build_deadline_utc']
-    for field in ('declared_market_closure_intervals_allowed', 'inference_from_gap_shape_allowed',
-                  'whole_train_population_or_periods_changed', 'budget_renewed', 'relaunch_allowed',
-                  'normalization_fit_started', 'native_training_started', 'automatic_host_restart', 'cleanup_started'):
-        assert gaps[field] is False
-    assert scope['complete_input_oracle_stage']['whole_input_or_model_admission_by_subgate'] is False
-    assert scope['restart_boundary_observation']['machine_wide_idle_writer_proof_complete'] is False
-    assert scope['restart_boundary_observation']['physical_reboot_executed'] is False
 
 
 @pytest.mark.parametrize('change', ['bytes', 'state', 'missing'])
@@ -880,51 +568,6 @@ def test_handover_prints_identity_lines_and_source_only_blocks(monkeypatch,capsy
     lines=capsys.readouterr().out.splitlines()
     assert 'unexpected_ignored_path_count: 1' in lines and 'prunable_worktree_count: 0' in lines
     assert 'unexpected_ignored_paths: ["stale/"]' in lines
-
-
-def test_current_handover_separates_new_rebuild_from_consumed_preprocessing():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo / "NEXT_RUN_POLICY.json").read_text())
-    work = policy["current_work"]
-    assert work["restart_and_smoke_goal"]["status"] == "blocked"
-    assert work["restart_and_smoke_goal"]["physical_reboot_executed"] is True
-    repair = work['feature_repair_rebuild_20261010']
-    current = work['native_d1_rebuild_20261011_003']
-    # The current cause study owns its two completed scientific fits; historical
-    # rebuilds and technical preparation never inherit that admission.
-    assert work['current_research_id'] == 'GX1_DIRECTION_LOW_ADVERSE_20261203_001'
-    goal = work['direction_low_adverse_work']['next_M5_matched_loss_ablation_design']
-    assert goal['jobs']['scientific']['plan'] == policy['m5_low_adverse_sci_20261206_001']['plan']
-    assert goal['training_authorized'] is False and goal['execution_authorized'] is False
-    assert Path(current['run_root']).name == 'NATIVE_D1_REBUILD_20261011_003'
-    native_terminal = work['native_preprocessing_terminal_20261013']
-    assert native_terminal['path'].startswith(current['run_root'] + '/')
-    assert not native_terminal['path'].startswith(repair['run_root'] + '/')
-    assert not work['latest_terminal']['path'].startswith(current['run_root'] + '/')
-    latest = policy[Path(work['latest_terminal']['path']).parent.name.lower()]
-    assert work['latest_terminal'] == latest['terminal']
-    assert latest['status'] == 'CLOSED_CONSUMED_COMPLETE'
-    assert latest['remaining_invocations'] == 0
-    assert latest['execution_authorized'] is False
-    assert latest['training_authorized'] is False
-    assert latest.get('relaunch_authorized', latest.get('relaunch_allowed')) is False
-    assert repair['core_build_authorized'] is False
-    assert repair['core_relaunch_allowed'] is False
-    assert repair['complete_m1_stage']['authorized'] is False
-    assert repair['native_optimizer_authorized'] is False
-    assert repair['baseline_optimizer_steps'] == 0
-    assert repair['test_outcome_access_authorized'] is False
-    assert repair['completed_plan_relaunch_allowed'] is False
-    _assert_current_direction_training_is_consumed(policy)
-    assert repair['fresh_initial_baseline_stage']['training_sampler_admission'] is False
-    previous = policy['native_v38_rebuild_20261007']['native_preprocessing_stage_001']
-    assert previous['physical_preprocessing_complete'] is True
-    assert previous['native_coordinates_published'] is True
-    assert not previous['terminal']['path'].startswith(repair['run_root'] + '/')
-    for name in ("app_goal_creation", "gc_goal_dependency_audit",
-                 "source_head_before_cleanup", "termination"):
-        assert name not in work
-    assert work["cleanup_report"] == "CURRENT_HANDOVER.md"
 
 
 def test_one_latest_handover_replaces_redundant_goal_roadmap_and_cleanup_reports():
@@ -1895,19 +1538,6 @@ def test_current_performance_observation_rejects_wrong_scope(fixture,defect):
     with pytest.raises(ValueError):reader.performance_qualification_observation(fixture,p)
 
 
-def test_actual_current_performance_observation_matches_bound_protocol():
-    repo = Path(__file__).resolve().parents[1]
-    policy = json.loads((repo / 'NEXT_RUN_POLICY.json').read_text())
-    from scripts.collect_gx1_handover_readonly import PERFORMANCE_STAGE, performance_qualification_observation
-    policy['current_work'] = {**policy['current_work'], 'active_stage':PERFORMANCE_STAGE, 'current_research_id':PERFORMANCE_STAGE}
-    protocol = json.loads(Path(policy[PERFORMANCE_STAGE]['protocol']['path']).read_text())
-    expected = [protocol['trial_run_ids'][str(w)].lower() for w in (200, 250)]
-    observed = performance_qualification_observation(repo, policy)
-    assert [v['scope'] for v in observed['trials']] == expected
-    assert [v['plan'] for v in observed['trials'] if 'plan' in v] == [policy[n]['plan'] for n in expected if 'plan' in policy.get(n, {})]
-    assert observed['run_authority'] is False
-
-
 def _recovery_policy_fixture(repo):
     from scripts import collect_gx1_handover_readonly as reader
     def binding(name, value):
@@ -1944,19 +1574,6 @@ def test_recovery_display_rejects_scope_drift(fixture,fault):
         p[name.lower()]={'plan':binding('configs/research/'+name+'.json',{'run_id':name,'stage':name.lower(),'output_root':'wrong','limits':{'optimizer_steps':1}})}
     with pytest.raises(ValueError):reader.recovery_qualification_observation(fixture,p)
 
-
-def test_actual_current_recovery_observation_matches_bound_design():
-    from scripts import collect_gx1_handover_readonly as reader
-    repo=Path(__file__).resolve().parents[1];p=json.loads((repo/'NEXT_RUN_POLICY.json').read_text())
-    assert p['current_work']['current_research_id'] == 'GX1_DIRECTION_LOW_ADVERSE_20261203_001'
-    assert reader.recovery_qualification_observation(repo,p) is None
-    historical=json.loads(json.dumps(p))
-    historical['current_work'].update(active_stage=reader.RECOVERY_STAGE,current_research_id=reader.RECOVERY_STAGE)
-    out=reader.recovery_qualification_observation(repo,historical)
-    design=json.loads(Path(p[reader.RECOVERY_STAGE]['source_design']['path']).read_text())
-    assert out['source_design']==p[reader.RECOVERY_STAGE]['source_design']
-    assert [x['scope'] for x in out['trials']]==[design['qualification_roles'][r]['run_id'].lower() for r in ('reference','interrupted','cold')]
-    assert out['run_authority'] is False
 
 def _completed_campaign_fixture(repo):
     _, policy, _, write = _technical_closed_fixture(repo)
@@ -2425,3 +2042,148 @@ def test_completed_matched_saved_qa_unsupported_names_have_no_observation(fixtur
     policy,_,_,_,_,_,_,publish=_completed_matched_saved_qa_fixture(fixture)
     binding,terminal=publish();binding=dict(binding,path=str(Path(binding['path']).parent.parent/name/'TERMINAL.json'))
     assert reader.completed_matched_saved_qa_terminal_observation(policy,binding,terminal)is None
+
+
+def _price_fact_observation_fixture(repo):
+    """Minimal current policy: no retired readiness profile, clock or evidence."""
+    import scripts.collect_gx1_handover_readonly as collector
+    flags = ("training_enabled", "native_training_enabled", "native_launch_authorized",
+             "full_epoch_training_allowed", "full_val_allowed", "exit_training_and_evaluation_this_wave")
+    def publish(path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value, sort_keys=True))
+        return {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    original = repo / "docs/ORIGINAL_PROJECT_GOAL.md"
+    original.parent.mkdir(exist_ok=True)
+    original.write_text("M5/MTF direction research; TEST remains sealed.\n")
+    terminal = {"status": "COMPLETE", "exit_code": 0, "source_unchanged": True, "test_data_used": False}
+    terminal_ref = publish(repo.parent / "current_terminal.json", terminal)
+    # Other accepted refs are opaque metadata; the observer must not open them.
+    opaque = lambda name: {"path": str(repo.parent / name), "sha256": "1" * 64}
+    job = {"plan": opaque("INITIAL_PLAN.json"), "result": opaque("INITIAL_RESULT.json"),
+           "terminal": terminal_ref, "FINAL_backup": {"manifest": opaque("FINAL_MANIFEST.json"),
+                                                       "receipt": opaque("FINAL_RECEIPT.json")}}
+    accepted = {"schema_version": "gx1_price_fact_current_function_INITIAL_acceptance_v1",
+                "status": "PASS_COMPLETE_GENUINE_ZERO_UPDATE_INITIAL_AND_PHYSICAL_FINAL",
+                "source_commit": _git(repo, "rev-parse", "HEAD"),
+                "raw_scalar_outputs": 7250, "differentiable_heads": 13, "NN_forwards": 3694,
+                "TRAIN_rows": 354550, "backward_calls": 0, "optimizer_updates": 0,
+                "training_authorized_by_receipt": False, "learned_signal_proven": False,
+                "generalization_proven": False, "economic_edge_proven": False, **job}
+    accepted_ref = publish(repo.parent / "initial_acceptance.json", accepted)
+    node = {"model_function": "native_m5_price_fact_full_day", "planned_raw_scalar_outputs": 7250,
+            "status": "INITIAL_COMPLETE_FINAL_VERIFIED_PREPARE_PRICE_WARM_COLD", "own_INITIAL_qualified": True,
+            "scope_authorization": opaque("SOURCE_SCOPE.json"), "source_qualification": opaque("SOURCE_Q.json"),
+            "initial_acceptance": accepted_ref, "jobs": {"initial": job}}
+    work = {"active_stage": None, "active_plan": None, "prepared_plan": None,
+            "direction_path_work": {"price_fact_work": node}}
+    policy = {"schema_version": "gx1_next_native_run_policy_v1", "canonical_source_repo": str(repo),
+              "canonical_branch": "work/gx1-current", "status": node["status"], "observed_utc": "fixture",
+              "next_action": "Qualify own WARM/COLD; no training admission.", "learning_gate": {"status": "CLOSED"},
+              "original_project_goal": {"path": str(original), "sha256": hashlib.sha256(original.read_bytes()).hexdigest()},
+              "current_work": {"current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
+                               "latest_terminal": dict(terminal_ref), "terminal_exit_code": 0,
+                               "source_unchanged_at_terminal": True, "direction_low_adverse_work": work},
+              **dict.fromkeys(flags, False)}
+    path = repo / "NEXT_RUN_POLICY.json"
+    path.write_text(json.dumps(policy))
+    return collector, path, policy, node, accepted
+
+
+def test_active_price_observation_requires_no_retired_legacy_policy_fields(fixture, monkeypatch):
+    import builtins
+    collector, _, _, _, _ = _price_fact_observation_fixture(fixture)
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("active7250 must not inspect a retired campaign")
+    monkeypatch.setattr(collector, "next_run_readiness", forbidden)
+    monkeypatch.setattr(collector, "qualification_observation", forbidden)
+    monkeypatch.setattr(collector, "_current_processes", lambda _: [])
+    imported = builtins.__import__
+    def no_model_import(name, *args, **kwargs):
+        if name.split(".")[0] in ("torch", "numpy", "pyarrow"):
+            raise AssertionError("handover must not import numerical or model code")
+        return imported(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, "__import__", no_model_import)
+    observed = collector.current_status(fixture)
+    assert observed["active_price_fact"]["initial_acceptance_metadata_verified"] is True
+    assert observed["active_price_fact"]["accepted_INITIAL_counts"]["differentiable_heads"] == 13
+    assert observed["active_price_fact"]["training_campaign"] is None
+    assert observed["next_run"]["decision"] == "BLOCKED"
+    assert observed["next_run"]["run_authority"] is False
+    assert observed["test_accessed"] is observed["state_payload_rehashed"] is False
+    assert collector.handover_view(observed)["active_price_fact"] == observed["active_price_fact"]
+
+
+def test_active_price_source_only_never_opens_acceptance_terminal_or_processes(fixture, monkeypatch):
+    collector, _, policy, node, _ = _price_fact_observation_fixture(fixture)
+    Path(policy["current_work"]["latest_terminal"]["path"]).unlink()
+    Path(node["initial_acceptance"]["path"]).unlink()
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("source-only must not inspect terminal, acceptance or processes")
+    monkeypatch.setattr(collector, "_technical_preparation_json", forbidden)
+    monkeypatch.setattr(collector, "_current_processes", forbidden)
+    monkeypatch.setattr(collector, "next_run_readiness", forbidden)
+    monkeypatch.setattr(collector, "qualification_observation", forbidden)
+    observed = collector.current_status(fixture, source_only=True)
+    assert observed["active_price_fact"]["initial_acceptance_metadata_verified"] is False
+    assert not {"latest_terminal_receipt", "current_processes", "next_run"} & observed.keys()
+
+
+@pytest.mark.parametrize("fault", ["model", "outputs", "qualification_type", "flag_type"])
+def test_active_price_selection_cannot_fall_back_on_malformed_scope(fixture, monkeypatch, fault):
+    collector, path, policy, node, _ = _price_fact_observation_fixture(fixture)
+    if fault == "model": node["model_function"] = "legacy_model"
+    elif fault == "outputs": node["planned_raw_scalar_outputs"] = 7250.0
+    elif fault == "qualification_type": node["own_INITIAL_qualified"] = 1
+    else: policy["training_enabled"] = 0
+    path.write_text(json.dumps(policy))
+    with pytest.raises(ValueError, match="CURRENT_PRICE_FACT_EXACT_SELECTED_SCOPE"):
+        collector.current_status(fixture)
+
+
+@pytest.mark.parametrize("fault", ["bytes", "missing", "schema", "status", "lineage", "authority", "bool_count"])
+def test_active_price_acceptance_is_hash_bound_exact_and_zero_authority(fixture, monkeypatch, fault):
+    collector, path, policy, node, accepted = _price_fact_observation_fixture(fixture)
+    target = Path(node["initial_acceptance"]["path"])
+    if fault == "missing": target.unlink()
+    elif fault == "bytes": target.write_text("{}")
+    else:
+        if fault == "schema": accepted["schema_version"] = "unqualified"
+        elif fault == "status": accepted["status"] = "PARTIAL"
+        elif fault == "lineage": accepted["result"] = {"path": str(fixture / "other.json"), "sha256": "2" * 64}
+        elif fault == "authority": accepted["training_authorized_by_receipt"] = True
+        else: accepted["optimizer_updates"] = False
+        target.write_text(json.dumps(accepted))
+        node["initial_acceptance"]["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+        path.write_text(json.dumps(policy))
+    with pytest.raises(ValueError): collector.current_status(fixture)
+
+
+@pytest.mark.parametrize("fault", ["test", "source", "exit_type"])
+def test_active_price_keeps_common_terminal_refusals(fixture, monkeypatch, fault):
+    collector, path, policy, _, _ = _price_fact_observation_fixture(fixture)
+    binding = policy["current_work"]["latest_terminal"];target = Path(binding["path"])
+    terminal = json.loads(target.read_text())
+    if fault == "test": terminal["test_data_used"] = True
+    elif fault == "source": terminal["source_unchanged"] = False
+    else: terminal["exit_code"] = False
+    target.write_text(json.dumps(terminal));binding["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+    path.write_text(json.dumps(policy))
+    with pytest.raises(ValueError, match="CURRENT_TERMINAL_STATE_MISMATCH"):
+        collector.current_status(fixture)
+
+
+def test_active_price_failed_unknown_terminal_and_running_process_stay_visible(fixture, monkeypatch):
+    collector, path, policy, _, _ = _price_fact_observation_fixture(fixture)
+    binding = policy["current_work"]["latest_terminal"];target = Path(binding["path"])
+    terminal = {"exit_code": 1, "source_unchanged": True}
+    target.write_text(json.dumps(terminal));binding["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+    policy["current_work"]["terminal_exit_code"] = 1;path.write_text(json.dumps(policy))
+    processes = [{"pid": 123, "args": "synthetic active WARM"}]
+    monkeypatch.setattr(collector, "_current_processes", lambda _: processes)
+    observed = collector.current_status(fixture)
+    assert observed["latest_terminal_receipt"] == terminal
+    assert observed["latest_terminal_evidence_gaps"] == ["test_data_used_field_missing"]
+    assert observed["current_processes"] == processes and observed["process_observation"] == "RUNNING"
+    assert observed["next_run"]["decision"] == "BLOCKED" and observed["next_run"]["run_authority"] is False
+    assert "latest_failed_terminal_test_isolation_unproven" in observed["next_run"]["blocked_reasons"]

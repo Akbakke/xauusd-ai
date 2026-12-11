@@ -26,13 +26,16 @@ TRAIN_ROWS=old.TRAIN_ROWS
 TRAIN_END_NS=1767225600000000000
 RECIPE=copy.deepcopy(old.RECIPE)
 NAMES={'data':'M5_PRICE_FACT_FULL_DAY_DATA_20261210_001','initial':'M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001',
-    'warm':'M5_PRICE_FACT_FULL_DAY_WARM_20261210_001','cold':'M5_PRICE_FACT_FULL_DAY_COLD_20261210_001',
+    'warm':'M5_PRICE_FACT_FULL_DAY_WARM_20261211_001','cold':'M5_PRICE_FACT_FULL_DAY_COLD_20261211_001',
     'scientific':'M5_PRICE_FACT_FULL_DAY_SCI_20261210_001'}
 DATA_INITIAL_NAMES={k:NAMES[k]for k in('data','initial')}
 TRAINING_NAMES={k:NAMES[k]for k in('warm','cold','scientific')}
 # Root binds the immutable source scope only after source/CPU qualification.
 SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261211_002_SCOPE.json', 'sha256': 'd07d5a6b17f85485a315cf8225415ee082abc4f7950681a7ff3be4f6dec82c66'}
-TRAINING_SCOPE=None
+TRAINING_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_001_SCOPE.json', 'sha256': 'af8ea9e20720220da45b8f3273487838441f878e13b36eede4d7e94b569eb05c'}
+TRAINING_ROLES=('warm','cold')
+WARM_COLD_NAMES={role:NAMES[role]for role in TRAINING_ROLES}
+TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_training_execution_20261211_001.py'
 BASE_MODEL_SHA='fa13e7a87eaa7c60a4c621c2f92dcc1df3f2babcf032d6f6c1825a2ce50be6b9'
 BASE_FULL_DAY_M=568984363
 _BASE_ROOT=EVIDENCE/'M5_DIRECTION_FULL_DAY_DATA_20261210_001'
@@ -318,8 +321,64 @@ def require_execution(path,sha256,role,*,bound_metadata,environ=None,argv=None,e
         'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False}
 
 
-def training_launch_facts(*args,**kwargs):
-    need(False,'TRAINING_UNQUALIFIED_NO_ACTUAL_PRICE_DATA_MODEL_M_SOURCE_SCOPE')
+def is_price_training(plan):
+    return (type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
+        and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')in TRAINING_ROLES)
+
+
+def training_role_limits(role,support):
+    need(role in TRAINING_ROLES,'WARM_COLD_ONLY_NO_SCI_DEV')
+    # All3694 base6386 batches have observed support. Those labels remain a
+    # subset of7250; price support cannot remove a supported base batch.
+    value=old.direction_path_training_limits(role,support)
+    value.update(price_fact_target_archive_decodes=1,price_fact_target_arrays_decoded=5,initial_prediction_arrays_decoded=16)
+    return value
+
+
+def training_output_names(role):
+    need(role in TRAINING_ROLES,'WARM_COLD_ONLY_NO_SCI_DEV')
+    return old.direction_path_training_output_names(role)
+
+
+def training_physical_io(plan):
+    need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV');role=plan['role'];name=WARM_COLD_NAMES[role]
+    need(plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'TRAINING_IO_IDENTITY')
+    paths={plan['inputs'][key]['path']:opens for key,opens in(('feature_archive',4),('target_arrays',3),
+        ('direction_path_target_arrays',3),('price_fact_target_arrays',3),('initial_prediction',3))}
+    if role=='cold':paths[plan['inputs']['warm_checkpoint']['path']]=4
+    for label in old.training_checkpoint_names(role,RECIPE):paths[str(EVIDENCE/name/(label+'.pt'))]=2
+    need(len(paths)==5+int(role=='cold')+len(old.training_checkpoint_names(role,RECIPE)),'DISTINCT_TRAINING_PAYLOADS')
+    return {'per_path_open_counts':paths,'total_payload_opens':sum(paths.values())}
+
+
+def _training_guard(plan):
+    """One source-qualified private WARM/COLD guard; no scope is admitted here."""
+    import importlib.util
+    need(type(TRAINING_SCOPE)is dict,'TRAINING_SCOPE_UNBOUND')
+    typed_ref(TRAINING_SCOPE);scope=read_ref(TRAINING_SCOPE);binding=typed_ref(scope['private_training_guard_source'])
+    q=read_ref(plan['source_qualification'])
+    need(q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['scope_authorization']==TRAINING_SCOPE
+        and q['source_commit']==plan['source_commit']and q['source_owner_scopes'][TRAINING_SCHEMA]==plan['source_owners']
+        and q['private_operators']['training_execution_guard']==binding,'PRIVATE_TRAINING_GUARD_SOURCE_Q_BEFORE_IMPORT')
+    p=Path(binding['path'])
+    need(p==TRAINING_GUARD_PATH and p.is_file()and not p.is_symlink()and p.resolve()==p,'EXACT_PRIVATE_TRAINING_GUARD')
+    def sha():return hashlib.sha256(p.read_bytes()).hexdigest()
+    need(sha()==binding['sha256'],'PRIVATE_TRAINING_GUARD_SHA_BEFORE_IMPORT')
+    module_spec=importlib.util.spec_from_file_location('_gx1_price_fact_qualified_warm_cold_guard',p)
+    module=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(module)
+    need(sha()==binding['sha256']and module.TRAINING_SCOPE==TRAINING_SCOPE
+        and module.SCHEMA==TRAINING_SCHEMA and module.NAMES==WARM_COLD_NAMES,'PRIVATE_TRAINING_GUARD_IMPORT_BOOKEND')
+    return module
+
+
+def training_launch_facts(path,sha256):
+    plan=read_plan(path,sha256);need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
+    return _training_guard(plan).training_launch_facts(path,sha256)
+
+
+def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
+    plan=read_plan(path,sha256);need(is_price_training(plan)and role==plan['role'],'WARM_COLD_ONLY_NO_SCI_DEV')
+    return _training_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
 
 
 # A distinct CPU-only completion role; Root binds its source scope before NN.
@@ -331,6 +390,8 @@ REPORT_WORKER='gx1/audit/native_m5_price_fact_study_v1.py'
 REPORT_MODULE='gx1.audit.native_m5_price_fact_study_v1'
 REPORT_SOURCE_REQUIRED=SOURCE_REQUIRED|{REPORT_WORKER,'scripts/gx1_guarded_trainer_exec.sh',
     'scripts/gx1_host_telemetry_bridge_query.sh'}
+TRAINING_SOURCE_REQUIRED=REPORT_SOURCE_REQUIRED|{'gx1/audit/native_m5_horizon_path_study_v1.py',
+    'gx1/audit/native_future_state_training_v1.py','gx1/audit/qualify_native_m5_full_gc_direction_v1.py'}
 REPORT_SHARED_INPUTS={'task_contract','target_certificate','fit_statistics','target_arrays',
     'direction_path_target_arrays','direction_path_target_certificate','direction_path_task_contract','direction_path_fit_statistics',
     'price_fact_target_arrays','price_fact_target_certificate','price_fact_task_contract','price_fact_fit_statistics',

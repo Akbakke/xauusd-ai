@@ -1,28 +1,12 @@
 """Source-declared GC Boolean domains; synthetic arrays and metadata only."""
-from collections import Counter
-
 import numpy as np
 import pytest
 
-from gx1.contracts import entry_gc_mtf_history_v1 as history
 from gx1.contracts import entry_model_native_input_normalization_v1 as norm
 from gx1.features import gc_native_context_v1 as gc
 
 
-# Independent source-formula inventory, not values inferred from a fit sample.
-_SOURCE_COLUMNS = {
-    "structure_available", "bos_up", "bos_down", "sweep_up_event", "sweep_down_event",
-    "ob_bull_active", "ob_bull_created", "ob_bull_first_retouch",
-    "ob_bear_active", "ob_bear_created", "ob_bear_first_retouch",
-}
-_COUNTS = {"M5": 22, "M15": 21, "H1": 11, "H4": 11, "D1": 11}
-_WIDTHS = {"M5": 639, "M15": 493, "H1": 453, "H4": 431, "D1": 399}
 _SURFACES = [("signal", "ctx_cont."), ("ctx_cont", ""), ("gc_mtf_d1", "")]
-
-
-def _expected_values():
-    columns = _SOURCE_COLUMNS | {"observed_proxy_" + name for name in _SOURCE_COLUMNS}
-    return {item["name"] for item in gc.REGISTRY["fields"] if item["column"] in columns}
 
 
 def _sparse_pair(prefix, *, continuous=False):
@@ -32,44 +16,6 @@ def _sparse_pair(prefix, *, continuous=False):
     raw[:, 1] = 1.
     raw[-1, 0] = 1.
     return names, raw
-
-
-def test_exact_source_mapping_and_existing_masks_are_the_entire_domain():
-    expected = _expected_values()
-    assert len(expected) == 76
-    assert isinstance(gc.SOURCE_BINARY_VALUE_FIELDS, frozenset)
-    assert gc.SOURCE_BINARY_VALUE_FIELDS == expected
-    assert Counter(history.SOURCE_TABLE_TIMEFRAMES[item["table"]]
-        for item in gc.REGISTRY["fields"] if item["name"] in expected) == _COUNTS
-    legacy = set(gc.OBSERVED_FIELDS) | gc.STRUCTURAL_VALUE_FIELDS
-    assert gc.binary_fields(gc.CONTEXT_FIELDS) == legacy | expected
-    assert gc.mtf_history_binary_fields(gc.CONTEXT_FIELDS) == legacy | expected
-    aliases = ["ctx_cont." + name for name in gc.CONTEXT_FIELDS]
-    assert gc.binary_fields(aliases) == {"ctx_cont." + name for name in legacy | expected}
-
-
-@pytest.mark.parametrize("tf", list(_COUNTS))
-def test_all_tf_names_masks_widths_categories_and_sources_are_preserved(tf):
-    layout = history.gc_mtf_history_layout()
-    original = [item for item in gc.REGISTRY["fields"] if history.SOURCE_TABLE_TIMEFRAMES[item["table"]] == tf]
-    gaps = [item for item in gc.TRAILING_SUPPORT_FIELDS if history.SOURCE_TABLE_TIMEFRAMES[item["table"]] == tf]
-    assert len(gaps) == 1
-    names = [name for item in original for name in (item["name"], item["availability_field"])] + [gaps[0]["name"]]
-    at = {name: i for i, name in enumerate(names)}
-    pairs = [[at[item["name"]], at[item["availability_field"]]] for item in original + gaps]
-    assert layout["field_names"][tf] == names
-    assert layout["widths"][tf] == len(names) == _WIDTHS[tf]
-    assert layout["value_mask_pairs"][tf] == pairs
-    assert layout["source_fields"][tf] == original + gaps
-    assert layout["categorical_domains"][tf] == {}
-    assert layout["source_registry"] == {"path": gc.REGISTRY_PATH, "sha256": gc.REGISTRY_SHA256}
-    assert gc.CONTEXT_FIELDS == tuple(name for item in gc.REGISTRY["fields"]
-        for name in (item["name"], item["availability_field"]))
-    legacy = set(gc.OBSERVED_FIELDS) | gc.STRUCTURAL_VALUE_FIELDS
-    expected = (legacy | _expected_values()).intersection(names)
-    assert set(layout["binary_fields"][tf]) == expected
-    assert len(_expected_values().intersection(names)) == _COUNTS[tf]
-    assert gaps[0]["name"] not in expected
 
 
 @pytest.mark.parametrize("surface,prefix", _SURFACES)

@@ -998,6 +998,53 @@ def recovery_qualification_observation(repo, policy):
         'scope_limit':'Four technical updates only; no full epoch, TEST, GC, M1 or trading.'}
 
 
+def active_price_fact_observation(policy: dict, *, source_only: bool) -> dict | None:
+    """Observe the selected7250 campaign; never inherit legacy run authority."""
+    current = policy.get("current_work", {})
+    if current.get("current_research_id") != "GX1_DIRECTION_LOW_ADVERSE_20261203_001":
+        return None
+    work = current.get("direction_low_adverse_work", {})
+    node = work.get("direction_path_work", {}).get("price_fact_work")
+    if node is None:
+        return None
+    flags = ("training_enabled", "native_training_enabled", "native_launch_authorized",
+             "full_epoch_training_allowed", "full_val_allowed", "exit_training_and_evaluation_this_wave")
+    if (not isinstance(node, dict) or node.get("model_function") != "native_m5_price_fact_full_day"
+            or type(node.get("planned_raw_scalar_outputs")) is not int or node["planned_raw_scalar_outputs"] != 7250
+            or type(node.get("own_INITIAL_qualified")) is not bool
+            or any(type(policy.get(key)) is not bool for key in flags)):
+        raise ValueError("CURRENT_PRICE_FACT_EXACT_SELECTED_SCOPE")
+    campaign = node.get("training_campaign")
+    if campaign is not None and not isinstance(campaign, dict):
+        raise ValueError("CURRENT_PRICE_FACT_TRAINING_CAMPAIGN")
+    out = {"model_function": node["model_function"], "raw_scalar_outputs": 7250,
+           "recorded_status": node.get("status"), "global_flags": {key: policy[key] for key in flags},
+           "scope_authorization": node.get("scope_authorization"), "source_qualification": node.get("source_qualification"),
+           "active_stage": work.get("active_stage"), "active_plan": work.get("active_plan"),
+           "prepared_plan": work.get("prepared_plan"), "initial_acceptance": node.get("initial_acceptance"),
+           "recorded_own_INITIAL_qualified": node["own_INITIAL_qualified"],
+           "initial_acceptance_metadata_verified": False, "run_authority": False,
+           "training_campaign": None if campaign is None else {key: campaign[key] for key in
+               ("status", "scope_authorization", "source_qualification", "source_preparation_authorized", "jobs") if key in campaign}}
+    if not source_only and node["own_INITIAL_qualified"]:
+        accepted = _technical_preparation_json(node.get("initial_acceptance"), "price_INITIAL_acceptance")
+        job = node.get("jobs", {}).get("initial", {})
+        counts = {"raw_scalar_outputs": 7250, "differentiable_heads": 13, "NN_forwards": 3694,
+                  "TRAIN_rows": 354550, "backward_calls": 0, "optimizer_updates": 0}
+        if (accepted.get("schema_version") != "gx1_price_fact_current_function_INITIAL_acceptance_v1"
+                or accepted.get("status") != "PASS_COMPLETE_GENUINE_ZERO_UPDATE_INITIAL_AND_PHYSICAL_FINAL"
+                or any(type(accepted.get(key)) is not int or accepted[key] != value for key, value in counts.items())
+                or any(accepted.get(key) is not False for key in ("training_authorized_by_receipt", "learned_signal_proven",
+                    "generalization_proven", "economic_edge_proven"))
+                or any(accepted.get(key) != job.get(key) or not isinstance(accepted.get(key), dict)
+                       for key in ("plan", "result", "terminal", "FINAL_backup"))):
+            raise ValueError("CURRENT_PRICE_FACT_INITIAL_ACCEPTANCE")
+        out["initial_acceptance_metadata_verified"] = True
+        out["accepted_INITIAL_source_commit"] = accepted["source_commit"]
+        out["accepted_INITIAL_counts"] = counts
+    return out
+
+
 def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object]:
     """Read the sole current policy; never choose a historical run/checkpoint."""
     repo = _repo(str(repo))
@@ -1036,7 +1083,10 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
         "test_accessed": False, "state_payload_rehashed": False,
         "current_work": work,
     }
-    qualification = qualification_observation(repo, policy)
+    price_fact = active_price_fact_observation(policy, source_only=source_only)
+    if price_fact is not None:
+        out["active_price_fact"] = price_fact
+    qualification = None if price_fact is not None else qualification_observation(repo, policy)
     if qualification is not None:
         out["qualification_review"] = qualification
     if source_only:
@@ -1122,41 +1172,45 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
     out["latest_terminal_receipt"] = terminal
     out["current_processes"] = _current_processes(repo)
     out["process_observation"] = "RUNNING" if out["current_processes"] else "NO_CURRENT_PYTHON_WORKLOAD_OBSERVED"
-    legacy_readiness = next_run_readiness(repo)
-    qualification_key = "native_twenty_step_qualification_20261123_001"
-    active_qualification = qualification is not None and qualification_key in (
-        work.get("active_stage"), work.get("current_research_id"))
-    active_recovery = recovery_qualification_observation(repo, policy)
-    active_performance = performance_qualification_observation(repo, policy)
-    active_technical = prepared_technical_only_observation(repo, policy)
-    active_preparation = None if active_qualification or active_technical is not None or active_recovery is not None else prepared_five_year_observation(repo, policy)
-    if active_recovery is not None:
-        out['legacy_native_campaign_readiness'] = {**legacy_readiness, 'scope':'legacy_native_entry_window_campaign'}
-        out['next_run'] = active_recovery
-    elif active_performance is not None:
-        out["legacy_native_campaign_readiness"] = {**legacy_readiness,"scope":"legacy_native_entry_window_campaign"}
-        out["next_run"] = active_performance
-    elif active_technical is not None:
-        out["legacy_native_campaign_readiness"] = {**legacy_readiness, "scope":"legacy_native_entry_window_campaign"}
-        out["next_run"] = active_technical
-    elif active_qualification:
-        out["legacy_native_campaign_readiness"] = {
-            **legacy_readiness, "scope": "legacy_native_entry_window_campaign",
-        }
-        out["next_run"] = {
-            "decision": "BLOCKED", "scope": qualification_key, "run_authority": False,
-            "blocked_reasons": (["qualification_requirements_open"] if qualification["open_steps"] else [])
-                               + ["current_plan_not_admitted"],
-            "open_steps": qualification["open_steps"], "counts": qualification["counts"],
-            "qualification_complete": qualification["qualification_complete"],
-        }
-    elif active_preparation is None:
-        out["next_run"] = legacy_readiness
+    if price_fact is not None:
+        out["next_run"] = {"decision": "BLOCKED", "scope": "native_m5_price_fact_full_day",
+                           "run_authority": False, "blocked_reasons": ["handover_is_observation_only"]}
     else:
-        out["legacy_native_campaign_readiness"] = {
-            **legacy_readiness, "scope": "legacy_native_entry_window_campaign",
-        }
-        out["next_run"] = active_preparation
+        legacy_readiness = next_run_readiness(repo)
+        qualification_key = "native_twenty_step_qualification_20261123_001"
+        active_qualification = qualification is not None and qualification_key in (
+            work.get("active_stage"), work.get("current_research_id"))
+        active_recovery = recovery_qualification_observation(repo, policy)
+        active_performance = performance_qualification_observation(repo, policy)
+        active_technical = prepared_technical_only_observation(repo, policy)
+        active_preparation = None if active_qualification or active_technical is not None or active_recovery is not None else prepared_five_year_observation(repo, policy)
+        if active_recovery is not None:
+            out['legacy_native_campaign_readiness'] = {**legacy_readiness, 'scope':'legacy_native_entry_window_campaign'}
+            out['next_run'] = active_recovery
+        elif active_performance is not None:
+            out["legacy_native_campaign_readiness"] = {**legacy_readiness,"scope":"legacy_native_entry_window_campaign"}
+            out["next_run"] = active_performance
+        elif active_technical is not None:
+            out["legacy_native_campaign_readiness"] = {**legacy_readiness, "scope":"legacy_native_entry_window_campaign"}
+            out["next_run"] = active_technical
+        elif active_qualification:
+            out["legacy_native_campaign_readiness"] = {
+                **legacy_readiness, "scope": "legacy_native_entry_window_campaign",
+            }
+            out["next_run"] = {
+                "decision": "BLOCKED", "scope": qualification_key, "run_authority": False,
+                "blocked_reasons": (["qualification_requirements_open"] if qualification["open_steps"] else [])
+                                   + ["current_plan_not_admitted"],
+                "open_steps": qualification["open_steps"], "counts": qualification["counts"],
+                "qualification_complete": qualification["qualification_complete"],
+            }
+        elif active_preparation is None:
+            out["next_run"] = legacy_readiness
+        else:
+            out["legacy_native_campaign_readiness"] = {
+                **legacy_readiness, "scope": "legacy_native_entry_window_campaign",
+            }
+            out["next_run"] = active_preparation
     if failed_without_test_witness:
         # Observe the genuine failed exit without inventing missing proof.
         # Even a separately ready native scope cannot pass this unknown.

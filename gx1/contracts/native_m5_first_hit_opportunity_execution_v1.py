@@ -1955,3 +1955,38 @@ def launch_facts(path,sha256):
     if Path(path).name in {name+'_PLAN.json'for name in price.DATA_INITIAL_NAMES.values()}:
         return price.launch_facts(path,sha256)
     return _before_price_fact_launch_facts(path,sha256)
+
+
+# Exact7250 WARM/COLD only. SCI/DEV remain outside the qualified guard.
+_before_price_training_is_training=is_training
+_before_price_training_facts=training_launch_facts
+_before_price_training_io=training_physical_io
+_before_price_training_require=require_training_execution
+
+
+def is_training(plan):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+    return price.is_price_training(plan)or _before_price_training_is_training(plan)
+
+
+def training_launch_facts(path,sha256):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+    plan=read_plan(path,sha256)
+    if plan.get('schema_version')==price.TRAINING_SCHEMA and plan.get('model_function')==price.MODEL_FUNCTION:
+        return price.training_launch_facts(path,sha256)
+    return _before_price_training_facts(path,sha256)
+
+
+def training_physical_io(plan):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+    if plan.get('schema_version')==price.TRAINING_SCHEMA and plan.get('model_function')==price.MODEL_FUNCTION:
+        return price.training_physical_io(plan)
+    return _before_price_training_io(plan)
+
+
+def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+    plan=read_plan(path,sha256)
+    if plan.get('schema_version')==price.TRAINING_SCHEMA and plan.get('model_function')==price.MODEL_FUNCTION:
+        return price.require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+    return _before_price_training_require(path,sha256,role,bound_metadata=bound_metadata,**kwargs)

@@ -809,3 +809,54 @@ def test_temporal_scientific_rejects_counter_expansion_and_old_SCORE_reads(monke
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_'):
         g.require_full_direction_cuda_scientific_execution(plan_sha256=SHA)
     assert all(event[0]=='metadata' for event in events)
+
+
+def test_retired_OOF_plan_factories_stop_before_all_metadata_IO_and_preserve_shared_helpers(monkeypatch):
+    import ast
+    import builtins
+    from types import SimpleNamespace
+
+    path = REPO / 'gx1/audit/native_m5_price_path_research_v1.py'
+    source = path.read_text()
+    tree = ast.parse(source, filename=str(path))
+    functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    expected_helpers = {'read': '678beffd42bcd8bd33b8b49d2d4a30bfcf821120fb57de76a7d52c4a152a8eb5', 'ref': '9911de2d78460400ac44a714e9c164129dc67f60fad733ff4356895c4971b2ba', 'sha': '2141eedb71672999bf77f7452b99cd8a1087f29517384c3d628d0e6b16c2c109', 'digest': 'da8e28c7a2c2c3c5f4be7605f82ab4635483ff88237346b7e7892e3f2877932b'}
+    assert {name: hashlib.sha256(ast.dump(functions[name], include_attributes=False).encode()).hexdigest()
+            for name in expected_helpers} == expected_helpers
+    assert not any(isinstance(node, ast.Name) and node.id == 'REFERENCE_PLAN' for node in ast.walk(tree))
+    names = ('build_qualification_plan', '_events_base_plan')
+    namespace = {}
+    isolated = ast.Module(body=[functions[name] for name in names], type_ignores=[])
+    exec(compile(isolated, str(path), 'exec'), namespace)
+    calls, errors = [], []
+
+    def forbidden(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError('retired OOF factory attempted metadata IO or import')
+
+    namespace.update(Path=forbidden, read=forbidden, ref=forbidden, git=forbidden,
+                     preserved_state_ast=forbidden, json=SimpleNamespace(loads=forbidden))
+    with monkeypatch.context() as guard:
+        guard.setattr(builtins, 'open', forbidden)
+        guard.setattr(Path, 'open', forbidden)
+        guard.setattr(Path, 'read_text', forbidden)
+        guard.setattr(Path, 'read_bytes', forbidden)
+        guard.setattr(os, 'stat', forbidden)
+        guard.setattr(os, 'lstat', forbidden)
+        guard.setattr(json, 'loads', forbidden)
+        guard.setattr(builtins, '__import__', forbidden)
+        for name in names:
+            for sequence in (1, object()):
+                try:
+                    namespace[name](sequence)
+                except ValueError as error:
+                    errors.append(str(error))
+                else:
+                    raise AssertionError('retired OOF factory returned a plan')
+    assert calls == []
+    assert errors == [
+        'NATIVE_PATH_RESEARCH_RETIRED_OOF_QUALIFICATION_PLAN_FACTORY',
+        'NATIVE_PATH_RESEARCH_RETIRED_OOF_QUALIFICATION_PLAN_FACTORY',
+        'NATIVE_PATH_RESEARCH_RETIRED_OOF_EVENT_PLAN_FACTORY',
+        'NATIVE_PATH_RESEARCH_RETIRED_OOF_EVENT_PLAN_FACTORY',
+    ]

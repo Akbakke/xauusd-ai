@@ -1,21 +1,122 @@
-# CURRENT HANDOVER — 11.12.2026
+# CURRENT HANDOVER — kildekvalifisering før ny modelltrening 11.12.2026
 
-Arbeidssted: `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`. HEAD95ddc6402528566babc0b32e94a5f0357f40903a er committet/pushet. Root eier policy/launch/integrasjon. `NEXT_RUN_POLICY.json` er eneste arbeidsstatus. Start med branch/log5 og `bash scripts/gx1_handover.sh --check`; bruk siste handover og aktuelle scope/statusfelt. Ingen tung jobb er aktiv. Alle seks globale porter false; active_stage/active_plan/prepared_plan=None.
+Arbeid bare i `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
+Start med branch/log5 og `bash scripts/gx1_handover.sh --check`.
+`NEXT_RUN_POLICY.json` eier faktisk arbeidsstatus. Root eier policy, launch og
+samlet kontroll. Les aktuell HEAD/WIP fra Git; ingen trening er innrømmet.
 
-INITIAL_20261211_001 er COMPLETE og engangsforbrukt, aldri relanser. Plan1c3517e0, CLAIM50df0481, RESULT1d5d3308, TERMINAL COMPLETE/exit0. Faktisk7612.84s,354550TRAINrader/B96/3694forwards/hale22, null backward/optimizer/refit/TEST/M1/GC. Alle26outputs finnes: checkpoint+16-arrayprognosekapsel,18retning-/3prisrapporter,CLAIM/RESULT/TERMINAL. Arbeideren bekrefter alle input-/policy-/kildebookends; root kontrollerte335sourcehash og originalPID/startticks stoppet. E/M5_PRICE_FACT_INITIAL_COMPLETE_CONSUMPTION_REVIEW_20261211_001.json binder dette. Alle21rapporthash og faktisk288querygrid i femTF/raw/prisMODEL er kontrollert. Panelvalidering og fysiskMacFINAL er bestått:41medlemmer/F_FULLFSYNC/uavhengigreadback, manifest0f4853ae/receipt03b19262. own_INITIAL_qualified=true; acceptance i E/M5_PRICE_FACT_INITIAL_ACCEPTANCE_20261211_001.json.
+Brukerens siste ordre: fjern alt GX1 som ikke hører til aktiv pipeline på3090
+og Mac. Alle seks globale porter er false og active_stage/active_plan/
+prepared_plan=None. WARM/COLD TRAINING_SCOPE=None. Den aktive kilde-, input-,
+mål-, indikator-/TF-, maskin- og TEST-grensen bevares. Ikke restart under jobb.
+Ingen live/paper/broker/ordre/spending/promotion.
 
-Neste steg: kvalifiser minste7250prisstep/probe og egen WARM/COLD-ruting. FINAL er ferdig; ny kildebølge kan begynne. SOURCE434 er allerede bevart: manifestd060d642/receipted4cdaec. DATA001 gjenbrukes, ikke ombygges. Ingen CPUfallbackreport trengs når normal INITIAL er komplett. Gjenstående: minste nødvendige7250training-step-rettelse, ekte13-outputgradient og egen WARM[0,3693](2updates/3forwards/214rader)/COLDhale22(1update/full10/RNG), så én eksakt kronologisk TRAIN-pass og frossenJuneDEV6024. TRAINING_SCOPE=None og alle optimizerroller failclosed. Private TRAINutkast8375b7dc/e30037df/4948d9a6 er ukvalifiserte; ikke launch dem. Gammel training_step prioriterer jointflagget foran ny componentscallback og avviser14prisoutputs med JOINT_OUTPUT_KEYS; den trener ikke stille feil tap. Eget prisstep/summary/probe må velges eksplisitt. SCI9000s for7388forwards+3694backwards+15checkpoints er umålt. INITIAL/WARMvekter skal aldri initialisere SCI.
+Utført og verifisert:17,000755840GB gamle predictions,59,615709332GB i408
+andre gamle genererte outputs gjennom uendret retentioneier, og ti gamle
+linkedworktrees/205021184allokerteB. DATA/RUNS-vedtaket003 er DELETE_COMPLETE;
+receipt E/GX1_CLEANUP_PARTITIONED_003_EXECUTION_RECEIPT.json a5f570bd.
+Første predictionreceipt964a2ad5, worktreereceipt9f03c7b6. Alle Gitrefs og
+CURRENT/WIP/.venv ble bevart. `/home/andre2/src/GX1_ENGINE/.git` er CURRENTs
+felles Gitmetadata og skal beholdes.
 
-Aktivt mål01a261a0-dacf-7281-a83f-64052cc6f938 er ikke oppnådd: hel kilde→genuine indikatorer/TF→kausale sekvenser/normalisering→fasit/UNKNOWN→modell/tap/gradient→checkpoint/resume→prognose/evaluering.7250outputs/13hoder, alle288punkter5–1440min, M5/M15/H1/H4/D1.1617feltposter=261signal+75kontinuerligkontekst+1kategori+5×256TF; åttefamilier/40TFporter. Ekte konsum er kilde-/metadatakvalifisert; nyttig lært samarbeid og senere generalisering er ubevist. Rå EXACT_ZERO, lokal FLAT, UNKNOWN og modellusikkerhet må skilles. INITIAL er identisk medMODEL ved nulloppdatering. Samlet prisretning velger alltidUP:52,7982% lik alltidUPreferansen, NO_SUPPORTED_PRIMARY_PRICE_GAIN.87482665kjente/14627735ukjente prisendepunkter.13quiet_up-priorceller er unfitted/reference-only.0fullførteekte2legforløp er korrektbeggebein (0/88037DOWN→UP,0/87965UP→DOWN). M5/30..1440auxquality er FAIL og erklærer full_requested_scope_qualified=false. Alle5TF/288 råpaneler finnes; læring, generalisering og økonomi er ubevist.
+Mac totalt68,497764751GB faktisk fjernet:578arkivmapper/46,123388254GB,
+204hjelpere/5647259B,11294legacyblader/13,587108796GB og tidligerebølger.
+Receipts6a0cbc27/2e61251e/14c4f7d2. Behold2aktiveoriginaletmp-kilderbc07/e64.
+WindowsC:2Jan2026-backuper/9,927538353GB fjernet, Cfree+9,927606272GB,
+receipt6b8355f3; ingenVHDkomprimering. PRIMARY/INPUT/INITIAL/SOURCE-vitner,
+sourcegapFINAL/produsentkode,controller45da ogfellesGitmetadata er bevart.
 
-Gjeldende captureSOURCEA002d07d5a6b/reportSOURCEB00209a19367 har335eiere; sourceQ003e6bad69d/reportQ003c958d48b. Opprinnelig334 manglet queryowner; kildebare001scope ble avvistc6f1cbe5 uten launch. DATAproducerQ013d1c07 og originalscopeecfb2f1b beholdes. OPS3350024ae7cc1c/metadatahelperb99b92ed korrigerer gammel deklarativ334teller; funksjonsAST uendret.402distinkteCPU-PASS i receiptf870dfbb, tidligere130capture/trace-PASS gjenbrukt. Ingen bred suite eller kvalifikasjon av urelatert kode er påstått.
+Repo:1012inaktivefiler/232110732B er fjernet i2eksaktecappedbølger,
+receipts266f8dbf/7fe2a5fb; aktivecachePLANfe89 erbeholdt etter646/input-
+kontroll.3blandedeGC-testerbeholdt14genuineAST-noder/fjernet9historiske;
+30CPU-PASS19120bf1.2gamleOOF-planfabrikkerstopperførI/O, felleshelpers
+uendret;1sourceguardPASS e5867ec6. IngenNN/normaliseringsfunksjonendret.
 
-Genuine DATA001 COMPLETE: plana9865b0b/RESULTda850fe3/TERMINALa8e4371d. Modell568c685f, M743949693=568984363+174965330,87482665kjente prisendepunkter.354550rader/alle288horizonter. MacFINAL183274927d/fa7a0a0e. Alle gamle6386fakta/masker og tre288prishoder bevart. Inputreview9879e7fb/PROJECTION23886cc1/encoding00331f1e777 gjenbrukes. GLOBAL07asof/sourceknown/fullkalender/firstvintage er UNKNOWN. Alle17869manglende strictTRAIN-M5slotter mangler også originalrespons; ingen materialiseringstap blant dem. Ikke fyll priser, fjern rader eller ommerkUNKNOWNtilFLAT. Resultater gjelder faktiske bytes/masker.
+Retention004 er faktisk DELETE_COMPLETE, exit0, ferdig 10:30:00Z. Uendret
+retentioneier fjernet 30619 filer/1006 mapper, 174547651438 logiske B;
+målt friøkning 145239592960 B. Prebuilt-treet og karantenemappen er borte.
+E/DELETE_INACTIVE_GX1_20261211_004_OWNER_EXECUTE_RECEIPT.json d9978f6c;
+original ownerexecution eb63903e. Ingen CURRENT-jobb ved fersk overtakelse.
+Policyens tidligere «starting» er erstattet av faktisk terminal kvittering.
+Nullrapport4fe7 var feil og forblir trukket tilbake (61f5e4d8).
 
-Fysisk Windowsboot21 er utført11.12 kl01:50:24.5UTC; WSL aee3dd3e-92c2-461f-8a90-4af66adff4f9. Rebootreceipt8d81bf69/PASS_NEW_PHYSICAL_BOOT_QUALIFIED; DISPATCH444e1f8a er forbrukt, aldri redispatch. Faktisk launch hadde fersk0active0unknownobservation4c76f4a2 og signert+NVML200Wproofc79b835b, kanoniskpreflighta74cea54 og fysiskSOURCE434. Traceservicebody67031f85 aktiv via engine3672; Runner80d263af/config19de272d/cert25c9260c uendret. Atomiskbodyreplacec2ea98b0 bevarer første staging-onlyfeil og målt NullString-rettelse. Ingen timeout-/terskel-/cache-/vaktlettelse. Én kaldrequest tok6.7859s, host_resources6.0919s (diagnose024633f4); årsak er fortsatt hypotese. Senere uendret2squery/preflight og heleINITIAL bestod. Fersk fysisk omstart og verifisert wholehosttomgang kreves før hver optimizerrolle.
+Etter policyoppryddingen hadde gamlehandovertester31fixture-/historieFAIL:
+8utdaterteactual-state-noderpensjonert;23generiskeguardcases fikk liten
+syntetisklegacyfixture og er ACTUALPASS(cc0e7ce7),367uendredePASSgjenbrukt.
+Observer/modelcodeuendret av fixturefix; originalegoal/digest/risk/branch-
+gaterbeholdt. Repo1057inaktivefiler er faktisk fjernet i3bølger.
 
-Historiske INITIAL001(e2446e74,rapporttimeout8970s) og002(db59657e,signertHTTPtimeout etter6809.19s/exit75) er avbrutte/forbrukte og ingen baseline. Deloutput002 er Macbevart35medlemmer f422ab92/d46bf823. Årsaken til gammel telemetritimeout er ikke bevist. Ny komplettINITIAL skal ikke relabeles som gamle kjøringer.
+Full repo-referanseindeks er faktisk kjørt capped audit4G/512M/CPU0–7/tråd1:
+E/GX1_COMPLETE_REPO_RETIREMENT_METADATA_INDEX_20261211_001.json9669cd37,
+receipt5ba08570,48,21s/424180289Bmetadata/550140KiBpeakRSS. Ingen numeriske
+imports, binære inputs, modeller, optimizer, sletting eller kildeendringer.
+Alle1730Pythonfiler samt store config/docs/scripts er indeksert. Alle238 eksplisitte kandidater og180 komponenter uten aktive innkommende
+referanser er fjernet. Gjenværende15 kallestedskomponenter og93
+testkomponenter har fortsatt levende eiere eller krever konkret vurdering;
+indeksen alene frislipper dem ikke. Aktive kontrollkilder34 er tracked og
+matcher tidligerehash, bevis3a6db2d5. Aktiv policy pensjonerer1546gamle statusblokker og bevarer faktisk
+DATA/INITIAL/provenans/UNKNOWN og alle vakter. Les faktisk ny policy ved overtakelse.
 
-TEST fra2026-07-01 forseglet; juni er gjenbrukt utviklingsDEV. M1 stengt; GC/MBP/57eksterne makrofelt utsatt. Ingen live/paper/broker/ordre/spending/promotion. Én tungCURRENTjobb via cappedrunner; frys kilde/policy underrun og kontroller15–30min eller sjeldnere stabilt. Audit4G/512M/CPU0–7/tråd1/pids64; NN20G/512M/CPU0–18/tråd8/pids128/VRAM12G, CPU80C125W,GPU75C/minne80C,200WførNN/250Wmonitor. Ingen DATA/RUNS-rydding uten retentioneier;33gamleprivateOOFplaner urørt.
+Viktig aktuelt kildevitne:200W-vakten leser
+`/home/andre2/GX1_RUNS/GX1_NATIVE_TA_ACCURACY_BIAS_PREPARATION_20261130_001/SOURCE_DESIGN.json`
+f4addbf1. Behold denne og original Mac
+NATIVE_TA_ACCURACY_BIAS_EVALUATION_20261130_001_SOURCE/7,79MB.
+Seks andre originale SOURCE-par samt sourcegapFINAL/produsentbevis beholdes
+etter faktisk kildebehov. Alder/navn er ingen frakoblingsbevis.
 
-E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001. VarigMacSSH→gx1-3090→WSLUbuntu22.04: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_remote_stdin_durable_20261211.py`, controller45da hashkontrollert. Ferdig kode/docs/interne stier/aggregerte bevis kan pushes til Akbakke/xauusd-ai/work/gx1-current; aldri rådata/vekter/secrets/force.
+Genuine DATA001 og INITIAL_20261211_001 er COMPLETE og forbrukte; aldri
+relanser dem. Modell568c685f/M743949693/7250outputs/13hoder. INITIAL hadde
+354550TRAIN/B96/3694forwards/hale22,0backward/optimizer/refit/TEST/M1/GC og
+alle26outputs. RESULT1d5d3308, plan1c3517e0, baselineacceptance23f59ce6,
+actual-outputreviewce39967d. MacSOURCE434 d060d642/ed4cdaec og FINAL41
+0f4853ae/03b19262 er verifisert og beholdes. DATA gjenbrukes.
+
+INITIAL er ufittet og identisk med sin referanse. Pooled retning velger
+alltidUP:52,7982%, lik alltidUP; NO_SUPPORTED_PRIMARY_PRICE_GAIN. Ingen
+bevist lært vending/FLAT, senere generalisering eller handelsøkonomi.
+Alle288punkter5–1440min og femTF-råpaneler finnes; dagens auxquality er
+FAIL/full_requested_scope_qualified=false. EXACT_ZERO, lokalFLAT, UNKNOWN
+og modellusikkerhet skal skilles. Alle17869manglende strictTRAIN-M5slotter
+mangler også i originalresponsene; ingen dokumentert materialiseringsfeil.
+Full historisk kalender/first-vintage/asof-dekning er fortsatt UNKNOWN.
+
+Neste: kvalifiser endelig faktisk kildeidentitet, bind egen TRAINscope
+og typed OPS/privatehelpers/Q etter riktig hashrekkefølge, så ny fysisk
+Windowsboot før hver optimizerrolle. Eget prisstep/summary/13headprobe og
+WARM/COLD-rute er implementert; legacytrainingstep er uendret.170distinkte
+avgrensede CPU-PASS og23observer-PASS beviser kilde/syntetisk mekanikk,
+ikke genuine WARM/COLD. WARM2updates/3forwards/214rader og COLD1update/
+22hale/full10/RNG i ny prosess er fortsatt ubevist. TRAINdraft2e93e42b er
+før-cleanup og ubundet; eierlister/deltaer må avstemmes. Ingen SCI/DEV-plan
+eller ny policyadmisjon følger av gamle utkast eller slettingen.
+
+Langtidsmålet01a261a0-dacf-7281-a83f-64052cc6f938 er aktivt: hele
+kilde→genuine indikatorer/femTF→kausale sekvenser/normalisering→fasit/masker→
+modell/tap/gradient→checkpoint/resume→prognose/evaluering.1617feltposter,
+åttefamilier/40TFporter og alle288endepunkter5–1440min bevares. TekniskPASS
+fullfører ikke målet. Senere én kvalifisert kronologisk TRAIN-pass og frossen
+juniDEV krever genuine mekanikk-/kildebevis; INITIAL/WARMvekter skal aldri
+initialisere SCI. TEST fra2026-07-01 forseglet; juni er gjenbrukt DEV.
+M1 forbudt; GC/MBP og57eksterne makrofelt er utsatt.
+
+Én tung CURRENT-jobb om gangen, alltid eksisterende cappedrunner og alle
+maskinvarevakter. Frys kilde/policy/HEAD under jobb; kontroller stabil drift
+omtrent15–30min eller sjeldnere. DATA/RUNS slettes bare gjennom eksisterende
+cleanup_gx1_evidence_v1 med plan→approve→execute; nektelser omgås aldri.
+Bevar originale kvitteringer og aktivt kildevitne. Push av ferdig kode/docs/
+interne stier/aggregerte bevis til Akbakke/xauusd-ai/work/gx1-current er
+stående autorisert; aldri rådata, vekter, hemmeligheter eller forcepush.
+
+E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
+Mac stdintransport: `/Users/andrekildalbakke/GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_remote_stdin_durable_20261211.py`.
+Controller45da og restorealias beholdes. Windowsboot21 fra11.12 kl01:50UTC
+er historisk; fersk faktisk reboot/wholehost/powerproof kreves før WARM.
+
+Aktuell binding: TRAINdraft2e93e42b har336 eksisterende eiere. Av330 erklærte
+immutable-eiere er328 byteidentiske med INITIAL. To kildeendringer må ha
+eksplisitt provenans før ny Q: foreldede planfabrikker stopper førI/O, og én
+ny retirement-guardtest. Modellmatematikken skal være uendret. TRAINscope af8ea9e2 og typed privateOPS/helpers er nå bundet; receipt28967cc3.
+52 fokuserte capped CPU-/metadatacases er PASS, egen receipt3dfa5ca7.
+328 immutable eiere er byteidentiske med INITIAL; de to administrative
+AST-deltaene er eksplisitt avgrenset. Endelig HEAD-Q gjenstår. Ingen ny
+trening eller readiness hevdes. Root eier policy, commit og launch.
