@@ -12,7 +12,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FINAL_SOURCE_BINDING_BEFORE_GENUINE_WARM_COLD",
+      "current_stage": "WARM002_SOURCE_QUALIFICATION",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1074,7 +1074,7 @@
           },
           "model_contract_sha256": "568c685f65688cd2e065873540a85acbedf827d057f172e7f7c84adfe1d62590",
           "model_function": "native_m5_price_fact_full_day",
-          "next_action": "Bind retained source and explicit INITIAL-preserving cleanup deltas; focused checks, commit/push, qualify own WARM/COLD with fresh guarded physical boots. No optimizer plan admitted.",
+          "next_action": "Commit exact002 namespace-only bindings, publish current336 Q, then qualify fresh physical WARM002 boot and persistent foreground preflight/SOURCE/one-use launch. Never relaunch aborted001.",
           "own_INITIAL_qualified": true,
           "parent_full_day_DATA_result": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/RESULT.json",
@@ -1263,51 +1263,72 @@
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SOURCE_GAP_FORENSIC_REVIEW_20261210_001.json",
             "sha256": "0de5e8c46ec6505fcf4f08bdc7b3e4a6b0b8ef8a10b2a02eaf6da36a76c07b51"
           },
-          "status": "PRICE_FACT_WARM_COLD_SOURCE_BINDING_IN_PROGRESS",
+          "status": "PRICE_FACT_WARM002_SOURCE_BOUND_COMMIT_Q_PENDING",
           "training_campaign": {
             "binding_review": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_FINAL_WARM_COLD_SOURCE_BINDING_20261211_001_RECEIPT.json",
-              "sha256": "28967cc354b7bf7e966886fdc90497bfba7cb7cd065551a1d82ae40870eddac7"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_FINAL_WARM_COLD_SOURCE_BINDING_20261211_002_CORRECTION_RECEIPT.json",
+              "sha256": "dbe3f500ae8f9d97239fa0b28f5dab00261cd22f88f734988ec1db4eecbc4425"
             },
             "execution_authorized": false,
             "focused_CPU_receipt": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_FINAL_TRAIN_BINDING_FOCUSED_CPU_20261211_001_RECEIPT.json",
-              "sha256": "3dfa5ca72d1e02adb7cc33c5a65ceea33339888eb9fda54efe8fdcc2b49f2f6c"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_FINAL_TRAIN_BINDING_FOCUSED_CPU_20261211_002_RECEIPT.json",
+              "sha256": "63e63a3ba99bcf7393c20cd89903ae9ae2f527a3faa5e6d600e918649c64b871"
             },
             "genuine_WARM_COLD_qualified": false,
             "jobs": {},
+            "persistent_foreground_transport_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_FOREGROUND_BOOT_INTEROP_20261211_001_RECEIPT.json",
+              "sha256": "8b1fa8fd7f835b595cbc71164323d48862ecfb53746b25d9cfd490abc84539da"
+            },
             "physical_backup_scope": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_BACKUP_SOURCE_SCOPE_20261211_001.json",
-              "sha256": "cf743bcefc6f2cf0348c0423b63b779251d8f2a18bb518f3bd7e579d47b20853"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_BACKUP_SOURCE_SCOPE_20261211_002.json",
+              "sha256": "276f7f2dd5c6e28fd340ff6a451145fd051fba38e1343d545528fef5652eec01"
             },
             "physical_reboot_scope": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_001.json",
-              "sha256": "3ca5f08892f8fd0b90d3c9224bc57dbad7a5a7844b41c4930d70d8535f0d2dc4"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_002.json",
+              "sha256": "e1793987b15682ba64070cebda664bdb5e6463105f20a22ff97663900c49a2b4"
             },
+            "prior_aborted_attempts": [
+              {
+                "claimed_invocations": 0,
+                "failure": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_WARM_PRECLAIM_LAUNCH_FAILURE_20261211_001.json",
+                  "sha256": "747f36e897a6db93ed8296ae5c6dd1a31c60a65a5c72016083419393723b2cde"
+                },
+                "optimizer_execution_reached": false,
+                "plan": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_001_PLAN.json",
+                  "sha256": "69b330b334e93190c4242ec567d8e483655bd4876ee31de961e174e49b83bae1"
+                },
+                "relaunch_authorized": false,
+                "stage": "m5_price_fact_full_day_warm_20261211_001"
+              }
+            ],
             "private_operators": {
               "backup_operator": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_warm_cold_backup_20261211_001.py",
-                "sha256": "e8bd7f4aea14d55fb6abf8e4748275f365c23d3dc05b166e0b1809eb06391a18"
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_warm_cold_backup_20261211_002.py",
+                "sha256": "89ccae9c70f127aff9db285a11042fdedcaa6bb5c33e99823211af005c4b22a8"
               },
               "physical_reboot_operator": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_warm_cold_physical_reboot_20261211_001.py",
-                "sha256": "ca53215c0aab4f16179a7701d77035415cf49a0e3bce77af04d6f38b5d436da9"
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_warm_cold_physical_reboot_20261211_002.py",
+                "sha256": "986286d1952636a61dcbb6776def2e37111fa167a8f4474166bcf06a7c344006"
               },
               "training_execution_guard": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_training_execution_20261211_001.py",
-                "sha256": "1a65e89eefbcb59a212b789d75710e0864de132e2e6083fd3e41aed28bf78898"
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_training_execution_20261211_002.py",
+                "sha256": "26faa5f32c78ea78f610210a2b77fd96b058da138917cfb0211f78f72858de67"
               },
               "warm_cold_metadata_preparer": {
-                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_warm_cold_metadata_20261211_001.py",
-                "sha256": "dc50aa90d179b7146d35d644ac865284cdb4d9a57c4ae548370bfa0e88b7d68c"
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_warm_cold_metadata_20261211_002.py",
+                "sha256": "c33ff8f75c87ece7fa97130df00118a468f50dd2cc4d242a65cf72f73170c199"
               }
             },
             "scope_authorization": {
-              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_001_SCOPE.json",
-              "sha256": "af8ea9e20720220da45b8f3273487838441f878e13b36eede4d7e94b569eb05c"
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_002_SCOPE.json",
+              "sha256": "569a75d53b78b4402c6070f66d5bf6bc574283a0dd7f75a2ef153a7fe091106f"
             },
+            "source_preparation_authorized": true,
             "source_qualification": null,
-            "status": "SOURCE_BOUND_FOCUSED_CPU_PASS_PENDING_COMMITTED_HEAD_Q",
+            "status": "SOURCE002_BOUND_PENDING_COMMITTED_HEAD_Q",
             "training_authorized": false
           }
         },
@@ -1330,7 +1351,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Bind retained source and explicit INITIAL-preserving cleanup deltas; focused checks, commit/push, qualify own WARM/COLD with fresh guarded physical boots. No optimizer plan admitted.",
+      "next_action": "Commit exact002 namespace-only bindings, publish current336 Q, then qualify fresh physical WARM002 boot and persistent foreground preflight/SOURCE/one-use launch. Never relaunch aborted001.",
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
       "observed_utc": "2026-12-11T12:13:51.976979+00:00",
       "operator_authorization": {
@@ -1339,7 +1360,7 @@
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette"
       },
       "prepared_plan": null,
-      "status": "PRICE_FACT_WARM_COLD_SOURCE_BINDING_IN_PROGRESS",
+      "status": "PRICE_FACT_WARM002_SOURCE_BOUND_COMMIT_Q_PENDING",
       "threshold_selected_on_SCORE": false
     },
     "latest_native_terminal": {
@@ -1354,7 +1375,7 @@
     "latest_terminal_role": "initial",
     "prepared_plan": null,
     "source_unchanged_at_terminal": true,
-    "status": "PRICE_FACT_WARM_COLD_SOURCE_BINDING_IN_PROGRESS",
+    "status": "PRICE_FACT_WARM002_SOURCE_BOUND_COMMIT_Q_PENDING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -1368,16 +1389,66 @@
     "genuine_price_fact_WARM_COLD_qualified": false,
     "later_generalization_proven": false
   },
+  "m5_price_fact_full_day_warm_20261211_001": {
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_001_SOURCE_MANIFEST.json",
+        "sha256": "f78693d5e443d1c7b66038c1dbfeefa4e04c12710a3ee794732e42aa00264417"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_001_SOURCE_RECEIPT.json",
+        "sha256": "c414ef941bc187b5854b8224e79834259429ff84b72a7c6c4144f40583d7863a"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "TEST_authorized": false,
+    "aborted_before_CLAIM_starts": 1,
+    "attempted_starts": 1,
+    "bounded_optimizer_updates_authorized": false,
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "execution_authorized": false,
+    "max_invocations": 1,
+    "observed_failure": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_WARM_PRECLAIM_LAUNCH_FAILURE_20261211_001.json",
+      "sha256": "747f36e897a6db93ed8296ae5c6dd1a31c60a65a5c72016083419393723b2cde"
+    },
+    "physical_reboot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_PHYSICAL_REBOOT_WARM_20261211_001/RECEIPT.json",
+      "sha256": "4376ed3be7660f25a33af9d7f82475c90da1ae2d115d0ae376bbd3f0818ed4a2"
+    },
+    "physical_reboot_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_001.json",
+      "sha256": "3ca5f08892f8fd0b90d3c9224bc57dbad7a5a7844b41c4930d70d8535f0d2dc4"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_WARM_20261211_001_PLAN.json",
+      "sha256": "69b330b334e93190c4242ec567d8e483655bd4876ee31de961e174e49b83bae1"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_WARM_PREFLIGHT_20261211_001_RECEIPT.json",
+      "sha256": "6f646fbb277bf7b5d962115dfa8de6fc81756ed44fe20471af87ed7ef85a7aa2"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_TRAIN_SOURCE_20261211_001_QUALIFICATION.json",
+      "sha256": "2dd4a69877f770ba4d172ba5730da8083dbdaa7b33d0104461b13a9d3aa620a5"
+    },
+    "status": "FAILED_BEFORE_CLAIM_RELAUNCH_CLOSED",
+    "training_authorized": false
+  },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Bind retained source and explicit INITIAL-preserving cleanup deltas; focused checks, commit/push, qualify own WARM/COLD with fresh guarded physical boots. No optimizer plan admitted.",
-  "observed_utc": "2026-12-11T12:13:51.976979+00:00",
+  "next_action": "Commit exact002 namespace-only bindings, publish current336 Q, then qualify fresh physical WARM002 boot and persistent foreground preflight/SOURCE/one-use launch. Never relaunch aborted001.",
+  "observed_utc": "2026-12-11T13:05:14.362510+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "PRICE_FACT_WARM_COLD_SOURCE_BINDING_IN_PROGRESS",
+  "status": "PRICE_FACT_WARM002_SOURCE_BOUND_COMMIT_Q_PENDING",
   "tf32_allowed": false,
   "training_enabled": false
 }
