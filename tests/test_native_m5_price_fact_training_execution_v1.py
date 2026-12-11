@@ -41,7 +41,7 @@ def warm_case(tmp_path,monkeypatch,original):
             **{k:accepted[k]for k in('plan','result','terminal')},'prediction':ir['readout']['prediction']['arrays'],
             'FINAL_manifest':accepted['FINAL_backup']['manifest'],'FINAL_receipt':accepted['FINAL_backup']['receipt']},
         'private_training_guard_source':own,
-        'physical_reboot_scope_path':str(E/'M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_20261211_001.json')}
+        'physical_reboot_scope_path':str(E/('M5_PRICE_FACT_FULL_DAY_WARM_COLD_PHYSICAL_REBOOT_SOURCE_SCOPE_'+GUARD.name.removeprefix('gx1_price_fact_training_execution_').removesuffix('.py')+'.json'))}
     scope_ref=put(scope_path,scope);monkeypatch.setattr(price,'TRAINING_SCOPE',scope_ref)
     plan=copy.copy(ip);plan['inputs']={**ip['inputs'],'scope_authorization':scope_ref,'data_scope_authorization':price.SCOPE,
         'initial_plan':accepted['plan'],'initial_result':accepted['result'],'initial_terminal':accepted['terminal'],
@@ -201,13 +201,13 @@ def execution_case(c,monkeypatch,*,preflight=False):
         'direction_path_work':{'price_fact_work':{'training_campaign':node}}}
     policy={**{k:bool(not preflight and k in('training_enabled','native_training_enabled'))for k in price.FLAGS},
         'current_work':{'direction_low_adverse_work':work},stage:gate}
-    policyref={'path':'/synthetic/POLICY.json','sha256':'f'*64};c.table[policyref['path']]=policy
+    policyref={'path':str(price.REPO/'NEXT_RUN_POLICY.json'),'sha256':'f'*64};c.table[policyref['path']]=policy
     facts={'role':'warm','name':p['name'],'output_root':p['output_root'],'execution':p['execution']}
     monkeypatch.setattr(g,'training_launch_facts',lambda *_:facts)
     def source(gate,plan,binding):
         events.append('SOURCE');g.need(gate['SOURCE_backup_verified']is True,'SOURCE_TEST_SEAM')
     monkeypatch.setattr(price,'_source_backup',source)
-    monkeypatch.setattr(g,'require_physical_reboot',lambda *args:events.append('REBOOT')or{'qualified':True})
+    monkeypatch.setattr(g,'require_physical_reboot',lambda *args,**kwargs:events.append('REBOOT')or{'qualified':True})
     env=g.environment_binding(b['path'],b['sha256'],'warm',p['execution'])
     bound={'plan':b,'plan_value':p,'preflight':preflight,'output_root':p['output_root'],'policy':policyref,
         'documents':{},'payload_guard':{'physical_payload_opens':{},'denied_attempts':0},'live_runtime':copy.deepcopy(p['metadata']['runtime'])}
@@ -223,7 +223,7 @@ def test_guard_requires_exact_SOURCE_reboot_runtime_environment_and_power(warm_c
     c=execution_case(warm_case,monkeypatch,preflight=preflight);value=c.invoke()
     assert value['training_authority_granted']is(not preflight)and value['bounded_update_authority_granted']is(not preflight)
     assert value['scientific_fit_authority_granted']is False
-    assert c.events==([]if preflight else['SOURCE','REBOOT'])
+    assert c.events==['SOURCE','REBOOT']
 
 
 @pytest.mark.parametrize('fault',['global','full_epoch','gate_role','count_bool','SOURCE','reboot','runtime','environment',
@@ -236,7 +236,7 @@ def test_guard_rejects_policy_hardware_lineage_or_preclaim_drift(warm_case,monke
     elif fault=='count_bool':c.gate['remaining_invocations']=True
     elif fault=='SOURCE':c.gate['SOURCE_backup_verified']=False
     elif fault=='reboot':
-        def rejected(*args):raise ValueError('missing actual own fresh physical boot')
+        def rejected(*args,**kwargs):raise ValueError('missing actual own fresh physical boot')
         monkeypatch.setattr(warm_case.guard,'require_physical_reboot',rejected)
     elif fault=='runtime':c.bound['live_runtime']['source_commit']='wrong-source'
     elif fault=='environment':c.env['GX1_NATIVE_FOREIGN_ROLE']='true'
@@ -297,3 +297,164 @@ def test_bound336_count_and_path_tampering_still_fail_closed(warm_case):
     with pytest.raises(ValueError,match='TRAIN_SOURCE_Q'):c.guard._source(c.plan,c.scope)
     c.q['source_owner_count']=336;c.scope['source_owner_paths']=c.scope['source_owner_paths'][:-1]
     with pytest.raises(ValueError,match='SOURCE_CLOSURE'):c.guard._source(c.plan,c.scope)
+
+
+
+def _metadata_backup_owner():
+    namespace=GUARD.name.removeprefix('gx1_price_fact_training_execution_').removesuffix('.py')
+    path=E/('gx1_price_fact_warm_cold_backup_'+namespace+'.py')
+    spec=importlib.util.spec_from_file_location('price_metadata_backup_regression',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+def _full_reboot_case(c,monkeypatch,*,preflight):
+    """Complete synthetic metadata chain through the real guard and closure owner."""
+    g=c.guard;actual_reboot=g.require_physical_reboot;actual_source=price._source_backup
+    case=execution_case(c,monkeypatch,preflight=preflight)
+    monkeypatch.setattr(g,'require_physical_reboot',actual_reboot)
+    monkeypatch.setattr(price,'_source_backup',actual_source)
+    p=c.plan;binding=c.binding;stage=p['stage'];scope_ref=p['metadata']['physical_reboot_scope']
+    owner=_metadata_backup_owner();backupref=ref(Path(owner.__file__))
+    c.scope['private_backup_operator_path']=backupref['path']
+    c.q['private_operators'].update(backup_operator=backupref,
+        physical_reboot_operator={'path':str(E/'SYNTHETIC_REBOOT_HELPER.py'),'sha256':'7'*64})
+    c.q['physical_backup_scope']=owner.OPS
+    def synthetic(leaf):return {'path':str(E/'SYNTHETIC_FULL_REBOOT_CASE'/leaf),'sha256':'8'*64}
+    refs={key:synthetic(leaf)for key,leaf in{
+        'receipt':'RECEIPT.json','pre':'PRE_DISPATCH_INSPECTION.json','post':'POST_INSPECTION.json',
+        'dispatch':'DISPATCH.json','intent':'INTENT.json','proof':'POSTBOOT_PROOF.json',
+        'configuration':'CONFIGURATION.json','dependency':'EXPLICIT_SOURCE_WITNESS.json',
+        'authority':'BACKUP_PLAN.json','manifest':'SOURCE_MANIFEST.json','physical':'SOURCE_RECEIPT.json'}.items()}
+    refs['authority']={'path':str(E/(p['name']+'_BACKUP_PLAN.json')),'sha256':'8'*64}
+    collector={'path':str(E/'SYNTHETIC_COLLECTOR.py'),'sha256':'9'*64}
+    before={'physical_windows_boot_id':121,'windows_boot_utc':'2026-12-11T10:00:00Z',
+        'wsl_boot_id':'11111111-1111-1111-1111-111111111111'}
+    after={'physical_windows_boot_id':122,'windows_boot_utc':'2026-12-11T11:00:00Z',
+        'wsl_boot_id':'22222222-2222-2222-2222-222222222222'}
+    identity={'role':'warm','target_name':p['name'],'source_commit':p['source_commit'],
+        'source_qualification':p['source_qualification'],'scope_authorization':scope_ref,
+        'helper_source':c.q['private_operators']['physical_reboot_operator'],'configuration':refs['configuration']}
+    pre={**identity,'collector_source':collector,'readiness_clearance':True,'unknowns':[],
+        'initial_maintenance_pending_exception':False,'boot':before}
+    post={**pre,'boot':after}
+    command=['shutdown.exe','/r','/t','0']
+    intent={**identity,'pre_inspection':refs['pre'],'before':before,'command':command}
+    dispatch={**intent,'intent':refs['intent'],'physical_reboots_dispatched':1,
+        'force':False,'retry_authorized':False,'returncode':0}
+    runtime=copy.deepcopy(p['metadata']['runtime'])
+    runtime.update(physical_windows_boot_id=after['physical_windows_boot_id'],wsl_boot_id=after['wsl_boot_id'],
+        source_commit=p['source_commit'],cuda_initialized=False,no_model_or_checkpoint_opened=True)
+    case.bound['live_runtime']=runtime;p['metadata']['runtime']=copy.deepcopy(runtime)
+    proof={'windows_boot_utc':after['windows_boot_utc'],'runtime':runtime,
+        'power_proof':{'exact_power_verified_before_NN':True,'target_power_limit_w':200,'gpu_uuid':runtime['gpu']['uuid']},
+        'evidence':[refs['dependency']]}
+    scope={'schema_version':'gx1_price_fact_warm_cold_physical_reboot_source_scope_v1',
+        'source_preparation_authorized':True,'physical_reboot_already_user_authorized':False,
+        **dict.fromkeys(('actual_reboot_or_training_authority_granted_by_this_scope','execution_authorized','training_authorized','TEST_authorized'),False),
+        'training_scope':g.TRAINING_SCOPE,'initial_scope_authorization':g.DATA_SCOPE,
+        'model_function':g.MODEL_FUNCTION,'roles':list(g.TRAINING_ROLES),'names':g.NAMES,
+        'receipt_schema':g.REBOOT_SCHEMA,'private_helper_authorized':identity['helper_source']['path'],
+        'private_backup_operator_authorized':backupref['path'],'backup_authority_schema':'gx1_price_fact_warm_cold_physical_backup_v1'}
+    receipt={**identity,'schema_version':g.REBOOT_SCHEMA,'status':'PASS_NEW_PHYSICAL_BOOT_QUALIFIED',
+        'plan':binding,'training_authority':False,'before':before,'after':after,
+        'pre_inspection':refs['pre'],'dispatch':refs['dispatch'],'post_inspection':refs['post'],'postboot_proof':refs['proof']}
+    configuration={**{k:v for k,v in identity.items()if k!='configuration'},'schema_version':'gx1_direction_path_physical_reboot_configuration_v1','physical_reboot_authorized':True}
+    authority={'schema_version':scope['backup_authority_schema'],'execution_plan':binding,'role':'warm',
+        'name':p['name'],'run_id':p['name'],'model_function':g.MODEL_FUNCTION,'source_commit':p['source_commit'],
+        'source_qualification':p['source_qualification'],'scope_authorization':g.TRAINING_SCOPE,
+        'physical_reboot_scope':scope_ref,'physical_reboot':refs['receipt'],'backup_operator':backupref}
+    docs={refs[key]['path']:value for key,value in{
+        'receipt':receipt,'pre':pre,'post':post,'dispatch':dispatch,'intent':intent,'proof':proof,
+        'configuration':configuration,'authority':authority,'dependency':{'synthetic_source_witness':True}}.items()}
+    docs[scope_ref['path']]=scope;docs.update(c.table)
+    def read(value,**kwargs):return docs[value['path']]
+    monkeypatch.setattr(g,'_first_side_reboot_read',read)
+    c.table.update(docs)
+    closure=owner.physical_reboot_source_refs(refs['receipt'],scope_ref,read)
+    required=[*closure,refs['authority'],binding,backupref,g.TRAINING_SCOPE,p['operator'],p['source_qualification'],
+        *[{'path':str(price.REPO/k),'sha256':v}for k,v in p['source_owners'].items()]]
+    members={value['path']:value for value in required}
+    manifest={'run_id':p['name'],'label':'SOURCE','plan':refs['authority'],
+        'files':list(members.values())}
+    physical={'run_id':p['name'],'label':'SOURCE','plan':refs['authority'],'manifest_sha256':refs['manifest']['sha256'],
+        'members_verified':len(manifest['files']),'separate_mac_disk':True,'F_FULLFSYNC':True,'independent_member_readback':True}
+    docs.update({refs['manifest']['path']:manifest,refs['physical']['path']:physical});c.table.update(docs)
+    case.gate.update(physical_reboot_scope=scope_ref,physical_reboot=refs['receipt'],
+        SOURCE_backup={'manifest':refs['manifest'],'receipt':refs['physical']})
+    return SimpleNamespace(case=case,docs=docs,refs=refs,authority=authority,manifest=manifest,physical=physical,
+        owner=owner,read=read,scope_ref=scope_ref)
+
+
+@pytest.mark.parametrize('preflight',[True,False])
+def test_full_preflight_and_admitted_gate_validate_same_real_SOURCE_and_reboot_chain(warm_case,monkeypatch,preflight):
+    c=_full_reboot_case(warm_case,monkeypatch,preflight=preflight);value=c.case.invoke()
+    assert value['preflight']is preflight and value['physical_reboot']['receipt']==c.refs['receipt']
+    assert value['training_authority_granted']is(not preflight)
+    assert c.case.bound['payload_guard']['physical_payload_opens']=={}
+    assert c.case.gate['claimed_invocations']==0 and c.case.gate['completed_invocations']==0
+
+
+@pytest.mark.parametrize('preflight',[True,False])
+@pytest.mark.parametrize('fault',['missing_authority_scope','missing_authority_receipt','missing_SOURCE_receipt_member',
+    'missing_SOURCE_direct_member','unverified_SOURCE'])
+def test_closed_preflight_cannot_skip_missing_authority_or_SOURCE_member(warm_case,monkeypatch,preflight,fault):
+    c=_full_reboot_case(warm_case,monkeypatch,preflight=preflight)
+    if fault=='missing_authority_scope':c.authority.pop('physical_reboot_scope')
+    elif fault=='missing_authority_receipt':c.authority.pop('physical_reboot')
+    elif fault=='unverified_SOURCE':c.case.gate['SOURCE_backup_verified']=False
+    else:
+        target=c.refs['receipt']if fault=='missing_SOURCE_receipt_member'else c.refs['dependency']
+        c.manifest['files']=[v for v in c.manifest['files']if v!=target]
+        c.physical['members_verified']=len(c.manifest['files'])
+    with pytest.raises((ValueError,KeyError)):c.case.invoke()
+    assert c.case.bound['payload_guard']['physical_payload_opens']=={}
+    assert c.case.gate['claimed_invocations']==0 and c.case.gate['completed_invocations']==0
+
+
+@pytest.mark.parametrize('fault',['missing_scope','missing_receipt','wrong_plan','wrong_scope','wrong_role'])
+def test_backup_authority_requires_exact_verified_reboot_before_pack(warm_case,monkeypatch,fault):
+    c=_full_reboot_case(warm_case,monkeypatch,preflight=True);p=warm_case.plan
+    if fault=='missing_scope':c.authority.pop('physical_reboot_scope')
+    elif fault=='missing_receipt':c.authority.pop('physical_reboot')
+    elif fault=='wrong_plan':c.docs[c.refs['receipt']['path']]['plan']={'path':'/synthetic/foreign.json','sha256':'b'*64}
+    elif fault=='wrong_scope':c.authority['physical_reboot_scope']={'path':'/synthetic/foreign.json','sha256':'b'*64}
+    else:c.docs[c.refs['receipt']['path']]['role']='cold'
+    with pytest.raises((ValueError,KeyError)):
+        c.owner._verified_reboot_binding(c.authority,p,warm_case.q,c.read)
+
+
+def test_shared_direct_selector_matches_existing_owner_and_rejects_payload_recursion():
+    owner=_metadata_backup_owner()
+    before=ast.parse((price.REPO/'gx1/contracts/native_m5_first_hit_opportunity_execution_v1.py').read_text())
+    after=ast.parse(Path(owner.__file__).read_text())
+    select=lambda tree:next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='_first_side_reboot_direct_refs')
+    assert ast.dump(select(before),include_attributes=False)==ast.dump(select(after),include_attributes=False)
+    direct={'path':'/synthetic/META.json','sha256':'a'*64}
+    payload={'path':'/synthetic/NEVER_OPEN.npz','sha256':'b'*64}
+    assert owner._first_side_reboot_direct_refs({'direct':direct,'required_members':[payload],'nested':{'payload':payload}})==[direct]
+
+
+
+@pytest.mark.parametrize('child',['receipt','pre','dispatch','post','proof','intent','configuration','scope'])
+def test_shared_closure_never_bypasses_authenticated_JSON_reader(warm_case,monkeypatch,child):
+    c=_full_reboot_case(warm_case,monkeypatch,preflight=True)
+    target=c.scope_ref if child=='scope'else c.refs[child]
+    seen=[]
+    def rejecting_reader(binding):
+        seen.append(binding)
+        if binding==target:raise ValueError('SYNTHETIC_JSON_SHA_MISMATCH')
+        return c.read(binding)
+    with pytest.raises(ValueError,match='SYNTHETIC_JSON_SHA_MISMATCH'):
+        c.owner.physical_reboot_source_refs(c.refs['receipt'],c.scope_ref,rejecting_reader)
+    assert target in seen
+
+
+@pytest.mark.parametrize('fault',['conflicting_hash','direct_payload'])
+def test_shared_closure_rejects_conflicting_refs_and_binary_members(warm_case,monkeypatch,fault):
+    c=_full_reboot_case(warm_case,monkeypatch,preflight=True)
+    proof=c.docs[c.refs['proof']['path']]
+    if fault=='conflicting_hash':proof['evidence'].append({**c.refs['dependency'],'sha256':'f'*64})
+    else:proof['evidence'].append({'path':'/synthetic/NEVER_OPEN.npz','sha256':'f'*64})
+    with pytest.raises(ValueError,match='CONFLICTING_DIRECT_REBOOT_REF|ONLY_DIRECT_REBOOT_METADATA'):
+        c.owner.physical_reboot_source_refs(c.refs['receipt'],c.scope_ref,c.read)

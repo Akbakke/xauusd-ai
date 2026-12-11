@@ -1,11 +1,13 @@
-# CURRENT HANDOVER — WARM002-kvalifisering etter opprydding
+# CURRENT HANDOVER — komplett preflight før ny WARM003
 
 Arbeid bare i `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 Start med branch/log5 og `bash scripts/gx1_handover.sh --check`.
 NEXT_RUN_POLICY.json eier faktisk status. Root eier policy, launch og samlet
-kontroll. Alle seks porter er false; active/prepared=None. Ingen tung jobb.
+kontroll. Alle seks porterfalse, active/preparedNone. WARM001 og002 er avbrutte
+uten CLAIM og skal aldri relanseres. Ingen modellsteg er kjørt.
 
-Aktuelt: oppryddingscommit0a1b778ec er pushet. Nye WARM002/COLD002-bindings-
+Aktuelt:001/002 er avbrutt førCLAIM, alleporterfalse.003-preflightreparasjon
+og nyautoritet forberedes. Siste push er62fd113dd. WARM002/COLD002-bindings-
 endringer er kun namespace/typed assignments; all øvrig offentlig AST er
 identisk. TRAINscope569a75d5, endelig bindingdbe3f500,328 byteidentiske
 INITIAL-matteeiere/336 faktiske eiere.52 fokuserte capped CPU/metadatacases
@@ -82,3 +84,40 @@ ferdig kode/docs/interne stier/aggregerte bevis, aldri rådata/vekter/hemmelighe
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 Macstdintransport: GX1_BACKUP/GX1_DIRECTION_LOW_ADVERSE_20261203_001/
 gx1_remote_stdin_durable_20261211.py; controller45da og restorealias beholdes.
+
+NYESTE:002-kildecommit 62fd113dd429fb3ea460a79538d4241f221cffad er ferdig;
+336-Q 8556cd19a03fd86813199bf6b3ab044b27a05319a4482bbaa6429400e5432ca9 er publisert.
+Kun handover/policy er dirty. Alle seks porterfalse. Fersk WARM002-reboot,
+postboot, PLAN, SOURCE og persistent foregroundoptimizer er neste steg.
+
+WARM002 nyeste: faktisk boot23, postda675bd3 har0unknown/0active/
+updatependingFalse. Postinspection0abe2811, plan70bc5335, runtimeaf164121
+og fysisk rebootreceipt29207513 er ferdige. Alle porterfalse, plan er
+PREPARED_NOT_ADMITTED. Preflight og separatSOURCE gjenstår.
+
+WARM002 innrømmet med plan70bc5335, preflight8f6ee5a9 og separat
+SOURCE402 6ef875eb/1c03560e, sourcegatebd71d76d. Ferskboot23 og
+reboot29207513. ForegroundSSH holdes åpen gjennom hele cappedkommandoen;
+inget detachedstart. Kun2updates/3forwards/214rader; ingen SCI/DEV.
+
+NYESTE: WARM002 feilet førCLAIM/payload/modell/optimizer, nå på manglende
+backupauthority.physical_reboot_scope. Foregroundinterop besto. Feil
+249fd7a34d65e652e20cd4687ef7326877779e5f6fb616d627ef388ffb6ae904 binder originale logger; claimed0, attempted/aborted1.
+Alle porterfalse og ingen jobb. Rett backupmetadata og komplett lukket
+SOURCE/reboot-preflight før egen ny003-kvalifikasjon.001/002 bevares stengt.
+
+Komplett faktisk002-rebootgate krevde43unikeSOURCErefs;16manglet blant
+402medlemmer, i tillegg tilauthority.physical_reboot_scope. Ingen
+SOURCEmedlemshashvar feil.003 skal kreve samme kompletteSOURCE/reboot-
+gate i lukketpreflight og samme nødvendige ref-eier i backupadapteren.
+Første legacypreflight hoppet over denne gaten; tidligerePASS kvalifiserte
+ikke faktiskadmisjon. Ingenhypotetiskp0 eller nye3-kjørebevis hevdes.
+
+NYESTE003: sourcebinding921924d4 er ferdig.80 fokuserte syntetiske
+CPU-/metadatacases PASS, receipt7b935495. Uavhengig source-review fant
+ingen konkret nyfeil. Preflight kjører nå hele sammeSOURCE/rebootgate
+somadmitted; Q-pinnet BACKUP003 er fellesref-eier forguard/pack/Mac.
+Autoritet må inneholde physical_reboot_scope OG physical_reboot-receipt;
+SOURCE måkopieres/verifiseres først, så komplettpreflight medfalseporter.
+Ingen modell/worker/target/recipe/328math endret.003-Q, friskboot og
+FAKTISK komplett lukketpreflight gjenstår; ingenNN- eller optimizersteg.
