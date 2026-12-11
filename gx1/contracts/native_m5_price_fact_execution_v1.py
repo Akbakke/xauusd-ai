@@ -25,13 +25,13 @@ EVIDENCE=old.EVIDENCE
 TRAIN_ROWS=old.TRAIN_ROWS
 TRAIN_END_NS=1767225600000000000
 RECIPE=copy.deepcopy(old.RECIPE)
-NAMES={'data':'M5_PRICE_FACT_FULL_DAY_DATA_20261210_001','initial':'M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_002',
+NAMES={'data':'M5_PRICE_FACT_FULL_DAY_DATA_20261210_001','initial':'M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001',
     'warm':'M5_PRICE_FACT_FULL_DAY_WARM_20261210_001','cold':'M5_PRICE_FACT_FULL_DAY_COLD_20261210_001',
     'scientific':'M5_PRICE_FACT_FULL_DAY_SCI_20261210_001'}
 DATA_INITIAL_NAMES={k:NAMES[k]for k in('data','initial')}
 TRAINING_NAMES={k:NAMES[k]for k in('warm','cold','scientific')}
 # Root binds the immutable source scope only after source/CPU qualification.
-SCOPE={'path':str(EVIDENCE/'M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_002_SCOPE.json'),'sha256':'88ce0bb2d2f2d3d4d17f9f621b0427b6951bb6479fdda8e5634c66f731d92068'}
+SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261211_002_SCOPE.json', 'sha256': 'd07d5a6b17f85485a315cf8225415ee082abc4f7950681a7ff3be4f6dec82c66'}
 TRAINING_SCOPE=None
 BASE_MODEL_SHA='fa13e7a87eaa7c60a4c621c2f92dcc1df3f2babcf032d6f6c1825a2ce50be6b9'
 BASE_FULL_DAY_M=568984363
@@ -232,6 +232,7 @@ def launch_facts(path,sha256):
             'price_fact_task_contract':'PRICE_FACT_TASK_CONTRACT.json','price_fact_fit_statistics':'PRICE_FACT_FIT_STATISTICS.json'}
         need(all(inputs[k]['path']==str(data/leaf)for k,leaf in leaves.items()),'OWN_PRICE_DATA_PATHS')
         result=read_ref(inputs['data_result']);terminal=read_ref(inputs['data_terminal']);spec=require_model_contract(plan['metadata']['model_contract'])
+        require_initial_report_scope(plan)
         need(result['complete']is result['data_qualified']is result['model_ready']is True
              and result['model_contract']==spec and result['training_performed']is False
              and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
@@ -319,3 +320,492 @@ def require_execution(path,sha256,role,*,bound_metadata,environ=None,argv=None,e
 
 def training_launch_facts(*args,**kwargs):
     need(False,'TRAINING_UNQUALIFIED_NO_ACTUAL_PRICE_DATA_MODEL_M_SOURCE_SCOPE')
+
+
+# A distinct CPU-only completion role; Root binds its source scope before NN.
+REPORT_SCHEMA='gx1_native_m5_price_fact_initial_report_v1_plan'
+REPORT_ROLE='initial_report'
+REPORT_NAME='M5_PRICE_FACT_FULL_DAY_INITIAL_REPORT_20261211_002'
+REPORT_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_REPORT_SOURCE_20261211_002_SCOPE.json', 'sha256': '09a1936736bbdf068e4e377a54f67fb735d54393b96837fd89b95dc8f3de384a'}
+REPORT_WORKER='gx1/audit/native_m5_price_fact_study_v1.py'
+REPORT_MODULE='gx1.audit.native_m5_price_fact_study_v1'
+REPORT_SOURCE_REQUIRED=SOURCE_REQUIRED|{REPORT_WORKER,'scripts/gx1_guarded_trainer_exec.sh',
+    'scripts/gx1_host_telemetry_bridge_query.sh'}
+REPORT_SHARED_INPUTS={'task_contract','target_certificate','fit_statistics','target_arrays',
+    'direction_path_target_arrays','direction_path_target_certificate','direction_path_task_contract','direction_path_fit_statistics',
+    'price_fact_target_arrays','price_fact_target_certificate','price_fact_task_contract','price_fact_fit_statistics',
+    'normalization','input_binding','recipe_reference','data_result','data_terminal','data_qualification'}
+REPORT_CAPTURE_INPUTS={'scope_authorization','capture_plan','capture_claim','capture_checkpoint','capture_prediction',
+    'capture_preservation_manifest','capture_preservation_receipt','capture_source_qualification'}
+REPORT_INPUTS=REPORT_SHARED_INPUTS|REPORT_CAPTURE_INPUTS
+REPORT_PAYLOADS={'target_arrays','direction_path_target_arrays','price_fact_target_arrays','capture_checkpoint','capture_prediction'}
+REPORT_ZERO_WORK=('model_constructions','NN_forwards','forward_rows','backward_calls','optimizer_constructions',
+    'optimizer_updates','model_restores','CUDA_initializations','feature_archive_decodes','feature_arrays_decoded',
+    'raw_feature_materializations','target_statistics_fits','prior_fits','normalization_fits','checkpoint_writes',
+    'prediction_archive_writes','TEST_rows','SCORE_rows')
+REPORT_CPU_RESOURCES={'class':'producer','memory':'20G','swap':'512M','cpu_affinity':list(range(8)),
+    'numerical_threads':1,'tasks_max':64,'device':'cpu','kill_after_seconds':10}
+_REPORT_THREAD_ENV=('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS',
+    'VECLIB_MAXIMUM_THREADS','BLIS_NUM_THREADS','ARROW_NUM_THREADS','POLARS_MAX_THREADS')
+
+
+def require_initial_report_scope(plan):
+    scope=_report_scope()
+    need(plan['role']=='initial'and plan['name']==scope['capture_name']
+        and plan['inputs']['scope_authorization']==scope['capture_scope_authorization']
+        and plan['metadata'].get('report_source_scope')==REPORT_SCOPE
+        and plan['metadata']['model_contract']['contract_sha256']==scope['model_contract_sha256'],
+        'INITIAL_PREBOUND_EXACT_REPORT_SOURCE_SCOPE')
+    return scope
+
+
+def report_role_limits():
+    return {**dict.fromkeys(REPORT_ZERO_WORK,0),'checkpoint_authentication_decodes':1,'checkpoint_loads':1,
+        'prediction_archive_decodes':1,'prediction_arrays_decoded':16,'target_archive_decodes':1,'target_arrays_decoded':19,
+        'direction_path_target_archive_decodes':1,'direction_path_target_arrays_decoded':22,
+        'price_fact_target_archive_decodes':1,'price_fact_target_arrays_decoded':5,
+        'context_loads':1,'score_calls':4,'report_packets_published':21}
+
+
+def report_output_names():
+    names=old.direction_path_report_names()
+    return sorted(['CLAIM.json','RESULT.json','TERMINAL.json',*PRICE_REPORTS.values(),
+        *[leaf for packet in names.values()for leaf in(*packet['per_tf'].values(),packet['raw'])]])
+
+
+def report_physical_io(plan):
+    inp=plan['inputs'];paths={inp[key]['path']:3 for key in REPORT_PAYLOADS}
+    need(len(paths)==5,'REPORT_DISTINCT_FIVE_PAYLOADS')
+    return {'per_path_open_counts':paths,'total_payload_opens':15}
+
+
+def _report_scope():
+    need(type(REPORT_NAME)is str and re.fullmatch(r'M5_PRICE_FACT_FULL_DAY_INITIAL_REPORT_[0-9]{8}_[0-9]{3}',REPORT_NAME)
+        and not REPORT_NAME.endswith('_000')and type(REPORT_SCOPE)is dict,'REPORT_SCOPE_NOT_BOUND')
+    typed_ref(REPORT_SCOPE)
+    suffix=REPORT_NAME.removeprefix('M5_PRICE_FACT_FULL_DAY_INITIAL_REPORT_')
+    need(REPORT_SCOPE['path']==str(EVIDENCE/('M5_PRICE_FACT_FULL_DAY_REPORT_SOURCE_'+suffix+'_SCOPE.json')),'REPORT_SCOPE_PATH')
+    scope=read_ref(REPORT_SCOPE);execution=scope['execution']
+    need(scope['schema']==REPORT_SCHEMA and scope['role']==REPORT_ROLE and scope['name']==REPORT_NAME
+        and scope['model_function']==MODEL_FUNCTION and scope['source_preparation_authorized']is True
+        and all(scope[k]is False for k in('execution_authorized','training_authorized','heavy_payload_authorized','TEST_authorized')),
+        'REPORT_SOURCE_ONLY_SCOPE')
+    need(type(execution)is dict and set(execution)==set(REPORT_CPU_RESOURCES)|{'outer_seconds','internal_seconds'}
+        and all(type(execution[k])is type(v)and execution[k]==v for k,v in REPORT_CPU_RESOURCES.items())
+        and type(execution['outer_seconds'])is int and type(execution['internal_seconds'])is int
+        and 0<execution['internal_seconds']<execution['outer_seconds']
+        and all(type(v)is int for v in execution['cpu_affinity']),'REPORT_EXACT_CPU_EXECUTION')
+    need(scope['capture_name']==NAMES['initial']and scope['capture_name']not in
+        ('M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_001','M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_002')
+        and scope['capture_scope_authorization']==SCOPE,'REPORT_ONLY_FRESH_PREBOUND_CAPTURE')
+    need(type(scope['capture_preservation_label'])is str and scope['capture_preservation_label']=='FORWARD_CAPTURE'
+        and type(scope['capture_backup_authority_schema'])is str and scope['capture_backup_authority_schema'],
+        'REPORT_EXPLICIT_CAPTURE_PRESERVATION')
+    return scope
+
+
+def _report_capture_preservation(plan,docs,scope):
+    inp=plan['inputs'];manifest=docs['capture_preservation_manifest'];receipt=docs['capture_preservation_receipt']
+    need(manifest['schema_version']=='gx1_native_path_physical_manifest_v1'
+        and receipt['schema_version']=='gx1_price_fact_forward_capture_physical_receipt_v1'
+        and manifest['baseline_qualified']is receipt['baseline_qualified']is False
+        and manifest['forward_capture_authentication_deferred_to_report_cpu_consumer']is receipt['forward_capture_authentication_deferred_to_report_cpu_consumer']is True
+        and all(v[k]is False for v in(manifest,receipt)for k in('numerical_job_authorized','original_plan_relaunch_authorized'))
+        and all(v['preservation_only_no_reexecution']is True for v in(manifest,receipt))
+        and manifest['run_id']==receipt['run_id']==scope['capture_name']
+        and manifest['label']==receipt['label']==scope['capture_preservation_label']
+        and manifest['plan']==receipt['plan']and receipt['manifest_sha256']==inp['capture_preservation_manifest']['sha256']
+        and all(receipt[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback'))
+        and type(receipt['members_verified'])is int and receipt['members_verified']==len(manifest['files']),
+        'REPORT_PHYSICAL_CAPTURE_PRESERVATION')
+    authority=read_ref(manifest['plan'])
+    need(authority['schema_version']==scope['capture_backup_authority_schema']and authority['phase']=='forward_capture'
+        and authority['execution_plan']==inp['capture_plan']and authority['capture_checkpoint']==inp['capture_checkpoint']
+        and authority['capture_prediction']==inp['capture_prediction'],'REPORT_CAPTURE_BACKUP_AUTHORITY')
+    members={(typed_ref({'path':v['path'],'sha256':v['sha256']})['path'],v['sha256'])for v in manifest['files']}
+    required=[inp[k]for k in('capture_plan','capture_claim','capture_checkpoint','capture_prediction','capture_source_qualification')]
+    need(len(members)==len(manifest['files'])and all((v['path'],v['sha256'])in members for v in required),
+        'REPORT_CAPTURE_REQUIRED_MEMBERS')
+    return authority
+
+
+def _report_plan_envelope(plan,scope):
+    need(plan['schema_version']==REPORT_SCHEMA and plan['role']==REPORT_ROLE and plan['name']==REPORT_NAME
+        and plan['kind']==MODEL_FUNCTION+'_initial_report'and plan['model_function']==MODEL_FUNCTION
+        and plan['stage']==REPORT_NAME.lower()and plan['profile']==MODEL_FUNCTION+'_initial_report_cpu_v1'
+        and plan['output_root']==str(EVIDENCE/REPORT_NAME)and type(plan['max_invocations'])is int and plan['max_invocations']==1
+        and plan['execution']==scope['execution']and plan['limits']==report_role_limits()
+        and all(type(v)is int for v in plan['limits'].values())and plan['output_names']==report_output_names()
+        and plan['physical_io']==report_physical_io(plan)and all(plan[k]is False for k in NO_AUTHORITY),
+        'REPORT_EXACT_HISTORICAL_PLAN_ENVELOPE')
+
+
+def require_report_capture_metadata(plan,docs):
+    """Pure historical metadata checks; no payload or current-source assumptions."""
+    scope=_report_scope();inp=plan['inputs'];parent=docs['capture_plan'];claim=docs['capture_claim']
+    _report_plan_envelope(plan,scope)
+    need(set(inp)==REPORT_INPUTS and inp['scope_authorization']==REPORT_SCOPE,'REPORT_EXACT_INPUT_ROLES')
+    for key,value in inp.items():
+        typed_ref(value);need(Path(value['path']).suffix==('.pt'if key=='capture_checkpoint'else'.npz'if key in REPORT_PAYLOADS else'.json'),
+            'REPORT_INPUT_SUFFIX:'+key)
+    need(parent['schema_version']==SCHEMA and parent['role']=='initial'and parent['name']==scope['capture_name']
+        and parent['model_function']==parent['kind']==MODEL_FUNCTION
+        and parent['stage']==parent['name'].lower()and parent['profile']==MODEL_FUNCTION+'_initial_cuda_v1'
+        and parent['output_root']==str(EVIDENCE/parent['name'])
+        and type(parent['max_invocations'])is int and parent['max_invocations']==1
+        and parent['execution']==execution_profile('initial')and all(parent[k]is False for k in NO_AUTHORITY)
+        and parent['inputs']['scope_authorization']==scope['capture_scope_authorization']
+        and parent['metadata']['report_source_scope']==REPORT_SCOPE
+        and inp['capture_plan']['path']==str(EVIDENCE/(parent['name']+'_PLAN.json'))
+        and inp['capture_claim']['path']==str(EVIDENCE/parent['name']/'CLAIM.json')
+        and inp['capture_checkpoint']['path']==str(EVIDENCE/parent['name']/'INITIAL.pt')
+        and inp['capture_prediction']['path']==str(EVIDENCE/parent['name']/'INITIAL_PREDICTIONS.npz'),
+        'REPORT_EXACT_CAPTURE_PLAN_NAMESPACE')
+    need(claim['plan']==inp['capture_plan']and claim['role']=='initial'and type(claim['pid'])is int and claim['pid']>0,
+        'REPORT_CAPTURE_CLAIM')
+    typed_ref(claim['policy'])
+    spec=require_model_contract(plan['metadata']['model_contract']);owners=plan['source_owners'];paths=scope['source_owner_paths']
+    need(spec==parent['metadata']['model_contract']and spec['contract_sha256']==scope['model_contract_sha256']
+        and spec['global_TRAIN_M']==scope['global_TRAIN_M']and plan['recipe']==parent['recipe']==RECIPE
+        and plan['architecture']==parent['architecture']and all(inp[k]==parent['inputs'][k]for k in REPORT_SHARED_INPUTS),
+        'REPORT_UNCHANGED_MODEL_AND_ALL_SHARED_INPUTS')
+    need(type(owners)is dict and REPORT_SOURCE_REQUIRED<=set(owners)and type(paths)is list
+        and len(paths)==len(set(paths))and set(paths)==set(owners)and parent['source_owners']==owners
+        and type(plan['source_owner_count'])is int
+        and plan['source_owner_count']==scope['source_owner_count']==parent['source_owner_count']==len(owners)
+        and plan['source_commit']==parent['source_commit'],'REPORT_FROZEN_COMPLETE_SOURCE_CLOSURE')
+    need(plan['operator']=={'path':str(REPO/REPORT_WORKER),'sha256':owners[REPORT_WORKER]}
+        and inp['capture_source_qualification']==parent['source_qualification'],'REPORT_OPERATORS_AND_CAPTURE_Q')
+    for key,value in owners.items():
+        need(type(key)is str and not Path(key).is_absolute()and '..'not in Path(key).parts
+            and type(value)is str and re.fullmatch('[0-9a-f]{64}',value),'REPORT_SOURCE_OWNER')
+    q=read_ref(plan['source_qualification']);cq=docs['capture_source_qualification']
+    need(q['status']==cq['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+        and q['scope_authorization']==REPORT_SCOPE and cq['scope_authorization']==scope['capture_scope_authorization']
+        and q['source_commit']==cq['source_commit']==plan['source_commit']and q['operator']==plan['operator']
+        and cq['operator']==parent['operator']and q['source_owner_scopes'][REPORT_SCHEMA]==owners
+        and cq['source_owner_scopes'][SCHEMA]==owners,'REPORT_EXACT_TWO_SOURCE_QUALIFICATIONS')
+    cpu=plan['metadata']['cpu_runtime'];versions=parent['metadata']['runtime']['library_versions']
+    need(cpu['schema_version']=='gx1_price_fact_initial_report_cpu_runtime_v1'
+        and cpu['library_versions']=={k:versions[k]for k in('python','numpy','torch','torch_cuda')}
+        and cpu['source_commit']==plan['source_commit']and cpu['cpu_only']is True
+        and cpu['cuda_initialized']is False and cpu['no_model_or_checkpoint_opened']is True,
+        'REPORT_CPU_RUNTIME_SAME_NUMERICAL_LIBRARIES')
+    authority=_report_capture_preservation(plan,docs,scope)
+    return {'scope':scope,'capture_plan':parent,'capture_claim':claim,'model_contract':spec,
+        'capture_preservation_authority':authority}
+
+
+def require_report_forward_capture_metadata(plan,docs,seal):
+    """Validate the captured JSON seal, also used by later composite consumers."""
+    meta=require_report_capture_metadata(plan,docs);parent=meta['capture_plan'];claim=meta['capture_claim'];inp=plan['inputs']
+    sealed(seal,'REPORT_FORWARD_CAPTURE_SEAL');factory=seal['factory'];state=factory['factory_state']
+    need(seal['schema_version']=='gx1_native_m5_price_fact_initial_forward_capture_v1'
+        and seal['status']=='ACTUAL_FULL_TRAIN_FORWARD_CAPTURE_NOT_COMPLETE_BASELINE'
+        and seal['complete_baseline']is seal['training_authority']is False
+        and seal['plan']==inp['capture_plan']and seal['claim']==inp['capture_claim']and seal['claim_document']==claim
+        and seal['source_commit']==parent['source_commit']and seal['source_qualification']==parent['source_qualification']
+        and seal['source_owners']==parent['source_owners']and seal['source_owner_count']==parent['source_owner_count']
+        and seal['inputs']==parent['inputs']and set(seal['input_identities'])==set(parent['inputs']),
+        'REPORT_EXACT_CAPTURE_PROVENANCE')
+    policy=seal['admitted_policy'];text=policy['json_text'];need(type(text)is str and policy['encoding']=='utf-8',
+        'REPORT_ADMITTED_POLICY_ENCODING')
+    need(hashlib.sha256(text.encode('utf-8')).hexdigest()==policy['sha256']==seal['policy']['sha256']
+        and seal['policy']==claim['policy'],'REPORT_ADMITTED_POLICY_BYTES')
+    admitted=json.loads(text);gate=admitted[parent['stage']];work=admitted['current_work']['direction_low_adverse_work']
+    need(all(admitted.get(k)is False for k in FLAGS)and gate['status']=='ADMITTED_ONE_USE'
+        and gate['execution_authorized']is True and gate['plan']==inp['capture_plan']
+        and gate['source_qualification']==parent['source_qualification']
+        and all(type(gate[k])is int and gate[k]==v for k,v in
+            {'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}.items())
+        and all(gate[k]is False for k in('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','relaunch_authorized'))
+        and work['active_plan']==inp['capture_plan']and work['active_stage']==parent['stage']and work.get('prepared_plan')is None,
+        'REPORT_ORIGINAL_EXACT_ADMISSION')
+    process=seal['process'];recorded=parent['metadata']['runtime'];runtime=seal['runtime'];proof=claim['execution']
+    need(seal['planned_runtime']==recorded and seal['execution']==parent['execution']and seal['recipe']==parent['recipe']
+        and type(seal['seed'])is int and seal['seed']==parent['recipe']['seed']
+        and type(process['pid'])is int and process['pid']==claim['pid']and type(process['start_ticks'])is int and process['start_ticks']>0
+        and process['wsl_boot_id']==recorded['wsl_boot_id']and type(process['physical_windows_boot_id'])is int
+        and process['physical_windows_boot_id']==recorded['physical_windows_boot_id']and runtime['gpu']==recorded['gpu']
+        and meta['capture_preservation_authority']['capture_process']==process,
+        'REPORT_ORIGINAL_RUNTIME_PROCESS_SEED')
+    flags={'CUBLAS_WORKSPACE_CONFIG':':4096:8','deterministic_algorithms':True,'cudnn_deterministic':True,
+        'cudnn_benchmark':False,'matmul_allow_tf32':False,'cudnn_allow_tf32':False,'autocast':False,
+        'parameter_dtype':'float32','device':'cuda:0'}
+    need(set(runtime)==set(flags)|{'gpu','cuda_usable_memory_bytes'}
+        and type(runtime['cuda_usable_memory_bytes'])is int
+        and 12*1024**3<runtime['cuda_usable_memory_bytes']<=recorded['gpu']['total_memory_bytes']
+        and all(type(runtime[k])is type(v)and runtime[k]==v for k,v in flags.items())
+        and proof['plan']==inp['capture_plan']and proof['role']=='initial'and proof['preflight']is False
+        and proof['execution']==parent['execution']and proof['initial_baseline_authority_granted']is True
+        and all(proof[k]is False for k in('training_authority_granted','bounded_update_authority_granted','scientific_fit_authority_granted'))
+        and proof['power_proof']['exact_power_verified_before_NN']is True
+        and type(proof['power_proof']['target_power_limit_w'])is int and proof['power_proof']['target_power_limit_w']==200,
+        'REPORT_ORIGINAL_GUARDED_CUDA_CAPTURE')
+    need(factory['model_contract']==meta['model_contract']and seal['model_contract_sha256']==meta['model_contract']['contract_sha256']
+        and factory['initial_only']is True and factory['authority']=='INITIAL_ONLY_NOT_SCIENCE_INITIALIZER'
+        and seal['state_before']==seal['state_after']==state and seal['outside_before']==seal['outside_after']==factory['outside']
+        and state['grad_none']is state['CUDA_initialized']is True,'REPORT_FACTORY_STATE_RNG_MODES')
+    expected=role_limits('initial');deferred={'score_calls','checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips','model_restores'}
+    rows=meta['model_contract']['FIT_rows'];counts=seal['counts_before_checkpoint']
+    need(counts['forward_rows']==rows and counts['NN_forwards']==counts['provider_packet_gathers']==counts['native_projection_calls']==(rows+95)//96,
+        'REPORT_FULL_TRAIN_FORWARD_GEOMETRY')
+    need(parent['limits']==seal['planned_final_limits']==expected
+        and seal['counts_before_checkpoint']=={k:0 if k in deferred else v for k,v in expected.items()}
+        and all(type(v)is int for v in seal['counts_before_checkpoint'].values())
+        and seal['checkpoint_disk_readback_required_on_any_reuse']is True
+        and seal['producer_checkpoint_readback_claimed_by_this_seal']is False,'REPORT_EXACT_CAPTURE_COUNTERS')
+    spec=meta['model_contract'];base=spec['base_full_day_model_contract'];rows=spec['FIT_rows']
+    headers=seal['prediction']['array_headers'];layout={'issue_ns':([rows],'<i8'),'source_rows':([rows],'<i8'),
+        **{key:([rows,5],'<f4')for key in('activity_logits','certifiability_logits','side_logits')},
+        'joint_path_mean_atr':([rows,5,7],'<f4'),'joint_path_prediction_valid':([rows,5,7],'|b1'),
+        **{key:([rows,5,len(base['state_horizon_minutes'])],'<f4')for key in base['direction_path_state_output_keys']},
+        base['direction_path_hazard_output_key']:([rows,5,len(base['hazard_horizon_minutes'])],'<f4'),
+        **{key:([rows,len(base['increment_horizon_minutes'])],'<f4')for key in base['direction_path_increment_output_keys']},
+        **{key:([rows,288],'<f4')for key in spec['price_fact_output_keys']}}
+    need(seal['prediction']['arrays']==inp['capture_prediction']and set(headers)==set(layout)and len(headers)==16,
+        'REPORT_EXACT_SIXTEEN_HEADERS')
+    for key,(shape,dtype)in layout.items():
+        h=headers[key];need(set(h)=={'shape','dtype','sha256'}and h['shape']==shape and h['dtype']==dtype
+            and type(h['sha256'])is str and re.fullmatch('[0-9a-f]{64}',h['sha256']),'REPORT_CAPTURE_HEADER:'+key)
+    need(all(headers[k]['sha256']==spec['price_fact_task_contract'][k+'_sha256']for k in('issue_ns','source_rows')),
+        'REPORT_CAPTURE_ORIGINAL_TRAIN_AXES')
+    return {**meta,'forward_capture':seal}
+
+
+def report_source_bookends(plan):
+    import subprocess
+    scope=_report_scope();owners=plan['source_owners'];q=read_ref(plan['source_qualification'])
+    git=lambda *args:subprocess.check_output(['git',*args],cwd=REPO,text=True).strip()
+    need(git('branch','--show-current')=='work/gx1-current'and git('rev-parse','HEAD')==plan['source_commit'],
+        'REPORT_CURRENT_SOURCE_HEAD')
+    need(set(git('diff','--name-only').splitlines())|set(git('diff','--cached','--name-only').splitlines())
+        <={'CURRENT_HANDOVER.md','NEXT_RUN_POLICY.json'},'REPORT_FROZEN_SOURCE')
+    need(q['source_owner_scopes'][REPORT_SCHEMA]==owners and q['scope_authorization']==REPORT_SCOPE
+        and set(owners)==set(scope['source_owner_paths']),'REPORT_CURRENT_Q_CLOSURE')
+    for name,digest in owners.items():
+        path=REPO/name;need(path.is_file()and not path.is_symlink()and path.resolve()==path
+            and hashlib.sha256(path.read_bytes()).hexdigest()==digest,'REPORT_CURRENT_SOURCE:'+name)
+    return {'source_commit':plan['source_commit'],'source_qualification':plan['source_qualification'],'source_owner_count':len(owners)}
+
+
+def report_launch_facts(path,sha256):
+    plan=read_plan(path,sha256);scope=_report_scope();name=REPORT_NAME
+    need(plan['schema_version']==REPORT_SCHEMA and plan['role']==REPORT_ROLE and plan['name']==name
+        and plan['kind']==MODEL_FUNCTION+'_initial_report'and plan['model_function']==MODEL_FUNCTION
+        and Path(path)==EVIDENCE/(name+'_PLAN.json')and plan['stage']==name.lower()
+        and plan['profile']==MODEL_FUNCTION+'_initial_report_cpu_v1'and plan['output_root']==str(EVIDENCE/name)
+        and type(plan['max_invocations'])is int and plan['max_invocations']==1,'REPORT_EXACT_PLAN_IDENTITY')
+    docs={k:read_ref(v)for k,v in plan['inputs'].items()if Path(v['path']).suffix=='.json'}
+    require_report_capture_metadata(plan,docs);report_source_bookends(plan)
+    need(plan['execution']==scope['execution']and plan['limits']==report_role_limits()
+        and all(type(v)is int for v in plan['limits'].values())and plan['output_names']==report_output_names()
+        and plan['physical_io']==report_physical_io(plan)and all(plan[k]is False for k in NO_AUTHORITY),
+        'REPORT_EXACT_ZERO_MODEL_ENVELOPE')
+    for value in plan['inputs'].values():
+        p=Path(value['path']);need(p.is_file()and not p.is_symlink()and p.resolve()==p,'REPORT_CANONICAL_INPUT')
+    root=Path(plan['output_root']);need(root.resolve()==root and not root.exists()and not root.is_symlink(),'REPORT_FRESH_OUTPUT_ROOT')
+    return {'role':REPORT_ROLE,'name':name,'output_root':str(root),'execution':plan['execution']}
+
+
+def report_hardware_environment():
+    # Same existing safety owner and thresholds as INITIAL; this is a CPU child.
+    return {'GX1_GPU_GUARD_PATH':str(REPO/'scripts/gx1_guarded_trainer_exec.sh'),
+        'GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT':'true','GX1_TRAINER_ATTENDED_STAGE_REQUIRED':'false',
+        'GX1_TRAINER_GPU_INDEX':'0','GX1_TRAINER_GPU_MAX_POWER_LIMIT_W':'250',
+        'GX1_TRAINER_GPU_MAX_POWER_DRAW_W':'250','GX1_TRAINER_GPU_MAX_CORE_TEMP_C':'75',
+        'GX1_TRAINER_GPU_MAX_MEMORY_TEMP_C':'80','GX1_TRAINER_GPU_MAX_MEMORY_USED_MIB':'12288',
+        'GX1_TRAINER_GPU_MONITOR_INTERVAL_SECONDS':'1','GX1_TRAINER_CPU_MAX_TEMP_C':'80',
+        'GX1_TRAINER_CPU_MAX_PACKAGE_POWER_W':'125','GX1_TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES':'8589934592',
+        'GX1_TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES':'8589934592',
+        'GX1_TRAINER_HOST_TELEMETRY_QUERY_PATH':str(REPO/'scripts/gx1_host_telemetry_bridge_query.sh'),
+        'GX1_TRAINER_HOST_TELEMETRY_URL':'http://172.30.224.1:38128/gx1/v1/telemetry/',
+        'GX1_TRAINER_HOST_TELEMETRY_CERT_PATH':'/mnt/c/ProgramData/GX1/HostTelemetryBridgeV4/GX1HostTelemetryBridgePublic.pem',
+        'GX1_TRAINER_HOST_TELEMETRY_CERT_SHA256':'25c9260c2168db53cf58c5f963f2008d5163d80aa69699c5726e0680ed74eb6e',
+        'GX1_TRAINER_HOST_TELEMETRY_GPU_UUID':'GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29',
+        'GX1_TRAINER_HOST_TELEMETRY_TIMEOUT_SECONDS':'2'}
+
+
+def require_report_producer_execution(*,environ=None,read_text=None):
+    env=os.environ if environ is None else environ;memory=20*1024**3;swap=512*1024**2
+    expected={'GX1_CAPPED_CLASS':'producer','GX1_CUDA_PRODUCER_GUARD':'false','GX1_TRAINER_DEVICE':'cpu',
+        **report_hardware_environment(),'GX1_TRAINER_EXECUTION_MODE':'canonical','GX1_CAPPED_MEMORY_BYTES':str(memory),
+        'GX1_CAPPED_SWAP_BYTES':str(swap),'GX1_CAPPED_TASKS_MAX':'64',**dict.fromkeys(_REPORT_THREAD_ENV,'1')}
+    need(all(env.get(k)==v for k,v in expected.items()),'REPORT_EXACT_CPU_ENVIRONMENT')
+    reader=read_text or(lambda p:p.read_text());proof=guards._require_capped_cgroup_limits(
+        environ=env,read_text=reader,max_memory_bytes=memory,max_pids=64,error_prefix='GX1_PRICE_REPORT')
+    need((proof['memory_max'],proof['memory_high'],proof['swap'],proof['pids'])==(memory,memory,swap,64),
+        'REPORT_EXACT_CPU_CGROUP')
+    need([v.split(':',1)[1].strip()for v in reader(Path('/proc/self/status')).splitlines()
+        if v.startswith('Cpus_allowed_list:')]==['0-7'],'REPORT_EXACT_CPU_AFFINITY')
+    return {**proof,'class':'producer','cpu_affinity':list(range(8)),'numerical_threads':1,'lock':guards.require_capped_lock_ancestry()}
+
+
+def require_report_timeout_parent(plan_binding,execution,*,preflight=False,proc_root=Path('/proc'),parent_pid=None):
+    import stat
+    parent=os.getppid()if parent_pid is None else parent_pid;proc=proc_root/str(parent)
+    def identity():return int((proc/'stat').read_text().rsplit(')',1)[1].split()[19])
+    before=identity();actual=(proc/'exe').stat();known=Path('/usr/bin/timeout').stat()
+    need(stat.S_ISREG(known.st_mode)and known.st_uid==0 and not(known.st_mode&0o022)
+        and actual.st_dev==known.st_dev and actual.st_ino==known.st_ino,'REPORT_ACTUAL_TIMEOUT_BINARY')
+    expected=['/usr/bin/timeout','--signal=TERM','--kill-after=10s',str(execution['outer_seconds'])+'s',
+        str(REPO/'.venv/bin/python'),'-B','-m',REPORT_MODULE,'--report-plan-json',plan_binding['path'],
+        '--report-plan-sha256',plan_binding['sha256']]+(['--preflight']if preflight else[])
+    argv=(proc/'cmdline').read_bytes().split(b'\0')
+    if argv[-1:]==[b'']:argv.pop()
+    need([os.fsdecode(v)for v in argv]==expected and identity()==before
+        and(parent_pid is not None or os.getppid()==parent),'REPORT_EXACT_TIMEOUT_PARENT')
+    parent_fields=(proc/'stat').read_text().rsplit(')',1)[1].split();guard_pid=int(parent_fields[1])
+    need(guard_pid>1,'REPORT_LIVE_HARDWARE_GUARD_PARENT')
+    guard=proc_root/str(guard_pid)
+    guard_before=int((guard/'stat').read_text().rsplit(')',1)[1].split()[19])
+    bash=Path('/usr/bin/bash').stat();guard_exe=(guard/'exe').stat()
+    guard_args=[os.fsdecode(v)for v in(guard/'cmdline').read_bytes().split(b'\0')if v]
+    need(stat.S_ISREG(bash.st_mode)and bash.st_uid==0 and not(bash.st_mode&0o022)
+        and(guard_exe.st_dev,guard_exe.st_ino)==(bash.st_dev,bash.st_ino)
+        and guard_args[0]in('bash','/bin/bash','/usr/bin/bash')
+        and guard_args[1:]==[str(REPO/'scripts/gx1_guarded_trainer_exec.sh'),*expected]
+        and 0<guard_before<=before
+        and int((guard/'stat').read_text().rsplit(')',1)[1].split()[19])==guard_before
+        and identity()==before and int((proc/'stat').read_text().rsplit(')',1)[1].split()[1])==guard_pid,
+        'REPORT_EXACT_LIVE_HARDWARE_GUARD_ANCESTRY')
+    return {'parent_pid':parent,'parent_start_ticks':before,'timeout_argv':expected,
+        'hardware_guard_pid':guard_pid,'hardware_guard_start_ticks':guard_before,
+        'hardware_guard_path':str(REPO/'scripts/gx1_guarded_trainer_exec.sh')}
+
+
+def require_report_execution(path,sha256,*,bound_metadata,environ=None,argv=None,executable=None,cwd=None,
+                             producer_check=None,timeout_check=None):
+    facts=report_launch_facts(path,sha256);plan=read_plan(path,sha256);b=bound_metadata
+    args=sys.argv if argv is None else argv;preflight=args[-1:]==['--preflight'];binding={'path':str(path),'sha256':sha256}
+    expected=[str(REPO/REPORT_WORKER),'--report-plan-json',str(path),'--report-plan-sha256',sha256]+(['--preflight']if preflight else[])
+    need(args==expected and Path(Path.cwd()if cwd is None else cwd)==REPO
+        and Path(sys.executable if executable is None else executable).absolute()==REPO/'.venv/bin/python',
+        'REPORT_EXACT_CPU_CLI')
+    need(type(b)is dict and b['plan']==binding and b['plan_value']==plan and b['preflight']is preflight
+        and b['output_root']==facts['output_root']and b['payload_guard']['physical_payload_opens']=={}
+        and b['payload_guard']['denied_attempts']==0 and b['cuda_initialized']is False,'REPORT_ZERO_PAYLOAD_NO_CUDA_PREFLIGHT')
+    recorded=plan['metadata']['cpu_runtime'];live=b['cpu_runtime']
+    need(type(live)is dict and set(live)==set(recorded)and all(live[k]==recorded[k]for k in recorded if k!='observed_utc')
+        and live['cuda_initialized']is False and live['no_model_or_checkpoint_opened']is True
+        and live['source_commit']==plan['source_commit']and type(live['wsl_boot_id'])is str and bool(live['wsl_boot_id'])
+        and type(live['observed_utc'])is str and bool(live['observed_utc'])
+        and set(live['library_versions'])=={'python','numpy','torch','torch_cuda'},'REPORT_CURRENT_CPU_RUNTIME')
+    policy=read_ref(b['policy']);gate=policy[plan['stage']];work=policy['current_work']['direction_low_adverse_work']
+    node=work['direction_path_work']['price_fact_work']['initial_report_work']
+    need(all(policy.get(k)is False for k in FLAGS)and node['scope_authorization']==REPORT_SCOPE
+        and node['source_qualification']==plan['source_qualification']and node['source_preparation_authorized']is True
+        and node['plan']==binding and node['stage']==plan['stage']and gate['plan']==binding
+        and gate['source_qualification']==plan['source_qualification']
+        and gate['status']==('PREPARED_NOT_ADMITTED'if preflight else'ADMITTED_ONE_USE')
+        and gate['execution_authorized']is(not preflight)
+        and all(gate[k]is False for k in('training_authorized','bounded_optimizer_updates_authorized','scientific_fit_authorized','TEST_authorized','relaunch_authorized'))
+        and all(type(gate[k])is int and gate[k]==v for k,v in{'max_invocations':1,'claimed_invocations':0,
+            'completed_invocations':0,'remaining_invocations':int(not preflight)}.items()),'REPORT_EXACT_ONE_USE_POLICY')
+    if not preflight:
+        need(work['active_plan']==binding and work['active_stage']==plan['stage']and work.get('prepared_plan')is None,
+            'REPORT_ACTIVE_EXACT_PLAN');_source_backup(gate,plan,binding)
+    env=os.environ if environ is None else environ
+    own={'GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT':'true',
+        'GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON':binding['path'],
+        'GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256':binding['sha256']}
+    need(all(env.get(k)==v for k,v in own.items())
+        and all(value in('false','')for key,value in env.items()if key.startswith('GX1_NATIVE_')and key not in own)
+        and env.get('GX1_TRAINER_OUT_BUNDLE_DIR')==facts['output_root']
+        and env.get('GX1_TRAINER_MAX_WALL_SECONDS')==str(facts['execution']['outer_seconds'])
+        and env.get('GX1_TRAINER_MODEL_MAX_WALL_SECONDS')==str(facts['execution']['internal_seconds']),
+        'REPORT_EXACT_OWN_GUARD_AND_DEADLINES')
+    cpu=(producer_check or require_report_producer_execution)(environ=env)
+    deadline=(timeout_check or require_report_timeout_parent)(binding,plan['execution'],preflight=preflight)
+    return {**cpu,'plan':binding,'role':REPORT_ROLE,'preflight':preflight,'execution':facts['execution'],
+        'timeout_parent':deadline,'training_authority_granted':False,'bounded_update_authority_granted':False,
+        'scientific_fit_authority_granted':False,'model_construction_authorized':False,'CUDA_initialization_authorized':False}
+
+
+def require_report_admitted_policy(plan,report_claim,body):
+    """Authenticate the original report admission after mutable policy closes."""
+    binding=typed_ref(report_claim['plan']);policy_ref=typed_ref(report_claim['policy'])
+    need(set(body)=={'encoding','json_text','sha256'}and body['encoding']=='utf-8'and type(body['json_text'])is str
+        and hashlib.sha256(body['json_text'].encode('utf-8')).hexdigest()==body['sha256']==policy_ref['sha256']
+        and binding['path']==str(EVIDENCE/(plan['name']+'_PLAN.json'))
+        and report_claim['role']==REPORT_ROLE,'REPORT_ORIGINAL_ADMITTED_POLICY_BYTES')
+    admitted=json.loads(body['json_text']);gate=admitted[plan['stage']]
+    work=admitted['current_work']['direction_low_adverse_work']
+    node=work['direction_path_work']['price_fact_work']['initial_report_work']
+    need(all(admitted.get(k)is False for k in FLAGS)
+        and node['scope_authorization']==plan['inputs']['scope_authorization']==REPORT_SCOPE
+        and node['source_qualification']==plan['source_qualification']and node['source_preparation_authorized']is True
+        and node['plan']==binding and node['stage']==plan['stage']
+        and gate['status']=='ADMITTED_ONE_USE'and gate['execution_authorized']is True
+        and gate['plan']==binding and gate['source_qualification']==plan['source_qualification']
+        and all(type(gate[k])is int and gate[k]==v for k,v in
+            {'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}.items())
+        and all(gate[k]is False for k in('training_authorized','bounded_optimizer_updates_authorized',
+            'scientific_fit_authorized','TEST_authorized','relaunch_authorized'))
+        and work['active_plan']==binding and work['active_stage']==plan['stage']and work.get('prepared_plan')is None,
+        'REPORT_ORIGINAL_EXACT_ADMITTED_POLICY')
+    return admitted
+
+
+def require_composite_initial_metadata(plan,docs):
+    """One explicit capture+CPU-report baseline; legacy INITIAL rules stay closed."""
+    rp=docs['initial_plan'];result=docs['initial_result'];terminal=docs['initial_terminal'];inp=plan['inputs']
+    need(rp['schema_version']==REPORT_SCHEMA and rp['role']==result['role']==REPORT_ROLE
+        and result['schema_version']==REPORT_SCHEMA+'_result'and result['complete']is True
+        and result['plan']==terminal['plan']==inp['initial_plan']and terminal['result']==inp['initial_result']
+        and terminal['status']=='COMPLETE'and type(terminal['exit_code'])is int and terminal['exit_code']==0
+        and terminal['claim']==result['claim']and terminal['source_unchanged']is True and terminal['test_data_used']is False,
+        'REPORT_COMPLETE_COMPOSITE_CHAIN')
+    need(inp['initial_plan']['path']==str(EVIDENCE/(rp['name']+'_PLAN.json'))
+        and inp['initial_result']['path']==str(Path(rp['output_root'])/'RESULT.json')
+        and inp['initial_terminal']['path']==str(Path(rp['output_root'])/'TERMINAL.json')
+        and result['claim']['path']==str(Path(rp['output_root'])/'CLAIM.json'),'REPORT_COMPOSITE_EXACT_NAMESPACES')
+    report_claim=read_ref(result['claim']);proof=report_claim['execution']
+    require_report_admitted_policy(rp,report_claim,result['admitted_policy'])
+    need(report_claim['plan']==inp['initial_plan']and report_claim['role']==REPORT_ROLE
+        and type(report_claim['pid'])is int and report_claim['pid']>0
+        and proof['plan']==inp['initial_plan']and proof['role']==REPORT_ROLE and proof['preflight']is False
+        and proof['execution']==rp['execution']and proof['class']=='producer'
+        and proof['cpu_affinity']==list(range(8))and type(proof['numerical_threads'])is int and proof['numerical_threads']==1
+        and all(type(proof[k])is int and proof[k]==v for k,v in
+            {'memory_max':20*1024**3,'memory_high':20*1024**3,'swap':512*1024**2,'pids':64}.items())
+        and proof['timeout_parent']['hardware_guard_path']==str(REPO/'scripts/gx1_guarded_trainer_exec.sh')
+        and all(type(proof['timeout_parent'][k])is int and proof['timeout_parent'][k]>0 for k in
+            ('parent_pid','parent_start_ticks','hardware_guard_pid','hardware_guard_start_ticks'))
+        and all(proof[k]is False for k in('training_authority_granted','bounded_update_authority_granted',
+            'scientific_fit_authority_granted','model_construction_authorized','CUDA_initialization_authorized')),
+        'REPORT_COMPOSITE_REAL_CPU_CLAIM')
+    rdocs={k:read_ref(v)for k,v in rp['inputs'].items()if Path(v['path']).suffix=='.json'}
+    auth=result['capture_authentication'];seal=auth['forward_capture'];meta=require_report_forward_capture_metadata(rp,rdocs,seal)
+    need(plan['metadata']['model_contract']==result['factory']['model_contract']==meta['model_contract']
+        and result['factory']==seal['factory']and all(inp[k]==rp['inputs'][k]for k in REPORT_SHARED_INPUTS if k in inp)
+        and all(inp[k]==rp['inputs'][k]for k in('normalization','input_binding'))
+        and inp['initial_prediction']==rp['inputs']['capture_prediction']==result['readout']['prediction']['arrays'],
+        'REPORT_COMPOSITE_CONSUMER_MODEL_AND_INPUTS')
+    need(all(auth[k]is True for k in('cpu_checkpoint_authenticated','admitted_policy_verified','original_process_stopped','state_RNG_modes_preserved'))
+        and auth['checkpoint_model_state_sha256']==seal['factory']['factory_state']['state']
+        and auth['checkpoint_RNG_sha256']==seal['factory']['factory_state']['full_RNG']
+        and all(result[k]==rp['inputs'][v]for k,v in(('capture_plan','capture_plan'),('capture_claim','capture_claim'),
+            ('capture_checkpoint','capture_checkpoint'),('capture_prediction','capture_prediction')))
+        and result['counts']==report_role_limits()and all(type(v)is int for v in result['counts'].values())
+        and result['checkpoint_authenticated_on_cpu']is True and result['model_weights_restored']is result['training_performed']is False
+        and all(result[k]is True for k in('source_unchanged','policy_unchanged','all_input_bookends','plan_unchanged','source_qualification_unchanged')),
+        'REPORT_CPU_AUTHENTICATION_AND_ZERO_MODEL_COUNTS')
+    need(all(result['readout'][k]is True for k in('actual_device_7250_outputs_match_factory_exactly',
+        'state_RNG_modes_preserved','all_raw_published_arrays_finite','factory_output_equality_required'))
+        and result['readout']['prediction']==seal['prediction']and result['readout']['native20_projection']==seal['native20_projection'],
+        'REPORT_ACTUAL_CAPTURE_REFERENCE_NOT_RECONSTRUCTION')
+    sidecars=[];direction=result['readout']['direction_path_metrics']['references']
+    for reference,names in old.direction_path_report_names().items():
+        packet=direction[reference]
+        need(set(packet['per_tf_panel_refs'])==set(names['per_tf']),'REPORT_COMPLETE_TF_REPORTS')
+        for tf,leaf in names['per_tf'].items():sidecars.append((packet['per_tf_panel_refs'][tf],leaf))
+        sidecars.append((packet['raw_panel_ref'],names['raw']))
+    price=result['readout']['price_fact_metrics']['references']
+    need(set(price)==set(PRICE_REPORTS),'REPORT_COMPLETE_PRICE_REPORTS')
+    sidecars.extend((price[key],leaf)for key,leaf in PRICE_REPORTS.items())
+    need(len(sidecars)==21 and len({ref['path']for ref,_ in sidecars})==21
+        and all(typed_ref(ref)['path']==str(Path(rp['output_root'])/leaf)for ref,leaf in sidecars)
+        and result['readout']['report_storage']['complete_reference_TF_raw_packets']==18
+        and result['readout']['price_fact_report_storage']['complete_price_packets']==3,'REPORT_ALL21_AUTHENTIC_REPORT_BINDINGS')
+    return {**meta,'report_plan':rp,'report_result':result,'report_terminal':terminal,'capture_authentication':auth}

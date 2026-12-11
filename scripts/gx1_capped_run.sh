@@ -164,6 +164,18 @@ if [[ "${GX1_CAPPED_NESTED:-0}" != 1 ]]; then
   done
 fi
 # END GX1 FIRST HIT DEV JUNE FLAGS 20261207
+# BEGIN GX1 PRICE FACT INITIAL REPORT FLAGS 20261211
+NATIVE_M5_PRICE_FACT_INITIAL_REPORT=false
+NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON=
+NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256=
+if [[ "${GX1_CAPPED_NESTED:-0}" != 1 ]]; then
+  for report_env in "${!GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT@}"; do
+    [[ -z "$report_env" ]] && continue
+    [[ "$report_env" == GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT && "${!report_env}" == false \
+      || -z "${!report_env}" ]] || { echo 'FATAL: ambient price-fact INITIAL report authority forbidden' >&2; exit 75; }
+  done
+fi
+# END GX1 PRICE FACT INITIAL REPORT FLAGS 20261211
 # BEGIN GX1 PRICE FACT FROZEN DEV FLAGS 20261210
 NATIVE_M5_PRICE_FACT_FROZEN_DEV=false
 NATIVE_M5_PRICE_FACT_FROZEN_DEV_ROLE=
@@ -1588,6 +1600,56 @@ configure_native_provider_hlc_learning_resume() {
 # END GX1 PROVIDER HLC LEARNING RESUME ROUTE 20261123 001 MATCHERS
 
 
+# BEGIN GX1 PRICE FACT INITIAL REPORT ROUTE 20261211
+matches_bound_m5_price_fact_initial_report() {
+  if [[ $# -eq 13 ]]; then
+    [[ "${13}" == --preflight ]] || return 1
+    set -- "${@:1:12}"
+  fi
+  [[ $# -eq 12 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == /usr/bin/timeout && "$2" == --signal=TERM && "$3" == --kill-after=10s \
+    && "$4" =~ ^[1-9][0-9]*s$ && "$5" == "$CANONICAL_TRAINER_PYTHON" && "$6" == -B && "$7" == -m \
+    && "$8" == gx1.audit.native_m5_price_fact_study_v1 && "$9" == --report-plan-json \
+    && "${11}" == --report-plan-sha256 && "${12}" =~ ^[0-9a-f]{64}$ \
+    && -f "${10}" && ! -L "${10}" && "$(readlink -f "${10}")" == "${10}" \
+    && "$(/usr/bin/sha256sum "${10}" | /usr/bin/awk '{print $1}')" == "${12}" ]]
+}
+configure_m5_price_fact_initial_report() {
+  matches_bound_m5_price_fact_initial_report "$@" || { echo 'FATAL: exact price-fact CPU report timeout/CLI/plan required' >&2; exit 75; }
+  [[ "$JOB_CLASS" == producer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: price-fact CPU report requires producer20G/512M only' >&2; exit 75;
+  }
+  local fact role outer inner
+  fact="$("$CANONICAL_TRAINER_PYTHON" -B -c 'import sys;from gx1.contracts.native_m5_price_fact_execution_v1 import report_launch_facts;v=report_launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "${10}" "${12}")" || {
+    echo 'FATAL: price-fact CPU report source/plan/deadline binding failed' >&2; exit 75;
+  }
+  read -r role outer inner <<< "$fact"
+  [[ "$role" == initial_report && "$outer" =~ ^[1-9][0-9]*$ && "$inner" =~ ^[1-9][0-9]*$ && "$4" == "${outer}s" ]] || {
+    echo 'FATAL: price-fact CPU report role/deadline differs' >&2; exit 75;
+  }
+  NATIVE_M5_PRICE_FACT_INITIAL_REPORT=true
+  NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON="${10}"
+  NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256="${12}"
+  TRAINER_DEVICE=cpu
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="${10%_PLAN.json}"
+  TRAINER_MAX_WALL_SECONDS="$outer"
+  TRAINER_MODEL_MAX_WALL_SECONDS="$inner"
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=250
+  TRAINER_GPU_MAX_POWER_DRAW_W=250
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 PRICE FACT INITIAL REPORT ROUTE 20261211
 # BEGIN GX1 PRICE FACT FROZEN DEV ROUTE 20261210
 matches_bound_m5_price_fact_frozen_dev() {
   if [[ $# -eq 8 ]]; then
@@ -4890,6 +4952,14 @@ validate_target_command() {
   fi
 # END GX1 PROVIDER HLC ENDPOINT CROSS ROUTE 20261124 001 DISPATCH
 # BEGIN GX1 FIRST HIT TRAINING DISPATCH 20261207
+# BEGIN GX1 PRICE FACT INITIAL REPORT DISPATCH 20261211
+  local price_fact_report_arg
+  for price_fact_report_arg in "$@"; do
+    if [[ "$price_fact_report_arg" == --report-plan-json || "$price_fact_report_arg" == --report-plan-sha256 ]]; then
+      configure_m5_price_fact_initial_report "$@"; return
+    fi
+  done
+# END GX1 PRICE FACT INITIAL REPORT DISPATCH 20261211
 # BEGIN GX1 PRICE FACT FROZEN DEV DISPATCH 20261210
   local price_fact_dev_arg
   for price_fact_dev_arg in "$@"; do
@@ -6311,7 +6381,7 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     echo "FATAL: nested capped job parent scope proof failed" >&2
     exit 75
   }
-  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ]]; then
+  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ]]; then
     [[ "${GX1_TRAINER_DEVICE:-}" == "$TRAINER_DEVICE" ]] || {
       echo "FATAL: nested guarded CUDA device differs from protected parent scope" >&2
       exit 75
@@ -6325,6 +6395,20 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     echo "FATAL: nested capped job canonical lock ancestry proof failed" >&2
     exit 75
   }
+# BEGIN GX1 PRICE FACT INITIAL REPORT NESTED 20261211
+  [[ "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT:-false}" == "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" ]] || {
+    echo 'FATAL: nested CPU report mode differs from parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ]]; then
+    [[ "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON:-}" == "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON" \
+      && "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256:-}" == "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256" \
+      && "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" ]] || {
+      echo 'FATAL: nested CPU report plan/deadline differs from parent' >&2; exit 75;
+    }
+  fi
+# END GX1 PRICE FACT INITIAL REPORT NESTED 20261211
 # BEGIN GX1 FIRST HIT DEV JUNE NESTED 20261207
   [[ "${GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE:-false}" == "$NATIVE_M5_FIRST_HIT_DEV_JUNE" ]] || {
     echo 'FATAL: nested first-hit DEV mode differs from parent' >&2; exit 75;
@@ -7245,7 +7329,7 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
       exit 75
     }
   fi
-  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ]]; then
+  if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ]]; then
     exec "$GPU_GUARD_PATH" "$@"
   fi
   if [[ "$NATIVE_FUTURE_STATE_CPU_MECHANICS" == true ]]; then
@@ -7317,11 +7401,11 @@ fi
 for helper in /usr/bin/taskset /usr/bin/ionice /usr/bin/nice /bin/bash; do
   [[ -x "$helper" ]] || { echo "FATAL: required capacity helper is missing: $helper" >&2; exit 75; }
 done
-if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ) && ! -x "$GPU_GUARD_PATH" ]]; then
+if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ) && ! -x "$GPU_GUARD_PATH" ]]; then
   echo "FATAL: guarded CUDA safety owner is unavailable: $GPU_GUARD_PATH" >&2
   exit 75
 fi
-if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ) && ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ) ]]; then
+if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ) && ( "$TRAINER_DEVICE" == cuda || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ) ]]; then
   [[ -x "$TRAINER_HOST_TELEMETRY_QUERY_PATH" && ! -L "$TRAINER_HOST_TELEMETRY_QUERY_PATH" ]] || {
     echo "FATAL: signed host telemetry query is unavailable: $TRAINER_HOST_TELEMETRY_QUERY_PATH" >&2
     exit 75
@@ -7362,7 +7446,7 @@ echo "[capped_run] Class=$JOB_CLASS MemoryMax=$MEM MemoryHigh=$MEM MemorySwapMax
 echo "[capped_run] cmd: $*" >&2
 TRAINER_GUARD_LOG_PATH=
 TRAINER_STDIO_LOG_PATH=
-if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ) && -n "$TRAINER_OUT_BUNDLE_DIR" ]]; then
+if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ) && -n "$TRAINER_OUT_BUNDLE_DIR" ]]; then
   TRAINER_GUARD_LOG_PARENT="${TRAINER_OUT_BUNDLE_DIR%/*}"
   TRAINER_GUARD_LOG_BASENAME="${TRAINER_OUT_BUNDLE_DIR##*/}"
   [[ -d "$TRAINER_GUARD_LOG_PARENT" && ! -L "$TRAINER_GUARD_LOG_PARENT" ]] || {
@@ -7396,7 +7480,7 @@ if [[ ( "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA
   echo "[capped_run_trainer_guard_log] path=$TRAINER_GUARD_LOG_PATH" >&2
   echo "[capped_run_trainer_stdio_log] path=$TRAINER_STDIO_LOG_PATH" >&2
 fi
-if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true ]]; then
+if [[ "$JOB_CLASS" == trainer || "$CUDA_PRODUCER_GUARD" == true || "$NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$NATIVE_OOF_CPU_DATA" == true || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ]]; then
 echo "[capped_run_trainer_safety] execution_mode=$TRAINER_EXECUTION_MODE device=$TRAINER_DEVICE data_preflight_max_wall_seconds=$TRAINER_MAX_WALL_SECONDS model_max_wall_seconds=$TRAINER_MODEL_MAX_WALL_SECONDS attended_stage_required=$TRAINER_ATTENDED_STAGE_REQUIRED gpu_index=$TRAINER_GPU_INDEX max_core_temp_c=$TRAINER_GPU_MAX_CORE_TEMP_C max_memory_temp_c=$TRAINER_GPU_MAX_MEMORY_TEMP_C max_power_limit_w=$TRAINER_GPU_MAX_POWER_LIMIT_W max_power_draw_w=$TRAINER_GPU_MAX_POWER_DRAW_W max_memory_used_mib=$TRAINER_GPU_MAX_MEMORY_USED_MIB monitor_interval_seconds=$TRAINER_GPU_MONITOR_INTERVAL_SECONDS telemetry_owner=signed_windows_bridge telemetry_url=$TRAINER_HOST_TELEMETRY_URL" >&2
 fi
 
@@ -7419,7 +7503,7 @@ shift 2
 echo "[capped_run_scope_verified] memory.max=$GX1_EXPECTED_MEMORY_BYTES memory.high=$GX1_EXPECTED_MEMORY_BYTES memory.swap.max=$GX1_EXPECTED_SWAP_BYTES pids.max=$GX1_EXPECTED_TASKS" >&2
 verified_cpu_affinity="$GX1_CPU_AFFINITY"
 unset GX1_EXPECTED_MEMORY_BYTES GX1_EXPECTED_SWAP_BYTES GX1_EXPECTED_TASKS GX1_CPU_AFFINITY
-if [[ "$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$GX1_NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$GX1_NATIVE_OOF_CPU_DATA" == true ]]; then
+if [[ "$GX1_CAPPED_CLASS" == trainer || "$GX1_CUDA_PRODUCER_GUARD" == true || "$GX1_NATIVE_TA_STRUCTURED_CALIBRATION" == true || "$GX1_NATIVE_FROZEN_POOL_CPU_REVIEW" == true || "$GX1_NATIVE_OOF_CPU_DATA" == true || "$GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true ]]; then
   [[ -x "$GX1_GPU_GUARD_PATH" ]] || { echo "FATAL: guarded CUDA safety owner unavailable inside scope" >&2; exit 75; }
   if [[ "$GX1_CAPPED_CLASS" == trainer ]]; then
     exec /usr/bin/taskset -c "$verified_cpu_affinity" /usr/bin/ionice -c 2 -n 4 /usr/bin/nice -n 0 "$GX1_GPU_GUARD_PATH" "$@"
@@ -7471,6 +7555,9 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE="$NATIVE_M5_FIRST_HIT_DEV_JUNE_ROLE" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON="$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_JSON" \
   --setenv=GX1_NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256="$NATIVE_M5_FIRST_HIT_DEV_JUNE_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT="$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" \
+  --setenv=GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON="$NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_JSON" \
+  --setenv=GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256="$NATIVE_M5_PRICE_FACT_INITIAL_REPORT_PLAN_SHA256" \
   --setenv=GX1_NATIVE_M5_PRICE_FACT_FROZEN_DEV="$NATIVE_M5_PRICE_FACT_FROZEN_DEV" \
   --setenv=GX1_NATIVE_M5_PRICE_FACT_FROZEN_DEV_ROLE="$NATIVE_M5_PRICE_FACT_FROZEN_DEV_ROLE" \
   --setenv=GX1_NATIVE_M5_PRICE_FACT_FROZEN_DEV_PLAN_JSON="$NATIVE_M5_PRICE_FACT_FROZEN_DEV_PLAN_JSON" \

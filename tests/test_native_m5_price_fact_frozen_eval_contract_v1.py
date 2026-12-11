@@ -108,7 +108,7 @@ def test_protected_environment_runtime_200W_and_exactCLI_remain_required(monkeyp
 
 def test_frozen_DEV_reuses_current_canonical_DATA_INITIAL_and_SCI_names():
     from gx1.contracts import native_m5_price_fact_execution_v1 as execution
-    assert contract.INITIAL_NAME==execution.DATA_INITIAL_NAMES['initial']=='M5_PRICE_FACT_FULL_DAY_INITIAL_20261210_002'
+    assert contract.INITIAL_NAME==execution.DATA_INITIAL_NAMES['initial']=='M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001'
     assert contract.DATA_NAME==execution.DATA_INITIAL_NAMES['data']
     assert contract.SCI_NAME==execution.TRAINING_NAMES['scientific']
 

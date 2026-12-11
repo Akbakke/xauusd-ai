@@ -2058,7 +2058,7 @@
     "workload_only_gpu_clock_profile"
   ],
   "gradient_clipping_policy": "separate_model_and_task_weights_v1",
-  "observed_utc": "2026-12-10T20:09:10.111435+00:00",
+  "observed_utc": "2026-12-11T01:26:44.517419+00:00",
   "market_state_fold2_selected_native_b16_gather_20261115_001": {
     "status": "COMPLETE_CONSUMED_EDGE_UNQUALIFIED",
     "decision": "PASS_FULL_GC_FOLD2_SELECTED_B16_GATHER_NO_EDGE",
@@ -2109,7 +2109,7 @@
     "actual_optimizer_steps": 0,
     "source_unchanged": true
   },
-  "status": "HANDOVER_READY_FRESH_INITIAL002_PREPARATION_REQUIRED",
+  "status": "CAPTURE_REPORT_402_CPU_PASS_SOURCE335_BOUND_Q_METADATA_AND_FRESH_BOOT_PENDING",
   "storage_cursor_runtime_cleanup_20261117_001": {
     "deleted_allocated_bytes": 1767837696,
     "deleted_old_version_count": 4,
@@ -5816,7 +5816,7 @@
     "test_authorized": false,
     "economic_edge_proven": false
   },
-  "next_action": "Next agent: start exact INITIAL002 namespace/source rollover and preserved-DATA reuse qualification. No numerical launch is authorized by this handover.",
+  "next_action": "Commit qualified capture/report/source335 code; bind actual committed HEAD and exact old334+query source delta into INITIAL metadata helper, publish separate A/B source qualifications and zero-payload metadata. Preserve SOURCE, verify whole-host idle, atomically replace only telemetry trace service body and physically reboot; collect fresh postboot/runtime/signed+NVML200W before exact new INITIAL. No plan currently admitted.",
   "ta_fold2_F_frozen_readout_20261117_001": {
     "status": "COMPLETE_CONSUMED_NO_TRANSFER_GAIN",
     "plan": {
@@ -6442,8 +6442,8 @@
     }
   },
   "learning_gate": {
-    "current_function_selected_cohort_initial_baseline_scope": "Own pureXAU technicalINITIAL002: all354550TRAIN/1385B256/tail246/zero updates, F32factoryprior bitexact, independent CPU14truth review, samefrozenV3 target/prior/rules. ClosedREFERENCE2+COLD1 full10/outside replay qualified. No selectedcohort or fullfit for this profile.",
-    "current_function_selected_cohort_initial_baseline_qualified": true,
+    "current_function_selected_cohort_initial_baseline_scope": "Current7250 INITIAL requires all354550TRAIN/B96/3694/tail22, all16 actual prediction arrays and all21 reports; normal complete INITIAL or strict authenticated capture plus complete CPU report. Not yet qualified.",
+    "current_function_selected_cohort_initial_baseline_qualified": false,
     "latest_native_small_matched_direction_review": {
       "result": {
         "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FULL_GC_SHORT_FIT_20261119_002/RESULT.json",
@@ -6891,13 +6891,13 @@
       "path": "/home/andre2/GX1_RUNS/NATIVE_M5_GC_HISTORY_SAVED_MEASUREMENT_GUARD_20261023_226/SOURCE_QUALIFICATION_TERMINAL.json",
       "sha256": "a206d6460550afb869b64ae4c5b1a8f2fdb1827e13b157d156f8434c9eca6e51"
     },
-    "current_function_native_baseline_missing": false,
-    "current_function_native_baseline_qualified": true,
+    "current_function_native_baseline_missing": true,
+    "current_function_native_baseline_qualified": false,
     "latest_current_initial_measurement": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_PROVIDER_HLC_WHOLE_TRAIN_INITIAL_20261123_002/RESULT.json",
       "sha256": "a6ac22899121e99f55cc8af0c864e89f9054691d6857f57ce6e25acf9e2cce59"
     },
-    "current_function_native_baseline_qualification_scope": "Current explicit all-TF None INITIAL003: all 354550 TRAIN issues, 1385 unique completed B256 batches across three guarded processes; zero optimizer updates, exact matched-prior/output/proper-score parity. Technical initial baseline only.",
+    "current_function_native_baseline_qualification_scope": "Current7250price-fact function has no complete genuine INITIAL. INITIAL001/002 are consumed incomplete; partial reports and historical other-function baselines do not qualify it.",
     "latest_current_initial_state_audit": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/PROVIDER_HLC_INITIAL002_ACCEPTANCE001.json",
       "sha256": "af144facfc45d51e52e892a6a3cd77a75081b645f312064c242e66015e468222"
@@ -6906,8 +6906,8 @@
       "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FUTURE_STATE_CPU_MECHANICS_20261121_001/replay/TERMINAL.json",
       "sha256": "c89846b7de4dc5e6833dc10d462e8b7d5aecee05457079e815a05449772b5b40"
     },
-    "current_function_private_technical_qualified": true,
-    "current_function_private_technical_scope": "Own all-TF None warm B96 first288 TRAIN rows: 3 logical updates; own C2 restored in new cold process and step3 physically replayed once. All10 proofs bitexact, nonzero AdamW moments426 backbone/20 readout, finite-gradient parity580 parameters and equal-TF eval parity bitexact. No main fit, OS reboot recovery, or scientific quality qualification.",
+    "current_function_private_technical_qualified": false,
+    "current_function_private_technical_scope": "Current7250 has qualified DATA and source/synthetic contracts; genuine13-output gradients and own WARM/COLD full10/RNG remain unqualified.",
     "latest_current_function_main": {
       "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FULL_GC_SHORT_FIT_20261119_002/RESULT.json",
       "sha256": "af32700df5d3d348d8138b8eb3230ace2290b9d7c848e135e9cf1ce0cdc3d7bf"
@@ -7243,7 +7243,7 @@
       "current_function_main_started": false,
       "current_function_main_evidence_missing": true
     },
-    "current_function_target_output_chain_qualified": true,
+    "current_function_target_output_chain_qualified": false,
     "current_function_target_output_chain_decision": {
       "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_FUTURE_STATE_QUALIFICATION_20261121_001/FINAL_QUALIFICATION_DECISION001.json",
       "sha256": "dc3f030f8447f9dd957a9bc80ff9996b2e369ea42a477341ab5d4a2de0f51f5a"
@@ -7254,19 +7254,13 @@
     },
     "new_readiness_input_causal_qualification_suspended": false,
     "new_readiness_input_causal_blocker": "Known COT-clock leak corrected in genuine cache and normalization; residual historical vendor-vintage uncertainty remains explicit. New-function model/GPU/learning gates still closed.",
-    "latest_current_function_mechanics_is_historical": false,
+    "latest_current_function_mechanics_is_historical": true,
     "latest_current_initial_measurement_is_historical": false,
-    "current_function_learning_measured": true,
+    "current_function_learning_measured": false,
     "target_objective_prior_score_semantics_preserved": true,
-    "current_function_target_output_chain_scope": "Native truth/target/prior semantics exactreused; correctedCOT input/norm/function fullTRAIN INITIAL and shortCUDA/coldreplay nowqualified. No trained utility, learningrecipe or generalization claim.",
-    "current_function_native_baseline_result": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FUTURE_STATE_CUDA_INITIAL_20261121_001/RESULT.json",
-      "sha256": "a1b7716abc27047eaf3d940f83474159ce05abf61396e037690c62529720c1e1"
-    },
-    "current_function_native_baseline_terminal": {
-      "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FUTURE_STATE_CUDA_INITIAL_20261121_001/TERMINAL.json",
-      "sha256": "1a6372bb1356a32eebdeb3d1b0956bd40633d66839de30eabe52afef2ec97419"
-    },
+    "current_function_target_output_chain_scope": "Current7250 DATA target/mask/model/loss contracts and all7250 source routing are scoped qualified; complete actual INITIAL/gradient/resume and later predictive learning are not yet qualified.",
+    "current_function_native_baseline_result": null,
+    "current_function_native_baseline_terminal": null,
     "historical_selected_cohort_initial_baseline_before_provider_HLC_v2": {
       "qualified": false,
       "scope": "Corrected COT input function: no new selected-cohort model baseline yet; previous64-row CPU measurement belongs to old macro inputs."
@@ -7341,11 +7335,38 @@
         "sha256": "bfef62953888249fcfea418bae81e15891b72fff9ddbd59a3c3a03538701cf60"
       }
     },
-    "current_function_selected_cohort_initial_baseline_acceptance": {
-      "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/ALL_TF_V3_INITIAL_ACCEPTANCE_20261125_001.json",
-      "sha256": "d937fc7686835dcadc04b2ac817627ff406706e9fb4b35c6daac72a0d6dddb25"
-    },
-    "current_function_learning_qualified": false
+    "current_function_selected_cohort_initial_baseline_acceptance": null,
+    "current_function_learning_qualified": false,
+    "current_model_contract_sha256": "568c685f65688cd2e065873540a85acbedf827d057f172e7f7c84adfe1d62590",
+    "current_model_function": "native_m5_price_fact_full_day",
+    "prior_function_status_before_price_fact_7250": {
+      "scope": "Retained prior-function status fields only; not current7250 qualification or run authority.",
+      "values": {
+        "current_function_learning_measured": true,
+        "current_function_native_baseline_missing": false,
+        "current_function_native_baseline_qualification_scope": "Current explicit all-TF None INITIAL003: all 354550 TRAIN issues, 1385 unique completed B256 batches across three guarded processes; zero optimizer updates, exact matched-prior/output/proper-score parity. Technical initial baseline only.",
+        "current_function_native_baseline_qualified": true,
+        "current_function_native_baseline_result": {
+          "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FUTURE_STATE_CUDA_INITIAL_20261121_001/RESULT.json",
+          "sha256": "a1b7716abc27047eaf3d940f83474159ce05abf61396e037690c62529720c1e1"
+        },
+        "current_function_native_baseline_terminal": {
+          "path": "/home/andre2/GX1_RUNS/NATIVE_M5_FUTURE_STATE_CUDA_INITIAL_20261121_001/TERMINAL.json",
+          "sha256": "1a6372bb1356a32eebdeb3d1b0956bd40633d66839de30eabe52afef2ec97419"
+        },
+        "current_function_private_technical_qualified": true,
+        "current_function_private_technical_scope": "Own all-TF None warm B96 first288 TRAIN rows: 3 logical updates; own C2 restored in new cold process and step3 physically replayed once. All10 proofs bitexact, nonzero AdamW moments426 backbone/20 readout, finite-gradient parity580 parameters and equal-TF eval parity bitexact. No main fit, OS reboot recovery, or scientific quality qualification.",
+        "current_function_selected_cohort_initial_baseline_acceptance": {
+          "path": "/home/andre2/GX1_RUNS/GX1_NATIVE_TWENTY_STEP_QUALIFICATION_20261123_001/ALL_TF_V3_INITIAL_ACCEPTANCE_20261125_001.json",
+          "sha256": "d937fc7686835dcadc04b2ac817627ff406706e9fb4b35c6daac72a0d6dddb25"
+        },
+        "current_function_selected_cohort_initial_baseline_qualified": true,
+        "current_function_selected_cohort_initial_baseline_scope": "Own pureXAU technicalINITIAL002: all354550TRAIN/1385B256/tail246/zero updates, F32factoryprior bitexact, independent CPU14truth review, samefrozenV3 target/prior/rules. ClosedREFERENCE2+COLD1 full10/outside replay qualified. No selectedcohort or fullfit for this profile.",
+        "current_function_target_output_chain_qualified": true,
+        "current_function_target_output_chain_scope": "Native truth/target/prior semantics exactreused; correctedCOT input/norm/function fullTRAIN INITIAL and shortCUDA/coldreplay nowqualified. No trained utility, learningrecipe or generalization claim.",
+        "latest_current_function_mechanics_is_historical": false
+      }
+    }
   },
   "current_work": {
     "monitoring_needed_for_completed_run": false,
@@ -33892,8 +33913,8 @@
     },
     "active_plan": null,
     "direction_low_adverse_work": {
-      "status": "HANDOVER_READY_FRESH_INITIAL002_PREPARATION_REQUIRED",
-      "observed_utc": "2026-12-08T22:37:21.594391+00:00",
+      "status": "CAPTURE_REPORT_402_CPU_PASS_SOURCE335_BOUND_Q_METADATA_AND_FRESH_BOOT_PENDING",
+      "observed_utc": "2026-12-11T01:26:44.517419+00:00",
       "operator_authorization": {
         "date": "2026-12-03",
         "verbatim": "Ja, gjør dette. Så lenge vi har retning til at vi ikke får så mye MAE er mye gjort, selv om dette er på 5 min eller mange timer/dager. Lite retning/støy bryr vi oss heller ikke om, det er ikke vits i. Så lenge vi klarer så se opp og ned trender er mye gjort, med lite som går i mot. Målet er til slutt å legge inn trades og catche disse bevegelsene. Lag deg et mål til dette",
@@ -33905,7 +33926,7 @@
       "initial_evidence_root": "/home/andre2/GX1_RUNS/GX1_M5_PRICE_PATH_RESEARCH_20261202_001",
       "active_stage": null,
       "active_plan": null,
-      "next_action": "Next agent: start exact INITIAL002 namespace/source rollover and preserved-DATA reuse qualification. No numerical launch is authorized by this handover.",
+      "next_action": "Commit qualified capture/report/source335 code; bind actual committed HEAD and exact old334+query source delta into INITIAL metadata helper, publish separate A/B source qualifications and zero-payload metadata. Preserve SOURCE, verify whole-host idle, atomically replace only telemetry trace service body and physically reboot; collect fresh postboot/runtime/signed+NVML200W before exact new INITIAL. No plan currently admitted.",
       "new_fit_admitted": false,
       "model_winner_selected": false,
       "threshold_selected_on_SCORE": false,
@@ -49370,7 +49391,7 @@
           }
         },
         "price_fact_work": {
-          "status": "INITIAL002_CONSUMED_PRESERVED_SOURCE_REPAIR_AND_CPU_REPORT_DESIGN",
+          "status": "CAPTURE_REPORT_402_CPU_PASS_SOURCE335_BOUND_Q_METADATA_AND_FRESH_BOOT_PENDING",
           "design": {
             "path": "/home/andre2/src/GX1_CURRENT/docs/PRICE_FACT_PRIMARY_OBJECTIVE_20261210.json",
             "sha256": "0aa0fec3af5f5b17c581bac6906d2b19b64f1034fe1c02e904750a7c7c9835b0"
@@ -49383,10 +49404,7 @@
           "source_preparation_authorized": true,
           "execution_authorized": false,
           "training_authorized": false,
-          "source_qualification": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_005_QUALIFICATION.json",
-            "sha256": "f63014a3b3f6ea84c8dd29c4dcc64fba3ef2f98bbd45fc2b3d4dbad1ed8ed7e4"
-          },
+          "source_qualification": null,
           "genuine_DATA_qualified": true,
           "own_INITIAL_qualified": false,
           "model_function": "native_m5_price_fact_full_day",
@@ -49417,11 +49435,11 @@
             "sha256": "3cbb253395334b56897cacbd1a1d3e24f4ac77e0b504af4bde6441c33a4c86b6"
           },
           "scope_authorization": {
-            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_002_SCOPE.json",
-            "sha256": "88ce0bb2d2f2d3d4d17f9f621b0427b6951bb6479fdda8e5634c66f731d92068"
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261211_002_SCOPE.json",
+            "sha256": "d07d5a6b17f85485a315cf8225415ee082abc4f7950681a7ff3be4f6dec82c66"
           },
-          "source_owner_count": 334,
-          "source_commit": "a63694b6a3376a9a65a75fe2c22d1eb1ed94630f",
+          "source_owner_count": 335,
+          "source_commit": null,
           "private_operators": {
             "backup_operator": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_full_day_data_initial_backup_20261210_002.py",
@@ -50200,7 +50218,7 @@
             "absolute_bug_free_claim_permitted": false,
             "acceptance": "For every active owner and forecast panel, retain scoped causal/data/normalization/model/loss/scoring/checkpoint evidence and explicit remaining limits. Complete own INITIAL, genuine13-output gradient, own WARM/COLD full10/RNG and one exactly admitted chronological TRAIN pass with frozen later JuneDEV; report all results including negatives. Learned cooperation, later direction/FLAT/turn quality and eventual trading economics remain separate qualifications.",
             "execution_boundaries": "One capped heavy CURRENT job; frozen source per run; fresh verified physical Windows boot before every optimizer role; preserve existing hardware guards. No M1, sealed TEST, live/paper/broker/orders/spending/promotion. GC/externalmacro remain parked.",
-            "current_stage": "EARLY_CAPTURE_TRACE_130_CPU_PASS_CPU_REPORT_ROUTE_IMPLEMENTATION_PENDING",
+            "current_stage": "CAPTURE_REPORT_402_CPU_PASS_SOURCE335_BOUND_Q_METADATA_AND_FRESH_BOOT_PENDING",
             "current_measured_findings": [
               "INITIAL002 had two stale hardcoded CLI/launch-dispatch routes and frozen-evaluation INITIAL001 binding.",
               "Primary price aggregate omitted nextM5..25minutes despite reporting all288leads.",
@@ -50212,7 +50230,7 @@
               "Later useful contribution from all indicators/timeframes, FLAT/turn calibration and forecast path coherence.",
               "Trading economics or live readiness."
             ],
-            "updated_utc": "2026-12-10T20:46:41.656966+00:00"
+            "updated_utc": "2026-12-11T01:26:44.517419+00:00"
           },
           "pipeline_audit_public_focused_tests": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_INITIAL002_PUBLIC_CPU_20261210_001_RECEIPT.json",
@@ -50277,7 +50295,7 @@
             "preservation_only_no_reexecution": true
           },
           "pending_repair_wave": {
-            "status": "130_FOCUSED_CPU_PASS_EARLY_CAPTURE_AND_TRACE_SOURCE_ONLY",
+            "status": "402_DISTINCT_FOCUSED_CPU_PASS_CURRENT335_FINAL_Q_AND_REBOOT_PENDING",
             "early_capture_source": {
               "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_price_fact_study_v1.py",
               "sha256": "7de64c416df36baca5ebf8ba3264fffc5964c2ec02df1a139f79990ee6bac42e"
@@ -50300,16 +50318,61 @@
             "source_qualified_for_new_NN": false,
             "new_NN_or_report_plan_admitted": false,
             "required_before_new_NN": [
-              "Focused tests for capture ordering/readback/authentication and observability wire/exception preservation.",
-              "Complete explicit zero-NN report-finalization plan/guard/consumer chain before freezing both phases.",
-              "New exact source/namespace/data-reuse and metadata/SOURCE qualification.",
-              "Preserved failure and service source; safe qualified physical reboot to clear observed CBS/WU pending; fresh host/runtime/signed+NVML200W."
+              "Publish exact new committed source335 A/B qualifications and private INITIAL metadata HEAD/source-delta binding.",
+              "Actual zero-payload metadata/preflight and physical SOURCE, including both prebound phases and source-only report copy/compiler.",
+              "Fresh verified whole-host idle; exact body-only telemetry deployment; controlled physical reboot; current postboot/signed+NVML200W/runtime."
             ],
             "focused_qualification": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/EARLY_CAPTURE_AND_HOST_PHASE_QUALIFICATION_20261211_001.json",
               "sha256": "c5195624ab40bf996099446e9f53357a0b6bb6459f74ba2d11a1dfbd6152e0a0"
-            }
-          }
+            },
+            "new_initial_metadata_layer_29_CPU_PASS": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_INITIAL_20261211_METADATA_LAYER_CPU_001_RECEIPT.json",
+              "sha256": "a8a585ac390eff21921741cff0b2eaccc090dd768eddbaf8fd1c40f644107fff"
+            },
+            "stale_policy_status_repaired": {
+              "current_function_learning_gate_bound_to_7250_model": true,
+              "historical_other_function_baselines_not_current": true,
+              "top_and_work_status_no_longer_request_consumed_INITIAL002": true,
+              "training_authority_granted": false
+            },
+            "focused_capture_report_current335_qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_CAPTURE_REPORT_CURRENT335_FOCUSED_CPU_20261211_001_RECEIPT.json",
+              "sha256": "f870dfbbc6f9bf69773842969a002fca52eb17687f6134150090fe1901219b89"
+            },
+            "private_namespace_bindings": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_PRIVATE_METADATA_AND_COPY_NAMESPACE_BINDINGS_20261211_001.json",
+              "sha256": "c11ed0b31ac676939904fcf4fe3ad9f704b8de5ec24cccca5ae223f3f4075361"
+            },
+            "unqualified_path_bind_failure_preserved_and_repaired": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_PRIVATE_PATH_BIND_REPAIR_20261211_001.json",
+              "sha256": "587af6fb2d090801f07eafb8b9d16272e1a42ca5f15de010507cb46c1a2779bf"
+            },
+            "rejected_unadmitted334_scope_and_exact335_replacement": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/PRICE_FACT_SOURCE_SCOPE001_CLOSURE_REJECTION_20261211_001.json",
+              "sha256": "c6f1cbe570627514edb6fe500efb2542e5edafe428d38ebee1919838839d0490"
+            },
+            "telemetry_body_replace_preparation": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/HOST_TELEMETRY_BODY_REPLACE_PREPARATION_20261211_001.json",
+              "sha256": "fe74143668065e03b34a72e54cafddba32b452ced256ba22461e53a7b8ff86da"
+            },
+            "body_or_task_deployed": false,
+            "physical_reboot_executed_this_wave": false
+          },
+          "next_action": "Commit qualified capture/report/source335 code; bind actual committed HEAD and exact old334+query source delta into INITIAL metadata helper, publish separate A/B source qualifications and zero-payload metadata. Preserve SOURCE, verify whole-host idle, atomically replace only telemetry trace service body and physically reboot; collect fresh postboot/runtime/signed+NVML200W before exact new INITIAL. No plan currently admitted.",
+          "observed_utc": "2026-12-11T01:26:44.517419+00:00",
+          "previous_consumed_INITIAL002_source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SOURCE_20261210_005_QUALIFICATION.json",
+            "sha256": "f63014a3b3f6ea84c8dd29c4dcc64fba3ef2f98bbd45fc2b3d4dbad1ed8ed7e4"
+          },
+          "previous_consumed_INITIAL002_source_commit": "a63694b6a3376a9a65a75fe2c22d1eb1ed94630f",
+          "report_source_scope": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_REPORT_SOURCE_20261211_002_SCOPE.json",
+            "sha256": "09a1936736bbdf068e4e377a54f67fb735d54393b96837fd89b95dc8f3de384a"
+          },
+          "initial_name": "M5_PRICE_FACT_FULL_DAY_INITIAL_20261211_001",
+          "report_name": "M5_PRICE_FACT_FULL_DAY_INITIAL_REPORT_20261211_002",
+          "current_source_qualification_pending_committed_HEAD_and_private_metadata_binding": true
         },
         "source_qualification_role": "ARCHIVED_6386_PARENT_ONLY_NEW7250_SOURCE_PENDING"
       },

@@ -90,6 +90,9 @@ def _factory_outputs(spec):
     return out
 
 def _price_initial_constants(plan,docs,ctx,counts):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as report_execution
+    if docs['initial_result'].get('schema_version')==report_execution.REPORT_SCHEMA+'_result':
+        return _price_composite_initial_constants(plan,docs,ctx,counts)
     old=_old()
     from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
     ep,result,terminal=(docs[k]for k in('initial_plan','initial_result','initial_terminal'))
@@ -494,3 +497,286 @@ def _price_training_trajectory(plan,parameter_names):
         'data_refs':{k:plan['inputs'][k]for k in keys},'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],
         'TRAIN_source_rows_sha256':task['source_rows_sha256'],'frozen_TRAIN_M':stats['global_TRAIN_M'],
         'raw_scalar_outputs':7250,'native20_additional_training_observations':False,'price_known_independent_of_FSM':True}
+
+
+
+def _price_report_context(plan,docs,counts,prediction):
+    """Only immutable targets/statistics; never a feature provider or a model."""
+    from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as joint
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    from gx1.contracts import native_m5_price_fact_targets_v1 as price
+    old=_old();task,cert,stats=joint.require_joint_model_data(docs['task_contract'],docs['target_certificate'],docs['fit_statistics'])
+    flat=decode_npz(plan['inputs']['target_arrays'],cert['array_headers'])
+    need(len(flat)==19,'REPORT_NINETEEN_TARGET_ARRAYS')
+    old._count(counts,'target_archive_decodes');old._count(counts,'target_arrays_decoded',19)
+    target=joint.unflatten_joint_targets(flat,task_contract=task)
+    need(joint.make_joint_target_certificate(targets=target,task_contract=task,state_prior=stats['state_prior'])==cert
+        and old.joint_batch_support(target)==stats['prefit_batch_support']==docs['capture_plan']['metadata']['batch_support'],
+        'REPORT_ACTUAL_JOINT_TARGET_CERTIFICATE_AND_SUPPORT')
+    for value in flat.values():value.flags.writeable=False
+    dt=objective.require_direction_path_task(docs['direction_path_task_contract'])
+    ds=objective.require_direction_path_statistics(docs['direction_path_fit_statistics'],direction_path_task_contract=dt,base_joint_fit_statistics=stats)
+    direction=decode_npz(plan['inputs']['direction_path_target_arrays'],dt['array_headers'])
+    need(len(direction)==22,'REPORT_TWENTYTWO_DIRECTION_ARRAYS')
+    old._count(counts,'direction_path_target_archive_decodes');old._count(counts,'direction_path_target_arrays_decoded',22)
+    for left in range(0,task['rows'],4096):
+        take=slice(left,min(left+4096,task['rows']))
+        objective._direction_path_truth({key:value[take]for key,value in direction.items()},rows=len(direction['issue_ns'][take]),fold_upper_ns=task['fit_cutoff_ns'])
+    pt=price.require_price_fact_task(docs['price_fact_task_contract'])
+    ps=price.require_price_fact_statistics(docs['price_fact_fit_statistics'],price_fact_task_contract=pt,base_full_day_fit_statistics=ds)
+    truth=decode_npz(plan['inputs']['price_fact_target_arrays'],pt['array_headers'])
+    need(len(truth)==5,'REPORT_FIVE_PRICE_ARRAYS')
+    old._count(counts,'price_fact_target_archive_decodes');old._count(counts,'price_fact_target_arrays_decoded',5)
+    for left in range(0,task['rows'],4096):
+        price.require_price_fact_truth({key:value[left:left+4096]for key,value in truth.items()},fold_upper_ns=task['fit_cutoff_ns'])
+    need(task['rows']==dt['rows']==pt['rows']==len(prediction['issue_ns'])
+        and task['fit_cutoff_ns']==dt['fit_cutoff_ns']==pt['fit_cutoff_ns']
+        and all(np.array_equal(target[key],direction[key])and np.array_equal(target[key],truth[key])
+            and np.array_equal(target[key],prediction[key])for key in('issue_ns','source_rows')),'REPORT_ALL_TARGET_CAPTURE_AXES')
+    for packet in(direction,truth):
+        for value in packet.values():value.flags.writeable=False
+    old._count(counts,'context_loads')
+    return {'rows':task['rows'],'target':target,'statistics':stats,'task':task,'direction_statistics':ds,
+        'direction_truth':direction,'direction_task':dt,'price_truth':truth,'price_task':pt,'price_statistics':ps}
+
+
+def _price_report_cpu_rng():
+    """Snapshot only CPU RNGs; the shared training helper queries CUDA RNGs."""
+    import random,torch
+    need(not torch.cuda.is_initialized(),'REPORT_RNG_NO_CUDA_CONTEXT')
+    name,keys,position,gauss,cached=np.random.get_state()
+    need(name=='MT19937','REPORT_CPU_NUMPY_RNG')
+    return {'python':random.getstate(),'numpy_name':name,'numpy_keys':torch.as_tensor(keys.copy(),dtype=torch.uint32),
+        'numpy_position':int(position),'numpy_has_gauss':int(gauss),'numpy_cached':float(cached),
+        'torch_cpu':torch.get_rng_state().clone()}
+
+
+def _price_report_authenticate_capture(plan,docs,counts):
+    """Authenticate original CPU-decoded state and actual arrays, never restore."""
+    import torch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();need(not torch.cuda.is_initialized(),'REPORT_NO_CUDA_BEFORE_CAPTURE')
+    before=core.state_sha(_price_report_cpu_rng());binding=plan['inputs']['capture_checkpoint']
+    need(old.base.ref(binding['path'])==binding,'REPORT_CAPTURE_CHECKPOINT_SHA')
+    checkpoint=torch.load(binding['path'],map_location='cpu',weights_only=True)
+    old._count(counts,'checkpoint_loads');old._count(counts,'checkpoint_authentication_decodes')
+    keys={'schema_version','plan','model_function','model_contract','model_state','rng_state','named_modes',
+        'optimizer_parameter_names','optimizer_state','scheduler_state','optimizer_updates','authority','forward_capture'}
+    need(type(checkpoint)is dict and set(checkpoint)==keys
+        and checkpoint['schema_version']==execution.SCHEMA+'_factory_checkpoint'
+        and checkpoint['plan']==plan['inputs']['capture_plan']and checkpoint['model_function']==execution.MODEL_FUNCTION
+        and checkpoint['model_contract']==plan['metadata']['model_contract']
+        and checkpoint['optimizer_state']is checkpoint['scheduler_state']is None
+        and type(checkpoint['optimizer_updates'])is int and checkpoint['optimizer_updates']==0
+        and checkpoint['authority']=='INITIAL_ONLY_NOT_SCIENCE_INITIALIZER','REPORT_EXACT_INITIAL_ONLY_CHECKPOINT')
+    validated=execution.require_report_forward_capture_metadata(plan,docs,checkpoint['forward_capture'])
+    seal=validated['forward_capture'];factory=seal['factory'];state=checkpoint['model_state'];names=checkpoint['optimizer_parameter_names']
+    need(isinstance(state,dict)and state and type(names)is list and names and len(names)==len(set(names))
+        and names==factory['optimizer_parameter_names']and set(names)<=set(state)
+        and checkpoint['named_modes']==factory['factory_state']['modes']
+        and all(type(key)is str and isinstance(value,torch.Tensor)and value.device.type=='cpu'
+            and bool(torch.isfinite(value).all())for key,value in state.items()),'REPORT_CPU_STATE_HEADERS_NAMES_MODES')
+    model_hash=core.state_sha(state);rng_hash=core.state_sha(checkpoint['rng_state'])
+    need(model_hash==factory['factory_state']['state']and rng_hash==factory['factory_state']['full_RNG'],
+        'REPORT_ACTUAL_CHECKPOINT_MODEL_RNG_HASHES')
+    core.require_checkpoint_parent_stopped(seal['process'])
+    # The returned seal is JSON metadata only; release all checkpoint tensors
+    # before the much larger prediction/target population is decoded.
+    seal=copy.deepcopy(seal);factory=copy.deepcopy(factory);del checkpoint,state
+    record=seal['prediction'];expected=_factory_outputs(plan['metadata']['model_contract']);task=plan['metadata']['model_contract']['price_fact_task_contract']
+    need(record['arrays']==plan['inputs']['capture_prediction'],'REPORT_ACTUAL_CAPTURE_ARCHIVE_REF')
+    prediction=decode_npz(plan['inputs']['capture_prediction'],record['array_headers'])
+    old._count(counts,'prediction_archive_decodes');old._count(counts,'prediction_arrays_decoded',16)
+    need(set(prediction)==set(expected)|{'issue_ns','source_rows'}and len(prediction)==16,'REPORT_EXACT_SIXTEEN_PREDICTIONS')
+    n=task['rows']
+    for key in('issue_ns','source_rows'):
+        value=prediction[key]
+        need(value.dtype==np.int64 and value.shape==(n,)and old.base.digest(value)==task[key+'_sha256'],'REPORT_CAPTURE_ORIGINAL_AXIS:'+key)
+    for key,wanted in expected.items():
+        value=prediction[key]
+        need(value.dtype==wanted.dtype and value.shape==(n,*wanted.shape),'REPORT_CAPTURE_RAW_HEADER:'+key)
+        for left in range(0,n,4096):
+            block=value[left:left+4096]
+            need(np.isfinite(block).all()and np.array_equal(block,np.broadcast_to(wanted,block.shape)),
+                'REPORT_CAPTURE_ACTUAL_FACTORY_VALUES:'+key)
+    for value in prediction.values():value.flags.writeable=False
+    need(not torch.cuda.is_initialized()and core.state_sha(_price_report_cpu_rng())==before,'REPORT_CAPTURE_PROCESS_RNG_NONMUTATION')
+    authentication={'forward_capture':seal,'cpu_checkpoint_authenticated':True,'checkpoint_authenticated_on_cpu':True,
+        'checkpoint_model_state_sha256':model_hash,'checkpoint_RNG_sha256':rng_hash,
+        'admitted_policy_verified':True,'original_process_stopped':True,'state_RNG_modes_preserved':True,
+        'producer_plan':plan['inputs']['capture_plan'],'claim':plan['inputs']['capture_claim'],
+        'source_qualification':plan['inputs']['capture_source_qualification'],'source_owners':copy.deepcopy(seal['source_owners']),
+        'model_contract_sha256':seal['model_contract_sha256'],'counts_before_checkpoint':copy.deepcopy(seal['counts_before_checkpoint']),
+        'actual_archive_arrays':16,'actual_original_TRAIN_rows':n,'model_weights_restored':False,
+        'CPU_reconstruction_used_as_REFERENCE':False,'current_process_RNG_preserved':True}
+    return prediction,authentication,factory,copy.deepcopy(seal['native20_projection'])
+
+
+@contextlib.contextmanager
+def _price_report_zero_model(counts):
+    import torch
+    from unittest.mock import patch
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    need(not torch.cuda.is_initialized(),'REPORT_CUDA_UNINITIALIZED_ENTRY')
+    before=core.state_sha(_price_report_cpu_rng())
+    def blocked(key):
+        def deny(*args,**kwargs):counts[key]+=1;raise RuntimeError('PRICE_FACT_REPORT_FORBIDDEN:'+key)
+        return deny
+    with contextlib.ExitStack()as stack:
+        for owner,name,key in((torch.nn.Module,'__init__','model_constructions'),(torch.nn.Module,'_call_impl','NN_forwards'),
+            (torch.nn.Module,'load_state_dict','model_restores'),(torch.optim.Optimizer,'__init__','optimizer_constructions'),
+            (torch.cuda,'_lazy_init','CUDA_initializations'),(torch.Tensor,'backward','backward_calls'),
+            (torch.autograd,'backward','backward_calls'),(torch.autograd,'grad','backward_calls')):
+            stack.enter_context(patch.object(owner,name,blocked(key)))
+        yield before
+    need(not torch.cuda.is_initialized()and core.state_sha(_price_report_cpu_rng())==before,'REPORT_PROCESS_RNG_CUDA_NONMUTATION')
+
+
+def report_cpu_runtime():
+    """Current CPU library/source metadata only; no GPU query or context."""
+    import platform,subprocess,torch
+    from datetime import datetime,timezone
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    need(not torch.cuda.is_initialized(),'REPORT_RUNTIME_NO_CUDA')
+    value={'schema_version':'gx1_price_fact_initial_report_cpu_runtime_v1','observed_utc':datetime.now(timezone.utc).isoformat(),
+        'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=execution.REPO,text=True).strip(),
+        'wsl_boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+        'library_versions':{'python':platform.python_version(),'numpy':np.__version__,'torch':str(torch.__version__),'torch_cuda':torch.version.cuda},
+        'cuda_initialized':False,'no_model_or_checkpoint_opened':True,'cpu_only':True}
+    need(not torch.cuda.is_initialized(),'REPORT_RUNTIME_NO_CUDA_BOOKEND');return value
+
+
+def report_inspect(path,sha256,*,admitted):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();plan=execution.read_plan(path,sha256);guard=_price_payload_guard(plan)
+    facts=execution.report_launch_facts(path,sha256)
+    docs={key:old.base.read(value)for key,value in plan['inputs'].items()if Path(value['path']).suffix=='.json'}
+    parent=execution.require_report_capture_metadata(plan,docs);runtime=report_cpu_runtime()
+    need(all(value==docs['capture_plan']['metadata']['runtime']['library_versions'][key]
+        for key,value in runtime['library_versions'].items()),'REPORT_EXACT_CPU_LIBRARY_IDENTITY')
+    need(guard['physical_payload_opens']=={}and guard['denied_attempts']==0,'REPORT_PREFLIGHT_ZERO_PAYLOAD')
+    return {'plan':{'path':str(path),'sha256':sha256},'plan_value':plan,'documents':docs,'policy':old.base.ref(old.base.POLICY),
+        'output_root':facts['output_root'],'preflight':not admitted,'payload_guard':guard,'capture_metadata':parent,
+        'cpu_runtime':runtime,'cuda_initialized':False}
+
+
+def _price_report_admitted_policy(plan,claim):
+    """Retain the exact report admission after the mutable policy is closed."""
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    old=_old();binding=claim['policy']
+    need(old.base.ref(old.base.POLICY)==binding,'REPORT_ADMITTED_POLICY_CURRENT_SHA')
+    raw=old.base.POLICY.read_bytes();text=raw.decode('utf-8')
+    need(hashlib.sha256(raw).hexdigest()==binding['sha256']and text.encode('utf-8')==raw,'REPORT_ADMITTED_POLICY_EXACT_BYTES')
+    body={'encoding':'utf-8','sha256':binding['sha256'],'json_text':text}
+    execution.require_report_admitted_policy(plan,claim,body)
+    need(old.base.ref(old.base.POLICY)==binding,'REPORT_ADMITTED_POLICY_READ_BOOKEND');return body
+
+
+def run_report(path,sha256,*,preflight=False):
+    import torch
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+    firewall=install_native_m5_direction_io_firewall();old=_old();counts=dict.fromkeys(execution.report_role_limits(),0)
+    with _price_report_zero_model(counts)as process_rng:
+        bound=report_inspect(path,sha256,admitted=not preflight);plan=bound['plan_value']
+        proof=execution.require_report_execution(path,sha256,bound_metadata=bound)
+        if preflight:
+            need(all(value==0 for value in counts.values()),'REPORT_PREFLIGHT_ZERO_WORK')
+            return {'status':'PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL','plan':bound['plan'],'execution':proof}
+        root=Path(bound['output_root']);root.mkdir()
+        claim_document={'plan':bound['plan'],'policy':bound['policy'],'role':execution.REPORT_ROLE,
+            'pid':os.getpid(),'observed_utc':old.datetime.now(old.timezone.utc).isoformat(),'execution':proof}
+        claim=old.base.publish_json(root,'CLAIM.json',claim_document)
+        guard=bound['payload_guard'];guard['enabled']=True
+        def timeout(*_):raise TimeoutError('PRICE_FACT_REPORT_DEADLINE_CONSUMED_NO_RELAUNCH')
+        previous=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan['execution']['internal_seconds']);started=time.monotonic()
+        try:
+            admitted_policy=_price_report_admitted_policy(plan,claim_document)
+            prediction,authenticated,factory,projection=_price_report_authenticate_capture(plan,bound['documents'],counts)
+            ctx=_price_report_context(plan,bound['documents'],counts,prediction)
+            scores=_price_readout(prediction,ctx,counts,root)
+            readout={'prediction':authenticated['forward_capture']['prediction'],'native20_projection':projection,**scores,
+                'state_RNG_modes_preserved':True,'all_raw_published_arrays_finite':True,
+                'actual_device_7250_outputs_match_factory_exactly':True,'actual_device_6386_outputs_match_factory_exactly':True,
+                'factory_output_equality_required':True,'actual_device_output_origin':'authenticated_original_GPU_capture_not_this_CPU_report'}
+            reports=set(execution.report_output_names())-{'CLAIM.json','RESULT.json','TERMINAL.json'}
+            need({item.name for item in root.iterdir()}==reports|{'CLAIM.json'},'REPORT_EXACT_TWENTYONE_PUBLISHED_PACKETS')
+            counts['report_packets_published']=len(reports)
+            need(counts==plan['limits']and all(type(value)is int for value in counts.values()),'REPORT_EXACT_ZERO_NN_COUNTERS')
+            execution.report_source_bookends(plan)
+            need(old.base.ref(old.base.POLICY)==bound['policy']and old.base.ref(path)==bound['plan']
+                and old.base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'REPORT_POLICY_PLAN_Q_BOOKENDS')
+            for value in plan['inputs'].values():need(old.base.ref(value['path'])==value,'REPORT_ALL_INPUT_SHA_BOOKENDS')
+            need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
+                and guard['denied_attempts']==firewall['denied_attempts']==0 and not torch.cuda.is_initialized(),
+                'REPORT_EXACT_FIVE_PAYLOAD_IO_ZERO_CUDA')
+            from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+            need(core.state_sha(_price_report_cpu_rng())==process_rng,'REPORT_RNG_UNCHANGED_BEFORE_COMPLETION')
+            result=old.base.publish_json(root,'RESULT.json',{'schema_version':execution.REPORT_SCHEMA+'_result',
+                'complete':True,'role':execution.REPORT_ROLE,'plan':bound['plan'],'claim':claim,'factory':factory,
+                'capture_plan':plan['inputs']['capture_plan'],'capture_claim':plan['inputs']['capture_claim'],
+                'capture_checkpoint':plan['inputs']['capture_checkpoint'],'capture_prediction':plan['inputs']['capture_prediction'],
+                'capture_authentication':authenticated,'admitted_policy':admitted_policy,
+                'readout':readout,'counts':counts,'elapsed_seconds':time.monotonic()-started,
+                'execution':proof,'runtime':bound['cpu_runtime'],'payload_guard':guard,'direction_io_firewall':firewall,
+                'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,'plan_unchanged':True,
+                'source_qualification_unchanged':True,'checkpoint_authenticated_on_cpu':True,'model_weights_restored':False,
+                'training_performed':False,'test_data_used':False,'current_process_RNG_preserved':True,
+                'generalization_proven':False,'economic_edge_proven':False})
+            terminal={'status':'COMPLETE','exit_code':0,'role':execution.REPORT_ROLE,'plan':bound['plan'],'claim':claim,
+                'result':result,'source_unchanged':True,'test_data_used':False}
+            old.base.publish_json(root,'TERMINAL.json',terminal);return terminal
+        except BaseException as error:
+            old.base.publish_json(root,'TERMINAL.json',{'status':'FAILED_CONSUMED','exit_code':1,'role':execution.REPORT_ROLE,
+                'plan':bound['plan'],'claim':claim,'counts':counts,'error_type':type(error).__name__,'error':str(error),
+                'source_unchanged':None,'test_data_used':False})
+            raise
+        finally:guard['enabled']=False;signal.alarm(0);signal.signal(signal.SIGALRM,previous)
+
+
+def _price_composite_initial_constants(plan,docs,ctx,counts):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+    from gx1.audit.native_m5_full_direction_study_v1 import decode_npz
+    old=_old();chain=execution.require_composite_initial_metadata(plan,docs)
+    result=chain['report_result'];spec=plan['metadata']['model_contract'];record=result['readout']['prediction']
+    arrays=decode_npz(plan['inputs']['initial_prediction'],record['array_headers'])
+    old._count(counts,'initial_prediction_archive_decodes');old._count(counts,'initial_prediction_arrays_decoded',16)
+    expected=_factory_outputs(spec);task=spec['price_fact_task_contract'];n=task['rows']
+    need(set(arrays)==set(expected)|{'issue_ns','source_rows'}and len(arrays)==16,'COMPOSITE_EXACT_SIXTEEN_ARRAYS')
+    for key in('issue_ns','source_rows'):
+        actual=arrays[key]
+        need(actual.dtype==np.int64 and actual.shape==(n,)and old.base.digest(actual)==task[key+'_sha256'],'COMPOSITE_ORIGINAL_TRAIN_AXIS:'+key)
+    constants={}
+    for key,value in expected.items():
+        actual=arrays[key];need(actual.dtype==value.dtype and actual.shape==(n,*value.shape),'COMPOSITE_INITIAL_RAW_HEADER:'+key)
+        for left in range(0,n,4096):
+            need(np.isfinite(actual[left:left+4096]).all()and np.array_equal(actual[left:left+4096],
+                np.broadcast_to(value,actual[left:left+4096].shape)),'COMPOSITE_ALL_ACTUAL_INITIAL_FACTORY_ROWS:'+key)
+        constants[key]=np.array(actual[0],copy=True)
+    del arrays
+    measured={key:np.broadcast_to(value,(ctx['rows'],*value.shape))for key,value in constants.items()}
+    proof={'prediction':plan['inputs']['initial_prediction'],'initial_plan':plan['inputs']['initial_plan'],
+        'initial_result':plan['inputs']['initial_result'],'initial_terminal':plan['inputs']['initial_terminal'],
+        'capture_plan':chain['report_plan']['inputs']['capture_plan'],'capture_claim':chain['report_plan']['inputs']['capture_claim'],
+        'capture_checkpoint':chain['report_plan']['inputs']['capture_checkpoint'],'composite_initial_reference':True,
+        'rows_verified':n,'arrays_verified':16,'all_raw_F32_factory_constants_verified':True,'axes_match_original_TRAIN':True,
+        'new_prior_fit_or_INITIAL_weights_used':False,'verification_chunk_max_rows':4096,'actual_archive_arrays':16,
+        'TRAIN_rows':n,'reference_rows':ctx['rows'],'all_original_TRAIN_rows_and_constants_verified':True,
+        'CPU_reconstruction_used_as_REFERENCE':False,'trained_model_used_as_REFERENCE':False,
+        'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],'TRAIN_source_rows_sha256':task['source_rows_sha256'],
+        'actual_F32_constants_sha256':{key:old.base.digest(np.ascontiguousarray(value))for key,value in constants.items()}}
+    return measured,proof
+
+
+def report_main():
+    import argparse
+    parser=argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument('--report-plan-json',required=True);parser.add_argument('--report-plan-sha256',required=True)
+    parser.add_argument('--preflight',action='store_true');args=parser.parse_args()
+    print(json.dumps(run_report(args.report_plan_json,args.report_plan_sha256,preflight=args.preflight),allow_nan=False))
+
+
+if __name__=='__main__':report_main()

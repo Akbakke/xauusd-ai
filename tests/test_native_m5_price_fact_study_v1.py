@@ -498,3 +498,387 @@ def test_checkpoint_disk_readback_checks_actual_tree_before_any_scorer(early_cap
         w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
     assert(c.root/'INITIAL_PREDICTIONS.npz').is_file()and 'score'not in c.events
     assert c.counts['checkpoint_readbacks']==c.counts['model_restores']==0
+
+
+
+_REPORT_SCORER=w._price_readout
+_REPORT_PAYLOAD_GUARD=w._price_payload_guard
+
+
+@pytest.fixture
+def cpu_report_case(early_capture_case,price_case,direction_path_setup,tmp_path,monkeypatch):
+    """Worker seams only: real small NPZ/PT bytes; metadata authority is mocked.
+
+    Mathematical target validators keep their existing dedicated coverage. This
+    fixture mocks the joint certificate boundary, not source/policy admission.
+    """
+    import platform
+    from gx1.contracts import native_m5_low_adverse_targets_v1 as joint
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as state_objective
+    c=early_capture_case;args=price_case[0];truth=copy.deepcopy(price_case[2]);n=len(truth['issue_ns'])
+    def put(name,value):
+        path=tmp_path/name
+        path.write_text(json.dumps(value,sort_keys=True,allow_nan=False)+'\n')
+        return {'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+    flat={key:truth[key].copy()for key in('issue_ns','source_rows')}
+    flat.update({'fixture_'+str(j):np.full((n,1),float(j),np.float64)for j in range(17)})
+    direction=copy.deepcopy(direction_path_setup[2]);packets={}
+    for key,values in(('target_arrays',flat),('direction_path_target_arrays',direction),('price_fact_target_arrays',truth)):
+        packets[key]=archive._publish_direction_path_npz(tmp_path,'report_'+key+'.npz',values)
+    support={'fixture_rows':n};stats=copy.deepcopy(args['fit_statistics']);stats['prefit_batch_support']=support
+    certificate={**copy.deepcopy(args['target_certificate']),'array_headers':packets['target_arrays']['array_headers']}
+    metadata={'task_contract':args['task_contract'],'target_certificate':certificate,'fit_statistics':stats,
+        'direction_path_task_contract':args['direction_path_task_contract'],
+        'direction_path_target_certificate':{'array_headers':packets['direction_path_target_arrays']['array_headers']},
+        'direction_path_fit_statistics':args['direction_path_fit_statistics'],'price_fact_task_contract':price_case[3],
+        'price_fact_target_certificate':{'array_headers':packets['price_fact_target_arrays']['array_headers']},
+        'price_fact_fit_statistics':price_case[4],'normalization':args['input_normalization'],'input_binding':args['input_binding'],
+        'recipe_reference':{'fixture':True},'data_result':{'fixture':True},'data_terminal':{'fixture':True},'data_qualification':{'fixture':True}}
+    shared={key:put('report_'+key+'.json',value)for key,value in metadata.items()}
+    shared.update({key:packet['arrays']for key,packet in packets.items()})
+    c.plan['inputs'].update(shared);c.plan['metadata']['batch_support']=support
+    libraries={'python':platform.python_version(),'numpy':np.__version__,'torch':str(torch.__version__),'torch_cuda':torch.version.cuda}
+    c.plan['metadata']['runtime']['library_versions']=libraries
+    scope=put('REPORT_SCOPE.json',{'fixture':'source-only and unbound for genuine work'})
+    c.plan['metadata']['report_source_scope']=scope
+    c.binding=put('INITIAL_PLAN.json',c.plan)
+    claim=json.loads((c.root/'CLAIM.json').read_text());claim['plan']=c.binding;claim['execution']['plan']=c.binding
+    (c.root/'CLAIM.json').write_text(json.dumps(claim,sort_keys=True)+'\n')
+    captured=w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
+    claim_ref=old.base.ref(c.root/'CLAIM.json');checkpoint=old.base.ref(c.root/'INITIAL.pt')
+    inputs={'scope_authorization':scope,'capture_plan':c.binding,'capture_claim':claim_ref,'capture_checkpoint':checkpoint,
+        'capture_prediction':captured['readout']['prediction']['arrays'],'capture_source_qualification':c.plan['source_qualification'],
+        'capture_preservation_manifest':put('CAPTURE_MANIFEST.json',{'fixture':True}),
+        'capture_preservation_receipt':put('CAPTURE_RECEIPT.json',{'fixture':True}),**shared}
+    assert set(inputs)==execution.REPORT_INPUTS and len(inputs)==26
+    name='SYNTHETIC_INITIAL_REPORT';report_root=tmp_path/name
+    monkeypatch.setattr(execution,'REPORT_NAME',name);monkeypatch.setattr(execution,'REPORT_SCOPE',scope)
+    limits=execution.report_role_limits();plan={'schema_version':execution.REPORT_SCHEMA,'role':execution.REPORT_ROLE,
+        'name':name,'stage':name.lower(),'model_function':execution.MODEL_FUNCTION,'output_root':str(report_root),
+        'source_commit':c.plan['source_commit'],'source_qualification':c.plan['source_qualification'],
+        'source_owners':c.plan['source_owners'],'inputs':inputs,'metadata':{'model_contract':c.model.research_objective},
+        'limits':limits,'execution':{'outer_seconds':120,'internal_seconds':100},'output_names':execution.report_output_names()}
+    plan['physical_io']=execution.report_physical_io(plan);binding=put(name+'_PLAN.json',plan)
+    docs={key:old.base.read(value)for key,value in inputs.items()if Path(value['path']).suffix=='.json'}
+    report_node={'scope_authorization':scope,'source_qualification':plan['source_qualification'],
+        'source_preparation_authorized':True,'plan':binding,'stage':plan['stage']}
+    report_policy={**dict.fromkeys(execution.FLAGS,False),'fixture_unicode':'opprinnelig \u00e6rlig rapportpolicy',
+        'current_work':{'direction_low_adverse_work':{'active_plan':binding,'active_stage':plan['stage'],'prepared_plan':None,
+            'direction_path_work':{'price_fact_work':{'initial_report_work':report_node}}}},
+        plan['stage']:{'plan':binding,'source_qualification':plan['source_qualification'],'status':'ADMITTED_ONE_USE',
+            'execution_authorized':True,'training_authorized':False,'bounded_optimizer_updates_authorized':False,
+            'scientific_fit_authorized':False,'TEST_authorized':False,'relaunch_authorized':False,
+            'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':1}}
+    old.base.POLICY.write_text(json.dumps(report_policy,sort_keys=True,indent=3,ensure_ascii=False)+'\n')
+    # Keep the existing joint target math boundary explicit in this small IO seam.
+    monkeypatch.setattr(joint,'require_joint_model_data',lambda task,cert,stats:(task,cert,stats))
+    monkeypatch.setattr(joint,'unflatten_joint_targets',lambda values,task_contract:{key:values[key]for key in('issue_ns','source_rows')})
+    monkeypatch.setattr(joint,'make_joint_target_certificate',lambda **kwargs:certificate)
+    monkeypatch.setattr(old,'joint_batch_support',lambda target:support)
+    stops=[]
+    monkeypatch.setattr(c.core,'require_checkpoint_parent_stopped',lambda identity:stops.append(copy.deepcopy(identity)))
+    def meta(plan,docs,seal):
+        body=copy.deepcopy(seal);digest=body.pop('contract_sha256')
+        need_digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+        if digest!=need_digest:raise ValueError('synthetic metadata seal mismatch')
+        assert seal['plan']==plan['inputs']['capture_plan']and seal['inputs']==docs['capture_plan']['inputs']
+        return {'forward_capture':seal,'model_contract':plan['metadata']['model_contract']}
+    monkeypatch.setattr(execution,'require_report_forward_capture_metadata',meta)
+    monkeypatch.setattr(execution,'require_report_capture_metadata',lambda plan,docs:{'model_contract':plan['metadata']['model_contract']})
+    monkeypatch.setattr(execution,'report_launch_facts',lambda path,sha:{'output_root':str(report_root)})
+    monkeypatch.setattr(execution,'report_source_bookends',lambda plan:None)
+    monkeypatch.setattr(execution,'require_report_execution',lambda path,sha,**kwargs:{'role':execution.REPORT_ROLE,'plan':binding,'preflight':kwargs['bound_metadata']['preflight']})
+    runtime={'schema_version':'gx1_price_fact_initial_report_cpu_runtime_v1','observed_utc':'2026-12-11T00:00:00+00:00',
+        'source_commit':plan['source_commit'],'wsl_boot_id':'synthetic-report-boot','library_versions':libraries,
+        'cuda_initialized':False,'no_model_or_checkpoint_opened':True,'cpu_only':True}
+    monkeypatch.setattr(w,'report_cpu_runtime',lambda:copy.deepcopy(runtime))
+    monkeypatch.setattr(w,'_price_readout',_REPORT_SCORER)
+    guard={'enabled':False,'denied_attempts':0,'physical_payload_opens':{},'temporary_payload_cleanup_complete':True}
+    monkeypatch.setattr(w,'_price_payload_guard',lambda plan:guard)
+    return SimpleNamespace(plan=plan,binding=binding,docs=docs,root=report_root,capture=c,guard=guard,
+        counts=dict.fromkeys(limits,0),packets=packets,stops=stops,put=put,report_policy=report_policy)
+
+
+def test_report_authenticates_real_CPU_checkpoint_and_all16_arrays_without_restore(cpu_report_case,monkeypatch):
+    c=cpu_report_case
+    with w._price_report_zero_model(c.counts):
+        prediction,auth,factory,projection=w._price_report_authenticate_capture(c.plan,c.docs,c.counts)
+    assert len(prediction)==16 and all(not value.flags.writeable for value in prediction.values())
+    assert auth['cpu_checkpoint_authenticated']is auth['original_process_stopped']is True
+    assert auth['model_weights_restored']is auth['CPU_reconstruction_used_as_REFERENCE']is False
+    assert factory==auth['forward_capture']['factory']and projection==auth['forward_capture']['native20_projection']
+    assert c.stops==[auth['forward_capture']['process']]
+    assert c.counts['checkpoint_loads']==c.counts['checkpoint_authentication_decodes']==1
+    assert c.counts['prediction_archive_decodes']==1 and c.counts['prediction_arrays_decoded']==16
+    assert all(c.counts[key]==0 for key in('model_constructions','NN_forwards','model_restores','CUDA_initializations','optimizer_constructions','backward_calls'))
+
+
+@pytest.mark.parametrize('fault',['model','RNG','state_names','wrong_plan','optimizer','scheduler','updates_bool','bad_authority','seal','live_parent','array_hash'])
+def test_report_rejects_invalid_capture_before_scoring(cpu_report_case,monkeypatch,fault):
+    c=cpu_report_case;load=torch.load
+    def changed(*args,**kwargs):
+        value=load(*args,**kwargs)
+        if fault=='model':value['model_state']['marker'].add_(1)
+        elif fault=='RNG':value['rng_state']['torch_cpu'][0]^=1
+        elif fault=='state_names':value['optimizer_parameter_names'].append('absent.parameter')
+        elif fault=='wrong_plan':value['plan']={'path':'/synthetic/other.json','sha256':'f'*64}
+        elif fault=='optimizer':value['optimizer_state']={}
+        elif fault=='scheduler':value['scheduler_state']={}
+        elif fault=='updates_bool':value['optimizer_updates']=False
+        elif fault=='bad_authority':value['authority']='TRAIN'
+        elif fault=='seal':value['forward_capture']['seed']+=1
+        elif fault=='array_hash':value['forward_capture']['prediction']['array_headers'][w.PRICE_KEYS[-1]]['sha256']='f'*64
+        return value
+    monkeypatch.setattr(torch,'load',changed)
+    if fault=='live_parent':
+        def live(*args):raise ValueError('synthetic parent still running')
+        monkeypatch.setattr(c.capture.core,'require_checkpoint_parent_stopped',live)
+    with w._price_report_zero_model(c.counts):
+        with pytest.raises((ValueError,KeyError,AssertionError)):
+            w._price_report_authenticate_capture(c.plan,c.docs,c.counts)
+    assert c.counts['score_calls']==0 and c.counts['model_restores']==0
+
+
+def test_report_context_loads_only19_22_5_targets_matches_capture_and_freezes(cpu_report_case,monkeypatch):
+    c=cpu_report_case
+    def forbidden(*args,**kwargs):raise AssertionError('feature provider must not be loaded')
+    monkeypatch.setattr(old,'_joint_context',forbidden);monkeypatch.setattr(w,'_price_context',forbidden)
+    prediction,_,_,_=w._price_report_authenticate_capture(c.plan,c.docs,c.counts)
+    ctx=w._price_report_context(c.plan,c.docs,c.counts,prediction)
+    assert set(ctx)=={'rows','target','statistics','task','direction_statistics','direction_truth','direction_task','price_truth','price_task','price_statistics'}
+    assert c.counts['target_arrays_decoded']==19 and c.counts['direction_path_target_arrays_decoded']==22 and c.counts['price_fact_target_arrays_decoded']==5
+    assert c.counts['context_loads']==1 and c.counts['feature_archive_decodes']==c.counts['feature_arrays_decoded']==0
+    assert not ctx['price_truth']['net_price_known'][-1,0]and np.isnan(ctx['price_truth']['net_change_bps'][-1,0])
+    for packet in(ctx['target'],ctx['direction_truth'],ctx['price_truth']):
+        assert all(not value.flags.writeable for value in packet.values())
+
+
+@pytest.mark.parametrize('fault',['joint_axis','direction_axis','price_axis','UNKNOWN_as_zero','extra_price_array'])
+def test_report_context_rejects_axis_and_truth_repair(cpu_report_case,monkeypatch,fault):
+    c=cpu_report_case;decode=archive.decode_npz
+    def changed(binding,headers):
+        values=decode(binding,headers)
+        role=next((key for key in('target_arrays','direction_path_target_arrays','price_fact_target_arrays')if c.plan['inputs'][key]==binding),None)
+        if(fault=='joint_axis'and role=='target_arrays')or(fault=='direction_axis'and role=='direction_path_target_arrays')or(fault=='price_axis'and role=='price_fact_target_arrays'):
+            values['source_rows']=values['source_rows']+1
+        elif role=='price_fact_target_arrays'and fault=='UNKNOWN_as_zero':values['net_change_bps'][~values['net_price_known']]=0.
+        elif role=='price_fact_target_arrays'and fault=='extra_price_array':values['future_feature']=values['issue_ns']
+        return values
+    monkeypatch.setattr(archive,'decode_npz',changed)
+    prediction,_,_,_=w._price_report_authenticate_capture(c.plan,c.docs,c.counts)
+    with pytest.raises(ValueError):w._price_report_context(c.plan,c.docs,c.counts,prediction)
+
+
+@pytest.mark.parametrize('operation',['constructor','forward','restore','optimizer','CUDA','backward'])
+def test_report_boundary_rejects_model_CUDA_restore_optimizer_and_backward(operation):
+    counts=dict.fromkeys(execution.report_role_limits(),0)
+    module=nn.Linear(1,1);tensor=torch.ones(1,requires_grad=True)
+    with pytest.raises(RuntimeError,match='PRICE_FACT_REPORT_FORBIDDEN'):
+        with w._price_report_zero_model(counts):
+            if operation=='constructor':nn.Linear(1,1)
+            elif operation=='forward':module(torch.ones(1))
+            elif operation=='restore':module.load_state_dict(module.state_dict())
+            elif operation=='optimizer':torch.optim.SGD(module.parameters(),lr=.1)
+            elif operation=='CUDA':torch.cuda._lazy_init()
+            else:tensor.sum().backward()
+    assert sum(counts.values())==1
+
+
+def test_report_preflight_performs_no_payload_decode_claim_root_or_model(cpu_report_case,monkeypatch):
+    c=cpu_report_case
+    def forbidden(*args,**kwargs):raise AssertionError('preflight must not perform real work')
+    monkeypatch.setattr(w,'_price_report_authenticate_capture',forbidden);monkeypatch.setattr(w,'_price_report_context',forbidden)
+    monkeypatch.setattr(old.base,'publish_json',forbidden)
+    result=w.run_report(c.binding['path'],c.binding['sha256'],preflight=True)
+    assert result['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL'and not c.root.exists()
+    assert c.guard['physical_payload_opens']=={}and c.guard['enabled']is False
+
+
+def test_real_report_payload_IO_is_exact15_and_completion_is_last(cpu_report_case,monkeypatch):
+    import sys,traceback
+    from gx1.contracts import native_m5_direction_io_firewall_v1 as io_firewall
+    c=cpu_report_case;events=[];payload_open_events=[];hooks=[];active={'value':False}
+    # Capture the actual production callback instead of leaving a permanent
+    # payload-denial audit hook active in the pytest process after this test.
+    with monkeypatch.context()as registration:
+        registration.setattr(sys,'addaudithook',hooks.append)
+        guard=_REPORT_PAYLOAD_GUARD(c.plan)
+    assert len(hooks)==1
+    c.guard=guard;monkeypatch.setattr(w,'_price_payload_guard',lambda plan:guard)
+    binaries={value['path']for value in c.plan['inputs'].values()if Path(value['path']).suffix in('.npz','.pt')}
+    feature=c.capture.plan['inputs']['feature_archive']['path']
+    def audit(event,args):
+        if not active['value']:return
+        if event=='open'and args and not isinstance(args[0],int):
+            name=os.fsdecode(os.fspath(args[0]));assert name!=feature,'report cannot open original feature archive'
+            if name in binaries:
+                payload_open_events.append({'path':name,'guard_enabled':guard['enabled'],
+                    'callers':[Path(frame.filename).name+':'+str(frame.lineno)+':'+frame.name
+                        for frame in traceback.extract_stack(limit=5)[:-1]]})
+        hooks[0](event,args)
+    sys.addaudithook(audit)
+    original_need=w.need
+    def diagnostic_need(ok,reason):
+        if reason=='REPORT_EXACT_FIVE_PAYLOAD_IO_ZERO_CUDA'and not bool(ok):
+            detail={'actual':guard['physical_payload_opens'],'expected':c.plan['physical_io']['per_path_open_counts'],
+                'payload_denied_attempts':guard['denied_attempts'],
+                'firewall':io_firewall._STATE,'cuda_initialized':torch.cuda.is_initialized(),'open_events':payload_open_events}
+            original_need(False,reason+':'+json.dumps(detail,sort_keys=True,allow_nan=False))
+        original_need(ok,reason)
+    monkeypatch.setattr(w,'need',diagnostic_need)
+    assert old.base.ref.__module__==old.base.sha.__module__=='gx1.audit.native_m5_price_path_research_v1'
+    publish=old.base.publish_json
+    def record(root,name,packet):
+        events.append(name);return publish(root,name,packet)
+    monkeypatch.setattr(old.base,'publish_json',record)
+    def score(prediction,ctx,counts,root):
+        assert len(prediction)==16 and ctx['rows']==4
+        for name in set(execution.report_output_names())-{'CLAIM.json','RESULT.json','TERMINAL.json'}:
+            old.base.publish_json(root,name,{'synthetic':True})
+        old._count(counts,'score_calls',4)
+        return {'report_storage':{'synthetic':True}}
+    monkeypatch.setattr(w,'_price_readout',score)
+    active['value']=True
+    try:terminal=w.run_report(c.binding['path'],c.binding['sha256'])
+    finally:active['value']=False
+    assert terminal['status']=='COMPLETE'and events[0]=='CLAIM.json'and events[-2:]==['RESULT.json','TERMINAL.json']
+    assert len(events)==24 and guard['physical_payload_opens']==c.plan['physical_io']['per_path_open_counts']
+    assert sum(guard['physical_payload_opens'].values())==15 and len(guard['physical_payload_opens'])==5
+    for path in binaries:
+        observed=[event for event in payload_open_events if event['path']==path]
+        assert len(observed)==3 and all(event['guard_enabled']is True for event in observed)
+        assert sum(any(frame.startswith('native_m5_price_path_research_v1.py:')and frame.endswith(':sha')
+            for frame in event['callers'])for event in observed)==2,observed
+    result=old.base.read(terminal['result']);assert result['counts']==execution.report_role_limits()
+    assert result['role']==execution.REPORT_ROLE and result['model_weights_restored']is False and result['checkpoint_authenticated_on_cpu']is True
+    assert result['capture_authentication']['forward_capture']['plan']==c.plan['inputs']['capture_plan']
+    admitted=result['admitted_policy'];claim=old.base.read(result['claim'])
+    assert admitted['json_text'].encode('utf-8')==old.base.POLICY.read_bytes()
+    old.base.POLICY.write_text(json.dumps({'status':'CLOSED_AFTER_REPORT'})+'\n')
+    assert execution.require_report_admitted_policy(c.plan,claim,admitted)==c.report_policy
+
+
+def test_report_scorer_failure_has_own_consumed_terminal_and_keeps_capture(cpu_report_case,monkeypatch):
+    c=cpu_report_case;before={name:hashlib.sha256((c.capture.root/name).read_bytes()).hexdigest()for name in('INITIAL.pt','INITIAL_PREDICTIONS.npz')}
+    def stopped(*args):raise RuntimeError('synthetic report stop')
+    monkeypatch.setattr(w,'_price_readout',stopped)
+    with pytest.raises(RuntimeError,match='synthetic report stop'):w.run_report(c.binding['path'],c.binding['sha256'])
+    terminal=json.loads((c.root/'TERMINAL.json').read_text());assert terminal['status']=='FAILED_CONSUMED'
+    assert not(c.root/'RESULT.json').exists()and terminal['counts']['NN_forwards']==terminal['counts']['model_restores']==0
+    assert before=={name:hashlib.sha256((c.capture.root/name).read_bytes()).hexdigest()for name in before}
+
+
+def test_explicit_composite_reference_decodes_actual16_without_weakening_legacy(price_case,monkeypatch):
+    plan,docs,arrays=initial_case(price_case);called=[]
+    report={'schema_version':execution.REPORT_SCHEMA+'_result','role':execution.REPORT_ROLE,'readout':docs['initial_result']['readout']}
+    report_plan={'inputs':{key:ref(key+'.json')for key in('capture_plan','capture_claim','capture_checkpoint')}}
+    docs['initial_result']=report
+    def chain(candidate,documents):
+        called.append((candidate,documents));return {'report_result':report,'report_plan':report_plan}
+    monkeypatch.setattr(execution,'require_composite_initial_metadata',chain)
+    monkeypatch.setattr(archive,'decode_npz',lambda binding,headers:arrays)
+    counts={'initial_prediction_archive_decodes':0,'initial_prediction_arrays_decoded':0}
+    measured,proof=w._price_initial_constants(plan,docs,{'rows':2},counts)
+    assert called and proof['composite_initial_reference']is True and proof['capture_plan']==report_plan['inputs']['capture_plan']
+    assert counts=={'initial_prediction_archive_decodes':1,'initial_prediction_arrays_decoded':16}
+    assert proof['CPU_reconstruction_used_as_REFERENCE']is False and all(value.shape[0]==2 and value.strides[0]==0 for value in measured.values())
+
+
+def test_incomplete_composite_chain_fails_before_any_prediction_decode(price_case,monkeypatch):
+    plan,docs,_=initial_case(price_case);docs['initial_result']['schema_version']=execution.REPORT_SCHEMA+'_result'
+    def incomplete(*args):raise ValueError('synthetic incomplete composite chain')
+    def forbidden(*args):raise AssertionError('composite validation must precede archive decode')
+    monkeypatch.setattr(execution,'require_composite_initial_metadata',incomplete);monkeypatch.setattr(archive,'decode_npz',forbidden)
+    with pytest.raises(ValueError,match='incomplete composite'):w._price_initial_constants(plan,docs,{'rows':2},{})
+
+
+def test_report_CPU_RNG_snapshot_and_runtime_never_query_CUDA(monkeypatch):
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from unittest.mock import patch
+    def forbidden(*args,**kwargs):raise AssertionError('CPU report must not query CUDA or its RNG')
+    with patch.object(torch.cuda,'get_rng_state_all',forbidden),patch.object(torch.cuda,'get_rng_state',forbidden),\
+         patch.object(torch.cuda,'device_count',forbidden),patch.object(torch.cuda,'is_available',forbidden):
+        before=core.state_sha(w._price_report_cpu_rng())
+        counts=dict.fromkeys(execution.report_role_limits(),0)
+        with w._price_report_zero_model(counts):
+            live=w.report_cpu_runtime()
+            assert live['cuda_initialized']is False and live['cpu_only']is True
+            assert live['no_model_or_checkpoint_opened']is True
+            assert set(live['library_versions'])=={'python','numpy','torch','torch_cuda'}
+        assert core.state_sha(w._price_report_cpu_rng())==before and not torch.cuda.is_initialized()
+    assert all(value==0 for value in counts.values())
+
+
+def test_report_actual_archive_byte_tamper_rejected_before_scoring(cpu_report_case):
+    c=cpu_report_case;path=Path(c.plan['inputs']['capture_prediction']['path'])
+    with path.open('ab')as output:output.write(b'corrupt authenticated archive')
+    with pytest.raises(ValueError,match='PAYLOAD_SHA'):
+        w._price_report_authenticate_capture(c.plan,c.docs,c.counts)
+    assert c.counts['score_calls']==c.counts['prediction_archive_decodes']==0
+
+
+def test_report_RNG_mutation_cannot_publish_complete_result(cpu_report_case,monkeypatch):
+    c=cpu_report_case
+    def score(prediction,ctx,counts,root):
+        for name in set(execution.report_output_names())-{'CLAIM.json','RESULT.json','TERMINAL.json'}:
+            old.base.publish_json(root,name,{'synthetic':True})
+        old._count(counts,'score_calls',4);torch.rand(1)
+        # The separate real-IO test observes all opens. Set only this census
+        # seam here to reach the RNG bookend after all actual SHA checks.
+        c.guard['physical_payload_opens']=copy.deepcopy(c.plan['physical_io']['per_path_open_counts'])
+        return {'synthetic':True}
+    monkeypatch.setattr(w,'_price_readout',score)
+    with pytest.raises(ValueError,match='REPORT_RNG_UNCHANGED_BEFORE_COMPLETION'):
+        w.run_report(c.binding['path'],c.binding['sha256'])
+    assert not(c.root/'RESULT.json').exists()
+    assert json.loads((c.root/'TERMINAL.json').read_text())['status']=='FAILED_CONSUMED'
+
+
+def test_minimal_report_context_runs_unchanged_direction_and_price_scorers(cpu_report_case,monkeypatch):
+    c=cpu_report_case
+    # The inherited joint model fixture has synthetic metadata rather than
+    # genuine joint19 labels. Keep that existing boundary explicit while the
+    # full direction/price scorers consume only the target-only CPU context.
+    def joint_scores(prediction,target,statistics,task):
+        assert set(target)=={'issue_ns','source_rows'}
+        return {'references':{key:{'numerator':1.,'denominator':statistics['global_TRAIN_M']}
+            for key in('model_F32','own_INITIAL_F32','frozen_TRAIN_F64')}}
+    monkeypatch.setattr(old,'joint_initial_scores',joint_scores)
+    with w._price_report_zero_model(c.counts):
+        prediction,_,_,_=w._price_report_authenticate_capture(c.plan,c.docs,c.counts)
+        ctx=w._price_report_context(c.plan,c.docs,c.counts,prediction)
+        c.root.mkdir();scores=_REPORT_SCORER(prediction,ctx,c.counts,c.root)
+    assert c.counts['score_calls']==4 and len(list(c.root.iterdir()))==21
+    assert scores['report_storage']['complete_reference_TF_raw_packets']==18
+    assert scores['price_fact_report_storage']['complete_price_packets']==3
+    assert all(cell['denominator']==ctx['price_statistics']['global_TRAIN_M']
+        for cell in scores['full7250_objective']['references'].values())
+    assert all(c.counts[key]==0 for key in('model_constructions','NN_forwards','model_restores','CUDA_initializations'))
+
+
+def test_report_admitted_policy_exact_body_authenticates_after_mutable_policy_closes(cpu_report_case):
+    c=cpu_report_case;raw=old.base.POLICY.read_bytes()
+    claim={'plan':c.binding,'policy':old.base.ref(old.base.POLICY),'role':execution.REPORT_ROLE,'pid':os.getpid()}
+    body=w._price_report_admitted_policy(c.plan,claim)
+    assert body=={'encoding':'utf-8','sha256':hashlib.sha256(raw).hexdigest(),'json_text':raw.decode('utf-8')}
+    old.base.POLICY.write_text(json.dumps({'closed':True})+'\n')
+    admitted=execution.require_report_admitted_policy(c.plan,claim,body)
+    assert admitted==c.report_policy and old.base.ref(old.base.POLICY)!=claim['policy']
+
+
+@pytest.mark.parametrize('fault',['encoding','SHA','non_JSON','gate_bool','count_bool','remaining_float','global_truthy'])
+def test_report_embedded_admitted_policy_rejects_tampering(cpu_report_case,fault):
+    c=cpu_report_case;claim={'plan':c.binding,'policy':old.base.ref(old.base.POLICY),'role':execution.REPORT_ROLE,'pid':os.getpid()}
+    body=w._price_report_admitted_policy(c.plan,claim)
+    if fault=='encoding':body['encoding']='UTF-16'
+    elif fault=='SHA':body['sha256']='f'*64
+    else:
+        value=copy.deepcopy(c.report_policy)
+        if fault=='gate_bool':value[c.plan['stage']]['execution_authorized']=1
+        elif fault=='count_bool':value[c.plan['stage']]['claimed_invocations']=False
+        elif fault=='remaining_float':value[c.plan['stage']]['remaining_invocations']=1.
+        elif fault=='global_truthy':value[execution.FLAGS[0]]=0
+        body['json_text']='{malformed'if fault=='non_JSON'else json.dumps(value,sort_keys=True)+'\n'
+        body['sha256']=hashlib.sha256(body['json_text'].encode()).hexdigest();claim['policy']['sha256']=body['sha256']
+    with pytest.raises((ValueError,KeyError)):
+        execution.require_report_admitted_policy(c.plan,claim,body)

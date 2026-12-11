@@ -153,7 +153,7 @@ case "$GX1_TRAINER_EXECUTION_MODE" in
 esac
 if [[ "$GX1_CAPPED_CLASS" == producer \
   && ( "$GX1_TRAINER_EXECUTION_MODE" != cuda_producer || "$GX1_TRAINER_DEVICE" != cuda ) \
-  && ! ( ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true ) && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical ) ]]; then
+  && ! ( ( "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true || "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT:-false}" == true ) && "$GX1_TRAINER_DEVICE" == cpu && "$GX1_TRAINER_EXECUTION_MODE" == canonical ) ]]; then
   die "producer cgroup is reserved here for CUDA inference only"
 fi
 if [[ "$GX1_CAPPED_CLASS" == trainer && "$GX1_TRAINER_EXECUTION_MODE" == cuda_producer ]]; then
@@ -538,7 +538,7 @@ if [[ -n "$benchmark_scope" || -n "$benchmark_sha" ]]; then
     benchmark_claimed=true
   fi
 fi
-if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true ]]; then
+if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true || "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT:-false}" == true ]]; then
   assert_safe_telemetry preflight
 fi
 
@@ -622,7 +622,7 @@ while child_process_exists; do
     fi
   fi
   child_process_exists || break
-  if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true ]]; then
+  if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true || "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT:-false}" == true ]]; then
     if ! read_gpu_telemetry; then
       terminate_child_group telemetry_unavailable
       child_pid=
@@ -663,7 +663,7 @@ while child_process_exists; do
     fi
   fi
   if (( now_uptime - last_heartbeat_uptime >= 30 )); then
-    if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true ]]; then
+    if [[ "$GX1_TRAINER_DEVICE" == cuda || "${GX1_NATIVE_TA_STRUCTURED_CALIBRATION:-false}" == true || "${GX1_NATIVE_FROZEN_POOL_CPU_REVIEW:-false}" == true || "${GX1_NATIVE_OOF_CPU_DATA:-false}" == true || "${GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT:-false}" == true ]]; then
       printf '[trainer_safety_heartbeat] stage=%s stage_elapsed_seconds=%s core_temp_c=%s memory_temp_c=%s memory_observed=%s power_draw_w=%s power_limit_w=%s memory_used_mib=%s\n' \
         "$stage_name" "$stage_elapsed" "$core_temp" "$memory_temp" "$memory_observed" "$power_draw" "$power_limit" "$memory_used" >&2
       guard_log "event=heartbeat stage=$stage_name stage_elapsed_seconds=$stage_elapsed core_temp_c=$core_temp memory_temp_c=$memory_temp memory_observed=$memory_observed power_draw_w=$power_draw power_limit_w=$power_limit memory_used_mib=$memory_used $(host_telemetry_fields)"
