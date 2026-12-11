@@ -259,8 +259,11 @@ def test_host_memory_and_maintenance_use_real_windows_sources_and_fail_closed() 
     for marker in ('SystemSetupInProgress', 'OOBEInProgress', 'RebootPending', 'RebootRequired', 'RebootInProgress'):
         assert marker in service
     assert "Name='MoUsoCoreWorker.exe'" in service and "Name='TiWorker.exe'" in service
-    assert 'Worker presence is a conservative proxy' in service
-    assert 'not a claim to know every update phase or to prevent future OS restarts' in service
+    resources = service.split('function Get-HostResourceTelemetry {', 1)[1].split('function Format-CanonicalFloat {', 1)[0]
+    assert 'maintenance_active = [bool]($setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)' in resources
+    assert '$workers.Count -gt 0' not in resources
+    assert 'maintenance_snapshot = New-MaintenanceWitnessSnapshot -Workers $workers -Setup $setup -CbsPending $cbs -WuRequired $wu -Rebooting $rebooting' in resources
+    assert 'cbs_reboot_pending = [bool]$cbs' in resources and 'wu_reboot_required = [bool]$wu' in resources
     assert 'Write-BridgeResponse -Context $context -StatusCode 503' in service
 
 

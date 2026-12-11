@@ -3,6 +3,7 @@ from pathlib import Path
 import base64
 import hashlib
 import json
+import re
 import subprocess
 
 import pytest
@@ -16,8 +17,29 @@ def service_source():
     return INSTALLER.read_text().split("$serviceSource = @'\n", 1)[1].split("\n'@\n", 1)[0]
 
 
+TRACE_BLOCK = re.compile(r'(?m)^[ \t]*# GX1_REQUEST_TRACE_BEGIN ([a-z_]+)\n.*?^[ \t]*# GX1_REQUEST_TRACE_END \1\n', re.DOTALL)
+
+
+def test_request_phase_trace_is_local_monotonic_threshold_free_and_has_no_extra_fsync():
+    source = INSTALLER.read_text(); service = service_source()
+    blocks = list(TRACE_BLOCK.finditer(service))
+    assert [match.group(1) for match in blocks] == [
+        'accept', 'request', 'parse', 'nvidia', 'lhm', 'cpu', 'host_resources', 'payload',
+        'sign', 'response_json', 'witness', 'http_write', 'catch', 'error_response', 'finally']
+    trace = ''.join(match.group(0) for match in blocks)
+    assert trace.count('Write-Information -MessageData') == 1
+    assert 'request_nonce = $nonce' in trace and 'Stopwatch]::Frequency' in trace
+    assert 'failed_phase = $requestTrace.phase' in trace and 'GetType().FullName' in trace
+    for forbidden in ('Flush(', 'FileStream', 'Add-Content', 'Out-File', 'Set-Content', 'Start-Sleep',
+                      'Get-CimInstance', 'GetRSAPrivateKey', 'SignData', 'Timeout', 'Retry', '2000', '2.0'):
+        assert forbidden not in trace
+    # Every preexisting installer/server byte remains outside these explicit trace additions.
+    original = subprocess.check_output(['git', 'show', 'a63694b6a:scripts/windows/Install-GX1-HostTelemetryBridge.ps1'], cwd=REPO, text=True)
+    assert TRACE_BLOCK.sub('', source) == original
+
+
 def test_classification_changes_only_declared_predicates_and_preserves_other_installer_wire_bytes():
-    source = INSTALLER.read_text()
+    source = TRACE_BLOCK.sub('', INSTALLER.read_text())
     for before, after in (("    $reasons = @($rows | ForEach-Object { 'worker:' + $_.name + ':' + $_.pid })", '    $reasons = @()'), ('    $derived = [bool](@($facts.workers).Count -gt 0 -or $facts.system_setup_in_progress -ne 0 -or $facts.oobe_in_progress -ne 0 -or $facts.reboot_in_progress)', '    $derived = [bool]($facts.system_setup_in_progress -ne 0 -or $facts.oobe_in_progress -ne 0 -or $facts.reboot_in_progress)'), ('    # Worker presence is a conservative proxy, including an idle worker. It is\n    # not a claim to know every update phase or to prevent future OS restarts.', '    # Worker identities are observations, including idle background workers.\n    # Only actual setup or reboot-in-progress contributes to maintenance_active.'), ('        maintenance_active = [bool]($workers.Count -gt 0 -or $setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)', '        maintenance_active = [bool]($setup.SystemSetupInProgress -ne 0 -or $setup.OOBEInProgress -ne 0 -or $rebooting)')):
         assert source.count(after) == 1
         source = source.replace(after, before, 1)
@@ -81,6 +103,9 @@ foreach($function in $functions){Invoke-Expression $function.Extent.Text}
 $handlers=@($ast.FindAll({param($node) $node -is [Management.Automation.Language.TryStatementAst] -and $node.Body.Statements[0].Extent.Text -eq '$nonce = Require-RequestNonce -Request $context.Request'},$true))
 if($handlers.Count -ne 1){throw 'Exact request handler missing'}
 $script:Handler=$handlers[0].Extent.Text.Replace('$PSScriptRoot','$script:TestJournalRoot')
+$setupMatch=[regex]::Match($source,'(?ms)^        # GX1_REQUEST_TRACE_BEGIN request\r?\n(.*?)^        # GX1_REQUEST_TRACE_END request\r?\n');if(-not $setupMatch.Success){throw 'Exact request trace setup missing'}
+$script:TraceSetup=$setupMatch.Groups[1].Value
+$script:TraceLines=[Collections.Generic.List[string]]::new();$script:TraceFault=$null;$script:TraceCases=[Collections.Generic.List[string]]::new()
 $script:HostPhysicalTotalBytes=[uint64](64GB)
 $invariant=[Globalization.CultureInfo]::InvariantCulture
 $responseSchema='gx1_host_resource_telemetry_v2'
@@ -96,7 +121,7 @@ function New-Worker($name='TiWorker.exe') {
 }
 function Get-CimInstance {
     param($ClassName,$Filter,$ErrorAction)
-    if($ClassName -eq 'Win32_PerfRawData_PerfOS_Memory'){$script:Counts.memory++;return [pscustomobject]@{AvailableBytes=[uint64](40GB);CommittedBytes=[uint64](20GB);CommitLimit=[uint64](68GB)}}
+    if($ClassName -eq 'Win32_PerfRawData_PerfOS_Memory'){$script:Counts.memory++;if($script:TraceFault -eq 'host_resources'){throw 'synthetic host resources failure'};return [pscustomobject]@{AvailableBytes=[uint64](40GB);CommittedBytes=[uint64](20GB);CommitLimit=[uint64](68GB)}}
     if($ClassName -eq 'Win32_Process'){
         $script:Counts.workers++
         Assert-Test ($Filter -eq "Name='TiWorker.exe' OR Name='MoUsoCoreWorker.exe' OR Name='SetupHost.exe' OR Name='SetupPrep.exe' OR Name='WindowsUpdateBox.exe' OR Name='wuauclt.exe'") 'worker filter changed'
@@ -119,19 +144,32 @@ function Test-Path {
         default{throw 'Unexpected live registry query'}
     }
 }
-function Require-RequestNonce {param($Request) return $script:Nonce}
-function Get-NativeGpuTelemetry {return [pscustomobject]@{uuid='GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29';core_temp_c=31.;power_draw_w=22.;power_limit_w=200.;memory_used_mib=79}}
-function Get-MemoryJunctionTemperature {param($Computer) return 38.}
-function Get-CpuResourceTelemetry {param($Computer) return [pscustomobject]@{cpu_max_temp_c=29.;cpu_package_power_w=8.}}
-function Sign-BridgePayload {param($Rsa,$Payload) return 'synthetic-signature-no-key-access'}
-function Write-BridgeResponse {param($Context,$StatusCode,$Body) $script:ResponseStatus=$StatusCode;$script:ResponseBody=$Body}
+function Require-RequestNonce {param($Request) if($script:TraceFault -in @('parse','error_response')){throw 'synthetic parse failure'};return $script:Nonce}
+function Get-NativeGpuTelemetry { if($script:TraceFault -eq 'nvidia'){throw 'synthetic nvidia failure'};return [pscustomobject]@{uuid='GPU-8c6ac5f1-4254-6cec-9780-44b019cafd29';core_temp_c=31.;power_draw_w=22.;power_limit_w=200.;memory_used_mib=79}}
+function Get-MemoryJunctionTemperature {param($Computer) if($script:TraceFault -eq 'lhm'){throw 'synthetic lhm failure'}; return 38.}
+function Get-CpuResourceTelemetry {param($Computer) if($script:TraceFault -eq 'cpu'){throw 'synthetic cpu failure'}; return [pscustomobject]@{cpu_max_temp_c=29.;cpu_package_power_w=8.}}
+function Sign-BridgePayload {param($Rsa,$Payload) if($script:TraceFault -eq 'sign'){throw 'synthetic sign failure'}; return 'synthetic-signature-no-key-access'}
+function Write-BridgeResponse {param($Context,$StatusCode,$Body) if(($script:TraceFault -eq 'http_write' -and $StatusCode -eq 200) -or ($script:TraceFault -eq 'error_response' -and $StatusCode -eq 503)){throw 'synthetic HTTP write failure'};$script:ResponseStatus=$StatusCode;$script:ResponseBody=$Body}
+function Write-Information {param($MessageData,$InformationAction) $prefix='gx1-host-telemetry-phase: ';Assert-Test ($MessageData.StartsWith($prefix) -and $InformationAction -eq 'Continue') 'unexpected information stream';$script:TraceLines.Add($MessageData.Substring($prefix.Length))}
+function Assert-Trace($expected,$nonce) {
+    $trace=ConvertFrom-Json -InputObject $script:TraceLines[-1]
+    Assert-Test ($trace.schema_version -ceq 'gx1_host_telemetry_request_phase_v1' -and $trace.request_nonce -ceq $nonce -and $trace.stopwatch_frequency -gt 0) 'trace schema nonce or clock'
+    $last=[long]$trace.accept_wait_started_ticks;Assert-Test ($trace.request_accepted_ticks -ge $last) 'accept clock order';$last=[long]$trace.request_accepted_ticks
+    foreach($property in $trace.phase_ends.PSObject.Properties){Assert-Test ($property.Value -ge $last) ('phase clock order '+$property.Name);$last=[long]$property.Value}
+    Assert-Test ($trace.completed_ticks -ge $last -and $trace.response_status_code -eq $expected) 'trace completion response or clock'
+    if($expected -eq 200){Assert-Test ($null -eq $trace.failed_phase -and $null -eq $trace.error_type -and (@($trace.phase_ends.PSObject.Properties.Name)-join ',') -ceq 'parse,nvidia,lhm,cpu,host_resources,payload,sign,response_json,witness,http_write') 'successful trace phases'}else{Assert-Test ($null -ne $trace.failed_phase -and $null -ne $trace.error_type) 'missing failure phase'}
+    return $trace
+}
 function Invoke-Case($case,$name,$expected=200,$reuse=$false) {
     $script:Case=$case;$script:Counts=@{memory=0;workers=0;setup=0;registry=0}
     if(-not $reuse){$script:MaintenanceWitnessState=$null;$script:TestJournalRoot=[IO.Path]::Combine($script:Base,$name);$null=[IO.Directory]::CreateDirectory($script:TestJournalRoot)}
     $script:ResponseStatus=0;$script:Nonce=('a'*64)
     $context=[pscustomobject]@{Request=[pscustomobject]@{}}
     $computer=$null;$rsa=$null
-    Invoke-Expression $script:Handler
+    $acceptStartedTicks=[Diagnostics.Stopwatch]::GetTimestamp();Invoke-Expression $script:TraceSetup
+    $priorTraces=$script:TraceLines.Count;Invoke-Expression $script:Handler
+    Assert-Test ($script:TraceLines.Count -eq $priorTraces+1) 'one trace per request'
+    $null=Assert-Trace $expected $script:Nonce
     Assert-Test ($script:ResponseStatus -eq $expected) ($name+' response '+$script:ResponseStatus)
     Assert-Test ($script:Counts.memory -eq 1 -and $script:Counts.workers -in @(0,1) -and $script:Counts.setup -eq 1 -and $script:Counts.registry -le 3) ($name+' multiple source queries')
     if($expected -eq 200){Assert-Test ($script:Counts.workers -eq 1 -and $script:Counts.registry -eq 3) ($name+' missing source snapshot')}
@@ -222,7 +260,23 @@ try {
     $json=ConvertTo-MaintenanceWitnessJson -Value ([pscustomobject][ordered]@{quoted='a"b';empty=@();none=$null;value=$false})
     Assert-Test ((ConvertFrom-Json $json).quoted -ceq 'a"b') 'strict JSON escaping failed'
     $script:Passed.Add('strict-json')
-    [pscustomobject]@{status='PASS_SYNTHETIC_POWERSHELL_MAINTENANCE_WITNESS';cases=@($script:Passed);case_count=$script:Passed.Count;actual_CIM_registry_or_key_queries=0;live_workers_spawned=0;service_or_installer_launched=$false}|ConvertTo-Json -Compress -Depth 5
+    foreach($failure in @('parse','nvidia','lhm','cpu','host_resources','sign','http_write','error_response')){
+        $script:TraceFault=$failure;$script:Case=New-Case;$script:Counts=@{memory=0;workers=0;setup=0;registry=0}
+        $script:TestJournalRoot=[IO.Path]::Combine($script:Base,'trace-'+$failure);$null=[IO.Directory]::CreateDirectory($script:TestJournalRoot);$script:MaintenanceWitnessState=$null
+        $script:Nonce=('c'*64);$context=[pscustomobject]@{Request=[pscustomobject]@{}};$computer=$null;$rsa=$null
+        $acceptStartedTicks=[Diagnostics.Stopwatch]::GetTimestamp();Invoke-Expression $script:TraceSetup
+        $priorTraces=$script:TraceLines.Count;$threw=$false
+        try{Invoke-Expression $script:Handler}catch{$threw=$true}
+        Assert-Test ($script:TraceLines.Count -eq $priorTraces+1) ('failure omitted finally trace '+$failure)
+        $nonce=if($failure -in @('parse','error_response')){$null}else{$script:Nonce}
+        $status=if($failure -eq 'error_response'){$null}else{503};$trace=Assert-Trace $status $nonce
+        Assert-Test ($threw -eq ($failure -eq 'error_response')) ('failure propagation changed '+$failure)
+        Assert-Test ($trace.failed_phase -eq $(if($failure -eq 'error_response'){'parse'}else{$failure})) ('wrong failure phase '+$failure)
+        if($failure -eq 'error_response'){Assert-Test ($trace.phase -eq 'error_response') '503 write failure phase lost'}
+        $script:TraceCases.Add($failure)
+    }
+    $script:TraceFault=$null;$script:Passed.Add('request-phase-success-and-eight-failure-paths')
+    [pscustomobject]@{status='PASS_SYNTHETIC_POWERSHELL_MAINTENANCE_WITNESS';cases=@($script:Passed);case_count=$script:Passed.Count;request_phase_trace_cases=@($script:TraceCases);request_phase_trace_count=$script:TraceLines.Count;actual_CIM_registry_or_key_queries=0;live_workers_spawned=0;service_or_installer_launched=$false}|ConvertTo-Json -Compress -Depth 5
 } finally {
     if([IO.Directory]::Exists($script:Base)){[IO.Directory]::Delete($script:Base,$true)}
 }
@@ -246,4 +300,6 @@ def test_actual_powershell_snapshot_and_request_handler_with_synthetic_sources(t
     assert report['case_count'] >= 35 and len(set(report['cases'])) == report['case_count']
     assert report['actual_CIM_registry_or_key_queries'] == report['live_workers_spawned'] == 0
     assert report['service_or_installer_launched'] is False
+    assert report['request_phase_trace_cases'] == ['parse','nvidia','lhm','cpu','host_resources','sign','http_write','error_response']
+    assert report['request_phase_trace_count'] > len(report['request_phase_trace_cases'])
     print(json.dumps(report, sort_keys=True))

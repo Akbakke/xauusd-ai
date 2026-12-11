@@ -291,3 +291,210 @@ def test_run_preflight_cannot_create_root_claim_decode_payload_or_construct_mode
     result=w.run(path,binding['sha256'],preflight=True)
     assert result['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL'
     assert calls==[('inspect',False),('require','data',bound)]and bound['payload_guard']['enabled']is False
+
+
+@pytest.fixture
+def early_capture_case(price_case,tmp_path,monkeypatch):
+    """Tiny CPU execution seam with real NPZ/PT publication, never native/CUDA."""
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    spec=spec_from(price_case);truth=price_case[2];rows=spec['FIT_rows'];events=[]
+    root=tmp_path/execution.NAMES['initial'];root.mkdir()
+    def put(name,value):
+        path=tmp_path/name
+        raw=value if isinstance(value,bytes)else(json.dumps(value,sort_keys=True,allow_nan=False)+'\n').encode()
+        path.write_bytes(raw)
+        return {'path':str(path),'sha256':hashlib.sha256(raw).hexdigest()}
+    policy=put('POLICY.json',{'fixture':'admitted'});monkeypatch.setattr(old.base,'POLICY',Path(policy['path']))
+    monkeypatch.setattr(execution,'EVIDENCE',tmp_path)
+    process={'pid':os.getpid(),'start_ticks':123,'wsl_boot_id':'synthetic-boot','physical_windows_boot_id':20}
+    monkeypatch.setattr(core,'checkpoint_process_identity',lambda:copy.deepcopy(process))
+    initial_rng=torch.get_rng_state().clone()
+    monkeypatch.setattr(core,'training_rng',lambda:{'torch_cpu':torch.get_rng_state().clone()})
+    outside={'unchanged':True}
+    def state(model):
+        return {'state':core.state_sha(model.state_dict()),'full_RNG':core.state_sha(core.training_rng()),
+            'modes':{k:v.training for k,v in model.named_modules()},'nonpersistent_buffers':core.state_sha({}),
+            'grad_none':all(p.grad is None for p in model.parameters()),'CUDA_initialized':True}
+    monkeypatch.setattr(old,'_state',state);monkeypatch.setattr(old,'_outside',lambda model:copy.deepcopy(outside))
+    class Tiny(nn.Module):
+        def __init__(self):
+            super().__init__();self.marker=nn.Parameter(torch.zeros(()))
+        @property
+        def research_objective(self):return copy.deepcopy(spec)
+        def trainable_named_parameters(self):return tuple(self.named_parameters())
+        def load_state_dict(self,*args,**kwargs):
+            result=super().load_state_dict(*args,**kwargs);events.append('checkpoint_restored');return result
+    tiny=Tiny();runtime={'gpu':{'fixture':'CPU seam only'},'CUBLAS_WORKSPACE_CONFIG':':4096:8',
+        'deterministic_algorithms':True,'cudnn_deterministic':True,'cudnn_benchmark':False,
+        'matmul_allow_tf32':False,'cudnn_allow_tf32':False,'autocast':False,'parameter_dtype':'float32','device':'cuda:0'}
+    monkeypatch.setattr(core,'future_cuda_seed_and_runtime',lambda plan:copy.deepcopy(runtime))
+    limits=execution.role_limits('initial');batches=(rows+95)//96
+    limits.update(NN_forwards=batches,forward_rows=rows,provider_packet_gathers=batches,native_projection_calls=batches)
+    inputs={key:put(key+'.npz',b'fixture never decoded')for key in
+        ('feature_archive','target_arrays','direction_path_target_arrays','price_fact_target_arrays')}
+    inputs.update(normalization=put('normalization.json',{'fixture':True}),scope_authorization=put('scope.json',{'fixture':True}))
+    q=put('Q.json',{'fixture':'qualified source only'})
+    plan={'role':'initial','name':execution.NAMES['initial'],'output_root':str(root),'model_function':execution.MODEL_FUNCTION,
+        'source_commit':'b'*40,'source_qualification':q,'source_owners':{'fixture.py':'c'*64},'source_owner_count':1,
+        'inputs':inputs,'recipe':{'seed':7},'execution':execution.execution_profile('initial'),'limits':limits,
+        'metadata':{'model_contract':spec,'runtime':{'gpu':runtime['gpu'],'wsl_boot_id':process['wsl_boot_id'],
+            'physical_windows_boot_id':process['physical_windows_boot_id']}}}
+    binding=put('INITIAL_PLAN.json',plan)
+    claim={'plan':binding,'policy':policy,'role':'initial','pid':os.getpid(),'execution':{
+        'plan':binding,'role':'initial','preflight':False,'execution':plan['execution'],'initial_baseline_authority_granted':True,
+        'training_authority_granted':False,'bounded_update_authority_granted':False,'scientific_fit_authority_granted':False,'power_proof':{'exact_power_verified_before_NN':True,'target_power_limit_w':200}}}
+    (root/'CLAIM.json').write_text(json.dumps(claim,sort_keys=True)+'\n')
+    ctx={'rows':rows,'target':{key:truth[key].copy()for key in('issue_ns','source_rows')}}
+    pending={'NN_forwards','forward_rows','provider_packet_gathers','native_projection_calls','model_constructions',
+        'prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations',
+        'checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips','model_restores','score_calls'}
+    def context(plan,docs,counts):
+        for key,value in limits.items():
+            if key not in pending:counts[key]=value
+        return ctx
+    monkeypatch.setattr(w,'_price_context',context);monkeypatch.setattr(w,'_build_price_model',lambda *args:tiny)
+    def forward(model,context,take,counts):
+        old._count(counts,'provider_packet_gathers');old._count(counts,'NN_forwards');old._count(counts,'forward_rows',len(take))
+        return {key:torch.from_numpy(np.broadcast_to(value,(len(take),*value.shape)).copy())for key,value in expected_factory(spec).items()}
+    monkeypatch.setattr(w,'_price_forward',forward)
+    monkeypatch.setattr(model_owner.base,'native_direction_path_projection',lambda output,chunk_rows:
+        {key:torch.zeros((len(output['activity_logits']),5),dtype=torch.float64)for key in old.DYNAMIC_KEYS})
+    monkeypatch.setattr(w,'_source',lambda plan:events.append('source_bookend'))
+    publish_npz=old._publish_direction_path_npz;publish_checkpoint=core.publish_checkpoint
+    def save_npz(*args):
+        result=publish_npz(*args);events.append('NPZ_readback');return result
+    def save_checkpoint(*args):
+        result=publish_checkpoint(*args);events.append('checkpoint_published');return result
+    monkeypatch.setattr(old,'_publish_direction_path_npz',save_npz);monkeypatch.setattr(core,'publish_checkpoint',save_checkpoint)
+    def scores(prediction,context,counts,destination):
+        events.append('score')
+        assert (destination/'INITIAL_PREDICTIONS.npz').is_file()and(destination/'INITIAL.pt').is_file()
+        assert counts['checkpoint_readbacks']==counts['model_restores']==1
+        old._count(counts,'score_calls',4)
+        return {'fixture_scores':True}
+    monkeypatch.setattr(w,'_price_readout',scores)
+    case=SimpleNamespace(plan=plan,binding=binding,root=root,ctx=ctx,model=tiny,events=events,runtime=runtime,
+        process=process,outside=outside,counts=dict.fromkeys(limits,0),core=core,forward=forward,policy=policy)
+    yield case
+    torch.set_rng_state(initial_rng)
+
+
+def test_actual_capture_archive_and_checkpoint_readback_precede_first_score(early_capture_case):
+    c=early_capture_case;report=w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
+    assert c.events.index('NPZ_readback')<c.events.index('checkpoint_published')<c.events.index('checkpoint_restored')<c.events.index('score')
+    assert c.events.count('NPZ_readback')==c.events.count('checkpoint_published')==1
+    assert c.counts==c.plan['limits']
+    checkpoint=torch.load(c.root/'INITIAL.pt',map_location='cpu',weights_only=True)
+    capture=checkpoint['forward_capture'];body=copy.deepcopy(capture);digest=body.pop('contract_sha256')
+    assert hashlib.sha256(json.dumps(body,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()==digest
+    assert capture['plan']==c.binding and capture['claim_document']['plan']==c.binding and capture['policy']==c.policy
+    assert capture['inputs']==c.plan['inputs']and capture['source_qualification']==c.plan['source_qualification']
+    assert capture['source_owners']==c.plan['source_owners']and capture['seed']==c.plan['recipe']['seed']
+    assert capture['process']==c.process and capture['runtime']==c.runtime
+    original_policy=capture['admitted_policy']['json_text'].encode(capture['admitted_policy']['encoding'])
+    assert original_policy==Path(c.policy['path']).read_bytes()
+    assert hashlib.sha256(original_policy).hexdigest()==capture['admitted_policy']['sha256']==capture['policy']['sha256']
+
+    assert capture['counts_before_checkpoint']['score_calls']==capture['counts_before_checkpoint']['checkpoint_readbacks']==0
+    assert capture['counts_before_checkpoint']['prediction_archive_readbacks']==1
+    assert capture['complete_baseline']is capture['training_authority']is False
+    assert capture['producer_checkpoint_readback_claimed_by_this_seal']is False
+    assert report['readout']['forward_capture']['producer_checkpoint_readback_verified']is True
+    assert c.core.state_sha(checkpoint['model_state'])==capture['factory']['factory_state']['state']
+    assert c.core.state_sha(checkpoint['rng_state'])==capture['factory']['factory_state']['full_RNG']
+    arrays=report['readout']['prediction'];assert arrays==capture['prediction']and len(arrays['array_headers'])==16
+    with np.load(c.root/'INITIAL_PREDICTIONS.npz',allow_pickle=False)as archive_data:
+        assert set(archive_data.files)==set(arrays['array_headers'])
+        assert archive_data['joint_path_prediction_valid'].dtype==np.bool_
+        for key,header in arrays['array_headers'].items():
+            value=archive_data[key]
+            assert header=={'shape':list(value.shape),'dtype':value.dtype.str,'sha256':hashlib.sha256(value.tobytes()).hexdigest()}
+    assert len(execution.output_names('initial'))==26 and execution.physical_io(c.plan)['total_payload_opens']==18
+    assert not(c.root/'RESULT.json').exists()and not(c.root/'TERMINAL.json').exists()
+    # Root can later close its mutable policy without losing the actual admission bytes.
+    Path(c.policy['path']).write_text('{"fixture":"closed consumed"}\n')
+    persisted=torch.load(c.root/'INITIAL.pt',map_location='cpu',weights_only=True)['forward_capture']
+    assert persisted['admitted_policy']['json_text'].encode('utf-8')==original_policy
+    assert hashlib.sha256(original_policy).hexdigest()==persisted['claim_document']['policy']['sha256']
+
+
+def test_scorer_failure_preserves_actual_arrays_and_own_state_without_a_complete_baseline(early_capture_case,price_case,monkeypatch):
+    c=early_capture_case
+    def fail(*args):raise RuntimeError('scorer stopped after authenticated capture')
+    monkeypatch.setattr(w,'_price_readout',fail)
+    with pytest.raises(RuntimeError,match='scorer stopped'):w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
+    assert(c.root/'INITIAL_PREDICTIONS.npz').is_file()and(c.root/'INITIAL.pt').is_file()
+    checkpoint=torch.load(c.root/'INITIAL.pt',map_location='cpu',weights_only=True)
+    assert checkpoint['forward_capture']['complete_baseline']is False
+    assert c.counts['score_calls']==0 and c.counts['checkpoint_readbacks']==1
+    assert not(c.root/'RESULT.json').exists()and not(c.root/'TERMINAL.json').exists()
+    # Existing consumer remains fail-closed; a capture cannot replace its COMPLETE chain.
+    plan,docs,_=initial_case(price_case);docs['initial_result']['complete']=False
+    docs['initial_result']['readout']['forward_capture']=checkpoint['forward_capture']
+    docs['initial_terminal']['status']='FAILED_CONSUMED'
+    def forbidden_decode(*args):raise AssertionError('incomplete capture must fail before archive decoding')
+    monkeypatch.setattr(archive,'decode_npz',forbidden_decode)
+    with pytest.raises(ValueError,match='AUTHENTIC_OWN_INITIAL_CHAIN'):
+        w._price_initial_constants(plan,docs,c.ctx,{})
+
+
+@pytest.mark.parametrize('fault',['forward','state','RNG','outside'])
+def test_forward_failure_or_bookend_mutation_has_no_capture_seal(early_capture_case,monkeypatch,fault):
+    c=early_capture_case
+    def forward(*args):
+        if fault=='forward':raise RuntimeError('synthetic forward failure')
+        result=c.forward(*args)
+        if fault=='state':c.model.marker.data.add_(1)
+        elif fault=='RNG':torch.rand(1)
+        else:c.outside['unchanged']=False
+        return result
+    monkeypatch.setattr(w,'_price_forward',forward)
+    with pytest.raises((RuntimeError,ValueError)):w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
+    assert not(c.root/'INITIAL_PREDICTIONS.npz').exists()and not(c.root/'INITIAL.pt').exists()
+    assert 'score'not in c.events
+
+
+@pytest.mark.parametrize('fault',['claim','policy','plan','source_Q','input','archive','axis_header','output_header','counts','bool_count','state','RNG','outside','boot'])
+def test_early_capture_authentication_rejects_tampering_before_checkpoint(early_capture_case,monkeypatch,fault):
+    c=early_capture_case;capture=w._price_capture
+    def changed(*args):
+        prediction,packet=capture(*args)
+        if fault in('claim','policy','plan','source_Q'):
+            path={'claim':c.root/'CLAIM.json','policy':Path(c.policy['path']),'plan':Path(c.binding['path']),
+                'source_Q':Path(c.plan['source_qualification']['path'])}[fault]
+            path.write_text('{"tampered":true}\n')
+        elif fault=='input':Path(c.plan['inputs']['feature_archive']['path']).write_bytes(b'changed fixture')
+        elif fault=='archive':
+            with(c.root/'INITIAL_PREDICTIONS.npz').open('ab')as f:f.write(b'changed')
+        elif fault=='axis_header':packet['readout']['prediction']['array_headers']['issue_ns']['sha256']='f'*64
+        elif fault=='output_header':packet['readout']['prediction']['array_headers'].pop(w.PRICE_KEYS[-1])
+        elif fault=='counts':c.counts['NN_forwards']-=1
+        elif fault=='bool_count':c.counts['NN_forwards']=True
+        elif fault=='state':c.model.marker.data.add_(1)
+        elif fault=='RNG':torch.rand(1)
+        elif fault=='outside':c.outside['unchanged']=False
+        else:c.process['physical_windows_boot_id']+=1
+        return prediction,packet
+    monkeypatch.setattr(w,'_price_capture',changed)
+    with pytest.raises((ValueError,KeyError)):
+        w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
+    assert not(c.root/'INITIAL.pt').exists()and 'score'not in c.events
+
+
+@pytest.mark.parametrize('fault',['model_state','rng_state','capture_metadata','named_modes','admitted_policy'])
+def test_checkpoint_disk_readback_checks_actual_tree_before_any_scorer(early_capture_case,monkeypatch,fault):
+    c=early_capture_case;publish=c.core.publish_checkpoint
+    def changed(path,capsule):
+        binding=publish(path,capsule);value=torch.load(path,map_location='cpu',weights_only=True)
+        if fault=='model_state':value['model_state']['marker'].add_(1)
+        elif fault=='rng_state':value['rng_state']['torch_cpu'][0]^=1
+        elif fault=='capture_metadata':value['forward_capture']['seed']+=1
+        elif fault=='admitted_policy':value['forward_capture']['admitted_policy']['json_text']='{}'
+        else:value['named_modes']['']=not value['named_modes']['']
+        torch.save(value,path)
+        return binding
+    monkeypatch.setattr(c.core,'publish_checkpoint',changed)
+    with pytest.raises(ValueError,match='INITIAL_DISK_TREE'):
+        w.execute_initial(c.plan,c.binding,c.root,{},c.counts)
+    assert(c.root/'INITIAL_PREDICTIONS.npz').is_file()and 'score'not in c.events
+    assert c.counts['checkpoint_readbacks']==c.counts['model_restores']==0

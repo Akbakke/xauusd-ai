@@ -734,13 +734,43 @@ $listener.Prefixes.Add("http://127.0.0.1:$Port/gx1/v1/telemetry/")
 try {
     $listener.Start()
     while ($listener.IsListening) {
+        # GX1_REQUEST_TRACE_BEGIN accept
+        $acceptStartedTicks = [System.Diagnostics.Stopwatch]::GetTimestamp()
+        # GX1_REQUEST_TRACE_END accept
         $context = $listener.GetContext()
+        # GX1_REQUEST_TRACE_BEGIN request
+        $requestTrace = [ordered]@{schema_version = 'gx1_host_telemetry_request_phase_v1'; request_nonce = $null;
+            stopwatch_frequency = [System.Diagnostics.Stopwatch]::Frequency; accept_wait_started_ticks = $acceptStartedTicks;
+            request_accepted_ticks = [System.Diagnostics.Stopwatch]::GetTimestamp(); phase = 'parse';
+            phase_ends = [ordered]@{}; failed_phase = $null; error_type = $null; response_status_code = $null; completed_ticks = $null}
+        # GX1_REQUEST_TRACE_END request
         try {
             $nonce = Require-RequestNonce -Request $context.Request
+            # GX1_REQUEST_TRACE_BEGIN parse
+            $requestTrace.request_nonce = $nonce
+            $requestTrace.phase_ends['parse'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'nvidia'
+            # GX1_REQUEST_TRACE_END parse
             $native = Get-NativeGpuTelemetry
+            # GX1_REQUEST_TRACE_BEGIN nvidia
+            $requestTrace.phase_ends['nvidia'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'lhm'
+            # GX1_REQUEST_TRACE_END nvidia
             $memory = Get-MemoryJunctionTemperature -Computer $computer
+            # GX1_REQUEST_TRACE_BEGIN lhm
+            $requestTrace.phase_ends['lhm'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'cpu'
+            # GX1_REQUEST_TRACE_END lhm
             $cpu = Get-CpuResourceTelemetry -Computer $computer
+            # GX1_REQUEST_TRACE_BEGIN cpu
+            $requestTrace.phase_ends['cpu'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'host_resources'
+            # GX1_REQUEST_TRACE_END cpu
             $hostResources = Get-HostResourceTelemetry
+            # GX1_REQUEST_TRACE_BEGIN host_resources
+            $requestTrace.phase_ends['host_resources'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'payload'
+            # GX1_REQUEST_TRACE_END host_resources
             $observed = [int64][Math]::Floor(
                 ([System.Diagnostics.Stopwatch]::GetTimestamp() * 1000.0) / [System.Diagnostics.Stopwatch]::Frequency
             )
@@ -774,15 +804,51 @@ try {
                 $maintenanceField
             ) -join "`n"
             $payload += "`n"
+            # GX1_REQUEST_TRACE_BEGIN payload
+            $requestTrace.phase_ends['payload'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'sign'
+            # GX1_REQUEST_TRACE_END payload
             $signature = Sign-BridgePayload -Rsa $rsa -Payload $payload
+            # GX1_REQUEST_TRACE_BEGIN sign
+            $requestTrace.phase_ends['sign'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'response_json'
+            # GX1_REQUEST_TRACE_END sign
             $json = '{"schema_version":"' + $responseSchema + '","request_nonce":"' + $nonce + '","gpu_uuid":"' + $native.uuid + '","core_temp_c":' + $coreField + ',"memory_temp_c":' + $memoryField + ',"power_draw_w":' + $drawField + ',"power_limit_w":' + $limitField + ',"memory_used_mib":' + $native.memory_used_mib + ',"observed_monotonic_ms":' + $observed + ',"cpu_max_temp_c":' + $cpuTempField + ',"cpu_package_power_w":' + $cpuPowerField + ',"host_physical_total_bytes":' + $hostResources.host_physical_total_bytes + ',"host_physical_available_bytes":' + $hostResources.host_physical_available_bytes + ',"host_commit_used_bytes":' + $hostResources.host_commit_used_bytes + ',"host_commit_limit_bytes":' + $hostResources.host_commit_limit_bytes + ',"cbs_reboot_pending":' + $cbsField + ',"wu_reboot_required":' + $wuField + ',"maintenance_active":' + $maintenanceField + ',"signature":"'  + $signature + '"}'
+            # GX1_REQUEST_TRACE_BEGIN response_json
+            $requestTrace.phase_ends['response_json'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'witness'
+            # GX1_REQUEST_TRACE_END response_json
             $null = Write-MaintenanceWitness -HostResources $hostResources -Nonce $nonce -ObservedMonotonicMs $observed -JournalPath (Join-Path $PSScriptRoot 'GX1-HostTelemetryBridgeMaintenance.jsonl')
+            # GX1_REQUEST_TRACE_BEGIN witness
+            $requestTrace.phase_ends['witness'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'http_write'
+            # GX1_REQUEST_TRACE_END witness
             Write-BridgeResponse -Context $context -StatusCode 200 -Body $json
+            # GX1_REQUEST_TRACE_BEGIN http_write
+            $requestTrace.phase_ends['http_write'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.response_status_code = 200
+            # GX1_REQUEST_TRACE_END http_write
         }
         catch {
+            # GX1_REQUEST_TRACE_BEGIN catch
+            $requestTrace.failed_phase = $requestTrace.phase
+            $requestTrace.error_type = $_.Exception.GetType().FullName
+            $requestTrace.phase_ends['catch'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.phase = 'error_response'
+            # GX1_REQUEST_TRACE_END catch
             Write-Warning ("telemetry-unavailable: " + $_.Exception.Message)
             Write-BridgeResponse -Context $context -StatusCode 503 -Body '{"error":"telemetry_unavailable"}'
+            # GX1_REQUEST_TRACE_BEGIN error_response
+            $requestTrace.phase_ends['error_response'] = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            $requestTrace.response_status_code = 503
+            # GX1_REQUEST_TRACE_END error_response
         }
+        # GX1_REQUEST_TRACE_BEGIN finally
+        finally {
+            $requestTrace.completed_ticks = [System.Diagnostics.Stopwatch]::GetTimestamp()
+            Write-Information -MessageData ('gx1-host-telemetry-phase: ' + (ConvertTo-Json -InputObject $requestTrace -Compress -Depth 4)) -InformationAction Continue
+        }
+        # GX1_REQUEST_TRACE_END finally
     }
 }
 finally {
