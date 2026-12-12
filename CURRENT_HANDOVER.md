@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — sensor fixes and frozen diagnosis preparation
+# CURRENT HANDOVER — calendar/QUIET measured; checkpoint diagnosis next
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
@@ -59,6 +59,30 @@ OOM/kill0, maxRSS1474064KiB. Dette er ikke komfortabel minnemargin.
 2originalNPZ/6heleSHApass/4ZIP/10payloadstrømmer; alleSHA/CRC bestod.
 Ingen rawrecopy. E/PRICE_FACT_EDGE_REVIEW_20261212_001.json er sluttreview.
 
+## Fullført ekte kalender-/QUIET-audit
+
+M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001 er COMPLETE/consumed og fysisk
+FINAL/Macverifisert. REPORT99145ab2, receiptc1ff678d, FINALf0741f64/3ef53c0c.
+349aktuelle/343originaleiere var uendret ved terminal;0NN/0fits/0TEST.
+Alle60måneder har beggeprisklasser påalle288lead. InnenmånedUP-AUC(pairvektet)
+er0,513878–0,535694; kalenderforskjeller forklarer ikke hele TRAINsignalet.
+Positive måneder varierer39–56/60 perlead; ingen senere stabilitet hevdes.
+
+SeparatQUIET-NLL/Brier bedres mot beggeoriginalpriorer påalle5×288lead
+påallactivityknown ogmatchedcurrent. D1har13lead utenQUIET; marginal forbedring
+der er ikkeQUIET-gjenkjenning. HardbinærQUIETrecall er fortsattnær0;
+kortpersistens vinner noen H1/H4/D1lead. Hovedprisens negativeproper-skår består.
+Fullt review E/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_REVIEW.json363e2c62
+og tilhørendeREVIEW.txt ec90ed5b bevarer allestøtter ognegativeunntak.
+
+Runtimefasenettermetadata629,394s; RSS363456KiB. Cgrouppeak4GiB/max6695,
+OOM/kill0: ingen komfortabelmargin.3NPZ/43headers/17SHA+CRCpayloadstrømmer/
+9helearkivSHApass; ingenrawrecopy. Source/finalscope ogQ er fysiskbevart.
+NesteeksakteNNdiagnose bruker3lagredecheckpoints×5kildefasteB96paneler,
+15forwards/45VJP/0updates. Design4a908d85 og2småaksemedlemmers SHA/CRCbevis
+5d98d2d4 er publisert;5,673056MB ble lest, ingen prisverdier/klasser.
+NyPLAN/runtime/SOURCE/Mac/admisjon er ennå ikke ferdig. Ingen modelljobbaktiv.
+
 ## Sensorrettelser og aktiv diagnoseforberedelse
 
 Bruker12.12: «Ja, fiks alt dette. Lag deg et mål». Nytt mål og eksakt
@@ -96,8 +120,9 @@ Alle6treningsporterfalse; active/prepared=None; SCIplanen relanseres aldri.
 Ingen ny fit er innrømmet. Ny plan/kildebinding er ikke klargjort;
 original50cSOURCE og funksjonens INITIAL bevares med eget omfang. Frossen prisrangering/AUC, forecastvariasjon og betingede prisproper-scorer
 er nå målt. Neste læringsmetode/design må forhåndsbindes før mer fit.
-Betingede prisproper-scorer er målt; separatQUIETproper-skill mangler. Ikke velg terskel, lead, seed, kalibrator eller checkpointvinner.
-GlobalAUC kan inneholde kalender-/regimeeffekter. Årsforskjeller og
+Betingede prisproper-scorer, kalenderbetingetAUC og separatQUIETproper-skill
+er nå målt påTRAIN med ovennevnte støtte-/klassegrenser. Ikke velg terskel, lead, seed, kalibrator eller checkpointvinner.
+InnenmånedAUC er ogsåpositiv; finere regime-/kildeeffekter er ikke isolert. Årsforskjeller og
 stigendeUP-andel er forenlige med oppoverbias; glemsel,
 negativ transfer og nyttig familie/TF-samvirke er fortsatt ubevist.
 

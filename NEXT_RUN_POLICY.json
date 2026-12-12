@@ -3,7 +3,7 @@
   "canonical_source_repo": "/home/andre2/src/GX1_CURRENT",
   "current_work": {
     "active_plan": null,
-    "current_activity": "FOCUSED_SENSOR_FIXES_AND_DIAGNOSIS_PREPARATION_NO_ACTIVE_MODEL_JOB",
+    "current_activity": "FROZEN_CPU_AUDIT_COMPLETE_NO_ACTIVE_MODEL_JOB",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -12,7 +12,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "SENSOR_FIXES_AND_PREBOUND_FROZEN_DIAGNOSIS",
+      "current_stage": "ORIGINAL_FUNCTION_CHECKPOINT_GRADIENT_DIAGNOSIS_PREPARATION",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1552,13 +1552,29 @@
       },
       "goal_thread_id": "01a2692b-f064-7650-b0e0-29597e6f84e9",
       "known_limits": [
-        "Own full-TRAIN INITIAL and genuine WARM/COLD are qualified for the original7250 function; full chronological TRAIN completed with no primary price gain.",
-        "Original SCI TRAIN ranking is weak; useful family/TF cooperation, isolated cause, separate QUIET proper skill, later generalization and economic edge remain unproven.",
-        "Historical full calendar/first-vintage/asof remains UNKNOWN; sealedTEST, M1 prohibition and closed trading/broker/spending remain."
+        "Original fullTRAIN INITIAL/WARM/COLD are qualified and SCI completed; primary price NLL/Brier failed despite weak conditional TRAIN rank.",
+        "Calendar-conditioned TRAIN ranking and separate QUIET proper scores are measured; 13 D1 leads have no QUIET class and short higherTF persistence can win. No later generalization/economy follows.",
+        "Cause of upward price bias, useful family/TF cooperation, learning progression/forgetting and actual task-gradient effects remain unisolated.",
+        "Full historical calendar/first-vintage/asof UNKNOWN; TEST/M1/trading/broker/spending boundaries remain."
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Complete all-TF causal-test/status fixes, then qualify one frozen-output calendar-AUC/QUIET audit and one original-function checkpoint/gradient diagnosis. Preserve original SCI/INITIAL; no new fit, routing/loss change or TEST adaptation before measured cause and exact admission.",
+      "next_action": "Qualify exact original-function3checkpoint/5B96panel/45VJP diagnosis with fresh actual runtime, SOURCE/Mac and all existing guards; no optimizer/fit/TEST. Preserve measured within-month TRAIN rank and QUIET proper gains with class/support limits; primary price quality still failed.",
+      "next_price_learning_diagnosis": {
+        "TEST_authorized": false,
+        "design": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_001_DESIGN.json",
+          "sha256": "4a908d855f96c932d07708edb82f9f3f1bcd68185e070ff606f2b4d8d6f99400"
+        },
+        "jobs": {},
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_001_SOURCE_SCOPE.json",
+          "sha256": "910fa535b1df63b362288e748adb5313379dafefd6a63c92bffedf72ec14f277"
+        },
+        "source_preparation_authorized": true,
+        "source_qualification": {},
+        "training_authorized": false
+      },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
       "observed_utc": "2026-12-12T09:56:00.342434+00:00",
       "operator_authorization": {
@@ -1567,17 +1583,40 @@
         "verbatim": "Ja, fiks alt dette. Lag deg et mål"
       },
       "prepared_plan": null,
-      "status": "PRICE_FACT_SENSOR_FIX_AND_DIAGNOSIS_PREPARATION",
+      "status": "FROZEN_CALENDAR_QUIET_COMPLETE_PRICE_LEARNING_DIAGNOSIS_PREPARATION",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
+      "FINAL_manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_FINAL_MANIFEST.json",
+        "sha256": "f0741f64838e1446e31fd85565652ea86dfa0a642ce798d6575da9422cfe09f1"
+      },
+      "FINAL_receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_FINAL_RECEIPT.json",
+        "sha256": "3ef53c0c40b754e6f8383fe246d76b59649f624e5af25174c4a4e53ccee58617"
+      },
       "NN_authorized": false,
       "TEST_authorized": false,
-      "execution_authorized": true,
+      "claimed_invocations": 1,
+      "completed_invocations": 1,
+      "execution_authorized": false,
       "name": "M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001",
       "one_use": true,
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001/RECEIPT.json",
+        "sha256": "c1ff678d5ccf6147a2a6ad86494edac43760c79c77e80c2c7fba67ff49dc5b51"
+      },
+      "remaining_invocations": 0,
+      "report": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001/REPORT.json",
+        "sha256": "99145ab2ed641e16795bb03bbad7464b5ca81470dcad6cc5598967ee0e06cfb1"
+      },
+      "scope": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_SCOPE.json",
+        "sha256": "6a18e9c5670c26e31bcb6cfa8f7cb46f6650e99144c41894d205dc6a23113953"
+      },
       "scope_path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_SCOPE.json",
-      "status": "ONE_USE_CPU_AUDIT_ADMITTED_SUBJECT_TO_DURABLE_SOURCE_AND_PREFLIGHT",
+      "status": "COMPLETE_CONSUMED_FINAL_MAC_VERIFIED",
       "training_authorized": false
     },
     "latest_native_terminal": {
@@ -1644,9 +1683,36 @@
         "test_path": "tests/test_htf_v4_per_bar_contract.py",
         "test_sha256": "f1fe2746123e57328f198a6cceafdbf6270a87a31dad11623f89d87bca53a741"
       },
-      "calendar_AUC_and_QUIET_status": "CALENDAR15_AND_CALLER8_TESTS_PASS_REAL_METADATA_MATCH_GEOMETRY_PROBE_PASS_NO_GENUINE_AUDIT_YET",
-      "checkpoint_gradient_diagnosis_status": "SOURCE_IMPLEMENTED_212_FOCUSED_TESTS_PASS_NO_GENUINE_NN_DIAGNOSIS_YET",
+      "calendar_AUC_and_QUIET_status": "COMPLETE_GENUINE_TRAIN_FINAL_MAC_VERIFIED",
+      "calendar_QUIET_review": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_REVIEW.json",
+        "sha256": "363e2c629fcbf92002d69accafec36cf8370ea1e846582b012652d44a527b4dd"
+      },
+      "calendar_QUIET_review_text": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_REVIEW.txt",
+        "sha256": "ec90ed5be04582ecb1acc2a9030e324e912b2bd1a2b6fd8ab9187880442379b3"
+      },
+      "checkpoint_gradient_diagnosis_status": "SOURCE_AND_PANEL_AXES_QUALIFIED_FINAL_PLAN_RUNTIME_AND_MAC_SOURCE_PENDING",
       "execution_authorized": false,
+      "measured_calendar_QUIET": {
+        "D1_leads_without_QUIET_class": 13,
+        "OOM_kills": 0,
+        "QUIET_NLL_Brier_gain_vs_both_priors_all_activity_known_TF_lead_cells": 1440,
+        "TFs": 5,
+        "calendar_months": 60,
+        "cgroup_memory_peak_bytes": 4294967296,
+        "comfortable_memory_margin_proven": false,
+        "economic_edge_proven": false,
+        "later_generalization_proven": false,
+        "leads": 288,
+        "memory_max_events": 6695,
+        "primary_price_gain_qualified": false,
+        "rows": 354550,
+        "ru_maxrss_KiB": 363456,
+        "runtime_phase_seconds": 629.3940481280006,
+        "within_month_UP_pair_AUC_max": 0.535694,
+        "within_month_UP_pair_AUC_min": 0.513878
+      },
       "model_fit_authorized": false,
       "next_action": "Complete all-TF causal-test/status fixes, then qualify one frozen-output calendar-AUC/QUIET audit and one original-function checkpoint/gradient diagnosis. Preserve original SCI/INITIAL; no new fit, routing/loss change or TEST adaptation before measured cause and exact admission.",
       "operator_authorization": {
@@ -1657,16 +1723,17 @@
       "original_SCI_source_commit": "50c3f4241a7126b05b708f40392b26ca8088f6ea",
       "original_model_function": "native_m5_price_fact_full_day",
       "prepared_plan": null,
-      "status": "FOCUSED_SOURCE_QUALIFIED_FROZEN_CPU_AUDIT_SOURCE_PREPARATION"
+      "status": "CALENDAR_QUIET_COMPLETE_ORIGINAL_CHECKPOINT_DIAGNOSIS_PREPARATION"
     },
     "source_unchanged_at_terminal": true,
-    "status": "PRICE_FACT_SENSOR_FIX_AND_DIAGNOSIS_PREPARATION",
+    "status": "FROZEN_CALENDAR_QUIET_COMPLETE_PRICE_LEARNING_DIAGNOSIS_PREPARATION",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
   "full_val_allowed": false,
   "learning_gate": {
+    "calendar_conditioned_TRAIN_price_rank_measured": true,
     "current_TRAIN_primary_price_gain_qualified": false,
     "current_function_selected_cohort_initial_baseline_qualified": true,
     "current_function_selected_cohort_initial_baseline_scope": "All354550TRAIN/B96/3694/tail22, all288leads5..1440; normal COMPLETE INITIAL verified and physically preserved.",
@@ -1677,6 +1744,7 @@
     "later_generalization_proven": false,
     "new_fit_source_binding_prepared": false,
     "original_SCI_50c_training_source_qualified": true,
+    "separate_QUIET_TRAIN_proper_skill_measured": true,
     "useful_feature_TF_cooperation_proven": false
   },
   "m5_price_fact_full_day_cold_20261211_003": {
@@ -2083,14 +2151,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Complete all-TF causal-test/status fixes, then qualify one frozen-output calendar-AUC/QUIET audit and one original-function checkpoint/gradient diagnosis. Preserve original SCI/INITIAL; no new fit, routing/loss change or TEST adaptation before measured cause and exact admission.",
-  "observed_utc": "2026-12-12T09:56:00.342434+00:00",
+  "next_action": "Qualify exact original-function3checkpoint/5B96panel/45VJP diagnosis with fresh actual runtime, SOURCE/Mac and all existing guards; no optimizer/fit/TEST. Preserve measured within-month TRAIN rank and QUIET proper gains with class/support limits; primary price quality still failed.",
+  "observed_utc": "2026-12-12T10:54:48.965079+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "PRICE_FACT_SENSOR_FIX_AND_DIAGNOSIS_PREPARATION",
+  "status": "FROZEN_CALENDAR_QUIET_COMPLETE_PRICE_LEARNING_DIAGNOSIS_PREPARATION",
   "tf32_allowed": false,
   "training_enabled": false
 }
