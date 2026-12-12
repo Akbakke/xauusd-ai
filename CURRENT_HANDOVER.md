@@ -1,160 +1,100 @@
-# CURRENT HANDOVER — kalender/QUIET målt; diagnose001 forbrukt, rettelse til002
+# CURRENT HANDOVER — sensorrettelser og diagnose fullført; prisedge ubevist
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Gjort og faktisk resultat
+## Gjort
 
-SCI_20261211_001 er COMPLETE/consumed og fysisk FINAL/Mac-verifisert.
-Plan b4a8b500, original HEAD50c3f4241a7126b05b708f40392b26ca8088f6ea,
-RESULT6b8bd952, TERMINAL5912a381. Alle354550TRAIN-rader/3694batcher,
-3694updates,7388forwards/709100rader,15full10checkpoints og TRAIN_FINAL16arrays.
-Ingen skipped updates; alle gradientnormer positive/finite, maks0,33152<clip1.
-Summert observert nevner er nøyaktig frossen M743949693.
+Bruker12.12: «Ja, fiks alt dette. Lag deg et mål». Den avgrensede sensor-
+rettelsen og diagnosen er fullført. Det langsiktige GX1-forskningsmålet er
+fortsatt uoppnådd. Detaljer: docs/SENSOR_FIX_REVIEW_20261212.md og femsiders
+PDF på Mac GX1_BACKUP/GX1_SENSOR_20261212 (SHA9ee3b1a5).
 
-MacFINAL59: manifest a6862902, receipt7d5c9dfa, archive10503529234B,
-F_FULLFSYNC og uavhengig medlemsreadback. Originalkilde/policy/inputs var
-uendrede ved terminal og fysisk bevaring; ingen restore/TEST/live/paper.
-MacSOURCE447 5669ff61/d700878a og original003WARM/COLD bevares.
-SOURCE-supplement ce6b29e7 bevarer scopebudsjett5f6e1d94 og ASTproof46d35c78;
-original SOURCE omskrives ikke. Fremtidig SOURCE-eier må inkludere disse refs.
+Stale policy-/training_campaign-felt og aktivt7250-systemkart er avstemt med
+faktisk fullført SCI. Full-256 future-perturb dekker nå alle fem TF:5/5PASS,
+26,95s; original M5-fixture er bevart. Nativefeatureprovider er eksplisitt
+bundet som original numerisk eier (45/45 uendret).219 diagnostikkcaser PASS.
 
-Fullført capped audit4G leste21JSON-paneler2525066438B, strømmet RESULT441263358B,
-brukte0NN/0fits/0payloads/0TEST og bevarte336sourceowners+policybookends.
-REPORT0591680c, receipt5ed703b9; egen Mac durable-copy finnes under samme navn.
-Ny reader004f3387c6a korrigerte parserens tokenboundary og storeRESULT-håndtering;
-57 fokuserte syntetiske caserPASS. Rapport er etteranalyse, ikke ny trening.
-
-Primær PRICE: NO_SUPPORTED_PRIMARY_PRICE_GAIN; DIR: FAIL_PRIMARY_COMPARISON.
-Prisaccuracy52,8206% mot alltidUP52,7982% på samme støtte.99,3438% av prisvalg
-blirUP; fra180 til1440min velgesUP på samtlige kjenteTRAIN-utfall. Sannsynligheter
-varierer: gjennomsnittP_UP57,2640% mot faktiskUP52,7982%. NLL0,697515 mot
-0,693725 og Brier0,502243 mot0,498531 er dårligere. NormalisertMSE bedres
-bare0,00016069 (0,0161%relativt). NLLforverres på288/288lead, Brier287/288.
-Ingen handelsedge eller senere generalisering er kvalifisert.
-
-Eksakt diagnose: E/PRICE_FACT_EDGE_DIAGNOSIS_20261212_001.json (SHA100060dc96426718370f95c9bc76803ad08476a62900a41567f541d8af335e3c).
-Førstevendings-/FSM-signaler er delvis positive påTRAIN, men gir ikke en
-bevist felles prisbanelov eller lønnsommehandler. Høyt kortsiktigFSM-AUC må
-holdes opp mot gjeldende tilstand/persistens, ikke omtales som prisedge.
-
-## Fullført frossen prisrangering og betingede skår
-
-PRICE-only replay/rank er COMPLETE: REPORT11bc6d1e, receipte8865a49,
-scopeca86bf4f, SOURCE-Q9757a403 og MacSOURCEreceipt21b51a51.
-867 originale witnessceller stemmer (eksakte tellinger, avtaltF64toleranse).
-Ingen nyNN/fit/TEST; originale inputs/outputs og336sourceowners uendret.
-7 ekstra nativeimporteierfiler er separat bevart/bundet før og etter denne
-auditen; ny343-eierkontroll omskriver ikke originalPLAN/SOURCE.
-
-Alle288UP-logit-AUC er0,511945–0,521569 på kjentikke-nullTRAIN-fasit.
-Begge råscorer varierer. Signedmean-AUC er0,496416–0,519826. Dette er svak
-TRAIN-rangering, ikke fravær av informasjon eller bevist generalisering.
-På574054modellvalgteDOWN-par bedresNLL/Brier litt, mensMSE blirverre;
-den dominerendeUP-gruppensNLL/Brier blirverre. Ingen terskel/horisontvinner.
-
-Målt589,5068s underaudit4G/512M. Cgrouppeak traff4GiB og9349maxhendelser;
-OOM/kill0, maxRSS1474064KiB. Dette er ikke komfortabel minnemargin.
-2originalNPZ/6heleSHApass/4ZIP/10payloadstrømmer; alleSHA/CRC bestod.
-Ingen rawrecopy. E/PRICE_FACT_EDGE_REVIEW_20261212_001.json er sluttreview.
-
-## Fullført ekte kalender-/QUIET-audit
-
-M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001 er COMPLETE/consumed og fysisk
-FINAL/Macverifisert. REPORT99145ab2, receiptc1ff678d, FINALf0741f64/3ef53c0c.
-349aktuelle/343originaleiere var uendret ved terminal;0NN/0fits/0TEST.
-Alle60måneder har beggeprisklasser påalle288lead. InnenmånedUP-AUC(pairvektet)
-er0,513878–0,535694; kalenderforskjeller forklarer ikke hele TRAINsignalet.
-Positive måneder varierer39–56/60 perlead; ingen senere stabilitet hevdes.
-
-SeparatQUIET-NLL/Brier bedres mot beggeoriginalpriorer påalle5×288lead
-påallactivityknown ogmatchedcurrent. D1har13lead utenQUIET; marginal forbedring
-der er ikkeQUIET-gjenkjenning. HardbinærQUIETrecall er fortsattnær0;
-kortpersistens vinner noen H1/H4/D1lead. Hovedprisens negativeproper-skår består.
-Fullt review E/M5_PRICE_CALENDAR_QUIET_AUDIT_20261212_001_REVIEW.json363e2c62
-og tilhørendeREVIEW.txt ec90ed5b bevarer allestøtter ognegativeunntak.
-
-Runtimefasenettermetadata629,394s; RSS363456KiB. Cgrouppeak4GiB/max6695,
-OOM/kill0: ingen komfortabelmargin.3NPZ/43headers/17SHA+CRCpayloadstrømmer/
-9helearkivSHApass; ingenrawrecopy. Source/finalscope ogQ er fysiskbevart.
-NesteeksakteNNdiagnose bruker3lagredecheckpoints×5kildefasteB96paneler,
-15forwards/45VJP/0updates. Design4a908d85 og2småaksemedlemmers SHA/CRCbevis
-5d98d2d4 er publisert;5,673056MB ble lest, ingen prisverdier/klasser.
-PLAN001 0c162e7f / Q14a28f0b fikk komplett preflight og fysisk SOURCE389
-94092a96/7c5d127a. Engangsdiagnosen ble claimed én gang og stoppet før første
-prognose: NATIVE_M5_JOINT_FUTURE_CUDA_RUNTIME_SCHEMA. Én modell konstruert og
-ett checkpoint autentisert/lastet; null restores, forwards, VJP eller updates.
-Feilen var diagnostikkens runtime-argument: seeded effective runtime ble gitt
-til kontrollen som krever autentisert metadata-runtimebevis. Modell/loss/input
-var uendret. Alle347 kildeeiere var uendret ved feil; ingen maskinvaretrip.
-FINAL15 er fysisk Mac-verifisert: manifest0e8428a1/receipt e4985702.001 er
-FAILED_CONSUMED, stengt og relanseres aldri. Minste rettelse og ekte
-runtime-kontrakttest er kvalifisert for separat eksakt plan002.
-219 fokuserte diagnostikkcaser PASS/11,34s, inkludert ekte runtimevalidator,
-metadata/effective-rolle og consumed001-avvisning; ingen modell-/lossendring.
-Første bridge-timeoutårsak er UNKNOWN; ny signert2sforespørsel og preflight
-bestod uten konfigurasjonsendring eller svekkelse av vakter.
-
-## Sensorrettelser og aktiv diagnoseforberedelse
-
-Bruker12.12: «Ja, fiks alt dette. Lag deg et mål». Nytt mål og eksakt
-arbeidsstatus er registrert i policy; dette åpner ingen modellfit.
-Stale current_stage/known_limits/next_action/training_campaign-felt er rettet
-mot fullført originalSCI og WARM/COLD; systemkartet viser aktiv7250kjede.
-
-Integrert256feltfutureperturb er utvidet til alleM5/M15/H1/H4/D1 med
-produksjonseiere. Original4000barsM5fixture/seed/cutoff2500/trendkontroll
-beholdt.5/5PASS26,95s gjennom audit4G/512M; syntaks/diff/fixturebevaringPASS.
-Dette kvalifiserer syntetisk prefixinvarians, ikke kalender/vintage eller edge.
-
-Kalenderkjerne15/15 og privatcaller8/8syntetiske testerPASS; åtteekte små
-originalmetadatafiler og alle relevante nøkkelformer er kontrollert.
-Gradientdiagnosemodus212fokuserte testerPASS. Uavhengig review fant manglende
-originalSHAport for nativefeatureprovider; én eier er lagt til,45numeriske
-eiere stemmer, og2berørte positiv-/avvisningstesterPASS.15forwards/45VJP/0updates er
-foreslått på3originalcheckpoints×5kildefasteB96paneler. Ingen ekteNN ennå.
-QUIET4096geometriprobe7,50s: chunk6,667s,87chunk+fixed580,89s, RSS165384KiB.
-Dette er syntetisk timing uten arkivhash/dekompresjon/kalenderarbeid, ingen
-ende-til-endeETA eller minnemargin. Begge genuine diagnoser trenger egenSOURCE,
-fysiskMacbevaring, eksaktadmisjon og preflight. CPUscopens øvrige porter må
-bestå før claim; alle6modell-/treningsporter er fortsattfalse.
-
-Gjenbruk eksisterende frosne outputs til kalenderbetinget pris-AUC og separat
-ACT/QUIETproper-skill. Ren kalenderkjerne og egen eksakt CPU-auditscope
-kvalifiseres før payloadlesing. Deretter bindes samme TRAINpaneler ved faste
-originalcheckpoints og pris-/hjelpetapsgradienter før metodeendring.
 SMC6-eierskap er avklart i docs/SMC_ALIAS_OWNERSHIP_REVIEW_20261212.md.
-Alle seks er lokalt structure og på MTF liquidity. Dagens partisjons- og
-kontekstalias-kontrakter brytes ikke; source/test/formler støtter structure som
-semantisk eier ved en senere harmonisering. Det er ikke vist at forskjellen
-forårsaker svak prisrangering. Derfor endres ikke originalfunksjonens ruting.
-En MTF-flytting krever ny profil-/input-/modellidentitet og egen INITIAL.
+Dagens partisjons-/kontekstalias-kontrakt brytes ikke. MTF→structure er en
+semantisk begrunnet, uanvendt designkandidat; edgeårsak/gevinst er ikke målt.
+Original ruting beholdt. Anvendelse krever ny identitetskjede og egen INITIAL.
+
+Original SCI_20261211_001 er COMPLETE/consumed, fysisk FINAL/Mac-verifisert:
+PLANb4a8b500, kilde50c3f4241a7126b05b708f40392b26ca8088f6ea,
+RESULT6b8bd952/TERMINAL5912a381.354550TRAIN/3694updates/7388forwards,
+15full10checkpoints, TRAIN_FINAL16arrays. Ingen skipped updates; gradientmaks
+0,33152<clip1; observert globalM nøyaktig743949693. FINAL59:a6862902/7d5c9dfa.
+INITIAL1d5d3308/aksept23f59ce6, DATA001 og egne WARM/COLD er kvalifisert,
+COMPLETE/consumed og bevares med original produsent-/forbrukeridentitet.
+
+Full TRAIN-prisaccuracy52,8206% mot alltidUP52,7982%;99,3438%valgUP og
+alleUP fra180..1440min. NLL0,697515 mot0,693725 og Brier0,502243 mot0,498531
+feiler. Original replay/rank11bc6d1e/e8865a49 og867witnessceller stemmer;
+UP-logit-AUC0,511945–0,521569 påalle288lead. Ingen bevist handelsedge.
+
+Kalender/QUIET001 er COMPLETE/consumed og fysisk FINAL/Mac-verifisert:
+REPORT99145ab2/receiptc1ff678d, FINALf0741f64/3ef53c0c.349aktuelle/343original-
+eiere uendret,0NN/fit/TEST. InnenmånedUP-AUC0,513878–0,535694(parvektet),
+alle288lead og beggeprisklasser i60måneder; positive måneder39–56/60.
+QUIET-NLL/Brier bedres mot beggepriorer påalle5×288lead; hardrecall nær0,
+13D1lead manglerQUIET, og kortpersistens vinner enkelte høyereTFlead.
+Runtimefasen629,394s; cgrouppeak4GiB/max6695/OOM0: ingen komfortabelmargin.
+Fulltreview363e2c62/txt ec90ed5b bevarer støtte og unntak.
+
+Diagnose001 feilet etter1load, førrestore/NN/VJP. Effektive seed-flagg var
+feilaktig sendt til runtime-metadata-validatoren. Feilen og FINAL15
+0e8428a1/e4985702 er bevart;001 er forbrukt og sperret, aldri relansering.
+Minste rettelse beholder autentisert metadata-proof og effektive flagg separat.
+Schema, sikkerhetsvakter og ONLINE-modell/provider/loss er uendret.
+
+Separat diagnose002 er COMPLETE/consumed og fysisk SOURCE/FINAL/Mac-verifisert.
+PLANc5b61fbf/Qa3e47ab5, kilde1283ca47f39e9c81ae98d24846338a85ee2a98ad.
+RESULT576ac591/TERMINALc7831877/GRADIENTf8f96415.3loads/restores,
+15forwards/1440rader/45VJP,0updates/fit/TEST. Alle348kildeeiere, policy og
+inputbookends bestod; full10/RNG/modus bevart. Runtime268,822s.
+SOURCE3888440c253/689d02d9, FINAL2008892eab/e6a352e2. Innrømmede
+policybytes80905045 separat bevart før lukking. Reviewbundle10:
+b01dd350/46bf734b, med tre uavhengige reviewer og PDF.
+
+## Målt læringsforløp og begrensning
+
+Samme fem B96-paneler: P_UP51,6332→43,6283→56,9914%; FINAL99,3659%valgUP.
+Panel923(tidligere sett ved2048) bedres, så svekkes NLL0,754611→0,623516→
+0,752359; alle126støttedelead får dårligere NLL/Brier/MSE fra2048tilFINAL.
+Mye rangering beholdes og andre paneler henter seg inn. Universell monoton
+glemsel er ikke vist.480issues er0,13538%TRAIN, med85,8154%UP; samlet positiv
+panelskår opphever ikke full TRAINs negative hovedpris. Ingen uavhengig OOF.
+
+HjelpegradientL2>pris13/15 og cosine<0 i8/15. To tidlige paneler har råsum
+motprisgradient, ingenFINAL. Eval-VJP er ikke historisk AdamW-oppdatering.
+Eksplisitt biasendring alene er for liten for observert oppoverskift; W*h må
+bidra, men kan være nær konstant. Ingen bevist nyttig mønstergjenkjenning.
+Alle1320ruter har positive activations og3960komponent-VJP-er positivL2;
+ingen hel død/frakoblet familie/TF målt. Lokal post-attention sessiontoken-
+softmax72,60→91,40→97,10%; det er ikke hele modellens kalenderandel eller
+featureimportance. Alle fem TF og parallelle grener har gradientkontakt.
 
 ## Ikke gjort, hindring og neste steg
 
-Alle6treningsporterfalse; active/prepared=None; SCIplanen relanseres aldri.
-Ingen ny fit er innrømmet. Diagnose002 krever ny kildebinding/admisjon;
-original50cSOURCE og funksjonens INITIAL bevares med eget omfang. Frossen prisrangering/AUC, forecastvariasjon og betingede prisproper-scorer
-er nå målt. Neste læringsmetode/design må forhåndsbindes før mer fit.
-Betingede prisproper-scorer, kalenderbetingetAUC og separatQUIETproper-skill
-er nå målt påTRAIN med ovennevnte støtte-/klassegrenser. Ikke velg terskel, lead, seed, kalibrator eller checkpointvinner.
-InnenmånedAUC er ogsåpositiv; finere regime-/kildeeffekter er ikke isolert. Årsforskjeller og
-stigendeUP-andel er forenlige med oppoverbias; glemsel,
-negativ transfer og nyttig familie/TF-samvirke er fortsatt ubevist.
+Ingen aktiv/preparedplan; remaining0 og alle6treningsporterfalse. Ingen nyfit
+innrømmet. Primærprisedge, senere generalisering og økonomi er ubevist.
+Ingen prediktiv modell-/taps-/gate-/terskelrettelse er entydig isolert.
+Én kronologisk passering beviser ikke konvergens eller kapasitetsgrense.
+Fremtidig metodekontroll må isolere én konkret mekanisme med matchet,
+forhåndsbundet scope; ny ONLINE-funksjon trenger egen INITIAL og enhver nyfit
+sin egen eksakte kilde-/tekniske kvalifisering og admisjon. Ingen automatisk
+forsøksserie, ny tapsvekt, kalibrator, checkpoint-/seed-/horisontvinner.
 
-Alle261lokale/5x256TF-felt er rutet;1617feltposter er ikke uavhengige signaler.
-6SMC-aliasers ulike familieeier er dokumentert; harmonisering er UANVENDT designkandidat;
-årsaks-/edgegevinst er ikke vist. Ingen endring av modell/provider/loss nå.
-Alle5TFfull256futureperturb er nå syntetisk verifisert med bevart M5dekning;
-ingen fersk fullrådata-/historiskkalenderkvalifikasjon følger.
-
-INITIAL1d5d3308/aksept23f59ce6 og DATA001 er COMPLETE/consumed, bevares.
-17869manglende strictTRAIN-slotter finnes også i originalresponsene; full
-historisk kalender/asof/vintage er UNKNOWN. EXACT_ZERO, lokalFLAT/QUIET,
-UNKNOWN og usikkerhet skilles. M1 er forbudt; GC/MBP/57eksterne makro utsettes.
-TEST fra2026-07-01 er forseglet; juni er gjenbruktDEV. Ingen broker/ordre,
-live/paper, spending eller promotion. En beregningshorisont er ingen holderegel.
+Alle genuine8familier/5TF er bevart.17869manglende strictTRAIN-slotter finnes
+også i originalresponsene; full historisk kalender/asof/first-vintage UNKNOWN.
+EXACT_ZERO, QUIET/FLAT og UNKNOWN skilles. M1 forbudt; GC/MBP/57eksterne
+makro utsettes. Juni2026 er gjenbruktDEV; TEST fra2026-07-01 forseglet.
+Ingen live/paper, broker/ordre, spending eller promotion. Ingen fast tapsgrense
+eller maksimal holdetid; beregningshorisont er ingen handelsregel.
+Første telemetry-timeoutårsak UNKNOWN; signert2squery/preflight bestod senere
+uten konfigurasjonsendring eller svekkelse av vakt. Ingen driftstiltak behøves.
 
 ## Oppryddingsgrense og drift
 
@@ -178,3 +118,13 @@ vakter. Mål konkrete blokkere i fersk helvertinventar, ikke blind25minventing.
 Macstdinadapter i GX1_BACKUP/E/gx1_remote_stdin_durable_20261211.py bruker
 frossen controller45da, hold foregroundSSH åpen. Stående pushautorisasjon
 gjelder ferdig kode/docs/interne stier/aggregerte bevis; aldri rådata/vekter/secrets.
+
+Eksakt002 er COMPLETE/consumed: PLANc5b61fbf/Qa3e47ab5, HEAD1283ca47f.
+RESULT576ac591/TERMINALc7831877/GRADIENTf8f96415.3loads/3restores,
+15forwards/1440rader/45VJP,0updates/fit/TEST; alle348eiere, policy og input-
+bookends bestod. Runtime268,822s; originalfull10/RNG/modus beholdt.
+SOURCE3888440c253/689d02d9 og FINAL2008892eab/e6a352e2 er fysiskMacverifisert.
+Eksakte innrømmede policybytes80905045 er separat bevart før lukking.
+Ingen aktiv/preparedplan, remaining0 og alle6treningsporterfalse.
+Faglig review av samme-panel-progresjon, gradienter og ruter pågår;
+ingen checkpoint-/terskel-/tapsvektvinner velges.
