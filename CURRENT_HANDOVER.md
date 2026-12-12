@@ -118,13 +118,3 @@ vakter. Mål konkrete blokkere i fersk helvertinventar, ikke blind25minventing.
 Macstdinadapter i GX1_BACKUP/E/gx1_remote_stdin_durable_20261211.py bruker
 frossen controller45da, hold foregroundSSH åpen. Stående pushautorisasjon
 gjelder ferdig kode/docs/interne stier/aggregerte bevis; aldri rådata/vekter/secrets.
-
-Eksakt002 er COMPLETE/consumed: PLANc5b61fbf/Qa3e47ab5, HEAD1283ca47f.
-RESULT576ac591/TERMINALc7831877/GRADIENTf8f96415.3loads/3restores,
-15forwards/1440rader/45VJP,0updates/fit/TEST; alle348eiere, policy og input-
-bookends bestod. Runtime268,822s; originalfull10/RNG/modus beholdt.
-SOURCE3888440c253/689d02d9 og FINAL2008892eab/e6a352e2 er fysiskMacverifisert.
-Eksakte innrømmede policybytes80905045 er separat bevart før lukking.
-Ingen aktiv/preparedplan, remaining0 og alle6treningsporterfalse.
-Faglig review av samme-panel-progresjon, gradienter og ruter pågår;
-ingen checkpoint-/terskel-/tapsvektvinner velges.
