@@ -20,6 +20,9 @@ SCHEMA='gx1_native_m5_price_fact_full_day_frozen_dev_v1_plan'
 MATCHED_NAME='M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_001'
 MATCHED_SCHEMA='gx1_native_m5_price_fact_aux0_matched_dev_v1_plan'
 MATCHED_PROFILE='native_m5_price_fact_aux0_matched_dev_cuda_v1'
+MATCHED_CANDIDATE_NAME=price_execution.ABLATION_SCI_005_NAME
+MATCHED_STORAGE_SCOPE='local_3090'
+MATCHED_ARCHIVE_OPERATOR_PATH=EVIDENCE/'gx1_verified_local_archive_20261212_002.py'
 MODEL_FUNCTION='native_m5_price_fact_full_day'
 KIND=MODEL_FUNCTION+'_frozen_dev'
 ROLE='frozen_dev'
@@ -70,6 +73,14 @@ def schema_for(plan):
     return MATCHED_SCHEMA if is_matched(plan) else SCHEMA
 
 
+def validate_matched_archive_scope(scope):
+    need(type(scope)is dict and scope.get('storage_scope')==MATCHED_STORAGE_SCOPE,
+         'MATCHED_LOCAL_ARCHIVE_STORAGE')
+    operator=price_execution.typed_ref(scope.get('local_archive_operator'))
+    need(operator['path']==str(MATCHED_ARCHIVE_OPERATOR_PATH),'MATCHED_LOCAL_ARCHIVE_OPERATOR')
+    return operator
+
+
 def source_scope(plan,value=None):
     need(type(plan)is dict and type(plan.get('inputs'))is dict,'SOURCE_SCOPE_PLAN_INPUTS')
     binding=old_execution._typed_ref(plan['inputs'].get('scope_authorization'))
@@ -110,14 +121,17 @@ def source_scope(plan,value=None):
            ('checkpoint_receipt','scientific','receipt'))
     need(all(plan['inputs'][key]==scope[group][field]for key,group,field in pairs),'EXACT_DYNAMIC_PARENT_BINDINGS')
     if matched:
+        validate_matched_archive_scope(scope)
         candidate=scope.get('ablation_scientific')
-        candidate_name=price_execution.ABLATION_TRAINING_NAMES['scientific']
+        candidate_name=MATCHED_CANDIDATE_NAME
         root=EVIDENCE/candidate_name
         paths={'plan':EVIDENCE/(candidate_name+'_PLAN.json'),'result':root/'RESULT.json',
             'terminal':root/'TERMINAL.json','checkpoint':root/'FINAL003694.pt',
             'receipt':root/'FINAL003694_RECEIPT.json'}
         need(type(candidate)is dict and candidate.get('name')==candidate_name,'OWN_ABLATION_PARENT_SCOPE')
-        old_execution._typed_ref(candidate.get('training_source_scope'))
+        candidate_scope=price_execution.typed_ref(candidate.get('training_source_scope'))
+        need(candidate_scope['path']==str(price_execution.ABLATION_SCI_005_SCOPE_PATH),
+             'EXACT_ABLATION_PARENT_SOURCE_SCOPE_PATH')
         for field,key in ABLATION_PARENT_INPUTS.items():
             ref=old_execution._typed_ref(candidate.get(field))
             need(ref['path']==str(paths[field]) and ref==plan['inputs'].get(key),
@@ -189,6 +203,9 @@ def launch_facts(path, sha256):
         and len(owners) == p['source_owner_count']
         and operator == {'path': str(REPO/WORKER), 'sha256': owners.get(WORKER)}
         and Path(q['path']).parent == EVIDENCE and Path(q['path']).suffix == '.json', 'PRICE_FACT_DEV_SOURCE_OWNER_PACKET')
+    if matched:
+        need(q['path']==str(EVIDENCE/(MATCHED_NAME+'_SOURCE_QUALIFICATION.json')),
+             'MATCHED_OWN_SOURCE_QUALIFICATION_PATH')
     need(meta.get('batch_geometry') == batch_geometry()
         and meta.get('rows') == 6024 and meta.get('lower_ns') == LOWER_NS
         and meta.get('upper_ns') == meta.get('observation_cutoff_ns') == UPPER_NS

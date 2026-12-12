@@ -134,14 +134,17 @@ def _matched_plan(monkeypatch,tmp_path):
         schema_version=contract.MATCHED_SCHEMA,output_root=str(root),
         limits=contract.role_limits(matched=True),output_names=sorted(contract.MATCHED_OUTPUTS))
     plan['inputs']['scope_authorization']={'path':str(scope_path),'sha256':'0'*64}
-    candidate_name=contract.price_execution.ABLATION_TRAINING_NAMES['scientific']
+    candidate_name=contract.MATCHED_CANDIDATE_NAME
     candidate_root=tmp_path/candidate_name
     paths={'plan':tmp_path/(candidate_name+'_PLAN.json'),'result':candidate_root/'RESULT.json',
         'terminal':candidate_root/'TERMINAL.json','checkpoint':candidate_root/'FINAL003694.pt',
         'receipt':candidate_root/'FINAL003694_RECEIPT.json'}
     candidate={field:{'path':str(path),'sha256':'1'*64} for field,path in paths.items()}
-    scope.update(run_name=name,schema=contract.MATCHED_SCHEMA,ablation_scientific={
-        'name':candidate_name,'training_source_scope':{'path':str(tmp_path/'ABLATION_SCOPE.json'),'sha256':'1'*64},**candidate})
+    plan['source_qualification']={'path':str(tmp_path/(name+'_SOURCE_QUALIFICATION.json')),'sha256':'0'*64}
+    scope.update(run_name=name,schema=contract.MATCHED_SCHEMA,storage_scope=contract.MATCHED_STORAGE_SCOPE,
+        local_archive_operator={'path':str(contract.MATCHED_ARCHIVE_OPERATOR_PATH),'sha256':'1'*64},
+        ablation_scientific={'name':candidate_name,'training_source_scope':{
+            'path':str(contract.price_execution.ABLATION_SCI_005_SCOPE_PATH),'sha256':'1'*64},**candidate})
     for field,key in contract.ABLATION_PARENT_INPUTS.items():
         plan['inputs'][key]=candidate[field]
     plan['physical_io']=contract.physical_io(plan)
@@ -162,7 +165,7 @@ def test_matched_dev_shares_one_target_context_and_declares_two_frozen_arms(monk
     assert contract.MATCHED_REPORT in plan['output_names']
 
 
-@pytest.mark.parametrize('fault',['same_FINAL','wrong_lineage','july','unbound_candidate_scope','partial_forward'])
+@pytest.mark.parametrize('fault',['same_FINAL','wrong_lineage','july','unbound_candidate_scope','partial_forward','wrong_storage','wrong_writer'])
 def test_matched_dev_fails_closed_on_unmatched_metadata(monkeypatch,tmp_path,fault):
     plan,scope,path=_matched_plan(monkeypatch,tmp_path)
     if fault=='same_FINAL':
@@ -173,6 +176,10 @@ def test_matched_dev_fails_closed_on_unmatched_metadata(monkeypatch,tmp_path,fau
         plan['metadata']['observation_cutoff_ns']+=300_000_000_000
     elif fault=='unbound_candidate_scope':
         scope['ablation_scientific'].pop('training_source_scope')
+    elif fault=='wrong_storage':
+        scope['storage_scope']='separate_mac_disk'
+    elif fault=='wrong_writer':
+        scope['local_archive_operator']['path']=str(contract.price_execution.LOCAL_ARCHIVE_OPERATOR_PATH)
     else:
         plan['limits']['NN_forwards']=63
     with pytest.raises((RuntimeError,ValueError)):

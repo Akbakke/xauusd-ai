@@ -18,6 +18,7 @@ from gx1.audit import native_m5_first_hit_opportunity_frozen_eval_v1 as base
 REPO=contract.REPO;EVIDENCE=contract.EVIDENCE;POLICY=REPO/'NEXT_RUN_POLICY.json'
 FLAGS=base.FLAGS;BINARY=base.BINARY;FULL10=base.FULL10
 PRICE_KEYS=('net_price_mean_bps','net_price_nonzero_logit','net_price_up_logit')
+CANDIDATE_BACKUPS={'SOURCE':'candidate_SCI_SOURCE','FINAL':'candidate_SCI_FINAL'}
 _typed=base._typed;digest=base.digest;ref=base.ref;_read=base._read;git=base.git
 _count=base._count;publish=base.publish;_source=base._source;_physical_backups=base._physical_backups
 _load_provider=base._load_provider;_load_tape=base._load_tape;_qualify_provider=base._qualify_provider
@@ -169,9 +170,16 @@ def _price_fact_dev_documents(plan):
         'PRICE_FACT_DEV_ORIGINAL_ALL_JUNE_NATIVE_SOURCE')
     required = [v for k, v in plan['inputs'].items() if k != 'scope_authorization']
     required += [parent['plan'],parent['result'],parent['terminal'],bd['outputs']['data_qualification']]
+    backups=plan['existing_input_physical_backup']
     if contract.is_matched(plan):
-        required += [_validate_ablation_final(plan, docs, shared)]
-    _physical_backups(plan['existing_input_physical_backup'], required)
+        candidate_refs={plan['inputs'][key]['path'] for key in contract.ABLATION_PARENT_INPUTS.values()}
+        need(all(key in backups for key in CANDIDATE_BACKUPS.values()),'MATCHED_DEV_LOCAL_SCI_PARENT_PAIRS')
+        original_backups={key:value for key,value in backups.items() if key not in CANDIDATE_BACKUPS.values()}
+        _physical_backups(original_backups, [value for value in required if value['path'] not in candidate_refs])
+        source_scope=_validate_ablation_final(plan, docs, shared)
+        _validate_ablation_local_archives(plan, docs, source_scope)
+    else:
+        _physical_backups(backups, required)
     return docs
 
 
@@ -236,6 +244,86 @@ def _validate_ablation_final(plan, docs, shared_inputs):
     return scope['training_source_scope']
 
 
+def _local_archive_members(pair,plan,binding,q,writer,*,label,required):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+
+    name=plan['name']
+    need(type(pair) is dict and set(pair)=={'manifest','receipt'}
+        and all(_typed(pair[key])['path']==str(EVIDENCE/(name+'_'+label+'_'+key.upper()+'.json'))
+            for key in ('manifest','receipt')), 'MATCHED_DEV_EXACT_LOCAL_ARCHIVE_PAIR')
+    manifest,receipt=(_read(pair[key]) for key in ('manifest','receipt'))
+    authority_ref=_typed(manifest['plan']);authority=_read(authority_ref)
+    schema=('gx1_price_fact_aux0_matched_dev_physical_backup_v1' if contract.is_matched(plan)
+            else 'gx1_price_fact_scientific_physical_backup_v1')
+    need(authority_ref['path']==str(EVIDENCE/(name+'_BACKUP_PLAN.json'))
+        and authority['schema_version']==schema
+        and authority['name']==authority['run_id']==name
+        and authority['execution_plan']==binding and authority['source_qualification']==plan['source_qualification']
+        and authority['source_commit']==plan['source_commit']==q['source_commit']
+        and authority['scope_authorization']==plan['inputs']['scope_authorization']==q['scope_authorization']
+        and authority['role']==plan['role'] and authority['model_function']==plan['model_function']==contract.MODEL_FUNCTION
+        and authority['backup_operator']==q['private_operators']['backup_operator']
+        and authority['storage_scope']==q['storage_scope']==contract.MATCHED_STORAGE_SCOPE
+        and authority['local_archive_operator']==q['local_archive_operator']
+            ==q['private_operators']['local_archive_operator']==receipt['archive_operator']==writer,
+        'MATCHED_DEV_QUALIFIED_LOCAL_ARCHIVE_AUTHORITY')
+    need(ref(writer['path'])==writer,'MATCHED_DEV_LOCAL_ARCHIVE_WRITER_BYTES')
+    execution.validate_local_archive_receipt(receipt,manifest,pair['manifest'],
+        run_id=name,label=label,authority=authority_ref)
+    members={value['path']:_typed({'path':value['path'],'sha256':value['sha256']})
+        for value in manifest['files']}
+    need(len(members)==len(manifest['files'])
+        and all(members.get(value['path'])==value for value in required),
+        'MATCHED_DEV_LOCAL_ARCHIVE_MEMBER_CLOSURE')
+    return manifest
+
+
+def _validate_ablation_local_archives(plan,docs,source_scope):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+
+    candidate=docs['scope_authorization']['ablation_scientific']
+    prior=docs['ablation_scientific_plan']; result=docs['ablation_scientific_result']
+    scope_ref,scope=execution.ablation_training_scope(prior)
+    q=_read(prior['source_qualification']);writer=_typed(scope['local_archive_operator'])
+    need(prior['name']==contract.MATCHED_CANDIDATE_NAME and scope_ref==source_scope
+        and scope['storage_scope']==contract.MATCHED_STORAGE_SCOPE
+        and writer['path']==str(execution.LOCAL_ARCHIVE_OPERATOR_PATH)
+        and q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS' and q['operator']==prior['operator']
+        and q['source_owner_scopes'][execution.TRAINING_SCHEMA]==prior['source_owners'],
+        'MATCHED_DEV_EXACT_SCI005_SOURCE_Q_AND_WRITER')
+    backups=plan['existing_input_physical_backup']
+    source_required=[candidate['plan'],scope_ref,prior['source_qualification'],prior['operator'],writer,
+        *[{'path':str(REPO/key),'sha256':value} for key,value in prior['source_owners'].items()]]
+    _local_archive_members(backups[CANDIDATE_BACKUPS['SOURCE']],prior,candidate['plan'],q,writer,
+        label='SOURCE',required=source_required)
+    final_required=[candidate[key] for key in contract.ABLATION_PARENT_INPUTS] + [result['claim']]
+    final=_local_archive_members(backups[CANDIDATE_BACKUPS['FINAL']],prior,candidate['plan'],q,writer,
+        label='FINAL',required=final_required)
+    need(all(final['completion'][key]==value for key,value in (
+        ('claim',result['claim']),('result',candidate['result']),('terminal',candidate['terminal'])))
+        and candidate['checkpoint'] in final['generated_outputs'],
+        'MATCHED_DEV_EXACT_SCI005_FINAL_PRIMARY_SLOT')
+
+
+def _require_ablation_closed_gate(policy,plan,docs):
+    candidate=docs['scope_authorization']['ablation_scientific']
+    prior=docs['ablation_scientific_plan']
+    gate=policy[contract.MATCHED_CANDIDATE_NAME.lower()]
+    backups=plan['existing_input_physical_backup']
+    final={'manifest':gate['FINAL_manifest'],'receipt':gate['FINAL_receipt']}
+    need(gate['status']=='COMPLETE_REVIEWED_FINAL_VERIFIED'
+        and gate['SOURCE_backup_verified'] is gate['FINAL_backup_verified'] is True
+        and all(gate[key]==candidate[key] for key in ('plan','result','terminal'))
+        and gate['source_qualification']==prior['source_qualification']
+        and gate['SOURCE_backup']==backups[CANDIDATE_BACKUPS['SOURCE']]
+        and gate.get('FINAL_backup',final)==final==backups[CANDIDATE_BACKUPS['FINAL']]
+        and all(type(gate[key]) is int and gate[key]==value for key,value in {
+            'claimed_invocations':1,'completed_invocations':1,'remaining_invocations':0}.items())
+        and all(gate[key] is False for key in ('execution_authorized','training_authorized',
+            'scientific_fit_authorized','TEST_authorized','relaunch_authorized')),
+        'MATCHED_DEV_CLOSED_PRESERVED_SCI005_PARENT')
+
+
 def _ablation_restore_inputs(plan, docs):
     names={'plan':'parent_scientific_plan','result':'parent_scientific_result',
         'terminal':'parent_scientific_terminal','checkpoint':'checkpoint','receipt':'checkpoint_receipt'}
@@ -273,13 +361,21 @@ def _price_fact_dev_validate_gate(policy, plan, binding, *, admitted, documents)
     need(q['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS' and q['operator'] == plan['operator']
         and q['source_commit'] == plan['source_commit'] and q['scope_authorization'] == plan['inputs']['scope_authorization']
         and q['source_owner_scopes'][contract.schema_for(plan)] == plan['source_owners'], 'PRICE_FACT_DEV_SOURCE_Q')
+    matched=contract.is_matched(plan)
+    if matched:
+        _require_ablation_closed_gate(policy, plan, documents)
     if admitted:
         need(work['active_stage'] == plan['stage'] and work['active_plan'] == binding
             and work['prepared_plan'] is None and gate.get('SOURCE_backup_verified') is True, 'PRICE_FACT_DEV_ACTIVE_SOURCE')
         required = [binding, plan['source_qualification'], plan['operator'],
             *[v for v in plan['inputs'].values() if Path(v['path']).suffix == '.json'],
             *[{'path': str(REPO/k), 'sha256': v} for k, v in plan['source_owners'].items()]]
-        _physical_backups({'SOURCE': gate['SOURCE_backup']}, required)
+        if matched:
+            writer=contract.validate_matched_archive_scope(documents['scope_authorization'])
+            _local_archive_members(gate['SOURCE_backup'],plan,binding,q,writer,
+                label='SOURCE',required=[*required,writer])
+        else:
+            _physical_backups({'SOURCE': gate['SOURCE_backup']}, required)
 
 
 def price_fact_dev_inspect(path, sha256, *, admitted):

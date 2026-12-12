@@ -370,3 +370,84 @@ def test_frozen_dev_authenticates_the_directly_published_train_certificate(fault
         certificate['TEST_rows']=1
     with pytest.raises(RuntimeError,match='BOUND_TRAIN_TARGET_CERTIFICATE'):
         worker._require_price_fact_source_certificate(certificate,task,inputs,outputs)
+
+
+
+@pytest.mark.parametrize(('matched','label','fault'),[
+    (True,'SOURCE',None),(False,'SOURCE',None),(False,'FINAL',None),
+    (False,'FINAL','archive_digest'),(True,'SOURCE','writer'),(False,'FINAL','required_member'),
+    (False,'SOURCE','wrong_pair_path'),(False,'FINAL','wrong_authority'),(True,'SOURCE','mac_receipt'),
+])
+def test_matched_local_archives_authenticate_exact_physical_bytes_and_bound_members(
+        monkeypatch,tmp_path,matched,label,fault):
+    import json
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+
+    monkeypatch.setattr(execution,'EVIDENCE',tmp_path)
+    monkeypatch.setattr(worker,'EVIDENCE',tmp_path)
+    name=contract.MATCHED_NAME if matched else contract.MATCHED_CANDIDATE_NAME
+    def metadata(name,value):
+        path=tmp_path/name
+        path.write_text(json.dumps(value),encoding='utf-8')
+        return worker.ref(path)
+    writer_path=tmp_path/('writer002.py' if matched else 'writer001.py')
+    writer_path.write_text('# Synthetic archive writer owner',encoding='utf-8')
+    writer=worker.ref(writer_path)
+    binding=metadata(name+'_PLAN.json',{})
+    scope=metadata(name+'_SOURCE_SCOPE.json',{})
+    backup_operator=metadata('OPERATOR.json',{})
+    q={'source_commit':'a'*40,'scope_authorization':scope,
+       'storage_scope':contract.MATCHED_STORAGE_SCOPE,'local_archive_operator':writer,
+       'private_operators':{'backup_operator':backup_operator,'local_archive_operator':writer}}
+    qref=metadata(name+'_SOURCE_QUALIFICATION.json',q)
+    plan={'name':name,'role':contract.ROLE if matched else 'scientific',
+        'model_function':contract.MODEL_FUNCTION,'source_commit':q['source_commit'],
+        'source_qualification':qref,'inputs':{'scope_authorization':scope}}
+    authority={'schema_version':('gx1_price_fact_aux0_matched_dev_physical_backup_v1' if matched
+        else 'gx1_price_fact_scientific_physical_backup_v1'),'name':name,'run_id':name,
+        'execution_plan':scope if fault=='wrong_authority' else binding,
+        'source_qualification':qref,'source_commit':q['source_commit'],
+        'scope_authorization':scope,'role':plan['role'],'model_function':plan['model_function'],
+        'backup_operator':backup_operator,'storage_scope':q['storage_scope'],'local_archive_operator':writer}
+    authority_ref=metadata(name+'_BACKUP_PLAN.json',authority)
+    prefix=name+'_'+label
+    manifest={'run_id':name,'label':label,'plan':authority_ref,'files':[binding]}
+    manifest_ref=metadata(prefix+'_MANIFEST.json',manifest)
+    archive=tmp_path/(prefix+'_ARCHIVE.tar.gz')
+    archive.write_bytes(b'Opaque synthetic archive bytes')
+    receipt={'schema_version':execution.LOCAL_ARCHIVE_RECEIPT_SCHEMA,'storage_scope':q['storage_scope'],
+        'fsync':True,'independent_member_readback':True,'separate_mac_disk':fault=='mac_receipt',
+        'F_FULLFSYNC':False,'outbound_transfer':False,'run_id':name,'label':label,'plan':authority_ref,
+        'manifest_sha256':manifest_ref['sha256'],'members_verified':1,'archive_path':str(archive),
+        'archive_bytes':archive.stat().st_size,
+        'archive_sha256':'1'*64 if fault=='archive_digest' else worker.ref(archive)['sha256'],
+        'archive_operator':backup_operator if fault=='writer' else writer}
+    receipt_name='wrong_RECEIPT.json' if fault=='wrong_pair_path' else prefix+'_RECEIPT.json'
+    pair={'manifest':manifest_ref,'receipt':metadata(receipt_name,receipt)}
+    required=[scope if fault=='required_member' else binding]
+    if fault is None:
+        assert worker._local_archive_members(pair,plan,binding,q,writer,label=label,required=required)==manifest
+    else:
+        with pytest.raises((RuntimeError,ValueError),match='ARCHIVE'):
+            worker._local_archive_members(pair,plan,binding,q,writer,label=label,required=required)
+
+
+def test_matched_local_pairs_must_match_the_closed_scientific_gate():
+    name=contract.MATCHED_CANDIDATE_NAME
+    source={'manifest':'s-manifest','receipt':'s-receipt'}
+    final={'manifest':'f-manifest','receipt':'f-receipt'}
+    candidate=dict(plan='plan',result='result',terminal='terminal')
+    docs={'scope_authorization':{'ablation_scientific':candidate},
+        'ablation_scientific_plan':{'source_qualification':'q'}}
+    plan={'existing_input_physical_backup':{'candidate_SCI_SOURCE':source,'candidate_SCI_FINAL':final}}
+    gate={**candidate,'status':'COMPLETE_REVIEWED_FINAL_VERIFIED',
+        'SOURCE_backup_verified':True,'FINAL_backup_verified':True,'source_qualification':'q',
+        'SOURCE_backup':source,'FINAL_manifest':final['manifest'],'FINAL_receipt':final['receipt'],
+        'claimed_invocations':1,'completed_invocations':1,'remaining_invocations':0}
+    gate.update(dict.fromkeys(('execution_authorized','training_authorized','scientific_fit_authorized',
+        'TEST_authorized','relaunch_authorized'),False))
+    policy={name.lower():gate}
+    worker._require_ablation_closed_gate(policy,plan,docs)
+    gate['FINAL_receipt']='replacement'
+    with pytest.raises(RuntimeError,match='CLOSED_PRESERVED_SCI005_PARENT'):
+        worker._require_ablation_closed_gate(policy,plan,docs)
