@@ -40,6 +40,16 @@ TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_training_execution_20261211_004.py'
 SCI_SCOPE={'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_SCI_SOURCE_SCOPE_20261211_001.json', 'sha256': 'f4c226b0fd556fb7e16729257605e6a5ba72d263c6ab2bfdf92a1808c6f38b39'}
 SCI_NAME=NAMES['scientific']
 SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_scientific_execution_20261211_001.py'
+ABLATION_TRAINING_NAMES={
+    'warm':'M5_PRICE_FACT_AUX0_WARM_20261212_001',
+    'cold':'M5_PRICE_FACT_AUX0_COLD_20261212_001',
+    'scientific':'M5_PRICE_FACT_AUX0_SCI_20261212_001',
+}
+ABLATION_TRAINING_OBJECTIVE={'auxiliary_loss_weight':0.0}
+ABLATION_TRAINING_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_WARM_COLD_SOURCE_SCOPE_20261212_001.json'
+ABLATION_SCI_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_001.json'
+ABLATION_TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_training_execution_20261212_001.py'
+ABLATION_SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_001.py'
 BASE_MODEL_SHA='fa13e7a87eaa7c60a4c621c2f92dcc1df3f2babcf032d6f6c1825a2ce50be6b9'
 BASE_FULL_DAY_M=568984363
 _BASE_ROOT=EVIDENCE/'M5_DIRECTION_FULL_DAY_DATA_20261210_001'
@@ -330,6 +340,58 @@ def is_price_training(plan):
         and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')in TRAINING_ROLES)
 
 
+def is_ablation_training(plan):
+    if not (is_price_fact(plan)and plan.get('schema_version')==TRAINING_SCHEMA):
+        return False
+    role=plan.get('role')
+    return type(role)is str and role in ABLATION_TRAINING_NAMES and plan.get('name')==ABLATION_TRAINING_NAMES[role]
+
+
+def _require_ablation_training_objective(value):
+    need(type(value)is dict and set(value)==set(ABLATION_TRAINING_OBJECTIVE),'EXACT_ABLATION_TRAINING_OBJECTIVE')
+    weight=value['auxiliary_loss_weight']
+    need(type(weight)is float and weight==ABLATION_TRAINING_OBJECTIVE['auxiliary_loss_weight']
+        and math.copysign(1.,weight)==1.,'EXACT_ABLATION_AUXILIARY_LOSS_WEIGHT')
+    return weight
+
+
+def training_auxiliary_loss_weight(plan):
+    """Read the canonical method component of a price training plan."""
+    if is_ablation_training(plan):
+        need(plan.get('recipe')==RECIPE,'EXACT_ABLATION_BASE_RECIPE')
+        return _require_ablation_training_objective(plan.get('training_objective'))
+    need(is_price_fact(plan)and plan.get('schema_version')==TRAINING_SCHEMA
+        and type(plan.get('role'))is str and plan['role']in TRAINING_NAMES
+        and plan.get('name')==TRAINING_NAMES[plan['role']]and plan.get('recipe')==RECIPE
+        and 'training_objective'not in plan,'ORIGINAL_TRAINING_OBJECTIVE')
+    return 1.0
+
+
+def ablation_training_scope(plan):
+    """Read the pinned scope by exact plan SHA, before any private import."""
+    need(is_ablation_training(plan),'EXACT_ABLATION_TRAINING_PLAN')
+    weight=training_auxiliary_loss_weight(plan)
+    scientific=plan['role']=='scientific'
+    expected_path=ABLATION_SCI_SCOPE_PATH if scientific else ABLATION_TRAINING_SCOPE_PATH
+    scope_ref=typed_ref(plan['inputs']['scope_authorization'])
+    need(scope_ref['path']==str(expected_path),'EXACT_ABLATION_TRAINING_SCOPE_PATH')
+    scope=read_ref(scope_ref)
+    roles=('scientific',) if scientific else TRAINING_ROLES
+    closed=('execution_authorized','genuine_payload_reads_authorized',
+        'genuine_native_model_or_optimizer_work_authorized','training_authorized',
+        'bounded_optimizer_updates_authorized','scientific_fit_authorized','heavy_payload_authorized',
+        'TEST_authorized','TEST_read_allowed','M1_used','GC_used',
+        'Entry_Exit_broker_orders_spending_promotion_authority')
+    need(scope.get('schema')==TRAINING_SCHEMA and scope.get('model_function')==MODEL_FUNCTION
+        and scope.get('raw_scalar_outputs')==7250 and scope.get('roles')==list(roles)
+        and scope.get('names')=={role:ABLATION_TRAINING_NAMES[role]for role in roles}
+        and scope.get('recipe')==plan['recipe']
+        and scope.get('source_only_not_job_admission')is scope.get('source_preparation_authorized')is True
+        and all(scope.get(key)is False for key in closed),'EXACT_ABLATION_SOURCE_ONLY_SCOPE')
+    need(_require_ablation_training_objective(scope.get('training_objective'))==weight,'EXACT_ABLATION_PLAN_SCOPE_OBJECTIVE')
+    return scope_ref,scope
+
+
 def training_role_limits(role,support):
     if role=='scientific':
         value=old.direction_path_training_limits(role,support)
@@ -350,7 +412,10 @@ def training_output_names(role):
 
 
 def training_physical_io(plan):
-    need(is_price_training(plan)or is_price_scientific(plan),'WARM_COLD_ONLY_NO_SCI_DEV');role=plan['role'];name=SCI_NAME if role=='scientific'else WARM_COLD_NAMES[role]
+    need(is_price_training(plan)or is_price_scientific(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
+    role=plan['role']
+    names=ABLATION_TRAINING_NAMES if is_ablation_training(plan) else TRAINING_NAMES
+    name=names[role]
     need(plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'TRAINING_IO_IDENTITY')
     paths={plan['inputs'][key]['path']:opens for key,opens in(('feature_archive',4),('target_arrays',3),
         ('direction_path_target_arrays',3),('price_fact_target_arrays',3),('initial_prediction',3))}
@@ -381,8 +446,51 @@ def _training_guard(plan):
     return module
 
 
+def _ablation_training_guard(plan,path):
+    import importlib.util
+    scope_ref,scope=ablation_training_scope(plan)
+    role=plan['role'];name=plan['name']
+    need(str(path)==str(EVIDENCE/(name+'_PLAN.json'))
+        and plan.get('stage')==name.lower()and plan.get('output_root')==str(EVIDENCE/name)
+        and plan.get('profile')==MODEL_FUNCTION+'_training_cuda_v1','EXACT_ABLATION_EXECUTION_NAMESPACE')
+    owners=plan['source_owners'];paths=scope['source_owner_paths']
+    need(type(owners)is dict and type(paths)is list and paths==sorted(owners)
+        and TRAINING_SOURCE_REQUIRED<=set(owners)
+        and type(plan.get('source_owner_count'))is type(scope.get('source_owner_count'))is int
+        and plan['source_owner_count']==scope['source_owner_count']==len(owners),'EXACT_ABLATION_SOURCE_CLOSURE')
+    need(all(type(sha)is str and re.fullmatch('[0-9a-f]{64}',sha)for sha in owners.values())
+        and type(plan.get('source_commit'))is str and re.fullmatch('[0-9a-f]{40}',plan['source_commit']),
+        'TYPED_ABLATION_SOURCE')
+    binding=typed_ref(scope['private_training_guard_source'])
+    qref=typed_ref(plan['source_qualification']);q=read_ref(qref)
+    need(Path(qref['path']).parent==EVIDENCE and Path(qref['path']).suffix=='.json'
+        and plan['operator']=={'path':str(REPO/WORKER),'sha256':owners[WORKER]}
+        and q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'and q['scope_authorization']==scope_ref
+        and q['source_commit']==plan['source_commit']and q['operator']==plan['operator']
+        and q['source_owner_scopes'][TRAINING_SCHEMA]==owners
+        and q['private_operators']['training_execution_guard']==binding,'EXACT_ABLATION_Q_BEFORE_IMPORT')
+    expected_path=ABLATION_SCI_GUARD_PATH if role=='scientific' else ABLATION_TRAINING_GUARD_PATH
+    guard_path=Path(binding['path'])
+    need(guard_path==expected_path and guard_path.is_file()and not guard_path.is_symlink()
+        and guard_path.resolve()==guard_path,'EXACT_ABLATION_PRIVATE_GUARD_PATH')
+    if role=='scientific':
+        _scientific_execution_profile(scope)
+    def sha():return hashlib.sha256(guard_path.read_bytes()).hexdigest()
+    need(sha()==binding['sha256'],'ABLATION_GUARD_SHA_BEFORE_IMPORT')
+    spec=importlib.util.spec_from_file_location('_gx1_price_fact_aux0_'+role+'_guard',guard_path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    need(module.TRAINING_SCOPE_PATH==Path(scope_ref['path'])
+        and module.SCHEMA==TRAINING_SCHEMA and module.NAMES==scope['names'],'ABLATION_GUARD_IMPORTED_IDENTITY')
+    module.bind_scope(scope_ref)
+    need(sha()==binding['sha256']and module.TRAINING_SCOPE==scope_ref,'ABLATION_GUARD_IMPORT_BOOKEND')
+    return module
+
+
 def training_launch_facts(path,sha256):
     plan=read_plan(path,sha256)
+    if is_ablation_training(plan):
+        return _ablation_training_guard(plan,path).training_launch_facts(path,sha256)
+    need('training_objective'not in plan,'UNBOUND_TRAINING_OBJECTIVE')
     if is_price_scientific(plan):return _scientific_guard(plan).training_launch_facts(path,sha256)
     need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
     return _training_guard(plan).training_launch_facts(path,sha256)
@@ -390,6 +498,10 @@ def training_launch_facts(path,sha256):
 
 def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
     plan=read_plan(path,sha256)
+    if is_ablation_training(plan):
+        need(role==plan['role'],'EXACT_ABLATION_ROLE')
+        return _ablation_training_guard(plan,path).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
+    need('training_objective'not in plan,'UNBOUND_TRAINING_OBJECTIVE')
     if is_price_scientific(plan):return _scientific_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
     need(is_price_training(plan)and role==plan['role'],'WARM_COLD_ONLY_NO_SCI_DEV')
     return _training_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
@@ -398,13 +510,22 @@ def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
 def is_price_scientific(plan):
     return (type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
         and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')=='scientific'
-        and plan.get('name')==SCI_NAME)
+        and plan.get('name')in(SCI_NAME,ABLATION_TRAINING_NAMES['scientific']))
 
 
-def scientific_execution_profile():
+def scientific_execution_profile(plan=None):
     """No guessed deadline: Root binds measured timing and the exact existing hardware profile."""
-    need(type(SCI_SCOPE)is dict,'SCI_SCOPE_AND_MEASURED_TIMING_UNBOUND')
-    scope=read_ref(typed_ref(SCI_SCOPE));timing=read_ref(typed_ref(scope['timing_budget_qualification']))
+    if is_ablation_training(plan):
+        need(plan['role']=='scientific','EXACT_ABLATION_SCIENTIFIC_PROFILE')
+        _,scope=ablation_training_scope(plan)
+    else:
+        need(type(SCI_SCOPE)is dict,'SCI_SCOPE_AND_MEASURED_TIMING_UNBOUND')
+        scope=read_ref(typed_ref(SCI_SCOPE))
+    return _scientific_execution_profile(scope)
+
+
+def _scientific_execution_profile(scope):
+    timing=read_ref(typed_ref(scope['timing_budget_qualification']))
     value=scope['execution'];baseline=old.training_execution_profile('scientific');keys={'outer_seconds','internal_seconds'}
     need(timing['status']=='PASS_MEASURED_7250_PHASE_TIMING_BUDGET'
         and timing['model_contract_sha256']==scope['model_contract_sha256']

@@ -130,10 +130,10 @@ def test_misbound_metadata_source_resources_and_legacy_generation_fail_closed(ca
 
 
 @pytest.mark.parametrize('role',['warm','cold','scientific'])
-def test_future_training_names_are_declared_but_have_no_execution_interface(role):
+def test_initial_interface_and_unbound_training_reject_optimizer_roles(role):
     assert e.NAMES[role]==e.TRAINING_NAMES[role]
-    with pytest.raises(ValueError,match='TRAINING_UNQUALIFIED'):e.role_limits(role)
-    with pytest.raises(ValueError,match='TRAINING_UNQUALIFIED'):e.training_launch_facts('/unbound','a'*64)
+    with pytest.raises(ValueError,match='TRAINING_UNQUALIFIED'):e.price_fact_role_limits(role)
+    with pytest.raises(ValueError,match='CANONICAL_PLAN'):e.training_launch_facts('/unbound','a'*64)
 
 
 def test_unbound_source_scope_is_never_replaced_by_default(campaign,monkeypatch):
@@ -257,7 +257,8 @@ def test_consumed_INITIAL_and_unqualified_TRAIN_cannot_enter_new_price_route(mon
     monkeypatch.setattr(target,attribute,forbidden)
     monkeypatch.setattr(owner,'_before_price_fact_'+attribute,rejected)
     kwargs={}if entrypoint=='metadata'else {'admitted':False}if entrypoint=='inspect'else {'preflight':True}
-    with pytest.raises(ValueError,match='LEGACY_ROUTE_REJECTED'):
+    rejection='LEGACY_ROUTE_REJECTED' if entrypoint=='metadata' else 'CANONICAL_PLAN'
+    with pytest.raises(ValueError,match=rejection):
         getattr(owner,attribute)(Path('/synthetic')/(name+'_PLAN.json'),'a'*64,**kwargs)
 
 
@@ -612,11 +613,12 @@ def test_composite_baseline_is_historical_exact_capture_and_complete_cpu_report(
 
 
 def test_cpu_report_shell_delta_preserves_all_existing_guards_and_old_roles():
-    """Exact guarded CPU addition; every pre-existing byte remains qualified."""
-    import re
+    """Authenticate the exact CPU addition against its preserved source generation."""
+    import re,subprocess
     repo=Path(__file__).resolve().parents[1]
-    runner=(repo/'scripts/gx1_capped_run.sh').read_text()
-    guard=(repo/'scripts/gx1_guarded_trainer_exec.sh').read_text()
+    source='95ddc6402528566babc0b32e94a5f0357f40903a'
+    runner=subprocess.check_output(['git','show',source+':scripts/gx1_capped_run.sh'],cwd=repo,text=True)
+    guard=subprocess.check_output(['git','show',source+':scripts/gx1_guarded_trainer_exec.sh'],cwd=repo,text=True)
     plain=' || "$NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true'
     scoped=' || "$GX1_NATIVE_M5_PRICE_FACT_INITIAL_REPORT" == true'
     assert runner.count(plain)==7 and runner.count(scoped)==1

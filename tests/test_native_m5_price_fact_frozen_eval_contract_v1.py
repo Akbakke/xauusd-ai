@@ -123,3 +123,57 @@ def test_consumed_INITIAL001_cannot_be_new_frozen_DEV_baseline(monkeypatch,tmp_p
         scope['own_INITIAL']['result']=binding;plan['inputs']['initial_result']=binding
     with pytest.raises(ValueError,match='ACTUAL_PARENT_SCOPE|EXACT_PARENT_RESULT_NAMESPACE'):
         contract.launch_facts(path,'0'*64)
+
+
+def _matched_plan(monkeypatch,tmp_path):
+    plan,scope,_=_plan(monkeypatch,tmp_path)
+    name=contract.MATCHED_NAME
+    root=tmp_path/name
+    scope_path=tmp_path/(name+'_SOURCE_SCOPE.json')
+    plan.update(name=name,stage=name.lower(),profile=contract.MATCHED_PROFILE,
+        schema_version=contract.MATCHED_SCHEMA,output_root=str(root),
+        limits=contract.role_limits(matched=True),output_names=sorted(contract.MATCHED_OUTPUTS))
+    plan['inputs']['scope_authorization']={'path':str(scope_path),'sha256':'0'*64}
+    candidate_name=contract.price_execution.ABLATION_TRAINING_NAMES['scientific']
+    candidate_root=tmp_path/candidate_name
+    paths={'plan':tmp_path/(candidate_name+'_PLAN.json'),'result':candidate_root/'RESULT.json',
+        'terminal':candidate_root/'TERMINAL.json','checkpoint':candidate_root/'FINAL003694.pt',
+        'receipt':candidate_root/'FINAL003694_RECEIPT.json'}
+    candidate={field:{'path':str(path),'sha256':'1'*64} for field,path in paths.items()}
+    scope.update(run_name=name,schema=contract.MATCHED_SCHEMA,ablation_scientific={
+        'name':candidate_name,'training_source_scope':{'path':str(tmp_path/'ABLATION_SCOPE.json'),'sha256':'1'*64},**candidate})
+    for field,key in contract.ABLATION_PARENT_INPUTS.items():
+        plan['inputs'][key]=candidate[field]
+    plan['physical_io']=contract.physical_io(plan)
+    monkeypatch.setattr(contract,'read_plan',lambda path,*_:scope if Path(path)==scope_path else plan)
+    return plan,scope,tmp_path/(name+'_PLAN.json')
+
+
+def test_matched_dev_shares_one_target_context_and_declares_two_frozen_arms(monkeypatch,tmp_path):
+    plan,_,path=_matched_plan(monkeypatch,tmp_path)
+    assert contract.launch_facts(path,'0'*64)['name']==contract.MATCHED_NAME
+    assert plan['limits']['DEV_rows']==6024
+    assert plan['limits']['NN_forwards']==plan['limits']['gate_forward_observations']==126
+    assert plan['limits']['checkpoint_loads']==plan['limits']['calendar_rank_score_calls']==2
+    assert plan['limits']['target_archive_writes']==plan['limits']['initial_prediction_archive_decodes']==1
+    assert all(plan['limits'][key]==0 for key in contract.ZERO_WORK)
+    assert plan['physical_io']['total_payload_opens']==27
+    assert 'ABLATION/DEV_JUNE.npz' in plan['output_names']
+    assert contract.MATCHED_REPORT in plan['output_names']
+
+
+@pytest.mark.parametrize('fault',['same_FINAL','wrong_lineage','july','unbound_candidate_scope','partial_forward'])
+def test_matched_dev_fails_closed_on_unmatched_metadata(monkeypatch,tmp_path,fault):
+    plan,scope,path=_matched_plan(monkeypatch,tmp_path)
+    if fault=='same_FINAL':
+        plan['inputs']['ablation_checkpoint']=plan['inputs']['checkpoint']
+    elif fault=='wrong_lineage':
+        scope['ablation_scientific']['name']=contract.SCI_NAME
+    elif fault=='july':
+        plan['metadata']['observation_cutoff_ns']+=300_000_000_000
+    elif fault=='unbound_candidate_scope':
+        scope['ablation_scientific'].pop('training_source_scope')
+    else:
+        plan['limits']['NN_forwards']=63
+    with pytest.raises((RuntimeError,ValueError)):
+        contract.launch_facts(path,'0'*64)

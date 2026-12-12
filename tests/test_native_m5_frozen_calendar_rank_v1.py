@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import exact_auc
-from gx1.audit.native_m5_frozen_calendar_rank_v1 import calendar_price_rank_score
+from gx1.audit.native_m5_frozen_calendar_rank_v1 import calendar_price_rank_arrays, calendar_price_rank_score
 
 MINUTE = 60_000_000_000
 CUTOFF = int(np.datetime64('2022-01-01', 'ns').astype(np.int64))
@@ -90,6 +90,17 @@ def test_calendar_confounding_is_not_misreported_as_conditional_skill():
 def test_chunk_partition_invariance_and_buffer_reuse():
     p = fixture_packet()
     assert run(p, 1) == run(p, 3) == run(p, 9)
+
+
+def test_array_adapter_matches_stream_scoring_and_rejects_extra_rows():
+    packet = fixture_packet()
+    prediction = {**packet['prediction_axes'], **packet['model_output']}
+    common = {'price_truth': packet['price_truth'], 'rows': 9, 'calendar_months': MONTHS,
+              'fit_cutoff_ns': CUTOFF}
+    assert calendar_price_rank_arrays(prediction=prediction, **common) == run(packet)
+    prediction['net_price_up_logit'] = np.repeat(prediction['net_price_up_logit'], 2, axis=0)
+    with pytest.raises(ValueError, match='EXACT_ARRAY_ROWS'):
+        calendar_price_rank_arrays(prediction=prediction, **common)
 
 
 def test_budget_refused_before_iterator_consumption():

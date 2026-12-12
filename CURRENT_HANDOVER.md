@@ -1,8 +1,19 @@
-# CURRENT HANDOVER — sensorrettelser og diagnose fullført; prisedge ubevist
+# CURRENT HANDOVER — klargjør matchet kontroll av hjelpetap
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
+
+## Pågår
+
+Bruker12.12 bestilte fullføring av den matchede kontrollen. Bind bare
+`auxiliary_loss_weight=0.0` med samme seedede INITIAL, data, arkitektur,
+prisgradientfaktor og kronologiske B96-pass. Metode og beslutningsregel
+står i [NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md). Den aktive policygrenen
+er price_fact_work.aux0_training_campaign. Kilde og kvalifisering pågår.
+Ingen aktiv eller klargjort plan. Alle kjøreflagg er stengt. Før fit kreves
+eget WARM/COLD-bevis, frisk maskinvare og eksakt engangsadmisjon. Begge
+FINAL skåres på samme frosne juni-DEV etter separat admisjon.
 
 ## Gjort
 

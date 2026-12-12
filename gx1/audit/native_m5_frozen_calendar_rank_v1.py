@@ -15,6 +15,24 @@ from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import exact_auc
 LEADS = tuple(PRICE_FACT_HORIZONS)
 SCORES = ('net_price_up_logit', 'net_price_mean_bps')
 TICK_NS = 300_000_000_000
+MAX_SCORE_CHUNK_ROWS = 4096
+MAX_ONE_MONTH_SCORE_BUFFER_BYTES = (
+    31 * 24 * 60 // 5 * len(LEADS) * (2 * np.dtype(np.float32).itemsize + np.dtype(np.int8).itemsize)
+)
+
+
+def calendar_price_rank_arrays(*, prediction, price_truth, rows, calendar_months, fit_cutoff_ns):
+    axes = ('issue_ns', 'source_rows')
+    _need(all(len(values) == rows for values in (
+        *(prediction[key] for key in (*axes, *SCORES)), *price_truth.values())), 'EXACT_ARRAY_ROWS')
+    chunks = (
+        {'prediction_axes': {key: prediction[key][take] for key in axes},
+         'price_truth': {key: values[take] for key, values in price_truth.items()},
+         'model_output': {key: prediction[key][take] for key in SCORES}}
+        for take in (slice(left, left + MAX_SCORE_CHUNK_ROWS)
+                     for left in range(0, rows, MAX_SCORE_CHUNK_ROWS)))
+    return calendar_price_rank_score(chunks=chunks, rows=rows, calendar_months=calendar_months,
+        fit_cutoff_ns=fit_cutoff_ns, max_score_buffer_bytes=MAX_ONE_MONTH_SCORE_BUFFER_BYTES)
 
 
 def _need(ok, reason):
@@ -105,7 +123,7 @@ def calendar_price_rank_score(*, chunks, rows, calendar_months, fit_cutoff_ns,
             model, truth = packet['model_output'], packet['price_truth']
             issue, source = truth['issue_ns'], truth['source_rows']
             n = len(issue)
-            _need(0 < n <= 4096 and issue.dtype == source.dtype == np.int64
+            _need(0 < n <= MAX_SCORE_CHUNK_ROWS and issue.dtype == source.dtype == np.int64
                   and issue.shape == source.shape == (n,)
                   and np.all(issue > 0) and np.all(issue % TICK_NS == 0)
                   and np.all(issue < fit_cutoff_ns)

@@ -43,13 +43,13 @@ def _price_fact_dev_documents(plan):
     from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
     docs = {k: _read(v) for k, v in plan['inputs'].items() if Path(v['path']).suffix == '.json'}
     scope = contract.source_scope(plan,docs['scope_authorization'])
-    need(scope['run_name'] == contract.NAME
+    need(scope['run_name'] == plan['name']
         and scope['source_preparation_authorized'] is True
         and scope['model_contract_sha256'] == plan['metadata']['model_contract']['contract_sha256']
         and scope['own_INITIAL']['name'] == contract.INITIAL_NAME
         and scope['scientific']['name'] == contract.SCI_NAME
         and scope['data']['result'] == plan['inputs']['data_result']
-        and scope['schema'] == contract.SCHEMA and scope['role'] == contract.ROLE
+        and scope['schema'] == contract.schema_for(plan) and scope['role'] == contract.ROLE
         and scope['recipe'] == plan['recipe'] and scope['architecture'] == plan['architecture']
         and all(scope[k] is False for k in ('execution_authorized', 'training_authorized',
             'genuine_payload_reads_authorized', 'genuine_native_model_or_optimizer_work_authorized', 'TEST_authorized')), 'PRICE_FACT_DEV_SOURCE_SCOPE')
@@ -96,12 +96,11 @@ def _price_fact_dev_documents(plan):
     price_task=price_targets.require_price_fact_task(docs['price_fact_task_contract'])
     ps=price_targets.require_price_fact_statistics(docs['price_fact_fit_statistics'],
         price_fact_task_contract=price_task,base_full_day_fit_statistics=ds)
-    pc=docs['price_fact_target_certificate'];price_targets._sealed(pc,'DEV_PRICE_CERTIFICATE_SEAL')
+    _require_price_fact_source_certificate(docs['price_fact_target_certificate'],price_task,plan['inputs'],data['outputs'])
     need(ps['data_ready']is True and ps['global_TRAIN_M']==scope['global_TRAIN_M']
         and ps['base_full_day_global_TRAIN_M']==ds['global_TRAIN_M']
         and price_task['rows']==task['rows']and price_task['fit_cutoff_ns']==task['fit_cutoff_ns']
         and all(price_task[k]==task[k]for k in('issue_ns_sha256','source_rows_sha256'))
-        and pc['array_headers']==price_task['array_headers']
         and q['data_qualified']is q['model_ready']is q['all_issue_axis_and_UNKNOWN_preserved']is True
         and q['input_normalization_refit']is q['future_target_metadata_as_forward_input']is False,
         'PRICE_FACT_FROZEN_TRAIN_STATISTICS_AND_CERTIFICATE')
@@ -170,8 +169,79 @@ def _price_fact_dev_documents(plan):
         'PRICE_FACT_DEV_ORIGINAL_ALL_JUNE_NATIVE_SOURCE')
     required = [v for k, v in plan['inputs'].items() if k != 'scope_authorization']
     required += [parent['plan'],parent['result'],parent['terminal'],bd['outputs']['data_qualification']]
+    if contract.is_matched(plan):
+        required += [_validate_ablation_final(plan, docs, shared)]
     _physical_backups(plan['existing_input_physical_backup'], required)
     return docs
+
+
+def _require_price_fact_source_certificate(certificate,task,inputs,data_outputs):
+    from gx1.contracts.native_m5_price_fact_targets_v1 import PRICE_FACT_SCHEMA
+
+    # The DATA producer publishes this certificate directly. Its exact file
+    # SHA is authenticated by _read and by both DATA outputs and the sealed task.
+    refs=task['source_refs']
+    need(type(certificate) is dict
+        and certificate.get('schema_version')==PRICE_FACT_SCHEMA+'_target_certificate'
+        and inputs['price_fact_target_certificate']==data_outputs['price_fact_target_certificate']==refs['price_fact_target_certificate']
+        and certificate.get('target_arrays')==data_outputs['price_fact_target_arrays']==refs['price_fact_target_arrays']
+        and certificate.get('source_manifest')==inputs['native_manifest']==refs['native_source']
+        and certificate.get('raw_tape')==inputs['raw_tape']
+        and all(certificate.get(key)==task[key] for key in ('target_contract','array_headers','rows','lower_ns',
+            'fit_cutoff_ns','issue_ns_sha256','source_rows_sha256'))
+        and certificate.get('known_price_mask_independent_of_FSM_ATR_segments') is True
+        and certificate.get('interior_gap_does_not_erase_known_endpoint') is True
+        and all(certificate.get(key) is False for key in ('future_target_metadata_as_forward_input',
+            'input_normalization_refit','M1_used'))
+        and all(type(certificate.get(key)) is int and certificate[key]==0
+            for key in ('FSM_ATR_builds','base_statistics_refits','TEST_rows')),
+        'PRICE_FACT_DEV_BOUND_TRAIN_TARGET_CERTIFICATE')
+
+
+def _validate_ablation_final(plan, docs, shared_inputs):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+
+    def candidate(field):
+        return docs[contract.ABLATION_PARENT_INPUTS[field]]
+
+    control=docs['parent_scientific_plan']
+    scope=docs['scope_authorization']['ablation_scientific']
+    prior,result,terminal,receipt=(candidate(field) for field in ('plan','result','terminal','receipt'))
+    _price_fact_dev_terminal(result,terminal,scope['plan'],scope['result'])
+    need(execution.training_auxiliary_loss_weight(control)==1.0
+        and execution.training_auxiliary_loss_weight(prior)==0.0
+        and prior['name']==scope['name'] and control['role']==prior['role']=='scientific'
+        and prior['model_function']==control['model_function']==contract.MODEL_FUNCTION
+        and prior['recipe']==control['recipe'] and prior['architecture']==control['architecture']
+        and prior['metadata']['model_contract']==control['metadata']['model_contract']
+        and prior['inputs']['scope_authorization']==scope['training_source_scope'],
+        'MATCHED_DEV_SCI_METHOD_ONLY')
+    need(all(prior['inputs'][key]==control['inputs'][key] for key in (
+        *shared_inputs,'initial_plan','initial_result','initial_terminal','initial_prediction'))
+        and prior['limits']==control['limits'], 'MATCHED_DEV_SAME_TRAIN_INPUTS_AND_BUDGET')
+    need(result['factory']==docs['initial_result']['factory']
+        and result['complete'] is result['source_unchanged'] is result['policy_unchanged'] is result['all_input_bookends'] is True
+        and result['plan_unchanged'] is result['source_qualification_unchanged'] is result['training_performed'] is True
+        and result['role']=='scientific' and result['old_weights_loaded'] is result['test_data_used'] is False
+        and result['counts']==prior['limits']
+        and result['counts']['logical_batches_consumed']==result['counts']['optimizer_updates']==3694,
+        'MATCHED_DEV_COMPLETE_ABLATION_SCI')
+    need(receipt['plan']==scope['plan'] and receipt['checkpoint']==scope['checkpoint']
+        and receipt['cursor']==3694 and receipt['cursor_semantics']=='complete_consecutive_TRAIN_prefix'
+        and receipt['selected_canonical_batches']==[] and set(receipt['proof'])==FULL10
+        and all(type(value) is str and re.fullmatch('[0-9a-f]{64}',value) for value in receipt['proof'].values())
+        and result['checkpoints']['FINAL003694']['checkpoint']==scope['checkpoint']
+        and result['checkpoints']['FINAL003694']['receipt']==scope['receipt']
+        and result['checkpoints']['FINAL003694']['receipt_document']==receipt, 'MATCHED_DEV_COMPLETE_ABLATION_FINAL')
+    return scope['training_source_scope']
+
+
+def _ablation_restore_inputs(plan, docs):
+    names={'plan':'parent_scientific_plan','result':'parent_scientific_result',
+        'terminal':'parent_scientific_terminal','checkpoint':'checkpoint','receipt':'checkpoint_receipt'}
+    translated={name:contract.ABLATION_PARENT_INPUTS[field] for field,name in names.items()}
+    return ({**plan,'inputs':{**plan['inputs'],**{name:plan['inputs'][key] for name,key in translated.items()}}},
+        {**docs,**{name:docs[key] for name,key in translated.items() if key in docs}})
 
 
 def _price_fact_dev_terminal(result, terminal, plan_ref, result_ref):
@@ -184,7 +254,8 @@ def _price_fact_dev_terminal(result, terminal, plan_ref, result_ref):
 def _price_fact_dev_validate_gate(policy, plan, binding, *, admitted, documents):
     need(all(policy.get(k) is False for k in FLAGS), 'PRICE_FACT_DEV_GLOBAL_FLAGS_CLOSED')
     work = policy['current_work']['direction_low_adverse_work']
-    node = work['direction_path_work']['price_fact_frozen_dev']; gate = policy.get(plan['stage'], {})
+    node_key='price_fact_matched_dev' if contract.is_matched(plan) else 'price_fact_frozen_dev'
+    node = work['direction_path_work'][node_key]; gate = policy.get(plan['stage'], {})
     job = node.get('jobs', {}).get(contract.ROLE, {})
     need(node['scope_authorization'] == plan['inputs']['scope_authorization']
         and node['source_preparation_authorized'] is True
@@ -201,7 +272,7 @@ def _price_fact_dev_validate_gate(policy, plan, binding, *, admitted, documents)
     q = _read(plan['source_qualification'])
     need(q['status'] == 'PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS' and q['operator'] == plan['operator']
         and q['source_commit'] == plan['source_commit'] and q['scope_authorization'] == plan['inputs']['scope_authorization']
-        and q['source_owner_scopes'][contract.SCHEMA] == plan['source_owners'], 'PRICE_FACT_DEV_SOURCE_Q')
+        and q['source_owner_scopes'][contract.schema_for(plan)] == plan['source_owners'], 'PRICE_FACT_DEV_SOURCE_Q')
     if admitted:
         need(work['active_stage'] == plan['stage'] and work['active_plan'] == binding
             and work['prepared_plan'] is None and gate.get('SOURCE_backup_verified') is True, 'PRICE_FACT_DEV_ACTIVE_SOURCE')
@@ -244,9 +315,9 @@ def _price_fact_dev_payload_guard(plan):
         mode = args[1] if len(args) > 1 else None; flags = args[2] if len(args) > 2 else 0
         if staging:
             m = re.fullmatch(r'\.(.+)\.staging\.([0-9a-f]{32})', p.name)
-            canonical = str(root/m.group(1)) if m else None
             allowed = os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os, 'O_NOFOLLOW', 0)|getattr(os, 'O_BINARY', 0)
-            if not m or p.parent != root or path != str(p) or canonical not in outputs or mode is not None or type(flags) is not int or flags not in (allowed, allowed|getattr(os, 'O_CLOEXEC', 0)): deny(path)
+            canonical = str(p.parent/m.group(1)) if m else None
+            if not m or path != str(p) or canonical not in outputs or mode is not None or type(flags) is not int or flags not in (allowed, allowed|getattr(os, 'O_CLOEXEC', 0)): deny(path)
             path = canonical
         else:
             writing = isinstance(mode, str) and any(c in mode for c in 'wa+x') or isinstance(flags, int) and bool(flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND))
@@ -439,17 +510,35 @@ def price_fact_dev_initial_reference(plan,docs,ctx,counts):
 
 
 def _price_fact_dev_inference(plan, root, docs, counts):
-    import torch
-    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
-    from gx1.audit import native_m5_full_direction_study_v1 as old
-    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
-    from gx1.models import native_m5_low_adverse_mean_v1 as model_owner
-    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
-    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
     ctx,data=_price_fact_dev_context(plan,docs,counts,root)
     initial,initial_proof=price_fact_dev_initial_reference(plan,docs,ctx,counts)
     initial_ref=publish(root,'INITIAL_REFERENCE_AUTHENTICATION.json',{**initial_proof,'initial_plan':plan['inputs']['initial_plan'],
         'initial_result':plan['inputs']['initial_result'],'initial_prediction':plan['inputs']['initial_prediction']})
+    matched=contract.is_matched(plan)
+    control,control_comparison=_price_fact_dev_arm(plan,root,docs,counts,ctx,initial,observe=matched)
+    if matched:
+        candidate_root=root/contract.ABLATION_OUTPUT_DIR
+        candidate_root.mkdir()
+        candidate_plan,candidate_docs=_ablation_restore_inputs(plan,docs)
+        candidate,candidate_comparison=_price_fact_dev_arm(
+            candidate_plan,candidate_root,candidate_docs,counts,ctx,initial,observe=True)
+        comparison=_matched_price_comparison(control_comparison,candidate_comparison,ctx)
+        control['matched_ablation']=candidate
+        control['matched_comparison']=publish(root,contract.MATCHED_REPORT,comparison)
+    qualification_ref=publish(root,'INPUT_QUALIFICATION.json',data['input_qualification'])
+    _count(counts,'DEV_rows',ctx['rows'])
+    return {**control,**data,'input_qualification':qualification_ref,
+        'initial_reference_authentication':initial_ref}
+
+
+def _price_fact_dev_arm(plan,root,docs,counts,ctx,initial,*,observe):
+    import torch
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
+    from gx1.models import native_m5_low_adverse_mean_v1 as model_owner
+    from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
+    from gx1.contracts import market_state_native_m5_targets_v1 as target_owner
+
     core.future_cuda_seed_and_runtime(plan)
     model=_main_worker()._build_price_model(plan,docs,ctx,torch.device('cuda:0'))
     _count(counts,'model_constructions');need(model.research_objective==plan['metadata']['model_contract'],'PRICE_FACT_DEV_FRESH_FACTORY_MODEL')
@@ -458,7 +547,7 @@ def _price_fact_dev_inference(plan, root, docs, counts):
     checkpoint=torch.load(plan['inputs']['checkpoint']['path'],map_location='cpu',weights_only=True);_count(counts,'checkpoint_loads')
     need(ref(plan['inputs']['checkpoint']['path'])==plan['inputs']['checkpoint'],'PRICE_FACT_DEV_CHECKPOINT_AFTER_SHA')
     authenticated=_price_fact_dev_restore(model,checkpoint,plan,docs);_count(counts,'model_restores');del checkpoint
-    checkpoint_ref=publish(root,'CHECKPOINT_AUTHENTICATION.json',authenticated);qualification_ref=publish(root,'INPUT_QUALIFICATION.json',data['input_qualification'])
+    checkpoint_ref=publish(root,'CHECKPOINT_AUTHENTICATION.json',authenticated)
     n=ctx['rows'];before,outside=study._state(model),study._outside(model)
     prediction={'issue_ns':ctx['target']['issue_ns'],'source_rows':ctx['target']['source_rows'],
         **{k:np.empty((n,5),np.float32)for k in study.JOINT_OUTPUT_KEYS[:3]},
@@ -466,6 +555,7 @@ def _price_fact_dev_inference(plan, root, docs, counts):
         **{k:np.empty((n,*shape),np.float32)for k,shape in zip(study.DIRECTION_PATH_KEYS,objective._DIRECTION_PATH_SHAPES)},
         **{key:np.empty((n,288),np.float32)for key in PRICE_KEYS}}
     hashes={k:hashlib.sha256()for k in study.DYNAMIC_KEYS};projection_dtypes={}
+    gate_hook,gate_summary=_matched_gate_observer(model,counts,n) if observe else (None,None)
     try:
         model.eval()
         with torch.inference_mode():
@@ -482,6 +572,8 @@ def _price_fact_dev_inference(plan, root, docs, counts):
                     array=np.ascontiguousarray(value.cpu().numpy());need(np.isfinite(array).all(),'PRICE_FACT_DEV_NATIVE20_FINITE')
                     hashes[key].update(memoryview(array).cast('B'));projection_dtypes[key]=array.dtype.str
     finally:
+        if gate_hook is not None:
+            gate_hook.remove()
         for key,module in model.named_modules():module.training=before['modes'][key]
     need(study._state(model)==before and study._outside(model)==outside,'PRICE_FACT_DEV_FROZEN_MODEL_RNG_MODES_OUTSIDE')
     scores=_price_fact_dev_scores(prediction,initial,ctx,docs,root=root);_count(counts,'score_calls',5)
@@ -489,14 +581,119 @@ def _price_fact_dev_inference(plan, root, docs, counts):
     for key in('prediction_archive_writes','prediction_archive_readbacks','prediction_prepublication_validations'):_count(counts,key)
     _count(counts,'prediction_arrays_readback',16)
     need(study._state(model)==before and study._outside(model)==outside,'PRICE_FACT_DEV_PUBLICATION_BOOKEND')
-    score_ref=publish(root,'DEV_JUNE_SCORE.json',scores);_count(counts,'DEV_rows',n)
-    return {'population_role':'DEV_JUNE2026','rows':n,'prediction':saved,'score':score_ref,**data,
-        'checkpoint_authentication':checkpoint_ref,'input_qualification':qualification_ref,'initial_reference_authentication':initial_ref,
+    comparison=(_matched_arm_measurements(prediction,ctx,scores,gate_summary(),counts) if observe else None)
+    score_ref=publish(root,'DEV_JUNE_SCORE.json',scores)
+    return {'population_role':'DEV_JUNE2026','rows':n,'prediction':saved,'score':score_ref,
+        'checkpoint_authentication':checkpoint_ref,
         'report_storage':scores['report_storage'],'price_report_storage':scores['price_report_storage'],
         'native20_projection':{'array_headers':{k:{'shape':[n,5],'dtype':projection_dtypes[k],'sha256':v.hexdigest()}for k,v in hashes.items()},
             'state_query_indices':list(target_owner.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES),'hazard_query_indices':list(target_owner.DIRECTION_PATH_NATIVE_HAZARD_QUERY_INDICES),'first_turn_is_full_preceding_hazard_CDF':True,
             'additional_training_observations':False,'all_projected_arrays_finite':True,'projection_is_not_F32_hazard_alias':True},
-        'state_RNG_modes_outside_preserved':True,'training_performed':False,'June_is_reused_development':True,'full_requested_scope_qualified':False}
+        'state_RNG_modes_outside_preserved':True,'training_performed':False,'June_is_reused_development':True,
+        'full_requested_scope_qualified':False},comparison
+
+
+def _matched_gate_observer(model,counts,n):
+    from gx1.contracts.entry_exit_feature_base_v1 import ENTRY_MTF_CONTEXT_TIMEFRAMES
+
+    block=model.backbone
+    families=tuple(block._specialist_names)
+    timeframes=tuple(ENTRY_MTF_CONTEXT_TIMEFRAMES)
+    need(len(families)==8 and 'session_regime_encoder' in families
+        and tuple(block._mtf_specialist_names)==families and len(timeframes)==5,'MATCHED_DEV_GATE_AXES')
+    sums={'specialist_gate':np.zeros(len(families),dtype=np.float64),
+        'tf_gate':np.zeros(len(timeframes),dtype=np.float64),
+        'family_tf_cooperation_gate':np.zeros(len(families)*len(timeframes),dtype=np.float64)}
+    seen=0
+    forwards=0
+
+    def observe(_module,_args,output):
+        nonlocal seen,forwards
+        rows=len(output['specialist_gate'])
+        need(0<rows<=contract.BATCH_ROWS and seen+rows<=n,'MATCHED_DEV_GATE_ROWS')
+        for key,total in sums.items():
+            gate=output[key].detach().cpu().numpy()
+            need(gate.shape==(rows,len(total)) and np.isfinite(gate).all(),'MATCHED_DEV_GATE:'+key)
+            total += gate.sum(axis=0,dtype=np.float64)
+        seen += rows
+        forwards += 1
+        _count(counts,'gate_forward_observations')
+
+    def finish():
+        need(seen==n and forwards==(n+contract.BATCH_ROWS-1)//contract.BATCH_ROWS,'MATCHED_DEV_GATE_COVERAGE')
+        grid=(sums['family_tf_cooperation_gate']/n).reshape(len(timeframes),len(families))
+        return {'rows':seen,'forwards':forwards,
+            'local_post_attention_by_family':dict(zip(families,(sums['specialist_gate']/n).tolist())),
+            'by_timeframe':dict(zip(timeframes,(sums['tf_gate']/n).tolist())),
+            'cooperation_by_timeframe_family':{tf:dict(zip(families,row.tolist())) for tf,row in zip(timeframes,grid)},
+            'causal_feature_importance_claimed':False}
+
+    return block.register_forward_hook(observe),finish
+
+
+def _matched_arm_measurements(prediction,ctx,scores,gates,counts):
+    from gx1.audit.native_m5_frozen_calendar_rank_v1 import calendar_price_rank_arrays
+
+    ranked=calendar_price_rank_arrays(prediction=prediction,price_truth=ctx['price_truth'],
+        rows=ctx['rows'],calendar_months=('2026-06',),fit_cutoff_ns=contract.UPPER_NS)
+    _count(counts,'calendar_rank_score_calls')
+    quality=scores['price_fact_metrics']['current_phase_quality']
+    return {'rank':ranked['calendar_months']['2026-06']['per_lead'],'primary':quality['primary'],
+        'supported_primary_price_gain':quality['supported_primary_price_gain'],'gates':gates}
+
+
+def _matched_price_comparison(control,ablation,ctx):
+    import math
+
+    priors=('own_INITIAL_F32','frozen_TRAIN_F64')
+    need(all(control['primary'][key]==ablation['primary'][key] for key in priors),'MATCHED_DEV_IDENTICAL_PRICE_PRIORS')
+    c=control['primary']['model']['all_price_known']
+    a=ablation['primary']['model']['all_price_known']
+    need(c['direction_known_count']==a['direction_known_count']>0
+        and c['class_counts_down_zero_up']==a['class_counts_down_zero_up'],'MATCHED_DEV_IDENTICAL_POOLED_PRICE_SUPPORT')
+    need(set(control['rank'])==set(ablation['rank']),'MATCHED_DEV_IDENTICAL_RANK_LEADS')
+    known=c['direction_known_count']
+
+    def primary(packet):
+        up=sum(row[2] for row in packet['confusion_true_by_prediction_with_unresolved'])
+        return {'UP_predictions':up,'UP_prediction_share':up/known,'price_NLL':packet['ternary_NLL'],
+            'price_Brier':packet['ternary_Brier'],'normalized_price_MSE':packet['MSE_over_TRAIN_RMS_squared'],
+            'accuracy':packet['accuracy'],'observed_UP_share':packet['class_counts_down_zero_up'][2]/known}
+
+    lead_report={}
+    pairs=0
+    for lead,c_rank in control['rank'].items():
+        a_rank=ablation['rank'][lead]
+        fields=('within_month_positive_negative_pairs','AUC_status','class_counts_DOWN_EXACT_ZERO_UP','unknown_count')
+        need(all(c_rank[key]==a_rank[key] for key in fields),'MATCHED_DEV_IDENTICAL_RANK_SUPPORT:'+lead)
+        pair_count=c_rank['within_month_positive_negative_pairs']
+        old_auc=c_rank['scores']['net_price_up_logit']['AUC']
+        new_auc=a_rank['scores']['net_price_up_logit']['AUC']
+        lead_report[lead]={'pairs':pair_count,'status':c_rank['AUC_status'],'control_AUC':old_auc,
+            'ablation_AUC':new_auc,'AUC_delta':new_auc-old_auc if pair_count else None}
+        pairs += pair_count
+    rank_delta=math.fsum(cell['pairs']*cell['AUC_delta'] for cell in lead_report.values() if cell['pairs'])/pairs if pairs else None
+    c_primary,a_primary=primary(c),primary(a)
+    prior_scores={key:primary(control['primary'][key]['all_price_known']) for key in priors}
+    gate_key='session_regime_encoder'
+    control_gate=control['gates']['local_post_attention_by_family'][gate_key]
+    ablation_gate=ablation['gates']['local_post_attention_by_family'][gate_key]
+    return {'schema_version':contract.MATCHED_SCHEMA+'_comparison','population_role':'DEV_JUNE2026','rows':ctx['rows'],
+        'issue_ns_sha256':digest(ctx['price_truth']['issue_ns']),'source_rows_sha256':digest(ctx['price_truth']['source_rows']),
+        'price_known_mask_sha256':digest(ctx['price_truth']['net_price_known']),'observation_cutoff_ns':contract.UPPER_NS,
+        'known_price_outcomes':known,'primary':{'control':c_primary,'ablation':a_primary,**prior_scores},
+        'ablation_minus_control':{key:a_primary[key]-c_primary[key] for key in
+            ('UP_prediction_share','price_NLL','price_Brier','accuracy')},
+        'lower_UP_prediction_share':a_primary['UP_predictions']<c_primary['UP_predictions'],
+        'price_NLL_below_control_and_both_priors':all(a_primary['price_NLL']<ref['price_NLL']
+            for ref in (c_primary,*prior_scores.values())),
+        'ablation_supported_primary_price_gain':ablation['supported_primary_price_gain'],
+        'calendar_rank':{'score':'net_price_up_logit','per_lead':lead_report,
+            'within_month_pairs':pairs,'pair_weighted_delta_across_leads':rank_delta,
+            'rank_at_least_control':None if rank_delta is None else rank_delta>=0},
+        'gates':{'control':control['gates'],'ablation':ablation['gates'],
+            'session_regime_local_weight_delta':ablation_gate-control_gate},
+        'gate_is_descriptive':True,'training_performed':False,'TEST_rows':0,'June_is_reused_development':True}
 
 
 def price_fact_dev_run(path, sha256, *, preflight=False, firewall=None):
@@ -520,8 +717,11 @@ def price_fact_dev_run(path, sha256, *, preflight=False, firewall=None):
         for key, value in plan['inputs'].items(): need(ref(value['path']) == value, 'PRICE_FACT_DEV_INPUT_BOOKEND:'+key)
         need(guard['physical_payload_opens'] == plan['physical_io']['per_path_open_counts']
             and guard['denied_attempts'] == _DIRECTION_FIREWALL['denied_attempts'] == 0, 'PRICE_FACT_DEV_EXACT_IO_FIREWALL')
-        need({p.name for p in root.iterdir()} == set(plan['output_names'])-{'RESULT.json', 'TERMINAL.json'}, 'PRICE_FACT_DEV_OUTPUT_INVENTORY')
-        result = publish(root, 'RESULT.json', {'schema_version': contract.SCHEMA+'_result',
+        paths={str(p.relative_to(root)) for p in root.rglob('*')}
+        directories={contract.ABLATION_OUTPUT_DIR} if contract.is_matched(plan) else set()
+        need(paths == (set(plan['output_names'])-{'RESULT.json', 'TERMINAL.json'})|directories,
+            'PRICE_FACT_DEV_OUTPUT_INVENTORY')
+        result = publish(root, 'RESULT.json', {'schema_version': contract.schema_for(plan)+'_result',
             'complete': True, 'role': contract.ROLE, 'plan': bound['plan'], 'claim': claim, **report,
             'counts': counts, 'elapsed_seconds': time.monotonic()-started, 'execution': proof,
             'payload_guard': guard, 'direction_io_firewall': _DIRECTION_FIREWALL,

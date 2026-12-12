@@ -17,6 +17,9 @@ REGISTERED_ROWS=6024
 BATCH_ROWS=96
 NAME='M5_PRICE_FACT_FULL_DAY_FROZEN_DEV_20261210_001'
 SCHEMA='gx1_native_m5_price_fact_full_day_frozen_dev_v1_plan'
+MATCHED_NAME='M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_001'
+MATCHED_SCHEMA='gx1_native_m5_price_fact_aux0_matched_dev_v1_plan'
+MATCHED_PROFILE='native_m5_price_fact_aux0_matched_dev_cuda_v1'
 MODEL_FUNCTION='native_m5_price_fact_full_day'
 KIND=MODEL_FUNCTION+'_frozen_dev'
 ROLE='frozen_dev'
@@ -32,6 +35,22 @@ INPUTS=base.DIRECTION_PATH_DEV_INPUTS|{'price_fact_task_contract','price_fact_ta
 PRICE_REPORT_NAMES={'model':'PRICE_FACT_METRICS_MODEL.json','own_INITIAL_F32':'PRICE_FACT_METRICS_INITIAL.json',
                     'frozen_TRAIN_F64':'PRICE_FACT_METRICS_TRAIN.json'}
 OUTPUTS=base.DIRECTION_PATH_DEV_OUTPUTS+tuple(PRICE_REPORT_NAMES.values())
+ABLATION_PARENT_INPUTS={
+    'plan':'ablation_scientific_plan',
+    'result':'ablation_scientific_result',
+    'terminal':'ablation_scientific_terminal',
+    'checkpoint':'ablation_checkpoint',
+    'receipt':'ablation_checkpoint_receipt',
+}
+MATCHED_INPUTS=INPUTS|set(ABLATION_PARENT_INPUTS.values())
+ABLATION_OUTPUT_DIR='ABLATION'
+MATCHED_REPORT='MATCHED_JUNE_PRICE_COMPARISON.json'
+_ABLATION_OUTPUTS=tuple(
+    name for name in OUTPUTS
+    if name not in ('CLAIM.json','RESULT.json','TERMINAL.json','DEV_JUNE_TARGETS.npz',
+        'DEV_JUNE_TARGET_CERTIFICATE.json','INPUT_QUALIFICATION.json','INITIAL_REFERENCE_AUTHENTICATION.json')
+)
+MATCHED_OUTPUTS=OUTPUTS+(MATCHED_REPORT,)+tuple(f'{ABLATION_OUTPUT_DIR}/{name}' for name in _ABLATION_OUTPUTS)
 STATE_KEYS=base.DIRECTION_PATH_DEV_STATE_KEYS
 ZERO_WORK=base.ZERO_WORK
 read_plan=base.read_plan
@@ -43,12 +62,23 @@ def need(ok,reason):
     if not bool(ok):raise ValueError('PRICE_FACT_FROZEN_DEV_'+reason)
 
 
+def is_matched(plan):
+    return plan.get('name') == MATCHED_NAME
+
+
+def schema_for(plan):
+    return MATCHED_SCHEMA if is_matched(plan) else SCHEMA
+
+
 def source_scope(plan,value=None):
     need(type(plan)is dict and type(plan.get('inputs'))is dict,'SOURCE_SCOPE_PLAN_INPUTS')
     binding=old_execution._typed_ref(plan['inputs'].get('scope_authorization'))
-    need(binding['path']==str(SCOPE_PATH),'EXACT_SOURCE_SCOPE_PATH')
+    matched=is_matched(plan)
+    name=MATCHED_NAME if matched else NAME
+    scope_path=EVIDENCE/(MATCHED_NAME+'_SOURCE_SCOPE.json') if matched else SCOPE_PATH
+    need(binding['path']==str(scope_path),'EXACT_SOURCE_SCOPE_PATH')
     scope=read_plan(binding['path'],binding['sha256'])if value is None else value
-    need(type(scope)is dict and scope.get('run_name')==NAME and scope.get('schema')==SCHEMA
+    need(type(scope)is dict and scope.get('run_name')==name and scope.get('schema')==schema_for(plan)
          and scope.get('model_function')==MODEL_FUNCTION and scope.get('role')==ROLE
          and scope.get('source_preparation_authorized')is True
          and all(scope.get(k)is False for k in('execution_authorized','training_authorized',
@@ -79,6 +109,19 @@ def source_scope(plan,value=None):
            ('parent_scientific_terminal','scientific','terminal'),('checkpoint','scientific','checkpoint'),
            ('checkpoint_receipt','scientific','receipt'))
     need(all(plan['inputs'][key]==scope[group][field]for key,group,field in pairs),'EXACT_DYNAMIC_PARENT_BINDINGS')
+    if matched:
+        candidate=scope.get('ablation_scientific')
+        candidate_name=price_execution.ABLATION_TRAINING_NAMES['scientific']
+        root=EVIDENCE/candidate_name
+        paths={'plan':EVIDENCE/(candidate_name+'_PLAN.json'),'result':root/'RESULT.json',
+            'terminal':root/'TERMINAL.json','checkpoint':root/'FINAL003694.pt',
+            'receipt':root/'FINAL003694_RECEIPT.json'}
+        need(type(candidate)is dict and candidate.get('name')==candidate_name,'OWN_ABLATION_PARENT_SCOPE')
+        old_execution._typed_ref(candidate.get('training_source_scope'))
+        for field,key in ABLATION_PARENT_INPUTS.items():
+            ref=old_execution._typed_ref(candidate.get(field))
+            need(ref['path']==str(paths[field]) and ref==plan['inputs'].get(key),
+                'EXACT_ABLATION_PARENT_BINDING:'+field)
     return scope
 
 
@@ -86,39 +129,55 @@ def batch_geometry():
     return base.direction_path_dev_batch_geometry()
 
 
-def role_limits():
+def role_limits(*, matched=False):
     value=base.direction_path_dev_role_limits()
     value.update(price_fact_projection_calls=2,initial_prediction_arrays_decoded=16,
                  target_arrays_readback=40,prediction_arrays_readback=16,score_calls=5)
+    if matched:
+        for key in ('model_constructions','model_restores','checkpoint_loads','NN_forwards','provider_packet_gathers',
+                    'forward_rows','prediction_archive_writes','prediction_archive_readbacks',
+                    'prediction_prepublication_validations','prediction_arrays_readback','native_projection_calls','score_calls'):
+            value[key] *= 2
+        value.update(calendar_rank_score_calls=2,gate_forward_observations=value['NN_forwards'])
     return value
 
 
 def physical_io(plan):
-    root = EVIDENCE/NAME
-    need(plan.get('name') == NAME and plan.get('output_root') == str(root), 'PRICE_FACT_DEV_ROOT')
+    matched = is_matched(plan)
+    name = MATCHED_NAME if matched else NAME
+    root = EVIDENCE/name
+    need(plan.get('name') == name and plan.get('output_root') == str(root), 'PRICE_FACT_DEV_ROOT')
     inputs = plan['inputs']
     counts = {inputs['feature_archive']['path']: 4, inputs['raw_tape']['path']: 3,
         inputs['initial_prediction']['path']: 3, inputs['checkpoint']['path']: 4,
         str(root/'DEV_JUNE_TARGETS.npz'): 3, str(root/'DEV_JUNE.npz'): 3}
-    need(len(counts) == 6, 'PRICE_FACT_DEV_DISTINCT_PAYLOADS')
+    if matched:
+        counts.update({inputs['ablation_checkpoint']['path']:4,
+            str(root/ABLATION_OUTPUT_DIR/'DEV_JUNE.npz'):3})
+    need(len(counts) == (8 if matched else 6), 'PRICE_FACT_DEV_DISTINCT_PAYLOADS')
     return {'per_path_open_counts': counts, 'total_payload_opens': sum(counts.values())}
 
 
 def launch_facts(path, sha256):
-    p = read_plan(path, sha256); root = EVIDENCE/NAME
+    p = read_plan(path, sha256)
+    matched = is_matched(p)
+    name = MATCHED_NAME if matched else NAME
+    root = EVIDENCE/name
     scope=source_scope(p)
-    need(Path(path) == EVIDENCE/(NAME+'_PLAN.json')
-        and p.get('name') == NAME and p.get('stage') == NAME.lower()
-        and p.get('schema_version') == SCHEMA and p.get('kind') == KIND
+    need(Path(path) == EVIDENCE/(name+'_PLAN.json')
+        and p.get('name') == name and p.get('stage') == name.lower()
+        and p.get('schema_version') == schema_for(p) and p.get('kind') == KIND
         and p.get('model_function') == MODEL_FUNCTION and p.get('role') == ROLE
-        and p.get('profile') == PROFILE and p.get('output_root') == str(root)
+        and p.get('profile') == (MATCHED_PROFILE if matched else PROFILE) and p.get('output_root') == str(root)
         and type(p.get('max_invocations')) is int and p['max_invocations'] == 1, 'PRICE_FACT_DEV_EXACT_IDENTITY')
-    need(type(p.get('inputs')) is dict and set(p['inputs']) == INPUTS, 'PRICE_FACT_DEV_EXACT_INPUTS')
-    need(p['inputs']['scope_authorization']['path'] == str(SCOPE_PATH), 'PRICE_FACT_DEV_PINNED_SOURCE_SCOPE')
+    need(type(p.get('inputs')) is dict and set(p['inputs']) == (MATCHED_INPUTS if matched else INPUTS),
+        'PRICE_FACT_DEV_EXACT_INPUTS')
     for binding in p['inputs'].values(): old_execution._typed_ref(binding)
     binary = {k for k, v in p['inputs'].items() if Path(v['path']).suffix != '.json'}
-    need(binary == {'feature_archive', 'raw_tape', 'initial_prediction', 'checkpoint'}
-        and all(Path(p['inputs'][k]['path']).suffix == '.npz' for k in binary-{'checkpoint'})
+    archives={'feature_archive','raw_tape','initial_prediction'}
+    checkpoints={'checkpoint','ablation_checkpoint'} if matched else {'checkpoint'}
+    need(binary == archives|checkpoints
+        and all(Path(p['inputs'][k]['path']).suffix == '.npz' for k in archives)
         and p['inputs']['checkpoint']['path'] == str(EVIDENCE/SCI_NAME/'FINAL003694.pt')
         and p['inputs']['initial_prediction']['path'] == str(EVIDENCE/INITIAL_NAME/'INITIAL_PREDICTIONS.npz')
         and p['inputs']['initial_plan']['path'] == str(EVIDENCE/(INITIAL_NAME+'_PLAN.json'))
@@ -139,15 +198,15 @@ def launch_facts(path, sha256):
         and meta.get('model_contract',{}).get('global_TRAIN_M')==scope['global_TRAIN_M']
         and type(meta.get('runtime')) is dict, 'PRICE_FACT_DEV_FROZEN_POPULATION_MODEL_RUNTIME')
     need(p.get('execution') == execution_profile('frozen')
-        and p.get('limits') == role_limits() and all(type(v) is int for v in p['limits'].values())
-        and p.get('output_names') == sorted(OUTPUTS)
+        and p.get('limits') == role_limits(matched=matched) and all(type(v) is int for v in p['limits'].values())
+        and p.get('output_names') == sorted(MATCHED_OUTPUTS if matched else OUTPUTS)
         and p.get('physical_io') == physical_io(p)
         and p.get('recipe') == old_execution.RECIPE, 'PRICE_FACT_DEV_EXACT_ENVELOPE')
     need(all(p.get(k) is False for k in ('training_authorized', 'scientific_fit_authorized',
         'bounded_optimizer_updates_authorized', 'TEST_authorized', 'run_authority', 'M1_used', 'GC_used',
         'TEST_read_allowed', 'Entry_Exit_broker_orders_spending_promotion_authority')), 'PRICE_FACT_DEV_ZERO_UPDATE_AUTHORITY')
     need(root.resolve() == root and not root.exists() and not root.is_symlink(), 'PRICE_FACT_DEV_FRESH_ROOT')
-    return {'role': ROLE, 'execution': p['execution'], 'name': NAME, 'output_root': str(root)}
+    return {'role': ROLE, 'execution': p['execution'], 'name': name, 'output_root': str(root)}
 
 
 def environment_binding(path, sha256):
@@ -189,4 +248,5 @@ def require_execution(path, sha256, *, bound_metadata, environ=None, argv=None,
     return {**proof, 'plan': b['plan'], 'role': ROLE, 'preflight': preflight,
         'execution': facts['execution'], 'power_proof': power, 'actual_start_verified_before_NN': True,
         'training_authority_granted': False, 'optimizer_authority_granted': False,
-        'scientific_fit_authority_granted': False, 'forward_limit': 63, 'optimizer_update_limit': 0}
+        'scientific_fit_authority_granted': False, 'forward_limit': plan['limits']['NN_forwards'],
+        'optimizer_update_limit': 0}

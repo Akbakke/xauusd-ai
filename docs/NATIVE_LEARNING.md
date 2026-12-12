@@ -1824,3 +1824,49 @@ NN og native projeksjon bruker96 rader; CPU-skåring høyst4096. CDF-prefikser u
 Primærsammendraget dekker faste M5-forespørsler30–1440minutter, med full rapport for alleTF/forespørsler. DIR, råintervaller og første vending sammenlignes separat på samme støtte mot INITIAL, frysteTRAIN-konstanter og kausal persistens.
 Det kreves ikke at hvert minutt eller hver horisont vinner; ett M5-sammendrag er heller ikke fullmodell-, setup-, strategi- eller økonomisk godkjenning. Ingen senere terskel-/kalender-/horisont-/seed-/modellvinner velges.
 Detaljert døgnsupervisjon er fortsatt ikke en bevist felles prisbanelov, kjent intrabarrekkefølge eller prognose gjennom flere døgn. Beregningsdomenet er ingen maksimal holdetid. TEST, Entry/Exit, broker og spending forblir stengt.
+
+### Matchet ablasjon av hjelpetap (12.12)
+
+Kontrollen spør om fjerning av hjelpetapsgradientene bedrer prisskår og
+bevarer rangeringen. Referansen er den fullførte, forbrukte
+`M5_PRICE_FACT_FULL_DAY_SCI_20261211_001`. Kandidaten har én endring,
+`auxiliary_loss_weight=0.0`. Alle 7250 outputs, åtte genuine familier og
+M5/M15/H1/H4/D1 beholdes i forward. Kun de 864 prisoutputene driver
+datagradienten. Uvektede hjelpeverdier rapporteres. Ren aux-parametrisering
+har ingen optimizergradient. Den fryste TRAIN-nevneren 743949693, pris-RMS,
+priorer, kausal input/normalisering, AdamW, gradklipp1 og seed20260911
+beholdes. Modellen bygges ferskt og skal matche autentisert F32-INITIAL.
+
+Kvalifiser alle 3694 batchers prisstøtte på de bundne TRAIN-maskene. WARM/COLD
+bruker egne claim og full10/next-step-replay på B96 og hale22. Kvalifiser
+null hjelpegradient, F64-prisorakel, autentisk INITIAL-paritet og positiv
+delt prisgradient etter prishead-oppdatering. SCI stopper ved ett kronologisk
+pass over354550 TRAIN-rader. Bare cursor3694 FINAL skåres som kandidat.
+Uventet forskjell i batchstøtte, factory, lineage eller vakter stopper.
+Original SCI tok17639,145s. Egen kapasitet og tidsbinding kvalifiseres
+før claim. Originale DATA/INITIAL/SCI-kvitteringer bevares.
+
+TRAIN sammenlignes på alle 87482665 kjente issue/lead-par over alle 288
+leads. Referanse-SCI valgte UP i86908611 par. Primær forbedring krever
+lavere andel og NLL under begge frosne referanser (TRAIN-F64
+0,6937248546397071, INITIAL-F32 0,6937248546397256). Rapporter ternær
+Brier, RMS-normalisert MSE, klasseforvirring, eksakt null og UNKNOWN.
+Beregn UP-logit-AUC innen hver måned på kjent DOWN/UP, vektet med
+n_DOWN × n_UP per måned/lead. Behold alle måneder og lead.
+Rapporter differanser per lead og felles parvektet differanse. Rangering
+skal minst bevares. Lokal gate sammenlignes med originalens samme fem
+B96 TRAIN-paneler (0,923,1846,2769,3692), alle åtte vekter, og med 97,10
+prosent session/regime ved referanse-FINAL. Gateforskjellen er beskrivende
+mekanismemåling. Rapporter QUIET, tilstand og vending på alle fem TF.
+
+Separat frossen DEV sammenligner samme 6024 juni-rader og modne masker
+med begge frosne FINAL, faktisk INITIAL og fryste TRAIN-priorer.
+Kutt eksklusivt ved 2026-07-01 UTC med hele kausale prejuli-konteksten.
+Krev lavere UP-andel enn original, lavere ternær NLL enn original og
+begge priorreferanser på juni, og parvektet UP-logit-AUC over0,5 og minst
+original. Rapporter per-lead støtte og manglende klasser, gates samt
+hjelpemålenes utvikling mot original, inklusive forverringer. Juni er
+gjenbrukt DEV. Ingen seed-, checkpoint-, kalender-, terskel- eller
+horisontseleksjon. TEST forblir forseglet og inference har null oppdateringer.
+Resultatet kan måle samlet effekt av fjernet hjelp og skade på QUIET/FSM.
+Én seed og juni alene kvalifiserer ingen stabil senere prognose eller edge.

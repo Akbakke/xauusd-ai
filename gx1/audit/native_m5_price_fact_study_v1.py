@@ -76,7 +76,8 @@ def _price_components(out,ctx,take):
         direction_truth={k:v[take]for k,v in ctx['direction_truth'].items()},**ctx['direction_loss_context'])
     return price_fact_loss(model_output=out,price_truth={k:v[take]for k,v in ctx['price_truth'].items()},
         price_fact_task_contract=ctx['price_task'],price_fact_fit_statistics=ctx['price_statistics'],
-        base_loss_kwargs=kwargs,train_M=ctx['price_statistics']['global_TRAIN_M'],fit_rows=ctx['rows'],nominal_batch_rows=96)
+        base_loss_kwargs=kwargs,train_M=ctx['price_statistics']['global_TRAIN_M'],fit_rows=ctx['rows'],nominal_batch_rows=96,
+        auxiliary_loss_weight=ctx.get('auxiliary_loss_weight', 1.0))
 
 def _factory_outputs(spec):
     base=spec['base_full_day_model_contract'];old=_old();out={}
@@ -489,6 +490,7 @@ def _price_training_trajectory(plan,parameter_names):
     spec=plan['metadata']['model_contract'];task=spec['price_fact_task_contract'];stats=spec['price_fact_fit_statistics'];support=plan['metadata']['batch_support']
     need(plan['role']in('warm','cold','scientific')and plan['recipe']==execution.RECIPE and parameter_names
         and len(set(parameter_names))==len(parameter_names)and all(type(k)is str for k in parameter_names),'EXACT_TRAINING_TRAJECTORY')
+    ablation = execution.training_auxiliary_loss_weight(plan) == 0.0
     technical=plan['role']in('warm','cold');order=[0,support['batches']-1]if technical else list(range(support['batches']))
     schedule={'batch_rows':96,'batches_per_pass':support['batches'],'tail_rows':support['tail_rows'],'logical_batches':len(order),
         'update_flags':[support['any_known_by_batch'][i]for i in order],'passes':1,'qualification_batch_order':order if technical else[],
@@ -499,11 +501,28 @@ def _price_training_trajectory(plan,parameter_names):
         'initial_plan','initial_result','initial_terminal','initial_prediction')
     return {'schema_version':execution.TRAINING_SCHEMA+'_trajectory','model_function':execution.MODEL_FUNCTION,'model_contract':spec,
         'recipe':plan['recipe'],'schedule':schedule,'optimizer_parameter_names':list(parameter_names),
+        **({'training_objective':copy.deepcopy(plan['training_objective'])} if ablation else {}),
         'runtime_compatibility':{k:plan['metadata']['runtime'][k]for k in('library_versions','gpu')},'source_owners':plan['source_owners'],
         'data_refs':{k:plan['inputs'][k]for k in keys},'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],
         'TRAIN_source_rows_sha256':task['source_rows_sha256'],'frozen_TRAIN_M':stats['global_TRAIN_M'],
         'raw_scalar_outputs':7250,'native20_additional_training_observations':False,'price_known_independent_of_FSM':True}
 
+
+
+def _price_training_context(plan, docs, counts):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+
+    weight = execution.training_auxiliary_loss_weight(plan)
+    ctx = _price_context(plan, docs, counts)
+    if weight == 0.0:
+        starts = np.arange(0, ctx['rows'], plan['recipe']['train_batch_rows'])
+        known_by_row = ctx['price_truth']['net_price_known'].any(axis=1)
+        price_support = np.logical_or.reduceat(known_by_row, starts)
+        bound_support = plan['metadata']['batch_support']['any_known_by_batch']
+        need(bool(price_support.all()) and price_support.tolist() == bound_support,
+             'PRICE_ABLATION_SUPPORT_MATCHES_ALL_ORIGINAL_BATCHES')
+    ctx['auxiliary_loss_weight'] = weight
+    return ctx
 
 
 def _price_report_context(plan,docs,counts,prediction):
@@ -842,10 +861,12 @@ def _price_gradient_probe(model,optimizer,ctx,counts):
     old=_old()
     before,outside=old._state(model),old._outside(model);opt=core.state_sha(optimizer.state_dict());take,unsupported=_price_probe_indices(ctx)
     keys=old.JOINT_OUTPUT_KEYS[:4]+old.DIRECTION_PATH_KEYS+PRICE_KEYS
+    isolated = ctx.get('auxiliary_loss_weight', 1.0) == 0.0
     try:
         model.eval();optimizer.zero_grad(set_to_none=True);out=_price_forward(model,ctx,take,counts);packet=_price_components(out,ctx,take)
         need(packet['loss']is not None,'PRICE_FACT_GENUINE_DIAGNOSTIC_SUPPORTED')
-        direct=torch.autograd.grad(packet['loss'],tuple(out[key]for key in keys),retain_graph=True);old._count(counts,'direct_loss_autograd_calls')
+        direct=torch.autograd.grad(packet['loss'],tuple(out[key]for key in keys),retain_graph=True,allow_unused=isolated)
+        old._count(counts,'direct_loss_autograd_calls')
         truth=old._joint_batch_truth(ctx,take);device=out[keys[0]].device
         masks=_joint_state_path_masks(truth,rows=len(take),fold_upper_ns=ctx['task']['fit_cutoff_ns'],
             observation_contracts=ctx['task']['observation_contracts'],observation_role='TRAIN')
@@ -864,6 +885,11 @@ def _price_gradient_probe(model,optimizer,ctx,counts):
             fit_rms_bps=ctx['price_statistics']['RMS_bps_float64'],scale=scale)
         oracle+=price_oracle;known+=list(price_masks);comparisons=[]
         for key,gradient,expected,mask in zip(keys,direct,oracle,known):
+            if isolated and key not in PRICE_KEYS:
+                need(gradient is None, 'PRICE_ABLATION_AUXILIARY_OUTPUT_GRAPH:' + key)
+                comparisons.append({'output':key,'gradient_graph_connected':False,'expected_nonzero_cells':0})
+                continue
+            need(gradient is not None, 'PRICE_FACT_MATERIALIZED_DIRECT_GRADIENT:' + key)
             difference=(gradient.to(torch.float64)-expected).abs();bound=8*torch.finfo(torch.float32).eps*expected.abs().clamp_min(scale)
             need(bool(torch.isfinite(gradient).all())and bool((gradient[~mask]==0).all()),'PRICE_FACT_FINITE_OFFMASK_DIRECT_GRADIENT:'+key)
             need(bool(torch.isfinite(expected).all())and bool((difference<=bound).all()),'PRICE_FACT_F64_DIRECT_DERIVATIVE_ORACLE:'+key)
@@ -881,13 +907,16 @@ def _price_gradient_probe(model,optimizer,ctx,counts):
         norms.update({key:norm(model.readout.direction_path_increment_heads[key])for key in old.DIRECTION_PATH_KEYS[4:]})
         norms.update({key:norm(model.readout.price_fact_heads[key])for key in PRICE_KEYS})
         need(all(bool(torch.isfinite(value).all())for value in norms.values()),'PRICE_FACT_FINITE_ALL13_HEAD_GROUP_GRADIENTS')
-        report={'probe_has_risk':True,'direct_output_order':list(keys),'direct_gradients_materialized':[True]*len(keys),
-            'nonzero_direct_gradient_counts':{key:(value!=0).sum(dim=0).cpu().tolist()for key,value in zip(keys,direct)},
+        report={'probe_has_risk':True,'direct_output_order':list(keys),
+            'direct_gradients_materialized':[value is not None for value in direct],
+            'nonzero_direct_gradient_counts':{key:(value!=0).sum(dim=0).cpu().tolist()
+                for key,value in zip(keys,direct) if value is not None},
             'readout_weight_gradient_norm2':{key:value.cpu().tolist()for key,value in norms.items()},'F64_derivative_oracle':comparisons,
             **old._direction_path_step_sums(packet['base_full_day']),'parameter_gradient_witness':witness,'all_direct_gradients_finite':True,'outside_support_direct_gradients_zero':True,
             'future_mask_as_model_input':False,'diagnostic_cohort_not_training_visit_order':True,'diagnostic_TRAIN_rows':take.tolist(),
             'diagnostic_issue_ns_sha256':old.base.digest(ctx['target']['issue_ns'][take]),'unsupported_diagnostic_cohorts':unsupported,
-            'direction_path_prior_fit_status':ctx['direction_statistics']['prior_fit_status'],'D_only_mixture_derivative_includes_all3_state_logits':True,
+            'direction_path_prior_fit_status':ctx['direction_statistics']['prior_fit_status'],
+            'D_only_mixture_derivative_includes_all3_state_logits':not isolated,
             'zero_residual_or_latent_derivative_not_missing_support':True,'per_root_TF_or_latent_nonzero_required':False,
             'unsupported_prior_reference_is_not_learned':True,'native20_additional_training_observations':False,
             'observed_denominator':packet['observed_denominator'],'frozen_TRAIN_M':packet['frozen_TRAIN_M'],
@@ -899,6 +928,13 @@ def _price_gradient_probe(model,optimizer,ctx,counts):
             'price_target_known_mask_independent_of_FSM':True,
             'price_exact_zero_has_no_conditional_UP_gradient':True,
             'aggregate_encoder_contact_is_not_price_predictive_utility':True}
+        if isolated:
+            auxiliary = [p for name, p in model.trainable_named_parameters()
+                         if name.startswith('readout.') and not name.startswith('readout.price_fact_heads.')]
+            need(auxiliary and all(p.grad is None and p not in optimizer.state for p in auxiliary),
+                 'PRICE_ABLATION_AUXILIARY_PARAMETER_GRADIENT_OR_OPTIMIZER_STATE')
+            report.update(auxiliary_loss_weight=0.0, auxiliary_output_gradients_absent=True,
+                          auxiliary_readout_parameter_gradients_absent=True)
     finally:
         optimizer.zero_grad(set_to_none=True)
         for key,module in model.named_modules():module.training=before['modes'][key]
@@ -928,8 +964,21 @@ def _price_training_step(model,optimizer,ctx,take,counts,*,logical,canonical,exp
         and packet['skip_update']is(not applied)
         and (expected_update is None or type(expected_update)is bool and applied is expected_update),
         'EXACT_PRICE_POPULATION_SUPPORT_BEFORE_UPDATE')
+    initial_gradient = {}
     if applied:
         packet['loss'].backward();old._count(counts,'backward_calls')
+        if logical == canonical == 0 and ctx.get('auxiliary_loss_weight', 1.0) == 0.0:
+            trainable = dict(model.trainable_named_parameters())
+            price_weights = [trainable['readout.price_fact_heads.' + key + '.weight'] for key in PRICE_KEYS]
+            backbone = [p for name, p in trainable.items() if name.startswith('backbone.')]
+            need(any(p.grad is not None and bool(torch.count_nonzero(p.grad)) for p in price_weights),
+                 'PRICE_ABLATION_FACTORY_PRICE_HEAD_GRADIENT')
+            need(backbone and all(p.grad is None or not bool(torch.count_nonzero(p.grad)) for p in backbone),
+                 'PRICE_ABLATION_FACTORY_BACKBONE_DATA_GRADIENT_ZERO')
+            initial_gradient['price_ablation_initial_gradient'] = {
+                'price_head_weight_data_gradient_nonzero': True,
+                'backbone_data_gradient_zero': True,
+            }
         norm=torch.nn.utils.clip_grad_norm_(model.trainable_parameters(),1.,error_if_nonfinite=True)
         optimizer.step();old._count(counts,'optimizer_updates')
     else:norm=None;old._count(counts,'all_null_batches')
@@ -937,7 +986,7 @@ def _price_training_step(model,optimizer,ctx,take,counts,*,logical,canonical,exp
     need(all(p.grad is None for p in model.parameters()),'PRICE_TRAINING_GRADS_NONE')
     return {'logical_index':logical,'canonical_batch':canonical,'rows':len(take),'optimizer_update_applied':applied,
         **_price_step_sums(packet),'loss':None if not applied else float(packet['loss'].detach()),
-        'preclip_total_norm':None if norm is None else float(norm)}
+        'preclip_total_norm':None if norm is None else float(norm), **initial_gradient}
 
 
 def _price_phase_time():
@@ -958,7 +1007,7 @@ def _execute_price_training(plan,binding,root,docs,counts):
     _phase_timing={'schema_version':'gx1_price_fact_training_phase_timing_v1','clock':'time.monotonic',
         'CUDA_completion':'synchronize_before_and_after_initialized_GPU_phases','steps':[],'checkpoints':[]}
     _phase_started=_price_phase_time()
-    ctx=_price_context(plan,docs,counts)
+    ctx=_price_training_context(plan,docs,counts)
     _phase_timing['context_seconds']=_price_phase_time()-_phase_started
     _phase_started=_price_phase_time()
     initial,initial_proof=_price_initial_constants(plan,docs,ctx,counts)
@@ -1043,12 +1092,29 @@ def _price_trained_readout(model,ctx,counts,root,initial,initial_ref):
         and all(not np.shares_memory(prediction[key],reference[key])for key in shapes),
         'SCI_AUTHENTIC_INITIAL_SEPARATE_FROM_TRAINED_ARRAYS')
     hashes={key:hashlib.sha256()for key in old.DYNAMIC_KEYS};projection_dtypes={}
+    panels={}
+    panel_gates=[]
+    if ctx.get('auxiliary_loss_weight')==0.0:
+        from gx1.audit.native_m5_low_adverse_gradient_runtime_v1 import _layout, _price_routes
+        from gx1.contracts.native_m5_low_adverse_gradient_diagnosis_v1 import price_panels
+        panels={panel['start']:panel for panel in price_panels()}
+        layout=_layout(ctx)
     started=_price_phase_time()
     try:
         model.eval()
         with torch.inference_mode():
             for left in range(0,n,96):
-                take=np.arange(left,min(left+96,n),dtype=np.int64);out=_price_forward(model,ctx,take,counts)
+                take=np.arange(left,min(left+96,n),dtype=np.int64)
+                if left in panels:
+                    panel=panels[left]
+                    need(left+len(take)==panel['stop'],'ABLATION_EXACT_MATCHED_PANEL')
+                    with _price_routes(model,layout) as (_,_,_,gates,_):
+                        out=_price_forward(model,ctx,take,counts)
+                    panel_gates.append({'panel':panel,'gates':gates,
+                        'issue_ns_sha256':old.base.digest(ctx['target']['issue_ns'][take]),
+                        'source_rows_sha256':old.base.digest(ctx['target']['source_rows'][take])})
+                else:
+                    out=_price_forward(model,ctx,take,counts)
                 for key in shapes:prediction[key][take]=out[key].cpu().numpy()
                 base_out={key:out[key]for key in tuple(old.JOINT_OUTPUT_KEYS)+tuple(old.DIRECTION_PATH_KEYS)}
                 projection=model_owner.native_direction_path_projection(base_out,chunk_rows=96)
@@ -1094,8 +1160,15 @@ def _price_trained_readout(model,ctx,counts,root,initial,initial_ref):
             initial['readout']['full7250_objective']['references']['model_F32']),
         'SCI_AUTHENTIC_INITIAL_SAME_FULL_TRAIN_REFERENCE')
     phases['scoring_seconds']=_price_phase_time()-started
+    ablation={}
+    if panels:
+        need([cell['panel'] for cell in panel_gates]==list(panels.values()),'ABLATION_ALL_FIVE_MATCHED_PANELS')
+        started=_price_phase_time()
+        measurements=_price_ablation_train_measurements(prediction,ctx,panel_gates)
+        phases['ablation_calendar_rank_seconds']=_price_phase_time()-started
+        ablation['auxiliary_ablation_measurements']=measurements
     need(old._state(model)==before and old._outside(model)==outside,'SCI_TRAIN_SCORE_BOOKENDS')
-    return {'prediction':saved,'report_storage':df(),'price_fact_report_storage':price_storage,
+    return {'prediction':saved,'report_storage':df(),'price_fact_report_storage':price_storage,**ablation,
         'base_joint50_metrics':base_scores,'direction_path_metrics':direction_scores,'price_fact_metrics':price_scores,
         'full6386_objective':full6386,'full7250_objective':full7250,
         'own_INITIAL_result':initial_ref,'own_INITIAL_prediction':initial['readout']['prediction']['arrays'],
@@ -1111,6 +1184,34 @@ def _price_trained_readout(model,ctx,counts,root,initial,initial_ref):
         'generalization_or_economic_edge_proven':False}
 
 
+def _price_ablation_train_measurements(prediction,ctx,panel_gates):
+    from gx1.audit.native_m5_frozen_calendar_rank_v1 import calendar_price_rank_arrays
+
+    task=ctx['price_task']
+    lower=np.datetime64(task['lower_ns'],'ns').astype('datetime64[M]')
+    upper=np.datetime64(task['fit_cutoff_ns'],'ns').astype('datetime64[M]')
+    months=np.arange(lower,upper,dtype='datetime64[M]').astype(str).tolist()
+    need(len(months)==60 and months[0]=='2021-01' and months[-1]=='2025-12',
+        'ABLATION_EXACT_TRAIN_CALENDAR')
+    keys=('issue_ns','source_rows','net_price_up_logit','net_price_mean_bps')
+    rank_prediction={key:prediction[key].view() for key in keys}
+    for value in rank_prediction.values():
+        value.flags.writeable=False
+    rank=calendar_price_rank_arrays(prediction=rank_prediction,price_truth=ctx['price_truth'],
+        rows=ctx['rows'],calendar_months=months,fit_cutoff_ns=task['fit_cutoff_ns'])
+    local=[item['gates']['specialist_gate']['by_family'] for item in panel_gates]
+    families=tuple(local[0])
+    need(all(tuple(cell)==families for cell in local),'ABLATION_MATCHED_GATE_FAMILY_AXES')
+    return {'same_five_B96_frozen_diagnosis_panels':panel_gates,
+        'mean_local_post_attention_by_family':{key:float(np.mean([cell[key]['mean'] for cell in local]))
+            for key in families},
+        'calendar_rank':{key:rank[key] for key in ('rows','query_minutes','per_lead_within_month_summary',
+            'per_lead_class_counts_DOWN_EXACT_ZERO_UP','allocated_score_buffer_bytes','limits')},
+        'calendar_months':months,'calendar_rank_score_calls':1,
+        'gate_observation_mode':'existing_FINAL_inference_forwards',
+        'additional_model_forwards':0,'causal_feature_importance_claimed':False}
+
+
 def _execute_price_scientific(plan,binding,root,docs,counts):
     """One new chronological TRAIN pass; own WARM/COLD are evidence, never weights."""
     import torch
@@ -1118,7 +1219,7 @@ def _execute_price_scientific(plan,binding,root,docs,counts):
     from gx1.audit import native_future_state_training_v1 as train
     from gx1.contracts import native_m5_price_fact_execution_v1 as execution
     need(execution.is_price_scientific(plan),'PRICE_EXACT_SCIENTIFIC_ONLY')
-    old=_old();started=_price_phase_time();ctx=_price_context(plan,docs,counts)
+    old=_old();started=_price_phase_time();ctx=_price_training_context(plan,docs,counts)
     phases={'context_seconds':_price_phase_time()-started};started=_price_phase_time()
     initial,initial_proof=_price_initial_constants(plan,docs,ctx,counts)
     ctx.update(initial_reference=initial,initial_reference_authentication=initial_proof)

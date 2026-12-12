@@ -105,7 +105,8 @@ def _combined_outputs(price):
     return {**result,**price}
 
 
-def test_composite_calls_base_once_and_uses_unaveraged_numerator_fixed_M_and_tail(price_case,monkeypatch):
+@pytest.mark.parametrize('weight',[1.0,0.0])
+def test_composite_calls_base_once_and_uses_unaveraged_numerator_fixed_M_and_tail(price_case,monkeypatch,weight):
     _,old,truth,task,stats=price_case;calls=[]
     def original(**kwargs):
         calls.append(kwargs);n=len(kwargs['direction_truth']['issue_ns']);anchor=sum(v.reshape(-1)[:0].sum().double()for v in kwargs['model_output'].values())
@@ -115,17 +116,24 @@ def test_composite_calls_base_once_and_uses_unaveraged_numerator_fixed_M_and_tai
         'nominal_batch_rows':96,'fold_upper_ns':task['fit_cutoff_ns'],'direction_truth':{**{k:truth[k]for k in('issue_ns','source_rows')},'state_direction_known':np.zeros((4,5,288),bool)},
         'direction_path_fit_statistics':old['direction_path_fit_statistics']}
     whole=owner.price_fact_loss(model_output=outputs,price_truth=truth,price_fact_task_contract=task,
-        price_fact_fit_statistics=stats,base_loss_kwargs=context,train_M=stats['global_TRAIN_M'],fit_rows=4)
+        price_fact_fit_statistics=stats,base_loss_kwargs=context,train_M=stats['global_TRAIN_M'],fit_rows=4,
+        auxiliary_loss_weight=weight)
     assert len(calls)==1 and set(calls[0]['model_output'])==owner.BASE_OUTPUT_KEYS
     assert calls[0]['direction_truth']is context['direction_truth']and not calls[0]['direction_truth']['state_direction_known'].any()
     assert whole['price_fact']['known_price_points']==int(truth['net_price_known'].sum())
+    assert whole['observed_denominator']==2*int(truth['net_price_known'].sum())+int(weight)*12
+    assert torch.equal(whole['numerator'],whole['price_fact']['numerator']+weight*whole['base_full_day_sum'])
+    assert float(whole['base_full_day_sum'])==28.0
+    derivative=torch.autograd.grad(whole['loss'],outputs['activity_logits'],allow_unused=True)[0]
+    assert (derivative is None)==(weight==0.0)
     assert whole['frozen_TRAIN_M']==stats['global_TRAIN_M']==stats['base_full_day_global_TRAIN_M']+2*sum(stats['known_counts'])
     assert float(whole['loss'])==pytest.approx((4/96)*float(whole['numerator'])/stats['global_TRAIN_M'])
     pieces=[]
     for sl in(slice(0,3),slice(3,4)):
         local={**context,'direction_truth':{k:v[sl]for k,v in context['direction_truth'].items()}}
         pieces.append(owner.price_fact_loss(model_output={k:v[sl]for k,v in outputs.items()},price_truth={k:v[sl]for k,v in truth.items()},
-            price_fact_task_contract=task,price_fact_fit_statistics=stats,base_loss_kwargs=local,train_M=stats['global_TRAIN_M'],fit_rows=4))
+            price_fact_task_contract=task,price_fact_fit_statistics=stats,base_loss_kwargs=local,
+            train_M=stats['global_TRAIN_M'],fit_rows=4,auxiliary_loss_weight=weight))
     assert float(whole['loss'])==pytest.approx(sum(float(v['loss'])for v in pieces),rel=2e-14)
     wrong=copy.deepcopy(context);wrong['direction_truth']['source_rows'][0]+=1
     with pytest.raises(ValueError,match='EXACT_BATCH_PRICE_BASE_AXES'):
@@ -133,20 +141,24 @@ def test_composite_calls_base_once_and_uses_unaveraged_numerator_fixed_M_and_tai
             price_fact_fit_statistics=stats,base_loss_kwargs=wrong,train_M=stats['global_TRAIN_M'],fit_rows=4)
 
 
-def test_full_all_null_batch_has_no_optimizer_permission_and_no_fabricated_labels(price_case,monkeypatch):
+@pytest.mark.parametrize(('weight','auxiliary_support'),[(1.0,0),(0.0,1)])
+def test_all_active_outputs_unknown_has_no_optimizer_permission(price_case,monkeypatch,weight,auxiliary_support):
     _,old,truth,task,stats=price_case;truth=copy.deepcopy(truth)
     truth['net_price_known'][:]=False;truth['net_change_bps'][:]=np.nan
     outputs=_combined_outputs(price_outputs(4));calls=[]
     def empty(**kwargs):
         calls.append(kwargs)
         anchor=sum(v.reshape(-1)[:0].sum().double()for v in kwargs['model_output'].values())
-        return {'loss':None,'numerator':anchor,'observed_denominator':0,'zero_loss_anchor':anchor}
+        return {'loss':anchor if auxiliary_support else None,'numerator':anchor,
+                'observed_denominator':auxiliary_support,'zero_loss_anchor':anchor}
     monkeypatch.setattr(owner.base,'direction_path_loss',empty)
     context={'train_M':stats['base_full_day_global_TRAIN_M'],'fit_rows':4,'nominal_batch_rows':96,
         'fold_upper_ns':task['fit_cutoff_ns'],'direction_truth':{k:truth[k]for k in('issue_ns','source_rows')},
         'direction_path_fit_statistics':old['direction_path_fit_statistics']}
     result=owner.price_fact_loss(model_output=outputs,price_truth=truth,price_fact_task_contract=task,
-        price_fact_fit_statistics=stats,base_loss_kwargs=context,train_M=stats['global_TRAIN_M'],fit_rows=4)
+        price_fact_fit_statistics=stats,base_loss_kwargs=context,train_M=stats['global_TRAIN_M'],fit_rows=4,
+        auxiliary_loss_weight=weight)
+    assert result['base_full_day']['observed_denominator']==auxiliary_support
     assert len(calls)==1 and result['loss']is None and result['all_null_batch']is result['skip_update']is True
     assert result['optimizer_step_allowed']is False and result['observed_denominator']==0
     assert all(torch.count_nonzero(g)==0 for g in torch.autograd.grad(result['zero_loss_anchor'],

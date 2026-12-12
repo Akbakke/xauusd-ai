@@ -95,8 +95,10 @@ def price_fact_loss_sums(*,model_output,price_truth,fit_rms_bps,fold_upper_ns):
 
 
 def price_fact_loss(*,model_output,price_truth,price_fact_task_contract,price_fact_fit_statistics,
-                    base_loss_kwargs,train_M,fit_rows,nominal_batch_rows=96):
-    """Call the old objective once; never reuse its already normalized loss."""
+                    base_loss_kwargs,train_M,fit_rows,nominal_batch_rows=96,auxiliary_loss_weight=1.0):
+    """Use raw numerators with the original frozen TRAIN scale in both methods."""
+    need(type(auxiliary_loss_weight) is float and auxiliary_loss_weight in (0.0, 1.0),
+         'EXACT_AUXILIARY_LOSS_WEIGHT')
     need(type(model_output)is dict and set(model_output)==ALL_OUTPUT_KEYS,'ALL_7250_OUTPUTS')
     task=targets.require_price_fact_task(price_fact_task_contract)
     need(type(base_loss_kwargs)is dict and 'model_output'not in base_loss_kwargs,'BASE_LOSS_ARGUMENTS')
@@ -115,10 +117,18 @@ def price_fact_loss(*,model_output,price_truth,price_fact_task_contract,price_fa
     price=price_fact_loss_sums(model_output={k:model_output[k]for k in PRICE_FACT_OUTPUT_KEYS},
         price_truth=price_truth,fit_rms_bps=rms,fold_upper_ns=old['fold_upper_ns'])
     need(bool((price['known_counts']<=torch.as_tensor(stats['known_counts'],device=device)).all()),'BATCH_SUPPORT_WITHIN_FROZEN_TRAIN')
-    observed=parent['observed_denominator']+price['observed_denominator'];numerator=parent['numerator']+price['numerator']
+    if auxiliary_loss_weight == 0.0:
+        # Keep auxiliary sums as diagnostics. Exclude their graph from the optimizer loss.
+        observed = price['observed_denominator']
+        numerator = price['numerator']
+        zero_loss_anchor = price['zero_loss_anchor']
+    else:
+        observed = parent['observed_denominator'] + price['observed_denominator']
+        numerator = parent['numerator'] + price['numerator']
+        zero_loss_anchor = parent['zero_loss_anchor'] + price['zero_loss_anchor']
     return {'loss':(fit_rows/96)*numerator/train_M if observed else None,'numerator':numerator,
         'base_full_day':parent,'price_fact':price,'base_full_day_sum':parent['numerator'],
         'price_MSE_sum':price['price_MSE_sum'],'price_ternary_NLL_sum':price['price_ternary_NLL_sum'],
         'observed_denominator':observed,'frozen_TRAIN_M':train_M,
-        'zero_loss_anchor':parent['zero_loss_anchor']+price['zero_loss_anchor'],
+        'zero_loss_anchor':zero_loss_anchor,
         'all_null_batch':not bool(observed),'skip_update':not bool(observed),'optimizer_step_allowed':bool(observed)}

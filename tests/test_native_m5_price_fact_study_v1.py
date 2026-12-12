@@ -256,7 +256,9 @@ def training_plan(case,role):
         'direction_path_task_contract','direction_path_target_certificate','direction_path_fit_statistics','direction_path_target_arrays',
         'price_fact_task_contract','price_fact_target_certificate','price_fact_fit_statistics','price_fact_target_arrays',
         'initial_plan','initial_result','initial_terminal','initial_prediction')
-    return {'role':role,'recipe':copy.deepcopy(execution.RECIPE),'inputs':{key:ref(key+'.json')for key in keys},
+    return {'role':role,'name':execution.TRAINING_NAMES[role],
+        'schema_version':execution.TRAINING_SCHEMA,'model_function':execution.MODEL_FUNCTION,
+        'recipe':copy.deepcopy(execution.RECIPE),'inputs':{key:ref(key+'.json')for key in keys},
         'source_owners':{'worker.py':'a'*64},'metadata':{'model_contract':spec,
         'runtime':{'library_versions':{'synthetic':'same'},'gpu':{'name':'synthetic'}},
         'batch_support':{'batches':3694,'tail_rows':22,'any_known_by_batch':[True]*3694}}}
@@ -276,6 +278,24 @@ def test_price_trajectory_binds_exact_source_refs_newM_and_same_WARM_COLD_schedu
     changed=copy.deepcopy(warm);changed['source_owners']['worker.py']='b'*64
     assert w._price_training_trajectory(changed,names)!=one
     with pytest.raises(ValueError):w._price_training_trajectory(warm,['duplicate','duplicate'])
+
+
+def test_price_ablation_binds_method_and_requires_price_support_in_tail(price_case,monkeypatch):
+    original = training_plan(price_case,'warm')
+    plan = copy.deepcopy(original)
+    plan.update(name=execution.ABLATION_TRAINING_NAMES['warm'],
+                training_objective=copy.deepcopy(execution.ABLATION_TRAINING_OBJECTIVE))
+    names = ['backbone.weight']
+    original_trajectory = w._price_training_trajectory(original,names)
+    assert w._price_training_trajectory(plan,names)=={
+        **original_trajectory,'training_objective':{'auxiliary_loss_weight':0.0}}
+    plan['metadata']['batch_support']['any_known_by_batch'] = [True,True]
+    known = np.ones((97,288),dtype=np.bool_)
+    monkeypatch.setattr(w,'_price_context',lambda *a:{'rows':97,'price_truth':{'net_price_known':known}})
+    assert w._price_training_context(plan,{},{})['auxiliary_loss_weight']==0.0
+    known[-1] = False
+    with pytest.raises(ValueError,match='PRICE_ABLATION_SUPPORT_MATCHES_ALL_ORIGINAL_BATCHES'):
+        w._price_training_context(plan,{},{})
 
 
 def test_run_preflight_cannot_create_root_claim_decode_payload_or_construct_model(tmp_path,monkeypatch):
@@ -954,6 +974,30 @@ def test_explicit_price_step_uses_real_price_loss_and_updates_price_heads_despit
     assert all(value.grad is None for value in c.model.parameters())
 
 
+def test_price_ablation_step_preserves_auxiliary_parameters_and_uses_price_support(price_step_case):
+    c = price_step_case
+    c.ctx['auxiliary_loss_weight'] = 0.0
+    auxiliary = {name:(p,p.detach().clone()) for name,p in c.model.trainable_named_parameters()
+                 if name.startswith('readout.') and not name.startswith('readout.price_fact_heads.')}
+    first = w._price_training_step(c.model,c.optimizer,c.ctx,np.arange(4),c.counts,
+                                   logical=0,canonical=0,expected_update=True)
+    assert first['price_ablation_initial_gradient']=={
+        'price_head_weight_data_gradient_nonzero':True,'backbone_data_gradient_zero':True}
+    assert first['numerator']==first['price_MSE_sum']+first['price_ternary_NLL_sum']
+    assert first['observed_denominator']==2*sum(first['price_known_counts'])
+    assert first['base_full_day']['numerator']>0
+    assert auxiliary and all(torch.equal(p,before) and p not in c.optimizer.state
+                             for p,before in auxiliary.values())
+    c.ctx['price_truth']['net_price_known'][:] = False
+    c.ctx['price_truth']['net_change_bps'][:] = np.nan
+    before = _cpu_model_optimizer_digest(c.model,c.optimizer)
+    step = w._price_training_step(c.model,c.optimizer,c.ctx,np.arange(4),c.counts,
+                                  logical=1,canonical=1,expected_update=False)
+    assert step['base_full_day']['numerator']>0 and step['observed_denominator']==0
+    assert step['optimizer_update_applied'] is False and step['loss'] is None
+    assert _cpu_model_optimizer_digest(c.model,c.optimizer)==before
+
+
 def test_price_null_step_preserves_primed_adamw_with_deterministic_fixture(price_step_case):
     c=price_step_case;w._price_training_step(c.model,c.optimizer,c.ctx,np.arange(4),c.counts,logical=0,canonical=0,expected_update=True)
     assert c.optimizer.state
@@ -983,7 +1027,8 @@ def test_price_probe_cohort_keeps_B96_and_last_unknown_row():
     assert all('price:'+label not in unsupported for label in('known','nonzero','down','exact_zero','up','unknown','known_FSM_unconfirmed'))
 
 
-def test_price_probe_real13_autograd_and_encoder_contact_on_synthetic_native_model(price_case,monkeypatch):
+@pytest.mark.parametrize('weight',[1.0,0.0])
+def test_price_probe_real13_autograd_and_encoder_contact_on_synthetic_native_model(price_case,monkeypatch,weight):
     from gx1.contracts import market_state_ta_integrated_objective_v1 as objective
     from tests.test_native_m5_price_fact_direction_v1 import build
     from tests.test_native_m5_low_adverse_mean_v1 import _joint_features
@@ -994,7 +1039,9 @@ def test_price_probe_real13_autograd_and_encoder_contact_on_synthetic_native_mod
     model=build(price_case);features={key:torch.cat((value,value),dim=0)for key,value in _joint_features().items()}
     optimizer=torch.optim.AdamW(model.trainable_parameters(),lr=1e-4)
     # Synthetic priming only establishes the post-head-update probe precondition.
-    first=model(**features);sum(value.sum()for key,value in first.items()if key!='joint_path_prediction_valid').backward()
+    first=model(**features)
+    sum(value.sum() for key,value in first.items() if
+        key in price_worker.PRICE_KEYS or (weight == 1.0 and key != 'joint_path_prediction_valid')).backward()
     optimizer.step();optimizer.zero_grad(set_to_none=True);out=model(**features)
     jp=objective.joint_state_path_loss(**{**joint,'model_output':{key:out[key]for key in old.JOINT_OUTPUT_KEYS}})
     dp=objective.direction_path_loss_sums(model_output={key:out[key]for key in old.DIRECTION_PATH_KEYS},
@@ -1004,7 +1051,8 @@ def test_price_probe_real13_autograd_and_encoder_contact_on_synthetic_native_mod
         price_truth=facts,fit_rms_bps=rms,fold_upper_ns=joint['fold_upper_ns'])
     scale=(4/96)/stats['global_TRAIN_M']
     keys=old.JOINT_OUTPUT_KEYS[:4]+old.DIRECTION_PATH_KEYS+price_worker.PRICE_KEYS
-    got=torch.autograd.grad((jp['numerator']+dp['numerator']+pp['numerator'])*scale,tuple(out[key]for key in keys),retain_graph=True)
+    numerator = jp['numerator']+dp['numerator']+pp['numerator'] if weight == 1.0 else pp['numerator']
+    got=torch.autograd.grad(numerator*scale,tuple(out[key]for key in keys),retain_graph=True,allow_unused=weight==0.0)
     masks=objective._joint_state_path_masks(joint['truth'],rows=4,fold_upper_ns=joint['fold_upper_ns'],
         observation_contracts=joint['observation_contracts'],observation_role='TRAIN')
     known=[torch.as_tensor(masks[key])for key in('A','C','S')]+[joint['target_known']]
@@ -1019,17 +1067,16 @@ def test_price_probe_real13_autograd_and_encoder_contact_on_synthetic_native_mod
     price,price_masks=w._price_direct_oracle(out,facts,fit_rms_bps=stats['RMS_bps_float64'],scale=scale)
     wanted+=extra+price;known+=list(extra_masks)+list(price_masks)
     assert len(got)==len(wanted)==len(known)==13
-    # Exercise the private probe itself: only nonnumerical model/witness plumbing
-    # is mocked. All13 output derivatives come from the real summed autograd graph.
+    # Exercise the probe on the real native autograd graph and real synthetic losses.
     _,_,_,ctx=_aligned_price_training_truth();ctx['target']['target_mask']=joint['target_known'].numpy();ctx['target']['target_atr']=joint['target_atr'].numpy()
     ctx.update(direction_statistics=price_case[1]['direction_path_fit_statistics'],price_statistics=stats,
-        direction_loss_context={'fit_rms_atr':joint['fit_rms_atr']})
+        direction_loss_context={'fit_rms_atr':joint['fit_rms_atr']},auxiliary_loss_weight=weight)
     proxy=SimpleNamespace(**{key:getattr(old,key)for key in('JOINT_OUTPUT_KEYS','DIRECTION_PATH_KEYS','_count',
         '_joint_batch_truth','_direction_path_batch_truth','_direction_path_direct_oracle','base')})
     proxy._state=lambda value:{'state':_cpu_model_optimizer_digest(value,optimizer)[0],'RNG':archive.base.digest(torch.get_rng_state().numpy()),'modes':{name:module.training for name,module in value.named_modules()}}
     proxy._outside=lambda _:{};proxy._direction_path_step_sums=lambda _:{}
     monkeypatch.setattr(w,'_old',lambda:proxy);monkeypatch.setattr(w,'_price_forward',lambda *a:out)
-    packet={'loss':(jp['numerator']+dp['numerator']+pp['numerator'])*scale,
+    packet={'loss':numerator*scale,
         'base_full_day':{'observed_denominator':0},'observed_denominator':pp['observed_denominator'],
         'frozen_TRAIN_M':stats['global_TRAIN_M'],'price_MSE_sum':pp['price_MSE_sum'],
         'price_ternary_NLL_sum':pp['price_ternary_NLL_sum'],'price_fact':pp}
@@ -1041,7 +1088,15 @@ def test_price_probe_real13_autograd_and_encoder_contact_on_synthetic_native_mod
     assert report['frozen_TRAIN_M']==stats['global_TRAIN_M']and model.training is True
     assert report['parameter_gradient_witness']['encoder_data_gradient_L2']>0
     assert all(value.grad is None for value in model.parameters())
-    for actual,expected,mask in zip(got,wanted,known):
+    assert report['direct_gradients_materialized']==[weight==1.0]*10+[True]*3
+    if weight==0.0:
+        assert report['auxiliary_output_gradients_absent'] is True
+        assert report['auxiliary_readout_parameter_gradients_absent'] is True
+        assert set(report['nonzero_direct_gradient_counts'])==set(price_worker.PRICE_KEYS)
+    for key,actual,expected,mask in zip(keys,got,wanted,known):
+        if weight==0.0 and key not in price_worker.PRICE_KEYS:
+            assert actual is None
+            continue
         bound=8*torch.finfo(torch.float32).eps*expected.abs().clamp_min(scale)
         assert bool(torch.isfinite(actual).all())and bool((actual[~mask]==0).all())
         assert bool(((actual.double()-expected).abs()<=bound).all())
@@ -1089,7 +1144,7 @@ def test_price_loop_uses_real_full10_checkpoint_and_restore_for_WARM_COLD_endpoi
     from gx1.audit import native_future_state_training_v1 as train
     warm=training_plan(price_case,'warm');warm.update(schema_version=execution.TRAINING_SCHEMA,
         model_function=execution.MODEL_FUNCTION)
-    cold=copy.deepcopy(warm);cold['role']='cold'
+    cold=copy.deepcopy(warm);cold.update(role='cold',name=execution.WARM_COLD_NAMES['cold'])
     initial_ref=ref('INITIAL_RESULT.json');warm['inputs']['initial_result']=cold['inputs']['initial_result']=initial_ref
     runtime=warm['metadata']['runtime'];phase={'value':1};events=[];stopped=[]
     class LoopModel(nn.Module):
@@ -1315,6 +1370,7 @@ def test_trained_readout_failure_preserves_archive_without_complete_result(scien
 
 
 def test_SCI_unbound_scope_fails_before_context_payload_or_model(tmp_path,monkeypatch):
+    monkeypatch.setattr(execution,'SCI_SCOPE',None)
     from gx1.contracts import native_m5_direction_io_firewall_v1 as firewall_owner
     monkeypatch.setattr(firewall_owner,'install_native_m5_direction_io_firewall',lambda:{'denied_attempts':0})
     plan={'schema_version':execution.TRAINING_SCHEMA,'model_function':execution.MODEL_FUNCTION,
@@ -1335,14 +1391,10 @@ def test_price_training_delta_is_only_exact_phase_observation_and_numerical_owne
     immutable={
         '_build_price_model':'893cb2983bf682aa7bc97e68094e8446ad517b83da5a9741d4b546c2416eb987',
         '_price_forward':'1698a7419fb50753da45769752659537d11cdbb5217248ffd7e635b98e1f0732',
-        '_price_components':'5e7fb876ce34be44a65656f10f71da1b8a3e4d47bb6a6e541e72849a1aeb203f',
         '_price_initial_constants':'3c9d7a125876c9e44a521026348a349ae96ddb0767db217f8797f9c8f70246fb',
         '_price_capture':'ad29d1b67ad83823bbc43a3a7206a8444e7e2fce15540f65a0dde4c8d49433b2',
         '_price_readout':'1ad197806cf1ec05f5472fc5fb60de15a9b6489f818cfc8df8d09039382c3cde',
-        '_price_training_trajectory':'b574f5d64d5cf15bc19dd7420b39df5ebf0184d5b5569c78d585939313e72072',
-        '_price_gradient_probe':'564a305662273d34d4a02a07eeafb69a302f0143c88abf5936a264985a11c4bd',
-        '_price_step_sums':'59df956d9ac6241c60cb3a0b8731031d4fea7295ad45a055ed5664cb39eeaa5a',
-        '_price_training_step':'faccaebb1899caff6d4ce203b41780e98e27e47e514630aeeb63164d29b27689'}
+        '_price_step_sums':'59df956d9ac6241c60cb3a0b8731031d4fea7295ad45a055ed5664cb39eeaa5a'}
     assert {key:digest(nodes[key])for key in immutable}==immutable
     assert digest(nodes['_price_phase_time'])=='85e5504e43e68789f3fb33e04cbc4add48b9ea0eb1fe2166e931310e0700dd53'
     exact_timing_statements={
@@ -1366,6 +1418,10 @@ def test_price_training_delta_is_only_exact_phase_observation_and_numerical_owne
             return super().visit(node)
     original=StripExactTiming().visit(copy.deepcopy(nodes['_execute_price_training']))
     assert dict(removed)==exact_timing_statements
+    context_calls = [node.func for node in ast.walk(original) if isinstance(node,ast.Call)
+                     and isinstance(node.func,ast.Name) and node.func.id=='_price_training_context']
+    assert len(context_calls)==1
+    context_calls[0].id='_price_context'
     assert digest(original)=='e1d045fbd6e3e0ecfdb7513944a7fb9f9d603f88bcd88c157a87a292c855919c'
 
 
@@ -1398,3 +1454,30 @@ def test_SCI_original_input_backup_excludes_only_own_new_SOURCE_authorities(tmp_
     omitted={'scope_authorization'}|({'source_bridge','mechanics_acceptance'}if role=='scientific'else set())
     assert kept=={value['path']for key,value in plan['inputs'].items()if key not in omitted}
     assert bound['payload_guard']['physical_payload_opens']=={}and not(tmp_path/'NO_CLAIM').exists()
+
+
+def test_ablation_train_observes_matched_gate_in_existing_final_forward(scientific_readout_case,monkeypatch):
+    from contextlib import nullcontext
+    from gx1.audit import native_m5_low_adverse_gradient_runtime_v1 as diagnosis
+    from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as contract
+
+    case=scientific_readout_case
+    case.ctx['auxiliary_loss_weight']=0.0
+    panel={'canonical_batch':0,'start':0,'stop':4}
+    gates={'specialist_gate':{'by_family':{'session_regime_encoder':{'mean':.25}}}}
+    monkeypatch.setattr(contract,'price_panels',lambda:[panel])
+    monkeypatch.setattr(diagnosis,'_layout',lambda ctx:{})
+    monkeypatch.setattr(diagnosis,'_price_routes',lambda model,layout:nullcontext((None,None,None,gates,None)))
+
+    def compare(prediction,ctx,panels):
+        assert len(prediction)==16 and ctx is case.ctx
+        assert panels==[{'panel':panel,'gates':gates,
+            'issue_ns_sha256':old.base.digest(ctx['target']['issue_ns']),
+            'source_rows_sha256':old.base.digest(ctx['target']['source_rows'])}]
+        return {'calendar_rank_score_calls':1,'additional_model_forwards':0}
+
+    monkeypatch.setattr(w,'_price_ablation_train_measurements',compare)
+    result=w._price_trained_readout(case.model,case.ctx,case.counts,case.root,case.initial,ref('INITIAL_RESULT.json'))
+    assert case.counts['NN_forwards']==1 and case.counts['score_calls']==5
+    assert len(list(case.root.iterdir()))==22
+    assert result['auxiliary_ablation_measurements']=={'calendar_rank_score_calls':1,'additional_model_forwards':0}

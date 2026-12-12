@@ -3,7 +3,7 @@
   "canonical_source_repo": "/home/andre2/src/GX1_CURRENT",
   "current_work": {
     "active_plan": null,
-    "current_activity": "BOUNDED_SENSOR_FIX_COMPLETE_NO_ACTIVE_MODEL_JOB",
+    "current_activity": "AUX0_MATCHED_SOURCE_PREPARATION_NO_RUN_ADMISSION",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -12,7 +12,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "ORIGINAL_FUNCTION_DIAGNOSIS_COMPLETE_NO_ACTIVE_OR_PREPARED_FIT",
+      "current_stage": "AUX0_MATCHED_SOURCE_PREPARATION_NO_RUN_ADMISSION",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -113,6 +113,21 @@
           },
           "all_old_truth_masks_preserved": true,
           "all_physical_gap_causes_proven": false,
+          "aux0_training_campaign": {
+            "TEST_authorized": false,
+            "frozen_design": {
+              "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_LEARNING.md",
+              "sha256": "c5ea62e3a42915156729595372f016f8bec5857fb4255e060101670e295e5007"
+            },
+            "goal_thread_id": "01a26a4c-aa39-7a02-84e0-5fe67c1d16fa",
+            "jobs": {},
+            "source_preparation_authorized": true,
+            "status": "AUX0_MATCHED_SOURCE_PREPARATION_NO_RUN_ADMISSION",
+            "training_authorized": false,
+            "training_objective": {
+              "auxiliary_loss_weight": 0.0
+            }
+          },
           "cleanup_work": {
             "completed_3090_partitioned_outputs": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_CLEANUP_PARTITIONED_003_EXECUTION_RECEIPT.json",
@@ -1579,7 +1594,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Bounded sensor fix and original-function diagnosis complete. Any future matched mechanism study or new fit requires separately prebound scope, source, own INITIAL if ONLINE changes, exact qualification and admission. No consumed plan relaunch.",
+      "next_action": "Implement and qualify the prebound auxiliary-weight-zero control, authentic INITIAL parity, genuine WARM/COLD, one matched TRAIN fit and one paired frozen June DEV. No plan admitted yet.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -1610,14 +1625,14 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-12T09:56:00.342434+00:00",
+      "observed_utc": "2026-12-12T12:58:56.020287+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
         "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
       },
       "prepared_plan": null,
-      "status": "BOUNDED_SENSOR_FIX_COMPLETE_PRIMARY_PRICE_GAIN_UNPROVEN",
+      "status": "AUX0_MATCHED_SOURCE_PREPARATION_NO_RUN_ADMISSION",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -1667,7 +1682,7 @@
     "latest_terminal_evidence_scope": "Native terminal has no source field; bound RESULT independently proves source/policy/input bookends.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "gradient_diagnosis",
-    "observed_utc": "2026-12-12T11:55:12.287660+00:00",
+    "observed_utc": "2026-12-12T12:58:56.020287+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2367,14 +2382,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Bounded sensor fix and original-function diagnosis complete. Any future matched mechanism study or new fit requires separately prebound scope, source, own INITIAL if ONLINE changes, exact qualification and admission. No consumed plan relaunch.",
-  "observed_utc": "2026-12-12T11:19:08.720938+00:00",
+  "next_action": "Implement and qualify the prebound auxiliary-weight-zero control, authentic INITIAL parity, genuine WARM/COLD, one matched TRAIN fit and one paired frozen June DEV. No plan admitted yet.",
+  "observed_utc": "2026-12-12T12:58:56.020287+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "SENSOR_FIX_COMPLETE_PRIMARY_PRICE_GAIN_UNPROVEN",
+  "status": "AUX0_MATCHED_SOURCE_PREPARATION_NO_RUN_ADMISSION",
   "tf32_allowed": false,
   "training_enabled": false
 }

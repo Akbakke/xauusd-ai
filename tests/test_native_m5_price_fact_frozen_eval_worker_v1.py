@@ -265,3 +265,108 @@ def test_fake_readout_keeps63_B96_forwards_and_publishes_all16_raw_arrays(monkey
     assert all(counts[key]==0 for key in contract.ZERO_WORK)
     assert report['native20_projection']['state_query_indices'][-1]==287
     assert model.training is True and set(published)=={'INITIAL_REFERENCE_AUTHENTICATION.json','CHECKPOINT_AUTHENTICATION.json','INPUT_QUALIFICATION.json','DEV_JUNE_SCORE.json'}
+
+
+def test_matched_readout_reuses_the_june_axes_and_reference_for_two_frozen_arms(monkeypatch,tmp_path):
+    plan={'name':contract.MATCHED_NAME,'inputs':{
+        'initial_plan':'initial-plan','initial_result':'initial-result','initial_prediction':'initial-prediction',
+        'checkpoint':'control','ablation_checkpoint':'ablation',
+        'ablation_scientific_plan':'ablation-plan','ablation_scientific_result':'ablation-result',
+        'ablation_scientific_terminal':'ablation-terminal','ablation_checkpoint_receipt':'ablation-receipt'}}
+    docs={'checkpoint_receipt':{'marker':'control'},'ablation_checkpoint_receipt':{'marker':'ablation'}}
+    ctx={'rows':6024}
+    initial={'fixed':True}
+    observations=[]
+    monkeypatch.setattr(worker,'_price_fact_dev_context',lambda *a:(ctx,{'input_qualification':{}}))
+    monkeypatch.setattr(worker,'price_fact_dev_initial_reference',lambda *a:(initial,{}))
+
+    def arm(plan,root,docs,counts,context,reference,*,observe):
+        assert observe and context is ctx and reference is initial
+        role=plan['inputs']['checkpoint']
+        assert docs['checkpoint_receipt']['marker']==role
+        observations.append((role,root.name))
+        return {'name':role},role
+
+    def compare(control,ablation,context):
+        assert (control,ablation)==('control','ablation') and context is ctx
+        return {'matched':True}
+
+    monkeypatch.setattr(worker,'_price_fact_dev_arm',arm)
+    monkeypatch.setattr(worker,'_matched_price_comparison',compare)
+    monkeypatch.setattr(worker,'publish',lambda root,name,value:value)
+    counts=dict.fromkeys(contract.role_limits(matched=True),0)
+    report=worker._price_fact_dev_inference(plan,tmp_path,docs,counts)
+    assert observations==[('control',tmp_path.name),('ablation',contract.ABLATION_OUTPUT_DIR)]
+    assert report['matched_ablation']=={'name':'ablation'}
+    assert report['matched_comparison']=={'matched':True}
+    assert counts['DEV_rows']==6024
+
+
+def test_matched_price_comparison_uses_shared_known_support_and_within_month_pairs():
+    from copy import deepcopy
+
+    def packet(nll,up):
+        return {'direction_known_count':5,'class_counts_down_zero_up':[3,0,2],
+            'confusion_true_by_prediction_with_unresolved':[[0,0,up,0],[0,0,0,0],[0,0,0,0]],
+            'ternary_NLL':nll,'ternary_Brier':.5,'MSE_over_TRAIN_RMS_squared':1.,'accuracy':.4}
+
+    def rank(auc,pairs):
+        return {'within_month_positive_negative_pairs':pairs,'AUC_status':'KNOWN_BOTH_CLASSES' if pairs else 'UNKNOWN_SINGLE_CLASS',
+            'class_counts_DOWN_EXACT_ZERO_UP':[3,0,2] if pairs else [0,0,2],'unknown_count':0,
+            'scores':{'net_price_up_logit':{'AUC':auc}}}
+
+    before={'primary':{'model':{'all_price_known':packet(.70,5)},'own_INITIAL_F32':{'all_price_known':packet(.69,5)},
+        'frozen_TRAIN_F64':{'all_price_known':packet(.69,5)}},
+        'rank':{'5':rank(.51,6),'10':rank(None,0)},'supported_primary_price_gain':False,
+        'gates':{'local_post_attention_by_family':{'session_regime_encoder':.8}}}
+    after=deepcopy(before)
+    after['primary']['model']['all_price_known']=packet(.68,3)
+    after['rank']['5']=rank(.52,6)
+    after['gates']['local_post_attention_by_family']['session_regime_encoder']=.6
+    ctx={'rows':2,'price_truth':{'issue_ns':np.array([1,2]),'source_rows':np.array([3,4]),
+        'net_price_known':np.array([[True],[False]])}}
+    report=worker._matched_price_comparison(before,after,ctx)
+    assert report['lower_UP_prediction_share'] and report['price_NLL_below_control_and_both_priors']
+    assert report['calendar_rank']['pair_weighted_delta_across_leads']==pytest.approx(.01)
+    assert report['calendar_rank']['per_lead']['10']['AUC_delta'] is None
+    assert report['gates']['session_regime_local_weight_delta']==pytest.approx(-.2)
+    after['rank']['5']['within_month_positive_negative_pairs']=4
+    with pytest.raises(RuntimeError,match='IDENTICAL_RANK_SUPPORT'):
+        worker._matched_price_comparison(before,after,ctx)
+
+
+@pytest.mark.parametrize('fault',[None,'certificate_ref','array_ref','source_manifest','raw_tape','cutoff','TEST_rows'])
+def test_frozen_dev_authenticates_the_directly_published_train_certificate(fault):
+    from gx1.contracts.native_m5_price_fact_targets_v1 import PRICE_FACT_SCHEMA
+
+    ref=lambda name:{'path':'/synthetic/'+name,'sha256':'1'*64}
+    inputs={'price_fact_target_certificate':ref('CERTIFICATE.json'),
+        'native_manifest':ref('NATIVE_MANIFEST.json'),'raw_tape':ref('RAW.npz')}
+    outputs={'price_fact_target_certificate':inputs['price_fact_target_certificate'],
+        'price_fact_target_arrays':ref('PRICE_TARGETS.npz')}
+    axes={'rows':354550,'lower_ns':1609459200000000000,'fit_cutoff_ns':1767225600000000000,
+        'issue_ns_sha256':'2'*64,'source_rows_sha256':'3'*64}
+    task={**axes,'target_contract':{'contract_sha256':'4'*64},'array_headers':{'known':{'dtype':'|b1'}},
+        'source_refs':{**outputs,'native_source':inputs['native_manifest']}}
+    certificate={**axes,'schema_version':PRICE_FACT_SCHEMA+'_target_certificate',
+        'target_contract':task['target_contract'],'array_headers':task['array_headers'],
+        'target_arrays':outputs['price_fact_target_arrays'],'source_manifest':inputs['native_manifest'],
+        'raw_tape':inputs['raw_tape'],'known_price_mask_independent_of_FSM_ATR_segments':True,
+        'interior_gap_does_not_erase_known_endpoint':True,'future_target_metadata_as_forward_input':False,
+        'input_normalization_refit':False,'M1_used':False,'TEST_rows':0,'FSM_ATR_builds':0,'base_statistics_refits':0}
+    if fault is None:
+        assert 'contract_sha256' not in certificate
+        worker._require_price_fact_source_certificate(certificate,task,inputs,outputs)
+        return
+    if fault=='certificate_ref':
+        inputs['price_fact_target_certificate']=ref('OTHER_CERTIFICATE.json')
+    elif fault=='array_ref':
+        certificate['target_arrays']=ref('OTHER_TARGETS.npz')
+    elif fault in ('source_manifest','raw_tape'):
+        certificate[fault]=ref('OTHER_SOURCE')
+    elif fault=='cutoff':
+        certificate['fit_cutoff_ns']+=300_000_000_000
+    else:
+        certificate['TEST_rows']=1
+    with pytest.raises(RuntimeError,match='BOUND_TRAIN_TARGET_CERTIFICATE'):
+        worker._require_price_fact_source_certificate(certificate,task,inputs,outputs)
