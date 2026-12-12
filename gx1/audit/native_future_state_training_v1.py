@@ -401,6 +401,38 @@ def checkpoint_proof(checkpoint):
     return {k:core.state_sha(checkpoint[k])for k in keys}
 
 
+def _checkpoint_aux0_readout_ids(trajectory, model, selected, ids):
+    """Return the exact active price readout slots for a bound AUX0 trajectory."""
+    if 'training_objective' not in trajectory:
+        return None
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+
+    method = trajectory['training_objective']
+    schema = price.TRAINING_SCHEMA + '_trajectory'
+    if trajectory.get('schema_version') != schema and trajectory.get('model_function') != price.MODEL_FUNCTION:
+        need(not isinstance(method, dict) or 'auxiliary_loss_weight' not in method,
+             'CHECKPOINT_AUX0_TRAJECTORY')
+        return None
+    contract = trajectory.get('model_contract')
+    need(trajectory.get('schema_version') == schema
+         and trajectory.get('model_function') == price.MODEL_FUNCTION
+         and type(trajectory.get('raw_scalar_outputs')) is int and trajectory['raw_scalar_outputs'] == 7250
+         and trajectory.get('recipe') == price.RECIPE
+         and type(contract) is dict and contract == getattr(model, 'research_objective', None),
+         'CHECKPOINT_AUX0_TRAJECTORY')
+    price._require_ablation_training_objective(method)
+    contract = price.require_model_contract(contract)
+    from gx1.contracts.native_m5_price_fact_objective_v1 import PRICE_FACT_OUTPUT_KEYS
+
+    need(contract.get('price_fact_output_keys') == list(PRICE_FACT_OUTPUT_KEYS),
+         'CHECKPOINT_AUX0_PRICE_HEAD_OUTPUTS')
+    names = {f'readout.price_fact_heads.{key}.{parameter}'
+             for key in PRICE_FACT_OUTPUT_KEYS for parameter in ('weight', 'bias')}
+    active_ids = {ids[i] for i, (name, _) in enumerate(selected) if name in names}
+    need(len(active_ids) == len(names), 'CHECKPOINT_AUX0_PRICE_HEAD_MEMBERSHIP')
+    return active_ids
+
+
 def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None,optimizer_parameter_names=None):
     """Validate authentic original trajectory before any parameter copy.
 
@@ -451,8 +483,14 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
             'CHECKPOINT_OPTIMIZER_SLOTS')
         need(bool((item['exp_avg_sq']>=0).all()),'CHECKPOINT_NONNEGATIVE_SECOND_MOMENT')
     heads={ids[i]for i,(name,p)in enumerate(selected)if name.startswith('readout.')}
-    need((not updates and not opt['state'])or(heads and heads<=set(opt['state'])
-        and all(float(opt['state'][i]['step'])==updates for i in heads)),'CHECKPOINT_READOUT_STEP_POSITION')
+    aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
+    if aux0_heads is None:
+        need((not updates and not opt['state'])or(heads and heads<=set(opt['state'])
+            and all(float(opt['state'][i]['step'])==updates for i in heads)),'CHECKPOINT_READOUT_STEP_POSITION')
+    else:
+        need((not updates and not opt['state']) or (updates and heads & set(opt['state']) == aux0_heads
+             and all(float(opt['state'][i]['step']) == updates for i in aux0_heads)),
+             'CHECKPOINT_AUX0_READOUT_STEP_POSITION')
     rng=checkpoint['rng_state'];before=core.training_rng()
     need(type(rng)is dict and set(rng)==set(before)and type(rng['torch_cuda'])is list
         and len(rng['torch_cuda'])==len(before['torch_cuda'])

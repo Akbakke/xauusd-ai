@@ -140,3 +140,141 @@ def test_legacy_default_still_checkpoints_all_parameters(monkeypatch):
         original_plan_ref=reference(), lane='legacy', cursor=0, steps=[], scores={}, producer_runtime=runtime())
     assert checkpoint['optimizer_parameter_names'] == [n for n, _ in model.named_parameters()]
     assert len(checkpoint['optimizer_parameter_names']) > len([p for p in model.parameters() if p.requires_grad])
+
+@pytest.fixture
+def aux0_capsule(monkeypatch):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+    from gx1.contracts.native_m5_price_fact_objective_v1 import PRICE_FACT_OUTPUT_KEYS
+
+    fake_rng(monkeypatch)
+    model_contract = {'price_fact_output_keys': list(PRICE_FACT_OUTPUT_KEYS)}
+    def verify_contract(value):
+        assert value == model_contract
+        return value
+    monkeypatch.setattr(price, 'require_model_contract', verify_contract)
+
+    class TinyPrice(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.research_objective = copy.deepcopy(model_contract)
+            self.backbone = nn.Sequential(nn.Linear(2, 3), nn.Dropout(.2))
+            self.readout = nn.Module()
+            self.readout.auxiliary = nn.Linear(3, 1)
+            self.readout.price_fact_heads = nn.ModuleDict({
+                key: nn.Linear(3, 2) for key in PRICE_FACT_OUTPUT_KEYS
+            })
+
+        def forward(self, x):
+            hidden = self.backbone(x)
+            return self.readout.auxiliary(hidden), [layer(hidden) for layer in self.readout.price_fact_heads.values()]
+
+    def create():
+        torch.manual_seed(29); random.seed(29); np.random.seed(29)
+        model = TinyPrice()
+        return model, torch.optim.AdamW(model.parameters(), **price.RECIPE['optimizer'])
+
+    def price_step(model, optimizer):
+        optimizer.zero_grad(set_to_none=True)
+        value = random.random() + np.random.random() + torch.rand(()).item()
+        _, heads = model(torch.tensor([[value, 1.], [-1., value]]))
+        loss = sum(head.square().mean() for head in heads)
+        loss.backward()
+        optimizer.step()
+        return {'loss': float(loss.detach())}
+
+    def save(cursor=1):
+        model, optimizer = create()
+        names = [name for name, _ in model.named_parameters()]
+        trajectory = {
+            'schema_version': price.TRAINING_SCHEMA + '_trajectory',
+            'model_function': price.MODEL_FUNCTION,
+            'raw_scalar_outputs': 7250,
+            'model_contract': model.research_objective,
+            'recipe': price.RECIPE,
+            'training_objective': price.ABLATION_TRAINING_OBJECTIVE.copy(),
+            'schedule': {'logical_batches': 2, 'batches_per_pass': 2, 'update_flags': [True, True]},
+            'optimizer_parameter_names': names,
+            'runtime_compatibility': {k: runtime()[k] for k in ('library_versions', 'gpu')},
+        }
+        steps = [price_step(model, optimizer) for _ in range(cursor)]
+        checkpoint = owner.make_checkpoint(
+            model, optimizer, trajectory=trajectory, original_plan_ref=reference('original.json'),
+            lane='synthetic', cursor=cursor, steps=steps, scores={}, producer_runtime=runtime(),
+            optimizer_parameter_names=names,
+        )
+        stream = io.BytesIO()
+        torch.save(checkpoint, stream)
+        checkpoint = torch.load(io.BytesIO(stream.getvalue()), map_location='cpu', weights_only=True)
+        return model, optimizer, checkpoint
+
+    def replay(model, optimizer, checkpoint):
+        return owner.strict_restore(
+            model, optimizer, checkpoint, trajectory=checkpoint['trajectory'],
+            original_plan_ref=reference('original.json'),
+            expected_cursor=checkpoint['position']['logical_cursor'],
+            current_runtime=runtime(702), expected_state_proof=owner.checkpoint_proof(checkpoint),
+            optimizer_parameter_names=checkpoint['optimizer_parameter_names'],
+        )
+
+    return create, price_step, save, replay
+
+
+def test_aux0_replays_the_exact_next_step_with_only_price_readout_adamw_state(aux0_capsule):
+    create, step, save, replay = aux0_capsule
+    warm, warm_opt, checkpoint = save()
+    expected = step(warm, warm_opt)
+    expected_hash = owner.core.state_sha((warm.state_dict(), warm_opt.state_dict(), owner.core.training_rng()))
+    cold, cold_opt = create()
+    assert replay(cold, cold_opt, checkpoint) == checkpoint['position']
+    actual_heads = {name for name, p in cold.named_parameters()
+                    if p in cold_opt.state and name.startswith('readout.')}
+    assert len(actual_heads) == 6 and all(name.startswith('readout.price_fact_heads.') for name in actual_heads)
+    assert step(cold, cold_opt) == expected
+    assert owner.core.state_sha((cold.state_dict(), cold_opt.state_dict(), owner.core.training_rng())) == expected_hash
+
+
+def test_aux0_cursor_zero_requires_and_preserves_empty_adamw_state(aux0_capsule):
+    create, _, save, replay = aux0_capsule
+    _, _, checkpoint = save(cursor=0)
+    cold, cold_opt = create()
+    assert replay(cold, cold_opt, checkpoint)['optimizer_updates'] == 0
+    assert not cold_opt.state
+
+
+@pytest.mark.parametrize('fault,reason', [
+    ('missing_price', 'CHECKPOINT_AUX0_READOUT_STEP_POSITION'),
+    ('auxiliary_slot', 'CHECKPOINT_AUX0_READOUT_STEP_POSITION'),
+    ('behind_price_step', 'CHECKPOINT_AUX0_READOUT_STEP_POSITION'),
+    ('wrong_method', 'EXACT_ABLATION_AUXILIARY_LOSS_WEIGHT'),
+    ('wrong_schema', 'CHECKPOINT_AUX0_TRAJECTORY'),
+    ('wrong_model', 'CHECKPOINT_AUX0_TRAJECTORY'),
+    ('unbound_no_method', 'CHECKPOINT_READOUT_STEP_POSITION'),
+])
+def test_bad_aux0_slot_and_method_binding_fail_before_any_copy(aux0_capsule, monkeypatch, fault, reason):
+    create, _, save, replay = aux0_capsule
+    _, _, checkpoint = save(cursor=2)
+    cold, cold_opt = create()
+    slots = checkpoint['optimizer_state']['state']
+    ids = checkpoint['optimizer_state']['param_groups'][0]['params']
+    by_name = dict(zip(checkpoint['optimizer_parameter_names'], ids))
+    if fault == 'missing_price':
+        del slots[by_name['readout.price_fact_heads.net_price_mean_bps.bias']]
+    elif fault == 'auxiliary_slot':
+        parameter = cold.readout.auxiliary.bias
+        slots[by_name['readout.auxiliary.bias']] = {
+            'step': torch.tensor(2.0), 'exp_avg': torch.zeros_like(parameter), 'exp_avg_sq': torch.zeros_like(parameter),
+        }
+    elif fault == 'behind_price_step':
+        slots[by_name['readout.price_fact_heads.net_price_mean_bps.bias']]['step'].fill_(1)
+    elif fault == 'wrong_method':
+        checkpoint['trajectory']['training_objective']['auxiliary_loss_weight'] = 1.0
+    elif fault == 'wrong_schema':
+        checkpoint['trajectory']['schema_version'] = 'unbound'
+    elif fault == 'wrong_model':
+        checkpoint['trajectory']['model_contract']['candidate'] = 'unbound'
+    else:
+        del checkpoint['trajectory']['training_objective']
+    monkeypatch.setattr(cold, 'load_state_dict', lambda *a, **k: pytest.fail('parameter copy'))
+    monkeypatch.setattr(cold_opt, 'load_state_dict', lambda *a, **k: pytest.fail('optimizer copy'))
+    with pytest.raises(ValueError, match=reason):
+        replay(cold, cold_opt, checkpoint)

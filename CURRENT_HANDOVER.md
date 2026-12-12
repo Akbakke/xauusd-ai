@@ -15,6 +15,19 @@ Ingen aktiv eller klargjort plan. Alle kjøreflagg er stengt. Før fit kreves
 eget WARM/COLD-bevis, frisk maskinvare og eksakt engangsadmisjon. Begge
 FINAL skåres på samme frosne juni-DEV etter separat admisjon.
 
+AUX0 WARM001 er COMPLETE og fysisk SOURCE/FINAL-verifisert. Fersk seedet
+fabrikk matchet autentisert INITIAL. To updates, tre forwards, 214 rader.
+Direkte aux-output- og aux-parametergradienter var frakoblet. Delt
+prisgradient L2 var 0,003399616 etter hodeoppdatering. Første steg
+viste prishead-gradient og eksakt null datagradient i backbone.
+
+AUX0 COLD001 er claimet og feilet etter checkpoint-load. Ingen restore,
+forward eller update. Vakten for optimizer-state krevde state for alle
+readouts. AUX0s prishead-parametre bygges med state mens rene
+hjelpeparametre er utelatt av AdamW. Bevar COLD001 TERMINAL.
+Neste mekanikk er én ny COLD-admisjon med eksplisitt gjenbruk av WARM001s
+autentiserte produsent-trajectory og en avgrenset restore-rettelse.
+
 ## Gjort
 
 Bruker12.12: «Ja, fiks alt dette. Lag deg et mål». Den avgrensede sensor-

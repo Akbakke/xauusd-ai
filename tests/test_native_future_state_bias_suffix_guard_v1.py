@@ -438,7 +438,23 @@ def main_loader_owners():
     return owners
 
 
-def test_driver_source_bridge_preserves_all_loader_kernel_operations_and59_owners():
+@pytest.fixture
+def frozen_driver_source(monkeypatch):
+    """Replay the historical source bridge against its qualified consumer bytes."""
+    repo = Path(g.__file__).resolve().parents[2]
+    qualified = '048e97a76e557cda911be7526361681120ad03c5'
+    filenames = ('gx1/audit/native_future_state_training_v1.py',
+                 'gx1/contracts/gx1_capped_execution_v1.py', 'scripts/gx1_capped_run.sh')
+    frozen = {repo / name: subprocess.check_output(['git', 'show', qualified + ':' + name], cwd=repo)
+              for name in filenames}
+    read_bytes, read_text = Path.read_bytes, Path.read_text
+    monkeypatch.setattr(Path, 'read_bytes',
+                        lambda path, *a, **kw: frozen[path] if path in frozen else read_bytes(path, *a, **kw))
+    monkeypatch.setattr(Path, 'read_text',
+                        lambda path, *a, **kw: frozen[path].decode() if path in frozen else read_text(path, *a, **kw))
+
+
+def test_driver_source_bridge_preserves_all_loader_kernel_operations_and59_owners(frozen_driver_source):
     proof = g.native_future_state_bias_guard_source_bridge(main_loader_owners(),
         producer_commit='f96d89f88ea742a9a90460d81cc386f8abea6e2a', driver_requalification=True)
     assert proof['checked_guard_owners'] == 3 and proof['other_main_owners_to_be_checked_by_caller'] == 59
@@ -447,7 +463,7 @@ def test_driver_source_bridge_preserves_all_loader_kernel_operations_and59_owner
 
 
 @pytest.mark.parametrize('mutation', ['kernel', 'option_default', 'metadata_binding'])
-def test_driver_source_bridge_rejects_any_loader_kernel_or_metadata_bypass(monkeypatch, mutation):
+def test_driver_source_bridge_rejects_any_loader_kernel_or_metadata_bypass(frozen_driver_source, monkeypatch, mutation):
     actual = Path.read_bytes
     target = Path(g.__file__).resolve().parents[2] / 'gx1/audit/native_future_state_training_v1.py'
     tree = ast.parse(actual(target));strict = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'strict_restore')

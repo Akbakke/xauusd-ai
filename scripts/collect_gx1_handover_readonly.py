@@ -1035,7 +1035,7 @@ def active_price_fact_observation(policy: dict, *, source_only: bool) -> dict | 
                 raise ValueError("CURRENT_PRICE_FACT_MATCHED_CAMPAIGN")
             out[name] = {key: value[key] for key in (
                 "status", "scope_authorization", "source_qualification",
-                "source_preparation_authorized", "jobs", "scientific",
+                "source_preparation_authorized", "jobs", "scientific", "cold_recovery",
             ) if key in value}
     if not source_only and node["own_INITIAL_qualified"]:
         accepted = _technical_preparation_json(node.get("initial_acceptance"), "price_INITIAL_acceptance")

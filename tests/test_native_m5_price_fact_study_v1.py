@@ -280,6 +280,28 @@ def test_price_trajectory_binds_exact_source_refs_newM_and_same_WARM_COLD_schedu
     with pytest.raises(ValueError):w._price_training_trajectory(warm,['duplicate','duplicate'])
 
 
+@pytest.mark.parametrize('fault',[None,'recipe','producer','support','runtime'])
+def test_qualified_cold_recovery_uses_original_producer_trajectory(price_case,fault):
+    names=['backbone.weight']
+    warm=training_plan(price_case,'warm')
+    warm.update(name=execution.ABLATION_TRAINING_NAMES['warm'],training_objective={'auxiliary_loss_weight':0.0})
+    producer=w._price_training_trajectory(warm,names)
+    cold=copy.deepcopy(warm)
+    cold.update(role='cold',name=execution.ABLATION_COLD_RECOVERY_NAME,
+        cold_recovery={},source_owners={'worker.py':'b'*64})
+    docs={'warm_plan':warm,'warm_result':{'trajectory':copy.deepcopy(producer)}}
+    if fault=='recipe':cold['recipe']['seed']+=1
+    if fault=='producer':docs['warm_result']['trajectory']['source_owners']['worker.py']='c'*64
+    if fault=='support':cold['metadata']['batch_support']['tail_rows']=21
+    if fault=='runtime':cold['metadata']['runtime']['gpu']['name']='unexpected'
+    if fault is None:
+        obtained=w._price_training_trajectory_for_execution(cold,docs,names)
+        assert obtained==producer and obtained['source_owners']!=cold['source_owners']
+    else:
+        with pytest.raises(ValueError):
+            w._price_training_trajectory_for_execution(cold,docs,names)
+
+
 def test_price_ablation_binds_method_and_requires_price_support_in_tail(price_case,monkeypatch):
     original = training_plan(price_case,'warm')
     plan = copy.deepcopy(original)
@@ -1422,6 +1444,11 @@ def test_price_training_delta_is_only_exact_phase_observation_and_numerical_owne
                      and isinstance(node.func,ast.Name) and node.func.id=='_price_training_context']
     assert len(context_calls)==1
     context_calls[0].id='_price_context'
+    recovery_calls=[node for node in ast.walk(original) if isinstance(node,ast.Call)
+                    and isinstance(node.func,ast.Name) and node.func.id=='_price_training_trajectory_for_execution']
+    assert len(recovery_calls)==1 and [arg.id for arg in recovery_calls[0].args]==['plan','docs','names']
+    recovery_calls[0].func.id='_price_training_trajectory'
+    recovery_calls[0].args.pop(1)
     assert digest(original)=='e1d045fbd6e3e0ecfdb7513944a7fb9f9d603f88bcd88c157a87a292c855919c'
 
 

@@ -50,6 +50,25 @@ ABLATION_TRAINING_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_WARM_COLD_SOURCE_SCOPE
 ABLATION_SCI_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_001.json'
 ABLATION_TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_training_execution_20261212_001.py'
 ABLATION_SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_001.py'
+ABLATION_COLD_RECOVERY_NAME='M5_PRICE_FACT_AUX0_COLD_20261212_002'
+ABLATION_COLD_RECOVERY_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_COLD_RECOVERY_SOURCE_SCOPE_20261212_002.json'
+ABLATION_COLD_RECOVERY_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_cold_recovery_execution_20261212_002.py'
+COLD_RECOVERY_REQUIRED_SOURCE_DELTAS={
+    'gx1/audit/native_future_state_training_v1.py',
+    'gx1/audit/native_m5_price_fact_study_v1.py',
+    'gx1/contracts/native_m5_price_fact_execution_v1.py',
+    'scripts/gx1_capped_run.sh',
+}
+COLD_RECOVERY_ALLOWED_SOURCE_DELTAS=COLD_RECOVERY_REQUIRED_SOURCE_DELTAS|{
+    'docs/NATIVE_LEARNING.md',
+    'scripts/collect_gx1_handover_readonly.py',
+    'tests/test_gx1_capped_run_contract.py',
+    'tests/test_native_future_state_training_v1.py',
+    'tests/test_native_future_state_bias_suffix_guard_v1.py',
+    'tests/test_native_future_state_training_optimizer_membership_v1.py',
+    'tests/test_native_m5_price_fact_study_v1.py',
+    'tests/test_native_m5_price_fact_training_execution_v1.py',
+}
 BASE_MODEL_SHA='fa13e7a87eaa7c60a4c621c2f92dcc1df3f2babcf032d6f6c1825a2ce50be6b9'
 BASE_FULL_DAY_M=568984363
 _BASE_ROOT=EVIDENCE/'M5_DIRECTION_FULL_DAY_DATA_20261210_001'
@@ -340,7 +359,14 @@ def is_price_training(plan):
         and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')in TRAINING_ROLES)
 
 
+def is_ablation_cold_recovery(plan):
+    return (is_price_training(plan) and plan['role']=='cold'
+        and plan.get('name')==ABLATION_COLD_RECOVERY_NAME)
+
+
 def is_ablation_training(plan):
+    if is_ablation_cold_recovery(plan):
+        return True
     if not (is_price_fact(plan)and plan.get('schema_version')==TRAINING_SCHEMA):
         return False
     role=plan.get('role')
@@ -359,11 +385,12 @@ def training_auxiliary_loss_weight(plan):
     """Read the canonical method component of a price training plan."""
     if is_ablation_training(plan):
         need(plan.get('recipe')==RECIPE,'EXACT_ABLATION_BASE_RECIPE')
+        need(is_ablation_cold_recovery(plan)==('cold_recovery'in plan),'EXACT_ABLATION_COLD_RECOVERY_IDENTITY')
         return _require_ablation_training_objective(plan.get('training_objective'))
     need(is_price_fact(plan)and plan.get('schema_version')==TRAINING_SCHEMA
         and type(plan.get('role'))is str and plan['role']in TRAINING_NAMES
         and plan.get('name')==TRAINING_NAMES[plan['role']]and plan.get('recipe')==RECIPE
-        and 'training_objective'not in plan,'ORIGINAL_TRAINING_OBJECTIVE')
+        and not {'training_objective','cold_recovery'}&set(plan),'ORIGINAL_TRAINING_OBJECTIVE')
     return 1.0
 
 
@@ -372,11 +399,16 @@ def ablation_training_scope(plan):
     need(is_ablation_training(plan),'EXACT_ABLATION_TRAINING_PLAN')
     weight=training_auxiliary_loss_weight(plan)
     scientific=plan['role']=='scientific'
-    expected_path=ABLATION_SCI_SCOPE_PATH if scientific else ABLATION_TRAINING_SCOPE_PATH
+    recovery=is_ablation_cold_recovery(plan)
+    if recovery:
+        expected_path=ABLATION_COLD_RECOVERY_SCOPE_PATH
+    else:
+        expected_path=ABLATION_SCI_SCOPE_PATH if scientific else ABLATION_TRAINING_SCOPE_PATH
     scope_ref=typed_ref(plan['inputs']['scope_authorization'])
     need(scope_ref['path']==str(expected_path),'EXACT_ABLATION_TRAINING_SCOPE_PATH')
     scope=read_ref(scope_ref)
-    roles=('scientific',) if scientific else TRAINING_ROLES
+    roles=(plan['role'],) if scientific or recovery else TRAINING_ROLES
+    names={'cold':ABLATION_COLD_RECOVERY_NAME} if recovery else {role:ABLATION_TRAINING_NAMES[role]for role in roles}
     closed=('execution_authorized','genuine_payload_reads_authorized',
         'genuine_native_model_or_optimizer_work_authorized','training_authorized',
         'bounded_optimizer_updates_authorized','scientific_fit_authorized','heavy_payload_authorized',
@@ -384,7 +416,7 @@ def ablation_training_scope(plan):
         'Entry_Exit_broker_orders_spending_promotion_authority')
     need(scope.get('schema')==TRAINING_SCHEMA and scope.get('model_function')==MODEL_FUNCTION
         and scope.get('raw_scalar_outputs')==7250 and scope.get('roles')==list(roles)
-        and scope.get('names')=={role:ABLATION_TRAINING_NAMES[role]for role in roles}
+        and scope.get('names')==names
         and scope.get('recipe')==plan['recipe']
         and scope.get('source_only_not_job_admission')is scope.get('source_preparation_authorized')is True
         and all(scope.get(key)is False for key in closed),'EXACT_ABLATION_SOURCE_ONLY_SCOPE')
@@ -415,7 +447,7 @@ def training_physical_io(plan):
     need(is_price_training(plan)or is_price_scientific(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
     role=plan['role']
     names=ABLATION_TRAINING_NAMES if is_ablation_training(plan) else TRAINING_NAMES
-    name=names[role]
+    name=ABLATION_COLD_RECOVERY_NAME if is_ablation_cold_recovery(plan) else names[role]
     need(plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'TRAINING_IO_IDENTITY')
     paths={plan['inputs'][key]['path']:opens for key,opens in(('feature_archive',4),('target_arrays',3),
         ('direction_path_target_arrays',3),('price_fact_target_arrays',3),('initial_prediction',3))}
@@ -446,6 +478,80 @@ def _training_guard(plan):
     return module
 
 
+def validate_ablation_cold_recovery(plan,scope,q):
+    """Authenticate a failed consumer and its separate, preserved WARM producer."""
+    need(is_ablation_cold_recovery(plan),'EXACT_ABLATION_COLD_RECOVERY_PLAN')
+    recovery=plan['cold_recovery'];inputs=plan['inputs']
+    need(type(recovery)is dict and set(recovery)=={'warm_producer_plan','failed_cold_plan','failed_cold_terminal'}
+        and recovery==scope.get('cold_recovery')==q.get('cold_recovery')
+        and recovery['warm_producer_plan']==inputs['warm_plan'],'EXACT_COLD_RECOVERY_REFERENCES')
+    warm_name=ABLATION_TRAINING_NAMES['warm'];failed_name=ABLATION_TRAINING_NAMES['cold']
+    paths={'warm_producer_plan':EVIDENCE/(warm_name+'_PLAN.json'),
+        'failed_cold_plan':EVIDENCE/(failed_name+'_PLAN.json'),
+        'failed_cold_terminal':EVIDENCE/failed_name/'TERMINAL.json'}
+    need(all(typed_ref(recovery[key])['path']==str(path)for key,path in paths.items()),'COLD_RECOVERY_ORIGINAL_PATHS')
+    warm,failed,terminal=(read_ref(recovery[key])for key in paths)
+    need(all(typed_ref(inputs['warm_'+key])['path']==str(EVIDENCE/warm_name/(key.upper()+'.json'))
+         for key in ('result','terminal'))
+        and typed_ref(inputs['warm_checkpoint'])['path']==str(EVIDENCE/warm_name/'CURSOR001.pt'),
+        'COLD_RECOVERY_AUTHENTIC_WARM_NAMESPACE')
+    warm_result,warm_terminal=(read_ref(inputs['warm_'+key])for key in ('result','terminal'))
+    need(warm['name']==warm_name and failed['name']==failed_name
+        and warm['role']=='warm' and failed['role']=='cold'
+        and training_auxiliary_loss_weight(warm)==training_auxiliary_loss_weight(failed)==0.0
+        and warm['source_commit']==failed['source_commit']!=plan['source_commit']
+        and warm['source_qualification']==failed['source_qualification']
+        and warm['source_owners']==failed['source_owners'],'COLD_RECOVERY_ORIGINAL_SOURCE_IDENTITIES')
+    warm_q=read_ref(warm['source_qualification'])
+    need(warm_q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+        and warm_q['source_commit']==warm['source_commit']
+        and warm_q['scope_authorization']==warm['inputs']['scope_authorization']==failed['inputs']['scope_authorization']
+        and warm_q['source_owner_scopes'][TRAINING_SCHEMA]==warm['source_owners']
+        and warm_q['operator']==warm['operator'],'COLD_RECOVERY_ORIGINAL_SOURCE_QUALIFICATION')
+    need(set(inputs)==set(failed['inputs'])
+        and all(inputs[k]==failed['inputs'][k]for k in inputs if k!='scope_authorization')
+        and all(inputs[k]==v for k,v in warm['inputs'].items()if k!='scope_authorization')
+        and all(warm[k]==failed[k]==plan[k]for k in ('architecture','recipe','training_objective'))
+        and all(warm['metadata'][k]==failed['metadata'][k]==plan['metadata'][k]for k in ('model_contract','batch_support')),
+        'COLD_RECOVERY_MATCHED_WARM_AND_FAILED_INPUTS')
+    need(warm_terminal['status']=='COMPLETE' and type(warm_terminal['exit_code'])is int and warm_terminal['exit_code']==0
+        and warm_terminal['plan']==warm_result['plan']==inputs['warm_plan']
+        and warm_terminal['claim']==warm_result['claim'] and warm_terminal['result']==inputs['warm_result']
+        and warm_terminal['source_unchanged'] is True and warm_result['complete'] is True
+        and warm_result['test_data_used'] is warm_terminal['test_data_used'] is False
+        and warm_result['trajectory']['source_owners']==warm['source_owners']
+        and warm_result['checkpoints']['CURSOR001']['checkpoint']==inputs['warm_checkpoint'],
+        'COLD_RECOVERY_COMPLETE_ORIGINAL_WARM')
+    need(terminal['plan']==recovery['failed_cold_plan'] and terminal['status']=='FAILED_CONSUMED'
+        and type(terminal['exit_code'])is int and terminal['exit_code']==1
+        and terminal['test_data_used']is False and terminal['error']=='NATIVE_FUTURE_TRAIN_CHECKPOINT_READOUT_STEP_POSITION'
+        and type(terminal['counts']['checkpoint_loads'])is int and terminal['counts']['checkpoint_loads']==1
+        and all(type(terminal['counts'][key])is int and terminal['counts'][key]==0 for key in
+            ('model_restores','NN_forwards','backward_calls','optimizer_updates','checkpoint_writes','TEST_rows')),
+        'COLD_RECOVERY_EXACT_PRE_RESTORE_FAILED_TERMINAL')
+    failed_claim=terminal['claim']
+    need(typed_ref(failed_claim)['path']==str(EVIDENCE/failed_name/'CLAIM.json'),
+        'COLD_RECOVERY_FAILED_CLAIM_PATH')
+    claim=read_ref(failed_claim)
+    need(claim['plan']==recovery['failed_cold_plan'] and claim['role']=='cold','COLD_RECOVERY_FAILED_CLAIM')
+    before,after=warm['source_owners'],plan['source_owners']
+    need(set(before)==set(after),'COLD_RECOVERY_SAME_SOURCE_OWNER_CLOSURE')
+    deltas={key:{'before':before[key],'after':after[key]} for key in before if before[key]!=after[key]}
+    need(COLD_RECOVERY_REQUIRED_SOURCE_DELTAS<=set(deltas)<=COLD_RECOVERY_ALLOWED_SOURCE_DELTAS
+        and deltas==scope.get('cold_recovery_source_deltas')==q.get('cold_recovery_source_deltas'),
+        'COLD_RECOVERY_EXACT_NAMED_SOURCE_DELTAS')
+    prior_scope=read_ref(warm['inputs']['scope_authorization'])
+    math_owners=prior_scope['immutable_math_owners']
+    changed_math=set(math_owners)&set(deltas)
+    need(changed_math<={
+            'gx1/audit/native_future_state_training_v1.py',
+            'tests/test_native_future_state_training_optimizer_membership_v1.py',
+        }
+        and scope.get('immutable_math_owners')=={key:value for key,value in math_owners.items()if key not in changed_math},
+        'COLD_RECOVERY_UNCHANGED_INITIAL_MATH_AND_RESTORE_DELTA')
+    return warm
+
+
 def _ablation_training_guard(plan,path):
     import importlib.util
     scope_ref,scope=ablation_training_scope(plan)
@@ -469,7 +575,11 @@ def _ablation_training_guard(plan,path):
         and q['source_commit']==plan['source_commit']and q['operator']==plan['operator']
         and q['source_owner_scopes'][TRAINING_SCHEMA]==owners
         and q['private_operators']['training_execution_guard']==binding,'EXACT_ABLATION_Q_BEFORE_IMPORT')
-    expected_path=ABLATION_SCI_GUARD_PATH if role=='scientific' else ABLATION_TRAINING_GUARD_PATH
+    if is_ablation_cold_recovery(plan):
+        validate_ablation_cold_recovery(plan,scope,q)
+        expected_path=ABLATION_COLD_RECOVERY_GUARD_PATH
+    else:
+        expected_path=ABLATION_SCI_GUARD_PATH if role=='scientific' else ABLATION_TRAINING_GUARD_PATH
     guard_path=Path(binding['path'])
     need(guard_path==expected_path and guard_path.is_file()and not guard_path.is_symlink()
         and guard_path.resolve()==guard_path,'EXACT_ABLATION_PRIVATE_GUARD_PATH')
@@ -490,7 +600,7 @@ def training_launch_facts(path,sha256):
     plan=read_plan(path,sha256)
     if is_ablation_training(plan):
         return _ablation_training_guard(plan,path).training_launch_facts(path,sha256)
-    need('training_objective'not in plan,'UNBOUND_TRAINING_OBJECTIVE')
+    need(not {'training_objective','cold_recovery'}&set(plan),'UNBOUND_TRAINING_OBJECTIVE')
     if is_price_scientific(plan):return _scientific_guard(plan).training_launch_facts(path,sha256)
     need(is_price_training(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
     return _training_guard(plan).training_launch_facts(path,sha256)
@@ -501,7 +611,7 @@ def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
     if is_ablation_training(plan):
         need(role==plan['role'],'EXACT_ABLATION_ROLE')
         return _ablation_training_guard(plan,path).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
-    need('training_objective'not in plan,'UNBOUND_TRAINING_OBJECTIVE')
+    need(not {'training_objective','cold_recovery'}&set(plan),'UNBOUND_TRAINING_OBJECTIVE')
     if is_price_scientific(plan):return _scientific_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
     need(is_price_training(plan)and role==plan['role'],'WARM_COLD_ONLY_NO_SCI_DEV')
     return _training_guard(plan).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)

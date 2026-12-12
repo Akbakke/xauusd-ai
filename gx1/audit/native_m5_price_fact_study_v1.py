@@ -509,6 +509,19 @@ def _price_training_trajectory(plan,parameter_names):
 
 
 
+def _price_training_trajectory_for_execution(plan, docs, parameter_names):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+
+    trajectory = _price_training_trajectory(plan, parameter_names)
+    if not execution.is_ablation_cold_recovery(plan):
+        return trajectory
+    producer = _price_training_trajectory(docs['warm_plan'], parameter_names)
+    need(producer == docs['warm_result']['trajectory']
+        and trajectory == {**producer, 'source_owners': plan['source_owners']},
+        'PRICE_COLD_RECOVERY_IMMUTABLE_PRODUCER_TRAJECTORY')
+    return producer
+
+
 def _price_training_context(plan, docs, counts):
     from gx1.contracts import native_m5_price_fact_execution_v1 as execution
 
@@ -1024,7 +1037,7 @@ def _execute_price_training(plan,binding,root,docs,counts):
     need(factory==docs['initial_result']['factory'],'FRESH_PRICE_FACTORY_EQUALS_INITIAL_NOT_WEIGHT_INITIALIZER')
     ctx['direction_loss_context']=old._direction_path_loss_context(model,ctx)
     optimizer=torch.optim.AdamW(model.trainable_parameters(),**plan['recipe']['optimizer']);old._count(counts,'optimizer_constructions')
-    model.train(True);outside=old._outside(model);trajectory=_price_training_trajectory(plan,names)
+    model.train(True);outside=old._outside(model);trajectory=_price_training_trajectory_for_execution(plan,docs,names)
     _phase_timing['factory_optimizer_seconds']=_price_phase_time()-_phase_started
     origin=binding;start=0;steps=[];scores={'INITIAL':plan['inputs']['initial_result']};checkpoints={};restored=None
     role=plan['role']
@@ -1304,6 +1317,13 @@ def _run_price_training(path,sha256,*,preflight=False):
     try:
         report=(_execute_price_scientific(plan,bound['plan'],root,bound['documents'],counts)
             if execution.is_price_scientific(plan)else _execute_price_training(plan,bound['plan'],root,bound['documents'],counts))
+        if execution.is_ablation_cold_recovery(plan):
+            producer=bound['documents']['warm_plan']
+            report['cold_recovery_provenance']={'producer_plan':plan['inputs']['warm_plan'],
+                'producer_source_commit':producer['source_commit'],'producer_source_qualification':producer['source_qualification'],
+                'consumer_plan':bound['plan'],'consumer_source_commit':plan['source_commit'],
+                'consumer_source_qualification':plan['source_qualification'],
+                'consumer_scope_authorization':plan['inputs']['scope_authorization']}
         need(counts==plan['limits'],'PRICE_EXACT_TRAINING_WORK_COUNTS')
         need(old.base.ref(old.base.POLICY)==bound['policy'],'PRICE_TRAINING_POLICY_BOOKEND');_source(plan)
         need(old.base.ref(path)==bound['plan']and old.base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'PRICE_TRAINING_PLAN_Q_BOOKENDS')
