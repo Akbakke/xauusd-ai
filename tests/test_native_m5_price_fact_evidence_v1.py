@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from gx1.audit.native_m5_price_fact_evidence_v1 import (
-    OUTPUT_KEYS, price_fact_quality_contract, price_fact_score_sums,
+    OUTPUT_KEYS, _acc, _add, price_fact_quality_contract, price_fact_score_sums,
 )
 from tests.test_native_m5_price_fact_targets_v1 import _price_fact_setup
 
@@ -152,6 +152,23 @@ def test_small_fixture_chunk_invariance_no_statistics_adaptation(ordinary_report
         report = price_fact_score_sums(**args, chunk_rows=chunk)
         _equal_numeric(ordinary_report, report)
     assert args['fit_statistics'] == before
+
+
+def test_primary_keeps_per_chunk_reduction_order_instead_of_regrouping_months():
+    lead, pooled = _acc(3), _acc(1)
+    selected = np.array([True])
+    issue_close = np.array([10000.])
+    mean = np.array([0.])
+    logs = np.log(np.array([[.2, .3, .5]]))
+    for month, target in ((0, 2 ** 27), (1, 1), (1, 1), (1, 1), (1, 1)):
+        _add(lead, pooled, selected, np.array([month]), np.array([target], np.float64),
+             mean, logs, issue_close, rms=1.)
+    # Four consecutive additions of 1 round away at 2**54, while the
+    # contribution for month 1 still sums to 4 on its own.
+    assert lead['zero_SSE_bps2'].tolist() == [float(2 ** 54), float(2 ** 54), 4.]
+    assert sum(lead['zero_SSE_bps2'][1:]) != pooled['zero_SSE_bps2'][0]
+    for key in lead:
+        np.testing.assert_array_equal(lead[key][:1], pooled[key])
 
 
 def test_sidecar_writer_lossless_packets_and_primary_quality(ordinary_report):

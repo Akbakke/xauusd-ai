@@ -1,5 +1,6 @@
 """Additive price-fact proper scores; no IO, fits, model construction or admission."""
 from __future__ import annotations
+from contextlib import nullcontext
 import hashlib
 import json
 import numpy as np
@@ -111,14 +112,15 @@ def price_fact_loss(*,model_output,price_truth,price_fact_task_contract,price_fa
          and old['fold_upper_ns']==task['fit_cutoff_ns'],'FROZEN_POPULATION_AND_NEW_M')
     need(np.array_equal(price_truth['issue_ns'],old['direction_truth']['issue_ns'])
          and np.array_equal(price_truth['source_rows'],old['direction_truth']['source_rows']),'EXACT_BATCH_PRICE_BASE_AXES')
-    parent=base.direction_path_loss(model_output={k:model_output[k]for k in BASE_OUTPUT_KEYS},**old)
+    # AUX0 retains the auxiliary diagnostics without recording their loss graph.
+    with (torch.no_grad() if auxiliary_loss_weight == 0.0 else nullcontext()):
+        parent=base.direction_path_loss(model_output={k:model_output[k]for k in BASE_OUTPUT_KEYS},**old)
     device=model_output[PRICE_FACT_OUTPUT_KEYS[0]].device
     rms=torch.as_tensor(stats['RMS_bps_float64'],dtype=torch.float64,device=device)
     price=price_fact_loss_sums(model_output={k:model_output[k]for k in PRICE_FACT_OUTPUT_KEYS},
         price_truth=price_truth,fit_rms_bps=rms,fold_upper_ns=old['fold_upper_ns'])
     need(bool((price['known_counts']<=torch.as_tensor(stats['known_counts'],device=device)).all()),'BATCH_SUPPORT_WITHIN_FROZEN_TRAIN')
     if auxiliary_loss_weight == 0.0:
-        # Keep auxiliary sums as diagnostics. Exclude their graph from the optimizer loss.
         observed = price['observed_denominator']
         numerator = price['numerator']
         zero_loss_anchor = price['zero_loss_anchor']

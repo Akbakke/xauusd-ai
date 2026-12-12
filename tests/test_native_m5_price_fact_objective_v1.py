@@ -163,3 +163,82 @@ def test_all_active_outputs_unknown_has_no_optimizer_permission(price_case,monke
     assert result['optimizer_step_allowed']is False and result['observed_denominator']==0
     assert all(torch.count_nonzero(g)==0 for g in torch.autograd.grad(result['zero_loss_anchor'],
         tuple(outputs[k]for k in owner.PRICE_FACT_OUTPUT_KEYS)))
+
+
+
+@pytest.mark.parametrize(('weight','outer_grad'),[(0.0,True),(1.0,True),(0.0,False),(1.0,False)])
+def test_auxiliary_autograd_scope_preserves_real_objective_values_and_price_gradients(
+        price_case,direction_path_setup,monkeypatch,weight,outer_grad):
+    from tests.test_market_state_ta_integrated_objective_v1 import _joint_objective_inputs
+
+    args,_,truth,task,stats=price_case
+    joint=_joint_objective_inputs()
+    outputs=joint.pop('model_output')
+    state=joint['observation_contracts']['TRAIN']
+    issue=truth['issue_ns']
+    duration=np.asarray([state['tf_duration_ns'][tf] for tf in state['timeframes']],np.int64)
+    origin=np.asarray([state['tf_origin_ns'][tf] for tf in state['timeframes']],np.int64)
+    starts=((issue[:,None]-origin+duration-1)//duration)*duration+origin
+    joint['truth'].update(issue_ns=issue,target_start_ns=starts,validity_ns=starts+duration)
+    joint.update(fold_upper_ns=task['fit_cutoff_ns'],train_M=stats['base_full_day_global_TRAIN_M'],
+        direction_truth=direction_path_setup[2],direction_path_task_contract=args['direction_path_task_contract'],
+        direction_path_fit_statistics=args['direction_path_fit_statistics'])
+    gen=torch.Generator().manual_seed(20260911)
+    outputs.update({key:torch.randn((4,*shape),generator=gen,dtype=torch.float32).requires_grad_()
+        for key,shape in zip(owner.base.DIRECTION_PATH_LOGIT_KEYS,owner.base._DIRECTION_PATH_SHAPES)})
+    outputs.update(price_outputs(4,dtype=torch.float32))
+    arguments=dict(model_output=outputs,price_truth=truth,price_fact_task_contract=task,
+        price_fact_fit_statistics=stats,base_loss_kwargs=joint,train_M=stats['global_TRAIN_M'],
+        fit_rows=4,auxiliary_loss_weight=weight)
+    base_loss=owner.base.direction_path_loss
+
+    def previous_parent(**kwargs):
+        # The current AUX0 implementation disabled grad for the call. Restore
+        # the caller's original mode to reproduce the earlier implementation.
+        with torch.set_grad_enabled(outer_grad):
+            return base_loss(**kwargs)
+
+    with monkeypatch.context() as prior:
+        prior.setattr(owner.base,'direction_path_loss',previous_parent)
+        with torch.set_grad_enabled(outer_grad):
+            previous=owner.price_fact_loss(**arguments)
+
+    seen=[];saved=[]
+    def observe_parent(**kwargs):
+        seen.append(torch.is_grad_enabled())
+        with torch.autograd.graph.saved_tensors_hooks(lambda value:saved.append(value.shape) or value,lambda value:value):
+            return base_loss(**kwargs)
+
+    monkeypatch.setattr(owner.base,'direction_path_loss',observe_parent)
+    with torch.set_grad_enabled(outer_grad):
+        result=owner.price_fact_loss(**arguments)
+        assert torch.is_grad_enabled() is outer_grad
+
+    def check_values(actual,expected):
+        if isinstance(expected,dict):
+            assert actual.keys()==expected.keys()
+            for key in expected:
+                check_values(actual[key],expected[key])
+        elif isinstance(expected,torch.Tensor):
+            assert actual.dtype==expected.dtype and actual.shape==expected.shape
+            assert actual.detach().contiguous().numpy().tobytes()==expected.detach().contiguous().numpy().tobytes()
+        else:
+            assert actual==expected
+
+    check_values(result,previous)
+    parent_grad=outer_grad and weight==1.0
+    assert seen==[parent_grad] and bool(saved) is parent_grad
+    assert result['base_full_day_sum'].requires_grad is parent_grad
+    assert (result['base_full_day']['zero_loss_anchor'].grad_fn is not None) is parent_grad
+    assert result['base_full_day']['observed_denominator']>0
+    assert result['loss'].requires_grad is outer_grad
+    assert all(value.requires_grad for value in outputs.values() if value.is_floating_point())
+    if outer_grad:
+        direct=[outputs[key] for key in owner.PRICE_FACT_OUTPUT_KEYS]
+        direct.append(outputs['activity_logits'])
+        actual=torch.autograd.grad(result['loss'],direct,allow_unused=True)
+        expected=torch.autograd.grad(previous['loss'],direct,allow_unused=True)
+        for gradient,reference in zip(actual,expected):
+            check_values(gradient,reference)
+        assert all(gradient is not None for gradient in actual[:3])
+        assert (actual[-1] is None) is (weight==0.0)

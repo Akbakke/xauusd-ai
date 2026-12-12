@@ -59,41 +59,50 @@ def _acc(slots):
     return value
 
 
-def _add(acc, selected, blocks, target, mean, logs, issue_close, rms):
+def _add(lead, pooled, selected, blocks, target, mean, logs, issue_close, rms):
     if not np.any(selected):
         return
     y = target[selected]
     labels = np.where(y < 0, 0, np.where(y == 0, 1, 2)).astype(np.int64)
-    ids = blocks[selected] + 1
-    slots = len(acc['known_count'])
+    months = blocks[selected]
+    ids = months + 1
+    month_slots = len(lead['known_count']) - 1
+
+    def add_total(key, value, index=0):
+        lead[key][index] += value
+        pooled[key][index] += value
 
     def add(key, values):
-        acc[key][0] += values.sum(dtype=np.float64)
-        acc[key][1:] += np.bincount(ids - 1, weights=values, minlength=slots - 1)
+        # The pooled total keeps each lead/chunk sum in chronological order.
+        add_total(key, values.sum(dtype=np.float64))
+        lead[key][1:] += np.bincount(months, weights=values, minlength=month_slots)
 
-    counts = np.bincount(ids - 1, minlength=slots - 1)
-    acc['known_count'][0] += len(y)
-    acc['known_count'][1:] += counts
-    acc['class_counts'][0] += np.bincount(labels, minlength=3)
-    np.add.at(acc['class_counts'], (ids, labels), 1)
+    counts = np.bincount(months, minlength=month_slots)
+    add_total('known_count', len(y))
+    lead['known_count'][1:] += counts
+    add_total('class_counts', np.bincount(labels, minlength=3))
+    np.add.at(lead['class_counts'], (ids, labels), 1)
     scale = issue_close[selected] / 10000.
+    zero_price_error = y * scale
+    normalized = rms is not None and rms > 0
     add('zero_SSE_bps2', y * y)
     add('zero_SAE_bps', np.abs(y))
-    add('zero_SSE_price2', (y * scale) ** 2)
-    add('zero_SAE_price', np.abs(y * scale))
-    if rms is not None and rms > 0:
+    add('zero_SSE_price2', zero_price_error ** 2)
+    add('zero_SAE_price', np.abs(zero_price_error))
+    if normalized:
         add('zero_normalized_SSE', (y / rms) ** 2)
     if mean is not None:
         error = mean[selected] - y
-        acc['regression_count'][0] += len(y)
-        acc['regression_count'][1:] += counts
+        price_error = error * scale
+        add_total('regression_count', len(y))
+        lead['regression_count'][1:] += counts
         add('SSE_bps2', error * error)
         add('SAE_bps', np.abs(error))
-        add('SSE_price2', (error * scale) ** 2)
-        add('SAE_price', np.abs(error * scale))
-        if rms is not None and rms > 0:
-            acc['normalized_count'][0] += len(y)
-            acc['normalized_count'][1:] += counts
+        add('SSE_price2', price_error ** 2)
+        add('SAE_price', np.abs(price_error))
+        if normalized:
+            add_total('normalized_count', len(y))
+            lead['normalized_count'][1:] += counts
             add('normalized_SSE', (error / rms) ** 2)
     if logs is None:
         return
@@ -102,23 +111,24 @@ def _add(acc, selected, blocks, target, mean, logs, issue_close, rms):
     loss = -lp[np.arange(len(y)), labels]
     brier = ((probability - np.eye(3)[labels]) ** 2).sum(axis=1)
     _need(np.isfinite(loss).all() and np.isfinite(brier).all(), 'FINITE_PROPER_SCORES')
-    acc['direction_count'][0] += len(y)
-    acc['direction_count'][1:] += counts
+    add_total('direction_count', len(y))
+    lead['direction_count'][1:] += counts
     add('NLL_sum', loss)
     add('Brier_sum', brier)
     maximum = probability.max(axis=1)
     unique = (probability == maximum[:, None]).sum(axis=1) == 1
     prediction = np.where(unique, probability.argmax(axis=1), 3)
-    np.add.at(acc['confusion'][0], (labels, prediction), 1)
-    np.add.at(acc['confusion'], (ids, labels, prediction), 1)
+    np.add.at(lead['confusion'][0], (labels, prediction), 1)
+    np.add.at(pooled['confusion'][0], (labels, prediction), 1)
+    np.add.at(lead['confusion'], (ids, labels, prediction), 1)
     for j in range(3):
         bins = np.minimum((probability[:, j] * 10).astype(np.int64), 9)
-        acc['cal_count'][0, j] += np.bincount(bins, minlength=10)
-        acc['cal_probability'][0, j] += np.bincount(bins, weights=probability[:, j], minlength=10)
-        acc['cal_truth'][0, j] += np.bincount(bins, weights=(labels == j).astype(np.int64), minlength=10).astype(np.int64)
-        np.add.at(acc['cal_count'], (ids, j, bins), 1)
-        np.add.at(acc['cal_probability'], (ids, j, bins), probability[:, j])
-        np.add.at(acc['cal_truth'], (ids, j, bins), labels == j)
+        add_total('cal_count', np.bincount(bins, minlength=10), (0, j))
+        add_total('cal_probability', np.bincount(bins, weights=probability[:, j], minlength=10), (0, j))
+        add_total('cal_truth', np.bincount(bins, weights=(labels == j).astype(np.int64), minlength=10).astype(np.int64), (0, j))
+        np.add.at(lead['cal_count'], (ids, j, bins), 1)
+        np.add.at(lead['cal_probability'], (ids, j, bins), probability[:, j])
+        np.add.at(lead['cal_truth'], (ids, j, bins), labels == j)
 
 
 def _finish(acc, index):
@@ -267,7 +277,7 @@ def price_fact_score_sums(*, model_output, initial_output, price_truth, directio
     calendar = calendar.tolist(); slots = len(calendar) + 1
     result_refs = {}; primary = {}; written_paths = set()
     for reference in REFERENCES:
-        queries = {}; primary_acc = {cohort: _acc(slots) for cohort in COHORTS}
+        queries = {}; primary_acc = {cohort: _acc(1) for cohort in COHORTS}
         for q, horizon in enumerate(PRICE_FACT_HORIZONS):
             accumulators = {cohort: _acc(slots) for cohort in COHORTS}
             rms = stats['RMS_bps_float64'][q]
@@ -286,8 +296,7 @@ def price_fact_score_sums(*, model_output, initial_output, price_truth, directio
                 args = (blocks[start:stop], price_truth['net_change_bps'][start:stop, q],
                         mean, logs, price_truth['issue_close_price'][start:stop], rms)
                 for cohort, selected in zip(COHORTS, selections):
-                    _add(accumulators[cohort], selected, *args)
-                    _add(primary_acc[cohort], selected, *args)
+                    _add(accumulators[cohort], primary_acc[cohort], selected, *args)
             cells = {}
             for cohort, acc in accumulators.items():
                 cells[cohort] = {**_finish(acc, 0),

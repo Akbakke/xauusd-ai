@@ -1151,11 +1151,24 @@ def _price_trained_readout(model,ctx,counts,root,initial,initial_ref):
         probability=np.asarray(ds['prior_probability_float64'][key],np.float64)
         frozen[key]=np.broadcast_to(np.log(probability)-np.log1p(-probability),(n,*shape))
     dw,df=old._direction_path_panel_writer(root,initial)
+    direction_model = {key: prediction[key] for key in old.DIRECTION_PATH_KEYS}
+    direction_initial = {key: reference[key] for key in old.DIRECTION_PATH_KEYS}
+    if ctx.get('auxiliary_loss_weight') == 0.0:
+        # Both archives already authenticate the complete C-order array bytes.
+        model_headers = saved.get('array_headers')
+        initial_headers = initial['readout']['prediction'].get('array_headers')
+        if type(model_headers) is dict and type(initial_headers) is dict and all(
+            type(model_headers.get(key)) is dict
+            and model_headers[key].keys() == {'shape', 'dtype', 'sha256'}
+            and model_headers[key] == initial_headers.get(key)
+            for key in ('issue_ns', 'source_rows', *old.DIRECTION_PATH_KEYS)
+        ):
+            direction_model = direction_initial
     direction_scores=direction_evidence.direction_path_score_sums(
-        model_output={key:prediction[key]for key in old.DIRECTION_PATH_KEYS},
+        model_output=direction_model,
         direction_truth=ctx['direction_truth'],task_contract=ctx['direction_task'],fit_statistics=ds,
         fold_upper_ns=ctx['task']['fit_cutoff_ns'],
-        reference_outputs={'own_INITIAL_F32':{key:reference[key]for key in old.DIRECTION_PATH_KEYS},
+        reference_outputs={'own_INITIAL_F32':direction_initial,
             'frozen_TRAIN_F64':frozen},chunk_rows=4096,panel_writer=dw)
     pw,pf=_price_panel_writer(root,initial)
     price_scores=price_fact_score_sums(model_output={key:prediction[key]for key in PRICE_KEYS},

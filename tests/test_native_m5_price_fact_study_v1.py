@@ -1483,13 +1483,39 @@ def test_SCI_original_input_backup_excludes_only_own_new_SOURCE_authorities(tmp_
     assert bound['payload_guard']['physical_payload_opens']=={}and not(tmp_path/'NO_CLAIM').exists()
 
 
-def test_ablation_train_observes_matched_gate_in_existing_final_forward(scientific_readout_case,monkeypatch):
+@pytest.mark.parametrize('headers', ['exact', 'axis_mismatch', 'last_direction_ulp', 'missing'])
+def test_ablation_train_shares_only_authenticated_direction_scores_and_keeps_matched_gate(
+    scientific_readout_case, monkeypatch, headers,
+):
     from contextlib import nullcontext
     from gx1.audit import native_m5_low_adverse_gradient_runtime_v1 as diagnosis
+    from gx1.audit import native_ta_feature_evidence_v1 as evidence
     from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as contract
 
     case=scientific_readout_case
     case.ctx['auxiliary_loss_weight']=0.0
+    initial_headers = archive._direction_path_npz_array_headers({**case.ctx['target'], **case.original})
+    case.initial['readout']['prediction']['array_headers'] = initial_headers
+    if headers == 'axis_mismatch':
+        initial_headers['source_rows']['sha256'] = '0' * 64
+    elif headers == 'last_direction_ulp':
+        trained = case.trained[old.DIRECTION_PATH_KEYS[-1]]
+        trained.flat[-1] = np.nextafter(trained.flat[-1], np.float32(np.inf))
+    elif headers == 'missing':
+        initial_headers.pop(old.DIRECTION_PATH_KEYS[0])
+
+    calls = []
+    score = evidence.direction_path_score_sums
+
+    def observe_score(**kwargs):
+        outputs = kwargs['model_output']
+        own_initial = kwargs['reference_outputs']['own_INITIAL_F32']
+        assert all((outputs[key] is own_initial[key]) is (headers == 'exact') for key in old.DIRECTION_PATH_KEYS)
+        assert set(kwargs['reference_outputs']) == {'own_INITIAL_F32', 'frozen_TRAIN_F64'}
+        calls.append(True)
+        return score(**kwargs)
+
+    monkeypatch.setattr(evidence, 'direction_path_score_sums', observe_score)
     panel={'canonical_batch':0,'start':0,'stop':4}
     gates={'specialist_gate':{'by_family':{'session_regime_encoder':{'mean':.25}}}}
     monkeypatch.setattr(contract,'price_panels',lambda:[panel])
@@ -1505,6 +1531,7 @@ def test_ablation_train_observes_matched_gate_in_existing_final_forward(scientif
 
     monkeypatch.setattr(w,'_price_ablation_train_measurements',compare)
     result=w._price_trained_readout(case.model,case.ctx,case.counts,case.root,case.initial,ref('INITIAL_RESULT.json'))
+    assert calls == [True]
     assert case.counts['NN_forwards']==1 and case.counts['score_calls']==5
     assert len(list(case.root.iterdir()))==22
     assert result['auxiliary_ablation_measurements']=={'calendar_rank_score_calls':1,'additional_model_forwards':0}

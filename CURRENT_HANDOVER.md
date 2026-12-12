@@ -1,26 +1,34 @@
-# CURRENT HANDOVER — AUX0 TRAIN fullført, matchet juni-DEV neste
+# CURRENT HANDOVER — AUX0 TRAIN og matchet juni-DEV fullført
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Pågår
+## Sist fullførte kontroll
 
 Bruker12.12 bestilte den matchede kontrollen med
 `auxiliary_loss_weight=0.0` og samme INITIAL, seed, data, arkitektur,
 prisgradientfaktor og kronologiske B96-pass. Metode og beslutningsregel
 står i [NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md). SCI005 TRAIN er
-fullført og arkivert. Neste steg er separat admisjon til én frossen
-sammenligning av begge FINAL på de samme 6 024 juni-DEV-radene.
-Alle treningsflagg er stengt.
+fullført og arkivert. Den separate frosne sammenligningen av begge
+FINAL på de samme 6 024 juni-DEV-radene er også fullført. Alle
+treningsflagg er stengt.
 
 Juni-DEV 001 er FAILED_CONSUMED_NO_RELAUNCH. Den stoppet før første
 forward og før oppdatering ved gjenoppretting av en modellbuffer registrert
 med `persistent=False`. Checkpointet inneholder derfor ikke
 `backbone.entry_signal_projection_idx`. Null TEST-rader. SOURCE og
 feilterminalens FINAL-arkiv er verifisert lokalt (395 og 15 medlemmer).
-Rett bufferavstemmingen og prøv begge autentiserte FINAL uten forward
-før en ny, separat engangsadmisjon til samme frosne junikontroll.
+Bufferavstemmingen er rettet. Begge autentiserte FINAL besto full10
+på CPU med null forwards før separat engangsadmisjon. Juni 002 er
+COMPLETE_REVIEWED_FINAL_VERIFIED, RESULT 477d6baa og arkiv 62/62.
+Begge modeller ble skåret på 6 024 rader, 126 forwards, null updates.
+
+Juni-DEV ga 98,9930 → 100 % UP-valg mot 39,2986 % faktisk UP.
+NLL 0,735591 → 0,731890 mot 0,708754 for begge referanser. AUC
+0,501299 → 0,488036. Lokal session/regime-vekt 95,90 → 98,39 %.
+Ingen kvalifisert prisforbedring. Full støtte og fem TF står i
+[matchet AUX0-rapport](docs/PRICE_FACT_AUX0_CONTROL_20261213.md).
 
 AUX0 WARM001 er COMPLETE og fysisk SOURCE/FINAL-verifisert. Fersk seedet
 fabrikk matchet autentisert INITIAL. To updates, tre forwards, 214 rader.
@@ -141,7 +149,9 @@ featureimportance. Alle fem TF og parallelle grener har gradientkontakt.
 ## Ikke gjort, hindring og neste steg
 
 Ingen ny fit er innrømmet. Primærprisedge, senere generalisering og
-økonomi er ubevist. Matchet frossen juni-DEV klargjøres separat.
+økonomi er ubevist. Neste målte mekanisme er session/regime-gaten og
+det nesten konstante oppoverskiftet i prislogitene. Bind eventuell
+frossen kontroll på forhånd med de samme fem TRAIN-panelene.
 Ingen prediktiv modell-/taps-/gate-/terskelrettelse er entydig isolert.
 Én kronologisk passering beviser ikke konvergens eller kapasitetsgrense.
 Fremtidig metodekontroll må isolere én konkret mekanisme med matchet,

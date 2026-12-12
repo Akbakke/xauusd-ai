@@ -10,7 +10,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_MATCHED_JUNE_FAILED_CONSUMED_NO_RELAUNCH",
+    "current_activity": "AUX0_MATCHED_JUNE_COMPLETE_REVIEWED_FINAL_VERIFIED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -19,7 +19,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "AUX0_MATCHED_JUNE_FAILED_CONSUMED_NO_RELAUNCH",
+      "current_stage": "AUX0_MATCHED_JUNE_COMPLETE_REVIEWED_FINAL_VERIFIED",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -88,6 +88,40 @@
         "input_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FIRST_INPUT_REVIEW_20261209_001.json",
           "sha256": "9879e7fb0ae959a4a18dac13c3df96d1d866e882495a1607ec22cc19c9157de4"
+        },
+        "price_fact_matched_dev": {
+          "TEST_authorized": false,
+          "jobs": {
+            "frozen_dev": {
+              "plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_PLAN.json",
+                "sha256": "df930802936609d7999ccc5bd055ad08e1fe6345ee3e7d9367bdaf7958e9088d"
+              },
+              "stage": "m5_price_fact_aux0_matched_dev_20261212_002"
+            }
+          },
+          "local_archive_operator": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_verified_local_archive_20261212_003.py",
+            "sha256": "c46d4ef9a781be96eb326a09eb2882227620608ea7b7f55fbbcbe868e1e29d82"
+          },
+          "predecessor_plan_closed_before_forward": true,
+          "scientific_review": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CONTROL_REVIEW_20261213_001.json",
+            "sha256": "d57fe62507bf957986689e4f4f6d6b1b21a646b972c7532e7cf453b0acc74a1b"
+          },
+          "scientific_verdict": "NO_QUALIFIED_PRICE_GAIN",
+          "scope_authorization": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_SOURCE_SCOPE.json",
+            "sha256": "a630330446b6a868e8a5d63d4b9c486fa5c277d8f576fa635978655ae8879146"
+          },
+          "source_preparation_authorized": true,
+          "source_qualification": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_SOURCE_QUALIFICATION.json",
+            "sha256": "ef1d5efc81b1c764026b65b7d18786715bb971d09882085edf809e8eef001c6a"
+          },
+          "status": "AUX0_MATCHED_JUNE_COMPLETE_REVIEWED_FINAL_VERIFIED",
+          "storage_scope": "local_3090",
+          "training_authorized": false
         },
         "price_fact_matched_dev_consumed": {
           "m5_price_fact_aux0_matched_dev_20261212_001": {
@@ -1939,7 +1973,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "June 001 failed before any forward; preserve consumed plan and verified failed FINAL, repair factory-only checkpoint buffers and qualify one fresh matched zero-update June plan. No new fit and no TEST.",
+      "next_action": "Preserve failed price criteria and complete matched AUX0 evidence. Next bounded design is an isolated frozen session/regime gate counterfactual on the predeclared TRAIN panels. Every compute plan requires separate exact qualification and admission. Keep training flags closed and retain TEST seal.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -1970,14 +2004,14 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-12T22:53:13.235827+00:00",
+      "observed_utc": "2026-12-12T23:19:39.602228+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
         "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
       },
       "prepared_plan": null,
-      "status": "AUX0_MATCHED_JUNE_FAILED_CONSUMED_NO_RELAUNCH",
+      "status": "AUX0_MATCHED_JUNE_COMPLETE_REVIEWED_FINAL_VERIFIED",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2022,14 +2056,14 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_001/TERMINAL.json",
-      "sha256": "0304af132340fe82a75771086f359a5a119a43838bfea12f9c711697388b7f87"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002/TERMINAL.json",
+      "sha256": "1f8cee2ec2479689aa7afdf460d3faddb3235838cdc083d78949201d363fab42"
     },
     "latest_terminal_evidence_gaps": [],
     "latest_terminal_evidence_scope": "Exact same-plan native claim and terminal.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "frozen_dev",
-    "observed_utc": "2026-12-12T22:53:13.235827+00:00",
+    "observed_utc": "2026-12-12T23:19:39.602228+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2156,9 +2190,9 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": null,
+    "source_unchanged_at_terminal": true,
     "status": "AUX0_SCI005_COMPLETE_MATCHED_JUNE_PREPARATION",
-    "terminal_exit_code": 1
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -2175,6 +2209,7 @@
     "genuine_price_fact_WARM_COLD_qualified": true,
     "genuine_price_fact_WARM_qualified": true,
     "later_generalization_proven": false,
+    "matched_frozen_June_DEV_complete": true,
     "new_fit_source_binding_prepared": false,
     "original_SCI_50c_training_source_qualified": true,
     "predictive_causal_feature_contribution_proven": false,
@@ -2357,6 +2392,82 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_001/TERMINAL.json",
       "sha256": "0304af132340fe82a75771086f359a5a119a43838bfea12f9c711697388b7f87"
+    },
+    "training_authorized": false
+  },
+  "m5_price_fact_aux0_matched_dev_20261212_002": {
+    "FINAL_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_FINAL_MANIFEST.json",
+        "sha256": "84f4c214ffe14ebbf89d48814c497244221df77bcb8f846473c5bc61aae24b5f"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_FINAL_RECEIPT.json",
+        "sha256": "325cf54a7cf029b756778d562a3cc929e9181ad480196658f0100b1b9a3c71a5"
+      }
+    },
+    "FINAL_backup_verified": true,
+    "FINAL_manifest": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_FINAL_MANIFEST.json",
+      "sha256": "84f4c214ffe14ebbf89d48814c497244221df77bcb8f846473c5bc61aae24b5f"
+    },
+    "FINAL_receipt": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_FINAL_RECEIPT.json",
+      "sha256": "325cf54a7cf029b756778d562a3cc929e9181ad480196658f0100b1b9a3c71a5"
+    },
+    "SOURCE_backup": {
+      "manifest": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_SOURCE_MANIFEST.json",
+        "sha256": "a6e02a32eb7026b7fd49d29915a12b662ce5bc3a930487dbf1699e5e974ec677"
+      },
+      "receipt": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_SOURCE_RECEIPT.json",
+        "sha256": "fab6d991a26236ad3df645badb19e7b4d45784a00b04b3fb71b3b09d62ba211d"
+      }
+    },
+    "SOURCE_backup_verified": true,
+    "TEST_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002/CLAIM.json",
+      "sha256": "311f6d751ae720b0bf68c4ac07b90457c8b33003ba4cffb352378ee911d31434"
+    },
+    "claimed_invocations": 1,
+    "closed_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_CLOSED_PREFLIGHT.json",
+      "sha256": "9966bc58ea6f7c4cf4335111cb9633fa51416e598dd39c7231b19d41c311b8f0"
+    },
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "final_archive_metadata_bookend_operator": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_price_fact_aux0_matched_dev_final_bookend_20261212_002.py",
+      "sha256": "a3cdc414e8763c49ea0b059c3139fc0e2ae8d789911d1eefeaca91c166d36c05"
+    },
+    "max_invocations": 1,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_PLAN.json",
+      "sha256": "df930802936609d7999ccc5bd055ad08e1fe6345ee3e7d9367bdaf7958e9088d"
+    },
+    "primary_price_gain_qualified": false,
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002/RESULT.json",
+      "sha256": "477d6baa1bfe5e31956aeb2aa00bba574b4c87a7eb942bbe0805390b1a8d2278"
+    },
+    "scientific_fit_authorized": false,
+    "scientific_review": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CONTROL_REVIEW_20261213_001.json",
+      "sha256": "d57fe62507bf957986689e4f4f6d6b1b21a646b972c7532e7cf453b0acc74a1b"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_SOURCE_QUALIFICATION.json",
+      "sha256": "ef1d5efc81b1c764026b65b7d18786715bb971d09882085edf809e8eef001c6a"
+    },
+    "status": "COMPLETE_REVIEWED_FINAL_VERIFIED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002/TERMINAL.json",
+      "sha256": "1f8cee2ec2479689aa7afdf460d3faddb3235838cdc083d78949201d363fab42"
     },
     "training_authorized": false
   },
@@ -3173,14 +3284,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "June 001 failed before any forward; preserve consumed plan and verified failed FINAL, repair factory-only checkpoint buffers and qualify one fresh matched zero-update June plan. No new fit and no TEST.",
-  "observed_utc": "2026-12-12T22:53:13.235827+00:00",
+  "next_action": "Preserve failed price criteria and complete matched AUX0 evidence. Next bounded design is an isolated frozen session/regime gate counterfactual on the predeclared TRAIN panels. Every compute plan requires separate exact qualification and admission. Keep training flags closed and retain TEST seal.",
+  "observed_utc": "2026-12-12T23:19:39.602228+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_MATCHED_JUNE_FAILED_CONSUMED_NO_RELAUNCH",
+  "status": "AUX0_MATCHED_JUNE_COMPLETE_REVIEWED_FINAL_VERIFIED",
   "tf32_allowed": false,
   "training_enabled": false
 }
