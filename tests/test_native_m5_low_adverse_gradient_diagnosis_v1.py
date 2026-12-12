@@ -350,3 +350,24 @@ def test_price_preflight_dispatch_never_reaches_payload_or_diagnosis(monkeypatch
     monkeypatch.setattr(owner,'diagnose_price',lambda *a,**k:(_ for _ in ()).throw(AssertionError('payload_or_NN')))
     result=owner.run(binding['path'],binding['sha256'],preflight=True)
     assert result['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL'
+
+
+def test_price_original_compatibility_includes_actual_unchanged_provider_owner():
+    parent=owner._read(owner.contract.PRICE_SCI_PLAN)
+    provider='gx1/contracts/market_state_native_m5_feature_inputs_v1.py'
+    original='f7b5577b6f497c944a08a46e2a9d17a9426ca4e0866f16e8af62d668f7bfca78'
+    assert parent['source_owners'][provider]==owner.base.sha(owner.base.REPO/provider)==original
+    proof=owner.price_original_compatibility(parent)
+    assert len(proof['immutable_numerical_owners'])==45
+    assert proof['immutable_numerical_owners'][provider]==original
+    assert proof['model_provider_loss_or_routing_changed'] is False
+
+
+def test_price_original_compatibility_rejects_changed_provider_before_AST_or_model(monkeypatch):
+    parent=owner._read(owner.contract.PRICE_SCI_PLAN)
+    provider=owner.base.REPO/'gx1/contracts/market_state_native_m5_feature_inputs_v1.py'
+    actual_sha=owner.base.sha
+    monkeypatch.setattr(owner.base,'sha',lambda path:'f'*64 if Path(path)==provider else actual_sha(path))
+    monkeypatch.setattr(owner.base,'git',lambda *args:(_ for _ in ()).throw(AssertionError('AST_or_model_must_not_be_reached')))
+    with pytest.raises(RuntimeError,match='PRICE_ORIGINAL_NUMERICAL_OWNERS_UNCHANGED'):
+        owner.price_original_compatibility(parent)

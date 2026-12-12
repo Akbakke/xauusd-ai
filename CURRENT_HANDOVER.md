@@ -73,7 +73,9 @@ Dette kvalifiserer syntetisk prefixinvarians, ikke kalender/vintage eller edge.
 
 Kalenderkjerne15/15 og privatcaller8/8syntetiske testerPASS; åtteekte små
 originalmetadatafiler og alle relevante nøkkelformer er kontrollert.
-Gradientdiagnosemodus212fokuserte testerPASS,15forwards/45VJP/0updates er
+Gradientdiagnosemodus212fokuserte testerPASS. Uavhengig review fant manglende
+originalSHAport for nativefeatureprovider; én eier er lagt til,45numeriske
+eiere stemmer, og2berørte positiv-/avvisningstesterPASS.15forwards/45VJP/0updates er
 foreslått på3originalcheckpoints×5kildefasteB96paneler. Ingen ekteNN ennå.
 QUIET4096geometriprobe7,50s: chunk6,667s,87chunk+fixed580,89s, RSS165384KiB.
 Dette er syntetisk timing uten arkivhash/dekompresjon/kalenderarbeid, ingen

@@ -627,6 +627,7 @@ def price_original_compatibility(parent):
         if p.startswith(("gx1/models/", "gx1/features/")) or p in (
         "gx1/contracts/native_m5_price_fact_targets_v1.py", "gx1/contracts/native_m5_price_fact_objective_v1.py",
         "gx1/contracts/native_m5_low_adverse_targets_v1.py", "gx1/contracts/market_state_native_m5_targets_v1.py",
+        "gx1/contracts/market_state_native_m5_feature_inputs_v1.py",
         "gx1/contracts/market_state_ta_integrated_objective_v1.py", "gx1/contracts/market_state_ta_integrated_model_v1.py",
         "gx1/contracts/entry_model_native_input_normalization_v1.py",
         "gx1/audit/build_native_m5_ta_feature_cache_v1.py", "gx1/audit/native_future_state_training_v1.py",
