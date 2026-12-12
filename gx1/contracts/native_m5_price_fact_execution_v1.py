@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+import stat
 import sys
 from pathlib import Path
 from gx1.contracts import native_m5_first_hit_opportunity_execution_v1 as old
@@ -59,7 +60,13 @@ ABLATION_SCI_003_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_2
 ABLATION_SCI_004_NAME='M5_PRICE_FACT_AUX0_SCI_20261212_004'
 ABLATION_SCI_004_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_004.json'
 ABLATION_SCI_004_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_004.py'
-ABLATION_SCI_NAMES=(ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME,ABLATION_SCI_003_NAME,ABLATION_SCI_004_NAME)
+ABLATION_SCI_005_NAME='M5_PRICE_FACT_AUX0_SCI_20261212_005'
+ABLATION_SCI_005_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_005.json'
+ABLATION_SCI_005_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_005.py'
+LOCAL_ARCHIVE_OPERATOR_PATH=EVIDENCE/'gx1_verified_local_archive_20261212_001.py'
+LOCAL_ARCHIVE_RECEIPT_SCHEMA='gx1_verified_local_archive_receipt_v1'
+ABLATION_SCI_NAMES=(ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME,ABLATION_SCI_003_NAME,
+    ABLATION_SCI_004_NAME,ABLATION_SCI_005_NAME)
 ABLATION_COLD_RECOVERY_NAME='M5_PRICE_FACT_AUX0_COLD_20261212_002'
 ABLATION_COLD_RECOVERY_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_COLD_RECOVERY_SOURCE_SCOPE_20261212_002.json'
 ABLATION_COLD_RECOVERY_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_cold_recovery_execution_20261212_002.py'
@@ -310,18 +317,80 @@ def environment_binding(path,sha256,role,execution):
     return old.direction_path_environment_binding(path,sha256,role,execution)
 
 
+def validate_local_archive_receipt(receipt,manifest,manifest_ref,*,run_id,label,authority):
+    """Validate the exact, independently read-back archive on local 3090 storage."""
+    need(type(run_id)is str and re.fullmatch('[A-Z][A-Z0-9_]+',run_id)
+        and label in ('SOURCE','FINAL'),'LOCAL_ARCHIVE_RUN_AND_LABEL')
+    manifest_ref=typed_ref(manifest_ref);authority=typed_ref(authority)
+    need(manifest_ref['path']==str(EVIDENCE/(run_id+'_'+label+'_MANIFEST.json'))
+        and authority['path']==str(EVIDENCE/(run_id+'_BACKUP_PLAN.json'))
+        and read_ref(manifest_ref)==manifest,'LOCAL_ARCHIVE_MANIFEST_AND_AUTHORITY')
+    need(type(receipt)is dict and receipt.get('schema_version')==LOCAL_ARCHIVE_RECEIPT_SCHEMA
+        and receipt.get('storage_scope')=='local_3090'
+        and all(receipt.get(key)is True for key in ('fsync','independent_member_readback'))
+        and all(receipt.get(key)is False for key in ('separate_mac_disk','F_FULLFSYNC','outbound_transfer')),
+        'LOCAL_ARCHIVE_RECEIPT_SCHEMA')
+    files=manifest.get('files')
+    need(type(files)is list and files and manifest.get('run_id')==receipt.get('run_id')==run_id
+        and manifest.get('label')==receipt.get('label')==label
+        and manifest.get('plan')==receipt.get('plan')==authority
+        and receipt.get('manifest_sha256')==manifest_ref['sha256']
+        and type(receipt.get('members_verified'))is int and receipt['members_verified']==len(files),
+        'LOCAL_ARCHIVE_EXACT_MANIFEST_BINDING')
+    archive=EVIDENCE/(run_id+'_'+label+'_ARCHIVE.tar.gz')
+    archive_bytes=receipt.get('archive_bytes');archive_sha=receipt.get('archive_sha256')
+    need(receipt.get('archive_path')==str(archive) and type(archive_bytes)is int and archive_bytes>0
+        and type(archive_sha)is str and re.fullmatch('[0-9a-f]{64}',archive_sha)
+        and archive.is_file() and not archive.is_symlink() and archive.resolve()==archive,
+        'LOCAL_ARCHIVE_CANONICAL_PHYSICAL_FILE')
+    def identity(info):
+        return (info.st_dev,info.st_ino,info.st_mode,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+    before_path=archive.stat(follow_symlinks=False)
+    descriptor=os.open(archive,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(descriptor,'rb')as source:
+        before=os.fstat(source.fileno())
+        need(stat.S_ISREG(before.st_mode) and before.st_size==archive_bytes
+            and identity(before)==identity(before_path),'LOCAL_ARCHIVE_PHYSICAL_SIZE_AND_IDENTITY')
+        digest=hashlib.sha256()
+        for block in iter(lambda:source.read(1024*1024),b''):
+            digest.update(block)
+        after=os.fstat(source.fileno())
+        need(digest.hexdigest()==archive_sha and identity(after)==identity(before)
+            ==identity(archive.stat(follow_symlinks=False)),'LOCAL_ARCHIVE_SHA_AND_BOOKEND')
+
+
 def _source_backup(gate,plan,binding):
     need(gate['SOURCE_backup_verified']is True,'SOURCE_PHYSICAL_PROOF_REQUIRED')
     pair=gate['SOURCE_backup'];manifest,receipt=(read_ref(pair[k])for k in('manifest','receipt'))
-    need(manifest['run_id']==receipt['run_id']==plan['name']and manifest['label']==receipt['label']=='SOURCE'
-         and manifest['plan']==receipt['plan']and receipt['manifest_sha256']==pair['manifest']['sha256']
-         and receipt['members_verified']==len(manifest['files'])and type(receipt['members_verified'])is int
-         and all(receipt[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback')),'OWN_AUTHENTIC_MAC_SOURCE')
+    local=plan.get('name')==ABLATION_SCI_005_NAME
+    if local:
+        scope_ref,scope=ablation_training_scope(plan)
+        q=read_ref(plan['source_qualification'])
+        operator=typed_ref(scope['local_archive_operator'])
+        owner=Path(operator['path'])
+        need(scope['storage_scope']==q['storage_scope']=='local_3090'
+            and q['scope_authorization']==scope_ref and q['source_commit']==plan['source_commit']
+            and q['status']=='PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS'
+            and operator==q['private_operators']['local_archive_operator']==q['local_archive_operator']
+            and receipt.get('archive_operator')==operator
+            and owner==LOCAL_ARCHIVE_OPERATOR_PATH and owner.is_file() and not owner.is_symlink()
+            and owner.resolve()==owner and hashlib.sha256(owner.read_bytes()).hexdigest()==operator['sha256'],
+            'EXACT_QUALIFIED_SCI005_LOCAL_ARCHIVE_OPERATOR')
+    else:
+        need(manifest['run_id']==receipt['run_id']==plan['name']and manifest['label']==receipt['label']=='SOURCE'
+             and manifest['plan']==receipt['plan']and receipt['manifest_sha256']==pair['manifest']['sha256']
+             and receipt['members_verified']==len(manifest['files'])and type(receipt['members_verified'])is int
+             and all(receipt[k]is True for k in('separate_mac_disk','F_FULLFSYNC','independent_member_readback')),'OWN_AUTHENTIC_MAC_SOURCE')
     authority_ref=typed_ref(manifest['plan']);authority=read_ref(authority_ref)
     need(authority_ref['path']==str(EVIDENCE/(plan['name']+'_BACKUP_PLAN.json'))
          and authority['execution_plan']==binding and authority['name']==authority['run_id']==plan['name']
          and authority['role']==plan['role']and authority['model_function']==MODEL_FUNCTION
          and authority['source_commit']==plan['source_commit']and authority['source_qualification']==plan['source_qualification'],'SOURCE_BACKUP_AUTHORITY_EXECUTION_BINDING')
+    if local:
+        need(authority['storage_scope']=='local_3090'and authority['local_archive_operator']==operator,
+            'SCI005_LOCAL_BACKUP_AUTHORITY_STORAGE')
+        validate_local_archive_receipt(receipt,manifest,pair['manifest'],run_id=plan['name'],
+            label='SOURCE',authority=authority_ref)
     members={(typed_ref({'path':v['path'],'sha256':v['sha256']})['path'],v['sha256'])for v in manifest['files']}
     need(len(members)==len(manifest['files']),'UNIQUE_SOURCE_MEMBERS')
     required=[binding,plan['operator'],plan['source_qualification'],*[{'path':str(REPO/k),'sha256':v}for k,v in plan['source_owners'].items()]]
@@ -391,6 +460,7 @@ def _ablation_scientific_paths(name):
         ABLATION_SCI_002_NAME:(ABLATION_SCI_002_SCOPE_PATH,ABLATION_SCI_002_GUARD_PATH),
         ABLATION_SCI_003_NAME:(ABLATION_SCI_003_SCOPE_PATH,ABLATION_SCI_003_GUARD_PATH),
         ABLATION_SCI_004_NAME:(ABLATION_SCI_004_SCOPE_PATH,ABLATION_SCI_004_GUARD_PATH),
+        ABLATION_SCI_005_NAME:(ABLATION_SCI_005_SCOPE_PATH,ABLATION_SCI_005_GUARD_PATH),
     }[name]
 
 

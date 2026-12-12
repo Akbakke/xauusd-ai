@@ -15,6 +15,19 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørpresisering 12.12.2026 om lokal arkivering
+
+Brukeren godkjente verifisert arkiv på den eksisterende disken i gx1-3090.
+Nye GX1-kjøringer skal lagre SOURCE og FINAL på 3090. Arkivruten skal
+hashbinde kjøring, manifest og hvert medlem, verifisere lesing fra den
+ferdige arkivfilen og synkronisere arkivet og katalogen før kvittering.
+Kvitteringen skal angi lokal lagring på samme fysiske disk. Den gir
+ingen beskyttelse mot tap av den disken. Ingen ny Mac-kopiering.
+
+Eldre kvitteringer og arkiver beholder sin opprinnelige identitet og
+bevisverdi. Engangsadmisjon, omstart, datagrenser, kapasitetsvakter og
+regel 9 gjelder også med lokal arkivering.
+
 ## Operatørbestilling10.12.2026: helhetsrevisjon og neste M5 til24timer
 
 Brukeren bestiller et langsiktig mål med to sammenhengende krav: revider hele
