@@ -550,6 +550,8 @@ def _final_bookends(plan, policy_ref, guard):
 
 
 def run(path, sha256, *, preflight=False):
+    need(Path(path).name != contract.PRICE_CONSUMED_NAME + "_PLAN.json",
+        "PRICE_CONSUMED_DIAGNOSIS_NO_RELAUNCH")
     if Path(path).name == contract.PRICE_NAME + "_PLAN.json":
         return run_price(path, sha256, preflight=preflight)
     need(type(_DIRECTION_FIREWALL) is dict and _DIRECTION_FIREWALL.get("denied_attempts") == 0,
@@ -923,7 +925,9 @@ def diagnose_price(plan,binding,root,counts):
         "full_TRAIN_rows":ctx["rows"],"original_issue_ns_sha256":ctx["task"]["issue_ns_sha256"],
         "original_source_rows_sha256":ctx["task"]["source_rows_sha256"],"panels":contract.price_panels(),
         "original_targets_features_normalization_reused":True,"INITIAL_prediction_decoded":False})
-    current_runtime=core.future_cuda_seed_and_runtime(plan)
+    runtime_metadata_proof=plan["metadata"]["runtime"]
+    core.future_cuda_require_runtime(runtime_metadata_proof)
+    effective_runtime=core.future_cuda_seed_and_runtime(plan)
     model=price._build_price_model(plan,docs,ctx,torch.device("cuda:0"));counts["model_constructions"]+=1
     actual_factory={"initial_only":True,"authority":"INITIAL_ONLY_NOT_SCIENCE_INITIALIZER",
         "model_contract":model.research_objective,"factory_state":price._old()._state(model),
@@ -937,7 +941,7 @@ def diagnose_price(plan,binding,root,counts):
         checkpoint_ref=plan["inputs"][label];receipt=docs[label+"_receipt"]
         need(base.ref(checkpoint_ref["path"])==checkpoint_ref,"PRICE_CHECKPOINT_SHA_BEFORE")
         checkpoint=torch.load(checkpoint_ref["path"],map_location="cpu",weights_only=True)
-        authentication=restore_price_frozen(model,checkpoint,parent,receipt,current_runtime)
+        authentication=restore_price_frozen(model,checkpoint,parent,receipt,runtime_metadata_proof)
         counts["model_restores"]+=1
         need(base.ref(checkpoint_ref["path"])==checkpoint_ref,"PRICE_CHECKPOINT_SHA_AFTER")
         before,outside=price._old()._state(model),price._old()._outside(model)
@@ -956,7 +960,8 @@ def diagnose_price(plan,binding,root,counts):
         "checkpoint_or_threshold_winner_selected":False,"generalization_or_economic_edge_proven":False,
         "scope":"three_prebound_original_SCI_checkpoints_same_five_B96_TRAIN_panels_zero_updates"})
     return {"diagnosis":report,"input_qualification":inputproof,"checkpoint_authentication":authentication,
-        "state_RNG_modes_preserved":True,"checkpoint_full10_preserved":True,"runtime":current_runtime,
+        "state_RNG_modes_preserved":True,"checkpoint_full10_preserved":True,
+        "runtime_metadata_proof":runtime_metadata_proof,"effective_runtime":effective_runtime,
         "factory_reference_is_new_NN_INITIAL":False,"training_performed":False}
 
 

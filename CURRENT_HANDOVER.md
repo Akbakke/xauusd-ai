@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — calendar/QUIET measured; checkpoint diagnosis next
+# CURRENT HANDOVER — kalender/QUIET målt; diagnose001 forbrukt, rettelse til002
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
@@ -81,7 +81,20 @@ OOM/kill0: ingen komfortabelmargin.3NPZ/43headers/17SHA+CRCpayloadstrømmer/
 NesteeksakteNNdiagnose bruker3lagredecheckpoints×5kildefasteB96paneler,
 15forwards/45VJP/0updates. Design4a908d85 og2småaksemedlemmers SHA/CRCbevis
 5d98d2d4 er publisert;5,673056MB ble lest, ingen prisverdier/klasser.
-NyPLAN/runtime/SOURCE/Mac/admisjon er ennå ikke ferdig. Ingen modelljobbaktiv.
+PLAN001 0c162e7f / Q14a28f0b fikk komplett preflight og fysisk SOURCE389
+94092a96/7c5d127a. Engangsdiagnosen ble claimed én gang og stoppet før første
+prognose: NATIVE_M5_JOINT_FUTURE_CUDA_RUNTIME_SCHEMA. Én modell konstruert og
+ett checkpoint autentisert/lastet; null restores, forwards, VJP eller updates.
+Feilen var diagnostikkens runtime-argument: seeded effective runtime ble gitt
+til kontrollen som krever autentisert metadata-runtimebevis. Modell/loss/input
+var uendret. Alle347 kildeeiere var uendret ved feil; ingen maskinvaretrip.
+FINAL15 er fysisk Mac-verifisert: manifest0e8428a1/receipt e4985702.001 er
+FAILED_CONSUMED, stengt og relanseres aldri. Minste rettelse og ekte
+runtime-kontrakttest er kvalifisert for separat eksakt plan002.
+219 fokuserte diagnostikkcaser PASS/11,34s, inkludert ekte runtimevalidator,
+metadata/effective-rolle og consumed001-avvisning; ingen modell-/lossendring.
+Første bridge-timeoutårsak er UNKNOWN; ny signert2sforespørsel og preflight
+bestod uten konfigurasjonsendring eller svekkelse av vakter.
 
 ## Sensorrettelser og aktiv diagnoseforberedelse
 
@@ -111,13 +124,17 @@ Gjenbruk eksisterende frosne outputs til kalenderbetinget pris-AUC og separat
 ACT/QUIETproper-skill. Ren kalenderkjerne og egen eksakt CPU-auditscope
 kvalifiseres før payloadlesing. Deretter bindes samme TRAINpaneler ved faste
 originalcheckpoints og pris-/hjelpetapsgradienter før metodeendring.
-SMC6eierharmonisering avklares etter originalfunksjonsdiagnosen; ikke endre
-modell/provider/loss før sammenligningsgrunnlaget er målt og bevart.
+SMC6-eierskap er avklart i docs/SMC_ALIAS_OWNERSHIP_REVIEW_20261212.md.
+Alle seks er lokalt structure og på MTF liquidity. Dagens partisjons- og
+kontekstalias-kontrakter brytes ikke; source/test/formler støtter structure som
+semantisk eier ved en senere harmonisering. Det er ikke vist at forskjellen
+forårsaker svak prisrangering. Derfor endres ikke originalfunksjonens ruting.
+En MTF-flytting krever ny profil-/input-/modellidentitet og egen INITIAL.
 
 ## Ikke gjort, hindring og neste steg
 
 Alle6treningsporterfalse; active/prepared=None; SCIplanen relanseres aldri.
-Ingen ny fit er innrømmet. Ny plan/kildebinding er ikke klargjort;
+Ingen ny fit er innrømmet. Diagnose002 krever ny kildebinding/admisjon;
 original50cSOURCE og funksjonens INITIAL bevares med eget omfang. Frossen prisrangering/AUC, forecastvariasjon og betingede prisproper-scorer
 er nå målt. Neste læringsmetode/design må forhåndsbindes før mer fit.
 Betingede prisproper-scorer, kalenderbetingetAUC og separatQUIETproper-skill
@@ -127,7 +144,7 @@ stigendeUP-andel er forenlige med oppoverbias; glemsel,
 negativ transfer og nyttig familie/TF-samvirke er fortsatt ubevist.
 
 Alle261lokale/5x256TF-felt er rutet;1617feltposter er ikke uavhengige signaler.
-6SMC-aliasers ulike familieeier er en begrunnet, men UANVENDT designkandidat;
+6SMC-aliasers ulike familieeier er dokumentert; harmonisering er UANVENDT designkandidat;
 årsaks-/edgegevinst er ikke vist. Ingen endring av modell/provider/loss nå.
 Alle5TFfull256futureperturb er nå syntetisk verifisert med bevart M5dekning;
 ingen fersk fullrådata-/historiskkalenderkvalifikasjon følger.

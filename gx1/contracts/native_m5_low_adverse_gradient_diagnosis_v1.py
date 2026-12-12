@@ -201,7 +201,8 @@ def require_execution(plan_path, plan_sha256, role=ROLE, *, bound_metadata,
 
 # New immutable one-use identity. Original PLAN names, APIs and 7-head scopes
 # above are intentionally unchanged; dispatch is explicit at the worker edge.
-PRICE_NAME = "M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_001"
+PRICE_CONSUMED_NAME = "M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_001"
+PRICE_NAME = "M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_002"
 PRICE_SCHEMA = "gx1_native_m5_price_fact_learning_diagnosis_v1_plan"
 PRICE_MODEL_FUNCTION = "native_m5_price_fact_full_day"
 PRICE_NODE = "next_price_learning_diagnosis"

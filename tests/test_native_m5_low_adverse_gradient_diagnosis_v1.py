@@ -281,15 +281,22 @@ def test_consumed001_is_not_requalified_under_optimizer002_launcher():
 
 def _price_restore_case(monkeypatch):
     from gx1.audit import native_m5_price_fact_study_v1 as price
+    from tests.test_native_future_state_cuda_qualification_v1 import runtime as make_runtime
+    runtime_metadata=make_runtime()
+    # CUDA-only state/RNG observation is outside this smallCPU fixture. Keep
+    # the actual runtime schema/compatibility functions entirely unpatched.
+    monkeypatch.setattr(owner.core,'training_rng',lambda:{'torch_cpu':torch.get_rng_state().clone(),'torch_cuda':[]})
+    monkeypatch.setattr(price._old(),'_state',lambda model:{'state':owner.core.state_sha(model.state_dict()),
+        'cpu_rng':owner.core.state_sha(torch.get_rng_state()),'modes':{n:m.training for n,m in model.named_modules()},
+        'grad_none':all(p.grad is None for p in model.parameters())})
     class Tiny(torch.nn.Module):
         def __init__(self):
             super().__init__();self.readout=torch.nn.Linear(2,1)
             self.register_buffer('immutable_unit',torch.ones(1))
         def trainable_named_parameters(self):return tuple(self.named_parameters())
-    model=Tiny();trajectory={'runtime_compatibility':{},'schedule':{'synthetic':True}}
+    model=Tiny();trajectory={'runtime_compatibility':{k:runtime_metadata[k] for k in ('library_versions','gpu')},'schedule':{'synthetic':True}}
     monkeypatch.setattr(price,'_price_training_trajectory',lambda parent,names:copy.deepcopy(trajectory))
     monkeypatch.setattr(owner.train,'position',lambda schedule,cursor:{'cursor':cursor})
-    monkeypatch.setattr(owner.train,'runtime_compatible',lambda a,b:None)
     outside={'buffers':'synthetic_exact'}
     monkeypatch.setattr(price._old(),'_outside',lambda model:copy.deepcopy(outside))
     state={k:v.detach().cpu().clone() for k,v in model.state_dict().items()}
@@ -302,13 +309,13 @@ def _price_restore_case(monkeypatch):
         'steps':[{} for _ in range(256)],'scores':{}}
     receipt={'cursor':256,'proof':owner.train.checkpoint_proof(checkpoint),'outside':outside,
         'checkpoint':{'path':'/synthetic/CURSOR000256.pt','sha256':'a'*64}}
-    return model,checkpoint,receipt
+    return model,checkpoint,receipt,runtime_metadata
 
 
 def test_price_full10_restore_preserves_opaque_optimizer_RNG_and_process_RNG(monkeypatch):
-    model,checkpoint,receipt=_price_restore_case(monkeypatch)
+    model,checkpoint,receipt,runtime_metadata=_price_restore_case(monkeypatch)
     before=owner.train.checkpoint_proof(checkpoint);rng=torch.get_rng_state().clone()
-    result=owner.restore_price_frozen(model,checkpoint,{},receipt,{})
+    result=owner.restore_price_frozen(model,checkpoint,{},receipt,runtime_metadata)
     assert result['all10_authenticated_before_copy'] and result['all10_preserved_after_copy']
     assert result['optimizer_constructed_or_restored'] is False
     assert owner.train.checkpoint_proof(checkpoint)==before and torch.equal(rng,torch.get_rng_state())
@@ -317,7 +324,7 @@ def test_price_full10_restore_preserves_opaque_optimizer_RNG_and_process_RNG(mon
 
 @pytest.mark.parametrize('bad',['proof','producer','cursor','names','buffer','NaN','position'])
 def test_price_restore_rejects_fault_before_any_parameter_copy(monkeypatch,bad):
-    model,checkpoint,receipt=_price_restore_case(monkeypatch)
+    model,checkpoint,receipt,runtime_metadata=_price_restore_case(monkeypatch)
     original={k:v.detach().clone() for k,v in model.state_dict().items()}
     if bad=='proof':receipt['proof']['model_state']='f'*64
     elif bad=='producer':checkpoint['producer']['original_plan']['sha256']='f'*64
@@ -328,7 +335,7 @@ def test_price_restore_rejects_fault_before_any_parameter_copy(monkeypatch,bad):
     elif bad=='position':checkpoint['position']={'cursor':255}
     if bad!='proof':receipt['proof']=owner.train.checkpoint_proof(checkpoint)
     with pytest.raises(RuntimeError,match='PRICE_'):
-        owner.restore_price_frozen(model,checkpoint,{},receipt,{})
+        owner.restore_price_frozen(model,checkpoint,{},receipt,runtime_metadata)
     assert all(torch.equal(v,original[k]) for k,v in model.state_dict().items())
 
 
@@ -371,3 +378,75 @@ def test_price_original_compatibility_rejects_changed_provider_before_AST_or_mod
     monkeypatch.setattr(owner.base,'git',lambda *args:(_ for _ in ()).throw(AssertionError('AST_or_model_must_not_be_reached')))
     with pytest.raises(RuntimeError,match='PRICE_ORIGINAL_NUMERICAL_OWNERS_UNCHANGED'):
         owner.price_original_compatibility(parent)
+
+
+def test_price_restore_REAL_runtime_contract_rejects_effective_seed_flags_before_copy(monkeypatch):
+    model,checkpoint,receipt,metadata=_price_restore_case(monkeypatch)
+    original={k:v.detach().clone() for k,v in model.state_dict().items()}
+    effective={'device':'cuda:0','parameter_dtype':'float32','deterministic_algorithms':True,
+        'gpu':copy.deepcopy(metadata['gpu'])}
+    # No runtime-compatible mock: this is the actual schema validator reached
+    # by frozen restore, distinguishing metadata proof from effective flags.
+    with pytest.raises(ValueError,match='FUTURE_CUDA_RUNTIME_SCHEMA'):
+        owner.restore_price_frozen(model,checkpoint,{},receipt,effective)
+    assert all(torch.equal(v,original[k]) for k,v in model.state_dict().items())
+    assert owner.train.runtime_compatible(checkpoint['trajectory']['runtime_compatibility'],metadata) is True
+
+
+def test_price_orchestration_passes_metadata_to_REAL_restore_and_reports_effective_flags(monkeypatch,tmp_path):
+    from gx1.audit import native_m5_price_fact_study_v1 as price
+    from gx1.audit import native_m5_low_adverse_gradient_runtime_v1 as runtime
+    model,original_checkpoint,original_receipt,metadata=_price_restore_case(monkeypatch)
+    model.research_objective={'synthetic_CPU_only':True}
+    n=owner.contract.PRICE_TRAIN_ROWS
+    issue=np.arange(n,dtype=np.int64)*300_000_000_000+1_609_459_200_000_000_000
+    source=np.arange(n,dtype=np.int64)
+    ctx={'rows':n,'price_statistics':{'global_TRAIN_M':owner.contract.PRICE_GLOBAL_M},
+        'target':{'issue_ns':issue,'source_rows':source},
+        'task':{'issue_ns_sha256':owner.base.digest(issue),'source_rows_sha256':owner.base.digest(source)}}
+    panels=owner.contract.price_panels()
+    axes=[{'panel':p,'issue_ns_sha256':owner.base.digest(issue[p['start']:p['stop']]),
+        'source_rows_sha256':owner.base.digest(source[p['start']:p['stop']])} for p in panels]
+    factory={'initial_only':True,'authority':'INITIAL_ONLY_NOT_SCIENCE_INITIALIZER',
+        'model_contract':model.research_objective,'factory_state':price._old()._state(model),
+        'outside':price._old()._outside(model),'optimizer_parameter_names':[k for k,v in model.trainable_named_parameters()]}
+    inputs={'parent_scientific_plan':copy.deepcopy(owner.contract.PRICE_SCI_PLAN)}
+    documents={inputs['parent_scientific_plan']['path']:{}}
+    payloads={};refs={}
+    for label,cursor,_,_ in owner.contract.PRICE_CHECKPOINTS:
+        checkpoint=copy.deepcopy(original_checkpoint)
+        checkpoint['position']={'cursor':cursor};checkpoint['steps']=[{} for _ in range(cursor)]
+        reference={'path':str(tmp_path/(label+'.pt')),'sha256':'a'*64}
+        receipt={'path':str(tmp_path/(label+'_RECEIPT.json')),'sha256':'b'*64}
+        record=copy.deepcopy(original_receipt);record.update(cursor=cursor,checkpoint=reference,
+            proof=owner.train.checkpoint_proof(checkpoint))
+        inputs[label]=reference;inputs[label+'_receipt']=receipt
+        documents[receipt['path']]=record;payloads[reference['path']]=checkpoint;refs[reference['path']]=reference
+    plan={'inputs':inputs,'metadata':{'runtime':metadata,'model_contract':model.research_objective,
+        'factory':factory,'panels':panels,'panel_axes':axes,
+        'checkpoint_labels':[c[0] for c in owner.contract.PRICE_CHECKPOINTS]}}
+    monkeypatch.setattr(owner,'_read',lambda ref:copy.deepcopy(documents[ref['path']]))
+    monkeypatch.setattr(owner.base,'ref',lambda path:copy.deepcopy(refs[str(path)]))
+    monkeypatch.setattr(owner.base,'publish_json',lambda root,name,value:{'path':str(root/name),'sha256':'c'*64})
+    monkeypatch.setattr(price,'_price_context',lambda *args:ctx)
+    monkeypatch.setattr(price,'_build_price_model',lambda *args:model)
+    monkeypatch.setattr(price._old(),'_direction_path_loss_context',lambda *args:{})
+    monkeypatch.setattr(torch,'load',lambda path,**kwargs:copy.deepcopy(payloads[str(path)]))
+    effective={'device':'cuda:0','parameter_dtype':'float32','deterministic_algorithms':True,
+        'gpu':copy.deepcopy(metadata['gpu'])}
+    monkeypatch.setattr(owner.core,'future_cuda_seed_and_runtime',lambda actual:copy.deepcopy(effective))
+    monkeypatch.setattr(runtime,'price_audit_panel',lambda model,ctx,plan,panel,counts:{'panel':panel})
+    counts=dict.fromkeys(owner.contract.price_limits(),0)
+    # The actual restore and runtime_compatible are deliberately unpatched.
+    result=owner.diagnose_price(plan,{'path':'/synthetic/new002_PLAN.json','sha256':'d'*64},tmp_path,counts)
+    assert counts['model_restores']==3 and counts['parameter_delta_calls']==3
+    assert result['runtime_metadata_proof'] is metadata
+    assert result['effective_runtime']==effective
+    assert result['effective_runtime'] is not metadata
+    assert torch.cuda.is_initialized() is False
+
+
+def test_consumed_price001_cannot_dispatch_or_relaunch(monkeypatch):
+    monkeypatch.setattr(owner,'inspect_price',lambda *args,**kwargs:(_ for _ in ()).throw(AssertionError('consumed_dispatch')))
+    with pytest.raises(RuntimeError,match='PRICE_CONSUMED_DIAGNOSIS_NO_RELAUNCH'):
+        owner.run(owner.EVIDENCE/(owner.contract.PRICE_CONSUMED_NAME+'_PLAN.json'),'a'*64)

@@ -363,7 +363,7 @@ def test_price_exact_prebound_original_checkpoints_and_source_clock_panels():
 
 
 @pytest.mark.parametrize('bad',['function','panel','checkpoint','rows','M','NN','VJP','optimizer',
-    'INITIAL_decode','INITIAL_claim','counterbool','panelbool','training','TEST','resources','parent','name002'])
+    'INITIAL_decode','INITIAL_claim','counterbool','panelbool','training','TEST','resources','parent','name003','consumed001'])
 def test_price_metadata_rejects_any_extra_or_reselected_work(bad):
     p=_price_metadata_plan()
     if bad=='function':p['model_function']='native_m5_low_adverse_mean'
@@ -382,7 +382,8 @@ def test_price_metadata_rejects_any_extra_or_reselected_work(bad):
     elif bad=='TEST':p['TEST_read_allowed']=True
     elif bad=='resources':p['execution']['memory']='21G'
     elif bad=='parent':p['inputs']['parent_scientific_plan']['sha256']='f'*64
-    elif bad=='name002':p['name']=p['name'].replace('_001','_002')
+    elif bad=='name003':p['name']=p['name'].removesuffix('_002')+'_003'
+    elif bad=='consumed001':p['name']=owner.PRICE_CONSUMED_NAME
     with pytest.raises(RuntimeError,match='M5_GRADIENT_EXECUTION_PRICE_'):
         owner.require_price_plan(p)
 
@@ -415,10 +416,11 @@ def test_price_execution_uses_same_guards_and_exact_CLI_without_optimizer(monkey
     assert events==[]
 
 
-@pytest.mark.parametrize('bad',['002','function','memory'])
+@pytest.mark.parametrize('bad',['003','consumed001','function','memory'])
 def test_price_launcher_rejects_unadmitted_name_function_or_raised_resources(tmp_path,bad):
     root=tmp_path/'repo';root.mkdir();evidence=tmp_path/'evidence';evidence.mkdir()
-    name=owner.PRICE_NAME if bad!='002' else owner.PRICE_NAME.removesuffix('_001')+'_002'
+    name=(owner.PRICE_CONSUMED_NAME if bad=='consumed001' else
+        owner.PRICE_NAME.removesuffix('_002')+'_003' if bad=='003' else owner.PRICE_NAME)
     path=evidence/(name+'_PLAN.json');path.write_text('{}');sha=hashlib.sha256(path.read_bytes()).hexdigest()
     python=str(root/'.venv/bin/python');module=owner.MODULE if bad!='function' else 'gx1.audit.native_m5_price_fact_study_v1'
     args=[python,'-m',module,'--plan-json',str(path),'--plan-sha256',sha]
