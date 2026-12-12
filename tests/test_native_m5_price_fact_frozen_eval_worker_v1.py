@@ -48,8 +48,27 @@ def test_old_or_reconstructed_INITIAL_is_rejected(monkeypatch,fault):
 
 
 def _restore(monkeypatch):
-    values=_restore_fixture(monkeypatch);trajectory=values[1]['trajectory']
+    import torch
+    from gx1.audit import native_m5_first_hit_opportunity_study_v1 as study
+    from gx1.audit.native_m5_full_direction_study_v1 import _qualification_outside
+
+    values=_restore_fixture(monkeypatch)
+    model,checkpoint,_,docs,_,_,train=values
+    trajectory=checkpoint['trajectory']
     monkeypatch.setattr(worker,'_MAIN_WORKER',SimpleNamespace(_price_training_trajectory=lambda p,names:trajectory if names==['weight']else None))
+    monkeypatch.setattr(study,'_outside',_qualification_outside)
+    model.backbone=torch.nn.Module()
+    projection=torch.tensor([2,0],dtype=torch.long)
+    model.backbone.register_buffer('entry_signal_projection_idx',projection,persistent=False)
+    model.backbone.register_buffer('projection_alias',projection,persistent=False)
+    profile=torch.tensor([0.,1.],dtype=torch.float32)
+    model.backbone.register_buffer('frozen_profile',profile)
+    model.backbone.register_buffer('frozen_profile_alias',profile)
+    model.backbone.register_buffer('factory_profile_alias',profile,persistent=False)
+    model.backbone_alias=model.backbone
+    checkpoint['model_state'].update({key:value.detach().clone() for key,value in model.state_dict().items()
+        if key.startswith(('backbone.','backbone_alias.'))})
+    docs['checkpoint_receipt']={'proof':train.checkpoint_proof(checkpoint),'outside':study._outside(model)}
     return values
 
 
@@ -57,8 +76,15 @@ def test_new_model_full10_restore_copies_only_model_and_keeps_DEV_runtime_RNG(mo
     import torch
     model,checkpoint,plan,docs,seen,runtime,train=_restore(monkeypatch)
     rng=torch.get_rng_state().clone();proof=train.checkpoint_proof(checkpoint)
+    projection=model.backbone.entry_signal_projection_idx
+    profile=model.backbone.frozen_profile
+    assert all(key.split('.')[-1] not in {'entry_signal_projection_idx','projection_alias','factory_profile_alias'}
+        for key in checkpoint['model_state'])
     auth=worker._price_fact_dev_restore(model,checkpoint,plan,docs)
     assert model.copies==1 and model.weight.item()==5.
+    assert model.backbone_alias is model.backbone
+    assert model.backbone.entry_signal_projection_idx is model.backbone.projection_alias is projection
+    assert model.backbone.frozen_profile is model.backbone.factory_profile_alias is profile
     assert seen==[({'SCI':True},runtime)]and torch.equal(rng,torch.get_rng_state())
     assert train.checkpoint_proof(checkpoint)==proof
     assert auth['all10_authenticated_before_copy']is auth['all10_preserved_after_copy']is True
@@ -81,6 +107,53 @@ def test_resealed_immutable_buffer_mismatch_still_fails_before_copy(monkeypatch)
     with pytest.raises(RuntimeError,match='IMMUTABLE_IDENTITY'):
         worker._price_fact_dev_restore(model,checkpoint,plan,docs)
     assert model.copies==0
+
+
+@pytest.mark.parametrize(('fault','reason'),[
+    ('missing_persistent_alias','STRICT7250_STATE_KEYS'),
+    ('injected_factory_index','STRICT7250_STATE_KEYS'),
+    ('changed_persistent_alias_bit','IMMUTABLE_IDENTITY'),
+    ('changed_factory_index','FACTORY_OUTSIDE_BEFORE_COPY'),
+])
+def test_restore_checks_registered_buffer_persistence_and_exact_factory_bytes_before_copy(monkeypatch,fault,reason):
+    model,checkpoint,plan,docs,*tail=_restore(monkeypatch);train=tail[-1]
+    if fault=='missing_persistent_alias':
+        del checkpoint['model_state']['backbone_alias.frozen_profile_alias']
+    elif fault=='injected_factory_index':
+        checkpoint['model_state']['backbone.entry_signal_projection_idx']=model.backbone.entry_signal_projection_idx.clone()
+    elif fault=='changed_persistent_alias_bit':
+        # Positive and negative zero compare equal as values, but have different stored bytes.
+        checkpoint['model_state']['backbone_alias.frozen_profile_alias'][0]=-0.
+    else:
+        model.backbone.entry_signal_projection_idx[0]=1
+    docs['checkpoint_receipt']['proof']=train.checkpoint_proof(checkpoint)
+    with pytest.raises(RuntimeError,match=reason):
+        worker._price_fact_dev_restore(model,checkpoint,plan,docs)
+    assert model.copies==0
+
+
+@pytest.mark.parametrize(('mutation','reason'),[
+    ('alias_object','BUFFER_ALIAS_IDENTITY_AFTER_COPY'),
+    ('alias_storage','BUFFER_ALIAS_IDENTITY_AFTER_COPY'),
+    ('factory_values','MODEL_FUNCTION_ONLY_FULL10_RNG_MODES_OUTSIDE'),
+])
+def test_restore_fails_if_strict_copy_mutates_registered_factory_buffers(monkeypatch,mutation,reason):
+    model,checkpoint,plan,docs,*_=_restore(monkeypatch)
+    load=model.load_state_dict
+    def mutated(value,**kwargs):
+        result=load(value,**kwargs)
+        projection=model.backbone.entry_signal_projection_idx
+        if mutation=='alias_object':
+            model.backbone.projection_alias=projection.clone()
+        elif mutation=='alias_storage':
+            projection.set_(projection.clone())
+        else:
+            projection[0]=1
+        return result
+    monkeypatch.setattr(model,'load_state_dict',mutated)
+    with pytest.raises(RuntimeError,match=reason):
+        worker._price_fact_dev_restore(model,checkpoint,plan,docs)
+    assert model.copies==1
 
 
 def test_same_full_prefix_6024_two_chunk_projection_preserves_independent_price_points_and40_targets(monkeypatch,tmp_path):

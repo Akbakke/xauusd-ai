@@ -530,12 +530,26 @@ def _price_fact_dev_restore(model, checkpoint, plan, docs):
         need(isinstance(value, torch.Tensor) and value.device.type == 'cpu'
             and value.shape == expected[key].shape and value.dtype == expected[key].dtype
             and bool(torch.isfinite(value).all()), 'PRICE_FACT_DEV_STRICT7250_HEADER:'+key)
-    for key, value in model.named_buffers():
-        need(torch.equal(state[key], value.detach().cpu()), 'PRICE_FACT_DEV_IMMUTABLE_IDENTITY:'+key)
-    rng = core.state_sha(core.training_rng()); modes = {k: v.training for k, v in model.named_modules()}
+    modules = dict(model.named_modules(remove_duplicate=False))
+    buffers = dict(model.named_buffers(remove_duplicate=False))
+    for key, value in buffers.items():
+        owner, _, name = key.rpartition('.')
+        persistent = name not in modules[owner]._non_persistent_buffers_set
+        need((key in expected) is persistent, 'PRICE_FACT_DEV_BUFFER_PERSISTENCE:'+key)
+        if persistent:
+            need(core.state_sha(state[key]) == core.state_sha(value), 'PRICE_FACT_DEV_IMMUTABLE_IDENTITY:'+key)
+    # Nonpersistent buffers come from the qualified factory and are absent from the checkpoint.
+    need(study._outside(model) == receipt['outside'], 'PRICE_FACT_DEV_FACTORY_OUTSIDE_BEFORE_COPY')
+    addresses = {key: value.data_ptr() for key, value in buffers.items()}
+    rng = core.state_sha(core.training_rng()); modes = {k: v.training for k, v in modules.items()}
     model.load_state_dict(state, strict=True)
+    restored_buffers = dict(model.named_buffers(remove_duplicate=False))
+    need(restored_buffers.keys() == buffers.keys() and all(
+        restored_buffers[key] is value and value.data_ptr() == addresses[key] for key, value in buffers.items()),
+        'PRICE_FACT_DEV_BUFFER_ALIAS_IDENTITY_AFTER_COPY')
     need(core.state_sha(model.state_dict()) == receipt['proof']['model_state']
-        and core.state_sha(core.training_rng()) == rng and {k: v.training for k, v in model.named_modules()} == modes
+        and core.state_sha(core.training_rng()) == rng
+        and {k: v.training for k, v in model.named_modules(remove_duplicate=False)} == modes
         and study._outside(model) == receipt['outside'] and train.checkpoint_proof(checkpoint) == receipt['proof'],
         'MODEL_FUNCTION_ONLY_FULL10_RNG_MODES_OUTSIDE')
     return {'checkpoint': plan['inputs']['checkpoint'], 'original_plan': plan['inputs']['parent_scientific_plan'],

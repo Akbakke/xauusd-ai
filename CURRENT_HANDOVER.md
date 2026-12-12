@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — klargjør matchet kontroll av hjelpetap
+# CURRENT HANDOVER — AUX0 TRAIN fullført, matchet juni-DEV neste
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
@@ -6,14 +6,21 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Pågår
 
-Bruker12.12 bestilte fullføring av den matchede kontrollen. Bind bare
-`auxiliary_loss_weight=0.0` med samme seedede INITIAL, data, arkitektur,
+Bruker12.12 bestilte den matchede kontrollen med
+`auxiliary_loss_weight=0.0` og samme INITIAL, seed, data, arkitektur,
 prisgradientfaktor og kronologiske B96-pass. Metode og beslutningsregel
-står i [NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md). Den aktive policygrenen
-er price_fact_work.aux0_training_campaign. Kilde og kvalifisering pågår.
-Ingen aktiv eller klargjort plan. Alle kjøreflagg er stengt. Før fit kreves
-eget WARM/COLD-bevis, frisk maskinvare og eksakt engangsadmisjon. Begge
-FINAL skåres på samme frosne juni-DEV etter separat admisjon.
+står i [NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md). SCI005 TRAIN er
+fullført og arkivert. Neste steg er separat admisjon til én frossen
+sammenligning av begge FINAL på de samme 6 024 juni-DEV-radene.
+Alle treningsflagg er stengt.
+
+Juni-DEV 001 er FAILED_CONSUMED_NO_RELAUNCH. Den stoppet før første
+forward og før oppdatering ved gjenoppretting av en modellbuffer registrert
+med `persistent=False`. Checkpointet inneholder derfor ikke
+`backbone.entry_signal_projection_idx`. Null TEST-rader. SOURCE og
+feilterminalens FINAL-arkiv er verifisert lokalt (395 og 15 medlemmer).
+Rett bufferavstemmingen og prøv begge autentiserte FINAL uten forward
+før en ny, separat engangsadmisjon til samme frosne junikontroll.
 
 AUX0 WARM001 er COMPLETE og fysisk SOURCE/FINAL-verifisert. Fersk seedet
 fabrikk matchet autentisert INITIAL. To updates, tre forwards, 214 rader.
@@ -27,6 +34,37 @@ readouts. AUX0s prishead-parametre bygges med state mens rene
 hjelpeparametre er utelatt av AdamW. Bevar COLD001 TERMINAL.
 Neste mekanikk er én ny COLD-admisjon med eksplisitt gjenbruk av WARM001s
 autentiserte produsent-trajectory og en avgrenset restore-rettelse.
+
+Restore-rettelsen er pushet på 6792d89e0. COLD002 er COMPLETE,
+med WARM001 som autentisert produsent og COLD001 bevart som forbrukt feil.
+Etter verifisert Windows-boot 30 bestod original vertsvakt da AppXSvc og
+ClipSVC opphørte. COLD002 restaurerte én gang, gjorde én oppdatering på
+22 rader og matchet WARM001 bitidentisk på full10 og tilstanden utenfor
+treningen. SOURCE og FINAL er verifisert fysisk. COLD003 ble avsatt uten
+admisjon eller ny omstart. Ingen forseglet TEST ble brukt.
+
+SCI001 stanset før CLAIM ved Windows-interop i det frakoblede WSL-skallet.
+Kjøreplanen er lukket med kode 1, 0 claims, 0 modelloppdateringer og 0 TEST.
+Originale SOURCE-, omstarts- og prosesskvitteringer er bevart. SCI002
+stanset før omstarts-INTENT da lisensieringstjenesten sppsvc dukket opp
+ved fersk helvertkontroll. Ingen omstartskommando eller treningsplan ble
+utstedt i SCI002. SCI003 fikk godkjent Windows-boot 32 og plan, og stanset
+før admisjon ved uportabel Linux-sti i den fysiske Mac-verifiseringen.
+Ingen modell, data eller optimizer ble åpnet. SCI004 hadde bestått
+kildekvalifisering og fysisk boot 33. Mac-kopien ble stanset før
+SOURCE-kvittering, og planen er lukket før admisjon. Brukeren har
+godkjent verifisert arkivering på 3090s eksisterende disk. SCI005
+er COMPLETE_REVIEWED_FINAL_VERIFIED og forbrukt. Én passering med
+354 550 TRAIN-rader, 3 694 oppdateringer og 7 388 forwards inkludert
+frossen skåring. RESULT ee1ca617, FINAL da155b42, lokalt arkiv 59/59
+verifisert. TEST ble ikke brukt.
+
+AUX0 valgte UP for alle 87 482 665 kjente rad–horisont-par, opp fra
+99,3438 %. Pris-NLL 0,696956 og Brier 0,501706, mot henholdsvis
+0,693725 og 0,498531 for frossen TRAIN-prior. Innen-måned AUC falt
+fra 0,527066 til 0,520256. Session/regime-vekten økte fra 97,10 % til
+98,67 % på de samme fem lokale panelene. TRAIN-kriteriene for en
+kvalifisert prisforbedring feilet.
 
 ## Gjort
 
@@ -102,8 +140,8 @@ featureimportance. Alle fem TF og parallelle grener har gradientkontakt.
 
 ## Ikke gjort, hindring og neste steg
 
-Ingen aktiv/preparedplan; remaining0 og alle6treningsporterfalse. Ingen nyfit
-innrømmet. Primærprisedge, senere generalisering og økonomi er ubevist.
+Ingen ny fit er innrømmet. Primærprisedge, senere generalisering og
+økonomi er ubevist. Matchet frossen juni-DEV klargjøres separat.
 Ingen prediktiv modell-/taps-/gate-/terskelrettelse er entydig isolert.
 Én kronologisk passering beviser ikke konvergens eller kapasitetsgrense.
 Fremtidig metodekontroll må isolere én konkret mekanisme med matchet,
@@ -139,6 +177,6 @@ Ingen kilde/policy/HEAD-endring under fryst kjøring. Stabil langjobb sjekkes
 15–30min eller sjeldnere. Korte jobber avventes til faktisk terminal, ingen
 fast15minpause. Oppstartstjenester må avslutte ordinært; ikke whitelist/stopp
 vakter. Mål konkrete blokkere i fersk helvertinventar, ikke blind25minventing.
-Macstdinadapter i GX1_BACKUP/E/gx1_remote_stdin_durable_20261211.py bruker
-frossen controller45da, hold foregroundSSH åpen. Stående pushautorisasjon
+Hold SSH-forbindelsen til WSL åpen i forgrunnen under kjøring.
+SOURCE og FINAL for nye kjøringer arkiveres og verifiseres lokalt på 3090. Stående pushautorisasjon
 gjelder ferdig kode/docs/interne stier/aggregerte bevis; aldri rådata/vekter/secrets.

@@ -1661,7 +1661,7 @@ matches_bound_m5_price_fact_frozen_dev() {
     && "$3" == gx1.audit.native_m5_price_fact_frozen_eval_v1 \
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ \
     && ( "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_FULL_DAY_FROZEN_DEV_20261210_001_PLAN.json \
-      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_001_PLAN.json ) \
+      || "$5" == /home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002_PLAN.json ) \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }
