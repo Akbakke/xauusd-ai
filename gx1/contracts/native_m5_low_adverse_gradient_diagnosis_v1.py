@@ -197,3 +197,121 @@ def require_execution(plan_path, plan_sha256, role=ROLE, *, bound_metadata,
         "forward_limit": 1, "forward_row_limit": 96, "autograd_grad_call_limit": 6,
         "optimizer_update_limit": 0,
     }
+
+
+# New immutable one-use identity. Original PLAN names, APIs and 7-head scopes
+# above are intentionally unchanged; dispatch is explicit at the worker edge.
+PRICE_NAME = "M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_001"
+PRICE_SCHEMA = "gx1_native_m5_price_fact_learning_diagnosis_v1_plan"
+PRICE_MODEL_FUNCTION = "native_m5_price_fact_full_day"
+PRICE_NODE = "next_price_learning_diagnosis"
+PRICE_SCI_COMMIT = "50c3f4241a7126b05b708f40392b26ca8088f6ea"
+PRICE_SCI_PLAN = {"path": str(EVIDENCE / "M5_PRICE_FACT_FULL_DAY_SCI_20261211_001_PLAN.json"),
+    "sha256": "b4a8b50025744102f055b41c2a3095ad59b3499566e71e6e911d67824fd2a123"}
+PRICE_CHECKPOINTS = (
+    ("CURSOR000256", 256, "fd74ca7b97dc9227d63d715afcc7c35fc00102c3b2560611dfa0f775e19047de", "6ce74996a7687aa417d5384a0eeabc764cdba56aac5db6547b50dfb35ff1f2db"),
+    ("CURSOR002048", 2048, "13cb4da86686a1e84d8aa4db2f48af694e925e7947885e528fad7414bb8b1a4a", "164e41a1b0b1eee80835ed39e248edb6ae8a3f74465e1524085ad25f27086cff"),
+    ("FINAL003694", 3694, "3f06f03354af6603737cd67b365ab0b1a3047f1f9a98c4cc215c209db178ec7a", "e6fa09f91557225235f80a7a90a3d62055db5361431b6660f57a5bbd1f930d3a"),
+)
+PRICE_BATCHES = (0, 923, 1846, 2769, 3692)
+PRICE_TRAIN_ROWS = 354550
+PRICE_GLOBAL_M = 743949693
+PRICE_COMPONENTS = ("total", "price", "auxiliary")
+
+
+def price_panels():
+    return [{"canonical_batch": b, "start": b*96, "stop": (b+1)*96} for b in PRICE_BATCHES]
+
+
+def price_limits():
+    return {**dict.fromkeys(ZERO_WORK, 0), "model_constructions": 1,
+        "model_restores": 3, "checkpoint_loads": 3, "NN_forwards": 15,
+        "provider_packet_gathers": 15, "forward_rows": 1440, "autograd_grad_calls": 45,
+        "context_loads": 1, "feature_archive_decodes": 1, "feature_arrays_decoded": 27,
+        "target_archive_decodes": 1, "target_arrays_decoded": 19,
+        "direction_path_target_archive_decodes": 1, "direction_path_target_arrays_decoded": 22,
+        "price_fact_target_archive_decodes": 1, "price_fact_target_arrays_decoded": 5,
+        "parameter_delta_calls": 3, "panel_price_score_calls": 15,
+        "initial_prediction_archive_decodes": 0, "factory_reference_constructions": 1}
+
+
+def is_price_plan(plan):
+    return type(plan) is dict and plan.get("name") == PRICE_NAME
+
+
+def require_price_plan(plan):
+    """Metadata only; exact finite TRAIN diagnostic, no optional extra work."""
+    _need(is_price_plan(plan) and plan.get("schema_version") == PRICE_SCHEMA
+        and plan.get("kind") == KIND and plan.get("model_function") == PRICE_MODEL_FUNCTION
+        and plan.get("profile") == PROFILE and plan.get("role") == ROLE
+        and plan.get("stage") == PRICE_NAME.lower()
+        and plan.get("output_root") == str(EVIDENCE / PRICE_NAME)
+        and type(plan.get("max_invocations")) is int and plan["max_invocations"] == 1,
+        "PRICE_EXACT_IDENTITY")
+    _need(previous._exact(plan.get("execution"), execution_profile())
+        and type(plan.get("limits")) is dict and plan["limits"] == price_limits()
+        and all(type(v) is int for v in plan["limits"].values()), "PRICE_EXACT_WORK_RESOURCES")
+    _need(all(plan.get(k) is False for k in ("training_authorized", "scientific_fit_authorized",
+        "bounded_optimizer_updates_authorized", "M1_used", "GC_used", "TEST_authorized",
+        "TEST_read_allowed", "Entry_Exit_broker_orders_spending_promotion_authority")), "PRICE_ZERO_AUTHORITY")
+    meta = plan.get("metadata")
+    _need(type(meta) is dict and meta.get("panels") == price_panels()
+        and all(type(p[k]) is int for p in meta["panels"] for k in ("canonical_batch", "start", "stop"))
+        and meta.get("checkpoint_labels") == [c[0] for c in PRICE_CHECKPOINTS]
+        and meta.get("TRAIN_rows") == PRICE_TRAIN_ROWS and type(meta["TRAIN_rows"]) is int
+        and meta.get("frozen_TRAIN_M") == PRICE_GLOBAL_M and type(meta["frozen_TRAIN_M"]) is int
+        and meta.get("components") == list(PRICE_COMPONENTS)
+        and meta.get("factory_reference_is_new_NN_INITIAL") is False,
+        "PRICE_PREBOUND_PANELS_AND_CHECKPOINTS")
+    _need(plan.get("inputs", {}).get("parent_scientific_plan") == PRICE_SCI_PLAN,
+        "PRICE_ORIGINAL_SCI_PLAN")
+    return plan
+
+
+def require_price_execution(plan_path, plan_sha256, *, bound_metadata, environ=None,
+        argv=None, executable=None, cwd=None, trainer_check=None, power_check=None):
+    """Same canonical guards, separate exact7250 scope; never training admission."""
+    import hashlib
+    path = Path(plan_path)
+    _need(path == EVIDENCE / (PRICE_NAME + "_PLAN.json") and path.is_file()
+        and not path.is_symlink() and path.resolve() == path, "PRICE_PLAN_PATH")
+    raw = path.read_bytes()
+    _need(type(plan_sha256) is str and re.fullmatch("[0-9a-f]{64}", plan_sha256)
+        and hashlib.sha256(raw).hexdigest() == plan_sha256, "PRICE_PLAN_SHA")
+    plan = json.loads(raw, object_pairs_hook=previous._json_object,
+        parse_constant=lambda x: (_ for _ in ()).throw(RuntimeError("PRICE_NONFINITE_JSON")))
+    require_price_plan(plan)
+    actual_argv = sys.argv if argv is None else argv
+    preflight = actual_argv[-1:] == ["--preflight"]
+    args = ["--plan-json", str(path), "--plan-sha256", plan_sha256] + (["--preflight"] if preflight else [])
+    _need((Path.cwd() if cwd is None else Path(cwd)) == REPO
+        and Path(sys.executable if executable is None else executable).absolute() == REPO / ".venv/bin/python"
+        and type(actual_argv) is list and len(actual_argv) == len(args)+1
+        and Path(actual_argv[0]).resolve() == REPO / WORKER and actual_argv[1:] == args, "PRICE_CLI")
+    b = bound_metadata
+    _need(type(b) is dict and b.get("plan") == {"path": str(path), "sha256": plan_sha256}
+        and previous._exact(b.get("plan_value"), plan) and b.get("preflight") is preflight
+        and b.get("output_root") == plan["output_root"] and type(b.get("payload_guard")) is dict
+        and type(b.get("policy")) is dict, "PRICE_INSPECTED_METADATA")
+    expected = environment_binding(path, plan_sha256)
+    env = os.environ if environ is None else environ
+    _need(all(env.get(k) == v for k, v in expected.items())
+        and all(not k.startswith(PREFIX) or k in expected for k in env)
+        and all(v in ("", "false") for k, v in env.items()
+            if k.startswith("GX1_NATIVE_") and not k.startswith(PREFIX)), "PRICE_ENVIRONMENT")
+    planned, live = plan["metadata"].get("runtime"), b.get("live_runtime")
+    _need(type(planned) is dict and type(live) is dict and set(planned) == set(live)
+        and all(previous._exact(live[k], v) for k, v in planned.items() if k != "observed_utc"), "PRICE_RUNTIME")
+    resource = (trainer_check or guards.require_guarded_cuda_trainer_execution)()
+    power = (power_check or guards._native_ta_accuracy_bias_evaluation_power_proof)(b)
+    _need(type(resource) is dict and type(power) is dict
+        and power.get("exact_power_verified_before_NN") is True
+        and type(power.get("target_power_limit_w")) is int and power["target_power_limit_w"] == 200,
+        "PRICE_ACTUAL_START_POWER")
+    return {**resource, "metadata_verified": True, "plan": b["plan"], "role": ROLE,
+        "execution": execution_profile(), "preflight": preflight, "power_proof": power,
+        "actual_start_verified_before_NN": True, "requires_actual_start_guard_before_NN": True,
+        "training_authority_granted": False, "optimizer_authority_granted": False,
+        "scientific_fit_authority_granted": False, "main_fit_authority_granted": False,
+        "forward_limit": 15, "forward_row_limit": 1440, "autograd_grad_call_limit": 45,
+        "optimizer_update_limit": 0}

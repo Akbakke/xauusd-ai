@@ -550,6 +550,8 @@ def _final_bookends(plan, policy_ref, guard):
 
 
 def run(path, sha256, *, preflight=False):
+    if Path(path).name == contract.PRICE_NAME + "_PLAN.json":
+        return run_price(path, sha256, preflight=preflight)
     need(type(_DIRECTION_FIREWALL) is dict and _DIRECTION_FIREWALL.get("denied_attempts") == 0,
          "NAMED_FIREWALL_REQUIRED")
     bound = inspect(path, sha256, admitted=not preflight)
@@ -603,6 +605,397 @@ def main():
     parser.add_argument("--preflight", action="store_true")
     args = parser.parse_args()
     print(json.dumps(run(args.plan_json, args.plan_sha256, preflight=args.preflight), allow_nan=False))
+
+
+# Additive original7250 checkpoint diagnosis. No model/provider/loss owner is
+# changed, and no consumed seven-coordinate plan is repurposed.
+PRICE_CONTEXT_KEYS = (
+    "feature_archive", "feature_snapshot", "native_manifest", "normalization", "input_binding",
+    "target_arrays", "task_contract", "target_certificate", "fit_statistics",
+    "direction_path_target_arrays", "direction_path_target_certificate",
+    "direction_path_task_contract", "direction_path_fit_statistics",
+    "price_fact_target_arrays", "price_fact_target_certificate",
+    "price_fact_task_contract", "price_fact_fit_statistics")
+PRICE_CONTEXT_PAYLOADS = ("feature_archive", "target_arrays", "direction_path_target_arrays", "price_fact_target_arrays")
+PRICE_REQUIRED_SOURCES = NEW_SOURCES | {"scripts/gx1_capped_run.sh"}
+
+
+def price_original_compatibility(parent):
+    """Check immutable numerical owners and exact active helper ASTs against SCI."""
+    import ast
+    numerical = {p:h for p,h in parent["source_owners"].items()
+        if p.startswith(("gx1/models/", "gx1/features/")) or p in (
+        "gx1/contracts/native_m5_price_fact_targets_v1.py", "gx1/contracts/native_m5_price_fact_objective_v1.py",
+        "gx1/contracts/native_m5_low_adverse_targets_v1.py", "gx1/contracts/market_state_native_m5_targets_v1.py",
+        "gx1/contracts/market_state_ta_integrated_objective_v1.py", "gx1/contracts/market_state_ta_integrated_model_v1.py",
+        "gx1/contracts/entry_model_native_input_normalization_v1.py",
+        "gx1/audit/build_native_m5_ta_feature_cache_v1.py", "gx1/audit/native_future_state_training_v1.py",
+        "gx1/audit/native_m5_price_fact_study_v1.py", "gx1/audit/native_m5_first_hit_opportunity_study_v1.py")}
+    need(numerical and all(base.sha(base.REPO/p) == h for p,h in numerical.items()),
+        "PRICE_ORIGINAL_NUMERICAL_OWNERS_UNCHANGED")
+    selected = {"gx1/audit/native_m5_full_direction_study_v1.py": (
+        "decode_npz", "_qualification_gradient_witness")}
+    proof = {}
+    for path, names in selected.items():
+        before = base.git("show", contract.PRICE_SCI_COMMIT+":"+path)
+        after = (base.REPO/path).read_text()
+        def nodes(source):
+            tree = ast.parse(source)
+            return {name:[ast.dump(n,include_attributes=False) for n in tree.body
+                if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name == name] for name in names}
+        a,b = nodes(before),nodes(after)
+        need(a == b and all(len(v) == 1 for v in a.values()), "PRICE_ORIGINAL_ACTIVE_AST")
+        proof[path] = {k:hashlib.sha256(v[0].encode()).hexdigest() for k,v in a.items()}
+    return {"original_source_commit":contract.PRICE_SCI_COMMIT,
+        "immutable_numerical_owners":numerical,"original_active_ASTs":proof,
+        "model_provider_loss_or_routing_changed":False}
+
+
+def price_design_metadata():
+    """Small authenticated metadata only; no checkpoint/NPZ/NN is opened."""
+    parent = _read(contract.PRICE_SCI_PLAN)
+    need(parent["source_commit"] == contract.PRICE_SCI_COMMIT
+        and parent["model_function"] == contract.PRICE_MODEL_FUNCTION
+        and parent["metadata"]["model_contract"]["global_TRAIN_M"] == contract.PRICE_GLOBAL_M,
+        "PRICE_ORIGINAL_SCI_IDENTITY")
+    sci_root = EVIDENCE / "M5_PRICE_FACT_FULL_DAY_SCI_20261211_001"
+    manifest_ref = {"path":str(EVIDENCE/"M5_PRICE_FACT_FULL_DAY_SCI_20261211_001_FINAL_MANIFEST.json"),
+        "sha256":"a68629027b4b1f24705928de7af188076dc5a3d9d829ab5273f2f73c20aa9c7e"}
+    receipt_ref = {"path":str(EVIDENCE/"M5_PRICE_FACT_FULL_DAY_SCI_20261211_001_FINAL_RECEIPT.json"),
+        "sha256":"7d5c9dfabf0f8dc1b8546cae2ea00003146d9780c9dc8c773b3406c67ef35d87"}
+    terminal_ref = {"path":str(sci_root/"TERMINAL.json"),
+        "sha256":"5912a3814a482fe11be55cd59e86b5f4cbba2ec4f80a0ff1f932627b889a0066"}
+    manifest, final, terminal = (_read(v) for v in (manifest_ref,receipt_ref,terminal_ref))
+    backup_binding=manifest["plan"];backup_plan=_read(backup_binding)
+    need(final["plan"] == backup_binding and backup_plan.get("execution_plan") == contract.PRICE_SCI_PLAN
+        and backup_plan.get("source_commit") == contract.PRICE_SCI_COMMIT
+        and terminal["plan"] == contract.PRICE_SCI_PLAN and terminal["status"] == "COMPLETE" and terminal["exit_code"] == 0
+        and terminal["test_data_used"] is False and final["manifest_sha256"] == manifest_ref["sha256"],
+        "PRICE_ORIGINAL_COMPLETE_FINAL")
+    need(final.get("label") == "FINAL" and all(final.get(k) is True for k in (
+        "separate_mac_disk","F_FULLFSYNC","independent_member_readback"))
+        and type(final.get("members_verified")) is int and final["members_verified"] == len(manifest["files"]),
+        "PRICE_ORIGINAL_DURABLE_FINAL")
+    members = {(v["path"],v["sha256"]) for v in manifest["files"]}
+    checkpoints = []
+    for label,cursor,payload_sha,receipt_sha in contract.PRICE_CHECKPOINTS:
+        checkpoint = {"path":str(sci_root/(label+".pt")),"sha256":payload_sha}
+        receipt = {"path":str(sci_root/(label+"_RECEIPT.json")),"sha256":receipt_sha}
+        record = _read(receipt)
+        need((checkpoint["path"],checkpoint["sha256"]) in members
+            and (receipt["path"],receipt["sha256"]) in members
+            and record["checkpoint"] == checkpoint and record["plan"] == contract.PRICE_SCI_PLAN
+            and record["cursor"] == cursor and record["cursor_semantics"] == "complete_consecutive_TRAIN_prefix",
+            "PRICE_EXACT_ORIGINAL_CHECKPOINT_MEMBER")
+        checkpoints.append({"label":label,"cursor":cursor,"checkpoint":checkpoint,"receipt":receipt})
+    return {"schema_version":contract.PRICE_SCHEMA+"_design","name":contract.PRICE_NAME,
+        "parent_scientific_plan":contract.PRICE_SCI_PLAN,"parent_scientific_terminal":terminal_ref,
+        "parent_backup_plan":backup_binding,"original_initial_acceptance":backup_plan["initial_acceptance"],
+        "parent_final_manifest":manifest_ref,"parent_final_receipt":receipt_ref,"checkpoints":checkpoints,
+        "panels":contract.price_panels(),"TRAIN_rows":contract.PRICE_TRAIN_ROWS,
+        "frozen_TRAIN_M":contract.PRICE_GLOBAL_M,"components":list(contract.PRICE_COMPONENTS),
+        "factory_reference_is_new_NN_INITIAL":False,"selection_depends_on_score_or_targets":False,
+        "training_authorized":False,"TEST_authorized":False}
+
+
+def build_price_plan(*, source_owners, design, scope, runtime, panel_axis_qualification):
+    """Compile exact original ancestry and read-only role; caller owns admission."""
+    with metadata_only():
+        expected = price_design_metadata(); need(_read(design) == expected, "PRICE_EXACT_DESIGN")
+        authorization = _read(scope)
+        need(authorization.get("name") == contract.PRICE_NAME
+            and authorization.get("source_preparation_authorized") is True
+            and authorization.get("training_authorized") is False
+            and authorization.get("TEST_authorized") is False, "PRICE_SCOPE_ONLY")
+        need(type(source_owners) is dict and PRICE_REQUIRED_SOURCES <= set(source_owners)
+            and all(type(p) is str and not Path(p).is_absolute() and ".." not in Path(p).parts
+                and type(h) is str and len(h) == 64 and set(h) <= set("0123456789abcdef")
+                for p,h in source_owners.items()), "PRICE_SOURCE_BINDINGS")
+        parent = _read(contract.PRICE_SCI_PLAN)
+        compatibility = price_original_compatibility(parent)
+        from gx1.audit import native_m5_price_fact_study_v1 as price
+        price._old().previous._physical_backups(parent["existing_input_physical_backup"],
+            [parent["inputs"][k] for k in PRICE_CONTEXT_KEYS])
+        factory_ref = parent["inputs"]["warm_result"]; factory = _read(factory_ref)["factory"]
+        need(factory["model_contract"] == parent["metadata"]["model_contract"], "PRICE_AUTHENTIC_FACTORY")
+        inputs = {k:parent["inputs"][k] for k in PRICE_CONTEXT_KEYS}
+        inputs.update({k:expected[k] for k in ("parent_scientific_plan","parent_scientific_terminal",
+            "parent_final_manifest","parent_final_receipt","parent_backup_plan","original_initial_acceptance")})
+        axisproof=_read(panel_axis_qualification)
+        task=parent["metadata"]["model_contract"]["price_fact_task_contract"]
+        need(axisproof.get("schema_version")=="gx1_price_fact_learning_panel_axes_v1"
+            and axisproof.get("parent_scientific_plan")==contract.PRICE_SCI_PLAN
+            and axisproof.get("price_target_arrays")==parent["inputs"]["price_fact_target_arrays"]
+            and axisproof.get("axis_headers")=={k:task["array_headers"][k] for k in ("issue_ns","source_rows")}
+            and axisproof.get("selected_panels")==contract.price_panels()
+            and axisproof.get("member_SHA_headers_match") is True and axisproof.get("member_CRC_verified") is True
+            and len(axisproof.get("panels",[]))==5,"PRICE_AXIS_QUALIFICATION")
+        for panel,axes in zip(contract.price_panels(),axisproof["panels"]):
+            need(axes.get("panel")==panel and all(type(axes.get(k)) is str
+                and len(axes[k])==64 and set(axes[k])<=set("0123456789abcdef")
+                for k in ("issue_ns_sha256","source_rows_sha256")),"PRICE_PANEL_AXIS_DIGESTS")
+        inputs.update(factory_provenance=factory_ref,design=design,scope_authorization=scope,
+            panel_axis_qualification=panel_axis_qualification)
+        for item in expected["checkpoints"]:
+            inputs[item["label"]] = item["checkpoint"]
+            inputs[item["label"]+"_receipt"] = item["receipt"]
+        payload_keys = list(PRICE_CONTEXT_PAYLOADS)+[c[0] for c in contract.PRICE_CHECKPOINTS]
+        core.future_cuda_require_runtime(runtime)
+        metadata = {k:expected[k] for k in ("panels","TRAIN_rows","frozen_TRAIN_M","components","factory_reference_is_new_NN_INITIAL")}
+        metadata.update(checkpoint_labels=[c[0] for c in contract.PRICE_CHECKPOINTS],runtime=runtime,
+            model_contract=parent["metadata"]["model_contract"],batch_support=parent["metadata"]["batch_support"],
+            factory=factory,source_compatibility=compatibility,panel_axes=axisproof["panels"])
+        plan = {"schema_version":contract.PRICE_SCHEMA,"name":contract.PRICE_NAME,"kind":KIND,
+            "model_function":contract.PRICE_MODEL_FUNCTION,"profile":contract.PROFILE,"role":ROLE,
+            "stage":contract.PRICE_NAME.lower(),"source_commit":base.git("rev-parse","HEAD"),
+            "source_owners":dict(source_owners),"inputs":inputs,"metadata":metadata,
+            "architecture":parent["architecture"],"recipe":parent["recipe"],"payload_keys":payload_keys,
+            "payload_stat":{k:old.payload_stat(inputs[k]) for k in payload_keys},
+            "limits":contract.price_limits(),"execution":contract.execution_profile(),
+            "output_root":str(EVIDENCE/contract.PRICE_NAME),"output_names":list(OUTPUTS),"max_invocations":1,
+            **{k:False for k in ("training_authorized","scientific_fit_authorized","bounded_optimizer_updates_authorized",
+                "M1_used","GC_used","TEST_authorized","TEST_read_allowed","Entry_Exit_broker_orders_spending_promotion_authority")}}
+        opens = {inputs[k]["path"]:(4 if k == "feature_archive" or k in metadata["checkpoint_labels"] else 3)
+            for k in payload_keys}
+        plan["physical_io"] = {"per_path_open_counts":opens,"total_payload_opens":sum(opens.values())}
+        return contract.require_price_plan(plan)
+
+
+def validate_price_gate(policy, plan, binding, *, admitted):
+    """Own source/backup/admission; all training gates remain false."""
+    need(all(policy.get(k) is False for k in base.CLOSED_FLAGS), "PRICE_GLOBAL_CLOSED")
+    work = policy["current_work"][WORK]; node = work[contract.PRICE_NODE]
+    need(node.get("scope_authorization") == plan["inputs"]["scope_authorization"]
+        and node.get("design") == plan["inputs"]["design"]
+        and node.get("source_preparation_authorized") is True
+        and node.get("training_authorized") is False and node.get("TEST_authorized") is False,
+        "PRICE_OWN_SCOPE")
+    gate = policy.get(plan["stage"],{})
+    need(node.get("jobs",{}).get(ROLE) == {"stage":plan["stage"],"plan":binding}
+        and gate.get("plan") == binding
+        and gate.get("status") == ("ADMITTED_ONE_USE" if admitted else "PREPARED_NOT_ADMITTED")
+        and gate.get("execution_authorized") is admitted
+        and all(gate.get(k) is False for k in ("training_authorized","scientific_fit_authorized","relaunch_authorized","TEST_authorized"))
+        and all(type(gate.get(k)) is int and gate[k] == v for k,v in {
+            "max_invocations":1,"claimed_invocations":0,"completed_invocations":0,"remaining_invocations":int(admitted)}.items()),
+        "PRICE_EXACT_ONE_USE_GATE")
+    q = _read(gate["source_qualification"])
+    need(node.get("source_qualification",{}).get(contract.PRICE_SCHEMA) == gate["source_qualification"]
+        and q.get("status") == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and q.get("source_owner_scopes",{}).get(contract.PRICE_SCHEMA) == plan["source_owners"], "PRICE_SOURCE_Q")
+    if admitted:
+        need(work.get("active_stage") == plan["stage"] and work.get("active_plan") == binding
+            and work.get("prepared_plan") is None and gate.get("SOURCE_backup_verified") is True, "PRICE_ACTIVE_SOURCE")
+        receipt,manifest = (_read(gate["SOURCE_backup"][k]) for k in ("receipt","manifest"))
+        backup_binding=gate["SOURCE_backup_plan"];backup_plan=_read(backup_binding)
+        need(backup_plan.get("execution_plan")==binding, "PRICE_SOURCE_BACKUP_EXECUTION_ROLE")
+        need(receipt.get("label") == "SOURCE" and receipt.get("plan") == manifest.get("plan") == backup_binding
+            and receipt.get("manifest_sha256") == gate["SOURCE_backup"]["manifest"]["sha256"]
+            and all(receipt.get(k) is True for k in ("separate_mac_disk","F_FULLFSYNC","independent_member_readback"))
+            and type(receipt.get("members_verified")) is int and receipt["members_verified"] == len(manifest["files"]), "PRICE_MAC_SOURCE")
+        pairs = {(v["path"],v["sha256"]) for v in manifest["files"]}
+        required = [binding,gate["source_qualification"],backup_binding]
+        required += [v for v in plan["inputs"].values() if Path(v["path"]).suffix in (".json",".py")]
+        required += [{"path":str(base.REPO/p),"sha256":h} for p,h in plan["source_owners"].items()]
+        need(all((v["path"],v["sha256"]) in pairs for v in required), "PRICE_COMPLETE_SOURCE_MEMBERS")
+
+
+def price_payload_guard(plan):
+    """Reuse established exact read-only audit-hook behavior on seven inputs."""
+    allowed = {plan["inputs"][k]["path"] for k in plan["payload_keys"]}
+    state = {"allowed_payload_paths":sorted(allowed),"denied_attempts":0,"physical_payload_opens":{}}
+    def check(event,args):
+        if event != "open" or not args or isinstance(args[0],int): return
+        try:path=os.fsdecode(os.fspath(args[0]))
+        except TypeError:return
+        candidate=Path(path); suffixes=(".npz",".npy",".pt",".parquet",".safetensors")
+        if candidate.suffix.lower() not in suffixes and not any(s+"." in candidate.name.lower() for s in suffixes):return
+        mode,flags=args[1] if len(args)>1 else None,args[2] if len(args)>2 else 0
+        writing=(isinstance(mode,str) and any(c in mode for c in "wa+")) or (
+            isinstance(flags,int) and bool(flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC)))
+        if path not in allowed or path != str(candidate) or writing:
+            state["denied_attempts"]+=1
+            raise PermissionError("PRICE_LEARNING_UNBOUND_OR_WRITABLE_PAYLOAD:"+path)
+        state["physical_payload_opens"][path]=state["physical_payload_opens"].get(path,0)+1
+    sys.addaudithook(check)
+    return state
+
+
+def inspect_price(path,sha256,*,admitted):
+    import torch
+    with metadata_only():
+        path=Path(path);binding={"path":str(path),"sha256":sha256};plan=_read(binding)
+        contract.require_price_plan(plan);root=Path(plan["output_root"])
+        need(path == EVIDENCE/(contract.PRICE_NAME+"_PLAN.json") and path.is_file()
+            and not path.is_symlink() and path.resolve()==path
+            and root.resolve()==root and not root.exists() and not root.is_symlink()
+            and Path.cwd().resolve()==base.REPO and base.git("branch","--show-current")=="work/gx1-current"
+            and plan["source_commit"]==base.git("rev-parse","HEAD"), "PRICE_CURRENT_FRESH")
+        dirty=set(base.git("diff","--name-only").splitlines())|set(base.git("diff","--cached","--name-only").splitlines())
+        need(dirty<={"CURRENT_HANDOVER.md","NEXT_RUN_POLICY.json"}
+            and all(base.sha(base.REPO/p)==h for p,h in plan["source_owners"].items()), "PRICE_FROZEN_SOURCE")
+        policy_ref=base.ref(base.POLICY);policy=_read(policy_ref)
+        validate_price_gate(policy,plan,binding,admitted=admitted)
+        rebuilt=build_price_plan(source_owners=plan["source_owners"],design=plan["inputs"]["design"],
+            scope=plan["inputs"]["scope_authorization"],runtime=plan["metadata"]["runtime"],
+            panel_axis_qualification=plan["inputs"]["panel_axis_qualification"])
+        need(plan==rebuilt and not torch.cuda.is_initialized(), "PRICE_METADATA_NO_PAYLOAD_MODEL_CUDA")
+    live=core.collect_future_cuda_runtime_metadata()
+    core.future_cuda_runtime_matches(plan["metadata"]["runtime"],live)
+    return {"plan":binding,"plan_value":plan,"policy":policy_ref,"output_root":str(root),
+        "preflight":not admitted,"live_runtime":live,"payload_guard":price_payload_guard(plan)}
+
+
+@contextmanager
+def price_no_training(counts):
+    """Only counted read-only VJPs and three authenticated checkpoint loads."""
+    import torch
+    def forbidden(*args,**kwargs):raise RuntimeError("PRICE_LEARNING_TRAINING_OR_SAVE_FORBIDDEN")
+    actual_grad,actual_load=torch.autograd.grad,torch.load
+    def gradient(*args,**kwargs):
+        counts["autograd_grad_calls"]+=1;need(counts["autograd_grad_calls"]<=45,"PRICE_VJP_LIMIT")
+        return actual_grad(*args,**kwargs)
+    def load(*args,**kwargs):
+        counts["checkpoint_loads"]+=1;need(counts["checkpoint_loads"]<=3,"PRICE_CHECKPOINT_LOAD_LIMIT")
+        return actual_load(*args,**kwargs)
+    with patch.object(torch,"save",forbidden),patch.object(torch.optim.Optimizer,"__init__",forbidden), \
+         patch.object(torch.Tensor,"backward",forbidden),patch.object(torch.autograd,"backward",forbidden), \
+         patch.object(torch.autograd,"grad",gradient),patch.object(torch,"load",load):
+        yield
+
+
+def restore_price_frozen(model,checkpoint,parent_plan,receipt,current_runtime):
+    """Original full10 proof before strict copy; optimizer/RNG remain opaque."""
+    import torch
+    expected_keys={"schema_version","trajectory","producer","position","model_state","optimizer_state",
+        "scheduler_state","rng_state","training","optimizer_parameter_names","steps","scores"}
+    cursor=receipt["cursor"];proof=receipt["proof"];trajectory=checkpoint.get("trajectory",{})
+    from gx1.audit import native_m5_price_fact_study_v1 as price
+    names=[n for n,_ in model.trainable_named_parameters()]
+    expected_trajectory=price._price_training_trajectory(parent_plan,names)
+    need(type(checkpoint) is dict and set(checkpoint)==expected_keys
+        and checkpoint["schema_version"]=="gx1_native_future_state_training_checkpoint_v1"
+        and trajectory==expected_trajectory and checkpoint["producer"]["original_plan"]==contract.PRICE_SCI_PLAN
+        and type(cursor) is int and cursor in [v[1] for v in contract.PRICE_CHECKPOINTS]
+        and checkpoint["position"]==train.position(trajectory["schedule"],cursor)
+        and len(checkpoint["steps"])==cursor and checkpoint["scheduler_state"] is None
+        and checkpoint["training"] is True and train.checkpoint_proof(checkpoint)==proof,
+        "PRICE_FULL10_AUTHENTIC_BEFORE_COPY")
+    train.runtime_compatible(trajectory["runtime_compatibility"],current_runtime)
+    need(checkpoint["optimizer_parameter_names"]==names,"PRICE_EXACT_OPTIMIZER_NAMES_NO_OPTIMIZER")
+    expected=model.state_dict();state=checkpoint["model_state"]
+    need(set(state)==set(expected),"PRICE_STRICT_MODEL_KEYS")
+    for k,v in state.items():
+        need(isinstance(v,torch.Tensor) and v.device.type=="cpu" and v.shape==expected[k].shape
+            and v.dtype==expected[k].dtype and bool(torch.isfinite(v).all()),"PRICE_STRICT_HEADER:"+k)
+    for k,v in model.named_buffers():
+        if k in expected:need(torch.equal(state[k],v.detach().cpu()),"PRICE_IMMUTABLE_BUFFER:"+k)
+    rng=core.state_sha(core.training_rng())
+    model.load_state_dict(state,strict=True)
+    need(core.state_sha(model.state_dict())==proof["model_state"]
+        and core.state_sha(core.training_rng())==rng
+        and price._old()._outside(model)==receipt["outside"]
+        and train.checkpoint_proof(checkpoint)==proof,"PRICE_RESTORE_FULL10_RNG_OUTSIDE_BOOKENDS")
+    return {"checkpoint":receipt["checkpoint"],"cursor":cursor,"full10_proof":proof,
+        "all10_authenticated_before_copy":True,"all10_preserved_after_copy":True,
+        "optimizer_constructed_or_restored":False,"checkpoint_RNG_opaque_preserved":True,
+        "process_RNG_preserved_by_restore":True,"new_cold_resume_claimed":False}
+
+
+def diagnose_price(plan,binding,root,counts):
+    import torch
+    from gx1.audit import native_m5_price_fact_study_v1 as price
+    from gx1.audit import native_m5_low_adverse_gradient_runtime_v1 as runtime
+    from gx1.audit import native_m5_low_adverse_gradient_metrics_v1 as metrics
+    docs={k:_read(v) for k,v in plan["inputs"].items() if Path(v["path"]).suffix==".json"}
+    parent=docs["parent_scientific_plan"]
+    ctx=price._price_context(plan,docs,counts)
+    need(ctx["rows"]==contract.PRICE_TRAIN_ROWS and ctx["price_statistics"]["global_TRAIN_M"]==contract.PRICE_GLOBAL_M,
+        "PRICE_AUTHENTIC_WHOLE_TRAIN_CONTEXT")
+    actual_axes=[]
+    for panel in contract.price_panels():
+        take=slice(panel["start"],panel["stop"])
+        actual_axes.append({"panel":panel,"issue_ns_sha256":base.digest(ctx["target"]["issue_ns"][take]),
+            "source_rows_sha256":base.digest(ctx["target"]["source_rows"][take])})
+    need(actual_axes==plan["metadata"]["panel_axes"],"PRICE_EXACT_PREBOUND_PANEL_AXES_BEFORE_MODEL")
+    inputproof=base.publish_json(root,"INPUT_QUALIFICATION.json",{"plan":binding,
+        "full_TRAIN_rows":ctx["rows"],"original_issue_ns_sha256":ctx["task"]["issue_ns_sha256"],
+        "original_source_rows_sha256":ctx["task"]["source_rows_sha256"],"panels":contract.price_panels(),
+        "original_targets_features_normalization_reused":True,"INITIAL_prediction_decoded":False})
+    current_runtime=core.future_cuda_seed_and_runtime(plan)
+    model=price._build_price_model(plan,docs,ctx,torch.device("cuda:0"));counts["model_constructions"]+=1
+    actual_factory={"initial_only":True,"authority":"INITIAL_ONLY_NOT_SCIENCE_INITIALIZER",
+        "model_contract":model.research_objective,"factory_state":price._old()._state(model),
+        "outside":price._old()._outside(model),"optimizer_parameter_names":[n for n,_ in model.trainable_named_parameters()]}
+    need(actual_factory==plan["metadata"]["factory"],"PRICE_REPRODUCED_AUTHENTIC_FACTORY_REFERENCE")
+    counts["factory_reference_constructions"]+=1
+    factory_parameters={n:p.detach().to(device="cpu",copy=True) for n,p in model.trainable_named_parameters()}
+    ctx["direction_loss_context"]=price._old()._direction_path_loss_context(model,ctx)
+    authentications=[];results={}
+    for label in plan["metadata"]["checkpoint_labels"]:
+        checkpoint_ref=plan["inputs"][label];receipt=docs[label+"_receipt"]
+        need(base.ref(checkpoint_ref["path"])==checkpoint_ref,"PRICE_CHECKPOINT_SHA_BEFORE")
+        checkpoint=torch.load(checkpoint_ref["path"],map_location="cpu",weights_only=True)
+        authentication=restore_price_frozen(model,checkpoint,parent,receipt,current_runtime)
+        counts["model_restores"]+=1
+        need(base.ref(checkpoint_ref["path"])==checkpoint_ref,"PRICE_CHECKPOINT_SHA_AFTER")
+        before,outside=price._old()._state(model),price._old()._outside(model)
+        delta=metrics.parameter_delta(model.trainable_named_parameters(),factory_parameters)
+        counts["parameter_delta_calls"]+=1
+        panels=[runtime.price_audit_panel(model,ctx,plan,panel,counts) for panel in plan["metadata"]["panels"]]
+        need(price._old()._state(model)==before and price._old()._outside(model)==outside
+            and train.checkpoint_proof(checkpoint)==receipt["proof"],"PRICE_PANEL_STATE_RNG_FULL10_BOOKENDS")
+        authentications.append(authentication)
+        results[label]={"cursor":receipt["cursor"],"parameter_delta_from_factory":delta,"panels":panels,
+            "state_RNG_modes_preserved":True,"checkpoint_full10_preserved":True}
+        del checkpoint
+    authentication=base.publish_json(root,"CHECKPOINT_AUTHENTICATION.json",{"plan":binding,"checkpoints":authentications})
+    report=base.publish_json(root,"GRADIENT_DIAGNOSIS.json",{"plan":binding,"checkpoints":results,
+        "factory_reference_is_new_NN_INITIAL":False,"original_model_function_unchanged":True,
+        "checkpoint_or_threshold_winner_selected":False,"generalization_or_economic_edge_proven":False,
+        "scope":"three_prebound_original_SCI_checkpoints_same_five_B96_TRAIN_panels_zero_updates"})
+    return {"diagnosis":report,"input_qualification":inputproof,"checkpoint_authentication":authentication,
+        "state_RNG_modes_preserved":True,"checkpoint_full10_preserved":True,"runtime":current_runtime,
+        "factory_reference_is_new_NN_INITIAL":False,"training_performed":False}
+
+
+def run_price(path,sha256,*,preflight=False):
+    need(type(_DIRECTION_FIREWALL) is dict and _DIRECTION_FIREWALL.get("denied_attempts")==0,"PRICE_NAMED_FIREWALL")
+    bound=inspect_price(path,sha256,admitted=not preflight)
+    plan,binding,policy_ref,guard=(bound[k] for k in ("plan_value","plan","policy","payload_guard"))
+    execution=contract.require_price_execution(path,sha256,bound_metadata=bound,
+        environ=dict(os.environ),argv=sys.argv,executable=sys.executable,cwd=str(Path.cwd()))
+    if preflight:return {"status":"PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL","plan":binding,"execution":execution}
+    root=Path(plan["output_root"]);root.mkdir()
+    claim=base.publish_json(root,"CLAIM.json",{"plan":binding,"policy":policy_ref,"pid":os.getpid(),
+        "observed_utc":datetime.now(timezone.utc).isoformat(),"execution":execution})
+    def timeout(*args):raise TimeoutError("PRICE_LEARNING_DIAGNOSIS_DEADLINE_CONSUMED")
+    handler=signal.signal(signal.SIGALRM,timeout);signal.alarm(plan["execution"]["internal_seconds"])
+    counts=dict.fromkeys(plan["limits"],0);began=time.monotonic()
+    try:
+        with price_no_training(counts):report=diagnose_price(plan,binding,root,counts)
+        need(counts==plan["limits"],"PRICE_EXACT_WORK_COUNTS")
+        need(base.ref(base.POLICY)==policy_ref and all(base.sha(base.REPO/p)==h for p,h in plan["source_owners"].items()),
+            "PRICE_SOURCE_POLICY_BOOKENDS")
+        need(all(old.payload_stat(plan["inputs"][k])==v for k,v in plan["payload_stat"].items())
+            and all(base.ref(v["path"])==v for v in plan["inputs"].values()
+                if Path(v["path"]).suffix in (".json",".py"))
+            and all(base.ref(plan["inputs"][k]["path"])==plan["inputs"][k] for k in plan["payload_keys"])
+            and guard["denied_attempts"]==_DIRECTION_FIREWALL["denied_attempts"]==0
+            and guard["physical_payload_opens"]==plan["physical_io"]["per_path_open_counts"],"PRICE_INPUT_AND_EXACT_IO_BOOKENDS")
+        need({p.name for p in root.iterdir()}==set(OUTPUTS)-{"RESULT.json","TERMINAL.json"},"PRICE_OUTPUT_INVENTORY")
+        result=base.publish_json(root,"RESULT.json",{"schema_version":plan["schema_version"]+"_result",
+            "complete":True,"role":ROLE,"plan":binding,"claim":claim,**report,"counts":counts,
+            "elapsed_seconds":time.monotonic()-began,"execution":execution,"payload_guard":guard,
+            "direction_io_firewall":_DIRECTION_FIREWALL,"source_unchanged":True,"policy_unchanged":True,
+            "all_input_bookends":True,"test_data_used":False,"SCORE_payload_used":False,"economic_edge_proven":False})
+        terminal={"status":"COMPLETE","exit_code":0,"plan":binding,"claim":claim,"result":result,"test_data_used":False}
+        base.publish_json(root,"TERMINAL.json",terminal);return terminal
+    except BaseException as exc:
+        base.publish_json(root,"TERMINAL.json",{"status":"FAILED_CONSUMED","exit_code":1,"plan":binding,
+            "claim":claim,"counts":counts,"error_type":type(exc).__name__,"error":str(exc),"test_data_used":False})
+        raise
+    finally:signal.alarm(0);signal.signal(signal.SIGALRM,handler)
 
 
 if __name__ == "__main__":

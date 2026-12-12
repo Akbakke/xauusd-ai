@@ -303,3 +303,226 @@ def audit(model, ctx, target, plan, counts, *, optimizer_geometry=None):
             component_gradients_cpu={name: parameter_gradients[name] for name in metrics.COMPONENT_NAMES},
             clipping=clipping)
     return report
+
+
+def _price_activation(value):
+    import torch
+    z = value.detach().to(dtype=torch.float64)
+    _need(bool(torch.isfinite(z).all()) and z.numel() > 0, "PRICE_FINITE_ACTIVATION")
+    return {"shape": list(z.shape), "elements": z.numel(), "minimum": float(z.min()),
+        "maximum": float(z.max()), "mean": float(z.mean()), "RMS": float(z.square().mean().sqrt())}
+
+
+@contextmanager
+def _price_routes(model, layout):
+    """All8x5 real routes, streamed norm hooks, actual softmax/residual outputs."""
+    from gx1.contracts.entry_exit_feature_base_v1 import ENTRY_MTF_CONTEXT_TIMEFRAMES
+    captures, phases, active, handles, last = {}, {}, [None], [], {}
+    gates, residuals = {}, {}
+    local_order=tuple(model.backbone._specialist_names)
+    mtf_order=tuple(model.backbone._mtf_specialist_names)
+    tf_order=tuple(ENTRY_MTF_CONTEXT_TIMEFRAMES)
+    _need(local_order==mtf_order==tuple(layout["families"])
+        and tf_order==tuple(layout["timeframes"]),"PRICE_GATE_EXECUTING_AXES")
+    def capture(key, value):
+        _need(key not in captures, "PRICE_ROUTE_ONCE:"+key)
+        captures[key] = {"actual_forward_calls": 1, "activation": _price_activation(value),
+            "forward_requires_grad": value.requires_grad}
+        if value.requires_grad:
+            def gradient(g, key=key):
+                _need(active[0] in phases and key not in phases[active[0]], "PRICE_ROUTE_VJP_ONCE:"+key)
+                phases[active[0]][key] = _norm(g)
+            handles.append(value.register_hook(gradient))
+    def body_output(module, args, output):
+        _need(type(output) is dict, "PRICE_BACKBONE_OUTPUT")
+        for key in ("specialist_gate", "tf_gate", "family_tf_cooperation_gate", "family_tf_feature_gate"):
+            _need(key in output and key not in gates, "PRICE_ACTUAL_GATE:"+key)
+            value=output[key];gates[key] = _price_activation(value)
+            if key=="specialist_gate":
+                _need(value.shape[1:]==(8,),"PRICE_SPECIALIST_GATE_AXES")
+                gates[key]["by_family"]={family:_price_activation(value[:,i]) for i,family in enumerate(local_order)}
+            elif key=="tf_gate":
+                _need(value.shape[1:]==(5,),"PRICE_TF_GATE_AXES")
+                gates[key]["by_timeframe"]={tf:_price_activation(value[:,i]) for i,tf in enumerate(tf_order)}
+            elif key=="family_tf_cooperation_gate":
+                _need(value.shape[1:]==(40,),"PRICE_COOPERATION_GATE_AXES")
+                grid=value.reshape(len(value),5,8)
+                gates[key]["by_timeframe_family"]={tf:{family:_price_activation(grid[:,j,i])
+                    for i,family in enumerate(mtf_order)} for j,tf in enumerate(tf_order)}
+            else:
+                _need(value.shape[1]==5,"PRICE_FEATURE_GATE_TF_AXIS")
+                gates[key]["by_timeframe"]={tf:_price_activation(value[:,i]) for i,tf in enumerate(tf_order)}
+    def residual(name, module, args, output):
+        _need(name not in residuals and len(args) == 1, "PRICE_RESIDUAL_ONCE:"+name)
+        scale = float(getattr(model.backbone, {"specialist_out": "specialist_fusion_scale",
+            "cross_tf_out": "multi_tf_scale", "family_tf_cooperation_out": "cross_family_fusion_scale"}[name]))
+        observed_output=_price_activation(output)
+        residuals[name] = {"input": _price_activation(args[0]), "output": observed_output,
+            "fixed_fusion_scale": scale, "scaled_output_RMS": abs(scale)*observed_output["RMS"]}
+    try:
+        handles.append(model.backbone.register_forward_hook(body_output))
+        for name in ("specialist_out", "cross_tf_out", "family_tf_cooperation_out"):
+            handles.append(getattr(model.backbone, name).register_forward_hook(
+                lambda module, args, output, name=name: residual(name, module, args, output)))
+        for family in layout["families"]:
+            handles.append(model.backbone.specialist_proj[family].register_forward_hook(
+                lambda module, args, output, family=family: capture("local."+family, output)))
+            for tf in layout["timeframes"]:
+                def gate(module, args, output, family=family, tf=tf):
+                    _need(family not in last, "PRICE_GATE_ORDER")
+                    last[family] = tf
+                    capture("gate."+tf+"."+family, output)
+                    import torch
+                    captures["gate."+tf+"."+family]["effective_feature_gate"] = _price_activation(2*torch.sigmoid(output.detach()))
+                handles.append(model.backbone.mtf_feature_context_gate[tf.lower()+"__"+family].register_forward_hook(gate))
+            def projection(module, args, output, family=family):
+                _need(family in last, "PRICE_PROJECTION_ORDER")
+                capture("family_tf."+last.pop(family)+"."+family, output)
+            handles.append(model.backbone.mtf_family_proj[family].register_forward_hook(projection))
+        yield captures, active, phases, gates, residuals
+        expected = {"local."+f for f in layout["families"]} | {
+            kind+"."+tf+"."+f for kind in ("gate", "family_tf")
+            for tf in layout["timeframes"] for f in layout["families"]}
+        _need(set(captures) == expected and not last and len(gates) == 4 and len(residuals) == 3,
+            "PRICE_COMPLETE8X5_ROUTES")
+    finally:
+        for handle in handles: handle.remove()
+
+
+def _price_auc(y, score):
+    """Exact tie-aware pair accounting on this small declared panel only."""
+    import numpy as np
+    y = np.asarray(y, dtype=np.bool_); score = np.asarray(score, dtype=np.float64)
+    positive, negative = int(y.sum()), int((~y).sum())
+    if not positive or not negative: return None
+    order = np.argsort(score, kind="stable"); y, score = y[order], score[order]
+    below = pairs = 0.; left = 0
+    while left < len(score):
+        right = left+1
+        while right < len(score) and score[right] == score[left]: right += 1
+        up = int(y[left:right].sum()); down = right-left-up
+        pairs += up*(below+down/2); below += down; left = right
+    return pairs/(positive*negative)
+
+
+def price_panel_scores(output, ctx, take):
+    """Proper scores on true support; factory constants are no new NN INITIAL."""
+    import numpy as np
+    import torch
+    from gx1.contracts import native_m5_price_fact_objective_v1 as objective
+    from gx1.contracts import native_m5_price_fact_targets_v1 as target_owner
+    truth = {k:v[take] for k,v in ctx["price_truth"].items()}
+    target_owner.require_price_fact_truth(truth, fold_upper_ns=ctx["task"]["fit_cutoff_ns"])
+    selected = {k:output[k] for k in objective.PRICE_FACT_OUTPUT_KEYS}
+    actual_logp = objective.price_fact_log_probabilities(model_output=selected).detach().cpu().numpy()
+    actual_mean = selected["net_price_mean_bps"].detach().cpu().numpy().astype(np.float64)
+    actual_up = selected["net_price_up_logit"].detach().cpu().numpy().astype(np.float64)
+    stats = ctx["price_statistics"]; shape = actual_mean.shape
+    factory = {k:torch.tensor(stats["factory_mean_bps_float32"] if i == 0 else
+        stats["factory_logits_float32"][k], dtype=torch.float64).expand(shape)
+        for i,k in enumerate(objective.PRICE_FACT_OUTPUT_KEYS)}
+    prior = stats["prior_probability_float64"]
+    p_nonzero = np.asarray(prior["net_price_nonzero_logit"], np.float64)
+    p_up = np.asarray(prior["net_price_up_logit"], np.float64)
+    reference_logp = np.log(np.stack((p_nonzero*(1-p_up),1-p_nonzero,p_nonzero*p_up),axis=-1))
+    predictions = {
+        "model": (actual_mean, actual_logp),
+        "factory_reference_not_new_NN_INITIAL": (factory["net_price_mean_bps"].numpy(),
+            objective.price_fact_log_probabilities(model_output=factory).numpy()),
+        "frozen_TRAIN_F64": (np.broadcast_to(np.asarray(stats["mean_bps_float64"]), shape),
+            np.broadcast_to(reference_logp, (*shape,3)))}
+    results = []
+    for q,h in enumerate(target_owner.PRICE_FACT_HORIZONS):
+        known = truth["net_price_known"][:,q]; y = truth["net_change_bps"][known,q]
+        label = np.sign(y).astype(np.int64)+1; n = len(y); item = {"lead_minutes":h,
+            "known_count":n, "UNKNOWN_count":len(take)-n, "class_counts_DOWN_ZERO_UP":np.bincount(label,minlength=3).tolist(),
+            "references":{}}
+        nonzero = y != 0
+        for name,(mean,logp) in predictions.items():
+            z=logp[known,q]; probabilities=np.exp(z); onehot=np.eye(3)[label]
+            choice=probabilities.argmax(-1)
+            unresolved=(probabilities==probabilities.max(-1,keepdims=True)).sum(-1)!=1
+            choice[unresolved]=3
+            residual=(mean[known,q]-y)/stats["RMS_bps_float64"][q]
+            item["references"][name] = {"NLL":float(-z[np.arange(n),label].mean()) if n else None,
+                "Brier":float(np.square(probabilities-onehot).sum(-1).mean()) if n else None,
+                "normalized_MSE":float(np.square(residual).mean()) if n else None,
+                "accuracy":float((choice==label).mean()) if n else None,
+                "predicted_DOWN_ZERO_UP_UNRESOLVED":np.bincount(choice,minlength=4).tolist(),
+                "mean_P_UP":float(probabilities[:,2].mean()) if n else None}
+        item["UP_logit_AUC_nonzero"] = _price_auc(y[nonzero]>0,actual_up[known,q][nonzero])
+        item["mean_bps_AUC_nonzero"] = _price_auc(y[nonzero]>0,actual_mean[known,q][nonzero])
+        item["always_UP_accuracy"] = float((y>0).mean()) if n else None
+        item["model_mean_bps"] = (float(actual_mean[known,q].mean()) if n else None)
+        item["model_mean_bps_std"] = (float(actual_mean[known,q].std()) if n else None)
+        results.append(item)
+    return {"per_lead":results, "factory_reference_is_new_NN_INITIAL":False,
+        "small_panel_descriptive_only_not_full_TRAIN_or_generalization":True,
+        "no_threshold_or_checkpoint_selected":True}
+
+
+def price_audit_panel(model, ctx, plan, panel, counts):
+    """One unchanged7250 forward and total/price/aux VJPs; no .grad or update."""
+    import numpy as np
+    import torch
+    from gx1.audit import native_m5_price_fact_study_v1 as price
+    from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as execution
+    _need(panel in execution.price_panels() and ctx["rows"] == execution.PRICE_TRAIN_ROWS,
+        "PRICE_EXACT_PANEL")
+    take = np.arange(panel["start"],panel["stop"],dtype=np.int64)
+    named = tuple(model.trainable_named_parameters()); names, parameters = zip(*named)
+    _need(all(p.requires_grad and p.grad is None for p in parameters), "PRICE_GRAD_NONE_BEFORE")
+    layout = _layout(ctx)
+    _need(len(layout["families"]) == 8 and tuple(layout["timeframes"]) == ("M5","M15","H1","H4","D1"),
+        "PRICE_ALL8X5_LAYOUT")
+    modes = {n:m.training for n,m in model.named_modules()}; gradients = {}
+    try:
+        model.eval()
+        with _price_routes(model,layout) as (routes,active,phases,gates,residuals):
+            output = price._price_forward(model,ctx,take,counts)
+            packet = price._price_components(output,ctx,take)
+            _need(packet["loss"] is not None and packet["frozen_TRAIN_M"] == execution.PRICE_GLOBAL_M,
+                "PRICE_SUPPORTED_ORIGINAL_LOSS")
+            scale = (ctx["rows"]/96)/packet["frozen_TRAIN_M"]
+            scalars = {"total":packet["loss"],"price":scale*(packet["price_MSE_sum"]+packet["price_ternary_NLL_sum"]),
+                "auxiliary":scale*packet["base_full_day_sum"]}
+            scalar_residual = float((scalars["total"]-scalars["price"]-scalars["auxiliary"]).detach())
+            for i,key in enumerate(execution.PRICE_COMPONENTS):
+                active[0] = key; phases[key] = {}
+                returned = torch.autograd.grad(scalars[key],parameters,retain_graph=i<2,
+                    create_graph=False,allow_unused=True)
+                gradients[key] = tuple(_cpu_gradient(v) for v in returned)
+                del returned
+            active[0] = None
+            scores = price_panel_scores(output,ctx,take); counts["panel_price_score_calls"] += 1
+            losses = {k:float(v.detach()) for k,v in scalars.items()}
+    finally:
+        for n,m in model.named_modules():m.training=modes[n]
+    _need(all(p.grad is None for p in parameters), "PRICE_GRAD_NONE_AFTER")
+    shared = tuple(i for i,n in enumerate(names) if n.startswith("backbone."))
+    _need(shared, "PRICE_SHARED_PARAMETERS")
+    comparison = metrics.gradient_comparison(tuple(names[i] for i in shared),
+        tuple(gradients["price"][i] for i in shared),tuple(gradients["auxiliary"][i] for i in shared))
+    by_root = {}
+    for root in dict.fromkeys(_root(names[i]) for i in shared):
+        ix = [i for i in shared if _root(names[i]) == root]
+        by_root[root] = metrics.gradient_comparison(tuple(names[i] for i in ix),
+            tuple(gradients["price"][i] for i in ix),tuple(gradients["auxiliary"][i] for i in ix))
+    route_report = {key:{**value,"gradients":{part:phases[part].get(key,
+        {"autograd_connected":None,"hook_observed":False}) for part in execution.PRICE_COMPONENTS}}
+        for key,value in routes.items()}
+    return {"panel":dict(panel),"issue_ns_sha256":_digest(ctx["target"]["issue_ns"][take]),
+        "source_rows_sha256":_digest(ctx["target"]["source_rows"][take]),
+        "first_issue_ns":int(ctx["target"]["issue_ns"][take[0]]),
+        "last_issue_ns":int(ctx["target"]["issue_ns"][take[-1]]),
+        "scaled_loss":losses,"scalar_additive_residual":scalar_residual,
+        "parameter_gradients":{k:{**metrics.gradient_summary(names,v),
+            "RMS_by_root":metrics.gradient_rms(names,v,parameters)} for k,v in gradients.items()},
+        "shared_price_vs_auxiliary":{**comparison,"by_root":by_root},
+        "additive_gradient_closure":metrics.additive_gradient_closure(names,
+            gradients["total"],gradients["price"],gradients["auxiliary"]),
+        "routes":route_report,"actual_gates":gates,"residual_activations":residuals,
+        "price_scores":scores,"frozen_TRAIN_M":packet["frozen_TRAIN_M"],
+        "observed_denominator":packet["observed_denominator"],
+        "contact_or_gate_weight_is_not_predictive_feature_importance":True,
+        "grad_attributes_none_before_after":True,"model_fits":0,"optimizer_updates":0}

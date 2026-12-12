@@ -267,16 +267,86 @@ def test_actual_immutable_success_and_failure_reporting(monkeypatch,tmp_path):
 
 
 def test_consumed001_is_not_requalified_under_optimizer002_launcher():
-    # Real immutable JSON/source lineage only. A modified launcher is not the
-    # historical 001 generation, and an in-memory scope cannot revive it.
-    policy=json.loads(owner.base.POLICY.read_text())
-    work=policy["current_work"][owner.WORK]
-    work[owner.NODE]={"scope_authorization":owner.SCOPE,"design":owner.DESIGN,
-        "source_preparation_authorized":True,"training_authorized":False,"TEST_authorized":False}
-    frozen_plan=owner._read(work["next_M5_frozen_2023_evaluation"]["jobs"]["inference"]["plan"])
+    # The immutable original plan owns this historical ancestry. Current policy
+    # correctly no longer carries consumed routes; it cannot qualify them again.
+    original=owner._read(owner.base.ref(owner.EVIDENCE/(owner.NAME+"_PLAN.json")))
+    frozen_plan=owner._read(original["inputs"]["parent_frozen2023_plan"])
     sources={**frozen_plan["source_owners"],
              **{name:owner.base.sha(owner.base.REPO/name) for name in owner.NEW_SOURCES}}
     sources["scripts/gx1_capped_run.sh"]=owner.base.sha(owner.base.REPO/"scripts/gx1_capped_run.sh")
     with owner.metadata_only(), pytest.raises(RuntimeError,match="EXACT_LAUNCH_DELTA"):
-        owner._facts(policy,sources)
+        owner.source_compatibility(frozen_plan["source_owners"],sources)
     assert len(sources)==268
+
+
+def _price_restore_case(monkeypatch):
+    from gx1.audit import native_m5_price_fact_study_v1 as price
+    class Tiny(torch.nn.Module):
+        def __init__(self):
+            super().__init__();self.readout=torch.nn.Linear(2,1)
+            self.register_buffer('immutable_unit',torch.ones(1))
+        def trainable_named_parameters(self):return tuple(self.named_parameters())
+    model=Tiny();trajectory={'runtime_compatibility':{},'schedule':{'synthetic':True}}
+    monkeypatch.setattr(price,'_price_training_trajectory',lambda parent,names:copy.deepcopy(trajectory))
+    monkeypatch.setattr(owner.train,'position',lambda schedule,cursor:{'cursor':cursor})
+    monkeypatch.setattr(owner.train,'runtime_compatible',lambda a,b:None)
+    outside={'buffers':'synthetic_exact'}
+    monkeypatch.setattr(price._old(),'_outside',lambda model:copy.deepcopy(outside))
+    state={k:v.detach().cpu().clone() for k,v in model.state_dict().items()}
+    state['readout.weight']+=.1
+    checkpoint={'schema_version':'gx1_native_future_state_training_checkpoint_v1',
+        'trajectory':trajectory,'producer':{'original_plan':copy.deepcopy(owner.contract.PRICE_SCI_PLAN)},
+        'position':{'cursor':256},'model_state':state,'optimizer_state':{'opaque':torch.ones(2)},
+        'scheduler_state':None,'rng_state':{'opaque':torch.arange(3)},'training':True,
+        'optimizer_parameter_names':[n for n,p in model.trainable_named_parameters()],
+        'steps':[{} for _ in range(256)],'scores':{}}
+    receipt={'cursor':256,'proof':owner.train.checkpoint_proof(checkpoint),'outside':outside,
+        'checkpoint':{'path':'/synthetic/CURSOR000256.pt','sha256':'a'*64}}
+    return model,checkpoint,receipt
+
+
+def test_price_full10_restore_preserves_opaque_optimizer_RNG_and_process_RNG(monkeypatch):
+    model,checkpoint,receipt=_price_restore_case(monkeypatch)
+    before=owner.train.checkpoint_proof(checkpoint);rng=torch.get_rng_state().clone()
+    result=owner.restore_price_frozen(model,checkpoint,{},receipt,{})
+    assert result['all10_authenticated_before_copy'] and result['all10_preserved_after_copy']
+    assert result['optimizer_constructed_or_restored'] is False
+    assert owner.train.checkpoint_proof(checkpoint)==before and torch.equal(rng,torch.get_rng_state())
+    assert torch.equal(model.readout.weight,checkpoint['model_state']['readout.weight'])
+
+
+@pytest.mark.parametrize('bad',['proof','producer','cursor','names','buffer','NaN','position'])
+def test_price_restore_rejects_fault_before_any_parameter_copy(monkeypatch,bad):
+    model,checkpoint,receipt=_price_restore_case(monkeypatch)
+    original={k:v.detach().clone() for k,v in model.state_dict().items()}
+    if bad=='proof':receipt['proof']['model_state']='f'*64
+    elif bad=='producer':checkpoint['producer']['original_plan']['sha256']='f'*64
+    elif bad=='cursor':receipt['cursor']=2048
+    elif bad=='names':checkpoint['optimizer_parameter_names'].reverse()
+    elif bad=='buffer':checkpoint['model_state']['immutable_unit']+=1
+    elif bad=='NaN':checkpoint['model_state']['readout.weight'][0,0]=float('nan')
+    elif bad=='position':checkpoint['position']={'cursor':255}
+    if bad!='proof':receipt['proof']=owner.train.checkpoint_proof(checkpoint)
+    with pytest.raises(RuntimeError,match='PRICE_'):
+        owner.restore_price_frozen(model,checkpoint,{},receipt,{})
+    assert all(torch.equal(v,original[k]) for k,v in model.state_dict().items())
+
+
+def test_price_no_training_rejects_optimizer_save_backward_without_side_effects():
+    counts={'autograd_grad_calls':0,'checkpoint_loads':0}
+    with owner.price_no_training(counts):
+        for forbidden in (lambda:torch.save({},'/synthetic/forbidden.pt'),
+            lambda:torch.optim.AdamW([torch.nn.Parameter(torch.ones(1))]),
+            lambda:torch.tensor(1.,requires_grad=True).backward()):
+            with pytest.raises(RuntimeError,match='PRICE_LEARNING_TRAINING_OR_SAVE_FORBIDDEN'):forbidden()
+    assert counts=={'autograd_grad_calls':0,'checkpoint_loads':0}
+
+
+def test_price_preflight_dispatch_never_reaches_payload_or_diagnosis(monkeypatch):
+    binding={'path':str(owner.EVIDENCE/(owner.contract.PRICE_NAME+'_PLAN.json')),'sha256':'a'*64}
+    monkeypatch.setattr(owner,'_DIRECTION_FIREWALL',{'denied_attempts':0})
+    monkeypatch.setattr(owner,'inspect_price',lambda *a,**k:{'plan_value':{},'plan':binding,'policy':{},'payload_guard':{}})
+    monkeypatch.setattr(owner.contract,'require_price_execution',lambda *a,**k:{'preflight':True})
+    monkeypatch.setattr(owner,'diagnose_price',lambda *a,**k:(_ for _ in ()).throw(AssertionError('payload_or_NN')))
+    result=owner.run(binding['path'],binding['sha256'],preflight=True)
+    assert result['status']=='PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL'

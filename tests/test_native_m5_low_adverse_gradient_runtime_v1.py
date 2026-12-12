@@ -214,3 +214,121 @@ def test_same_forward_reports_signed_route_opposition_and_measured_closure(monke
     assert closure["actual_L2"] > 0 and closure["native_VJP_error_bound_qualified"] is False
     assert result["route_gradient_storage"]["retained_gradient_bytes"] > 0
     assert result["route_gradient_storage"]["total_host_peak_measured_by_this_runtime"] is False
+
+
+class PriceToyBackbone(nn.Module):
+    """SmallCPU route analogue; no native model, market payload or GPU."""
+    def __init__(self):
+        super().__init__()
+        self._specialist_names=FAMILIES;self._mtf_specialist_names=FAMILIES
+        self.specialist_proj=nn.ModuleDict({f:nn.Linear(3,2) for f in FAMILIES})
+        self.mtf_feature_context_gate=nn.ModuleDict({t.lower()+'__'+f:nn.Linear(2,3) for f in FAMILIES for t in TFS})
+        self.mtf_family_proj=nn.ModuleDict({f:nn.Linear(3,2) for f in FAMILIES})
+        for name in ('specialist_out','cross_tf_out','family_tf_cooperation_out'):
+            setattr(self,name,nn.Linear(2,2))
+        for name,value in (('specialist_fusion_scale',.25),('multi_tf_scale',.5),('cross_family_fusion_scale',.25)):
+            self.register_buffer(name,torch.tensor(value))
+
+    def forward(self,**features):
+        local=torch.stack([self.specialist_proj[f](features['seq_x']).mean(1) for f in FAMILIES],1)
+        base=features['snap_x'][:,[0,2]]+.25*self.specialist_out(local.mean(1))
+        tokens=[];fg=[]
+        for tf in TFS:
+            row=[];gates=[]
+            for f in FAMILIES:
+                gate=torch.sigmoid(self.mtf_feature_context_gate[tf.lower()+'__'+f](base))
+                row.append(self.mtf_family_proj[f](features['seq_'+tf.lower()]*gate[:,None]).mean(1))
+                gates.append(gate)
+            tokens.append(torch.stack(row,1).mean(1));fg.append(torch.stack(gates,1))
+        pool=torch.stack(tokens,1).mean(1)
+        z=base+.5*self.cross_tf_out(pool)+.25*self.family_tf_cooperation_out(pool)
+        n=len(z)
+        return {'hidden':z,'specialist_gate':torch.softmax(local[...,0],dim=1),
+            'tf_gate':torch.softmax(torch.stack(tokens,1)[...,0],dim=1),
+            'family_tf_cooperation_gate':torch.full((n,40),1/40.),
+            'family_tf_feature_gate':torch.stack(fg,1)}
+
+
+class PriceToyModel(nn.Module):
+    def __init__(self):
+        super().__init__();self.backbone=PriceToyBackbone()
+        self.readout=nn.ModuleDict({k:nn.Linear(2,288) for k in ('net_price_mean_bps','net_price_nonzero_logit','net_price_up_logit')})
+        self.unused=nn.Parameter(torch.ones(1))
+    def trainable_named_parameters(self):return tuple(self.named_parameters())
+    def forward(self,**features):
+        h=self.backbone(**features)['hidden']
+        return {**{k:v(h) for k,v in self.readout.items()},'auxiliary_scalar':h.square().mean()}
+
+
+def price_supplied(monkeypatch):
+    from gx1.audit import native_m5_price_fact_study_v1 as price
+    from gx1.contracts import native_m5_price_fact_objective_v1 as objective
+    from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as execution
+    model=PriceToyModel()
+    raw=torch.arange(96*2*3,dtype=torch.float32).reshape(96,2,3)/1000
+    features={'seq_x':raw,'snap_x':raw[:,-1].clone(),'ctx_cont':raw[:,-1,[0,2]],'ctx_cat':torch.zeros(96,1,dtype=torch.int64)}
+    features.update({'seq_'+tf.lower():raw.clone() for tf in TFS})
+    issue=np.arange(96,dtype=np.int64)*300_000_000_000+1_609_459_200_000_000_000
+    y=np.tile(np.linspace(-1,1,96)[:,None],(1,288));known=np.ones((96,288),bool)
+    y[0,0]=np.nan;known[0,0]=False;y[1,0]=0
+    truth={'issue_ns':issue,'source_rows':np.arange(96,dtype=np.int64),'issue_close_price':np.full(96,1800.),
+        'net_change_bps':y,'net_price_known':known}
+    stats={'RMS_bps_float64':[1.]*288,'mean_bps_float64':[0.]*288,'factory_mean_bps_float32':[0.]*288,
+        'factory_logits_float32':{'net_price_nonzero_logit':[0.]*288,'net_price_up_logit':[0.]*288},
+        'prior_probability_float64':{'net_price_nonzero_logit':[.5]*288,'net_price_up_logit':[.5]*288}}
+    ctx={'rows':execution.PRICE_TRAIN_ROWS,'price_truth':truth,'price_statistics':stats,
+        'target':{'issue_ns':issue,'source_rows':truth['source_rows']},'task':{'fit_cutoff_ns':1_767_225_600_000_000_000}}
+    layout={'families':list(FAMILIES),'timeframes':list(TFS)}
+    monkeypatch.setattr(owner,'_layout',lambda ctx:layout)
+    def forward(m,ctx,take,counts):
+        counts['provider_packet_gathers']+=1;counts['NN_forwards']+=1;counts['forward_rows']+=len(take)
+        return m(**{k:v[take] for k,v in features.items()})
+    def components(out,ctx,take):
+        p=objective.price_fact_loss_sums(model_output={k:out[k] for k in objective.PRICE_FACT_OUTPUT_KEYS},
+            price_truth={k:v[take] for k,v in truth.items()},fit_rms_bps=torch.ones(288,dtype=torch.float64),
+            fold_upper_ns=ctx['task']['fit_cutoff_ns'])
+        scale=(ctx['rows']/96)/execution.PRICE_GLOBAL_M;aux=out['auxiliary_scalar'].to(torch.float64)
+        return {'loss':scale*(p['numerator']+aux),'frozen_TRAIN_M':execution.PRICE_GLOBAL_M,
+            'price_MSE_sum':p['price_MSE_sum'],'price_ternary_NLL_sum':p['price_ternary_NLL_sum'],
+            'base_full_day_sum':aux,'observed_denominator':p['observed_denominator']+1}
+    monkeypatch.setattr(price,'_price_forward',forward);monkeypatch.setattr(price,'_price_components',components)
+    counts=dict.fromkeys(('provider_packet_gathers','NN_forwards','forward_rows','autograd_grad_calls','panel_price_score_calls'),0)
+    actual=torch.autograd.grad
+    def tracked(*args,**kwargs):counts['autograd_grad_calls']+=1;return actual(*args,**kwargs)
+    monkeypatch.setattr(torch.autograd,'grad',tracked)
+    return model,ctx,counts,features
+
+
+def test_price_three_component_VJPs_cover_all8x5_routes_preserve_RNG_and_unknown(monkeypatch):
+    model,ctx,counts,features=price_supplied(monkeypatch)
+    before={n:p.detach().clone() for n,p in model.named_parameters()};rng=torch.get_rng_state().clone()
+    from gx1.contracts import native_m5_low_adverse_gradient_diagnosis_v1 as execution
+    result=owner.price_audit_panel(model,ctx,{},execution.price_panels()[0],counts)
+    assert counts=={'provider_packet_gathers':1,'NN_forwards':1,'forward_rows':96,'autograd_grad_calls':3,'panel_price_score_calls':1}
+    assert len(result['routes'])==88 and len(result['actual_gates'])==4 and len(result['residual_activations'])==3
+    assert len(result['actual_gates']['specialist_gate']['by_family'])==8
+    assert len(result['actual_gates']['family_tf_cooperation_gate']['by_timeframe_family'])==5
+    assert 'effective_feature_gate' in result['routes']['gate.M5.family0']
+    assert torch.equal(rng,torch.get_rng_state()) and model.training
+    assert all(p.grad is None and torch.equal(p,before[n]) for n,p in model.named_parameters())
+    assert all(v.grad is None and not v.requires_grad for v in features.values())
+    assert result['price_scores']['per_lead'][0]['known_count']==95
+    assert result['price_scores']['factory_reference_is_new_NN_INITIAL'] is False
+    assert result['additive_gradient_closure']['native_VJP_error_bound_qualified'] is False
+    assert result['contact_or_gate_weight_is_not_predictive_feature_importance'] is True
+
+
+def test_price_AUC_ties_and_single_class_are_reported_without_default():
+    assert owner._price_auc([True,False],[1.,1.])==.5
+    assert owner._price_auc([True,False],[2.,1.])==1
+    assert owner._price_auc([True,True],[2.,1.]) is None
+
+
+def test_price_exact_forecast_ties_remain_UNRESOLVED(monkeypatch):
+    model,ctx,counts,features=price_supplied(monkeypatch)
+    out={'net_price_mean_bps':torch.zeros(96,288),'net_price_nonzero_logit':torch.full((96,288),1000.),
+        'net_price_up_logit':torch.zeros(96,288)}
+    report=owner.price_panel_scores(out,ctx,np.arange(96,dtype=np.int64))
+    cell=report['per_lead'][0]['references']['model']
+    assert cell['predicted_DOWN_ZERO_UP_UNRESOLVED']==[0,0,0,95]
+    assert cell['accuracy']==0

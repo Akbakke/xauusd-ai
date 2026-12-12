@@ -537,9 +537,21 @@ def test_v4_routes_every_field_to_all_eight_specialists() -> None:
     assert "vwap_rolling5_dist_atr" in htf.MULTI_TF_PER_BAR_FEATURES_V4
 
 
-def test_v4_smc_and_geometry_are_causal_and_have_one_warmup_prefix() -> None:
-    bars = _bars(4000, seed=23)
-    original = _compute_v4(bars, timeframe="M5")
+@pytest.mark.parametrize("timeframe", tuple(htf.MODEL_NATIVE_MTF_SCALAR_PER_BAR_EXACT_ALIASES_V4))
+def test_v4_smc_and_geometry_are_causal_and_have_one_warmup_prefix(timeframe: str) -> None:
+    def lane_bars(seed: int) -> pd.DataFrame:
+        bars = _bars(4000, seed=seed)
+        if timeframe != "M5":
+            bars.index = pd.date_range(
+                pd.Timestamp("2021-01-04T00:00:00Z")
+                + htf.MULTI_TF_RESAMPLE_ORIGIN_OFFSET[timeframe],
+                periods=len(bars),
+                freq=htf.MULTI_TF_RESAMPLE_RULES[timeframe],
+            )
+        return bars
+
+    bars = lane_bars(23)
+    original = _compute_v4(bars, timeframe=timeframe)
     matrix = original.to_numpy(dtype=np.float64)
     warmup = htf.validate_causal_feature_matrix(
         matrix,
@@ -556,7 +568,7 @@ def test_v4_smc_and_geometry_are_causal_and_have_one_warmup_prefix() -> None:
     changed.iloc[cutoff:, changed.columns.get_loc("low")] *= 1.1
     changed.iloc[cutoff:, changed.columns.get_loc("close")] *= 1.1
     changed.iloc[cutoff:, changed.columns.get_loc("volume")] *= 7
-    future_changed = _compute_v4(changed, timeframe="M5")
+    future_changed = _compute_v4(changed, timeframe=timeframe)
     assert np.array_equal(
         original.iloc[:cutoff].to_numpy(),
         future_changed.iloc[:cutoff].to_numpy(),
@@ -565,7 +577,7 @@ def test_v4_smc_and_geometry_are_causal_and_have_one_warmup_prefix() -> None:
 
     # A valid trend can place the latest confirmed low above an older
     # confirmed high. That remains available structure evidence.
-    trending = _compute_v4(_bars(4000, seed=0), timeframe="M5")
+    trending = _compute_v4(lane_bars(0), timeframe=timeframe)
     trending_matrix = trending.to_numpy(dtype=np.float64)
     trending_warmup = htf.validate_causal_feature_matrix(
         trending_matrix,

@@ -222,3 +222,94 @@ def parameter_gradient_closure(names, actual, component_gradients):
             "None_is_zero_only_for_vector_accounting": True,
             "native_VJP_error_bound_qualified": False,
             "interpretation": "measured_separate_VJP_roundoff_and_component_residual_no_PASS_or_tolerance"}
+
+
+# Explicit7250 diagnostics reuse the generic vector accounting above. They do
+# not reuse the old seven-coordinate loss decomposition or change its results.
+def gradient_rms(names, gradients, parameters):
+    """Report scalar-element denominators; zero/None are not usefulness claims."""
+    import torch
+    names, gradients = _named(names, gradients)
+    parameters = tuple(parameters)
+    _need(len(parameters) == len(names), "RMS_PARAMETER_AXES")
+    records = {}
+    for name, value, parameter in zip(names, gradients, parameters):
+        _need(isinstance(parameter, torch.Tensor), "RMS_PARAMETER")
+        group_name = name.rsplit(".",1)[0] if name.startswith("readout.") else _root(name)
+        group = records.setdefault(group_name, {"parameter_tensors": 0,
+            "parameter_elements": 0, "connected_elements": 0, "squared_L2": 0.,
+            "disconnected_tensors": 0})
+        group["parameter_tensors"] += 1
+        group["parameter_elements"] += parameter.numel()
+        if value is None:
+            group["disconnected_tensors"] += 1
+        else:
+            _need(value.shape == parameter.shape, "RMS_SHAPE")
+            group["connected_elements"] += value.numel()
+            group["squared_L2"] += float(value.detach().to(device="cpu", dtype=torch.float64).square().sum())
+    for group in records.values():
+        group["RMS_over_parameter_elements"] = math.sqrt(group["squared_L2"] / group["parameter_elements"])
+        group["RMS_over_connected_elements"] = (math.sqrt(group["squared_L2"] / group["connected_elements"])
+            if group["connected_elements"] else None)
+    return records
+
+
+def additive_gradient_closure(names, total, left, right):
+    """Measure three separate native VJPs; no inferred roundoff gate."""
+    import torch
+    names, total = _named(names, total)
+    _, left = _named(names, left)
+    _, right = _named(names, right)
+    square = total_square = maximum = 0.
+    support_mismatch = 0
+    for actual, a, b in zip(total, left, right):
+        support_mismatch += int((actual is None) != (a is None and b is None))
+        parts = [v for v in (actual, a, b) if v is not None]
+        if not parts:
+            continue
+        _need(all(v.shape == parts[0].shape for v in parts), "ADDITIVE_CLOSURE_SHAPE")
+        zero = torch.zeros_like(parts[0], dtype=torch.float64, device="cpu")
+        cast = lambda v: zero if v is None else v.detach().to(device="cpu", dtype=torch.float64)
+        z = cast(actual); residual = z - cast(a) - cast(b)
+        square += float(residual.square().sum()); total_square += float(z.square().sum())
+        if residual.numel(): maximum = max(maximum, float(residual.abs().max()))
+    _need(all(math.isfinite(v) for v in (square, total_square, maximum)), "FINITE_ADDITIVE_CLOSURE")
+    return {"residual_L2": math.sqrt(square), "absolute_max_residual": maximum,
+        "relative_L2_to_total": math.sqrt(square / total_square) if total_square else None,
+        "different_disconnected_support_tensors": support_mismatch,
+        "native_VJP_error_bound_qualified": False,
+        "interpretation": "measured_three_separate_VJP_residual_no_PASS_or_tolerance"}
+
+
+def parameter_delta(named_parameters, factory_parameters):
+    """Aggregate initial-to-current deltas; never publish tensor contents."""
+    import torch
+    named_parameters = tuple(named_parameters)
+    _need(type(factory_parameters) is dict
+        and set(factory_parameters) == {name for name, _ in named_parameters}, "DELTA_EXACT_NAMES")
+    groups = {}
+    for name, current in named_parameters:
+        initial = factory_parameters[name]
+        _need(current.shape == initial.shape and current.dtype == initial.dtype, "DELTA_AXES")
+        a = current.detach().to(device="cpu", dtype=torch.float64)
+        b = initial.detach().to(device="cpu", dtype=torch.float64)
+        _need(bool(torch.isfinite(a).all()) and bool(torch.isfinite(b).all()), "DELTA_FINITE")
+        root = name.rsplit(".",1)[0] if name.startswith("readout.") else _root(name)
+        kind = "bias" if name.endswith(".bias") else "weight_or_embedding"
+        key = root + "." + kind
+        r = groups.setdefault(key, {"parameter_tensors": 0, "parameter_elements": 0,
+            "initial_squared_L2": 0., "current_squared_L2": 0., "delta_squared_L2": 0.,
+            "changed_elements": 0})
+        delta = a-b
+        r["parameter_tensors"] += 1; r["parameter_elements"] += a.numel()
+        r["initial_squared_L2"] += float(b.square().sum())
+        r["current_squared_L2"] += float(a.square().sum())
+        r["delta_squared_L2"] += float(delta.square().sum())
+        r["changed_elements"] += int(torch.count_nonzero(delta))
+    for r in groups.values():
+        r["delta_RMS"] = math.sqrt(r["delta_squared_L2"] / r["parameter_elements"])
+        r["relative_L2_to_initial"] = (math.sqrt(r["delta_squared_L2"] / r["initial_squared_L2"])
+            if r["initial_squared_L2"] else None)
+    return {"by_root_and_bias_role": groups, "zero_initial_norm_relative_is_undefined": True,
+        "parameter_elements": sum(v["parameter_elements"] for v in groups.values()),
+        "delta_is_not_predictive_utility": True}

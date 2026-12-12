@@ -210,3 +210,27 @@ def test_gradient_accounting_rejects_bad_names_nonfinite_or_shape_mismatch():
         owner.gradient_summary(("a",),(torch.tensor([float("nan")]),))
     with pytest.raises(ValueError, match="SHAPE"):
         owner.gradient_comparison(("a",),(torch.zeros(2),),(torch.zeros(3),))
+
+
+def test_price_gradient_RMS_uses_scalar_elements_and_keeps_None():
+    p=(torch.zeros(2,3),torch.zeros(4))
+    names=('backbone.encoder.weight','readout.bias')
+    result=owner.gradient_rms(names,(torch.ones(2,3),None),p)
+    assert result['encoder']['parameter_elements']==6
+    assert result['encoder']['RMS_over_parameter_elements']==1
+    assert result['readout']['parameter_elements']==4
+    assert result['readout']['connected_elements']==0
+    assert result['readout']['RMS_over_connected_elements'] is None
+
+
+def test_price_three_VJP_closure_and_zero_initial_delta_have_no_guessed_tolerance():
+    names=('backbone.encoder.weight','readout.bias')
+    left=(torch.tensor([1.,2.]),None);right=(torch.tensor([-1.,1.]),torch.tensor([2.]))
+    total=(torch.tensor([0.,3.]),torch.tensor([2.]))
+    result=owner.additive_gradient_closure(names,total,left,right)
+    assert result['residual_L2']==0 and result['native_VJP_error_bound_qualified'] is False
+    current=(('backbone.encoder.weight',torch.tensor([0.,2.])),('readout.bias',torch.tensor([1.])))
+    delta=owner.parameter_delta(current,{'backbone.encoder.weight':torch.zeros(2),'readout.bias':torch.ones(1)})
+    record=delta['by_root_and_bias_role']['encoder.weight_or_embedding']
+    assert record['changed_elements']==1 and record['relative_L2_to_initial'] is None
+    assert delta['parameter_elements']==3

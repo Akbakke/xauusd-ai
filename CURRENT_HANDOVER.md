@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — full TRAIN reviewed; no primary edge
+# CURRENT HANDOVER — sensor fixes and frozen diagnosis preparation
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
@@ -59,6 +59,35 @@ OOM/kill0, maxRSS1474064KiB. Dette er ikke komfortabel minnemargin.
 2originalNPZ/6heleSHApass/4ZIP/10payloadstrømmer; alleSHA/CRC bestod.
 Ingen rawrecopy. E/PRICE_FACT_EDGE_REVIEW_20261212_001.json er sluttreview.
 
+## Sensorrettelser og aktiv diagnoseforberedelse
+
+Bruker12.12: «Ja, fiks alt dette. Lag deg et mål». Nytt mål og eksakt
+arbeidsstatus er registrert i policy; dette åpner ingen modellfit.
+Stale current_stage/known_limits/next_action/training_campaign-felt er rettet
+mot fullført originalSCI og WARM/COLD; systemkartet viser aktiv7250kjede.
+
+Integrert256feltfutureperturb er utvidet til alleM5/M15/H1/H4/D1 med
+produksjonseiere. Original4000barsM5fixture/seed/cutoff2500/trendkontroll
+beholdt.5/5PASS26,95s gjennom audit4G/512M; syntaks/diff/fixturebevaringPASS.
+Dette kvalifiserer syntetisk prefixinvarians, ikke kalender/vintage eller edge.
+
+Kalenderkjerne15/15 og privatcaller8/8syntetiske testerPASS; åtteekte små
+originalmetadatafiler og alle relevante nøkkelformer er kontrollert.
+Gradientdiagnosemodus212fokuserte testerPASS,15forwards/45VJP/0updates er
+foreslått på3originalcheckpoints×5kildefasteB96paneler. Ingen ekteNN ennå.
+QUIET4096geometriprobe7,50s: chunk6,667s,87chunk+fixed580,89s, RSS165384KiB.
+Dette er syntetisk timing uten arkivhash/dekompresjon/kalenderarbeid, ingen
+ende-til-endeETA eller minnemargin. Begge genuine diagnoser trenger egenSOURCE,
+fysiskMacbevaring, eksaktadmisjon og preflight. CPUscopens øvrige porter må
+bestå før claim; alle6modell-/treningsporter er fortsattfalse.
+
+Gjenbruk eksisterende frosne outputs til kalenderbetinget pris-AUC og separat
+ACT/QUIETproper-skill. Ren kalenderkjerne og egen eksakt CPU-auditscope
+kvalifiseres før payloadlesing. Deretter bindes samme TRAINpaneler ved faste
+originalcheckpoints og pris-/hjelpetapsgradienter før metodeendring.
+SMC6eierharmonisering avklares etter originalfunksjonsdiagnosen; ikke endre
+modell/provider/loss før sammenligningsgrunnlaget er målt og bevart.
+
 ## Ikke gjort, hindring og neste steg
 
 Alle6treningsporterfalse; active/prepared=None; SCIplanen relanseres aldri.
@@ -73,8 +102,8 @@ negativ transfer og nyttig familie/TF-samvirke er fortsatt ubevist.
 Alle261lokale/5x256TF-felt er rutet;1617feltposter er ikke uavhengige signaler.
 6SMC-aliasers ulike familieeier er en begrunnet, men UANVENDT designkandidat;
 årsaks-/edgegevinst er ikke vist. Ingen endring av modell/provider/loss nå.
-Alle5TFfull256futureperturb er ikke fersktverifisert; kort kildekandidat er
-uanvendt, og originalM5testdekning skal beholdes ved eventuell utvidelse.
+Alle5TFfull256futureperturb er nå syntetisk verifisert med bevart M5dekning;
+ingen fersk fullrådata-/historiskkalenderkvalifikasjon følger.
 
 INITIAL1d5d3308/aksept23f59ce6 og DATA001 er COMPLETE/consumed, bevares.
 17869manglende strictTRAIN-slotter finnes også i originalresponsene; full

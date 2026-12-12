@@ -222,7 +222,7 @@ def test_gradient_launcher_rejects_wrong_or_used_binding(tmp_path, bad):
     assert result.returncode == 75
 
 
-@pytest.mark.parametrize("name", [owner.NAME, owner.OPTIMIZER_NAME])
+@pytest.mark.parametrize("name", [owner.NAME, owner.OPTIMIZER_NAME, owner.PRICE_NAME])
 @pytest.mark.parametrize("preflight", [False, True])
 def test_gradient_launcher_binds_exact_900_870_profile(tmp_path, preflight, name):
     root = tmp_path / "repo"; root.mkdir()
@@ -337,3 +337,92 @@ def test_original_gradient_plan_cannot_use_successor_schema(monkeypatch, tmp_pat
 def test_only_the_two_exact_plan_names_have_execution_specs(name):
     with pytest.raises(RuntimeError): owner.plan_name_spec(name)
     with pytest.raises(RuntimeError): owner.required_limits(name=name)
+
+
+def _price_metadata_plan():
+    return {'name':owner.PRICE_NAME,'schema_version':owner.PRICE_SCHEMA,'kind':owner.KIND,
+        'model_function':owner.PRICE_MODEL_FUNCTION,'profile':owner.PROFILE,'role':owner.ROLE,
+        'stage':owner.PRICE_NAME.lower(),'output_root':str(owner.EVIDENCE/owner.PRICE_NAME),
+        'max_invocations':1,'limits':owner.price_limits(),'execution':owner.execution_profile(),
+        'inputs':{'parent_scientific_plan':copy.deepcopy(owner.PRICE_SCI_PLAN)},
+        'metadata':{'panels':owner.price_panels(),'checkpoint_labels':[c[0] for c in owner.PRICE_CHECKPOINTS],
+            'TRAIN_rows':owner.PRICE_TRAIN_ROWS,'frozen_TRAIN_M':owner.PRICE_GLOBAL_M,
+            'components':list(owner.PRICE_COMPONENTS),'factory_reference_is_new_NN_INITIAL':False},
+        **{k:False for k in ('training_authorized','scientific_fit_authorized','bounded_optimizer_updates_authorized',
+            'M1_used','GC_used','TEST_authorized','TEST_read_allowed','Entry_Exit_broker_orders_spending_promotion_authority')}}
+
+
+def test_price_exact_prebound_original_checkpoints_and_source_clock_panels():
+    p=_price_metadata_plan()
+    assert owner.require_price_plan(p) is p
+    assert [v['canonical_batch'] for v in p['metadata']['panels']]==[0,923,1846,2769,3692]
+    assert p['limits']['NN_forwards']==15 and p['limits']['autograd_grad_calls']==45
+    assert p['limits']['optimizer_updates']==p['limits']['backward_calls']==p['limits']['initial_prediction_archive_decodes']==0
+    with pytest.raises(RuntimeError,match='EXACT_PLAN_NAME'):
+        owner.plan_name_spec(owner.PRICE_NAME)
+
+
+@pytest.mark.parametrize('bad',['function','panel','checkpoint','rows','M','NN','VJP','optimizer',
+    'INITIAL_decode','INITIAL_claim','counterbool','panelbool','training','TEST','resources','parent','name002'])
+def test_price_metadata_rejects_any_extra_or_reselected_work(bad):
+    p=_price_metadata_plan()
+    if bad=='function':p['model_function']='native_m5_low_adverse_mean'
+    elif bad=='panel':p['metadata']['panels'][1]['start']+=1
+    elif bad=='checkpoint':p['metadata']['checkpoint_labels'][1]='CURSOR001792'
+    elif bad=='rows':p['metadata']['TRAIN_rows']-=1
+    elif bad=='M':p['metadata']['frozen_TRAIN_M']-=1
+    elif bad=='NN':p['limits']['NN_forwards']+=1
+    elif bad=='VJP':p['limits']['autograd_grad_calls']+=1
+    elif bad=='optimizer':p['limits']['optimizer_constructions']=1
+    elif bad=='INITIAL_decode':p['limits']['initial_prediction_archive_decodes']=1
+    elif bad=='INITIAL_claim':p['metadata']['factory_reference_is_new_NN_INITIAL']=True
+    elif bad=='counterbool':p['limits']['model_constructions']=True
+    elif bad=='panelbool':p['metadata']['panels'][0]['start']=False
+    elif bad=='training':p['training_authorized']=True
+    elif bad=='TEST':p['TEST_read_allowed']=True
+    elif bad=='resources':p['execution']['memory']='21G'
+    elif bad=='parent':p['inputs']['parent_scientific_plan']['sha256']='f'*64
+    elif bad=='name002':p['name']=p['name'].replace('_001','_002')
+    with pytest.raises(RuntimeError,match='M5_GRADIENT_EXECUTION_PRICE_'):
+        owner.require_price_plan(p)
+
+
+@pytest.mark.parametrize('preflight',[False,True])
+def test_price_execution_uses_same_guards_and_exact_CLI_without_optimizer(monkeypatch,tmp_path,preflight):
+    monkeypatch.setattr(owner,'EVIDENCE',tmp_path)
+    plan=_price_metadata_plan();plan['metadata']['runtime']={'observed_utc':'planned','version':'fixed'}
+    path=tmp_path/(owner.PRICE_NAME+'_PLAN.json');path.write_text(json.dumps(plan))
+    sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    bound={'plan_value':plan,'output_root':plan['output_root'],'preflight':preflight,
+        'plan':{'path':str(path),'sha256':sha},'policy':{'path':'/tmp/policy.json','sha256':'0'*64},
+        'payload_guard':{},'live_runtime':{'observed_utc':'live','version':'fixed'}}
+    events=[]
+    def trainer():events.append('resource');return {}
+    def power(value):
+        assert value is bound;events.append('power')
+        return {'exact_power_verified_before_NN':True,'target_power_limit_w':200}
+    argv=[str(REPO/owner.WORKER),'--plan-json',str(path),'--plan-sha256',sha]+(['--preflight']if preflight else[])
+    result=owner.require_price_execution(path,sha,bound_metadata=bound,
+        environ=owner.environment_binding(path,sha),argv=argv,executable=str(REPO/'.venv/bin/python'),
+        cwd=REPO,trainer_check=trainer,power_check=power)
+    assert events==['resource','power'] and result['forward_limit']==15
+    assert result['autograd_grad_call_limit']==45 and result['optimizer_update_limit']==0
+    events.clear()
+    with pytest.raises(RuntimeError,match='PRICE_CLI'):
+        owner.require_price_execution(path,sha,bound_metadata=bound,
+            environ=owner.environment_binding(path,sha),argv=argv+['--fit'],executable=str(REPO/'.venv/bin/python'),
+            cwd=REPO,trainer_check=trainer,power_check=power)
+    assert events==[]
+
+
+@pytest.mark.parametrize('bad',['002','function','memory'])
+def test_price_launcher_rejects_unadmitted_name_function_or_raised_resources(tmp_path,bad):
+    root=tmp_path/'repo';root.mkdir();evidence=tmp_path/'evidence';evidence.mkdir()
+    name=owner.PRICE_NAME if bad!='002' else owner.PRICE_NAME.removesuffix('_001')+'_002'
+    path=evidence/(name+'_PLAN.json');path.write_text('{}');sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    python=str(root/'.venv/bin/python');module=owner.MODULE if bad!='function' else 'gx1.audit.native_m5_price_fact_study_v1'
+    args=[python,'-m',module,'--plan-json',str(path),'--plan-sha256',sha]
+    script=_fragment('MATCHERS').replace(str(owner.EVIDENCE),str(evidence))
+    setup=f'REPO_ROOT={shlex.quote(str(root))}\nCANONICAL_TRAINER_PYTHON={shlex.quote(python)}\nJOB_CLASS=trainer\nMEM={"21G" if bad=="memory" else "20G"}\nSWAP=512M\nATTENDED_SMOKE=false\nCUDA_PRODUCER_GUARD=false\nPOWER_BENCHMARK_SCOPE_JSON=\nPOWER_BENCHMARK_SCOPE_SHA256=\n'
+    result=subprocess.run(['bash','-c','set -euo pipefail\n'+setup+script+'\nconfigure_m5_low_adverse_gradient_diagnosis '+shlex.join(args)],cwd=root,capture_output=True,text=True)
+    assert result.returncode==75
