@@ -50,6 +50,9 @@ ABLATION_TRAINING_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_WARM_COLD_SOURCE_SCOPE
 ABLATION_SCI_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_001.json'
 ABLATION_TRAINING_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_training_execution_20261212_001.py'
 ABLATION_SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_001.py'
+ABLATION_SCI_002_NAME='M5_PRICE_FACT_AUX0_SCI_20261212_002'
+ABLATION_SCI_002_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_002.json'
+ABLATION_SCI_002_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_002.py'
 ABLATION_COLD_RECOVERY_NAME='M5_PRICE_FACT_AUX0_COLD_20261212_002'
 ABLATION_COLD_RECOVERY_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_COLD_RECOVERY_SOURCE_SCOPE_20261212_002.json'
 ABLATION_COLD_RECOVERY_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_cold_recovery_execution_20261212_002.py'
@@ -370,7 +373,15 @@ def is_ablation_training(plan):
     if not (is_price_fact(plan)and plan.get('schema_version')==TRAINING_SCHEMA):
         return False
     role=plan.get('role')
-    return type(role)is str and role in ABLATION_TRAINING_NAMES and plan.get('name')==ABLATION_TRAINING_NAMES[role]
+    return type(role)is str and role in ABLATION_TRAINING_NAMES and (
+        plan.get('name')==ABLATION_TRAINING_NAMES[role]
+        or role=='scientific' and plan.get('name')==ABLATION_SCI_002_NAME)
+
+
+def _ablation_scientific_paths(name):
+    if name==ABLATION_SCI_002_NAME:
+        return ABLATION_SCI_002_SCOPE_PATH,ABLATION_SCI_002_GUARD_PATH
+    return ABLATION_SCI_SCOPE_PATH,ABLATION_SCI_GUARD_PATH
 
 
 def _require_ablation_training_objective(value):
@@ -402,13 +413,16 @@ def ablation_training_scope(plan):
     recovery=is_ablation_cold_recovery(plan)
     if recovery:
         expected_path=ABLATION_COLD_RECOVERY_SCOPE_PATH
+    elif scientific:
+        expected_path,_=_ablation_scientific_paths(plan['name'])
     else:
-        expected_path=ABLATION_SCI_SCOPE_PATH if scientific else ABLATION_TRAINING_SCOPE_PATH
+        expected_path=ABLATION_TRAINING_SCOPE_PATH
     scope_ref=typed_ref(plan['inputs']['scope_authorization'])
     need(scope_ref['path']==str(expected_path),'EXACT_ABLATION_TRAINING_SCOPE_PATH')
     scope=read_ref(scope_ref)
     roles=(plan['role'],) if scientific or recovery else TRAINING_ROLES
-    names={'cold':ABLATION_COLD_RECOVERY_NAME} if recovery else {role:ABLATION_TRAINING_NAMES[role]for role in roles}
+    names={plan['role']:plan['name']} if scientific or recovery else {
+        role:ABLATION_TRAINING_NAMES[role]for role in roles}
     closed=('execution_authorized','genuine_payload_reads_authorized',
         'genuine_native_model_or_optimizer_work_authorized','training_authorized',
         'bounded_optimizer_updates_authorized','scientific_fit_authorized','heavy_payload_authorized',
@@ -446,8 +460,7 @@ def training_output_names(role):
 def training_physical_io(plan):
     need(is_price_training(plan)or is_price_scientific(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
     role=plan['role']
-    names=ABLATION_TRAINING_NAMES if is_ablation_training(plan) else TRAINING_NAMES
-    name=ABLATION_COLD_RECOVERY_NAME if is_ablation_cold_recovery(plan) else names[role]
+    name=plan['name'] if is_ablation_training(plan) else TRAINING_NAMES[role]
     need(plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'TRAINING_IO_IDENTITY')
     paths={plan['inputs'][key]['path']:opens for key,opens in(('feature_archive',4),('target_arrays',3),
         ('direction_path_target_arrays',3),('price_fact_target_arrays',3),('initial_prediction',3))}
@@ -578,8 +591,10 @@ def _ablation_training_guard(plan,path):
     if is_ablation_cold_recovery(plan):
         validate_ablation_cold_recovery(plan,scope,q)
         expected_path=ABLATION_COLD_RECOVERY_GUARD_PATH
+    elif role=='scientific':
+        _,expected_path=_ablation_scientific_paths(name)
     else:
-        expected_path=ABLATION_SCI_GUARD_PATH if role=='scientific' else ABLATION_TRAINING_GUARD_PATH
+        expected_path=ABLATION_TRAINING_GUARD_PATH
     guard_path=Path(binding['path'])
     need(guard_path==expected_path and guard_path.is_file()and not guard_path.is_symlink()
         and guard_path.resolve()==guard_path,'EXACT_ABLATION_PRIVATE_GUARD_PATH')
@@ -620,7 +635,7 @@ def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
 def is_price_scientific(plan):
     return (type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
         and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')=='scientific'
-        and plan.get('name')in(SCI_NAME,ABLATION_TRAINING_NAMES['scientific']))
+        and plan.get('name')in(SCI_NAME,ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME))
 
 
 def scientific_execution_profile(plan=None):
