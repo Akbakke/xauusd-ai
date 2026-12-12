@@ -53,6 +53,10 @@ ABLATION_SCI_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261
 ABLATION_SCI_002_NAME='M5_PRICE_FACT_AUX0_SCI_20261212_002'
 ABLATION_SCI_002_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_002.json'
 ABLATION_SCI_002_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_002.py'
+ABLATION_SCI_003_NAME='M5_PRICE_FACT_AUX0_SCI_20261212_003'
+ABLATION_SCI_003_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_20261212_003.json'
+ABLATION_SCI_003_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_003.py'
+ABLATION_SCI_NAMES=(ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME,ABLATION_SCI_003_NAME)
 ABLATION_COLD_RECOVERY_NAME='M5_PRICE_FACT_AUX0_COLD_20261212_002'
 ABLATION_COLD_RECOVERY_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_COLD_RECOVERY_SOURCE_SCOPE_20261212_002.json'
 ABLATION_COLD_RECOVERY_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_cold_recovery_execution_20261212_002.py'
@@ -375,13 +379,15 @@ def is_ablation_training(plan):
     role=plan.get('role')
     return type(role)is str and role in ABLATION_TRAINING_NAMES and (
         plan.get('name')==ABLATION_TRAINING_NAMES[role]
-        or role=='scientific' and plan.get('name')==ABLATION_SCI_002_NAME)
+        or role=='scientific' and plan.get('name')in ABLATION_SCI_NAMES)
 
 
 def _ablation_scientific_paths(name):
-    if name==ABLATION_SCI_002_NAME:
-        return ABLATION_SCI_002_SCOPE_PATH,ABLATION_SCI_002_GUARD_PATH
-    return ABLATION_SCI_SCOPE_PATH,ABLATION_SCI_GUARD_PATH
+    return {
+        ABLATION_TRAINING_NAMES['scientific']:(ABLATION_SCI_SCOPE_PATH,ABLATION_SCI_GUARD_PATH),
+        ABLATION_SCI_002_NAME:(ABLATION_SCI_002_SCOPE_PATH,ABLATION_SCI_002_GUARD_PATH),
+        ABLATION_SCI_003_NAME:(ABLATION_SCI_003_SCOPE_PATH,ABLATION_SCI_003_GUARD_PATH),
+    }[name]
 
 
 def _require_ablation_training_objective(value):
@@ -635,7 +641,7 @@ def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
 def is_price_scientific(plan):
     return (type(plan)is dict and plan.get('schema_version')==TRAINING_SCHEMA
         and plan.get('model_function')==MODEL_FUNCTION and plan.get('role')=='scientific'
-        and plan.get('name')in(SCI_NAME,ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME))
+        and plan.get('name')in(SCI_NAME,*ABLATION_SCI_NAMES))
 
 
 def scientific_execution_profile(plan=None):
