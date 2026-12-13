@@ -1,104 +1,136 @@
-# CURRENT HANDOVER — H1 CPU-kontroll fullført
+# CURRENT HANDOVER — Fem tidsrammer målt, H1/M5-referanse verifisert
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 13.12.2026
+## Aktivt mål 13.12.2026
 
-`M5_H1_DYNAMIC_LINEAR_20261213_001` er COMPLETE og forbrukt etter 743,2 s
-fra claim til resultat. Én CPU-jobb med én numerisk tråd. Windows-boot 36
-og all-WSL-tomgang er verifisert. Den første kontrollen etter omstart
-fant fortsatt oppstartsprosesser. En ny observasjon besto på samme boot.
-Plan 7252628d, RESULT c51fc16d, TERMINAL 01d4ec93. Verifiserte lokale
-arkivkvitteringer i E har SOURCE 29 medlemmer (98a94852) og FINAL 8
-medlemmer (a5e09f92). Eksakt terminalhash og artefaktstier står i policy.
-Treningsportene er stengt, og juli 2026-TEST er forseglet.
+Fem kausale strømmer, M5, M15, H1, H4 og D1, skal bidra til sannsynligheter
+for OPP, NED og QUIET. Hver ramme trenger særskilt fasit og målt gevinst.
+Uenighet mellom tidsrammer er tillatt og kan selv være informativ.
+Alle åtte genuine familier og D1-konteksten bevares. Samspill er målt
+deskriptivt på alle tidsrammene, mens den fryste prognosegevinsten så langt
+gjelder M5-kontekst i H1-prognosen. Treningsportene er lukket.
+Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
 
-Tre ekspanderende fold med fit fra 2021 og egne skåringsår 2023–2025.
-Fit og skåring utelot de siste 60 minuttene ved hver relevant årsgrense
-slik at H1-fasiten var moden før neste vindu. Matrisen har 354 550
-kildeissues og 1 620 rå snapshotfelt fra alle fem native tidsrammer.
-Skalering, to logistiske L2-hoder, prior og persistens ble estimert
-kun i treningsdelen av hver fold. Persistens estimerte overganger fra kjent
-H1-tilstand ved issue og falt tilbake på fit-prior ved ukjent tilstand.
-Aktivitet ble skåret på kjent aktivitet, retning på kjent aktiv side,
-og de tre klassene samlet på identisk kjent støtte for alle armer.
+## Krysskontroll av alle fem tidsrammer
 
-| Skåringsår | Fit-rader | Skåringsrader | OPP | NED | QUIET | Aktiv, side ukjent | Aktivitet ukjent |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2023 | 141736 | 70684 | 28662 | 28155 | 10115 | 668 | 3084 |
-| 2024 | 212420 | 71208 | 31070 | 27267 | 9110 | 653 | 3108 |
-| 2025 | 283628 | 70922 | 33968 | 26995 | 6387 | 465 | 3107 |
+212 284 modne issues i 2023–2025 med felles 1 440-minutters purge.
+Brukte de kanoniske framtidige tilstandene ved 5, 15, 60, 240 og 1 440
+minutter. Alle 20 rettede par sammenlignes innen kjent aktiv nåside
+på målt TF. Differansen er framtidig OPP-andel med kontekst i OPP
+minus samme andel med kontekst i NED. Det ble verifisert eksakte
+framtidige endepunkter og separate aktivitets-/sidemasker.
 
-
-| År | Arm | Felles NLL | Felles Brier | OPP AP | NED AP | QUIET AP | Aktiv side-AUC |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2023 | Logistisk | 1.7240 | 0.8777 | 0.4693 | 0.4666 | 0.3271 | 0.5188 |
-| 2023 | Fryst fit-prior | 1.0141 | 0.6173 | 0.4282 | 0.4207 | 0.1511 | 0.5000 |
-| 2023 | Persistens | 0.9874 | 0.6043 | 0.4614 | 0.4579 | 0.2539 | 0.5379 |
-| 2024 | Logistisk | 1.0835 | 0.6666 | 0.4976 | 0.4167 | 0.3736 | 0.5019 |
-| 2024 | Fryst fit-prior | 0.9946 | 0.6070 | 0.4607 | 0.4043 | 0.1351 | 0.5000 |
-| 2024 | Persistens | 0.9642 | 0.5932 | 0.4968 | 0.4378 | 0.2419 | 0.5366 |
-| 2025 | Logistisk | 1.1180 | 0.7006 | 0.5204 | 0.4208 | 0.2480 | 0.5072 |
-| 2025 | Fryst fit-prior | 0.9471 | 0.5818 | 0.5044 | 0.4008 | 0.0948 | 0.5000 |
-| 2025 | Persistens | 0.9285 | 0.5747 | 0.5280 | 0.4292 | 0.1423 | 0.5406 |
+| Målt TF | Horisont i minutter | OPP | NED | QUIET | Aktiv, side ukjent | Aktivitet ukjent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M5 | 5 | 99932 | 94690 | 16278 | 602 | 782 |
+| M15 | 15 | 95618 | 88543 | 24994 | 805 | 2324 |
+| H1 | 60 | 93491 | 82171 | 25561 | 1786 | 9275 |
+| H4 | 240 | 91203 | 73221 | 10773 | 12889 | 24198 |
+| D1 | 1440 | 41714 | 34943 | 0 | 86248 | 49379 |
 
 
-Den forhåndsbundne beslutningsregelen krevde begge konvergerte hoder og
-gevinst på alle fem kriterier mot begge referanser i hvert år. Ingen
-fold besto. Retningshodet nådde 500 iterasjoner i alle tre foldene.
-Selv de deskriptive retningsskårene var under persistens i alle år.
-Modellen tapte felles NLL og Brier mot begge referanser hvert år.
-Mot persistens vant den NLL i 2/52, 10/53 og 7/53 uker. Modellen
-valgte alle tre klasser i hvert år. OPP-andelen ved argmax var 26,7 %,
-50,7 % og 27,7 % på kjent felles støtte. Begge aktive sider forekom
-i stort antall i alle tre år.
+Ti av 20 par hadde samme fortegn i alle tre år og begge nåsider.
+Ni hadde også flertall i sammenlignbare uker i hvert av de seks
+år–nåside-strataene. Eksempler på min–maks over de seks strataene
 
-Aktivitetshodet konvergerte. QUIET AP slo begge referanser i alle
-tre år. Aktivitetens NLL alene tapte mot persistens i alle tre år,
-og Brier slo persistens kun i 2024 (0,10793 mot 0,10877).
-Rangeringen gir en avgrenset aktivitetshypotese. Det er fortsatt
-uavklart hva en konvergert retningsmodell kunne oppnådd. Ingen
-større modell, juni-skåring eller økonomisk replay er innrømmet
-for denne kandidaten.
+| Kontekst → målt TF | Endring i OPP-andel |
+| --- | ---: |
+| H4 → M5 | -2,12 til -0,30 pp |
+| M5 → M15 | +11,94 til +14,95 pp |
+| M15 → H1 | +4,10 til +8,37 pp |
+| H4 → H1 | -6,10 til -1,20 pp |
+| H1 → H4 | +1,76 til +5,55 pp |
 
-## Skjevheten i tidligere matchet juni-DEV
 
-AUX0s 100 % OPP-valg besto da session/regime-vekten ble satt tilbake
-til INITIAL (98,39 % til 20,05 %) og da eksplisitte biasledd ble
-tilbakestilt. Gaten fjernet 0,001478 av gjennomsnittlig oppoverskift
-på 0,144785 logit. Finalhodets projeksjon av den lærte representasjonen
-bidro fortsatt med 0,142057 etter gateinngrepet. Kontrollen isolerer
-et bidrag gjennom projeksjonen, uten å etablere at en enkelt konstant
-offset forklarer alle rader.
+D1 hadde 771 kjente QUIET-nåtilstander, men null kjente QUIET-utfall
+ved +1 440 min i skåringspopulasjonen. Ingen D1-kobling hadde stabilt
+fortegn i alle tre år og begge nåsider. D1 beholdes. Skill uløste
+endepunkter fra gap-sensur og skalaeffekt før denne fasiten endres.
+De 20 sammenhengene er observasjoner. Prognosegevinst for en
+lært fem-TF-modell må fortsatt måles med fryste foldreferanser.
 
-På de fem frosne TRAIN-panelene var session/regime allerede på
-91,40 % i oktober 2023. Den matchede kalenderflettingen reduserte
-gjennomsnittlig W·h fra +0,15700 til +0,05681, mens juni fortsatt ga
-100 % OPP og AUC falt fra 0,488036 til 0,429518. Fasit var 39,30 %
-OPP. Rekkefølge påvirket nivået, og endringen ga ingen kvalifisert
-retningsgevinst. Tidligere kontrollplaner står som forbrukt i
-NEXT_RUN_POLICY.json. Se [matchet AUX0](docs/PRICE_FACT_AUX0_CONTROL_20261213.md)
-og [læringsmetoden](docs/NATIVE_LEARNING.md).
+## H1/M5-prognose og hvorfor den eldre piloten feilet
 
-## Gjenværende blokkering
+En separat empirisk prognose justerte H1-persistens med fire M5/H1-sidepar.
+H1-aktivitet og QUIET-sannsynlighet var identiske med persistens.
+Opptelling fra tidligere modne rader ga gevinst mot begge referanser i
+alle tre utviklingsår 2023–2025. Frosne sannsynligheter lært gjennom
+2024 ble deretter brukt uten refit på 28 874 rader januar–mai 2026.
+Perioden var ny for disse parameterne og tidligere brukt som DEV
+for prosjektets andre fasit og epokevalg.
 
-Retningsgevinst utover persistens må demonstreres i kronologisk DEV
-før den kan begrunne et større forsøk eller økonomisk kontroll.
-Denne piloten brukte snapshots, et fast 60-minuttersmål og en
-ikke-konvergert retningsløsning. Den avgjør derfor verken verdien
-av de fulle native sekvensene eller den langsiktige GX1-oppgaven.
-En egen aktivitetshypotese må måles på probabilistisk gevinst
-utover persistens før den eventuelt inngår i en handlingsregel.
+| Januar–mai 2026, kjent aktiv side | Fryst prior | H1-persistens | H1 med M5 |
+| --- | ---: | ---: | ---: |
+| AUC | 0,50000 | 0,54522 | 0,55695 |
+| OPP AP | 0,53612 | 0,56094 | 0,57527 |
+| NED AP | 0,46388 | 0,49161 | 0,50278 |
+| Log loss | 0,69140 | 0,68782 | 0,68609 |
+| Brier | 0,24913 | 0,24734 | 0,24648 |
 
-Bevar alle genuine åtte familier, fem tidsrammer og D1/makro-kontekst.
-EXACT_ZERO, QUIET/FLAT og UNKNOWN er separate. Historisk kalender/as-of
-og første publiserte makroversjon har fortsatt ukjent dekning.
-M1 er utenfor scope. GC/MBP og eksterne makrovariabler utsettes.
-Juni 2026 er gjenbrukt DEV. TEST fra 2026-07-01 er forseglet.
-Ingen live/paper, broker/ordre, spending eller promotion.
-Beregningshorisonten er ingen handelsregel.
+
+Alle sju forhåndsbundne kriterier samlet bestod. Retnings-NLL og Brier
+slo persistens i fem av fem måneder og retnings-NLL i 17 av 22 uker.
+Harde felles klassevalg var fortsatt 74,35 % OPP og 0 % QUIET.
+M5/H1-referansen kvalifiserer som en liten prognoseforbedring på
+gjenbrukt DEV. Handelskvalitet, uavhengig bekreftelse og sammenlignbar
+gevinst på alle fem tidsrammer er ubevist.
+
+- På identisk kjent støtte hadde den dynamiske H1-tilstanden motsatt
+  fortegn av netto M5-prisforandring gjennom neste time i 19,2–20,6 %
+  av de sammenhengende, ikke-null tilfellene i hvert år.
+- Den logistiske snapshot-piloten ga 75 eksakte kontekstduplikater.
+  L2-straffen for samlet koeffisient på hvert slikt felt ble halvert.
+  Seks SMC-tilstander ble dessuten lagt inn som ordnede tallkoder.
+  Retningsfit traff 500 iterasjoner i alle år. Effektene av å rette
+  disse konkrete input- og solverbegrensningene er ikke isolert.
+- Selv en etterpå optimalisert konstant sannsynlighetsjustering per
+  uke ville gitt dårligere retnings-Brier enn persistens alle tre år.
+  Aktivitet forklarte 64,5 % av ekstra felles NLL i 2023.
+  Retningshodet forklarte 96,1 % i 2024 og 86,1 % i 2025.
+- Native AUX0s 100 % OPP i juni besto ved autentisert gate- og
+  biasinngrep. Projeksjonen av lært representasjon bidro med +0,142057
+  logit etter gateinngrepet. Kalenderfletting dempet nivåskiftet
+  og svekket rangeringen. AUX0s dynamiske H1-hode hadde null
+  hjelpetapsgradient. Se [matchet AUX0](docs/PRICE_FACT_AUX0_CONTROL_20261213.md).
+
+## Verifiserte kvitteringer
+
+Alle kjøringer er komplette og forbrukt. Fullstendige hasher og
+stier står i NEXT_RUN_POLICY.json. Lokale SOURCE- og FINAL-arkiv ble
+verifisert ved fysisk tilbakelesing, på samme disk i WSL.
+
+| Kjøring | Resultat | Terminal | SOURCE / FINAL | Jobbtid |
+| --- | --- | --- | --- | ---: |
+| H1 mål og feil | `95e3f4ec` | `f8c331f6` | `ebce083b` / `69b8a217` | 15.1 s |
+| H1/M5 prefix-opptelling | `17d416db` | `5b95c0a6` | `fdfb6f2a` / `bab82a00` | 23.1 s |
+| H1/M5 frossen senere DEV | `30131bf1` | `dda340ae` | `be034869` / `a386a0c4` | 28.5 s |
+| Fem TF, 20 par | `8f977b05` | `8eaccbc5` | `6bf2832f` / `b87e1911` | 12.0 s |
+
+
+H1/M5-fitten hadde eksakt fysisk boot 37 med godkjent tomgang.
+De øvrige tre kontrollene hadde null fit og null modellforwards.
+H1-auditens originale prosesslogg er bevart ved siden av FINAL,
+som inneholder de immutabelt verifiserte JSON-resultatene.
+
+## Neste avgrensede beslutning
+
+Bruk alle fire andre tidsrammers kausale kontekst per prognosehode
+i én forhåndsbundet, enkel fem-TF-kontroll. Fryst egen-persistens
+og prior på samme rader er referansene. Sammenlign probabilistisk
+gevinst per TF og mål hver kontekststrøms bidrag med samme oppsett.
+Skår både fortsettelse og vending sammen med separat prisfortegn.
+Ingen ny native fit er innrømmet. Fem native query-punkter er en
+kortkontroll. Fullt 5–1 440-minutters domene og genuine sekvenser
+forblir del av målet. Metoden eies av [NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md).
+
+M1 er utenfor scope. GC/MBP og eksterne makrovariabler er utsatt.
+EXACT_ZERO, QUIET/FLAT og UNKNOWN holdes atskilt. Historisk kalender
+og første publiserte makroversjon har ukjent dekning. Beregningshorisont
+styrer ingen handel. TEST, live/paper, broker/ordre, spending og promotion
+er stengt.
 
 ## Oppryddingsgrense og drift
 
