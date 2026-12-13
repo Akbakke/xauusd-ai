@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "current_activity": "FIVE_TF_LATER_COMPLETE_PARTIAL_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "current_stage": "FIVE_TF_LATER_COMPLETE_PARTIAL_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1978,6 +1978,7 @@
         "training_authorized": false
       },
       "direction_probability_goal": {
+        "D1_quiet_observability_diagnosed": true,
         "TEST_authorized": false,
         "economic_edge_proven": false,
         "five_timeframe_diagnostic": {
@@ -1987,6 +1988,10 @@
         "five_timeframe_fit": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/RESULT.json",
           "sha256": "744bf8df89008ee17af930ebed104ffb48f349b482a89f9c22a27d6fcba2ebe4"
+        },
+        "five_timeframe_frozen_later": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001/RESULT.json",
+          "sha256": "637be5752ba42afdf8269a3b09fd65ce1a20999a5e73349a7e29347b6f8284bc"
         },
         "five_timeframe_newton_fit": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/RESULT.json",
@@ -2004,8 +2009,14 @@
           "H4",
           "D1"
         ],
+        "genuine_native_feature_forecast_still_required": true,
         "native_predictive_gain_proven": false,
         "objective": "Five cooperating native M5/M15/H1/H4/D1 streams with calibrated OPP/NED/QUIET probabilities on later chronological development.",
+        "passed_original_and_later_side_gates": [
+          "H1",
+          "M15",
+          "M5"
+        ],
         "qualified_two_timeframe_probability_reference": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_M5_LATER_DEV_20261213_001/RESULT.json",
           "sha256": "30131bf1f87124ec7b9fa67ee7e19fd34487cf4fff1757a85e0e1060a081924e"
@@ -2204,7 +2215,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve all five clocks. Use the paired side and attribution records to isolate the failed criteria, and qualify the smallest measured follow-up for D1 observation support and weak forecast heads.",
+      "next_action": "Isolate D1 clock observability against exact source provenance, and H4 era transfer, before a new target or native fit. Keep the converged all-five frozen reference and score distinct timeframes and price/turn outcomes without opening TEST.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2235,7 +2246,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-13T20:12:16.838162+00:00",
+      "observed_utc": "2026-12-13T20:16:09.753283+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2454,7 +2465,7 @@
           "training_authorized": false
         }
       },
-      "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "status": "FIVE_TF_LATER_COMPLETE_PARTIAL_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2499,16 +2510,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/TERMINAL.json",
-      "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001/TERMINAL.json",
+      "sha256": "fa09e886d647c110ce4f6f85cc6efecb84c9a9bdbd837d5b51a62624c4476cf7"
     },
     "latest_terminal_evidence_gaps": [
-      "No untouched development, native learned exploitation or economic score from this control."
+      "Full native-feature and all-timeframe skill, untouched development and economics remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Five-TF joint context reference, previously used 2023\u20132025 DEV and source-bound D1 support",
+    "latest_terminal_evidence_scope": "All five converged frozen side heads on Jan-May 2026 reused development",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_cpu_five_tf_probability_fit",
-    "observed_utc": "2026-12-13T20:12:16.838162+00:00",
+    "latest_terminal_role": "offline_five_tf_frozen_later_dev",
+    "observed_utc": "2026-12-13T20:16:09.753283+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2636,7 +2647,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "status": "FIVE_TF_LATER_COMPLETE_PARTIAL_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2700,6 +2711,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/TERMINAL.json",
       "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"
+    }
+  },
+  "m5_five_tf_later_dev_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001_FINAL.receipt.json",
+      "sha256": "035bf68521f5c7f0100ba751dab732c91c95bd1b947b966d50e244f25a93b4b5"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001_SOURCE.receipt.json",
+      "sha256": "5f67eadc8597c46c29e83a69a7dd0a956794eb2fd5acfedacb6aa1fc60eb6936"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001_PLAN.json",
+      "sha256": "8fa57908c19f3e5e2ca369ff08c5051e240018faafc5886a84e2a484b30cf478"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001_PREFLIGHT.json",
+      "sha256": "69846fc46bf0ea52380f1e8c5a52f2ca0ff5367e98b65cb728775b00b2507d7f"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001/RESULT.json",
+      "sha256": "637be5752ba42afdf8269a3b09fd65ce1a20999a5e73349a7e29347b6f8284bc"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_LATER_DEV_20261213_001/TERMINAL.json",
+      "sha256": "fa09e886d647c110ce4f6f85cc6efecb84c9a9bdbd837d5b51a62624c4476cf7"
     }
   },
   "m5_five_tf_newton_20261213_001": {
@@ -4019,14 +4064,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve all five clocks. Use the paired side and attribution records to isolate the failed criteria, and qualify the smallest measured follow-up for D1 observation support and weak forecast heads.",
-  "observed_utc": "2026-12-13T20:12:16.838162+00:00",
+  "next_action": "Isolate D1 clock observability against exact source provenance, and H4 era transfer, before a new target or native fit. Keep the converged all-five frozen reference and score distinct timeframes and price/turn outcomes without opening TEST.",
+  "observed_utc": "2026-12-13T20:16:09.753283+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
+  "status": "FIVE_TF_LATER_COMPLETE_PARTIAL_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }

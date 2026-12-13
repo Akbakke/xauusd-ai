@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Fem-TF-prognose målt og D1-fasit forklart
+# CURRENT HANDOVER — Frosne fem-TF-prognoser vurdert og D1-fasit forklart
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -11,9 +11,39 @@ for OPP, NED og QUIET. Hver ramme trenger særskilt fasit og målt gevinst.
 Uenighet mellom tidsrammer er tillatt og kan selv være informativ.
 Alle åtte genuine familier og D1-konteksten bevares. Samspill er målt
 deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
-skåret, med godkjent retningsgevinst for M5, M15 og H1 etter solver-kontroll.
+skåret. M5, M15 og H1 består både fold-kontrollen og senere frossen DEV.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Frossen senere fem-TF-skåring
+
+Alle fem prognosehoder og begge referanser ble fryst fra 2025-folden,
+med fit kun på modne rader gjennom 2024. Skåret 28 335 av 28 910
+issues i januar–mai 2026 med 1 440-minutters modning innen hver
+måned. Ingen refit eller terskelendring. Perioden er senere for
+denne kandidatens parametre og tidligere brukt som prosjekt-DEV.
+
+| Mål-TF | Gevinst i log loss mot persistens | AUC-gevinst | Måneder med bedre log loss og Brier | Bestått 2023–25 og senere DEV |
+| --- | ---: | ---: | ---: | --- |
+| M5 | +0,00215 | +0,00695 | 5/5 | Ja |
+| M15 | +0,00932 | +0,02950 | 5/5 | Ja |
+| H1 | +0,00247 | +0,02171 | 5/5 | Ja |
+| H4 | +0,00275 | +0,01974 | 4/5 | Nei |
+| D1 | -0,00633 | -0,03276 | 1/5 | Nei |
+
+
+H4 besto senere DEV alene, med svakere historisk stabilitet.
+D1 beholdt null QUIET-støtte og tapte på begge proper scores og
+rangering. D1 beholdes som input. Den fryste utelatelsesdiagnosen
+på de tre tidligere foldene viser positivt D1-bidrag til alle fire
+andre prognosehoder. Dette er avhengighet i den felles prognosen,
+uten separat refit eller årsakspåstand.
+
+Frossen fem-TF-kjøring er COMPLETE og forbrukt. Jobbtid 27,2 s på
+CPU, null refit. RESULT 637be575, TERMINAL fa09e886, SOURCE 5f67eadc
+og FINAL 035bf685. Modellens aktive kontekst er kanoniske
+markedstilstander. Prognosegevinst fra hele native feature- og
+sekvenskjeden er fortsatt ubevist. TEST forble forseglet.
 
 ## Matchet fem-TF-prognose på 2023–2025
 
@@ -183,13 +213,14 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Frys alle fem Newton-hoder og begge referanser fra 2025-foldens
-fit gjennom 2024. Evaluer januar–mai 2026 med felles
-1 440-minutters modning før hvert månedsskifte og uten refit.
-Perioden er senere for kandidaten og tidligere brukt som prosjekt-DEV.
-D1-klokkefunnet gir grunnlag for en egen fasitkandidat som bevarer
-genuint observerte vinduer og skiller dokumentert stenging fra
-uavklarte hull.
+Bruk den konvergerte fem-TF-referansen som sammenligning.
+Kvalifiser D1-observasjonsklokken mot faktisk kildeproveniens.
+En egen fasitkandidat må bevare genuint observerte vinduer og skille
+dokumentert stenging fra uavklarte hull. Isoler også hvorfor H4
+varierer mellom historiske perioder. Deretter skal de genuine
+native feature- og sekvensrutene kontrolleres på samme kausale
+scorepopulasjoner. Evaluer retningsforløp og separat prisfortegn
+uten å åpne TEST.
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters
 domene og genuine sekvenser forblir del av målet. Metoden eies av
