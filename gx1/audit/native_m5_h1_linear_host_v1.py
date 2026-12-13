@@ -18,6 +18,7 @@ from gx1.audit import native_m5_price_fact_order_codex_identity_v1 as codex
 from gx1.audit import native_m5_price_fact_order_host_v1 as host
 
 REPO, EVIDENCE, POLICY = host.REPO, host.EVIDENCE, host.POLICY
+read, file_ref, publish, git = host.read, host.file_ref, host.publish, host.git
 NAME = "M5_H1_DYNAMIC_LINEAR_20261213_001"
 POLICY_KEY = "h1_dynamic_linear_control"
 SCHEMA = "gx1_native_m5_h1_linear_host_v1"
