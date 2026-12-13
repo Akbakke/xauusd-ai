@@ -21,6 +21,7 @@ SIDE_METRICS = {"NLL": -1, "Brier": -1, "positive_AP": 1, "negative_AP": 1, "pos
 JOINT_METRICS = {"NLL": -1, "Brier": -1}
 CODE_SHAPE = (len(STATES),) * len(TIMEFRAMES)
 TRUTH_TABLE = np.column_stack(np.unravel_index(np.arange(np.prod(CODE_SHAPE)), CODE_SHAPE))
+COEFFICIENT_ORDER = "context TF axis excluding target, own state, non-UNKNOWN context state"
 
 
 def _require(ok, field):
@@ -271,7 +272,169 @@ def evaluate(a, *, optimizer="lbfgs"):
     return {"schema_version": "gx1_five_tf_residual_probability_v1", "folds": folds,
             "target_leads_minutes": links.LEADS, "maturity_purge_minutes": links.PURGE_NS // clock.MINUTE_NS,
             "optimizer": _optimizer_report(optimizer),
-            "state_axis": list(STATES), "coefficient_block_order": "context TF axis excluding target, own state, non-UNKNOWN context state",
+            "state_axis": list(STATES), "coefficient_block_order": COEFFICIENT_ORDER,
             "side_qualified_all_years": {tf: all(f["targets"][tf]["strict_side_gain_over_both"] for f in folds.values())
                                          for tf in TIMEFRAMES},
             "native_training": False, "test_data_used": False}
+
+
+LATER_MONTHS = tuple(f"2026-{month:02d}" for month in range(1, 6))
+FROZEN_FOLD = "2025"
+
+
+def _frozen_transition(reference, known, positive):
+    saved_prior = reference["prior_probability"]
+    if known == positive:
+        _require(known > 0 and reference == {
+            "prior_probability": 1.0, "rule": "all_known_prefix_activity_active",
+        }, "EXACT_ALL_ACTIVE_FROZEN_REFERENCE")
+        return None, None
+    _require(0 < positive < known and saved_prior == positive / known, "FROZEN_PRIOR_COUNTS")
+    table = reference["persistence"]
+    _require(set(table) == set(STATES)
+             and sum(x["known_outcomes"] for x in table.values()) == known
+             and sum(x["positive_outcomes"] for x in table.values()) == positive, "FROZEN_TRANSITION_SUPPORT")
+    probabilities = []
+    strength = metrics._PERSISTENCE_PRIOR_STRENGTH
+    for state in STATES:
+        n, k, p = (table[state][key] for key in ("known_outcomes", "positive_outcomes", "positive_probability"))
+        expected = saved_prior if state == "UNKNOWN" else (k + strength * saved_prior) / (n + strength)
+        _require(type(n) is type(k) is int and 0 <= k <= n and 0 < p < 1 and p == expected,
+                 "FROZEN_TRANSITION_ARITHMETIC")
+        probabilities.append(p)
+    return logit(saved_prior), logit(np.asarray(probabilities))
+
+
+def frozen_later_tables(fit_result):
+    """Validate and reconstruct the 2025-fold tables from an authenticated Newton RESULT."""
+    scores = fit_result["scores"]
+    fold = scores["folds"][FROZEN_FOLD]
+    start, end = links._axis(int(FROZEN_FOLD))
+    _require(fit_result["test_data_used"] is scores["test_data_used"] is scores["native_training"] is False
+             and scores["schema_version"] == "gx1_five_tf_residual_probability_v1"
+             and scores["optimizer"] == _optimizer_report("newton") and scores["state_axis"] == list(STATES)
+             and scores["target_leads_minutes"] == links.LEADS and scores["coefficient_block_order"] == COEFFICIENT_ORDER
+             and scores["maturity_purge_minutes"] == links.PURGE_NS // clock.MINUTE_NS,
+             "EXACT_FROZEN_NEWTON_RECIPE")
+    _require(set(scores["folds"]) == {str(year) for year in clock.YEARS}
+             and fold["score_start_ns"] == start and fold["fit_end_exclusive_ns"] == start - links.PURGE_NS
+             and fold["score_end_exclusive_ns"] == end - links.PURGE_NS and fold["fit_rows"] > 0
+             and set(fold["targets"]) == set(scores["side_qualified_all_years"]) == set(TIMEFRAMES),
+             "EXACT_FROZEN_FOLD_AND_TF_AXIS")
+    tables = {}
+    for i, tf in enumerate(TIMEFRAMES):
+        original = fold["targets"][tf]
+        witness, support = (original[key] for key in ("fit", "fit_support"))
+        coefficients = np.asarray(witness["coefficients"], dtype=np.float64)
+        design, _ = _design(i)
+        _require(witness["converged"] is witness["optimizer_success"] is witness["gradient_sum_within_gtol"] is True
+                 and witness["optimizer_status"] == 0 and witness["termination"] == "RAW_GRADIENT_WITHIN_TOLERANCE"
+                 and 0 <= witness["gradient_inf_norm_sum"] <= SCOPED_CONFIG["tol"]
+                 and coefficients.shape == (design.shape[1],) and np.isfinite(coefficients).all(),
+                 "CERTIFIED_FROZEN_CONVERGENCE:" + tf)
+        known = support["rows"] - support["activity_UNKNOWN"]
+        side_known = support["UP"] + support["DOWN"]
+        _require(support["rows"] == fold["fit_rows"] and witness["fit_rows"] == side_known
+                 and witness["active_direction_UP"] == support["UP"]
+                 and known == side_known + support["QUIET"] + support["active_side_UNKNOWN"],
+                 "EXACT_FROZEN_PREFIX_COUNTS:" + tf)
+        a_prior, a_persist = _frozen_transition(original["fit_activity_reference"], known, known - support["QUIET"])
+        s_prior, s_persist = _frozen_transition(original["fit_side_reference"], side_known, support["UP"])
+        tables[tf] = {"activity_prior": a_prior, "activity_persistence": a_persist, "side_prior": s_prior,
+                      "side_persistence": s_persist, "side_by_code": s_persist[TRUTH_TABLE[:, i]] + design @ coefficients,
+                      "frozen_gradient_inf_norm_sum": witness["gradient_inf_norm_sum"]}
+    return tables
+
+
+def _frozen_later_span(predictions, masks, span):
+    arms = {key: _summarize(None if activity is None else activity[span], side[span], tuple(m[span] for m in masks))
+            for key, (activity, side) in predictions.items()}
+    candidate, persist = (arms[key] for key in ("candidate", "persistence"))
+    _require(candidate["activity"] == persist["activity"], "FROZEN_EXACT_ACTIVITY")
+    if candidate["joint"] is not None:
+        _require(candidate["joint"]["one_vs_rest"]["QUIET"] == persist["joint"]["one_vs_rest"]["QUIET"],
+                 "FROZEN_EXACT_QUIET_MARGINAL")
+    gains = {key: {
+        "side": _gains(candidate["side"], arms[key]["side"], SIDE_METRICS),
+        "joint": _gains(candidate["joint"], arms[key]["joint"], JOINT_METRICS) if candidate["joint"] is not None else None,
+    } for key in ("prior", "persistence")}
+    return {"support": metrics._support(masks, span), "arms": arms, "gains": gains}
+
+
+def _frozen_later_target(a, rows, now, codes, month, weeks, table):
+    masks = metrics._masks(a, rows)
+    known_side, up = masks[2:]
+    a_persist = table["activity_persistence"]
+    activity = None if a_persist is None else a_persist[now]
+    a_prior = None if a_persist is None else np.full(len(now), table["activity_prior"])
+    candidate = table["side_by_code"][codes]
+    side_persist = table["side_persistence"][now]
+    side_prior = np.full(len(now), table["side_prior"])
+    predictions = {"candidate": (activity, candidate), "persistence": (activity, side_persist),
+                   "prior": (a_prior, side_prior)}
+    pooled = _frozen_later_span(predictions, masks, slice(None))
+    monthly = {name: _frozen_later_span(predictions, masks, month == np.datetime64(name, "M"))
+               for name in LATER_MONTHS}
+    support_fields = pooled["support"]
+    _require(all(sum(m["support"][key] for m in monthly.values()) == value for key, value in support_fields.items()),
+             "EXACT_LATER_MONTH_PARTITION")
+    monthly_wins = {"NLL": 0, "Brier": 0, "both": 0}
+    for score in monthly.values():
+        side_gain = score["gains"]["persistence"]["side"]
+        nll, brier = (side_gain[key] is not None and side_gain[key] > 0 for key in ("NLL", "Brier"))
+        monthly_wins["NLL"] += nll
+        monthly_wins["Brier"] += brier
+        monthly_wins["both"] += nll and brier
+    some_gains = pooled["gains"]
+    pooled_pass = all(gain is not None and gain > 0 for arm in some_gains.values() for gain in arm["side"].values())
+    monthly_pass = monthly_wins["both"] > len(LATER_MONTHS) // 2
+    return {"pooled": pooled, "monthly": monthly,
+            "weekly_side_proper_scores": {
+                key: _proper_score_weeks(candidate[known_side], side[known_side], up[known_side], weeks[known_side])
+                for key, side in (("prior", side_prior), ("persistence", side_persist))
+            }, "frozen_gradient_inf_norm_sum": table["frozen_gradient_inf_norm_sum"],
+            "joint_scope": "matched ternary" if activity is not None else "side only, prefix activity exactly one",
+            "decision": {"pooled_all_five_side_metrics_strict_over_both": pooled_pass,
+                         "months_won_side_proper_scores_vs_persistence": monthly_wins,
+                         "monthly_majority_both_side_proper_scores": monthly_pass,
+                         "passed_later_side_gate": pooled_pass and monthly_pass}}
+
+
+def score_frozen_later(a, fit_result):
+    """Score all five frozen 2021–24 prefix forecasts on Jan–May 2026 development only."""
+    tables = frozen_later_tables(fit_result)
+    issue = a["issue_ns"]
+    start = int(np.datetime64(LATER_MONTHS[0], "ns").astype(np.int64))
+    end = int(np.datetime64("2026-06-01", "ns").astype(np.int64))
+    _require(issue.ndim == 1 and issue.dtype == np.int64 and len(issue) > 0 and (issue[1:] > issue[:-1]).all()
+             and start <= issue[0] <= issue[-1] < end and np.all(issue % links.targets.TICK_NS == 0),
+             "EXACT_LATER_ISSUE_AXIS")
+    for key in metrics._LABELS:
+        _require(a[key].shape == (len(issue), len(TIMEFRAMES)) and a[key].dtype == np.bool_, "LATER_STATE_LAYOUT:" + key)
+    for prefix in ("state", "current"):
+        _require(not np.any(a[prefix + "_activity"] & ~a[prefix + "_activity_known"])
+                 and not np.any(a[prefix + "_up"] & ~a[prefix + "_direction_known"]), "LATER_STATE_MASKS:" + prefix)
+    month = issue.astype("datetime64[ns]").astype("datetime64[M]")
+    cutoff = (month + np.timedelta64(1, "M")).astype("datetime64[ns]").astype(np.int64)
+    mature = issue + links.PURGE_NS < cutoff
+    _require(a["score_mature"].shape == issue.shape and a["score_mature"].dtype == np.bool_
+             and np.array_equal(a["score_mature"], mature), "EXACT_COMMON_MONTHLY_MATURITY")
+    rows = np.flatnonzero(mature)
+    _require(tuple(str(x) for x in np.unique(month[rows])) == LATER_MONTHS, "ALL_DECLARED_LATER_MONTHS")
+    state = np.column_stack([metrics._current_state({
+        key: a[key][rows, i] for key in metrics._LABELS if key.startswith("current_")
+    }) for i in range(len(TIMEFRAMES))])
+    codes = np.ravel_multi_index(state.T, CODE_SHAPE)
+    weeks = (issue[rows] - 4 * clock.DAY_NS) // (7 * clock.DAY_NS)
+    targets = {tf: _frozen_later_target({key: a[key][:, i] for key in metrics._LABELS},
+                                        rows, state[:, i], codes, month[rows], weeks, tables[tf])
+               for i, tf in enumerate(TIMEFRAMES)}
+    passed = {tf: target["decision"]["passed_later_side_gate"] for tf, target in targets.items()}
+    return {"schema_version": "gx1_five_tf_frozen_later_score_v1", "frozen_fit_fold": FROZEN_FOLD,
+            "frozen_fit_end_exclusive_ns": fit_result["scores"]["folds"][FROZEN_FOLD]["fit_end_exclusive_ns"],
+            "date_start_ns": start, "date_end_exclusive_ns": end,
+            "common_monthly_maturity_purge_minutes": links.PURGE_NS // clock.MINUTE_NS,
+            "target_leads_minutes": links.LEADS, "target_timeframes": list(TIMEFRAMES),
+            "input_rows": len(issue), "score_rows": len(rows), "purged_rows": len(issue) - len(rows),
+            "targets": targets, "passed_later_side_gate_by_timeframe": passed,
+            "all_five_passed_later_side_gate": all(passed.values()), "fit_calls": 0, "test_data_used": False}

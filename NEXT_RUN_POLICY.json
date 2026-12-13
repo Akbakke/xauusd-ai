@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "current_activity": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "current_stage": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1988,7 +1988,13 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/RESULT.json",
           "sha256": "744bf8df89008ee17af930ebed104ffb48f349b482a89f9c22a27d6fcba2ebe4"
         },
+        "five_timeframe_newton_fit": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/RESULT.json",
+          "sha256": "35d979555b1563d3d51494544d4096224caaa57f1d6449a2d564ee7f1a8953a5"
+        },
         "five_timeframe_side_qualified": [
+          "H1",
+          "M15",
           "M5"
         ],
         "five_timeframes": [
@@ -2008,6 +2014,51 @@
         "same_side_across_timeframes_required": false,
         "status": "ACTIVE",
         "untouched_development_confirmation_proven": false
+      },
+      "five_tf_newton_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_FINAL.receipt.json",
+          "sha256": "7d5b6883b26f945f9320149bc9422562c2aa87288b813b044f13a9d3d5f2bec8"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_SOURCE.receipt.json",
+          "sha256": "b702bfdd729ff8dcd2e2147abc85ef6ef2bead6cd7f9d103a5883a58393e55b4"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "0de3c68accc61cd91fc8e49b1038637e63ce3fc2e6cb8477b924216b3eb16cc9"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_HOST_SCOPE.json",
+          "sha256": "e7b24e66988346446dfaadb4d62621dc4e2576fc43827cfe397f08a28eb7ad19"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_PLAN.json",
+          "sha256": "5f3964b6965276e3d83ccd5966f8100b7590b163b64395884129d18fde4946bb"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_PREFLIGHT.json",
+          "sha256": "445dce28fe5a815cb899fe26da2169968f596f99cb7d109bae7f23152615e3b1"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_SOURCE_QUALIFICATION.json",
+          "sha256": "95384f8709a23a4b94db12ff95410a7464c3d366ba31b9683d0ae13bec1925ec"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/RESULT.json",
+          "sha256": "35d979555b1563d3d51494544d4096224caaa57f1d6449a2d564ee7f1a8953a5"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_SCOPE.json",
+          "sha256": "e136c6d00fbd2becb6f7e5f58a3e17bf0a3b8bd8f128eeb8693229436b2fb5f5"
+        },
+        "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/TERMINAL.json",
+          "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"
+        },
+        "training_authorized": false
       },
       "five_tf_probability_control": {
         "FINAL_backup": {
@@ -2184,7 +2235,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-13T19:57:49.777962+00:00",
+      "observed_utc": "2026-12-13T20:12:16.838162+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2403,7 +2454,7 @@
           "training_authorized": false
         }
       },
-      "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2448,8 +2499,8 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/TERMINAL.json",
-      "sha256": "b940b4e9b101a1abd1f92bc17466a1ee0b24706bfb6ef4f1af198aa0fa69b1c4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/TERMINAL.json",
+      "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"
     },
     "latest_terminal_evidence_gaps": [
       "No untouched development, native learned exploitation or economic score from this control."
@@ -2457,7 +2508,7 @@
     "latest_terminal_evidence_scope": "Five-TF joint context reference, previously used 2023\u20132025 DEV and source-bound D1 support",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "offline_cpu_five_tf_probability_fit",
-    "observed_utc": "2026-12-13T19:57:49.777962+00:00",
+    "observed_utc": "2026-12-13T20:12:16.838162+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2585,7 +2636,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2649,6 +2700,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/TERMINAL.json",
       "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"
+    }
+  },
+  "m5_five_tf_newton_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_FINAL.receipt.json",
+      "sha256": "7d5b6883b26f945f9320149bc9422562c2aa87288b813b044f13a9d3d5f2bec8"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_SOURCE.receipt.json",
+      "sha256": "b702bfdd729ff8dcd2e2147abc85ef6ef2bead6cd7f9d103a5883a58393e55b4"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_PLAN.json",
+      "sha256": "5f3964b6965276e3d83ccd5966f8100b7590b163b64395884129d18fde4946bb"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001_PREFLIGHT.json",
+      "sha256": "445dce28fe5a815cb899fe26da2169968f596f99cb7d109bae7f23152615e3b1"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/RESULT.json",
+      "sha256": "35d979555b1563d3d51494544d4096224caaa57f1d6449a2d564ee7f1a8953a5"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_NEWTON_20261213_001/TERMINAL.json",
+      "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"
     }
   },
   "m5_five_tf_probability_20261213_001": {
@@ -3935,13 +4020,13 @@
   "native_launch_authorized": false,
   "native_training_enabled": false,
   "next_action": "Preserve all five clocks. Use the paired side and attribution records to isolate the failed criteria, and qualify the smallest measured follow-up for D1 observation support and weak forecast heads.",
-  "observed_utc": "2026-12-13T19:57:49.777962+00:00",
+  "observed_utc": "2026-12-13T20:12:16.838162+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
+  "status": "FIVE_TF_NEWTON_COMPLETE_PARTIAL_OR_NO_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }

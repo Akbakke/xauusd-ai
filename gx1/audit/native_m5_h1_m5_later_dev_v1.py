@@ -29,6 +29,13 @@ PARENT_TERMINAL = {"path": str(candidate.ROOT / "TERMINAL.json"),
 PARENT_RESULT = {"path": str(candidate.ROOT / "RESULT.json"),
                  "sha256": "17d416db6480a827d1a9ea210a37cb9e84227f81cc338cc1fe069a282ccdcae0"}
 MODULE = "gx1/audit/native_m5_h1_m5_later_dev_v1.py"
+FIVE_NAME = "M5_FIVE_TF_LATER_DEV_20261213_001"
+FIVE_ROOT = host.EVIDENCE / FIVE_NAME
+FIVE_PLAN = FIVE_ROOT.with_name(FIVE_NAME + "_PLAN.json")
+FIVE_TERMINAL = {"path": str(host.EVIDENCE / "M5_FIVE_TF_NEWTON_20261213_001/TERMINAL.json"),
+                 "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"}
+FIVE_RESULT = {"path": str(host.EVIDENCE / "M5_FIVE_TF_NEWTON_20261213_001/RESULT.json"),
+               "sha256": "35d979555b1563d3d51494544d4096224caaa57f1d6449a2d564ee7f1a8953a5"}
 
 
 def need(ok, issue):
@@ -36,7 +43,9 @@ def need(ok, issue):
         raise ValueError("H1_M5_LATER_DEV_" + issue)
 
 
-def campaign():
+def campaign(*, five=False):
+    if five:
+        return _five_campaign()
     terminal = host.read(PARENT_TERMINAL)
     r = host.read(PARENT_RESULT)
     p = host.read(terminal["plan"])
@@ -59,35 +68,68 @@ def campaign():
     }
 
 
-def archive_paths(label):
-    prefix = ROOT.with_name(NAME + "_" + label)
+def _five_campaign():
+    from gx1.audit import native_m5_five_tf_probability_v1 as fit
+    terminal = host.read(FIVE_TERMINAL)
+    r = host.read(FIVE_RESULT)
+    p = host.read(terminal["plan"])
+    scores = r["scores"]
+    need(terminal["status"] == "COMPLETE" and terminal["result"] == FIVE_RESULT
+         and terminal["test_data_used"] is r["test_data_used"] is scores["test_data_used"] is False
+         and tuple(scores["target_leads_minutes"][tf] for tf in fit.links.TIMEFRAMES) == (5, 15, 60, 240, 1440)
+         and set(scores["side_qualified_all_years"]) == set(fit.links.TIMEFRAMES)
+         and any(scores["side_qualified_all_years"].values())
+         and all(x["fit"]["converged"] and x["fit"]["gradient_inf_norm_sum"] <= 1e-4
+                 for fold in scores["folds"].values() for x in fold["targets"].values()), "EXACT_FIVE_TF_PARENT")
+    paths = tuple(dict.fromkeys((MODULE, *fit.SOURCES, *LATER_SOURCE_OWNERS)))
+    return {
+        "schema_version": FIVE_NAME.lower(), "source_commit": host.git("rev-parse", "HEAD"),
+        "sources": [host.file_ref(host.REPO / path) for path in paths],
+        "prior_result": p["parent_result"], "prior_terminal": p["parent_terminal"],
+        "context_result": FIVE_RESULT, "context_terminal": FIVE_TERMINAL,
+        "inputs": later_inputs(), "score_start_utc": "2026-01-01", "score_end_exclusive_utc": "2026-06-01",
+        "probability_source": "All five heads and both frozen references from the registered 2025 fold. Earlier mature 2021–24 fit only. No refit.",
+        "purge": "1440 minutes common maturity strictly before each score month's end",
+        "decision": "Per TF, both sides AP, AUC and side NLL/Brier pooled gains over both references, with side NLL and Brier gains versus own persistence in majority of the fixed months. Joint diagnostics separately when identifiable.",
+        "prior_project_use": "Jan–Jun 2026 was used for prior BEST and early-stop selection on a different label. Later DEV only.",
+        "fit_authorized": False, "TEST_authorized": False,
+        "class": "audit", "memory": "4G", "swap": "512M", "deadline_seconds": 600,
+    }
+
+
+def archive_paths(label, *, five=False):
+    root = FIVE_ROOT if five else ROOT
+    prefix = root.with_name(root.name + "_" + label)
     return tuple(prefix.with_suffix(suffix) for suffix in (".tar.gz", ".manifest.json", ".receipt.json"))
 
 
-def packed(label, binding, refs):
-    plan = host.read(binding, PLAN)
+def packed(label, binding, refs, *, five=False):
+    root = FIVE_ROOT if five else ROOT
+    plan_path = FIVE_PLAN if five else PLAN
+    plan = host.read(binding, plan_path)
     members = {host.typed(ref): ref for ref in refs}
-    need(len(members) == len(refs) and members.get(PLAN) == binding
+    need(len(members) == len(refs) and members.get(plan_path) == binding
          and all((p.is_relative_to(host.EVIDENCE) or p.is_relative_to(host.REPO))
                  and p.suffix in {".json", ".py", ".md", ".sh", ".log"} for p in members), "ARCHIVE_MEMBERS")
     if label == "SOURCE":
         required = [*plan["sources"], plan["context_terminal"], plan["context_result"],
                     plan["prior_terminal"], plan["prior_result"]]
     else:
-        t = host.read(members[ROOT / "TERMINAL.json"])
+        t = host.read(members[root / "TERMINAL.json"])
         need(t["plan"] == binding and t["test_data_used"] is False, "ARCHIVE_TERMINAL")
         required = [t["claim"]]
         if t["status"] == "COMPLETE":
             required.append(t["result"])
     need(all(members.get(Path(ref["path"])) == ref for ref in required), "ARCHIVE_REQUIRED")
-    return archive.write_local_archive(NAME, KEY, label, binding, members, archive_paths(label))
+    return archive.write_local_archive(root.name, root.name.lower(), label, binding, members, archive_paths(label, five=five))
 
 
-def archive_ok(label, binding, receipt):
-    bundle, manifest, path = archive_paths(label)
+def archive_ok(label, binding, receipt, *, five=False):
+    name = FIVE_NAME if five else NAME
+    bundle, manifest, path = archive_paths(label, five=five)
     a = host.read(receipt, path)
     m = host.read(a["manifest"], manifest)
-    need(a["archive"] == host.file_ref(bundle) and a["name"] == m["name"] == NAME
+    need(a["archive"] == host.file_ref(bundle) and a["name"] == m["name"] == name
          and a["plan"] == m["plan"] == binding and a["label"] == m["label"] == label
          and a["members_verified"] == len(m["members"]) and a["storage_scope"] == "local_3090"
          and a["fsync_file_and_parent"] is a["independent_member_readback"] is True, "ARCHIVE_RECEIPT")
@@ -195,37 +237,47 @@ def validate_later_inputs(refs):
             "prior_dev_rows": old_dev["rows"], "prior_dev_h1_known": old_dev["conditional_side"]["H1"]["known_count"]}
 
 
-def _monthly_maturity(issue_ns):
+def _monthly_maturity(issue_ns, lead_ns=h1_data.HORIZON_NS):
     month = np.searchsorted(MONTH_EDGES, issue_ns, side="right")
     need(np.all((month >= 1) & (month <= 5)), "EXACT_JAN_MAY")
-    deadline = issue_ns + h1_data.HORIZON_NS
+    deadline = issue_ns + lead_ns
     return month.astype(np.int8), deadline < np.asarray(MONTH_EDGES, dtype=np.int64)[month]
 
 
-def _project(tape, states, issue, source_rows):
-    """Gather the native H1 coordinate and causal current H1/M5 states."""
+def _project(tape, states, issue, source_rows, *, all_timeframes=False):
+    """Gather the native own-timeframe forecasts and their causal current states."""
     h1, m5 = target.TIMEFRAMES.index("H1"), target.TIMEFRAMES.index("M5")
     need(target.DYNAMIC_TRANSITION_HORIZONS[h1] == h1_data.HORIZON_MINUTES, "NATIVE_H1_QUERY")
+    if all_timeframes:
+        need(tuple(target.TIMEFRAMES) == h1_data.TIMEFRAMES
+             and target.DYNAMIC_TRANSITION_HORIZONS == (5, 15, 60, 240, 1440), "NATIVE_FIVE_TF_QUERIES")
+        horizons_ns = np.asarray(target.DYNAMIC_TRANSITION_HORIZONS, dtype=np.int64) * 60_000_000_000
+        future = current = slice(None)
+        expected = issue[:, None] + horizons_ns
+        maturity_lead = int(horizons_ns.max())
+    else:
+        future, current = h1, [h1, m5]
+        expected = issue + h1_data.HORIZON_NS
+        maturity_lead = h1_data.HORIZON_NS
     result = target.gather_dynamic_transition(tape, states, issue, fold_upper_ns=UPPER_NS)
     need(np.array_equal(result["issue_ns"], issue) and np.array_equal(result["source_rows"], source_rows)
-             and np.array_equal(result["endpoint_ns"][:, h1], issue + h1_data.HORIZON_NS)
-             and result["model_input"] is False, "EXACT_H1_SOURCE_JOIN")
-    current = [h1, m5]
+             and np.array_equal(result["endpoint_ns"][:, future], expected)
+             and result["model_input"] is False, "EXACT_SOURCE_JOIN")
     need(np.all(result["current_atr_available_ns"][:, current] <= issue[:, None])
              and np.all(result["current_anchor_atr_available_ns"][:, current] <= issue[:, None]),
              "CAUSAL_ISSUE_STATES")
-    month, mature = _monthly_maturity(issue)
-    observed = result["endpoint_observed"][:, h1] & mature
-    activity_known = result["state_activity_known"][:, h1] & observed
-    direction_known = result["state_direction_known"][:, h1] & observed
+    month, mature = _monthly_maturity(issue, maturity_lead)
+    observed = result["endpoint_observed"][:, future] & (mature[:, None] if all_timeframes else mature)
+    activity_known = result["state_activity_known"][:, future] & observed
+    direction_known = result["state_direction_known"][:, future] & observed
     a = {
         "issue_ns": issue,
         "source_rows": source_rows,
         "score_month": month,
         "score_mature": mature,
-        "state_activity": result["state_activity"][:, h1] & activity_known,
+        "state_activity": result["state_activity"][:, future] & activity_known,
         "state_activity_known": activity_known,
-        "state_up": (result["state_direction"][:, h1] == 1) & direction_known,
+        "state_up": (result["state_direction"][:, future] == 1) & direction_known,
         "state_direction_known": direction_known,
         "current_activity": result["current_activity"][:, current],
         "current_activity_known": result["current_activity_known"][:, current],
@@ -237,8 +289,9 @@ def _project(tape, states, issue, source_rows):
     return a, observed
 
 
-def load_later_labels(refs, metadata=None):
-    """Rebuild state only before June 1. The sole array input is the pinned native tape."""
+def load_later_labels(refs, metadata=None, *, all_timeframes=False):
+    """Rebuild pre-June states from the pinned tape, using common maturity across selected queries."""
+    need(type(all_timeframes) is bool, "EXACT_ALL_TIMEFRAMES_MODE")
     from gx1.audit.native_m5_first_hit_opportunity_study_v1 import _dynamic_train_prefix
 
     if metadata is None:
@@ -265,7 +318,7 @@ def load_later_labels(refs, metadata=None):
     source_rows = tape.source_row[origin:].copy()
     states = target.build_dynamic_transition_tape(tape, source_closure_contract=metadata["closure"],
                                                    max_rows=len(tape.issue_ns))
-    a, observed = _project(tape, states, issue, source_rows)
+    a, observed = _project(tape, states, issue, source_rows, all_timeframes=all_timeframes)
     need(raw_owner.ref(refs["raw_tape"]["path"]) == refs["raw_tape"], "SOURCE_SHA_BOOKEND")
     cohorts = {}
     for month in range(1, 6):
@@ -277,9 +330,16 @@ def load_later_labels(refs, metadata=None):
             "candidate_rows": int(candidates.sum()),
             "mature_score_rows": int(mature.sum()),
             "immature_excluded_rows": int(np.count_nonzero(candidates & ~mature)),
-            "exact_h1_endpoint_observed": int(np.count_nonzero(candidates & observed)),
         }
-    return a, {
+        counts = cohorts[f"2026-{month:02d}"]
+        if all_timeframes:
+            counts["exact_endpoint_observed_by_timeframe"] = {
+                tf: int(np.count_nonzero(candidates & observed[:, tf_index]))
+                for tf_index, tf in enumerate(target.TIMEFRAMES)
+            }
+        else:
+            counts["exact_h1_endpoint_observed"] = int(np.count_nonzero(candidates & observed))
+    evidence = {
         "candidate_rows": len(issue),
         "source_before_state_cap_rows": metadata["source_rows"],
         "source_state_rows": len(tape.issue_ns),
@@ -300,6 +360,10 @@ def load_later_labels(refs, metadata=None):
         "historical_project_DEV_summary": refs["prior_dev_report"],
         "score_role": "frozen_later_confirmation_on_previously_reused_project_DEV",
     }
+    if all_timeframes:
+        evidence["native_query_leads_minutes"] = dict(zip(target.TIMEFRAMES, target.DYNAMIC_TRANSITION_HORIZONS))
+        evidence["common_maturity_purge_minutes"] = max(target.DYNAMIC_TRANSITION_HORIZONS)
+    return a, evidence
 
 
 FIT_YEAR = "2025"
@@ -414,34 +478,41 @@ def score_later(a, old_parent, context_result):
                          "all_predeclared_later_gates_passed": pooled_pass and monthly_pass}}
 
 
-def run(binding, preflight, cap):
+def run(binding, preflight, cap, *, five=False):
+    root = FIVE_ROOT if five else ROOT
+    plan_path = FIVE_PLAN if five else PLAN
+    key = root.name.lower()
     need(sys.dont_write_bytecode and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "CPU_ENV")
-    plan = host.read(binding, PLAN)
+    plan = host.read(binding, plan_path)
     host.head_clear(plan["source_commit"])
-    need(plan == campaign() and not ROOT.exists() and not ROOT.is_symlink(), "EXACT_FRESH_PLAN")
+    need(plan == campaign(five=five) and not root.exists() and not root.is_symlink(), "EXACT_FRESH_PLAN")
     policy_ref = host.file_ref(host.POLICY)
     policy = host.read(policy_ref, host.POLICY)
-    g, w = policy[KEY], policy["current_work"]
+    g, w = policy[key], policy["current_work"]
     n = w["direction_low_adverse_work"]
     need(all(policy[k] is False for k in earlier.FLAGS) and n["TEST_authorized"] is False
-         and w["latest_terminal"] == PARENT_TERMINAL and g["plan"] == binding
+         and w["latest_terminal"] == plan["context_terminal"] and g["plan"] == binding
          and g["status"] == ("PREPARED" if preflight else "ADMITTED_ONE_USE")
          and g["execution_authorized"] is not preflight and g["remaining_invocations"] == int(not preflight)
          and g["TEST_authorized"] is g["fit_authorized"] is False, "EXACT_CLOSED_FIT_POLICY")
-    archive_ok("SOURCE", binding, g["SOURCE_backup"])
+    archive_ok("SOURCE", binding, g["SOURCE_backup"], five=five)
     metadata = validate_later_inputs(plan["inputs"])
-    parent = host.read(PARENT_RESULT)
-    old = host.read(plan["prior_result"])
+    parent = host.read(plan["context_result"])
+    old = None if five else host.read(plan["prior_result"])
+    if five:
+        from gx1.audit.native_m5_five_tf_probability_model_v1 import frozen_later_tables, score_frozen_later
+        if preflight:
+            frozen_later_tables(parent)
     if preflight:
         need(w["prepared_plan"] == n["prepared_plan"] == binding
              and n["active_plan"] is w["active_plan"] is None, "CLOSED_PREFLIGHT")
         return {"status": "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT", "plan": binding, "execution": cap}
     pre = host.read(g["preflight"])
     need(pre["status"] == "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT" and pre["plan"] == binding
-         and w["active_plan"] == n["active_plan"] == binding and w["active_stage"] == n["active_stage"] == KEY,
+         and w["active_plan"] == n["active_plan"] == binding and w["active_stage"] == n["active_stage"] == key,
          "EXACT_PREFLIGHT_AND_STAGE")
-    ROOT.mkdir()
-    claim = host.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
+    root.mkdir()
+    claim = host.publish(root / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
                                               "observed_utc": host.stamp()})
     began = time.monotonic()
     terminal = {"plan": binding, "claim": claim, "test_data_used": False}
@@ -453,13 +524,16 @@ def run(binding, preflight, cap):
     signal.alarm(plan["deadline_seconds"])
     try:
         opens = earlier._payload_guard({"raw_tape": plan["inputs"]["raw_tape"]})
-        labels, coverage = load_later_labels(plan["inputs"], metadata)
+        labels, coverage = load_later_labels(plan["inputs"], metadata, all_timeframes=five)
         need(opens.get(plan["inputs"]["raw_tape"]["path"], 0) > 0, "EXACT_REAL_TAPE_OPEN")
-        result = score_later(labels, old, parent)
+        if five:
+            result = score_frozen_later(labels, parent)
+        else:
+            result = score_later(labels, old, parent)
         host.head_clear(plan["source_commit"])
-        need(plan == campaign() and host.file_ref(host.POLICY) == policy_ref
-             and host.file_ref(PLAN) == binding, "SOURCE_POLICY_BOOKENDS")
-        result_ref = host.publish(ROOT / "RESULT.json", {
+        need(plan == campaign(five=five) and host.file_ref(host.POLICY) == policy_ref
+             and host.file_ref(plan_path) == binding, "SOURCE_POLICY_BOOKENDS")
+        result_ref = host.publish(root / "RESULT.json", {
             "plan": binding, "claim": claim, "scores": result, "data_coverage": coverage,
             "seconds": time.monotonic() - began, "fit_calls": 0, "model_forwards": 0, "payload_opens": opens,
             "test_data_used": False, "source_unchanged": True, "economic_edge_proven": False,
@@ -468,12 +542,12 @@ def run(binding, preflight, cap):
     except BaseException as error:
         terminal.update(status="FAILED_CONSUMED", exit_code=1, error_type=type(error).__name__,
                         error=str(error), source_unchanged=None)
-        host.publish(ROOT / "TERMINAL.json", terminal)
+        host.publish(root / "TERMINAL.json", terminal)
         raise
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, handler)
-    return host.publish(ROOT / "TERMINAL.json", terminal)
+    return host.publish(root / "TERMINAL.json", terminal)
 
 
 def main():
@@ -481,16 +555,18 @@ def main():
     parser.add_argument("phase", choices=("preflight", "run", "SOURCE", "FINAL"))
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--refs-sha256")
+    parser.add_argument("--five", action="store_true")
     args = parser.parse_args()
-    binding = {"path": str(PLAN), "sha256": args.sha256}
+    root = FIVE_ROOT if args.five else ROOT
+    binding = {"path": str(FIVE_PLAN if args.five else PLAN), "sha256": args.sha256}
     cap = host.capped()
     if args.phase in ("SOURCE", "FINAL"):
-        path = ROOT.with_name(NAME + "_" + args.phase + "_ARCHIVE_REFS.json")
+        path = root.with_name(root.name + "_" + args.phase + "_ARCHIVE_REFS.json")
         refs = host.read({"path": str(path), "sha256": args.refs_sha256}, path)
         need(refs["plan"] == binding and refs["label"] == args.phase, "ARCHIVE_CONFIG")
-        value = packed(args.phase, binding, refs["refs"])
+        value = packed(args.phase, binding, refs["refs"], five=args.five)
     else:
-        value = run(binding, args.phase == "preflight", cap)
+        value = run(binding, args.phase == "preflight", cap, five=args.five)
     print(json.dumps(value, sort_keys=True, allow_nan=False), flush=True)
 
 

@@ -11,7 +11,7 @@ for OPP, NED og QUIET. Hver ramme trenger særskilt fasit og målt gevinst.
 Uenighet mellom tidsrammer er tillatt og kan selv være informativ.
 Alle åtte genuine familier og D1-konteksten bevares. Samspill er målt
 deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
-skåret, med godkjent retningsgevinst for M5 i første solver-kontroll.
+skåret, med godkjent retningsgevinst for M5, M15 og H1 etter solver-kontroll.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
 
@@ -37,6 +37,28 @@ M15 og H1 bedret retnings-log loss og Brier hvert år og traff 500
 solversteg i alle år. H4 og D1 hadde reelle tap mot persistens.
 Åtte av 15 fits traff iterasjonsgrensen. Retningsmålet og regulariseringen
 skal holdes fast i den nye matchede solverkontrollen.
+
+
+### Eksakt solverisolering
+
+Newton-kontrollen holdt grupperte mål, L2 C=1, fit-/skåringsrader
+og begge referanser identiske. Alle 15 løsninger konvergerte på
+tre eller fire steg med maksimal rå gradientnorm 0,00003925.
+M5, M15 og H1 oppfylte dermed alle retningskrav mot begge referanser
+i alle tre år. H4 og D1 beholdt tap mot persistens.
+Største endring i retnings-log loss fra den gamle løsningen
+var 0,0000000271. Solvergrensen endret kvalifikasjonen for M15 og
+H1, med tilnærmet uendrede sannsynlighetsskårer.
+
+De fryste utelatelsesdiagnosene viste at D1-kontekst bedret
+retnings-log loss i hvert skåringsår for både M5, M15, H1 og H4
+innen den felles modellen. Egen D1-prognose tapte samtidig mot egen
+persistens. H4-kontekst bidro positivt til både M5 og D1.
+Utelatelse er en fryst følsomhetsmåling uten refit.
+
+Newton var fullført og forbrukt på fysisk boot 39.
+Jobben tok 19,5 s på CPU. RESULT 35d97955, TERMINAL e51fe046,
+SOURCE b702bfdd og FINAL 7d5b6883. TEST ble ikke brukt.
 
 ### Hvorfor D1 fikk null QUIET-utfall
 
@@ -161,12 +183,13 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Isoler solverbegrensningen med én ny kilde- og planbundet kontroll.
-Frys samme grupperte log loss, samme L2 C=1, alt datagrunnlag og alle
-referanser. Bruk eksakt Hessian og mål både den faktiske gradienten
-ved løsning og endringen i senere skår. D1-klokkefunnet gir grunnlag
-for en egen fasitkandidat som bevarer genuint observerte vinduer og
-åpent skiller dokumentert stenging fra uavklarte hull.
+Frys alle fem Newton-hoder og begge referanser fra 2025-foldens
+fit gjennom 2024. Evaluer januar–mai 2026 med felles
+1 440-minutters modning før hvert månedsskifte og uten refit.
+Perioden er senere for kandidaten og tidligere brukt som prosjekt-DEV.
+D1-klokkefunnet gir grunnlag for en egen fasitkandidat som bevarer
+genuint observerte vinduer og skiller dokumentert stenging fra
+uavklarte hull.
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters
 domene og genuine sekvenser forblir del av målet. Metoden eies av
