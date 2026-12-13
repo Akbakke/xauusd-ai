@@ -1,4 +1,4 @@
-"""One matched CPU experiment for genuine native features beyond state context."""
+"""Matched warm solver control for the genuine five-timeframe feature residual."""
 
 import argparse
 import json
@@ -18,7 +18,7 @@ from gx1.audit import native_m5_h1_linear_host_v1 as authority
 from gx1.audit import native_m5_h1_m5_context_v1 as shared
 from gx1.audit import native_m5_price_fact_order_host_v1 as host
 
-BOOT = authority.FIVE_TF_FEATURE_BOOT
+BOOT = authority.FIVE_TF_FEATURE_WARM_BOOT
 NAME = BOOT.name
 KEY = NAME.lower()
 ROOT = host.EVIDENCE / NAME
@@ -28,8 +28,16 @@ MATCHED_STATE_RESULT = {"path": str(host.EVIDENCE / state_fit.NEWTON.name / "RES
                         "sha256": "35d979555b1563d3d51494544d4096224caaa57f1d6449a2d564ee7f1a8953a5"}
 MATCHED_STATE_TERMINAL = {"path": str(host.EVIDENCE / state_fit.NEWTON.name / "TERMINAL.json"),
                           "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"}
-DIAGNOSIS = {"path": str(host.EVIDENCE / "M5_D1_H4_OBSERVABILITY_20261213_001/RESULT.json"),
-             "sha256": "da0536f1ebafb5e09e3637a914c08b047a324a3cae125542ce5703e7023f9f4e"}
+COLD_NAME = authority.FIVE_TF_FEATURE_BOOT.name
+COLD_PLAN = {"path": str(host.EVIDENCE / (COLD_NAME + "_PLAN.json")),
+             "sha256": "d2b86028762d1f0b21fe46ea31fc800f34bb363f5893369c538fde8ccb3a5b51"}
+COLD_RESULT = {"path": str(host.EVIDENCE / COLD_NAME / "RESULT.json"),
+               "sha256": "f7291c3d6bab09817831ad32f8ff3e7d59896268673f103b86112f2d1ff28d84"}
+COLD_SOURCE = {"path": str(host.EVIDENCE / (COLD_NAME + "_SOURCE.receipt.json")),
+               "sha256": "69107ecf3159e141a9387cbdc8839075af018cbf8b0d8cb0db542d96bc730c9d"}
+COLD_FINAL = {"path": str(host.EVIDENCE / (COLD_NAME + "_FINAL.receipt.json")),
+              "sha256": "b8ae34cc80c09736c1ea57badd94d1cabf3fbc9e11ea9a380643b68934635f4a"}
+SOURCE_COMPARATORS = (MATCHED_STATE_RESULT, MATCHED_STATE_TERMINAL, COLD_PLAN, COLD_SOURCE, COLD_FINAL)
 MODEL_CHUNK = 4096
 SOURCES = tuple(dict.fromkeys((
     "gx1/audit/native_m5_five_tf_feature_residual_v1.py",
@@ -54,34 +62,46 @@ def need(ok, issue):
 
 
 def scope():
-    diagnostic = host.read(BOOT.previous_terminal)
-    evidence = host.read(DIAGNOSIS)
+    terminal = host.read(BOOT.previous_terminal)
+    cold = host.read(COLD_RESULT)
+    cold_plan = host.read(COLD_PLAN)
     original = host.read(MATCHED_STATE_TERMINAL)
     state = host.read(MATCHED_STATE_RESULT)
     state_plan = host.read(original["plan"])
-    need(diagnostic["status"] == original["status"] == "COMPLETE"
-         and diagnostic["result"] == DIAGNOSIS and original["result"] == MATCHED_STATE_RESULT
-         and diagnostic["test_data_used"] is original["test_data_used"] is state["test_data_used"] is False
-         and evidence["fit_calls"] == 0 and state_plan["target_inputs"] == links.data.input_refs()
+    need(terminal["status"] == original["status"] == "COMPLETE"
+         and terminal["result"] == COLD_RESULT and terminal["plan"] == cold["plan"] == COLD_PLAN
+         and terminal["claim"] == cold["claim"]
+         and original["result"] == cold_plan["frozen_state_result"] == MATCHED_STATE_RESULT
+         and cold_plan["frozen_state_terminal"] == MATCHED_STATE_TERMINAL
+         and terminal["test_data_used"] is original["test_data_used"] is state["test_data_used"] is cold["test_data_used"] is False
+         and cold["source_unchanged"] is True and cold["geometry"]["target_fields_as_features"] is False,
+         "COLD_RESULT_CONTRACT")
+    need(cold["geometry"]["TEST_rows"] == 0 and cold["native_training"] is False
+         and cold_plan["target_inputs"] == state_plan["target_inputs"] == links.data.input_refs()
+         and cold_plan["target_queries_minutes"] == state_plan["target_queries_minutes"]
+         and cold_plan["years"] == list(links.baseline.YEARS)
+         and cold_plan["solver_contract"] == optimizer.solver_contract()
          and state["scores"]["maturity_purge_minutes"] == 1440
          and all(t["fit"]["converged"] for f in state["scores"]["folds"].values() for t in f["targets"].values()),
-         "EXACT_FROZEN_STATE_AND_DIAGNOSTIC")
+         "EXACT_FROZEN_STATE_AND_COLD_RECIPE")
     return {
-        "schema_version": KEY, "role": "offline_cpu_matched_feature_residual_over_frozen_state",
+        "schema_version": KEY, "role": "offline_cpu_matched_warm_feature_residual_over_frozen_state",
         "source_commit": host.git("rev-parse", "HEAD"),
         "sources": [host.file_ref(host.REPO / path) for path in SOURCES],
-        "postmortem": DIAGNOSIS, "postmortem_terminal": BOOT.previous_terminal,
-        "parent_result": DIAGNOSIS, "parent_terminal": BOOT.previous_terminal,
+        "postmortem": COLD_RESULT, "postmortem_terminal": BOOT.previous_terminal,
+        "parent_result": COLD_RESULT, "parent_terminal": BOOT.previous_terminal,
+        "cold_plan": COLD_PLAN, "cold_archives": {"SOURCE": COLD_SOURCE, "FINAL": COLD_FINAL},
+        "initialization": "Each fold starts at the accepted finite F64 coefficient matrix saved by its own prior chronological fit; no coefficients or statistics are fit on SCORE.",
         "frozen_state_result": MATCHED_STATE_RESULT, "frozen_state_terminal": MATCHED_STATE_TERMINAL,
         "target_inputs": links.data.input_refs(), "target_queries_minutes": state_plan["target_queries_minutes"],
         "years": list(links.baseline.YEARS),
-        "clock": "Expanding TRAIN from 2021; 2023/2024/2025 SCORE; common 1440-minute strict maturity in fit and score.",
-        "features": "Canonical local M5 and five MTF owner surfaces, matched issues. Snapshot uses each exact alias owner once. Canonical nominal domains one-hot. Independently retain each registered window's average before its tail; nominal histories use occupancy. No recomputed indicators or whole-source future-fit normalization.",
-        "fit": "Optimizes five known-active-side heads over the fixed original Newton offset, no intercept, mean logistic NLL with normalized L2=1 per head. Fit-only scaler for each year. Independent F64 convergence check.",
+        "clock": cold_plan["clock"],
+        "features": cold_plan["features"],
+        "fit": cold_plan["fit"],
         "solver_contract": optimizer.solver_contract(),
         "decision": "Score unchanged ACT/QUIET and identical OPP/NED/UNKNOWN support. Require converged side NLL, Brier, both AP and AUC gains over all three controls on each TF and each year before all-five qualification. H4 block and run statistics descriptive. Separate D1 provider law untouched. No score-informed tuning.",
-        "bounds": {"invocations": 1, "memory": "12G", "swap": "512M", "seconds": 540},
-        "deadline_seconds": 540,
+        "bounds": cold_plan["bounds"],
+        "deadline_seconds": cold_plan["deadline_seconds"],
         "TEST_authorized": False, "native_training_authorized": False,
     }
 
@@ -121,7 +141,58 @@ def _standardize(X, rows, scaler):
     return result
 
 
-def score_folds(X, labels, frozen):
+def _parent_coefficients(cold, layout):
+    width = len(layout["names"])
+    years = {str(y) for y in links.baseline.YEARS}
+    need(set(cold["scores"]["folds"]) == years and cold["geometry"]["feature_columns"] == list(layout["names"])
+         and cold["matrix_shape"][1] == width, "EXACT_COLD_COLUMNS_AND_YEARS")
+    starts = {}
+    for year, fold in cold["scores"]["folds"].items():
+        saved = fold["fit_normalization"]
+        mean, scale = (np.asarray(saved[k], dtype=np.float64) for k in ("mean", "scale"))
+        coeff = np.asarray(fold["coefficients"], dtype=np.float64)
+        fit = fold["fit"]
+        need(mean.shape == scale.shape == (width,) and np.isfinite(mean).all() and np.isfinite(scale).all()
+             and np.all(scale > 0) and saved["fit_rows"] == fit["fit_rows"]
+             and coeff.shape == (width, len(links.TIMEFRAMES)) and np.isfinite(coeff).all()
+             and fit["solver"] == optimizer.solver_contract() and fit["certificate_status"] == "COMPLETE"
+             and np.isfinite(fit["certified_objective"])
+             and set(fit["heads"]) == set(links.TIMEFRAMES)
+             and all(v["gradient_certificate_passed"] for v in fit["heads"].values()),
+             "AUTHENTIC_COLD_FOLD_NUMERICS:" + year)
+        starts[year] = coeff
+    return starts
+
+
+def _compare_fold(scored, previous, coefficients, initial, witness):
+    cold_scores = previous["scores"]
+    need(all(v == cold_scores[k] for k, v in scored.items() if k != "targets")
+         and set(scored["targets"]) == set(cold_scores["targets"]) == set(links.TIMEFRAMES),
+         "MATCHED_FOLD_BOUNDARIES")
+    changes = {}
+    for tf, fresh in scored["targets"].items():
+        old = cold_scores["targets"][tf]
+        need(fresh["support"] == old["support"]
+             and all(fresh["arms"][k] == old["arms"][k] for k in ("prior", "persistence", "newton"))
+             and fresh["arms"]["candidate"]["activity"] == old["arms"]["candidate"]["activity"],
+             "MATCHED_FASIT_AND_CONTROLS:" + tf)
+        changes[tf] = {key: fresh["arms"]["candidate"]["side"][key] - old["arms"]["candidate"]["side"][key]
+                       for key in state_fit.estimator.SIDE_METRICS}
+        if tf == "H4":
+            for metric, prior_units in old["dependence_sensitivity_vs_newton"].items():
+                units = fresh["dependence_sensitivity_vs_newton"][metric]
+                need(set(units) == {*prior_units, "four_hour_UTC_issuance_block"}
+                     and all(units[k]["units"] == v["units"] and
+                             units[k]["max_known_rows_per_unit"] == v["max_known_rows_per_unit"]
+                             for k, v in prior_units.items()),
+                     "H4_PREVIOUS_UNITS_AND_NEW_FOUR_HOUR_UNITS")
+    objective = witness["certified_objective"]
+    return {"certified_train_objective_change": None if objective is None else objective - previous["fit"]["certified_objective"],
+            "max_absolute_coefficient_change": float(np.max(np.abs(coefficients - initial))),
+            "side_score_changes_warm_minus_cold": changes, "identical_fasits_and_controls": True}
+
+
+def score_folds(X, labels, frozen, cold, starts):
     folds, convergence = {}, {}
     for year in links.baseline.YEARS:
         key = str(year)
@@ -129,12 +200,22 @@ def score_folds(X, labels, frozen):
         bound = review.bound_fold(labels, frozen, year)
         fit_rows, score_rows = (bound[name] for name in ("fit", "score"))
         scaler = _scaler(X, fit_rows)
+        previous = cold["scores"]["folds"][key]
+        normalization = {"fit_rows": len(fit_rows), "mean": scaler.mean_.tolist(),
+                         "scale": scaler.scale_.tolist(),
+                         "constant_coordinates": int(np.count_nonzero(scaler.var_ == 0))}
+        need(host.encoded(normalization) == host.encoded(previous["fit_normalization"]),
+             "IDENTICAL_PREFIX_NORMALIZATION:" + key)
+        initial = starts[key]
         fit_X = np.empty((len(fit_rows), X.shape[1]), dtype=np.float32)
         for chunk in range(0, len(fit_rows), MODEL_CHUNK):
             span = slice(chunk, chunk+MODEL_CHUNK)
             fit_X[span] = _standardize(X, fit_rows[span], scaler)
         coefficients, witness = optimizer.fit_residual(
-            fit_X, bound["fit_offset"], bound["fit_y"], bound["fit_known"])
+            fit_X, bound["fit_offset"], bound["fit_y"], bound["fit_known"],
+            initial_coefficients=initial)
+        need(witness["initialization"]["coefficients_sha256"] == optimizer.coefficient_sha256(initial),
+             "EXACT_WARM_COEFFICIENTS:" + key)
         del fit_X
         residual = np.empty((len(score_rows), len(links.TIMEFRAMES)), dtype=np.float64)
         for i in range(0, len(score_rows), MODEL_CHUNK):
@@ -143,10 +224,9 @@ def score_folds(X, labels, frozen):
             zero = np.zeros((len(view), len(links.TIMEFRAMES)), dtype=np.float64)
             residual[span] = optimizer.predict_residual(view, zero, coefficients)
         scored = review.score_feature_fold(labels, frozen, year, residual)
+        comparison = _compare_fold(scored, previous, coefficients, initial, witness)
         folds[key] = {"scores": scored, "fit": witness, "coefficients": coefficients.tolist(),
-                      "fit_normalization": {"fit_rows": len(fit_rows), "mean": scaler.mean_.tolist(),
-                                            "scale": scaler.scale_.tolist(),
-                                            "constant_coordinates": int(np.count_nonzero(scaler.var_ == 0))},
+                      "fit_normalization": normalization, "matched_cold": comparison,
                       "seconds": time.monotonic() - started}
         convergence[key] = {tf: bool(witness["optimizer_success"] and h["converged"])
                             for tf, h in witness["heads"].items()}
@@ -157,16 +237,26 @@ def score_folds(X, labels, frozen):
 
 
 def run(binding, preflight):
-    p, policy, cert, _, cap = shared.inspect_cpu_study(binding, preflight, boot_context=BOOT,
+    p, policy, cert, cold, cap = shared.inspect_cpu_study(binding, preflight, boot_context=BOOT,
                                                        build_expected_plan=build_plan)
     _, _, layout = features.validate_feature_metadata(p["target_inputs"])
     need(len(layout["names"]) == 2947 and layout["snapshot_width"] == 1378, "EXACT_METADATA_FEATURE_AXIS")
+    for label, ref in p["cold_archives"].items():
+        shared.archive_verified(ref, p["cold_plan"], label, name=COLD_NAME)
+    starts = _parent_coefficients(cold, layout)
+    initial_digests = {year: optimizer.coefficient_sha256(coef) for year, coef in starts.items()}
     frozen = host.read(p["frozen_state_result"])
     if preflight:
         return {"status": "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT", "plan": binding, "execution": cap,
-                "feature_width": len(layout["names"]), "clock_widths": layout["windows"]}
+                "feature_width": len(layout["names"]), "clock_widths": layout["windows"],
+                "cold_result": p["parent_result"],
+                "warm_initial_sha256": initial_digests}
+    proof = host.read(host.read(policy)[KEY]["preflight"])
+    need(proof["cold_result"] == COLD_RESULT and proof["warm_initial_sha256"] == initial_digests,
+         "UNCHANGED_PREFLIGHT_WARM_INPUTS")
     ROOT.mkdir()
-    claim = host.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy, "execution": cap})
+    claim = host.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy, "execution": cap,
+                                               "warm_initial_sha256": initial_digests})
     began = time.monotonic()
     terminal = {"plan": binding, "claim": claim, "test_data_used": False}
 
@@ -183,10 +273,12 @@ def run(binding, preflight):
         need(X.ndim == 2 and X.shape[0] == len(a["issue_ns"]) and X.dtype == np.float32
              and X.flags.c_contiguous and X.shape[1] == len(layout["names"])
              and 2*X.nbytes < 10*(1024**3), "EXACT_MATRIX_WITHIN_CAP")
+        need(list(X.shape) == cold["matrix_shape"]
+             and host.encoded(geometry) == host.encoded(cold["geometry"]), "EXACT_FEATURE_MATRIX_AND_GEOMETRY")
         feature_seconds = time.monotonic() - began
         print(json.dumps({"features_ready": geometry.get("feature_count", X.shape[1]),
                           "rows": X.shape[0], "seconds": feature_seconds}), flush=True)
-        scores = score_folds(X, a, frozen)
+        scores = score_folds(X, a, frozen, cold, starts)
         authority.require_current_boot(p["boot"], source_commit=p["source_commit"],
                                        source_qualification=p["source_qualification"], context=BOOT)
         need(p == build_plan(p["scope"], p["source_qualification"], p["boot"])
@@ -227,8 +319,8 @@ def main():
             refs = host.read({"path": str(path), "sha256": args.refs_sha256}, path)
             need(refs["plan"] == binding and refs["label"] == args.phase, "ARCHIVE_CONFIG")
             if args.phase == "SOURCE":
-                need(all(ref in refs["refs"] for ref in (MATCHED_STATE_RESULT, MATCHED_STATE_TERMINAL)),
-                     "ARCHIVE_FROZEN_STATE")
+                need(all(ref in refs["refs"] for ref in SOURCE_COMPARATORS),
+                     "ARCHIVE_FROZEN_COMPARATORS")
             value = shared.archive_phase(args.phase, binding, refs["refs"], boot_context=BOOT)
         else:
             value = authority.boot_phase(args.phase, {"path": str(BOOT.scope_path), "sha256": args.sha256},

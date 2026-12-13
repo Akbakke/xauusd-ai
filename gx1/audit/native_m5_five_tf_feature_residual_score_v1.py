@@ -5,7 +5,7 @@ from scipy.special import expit
 
 from gx1.audit import native_m5_five_tf_probability_model_v1 as model
 from gx1.audit import native_m5_h1_dynamic_linear_v1 as metrics
-from gx1.audit.native_m5_h4_transfer_review_v1 import _score_units
+from gx1.audit.native_m5_h4_transfer_review_v1 import H4_NS, _score_units
 
 
 TIMEFRAMES = model.TIMEFRAMES
@@ -137,7 +137,9 @@ def _h4_sensitivity(issue, actual, reference, candidate):
         "NLL": np.logaddexp(0.0, signs * reference) - np.logaddexp(0.0, signs * candidate),
         "Brier": (expit(reference) - actual) ** 2 - (expit(candidate) - actual) ** 2,
     }
-    return {k: {"UTC_week": _score_units(week, gain),
+    utc_blocks = issue // H4_NS
+    return {k: {"four_hour_UTC_issuance_block": _score_units(utc_blocks, gain),
+                "UTC_week": _score_units(week, gain),
                 "contiguous_known_side_M5_run": _score_units(run, gain)}
             for k, gain in differences.items()}
 

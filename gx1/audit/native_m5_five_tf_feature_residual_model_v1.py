@@ -1,5 +1,6 @@
 """Fixed, memory-bounded five-head logistic residual fit on genuine features."""
 
+from hashlib import sha256
 from time import monotonic
 
 import numpy as np
@@ -107,8 +108,14 @@ def _certificate(x, offset, up, known, counts, coef, check_time):
     return loss / counts, baseline_loss / counts, gradient / counts + L2 * coef
 
 
-def fit_residual(x, offset, y, known):
-    """Fit a five-column coefficient matrix; loss and fit gradients exclude unknown side."""
+def coefficient_sha256(coefficients):
+    """Hash the feature-by-clock coefficient matrix in little-endian F64 C order."""
+    canonical = np.ascontiguousarray(coefficients, dtype="<f8")
+    return sha256(memoryview(canonical).cast("B")).hexdigest()
+
+
+def fit_residual(x, offset, y, known, *, initial_coefficients=None):
+    """Fit from zero or a copied F64 start; exclude unknown side from objective and gradient."""
     contract = solver_contract()
     t0 = monotonic()
 
@@ -121,6 +128,19 @@ def fit_residual(x, offset, y, known):
             raise _WorkingDeadline
 
     _inputs(x, offset)
+    warm_start = initial_coefficients is not None
+    coefficient_shape = (x.shape[1], len(TIMEFRAMES))
+    initialization = {}
+    if warm_start:
+        _require(isinstance(initial_coefficients, np.ndarray) and initial_coefficients.dtype == np.float64
+                 and initial_coefficients.shape == coefficient_shape
+                 and np.isfinite(initial_coefficients).all(), "FINITE_F64_INITIAL_COEFFICIENTS")
+        initial = initial_coefficients.copy(order="C").ravel()
+        initialization = {"initialization": {"kind": "warm_saved_coefficients",
+                                             "coefficients_sha256": coefficient_sha256(initial),
+                                             "wire_format": "little-endian float64, C-order feature by clock"}}
+    else:
+        initial = np.zeros(x.shape[1] * len(TIMEFRAMES), dtype=np.float64)
     _check_features(x, check_certificate_time)
     _require(all(isinstance(a, np.ndarray) and a.shape == offset.shape and a.dtype == np.bool_
                  for a in (y, known)), "FIVE_HEAD_BOOLEAN_SIDE_AND_KNOWN_AXES")
@@ -130,8 +150,7 @@ def fit_residual(x, offset, y, known):
     positive = np.count_nonzero(known & y, axis=0)
     _require(np.all((positive > 0) & (positive < counts)), "BOTH_KNOWN_SIDES_PER_HEAD")
 
-    initial = np.zeros(x.shape[1] * len(TIMEFRAMES), dtype=np.float64)
-    accepted = initial
+    accepted = initial.copy() if warm_start else initial
     iterations = evaluations = 0
 
     def objective(vector):
@@ -182,6 +201,7 @@ def fit_residual(x, offset, y, known):
         heads[tf] = head
     done = monotonic()
     return coef, {
+        **initialization,
         "converged": bool(result.success and all(h["converged"] for h in heads.values())),
         "solver": contract, "optimizer_success": bool(result.success), "optimizer_status": int(result.status),
         "termination": str(result.message), "certificate_status": certificate_status,
