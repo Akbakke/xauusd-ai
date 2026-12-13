@@ -5,12 +5,15 @@ from contextlib import ExitStack, contextmanager
 import hashlib
 import json
 import os
+import random
 from pathlib import Path
 import signal
 import tarfile
 import sys
 import time
 from unittest.mock import patch
+
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 import numpy as np
 from scipy.stats import rankdata
@@ -30,7 +33,7 @@ BASE = diagnosis.base
 REPO = BASE.REPO
 POLICY = BASE.POLICY
 EVIDENCE = diagnosis.EVIDENCE
-NAME = "M5_PRICE_FACT_SESSION_GATE_20261213_002"
+NAME = "M5_PRICE_FACT_SESSION_GATE_20261213_003"
 PLAN = EVIDENCE / (NAME + "_PLAN.json")
 ROOT = EVIDENCE / NAME
 UP, NONZERO = "net_price_up_logit", "net_price_nonzero_logit"
@@ -221,7 +224,7 @@ def evidence(plan):
     return design, validation, docs, initial, result, cert
 
 
-def execute(plan, prepared):
+def execute(plan, prepared, plan_ref):
     design, validation, docs, initial, result, cert = prepared
     ins = plan["inputs"]
     counts = dict.fromkeys(("context_loads", "feature_archive_decodes", "feature_arrays_decoded",
@@ -246,6 +249,10 @@ def execute(plan, prepared):
                       (*AXES, UP, NONZERO))
     need(all(np.array_equal(archived[k], june_truth[k]) for k in AXES), "EXACT_MATCHED_JUNE_REPLAY_AXES")
 
+    seed = validation["recipe"]["seed"]
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
     model = price._build_price_model(validation, docs, {}, torch.device("cpu"))
     factory_modes = [(child, child.training) for child in model.modules()]
     model.eval()
@@ -254,6 +261,7 @@ def execute(plan, prepared):
          and initial_state["forward_capture"]["factory"] == initial["factory"]
          and initial_state["optimizer_updates"] == 0, "EXACT_INITIAL_CAPSULE")
     load_model_state(model, initial_state["model_state"], initial["factory"]["factory_state"]["state"])
+    factory_state = initial_state["model_state"]
     del initial_state
     factory = projection(model)
     need(all(np.count_nonzero(factory[name][0]) == 0 for name in (UP, NONZERO)), "ZERO_INITIAL_PRICE_WEIGHTS")
@@ -268,10 +276,6 @@ def execute(plan, prepared):
         return cat(parts)
 
     initial_train = outputs(train_truth)
-    began_june = time.monotonic()
-    initial_june = outputs(june_truth)
-    initial_june_seconds = time.monotonic() - began_june
-    print(f"INITIAL gate measured for TRAIN and June in {initial_june_seconds:.1f}s for June", flush=True)
 
     def review(truth, initial_arm, clean, clamp=None):
         if clamp is None:
@@ -302,9 +306,20 @@ def execute(plan, prepared):
     for child, was_training in factory_modes:
         child.training = was_training
     auth = june._price_fact_dev_restore(model, checkpoint, aux_plan, aux_docs)
+    aux_state = checkpoint["model_state"]
     del checkpoint
     model.eval()
     aux_train = train_panels(outputs(train_truth), outputs(train_truth, initial_train["session"]))
+    train_report = {"initial_train": stats(initial_train, train_truth), "original_checkpoints": checkpoints,
+                    "aux0_train": aux_train}
+    train_ref = atomic_json(ROOT / "TRAIN_EVIDENCE.json", {"plan": plan_ref, **train_report})
+    print(f"Five TRAIN panels complete: {train_ref['sha256']}", flush=True)
+    load_model_state(model, factory_state, initial["factory"]["factory_state"]["state"])
+    began_june = time.monotonic()
+    initial_june = outputs(june_truth)
+    initial_june_seconds = time.monotonic() - began_june
+    print(f"INITIAL June gate measured in {initial_june_seconds:.1f}s", flush=True)
+    load_model_state(model, aux_state, auth["full10_proof"]["model_state"])
     aux_june = outputs(june_truth)
     clamp_june = outputs(june_truth, initial_june["session"])
     archived["session"] = np.full(len(archived[UP]), read(ins["june_comparison"])["gates"]["ablation"]["local_post_attention_by_family"]["session_regime_encoder"])
@@ -314,8 +329,7 @@ def execute(plan, prepared):
          "AUX0_IMMUTABLE_NO_CUDA_OR_GRADIENTS")
     need(counts["NN_forwards"] == 5 * (1 + 3 + 1 + 2) + 3 * 63
          and counts["forward_rows"] == 96 * 5 * (1 + 3 + 1 + 2) + 3 * 6024, "EXACT_FORWARD_WORK")
-    return {"initial_train": stats(initial_train, train_truth), "original_checkpoints": checkpoints,
-            "aux0_train": aux_train, "initial_june": stats(initial_june, june_truth),
+    return {"train_evidence": train_ref, "initial_june": stats(initial_june, june_truth),
             "aux0_june": review(june_truth, initial_june, aux_june, clamp_june),
             "archived_GPU_June": stats(archived, june_truth), "CPU_vs_archived_GPU_max_abs_logits": cpu_diff,
             "initial_June_seconds": initial_june_seconds, "counts": counts}
@@ -461,7 +475,7 @@ def main():
     args = parser.parse_args()
     cap = require_capped_cpu_research_producer_execution()
     need(Path.cwd().resolve() == REPO and BASE.git("branch", "--show-current") == "work/gx1-current"
-         and sys.dont_write_bytecode and not torch.cuda.is_initialized(), "EXACT_CAPPED_CPU_CURRENT")
+         and sys.dont_write_bytecode and torch.cuda.device_count() == 0 and not torch.cuda.is_initialized(), "EXACT_CAPPED_CPU_CURRENT")
     if args.phase == "prepare":
         self_test()
         print(atomic_json(PLAN, build_plan()), flush=True)
@@ -488,9 +502,12 @@ def main():
         need(gate["status"] == "PREPARED_NOT_ADMITTED", "PREFLIGHT_CLOSED")
         print("PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL", flush=True)
         return
+    preflight = read(gate["preflight"])
+    need(preflight == {"plan": plan_ref, "status": "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_MODEL"},
+         "EXACT_CLOSED_PREFLIGHT_RECEIPT")
     if args.phase == "source":
         need(gate["status"] == "PREPARED_NOT_ADMITTED", "SOURCE_CLOSED")
-        refs = [plan_ref, policy_ref, *[{"path": str(REPO / key), "sha256": digest}
+        refs = [plan_ref, policy_ref, gate["preflight"], *[{"path": str(REPO / key), "sha256": digest}
                 for key, digest in sorted(plan["source_owners"].items())]]
         refs += [ref for ref in plan["inputs"].values() if ref["path"].endswith(".json")]
         refs += [item["receipt"] for item in plan["original_checkpoints"]]
@@ -521,7 +538,7 @@ def main():
         with patch.object(torch.optim.Optimizer, "__init__", forbidden), patch.object(torch.Tensor, "backward", forbidden), \
              patch.object(torch.autograd, "backward", forbidden), patch.object(torch.autograd, "grad", forbidden), \
              patch.object(torch, "save", forbidden):
-            measured = execute(plan, prepared)
+            measured = execute(plan, prepared, plan_ref)
         for ref in payloads.values():
             need(BASE.ref(ref["path"]) == ref, "PINNED_PAYLOAD_AFTER")
         need(guard["denied_attempts"] == 0 and BASE.ref(POLICY) == policy_ref and plan == build_plan(),
