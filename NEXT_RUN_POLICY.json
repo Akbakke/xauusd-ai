@@ -3,6 +3,7 @@
   "canonical_source_repo": "/home/andre2/src/GX1_CURRENT",
   "current_work": {
     "active_plan": null,
+    "active_stage": null,
     "archive_storage_authorization": {
       "mac_copy_authorized": false,
       "observed_utc": "2026-12-12T17:12:16.437964+00:00",
@@ -10,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "SESSION_GATE_COUNTERFACTUAL_COMPLETE_REVIEWED_FINAL_VERIFIED",
+    "current_activity": "AUX0_CALENDAR_ORDER_COMPLETE_NO_QUALIFIED_PRICE_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -19,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "SESSION_GATE_COUNTERFACTUAL_COMPLETE_REVIEWED_FINAL_VERIFIED",
+      "current_stage": "AUX0_CALENDAR_ORDER_COMPLETE_NO_QUALIFIED_PRICE_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1985,7 +1986,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve measured AUX0 UP collapse after INITIAL session mass and explicit bias resets. Checkpoint timing bounds the rebound but does not isolate TRAIN order. No additional fit is admitted. Keep TEST sealed.",
+      "next_action": "Preserve the matched negative ranking result and the technical runtime gain. The next research decision is the direction target and loss. No follow-up fit is admitted. Keep TEST sealed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2023,6 +2024,119 @@
         "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
       },
       "prepared_plan": null,
+      "price_fact_order_control": {
+        "JUNE_price_verdict": "FAIL_ALL_3_PREDECLARED_CRITERIA",
+        "June_DEV": {
+          "candidate": {
+            "Brier": 0.5203437372886218,
+            "NLL": 0.7142574000702512,
+            "actual_UP": 578277,
+            "choices_DOWN_ZERO_UP_tie": [
+              0,
+              0,
+              1471494,
+              0
+            ],
+            "known": 1471494,
+            "mean_P_UP": 0.5358210566238008,
+            "pair_weighted_UP_AUC": 0.42951826604807614
+          },
+          "chronological_AUX0": {
+            "Brier": 0.5377728200842274,
+            "NLL": 0.731890235924107,
+            "actual_UP": 578277,
+            "choices_DOWN_ZERO_UP_tie": [
+              0,
+              0,
+              1471494,
+              0
+            ],
+            "known": 1471494,
+            "mean_P_UP": 0.5637606640423546,
+            "pair_weighted_UP_AUC": 0.4880363178030366
+          },
+          "frozen_TRAIN_F64": {
+            "Brier": 0.5148682041616692,
+            "NLL": 0.7087542079757819,
+            "actual_UP": 578277,
+            "choices_DOWN_ZERO_UP_tie": [
+              0,
+              0,
+              1471494,
+              0
+            ],
+            "known": 1471494,
+            "mean_P_UP": 0.5279142632772741,
+            "pair_weighted_UP_AUC": 0.5
+          }
+        },
+        "NN_forwards": 3762,
+        "TEST_authorized": false,
+        "boot": {
+          "dispatch": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_PHYSICAL_REBOOT/DISPATCH.json",
+            "sha256": "a21131ed7ae7a68f4ff0d0755cd774df28d0ba822aacf40e87588f12f6596325"
+          },
+          "pre_inspection": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+            "sha256": "cf0f0b217e3dbf027924c96aac5315dd440daeb2eebc1c5d81e21d4e4851dd03"
+          }
+        },
+        "boot_id": 35,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/CLAIM.json",
+          "sha256": "fb3c8e4671e6234e32f79911cd77ca25d1c5ffcde6adf5cae904ce664b0ec1a9"
+        },
+        "claim_created": true,
+        "claimed_invocations": 1,
+        "codex_requalification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_CODEX_IDENTITY_26_1209_2770_0.json",
+          "sha256": "c578014c94930de3bf943b2ae42be341f3503ff0d5c40a8d8a6aaf70aeb79bf1"
+        },
+        "completed_invocations": 1,
+        "elapsed_seconds": 7127.100707806001,
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_FINAL.receipt.json",
+          "sha256": "d28db6d2e197c44dc78694ef4f197877b39caf5768c68972f3245188612d760c"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_HOST_SCOPE_CODEX_REQUAL.json",
+          "sha256": "6960cdc1287921f6eb7febd2e9724c975492bc4313aa2cf4589a6a66401b92ff"
+        },
+        "last_host_observation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_PHYSICAL_REBOOT/BLOCKED_20261213T111755646228Z.json",
+          "sha256": "8e1dc16d1d20889381625e440489d533672594aba01ac48b4c310753c27b504c"
+        },
+        "observed_utc": "2026-12-13T11:17:55.646285+00:00",
+        "optimizer_updates": 3694,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_PLAN.json",
+          "sha256": "cd16850207d01fdf1f5e54835647507a6491a691b309a6504241d0322ab909fb"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_SOURCE_QUALIFICATION_CODEX_REQUAL.json",
+          "sha256": "548160d4dc25dec7c27e71d7932830fac98bbba901737b1ce383815cc98cd447"
+        },
+        "reason": "Windows boot 35 is verified. Existing host inventory is pinned to Codex 26.1201.5006.0; live signed 26.1209.2770.0 remains the only active workload after Windows Update completed.",
+        "relaunch_authorized": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/RESULT.json",
+          "sha256": "e84571980ae4dbd9f0775c709779e61fb43f119a079c704c42923d4cf1326a48"
+        },
+        "scientific_fit_authorized": false,
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_SCOPE_CODEX_REQUAL.json",
+          "sha256": "82e5a9aa247d53f797c23693bbb8339f287f66544423790a9dcd476029c363b8"
+        },
+        "status": "COMPLETE_CONSUMED_FINAL_VERIFIED_NO_JUNE_GAIN",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/TERMINAL.json",
+          "sha256": "3b4be860e79ef36a71f498c5f620dfdc13d1d772d16d3d88efaaf69073774636"
+        },
+        "training_authorized": false
+      },
       "price_fact_session_gate": {
         "June_DEV": {
           "clamped": {
@@ -2167,15 +2281,13 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_SESSION_GATE_20261213_003/TERMINAL.json",
-      "sha256": "dcd078f09a26300e258a1b42078d75104f7f1ac11fe89278837d6130bf359d12"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/TERMINAL.json",
+      "sha256": "3b4be860e79ef36a71f498c5f620dfdc13d1d772d16d3d88efaaf69073774636"
     },
-    "latest_terminal_evidence_gaps": [
-      "TERMINAL.json does not repeat a source_unchanged field."
-    ],
-    "latest_terminal_evidence_scope": "Exact frozen CPU claim, result and locally verified archive. RESULT is emitted after source, policy and payload bookends.",
+    "latest_terminal_evidence_gaps": [],
+    "latest_terminal_evidence_scope": "Exact completed 3694-step AUX0 order plan and five TRAIN panels plus June price readout.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_session_gate_counterfactual",
+    "latest_terminal_role": "scientific_frozen_price_order_control",
     "observed_utc": "2026-12-12T23:19:39.602228+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
@@ -2303,7 +2415,7 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": null,
+    "source_unchanged_at_terminal": true,
     "status": "AUX0_SCI005_COMPLETE_MATCHED_JUNE_PREPARATION",
     "terminal_exit_code": 0
   },
@@ -2324,6 +2436,8 @@
     "genuine_price_fact_WARM_COLD_qualified": true,
     "genuine_price_fact_WARM_qualified": true,
     "later_generalization_proven": false,
+    "matched_batch_order_effect_measured": true,
+    "matched_batch_order_primary_price_gain_qualified": false,
     "matched_frozen_June_DEV_complete": true,
     "new_fit_source_binding_prepared": false,
     "original_SCI_50c_training_source_qualified": true,
@@ -2583,6 +2697,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002/TERMINAL.json",
       "sha256": "1f8cee2ec2479689aa7afdf460d3faddb3235838cdc083d78949201d363fab42"
+    },
+    "training_authorized": false
+  },
+  "m5_price_fact_aux0_order_20261213_001": {
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_SOURCE.receipt.json",
+      "sha256": "624ca01db1698b75905e6be7b5982d1de868b7bbde7223583ac1693bfc7ad30d"
+    },
+    "TEST_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/CLAIM.json",
+      "sha256": "fb3c8e4671e6234e32f79911cd77ca25d1c5ffcde6adf5cae904ce664b0ec1a9"
+    },
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_FINAL.receipt.json",
+      "sha256": "d28db6d2e197c44dc78694ef4f197877b39caf5768c68972f3245188612d760c"
+    },
+    "max_invocations": 1,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_PLAN.json",
+      "sha256": "cd16850207d01fdf1f5e54835647507a6491a691b309a6504241d0322ab909fb"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_CLOSED_PREFLIGHT.json",
+      "sha256": "1445fea386f6045dfc1ba62c1b2ceab2f6b3dd78f43cb02c036c00ed7b9723d2"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/RESULT.json",
+      "sha256": "e84571980ae4dbd9f0775c709779e61fb43f119a079c704c42923d4cf1326a48"
+    },
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001_SOURCE_QUALIFICATION_CODEX_REQUAL.json",
+      "sha256": "548160d4dc25dec7c27e71d7932830fac98bbba901737b1ce383815cc98cd447"
+    },
+    "status": "COMPLETE_CONSUMED_FINAL_VERIFIED_NO_JUNE_GAIN",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/TERMINAL.json",
+      "sha256": "3b4be860e79ef36a71f498c5f620dfdc13d1d772d16d3d88efaaf69073774636"
     },
     "training_authorized": false
   },
@@ -3399,14 +3558,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve measured AUX0 UP collapse after INITIAL session mass and explicit bias resets. Checkpoint timing bounds the rebound but does not isolate TRAIN order. No additional fit is admitted. Keep TEST sealed.",
-  "observed_utc": "2026-12-13T08:03:38.060844+00:00",
+  "next_action": "Preserve the matched negative ranking result and the technical runtime gain. The next research decision is the direction target and loss. No follow-up fit is admitted. Keep TEST sealed.",
+  "observed_utc": "2026-12-13T14:52:29.294098+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "SESSION_GATE_COUNTERFACTUAL_COMPLETE_REVIEWED_FINAL_VERIFIED",
+  "status": "AUX0_CALENDAR_ORDER_COMPLETE_NO_QUALIFIED_PRICE_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }

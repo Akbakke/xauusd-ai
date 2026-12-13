@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — frossen session/regime-kontroll fullført
+# CURRENT HANDOVER — matchet AUX0-rekkefølgekontroll fullført
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
@@ -6,18 +6,44 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 13.12.2026
 
-Brukeren godkjente én matchet AUX0-kontroll av batchrekkefølgen og ba om
-kortere testtid. Kilden for `M5_PRICE_FACT_AUX0_ORDER_20261213_001` bevarer
-alle 3 694 optimizersteg, den samme INITIAL, B96 med 22 rader i halen og
-alle periodiske full10-checkpoints. Batchene flettes mellom de fem
-TRAIN-årene etter utstedelsesår, med batch 0 først og halen sist.
-Den nye kjøringen skårer de fem faste TRAIN-panelene og alle 6 024
-gjenbrukte juni-DEV-rader. SCI005-kontrollen gjenbrukes. Ingen ny
-full-TRAIN-skåring eller hjelpehoderapport er nødvendig i denne testen.
-AUX0 brukte målt 1 t 58 min på trening/checkpoints av 4 t 48 min
-arbeid i claimet. Kandidatens kjøretid måles separat.
+Brukeren godkjente én matchet AUX0-kontroll av batchrekkefølgen, raskere
+skåring og rekvalifisering av den signerte Codex-tjenesten. Den eksakte
+binæren 26.1209.2770.0 bestod de samme signatur-, tjeneste-, tomgangs- og
+helvertkontrollene. Windows-boot 35 ble brukt etter signert 200 W-kontroll
+og kvalifisert forhåndssjekk. PRE, INTENT og DISPATCH er bevart fra den
+opprinnelige omstarten. En tidsavbrutt telemetrisk sjekk og en
+kontroll der loggprosessen ble fanget av vertsvakten ble avklart før
+admisjon. Verifisert CUDA-, GPU- og kildeidentitet ble brukt ved claim.
 
-- **Kjørestatus.** 3090 er ledig. Ingen plan er aktiv eller klargjort.
+`M5_PRICE_FACT_AUX0_ORDER_20261213_001` er COMPLETE og forbrukt. Plan
+cd168502, RESULT e8457198, TERMINAL 3b4be860. Lokalt SOURCE 360 verifiserte
+medlemmer og FINAL 37 medlemmer, FINAL-kvittering d28db6d2. Alle 3 694
+optimizersteg i den bundne, kalenderflettede batchrekkefølgen og alle
+15 full10-checkpoints er verifisert. Samme INITIAL, B96, 22 rader i
+halen, optimizer og AUX0-mål som kontrollen. 3 762 forwards, null TEST.
+Fra claim til resultat gikk det 1 t 58 min 47 s og fra claim til FINAL
+1 t 59 min 50 s. Historisk claim til resultat var 4 t 48 min 20 s.
+Fem TRAIN-paneler og hele juni brukte 68 ekstra forwards og 36,4 s
+på skåring, med gjenbruk av kontrollprognosene og den frosne prioren.
+
+| Pris på 6 024 rader i gjenbrukt juni-DEV | Kronologisk AUX0 | Kalenderflettet AUX0 | Frossen TRAIN-prior |
+|---|---:|---:|---:|
+| Gjennomsnittlig P(UP) | 56,38 % | 53,58 % | 52,79 % |
+| UP-valg på kjent støtte | 100 % | 100 % | 100 % |
+| NLL | 0,731890 | 0,714257 | 0,708754 |
+| Brier | 0,537773 | 0,520344 | 0,514868 |
+| Parvektet UP-AUC | 0,488036 | 0,429518 | 0,500000 |
+
+Fasit var 39,30 % UP på 1 471 494 kjente juniutfall. Alle tre bundne
+juni-kriteriene feilet. På de fem TRAIN-panelene falt gjennomsnittlig
+`W·h` fra +0,15700 til +0,05681 på 90 831 kjente utfall. Effekten hadde
+samme fortegn i hvert panel. Kalenderflettingen dempet nivåskjevheten
+i denne matchede kjøringen, mens rangeringen i juni ble svakere.
+Resultatet kvalifiserer ingen videre uavhengig kontroll av denne
+kandidaten. Retningsfasit og tap er neste forskningsbeslutning. TEST
+forblir forseglet og treningsportene stengt.
+
+- **Kjørestatus.** 3090 er ledig. Rekkefølgeplanen er lukket og forbrukt.
   Treningsportene er stengt, og juli 2026-TEST er forseglet.
 - **Resultat.** AUX0 valgte UP i 100 % av de 1 471 494 kjente
   juniutfallene også da den lokale session/regime-vekten ble satt til
@@ -29,12 +55,12 @@ arbeid i claimet. Kandidatens kjøretid måles separat.
   forklarer 0,001249. Etter gateinngrepet bidro finalhodets projeksjon
   av den lærte representasjonen fortsatt med 0,142057. Tilbakestilling
   av begge eksplisitte klasselogit-biasvektorene ga også 100 % UP.
-- **Treningsrekkefølge.** På de fem samme panelene var originalens
+- **Historiske checkpoint-observasjoner.** På de fem samme panelene var originalens
   session/regime-vekt 91,40 % i oktober 2023, før 2024–2025-batchene.
   P(UP) var da 43,63 %, så 55,39 % i juli 2025, 57,37 % i november
   og 56,99 % ved FINAL. FINALs lokale vekt steg til 97,10 % mens
-  P(UP) falt fra november. En kausal effekt av batchrekkefølgen er
-  uavklart. Ingen ny fit er innrømmet.
+  P(UP) falt fra november. Den nye matchen måler effekten av én
+  alternativ rekkefølge. Ingen ny fit er innrømmet.
 - **Opprydding.** 2 153 filer og 27 tomme mapper er verifisert
   fjernet på Mac, 3090 WSL og Windows C. De slettede filene utgjorde
   59 552 493 logiske byte. Se kvitteringen under opprydding.
