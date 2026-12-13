@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import io
@@ -24,13 +25,6 @@ POLICY_KEY = "h1_dynamic_linear_control"
 SCHEMA = "gx1_native_m5_h1_linear_host_v1"
 ROOT = EVIDENCE / NAME
 PLAN_PATH = EVIDENCE / (NAME + "_PLAN.json")
-QUAL_PATH = EVIDENCE / (NAME + "_SOURCE_QUALIFICATION.json")
-SCOPE_PATH = EVIDENCE / (NAME + "_HOST_SCOPE.json")
-HOST_ROOT = EVIDENCE / (NAME + "_PHYSICAL_REBOOT")
-PRE_PATH = HOST_ROOT / "PRE_INSPECTION.json"
-INTENT_PATH = HOST_ROOT / "INTENT.json"
-DISPATCH_PATH = HOST_ROOT / "DISPATCH.json"
-POST_PATH = HOST_ROOT / "POSTBOOT_PROOF.json"
 CODEX = {"path": str(codex.RECEIPT_PATH),
          "sha256": "c578014c94930de3bf943b2ae42be341f3503ff0d5c40a8d8a6aaf70aeb79bf1"}
 PREVIOUS_TERMINAL = {"path": str(host.OUTPUT_ROOT / "TERMINAL.json"),
@@ -44,48 +38,104 @@ def need(ok, reason):
         raise ValueError("H1_LINEAR_HOST_" + reason)
 
 
-def build_scope(source_commit, source_qualification):
-    qualified = host.read(source_qualification, QUAL_PATH)
-    previous = host.read(PREVIOUS_TERMINAL)
-    previous_boot = host.read(PREVIOUS_BOOT)
+@dataclass(frozen=True)
+class BootContext:
+    """Exact campaign identity and physical-boot receipt paths."""
+
+    name: str
+    previous_terminal: dict[str, str]
+    previous_boot: dict[str, str]
+    policy_key: str
+
+    @property
+    def qual_path(self):
+        return EVIDENCE / (self.name + "_SOURCE_QUALIFICATION.json")
+
+    @property
+    def scope_path(self):
+        return EVIDENCE / (self.name + "_HOST_SCOPE.json")
+
+    @property
+    def host_root(self):
+        return EVIDENCE / (self.name + "_PHYSICAL_REBOOT")
+
+    @property
+    def pre_path(self):
+        return self.host_root / "PRE_INSPECTION.json"
+
+    @property
+    def intent_path(self):
+        return self.host_root / "INTENT.json"
+
+    @property
+    def dispatch_path(self):
+        return self.host_root / "DISPATCH.json"
+
+    @property
+    def post_path(self):
+        return self.host_root / "POSTBOOT_PROOF.json"
+
+
+DEFAULT_BOOT_CONTEXT = BootContext(NAME, PREVIOUS_TERMINAL, PREVIOUS_BOOT, POLICY_KEY)
+QUAL_PATH, SCOPE_PATH, HOST_ROOT = (DEFAULT_BOOT_CONTEXT.qual_path, DEFAULT_BOOT_CONTEXT.scope_path,
+                                  DEFAULT_BOOT_CONTEXT.host_root)
+PRE_PATH, INTENT_PATH, DISPATCH_PATH, POST_PATH = (
+    DEFAULT_BOOT_CONTEXT.pre_path, DEFAULT_BOOT_CONTEXT.intent_path,
+    DEFAULT_BOOT_CONTEXT.dispatch_path, DEFAULT_BOOT_CONTEXT.post_path,
+)
+M5_CONTEXT_BOOT = BootContext(
+    "M5_H1_M5_CONTEXT_20261213_001",
+    {"path": str(EVIDENCE / "M5_H1_DIRECTION_POSTMORTEM_20261213_001" / "TERMINAL.json"),
+     "sha256": "f8c331f623b7227aaf336ca1c1e0bb926208be1985d5baa9fd8e8c03f48a5da5"},
+    {"path": str(POST_PATH),
+     "sha256": "4ddb4af59ab2077d9f098676e0dda5904de243eb159b26c0626d7ec62174395c"},
+    "h1_m5_context_control",
+)
+
+
+def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
+    need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT), "REGISTERED_BOOT_CONTEXT")
+    qualified = host.read(source_qualification, context.qual_path)
+    previous = host.read(context.previous_terminal)
+    previous_boot = host.read(context.previous_boot)
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and previous["status"] == "COMPLETE" and previous["exit_code"] == 0
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
-         "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
+         "QUALIFIED_SOURCE_AND_context.previous_terminal")
     identity = codex.require_requalification(CODEX)
-    return {"schema_version": SCHEMA + "_scope", "name": NAME, "source_commit": source_commit,
-            "source_qualification": source_qualification, "previous_terminal": PREVIOUS_TERMINAL,
-            "previous_boot": PREVIOUS_BOOT, "codex_requalification": CODEX,
+    return {"schema_version": SCHEMA + "_scope", "name": context.name, "source_commit": source_commit,
+            "source_qualification": source_qualification, "previous_terminal": context.previous_terminal,
+            "previous_boot": context.previous_boot, "codex_requalification": CODEX,
             "collector": identity["qualified_collector"], "physical_reboot_authorized": True,
             "native_training_authority": False, "TEST_authorized": False}
 
 
-def scope_record(scope_ref, source_commit, source_qualification=None):
-    scope = host.read(scope_ref, SCOPE_PATH)
+def scope_record(scope_ref, source_commit, source_qualification=None, *, context=DEFAULT_BOOT_CONTEXT):
+    scope = host.read(scope_ref, context.scope_path)
     qualified = scope["source_qualification"]
     need(source_qualification is None or qualified == source_qualification, "EXACT_SOURCE_QUALIFICATION")
-    need(scope == build_scope(source_commit, qualified), "EXACT_BOOT_SCOPE")
+    need(scope == build_scope(source_commit, qualified, context=context), "EXACT_BOOT_SCOPE")
     return scope
 
 
-def closed_policy(scope_ref):
+def closed_policy(scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
     ref = host.file_ref(POLICY)
     policy = host.read(ref, POLICY)
     work = policy["current_work"]
     node = work["direction_low_adverse_work"]
-    state = node[POLICY_KEY]
+    state = node[context.policy_key]
     need(all(policy.get(flag) is False for flag in host.FLAGS)
          and all(obj.get(key) is None for obj in (work, node) for key in ("active_plan", "active_stage"))
-         and work["latest_terminal"] == PREVIOUS_TERMINAL and state["host_scope"] == scope_ref
+         and work["latest_terminal"] == context.previous_terminal and state["host_scope"] == scope_ref
          and state.get("training_authorized") is False and state.get("TEST_authorized") is False,
          "SCOPED_IDLE_CLOSED_POLICY")
     return ref
 
 
-def observe(collector_ref, scope_ref):
+def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
     path = host.typed(collector_ref)
     need(host.file_ref(path) == collector_ref, "EXACT_COLLECTOR_BEFORE")
     call = subprocess.run([sys.executable, "-B", str(path)], cwd=REPO, stdin=subprocess.DEVNULL,
@@ -97,23 +147,23 @@ def observe(collector_ref, scope_ref):
         compact = [{k: x[k] for k in ("name", "where", "unclassified_pid", "root_visibility")
                     if k in x} if isinstance(x, dict) else x for x in blockers]
         name = "BLOCKED_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + ".json"
-        host.publish(HOST_ROOT / name, {"scope": scope_ref, "boot": boot, "observed_utc": host.stamp(),
+        host.publish(context.host_root / name, {"scope": scope_ref, "boot": boot, "observed_utc": host.stamp(),
                                         "blockers": compact, "observation": observation})
         raise ValueError("H1_LINEAR_HOST_INVENTORY_BLOCKED " + json.dumps(compact))
     return boot, observation
 
 
-def identity(phase, scope_ref, source_commit):
-    return {"schema_version": SCHEMA + "_" + phase, "name": NAME, "scope": scope_ref,
+def identity(phase, scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
+    return {"schema_version": SCHEMA + "_" + phase, "name": context.name, "scope": scope_ref,
             "source_commit": source_commit, "native_training_authority": False, "TEST_authorized": False}
 
 
-def records(scope_ref, source_commit):
-    pre_ref, dispatch_ref = (host.file_ref(p) for p in (PRE_PATH, DISPATCH_PATH))
-    pre, dispatch = host.read(pre_ref, PRE_PATH), host.read(dispatch_ref, DISPATCH_PATH)
-    intent = host.read(dispatch["intent"], INTENT_PATH)
+def records(scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
+    pre_ref, dispatch_ref = (host.file_ref(p) for p in (context.pre_path, context.dispatch_path))
+    pre, dispatch = host.read(pre_ref, context.pre_path), host.read(dispatch_ref, context.dispatch_path)
+    intent = host.read(dispatch["intent"], context.intent_path)
     for kind, record in (("pre", pre), ("dispatch", dispatch), ("intent", intent)):
-        need(all(record[k] == v for k, v in identity(kind, scope_ref, source_commit).items()), "EXACT_BOOT_RECORD")
+        need(all(record[k] == v for k, v in identity(kind, scope_ref, source_commit, context=context).items()), "EXACT_BOOT_RECORD")
     need(pre["boot"] == intent["before"] == dispatch["before"] and pre["ready"] is True
          and type(dispatch["returncode"]) is int and dispatch["returncode"] == 0
          and all(record["pre_inspection"] == pre_ref and record["command"] == host.COMMAND
@@ -122,64 +172,64 @@ def records(scope_ref, source_commit):
     return pre_ref, pre, dispatch_ref, dispatch
 
 
-def boot_phase(phase, scope_ref, source_commit, cap):
-    scope = scope_record(scope_ref, source_commit)
-    closed_policy(scope_ref)
-    HOST_ROOT.mkdir(exist_ok=True)
+def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CONTEXT):
+    scope = scope_record(scope_ref, source_commit, context=context)
+    closed_policy(scope_ref, context=context)
+    context.host_root.mkdir(exist_ok=True)
     if phase == "inspect-pre":
-        need(not PRE_PATH.exists() and not INTENT_PATH.exists(), "FRESH_PRE_INSPECTION")
-        boot, observation = observe(scope["collector"], scope_ref)
+        need(not context.pre_path.exists() and not context.intent_path.exists(), "FRESH_PRE_INSPECTION")
+        boot, observation = observe(scope["collector"], scope_ref, context=context)
         previous = host.read(scope["previous_boot"])["after"]
         need(boot["physical_windows_boot_id"] >= previous["physical_windows_boot_id"], "NO_BOOT_ROLLBACK")
         host.head_clear(source_commit)
-        closed_policy(scope_ref)
-        return host.publish(PRE_PATH, {**identity("pre", scope_ref, source_commit), "boot": boot,
+        closed_policy(scope_ref, context=context)
+        return host.publish(context.pre_path, {**identity("pre", scope_ref, source_commit, context=context), "boot": boot,
                                       "observation": observation, "ready": True, "observed_utc": host.stamp(),
                                       "capped_execution": cap})
     if phase == "dispatch":
-        need(not INTENT_PATH.exists() and not DISPATCH_PATH.exists(), "ONE_DISPATCH")
-        pre_ref = host.file_ref(PRE_PATH)
-        pre = host.read(pre_ref, PRE_PATH)
-        need(all(pre[k] == v for k, v in identity("pre", scope_ref, source_commit).items())
+        need(not context.intent_path.exists() and not context.dispatch_path.exists(), "ONE_DISPATCH")
+        pre_ref = host.file_ref(context.pre_path)
+        pre = host.read(pre_ref, context.pre_path)
+        need(all(pre[k] == v for k, v in identity("pre", scope_ref, source_commit, context=context).items())
              and pre["ready"] is True, "BOUND_PRE_INSPECTION")
-        boot, observation = observe(scope["collector"], scope_ref)
+        boot, observation = observe(scope["collector"], scope_ref, context=context)
         need(boot == pre["boot"] == host.current_live_boot(), "PRE_BOOT_CONFIRMED")
         host.head_clear(source_commit)
-        policy_ref = closed_policy(scope_ref)
+        policy_ref = closed_policy(scope_ref, context=context)
         host.fresh(observation["completed_utc"])
         common = {"before": boot, "command": host.COMMAND, "force": False,
                   "retry_authorized": False, "pre_inspection": pre_ref}
-        intent_ref = host.publish(INTENT_PATH, {**identity("intent", scope_ref, source_commit), **common,
+        intent_ref = host.publish(context.intent_path, {**identity("intent", scope_ref, source_commit, context=context), **common,
                                   "observed_utc": host.stamp(), "policy": policy_ref, "observation": observation,
                                   "capped_execution": cap})
         call = subprocess.run(host.COMMAND, stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
-        ref = host.publish(DISPATCH_PATH, {**identity("dispatch", scope_ref, source_commit), **common,
+        ref = host.publish(context.dispatch_path, {**identity("dispatch", scope_ref, source_commit, context=context), **common,
                            "observed_utc": host.stamp(), "intent": intent_ref, "returncode": call.returncode,
                            "stdout_sha256": hashlib.sha256(call.stdout).hexdigest(),
                            "stderr_sha256": hashlib.sha256(call.stderr).hexdigest()})
         need(call.returncode == 0, "NONFORCE_REBOOT_REJECTED")
         return ref
-    need(phase == "inspect-post" and not POST_PATH.exists(), "FRESH_POST_INSPECTION")
-    pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit)
-    boot, observation = observe(scope["collector"], scope_ref)
+    need(phase == "inspect-post" and not context.post_path.exists(), "FRESH_POST_INSPECTION")
+    pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit, context=context)
+    boot, observation = observe(scope["collector"], scope_ref, context=context)
     need(host.advances(pre["boot"], boot) and boot == host.current_live_boot()
          and host.utc(dispatch["observed_utc"]) < host.utc(boot["event_utc"]) <= host.utc(observation["completed_utc"]),
          "NEW_PHYSICAL_WINDOWS_AND_WSL_BOOT")
     host.head_clear(source_commit)
-    closed_policy(scope_ref)
+    closed_policy(scope_ref, context=context)
     host.fresh(observation["completed_utc"])
-    return host.publish(POST_PATH, {**identity("post", scope_ref, source_commit),
+    return host.publish(context.post_path, {**identity("post", scope_ref, source_commit, context=context),
                         "status": "PASS_NEW_PHYSICAL_BOOT_QUALIFIED", "observed_utc": host.stamp(),
                         "before": pre["boot"], "after": boot, "pre_inspection": pre_ref,
                         "dispatch": dispatch_ref, "observation": observation, "capped_execution": cap})
 
 
-def require_current_boot(boot_ref, *, source_commit, source_qualification):
-    post = host.read(boot_ref, POST_PATH)
+def require_current_boot(boot_ref, *, source_commit, source_qualification, context=DEFAULT_BOOT_CONTEXT):
+    post = host.read(boot_ref, context.post_path)
     scope_ref = post["scope"]
-    scope = scope_record(scope_ref, source_commit, source_qualification)
-    pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit)
-    need(all(post[k] == v for k, v in identity("post", scope_ref, source_commit).items())
+    scope = scope_record(scope_ref, source_commit, source_qualification, context=context)
+    pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit, context=context)
+    need(all(post[k] == v for k, v in identity("post", scope_ref, source_commit, context=context).items())
          and post["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"
          and post["pre_inspection"] == pre_ref and post["dispatch"] == dispatch_ref
          and post["before"] == pre["boot"] and host.advances(pre["boot"], post["after"])
@@ -189,14 +239,14 @@ def require_current_boot(boot_ref, *, source_commit, source_qualification):
     return post
 
 
-def boot_archive_refs(boot_ref):
-    post = host.read(boot_ref, POST_PATH)
-    scope = host.read(post["scope"], SCOPE_PATH)
-    dispatch = host.read(post["dispatch"], DISPATCH_PATH)
+def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
+    post = host.read(boot_ref, context.post_path)
+    scope = host.read(post["scope"], context.scope_path)
+    dispatch = host.read(post["dispatch"], context.dispatch_path)
     identity_record = codex.require_requalification(CODEX)
     return [boot_ref, post["scope"], post["pre_inspection"], post["dispatch"], dispatch["intent"], CODEX,
             scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
-            PREVIOUS_BOOT, PREVIOUS_TERMINAL]
+            context.previous_boot, context.previous_terminal]
 
 
 def archive_paths(label):
