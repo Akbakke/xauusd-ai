@@ -4,6 +4,28 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
+## Status 13.12.2026
+
+- **Kjørestatus.** 3090 er ledig. Ingen plan er aktiv eller klargjort.
+  Treningsportene er stengt, og juli 2026-TEST er forseglet.
+- **Resultat.** Den matchede AUX0-kontrollen er ferdig og arkivert.
+  Over 6 024 junirader valgte AUX0 UP i 100 % av kjente
+  rad–horisont-par. Faktisk UP-andel var 39,30 %. Gjennomsnittlig P(UP) var 56,38 %, pris-NLL
+  0,731890 mot 0,708754 for frossen prior og AUC 0,488036 mot
+  originalens 0,501299. Det er ingen kvalifisert prisforbedring
+  eller dokumentert handelsedge.
+- **Neste kontroll.** Forhåndsbind en frossen test på de samme fem
+  TRAIN-panelene (batch 0, 923, 1846, 2769 og 3692). Sammenlign
+  frossen FINAL med og uten at den lokale session/regime-vekten
+  settes til autentisert INITIAL-verdi. Renormaliser øvrige lokale
+  vekter proporsjonalt. Mål skift og variasjon i UP-logit,
+  pris-NLL og rangering på matchet støtte. Gatevekten i juni
+  nådde 98,39 %. Årsaksbidraget er uavklart. Kontrollen trenger
+  egen kvalifisering og eksakt engangsadmisjon.
+- **Opprydding.** 2 153 filer og 27 tomme mapper er verifisert
+  fjernet på Mac, 3090 WSL og Windows C. De slettede filene utgjorde
+  59 552 493 logiske byte. Se kvitteringen under opprydding.
+
 ## Sist fullførte kontroll
 
 Bruker12.12 bestilte den matchede kontrollen med
@@ -39,9 +61,9 @@ viste prishead-gradient og eksakt null datagradient i backbone.
 AUX0 COLD001 er claimet og feilet etter checkpoint-load. Ingen restore,
 forward eller update. Vakten for optimizer-state krevde state for alle
 readouts. AUX0s prishead-parametre bygges med state mens rene
-hjelpeparametre er utelatt av AdamW. Bevar COLD001 TERMINAL.
-Neste mekanikk er én ny COLD-admisjon med eksplisitt gjenbruk av WARM001s
-autentiserte produsent-trajectory og en avgrenset restore-rettelse.
+hjelpeparametre er utelatt av AdamW. COLD001 TERMINAL er bevart.
+COLD002 brukte WARM001s autentiserte produsent-trajectory og en
+avgrenset restore-rettelse.
 
 Restore-rettelsen er pushet på 6792d89e0. COLD002 er COMPLETE,
 med WARM001 som autentisert produsent og COLD001 bevart som forbrukt feil.
