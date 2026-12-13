@@ -1,0 +1,321 @@
+"""One fresh physical boot and verified local archives for GX1 H1 linear research."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+from gx1.audit import native_m5_price_fact_order_codex_identity_v1 as codex
+from gx1.audit import native_m5_price_fact_order_host_v1 as host
+
+REPO, EVIDENCE, POLICY = host.REPO, host.EVIDENCE, host.POLICY
+NAME = "M5_H1_DYNAMIC_LINEAR_20261213_001"
+POLICY_KEY = "h1_dynamic_linear_control"
+SCHEMA = "gx1_native_m5_h1_linear_host_v1"
+ROOT = EVIDENCE / NAME
+PLAN_PATH = EVIDENCE / (NAME + "_PLAN.json")
+QUAL_PATH = EVIDENCE / (NAME + "_SOURCE_QUALIFICATION.json")
+SCOPE_PATH = EVIDENCE / (NAME + "_HOST_SCOPE.json")
+HOST_ROOT = EVIDENCE / (NAME + "_PHYSICAL_REBOOT")
+PRE_PATH = HOST_ROOT / "PRE_INSPECTION.json"
+INTENT_PATH = HOST_ROOT / "INTENT.json"
+DISPATCH_PATH = HOST_ROOT / "DISPATCH.json"
+POST_PATH = HOST_ROOT / "POSTBOOT_PROOF.json"
+CODEX = {"path": str(codex.RECEIPT_PATH),
+         "sha256": "c578014c94930de3bf943b2ae42be341f3503ff0d5c40a8d8a6aaf70aeb79bf1"}
+PREVIOUS_TERMINAL = {"path": str(host.OUTPUT_ROOT / "TERMINAL.json"),
+                     "sha256": "3b4be860e79ef36a71f498c5f620dfdc13d1d772d16d3d88efaaf69073774636"}
+PREVIOUS_BOOT = {"path": str(host.BOOT_FILES["postboot_proof"]),
+                 "sha256": "9448b9b2edd0bfbb42484c2538316c1b9a4fc56d5b78bed80521898a3b2e88a8"}
+
+
+def need(ok, reason):
+    if not ok:
+        raise ValueError("H1_LINEAR_HOST_" + reason)
+
+
+def build_scope(source_commit, source_qualification):
+    qualified = host.read(source_qualification, QUAL_PATH)
+    previous = host.read(PREVIOUS_TERMINAL)
+    previous_boot = host.read(PREVIOUS_BOOT)
+    need(qualified["source_commit"] == source_commit and len(source_commit) == 40
+         and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+         and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
+         and previous["status"] == "COMPLETE" and previous["exit_code"] == 0
+         and previous["test_data_used"] is False
+         and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
+         "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
+    identity = codex.require_requalification(CODEX)
+    return {"schema_version": SCHEMA + "_scope", "name": NAME, "source_commit": source_commit,
+            "source_qualification": source_qualification, "previous_terminal": PREVIOUS_TERMINAL,
+            "previous_boot": PREVIOUS_BOOT, "codex_requalification": CODEX,
+            "collector": identity["qualified_collector"], "physical_reboot_authorized": True,
+            "native_training_authority": False, "TEST_authorized": False}
+
+
+def scope_record(scope_ref, source_commit, source_qualification=None):
+    scope = host.read(scope_ref, SCOPE_PATH)
+    qualified = scope["source_qualification"]
+    need(source_qualification is None or qualified == source_qualification, "EXACT_SOURCE_QUALIFICATION")
+    need(scope == build_scope(source_commit, qualified), "EXACT_BOOT_SCOPE")
+    return scope
+
+
+def closed_policy(scope_ref):
+    ref = host.file_ref(POLICY)
+    policy = host.read(ref, POLICY)
+    work = policy["current_work"]
+    node = work["direction_low_adverse_work"]
+    state = node[POLICY_KEY]
+    need(all(policy.get(flag) is False for flag in host.FLAGS)
+         and all(obj.get(key) is None for obj in (work, node) for key in ("active_plan", "active_stage"))
+         and work["latest_terminal"] == PREVIOUS_TERMINAL and state["host_scope"] == scope_ref
+         and state.get("training_authorized") is False and state.get("TEST_authorized") is False,
+         "SCOPED_IDLE_CLOSED_POLICY")
+    return ref
+
+
+def observe(collector_ref, scope_ref):
+    path = host.typed(collector_ref)
+    need(host.file_ref(path) == collector_ref, "EXACT_COLLECTOR_BEFORE")
+    call = subprocess.run([sys.executable, "-B", str(path)], cwd=REPO, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=host.MAX_AGE_SECONDS, check=True)
+    need(host.file_ref(path) == collector_ref, "EXACT_COLLECTOR_AFTER")
+    observation = json.loads(call.stdout, object_pairs_hook=host.json_pairs)
+    boot, blockers = host.clear_inventory(observation, collector_ref)
+    if blockers:
+        compact = [{k: x[k] for k in ("name", "where", "unclassified_pid", "root_visibility")
+                    if k in x} if isinstance(x, dict) else x for x in blockers]
+        name = "BLOCKED_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + ".json"
+        host.publish(HOST_ROOT / name, {"scope": scope_ref, "boot": boot, "observed_utc": host.stamp(),
+                                        "blockers": compact, "observation": observation})
+        raise ValueError("H1_LINEAR_HOST_INVENTORY_BLOCKED " + json.dumps(compact))
+    return boot, observation
+
+
+def identity(phase, scope_ref, source_commit):
+    return {"schema_version": SCHEMA + "_" + phase, "name": NAME, "scope": scope_ref,
+            "source_commit": source_commit, "native_training_authority": False, "TEST_authorized": False}
+
+
+def records(scope_ref, source_commit):
+    pre_ref, dispatch_ref = (host.file_ref(p) for p in (PRE_PATH, DISPATCH_PATH))
+    pre, dispatch = host.read(pre_ref, PRE_PATH), host.read(dispatch_ref, DISPATCH_PATH)
+    intent = host.read(dispatch["intent"], INTENT_PATH)
+    for kind, record in (("pre", pre), ("dispatch", dispatch), ("intent", intent)):
+        need(all(record[k] == v for k, v in identity(kind, scope_ref, source_commit).items()), "EXACT_BOOT_RECORD")
+    need(pre["boot"] == intent["before"] == dispatch["before"] and pre["ready"] is True
+         and type(dispatch["returncode"]) is int and dispatch["returncode"] == 0
+         and all(record["pre_inspection"] == pre_ref and record["command"] == host.COMMAND
+                 and record["force"] is record["retry_authorized"] is False for record in (intent, dispatch)),
+         "EXACT_NONFORCE_DISPATCH")
+    return pre_ref, pre, dispatch_ref, dispatch
+
+
+def boot_phase(phase, scope_ref, source_commit, cap):
+    scope = scope_record(scope_ref, source_commit)
+    closed_policy(scope_ref)
+    HOST_ROOT.mkdir(exist_ok=True)
+    if phase == "inspect-pre":
+        need(not PRE_PATH.exists() and not INTENT_PATH.exists(), "FRESH_PRE_INSPECTION")
+        boot, observation = observe(scope["collector"], scope_ref)
+        previous = host.read(scope["previous_boot"])["after"]
+        need(boot["physical_windows_boot_id"] >= previous["physical_windows_boot_id"], "NO_BOOT_ROLLBACK")
+        host.head_clear(source_commit)
+        closed_policy(scope_ref)
+        return host.publish(PRE_PATH, {**identity("pre", scope_ref, source_commit), "boot": boot,
+                                      "observation": observation, "ready": True, "observed_utc": host.stamp(),
+                                      "capped_execution": cap})
+    if phase == "dispatch":
+        need(not INTENT_PATH.exists() and not DISPATCH_PATH.exists(), "ONE_DISPATCH")
+        pre_ref = host.file_ref(PRE_PATH)
+        pre = host.read(pre_ref, PRE_PATH)
+        need(all(pre[k] == v for k, v in identity("pre", scope_ref, source_commit).items())
+             and pre["ready"] is True, "BOUND_PRE_INSPECTION")
+        boot, observation = observe(scope["collector"], scope_ref)
+        need(boot == pre["boot"] == host.current_live_boot(), "PRE_BOOT_CONFIRMED")
+        host.head_clear(source_commit)
+        policy_ref = closed_policy(scope_ref)
+        host.fresh(observation["completed_utc"])
+        common = {"before": boot, "command": host.COMMAND, "force": False,
+                  "retry_authorized": False, "pre_inspection": pre_ref}
+        intent_ref = host.publish(INTENT_PATH, {**identity("intent", scope_ref, source_commit), **common,
+                                  "observed_utc": host.stamp(), "policy": policy_ref, "observation": observation,
+                                  "capped_execution": cap})
+        call = subprocess.run(host.COMMAND, stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
+        ref = host.publish(DISPATCH_PATH, {**identity("dispatch", scope_ref, source_commit), **common,
+                           "observed_utc": host.stamp(), "intent": intent_ref, "returncode": call.returncode,
+                           "stdout_sha256": hashlib.sha256(call.stdout).hexdigest(),
+                           "stderr_sha256": hashlib.sha256(call.stderr).hexdigest()})
+        need(call.returncode == 0, "NONFORCE_REBOOT_REJECTED")
+        return ref
+    need(phase == "inspect-post" and not POST_PATH.exists(), "FRESH_POST_INSPECTION")
+    pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit)
+    boot, observation = observe(scope["collector"], scope_ref)
+    need(host.advances(pre["boot"], boot) and boot == host.current_live_boot()
+         and host.utc(dispatch["observed_utc"]) < host.utc(boot["event_utc"]) <= host.utc(observation["completed_utc"]),
+         "NEW_PHYSICAL_WINDOWS_AND_WSL_BOOT")
+    host.head_clear(source_commit)
+    closed_policy(scope_ref)
+    host.fresh(observation["completed_utc"])
+    return host.publish(POST_PATH, {**identity("post", scope_ref, source_commit),
+                        "status": "PASS_NEW_PHYSICAL_BOOT_QUALIFIED", "observed_utc": host.stamp(),
+                        "before": pre["boot"], "after": boot, "pre_inspection": pre_ref,
+                        "dispatch": dispatch_ref, "observation": observation, "capped_execution": cap})
+
+
+def require_current_boot(boot_ref, *, source_commit, source_qualification):
+    post = host.read(boot_ref, POST_PATH)
+    scope_ref = post["scope"]
+    scope = scope_record(scope_ref, source_commit, source_qualification)
+    pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit)
+    need(all(post[k] == v for k, v in identity("post", scope_ref, source_commit).items())
+         and post["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"
+         and post["pre_inspection"] == pre_ref and post["dispatch"] == dispatch_ref
+         and post["before"] == pre["boot"] and host.advances(pre["boot"], post["after"])
+         and host.utc(dispatch["observed_utc"]) < host.utc(post["after"]["event_utc"]) <= host.utc(post["observed_utc"])
+         and post["observation"]["source"] == post["observation"]["source_bookend"] == scope["collector"]
+         and post["after"] == host.current_live_boot(), "QUALIFIED_CURRENT_BOOT")
+    return post
+
+
+def boot_archive_refs(boot_ref):
+    post = host.read(boot_ref, POST_PATH)
+    scope = host.read(post["scope"], SCOPE_PATH)
+    dispatch = host.read(post["dispatch"], DISPATCH_PATH)
+    identity_record = codex.require_requalification(CODEX)
+    return [boot_ref, post["scope"], post["pre_inspection"], post["dispatch"], dispatch["intent"], CODEX,
+            scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
+            PREVIOUS_BOOT, PREVIOUS_TERMINAL]
+
+
+def archive_paths(label):
+    need(label in ("SOURCE", "FINAL"), "ARCHIVE_LABEL")
+    prefix = EVIDENCE / (NAME + "_" + label)
+    return tuple(prefix.with_suffix(ext) for ext in (".tar.gz", ".manifest.json", ".receipt.json"))
+
+
+def archive_members(label, plan_ref, refs):
+    plan = host.read(plan_ref, PLAN_PATH)
+    need(plan["name"] == NAME and plan["source_commit"] == host.git("rev-parse", "HEAD"), "ARCHIVE_SOURCE_HEAD")
+    paths = [host.typed(ref) for ref in refs]
+    members = dict(zip(paths, refs))
+    need(len(members) == len(refs) and members.get(PLAN_PATH) == plan_ref, "ARCHIVE_BOUND_MEMBERS")
+    allowed = {".py", ".json", ".md", ".yml", ".yaml", ".sh", ".toml", ".ps1", ".log"}
+    need(all(((p.is_relative_to(REPO) or p.is_relative_to(EVIDENCE)) and p.suffix in allowed)
+             or (label == "FINAL" and p.parent == ROOT and p.suffix == ".npz") for p in paths),
+         "ONLY_LOCAL_SOURCE_OR_H1_RESULTS")
+    if label == "SOURCE":
+        required = [{"path": str(REPO / k), "sha256": h} for k, h in plan["source_owners"].items()]
+        required += [plan["source_qualification"], *boot_archive_refs(plan["boot"])]
+    else:
+        terminal = host.read(members[ROOT / "TERMINAL.json"], ROOT / "TERMINAL.json")
+        need(terminal["plan"] == plan_ref and terminal["status"] in ("COMPLETE", "FAILED_CONSUMED")
+             and terminal["test_data_used"] is False, "ARCHIVE_EXACT_TERMINAL")
+        required = [terminal["claim"]]
+        if terminal["status"] == "COMPLETE":
+            required.append(terminal["result"])
+    need(all(members.get(Path(ref["path"])) == ref for ref in required), "ARCHIVE_REQUIRED_MEMBERS")
+    return members
+
+
+def archive_local(label, plan_ref, refs):
+    members = archive_members(label, plan_ref, refs)
+    target, manifest_path, receipt_path = archive_paths(label)
+    need(not any(p.exists() or p.is_symlink() for p in (target, manifest_path, receipt_path)), "FRESH_ARCHIVE")
+    inventory = [{**ref, "member": f"files/{i:04d}/{p.name}"} for i, (p, ref) in enumerate(sorted(members.items()))]
+    manifest = {"schema_version": SCHEMA + "_archive_manifest", "name": NAME, "label": label,
+                "plan": plan_ref, "members": inventory}
+    raw = host.encoded(manifest)
+    with tempfile.TemporaryDirectory(prefix="gx1-h1-linear-", dir="/tmp") as directory:
+        stage = Path(directory) / target.name
+        need(stage.parent.stat().st_dev == EVIDENCE.stat().st_dev, "ARCHIVE_SAME_DISK")
+        with tarfile.open(stage, "x:gz", compresslevel=1) as bundle:
+            header = tarfile.TarInfo("MANIFEST.json")
+            header.size = len(raw)
+            bundle.addfile(header, io.BytesIO(raw))
+            for ref in inventory:
+                with open(ref["path"], "rb") as stream:
+                    header = tarfile.TarInfo(ref["member"])
+                    header.size = os.fstat(stream.fileno()).st_size
+                    bundle.addfile(header, stream)
+        with stage.open("rb") as stream:
+            os.fsync(stream.fileno())
+        os.link(stage, target, follow_symlinks=False)
+    with target.open("rb") as stream, tarfile.open(fileobj=stream, mode="r:gz") as bundle:
+        item = bundle.next()
+        need(item is not None and item.name == "MANIFEST.json"
+             and bundle.extractfile(item).read() == raw, "ARCHIVE_MANIFEST_READBACK")
+        for ref in inventory:
+            item = bundle.next()
+            need(item is not None and item.name == ref["member"] and item.isfile()
+                 and host.digest_stream(bundle.extractfile(item)) == ref["sha256"], "ARCHIVE_MEMBER_READBACK")
+        need(bundle.next() is None, "ARCHIVE_EXACT_INVENTORY")
+        os.fsync(stream.fileno())
+    manifest_ref = host.publish(manifest_path, manifest)
+    fd = os.open(EVIDENCE, os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    return host.publish(receipt_path, {"schema_version": SCHEMA + "_archive_receipt",
+                        "name": NAME, "label": label, "plan": plan_ref, "manifest": manifest_ref,
+                        "archive": host.file_ref(target), "archive_bytes": target.stat().st_size,
+                        "members_verified": len(inventory), "storage_scope": "local_3090",
+                        "separate_disk": False, "independent_member_readback": True,
+                        "fsync_file_and_parent": True, "observed_utc": host.stamp()})
+
+
+def require_archive(receipt_ref, plan_ref, label):
+    target, manifest_path, receipt_path = archive_paths(label)
+    receipt = host.read(receipt_ref, receipt_path)
+    manifest = host.read(receipt["manifest"], manifest_path)
+    refs = [{"path": x["path"], "sha256": x["sha256"]} for x in manifest["members"]]
+    archive_members(label, plan_ref, refs)
+    need(all(record["schema_version"] == SCHEMA + "_archive_" + kind and record["name"] == NAME
+             and record["label"] == label and record["plan"] == plan_ref
+             for record, kind in ((receipt, "receipt"), (manifest, "manifest")))
+         and receipt["independent_member_readback"] is receipt["fsync_file_and_parent"] is True
+         and receipt["storage_scope"] == "local_3090" and receipt["separate_disk"] is False
+         and receipt["members_verified"] == len(refs) and target.stat().st_dev == EVIDENCE.stat().st_dev
+         and target.stat().st_size == receipt["archive_bytes"] and host.file_ref(target) == receipt["archive"],
+         "AUTHENTIC_LOCAL_ARCHIVE")
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    commands = parser.add_subparsers(dest="phase", required=True)
+    for phase in ("inspect-pre", "dispatch", "inspect-post"):
+        commands.add_parser(phase, allow_abbrev=False).add_argument("--scope-sha256", required=True)
+    archive = commands.add_parser("archive", allow_abbrev=False)
+    archive.add_argument("label", choices=("SOURCE", "FINAL"))
+    archive.add_argument("--plan-sha256", required=True)
+    archive.add_argument("--refs-sha256", required=True)
+    args = parser.parse_args()
+    cap = host.capped()
+    source_commit = host.git("rev-parse", "HEAD")
+    host.head_clear(source_commit)
+    if args.phase == "archive":
+        refs_path = EVIDENCE / (NAME + "_" + args.label + "_ARCHIVE_REFS.json")
+        refs = host.read({"path": str(refs_path), "sha256": args.refs_sha256}, refs_path)
+        plan = {"path": str(PLAN_PATH), "sha256": args.plan_sha256}
+        need(set(refs) == {"plan", "label", "refs"} and refs["plan"] == plan and refs["label"] == args.label,
+             "EXACT_ARCHIVE_CONFIG")
+        ref = archive_local(args.label, plan, refs["refs"])
+    else:
+        ref = boot_phase(args.phase, {"path": str(SCOPE_PATH), "sha256": args.scope_sha256}, source_commit, cap)
+    print(json.dumps(ref, sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()
