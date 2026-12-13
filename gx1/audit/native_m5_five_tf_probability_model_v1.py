@@ -1,7 +1,8 @@
 """Fold-causal five-timeframe residual probabilities with grouped logistic optimization."""
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.linalg import solve
+from scipy.optimize import OptimizeResult, minimize
 from scipy.special import expit, logit
 
 from gx1.audit import native_m5_five_tf_direction_links_v1 as links
@@ -13,6 +14,9 @@ from gx1.contracts.entry_direction_probability_reference_v1 import fixed_directi
 TIMEFRAMES = links.TIMEFRAMES
 STATES = metrics._PERSISTENCE_STATES
 SCOPED_CONFIG = fixed_direction_probability_config()
+LINE_SEARCH_TRIALS = 50
+ARMIJO_FRACTION = 1e-4
+BACKTRACK_FACTOR = 0.5
 SIDE_METRICS = {"NLL": -1, "Brier": -1, "positive_AP": 1, "negative_AP": 1, "positive_AUC": 1}
 JOINT_METRICS = {"NLL": -1, "Brier": -1}
 CODE_SHAPE = (len(STATES),) * len(TIMEFRAMES)
@@ -48,7 +52,49 @@ def _objective(vector, design, offset, counts, up, c):
     return float(loss), gradient
 
 
-def _residual(design, offset, codes, up):
+def _hessian(vector, design, offset, counts, c):
+    z = offset + design @ vector
+    curvature = counts * expit(z) * expit(-z)
+    return design.T @ (curvature[:, None] * design) + np.eye(design.shape[1]) / c
+
+
+def _newton(initial, args, *, tol, max_iter):
+    design, offset, counts, _, c = args
+    vector = initial
+    loss, gradient = _objective(vector, *args)
+    path, step_sizes = [loss], []
+    evaluations = 1
+    status = 1
+    while len(step_sizes) < max_iter and np.max(np.abs(gradient)) > tol:
+        hessian = _hessian(vector, design, offset, counts, c)
+        direction = solve(hessian, -gradient, assume_a="pos")
+        slope = float(gradient @ direction)
+        _require(np.isfinite(slope) and slope < 0, "NEWTON_SPD_DESCENT")
+        step = 1.0
+        for _ in range(LINE_SEARCH_TRIALS):
+            trial = vector + step * direction
+            trial_loss, trial_gradient = _objective(trial, *args)
+            evaluations += 1
+            if (np.isfinite(trial_loss) and np.isfinite(trial_gradient).all()
+                    and trial_loss <= loss + ARMIJO_FRACTION * step * slope
+                    and not np.array_equal(trial, vector)):
+                vector, loss, gradient = trial, trial_loss, trial_gradient
+                path.append(loss)
+                step_sizes.append(step)
+                break
+            step *= BACKTRACK_FACTOR
+        else:
+            status = 2
+            break
+    if np.max(np.abs(gradient)) <= tol:
+        status = 0
+    messages = ("RAW_GRADIENT_WITHIN_TOLERANCE", "NEWTON_ITERATION_LIMIT", "ARMIJO_LINE_SEARCH_LIMIT")
+    return OptimizeResult(x=vector, success=status == 0, status=status, message=messages[status],
+                          nit=len(step_sizes), newton_merit={"objective_sum_path": path,
+                          "accepted_step_sizes": step_sizes, "objective_evaluations": evaluations})
+
+
+def _residual(design, offset, codes, up, *, optimizer="lbfgs"):
     n_codes = len(TRUTH_TABLE)
     grouped = np.bincount(codes, minlength=n_codes)
     positive = np.bincount(codes[up], minlength=n_codes)
@@ -59,15 +105,18 @@ def _residual(design, offset, codes, up):
     initial = np.zeros(design.shape[1])
     c, tol, max_iter = (SCOPED_CONFIG[key] for key in ("C", "tol", "max_iter"))
     args = (design[support], offset[support], grouped[support], positive[support], c)
-    optimized = minimize(_objective, initial, args=args, method="L-BFGS-B", jac=True,
-                         options={"gtol": tol, "maxiter": max_iter, "maxls": 50,
-                                  "ftol": 64 * np.finfo(float).eps})
+    if optimizer == "newton":
+        optimized = _newton(initial, args, tol=tol, max_iter=max_iter)
+    else:
+        optimized = minimize(_objective, initial, args=args, method="L-BFGS-B", jac=True,
+                             options={"gtol": tol, "maxiter": max_iter, "maxls": LINE_SEARCH_TRIALS,
+                                      "ftol": 64 * np.finfo(float).eps})
     objective, gradient = _objective(optimized.x, *args)
     grad_inf = float(np.max(np.abs(gradient)))
     finite = np.isfinite(optimized.x).all() and np.isfinite([objective, grad_inf]).all()
     _require(finite, "FINITE_FIT")
-    return optimized.x, {
-        "converged": bool(optimized.success and grad_inf / rows <= tol),
+    witness = {
+        "converged": bool(optimized.success and (grad_inf <= tol if optimizer == "newton" else grad_inf / rows <= tol)),
         "optimizer_success": bool(optimized.success), "optimizer_status": int(optimized.status),
         "termination": str(optimized.message), "iterations": int(optimized.nit),
         "fit_rows": rows, "active_direction_UP": int(positive.sum()), "cell_count": int(support.sum()),
@@ -75,6 +124,9 @@ def _residual(design, offset, codes, up):
         "gradient_sum_within_gtol": grad_inf <= tol, "gradient_per_row_within_gtol": grad_inf / rows <= tol,
         "coefficients": optimized.x.tolist(),
     }
+    if optimizer == "newton":
+        witness["newton_merit"] = optimized.newton_merit
+    return optimized.x, witness
 
 
 def _references(fit_truth, fit_states):
@@ -118,7 +170,7 @@ def _proper_score_weeks(candidate, reference, positive, weeks):
     return result
 
 
-def _fold(a, state, codes, fit, score, weeks, target):
+def _fold(a, state, codes, fit, score, weeks, target, optimizer):
     labels = {key: a[key][:, target] for key in metrics._LABELS}
     fit_active, fit_quiet, fit_side, fit_up = metrics._masks(labels, fit)
     observation = metrics._masks(labels, score)
@@ -136,7 +188,7 @@ def _fold(a, state, codes, fit, score, weeks, target):
     s_prior, s_persist, s_reference = _references(fit_up[fit_side], fit_own[fit_side])
     design, parts = _design(target)
     offset = s_persist[TRUTH_TABLE[:, target]]
-    coef, witness = _residual(design, offset, codes[fit][fit_side], fit_up[fit_side])
+    coef, witness = _residual(design, offset, codes[fit][fit_side], fit_up[fit_side], optimizer=optimizer)
     score_codes = codes[score]
     candidate = (offset + design @ coef)[score_codes]
     reference = s_persist[score_own]
@@ -175,8 +227,21 @@ def _fold(a, state, codes, fit, score, weeks, target):
             "strict_side_gain_over_both": pass_side, "strict_joint_gain_over_both": pass_joint}
 
 
-def evaluate(a):
+def _optimizer_report(optimizer):
+    shared = {"C": SCOPED_CONFIG["C"], "gtol": SCOPED_CONFIG["tol"],
+              "max_iter": SCOPED_CONFIG["max_iter"], "maxls": LINE_SEARCH_TRIALS,
+              "objective": "sum binomial negative log likelihood + L2 squared norm / (2 C)"}
+    if optimizer == "newton":
+        return {**shared, "method": "Newton", "linear_solver": "double precision Cholesky",
+                "line_search": "Armijo", "armijo_fraction": ARMIJO_FRACTION, "backtrack_factor": BACKTRACK_FACTOR,
+                "converged_rule": "raw summed gradient infinity norm at or below gtol"}
+    return {**shared, "method": "L-BFGS-B", "ftol": 64 * np.finfo(float).eps,
+            "converged_rule": "optimizer success and requested tolerance on gradient infinity norm per fit row"}
+
+
+def evaluate(a, *, optimizer="lbfgs"):
     """Fit all five side models once per registered fold; never use later targets to train."""
+    _require(optimizer in ("lbfgs", "newton"), "EXACT_OPTIMIZER")
     issue = a["issue_ns"]
     _require(issue.ndim == 1 and issue.dtype == np.int64 and len(issue) > 0
              and links._axis(2021)[0] <= issue[0] < issue[-1] < links._axis(clock.YEARS[-1])[1]
@@ -201,14 +266,11 @@ def evaluate(a):
         folds[str(year)] = {"fit_rows": len(fit), "score_rows": len(score),
                             "fit_end_exclusive_ns": start - links.PURGE_NS,
                             "score_start_ns": start, "score_end_exclusive_ns": end - links.PURGE_NS,
-                            "targets": {tf: _fold(a, state, codes, fit, score, week[score], i)
+                            "targets": {tf: _fold(a, state, codes, fit, score, week[score], i, optimizer)
                                         for i, tf in enumerate(TIMEFRAMES)}}
     return {"schema_version": "gx1_five_tf_residual_probability_v1", "folds": folds,
             "target_leads_minutes": links.LEADS, "maturity_purge_minutes": links.PURGE_NS // clock.MINUTE_NS,
-            "optimizer": {"method": "L-BFGS-B", "C": SCOPED_CONFIG["C"], "gtol": SCOPED_CONFIG["tol"],
-                          "max_iter": SCOPED_CONFIG["max_iter"], "maxls": 50, "ftol": 64 * np.finfo(float).eps,
-                          "objective": "sum binomial negative log likelihood + L2 squared norm / (2 C)",
-                          "converged_rule": "optimizer success and requested tolerance on gradient infinity norm per fit row"},
+            "optimizer": _optimizer_report(optimizer),
             "state_axis": list(STATES), "coefficient_block_order": "context TF axis excluding target, own state, non-UNKNOWN context state",
             "side_qualified_all_years": {tf: all(f["targets"][tf]["strict_side_gain_over_both"] for f in folds.values())
                                          for tf in TIMEFRAMES},

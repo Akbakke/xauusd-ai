@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIVE_TF_LINKS_COMPLETE_MEASURED",
+    "current_activity": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FIVE_TF_LINKS_COMPLETE_MEASURED",
+      "current_stage": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1984,6 +1984,13 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/RESULT.json",
           "sha256": "8f977b05d7edbbfadb26f537b96c6256bc33ed412cd67bcea5a5cca50b8ec4b8"
         },
+        "five_timeframe_fit": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/RESULT.json",
+          "sha256": "744bf8df89008ee17af930ebed104ffb48f349b482a89f9c22a27d6fcba2ebe4"
+        },
+        "five_timeframe_side_qualified": [
+          "M5"
+        ],
         "five_timeframes": [
           "M5",
           "M15",
@@ -2001,6 +2008,51 @@
         "same_side_across_timeframes_required": false,
         "status": "ACTIVE",
         "untouched_development_confirmation_proven": false
+      },
+      "five_tf_probability_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_FINAL.receipt.json",
+          "sha256": "26556938606a8f127b311e7eb08c8a237a9b839c02cff313b8fb04cb1b455d49"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_SOURCE.receipt.json",
+          "sha256": "d334d096ac606d1641360d6e5a1b7f6af998cc5d636f60f5813aae0ce65f3690"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "13c8898f03f975021c2f5a3f9f87720ac73765ec4b586d861dce9481a6d1783a"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_HOST_SCOPE.json",
+          "sha256": "0ebbc5117149145b7ebe74a27b22ed7892df20b8753feaa349c8aca59738ff50"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_PLAN.json",
+          "sha256": "874e26af0061397d29d0d81c332b7510f492424db389846fcad04289816b85d2"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_PREFLIGHT.json",
+          "sha256": "7cd45ce34b8faa4f1f20dfa15498afbc95ba462aac0309df04e46ad58465db90"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_SOURCE_QUALIFICATION.json",
+          "sha256": "d74b1e10eb80ae92248a381ef54b7a524741e2e02c5d417f49566a6b9ce7b69a"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/RESULT.json",
+          "sha256": "744bf8df89008ee17af930ebed104ffb48f349b482a89f9c22a27d6fcba2ebe4"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_SCOPE.json",
+          "sha256": "69610988eed5766d714f0f8eeb3b0b9d883227b9fd1d6219de3ceba2c505218e"
+        },
+        "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/TERMINAL.json",
+          "sha256": "b940b4e9b101a1abd1f92bc17466a1ee0b24706bfb6ef4f1af198aa0fa69b1c4"
+        },
+        "training_authorized": false
       },
       "goal_thread_id": "01a2692b-f064-7650-b0e0-29597e6f84e9",
       "h1_dynamic_linear_control": {
@@ -2101,7 +2153,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one matched five-timeframe probability reference using all four other clocks per target and measure per-TF gains over own persistence. Diagnose D1 QUIET support against the exact source clock.",
+      "next_action": "Preserve all five clocks. Use the paired side and attribution records to isolate the failed criteria, and qualify the smallest measured follow-up for D1 observation support and weak forecast heads.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2132,7 +2184,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-13T19:40:35.457450+00:00",
+      "observed_utc": "2026-12-13T19:57:49.777962+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2351,7 +2403,7 @@
           "training_authorized": false
         }
       },
-      "status": "FIVE_TF_LINKS_COMPLETE_MEASURED",
+      "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2396,16 +2448,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/TERMINAL.json",
-      "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/TERMINAL.json",
+      "sha256": "b940b4e9b101a1abd1f92bc17466a1ee0b24706bfb6ef4f1af198aa0fa69b1c4"
     },
     "latest_terminal_evidence_gaps": [
-      "Joint five-TF learned probability gain and D1 QUIET label support remain unresolved."
+      "No untouched development, native learned exploitation or economic score from this control."
     ],
-    "latest_terminal_evidence_scope": "Five native TF queries, 20 directed context pairs, common mature 2023\u20132025 clock",
+    "latest_terminal_evidence_scope": "Five-TF joint context reference, previously used 2023\u20132025 DEV and source-bound D1 support",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_five_tf_cross_context_no_fit",
-    "observed_utc": "2026-12-13T19:40:35.457450+00:00",
+    "latest_terminal_role": "offline_cpu_five_tf_probability_fit",
+    "observed_utc": "2026-12-13T19:57:49.777962+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2533,7 +2585,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIVE_TF_LINKS_COMPLETE_MEASURED",
+    "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2597,6 +2649,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/TERMINAL.json",
       "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"
+    }
+  },
+  "m5_five_tf_probability_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_FINAL.receipt.json",
+      "sha256": "26556938606a8f127b311e7eb08c8a237a9b839c02cff313b8fb04cb1b455d49"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_SOURCE.receipt.json",
+      "sha256": "d334d096ac606d1641360d6e5a1b7f6af998cc5d636f60f5813aae0ce65f3690"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_PLAN.json",
+      "sha256": "874e26af0061397d29d0d81c332b7510f492424db389846fcad04289816b85d2"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001_PREFLIGHT.json",
+      "sha256": "7cd45ce34b8faa4f1f20dfa15498afbc95ba462aac0309df04e46ad58465db90"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/RESULT.json",
+      "sha256": "744bf8df89008ee17af930ebed104ffb48f349b482a89f9c22a27d6fcba2ebe4"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/TERMINAL.json",
+      "sha256": "b940b4e9b101a1abd1f92bc17466a1ee0b24706bfb6ef4f1af198aa0fa69b1c4"
     }
   },
   "m5_h1_direction_postmortem_20261213_001": {
@@ -3848,14 +3934,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one matched five-timeframe probability reference using all four other clocks per target and measure per-TF gains over own persistence. Diagnose D1 QUIET support against the exact source clock.",
-  "observed_utc": "2026-12-13T19:40:35.457450+00:00",
+  "next_action": "Preserve all five clocks. Use the paired side and attribution records to isolate the failed criteria, and qualify the smallest measured follow-up for D1 observation support and weak forecast heads.",
+  "observed_utc": "2026-12-13T19:57:49.777962+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIVE_TF_LINKS_COMPLETE_MEASURED",
+  "status": "FIVE_TF_PROBABILITY_COMPLETE_PARTIAL_OR_NO_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Fem tidsrammer målt, H1/M5-referanse verifisert
+# CURRENT HANDOVER — Fem-TF-prognose målt og D1-fasit forklart
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -10,9 +10,53 @@ Fem kausale strømmer, M5, M15, H1, H4 og D1, skal bidra til sannsynligheter
 for OPP, NED og QUIET. Hver ramme trenger særskilt fasit og målt gevinst.
 Uenighet mellom tidsrammer er tillatt og kan selv være informativ.
 Alle åtte genuine familier og D1-konteksten bevares. Samspill er målt
-deskriptivt på alle tidsrammene, mens den fryste prognosegevinsten så langt
-gjelder M5-kontekst i H1-prognosen. Treningsportene er lukket.
+deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
+skåret, med godkjent retningsgevinst for M5 i første solver-kontroll.
+Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Matchet fem-TF-prognose på 2023–2025
+
+Hvert av de fem retningshodene brukte egen foldfryst persistens som
+utgangspunkt og lærte kategoriske bidrag fra hver av de fire andre
+tidsrammene. Aktivitetssannsynligheten var fiksert til egen persistens,
+med separat støtte for QUIET og UNKNOWN. Samme 212 284 issues og
+samme fasit per TF som krysskontrollen. Ingen vinner ble valgt fra SCORE.
+
+| Mål-TF | Gevinst i retnings-log loss mot persistens 2023 / 2024 / 2025 | Konvergerte fold |
+| --- | --- | ---: |
+| M5 | +0,00142 / +0,00142 / +0,00183 | 3/3 |
+| M15 | +0,00648 / +0,00661 / +0,00714 | 0/3 |
+| H1 | +0,00139 / +0,00094 / +0,00329 | 0/3 |
+| H4 | -0,00268 / +0,00042 / -0,00002 | 2/3 |
+| D1 | -0,00565 / -0,00130 / -0,00455 | 2/3 |
+
+
+Bare M5 besto alle retningskrav mot begge referanser i alle tre år.
+M15 og H1 bedret retnings-log loss og Brier hvert år og traff 500
+solversteg i alle år. H4 og D1 hadde reelle tap mot persistens.
+Åtte av 15 fits traff iterasjonsgrensen. Retningsmålet og regulariseringen
+skal holdes fast i den nye matchede solverkontrollen.
+
+### Hvorfor D1 fikk null QUIET-utfall
+
+43 754 av 212 284 D1-prognoser manglet et eksakt +1 440-minutters
+endepunkt. Alle 168 530 observerte endepunkter hadde ufullstendig
+288-barsvindu. Maksimal sammenhengende støtte siden siste uavklarte
+kildehull var 276 observerte barer. For 163 436 av de ufullstendige
+vinduene begynte det siste observerte hullet kl. 17.00 New York-tid.
+Dette er målt kildeatferd. Manifestet kvalifiserer bare ukestengingen.
+
+Alle 771 kjente D1-QUIET-tilstander med kandidatstart i de felles
+skåringsperiodene manglet den eksakte prognoseraden 24 timer tidligere.
+Alle 771 faller under manifestbundet ukestenging. Av de observerte
+endepunktene var 5 625 under aktivitetsterskelen og fortsatt UNKNOWN
+på grunn av ufullstendig vindu. Gjeldende D1-fasit gir derfor null
+QUIET-støtte til den eksakte 24-timersprognosen i denne populasjonen.
+
+Fem-TF-fitten var fullført og forbrukt på fysisk boot 38, med verifisert
+SOURCE d334d096, FINAL 26556938, RESULT 744bf8df og TERMINAL b940b4e9.
+Jobben tok 22,9 s på CPU, inkludert D1-revisjonen. TEST var forseglet.
 
 ## Krysskontroll av alle fem tidsrammer
 
@@ -117,14 +161,16 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Bruk alle fire andre tidsrammers kausale kontekst per prognosehode
-i én forhåndsbundet, enkel fem-TF-kontroll. Fryst egen-persistens
-og prior på samme rader er referansene. Sammenlign probabilistisk
-gevinst per TF og mål hver kontekststrøms bidrag med samme oppsett.
-Skår både fortsettelse og vending sammen med separat prisfortegn.
-Ingen ny native fit er innrømmet. Fem native query-punkter er en
-kortkontroll. Fullt 5–1 440-minutters domene og genuine sekvenser
-forblir del av målet. Metoden eies av [NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md).
+Isoler solverbegrensningen med én ny kilde- og planbundet kontroll.
+Frys samme grupperte log loss, samme L2 C=1, alt datagrunnlag og alle
+referanser. Bruk eksakt Hessian og mål både den faktiske gradienten
+ved løsning og endringen i senere skår. D1-klokkefunnet gir grunnlag
+for en egen fasitkandidat som bevarer genuint observerte vinduer og
+åpent skiller dokumentert stenging fra uavklarte hull.
+
+Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters
+domene og genuine sekvenser forblir del av målet. Metoden eies av
+[NATIVE_LEARNING.md](docs/NATIVE_LEARNING.md).
 
 M1 er utenfor scope. GC/MBP og eksterne makrovariabler er utsatt.
 EXACT_ZERO, QUIET/FLAT og UNKNOWN holdes atskilt. Historisk kalender
