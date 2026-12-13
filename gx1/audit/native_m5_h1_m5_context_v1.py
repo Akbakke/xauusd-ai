@@ -78,56 +78,68 @@ def build_plan(scope_ref, quality, boot):
     return {**s, "scope": scope_ref, "source_qualification": quality, "boot": boot}
 
 
-def archive_paths(label):
-    prefix = ROOT.with_name(NAME + "_" + label)
+def archive_paths(label, *, name=NAME):
+    prefix = host.EVIDENCE / (name + "_" + label)
     return tuple(prefix.with_suffix(ext) for ext in (".tar.gz", ".manifest.json", ".receipt.json"))
 
 
-def archive_verified(ref, plan_ref, label):
-    target, manifest, receipt = archive_paths(label)
+def archive_verified(ref, plan_ref, label, *, name=NAME):
+    target, manifest, receipt = archive_paths(label, name=name)
     proof = host.read(ref, receipt)
     m = host.read(proof["manifest"], manifest)
     require(proof["archive"] == host.file_ref(target)
-            and proof["name"] == m["name"] == NAME and proof["plan"] == m["plan"] == plan_ref
+            and proof["name"] == m["name"] == name and proof["plan"] == m["plan"] == plan_ref
             and proof["label"] == m["label"] == label and proof["members_verified"] == len(m["members"])
             and proof["fsync_file_and_parent"] is proof["independent_member_readback"] is True
             and proof["storage_scope"] == "local_3090" and proof["separate_disk"] is False, "ARCHIVE_PROOF")
 
 
-def archive_phase(label, binding, refs):
-    plan = host.read(binding, PLAN)
+def archive_phase(label, binding, refs, *, boot_context=None):
+    route = context() if boot_context is None else boot_context
+    name = route.name
+    root = host.EVIDENCE / name
+    plan_path = root.with_name(name + "_PLAN.json")
+    plan = host.read(binding, plan_path)
     members = {host.typed(ref): ref for ref in refs}
-    require(len(members) == len(refs) and members.get(PLAN) == binding
+    require(len(members) == len(refs) and members.get(plan_path) == binding
             and all((p.is_relative_to(host.REPO) or p.is_relative_to(host.EVIDENCE)) and p.suffix
                     in {".json", ".py", ".md", ".sh", ".log"} for p in members), "ARCHIVE_INVENTORY")
     if label == "SOURCE":
-        required = [*plan["sources"], plan["scope"], plan["source_qualification"], AUDIT_RESULT, AUDIT_TERMINAL,
-                    *authority.boot_archive_refs(plan["boot"], context=context())]
+        required = [*plan["sources"], plan["scope"], plan["source_qualification"], plan["postmortem"], route.previous_terminal,
+                    *authority.boot_archive_refs(plan["boot"], context=route)]
     else:
-        terminal = host.read(members[ROOT / "TERMINAL.json"], ROOT / "TERMINAL.json")
+        terminal = host.read(members[root / "TERMINAL.json"], root / "TERMINAL.json")
         require(terminal["plan"] == binding and terminal["test_data_used"] is False, "ARCHIVE_TERMINAL")
         required = [terminal["claim"]]
         if terminal["status"] == "COMPLETE":
             required.append(terminal["result"])
     require(all(members.get(Path(r["path"])) == r for r in required), "ARCHIVE_REQUIRED")
-    return authority.write_local_archive(NAME, KEY, label, binding, members, archive_paths(label))
+    return authority.write_local_archive(name, name.lower(), label, binding, members, archive_paths(label, name=name))
 
 
 def inspect(binding, preflight):
+    return inspect_cpu_study(binding, preflight, boot_context=context(), build_expected_plan=build_plan)
+
+
+def inspect_cpu_study(binding, preflight, *, boot_context, build_expected_plan):
+    name = boot_context.name
+    key = name.lower()
+    root = host.EVIDENCE / name
+    plan_path = root.with_name(name + "_PLAN.json")
     cap = require_capped_cpu_research_producer_execution()
     require(sys.dont_write_bytecode and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "CPU_ENV")
-    plan = host.read(binding, PLAN)
+    plan = host.read(binding, plan_path)
     host.head_clear(plan["source_commit"])
-    require(plan == build_plan(plan["scope"], plan["source_qualification"], plan["boot"])
-            and not ROOT.exists() and not ROOT.is_symlink(), "EXACT_FRESH_PLAN")
+    require(plan == build_expected_plan(plan["scope"], plan["source_qualification"], plan["boot"])
+            and not root.exists() and not root.is_symlink(), "EXACT_FRESH_PLAN")
     policy_ref = host.file_ref(host.POLICY)
     policy = host.read(policy_ref, host.POLICY)
     w = policy["current_work"]
     n = w["direction_low_adverse_work"]
-    state = n[POLICY_KEY]
-    gate = policy[KEY]
+    state = n[boot_context.policy_key]
+    gate = policy[key]
     require(all(policy.get(k) is (not preflight if k == "training_enabled" else False) for k in prior.FLAGS)
-            and n["TEST_authorized"] is False and w["latest_terminal"] == AUDIT_TERMINAL
+            and n["TEST_authorized"] is False and w["latest_terminal"] == boot_context.previous_terminal
             and state["plan"] == gate["plan"] == binding and state["qualification"] == plan["source_qualification"]
             and state["boot"] == plan["boot"] and gate["status"] == ("PREPARED" if preflight else "ADMITTED_ONE_USE")
             and gate["execution_authorized"] is not preflight and gate["remaining_invocations"] == int(not preflight)
@@ -140,11 +152,11 @@ def inspect(binding, preflight):
         pre = host.read(gate["preflight"])
         require(pre["status"] == "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT" and pre["plan"] == binding
                 and w["active_plan"] == n["active_plan"] == binding
-                and w["active_stage"] == n["active_stage"] == KEY, "LIVE_PREFLIGHT")
-    archive_verified(gate["SOURCE_backup"], binding, "SOURCE")
+                and w["active_stage"] == n["active_stage"] == key, "LIVE_PREFLIGHT")
+    archive_verified(gate["SOURCE_backup"], binding, "SOURCE", name=name)
     cert, _ = data.validate_input_metadata(plan["target_inputs"])
     authority.require_current_boot(plan["boot"], source_commit=plan["source_commit"],
-                                   source_qualification=plan["source_qualification"], context=context())
+                                   source_qualification=plan["source_qualification"], context=boot_context)
     old = host.read(plan["parent_result"])
     end = host.read(plan["parent_terminal"])
     require(end["result"] == plan["parent_result"] and end["plan"] == old["plan"]

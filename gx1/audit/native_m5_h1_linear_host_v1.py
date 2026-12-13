@@ -91,10 +91,19 @@ M5_CONTEXT_BOOT = BootContext(
      "sha256": "4ddb4af59ab2077d9f098676e0dda5904de243eb159b26c0626d7ec62174395c"},
     "h1_m5_context_control",
 )
+FIVE_TF_PROBABILITY_BOOT = BootContext(
+    "M5_FIVE_TF_PROBABILITY_20261213_001",
+    {"path": str(EVIDENCE / "M5_FIVE_TF_DIRECTION_LINKS_20261213_001" / "TERMINAL.json"),
+     "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"},
+    {"path": str(M5_CONTEXT_BOOT.post_path),
+     "sha256": "ce9024515b45b9258599ae76ccb06c8c6a82b22ba273dcfe04bcc73b727d4502"},
+    "five_tf_probability_control",
+)
 
 
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
-    need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT), "REGISTERED_BOOT_CONTEXT")
+    need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT),
+         "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
     previous_boot = host.read(context.previous_boot)
@@ -104,7 +113,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and previous["status"] == "COMPLETE" and previous["exit_code"] == 0
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
-         "QUALIFIED_SOURCE_AND_context.previous_terminal")
+         "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
     identity = codex.require_requalification(CODEX)
     return {"schema_version": SCHEMA + "_scope", "name": context.name, "source_commit": source_commit,
             "source_qualification": source_qualification, "previous_terminal": context.previous_terminal,
