@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Frosne fem-TF features skåret, M5 besto begge perioder
+# CURRENT HANDOVER — Parvis samspill testet på alle fem tidsrammer
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -13,8 +13,53 @@ Alle åtte genuine familier og D1-konteksten bevares. Samspill er målt
 deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
 skåret. M5, M15 og H1 består både fold-kontrollen og senere frossen DEV.
 Den genuine featurekorreksjonen består begge perioder for M5.
+Tillegget med parvise tilstander ga ingen stabil gevinst.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Matchet samspill mellom fem tidsrammer, 2023–2025
+
+For hvert retningshode ble alle seks par av de fire andre
+tidsrammene kontrollert. Hvert par ga fire faste produkter av
+kausalt observert aktivitet og fortegn. Per ledd ble det
+additive bidraget projisert ut på den modne treningsfolden.
+Leddet var eksakt null uten relevant observasjon og for
+tilstandskoder uten kjent treningsutfall for hodet.
+ACTIVE_SIDE_UNKNOWN kunne gi kjent aktivitetsbidrag og fikk
+ingen gjettet side. Ingen modellerte terskler ble endret.
+
+Samtlige 24 kolonner per hode hadde støtte til et bidrag og alle
+15 fits konvergerte på ett eller to Newton-steg. Maksimal
+uavhengig gradientnorm var 5,00e−6. Log loss på treningsradene
+ble redusert med 0,000017–0,000199 per hode og fold.
+De frosne featureprognosene og de tre øvrige referansene
+ble gjenskapt eksakt. Aktivitet, QUIET, UNKNOWN og
+212 284 felles skåringsrader ble verifisert uendret.
+
+| Mål-TF | Retnings-log loss mot frosne features, 2023 / 2024 / 2025 | Samlet gevinst mot frosne features | Alle fem retningsmål bedre mot frosne features |
+| --- | ---: | ---: | ---: |
+| M5 | +0,0000049 / −0,0000092 / −0,0000086 | −0,0000044 | 0/3 |
+| M15 | −0,0000135 / +0,0000446 / +0,0000179 | +0,0000166 | 1/3 |
+| H1 | −0,0000495 / +0,0000780 / +0,0000237 | +0,0000180 | 2/3 |
+| H4 | −0,0000634 / −0,0000034 / +0,0000191 | −0,0000152 | 1/3 |
+| D1 | −0,0003960 / +0,0000517 / −0,0000371 | −0,0001126 | 1/3 |
+
+Ingen av de fem hodene besto alle krav mot de fire referansene
+i noen årsfold. H1, H4, M15 og D1 hadde enkelte år med gevinst
+på alle fem retningsmål mot den frosne featurearmen.
+For M5 var NED-AP lavere i alle tre år. H4s positive
+issuevektede bidrag i 2025 var +0,0000191 og ble −0,0000030
+med lik vekt per sammenhengende kjent sideforløp.
+D1 tapte samlet 0,0001126 i log loss mot featurearmen.
+Samspillet mellom disse observerte tilstandene ga dermed
+ingen stabil gevinst. Egen ordnet sekvens og lærte
+featuregater er fortsatt uprøvd i denne kontrollen.
+
+Kjøringen tok 78,8 s på fysisk boot 42. Featureoppsettet brukte
+47,1 s og de tre foldene 26,6 s samlet. RESULT c15f7c30,
+TERMINAL 29a64c08, lokal SOURCE 05d28796
+og FINAL 78564e91. Komplett og forbrukt.
+Senere DEV ble ikke skåret på nytt. TEST forble forseglet.
 
 ## Frosne genuine features, januar–mai 2026
 
@@ -398,21 +443,22 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Bevar den frosne featurekandidaten og de tre referansene. Arbeid
-videre med ett eksakt samspillsspørsmål på alle fem hoder.
-Newton-bidraget for
-hver av de andre rammene avhenger av målrammens tilstand, mens
-sammenhengen mellom de øvrige rammene er additiv ved fast måltilstand.
-Den genuine korreksjonen bruker samme helning per inngangskolonne
-uansett kontekst. En forhåndsbundet kontroll kan legge inn de seks
-kontekstparene for hvert av de fem hodene over en frossen additiv
-referanse. Bind tilstandskoder og støtte for UNKNOWN før skåring.
-Hold full ordnet sekvens og lærte kontekstgater som eget senere steg.
+Bevar den frosne featurekandidaten og de tre referansene. Den
+brukte samspillsplanen er forbrukt uten senere DEV-adgang.
 
-Provider D1s neste hele dagsbar gir en særskilt målkandidat
-med kjent QUIET-støtte. Den trenger egne matchede prognoser og
-referanser. Bevar gjeldende rullende +1 440-minutters fasit
-som egen observasjon. Ingen fit er innrømmet.
+Kvalifiser neste helt framtidige provider-D1-bar som et eget mål.
+Bind grensen til faktisk D1-gyldighet strengt før fit- og
+skåringsgrensene. Reetabler foldprior og persistens på samme
+provider-fasit med separat aktivitet, betinget OPP/NED og UNKNOWN.
+Bruk genuine inputs fra alle fem tidsrammer. Rapporter både per
+issue og med lik vekt per provider-dagsbar, siden mange utstedelser
+peker på samme bar. Kontroller eventuelle skift i issue-kausal
+aktivitetsfasit innen samme bar før en slik gruppering.
+Bevar rullende +1 440 minutter som egen kontroll.
+
+På H4 må effekten av sannsynlighetskalibrering testes separat med
+kronologisk modne treningsprognoser. Hold full ordnet sekvens og
+lærte featuregater som en egen kontroll. Ingen fit er innrømmet.
 
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters

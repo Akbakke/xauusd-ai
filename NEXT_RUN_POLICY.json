@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "current_activity": "FIVE_TF_CONTEXT_INTERACTION_COMPLETE_PARTIAL_OR_NO_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "current_stage": "FIVE_TF_CONTEXT_INTERACTION_COMPLETE_PARTIAL_OR_NO_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1986,6 +1986,11 @@
         "H4_later_log_loss_equal_known_side_run_positive": false,
         "H4_state_and_outcome_drift_measured": true,
         "TEST_authorized": false,
+        "context_interaction": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/RESULT.json",
+          "sha256": "c15f7c30aecc646030b3b4bf79651b52a99217092e407c93fd7d17326c0c2559"
+        },
+        "context_interaction_qualified_timeframes": [],
         "economic_edge_proven": false,
         "five_timeframe_diagnostic": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/RESULT.json",
@@ -2062,6 +2067,51 @@
         "same_side_across_timeframes_required": false,
         "status": "ACTIVE",
         "untouched_development_confirmation_proven": false
+      },
+      "five_tf_context_interaction_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_FINAL.receipt.json",
+          "sha256": "78564e911a50e305639e200effb74379a18ce52d05814f296ef4155723698034"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_SOURCE.receipt.json",
+          "sha256": "05d287965e8268f50ffae0253631408aa64e413868f9a999195204cb965000f9"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "93b166d24abe0610539f773cd7a91d74e36b08dc7d5a8ec2c79e917cb205e9a0"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_HOST_SCOPE.json",
+          "sha256": "4104343612d3563af93bfd5ea88b71ef5a0132ad7f0413c98629b5c6913ee5ef"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_PLAN.json",
+          "sha256": "9358a04eabbdb2457f67f3e8879a3a34cae8a651b8eb4b85bea13c3d856acc6a"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_PREFLIGHT.json",
+          "sha256": "ae4f3b04de35c91672862278a2e447b70042ff6b6ffc498c982814026ab75a1e"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4fff2ca9f6a5dad812d847743e43cc9ded03d8727fffec3afa1792a499be87cc"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/RESULT.json",
+          "sha256": "c15f7c30aecc646030b3b4bf79651b52a99217092e407c93fd7d17326c0c2559"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_SCOPE.json",
+          "sha256": "eeb288777cff1f1917b08d533d1d5a99e2aa7ecb83faf38868b18068d6cb0eff"
+        },
+        "status": "FIVE_TF_CONTEXT_INTERACTION_COMPLETE_PARTIAL_OR_NO_GAIN",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/TERMINAL.json",
+          "sha256": "29a64c0806a8193b7f570c5c2d825176918a130e6062a59932f69a88c04ef95e"
+        },
+        "training_authorized": false
       },
       "five_tf_feature_residual_control": {
         "FINAL_backup": {
@@ -2342,7 +2392,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the passed frozen feature forecasts. Bind one explicit nonadditive context-pair contrast in all five heads on unchanged targets, references and chronology. Keep the next full provider D1 law a separate control.",
+      "next_action": "Preserve the frozen genuine-feature predictor. Qualify the next completely future provider D1 target with authentic QUIET support as a distinct matched control, and keep the H4 calibration question separate.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2373,7 +2423,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-13T21:16:17.727646+00:00",
+      "observed_utc": "2026-12-13T21:33:56.977076+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2592,7 +2642,7 @@
           "training_authorized": false
         }
       },
-      "status": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "status": "FIVE_TF_CONTEXT_INTERACTION_COMPLETE_PARTIAL_OR_NO_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2637,16 +2687,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/TERMINAL.json",
-      "sha256": "4fbdaf4d9007d18d208a58d130773390ba11130a3d0e156371d27f9660b30896"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/TERMINAL.json",
+      "sha256": "29a64c0806a8193b7f570c5c2d825176918a130e6062a59932f69a88c04ef95e"
     },
     "latest_terminal_evidence_gaps": [
-      "DEV was reused in the project. No ordered native sequence fit, evaluated context-pair candidate, untouched confirmation, or economic evidence."
+      "No frozen later interaction score, explicit new provider D1 model, ordered native sequence fit or untouched development evidence."
     ],
-    "latest_terminal_evidence_scope": "Frozen 2025 genuine-feature candidate and three references on matched January\u2013May 2026 DEV, all five heads, no refit.",
+    "latest_terminal_evidence_scope": "Matched six-context-pair residual over the frozen genuine-feature model, across five heads and the fixed reusable 2023\u20132025 folds.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_genuine_feature_later_dev_score",
-    "observed_utc": "2026-12-13T21:16:17.727646+00:00",
+    "latest_terminal_role": "offline_cpu_matched_five_tf_context_interaction",
+    "observed_utc": "2026-12-13T21:33:56.977076+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2774,7 +2824,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "status": "FIVE_TF_CONTEXT_INTERACTION_COMPLETE_PARTIAL_OR_NO_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2838,6 +2888,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_H4_OBSERVABILITY_20261213_001/TERMINAL.json",
       "sha256": "56a469ffd45f205e71d6da75ff3118e8f4dca9dfe09d4fbf8f3327bc75387855"
+    }
+  },
+  "m5_five_tf_context_interaction_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_FINAL.receipt.json",
+      "sha256": "78564e911a50e305639e200effb74379a18ce52d05814f296ef4155723698034"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_SOURCE.receipt.json",
+      "sha256": "05d287965e8268f50ffae0253631408aa64e413868f9a999195204cb965000f9"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_PLAN.json",
+      "sha256": "9358a04eabbdb2457f67f3e8879a3a34cae8a651b8eb4b85bea13c3d856acc6a"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_PREFLIGHT.json",
+      "sha256": "ae4f3b04de35c91672862278a2e447b70042ff6b6ffc498c982814026ab75a1e"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/RESULT.json",
+      "sha256": "c15f7c30aecc646030b3b4bf79651b52a99217092e407c93fd7d17326c0c2559"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/TERMINAL.json",
+      "sha256": "29a64c0806a8193b7f570c5c2d825176918a130e6062a59932f69a88c04ef95e"
     }
   },
   "m5_five_tf_direction_links_20261213_001": {
@@ -4327,14 +4411,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the passed frozen feature forecasts. Bind one explicit nonadditive context-pair contrast in all five heads on unchanged targets, references and chronology. Keep the next full provider D1 law a separate control.",
-  "observed_utc": "2026-12-13T21:16:17.727646+00:00",
+  "next_action": "Preserve the frozen genuine-feature predictor. Qualify the next completely future provider D1 target with authentic QUIET support as a distinct matched control, and keep the H4 calibration question separate.",
+  "observed_utc": "2026-12-13T21:33:56.977076+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
+  "status": "FIVE_TF_CONTEXT_INTERACTION_COMPLETE_PARTIAL_OR_NO_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }
