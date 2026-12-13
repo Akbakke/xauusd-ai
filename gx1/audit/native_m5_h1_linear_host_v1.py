@@ -231,10 +231,15 @@ def archive_members(label, plan_ref, refs):
 
 def archive_local(label, plan_ref, refs):
     members = archive_members(label, plan_ref, refs)
-    target, manifest_path, receipt_path = archive_paths(label)
+    return write_local_archive(NAME, SCHEMA, label, plan_ref, members, archive_paths(label))
+
+
+def write_local_archive(name, schema, label, plan_ref, members, paths):
+    """Publish a local archive after the caller validates the exact member set."""
+    target, manifest_path, receipt_path = paths
     need(not any(p.exists() or p.is_symlink() for p in (target, manifest_path, receipt_path)), "FRESH_ARCHIVE")
     inventory = [{**ref, "member": f"files/{i:04d}/{p.name}"} for i, (p, ref) in enumerate(sorted(members.items()))]
-    manifest = {"schema_version": SCHEMA + "_archive_manifest", "name": NAME, "label": label,
+    manifest = {"schema_version": schema + "_archive_manifest", "name": name, "label": label,
                 "plan": plan_ref, "members": inventory}
     raw = host.encoded(manifest)
     with tempfile.TemporaryDirectory(prefix="gx1-h1-linear-", dir="/tmp") as directory:
@@ -268,8 +273,8 @@ def archive_local(label, plan_ref, refs):
         os.fsync(fd)
     finally:
         os.close(fd)
-    return host.publish(receipt_path, {"schema_version": SCHEMA + "_archive_receipt",
-                        "name": NAME, "label": label, "plan": plan_ref, "manifest": manifest_ref,
+    return host.publish(receipt_path, {"schema_version": schema + "_archive_receipt",
+                        "name": name, "label": label, "plan": plan_ref, "manifest": manifest_ref,
                         "archive": host.file_ref(target), "archive_bytes": target.stat().st_size,
                         "members_verified": len(inventory), "storage_scope": "local_3090",
                         "separate_disk": False, "independent_member_readback": True,
