@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_CALENDAR_ORDER_COMPLETE_NO_QUALIFIED_PRICE_GAIN",
+    "current_activity": "H1_LINEAR_COMPLETE_NO_STABLE_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "AUX0_CALENDAR_ORDER_COMPLETE_NO_QUALIFIED_PRICE_GAIN",
+      "current_stage": "H1_LINEAR_COMPLETE_NO_STABLE_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1978,6 +1978,51 @@
         "training_authorized": false
       },
       "goal_thread_id": "01a2692b-f064-7650-b0e0-29597e6f84e9",
+      "h1_dynamic_linear_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_FINAL.receipt.json",
+          "sha256": "a5e09f928067bdd1370c9dcf64b8a6b1788ebc823be15d95f2b17e84c60241fd"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_SOURCE.receipt.json",
+          "sha256": "98a948529f43e44f7e85fe7f38604f53670746ec12197c7bc7733eefb2633d88"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "4ddb4af59ab2077d9f098676e0dda5904de243eb159b26c0626d7ec62174395c"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_HOST_SCOPE.json",
+          "sha256": "24edd335f318a4819cdd172ffbcba950a17806ab7c9b9c80b525de6a18fd30de"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_PLAN.json",
+          "sha256": "7252628d4c5e322305a9e9adce62254e561a1688208a70f72e593b8333565b63"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_CLOSED_PREFLIGHT.json",
+          "sha256": "b9f2589e6201d4b33d57f38b0f30c690d9ff7c536b12d3a7c21df7092bff0b06"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_SOURCE_QUALIFICATION.json",
+          "sha256": "62baf64b7030f7d71c8bc31cfac4c177f4968c1921e34551d5177a807b933cbe"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001/RESULT.json",
+          "sha256": "c51fc16d782d352a09cbcf5dbb0c0af3f66ebfa63f98916388dc0cec1f6daddd"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_SCOPE.json",
+          "sha256": "6ebaa3e04da0ca5952eab3eaba862c0c5adbadedba7834a4194cb25979f0d58c"
+        },
+        "status": "H1_LINEAR_COMPLETE_NO_STABLE_GAIN",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001/TERMINAL.json",
+          "sha256": "01d4ec9314802d17725e5115cf18ea59df6e474f9438d08c6b84d4052a034121"
+        },
+        "training_authorized": false
+      },
       "known_limits": [
         "Full TRAIN primary price NLL/Brier remain worse despite weak within-month TRAIN rank and separate QUIET proper-score gains.",
         "Measured bias drift, selective same-panel regression, auxiliary-gradient dominance/conflict and local post-attention gate concentration are not isolated full causal explanations or useful feature importance.",
@@ -1986,7 +2031,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the matched negative ranking result and the technical runtime gain. The next research decision is the direction target and loss. No follow-up fit is admitted. Keep TEST sealed.",
+      "next_action": "Keep native fit and economic replay closed for this H1 snapshot candidate. Review the paired fold evidence before qualifying a distinct mechanism.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2017,7 +2062,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-12T23:19:39.602228+00:00",
+      "observed_utc": "2026-12-13T16:08:17.198035+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2236,7 +2281,7 @@
           "training_authorized": false
         }
       },
-      "status": "AUX0_MATCHED_JUNE_COMPLETE_REVIEWED_FINAL_VERIFIED",
+      "status": "H1_LINEAR_COMPLETE_NO_STABLE_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2281,14 +2326,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_ORDER_20261213_001/TERMINAL.json",
-      "sha256": "3b4be860e79ef36a71f498c5f620dfdc13d1d772d16d3d88efaaf69073774636"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001/TERMINAL.json",
+      "sha256": "01d4ec9314802d17725e5115cf18ea59df6e474f9438d08c6b84d4052a034121"
     },
-    "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Exact completed 3694-step AUX0 order plan and five TRAIN panels plus June price readout.",
+    "latest_terminal_evidence_gaps": [
+      "No June validation, economic replay or sealed TEST score from this CPU control."
+    ],
+    "latest_terminal_evidence_scope": "H1 expanding-fold CPU development snapshot control, 2023-2025",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "scientific_frozen_price_order_control",
-    "observed_utc": "2026-12-12T23:19:39.602228+00:00",
+    "latest_terminal_role": "offline_cpu_h1_development",
+    "observed_utc": "2026-12-13T16:08:17.198035+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2416,7 +2463,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_SCI005_COMPLETE_MATCHED_JUNE_PREPARATION",
+    "status": "H1_LINEAR_COMPLETE_NO_STABLE_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2447,6 +2494,43 @@
     "price_only_genuine_WARM_gradient_qualified": true,
     "separate_QUIET_TRAIN_proper_skill_measured": true,
     "useful_feature_TF_cooperation_proven": false
+  },
+  "m5_h1_dynamic_linear_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_FINAL.receipt.json",
+      "sha256": "a5e09f928067bdd1370c9dcf64b8a6b1788ebc823be15d95f2b17e84c60241fd"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_SOURCE.receipt.json",
+      "sha256": "98a948529f43e44f7e85fe7f38604f53670746ec12197c7bc7733eefb2633d88"
+    },
+    "TEST_authorized": false,
+    "activation_scope": "offline_cpu_h1_development",
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "cpu_fit_authorized": false,
+    "execution_authorized": false,
+    "max_invocations": 1,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_PLAN.json",
+      "sha256": "7252628d4c5e322305a9e9adce62254e561a1688208a70f72e593b8333565b63"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001_CLOSED_PREFLIGHT.json",
+      "sha256": "b9f2589e6201d4b33d57f38b0f30c690d9ff7c536b12d3a7c21df7092bff0b06"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001/RESULT.json",
+      "sha256": "c51fc16d782d352a09cbcf5dbb0c0af3f66ebfa63f98916388dc0cec1f6daddd"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_DYNAMIC_LINEAR_20261213_001/TERMINAL.json",
+      "sha256": "01d4ec9314802d17725e5115cf18ea59df6e474f9438d08c6b84d4052a034121"
+    }
   },
   "m5_price_fact_aux0_cold_20261212_001": {
     "SOURCE_backup": {
@@ -3558,14 +3642,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the matched negative ranking result and the technical runtime gain. The next research decision is the direction target and loss. No follow-up fit is admitted. Keep TEST sealed.",
-  "observed_utc": "2026-12-13T14:52:29.294098+00:00",
+  "next_action": "Keep native fit and economic replay closed for this H1 snapshot candidate. Review the paired fold evidence before qualifying a distinct mechanism.",
+  "observed_utc": "2026-12-13T16:08:17.198035+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_CALENDAR_ORDER_COMPLETE_NO_QUALIFIED_PRICE_GAIN",
+  "status": "H1_LINEAR_COMPLETE_NO_STABLE_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }
