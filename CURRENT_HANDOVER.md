@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — D1-fasit avstemt og H4-overføring målt
+# CURRENT HANDOVER — Genuine features på fem tidsrammer målt
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -14,6 +14,60 @@ deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
 skåret. M5, M15 og H1 består både fold-kontrollen og senere frossen DEV.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Første prognosekontroll med genuine features fra alle fem TF
+
+På fysisk boot 40 brukte ett CPU-kall 255,4 s, inkludert
+46,9 s for å bygge en matrise med 354 550 rader og 2 947 kolonner.
+Alle fem retningshoder så alle fem tidsrammer og den lokale signalruten. De
+åtte genuine familiene var med. Inngangen hadde 1 378 nåverdier og
+1 569 historikkverdier. Numerisk historikk var gjennomsnittet før siste
+posisjon i hvert native vindu. Nominell historikk var kategoriandeler.
+75 kontekstdubletter og 187 M5-dubletter ble fjernet fra nåverdiene
+etter eksakt bytekontroll. Historikken med ulike vindu ble beholdt.
+Normaliseringen ble lært kun på de modne treningsradene i hver fold.
+
+Kontrollen la en lineær korreksjon per hode over den eksakte frosne
+Newton-logiten. Aktivitetssannsynlighet og støtten til QUIET og UNKNOWN
+var uendret. På 212 284 issues fordelt på 2023, 2024 og 2025 var
+positive verdier i tabellen en forbedring mot den frosne modellen.
+
+| Mål-TF | Retnings-log loss, gevinst 2023 / 2024 / 2025 | AUC-gevinst 2023 / 2024 / 2025 |
+| --- | ---: | ---: |
+| M5 | +0,003041 / +0,003557 / +0,005157 | +0,012193 / +0,015032 / +0,018816 |
+| M15 | +0,000515 / −0,001411 / +0,002673 | +0,003339 / −0,000068 / +0,003573 |
+| H1 | −0,002525 / −0,013988 / +0,001353 | −0,002365 / −0,019896 / −0,001659 |
+| H4 | −0,005487 / −0,015680 / +0,002299 | +0,008659 / −0,016225 / −0,018687 |
+| D1 | −0,015008 / −0,183656 / −0,040280 | +0,061209 / +0,031060 / +0,025462 |
+
+M5 forbedret log loss, Brier, AUC og AP for OPP og NED mot hver av
+prior, persistens og frossen Newton i alle tre år. Samlet gevinst
+i retnings-log loss var 0,00393 mot Newton og 0,00548 mot persistens.
+M15 slo alle retningsmålene i 2023 og 2025. H1 og H4 tapte i 2023 og 2024.
+H4s positive issue-gevinst i 2025 byttet fortegn med lik vekt for
+sammenhengende kjente sideforløp, fra +0,002299 til −0,007980.
+Lik ukevekt ga +0,002228. Firetimersvektingen mangler i denne
+terminalens feature-evidens. Den forrige Newton-kontrollen hadde den.
+
+D1 rangerte bedre enn Newton i alle tre år og tapte på log loss og
+Brier i alle tre. I 2024 ga den i snitt 33,12 % OPP ved 55,97 %
+observert OPP blant 25 364 kjente aktive utfall. Endret kvadrert
+gjennomsnittsbias utgjorde 0,05056 av Brier-tapet på 0,06568 mot
+Newton, 77,0 %. Resten lå i variasjonen av sentrerte sannsynlighetsfeil.
+I 2023 var gjennomsnittsbiasen bedre enn Newton og den sentrerte
+komponenten dårligere. Den rullende D1-fasiten hadde fortsatt null QUIET.
+
+2023 fikk solverstopp innen toleransen. 2024 og 2025 traff den
+forhåndsbundne arbeidsfristen. Alle 15 uavhengige F64-gradientkontroller
+besto. For den L2-regulariserte treningsfunksjonen gir sterk konveksitet
+en øvre grense på 5,09e−7 fra den målte gradienten til minimum per
+hode. For M5 var grensen 7,58e−8. Dette er et mål på treningsmålet.
+Den forhåndsbundne dommen krever også solverstatus, og ingen hoder
+kvalifiserte over alle foldene.
+
+RESULT f7291c3d, TERMINAL 6ba39f7e,
+lokal SOURCE 69107ecf og FINAL b8ae34cc.
+Kjøringen er komplett og forbrukt. Kilde uendret. TEST forble forseglet.
 
 ## D1 og H4, kontroll uten refit
 
@@ -265,13 +319,22 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Bruk den eksakte, konvergerte fem-TF-logiten som fryst offset
-for én matchet residual fra genuine M5- og MTF-features.
-Bind definert historikk for alle fem tidsrammene, lær bare fra
-modne tidligere rader og match prior, persistens og fryst
-tilstandsmodell på nøyaktig samme fasit. Mål kriterier for
-OPP, NED og proper scores på hver TF. Rapporter H4 både per
-issue og ved fast tidsblokk- og forløpsvekting.
+Isoler arbeidsfristen i en eksakt matchet solver-kontroll. Gjenbruk
+fasiter, genuine kolonner, L2, modenhetsregler og referanse. Start
+hver solver fra de lagrede koeffisientene for sin egen treningsfold
+og verifiser scaler og skårer. Rapporter H4 også
+per fast UTC-firetimersblokk. Bevar opprinnelig dom og kvitteringer.
+En senere skår fra fryste M5-koeffisienter krever ny eksakt plan.
+H1, H4 og D1 trenger mer stabile skårer.
+
+Test så eksplisitt samspill mellom tidsrammer. Newton-bidraget for
+hver av de andre rammene avhenger av målrammens tilstand, mens
+sammenhengen mellom de øvrige rammene er additiv ved fast måltilstand.
+Den genuine korreksjonen bruker samme helning per inngangskolonne
+uansett kontekst. En forhåndsbundet kontroll kan legge inn de seks
+kontekstparene for hvert av de fem hodene over en frossen additiv
+referanse. Bind tilstandskoder og støtte for UNKNOWN før skåring.
+Hold full ordnet sekvens og lærte kontekstgater som eget senere steg.
 
 Provider D1s neste hele dagsbar gir en særskilt målkandidat
 med kjent QUIET-støtte. Den trenger egne matchede prognoser og

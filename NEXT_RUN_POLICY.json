@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "D1_H4_OBSERVABILITY_COMPLETE_MEASURED",
+    "current_activity": "FIVE_TF_FEATURE_RESIDUAL_COMPLETE_PARTIAL_OR_NO_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "D1_H4_OBSERVABILITY_COMPLETE_MEASURED",
+      "current_stage": "FIVE_TF_FEATURE_RESIDUAL_COMPLETE_PARTIAL_OR_NO_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2015,6 +2015,16 @@
           "H4",
           "D1"
         ],
+        "genuine_feature_residual": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/RESULT.json",
+          "sha256": "f7291c3d6bab09817831ad32f8ff3e7d59896268673f103b86112f2d1ff28d84"
+        },
+        "genuine_feature_residual_all_gradients_passed": true,
+        "genuine_feature_residual_m5_scoring_gain_all_three_years": true,
+        "genuine_feature_residual_optimizer_qualified_folds": [
+          "2023"
+        ],
+        "genuine_feature_residual_qualified_timeframes": [],
         "genuine_native_feature_forecast_still_required": true,
         "native_predictive_gain_proven": false,
         "objective": "Five cooperating native M5/M15/H1/H4/D1 streams with calibrated OPP/NED/QUIET probabilities on later chronological development.",
@@ -2033,6 +2043,51 @@
         "same_side_across_timeframes_required": false,
         "status": "ACTIVE",
         "untouched_development_confirmation_proven": false
+      },
+      "five_tf_feature_residual_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_FINAL.receipt.json",
+          "sha256": "b8ae34cc80c09736c1ea57badd94d1cabf3fbc9e11ea9a380643b68934635f4a"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_SOURCE.receipt.json",
+          "sha256": "69107ecf3159e141a9387cbdc8839075af018cbf8b0d8cb0db542d96bc730c9d"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "9cb19bd71c2f7d2490159f2ee47c6389d52f2142c4c73ba15a5f471f8cf10c35"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_HOST_SCOPE.json",
+          "sha256": "74f22f89ba152a70039ad53da1202c841373bc288e34f8efa8f688bdd20e1542"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_PLAN.json",
+          "sha256": "d2b86028762d1f0b21fe46ea31fc800f34bb363f5893369c538fde8ccb3a5b51"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_PREFLIGHT.json",
+          "sha256": "dd66adc19569c5501f94f9317b65450bb36a4696022ebfdfad59dd068ccfcdc1"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_SOURCE_QUALIFICATION.json",
+          "sha256": "13b1ce98d4daebef941864825ec5bb8b6c9debcbcedab4990e89f58192313673"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/RESULT.json",
+          "sha256": "f7291c3d6bab09817831ad32f8ff3e7d59896268673f103b86112f2d1ff28d84"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_SCOPE.json",
+          "sha256": "1bcc633ccffbe924e15c497c1818a69d91c3b401c15d9fada9211cc082fe36e7"
+        },
+        "status": "FIVE_TF_FEATURE_RESIDUAL_COMPLETE_PARTIAL_OR_NO_GAIN",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/TERMINAL.json",
+          "sha256": "6ba39f7e1ebc4b09e779c76462f9ded3c51f922f65cdd06ffbac46380231b1b9"
+        },
+        "training_authorized": false
       },
       "five_tf_newton_control": {
         "FINAL_backup": {
@@ -2223,7 +2278,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one regularized genuine native-feature and sequence residual over the frozen five-timeframe state reference, with causal fold normalization, paired same-target scores and H4 block/run sensitivity. Keep provider D1 as a distinct qualified truth candidate for a matching forecast; never relabel rolling D1 or open TEST.",
+      "next_action": "Isolate the observed solver deadline on the same five-TF feature objective and recover H4 four-hour weighting under an exact bound control. Then test predeclared nonadditive context pairs in all five heads against a frozen additive reference. No fit or later DEV score is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2254,7 +2309,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-13T20:24:26.553152+00:00",
+      "observed_utc": "2026-12-13T20:46:30.721306+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2473,7 +2528,7 @@
           "training_authorized": false
         }
       },
-      "status": "D1_H4_OBSERVABILITY_COMPLETE_MEASURED",
+      "status": "FIVE_TF_FEATURE_RESIDUAL_COMPLETE_PARTIAL_OR_NO_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2518,16 +2573,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_H4_OBSERVABILITY_20261213_001/TERMINAL.json",
-      "sha256": "56a469ffd45f205e71d6da75ff3118e8f4dca9dfe09d4fbf8f3327bc75387855"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/TERMINAL.json",
+      "sha256": "6ba39f7e1ebc4b09e779c76462f9ded3c51f922f65cdd06ffbac46380231b1b9"
     },
     "latest_terminal_evidence_gaps": [
-      "No new fitted provider D1 result, no genuine feature residual fit, no untouched DEV and no economics."
+      "No ordered native sequence model fit or frozen later genuine-feature score; no untouched development or economic evidence.",
+      "The exact solver-status gate failed for 2024 and 2025 despite all independent gradient certificates; H4 four-hour grouping was omitted from the feature result."
     ],
-    "latest_terminal_evidence_scope": "Exact H4 transfer on fixed five-state probability forecasts and paired D1 observation laws on mature TRAIN/DEV",
+    "latest_terminal_evidence_scope": "Matched genuine local and all-five MTF window feature residual over frozen state; reused 2023\u20132025 fold DEV",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_paired_D1_observability_and_H4_transfer",
-    "observed_utc": "2026-12-13T20:24:26.553152+00:00",
+    "latest_terminal_role": "offline_cpu_genuine_feature_residual_fit",
+    "observed_utc": "2026-12-13T20:46:30.721306+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2655,7 +2711,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "D1_H4_OBSERVABILITY_COMPLETE_MEASURED",
+    "status": "FIVE_TF_FEATURE_RESIDUAL_COMPLETE_PARTIAL_OR_NO_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2753,6 +2809,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/TERMINAL.json",
       "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"
+    }
+  },
+  "m5_five_tf_feature_residual_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_FINAL.receipt.json",
+      "sha256": "b8ae34cc80c09736c1ea57badd94d1cabf3fbc9e11ea9a380643b68934635f4a"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_SOURCE.receipt.json",
+      "sha256": "69107ecf3159e141a9387cbdc8839075af018cbf8b0d8cb0db542d96bc730c9d"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_PLAN.json",
+      "sha256": "d2b86028762d1f0b21fe46ea31fc800f34bb363f5893369c538fde8ccb3a5b51"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001_PREFLIGHT.json",
+      "sha256": "dd66adc19569c5501f94f9317b65450bb36a4696022ebfdfad59dd068ccfcdc1"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/RESULT.json",
+      "sha256": "f7291c3d6bab09817831ad32f8ff3e7d59896268673f103b86112f2d1ff28d84"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/TERMINAL.json",
+      "sha256": "6ba39f7e1ebc4b09e779c76462f9ded3c51f922f65cdd06ffbac46380231b1b9"
     }
   },
   "m5_five_tf_later_dev_20261213_001": {
@@ -4106,14 +4196,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one regularized genuine native-feature and sequence residual over the frozen five-timeframe state reference, with causal fold normalization, paired same-target scores and H4 block/run sensitivity. Keep provider D1 as a distinct qualified truth candidate for a matching forecast; never relabel rolling D1 or open TEST.",
-  "observed_utc": "2026-12-13T20:24:26.553152+00:00",
+  "next_action": "Isolate the observed solver deadline on the same five-TF feature objective and recover H4 four-hour weighting under an exact bound control. Then test predeclared nonadditive context pairs in all five heads against a frozen additive reference. No fit or later DEV score is admitted.",
+  "observed_utc": "2026-12-13T20:46:30.721306+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "D1_H4_OBSERVABILITY_COMPLETE_MEASURED",
+  "status": "FIVE_TF_FEATURE_RESIDUAL_COMPLETE_PARTIAL_OR_NO_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }
