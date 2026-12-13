@@ -24,6 +24,12 @@ REPO = Path("/home/andre2/src/GX1_CURRENT")
 EVIDENCE = Path("/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001")
 NAME = "M5_PRICE_FACT_AUX0_ORDER_20261213_001"
 SCOPE_PATH = EVIDENCE / (NAME + "_HOST_SCOPE.json")
+REQUALIFIED_SCOPE_PATH = EVIDENCE / (NAME + "_HOST_SCOPE_CODEX_REQUAL.json")
+REQUALIFIED_QUAL_PATH = EVIDENCE / (NAME + "_SOURCE_QUALIFICATION_CODEX_REQUAL.json")
+ORIGINAL_DISPATCH_SCOPE = {
+    "path": str(SCOPE_PATH),
+    "sha256": "c7640ce52967689e8b9229d77b1793158cf1538a1cccc3057b0bb45a287634bf",
+}
 HOST_ROOT = EVIDENCE / (NAME + "_PHYSICAL_REBOOT")
 PLAN_PATH = EVIDENCE / (NAME + "_PLAN.json")
 OUTPUT_ROOT = EVIDENCE / NAME
@@ -158,9 +164,28 @@ def build_scope(source_commit, source_qualification):
     }
 
 
+def build_requalified_scope(source_commit, source_qualification, requalification):
+    from gx1.audit import native_m5_price_fact_order_codex_identity_v1 as codex
+    typed(source_qualification, REQUALIFIED_QUAL_PATH)
+    prior = read(ORIGINAL_DISPATCH_SCOPE, SCOPE_PATH)
+    scope_record(ORIGINAL_DISPATCH_SCOPE, prior["source_commit"])
+    record = codex.require_requalification(requalification)
+    need(re.fullmatch(r"[0-9a-f]{40}", source_commit) is not None, "REQUALIFIED_SOURCE_COMMIT")
+    return {
+        **prior, "source_commit": source_commit, "source_qualification": source_qualification,
+        "collector": record["qualified_collector"], "codex_requalification": requalification,
+        "dispatch_scope": ORIGINAL_DISPATCH_SCOPE, "physical_reboot_authorized": False,
+    }
+
+
 def scope_record(binding, source_commit):
-    scope = read(binding, SCOPE_PATH)
-    need(scope == build_scope(source_commit, scope["source_qualification"]), "EXACT_SCOPE")
+    path = typed(binding)
+    need(path in (SCOPE_PATH, REQUALIFIED_SCOPE_PATH), "EXACT_SCOPE_PATH")
+    scope = read(binding)
+    expected = (build_scope(source_commit, scope["source_qualification"]) if path == SCOPE_PATH
+                else build_requalified_scope(source_commit, scope["source_qualification"],
+                                             scope["codex_requalification"]))
+    need(scope == expected, "EXACT_SCOPE")
     qualify = read(scope["source_qualification"])
     need(qualify.get("source_commit") == source_commit, "QUALIFIED_SOURCE_COMMIT")
     previous = read(CONTROL_BOOT)
@@ -234,10 +259,10 @@ def fresh(observed):
          "FRESH_HOST_OBSERVATION")
 
 
-def clear_inventory(observation):
+def clear_inventory(observation, collector_ref=COLLECTOR):
     """Use the existing complete Windows/all-distro classification and idle rules."""
     need(observation.get("schema_version") == "gx1_first_side_host_inventory_v1"
-         and observation.get("source") == observation.get("source_bookend") == COLLECTOR,
+         and observation.get("source") == observation.get("source_bookend") == collector_ref,
          "OBSERVATION_COLLECTOR")
     unsealed = {key: value for key, value in observation.items() if key != "contract_sha256"}
     raw = json.dumps(unsealed, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
@@ -270,14 +295,14 @@ def clear_inventory(observation):
     return boot_from(windows, target["wsl_boot_id"]), blockers
 
 
-def collect():
-    collector = typed(COLLECTOR)
-    need(file_ref(collector) == COLLECTOR, "COLLECTOR_SHA_BEFORE")
+def collect(collector_ref=COLLECTOR):
+    collector = typed(collector_ref)
+    need(file_ref(collector) == collector_ref, "COLLECTOR_SHA_BEFORE")
     result = subprocess.run([sys.executable, "-B", str(collector)], cwd=REPO,
                             capture_output=True, text=True, timeout=MAX_AGE_SECONDS, check=True)
-    need(file_ref(collector) == COLLECTOR, "COLLECTOR_SHA_AFTER")
+    need(file_ref(collector) == collector_ref, "COLLECTOR_SHA_AFTER")
     observation = json.loads(result.stdout, object_pairs_hook=json_pairs)
-    boot, blockers = clear_inventory(observation)
+    boot, blockers = clear_inventory(observation, collector_ref)
     if blockers:
         summary = [{key: item[key] for key in ("name", "unclassified_pid", "where", "root_visibility")
                     if key in item} if isinstance(item, dict) else item for item in blockers]
@@ -361,13 +386,23 @@ def checked_dispatch(scope_ref, source_commit, pre_ref, dispatch_ref):
     return pre, ticket
 
 
+def dispatch_identity(scope_ref, scope):
+    binding = scope.get("dispatch_scope", scope_ref)
+    return binding, read(binding)["source_commit"]
+
+
 def inspect_post(scope_ref, source_commit, cap):
     pre_ref = file_ref(BOOT_FILES["pre_inspection"])
     dispatch_ref = file_ref(BOOT_FILES["dispatch"])
-    pre, ticket = checked_dispatch(scope_ref, source_commit, pre_ref, dispatch_ref)
+    scope, _ = scope_record(scope_ref, source_commit)
+    dispatch_ref_scope, dispatch_commit = dispatch_identity(scope_ref, scope)
+    pre, ticket = checked_dispatch(dispatch_ref_scope, dispatch_commit, pre_ref, dispatch_ref)
     dest = BOOT_FILES["postboot_proof"]
     need(not dest.exists(), "POSTBOOT_PROOF_FRESH")
-    boot, observation = collect()
+    boot, observation = collect(scope["collector"])
+    if "codex_requalification" in scope:
+        requal = read(scope["codex_requalification"])
+        need(boot == read(requal["blocked_observation"])["boot"], "REQUALIFIED_SAME_UNUSED_BOOT")
     need(advances(pre["boot"], boot)
          and utc(ticket["observed_utc"]) < utc(boot["event_utc"]) <= utc(observation["completed_utc"]),
          "NEW_WINDOWS_WSL_AND_EVENT")
@@ -402,14 +437,20 @@ def require_current_order_boot(boot_refs, *, source_commit, live_runtime):
     """Reauthenticate the named boot evidence and the trainer's live runtime metadata."""
     need(type(boot_refs) is dict and set(boot_refs) == {"scope", *BOOT_FILES}, "EXACT_BOOT_REFS")
     scope_ref = boot_refs["scope"]
-    scope_record(scope_ref, source_commit)
-    pre, _ = checked_dispatch(scope_ref, source_commit, boot_refs["pre_inspection"], boot_refs["dispatch"])
+    scope, _ = scope_record(scope_ref, source_commit)
+    dispatch_ref_scope, dispatch_commit = dispatch_identity(scope_ref, scope)
+    pre, _ = checked_dispatch(dispatch_ref_scope, dispatch_commit, boot_refs["pre_inspection"], boot_refs["dispatch"])
     post = read(boot_refs["postboot_proof"], BOOT_FILES["postboot_proof"])
     check_identity(post, "_postboot", scope_ref, source_commit)
     need(post.get("status") == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED" and post["readiness_clearance"] is True
          and post["pre_inspection"] == boot_refs["pre_inspection"] and post["dispatch"] == boot_refs["dispatch"]
          and post["before"] == pre["boot"] and advances(post["before"], post["after"]),
          "EXACT_POSTBOOT_CHAIN")
+    need(post["observation"]["source"] == post["observation"]["source_bookend"] == scope["collector"],
+         "EXACT_POSTBOOT_COLLECTOR")
+    if "codex_requalification" in scope:
+        need(post["after"] == read(read(scope["codex_requalification"])["blocked_observation"])["boot"],
+             "REQUALIFIED_CURRENT_UNUSED_BOOT")
     before_launch = {key: value for key, value in live_runtime.items() if key != "observed_utc"}
     observed = {key: value for key, value in post["runtime"].items() if key != "observed_utc"}
     need(before_launch == observed and observed.get("source_commit") == source_commit
@@ -513,6 +554,15 @@ def archive_local(label, plan_ref, refs):
         "independent_member_readback": True, "fsync_file_and_parent": True, "observed_utc": stamp()})
 
 
+def scope_archive_refs(scope_ref):
+    scope = read(scope_ref)
+    refs = [scope["collector"]]
+    if "codex_requalification" in scope:
+        requal = scope["codex_requalification"]
+        refs += [scope["dispatch_scope"], requal, read(requal)["blocked_observation"], COLLECTOR]
+    return refs
+
+
 def require_order_archive(receipt_ref, plan_ref, label):
     """Authenticate the independent archive receipt and exact handoff members using metadata."""
     need(label in {"SOURCE", "FINAL"}, "ARCHIVE_LABEL")
@@ -537,6 +587,7 @@ def require_order_archive(receipt_ref, plan_ref, label):
         boot = plan["metadata"]["physical_reboot"]
         scope_refs = [*boot.values(), plan["source_qualification"], plan["inputs"]["scope_authorization"]]
         scope_refs.append(read(boot["dispatch"], BOOT_FILES["dispatch"])["intent"])
+        scope_refs.extend(scope_archive_refs(boot["scope"]))
         scope_refs.extend({"path": str(REPO / key), "sha256": digest}
                           for key, digest in plan["source_owners"].items())
         need(all(members.get(ref["path"]) == ref for ref in scope_refs), "ARCHIVE_SOURCE_EXACT_PLAN_MEMBERS")
@@ -571,7 +622,12 @@ def main():
              and set(refs) == {"plan", "label", "refs"}, "ARCHIVE_EXACT_CONFIG")
         out = archive_local(args.label, plan_ref, refs["refs"])
     else:
-        binding = {"path": str(SCOPE_PATH), "sha256": args.scope_sha256}
+        if args.phase == "inspect-post":
+            policy = read(file_ref(POLICY), POLICY)
+            binding = policy["current_work"]["direction_low_adverse_work"][POLICY_KEY]["host_scope"]
+            need(binding["sha256"] == args.scope_sha256, "EXACT_POSTBOOT_SCOPE_ARG")
+        else:
+            binding = {"path": str(SCOPE_PATH), "sha256": args.scope_sha256}
         _, previous = scope_record(binding, source_commit)
         closed_policy(binding)
         if args.phase == "inspect-pre":

@@ -14,6 +14,9 @@ ROOT = price.EVIDENCE / NAME
 PLAN_PATH = ROOT.with_name(NAME + "_PLAN.json")
 SCOPE_PATH = ROOT.with_name(NAME + "_SCOPE.json")
 QUAL_PATH = ROOT.with_name(NAME + "_SOURCE_QUALIFICATION.json")
+REQUALIFIED_SCOPE_PATH = ROOT.with_name(NAME + "_SCOPE_CODEX_REQUAL.json")
+REQUALIFIED_QUAL_PATH = ROOT.with_name(NAME + "_SOURCE_QUALIFICATION_CODEX_REQUAL.json")
+REQUALIFICATION_SOURCE = "gx1/audit/native_m5_price_fact_order_codex_identity_v1.py"
 REPO = price.REPO
 REFERENCE = "M5_PRICE_FACT_AUX0_SCI_20261212_005"
 JUNE = "M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002"
@@ -116,12 +119,13 @@ def engine_counts(parent):
     return limits
 
 
-def scope_document(source_commit, source_owners, identity):
+def scope_document(source_commit, source_owners, identity, *, codex_requalified=False):
     parent, measured = control_metadata()
     need(identity == order_identity(parent), "ORDER_PREDECLARED_YEAR_COUNTS")
     original = {key: digest for key, digest in parent["source_owners"].items()
                 if key not in {"CURRENT_HANDOVER.md", "NEXT_RUN_POLICY.json"}}
-    need(set(source_owners) == set(original) | NEW_PATHS, "ORDER_EXACT_SOURCE_CLOSURE")
+    new_paths = NEW_PATHS | ({REQUALIFICATION_SOURCE} if codex_requalified else set())
+    need(set(source_owners) == set(original) | new_paths, "ORDER_EXACT_SOURCE_CLOSURE")
     need(all(source_owners[key] == INHERITED_REVIEWED_DELTAS.get(key, digest) for key, digest in original.items()
              if key.startswith(("gx1/audit/", "gx1/models/", "gx1/features/", "gx1/contracts/", "scripts/"))
              and key not in ALLOWED_CHANGED_PARENTS), "ORDER_IMMUTABLE_NUMERICAL_SOURCE")
@@ -136,9 +140,12 @@ def scope_document(source_commit, source_owners, identity):
 
 
 def _read_scope(scope_ref, qref):
-    need(scope_ref["path"] == str(SCOPE_PATH) and qref["path"] == str(QUAL_PATH), "ORDER_EXACT_SOURCE_PATH")
+    paths = (Path(scope_ref["path"]), Path(qref["path"]))
+    requalified = paths == (REQUALIFIED_SCOPE_PATH, REQUALIFIED_QUAL_PATH)
+    need(requalified or paths == (SCOPE_PATH, QUAL_PATH), "ORDER_EXACT_SOURCE_PATH")
     scope, q = read(scope_ref), read(qref)
-    need(scope == scope_document(scope["source_commit"], scope["source_owners"], scope["order_identity"])
+    need(scope == scope_document(scope["source_commit"], scope["source_owners"], scope["order_identity"],
+                                 codex_requalified=requalified)
          and q["scope"] == scope_ref and q["source_commit"] == scope["source_commit"]
          and q["source_owners"] == scope["source_owners"] and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS",
          "ORDER_FROZEN_SOURCE_AND_TEST_RECEIPT")
