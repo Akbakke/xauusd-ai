@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — AUX0 TRAIN og matchet juni-DEV fullført
+# CURRENT HANDOVER — frossen session/regime-kontroll fullført
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json er eneste arbeidsstatus. Root eier policy, launch og Git.
@@ -8,25 +8,73 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 - **Kjørestatus.** 3090 er ledig. Ingen plan er aktiv eller klargjort.
   Treningsportene er stengt, og juli 2026-TEST er forseglet.
-- **Resultat.** Den matchede AUX0-kontrollen er ferdig og arkivert.
-  Over 6 024 junirader valgte AUX0 UP i 100 % av kjente
-  rad–horisont-par. Faktisk UP-andel var 39,30 %. Gjennomsnittlig P(UP) var 56,38 %, pris-NLL
-  0,731890 mot 0,708754 for frossen prior og AUC 0,488036 mot
-  originalens 0,501299. Det er ingen kvalifisert prisforbedring
-  eller dokumentert handelsedge.
-- **Neste kontroll.** Forhåndsbind en frossen test på de samme fem
-  TRAIN-panelene (batch 0, 923, 1846, 2769 og 3692). Sammenlign
-  frossen FINAL med og uten at den lokale session/regime-vekten
-  settes til autentisert INITIAL-verdi. Renormaliser øvrige lokale
-  vekter proporsjonalt. Mål skift og variasjon i UP-logit,
-  pris-NLL og rangering på matchet støtte. Gatevekten i juni
-  nådde 98,39 %. Årsaksbidraget er uavklart. Kontrollen trenger
-  egen kvalifisering og eksakt engangsadmisjon.
+- **Resultat.** AUX0 valgte UP i 100 % av de 1 471 494 kjente
+  juniutfallene også da den lokale session/regime-vekten ble satt til
+  autentisert INITIAL, 98,39 → 20,05 %. Faktisk UP var 39,30 %.
+  Pris-NLL 0,731890 → 0,731623, mot 0,708754 for den frosne prioren.
+  Innen-måned AUC 0,488036 → 0,488806.
+- **Årsak.** Gateinngrepet fjernet 0,001478 av det gjennomsnittlige
+  oppoverskiftet på 0,144785 logit i juni. Eksplisitt biasendring
+  forklarer 0,001249. Etter gateinngrepet bidro finalhodets projeksjon
+  av den lærte representasjonen fortsatt med 0,142057. Tilbakestilling
+  av begge eksplisitte klasselogit-biasvektorene ga også 100 % UP.
+- **Treningsrekkefølge.** På de fem samme panelene var originalens
+  session/regime-vekt 91,40 % i oktober 2023, før 2024–2025-batchene.
+  P(UP) var da 43,63 %, så 55,39 % i juli 2025, 57,37 % i november
+  og 56,99 % ved FINAL. FINALs lokale vekt steg til 97,10 % mens
+  P(UP) falt fra november. En kausal effekt av batchrekkefølgen er
+  uavklart. Ingen ny fit er innrømmet.
 - **Opprydding.** 2 153 filer og 27 tomme mapper er verifisert
   fjernet på Mac, 3090 WSL og Windows C. De slettede filene utgjorde
   59 552 493 logiske byte. Se kvitteringen under opprydding.
 
 ## Sist fullførte kontroll
+
+SESSION_GATE_20261213_003 er COMPLETE/consumed og lokalt fysisk SOURCE-/FINAL-verifisert.
+Fem frosne TRAIN-paneler ved batch 0, 923, 1846, 2769 og 3692 og alle 6 024
+radene i gjenbrukt juni-DEV. Clamp erstattet kun session/regime-massen radvis
+før softmax og bevarte forholdet mellom de øvrige sju lokale
+spesialistvektene i samme pool. Original og AUX0 FINAL ble paret på TRAIN.
+Juni ble testet på AUX0 FINAL. CPU-replay av urørt AUX0 matchet de arkiverte
+GPU-valgene 1 471 494/1 471 494. Maks absolutt UP-logitavvik var 4,18e−7.
+224 forwards, 21 432 forwardrader, null optimizeroppdateringer, null TEST.
+RESULT a7c8c3ab, TRAIN_EVIDENCE ee754512, TERMINAL dcd078f0, lokalt
+SOURCE 352 medlemmer og FINAL 4 medlemmer (kvittering 7d629bbb).
+RESULT publiseres etter kilde-, policy- og inputkontroll. TERMINAL gjentar
+ikke et eget kildefelt. 002 ble stanset under INITIAL-deserialisering
+før første forward etter at mulig CUDA-initialisering i den gjenbrukte
+restore-funksjonen ble oppdaget. Arkivert, forbrukt og aldri relansert.
+001 var et forberedende utkast uten admisjon.
+
+På TRAIN-panelene ga AUX0 100 % UP før og etter clamp (98,67 → 24,19 %
+gatevekt). Pris-NLL 0,598005 → 0,598390 og parvektet AUC innen panelene
+0,547040 → 0,544280. Original valgte UP 99,37 → 99,58 % og hadde
+parvektet AUC innen panelene på 0,594165 → 0,629058. Panelene har 85,82 % faktisk UP og 480 unike
+issues. Resultatene beskriver disse faste radene, med sterkt overlappende
+horisonter. Originalens forbedrede panelrangering har ingen senere
+bekreftelse og retter ikke skjevheten.
+
+Juni-logitdekomponeringen summerer til oppoverskiftet fra INITIAL.
+Den lærte FINAL-vektmatrisen projisert på INITIAL-representasjonen gir
+−0,015249. Endringen i representasjonen som står igjen etter clamp
+gir +0,157306. Sammen gir de +0,142057. Gateeffekten er +0,001478
+og den direkte biasendringen +0,001249. Gjenstående projeksjon har
+median radstandardavvik 0,00636 per horisont. Lokal masse og et
+effektivt nesten konstant oppoverskift er målt, mens fordelingen på
+parallelle representasjonsruter og effekten av selve rekkefølgen er ubevist.
+
+Faktisk UP-andel i TRAIN steg fra 50,26 % i 2021–2023 (52 476 650
+kjente par) til 56,61 % i 2024–2025 (35 006 015). Desember 2025 samlet
+var 54,07 % UP. Batch 3692 fra 31. desember var 31,34 % faktisk UP.
+Originalen valgte UP på 96,94 % av det panelet allerede ved november-
+checkpointet og ved FINAL. Gatevekten over alle fem paneler var
+72,60 → 91,40 → 85,92 → 91,35 → 97,10 % ved 256, 2048, 3328, 3584
+og FINAL, mot P(UP) 51,63 → 43,63 → 55,39 → 57,37 → 56,99 %.
+Dette avgrenser tidspunktet for oppoverskiftet gjennom én kronologisk
+passering på 3 694 steg. Det isolerer ikke rekkefølgen fra senere
+oppdateringer på et endret markedsgrunnlag.
+
+## Forrige matchede kontroll
 
 Bruker12.12 bestilte den matchede kontrollen med
 `auxiliary_loss_weight=0.0` og samme INITIAL, seed, data, arkitektur,
@@ -171,10 +219,11 @@ featureimportance. Alle fem TF og parallelle grener har gradientkontakt.
 ## Ikke gjort, hindring og neste steg
 
 Ingen ny fit er innrømmet. Primærprisedge, senere generalisering og
-økonomi er ubevist. Neste målte mekanisme er session/regime-gaten og
-det nesten konstante oppoverskiftet i prislogitene. Bind eventuell
-frossen kontroll på forhånd med de samme fem TRAIN-panelene.
-Ingen prediktiv modell-/taps-/gate-/terskelrettelse er entydig isolert.
+økonomi er ubevist. Den frosne kontrollen lokaliserer AUX0s oppoverskift til projeksjonen av
+den lærte representasjonen som består etter lokal gateendring. Ingen
+prediktiv modell-/taps-/gate-/terskelrettelse er entydig isolert.
+En eventuell ny rekkefølgekontroll må endre bare rekkefølgen på intakte
+batcher, med forhåndsbundet beslutningsregel og egen kvalifisert admisjon.
 Én kronologisk passering beviser ikke konvergens eller kapasitetsgrense.
 Fremtidig metodekontroll må isolere én konkret mekanisme med matchet,
 forhåndsbundet scope; ny ONLINE-funksjon trenger egen INITIAL og enhver nyfit
