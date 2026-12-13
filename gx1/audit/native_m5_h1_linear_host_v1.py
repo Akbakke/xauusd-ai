@@ -139,10 +139,20 @@ FIVE_TF_INTERACTION_BOOT = BootContext(
 )
 
 
+PROVIDER_D1_BOOT = BootContext(
+    "M5_PROVIDER_D1_PROBABILITY_20261213_001",
+    {"path": str(EVIDENCE / FIVE_TF_INTERACTION_BOOT.name / "TERMINAL.json"),
+     "sha256": "29a64c0806a8193b7f570c5c2d825176918a130e6062a59932f69a88c04ef95e"},
+    {"path": str(FIVE_TF_INTERACTION_BOOT.post_path),
+     "sha256": "93b166d24abe0610539f773cd7a91d74e36b08dc7d5a8ec2c79e917cb205e9a0"},
+    "provider_d1_probability_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
-                      FIVE_TF_INTERACTION_BOOT),
+                      FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

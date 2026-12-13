@@ -181,6 +181,76 @@ def provider_score_windows(role):
             for k, pair in zip(first, pairs)}
 
 
+def bind_provider_d1(role, arrays, provider):
+    """Align source-qualified provider D1 targets to every canonical issue in the role."""
+    _require(role in ("TRAIN", "DEV"), "EXACT_PAIRED_ROLE")
+    if role == "TRAIN":
+        axis = read(h1_data.input_refs()["direction_path_target_certificate"])
+        lower, upper = h1_data.FIT_START_NS, h1_data.FIT_END_NS
+        count = h1_data.ROWS
+        _require(axis["rows"] == count and axis["lower_ns"] == lower
+                 and axis["fit_cutoff_ns"] == upper and axis["TEST_rows"] == 0, "CERTIFIED_TRAIN_PAIR_AXIS")
+    else:
+        from gx1.audit import native_m5_h1_m5_later_dev_v1 as dev
+
+        old = read(dev.REVIEW_PARENT_RESULT)
+        axis = old["data_coverage"]
+        lower, upper, count = dev.LOWER_NS, dev.UPPER_NS, dev.CANDIDATE_ROWS
+        _require(old["test_data_used"] is False and axis["test_data_used"] is False
+                 and axis["candidate_rows"] == count and axis["state_observation_cutoff_exclusive_ns"] == upper,
+                 "CERTIFIED_DEV_PAIR_AXIS")
+
+    issue, source_rows = (arrays[key] for key in ("issue_ns", "source_rows"))
+    _require(issue.dtype == source_rows.dtype == np.int64 and issue.shape == source_rows.shape == (count,)
+             and lower <= issue[0] < issue[-1] < upper and source_rows[0] >= 0
+             and np.all(np.diff(issue) > 0) and np.all(np.diff(source_rows) > 0)
+             and h1_data._digest(issue) == axis["issue_ns_sha256"]
+             and h1_data._digest(source_rows) == axis["source_rows_sha256"], "EXACT_CANONICAL_PAIR_AXIS")
+    observed_issues = provider["issue_ns"]
+    _require(observed_issues.ndim == 1 and observed_issues.dtype == np.int64
+             and np.all(np.diff(observed_issues) > 0)
+             and all(provider[key].shape == observed_issues.shape for key in FIELDS),
+             "EXACT_PROVIDER_ISSUE_LAYOUT")
+    index = np.searchsorted(observed_issues, issue)
+    _require(np.all(index < len(observed_issues)) and np.array_equal(observed_issues[index], issue)
+             and (role != "TRAIN" or len(observed_issues) == count)
+             and (role != "DEV" or np.array_equal(provider["source_rows"][index], source_rows)),
+             "EXACT_PROVIDER_SEARCH_JOIN")
+    result = {key: provider[key][index] for key in FIELDS}
+    result.update(source_rows=source_rows.copy(), role=role, lower_ns=lower, upper_ns=upper)
+    mature = result["mature"]
+    start, end = result["target_start_ns"], result["validity_ns"]
+    known, active = result["activity_known"], result["activity"]
+    side, up = result["side_known"], result["side_up"]
+    _require(start.dtype == end.dtype == np.int64
+             and all(result[k].dtype == np.bool_ for k in FIELDS[3:])
+             and np.array_equal(mature, result["provider_hlc_observed"])
+             and np.all(start[mature] >= issue[mature])
+             and np.all(start[mature] % campaign.DAY_NS == D1_ORIGIN_NS)
+             and np.all(end[mature] == start[mature] + campaign.DAY_NS)
+             and not np.any(known & ~mature) and not np.any(active & ~known)
+             and not np.any(side & ~active) and not np.any(up & ~side),
+             "EXACT_PAIRED_PROVIDER_LABEL_MASKS_AND_CLOCK")
+    return result
+
+
+def provider_fold_slice(issue, aligned_truth, lower_ns, upper_ns):
+    """Keep matched issue indices while masking provider outcomes past the exact cutoff."""
+    _require(type(lower_ns) is int and type(upper_ns) is int
+             and aligned_truth["lower_ns"] <= lower_ns < upper_ns <= aligned_truth["upper_ns"]
+             and np.array_equal(issue, aligned_truth["issue_ns"]), "EXACT_PROVIDER_PERIOD")
+    rows = np.flatnonzero((issue >= lower_ns) & (issue + campaign.DAY_NS < upper_ns))
+    result = {key: aligned_truth[key][rows] for key in (*FIELDS, "source_rows")}
+    mature = result["mature"] & (result["validity_ns"] < upper_ns)
+    result["mature"] = mature
+    for key in ("activity_known", "activity", "side_known", "side_up",
+                "provider_hlc_observed", "state_window_complete"):
+        result[key] &= mature
+    _require(np.all(result["validity_ns"][mature] >= result["issue_ns"][mature] + campaign.DAY_NS),
+             "PROVIDER_VALIDITY_NEVER_BEFORE_ROLLING_ENDPOINT")
+    return {"rows": rows, **result}
+
+
 def compare_provider_d1(role, a, provider):
     """Compare outcome laws on exact same issue rows, without scoring either model."""
     issue = a["issue_ns"]
