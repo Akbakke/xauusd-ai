@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIVE_TF_FEATURE_WARM_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "current_activity": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FIVE_TF_FEATURE_WARM_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "current_stage": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2015,6 +2015,18 @@
           "H4",
           "D1"
         ],
+        "genuine_feature_frozen_later": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/RESULT.json",
+          "sha256": "fe203e5ee6d2fc830a922c61718a46db2f7e94bc75172bad937aeed08fe8b972"
+        },
+        "genuine_feature_frozen_later_qualified_timeframes": [
+          "H1",
+          "M15",
+          "M5"
+        ],
+        "genuine_feature_historical_and_later_qualified_timeframes": [
+          "M5"
+        ],
         "genuine_feature_residual": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_RESIDUAL_20261213_001/RESULT.json",
           "sha256": "f7291c3d6bab09817831ad32f8ff3e7d59896268673f103b86112f2d1ff28d84"
@@ -2330,7 +2342,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Freeze this 2025 warm-solver fold and its authenticated prefix scaler. Under an exact no-fit plan, score all five later DEV heads vs the same three references on the rolling labels. Preserve the separate provider D1 target.",
+      "next_action": "Preserve the passed frozen feature forecasts. Bind one explicit nonadditive context-pair contrast in all five heads on unchanged targets, references and chronology. Keep the next full provider D1 law a separate control.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2361,7 +2373,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-13T21:11:02.643263+00:00",
+      "observed_utc": "2026-12-13T21:16:17.727646+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2580,7 +2592,7 @@
           "training_authorized": false
         }
       },
-      "status": "FIVE_TF_FEATURE_WARM_COMPLETE_PARTIAL_OR_NO_GAIN",
+      "status": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2625,16 +2637,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_WARM_20261213_001/TERMINAL.json",
-      "sha256": "08444a67a01cef98d32ed8ce52db85f1b3f69e33ae05d9bb6692816459690a4d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/TERMINAL.json",
+      "sha256": "4fbdaf4d9007d18d208a58d130773390ba11130a3d0e156371d27f9660b30896"
     },
     "latest_terminal_evidence_gaps": [
-      "No ordered native sequence fit, frozen later genuine-feature score or untouched development evidence."
+      "DEV was reused in the project. No ordered native sequence fit, evaluated context-pair candidate, untouched confirmation, or economic evidence."
     ],
-    "latest_terminal_evidence_scope": "Warm/cold matched genuine five-TF feature residual over frozen state; reused 2023\u20132025 fold DEV",
+    "latest_terminal_evidence_scope": "Frozen 2025 genuine-feature candidate and three references on matched January\u2013May 2026 DEV, all five heads, no refit.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_cpu_matched_genuine_feature_warm_solver",
-    "observed_utc": "2026-12-13T21:11:02.643263+00:00",
+    "latest_terminal_role": "offline_frozen_genuine_feature_later_dev_score",
+    "observed_utc": "2026-12-13T21:16:17.727646+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2762,7 +2774,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIVE_TF_FEATURE_WARM_COMPLETE_PARTIAL_OR_NO_GAIN",
+    "status": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -2860,6 +2872,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/TERMINAL.json",
       "sha256": "8eaccbc586f554fa0497572e3a5ad0b7fb6157b0962ef438c551f371dc8c509f"
+    }
+  },
+  "m5_five_tf_feature_later_dev_20261213_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001_FINAL.receipt.json",
+      "sha256": "892495952049f6267dced391613b17d86e48779f500dc32b1ac30eed71aac83d"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001_SOURCE.receipt.json",
+      "sha256": "4f7b3c67d79dd3021125d5236f029e4bc13f84c96ca7eb650a3924a906a55933"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001_PLAN.json",
+      "sha256": "2ebfacc55ffe62456a2b4ede7529e04b0d3e400c3d554ba319c6b0c4d9f06225"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001_PREFLIGHT.json",
+      "sha256": "d1293e6e4606d8d215aca006d3fac3aaef6ccb616f3ecb949d46f736c80d564b"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/RESULT.json",
+      "sha256": "fe203e5ee6d2fc830a922c61718a46db2f7e94bc75172bad937aeed08fe8b972"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/TERMINAL.json",
+      "sha256": "4fbdaf4d9007d18d208a58d130773390ba11130a3d0e156371d27f9660b30896"
     }
   },
   "m5_five_tf_feature_residual_20261213_001": {
@@ -4281,14 +4327,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Freeze this 2025 warm-solver fold and its authenticated prefix scaler. Under an exact no-fit plan, score all five later DEV heads vs the same three references on the rolling labels. Preserve the separate provider D1 target.",
-  "observed_utc": "2026-12-13T21:11:02.643263+00:00",
+  "next_action": "Preserve the passed frozen feature forecasts. Bind one explicit nonadditive context-pair contrast in all five heads on unchanged targets, references and chronology. Keep the next full provider D1 law a separate control.",
+  "observed_utc": "2026-12-13T21:16:17.727646+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIVE_TF_FEATURE_WARM_COMPLETE_PARTIAL_OR_NO_GAIN",
+  "status": "FIVE_TF_FEATURE_LATER_DEV_COMPLETE_PARTIAL_OR_NO_GAIN",
   "tf32_allowed": false,
   "training_enabled": false
 }

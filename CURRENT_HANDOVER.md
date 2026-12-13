@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Fem-TF featurefit konvergert, M5 besto
+# CURRENT HANDOVER — Frosne fem-TF features skåret, M5 besto begge perioder
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -12,8 +12,55 @@ Uenighet mellom tidsrammer er tillatt og kan selv være informativ.
 Alle åtte genuine familier og D1-konteksten bevares. Samspill er målt
 deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
 skåret. M5, M15 og H1 består både fold-kontrollen og senere frossen DEV.
+Den genuine featurekorreksjonen består begge perioder for M5.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Frosne genuine features, januar–mai 2026
+
+2025-foldens parametre og scaler ble fryst fra c7d4d756 etter fit
+på tidligere modne rader gjennom 2024. Kjøringen beholdt alle
+fem genuine tidsrammer og skåret 28 335 av 28 910 issues med
+samme 1 440-minutters modning innen hver måned. Newton, persistens
+og prior ble gjenskapt eksakt for samlet periode og hver måned.
+Positivt fortegn er gevinst mot frossen Newton.
+
+| Mål-TF | Gevinst i retnings-log loss | Brier-gevinst | AUC-gevinst | Måneder med begge proper scores bedre | Besto hele senere porten |
+| --- | ---: | ---: | ---: | ---: | --- |
+| M5 | +0,00552 | +0,00216 | +0,02035 | 5/5 | Ja |
+| M15 | +0,00259 | +0,00122 | +0,00533 | 4/5 | Ja |
+| H1 | +0,00263 | +0,00130 | +0,00916 | 4/5 | Ja |
+| H4 | −0,00420 | −0,00193 | +0,00265 | 2/5 | Nei |
+| D1 | −0,05247 | −0,02493 | −0,04882 | 1/5 | Nei |
+
+M5 vant på alle fem retningsmål mot alle tre referanser. Både
+log loss og Brier var bedre i alle fem måneder mot hver referanse.
+Samlet log loss-gevinst var 0,00552 mot Newton og 0,00767 mot
+persistens. Mot Newton steg AP med 0,02944 på OPP og 0,02521 på NED.
+M5 er det eneste hodet med full historisk og senere kvalifikasjon
+for denne featurekorreksjonen. M15 og H1 besto senere DEV, med
+historiske svakheter. QUIET beholdt referansens sannsynlighet og
+ukjent fasit ble holdt utenfor de respektive skårene.
+
+H4 fikk noe bedre rangering i senere DEV. Retnings-log loss ble
+dårligere mot alle tre referanser. H4 ga gjennomsnittlig 60,69 %
+OPP ved 55,18 % faktisk OPP på kjent aktiv støtte. Mot Newton
+kom 0,001879 av Brier-tapet på 0,001932 fra endret kvadrert
+gjennomsnittsbias. Tapet i log loss besto også med lik vekt per
+uke, firetimersblokk og sammenhengende kjent sideforløp.
+
+D1 tapte både proper scores og rangering i senere DEV.
+Kandidaten anslo 48,86 % OPP mot 57,13 % observert blant 10 102
+kjente aktive D1-utfall. Den rullende D1-fasiten ga null QUIET.
+Egne UNKNOWN-masker beholdt 9 304 aktive issues med ukjent side
+og 8 929 med ukjent aktivitet. Provider D1s neste hele dagsbar
+forblir et eget mål med kjent QUIET-støtte.
+
+Kjøringen tok 47,3 s på CPU med null fit og null native forwards.
+RESULT fe203e5e, TERMINAL 4fbdaf4d,
+lokal SOURCE 4f7b3c67 og FINAL 89249595.
+DEV er senere for parametrene og tidligere brukt i prosjektet.
+TEST forble forseglet, og ingen økonomisk vurdering er åpnet.
 
 ## Matchet solver-kontroll fra lagrede koeffisienter
 
@@ -351,16 +398,9 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Frys 2025-folden fra c7d4d756 med samme lagrede normalisering og
-skår alle fem hoder på de forhåndsdefinerte månedene januar–mai
-2026. Bruk samme strenge 1 440-minutters modning som den frosne
-Newton-skåringen og gjenskap de tre referansene måned for måned.
-Krev positiv samlet log loss-, Brier-, AUC- og OPP/NED AP-gevinst
-mot alle tre og både log loss- og Brier-gevinst mot hver referanse
-i minst tre av fem måneder. Månedene er senere for kandidaten
-og tidligere brukt i prosjektet. Frosne parametre. Ingen refit.
-
-Test så eksplisitt samspill mellom tidsrammer. Newton-bidraget for
+Bevar den frosne featurekandidaten og de tre referansene. Arbeid
+videre med ett eksakt samspillsspørsmål på alle fem hoder.
+Newton-bidraget for
 hver av de andre rammene avhenger av målrammens tilstand, mens
 sammenhengen mellom de øvrige rammene er additiv ved fast måltilstand.
 Den genuine korreksjonen bruker samme helning per inngangskolonne
