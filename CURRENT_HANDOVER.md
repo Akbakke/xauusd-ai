@@ -170,6 +170,13 @@ uten konfigurasjonsendring eller svekkelse av vakt. Ingen driftstiltak behøves.
 
 ## Oppryddingsgrense og drift
 
+13.12 verifiserte vi ytterligere 2 153 slettede filer på 59 552 493
+logiske byte og 27 tomme mapper. WSL 2 094 filer (inkludert 2 080
+regenererbare cacher og ti ubrukte COLD003-utkast), Windows C to
+duplikater og Mac 57 filer. Retention-eieren bekreftet DELETE_COMPLETE
+for utkastene etter full prosessinnsyn. Første forsøk stanset før staging.
+Kvittering i `/home/andre2/GX1_RUNS/GX1_CLEANUP_20261213_002/CLEANUP_SUMMARY.json`.
+
 Opprydding verifisert:251,164116610GB logiske filer på3090,68,497764751GB
 påMac og9,927538353GB WindowsC. Ikke lik målt fysisk friøkning.
 Retention004 DELETE_COMPLETE d9978f6c/originaleb63903e,30619filer/1006mapper,

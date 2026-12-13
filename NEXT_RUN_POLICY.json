@@ -562,6 +562,18 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_WINDOWS_OLD_BACKUP_RETIREMENT_20261211_001_EXECUTION_RECEIPT.json",
               "sha256": "6b8355f3f8c428ae2954c7e7cdfe1724439354035c69503edb742f573e33de3c"
             },
+            "completed_followup_20261213": {
+              "TEST_authorized": false,
+              "decision": "VERIFIED_CLEANUP_COMPLETE",
+              "empty_directories_removed": 27,
+              "files_deleted": 2153,
+              "logical_bytes": 59552493,
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_CLEANUP_20261213_002/CLEANUP_SUMMARY.json",
+                "sha256": "d84a8b351f7b0ff89e15609e38a4cf954d56b0a679c431565eb23a61c8171679"
+              },
+              "training_authorized": false
+            },
             "completed_full_repository_metadata_index": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_COMPLETE_REPO_RETIREMENT_METADATA_INDEX_20261211_001.json",
               "sha256": "9669cd374ef9051886a3741a76a3f2771fb9ccf5ce3d8d08425852e11c40d310"

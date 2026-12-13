@@ -49,6 +49,13 @@ juni-horisonter. I juni falt antallet horisonter med AUC over 0,5 fra
 sammenlignbare DOWN/UP-par. Detaljrapporten bevarer støtte og AUC per
 horisont. De arkiverte prisskårene har forvekslingsmatrisene.
 
+Skjevheten vises også før klassevalget. Summering av sannsynlighetene
+fra kalibreringspanelet for juni gir gjennomsnittlig P(UP) på 56,70 %
+for original, 56,38 % for AUX0 og 52,79 % for TRAIN-prioren. Faktisk
+UP-andel var 39,30 % i samme kjente støtte. En annen beslutningsterskel
+kan endre andelen UP-valg. Den parete AUC-en måler rangering før en
+slik terskel og var 0,488036 for AUX0.
+
 Den lokale session/regime-vekten steg fra 97,10 % til 98,67 % på de
 samme fem TRAIN-panelene og fra 95,90 % til 98,39 % over juni. Den
 målte vekten er en beskrivende observasjon i det lokale laget.
