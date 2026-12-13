@@ -1,6 +1,7 @@
 """Frozen confirmation of the H1/M5 count reference on later, reused DEV."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,20 @@ MODULE = "gx1/audit/native_m5_h1_m5_later_dev_v1.py"
 FIVE_NAME = "M5_FIVE_TF_LATER_DEV_20261213_001"
 FIVE_ROOT = host.EVIDENCE / FIVE_NAME
 FIVE_PLAN = FIVE_ROOT.with_name(FIVE_NAME + "_PLAN.json")
+FEATURE_NAME = "M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001"
+FEATURE_ROOT = host.EVIDENCE / FEATURE_NAME
+FEATURE_PLAN = FEATURE_ROOT.with_name(FEATURE_NAME + "_PLAN.json")
+WARM_ROOT = host.EVIDENCE / "M5_FIVE_TF_FEATURE_WARM_20261213_001"
+WARM_TERMINAL = {"path": str(WARM_ROOT / "TERMINAL.json"),
+                 "sha256": "08444a67a01cef98d32ed8ce52db85f1b3f69e33ae05d9bb6692816459690a4d"}
+WARM_RESULT = {"path": str(WARM_ROOT / "RESULT.json"),
+               "sha256": "c7d4d75694e93ba2b1d822d3cb8c2d9bfea454c02b58b45db467089807be602c"}
+WARM_ARCHIVES = {
+    "SOURCE": {"path": str(WARM_ROOT.with_name(WARM_ROOT.name + "_SOURCE.receipt.json")),
+               "sha256": "f137858c46f5ef7129cd1d05ebc235f370c736400b6bdcf4ae36dea1f34b2781"},
+    "FINAL": {"path": str(WARM_ROOT.with_name(WARM_ROOT.name + "_FINAL.receipt.json")),
+              "sha256": "cdca46eb56c1bace17312d484c0ea689e75a75ea9fb1615e4595d9d0eef66bde"},
+}
 REVIEW_NAME = "M5_D1_H4_OBSERVABILITY_20261213_001"
 REVIEW_ROOT = host.EVIDENCE / REVIEW_NAME
 REVIEW_PLAN = REVIEW_ROOT.with_name(REVIEW_NAME + "_PLAN.json")
@@ -50,8 +65,10 @@ def need(ok, issue):
         raise ValueError("H1_M5_LATER_DEV_" + issue)
 
 
-def campaign(*, five=False, review=False):
-    need(not (five and review), "EXACT_STUDY_ROUTE")
+def campaign(*, five=False, review=False, feature=False):
+    _study_route(five, review, feature)
+    if feature:
+        return _feature_campaign()
     if review:
         return _observability_campaign()
     if five:
@@ -131,8 +148,52 @@ def _observability_campaign():
     }
 
 
-def _study_route(five, review):
-    need(not (five and review), "EXACT_STUDY_ROUTE")
+def _feature_campaign():
+    from gx1.audit import native_m5_five_tf_feature_residual_v1 as feature_fit
+
+    seed = _five_campaign()
+    terminal, warm = host.read(WARM_TERMINAL), host.read(WARM_RESULT)
+    fit_plan = host.read(terminal["plan"], feature_fit.PLAN)
+    later_terminal, later = host.read(REVIEW_PARENT_TERMINAL), host.read(REVIEW_PARENT_RESULT)
+    state_plan = host.read(later_terminal["plan"], FIVE_PLAN)
+    fold = warm["scores"]["folds"][feature_fit.state_fit.estimator.FROZEN_FOLD]
+    need(terminal["status"] == later_terminal["status"] == "COMPLETE"
+         and terminal["result"] == WARM_RESULT and terminal["plan"] == warm["plan"]
+         and later_terminal["result"] == REVIEW_PARENT_RESULT and later_terminal["plan"] == later["plan"]
+         and terminal["test_data_used"] is warm["test_data_used"] is later_terminal["test_data_used"] is later["test_data_used"] is False
+         and warm["source_unchanged"] is later["source_unchanged"] is True and later["fit_calls"] == 0
+         and fit_plan["frozen_state_result"] == state_plan["context_result"] == FIVE_RESULT
+         and fit_plan["frozen_state_terminal"] == state_plan["context_terminal"] == FIVE_TERMINAL
+         and state_plan["inputs"] == seed["inputs"]
+         and state_plan["score_start_utc"] == seed["score_start_utc"]
+         and state_plan["score_end_exclusive_utc"] == seed["score_end_exclusive_utc"]
+         and warm["scores"]["decision"]["by_timeframe"]["M5"]["qualified"] is True
+         and fold["scores"]["fit_end_exclusive_ns"] == later["scores"]["frozen_fit_end_exclusive_ns"]
+         and fold["fit"]["converged"] is fold["fit"]["optimizer_success"] is True,
+         "EXACT_QUALIFIED_FEATURE_FIT_AND_MATCHED_STATE_LATER")
+    sources = tuple(dict.fromkeys((MODULE, *feature_fit.SOURCES, *LATER_SOURCE_OWNERS)))
+    return {
+        **seed, "schema_version": FEATURE_NAME.lower(),
+        "sources": [host.file_ref(host.REPO / path) for path in sources],
+        "context_result": WARM_RESULT, "context_terminal": WARM_TERMINAL,
+        "prior_result": FIVE_RESULT, "prior_terminal": FIVE_TERMINAL,
+        "state_later_result": REVIEW_PARENT_RESULT, "state_later_terminal": REVIEW_PARENT_TERMINAL,
+        "warm_fit_plan": terminal["plan"], "warm_archives": WARM_ARCHIVES,
+        "feature_inputs": fit_plan["target_inputs"],
+        "frozen_fit_fold": feature_fit.state_fit.estimator.FROZEN_FOLD,
+        "frozen_coefficient_sha256": feature_fit.optimizer.coefficient_sha256(
+            np.asarray(fold["coefficients"], dtype=np.float64)),
+        "frozen_normalization_sha256": hashlib.sha256(host.encoded(fold["fit_normalization"])).hexdigest(),
+        "predeclared_axes": later["data_coverage"],
+        "probability_source": "One preselected warm 2025 fold from mature 2021–24 prefixes, all five clocks, frozen coefficient matrix and fit-only scaler. Same frozen Newton offset and activity probabilities. No fitting, threshold selection or feature selection.",
+        "decision": "All five pooled side gains (NLL, Brier, AUC, UP AP, DOWN AP) must be defined and positive against each of prior, persistence and frozen Newton, with both NLL and Brier strictly better in at least three of five fixed months against each. Ties or missing metrics are non-wins. Report H4 at equal UTC-week, UTC-four-hour and contiguous side-run weight. QUIET and UNKNOWN preserved; D1 remains side only for this target.",
+    }
+
+
+def _study_route(five, review, feature=False):
+    need(sum((five, review, feature)) <= 1, "EXACT_STUDY_ROUTE")
+    if feature:
+        return FEATURE_ROOT, FEATURE_PLAN
     if review:
         return REVIEW_ROOT, REVIEW_PLAN
     if five:
@@ -140,14 +201,14 @@ def _study_route(five, review):
     return ROOT, PLAN
 
 
-def archive_paths(label, *, five=False, review=False):
-    root, _ = _study_route(five, review)
+def archive_paths(label, *, five=False, review=False, feature=False):
+    root, _ = _study_route(five, review, feature)
     prefix = root.with_name(root.name + "_" + label)
     return tuple(prefix.with_suffix(suffix) for suffix in (".tar.gz", ".manifest.json", ".receipt.json"))
 
 
-def packed(label, binding, refs, *, five=False, review=False):
-    root, plan_path = _study_route(five, review)
+def packed(label, binding, refs, *, five=False, review=False, feature=False):
+    root, plan_path = _study_route(five, review, feature)
     plan = host.read(binding, plan_path)
     members = {host.typed(ref): ref for ref in refs}
     need(len(members) == len(refs) and members.get(plan_path) == binding
@@ -156,6 +217,9 @@ def packed(label, binding, refs, *, five=False, review=False):
     if label == "SOURCE":
         required = [*plan["sources"], plan["context_terminal"], plan["context_result"],
                     plan["prior_terminal"], plan["prior_result"]]
+        if feature:
+            required.extend((plan["state_later_terminal"], plan["state_later_result"],
+                             plan["warm_fit_plan"], *plan["warm_archives"].values()))
     else:
         t = host.read(members[root / "TERMINAL.json"])
         need(t["plan"] == binding and t["test_data_used"] is False, "ARCHIVE_TERMINAL")
@@ -163,13 +227,14 @@ def packed(label, binding, refs, *, five=False, review=False):
         if t["status"] == "COMPLETE":
             required.append(t["result"])
     need(all(members.get(Path(ref["path"])) == ref for ref in required), "ARCHIVE_REQUIRED")
-    return archive.write_local_archive(root.name, root.name.lower(), label, binding, members, archive_paths(label, five=five, review=review))
+    paths = archive_paths(label, five=five, review=review, feature=feature)
+    return archive.write_local_archive(root.name, root.name.lower(), label, binding, members, paths)
 
 
-def archive_ok(label, binding, receipt, *, five=False, review=False):
-    root, _ = _study_route(five, review)
+def archive_ok(label, binding, receipt, *, five=False, review=False, feature=False):
+    root, _ = _study_route(five, review, feature)
     name = root.name
-    bundle, manifest, path = archive_paths(label, five=five, review=review)
+    bundle, manifest, path = archive_paths(label, five=five, review=review, feature=feature)
     a = host.read(receipt, path)
     m = host.read(a["manifest"], manifest)
     need(a["archive"] == host.file_ref(bundle) and a["name"] == m["name"] == name
@@ -521,13 +586,13 @@ def score_later(a, old_parent, context_result):
                          "all_predeclared_later_gates_passed": pooled_pass and monthly_pass}}
 
 
-def run(binding, preflight, cap, *, five=False, review=False):
-    root, plan_path = _study_route(five, review)
+def run(binding, preflight, cap, *, five=False, review=False, feature=False):
+    root, plan_path = _study_route(five, review, feature)
     key = root.name.lower()
     need(sys.dont_write_bytecode and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "CPU_ENV")
     plan = host.read(binding, plan_path)
     host.head_clear(plan["source_commit"])
-    need(plan == campaign(five=five, review=review) and not root.exists() and not root.is_symlink(), "EXACT_FRESH_PLAN")
+    need(plan == campaign(five=five, review=review, feature=feature) and not root.exists() and not root.is_symlink(), "EXACT_FRESH_PLAN")
     policy_ref = host.file_ref(host.POLICY)
     policy = host.read(policy_ref, host.POLICY)
     g, w = policy[key], policy["current_work"]
@@ -537,13 +602,25 @@ def run(binding, preflight, cap, *, five=False, review=False):
          and g["status"] == ("PREPARED" if preflight else "ADMITTED_ONE_USE")
          and g["execution_authorized"] is not preflight and g["remaining_invocations"] == int(not preflight)
          and g["TEST_authorized"] is g["fit_authorized"] is False, "EXACT_CLOSED_FIT_POLICY")
-    archive_ok("SOURCE", binding, g["SOURCE_backup"], five=five, review=review)
+    archive_ok("SOURCE", binding, g["SOURCE_backup"], five=five, review=review, feature=feature)
     metadata = validate_later_inputs(plan["inputs"])
     parent = host.read(plan["context_result"])
     old = None if five else host.read(plan["prior_result"])
     if review:
         from gx1.audit import native_m5_d1_h4_observability_v1 as diagnostic
         diagnostic_meta = diagnostic.validate_diagnostic_inputs(plan, old, parent)
+    if feature:
+        from gx1.audit import native_m5_five_tf_feature_residual_v1 as feature_fit
+        for label, ref in plan["warm_archives"].items():
+            feature_fit.archive_verified(ref, plan["warm_fit_plan"], label)
+        _, _, feature_layout = feature_fit.features.validate_feature_metadata(plan["feature_inputs"])
+        initial = feature_fit._parent_coefficients(parent, feature_layout)
+        later = host.read(plan["state_later_result"])
+        need(g["relaunch_authorized"] is False
+             and plan["predeclared_axes"] == later["data_coverage"]
+             and feature_fit.optimizer.coefficient_sha256(initial[plan["frozen_fit_fold"]]) == plan["frozen_coefficient_sha256"],
+             "FROZEN_FEATURE_COEFFICIENTS_AND_AXES")
+        feature_fit.state_fit.estimator.frozen_later_tables(old)
     if five:
         from gx1.audit.native_m5_five_tf_probability_model_v1 import frozen_later_tables, score_frozen_later
         if preflight:
@@ -551,11 +628,15 @@ def run(binding, preflight, cap, *, five=False, review=False):
     if preflight:
         need(w["prepared_plan"] == n["prepared_plan"] == binding
              and n["active_plan"] is w["active_plan"] is None, "CLOSED_PREFLIGHT")
-        return {"status": "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT", "plan": binding, "execution": cap}
+        frozen_refs = {k: plan[k] for k in ("frozen_coefficient_sha256", "frozen_normalization_sha256")} if feature else {}
+        return {"status": "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT", "plan": binding, "execution": cap, **frozen_refs}
     pre = host.read(g["preflight"])
     need(pre["status"] == "PREFLIGHT_PASS_NO_CLAIM_NO_PAYLOAD_NO_FIT" and pre["plan"] == binding
          and w["active_plan"] == n["active_plan"] == binding and w["active_stage"] == n["active_stage"] == key,
          "EXACT_PREFLIGHT_AND_STAGE")
+    if feature:
+        need(all(pre[k] == plan[k] for k in ("frozen_coefficient_sha256", "frozen_normalization_sha256")),
+             "FROZEN_PREFLIGHT_IDENTITIES")
     root.mkdir()
     claim = host.publish(root / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
                                               "observed_utc": host.stamp()})
@@ -571,22 +652,38 @@ def run(binding, preflight, cap, *, five=False, review=False):
         bound_payloads = {"raw_tape": plan["inputs"]["raw_tape"]}
         if review:
             bound_payloads.update(diagnostic.diagnostic_payloads(plan))
+        if feature:
+            bound_payloads["feature_archive"] = plan["feature_inputs"]["feature_archive"]
         opens = earlier._payload_guard(bound_payloads)
-        labels, coverage = load_later_labels(plan["inputs"], metadata, all_timeframes=five or review)
+        labels, coverage = load_later_labels(plan["inputs"], metadata, all_timeframes=five or review or feature)
+        extra = {}
         need(opens.get(plan["inputs"]["raw_tape"]["path"], 0) > 0, "EXACT_REAL_TAPE_OPEN")
         if review:
             result = diagnostic.evaluate(plan, diagnostic_meta, labels, old, parent)
+        elif feature:
+            need(coverage == plan["predeclared_axes"], "EXACT_LATER_AXES_CLOCK_AND_MATURITY")
+            X, geometry = feature_fit.features.load_features(
+                plan["feature_inputs"], labels["issue_ns"], labels["source_rows"], later=True)
+            residual, fit_bindings = feature_fit.frozen_later_residual(X, geometry, parent)
+            del X
+            result = feature_fit.review.score_frozen_feature_later(labels, old, later["scores"], residual)
+            need(fit_bindings["fit_fold"] == plan["frozen_fit_fold"]
+                 and fit_bindings["coefficients_sha256"] == plan["frozen_coefficient_sha256"]
+                 and fit_bindings["fit_normalization_sha256"] == plan["frozen_normalization_sha256"]
+                 and all(opens.get(ref["path"], 0) > 0 and host.file_ref(Path(ref["path"])) == ref
+                         for ref in bound_payloads.values()), "EXACT_FROZEN_COEFFICIENTS_AND_PAYLOAD_BOOKENDS")
+            extra = {"feature_geometry": geometry, "frozen_feature_fit": fit_bindings}
         elif five:
             result = score_frozen_later(labels, parent)
         else:
             result = score_later(labels, old, parent)
         host.head_clear(plan["source_commit"])
-        need(plan == campaign(five=five, review=review) and host.file_ref(host.POLICY) == policy_ref
+        need(plan == campaign(five=five, review=review, feature=feature) and host.file_ref(host.POLICY) == policy_ref
              and host.file_ref(plan_path) == binding, "SOURCE_POLICY_BOOKENDS")
         result_ref = host.publish(root / "RESULT.json", {
             "plan": binding, "claim": claim, "scores": result, "data_coverage": coverage,
             "seconds": time.monotonic() - began, "fit_calls": 0, "model_forwards": 0, "payload_opens": opens,
-            "test_data_used": False, "source_unchanged": True, "economic_edge_proven": False,
+            "test_data_used": False, "source_unchanged": True, "economic_edge_proven": False, **extra,
         })
         terminal.update(status="COMPLETE", result=result_ref, exit_code=0, source_unchanged=True)
     except BaseException as error:
@@ -608,17 +705,18 @@ def main():
     routes = parser.add_mutually_exclusive_group()
     routes.add_argument("--five", action="store_true")
     routes.add_argument("--observability", action="store_true")
+    routes.add_argument("--feature-residual", action="store_true")
     args = parser.parse_args()
-    root, plan_path = _study_route(args.five, args.observability)
+    root, plan_path = _study_route(args.five, args.observability, args.feature_residual)
     binding = {"path": str(plan_path), "sha256": args.sha256}
     cap = host.capped()
     if args.phase in ("SOURCE", "FINAL"):
         path = root.with_name(root.name + "_" + args.phase + "_ARCHIVE_REFS.json")
         refs = host.read({"path": str(path), "sha256": args.refs_sha256}, path)
         need(refs["plan"] == binding and refs["label"] == args.phase, "ARCHIVE_CONFIG")
-        value = packed(args.phase, binding, refs["refs"], five=args.five, review=args.observability)
+        value = packed(args.phase, binding, refs["refs"], five=args.five, review=args.observability, feature=args.feature_residual)
     else:
-        value = run(binding, args.phase == "preflight", cap, five=args.five, review=args.observability)
+        value = run(binding, args.phase == "preflight", cap, five=args.five, review=args.observability, feature=args.feature_residual)
     print(json.dumps(value, sort_keys=True, allow_nan=False), flush=True)
 
 

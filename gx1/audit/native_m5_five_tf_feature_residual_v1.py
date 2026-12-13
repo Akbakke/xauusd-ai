@@ -1,10 +1,12 @@
 """Matched warm solver control for the genuine five-timeframe feature residual."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import signal
 import time
+from types import SimpleNamespace
 
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -139,6 +141,78 @@ def _standardize(X, rows, scaler):
     result = values.astype(np.float32)
     need(np.isfinite(result).all(), "REPRESENTABLE_NORMALIZED_FEATURES")
     return result
+
+
+def frozen_later_residual(X, geometry, warm):
+    """Apply the authenticated warm RESULT's 2025 fold without fitting."""
+    from gx1.audit.native_m5_h1_m5_later_dev_v1 import CANDIDATE_ROWS
+
+    cohort_keys = {"rows", "issue_ns_sha256", "source_rows_sha256", "feature_matrix_sha256", "later_dev"}
+    archived = warm["geometry"]
+    stable_geometry = geometry.keys() == archived.keys() and all(
+        geometry[key] == archived[key] for key in archived.keys() - cohort_keys)
+    width = len(archived["feature_columns"])
+    need(Path(warm["plan"]["path"]) == PLAN and warm["source_unchanged"] is True
+         and warm["test_data_used"] is warm["native_training"] is False
+         and warm["native_model_forwards"] == 0 and archived["later_dev"] is False
+         and warm["matrix_shape"] == [links.data.ROWS, width] and archived["rows"] == links.data.ROWS
+         and archived["feature_width"] == width and archived["schema_version"] == features.SCHEMA
+         and archived["pre_fit_normalization"] is archived["target_fields_as_features"] is False
+         and archived["TEST_rows"] == 0
+         and geometry["later_dev"] is True and geometry["rows"] == CANDIDATE_ROWS
+         and stable_geometry, "FROZEN_WARM_AND_LATER_GEOMETRY")
+    need(isinstance(X, np.ndarray) and X.dtype == np.float32 and X.flags.c_contiguous
+         and X.shape == (CANDIDATE_ROWS, width)
+         and features.source._digest(X) == geometry["feature_matrix_sha256"], "EXACT_LATER_MATRIX")
+
+    year = state_fit.estimator.FROZEN_FOLD
+    start, end = links._axis(int(year))
+    fit_end = start - links.PURGE_NS
+    scores = warm["scores"]
+    m5_decision = scores["decision"]["by_timeframe"]["M5"]
+    need(m5_decision["qualified"] is True
+         and m5_decision["qualified_by_year"] == {str(y): True for y in links.baseline.YEARS},
+         "FROZEN_M5_QUALIFICATION")
+    fold = scores["folds"][year]
+    stats, fit, matched = (fold[key] for key in ("fit_normalization", "fit", "scores"))
+    heads = fit["heads"]
+    mean, scale = (np.asarray(stats[key], dtype=np.float64) for key in ("mean", "scale"))
+    coef = np.asarray(fold["coefficients"], dtype=np.float64)
+    need(matched["year"] == year and matched["test_data_used"] is False
+         and matched["fit_end_exclusive_ns"] == fit_end and matched["score_start_ns"] == start
+         and matched["score_end_exclusive_ns"] == end - links.PURGE_NS
+         and 0 < stats["fit_rows"] == fit["fit_rows"] == matched["fit_rows"]
+         and set(matched["targets"]) == set(heads) == set(links.TIMEFRAMES)
+         and matched["targets"]["M5"]["strict_side_gain_over_all_three"] is True
+         and fold["matched_cold"]["identical_fasits_and_controls"] is True
+         and fit["feature_width"] == width and fit["solver"] == optimizer.solver_contract()
+         and fit["initialization"]["kind"] == "warm_saved_coefficients"
+         and fit["converged"] is fit["optimizer_success"] is True and fit["optimizer_status"] == 0
+         and fit["certificate_status"] == "COMPLETE" and np.isfinite(fit["certified_objective"])
+         and all(item["converged"] is item["gradient_certificate_passed"] is True
+                 and 0 <= item["normalized_gradient_inf_norm"] <= optimizer.GRADIENT_TOLERANCE
+                 and 0 < item["UP"] + item["DOWN"] == item["known"] <= fit["fit_rows"]
+                 for item in heads.values()), "FROZEN_2025_PREFIX_AND_FIVE_HEADS")
+    need(mean.shape == scale.shape == (width,) and np.isfinite(mean).all()
+         and np.isfinite(scale).all() and np.all(scale > 0)
+         and coef.shape == (width, len(links.TIMEFRAMES)) and np.isfinite(coef).all(),
+         "FINITE_FROZEN_SCALER_AND_COEFFICIENTS")
+
+    scaler = SimpleNamespace(mean_=mean, scale_=scale)
+    residual = np.empty((len(X), len(links.TIMEFRAMES)), dtype=np.float64)
+    for row in range(0, len(X), MODEL_CHUNK):
+        take = slice(row, row + MODEL_CHUNK)
+        values = _standardize(X, take, scaler)
+        zero = np.zeros((len(values), len(links.TIMEFRAMES)), dtype=np.float64)
+        residual[take] = optimizer.predict_residual(values, zero, coef)
+    return residual, {
+        "fit_fold": year, "fit_rows": stats["fit_rows"], "fit_end_exclusive_ns": fit_end,
+        "coefficients_sha256": optimizer.coefficient_sha256(coef),
+        "fit_normalization_sha256": hashlib.sha256(host.encoded(stats)).hexdigest(),
+        "certified_gradient_inf_norm_by_timeframe": {
+            tf: heads[tf]["normalized_gradient_inf_norm"] for tf in links.TIMEFRAMES
+        },
+    }
 
 
 def _parent_coefficients(cold, layout):

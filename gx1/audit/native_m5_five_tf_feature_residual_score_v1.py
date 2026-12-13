@@ -222,3 +222,109 @@ def qualify_feature_scores(folds, converged):
                        "cumulative_known_active_side_rows": support,
                        "cumulative_side_proper_score_gains_all_references": cumulative}
     return {"passed_all_five_timeframes": all(r["qualified"] for r in results.values()), "by_timeframe": results}
+
+
+def _feature_later_span(activity, side, masks, span, archived):
+    local_masks = tuple(value[span] for value in masks)
+    support = metrics._support(local_masks, slice(None))
+    _require(support == archived["support"], "LATER_MATCHED_SUPPORT")
+    candidate = model._summarize(None if activity is None else activity[span], side[span], local_masks)
+    former = archived["arms"]
+    arms = {"candidate": candidate, "newton": former["candidate"],
+            "persistence": former["persistence"], "prior": former["prior"]}
+    _require(candidate["activity"] == arms["newton"]["activity"] == arms["persistence"]["activity"],
+             "LATER_UNCHANGED_ACTIVITY")
+    joint = candidate["joint"]
+    if joint is None:
+        _require(all(arm["joint"] is None for arm in arms.values()), "LATER_FROZEN_SIDE_ONLY_ROLE")
+    else:
+        _require(joint["one_vs_rest"]["QUIET"] == arms["newton"]["joint"]["one_vs_rest"]["QUIET"],
+                 "LATER_UNCHANGED_QUIET_MARGINAL")
+    gains = {
+        name: {"side": model._gains(candidate["side"], arms[name]["side"], model.SIDE_METRICS),
+               "joint": model._gains(joint, arms[name]["joint"], model.JOINT_METRICS)
+                        if joint is not None else None}
+        for name in REFERENCES
+    }
+    return {"support": support, "arms": arms, "gains": gains}
+
+
+def _equal_month_side_means(monthly):
+    means = {}
+    for arm in ("candidate", *REFERENCES):
+        means[arm] = {}
+        for metric in model.SIDE_METRICS:
+            values = [monthly[month]["arms"][arm]["side"][metric] for month in model.LATER_MONTHS]
+            means[arm][metric] = sum(values) / len(values) if all(v is not None for v in values) else None
+    gains = {arm: model._gains(means["candidate"], means[arm], model.SIDE_METRICS) for arm in REFERENCES}
+    return {"arms": means, "gains": gains}
+
+
+def _later_decision(pooled, monthly):
+    pooled_pass = {name: all(gain is not None and gain > 0.0 for gain in pooled["gains"][name]["side"].values())
+                   for name in REFERENCES}
+    monthly_wins = {}
+    for arm in REFERENCES:
+        monthly_wins[arm] = [
+            month for month in model.LATER_MONTHS
+            if all((gain := monthly[month]["gains"][arm]["side"][metric]) is not None and gain > 0.0
+                   for metric in ("NLL", "Brier"))
+        ]
+    monthly_pass = {name: len(wins) >= 3 for name, wins in monthly_wins.items()}
+    return {"pooled_all_five_side_metrics_strict": pooled_pass,
+            "months_won_both_side_proper_scores": monthly_wins,
+            "monthly_majority_both_proper_scores_strict": monthly_pass,
+            "passed_later_side_gate": all(pooled_pass.values()) and all(monthly_pass.values())}
+
+
+def score_frozen_feature_later(a, frozen_state, original_later, residual):
+    """Add immutable feature corrections to the verified Jan–May state forecasts."""
+    issue = a["issue_ns"]
+    _require(isinstance(residual, np.ndarray) and residual.shape == (len(issue), len(TIMEFRAMES))
+             and residual.dtype == np.float64 and np.isfinite(residual).all(), "LATER_FULL_FINITE_RESIDUAL_AXIS")
+    _require(model.score_frozen_later(a, frozen_state) == original_later,
+             "EXACT_ARCHIVED_LATER_STATE_REPLAY")
+    tables = model.frozen_later_tables(frozen_state)
+    rows = np.flatnonzero(a["score_mature"])
+    issue_at_score = issue[rows]
+    month_at_score = issue_at_score.astype("datetime64[ns]").astype("datetime64[M]")
+    month_spans = {month: month_at_score == np.datetime64(month, "M") for month in model.LATER_MONTHS}
+    state = np.column_stack([metrics._current_state({
+        key: a[key][rows, i] for key in metrics._LABELS if key.startswith("current_")
+    }) for i in range(len(TIMEFRAMES))])
+    codes = np.ravel_multi_index(state.T, model.CODE_SHAPE)
+
+    targets = {}
+    for i, tf in enumerate(TIMEFRAMES):
+        table = tables[tf]
+        archived = original_later["targets"][tf]
+        masks = metrics._masks({key: a[key][:, i] for key in metrics._LABELS}, rows)
+        persistence = table["activity_persistence"]
+        activity = None if persistence is None else persistence[state[:, i]]
+        newton = table["side_by_code"][codes]
+        side = newton + residual[rows, i]
+        _require(np.isfinite(side).all(), "LATER_FINITE_CORRECTED_LOGITS:" + tf)
+        pooled = _feature_later_span(activity, side, masks, slice(None), archived["pooled"])
+        monthly = {month: _feature_later_span(activity, side, masks, span, archived["monthly"][month])
+                   for month, span in month_spans.items()}
+        target = {"pooled": pooled, "monthly": monthly, "equal_month_side_means": _equal_month_side_means(monthly),
+                  "joint_scope": archived["joint_scope"], "decision": _later_decision(pooled, monthly),
+                  "frozen_state_gradient_inf_norm_sum": archived["frozen_gradient_inf_norm_sum"]}
+        if tf == "H4":
+            known, up = masks[2:]
+            reference_logits = {"newton": newton, "persistence": table["side_persistence"][state[:, i]],
+                                "prior": np.full(len(rows), table["side_prior"])}
+            target["dependence_sensitivity"] = (
+                {name: _h4_sensitivity(issue_at_score[known], up[known], logits[known], side[known])
+                 for name, logits in reference_logits.items()} if known.any() else None)
+        targets[tf] = target
+    passed = {tf: evaluated["decision"]["passed_later_side_gate"] for tf, evaluated in targets.items()}
+    limits = {key: original_later[key] for key in (
+        "frozen_fit_fold", "frozen_fit_end_exclusive_ns", "date_start_ns", "date_end_exclusive_ns",
+        "common_monthly_maturity_purge_minutes", "target_leads_minutes", "target_timeframes",
+        "input_rows", "score_rows", "purged_rows",
+    )}
+    return {"schema_version": "gx1_five_tf_frozen_feature_later_score_v1", **limits, "targets": targets,
+            "passed_later_side_gate_by_timeframe": passed, "all_five_passed_later_side_gate": all(passed.values()),
+            "exact_archived_state_reference_replayed": True, "historical_project_DEV_previously_used": True,
+            "fit_calls": 0, "test_data_used": False}
