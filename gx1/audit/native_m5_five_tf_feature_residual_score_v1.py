@@ -10,6 +10,7 @@ from gx1.audit.native_m5_h4_transfer_review_v1 import H4_NS, _score_units
 
 TIMEFRAMES = model.TIMEFRAMES
 REFERENCES = ("prior", "persistence", "newton")
+INTERACTION_REFERENCES = (*REFERENCES, "warm_features")
 
 
 def _require(condition, field):
@@ -147,6 +148,10 @@ def _h4_sensitivity(issue, actual, reference, candidate):
 def score_feature_fold(arrays, fit_result, year, residual_score):
     """Score only an already convergence-checked finite residual for this full fold."""
     bound = bound_fold(arrays, fit_result, year)
+    return _score_feature_bound(arrays, bound, year, residual_score)
+
+
+def _score_feature_bound(arrays, bound, year, residual_score):
     score = bound["score"]
     _require(isinstance(residual_score, np.ndarray) and residual_score.shape == (len(score), len(TIMEFRAMES))
              and residual_score.dtype == np.float64 and np.isfinite(residual_score).all(),
@@ -198,7 +203,11 @@ def score_feature_fold(arrays, fit_result, year, residual_score):
 
 
 def qualify_feature_scores(folds, converged):
-    """Require all sixteen role facts and every chronological per-head gain."""
+    """Require convergence and strict per-head improvements in every declared year."""
+    return _qualify_scores(folds, converged, REFERENCES, "strict_side_gain_over_all_three")
+
+
+def _qualify_scores(folds, converged, references, strict_side_key):
     years = {str(year) for year in model.clock.YEARS}
     _require(set(folds) == set(converged) == years
              and all(set(fold) == set(TIMEFRAMES) and all(type(ok) is bool for ok in fold.values())
@@ -213,15 +222,82 @@ def qualify_feature_scores(folds, converged):
             name: {metric: sum(item["arms"][name]["side"][metric + "_sum"]
                                - item["arms"]["candidate"]["side"][metric + "_sum"] for item in items.values()) / support
                    for metric in ("NLL", "Brier")}
-            for name in REFERENCES
+            for name in references
         }
-        passed_years = {year: converged[year][tf] and item["strict_side_gain_over_all_three"]
+        passed_years = {year: converged[year][tf] and item[strict_side_key]
                         for year, item in items.items()}
         passed = all(passed_years.values()) and all(gain > 0 for arm in cumulative.values() for gain in arm.values())
         results[tf] = {"qualified": passed, "qualified_by_year": passed_years,
                        "cumulative_known_active_side_rows": support,
                        "cumulative_side_proper_score_gains_all_references": cumulative}
     return {"passed_all_five_timeframes": all(r["qualified"] for r in results.values()), "by_timeframe": results}
+
+
+def _require_converged_warm_fold(warm_fold, bound):
+    fit = warm_fold["fit"]
+    _require(fit["converged"] is True and fit["certificate_status"] == "COMPLETE"
+             and fit["fit_rows"] == warm_fold["fit_normalization"]["fit_rows"] == len(bound["fit"])
+             and set(fit["heads"]) == set(TIMEFRAMES), "EXACT_WARM_FEATURE_FIT_PREFIX")
+    for tf, head in bound["heads"].items():
+        known, y = head["fit_known"], head["fit_y"]
+        saved = fit["heads"][tf]
+        _require(saved["converged"] is saved["gradient_certificate_passed"] is True
+                 and saved["known"] == int(known.sum())
+                 and saved["UP"] == int(np.count_nonzero(known & y))
+                 and saved["DOWN"] == int(np.count_nonzero(known & ~y)),
+                 "EXACT_WARM_FEATURE_FIT_SUPPORT:" + tf)
+
+
+def score_interaction_fold(arrays, frozen_state, warm_fold, year, frozen_feature_residual, interaction_residual):
+    """Score one extra residual against all four matched references in this year."""
+    bound = bound_fold(arrays, frozen_state, year)
+    _require_converged_warm_fold(warm_fold, bound)
+    frozen = _score_feature_bound(arrays, bound, year, frozen_feature_residual)
+    _require(frozen == warm_fold["scores"], "EXACT_ARCHIVED_WARM_FEATURE_SCORE_REPLAY")
+    _require(isinstance(interaction_residual, np.ndarray)
+             and interaction_residual.shape == frozen_feature_residual.shape
+             and interaction_residual.dtype == np.float64 and np.isfinite(interaction_residual).all(),
+             "FINITE_COMPLETE_INTERACTION_LOGITS")
+    combined = frozen_feature_residual + interaction_residual
+    result = _score_feature_bound(arrays, bound, year, combined)
+    result["exact_archived_warm_feature_score_replayed"] = True
+
+    for tf, candidate in result["targets"].items():
+        warm = frozen["targets"][tf]
+        arms = candidate["arms"]
+        _require(candidate["support"] == warm["support"]
+                 and all(arms[name] == warm["arms"][name] for name in REFERENCES),
+                 "INTERACTION_EXACT_FROZEN_FASITS_AND_STATE_REFERENCES:" + tf)
+        arms["warm_features"] = warm["arms"]["candidate"]
+        current, reference = arms["candidate"], arms["warm_features"]
+        _require(current["activity"] == reference["activity"], "INTERACTION_ACTIVITY_FIXED:" + tf)
+        joint = current["joint"]
+        if joint is not None:
+            _require(joint["one_vs_rest"]["QUIET"] == reference["joint"]["one_vs_rest"]["QUIET"],
+                     "INTERACTION_QUIET_FIXED:" + tf)
+        candidate["gains"]["warm_features"] = {
+            "side": model._gains(current["side"], reference["side"], model.SIDE_METRICS),
+            "joint": model._gains(joint, reference["joint"], model.JOINT_METRICS) if joint is not None else None,
+        }
+        candidate["strict_side_gain_over_all_four"] = all(
+            gain is not None and gain > 0.0 for name in INTERACTION_REFERENCES
+            for gain in candidate["gains"][name]["side"].values())
+        candidate["strict_joint_gain_over_all_four"] = (all(
+            gain is not None and gain > 0.0 for name in INTERACTION_REFERENCES
+            for gain in candidate["gains"][name]["joint"].values()) if joint is not None else None)
+    h4 = TIMEFRAMES.index("H4")
+    known, actual = bound["score_known"][:, h4], bound["score_y"][:, h4]
+    frozen_warm_logit = bound["score_offset"][:, h4] + frozen_feature_residual[:, h4]
+    interaction_logit = bound["score_offset"][:, h4] + combined[:, h4]
+    result["targets"]["H4"]["dependence_sensitivity_vs_warm_features"] = _h4_sensitivity(
+        arrays["issue_ns"][bound["score"]][known], actual[known],
+        frozen_warm_logit[known], interaction_logit[known])
+    return result
+
+
+def qualify_interaction_scores(folds, convergence):
+    """Require all five side metrics against all four arms on every converged annual fold."""
+    return _qualify_scores(folds, convergence, INTERACTION_REFERENCES, "strict_side_gain_over_all_four")
 
 
 def _feature_later_span(activity, side, masks, span, archived):

@@ -238,6 +238,55 @@ def _parent_coefficients(cold, layout):
     return starts
 
 
+def frozen_fold_feature_residual(X, rows, warm, starts, year):
+    """Replay a converged warm fold on selected rows with its archived scaler."""
+    key = str(year)
+    need(type(year) in (int, str) and key in {str(y) for y in links.baseline.YEARS}
+         and Path(warm["plan"]["path"]) == PLAN
+         and warm["source_unchanged"] is True and warm["test_data_used"] is warm["native_training"] is False,
+         "EXACT_FROZEN_WARM_FOLD")
+    need(isinstance(X, np.ndarray) and X.ndim == 2 and X.dtype == np.float32 and X.flags.c_contiguous
+         and list(X.shape) == warm["matrix_shape"]
+         and isinstance(rows, np.ndarray) and rows.ndim == 1 and rows.dtype == np.int64
+         and len(rows) > 0 and 0 <= rows[0] <= rows[-1] < len(X)
+         and np.all(rows[1:] > rows[:-1]), "EXACT_FROZEN_FOLD_ROW_SUBSET")
+
+    fold = warm["scores"]["folds"][key]
+    fit, stats, scores = (fold[name] for name in ("fit", "fit_normalization", "scores"))
+    start, stop = links._axis(int(key))
+    heads = fit["heads"]
+    width = X.shape[1]
+    need(scores["year"] == key and scores["test_data_used"] is False
+         and scores["fit_end_exclusive_ns"] == start - links.PURGE_NS
+         and scores["score_start_ns"] == start and scores["score_end_exclusive_ns"] == stop - links.PURGE_NS
+         and 0 < stats["fit_rows"] == fit["fit_rows"] == scores["fit_rows"] <= len(X)
+         and fit["feature_width"] == width and fit["solver"] == optimizer.solver_contract()
+         and fit["converged"] is fit["optimizer_success"] is True and fit["optimizer_status"] == 0
+         and fit["certificate_status"] == "COMPLETE" and np.isfinite(fit["certified_objective"])
+         and set(heads) == set(scores["targets"]) == set(links.TIMEFRAMES)
+         and all(head["converged"] is head["gradient_certificate_passed"] is True
+                 and 0 <= head["normalized_gradient_inf_norm"] <= optimizer.GRADIENT_TOLERANCE
+                 for head in heads.values()), "CERTIFIED_FROZEN_FOLD_FIT")
+    mean, scale = (np.asarray(stats[name], dtype=np.float64) for name in ("mean", "scale"))
+    coefficients = starts[key]
+    shape = (width, len(links.TIMEFRAMES))
+    need(mean.shape == scale.shape == (width,) and np.isfinite(mean).all()
+         and np.isfinite(scale).all() and np.all(scale > 0)
+         and isinstance(coefficients, np.ndarray) and coefficients.dtype == np.float64
+         and coefficients.shape == shape and np.isfinite(coefficients).all()
+         and np.array_equal(coefficients, np.asarray(fold["coefficients"], dtype=np.float64)),
+         "FROZEN_FOLD_SCALER_AND_COEFFICIENTS")
+
+    scaler = SimpleNamespace(mean_=mean, scale_=scale)
+    output = np.empty((len(rows), shape[1]), dtype=np.float64)
+    for row in range(0, len(rows), MODEL_CHUNK):
+        take = slice(row, row + MODEL_CHUNK)
+        view = _standardize(X, rows[take], scaler)
+        zero = np.zeros((len(view), shape[1]), dtype=np.float64)
+        output[take] = optimizer.predict_residual(view, zero, coefficients)
+    return output
+
+
 def _compare_fold(scored, previous, coefficients, initial, witness):
     cold_scores = previous["scores"]
     need(all(v == cold_scores[k] for k, v in scored.items() if k != "targets")
