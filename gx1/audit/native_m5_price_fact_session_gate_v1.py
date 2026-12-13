@@ -1,7 +1,6 @@
 """One-use, CPU-only attribution on the bound native TRAIN panels and June DEV."""
 
 import argparse
-from collections import defaultdict
 from contextlib import ExitStack, contextmanager
 import hashlib
 import json
@@ -31,7 +30,7 @@ BASE = diagnosis.base
 REPO = BASE.REPO
 POLICY = BASE.POLICY
 EVIDENCE = diagnosis.EVIDENCE
-NAME = "M5_PRICE_FACT_SESSION_GATE_20261213_001"
+NAME = "M5_PRICE_FACT_SESSION_GATE_20261213_002"
 PLAN = EVIDENCE / (NAME + "_PLAN.json")
 ROOT = EVIDENCE / NAME
 UP, NONZERO = "net_price_up_logit", "net_price_nonzero_logit"
@@ -225,7 +224,8 @@ def evidence(plan):
 def execute(plan, prepared):
     design, validation, docs, initial, result, cert = prepared
     ins = plan["inputs"]
-    counts = defaultdict(int)
+    counts = dict.fromkeys(("context_loads", "feature_archive_decodes", "feature_arrays_decoded",
+                            "provider_packet_gathers", "NN_forwards", "forward_rows"), 0)
     provider = june._load_provider(validation, counts)
     train_headers = docs["price_fact_task_contract"]["array_headers"]
     all_train = arrays(ins["train_truth"], train_headers, TRUTH)
@@ -246,7 +246,9 @@ def execute(plan, prepared):
                       (*AXES, UP, NONZERO))
     need(all(np.array_equal(archived[k], june_truth[k]) for k in AXES), "EXACT_MATCHED_JUNE_REPLAY_AXES")
 
-    model = price._build_price_model(validation, docs, {}, torch.device("cpu")).eval()
+    model = price._build_price_model(validation, docs, {}, torch.device("cpu"))
+    factory_modes = [(child, child.training) for child in model.modules()]
+    model.eval()
     initial_state = torch.load(ins["initial_checkpoint"]["path"], map_location="cpu", weights_only=True)
     need(initial_state["plan"] == initial["plan"] and initial_state["model_contract"] == model.research_objective
          and initial_state["forward_capture"]["factory"] == initial["factory"]
@@ -297,8 +299,11 @@ def execute(plan, prepared):
 
     aux_plan, aux_docs = june._ablation_restore_inputs(validation, docs)
     checkpoint = torch.load(ins["aux0_checkpoint"]["path"], map_location="cpu", weights_only=True)
+    for child, was_training in factory_modes:
+        child.training = was_training
     auth = june._price_fact_dev_restore(model, checkpoint, aux_plan, aux_docs)
     del checkpoint
+    model.eval()
     aux_train = train_panels(outputs(train_truth), outputs(train_truth, initial_train["session"]))
     aux_june = outputs(june_truth)
     clamp_june = outputs(june_truth, initial_june["session"])
