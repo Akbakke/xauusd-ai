@@ -32,6 +32,13 @@ MODULE = "gx1/audit/native_m5_h1_m5_later_dev_v1.py"
 FIVE_NAME = "M5_FIVE_TF_LATER_DEV_20261213_001"
 FIVE_ROOT = host.EVIDENCE / FIVE_NAME
 FIVE_PLAN = FIVE_ROOT.with_name(FIVE_NAME + "_PLAN.json")
+REVIEW_NAME = "M5_D1_H4_OBSERVABILITY_20261213_001"
+REVIEW_ROOT = host.EVIDENCE / REVIEW_NAME
+REVIEW_PLAN = REVIEW_ROOT.with_name(REVIEW_NAME + "_PLAN.json")
+REVIEW_PARENT_TERMINAL = {"path": str(FIVE_ROOT / "TERMINAL.json"),
+                          "sha256": "fa09e886d647c110ce4f6f85cc6efecb84c9a9bdbd837d5b51a62624c4476cf7"}
+REVIEW_PARENT_RESULT = {"path": str(FIVE_ROOT / "RESULT.json"),
+                        "sha256": "637be5752ba42afdf8269a3b09fd65ce1a20999a5e73349a7e29347b6f8284bc"}
 FIVE_TERMINAL = {"path": str(host.EVIDENCE / "M5_FIVE_TF_NEWTON_20261213_001/TERMINAL.json"),
                  "sha256": "e51fe046c406e3bc48cd02203aeee9ad215c66e44c39fa4f487ca1bb9c616224"}
 FIVE_RESULT = {"path": str(host.EVIDENCE / "M5_FIVE_TF_NEWTON_20261213_001/RESULT.json"),
@@ -43,7 +50,10 @@ def need(ok, issue):
         raise ValueError("H1_M5_LATER_DEV_" + issue)
 
 
-def campaign(*, five=False):
+def campaign(*, five=False, review=False):
+    need(not (five and review), "EXACT_STUDY_ROUTE")
+    if review:
+        return _observability_campaign()
     if five:
         return _five_campaign()
     terminal = host.read(PARENT_TERMINAL)
@@ -97,15 +107,47 @@ def _five_campaign():
     }
 
 
-def archive_paths(label, *, five=False):
-    root = FIVE_ROOT if five else ROOT
+def _observability_campaign():
+    from gx1.audit import native_m5_d1_h4_observability_v1 as diagnostic
+    seed = _five_campaign()
+    terminal = host.read(REVIEW_PARENT_TERMINAL)
+    result = host.read(REVIEW_PARENT_RESULT)
+    plan = host.read(terminal["plan"])
+    need(terminal["status"] == "COMPLETE" and terminal["result"] == REVIEW_PARENT_RESULT
+         and terminal["test_data_used"] is result["test_data_used"] is False
+         and result["fit_calls"] == 0 and plan["context_result"] == FIVE_RESULT
+         and result["scores"]["passed_later_side_gate_by_timeframe"]["H4"] is True,
+         "EXACT_FROZEN_LATER_PARENT")
+    additional = [host.file_ref(host.REPO / path) for path in diagnostic.SOURCES]
+    sources = list({ref["path"]: ref for ref in (*seed["sources"], *additional)}.values())
+    return {
+        **seed, "schema_version": REVIEW_NAME.lower(), "sources": sources,
+        "prior_result": FIVE_RESULT, "prior_terminal": FIVE_TERMINAL,
+        "context_result": REVIEW_PARENT_RESULT, "context_terminal": REVIEW_PARENT_TERMINAL,
+        "train_target_inputs": diagnostic.train_target_inputs(),
+        "provider_d1_inputs": diagnostic.provider_d1_inputs(),
+        "decision": "Reproduce fixed H4 candidate and persistence losses and separate 2025 to later-DEV changes by exact five-state code mix and conditional outcomes. Compare D1 exact +1440 availability to existing provider-qualified next full D1 truth at exact same issue times; preserve different clocks and UNKNOWN.",
+        "forecast_selection": False, "diagnosis_only": True,
+    }
+
+
+def _study_route(five, review):
+    need(not (five and review), "EXACT_STUDY_ROUTE")
+    if review:
+        return REVIEW_ROOT, REVIEW_PLAN
+    if five:
+        return FIVE_ROOT, FIVE_PLAN
+    return ROOT, PLAN
+
+
+def archive_paths(label, *, five=False, review=False):
+    root, _ = _study_route(five, review)
     prefix = root.with_name(root.name + "_" + label)
     return tuple(prefix.with_suffix(suffix) for suffix in (".tar.gz", ".manifest.json", ".receipt.json"))
 
 
-def packed(label, binding, refs, *, five=False):
-    root = FIVE_ROOT if five else ROOT
-    plan_path = FIVE_PLAN if five else PLAN
+def packed(label, binding, refs, *, five=False, review=False):
+    root, plan_path = _study_route(five, review)
     plan = host.read(binding, plan_path)
     members = {host.typed(ref): ref for ref in refs}
     need(len(members) == len(refs) and members.get(plan_path) == binding
@@ -121,12 +163,13 @@ def packed(label, binding, refs, *, five=False):
         if t["status"] == "COMPLETE":
             required.append(t["result"])
     need(all(members.get(Path(ref["path"])) == ref for ref in required), "ARCHIVE_REQUIRED")
-    return archive.write_local_archive(root.name, root.name.lower(), label, binding, members, archive_paths(label, five=five))
+    return archive.write_local_archive(root.name, root.name.lower(), label, binding, members, archive_paths(label, five=five, review=review))
 
 
-def archive_ok(label, binding, receipt, *, five=False):
-    name = FIVE_NAME if five else NAME
-    bundle, manifest, path = archive_paths(label, five=five)
+def archive_ok(label, binding, receipt, *, five=False, review=False):
+    root, _ = _study_route(five, review)
+    name = root.name
+    bundle, manifest, path = archive_paths(label, five=five, review=review)
     a = host.read(receipt, path)
     m = host.read(a["manifest"], manifest)
     need(a["archive"] == host.file_ref(bundle) and a["name"] == m["name"] == name
@@ -478,14 +521,13 @@ def score_later(a, old_parent, context_result):
                          "all_predeclared_later_gates_passed": pooled_pass and monthly_pass}}
 
 
-def run(binding, preflight, cap, *, five=False):
-    root = FIVE_ROOT if five else ROOT
-    plan_path = FIVE_PLAN if five else PLAN
+def run(binding, preflight, cap, *, five=False, review=False):
+    root, plan_path = _study_route(five, review)
     key = root.name.lower()
     need(sys.dont_write_bytecode and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "CPU_ENV")
     plan = host.read(binding, plan_path)
     host.head_clear(plan["source_commit"])
-    need(plan == campaign(five=five) and not root.exists() and not root.is_symlink(), "EXACT_FRESH_PLAN")
+    need(plan == campaign(five=five, review=review) and not root.exists() and not root.is_symlink(), "EXACT_FRESH_PLAN")
     policy_ref = host.file_ref(host.POLICY)
     policy = host.read(policy_ref, host.POLICY)
     g, w = policy[key], policy["current_work"]
@@ -495,10 +537,13 @@ def run(binding, preflight, cap, *, five=False):
          and g["status"] == ("PREPARED" if preflight else "ADMITTED_ONE_USE")
          and g["execution_authorized"] is not preflight and g["remaining_invocations"] == int(not preflight)
          and g["TEST_authorized"] is g["fit_authorized"] is False, "EXACT_CLOSED_FIT_POLICY")
-    archive_ok("SOURCE", binding, g["SOURCE_backup"], five=five)
+    archive_ok("SOURCE", binding, g["SOURCE_backup"], five=five, review=review)
     metadata = validate_later_inputs(plan["inputs"])
     parent = host.read(plan["context_result"])
     old = None if five else host.read(plan["prior_result"])
+    if review:
+        from gx1.audit import native_m5_d1_h4_observability_v1 as diagnostic
+        diagnostic_meta = diagnostic.validate_diagnostic_inputs(plan, old, parent)
     if five:
         from gx1.audit.native_m5_five_tf_probability_model_v1 import frozen_later_tables, score_frozen_later
         if preflight:
@@ -523,15 +568,20 @@ def run(binding, preflight, cap, *, five=False):
     handler = signal.signal(signal.SIGALRM, deadline)
     signal.alarm(plan["deadline_seconds"])
     try:
-        opens = earlier._payload_guard({"raw_tape": plan["inputs"]["raw_tape"]})
-        labels, coverage = load_later_labels(plan["inputs"], metadata, all_timeframes=five)
+        bound_payloads = {"raw_tape": plan["inputs"]["raw_tape"]}
+        if review:
+            bound_payloads.update(diagnostic.diagnostic_payloads(plan))
+        opens = earlier._payload_guard(bound_payloads)
+        labels, coverage = load_later_labels(plan["inputs"], metadata, all_timeframes=five or review)
         need(opens.get(plan["inputs"]["raw_tape"]["path"], 0) > 0, "EXACT_REAL_TAPE_OPEN")
-        if five:
+        if review:
+            result = diagnostic.evaluate(plan, diagnostic_meta, labels, old, parent)
+        elif five:
             result = score_frozen_later(labels, parent)
         else:
             result = score_later(labels, old, parent)
         host.head_clear(plan["source_commit"])
-        need(plan == campaign(five=five) and host.file_ref(host.POLICY) == policy_ref
+        need(plan == campaign(five=five, review=review) and host.file_ref(host.POLICY) == policy_ref
              and host.file_ref(plan_path) == binding, "SOURCE_POLICY_BOOKENDS")
         result_ref = host.publish(root / "RESULT.json", {
             "plan": binding, "claim": claim, "scores": result, "data_coverage": coverage,
@@ -555,18 +605,20 @@ def main():
     parser.add_argument("phase", choices=("preflight", "run", "SOURCE", "FINAL"))
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--refs-sha256")
-    parser.add_argument("--five", action="store_true")
+    routes = parser.add_mutually_exclusive_group()
+    routes.add_argument("--five", action="store_true")
+    routes.add_argument("--observability", action="store_true")
     args = parser.parse_args()
-    root = FIVE_ROOT if args.five else ROOT
-    binding = {"path": str(FIVE_PLAN if args.five else PLAN), "sha256": args.sha256}
+    root, plan_path = _study_route(args.five, args.observability)
+    binding = {"path": str(plan_path), "sha256": args.sha256}
     cap = host.capped()
     if args.phase in ("SOURCE", "FINAL"):
         path = root.with_name(root.name + "_" + args.phase + "_ARCHIVE_REFS.json")
         refs = host.read({"path": str(path), "sha256": args.refs_sha256}, path)
         need(refs["plan"] == binding and refs["label"] == args.phase, "ARCHIVE_CONFIG")
-        value = packed(args.phase, binding, refs["refs"], five=args.five)
+        value = packed(args.phase, binding, refs["refs"], five=args.five, review=args.observability)
     else:
-        value = run(binding, args.phase == "preflight", cap, five=args.five)
+        value = run(binding, args.phase == "preflight", cap, five=args.five, review=args.observability)
     print(json.dumps(value, sort_keys=True, allow_nan=False), flush=True)
 
 
