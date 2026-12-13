@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Genuine features på fem tidsrammer målt
+# CURRENT HANDOVER — Fem-TF featurefit konvergert, M5 besto
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -14,6 +14,38 @@ deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
 skåret. M5, M15 og H1 består både fold-kontrollen og senere frossen DEV.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Matchet solver-kontroll fra lagrede koeffisienter
+
+Kjøringen på fysisk boot 41 brukte 176,2 s CPU-jobbtid mot 255,4 s med
+kaldstart. Selve solverne brukte 86,0 s mot 167,8 s. Hver fold startet
+fra sine egne lagrede koeffisienter. Featurematrise, treningsscaler,
+målstøtte og alle tre referanser ble verifisert identiske. Det samme
+treningsmålet og den samme konvergensporten gjaldt.
+
+Alle 15 retningsfits konvergerte. Løseren tok 0, 2 og 9 steg for
+2023, 2024 og 2025. Største endring mot kaldstart på samtlige
+retningsskårer var 0,00000930. Største endring i log loss var
+0,00000441. Dermed forklarte tidsgrensen den formelle sperren,
+mens de svake skårene på lengre tidsrammer besto.
+
+M5 besto samtlige forhåndsbundne kriterier i alle tre år. Samlet
+retnings-log loss bedret seg med 0,00393 mot frossen Newton, 0,00548
+mot persistens og 0,11552 mot foldprior. Brier og rangering for
+både OPP og NED bedret seg i alle tre år mot hver referanse.
+M15 besto i 2023 og 2025. H1, H4 og D1 besto samlet i null år.
+Alle fem rammer var input til hvert av de fem hodene.
+
+H4s like UTC-firetimersblokker ga log loss-gevinst mot Newton på
+−0,00801, −0,01489 og +0,00417 i 2023, 2024 og 2025. Med lik vekt
+per sammenhengende sideforløp var 2025-gevinsten −0,00798.
+D1 tapte fremdeles på log loss og Brier i alle tre år under rullende
++1 440 minutter. Aktivitet og QUIET kom fra den samme frosne
+referansen. UNKNOWN beholdt samme masker.
+
+RESULT c7d4d756, TERMINAL 08444a67, lokal SOURCE f137858c og FINAL
+cdca46eb. Den forrige kaldstarten og originaldommen er bevart.
+Kjøringen er komplett og forbrukt. TEST forble forseglet.
 
 ## Første prognosekontroll med genuine features fra alle fem TF
 
@@ -319,13 +351,14 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Isoler arbeidsfristen i en eksakt matchet solver-kontroll. Gjenbruk
-fasiter, genuine kolonner, L2, modenhetsregler og referanse. Start
-hver solver fra de lagrede koeffisientene for sin egen treningsfold
-og verifiser scaler og skårer. Rapporter H4 også
-per fast UTC-firetimersblokk. Bevar opprinnelig dom og kvitteringer.
-En senere skår fra fryste M5-koeffisienter krever ny eksakt plan.
-H1, H4 og D1 trenger mer stabile skårer.
+Frys 2025-folden fra c7d4d756 med samme lagrede normalisering og
+skår alle fem hoder på de forhåndsdefinerte månedene januar–mai
+2026. Bruk samme strenge 1 440-minutters modning som den frosne
+Newton-skåringen og gjenskap de tre referansene måned for måned.
+Krev positiv samlet log loss-, Brier-, AUC- og OPP/NED AP-gevinst
+mot alle tre og både log loss- og Brier-gevinst mot hver referanse
+i minst tre av fem måneder. Månedene er senere for kandidaten
+og tidligere brukt i prosjektet. Frosne parametre. Ingen refit.
 
 Test så eksplisitt samspill mellom tidsrammer. Newton-bidraget for
 hver av de andre rammene avhenger av målrammens tilstand, mens
