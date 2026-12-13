@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Frosne fem-TF-prognoser vurdert og D1-fasit forklart
+# CURRENT HANDOVER — D1-fasit avstemt og H4-overføring målt
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -14,6 +14,58 @@ deskriptivt på alle tidsrammene. En fold-kausal fem-TF-prognose er også
 skåret. M5, M15 og H1 består både fold-kontrollen og senere frossen DEV.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## D1 og H4, kontroll uten refit
+
+På de samme 212 284 modne issue-radene i 2023–2025 ga rullende
+D1 +1 440 minutter null QUIET. Den kildeverifiserte fasiten for
+neste hele D1-bar ga 9 936 QUIET-rader. På de samme 28 335 radene
+i januar–mai 2026 var tallene null og 3 864. Begge målene måtte
+ha fasit moden strengt før samme år- eller månedsslutt.
+D1-barene er provider-verifiserte og ligger på den eksisterende
+UTC22-aksen. Mengden består av henholdsvis 771 og 100 forskjellige
+modne provider-barer i de to periodene.
+
+Sideutfallene var motsatte på 11 362 av 56 647 sammenlignbare
+kjente aktive TRAIN-rader og 1 341 av 6 936 i senere DEV.
+Nesten alle observerte provider-endepunkt ligger på en annen
+tid enn issue +1 440 minutter. Dette er to presise prognosemål.
+Den tidligere D1-modellen valgte 100 % AKTIV på alle kjente
+januar–juni-rader selv da provider-fasiten omfattet 4 140 QUIET.
+Prognoseverdien på dette andre målet må kvalifiseres med egne
+sannsynligheter og referanser.
+
+Det opprinnelige M5-manifestet autentiserer bare ukestengingen.
+Kildejournalen viser hele forespørselsintervaller og faktiske
+komplette OANDA M5-candles. OANDAs nåværende publiserte
+XAU/USD-åpningstid beskriver en daglig NY-pause. Den etablerer
+ingen datert historisk binding for denne practice-tapen.
+[OANDA Global Markets sine publiserte tider](https://www.oanda.com/bvi-en/cfds/hours-of-operation/#metals)
+og [eldre OANDA-tidsdokument](https://www.oanda.com/assets/documents/402/Hours_of_Operation_bT4prdz.pdf#page=4).
+
+For H4 ble både kandidat og egen persistens frosset til samme
+fit gjennom 2024. Alle tre arkiverte sannsynlighetsskårene ble
+reprodusert på nøyaktig de samme kjente radene og fasitene.
+Gevinsten mot persistens i retnings-log loss endret seg fra
+−0,0000185 i 2025 til +0,0027528 i januar–mai 2026.
+
+| Bidrag til H4-endringen i log loss-gevinst | Verdi |
+| --- | ---: |
+| Endret hyppighet av de samme tilstandskodene | +0,000961 |
+| Endret utfallsfordeling innen de samme kodene | +0,000946 |
+| Koder med støtte i bare én periode | +0,000864 |
+
+H4-gevinsten i senere DEV var positiv med lik vekt per uke
+og per firetimersblokk. Med lik vekt per sammenhengende
+M5-forløp med samme kjente H4-utfall ble gevinsten
+−0,000467. Utstedelsene overlapper. H4-effekten tåler flere
+vektinger, men en stabil gevinst per sammenhengende forløp
+er fortsatt ubevist.
+
+RESULT da0536f1, TERMINAL 56a469ff, lokalt SOURCE 22b83792 og
+FINAL 9ba9a94e. Kjøringen var komplett og forbrukt etter 39,1
+sekunder på CPU, med null fit og null native forwards. TEST
+ble ikke brukt.
 
 ## Frossen senere fem-TF-skåring
 
@@ -213,14 +265,19 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 
 ## Neste avgrensede beslutning
 
-Bruk den konvergerte fem-TF-referansen som sammenligning.
-Kvalifiser D1-observasjonsklokken mot faktisk kildeproveniens.
-En egen fasitkandidat må bevare genuint observerte vinduer og skille
-dokumentert stenging fra uavklarte hull. Isoler også hvorfor H4
-varierer mellom historiske perioder. Deretter skal de genuine
-native feature- og sekvensrutene kontrolleres på samme kausale
-scorepopulasjoner. Evaluer retningsforløp og separat prisfortegn
-uten å åpne TEST.
+Bruk den eksakte, konvergerte fem-TF-logiten som fryst offset
+for én matchet residual fra genuine M5- og MTF-features.
+Bind definert historikk for alle fem tidsrammene, lær bare fra
+modne tidligere rader og match prior, persistens og fryst
+tilstandsmodell på nøyaktig samme fasit. Mål kriterier for
+OPP, NED og proper scores på hver TF. Rapporter H4 både per
+issue og ved fast tidsblokk- og forløpsvekting.
+
+Provider D1s neste hele dagsbar gir en særskilt målkandidat
+med kjent QUIET-støtte. Den trenger egne matchede prognoser og
+referanser. Bevar gjeldende rullende +1 440-minutters fasit
+som egen observasjon. Ingen fit er innrømmet.
+
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters
 domene og genuine sekvenser forblir del av målet. Metoden eies av
