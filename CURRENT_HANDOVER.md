@@ -6,6 +6,17 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 13.12.2026
 
+Brukeren godkjente én matchet AUX0-kontroll av batchrekkefølgen og ba om
+kortere testtid. Kilden for `M5_PRICE_FACT_AUX0_ORDER_20261213_001` bevarer
+alle 3 694 optimizersteg, den samme INITIAL, B96 med 22 rader i halen og
+alle periodiske full10-checkpoints. Batchene flettes mellom de fem
+TRAIN-årene etter utstedelsesår, med batch 0 først og halen sist.
+Den nye kjøringen skårer de fem faste TRAIN-panelene og alle 6 024
+gjenbrukte juni-DEV-rader. SCI005-kontrollen gjenbrukes. Ingen ny
+full-TRAIN-skåring eller hjelpehoderapport er nødvendig i denne testen.
+AUX0 brukte målt 1 t 58 min på trening/checkpoints av 4 t 48 min
+arbeid i claimet. Kandidatens kjøretid måles separat.
+
 - **Kjørestatus.** 3090 er ledig. Ingen plan er aktiv eller klargjort.
   Treningsportene er stengt, og juli 2026-TEST er forseglet.
 - **Resultat.** AUX0 valgte UP i 100 % av de 1 471 494 kjente

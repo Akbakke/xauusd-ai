@@ -319,6 +319,9 @@ def _price_payload_guard(plan):
     "Exact payload boundary; only this candidate's five registered scratch files."
     from gx1.contracts.native_m5_price_fact_targets_v1 import PRICE_FACT_MODEL_FUNCTION
     inputs={v['path']for v in plan['inputs'].values()if Path(v['path']).suffix in('.npz','.pt')}
+    if 'order_control' in plan:
+        from gx1.contracts import native_m5_price_fact_order_execution_v1 as order
+        inputs.update(plan['order_control']['score_inputs'][key]['path'] for key in order.DATA_KEYS)
     root=Path(plan['output_root']);outputs={str(root/n)for n in plan['output_names']if Path(n).suffix in('.npz','.pt')}
     state={'enabled':False,'denied_attempts':0,'physical_payload_opens':{},'active_temporary_payloads':{},
         'temporary_payload_opens':{},'temporary_payload_cleanup_complete':True}
@@ -491,10 +494,17 @@ def _price_training_trajectory(plan,parameter_names):
     need(plan['role']in('warm','cold','scientific')and plan['recipe']==execution.RECIPE and parameter_names
         and len(set(parameter_names))==len(parameter_names)and all(type(k)is str for k in parameter_names),'EXACT_TRAINING_TRAJECTORY')
     ablation = execution.training_auxiliary_loss_weight(plan) == 0.0
-    technical=plan['role']in('warm','cold');order=[0,support['batches']-1]if technical else list(range(support['batches']))
-    schedule={'batch_rows':96,'batches_per_pass':support['batches'],'tail_rows':support['tail_rows'],'logical_batches':len(order),
-        'update_flags':[support['any_known_by_batch'][i]for i in order],'passes':1,'qualification_batch_order':order if technical else[],
-        'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'if technical else'one_complete_chronological_full_TRAIN_pass'}
+    technical=plan['role']in('warm','cold');visits=[0,support['batches']-1]if technical else list(range(support['batches']))
+    order_fields = {}
+    if execution.is_calendar_order(plan):
+        from gx1.contracts import native_m5_price_fact_batch_order_v1 as order
+        identity = plan['order_control']['identity']
+        visits = order.require_calendar_batch_order(identity)
+        order_fields = {'scope': order.ORDER_SCOPE, 'training_order_identity': identity, 'canonical_batch_order': visits}
+    schedule={'batch_rows':96,'batches_per_pass':support['batches'],'tail_rows':support['tail_rows'],'logical_batches':len(visits),
+        'update_flags':[support['any_known_by_batch'][i]for i in visits],'passes':1,'qualification_batch_order':visits if technical else[],
+        'scope':'first_and_last_whole_issue_batches_NOT_scientific_prefix'if technical else'one_complete_chronological_full_TRAIN_pass',
+        **order_fields}
     keys=('normalization','input_binding','target_arrays','target_certificate','task_contract','fit_statistics',
         'direction_path_task_contract','direction_path_target_certificate','direction_path_fit_statistics','direction_path_target_arrays',
         'price_fact_task_contract','price_fact_target_certificate','price_fact_fit_statistics','price_fact_target_arrays',
@@ -1238,14 +1248,46 @@ def _price_ablation_train_measurements(prediction,ctx,panel_gates):
         'additional_model_forwards':0,'causal_feature_importance_claimed':False}
 
 
+def _read_order_score_inputs(plan):
+    pins = plan['order_control']['score_inputs']
+    base = _old().base
+    result = base.read(pins['june_result'])
+    cert = base.read(pins['june_cert'])
+    def load(key, headers, keys):
+        ref = pins[key]
+        need(base.ref(ref['path']) == ref, 'PRICE_ORDER_ARRAY_ARCHIVE_SHA')
+        with np.load(ref['path'], allow_pickle=False) as archive:
+            data = {name: archive[name] for name in keys}
+        for name, array in data.items():
+            header = headers[name]
+            need(list(array.shape) == header['shape'] and array.dtype.str == header['dtype']
+                 and base.digest(array) == header['sha256'], 'PRICE_ORDER_ARRAY_HEADER_HASH:' + name)
+            array.flags.writeable = False
+        return data
+    return {
+        'june_truth': load('june_truth', cert['array_headers'], (
+            'issue_ns', 'source_rows', 'issue_close_price', 'net_change_bps', 'net_price_known')),
+        'june_control': load('june_control', result['matched_ablation']['prediction']['array_headers'], (
+            'issue_ns', 'source_rows', 'net_price_nonzero_logit', 'net_price_up_logit')),
+        'train_control': base.read(pins['train_control'])['aux0_train'],
+    }
+
+
 def _execute_price_scientific(plan,binding,root,docs,counts):
-    """One new chronological TRAIN pass; own WARM/COLD are evidence, never weights."""
+    """One declared TRAIN pass; own WARM/COLD are evidence, never weights."""
     import torch
     from gx1.audit import qualify_native_m5_full_gc_direction_v1 as core
     from gx1.audit import native_future_state_training_v1 as train
     from gx1.contracts import native_m5_price_fact_execution_v1 as execution
     need(execution.is_price_scientific(plan),'PRICE_EXACT_SCIENTIFIC_ONLY')
     old=_old();started=_price_phase_time();ctx=_price_training_context(plan,docs,counts)
+    ordered = execution.is_calendar_order(plan)
+    if ordered:
+        from gx1.contracts import native_m5_price_fact_batch_order_v1 as order
+        from gx1.audit import native_m5_price_fact_order_scores_v1 as scores
+        order.require_calendar_batch_order(plan['order_control']['identity'], ctx['target']['issue_ns'])
+        score_inputs = _read_order_score_inputs(plan)
+        june_qualification = scores.validate_score_inputs(ctx, **score_inputs)
     phases={'context_seconds':_price_phase_time()-started};started=_price_phase_time()
     initial,initial_proof=_price_initial_constants(plan,docs,ctx,counts)
     ctx.update(initial_reference=initial,initial_reference_authentication=initial_proof)
@@ -1265,30 +1307,41 @@ def _execute_price_scientific(plan,binding,root,docs,counts):
     need(ctx['rows']==354550 and maximum==3694 and schedule['passes']==1 and schedule['batch_rows']==96
         and schedule['tail_rows']==22 and schedule['qualification_batch_order']==[]
         and len(schedule['update_flags'])==maximum and all(schedule['update_flags']),
-        'SCI_ONE_COMPLETE_CHRONOLOGICAL_TRAIN_PASS')
-    steps=[];scores={'INITIAL':plan['inputs']['initial_result']};checkpoints={};started=_price_phase_time()
-    for logical in range(maximum):
-        take=np.arange(logical*96,min((logical+1)*96,ctx['rows']),dtype=np.int64)
-        record=_price_training_step(model,optimizer,ctx,take,counts,logical=logical,canonical=logical,
+        'SCI_ONE_COMPLETE_TRAIN_PASS')
+    visits = schedule.get('canonical_batch_order', range(maximum))
+    steps=[];checkpoint_scores={'INITIAL':plan['inputs']['initial_result']};checkpoints={};started=_price_phase_time()
+    for logical, canonical in enumerate(visits):
+        take=np.arange(canonical*96,min((canonical+1)*96,ctx['rows']),dtype=np.int64)
+        record=_price_training_step(model,optimizer,ctx,take,counts,logical=logical,canonical=canonical,
             expected_update=schedule['update_flags'][logical])
         record.update(issue_ns_sha256=old.base.digest(ctx['target']['issue_ns'][take]),
             source_rows_sha256=old.base.digest(ctx['target']['source_rows'][take]));steps.append(record)
         need(old._outside(model)==outside,'SCI_TRAINING_OUTSIDE_IMMUTABLE');cursor=logical+1
         if cursor%plan['recipe']['checkpoint_every_logical_batches']==0 or cursor==maximum:
             name=('FINAL'if cursor==maximum else'CURSOR')+str(cursor).zfill(6)
-            checkpoints[name]=old.previous._checkpoint(model,optimizer,trajectory,binding,cursor,steps,scores,runtime,root,name,counts)
+            checkpoints[name]=old.previous._checkpoint(model,optimizer,trajectory,binding,cursor,steps,checkpoint_scores,runtime,root,name,counts)
     phases['training_and_checkpoints_seconds']=_price_phase_time()-started
     need(list(checkpoints)==execution.old.training_checkpoint_names('scientific',plan['recipe']),
         'SCI_EXACT_PERIODIC_AND_FINAL_CHECKPOINTS')
     train.release_phase_allocator_cache(model,optimizer,label='TRAIN_to_final_readout')
-    readout=_price_trained_readout(model,ctx,counts,root,docs['initial_result'],plan['inputs']['initial_result'])
+    if ordered:
+        started = _price_phase_time()
+        before = old._state(model)
+        evaluation = scores.score_order_candidate(model, ctx, counts, **score_inputs)
+        need(old._state(model) == before and old._outside(model) == outside, 'ORDER_ZERO_UPDATE_FROZEN_SCORE_BOOKEND')
+        scoped_readout = {'price_order_evaluation': evaluation, 'June_input_qualification': june_qualification,
+                          'entire_TRAIN_replayed': False}
+        phases['focused_frozen_scoring_seconds'] = _price_phase_time() - started
+    else:
+        scoped_readout = {'TRAIN_FINAL': _price_trained_readout(
+            model,ctx,counts,root,docs['initial_result'],plan['inputs']['initial_result'])}
     return {'factory':factory,'trajectory':trajectory,'steps':steps,'checkpoints':checkpoints,
         'restored_full10_proof':None,'runtime':runtime,'old_weights_loaded':False,'training_performed':True,
         'initial_reference_authentication':initial_proof,'frozen_TRAIN_M':ctx['price_statistics']['global_TRAIN_M'],
         'direction_path_prior_fit_status':ctx['direction_statistics']['prior_fit_status'],
         'technical_mechanics_are_not_learning':False,'unsupported_prior_reference_is_not_learned':True,
         'native20_additional_training_observations':False,'price_target_known_mask_independent_of_FSM':True,
-        'TRAIN_FINAL':readout,'one_epoch_completed':True,
+        **scoped_readout,'one_epoch_completed':True,
         'phase_timing':{'clock':'time.monotonic','CUDA_completion':'synchronized_GPU_phase_boundaries',**phases},
         'generalization_or_economic_edge_proven':False}
 
@@ -1341,6 +1394,8 @@ def _run_price_training(path,sha256,*,preflight=False):
         need(old.base.ref(old.base.POLICY)==bound['policy'],'PRICE_TRAINING_POLICY_BOOKEND');_source(plan)
         need(old.base.ref(path)==bound['plan']and old.base.ref(plan['source_qualification']['path'])==plan['source_qualification'],'PRICE_TRAINING_PLAN_Q_BOOKENDS')
         for key,value in plan['inputs'].items():need(old.base.ref(value['path'])==value,'PRICE_TRAINING_INPUT_BOOKEND:'+key)
+        for key,value in plan.get('order_control',{}).get('score_inputs',{}).items():
+            need(old.base.ref(value['path'])==value,'PRICE_ORDER_SCORE_INPUT_BOOKEND:'+key)
         need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
             and guard['denied_attempts']==firewall['denied_attempts']==0,'PRICE_TRAINING_EXACT_PHYSICAL_IO')
         need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'PRICE_TRAINING_EXACT_OUTPUT_INVENTORY')

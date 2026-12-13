@@ -555,6 +555,15 @@ def _checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,ro
         receipt['consumed_canonical_batches']=trajectory['schedule']['canonical_batch_order'][:cursor]
         if not trajectory['schedule']['qualification_batch_order']:receipt['cursor_semantics']='complete_declared_reverse_TRAIN_visit_prefix'
     if fixed_prefix is not None:receipt.update(cursor_semantics='complete_declared_fixed_permutation_TRAIN_visit_prefix',consumed_canonical_batches=fixed_prefix)
+    if trajectory['model_function'] == 'native_m5_price_fact_full_day':
+        from gx1.contracts import native_m5_price_fact_batch_order_v1 as order
+        schedule = trajectory['schedule']
+        if schedule['scope'] == order.ORDER_SCOPE:
+            visits = order.require_calendar_batch_order(schedule['training_order_identity'])
+            prefix = visits[:cursor]
+            need(schedule['canonical_batch_order'] == visits and len(steps) == cursor
+                 and [item['canonical_batch'] for item in steps] == prefix, 'PRICE_ORDER_EXACT_CHECKPOINT_PREFIX')
+            receipt.update(cursor_semantics=order.ORDER_CURSOR_SEMANTICS, consumed_canonical_batches=prefix)
     ref=base.publish_json(root,name+'_RECEIPT.json',receipt)
     for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips'):_count(counts,key)
     return {'checkpoint':saved,'receipt':ref,'receipt_document':receipt}

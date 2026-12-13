@@ -65,8 +65,9 @@ ABLATION_SCI_005_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_SCI_SOURCE_SCOPE_202612
 ABLATION_SCI_005_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_20261212_005.py'
 LOCAL_ARCHIVE_OPERATOR_PATH=EVIDENCE/'gx1_verified_local_archive_20261212_001.py'
 LOCAL_ARCHIVE_RECEIPT_SCHEMA='gx1_verified_local_archive_receipt_v1'
+CALENDAR_ORDER_NAME='M5_PRICE_FACT_AUX0_ORDER_20261213_001'
 ABLATION_SCI_NAMES=(ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME,ABLATION_SCI_003_NAME,
-    ABLATION_SCI_004_NAME,ABLATION_SCI_005_NAME)
+    ABLATION_SCI_004_NAME,ABLATION_SCI_005_NAME,CALENDAR_ORDER_NAME)
 ABLATION_COLD_RECOVERY_NAME='M5_PRICE_FACT_AUX0_COLD_20261212_002'
 ABLATION_COLD_RECOVERY_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_COLD_RECOVERY_SOURCE_SCOPE_20261212_002.json'
 ABLATION_COLD_RECOVERY_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_cold_recovery_execution_20261212_002.py'
@@ -691,8 +692,15 @@ def _ablation_training_guard(plan,path):
     return module
 
 
+def is_calendar_order(plan):
+    return is_price_scientific(plan) and plan.get('name') == CALENDAR_ORDER_NAME
+
+
 def training_launch_facts(path,sha256):
     plan=read_plan(path,sha256)
+    if is_calendar_order(plan):
+        from gx1.contracts import native_m5_price_fact_order_execution_v1 as order
+        return order.launch_facts(path, sha256)
     if is_ablation_training(plan):
         return _ablation_training_guard(plan,path).training_launch_facts(path,sha256)
     need(not {'training_objective','cold_recovery'}&set(plan),'UNBOUND_TRAINING_OBJECTIVE')
@@ -703,6 +711,9 @@ def training_launch_facts(path,sha256):
 
 def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
     plan=read_plan(path,sha256)
+    if is_calendar_order(plan):
+        from gx1.contracts import native_m5_price_fact_order_execution_v1 as order
+        return order.require_execution(path, sha256, role, bound_metadata=bound_metadata, **kwargs)
     if is_ablation_training(plan):
         need(role==plan['role'],'EXACT_ABLATION_ROLE')
         return _ablation_training_guard(plan,path).require_training_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
