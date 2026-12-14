@@ -118,6 +118,21 @@ Kontrollen av endelige skalaer og vektmasse besto i alle tre
 folder. D1-kandidaten er ikke kvalifisert. DEV er gjenbrukt.
 TEST ble ikke åpnet.
 
+Den separate D1-replayen gjenskapte alle arkivskårer i 94,3 s
+fra lagrede koeffisienter med null fit. På de 60 barene med
+kjent side i januar–mai var barvektet P(OPP) 49,48 % og
+observert OPP 56,67 %. Kandidatens Brier-tap på 0,01173 mot
+persistens består av 0,00318 mer kvadrert nivåfeil og 0,00855
+mer sentrert feil. NLL-tapet 0,02532 omfatter 0,02945 mer
+logitspredningskostnad og 0,00630 mer nivåtap, delvis oppveid av
+0,01044 bedre vektet samvariasjon mellom logit og utfall.
+AUC var 0,53220 mot persistens 0,59665. En ren nivårettelse kan
+derfor bare adressere deler av tapet. På 2024-folden var
+P(OPP) 30,57 % ved 56,57 % observert OPP og AUC 0,47023.
+Lik vekt per issue og per bar, QUIET og UNKNOWN er rapportert.
+RESULT 57b3304b, TERMINAL 9d13ddab, SOURCE a775278d,
+FINAL 63a423b4. TEST forseglet.
+
 ## H4: nivå og styrke i den frosne sideprognosen
 
 Alle fire arkiverte sannsynlighetsarmer ble gjenskapt med

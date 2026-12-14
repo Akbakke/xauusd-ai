@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "PROVIDER_D1_PROBABILITY_COMPLETE_NOT_QUALIFIED",
+    "current_activity": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "PROVIDER_D1_PROBABILITY_COMPLETE_NOT_QUALIFIED",
+      "current_stage": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2068,6 +2068,10 @@
           "sha256": "9df6826d7f9085ce2645cf9ec3d9e9bb47c143db5164cc9bf01fc1f716f4d211"
         },
         "provider_d1_probability_qualified": false,
+        "provider_d1_side_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001/RESULT.json",
+          "sha256": "57b3304b09b8a004ccb3b29ad1f9011ff9878f7ccfb3215956b3506dc6699b45"
+        },
         "qualified_two_timeframe_probability_reference": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_M5_LATER_DEV_20261213_001/RESULT.json",
           "sha256": "30131bf1f87124ec7b9fa67ee7e19fd34487cf4fff1757a85e0e1060a081924e"
@@ -2401,7 +2405,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Diagnose the remaining provider D1 proper-score and ranking failures versus matching bar-weighted references. Address H4 with separate chronological calibration.",
+      "next_action": "Qualify one boot-bound H4 probability calibration from mature 2025 out-of-fold predictions, then score Jan\u2013May DEV with frozen maps.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2432,7 +2436,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T06:12:10.435874+00:00",
+      "observed_utc": "2026-12-14T06:21:49.396597+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2817,7 +2821,7 @@
         },
         "training_authorized": false
       },
-      "status": "PROVIDER_D1_PROBABILITY_COMPLETE_NOT_QUALIFIED",
+      "status": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2862,16 +2866,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_PROBABILITY_20261214_002/TERMINAL.json",
-      "sha256": "06949f51cb523f1e044429420a9009a3e236b5f428d2125a13d0929d40c53f5c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001/TERMINAL.json",
+      "sha256": "9d13ddab930d03cd43fcc450d767552769bde54bb4f9afd80a738171b533ee90"
     },
     "latest_terminal_evidence_gaps": [
-      "Historical forecasts score reused development. No untouched project DEV, full ordered native sequence, all-five qualified forecast or economic evidence."
+      "No new model fit or untouched development. No economic evidence."
     ],
-    "latest_terminal_evidence_scope": "Next fully future provider D1 label, bar-balanced activity and known-side fit, fixed historical folds and no-refit Jan\u2013May 2026 DEV.",
+    "latest_terminal_evidence_scope": "Exact historical and frozen later provider D1 replay. Known side ranked and decomposed with both weighting schemes.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_cpu_provider_d1_activity_and_side_probability",
-    "observed_utc": "2026-12-14T06:12:10.435874+00:00",
+    "latest_terminal_role": "offline_replay_provider_d1_side_error",
+    "observed_utc": "2026-12-14T06:21:49.396597+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -2999,7 +3003,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "PROVIDER_D1_PROBABILITY_COMPLETE_NOT_QUALIFIED",
+    "status": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4648,16 +4652,50 @@
       "sha256": "06949f51cb523f1e044429420a9009a3e236b5f428d2125a13d0929d40c53f5c"
     }
   },
+  "m5_provider_d1_side_review_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001_FINAL.receipt.json",
+      "sha256": "63a423b4af56ac12fcc5f771d536d16f11615ab8aa6abbc5ffccf36475c3f79b"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001_SOURCE.receipt.json",
+      "sha256": "a775278df42b6a3fb9e65b6a8536144aae9d0a6f845bf0751ad19dbebe4a19b2"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001_PLAN.json",
+      "sha256": "4443cf726fecf2d3b30b49dfea88df345a65f80ec3ea1b2d0c0f1712e36747f3"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001_PREFLIGHT.json",
+      "sha256": "a0e378f9419e0f0df1b106a8846aa1e03dbcbf9c93f7ae98871828d3eb760065"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001/RESULT.json",
+      "sha256": "57b3304b09b8a004ccb3b29ad1f9011ff9878f7ccfb3215956b3506dc6699b45"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001/TERMINAL.json",
+      "sha256": "9d13ddab930d03cd43fcc450d767552769bde54bb4f9afd80a738171b533ee90"
+    }
+  },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Diagnose the remaining provider D1 proper-score and ranking failures versus matching bar-weighted references. Address H4 with separate chronological calibration.",
-  "observed_utc": "2026-12-14T06:12:10.435874+00:00",
+  "next_action": "Qualify one boot-bound H4 probability calibration from mature 2025 out-of-fold predictions, then score Jan\u2013May DEV with frozen maps.",
+  "observed_utc": "2026-12-14T06:21:49.396597+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "PROVIDER_D1_PROBABILITY_COMPLETE_NOT_QUALIFIED",
+  "status": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
