@@ -276,6 +276,20 @@ if [[ -z "${GX1_CAPPED_CLASS:-}${GX1_CAPPED_MEMORY_BYTES:-}${GX1_CAPPED_SWAP_BYT
   done
 fi
 # END GX1 FROZEN NATIVE SEQUENCE CUDA PROBE STATE 20261214
+# BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA CACHE STATE 20261214
+NATIVE_FROZEN_SEQUENCE_CUDA_CACHE=false
+NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_JSON=
+NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_SHA256=
+if [[ -z "${GX1_CAPPED_CLASS:-}${GX1_CAPPED_MEMORY_BYTES:-}${GX1_CAPPED_SWAP_BYTES:-}${GX1_CAPPED_TASKS_MAX:-}" ]]; then
+  for frozen_sequence_cache_env in "${!GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE@}"; do
+    [[ -z "$frozen_sequence_cache_env" ]] && continue
+    [[ "$frozen_sequence_cache_env" == GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE && "${!frozen_sequence_cache_env}" == false \
+      || -z "${!frozen_sequence_cache_env}" ]] || {
+      echo 'FATAL: ambient frozen sequence CUDA cache binding is forbidden' >&2; exit 75;
+    }
+  done
+fi
+# END GX1 FROZEN NATIVE SEQUENCE CUDA CACHE STATE 20261214
 # BEGIN GX1 M5 TRAIN96 GRADIENT STATE 20261206
 NATIVE_M5_LOW_ADVERSE_GRADIENT=false
 NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE=
@@ -2232,6 +2246,50 @@ configure_frozen_sequence_cuda_probe() {
   TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
 }
 # END GX1 FROZEN NATIVE SEQUENCE CUDA PROBE MATCHER 20261214
+# BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA CACHE MATCHER 20261214
+configure_frozen_sequence_cuda_cache() {
+  local output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_001
+  if [[ $# -eq 8 && "$8" == --preflight ]]; then
+    set -- "${@:1:7}"
+  fi
+  [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
+    && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
+    && "$3" == gx1.audit.native_m5_frozen_sequence_cache_run_v1 \
+    && "$4" == --plan-json && "$5" == "${output}_PLAN.json" && "$6" == --plan-sha256 \
+    && "$7" =~ ^[0-9a-f]{64}$ && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
+    && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]] || {
+    echo 'FATAL: exact frozen sequence CUDA cache CLI/plan required' >&2; exit 75;
+  }
+  [[ "$JOB_CLASS" == trainer && "$MEM" == 20G && "$SWAP" == 512M \
+    && "$ATTENDED_SMOKE" == false && "$CUDA_PRODUCER_GUARD" == false \
+    && -z "$POWER_BENCHMARK_SCOPE_JSON" && -z "$POWER_BENCHMARK_SCOPE_SHA256" ]] || {
+    echo 'FATAL: frozen sequence CUDA cache requires canonical trainer resources' >&2; exit 75;
+  }
+  [[ ! -e "$output" && ! -L "$output" && -d "${output%/*}" && ! -L "${output%/*}" \
+    && "$(readlink -f "${output%/*}")" == "${output%/*}" ]] || {
+    echo 'FATAL: frozen sequence CUDA cache output must be fresh and canonical' >&2; exit 75;
+  }
+  NATIVE_FROZEN_SEQUENCE_CUDA_CACHE=true
+  NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_JSON="$5"
+  NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_SHA256="$7"
+  TRAINER_DEVICE=cuda
+  TRAINER_EXECUTION_MODE=canonical
+  TRAINER_OUT_BUNDLE_DIR="$output"
+  TRAINER_MAX_WALL_SECONDS=2400
+  TRAINER_MODEL_MAX_WALL_SECONDS=2370
+  TRAINER_GPU_INDEX=0
+  TRAINER_GPU_MAX_POWER_LIMIT_W=200
+  TRAINER_GPU_MAX_POWER_DRAW_W=210
+  TRAINER_GPU_MAX_CORE_TEMP_C=75
+  TRAINER_GPU_MAX_MEMORY_TEMP_C=80
+  TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
+  TRAINER_GPU_MONITOR_INTERVAL_SECONDS=1
+  TRAINER_CPU_MAX_TEMP_C=80
+  TRAINER_CPU_MAX_PACKAGE_POWER_W=125
+  TRAINER_HOST_MIN_AVAILABLE_MEMORY_BYTES=8589934592
+  TRAINER_HOST_MIN_COMMIT_HEADROOM_BYTES=8589934592
+}
+# END GX1 FROZEN NATIVE SEQUENCE CUDA CACHE MATCHER 20261214
 # BEGIN GX1 M5 TRAIN96 GRADIENT MATCHERS 20261206
 matches_bound_m5_low_adverse_gradient_diagnosis() {
   if [[ $# -eq 8 ]]; then
@@ -5110,6 +5168,15 @@ validate_target_command() {
     esac
   done
 # END GX1 FROZEN NATIVE SEQUENCE CUDA PROBE DISPATCH 20261214
+# BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA CACHE DISPATCH 20261214
+  local frozen_sequence_cache_arg
+  for frozen_sequence_cache_arg in "$@"; do
+    case "$frozen_sequence_cache_arg" in
+      gx1.audit.native_m5_frozen_sequence_cache_run_v1|*/gx1/audit/native_m5_frozen_sequence_cache_run_v1.py|gx1/audit/native_m5_frozen_sequence_cache_run_v1.py)
+        configure_frozen_sequence_cuda_cache "$@"; return ;;
+    esac
+  done
+# END GX1 FROZEN NATIVE SEQUENCE CUDA CACHE DISPATCH 20261214
 # BEGIN GX1 M5 TRAIN96 GRADIENT DISPATCH 20261206
   local m5_gradient_arg
   for m5_gradient_arg in "$@"; do
@@ -6657,6 +6724,22 @@ if [[ -n "${GX1_CAPPED_CLASS:-}" \
     }
   fi
 # END GX1 FROZEN NATIVE SEQUENCE CUDA PROBE NESTED 20261214
+# BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA CACHE NESTED 20261214
+  [[ "${GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE:-false}" == "$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE" \
+    && "${GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_JSON:-}" == "$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_JSON" \
+    && "${GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_SHA256:-}" == "$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_SHA256" ]] || {
+    echo 'FATAL: nested frozen sequence CUDA cache binding differs from protected parent' >&2; exit 75;
+  }
+  if [[ "$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE" == true ]]; then
+    [[ "${GX1_TRAINER_EXECUTION_MODE:-}" == canonical \
+      && "${GX1_TRAINER_MAX_WALL_SECONDS:-}" == "$TRAINER_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_MODEL_MAX_WALL_SECONDS:-}" == "$TRAINER_MODEL_MAX_WALL_SECONDS" \
+      && "${GX1_TRAINER_GPU_MAX_POWER_LIMIT_W:-}" == "$TRAINER_GPU_MAX_POWER_LIMIT_W" \
+      && "${GX1_TRAINER_GPU_MAX_POWER_DRAW_W:-}" == "$TRAINER_GPU_MAX_POWER_DRAW_W" ]] || {
+      echo 'FATAL: nested frozen sequence CUDA cache limits differ from protected parent' >&2; exit 75;
+    }
+  fi
+# END GX1 FROZEN NATIVE SEQUENCE CUDA CACHE NESTED 20261214
 # BEGIN GX1 M5 TRAIN96 GRADIENT NESTED 20261206
   [[ "${GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT:-false}" == "$NATIVE_M5_LOW_ADVERSE_GRADIENT" ]] || {
     echo 'FATAL: nested M5 TRAIN96 gradient mode differs from protected parent' >&2; exit 75;
@@ -7681,6 +7764,9 @@ systemd-run --user --scope --quiet \
   --setenv=GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE="$NATIVE_FROZEN_SEQUENCE_CUDA_PROBE" \
   --setenv=GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_JSON="$NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_JSON" \
   --setenv=GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_SHA256="$NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_SHA256" \
+  --setenv=GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE="$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE" \
+  --setenv=GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_JSON="$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_JSON" \
+  --setenv=GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_SHA256="$NATIVE_FROZEN_SEQUENCE_CUDA_CACHE_PLAN_SHA256" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT="$NATIVE_M5_LOW_ADVERSE_GRADIENT" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE="$NATIVE_M5_LOW_ADVERSE_GRADIENT_ROLE" \
   --setenv=GX1_NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON="$NATIVE_M5_LOW_ADVERSE_GRADIENT_PLAN_JSON" \
