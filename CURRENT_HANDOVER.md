@@ -719,6 +719,33 @@ fc0c68b0, TERMINAL 3a29caa8, SOURCE 9d54aff2 og FINAL
 efb68cea er verifisert. Ingen optimizer, normfit, handel eller
 TEST-tilgang. Porter er lukket.
 
+## Signert CUDA-kontroll av samme fryste encoder 14.12.2026
+
+CUDA-kontrollen brukte samme 2021-checkpoint og gjenskapte
+hele den originale 2022-headens B96-output bit for bit.
+Samme B96 fra 2023 gjenskapte CPU-vitnets rå inputbytes. Hver
+arm var bitidentisk ved gjentakelse på samme batchform.
+På delte prefiks var maksimal absolutt B96–B256-forskjell
+1,67e−6 i representasjonen. Begge armer bruker samme form
+ved et seinere opptak, inkludert halen.
+
+| Batch | Varm original forward | Varm ankervendt forward |
+| --- | ---: | ---: |
+| B96 | 0,231 s | 0,236 s |
+| B256 | 0,365 s | 0,377 s |
+
+B256 host-reversering tok 0,179 s. Begge H2D-kall samlet tok
+0,042 s i den varme målingen. Ni forwards, 41,2 s total
+modelljobb og 1,28 GiB CUDA-reservasjon. Signert før- og
+etterkontroll målte eksakt 200 W. Kontinuerlig vakt observerte
+30 prøver, maks 187,13 W trekk, 45 °C GPU, 46 °C minne og
+1 727 MiB brukt GPU-minne. Kort gjennomstrømningskontroll.
+Første signerte preflight fikk tidsavbrudd før CLAIM. Ny
+uendret preflight besto. Ingen fit eller TEST.
+
+RESULT 4616591b, SOURCE 27c13598 og FINAL f513bd5e inklusive
+signert monitor. Policy lukket etter én fullført kjøring.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -728,12 +755,13 @@ Bevar D1- og H4-kontrollene med separate sannsynlighetsskårer,
 rangering og støtte. Den frosne H4-kalibreringen og den matchede historikkontrasten
 kvalifiserte ingen forbedret sideprognose. Bevar den frosne
 modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
-Neste arbeid er å kvalifisere signert CUDA-paritet og målt
-kostnad for den eksakte fryste donoren. Deretter forhåndsbindes
-ett delt representasjonsopptak på de rullende aksene for
-opprinnelige og ankervendte vinduer. Hold samme modne fasit,
-rader, referanser og normaliseringsregler. Mål proper scores
-og OPP/NED-rangering på rader der begge armer har samme støtte.
+CUDA-paritet og kort gjennomstrømning er verifisert. Neste
+arbeid er ett delt, fasitfritt representasjonsopptak på de
+rullende aksene for opprinnelige og ankervendte vinduer.
+Behold alle modne skåringsrader. Legg nye residual-fits og
+skalere etter donorens 2021-cutoff, med de opprinnelige
+referansene og separat senere DEV-fasit etter frys. Mål proper
+scores og OPP/NED-rangering på samme støtte i begge armer.
 Ingen ny fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
