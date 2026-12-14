@@ -25,7 +25,8 @@ from gx1.audit import native_m5_turn_quiet_score_v1 as scorer
 from gx1.contracts import market_state_native_m5_targets_v1 as target
 
 host = authority.host
-NAME = "M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001"
+BOOT = authority.TURN_QUIET_REFERENCE_BOOT
+NAME = BOOT.name
 KEY = NAME.lower()
 ROOT = host.EVIDENCE / NAME
 SCOPE = ROOT.with_name(NAME + "_SCOPE.json")
@@ -80,7 +81,8 @@ PARENT_BOOT = ref(H4.name + "_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
                   "40e32e3379ab38ce3aad3bd44fdf484044f54bd1dca21beb9c21a518f59594a9")
 PARENT_SCOPE = ref(H4.name + "_HOST_SCOPE.json",
                    "1b642123b5ac6a4e386aac7f203040adacad5144c0e33291294d266617d50c8c")
-IDLE_CONTEXT = authority.BootContext(NAME, PARENT_TERMINAL, PARENT_BOOT, KEY)
+BLOCKED = ref("M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T093318018947Z.json",
+              "b3e3cfd6dc2cc3564b41c36686c2c6d6a6236ca54e1746bf75cb2b067084bead")
 
 
 def read_parent(name, term, final):
@@ -121,6 +123,12 @@ def prepare():
     review = ref(REVIEW, "d57fe62507bf957986689e4f4f6d6b1b21a646b972c7532e7cf453b0acc74a1b")
     producer = host.read(PARENT_TERMINAL)
     collector = host.read(PARENT_SCOPE)["collector"]
+    blocked = host.read(BLOCKED)
+    need(blocked["boot"]["physical_windows_boot_id"] == host.read(PARENT_BOOT)["after"]["physical_windows_boot_id"]
+         and blocked["observation"]["source"] == collector
+         and {x["name"] for x in blocked["blockers"]} == {entry[1] for entry in authority.QUEUED_WINDOWS_MAINTENANCE}
+         and all(x["where"] == "windows_scheduled_task" for x in blocked["blockers"]),
+         "EXACT_UNCLAIMED_IDLE_BLOCKER")
     need(host.file_ref(host.typed(collector)) == collector, "PINNED_READINESS_COLLECTOR")
     need(producer["status"] == "COMPLETE" and producer["exit_code"] == 0
          and producer["source_unchanged"] is True and producer["test_data_used"] is False,
@@ -148,7 +156,7 @@ def prepare():
     bindings = {"payloads": {"TRAIN": train_npz, "JUNE_targets": june_npz, "JUNE_prediction": pred["arrays"]},
                 "metadata": [*train_meta, *later_meta, tr["direction_path_target_certificate"],
                              tr["direction_path_fit_statistics"], later["target_certificate"], later["score"],
-                             PARENT_TERMINAL, PARENT_FINAL, PARENT_SCOPE, collector],
+                             PARENT_TERMINAL, PARENT_FINAL, PARENT_SCOPE, BLOCKED, collector],
                 "archived_score_check": review, "collector": collector}
     return bindings, train_cert, june_cert, prior, pred["array_headers"], review
 
@@ -172,6 +180,7 @@ def scope_document():
             "decision": "Report full-domain pooled proper gains and count of both-proper lead wins, "
                         "plus native-lead AUC and AP in both classes. Report one-class rank support and unknown truth separately. "
                         "Reused June comparison is diagnostic only.",
+            "requires_fresh_physical_boot": True,
             "deadline_seconds": 300, "class": "audit", "memory": "4G", "swap": "512M",
             "maximum_invocations": 1, "reference_fit_calls": 1,
             "native_training_authorized": False, "TEST_authorized": False}
@@ -185,7 +194,10 @@ def build_plan():
     need(scope == scope_document() and proof["scope"] == scope_ref and proof["source_commit"] == scope["source_commit"]
          and proof["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and proof["cases_passed"] > 0 and proof["real_payloads_opened"] is False, "QUALIFIED_SCOPE")
-    return {**scope, "scope": scope_ref, "source_qualification": qualification}
+    post = host.file_ref(BOOT.post_path)
+    authority.require_current_boot(post, source_commit=scope["source_commit"],
+                                   source_qualification=qualification, context=BOOT)
+    return {**scope, "scope": scope_ref, "source_qualification": qualification, "boot_proof": post}
 
 
 def validate_policy(policy, binding, preflight):
@@ -321,14 +333,15 @@ def operation(binding, preflight):
     archived_prior = prior_logits(prior)
     need(bindings == plan["inputs"] and not guard["open_counts"] and guard["denied"] == 0, "PAYLOADS_CLOSED")
     if preflight:
-        boot, observation, _ = authority.observe(bindings["collector"], binding, context=IDLE_CONTEXT)
+        boot, observation, _ = authority.observe(bindings["collector"], binding, context=BOOT)
+        need(boot == host.read(plan["boot_proof"])["after"], "EXACT_RECOVERY_BOOT")
         return host.publish(PREFLIGHT, {"status": PASS, "plan": binding, "boot": boot, "observation": observation,
                                         "execution": cap, "payloads_opened": 0, "reference_fit_calls": 0})
     proof = host.read(gate["preflight"], PREFLIGHT)
     boot, blockers = host.clear_inventory(proof["observation"], bindings["collector"])
     need(proof["status"] == PASS and proof["plan"] == binding
-         and not blockers and boot == proof["boot"] == host.current_live_boot()
-         and proof["payloads_opened"] == proof["reference_fit_calls"] == 0, "FRESH_IDLE_NO_NEW_BOOT_REQUIRED")
+         and not blockers and boot == proof["boot"] == host.current_live_boot() == host.read(plan["boot_proof"])["after"]
+         and proof["payloads_opened"] == proof["reference_fit_calls"] == 0, "FRESH_IDLE_AND_EXACT_RECOVERY_BOOT")
     ROOT.mkdir()
     claim = host.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap, "boot": boot})
 
@@ -388,7 +401,8 @@ def archive_phase(binding, label):
     need(plan == build_plan(), "EXACT_ARCHIVE_PLAN")
     if label == "SOURCE":
         references = [binding, plan["scope"], plan["source_qualification"], *plan["source_paths"],
-                      *plan["inputs"]["metadata"], plan["inputs"]["archived_score_check"]]
+                      *plan["inputs"]["metadata"], plan["inputs"]["archived_score_check"],
+                      *authority.boot_archive_refs(plan["boot_proof"], context=BOOT)]
     else:
         term = host.file_ref(ROOT / "TERMINAL.json")
         end = host.read(term)
@@ -408,11 +422,17 @@ def archive_phase(binding, label):
 
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("phase", choices=("preflight", "run", "SOURCE", "FINAL"))
+    boot_phases = ("inspect-pre", "dispatch", "inspect-post")
+    parser.add_argument("phase", choices=(*boot_phases, "preflight", "run", "SOURCE", "FINAL"))
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
-    binding = {"path": str(PLAN), "sha256": args.sha256}
-    result = archive_phase(binding, args.phase) if args.phase.isupper() else operation(binding, args.phase == "preflight")
+    if args.phase in boot_phases:
+        boot_binding = {"path": str(BOOT.scope_path), "sha256": args.sha256}
+        result = authority.boot_phase(args.phase, boot_binding, host.git("rev-parse", "HEAD"),
+                                      host.capped(), context=BOOT)
+    else:
+        binding = {"path": str(PLAN), "sha256": args.sha256}
+        result = archive_phase(binding, args.phase) if args.phase.isupper() else operation(binding, args.phase == "preflight")
     print(json.dumps(result, sort_keys=True))
 
 

@@ -211,12 +211,22 @@ H4_STATE_LEVEL_BOOT = BootContext(
 )
 
 
+TURN_QUIET_REFERENCE_BOOT = BootContext(
+    "M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002",
+    {"path": str(EVIDENCE / H4_STATE_LEVEL_BOOT.name / "TERMINAL.json"),
+     "sha256": "bc7d729aa484033be4354c9f4f72d96d4c263a497a6acf8437f9a85fe69aab65"},
+    {"path": str(H4_STATE_LEVEL_BOOT.post_path),
+     "sha256": "40e32e3379ab38ce3aad3bd44fdf484044f54bd1dca21beb9c21a518f59594a9"},
+    "turn_quiet_reference_boot_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
                       FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT,
                       H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT, FROZEN_SEQUENCE_READOUT_BOOT,
-                      D1_PROVIDER_SIDE_CONTRAST_BOOT, H4_STATE_LEVEL_BOOT),
+                      D1_PROVIDER_SIDE_CONTRAST_BOOT, H4_STATE_LEVEL_BOOT, TURN_QUIET_REFERENCE_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
