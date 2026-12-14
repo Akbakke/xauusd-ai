@@ -2308,6 +2308,51 @@ ett innrømmet fasitarkiv, null fit eller forwards. RESULT
 `b6014b01`, TERMINAL `f26cfddd`, SOURCE `a039aa27` og
 FINAL `e1da8516`. Engangsadgangen er brukt. TEST forseglet.
 
+## H4-vendingsrangering innen uke og startretning
+
+Frossen 2025-readout med alle fem ordnede representasjoner
+gjenskapte +240-skårene samlet, per måned og for begge
+startretninger. 270 arkiverte skårfelt samt støtte,
+terskeltellinger og hendelsesidentiteter stemte. Av 28 335
+modne utstedelser var 22 565 kjente, 3 034 høyresensurert
+uten treff og 2 736 hadde ukjent start. De 15 177
+treffvinduene pekte på 562 unike førstevendinger.
+
+Bare utfall innen samme UTC ISO-uke og startretning ble
+sammenlignet. 43 celler hadde begge klasser. Vinduer
+som pekte på samme positive hendelse, delte én samlet
+vekt. Negative vinduer beholdt lik vekt per utstedelse
+og kan overlappe.
+
+| Vekt | AUC kandidat / nåtilstand / prior | AP vending kandidat / nåtilstand | AP ingen vending kandidat / nåtilstand |
+| --- | --- | --- | --- |
+| Per utstedelse | 0,57726 / 0,51584 / 0,50000 | 0,76391 / 0,70872 | 0,46222 / 0,40794 |
+| Per positiv hendelse | 0,61791 / 0,52332 / 0,50000 | 0,28728 / 0,13054 | 0,94532 / 0,93514 |
+
+AUC og begge AP-mål slo begge referanser samlet og ved
+både OPP- og NED-start med begge vektingene. Ved
+hendelsesvekt var AUC 0,59394 mot 0,52541 ved NED-start
+og 0,63168 mot 0,52211 ved OPP-start. Alle tre mål
+slo nåtilstand i 28 av 43 sammenlignbare celler. De
+lokale parene utgjorde 2,37 % av alle kjente
+treff–bom-par med lik utstedelsesvekt.
+
+I mars var andelen bekreftede vendinger 71,30 % på
+4 586 kjente utfall. Kandidaten ga i snitt 65,09 %,
+nåtilstand 66,89 %. Brier-tapet mot nåtilstand +0,002030
+deles i +0,001920 kvadrert nivåfeil og +0,000109 sentrert
+feil samlet. Nivåfeilen sto for 94,6 % av tapet.
+Det separate arkivregnskapet innen eksakt nåtilstand
+ga nivåbidrag +0,001878 i Brier og +0,004066 i log loss,
+RESULT `dda573dc`. Rangeringsgevinsten og nivåfeilen
+bevares som separate observasjoner fra gjenbrukt DEV.
+
+CPU 5,57 s, toppminne 0,57 GiB. 15 fokuserte tester
+besto. To innrømmede payloads, null fit, native forwards
+eller TEST. RESULT `0ce26892`, TERMINAL `40a3faa4`,
+SOURCE `1e9ee509`, FINAL `4400aff6`. Engangsadgangen
+er brukt.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -2339,7 +2384,10 @@ svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Hold H4
 første vending og aktiv sluttretning som separate mål.
 Den matchede tellingen viser at en tredel av vinduene med
-bekreftet vending vender tilbake til opprinnelig retning. Plan 004 måler
+bekreftet vending vender tilbake til opprinnelig retning.
+H4-vendingsrangeringen holdt innen samme uke og alle
+startretninger med lik positiv hendelsesvekt. Mars har
+fortsatt et målt kalibreringsavvik. Plan 004 målte
 første vending og QUIET på gjenbrukt juni-DEV mot en kausal
 nåtilstandsreferanse. Januar–mai-fasiten er nå projisert og
 hashbundet til den eksakte frosne fem-TF-cachen. Den direkte

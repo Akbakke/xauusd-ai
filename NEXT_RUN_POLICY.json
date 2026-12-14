@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
+    "current_activity": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
+      "current_stage": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -3292,7 +3292,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the matched H4 first-turn/endpoint evidence and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+      "next_action": "Retain the H4 within-week and event-weighted ranking diagnosis and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3323,7 +3323,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T14:48:52.749071+00:00",
+      "observed_utc": "2026-12-14T14:56:37.907739+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3744,7 +3744,7 @@
         },
         "training_authorized": false
       },
-      "status": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
+      "status": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3891,16 +3891,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001/TERMINAL.json",
-      "sha256": "f26cfddd3bf129a1c0d28fc6322650cdf1762b73e4c834ee5399a50e3bbbc47c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001/TERMINAL.json",
+      "sha256": "40a3faa4ccfae5a5db6fc4f26ef0d06a9ab10d52f2a75834989df164f040defb"
     },
     "latest_terminal_evidence_gaps": [
       "Independent prospective evidence and economic value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Mature +240 min first-turn and endpoint target relationship on reused January-May 2026 development.",
+    "latest_terminal_evidence_scope": "Within-week H4 first-turn ranking at +240 on reused January-May 2026, by confirmed start and with overlapped positive events reweighted.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_H4_turn_endpoint_labels",
-    "observed_utc": "2026-12-14T14:48:52.749071+00:00",
+    "latest_terminal_role": "frozen_H4_turn_week_rank",
+    "observed_utc": "2026-12-14T14:56:37.907739+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4028,7 +4028,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
+    "status": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4561,6 +4561,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001/TERMINAL.json",
       "sha256": "f26cfddd3bf129a1c0d28fc6322650cdf1762b73e4c834ee5399a50e3bbbc47c"
+    }
+  },
+  "m5_frozen_h4_turn_week_rank_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001_FINAL.receipt.json",
+      "sha256": "4400aff63e3e695ed1aa5dc38584de14c0eb5ce44e3667825eb0ce25ec048f13"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001_SOURCE.receipt.json",
+      "sha256": "1e9ee509729ee2e47edf0c1c3749db864ed331a7491ed0c65bd41b5f26fa77f7"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001_PLAN.json",
+      "sha256": "d9cd138ebb57432b0ee2f62773bc5771eaa4bc69f8f1b5e806628c05bb327f55"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001_PREFLIGHT.json",
+      "sha256": "ef990919d7b0de930237cfb92685124d1e0f82e4fe41d1c3cf6fe31e5d1ed985"
+    },
+    "read_only_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001/RESULT.json",
+      "sha256": "0ce268923750e42ea7a5ee1e964465a74197e276b53b8138ff5af1f5fb2b6d8f"
+    },
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001/TERMINAL.json",
+      "sha256": "40a3faa4ccfae5a5db6fc4f26ef0d06a9ab10d52f2a75834989df164f040defb"
     }
   },
   "m5_frozen_m15_turn_block_contrast_20261214_001": {
@@ -7311,14 +7356,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the matched H4 first-turn/endpoint evidence and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
-  "observed_utc": "2026-12-14T14:48:52.749071+00:00",
+  "next_action": "Retain the H4 within-week and event-weighted ranking diagnosis and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+  "observed_utc": "2026-12-14T14:56:37.907739+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
+  "status": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
