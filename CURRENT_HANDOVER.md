@@ -1167,6 +1167,65 @@ innen gyldig tidsvindu. 34 kilde-/akse-kontroller i
 kvalifikasjonen og 61 beståtte fokuserte regresjonstester
 inkludert den eksisterende target-suiten. TEST er forseglet.
 
+## Frossen fem-TF-modell for første vending og QUIET
+
+Den ordnede native 2021-encoderen bidro med 640 verdier fra
+M5, M15, H1, H4 og D1. Tre separate historiske folder
+(2023–2025) brukte 70 881, 141 565 og 212 508 modne issues
+etter donor-cutoff. Begge referansene og standardiseringen
+ble tilpasset separat på hvert fit-prefiks. Vending brukte
+eksakt sensurert hendelsestap over hele +5–1 440-minuttersdomenet.
+QUIET brukte ni faste ankerhorisonter. Begge ble skåret på
+alle 288 horisonter. Alle 30 hodesertifikater besto. Den
+største F64-gradientnormen var 2,74e-6 mot grense 2e-5.
+Fold 2025 ble frosset før de to senere nyttelastene åpnet.
+
+**M15 første vending er eneste kvalifiserte hode i gjenbrukt DEV.**
+Det slo begge referansene i alle tre holdte historiske folder
+og i januar, februar, mars og mai 2026. April ga bedre
+native AUC, men dårligere samlet log loss og Brier. Over
+januar–mai var +15-minutters AUC 0,58113 mot nåtilstandens
+0,54294. For vending fra OPP var AUC 0,57374 mot 0,51829.
+For vending fra NED var den 0,57773 mot 0,51845. Begge
+proper scores og begge AP-mål ble bedre mot begge referanser
+i begge de kjente startretningene samlet.
+
+På hele domenet var M15-vendingens log loss 0,090801 mot
+0,093297 (nåtilstand) og 0,094510 (prior). Brier var
+0,021618 mot 0,021721 og 0,021833. Ved den faste
+0,50-terskelen på +15 min varslet kandidaten 3 av 3 954
+unike vendinger og i 2 av 17 254 kjente negative vinduer.
+Rangering og terskelrapport gir ulike målinger.
+
+| Tidsramme | Vending Δ log loss / Δ Brier | QUIET Δ log loss / Δ Brier |
+| --- | ---: | ---: |
+| M5 | +0,000896 / +0,000024 | −0,001857 / −0,000324 |
+| M15 | +0,002495 / +0,000102 | −0,007221 / −0,001969 |
+| H1 | +0,002160 / +0,000264 | −0,006459 / −0,001986 |
+| H4 | +0,001953 / +0,000553 | +0,000249 / −0,000058 |
+| D1 | +0,000061 / −0,000023 | +0,000062 / −0,0000001 |
+
+Δ er nåtilstandsreferanse minus kandidat på frossen januar–mai,
+med lik vekt per kjent issue–horisont-par. M5-vending tapte
+samlet log loss mot prior. H1 og H4 besto bare to senere måneder
+på den samlede vendingsporten. D1 besto én måned. Ingen
+QUIET-hoder kvalifiserte. M15-QUIET bedret TRAIN-log loss mot
+nåtilstand med 0,00566 på de ni ankerpunktene i 2025-fitten.
+I januar–mai steg native QUIET-AUC fra 0,613 til 0,658 mens
+log loss steg fra 0,29688 til 0,29924. Samlet over 288 steg
+økte både log loss og Brier. D1 +1 440 manglet kjent QUIET
+ved skåring, som i labelkontrollen.
+
+Kontroll 001 tok 231,3 s på CPU, med 4,12 GiB toppminne.
+De tre fits tok 9,9, 20,3 og 27,7 s. Den uendrede
+analysemodellen og resultatene er arkivert. RESULT 89eb986e,
+FROZEN_FITS 686e86ed, TERMINAL 17f3a5b1, SOURCE ad99c5fb og
+FINAL aded8543. Boot 50 → 51 ble verifisert, POSTBOOT
+48f78af7. Elleve fokuserte tester besto. F64-produkter
+fjernet en observert F32-linjesøkstopp i den syntetiske
+konvergenstesten med samme løsertoleranser. Null
+native forwards, native fit eller DEV-fit. TEST er forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1196,14 +1255,15 @@ svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Plan 004 måler
 første vending og QUIET på gjenbrukt juni-DEV mot en kausal
 nåtilstandsreferanse. Januar–mai-fasiten er nå projisert og
-hashbundet til den eksakte frosne fem-TF-cachen. Neste
-kontroll binder én direkte vendings- og QUIET-prognose
-på modne historiske folder etter donor-cutoff. Sammenlign
-mot fold-frossen grunnrate og nåtilstandsreferanse. Bevar
-alle fem TF og alle 288 skåringshorisonter, og rapporter
-D1-støtte og UNKNOWN eksplisitt. Egen engangsadmisjon
-kreves. Ingen ny nyttelast, fit eller økonomisk skåring
-er innrømmet.
+hashbundet til den eksakte frosne fem-TF-cachen. Den direkte
+vendings-/QUIET-kontrollen er avsluttet og arkivert. Bevar
+M15 første vending som utviklingskandidat med alle fem TF
+i inngangen. Bruk den forhåndsbundne separate
+vendingsbekreftelsen i prospektivprotokollen når en ekte
+disjunkt kilde består dekning og faktisk tilgjengelighet.
+D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
+port krever først positiv bekreftelse på urørt DEV og egen
+innrømmelse. Ingen ny nyttelast, fit eller kjøring er åpnet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

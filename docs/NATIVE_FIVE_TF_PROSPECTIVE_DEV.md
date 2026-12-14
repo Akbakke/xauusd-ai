@@ -125,6 +125,38 @@ klasse gir ingen bestått port. Bevar original vekting og
 bind avtalte sensitiviteter før første utstedelse. Ingen
 ettervalg av tidsramme, månedsvindu, terskel eller kandidat.
 
+## Kandidat for separat prospektiv vendingsbekreftelse
+
+Bruk samme kilde-, oppvarmings- og utstedelseskrav som ovenfor.
+For en fremtidig, særskilt kvalifisert engangsplan er M15 første
+bekreftede vending den utviklingskvalifiserte kandidaten fra
+`M5_FROZEN_TURN_QUIET_READOUT_20261214_001`. Bind RESULT
+`89eb986e04f8fddaba36953233101f5b27f86251200730f3793c0ec4e5c02069`,
+FROZEN_FITS `686e86edf47fb36228cd12ea27a7efa6d9fc5421ac39e16c2f25f066ce302b55`
+og FINAL `aded854316eb6a7e3491aa6c956c1535b85929e922de8bda15a81ca4bdb98710`.
+Dette identifiserer utviklingskandidaten. En utstedelsesplan
+krever egen frys med de eksakte 2025-foldkoeffisientene,
+normaliseringen, referansehazardene og 2021-encoderen.
+
+Behold M5, M15, H1, H4 og D1 i inngangen og alle 288
+horisonter i M15-vendingsskåren. Bruk den kanoniske
+førstehendelsen og samme sensur, modenhets- og
+UNKNOWN-masker for alle referanser. Prognosen skal
+gjenskape den frosne M15-kurven, prioren fra samme modne
+prefiks og nåtilstandsreferansen. Første utstedelser er
+fortsatt ubundet.
+
+De forhåndsbundne fem månedene må vise gevinst i samlet
+log loss og Brier mot begge referanser. Ved +15 minutter
+kreves også gevinst i log loss, Brier, AUC og AP for begge
+klasser samlet og innen hver kjent startretning, OPP og NED.
+Samme krav per måned må bestås i minst tre av fem måneder
+mot hver referanse. Rapporter støtte for hver retning,
+unike bekreftede hendelser, ledetid og falske varselvinduer
+ved den eksisterende 0,50-terskelen. Denne terskelen har
+ingen handlingsautoritet. QUIET og de øvrige hodene beholder
+sine separate forskningsmål og rapporterte begrensninger.
+
 ## Kjøringsrekkefølge og utdata
 
 Eksisterende policy må binde en konkret engangsscope for
