@@ -100,13 +100,12 @@ def _interval(value, field):
     return value
 
 
-def _verify_row(row, arrays, index):
+def _verify_row_evidence(row, *, issue, source_row, published_sha256):
     _need(isinstance(row, dict) and set(row) == _ROW_FIELDS, "ROW_FIELDS")
-    issue = int(arrays["issue_ns"][index])
     _need(type(row["issue_ns"]) is int and row["issue_ns"] == issue
-          and type(row["source_row"]) is int and row["source_row"] == int(arrays["source_rows"][index]), "ROW_JOIN")
+          and type(row["source_row"]) is int and row["source_row"] == source_row, "ROW_JOIN")
     _need(_sha256(row["published_issue_sha256"])
-          and row["published_issue_sha256"] == _row_binding(arrays, index), "ROW_PUBLICATION_BINDING")
+          and row["published_issue_sha256"] == published_sha256, "ROW_PUBLICATION_BINDING")
     closes, first_seen, inputs = (row[k] for k in ("tf_close_ns", "tf_first_seen_upper_ns", "tf_input_sha256"))
     _need(all(isinstance(values, list) and len(values) == len(reference.TIMEFRAMES)
               for values in (closes, first_seen, inputs))
@@ -121,6 +120,13 @@ def _verify_row(row, arrays, index):
     _need(max(first_seen) <= ready[0] and max(issue, ready[1]) <= decision[0]
           and decision[1] <= publication[0], "ACTUAL_CLOCK_ORDER")
     _need(publication[1] < issue + _FIRST_LEAD_NS, "PUBLICATION_BEFORE_FIRST_ENDPOINT")
+
+
+def _verify_row(row, arrays, index):
+    _verify_row_evidence(
+        row, issue=int(arrays["issue_ns"][index]), source_row=int(arrays["source_rows"][index]),
+        published_sha256=_row_binding(arrays, index),
+    )
 
 
 def verify_issued_receipt(issued, receipt, *, expected_receipt_sha256):

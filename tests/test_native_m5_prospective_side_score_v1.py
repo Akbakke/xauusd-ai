@@ -105,3 +105,14 @@ def test_unrepresented_side_keeps_rank_undefined():
         assert target["support"]["UP"] == 0
         side = target["arms"]["candidate"]["side"]
         assert side["positive_AP"] is side["negative_AP"] is side["positive_AUC"] is None
+
+
+
+def test_rank_witness_roundtrips_exact_scores_and_keeps_typed_masks():
+    issued, labels, cutoff_ns = _issued_and_labels()
+    score, witness = scoring.score_issued_with_witness(issued, labels, observation_cutoff_ns=cutoff_ns)
+    held = json.loads(json.dumps(witness, allow_nan=False))
+    assert scoring.score_rank_witness(held, observation_cutoff_ns=cutoff_ns) == score
+    held["labels"]["state_direction_known"][0][0] = 1
+    with pytest.raises(ValueError, match="WITNESS_ARRAY_TYPE"):
+        scoring.score_rank_witness(held, observation_cutoff_ns=cutoff_ns)

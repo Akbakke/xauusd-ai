@@ -2177,9 +2177,26 @@ Skåringen bruker de originale maskene og rapporterer
 QUIET, ukjent aktivitet og aktiv med ukjent side.
 39 fokuserte tester besto, inkludert den separate
 M15-vendingsruten.
-Fysisk aksebevis, signert SIDE-paritet og autentisert
-utstedelse fra faktisk kilde gjenstår. Utstedelsesadgang
-er lukket.
+SIDE-kjeden er verifisert syntetisk fra holdte prognoser
+til måneds- og femmånedersskår. En publiseringskvittering
+binder eksakte utdata, frossen fit, rå warm-/encoder-rader
+via hash og det eksakte kildebeviset for alle fem TF.
+Månedsskåreren krever registrert kalender, faktisk
+klokkeorden og komplett oppgjør av alle kvalifiserte slots
+før den åpner den bundne mållasteren. Tomme måneder
+beholdes. Samling over fem måneder spiller hver skår
+tilbake og beregner rangering fra holdte logiter på
+tvers av månedene. Den beholder QUIET, UNKNOWN-nåtilstand,
+ukjent framtidig aktivitet og ukjent framtidig side.
+Rullende D1 har fortsatt bare betinget side.
+
+115 fokuserte tester besto i capped CPU, inkludert
+den uendrede M15-vendingsprotokollen og en hel syntetisk
+SIDE-flyt med holdt månedsprodukt. Fysisk aksebevis,
+signert SIDE-paritet og autentisert utstedelse fra
+faktisk kilde gjenstår. Se den
+[prospektive protokollen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md).
+Utstedelsesadgang er lukket.
 
 ## Matchet M15 +15-kontroll av felles OPP/NED/QUIET
 
@@ -2275,7 +2292,9 @@ XAU_USD/M5-manifester uten råpayload. Den aktive tapen slutter
 mulige augustdøgn. Det finnes ingen autorisert prospektiv
 kildelinje med attestert faktisk tilgjengelighet og de
 252 nødvendige brukbare D1-barene etter oppvarming.
-Første issue står derfor åpen. Bevar M5/M15 som kandidater
+Første issue står derfor åpen. Den syntetisk verifiserte
+SIDE-kjeden kan brukes når eget kildebevis, klokkebevis
+og policyadgang er bundet. Bevar M5/M15 som kandidater
 fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Plan 004 måler

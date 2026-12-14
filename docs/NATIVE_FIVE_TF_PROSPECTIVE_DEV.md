@@ -169,13 +169,31 @@ ukjent aktivitet og aktiv med ukjent side er synlige i
 støtteregnskapet. Skåreren leser ingen filer og bygger
 ingen nye prognoser.
 
-Dette er numerisk projeksjon og skåring før eventuell
-utstedelse. En dataeier må fortsatt attestere begge
-inngangenes faktiske førstetilgjengelighet og eksakte
-kildebinding. Prognosepakken, kvittering, kalender og
-skåringsadgang krever egen plan. Syntetisk batch-/enkeltrad-
-kontroll måler flyttallsparitet; fysisk input-, encoder-
-og prognoseparitet på den tillatte kilden gjenstår.
+[SIDE-kvitteringen](../gx1/audit/native_m5_prospective_side_issue_receipt_v1.py)
+binder eksakte prognoseverdier, frossen fit og hashene for
+den varme raden, encoder-raden og de fem kildeversjonene.
+Kildens bevis omfatter alle avhengigheter i begge
+featureveiene og den kausale nåtilstanden. Samme
+klokkegrenser som for vending gjelder. Versjonene må være
+sett ved issue og prognosen verifiserbart publisert før +5.
+
+[SIDE-månedsskåringen](../gx1/audit/native_m5_prospective_side_month_score_v1.py)
+avstemmer alle kvalifiserte slots mot kvitterte utstedelser
+og mangler før mållasteren mottar hash for den modne fasiten.
+En fullt attestert måned uten utstedelser har null støtte.
+UNKNOWN-nåtilstand og de ukjente framtidige utfallene telles
+separat. [Femmånedersskåringen](../gx1/audit/native_m5_prospective_side_five_month_score_v1.py)
+verifiserer kalender og rapporthash fra hver måned, gjenskaper
+skårene og bruker de nøyaktige holdte logitene og maskene
+til samlet rangering på tvers av måneder. Rullende D1
+beholder sin avgrensning til side.
+
+Dette er verifikasjon av numerisk projeksjon, kvittering
+og skåring før eventuell utstedelse. Fysisk input-, encoder-
+og prognoseparitet gjenstår. Kildeeier må attestere faktisk
+førstetilgjengelighet, TEST-disjunkt medlemskap og komplett
+dekning. En egen tillatt plan må binde kilde, klokke, frossen
+kandidat og kalender før første utstedelse.
 
 ## Kandidat for separat prospektiv vendingsbekreftelse
 
