@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_TURN_HAZARD_LEVEL_COMPLETE",
+    "current_activity": "M15_TURN_CDF_LEVEL_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "M15_TURN_HAZARD_LEVEL_COMPLETE",
+      "current_stage": "M15_TURN_CDF_LEVEL_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2247,6 +2247,21 @@
             "sha256": "0ed8258ae85098e22a8e7aad55dd23b9ab66da6afa11a3690013454c2629dc9b"
           }
         },
+        "m15_turn_cdf_level_fit": {
+          "freeze": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/FROZEN_CDF_LEVELS.json",
+            "sha256": "0ad9fb41c3bd43e765f3e3cae8bff3c4995e4e122d4afce784282c51892e89ea"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/RESULT.json",
+            "sha256": "e7a06e751bb5da8d606b37022ca524056cc611539fa2417cbc11e9d18cae03e4"
+          },
+          "reused_dev_qualified": false,
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/TERMINAL.json",
+            "sha256": "75ba9686603efe554608ab3c0c217b467295f2f83eb18c7f38cc3bc4bbd6f2e1"
+          }
+        },
         "m15_turn_hazard_level_fit": {
           "freeze": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/FROZEN_LEVELS.json",
@@ -3006,6 +3021,35 @@
         },
         "training_authorized": false
       },
+      "m15_turn_cdf_level_control": {
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "3b534d947c443a4e2a7391c69b0fca46da185393a549de80d78cf3c624800c26"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_HOST_SCOPE.json",
+          "sha256": "a76caef1fa3e513711b3f78baa57ea3994aa83943f83b59f16adebf954cb5c03"
+        },
+        "observed_utc": "2026-12-14T12:11:54.967326+00:00",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_PLAN.json",
+          "sha256": "50586ca64ad82f88b117b805405282a9d3ebcd1d82dc41efe24c31fad7a79f73"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "f4099d754742df1d6816db2795bdbe30eaefa18af5bef2696eea8868d8df3126"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "f4099d754742df1d6816db2795bdbe30eaefa18af5bef2696eea8868d8df3126"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/TERMINAL.json",
+          "sha256": "75ba9686603efe554608ab3c0c217b467295f2f83eb18c7f38cc3bc4bbd6f2e1"
+        },
+        "training_authorized": false
+      },
       "m15_turn_hazard_level_control": {
         "TEST_authorized": false,
         "boot": {
@@ -3037,7 +3081,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the M15 first-turn direction-calibration result and original frozen development candidate. The hazard calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+      "next_action": "Preserve the M15 first-turn cumulative-loss calibration comparison and original frozen development candidate. The cumulative calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3068,7 +3112,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T12:01:58.024105+00:00",
+      "observed_utc": "2026-12-14T12:11:54.967326+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3453,7 +3497,7 @@
         },
         "training_authorized": false
       },
-      "status": "M15_TURN_HAZARD_LEVEL_COMPLETE",
+      "status": "M15_TURN_CDF_LEVEL_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3600,16 +3644,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/TERMINAL.json",
-      "sha256": "823a8b324985a18be2e0a7015ef3f76eb0f72a8d35eebda92941d5b0e2262c6f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "75ba9686603efe554608ab3c0c217b467295f2f83eb18c7f38cc3bc4bbd6f2e1"
     },
     "latest_terminal_evidence_gaps": [
       "Independent prospective DEV and economic evidence remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Common and known-start UP/DOWN shifts on 288-lead event/censor intensity, 2025 OOF fit and reused 2026 DEV.",
+    "latest_terminal_evidence_scope": "Common and known-start UP/DOWN intensity shifts fitted on all 288 known endpoint pairs, 2025 OOF and reused 2026 DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_m15_first_turn_hazard_start_level_control",
-    "observed_utc": "2026-12-14T12:01:58.024105+00:00",
+    "latest_terminal_role": "offline_m15_first_turn_cumulative_loss_level_control",
+    "observed_utc": "2026-12-14T12:11:54.967326+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3737,7 +3781,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "M15_TURN_HAZARD_LEVEL_COMPLETE",
+    "status": "M15_TURN_CDF_LEVEL_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -5352,6 +5396,69 @@
       "sha256": "037550d3b258855ffaa4acf0e2e04958bdd15fd7cb56a833ffc16f6a7cae5f58"
     }
   },
+  "m5_m15_turn_cdf_level_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_FINAL.receipt.json",
+      "sha256": "a6f45bae58f279f3ae0349b7636e53ce37fdcf296c1b433285890039d254b747"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_SOURCE.receipt.json",
+      "sha256": "fa55cbb5985dd4d36950ac56016877d83c32b36e01d202c041baf0071b7ae480"
+    },
+    "TEST_authorized": false,
+    "certified_shifts": 6,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "exact_archived_checks": 58212,
+    "execution_authorized": false,
+    "fit_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/DIRECTION_PATH_TARGETS.npz",
+        "sha256": "d384f8af5f14fa2a3985efe664d06b1744b745eb84499fa2ca0a58709946cf57"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/HISTORY_ORDERED.npy",
+        "sha256": "3051520b452e9cf702e9da5aee2abbd3fc7f054e81714d05fd7f71214e5a553f"
+      }
+    ],
+    "freeze": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/FROZEN_CDF_LEVELS.json",
+      "sha256": "0ad9fb41c3bd43e765f3e3cae8bff3c4995e4e122d4afce784282c51892e89ea"
+    },
+    "later_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_PLAN.json",
+      "sha256": "50586ca64ad82f88b117b805405282a9d3ebcd1d82dc41efe24c31fad7a79f73"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001_PREFLIGHT.json",
+      "sha256": "4c0d23e25b4b91782e4c0528374df7973483ddab70dc2f4e10cc320c0f0a5275"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/RESULT.json",
+      "sha256": "e7a06e751bb5da8d606b37022ca524056cc611539fa2417cbc11e9d18cae03e4"
+    },
+    "reused_dev_qualified": false,
+    "scientific_fit_authorized": false,
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "75ba9686603efe554608ab3c0c217b467295f2f83eb18c7f38cc3bc4bbd6f2e1"
+    }
+  },
   "m5_m15_turn_hazard_level_20261214_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_FINAL.receipt.json",
@@ -6623,14 +6730,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the M15 first-turn direction-calibration result and original frozen development candidate. The hazard calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
-  "observed_utc": "2026-12-14T12:01:58.024105+00:00",
+  "next_action": "Preserve the M15 first-turn cumulative-loss calibration comparison and original frozen development candidate. The cumulative calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+  "observed_utc": "2026-12-14T12:11:54.967326+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_TURN_HAZARD_LEVEL_COMPLETE",
+  "status": "M15_TURN_CDF_LEVEL_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

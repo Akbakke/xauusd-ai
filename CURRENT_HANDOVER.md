@@ -1648,6 +1648,59 @@ før senere rader åpnet. Null senere fit, native fit,
 native forwards eller TEST. Engangsplan forbrukt
 og treningsportene lukket.
 
+## M15 første vending med direkte fit av hele sannsynlighetskurven
+
+Neste kontroll beholdt samme frosne fem-TF-representasjon,
+nåtilstand, grunnrater, fasit og sensur. Ett felles nivåskift
+og to skift per kjent startretning ble lært for hver av
+native og nåtilstand på 70 657 modne 2025-utstedelser. Tapet
+var summert kumulativ binær log loss på de 19 465 814
+kjente utstedelse–horisont-parene ved +5 til +1 440 min,
+med samme skalare nivåstraff. De 954 med UNKNOWN-start ga
+ingen kjente par. Seks løsninger besto gradientkontrollen
+med maksimal absolutt rest 9,85e−8. Frysen ble lest
+tilbake før de 28 335 gjenbrukte januar–mai-radene åpnet.
+
+Native intensitet ble multiplisert med 1,07347 felles,
+1,06070 ved OPP-start og 1,09833 ved NED-start. De
+retningsvise skiftene senket 2025-log loss over alle
+288 horisonter fra 0,073374 til 0,072861. På de samme
+radene økte +15-log loss fra 0,657622 til 0,659912.
+Observert vendingsandel på de kjente parene over hele
+domenet gikk fra 97,23 % til 96,85 % i senere DEV,
+mens +15 gikk fra 37,95 % til 38,00 %. Skåren på
+hele kurven og skåren tidlig i kurven målte ulike
+utfallsfordelinger.
+
+| Januar–mai DEV | Log loss, alle 288 | Brier, alle 288 | Log loss, +15 min | Brier, +15 min |
+| --- | ---: | ---: | ---: | ---: |
+| Frossen native | 0,090801 | 0,021618 | 0,657911 | 0,232694 |
+| Native med retningsvis hazardfit | 0,091832 | 0,021655 | 0,657057 | 0,232281 |
+| Native med felles kumulativ fit | 0,091403 | 0,021626 | 0,659580 | 0,233495 |
+| Native med retningsvis kumulativ fit | 0,091461 | 0,021615 | 0,659384 | 0,233400 |
+| Nåtilstand med retningsvis kumulativ fit | 0,093927 | 0,021728 | 0,663165 | 0,235240 |
+
+Retningsvis kumulativ fit bedret begge skårene over alle
+288 mot retningsvis hazardfit i tre av fem måneder og ved
++15 i én av fem. Mot frossen native bedret begge seg
+over alle 288 bare i april og ved +15 i null måneder.
+Ved +15 slo kandidaten både prior og kalibrert og
+ukalibrert nåtilstand på begge skårene og rangeringen
+samlet og for hver kjent startretning. Innen hver kjent
+startretning samsvarte rangeringen med frossen native.
+Samlet AUC gikk fra 0,58113 til 0,58171. Rangeringen
+besto. Full utviklingsport bestod ikke, og frossen
+native er fortsatt utviklingskandidaten.
+
+CPU-jobben tok 71,71 s og 1,32 GiB toppminne. Tolv
+fokuserte tester besto, og 58 212 arkivmålinger matchet.
+Windows boot 56 → 57 og ny WSL-identitet verifisert.
+DISPATCH af3b7fe1, POSTBOOT 3b534d94, RESULT e7a06e75,
+FROZEN_CDF_LEVELS 0ad9fb41, TERMINAL 75ba9686, SOURCE
+fa55cbb5 og FINAL a6f45bae. Null senere fit, native fit,
+native forwards eller TEST. Engangsplan forbrukt og
+treningsportene lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1701,9 +1754,11 @@ to av fem måneder. Ved +15 stod et lite log loss-tap
 mot native igjen. Bevar den frosne first-turn-kandidaten.
 Hazardskiftene minimerte det avtalte hendelses- og
 sensurtapet, men svekket proper scores for hele kurven.
-Neste kalibreringskontroll må knytte fitkriteriet
-direkte til den eksakte støtten som skåres på alle 288
-horisonter, med felles fasit og kronologisk fit.
+Den avsluttede kumulative nivåfitten senket det avtalte
+tapet i 2025. På senere DEV økte log loss for hele kurven,
+og begge skårene forverret seg ved +15 mot frossen native.
+Ingen ny kalibrert kandidat. Neste uavhengige signaltest
+trenger den disjunkte kilden som beskrevet over.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Kjøringsportene er lukket.
