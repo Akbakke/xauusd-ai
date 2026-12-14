@@ -1068,39 +1068,66 @@ forseglet. Fysisk omstart 48 → 49 besto. Windows Update og
 ClipSVC stanset de første klarsjekkene. Ny måling på samme boot
 besto, POSTBOOT 40e32e33. Fjorten målrettede tester besto.
 
-## Vending og QUIET er neste mål
+## Matchet kontroll av første vending og QUIET
 
-På gjenbrukt juni-DEV viste originalmodellens H4-hode signal for
-første bekreftede vending innen fire timer. 3 315 av 4 708 kjente
-issue-vinduer hadde vending. AUC var 0,6682. Log loss var 0,58445
-mot frossen TRAIN-prior på 0,61033. Ved P(vending) > 0,50 fanget
-modellen 119 av 121 unike vendinger, med 136,4 min i gjennomsnitt
-til bekreftelse. Samme terskel ga 1 149 varsler i 1 393 vinduer
-uten vending. Ved de fem native horisontene bedret
-vendingshodet både log loss og Brier mot prior for M15,
-H1 og H4. M5 og D1 tapte på begge. Alle fem QUIET-hoder
-bedret log loss mot prior, men den binære 0,50-avgjørelsen
-fant 0 av 1 729 kjente QUIET-rader summert over M5, M15,
-H1 og H4. D1 hadde null kjent QUIET i denne fasiten.
-Dette er eksisterende aggregert evidens fra juni 002,
-RESULT 477d6baa og REVIEW d57fe625. En terskel og
-overlappende issue-vinduer gir ingen estimert handelsøkonomi.
+Plan 004 skåret 6 024 frosne juni-DEV-prognoser på fem TF og
+alle 288 horisonter fra +5 til +1 440 minutter. Originalens
+femminutters hazarder ble samlet til førstevendingssannsynlighet.
+QUIET brukte egen aktivitetsfasit ved endepunktet. Observerte
+tidlige vendinger, sensurerte negative vinduer, umodne utfall og
+ukjent startretning ble holdt atskilt.
 
-En ny avgrenset kontroll skal la genuine M5, M15, H1, H4 og D1
-bidra til både vending og QUIET. Gjenbruk den frosne native
-representasjonen og den kausale kontrakten som allerede lagrer
-første bekreftede motsatte vending, hendelses-ID, kjent risikotid
-og aktivitetsfasit. Den eksisterende januar–mai-projeksjonen
-beholder bare endepunktets aktivitet og side. Første vending
-må bevares fra samme kontrakteier før den kan skåres. Vis støtte
-for hver tidsramme og horisont, og før UNKNOWN separat.
-Frossen hendelsesprior og kausal referanse betinget på
-nåtilstand må bruke samme modne rader. Rapporter log loss,
-Brier, rangering, unike hendelser, falske varselvinduer og
-tid fram til bekreftelse. QUIET betyr ro ved det angitte
-endepunktet. Vending underveis og QUIET ved endepunktet
-kan begge være sanne. Gjentatt DEV gir en utviklingskontroll.
-Urørt DEV er fortsatt nødvendig før økonomisk evaluering.
+Nåtilstandsreferansen frøs fem kausale tilstandskoder per TF på
+354 285 modne TRAIN-issues før 1. januar 2026. 265 TRAIN-issues
+ble holdt ute av hensyn til felles horisontmodning. Referansen
+bruker observerte at-risk-biner for vending og observerte
+aktivitetsutfall for QUIET. Samme TRAIN-prefiks ga en
+ubetinget referanse i tillegg til den arkiverte TRAIN-prioren.
+Ingen statistikk ble tilpasset på juni.
+
+| TF og egen horisont | Første vending AUC, modell / nåtilstand | QUIET AUC, modell / nåtilstand |
+| --- | ---: | ---: |
+| M5 +5 min | 0,522 / 0,480 | 0,728 / 0,597 |
+| M15 +15 min | 0,578 / 0,509 | 0,816 / 0,637 |
+| H1 +60 min | 0,591 / 0,507 | 0,753 / 0,569 |
+| H4 +240 min | 0,668 / 0,512 | 0,689 / 0,596 |
+| D1 +1 440 min | 0,739 / 0,315 | Udefinert, bare AKTIV |
+
+På hele 288-horisontdomenet bedret modellen både log loss og
+Brier mot begge priorene og nåtilstandsreferansen for første
+vending på M5, M15 og H4. H1s Brier økte. D1s log loss og
+Brier økte samlet. For QUIET bedret M5, M15 og H1 begge
+skårene mot alle tre referanser. H4 tapte samlet på Brier
+mot nåtilstand. D1 hadde **null QUIET** på 1 380 690 kjente,
+overlappende issue–horisont-par, så D1s små proper-score-gevinster
+gir ingen test av å gjenkjenne ro. Neste hele providerbar har egen
+fasit og egen QUIET-støtte.
+
+På H4 +240 bedret modellen log loss fra 0,61134 for
+nåtilstand til 0,58444 og AUC fra 0,512 til 0,668. Tapet ble
+bedre for begge startretninger. AUC var 0,744 ved oppgang
+ved utstedelse og 0,604 ved nedgang. Ved 0,50 fanget modellen
+119 av 121 unike hendelser og varslet i 1 149 av 1 393 kjente
+negative vinduer. Nåtilstandsreferansen fanget 121 og varslet i
+alle de 1 393 vinduene. QUIET på M15 ga AUC 0,816 og AP
+0,292 mot 0,637 og 0,165 for nåtilstand, med 510 observerte
+QUIET-utfall. Den faste terskelen på 0,50 ga null QUIET-treff.
+Dette er sannsynlighets- og rangeringsmålinger på gjenbrukt DEV.
+
+Plan 001 og 003 ble trukket uten claim ved dokumentert
+Windows-kø. Ordinær omstart 49 → 50 ble verifisert,
+DISPATCH 629fdc5d og POSTBOOT 72b8bfd1. Plan 002 frøs
+TRAIN-tabellen 279c7013, men en feil i arkivsammenligningen
+stanset publisering av skåren, TERMINAL 6a039a26, FINAL 05494b48.
+Plan 004 brukte tabellen uendret etter at feltkoblingen var
+rettet. De to registrerte Windows-oppgavene var målt inaktive
+både i preflight og ved claim, med null kjørende instanser
+inkludert skjulte. Ni fokuserte tester besto. Alle fem native
+vendingskontroller og 2 880 QUIET-sammenligninger samsvarte
+med arkivet. Selve replayen tok 13,6 s på CPU og 0,55 GiB
+toppminne, med to juni-arkiver og null nye fits eller forwards.
+RESULT d997bcd9, TERMINAL b902ef4b, SOURCE 7e30afb6 og FINAL
+2e243ae9. Engangsporten er lukket. TEST er forseglet.
 
 ## Neste avgrensede beslutning
 
@@ -1128,10 +1155,16 @@ kildelinje med attestert faktisk tilgjengelighet og de
 Første issue står derfor åpen. Bevar M5/M15 som kandidater
 fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
-tap innen samme nåtilstand ved lik barvekt. Neste avgrensede
-kontroll er vending og QUIET på samme modne fem-TF-akse.
-Den trenger egen innrømmelse. Ingen ny nyttelast, fit eller
-økonomisk skåring er innrømmet.
+tap innen samme nåtilstand ved lik barvekt. Plan 004 måler
+første vending og QUIET på gjenbrukt juni-DEV mot en kausal
+nåtilstandsreferanse. Bevar alle fem TF. Neste avgrensede
+kontroll beholder første bekreftede hendelse og sensur fra den
+kanoniske fasiteieren i den eksisterende januar–mai-projeksjonen.
+Mål D1-QUIET-støtten på samme akse før en rangeringspåstand.
+Bruk frosne fem-TF-representasjoner og bind en direkte
+vendings-/QUIET-prognose på tidligere modne TRAIN-folder mot
+samme referanser. Egen engangsadmisjon kreves. Ingen ny
+nyttelast, fit eller økonomisk skåring er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

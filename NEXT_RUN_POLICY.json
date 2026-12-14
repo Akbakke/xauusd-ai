@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "H4_NATIVE_STATE_LEVEL_COMPLETE",
+    "current_activity": "TURN_QUIET_REFERENCE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "H4_NATIVE_STATE_LEVEL_COMPLETE",
+      "current_stage": "TURN_QUIET_REFERENCE_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2212,6 +2212,14 @@
         "retain_genuine_feature_families": true,
         "same_side_across_timeframes_required": false,
         "status": "ACTIVE",
+        "turn_quiet_causal_reference": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004/RESULT.json",
+          "sha256": "d997bcd988ffe25b4097f197dce3f9f26b5184041b5621a5d11140c304310390"
+        },
+        "turn_quiet_frozen_reference_002": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002/FROZEN_REFERENCE.json",
+          "sha256": "279c7013213d5fdc3936d95ed7818229576eca2108a89f2fee98c0ed48cc4516"
+        },
         "untouched_development_confirmation_proven": false
       },
       "five_tf_context_interaction_control": {
@@ -2755,7 +2763,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one matched offline first-confirmed-turn and QUIET replay using all five genuine timeframes on exact mature chronological support. Verify the existing full-day causal target owner and its earlier positive, censored and QUIET masks. Compare to fold-frozen event frequency and causal own-state reference with unique-event, false-alert and lead evidence. Reused DEV only. No new fit, payload access, or economic control is admitted.",
+      "next_action": "Preserve the matched full-day first-turn/QUIET comparison over 288 leads and five TF. Extend the existing chronological Jan\u2013May target projection by retaining the canonical first-confirmation fields on its exact frozen all-TF axes. Bind a direct frozen-representation head against the now-state reference on earlier mature OOF support, conditional on measured turn/quiet gaps. June remains reused DEV. No new fit, payload access, or economic evaluation is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2786,7 +2794,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T09:19:29.900882+00:00",
+      "observed_utc": "2026-12-14T09:51:43.853717+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3171,8 +3179,53 @@
         },
         "training_authorized": false
       },
-      "status": "H4_NATIVE_STATE_LEVEL_COMPLETE",
-      "threshold_selected_on_SCORE": false
+      "status": "TURN_QUIET_REFERENCE_COMPLETE",
+      "threshold_selected_on_SCORE": false,
+      "turn_quiet_reference_boot_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_FINAL.receipt.json",
+          "sha256": "05494b48b43be68f6b8a6d311e82a90a6ad6452173f94df9f77db87c2b0d23b0"
+        },
+        "TEST_authorized": false,
+        "blocking_observation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T093318018947Z.json",
+          "sha256": "b3e3cfd6dc2cc3564b41c36686c2c6d6a6236ca54e1746bf75cb2b067084bead"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_HOST_SCOPE.json",
+          "sha256": "d426b57211b8119fb73e286812ff436ca5900f9dc871a22889c787590df2a78f"
+        },
+        "ordinary_dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "629fdc5dd9112075db3667385cd932d4b51ebb1c697c8f313c40ebb353210f3b"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_PLAN.json",
+          "sha256": "dc413a7c8706593b32016c3b7475deb1f08c1e66a87f5db56adb0ebb834c435e"
+        },
+        "postboot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "72b8bfd1b460185204ba3e7bbc5fb65bfebf0c79fa29a56adb84149902e94b2d"
+        },
+        "previous_unclaimed_plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_PLAN.json",
+          "sha256": "a8602a9106b0582c9a590b4d3462beb22057df110bef5f122cb847ea32c3d925"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_SOURCE_QUALIFICATION.json",
+          "sha256": "6b01715d8838a9abe276d6490c8e06eff9ee127a8f7b36dbc26012ec776c24d2"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_SCOPE.json",
+          "sha256": "e63afc3ca6f714ea1c0e43d790049986aa37f04e20fe2be56f42f590c9a6fec3"
+        },
+        "status": "TURN_QUIET_REFERENCE_FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002/TERMINAL.json",
+          "sha256": "6a039a26f78f4e27512451353d3cbe8310a3e524db7e9c4ed41201dca0c8e9a4"
+        },
+        "training_authorized": false
+      }
     },
     "frozen_calendar_quiet_audit": {
       "FINAL_manifest": {
@@ -3216,16 +3269,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/TERMINAL.json",
-      "sha256": "bc7d729aa484033be4354c9f4f72d96d4c263a497a6acf8437f9a85fe69aab65"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004/TERMINAL.json",
+      "sha256": "b902ef4b9e1d3616f83f24f1876ac4b9d1b81c1d800fd182eb78ab5515905b8e"
     },
     "latest_terminal_evidence_gaps": [
-      "First confirmed-turn and QUIET skill, independent prospective DEV, and economic decision value remain unproven."
+      "Independent prospective DEV and economic decision value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Ordered native H4 conditional side, fixed 2025 level controls, January\u2013May 2026 reused DEV and exact fixed activity.",
+    "latest_terminal_evidence_scope": "Five TF full-day, strict mature TRAIN prefix, archived original June DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_ordered_native_h4_state_level",
-    "observed_utc": "2026-12-14T09:19:29.900882+00:00",
+    "latest_terminal_role": "offline_archived_full_day_turn_quiet_causal_reference",
+    "observed_utc": "2026-12-14T09:51:43.853717+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3353,7 +3406,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "H4_NATIVE_STATE_LEVEL_COMPLETE",
+    "status": "TURN_QUIET_REFERENCE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4111,6 +4164,126 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/TERMINAL.json",
       "sha256": "b4924e91f6e6ba3ff9cc317d3de41c63d03c5a60a8c80ac8acf2e73fbccd7b37"
+    }
+  },
+  "m5_full_day_turn_quiet_reference_20261214_001": {
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_SOURCE.receipt.json",
+      "sha256": "dda03ea7ad68a628516dced5dfa2e01b5dc618420243f7b6ae9173421cc78491"
+    },
+    "TEST_authorized": false,
+    "blocking_observation": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T093318018947Z.json",
+      "sha256": "b3e3cfd6dc2cc3564b41c36686c2c6d6a6236ca54e1746bf75cb2b067084bead"
+    },
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_PLAN.json",
+      "sha256": "a8602a9106b0582c9a590b4d3462beb22057df110bef5f122cb847ea32c3d925"
+    },
+    "reference_fit_authorized": false,
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "status": "WITHDRAWN_UNCLAIMED_HOST_QUEUE"
+  },
+  "m5_full_day_turn_quiet_reference_20261214_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_FINAL.receipt.json",
+      "sha256": "05494b48b43be68f6b8a6d311e82a90a6ad6452173f94df9f77db87c2b0d23b0"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_SOURCE.receipt.json",
+      "sha256": "a8c14378c534049027fe91ffd594d5c032501963334a195533f944c94660a50b"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 0,
+    "execution_authorized": false,
+    "frozen_reference": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002/FROZEN_REFERENCE.json",
+      "sha256": "279c7013213d5fdc3936d95ed7818229576eca2108a89f2fee98c0ed48cc4516"
+    },
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_PLAN.json",
+      "sha256": "dc413a7c8706593b32016c3b7475deb1f08c1e66a87f5db56adb0ebb834c435e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002_PREFLIGHT.json",
+      "sha256": "077f1dbde72affc9765eee7bf009526aa0c7613684676250e9b986254e4d72df"
+    },
+    "reference_fit_authorized": false,
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "status": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002/TERMINAL.json",
+      "sha256": "6a039a26f78f4e27512451353d3cbe8310a3e524db7e9c4ed41201dca0c8e9a4"
+    }
+  },
+  "m5_full_day_turn_quiet_reference_20261214_003": {
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_003_SOURCE.receipt.json",
+      "sha256": "09130db56f5123795eb23446f23094fb98bf9a20ab5b071599020b84bd08156b"
+    },
+    "TEST_authorized": false,
+    "blocking_observation": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_003_PHYSICAL_REBOOT/BLOCKED_20261214T094833312318Z.json",
+      "sha256": "1071c8f8382f373ef34ba2ce8f29de70122e52234cca60a224e9923727228358"
+    },
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_003_PLAN.json",
+      "sha256": "32d9ea0e185692706df57594d9ab86f3d583d32bbceab376edb8b7548dcaaa41"
+    },
+    "reference_fit_authorized": false,
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "status": "WITHDRAWN_UNCLAIMED_HOST_QUEUE"
+  },
+  "m5_full_day_turn_quiet_reference_20261214_004": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004_FINAL.receipt.json",
+      "sha256": "2e243ae9b97b05b974ffa71e83873d975ccf445a5f0764ac376ceff9edcc1559"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004_SOURCE.receipt.json",
+      "sha256": "7e30afb6e9427fa9f551d697bcb1e34490cde044abc29c7ae054a6c3fa41698d"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "frozen_reference": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_002/FROZEN_REFERENCE.json",
+      "sha256": "279c7013213d5fdc3936d95ed7818229576eca2108a89f2fee98c0ed48cc4516"
+    },
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004_PLAN.json",
+      "sha256": "6b67512980ffdf6605200b813ca764b7fe2408c2e06b599149a22dcfe7c303ee"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004_PREFLIGHT.json",
+      "sha256": "fd24bbe2f6e026073c0e4a2004d1db4038fd70fc0c7f1f0491e22f8f070fe9d3"
+    },
+    "reference_fit_authorized": false,
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004/RESULT.json",
+      "sha256": "d997bcd988ffe25b4097f197dce3f9f26b5184041b5621a5d11140c304310390"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004/TERMINAL.json",
+      "sha256": "b902ef4b9e1d3616f83f24f1876ac4b9d1b81c1d800fd182eb78ab5515905b8e"
     }
   },
   "m5_h1_direction_postmortem_20261213_001": {
@@ -5528,14 +5701,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one matched offline first-confirmed-turn and QUIET replay using all five genuine timeframes on exact mature chronological support. Verify the existing full-day causal target owner and its earlier positive, censored and QUIET masks. Compare to fold-frozen event frequency and causal own-state reference with unique-event, false-alert and lead evidence. Reused DEV only. No new fit, payload access, or economic control is admitted.",
-  "observed_utc": "2026-12-14T09:19:29.900882+00:00",
+  "next_action": "Preserve the matched full-day first-turn/QUIET comparison over 288 leads and five TF. Extend the existing chronological Jan\u2013May target projection by retaining the canonical first-confirmation fields on its exact frozen all-TF axes. Bind a direct frozen-representation head against the now-state reference on earlier mature OOF support, conditional on measured turn/quiet gaps. June remains reused DEV. No new fit, payload access, or economic evaluation is admitted.",
+  "observed_utc": "2026-12-14T09:51:43.853717+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "H4_NATIVE_STATE_LEVEL_COMPLETE",
+  "status": "TURN_QUIET_REFERENCE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
