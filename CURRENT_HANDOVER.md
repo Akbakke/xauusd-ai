@@ -1129,6 +1129,44 @@ toppminne, med to juni-arkiver og null nye fits eller forwards.
 RESULT d997bcd9, TERMINAL b902ef4b, SOURCE 7e30afb6 og FINAL
 2e243ae9. Engangsporten er lukket. TEST er forseglet.
 
+## Full-dagsfasit på den frosne januar–mai-aksen
+
+Kontroll 001 prosjekterte samme 28 335 modne issues som den
+frosne fem-TF-cachen. Begge fysiske radakser stemte eksakt.
+Alle fem tidsrammer og alle 288 horisonter har aktivitets- og
+sidefasit, kompakt første vendings-ID og tidspunkt, samt kjent
+risikotid. Ti blokker på høyst 4 096 rader brukte hver måneds
+eksklusive slutt. Alle fem tidligere endepunkter matchet
+eksakt kilde-ID, observerbarhet og aktivitets-/sidemasker.
+FSM-prefikset før juni ble bygd én gang med ekte
+forhistorikk. Den eneste leste datapakken var før-TEST-tapen.
+
+| Gjenbrukt DEV | Issues | D1 +1 440 min QUIET / kjent aktivitet | D1 QUIET-par over hele domenet | Unike D1-vendinger innen +1 440 min |
+| --- | ---: | ---: | ---: | ---: |
+| Januar | 5 766 | 0 / 4 360 | 0 | 36 |
+| Februar | 5 490 | 0 / 3 066 | 16 440 | 13 |
+| Mars | 5 816 | 0 / 4 307 | 2 705 | 20 |
+| April | 5 520 | 0 / 3 556 | 12 750 | 4 |
+| Mai | 5 743 | 0 / 4 117 | 0 | 9 |
+
+På D1 ga +1 440 minutter null QUIET på 19 406 kjente
+aktivitetsutfall. Hele domenet har 31 895 QUIET-par på
+kortere horisonter av 6 164 073 kjente overlappende
+issue–horisont-par. Dermed varierer støtten med horisont
+og måned. Ved +1 440 er QUIET-rangering udefinert. M5,
+M15, H1 og H4 har begge aktivitetsklasser på sine native
+horisonter i hver måned. Risikosensur og ukjent
+utstedelsesretning er egne tellere på alle horisontene.
+
+RESULT 7b6042d9, kompakt arkiv 22b72792, TERMINAL 6f3ca338,
+SOURCE 66444bce og FINAL 262ff362. Ingen fit eller modellevaluering.
+41,2 s CPU og 2,20 GiB toppminne på boot 50. En feilaktig
+feltsti i det ytre admisjonsskriptet stanset før claim. Feltstien
+ble rettet, og den verifiserte preflighten ble gjenbrukt
+innen gyldig tidsvindu. 34 kilde-/akse-kontroller i
+kvalifikasjonen og 61 beståtte fokuserte regresjonstester
+inkludert den eksisterende target-suiten. TEST er forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1157,14 +1195,15 @@ fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Plan 004 måler
 første vending og QUIET på gjenbrukt juni-DEV mot en kausal
-nåtilstandsreferanse. Bevar alle fem TF. Neste avgrensede
-kontroll beholder første bekreftede hendelse og sensur fra den
-kanoniske fasiteieren i den eksisterende januar–mai-projeksjonen.
-Mål D1-QUIET-støtten på samme akse før en rangeringspåstand.
-Bruk frosne fem-TF-representasjoner og bind en direkte
-vendings-/QUIET-prognose på tidligere modne TRAIN-folder mot
-samme referanser. Egen engangsadmisjon kreves. Ingen ny
-nyttelast, fit eller økonomisk skåring er innrømmet.
+nåtilstandsreferanse. Januar–mai-fasiten er nå projisert og
+hashbundet til den eksakte frosne fem-TF-cachen. Neste
+kontroll binder én direkte vendings- og QUIET-prognose
+på modne historiske folder etter donor-cutoff. Sammenlign
+mot fold-frossen grunnrate og nåtilstandsreferanse. Bevar
+alle fem TF og alle 288 skåringshorisonter, og rapporter
+D1-støtte og UNKNOWN eksplisitt. Egen engangsadmisjon
+kreves. Ingen ny nyttelast, fit eller økonomisk skåring
+er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

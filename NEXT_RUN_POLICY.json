@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "TURN_QUIET_REFERENCE_COMPLETE",
+    "current_activity": "LATER_FULL_DAY_TARGETS_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "TURN_QUIET_REFERENCE_COMPLETE",
+      "current_stage": "LATER_FULL_DAY_TARGETS_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2173,6 +2173,10 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/RESULT.json",
           "sha256": "ae3868b91d2ed267a73c790686c7338d8da763289bec4455aac2684787e111c5"
         },
+        "later_full_day_targets": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/RESULT.json",
+          "sha256": "7b6042d95133bb7129b72818b42ee1b48326dd9c19b2297095645b2de4046281"
+        },
         "matched_five_tf_history_order": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/RESULT.json",
           "sha256": "786d22ca0893f028bc7ba1ae9703e033c9648fd4a4f8f9a5ebeb5f3e6e76f5a5"
@@ -2763,7 +2767,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the matched full-day first-turn/QUIET comparison over 288 leads and five TF. Extend the existing chronological Jan\u2013May target projection by retaining the canonical first-confirmation fields on its exact frozen all-TF axes. Bind a direct frozen-representation head against the now-state reference on earlier mature OOF support, conditional on measured turn/quiet gaps. June remains reused DEV. No new fit, payload access, or economic evaluation is admitted.",
+      "next_action": "Use the frozen full-day January\u2013May labels with the matching immutable ordered native representation. Prebind one post-donor chronological residual readout for first turn and QUIET against fold-frozen base frequency and causal own-state references. Keep all five TF, all 288 evaluation leads and distinct UNKNOWN; D1 activity reports its genuine class support. No new fit, payload access, or economic evaluation is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2794,7 +2798,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T09:51:43.853717+00:00",
+      "observed_utc": "2026-12-14T10:01:20.626313+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3179,7 +3183,7 @@
         },
         "training_authorized": false
       },
-      "status": "TURN_QUIET_REFERENCE_COMPLETE",
+      "status": "LATER_FULL_DAY_TARGETS_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_reference_boot_control": {
         "FINAL_backup": {
@@ -3269,16 +3273,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004/TERMINAL.json",
-      "sha256": "b902ef4b9e1d3616f83f24f1876ac4b9d1b81c1d800fd182eb78ab5515905b8e"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/TERMINAL.json",
+      "sha256": "6f3ca338f248b5797e839fe9208595e7737059df3f4a3d7ba60c93a7594d15f3"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective DEV and economic decision value remain unproven."
+      "First-turn and QUIET readout generalization, independent prospective DEV and economic value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Five TF full-day, strict mature TRAIN prefix, archived original June DEV.",
+    "latest_terminal_evidence_scope": "Retained January\u2013May 2026 reused DEV full-day truth, all five TF and 288 leads, no model activity.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_archived_full_day_turn_quiet_causal_reference",
-    "observed_utc": "2026-12-14T09:51:43.853717+00:00",
+    "latest_terminal_role": "offline_exact_frozen_axis_full_day_targets",
+    "observed_utc": "2026-12-14T10:01:20.626313+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3406,7 +3410,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "TURN_QUIET_REFERENCE_COMPLETE",
+    "status": "LATER_FULL_DAY_TARGETS_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4164,6 +4168,44 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/TERMINAL.json",
       "sha256": "b4924e91f6e6ba3ff9cc317d3de41c63d03c5a60a8c80ac8acf2e73fbccd7b37"
+    }
+  },
+  "m5_full_day_later_targets_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001_FINAL.receipt.json",
+      "sha256": "262ff362fc4d2741cbef016fd09cc84cae7e861a359c63f4ba77e253481aaee2"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001_SOURCE.receipt.json",
+      "sha256": "66444bced1b52a95db121c5683e5463c6b65b9b2d7816a877390b564100213b4"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001_PLAN.json",
+      "sha256": "b5dfa2475a0665b1e3e6a540ab8e8551d0a99c156b2d29fb0b4da33a1f9dbdb0"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001_PREFLIGHT.json",
+      "sha256": "07e8c3a891a50f5f6a360091f54ffda2e661d5e032154cf660d74ef8fe4e24a8"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/RESULT.json",
+      "sha256": "7b6042d95133bb7129b72818b42ee1b48326dd9c19b2297095645b2de4046281"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "target_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+      "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/TERMINAL.json",
+      "sha256": "6f3ca338f248b5797e839fe9208595e7737059df3f4a3d7ba60c93a7594d15f3"
     }
   },
   "m5_full_day_turn_quiet_reference_20261214_001": {
@@ -5701,14 +5743,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the matched full-day first-turn/QUIET comparison over 288 leads and five TF. Extend the existing chronological Jan\u2013May target projection by retaining the canonical first-confirmation fields on its exact frozen all-TF axes. Bind a direct frozen-representation head against the now-state reference on earlier mature OOF support, conditional on measured turn/quiet gaps. June remains reused DEV. No new fit, payload access, or economic evaluation is admitted.",
-  "observed_utc": "2026-12-14T09:51:43.853717+00:00",
+  "next_action": "Use the frozen full-day January\u2013May labels with the matching immutable ordered native representation. Prebind one post-donor chronological residual readout for first turn and QUIET against fold-frozen base frequency and causal own-state references. Keep all five TF, all 288 evaluation leads and distinct UNKNOWN; D1 activity reports its genuine class support. No new fit, payload access, or economic evaluation is admitted.",
+  "observed_utc": "2026-12-14T10:01:20.626313+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "TURN_QUIET_REFERENCE_COMPLETE",
+  "status": "LATER_FULL_DAY_TARGETS_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
