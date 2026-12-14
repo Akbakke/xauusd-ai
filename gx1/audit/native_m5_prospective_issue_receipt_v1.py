@@ -147,15 +147,24 @@ def verify_issued_receipt(issued, receipt, *, expected_receipt_sha256):
         _verify_row(row, arrays, index)
 
 
+def _frozen_issued(issued):
+    arrays = _issued_layout(issued)
+    frozen = {**_METADATA, **{key: value.copy(order="C") for key, value in arrays.items()}}
+    for key in arrays:
+        frozen[key].flags.writeable = False
+    return frozen
+
+
+def _score_frozen_issued(frozen, receipt, *, expected_receipt_sha256, load_mature_labels):
+    verify_issued_receipt(frozen, receipt, expected_receipt_sha256=expected_receipt_sha256)
+    return turn.score_issued(load_mature_labels(), frozen)
+
+
 def score_verified_issued(issued, receipt, *, expected_receipt_sha256, load_mature_labels):
     """Score held forecast bytes only after the authenticated receipt passes.
 
     The deferred loader belongs to the policy-admitted maturity phase. It must
     independently verify the target owner, exact maturity and TEST disjointness.
     """
-    arrays = _issued_layout(issued)
-    frozen = {**_METADATA, **{key: value.copy(order="C") for key, value in arrays.items()}}
-    for key in arrays:
-        frozen[key].flags.writeable = False
-    verify_issued_receipt(frozen, receipt, expected_receipt_sha256=expected_receipt_sha256)
-    return turn.score_issued(load_mature_labels(), frozen)
+    return _score_frozen_issued(_frozen_issued(issued), receipt, expected_receipt_sha256=expected_receipt_sha256,
+                               load_mature_labels=load_mature_labels)

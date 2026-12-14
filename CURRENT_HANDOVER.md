@@ -1802,6 +1802,19 @@ målinnlasting. Da mållasteren endret de innsendte
 prognosearrayene, brukte skåreren den verifiserte kopien.
 81 fokuserte syntetiske tester besto i capped CPU.
 
+Månedsporten avstemmer fem forhåndsbundne, sammenhengende
+UTC-kalendermåneder. Den beregner hver måneds forventede
+M5-lukkinger fra eksisterende ukestenging på barstart.
+Felles modning krever at +1 440 minutter ender strengt før
+månedsgrensen. Prognoseaksen og de attesterte manglene må
+til sammen dekke alle kvalifiserte slots én gang. En
+utstedt UNKNOWN-start beholdes separat. En måned uten
+prognoser beholdes med null skåringsstøtte. Ingen fasit
+lastes ved uavklart dekning eller modning. Det eksakte
+målbevisets hash går til mållasteren. 98 fokuserte
+syntetiske tester besto i capped CPU, blant annet
+grensene ved ukestenging i vinter- og sommertid.
+
 Kildeeieren må fortsatt attestere førstetilgjengelighet,
 separat TEST-medlemskap og kompatibilitet for ny
 akse. Kjøringsplanen må binde disse bevisene og et

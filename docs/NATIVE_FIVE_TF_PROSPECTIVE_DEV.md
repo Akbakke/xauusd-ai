@@ -225,12 +225,13 @@ krever at nåtilstanden samsvarer med de kanoniske
 feltene ved samme issue. Ukjent startretning har NaN
 i alle tre kurver.
 
-Den planlagte skåringsfasen bruker `score_verified_issued`
-i [gx1/audit/native_m5_prospective_issue_receipt_v1.py](../gx1/audit/native_m5_prospective_issue_receipt_v1.py).
-Kjøringsplanen må binde den autentiserte kvitteringens
-digest uavhengig av de innsendte prognosebytene. Kvitteringen
-binder frossen fit, kildebevis, klokkevitne, komplett pakke
-og byteidentitet for hver publisert utstedelse. Månedsfilen
+Den planlagte skåringsfasen bruker `score_month` i
+[gx1/audit/native_m5_prospective_month_score_v1.py](../gx1/audit/native_m5_prospective_month_score_v1.py).
+Kjøringsplanen må binde kalender, dekningsbevis og
+autentisert utstedelseskvittering uavhengig av de
+innsendte prognosebytene. Kvitteringen binder frossen
+fit, kildebevis, klokkevitne, komplett pakke og
+byteidentitet for hver publisert utstedelse. Månedsfilen
 samler de samtidige publiseringskvitteringene per issue.
 
 For hver TF skal kildens bekreftede førstetilgjengelighet
@@ -244,14 +245,27 @@ Publiseringsintervallets øvre grense må ligge strengt før
 Klokkevitnet må bindes til byteidentiteten etter varig
 publisering. En lokal filtid alene gir ingen slik attest.
 
-Først etter verifisert kvittering kan den avgrensede
-målinnlastingen kalles. Den må fortsatt verifisere
-uavhengig medlemskap, målidentitet og eksakt modning.
-Tallkjernen `score_issued` skårer de holdte F64-logitene
-med de kanoniske maskene. Den gjenskapte den eksisterende
-M15-rapporten på den syntetiske paritetskontrollen.
-Månedens komplette utstedelsesakse og eventuelle
-inputmangler må fortsatt attesteres av kjøreruten.
+Den frosne kalenderen angir fem sammenhengende UTC-måneder.
+Forventede utstedelser kommer fra femminuttersrutenettet
+med den kanoniske ukestengingen brukt på barstart. Et issue
+er kvalifisert for hele kurven når issue +1 440 minutter
+ligger strengt før månedsslutt. Umogne slots er synlige i
+månedsregnskapet. Hver kvalifisert slot må forekomme én
+gang, enten i prognosepakken eller i det uavhengig
+attesterte regnskapet over manglende eller sene inputs
+og utstedelser uten publiseringsbevis. En publisert
+UNKNOWN-start er en egen tellbar utstedelse. En måned
+uten utstedelser beholdes i regnskapet uten skår.
+
+Først etter avstemt dekning, attestert observasjon fram
+til den eksklusive månedsgrensen og verifisert
+utstedelseskvittering får den avgrensede mållasteren
+kalle den bundne målpakken. Mållasteren får hash for det
+eksakte målbeviset og må autentisere målidentitet,
+kildeobservasjon og TEST-disjunkt medlemskap. Tallkjernen
+`score_issued` skårer de holdte F64-logitene med de
+kanoniske maskene. Syntetisk kontroll gjenskapte den
+eksisterende M15-rapporten etter dekningskontrollen.
 
 Skår én gang per måned. Krev ingen refit,
 skaleringstilpasning eller terskelendring etter frys.
