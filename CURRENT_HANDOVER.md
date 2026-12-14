@@ -823,6 +823,57 @@ RESULT 4c91b099, FROZEN_FITS 2ea64900,
 TERMINAL b4924e91, SOURCE 0760d165 og FINAL 59c23640.
 Én kjøring forbrukt. Porter lukket, TEST forseglet.
 
+## Frosne representasjonsblokker, 14.12.2026
+
+Den komplette readouten gjenskapte alle arkivskårer eksakt.
+Én blokk om gangen ble satt til sitt fold-fryste fit-middel,
+med uendret felles encoder, koeffisienter og fasitstøtte. Begge
+historikkarmene ble målt i 2023–2025 og i fem senere måneder.
+Aktivitet og QUIET ble holdt fast. UNKNOWN var uendret.
+Ingen fit, modellforwards eller nye utstedelser. Tabellen viser
+økning i side-log loss ved å utelate blokken i ordnet arm,
+januar–mai samlet. Positivt fortegn betyr at blokken bidro.
+
+| Prognosemål | M5-blokk | M15-blokk | H1-blokk | H4-blokk | D1-blokk |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M5 | +0.00017391 | +0.00022162 | +0.00021946 | +0.00023590 | +0.00025199 |
+| M15 | +0.00016767 | +0.00019759 | +0.00019271 | +0.00019762 | +0.00020517 |
+| H1 | +0.00013131 | +0.00007271 | +0.00007369 | +0.00008038 | +0.00012857 |
+| H4 | +0.00021022 | +0.00012479 | +0.00023539 | +0.00042027 | −0.00003362 |
+| D1 | −0.00019103 | +0.00002751 | +0.00038724 | −0.00082967 | +0.00076844 |
+
+Alle fem blokkene bidro positivt til M5-log loss i alle tre
+historiske folder og samlet senere DEV, i begge armer.
+Særlig M15 og H1 viste skiftende blokkbidrag mellom historiske
+folder og senere DEV. Alle fem blokker bidro positivt til
+samlet senere log loss for M5, M15 og H1 i begge armer.
+Alle enkeltutelatelser beholdt samlet gevinst mot persistens
+på disse tre målene. Det er avhengighet i den frosne
+readouten. Hver blokk inneholder delt kontekst på tvers av
+rå tidsrammer. Blokkeffektene kan ikke summeres som
+uavhengige bidrag.
+
+Ingen enkeltutelatelse reddet H4 eller D1 mot persistens.
+Beste ordnede H4-variant i denne etterfølgende diagnosen
+forbedret retnings-log loss fra −0,000333 til −0,000299 mot
+persistens. Beste D1-variant gikk fra −0,058096 til −0,057266.
+Det forklarer bare en liten del av forskjellen.
+
+Eksakt Brier-dekomponering fra RESULT 4c91b099 på samme
+kjente aktive støtte gir H4s tap mot persistens +0,000078
+som +0,002014 i kvadrert nivåfeil og −0,001936 sentrert.
+Mars hadde også dårligere rangering, AUC 0,49720 mot 0,52337.
+April og mai hadde bedre sentrert feil og større nivåfeil.
+For D1 lå 0,024004 av Brier-tapet på 0,027297 i den
+sentrerte delen, 88 %. D1-AUC var 0,47882 mot 0,56355.
+Den separate provider-D1-kontrollen viste også større
+sentrert feil enn nivåfeil.
+
+Jobbtid 132,6 s på én CPU-tråd, minnetopp 5,77 GiB.
+RESULT 14994f74, TERMINAL 8a7494b9,
+SOURCE 2381dad2 og FINAL 24c6b443.
+Én kjøring forbrukt. Porter lukket, TEST forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -834,15 +885,16 @@ kvalifiserte ingen forbedret sideprognose. Bevar den frosne
 modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
 De seks parede residual-fits er frosset og skåret. Bevar
 de målte M5/M15-gevinstene og det negative ordensutfallet.
-Neste konkrete mekanisme er hvert tidsrammehodets bidrag
-fra de fem native representasjonsblokkene. Ved eventuell
-innrømmet replay, bruk eksisterende koeffisienter og
-normalisering. Sett én normalisert blokk om gangen til
-fit-middel og gjenbruk begge armenes identiske støtte.
-Felles native kontekst betyr at dette måler avhengighet i
-den frosne readouten. Det er ikke en utelatelse av rå
-tidsramme, og det gjøres uten refit eller ny forward.
-Ingen slik replay eller ny fit er innrømmet.
+Blokkdiagnosen er ferdig. Neste avgrensede kontroll er
+om D1s mål og kjente støtte forklarer tapet. Hold ordnet
+readout og persistensprognosen frosset. Skår den rullende
+fasiten på hele støtten og på fysisk matchet felles støtte,
+og bytt kun fasiten til neste hele providerbar på de
+felles radene. Arkivert observabilitet viser 6 936 slike
+senere rader og 1 341 sideforskjeller. Vekting per utstedelse
+og per ekte providerbar, QUIET og UNKNOWN rapporteres
+separat. Det er en følsomhetskontroll av fasiten, uten refit.
+Ingen ny nyttelast eller fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
