@@ -201,12 +201,22 @@ D1_PROVIDER_SIDE_CONTRAST_BOOT = BootContext(
 )
 
 
+H4_STATE_LEVEL_BOOT = BootContext(
+    "M5_H4_NATIVE_STATE_LEVEL_20261214_001",
+    {"path": str(EVIDENCE / "M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002" / "TERMINAL.json"),
+     "sha256": "e9b43a74f8819e609eecdcbdbd2b3b8a2a3a608d4e6703280d1298bbb0984069"},
+    {"path": str(D1_PROVIDER_SIDE_CONTRAST_BOOT.post_path),
+     "sha256": "40250c29e6c142ec4d2e8ac7b445a13fa2cd141789aeb0e45ec22abaa6261e79"},
+    "h4_native_state_level_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
                       FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT,
                       H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT, FROZEN_SEQUENCE_READOUT_BOOT,
-                      D1_PROVIDER_SIDE_CONTRAST_BOOT),
+                      D1_PROVIDER_SIDE_CONTRAST_BOOT, H4_STATE_LEVEL_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
