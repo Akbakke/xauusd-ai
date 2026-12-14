@@ -11,8 +11,9 @@ TIMEFRAME_INDEX = score.TIMEFRAMES.index(TIMEFRAME)
 NATIVE_LEAD = score.NATIVE_LEADS[TIMEFRAME]
 NATIVE_INDEX = score.HORIZONS.index(NATIVE_LEAD)
 ISSUED_KEYS = {"timeframe", "arms", "horizons_minutes", "issue_ns", "source_rows",
-               "direction_known", "current_up", "logits"}
-TARGET_KEYS = ("source_rows", "current_direction_known", "issue_direction_known", "current_up",
+               "direction_known", "current_up", "current_activity", "current_activity_known",
+               "state_code", "logits"}
+TARGET_KEYS = ("source_rows", "issue_direction_known", *score.prior.CURRENT_KEYS,
                "first_event_observed", "first_event_time_ns", "first_event_source_rows",
                "first_event_id", "risk_known_through_ns")
 
@@ -42,8 +43,12 @@ def _join(labels, issued):
     _need(set(issued) == ISSUED_KEYS and issued["timeframe"] == TIMEFRAME
           and tuple(issued["arms"]) == score.ARMS
           and tuple(issued["horizons_minutes"]) == score.HORIZONS, "EXACT_FORECAST_AXES")
+    state_code = score.prior.own_state(labels, TIMEFRAME_INDEX)
     for key, expected in (("issue_ns", issue), ("source_rows", source),
-                          ("direction_known", mode), ("current_up", up)):
+                          ("direction_known", mode), ("current_up", up),
+                          ("current_activity", labels["current_activity"][:, TIMEFRAME_INDEX]),
+                          ("current_activity_known", labels["current_activity_known"][:, TIMEFRAME_INDEX]),
+                          ("state_code", state_code)):
         values = score.existing._array(issued, key, expected.shape, expected.dtype)
         _need(np.array_equal(values, expected), "ISSUE_JOIN:" + key)
     logits = score.existing._array(issued, "logits", (len(score.ARMS), len(issue), len(score.HORIZONS)),
@@ -55,6 +60,8 @@ def score_issued(labels, issued):
     """Score F64 cumulative logits in arm, issue, horizon order.
 
     An issue with UNKNOWN start direction has NaN for every arm and lead.
+    The issued activity, observation mask and canonical state code must match
+    the current state at the exact issue, independently of the known side.
     The caller authenticates the immutable issue batch, its time of publication,
     and the identity, disjointness and maturity of the admitted target rows.
     """

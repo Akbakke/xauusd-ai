@@ -23,7 +23,10 @@ def _issued_case():
     issued = {
         "timeframe": prospective.TIMEFRAME, "arms": legacy.ARMS, "horizons_minutes": legacy.HORIZONS,
         "issue_ns": labels["issue_ns"].copy(), "source_rows": labels["source_rows"].copy(),
-        "direction_known": mode.copy(), "current_up": labels["current_up"][:, j].copy(), "logits": logits,
+        "direction_known": mode.copy(), "current_up": labels["current_up"][:, j].copy(),
+        "current_activity": labels["current_activity"][:, j].copy(),
+        "current_activity_known": labels["current_activity_known"][:, j].copy(),
+        "state_code": states.copy(), "logits": logits,
     }
     return labels, reference, eta, issued
 
@@ -53,12 +56,37 @@ def test_exact_frozen_curve_score_matches_legacy_for_all_metrics(monkeypatch):
     ("source_rows", lambda values: values + 1, "ISSUE_JOIN:source_rows"),
     ("direction_known", np.logical_not, "ISSUE_JOIN:direction_known"),
     ("current_up", np.logical_not, "ISSUE_JOIN:current_up"),
+    ("current_activity", np.logical_not, "ISSUE_JOIN:current_activity"),
+    ("current_activity_known", np.logical_not, "ISSUE_JOIN:current_activity_known"),
+    ("state_code", lambda values: values.astype(np.int64), "HEADER:state_code"),
     ("logits", lambda values: values.astype(np.float32), "HEADER:logits"),
 ])
 def test_rejects_incompatible_issued_batch(key, change, error):
     labels, _, _, issued = _issued_case()
     issued[key] = change(issued[key])
     with pytest.raises(ValueError, match=error):
+        prospective.score_issued(labels, issued)
+
+
+@pytest.mark.parametrize("key", ("current_activity", "current_activity_known", "state_code"))
+def test_rejects_missing_current_state_header(key):
+    labels, _, _, issued = _issued_case()
+    del issued[key]
+    with pytest.raises(ValueError, match="EXACT_FORECAST_AXES"):
+        prospective.score_issued(labels, issued)
+
+
+def test_rejects_wrong_state_code_with_same_known_up_side_before_scoring(monkeypatch):
+    labels, _, _, issued = _issued_case()
+    assert issued["direction_known"][0] and issued["current_up"][0]
+    assert issued["state_code"][0] == legacy.prior.STATE_AXIS.index("QUIET")
+    issued["state_code"][0] = legacy.prior.STATE_AXIS.index("UP")
+
+    def reject_scoring(*args, **kwargs):
+        pytest.fail("A mismatched current state must fail before scoring")
+
+    monkeypatch.setattr(legacy, "_add_scores", reject_scoring)
+    with pytest.raises(ValueError, match="ISSUE_JOIN:state_code"):
         prospective.score_issued(labels, issued)
 
 

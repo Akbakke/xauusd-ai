@@ -1762,22 +1762,39 @@ fa55cbb5 og FINAL a6f45bae. Null senere fit, native fit,
 native forwards eller TEST. Engangsplan forbrukt og
 treningsportene lukket.
 
-## Skåring av allerede utstedte M15-kurver
+## Utstedelse og skåring av frosne M15-kurver
 
-Den eldre utviklingskontrollen gjenberegnet kurvene etter
-at fasiten var åpnet. For separat prospektiv bekreftelse
-kan den nye skåreren lese de tre F64-kurvene fra utstedelsen
-direkte. Den krever identiske utstedelsestider, kilderader
-og startretning i prognosepakken og fasiten. Alle 288
-horisonter, sensur, UNKNOWN, +15-rangering for OPP- og
-NED-start og deduplisert hendelsesfangst bruker samme
-skåringsregler. Hele M15-rapporten ble gjenskapt eksakt
-på den syntetiske kontrollen med gjenberegning sperret.
+Paritetsvitnet hentet nåtilstanden fra målarkivet. Den
+prospektive utstedelsesfunksjonen henter nå de fire
+nåtilstandsmaskene fra den kausale tilstandsmaskinen for
+alle fem TF. Den binder tidspunkt og kilderad fra
+encoderen til siste observerte M5-lukking og avviser
+fremtidige ATR-klokker. Den frosne M15-funksjonen gir
+samme tre kurver fra dette prefikset uten moden fasit.
+Syntetiske fortsettelser med motsatt +15-vendingsutfall
+ga bitlike kurver ved samme prefiks. Hver av de fem
+encoderstrømmene påvirket den syntetiske kandidaten med
+referansekurvene faste. QUIET med ukjent startretning
+ga ingen kurve.
 
-Funksjonen er klargjort for den planlagte skåringsfasen.
-Kilde- og kjøringsbinding, bevis på første tilgjengelighet,
-prognosepublisering før modning og egen innrømmelse
-gjenstår. Ingen prospektiv utstedelse er gjort.
+Skåreren bruker de tre utstedte F64-kurvene direkte.
+Den krever eksakt issue, kilderad, aktivitetsmaske,
+startretning og kanonisk nåtilstandskode før skåring.
+En endret tilstandskode med samme kjent OPP-retning
+blir avvist. Hele den syntetiske M15-rapporten ble
+gjenskapt med kurveberegning sperret. Alle 288
+horisonter, sensur, UNKNOWN, +15-rangering for OPP-
+og NED-start og deduplisert hendelsesfangst beholder
+de opprinnelige skåringsreglene. I ende-til-ende-testen
+ble samme utstedte pakkebyter skåret mot begge senere
+fasiter med eksakt log loss fra de lagrede logitene.
+91 fokuserte tester besto i capped CPU.
+
+Kildeeieren må fortsatt attestere førstetilgjengelighet,
+separat TEST-medlemskap og kompatibilitet for ny
+akse. Kjøringsbinding og prognosepublisering før
+modning kommer i en egen innrømmelse. Ingen ny
+markedsutstedelse eller trening er gjort.
 
 ## M15-vendingsrangering innen uke og startretning
 

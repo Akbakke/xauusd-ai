@@ -192,12 +192,17 @@ Når prognosen utstedes, må nåtilstand, bekreftet
 startretning og deres kjente masker følge samme kausale
 cutoff. Paritetsvitnet leste de fire nåtilstandsfeltene
 fra arkivet som også inneholder den modne fasiten. Den
-prospektive utstedelsesruten må hente disse feltene
-direkte fra den kausale tilstandsmaskinen på lukkede
-barer ved issue, med eksakt kildeakse og ATR-klokke.
-Ukjent retning har ingen gjettet side. Kildebeviset og
-den fysiske paritetskjeden må være kvalifisert før
-kalenderen får et første issue.
+prospektive funksjonen `forecast_issue` henter disse
+feltene direkte fra den kausale tilstandsmaskinen
+på lukkede barer. Den krever eksakt encoderakse,
+kilderad og ATR-klokke ved siste observerte lukking.
+To syntetiske fortsettelser med motsatt vendingsutfall
+ga bitlike kurver fra prefikset. Ukjent retning gir
+ingen kurve. Kalleren må attestere encoderens
+faktiske inputversjon for alle fem TF. Den eksisterende
+databyggingen har fortsatt før-TEST-kildegrensen.
+Kildebeviset og den fysiske paritetskjeden må være
+kvalifisert før kalenderen får et første issue.
 
 ## Kjøringsrekkefølge og utdata
 
@@ -213,8 +218,12 @@ For M15-vending publiseres kandidat, prior og nåtilstand i
 samme pakke. Ta F64-feltene `prefix_prior_logit`,
 `own_state_logit` og `logit` fra utstedelsesfunksjonen
 i den rekkefølgen. Behold alle 288 horisonter, eksakt
-utstedelsesakse og kilderad, samt kjent startretning
-og OPP-maske. Ukjent startretning har NaN i alle tre kurver.
+utstedelsesakse og kilderad. Ta med de fire M15-maskene
+for kjent aktivitet, aktivitet, kjent startretning og
+OPP, samt kanonisk `state_code` som int8. Skåreren
+krever at nåtilstanden samsvarer med de kanoniske
+feltene ved samme issue. Ukjent startretning har NaN
+i alle tre kurver.
 
 Skåringsfasen kan bruke `score_issued` i
 [gx1/audit/native_m5_prospective_turn_score_v1.py](../gx1/audit/native_m5_prospective_turn_score_v1.py)
