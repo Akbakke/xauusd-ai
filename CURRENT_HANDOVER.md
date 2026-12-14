@@ -1557,6 +1557,44 @@ TERMINAL 38d19592, SOURCE 1c73c958 og FINAL 48894289.
 Engangsplan forbrukt, null senere fit, native fit,
 native forwards eller TEST. Treningsportene er lukket.
 
+## M15 QUIET med én vekt per horisont
+
+Båndvektene og begge kalibrerte foreldreprognoser ble
+beholdt som frosne sammenligninger. Den nye armen lærte
+én konveks vekt på featuremodellen per horisont med
+samme tap, straff og 70 657 modne 2025-issues. Alle
+288 optima besto uavhengig F64-KKT-kontroll. Den største
+restgradienten var 1,46e−11. 127 vekter ble null, 125 ble
+én. Vektene for +10 og +15 ble 0 og 0,77778, mot den
+tidligere fellesvekten 0,24728. Frysen ble lest tilbake
+før 2026-radene åpnet. De ni tidligere prognosearmene
+matchet 111 762 arkivmålinger.
+
+| Januar–mai DEV, M15 QUIET | Log loss, alle 288 | Brier, alle 288 | Log loss, +15 min | Brier, +15 min |
+| --- | ---: | ---: | ---: | ---: |
+| Native med frosset helning | 0,297115 | 0,079889 | 0,288498 | 0,078338 |
+| Fem faste horisontbånd | 0,296537 | 0,079774 | 0,289022 | 0,078435 |
+| Én vekt per horisont | 0,296390 | 0,079746 | 0,288530 | 0,078337 |
+
+Vekt per horisont slo båndarmen på begge proper scores
+samlet. Over alle 288 vant den bare april og mai.
+Ved +15 vant den januar, februar, april og mai.
+Mot den frosne native helningsarmen var +15 Brier
+0,000001 lavere, mens log loss var 0,000032 høyere.
+Begge proper scores bedret seg mot helningsarmen i én
+av fem måneder ved +15. AUC var 0,65781 mot 0,61276
+for den kalibrerte nåtilstandsarmen. Rangeringen besto
+samlet og for kjent OPP- og NED-start. UNKNOWN beholdt
+egen støtte. Full utviklingsport bestod ikke.
+
+CPU-kjøring 40,13 s og 3,20 GiB toppminne. 23 fokuserte
+tester besto. Windows og WSL verifiserte boot 54 → 55,
+DISPATCH 3b415522 og POSTBOOT 3caa030c. RESULT
+ab0bedf8, FROZEN_LEAD_BLEND 8577911e, TERMINAL
+f6a81a2c, SOURCE 617d0f8a og FINAL ead45815. Én
+engangsplan forbrukt, null senere fit, native fit,
+native forwards eller TEST. Treningsportene er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1604,12 +1642,12 @@ Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
 M15-QUIETs frosne nivå- og helningsfit reduserte
 skjevheten og bedret +15 mot matchet nåtilstand i fire
-måneder. De frosne båndvektene bedret begge proper scores
-over alle 288. Det gjenstående +15-tapet mot native
-må tolkes sammen med at +10 og +15 deler vekt, mens
-foreldrene gir ulike resultater ved de to horisontene.
-Bevar hele prognosedomenet, felles fasit og kronologisk
-fit i videre diagnose.
+måneder. Én vekt per horisont bedret samlede QUIET-skårer.
+Forbedringen over båndmodellen i hele domenet holdt i
+to av fem måneder. Ved +15 stod et lite log loss-tap
+mot native igjen, og den frosne first-turn-kandidaten
+beholdes. Bevar hele prognosedomenet, felles fasit og
+kronologisk fit i videre diagnose.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Kjøringsportene er lukket.
