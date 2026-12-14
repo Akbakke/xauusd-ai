@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "D1_FROZEN_LABEL_SWAP_COMPLETE",
+    "current_activity": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,60 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "D1_FROZEN_LABEL_SWAP_COMPLETE",
+      "current_stage": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
+      "d1_provider_side_contrast_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
+          "sha256": "c347d85c19719ba0a08aee88ebcb473418b554e39e7c7c053acf4cfbc1777f3c"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_SOURCE.receipt.json",
+          "sha256": "c499c61cb1b862e0c4644eed2ff72746b0f3bd9856ec5c8b750ec5494322279f"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "40250c29e6c142ec4d2e8ac7b445a13fa2cd141789aeb0e45ec22abaa6261e79"
+        },
+        "claimed_invocations": 1,
+        "completed_invocations": 1,
+        "dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "2882f45e6fdb98eb478c18fc1ff9b6321b8ff3d79a044a3de208da38d3f3f8f2"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_HOST_SCOPE.json",
+          "sha256": "d759e8dc1b6f16cd66f5c7e880d7d922bfbcc12ad8a9fd73ed9a303696a3b389"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_PLAN.json",
+          "sha256": "b4ec28e3cc2d0f23e90492d5022d86923e83fa643f7c519b5a71f8085e0ca758"
+        },
+        "pre_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+          "sha256": "ab40caf1fb3ad5690dd1e88082ac3c9b18cb540df127fdac9ca91e8e7a32a260"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "082b489df38929057e082894b09cfb097d6bd497257fe643729b675fb6d105b2"
+        },
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/RESULT.json",
+          "sha256": "52101c981b30f44fc4ecd260b0e82c82a7a5466087d350a760fd7b528143c9a2"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_SCOPE.json",
+          "sha256": "32037fc6885a5024d47d18c708880e1ec2ff010521975765d4bab9f4e1c47544"
+        },
+        "status": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/TERMINAL.json",
+          "sha256": "e2c2341a3d8b9b8cb5ee7404beb66c365ca2d26e2350a31f45122371e48e2530"
+        },
+        "training_authorized": false
+      },
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2003,6 +2056,16 @@
           "sha256": "c15f7c30aecc646030b3b4bf79651b52a99217092e407c93fd7d17326c0c2559"
         },
         "context_interaction_qualified_timeframes": [],
+        "d1_provider_side_matched_solver_all_six_converged": true,
+        "d1_provider_side_native_qualified": false,
+        "d1_provider_side_representation_contrast": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/RESULT.json",
+          "sha256": "52101c981b30f44fc4ecd260b0e82c82a7a5466087d350a760fd7b528143c9a2"
+        },
+        "d1_provider_side_representation_frozen_fit": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/FROZEN_FITS.json",
+          "sha256": "f578d2b3bdb8cb59a191fddeab3d9dc3b50233f29daf16a1605a65a1bd9d5225"
+        },
         "economic_edge_proven": false,
         "five_timeframe_diagnostic": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_DIRECTION_LINKS_20261213_001/RESULT.json",
@@ -2623,7 +2686,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one matched provider-D1 conditional-side contrast of frozen native five-TF representations versus genuine feature projections on identical post-donor mature prefixes with bar weights and frozen references. Hold the activity and QUIET probabilities fixed, require matched solver convergence, freeze before reused later DEV. No payload or fit is admitted and untouched prospective DEV still needs separately qualified source provenance.",
+      "next_action": "Bind an independent future DEV validation contract for all five timeframes with a source readiness and pre-issue as-of proof, frozen references and targets, and a physically separate sealed TEST. Preserve qualified reused-DEV M5/M15 evidence and the incomplete H4/D1 rank criteria. No new data access, fit or economic test is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2654,7 +2717,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T08:23:23.598998+00:00",
+      "observed_utc": "2026-12-14T08:43:08.486692+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3039,7 +3102,7 @@
         },
         "training_authorized": false
       },
-      "status": "D1_FROZEN_LABEL_SWAP_COMPLETE",
+      "status": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3084,16 +3147,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001/TERMINAL.json",
-      "sha256": "cc063fbeb1352829d4498369d502e997f2552e383d37feb4730469fc8c61df45"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/TERMINAL.json",
+      "sha256": "e2c2341a3d8b9b8cb5ee7404beb66c365ca2d26e2350a31f45122371e48e2530"
     },
     "latest_terminal_evidence_gaps": [
-      "Label sensitivity of rolling forecasts, no provider candidate qualification, independent DEV or economic evaluation."
+      "Independent prospective DEV and economic decision value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Frozen rolling D1 candidate, persistence and prior replayed on full rolling and same common rolling/provider labels, three historical years and reused Jan-May DEV.",
+    "latest_terminal_evidence_scope": "Next complete provider D1, bar-weighted genuine vs frozen native conditional side, matched post-donor folds and reused later DEV, exact fixed activity.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_d1_matched_label_swap",
-    "observed_utc": "2026-12-14T08:23:23.598998+00:00",
+    "latest_terminal_role": "offline_matched_provider_d1_side_representations",
+    "observed_utc": "2026-12-14T08:43:08.486692+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3221,7 +3284,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "D1_FROZEN_LABEL_SWAP_COMPLETE",
+    "status": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3319,6 +3382,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_H4_OBSERVABILITY_20261213_001/TERMINAL.json",
       "sha256": "56a469ffd45f205e71d6da75ff3118e8f4dca9dfe09d4fbf8f3327bc75387855"
+    }
+  },
+  "m5_d1_provider_side_contrast_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
+      "sha256": "c347d85c19719ba0a08aee88ebcb473418b554e39e7c7c053acf4cfbc1777f3c"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_SOURCE.receipt.json",
+      "sha256": "c499c61cb1b862e0c4644eed2ff72746b0f3bd9856ec5c8b750ec5494322279f"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_PLAN.json",
+      "sha256": "b4ec28e3cc2d0f23e90492d5022d86923e83fa643f7c519b5a71f8085e0ca758"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_PREFLIGHT.json",
+      "sha256": "d5d141024a2f594ff13b0b3b3283bbf584c8601d8920bdd1e2b1f7e8145b24d5"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/RESULT.json",
+      "sha256": "52101c981b30f44fc4ecd260b0e82c82a7a5466087d350a760fd7b528143c9a2"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/TERMINAL.json",
+      "sha256": "e2c2341a3d8b9b8cb5ee7404beb66c365ca2d26e2350a31f45122371e48e2530"
     }
   },
   "m5_five_tf_context_interaction_20261213_001": {
@@ -5274,14 +5371,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one matched provider-D1 conditional-side contrast of frozen native five-TF representations versus genuine feature projections on identical post-donor mature prefixes with bar weights and frozen references. Hold the activity and QUIET probabilities fixed, require matched solver convergence, freeze before reused later DEV. No payload or fit is admitted and untouched prospective DEV still needs separately qualified source provenance.",
-  "observed_utc": "2026-12-14T08:23:23.598998+00:00",
+  "next_action": "Bind an independent future DEV validation contract for all five timeframes with a source readiness and pre-issue as-of proof, frozen references and targets, and a physically separate sealed TEST. Preserve qualified reused-DEV M5/M15 evidence and the incomplete H4/D1 rank criteria. No new data access, fit or economic test is admitted.",
+  "observed_utc": "2026-12-14T08:43:08.486692+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "D1_FROZEN_LABEL_SWAP_COMPLETE",
+  "status": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -917,6 +917,67 @@ identitetene ble kontrollert. Jobbtid 105,7 s, minnetopp
 TERMINAL cc063fbe, SOURCE a33fc0cc og
 FINAL dc8448a9. Én kjøring forbrukt, TEST forseglet.
 
+## Matchet D1-læring på neste hele providerbar
+
+To faste representasjoner fikk samme sidefasit, modne
+post-donor-rader, barvekter, priors, persistens og solver.
+Genuine har 2 947 prosjekterte variabler fra alle fem TF.
+Native har 640 frosne ordnede verdier fra samme fem TF.
+Aktivitetslogit og P(QUIET) ble gjenskapt eksakt fra provider
+002 og holdt fast. Begge UNKNOWN-rollene ble bevart.
+Alle seks sidefits konvergerte med F64-arbeidsprodukter og
+uavhengig F64-gradientbevis. Skalere og koeffisienter ble
+hashbundet og fysisk lest tilbake før senere DEV ble åpnet.
+
+| Historisk fold | Fit-rader med kjent side | Fit-barer | Persistens log loss | Genuine log loss | Native log loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2023 | 49 442 | 182 | 0.69680 | 0.81504 | 0.71141 |
+| 2024 | 97 305 | 357 | 0.69533 | 0.98820 | 0.70228 |
+| 2025 | 145 181 | 533 | 0.68228 | 0.74438 | 0.67509 |
+
+| Januar–mai, lik vekt per providerbar | Log loss | Brier | AUC | AP OPP | AP NED |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| prior | 0.68903 | 0.24794 | 0.50000 | 0.56667 | 0.43333 |
+| persistence | 0.68644 | 0.24665 | 0.52109 | 0.59510 | 0.45013 |
+| genuine | 0.84760 | 0.31102 | 0.50744 | 0.58001 | 0.45433 |
+| native | 0.68528 | 0.24608 | 0.51595 | 0.57802 | 0.45058 |
+
+Senere skåring beholdt 28 335 issues, med kjent side på 16 169
+issues over 60 providerbarer. Det var 3 864 QUIET, 7 428
+aktive med ukjent side og 874 med ukjent aktivitet. Frossen
+aktivitet hadde log loss 0,41236 og AUC 0,66787 på 100
+providerbarer. Ingen aktivitetshoder ble tilpasset.
+
+Native bedret begge proper scores mot genuine i alle tre
+historiske folder og fire senere måneder. Samlet bedret den
+log loss med 0,00116 og Brier med 0,00058 mot persistens,
+mens AUC og OPP-AP gikk ned. Native slo alle fem samlede
+mål mot prior, med begge proper gains i to av fem måneder.
+Begge armer feilet den forhåndsbundne historiske og senere
+porten. Native beholdt historiske rangeringstap selv når
+kalibrering ble bedre.
+
+Genuine anslo 33,44 % OPP, native 54,01 % og persistens
+52,20 % ved 56,67 % kjent OPP med barvekt. Mot persistens
+hadde genuine 0,05196 mer kvadrert nivåfeil og 0,01241 mer
+sentrert feil. Native hadde 0,00129 mindre nivåfeil og
+0,00072 mer sentrert feil. Læringsrepresentasjonen forklarer
+en stor del av nivåfeilen under samme solver. Rangeringen
+gir fortsatt ingen stabil D1-prognose.
+
+Ordinær Windows-omstart 47 → 48. Oppstartsvakten avviste
+første observasjon og besto på samme boot. DISPATCH 2882f45e
+og POSTBOOT 40250c29. Jobbtid 165,2 s, minnetopp 8,85 GiB.
+Den siste genuine fitten tok 23,1 s og native 3,7 s.
+Sklearn varslet om kvadratrot under inkrementell skalering.
+Alle endelige skalaer var positive og finite, og alle
+uavhengige gradientbevis besto.
+
+RESULT 52101c98, FROZEN_FITS f578d2b3,
+TERMINAL e2c2341a, SOURCE c499c61c og
+FINAL c347d85c. Null refit, native forwards eller TEST.
+Engangsplanen er forbrukt. Alle porter er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -928,16 +989,17 @@ kvalifiserte ingen forbedret sideprognose. Bevar den frosne
 modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
 De seks parede residual-fits er frosset og skåret. Bevar
 de målte M5/M15-gevinstene og det negative ordensutfallet.
-Blokk- og fasitbyttediagnosene er ferdige. En egen D1-
-sideprognose trenger providerfasit som læringsmål. Undersøk
-én matchet kontroll av representasjonsvalg under den samme
-barvektede sideoppgaven. Den fryste 2021-encoderens fem
-latente blokker kan gjenbrukes og sammenlignes med de
-genuine featurevariablene på felles post-donor-prefiks.
-Frys aktivitet og QUIET, barvekter, side-prior, persistens,
-solver og kjente utfall før eventuell admisjon. Krav til
-konvergens og samme senere DEV-vintage består. Ingen ny
-nyttelast eller fit er innrømmet.
+Den matchede D1-providerkontrollen er ferdig. Bevar de
+konvergerte armene, separat aktivitet og de målte grensene
+for D1-rangering. Den målte proper-score-gevinsten mot
+persistens kvalifiserer ingen D1-sideprognose. Neste
+avgrensede oppgave er å binde kravene til urørt
+utviklingsbekreftelse for fem tidsrammer, med fast
+første utstedelsesdato etter verifisert oppvarming,
+forhåndsvalgt fasit og referanser og fysisk adskilt TEST.
+Bevar M5/M15 som dokumenterte kandidater fra gjenbrukt DEV.
+H4 og D1 står åpne for avgrensede kontroller. Ingen ny
+nyttelast, fit eller økonomisk skåring er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
