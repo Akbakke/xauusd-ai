@@ -23,6 +23,7 @@ SLOPE_ARMS = {"offset_own_state": "slope_own_state", "offset_native": "slope_nat
 ALL_SLOPE_ARMS = (*ARMS, *SLOPE_ARMS.values())
 BLEND_ARMS = ("global_blend", "band_blend")
 ALL_BLEND_ARMS = (*ALL_SLOPE_ARMS, *BLEND_ARMS)
+ALL_LEAD_BLEND_ARMS = (*ALL_BLEND_ARMS, "lead_blend")
 BAND_ENDS = tuple(score.NATIVE_LEADS[tf] for tf in score.TIMEFRAMES)
 RANK_REFERENCES = ("prefix_prior", "own_state", "offset_own_state")
 PROPER_REFERENCES = (*FIXED, "offset_own_state")
@@ -101,6 +102,20 @@ def _blend_geometry(blend_fit, slope_fit):
     return global_weight, weights[np.searchsorted(ends, HORIZONS, side="left")]
 
 
+def _lead_weights(lead_fit, blend_fit):
+    fields = ("timeframe", "horizons_minutes", "rows", "first_issue_ns", "last_issue_ns",
+              "fit_lower_ns", "fit_upper_exclusive_ns", "issue_ns_sha256", "source_rows_sha256",
+              "anchors", "offsets", "slopes", "support", "global_weight", "band_weights", "band_ends")
+    _need(blend_fit is not None and lead_fit["band_fit_schema_version"] == blend_fit["schema_version"]
+          and all(lead_fit[key] == blend_fit[key] for key in fields), "EXACT_LEAD_BLEND_PARENT_AND_AXIS")
+    _need(lead_fit["timeframe"] == TF and tuple(lead_fit["horizons_minutes"]) == HORIZONS,
+          "EXACT_LEAD_BLEND_TIMEFRAME_AND_HORIZONS")
+    weights = np.asarray(lead_fit["lead_weights"])
+    _need(weights.dtype == np.float64 and weights.shape == (len(HORIZONS),)
+          and np.all((weights >= 0) & (weights <= 1)), "EXACT_CONVEX_LEAD_BLEND_WEIGHTS")
+    return weights
+
+
 def _blend_logits(state, native, delta, weight):
     if np.isscalar(weight):
         if weight == 0:
@@ -160,12 +175,16 @@ def _rank_report(logits, known, positive):
     return report
 
 
-def score_scope(labels, reference, eta, offsets, *, slope_fit=None, blend_fit=None):
+def score_scope(labels, reference, eta, offsets, *, slope_fit=None, blend_fit=None, lead_fit=None):
     """Score the fixed arms along with supplied frozen calibrations."""
     issue, tables, shifts = _inputs(labels, reference, eta, offsets)
     geometry = _slope_geometry(slope_fit, shifts) if slope_fit is not None else None
     blend = _blend_geometry(blend_fit, slope_fit) if blend_fit is not None else None
     arms = ALL_BLEND_ARMS if blend is not None else ALL_SLOPE_ARMS if geometry is not None else ARMS
+    if lead_fit is not None:
+        weights = _lead_weights(lead_fit, blend_fit)
+        blend = (*blend, weights)
+        arms = ALL_LEAD_BLEND_ARMS
     states = score.prior.own_state(labels, TF_INDEX)
     known = labels["state_activity_known"][:, TF_INDEX]
     active = labels["state_activity"][:, TF_INDEX]
@@ -299,6 +318,12 @@ def verify_slope_archived(report, archived_slope_report):
                                         ("offset_rank_parity", "slope_rank_parity"), "SLOPE")
 
 
+def verify_blend_archived(report, archived_band_report):
+    """Check all nine immutable arms and their native rank diagnostics."""
+    return _verify_calibration_archived(report, archived_band_report, ALL_BLEND_ARMS,
+                                        ("offset_rank_parity", "slope_rank_parity"), "BLEND")
+
+
 def _gains(group, ref, candidate_arm, metrics, *, lower_better):
     full, candidate = group["arms"][ref], group["arms"][candidate_arm]
     values = {}
@@ -369,3 +394,9 @@ def blend_development_gate(month_reports, pooled_report):
     """Apply the predeclared full-domain and native gates to the band blend."""
     return _development_gate(month_reports, pooled_report, "band_blend",
                              (*ALL_SLOPE_ARMS, "global_blend"), (*FIXED[:2], "slope_own_state"), ALL_BLEND_ARMS)
+
+
+def lead_blend_development_gate(month_reports, pooled_report):
+    """Apply the full-domain and native gates to the per-lead blend."""
+    return _development_gate(month_reports, pooled_report, "lead_blend",
+                             ALL_BLEND_ARMS, (*FIXED[:2], "slope_own_state"), ALL_LEAD_BLEND_ARMS)
