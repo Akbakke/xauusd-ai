@@ -2113,7 +2113,10 @@ var samlet log loss 0,304257 og Brier 0,081583. Den
 forhåndsbundne porten besto 5/5 mot rå nåtilstand, 3/5
 mot rå prior og 4/5 mot matchet affin nåtilstand. Mot
 tidligere slope-native besto bare mars, og mot tidligere
-slope-nåtilstand besto mars og mai. Hele porten står åpen.
+slope-nåtilstand besto mars og mai. Omvendt slo ikke
+slope-native den nye armen på samtlige krav i noen måned.
+De øvrige fire månedene mot slope-native hadde blandede
+resultater. Hele porten står åpen.
 
 Mot tidligere slope-native fikk ny arm bedre Brier
 ved OPP-start (0,089427 mot 0,089598) og ved NED-start
@@ -2133,6 +2136,43 @@ boot. 1 771 arkivkontroller, null native fit, senere fit,
 native forwards eller TEST. RESULT `26afbc9e`, FREEZE
 `51bfc38b`, TERMINAL `eee867a0`, SOURCE `2efa7ec6` og
 FINAL `b8321f92`. Engangsadgang brukt.
+
+## Frossen retningsprojeksjon før prospektiv utstedelse
+
+Den gamle treklasseskåren for OPP/NED/QUIET krever mer
+enn den signerte M15-vendingskurvens 640 encoderverdier.
+Den krever også den varme featuremodellens 2 947 genuine
+kolonner og de fem samtidige FSM-tilstandene. Loaderen
+verifiserte 22 eksisterende JSON-artefakter, inkludert
+de frosne 2025-leddene fra RESULT `35d97955`, varm
+`c7d4d756`, ordnet side `4c91b099` og det signerte
+encoder-vitnet `403973eb`. Bindingshash
+`57391b145ec78d80fd2b79ef634b216c26a833ffd112f52e225dc5e16b42b23a`.
+Ingen markedsnyttelast, modellcheckpoint eller TEST ble åpnet.
+
+Den rene numeriske projeksjonen avstemmer warm-/native-
+aksene mot eksakt issue og kilderad, bevarer de to frosne
+normaliseringene og bruker Newton-logit + (varm residual
++ ordnet residual). M5/M15/H1/H4 har felles
+QUIET/NED/OPP-sannsynligheter. Rullende D1 har betinget
+side uten endelig aktivitetslogit. En kjenthetsmaske for
+framtidig utfall skal ikke styre utstedelsen.
+
+På 20 syntetiske issues med de autentiserte koeffisientene
+matchet alle 100 kandidatlogiter den eksisterende
+batcharitmetikken eksakt. 200 referanselogiter matchet
+de frosne tabellene. Når radene ble behandlet enkeltvis
+var største forskjell fra batch 1,78e−14 logit. Dette
+er numerisk kontroll med frosne konstanter. En ren
+skåringsfunksjon avstemmer holdte retningsprognoser med
+de fem native fasitpunktene og felles eksklusiv modning.
+Skåringen bruker de originale maskene og rapporterer
+QUIET, ukjent aktivitet og aktiv med ukjent side.
+39 fokuserte tester besto, inkludert den separate
+M15-vendingsruten.
+Fysisk aksebevis, signert SIDE-paritet og autentisert
+utstedelse fra faktisk kilde gjenstår. Utstedelsesadgang
+er lukket.
 
 ## Neste avgrensede beslutning
 

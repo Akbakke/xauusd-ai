@@ -125,6 +125,58 @@ klasse gir ingen bestått port. Bevar original vekting og
 bind avtalte sensitiviteter før første utstedelse. Ingen
 ettervalg av tidsramme, månedsvindu, terskel eller kandidat.
 
+### Deterministisk retningsprognose ved utstedelse
+
+Det arkiverte ordnede sidehodet har et eget utstedelsesteg.
+[Bindingsleseren](../gx1/audit/native_m5_frozen_side_issue_bindings_v1.py)
+verifiserer JSON-kvitteringene for Newton-tilstand, varm
+featuremodell, ordnet 2025-sidehode og det signerte encoder-
+vitnet. Den laster de frosne tallene for prognoseregning
+og navngir de opprinnelige artefaktene. Det signerte B256-
+vitnet beviser arkivert encoderparitet. Retningskurvens
+fysiske ende-til-ende-paritet hører til en egen kontroll.
+
+[Retningsprojeksjonen](../gx1/audit/native_m5_frozen_side_issue_predict_v1.py)
+tar tre allerede autoriserte, kausalt avstemte innganger
+per issue. Bruk nåtilstand fra den eksisterende FSM-eieren,
+2 947 rå kolonner i den varme featuremodellens faste
+rekkefølge og 640 ordnede encoderverdier. De 2 947
+kolonnene kommer fra den genuine featureprojeksjonens
+1 378 snapshot- og 1 569 historikk-kolonner, med frosne
+aliasregler. Den ordnede 640-vektoren kan ikke brukes som
+erstatning for den varme raden. Begge radaksene må stemme
+med issue og kilderad fra tilstandseieren.
+
+For hver tidsramme anvendes de to opprinnelige
+standardiseringene. Standardisert input rundes til F32
+før F64-produktet, som i arkivskåren. Newton-logiten for
+den kausalt observerte fem-TF-koden får summen av varm
+residual og ordnet residual. Utdata har fold-fryst prior
+og persistens på samme issue-akse. M5, M15, H1 og H4 kan
+ha felles QUIET/NED/OPP-utfall. For rullende D1 gir den
+frosne kontrasten bare betinget side. Egen provider-D1-
+fasit og aktivitetslov må kvalifiseres separat. Ukjent
+nåtilstand behandles gjennom de arkiverte tilstandstabellene.
+Kjenthet for framtidig aktivitet og side fastsettes ved skåring.
+
+[Retningsskåreren](../gx1/audit/native_m5_prospective_side_score_v1.py)
+tar allerede holdte prognoser og autentiserte utfall på
+de fem query-punktene. Den avstemmer issue og kilderad,
+krever felles +1 440-minuttersmodning strengt før den
+eksklusive observasjonsgrensen og bruker de samme
+aktivitets- og sidemaskene for alle tre armer. QUIET,
+ukjent aktivitet og aktiv med ukjent side er synlige i
+støtteregnskapet. Skåreren leser ingen filer og bygger
+ingen nye prognoser.
+
+Dette er numerisk projeksjon og skåring før eventuell
+utstedelse. En dataeier må fortsatt attestere begge
+inngangenes faktiske førstetilgjengelighet og eksakte
+kildebinding. Prognosepakken, kvittering, kalender og
+skåringsadgang krever egen plan. Syntetisk batch-/enkeltrad-
+kontroll måler flyttallsparitet; fysisk input-, encoder-
+og prognoseparitet på den tillatte kilden gjenstår.
+
 ## Kandidat for separat prospektiv vendingsbekreftelse
 
 Bruk samme kilde-, oppvarmings- og utstedelseskrav som ovenfor.
