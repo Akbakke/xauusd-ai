@@ -10,7 +10,9 @@ from gx1.utils.artifact_primitives_v1 import canonical_json_sha256
 
 
 SCHEMA = "gx1_native_m5_prospective_side_issue_receipt_v1"
+DELAYED_SCHEMA = "gx1_native_m5_prospective_side_issue_receipt_v2"
 _ROW_PUBLICATION_SCHEMA = "gx1_native_m5_prospective_side_row_publication_v1"
+_DELAYED_ROW_PUBLICATION_SCHEMA = "gx1_native_m5_prospective_side_row_publication_v2"
 _RECEIPT_FIELDS = {
     "schema_version", "timeframes", "source_evidence_sha256", "clock_evidence_sha256",
     "frozen_fit_sha256", "issued_sha256", "rows",
@@ -65,7 +67,8 @@ def issued_batch_sha256(issued):
     return _forecast_binding(side.freeze_issued(issued), slice(None))
 
 
-def _publication_binding(frozen, row_index, row, frozen_fit_sha256):
+def _publication_binding(frozen, row_index, row, frozen_fit_sha256, *, delayed_calendar_sha256,
+                         max_input_delay_ns):
     _need(isinstance(row, dict) and _VERSION_FIELDS <= set(row), "ROW_INPUT_FIELDS")
     _need(all(clock._sha256(row[key]) for key in _INPUT_FIELDS), "INPUT_ROW_DIGESTS")
     _need(clock._sha256(frozen_fit_sha256), "FROZEN_FIT_DIGEST")
@@ -74,7 +77,7 @@ def _publication_binding(frozen, row_index, row, frozen_fit_sha256):
               for values in (closes, seen, digests))
           and all(clock._positive_ns(value) for value in (*closes, *seen))
           and all(clock._sha256(value) for value in digests), "EXACT_TF_EVIDENCE")
-    return canonical_json_sha256({
+    payload = {
         "schema_version": _ROW_PUBLICATION_SCHEMA,
         "frozen_fit_sha256": frozen_fit_sha256,
         "forecast_row_sha256": _forecast_binding(frozen, slice(row_index, row_index + 1)),
@@ -83,33 +86,53 @@ def _publication_binding(frozen, row_index, row, frozen_fit_sha256):
             {"timeframe": tf, "close_ns": close, "first_seen_upper_ns": upper, "sha256": digest}
             for tf, close, upper, digest in zip(predictor.TIMEFRAMES, closes, seen, digests)
         ],
-    })
+    }
+    if delayed_calendar_sha256 is not None:
+        _need(clock._sha256(delayed_calendar_sha256), "EXACT_AUTHORIZED_DELAYED_CALENDAR")
+        payload.update(schema_version=_DELAYED_ROW_PUBLICATION_SCHEMA, calendar_sha256=delayed_calendar_sha256,
+                       max_input_delay_ns=max_input_delay_ns)
+    return canonical_json_sha256(payload)
 
 
-def published_issue_sha256(issued, row_index, row, *, frozen_fit_sha256):
+def published_issue_sha256(issued, row_index, row, *, frozen_fit_sha256, delayed_calendar_sha256=None,
+                           max_input_delay_ns=0):
     """Hash one held forecast and its source versions before recording publication.
 
     The row only needs the five TF version fields and the two packed input
-    digests. Readiness, decision and publication intervals are verified later.
+    digests. A delayed publication also binds its preregistered calendar and budget.
+    Readiness, decision and publication intervals are verified later.
     """
+    clock._require_input_delay(max_input_delay_ns, delayed=delayed_calendar_sha256 is not None)
     frozen = side.freeze_issued(issued)
     _need(type(row_index) is int and 0 <= row_index < frozen["issue_ns"].size, "ROW_INDEX")
-    return _publication_binding(frozen, row_index, row, frozen_fit_sha256)
+    return _publication_binding(frozen, row_index, row, frozen_fit_sha256,
+                                delayed_calendar_sha256=delayed_calendar_sha256,
+                                max_input_delay_ns=max_input_delay_ns)
 
 
 def verify_issue_receipt(issued, receipt, *, expected_receipt_sha256, expected_source_evidence_sha256,
-                         expected_clock_evidence_sha256, expected_frozen_fit_sha256):
+                         expected_clock_evidence_sha256, expected_frozen_fit_sha256,
+                         delayed_calendar_sha256=None, max_input_delay_ns=0):
     """Verify the separately admitted receipt and return an independent frozen packet.
 
     The caller authenticates the source and clock objects linked by these
     digests. The source evidence covers the exact as-of versions consumed by
-    both feature paths and the causal state path. No files are opened here.
+    both feature paths and the causal state path. For a delayed receipt, the
+    caller supplies the hash and budget from the same authenticated calendar.
+    No files are opened here.
     """
-    _need(isinstance(receipt, dict) and set(receipt) == _RECEIPT_FIELDS
-          and receipt["schema_version"] == SCHEMA
+    delayed = delayed_calendar_sha256 is not None
+    clock._require_input_delay(max_input_delay_ns, delayed=delayed)
+    fields = _RECEIPT_FIELDS | {"calendar_sha256"} if delayed else _RECEIPT_FIELDS
+    schema = DELAYED_SCHEMA if delayed else SCHEMA
+    _need(isinstance(receipt, dict) and set(receipt) == fields
+          and receipt["schema_version"] == schema
           and receipt["timeframes"] == list(predictor.TIMEFRAMES), "RECEIPT_SCHEMA")
     _need(clock._sha256(expected_receipt_sha256) and canonical_json_sha256(receipt) == expected_receipt_sha256,
           "EXACT_AUTHORIZED_RECEIPT")
+    if delayed:
+        _need(clock._sha256(delayed_calendar_sha256) and receipt["calendar_sha256"] == delayed_calendar_sha256,
+              "EXACT_AUTHORIZED_DELAYED_CALENDAR")
     evidence = {
         "source_evidence_sha256": expected_source_evidence_sha256,
         "clock_evidence_sha256": expected_clock_evidence_sha256,
@@ -123,10 +146,12 @@ def verify_issue_receipt(issued, receipt, *, expected_receipt_sha256, expected_s
     _need(isinstance(rows, list) and len(rows) == frozen["issue_ns"].size, "EXACT_ROW_COUNT")
     for index, row in enumerate(rows):
         _need(isinstance(row, dict) and set(row) == _ROW_FIELDS, "ROW_FIELDS")
-        published_sha = _publication_binding(frozen, index, row, expected_frozen_fit_sha256)
+        published_sha = _publication_binding(frozen, index, row, expected_frozen_fit_sha256,
+                                             delayed_calendar_sha256=delayed_calendar_sha256,
+                                             max_input_delay_ns=max_input_delay_ns)
         clock._verify_row_evidence(
             {key: row[key] for key in clock._ROW_FIELDS},
             issue=int(frozen["issue_ns"][index]), source_row=int(frozen["source_rows"][index]),
-            published_sha256=published_sha,
+            published_sha256=published_sha, max_input_delay_ns=max_input_delay_ns,
         )
     return frozen

@@ -22,7 +22,7 @@ def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256
     disposition. The deferred loader authenticates target identity, observed
     coverage and TEST-disjoint membership for the supplied target evidence hash.
     """
-    calendar_owner._verify_calendar(calendar, expected_calendar_sha256)
+    delay_ns = calendar_owner._verify_calendar(calendar, expected_calendar_sha256)
     _need(calendar["frozen_fit_sha256"] == expected_frozen_fit_sha256, "CALENDAR_FROZEN_FIT")
     schedule = calendar_owner._verify_coverage(coverage, calendar, expected_calendar_sha256,
                                                expected_coverage_sha256)
@@ -43,6 +43,8 @@ def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256
             expected_source_evidence_sha256=expected_source_evidence_sha256,
             expected_clock_evidence_sha256=expected_clock_evidence_sha256,
             expected_frozen_fit_sha256=expected_frozen_fit_sha256,
+            delayed_calendar_sha256=expected_calendar_sha256 if delay_ns else None,
+            max_input_delay_ns=delay_ns,
         )
         issued_axis, states = frozen["issue_ns"], frozen["state_codes"]
         _need(issued_axis.size > 0, "EMPTY_PUBLICATION")

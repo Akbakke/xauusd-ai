@@ -55,13 +55,12 @@ ingen ny lesetillatelse. Det må være mulig å lese bare den
 innrømmede, fysisk avgrensede nyttelasten uten å åpne TEST.
 
 Payload for en utstedelse må være registrert som tilgjengelig
-senest ved det frosne utstedelsestidspunktet. Beviset skal
-binde faktisk første registrerte kildeversjon, lukket
-providerbar, UTC-kildeakse og mottakstid. Den nominelle
-femminuttersregelen beviser ikke faktisk tilgjengelighet.
+innen den frosne mottaksfristen for den valgte kontrakten.
+Beviset skal binde faktisk første registrerte komplette
+kildeversjon, lukket providerbar, UTC-kildeakse og mottakstid.
 Etterregistrering og korrigerte verdier får sin faktiske
-tilgjengelighet. Manglende eller forsinkede inputrader må
-stå som manglende. M1, GC/MBP og eksterne makrovariabler
+tilgjengelighet. Uteblitte og for sene inputrader føres
+som manglende utstedelser. M1, GC/MBP og eksterne makrovariabler
 forblir utenfor denne native tekniske profilen.
 
 Avstem først de autentiserte metadataene. Bruk kildemanifestet
@@ -185,8 +184,9 @@ binder eksakte prognoseverdier, frossen fit og hashene for
 den varme raden, encoder-raden og de fem kildeversjonene.
 Kildens bevis omfatter alle avhengigheter i begge
 featureveiene og den kausale nåtilstanden. Samme
-klokkegrenser som for vending gjelder. Versjonene må være
-sett ved issue og prognosen verifiserbart publisert før +5.
+klokkegrenser som for vending gjelder. Kvitteringen
+krever attesterte kildeversjoner innen kalenderens
+mottaksfrist og varig publisering før +5.
 
 [SIDE-månedsskåringen](../gx1/audit/native_m5_prospective_side_month_score_v1.py)
 avstemmer alle kvalifiserte slots mot kvitterte utstedelser
@@ -343,14 +343,36 @@ grense må ligge strengt før +5 minutter, første mulige
 utfall i 288-punktskurven. Klokkevitnet må bindes til
 byteidentiteten etter varig publisering.
 
-Hvis en autentisert kilde har positiv mottaksforsinkelse,
-krever bruk av den en separat, forhåndsbundet kontrakt og
-admisjon. Den kontrakten må bevare nominell M5-lukking som
-målets anker, utelukke barer som lukker etter ankeret,
-binde en på forhånd fastsatt mottaksfrist og bevise at
-prognosen ble publisert strengt før første utfall.
-Forhåndskontrollen av kilden skal vise om dagens v1 kan
-brukes før det planlegges en fysisk paritetskjøring.
+V2 har et eget kalenderskjema med `max_input_delay_ns`.
+Kalenderen binder fristen før første måned. Den er
+et eksplisitt heltall større enn null og mindre enn fem
+minutter. Verifiser M5-lukkingen ved nominelt issue og hver
+øvrige inputlukking senest der. Hver avhengighet bruker den
+første attesterte komplette versjonen før eller ved fristen.
+Datakilden må kunne bevise dette for de konsumerte bytene.
+Klokkeverifikasjonen sjekker deretter inputklar, beslutning
+og varig publisering i den rekkefølgen, med samme strenge
++5-grense. V2-publikasjonen og kvitteringen binder den
+forhåndsregistrerte kalenderhashen, de konsumerte
+inputversjonene og de eksakte prognosebytene. Månedsinngangen
+krever selvstendig autentiserte kilde-, klokke- og
+kvitteringshasher før fasiten kan lastes.
+
+Nominell M5-lukking, bar- og målakser, fasit ved `t+h`,
+sannsynlighetsarmer og modningsgrense er felles. Faktisk
+ledetid regnes fra publisering. Et utfall på første
+endepunkt kan tilhøre en bar som allerede er påbegynt
+ved faktisk publisering. Femmånedersavgjørelsen binder
+alle månedsprodukter til samme kalenderhash. Forsinkelse
+kan samvariere med markedsregime. Sammenlign armene på
+de samme publiserte radene og kjente utfallene, behold
+hele kalendernevneren og skill sen eller manglende
+utstedelse fra publisert UNKNOWN og kjent QUIET.
+
+V2 kan teknisk verifisere pakker med positiv mottakstid.
+Fysisk kilde- og aksekvalifisering, valgt mottaksfrist og
+eksakt admisjon trengs før en virkelig prognose kan
+inngå i denne bekreftelsen.
 
 Den frosne kalenderen angir fem sammenhengende UTC-måneder.
 Forventede utstedelser kommer fra femminuttersrutenettet

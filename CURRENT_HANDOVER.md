@@ -2468,13 +2468,19 @@ kildelinje med attestert faktisk tilgjengelighet og de
 252 nødvendige brukbare D1-barene etter oppvarming.
 Første issue står derfor åpen. Avstem først kilde- og
 TEST-eiernes medlemsbevis, kildeklokken og de fem vinduene
-på samme akse. Felles v1-klokkekontroll for vending og
-side krever M5-tilgjengelighet ved eksakt nominell lukking.
-En øvre mottaksgrense én nanosekund senere avvises selv
-med tidlig publisering. En kilde med positiv forsinkelse
-krever egen forhåndsbundet mottakskontrakt før paritet.
-Den gamle V3-ruten har råprefiksbevis for det signerte
-januar-panelet. Ny kilde trenger eget fysisk aksebevis.
+på samme akse. V2-kalender og kvitteringer for vending
+og side kan verifisere en eksplisitt mottaksfrist før
+første måned. Nominell M5-lukking forblir fasitanker.
+Alle inputbarer må være lukket senest ved ankeret, og
+prognosen publisert strengt før +5 minutter. V1 bruker
+fortsatt nominell lukking som mottaksfrist. 96 fokuserte
+tester besto. På de syntetiske v2-månedene beholdt begge
+prognoserutene eksakte skårer, støtte og rangvitner ved
+positiv mottakstid. Fasitlast ble sperret ved ugyldig
+mottak, framtidig input, sen publisering og brutt binding.
+Faktisk kilde, mottaksfrist og første utstedelse er ubundet. Den gamle V3-ruten har
+råprefiksbevis for det signerte januar-panelet. Ny kilde
+trenger eget fysisk aksebevis.
 Bevar M5/M15 som kandidater fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Hold H4

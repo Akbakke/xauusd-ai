@@ -11,6 +11,8 @@ from gx1.utils.artifact_primitives_v1 import canonical_json_sha256
 
 
 SCHEMA = "gx1_native_m5_prospective_issue_receipt_v1"
+DELAYED_SCHEMA = "gx1_native_m5_prospective_issue_receipt_v2"
+_DELAYED_ROW_PUBLICATION_SCHEMA = "gx1_native_m5_prospective_turn_row_publication_v2"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _METADATA = {
     "timeframe": turn.TIMEFRAME,
@@ -28,6 +30,7 @@ _VECTOR_DTYPES = {
 }
 _RECEIPT_FIELDS = {"schema_version", "timeframes", "source_evidence_sha256", "clock_evidence_sha256",
                    "frozen_fit_sha256", "issued_sha256", "rows"}
+_DELAYED_RECEIPT_FIELDS = _RECEIPT_FIELDS | {"calendar_sha256"}
 _ROW_FIELDS = {
     "issue_ns", "source_row", "tf_close_ns", "tf_first_seen_upper_ns", "tf_input_sha256",
     "input_ready_utc_ns", "decision_utc_ns", "publication_utc_ns", "published_issue_sha256",
@@ -100,19 +103,59 @@ def _interval(value, field):
     return value
 
 
-def _verify_row_evidence(row, *, issue, source_row, published_sha256):
+def _require_input_delay(max_input_delay_ns, *, delayed):
+    _need(type(max_input_delay_ns) is int
+          and (0 < max_input_delay_ns < _FIRST_LEAD_NS if delayed else max_input_delay_ns == 0),
+          "DELAYED_INPUT_DELAY")
+
+
+def _tf_evidence(row):
+    fields = ("tf_close_ns", "tf_first_seen_upper_ns", "tf_input_sha256")
+    _need(isinstance(row, dict) and all(key in row for key in fields), "EXACT_TF_EVIDENCE")
+    closes, first_seen, inputs = (row[key] for key in fields)
+    _need(all(isinstance(values, list) and len(values) == len(reference.TIMEFRAMES)
+              for values in (closes, first_seen, inputs))
+          and all(_positive_ns(value) for value in (*closes, *first_seen))
+          and all(_sha256(value) for value in inputs), "EXACT_TF_EVIDENCE")
+    return closes, first_seen, inputs
+
+
+def _delayed_row_binding(arrays, index, row, *, frozen_fit_sha256, calendar_sha256, max_input_delay_ns):
+    closes, first_seen, inputs = _tf_evidence(row)
+    return canonical_json_sha256({
+        "schema_version": _DELAYED_ROW_PUBLICATION_SCHEMA,
+        "forecast_row_sha256": _row_binding(arrays, index),
+        "frozen_fit_sha256": frozen_fit_sha256,
+        "calendar_sha256": calendar_sha256,
+        "max_input_delay_ns": max_input_delay_ns,
+        "source_versions": [
+            {"timeframe": timeframe, "close_ns": close, "first_seen_upper_ns": seen, "sha256": digest}
+            for timeframe, close, seen, digest in zip(reference.TIMEFRAMES, closes, first_seen, inputs)
+        ],
+    })
+
+
+def delayed_published_issue_sha256(issued, row_index, row, *, frozen_fit_sha256, calendar_sha256,
+                                   max_input_delay_ns):
+    """Bind a held forecast and its exact input evidence for the publication clock."""
+    arrays = _issued_layout(issued)
+    _need(type(row_index) is int and 0 <= row_index < arrays["issue_ns"].size, "ROW_INDEX")
+    _need(_sha256(frozen_fit_sha256) and _sha256(calendar_sha256), "EVIDENCE_HASHES")
+    _require_input_delay(max_input_delay_ns, delayed=True)
+    return _delayed_row_binding(arrays, row_index, row, frozen_fit_sha256=frozen_fit_sha256,
+                                calendar_sha256=calendar_sha256, max_input_delay_ns=max_input_delay_ns)
+
+
+def _verify_row_evidence(row, *, issue, source_row, published_sha256, max_input_delay_ns=0):
     _need(isinstance(row, dict) and set(row) == _ROW_FIELDS, "ROW_FIELDS")
     _need(type(row["issue_ns"]) is int and row["issue_ns"] == issue
           and type(row["source_row"]) is int and row["source_row"] == source_row, "ROW_JOIN")
     _need(_sha256(row["published_issue_sha256"])
           and row["published_issue_sha256"] == published_sha256, "ROW_PUBLICATION_BINDING")
-    closes, first_seen, inputs = (row[k] for k in ("tf_close_ns", "tf_first_seen_upper_ns", "tf_input_sha256"))
-    _need(all(isinstance(values, list) and len(values) == len(reference.TIMEFRAMES)
-              for values in (closes, first_seen, inputs))
-          and all(_positive_ns(value) for value in (*closes, *first_seen))
-          and all(_sha256(value) for value in inputs), "EXACT_TF_EVIDENCE")
+    closes, first_seen, _ = _tf_evidence(row)
     _need(closes[_M5] == issue and all(close <= issue for close in closes), "EXACT_TF_CLOSES")
-    _need(all(close <= seen <= issue for close, seen in zip(closes, first_seen)), "FIRST_SEEN_CUTOFF")
+    _need(all(close <= seen <= issue + max_input_delay_ns for close, seen in zip(closes, first_seen)),
+          "FIRST_SEEN_CUTOFF")
 
     ready = _interval(row["input_ready_utc_ns"], "input_ready")
     decision = _interval(row["decision_utc_ns"], "decision")
@@ -122,35 +165,54 @@ def _verify_row_evidence(row, *, issue, source_row, published_sha256):
     _need(publication[1] < issue + _FIRST_LEAD_NS, "PUBLICATION_BEFORE_FIRST_ENDPOINT")
 
 
-def _verify_row(row, arrays, index):
-    _verify_row_evidence(
-        row, issue=int(arrays["issue_ns"][index]), source_row=int(arrays["source_rows"][index]),
-        published_sha256=_row_binding(arrays, index),
-    )
-
-
-def verify_issued_receipt(issued, receipt, *, expected_receipt_sha256):
+def verify_issued_receipt(issued, receipt, *, expected_receipt_sha256, delayed_calendar_sha256=None,
+                          max_input_delay_ns=0, expected_source_evidence_sha256=None,
+                          expected_clock_evidence_sha256=None):
     """Check a receipt already bound by the independent issuance authority.
 
-    First-seen bounds refer to the exact versions consumed, including the latest
-    arrival among dependencies in each TF packet. The caller authenticates the
-    source and clock proofs linked by SHA, the frozen fit and the receipt digest
-    selected by policy. This pure check does not attest a clock or open files.
+    Delayed receipts use the first recorded complete version of each dependency.
+    Each TF first-seen bound includes its latest required dependency. The
+    caller authenticates these source records and the clock evidence, frozen fit,
+    calendar, delay and receipt digest selected by policy.
     """
-    _need(isinstance(receipt, dict) and set(receipt) == _RECEIPT_FIELDS
-          and receipt["schema_version"] == SCHEMA and receipt["timeframes"] == list(reference.TIMEFRAMES),
+    delayed = delayed_calendar_sha256 is not None
+    _require_input_delay(max_input_delay_ns, delayed=delayed)
+    schema = DELAYED_SCHEMA if delayed else SCHEMA
+    fields = _DELAYED_RECEIPT_FIELDS if delayed else _RECEIPT_FIELDS
+    _need(isinstance(receipt, dict) and set(receipt) == fields
+          and receipt["schema_version"] == schema and receipt["timeframes"] == list(reference.TIMEFRAMES),
           "RECEIPT_SCHEMA")
     _need(_sha256(expected_receipt_sha256) and canonical_json_sha256(receipt) == expected_receipt_sha256,
           "EXACT_AUTHORIZED_RECEIPT")
     _need(all(_sha256(receipt[key]) for key in ("source_evidence_sha256", "clock_evidence_sha256",
                                                "frozen_fit_sha256")), "EVIDENCE_HASHES")
+    evidence = {
+        "source_evidence_sha256": expected_source_evidence_sha256,
+        "clock_evidence_sha256": expected_clock_evidence_sha256,
+    }
+    if delayed:
+        evidence["calendar_sha256"] = delayed_calendar_sha256
+    _need(all(_sha256(digest) and receipt[key] == digest for key, digest in evidence.items()
+              if delayed or digest is not None), "EXACT_AUTHORIZED_EVIDENCE")
+
     arrays = _issued_layout(issued)
     _need(_sha256(receipt["issued_sha256"]) and _array_binding(arrays) == receipt["issued_sha256"],
           "ISSUED_BATCH_BINDING")
     rows = receipt["rows"]
     _need(isinstance(rows, list) and len(rows) == arrays["issue_ns"].size, "EXACT_ROW_COUNT")
     for index, row in enumerate(rows):
-        _verify_row(row, arrays, index)
+        if delayed:
+            _need(isinstance(row, dict) and set(row) == _ROW_FIELDS, "ROW_FIELDS")
+            published = _delayed_row_binding(
+                arrays, index, row, frozen_fit_sha256=receipt["frozen_fit_sha256"],
+                calendar_sha256=delayed_calendar_sha256, max_input_delay_ns=max_input_delay_ns,
+            )
+        else:
+            published = _row_binding(arrays, index)
+        _verify_row_evidence(
+            row, issue=int(arrays["issue_ns"][index]), source_row=int(arrays["source_rows"][index]),
+            published_sha256=published, max_input_delay_ns=max_input_delay_ns,
+        )
 
 
 def _frozen_issued(issued):
@@ -161,8 +223,15 @@ def _frozen_issued(issued):
     return frozen
 
 
-def _score_frozen_issued(frozen, receipt, *, expected_receipt_sha256, load_mature_labels, retain_rank_witness):
-    verify_issued_receipt(frozen, receipt, expected_receipt_sha256=expected_receipt_sha256)
+def _score_frozen_issued(frozen, receipt, *, expected_receipt_sha256, load_mature_labels, retain_rank_witness,
+                         delayed_calendar_sha256=None, max_input_delay_ns=0,
+                         expected_source_evidence_sha256=None, expected_clock_evidence_sha256=None):
+    verify_issued_receipt(
+        frozen, receipt, expected_receipt_sha256=expected_receipt_sha256,
+        delayed_calendar_sha256=delayed_calendar_sha256, max_input_delay_ns=max_input_delay_ns,
+        expected_source_evidence_sha256=expected_source_evidence_sha256,
+        expected_clock_evidence_sha256=expected_clock_evidence_sha256,
+    )
     return turn._score_issued(load_mature_labels(), frozen, retain_rank_witness=retain_rank_witness)
 
 

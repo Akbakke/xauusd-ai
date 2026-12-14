@@ -12,6 +12,7 @@ from gx1.utils.artifact_primitives_v1 import canonical_json_sha256
 
 
 CALENDAR_SCHEMA = "gx1_native_m5_prospective_utc_calendar_v1"
+DELAYED_CALENDAR_SCHEMA = "gx1_native_m5_prospective_utc_calendar_v2"
 COVERAGE_SCHEMA = "gx1_native_m5_prospective_month_coverage_v1"
 MISSING_REASONS = ("INPUT_UNAVAILABLE", "INPUT_LATE", "PUBLICATION_UNPROVEN")
 _MONTH = re.compile(r"[0-9]{4}-(?:0[1-9]|1[0-2])")
@@ -52,8 +53,12 @@ def month_schedule(month):
 
 
 def _verify_calendar(calendar, expected_sha256):
-    _need(isinstance(calendar, dict) and set(calendar) == _CALENDAR_FIELDS
-          and calendar["schema_version"] == CALENDAR_SCHEMA, "CALENDAR_SCHEMA")
+    _need(isinstance(calendar, dict), "CALENDAR_SCHEMA")
+    schema = calendar.get("schema_version")
+    delayed = schema == DELAYED_CALENDAR_SCHEMA
+    fields = _CALENDAR_FIELDS | {"max_input_delay_ns"} if delayed else _CALENDAR_FIELDS
+    _need(schema in (CALENDAR_SCHEMA, DELAYED_CALENDAR_SCHEMA) and set(calendar) == fields,
+          "CALENDAR_SCHEMA")
     _need(receipts._sha256(expected_sha256) and canonical_json_sha256(calendar) == expected_sha256,
           "AUTHORIZED_CALENDAR")
     months = calendar["months"]
@@ -64,6 +69,9 @@ def _verify_calendar(calendar, expected_sha256):
     _need(published[1] < bounds[0][0], "CALENDAR_FROZEN_BEFORE_FIRST_MONTH")
     _need(all(receipts._sha256(calendar[k]) for k in ("clock_evidence_sha256", "frozen_fit_sha256")),
           "CALENDAR_PROOF_BINDINGS")
+    delay_ns = calendar["max_input_delay_ns"] if delayed else 0
+    receipts._require_input_delay(delay_ns, delayed=delayed)
+    return delay_ns
 
 
 def _verify_coverage(coverage, calendar, expected_calendar_sha256, expected_coverage_sha256):
@@ -99,7 +107,8 @@ def _missing(coverage):
 
 
 def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256, expected_coverage_sha256,
-                expected_receipt_sha256, load_mature_labels):
+                expected_receipt_sha256, load_mature_labels, expected_source_evidence_sha256=None,
+                expected_clock_evidence_sha256=None):
     """Account for every common-mature slot before loading the month target.
 
     Expected digests come from the admitted plan and independent source/clock
@@ -109,9 +118,11 @@ def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256
     the rows surviving in a forecast or target file. It passes the exact target
     evidence digest to the deferred loader, which authenticates the admitted
     target artifact before opening it. The compact known +15 rank rows are
-    retained from that one score for the pooled calendar decision.
+    retained from that one score for the pooled calendar decision. A v2
+    calendar records the cutoff before its first month and a v2 receipt
+    also requires independent expected source and publication clock digests.
     """
-    _verify_calendar(calendar, expected_calendar_sha256)
+    delay_ns = _verify_calendar(calendar, expected_calendar_sha256)
     schedule = _verify_coverage(coverage, calendar, expected_calendar_sha256, expected_coverage_sha256)
     missing, missing_by_reason = _missing(coverage)
     if issued is None:
@@ -136,6 +147,10 @@ def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256
         report, rank_witness = receipts._score_frozen_issued(
             frozen, receipt, expected_receipt_sha256=expected_receipt_sha256,
             load_mature_labels=lambda: load_mature_labels(target_sha256), retain_rank_witness=True,
+            delayed_calendar_sha256=expected_calendar_sha256 if delay_ns else None,
+            max_input_delay_ns=delay_ns,
+            expected_source_evidence_sha256=expected_source_evidence_sha256,
+            expected_clock_evidence_sha256=expected_clock_evidence_sha256,
         )
     scheduled = schedule["scheduled_issue_ns"]
     return {
