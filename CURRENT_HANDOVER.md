@@ -17,10 +17,10 @@ Tillegget med parvise tilstander ga ingen stabil gevinst.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
 
-Den matchede M15-QUIET-kontrollen er ferdig. Tilpasning på alle
-288 horisonter bedret de samlede sannsynlighetsskårene på senere DEV.
-Ved +15 minutter falt rangeringen for både OPP- og NED-start.
-Det felles QUIET-hodet kvalifiserte ingen ny prognose.
+M15 QUIET med egen +15-koeffisient rangerte bedre i holdt 2025
+og på senere DEV. De øvrige 287 punktene brukte frossen
+288-arm. +15-Brier og sannsynlighetsnivået ved UNKNOWN
+hindret kvalifisering.
 
 ## Målt forklaring på OPP-skjevheten
 
@@ -1990,17 +1990,50 @@ også samlet innen OPP- og NED-start. Den tredelte porten
 består 0/5 måneder mot nåtilstand og 1/5 mot prior.
 Kontrollen bruker arkivscore og gir ingen modellutvelgelse.
 
-Forhåndsbundet endring for å måle om målkonflikten kan reduseres:
-lær én koeffisientvektor bare for M15 QUIET +15 på de samme
-212 508 modne før-2025-issues. Behold frossen fem-TF-encoder,
-standardisering, fasit, eget tilstands-offset og L2=1.
-Behold eksakt 288-armens prognose på de øvrige 287 punktene.
-Kun +15-bidraget byttes i samlet tap. Gjenskap gammel +15
-og alle støtter før skåring. Sammenlign med begge frosne
-featurearmer, prior og nåtilstand, inkludert kjent OPP/NED
-og separat UNKNOWN. Bind 2025, samlet senere DEV og tre av fem
-måneder mot hver referanse før tilpasning. Gjenbrukt DEV
-gir utviklingsevidens.
+Den nye armen lærte bare +15 på de samme 212 508 modne
+før-2025-issues, med frossen fem-TF-encoder, standardisering,
+fasit, eget tilstands-offset og L2=1. De 210 176 kjente
++15-utfallene omfattet 26 515 QUIET. Fit-log loss falt
+0,009308 mot ni-ankerarmen og 0,013865 mot nåtilstand.
+Sluttgradient 1,791e−6. De øvrige 287 punktene beholdt
+288-armens verdier og skårsummer i alle sju evalueringsomfang.
+På +15 gjenskapte kontrollen fire arkivarmer for samlet,
+OPP, NED og UNKNOWN. Samlet 9 303 arkivkontroller.
+
+| Moden +15-skår | Egen +15 | Ni anker | Alle 288 | Nåtilstand | Prior |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025 AUC | 0,73129 | 0,70082 | 0,57824 | 0,63131 | 0,50000 |
+| Jan.–mai AUC | 0,70762 | 0,65782 | 0,54071 | 0,61276 | 0,50000 |
+| Jan.–mai log loss | 0,296663 | 0,299242 | 0,296211 | 0,296880 | 0,305236 |
+| Jan.–mai Brier | 0,083460 | 0,083132 | 0,081371 | 0,081742 | 0,081738 |
+
+Senere AUC slo den opprinnelige armen i alle fem måneder
+samlet. Mot nåtilstand vant AUC i alle fem måneder innen
+både OPP- og NED-start. Senere samlet AUC ble 0,68755
+ved OPP og 0,73689 ved NED. Begge AP-mål bedret seg mot
+de fire referansene i hver av de kjente startretningene
+samlet. Log loss vant mot nåtilstand samlet, men Brier
+tapte i begge kjente startretninger. På +15 lå predikert
+QUIET på 12,79 % mot 8,80 % observert. Kvadrert
+nivåfeil, beregnet som `(middelprognose−utfallsandel)^2`,
+forklarte 0,000952 av Brier-tapet på 0,001717 mot
+nåtilstand. UNKNOWN utgjorde 279 av 28 023 kjente
++15-utfall, med P(QUIET) 51,54 % mot 13,62 % observert.
+Den gruppen sto for 29,7 % av Brier-tapet mot
+nåtilstand. OPP og NED sto for resten.
+
+Hele kurven fikk 0,304302 log loss og 0,081603 Brier på
+januar–mai. Begge er fortsatt bedre enn prior og
+nåtilstand samlet. Full port besto ingen senere
+måneder mot disse referansene eller 288-armen og én
+mot ni-ankerarmen. Rangering og kalibrering må måles
+sammen før en prognose kvalifiserer.
+
+Én fit tok 4,63 s av 22,71 s CPU-arbeid, med 3,84 GiB
+toppminne. Boot 58 → 59 besto. 24 fokuserte tester før
+kjøring. Null native forwards, senere fits eller TEST.
+RESULT `df025156`, FREEZE `1d7e6d58`, TERMINAL `0bed77dc`,
+SOURCE `393f9ca9` og FINAL `c1e03b98`. Engangsadgang brukt.
 
 ## Neste avgrensede beslutning
 
@@ -2047,12 +2080,13 @@ M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
 Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
-Bevar begge frosne M15-QUIET-armene som sammenligning.
-Ny QUIET-kontroll må teste om den korte rangeringen kan
-bevares samtidig som den brede sannsynlighetskurven
-lærer på sitt skåringsdomene. Bind horisontene og kriteriene
-før en eventuell ny tilpasning. Bevar den frosne
-first-turn-kandidaten med alle fem TF.
+Bevar de frosne QUIET-armene og +15-kandidatens rangering.
+For eventuell videre sannsynlighetskontroll er +15-nivået
+innen kjent startretning og separat UNKNOWN den målte
+mangelen. En kontroll trenger et eget tidligere, modent
+kalibreringsvindu og både proper scores og rangering mot
+samme referanser. Gjenbrukt DEV gir ingen utvelgelse.
+Bevar den frosne first-turn-kandidaten med alle fem TF.
 Hazardskiftene minimerte det avtalte hendelses- og
 sensurtapet, men svekket proper scores for hele kurven.
 Den avsluttede kumulative nivåfitten senket det avtalte
