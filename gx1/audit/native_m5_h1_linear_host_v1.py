@@ -180,11 +180,22 @@ FIVE_TF_HISTORY_ORDER_BOOT = BootContext(
     "five_tf_history_order_control",
 )
 
+
+FROZEN_SEQUENCE_READOUT_BOOT = BootContext(
+    "M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001",
+    {"path": str(EVIDENCE / "M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002" / "TERMINAL.json"),
+     "sha256": "305ae54e107189cf607982c0ec86d9affd2da0c7f605f941ad49202b34e85164"},
+    {"path": str(FIVE_TF_HISTORY_ORDER_BOOT.post_path),
+     "sha256": "b857475970ace044820c4dfbe1d1d59d82f35e190c0cd6c06f983c1480667c17"},
+    "frozen_native_sequence_readout_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
                       FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT,
-                      H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT),
+                      H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT, FROZEN_SEQUENCE_READOUT_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
