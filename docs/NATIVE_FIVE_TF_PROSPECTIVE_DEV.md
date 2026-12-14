@@ -225,14 +225,33 @@ krever at nåtilstanden samsvarer med de kanoniske
 feltene ved samme issue. Ukjent startretning har NaN
 i alle tre kurver.
 
-Skåringsfasen kan bruke `score_issued` i
-[gx1/audit/native_m5_prospective_turn_score_v1.py](../gx1/audit/native_m5_prospective_turn_score_v1.py)
-etter kontroll av pakkehash, publiseringstid, uavhengig
-medlemskap og eksakt målmodning. Funksjonen bruker de utstedte
-logitene og den kanoniske fasitens støtte. Den gjenskapte
-hele M15-vendingsrapporten i en syntetisk paritetskontroll.
-Månedens pakke, en eventuell mangel i inputdekning og de
-senere målvinduene må fortsatt attesteres av kjøreruten.
+Den planlagte skåringsfasen bruker `score_verified_issued`
+i [gx1/audit/native_m5_prospective_issue_receipt_v1.py](../gx1/audit/native_m5_prospective_issue_receipt_v1.py).
+Kjøringsplanen må binde den autentiserte kvitteringens
+digest uavhengig av de innsendte prognosebytene. Kvitteringen
+binder frossen fit, kildebevis, klokkevitne, komplett pakke
+og byteidentitet for hver publisert utstedelse. Månedsfilen
+samler de samtidige publiseringskvitteringene per issue.
+
+For hver TF skal kildens bekreftede førstetilgjengelighet
+dekke den senest ankomne av de eksakte versjonene som
+inngikk i inputen. Den øvre UTC-grensen kan ligge på
+nominelt issue, og versjoner først observert senere faller
+utenfor denne kontrakten. Inputklar, beslutning og
+publisering har egne attesterte UTC-intervaller.
+Publiseringsintervallets øvre grense må ligge strengt før
++5 minutter, første mulige utfall i 288-punktskurven.
+Klokkevitnet må bindes til byteidentiteten etter varig
+publisering. En lokal filtid alene gir ingen slik attest.
+
+Først etter verifisert kvittering kan den avgrensede
+målinnlastingen kalles. Den må fortsatt verifisere
+uavhengig medlemskap, målidentitet og eksakt modning.
+Tallkjernen `score_issued` skårer de holdte F64-logitene
+med de kanoniske maskene. Den gjenskapte den eksisterende
+M15-rapporten på den syntetiske paritetskontrollen.
+Månedens komplette utstedelsesakse og eventuelle
+inputmangler må fortsatt attesteres av kjøreruten.
 
 Skår én gang per måned. Krev ingen refit,
 skaleringstilpasning eller terskelendring etter frys.

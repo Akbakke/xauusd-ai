@@ -1,0 +1,161 @@
+"""Check a frozen M15 publication receipt before loading mature outcomes."""
+
+import re
+
+import numpy as np
+
+from gx1.audit import native_m5_prospective_turn_score_v1 as turn
+from gx1.audit import native_m5_turn_quiet_reference_v1 as reference
+from gx1.contracts.market_state_native_m5_targets_v1 import _dynamic_digest
+from gx1.utils.artifact_primitives_v1 import canonical_json_sha256
+
+
+SCHEMA = "gx1_native_m5_prospective_issue_receipt_v1"
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+_METADATA = {
+    "timeframe": turn.TIMEFRAME,
+    "arms": turn.score.ARMS,
+    "horizons_minutes": turn.score.HORIZONS,
+}
+_VECTOR_DTYPES = {
+    "issue_ns": np.int64,
+    "source_rows": np.int64,
+    "direction_known": np.bool_,
+    "current_up": np.bool_,
+    "current_activity": np.bool_,
+    "current_activity_known": np.bool_,
+    "state_code": np.int8,
+}
+_RECEIPT_FIELDS = {"schema_version", "timeframes", "source_evidence_sha256", "clock_evidence_sha256",
+                   "frozen_fit_sha256", "issued_sha256", "rows"}
+_ROW_FIELDS = {
+    "issue_ns", "source_row", "tf_close_ns", "tf_first_seen_upper_ns", "tf_input_sha256",
+    "input_ready_utc_ns", "decision_utc_ns", "publication_utc_ns", "published_issue_sha256",
+}
+_FIRST_LEAD_NS = turn.score.HORIZONS[0] * reference.MINUTE_NS
+_LAST_LEAD_NS = turn.score.HORIZONS[-1] * reference.MINUTE_NS
+_NS_MAX = np.iinfo(np.int64).max
+_M5 = reference.TIMEFRAMES.index("M5")
+
+
+def _need(ok, field):
+    if not ok:
+        raise ValueError("M15_ISSUE_RECEIPT_" + field)
+
+
+def _sha256(value):
+    return isinstance(value, str) and _SHA256.fullmatch(value) is not None
+
+
+def _issued_layout(issued):
+    _need(isinstance(issued, dict) and set(issued) == turn.ISSUED_KEYS, "ISSUED_FIELDS")
+    _need(issued["timeframe"] == _METADATA["timeframe"]
+          and isinstance(issued["arms"], (tuple, list)) and tuple(issued["arms"]) == _METADATA["arms"]
+          and isinstance(issued["horizons_minutes"], (tuple, list))
+          and tuple(issued["horizons_minutes"]) == _METADATA["horizons_minutes"], "ISSUED_METADATA")
+    issue = issued["issue_ns"]
+    _need(isinstance(issue, np.ndarray) and issue.ndim == 1 and issue.size > 0, "ISSUE_AXIS")
+    arrays = {key: turn.score.existing._array(issued, key, issue.shape, dtype) for key, dtype in _VECTOR_DTYPES.items()}
+    arrays["logits"] = turn.score.existing._array(
+        issued, "logits", (len(turn.score.ARMS), len(issue), len(turn.score.HORIZONS)), np.float64,
+    )
+    source = arrays["source_rows"]
+    _need(issue[0] > 0 and np.all(issue[1:] > issue[:-1]) and np.all(issue % _FIRST_LEAD_NS == 0)
+          and issue[-1] <= _NS_MAX - _LAST_LEAD_NS and source[0] >= 0 and np.all(source[1:] > source[:-1]),
+          "EXACT_ISSUE_SOURCE_AXES")
+    return arrays
+
+
+def _array_binding(arrays):
+    headers = {key: {"dtype": value.dtype.str, "shape": list(value.shape), "sha256": _dynamic_digest(value)}
+               for key, value in arrays.items()}
+    return canonical_json_sha256({**_METADATA, "arrays": headers})
+
+
+def issued_batch_sha256(issued):
+    """Bind exact prediction bytes, headers, issue order and semantic axes."""
+    return _array_binding(_issued_layout(issued))
+
+
+def _row_binding(arrays, row_index):
+    take = slice(row_index, row_index + 1)
+    return _array_binding({key: value[:, take] if key == "logits" else value[take]
+                           for key, value in arrays.items()})
+
+
+def issued_row_sha256(issued, row_index):
+    """Identity of the single issue that the publication clock must witness."""
+    arrays = _issued_layout(issued)
+    _need(type(row_index) is int and 0 <= row_index < arrays["issue_ns"].size, "ROW_INDEX")
+    return _row_binding(arrays, row_index)
+
+
+def _positive_ns(value):
+    return type(value) is int and 0 < value <= _NS_MAX
+
+
+def _interval(value, field):
+    _need(isinstance(value, list) and len(value) == 2 and all(_positive_ns(x) for x in value)
+          and value[0] <= value[1], "UTC_INTERVAL:" + field)
+    return value
+
+
+def _verify_row(row, arrays, index):
+    _need(isinstance(row, dict) and set(row) == _ROW_FIELDS, "ROW_FIELDS")
+    issue = int(arrays["issue_ns"][index])
+    _need(type(row["issue_ns"]) is int and row["issue_ns"] == issue
+          and type(row["source_row"]) is int and row["source_row"] == int(arrays["source_rows"][index]), "ROW_JOIN")
+    _need(_sha256(row["published_issue_sha256"])
+          and row["published_issue_sha256"] == _row_binding(arrays, index), "ROW_PUBLICATION_BINDING")
+    closes, first_seen, inputs = (row[k] for k in ("tf_close_ns", "tf_first_seen_upper_ns", "tf_input_sha256"))
+    _need(all(isinstance(values, list) and len(values) == len(reference.TIMEFRAMES)
+              for values in (closes, first_seen, inputs))
+          and all(_positive_ns(value) for value in (*closes, *first_seen))
+          and all(_sha256(value) for value in inputs), "EXACT_TF_EVIDENCE")
+    _need(closes[_M5] == issue and all(close <= issue for close in closes), "EXACT_TF_CLOSES")
+    _need(all(close <= seen <= issue for close, seen in zip(closes, first_seen)), "FIRST_SEEN_CUTOFF")
+
+    ready = _interval(row["input_ready_utc_ns"], "input_ready")
+    decision = _interval(row["decision_utc_ns"], "decision")
+    publication = _interval(row["publication_utc_ns"], "publication")
+    _need(max(first_seen) <= ready[0] and max(issue, ready[1]) <= decision[0]
+          and decision[1] <= publication[0], "ACTUAL_CLOCK_ORDER")
+    _need(publication[1] < issue + _FIRST_LEAD_NS, "PUBLICATION_BEFORE_FIRST_ENDPOINT")
+
+
+def verify_issued_receipt(issued, receipt, *, expected_receipt_sha256):
+    """Check a receipt already bound by the independent issuance authority.
+
+    First-seen bounds refer to the exact versions consumed, including the latest
+    arrival among dependencies in each TF packet. The caller authenticates the
+    source and clock proofs linked by SHA, the frozen fit and the receipt digest
+    selected by policy. This pure check does not attest a clock or open files.
+    """
+    _need(isinstance(receipt, dict) and set(receipt) == _RECEIPT_FIELDS
+          and receipt["schema_version"] == SCHEMA and receipt["timeframes"] == list(reference.TIMEFRAMES),
+          "RECEIPT_SCHEMA")
+    _need(_sha256(expected_receipt_sha256) and canonical_json_sha256(receipt) == expected_receipt_sha256,
+          "EXACT_AUTHORIZED_RECEIPT")
+    _need(all(_sha256(receipt[key]) for key in ("source_evidence_sha256", "clock_evidence_sha256",
+                                               "frozen_fit_sha256")), "EVIDENCE_HASHES")
+    arrays = _issued_layout(issued)
+    _need(_sha256(receipt["issued_sha256"]) and _array_binding(arrays) == receipt["issued_sha256"],
+          "ISSUED_BATCH_BINDING")
+    rows = receipt["rows"]
+    _need(isinstance(rows, list) and len(rows) == arrays["issue_ns"].size, "EXACT_ROW_COUNT")
+    for index, row in enumerate(rows):
+        _verify_row(row, arrays, index)
+
+
+def score_verified_issued(issued, receipt, *, expected_receipt_sha256, load_mature_labels):
+    """Score held forecast bytes only after the authenticated receipt passes.
+
+    The deferred loader belongs to the policy-admitted maturity phase. It must
+    independently verify the target owner, exact maturity and TEST disjointness.
+    """
+    arrays = _issued_layout(issued)
+    frozen = {**_METADATA, **{key: value.copy(order="C") for key, value in arrays.items()}}
+    for key in arrays:
+        frozen[key].flags.writeable = False
+    verify_issued_receipt(frozen, receipt, expected_receipt_sha256=expected_receipt_sha256)
+    return turn.score_issued(load_mature_labels(), frozen)

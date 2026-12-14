@@ -1790,11 +1790,23 @@ ble samme utstedte pakkebyter skåret mot begge senere
 fasiter med eksakt log loss fra de lagrede logitene.
 91 fokuserte tester besto i capped CPU.
 
+En separat kontroll før målinnlasting binder den
+forventede kvitteringshashen til månedsfilen og eksakte
+prognosebytes per issue. Den verifiserer tidsrekkefølgen
+for de fem TF-inputene, beslutningen og publiseringen.
+Gjeldende nominelle cutoff beholdes for de konsumerte
+kildeversjonene. Publisering må være attestert før det
+første mulige +5-utfallet. En senere endring i en utstedt
+kurve eller en forsinket kildeversjon avvises før
+målinnlasting. Da mållasteren endret de innsendte
+prognosearrayene, brukte skåreren den verifiserte kopien.
+81 fokuserte syntetiske tester besto i capped CPU.
+
 Kildeeieren må fortsatt attestere førstetilgjengelighet,
 separat TEST-medlemskap og kompatibilitet for ny
-akse. Kjøringsbinding og prognosepublisering før
-modning kommer i en egen innrømmelse. Ingen ny
-markedsutstedelse eller trening er gjort.
+akse. Kjøringsplanen må binde disse bevisene og et
+uavhengig klokkevitne til hver varige publisering.
+Ingen ny markedsutstedelse eller trening er gjort.
 
 ## M15-vendingsrangering innen uke og startretning
 
