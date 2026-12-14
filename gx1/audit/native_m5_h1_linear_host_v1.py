@@ -271,13 +271,23 @@ M15_QUIET_LEAD_BLEND_BOOT = BootContext(
 )
 
 
+M15_TURN_HAZARD_LEVEL_BOOT = BootContext(
+    "M5_M15_TURN_HAZARD_LEVEL_20261214_001",
+    {"path": str(EVIDENCE / "M5_M15_QUIET_LEAD_BLEND_20261214_001/TERMINAL.json"),
+     "sha256": "f6a81a2cfb3c4a28fb62c63d4c5e90f23b176f6a978d90d965dfc29db7fdf636"},
+    {"path": str(M15_QUIET_LEAD_BLEND_BOOT.post_path),
+     "sha256": "3caa030c3853e38275a7242f5f3e34e3f0453b04da9779049f2e6ccc814922cd"},
+    "m15_turn_hazard_level_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
                       FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT,
                       H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT, FROZEN_SEQUENCE_READOUT_BOOT,
                       D1_PROVIDER_SIDE_CONTRAST_BOOT, H4_STATE_LEVEL_BOOT, TURN_QUIET_REFERENCE_BOOT, TURN_QUIET_READOUT_BOOT,
-                      M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT, M15_QUIET_BLEND_BOOT, M15_QUIET_LEAD_BLEND_BOOT),
+                      M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT, M15_QUIET_BLEND_BOOT, M15_QUIET_LEAD_BLEND_BOOT, M15_TURN_HAZARD_LEVEL_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

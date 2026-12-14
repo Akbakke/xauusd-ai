@@ -102,14 +102,14 @@ def build_plan(scope_ref, qualification, boot):
     return {**saved, "scope": scope_ref, "source_qualification": qualification, "boot": boot}
 
 
-def residual(latent, positions, cell):
-    return readout.model.predict_residual(latent, positions, cell["fit"])["quiet"][:, M15]
+def residual(latent, positions, cell, *, head="quiet"):
+    return readout.model.predict_residual(latent, positions, cell["fit"])[head][:, M15]
 
 
-def historical_inputs(plan, cell):
+def historical_inputs(plan, cell, *, keys=KEYS, head="quiet"):
     refs = plan["inputs"]
     cert = h.read(refs["history_certificate"])
-    labels = attribution.replay.load_arrays(refs["history_target"], cert["array_headers"], KEYS)
+    labels = attribution.replay.load_arrays(refs["history_target"], cert["array_headers"], keys)
     issue, source_rows = labels["issue_ns"], labels["source_rows"]
     digest = readout.frozen_io.axis._digest
     need(len(issue) == cert["rows"] and digest(issue) == cert["issue_ns_sha256"]
@@ -122,7 +122,7 @@ def historical_inputs(plan, cell):
     need(len(fit_rows) == FIT_ROWS and np.array_equal(positions[cached], fit_rows), "EXACT_2025_OOF_CACHE_AXIS")
     latent = readout.cache_io.ordered_cache(refs["capture"], "HISTORY", labels, positions)
     scoped = {key: arr[fit_rows] for key, arr in labels.items()}
-    return scoped, residual(latent, cached, cell), {"issue_ns_sha256": digest(scoped["issue_ns"]),
+    return scoped, residual(latent, cached, cell, head=head), {"issue_ns_sha256": digest(scoped["issue_ns"]),
                                                    "source_rows_sha256": digest(scoped["source_rows"])}
 
 
@@ -135,17 +135,17 @@ def fit_historical(plan, cell):
     return earlier, historical, checks, axis
 
 
-def later_inputs(plan, cell):
+def later_inputs(plan, cell, *, keys=KEYS, head="quiet"):
     refs = plan["inputs"]
     metadata = h.read(refs["later_result"])
-    labels = attribution.replay.load_arrays(refs["later_target"], metadata["target_archive"]["array_headers"], KEYS)
+    labels = attribution.replay.load_arrays(refs["later_target"], metadata["target_archive"]["array_headers"], keys)
     issue = labels["issue_ns"]
     use = np.arange(len(issue), dtype=np.int64)
     latent = readout.cache_io.ordered_cache(refs["capture"], "LATER", labels, use)
     months, mature = readout.later._monthly_maturity(issue, readout.PURGE_NS)
     need(mature.all() and len(issue) == metadata["capture_axis"]["rows"] == LATER_ROWS,
          "EXACT_MATURE_LATER_CAPTURE_AXIS")
-    return labels, residual(latent, use, cell), months, metadata["support_by_month"]
+    return labels, residual(latent, use, cell, head=head), months, metadata["support_by_month"]
 
 
 def score_later(plan, cell, frozen):
