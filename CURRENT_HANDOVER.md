@@ -29,10 +29,14 @@ fra 98,39 % til 20,05 %. Andelen OPP-valg var fortsatt 100 %.
 Av +0,144785 logit fra INITIAL lå +0,142057 i den lærte
 projeksjonen av representasjonen etter gateinngrepet,
 +0,001478 i det isolerte gateinngrepet og +0,001249 i
-endret eksplisitt bias. Nullstilling av prisbiaser bevarte også
-100 % OPP-valg. Gate RESULT a7c8c3ab, TRAIN_EVIDENCE ee754512.
-Verdiene plasserer skiftet og isolerer ingen enkelt årsak i
-treningen av representasjonen. Gatevekten var allerede 91,40 %
+endret eksplisitt bias. Gjenoppretting av INITIALs to
+prisbiasvektorer bevarte også 100 % OPP-valg. I det gjenstående
+skiftet bidro endret representasjon med +0,157306 på FINALs
+projeksjonsvekter. Endringen i vektene alene på INITIALs
+representasjon bidro med −0,015249. Dette plasserer skiftet i
+sluttproduktet W·h. Gateinngrepet gjenopprettet INITIALs lokale
+vekt og beholdt de sju andre lokale vektenes innbyrdes forhold.
+Gate RESULT a7c8c3ab, TRAIN_EVIDENCE ee754512. Gatevekten var allerede 91,40 %
 i oktober 2023 ved P(OPP) 43,63 % på de faste TRAIN-panelene.
 
 Kalenderfletting holdt modell, tap, INITIAL og de samme 3 694
@@ -47,7 +51,12 @@ endepunkter. Dette er forskjellig fra bekreftet dynamisk
 tilstand, QUIET og vending underveis. H1-tilstanden og netto
 M5-pris over samme time hadde motsatt fortegn i 19,21–20,58 %
 av sammenlignbare observasjoner per år. Se H1 RESULT 95e3f4ec.
-I AUX0 fikk tilstands- og vendingshodene ingen hjelpegradient.
+Det gamle prishodet brukte én felles, MTF-fusert
+M5-representasjon for alle 288 endepunkter. De separate
+tilstands- og vendingshodene fikk ingen direkte hjelpegradient
+i AUX0. På den skjeve modellens fem TRAIN-paneler var alle
+3 960 undersøkte gradientkontaktene aktive. En manglende
+direkte TF-spesifikk prisoppgave er en målbar designforskjell.
 Neste hele provider-D1-bar er et eksplisitt eget prognosemål.
 
 ## Avsluttet kontroll for neste hele D1-bar
@@ -746,6 +755,30 @@ uendret preflight besto. Ingen fit eller TEST.
 RESULT 4616591b, SOURCE 27c13598 og FINAL f513bd5e inklusive
 signert monitor. Policy lukket etter én fullført kjøring.
 
+## Felles native representasjonsopptak 14.12.2026
+
+Begge armene brukte samme fryste 2021-encoder, batchform og
+utstedelser. To F32-matriser per kohort har alle fem
+tidsrammene med 128 verdier per tidsramme. HISTORY har
+283 165 utstedelser fra 2022 og senere, med 212 284 historiske
+skåringsissues på den aksen. LATER har 28 335 modne DEV-utstedelser
+januar–mai 2026. Endring av historikkrekkefølgen beholdt
+siste bar. Signert B256-vitne og nøyaktig uendret modelltilstand
+besto. Alle fire matriser er fysisk tilbakelest og hashbundet.
+
+Opptaket brukte 2 436 forwards og 20 min 46 s.
+Checkpoint og featurecache var de eneste nyttelastene.
+Null måltilgang, normaliseringsfit eller optimizersteg.
+200 W før og etter. 771 overvåkede prøver, maks
+195.42 W trekk, 61 °C GPU, 72 °C minne og
+1535 MiB brukt GPU-minne.
+Første preflight stanset før claim på avvik i eksportert shellmiljø.
+Uendrede maskinvaregrenser og korrigert eksakt 002-plan besto.
+
+RESULT 54edc466, TERMINAL 305ae54e, SOURCE 77ae86fd og
+FINAL f5d7b55c er verifisert. Engangsadgangen er forbrukt.
+Koeffisienter for retningskontrollen er ennå ikke tilpasset.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -755,13 +788,13 @@ Bevar D1- og H4-kontrollene med separate sannsynlighetsskårer,
 rangering og støtte. Den frosne H4-kalibreringen og den matchede historikkontrasten
 kvalifiserte ingen forbedret sideprognose. Bevar den frosne
 modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
-CUDA-paritet og kort gjennomstrømning er verifisert. Neste
-arbeid er ett delt, fasitfritt representasjonsopptak på de
-rullende aksene for opprinnelige og ankervendte vinduer.
-Behold alle modne skåringsrader. Legg nye residual-fits og
-skalere etter donorens 2021-cutoff, med de opprinnelige
-referansene og separat senere DEV-fasit etter frys. Mål proper
-scores og OPP/NED-rangering på samme støtte i begge armer.
+Det delte fasitfrie opptaket er komplett. Kvalifiser
+readoutens eksakte CPU-kjørerute på de fire frosne matrisene.
+Seks matchede residual-fits og skalere bruker bare historikk
+etter donorens 2021-cutoff. Krev konvergens og frys før
+senere DEV-fasit åpnes. Sammenlign log loss, Brier og
+OPP/NED-rangering med de fryste referansene på identisk
+støtte i begge armer. QUIET og UNKNOWN beholdes separat.
 Ingen ny fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede

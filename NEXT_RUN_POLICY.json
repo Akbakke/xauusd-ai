@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_PREFLIGHT_UNCLAIMED",
+    "current_activity": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_PREFLIGHT_UNCLAIMED",
+      "current_stage": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2032,6 +2032,10 @@
           "H4",
           "D1"
         ],
+        "frozen_native_sequence_cuda_cache": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/RESULT.json",
+          "sha256": "54edc46675f49a25e706ac3d656ddd456925e63e896c0ceb99275359fd893246"
+        },
         "frozen_native_sequence_cuda_original_prediction_bit_exact": true,
         "frozen_native_sequence_cuda_probe": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001/RESULT.json",
@@ -2547,7 +2551,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one label-free ordered/reversed frozen CUDA representation cache. Derive exact full post-donor 2022+ history and mature later axes from the bound clock, keeping DEV labels unopened until the matched residuals are frozen.",
+      "next_action": "Qualify an exact paired CPU probability readout on the completed frozen cache. Fit six matched converged historical residual arms after the donor cutoff and freeze before separate Jan\u2013May DEV scoring. No fit is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2578,7 +2582,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T07:25:09.248708+00:00",
+      "observed_utc": "2026-12-14T07:47:59.559259+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2963,7 +2967,7 @@
         },
         "training_authorized": false
       },
-      "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_PREFLIGHT_UNCLAIMED",
+      "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3008,16 +3012,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001/TERMINAL.json",
-      "sha256": "4c68b9432de24322022a8fffb325e1ea62a2f2c267431c8717ae7a54a4b497dd"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/TERMINAL.json",
+      "sha256": "305ae54e107189cf607982c0ec86d9affd2da0c7f605f941ad49202b34e85164"
     },
     "latest_terminal_evidence_gaps": [
-      "Single warmed repeat per arm/shape. No sustained cache throughput, rolling probabilities, untouched DEV or economic evidence."
+      "No rolling probability fits, later performance, untouched DEV or economic evidence."
     ],
-    "latest_terminal_evidence_scope": "Frozen 2021 encoder with exact original B96 relative-head replay plus ordered and anchored reverse B96/B256 from 2023; no optimization.",
+    "latest_terminal_evidence_scope": "Same frozen 2021 encoder on 283165 post-donor history and 28335 later mature issues, independently paired causal positions, no targets or optimization.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_native_sequence_cuda_parity_and_timing",
-    "observed_utc": "2026-12-14T07:25:09.248702+00:00",
+    "latest_terminal_role": "offline_label_free_paired_frozen_native_cuda_cache",
+    "observed_utc": "2026-12-14T07:47:59.559259+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3145,7 +3149,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_PREFLIGHT_UNCLAIMED",
+    "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3545,6 +3549,58 @@
     "stdio_receipt": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_001.trainer.lGVXK3Vd.log",
       "sha256": "c177c927c41bff755cc06f3c856880eeffadf611b444295b029d031f9f0d422b"
+    }
+  },
+  "m5_frozen_native_sequence_cuda_cache_20261214_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002_FINAL.receipt.json",
+      "sha256": "f5d7b55c951024ac260e83f1c2938920f6c39ac432c1642f0b0319a8989290ae"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002_SOURCE.receipt.json",
+      "sha256": "77ae86fd8511013c1f95923aeca8c773a81143d1d44be9b60eb00b6caa1db42f"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002_PLAN.json",
+      "sha256": "96adf52265172664955ad8c67ad91b1164ea4c205afac690d7de3d35bcec1a0f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002_PREFLIGHT.json",
+      "sha256": "5152b0f8a9426c3871bba6403f657c359969694e52b45547da9b8480e9e5a3a9"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/RESULT.json",
+      "sha256": "54edc46675f49a25e706ac3d656ddd456925e63e896c0ceb99275359fd893246"
+    },
+    "signed_guard_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002.guard.yJDUlojY.log",
+      "sha256": "f7e5c9d76a154a56fc9e52fdf958c6ce5b3011eb319a9bebb32d6bab883bf7a4"
+    },
+    "signed_guard_summary": {
+      "child_status": "0",
+      "event": "exit",
+      "min_host_available_bytes": "54817443840",
+      "min_host_commit_headroom_bytes": "57264586752",
+      "peak_core_temp_c": "61",
+      "peak_cpu_package_power_w": "26.799065",
+      "peak_cpu_temp_c": "43",
+      "peak_memory_temp_c": "72",
+      "peak_memory_used_mib": "1535",
+      "peak_power_draw_w": "195.42",
+      "stage": "canonical",
+      "telemetry_samples": "771"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/TERMINAL.json",
+      "sha256": "305ae54e107189cf607982c0ec86d9affd2da0c7f605f941ad49202b34e85164"
     }
   },
   "m5_frozen_native_sequence_cuda_probe_20261214_001": {
@@ -5044,14 +5100,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one label-free ordered/reversed frozen CUDA representation cache. Derive exact full post-donor 2022+ history and mature later axes from the bound clock, keeping DEV labels unopened until the matched residuals are frozen.",
-  "observed_utc": "2026-12-14T07:25:09.248702+00:00",
+  "next_action": "Qualify an exact paired CPU probability readout on the completed frozen cache. Fit six matched converged historical residual arms after the donor cutoff and freeze before separate Jan\u2013May DEV scoring. No fit is admitted.",
+  "observed_utc": "2026-12-14T07:47:59.559259+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_PREFLIGHT_UNCLAIMED",
+  "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
