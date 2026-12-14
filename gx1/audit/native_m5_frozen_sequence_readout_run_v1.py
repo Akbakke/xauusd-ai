@@ -176,7 +176,8 @@ def operation(binding, preflight):
         del train, warm, cubes, positions, rows
         readout.need(set(guard["open_counts"]) == guard["allowed"] and guard["denied"] == 0,
                      "ONLY_HISTORY_INPUTS_BEFORE_FREEZE")
-        readout.validate_frozen(prepared, fitted, capture["result"])
+        readout.need(fitted["test_data_used"] is False and fitted["fit_calls"] == plan["maximum_fits"],
+                     "EXACT_OFFLINE_FIT_BUDGET")
         frozen = host.publish(ROOT / "FROZEN_FITS.json", fitted)
         fitted = host.read(frozen)
         readout.validate_frozen(prepared, fitted, capture["result"])
