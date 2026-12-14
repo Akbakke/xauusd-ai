@@ -204,9 +204,25 @@ issue-akse, prognoseutfall og at prognosen var frosset før
 tilhørende mål modnet. Koble månedens prognosearkiv til
 kildereferanser og terminal. Fasit kan først leses av en
 separat, allerede bundet skåringsfase etter eksakt modning.
-Gjenskap referanser og støtte fysisk. Skår én gang per måned.
-Krev ingen refit, skaleringstilpasning eller terskelendring
-etter frys. Behold eksisterende capped jobb, engangsclaim og
+For M15-vending publiseres kandidat, prior og nåtilstand i
+samme pakke. Ta F64-feltene `prefix_prior_logit`,
+`own_state_logit` og `logit` fra utstedelsesfunksjonen
+i den rekkefølgen. Behold alle 288 horisonter, eksakt
+utstedelsesakse og kilderad, samt kjent startretning
+og OPP-maske. Ukjent startretning har NaN i alle tre kurver.
+
+Skåringsfasen kan bruke `score_issued` i
+[gx1/audit/native_m5_prospective_turn_score_v1.py](../gx1/audit/native_m5_prospective_turn_score_v1.py)
+etter kontroll av pakkehash, publiseringstid, uavhengig
+medlemskap og eksakt målmodning. Funksjonen bruker de utstedte
+logitene og den kanoniske fasitens støtte. Den gjenskapte
+hele M15-vendingsrapporten i en syntetisk paritetskontroll.
+Månedens pakke, en eventuell mangel i inputdekning og de
+senere målvinduene må fortsatt attesteres av kjøreruten.
+
+Skår én gang per måned. Krev ingen refit,
+skaleringstilpasning eller terskelendring etter frys.
+Behold eksisterende capped jobb, engangsclaim og
 verifiserte SOURCE-/FINAL-arkiv.
 
 Kostnadsjustert beslutningsverdi kan først undersøkes når

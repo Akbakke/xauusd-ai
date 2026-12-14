@@ -42,9 +42,13 @@ i oktober 2023 ved P(OPP) 43,63 % på de faste TRAIN-panelene.
 Kalenderfletting holdt modell, tap, INITIAL og de samme 3 694
 batchene fast. På fem faste TRAIN-paneler falt W·h fra +0,15700
 til +0,05681. I juni falt P(OPP) til 53,58 %, men AUC falt
-til 0,4295 og 100 % OPP-valg besto. Desemberbatchene og halen
-var med. Effekten av akkurat slutten av 2025 er uisolert.
-Rekkefølge RESULT e8457198.
+til 0,4295 og 100 % OPP-valg besto. Den hashbundne planen
+cd168502 viser at alle de siste 110 kronologiske batchene
+tilhørte 2025. Kalenderflettingen fordelte de siste 110 som
+22, 22, 21, 22 og 23 batcher fra 2021 til 2025. Begge løp
+sluttet på den samme 2025-batchen med 22 rader. Kontrasten
+endret hele rekkefølgen, og effekten av akkurat slutten av
+2025 er fortsatt uisolert. Rekkefølge RESULT e8457198.
 
 Prishodets fasit er netto M5-close-endring ved hvert av 288
 endepunkter. Dette er forskjellig fra bekreftet dynamisk
@@ -1692,6 +1696,18 @@ Samlet AUC gikk fra 0,58113 til 0,58171. Rangeringen
 besto. Full utviklingsport bestod ikke, og frossen
 native er fortsatt utviklingskandidaten.
 
+Etterkontroll av de 288 arkiverte skårene gjenskapte samlet
+støtte og begge tapssummer. I 2025 sto +245–1 440 for
+83,26 % av de kjente parene, med 99,24 % observerte
+vendinger i båndet. Båndet reduserte summert log loss
+med 10 284,40, mens alle de tre båndene til og med
++60 samlet økte tapet med 1 787,54. I januar–mai hadde
+det lengste båndet 83,24 % av støtten, med 98,83 %
+vendinger. Summert log loss økte der med 4 887,60,
+94,6 % av den netto økningen over hele kurven.
+Gjenberegningen bruker bare eksisterende scoreaggregater
+og de fem tidligere rapporterte horisontbåndene.
+
 CPU-jobben tok 71,71 s og 1,32 GiB toppminne. Tolv
 fokuserte tester besto, og 58 212 arkivmålinger matchet.
 Windows boot 56 → 57 og ny WSL-identitet verifisert.
@@ -1700,6 +1716,23 @@ FROZEN_CDF_LEVELS 0ad9fb41, TERMINAL 75ba9686, SOURCE
 fa55cbb5 og FINAL a6f45bae. Null senere fit, native fit,
 native forwards eller TEST. Engangsplan forbrukt og
 treningsportene lukket.
+
+## Skåring av allerede utstedte M15-kurver
+
+Den eldre utviklingskontrollen gjenberegnet kurvene etter
+at fasiten var åpnet. For separat prospektiv bekreftelse
+kan den nye skåreren lese de tre F64-kurvene fra utstedelsen
+direkte. Den krever identiske utstedelsestider, kilderader
+og startretning i prognosepakken og fasiten. Alle 288
+horisonter, sensur, UNKNOWN, +15-rangering for OPP- og
+NED-start og deduplisert hendelsesfangst bruker samme
+skåringsregler. Hele M15-rapporten ble gjenskapt eksakt
+på den syntetiske kontrollen med gjenberegning sperret.
+
+Funksjonen er klargjort for den planlagte skåringsfasen.
+Kilde- og kjøringsbinding, bevis på første tilgjengelighet,
+prognosepublisering før modning og egen innrømmelse
+gjenstår. Ingen prospektiv utstedelse er gjort.
 
 ## Neste avgrensede beslutning
 
