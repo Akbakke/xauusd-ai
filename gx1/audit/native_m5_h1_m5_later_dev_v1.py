@@ -397,9 +397,8 @@ def _project(tape, states, issue, source_rows, *, all_timeframes=False):
     return a, observed
 
 
-def load_later_labels(refs, metadata=None, *, all_timeframes=False):
-    """Rebuild pre-June states from the pinned tape, using common maturity across selected queries."""
-    need(type(all_timeframes) is bool, "EXACT_ALL_TIMEFRAMES_MODE")
+def _load_later_state_tape(refs, metadata):
+    """Bind the complete historical prefix once, then stop the FSM before June."""
     from gx1.audit.native_m5_first_hit_opportunity_study_v1 import _dynamic_train_prefix
 
     if metadata is None:
@@ -422,12 +421,13 @@ def load_later_labels(refs, metadata=None, *, all_timeframes=False):
     need(tape.cutoff_ns == UPPER_NS and len(tape.issue_ns) - origin == CANDIDATE_ROWS
              and np.all(tape.issue_ns < UPPER_NS)
              and all(np.all(b.available_ns < UPPER_NS) for b in tape.bars_by_timeframe.values()), "NO_JUNE_STATE_BUILD")
-    issue = tape.issue_ns[origin:].copy()
-    source_rows = tape.source_row[origin:].copy()
     states = target.build_dynamic_transition_tape(tape, source_closure_contract=metadata["closure"],
                                                    max_rows=len(tape.issue_ns))
-    a, observed = _project(tape, states, issue, source_rows, all_timeframes=all_timeframes)
-    need(raw_owner.ref(refs["raw_tape"]["path"]) == refs["raw_tape"], "SOURCE_SHA_BOOKEND")
+    return tape, states, origin, metadata
+
+
+def _later_coverage(refs, metadata, tape, origin, a, observed, all_timeframes):
+    issue, source_rows = a["issue_ns"], a["source_rows"]
     cohorts = {}
     for month in range(1, 6):
         candidates = a["score_month"] == month
@@ -471,7 +471,106 @@ def load_later_labels(refs, metadata=None, *, all_timeframes=False):
     if all_timeframes:
         evidence["native_query_leads_minutes"] = dict(zip(target.TIMEFRAMES, target.DYNAMIC_TRANSITION_HORIZONS))
         evidence["common_maturity_purge_minutes"] = max(target.DYNAMIC_TRANSITION_HORIZONS)
-    return a, evidence
+    return evidence
+
+
+def load_later_labels(refs, metadata=None, *, all_timeframes=False):
+    """Rebuild pre-June states from the pinned tape, using common maturity across selected queries."""
+    need(type(all_timeframes) is bool, "EXACT_ALL_TIMEFRAMES_MODE")
+    tape, states, origin, metadata = _load_later_state_tape(refs, metadata)
+    issue, source_rows = tape.issue_ns[origin:].copy(), tape.source_row[origin:].copy()
+    a, observed = _project(tape, states, issue, source_rows, all_timeframes=all_timeframes)
+    need(raw_owner.ref(refs["raw_tape"]["path"]) == refs["raw_tape"], "SOURCE_SHA_BOOKEND")
+    return a, _later_coverage(refs, metadata, tape, origin, a, observed, all_timeframes)
+
+
+LATER_FULL_DAY_LABEL_KEYS = (
+    "issue_ns", "source_rows", "endpoint_source_rows",
+    "state_activity", "state_activity_known", "state_up", "state_direction_known",
+    "first_event_observed", "first_event_time_ns", "first_event_source_rows", "first_event_id",
+    "risk_known_through_ns", "issue_direction_known",
+    "current_activity", "current_activity_known", "current_up", "current_direction_known",
+)
+
+
+def _full_day_projection(tape, states, native, native_observed):
+    """Lift only eligible issues to the complete label grid in bounded chunks."""
+    issues, source_rows = native["issue_ns"], native["source_rows"]
+    selected = np.flatnonzero(native["score_mature"])
+    n = len(selected)
+    need(n > 0 and np.all(np.diff(issues[selected]) > 0)
+         and np.all(np.diff(source_rows[selected]) > 0), "EXACT_UNIQUE_MATURE_ISSUE_AXIS")
+    labels = {key: np.empty(target._direction_path_shape(key, n), dtype=target.DIRECTION_PATH_ARRAY_DTYPES[key])
+              for key in LATER_FULL_DAY_LABEL_KEYS}
+    query = np.asarray(target.DIRECTION_PATH_NATIVE_STATE_QUERY_INDICES, dtype=np.intp)
+    native_leads_ns = np.asarray(target.DYNAMIC_TRANSITION_HORIZONS, dtype=np.int64) * 60_000_000_000
+    tf = np.arange(len(target.TIMEFRAMES))
+    state_keys = ("state_activity", "state_activity_known", "state_up", "state_direction_known")
+    current_keys = ("current_activity", "current_activity_known", "current_up", "current_direction_known")
+    cap = target.DIRECTION_PATH_HAZARD_MAX_CHUNK_ROWS
+    calls = 0
+    for month in range(1, 6):
+        take = np.flatnonzero(native["score_month"][selected] == month)
+        cutoff = MONTH_EDGES[month]
+        for left in range(0, len(take), cap):
+            to = take[left:left + cap]
+            rows = selected[to]
+            query_issue = issues[rows]
+            chunk = target.project_direction_path_targets(tape, states, query_issue, fold_upper_ns=cutoff,
+                                                          max_rows=cap)
+            need(np.array_equal(chunk["issue_ns"], query_issue)
+                 and np.array_equal(chunk["source_rows"], source_rows[rows])
+                 and np.all(query_issue >= MONTH_EDGES[month - 1])
+                 and np.all(query_issue + target.DIRECTION_PATH_HAZARD_HORIZONS[-1] * 60_000_000_000 < cutoff),
+                 "EXACT_FULL_DAY_MONTH_AND_SOURCE_JOIN")
+            endpoint_rows = chunk["endpoint_source_rows"][:, query]
+            expected_times = query_issue[:, None] + native_leads_ns
+            expected_positions = np.searchsorted(tape.issue_ns, expected_times)
+            expected_observed = native_observed[rows]
+            observed_positions = expected_positions[expected_observed]
+            need(np.array_equal(endpoint_rows >= 0, expected_observed)
+                 and np.all(observed_positions < len(tape.issue_ns))
+                 and np.array_equal(tape.issue_ns[observed_positions], expected_times[expected_observed])
+                 and np.array_equal(endpoint_rows[expected_observed], tape.source_row[observed_positions])
+                 and all(np.array_equal(chunk[key][:, tf, query], native[key][rows]) for key in state_keys)
+                 and all(np.array_equal(chunk[key], native[key][rows]) for key in current_keys)
+                 and np.array_equal(chunk["issue_direction_known"], chunk["current_direction_known"]),
+                 "EXACT_FULL_DAY_NATIVE_QUERY_PARITY")
+            for key in LATER_FULL_DAY_LABEL_KEYS:
+                labels[key][to] = chunk[key]
+            calls += 1
+    need(np.array_equal(labels["issue_ns"], issues[selected])
+         and np.array_equal(labels["source_rows"], source_rows[selected]), "EXACT_COMBINED_MATURE_ISSUE_AXIS")
+    return labels, calls
+
+
+def load_later_full_day_labels(refs, metadata=None):
+    """Return compact canonical labels on the exact mature Jan--May issue axis.
+
+    Labels contain all 288 endpoints and five TFs plus per-issue/TF first
+    event and risk fields. The coverage includes the original native-query
+    evidence and SHA256 of both selected axes for the frozen cache join.
+    """
+    tape, states, origin, metadata = _load_later_state_tape(refs, metadata)
+    issue, source_rows = tape.issue_ns[origin:].copy(), tape.source_row[origin:].copy()
+    native, observed = _project(tape, states, issue, source_rows, all_timeframes=True)
+    labels, calls = _full_day_projection(tape, states, native, observed)
+    need(raw_owner.ref(refs["raw_tape"]["path"]) == refs["raw_tape"], "SOURCE_SHA_BOOKEND")
+    base = _later_coverage(refs, metadata, tape, origin, native, observed, True)
+    return labels, {
+        "native_queries": base,
+        "mature_rows": len(labels["issue_ns"]),
+        "mature_issue_ns_sha256": h1_data._digest(labels["issue_ns"]),
+        "mature_source_rows_sha256": h1_data._digest(labels["source_rows"]),
+        "full_day_target_contract_sha256": target.direction_path_target_contract()["contract_sha256"],
+        "timeframes": list(target.TIMEFRAMES),
+        "state_horizon_minutes": list(target.DIRECTION_PATH_STATE_HORIZONS),
+        "hazard_horizon_minutes": list(target.DIRECTION_PATH_HAZARD_HORIZONS),
+        "projection_calls": calls,
+        "exact_native_query_parity": True,
+        "exclusive_month_cutoffs": True,
+        "test_data_used": False,
+    }
 
 
 FIT_YEAR = "2025"
