@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
+    "current_activity": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
+      "current_stage": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2723,7 +2723,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T08:43:08.486692+00:00",
+      "observed_utc": "2026-12-14T08:56:08.863651+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3108,7 +3108,7 @@
         },
         "training_authorized": false
       },
-      "status": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
+      "status": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3162,7 +3162,7 @@
     "latest_terminal_evidence_scope": "Next complete provider D1, bar-weighted genuine vs frozen native conditional side, matched post-donor folds and reused later DEV, exact fixed activity.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "offline_matched_provider_d1_side_representations",
-    "observed_utc": "2026-12-14T08:43:08.486692+00:00",
+    "observed_utc": "2026-12-14T08:56:08.863651+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3290,7 +3290,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
+    "status": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3729,6 +3729,26 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/TERMINAL.json",
       "sha256": "b940b4e9b101a1abd1f92bc17466a1ee0b24706bfb6ef4f1af198aa0fa69b1c4"
     }
+  },
+  "m5_frozen_conditional_rank_review_20261214_001": {
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_001_SOURCE.receipt.json",
+      "sha256": "aff83eedb75ce23276c16e60ca24505f86bf46804d9d9fb7f0f16ced982c7d4c"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "failure": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_001_PREFLIGHT_FAILED.json",
+      "sha256": "234afa8a999664188a3369b578b874783629c751ee1e89f9d13af423f4dadd48"
+    },
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_001_PLAN.json",
+      "sha256": "8e95e921387416b39b3e0f8dec5cfd28a0098b8daa76908ce1403c248efb4e14"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "status": "PREFLIGHT_FAILED_UNCLAIMED"
   },
   "m5_frozen_native_sequence_block_effect_20261214_001": {
     "FINAL_backup": {
@@ -5378,13 +5398,13 @@
   "native_launch_authorized": false,
   "native_training_enabled": false,
   "next_action": "Prospective native five-timeframe DEV requires an independently authorized source with physical TEST-excluded membership, first-availability receipts and full causal warm-up. No first issue or new data access is admitted. Preserve the bound research candidates and allow only existing pre-TEST offline development under a separate exact scope.",
-  "observed_utc": "2026-12-14T08:50:10.795135+00:00",
+  "observed_utc": "2026-12-14T08:56:08.863651+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "D1_PROVIDER_SIDE_CONTRAST_COMPLETE",
+  "status": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

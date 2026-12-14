@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import sys
 import time
 
 if __name__ == "__main__":
@@ -23,7 +24,7 @@ from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_pr
 host, shared, authority = data_owner.host, data_owner.shared, data_owner.authority
 readout, paired, axes = data_owner.readout, data_owner.paired, data_owner.axes
 feature, review, model = data_owner.feature, data_owner.review, data_owner.model
-NAME = "M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_001"
+NAME = "M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002"
 KEY = NAME.lower()
 ROOT = host.EVIDENCE / NAME
 PLAN = ROOT.with_name(NAME + "_PLAN.json")
