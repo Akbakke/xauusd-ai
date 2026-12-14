@@ -183,10 +183,18 @@ def support_by_month(targets):
     return support
 
 
-def verify_idle(plan, binding, proof):
+def same_boot_event(left, right):
+    """Match the boot counter, kernel event and WSL instance, without the UTC estimate."""
+    keys = ("physical_windows_boot_id", "event_record_id", "event_utc", "wsl_boot_id")
+    return all(left[key] == right[key] for key in keys)
+
+
+def verify_idle(plan, binding, proof, *, match_boot_event=False):
     boot, blockers = host.clear_inventory(proof["observation"], plan["collector"])
+    live = host.current_live_boot()
+    same_boot = same_boot_event(boot, live) if match_boot_event else boot == live
     need(proof["status"] == PASS and proof["plan"] == binding and proof["payload_opens"] == 0
-         and boot == proof["boot"] == host.current_live_boot(), "EXACT_BOOT_PREFLIGHT")
+         and boot == proof["boot"] and same_boot, "EXACT_BOOT_PREFLIGHT")
     earlier = proof["nonexecuting_maintenance"]
     maintenance = None
     if blockers:

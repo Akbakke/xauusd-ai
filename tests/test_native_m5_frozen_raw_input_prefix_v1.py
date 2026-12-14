@@ -59,7 +59,7 @@ def test_only_pretest_prefix_row_groups_through_the_strict_issue_cutoff(monkeypa
 
 
 
-def test_stable_boot_proofs_across_windows_clock_adjustment():
+def test_stable_boot_proofs_across_windows_clock_adjustment(monkeypatch):
     from gx1.audit import native_m5_frozen_raw_input_prefix_run_v1 as runner
 
     verified = {
@@ -68,7 +68,22 @@ def test_stable_boot_proofs_across_windows_clock_adjustment():
         "windows_boot_utc": "2026-12-14T15:06:45.500000+00:00",
     }
     observed = {**verified, "windows_boot_utc": "2026-12-14T15:06:44.367130+00:00"}
-    assert runner._same_boot(verified, observed)
+    assert runner.same_boot_event(verified, observed)
     for field, changed in (("physical_windows_boot_id", 62), ("event_record_id", 13823),
                            ("event_utc", "2026-12-14T15:07:00+00:00"), ("wsl_boot_id", "another-instance")):
-        assert not runner._same_boot(verified, {**observed, field: changed})
+        assert not runner.same_boot_event(verified, {**observed, field: changed})
+
+
+    idle = runner.readout.late_targets
+    monkeypatch.setattr(idle.host, "clear_inventory", lambda *_: (verified, []))
+    monkeypatch.setattr(idle.host, "current_live_boot", lambda: observed)
+    freshness = []
+    monkeypatch.setattr(idle.host, "fresh", freshness.append)
+    binding = {"plan": "synthetic"}
+    plan = {"collector": "synthetic"}
+    proof = {"status": idle.PASS, "plan": binding, "payload_opens": 0, "boot": verified,
+             "observation": {"completed_utc": "synthetic UTC"}, "nonexecuting_maintenance": None}
+    with pytest.raises(ValueError, match="EXACT_BOOT_PREFLIGHT"):
+        idle.verify_idle(plan, binding, proof)
+    assert idle.verify_idle(plan, binding, proof, match_boot_event=True) == (verified, None)
+    assert freshness == ["synthetic UTC"]
