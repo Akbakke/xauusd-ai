@@ -36,8 +36,11 @@ projeksjonsvekter. Endringen i vektene alene på INITIALs
 representasjon bidro med −0,015249. Dette plasserer skiftet i
 sluttproduktet W·h. Gateinngrepet gjenopprettet INITIALs lokale
 vekt og beholdt de sju andre lokale vektenes innbyrdes forhold.
-Gate RESULT a7c8c3ab, TRAIN_EVIDENCE ee754512. Gatevekten var allerede 91,40 %
-i oktober 2023 ved P(OPP) 43,63 % på de faste TRAIN-panelene.
+Gate RESULT a7c8c3ab, TRAIN_EVIDENCE ee754512. Den
+opprinnelige modellen med alle hjelpetap hadde gatevekt
+91,40 % og P(OPP) 43,63 % ved steg 2 048 på de samme
+panelene. PATHWAY_REVIEW 162795a3 og PROGRESSION_REVIEW
+75241cfa binder de to målene for det checkpointet.
 
 Kalenderfletting holdt modell, tap, INITIAL og de samme 3 694
 batchene fast. På fem faste TRAIN-paneler falt W·h fra +0,15700
@@ -49,6 +52,48 @@ tilhørte 2025. Kalenderflettingen fordelte de siste 110 som
 sluttet på den samme 2025-batchen med 22 rader. Kontrasten
 endret hele rekkefølgen, og effekten av akkurat slutten av
 2025 er fortsatt uisolert. Rekkefølge RESULT e8457198.
+
+### AUX0 før de siste 366 treningsstegene
+
+Frossen CPU-kontroll av de kronologiske AUX0-checkpointene
+3 328 og 3 584 på de samme fem B96-panelene. Fem INITIAL-
+forwards ga radvis referansevekt. Hvert checkpoint fikk fem
+naturlige og fem clamped forwards. FINAL ved 3 694 ble
+gjenbrukt fra det arkiverte CPU-resultatet. Støtten var
+90 831 kjente par, 85,82 % faktisk OPP. INITIAL og alle tre
+AUX0-checkpointene valgte OPP på alle kjente par. Å sette
+session/regime-massen til INITIALs 24,19 % endret ingen
+av valgene ved de tre checkpointene.
+
+| Steg | Naturlig gate | Snitt P(OPP) naturlig / clamped | AUC innen panel |
+| --- | ---: | ---: | ---: |
+| 3 328 | 98,88 % | 55,05 % / 55,00 % | 0,55401 |
+| 3 584 | 98,01 % | 56,44 % / 56,41 % | 0,50135 |
+| 3 694, arkivert | 98,67 % | 56,53 % / 56,50 % | 0,54704 |
+
+Ved steg 3 328 var isolert gatebidrag til det samlede
+UP-logitskiftet +0,001947, direkte bias −0,000218 og
+gjenværende W·h etter clamp +0,096363. Ved steg 3 584
+var bidragene +0,001065, +0,001146 og +0,152286.
+Det meste av nivåøkningen mellom de to checkpointene
+lå dermed i sluttprojeksjonen. Kraftig gatevekt var
+målt med 366 steg igjen. Dette tidfester metningen,
+mens effekten av de enkelte 2025-batchene er uisolert.
+
+AUC innen panel bruker samme horisont og vekter hvert
+panel etter antall sammenlignbare OPP/NED-par. Fra 3 328
+til 3 584 steg AUC med par på tvers av panelene fra
+0,72583 til 0,78418 samtidig som den falt innen panelene.
+Pooled TRAIN-rangering gir derfor ingen stabil, lokal
+retningsgevinst i denne kontrollen.
+
+402,05 s CPU og 4,76 GiB toppminne. To fokuserte tester
+og preflight uten nyttelast besto. 25 forwards, null
+oppdateringer, null DEV og null TEST. SOURCE b6a71f45,
+RESULT 1372000b, TERMINAL 52e4df3a og FINAL aef9ccdb.
+Kilde-, input- og policybinding ble verifisert før
+RESULT. Terminalen har intet eget kildefelt.
+Engangsadgangen er forbrukt og alle porter er lukket.
 
 Prishodets fasit er netto M5-close-endring ved hvert av 288
 endepunkter. Dette er forskjellig fra bekreftet dynamisk

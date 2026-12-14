@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_TURN_CDF_LEVEL_COMPLETE",
+    "current_activity": "AUX0_CURSOR_REPLAY_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "M15_TURN_CDF_LEVEL_COMPLETE",
+      "current_stage": "AUX0_CURSOR_REPLAY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -3081,7 +3081,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the M15 first-turn cumulative-loss calibration comparison and original frozen development candidate. The cumulative calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+      "next_action": "Preserve the frozen M15 first-turn development candidate. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3112,13 +3112,49 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T12:11:54.967326+00:00",
+      "observed_utc": "2026-12-14T12:30:44.036452+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
         "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
       },
       "prepared_plan": null,
+      "price_fact_aux0_cursor_replay": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_FINAL.receipt.json",
+          "sha256": "aef9ccdb1c4415acb0db4b95b07f01f289e4caae1418e3368d1c37db6b76edd4"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_SOURCE.receipt.json",
+          "sha256": "b6a71f45cbd7fd1542b414a0feb4286abc6f683db6c72fde0be2f770d26ce630"
+        },
+        "TEST_authorized": false,
+        "claimed_invocations": 1,
+        "completed_invocations": 1,
+        "execution_authorized": false,
+        "observed_utc": "2026-12-14T12:30:44.036452+00:00",
+        "optimizer_updates": 0,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_PLAN.json",
+          "sha256": "48206e0dff7b37fc0ce845789d8f289bc91289a683d72698e4793fa1b58c1649"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_PREFLIGHT.json",
+          "sha256": "733e21094123d66f1560a69ed769a1809873bbe2ed40721c1d964bc1744e3270"
+        },
+        "read_only_forwards": 25,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/RESULT.json",
+          "sha256": "1372000bc1c0ef402f85e999fbe32693778b427e2ad21e9b3c8ddc70c92a2656"
+        },
+        "status": "AUX0_CURSOR_REPLAY_COMPLETE",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/TERMINAL.json",
+          "sha256": "52e4df3a457e45c3224b7aad89c5f6da89ab819a7b823e6aa8fec20e853e5469"
+        },
+        "training_authorized": false
+      },
       "price_fact_order_control": {
         "JUNE_price_verdict": "FAIL_ALL_3_PREDECLARED_CRITERIA",
         "June_DEV": {
@@ -3497,7 +3533,7 @@
         },
         "training_authorized": false
       },
-      "status": "M15_TURN_CDF_LEVEL_COMPLETE",
+      "status": "AUX0_CURSOR_REPLAY_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3644,16 +3680,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_CDF_LEVEL_20261214_001/TERMINAL.json",
-      "sha256": "75ba9686603efe554608ab3c0c217b467295f2f83eb18c7f38cc3bc4bbd6f2e1"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/TERMINAL.json",
+      "sha256": "52e4df3a457e45c3224b7aad89c5f6da89ab819a7b823e6aa8fec20e853e5469"
     },
     "latest_terminal_evidence_gaps": [
+      "Chronological replay cannot isolate the causal influence of late-2025 price observations.",
       "Independent prospective DEV and economic evidence remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Common and known-start UP/DOWN intensity shifts fitted on all 288 known endpoint pairs, 2025 OOF and reused 2026 DEV.",
+    "latest_terminal_evidence_scope": "Two existing AUX0 TRAIN prefixes measured on the same five TRAIN panels, archived final comparison, no DEV or TEST.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_m15_first_turn_cumulative_loss_level_control",
-    "observed_utc": "2026-12-14T12:11:54.967326+00:00",
+    "latest_terminal_role": "zero_update_frozen_AUX0_cursor_TRAIN_panel_attribution",
+    "observed_utc": "2026-12-14T12:30:44.036452+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3780,8 +3817,8 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": true,
-    "status": "M15_TURN_CDF_LEVEL_COMPLETE",
+    "source_unchanged_at_terminal": null,
+    "status": "AUX0_CURSOR_REPLAY_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -5649,6 +5686,42 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_cursor_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_FINAL.receipt.json",
+      "sha256": "aef9ccdb1c4415acb0db4b95b07f01f289e4caae1418e3368d1c37db6b76edd4"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_SOURCE.receipt.json",
+      "sha256": "b6a71f45cbd7fd1542b414a0feb4286abc6f683db6c72fde0be2f770d26ce630"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "observed_utc": "2026-12-14T12:30:44.036452+00:00",
+    "optimizer_updates": 0,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_PLAN.json",
+      "sha256": "48206e0dff7b37fc0ce845789d8f289bc91289a683d72698e4793fa1b58c1649"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001_PREFLIGHT.json",
+      "sha256": "733e21094123d66f1560a69ed769a1809873bbe2ed40721c1d964bc1744e3270"
+    },
+    "read_only_forwards": 25,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/RESULT.json",
+      "sha256": "1372000bc1c0ef402f85e999fbe32693778b427e2ad21e9b3c8ddc70c92a2656"
+    },
+    "status": "AUX0_CURSOR_REPLAY_COMPLETE",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/TERMINAL.json",
+      "sha256": "52e4df3a457e45c3224b7aad89c5f6da89ab819a7b823e6aa8fec20e853e5469"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_matched_dev_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -6730,14 +6803,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the M15 first-turn cumulative-loss calibration comparison and original frozen development candidate. The cumulative calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
-  "observed_utc": "2026-12-14T12:11:54.967326+00:00",
+  "next_action": "Preserve the frozen M15 first-turn development candidate. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+  "observed_utc": "2026-12-14T12:30:44.036452+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_TURN_CDF_LEVEL_COMPLETE",
+  "status": "AUX0_CURSOR_REPLAY_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
