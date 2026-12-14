@@ -2466,7 +2466,12 @@ XAU_USD/M5-manifester uten råpayload. Den aktive tapen slutter
 mulige augustdøgn. Det finnes ingen autorisert prospektiv
 kildelinje med attestert faktisk tilgjengelighet og de
 252 nødvendige brukbare D1-barene etter oppvarming.
-Første issue står derfor åpen. Avstem først kilde- og
+Den offentlige kilderevisjonen fant ingen utleverbar
+mottakslogg for eksakte native M5 MBA-versjoner.
+OANDAs støtteadresse og ferdig metadataforespørsel står i
+[kildeprotokollen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#forespørsel-til-oanda-om-første-komplette-barversjon).
+Forespørselen er klargjort og usendt. Første issue står
+åpen. Avstem først kilde- og
 TEST-eiernes medlemsbevis, kildeklokken og de fem vinduene
 på samme akse. V2-kalender og kvitteringer for vending
 og side kan verifisere en eksplisitt mottaksfrist før

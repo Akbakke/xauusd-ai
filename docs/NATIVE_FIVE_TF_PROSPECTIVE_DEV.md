@@ -93,6 +93,46 @@ issue og eksklusiv modningsgrense per måned. Kalenderen
 publiseres før den første utstedelsen. Tidligste dato står
 åpen i kontrollkvitteringen.
 
+### Forespørsel til OANDA om første komplette barversjon
+
+Det aktive V3-manifestet `ca0012e5` binder OANDA v20 practice,
+`XAU_USD`, native `M5` og `MBA`. OANDA dokumenterer barstart og
+komplettstatus i candlestick-skjemaet. Først observert versjon
+og mottakstid trenger et separat bevis fra kilden eller en
+samtidig mottakslogg. En eksport av ferdige historiske barer
+alene gir ikke dette beviset.
+[Barformat](https://developer.oanda.com/rest-live-v20/instrument-df/)
+
+**Til** `api@oanda.com` ([OANDA API support](https://developer.oanda.com/rest-live-v20/introduction/))
+
+**Subject** Historical first-availability metadata for XAU_USD M5 candles
+
+Hello OANDA API Support,
+
+Do you retain an as-published archive or contemporaneous delivery logs
+for the native XAU_USD M5 instrument-candles endpoint on the v20 practice
+feed? The records of interest are unsmoothed midpoint, bid and ask OHLC
+(MBA), the price-event count and the completion flag. We need to identify
+the exact first complete version of each candle and when it became
+available, including any later corrections as distinct versions.
+
+Could you share the field definitions and available UTC date ranges for
+those records? Please clarify whether the time is measured at server
+publication or at a receiving system, how the UTC clock is verified,
+and what uncertainty or latency bounds are documented. If you can offer
+a metadata-only sample, please describe how an exact candle version is
+identified, how known gaps are reported, and whether the archive can be
+delivered as individually identifiable date partitions with checksums.
+
+For this initial inquiry, documentation and coverage metadata are
+sufficient. Please omit prices, account details and credentials.
+
+Thank you.
+
+Ved et positivt svar knytter GX1s datasetteier den konkrete
+partisjonslisten til separat TEST-eksklusjon. Featureeieren
+attesterer oppvarming og fysisk kompatibilitet på samme akse.
+
 ## Modellfrys og avgjørelse
 
 Modellfrys binder eksakt modell-, kode-, koeffisient- og
