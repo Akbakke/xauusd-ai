@@ -267,7 +267,26 @@ kildeobservasjon og TEST-disjunkt medlemskap. Tallkjernen
 kanoniske maskene. Syntetisk kontroll gjenskapte den
 eksisterende M15-rapporten etter dekningskontrollen.
 
-Skår én gang per måned. Krev ingen refit,
+Skår én gang per måned. Månedens skåring beholder de
+verifiserte +15-radene med de tre eksakte logitene, kjent
+startretning, fasit og hendelsesidentitet ved treff. Bevar
+disse radene i det lokale, avgrensede bevisarkivet.
+
+Femmånedersavgjørelsen bruker `decide` i
+[gx1/audit/native_m5_prospective_five_month_score_v1.py](../gx1/audit/native_m5_prospective_five_month_score_v1.py).
+Samleplanen må binde den samme forhåndsregistrerte
+kalenderen og fem verifiserte månedsterminaler med sine
+rapporthasher. Samlet log loss og Brier over 288 horisonter
+bruker kjente par og tapssummer fra månedsrapportene.
+Samlet AUC, begge AP-mål og sannsynlighetsskårene ved +15
+bruker de kompakte radene på tvers av månedene. Den leser
+ingen ny fasit for å gjøre dette. Samme rader gir samlet
+deduplisert hendelsesfangst ved den eksisterende terskelen.
+
+Krev strenge gevinster samlet og i minst tre av fem
+måneder mot hver referanse etter regelen over. En attestert
+måned uten skår teller i grunnlaget. Udefinert rangering
+eller lik skår gir ingen gevinst. Krev ingen refit,
 skaleringstilpasning eller terskelendring etter frys.
 Behold eksisterende capped jobb, engangsclaim og
 verifiserte SOURCE-/FINAL-arkiv.

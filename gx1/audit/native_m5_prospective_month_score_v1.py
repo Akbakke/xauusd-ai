@@ -108,7 +108,8 @@ def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256
     checks coverage and maturity against the registered calendar, not against
     the rows surviving in a forecast or target file. It passes the exact target
     evidence digest to the deferred loader, which authenticates the admitted
-    target artifact before opening it.
+    target artifact before opening it. The compact known +15 rank rows are
+    retained from that one score for the pooled calendar decision.
     """
     _verify_calendar(calendar, expected_calendar_sha256)
     schedule = _verify_coverage(coverage, calendar, expected_calendar_sha256, expected_coverage_sha256)
@@ -130,16 +131,22 @@ def score_month(issued, receipt, calendar, coverage, *, expected_calendar_sha256
 
     eligible = schedule["eligible_issue_ns"]
     _need(np.array_equal(np.sort(np.concatenate((issued_axis, missing))), eligible), "EXACT_MONTH_PARTITION")
-    report = None
+    report, rank_witness = None, None
     if issued is not None:
-        report = receipts._score_frozen_issued(
+        report, rank_witness = receipts._score_frozen_issued(
             frozen, receipt, expected_receipt_sha256=expected_receipt_sha256,
-            load_mature_labels=lambda: load_mature_labels(target_sha256),
+            load_mature_labels=lambda: load_mature_labels(target_sha256), retain_rank_witness=True,
         )
     scheduled = schedule["scheduled_issue_ns"]
-    return {"month": coverage["month"], "coverage": {
-        "scheduled_slots": len(scheduled),
-        "maturity_excluded_slots": len(scheduled) - len(eligible),
-        "eligible_slots": len(eligible), "issued_slots": len(issued_axis),
-        "issued_unknown_start": unknown, "missing_by_reason": missing_by_reason,
-    }, "score": report}
+    return {
+        "month": coverage["month"],
+        "calendar_sha256": expected_calendar_sha256,
+        "coverage": {
+            "scheduled_slots": len(scheduled),
+            "maturity_excluded_slots": len(scheduled) - len(eligible),
+            "eligible_slots": len(eligible), "issued_slots": len(issued_axis),
+            "issued_unknown_start": unknown, "missing_by_reason": missing_by_reason,
+        },
+        "score": report,
+        "rank_witness": rank_witness,
+    }

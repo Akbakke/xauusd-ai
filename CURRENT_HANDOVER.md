@@ -1815,6 +1815,18 @@ målbevisets hash går til mållasteren. 98 fokuserte
 syntetiske tester besto i capped CPU, blant annet
 grensene ved ukestenging i vinter- og sommertid.
 
+Femmånedersavgjørelsen kontrollerer de fem rapporthashene
+mot den samme forhåndsbundne kalenderen. All-288 log loss
+og Brier beregnes fra tapssummer og kjent støtte. Samlet
++15-skåring bruker de kompakte radene som hver validert
+månedsfase beholdt, inkludert startretning, treff,
+hendelses-ID og de eksakte utstedte logitene. Dermed
+beregnes reell samlet AUC og begge AP-mål for begge
+startretninger, med samme hendelsesfangst, uten ny
+målinnlasting. Hver referanse må slås samlet og i minst
+tre av fem måneder. En attestert tom måned teller fortsatt.
+108 fokuserte syntetiske tester besto i capped CPU.
+
 Kildeeieren må fortsatt attestere førstetilgjengelighet,
 separat TEST-medlemskap og kompatibilitet for ny
 akse. Kjøringsplanen må binde disse bevisene og et

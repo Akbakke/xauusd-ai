@@ -56,6 +56,18 @@ def _join(labels, issued):
     return issue, mode, up, logits
 
 
+def _attach_event_capture(native, events, hits, negatives, native_logits):
+    native["event_universe"] = events.eligible(hits)
+    eligible = native["event_universe"]["unique_eligible_event_count"]
+    negative_count = int(np.count_nonzero(negatives))
+    for arm, curve in native_logits.items():
+        capture = events.capture(hits, negatives, curve, eligible)
+        capture["false_alert_rate_known_windows"] = (
+            capture["false_alert_known_windows"] / negative_count if negative_count else None
+        )
+        native["arms"][arm]["event_capture"] = capture
+
+
 def score_issued(labels, issued):
     """Score F64 cumulative logits in arm, issue, horizon order.
 
@@ -65,6 +77,11 @@ def score_issued(labels, issued):
     The caller authenticates the immutable issue batch, its time of publication,
     and the identity, disjointness and maturity of the admitted target rows.
     """
+    report, _ = _score_issued(labels, issued, retain_rank_witness=False)
+    return report
+
+
+def _score_issued(labels, issued, *, retain_rank_witness):
     issue, mode, up, logits = _join(labels, issued)
     _, observed, event, ids, through = score._event_vector(labels, TIMEFRAME_INDEX, issue)
     totals = score._empty_totals()
@@ -90,19 +107,24 @@ def score_issued(labels, issued):
                              right_censored_count=int(np.count_nonzero(mode & ~known)))
 
     events = score.existing._Events(issue, observed, event, ids)
-    hits, negatives = known & hit, known & ~hit
-    native["event_universe"] = events.eligible(hits)
-    eligible = native["event_universe"]["unique_eligible_event_count"]
-    negative_count = int(np.count_nonzero(negatives))
-    for arm, curve in native_logits.items():
-        capture = events.capture(hits, negatives, curve, eligible)
-        capture["false_alert_rate_known_windows"] = (
-            capture["false_alert_known_windows"] / negative_count if negative_count else None
-        )
-        native["arms"][arm]["event_capture"] = capture
+    _attach_event_capture(native, events, known & hit, known & ~hit, native_logits)
     native["by_issue_mode"] = {
         name: score._rank_report({arm: curve[use] for arm, curve in native_logits.items()}, known[use], hit[use])
         for name, use in (("DOWN", mode & ~up), ("UP", mode & up))
     }
     result["native_query"] = native
-    return result
+    rank_witness = None
+    if retain_rank_witness:
+        witness_hits = hit[known]
+        rank_witness = {
+            "issue_ns": issue[known].tolist(),
+            "source_rows": issued["source_rows"][known].tolist(),
+            "start_up": up[known].tolist(),
+            "hit": witness_hits.tolist(),
+            "event_ids": [
+                event_id.decode("ascii") if occurred else "" for event_id, occurred in zip(ids[known], witness_hits)
+            ],
+            "event_ns": np.where(witness_hits, event[known], -1).tolist(),
+            "logits": {arm: values[known].tolist() for arm, values in native_logits.items()},
+        }
+    return result, rank_witness

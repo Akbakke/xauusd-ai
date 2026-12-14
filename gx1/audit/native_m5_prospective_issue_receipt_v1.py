@@ -155,9 +155,9 @@ def _frozen_issued(issued):
     return frozen
 
 
-def _score_frozen_issued(frozen, receipt, *, expected_receipt_sha256, load_mature_labels):
+def _score_frozen_issued(frozen, receipt, *, expected_receipt_sha256, load_mature_labels, retain_rank_witness):
     verify_issued_receipt(frozen, receipt, expected_receipt_sha256=expected_receipt_sha256)
-    return turn.score_issued(load_mature_labels(), frozen)
+    return turn._score_issued(load_mature_labels(), frozen, retain_rank_witness=retain_rank_witness)
 
 
 def score_verified_issued(issued, receipt, *, expected_receipt_sha256, load_mature_labels):
@@ -166,5 +166,8 @@ def score_verified_issued(issued, receipt, *, expected_receipt_sha256, load_matu
     The deferred loader belongs to the policy-admitted maturity phase. It must
     independently verify the target owner, exact maturity and TEST disjointness.
     """
-    return _score_frozen_issued(_frozen_issued(issued), receipt, expected_receipt_sha256=expected_receipt_sha256,
-                               load_mature_labels=load_mature_labels)
+    report, _ = _score_frozen_issued(
+        _frozen_issued(issued), receipt, expected_receipt_sha256=expected_receipt_sha256,
+        load_mature_labels=load_mature_labels, retain_rank_witness=False,
+    )
+    return report
