@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIVE_TF_HISTORY_ORDER_COMPLETE",
+    "current_activity": "FROZEN_NATIVE_SEQUENCE_PROBE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FIVE_TF_HISTORY_ORDER_COMPLETE",
+      "current_stage": "FROZEN_NATIVE_SEQUENCE_PROBE_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2032,6 +2032,18 @@
           "H4",
           "D1"
         ],
+        "frozen_native_sequence_probe": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002/RESULT.json",
+          "sha256": "fc0c68b0c2434b3a373f465f10a429922e2b5dd60e9fbade644b2705f4283244"
+        },
+        "frozen_native_sequence_probe_probability_scored": false,
+        "frozen_native_six_lane_measured_contact": [
+          "M5",
+          "M15",
+          "H1",
+          "H4",
+          "D1"
+        ],
         "genuine_feature_frozen_later": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/RESULT.json",
           "sha256": "fe203e5ee6d2fc830a922c61718a46db2f7e94bc75172bad937aeed08fe8b972"
@@ -2530,7 +2542,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the frozen warm forecast. Qualify a genuinely ordered, bounded native representation on the same dynamic target, prefix support and score references. Confirm genuine input consumption and forecast parity before admitting a fit.",
+      "next_action": "Qualify the signed capped CUDA timing and parity for this exact frozen 2021 donor. Then preregister one shared rolling-axis feature readout cache for chronological and anchored-reversal arms, and compare frozen maturity-matched proper probabilities and both-side ranks before any backbone training.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2561,7 +2573,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T06:50:09.466212+00:00",
+      "observed_utc": "2026-12-14T07:05:34.166214+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2946,7 +2958,7 @@
         },
         "training_authorized": false
       },
-      "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
+      "status": "FROZEN_NATIVE_SEQUENCE_PROBE_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2991,16 +3003,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/TERMINAL.json",
-      "sha256": "813210ae954c886e80ee00f79b7841fc5f36a6e486562a29f667fa19dbe77c98"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002/TERMINAL.json",
+      "sha256": "3a29caa8fa483fce797af733449ee62bc708e5189f044e223d40e2a6f0da14b8"
     },
     "latest_terminal_evidence_gaps": [
-      "Reused DEV. Compact contrast only, full native sequence learning and independent validation outstanding."
+      "Mechanism and CPU throughput only. No rolling probability scores, predictive fit, independent development or economics."
     ],
-    "latest_terminal_evidence_scope": "Matched five-timeframe chronological-half vs interleaved-age contrast on frozen warm logits. Historical and no-refit pooled and monthly later development.",
+    "latest_terminal_evidence_scope": "Frozen 2021 native encoder and 2022 relative-head witness; actual shared mature 2023 rows with same snapshots and anchored reversed histories.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_matched_five_tf_history_order",
-    "observed_utc": "2026-12-14T06:50:09.466212+00:00",
+    "latest_terminal_role": "offline_frozen_native_sequence_contact",
+    "observed_utc": "2026-12-14T07:05:34.166214+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3128,7 +3140,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
+    "status": "FROZEN_NATIVE_SEQUENCE_PROBE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3498,6 +3510,70 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROBABILITY_20261213_001/TERMINAL.json",
       "sha256": "b940b4e9b101a1abd1f92bc17466a1ee0b24706bfb6ef4f1af198aa0fa69b1c4"
+    }
+  },
+  "m5_frozen_native_sequence_probe_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_001_FINAL.receipt.json",
+      "sha256": "675edd4931eb42f2829ffc7496e8a6dbb4329611b6c5c65a8afc6275823cd921"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_001_SOURCE.receipt.json",
+      "sha256": "9f2a72bcfaf44243c21b621696e83234651bc3845fa440f2f4366dc1d204020e"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 0,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_001_PLAN.json",
+      "sha256": "29c8df4eea027427c55e97d8007aff7b41065fa987cabbd43c7de14b2145ed86"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_001_PREFLIGHT.json",
+      "sha256": "e6d4b11f13c99dbacd8c6f0ae6ec4e61c4a7726b42ef2ab1296fac0fa62850d7"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "status": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_001/TERMINAL.json",
+      "sha256": "ae615952ec60838d950abb8bfdf17ad42f25a8bdb6ac2d3d43705a998b55d778"
+    }
+  },
+  "m5_frozen_native_sequence_probe_20261214_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002_FINAL.receipt.json",
+      "sha256": "efb68cea4e97a852fb335e71e13a80c3e14455151fdb3cb634da6af447826e12"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002_SOURCE.receipt.json",
+      "sha256": "9d54aff2943a4c866f32bbab19286177e0dea8b502a4897c63f98b95405ad9b8"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002_PLAN.json",
+      "sha256": "2a9f499caf8a396382dfc82b3fc234afc4fd9220ec85b807e6350ad4733da04f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002_PREFLIGHT.json",
+      "sha256": "828074488bfb655f714f7cad59dd0e063e805209d65b614bfba282233bc803b1"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002/RESULT.json",
+      "sha256": "fc0c68b0c2434b3a373f465f10a429922e2b5dd60e9fbade644b2705f4283244"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002/TERMINAL.json",
+      "sha256": "3a29caa8fa483fce797af733449ee62bc708e5189f044e223d40e2a6f0da14b8"
     }
   },
   "m5_h1_direction_postmortem_20261213_001": {
@@ -4881,14 +4957,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the frozen warm forecast. Qualify a genuinely ordered, bounded native representation on the same dynamic target, prefix support and score references. Confirm genuine input consumption and forecast parity before admitting a fit.",
-  "observed_utc": "2026-12-14T06:50:09.466212+00:00",
+  "next_action": "Qualify the signed capped CUDA timing and parity for this exact frozen 2021 donor. Then preregister one shared rolling-axis feature readout cache for chronological and anchored-reversal arms, and compare frozen maturity-matched proper probabilities and both-side ranks before any backbone training.",
+  "observed_utc": "2026-12-14T07:05:34.166214+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
+  "status": "FROZEN_NATIVE_SEQUENCE_PROBE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

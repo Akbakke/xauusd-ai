@@ -679,6 +679,46 @@ Kildebevis 3730dc29, RESULT 786d22ca, TERMINAL 813210ae,
 SOURCE c9f38269 og FINAL d8432926 er verifisert. Null senere
 fit, uendret kilde og lukkede porter. TEST er forseglet.
 
+## Fryst native sekvenskontroll 14.12.2026
+
+Den kronologiske relativ-prisbanemodellen fra 2021 er frosset
+på FINAL1416. Tilpasning og normalisering brukte 70 579
+utstedelser med cutoff 2022-01-01. Originale plan-, terminal-,
+skårings- og checkpointfiler ble hashverifisert fra WSL.
+Originale kvitteringer og manifester ble kontrollert uten de
+fraværende Mac-arkivene. Ny lokal SOURCE/FINAL binder målingen.
+Gjenbruket gjelder lesing av modellen, med null optimizer og
+ingen tilpasning av normalisering eller rullende sannsynligheter.
+
+På første modne B96 i 2023 hadde alle åtte familier native
+kontakt i M5, M15, H1, H4 og D1. Original historikk og gjentatt
+forward ga identiske F32-bytes. Reversering av tidligere barer
+lot siste bar, snapshot og kontekst stå. Hver av de seks rutene
+inkludert lokal M5-historikk endret alle fem tidsrammers
+representasjoner i den isolerte 16-raders kontrollen. Den
+isolerte M5-, M15-, H1-, H4- og D1-ruten ga størst RMS-endring
+i sitt respektive utgangshode. Ved felles reversering lå RMS-
+endringen per hode mellom 0,00275 og 0,00661. Dette er faktisk
+konsum og følsomhet. Retningsskår og generalisering gjenstår.
+D1 hadde ni kjente OPP og 87 aktive utfall med ukjent side på
+de 96 utstedelsene. Populasjonen var valgt for mekanikk.
+
+En original 2022-batch gjenskapte samme CPU-readout bitnøyaktig.
+Differanse fra arkivert CUDA-output ble målt separat. Maksimum
+var 7,34e−7 i den gamle modellens ATR-enhet. Samlet jobb tok
+89,7 s, hvorav 25,9 s inputforberedelse og 4,8 s restore.
+B96-forward var 9,20 s original og 9,44 s reversert på én
+numerisk CPU-tråd. Målt cgroup-topp var 2,41 GiB. En full
+parvis readout trenger genuin målt CUDA-kapasitet før admission.
+
+Forsøk 001 stanset da array-lesesperren avviste det deklarerte
+checkpointet før første forward. TERMINAL ae615952 og FINAL
+675edd49 bevares. Forsøk 002 brukte den eksisterende
+skrivebeskyttede native checkpoint-lesesperren. RESULT
+fc0c68b0, TERMINAL 3a29caa8, SOURCE 9d54aff2 og FINAL
+efb68cea er verifisert. Ingen optimizer, normfit, handel eller
+TEST-tilgang. Porter er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -687,12 +727,14 @@ brukte samspillsplanen er forbrukt uten senere DEV-adgang.
 Bevar D1- og H4-kontrollene med separate sannsynlighetsskårer,
 rangering og støtte. Den frosne H4-kalibreringen og den matchede historikkontrasten
 kvalifiserte ingen forbedret sideprognose. Bevar den frosne
-modellen. Neste arbeid er å kildekvalifisere en kort native
-kontroll som bevarer rekkefølgen inn i encoderen. Hold moden
-fasit, rader, referanser og normalisering fast. Verifiser
-faktisk konsum av kausalt lukkede M5-, M15-, H1-, H4- og
-D1-vinduer og alle genuine familier. Mål oppstart og stegkostnad
-før eventuell engangsadmisjon. Ingen ny fit er innrømmet.
+modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
+Neste arbeid er å kvalifisere signert CUDA-paritet og målt
+kostnad for den eksakte fryste donoren. Deretter forhåndsbindes
+ett delt representasjonsopptak på de rullende aksene for
+opprinnelige og ankervendte vinduer. Hold samme modne fasit,
+rader, referanser og normaliseringsregler. Mål proper scores
+og OPP/NED-rangering på rader der begge armer har samme støtte.
+Ingen ny fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
