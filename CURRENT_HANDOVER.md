@@ -1036,6 +1036,72 @@ RESULT 5100bb46, TERMINAL e9b43a74,
 SOURCE a13f7d3d og FINAL d3fe6de9.
 Porter lukket, TEST forseglet.
 
+## Frossen H4-nivåkontroll fra modne 2025-prognoser
+
+Kontroll 001 frøs ett felles logitnivå og ett tillegg per kjent
+nåtilstand fra 56 835 modne H4-sideutfall i 2025.
+Fellesnivået ble +0,026284 logit. Alle fem nivåer konvergerte.
+Helt ukjent nåtilstand bruker fellesnivået. Samme fem native
+strømmer, skåringsrader og aktivitetsmarginal ble bevart
+i januar–mai 2026.
+
+| H4-side, lik issuevekt | Log loss | Brier | AUC |
+| --- | ---: | ---: | ---: |
+| Frossen prior | 0.689314 | 0.248085 | 0.500000 |
+| Persistens | 0.688326 | 0.247593 | 0.527395 |
+| Newton | 0.685573 | 0.246261 | 0.547136 |
+| Frossen native | 0.688659 | 0.247671 | 0.550756 |
+| Felles nivå | 0.690131 | 0.248353 | 0.550756 |
+| Nivå per nåtilstand | 0.692173 | 0.249290 | 0.548067 |
+
+Begge justeringene feilet den forhåndsbundne kvalifikasjonen.
+Nivå per nåtilstand svekket rangeringen og økte samlet log
+loss og Brier mot fellesnivået på gjenbrukt DEV. Begge skårer
+ble bedre enn fellesnivået i to av fem måneder. Eksakte
+referanse- og månedsskårer samt lik H4-blokkvekt er i RESULT.
+
+Jobb 105,3 s på CPU, toppminne 6,30 GiB. Null nye native
+forwards og null DEV-fit. RESULT ae3868b9, frosset kart
+82b9cb6a, TERMINAL bc7d729a, SOURCE a164e92a og FINAL 409beb69.
+Kilden var uendret. Engangsporten er brukt og lukket. TEST er
+forseglet. Fysisk omstart 48 → 49 besto. Windows Update og
+ClipSVC stanset de første klarsjekkene. Ny måling på samme boot
+besto, POSTBOOT 40e32e33. Fjorten målrettede tester besto.
+
+## Vending og QUIET er neste mål
+
+På gjenbrukt juni-DEV viste originalmodellens H4-hode signal for
+første bekreftede vending innen fire timer. 3 315 av 4 708 kjente
+issue-vinduer hadde vending. AUC var 0,6682. Log loss var 0,58445
+mot frossen TRAIN-prior på 0,61033. Ved P(vending) > 0,50 fanget
+modellen 119 av 121 unike vendinger, med 136,4 min i gjennomsnitt
+til bekreftelse. Samme terskel ga 1 149 varsler i 1 393 vinduer
+uten vending. Ved de fem native horisontene bedret
+vendingshodet både log loss og Brier mot prior for M15,
+H1 og H4. M5 og D1 tapte på begge. Alle fem QUIET-hoder
+bedret log loss mot prior, men den binære 0,50-avgjørelsen
+fant 0 av 1 729 kjente QUIET-rader summert over M5, M15,
+H1 og H4. D1 hadde null kjent QUIET i denne fasiten.
+Dette er eksisterende aggregert evidens fra juni 002,
+RESULT 477d6baa og REVIEW d57fe625. En terskel og
+overlappende issue-vinduer gir ingen estimert handelsøkonomi.
+
+En ny avgrenset kontroll skal la genuine M5, M15, H1, H4 og D1
+bidra til både vending og QUIET. Gjenbruk den frosne native
+representasjonen og den kausale kontrakten som allerede lagrer
+første bekreftede motsatte vending, hendelses-ID, kjent risikotid
+og aktivitetsfasit. Den eksisterende januar–mai-projeksjonen
+beholder bare endepunktets aktivitet og side. Første vending
+må bevares fra samme kontrakteier før den kan skåres. Vis støtte
+for hver tidsramme og horisont, og før UNKNOWN separat.
+Frossen hendelsesprior og kausal referanse betinget på
+nåtilstand må bruke samme modne rader. Rapporter log loss,
+Brier, rangering, unike hendelser, falske varselvinduer og
+tid fram til bekreftelse. QUIET betyr ro ved det angitte
+endepunktet. Vending underveis og QUIET ved endepunktet
+kan begge være sanne. Gjentatt DEV gir en utviklingskontroll.
+Urørt DEV er fortsatt nødvendig før økonomisk evaluering.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1062,12 +1128,10 @@ kildelinje med attestert faktisk tilgjengelighet og de
 Første issue står derfor åpen. Bevar M5/M15 som kandidater
 fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
-tap innen samme nåtilstand ved lik barvekt. For H4 er
-neste avgrensede hypotese om én forhåndsbundet
-tilstandsbetinget nivåjustering fra tidligere modne
-prognoser kan slå frossen Newton uten å tape rangering.
-En slik kontroll trenger egen innrømmelse. Ingen ny
-nyttelast, fit eller økonomisk skåring er innrømmet.
+tap innen samme nåtilstand ved lik barvekt. Neste avgrensede
+kontroll er vending og QUIET på samme modne fem-TF-akse.
+Den trenger egen innrømmelse. Ingen ny nyttelast, fit eller
+økonomisk skåring er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

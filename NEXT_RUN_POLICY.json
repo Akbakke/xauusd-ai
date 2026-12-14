@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
+    "current_activity": "H4_NATIVE_STATE_LEVEL_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
+      "current_stage": "H4_NATIVE_STATE_LEVEL_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2169,6 +2169,10 @@
           "M5"
         ],
         "genuine_native_feature_forecast_still_required": true,
+        "h4_native_state_level": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/RESULT.json",
+          "sha256": "ae3868b91d2ed267a73c790686c7338d8da763289bec4455aac2684787e111c5"
+        },
         "matched_five_tf_history_order": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/RESULT.json",
           "sha256": "786d22ca0893f028bc7ba1ae9703e033c9648fd4a4f8f9a5ebeb5f3e6e76f5a5"
@@ -2649,6 +2653,59 @@
         },
         "training_authorized": false
       },
+      "h4_native_state_level_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_FINAL.receipt.json",
+          "sha256": "409beb694874eedaa83c07e5a1cd63dd965689604983cf94ba55586550c06ee2"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_SOURCE.receipt.json",
+          "sha256": "a164e92ab8780339eb51cd4c6041f7ef1e897a48a72718787f47726247d415be"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "40e32e3379ab38ce3aad3bd44fdf484044f54bd1dca21beb9c21a518f59594a9"
+        },
+        "claimed_invocations": 1,
+        "completed_invocations": 1,
+        "dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "d7b2348bbf456966b81df9fdb0702faf1e2a0ce2a5d506f671730c11fb293fc6"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_HOST_SCOPE.json",
+          "sha256": "1b642123b5ac6a4e386aac7f203040adacad5144c0e33291294d266617d50c8c"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_PLAN.json",
+          "sha256": "bcd31091f03e5f7ec1a00d8f13d1f33f56510d3544291fc185b12b24ea2a728c"
+        },
+        "pre_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+          "sha256": "0c758ae2f00346cacca76037ea702444fa9a9f1e8679245fb1be478d87faa68d"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "395e37ccac960419576e4e9f38dc62bcf06bb9689036a575478cfe49c648cc12"
+        },
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/RESULT.json",
+          "sha256": "ae3868b91d2ed267a73c790686c7338d8da763289bec4455aac2684787e111c5"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_SCOPE.json",
+          "sha256": "68820b5e94a61f34b83ae1d6b83ea04bd020782ffae94609ebc1679c4cbc2b63"
+        },
+        "status": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/TERMINAL.json",
+          "sha256": "bc7d729aa484033be4354c9f4f72d96d4c263a497a6acf8437f9a85fe69aab65"
+        },
+        "training_authorized": false
+      },
       "h4_probability_calibration_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_FINAL.receipt.json",
@@ -2698,7 +2755,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a single H4 state-conditioned level-map comparison trained on earlier mature predictions, with frozen Newton and existing rankings as controls. Keep native D1 unqualified, all five streams, and the unmet independent prospective DEV custody requirement. No new scope is admitted.",
+      "next_action": "Qualify one matched offline first-confirmed-turn and QUIET replay using all five genuine timeframes on exact mature chronological support. Verify the existing full-day causal target owner and its earlier positive, censored and QUIET masks. Compare to fold-frozen event frequency and causal own-state reference with unique-event, false-alert and lead evidence. Reused DEV only. No new fit, payload access, or economic control is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2729,7 +2786,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T08:59:56.216342+00:00",
+      "observed_utc": "2026-12-14T09:19:29.900882+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3114,7 +3171,7 @@
         },
         "training_authorized": false
       },
-      "status": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
+      "status": "H4_NATIVE_STATE_LEVEL_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3159,16 +3216,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/TERMINAL.json",
-      "sha256": "e9b43a74f8819e609eecdcbdbd2b3b8a2a3a608d4e6703280d1298bbb0984069"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "bc7d729aa484033be4354c9f4f72d96d4c263a497a6acf8437f9a85fe69aab65"
     },
     "latest_terminal_evidence_gaps": [
-      "Conditional observational evidence on reused windows; independent DEV and economic qualification remain open."
+      "First confirmed-turn and QUIET skill, independent prospective DEV, and economic decision value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Frozen side paired AUC attribution inside/across causal own and five-state codes, plus H4 conditional loss, three historical years and reused January-May DEV.",
+    "latest_terminal_evidence_scope": "Ordered native H4 conditional side, fixed 2025 level controls, January\u2013May 2026 reused DEV and exact fixed activity.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_direction_conditional_rank_review",
-    "observed_utc": "2026-12-14T08:59:56.216342+00:00",
+    "latest_terminal_role": "offline_ordered_native_h4_state_level",
+    "observed_utc": "2026-12-14T09:19:29.900882+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3296,7 +3353,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
+    "status": "H4_NATIVE_STATE_LEVEL_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4193,6 +4250,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_M5_LATER_DEV_20261213_001/TERMINAL.json",
       "sha256": "dda340ae32f87b354c75d54732d33119f6d39b85ef9877adaa29f73396fe4844"
+    }
+  },
+  "m5_h4_native_state_level_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_FINAL.receipt.json",
+      "sha256": "409beb694874eedaa83c07e5a1cd63dd965689604983cf94ba55586550c06ee2"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_SOURCE.receipt.json",
+      "sha256": "a164e92ab8780339eb51cd4c6041f7ef1e897a48a72718787f47726247d415be"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_PLAN.json",
+      "sha256": "bcd31091f03e5f7ec1a00d8f13d1f33f56510d3544291fc185b12b24ea2a728c"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001_PREFLIGHT.json",
+      "sha256": "4ea8ff1c0afce576b76b2e367b91fe57e09d86ebd756350ab12b9c3a5a0eabf1"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/RESULT.json",
+      "sha256": "ae3868b91d2ed267a73c790686c7338d8da763289bec4455aac2684787e111c5"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_NATIVE_STATE_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "bc7d729aa484033be4354c9f4f72d96d4c263a497a6acf8437f9a85fe69aab65"
     }
   },
   "m5_h4_probability_calibration_20261214_001": {
@@ -5437,14 +5528,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a single H4 state-conditioned level-map comparison trained on earlier mature predictions, with frozen Newton and existing rankings as controls. Keep native D1 unqualified, all five streams, and the unmet independent prospective DEV custody requirement. No new scope is admitted.",
-  "observed_utc": "2026-12-14T08:59:56.216342+00:00",
+  "next_action": "Qualify one matched offline first-confirmed-turn and QUIET replay using all five genuine timeframes on exact mature chronological support. Verify the existing full-day causal target owner and its earlier positive, censored and QUIET masks. Compare to fold-frozen event frequency and causal own-state reference with unique-event, false-alert and lead evidence. Reused DEV only. No new fit, payload access, or economic control is admitted.",
+  "observed_utc": "2026-12-14T09:19:29.900882+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
+  "status": "H4_NATIVE_STATE_LEVEL_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
