@@ -1697,3 +1697,84 @@ def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout
     assert result.returncode == 1
     assert failure in result.stderr
     assert result.stdout == "previous_sample\n"
+
+
+@pytest.mark.parametrize("suffix,basename,other_suffix", [
+    ("sequence_cuda_probe", "M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001", "turn_issue_parity"),
+    ("turn_issue_parity", "M5_FROZEN_TURN_ISSUE_PARITY_20261214_001", "sequence_cuda_probe"),
+])
+@pytest.mark.parametrize("variant", [
+    "run", "preflight", "cross_pair", "unknown_module", "unregistered_plan", "wrong_sha",
+    "extra_flag", "symlink_plan", "existing_output", "wrong_class", "wrong_memory",
+    "producer_guard", "nested_wrong_digest", "nested_wrong_power",
+])
+def test_frozen_sequence_cuda_probe_exact_matcher(
+    tmp_path: Path, suffix: str, basename: str, other_suffix: str, variant: str,
+) -> None:
+    """Exercise only actual shell dispatch, plan pairing and nested-guard checks."""
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    output = evidence / basename
+    plan = output.with_name(basename + "_PLAN.json")
+    if variant == "unregistered_plan":
+        plan = evidence / "unregistered_PLAN.json"
+    plan.write_text('{"test_only":true}\n')
+    digest = hashlib.sha256(plan.read_bytes()).hexdigest()
+    if variant == "existing_output":
+        output.mkdir()
+    if variant == "symlink_plan":
+        target = plan.with_suffix(".synthetic")
+        plan.rename(target)
+        plan.symlink_to(target)
+
+    module_suffix = other_suffix if variant == "cross_pair" else suffix
+    module = f"gx1.audit.native_m5_frozen_{module_suffix}_run_v1"
+    if variant == "unknown_module":
+        module = "gx1.audit.unregistered"
+    python = str(tmp_path / ".venv/bin/python")
+    args = [python, "-m", module, "--plan-json", str(plan), "--plan-sha256",
+            "0" * 64 if variant == "wrong_sha" else digest]
+    if variant == "preflight":
+        args.append("--preflight")
+    elif variant == "extra_flag":
+        args.append("--device")
+
+    source = RUNNER.read_text()
+
+    def section(part: str) -> str:
+        marker = f"GX1 FROZEN NATIVE SEQUENCE CUDA PROBE {part} 20261214"
+        return source.split(f"# BEGIN {marker}\n", 1)[1].split(f"# END {marker}\n", 1)[0]
+
+    matcher = section("MATCHER").replace(
+        "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/", f"{evidence}/",
+    )
+    shell = "\n".join([
+        "set -eu",
+        "REPO_ROOT=" + shlex.quote(str(tmp_path)),
+        "CANONICAL_TRAINER_PYTHON=" + shlex.quote(python),
+        "JOB_CLASS=" + ("producer" if variant == "wrong_class" else "trainer"),
+        "MEM=" + ("12G" if variant == "wrong_memory" else "20G"),
+        "SWAP=512M",
+        "ATTENDED_SMOKE=false",
+        "CUDA_PRODUCER_GUARD=" + ("true" if variant == "producer_guard" else "false"),
+        "POWER_BENCHMARK_SCOPE_JSON= POWER_BENCHMARK_SCOPE_SHA256=",
+        matcher,
+        "route() {", section("DISPATCH"), "return 66", "}",
+        "route " + shlex.join(args),
+        "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE=true",
+        "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_JSON=" + shlex.quote(str(plan)),
+        "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_SHA256=" + ("0" * 64 if variant == "nested_wrong_digest" else digest),
+        "GX1_TRAINER_EXECUTION_MODE=canonical GX1_TRAINER_MAX_WALL_SECONDS=900 GX1_TRAINER_MODEL_MAX_WALL_SECONDS=870",
+        "GX1_TRAINER_GPU_MAX_POWER_LIMIT_W=" + ("201" if variant == "nested_wrong_power" else "200"),
+        "GX1_TRAINER_GPU_MAX_POWER_DRAW_W=210",
+        section("NESTED"),
+        'printf "%s\\n" "$TRAINER_OUT_BUNDLE_DIR" "$TRAINER_DEVICE" "$TRAINER_GPU_MAX_CORE_TEMP_C" '
+        '"$TRAINER_GPU_MAX_MEMORY_TEMP_C" "$TRAINER_GPU_MAX_MEMORY_USED_MIB"',
+    ])
+    result = subprocess.run(["bash", "-c", shell], cwd=tmp_path, capture_output=True, text=True, timeout=10)
+    if variant in {"run", "preflight"}:
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.splitlines() == [str(output), "cuda", "75", "80", "12288"]
+    else:
+        assert result.returncode == (66 if variant == "unknown_module" else 75), result.stderr
+        assert result.stdout == ""

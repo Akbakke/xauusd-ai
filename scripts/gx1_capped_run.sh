@@ -2204,13 +2204,20 @@ configure_m5_low_adverse_frozen_eval() {
 # END GX1 M5 FROZEN2023 MATCHERS 20261206
 # BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA PROBE MATCHER 20261214
 configure_frozen_sequence_cuda_probe() {
-  local output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001
+  local output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/
+  case "${3:-}" in
+    gx1.audit.native_m5_frozen_sequence_cuda_probe_run_v1)
+      output+=M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001 ;;
+    gx1.audit.native_m5_frozen_turn_issue_parity_run_v1)
+      output+=M5_FROZEN_TURN_ISSUE_PARITY_20261214_001 ;;
+    *)
+      echo 'FATAL: exact frozen sequence CUDA probe module required' >&2; exit 75 ;;
+  esac
   if [[ $# -eq 8 && "$8" == --preflight ]]; then
     set -- "${@:1:7}"
   fi
   [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
-    && "$3" == gx1.audit.native_m5_frozen_sequence_cuda_probe_run_v1 \
     && "$4" == --plan-json && "$5" == "${output}_PLAN.json" && "$6" == --plan-sha256 \
     && "$7" =~ ^[0-9a-f]{64}$ && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]] || {
@@ -5163,7 +5170,7 @@ validate_target_command() {
   local frozen_sequence_probe_arg
   for frozen_sequence_probe_arg in "$@"; do
     case "$frozen_sequence_probe_arg" in
-      gx1.audit.native_m5_frozen_sequence_cuda_probe_run_v1|*/gx1/audit/native_m5_frozen_sequence_cuda_probe_run_v1.py|gx1/audit/native_m5_frozen_sequence_cuda_probe_run_v1.py)
+      gx1.audit.native_m5_frozen_sequence_cuda_probe_run_v1|*/gx1/audit/native_m5_frozen_sequence_cuda_probe_run_v1.py|gx1/audit/native_m5_frozen_sequence_cuda_probe_run_v1.py|gx1.audit.native_m5_frozen_turn_issue_parity_run_v1|*/gx1/audit/native_m5_frozen_turn_issue_parity_run_v1.py|gx1/audit/native_m5_frozen_turn_issue_parity_run_v1.py)
         configure_frozen_sequence_cuda_probe "$@"; return ;;
     esac
   done
