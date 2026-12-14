@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_QUIET_LEAD_BLEND_COMPLETE",
+    "current_activity": "M15_TURN_HAZARD_LEVEL_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "M15_QUIET_LEAD_BLEND_COMPLETE",
+      "current_stage": "M15_TURN_HAZARD_LEVEL_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2247,6 +2247,21 @@
             "sha256": "0ed8258ae85098e22a8e7aad55dd23b9ab66da6afa11a3690013454c2629dc9b"
           }
         },
+        "m15_turn_hazard_level_fit": {
+          "freeze": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/FROZEN_LEVELS.json",
+            "sha256": "542d602afe8e67ac6b9fd1336c444e4726487ccd6321066f7da9dcd25ae1faba"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/RESULT.json",
+            "sha256": "a64c440aff9a5ed8963c312930f219442c63eae886eb3f9590c1a3b20fbbe8da"
+          },
+          "reused_dev_qualified": false,
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/TERMINAL.json",
+            "sha256": "823a8b324985a18be2e0a7015ef3f76eb0f72a8d35eebda92941d5b0e2262c6f"
+          }
+        },
         "m15_turn_quiet_vintage_cross": {
           "result": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_QUIET_VINTAGE_CROSS_20261214_001/RESULT.json",
@@ -2991,9 +3006,38 @@
         },
         "training_authorized": false
       },
+      "m15_turn_hazard_level_control": {
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "b8a79c3ad96f369b285febc9dd6d40bf5b49652f67ec2a782f2f42531cd5ef8e"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_HOST_SCOPE.json",
+          "sha256": "361f0210bd974622082c87c2f89befc1c5ace733205aa40630773289b7f7f43d"
+        },
+        "observed_utc": "2026-12-14T12:01:58.024105+00:00",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_PLAN.json",
+          "sha256": "392b37fdb820bb3d0552f3d9cdd3560851f0c0b6f819acc8ebe8df2377c60187"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "5debc4d085c79f52c1b74253b8f24391b37e1a6b14e2d60294b3aedcd2ecfdbe"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "5debc4d085c79f52c1b74253b8f24391b37e1a6b14e2d60294b3aedcd2ecfdbe"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/TERMINAL.json",
+          "sha256": "823a8b324985a18be2e0a7015ef3f76eb0f72a8d35eebda92941d5b0e2262c6f"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the M15 QUIET lead-wise comparison, its frozen band and slope parents and the first-turn development candidate. The lead-wise decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+      "next_action": "Preserve the M15 first-turn direction-calibration result and original frozen development candidate. The hazard calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3024,7 +3068,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T11:48:34.334796+00:00",
+      "observed_utc": "2026-12-14T12:01:58.024105+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3409,7 +3453,7 @@
         },
         "training_authorized": false
       },
-      "status": "M15_QUIET_LEAD_BLEND_COMPLETE",
+      "status": "M15_TURN_HAZARD_LEVEL_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3556,16 +3600,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_LEAD_BLEND_20261214_001/TERMINAL.json",
-      "sha256": "f6a81a2cfb3c4a28fb62c63d4c5e90f23b176f6a978d90d965dfc29db7fdf636"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "823a8b324985a18be2e0a7015ef3f76eb0f72a8d35eebda92941d5b0e2262c6f"
     },
     "latest_terminal_evidence_gaps": [
       "Independent prospective DEV and economic evidence remain unproven."
     ],
-    "latest_terminal_evidence_scope": "288 original-clock lead weights on unchanged calibrated parents, 2025 OOF fit and reused 2026 DEV.",
+    "latest_terminal_evidence_scope": "Common and known-start UP/DOWN shifts on 288-lead event/censor intensity, 2025 OOF fit and reused 2026 DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_m15_quiet_lead_weight_comparison",
-    "observed_utc": "2026-12-14T11:48:34.334796+00:00",
+    "latest_terminal_role": "offline_m15_first_turn_hazard_start_level_control",
+    "observed_utc": "2026-12-14T12:01:58.024105+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3693,7 +3737,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "M15_QUIET_LEAD_BLEND_COMPLETE",
+    "status": "M15_TURN_HAZARD_LEVEL_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -5308,6 +5352,69 @@
       "sha256": "037550d3b258855ffaa4acf0e2e04958bdd15fd7cb56a833ffc16f6a7cae5f58"
     }
   },
+  "m5_m15_turn_hazard_level_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_FINAL.receipt.json",
+      "sha256": "1ec74f5d3bce42dfa41b9f6433f941a6ee5a6c412b18cd7b14640013298fa626"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_SOURCE.receipt.json",
+      "sha256": "abe52e15bc7b6b7acb09ceff50cde97a4b478a5032a6c94978bcd73138469c00"
+    },
+    "TEST_authorized": false,
+    "certified_shifts": 6,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "exact_archived_checks": 12327,
+    "execution_authorized": false,
+    "fit_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/DIRECTION_PATH_TARGETS.npz",
+        "sha256": "d384f8af5f14fa2a3985efe664d06b1744b745eb84499fa2ca0a58709946cf57"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/HISTORY_ORDERED.npy",
+        "sha256": "3051520b452e9cf702e9da5aee2abbd3fc7f054e81714d05fd7f71214e5a553f"
+      }
+    ],
+    "freeze": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/FROZEN_LEVELS.json",
+      "sha256": "542d602afe8e67ac6b9fd1336c444e4726487ccd6321066f7da9dcd25ae1faba"
+    },
+    "later_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_PLAN.json",
+      "sha256": "392b37fdb820bb3d0552f3d9cdd3560851f0c0b6f819acc8ebe8df2377c60187"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001_PREFLIGHT.json",
+      "sha256": "2bdf98a517c3fbbd7e7ccbf1dcb2bf3db168c74124fbada6292fec5475a1b8ce"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/RESULT.json",
+      "sha256": "a64c440aff9a5ed8963c312930f219442c63eae886eb3f9590c1a3b20fbbe8da"
+    },
+    "reused_dev_qualified": false,
+    "scientific_fit_authorized": false,
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_TURN_HAZARD_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "823a8b324985a18be2e0a7015ef3f76eb0f72a8d35eebda92941d5b0e2262c6f"
+    }
+  },
   "m5_price_fact_aux0_cold_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -6516,14 +6623,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the M15 QUIET lead-wise comparison, its frozen band and slope parents and the first-turn development candidate. The lead-wise decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
-  "observed_utc": "2026-12-14T11:48:34.334796+00:00",
+  "next_action": "Preserve the M15 first-turn direction-calibration result and original frozen development candidate. The hazard calibration decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+  "observed_utc": "2026-12-14T12:01:58.024105+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_QUIET_LEAD_BLEND_COMPLETE",
+  "status": "M15_TURN_HAZARD_LEVEL_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
