@@ -1,4 +1,4 @@
-# CURRENT HANDOVER — Parvis samspill testet på alle fem tidsrammer
+# CURRENT HANDOVER — OPP-skjevhet og sannsynligheter på fem tidsrammer
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
@@ -16,6 +16,147 @@ Den genuine featurekorreksjonen består begge perioder for M5.
 Tillegget med parvise tilstander ga ingen stabil gevinst.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
+
+## Målt forklaring på OPP-skjevheten
+
+I juni-DEV valgte den frosne TRAIN-prioren OPP for alle kjente
+prisutfall. Snitt P(OPP) var 52,79 % ved 39,30 % observert OPP.
+AUX0 løftet snittet til 56,38 % og fikk AUC 0,4880 på de samme
+1 471 494 issue–horisont-parene. Den frosne priorens AUC var 0,50.
+
+På de samme radene senket et gateinngrep session/regime-vekten
+fra 98,39 % til 20,05 %. Andelen OPP-valg var fortsatt 100 %.
+Av +0,144785 logit fra INITIAL lå +0,142057 i den lærte
+projeksjonen av representasjonen etter gateinngrepet,
++0,001478 i det isolerte gateinngrepet og +0,001249 i
+endret eksplisitt bias. Nullstilling av prisbiaser bevarte også
+100 % OPP-valg. Gate RESULT a7c8c3ab, TRAIN_EVIDENCE ee754512.
+Verdiene plasserer skiftet og isolerer ingen enkelt årsak i
+treningen av representasjonen. Gatevekten var allerede 91,40 %
+i oktober 2023 ved P(OPP) 43,63 % på de faste TRAIN-panelene.
+
+Kalenderfletting holdt modell, tap, INITIAL og de samme 3 694
+batchene fast. På fem faste TRAIN-paneler falt W·h fra +0,15700
+til +0,05681. I juni falt P(OPP) til 53,58 %, men AUC falt
+til 0,4295 og 100 % OPP-valg besto. Desemberbatchene og halen
+var med. Effekten av akkurat slutten av 2025 er uisolert.
+Rekkefølge RESULT e8457198.
+
+Prishodets fasit er netto M5-close-endring ved hvert av 288
+endepunkter. Dette er forskjellig fra bekreftet dynamisk
+tilstand, QUIET og vending underveis. H1-tilstanden og netto
+M5-pris over samme time hadde motsatt fortegn i 19,21–20,58 %
+av sammenlignbare observasjoner per år. Se H1 RESULT 95e3f4ec.
+I AUX0 fikk tilstands- og vendingshodene ingen hjelpegradient.
+Neste hele provider-D1-bar er et eksplisitt eget prognosemål.
+
+## Avsluttet kontroll for neste hele D1-bar
+
+Kildekoden for barvektet aktivitet og betinget OPP/NED er
+kvalifisert i bdfbbe088. Sju integrasjonskontroller besto,
+inkludert syntetisk bevis for modningsgrensen, barvekter og
+senere skåring med fit sperret. Det nye opplegget bruker de
+samme 2 947 genuine variablene fra fem tidsrammer. Det binder
+2023–2025 og den faste 2025-folden til frossen skåring i januar–mai.
+Januar har null kjent QUIET, mens perioden samlet har 3 864
+QUIET på de samme 28 335 senere issue-radene.
+
+Den nye labelkontrollen brukte 12,7 s på tre deklarerte
+før-TEST-arrays. Samme 28 335 senere issue-rader pekte på
+100 modne dagsbarer. På 60 barer var retningen kjent på minst
+én utstedelse, og 14 barer hadde QUIET. Samlet historisk
+skår hadde 771 barer, retning kjent på 517 og QUIET på 37.
+To historiske skåringsbarer hadde både AKTIV- og QUIET-fasit
+på forskjellige issues. 2025-foldens treningsprefiks hadde
+1 031 modne providerbarer og tre slike blandede barer.
+Ingen undersøkte barer hadde motstridende kjent side.
+Bruk de enkelte issue-fasitene med lik samlet barvekt.
+RESULT d396c9dd, TERMINAL 448d9f52,
+SOURCE 045c7ec5 og FINAL b29ce134.
+Ingen fit og ingen featurepayload ble åpnet i labelkontrollen.
+
+Operatørvedtak 14.12.2026 legger ordinær Windows-omstart inn som
+stående GX1-autorisasjon i GX1_RULES.md. Vedtaket er implementert i
+dd94a371d. En fersk administrativ Task Scheduler-kontroll verifiserte
+nøyaktig registrering og null kjørende instanser for de to køede
+vedlikeholdsoppgavene. Vertskontroll og ekte omstart besto.
+
+Windows startet fysisk på nytt 2026-12-14 05:44:45 UTC,
+fra boot 42 til 43, med ny uavhengig WSL-boot-ID.
+Ordinær omstart DISPATCH 490a2d71, uendret D1-forskningsomfang.
+Postboot-kontrollen og D1-admisjonen besto. Første kjøring fikk
+TERMINAL 9507070b ved normalisering, før første modelltilpasning.
+Sklearn rundet F64-barvektene til F32 ved F32-input. Målt syntetisk
+vektmasse var 19,0000003539 i stedet for 19. F64-batch i
+normaliseringen ga 18,99999999999916. Ordnet datasett og
+forhåndsbundne scoreporter er de samme. Ny engangsplan 002 er
+kildekvalifisert etter minste rettelse i 328a7a178. Automatisk
+omstart 43 → 44 er verifisert i Windows og WSL. DISPATCH 10954add.
+Postboot 1b617fba og preflight besto. Plan 002 er komplett og
+forbrukt med uendret kilde, 294,2 s jobb og null senere refit.
+RESULT 9df6826d, TERMINAL 06949f51, SOURCE fadb83e8 og FINAL
+a2643f5b. SOURCE og FINAL er verifisert. Treningsportene er lukket.
+
+Frossen januar–mai 2026 ble skåret med lik vekt per providerbar
+per kjent hode. Aktivitet besto alle fem samlede skåringsmål
+mot begge referanser. Både log loss og Brier ble bedre i fem
+av fem måneder. Side fikk begge gevinstene i to av fem måneder
+og samlet tap på begge proper scores mot begge referanser.
+
+| Kjent hode | Log loss kandidat / prior / persistens | AUC kandidat / prior / persistens |
+| --- | ---: | ---: |
+| Aktivitet | 0,41236 / 0,46267 / 0,46316 | 0,66787 / 0,50000 / 0,45625 |
+| OPP/NED gitt aktivitet | 0,70972 / 0,68838 / 0,68440 | 0,53220 / 0,50000 / 0,59665 |
+
+Ingen historisk fold besto samlet retningsport. 2023-fitten
+konvergerte og tapte likevel retnings-log loss og Brier mot
+begge referanser. 2024 og 2025 nådde fast arbeidstidsgrense.
+F64-gradientbevisene lå innen toleranse, men de oppfylte
+ikke det samtidige kravet til solverstatus og arbeidsgradient.
+Sklearn varslet om kvadratrot i den inkrementelle variansen.
+Kontrollen av endelige skalaer og vektmasse besto i alle tre
+folder. D1-kandidaten er ikke kvalifisert. DEV er gjenbrukt.
+TEST ble ikke åpnet.
+
+## H4: nivå og styrke i den frosne sideprognosen
+
+Alle fire arkiverte sannsynlighetsarmer ble gjenskapt med
+eksakt samme skårer på alle fem hoder. Diagnosen bruker de
+22 181 kjente H4-retningene i januar–mai. Featureprognosen
+lå over 0,5 på 96,17 % av disse utstedelsene, og NED-recall
+ved samme grense var 5,03 %. Det var 55,18 % observerte OPP.
+Denne grensen brukes bare til å beskrive skjevheten.
+
+| Måned | Snittfeil P(OPP) | Brier-gevinst mot Newton | Gevinst i sentrert Brier-feil | Lokal NLL-derivert for sentrert logithelning |
+| --- | ---: | ---: | ---: | ---: |
+| 2026-01 | −6,02 pp | +0,01105 | −0,00221 | +0,01127 |
+| 2026-02 | −3,30 pp | +0,01644 | +0,00233 | −0,00691 |
+| 2026-03 | +9,71 pp | −0,01574 | −0,00632 | +0,01663 |
+| 2026-04 | +13,08 pp | −0,00659 | +0,00999 | −0,01734 |
+| 2026-05 | +13,07 pp | −0,01207 | +0,00217 | −0,00550 |
+
+På issuevektet skår forklarte forskjellen i kvadrert
+gjennomsnittsbias 0,001879 av Brier-tapet på 0,001932.
+På 598 likt vektede UTC-firetimersblokker gikk den sentrerte
+feilen fra tap til +0,000090 i relativ gevinst. På 745 likt
+vektede sammenhengende kjente sideforløp gjenstod et tap på
+0,001015 i den sentrerte feilen. Mars beholdt et tap på
+0,006324 etter den samme matematiske dekomponeringen per arm
+og måned. Det deskriptive nivåleddet forklarer derfor mye
+av det samlede tapet, med svakere forklaring per forløp.
+
+Positiv lokal helningsderivert betyr at en liten reduksjon
+av logitspredningen senker log loss til første orden på
+dette utvalget. Fortegnet skiftet mellom måneder. Denne
+diagnosen gir ingen sikker gevinst for en felles kalibrering.
+Kalibrering må testes med parametre frosset fra tidligere
+modne prognoser og skåring på senere rader med samme
+referanser og vektregimer.
+
+Utgangspunkt RESULT fe203e5e, diagnose RESULT 9bb48869,
+TERMINAL 02ff6af3, SOURCE 51471a83
+og FINAL 7c0e7ff6. Jobben tok 45,2 s. Null fit,
+kalibrerte prognoser eller lagrede radprognoser. TEST forseglet.
 
 ## Matchet samspill mellom fem tidsrammer, 2023–2025
 
@@ -446,15 +587,11 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 Bevar den frosne featurekandidaten og de tre referansene. Den
 brukte samspillsplanen er forbrukt uten senere DEV-adgang.
 
-Kvalifiser neste helt framtidige provider-D1-bar som et eget mål.
-Bind grensen til faktisk D1-gyldighet strengt før fit- og
-skåringsgrensene. Reetabler foldprior og persistens på samme
-provider-fasit med separat aktivitet, betinget OPP/NED og UNKNOWN.
-Bruk genuine inputs fra alle fem tidsrammer. Rapporter både per
-issue og med lik vekt per provider-dagsbar, siden mange utstedelser
-peker på samme bar. Kontroller eventuelle skift i issue-kausal
-aktivitetsfasit innen samme bar før en slik gruppering.
-Bevar rullende +1 440 minutter som egen kontroll.
+Bevar den avsluttede D1-kontrollen med separat aktivitet,
+side og UNKNOWN. Bruk de faste providerbarvektede referansene
+til å isolere nivå og rangering i sidefeilen før eventuell
+ny fit. Skår også per issue og behold rullende +1 440 minutter
+som egen kontroll. Ingen gjentakelse av plan 002.
 
 På H4 må effekten av sannsynlighetskalibrering testes separat med
 kronologisk modne treningsprognoser. Hold full ordnet sekvens og
