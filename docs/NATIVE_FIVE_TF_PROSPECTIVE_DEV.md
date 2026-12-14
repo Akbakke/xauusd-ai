@@ -274,6 +274,20 @@ databyggingen har fortsatt før-TEST-kildegrensen.
 Kildebeviset og den fysiske paritetskjeden må være
 kvalifisert før kalenderen får et første issue.
 
+Råprefikskontrollen `29455067` gjenskapte de 256
+signerte januarradene fra den originale V3-kilden. Alle
+ni pakkede inputflater, lukkeklokker og eierindekser for
+alle fem TF, 2 947 warm-kolonner og alle FSM-maskene
+traff bit for bit. Den samme arkiverte normaliserings-
+bindingen ble verifisert. Det materialiserte prefikset
+slutter ved siste signerte M5-close. Den siste lagrede
+radgruppen har 20 senere før-TEST-rader som ble forkastet
+før bygging. Dette lar den gamle kilden brukes
+som referanse for ny fysisk kompatibilitet. På den nye
+aksen må faktisk førstetilgjengelighet, kildeversjon,
+uhindret dekning og paritet gjennom frossen numerisk
+prognose fortsatt bevises i den kvalifiserte ruten.
+
 ## Kjøringsrekkefølge og utdata
 
 Eksisterende policy må binde en konkret engangsscope for

@@ -2402,6 +2402,47 @@ forwards, senere fit eller TEST. RESULT `774bfb8e`,
 FREEZE `e771210a`, TERMINAL `4dcffc91`, SOURCE
 `90bb9885` og FINAL `2d0bc075`. Engangsadgangen er brukt.
 
+## V3-råprefiks til signert B256 og fem-TF-nåtilstand
+
+Gjenskapte original venstrehistorikk fra 1. juni 2009
+til siste signerte M5-close 2. januar 2026 kl. 20.20 UTC.
+Leseren selekterte 417 fysisk før-TEST-radgrupper og
+lot 1 180 835 rader inngå i byggingen etter streng
+eksklusiv cutoff kl. 20.25. 20 senere før-TEST-rader i
+siste radgruppe ble forkastet. De 256 issue-radene matchet
+signaturen `403973eb` bit for bit på alle ni pakkede flater.
+Alle fem tidsrammer matchet også vindusklokker og
+eierens rad-ID-er. Alle 256 var klare til inferens.
+Den genuine warm-projeksjonen matchet `[256, 2947]`
+bit for bit med samme start for prefikssummene.
+
+Fra samme råprefiks gjenskapte den kausale
+tilstandsmaskinen alle fire nåtilstandsmaskene for
+alle fem tidsrammer. De tre signerte M15-radene
+matchet to NED-starter og én ukjent. Dette binder
+råinput og nåtilstand til det eksisterende B256-vitnet
+på den eksakte gamle kilden. Det materialiserte
+råprefikset slutter ved siste issue av de 256. Alle tidligere
+rader i pakken har også byteparitet mot arkivet.
+Panelet krysser ingen D1-lukking. Faktisk
+førstetilgjengelighet og ny kildeakse gjenstår.
+
+To forhåndskontroller stanset før claim. Samme
+Windows-event og WSL-ID ble målt selv om rapportert
+UTC-oppstartstid flyttet 1,13 s. Den neste
+forhåndskontrollen besto, og vertssamleren avviste
+forsøk på ny inventering i produsentklassen. Kjøring
+003 verifiserte fersk signert audit-forhåndskontroll og
+stabile oppstartsidentiteter, inkludert på slutten.
+Ingen numeriske payloads ble lest i 001 og 002.
+
+17 fokuserte tester besto. Én capped CPU-kjøring,
+25 min 19 s, 7,60 GiB målt topp, samme Windows boot 61.
+Null modellkonstruksjoner, native forwards, fit,
+utfallsdekoding eller TEST. RESULT `29455067`,
+TERMINAL `799ae06e`, SOURCE `482fcf3f` og
+FINAL `3272fec9`. Engangsadgangen er brukt.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -2425,9 +2466,10 @@ XAU_USD/M5-manifester uten råpayload. Den aktive tapen slutter
 mulige augustdøgn. Det finnes ingen autorisert prospektiv
 kildelinje med attestert faktisk tilgjengelighet og de
 252 nødvendige brukbare D1-barene etter oppvarming.
-Første issue står derfor åpen. Den syntetisk verifiserte
-SIDE-kjeden kan brukes når eget kildebevis, klokkebevis
-og policyadgang er bundet. Bevar M5/M15 som kandidater
+Første issue står derfor åpen. Den gamle V3-ruten har
+nå også råprefiksbevis for det signerte januar-panelet.
+Den uavhengige prøven trenger tilsvarende fysisk
+aksebevis på sin kilde med faktisk førstetilgjengelighet. Bevar M5/M15 som kandidater
 fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Hold H4
