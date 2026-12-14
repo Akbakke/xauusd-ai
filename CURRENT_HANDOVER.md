@@ -2269,6 +2269,45 @@ SOURCE `ac6dddb4` og FINAL `9cf8a80e`. Engangsadgangen
 er brukt. TEST forseglet. Det sammensatte forsøket
 gjelder M15 +15 på gjenbrukt DEV.
 
+## H4 første vending og aktiv sluttretning på samme +240-akse
+
+Den frosne fasiten fra januar–mai hadde 28 335 modne
+utstedelser. Hovedtellingen beholdt de 19 132 med kjent
+startretning, sammenhengende risikoobservasjon og kjent
+aktiv retning ved +240 minutter. Den gjenbrukte de samme
+H4-etikettene og den samme sensuren som arkivskårene.
+
+| Forløp fram til +240 | Samme aktive retning | Motsatt aktiv retning |
+| --- | ---: | ---: |
+| Ingen bekreftet vending | 5 485 | 0 |
+| Minst én bekreftet vending | 4 732 | 8 915 |
+
+Etter en første vending var retningen tilbake på startsiden
+i 34,67 % av vinduene med kjent aktiv sluttretning. Med
+lik vekt per UTC-firetimersblokk var andelen 33,34 %.
+Andelen per utstedelse var 31,98 % ved NED-start og
+37,13 % ved OPP-start, og varierte fra 26,45 % til
+40,15 % mellom månedene. 221 av de 540 unike
+førstehendelsene i hovedtellingen inngikk i vinduer i begge
+sluttretningene. Rapporten beholder QUIET, manglende
+endepunkt, ukjent aktivitet og ukjent side, ukjent
+startretning og sensur i egne celler.
+
+Forskjellen mellom målene er stor nok til at sluttretning
+alene mister mye av bevegelsen som førstegangsmålet
+fanger. Ved +240 hadde den tidligere vendingsmodellen
+AUC 0,59926 mot 0,56475 for egen nåtilstand. Den
+arkiverte sluttretningen hadde AUC 0,55076 mot 0,52739
+for persistens, men høyere log loss og Brier. Disse
+skårene har hver sin fasit og støtte. Resultatet
+kvalifiserer ingen ny H4-prognose.
+
+30 arkiverte marginalkontroller og fem fokuserte tester
+besto. Kjøringen tok 4,74 s, med 0,63 GiB toppminne,
+ett innrømmet fasitarkiv, null fit eller forwards. RESULT
+`b6014b01`, TERMINAL `f26cfddd`, SOURCE `a039aa27` og
+FINAL `e1da8516`. Engangsadgangen er brukt. TEST forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -2297,7 +2336,10 @@ SIDE-kjeden kan brukes når eget kildebevis, klokkebevis
 og policyadgang er bundet. Bevar M5/M15 som kandidater
 fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
-tap innen samme nåtilstand ved lik barvekt. Plan 004 måler
+tap innen samme nåtilstand ved lik barvekt. Hold H4
+første vending og aktiv sluttretning som separate mål.
+Den matchede tellingen viser at en tredel av vinduene med
+bekreftet vending vender tilbake til opprinnelig retning. Plan 004 måler
 første vending og QUIET på gjenbrukt juni-DEV mot en kausal
 nåtilstandsreferanse. Januar–mai-fasiten er nå projisert og
 hashbundet til den eksakte frosne fem-TF-cachen. Den direkte

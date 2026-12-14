@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
+    "current_activity": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
+      "current_stage": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -3292,7 +3292,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the exact frozen side/activity composition evidence. Independent confirmation still needs a separate admitted TEST-disjoint source with actual first-seen provenance and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+      "next_action": "Retain the matched H4 first-turn/endpoint evidence and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3323,7 +3323,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T14:29:04.862946+00:00",
+      "observed_utc": "2026-12-14T14:48:52.749071+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3744,7 +3744,7 @@
         },
         "training_authorized": false
       },
-      "status": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
+      "status": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3891,16 +3891,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/TERMINAL.json",
-      "sha256": "5aa308c33af59990182022ba2b4188ff5d9e7389d05c3843576f2edbbeff24e5"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001/TERMINAL.json",
+      "sha256": "f26cfddd3bf129a1c0d28fc6322650cdf1762b73e4c834ee5399a50e3bbbc47c"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective generalization and economic evidence remain unproven."
+      "Independent prospective evidence and economic value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Exact five-TF archive replay plus matched M15 SIDE and QUIET composition on common mature January-May development rows.",
+    "latest_terminal_evidence_scope": "Mature +240 min first-turn and endpoint target relationship on reused January-May 2026 development.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_M15_joint_activity_composition",
-    "observed_utc": "2026-12-14T14:29:04.862946+00:00",
+    "latest_terminal_role": "frozen_H4_turn_endpoint_labels",
+    "observed_utc": "2026-12-14T14:48:52.749071+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4028,7 +4028,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
+    "status": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4520,6 +4520,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/TERMINAL.json",
       "sha256": "e9b43a74f8819e609eecdcbdbd2b3b8a2a3a608d4e6703280d1298bbb0984069"
+    }
+  },
+  "m5_frozen_h4_turn_endpoint_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001_FINAL.receipt.json",
+      "sha256": "e1da8516e8d6212e855938632e4badabbc698dcd8d6170894672acc4c5ec5a96"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001_SOURCE.receipt.json",
+      "sha256": "a039aa27719c3371c00903fdf636905e1e5f7da2fd45e3d712d75d2286c0cd6a"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001_PLAN.json",
+      "sha256": "71223c1edceda911e1f825fdb22de1c9a861f1dc956c6793a2d9542a172ec0ab"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001_PREFLIGHT.json",
+      "sha256": "2809439bead5816742749842817313f56fe0e2c9f191592298c724d1215c8f81"
+    },
+    "read_only_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      }
+    ],
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001/RESULT.json",
+      "sha256": "b6014b01e0ec063e1705cfe1e4907a43aebc4c66b1138fd3ea965e3b8e73db6e"
+    },
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_ENDPOINT_20261214_001/TERMINAL.json",
+      "sha256": "f26cfddd3bf129a1c0d28fc6322650cdf1762b73e4c834ee5399a50e3bbbc47c"
     }
   },
   "m5_frozen_m15_turn_block_contrast_20261214_001": {
@@ -7270,14 +7311,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the exact frozen side/activity composition evidence. Independent confirmation still needs a separate admitted TEST-disjoint source with actual first-seen provenance and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
-  "observed_utc": "2026-12-14T14:29:04.862946+00:00",
+  "next_action": "Retain the matched H4 first-turn/endpoint evidence and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+  "observed_utc": "2026-12-14T14:48:52.749071+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
+  "status": "H4_TURN_ENDPOINT_AUDIT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
