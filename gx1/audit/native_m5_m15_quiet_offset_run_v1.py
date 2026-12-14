@@ -106,7 +106,7 @@ def residual(latent, positions, cell):
     return readout.model.predict_residual(latent, positions, cell["fit"])["quiet"][:, M15]
 
 
-def fit_historical(plan, cell):
+def historical_inputs(plan, cell):
     refs = plan["inputs"]
     cert = h.read(refs["history_certificate"])
     labels = attribution.replay.load_arrays(refs["history_target"], cert["array_headers"], KEYS)
@@ -122,16 +122,20 @@ def fit_historical(plan, cell):
     need(len(fit_rows) == FIT_ROWS and np.array_equal(positions[cached], fit_rows), "EXACT_2025_OOF_CACHE_AXIS")
     latent = readout.cache_io.ordered_cache(refs["capture"], "HISTORY", labels, positions)
     scoped = {key: arr[fit_rows] for key, arr in labels.items()}
-    eta = residual(latent, cached, cell)
+    return scoped, residual(latent, cached, cell), {"issue_ns_sha256": digest(scoped["issue_ns"]),
+                                                   "source_rows_sha256": digest(scoped["source_rows"])}
+
+
+def fit_historical(plan, cell):
+    scoped, eta, axis = historical_inputs(plan, cell)
     earlier = calibration.fit(scoped, cell["reference"], eta)
     historical = score.score_scope(scoped, cell["reference"], eta, earlier["offsets"])
     archived = h.read(plan["original_readout_result"])["historical"][readout.LAST]["timeframes"]["M15"]["QUIET"]
     checks = score.verify_archived(historical, archived)
-    return earlier, historical, checks, {"issue_ns_sha256": digest(scoped["issue_ns"]),
-                                          "source_rows_sha256": digest(scoped["source_rows"])}
+    return earlier, historical, checks, axis
 
 
-def score_later(plan, cell, frozen):
+def later_inputs(plan, cell):
     refs = plan["inputs"]
     metadata = h.read(refs["later_result"])
     labels = attribution.replay.load_arrays(refs["later_target"], metadata["target_archive"]["array_headers"], KEYS)
@@ -141,19 +145,23 @@ def score_later(plan, cell, frozen):
     months, mature = readout.later._monthly_maturity(issue, readout.PURGE_NS)
     need(mature.all() and len(issue) == metadata["capture_axis"]["rows"] == LATER_ROWS,
          "EXACT_MATURE_LATER_CAPTURE_AXIS")
-    eta = residual(latent, use, cell)
+    return labels, residual(latent, use, cell), months, metadata["support_by_month"]
+
+
+def score_later(plan, cell, frozen):
+    labels, eta, months, support = later_inputs(plan, cell)
     baseline = h.read(plan["original_readout_result"])["later"]
     reports, checks = {}, {}
     for index, month in enumerate(readout.later.MONTHS, start=1):
         take = months == index
-        need(int(take.sum()) == metadata["support_by_month"][month]["issues"], "EXACT_SCORE_MONTH:" + month)
+        need(int(take.sum()) == support[month]["issues"], "EXACT_SCORE_MONTH:" + month)
         report = score.score_scope({key: arr[take] for key, arr in labels.items()}, cell["reference"],
                                    eta[take], frozen["fit"]["offsets"])
         checks[month] = score.verify_archived(report, baseline["months"][month]["timeframes"]["M15"]["QUIET"])
         reports[month] = report
     pooled = score.score_scope(labels, cell["reference"], eta, frozen["fit"]["offsets"])
     checks["pooled"] = score.verify_archived(pooled, baseline["pooled"]["timeframes"]["M15"]["QUIET"])
-    return {"rows": len(issue), "pooled": pooled, "months": reports, "archive_checks": checks,
+    return {"rows": len(eta), "pooled": pooled, "months": reports, "archive_checks": checks,
             "decision": score.development_gate(reports, pooled)}
 
 

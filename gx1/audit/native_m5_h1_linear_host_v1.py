@@ -241,13 +241,23 @@ M15_QUIET_OFFSET_BOOT = BootContext(
 )
 
 
+M15_QUIET_SLOPE_BOOT = BootContext(
+    "M5_M15_QUIET_SLOPE_20261214_001",
+    {"path": str(EVIDENCE / "M5_M15_QUIET_OFFSET_20261214_001/TERMINAL.json"),
+     "sha256": "c8d536423875b1191b89ddca04026b766350339ddd5fc9cee6e36f40e5c85c63"},
+    {"path": str(M15_QUIET_OFFSET_BOOT.post_path),
+     "sha256": "0fd397a1ef7faca6305334bcd51b579721dc5218398ca76b3d1b858f5ec1a4f6"},
+    "m15_quiet_slope_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
                       FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT,
                       H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT, FROZEN_SEQUENCE_READOUT_BOOT,
                       D1_PROVIDER_SIDE_CONTRAST_BOOT, H4_STATE_LEVEL_BOOT, TURN_QUIET_REFERENCE_BOOT, TURN_QUIET_READOUT_BOOT,
-                      M15_QUIET_OFFSET_BOOT),
+                      M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

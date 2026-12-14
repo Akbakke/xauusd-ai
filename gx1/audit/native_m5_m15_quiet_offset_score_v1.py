@@ -19,6 +19,8 @@ SCORE_KEYS = (
 FIXED = ("prefix_prior", "own_state", "native")
 OFFSET_ARMS = {"own_state": "offset_own_state", "native": "offset_native"}
 ARMS = (*FIXED, *OFFSET_ARMS.values())
+SLOPE_ARMS = {"offset_own_state": "slope_own_state", "offset_native": "slope_native"}
+ALL_SLOPE_ARMS = (*ARMS, *SLOPE_ARMS.values())
 RANK_REFERENCES = ("prefix_prior", "own_state", "offset_own_state")
 PROPER_REFERENCES = (*FIXED, "offset_own_state")
 PROPER = ("NLL", "Brier")
@@ -65,36 +67,54 @@ def _inputs(labels, reference, eta, offsets):
     return issue, (global_z, state_z), shifts
 
 
+def _slope_geometry(slope_fit, shifts):
+    support = slope_fit["support"]
+    yes, no = (np.asarray(support[field]) for field in ("positive", "negative"))
+    _need(all(a.shape == (len(HORIZONS),) and a.dtype == np.int64 and (a >= 0).all() for a in (yes, no)),
+          "EXACT_SLOPE_ANCHOR_SUPPORT")
+    anchors = np.asarray(slope_fit["anchors"])
+    expected = np.log(yes.astype(np.float64) + 1.0) - np.log(no.astype(np.float64) + 1.0)
+    _need(anchors.dtype == np.float64 and np.array_equal(anchors, expected), "EXACT_SLOPE_ANCHORS")
+    _need(set(slope_fit["slopes"]) == set(slope_fit["offsets"]) == set(OFFSET_ARMS), "MATCHED_SLOPE_ARMS")
+    for arm, offset in shifts.items():
+        saved = np.asarray(slope_fit["offsets"][arm])
+        slope = slope_fit["slopes"][arm]
+        _need(saved.shape == offset.shape and saved.dtype == offset.dtype and saved.tobytes() == offset.tobytes(),
+              "EXACT_FROZEN_OFFSET:" + arm)
+        _need(type(slope) is float and np.isfinite(slope) and slope > 0, "POSITIVE_SLOPE:" + arm)
+    return anchors, slope_fit["slopes"]
+
+
 def _probability(z):
     return np.exp(-np.logaddexp(0.0, -z))
 
 
-def _proper_report(n, y, rows, sums):
-    arms = {}
-    for arm, (nll, brier, probability) in zip(ARMS, sums):
-        arms[arm] = {**score._proper(n, nll, brier),
+def _proper_report(n, y, rows, sums, arms):
+    report = {}
+    for arm, (nll, brier, probability) in zip(arms, sums):
+        report[arm] = {**score._proper(n, nll, brier),
                      "probability_sum": float(probability) if n else None,
                      "mean_probability": float(probability / n) if n else None}
-    return {"support": score._support(rows, n, y), "arms": arms}
+    return {"support": score._support(rows, n, y), "arms": report}
 
 
-def _rank_parity(frozen, adjusted, original_scores, adjusted_scores):
+def _rank_parity(frozen, adjusted, original_scores, adjusted_scores, *, kind="OFFSET"):
     order = np.argsort(frozen, kind="stable")
     left, right = frozen[order], adjusted[order]
     originally_distinct = left[1:] != left[:-1]
     adjusted_distinct = right[1:] != right[:-1]
     _need(np.all(right[1:] >= right[:-1]) and not np.any(~originally_distinct & adjusted_distinct),
-          "OFFSET_CHANGED_STRICT_RANK")
+          kind + "_CHANGED_STRICT_RANK")
     merged = int(np.count_nonzero(originally_distinct & ~adjusted_distinct))
     same = all(original_scores[k] == adjusted_scores[k] for k in RANK)
-    _need(same or merged > 0, "OFFSET_CHANGED_RANK_METRICS_WITHOUT_NUMERIC_TIES")
+    _need(same or merged > 0, kind + "_CHANGED_RANK_METRICS_WITHOUT_NUMERIC_TIES")
     return {"strict_order_preserved": True, "merged_adjacent_score_boundaries": merged,
             "exact_rank_metrics": same}
 
 
 def _rank_report(logits, known, positive):
     report = score._rank_report(logits, known, positive)
-    curves = {arm: logits[arm][known] for arm in ARMS}
+    curves = {arm: z[known] for arm, z in logits.items()}
     n = report["support"]["known_count"]
     for arm, z in curves.items():
         total = float(_probability(z).sum()) if n else None
@@ -103,12 +123,19 @@ def _rank_report(logits, known, positive):
         arm: _rank_parity(curves[arm], curves[shifted], report["arms"][arm], report["arms"][shifted])
         for arm, shifted in OFFSET_ARMS.items()
     }
+    if "slope_native" in curves:
+        report["slope_rank_parity"] = {
+            arm: _rank_parity(curves[arm], curves[scaled], report["arms"][arm], report["arms"][scaled], kind="SLOPE")
+            for arm, scaled in SLOPE_ARMS.items()
+        }
     return report
 
 
-def score_scope(labels, reference, eta, offsets):
-    """Score the fixed arms on one month or the exact combined monthly rows."""
+def score_scope(labels, reference, eta, offsets, *, slope_fit=None):
+    """Score the fixed arms and, if supplied, the frozen positive slope pair."""
     issue, tables, shifts = _inputs(labels, reference, eta, offsets)
+    geometry = _slope_geometry(slope_fit, shifts) if slope_fit is not None else None
+    arms = ALL_SLOPE_ARMS if geometry is not None else ARMS
     states = score.prior.own_state(labels, TF_INDEX)
     known = labels["state_activity_known"][:, TF_INDEX]
     active = labels["state_activity"][:, TF_INDEX]
@@ -118,17 +145,21 @@ def score_scope(labels, reference, eta, offsets):
     counts = np.count_nonzero(known, axis=0)
     positives = np.count_nonzero(known & positive, axis=0)
     prefix, own_table = (table[TF_INDEX] for table in tables)
-    sums = np.zeros((len(ARMS), 3, len(HORIZONS)), dtype=np.float64)
-    native_logits = {arm: np.empty(len(issue), dtype=np.float64) for arm in ARMS}
+    sums = np.zeros((len(arms), 3, len(HORIZONS)), dtype=np.float64)
+    native_logits = {arm: np.empty(len(issue), dtype=np.float64) for arm in arms}
 
     for first in range(0, len(issue), score.prior.CHUNK):
         take = slice(first, min(first + score.prior.CHUNK, len(issue)))
         keep, y = known[take], positive[take]
         own = own_table[states[take]]
         native = own + eta[take, None]
-        curves = (np.broadcast_to(prefix, keep.shape), own, native,
-                  own + shifts["own_state"], native + shifts["native"])
-        for j, (arm, z) in enumerate(zip(ARMS, curves)):
+        offset_own, offset_native = own + shifts["own_state"], native + shifts["native"]
+        curves = (np.broadcast_to(prefix, keep.shape), own, native, offset_own, offset_native)
+        if geometry is not None:
+            anchors, slopes = geometry
+            curves += (slopes["own_state"] * (offset_own - anchors) + anchors,
+                       slopes["native"] * (offset_native - anchors) + anchors)
+        for j, (arm, z) in enumerate(zip(arms, curves)):
             _need(np.isfinite(z).all(), "FINITE_QUIET_LOGITS:" + arm)
             native_logits[arm][take] = z[:, NATIVE]
             safe = np.where(keep, z, 0.0)
@@ -136,9 +167,9 @@ def score_scope(labels, reference, eta, offsets):
             for k, value in enumerate((np.logaddexp(0.0, np.where(y, -safe, safe)), np.square(p - y), p)):
                 sums[j, k] += np.sum(value, axis=0, where=keep)
 
-    leads = {str(lead): _proper_report(int(counts[h]), int(positives[h]), len(issue), sums[:, :, h])
+    leads = {str(lead): _proper_report(int(counts[h]), int(positives[h]), len(issue), sums[:, :, h], arms)
              for h, lead in enumerate(HORIZONS)}
-    pooled = _proper_report(int(counts.sum()), int(positives.sum()), len(issue) * len(HORIZONS), sums.sum(axis=2))
+    pooled = _proper_report(int(counts.sum()), int(positives.sum()), len(issue) * len(HORIZONS), sums.sum(axis=2), arms)
     native = _rank_report(native_logits, known[:, NATIVE], positive[:, NATIVE])
     _need(native["support"] == leads[str(NATIVE_LEAD)]["support"], "MATCHED_NATIVE_SUPPORT")
     mode = labels["current_direction_known"][:, TF_INDEX]
@@ -185,8 +216,46 @@ def verify_archived(report, archived_quiet):
     return checks
 
 
-def _gains(group, ref, metrics, *, lower_better):
-    full, candidate = group["arms"][ref], group["arms"]["offset_native"]
+def verify_offset_archived(report, archived_offset_report):
+    """Check every original arm against the completed offset-only replay."""
+    actual = report["QUIET"]
+    old = archived_offset_report
+    if "QUIET" in old:
+        _need(all(report[key] == old[key] for key in ("rows", "first_issue_ns", "last_issue_ns")),
+              "ARCHIVED_OFFSET_SCOPE")
+        old = old["QUIET"]
+    leads, old_leads = actual["by_lead_minutes"], old["by_lead_minutes"]
+    _need(set(leads) == set(old_leads) == {str(lead) for lead in HORIZONS}, "ARCHIVED_OFFSET_LEADS")
+    proper_fields = ("NLL", "Brier", "NLL_sum", "Brier_sum", "probability_sum", "mean_probability")
+    exact_fields = (*RANK, "confusion_true_by_prediction_with_unresolved")
+    checks = 0
+
+    def compare(new, saved, scope, ranked):
+        _need(new["support"] == saved["support"] and set(saved["arms"]) == set(ARMS),
+              "ARCHIVED_OFFSET_SUPPORT:" + scope)
+        for arm in ARMS:
+            a, b = new["arms"][arm], saved["arms"][arm]
+            for field in proper_fields:
+                _need(_same_sum(a[field], b[field]), "ARCHIVED_OFFSET_PROPER:" + scope + ":" + arm + ":" + field)
+            if ranked:
+                for field in exact_fields:
+                    _need(a[field] == b[field], "ARCHIVED_OFFSET_RANK:" + scope + ":" + arm + ":" + field)
+        if ranked:
+            _need(new["offset_rank_parity"] == saved["offset_rank_parity"], "ARCHIVED_OFFSET_TIES:" + scope)
+        return len(ARMS) * (len(proper_fields) + (len(exact_fields) if ranked else 0))
+
+    checks += compare(actual["pooled"], old["pooled"], "pooled", False)
+    for lead in leads:
+        checks += compare(leads[lead], old_leads[lead], lead, False)
+    native, old_native = actual["native_query"], old["native_query"]
+    checks += compare(native, old_native, "native", True)
+    for side in ("UP", "DOWN", "UNKNOWN"):
+        checks += compare(native["by_issue_mode"][side], old_native["by_issue_mode"][side], "native_" + side, True)
+    return checks
+
+
+def _gains(group, ref, candidate_arm, metrics, *, lower_better):
+    full, candidate = group["arms"][ref], group["arms"][candidate_arm]
     values = {}
     for name in metrics:
         a, b = full[name], candidate[name]
@@ -194,7 +263,7 @@ def _gains(group, ref, metrics, *, lower_better):
     return {"gain": values, "pass": all(value is not None and value > 0 for value in values.values())}
 
 
-def _match_pooled(months, combined):
+def _match_pooled(months, combined, arms):
     _need(combined["rows"] == sum(month["rows"] for month in months.values())
           and combined["first_issue_ns"] == months[MONTHS[0]]["first_issue_ns"]
           and combined["last_issue_ns"] == months[MONTHS[-1]]["last_issue_ns"], "EXACT_POOLED_ROWS")
@@ -209,33 +278,43 @@ def _match_pooled(months, combined):
         parts = [month["QUIET"][scope] for month in months.values()]
         _need(total["support"] == {key: sum(part["support"][key] for part in parts) for key in total["support"]},
               "EXACT_POOLED_SUPPORT:" + scope)
-        for arm in ARMS:
+        for arm in arms:
             for field in ("NLL_sum", "Brier_sum", "probability_sum"):
                 values = [part["arms"][arm][field] for part in parts]
                 value = sum(x for x in values if x is not None) if any(x is not None for x in values) else None
                 _need(_same_sum(total["arms"][arm][field], value), "EXACT_POOLED_SUM:" + scope + ":" + arm + ":" + field)
 
 
-def development_gate(month_reports, pooled_report):
-    """Apply the predeclared joint proper-score and native-rank gates."""
+def _development_gate(month_reports, pooled_report, candidate, proper_refs, rank_refs, arms):
     _need(set(month_reports) == set(MONTHS), "EXACT_FIVE_DEVELOPMENT_MONTHS")
-    _match_pooled(month_reports, pooled_report)
+    _match_pooled(month_reports, pooled_report, arms)
     combined = pooled_report["QUIET"]
     proper = {}
     for scope in SCOPES:
         proper[scope] = {}
-        for ref in PROPER_REFERENCES:
-            tests = {month: _gains(month_reports[month]["QUIET"][scope], ref, PROPER, lower_better=True)
+        for ref in proper_refs:
+            tests = {month: _gains(month_reports[month]["QUIET"][scope], ref, candidate, PROPER, lower_better=True)
                      for month in MONTHS}
-            overall = _gains(combined[scope], ref, PROPER, lower_better=True)
+            overall = _gains(combined[scope], ref, candidate, PROPER, lower_better=True)
             passed = sum(row["pass"] for row in tests.values())
             proper[scope][ref] = {"pooled": overall, "months": tests, "months_passed": passed,
                                   "pass": overall["pass"] and passed >= MINIMUM_MONTHS}
     native = combined["native_query"]
     rank_groups = {"pooled": native, **{side: native["by_issue_mode"][side] for side in ("UP", "DOWN")}}
-    rank = {name: {ref: _gains(group, ref, RANK, lower_better=False) for ref in RANK_REFERENCES}
+    rank = {name: {ref: _gains(group, ref, candidate, RANK, lower_better=False) for ref in rank_refs}
             for name, group in rank_groups.items()}
     proper_pass = all(ref["pass"] for scope in proper.values() for ref in scope.values())
     rank_pass = all(ref["pass"] for group in rank.values() for ref in group.values())
     return {"qualified": proper_pass and rank_pass, "proper_pass": proper_pass, "rank_pass": rank_pass,
             "minimum_months": MINIMUM_MONTHS, "proper": proper, "rank": rank, "test_data_used": False}
+
+
+def development_gate(month_reports, pooled_report):
+    """Apply the predeclared proper-score and native rank gates for offsets."""
+    return _development_gate(month_reports, pooled_report, "offset_native", PROPER_REFERENCES, RANK_REFERENCES, ARMS)
+
+
+def slope_development_gate(month_reports, pooled_report):
+    """Apply the predeclared gates for slopes on the unchanged offsets."""
+    return _development_gate(month_reports, pooled_report, "slope_native",
+                             (*ARMS, "slope_own_state"), (*FIXED[:2], "slope_own_state"), ALL_SLOPE_ARMS)
