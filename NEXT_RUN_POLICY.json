@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
+    "current_activity": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
+      "current_stage": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2051,6 +2051,7 @@
         },
         "H4_state_and_outcome_drift_measured": true,
         "TEST_authorized": false,
+        "conditional_rank_mechanism_observed": true,
         "context_interaction": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001/RESULT.json",
           "sha256": "c15f7c30aecc646030b3b4bf79651b52a99217092e407c93fd7d17326c0c2559"
@@ -2095,6 +2096,10 @@
           "H4",
           "D1"
         ],
+        "frozen_conditional_rank_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/RESULT.json",
+          "sha256": "5100bb461868aa6545683ac3f2bf2a4012fb5026711456164934ad148d702ddd"
+        },
         "frozen_d1_common_label_swap_recovers_later_skill": false,
         "frozen_d1_label_swap": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001/RESULT.json",
@@ -2185,6 +2190,7 @@
           "sha256": "13f00ba98187d30c9120d06dfa1aceafb6be4bc8beaac152e82f28d0c705cf66"
         },
         "provider_D1_alternative_outcome_identity": true,
+        "provider_D1_rank_within_current_state_bar_weighted_qualified": false,
         "provider_D1_truth_has_paired_QUIET_support": true,
         "provider_d1_probability": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_PROBABILITY_20261214_002/RESULT.json",
@@ -2692,7 +2698,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Prospective native five-timeframe DEV requires an independently authorized source with physical TEST-excluded membership, first-availability receipts and full causal warm-up. No first issue or new data access is admitted. Preserve the bound research candidates and allow only existing pre-TEST offline development under a separate exact scope.",
+      "next_action": "Qualify a single H4 state-conditioned level-map comparison trained on earlier mature predictions, with frozen Newton and existing rankings as controls. Keep native D1 unqualified, all five streams, and the unmet independent prospective DEV custody requirement. No new scope is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2723,7 +2729,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T08:56:08.863651+00:00",
+      "observed_utc": "2026-12-14T08:59:56.216342+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3108,7 +3114,7 @@
         },
         "training_authorized": false
       },
-      "status": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
+      "status": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3153,16 +3159,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001/TERMINAL.json",
-      "sha256": "e2c2341a3d8b9b8cb5ee7404beb66c365ca2d26e2350a31f45122371e48e2530"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/TERMINAL.json",
+      "sha256": "e9b43a74f8819e609eecdcbdbd2b3b8a2a3a608d4e6703280d1298bbb0984069"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective DEV and economic decision value remain unproven."
+      "Conditional observational evidence on reused windows; independent DEV and economic qualification remain open."
     ],
-    "latest_terminal_evidence_scope": "Next complete provider D1, bar-weighted genuine vs frozen native conditional side, matched post-donor folds and reused later DEV, exact fixed activity.",
+    "latest_terminal_evidence_scope": "Frozen side paired AUC attribution inside/across causal own and five-state codes, plus H4 conditional loss, three historical years and reused January-May DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_matched_provider_d1_side_representations",
-    "observed_utc": "2026-12-14T08:56:08.863651+00:00",
+    "latest_terminal_role": "offline_frozen_direction_conditional_rank_review",
+    "observed_utc": "2026-12-14T08:59:56.216342+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3290,7 +3296,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
+    "status": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3749,6 +3755,40 @@
     "relaunch_authorized": false,
     "remaining_invocations": 0,
     "status": "PREFLIGHT_FAILED_UNCLAIMED"
+  },
+  "m5_frozen_conditional_rank_review_20261214_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002_FINAL.receipt.json",
+      "sha256": "d3fe6de9e12cfd990dd29289606967b67bfd3b2572d1031e43c0e03616e594c9"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002_SOURCE.receipt.json",
+      "sha256": "a13f7d3d35a439ba8693c7dab55e26eb80d9c1990641ee576c1d4c7530a5e16e"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002_PLAN.json",
+      "sha256": "d73b2e0c578656172988102065a4b33b42adc2b598163b1273db1798bc675518"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002_PREFLIGHT.json",
+      "sha256": "be6da148879455d3c5a1d7a5d242d5f9fb47ca30dfd13982d50c219010b8ad90"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/RESULT.json",
+      "sha256": "5100bb461868aa6545683ac3f2bf2a4012fb5026711456164934ad148d702ddd"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/TERMINAL.json",
+      "sha256": "e9b43a74f8819e609eecdcbdbd2b3b8a2a3a608d4e6703280d1298bbb0984069"
+    }
   },
   "m5_frozen_native_sequence_block_effect_20261214_001": {
     "FINAL_backup": {
@@ -5397,14 +5437,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Prospective native five-timeframe DEV requires an independently authorized source with physical TEST-excluded membership, first-availability receipts and full causal warm-up. No first issue or new data access is admitted. Preserve the bound research candidates and allow only existing pre-TEST offline development under a separate exact scope.",
-  "observed_utc": "2026-12-14T08:56:08.863651+00:00",
+  "next_action": "Qualify a single H4 state-conditioned level-map comparison trained on earlier mature predictions, with frozen Newton and existing rankings as controls. Keep native D1 unqualified, all five streams, and the unmet independent prospective DEV custody requirement. No new scope is admitted.",
+  "observed_utc": "2026-12-14T08:59:56.216342+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FROZEN_CONDITIONAL_RANK_REVIEW_PREFLIGHT_FAILED_UNCLAIMED",
+  "status": "FROZEN_CONDITIONAL_RANK_REVIEW_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

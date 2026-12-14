@@ -978,6 +978,64 @@ TERMINAL e2c2341a, SOURCE c499c61c og
 FINAL c347d85c. Null refit, native forwards eller TEST.
 Engangsplanen er forbrukt. Alle porter er lukket.
 
+## Rangering innen og mellom kausale tilstander
+
+Alle arkivskårer ble gjenskapt på historiske folder 2023–2025
+og gjenbrukt januar–mai. Samme frosne logiter og kjente
+OPP/NED-par ga rangering innen og mellom egen nåtilstand.
+Et separat snitt brukte den eksakte fem-TF-tilstandskoden
+mot kontekstmodellen Newton. Ukjent nåtilstand beholdt egen
+kategori. QUIET og ukjente utfall ble bevart på sine støtter.
+Ingen modelltilpasning eller ny native forward.
+
+| Senere mål | AUC-gevinst mot persistens | Innen samme egen nåtilstand | Mellom ulike egne nåtilstander |
+| --- | ---: | ---: | ---: |
+| M5 | +0.02815 | +0.02796 | +0.00019 |
+| M15 | +0.03752 | +0.03293 | +0.00459 |
+| H1 | +0.03375 | +0.02585 | +0.00790 |
+| H4 | +0.02336 | +0.01161 | +0.01175 |
+| D1 | −0.08473 | −0.01903 | −0.06571 |
+| Provider-D1, lik barvekt | −0.00515 | −0.00674 | +0.00159 |
+
+Bidragene er normalisert med den samme totale parvekten og
+summerer til samlet AUC-endring. Rullende mål er vist med
+lik issuevekt. Diagnosen har også lik vekt per UTC-blokk
+av målets varighet. Provider-D1 har separat issue- og barvekt.
+
+M5, M15 og H1 fikk størst rangeringsbidrag innen samme
+egen TF-tilstand i alle tre historiske år og samlet senere.
+H1 2024 hadde likevel samlet AUC-tap. H4s senere samlede
+AUC-gevinst mot Newton var 0,00362. Av dette kom 0,00347
+mellom ulike fem-TF-koder. Innen de 322 sammenlignbare
+kodene var AUC 0,50819 for ordnet native og 0,50821 for
+genuine. Bare 1,86 % av OPP/NED-parvekten lå innen samme
+eksakte kode. Med lik firetimersvekt falt native innenkode-
+AUC til 0,49763. I mars var issuevektet innenkode-AUC 0,46816.
+Native-tillegget etablerte ingen stabil rangering innen kode.
+
+Betinget på de samme fem-TF-kodene fikk ordnet H4 0,00309
+høyere samlet log loss enn Newton. Nivåleddet bidro
++0,00354. Spredningskostnaden på 0,00479 ble motvirket av
+0,00525 i samvariasjon mellom logit og fasit. Mars hadde
+både nivåfeil og ugunstig samvariasjon. Dette er en eksakt
+beskrivende oppdeling på gjenbrukt DEV uten kalibrert
+etterjustering.
+
+Rullende D1 tapte rangering både innen og mellom egne
+nåtilstander senere. For neste hele providerbar snudde
+samlet gevinst fra +0,00483 ved issuevekt til −0,00515
+ved lik barvekt. Innen egen nåtilstand var barvektet AUC
+0,47577 mot persistensens bundne 0,50000. Par mellom
+tilstandene bidro positivt. Det negative rangeringsleddet
+ligger derfor innen samme nåtilstand ved riktig barvekt.
+
+Jobben tok 123,6 s på CPU. Maks minne 5,91 GiB.
+Første preflight feilet på en manglende import før claim
+og nyttelast. Den korrigerte engangsplanen besto på samme boot.
+RESULT 5100bb46, TERMINAL e9b43a74,
+SOURCE a13f7d3d og FINAL d3fe6de9.
+Porter lukket, TEST forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1002,9 +1060,14 @@ mulige augustdøgn. Det finnes ingen autorisert prospektiv
 kildelinje med attestert faktisk tilgjengelighet og de
 252 nødvendige brukbare D1-barene etter oppvarming.
 Første issue står derfor åpen. Bevar M5/M15 som kandidater
-fra gjenbrukt DEV. H4 og D1 står åpne for avgrensede
-kontroller. Ingen ny nyttelast, fit eller økonomisk skåring
-er innrømmet.
+fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
+svake tillegg innen eksakt fem-TF-kode og provider-D1s
+tap innen samme nåtilstand ved lik barvekt. For H4 er
+neste avgrensede hypotese om én forhåndsbundet
+tilstandsbetinget nivåjustering fra tidligere modne
+prognoser kan slå frossen Newton uten å tape rangering.
+En slik kontroll trenger egen innrømmelse. Ingen ny
+nyttelast, fit eller økonomisk skåring er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
