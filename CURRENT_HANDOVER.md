@@ -1878,6 +1878,45 @@ native forwards eller TEST. RESULT 51246d74, TERMINAL
 55ebd56c, SOURCE 2ff7785f og FINAL 1c635256. Engangsadgangen
 er forbrukt og portene er lukket.
 
+## M15 QUIET ved lærte og øvrige horisonter
+
+Hashverifisert RESULT `89eb986e`, TERMINAL `17f3a5b1` og
+FINAL `aded8543` gir eksakte tapssummer og kjent støtte
+per horisont. Summer hver arms NLL og Brier før divisjon
+på samlet kjent støtte. Del de 288 horisontene i de ni
+opprinnelige ankrene (+5, 15, 30, 60, 120, 240, 480, 720
+og 1 440 min) og de øvrige 279. Samlet reduksjon
+gjenskapte de arkiverte skårene innen 1e−12 i alle fire
+perioder. Positiv Δ betyr gevinst mot samme nåtilstand.
+
+| Periode | Kjente par, 9 / 279 | Δ log loss, 9 / 279 | Δ Brier, 9 / 279 |
+| --- | ---: | ---: | ---: |
+| 2023 | 588 381 / 16 832 408 | +0,006139 / −0,002750 | +0,001419 / −0,000528 |
+| 2024 | 590 189 / 16 869 742 | +0,004534 / −0,002265 | +0,000935 / −0,000588 |
+| 2025 | 588 160 / 16 820 774 | +0,001416 / −0,003538 | −0,000033 / −0,001005 |
+| Jan.–mai 2026 | 235 572 / 6 718 875 | −0,003809 / −0,007340 | −0,001332 / −0,001991 |
+
+Mot fold-fryst prior vant ankrene begge skårer i alle
+fire perioder. De øvrige horisontene vant begge bare i
+2023 og 2024 og tapte begge i 2025 og på senere DEV.
+De øvrige horisontene sto for 96,6 % av den kjente
+senere støtten og 98,2 % av log loss-tapet mot nåtilstand.
+Mot samme nåtilstand tapte også ankrene i hver av de fem
+senere månedene. Skiftet mellom horisontgruppene fantes
+før 2026. Den senere nivåfeilen består også på ankrene.
+
+Den avgrensede kontrollen gjelder én M15 QUIET-koeffisientvektor på
+det opprinnelige 2025-fitprefikset med 212 508 modne issues.
+Frossen fem-TF-encoder, samme standardisering, eget tilstands-
+offset, fasit og L2=1. Bytt bare tapets støtte fra ni ankerpunkter
+til alle 288 kjente utfall per issue. Verifiser arkivarmens
+ankerobjektiv, koeffisient og gradient før ny tilpasning.
+Evaluer frossent på holdt 2025 og gjenbrukt januar–mai, med
+begge referanser, originalarmen, OPP/NED-start og UNKNOWN.
+Tre av fem senere måneder mot hver referanse kreves for
+denne utviklingskontrollen. Den uavhengige M15-vendingstesten
+og dens kildekrav består.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
