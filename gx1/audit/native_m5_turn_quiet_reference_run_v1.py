@@ -26,7 +26,7 @@ from gx1.contracts import market_state_native_m5_targets_v1 as target
 
 host = authority.host
 ORIGINAL = authority.TURN_QUIET_REFERENCE_BOOT
-NAME = "M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_003"
+NAME = "M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_004"
 KEY = NAME.lower()
 ROOT = host.EVIDENCE / NAME
 SCOPE = ROOT.with_name(NAME + "_SCOPE.json")
@@ -188,6 +188,9 @@ def scope_document():
                         "plus native-lead AUC and AP in both classes. Report one-class rank support and unknown truth separately. "
                         "Reused June comparison is diagnostic only.",
             "required_boot_proof": PARENT_BOOT,
+            "queued_maintenance": "For this no-fit read-only audit, evidence for the two existing exact "
+                                  "Windows maintenance identities must show zero active or hidden instances "
+                                  "in the preflight and claim. All other host blockers stop execution.",
             "deadline_seconds": 300, "class": "audit", "memory": "4G", "swap": "512M",
             "maximum_invocations": 1, "reference_fit_calls": 0,
             "native_training_authorized": False, "TEST_authorized": False}
@@ -347,17 +350,31 @@ def operation(binding, preflight):
     need(bindings == plan["inputs"] and not guard["open_counts"] and guard["denied"] == 0, "PAYLOADS_CLOSED")
     if preflight:
         IDLE_CONTEXT.host_root.mkdir(exist_ok=True)
-        boot, observation, _ = authority.observe(bindings["collector"], binding, context=IDLE_CONTEXT)
+        boot, observation, maintenance = authority.observe(bindings["collector"], binding, context=IDLE_CONTEXT,
+                                                          prereboot=True)
         need(boot == host.read(plan["boot_proof"])["after"], "EXACT_RECOVERY_BOOT")
         return host.publish(PREFLIGHT, {"status": PASS, "plan": binding, "boot": boot, "observation": observation,
-                                        "execution": cap, "payloads_opened": 0, "reference_fit_calls": 0})
+                                        "execution": cap, "payloads_opened": 0, "reference_fit_calls": 0,
+                                        "nonexecuting_maintenance": maintenance})
     proof = host.read(gate["preflight"], PREFLIGHT)
     boot, blockers = host.clear_inventory(proof["observation"], bindings["collector"])
     need(proof["status"] == PASS and proof["plan"] == binding
-         and not blockers and boot == proof["boot"] == host.current_live_boot() == host.read(plan["boot_proof"])["after"]
+         and boot == proof["boot"] == host.current_live_boot() == host.read(plan["boot_proof"])["after"]
          and proof["payloads_opened"] == proof["reference_fit_calls"] == 0, "FRESH_IDLE_AND_EXACT_RECOVERY_BOOT")
+    maintenance = None
+    if blockers:
+        queued = authority.prereboot_queue_targets(blockers, proof["observation"])
+        need(queued and len(queued) == len(blockers) and proof["nonexecuting_maintenance"] is not None,
+             "ONLY_REGISTERED_NONEXECUTING_MAINTENANCE")
+        earlier = proof["nonexecuting_maintenance"]
+        host.fresh(earlier["observed_utc"])
+        authority.verify_queued_maintenance(queued, earlier["tasks"])
+        maintenance = authority.observe_queued_maintenance(queued)
+    need((maintenance is None) == (proof["nonexecuting_maintenance"] is None), "IDLE_PROOF_MATCH")
+    host.fresh(proof["observation"]["completed_utc"])
     ROOT.mkdir()
-    claim = host.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap, "boot": boot})
+    claim = host.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
+                                              "boot": boot, "nonexecuting_maintenance": maintenance})
 
     def timeout(_sig, _frame):
         raise TimeoutError("TURN_QUIET_REFERENCE_DEADLINE")
