@@ -133,7 +133,7 @@ Lik vekt per issue og per bar, QUIET og UNKNOWN er rapportert.
 RESULT 57b3304b, TERMINAL 9d13ddab, SOURCE a775278d,
 FINAL 63a423b4. TEST forseglet.
 
-## H4: nivå og styrke i den frosne sideprognosen
+## H4: nivå, styrke og kronologisk kalibrering
 
 Alle fire arkiverte sannsynlighetsarmer ble gjenskapt med
 eksakt samme skårer på alle fem hoder. Diagnosen bruker de
@@ -163,15 +163,46 @@ av det samlede tapet, med svakere forklaring per forløp.
 Positiv lokal helningsderivert betyr at en liten reduksjon
 av logitspredningen senker log loss til første orden på
 dette utvalget. Fortegnet skiftet mellom måneder. Denne
-diagnosen gir ingen sikker gevinst for en felles kalibrering.
-Kalibrering må testes med parametre frosset fra tidligere
-modne prognoser og skåring på senere rader med samme
-referanser og vektregimer.
+diagnosen motiverte en separat kontroll med parametre frosset
+fra tidligere modne prognoser, samme referanser og vektregimer.
 
 Utgangspunkt RESULT fe203e5e, diagnose RESULT 9bb48869,
 TERMINAL 02ff6af3, SOURCE 51471a83
 og FINAL 7c0e7ff6. Jobben tok 45,2 s. Null fit,
 kalibrerte prognoser eller lagrede radprognoser. TEST forseglet.
+
+Den separate H4-kalibreringen gjenskapte alle fem tidsrammers
+arkivskårer på 2025 og i januar–mai 2026. Begge kart ble tilpasset
+på nøyaktig samme 56 835 modne, kronologiske H4-prognoser i 2025
+og frosset før senere tape ble åpnet. Nivåleddet var +0,02891
+logit. Kartet med justerbar styrke valgte helning 0,006758 på
+opprinnelig logit, altså kraftig kompresjon av sannsynlighetene
+mot konstant nivå. Begge konvergerte. AUC og OPP/NED-AP var
+eksakt bevart for begge kart i alle rapporterte vektinger.
+
+| Januar–mai, lik vekt per issue | Log loss | Brier | AUC |
+| --- | ---: | ---: | ---: |
+| Frosne features | 0,68977 | 0,24819 | 0,54979 |
+| Bare nivå | 0,69146 | 0,24897 | 0,54979 |
+| Nivå og monoton styrke | 0,69096 | 0,24887 | 0,54979 |
+| Foldprior | 0,68931 | 0,24808 | 0,50000 |
+| Persistens | 0,68833 | 0,24759 | 0,52739 |
+| Newton-kontekst | 0,68557 | 0,24626 | 0,54714 |
+
+Begge kart slo alle tre referansene på begge proper scores i
+januar og februar, to av fem måneder. Begge tapte samlet på
+begge proper scores mot alle tre ved issuevekt, lik firetimersvekt,
+lik ukevekt og lik vekt per sammenhengende kjent sideforløp.
+Det sterkest komprimerte kartet bedret begge mål mot råprognosen
+med lik vekt per sideforløp. Gevinsten var avhengig av vektingen.
+H4-aktivitet og QUIET beholdt samme sannsynligheter, og den
+opprinnelige UNKNOWN-støtten ble verifisert. DEV er gjenbrukt.
+
+Ordinær automatisk omstart 44 → 45, DISPATCH e810511f og
+postboot c396659f. Første postboot-observasjon så oppstartsprosesser.
+Fersk kontroll besto på samme boot før admisjon. Kjøring 98,6 s.
+RESULT 1bab9233, TERMINAL 57649d0f, SOURCE ce1087fc og
+FINAL 71045f44 verifisert. Null senere fit. TEST forseglet.
 
 ## Matchet samspill mellom fem tidsrammer, 2023–2025
 
@@ -602,15 +633,26 @@ som inneholder de immutabelt verifiserte JSON-resultatene.
 Bevar den frosne featurekandidaten og de tre referansene. Den
 brukte samspillsplanen er forbrukt uten senere DEV-adgang.
 
-Bevar den avsluttede D1-kontrollen med separat aktivitet,
-side og UNKNOWN. Bruk de faste providerbarvektede referansene
-til å isolere nivå og rangering i sidefeilen før eventuell
-ny fit. Skår også per issue og behold rullende +1 440 minutter
-som egen kontroll. Ingen gjentakelse av plan 002.
+Bevar D1- og H4-kontrollene med separate sannsynlighetsskårer,
+rangering og støtte. Frossen global H4-kalibrering kvalifiserte
+ingen forbedret sideprognose. Neste avgrensede arbeid er en
+matchet representasjonskontroll på ordnet historikk. Gjenbruk
+kausalt lukkede M5-, M15-, H1-, H4- og D1-vinduer og alle
+genuine familier. Frys samme modne fasit, rader, referanser
+og normaliseringsregler. Kvalifiser ett ordensfølsomt ledd mot
+en matchet kontroll med samme bredde og skåringsmål. Ordnet
+native sekvens er fortsatt en egen læringsmilepæl, med egen
+kjøretids- og bevisgrense. Ingen ny fit er innrømmet.
 
-På H4 må effekten av sannsynlighetskalibrering testes separat med
-kronologisk modne treningsprognoser. Hold full ordnet sekvens og
-lærte featuregater som en egen kontroll. Ingen fit er innrømmet.
+Den tidligere native provider-HLC-studien har lagrede
+OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
+Den gjeldende replayporten trenger originale planer. Ingen
+av de åtte forventede planfilene lå på kanonisk sti. F4 C
+er hashbundet i to manifest, men ikke funnet i Git eller de
+bundne arkivene. De frosne OOF-resultatene kan leses som
+opprinnelig aggregert evidens. Ingen ny replay av radpayload
+er innrømmet med denne proveniensen. Før TEST finnes ingen
+verifisert separat, urørt utviklingsperiode i disse kontrollene.
 
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters

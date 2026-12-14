@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
+    "current_activity": "H4_CALIBRATION_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
+      "current_stage": "H4_CALIBRATION_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -1983,6 +1983,14 @@
           "sha256": "da0536f1ebafb5e09e3637a914c08b047a324a3cae125542ce5703e7023f9f4e"
         },
         "D1_quiet_observability_diagnosed": true,
+        "H4_calibration_gates": {
+          "intercept_and_nonnegative_slope": false,
+          "intercept_only": false
+        },
+        "H4_frozen_probability_calibration": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/RESULT.json",
+          "sha256": "1bab9233b32a4ff140b21057e52ef085ab02ac5b11f37be9497a00805ff00465"
+        },
         "H4_later_log_loss_equal_known_side_run_positive": false,
         "H4_level_slope_diagnostic": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_LEVEL_SLOPE_DIAGNOSIS_20261213_001/RESULT.json",
@@ -2397,6 +2405,47 @@
         },
         "training_authorized": false
       },
+      "h4_probability_calibration_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_FINAL.receipt.json",
+          "sha256": "71045f44e6acf224cc1f0c18e2103186c7246872b98abdaf7520ce4056c9121e"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_SOURCE.receipt.json",
+          "sha256": "ce1087fc3a70bc369be8bbac47f5485e0e28244df3351a4f35a6e05685bc9b31"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "c396659fabb971d937da9e9ef04706ef98c6978a7ca96a932b6ad7b8c67226d2"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_HOST_SCOPE.json",
+          "sha256": "0774f98a2b79a7de81fddf5dac4799bb2249e3eb8b70b01c44aa8f8ea49b3d8b"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_PLAN.json",
+          "sha256": "e1ee2581f34a2efdcc02d9272feddaaae847fec493ed04c377cfae3841f40769"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4a990d64ed5be5bece3c3cb07f3bfcbb20999d7f9a506aa2bbf2d8d1db4bada3"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/RESULT.json",
+          "sha256": "1bab9233b32a4ff140b21057e52ef085ab02ac5b11f37be9497a00805ff00465"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_SCOPE.json",
+          "sha256": "ffc21cd363942dc6e52818985ae090ed9be566a7d71ec1345d2f61b01070f5ac"
+        },
+        "status": "H4_CALIBRATION_COMPLETE",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/TERMINAL.json",
+          "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"
+        },
+        "training_authorized": false
+      },
       "known_limits": [
         "Full TRAIN primary price NLL/Brier remain worse despite weak within-month TRAIN rank and separate QUIET proper-score gains.",
         "Measured bias drift, selective same-panel regression, auxiliary-gradient dominance/conflict and local post-attention gate concentration are not isolated full causal explanations or useful feature importance.",
@@ -2405,7 +2454,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one boot-bound H4 probability calibration from mature 2025 out-of-fold predictions, then score Jan\u2013May DEV with frozen maps.",
+      "next_action": "Qualify one matched chronology-sensitive representation control with all five genuine TFs and fixed mature labels, support and prior/persistence references. The original provider-HLC OOF plan is unavailable for exact replay.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2436,7 +2485,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T06:21:49.396597+00:00",
+      "observed_utc": "2026-12-14T06:28:41.884266+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2821,7 +2870,7 @@
         },
         "training_authorized": false
       },
-      "status": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
+      "status": "H4_CALIBRATION_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2866,16 +2915,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_SIDE_REVIEW_20261214_001/TERMINAL.json",
-      "sha256": "9d13ddab930d03cd43fcc450d767552769bde54bb4f9afd80a738171b533ee90"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/TERMINAL.json",
+      "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"
     },
     "latest_terminal_evidence_gaps": [
-      "No new model fit or untouched development. No economic evidence."
+      "Reused DEV. No untouched confirmation or full ordered native representation result from this control."
     ],
-    "latest_terminal_evidence_scope": "Exact historical and frozen later provider D1 replay. Known side ranked and decomposed with both weighting schemes.",
+    "latest_terminal_evidence_scope": "Mature 2025 H4 OOF calibration, two maps, exact original matched forecasts, no-refit Jan\u2013May consumed DEV scoring.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_replay_provider_d1_side_error",
-    "observed_utc": "2026-12-14T06:21:49.396597+00:00",
+    "latest_terminal_role": "offline_H4_frozen_forecast_calibration",
+    "observed_utc": "2026-12-14T06:28:41.884266+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3003,7 +3052,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
+    "status": "H4_CALIBRATION_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3478,6 +3527,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H1_M5_LATER_DEV_20261213_001/TERMINAL.json",
       "sha256": "dda340ae32f87b354c75d54732d33119f6d39b85ef9877adaa29f73396fe4844"
+    }
+  },
+  "m5_h4_probability_calibration_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_FINAL.receipt.json",
+      "sha256": "71045f44e6acf224cc1f0c18e2103186c7246872b98abdaf7520ce4056c9121e"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_SOURCE.receipt.json",
+      "sha256": "ce1087fc3a70bc369be8bbac47f5485e0e28244df3351a4f35a6e05685bc9b31"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_PLAN.json",
+      "sha256": "e1ee2581f34a2efdcc02d9272feddaaae847fec493ed04c377cfae3841f40769"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001_PREFLIGHT.json",
+      "sha256": "5c17ad4dab79260a1f834082508c637118a2520206cf1777f26f764259b4a817"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/RESULT.json",
+      "sha256": "1bab9233b32a4ff140b21057e52ef085ab02ac5b11f37be9497a00805ff00465"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/TERMINAL.json",
+      "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"
     }
   },
   "m5_price_fact_aux0_cold_20261212_001": {
@@ -4688,14 +4771,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one boot-bound H4 probability calibration from mature 2025 out-of-fold predictions, then score Jan\u2013May DEV with frozen maps.",
-  "observed_utc": "2026-12-14T06:21:49.396597+00:00",
+  "next_action": "Qualify one matched chronology-sensitive representation control with all five genuine TFs and fixed mature labels, support and prior/persistence references. The original provider-HLC OOF plan is unavailable for exact replay.",
+  "observed_utc": "2026-12-14T06:28:41.884266+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "PROVIDER_D1_SIDE_REVIEW_COMPLETE",
+  "status": "H4_CALIBRATION_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
