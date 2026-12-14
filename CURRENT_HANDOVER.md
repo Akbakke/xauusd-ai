@@ -1338,6 +1338,46 @@ utfall eller bruk av TEST. RESULT 403973eb, TERMINAL
 samsvar er målt på tre arkiverte rader. Ny kilde må vise
 faktisk tilgjengelighet og kompatibel featurebinding.
 
+## Bidrag fra fem representasjonsblokker til M15-vending
+
+Kontrollen satte én fusjonert blokk på 128 verdier om
+gangen til sitt frosne fit-middel. Den beholdt M15-hodet,
+fasiten, sensuren og begge referansene på de samme 28 335
+januar–mai-issues. Ukjent startretning ble holdt separat.
+Fullarmen gjenskapte 8 805 arkivskårer for log loss, Brier
+og rangering. Kontrasten måler bruk av de fusjonerte
+blokkene, som hver inneholder informasjon fra flere TF.
+
+| Utelatt blokk | Økning i log loss, alle 288 | Økning i log loss, +15 min | Økning i Brier, +15 min |
+| --- | ---: | ---: | ---: |
+| M5 | 0,000364 | 0,000702 | 0,000341 |
+| M15 | 0,000371 | 0,000789 | 0,000382 |
+| H1 | 0,000396 | 0,000741 | 0,000358 |
+| H4 | 0,000379 | 0,000696 | 0,000336 |
+| D1 | 0,000372 | 0,000666 | 0,000322 |
+
+Hver utelatelse økte begge sannsynlighetstapene ved
++15 minutter i alle fem måneder. For begge horisontomfang
+var svakere samvariasjon med fasiten den største delen
+av det samlede log loss-tapet ved samtlige utelatelser.
+Alle fem utelatelser reduserte aprils tap over hele
+kurven. Laveste apriltap lå fortsatt 0,001193 over
+nåtilstandsreferansen. Ingen utelatelse er valgt.
+
+D1-blokken bedret AUC og begge AP-mål ved OPP-start i
+alle fem måneder og svekket dem ved NED-start i alle fem.
+Utelatt D1 endret AUC med −0,00417 til −0,00277 ved
+OPP-start og +0,00292 til +0,00470 ved NED-start.
+H1-blokken viste motsatt fortegn på alle tre målene i
+alle fem måneder. Sannsynlighetstap og rangering per
+startretning må derfor fortsatt vurderes sammen.
+
+CPU-jobben tok 11,25 s og 0,47 GiB toppminne. Åtte
+fokuserte tester besto. To eksakt bundne numeriske
+innganger, ingen fit, native forwards eller TEST.
+RESULT 264f4763, TERMINAL 0ed8258a, SOURCE 3df5e4b1 og
+FINAL 2c4e01f1. Én kjøring forbrukt, porter lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1376,7 +1416,10 @@ disjunkt kilde består dekning, faktisk tilgjengelighet og
 numerisk kompatibilitet fram til utstedt M15-kurve.
 Bruk den verifiserte kausale B256-formen i kildekontrollen.
 Ny akse krever verifisert binding hos både feature- og
-fasiteier. M15-vendingens apriltap på hele domenet og
+fasiteier. Bevar alle fem blokker i den frosne kandidaten.
+Fusjonerte blokkbidrag til M15 sammenlignes på proper
+scores og rangering for begge kjente startretninger.
+M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
 Det målte skiftet innen samme nåtilstand og horisont
 binder neste kalibreringskontroll til presist mål og horisont.

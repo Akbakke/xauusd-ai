@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
+    "current_activity": "M15_TURN_BLOCK_CONTRAST_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
+      "current_stage": "M15_TURN_BLOCK_CONTRAST_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2177,6 +2177,16 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/RESULT.json",
           "sha256": "7b6042d95133bb7129b72818b42ee1b48326dd9c19b2297095645b2de4046281"
         },
+        "m15_turn_block_contrast": {
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001/RESULT.json",
+            "sha256": "264f47632c54f513b9e24364f6f96bc398351b97d25e37505ecfa14cb1d622e2"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001/TERMINAL.json",
+            "sha256": "0ed8258ae85098e22a8e7aad55dd23b9ab66da6afa11a3690013454c2629dc9b"
+          }
+        },
         "matched_five_tf_history_order": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/RESULT.json",
           "sha256": "786d22ca0893f028bc7ba1ae9703e033c9648fd4a4f8f9a5ebeb5f3e6e76f5a5"
@@ -2797,7 +2807,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the frozen M15 candidate and the prevalence-shift diagnosis. Require a physically disjoint prospective source with first-seen provenance, 252 usable D1 bars after warm-up, and separate feature and target owner compatibility bindings before binding first issue. No fit, payload access, economic run, broker or collection route is admitted.",
+      "next_action": "Preserve the frozen M15 candidate and distinguish its fused block dependence from intervention on raw timeframe inputs. Require TEST-disjoint prospective source with first-seen proof, 252 usable D1 bars after warm-up, and feature and target owner compatibility before binding first issue. No new fit, payload access, economic experiment, broker or collection route is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2828,7 +2838,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T10:53:42.159408+00:00",
+      "observed_utc": "2026-12-14T10:59:57.431543+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3213,7 +3223,7 @@
         },
         "training_authorized": false
       },
-      "status": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
+      "status": "M15_TURN_BLOCK_CONTRAST_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3360,16 +3370,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001/TERMINAL.json",
-      "sha256": "23658c768952cfae0631d735d8876dc429053aae034b7b67803de8b1034b306c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001/TERMINAL.json",
+      "sha256": "0ed8258ae85098e22a8e7aad55dd23b9ab66da6afa11a3690013454c2629dc9b"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective DEV remains unavailable. Distinct source needs first-seen, TEST-disjoint membership and frozen feature and target compatibility."
+      "New source and independent prospective DEV remain unverified.",
+      "Fused block dependence does not isolate effects of raw timeframe inputs."
     ],
-    "latest_terminal_evidence_scope": "Five TF, two outcomes, own causal state and lead; unchanged before-TEST TRAIN and reused DEV aggregate counts.",
+    "latest_terminal_evidence_scope": "Five separate mean replacements of fused blocks in the fixed 2025 M15 readout on reused DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_turn_quiet_prevalence_shift",
-    "observed_utc": "2026-12-14T10:53:42.159408+00:00",
+    "latest_terminal_role": "offline_frozen_m15_first_turn_block_contrast",
+    "observed_utc": "2026-12-14T10:59:57.431543+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3497,7 +3508,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
+    "status": "M15_TURN_BLOCK_CONTRAST_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3989,6 +4000,52 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_CONDITIONAL_RANK_REVIEW_20261214_002/TERMINAL.json",
       "sha256": "e9b43a74f8819e609eecdcbdbd2b3b8a2a3a608d4e6703280d1298bbb0984069"
+    }
+  },
+  "m5_frozen_m15_turn_block_contrast_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001_FINAL.receipt.json",
+      "sha256": "2c4e01f102fd56c30c6c3c312090ee01842c213f586e46a444752c12d6a2d660"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001_SOURCE.receipt.json",
+      "sha256": "3df5e4b1ea8ff135832f832762a15909d0b43bf584d0468ce2d6e80c38969e76"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "exact_archived_checks": 8805,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001_PLAN.json",
+      "sha256": "0da1b4813912562671a7811bbea515b44ed4b2e130b38421a309545ee9c4156d"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001_PREFLIGHT.json",
+      "sha256": "c468b6c70c9de99a3880f7996184a04ad2be948fa8b15745db7527981d75f09c"
+    },
+    "read_only_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001/RESULT.json",
+      "sha256": "264f47632c54f513b9e24364f6f96bc398351b97d25e37505ecfa14cb1d622e2"
+    },
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001/TERMINAL.json",
+      "sha256": "0ed8258ae85098e22a8e7aad55dd23b9ab66da6afa11a3690013454c2629dc9b"
     }
   },
   "m5_frozen_native_sequence_block_effect_20261214_001": {
@@ -5973,14 +6030,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the frozen M15 candidate and the prevalence-shift diagnosis. Require a physically disjoint prospective source with first-seen provenance, 252 usable D1 bars after warm-up, and separate feature and target owner compatibility bindings before binding first issue. No fit, payload access, economic run, broker or collection route is admitted.",
-  "observed_utc": "2026-12-14T10:53:42.159408+00:00",
+  "next_action": "Preserve the frozen M15 candidate and distinguish its fused block dependence from intervention on raw timeframe inputs. Require TEST-disjoint prospective source with first-seen proof, 252 usable D1 bars after warm-up, and feature and target owner compatibility before binding first issue. No new fit, payload access, economic experiment, broker or collection route is admitted.",
+  "observed_utc": "2026-12-14T10:59:57.431543+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
+  "status": "M15_TURN_BLOCK_CONTRAST_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
