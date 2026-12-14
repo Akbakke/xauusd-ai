@@ -1779,6 +1779,51 @@ Kilde- og kjøringsbinding, bevis på første tilgjengelighet,
 prognosepublisering før modning og egen innrømmelse
 gjenstår. Ingen prospektiv utstedelse er gjort.
 
+## M15-vendingsrangering innen uke og startretning
+
+Kontroll 001 brukte den opprinnelige frosne fem-TF-kandidaten,
+prioren og nåtilstanden for +15 min på de samme 28 335 modne
+januar–mai-utstedelsene. 270 arkiverte verdier for AUC, begge
+AP-mål og proper-score-summer samsvarte samlet, per måned og
+for OPP- og NED-start. Støtten var 27 831 kjente vinduer,
+279 ukjente starter og 225 sensurerte. De 10 577 positive
+vinduene pekte på 3 954 unike vendinger.
+
+Den nye rangeringen sammenlignet bare utfall innen samme
+UTC ISO-uke og kjent startretning. Alle 44 uke–retning-celler
+hadde begge klasser. AUC vekter etter sammenlignbar parmasse,
+og AP etter klassemassen i cellen. Den andre vektingen ga hver
+unik positiv hendelse én samlet vekt fordelt på vinduene;
+17 254 kjente negative vinduer beholdt lik vekt per utstedelse.
+
+| Vekting | AUC kandidat / nåtilstand / prior | AP vending kandidat / nåtilstand | AP ingen vending kandidat / nåtilstand |
+| --- | ---: | ---: | ---: |
+| Per utstedelse | 0,57796 / 0,51837 / 0,50000 | 0,46649 / 0,39357 | 0,68222 / 0,63370 |
+| Per positiv hendelse | 0,58521 / 0,52150 / 0,50000 | 0,26271 / 0,19770 | 0,85330 / 0,82176 |
+
+Ved hendelsesvekt var AUC 0,58854 mot 0,52103 ved NED-start
+og 0,58253 mot 0,52189 ved OPP-start. Begge AP-mål slo begge
+referanser samlet og for begge startretninger. Mot nåtilstand
+vant AUC i alle 44 celler med begge vektinger. Med hendelsesvekt
+vant alle tre mål i hver av 22 uker når startretningene ble
+slått sammen med respektive cellevekter. 43 av 44 celler
+vant på alle tre mål. AP-målene hører til hver sin vektede
+utfallsandel.
+
+Rangeringsgevinsten holder innen samme uke og startretning
+og med lik samlet positiv hendelsesvekt. Andre forskjeller
+innen ukecellene er fortsatt mulige. Gjenbrukt DEV beholdes
+som utviklingsbevis. Kontrollen endret ingen kalibrering,
+utvalg eller fastsatt kriterium for urørt bekreftelse.
+
+CPU-måling 5,87 s og 0,53 GiB toppminne. Fjorten fokuserte
+tester besto. En preflight ble blokkert av aktivt Windows-
+vedlikehold før claim. Samme plan besto preflight på samme
+boot etter tomgang. To bufrede nyttelaster, null fit,
+native forwards eller TEST. RESULT 51246d74, TERMINAL
+55ebd56c, SOURCE 2ff7785f og FINAL 1c635256. Engangsadgangen
+er forbrukt og portene er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den

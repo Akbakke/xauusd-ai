@@ -190,9 +190,14 @@ før-TEST-vitnet med den kvalifiserte kjøreruten. En ny
 akse krever kompatibilitetsbevis fra råfeature til kurve.
 Når prognosen utstedes, må nåtilstand, bekreftet
 startretning og deres kjente masker følge samme kausale
-cutoff. Ukjent retning har ingen gjettet side. Det
-prospektive kildebeviset og den fysiske paritetskjeden
-må være kvalifisert før kalenderen får et første issue.
+cutoff. Paritetsvitnet leste de fire nåtilstandsfeltene
+fra arkivet som også inneholder den modne fasiten. Den
+prospektive utstedelsesruten må hente disse feltene
+direkte fra den kausale tilstandsmaskinen på lukkede
+barer ved issue, med eksakt kildeakse og ATR-klokke.
+Ukjent retning har ingen gjettet side. Kildebeviset og
+den fysiske paritetskjeden må være kvalifisert før
+kalenderen får et første issue.
 
 ## Kjøringsrekkefølge og utdata
 
