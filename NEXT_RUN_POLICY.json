@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_TURN_WEEK_RANK_COMPLETE",
+    "current_activity": "M15_QUIET_FULL_LEAD_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -2192,6 +2192,22 @@
             "sha256": "38d19592bd5dd85946408c4c8aea8089bf1ae8087c0983aed57e0e2423d0a96f"
           }
         },
+        "m15_quiet_full_lead_fit": {
+          "freeze": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/FROZEN_FIT.json",
+            "sha256": "a2b0de51a12474cb5c3e47dd74f1d34bfa4a73e2162c47d42e47a953645cbbe3"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/RESULT.json",
+            "sha256": "2450e51df103bd2db1ca188cf8fe8689038d4f57ad6684f1060a1530d252f926"
+          },
+          "reused_dev_qualified": false,
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/TERMINAL.json",
+            "sha256": "6da6b4f90c29406ecae52510cf696f1e93d56c54106efbf2102bb11d93e21f93"
+          },
+          "untouched_dev_qualified": false
+        },
         "m15_quiet_lead_blend_fit": {
           "freeze": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_LEAD_BLEND_20261214_001/FROZEN_LEAD_BLEND.json",
@@ -2944,6 +2960,39 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_BLEND_20261214_001/TERMINAL.json",
           "sha256": "38d19592bd5dd85946408c4c8aea8089bf1ae8087c0983aed57e0e2423d0a96f"
+        },
+        "training_authorized": false
+      },
+      "m15_quiet_full_lead_control": {
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "cdc2464034b8258e7d0ae0901d6256c797152f0f28fc9a8395804f5474f8d8d0"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_HOST_SCOPE.json",
+          "sha256": "e3d585a72583ecd3fd9219a8efce3d301ea03a2b940baa34bbe5b93afae278cc"
+        },
+        "observed_utc": "2026-12-14T13:30:01.599048+00:00",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_PLAN.json",
+          "sha256": "dd4099bed2934a9d993f0f4c41607063e0c43e3bc2293709f8e971bedc1acc33"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4225c340c8e24bac97c9692ac236ad34168dd57ccf7f6b4a584f7b0550fd2975"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_SCOPE.json",
+          "sha256": "e687c47c0311637aa0f26b927f04d45ea9b6cc98e32750978edd3b3a77b0fa5c"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4225c340c8e24bac97c9692ac236ad34168dd57ccf7f6b4a584f7b0550fd2975"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/TERMINAL.json",
+          "sha256": "6da6b4f90c29406ecae52510cf696f1e93d56c54106efbf2102bb11d93e21f93"
         },
         "training_authorized": false
       },
@@ -3728,16 +3777,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_WEEK_RANK_20261214_001/TERMINAL.json",
-      "sha256": "55ebd56cf9e111f7168d5759397a5e90f75219b714c4e16f1cafa5c68c70869a"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/TERMINAL.json",
+      "sha256": "6da6b4f90c29406ecae52510cf696f1e93d56c54106efbf2102bb11d93e21f93"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective DEV and economic evidence remain unproven."
+      "Independent prospective development and economics remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Matched cached M15 +15 first-turn on reused January-May DEV inside week and start, sensitivity to event multiplicity.",
+    "latest_terminal_evidence_scope": "One shared M15 QUIET residual on same mature prefix, with all 288 known leads versus nine archived anchors.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_M15_first_turn_same_week_known_start_rank",
-    "observed_utc": "2026-12-14T12:41:13.593695+00:00",
+    "latest_terminal_role": "frozen_m15_quiet_all_leads_matched_2025_prefix",
+    "observed_utc": "2026-12-14T13:30:01.599065+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -5323,6 +5372,67 @@
       "sha256": "38d19592bd5dd85946408c4c8aea8089bf1ae8087c0983aed57e0e2423d0a96f"
     }
   },
+  "m5_m15_quiet_full_lead_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_FINAL.receipt.json",
+      "sha256": "4d8cb2366b863735bf26ca712edeacac5e8ddc12046ae3db39761fefb5e090ec"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_SOURCE.receipt.json",
+      "sha256": "16586d2204d1b928e872e2786524448098220908d7b403524cd74d2c55cbeb57"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/DIRECTION_PATH_TARGETS.npz",
+        "sha256": "d384f8af5f14fa2a3985efe664d06b1744b745eb84499fa2ca0a58709946cf57"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/HISTORY_ORDERED.npy",
+        "sha256": "3051520b452e9cf702e9da5aee2abbd3fc7f054e81714d05fd7f71214e5a553f"
+      }
+    ],
+    "freeze": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/FROZEN_FIT.json",
+      "sha256": "a2b0de51a12474cb5c3e47dd74f1d34bfa4a73e2162c47d42e47a953645cbbe3"
+    },
+    "later_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_PLAN.json",
+      "sha256": "dd4099bed2934a9d993f0f4c41607063e0c43e3bc2293709f8e971bedc1acc33"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001_PREFLIGHT.json",
+      "sha256": "d2a462cbc830b33e8421a833d3cd77abfdb5de1b30ef403777f0f97c13a496ff"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/RESULT.json",
+      "sha256": "2450e51df103bd2db1ca188cf8fe8689038d4f57ad6684f1060a1530d252f926"
+    },
+    "reused_dev_qualified": false,
+    "scientific_fit_authorized": false,
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_FULL_LEAD_20261214_001/TERMINAL.json",
+      "sha256": "6da6b4f90c29406ecae52510cf696f1e93d56c54106efbf2102bb11d93e21f93"
+    }
+  },
   "m5_m15_quiet_lead_blend_20261214_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_LEAD_BLEND_20261214_001_FINAL.receipt.json",
@@ -6885,14 +6995,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the frozen M15 first-turn development candidate and the local rank evidence. Require a TEST-disjoint prospective source, first-seen provenance, and 252 usable D1 bars with compatible frozen feature and target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
-  "observed_utc": "2026-12-14T12:41:13.593695+00:00",
+  "next_action": "Retain the single all-lead M15 QUIET contrast and frozen first-turn candidate. Independent confirmation requires a TEST-disjoint prospective source with actual first-seen provenance and 252 usable D1 bars. All fitting and payload execution gates are closed.",
+  "observed_utc": "2026-12-14T13:30:01.599071+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_TURN_WEEK_RANK_COMPLETE",
+  "status": "M15_QUIET_FULL_LEAD_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

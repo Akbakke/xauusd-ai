@@ -17,6 +17,11 @@ Tillegget med parvise tilstander ga ingen stabil gevinst.
 Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
 
+Den matchede M15-QUIET-kontrollen er ferdig. Tilpasning på alle
+288 horisonter bedret de samlede sannsynlighetsskårene på senere DEV.
+Ved +15 minutter falt rangeringen for både OPP- og NED-start.
+Det felles QUIET-hodet kvalifiserte ingen ny prognose.
+
 ## Målt forklaring på OPP-skjevheten
 
 I juni-DEV valgte den frosne TRAIN-prioren OPP for alle kjente
@@ -1908,14 +1913,47 @@ før 2026. Den senere nivåfeilen består også på ankrene.
 Den avgrensede kontrollen gjelder én M15 QUIET-koeffisientvektor på
 det opprinnelige 2025-fitprefikset med 212 508 modne issues.
 Frossen fem-TF-encoder, samme standardisering, eget tilstands-
-offset, fasit og L2=1. Bytt bare tapets støtte fra ni ankerpunkter
-til alle 288 kjente utfall per issue. Verifiser arkivarmens
-ankerobjektiv, koeffisient og gradient før ny tilpasning.
-Evaluer frossent på holdt 2025 og gjenbrukt januar–mai, med
-begge referanser, originalarmen, OPP/NED-start og UNKNOWN.
-Tre av fem senere måneder mot hver referanse kreves for
-denne utviklingskontrollen. Den uavhengige M15-vendingstesten
-og dens kildekrav består.
+offset, fasit og L2=1. Kontroll 001 byttet bare tapets støtte
+fra ni ankerpunkter til alle kjente issue–horisont-par over
+288 horisonter. Arkivarmens ankerobjektiv, koeffisient og
+gradient ble gjenskapt før fit. Den nye vekten ble frosset
+før skåring på 2025 og gjenbrukt januar–mai 2026. De 12 201
+arkivsammenligningene bekreftet samme støtter og referanser.
+
+På 52 344 039 kjente fitpar falt gjennomsnittlig log loss
+med 0,002546 mot ni-ankerarmen og med 0,000302 mot eget
+tilstands-offset. På ankrene alene steg log loss med
+0,005425 mot den opprinnelige armen. Sluttgradienten var
+4,823e−6. Vektvektorens norm falt fra 0,0581 til 0,0131
+og cosinuslikheten mellom vektorene var 0,277.
+
+| Moden skår | Alle 288 log loss, full / ni / nåtilstand / prior | Alle 288 Brier, full / ni / nåtilstand / prior | +15 AUC, full / ni / nåtilstand |
+| --- | --- | --- | --- |
+| Holdt 2025 | 0,329680 / 0,333628 / 0,330258 / 0,331861 | 0,091511 / 0,092631 / 0,091659 / 0,091870 | 0,5782 / 0,7008 / 0,6313 |
+| Jan.–mai 2026 | 0,304300 / 0,313180 / 0,305960 / 0,305789 | 0,081595 / 0,083985 / 0,082016 / 0,081688 | 0,5407 / 0,6578 / 0,6128 |
+
+Over alle 288 horisonter bedret begge proper scores seg i
+5 av 5 måneder mot ankerarmen og nåtilstand, og i 3 av 5
+mot prior. Senere QUIET-nivå falt fra 14,65 % til 12,63 %
+mot 8,74 % observert. Ved +15 ble begge AP-mål og AUC
+svakere mot ankerarmen ved både OPP- og NED-start. Samlet
+AUC gikk fra 0,6392 til 0,5138 ved OPP og fra 0,6661 til
+0,5433 ved NED. UNKNOWN var separat på 279 +15-issues.
+Den felles koeffisienten bedret nivå og samlet tap, men
+ga svakere rangering på den opprinnelige native horisonten.
+Den fullstendige porten besto null senere måneder mot
+anker og nåtilstand, og to mot prior. Ingen ny kvalifisert
+QUIET-prognose eller valg av terskel.
+
+Én head-fit tok 41,97 s av 77,86 s CPU-arbeid, med 3,84
+GiB toppminne og 20 beståtte fokuserte tester før kjøring.
+Original encoder og skalering var frosset. Null native
+forwards, senere fits og TEST. RESULT `2450e51d`, FREEZE
+`a2b0de51`, TERMINAL `6da6b4f9`, SOURCE `16586d22` og
+FINAL `4d8cb236`. Boot 57 → 58 besto etter at Windows-
+vedlikehold og oppstartsprosesser gikk i ro. Forbrukt
+engangsadgang. Den uavhengige M15-vendingstesten og dens
+kildekrav består.
 
 ## Neste avgrensede beslutning
 
@@ -1962,12 +2000,12 @@ M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
 Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
-M15-QUIETs frosne nivå- og helningsfit reduserte
-skjevheten og bedret +15 mot matchet nåtilstand i fire
-måneder. Én vekt per horisont bedret samlede QUIET-skårer.
-Forbedringen over båndmodellen i hele domenet holdt i
-to av fem måneder. Ved +15 stod et lite log loss-tap
-mot native igjen. Bevar den frosne first-turn-kandidaten.
+Bevar begge frosne M15-QUIET-armene som sammenligning.
+Ny QUIET-kontroll må teste om den korte rangeringen kan
+bevares samtidig som den brede sannsynlighetskurven
+lærer på sitt skåringsdomene. Bind horisontene og kriteriene
+før en eventuell ny tilpasning. Bevar den frosne
+first-turn-kandidaten med alle fem TF.
 Hazardskiftene minimerte det avtalte hendelses- og
 sensurtapet, men svekket proper scores for hele kurven.
 Den avsluttede kumulative nivåfitten senket det avtalte
