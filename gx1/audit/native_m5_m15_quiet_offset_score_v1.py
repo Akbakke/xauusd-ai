@@ -21,6 +21,9 @@ OFFSET_ARMS = {"own_state": "offset_own_state", "native": "offset_native"}
 ARMS = (*FIXED, *OFFSET_ARMS.values())
 SLOPE_ARMS = {"offset_own_state": "slope_own_state", "offset_native": "slope_native"}
 ALL_SLOPE_ARMS = (*ARMS, *SLOPE_ARMS.values())
+BLEND_ARMS = ("global_blend", "band_blend")
+ALL_BLEND_ARMS = (*ALL_SLOPE_ARMS, *BLEND_ARMS)
+BAND_ENDS = tuple(score.NATIVE_LEADS[tf] for tf in score.TIMEFRAMES)
 RANK_REFERENCES = ("prefix_prior", "own_state", "offset_own_state")
 PROPER_REFERENCES = (*FIXED, "offset_own_state")
 PROPER = ("NLL", "Brier")
@@ -85,6 +88,32 @@ def _slope_geometry(slope_fit, shifts):
     return anchors, slope_fit["slopes"]
 
 
+def _blend_geometry(blend_fit, slope_fit):
+    _need(slope_fit is not None and all(blend_fit[key] == slope_fit[key]
+          for key in ("anchors", "offsets", "slopes", "support")), "EXACT_BLEND_SLOPE_PARENT")
+    ends = tuple(blend_fit["band_ends"])
+    _need(ends == BAND_ENDS, "EXACT_NATIVE_BLEND_BANDS")
+    global_weight = blend_fit["global_weight"]
+    weights = np.asarray(blend_fit["band_weights"])
+    _need(type(global_weight) is float and 0 <= global_weight <= 1
+          and weights.dtype == np.float64 and weights.shape == (len(BAND_ENDS),)
+          and np.all((weights >= 0) & (weights <= 1)), "EXACT_CONVEX_BLEND_WEIGHTS")
+    return global_weight, weights[np.searchsorted(ends, HORIZONS, side="left")]
+
+
+def _blend_logits(state, native, delta, weight):
+    if np.isscalar(weight):
+        if weight == 0:
+            return state
+        if weight == 1:
+            return native
+        return state + weight * delta
+    logits = state + weight * delta
+    np.copyto(logits, state, where=weight == 0)
+    np.copyto(logits, native, where=weight == 1)
+    return logits
+
+
 def _probability(z):
     return np.exp(-np.logaddexp(0.0, -z))
 
@@ -131,11 +160,12 @@ def _rank_report(logits, known, positive):
     return report
 
 
-def score_scope(labels, reference, eta, offsets, *, slope_fit=None):
-    """Score the fixed arms and, if supplied, the frozen positive slope pair."""
+def score_scope(labels, reference, eta, offsets, *, slope_fit=None, blend_fit=None):
+    """Score the fixed arms along with supplied frozen calibrations."""
     issue, tables, shifts = _inputs(labels, reference, eta, offsets)
     geometry = _slope_geometry(slope_fit, shifts) if slope_fit is not None else None
-    arms = ALL_SLOPE_ARMS if geometry is not None else ARMS
+    blend = _blend_geometry(blend_fit, slope_fit) if blend_fit is not None else None
+    arms = ALL_BLEND_ARMS if blend is not None else ALL_SLOPE_ARMS if geometry is not None else ARMS
     states = score.prior.own_state(labels, TF_INDEX)
     known = labels["state_activity_known"][:, TF_INDEX]
     active = labels["state_activity"][:, TF_INDEX]
@@ -157,8 +187,12 @@ def score_scope(labels, reference, eta, offsets, *, slope_fit=None):
         curves = (np.broadcast_to(prefix, keep.shape), own, native, offset_own, offset_native)
         if geometry is not None:
             anchors, slopes = geometry
-            curves += (slopes["own_state"] * (offset_own - anchors) + anchors,
-                       slopes["native"] * (offset_native - anchors) + anchors)
+            slope_state = slopes["own_state"] * (offset_own - anchors) + anchors
+            slope_native = slopes["native"] * (offset_native - anchors) + anchors
+            curves += (slope_state, slope_native)
+            if blend is not None:
+                delta = slope_native - slope_state
+                curves += tuple(_blend_logits(slope_state, slope_native, delta, weight) for weight in blend)
         for j, (arm, z) in enumerate(zip(arms, curves)):
             _need(np.isfinite(z).all(), "FINITE_QUIET_LOGITS:" + arm)
             native_logits[arm][take] = z[:, NATIVE]
@@ -216,33 +250,33 @@ def verify_archived(report, archived_quiet):
     return checks
 
 
-def verify_offset_archived(report, archived_offset_report):
-    """Check every original arm against the completed offset-only replay."""
+def _verify_calibration_archived(report, archived, arms, parity_keys, kind):
     actual = report["QUIET"]
-    old = archived_offset_report
+    old = archived
+    tag = "ARCHIVED_" + kind
     if "QUIET" in old:
         _need(all(report[key] == old[key] for key in ("rows", "first_issue_ns", "last_issue_ns")),
-              "ARCHIVED_OFFSET_SCOPE")
+              tag + "_SCOPE")
         old = old["QUIET"]
     leads, old_leads = actual["by_lead_minutes"], old["by_lead_minutes"]
-    _need(set(leads) == set(old_leads) == {str(lead) for lead in HORIZONS}, "ARCHIVED_OFFSET_LEADS")
+    _need(set(leads) == set(old_leads) == {str(lead) for lead in HORIZONS}, tag + "_LEADS")
     proper_fields = ("NLL", "Brier", "NLL_sum", "Brier_sum", "probability_sum", "mean_probability")
     exact_fields = (*RANK, "confusion_true_by_prediction_with_unresolved")
     checks = 0
 
     def compare(new, saved, scope, ranked):
-        _need(new["support"] == saved["support"] and set(saved["arms"]) == set(ARMS),
-              "ARCHIVED_OFFSET_SUPPORT:" + scope)
-        for arm in ARMS:
+        _need(new["support"] == saved["support"] and set(saved["arms"]) == set(arms),
+              tag + "_SUPPORT:" + scope)
+        for arm in arms:
             a, b = new["arms"][arm], saved["arms"][arm]
             for field in proper_fields:
-                _need(_same_sum(a[field], b[field]), "ARCHIVED_OFFSET_PROPER:" + scope + ":" + arm + ":" + field)
+                _need(_same_sum(a[field], b[field]), tag + "_PROPER:" + scope + ":" + arm + ":" + field)
             if ranked:
                 for field in exact_fields:
-                    _need(a[field] == b[field], "ARCHIVED_OFFSET_RANK:" + scope + ":" + arm + ":" + field)
+                    _need(a[field] == b[field], tag + "_RANK:" + scope + ":" + arm + ":" + field)
         if ranked:
-            _need(new["offset_rank_parity"] == saved["offset_rank_parity"], "ARCHIVED_OFFSET_TIES:" + scope)
-        return len(ARMS) * (len(proper_fields) + (len(exact_fields) if ranked else 0))
+            _need(all(new[key] == saved[key] for key in parity_keys), tag + "_TIES:" + scope)
+        return len(arms) * (len(proper_fields) + (len(exact_fields) if ranked else 0))
 
     checks += compare(actual["pooled"], old["pooled"], "pooled", False)
     for lead in leads:
@@ -252,6 +286,17 @@ def verify_offset_archived(report, archived_offset_report):
     for side in ("UP", "DOWN", "UNKNOWN"):
         checks += compare(native["by_issue_mode"][side], old_native["by_issue_mode"][side], "native_" + side, True)
     return checks
+
+
+def verify_offset_archived(report, archived_offset_report):
+    """Check every original arm against the completed offset-only replay."""
+    return _verify_calibration_archived(report, archived_offset_report, ARMS, ("offset_rank_parity",), "OFFSET")
+
+
+def verify_slope_archived(report, archived_slope_report):
+    """Check all seven immutable arms and their native rank diagnostics."""
+    return _verify_calibration_archived(report, archived_slope_report, ALL_SLOPE_ARMS,
+                                        ("offset_rank_parity", "slope_rank_parity"), "SLOPE")
 
 
 def _gains(group, ref, candidate_arm, metrics, *, lower_better):
@@ -318,3 +363,9 @@ def slope_development_gate(month_reports, pooled_report):
     """Apply the predeclared gates for slopes on the unchanged offsets."""
     return _development_gate(month_reports, pooled_report, "slope_native",
                              (*ARMS, "slope_own_state"), (*FIXED[:2], "slope_own_state"), ALL_SLOPE_ARMS)
+
+
+def blend_development_gate(month_reports, pooled_report):
+    """Apply the predeclared full-domain and native gates to the band blend."""
+    return _development_gate(month_reports, pooled_report, "band_blend",
+                             (*ALL_SLOPE_ARMS, "global_blend"), (*FIXED[:2], "slope_own_state"), ALL_BLEND_ARMS)
