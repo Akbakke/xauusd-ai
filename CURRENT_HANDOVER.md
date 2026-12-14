@@ -1509,6 +1509,54 @@ RESULT 6f2571cf, FROZEN_SLOPES fde438ea, TERMINAL
 forbrukt. Ingen senere fit, native fit, forwards eller
 TEST. Treningsportene er lukket.
 
+## M15 QUIET med vekter for faste horisontbånd
+
+To prognoser med frosset nivå og helning ble blandet i
+logitrommet. Den ene hadde det genuine native
+featurebidraget fra alle fem TF. Den andre brukte
+nåtilstand. 2025-fitten sammenlignet én global vekt
+med fem vekter i de kanoniske horisontbåndene. Begge
+brukte 70 657 identiske modne OOF-issues. Alle seks
+konvekse løsninger besto uavhengig F64-KKT-kontroll.
+Frysen ble lest tilbake før senere rader åpnet.
+
+Global vekt på native ble 0. De fem native vektene ble
+0 ved +5, 0,24728 i +10–15, 1 i +20–60, 1 i +65–240
+og 0 i +245–1 440. Det lengste båndet stod for 81,51 %
+av kjent fit-støtte over issue–horisont-parene.
+
+| Januar–mai DEV, M15 QUIET | Log loss, alle 288 | Brier, alle 288 | Log loss, +15 min | Brier, +15 min |
+| --- | ---: | ---: | ---: | ---: |
+| Native med frosset helning | 0,297115 | 0,079889 | 0,288498 | 0,078338 |
+| Nåtilstand med frosset helning/global vekt | 0,296650 | 0,079799 | 0,289452 | 0,078532 |
+| Fem faste horisontvekter | 0,296537 | 0,079774 | 0,289022 | 0,078435 |
+
+Over alle 288 slo båndarmen begge proper scores mot
+native i fem av fem måneder og mot matchet nåtilstand
+i fire av fem. Ved +15 besto rangeringen både samlet og
+etter kjent OPP- og NED-start, med AUC 0,65838 mot
+0,61276 for matchet nåtilstand. Begge proper scores var
+bedre enn nåtilstand ved +15 i fire måneder. Mot den
+frosne native armen var begge bedre i én måned, og
+samlet ble log loss 0,000524 høyere. Full utviklingsport
+bestod dermed ikke.
+
+I senere DEV hadde native log loss 0,001217 høyere enn
+nåtilstand ved +10 og 0,000954 lavere ved +15. De nære
+horisontene hadde ulik retning på gevinsten. Vekten
+ble tilpasset felles for disse to horisontene på 2025
+OOF. Denne avlesningen er diagnostisk på gjenbrukt DEV.
+
+CPU-jobb 39,49 s og 3,20 GiB toppminne. 17 fokuserte
+tester besto, 86 926 arkivmålinger matchet. Boot 53 → 54
+og WSL ble verifisert. Første etterkontroll registrerte
+aktiv NetWatchdog. Den besto på samme boot etter at
+oppgaven var ferdig. DISPATCH 797f71ad, POSTBOOT
+30851625, RESULT b39299dc, FROZEN_BLEND 7e4a54ba,
+TERMINAL 38d19592, SOURCE 1c73c958 og FINAL 48894289.
+Engangsplan forbrukt, null senere fit, native fit,
+native forwards eller TEST. Treningsportene er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1556,10 +1604,12 @@ Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
 M15-QUIETs frosne nivå- og helningsfit reduserte
 skjevheten og bedret +15 mot matchet nåtilstand i fire
-måneder. Den matchede nåtilstanden beholdt bedre proper
-scores samlet på alle 288. Bevar hele prognosedomenet
-og bruk den målte horisontforskjellen i videre diagnose
-med uendret fasit, kausal støtte og kronologisk fit.
+måneder. De frosne båndvektene bedret begge proper scores
+over alle 288. Det gjenstående +15-tapet mot native
+må tolkes sammen med at +10 og +15 deler vekt, mens
+foreldrene gir ulike resultater ved de to horisontene.
+Bevar hele prognosedomenet, felles fasit og kronologisk
+fit i videre diagnose.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Kjøringsportene er lukket.
