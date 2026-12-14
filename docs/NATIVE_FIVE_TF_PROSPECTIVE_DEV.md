@@ -64,6 +64,17 @@ tilgjengelighet. Manglende eller forsinkede inputrader må
 stå som manglende. M1, GC/MBP og eksterne makrovariabler
 forblir utenfor denne native tekniske profilen.
 
+Avstem først de autentiserte metadataene. Bruk kildemanifestet
+og et separat TEST-medlemsbevis som dekker de samme fysiske
+delene for oppvarming, inputs og utfall. På samme kildeakse
+må kilde- og klokkeeier binde eksakte barversjoner, lukketid
+og øvre grense for faktisk førstetilgjengelighet, inkludert
+klokkeusikkerheten. Featureeierens bevis må dekke
+brukbare vinduer på alle fem tidsrammer og 252 sammenhengende
+D1-kildeindekser etter oppvarming. Dette er forhåndskontroll
+av kilden. Åpning av den avgrensede nyttelasten og måling av
+fysisk paritet krever egen kildeadgang.
+
 Kvalifiser de åtte genuine familiene, D1-priskontekst og
 observerte vinduer for M5, M15, H1, H4 og D1. Bruk den
 eksisterende lukkebarregelen og tekniske readiness-masker,
@@ -320,14 +331,26 @@ samler de samtidige publiseringskvitteringene per issue.
 
 For hver TF skal kildens bekreftede førstetilgjengelighet
 dekke den senest ankomne av de eksakte versjonene som
-inngikk i inputen. Den øvre UTC-grensen kan ligge på
-nominelt issue, og versjoner først observert senere faller
-utenfor denne kontrakten. Inputklar, beslutning og
-publisering har egne attesterte UTC-intervaller.
-Publiseringsintervallets øvre grense må ligge strengt før
-+5 minutter, første mulige utfall i 288-punktskurven.
-Klokkevitnet må bindes til byteidentiteten etter varig
-publisering. En lokal filtid alene gir ingen slik attest.
+inngikk i inputen. Den felles v1-klokkekontrollen for
+vending og side krever at M5 lukker ved nominelt issue og
+at øvre grense for førstetilgjengelighet ligger mellom
+lukking og issue. For M5 må denne grensen derfor være lik
+nominell lukketid. Selv én nanosekund senere avvises med
+`FIRST_SEEN_CUTOFF`. Raden føres som sen input etter v1.
+Inputklar, beslutning og publisering har egne
+attesterte UTC-intervaller. Publiseringsintervallets øvre
+grense må ligge strengt før +5 minutter, første mulige
+utfall i 288-punktskurven. Klokkevitnet må bindes til
+byteidentiteten etter varig publisering.
+
+Hvis en autentisert kilde har positiv mottaksforsinkelse,
+krever bruk av den en separat, forhåndsbundet kontrakt og
+admisjon. Den kontrakten må bevare nominell M5-lukking som
+målets anker, utelukke barer som lukker etter ankeret,
+binde en på forhånd fastsatt mottaksfrist og bevise at
+prognosen ble publisert strengt før første utfall.
+Forhåndskontrollen av kilden skal vise om dagens v1 kan
+brukes før det planlegges en fysisk paritetskjøring.
 
 Den frosne kalenderen angir fem sammenhengende UTC-måneder.
 Forventede utstedelser kommer fra femminuttersrutenettet

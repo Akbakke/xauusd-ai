@@ -77,6 +77,7 @@ def test_valid_receipt_scores_identical_saved_curves_once(monkeypatch):
     ("tf_close_ns", 0, "before_issue", "EXACT_TF_CLOSES"),
     ("tf_close_ns", 4, "just_after_issue", "EXACT_TF_CLOSES"),
     ("tf_first_seen_upper_ns", 4, "just_after_issue", "FIRST_SEEN_CUTOFF"),
+    ("tf_first_seen_upper_ns", 0, "just_after_issue", "FIRST_SEEN_CUTOFF"),
     ("tf_first_seen_upper_ns", 0, "before_issue", "FIRST_SEEN_CUTOFF"),
     ("input_ready_utc_ns", 0, "before_issue", "ACTUAL_CLOCK_ORDER"),
     ("decision_utc_ns", 0, "before_ready_upper", "ACTUAL_CLOCK_ORDER"),

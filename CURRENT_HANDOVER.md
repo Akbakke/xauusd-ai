@@ -2466,11 +2466,16 @@ XAU_USD/M5-manifester uten råpayload. Den aktive tapen slutter
 mulige augustdøgn. Det finnes ingen autorisert prospektiv
 kildelinje med attestert faktisk tilgjengelighet og de
 252 nødvendige brukbare D1-barene etter oppvarming.
-Første issue står derfor åpen. Den gamle V3-ruten har
-nå også råprefiksbevis for det signerte januar-panelet.
-Den uavhengige prøven trenger tilsvarende fysisk
-aksebevis på sin kilde med faktisk førstetilgjengelighet. Bevar M5/M15 som kandidater
-fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
+Første issue står derfor åpen. Avstem først kilde- og
+TEST-eiernes medlemsbevis, kildeklokken og de fem vinduene
+på samme akse. Felles v1-klokkekontroll for vending og
+side krever M5-tilgjengelighet ved eksakt nominell lukking.
+En øvre mottaksgrense én nanosekund senere avvises selv
+med tidlig publisering. En kilde med positiv forsinkelse
+krever egen forhåndsbundet mottakskontrakt før paritet.
+Den gamle V3-ruten har råprefiksbevis for det signerte
+januar-panelet. Ny kilde trenger eget fysisk aksebevis.
+Bevar M5/M15 som kandidater fra gjenbrukt DEV. Rangeringsdiagnosen lokaliserte H4s
 svake tillegg innen eksakt fem-TF-kode og provider-D1s
 tap innen samme nåtilstand ved lik barvekt. Hold H4
 første vending og aktiv sluttretning som separate mål.
