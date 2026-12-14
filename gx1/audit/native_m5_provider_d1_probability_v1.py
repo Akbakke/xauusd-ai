@@ -176,7 +176,7 @@ def fit_one(X, own, window):
             "solver": witness}
 
 
-def score_one(X, own, window, frozen):
+def predict_one(X, own, window, frozen):
     rows = window["rows"]
     base, persist = metrics.reference_logits(own[rows], frozen["references"])
     coefficient = np.array(frozen["coefficients"], dtype=np.float64)
@@ -190,7 +190,11 @@ def score_one(X, own, window, frozen):
         span = slice(start, start + width)
         standardized = feature_fit._standardize(X, rows[span], scaler)
         result[span] = estimator.predict_provider(standardized, persist[span], coefficient)
-    return metrics.score_provider(window, {"prior": base, "persistence": persist, "candidate": result})
+    return {"prior": base, "persistence": persist, "candidate": result}
+
+
+def score_one(X, own, window, frozen):
+    return metrics.score_provider(window, predict_one(X, own, window, frozen))
 
 
 def _coverage_guard(window, saved):
@@ -223,14 +227,14 @@ def historical_fit(X, arrays, aligned, coverage):
     return fits, scores
 
 
-def score_later(X, arrays, aligned, coverage, frozen):
-    issue, own = arrays["issue_ns"], _current_d1(arrays)
-    months, windows = {}, []
+def later_windows(arrays, aligned, coverage):
+    issue = arrays["issue_ns"]
+    months = {}
     for key, (start, stop) in truth.provider_score_windows("DEV").items():
         check = truth.provider_fold_slice(issue, aligned, start, stop)
         _coverage_guard(check, coverage[key])
-        months[key] = score_one(X, own, check, frozen)
-        windows.append(check)
+        months[key] = check
+    windows = list(months.values())
     # Concatenate independently mature months. No day can contribute
     # outcomes to a month whose provider validity is beyond its cutoff.
     pooled = {key: np.concatenate([month[key] for month in windows]) for key in windows[0]}
@@ -239,6 +243,13 @@ def score_later(X, arrays, aligned, coverage, frozen):
          and len(np.unique(pooled["target_start_ns"][pooled["mature"]]))
          == sum(len(np.unique(t["target_start_ns"][t["mature"]])) for t in windows),
          "DISJOINT_MATURE_LATER_PROVIDER_BARS")
+    return months, pooled
+
+
+def score_later(X, arrays, aligned, coverage, frozen):
+    own = _current_d1(arrays)
+    windows, pooled = later_windows(arrays, aligned, coverage)
+    months = {key: score_one(X, own, window, frozen) for key, window in windows.items()}
     return {"monthly": months, "pooled": score_one(X, own, pooled, frozen)}
 
 
