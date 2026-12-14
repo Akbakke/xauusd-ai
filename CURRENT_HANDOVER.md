@@ -18,9 +18,11 @@ Treningsportene er lukket.
 Juli 2026-TEST er forseglet. Ingen handel eller økonomisk kontroll.
 
 M15 QUIET med egen +15-koeffisient rangerte bedre i holdt 2025
-og på senere DEV. De øvrige 287 punktene brukte frossen
-288-arm. +15-Brier og sannsynlighetsnivået ved UNKNOWN
-hindret kvalifisering.
+og på senere DEV. En affin kalibrering fra 2025 bevarte
+rangeringen og slo matchet nåtilstand i fire av fem senere
+måneder. Den strengeste tidligere referansen har fortsatt
+lavere samlet Brier. De øvrige 287 punktene bruker frossen
+288-arm.
 
 ## Målt forklaring på OPP-skjevheten
 
@@ -2085,6 +2087,53 @@ begge klasser, UNKNOWN og de øvrige 287 punktene bevares.
 Begge opprinnelige slope-armene for ni-anker-prognosen
 deltar som strengere historiske referanser ved +15.
 
+Den gjennomførte affine kontrollen tilpasset to kart på de
+samme 69 878 kjente +15-utfallene i moden 2025 OOF
+(6 862 QUIET). Hellingen på rå logit var 0,789775 for
+struktur og 0,778274 for nåtilstand. Begge konvergerte;
+strukturens gradientnorm var 7,5e−18. Hvert kart gjenskapte
+9,82 % observert QUIET som gjennomsnitt på fitgrunnlaget.
+Rangeringen og alle ties var eksakt bevart samlet, innen
+OPP/NED-start og ved UNKNOWN i alle sju skåringer. De
+287 øvrige punktenes støtte og skårsummer beholdt
+288-armens identitet.
+
+| Jan.–mai, +15 | Log loss | Brier | AUC |
+| --- | ---: | ---: | ---: |
+| Strukturell rå | 0,296663 | 0,083460 | 0,707621 |
+| Strukturell, kun nivå | 0,288654 | 0,080321 | 0,707621 |
+| Strukturell, nivå og positiv helning | 0,285587 | 0,078477 | 0,707621 |
+| Matchet affin nåtilstand | 0,290238 | 0,078849 | 0,612763 |
+| Tidligere slope-native | 0,288498 | 0,078338 | 0,657824 |
+| Tidligere slope-nåtilstand | 0,289452 | 0,078532 | 0,612763 |
+
+Struktur med helning bedret begge +15 proper scores mot
+strukturnivået alene i alle fem måneder. For hele domenet
+var samlet log loss 0,304257 og Brier 0,081583. Den
+forhåndsbundne porten besto 5/5 mot rå nåtilstand, 3/5
+mot rå prior og 4/5 mot matchet affin nåtilstand. Mot
+tidligere slope-native besto bare mars, og mot tidligere
+slope-nåtilstand besto mars og mai. Hele porten står åpen.
+
+Mot tidligere slope-native fikk ny arm bedre Brier
+ved OPP-start (0,089427 mot 0,089598) og ved NED-start
+(0,064108 mot 0,064477). Den vektede UNKNOWN-gruppen
+bidro +0,000399 i Brier-tap, større enn den samlede
+gevinsten −0,000261 fra de to andre gruppene. Modellen
+anslo 35,02 % QUIET ved UNKNOWN mot 13,62 % observert.
+Alle gruppene er med i nominell skår. Ved enkelte
+måneder står det også igjen Brier- eller AP-tap innen
+kjente startretninger. Å ta ut UNKNOWN ville derfor
+ikke dokumentert hele porten.
+
+Kjøringen tok 18,37 s på én CPU-tråd, toppminne 2,88 GiB.
+28 fokuserte tester besto før kjøring. Windows-boot
+59 → 60 verifisert etter at ClipSVC avsluttet på samme
+boot. 1 771 arkivkontroller, null native fit, senere fit,
+native forwards eller TEST. RESULT `26afbc9e`, FREEZE
+`51bfc38b`, TERMINAL `eee867a0`, SOURCE `2efa7ec6` og
+FINAL `b8321f92`. Engangsadgang brukt.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -2130,13 +2179,14 @@ M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
 Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
-Bevar de frosne QUIET-armene og +15-kandidatens rangering.
-For eventuell videre sannsynlighetskontroll er +15-nivået
-innen kjent startretning og separat UNKNOWN den målte
-mangelen. En kontroll trenger et eget tidligere, modent
-kalibreringsvindu og både proper scores og rangering mot
-samme referanser. Gjenbrukt DEV gir ingen utvelgelse.
-Bevar den frosne first-turn-kandidaten med alle fem TF.
+Bevar de frosne QUIET-armene. Den affine +15-armen
+beholdt rangeringen og vant mot matchet nåtilstand på
+gjenbrukt DEV. Tidligere slope-native er fortsatt
+sterkere på samlet Brier, og UNKNOWN og de tapende
+månedene skal inngå i enhver ny kontroll. Prioriter
+urørt bekreftelse med attestert kilde framfor å velge
+en ny variant på disse fem månedene. Bevar den frosne
+first-turn-kandidaten med alle fem TF.
 Hazardskiftene minimerte det avtalte hendelses- og
 sensurtapet, men svekket proper scores for hele kurven.
 Den avsluttede kumulative nivåfitten senket det avtalte
