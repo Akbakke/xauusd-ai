@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
+    "current_activity": "FROZEN_NATIVE_SEQUENCE_READOUT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
+      "current_stage": "FROZEN_NATIVE_SEQUENCE_READOUT_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2041,11 +2041,19 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001/RESULT.json",
           "sha256": "4616591bea2e46518b7a37bd311ae57baf53d1a107a753740ad0851138c1931b"
         },
+        "frozen_native_sequence_fit": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/FROZEN_FITS.json",
+          "sha256": "2ea64900d05ae575e94b700ef15c9fa040f4e7c8bc0de6b79c75b54eb67ca6e3"
+        },
         "frozen_native_sequence_probe": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002/RESULT.json",
           "sha256": "fc0c68b0c2434b3a373f465f10a429922e2b5dd60e9fbade644b2705f4283244"
         },
         "frozen_native_sequence_probe_probability_scored": false,
+        "frozen_native_sequence_readout": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/RESULT.json",
+          "sha256": "4c91b099d46c1b48704c7686705195afa43e1c45331f96f039fe41a04770f8fc"
+        },
         "frozen_native_six_lane_measured_contact": [
           "M5",
           "M15",
@@ -2053,6 +2061,7 @@
           "H4",
           "D1"
         ],
+        "frozen_ordered_native_m5_m15_vs_prior_and_persistence_qualified_on_reused_dev": true,
         "genuine_feature_frozen_later": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_LATER_DEV_20261213_001/RESULT.json",
           "sha256": "fe203e5ee6d2fc830a922c61718a46db2f7e94bc75172bad937aeed08fe8b972"
@@ -2090,6 +2099,7 @@
         "matched_five_tf_history_order_fits_converged": true,
         "matched_five_tf_history_order_qualified_timeframes": [],
         "native_predictive_gain_proven": false,
+        "native_sequence_five_tf_qualification": false,
         "objective": "Five cooperating native M5/M15/H1/H4/D1 streams with calibrated OPP/NED/QUIET probabilities on later chronological development.",
         "passed_original_and_later_side_gates": [
           "H1",
@@ -2411,6 +2421,59 @@
         },
         "training_authorized": false
       },
+      "frozen_native_sequence_readout_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_FINAL.receipt.json",
+          "sha256": "59c236401cfad30750fecfb15588457afa535870437712661efc7289d0afc65d"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_SOURCE.receipt.json",
+          "sha256": "0760d1658394bd64c4e8fd917770a946dde3e147eeacbf68dbf68137d226243a"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "d343f98696acd3cc1309a435ce4e5fd1feb0ac85d6abdf2f7fe639d536f915bb"
+        },
+        "claimed_invocations": 1,
+        "completed_invocations": 1,
+        "dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "2e1af93ca67476df34f582804609ee51c1f291a9f17a9a6000d8f1445bf294a0"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_HOST_SCOPE.json",
+          "sha256": "6c1478f21d89516cbef09ebb4cf3c8f74f71d3a2227f128ce9ff002ec906f841"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_PLAN.json",
+          "sha256": "5758bcdfe144206aeb7d404972f9fdd0b19082b04b92299eaf990eb3e74a2ad8"
+        },
+        "pre_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+          "sha256": "d8745baf868a0d28bb8072eca470b47d3fd6fa400556a6488dd60ee23f502445"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c03f0272cbb9ec9d5b1737ff4b2d6dcead01c1520c32acd348fe9c6c6f6753e9"
+        },
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/RESULT.json",
+          "sha256": "4c91b099d46c1b48704c7686705195afa43e1c45331f96f039fe41a04770f8fc"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_SCOPE.json",
+          "sha256": "5331615f1859d5d3abf17da79424deedc2430ff2fe37bcc7746dca6f087c7a04"
+        },
+        "status": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/TERMINAL.json",
+          "sha256": "b4924e91f6e6ba3ff9cc317d3de41c63d03c5a60a8c80ac8acf2e73fbccd7b37"
+        },
+        "training_authorized": false
+      },
       "goal_thread_id": "01a2692b-f064-7650-b0e0-29597e6f84e9",
       "h1_dynamic_linear_control": {
         "FINAL_backup": {
@@ -2551,7 +2614,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify an exact paired CPU probability readout on the completed frozen cache. Fit six matched converged historical residual arms after the donor cutoff and freeze before separate Jan\u2013May DEV scoring. No fit is admitted.",
+      "next_action": "Qualify one replay with frozen coefficients on the same pre-TEST rows, using one mean-replaced native representation block at a time to localize which readout inputs transfer across folds. Keep original and anchored reversal and all references; no fitter, new native forward or scope is admitted. An independent preregistered DEV source still requires separate authority and pre-issue readiness proof.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2582,7 +2645,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T07:47:59.559259+00:00",
+      "observed_utc": "2026-12-14T08:06:12.182228+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2967,7 +3030,7 @@
         },
         "training_authorized": false
       },
-      "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
+      "status": "FROZEN_NATIVE_SEQUENCE_READOUT_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3012,16 +3075,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/TERMINAL.json",
-      "sha256": "305ae54e107189cf607982c0ec86d9affd2da0c7f605f941ad49202b34e85164"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/TERMINAL.json",
+      "sha256": "b4924e91f6e6ba3ff9cc317d3de41c63d03c5a60a8c80ac8acf2e73fbccd7b37"
     },
     "latest_terminal_evidence_gaps": [
-      "No rolling probability fits, later performance, untouched DEV or economic evidence."
+      "Independent untouched DEV and calibrated decision/economic value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Same frozen 2021 encoder on 283165 post-donor history and 28335 later mature issues, independently paired causal positions, no targets or optimization.",
+    "latest_terminal_evidence_scope": "All five native readout heads: paired post-donor fit on 2023\u201325 FOLD prefixes and fixed-2025-vintage Jan\u2013May reused DEV, against identical masks.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_label_free_paired_frozen_native_cuda_cache",
-    "observed_utc": "2026-12-14T07:47:59.559259+00:00",
+    "latest_terminal_role": "offline_cpu_matched_frozen_native_sequence_readout",
+    "observed_utc": "2026-12-14T08:06:12.182228+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3149,7 +3212,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
+    "status": "FROZEN_NATIVE_SEQUENCE_READOUT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3717,6 +3780,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_PROBE_20261214_002/TERMINAL.json",
       "sha256": "3a29caa8fa483fce797af733449ee62bc708e5189f044e223d40e2a6f0da14b8"
+    }
+  },
+  "m5_frozen_native_sequence_readout_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_FINAL.receipt.json",
+      "sha256": "59c236401cfad30750fecfb15588457afa535870437712661efc7289d0afc65d"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_SOURCE.receipt.json",
+      "sha256": "0760d1658394bd64c4e8fd917770a946dde3e147eeacbf68dbf68137d226243a"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_PLAN.json",
+      "sha256": "5758bcdfe144206aeb7d404972f9fdd0b19082b04b92299eaf990eb3e74a2ad8"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001_PREFLIGHT.json",
+      "sha256": "8f0cc054971d81e4d1b4bd0d5f3badcf8c18f10d7c7a3fd11a8964c07556ef26"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/RESULT.json",
+      "sha256": "4c91b099d46c1b48704c7686705195afa43e1c45331f96f039fe41a04770f8fc"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/TERMINAL.json",
+      "sha256": "b4924e91f6e6ba3ff9cc317d3de41c63d03c5a60a8c80ac8acf2e73fbccd7b37"
     }
   },
   "m5_h1_direction_postmortem_20261213_001": {
@@ -5100,14 +5197,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify an exact paired CPU probability readout on the completed frozen cache. Fit six matched converged historical residual arms after the donor cutoff and freeze before separate Jan\u2013May DEV scoring. No fit is admitted.",
-  "observed_utc": "2026-12-14T07:47:59.559259+00:00",
+  "next_action": "Qualify one replay with frozen coefficients on the same pre-TEST rows, using one mean-replaced native representation block at a time to localize which readout inputs transfer across folds. Keep original and anchored reversal and all references; no fitter, new native forward or scope is admitted. An independent preregistered DEV source still requires separate authority and pre-issue readiness proof.",
+  "observed_utc": "2026-12-14T08:06:12.182228+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_COMPLETE",
+  "status": "FROZEN_NATIVE_SEQUENCE_READOUT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -777,7 +777,51 @@ Uendrede maskinvaregrenser og korrigert eksakt 002-plan besto.
 
 RESULT 54edc466, TERMINAL 305ae54e, SOURCE 77ae86fd og
 FINAL f5d7b55c er verifisert. Engangsadgangen er forbrukt.
-Koeffisienter for retningskontrollen er ennå ikke tilpasset.
+
+## Fryst native retningskontroll på fem tidsrammer
+
+Alle 30 retningshoder konvergerte i seks parede CPU-fits.
+Samme kronologiske prefiks etter donorens 2021-cutoff ga
+70 881, 141 565 og 212 508 kandidatrader i de tre foldene.
+Alle 212 284 modne historiske skåringsissues ble beholdt.
+Koeffisienter og skalere ble hashbundet, lagret og lest tilbake
+før åpning av DEV-tape eller de to senere matrisene. Senere
+skåring brukte 28 335 modne issues i januar–mai med fast
+2025-vintage og null refit. Alle arkivreferanser ble gjenskapt
+eksakt. Aktivitet og QUIET ble holdt fast, og UNKNOWN-maskene
+var identiske. Positivt fortegn er lavere retnings-log loss.
+
+| Mål | Mot frosne features | Mot ankervendt historikk | Mot persistens | Mot prior | Måneder med bedre log loss og Brier mot persistens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M5 | +0.00171841 | +0.00000504 | +0.00939025 | +0.12677596 | 5/5 |
+| M15 | +0.00132440 | +0.00000094 | +0.01323904 | +0.04477236 | 5/5 |
+| H1 | +0.00075194 | +0.00000866 | +0.00585510 | +0.00937600 | 5/5 |
+| H4 | +0.00110962 | −0.00001904 | −0.00033278 | +0.00065534 | 2/5 |
+| D1 | +0.00069644 | +0.00012403 | −0.05809608 | −0.05396048 | 1/5 |
+
+M5 og M15 slo frosne features, prior og persistens på alle
+fem retningsmål i alle tre historiske folder. Begge slo også
+prior og persistens på alle fem samlede mål og begge proper
+scores hver måned i senere DEV. M5s OPP-AP tapte 0,00066 mot
+frosne features i samlet senere periode. M15 og H1 slo alle
+fire faste referanser på alle fem samlede senere mål. M5,
+M15 og H1 fikk likevel en negativ OPP- eller NED-AP-gevinst
+mot ankervendt arm. H4 slo den ankervendte historikken på
+alle fem mål i alle tre historiske folder, men tapte proper
+scores mot persistens senere. D1 tapte både proper scores og
+rangering mot persistens. Ingen tidsramme passerte hele den
+forhåndsbundne porten. Reversering beholdt siste bar, samme
+historiske barer og den samme felles native modellen. Det
+små gapet isolerer verdien av ordensendringen i denne
+kontrasten, mens materialet fortsatt kan bære retningssignal.
+
+Jobben tok 175,5 s på én CPU-tråd. Målt minnetopp 6,73 GiB.
+Ordinær fysisk boot 46 → 47, DISPATCH 2e1af93c og
+POSTBOOT d343f986. Helvertkontrollen besto på samme boot
+etter avviste oppstartsundersøkelser, med de opprinnelige vaktene.
+RESULT 4c91b099, FROZEN_FITS 2ea64900,
+TERMINAL b4924e91, SOURCE 0760d165 og FINAL 59c23640.
+Én kjøring forbrukt. Porter lukket, TEST forseglet.
 
 ## Neste avgrensede beslutning
 
@@ -788,14 +832,17 @@ Bevar D1- og H4-kontrollene med separate sannsynlighetsskårer,
 rangering og støtte. Den frosne H4-kalibreringen og den matchede historikkontrasten
 kvalifiserte ingen forbedret sideprognose. Bevar den frosne
 modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
-Det delte fasitfrie opptaket er komplett. Kvalifiser
-readoutens eksakte CPU-kjørerute på de fire frosne matrisene.
-Seks matchede residual-fits og skalere bruker bare historikk
-etter donorens 2021-cutoff. Krev konvergens og frys før
-senere DEV-fasit åpnes. Sammenlign log loss, Brier og
-OPP/NED-rangering med de fryste referansene på identisk
-støtte i begge armer. QUIET og UNKNOWN beholdes separat.
-Ingen ny fit er innrømmet.
+De seks parede residual-fits er frosset og skåret. Bevar
+de målte M5/M15-gevinstene og det negative ordensutfallet.
+Neste konkrete mekanisme er hvert tidsrammehodets bidrag
+fra de fem native representasjonsblokkene. Ved eventuell
+innrømmet replay, bruk eksisterende koeffisienter og
+normalisering. Sett én normalisert blokk om gangen til
+fit-middel og gjenbruk begge armenes identiske støtte.
+Felles native kontekst betyr at dette måler avhengighet i
+den frosne readouten. Det er ikke en utelatelse av rå
+tidsramme, og det gjøres uten refit eller ny forward.
+Ingen slik replay eller ny fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
@@ -805,7 +852,12 @@ er hashbundet i to manifest, men ikke funnet i Git eller de
 bundne arkivene. De frosne OOF-resultatene kan leses som
 opprinnelig aggregert evidens. Ingen ny replay av radpayload
 er innrømmet med denne proveniensen. Før TEST finnes ingen
-verifisert separat, urørt utviklingsperiode i disse kontrollene.
+verifisert separat, urørt utviklingsperiode i disse kontrollene. Native
+kildekontrakt stopper 1. juli 2026. En prospektiv DEV-kilde
+trenger eget eksakt scope, as-of-bevis og bevist kompatibilitet
+med de frosne aksene og normaliseringskonstantene. Første
+utstedelsesdato må følge observerte lukkede D1-barer og
+indikatoroppvarming. Ingen post-segl-kilde er innrømmet.
 
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters
