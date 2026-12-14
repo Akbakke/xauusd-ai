@@ -628,21 +628,71 @@ De øvrige tre kontrollene hadde null fit og null modellforwards.
 H1-auditens originale prosesslogg er bevart ved siden av FINAL,
 som inneholder de immutabelt verifiserte JSON-resultatene.
 
+## Matchet rekkefølgekontroll på fem tidsrammer 14.12.2026
+
+Kilde 24547c5a6 legger til ett ordensfølsomt og ett matchet
+alternerende historikkledd à 1 569 kolonner. Begge bruker
+samme W−1 tidligere lukkede barer, gruppevekter og genuine
+M5/M15/H1/H4/D1-familier. Den opprinnelige prognosen med
+2 947 kolonner gjenbrukes frosset. Kontrollens sammenligning
+er nyere–eldre mot den registrerte alternasjonen.
+Sju projeksjonstester, tre syntetiske fit-/skåringskontroller
+og lesende originalproveniens besto. Følgende er forhåndsbundet
+før data åpnes. Samme 2023–2025-perioder og jan–mai 2026 DEV,
+samme modne fasit og UNKNOWN, fast aktivitet og QUIET, to
+armer med inntil seks CPU-fits under 12 GiB og 660 sekunder.
+2025-parameterne fryses før senere utfall åpnes.
+
+Ordinær omstart DISPATCH 1ab1154e, fysisk boot 45 → 46 og ny
+WSL-boot. Postboot-vakten holdt kjøringen stengt mens Windows-
+oppdatering og ClipSVC var aktive. Tjenestene avsluttet ordinært,
+og helvertkontrollen besto på samme boot, POSTBOOT b8574759.
+Preflight 45a43294 besto. Alle seks fits konvergerte med
+uavhengig F64-gradientbevis. Full jobb tok 294,8 s og målte
+10,27 GiB cgroup-minnetopp før resultatpublisering.
+
+Alle frosne skårer og målmasker ble gjenskapt eksakt på
+212 284 historiske og 28 335 senere issues. Positive tall
+nedenfor er sidegevinst på gjenbrukt januar–mai 2026.
+
+| Mål-TF | Kjente sider | Log loss mot alternerende | Log loss mot frosne features | AUC-gevinst mot frosne features |
+| --- | ---: | ---: | ---: | ---: |
+| M5 | 26 340 | −0,000021 | −0,000156 | −0,001124 |
+| M15 | 25 493 | +0,000052 | −0,000254 | −0,000487 |
+| H1 | 24 302 | +0,001011 | +0,000199 | −0,000087 |
+| H4 | 22 181 | +0,002093 | −0,001362 | −0,003315 |
+| D1 | 10 102 | −0,000575 | −0,008644 | +0,014588 |
+
+H1 og H4 slo den alternerende kontrollen i alle fem samlede
+mål og på begge sannsynlighetsskårer i tre av fem måneder.
+H1 slo den frosne modellen på begge sannsynlighetsskårer
+samlet, med begge gevinster i to måneder og svakere AUC og AP
+for OPP. H4 tapte begge sannsynlighetsskårer mot den frosne
+modellen med lik vekt per firetimersblokk, uke og sideforløp.
+D1 fikk AUC 0,49657 etter kontrasten. Rullende D1 hadde fortsatt
+null kjent QUIET. Alle 15 historiske periode–TF-par fikk høyere
+log loss enn den frosne modellen. Ingen TF kvalifiserte.
+Dette måler bare den registrerte kontrasten. M5s frosne
+referansebevis og separat provider-D1-fasit består.
+
+Kildebevis 3730dc29, RESULT 786d22ca, TERMINAL 813210ae,
+SOURCE c9f38269 og FINAL d8432926 er verifisert. Null senere
+fit, uendret kilde og lukkede porter. TEST er forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
 brukte samspillsplanen er forbrukt uten senere DEV-adgang.
 
 Bevar D1- og H4-kontrollene med separate sannsynlighetsskårer,
-rangering og støtte. Frossen global H4-kalibrering kvalifiserte
-ingen forbedret sideprognose. Neste avgrensede arbeid er en
-matchet representasjonskontroll på ordnet historikk. Gjenbruk
-kausalt lukkede M5-, M15-, H1-, H4- og D1-vinduer og alle
-genuine familier. Frys samme modne fasit, rader, referanser
-og normaliseringsregler. Kvalifiser ett ordensfølsomt ledd mot
-en matchet kontroll med samme bredde og skåringsmål. Ordnet
-native sekvens er fortsatt en egen læringsmilepæl, med egen
-kjøretids- og bevisgrense. Ingen ny fit er innrømmet.
+rangering og støtte. Den frosne H4-kalibreringen og den matchede historikkontrasten
+kvalifiserte ingen forbedret sideprognose. Bevar den frosne
+modellen. Neste arbeid er å kildekvalifisere en kort native
+kontroll som bevarer rekkefølgen inn i encoderen. Hold moden
+fasit, rader, referanser og normalisering fast. Verifiser
+faktisk konsum av kausalt lukkede M5-, M15-, H1-, H4- og
+D1-vinduer og alle genuine familier. Mål oppstart og stegkostnad
+før eventuell engangsadmisjon. Ingen ny fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

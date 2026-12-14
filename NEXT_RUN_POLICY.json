@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "H4_CALIBRATION_COMPLETE",
+    "current_activity": "FIVE_TF_HISTORY_ORDER_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "H4_CALIBRATION_COMPLETE",
+      "current_stage": "FIVE_TF_HISTORY_ORDER_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2062,6 +2062,12 @@
           "M5"
         ],
         "genuine_native_feature_forecast_still_required": true,
+        "matched_five_tf_history_order": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/RESULT.json",
+          "sha256": "786d22ca0893f028bc7ba1ae9703e033c9648fd4a4f8f9a5ebeb5f3e6e76f5a5"
+        },
+        "matched_five_tf_history_order_fits_converged": true,
+        "matched_five_tf_history_order_qualified_timeframes": [],
         "native_predictive_gain_proven": false,
         "objective": "Five cooperating native M5/M15/H1/H4/D1 streams with calibrated OPP/NED/QUIET probabilities on later chronological development.",
         "passed_original_and_later_side_gates": [
@@ -2221,6 +2227,76 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_WARM_20261213_001/TERMINAL.json",
           "sha256": "08444a67a01cef98d32ed8ce52db85f1b3f69e33ae05d9bb6692816459690a4d"
+        },
+        "training_authorized": false
+      },
+      "five_tf_history_order_control": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_FINAL.receipt.json",
+          "sha256": "d8432926d007579a78c6fefcb5997dc718ce4b030f0169c095ba947c151166c0"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_SOURCE.receipt.json",
+          "sha256": "c9f38269d2869b26aef30d9f425d848543b0ddfd0ab3b7dda922bc3161e71bab"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "b857475970ace044820c4dfbe1d1d59d82f35e190c0cd6c06f983c1480667c17"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_HOST_SCOPE.json",
+          "sha256": "2d5179a09347e142af42e0efb1b437aa6e18e36adb8cb4945cba3e7a920d4fc3"
+        },
+        "observed_boot": {
+          "event_record_id": 10698,
+          "event_utc": "2026-12-14T06:36:53.077043+00:00",
+          "physical_windows_boot_id": 46,
+          "windows_boot_utc": "2026-12-14T06:36:52.500000+00:00",
+          "wsl_boot_id": "88a779f2-7ee3-4395-b53c-c9dbde4ffe7e"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PLAN.json",
+          "sha256": "e38f0fb48375590bfcd6e381a95281049643ef9206a2596a0b0d3f821df3668f"
+        },
+        "postboot_blocked_observations": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T063836302332Z.json",
+            "sha256": "30a761709787495f9254a93c77262482124e61b1f32f69274ff9244cad7cb05c"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T063928878725Z.json",
+            "sha256": "9b1ad5ded0d6b803440b22aebf070898dcde09a0761e972f135a6007a84ee408"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T064029994415Z.json",
+            "sha256": "2b34e34466a4719169699b77072ba095d3e24b816b3f9cc10da90f27dd704586"
+          }
+        ],
+        "pre_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+          "sha256": "4a8350d620d4f918c21e11c66ac7a3685710e25fa7a9f32b184900d4afc2b776"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "3730dc29bda1fd83c3097246e5ca61fe96ec23c04ebadf16cf4d420d7dfd2045"
+        },
+        "restart_dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "1ab1154e09c10c906a35ab4058714ae575949209035a49926562261225714d03"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/RESULT.json",
+          "sha256": "786d22ca0893f028bc7ba1ae9703e033c9648fd4a4f8f9a5ebeb5f3e6e76f5a5"
+        },
+        "scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_SCOPE.json",
+          "sha256": "2caa0f8f8c54056b510811cd73e19bbeac87040a3ed27708a5530484e36d7dbb"
+        },
+        "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/TERMINAL.json",
+          "sha256": "813210ae954c886e80ee00f79b7841fc5f36a6e486562a29f667fa19dbe77c98"
         },
         "training_authorized": false
       },
@@ -2454,7 +2530,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one matched chronology-sensitive representation control with all five genuine TFs and fixed mature labels, support and prior/persistence references. The original provider-HLC OOF plan is unavailable for exact replay.",
+      "next_action": "Preserve the frozen warm forecast. Qualify a genuinely ordered, bounded native representation on the same dynamic target, prefix support and score references. Confirm genuine input consumption and forecast parity before admitting a fit.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2485,7 +2561,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T06:28:41.884266+00:00",
+      "observed_utc": "2026-12-14T06:50:09.466212+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -2870,7 +2946,7 @@
         },
         "training_authorized": false
       },
-      "status": "H4_CALIBRATION_COMPLETE",
+      "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -2915,16 +2991,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/TERMINAL.json",
-      "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/TERMINAL.json",
+      "sha256": "813210ae954c886e80ee00f79b7841fc5f36a6e486562a29f667fa19dbe77c98"
     },
     "latest_terminal_evidence_gaps": [
-      "Reused DEV. No untouched confirmation or full ordered native representation result from this control."
+      "Reused DEV. Compact contrast only, full native sequence learning and independent validation outstanding."
     ],
-    "latest_terminal_evidence_scope": "Mature 2025 H4 OOF calibration, two maps, exact original matched forecasts, no-refit Jan\u2013May consumed DEV scoring.",
+    "latest_terminal_evidence_scope": "Matched five-timeframe chronological-half vs interleaved-age contrast on frozen warm logits. Historical and no-refit pooled and monthly later development.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_H4_frozen_forecast_calibration",
-    "observed_utc": "2026-12-14T06:28:41.884266+00:00",
+    "latest_terminal_role": "offline_matched_five_tf_history_order",
+    "observed_utc": "2026-12-14T06:50:09.466212+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3052,7 +3128,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "H4_CALIBRATION_COMPLETE",
+    "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3286,6 +3362,40 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_FEATURE_WARM_20261213_001/TERMINAL.json",
       "sha256": "08444a67a01cef98d32ed8ce52db85f1b3f69e33ae05d9bb6692816459690a4d"
+    }
+  },
+  "m5_five_tf_history_order_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_FINAL.receipt.json",
+      "sha256": "d8432926d007579a78c6fefcb5997dc718ce4b030f0169c095ba947c151166c0"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_SOURCE.receipt.json",
+      "sha256": "c9f38269d2869b26aef30d9f425d848543b0ddfd0ab3b7dda922bc3161e71bab"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PLAN.json",
+      "sha256": "e38f0fb48375590bfcd6e381a95281049643ef9206a2596a0b0d3f821df3668f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001_PREFLIGHT.json",
+      "sha256": "45a432947df1aea9013cb826329b029feead8469eafa34c20318d2bff4ebaa2b"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/RESULT.json",
+      "sha256": "786d22ca0893f028bc7ba1ae9703e033c9648fd4a4f8f9a5ebeb5f3e6e76f5a5"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_HISTORY_ORDER_20261214_001/TERMINAL.json",
+      "sha256": "813210ae954c886e80ee00f79b7841fc5f36a6e486562a29f667fa19dbe77c98"
     }
   },
   "m5_five_tf_later_dev_20261213_001": {
@@ -4771,14 +4881,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one matched chronology-sensitive representation control with all five genuine TFs and fixed mature labels, support and prior/persistence references. The original provider-HLC OOF plan is unavailable for exact replay.",
-  "observed_utc": "2026-12-14T06:28:41.884266+00:00",
+  "next_action": "Preserve the frozen warm forecast. Qualify a genuinely ordered, bounded native representation on the same dynamic target, prefix support and score references. Confirm genuine input consumption and forecast parity before admitting a fit.",
+  "observed_utc": "2026-12-14T06:50:09.466212+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "H4_CALIBRATION_COMPLETE",
+  "status": "FIVE_TF_HISTORY_ORDER_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
