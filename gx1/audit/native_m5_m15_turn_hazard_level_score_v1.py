@@ -17,6 +17,8 @@ MONTHS = tuple(f"2026-{i:02d}" for i in range(1, 6))
 MINIMUM_MONTHS = 3
 RAW = ("prefix_prior", "own_state", "native")
 ARMS = (*RAW, "shared_own_state", "shared_native", "side_own_state", "side_native")
+CDF_ARMS = tuple("cdf_" + name for name in ARMS[len(RAW):])
+ALL_CDF_ARMS = (*ARMS, *CDF_ARMS)
 PROPER_REFS = (*RAW, "shared_native", "side_own_state")
 NATIVE_REFS = ("prefix_prior", "own_state", "side_own_state")
 PROPER = ("NLL", "Brier")
@@ -27,6 +29,13 @@ SCOPES = ("pooled", "native_query")
 def _need(ok, label):
     if not ok:
         raise ValueError("M15_TURN_HAZARD_LEVEL_SCORE_" + label)
+
+
+def _validate_shifts(shifts, field):
+    _need(set(shifts) == {"own_state", "native"} and all(
+        set(cell) == {"shared", "UP", "DOWN"}
+        and all(type(value) is float and np.isfinite(value) for value in cell.values())
+        for cell in shifts.values()), field)
 
 
 def _inputs(labels, reference, eta, shifts):
@@ -46,10 +55,7 @@ def _inputs(labels, reference, eta, shifts):
           "EXACT_SOURCE_AND_ISSUE_MODE_AXES")
     _need(isinstance(eta, np.ndarray) and eta.dtype == np.float64 and eta.shape == issue.shape
           and np.isfinite(eta).all(), "FINITE_FROZEN_TURN_RESIDUAL")
-    _need(set(shifts) == {"own_state", "native"} and all(
-        set(cell) == {"shared", "UP", "DOWN"}
-        and all(type(value) is float and np.isfinite(value) for value in cell.values())
-        for cell in shifts.values()), "EXACT_FINITE_SHARED_AND_SIDE_SHIFTS")
+    _validate_shifts(shifts, "EXACT_FINITE_SHARED_AND_SIDE_SHIFTS")
     _need(tuple(reference["timeframes"]) == score.TIMEFRAMES
           and tuple(reference["horizons_minutes"]) == HORIZONS
           and tuple(reference["state_axis"]) == score.prior.STATE_AXIS, "EXACT_FROZEN_REFERENCE_AXES")
@@ -68,10 +74,15 @@ def _shift_vectors(shifts, mode, up):
     return shared, side
 
 
-def _proper_report(totals, rows, unknown_mode):
+def _shifted_etas(eta, shared, side, rows):
+    return (shared["own_state"][rows], eta[rows] + shared["native"][rows],
+            side["own_state"][rows], eta[rows] + side["native"][rows])
+
+
+def _proper_report(totals, rows, unknown_mode, arms):
     def report(known, positive, nll, brier, rows, unknown_mode):
         return {"support": block._support(rows, known, positive, unknown_mode),
-                "arms": {arm: score._proper(known, a, b) for arm, a, b in zip(ARMS, nll, brier)}}
+                "arms": {arm: score._proper(known, a, b) for arm, a, b in zip(arms, nll, brier)}}
 
     leads = {
         str(lead): report(int(totals["known"][i]), int(totals["positive"][i]),
@@ -84,33 +95,38 @@ def _proper_report(totals, rows, unknown_mode):
     return leads, pooled
 
 
-def score_scope(labels, reference, eta, shifts):
-    """Score one exact cohort, including a historical or pooled multi-month span."""
+def score_scope(labels, reference, eta, shifts, *, cdf_shifts=None):
+    """Score one exact cohort, optionally including frozen CDF-fit offsets."""
     issue, prefix, own = _inputs(labels, reference, eta, shifts)
     codes = score.prior.own_state(labels, TF_INDEX)
     mode, observed, event, _, through = score._event_vector(labels, TF_INDEX, issue)
     up = labels["current_up"][:, TF_INDEX]
     shared, side = _shift_vectors(shifts, mode, up)
+    cdf_vectors = None
+    if cdf_shifts is not None:
+        _validate_shifts(cdf_shifts, "EXACT_FINITE_CDF_SHARED_AND_SIDE_SHIFTS")
+        cdf_vectors = _shift_vectors(cdf_shifts, mode, up)
+    arms = ALL_CDF_ARMS if cdf_vectors is not None else ARMS
     curve = score.loss.turn_curve_logits
     global_curve = curve(np.zeros(1, dtype=np.float64), np.zeros(1, dtype=np.int8), np.broadcast_to(prefix, own.shape))
     totals = score._empty_totals()
     for field in ("nll", "brier"):
-        totals[field] = np.zeros((len(ARMS), len(HORIZONS)), dtype=np.float64)
-    native_logits = {arm: np.empty(len(issue), dtype=np.float64) for arm in ARMS}
+        totals[field] = np.zeros((len(arms), len(HORIZONS)), dtype=np.float64)
+    native_logits = {arm: np.empty(len(issue), dtype=np.float64) for arm in arms}
     for start in range(0, len(issue), score.prior.CHUNK):
         take = slice(start, min(start + score.prior.CHUNK, len(issue)))
         known, hit = score._first_turn_known(issue[take, None], score.LEADS_NS, mode[take, None],
                                             observed[take, None], event[take, None], through[take, None])
         score._add_support(totals, known, hit)
-        values = (None, np.zeros(len(codes[take]), dtype=np.float64), eta[take],
-                  shared["own_state"][take], eta[take] + shared["native"][take],
-                  side["own_state"][take], eta[take] + side["native"][take])
-        for j, (arm, z) in enumerate(zip(ARMS, values)):
+        values = (None, np.zeros(len(codes[take]), dtype=np.float64), eta[take], *_shifted_etas(eta, shared, side, take))
+        if cdf_vectors is not None:
+            values += _shifted_etas(eta, *cdf_vectors, take)
+        for j, (arm, z) in enumerate(zip(arms, values)):
             logits = (np.broadcast_to(global_curve, known.shape) if z is None else curve(z, codes[take], own))
             score._add_scores(totals, j, logits, known, hit)
             native_logits[arm][take] = logits[:, NATIVE]
 
-    leads, pooled = _proper_report(totals, len(issue), int((~mode).sum()))
+    leads, pooled = _proper_report(totals, len(issue), int((~mode).sum()), arms)
     known, hit = score._first_turn_known(issue, score.LEADS_NS[NATIVE], mode, observed, event, through)
     native = score._rank_report(native_logits, known, hit)
     native["support"] = block._support(len(issue), int(known.sum()), int((known & hit).sum()), int((~mode).sum()))
@@ -158,8 +174,42 @@ def verify_archived(report, archived_first_turn):
     return checks
 
 
-def _gains(group, ref, metrics, *, lower_better):
-    base, candidate = group["arms"][ref], group["arms"]["side_native"]
+def verify_hazard_archived(report, archived_report):
+    """Verify the seven immutable hazard-arm scores and native ranking metrics."""
+    actual = report["first_turn"]
+    old = archived_report
+    if "first_turn" in old:
+        _need(all(report[key] == old[key] for key in ("rows", "first_issue_ns", "last_issue_ns")),
+              "ARCHIVED_HAZARD_SCOPE")
+        old = old["first_turn"]
+    leads, old_leads = actual["by_lead_minutes"], old["by_lead_minutes"]
+    _need(set(leads) == set(old_leads) == {str(h) for h in HORIZONS}, "ARCHIVED_HAZARD_LEADS")
+    proper = ("NLL", "Brier", "NLL_sum", "Brier_sum")
+    ranked = (*RANK, "confusion_true_by_prediction_with_unresolved")
+
+    def compare(new, archived, label, native):
+        _need(new["support"] == archived["support"] and set(archived["arms"]) == set(ARMS),
+              "ARCHIVED_HAZARD_SUPPORT:" + label)
+        for arm in ARMS:
+            a, b = new["arms"][arm], archived["arms"][arm]
+            for key in proper:
+                _need(_same_sum(a[key], b[key]), "ARCHIVED_HAZARD_PROPER:" + label + ":" + arm + ":" + key)
+            if native:
+                for key in ranked:
+                    _need(a[key] == b[key], "ARCHIVED_HAZARD_RANK:" + label + ":" + arm + ":" + key)
+        return len(ARMS) * (len(proper) + (len(ranked) if native else 0))
+
+    checks = compare(actual["pooled"], old["pooled"], "pooled", False)
+    checks += sum(compare(leads[lead], old_leads[lead], lead, False) for lead in leads)
+    native, prior = actual["native_query"], old["native_query"]
+    checks += compare(native, prior, "native", True)
+    for side in ("UP", "DOWN", "UNKNOWN"):
+        checks += compare(native["by_issue_mode"][side], prior["by_issue_mode"][side], "native_" + side, True)
+    return checks
+
+
+def _gains(group, ref, candidate_arm, metrics, *, lower_better):
+    base, candidate = group["arms"][ref], group["arms"][candidate_arm]
     gains = {}
     for key in metrics:
         a, b = base[key], candidate[key]
@@ -172,7 +222,7 @@ def _groups(turn):
     return {**{scope: turn[scope] for scope in SCOPES}, **native["by_issue_mode"]}
 
 
-def _match_pooled(months, combined):
+def _match_pooled(months, combined, arms):
     _need(combined["rows"] == sum(month["rows"] for month in months.values())
           and combined["first_issue_ns"] == months[MONTHS[0]]["first_issue_ns"]
           and combined["last_issue_ns"] == months[MONTHS[-1]]["last_issue_ns"], "EXACT_POOLED_ROWS")
@@ -187,33 +237,32 @@ def _match_pooled(months, combined):
         parts = [group[name] for group in monthly_groups]
         _need(pooled["support"] == {key: sum(part["support"][key] for part in parts) for key in pooled["support"]},
               "EXACT_POOLED_SUPPORT:" + name)
-        for arm in ARMS:
+        for arm in arms:
             for field in ("NLL_sum", "Brier_sum"):
                 terms = [part["arms"][arm][field] for part in parts if part["arms"][arm][field] is not None]
                 _need(_same_sum(pooled["arms"][arm][field], sum(terms) if terms else None),
                       "EXACT_POOLED_SUM:" + name + ":" + arm + ":" + field)
 
 
-def development_gate(month_reports, pooled_report):
-    """Apply the predeclared 288-lead and native-query matched comparisons."""
+def _development_gate(month_reports, pooled_report, candidate, proper_refs, native_refs, arms):
     _need(set(month_reports) == set(MONTHS), "EXACT_FIVE_DEVELOPMENT_MONTHS")
-    _match_pooled(month_reports, pooled_report)
+    _match_pooled(month_reports, pooled_report, arms)
     combined = pooled_report["first_turn"]
     proper = {}
     for scope in SCOPES:
         proper[scope] = {}
-        for ref in PROPER_REFS:
-            tests = {month: _gains(month_reports[month]["first_turn"][scope], ref, PROPER, lower_better=True)
+        for ref in proper_refs:
+            tests = {month: _gains(month_reports[month]["first_turn"][scope], ref, candidate, PROPER, lower_better=True)
                      for month in MONTHS}
-            full = _gains(combined[scope], ref, PROPER, lower_better=True)
+            full = _gains(combined[scope], ref, candidate, PROPER, lower_better=True)
             passed = sum(row["pass"] for row in tests.values())
             proper[scope][ref] = {"pooled": full, "months": tests, "months_passed": passed,
                                   "pass": full["pass"] and passed >= MINIMUM_MONTHS}
     native = combined["native_query"]
     groups = {"pooled": native, **{side: native["by_issue_mode"][side] for side in ("UP", "DOWN")}}
-    native_proper = {name: {ref: _gains(group, ref, PROPER, lower_better=True) for ref in NATIVE_REFS}
+    native_proper = {name: {ref: _gains(group, ref, candidate, PROPER, lower_better=True) for ref in native_refs}
                      for name, group in groups.items()}
-    rank = {name: {ref: _gains(group, ref, RANK, lower_better=False) for ref in NATIVE_REFS}
+    rank = {name: {ref: _gains(group, ref, candidate, RANK, lower_better=False) for ref in native_refs}
             for name, group in groups.items()}
     proper_pass = (all(ref["pass"] for scope in proper.values() for ref in scope.values())
                    and all(ref["pass"] for group in native_proper.values() for ref in group.values()))
@@ -221,3 +270,15 @@ def development_gate(month_reports, pooled_report):
     return {"qualified": proper_pass and rank_pass, "proper_pass": proper_pass, "rank_pass": rank_pass,
             "minimum_months": MINIMUM_MONTHS, "proper": proper, "native_proper": native_proper,
             "rank": rank, "test_data_used": False}
+
+
+def development_gate(month_reports, pooled_report):
+    """Apply the predeclared matched comparisons for hazard-fit controls."""
+    return _development_gate(month_reports, pooled_report, "side_native", PROPER_REFS, NATIVE_REFS, ARMS)
+
+
+def cdf_development_gate(month_reports, pooled_report):
+    """Apply the predeclared matched comparisons for CDF-fit controls."""
+    return _development_gate(month_reports, pooled_report, "cdf_side_native",
+                             (*ARMS, "cdf_shared_native", "cdf_side_own_state"),
+                             (*RAW[:2], "cdf_side_own_state"), ALL_CDF_ARMS)
