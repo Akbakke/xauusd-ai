@@ -2353,6 +2353,55 @@ eller TEST. RESULT `0ce26892`, TERMINAL `40a3faa4`,
 SOURCE `1e9ee509`, FINAL `4400aff6`. Engangsadgangen
 er brukt.
 
+## H4 første vending med affin kalibrering av +240
+
+Samme 2025-vintage produserte de holdte 2025-prognosene
+og januar–mai-prognosene. Kandidat og egen nåtilstand
+fikk hvert sitt positive affine kart. Tapet var kjent
+binær +240-log loss, med eget nivåskift som nestet
+kontroll. Av 70 657 modne 2025-issues hadde 55 725 kjent
+utfall, 7 656 var høyresensurert uten treff og 7 276
+hadde ukjent start. Fiten ble lest tilbake før de
+28 335 senere utstedelsene ble åpnet.
+
+Hellingen på rå logit ble 1,605119 for kandidat og
+3,128317 for nåtilstand. Maks gradientrest var 1,21e−15.
+Rangorden, ties, AUC og begge AP-mål samsvarte eksakt
+med de rå armene, samlet og i kjente startretninger.
+Kandidatens nivåarm skiftet logit med +0,059015.
+
+| Januar–mai, 22 565 kjente utfall | Log loss | Brier | AUC |
+| --- | ---: | ---: | ---: |
+| Frossen prior | 0,632343 | 0,220219 | 0,500000 |
+| Matchet affin nåtilstand | 0,625619 | 0,217112 | 0,564755 |
+| Rå kandidat | 0,623641 | 0,216347 | 0,599257 |
+| Kandidat med nivåskift | 0,623021 | 0,216127 | 0,599257 |
+| Affin kandidat | 0,620544 | 0,215047 | 0,599257 |
+
+Mot rå kandidat vant den affine armen begge proper
+scores samlet og i januar, februar og mai. Mot hver av
+prior og affin nåtilstand vant den begge skårene og alle
+tre rangeringsmål samlet og innen både OPP- og NED-start.
+Begge skårene bedret seg mot affin nåtilstand samlet i
+fire måneder. I hver av de fem månedene tapte minst én
+startretning. Mot prior besto samlet og begge starter
+samtidig i to måneder. Hele utviklingsporten bestod ikke.
+
+I mars økte log loss fra 0,608100 til 0,611637 og Brier
+fra 0,208578 til 0,210381 mot rå kandidat. Kalibrert
+gjennomsnitt var 64,68 % ved 71,30 % observert, mot
+65,09 % i rå prognose. Kartet bedret samlet proper skår
+og løste fortsatt ikke nivåfeilen over måned og startside.
+
+45 historiske og 270 senere rå skårfelt ble gjenskapt.
+12 fokuserte tester besto. Fit og skår tok 14,58 s med
+1,36 GiB toppminne. Virkelig ny Windows/WSL-oppstart
+60 → 61, 554,29 s fra dispatch til kvalifisert tomgang
+etter Windows-vedlikehold og ClipSVC. Null native fit,
+forwards, senere fit eller TEST. RESULT `774bfb8e`,
+FREEZE `e771210a`, TERMINAL `4dcffc91`, SOURCE
+`90bb9885` og FINAL `2d0bc075`. Engangsadgangen er brukt.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -2385,9 +2434,12 @@ tap innen samme nåtilstand ved lik barvekt. Hold H4
 første vending og aktiv sluttretning som separate mål.
 Den matchede tellingen viser at en tredel av vinduene med
 bekreftet vending vender tilbake til opprinnelig retning.
-H4-vendingsrangeringen holdt innen samme uke og alle
-startretninger med lik positiv hendelsesvekt. Mars har
-fortsatt et målt kalibreringsavvik. Plan 004 målte
+H4-vendingsrangeringen holdt innen samme uke og begge
+startretninger med lik positiv hendelsesvekt. +240-kartet
+fra holdte 2025-prognoser bedret samlet proper skår.
+Begge startretninger besto fortsatt ikke samtidig mot
+matchet nåtilstand. Bevar frossen H4-kandidat og
+kalibreringsdiagnosen. Plan 004 målte
 første vending og QUIET på gjenbrukt juni-DEV mot en kausal
 nåtilstandsreferanse. Januar–mai-fasiten er nå projisert og
 hashbundet til den eksakte frosne fem-TF-cachen. Den direkte

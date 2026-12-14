@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
+    "current_activity": "H4_TURN_NATIVE_LEVEL_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
+      "current_stage": "H4_TURN_NATIVE_LEVEL_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2976,6 +2976,26 @@
         },
         "training_authorized": false
       },
+      "h4_turn_native_level_control": {
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "265a8decf8eec46478c254a60fdeb3dd02e4d7679b130935c4502eef72e56459"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_HOST_SCOPE.json",
+          "sha256": "58ab199b5446b44fcf1b789802fa17d053a8540d58701e899391aaecfef820d3"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_PLAN.json",
+          "sha256": "32339d9dbd5bb23917b4559b7329d92c599977d2af9d301d48828c1f6ddca50f"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4d2375a0aa94e290a0ac745813c8b1677846184b48b571d5a1fba82d29702993"
+        },
+        "training_authorized": false
+      },
       "known_limits": [
         "Full TRAIN primary price NLL/Brier remain worse despite weak within-month TRAIN rank and separate QUIET proper-score gains.",
         "Measured bias drift, selective same-panel regression, auxiliary-gradient dominance/conflict and local post-attention gate concentration are not isolated full causal explanations or useful feature importance.",
@@ -3292,7 +3312,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the H4 within-week and event-weighted ranking diagnosis and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+      "next_action": "Retain H4 native-point calibration evidence. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen proof and 252 usable D1 bars. Fit and trading stay closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3323,7 +3343,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T14:56:37.907739+00:00",
+      "observed_utc": "2026-12-14T15:16:14.551569+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3744,7 +3764,7 @@
         },
         "training_authorized": false
       },
-      "status": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
+      "status": "H4_TURN_NATIVE_LEVEL_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3891,16 +3911,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_H4_TURN_WEEK_RANK_20261214_001/TERMINAL.json",
-      "sha256": "40a3faa4ccfae5a5db6fc4f26ef0d06a9ab10d52f2a75834989df164f040defb"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "4dcffc915c18396d6c7c0e6fcc2377aa6f5f08340af58f21158b03f33245fb35"
     },
     "latest_terminal_evidence_gaps": [
       "Independent prospective evidence and economic value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Within-week H4 first-turn ranking at +240 on reused January-May 2026, by confirmed start and with overlapped positive events reweighted.",
+    "latest_terminal_evidence_scope": "Direct H4 +240 rank-preserving 2025 OOF calibration, scored on the original mature January\u2013May 2026 reused DEV cohort.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_H4_turn_week_rank",
-    "observed_utc": "2026-12-14T14:56:37.907739+00:00",
+    "latest_terminal_role": "frozen_H4_native_turn_calibration",
+    "observed_utc": "2026-12-14T15:16:14.551569+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4028,7 +4048,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
+    "status": "H4_TURN_NATIVE_LEVEL_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -5507,6 +5527,66 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/TERMINAL.json",
       "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"
+    }
+  },
+  "m5_h4_turn_native_level_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_FINAL.receipt.json",
+      "sha256": "2d0bc075474940b4fe504fe7775e40cf0d01155a49a0237b9e30c909eede80fb"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_SOURCE.receipt.json",
+      "sha256": "90bb98855c29a184cdabd19b71c9cb55047a77b91947e8d1c044afa3c666f76f"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/DIRECTION_PATH_TARGETS.npz",
+        "sha256": "d384f8af5f14fa2a3985efe664d06b1744b745eb84499fa2ca0a58709946cf57"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/HISTORY_ORDERED.npy",
+        "sha256": "3051520b452e9cf702e9da5aee2abbd3fc7f054e81714d05fd7f71214e5a553f"
+      }
+    ],
+    "freeze": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001/FROZEN_FIT.json",
+      "sha256": "e771210ad0febdbe9b58d80deb7ab6dd6dac77703b89151edb1cbf6c4dbfd687"
+    },
+    "later_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_PLAN.json",
+      "sha256": "32339d9dbd5bb23917b4559b7329d92c599977d2af9d301d48828c1f6ddca50f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001_PREFLIGHT.json",
+      "sha256": "6a7cc108d95c9af6419bd458ceb7a5f87c1071ea43de1c43e9bcf48a38a4c378"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001/RESULT.json",
+      "sha256": "774bfb8e1ae4224d41587686798fca67274ff1de4d381bae758c6eb9d49469b4"
+    },
+    "scientific_fit_authorized": false,
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_TURN_NATIVE_LEVEL_20261214_001/TERMINAL.json",
+      "sha256": "4dcffc915c18396d6c7c0e6fcc2377aa6f5f08340af58f21158b03f33245fb35"
     }
   },
   "m5_m15_frozen_joint_composition_20261214_001": {
@@ -7356,14 +7436,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the H4 within-week and event-weighted ranking diagnosis and the distinct target contracts. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
-  "observed_utc": "2026-12-14T14:56:37.907739+00:00",
+  "next_action": "Retain H4 native-point calibration evidence. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen proof and 252 usable D1 bars. Fit and trading stay closed.",
+  "observed_utc": "2026-12-14T15:16:14.551569+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "H4_TURN_WEEK_RANK_AUDIT_COMPLETE",
+  "status": "H4_TURN_NATIVE_LEVEL_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
