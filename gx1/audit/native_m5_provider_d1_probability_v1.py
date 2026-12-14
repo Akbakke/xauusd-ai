@@ -29,6 +29,12 @@ PLAN = ROOT.with_name(NAME + "_PLAN.json")
 SCOPE = ROOT.with_name(NAME + "_SCOPE.json")
 PARENT_RESULT = {"path": str(previous.ROOT / "RESULT.json"),
                  "sha256": "c15f7c30aecc646030b3b4bf79651b52a99217092e407c93fd7d17326c0c2559"}
+PARENT_TERMINAL = authority.PROVIDER_D1_ABORTED_BOOT.previous_terminal
+ABORTED_NAME = authority.PROVIDER_D1_ABORTED_BOOT.name
+ABORTED_PLAN = {"path": str(host.EVIDENCE / (ABORTED_NAME + "_PLAN.json")),
+                "sha256": "64cf090ba5b507531552ea4a96a6ee247d0707caa27816480762a0026e4c4503"}
+ABORTED_FINAL = {"path": str(host.EVIDENCE / (ABORTED_NAME + "_FINAL.receipt.json")),
+                 "sha256": "3a725724819ba62f29df0d0968ec201786e694bd3721dfca19fa6faf1d1c5d59"}
 PARENT_PLAN = {"path": str(previous.PLAN),
                "sha256": "9358a04eabbdb2457f67f3e8879a3a34cae8a651b8eb4b85bea13c3d856acc6a"}
 PARENT_ARCHIVES = {
@@ -55,7 +61,11 @@ def need(ok, detail):
 
 
 def scope():
-    terminal, parent = host.read(BOOT.previous_terminal), host.read(PARENT_RESULT)
+    stopped = host.read(BOOT.previous_terminal)
+    need(stopped["status"] == "FAILED_CONSUMED" and stopped["plan"] == ABORTED_PLAN
+         and stopped["error"] == "PROVIDER_D1_PROBABILITY_MATURE_BAR_BALANCED_SCALER"
+         and stopped["test_data_used"] is False, "EXACT_PRE_FIT_SCALER_FAILURE")
+    terminal, parent = host.read(PARENT_TERMINAL), host.read(PARENT_RESULT)
     plan = host.read(PARENT_PLAN)
     coverage = host.read(COVERAGE)
     observed = coverage["scores"]["paired_D1_truth"]
@@ -79,8 +89,10 @@ def scope():
         "schema_version": KEY, "role": "offline_cpu_bar_balanced_d1_provider_fit_and_frozen_later_score",
         "source_commit": host.git("rev-parse", "HEAD"),
         "sources": [host.file_ref(host.REPO / name) for name in SOURCES],
-        "postmortem": PARENT_RESULT, "postmortem_terminal": BOOT.previous_terminal,
-        "parent_result": PARENT_RESULT, "parent_terminal": BOOT.previous_terminal,
+        "postmortem": PARENT_RESULT, "postmortem_terminal": PARENT_TERMINAL,
+        "parent_result": PARENT_RESULT, "parent_terminal": PARENT_TERMINAL,
+        "aborted_plan": ABORTED_PLAN, "aborted_terminal": BOOT.previous_terminal, "aborted_final": ABORTED_FINAL,
+        "scaler_input_dtype": "F64 for weighted partial_fit to preserve the canonical F64 bar weights",
         "parent_plan": PARENT_PLAN, "parent_archives": PARENT_ARCHIVES,
         "provider_coverage": COVERAGE, "feature_reference": later.WARM_RESULT,
         "feature_reference_terminal": later.WARM_TERMINAL,
@@ -113,6 +125,7 @@ def build_plan(scope_ref, quality, boot):
 
 def comparators(plan):
     return (plan["parent_plan"], *plan["parent_archives"].values(), plan["provider_coverage"],
+            plan["aborted_plan"], plan["aborted_terminal"], plan["aborted_final"],
             plan["feature_reference"], plan["feature_reference_terminal"],
             plan["later_state_reference"], plan["later_state_terminal"])
 
@@ -135,7 +148,7 @@ def _scale_fit(X, fit, weights):
     batch = feature_fit.MODEL_CHUNK
     for start in range(0, len(fit), batch):
         span = slice(start, start + batch)
-        scaler.partial_fit(X[fit[span]], sample_weight=weights[span])
+        scaler.partial_fit(X[fit[span]].astype(np.float64), sample_weight=weights[span])
     need(np.isclose(scaler.n_samples_seen_, weights.sum(), rtol=1e-12, atol=0.0)
          and np.isfinite(scaler.mean_).all() and np.isfinite(scaler.scale_).all() and np.all(scaler.scale_ > 0),
          "MATURE_BAR_BALANCED_SCALER")
@@ -234,6 +247,7 @@ def run(binding, preflight):
         binding, preflight, boot_context=BOOT, build_expected_plan=build_plan)
     for phase, ref in plan["parent_archives"].items():
         previous.archive_verified(ref, plan["parent_plan"], phase)
+    shared.archive_verified(plan["aborted_final"], plan["aborted_plan"], "FINAL", name=ABORTED_NAME)
     provider_meta = {role: truth.validate_provider_d1_inputs(refs, role)
                      for role, refs in plan["provider_inputs"].items()}
     later_meta = later.validate_later_inputs(plan["later_inputs"])

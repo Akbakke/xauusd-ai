@@ -140,7 +140,7 @@ FIVE_TF_INTERACTION_BOOT = BootContext(
 )
 
 
-PROVIDER_D1_BOOT = BootContext(
+PROVIDER_D1_ABORTED_BOOT = BootContext(
     "M5_PROVIDER_D1_PROBABILITY_20261214_001",
     {"path": str(EVIDENCE / FIVE_TF_INTERACTION_BOOT.name / "TERMINAL.json"),
      "sha256": "29a64c0806a8193b7f570c5c2d825176918a130e6062a59932f69a88c04ef95e"},
@@ -150,18 +150,34 @@ PROVIDER_D1_BOOT = BootContext(
 )
 
 
+PROVIDER_D1_BOOT = BootContext(
+    "M5_PROVIDER_D1_PROBABILITY_20261214_002",
+    {"path": str(EVIDENCE / PROVIDER_D1_ABORTED_BOOT.name / "TERMINAL.json"),
+     "sha256": "9507070b03659e724bf1f91e7cc335b338645f98f60f97edfbb2802b2ca8b09d"},
+    {"path": str(PROVIDER_D1_ABORTED_BOOT.post_path),
+     "sha256": "f614a93b3f8c45217254f2603836a4ea4822a498ce4be2529905a9a0cf8be236"},
+    "provider_d1_probability_control",
+)
+
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
-                      FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_BOOT),
+                      FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
     previous_boot = host.read(context.previous_boot)
+    previous_complete = previous["status"] == "COMPLETE" and previous["exit_code"] == 0
+    provider_scaler_rejected = (
+        context == PROVIDER_D1_BOOT and previous["status"] == "FAILED_CONSUMED"
+        and previous["exit_code"] == 1 and previous["error_type"] == "ValueError"
+        and previous["error"] == "PROVIDER_D1_PROBABILITY_MATURE_BAR_BALANCED_SCALER"
+    )
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and previous["status"] == "COMPLETE" and previous["exit_code"] == 0
+         and (previous_complete or provider_scaler_rejected)
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
