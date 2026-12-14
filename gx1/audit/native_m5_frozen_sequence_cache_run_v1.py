@@ -21,7 +21,7 @@ from gx1.contracts import gx1_capped_execution_v1 as guards
 
 
 h = cpu.h
-NAME = "M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_001"
+NAME = "M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002"
 KEY, PREFIX = NAME.lower(), "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_CACHE"
 ROOT = h.EVIDENCE / NAME
 PLAN = ROOT.with_name(NAME + "_PLAN.json")
@@ -93,7 +93,7 @@ def validate_route(binding, preflight, environ, argv):
         expected_args.append("--preflight")
     need(argv[1:] == expected_args, "EXACT_WORKER_ARGUMENTS")
     expected = {PREFIX: "true", PREFIX + "_PLAN_JSON": str(PLAN), PREFIX + "_PLAN_SHA256": binding["sha256"],
-                "GX1_TRAINER_OUT_BUNDLE_DIR": str(ROOT), "GX1_TRAINER_ATTENDED_STAGE_REQUIRED": "false",
+                "GX1_TRAINER_ATTENDED_STAGE_REQUIRED": "false",
                 "GX1_POWER_BENCHMARK_SCOPE_JSON": "", "GX1_POWER_BENCHMARK_SCOPE_SHA256": ""}
     expected.update({"GX1_TRAINER_" + k: str(v) for k, v in GUARD_LIMITS.items()})
     need(all(environ.get(k) == v for k, v in expected.items())
