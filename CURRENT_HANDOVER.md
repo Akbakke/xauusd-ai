@@ -874,6 +874,49 @@ RESULT 14994f74, TERMINAL 8a7494b9,
 SOURCE 2381dad2 og FINAL 24c6b443.
 Én kjøring forbrukt. Porter lukket, TEST forseglet.
 
+## Matchet D1-fasitbytte, 14.12.2026
+
+Samme fryste D1-readout, rullende persistens og prior gjenskapte
+de opprinnelige arkivskårene i tre år og fem senere måneder.
+Første sammenligning endrer støtte. Deretter endres bare fasit
+på de samme radene til neste hele, modne UTC22-providerbar.
+Logits, kalendergrenser og vekter er identiske i fasitbyttet.
+Positivt fortegn betyr lavere retnings-log loss enn den fryste
+rullende persistensen.
+
+| Periode | Rullende, full støtte | Rullende, felles rader | Provider, felles rader | Rullende, lik barvekt | Provider, lik barvekt |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2023 | −0.02636 | −0.01102 | +0.01843 | −0.00619 | +0.01963 |
+| 2024 | −0.18313 | −0.20635 | −0.26290 | −0.19324 | −0.23865 |
+| 2025 | −0.05017 | −0.03806 | −0.04337 | −0.03234 | −0.04026 |
+| Jan–mai 2026 | −0.05810 | −0.05908 | −0.07280 | −0.01657 | −0.02570 |
+
+Senere hadde de 28 335 modne utstedelsene 10 102 kjente
+rullende sider og 16 169 kjente providersider. Den felles
+støtten hadde 6 936 utstedelser på 48 providerbarer. Fasit
+skiftet side på 1 341 utstedelser knyttet til 14 barer.
+Rullende D1 hadde null QUIET. Providerfasiten hadde 3 864
+QUIET på samme issue-populasjon. Begge UNKNOWN-rollene er
+rapportert separat.
+
+Lik issuevekt ga 0,00098 større log loss-tap mot persistens
+da støtten ble avgrenset. Selve fasitbyttet økte tapet med
+0,01373. Lik providerbarvekt ga 0,00912 større tap ved
+fasitbyttet. Brier og samlet AUC-gevinst ble også svekket
+mot persistens under begge vektinger. Lik barvekt ga
+log loss- og Brier-gevinst i februar og april på provider-
+fasiten, men tap samlet og bare april var positiv på alle
+fem retningsmål mot persistens. 2023 ble bedre på begge
+proper scores, mens 2024 og 2025 ble dårligere. Det er
+overføringsskår på en fryst rullende prognose. Egen
+provider-tilpasset D1-prognose vurderes separat.
+
+Arkivert støtte, eksakte rullende skårer og NLL/Brier-
+identitetene ble kontrollert. Jobbtid 105,7 s, minnetopp
+6,20 GiB, null fit og null native forwards. RESULT 0faa6853,
+TERMINAL cc063fbe, SOURCE a33fc0cc og
+FINAL dc8448a9. Én kjøring forbrukt, TEST forseglet.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -885,16 +928,16 @@ kvalifiserte ingen forbedret sideprognose. Bevar den frosne
 modellen. Native sekvenskonsum er nå målt i alle fem strømmer.
 De seks parede residual-fits er frosset og skåret. Bevar
 de målte M5/M15-gevinstene og det negative ordensutfallet.
-Blokkdiagnosen er ferdig. Neste avgrensede kontroll er
-om D1s mål og kjente støtte forklarer tapet. Hold ordnet
-readout og persistensprognosen frosset. Skår den rullende
-fasiten på hele støtten og på fysisk matchet felles støtte,
-og bytt kun fasiten til neste hele providerbar på de
-felles radene. Arkivert observabilitet viser 6 936 slike
-senere rader og 1 341 sideforskjeller. Vekting per utstedelse
-og per ekte providerbar, QUIET og UNKNOWN rapporteres
-separat. Det er en følsomhetskontroll av fasiten, uten refit.
-Ingen ny nyttelast eller fit er innrømmet.
+Blokk- og fasitbyttediagnosene er ferdige. En egen D1-
+sideprognose trenger providerfasit som læringsmål. Undersøk
+én matchet kontroll av representasjonsvalg under den samme
+barvektede sideoppgaven. Den fryste 2021-encoderens fem
+latente blokker kan gjenbrukes og sammenlignes med de
+genuine featurevariablene på felles post-donor-prefiks.
+Frys aktivitet og QUIET, barvekter, side-prior, persistens,
+solver og kjente utfall før eventuell admisjon. Krav til
+konvergens og samme senere DEV-vintage består. Ingen ny
+nyttelast eller fit er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

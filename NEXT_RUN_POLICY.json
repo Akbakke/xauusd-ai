@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_COMPLETE",
+    "current_activity": "D1_FROZEN_LABEL_SWAP_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_COMPLETE",
+      "current_stage": "D1_FROZEN_LABEL_SWAP_COMPLETE",
       "direction_path_work": {
         "alignment_source_review": {
           "path": "/home/andre2/src/GX1_CURRENT/docs/DIRECTION_PATH_ALIGNMENT_SOURCE_REVIEW_20261210.json",
@@ -2032,6 +2032,11 @@
           "H4",
           "D1"
         ],
+        "frozen_d1_common_label_swap_recovers_later_skill": false,
+        "frozen_d1_label_swap": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001/RESULT.json",
+          "sha256": "0faa68536bc0426d17fc0e54e27fe93df4174bf537470cdf7b6acaadca87739a"
+        },
         "frozen_native_sequence_block_effect": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_20261214_001/RESULT.json",
           "sha256": "14994f74e5323b0ebf6568f182b0fbb20b324ab856f20619888a8473db810e90"
@@ -2618,7 +2623,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use the completed five-by-five sensitivity evidence with frozen references. Qualify a matched no-fit D1 rolling/provider label-swap diagnostic on physically verified common issues, separating support selection from changing labels. No new fit or data access is admitted.",
+      "next_action": "Qualify one matched provider-D1 conditional-side contrast of frozen native five-TF representations versus genuine feature projections on identical post-donor mature prefixes with bar weights and frozen references. Hold the activity and QUIET probabilities fixed, require matched solver convergence, freeze before reused later DEV. No payload or fit is admitted and untouched prospective DEV still needs separately qualified source provenance.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2649,7 +2654,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T08:15:08.082807+00:00",
+      "observed_utc": "2026-12-14T08:23:23.598998+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3034,7 +3039,7 @@
         },
         "training_authorized": false
       },
-      "status": "FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_COMPLETE",
+      "status": "D1_FROZEN_LABEL_SWAP_COMPLETE",
       "threshold_selected_on_SCORE": false
     },
     "frozen_calendar_quiet_audit": {
@@ -3079,16 +3084,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_20261214_001/TERMINAL.json",
-      "sha256": "8a7494b9945580de1856cb8764002b642845cffbc4cc444c129150a818ab88c4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001/TERMINAL.json",
+      "sha256": "cc063fbeb1352829d4498369d502e997f2552e383d37feb4730469fc8c61df45"
     },
     "latest_terminal_evidence_gaps": [
-      "Fused readout dependence only; no raw TF exclusion, held-out DEV or economic qualification."
+      "Label sensitivity of rolling forecasts, no provider candidate qualification, independent DEV or economic evaluation."
     ],
-    "latest_terminal_evidence_scope": "Full archived replay and one fitted mean per fused representation block, each arm and timeframe, historical and reused later DEV.",
+    "latest_terminal_evidence_scope": "Frozen rolling D1 candidate, persistence and prior replayed on full rolling and same common rolling/provider labels, three historical years and reused Jan-May DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_native_five_tf_block_replay",
-    "observed_utc": "2026-12-14T08:15:08.082807+00:00",
+    "latest_terminal_role": "offline_frozen_d1_matched_label_swap",
+    "observed_utc": "2026-12-14T08:23:23.598998+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3216,7 +3221,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_COMPLETE",
+    "status": "D1_FROZEN_LABEL_SWAP_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -3247,6 +3252,40 @@
     "price_only_genuine_WARM_gradient_qualified": true,
     "separate_QUIET_TRAIN_proper_skill_measured": true,
     "useful_feature_TF_cooperation_proven": false
+  },
+  "m5_d1_frozen_label_swap_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001_FINAL.receipt.json",
+      "sha256": "dc8448a9be2dc8c4038456cc9a95ac6c7d737b9739a294a3802ca0d90b565329"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001_SOURCE.receipt.json",
+      "sha256": "a33fc0ccd91e7f1c06a668d3906deb20090d220b851fc583723a27bf491f2918"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001_PLAN.json",
+      "sha256": "d918be219621711e478d129614fb77044d5ee6874dc36a96b365940f1fd4c1cb"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001_PREFLIGHT.json",
+      "sha256": "0dc10e99a85dd54a9d8b5436a8b3a77213dea92255298352a663890613eecced"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001/RESULT.json",
+      "sha256": "0faa68536bc0426d17fc0e54e27fe93df4174bf537470cdf7b6acaadca87739a"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_FROZEN_LABEL_SWAP_20261214_001/TERMINAL.json",
+      "sha256": "cc063fbeb1352829d4498369d502e997f2552e383d37feb4730469fc8c61df45"
+    }
   },
   "m5_d1_h4_observability_20261213_001": {
     "FINAL_backup": {
@@ -5235,14 +5274,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use the completed five-by-five sensitivity evidence with frozen references. Qualify a matched no-fit D1 rolling/provider label-swap diagnostic on physically verified common issues, separating support selection from changing labels. No new fit or data access is admitted.",
-  "observed_utc": "2026-12-14T08:15:08.082807+00:00",
+  "next_action": "Qualify one matched provider-D1 conditional-side contrast of frozen native five-TF representations versus genuine feature projections on identical post-donor mature prefixes with bar weights and frozen references. Hold the activity and QUIET probabilities fixed, require matched solver convergence, freeze before reused later DEV. No payload or fit is admitted and untouched prospective DEV still needs separately qualified source provenance.",
+  "observed_utc": "2026-12-14T08:23:23.598998+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FROZEN_NATIVE_SEQUENCE_BLOCK_EFFECT_COMPLETE",
+  "status": "D1_FROZEN_LABEL_SWAP_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
