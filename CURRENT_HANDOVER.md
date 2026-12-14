@@ -877,6 +877,29 @@ RESULT 4c91b099, FROZEN_FITS 2ea64900,
 TERMINAL b4924e91, SOURCE 0760d165 og FINAL 59c23640.
 Én kjøring forbrukt. Porter lukket, TEST forseglet.
 
+### OPP og NED som egne sannsynligheter
+
+Arkivskårene `4c91b099` måler også P(OPP), P(NED) og
+P(QUIET) samlet på kjent treklassestøtte. M5 og M15
+vant i alle fem senere måneder mot både prior og
+persistens på joint log loss og Brier samt AUC og AP
+for hver av OPP og NED. M15 har 27 960 kjente utfall
+og 375 UNKNOWN fordelt på 63 aktiv/sideukjent og 312
+med ukjent aktivitet.
+
+M15s samlede gevinst mot persistens var 0,012071 i
+log loss og 0,010025 i Brier. AUC/AP-gevinst var
+0,039129/0,044584 for OPP og 0,038916/0,056233 for NED.
+Ved vekting med sammenlignbare par innen hver måned
+holdt AUC-gevinsten på 0,038690 og 0,038241.
+Aktivitetsprognosene var identiske med persistens.
+Mot ankervendt kontroll tapte den ordnede M15-armen
+AUC innen måned med 0,000026 og 0,000028 for OPP og
+NED. M15 vant alle seks skårer i to måneder mot
+frosne features og ingen mot ankervendt historikk.
+Dette avgrenser den målte gevinsten på gjenbrukt
+DEV. Urørt DEV gjenstår.
+
 ## Frosne representasjonsblokker, 14.12.2026
 
 Den komplette readouten gjenskapte alle arkivskårer eksakt.
@@ -1954,6 +1977,30 @@ FINAL `4d8cb236`. Boot 57 → 58 besto etter at Windows-
 vedlikehold og oppstartsprosesser gikk i ro. Forbrukt
 engangsadgang. Den uavhengige M15-vendingstesten og dens
 kildekrav består.
+
+## M15 QUIET med egen +15-koeffisient
+
+En arkivreduksjon satte tilbake bare den opprinnelige +15-skåren
+i kurven fra 288-armen. Siden støtte og fasit er de samme, kan
+tapssummen for akkurat ett punkt trekkes fra og erstattes eksakt.
+På januar–mai gir det log loss 0,304312 og Brier 0,081602 over
+hele kurven, bedre enn begge referanser samlet. Ved +15 taper
+gamlearmens log loss og Brier mot nåtilstand alle fem måneder,
+også samlet innen OPP- og NED-start. Den tredelte porten
+består 0/5 måneder mot nåtilstand og 1/5 mot prior.
+Kontrollen bruker arkivscore og gir ingen modellutvelgelse.
+
+Forhåndsbundet endring for å måle om målkonflikten kan reduseres:
+lær én koeffisientvektor bare for M15 QUIET +15 på de samme
+212 508 modne før-2025-issues. Behold frossen fem-TF-encoder,
+standardisering, fasit, eget tilstands-offset og L2=1.
+Behold eksakt 288-armens prognose på de øvrige 287 punktene.
+Kun +15-bidraget byttes i samlet tap. Gjenskap gammel +15
+og alle støtter før skåring. Sammenlign med begge frosne
+featurearmer, prior og nåtilstand, inkludert kjent OPP/NED
+og separat UNKNOWN. Bind 2025, samlet senere DEV og tre av fem
+måneder mot hver referanse før tilpasning. Gjenbrukt DEV
+gir utviklingsevidens.
 
 ## Neste avgrensede beslutning
 

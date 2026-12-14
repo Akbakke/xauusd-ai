@@ -11,10 +11,12 @@ from gx1.audit import native_m5_turn_quiet_readout_fit_v1 as original
 
 
 SCHEMA = "gx1_native_m5_m15_quiet_full_lead_fit_v1"
+NATIVE_LEAD_SCHEMA = "gx1_native_m5_m15_quiet_native_lead_fit_v1"
 TIMEFRAME = "M15"
 M15 = original.TIMEFRAMES.index(TIMEFRAME)
 QUIET_COLUMN = original.HEAD_ORDER.index(("quiet", TIMEFRAME))
 HORIZONS = original.reference_owner.HORIZONS
+NATIVE_LEAD_MINUTES = original.reference_owner.targets.DYNAMIC_TRANSITION_HORIZONS[M15]
 ARCHIVE_TOLERANCE = 1e-12
 
 
@@ -157,8 +159,10 @@ def _verify_anchor(archived, support, original_coef, reference):
           "REPRODUCED_ORIGINAL_ANCHOR_CERTIFICATE")
 
 
-def fit(latent, rows, labels, original_cell, *, deadline_seconds=original.base.FIT_DEADLINE_SECONDS):
-    """Refit only the shared M15 QUIET coefficient over known 5–1440 minute cells."""
+def fit(latent, rows, labels, original_cell, *, deadline_seconds=original.base.FIT_DEADLINE_SECONDS,
+        native_lead_only=False):
+    """Refit M15 QUIET over all known leads or only the canonical native lead."""
+    _need(type(native_lead_only) is bool, "EXACT_NATIVE_LEAD_VARIANT")
     _need(type(deadline_seconds) in (int, float) and np.isfinite(deadline_seconds)
           and deadline_seconds > original.base.CERTIFICATE_RESERVE_SECONDS, "DEADLINE")
     started = monotonic()
@@ -173,7 +177,12 @@ def fit(latent, rows, labels, original_cell, *, deadline_seconds=original.base.F
     )
     offsets, states, known, active = full_law
     anchor_law = (offsets[:, index], states, known[:, index], active[:, index])
-    full_support = _support(support["known_by_lead"], support["quiet_by_lead"])
+    objective_columns = slice(None)
+    if native_lead_only:
+        native = HORIZONS.index(NATIVE_LEAD_MINUTES)
+        objective_columns = slice(native, native + 1)
+    fit_law = (offsets[:, objective_columns], states, known[:, objective_columns], active[:, objective_columns])
+    fit_support = _support(support["known_by_lead"][objective_columns], support["quiet_by_lead"][objective_columns])
     anchor_support = _support(support["known_by_lead"][index], support["quiet_by_lead"][index])
     zero = np.zeros(design.shape[1], dtype=np.float64)
     anchor_original = _certify(design, prior_coefficient, anchor_law, anchor_support["known"], check_time, anchor=True)
@@ -184,14 +193,17 @@ def fit(latent, rows, labels, original_cell, *, deadline_seconds=original.base.F
     def objective(coefficient):
         nll = 0.0
         gradient = np.zeros_like(coefficient)
+        fit_offsets, fit_states, fit_known, fit_active = fit_law
         for take in original.base._blocks(len(design)):
             if monotonic() - started > deadline_seconds - original.base.CERTIFICATE_RESERVE_SECONDS:
                 raise TimeoutError("M15_QUIET_FULL_LEAD_FIT_WORKING_DEADLINE")
             matrix = design[take]
-            value, error = _working_terms(matrix @ coefficient, offsets[states[take]], known[take], active[take])
+            value, error = _working_terms(
+                matrix @ coefficient, fit_offsets[fit_states[take]], fit_known[take], fit_active[take],
+            )
             nll += value
             gradient += matrix.T @ error
-        mass = full_support["known"]
+        mass = fit_support["known"]
         ridge = 0.5 * original.base.L2 * np.dot(coefficient, coefficient)
         return float(nll / mass + ridge), gradient / mass + original.base.L2 * coefficient
 
@@ -203,32 +215,36 @@ def fit(latent, rows, labels, original_cell, *, deadline_seconds=original.base.F
     optimized = monotonic()
     coefficient = np.asarray(result.x, dtype=np.float64)
     _need(coefficient.shape == zero.shape and np.isfinite(coefficient).all(), "FINITE_FIT_COEFFICIENTS")
+    scope_name = "native_lead" if native_lead_only else "all_288"
+    candidate_name = "native_lead_fit" if native_lead_only else "full_lead_fit"
     reports = {
         "nine_anchors": {
             "support": anchor_support, "original": anchor_original, "offset_only": anchor_reference,
-            "full_lead_fit": _certify(design, coefficient, anchor_law, anchor_support["known"], check_time, anchor=True),
+            candidate_name: _certify(design, coefficient, anchor_law, anchor_support["known"], check_time, anchor=True),
         },
-        "all_288": {
-            "support": full_support,
-            "original": _certify(design, prior_coefficient, full_law, full_support["known"], check_time),
-            "offset_only": _certify(design, zero, full_law, full_support["known"], check_time),
-            "full_lead_fit": _certify(design, coefficient, full_law, full_support["known"], check_time),
+        scope_name: {
+            "support": fit_support,
+            "original": _certify(design, prior_coefficient, fit_law, fit_support["known"], check_time),
+            "offset_only": _certify(design, zero, fit_law, fit_support["known"], check_time),
+            candidate_name: _certify(design, coefficient, fit_law, fit_support["known"], check_time),
         },
     }
     working_gradient = np.asarray(result.jac, dtype=np.float64)
     _need(working_gradient.shape == coefficient.shape and np.isfinite(working_gradient).all(),
           "FINITE_WORKING_GRADIENT")
-    certificate = reports["all_288"]["full_lead_fit"]
+    certificate = reports[scope_name][candidate_name]
     gradient_passed = bool(certificate["normalized_gradient_inf_norm"] <= original.base.GRADIENT_TOLERANCE)
     working_agrees = bool(abs(certificate["objective"] - result.fun) <= ARCHIVE_TOLERANCE)
     _need(working_agrees, "INDEPENDENT_F64_OBJECTIVE_MATCH")
     for scope in reports.values():
-        scope["gain_vs_original"] = {k: scope["original"][k] - scope["full_lead_fit"][k] for k in ("NLL", "Brier")}
-        scope["gain_vs_offset_only"] = {k: scope["offset_only"][k] - scope["full_lead_fit"][k]
+        scope["gain_vs_original"] = {k: scope["original"][k] - scope[candidate_name][k] for k in ("NLL", "Brier")}
+        scope["gain_vs_offset_only"] = {k: scope["offset_only"][k] - scope[candidate_name][k]
                                         for k in ("NLL", "Brier")}
     finished = monotonic()
     return {
-        "schema_version": SCHEMA, "coefficients": coefficient.tolist(),
+        "schema_version": NATIVE_LEAD_SCHEMA if native_lead_only else SCHEMA,
+        **({"fitted_lead_minutes": [NATIVE_LEAD_MINUTES]} if native_lead_only else {}),
+        "coefficients": coefficient.tolist(),
         "coefficients_sha256": original.base.coefficient_sha256(coefficient),
         "converged": bool(result.success and gradient_passed),
         "diagnostics": reports, "archived_nine_anchor_certificate_reproduced": True,

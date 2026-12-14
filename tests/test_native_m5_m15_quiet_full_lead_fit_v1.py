@@ -73,3 +73,36 @@ def test_future_endpoint_and_original_certificate_are_required(case):
     tampered = {**old, "fit": {**old["fit"], "heads": {**heads, "quiet": {**heads["quiet"], "M15": wrong}}}}
     with pytest.raises(ValueError, match="REPRODUCED_ORIGINAL_ANCHOR_CERTIFICATE"):
         quiet.fit(x, rows, labels, {**cell, "fit": tampered})
+
+
+def test_native_lead_only_replays_anchors_and_certifies_exact_plus15_without_full_scans(case, monkeypatch):
+    x, rows, labels, cell = case
+    seen = []
+    certify = quiet._certify
+
+    def record(design, coefficient, law, known_count, check_time, *, anchor=False):
+        seen.append(law[0].shape[1])
+        return certify(design, coefficient, law, known_count, check_time, anchor=anchor)
+
+    monkeypatch.setattr(quiet, "_certify", record)
+    result = quiet.fit(x, rows, labels, cell, native_lead_only=True)
+    json.dumps(result, allow_nan=False)
+    assert result["schema_version"] == quiet.NATIVE_LEAD_SCHEMA
+    assert result["fitted_lead_minutes"] == [15]
+    assert result["converged"] and result["archived_nine_anchor_certificate_reproduced"]
+    assert seen == [9, 9, 9, 1, 1, 1]
+    assert set(result["diagnostics"]) == {"nine_anchors", "native_lead"}
+    query = result["diagnostics"]["native_lead"]
+    index = quiet.HORIZONS.index(15)
+    known = labels["state_activity_known"][:, quiet.M15, index]
+    active = labels["state_activity"][:, quiet.M15, index]
+    assert query["support"]["known_by_lead"] == [int(known.sum())]
+    assert query["support"]["positive_by_lead"] == [int((known & ~active).sum())]
+    assert result["coefficients"][0] > 0
+
+    changed = labels["state_activity"].copy()
+    other = np.setdiff1d(np.arange(len(quiet.HORIZONS)), quiet.original.QUIET_INDICES)
+    changed[:, quiet.M15, other] = False
+    contrast = quiet.fit(x, rows, {**labels, "state_activity": changed}, cell, native_lead_only=True)
+    assert contrast["coefficients"] == result["coefficients"]
+    assert contrast["diagnostics"] == result["diagnostics"]

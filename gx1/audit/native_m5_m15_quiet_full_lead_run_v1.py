@@ -4,6 +4,7 @@ import argparse
 import json
 import signal
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -44,6 +45,33 @@ SOURCES = tuple(dict.fromkeys((
     "gx1/audit/native_m5_m15_quiet_full_lead_fit_v1.py",
     *baseline.SOURCES, *readout.readout_sources(), *TESTS,
 )))
+NATIVE_TESTS = (*TESTS, "tests/test_native_m5_m15_quiet_native_lead_score_v1.py")
+NATIVE_SOURCES = (*SOURCES, "gx1/audit/native_m5_m15_quiet_native_lead_score_v1.py", NATIVE_TESTS[-1])
+FULL_FINAL = archive.replay.ref(NAME + "_FINAL.receipt.json",
+    "4d8cb2366b863735bf26ca712edeacac5e8ddc12046ae3db39761fefb5e090ec")
+FULL_FREEZE = archive.replay.ref(NAME + "/FROZEN_FIT.json",
+    "a2b0de51a12474cb5c3e47dd74f1d34bfa4a73e2162c47d42e47a953645cbbe3")
+
+
+@dataclass(frozen=True)
+class Study:
+    boot: authority.BootContext
+    native_lead_only: bool = False
+
+    @property
+    def root(self):
+        return h.EVIDENCE / self.boot.name
+
+    @property
+    def key(self):
+        return self.boot.name.lower()
+
+    def file(self, suffix):
+        return self.root.with_name(self.boot.name + "_" + suffix)
+
+
+ALL_LEADS = Study(BOOT)
+NATIVE_LEAD = Study(authority.M15_QUIET_NATIVE_LEAD_BOOT, native_lead_only=True)
 
 
 def need(ok, detail):
@@ -51,10 +79,10 @@ def need(ok, detail):
         raise ValueError("M15_QUIET_FULL_LEAD_" + detail)
 
 
-def scope_document():
+def scope_document(study=ALL_LEADS):
     commit = h.git("rev-parse", "HEAD")
     h.head_clear(commit)
-    previous = h.read(BOOT.previous_terminal)
+    previous = h.read(study.boot.previous_terminal)
     source = h.read(archive.PARENT_TERMINAL)
     old = h.read(source["plan"])
     refs = readout.inputs()
@@ -70,13 +98,13 @@ def scope_document():
     cell = fits["fits"][readout.LAST]
     need(cell["fit_rows"] == FIT_ROWS and cell["fit"]["fit"]["feature_width"] == WIDTH, "EXACT_FIT_GEOMETRY")
     matrices = refs["capture"]["representations"]
-    return {
-        "schema_version": KEY, "source_commit": commit,
-        "sources": [h.file_ref(h.REPO / name) for name in SOURCES],
+    scope = {
+        "schema_version": study.key, "source_commit": commit,
+        "sources": [h.file_ref(h.REPO / name) for name in (NATIVE_SOURCES if study.native_lead_only else SOURCES)],
         "inputs": refs, "target_inputs": old["target_inputs"], "axes_inputs": old["axes_inputs"],
         "fit_payloads": [refs["history_target"], matrices["HISTORY"]["ordered"]["file"]],
         "later_payloads": [refs["later_target"], matrices["LATER"]["ordered"]["file"]],
-        "parent_terminal": BOOT.previous_terminal, "parent_result": previous["result"],
+        "parent_terminal": study.boot.previous_terminal, "parent_result": previous["result"],
         "original_readout_plan": source["plan"], "original_readout_result": source["result"],
         "frozen_native_readout": archive.FROZEN_FIT, "fit_axis": cell["reference"]["fit_axis"],
         "fit_law": "Single M15 QUIET no-intercept 640-coordinate feature residual, archived 2025 prefix and scaler, "
@@ -91,10 +119,32 @@ def scope_document():
         "native_training_authorized": False, "TEST_authorized": False,
     }
 
+    if study.native_lead_only:
+        parent_plan = h.read(previous["plan"])
+        final = h.read(FULL_FINAL)
+        manifest = h.read(final["manifest"])
+        need(final["plan"] == manifest["plan"] == previous["plan"]
+             and all(sum(all(member[k] == v for k, v in exact.items()) for member in manifest["members"]) == 1
+                     for exact in (FULL_FREEZE, previous["result"], study.boot.previous_terminal))
+             and all(parent_plan[k] == scope[k] for k in ("inputs", "fit_axis", "axes_inputs", "fit_payloads",
+                  "later_payloads", "frozen_native_readout", "original_readout_result")),
+             "EXACT_ALL_LEAD_PARENT")
+        scope.update(
+            all_lead_final=FULL_FINAL, all_lead_freeze=FULL_FREEZE, fitted_lead_minutes=[15],
+            fit_law="Fit only the +15 minute M15 QUIET residual on the identical mature 2025 prefix with the "
+                    "frozen five-TF scaler, activity mask, own-state offset, mean Bernoulli log loss and L2=1. "
+                    "Use the previous all-288 coefficient on the other 287 horizons.",
+            decision="Require held 2025 and pooled reused January-May proper-score gains at +15 and across all "
+                     "288 leads and +15 rank gains in pooled, UP and DOWN against each frozen comparison. "
+                     "At least three of five months against each of anchor, all-288, prior and own state. "
+                     "Report UNKNOWN separately. No selection or independent qualification.",
+            fit_seconds=75,
+        )
+    return scope
 
-def build_plan(scope_ref, qualification, boot):
-    scope, q = h.read(scope_ref, SCOPE), h.read(qualification, BOOT.qual_path)
-    need(scope == scope_document() and q["scope"] == scope_ref and q["source_commit"] == scope["source_commit"]
+def build_plan(scope_ref, qualification, boot, *, study=ALL_LEADS):
+    scope, q = h.read(scope_ref, study.file("SCOPE.json")), h.read(qualification, study.boot.qual_path)
+    need(scope == scope_document(study) and q["scope"] == scope_ref and q["source_commit"] == scope["source_commit"]
          and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["cases_passed"] > 0
          and q["real_models_or_data_loaded"] is False, "EXACT_SOURCE_QUALIFICATION")
     return {**scope, "scope": scope_ref, "source_qualification": qualification, "boot": boot}
@@ -171,7 +221,16 @@ def passes(comparison, arm):
     return True
 
 
-def score_later(plan, original, updated, archived):
+def compare_readouts(labels, reference, etas, archived):
+    if len(etas) == 2:
+        return compare(labels, reference, *etas, archived["timeframes"]["M15"]["QUIET"])
+    from gx1.audit import native_m5_m15_quiet_native_lead_score_v1 as native_score
+
+    anchor, updated, all_lead = etas
+    return native_score.compare(labels, reference, anchor, all_lead, updated, archived)
+
+
+def score_later(plan, original, updated, archived, *, all_lead=None):
     refs = plan["inputs"]
     metadata = h.read(refs["later_result"])
     labels = archive.replay.load_arrays(refs["later_target"], metadata["target_archive"]["array_headers"],
@@ -182,32 +241,42 @@ def score_later(plan, original, updated, archived):
     months, mature = readout.later._monthly_maturity(issue, readout.PURGE_NS)
     need(mature.all() and len(issue) == metadata["capture_axis"]["rows"] == baseline.LATER_ROWS,
          "EXACT_MATURE_LATER_AXIS")
-    anchor, full = (baseline.residual(latent, use, cell) for cell in (original, updated))
+    cells = (original, updated) if all_lead is None else (original, updated, all_lead)
+    etas = tuple(baseline.residual(latent, use, cell) for cell in cells)
     support = metadata["support_by_month"]
-    pooled = compare(labels, original["reference"], anchor, full, archived["pooled"]["timeframes"]["M15"]["QUIET"])
+    pooled = compare_readouts(labels, original["reference"], etas, archived["pooled"])
     reports = {}
     for index, month in enumerate(readout.later.MONTHS, start=1):
         take = months == index
         need(int(take.sum()) == support[month]["issues"], "EXACT_MATURE_MONTH:" + month)
-        reports[month] = compare({k: v[take] for k, v in labels.items()}, original["reference"],
-                                 anchor[take], full[take], archived["months"][month]["timeframes"]["M15"]["QUIET"])
+        reports[month] = compare_readouts({k: v[take] for k, v in labels.items()}, original["reference"],
+                                          tuple(eta[take] for eta in etas), archived["months"][month])
     return {"pooled": pooled, "months": reports}
 
 
-def operation(binding, preflight):
+def operation(binding, preflight, study=ALL_LEADS):
     guard = readout.capture.payload_guard()
-    plan, policy, _, _, cap = shared.inspect_cpu_study(binding, preflight, boot_context=BOOT,
-                                                        build_expected_plan=build_plan)
-    gate = h.read(policy)[KEY]
+
+    def expected_plan(scope, qualification, boot):
+        return build_plan(scope, qualification, boot, study=study)
+
+    plan, policy, _, _, cap = shared.inspect_cpu_study(binding, preflight, boot_context=study.boot,
+                                                        build_expected_plan=expected_plan)
+    gate = h.read(policy)[study.key]
+    root, freeze_path = study.root, study.root / "FROZEN_FIT.json"
     need(all(gate[key] == plan[key] for key in ("fit_payloads", "later_payloads"))
          and gate["scientific_fit_authorized"] is not preflight and gate["selection_authorized"] is False
          and not guard["open_counts"] and guard["denied"] == DIRECTION_IO["denied_attempts"] == 0,
          "CLOSED_PAYLOAD_AND_EXACT_ADMISSION")
     shared.archive_verified(archive.PARENT_FINAL, plan["original_readout_plan"], "FINAL", name=readout.NAME)
+    if study.native_lead_only:
+        previous = h.read(study.boot.previous_terminal)
+        shared.archive_verified(plan["all_lead_final"], previous["plan"], "FINAL", name=NAME)
     if preflight:
-        return h.publish(PREFLIGHT, {"status": readout.PASS, "plan": binding, "execution": cap, "payload_opens": 0})
-    ROOT.mkdir()
-    claim = h.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy, "execution": cap})
+        return h.publish(study.file("PREFLIGHT.json"), {"status": readout.PASS, "plan": binding,
+                                                      "execution": cap, "payload_opens": 0})
+    root.mkdir()
+    claim = h.publish(root / "CLAIM.json", {"plan": binding, "policy": policy, "execution": cap})
 
     def timeout(_sig, _frame):
         raise TimeoutError("M15_QUIET_FULL_LEAD_DEADLINE")
@@ -219,74 +288,102 @@ def operation(binding, preflight):
         original = h.read(plan["frozen_native_readout"])["fits"][readout.LAST]
         guard["allowed"] = {ref["path"] for ref in plan["fit_payloads"]}
         latent, rows, fit_labels, held, held_labels = history_inputs(plan)
-        fit = control.fit(latent, rows, fit_labels, original, deadline_seconds=plan["fit_seconds"])
+        fit = control.fit(latent, rows, fit_labels, original, deadline_seconds=plan["fit_seconds"],
+                          native_lead_only=study.native_lead_only)
         before_later = dict(guard["open_counts"])
         need(set(before_later) == guard["allowed"] and guard["denied"] == 0, "HISTORY_ONLY_BEFORE_FREEZE")
         updated = changed_cell(original, fit)
-        freeze = h.publish(FREEZE, {"plan": binding, "claim": claim, "fit": fit, "axis": plan["fit_axis"],
-                                    "test_data_used": False, "original_freeze": plan["frozen_native_readout"]})
-        saved = h.read(freeze, FREEZE)
-        need(saved["fit"] == fit, "EXACT_FIT_READBACK")
-        archived = h.read(plan["original_readout_result"])
-        historical = compare(held_labels, original["reference"], baseline.residual(latent, held, original),
-                             baseline.residual(latent, held, updated),
-                             archived["historical"][readout.LAST]["timeframes"]["M15"]["QUIET"])
+        frozen = {"plan": binding, "claim": claim, "fit": fit, "axis": plan["fit_axis"],
+                  "test_data_used": False, "original_freeze": plan["frozen_native_readout"]}
+        if study.native_lead_only:
+            need(fit["schema_version"] == control.NATIVE_LEAD_SCHEMA
+                 and fit["fitted_lead_minutes"] == plan["fitted_lead_minutes"], "EXACT_NATIVE_FIT_LAW")
+            frozen.update(all_lead_freeze=plan["all_lead_freeze"], changed_lead_minutes=15)
+        freeze = h.publish(freeze_path, frozen)
+        need(h.read(freeze, freeze_path) == frozen, "EXACT_FIT_READBACK")
+        all_lead = None
+        if study.native_lead_only:
+            parent = h.read(plan["all_lead_freeze"], FREEZE)
+            previous = h.read(study.boot.previous_terminal)
+            archived = h.read(plan["parent_result"])
+            need(parent["plan"] == archived["plan"] == previous["plan"]
+                 and archived["freeze"] == plan["all_lead_freeze"]
+                 and parent["axis"] == plan["fit_axis"]
+                 and parent["original_freeze"] == plan["frozen_native_readout"]
+                 and parent["test_data_used"] is archived["test_data_used"] is False,
+                 "FROZEN_ALL_LEAD_REFERENCE")
+            all_lead = changed_cell(original, parent["fit"])
+            expected = archived["historical"]
+        else:
+            archived = h.read(plan["original_readout_result"])
+            expected = archived["historical"][readout.LAST]
+        cells = (original, updated) if all_lead is None else (original, updated, all_lead)
+        etas = tuple(baseline.residual(latent, held, cell) for cell in cells)
+        historical = compare_readouts(held_labels, original["reference"], etas, expected)
         del latent, fit_labels, held_labels
         guard["allowed"] = {ref["path"] for ref in plan["later_payloads"]}
-        later = score_later(plan, original, updated, archived["later"])
+        later = score_later(plan, original, updated, archived["later"], all_lead=all_lead)
         opened = (*plan["fit_payloads"], *plan["later_payloads"])
         guard["allowed"] = {ref["path"] for ref in opened}
         need(set(guard["open_counts"]) == guard["allowed"] and guard["denied"] == DIRECTION_IO["denied_attempts"] == 0
              and all(h.file_ref(Path(ref["path"])) == ref for ref in opened)
-             and h.file_ref(PLAN) == binding and h.file_ref(h.POLICY) == policy and h.file_ref(FREEZE) == freeze,
+             and h.file_ref(study.file("PLAN.json")) == binding and h.file_ref(h.POLICY) == policy
+             and h.file_ref(freeze_path) == freeze,
              "INPUT_PLAN_POLICY_BOOKENDS")
         authority.require_current_boot(plan["boot"], source_commit=plan["source_commit"],
-                                       source_qualification=plan["source_qualification"], context=BOOT)
+                                       source_qualification=plan["source_qualification"], context=study.boot)
         h.head_clear(plan["source_commit"])
         peak = int((Path(cap["cgroup_path"]) / "memory.peak").read_text())
         need(0 < peak <= cap["memory_max"], "CAPPED_PEAK")
+        competitors = (*score.FIXED, "all_288") if study.native_lead_only else score.FIXED
         decisions = {arm: {"historical_pass": passes(historical, arm), "pooled_pass": passes(later["pooled"], arm),
                            "months_passed": [m for m, report in later["months"].items() if passes(report, arm)]}
-                     for arm in score.FIXED}
+                     for arm in competitors}
         qualified = all(d["historical_pass"] and d["pooled_pass"] and len(d["months_passed"]) >= 3
                         for d in decisions.values())
-        result = h.publish(ROOT / "RESULT.json", {"plan": binding, "claim": claim, "freeze": freeze,
+        result = h.publish(root / "RESULT.json", {"plan": binding, "claim": claim, "freeze": freeze,
             "historical": historical, "later": later, "decisions": decisions, "reused_dev_qualified": qualified,
             "fit_calls": 1, "later_fit_calls": 0,
             "native_forwards": 0, "native_fit_calls": 0, "test_data_used": False, "payload_opens": guard["open_counts"],
             "history_opens": before_later, "seconds": time.monotonic() - started, "job_cgroup_peak_bytes": peak})
         end = readout.terminal.terminal_document(binding, claim, result=result)
     except BaseException as error:
-        h.publish(ROOT / "TERMINAL.json", readout.terminal.terminal_document(binding, claim, error=error))
+        h.publish(root / "TERMINAL.json", readout.terminal.terminal_document(binding, claim, error=error))
         raise
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, handler)
-    return h.publish(ROOT / "TERMINAL.json", end)
+    return h.publish(root / "TERMINAL.json", end)
 
 
-def archive_phase(binding, phase):
+def archive_phase(binding, phase, study=ALL_LEADS):
     h.capped()
-    plan = h.read(binding, PLAN)
+    root = study.root
+    freeze_path = root / "FROZEN_FIT.json"
+    plan = h.read(binding, study.file("PLAN.json"))
     h.head_clear(plan["source_commit"])
     if phase == "SOURCE":
         refs = [binding, plan["scope"], plan["source_qualification"], *plan["sources"], archive.PARENT_FINAL,
-                *authority.boot_archive_refs(plan["boot"], context=BOOT)]
+                *authority.boot_archive_refs(plan["boot"], context=study.boot)]
+        if study.native_lead_only:
+            refs.append(plan["all_lead_final"])
     else:
-        ref = h.file_ref(ROOT / "TERMINAL.json")
+        ref = h.file_ref(root / "TERMINAL.json")
         end = h.read(ref)
         policy = h.read(end["claim"])["policy"]
         need(end["plan"] == binding and end["test_data_used"] is False and h.file_ref(h.POLICY) == policy,
              "EXACT_TERMINAL_POLICY")
-        gate = h.read(policy)[KEY]
-        refs = [binding, ref, end["claim"], policy, gate["SOURCE_backup"], gate["preflight"], h.file_ref(RUN_LOG)]
-        if FREEZE.is_file():
-            refs.append(h.file_ref(FREEZE))
+        gate = h.read(policy)[study.key]
+        refs = [binding, ref, end["claim"], policy, gate["SOURCE_backup"], gate["preflight"],
+                h.file_ref(study.file("RUN.log"))]
+        if freeze_path.is_file():
+            refs.append(h.file_ref(freeze_path))
         if end["status"] == "COMPLETE":
             refs.append(end["result"])
     members = {h.typed(ref): ref for ref in refs}
     need(len(members) == len(refs), "EXACT_ARCHIVE_MEMBERS")
-    return authority.write_local_archive(NAME, KEY, phase, binding, members, shared.archive_paths(phase, name=NAME))
+    return authority.write_local_archive(study.boot.name, study.key, phase, binding, members,
+                                         shared.archive_paths(phase, name=study.boot.name))
 
 
 def main():
@@ -294,29 +391,34 @@ def main():
     host_phases = ("inspect-pre", "dispatch", "inspect-post")
     parser.add_argument("phase", choices=("scope", "host-scope", *host_phases, "plan", "SOURCE", "preflight", "run", "FINAL"))
     parser.add_argument("--sha256")
+    parser.add_argument("--native-lead-only", action="store_true")
     args = parser.parse_args()
+    study = NATIVE_LEAD if args.native_lead_only else ALL_LEADS
+    boot_context = study.boot
+    plan_path = study.file("PLAN.json")
+    scope_path = study.file("SCOPE.json")
     phase = args.phase
     if phase in ("preflight", "run"):
-        result = operation({"path": str(PLAN), "sha256": args.sha256}, phase == "preflight")
+        result = operation({"path": str(plan_path), "sha256": args.sha256}, phase == "preflight", study)
     elif phase in ("SOURCE", "FINAL"):
-        result = archive_phase({"path": str(PLAN), "sha256": args.sha256}, phase)
+        result = archive_phase({"path": str(plan_path), "sha256": args.sha256}, phase, study)
     else:
         cap = h.capped()
         commit = h.git("rev-parse", "HEAD")
         h.head_clear(commit)
         if phase == "scope":
-            result = h.publish(SCOPE, scope_document())
+            result = h.publish(scope_path, scope_document(study))
         elif phase == "host-scope":
-            q = h.file_ref(BOOT.qual_path)
-            need(h.read(q)["scope"] == h.file_ref(SCOPE), "EXACT_SCOPE_QUALIFICATION")
-            result = h.publish(BOOT.scope_path, authority.build_scope(commit, q, context=BOOT))
+            q = h.file_ref(boot_context.qual_path)
+            need(h.read(q)["scope"] == h.file_ref(scope_path), "EXACT_SCOPE_QUALIFICATION")
+            result = h.publish(boot_context.scope_path, authority.build_scope(commit, q, context=boot_context))
         elif phase in host_phases:
-            result = authority.boot_phase(phase, {"path": str(BOOT.scope_path), "sha256": args.sha256},
-                                          commit, cap, context=BOOT)
+            result = authority.boot_phase(phase, {"path": str(boot_context.scope_path), "sha256": args.sha256},
+                                          commit, cap, context=boot_context)
         else:
-            scope_ref, q, boot = (h.file_ref(p) for p in (SCOPE, BOOT.qual_path, BOOT.post_path))
-            authority.require_current_boot(boot, source_commit=commit, source_qualification=q, context=BOOT)
-            result = h.publish(PLAN, build_plan(scope_ref, q, boot))
+            scope_ref, q, boot = (h.file_ref(p) for p in (scope_path, boot_context.qual_path, boot_context.post_path))
+            authority.require_current_boot(boot, source_commit=commit, source_qualification=q, context=boot_context)
+            result = h.publish(plan_path, build_plan(scope_ref, q, boot, study=study))
     print(json.dumps(result, sort_keys=True), flush=True)
 
 
