@@ -1425,6 +1425,45 @@ ingen fit, native forwards eller TEST. RESULT 8028ee6b,
 TERMINAL fcb21b71, SOURCE bf985766 og FINAL 45fa2f5c.
 Én kjøring forbrukt. Porter lukket.
 
+## Første M15 QUIET-nivåfit på historiske prognoser
+
+Én logit-offset per horisont ble tilpasset separat for
+den frosne native modellen og den frosne nåtilstandsarmen.
+Begge brukte de samme 70 657 modne OOF-issues fra 2025,
+med samme aktivitetsfasit og enhetsvekt på kvadratisk
+straff i summert log loss. Alle fem TF, native residual,
+normalisering og 2025-grunnrater var frosset. Første
+vending beholdt tidligere kandidat. Alle 288 horisonter
+per arm besto den uavhengige F64-gradientkontrollen.
+Fit ble lest tilbake som immutabel før senere data åpnet.
+
+| Januar–mai DEV, M15 QUIET | Log loss, alle 288 | Brier, alle 288 | Log loss, +15 min | Brier, +15 min |
+| --- | ---: | ---: | ---: | ---: |
+| Frossen native | 0,313180 | 0,083985 | 0,299242 | 0,083132 |
+| Native med offset | 0,299386 | 0,080467 | 0,291917 | 0,080379 |
+| Nåtilstand med samme offsetfamilie | 0,297561 | 0,080037 | 0,293456 | 0,080192 |
+
+Native offset senket snittprognosen over hele domenet
+fra 14,65 % til 10,88 %, ved 8,74 % observert QUIET.
+Ved +15 minutter holdt AUC seg på 0,65782 mot 0,61276
+for nåtilstandsarmen med offset. AUC og begge AP-mål slo
+alle avtalte referanser i samlet støtte og ved både
+OPP- og NED-start. Ukjent startretning ble rapportert
+separat med uendret aktivitetsfasit. Mot den kalibrerte
+nåtilstandsarmen besto native begge proper scores i
+null av fem måneder på hele domenet og én av fem ved
++15 minutter. Rangeringen besto, og proper-score-porten
+stanset kandidaten. Uavhengig DEV gjenstår.
+
+Fit og skåring tok 34,02 s på CPU med 3,33 GiB toppminne.
+Åtte fokuserte tester besto. 12 201 arkivmålinger ble
+avstemt. Ny fysisk Windows-boot 51 → 52, verifisert
+WSL-identitet, POSTBOOT 0fd397a1. Null native fit,
+native forwards, senere fit eller TEST. RESULT 69f2af0c,
+FROZEN_OFFSETS 947001ff, TERMINAL c8d53642, SOURCE
+528a1553 og FINAL cae1433c. Én kjøring forbrukt.
+Treningsportene er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1470,8 +1509,11 @@ M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
 Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
-Det målte skiftet innen samme nåtilstand og horisont
-binder neste kalibreringskontroll til presist mål og horisont.
+M15-QUIETs frosne nivåfit reduserte skjevheten. Den
+matchede nåtilstandsarmen beholdt beste proper scores
+over hele domenet. Bevar rangeringen og avgrens videre
+kalibreringsdiagnose til de observerte avvikene etter
+nivåfit, med fast horisont, fasit og kausal nåtilstand.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Kjøringsportene er lukket.
