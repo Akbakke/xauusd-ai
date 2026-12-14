@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_QUIET_NATIVE_AFFINE_COMPLETE",
+    "current_activity": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "M15_QUIET_NATIVE_AFFINE_COMPLETE",
+      "current_stage": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2177,6 +2177,22 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/RESULT.json",
           "sha256": "7b6042d95133bb7129b72818b42ee1b48326dd9c19b2297095645b2de4046281"
         },
+        "m15_frozen_joint_composition": {
+          "frozen_logit_identities": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/FROZEN_LOGIT_IDENTITIES.json",
+            "sha256": "c1980c7bdfa2a5e367439d4ac4f3c3164b55013a64715c49f85a503a0766c0ec"
+          },
+          "independent_prospective_development": false,
+          "original_five_tf_pooled_score_replayed": true,
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/RESULT.json",
+            "sha256": "071ffc7e18b01039dcd5cb88f9bfb671e9964a751eea1eb861c9e54b3b97a41e"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/TERMINAL.json",
+            "sha256": "5aa308c33af59990182022ba2b4188ff5d9e7389d05c3843576f2edbbeff24e5"
+          }
+        },
         "m15_quiet_blend_fit": {
           "freeze": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_BLEND_20261214_001/FROZEN_BLEND.json",
@@ -3276,7 +3292,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the matched +15 and full-domain M15 QUIET evidence and frozen first-turn candidate. Independent confirmation requires a TEST-disjoint prospective source with actual first-seen provenance and 252 usable D1 bars. All fitting and payload execution gates are closed.",
+      "next_action": "Retain the exact frozen side/activity composition evidence. Independent confirmation still needs a separate admitted TEST-disjoint source with actual first-seen provenance and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3307,7 +3323,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T14:04:46.784748+00:00",
+      "observed_utc": "2026-12-14T14:29:04.862946+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3728,7 +3744,7 @@
         },
         "training_authorized": false
       },
-      "status": "M15_QUIET_NATIVE_AFFINE_COMPLETE",
+      "status": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3875,16 +3891,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_NATIVE_AFFINE_20261214_001/TERMINAL.json",
-      "sha256": "eee867a06ae23d7d73ee2272c170592b1b5eb4fd84b527fcf633156e2dc05650"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/TERMINAL.json",
+      "sha256": "5aa308c33af59990182022ba2b4188ff5d9e7389d05c3843576f2edbbeff24e5"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective development and economics remain unproven."
+      "Independent prospective generalization and economic evidence remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Rank-preserving M15 QUIET +15 maps fitted on mature 2025 OOF; exact archived strong references and 287 retained endpoints.",
+    "latest_terminal_evidence_scope": "Exact five-TF archive replay plus matched M15 SIDE and QUIET composition on common mature January-May development rows.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_m15_quiet_all_leads_matched_2025_prefix",
-    "observed_utc": "2026-12-14T14:04:46.784748+00:00",
+    "latest_terminal_role": "frozen_M15_joint_activity_composition",
+    "observed_utc": "2026-12-14T14:29:04.862946+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4012,7 +4028,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "M15_QUIET_NATIVE_AFFINE_COMPLETE",
+    "status": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -5405,6 +5421,45 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_H4_PROBABILITY_CALIBRATION_20261214_001/TERMINAL.json",
       "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"
+    }
+  },
+  "m5_m15_frozen_joint_composition_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001_FINAL.receipt.json",
+      "sha256": "9cf8a80ec36408365bca099a01e86d6fbcc8dafa575f0bd2f825baf42076a89c"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001_SOURCE.receipt.json",
+      "sha256": "ac6dddb45edaf4885658e481b9cc7073b6d99f063dd90dff85d5c62c1d4f2635"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "frozen_logit_identities": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/FROZEN_LOGIT_IDENTITIES.json",
+      "sha256": "c1980c7bdfa2a5e367439d4ac4f3c3164b55013a64715c49f85a503a0766c0ec"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001_PLAN.json",
+      "sha256": "e51519364f10287d24bca47d7d09c663076c39df56b20de23e5286e9072195a1"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001_PREFLIGHT.json",
+      "sha256": "b63f0e5aa8853fbd0aa1e5046e835c9d49b4cca13363afe8d1eae5a7fce4927b"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/RESULT.json",
+      "sha256": "071ffc7e18b01039dcd5cb88f9bfb671e9964a751eea1eb861c9e54b3b97a41e"
+    },
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_FROZEN_JOINT_COMPOSITION_20261214_001/TERMINAL.json",
+      "sha256": "5aa308c33af59990182022ba2b4188ff5d9e7389d05c3843576f2edbbeff24e5"
     }
   },
   "m5_m15_quiet_blend_20261214_001": {
@@ -7215,14 +7270,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the matched +15 and full-domain M15 QUIET evidence and frozen first-turn candidate. Independent confirmation requires a TEST-disjoint prospective source with actual first-seen provenance and 252 usable D1 bars. All fitting and payload execution gates are closed.",
-  "observed_utc": "2026-12-14T14:04:46.784754+00:00",
+  "next_action": "Retain the exact frozen side/activity composition evidence. Independent confirmation still needs a separate admitted TEST-disjoint source with actual first-seen provenance and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+  "observed_utc": "2026-12-14T14:29:04.862946+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_QUIET_NATIVE_AFFINE_COMPLETE",
+  "status": "M15_FROZEN_JOINT_COMPOSITION_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

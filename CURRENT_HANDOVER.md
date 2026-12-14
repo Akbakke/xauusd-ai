@@ -24,6 +24,13 @@ måneder. Den strengeste tidligere referansen har fortsatt
 lavere samlet Brier. De øvrige 287 punktene bruker frossen
 288-arm.
 
+Den matchede M15 +15-sammenstillingen gjenskapte de gamle
+skårene på alle fem tidsrammer. Med frossen ordnet side og
+affin QUIET slo M15 både prior og persistens på samlet
+log loss, Brier og rangering for OPP og NED i alle fem
+gjenbrukte måneder. Mot likt kalibrert nåtilstand var
+resultatet blandet. Urørt utviklingsbekreftelse gjenstår.
+
 ## Målt forklaring på OPP-skjevheten
 
 I juni-DEV valgte den frosne TRAIN-prioren OPP for alle kjente
@@ -2205,6 +2212,45 @@ regnskap på grunn av de 63 aktive radene med ukjent
 side. Den parede kontrollen måler også Brier og
 klassevis rangering. Gjenbrukt DEV gir diagnose; ingen
 modell eller terskel velges med denne kontrollen.
+
+Kontrollen kjørte på samme Windows-boot uten fit eller
+encoderforwards. Logitidentitetene for alle fem native
+punkter ble lest tilbake før framtidige målmedlemmer ble
+dekodet. Ny projeksjon og skårer gjenskapte original
+samlet kandidat, prior, persistens og støtte eksakt på
+alle fem tidsrammer. Begge affine QUIET-referanser ble
+avstemt på de samme aktivitetspunktene.
+
+| Felles M15 +15 på 27 960 løste utfall | Log loss | Brier | AUC OPP | AUC NED | AUC QUIET |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frossen prior | 0,939320 | 0,579048 | 0,500000 | 0,500000 | 0,500000 |
+| Frossen persistens | 0,899719 | 0,551818 | 0,605694 | 0,621772 | 0,614301 |
+| Ordnet side, opprinnelig aktivitet | 0,887648 | 0,541794 | 0,644823 | 0,660688 | 0,614301 |
+| Ordnet side, affin egen-tilstand | 0,880781 | 0,537313 | 0,647638 | 0,663021 | 0,614236 |
+| Ordnet side, affin feature-QUIET | 0,875968 | 0,536744 | 0,648804 | 0,662781 | 0,709210 |
+
+Mot persistens ble log loss 0,023751 lavere og Brier
+0,015075 lavere. AP steg 0,047894 for OPP og 0,057395
+for NED. Begge proper scores og begge AUC/AP-par var
+bedre i 5/5 måneder mot både prior og persistens.
+Når ordnet side ble holdt fast, ga byttet til affin
+feature-QUIET +0,011680 i log loss-gevinst og
++0,005050 i Brier. Begge skårene bedret seg i 5/5
+mot opprinnelig aktivitet, og alle seks mål i 2/5.
+De betingede sideskårene var eksakt uendret. Mot
+affin egen-tilstand beholdt feature-QUIET samlet
+gevinst på 0,004813 log loss og 0,000569 Brier.
+Begge proper scores bedret seg i 4/5. NED-AUC falt
+0,000240 samlet; alle seks mål bedret seg i 2/5.
+Log loss-effektene fra side og aktivitet summerte
+eksakt innen F64-avrunding.
+
+23,84 s under 4 GiB-grensen, målt topp 2,59 GiB.
+21 fokuserte tester før kjøring. RESULT `071ffc7e`,
+LOGITIDENTITETER `c1980c7b`, TERMINAL `5aa308c3`,
+SOURCE `ac6dddb4` og FINAL `9cf8a80e`. Engangsadgangen
+er brukt. TEST forseglet. Det sammensatte forsøket
+gjelder M15 +15 på gjenbrukt DEV.
 
 ## Neste avgrensede beslutning
 
