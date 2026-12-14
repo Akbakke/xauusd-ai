@@ -15,6 +15,19 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Operatørpresisering 14.12.2026 om automatisk omstart
+
+Når en kildekvalifisert GX1-plan krever fersk fysisk Windows-boot, starter
+integrator maskinen på nytt automatisk med ordinær, ikke-tvungen Windows-
+omstart og uten ny bekreftelse. Før omstart verifiseres tomgang for alle
+prosjektjobber, prosjektlåser og GPU-beregninger. Aktiv oppdatering,
+installasjon, omstart eller uavklart vertstilstand stenger omstart.
+
+Ved forhåndskontrollen kan verifisert inaktivt, ventende standard Windows-
+vedlikehold stå i kø. Etter omstart må den ordinære helvertkontrollen bestå
+og ny boot, WSL-tilgang, uendret kilde og intakte artefakter bekreftes før
+admisjon. De øvrige kjøringsvaktene og eksakt engangsadmisjon består.
+
 ## Operatørpresisering 12.12.2026 om lokal arkivering
 
 Brukeren godkjente verifisert arkiv på den eksisterende disken i gx1-3090.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -140,7 +141,7 @@ FIVE_TF_INTERACTION_BOOT = BootContext(
 
 
 PROVIDER_D1_BOOT = BootContext(
-    "M5_PROVIDER_D1_PROBABILITY_20261213_001",
+    "M5_PROVIDER_D1_PROBABILITY_20261214_001",
     {"path": str(EVIDENCE / FIVE_TF_INTERACTION_BOOT.name / "TERMINAL.json"),
      "sha256": "29a64c0806a8193b7f570c5c2d825176918a130e6062a59932f69a88c04ef95e"},
     {"path": str(FIVE_TF_INTERACTION_BOOT.post_path),
@@ -194,7 +195,88 @@ def closed_policy(scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
     return ref
 
 
-def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
+# Registered Windows maintenance identities. The XML must match both the
+# inventory and a fresh scheduler query, with no current execution instance.
+QUEUED_WINDOWS_MAINTENANCE = {
+    (r"\Microsoft\Windows\DiskDiagnostic" + "\\", "Microsoft-Windows-DiskDiagnosticDataCollector"):
+        "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96",
+    (r"\Microsoft\Windows\RecoveryEnvironment" + "\\", "VerifyWinRE"):
+        "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6",
+}
+TASK_VISIBILITY_PS = r"""
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = [Security.Principal.WindowsPrincipal]::new($identity)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'ADMIN_TASK_INSTANCE_VISIBILITY_REQUIRED'
+}
+$scheduler = New-Object -ComObject Schedule.Service
+$scheduler.Connect()
+$rows = @(foreach ($target in $targets) {
+    $task = Get-ScheduledTask -TaskPath $target.path -TaskName $target.name
+    $reg = $scheduler.GetFolder($target.path.TrimEnd([char]92)).GetTask($target.name)
+    $xml = Export-ScheduledTask -TaskPath $task.TaskPath -TaskName $task.TaskName
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $digest = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($xml))).Replace('-', '').ToLowerInvariant()
+    } finally { $sha.Dispose() }
+    $instances = $reg.GetInstances(0).Count
+    $hidden_or_visible = @($scheduler.GetRunningTasks(1) | Where-Object { $_.Path -eq $reg.Path }).Count
+    @{
+        path = [string]$task.TaskPath; name = [string]$task.TaskName; xml_sha256 = $digest
+        state = [string]$task.State; registered_state = [int]$reg.State
+        registered_path = [string]$reg.Path
+        instances = [int]$instances; running_including_hidden = [int]$hidden_or_visible
+    }
+})
+ConvertTo-Json -InputObject $rows -Compress
+"""
+
+
+def prereboot_queue_targets(blockers, observation):
+    """Return exact inactive-maintenance candidates or leave the full list blocking."""
+    targets = []
+    for row in blockers:
+        if not isinstance(row, dict) or row.get("where") != "windows_scheduled_task":
+            return []
+        key = (row.get("path"), row.get("name"))
+        digest = QUEUED_WINDOWS_MAINTENANCE.get(key)
+        if (digest is None or row.get("xml_sha256") != digest or row.get("project_reference") is not False
+                or row.get("identity_proven") is not True or row.get("state") != "Queued"
+                or row.get("running_instances") != [] or {k: v for k, v in row.items() if k != "where"}
+                not in observation["windows"]["scheduled_tasks"]):
+            return []
+        targets.append({"path": key[0], "name": key[1], "xml_sha256": digest})
+    return targets
+
+
+def verify_queued_maintenance(targets, observed):
+    need(type(observed) is list and len(observed) == len(targets), "QUEUE_OBSERVATION_COVERAGE")
+    for target, measured in zip(targets, observed):
+        need(all(measured.get(k) == v for k, v in target.items())
+             and measured.get("registered_path") == target["path"] + target["name"]
+             and measured.get("state") == "Queued" and measured.get("registered_state") == 2
+             and type(measured.get("instances")) is int and measured["instances"] == 0
+             and type(measured.get("running_including_hidden")) is int
+             and measured["running_including_hidden"] == 0, "QUEUE_INACTIVE_IDENTITY_REQUIRED")
+
+
+def observe_queued_maintenance(targets):
+    script = "$targets = ConvertFrom-Json @'\n" + json.dumps(targets) + "\n'@\n" + TASK_VISIBILITY_PS
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    measured = subprocess.run(
+        ["/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+         "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True, timeout=30,
+    )
+    observed = json.loads(measured.stdout, object_pairs_hook=host.json_pairs)
+    verify_queued_maintenance(targets, observed)
+    return {"method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+            "observed_utc": host.stamp(), "tasks": observed}
+
+
+def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT, prereboot=False):
     path = host.typed(collector_ref)
     need(host.file_ref(path) == collector_ref, "EXACT_COLLECTOR_BEFORE")
     call = subprocess.run([sys.executable, "-B", str(path)], cwd=REPO, stdin=subprocess.DEVNULL,
@@ -202,6 +284,12 @@ def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
     need(host.file_ref(path) == collector_ref, "EXACT_COLLECTOR_AFTER")
     observation = json.loads(call.stdout, object_pairs_hook=host.json_pairs)
     boot, blockers = host.clear_inventory(observation, collector_ref)
+    maintenance = None
+    if prereboot and blockers:
+        targets = prereboot_queue_targets(blockers, observation)
+        if targets:
+            maintenance = observe_queued_maintenance(targets)
+            blockers = []
     if blockers:
         compact = [{k: x[k] for k in ("name", "where", "unclassified_pid", "root_visibility")
                     if k in x} if isinstance(x, dict) else x for x in blockers]
@@ -209,7 +297,7 @@ def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
         host.publish(context.host_root / name, {"scope": scope_ref, "boot": boot, "observed_utc": host.stamp(),
                                         "blockers": compact, "observation": observation})
         raise ValueError("H1_LINEAR_HOST_INVENTORY_BLOCKED " + json.dumps(compact))
-    return boot, observation
+    return boot, observation, maintenance
 
 
 def identity(phase, scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
@@ -237,21 +325,21 @@ def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CON
     context.host_root.mkdir(exist_ok=True)
     if phase == "inspect-pre":
         need(not context.pre_path.exists() and not context.intent_path.exists(), "FRESH_PRE_INSPECTION")
-        boot, observation = observe(scope["collector"], scope_ref, context=context)
+        boot, observation, maintenance = observe(scope["collector"], scope_ref, context=context, prereboot=True)
         previous = host.read(scope["previous_boot"])["after"]
         need(boot["physical_windows_boot_id"] >= previous["physical_windows_boot_id"], "NO_BOOT_ROLLBACK")
         host.head_clear(source_commit)
         closed_policy(scope_ref, context=context)
         return host.publish(context.pre_path, {**identity("pre", scope_ref, source_commit, context=context), "boot": boot,
                                       "observation": observation, "ready": True, "observed_utc": host.stamp(),
-                                      "capped_execution": cap})
+                                      "nonexecuting_maintenance": maintenance, "capped_execution": cap})
     if phase == "dispatch":
         need(not context.intent_path.exists() and not context.dispatch_path.exists(), "ONE_DISPATCH")
         pre_ref = host.file_ref(context.pre_path)
         pre = host.read(pre_ref, context.pre_path)
         need(all(pre[k] == v for k, v in identity("pre", scope_ref, source_commit, context=context).items())
              and pre["ready"] is True, "BOUND_PRE_INSPECTION")
-        boot, observation = observe(scope["collector"], scope_ref, context=context)
+        boot, observation, maintenance = observe(scope["collector"], scope_ref, context=context, prereboot=True)
         need(boot == pre["boot"] == host.current_live_boot(), "PRE_BOOT_CONFIRMED")
         host.head_clear(source_commit)
         policy_ref = closed_policy(scope_ref, context=context)
@@ -260,7 +348,7 @@ def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CON
                   "retry_authorized": False, "pre_inspection": pre_ref}
         intent_ref = host.publish(context.intent_path, {**identity("intent", scope_ref, source_commit, context=context), **common,
                                   "observed_utc": host.stamp(), "policy": policy_ref, "observation": observation,
-                                  "capped_execution": cap})
+                                  "nonexecuting_maintenance": maintenance, "capped_execution": cap})
         call = subprocess.run(host.COMMAND, stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
         ref = host.publish(context.dispatch_path, {**identity("dispatch", scope_ref, source_commit, context=context), **common,
                            "observed_utc": host.stamp(), "intent": intent_ref, "returncode": call.returncode,
@@ -270,7 +358,7 @@ def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CON
         return ref
     need(phase == "inspect-post" and not context.post_path.exists(), "FRESH_POST_INSPECTION")
     pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit, context=context)
-    boot, observation = observe(scope["collector"], scope_ref, context=context)
+    boot, observation, _ = observe(scope["collector"], scope_ref, context=context)
     need(host.advances(pre["boot"], boot) and boot == host.current_live_boot()
          and host.utc(dispatch["observed_utc"]) < host.utc(boot["event_utc"]) <= host.utc(observation["completed_utc"]),
          "NEW_PHYSICAL_WINDOWS_AND_WSL_BOOT")
