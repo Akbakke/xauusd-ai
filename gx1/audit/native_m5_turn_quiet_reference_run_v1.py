@@ -25,8 +25,8 @@ from gx1.audit import native_m5_turn_quiet_score_v1 as scorer
 from gx1.contracts import market_state_native_m5_targets_v1 as target
 
 host = authority.host
-BOOT = authority.TURN_QUIET_REFERENCE_BOOT
-NAME = BOOT.name
+ORIGINAL = authority.TURN_QUIET_REFERENCE_BOOT
+NAME = "M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_003"
 KEY = NAME.lower()
 ROOT = host.EVIDENCE / NAME
 SCOPE = ROOT.with_name(NAME + "_SCOPE.json")
@@ -38,11 +38,9 @@ PASS = "PREFLIGHT_PASS_NO_PAYLOAD_NO_REFERENCE_FIT"
 TRAIN = "M5_DIRECTION_FULL_DAY_DATA_20261210_001"
 JUNE = "M5_PRICE_FACT_AUX0_MATCHED_DEV_20261212_002"
 REVIEW = "M5_PRICE_FACT_AUX0_CONTROL_REVIEW_20261213_001.json"
-H4 = authority.H4_STATE_LEVEL_BOOT
 LOGITS = ("direction_path_activity_logit", "direction_path_first_turn_hazard_logit")
 AXES = ("issue_ns", "source_rows")
-FIT_KEYS = reference.FIT_KEYS
-JUNE_KEYS = (*FIT_KEYS, "first_event_id")
+JUNE_KEYS = (*reference.FIT_KEYS, "first_event_id")
 SOURCE_PATHS = (
     "gx1/audit/native_m5_turn_quiet_reference_run_v1.py",
     "gx1/audit/native_m5_turn_quiet_reference_v1.py",
@@ -73,16 +71,17 @@ def ref(leaf, sha):
     return {"path": str(host.EVIDENCE / leaf), "sha256": sha}
 
 
-PARENT_TERMINAL = ref(H4.name + "/TERMINAL.json",
-                      "bc7d729aa484033be4354c9f4f72d96d4c263a497a6acf8437f9a85fe69aab65")
-PARENT_FINAL = ref(H4.name + "_FINAL.receipt.json",
-                   "409beb694874eedaa83c07e5a1cd63dd965689604983cf94ba55586550c06ee2")
-PARENT_BOOT = ref(H4.name + "_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
-                  "40e32e3379ab38ce3aad3bd44fdf484044f54bd1dca21beb9c21a518f59594a9")
-PARENT_SCOPE = ref(H4.name + "_HOST_SCOPE.json",
-                   "1b642123b5ac6a4e386aac7f203040adacad5144c0e33291294d266617d50c8c")
-BLOCKED = ref("M5_FULL_DAY_TURN_QUIET_REFERENCE_20261214_001_PHYSICAL_REBOOT/BLOCKED_20261214T093318018947Z.json",
-              "b3e3cfd6dc2cc3564b41c36686c2c6d6a6236ca54e1746bf75cb2b067084bead")
+PARENT_TERMINAL = ref(ORIGINAL.name + "/TERMINAL.json",
+                      "6a039a26f78f4e27512451353d3cbe8310a3e524db7e9c4ed41201dca0c8e9a4")
+PARENT_FINAL = ref(ORIGINAL.name + "_FINAL.receipt.json",
+                   "05494b48b43be68f6b8a6d311e82a90a6ad6452173f94df9f77db87c2b0d23b0")
+PARENT_BOOT = ref(ORIGINAL.name + "_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+                  "72b8bfd1b460185204ba3e7bbc5fb65bfebf0c79fa29a56adb84149902e94b2d")
+PARENT_SCOPE = ref(ORIGINAL.name + "_HOST_SCOPE.json",
+                   "d426b57211b8119fb73e286812ff436ca5900f9dc871a22889c787590df2a78f")
+FROZEN_REFERENCE = ref(ORIGINAL.name + "/FROZEN_REFERENCE.json",
+                       "279c7013213d5fdc3936d95ed7818229576eca2108a89f2fee98c0ed48cc4516")
+IDLE_CONTEXT = authority.BootContext(NAME, PARENT_TERMINAL, PARENT_BOOT, KEY)
 
 
 def read_parent(name, term, final):
@@ -121,18 +120,25 @@ def prepare():
     train_npz = tr["direction_path_target_arrays"]
     june_npz = later["target_arrays"]
     review = ref(REVIEW, "d57fe62507bf957986689e4f4f6d6b1b21a646b972c7532e7cf453b0acc74a1b")
-    producer = host.read(PARENT_TERMINAL)
+    parent = host.read(PARENT_TERMINAL)
+    old_plan = host.read(parent["plan"])
+    old_claim = host.read(parent["claim"])
+    producer = host.read(FROZEN_REFERENCE)
+    frozen = producer["reference"]
+    observation = host.read(PARENT_BOOT)
     collector = host.read(PARENT_SCOPE)["collector"]
-    blocked = host.read(BLOCKED)
-    need(blocked["boot"]["physical_windows_boot_id"] == host.read(PARENT_BOOT)["after"]["physical_windows_boot_id"]
-         and blocked["observation"]["source"] == collector
-         and {x["name"] for x in blocked["blockers"]} == {entry[1] for entry in authority.QUEUED_WINDOWS_MAINTENANCE}
-         and all(x["where"] == "windows_scheduled_task" for x in blocked["blockers"]),
-         "EXACT_UNCLAIMED_IDLE_BLOCKER")
     need(host.file_ref(host.typed(collector)) == collector, "PINNED_READINESS_COLLECTOR")
-    need(producer["status"] == "COMPLETE" and producer["exit_code"] == 0
-         and producer["source_unchanged"] is True and producer["test_data_used"] is False,
-         "EXACT_H4_PARENT")
+    need(parent["status"] == "FAILED_CONSUMED" and parent["exit_code"] == 1 and parent["error_type"] == "KeyError"
+         and parent["error"] == "'known_negative_windows'" and parent["test_data_used"] is False
+         and observation["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED" and observation["scope"] == PARENT_SCOPE
+         and old_plan["boot_proof"] == PARENT_BOOT and old_claim["boot"] == observation["after"]
+         and producer["claim"] == parent["claim"] and producer["plan"] == old_claim["plan"] == parent["plan"]
+         and old_plan["inputs"]["payloads"] == {"TRAIN": train_npz, "JUNE_targets": june_npz,
+                                                "JUNE_prediction": pred["arrays"]}
+         and frozen["native_fit_calls"] == 0 and frozen["test_data_used"] is False
+         and frozen["fit_axis"]["common_mature_issue_rows"] == 354285
+         and frozen["fit_axis"]["last_target_maturity_ns"] < frozen["fit_axis"]["fit_cutoff_ns"] == axis.FIT_END_NS,
+         "EXACT_PRESERVED_TRAIN_FREEZE_AND_REPORT_FAILURE")
     for members, items in (
         (train_members, (tr["direction_path_target_certificate"], tr["direction_path_fit_statistics"], train_npz)),
         (later_members, (later["target_certificate"], later["score"], june_npz, pred["arrays"])),
@@ -153,11 +159,12 @@ def prepare():
     for key in AXES:
         need(train_cert["array_headers"][key]["sha256"] == prior[key + "_sha256"]
              and june_cert["array_headers"][key] == pred["array_headers"][key], "BOUND_ISSUE_AND_SOURCE_AXES")
-    bindings = {"payloads": {"TRAIN": train_npz, "JUNE_targets": june_npz, "JUNE_prediction": pred["arrays"]},
+    bindings = {"payloads": {"JUNE_targets": june_npz, "JUNE_prediction": pred["arrays"]},
                 "metadata": [*train_meta, *later_meta, tr["direction_path_target_certificate"],
                              tr["direction_path_fit_statistics"], later["target_certificate"], later["score"],
-                             PARENT_TERMINAL, PARENT_FINAL, PARENT_SCOPE, BLOCKED, collector],
-                "archived_score_check": review, "collector": collector}
+                             PARENT_TERMINAL, parent["plan"], parent["claim"], PARENT_FINAL, PARENT_SCOPE,
+                             PARENT_BOOT, FROZEN_REFERENCE, collector],
+                "archived_score_check": review, "collector": collector, "frozen_reference": FROZEN_REFERENCE}
     return bindings, train_cert, june_cert, prior, pred["array_headers"], review
 
 
@@ -169,10 +176,10 @@ def scope_document():
             "inputs": bindings, "timeframes": list(target.TIMEFRAMES),
             "horizons_minutes": list(target.DIRECTION_PATH_STATE_HORIZONS),
             "question": "Do original frozen full-day heads improve reversal and QUIET over a causal own-state reference?",
-            "reference": "Whole 2021–2025 prefix with common strict +1440-minute maturity. Discrete first-turn "
-                         "risk and event bins, separate endpoint QUIET mask, canonical five causal states, "
-                         "Laplace +1 and +2 counts and prefix-global fallback for unsupported cells. "
-                         "Freeze the table before either June payload is opened.",
+            "reference": "Re-use immutable TRAIN reference frozen by the consumed predecessor before June. "
+                         "Whole 2021–2025 prefix with strict +1440-minute maturity, discrete first-turn "
+                         "risk and event bins, separate endpoint QUIET, canonical five causal states, "
+                         "Laplace +1 and +2 counts and prefix-global fallback for unsupported cells.",
             "replay": "Original June 2026 reused development forecasts only. Compare own-state, matched prefix "
                       "global prior, and archived unconditional TRAIN prior. Same mature/censored truth and "
                       "all 288 queries. AUC/AP both outcomes, Brier/log loss, event deduplication and known-negative "
@@ -180,9 +187,9 @@ def scope_document():
             "decision": "Report full-domain pooled proper gains and count of both-proper lead wins, "
                         "plus native-lead AUC and AP in both classes. Report one-class rank support and unknown truth separately. "
                         "Reused June comparison is diagnostic only.",
-            "requires_fresh_physical_boot": True,
+            "required_boot_proof": PARENT_BOOT,
             "deadline_seconds": 300, "class": "audit", "memory": "4G", "swap": "512M",
-            "maximum_invocations": 1, "reference_fit_calls": 1,
+            "maximum_invocations": 1, "reference_fit_calls": 0,
             "native_training_authorized": False, "TEST_authorized": False}
 
 
@@ -194,22 +201,19 @@ def build_plan():
     need(scope == scope_document() and proof["scope"] == scope_ref and proof["source_commit"] == scope["source_commit"]
          and proof["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and proof["cases_passed"] > 0 and proof["real_payloads_opened"] is False, "QUALIFIED_SCOPE")
-    post = host.file_ref(BOOT.post_path)
-    authority.require_current_boot(post, source_commit=scope["source_commit"],
-                                   source_qualification=qualification, context=BOOT)
-    return {**scope, "scope": scope_ref, "source_qualification": qualification, "boot_proof": post}
+    return {**scope, "scope": scope_ref, "source_qualification": qualification, "boot_proof": PARENT_BOOT}
 
 
 def validate_policy(policy, binding, preflight):
     work = policy["current_work"]
     inner = work["direction_low_adverse_work"]
     gate = policy[KEY]
-    parent = policy[H4.name.lower()]
+    parent = policy[ORIGINAL.name.lower()]
     need(all(policy[k] is False for k in host.FLAGS) and inner["TEST_authorized"] is False
-         and parent["status"] == "COMPLETE_CONSUMED" and parent["terminal"] == work["latest_terminal"] == PARENT_TERMINAL
-         and parent["FINAL_backup"] == PARENT_FINAL
+         and parent["status"] == "FAILED_CONSUMED" and parent["terminal"] == work["latest_terminal"] == PARENT_TERMINAL
+         and parent["FINAL_backup"] == PARENT_FINAL and parent["frozen_reference"] == FROZEN_REFERENCE
          and gate["plan"] == binding and gate["status"] == ("PREPARED" if preflight else "ADMITTED_ONE_USE")
-         and gate["execution_authorized"] == gate["reference_fit_authorized"] == (not preflight)
+         and gate["execution_authorized"] == (not preflight) and gate["reference_fit_authorized"] is False
          and gate["remaining_invocations"] == int(not preflight)
          and gate["native_training_authorized"] is gate["TEST_authorized"] is gate["relaunch_authorized"] is False,
          "EXACT_CLOSED_MODEL_POLICY")
@@ -278,7 +282,12 @@ def verify_archived(result, saved, payloads, rows):
         actual = got["arms"]["model"]
         tied_report(actual, previous["first_turn"], got["support"]["known_count"])
         need(np.isclose(actual["AUC"], previous["first_turn_AUC"], rtol=1e-10, atol=1e-12)
-             and all(actual["event_capture"][k] == v for k, v in previous["unique_events"].items()),
+             and {
+                 "known_negative_windows": got["support"]["negative_count"],
+                 "unique_eligible_event_count": got["event_universe"]["unique_eligible_event_count"],
+                 "false_alert_known_windows": actual["event_capture"]["false_alert_known_windows"],
+                 "unique_captured_event_count": actual["event_capture"]["unique_captured_event_count"],
+             } == previous["unique_events"],
              "ARCHIVED_TURN_RANK_AND_EVENTS:" + tf)
         checks["first_turn_native"] += 1
         for lead, row in data["per_lead"].items():
@@ -328,12 +337,17 @@ def operation(binding, preflight):
     gate = validate_policy(host.read(policy_ref), binding, preflight)
     shared.archive_verified(gate["SOURCE_backup"], binding, "SOURCE", name=NAME)
     parent = host.read(PARENT_TERMINAL)
-    shared.archive_verified(PARENT_FINAL, parent["plan"], "FINAL", name=H4.name)
+    shared.archive_verified(PARENT_FINAL, parent["plan"], "FINAL", name=ORIGINAL.name)
+    backup = host.read(PARENT_FINAL)
+    members = host.read(backup["manifest"])["members"]
+    need(sum(all(item[k] == value for k, value in FROZEN_REFERENCE.items()) for item in members) == 1,
+         "FROZEN_REFERENCE_PHYSICALLY_ARCHIVED")
     bindings, tr, june, prior, prediction_headers, review = prepare()
     archived_prior = prior_logits(prior)
     need(bindings == plan["inputs"] and not guard["open_counts"] and guard["denied"] == 0, "PAYLOADS_CLOSED")
     if preflight:
-        boot, observation, _ = authority.observe(bindings["collector"], binding, context=BOOT)
+        IDLE_CONTEXT.host_root.mkdir(exist_ok=True)
+        boot, observation, _ = authority.observe(bindings["collector"], binding, context=IDLE_CONTEXT)
         need(boot == host.read(plan["boot_proof"])["after"], "EXACT_RECOVERY_BOOT")
         return host.publish(PREFLIGHT, {"status": PASS, "plan": binding, "boot": boot, "observation": observation,
                                         "execution": cap, "payloads_opened": 0, "reference_fit_calls": 0})
@@ -353,36 +367,26 @@ def operation(binding, preflight):
     began = time.monotonic()
     try:
         payloads = bindings["payloads"]
-        fit_file = payloads["TRAIN"]
-        guard["allowed"] = {fit_file["path"]}
-        train = load_arrays(fit_file, tr["array_headers"], FIT_KEYS)
-        need(train["issue_ns"][0] >= tr["lower_ns"] and train["issue_ns"][-1] < tr["fit_cutoff_ns"], "TRAIN_SCOPE")
-        frozen = reference.fit_reference(train, tr["fit_cutoff_ns"])
-        del train
-        marker = host.publish(ROOT / "FROZEN_REFERENCE.json", {"plan": binding, "claim": claim, "reference": frozen})
-        need(host.read(marker)["reference"] == frozen and set(guard["open_counts"]) == guard["allowed"]
-             and guard["denied"] == 0, "EXACT_TRAIN_FREEZE_BEFORE_JUNE")
-        history_opens = dict(guard["open_counts"])
-        guard["allowed"] = {payloads[k]["path"] for k in ("JUNE_targets", "JUNE_prediction")}
+        frozen = host.read(FROZEN_REFERENCE)["reference"]
+        guard["allowed"] = {item["path"] for item in payloads.values()}
         targets = load_arrays(payloads["JUNE_targets"], june["array_headers"], JUNE_KEYS)
         prediction = load_arrays(payloads["JUNE_prediction"], prediction_headers, (*AXES, *LOGITS))
         validate_june_axis(targets, prediction, june)
         outcome = scorer.score_june(targets, prediction, archived_prior, frozen, june["observation_cutoff_ns"])
         same_archived = verify_archived(outcome, host.read(review), payloads, june["rows"])
-        guard["allowed"].add(fit_file["path"])
         need(set(guard["open_counts"]) == guard["allowed"] and guard["denied"] == DIRECTION_IO["denied_attempts"] == 0
              and all(host.file_ref(Path(item["path"])) == item for item in payloads.values()), "EXACT_READONLY_INPUTS")
         host.head_clear(plan["source_commit"])
         need(host.file_ref(host.POLICY) == policy_ref and host.file_ref(PLAN) == binding
-             and host.file_ref(ROOT / "FROZEN_REFERENCE.json") == marker
+             and host.file_ref(Path(FROZEN_REFERENCE["path"])) == FROZEN_REFERENCE
              and host.current_live_boot() == boot, "EXACT_UNCHANGED_BOOKENDS")
         peak = int((Path(cap["cgroup_path"]) / "memory.peak").read_text())
         need(0 < peak <= cap["memory_max"], "CAPPED_MEMORY")
-        result = host.publish(ROOT / "RESULT.json", {"plan": binding, "claim": claim, "frozen_reference": marker,
+        result = host.publish(ROOT / "RESULT.json", {"plan": binding, "claim": claim, "frozen_reference": FROZEN_REFERENCE,
             "evaluation": outcome, "decision_summary": decision_summary(outcome),
             "verified_archived_scores": same_archived,
-            "history_opens_before_freeze": history_opens, "payload_opens": guard["open_counts"],
-            "reference_fit_calls": 1, "DEV_fit_calls": 0, "native_forward_calls": 0,
+            "payload_opens": guard["open_counts"],
+            "reference_fit_calls": 0, "DEV_fit_calls": 0, "native_forward_calls": 0,
             "native_training_calls": 0, "test_data_used": False, "seconds": time.monotonic() - began,
             "job_cgroup_peak_bytes": peak})
         end = baseline.terminal_document(binding, claim, result=result)
@@ -401,8 +405,7 @@ def archive_phase(binding, label):
     need(plan == build_plan(), "EXACT_ARCHIVE_PLAN")
     if label == "SOURCE":
         references = [binding, plan["scope"], plan["source_qualification"], *plan["source_paths"],
-                      *plan["inputs"]["metadata"], plan["inputs"]["archived_score_check"],
-                      *authority.boot_archive_refs(plan["boot_proof"], context=BOOT)]
+                      *plan["inputs"]["metadata"], plan["inputs"]["archived_score_check"]]
     else:
         term = host.file_ref(ROOT / "TERMINAL.json")
         end = host.read(term)
@@ -411,9 +414,7 @@ def archive_phase(binding, label):
              and host.file_ref(host.POLICY) == policy, "EXACT_ARCHIVE_TERMINAL")
         gate = validate_policy(host.read(policy), binding, preflight=False)
         references = [binding, term, end["claim"], policy, gate["SOURCE_backup"], gate["preflight"], host.file_ref(RUN_LOG)]
-        frozen = ROOT / "FROZEN_REFERENCE.json"
-        if frozen.is_file():
-            references.append(host.file_ref(frozen))
+        references.append(FROZEN_REFERENCE)
         if end["status"] == "COMPLETE":
             references.append(end["result"])
     members = {host.typed(item): item for item in references}
@@ -422,17 +423,11 @@ def archive_phase(binding, label):
 
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    boot_phases = ("inspect-pre", "dispatch", "inspect-post")
-    parser.add_argument("phase", choices=(*boot_phases, "preflight", "run", "SOURCE", "FINAL"))
+    parser.add_argument("phase", choices=("preflight", "run", "SOURCE", "FINAL"))
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
-    if args.phase in boot_phases:
-        boot_binding = {"path": str(BOOT.scope_path), "sha256": args.sha256}
-        result = authority.boot_phase(args.phase, boot_binding, host.git("rev-parse", "HEAD"),
-                                      host.capped(), context=BOOT)
-    else:
-        binding = {"path": str(PLAN), "sha256": args.sha256}
-        result = archive_phase(binding, args.phase) if args.phase.isupper() else operation(binding, args.phase == "preflight")
+    binding = {"path": str(PLAN), "sha256": args.sha256}
+    result = archive_phase(binding, args.phase) if args.phase.isupper() else operation(binding, args.phase == "preflight")
     print(json.dumps(result, sort_keys=True))
 
 

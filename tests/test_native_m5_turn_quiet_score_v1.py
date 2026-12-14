@@ -106,3 +106,34 @@ def test_frozen_prefix_and_own_state_arm_remain_distinct():
     arms = result["per_tf"]["M5"]["per_lead"]["15"]["QUIET"]["arms"]
     assert arms["prefix_prior"]["NLL"] > arms["own_state"]["NLL"] > arms["archived_prior"]["NLL"]
     assert arms["archived_prior"] == arms["model"]
+
+def test_archived_review_reads_event_counts_from_the_real_score_schema():
+    from gx1.audit.native_m5_turn_quiet_reference_run_v1 import verify_archived
+
+    truth, prediction, prior, frozen, _ = _meaningful_fixture()
+    truth["risk_known_through_ns"][2:4] = truth["issue_ns"][2:4, None] + 1440 * MINUTE_NS
+    result = score_june(truth, prediction, prior, frozen, int(truth["issue_ns"][-1]) + 1500 * MINUTE_NS)
+    reports = {"direction": {"control": {}},
+               "quiet": {"control": {"all_activity_known": {}},
+                         "frozen_TRAIN_F64": {"all_activity_known": {}}}, "rows": len(truth["issue_ns"])}
+    for tf, data in result["per_tf"].items():
+        key = str(data["native_query_minutes"])
+        turn = data["per_lead"][key]["first_turn"]
+        model = turn["arms"]["model"]
+        events = {"unique_eligible_event_count": 1, "known_negative_windows": 2,
+                  "unique_captured_event_count": 1, "false_alert_known_windows": 2}
+        # The first issue is still negative at +5, and a half-probability alerts nobody.
+        if key == "5":
+            events.update(unique_captured_event_count=0, false_alert_known_windows=0, known_negative_windows=3)
+        reports["direction"]["control"][tf] = {key: {"unique_events": events, "first_turn_AUC": model["AUC"],
+            "first_turn": {**model, "known_count": turn["support"]["known_count"]}}}
+        for archived, arm in (("control", "model"), ("frozen_TRAIN_F64", "archived_prior")):
+            reports["quiet"][archived]["all_activity_known"][tf] = {"per_lead": {
+                k: {**row["QUIET"]["arms"][arm], "known_count": row["QUIET"]["support"]["known_count"]}
+                for k, row in data["per_lead"].items()}}
+    review = {"sources": {}, "test_rows": 0, "new_forecasts": 0, "new_optimizer_updates": 0, "JUNE_DEV": reports}
+    assert verify_archived(result, review, {}, len(truth["issue_ns"])) == {
+        "first_turn_native": 5, "quiet_all_leads": 2880}
+    reports["direction"]["control"]["M5"]["5"]["unique_events"]["known_negative_windows"] += 1
+    with pytest.raises(ValueError, match="ARCHIVED_TURN_RANK_AND_EVENTS"):
+        verify_archived(result, review, {}, len(truth["issue_ns"]))
