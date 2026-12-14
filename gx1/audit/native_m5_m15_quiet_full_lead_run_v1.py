@@ -52,11 +52,27 @@ FULL_FINAL = archive.replay.ref(NAME + "_FINAL.receipt.json",
 FULL_FREEZE = archive.replay.ref(NAME + "/FROZEN_FIT.json",
     "a2b0de51a12474cb5c3e47dd74f1d34bfa4a73e2162c47d42e47a953645cbbe3")
 
+AFFINE_TESTS = (*NATIVE_TESTS, "tests/test_native_m5_m15_quiet_affine_v1.py")
+AFFINE_SOURCES = (*NATIVE_SOURCES, "gx1/audit/native_m5_m15_quiet_affine_v1.py",
+                  "gx1/audit/native_m5_h4_probability_calibration_v1.py",
+                  "gx1/models/native_frozen_logit_calibration_v1.py", AFFINE_TESTS[-1])
+NATIVE_NAME = authority.M15_QUIET_NATIVE_LEAD_BOOT.name
+NATIVE_FINAL = archive.replay.ref(NATIVE_NAME + "_FINAL.receipt.json",
+    "c1e03b982c0423ba8a511b5936afb0e986440e83cb87834fe175266e627ae8fe")
+NATIVE_FREEZE = archive.replay.ref(NATIVE_NAME + "/FROZEN_FIT.json",
+    "1d7e6d588ac85e01a95101e38177e962c9c964e88c7d2f2d58e46d216ade1b3f")
+LEGACY_NAME = authority.M15_QUIET_SLOPE_BOOT.name
+LEGACY_FINAL = archive.replay.ref(LEGACY_NAME + "_FINAL.receipt.json",
+    "a0d85036371f2366032c01f4a861bbe9cf9fd09dc774daf3244790ce1c35a238")
+LEGACY_RESULT = archive.replay.ref(LEGACY_NAME + "/RESULT.json",
+    "6f2571cfd5d8fdeafd2f2781865c3e77d4e55465cc2f0701cdaf8045f9996205")
+
 
 @dataclass(frozen=True)
 class Study:
     boot: authority.BootContext
     native_lead_only: bool = False
+    affine_calibration: bool = False
 
     @property
     def root(self):
@@ -72,6 +88,7 @@ class Study:
 
 ALL_LEADS = Study(BOOT)
 NATIVE_LEAD = Study(authority.M15_QUIET_NATIVE_LEAD_BOOT, native_lead_only=True)
+NATIVE_AFFINE = Study(authority.M15_QUIET_NATIVE_AFFINE_BOOT, affine_calibration=True)
 
 
 def need(ok, detail):
@@ -98,9 +115,10 @@ def scope_document(study=ALL_LEADS):
     cell = fits["fits"][readout.LAST]
     need(cell["fit_rows"] == FIT_ROWS and cell["fit"]["fit"]["feature_width"] == WIDTH, "EXACT_FIT_GEOMETRY")
     matrices = refs["capture"]["representations"]
+    sources = AFFINE_SOURCES if study.affine_calibration else NATIVE_SOURCES if study.native_lead_only else SOURCES
     scope = {
         "schema_version": study.key, "source_commit": commit,
-        "sources": [h.file_ref(h.REPO / name) for name in (NATIVE_SOURCES if study.native_lead_only else SOURCES)],
+        "sources": [h.file_ref(h.REPO / name) for name in sources],
         "inputs": refs, "target_inputs": old["target_inputs"], "axes_inputs": old["axes_inputs"],
         "fit_payloads": [refs["history_target"], matrices["HISTORY"]["ordered"]["file"]],
         "later_payloads": [refs["later_target"], matrices["LATER"]["ordered"]["file"]],
@@ -140,7 +158,37 @@ def scope_document(study=ALL_LEADS):
                      "Report UNKNOWN separately. No selection or independent qualification.",
             fit_seconds=75,
         )
+    if study.affine_calibration:
+        parent_plan = h.read(previous["plan"])
+        final, legacy = map(h.read, (NATIVE_FINAL, LEGACY_FINAL))
+        native_manifest, legacy_manifest = (h.read(x["manifest"]) for x in (final, legacy))
+        need(final["plan"] == native_manifest["plan"] == previous["plan"]
+             and all(sum(all(member[k] == v for k, v in exact.items()) for member in native_manifest["members"]) == 1
+                     for exact in (NATIVE_FREEZE, previous["result"], study.boot.previous_terminal))
+             and all(parent_plan[k] == scope[k] for k in ("inputs", "fit_axis", "axes_inputs", "fit_payloads",
+                  "later_payloads", "frozen_native_readout", "original_readout_result"))
+             and parent_plan["fitted_lead_minutes"] == [15]
+             and legacy["plan"] == legacy_manifest["plan"]
+             and sum(all(member[k] == v for k, v in LEGACY_RESULT.items())
+                     for member in legacy_manifest["members"]) == 1, "EXACT_AFFINE_COMPARATORS")
+        scope.update(
+            structural_fit_axis=scope["fit_axis"],
+            fit_axis={"first_issue_inclusive_ns": baseline.FIT_LOWER_NS,
+                      "last_issue_exclusive_ns": baseline.FIT_END_NS, "rows": baseline.FIT_ROWS},
+            native_final=NATIVE_FINAL, native_freeze=NATIVE_FREEZE, legacy_final=LEGACY_FINAL,
+            legacy_result=LEGACY_RESULT, legacy_plan=legacy["plan"], fitted_lead_minutes=[15],
+            fit_law="Fit nested intercept-only and positive affine logit maps on known mature 2025 OOF "
+                    "activity with unpenalized issue-mean Bernoulli log loss for the frozen structural "
+                    "and own-state +15 M15 QUIET logits separately. All 287 other leads frozen.",
+            decision="Gate only the affine contrast on later pooled and three of five months. Require +15 "
+                     "proper and ranking gains within pooled, UP and DOWN vs four frozen baseline arms, "
+                     "the matched affine own state and both archived slope references. Require both "
+                     "all-288 proper gains vs raw and matched affine-own baselines. Require exact rank "
+                     "parity and proper gains vs the same structural logits without calibration. "
+                     "UNKNOWN reported, no substitution or selection. 2025 is calibration only.",
+        )
     return scope
+
 
 def build_plan(scope_ref, qualification, boot, *, study=ALL_LEADS):
     scope, q = h.read(scope_ref, study.file("SCOPE.json")), h.read(qualification, study.boot.qual_path)
@@ -210,13 +258,21 @@ def compare(labels, reference, anchor_eta, full_eta, expected):
     return {"scores": results, "full_lead_by_lead_minutes": by_lead, "archive_checks": checks}
 
 
-def passes(comparison, arm):
-    for name in ("pooled", "native_query", "native_UP", "native_DOWN"):
+def passes(comparison, arm, *, whole_curve=True, rank_parity=False):
+    scopes = ("native_query", "native_UP", "native_DOWN")
+    if whole_curve:
+        scopes = ("pooled", *scopes)
+    for name in scopes:
         comparison_cell = comparison["scores"][name]
         candidate, reference = comparison_cell["full_lead"], comparison_cell["references"][arm]
         for metric in PROPER if name == "pooled" else (*PROPER, *RANK):
             a, b = candidate[metric], reference[metric]
-            if a is None or b is None or (a >= b if metric in PROPER else a <= b):
+            if a is None or b is None:
+                return False
+            if metric in PROPER:
+                if a >= b:
+                    return False
+            elif (a != b if rank_parity else a <= b):
                 return False
     return True
 
@@ -230,7 +286,7 @@ def compare_readouts(labels, reference, etas, archived):
     return native_score.compare(labels, reference, anchor, all_lead, updated, archived)
 
 
-def score_later(plan, original, updated, archived, *, all_lead=None):
+def later_cache_inputs(plan):
     refs = plan["inputs"]
     metadata = h.read(refs["later_result"])
     labels = archive.replay.load_arrays(refs["later_target"], metadata["target_archive"]["array_headers"],
@@ -241,9 +297,13 @@ def score_later(plan, original, updated, archived, *, all_lead=None):
     months, mature = readout.later._monthly_maturity(issue, readout.PURGE_NS)
     need(mature.all() and len(issue) == metadata["capture_axis"]["rows"] == baseline.LATER_ROWS,
          "EXACT_MATURE_LATER_AXIS")
+    return labels, latent, use, months, metadata["support_by_month"]
+
+
+def score_later(plan, original, updated, archived, *, all_lead=None):
+    labels, latent, use, months, support = later_cache_inputs(plan)
     cells = (original, updated) if all_lead is None else (original, updated, all_lead)
     etas = tuple(baseline.residual(latent, use, cell) for cell in cells)
-    support = metadata["support_by_month"]
     pooled = compare_readouts(labels, original["reference"], etas, archived["pooled"])
     reports = {}
     for index, month in enumerate(readout.later.MONTHS, start=1):
@@ -252,6 +312,51 @@ def score_later(plan, original, updated, archived, *, all_lead=None):
         reports[month] = compare_readouts({k: v[take] for k, v in labels.items()}, original["reference"],
                                           tuple(eta[take] for eta in etas), archived["months"][month])
     return {"pooled": pooled, "months": reports}
+
+
+def affine_control(plan, binding, claim, freeze_path, guard, original):
+    from gx1.audit import native_m5_m15_quiet_affine_v1 as calibration
+
+    archived = h.read(plan["parent_result"])
+    native = h.read(plan["native_freeze"], NATIVE_LEAD.root / "FROZEN_FIT.json")
+    legacy = h.read(plan["legacy_result"])
+    need(native["axis"] == plan["structural_fit_axis"] and native["changed_lead_minutes"] == 15
+         and native["original_freeze"] == plan["frozen_native_readout"]
+         and archived["freeze"] == plan["native_freeze"] and archived["plan"] == native["plan"]
+         and legacy["plan"] == plan["legacy_plan"]
+         and archived["test_data_used"] is native["test_data_used"] is legacy["test_data_used"] is False,
+         "EXACT_FROZEN_AFFINE_INPUTS")
+    frozen_cell = changed_cell(original, native["fit"])
+    reference = original["reference"]
+    latent, _, fit_labels, held, history_labels = history_inputs(plan)
+    del fit_labels
+    fit_axis = plan["fit_axis"]
+    issue = history_labels["issue_ns"]
+    need(len(issue) == fit_axis["rows"] and issue[0] >= fit_axis["first_issue_inclusive_ns"]
+         and issue[-1] < fit_axis["last_issue_exclusive_ns"], "EXACT_MATURE_2025_OOF")
+    eta = baseline.residual(latent, held, frozen_cell)
+    del latent
+    fits = calibration.fit(history_labels, reference, eta, archived["historical"])
+    before_later = dict(guard["open_counts"])
+    need(set(before_later) == guard["allowed"] and guard["denied"] == 0, "HISTORY_ONLY_BEFORE_FREEZE")
+    frozen = {"plan": binding, "claim": claim, "fit": fits, "axis": fit_axis,
+              "test_data_used": False, "original_freeze": plan["native_freeze"], "changed_lead_minutes": 15}
+    freeze = h.publish(freeze_path, frozen)
+    need(h.read(freeze, freeze_path) == frozen, "EXACT_FIT_READBACK")
+    historical = calibration.compare(history_labels, reference, eta, fits, archived["historical"],
+                                     legacy["fit_scope"]["history_score"])
+    del history_labels
+    guard["allowed"] = {ref["path"] for ref in plan["later_payloads"]}
+    labels, latent, use, months, support = later_cache_inputs(plan)
+    eta = baseline.residual(latent, use, frozen_cell)
+    reports = {}
+    for index, month in enumerate(readout.later.MONTHS, start=1):
+        take = months == index
+        need(int(take.sum()) == support[month]["issues"], "EXACT_MATURE_MONTH:" + month)
+        reports[month] = calibration.compare({key: v[take] for key, v in labels.items()}, reference, eta[take], fits,
+                                              archived["later"]["months"][month], legacy["later"]["months"][month])
+    pooled = calibration.compare(labels, reference, eta, fits, archived["later"]["pooled"], legacy["later"]["pooled"])
+    return freeze, before_later, historical, {"pooled": pooled, "months": reports}
 
 
 def operation(binding, preflight, study=ALL_LEADS):
@@ -272,6 +377,10 @@ def operation(binding, preflight, study=ALL_LEADS):
     if study.native_lead_only:
         previous = h.read(study.boot.previous_terminal)
         shared.archive_verified(plan["all_lead_final"], previous["plan"], "FINAL", name=NAME)
+    if study.affine_calibration:
+        previous = h.read(study.boot.previous_terminal)
+        shared.archive_verified(plan["native_final"], previous["plan"], "FINAL", name=NATIVE_NAME)
+        shared.archive_verified(plan["legacy_final"], plan["legacy_plan"], "FINAL", name=LEGACY_NAME)
     if preflight:
         return h.publish(study.file("PREFLIGHT.json"), {"status": readout.PASS, "plan": binding,
                                                       "execution": cap, "payload_opens": 0})
@@ -287,42 +396,45 @@ def operation(binding, preflight, study=ALL_LEADS):
     try:
         original = h.read(plan["frozen_native_readout"])["fits"][readout.LAST]
         guard["allowed"] = {ref["path"] for ref in plan["fit_payloads"]}
-        latent, rows, fit_labels, held, held_labels = history_inputs(plan)
-        fit = control.fit(latent, rows, fit_labels, original, deadline_seconds=plan["fit_seconds"],
-                          native_lead_only=study.native_lead_only)
-        before_later = dict(guard["open_counts"])
-        need(set(before_later) == guard["allowed"] and guard["denied"] == 0, "HISTORY_ONLY_BEFORE_FREEZE")
-        updated = changed_cell(original, fit)
-        frozen = {"plan": binding, "claim": claim, "fit": fit, "axis": plan["fit_axis"],
-                  "test_data_used": False, "original_freeze": plan["frozen_native_readout"]}
-        if study.native_lead_only:
-            need(fit["schema_version"] == control.NATIVE_LEAD_SCHEMA
-                 and fit["fitted_lead_minutes"] == plan["fitted_lead_minutes"], "EXACT_NATIVE_FIT_LAW")
-            frozen.update(all_lead_freeze=plan["all_lead_freeze"], changed_lead_minutes=15)
-        freeze = h.publish(freeze_path, frozen)
-        need(h.read(freeze, freeze_path) == frozen, "EXACT_FIT_READBACK")
-        all_lead = None
-        if study.native_lead_only:
-            parent = h.read(plan["all_lead_freeze"], FREEZE)
-            previous = h.read(study.boot.previous_terminal)
-            archived = h.read(plan["parent_result"])
-            need(parent["plan"] == archived["plan"] == previous["plan"]
-                 and archived["freeze"] == plan["all_lead_freeze"]
-                 and parent["axis"] == plan["fit_axis"]
-                 and parent["original_freeze"] == plan["frozen_native_readout"]
-                 and parent["test_data_used"] is archived["test_data_used"] is False,
-                 "FROZEN_ALL_LEAD_REFERENCE")
-            all_lead = changed_cell(original, parent["fit"])
-            expected = archived["historical"]
+        if study.affine_calibration:
+            freeze, before_later, historical, later = affine_control(plan, binding, claim, freeze_path, guard, original)
         else:
-            archived = h.read(plan["original_readout_result"])
-            expected = archived["historical"][readout.LAST]
-        cells = (original, updated) if all_lead is None else (original, updated, all_lead)
-        etas = tuple(baseline.residual(latent, held, cell) for cell in cells)
-        historical = compare_readouts(held_labels, original["reference"], etas, expected)
-        del latent, fit_labels, held_labels
-        guard["allowed"] = {ref["path"] for ref in plan["later_payloads"]}
-        later = score_later(plan, original, updated, archived["later"], all_lead=all_lead)
+            latent, rows, fit_labels, held, held_labels = history_inputs(plan)
+            fit = control.fit(latent, rows, fit_labels, original, deadline_seconds=plan["fit_seconds"],
+                              native_lead_only=study.native_lead_only)
+            before_later = dict(guard["open_counts"])
+            need(set(before_later) == guard["allowed"] and guard["denied"] == 0, "HISTORY_ONLY_BEFORE_FREEZE")
+            updated = changed_cell(original, fit)
+            frozen = {"plan": binding, "claim": claim, "fit": fit, "axis": plan["fit_axis"],
+                      "test_data_used": False, "original_freeze": plan["frozen_native_readout"]}
+            if study.native_lead_only:
+                need(fit["schema_version"] == control.NATIVE_LEAD_SCHEMA
+                     and fit["fitted_lead_minutes"] == plan["fitted_lead_minutes"], "EXACT_NATIVE_FIT_LAW")
+                frozen.update(all_lead_freeze=plan["all_lead_freeze"], changed_lead_minutes=15)
+            freeze = h.publish(freeze_path, frozen)
+            need(h.read(freeze, freeze_path) == frozen, "EXACT_FIT_READBACK")
+            all_lead = None
+            if study.native_lead_only:
+                parent = h.read(plan["all_lead_freeze"], FREEZE)
+                previous = h.read(study.boot.previous_terminal)
+                archived = h.read(plan["parent_result"])
+                need(parent["plan"] == archived["plan"] == previous["plan"]
+                     and archived["freeze"] == plan["all_lead_freeze"]
+                     and parent["axis"] == plan["fit_axis"]
+                     and parent["original_freeze"] == plan["frozen_native_readout"]
+                     and parent["test_data_used"] is archived["test_data_used"] is False,
+                     "FROZEN_ALL_LEAD_REFERENCE")
+                all_lead = changed_cell(original, parent["fit"])
+                expected = archived["historical"]
+            else:
+                archived = h.read(plan["original_readout_result"])
+                expected = archived["historical"][readout.LAST]
+            cells = (original, updated) if all_lead is None else (original, updated, all_lead)
+            etas = tuple(baseline.residual(latent, held, cell) for cell in cells)
+            historical = compare_readouts(held_labels, original["reference"], etas, expected)
+            del latent, fit_labels, held_labels
+            guard["allowed"] = {ref["path"] for ref in plan["later_payloads"]}
+            later = score_later(plan, original, updated, archived["later"], all_lead=all_lead)
         opened = (*plan["fit_payloads"], *plan["later_payloads"])
         guard["allowed"] = {ref["path"] for ref in opened}
         need(set(guard["open_counts"]) == guard["allowed"] and guard["denied"] == DIRECTION_IO["denied_attempts"] == 0
@@ -335,15 +447,27 @@ def operation(binding, preflight, study=ALL_LEADS):
         h.head_clear(plan["source_commit"])
         peak = int((Path(cap["cgroup_path"]) / "memory.peak").read_text())
         need(0 < peak <= cap["memory_max"], "CAPPED_PEAK")
-        competitors = (*score.FIXED, "all_288") if study.native_lead_only else score.FIXED
-        decisions = {arm: {"historical_pass": passes(historical, arm), "pooled_pass": passes(later["pooled"], arm),
-                           "months_passed": [m for m, report in later["months"].items() if passes(report, arm)]}
-                     for arm in competitors}
-        qualified = all(d["historical_pass"] and d["pooled_pass"] and len(d["months_passed"]) >= 3
+        if study.affine_calibration:
+            competitors = (*score.FIXED, "all_288", "structural_raw", "affine_own_state",
+                           "legacy_slope_native", "legacy_slope_own_state")
+        else:
+            competitors = (*score.FIXED, "all_288") if study.native_lead_only else score.FIXED
+        decisions = {}
+        for arm in competitors:
+            whole_curve = not arm.startswith("legacy_slope_")
+            parity = arm == "structural_raw"
+            decisions[arm] = {
+                "historical_pass": None if study.affine_calibration else passes(historical, arm),
+                "pooled_pass": passes(later["pooled"], arm, whole_curve=whole_curve, rank_parity=parity),
+                "months_passed": [m for m, report in later["months"].items()
+                                  if passes(report, arm, whole_curve=whole_curve, rank_parity=parity)],
+            }
+        qualified = all(d["historical_pass"] is not False and d["pooled_pass"] and len(d["months_passed"]) >= 3
                         for d in decisions.values())
         result = h.publish(root / "RESULT.json", {"plan": binding, "claim": claim, "freeze": freeze,
             "historical": historical, "later": later, "decisions": decisions, "reused_dev_qualified": qualified,
-            "fit_calls": 1, "later_fit_calls": 0,
+            "fit_calls": int(not study.affine_calibration), "calibration_arm_fit_calls": 2 * int(study.affine_calibration),
+            "later_fit_calls": 0,
             "native_forwards": 0, "native_fit_calls": 0, "test_data_used": False, "payload_opens": guard["open_counts"],
             "history_opens": before_later, "seconds": time.monotonic() - started, "job_cgroup_peak_bytes": peak})
         end = readout.terminal.terminal_document(binding, claim, result=result)
@@ -367,6 +491,8 @@ def archive_phase(binding, phase, study=ALL_LEADS):
                 *authority.boot_archive_refs(plan["boot"], context=study.boot)]
         if study.native_lead_only:
             refs.append(plan["all_lead_final"])
+        if study.affine_calibration:
+            refs.extend((plan["native_final"], plan["legacy_final"]))
     else:
         ref = h.file_ref(root / "TERMINAL.json")
         end = h.read(ref)
@@ -391,9 +517,11 @@ def main():
     host_phases = ("inspect-pre", "dispatch", "inspect-post")
     parser.add_argument("phase", choices=("scope", "host-scope", *host_phases, "plan", "SOURCE", "preflight", "run", "FINAL"))
     parser.add_argument("--sha256")
-    parser.add_argument("--native-lead-only", action="store_true")
+    studies = parser.add_mutually_exclusive_group()
+    studies.add_argument("--native-lead-only", action="store_true")
+    studies.add_argument("--calibrate-native-lead", action="store_true")
     args = parser.parse_args()
-    study = NATIVE_LEAD if args.native_lead_only else ALL_LEADS
+    study = NATIVE_AFFINE if args.calibrate_native_lead else NATIVE_LEAD if args.native_lead_only else ALL_LEADS
     boot_context = study.boot
     plan_path = study.file("PLAN.json")
     scope_path = study.file("SCOPE.json")

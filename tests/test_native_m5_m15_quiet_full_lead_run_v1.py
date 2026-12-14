@@ -96,3 +96,20 @@ def test_changed_cell_only_affects_m15_quiet_and_keeps_original_fit_bytes():
         run.changed_cell(original, {**frozen, "converged": False})
     with pytest.raises(ValueError, match="CONVERGED_FROZEN_FIT"):
         run.changed_cell(original, {**frozen, "coefficients_sha256": "0" * 64})
+
+
+def test_gate_for_rank_preserving_calibration_and_native_only_archive():
+    reference = {"NLL": 0.8, "Brier": 0.4, "AUC": 0.6, "positive_AP": 0.5, "negative_AP": 0.5}
+    mapped = {**reference, "NLL": 0.7, "Brier": 0.3}
+    native = {"full_lead": mapped, "references": {"structural_raw": reference, "legacy": reference}}
+    comparison = {"scores": {scope: native for scope in ("native_query", "native_UP", "native_DOWN")}}
+    comparison["scores"]["pooled"] = {"full_lead": mapped, "references": {"structural_raw": reference}}
+
+    assert run.passes(comparison, "structural_raw", rank_parity=True)
+    assert not run.passes(comparison, "structural_raw")
+    assert not run.passes(comparison, "legacy", whole_curve=False)
+    mapped["AUC"] = 0.7
+    mapped["positive_AP"] = 0.6
+    mapped["negative_AP"] = 0.6
+    assert run.passes(comparison, "legacy", whole_curve=False)
+    assert not run.passes(comparison, "structural_raw", rank_parity=True)

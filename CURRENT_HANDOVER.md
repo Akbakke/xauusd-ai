@@ -1106,6 +1106,20 @@ ved lik barvekt. Innen egen nåtilstand var barvektet AUC
 tilstandene bidro positivt. Det negative rangeringsleddet
 ligger derfor innen samme nåtilstand ved riktig barvekt.
 
+Måned og nåtilstand er også kontrollert samtidig ved å
+summere parmasse og AUC-tellere per måned. Ved lik vekt
+per målblokk er AUC-gevinst mot persistens innen både
+måned og egen tilstand +0,08266 for M5, +0,08350 for
+M15 og +0,06722 for H1. Provider-D1 fikk −0,04224
+innen begge betingelsene og −0,01996 for samme tilstand
+på tvers av månedene. For H4 mot Newton kom 0,003162
+av den samlede gevinsten 0,003579 fra par med både
+ulik måned og ulik fem-TF-kode. H4 tapte 0,00569 innen
+begge betingelsene. Disse parene utgjorde 0,40 % av
+vekten. D1s rangeringstap består etter kontrollen for
+kalendermiks. Den sparsomme H4-støtten avgrenser hva
+enkelte tilstandsceller kan si.
+
 Jobben tok 123,6 s på CPU. Maks minne 5,91 GiB.
 Første preflight feilet på en manglende import før claim
 og nyttelast. Den korrigerte engangsplanen besto på samme boot.
@@ -2034,6 +2048,42 @@ toppminne. Boot 58 → 59 besto. 24 fokuserte tester før
 kjøring. Null native forwards, senere fits eller TEST.
 RESULT `df025156`, FREEZE `1d7e6d58`, TERMINAL `0bed77dc`,
 SOURCE `393f9ca9` og FINAL `c1e03b98`. Engangsadgang brukt.
+
+## M15 QUIET +15: nivå og spredning
+
+Arkivert Brier ved +15 kan deles i kvadrert nivåfeil og
+sentrert tap. For en additiv sannsynlighetsforskyvning d
+endres Brier eksakt med `2*d*(middelprognose−utfallsandel)+d²`.
+Det gjelder algebraisk uten klipping. Vi målte derfor
+hvor mye et rent nivågrep i beste fall kan forklare, uten
+å tilpasse eller utstede noen prognose.
+
+| +15 januar–mai | Egen +15 | Ni anker | Alle 288 | Nåtilstand | Prior |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rå Brier | 0,083460 | 0,083132 | 0,081371 | 0,081742 | 0,081738 |
+| Flyttet med hver arms målte 2025-nivå per startgruppe | 0,080968 | 0,081154 | 0,080295 | 0,080460 | 0,080281 |
+| Ideell etterpå-sentrering per startgruppe | 0,080640 | 0,080757 | 0,080133 | 0,080261 | 0,080022 |
+
+Selv ideell sentrering av bare kandidaten lar OPP-start
+ligge 0,000348 over rå nåtilstand i Brier. Mot like
+sentrerte referanser taper kandidaten også ved NED-start.
+Sentrering kan redusere nivåfeil og samtidig la ulik
+spredning eller samvariasjon forklare resten. Tabellen
+er en tapsdiagnose basert på `df025156`, uten bevis for
+at forskjøvede sannsynligheter holder seg i [0,1].
+En logitforskyvning kan endre sannsynlighetsspredningen;
+den effekten kan ikke regnes ut fra disse summene.
+
+Det avgrensede kontrollomfanget bruker de samme frosne
++15-logitene på modne 2025 OOF-issues til én felles
+positiv affin logitmap per arm. Samme familie på
+struktur og nåtilstand. Felles map over alle startgrupper
+bevarer global og betinget rangering. En nested nivåarm
+måler hva den ekstra helningen bidrar med. Fasiten,
+begge klasser, UNKNOWN og de øvrige 287 punktene bevares.
+2025 er kalibreringsfit; januar–mai er gjenbrukt skår.
+Begge opprinnelige slope-armene for ni-anker-prognosen
+deltar som strengere historiske referanser ved +15.
 
 ## Neste avgrensede beslutning
 
