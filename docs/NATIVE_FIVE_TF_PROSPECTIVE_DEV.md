@@ -157,6 +157,35 @@ ved den eksisterende 0,50-terskelen. Denne terskelen har
 ingen handlingsautoritet. QUIET og de øvrige hodene beholder
 sine separate forskningsmål og rapporterte begrensninger.
 
+### Kompatibilitetsbevis før første utstedelse
+
+Frys den opprinnelige V3-normaliseringen, 2021-encoderen
+`FINAL1416.pt` (`9c99b843`) og `F1_NORMALIZATION.json`
+(`f0c73225`) med deres originale kilde- og aksebinding.
+Den nye observerte aksen trenger en separat
+kompatibilitetskvittering. Den skal bevise samme
+features, trendlinje- og squeeze-konstanter, enheter,
+lukketid og maskeorden med faktisk først tilgjengelig
+radversjon. Den eksisterende materialiseringen binder
+V3 og før-TEST-cutoff. Den eksisterende inputbindingen
+krever gammel normaliseringsakse og originalt manifest.
+En ny kilde kan først brukes etter eksplisitt kvalifisering
+fra den eksisterende feature- og fasiteieren.
+
+Kvalifiser én operativ batchform som kan utstede ved
+hver moden issue. Den ordnede CUDA-kontrollen
+`4616591b` målte opptil 1,4305e−6 representasjonsavvik
+mellom B96 og B256 for identisk delt input. Samme
+batchform var bitidentisk ved gjentakelse. En fremtidig
+preflight må gjenskape et allerede bundet før-TEST-vitne
+fra råfeature til den frosne 288-punkts M15-kurven
+med forhåndsbundet batchform og numerisk kvalifikasjon.
+Når prognosen utstedes, må nåtilstand, bekreftet
+startretning og deres kjente masker følge samme kausale
+cutoff. Ukjent retning har ingen gjettet side. Det
+prospektive kildebeviset og den fysiske paritetskjeden
+må være kvalifisert før kalenderen får et første issue.
+
 ## Kjøringsrekkefølge og utdata
 
 Eksisterende policy må binde en konkret engangsscope for

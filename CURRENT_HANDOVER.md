@@ -1226,6 +1226,61 @@ fjernet en observert F32-linjesøkstopp i den syntetiske
 konvergenstesten med samme løsertoleranser. Null
 native forwards, native fit eller DEV-fit. TEST er forseglet.
 
+## Kalibrering og signal i den frosne vendingsmodellen
+
+CPU-replay gjenskapte 86 700 log loss- og Brier-summer
+fra den opprinnelige skåringen, på identiske modne
+januar–mai-rader. Begge mål, alle fem TF og alle 288
+horisonter er med. Per måned, tidsramme, horisont og
+kausal nåtilstand ble kandidatens tap relativt til
+referansen delt eksakt i nivåforskjell, spredningskostnad
+og kreditten for samvariasjon med fasiten. Positive
+tapsforskjeller er dårligere. Delene er deskriptive
+og bruker målt fasit innen hver celle.
+
+| Sammenligning mot nåtilstand | Log loss-forskjell | Nivå | Spredning | Samvariasjonskreditt |
+| --- | ---: | ---: | ---: | ---: |
+| M15 vending, april, alle 288 | +0,001793 | +0,001791 | +0,000432 | +0,000430 |
+| M15 vending, april, +15 min | −0,004356 | −0,001210 | +0,000805 | +0,003951 |
+| M15 vending, januar–mai, alle 288 | −0,002495 | −0,000054 | +0,000394 | +0,002835 |
+| M15 QUIET, januar–mai, alle 288 | +0,007221 | +0,006603 | +0,000924 | +0,000306 |
+
+Spredning og samvariasjonskreditt oppveide hverandre
+nesten helt i aprils samlede M15-vendingsskår. Tapet
+satt i sannsynlighetsnivået. Kandidaten ga 96,76 %
+i snitt på de kjente overlappende april-parene, ved
+97,72 % observert vending og 97,11 % i nåtilstandsarmen.
+Ved +15 min bedret kandidaten begge proper scores,
+AUC og begge AP-mål mot begge referanser i alle fem
+måneder, samlet og for hver kjent startretning.
+Å utelate én måned om gangen ga fortsatt begge samlede
+proper gevinster mot begge referanser. Den minste
+gevinsten mot nåtilstand var 0,001706 log loss og
+0,000066 Brier. Dette gjenbruker de samme fem månedene.
+
+M15-QUIET-nivået var 14,65 % mot 8,74 % i fasiten over
+hele domenet. Nåtilstandsreferansen lå på 13,08 %.
+Nivåkomponenten står for 91 % av kandidatens log
+loss-tap mot referansen. Ved +15 min hadde samme
+kandidat positiv samvariasjonskreditt og bedre rangering,
+samtidig som nivåfeilen økte. På D1 +1 440 anslo
+vendingsmodellen 50,10 % mot 74,30 % observert på de
+6 760 kjente utfallene. Disse funnene avgrenser senere
+kalibreringsarbeid til sannsynlighetsnivået med korrekt
+tidspunkt og fasit. Bruk aldri gjenbrukt DEV til
+ettervalg av nivå, horisont eller terskel.
+
+Replay tok 15,9 s på CPU og 0,76 GiB toppminne.
+Åtte fokuserte tester besto. Null nye fits, native
+forwards eller TEST-rader. RESULT dda573dc,
+TERMINAL f9aa9b63, SOURCE 9562921c og FINAL 0234c03a.
+Alle ti M5-manifeststier og hasher matchet kildekvitteringen
+13f00ba9 ved ny ren metadatakontroll. Kildeadgang og første
+utstedelse står fortsatt åpne. Den opprinnelige native
+featurebindingen trenger eget kompatibilitetsbevis for en
+ny akse, og CUDA-batchformen må kvalifiseres for den
+kausale utstedelsesruten.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1260,7 +1315,10 @@ vendings-/QUIET-kontrollen er avsluttet og arkivert. Bevar
 M15 første vending som utviklingskandidat med alle fem TF
 i inngangen. Bruk den forhåndsbundne separate
 vendingsbekreftelsen i prospektivprotokollen når en ekte
-disjunkt kilde består dekning og faktisk tilgjengelighet.
+disjunkt kilde består dekning, faktisk tilgjengelighet og
+numerisk kompatibilitet fram til utstedt M15-kurve.
+M15-vendingens apriltap på hele domenet og M15-QUIETs
+senere tap ble lokalisert til sannsynlighetsnivået.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Ingen ny nyttelast, fit eller kjøring er åpnet.
