@@ -170,7 +170,13 @@ radversjon. Den eksisterende materialiseringen binder
 V3 og før-TEST-cutoff. Den eksisterende inputbindingen
 krever gammel normaliseringsakse og originalt manifest.
 En ny kilde kan først brukes etter eksplisitt kvalifisering
-fra den eksisterende feature- og fasiteieren.
+fra den eksisterende feature- og fasiteieren. Dagens
+featureeier binder V3 og original akse. Dagens
+fasitprojeksjon binder også tape-cutoff til før TEST.
+En ny akse trenger derfor én eksplisitt, fysisk avgrenset
+kildebinding hos hver eier. Bevar frosne featurekonstanter
+og samme FSM, hendelses- og sensurregler. Kildebeviset må
+dekke både inputrader og de senere observerte målvinduene.
 
 Den signerte CUDA-kontrollen `403973eb` kvalifiserte
 B256 fylt med kopier av den aktuelle raden, med prognose

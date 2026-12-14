@@ -1280,6 +1280,41 @@ utstedelse står fortsatt åpne. Den opprinnelige native
 featurebindingen trenger eget kompatibilitetsbevis for en
 ny akse.
 
+## Endret utfallsfrekvens bak kalibreringsfeilen
+
+De arkiverte tellerne fra det frosne fit-prefikset (212 508
+issues) og januar–mai 2026 (28 335 issues) dekker fem TF,
+første vending og QUIET. 120 identiteter avstemte endret
+utfallsfrekvens med endret miks av nåtilstand og horisont,
+endret utfallsfrekvens innen samme celle og bidrag fra
+celler med støtte bare i én periode. Felles støtte ble
+vektet mot hver periodes fulle kjente støtte. Vending
+beholder den eksakte sensuren.
+
+| M15-mål | Prefiks → senere | Miks, prosentpoeng | Innen samme celle, prosentpoeng |
+| --- | ---: | ---: | ---: |
+| QUIET, alle 288 | 13,08 % → 8,74 % | −0,001 | −4,338 |
+| QUIET, +15 min | 12,62 % → 8,80 % | −0,91 | −2,90 |
+| Første vending, +15 min | 39,64 % → 38,00 % | +0,30 | −1,93 |
+| Første vending, april, alle 288 | 97,16 % → 97,72 % | +0,05 | +0,51 |
+| Første vending, april, +15 min | 39,64 % → 37,05 % | +0,33 | −2,91 |
+
+Støtte bare i én periode bidro med −0,0003 prosentpoeng
+for samlet M15-QUIET og null i de fire øvrige radene.
+Samlet M15-QUIET falt innen samme celle i hver av de fem
+månedene. April viste motsatt utfallsskift over hele
+vendingskurven og ved +15 minutter. Sannsynlighetsnivået
+må derfor måles separat på de to omfangene. Skiftet er
+målt på kjent støtte i gjenbrukt utviklingsdata.
+
+CPU-analysen tok 1,79 s, med fire fokuserte tester og null
+fit, native forwards eller tilgang til datapayload per rad.
+Første prosess stanset før plan og claim da CPU-miljøet
+manglet eksplisitt tom CUDA-synlighet. Eksakt uendret
+kilde og korrigert miljø besto preflight. RESULT 11d19b24,
+TERMINAL 23658c76, SOURCE 63874c33 og FINAL da98c30f.
+Én kjøring forbrukt. TEST er forseglet.
+
 ## Kausal utstedelse av den frosne M15-kurven
 
 Den signerte CUDA-kontrollen gjenskapte første arkiverte
@@ -1340,8 +1375,11 @@ vendingsbekreftelsen i prospektivprotokollen når en ekte
 disjunkt kilde består dekning, faktisk tilgjengelighet og
 numerisk kompatibilitet fram til utstedt M15-kurve.
 Bruk den verifiserte kausale B256-formen i kildekontrollen.
-M15-vendingens apriltap på hele domenet og M15-QUIETs
-senere tap ble lokalisert til sannsynlighetsnivået.
+Ny akse krever verifisert binding hos både feature- og
+fasiteier. M15-vendingens apriltap på hele domenet og
+M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
+Det målte skiftet innen samme nåtilstand og horisont
+binder neste kalibreringskontroll til presist mål og horisont.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Kjøringsportene er lukket.

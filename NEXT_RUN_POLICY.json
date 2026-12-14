@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "TURN_ISSUE_PARITY_COMPLETE",
+    "current_activity": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "TURN_ISSUE_PARITY_COMPLETE",
+      "current_stage": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2244,6 +2244,16 @@
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_READOUT_20261214_001/RESULT.json",
           "sha256": "89eb986e04f8fddaba36953233101f5b27f86251200730f3793c0ec4e5c02069"
         },
+        "turn_quiet_support_shift": {
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001/RESULT.json",
+            "sha256": "11d19b24e08c6be3f904c788f3176ced28a0e50139adc6d5037e9888093f3bb5"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001/TERMINAL.json",
+            "sha256": "23658c768952cfae0631d735d8876dc429053aae034b7b67803de8b1034b306c"
+          }
+        },
         "untouched_development_confirmation_proven": false
       },
       "five_tf_context_interaction_control": {
@@ -2787,7 +2797,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve exact causal B256 issue shape on the three witnessed pre-TEST rows and the frozen M15 curve. Require a physically disjoint prospective source, first-seen provenance, 252 usable D1 bars after warm-up and frozen-input compatibility before binding the study and first issue. No new fit, payload access or economic run is admitted.",
+      "next_action": "Preserve the frozen M15 candidate and the prevalence-shift diagnosis. Require a physically disjoint prospective source with first-seen provenance, 252 usable D1 bars after warm-up, and separate feature and target owner compatibility bindings before binding first issue. No fit, payload access, economic run, broker or collection route is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2818,7 +2828,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T10:46:27.071994+00:00",
+      "observed_utc": "2026-12-14T10:53:42.159408+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3203,7 +3213,7 @@
         },
         "training_authorized": false
       },
-      "status": "TURN_ISSUE_PARITY_COMPLETE",
+      "status": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3350,17 +3360,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_ISSUE_PARITY_20261214_001/TERMINAL.json",
-      "sha256": "88e233e1bbbd35f7d858b2f6597031c22a7a97e81d47c7576e2f44fa7afab11e"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001/TERMINAL.json",
+      "sha256": "23658c768952cfae0631d735d8876dc429053aae034b7b67803de8b1034b306c"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective DEV and frozen-input compatibility on a physically disjoint axis remain unproven.",
-      "Issue-time parity is bounded to three archived V3 rows; prospective source compatibility and generality remain unverified."
+      "Independent prospective DEV remains unavailable. Distinct source needs first-seen, TEST-disjoint membership and frozen feature and target compatibility."
     ],
-    "latest_terminal_evidence_scope": "Three predetermined issue rows of the first archived January 2026 B256 packet, during the signed no-fit CUDA witness.",
+    "latest_terminal_evidence_scope": "Five TF, two outcomes, own causal state and lead; unchanged before-TEST TRAIN and reused DEV aggregate counts.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_frozen_m15_causal_issue_cuda_parity",
-    "observed_utc": "2026-12-14T10:46:27.071994+00:00",
+    "latest_terminal_role": "offline_frozen_turn_quiet_prevalence_shift",
+    "observed_utc": "2026-12-14T10:53:42.159408+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3488,7 +3497,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "TURN_ISSUE_PARITY_COMPLETE",
+    "status": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4353,6 +4362,42 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_READOUT_20261214_001/TERMINAL.json",
       "sha256": "17f3a5b1b43564a1bb53e52a04e45c7b5d559d1634a150310aa1d3aad29df60e"
+    }
+  },
+  "m5_frozen_turn_quiet_support_shift_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001_FINAL.receipt.json",
+      "sha256": "da98c30fab58798ef1fde55663068f4dc36d0806a2b61521387b1fc2cb316c7e"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001_SOURCE.receipt.json",
+      "sha256": "63874c338b5d124661c6df5dc209c439a7a8a0dfcaf525b35fa1a17f6d9648da"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "exact_rate_identities": 120,
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001_PLAN.json",
+      "sha256": "eb5f06ca07d7df920700bfe571741d5ba98aba386b851be1cc5089eba9694dd7"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001_PREFLIGHT.json",
+      "sha256": "3e8620ebb3d15e4c110ce066c8615e9e361fd7bf939113bc47a65d84ca431d1a"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001/RESULT.json",
+      "sha256": "11d19b24e08c6be3f904c788f3176ced28a0e50139adc6d5037e9888093f3bb5"
+    },
+    "row_payload_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_TURN_QUIET_SUPPORT_SHIFT_20261214_001/TERMINAL.json",
+      "sha256": "23658c768952cfae0631d735d8876dc429053aae034b7b67803de8b1034b306c"
     }
   },
   "m5_full_day_later_targets_20261214_001": {
@@ -5928,14 +5973,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve exact causal B256 issue shape on the three witnessed pre-TEST rows and the frozen M15 curve. Require a physically disjoint prospective source, first-seen provenance, 252 usable D1 bars after warm-up and frozen-input compatibility before binding the study and first issue. No new fit, payload access or economic run is admitted.",
-  "observed_utc": "2026-12-14T10:46:27.071994+00:00",
+  "next_action": "Preserve the frozen M15 candidate and the prevalence-shift diagnosis. Require a physically disjoint prospective source with first-seen provenance, 252 usable D1 bars after warm-up, and separate feature and target owner compatibility bindings before binding first issue. No fit, payload access, economic run, broker or collection route is admitted.",
+  "observed_utc": "2026-12-14T10:53:42.159408+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "TURN_ISSUE_PARITY_COMPLETE",
+  "status": "TURN_QUIET_SUPPORT_SHIFT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
