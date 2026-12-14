@@ -1464,6 +1464,51 @@ FROZEN_OFFSETS 947001ff, TERMINAL c8d53642, SOURCE
 528a1553 og FINAL cae1433c. Én kjøring forbrukt.
 Treningsportene er lukket.
 
+## M15 QUIET med helning på frosne nivåskift
+
+Den samme modne 2025-aksen (70 657 issues) ga én positiv
+logithelning per arm, felles for de 288 horisontene. Det
+frosne nivåskiftet per horisont og alle fem TF ble
+beholdt. For hver horisont brukte begge armer samme
+ankerverdi fra 2025-tellerne med Beta(1,1)-glatting.
+Native helning konvergerte til 0,49739, nåtilstand til
+0,68146. Uavhengig F64-gradient var høyst 7,51e−12.
+Helningene ble lest tilbake som frosne før 2026-radene
+ble åpnet. Alle fem tidligere armer matchet 62 090
+arkivmålinger. Native rangering ved +15 var uendret.
+
+| Januar–mai DEV, M15 QUIET | Log loss, alle 288 | Brier, alle 288 | Log loss, +15 min | Brier, +15 min |
+| --- | ---: | ---: | ---: | ---: |
+| Native med bare nivåskift | 0,299386 | 0,080467 | 0,291917 | 0,080379 |
+| Native med nivåskift og helning | 0,297115 | 0,079889 | 0,288498 | 0,078338 |
+| Nåtilstand med samme helningsfamilie | 0,296650 | 0,079799 | 0,289452 | 0,078532 |
+
+Ved +15 minutter slo native begge proper scores mot alle
+referanser samlet. Den slo også den matchede nåtilstanden
+i januar, februar, april og mai, og tapte begge i mars.
+AUC var 0,65782 mot 0,61276. Den besto AUC og AP for
+begge utfall samlet og med kjent OPP- og NED-start.
+UNKNOWN ble rapportert separat. På alle 288 markerte
+ingen av de fem månedene begge proper gains mot den
+matchede nåtilstanden. Full utviklingsport besto ikke.
+
+En etterfølgende avlesning av de arkiverte horisontene
+viste begge proper gains på alle ni +20–60-minutters
+punktene og på 28 av 36 punkter fra +65–240. Fra +245–1 440
+var tallet 75 av 240, og samlet log loss var 0,000667
+høyere enn matchet nåtilstand i dette intervallet.
+Avlesningen lokaliserer et resttap på gjenbrukt DEV.
+
+Jobben tok 40,04 s på CPU og 3,20 GiB toppminne, med
+tolv fokuserte tester. Windows-vedlikehold stanset den
+første omstartsjekken før intent. Etter tomgang ble én
+ordinær omstart sendt. Fersk boot 52 → 53 og WSL ble
+verifisert, DISPATCH 5421b0a3 og POSTBOOT 1cb2089c.
+RESULT 6f2571cf, FROZEN_SLOPES fde438ea, TERMINAL
+037550d3, SOURCE b366ac1c og FINAL a0d85036. Én kjøring
+forbrukt. Ingen senere fit, native fit, forwards eller
+TEST. Treningsportene er lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1509,11 +1554,12 @@ M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
 Bruk de målte forskjellene mellom frosne grunnrater og
 featurekorreksjoner ved vurdering av nivå og rangering.
-M15-QUIETs frosne nivåfit reduserte skjevheten. Den
-matchede nåtilstandsarmen beholdt beste proper scores
-over hele domenet. Bevar rangeringen og avgrens videre
-kalibreringsdiagnose til de observerte avvikene etter
-nivåfit, med fast horisont, fasit og kausal nåtilstand.
+M15-QUIETs frosne nivå- og helningsfit reduserte
+skjevheten og bedret +15 mot matchet nåtilstand i fire
+måneder. Den matchede nåtilstanden beholdt bedre proper
+scores samlet på alle 288. Bevar hele prognosedomenet
+og bruk den målte horisontforskjellen i videre diagnose
+med uendret fasit, kausal støtte og kronologisk fit.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
 innrømmelse. Kjøringsportene er lukket.

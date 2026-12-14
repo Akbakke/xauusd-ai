@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "M15_QUIET_OFFSET_COMPLETE",
+    "current_activity": "M15_QUIET_SLOPE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "M15_QUIET_OFFSET_COMPLETE",
+      "current_stage": "M15_QUIET_SLOPE_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -2192,6 +2192,21 @@
             "sha256": "c8d536423875b1191b89ddca04026b766350339ddd5fc9cee6e36f40e5c85c63"
           }
         },
+        "m15_quiet_slope_fit": {
+          "freeze": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/FROZEN_SLOPES.json",
+            "sha256": "fde438ea167212aa32736a729479c3491ef5c97ec363b0c72b95c784e6bd7b48"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/RESULT.json",
+            "sha256": "6f2571cfd5d8fdeafd2f2781865c3e77d4e55465cc2f0701cdaf8045f9996205"
+          },
+          "reused_dev_qualified": false,
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/TERMINAL.json",
+            "sha256": "037550d3b258855ffaa4acf0e2e04958bdd15fd7cb56a833ffc16f6a7cae5f58"
+          }
+        },
         "m15_turn_block_contrast": {
           "result": {
             "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_M15_TURN_BLOCK_CONTRAST_20261214_001/RESULT.json",
@@ -2859,9 +2874,38 @@
         },
         "training_authorized": false
       },
+      "m15_quiet_slope_control": {
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "1cb2089ca09a9c0df310b2dbddce091c96404bc4af63c2e8f08f0ea8bc164710"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_HOST_SCOPE.json",
+          "sha256": "1b0883e6281ead3e159872e45967085f23c0fa06e5a2d3bf273511db4dc24c51"
+        },
+        "observed_utc": "2026-12-14T11:29:01.056914+00:00",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_PLAN.json",
+          "sha256": "659fc86515c65cc6da298defc050a67eead176c38c393a1f28201eeca51a6851"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "9994f51e42fc736e3d0854a786b35ea2eeede7816c296def679105085f0bb82e"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_SOURCE_QUALIFICATION.json",
+          "sha256": "9994f51e42fc736e3d0854a786b35ea2eeede7816c296def679105085f0bb82e"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/TERMINAL.json",
+          "sha256": "037550d3b258855ffaa4acf0e2e04958bdd15fd7cb56a833ffc16f6a7cae5f58"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the M15 QUIET offset attribution and original frozen first-turn development candidate. The offset decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+      "next_action": "Preserve the M15 QUIET positive-slope comparison and previously frozen offsets and original frozen first-turn development candidate. The slope decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -2892,7 +2936,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T11:17:07.579499+00:00",
+      "observed_utc": "2026-12-14T11:29:01.056914+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3277,7 +3321,7 @@
         },
         "training_authorized": false
       },
-      "status": "M15_QUIET_OFFSET_COMPLETE",
+      "status": "M15_QUIET_SLOPE_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3424,16 +3468,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_OFFSET_20261214_001/TERMINAL.json",
-      "sha256": "c8d536423875b1191b89ddca04026b766350339ddd5fc9cee6e36f40e5c85c63"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/TERMINAL.json",
+      "sha256": "037550d3b258855ffaa4acf0e2e04958bdd15fd7cb56a833ffc16f6a7cae5f58"
     },
     "latest_terminal_evidence_gaps": [
       "Independent prospective DEV and economic evidence remain unproven."
     ],
-    "latest_terminal_evidence_scope": "288 horizonwise logit offsets each for native and own-state, mature 2025 OOF fit, reused 2026 DEV score.",
+    "latest_terminal_evidence_scope": "One positive slope per arm across all 288 leads with immutable offsets, mature 2025 OOF fit and reused 2026 DEV.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "offline_m15_quiet_fitted_level_control",
-    "observed_utc": "2026-12-14T11:17:07.579499+00:00",
+    "latest_terminal_role": "offline_m15_quiet_fitted_dispersion_control",
+    "observed_utc": "2026-12-14T11:29:01.056914+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -3561,7 +3605,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "M15_QUIET_OFFSET_COMPLETE",
+    "status": "M15_QUIET_SLOPE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -4987,6 +5031,69 @@
       "sha256": "c8d536423875b1191b89ddca04026b766350339ddd5fc9cee6e36f40e5c85c63"
     }
   },
+  "m5_m15_quiet_slope_20261214_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_FINAL.receipt.json",
+      "sha256": "a0d85036371f2366032c01f4a861bbe9cf9fd09dc774daf3244790ce1c35a238"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_SOURCE.receipt.json",
+      "sha256": "b366ac1cddfa26b4227461ca988d880512ebd8961c2bc2edeb3d07ca8e53782a"
+    },
+    "TEST_authorized": false,
+    "certified_positive_slopes": 2,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "exact_archived_checks": 62090,
+    "execution_authorized": false,
+    "fit_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_DIRECTION_FULL_DAY_DATA_20261210_001/DIRECTION_PATH_TARGETS.npz",
+        "sha256": "d384f8af5f14fa2a3985efe664d06b1744b745eb84499fa2ca0a58709946cf57"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/HISTORY_ORDERED.npy",
+        "sha256": "3051520b452e9cf702e9da5aee2abbd3fc7f054e81714d05fd7f71214e5a553f"
+      }
+    ],
+    "freeze": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/FROZEN_SLOPES.json",
+      "sha256": "fde438ea167212aa32736a729479c3491ef5c97ec363b0c72b95c784e6bd7b48"
+    },
+    "later_payloads": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002/REPRESENTATIONS/LATER_ORDERED.npy",
+        "sha256": "c617e5d074952c247eee913a3f9d98be16c5589892e216e98b69453770680911"
+      }
+    ],
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_PLAN.json",
+      "sha256": "659fc86515c65cc6da298defc050a67eead176c38c393a1f28201eeca51a6851"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001_PREFLIGHT.json",
+      "sha256": "51f3abac94c3b395c02a08ef63936ac4c4ed03b3db9f37db4e4f7c599d6e593a"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/RESULT.json",
+      "sha256": "6f2571cfd5d8fdeafd2f2781865c3e77d4e55465cc2f0701cdaf8045f9996205"
+    },
+    "reused_dev_qualified": false,
+    "scientific_fit_authorized": false,
+    "selection_authorized": false,
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_M15_QUIET_SLOPE_20261214_001/TERMINAL.json",
+      "sha256": "037550d3b258855ffaa4acf0e2e04958bdd15fd7cb56a833ffc16f6a7cae5f58"
+    }
+  },
   "m5_price_fact_aux0_cold_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -6195,14 +6302,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the M15 QUIET offset attribution and original frozen first-turn development candidate. The offset decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
-  "observed_utc": "2026-12-14T11:17:07.579499+00:00",
+  "next_action": "Preserve the M15 QUIET positive-slope comparison and previously frozen offsets and original frozen first-turn development candidate. The slope decision is bounded to reused DEV. Require a TEST-disjoint prospective source, first-seen provenance, 252 usable D1 bars and validated frozen feature/target semantics before first issue. No fit, payload access, economic experiment, broker or collection route is admitted.",
+  "observed_utc": "2026-12-14T11:29:01.056914+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "M15_QUIET_OFFSET_COMPLETE",
+  "status": "M15_QUIET_SLOPE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
