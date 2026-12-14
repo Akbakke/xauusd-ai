@@ -172,14 +172,16 @@ krever gammel normaliseringsakse og originalt manifest.
 En ny kilde kan først brukes etter eksplisitt kvalifisering
 fra den eksisterende feature- og fasiteieren.
 
-Kvalifiser én operativ batchform som kan utstede ved
-hver moden issue. Den ordnede CUDA-kontrollen
-`4616591b` målte opptil 1,4305e−6 representasjonsavvik
-mellom B96 og B256 for identisk delt input. Samme
-batchform var bitidentisk ved gjentakelse. En fremtidig
-preflight må gjenskape et allerede bundet før-TEST-vitne
-fra råfeature til den frosne 288-punkts M15-kurven
-med forhåndsbundet batchform og numerisk kvalifikasjon.
+Den signerte CUDA-kontrollen `403973eb` kvalifiserte
+B256 fylt med kopier av den aktuelle raden, med prognose
+lest fra første posisjon. Den separate kausale
+inputinnhentingen og encoderen matchet bit for bit på
+tre arkiverte V3-rader. Ved de to med kjent startretning
+matchet alle 288 punktene for kandidat, prior og
+nåtilstand. B1 hadde målbare numeriske avvik. Første
+utstedelsesplan binder B256-formen og gjenskaper
+før-TEST-vitnet med den kvalifiserte kjøreruten. En ny
+akse krever kompatibilitetsbevis fra råfeature til kurve.
 Når prognosen utstedes, må nåtilstand, bekreftet
 startretning og deres kjente masker følge samme kausale
 cutoff. Ukjent retning har ingen gjettet side. Det

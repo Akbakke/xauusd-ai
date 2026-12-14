@@ -1278,8 +1278,30 @@ Alle ti M5-manifeststier og hasher matchet kildekvitteringen
 13f00ba9 ved ny ren metadatakontroll. Kildeadgang og første
 utstedelse står fortsatt åpne. Den opprinnelige native
 featurebindingen trenger eget kompatibilitetsbevis for en
-ny akse, og CUDA-batchformen må kvalifiseres for den
-kausale utstedelsesruten.
+ny akse.
+
+## Kausal utstedelse av den frosne M15-kurven
+
+Den signerte CUDA-kontrollen gjenskapte første arkiverte
+januar-B256 bit for bit. Ved tre faste issues (1. januar
+23:05, 2. januar 09:40 og 20:20 UTC) matchet separat input
+de arkiverte radbytene for alle fem tidsrammer. B256 fylt
+med kopier av bare den aktuelle raden gjenskapte den
+frosne encoderen bit for bit ved alle tre issues. For de
+to med kjent M15-startretning matchet alle 288 punktene
+for kandidat, prior og nåtilstand eksakt. Ukjent
+startretning ga ingen tallfestet prognose. B1 hadde
+maksimalt avvik på 1,19e−6 i representasjonen og
+2,68e−8 i kandidatens sannsynlighet.
+
+Ti forwards på 31,9 s, 25 signerte vaktprøver og 200 W
+effektgrense før og etter. Første preflight fikk tidsavbrudd
+før claim. Samme preflight besto ved neste forsøk. 37
+fokuserte tester besto. Ingen fit, dekoding av fremtidige
+utfall eller bruk av TEST. RESULT 403973eb, TERMINAL
+88e233e1, SOURCE 74ddadf6 og FINAL 601f30cd. Teknisk
+samsvar er målt på tre arkiverte rader. Ny kilde må vise
+faktisk tilgjengelighet og kompatibel featurebinding.
 
 ## Neste avgrensede beslutning
 
@@ -1317,11 +1339,12 @@ i inngangen. Bruk den forhåndsbundne separate
 vendingsbekreftelsen i prospektivprotokollen når en ekte
 disjunkt kilde består dekning, faktisk tilgjengelighet og
 numerisk kompatibilitet fram til utstedt M15-kurve.
+Bruk den verifiserte kausale B256-formen i kildekontrollen.
 M15-vendingens apriltap på hele domenet og M15-QUIETs
 senere tap ble lokalisert til sannsynlighetsnivået.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
 port krever først positiv bekreftelse på urørt DEV og egen
-innrømmelse. Ingen ny nyttelast, fit eller kjøring er åpnet.
+innrømmelse. Kjøringsportene er lukket.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.
