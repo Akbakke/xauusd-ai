@@ -77,27 +77,36 @@ def forecast(current, warm_rows, ordered_latents, *, warm_axis, native_axis, war
     first-seen versions and the output of the existing issue-state owner. The
     arithmetic here neither materializes a source nor authenticates availability.
     """
-    issue, rows = _issue_axis(current, warm_axis, native_axis)
+    issue, _ = _issue_axis(current, warm_axis, native_axis)
     n = len(issue)
     feature_columns = tuple(frozen["feature_columns"])
     _need(tuple(warm_columns) == feature_columns and len(feature_columns) == WARM_WIDTH
           and len(set(feature_columns)) == WARM_WIDTH, "EXACT_WARM_FEATURE_LAYOUT")
     _float_matrix(warm_rows, (n, WARM_WIDTH), "EXACT_GENUINE_WARM_ROWS")
     _float_matrix(ordered_latents, (n, len(TIMEFRAMES), side.WIDTH), "EXACT_ORDERED_NATIVE_LATENTS")
-    _need(all(isinstance(current[key], np.ndarray) and current[key].dtype == np.bool_
-              and current[key].shape == (n, len(TIMEFRAMES)) for key in state_owner.CURRENT_KEYS),
-          "EXACT_ISSUE_STATE_FIELDS")
-    states = np.column_stack([state_owner.own_state(current, i) for i in range(len(TIMEFRAMES))])
-    codes = np.ravel_multi_index(states.T, state_model.CODE_SHAPE)
-
     warm_fit = frozen["warm_fold"]
     warm = {"prefix": warm_fit["fit_normalization"], "coefficients": warm_fit["coefficients"]}
     positions = np.arange(n, dtype=np.int64)
     warm_eta = readout._correction(warm_rows, positions, warm)
     native_eta = readout._correction(ordered_latents.reshape(n, -1), positions, frozen["ordered_fit"])
+    return from_frozen_residuals(current, warm_eta, native_eta, warm_axis=warm_axis, native_axis=native_axis,
+                                 tables=frozen["tables"])
+
+
+def from_frozen_residuals(current, warm_eta, native_eta, *, warm_axis, native_axis, tables):
+    """Assemble logits after independently authenticating the two frozen residual matrices."""
+    issue, rows = _issue_axis(current, warm_axis, native_axis)
+    n = len(issue)
+    shape = (n, len(TIMEFRAMES))
+    _need(all(isinstance(current[key], np.ndarray) and current[key].dtype == np.bool_
+              and current[key].shape == shape for key in state_owner.CURRENT_KEYS),
+          "EXACT_ISSUE_STATE_FIELDS")
+    _need(all(isinstance(values, np.ndarray) and values.dtype == np.float64 and values.shape == shape
+              and np.isfinite(values).all() for values in (warm_eta, native_eta)), "EXACT_FROZEN_RESIDUALS")
+    states = np.column_stack([state_owner.own_state(current, i) for i in range(len(TIMEFRAMES))])
+    codes = np.ravel_multi_index(states.T, state_model.CODE_SHAPE)
     residual = warm_eta + native_eta
 
-    tables = frozen["tables"]
     _need(tuple(tables) == TIMEFRAMES, "EXACT_FROZEN_TABLE_ORDER")
     forecasts = {}
     for i, tf in enumerate(TIMEFRAMES):

@@ -2174,6 +2174,38 @@ Fysisk aksebevis, signert SIDE-paritet og autentisert
 utstedelse fra faktisk kilde gjenstår. Utstedelsesadgang
 er lukket.
 
+## Matchet M15 +15-kontroll av felles OPP/NED/QUIET
+
+Den arkiverte sidearmen og den affine QUIET-armen
+binder samme ordnede encoderfil og samme 28 335
+modne januar–mai-rader. Fasitkvittering `7b6042d9`
+beviser radvis samsvar på native M15 +15 og de
+øvrige fire native query-punktene. Felles skår har
+13 381 OPP, 12 112 NED og 2 467 QUIET. 63 aktive
+utfall har ukjent framtidig side og 312 har ukjent
+framtidig aktivitet. Begge gruppene beholdes i støtten.
+
+Den avgrensede kontrollen kombinerer ordnet og
+persistensbasert betinget side med tre frosne
+aktivitetsprognoser. Bruk opprinnelig aktivitet,
+affin egen-tilstand og affin featurebasert QUIET
+med logitfortegn vendt til P(AKTIV). Behold frossen
+prior som referanse. Hold betinget side fast i hvert
+matchet par. Gjenskap original samlet skår på alle
+fem tidsrammer. Gjenskap tidligere +15 M15 SIDE og
+QUIET også per måned. Frys logitidentitetene før
+dekoding av framtidige målmedlemmer. Tre eksisterende
+pre-TEST-payloads, null fit og null encoderforwards.
+
+For lik betinget side er endringen i felles log loss
+eksakt endringen i binær aktivitetsskår på de 27 960
+radene med kjent felles fasit. Aktivitetsskåren over
+alle 28 023 kjente aktivitetsutfall har et annet
+regnskap på grunn av de 63 aktive radene med ukjent
+side. Den parede kontrollen måler også Brier og
+klassevis rangering. Gjenbrukt DEV gir diagnose; ingen
+modell eller terskel velges med denne kontrollen.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
