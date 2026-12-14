@@ -992,14 +992,19 @@ de målte M5/M15-gevinstene og det negative ordensutfallet.
 Den matchede D1-providerkontrollen er ferdig. Bevar de
 konvergerte armene, separat aktivitet og de målte grensene
 for D1-rangering. Den målte proper-score-gevinsten mot
-persistens kvalifiserer ingen D1-sideprognose. Neste
-avgrensede oppgave er å binde kravene til urørt
-utviklingsbekreftelse for fem tidsrammer, med fast
-første utstedelsesdato etter verifisert oppvarming,
-forhåndsvalgt fasit og referanser og fysisk adskilt TEST.
-Bevar M5/M15 som dokumenterte kandidater fra gjenbrukt DEV.
-H4 og D1 står åpne for avgrensede kontroller. Ingen ny
-nyttelast, fit eller økonomisk skåring er innrømmet.
+persistens kvalifiserer ingen D1-sideprognose. Den prospektive
+fem-TF-protokollen er spesifisert i
+[NATIVE_FIVE_TF_PROSPECTIVE_DEV.md](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md).
+Kildekontroll `13f00ba9` verifiserte ti lokale native
+XAU_USD/M5-manifester uten råpayload. Den aktive tapen slutter
+1. juli. Dens V4-etterfølger er forseglet og har høyst 31
+mulige augustdøgn. Det finnes ingen autorisert prospektiv
+kildelinje med attestert faktisk tilgjengelighet og de
+252 nødvendige brukbare D1-barene etter oppvarming.
+Første issue står derfor åpen. Bevar M5/M15 som kandidater
+fra gjenbrukt DEV. H4 og D1 står åpne for avgrensede
+kontroller. Ingen ny nyttelast, fit eller økonomisk skåring
+er innrømmet.
 
 Den tidligere native provider-HLC-studien har lagrede
 OOF-prognoser med annen fasit enn rullende +5–1 440 minutter.

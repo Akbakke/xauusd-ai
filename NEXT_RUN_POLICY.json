@@ -2178,6 +2178,12 @@
           "M15",
           "M5"
         ],
+        "prospective_five_tf_dev_admitted": false,
+        "prospective_five_tf_dev_first_issue_utc": null,
+        "prospective_five_tf_dev_source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_PROSPECTIVE_DEV_SOURCE_REVIEW_20261214_001.json",
+          "sha256": "13f00ba98187d30c9120d06dfa1aceafb6be4bc8beaac152e82f28d0c705cf66"
+        },
         "provider_D1_alternative_outcome_identity": true,
         "provider_D1_truth_has_paired_QUIET_support": true,
         "provider_d1_probability": {
@@ -2686,7 +2692,7 @@
       ],
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Bind an independent future DEV validation contract for all five timeframes with a source readiness and pre-issue as-of proof, frozen references and targets, and a physically separate sealed TEST. Preserve qualified reused-DEV M5/M15 evidence and the incomplete H4/D1 rank criteria. No new data access, fit or economic test is admitted.",
+      "next_action": "Prospective native five-timeframe DEV requires an independently authorized source with physical TEST-excluded membership, first-availability receipts and full causal warm-up. No first issue or new data access is admitted. Preserve the bound research candidates and allow only existing pre-TEST offline development under a separate exact scope.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5371,8 +5377,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Bind an independent future DEV validation contract for all five timeframes with a source readiness and pre-issue as-of proof, frozen references and targets, and a physically separate sealed TEST. Preserve qualified reused-DEV M5/M15 evidence and the incomplete H4/D1 rank criteria. No new data access, fit or economic test is admitted.",
-  "observed_utc": "2026-12-14T08:43:08.486692+00:00",
+  "next_action": "Prospective native five-timeframe DEV requires an independently authorized source with physical TEST-excluded membership, first-availability receipts and full causal warm-up. No first issue or new data access is admitted. Preserve the bound research candidates and allow only existing pre-TEST offline development under a separate exact scope.",
+  "observed_utc": "2026-12-14T08:50:10.795135+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

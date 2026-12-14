@@ -1,0 +1,146 @@
+# Prospektiv utviklingsbekreftelse for native GX1
+
+Ingen urørt periode er kvalifisert. Ingen første utstedelse, ny
+kildetilgang, parameterfrys for fremtidig skåring eller kjøring er
+innrømmet. Planen skal bygges rundt en verifisert, selvstendig
+utviklingskilde. TEST forblir forseglet for alle faser.
+
+## Bevart evidens og kildegrense
+
+Kontrollkvittering `M5_FIVE_TF_PROSPECTIVE_DEV_SOURCE_REVIEW_20261214_001.json`
+binder metadata under `GX1_DIRECTION_LOW_ADVERSE_20261203_001` på
+WSL. Bare metadata ble undersøkt. Kvitteringen binder de eksakte
+kildereferansene, arkiverte resultatene og den observerte policyen.
+Ingen ny datakilde, modell, prognose eller utfallsrad ble åpnet.
+
+Den kvalifiserte direkte M5-kilden stopper 1. juli 2026 kl. 00.00
+UTC. Siste M5-barstart er 30. juni kl. 23.55 UTC. Dette er
+kildegrensen. Siste registrerte kandidat for rullende fem-TF-DEV var
+31. mai kl. 23.55 UTC, med 28 335 modne av 28 910 utstedelser. Samlet
+observasjonsgrense var 1. juni kl. 00.00 UTC. Eksakt siste modne
+utstedelse er ikke publisert i aggregatet. Juni er gjenbrukt i den
+separate priskontrollen. Ingen av disse periodene er urørt DEV.
+
+Blant ti lokale XAU_USD/M5-manifester er den deklarerte V4-etterfølgeren
+til den aktive, ukestengingsfiltrerte V3-kilden `398f76cd`. Den
+binder 12 096 ekstra rader gjennom 31. august. Manifestet har
+forespørselsintervaller og identitet for komplette barer, men ingen
+attestert først-observert tid per bar. Selv om alle augustdøgn
+kunne brukes, ville de gi høyst 31 observerte dagsposisjoner.
+Native krever 252 påfølgende D1-kildeindekser med endelige,
+lukkede featureverdier etter den faktiske indikatoroppvarmingen.
+Et hull over den forseglede perioden kan ikke behandles som
+en ordinær markedslukking.
+
+Det lukkede featureeierskapet krever V3 og cutoff ved eller før
+1. juli. Normaliseringskontrakten binder den opprinnelige
+kildeaksen og manifestet eksakt. Den gamle OANDA-vedtaksruten
+gir det deklarerte etterfølgermaterialet eget eierskap og kan
+ikke åpne det som preflight-inngang. Forward-journalen fra
+11. oktober har et særskilt vedtak for den navngitte 68-felts
+swing-ruten. Gjeldende policy har ingen aktiv journalblokk
+eller native prospektiv kildeadgang.
+
+## Kilde, oppvarming og første issue
+
+Den eksisterende dataeieren må levere en hashbundet, uforanderlig
+kildelinje for historikk, features og mål. Eierskapsbeviset skal
+dekke kanonisk instrument, kilde og skjemaversjon, fysisk
+medlemskap, lukkede tidsintervaller og filhash. Separat
+TEST-vern skal bekrefte disjunkt medlemskap for alle innganger,
+også oppvarming, kontekst og målvinduer. Bruk en eksisterende
+opaque TEST-kvittering med databasens eier for medlemsbeviset.
+En flyttet fil, et annet artefaktnavn eller en ny dato gir
+ingen ny lesetillatelse. Det må være mulig å lese bare den
+innrømmede, fysisk avgrensede nyttelasten uten å åpne TEST.
+
+Payload for en utstedelse må være registrert som tilgjengelig
+senest ved det frosne utstedelsestidspunktet. Beviset skal
+binde faktisk første registrerte kildeversjon, lukket
+providerbar, UTC-kildeakse og mottakstid. Den nominelle
+femminuttersregelen beviser ikke faktisk tilgjengelighet.
+Etterregistrering og korrigerte verdier får sin faktiske
+tilgjengelighet. Manglende eller forsinkede inputrader må
+stå som manglende. M1, GC/MBP og eksterne makrovariabler
+forblir utenfor denne native tekniske profilen.
+
+Kvalifiser de åtte genuine familiene, D1-priskontekst og
+observerte vinduer for M5, M15, H1, H4 og D1. Bruk den
+eksisterende lukkebarregelen og tekniske readiness-masker,
+inkludert sammenhengende kildeindekser, finite vinduer og
+kausalt tilgjengelige parametere. Kvalifiser ny akse mot
+den eksakte frosne normaliseringen, featurefunksjonen og
+inputformatet. Egen kompatibilitetskvittering må vise samme
+felt, rekkefølge, enheter og frosne numeriske konstanter.
+Ingen ny scaler, nytt indikatoroppsett eller relaksasjon
+av gamle akse- og manifestvakter er innrømmet.
+
+Første måned er den første hele UTC-kalendermåneden som
+starter etter kildekvalifisering, verifisert oppvarming og
+den immutable frysingen beskrevet nedenfor. Det må deretter
+bindes fem sammenhengende hele måneder, dato for første
+issue og eksklusiv modningsgrense per måned. Kalenderen
+publiseres før den første utstedelsen. Tidligste dato står
+åpen i kontrollkvitteringen.
+
+## Modellfrys og avgjørelse
+
+Modellfrys binder eksakt modell-, kode-, koeffisient- og
+normaliseringsidentitet per prognosemål, valgt med bare
+allerede innrømmet utvikling. Arkivert Newton og genuine
+features kan gjenskapes fra de originale 2025-foldene.
+Native kan gjenskapes fra det samme grunnlaget, den fryste
+2021-encoderen og den ordnede side-readouten. De fire gamle
+representasjonsmatrisene kan bare brukes på sine opprinnelige
+akser. Provider-D1-armen har egne frosne sidefits og
+provider 002-aktivitet. De er referanser for denne
+designkvalifiseringen. Ingen modell er valgt med urørte data.
+
+Frys rullende M5/M15/H1/H4/D1-mål på henholdsvis +5, +15,
++60, +240 og +1 440 minutter som eksisterende kortkontroll.
+Bruk samme målkontrakter, aktivitets-/sideordning, strenge
+modningsregler og støtte for kandidat, fold-fryst prior
+og fold-fryst persistens. Neste hele UTC22-provider-D1-bar
+er et separat prognosemål med egen komplett HLC-fasit,
+referanser og lik vekt per kjent providerbar. Begge
+D1-prognosemål beholdes. Denne kontrollen dekker fem
+query-punkter. Fullt 5–1 440-minuttersdomene er fortsatt
+del av det langsiktige native målet.
+
+Før en kandidat deltar i bekreftelsen, kreves dokumentert
+konvergens og samme forhåndsbundne utviklingskriterier.
+M5 og M15 har målte gevinster mot prior og persistens på
+gjenbrukt DEV. H4 og D1 har ikke stabil retningsrangering.
+De frosne arkivene leverer et sammenligningsgrunnlag for
+alle fem, med ulike bevisnivåer.
+
+For hver forhåndsvalgt tidsramme må kandidat slå både prior
+og persistens på samlet log loss, Brier, AUC og AP for hver
+av OPP og NED. Log loss og Brier må begge være bedre i
+minst tre av de fem bundne månedene mot hver referanse.
+Behold full støtte, kjent QUIET, ukjent aktivitet og ukjent
+side i skåringskvitteringen. Kjent aktivitet og side skåres
+på sine respektive støtter. Udefinert rangering ved manglende
+klasse gir ingen bestått port. Bevar original vekting og
+bind avtalte sensitiviteter før første utstedelse. Ingen
+ettervalg av tidsramme, månedsvindu, terskel eller kandidat.
+
+## Kjøringsrekkefølge og utdata
+
+Eksisterende policy må binde en konkret engangsscope for
+den identifiserte kilden. Etter kildens kvalifisering og
+frys publiseres prognosene uforanderlig i utstedelsesrekkefølge.
+Hver batch må attestere tilgjengelig inputversjon, original
+issue-akse, prognoseutfall og at prognosen var frosset før
+tilhørende mål modnet. Koble månedens prognosearkiv til
+kildereferanser og terminal. Fasit kan først leses av en
+separat, allerede bundet skåringsfase etter eksakt modning.
+Gjenskap referanser og støtte fysisk. Skår én gang per måned.
+Krev ingen refit, skaleringstilpasning eller terskelendring
+etter frys. Behold eksisterende capped jobb, engangsclaim og
+verifiserte SOURCE-/FINAL-arkiv.
+
+Kostnadsjustert beslutningsverdi kan først undersøkes når
+de prediktive kravene består og en egen eksakt policy
+tillater offline-skåring. TEST, handel, broker, spending
+og promotion forblir stengt.
