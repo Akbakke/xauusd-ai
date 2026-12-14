@@ -1378,6 +1378,53 @@ innganger, ingen fit, native forwards eller TEST.
 RESULT 264f4763, TERMINAL 0ed8258a, SOURCE 3df5e4b1 og
 FINAL 2c4e01f1. Én kjøring forbrukt, porter lukket.
 
+## Frosne grunnrater og featurebidrag i M15
+
+De eksakte grunnratetabellene og de lærte
+featurekorreksjonene fra 2024- og 2025-foldene ble krysset
+i fire armer. Hver korreksjon beholdt egen frossen
+normalisering og alle fem TF. Treningsprefiksene hadde
+141 565 og 212 508 issues, med modningsgrense ved starten
+av henholdsvis 2024 og 2025. Begge prefikser starter i
+2022. Kontrollen sammenligner komponenter fra to
+prefikser med ulik datamengde og kalenderdekning.
+
+De samme 28 335 januar–mai-issues ble skåret med samme
+støtte, separat for første vending og QUIET. Den nyeste
+originalarmen og de to frosne referansene gjenskapte
+17 640 arkivmålinger. Full støtte, sensur og UNKNOWN
+ble bevart. Endringen per komponent er snittet av begge
+bytteveier i 2×2-kontrollen. Negativ Δ er lavere log loss.
+
+| M15-mål | Δ log loss, nyeste mot eldre | Grunnrate | Lært featurekorreksjon |
+| --- | ---: | ---: | ---: |
+| Første vending, alle 288 | −0,000533 | −0,000431 | −0,000102 |
+| Første vending, +15 min | −0,000815 | −0,000681 | −0,000134 |
+| QUIET, alle 288 | −0,002984 | −0,001358 | −0,001626 |
+| QUIET, +15 min | −0,001950 | −0,000778 | −0,001171 |
+
+Grunnraten stod for 84 % av forbedringen i +15-minutters
+vendings-log loss. Nyeste originalarm ga bedre +15-AUC
+og begge AP-mål ved kjent OPP-start i fem av fem måneder.
+Ved kjent NED-start steg AUC i to måneder og falt i tre.
+For april over alle horisonter økte det nyere
+grunnrateleddet vendings-log loss med 0,000588.
+Featureleddet senket det med 0,000381. Ved +15 minutter
+senket det nyere grunnrateleddet apriltapet med 0,000674.
+
+Nyeste QUIET-arm senket sannsynligheten fra 15,26 % til
+14,65 % over alle horisonter ved 8,74 % observert QUIET.
+Alle fire armer hadde høyere log loss og Brier enn den
+frosne nåtilstandsreferansen, både over hele kurven og
+ved +15 minutter. Kryssingen gir en diagnose på gjenbrukt
+DEV. Den frosne utviklingskandidaten beholdes.
+
+CPU-jobben tok 12,85 s og 0,69 GiB toppminne. Sju
+fokuserte tester besto. To bundne numeriske innganger,
+ingen fit, native forwards eller TEST. RESULT 8028ee6b,
+TERMINAL fcb21b71, SOURCE bf985766 og FINAL 45fa2f5c.
+Én kjøring forbrukt. Porter lukket.
+
 ## Neste avgrensede beslutning
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
@@ -1421,6 +1468,8 @@ Fusjonerte blokkbidrag til M15 sammenlignes på proper
 scores og rangering for begge kjente startretninger.
 M15-vendingens apriltap på hele domenet og
 M15-QUIETs senere tap ble lokalisert til sannsynlighetsnivået.
+Bruk de målte forskjellene mellom frosne grunnrater og
+featurekorreksjoner ved vurdering av nivå og rangering.
 Det målte skiftet innen samme nåtilstand og horisont
 binder neste kalibreringskontroll til presist mål og horisont.
 D1-støtte, QUIET og UNKNOWN beholdes. Neste økonomiske
