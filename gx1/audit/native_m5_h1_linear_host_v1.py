@@ -170,11 +170,21 @@ H4_CALIBRATION_BOOT = BootContext(
     "h4_probability_calibration_control",
 )
 
+
+FIVE_TF_HISTORY_ORDER_BOOT = BootContext(
+    "M5_FIVE_TF_HISTORY_ORDER_20261214_001",
+    {"path": str(EVIDENCE / H4_CALIBRATION_BOOT.name / "TERMINAL.json"),
+     "sha256": "57649d0f3c185f913961dffef5367444dc8566968808e4fcaf8eb6fc83feabb4"},
+    {"path": str(H4_CALIBRATION_BOOT.post_path),
+     "sha256": "c396659fabb971d937da9e9ef04706ef98c6978a7ca96a932b6ad7b8c67226d2"},
+    "five_tf_history_order_control",
+)
+
 def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CONTEXT):
     need(context in (DEFAULT_BOOT_CONTEXT, M5_CONTEXT_BOOT, FIVE_TF_PROBABILITY_BOOT,
                       FIVE_TF_NEWTON_BOOT, FIVE_TF_FEATURE_BOOT, FIVE_TF_FEATURE_WARM_BOOT,
                       FIVE_TF_INTERACTION_BOOT, PROVIDER_D1_ABORTED_BOOT, PROVIDER_D1_BOOT,
-                      H4_CALIBRATION_BOOT),
+                      H4_CALIBRATION_BOOT, FIVE_TF_HISTORY_ORDER_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

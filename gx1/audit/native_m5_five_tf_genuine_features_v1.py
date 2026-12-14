@@ -11,6 +11,7 @@ from gx1.contracts.entry_model_native_input_normalization_v1 import (
 ROW_CHUNK = 4096
 COLUMN_CHUNK = 16
 SCHEMA = "gx1_native_m5_five_tf_genuine_features_v1"
+HISTORY_CONTRAST_ARMS = ("ordered", "interleaved")
 
 
 def _require(ok, reason):
@@ -86,6 +87,31 @@ def validate_feature_metadata(refs):
     return certificate, snapshot, _layout(snapshot["surfaces_metadata"])
 
 
+def history_contrast_contract(layout):
+    """Bind the two partitions before opening authenticated feature arrays."""
+    histories = layout["names"][layout["snapshot_width"]:]
+    windows = {lane: layout["windows"]["signal" if lane == "ctx_cat" else lane]
+               for lane in layout["columns"]}
+    _require(len(histories) == 1569 and all(w >= 4 and w % 2 == 0 for w in windows.values()),
+             "MATCHED_ODD_EARLIER_WINDOW_CONTRAST_LAYOUT")
+    return {
+        "schema_version": "gx1_native_m5_five_tf_history_contrasts_v1",
+        "history_width": len(histories), "feature_columns": histories,
+        "history_group_counts": {
+            lane: {"earlier_closed_rows": w - 1, "negative_count": (w - 1) // 2,
+                   "positive_count": w // 2}
+            for lane, w in windows.items()
+        },
+        "arms": {
+            "ordered": "Negative group is the oldest floor((W-1)/2) earlier bars.",
+            "interleaved": "Negative group is the odd zero-based offsets from the oldest earlier bar.",
+        },
+        "formula": "Positive-group mean minus negative-group mean, on the same earlier W-1 closed bars.",
+        "last_closed_snapshot_included_in_contrast": False,
+        "pre_fit_normalization": False,
+    }
+
+
 def _expected_axis(certificate, later):
     if not later:
         return certificate, source.FIT_START_NS, source.FIT_END_NS
@@ -119,7 +145,7 @@ def _prove_snapshot_aliases(provider, layout, positions, m5_tails):
                      "SAME_CLOCK_SNAPSHOT_ALIAS_BYTES")
 
 
-def _fill_lane(snapshot, history, values, tails, *, window, columns, current_slots):
+def _fill_lane(snapshot, history, values, tails, *, window, columns, current_slots, contrasts=None):
     """One bounded slab of physical bars at a time, without overlapping windows."""
     first = int(tails[0]) - window + 1
     stop = int(tails[-1]) + 1
@@ -127,6 +153,9 @@ def _fill_lane(snapshot, history, values, tails, *, window, columns, current_slo
              and np.all(tails[1:] >= tails[:-1]), "CAUSAL_LANE_BOUNDS")
     relative = tails - first
     left = relative - (window - 1)
+    negative_count = (window - 1) // 2
+    positive_count = window - 1 - negative_count
+    _require(contrasts is None or window >= 4 and window % 2 == 0, "MATCHED_ODD_EARLIER_WINDOW")
     active = set(current_slots)
     snap_start = 0
     for start in range(0, len(columns), COLUMN_CHUNK):
@@ -150,18 +179,41 @@ def _fill_lane(snapshot, history, values, tails, *, window, columns, current_slo
         prefix = np.empty((len(block), encoded.shape[1] + 1), dtype=np.float64)
         prefix[:, 0] = 0
         np.cumsum(encoded, axis=1, out=prefix[:, 1:])
+        if contrasts is not None:
+            parity_prefixes = []
+            for parity in (0, 1):
+                strided = encoded[:, parity::2]
+                cumulative = np.empty((len(block), strided.shape[1] + 1), dtype=np.float64)
+                cumulative[:, 0] = 0
+                np.cumsum(strided, axis=1, out=cumulative[:, 1:])
+                parity_prefixes.append(cumulative)
         for row in range(0, len(tails), ROW_CHUNK):
             use = slice(row, row + ROW_CHUNK)
             current = relative[use]
-            past = (prefix[:, current] - prefix[:, left[use]]) / (window - 1)
-            history[use, start:start + len(block)] = past.T
+            older = left[use]
+            total = prefix[:, current] - prefix[:, older]
+            coords = slice(start, start + len(block))
+            history[use, coords] = (total / (window - 1)).T
+            if contrasts is not None:
+                negative_ordered = prefix[:, older + negative_count] - prefix[:, older]
+                negative_interleaved = np.empty_like(total)
+                for parity, cumulative in enumerate(parity_prefixes):
+                    # The first negative offset is 1 relative to the oldest bar.
+                    take = (older + 1) % 2 == parity
+                    begin = (older[take] + 1) // 2
+                    negative_interleaved[:, take] = (
+                        cumulative[:, begin + negative_count] - cumulative[:, begin]
+                    )
+                for arm, negative in zip(HISTORY_CONTRAST_ARMS, (negative_ordered, negative_interleaved)):
+                    contrasts[arm][use, coords] = ((total - negative) / positive_count
+                                                   - negative / negative_count).T
             if selected:
                 snapshot[use, snap_start:snap_start + len(selected)] = encoded[selected, current[:, None]]
         snap_start += len(selected)
     _require(snap_start == len(current_slots), "EXACT_LANE_SNAPSHOT_WIDTH")
 
 
-def _project(provider, layout, issue, rows):
+def _project(provider, layout, issue, rows, *, contrasts=None):
     _require(provider.profile == layout["profile"] and rows[0] >= 0
              and rows[-1] < len(provider.issue_ns) and provider.input_ready[rows].all()
              and np.array_equal(provider.issue_ns[rows], issue)
@@ -209,16 +261,20 @@ def _project(provider, layout, issue, rows):
                 bad = np.r_[0, np.cumsum(invalid, dtype=np.int64)]
                 _require(np.all(bad[lane_rows + 1] == bad[lane_rows - window + 1]),
                          "INVALID_NOMINAL_ON_REQUIRED_HISTORY:" + lane)
+        lane_contrasts = None
+        if contrasts is not None:
+            first = history_start - layout["snapshot_width"]
+            last = history_end - layout["snapshot_width"]
+            lane_contrasts = {arm: value[:, first:last] for arm, value in contrasts.items()}
         _fill_lane(matrix[:, start:end], matrix[:, history_start:history_end], values[lane],
-                   lane_rows, window=window, columns=columns, current_slots=selected)
+                   lane_rows, window=window, columns=columns, current_slots=selected, contrasts=lane_contrasts)
         start, history_start = end, history_end
     for row in range(0, len(rows), ROW_CHUNK):
         _require(np.isfinite(matrix[row:row + ROW_CHUNK]).all(), "FINITE_COMPACT_PROJECTION")
     return matrix
 
 
-def load_features(refs, issue_ns, source_rows, *, later=False):
-    """Return one raw F32 matrix on the exact caller's TRAIN or prior later-DEV axis."""
+def _load_projection(refs, issue_ns, source_rows, *, later, with_history_contrasts):
     from gx1.audit.build_native_m5_ta_feature_cache_v1 import load_snapshot
 
     _require(type(later) is bool, "EXACT_LATER_FLAG")
@@ -233,8 +289,16 @@ def load_features(refs, issue_ns, source_rows, *, later=False):
              and source._digest(issue) == expected["issue_ns_sha256"]
              and source._digest(rows) == expected["source_rows_sha256"], "EXACT_BOUND_ISSUE_ROWS")
     provider = load_snapshot(refs["feature_snapshot"])
-    matrix = _project(provider, layout, issue, rows)
-    return matrix, {
+    contrasts = None
+    contract = None
+    if with_history_contrasts:
+        contract = history_contrast_contract(layout)
+        contrasts = {
+            arm: np.empty((len(rows), contract["history_width"]), dtype=np.float32)
+            for arm in HISTORY_CONTRAST_ARMS
+        }
+    matrix = _project(provider, layout, issue, rows, contrasts=contrasts)
+    base_geometry = {
         "schema_version": SCHEMA, "rows": len(rows), "feature_width": matrix.shape[1],
         "snapshot_width": layout["snapshot_width"], "history_width": matrix.shape[1] - layout["snapshot_width"],
         "feature_columns": layout["names"], "feature_matrix_sha256": source._digest(matrix),
@@ -251,5 +315,29 @@ def load_features(refs, issue_ns, source_rows, *, later=False):
         "same_clock_M5_snapshot_aliases_removed": len(layout["m5_aliases"]),
         "M5_alias_histories_retained_at_each_distinct_window": True,
         "pre_fit_normalization": False, "target_fields_as_features": False,
+        "later_dev": later, "TEST_rows": 0,
+    }
+    return matrix, base_geometry, contrasts, contract
+
+
+def load_features(refs, issue_ns, source_rows, *, later=False):
+    """Return one raw F32 matrix on the exact caller's TRAIN or prior later-DEV axis."""
+    matrix, geometry, _, _ = _load_projection(refs, issue_ns, source_rows,
+                                             later=later, with_history_contrasts=False)
+    return matrix, geometry
+
+
+def load_features_and_history_contrasts(refs, issue_ns, source_rows, *, later=False):
+    """Return the unchanged base plus two matched F32 history matrices from one projection."""
+    base, geometry, contrasts, contract = _load_projection(
+        refs, issue_ns, source_rows, later=later, with_history_contrasts=True)
+    for matrix in contrasts.values():
+        for row in range(0, len(matrix), ROW_CHUNK):
+            _require(np.isfinite(matrix[row:row + ROW_CHUNK]).all(), "FINITE_HISTORY_CONTRAST")
+    return base, geometry, contrasts, {
+        **contract, "rows": geometry["rows"], "issue_ns_sha256": geometry["issue_ns_sha256"],
+        "source_rows_sha256": geometry["source_rows_sha256"],
+        "base_feature_matrix_sha256": geometry["feature_matrix_sha256"],
+        "matrix_sha256": {arm: source._digest(matrix) for arm, matrix in contrasts.items()},
         "later_dev": later, "TEST_rows": 0,
     }
