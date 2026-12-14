@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "H4_TURN_NATIVE_LEVEL_COMPLETE",
+    "current_activity": "RAW_INPUT_PREFIX_PARITY_001_BLOCKED_BEFORE_CLAIM",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -20,7 +20,7 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
-      "current_stage": "H4_TURN_NATIVE_LEVEL_COMPLETE",
+      "current_stage": "RAW_INPUT_PREFIX_PARITY_001_BLOCKED_BEFORE_CLAIM",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -3312,7 +3312,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain H4 native-point calibration evidence. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen proof and 252 usable D1 bars. Fit and trading stay closed.",
+      "next_action": "Preserve the unclaimed timestamp mismatch. Bind a new plan that verifies the stable Windows and WSL identities and fresh idle state.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3343,7 +3343,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T15:16:14.551569+00:00",
+      "observed_utc": "2026-12-14T15:30:37.172674+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3764,7 +3764,7 @@
         },
         "training_authorized": false
       },
-      "status": "H4_TURN_NATIVE_LEVEL_COMPLETE",
+      "status": "RAW_INPUT_PREFIX_PARITY_001_BLOCKED_BEFORE_CLAIM",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3920,7 +3920,7 @@
     "latest_terminal_evidence_scope": "Direct H4 +240 rank-preserving 2025 OOF calibration, scored on the original mature January\u2013May 2026 reused DEV cohort.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "frozen_H4_native_turn_calibration",
-    "observed_utc": "2026-12-14T15:16:14.551569+00:00",
+    "observed_utc": "2026-12-14T15:30:37.172674+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4048,7 +4048,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "H4_TURN_NATIVE_LEVEL_COMPLETE",
+    "status": "RAW_INPUT_PREFIX_PARITY_001_BLOCKED_BEFORE_CLAIM",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -5020,6 +5020,129 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_READOUT_20261214_001/TERMINAL.json",
       "sha256": "b4924e91f6e6ba3ff9cc317d3de41c63d03c5a60a8c80ac8acf2e73fbccd7b37"
     }
+  },
+  "m5_frozen_raw_input_prefix_parity_20261214_001": {
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_RAW_INPUT_PREFIX_PARITY_20261214_001_SOURCE.receipt.json",
+      "sha256": "db6d9327443ec0295ab1a9e9494ffd89475b167853d31b870cd68a60bdb0574b"
+    },
+    "TEST_authorized": false,
+    "boot_identity_check": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_RAW_INPUT_PREFIX_PARITY_20261214_001_BOOT_IDENTITY_CHECK.json",
+      "sha256": "419a9afc4fd0b6e044da88ea0b2dc6dff1f19d6fe0e6f9f2f3517b80405c5837"
+    },
+    "claimed_invocations": 0,
+    "completed_invocations": 0,
+    "execution": {
+      "class": "producer",
+      "cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "deadline_seconds": 2100,
+      "memory": "12G",
+      "numerical_threads": 1,
+      "swap": "512M",
+      "tasks_max": 64
+    },
+    "execution_authorized": false,
+    "fit_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_RAW_INPUT_PREFIX_PARITY_20261214_001_PLAN.json",
+      "sha256": "4205f98d418db58445a95af83bf4032d0cf761280e6fa27c064b429b34b211c8"
+    },
+    "read_only_payloads": [
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2009/part-000.parquet",
+        "sha256": "768566439ecdae2d75f9a4ded1fa95efe6ef65feffebf2a2190cbb2899be6373"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2010/part-000.parquet",
+        "sha256": "20a4b0f2e7d6005dbf4652b65d89744b94eed293eaa908c36b3f0af835474ee8"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2011/part-000.parquet",
+        "sha256": "af7e354c5689b80772e1e03749d78ce5534e22dee8db28c927a772c1d87d9c8c"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2012/part-000.parquet",
+        "sha256": "107aa87c79ea887a577333c684e9e5abf51dd605dbc4af447cfcbab376606f5a"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2013/part-000.parquet",
+        "sha256": "7d0c46ccdfff4aa873a73f9471d64e2eaa540722efe73d7c3d74acc475e70d6a"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2014/part-000.parquet",
+        "sha256": "fca88c77787f57a0ae0b95e3d5a2af8567305d18f9fa1b7bf121d161ff3eb1b5"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2015/part-000.parquet",
+        "sha256": "9aa853f58956e28c33a309e8bee00e2f58c8bffd7d0cd07a2366b539252a7b5a"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2016/part-000.parquet",
+        "sha256": "a5ed0e8f5d308d85ab43c80cbd244eab1486a5c7aa214040547ab57da48d786d"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2017/part-000.parquet",
+        "sha256": "b9389dd32520049e6fcb2981f59db6f6c393b83e9028c4686d10bec4b8833c30"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2018/part-000.parquet",
+        "sha256": "afdde5b4593a47035f304e8a06565250cc2f48238eb7fba1567215d11fceb64f"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2019/part-000.parquet",
+        "sha256": "f9ac110a6be9d70c126271d3f0190c4260cb00c9e841de21e7e80ae97a3b971e"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2020/part-000.parquet",
+        "sha256": "4df370d2dd54b82bbe5fd277ecbafad5d92597e4751272c226722eec6619ccce"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2021/part-000.parquet",
+        "sha256": "d1ddb6987cf6e8011ed37d29ca4d4817f3ee94a04220c7f37df0fe878bc2febe"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2022/part-000.parquet",
+        "sha256": "bfe5ffa734c3bea5434c7cb6a98f2cf1a37e00b68c00045b6d1a536919e10e0e"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2023/part-000.parquet",
+        "sha256": "09c9591ab93a742ba0ecf8833baa3812dca880230b8134fd0c9c8ef6b1e589fe"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2024/part-000.parquet",
+        "sha256": "e08957b10dc2023c8c0bc438704cdf868e8df4c2f07f0ad7526fc20bda51abbf"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2025/part-000.parquet",
+        "sha256": "5c6e9ffb938a44074491fbaf959cfdd1e389c37bbd40051d9f4d2add3ca6b879"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/year=2026/part-000.parquet",
+        "sha256": "30c20d98c43533cffeaa431f22a3beaf6f468d8f7f204db64087c8ed8d40bdbe"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz",
+        "sha256": "5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FULL_DAY_LATER_TARGETS_20261214_001/LATER_FULL_DAY_TARGETS.npz",
+        "sha256": "22b727928b33b6ae948bff172aa341d48ede10d06e7bd2defd7bd9e3f505d58a"
+      }
+    ],
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "selection_authorized": false,
+    "status": "BLOCKED_BEFORE_CLAIM_CLOSED"
   },
   "m5_frozen_turn_issue_parity_20261214_001": {
     "FINAL_backup": {
@@ -7436,14 +7559,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain H4 native-point calibration evidence. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen proof and 252 usable D1 bars. Fit and trading stay closed.",
-  "observed_utc": "2026-12-14T15:16:14.551569+00:00",
+  "next_action": "Preserve the unclaimed timestamp mismatch. Bind a new plan that verifies the stable Windows and WSL identities and fresh idle state.",
+  "observed_utc": "2026-12-14T15:30:37.172674+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "H4_TURN_NATIVE_LEVEL_COMPLETE",
+  "status": "RAW_INPUT_PREFIX_PARITY_001_BLOCKED_BEFORE_CLAIM",
   "tf32_allowed": false,
   "training_enabled": false
 }

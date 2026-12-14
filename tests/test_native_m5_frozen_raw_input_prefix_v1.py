@@ -56,3 +56,19 @@ def test_only_pretest_prefix_row_groups_through_the_strict_issue_cutoff(monkeypa
         ], "cutoff_ns": cutoff}
         assert observed[newer]["selected_groups"] == metadata[newer]["selected_groups"][:1]
     assert visited == [(older, [0]), (newer, [0])]
+
+
+
+def test_stable_boot_proofs_across_windows_clock_adjustment():
+    from gx1.audit import native_m5_frozen_raw_input_prefix_run_v1 as runner
+
+    verified = {
+        "physical_windows_boot_id": 61, "event_record_id": 13822,
+        "event_utc": "2026-12-14T15:06:46.079628+00:00", "wsl_boot_id": "same-instance",
+        "windows_boot_utc": "2026-12-14T15:06:45.500000+00:00",
+    }
+    observed = {**verified, "windows_boot_utc": "2026-12-14T15:06:44.367130+00:00"}
+    assert runner._same_boot(verified, observed)
+    for field, changed in (("physical_windows_boot_id", 62), ("event_record_id", 13823),
+                           ("event_utc", "2026-12-14T15:07:00+00:00"), ("wsl_boot_id", "another-instance")):
+        assert not runner._same_boot(verified, {**observed, field: changed})

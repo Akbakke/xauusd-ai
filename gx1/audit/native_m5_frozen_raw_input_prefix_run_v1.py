@@ -23,7 +23,7 @@ from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_pr
 
 
 h, readout, authority, shared = state_archive.h, state_archive.readout, state_archive.authority, state_archive.shared
-NAME = "M5_FROZEN_RAW_INPUT_PREFIX_PARITY_20261214_001"
+NAME = "M5_FROZEN_RAW_INPUT_PREFIX_PARITY_20261214_002"
 KEY = NAME.lower()
 ROOT = h.EVIDENCE / NAME
 PLAN = ROOT.with_name(NAME + "_PLAN.json")
@@ -92,6 +92,13 @@ def need(ok, detail):
 def require_no_cuda_context():
     torch = sys.modules.get("torch")
     need(torch is None or not torch.cuda.is_initialized(), "NO_CUDA_CONTEXT")
+
+
+def _same_boot(left, right):
+    # The Windows UTC boot estimate can move after clock synchronization.
+    # Match the independently reported boot counter, event and WSL instance.
+    identity = ("physical_windows_boot_id", "event_record_id", "event_utc", "wsl_boot_id")
+    return all(left[key] == right[key] for key in identity)
 
 
 def unique_refs(refs):
@@ -253,13 +260,19 @@ def operation(binding, plan, info, cap, guard, active):
     if not active:
         IDLE.host_root.mkdir(exist_ok=True)
         boot, report, queued = authority.observe(plan["collector"], binding, context=IDLE, prereboot=True)
-        need(boot == plan["expected_boot"], "UNCHANGED_QUALIFIED_PHYSICAL_BOOT")
+        need(_same_boot(boot, plan["expected_boot"]), "UNCHANGED_QUALIFIED_PHYSICAL_BOOT")
         return h.publish(PREFLIGHT, {"status": readout.late_targets.PASS, "plan": binding, "boot": boot,
                                      "observation": report, "execution": cap,
                                      "nonexecuting_maintenance": queued, "payload_opens": 0,
                                      "parquet_footer_metadata_only": True})
-    boot, queued = readout.late_targets.verify_idle(plan, binding, h.read(gate["preflight"], PREFLIGHT))
-    need(boot == plan["expected_boot"] and signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0),
+    proof = h.read(gate["preflight"], PREFLIGHT)
+    need(proof["status"] == readout.late_targets.PASS and proof["plan"] == binding
+         and proof["payload_opens"] == 0 and proof["parquet_footer_metadata_only"] is True,
+         "EXACT_PREFLIGHT")
+    h.fresh(proof["observation"]["completed_utc"])
+    boot, _, queued = authority.observe(plan["collector"], binding, context=IDLE, prereboot=True)
+    need(_same_boot(boot, proof["boot"]) and _same_boot(boot, plan["expected_boot"])
+         and _same_boot(boot, h.current_live_boot()) and signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0),
          "UNCHANGED_QUALIFIED_PHYSICAL_BOOT")
     ROOT.mkdir()
     claim = h.publish(ROOT / "CLAIM.json", {"plan": binding, "policy": policy, "boot": boot,
@@ -282,7 +295,7 @@ def operation(binding, plan, info, cap, guard, active):
                  *plan["read_only_payloads"], *plan["read_only_metadata"], *plan["sources"]
              ))
              and h.file_ref(PLAN) == binding and h.file_ref(h.POLICY) == policy
-             and h.current_live_boot() == boot, "EXACT_SOURCE_POLICY_PAYLOAD_BOOKENDS")
+             and _same_boot(boot, h.current_live_boot()), "EXACT_SOURCE_POLICY_PAYLOAD_BOOKENDS")
         peak = int((Path(cap["cgroup_path"]) / "memory.peak").read_text())
         need(0 < peak <= cap["memory_max"], "MEASURED_MEMORY")
         result_ref = h.publish(ROOT / "RESULT.json", {
