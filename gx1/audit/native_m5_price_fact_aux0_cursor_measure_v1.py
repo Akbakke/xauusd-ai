@@ -1,5 +1,6 @@
 """Measure archived chronological AUX0 prefixes on the five fixed TRAIN panels."""
 
+import math
 import random
 
 import numpy as np
@@ -8,7 +9,9 @@ import torch
 from gx1.audit import native_m5_price_fact_session_gate_v1 as gate
 
 CURSORS = (3328, 3584)
+PRE2025_CURSOR = 2816
 PANEL_COUNT = 5
+PRE2025_FORWARDS = PANEL_COUNT
 FORWARDS = PANEL_COUNT * (1 + 2 * len(CURSORS))
 MODEL_DOCUMENTS = (
     "normalization",
@@ -25,7 +28,17 @@ SUPPORT_KEYS = ("known", "actual_UP", "comparable_pairs", "AUC_supported_leads")
 
 
 def prepare(*, gate_plan_ref, aux0_plan_ref, checkpoints, train_evidence_ref):
-    """Validate exact TRAIN metadata without introducing a data opening or forward."""
+    """Validate the consumed two-cursor control inputs without opening payloads."""
+    return _prepare(gate_plan_ref, aux0_plan_ref, checkpoints, train_evidence_ref, CURSORS, include_initial=True)
+
+
+def prepare_pre2025(*, gate_plan_ref, aux0_plan_ref, checkpoint, train_evidence_ref):
+    """Bind just the original checkpoint before the first 2025 training batch."""
+    return _prepare(gate_plan_ref, aux0_plan_ref, (checkpoint,), train_evidence_ref,
+                    (PRE2025_CURSOR,), include_initial=False)
+
+
+def _prepare(gate_plan_ref, aux0_plan_ref, checkpoints, train_evidence_ref, cursors, *, include_initial):
     plan = gate.read(gate_plan_ref)
     aux0 = gate.read(aux0_plan_ref)
     diagnosis = gate.read(plan["inputs"]["diagnosis_plan"])
@@ -42,25 +55,32 @@ def prepare(*, gate_plan_ref, aux0_plan_ref, checkpoints, train_evidence_ref):
               and plan["inputs"]["initial_result"] == aux0["inputs"]["initial_result"]
               and diagnosis["inputs"]["feature_snapshot"] == aux0["inputs"]["feature_snapshot"],
               "EXACT_AUX0_TRAIN_INPUTS")
-    gate.need(tuple(pin["cursor"] for pin in checkpoints) == CURSORS, "EXACT_AUX0_CURSORS")
+    gate.need(tuple(pin["cursor"] for pin in checkpoints) == cursors, "EXACT_AUX0_CURSORS")
     for pin in checkpoints:
         receipt = gate.read(pin["receipt"])
         gate.need(receipt["plan"] == aux0_plan_ref and receipt["checkpoint"] == pin["checkpoint"]
                   and receipt["cursor"] == pin["cursor"]
                   and receipt["cursor_semantics"] == "complete_consecutive_TRAIN_prefix"
                   and receipt["selected_canonical_batches"] == [], "EXACT_AUX0_CURSOR_RECEIPT")
-    initial = gate.read(plan["inputs"]["initial_result"])
-    gate.need(initial["initial_checkpoint"] == plan["inputs"]["initial_checkpoint"]
-              and initial["complete"] is True and initial["counts"]["optimizer_updates"] == 0
-              and initial["test_data_used"] is False, "EXACT_AUX0_TRAIN_INITIAL")
+        if not include_initial:
+            gate.need(set(receipt["proof"]) == gate.june.FULL10, "EXACT_AUX0_PRE2025_FULL10")
+    initial_metadata = {}
+    payload_names = ("feature_archive", "train_truth")
+    if include_initial:
+        initial = gate.read(plan["inputs"]["initial_result"])
+        gate.need(initial["initial_checkpoint"] == plan["inputs"]["initial_checkpoint"]
+                  and initial["complete"] is True and initial["counts"]["optimizer_updates"] == 0
+                  and initial["test_data_used"] is False, "EXACT_AUX0_TRAIN_INITIAL")
+        initial_metadata["initial"] = initial
+        payload_names += ("initial_checkpoint",)
     docs = {key: gate.read(aux0["inputs"][key]) for key in MODEL_DOCUMENTS}
-    payloads = {name: plan["inputs"][name] for name in ("feature_archive", "train_truth", "initial_checkpoint")}
+    payloads = {name: plan["inputs"][name] for name in payload_names}
     payloads.update({f"cursor_{pin['cursor']}": pin["checkpoint"] for pin in checkpoints})
     return {
         "aux0_plan_ref": aux0_plan_ref,
         "aux0_plan": aux0,
         "checkpoints": tuple(checkpoints),
-        "initial": initial,
+        **initial_metadata,
         "docs": docs,
         "payloads": payloads,
         "panels": panels,
@@ -90,17 +110,16 @@ def _scored(clean, clamp, initial, fitted, factory, truth):
     }
 
 
-def _verify_support(report, archived):
+def _verify_support(report, archived, *, arms=("natural", "clamped")):
     gate.need(set(report["panel"]) == set(archived["panel"]), "EXACT_AUX0_REPORT_PANEL_IDS")
     for name, score in [("pooled", report["pooled"]), *report["panel"].items()]:
         expected = archived["pooled"] if name == "pooled" else archived["panel"][name]
-        gate.need(all(arm[key] == expected["natural"][key]
-                      for arm in (score["natural"], score["clamped"])
+        gate.need(all(score[arm][key] == expected["natural"][key]
+                      for arm in arms
                       for key in SUPPORT_KEYS), "EXACT_AUX0_REPORT_SUPPORT:" + name)
 
 
-def measure(prepared):
-    """Run INITIAL and natural/INITIAL-gate readouts per cursor with no update."""
+def _train_inputs(prepared):
     aux0, docs = prepared["aux0_plan"], prepared["docs"]
     counts = dict.fromkeys(("context_loads", "feature_archive_decodes", "feature_arrays_decoded",
                             "provider_packet_gathers", "NN_forwards", "forward_rows"), 0)
@@ -116,13 +135,37 @@ def measure(prepared):
                       for key in gate.AXES), "EXACT_AUX0_TRAIN_PANEL_AXES")
     binding = docs["input_binding"]
     gate.june._qualify_provider(provider, truth["issue_ns"], truth["source_rows"], docs["normalization"], binding)
+    return provider, truth, binding, counts
 
+
+def _frozen_model(prepared):
+    aux0, docs = prepared["aux0_plan"], prepared["docs"]
     seed = aux0["recipe"]["seed"]
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     model = gate.price._build_price_model(aux0, docs, {}, torch.device("cpu"))
     model.eval()
+    return model
+
+
+def _verify_frozen_state(model, state_sha, rng):
+    gate.need(gate.core.state_sha(model.state_dict()) == state_sha and torch.equal(torch.random.get_rng_state(), rng)
+              and all(not module.training for module in model.modules())
+              and all(p.grad is None for p in model.parameters()), "AUX0_CURSOR_FROZEN_STATE_AND_RNG")
+
+
+def _verify_forward_budget(counts, forwards):
+    gate.need(counts["NN_forwards"] == counts["provider_packet_gathers"] == forwards
+              and counts["forward_rows"] == forwards * gate.BATCH
+              and not torch.cuda.is_initialized(), "EXACT_AUX0_FROZEN_CPU_WORK")
+
+
+def measure(prepared):
+    """Run INITIAL and natural/INITIAL-gate readouts per cursor with no update."""
+    aux0 = prepared["aux0_plan"]
+    provider, truth, binding, counts = _train_inputs(prepared)
+    model = _frozen_model(prepared)
     initial = prepared["initial"]
     source = torch.load(prepared["payloads"]["initial_checkpoint"]["path"], map_location="cpu", weights_only=True)
     gate.need(source["plan"] == initial["plan"] and source["model_contract"] == model.research_objective
@@ -160,17 +203,57 @@ def measure(prepared):
             )
         report = {"panel": panel_reports, "pooled": _scored(natural, clamped, baseline, fitted, factory, truth)}
         _verify_support(report, prepared["archived_final"])
-        gate.need(gate.core.state_sha(model.state_dict()) == state_sha and torch.equal(torch.random.get_rng_state(), rng)
-                  and all(not module.training for module in model.modules())
-                  and all(p.grad is None for p in model.parameters()), "AUX0_CURSOR_FROZEN_STATE_AND_RNG")
+        _verify_frozen_state(model, state_sha, rng)
         result[str(pin["cursor"])] = report
-    gate.need(counts["NN_forwards"] == counts["provider_packet_gathers"] == FORWARDS
-              and counts["forward_rows"] == FORWARDS * gate.BATCH
-              and not torch.cuda.is_initialized(), "EXACT_AUX0_FROZEN_CPU_WORK")
+    _verify_forward_budget(counts, FORWARDS)
     return {
         "initial_train": initial_stats,
         "aux0_train_cursors": result,
         "archived_final_train": prepared["archived_final"],
+        "archived_final_train_ref": prepared["train_evidence_ref"],
+        "counts": counts,
+        "updates": 0,
+        "test_data_used": False,
+    }
+
+
+
+def measure_pre2025(prepared):
+    """Run five natural forwards on the original pre-2025 scientific cursor."""
+    (pin,) = prepared["checkpoints"]
+    gate.need(pin["cursor"] == PRE2025_CURSOR and "initial" not in prepared
+              and prepared["payloads"].get(f"cursor_{PRE2025_CURSOR}") == pin["checkpoint"]
+              and set(prepared["payloads"]) == {"feature_archive", "train_truth", f"cursor_{PRE2025_CURSOR}"},
+              "EXACT_AUX0_PRE2025_INPUTS")
+    provider, truth, binding, counts = _train_inputs(prepared)
+    model = _frozen_model(prepared)
+    rng = torch.random.get_rng_state().clone()
+    gate.restore_original(model, pin, prepared["aux0_plan_ref"], prepared["aux0_plan"])
+    state_sha = gate.core.state_sha(model.state_dict())
+    natural = _outputs(model, provider, truth["source_rows"], binding, counts)
+    _verify_frozen_state(model, state_sha, rng)
+    _verify_forward_budget(counts, PRE2025_FORWARDS)
+
+    panel_reports = {}
+    for i, panel in enumerate(prepared["panels"]):
+        part = slice(i * gate.BATCH, (i + 1) * gate.BATCH)
+        natural_panel, truth_panel = (
+            {key: value[part] for key, value in arm.items()} for arm in (natural, truth)
+        )
+        panel_reports[str(panel["canonical_batch"])] = {"natural": gate.stats(natural_panel, truth_panel)}
+    report = {"panel": panel_reports, "pooled": {"natural": gate.stats(natural, truth)}}
+    _verify_support(report, prepared["archived_final"], arms=("natural",))
+
+    supported = [item["natural"] for item in panel_reports.values() if item["natural"]["comparable_pairs"]]
+    pairs = sum(item["comparable_pairs"] for item in supported)
+    report["within_panel_comparable_pairs"] = pairs
+    report["within_panel_pair_weighted_UP_AUC"] = (
+        math.fsum(item["comparable_pairs"] * item["pair_weighted_UP_AUC"] for item in supported) / pairs
+        if pairs else None
+    )
+    return {
+        "cursor": PRE2025_CURSOR,
+        "pre2025_train": report,
         "archived_final_train_ref": prepared["train_evidence_ref"],
         "counts": counts,
         "updates": 0,

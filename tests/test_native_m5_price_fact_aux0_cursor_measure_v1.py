@@ -72,3 +72,101 @@ def test_cursor_readout_preserves_truth_support_and_projection_terms():
     cursor._verify_support(valid, valid)
     with pytest.raises(ValueError, match="EXACT_AUX0_REPORT_SUPPORT"):
         cursor._verify_support(valid, {"pooled": {**report, "natural": {"known": 0}}, "panel": valid["panel"]})
+
+
+def test_pre2025_prepare_binds_only_the_existing_three_payloads(monkeypatch):
+    gate = cursor.gate
+    panels = gate.panels.price_panels()
+    checkpoint = {"cursor": cursor.PRE2025_CURSOR, "checkpoint": "2816.pt", "receipt": "receipt"}
+    inputs = {
+        "feature_archive": "features.npz",
+        "feature_snapshot": "snapshot",
+        "initial_result": "initial",
+        "price_fact_target_arrays": "truth.npz",
+        **{name: name for name in cursor.MODEL_DOCUMENTS},
+    }
+    receipt = {
+        "plan": "aux0", "checkpoint": checkpoint["checkpoint"], "cursor": cursor.PRE2025_CURSOR,
+        "cursor_semantics": "complete_consecutive_TRAIN_prefix", "selected_canonical_batches": [],
+        "proof": dict.fromkeys(gate.june.FULL10, "digest"),
+    }
+    documents = {
+        "gate": {"panels": panels, "inputs": {
+            "diagnosis_plan": "diagnosis", "feature_archive": inputs["feature_archive"],
+            "train_truth": inputs["price_fact_target_arrays"], "initial_result": inputs["initial_result"],
+        }},
+        "aux0": {"role": "scientific", "training_objective": {"auxiliary_loss_weight": 0.0}, "inputs": inputs},
+        "diagnosis": {"metadata": {"panels": panels, "panel_axes": [{} for _ in panels]},
+                      "inputs": {"feature_snapshot": inputs["feature_snapshot"]}},
+        "train": {"plan": "gate", "initial_train": {}, "aux0_train": {}},
+        "receipt": receipt,
+        **{name: {} for name in cursor.MODEL_DOCUMENTS},
+    }
+    monkeypatch.setattr(gate, "read", documents.__getitem__)
+    params = {"gate_plan_ref": "gate", "aux0_plan_ref": "aux0", "train_evidence_ref": "train"}
+    prepared = cursor.prepare_pre2025(**params, checkpoint=checkpoint)
+    assert prepared["payloads"] == {
+        "feature_archive": "features.npz", "train_truth": "truth.npz", "cursor_2816": "2816.pt",
+    }
+    assert "initial" not in prepared
+    with pytest.raises(ValueError, match="EXACT_AUX0_CURSORS"):
+        cursor.prepare_pre2025(**params, checkpoint={**checkpoint, "cursor": 3328})
+    receipt["proof"].pop("rng_state")
+    with pytest.raises(ValueError, match="EXACT_AUX0_PRE2025_FULL10"):
+        cursor.prepare_pre2025(**params, checkpoint=checkpoint)
+
+
+@pytest.mark.parametrize("mixed", [True, False])
+def test_pre2025_measures_only_natural_forwards_and_within_panel_pairs(monkeypatch, mixed):
+    gate = cursor.gate
+    leads = 288
+    rows = np.arange(cursor.PANEL_COUNT * gate.BATCH, dtype=np.int64)
+    groups = rows // gate.BATCH
+    panels = [{"canonical_batch": i} for i in range(cursor.PANEL_COUNT)]
+    up = (rows % 2 == 0) if mixed else (groups == 0)
+    net = np.broadcast_to(np.where(up[:, None], 1.0, -1.0), (len(rows), leads)).copy()
+    trace = {gate.UP: net, gate.NONZERO: np.full_like(net, 8.0), "session": np.full(len(rows), 0.95)}
+    truth = {"source_rows": rows, "net_price_known": np.ones_like(net, dtype=bool), "net_change_bps": net}
+    counts = dict.fromkeys(("NN_forwards", "provider_packet_gathers", "forward_rows"), 0)
+    calls = []
+    model = cursor.torch.nn.Linear(1, 1).eval()
+
+    def forward(instance, _provider, sources, _binding, count, target):
+        assert instance is model
+        assert target is None
+        calls.append(sources.copy())
+        count["NN_forwards"] += 1
+        count["provider_packet_gathers"] += 1
+        count["forward_rows"] += len(sources)
+        return {key: value[sources] for key, value in trace.items()}
+
+    def archived_natural(take):
+        mask = truth["net_price_known"][take]
+        positive = up[take].sum()
+        negative = len(up[take]) - positive
+        return {"natural": {"known": int(mask.sum()), "actual_UP": int(positive) * leads,
+                            "comparable_pairs": int(positive * negative) * leads,
+                            "AUC_supported_leads": leads if positive and negative else 0}}
+
+    restored = []
+    monkeypatch.setattr(cursor, "_train_inputs", lambda _: (None, truth, None, counts))
+    monkeypatch.setattr(cursor, "_frozen_model", lambda _: model)
+    monkeypatch.setattr(gate, "restore_original", lambda instance, pin, *_: restored.append((instance, pin)))
+    monkeypatch.setattr(gate, "forward", forward)
+    pin = {"cursor": 2816, "checkpoint": "2816.pt"}
+    prepared = {
+        "aux0_plan_ref": "aux0", "aux0_plan": {}, "checkpoints": (pin,), "panels": panels,
+        "payloads": {"feature_archive": "features.npz", "train_truth": "truth.npz", "cursor_2816": "2816.pt"},
+        "archived_final": {"panel": {str(i): archived_natural(groups == i) for i in range(len(panels))},
+                           "pooled": archived_natural(slice(None))}, "train_evidence_ref": "train",
+    }
+    result = cursor.measure_pre2025(prepared)
+    report = result["pre2025_train"]
+    assert result["cursor"] == 2816 and result["updates"] == 0 and result["test_data_used"] is False
+    assert len(calls) == cursor.PRE2025_FORWARDS == 5
+    assert np.array_equal(np.concatenate(calls), rows)
+    assert restored == [(model, pin)]
+    assert report["pooled"]["natural"]["session_mass"] == pytest.approx(0.95)
+    assert report["pooled"]["natural"]["pair_weighted_UP_AUC"] == 1.0
+    assert report["within_panel_pair_weighted_UP_AUC"] == (1.0 if mixed else None)
+    assert report["within_panel_comparable_pairs"] == (len(panels) * (gate.BATCH // 2) ** 2 * leads if mixed else 0)
