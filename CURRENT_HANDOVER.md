@@ -6,7 +6,7 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Status i policy er `AUX0_FROZEN_SIDE_CUDA_FULL_CAPTURE_COMPLETE`.
+Status i policy er `AUX0_FROZEN_SIDE_READOUT_HOST_IDLE_BLOCKED`.
 Fullt frossent AUX0-opptak er komplett og forbrukt. Kilde `65108c16`,
 plan `5520953a`, SOURCE `0bfcaeee`, PREFLIGHT `b6e21187`, RESULT
 `0a207162`, TERMINAL `b0f65b4f` og FINAL `00229850` er verifisert.
@@ -25,6 +25,16 @@ verifisert FIT/FINAL før juniutfall åpnes. Åtte fokuserte tester med
 syntetiske rader besto. En ekstra kontroll verifiserte begge aksejoinene
 mot arkivmetadata med erstattede vert-/fitkvitteringer og null åpne
 binærpayloads. Begge rutene venter på egen eksakt engangsadmisjon.
+
+FIT 001 var bundet til kilde `17bf715f8`, kvalifikasjon `915765a6`
+og host-scope `84f68d08`. Kl. 15:34 UTC viste helvertkontrollen de
+samme 86 blokkerende inventarradene på Windows-boot 62 som kl. 14:11
+og 15:30. Kvittering `7c851183`. Ingen PRE_INSPECTION, omstart,
+fitplan eller claim. Windows har installert signert Codex Sandbox
+Service `26.1212.2500.0`. Samleren var bundet til den forrige
+versjonen. Kvalifiser tjenestens eksakte nye identitet og bind
+FIT 002 til en fersk helvertkontroll. Apper, GPU og vedlikehold
+følger de samme tomgangskravene.
 
 ### Parkert historisk 2019–2020-kontroll
 
@@ -88,8 +98,16 @@ På de fem valgte juni-punktene hadde arkivert kronologisk AUX0
 AUC 0,502149 mot TRAIN-priorens 0,500000, vektet med 38 651 794
 sammenlignbare OPP/NED-par innen horisont. Per punkt var AUC
 0,50818 / 0,49916 / 0,50077 / 0,46792 / 0,55019. Tallene er en
-reduksjon av eksisterende skårer i RESULT `e8457198`. All-288-AUC
-0,4880 har et annet domene. Første ekte opptak verifiserte full
+reduksjon av eksisterende skårer i RESULT `e8457198`. På samme fem
+punkter med 27 928 kjente rad–horisont-utfall (15 474 NED, 11 ZERO,
+12 443 OPP) fikk AUX0 NLL 0,710724 og Brier 0,514745. Full frossen
+TRAIN-prior fikk 0,701685 og 0,505598. AUX0 tapte begge mål ved alle
+fem punkter. Gjennomsnittlig P(OPP) var 53,52 %, prioren ga 51,30 %
+og observert andel var 44,55 %. Summert fra hashverifiserte sidefiler
+`8dc6dd86` og `ba3759fc`. SCORE må også sammenligne med frossen
+sideprior på uendret AUX0-nonzero. Eksakt persistens på denne støtten
+er uavklart. All-288-AUC 0,4880 har et annet domene.
+Første ekte opptak verifiserte full
 checkpoint-/hook-/akseparitet på de fem bundne B96 TRAIN-panelene og
 første B96 på den registrerte juni-aksen.
 Den tidligere CPU–CUDA-kontrollen målte maksimalt `4,17e-7` avvik i

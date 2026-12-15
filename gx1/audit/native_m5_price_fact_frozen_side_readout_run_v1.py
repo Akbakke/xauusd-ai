@@ -35,6 +35,8 @@ SOURCE_PATHS = (
     "gx1/audit/native_m5_low_adverse_data_v1.py",
     "gx1/audit/native_m5_price_fact_frozen_eval_v1.py",
     "gx1/audit/native_m5_h1_linear_host_v1.py",
+    "gx1/audit/native_m5_aux0_codex_identity_261212_v1.py",
+    "gx1/audit/native_m5_price_fact_order_codex_identity_v1.py",
     "gx1/audit/native_m5_h1_m5_context_v1.py",
     "gx1/audit/native_m5_price_fact_order_host_v1.py",
     "gx1/contracts/native_m5_price_fact_targets_v1.py",
