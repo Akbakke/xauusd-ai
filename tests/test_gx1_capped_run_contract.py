@@ -1699,9 +1699,13 @@ def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout
     assert result.stdout == "previous_sample\n"
 
 
-@pytest.mark.parametrize("suffix,basename,other_suffix", [
-    ("sequence_cuda_probe", "M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001", "turn_issue_parity"),
-    ("turn_issue_parity", "M5_FROZEN_TURN_ISSUE_PARITY_20261214_001", "sequence_cuda_probe"),
+@pytest.mark.parametrize("module_name,basename,other_module_name", [
+    ("native_m5_frozen_sequence_cuda_probe_run_v1", "M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001",
+     "native_m5_frozen_turn_issue_parity_run_v1"),
+    ("native_m5_frozen_turn_issue_parity_run_v1", "M5_FROZEN_TURN_ISSUE_PARITY_20261214_001",
+     "native_m5_frozen_sequence_cuda_probe_run_v1"),
+    ("native_m5_price_fact_frozen_side_cuda_capture_run_v1", "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001",
+     "native_m5_frozen_sequence_cuda_probe_run_v1"),
 ])
 @pytest.mark.parametrize("variant", [
     "run", "preflight", "cross_pair", "unknown_module", "unregistered_plan", "wrong_sha",
@@ -1709,7 +1713,7 @@ def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout
     "producer_guard", "nested_wrong_digest", "nested_wrong_power",
 ])
 def test_frozen_sequence_cuda_probe_exact_matcher(
-    tmp_path: Path, suffix: str, basename: str, other_suffix: str, variant: str,
+    tmp_path: Path, module_name: str, basename: str, other_module_name: str, variant: str,
 ) -> None:
     """Exercise only actual shell dispatch, plan pairing and nested-guard checks."""
     evidence = tmp_path / "evidence"
@@ -1727,8 +1731,8 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
         plan.rename(target)
         plan.symlink_to(target)
 
-    module_suffix = other_suffix if variant == "cross_pair" else suffix
-    module = f"gx1.audit.native_m5_frozen_{module_suffix}_run_v1"
+    selected_module = other_module_name if variant == "cross_pair" else module_name
+    module = f"gx1.audit.{selected_module}"
     if variant == "unknown_module":
         module = "gx1.audit.unregistered"
     python = str(tmp_path / ".venv/bin/python")

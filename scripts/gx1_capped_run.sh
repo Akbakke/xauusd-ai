@@ -2210,6 +2210,8 @@ configure_frozen_sequence_cuda_probe() {
       output+=M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001 ;;
     gx1.audit.native_m5_frozen_turn_issue_parity_run_v1)
       output+=M5_FROZEN_TURN_ISSUE_PARITY_20261214_001 ;;
+    gx1.audit.native_m5_price_fact_frozen_side_cuda_capture_run_v1)
+      output+=M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001 ;;
     *)
       echo 'FATAL: exact frozen sequence CUDA probe module required' >&2; exit 75 ;;
   esac
@@ -5171,6 +5173,8 @@ validate_target_command() {
   for frozen_sequence_probe_arg in "$@"; do
     case "$frozen_sequence_probe_arg" in
       gx1.audit.native_m5_frozen_sequence_cuda_probe_run_v1|*/gx1/audit/native_m5_frozen_sequence_cuda_probe_run_v1.py|gx1/audit/native_m5_frozen_sequence_cuda_probe_run_v1.py|gx1.audit.native_m5_frozen_turn_issue_parity_run_v1|*/gx1/audit/native_m5_frozen_turn_issue_parity_run_v1.py|gx1/audit/native_m5_frozen_turn_issue_parity_run_v1.py)
+        configure_frozen_sequence_cuda_probe "$@"; return ;;
+      gx1.audit.native_m5_price_fact_frozen_side_cuda_capture_run_v1|*/gx1/audit/native_m5_price_fact_frozen_side_cuda_capture_run_v1.py|gx1/audit/native_m5_price_fact_frozen_side_cuda_capture_run_v1.py)
         configure_frozen_sequence_cuda_probe "$@"; return ;;
     esac
   done
