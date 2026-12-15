@@ -66,8 +66,11 @@ ABLATION_SCI_005_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_scientific_execution_2
 LOCAL_ARCHIVE_OPERATOR_PATH=EVIDENCE/'gx1_verified_local_archive_20261212_001.py'
 LOCAL_ARCHIVE_RECEIPT_SCHEMA='gx1_verified_local_archive_receipt_v1'
 CALENDAR_ORDER_NAME='M5_PRICE_FACT_AUX0_ORDER_20261213_001'
+CENTERED_UP_SCI_NAME='M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001'
+CENTERED_UP_SCI_SCOPE_PATH=EVIDENCE/(CENTERED_UP_SCI_NAME+'_SOURCE_SCOPE.json')
+CENTERED_UP_ROUTING_ID='mixed_known_nonzero_B96_centered_up_weight_hidden_v1'
 ABLATION_SCI_NAMES=(ABLATION_TRAINING_NAMES['scientific'],ABLATION_SCI_002_NAME,ABLATION_SCI_003_NAME,
-    ABLATION_SCI_004_NAME,ABLATION_SCI_005_NAME,CALENDAR_ORDER_NAME)
+    ABLATION_SCI_004_NAME,ABLATION_SCI_005_NAME,CALENDAR_ORDER_NAME,CENTERED_UP_SCI_NAME)
 ABLATION_COLD_RECOVERY_NAME='M5_PRICE_FACT_AUX0_COLD_20261212_002'
 ABLATION_COLD_RECOVERY_SCOPE_PATH=EVIDENCE/'M5_PRICE_FACT_AUX0_COLD_RECOVERY_SOURCE_SCOPE_20261212_002.json'
 ABLATION_COLD_RECOVERY_GUARD_PATH=EVIDENCE/'gx1_price_fact_aux0_cold_recovery_execution_20261212_002.py'
@@ -308,7 +311,8 @@ def launch_facts(path,sha256):
          and plan['output_names']==output_names(role)and plan['physical_io']==price_fact_physical_io(plan)
          and type(plan['physical_io']['total_payload_opens'])is int and all(type(v)is int for v in plan['physical_io']['per_path_open_counts'].values())
          and plan['recipe']==scope['recipe']==RECIPE and plan['architecture']==scope['architecture'],'EXACT_RESOURCES_RECIPE_IO_COUNTS')
-    need(all(plan.get(k)is False for k in NO_AUTHORITY)and 'training_order_identity'not in plan,'ZERO_TRAINING_TEST_TRADING_AUTHORITY')
+    need(all(plan.get(k)is False for k in NO_AUTHORITY)
+        and not {'training_order_identity','up_gradient_routing'}&set(plan),'ZERO_TRAINING_TEST_TRADING_AUTHORITY')
     need(root.resolve()==root and not root.exists()and not root.is_symlink(),'FRESH_OWN_OUTPUT_ROOT')
     return {'role':role,'name':name,'output_root':str(root),'execution':profile}
 
@@ -475,6 +479,7 @@ def _require_ablation_training_objective(value):
 
 def training_auxiliary_loss_weight(plan):
     """Read the canonical method component of a price training plan."""
+    _require_training_gradient_routing(plan)
     if is_ablation_training(plan):
         need(plan.get('recipe')==RECIPE,'EXACT_ABLATION_BASE_RECIPE')
         need(is_ablation_cold_recovery(plan)==('cold_recovery'in plan),'EXACT_ABLATION_COLD_RECOVERY_IDENTITY')
@@ -492,7 +497,10 @@ def ablation_training_scope(plan):
     weight=training_auxiliary_loss_weight(plan)
     scientific=plan['role']=='scientific'
     recovery=is_ablation_cold_recovery(plan)
-    if recovery:
+    centered=is_centered_up_scientific(plan)
+    if centered:
+        expected_path=CENTERED_UP_SCI_SCOPE_PATH
+    elif recovery:
         expected_path=ABLATION_COLD_RECOVERY_SCOPE_PATH
     elif scientific:
         expected_path,_=_ablation_scientific_paths(plan['name'])
@@ -500,7 +508,13 @@ def ablation_training_scope(plan):
         expected_path=ABLATION_TRAINING_SCOPE_PATH
     scope_ref=typed_ref(plan['inputs']['scope_authorization'])
     need(scope_ref['path']==str(expected_path),'EXACT_ABLATION_TRAINING_SCOPE_PATH')
-    scope=read_ref(scope_ref)
+    if centered:
+        from gx1.contracts import native_m5_price_fact_centered_up_execution_v1 as centered_up
+        qualified_ref,scope=centered_up.scope(plan)
+        need(qualified_ref==scope_ref and scope.get('up_gradient_routing')==CENTERED_UP_ROUTING_ID,
+            'EXACT_CENTERED_UP_SCOPE_ROUTING')
+    else:
+        scope=read_ref(scope_ref)
     roles=(plan['role'],) if scientific or recovery else TRAINING_ROLES
     names={plan['role']:plan['name']} if scientific or recovery else {
         role:ABLATION_TRAINING_NAMES[role]for role in roles}
@@ -540,6 +554,7 @@ def training_output_names(role):
 
 def training_physical_io(plan):
     need(is_price_training(plan)or is_price_scientific(plan),'WARM_COLD_ONLY_NO_SCI_DEV')
+    _require_training_gradient_routing(plan)
     role=plan['role']
     name=plan['name'] if is_ablation_training(plan) else TRAINING_NAMES[role]
     need(plan.get('name')==name and plan.get('output_root')==str(EVIDENCE/name),'TRAINING_IO_IDENTITY')
@@ -696,8 +711,25 @@ def is_calendar_order(plan):
     return is_price_scientific(plan) and plan.get('name') == CALENDAR_ORDER_NAME
 
 
+def is_centered_up_scientific(plan):
+    return is_price_scientific(plan) and plan.get('name')==CENTERED_UP_SCI_NAME
+
+
+def _require_training_gradient_routing(plan):
+    if is_centered_up_scientific(plan):
+        routing=plan.get('up_gradient_routing')
+        need(plan.get('stage')==CENTERED_UP_SCI_NAME.lower()
+            and type(routing)is str and routing==CENTERED_UP_ROUTING_ID,'EXACT_CENTERED_UP_SCIENTIFIC_ROUTING')
+    else:
+        need(type(plan)is dict and 'up_gradient_routing'not in plan,'UNBOUND_UP_GRADIENT_ROUTING')
+
+
 def training_launch_facts(path,sha256):
     plan=read_plan(path,sha256)
+    _require_training_gradient_routing(plan)
+    if is_centered_up_scientific(plan):
+        from gx1.contracts import native_m5_price_fact_centered_up_execution_v1 as centered_up
+        return centered_up.launch_facts(path,sha256)
     if is_calendar_order(plan):
         from gx1.contracts import native_m5_price_fact_order_execution_v1 as order
         return order.launch_facts(path, sha256)
@@ -711,6 +743,11 @@ def training_launch_facts(path,sha256):
 
 def require_training_execution(path,sha256,role,*,bound_metadata,**kwargs):
     plan=read_plan(path,sha256)
+    _require_training_gradient_routing(plan)
+    if is_centered_up_scientific(plan):
+        need(role==plan['role'],'EXACT_ABLATION_ROLE')
+        from gx1.contracts import native_m5_price_fact_centered_up_execution_v1 as centered_up
+        return centered_up.require_execution(path,sha256,role,bound_metadata=bound_metadata,**kwargs)
     if is_calendar_order(plan):
         from gx1.contracts import native_m5_price_fact_order_execution_v1 as order
         return order.require_execution(path, sha256, role, bound_metadata=bound_metadata, **kwargs)
@@ -731,6 +768,7 @@ def is_price_scientific(plan):
 
 def scientific_execution_profile(plan=None):
     """No guessed deadline: Root binds measured timing and the exact existing hardware profile."""
+    if plan is not None:_require_training_gradient_routing(plan)
     if is_ablation_training(plan):
         need(plan['role']=='scientific','EXACT_ABLATION_SCIENTIFIC_PROFILE')
         _,scope=ablation_training_scope(plan)

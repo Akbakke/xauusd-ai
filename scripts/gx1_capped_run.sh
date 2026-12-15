@@ -1949,6 +1949,7 @@ matches_bound_m5_first_hit_training() {
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_003 \
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_004 \
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_005
+      || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001
       || "$name" == M5_PRICE_FACT_AUX0_ORDER_20261213_001 ) && "$name" != *_000 ]] || return 1
   fi
   [[ "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \

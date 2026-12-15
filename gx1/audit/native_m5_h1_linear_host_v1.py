@@ -378,9 +378,23 @@ def centered_up_cold_boot():
                        file_ref(warm.post_path), "aux0_centered_up_mechanics_cold_002")
 
 
+def centered_up_scientific_boot():
+    from gx1.contracts.native_m5_price_fact_execution_v1 import CENTERED_UP_SCI_NAME
+
+    return BootContext(
+        CENTERED_UP_SCI_NAME,
+        {"path": str(EVIDENCE / CENTERED_UP_COLD_NAME / "TERMINAL.json"),
+         "sha256": "568721dfca21e10e1861b587e37868124743df1a5c9cd4cdff7a7cd6042b1ce1"},
+        {"path": str(EVIDENCE / (CENTERED_UP_COLD_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
+         "sha256": "60850f47999c79a7b1bfb25e507d4934ebd4c06ff96db9fc85f68dc424de2419"},
+        CENTERED_UP_SCI_NAME.lower(),
+    )
+
+
 def _centered_up_context(context):
     return context == CENTERED_UP_WARM_BOOT or (
-        context.name == CENTERED_UP_COLD_NAME and context == centered_up_cold_boot())
+        context.name == CENTERED_UP_COLD_NAME and context == centered_up_cold_boot()) or (
+        context.name.endswith("_CENTERED_UP_SCI_20261215_001") and context == centered_up_scientific_boot())
 
 
 def collector_identity(context):

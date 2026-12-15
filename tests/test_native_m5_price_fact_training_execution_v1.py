@@ -515,6 +515,91 @@ def test_scientific_budget_rejects_unqualified_or_changed_hardware(monkeypatch,f
     with pytest.raises((ValueError,KeyError)):price.scientific_execution_profile()
 
 
+def _centered_up_plan():
+    name=price.CENTERED_UP_SCI_NAME
+    return {'schema_version':price.TRAINING_SCHEMA,'model_function':price.MODEL_FUNCTION,'role':'scientific',
+        'name':name,'stage':name.lower(),'output_root':str(E/name),'recipe':price.RECIPE,
+        'training_objective':{'auxiliary_loss_weight':0.0},'up_gradient_routing':price.CENTERED_UP_ROUTING_ID}
+
+
+def test_centered_up_exact_scientific_dispatch_and_unchanged_io(monkeypatch):
+    from gx1 import contracts
+    plan=_centered_up_plan();name=plan['name'];path=E/(name+'_PLAN.json');sha='a'*64
+    plan['inputs']={key:{'path':'/opaque/'+key+'.npz','sha256':'a'*64} for key in
+        ('feature_archive','target_arrays','direction_path_target_arrays','price_fact_target_arrays','initial_prediction')}
+    def forbidden(*args,**kwargs):pytest.fail('centered SCI entered a legacy guard')
+    gate=SimpleNamespace(launch_facts=lambda *args:args,require_execution=lambda *args,**kwargs:(args,kwargs))
+    monkeypatch.setattr(contracts,'native_m5_price_fact_centered_up_execution_v1',gate,raising=False)
+    monkeypatch.setattr(price,'_ablation_training_guard',forbidden)
+    monkeypatch.setattr(price,'read_plan',lambda *_:plan)
+    assert price.is_centered_up_scientific(plan) and price.is_price_scientific(plan) and price.is_ablation_training(plan)
+    assert price.training_auxiliary_loss_weight(plan)==0.0
+    assert price.training_launch_facts(path,sha)==(path,sha)
+    assert price.require_training_execution(path,sha,'scientific',bound_metadata={})==((path,sha,'scientific'),{'bound_metadata':{}})
+    with pytest.raises(ValueError,match='EXACT_ABLATION_ROLE'):
+        price.require_training_execution(path,sha,'cold',bound_metadata={})
+    io=price.training_physical_io(plan)
+    assert io['total_payload_opens']==49 and len(io['per_path_open_counts'])==21
+    assert io['per_path_open_counts'][str(E/name/'TRAIN_FINAL.npz')]==3
+    gradient=ast.parse((price.REPO/'gx1/audit/native_m5_price_fact_centered_up_gradient_v1.py').read_text())
+    route=next(node.value for node in gradient.body if isinstance(node,ast.Assign)
+        and any(isinstance(target,ast.Name) and target.id=='ROUTING_ID' for target in node.targets))
+    assert ast.literal_eval(route)==price.CENTERED_UP_ROUTING_ID
+
+
+@pytest.mark.parametrize('fault',['missing_route','different_route','stage','SCI005','old_calendar','wrong_role','wrong_schema'])
+def test_centered_up_routing_cannot_leave_exact_scientific_namespace(monkeypatch,fault):
+    plan=_centered_up_plan()
+    if fault=='missing_route':plan.pop('up_gradient_routing')
+    elif fault=='different_route':plan['up_gradient_routing']='other'
+    elif fault=='stage':plan['stage']=price.ABLATION_SCI_005_NAME.lower()
+    elif fault=='SCI005':plan['name']=price.ABLATION_SCI_005_NAME
+    elif fault=='old_calendar':plan['name']=price.CALENDAR_ORDER_NAME
+    elif fault=='wrong_role':plan['role']='warm'
+    else:plan['schema_version']=price.SCHEMA
+    monkeypatch.setattr(price,'read_plan',lambda *_:plan)
+    for invoke in (lambda:price.training_launch_facts('/opaque/PLAN.json','a'*64),
+        lambda:price.require_training_execution('/opaque/PLAN.json','a'*64,'scientific',bound_metadata={}),
+        lambda:price.training_auxiliary_loss_weight(plan)):
+        with pytest.raises(ValueError,match='EXACT_CENTERED_UP_SCIENTIFIC_ROUTING|UNBOUND_UP_GRADIENT_ROUTING'):
+            invoke()
+    if fault=='SCI005':
+        plan.pop('up_gradient_routing')
+        assert not price.is_centered_up_scientific(plan) and price.training_auxiliary_loss_weight(plan)==0.0
+
+
+def test_centered_up_timing_requires_own_closed_source_scope(monkeypatch):
+    from gx1 import contracts
+    plan=_centered_up_plan()
+    scope_ref={'path':str(price.CENTERED_UP_SCI_SCOPE_PATH),'sha256':'a'*64}
+    timing_ref={'path':'/opaque/TIMING.json','sha256':'b'*64}
+    plan['inputs']={'scope_authorization':scope_ref}
+    execution={**old.training_execution_profile('scientific'),'outer_seconds':45030,'internal_seconds':45000}
+    scope={'schema':price.TRAINING_SCHEMA,'model_function':price.MODEL_FUNCTION,'raw_scalar_outputs':7250,
+        'roles':['scientific'],'names':{'scientific':plan['name']},'recipe':price.RECIPE,
+        'source_preparation_authorized':True,'source_only_not_job_admission':True,
+        **dict.fromkeys(('execution_authorized','genuine_payload_reads_authorized',
+            'genuine_native_model_or_optimizer_work_authorized','training_authorized','bounded_optimizer_updates_authorized',
+            'scientific_fit_authorized','heavy_payload_authorized','TEST_authorized','TEST_read_allowed','M1_used','GC_used',
+            'Entry_Exit_broker_orders_spending_promotion_authority'),False),
+        'up_gradient_routing':price.CENTERED_UP_ROUTING_ID,'training_objective':plan['training_objective'],
+        'timing_budget_qualification':timing_ref,'model_contract_sha256':'c'*64,'execution':execution}
+    timing={'status':'PASS_MEASURED_7250_PHASE_TIMING_BUDGET','model_contract_sha256':'c'*64,'execution':copy.deepcopy(execution)}
+    def read_timing(value):
+        assert value==timing_ref
+        return timing
+    monkeypatch.setattr(contracts,'native_m5_price_fact_centered_up_execution_v1',
+        SimpleNamespace(scope=lambda value:(scope_ref,scope)),raising=False)
+    monkeypatch.setattr(price,'read_ref',read_timing)
+    assert price.scientific_execution_profile(plan)==execution
+    timing['status']='UNMEASURED'
+    with pytest.raises(ValueError,match='SCI_EXACT_MEASURED_DEADLINE_UNCHANGED_HARDWARE'):
+        price.scientific_execution_profile(plan)
+    scope['up_gradient_routing']='old'
+    with pytest.raises(ValueError,match='EXACT_CENTERED_UP_SCOPE_ROUTING'):
+        price.scientific_execution_profile(plan)
+
+
 def _isolated_canonical_dispatch(monkeypatch,operation,kind):
     path=price.REPO/'gx1/audit/native_m5_first_hit_opportunity_study_v1.py';tree=ast.parse(path.read_text())
     node=[n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name==operation][-1]

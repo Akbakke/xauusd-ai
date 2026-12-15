@@ -1801,12 +1801,18 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
         assert result.stdout == ""
 
 
-@pytest.mark.parametrize("variant", ["warm", "cold", "wrong_sha", "wrong_module", "wrong_class", "used_output"])
-def test_centered_up_mechanics_exact_training_route(tmp_path: Path, variant: str) -> None:
+@pytest.mark.parametrize("variant", ["warm", "cold", "scientific", "wrong_scientific_name", "wrong_sha",
+                                      "wrong_module", "wrong_class", "used_output"])
+def test_centered_up_exact_training_route(tmp_path: Path, variant: str) -> None:
     evidence = tmp_path / "evidence"
     evidence.mkdir()
-    role = "cold" if variant == "cold" else "warm"
+    scientific = variant in {"scientific", "wrong_scientific_name"}
+    role = "scientific" if scientific else ("cold" if variant == "cold" else "warm")
     name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_{role.upper()}_20261215_002"
+    if scientific:
+        sequence = "001" if variant == "scientific" else "002"
+        name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_{sequence}"
+    wall, internal, power = ("45030", "45000", "250") if scientific else ("900", "870", "200")
     root = evidence / name
     plan = evidence / (name + "_PLAN.json")
     plan.write_text('{"test_only":true}\n')
@@ -1814,10 +1820,10 @@ def test_centered_up_mechanics_exact_training_route(tmp_path: Path, variant: str
     if variant == "used_output":
         root.mkdir()
     python = tmp_path / "synthetic-python"
-    python.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' '{role} 900 870'\n")
+    python.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' '{role} {wall} {internal}'\n")
     python.chmod(0o700)
     module = "native_m5_price_fact_centered_up_mechanics_run_v1"
-    if variant == "wrong_module":
+    if scientific or variant == "wrong_module":
         module = "native_m5_first_hit_opportunity_study_v1"
     args = [str(python), "-m", "gx1.audit." + module, "--plan-json", str(plan), "--plan-sha256",
             "0" * 64 if variant == "wrong_sha" else digest, "--preflight"]
@@ -1837,8 +1843,8 @@ def test_centered_up_mechanics_exact_training_route(tmp_path: Path, variant: str
         '"$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_LIMIT_W"',
     ])
     result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=10)
-    if variant in ("warm", "cold"):
+    if variant in ("warm", "cold", "scientific"):
         assert result.returncode == 0, result.stderr
-        assert result.stdout.splitlines() == [role, str(root), "900", "870", "200"]
+        assert result.stdout.splitlines() == [role, str(root), wall, internal, power]
     else:
         assert result.returncode == 75

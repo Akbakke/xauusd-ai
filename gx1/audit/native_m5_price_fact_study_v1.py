@@ -66,6 +66,38 @@ def _price_forward(model,ctx,take,counts):
             and v.device==device and bool(torch.isfinite(v).all()),'FINITE_F32_PRICE_HEAD:'+key)
     return out
 
+def _price_training_forward(model, ctx, take, counts):
+    method = ctx.get('up_gradient_routing')
+    if method is None:
+        return _price_forward(model, ctx, take, counts)
+
+    import torch
+    from gx1.audit import native_m5_price_fact_centered_up_gradient_v1 as centered_up
+
+    need(method == centered_up.ROUTING_ID and ctx['auxiliary_loss_weight'] == 0.0,
+         'CENTERED_UP_EXACT_TRAINING_CONTEXT')
+    up_key = PRICE_KEYS[-1]
+    head = model.readout.price_fact_heads[up_key]
+    hidden = []
+
+    def observe_up_input(_module, args):
+        need(len(args) == 1 and not hidden, 'CENTERED_UP_ONE_LIVE_UP_INPUT')
+        hidden.append(args[0])
+
+    handle = head.register_forward_pre_hook(observe_up_input)
+    try:
+        output = _price_forward(model, ctx, take, counts)
+    finally:
+        handle.remove()
+    need(len(hidden) == 1, 'CENTERED_UP_LIVE_UP_INPUT')
+    truth = ctx['price_truth']
+    logits = output[up_key]
+    net = torch.as_tensor(truth['net_change_bps'][take], device=logits.device)
+    known = torch.as_tensor(truth['net_price_known'][take], device=logits.device)
+    routed = centered_up.route_centered_up_gradient(logits, hidden[0], head.weight, net, known)
+    return {**output, up_key: routed}
+
+
 def _price_components(out,ctx,take):
     import torch
     from gx1.contracts.native_m5_price_fact_objective_v1 import price_fact_loss
@@ -512,6 +544,7 @@ def _price_training_trajectory(plan,parameter_names):
     return {'schema_version':execution.TRAINING_SCHEMA+'_trajectory','model_function':execution.MODEL_FUNCTION,'model_contract':spec,
         'recipe':plan['recipe'],'schedule':schedule,'optimizer_parameter_names':list(parameter_names),
         **({'training_objective':copy.deepcopy(plan['training_objective'])} if ablation else {}),
+        **({'up_gradient_routing':plan['up_gradient_routing']} if execution.is_centered_up_scientific(plan) else {}),
         'runtime_compatibility':{k:plan['metadata']['runtime'][k]for k in('library_versions','gpu')},'source_owners':plan['source_owners'],
         'data_refs':{k:plan['inputs'][k]for k in keys},'TRAIN_issue_ns_sha256':task['issue_ns_sha256'],
         'TRAIN_source_rows_sha256':task['source_rows_sha256'],'frozen_TRAIN_M':stats['global_TRAIN_M'],
@@ -545,6 +578,8 @@ def _price_training_context(plan, docs, counts):
         need(bool(price_support.all()) and price_support.tolist() == bound_support,
              'PRICE_ABLATION_SUPPORT_MATCHES_ALL_ORIGINAL_BATCHES')
     ctx['auxiliary_loss_weight'] = weight
+    if execution.is_centered_up_scientific(plan):
+        ctx['up_gradient_routing'] = plan['up_gradient_routing']
     return ctx
 
 
@@ -978,7 +1013,9 @@ def _price_training_step(model,optimizer,ctx,take,counts,*,logical,canonical,exp
     """Explicit7250 objective; inherited joint flags never choose a different loss."""
     import torch
     old=_old();need(ctx.get('price_fact')is True,'PRICE_TRAINING_CONTEXT')
-    optimizer.zero_grad(set_to_none=True);out=_price_forward(model,ctx,take,counts);packet=_price_components(out,ctx,take)
+    optimizer.zero_grad(set_to_none=True)
+    out = _price_training_forward(model, ctx, take, counts)
+    packet = _price_components(out, ctx, take)
     applied=packet['loss']is not None
     need(type(packet['frozen_TRAIN_M'])is int and packet['frozen_TRAIN_M']==ctx['price_statistics']['global_TRAIN_M']
         and type(packet['observed_denominator'])is int and packet['observed_denominator']>=0
@@ -1399,8 +1436,13 @@ def _run_price_training(path,sha256,*,preflight=False):
         need(guard['physical_payload_opens']==plan['physical_io']['per_path_open_counts']
             and guard['denied_attempts']==firewall['denied_attempts']==0,'PRICE_TRAINING_EXACT_PHYSICAL_IO')
         need({p.name for p in root.iterdir()}==set(plan['output_names'])-{'RESULT.json','TERMINAL.json'},'PRICE_TRAINING_EXACT_OUTPUT_INVENTORY')
+        power_bookend = {}
+        if execution.is_centered_up_scientific(plan):
+            from gx1.contracts import gx1_capped_execution_v1 as guards
+
+            power_bookend['power_proof_after'] = guards._native_ta_accuracy_bias_evaluation_power_proof(bound)
         result=old.base.publish_json(root,'RESULT.json',{'schema_version':execution.TRAINING_SCHEMA+'_result','complete':True,'role':plan['role'],
-            'plan':bound['plan'],'claim':claim,**report,'counts':counts,'elapsed_seconds':time.monotonic()-started,'execution':proof,
+            'plan':bound['plan'],'claim':claim,**report,**power_bookend,'counts':counts,'elapsed_seconds':time.monotonic()-started,'execution':proof,
             'payload_guard':guard,'direction_io_firewall':firewall,'source_unchanged':True,'policy_unchanged':True,'all_input_bookends':True,
             'plan_unchanged':True,'source_qualification_unchanged':True,'scope_authorization':plan['inputs']['scope_authorization'],
             'test_data_used':False,'SCORE_rows':0,'generalization_proven':False,'economic_edge_proven':False})

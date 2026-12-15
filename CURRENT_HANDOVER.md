@@ -41,17 +41,31 @@ ble samme stengte policyomfang flyttet mellom nøkkelen til
 omstartsvakten og nøkkelen til kjøreren. Begge klarsjekkene
 fikk gyldig signert telemetri før claim.
 
-Neste scope er én matchet, kronologisk AUX0-passering på de
-samme 354 550 TRAIN-radene, med original INITIAL, samme
-batchrekkefølge, masker, normalisering, øvrige tap og AdamW.
-Den eneste treningsendringen er den kvalifiserte UP-ruten
-ved fem horisonter i tosidige batcher. Bind tid og admisjon
-før start. Gjenbruk arkivert AUX0 SCI005 og frys kandidatens
-prognoser før skåring på samme gjenbrukte juni-DEV.
-Mål betinget rangering og sannsynlighet mot AUX0, frossen
-prior og persistens på samme kjente støtte. Teknisk paritet
-avgjør bare om native kontrast er gjennomførbar. Retningsgevinst,
-urørt DEV, matchet QUIET, flere år og flere epoker er uavklart.
+### Forhåndsbundet vitenskapelig kontrast
+
+`M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001` bruker arkivert
+SCI005 som kontroll. Den sammenligner én kronologisk passering på
+354 550 identiske TRAIN-rader, 3 694 B96-batcher med hale på 22.
+Original INITIAL, normalisering, masker, modell, AdamW, klipping og
+rapportering beholdes. Bare gradienten til UP-vekter og representasjon
+endres ved de fem faste horisontene med kjent OPP og NED. Ingen
+gjenoppretting fra WARM eller COLD ved vitenskapelig fit.
+
+SCI005 målte 7 062,6 s for gradientpassering med 15 checkpoints
+og 17 300,4 s med frossen TRAIN-forward og skåring. Den nye ruten
+gjenbruker 45 000/45 030 s frister og signert 200 W som målt
+effektmål. Kandidatens kjøretid må måles. Det holdes av én
+TRAIN-passering og én frossen TRAIN-skåring på samme rader.
+
+Etter fullført FINAL skal kandidaten prognostisere de samme
+6 024 juni-utstedelsene før juni-fasit åpnes. Bruk de arkiverte
+AUX0- og persistensprognosene og frossen TRAIN-prior. Mål betinget
+side med NLL, Brier og AUC samlet og per fast horisont. Mål også
+AUC med parvekting innen UTC-uke og horisont. De native
+treklasseskårene bruker egne nonzero-logitter over alle 288
+horisonter. QUIET bruker egen kjent aktivitetsstøtte per TF.
+EXACT_ZERO og UNKNOWN telles separat, og D1 uten QUIET har
+udefinert rangering. Juni er gjenbrukt utvikling. TEST er forseglet.
 
 ### Frossen native kontroll av sentrert UP-gradient
 
