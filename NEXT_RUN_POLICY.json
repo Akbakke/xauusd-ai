@@ -3312,7 +3312,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the signed raw-prefix and archived-input parity diagnosis. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+      "next_action": "Retain the signed raw-prefix and archived-input parity diagnosis. Retrospective confirmation needs an admitted, untouched post-fit block with TEST-disjoint source membership and 252 usable D1 bars. Actual first-seen and publication evidence is required for prospective issuance. All fit, replay and trading gates are closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7821,7 +7821,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the signed raw-prefix and archived-input parity diagnosis. Independent confirmation needs a separate admitted TEST-disjoint source, actual first-seen evidence and 252 usable D1 bars. Keep all fit, replay and trading gates closed.",
+  "next_action": "Retain the signed raw-prefix and archived-input parity diagnosis. Retrospective confirmation needs an admitted, untouched post-fit block with TEST-disjoint source membership and 252 usable D1 bars. Actual first-seen and publication evidence is required for prospective issuance. All fit, replay and trading gates are closed.",
   "observed_utc": "2026-12-14T16:01:00.338067+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

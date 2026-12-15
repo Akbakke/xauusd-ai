@@ -41,7 +41,39 @@ ikke åpne det som preflight-inngang. Forward-journalen fra
 swing-ruten. Gjeldende policy har ingen aktiv journalblokk
 eller native prospektiv kildeadgang.
 
-## Kilde, oppvarming og første issue
+## Retrospektiv offlinebekreftelse
+
+Skåring på historiske OANDA-barer kan kvalifiseres som en egen offlineprøve.
+Frys tidsblokk, modell, normalisering, fasit, prior, persistens og
+skåringskriterier før prognosekjøringen og før blokkens utfall åpnes.
+Blokken må ligge etter fit og være holdt utenfor tidligere modellvalg,
+kalibrering og skåring. Kildebeviset må binde de historiske barversjonene,
+kausalt lukkede inputvinduer, eksakt målmodning og fysisk TEST-eksklusjon
+for oppvarming, inputs og utfall. Bevar de fem tidsrammevinduene,
+252 brukbare D1-kildeindekser og de opprinnelige maskene for QUIET og
+UNKNOWN. En ny kildeakse trenger eget dokumentert kompatibilitetsbevis.
+
+Skår de frosne verdiene med eksisterende
+[SIDE-kjerne](../gx1/audit/native_m5_prospective_side_score_v1.py)
+og [vendingskjerne](../gx1/audit/native_m5_prospective_turn_score_v1.py)
+etter eksakt offlineadmisjon. Fest prognosebytene før fasiten leses.
+Rapporter at prognosene er rekonstruert fra den låste historiske
+barversjonen. Mottaksklokke og samtidig publisering verifiseres i den
+prospektive ruten nedenfor. En retrospektiv skår gir bevis om den
+frosne kandidatens sannsynligheter på dette historiske datagrunnlaget.
+
+V3s lagrede barer og originale OANDA-svar finnes og er hashverifisert.
+Januar–juni er brukt i prosjektet. Augustmaterialet tilhører den
+forseglede V4-kilden. Et separat OANDA-opptak fra 1. oktober til
+5. november ligger under
+`/home/andre2/GX1_RUNS/XAU_INPUT_PHYSICAL_CLOCK_20261105_003/CAPTURE/M5`.
+Manifest `994db12e` binder 6 888 M5-barer. Den forbrukte
+kildekontrollen `9539bd03` målte 25 D1-rader i ATR-flaten.
+Opptaket mangler en sammenhengende, kvalifisert D1-historikk på
+samme akse og egen skåringsadgang. Det er foreløpig ingen
+kvalifisert urørt blokk eller innrømmet ny skåring.
+
+## Prospektiv kilde, oppvarming og første issue
 
 Den eksisterende dataeieren må levere en hashbundet, uforanderlig
 kildelinje for historikk, features og mål. Eierskapsbeviset skal

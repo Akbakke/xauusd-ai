@@ -2463,17 +2463,22 @@ fem-TF-protokollen er spesifisert i
 Kildekontroll `13f00ba9` verifiserte ti lokale native
 XAU_USD/M5-manifester uten råpayload. Den aktive tapen slutter
 1. juli. Dens V4-etterfølger er forseglet og har høyst 31
-mulige augustdøgn. Det finnes ingen autorisert prospektiv
-kildelinje med attestert faktisk tilgjengelighet og de
-252 nødvendige brukbare D1-barene etter oppvarming.
-Den offentlige kilderevisjonen fant ingen utleverbar
-mottakslogg for eksakte native M5 MBA-versjoner.
-OANDAs støtteadresse og ferdig metadataforespørsel står i
-[kildeprotokollen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#forespørsel-til-oanda-om-første-komplette-barversjon).
-Forespørselen er klargjort og usendt. Første issue står
-åpen. Avstem først kilde- og
-TEST-eiernes medlemsbevis, kildeklokken og de fem vinduene
-på samme akse. V2-kalender og kvitteringer for vending
+mulige augustdøgn. Den separate rådatakontrollen
+verifiserte SHA på 18 V3-årsfiler og 416 originale OANDA-svar,
+med 1 215 514 deklarerte M5-rader. Filene og manifestet er
+senere bekreftet på samme WSL-sti. Separat native OANDA-opptak
+`994db12e` dekker 6 888 M5-barer fra 1. oktober til 5. november.
+Den forbrukte ATR-kontrollen hadde 25 D1-rader på denne aksen.
+Ingen skåring er innrømmet for opptaket.
+
+Prioriter en
+[retrospektiv offlinebekreftelse](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#retrospektiv-offlinebekreftelse)
+på en urørt post-fit-periode, med samme OANDA-semantikk,
+eksakt TEST-eksklusjon, frosne armer og fem kausale vinduer.
+Ingen slik periode er kvalifisert eller innrømmet. Kravet
+om faktisk førstetilgjengelighet og samtidig publisering
+tilhører prospektiv utstedelse. OANDA-forespørselen er
+parkert. V2-kalender og kvitteringer for vending
 og side kan verifisere en eksplisitt mottaksfrist før
 første måned. Nominell M5-lukking forblir fasitanker.
 Alle inputbarer må være lukket senest ved ankeret, og
@@ -2544,11 +2549,10 @@ bundne arkivene. De frosne OOF-resultatene kan leses som
 opprinnelig aggregert evidens. Ingen ny replay av radpayload
 er innrømmet med denne proveniensen. Før TEST finnes ingen
 verifisert separat, urørt utviklingsperiode i disse kontrollene. Native
-kildekontrakt stopper 1. juli 2026. En prospektiv DEV-kilde
-trenger eget eksakt scope, as-of-bevis og bevist kompatibilitet
-med de frosne aksene og normaliseringskonstantene. Første
-utstedelsesdato må følge observerte lukkede D1-barer og
-indikatoroppvarming. Ingen post-segl-kilde er innrømmet.
+kildekontrakt stopper 1. juli 2026. En ny akse trenger eksakt
+scope, 252 brukbare D1-barer etter oppvarming og bevist
+kompatibilitet med de frosne aksene og normaliseringskonstantene.
+Ingen post-segl-kilde er innrømmet.
 
 
 Fem native query-punkter er en kortkontroll. Fullt 5–1 440-minutters
