@@ -4,7 +4,127 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Aktivt mål 13.12.2026
+## Overtakelse for neste agent
+
+Status i policy er `AUX0_FROZEN_SIDE_CAPTURE_WITNESS_COMPLETE`.
+CPU-vitnet er komplett og forbrukt. Kilde `a1d7c2018`, SOURCE
+`81498fd6`, PREFLIGHT `98587284`, RESULT `2699aea9`, TERMINAL
+`e9244973` og FINAL `8b471f1a` er verifisert. Opptak `73643af5`
+har 576 F32-rader à 128 verdier fra det autentiserte AUX0 FINAL.
+Alle seks B96 ga eksakt bitparitet mellom M5-representasjonen og
+prishodets faktiske input. Modelltilstand, ikke-persistente buffere,
+RNG og evalueringsmodus besto før og etter. På første juni-B96
+var maksimal CPU–CUDA-differanse 2,98e-7 for OPP og 9,54e-7 for
+nonzero, innen begge arkiverte grensene. Målt jobbtid 136,38 s,
+3,33 GiB topp og 55,58 s samlet forward. Null oppdateringer,
+juniutfall eller TEST-lesing.
+
+Neste steg er å kvalifisere en signert CUDA-rute for samme AUX0 FINAL
+og måle varm B96-paritet og kapasitet. Offisiell metadataobservasjon
+14:25 UTC på boot 62 så null GPU- og CURRENT-modellprosesser, uten
+CUDA-init. Observer fersk runtime og alle vakter ved faktisk admisjon.
+Fullt B96-opptak av TRAIN og juni på CPU tilsvarer om lag 9,7 timer ved
+den målte korte forwardtakten. Bind det større opptakets faktiske
+kapasitet, eksakte rader og frys før juniutfall åpnes. Vitnet gir ingen
+skår av selve retningsleseren. Trenings- og handelsportene er lukket.
+
+### Parkert historisk 2019–2020-kontroll
+
+2019-fitten er utsatt før plan og claim slik at den frosne CPU-diagnosen
+kan arbeide direkte med AUX0. Ny helvertkontroll 14:11 UTC bekreftet
+samme 86 blokkeringer på Windows-boot 62 som kl. 13:56 UTC.
+Kvittering `d7557fe0`. Ingen godkjent PRE_INSPECTION, omstart eller fit fulgte.
+DATA er komplett og forbrukt. Bevar kildecommit `94a8cae84`,
+kvalifikasjon `2314d984`, host-scope `2d8b656d` og DATA-terminal
+`b91b957e`. Ved eventuell senere fortsettelse skal aktiv kilde og eksakt
+2019-scope revalideres og helvertkontrollen bestås. Frossen 2020-skår
+trenger egen admisjon etter vellykket 2019-fit og verifisert FINAL.
+
+## Prioritert Transformer-diagnose 15.12.2026
+
+Spørsmålet er om AUX0 FINAL fortsatt har lineært tilgjengelig
+OPP/NED-signal i representasjonen som prishodet faktisk bruker.
+Session-gate- og cursor-kontrollene fanget signalet i minnet, mens
+TRAIN- og juni-arkivene lagret fasit, akser og opprinnelige prognoser.
+Den frosne 2021-encoderen har et annet checkpoint og en annen fasit.
+
+1. Gjenbruk AUX0 FINAL, eksakt feature-/normaliseringsbinding og den
+   naturlige forwarden fra session-gate-eieren. Verifiser F32-tensoren
+   `entry_q_timeframe_hidden[:, 0]` mot prishodets faktiske input i samme
+   forward. Bruk de eksisterende B96-vitnene til paritet. Nytt opptak
+   trenger bare h og radaksen. Først mål kapasitet på faktisk AUX0-form.
+2. Tilpass én L2-logistisk leser på den opprinnelige modne TRAIN-aksen,
+   med TRAIN-normalisering av h og frossen TRAIN-sideprior. Bruk
+   +5/+15/+60/+240/+1 440 minutter, de fem etablerte query-punktene.
+   Sidemasken er kjent netto M5-sluttendring med verdi ulik null.
+   Eksakt ZERO og UNKNOWN beholder sin opprinnelige betydning.
+   Tilpass og frys skalering og koeffisienter før juni-fasit åpnes.
+3. Bytt bare OPP-logiten på de fem punktene. Sammenlign på de samme
+   6 024 juni-DEV-utstedelsene med original AUX0 og frossen TRAIN-prior.
+   Mål AUC innen hver horisont på kjent ikke-nullside samt NLL, Brier
+   og P(OPP)/klassevalg på opprinnelige masker, med uendret nonzero-logit
+   i det matchede headbyttet. Bevar de øvrige 283 punktenes prognoser.
+   Bedre rangering enn både originalhodet og prioren er bevis for
+   lineært tilgjengelig sidesignal i denne kontrollen. Svak score
+   avgrenser den valgte leseren. Juni er gjenbrukt utvikling, og
+   fem punkter kvalifiserer ingen full 288-horisontmodell.
+
+Syntetisk capped kontroll på gjeldende HEAD besto alle fem fitsertifikater,
+maskeringsinvarians, uendret øvrig output, matchet skåringsstøtte og
+gjenvunnet konstruert rangering og sannsynlighetsgevinst. Maksimal
+F64-restgradient var `4,08e-7`. Ingen native nyttelast ble åpnet.
+Dette er en avgrenset komposisjonskontroll. Nytt opptak og ekte leserfit
+krever egen eksakt kilde-, vert- og planadmisjon.
+
+Kildepatch `8ef17f55` er lagt inn i CURRENT etter at 2019-sporet ble
+parkert før claim. Den fanger faktisk UP-input med passiv pre-hook og verifiserer
+bitparitet mot M5-representasjonen ved vitnet. Den erstatter bare fem
+OPP-logiter og skårer de fem punktene direkte, også mot samme nonzero-logit
+med frossen sideprior. 12 fokuserte tester besto med syntetiske inputs,
+inkludert feilakse, endret frys, bitforskjell, uendret gammel skåringsrute
+og korrekt skårnevner. CPU-vitnet er fullført med egen nøyaktig plan,
+frossen modell, bundet opptak og verifisert FINAL. Den større
+opptaks- og fitruten trenger egen kvalifisering.
+
+På de fem valgte juni-punktene hadde arkivert kronologisk AUX0
+AUC 0,502149 mot TRAIN-priorens 0,500000, vektet med 38 651 794
+sammenlignbare OPP/NED-par innen horisont. Per punkt var AUC
+0,50818 / 0,49916 / 0,50077 / 0,46792 / 0,55019. Tallene er en
+reduksjon av eksisterende skårer i RESULT `e8457198`. All-288-AUC
+0,4880 har et annet domene. Første ekte opptak verifiserte full
+checkpoint-/hook-/akseparitet på de fem bundne B96 TRAIN-panelene og
+første B96 på den registrerte juni-aksen.
+Den tidligere CPU–CUDA-kontrollen målte maksimalt `4,17e-7` avvik i
+OPP-logit på juni, RESULT `a7c8c3ab`. Gjenta sammenligningen på den
+nye kjøreruten og bruk samme forward/runtime for de parede hodene.
+
+## Historisk OANDA-kontroll 15.12.2026
+
+Det lokale OANDA-arkivet har om lag 20 års native XAU_USD M5. Den eldste
+delen i 2006–2008 har 198 994 barer. Denne kontrollen gjenbrukte V3 og den
+kvalifiserte featurecachen fra 2018–2024. Forsøkslayouten har 2 947
+tekniske kolonner fra åtte genuine familier og fire native D1-felt.
+Arvede tekniske felt besto bitparitet. M5, M15, H1, H4 og D1 inngår på
+UTC-timeslukk med +5, +15, +60, +240 og +1 440 minutter. Felles modning
+krever at +1 440 er strengt før periodens slutt.
+
+2019 FIT inneholder 5 867 rader av 6 188 modne kalenderluker. De fire
+2020-kvartalene har 1 437, 1 445, 1 487 og 1 459 label-frie inndatarader.
+OPP-andel blant kjente retningsutfall i FIT var henholdsvis 50,56 %,
+51,87 %, 51,26 %, 51,57 % og 52,48 %. På D1 hadde 1 993 rader kjent
+retning, 1 473 ukjent aktivitet og 2 401 kjent aktiv tilstand med ukjent
+side. D1 hadde ingen kjente QUIET-rader. D1-aktivitet bruker frossen
+Laplace-prior uten tilpasset koeffisient.
+
+Datakontrollen tok 36,82 s og passerte 46 fokuserte tester. RESULT
+`ab0561c4`, TERMINAL `b91b957e`, SOURCE `1044e250` og FINAL
+`007d2c51` er verifisert lokalt. FIT `b50e8de4` inneholder 2019-fasit.
+DEV_INPUTS `4dba0012` inneholder features og rader. Ingen 2020-fasit
+ble projisert, ingen modell ble tilpasset og TEST ble ikke brukt.
+2020 har tidligere vært brukt i GX1-forskning. De kommende foldskårene
+behandles som historisk utvikling.
+
+## Varig mål og tidligere evidens
 
 Fem kausale strømmer, M5, M15, H1, H4 og D1, skal bidra til sannsynligheter
 for OPP, NED og QUIET. Hver ramme trenger særskilt fasit og målt gevinst.
@@ -2478,7 +2598,7 @@ utfallsdekoding eller TEST. RESULT `29455067`,
 TERMINAL `799ae06e`, SOURCE `482fcf3f` og
 FINAL `3272fec9`. Engangsadgangen er brukt.
 
-## Neste avgrensede beslutning
+## Krav til uavhengig bekreftelse
 
 Bevar den frosne featurekandidaten og de tre referansene. Den
 brukte samspillsplanen er forbrukt uten senere DEV-adgang.
@@ -2506,7 +2626,7 @@ senere bekreftet på samme WSL-sti. Separat native OANDA-opptak
 Den forbrukte ATR-kontrollen hadde 25 D1-rader på denne aksen.
 Ingen skåring er innrømmet for opptaket.
 
-Prioriter en
+Uavhengig bekreftelse krever en
 [retrospektiv offlinebekreftelse](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#retrospektiv-offlinebekreftelse)
 på en urørt post-fit-periode, med samme OANDA-semantikk,
 eksakt TEST-eksklusjon, frosne armer og fem kausale vinduer.
@@ -2566,10 +2686,9 @@ Bevar de frosne QUIET-armene. Den affine +15-armen
 beholdt rangeringen og vant mot matchet nåtilstand på
 gjenbrukt DEV. Tidligere slope-native er fortsatt
 sterkere på samlet Brier, og UNKNOWN og de tapende
-månedene skal inngå i enhver ny kontroll. Prioriter
-urørt bekreftelse med attestert kilde framfor å velge
-en ny variant på disse fem månedene. Bevar den frosne
-first-turn-kandidaten med alle fem TF.
+månedene skal inngå i enhver ny kontroll. Uavhengig
+bekreftelse av den frosne first-turn-kandidaten krever en urørt
+kilde. Kandidaten beholder alle fem TF.
 Hazardskiftene minimerte det avtalte hendelses- og
 sensurtapet, men svekket proper scores for hele kurven.
 Den avsluttede kumulative nivåfitten senket det avtalte
