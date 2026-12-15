@@ -194,29 +194,34 @@ def score(inputs, meta, projected, original, prediction):
     scores.need(set(inputs) == set(SCORE_INPUTS), "PERSISTENCE_DEV_SCORE_INPUTS")
     _meta(meta)
     _archive_ref(inputs["june_truth"])
+    scores.need(persistence._projected_rows(projected) == JUNE_ROWS, "PERSISTENCE_DEV_MATCHED_PREDICTION_AXES")
+    truth = decode_selected(inputs["june_truth"], meta["truth_headers"], TRUTH_KEYS)
+    scores.need(all(np.array_equal(projected[key], truth[key]) for key in (*AXES, "issue_close_price")),
+                "PERSISTENCE_DEV_EXACT_TRUTH_AND_NATIVE_CLOSE_JOIN")
+    return paired_june_scores(
+        truth, original, prediction, meta["fit_statistics"], meta["reference_readout"], arm_name="persistence",
+    )
+
+
+def paired_june_scores(truth, original, prediction, stats, reference, *, arm_name):
+    """Compare a frozen five-logit replacement against the exact archived June support."""
     issue = _original_axes(original)
-    scores.need(persistence._projected_rows(projected) == JUNE_ROWS
-                and all(np.array_equal(original[key], projected[key]) and np.array_equal(original[key], prediction[key])
-                        for key in AXES), "PERSISTENCE_DEV_MATCHED_PREDICTION_AXES")
+    scores.need(all(np.array_equal(original[key], truth[key]) and np.array_equal(original[key], prediction[key])
+                    for key in AXES), "PERSISTENCE_DEV_MATCHED_PREDICTION_AXES")
     scores._price_logits(prediction, (JUNE_ROWS, len(targets.PRICE_FACT_HORIZONS)))
     unused_leads = np.ones(len(targets.PRICE_FACT_HORIZONS), dtype=np.bool_)
     unused_leads[list(persistence.LEAD_COLUMNS)] = False
     scores.need(np.array_equal(prediction[scores.NONZERO].view(np.uint32), original[scores.NONZERO].view(np.uint32))
                 and np.array_equal(prediction[scores.UP][:, unused_leads].view(np.uint32),
                                    original[scores.UP][:, unused_leads].view(np.uint32)), "PERSISTENCE_DEV_ONLY_FIVE_UP_LOGITS")
-
-    truth = decode_selected(inputs["june_truth"], meta["truth_headers"], TRUTH_KEYS)
-    scores.need(all(np.array_equal(projected[key], truth[key]) for key in (*AXES, "issue_close_price")),
-                "PERSISTENCE_DEV_EXACT_TRUTH_AND_NATIVE_CLOSE_JOIN")
     for left in range(0, JUNE_ROWS, targets.PRICE_FACT_MAX_CHUNK_ROWS):
         part = slice(left, left + targets.PRICE_FACT_MAX_CHUNK_ROWS)
         targets.require_price_fact_truth(scores._slice_truth(truth, part), fold_upper_ns=JUNE_UPPER_NS)
-    stats, reference = meta["fit_statistics"], meta["reference_readout"]
     score_arm = scores.score_price_arm
     leads = persistence.LEAD_MINUTES
     original_arm = score_arm(truth, stats, original, lead_minutes=leads)
     scores.need(original_arm == reference["arms"]["original"], "PERSISTENCE_DEV_ARCHIVED_ORIGINAL_SCORE")
-    persistence_arm = score_arm(truth, stats, prediction, lead_minutes=leads)
+    candidate = score_arm(truth, stats, prediction, lead_minutes=leads)
 
     days = issue.astype("datetime64[ns]").astype("datetime64[D]")
     mondays = WEEK_START + ((days - WEEK_START) // WEEK_LENGTH) * WEEK_LENGTH
@@ -232,6 +237,6 @@ def score(inputs, meta, projected, original, prediction):
         scores.need(right - left == ref.get("rows") and old == ref["arms"]["original"],
                     "PERSISTENCE_DEV_ARCHIVED_ORIGINAL_WEEK")
         weeks[week] = {"rows": int(right - left),
-                       "persistence": score_arm(week_truth, stats, week_prediction, lead_minutes=leads)}
+                       arm_name: score_arm(week_truth, stats, week_prediction, lead_minutes=leads)}
     scores.need(set(weeks) == set(reference["weeks"]), "PERSISTENCE_DEV_EXACT_ARCHIVED_WEEKS")
-    return persistence_arm, weeks
+    return candidate, weeks

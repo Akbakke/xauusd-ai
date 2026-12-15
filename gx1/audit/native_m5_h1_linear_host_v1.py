@@ -350,8 +350,18 @@ AUX0_SIDE_READOUT_FIT_BOOT = BootContext(
 )
 
 
+AUX0_PERSISTENCE_OFFSET_FIT_BOOT = BootContext(
+    "M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_FIT_20261215_001",
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001" / "TERMINAL.json"),
+     "sha256": "9817508233139cb749a40e0674ff95de06bf176c5d1ab2e023ff0189c01e52c8"},
+    {"path": str(AUX0_SIDE_READOUT_FIT_BOOT.post_path),
+     "sha256": "210a4ffe7d01cc5e974679ddb8d79469716669a6629b777842e8ac358088cabb"},
+    "m5_price_fact_aux0_persistence_offset_fit_20261215_001",
+)
+
+
 def collector_identity(context):
-    if context == AUX0_SIDE_READOUT_FIT_BOOT:
+    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT):
         from gx1.audit import native_m5_aux0_defender_identity_261110_v1 as aux0_defender
 
         ref = host.file_ref(aux0_defender.RECEIPT_PATH)
@@ -367,7 +377,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       D1_PROVIDER_SIDE_CONTRAST_BOOT, H4_STATE_LEVEL_BOOT, TURN_QUIET_REFERENCE_BOOT, TURN_QUIET_READOUT_BOOT,
                       M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT, M15_QUIET_BLEND_BOOT, M15_QUIET_LEAD_BLEND_BOOT, M15_TURN_HAZARD_LEVEL_BOOT, M15_TURN_CDF_LEVEL_BOOT,
                       M15_QUIET_FULL_LEAD_BOOT, M15_QUIET_NATIVE_LEAD_BOOT, M15_QUIET_NATIVE_AFFINE_BOOT,
-                      H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, AUX0_SIDE_READOUT_FIT_BOOT),
+                      H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
+                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
@@ -614,7 +625,7 @@ def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
     refs = [boot_ref, post["scope"], post["pre_inspection"], post["dispatch"], dispatch["intent"], collector_ref,
             scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
             context.previous_boot, context.previous_terminal]
-    if context == AUX0_SIDE_READOUT_FIT_BOOT:
+    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT):
         refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"],
                      identity_record["queue_proof"]))
     return refs

@@ -143,12 +143,17 @@ begge frosne priorer samlet. Den frosne leserens merverdi over
 kausal prishistorikk er ustabil i gjenbrukt juni DEV. Samlet høyere AUC alene kvalifiserer ingen
 handelsregel eller ny native oppskrift.
 
-En mulig avgrenset videre diagnose på gjenbrukt DEV er å endre
-bare leserens frosne logit-offset fra marginal TRAIN-prior til
-kausal TRAIN-persistens. Bevar representasjon, rader, straff,
-horisonter og maskerte utfall. Frys før senere skår. En slik
-kontroll trenger ny eksakt DATA-/FIT-/SCORE-admisjon og kan
-ikke erstatte urørt bekreftelse. Ingen ny kjøring er forberedt.
+En avgrenset diagnostikk er kildekvalifisert for å endre bare
+leserens frosne logit-offset fra marginal TRAIN-prior til kausal
+TRAIN-persistens. Den binder samme native representasjon, 354 550
+rader, fem horisonter, støtte, ordnet TRAIN-scaler og L-BFGS-B
+med L2=1 og nullstart. Sammenlign side-log loss på samme kjente
+TRAIN-rader. Ved separat juni-skår skal de fem nye logittene
+fryses før fasiten åpnes. Sammenlign de samme 6 024 utstedelsene
+mot opprinnelig leser og frossen persistens uten refit eller nytt
+utvalg av horisonter, parametre eller terskler. Dette er
+gjenbrukt DEV. Kjøringen trenger eget eksakt scope, kvalifisert
+fysisk omstart og engangsadmisjon.
 
 ### Vertskjede og parkert historisk kontroll
 

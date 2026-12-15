@@ -21,11 +21,15 @@ from gx1.audit import native_m5_price_fact_order_host_v1 as host
 from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_producer_execution
 
 BOOT = boot_owner.AUX0_SIDE_READOUT_FIT_BOOT
+OFFSET_BOOT = boot_owner.AUX0_PERSISTENCE_OFFSET_FIT_BOOT
+FIT_BOOTS = {"fit": BOOT, "offset_fit": OFFSET_BOOT}
 NAMES = {
     "fit": BOOT.name,
     "score": "M5_PRICE_FACT_AUX0_SIDE_READOUT_SCORE_20261215_001",
     "persistence": "M5_PRICE_FACT_AUX0_TRAIN_PERSISTENCE_20261215_001",
     "persistence_dev": "M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001",
+    "offset_fit": OFFSET_BOOT.name,
+    "offset_dev": "M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001",
 }
 PARENT_NAME = Path(BOOT.previous_terminal["path"]).parent.name
 PARENT_FINAL = {"path": str(archive.archive_paths("FINAL", name=PARENT_NAME)[2]),
@@ -66,6 +70,18 @@ PERSISTENCE_DEV_SOURCE_PATHS = (
     "gx1/audit/native_m5_price_fact_persistence_dev_work_v1.py",
     "tests/test_native_m5_price_fact_persistence_dev_work_v1.py",
 )
+OFFSET_SOURCE_PATHS = (
+    "gx1/audit/native_m5_price_fact_persistence_offset_work_v1.py",
+    "tests/test_native_m5_price_fact_persistence_offset_work_v1.py",
+)
+OFFSET_PARENT_FINAL = {
+    "path": str(archive.archive_paths("FINAL", name=NAMES["persistence_dev"])[2]),
+    "sha256": "581d29e195baa8bf95fbb9e99b2f2ce190e249b9b0e0d607ee617e28d3d73665",
+}
+OFFSET_FORECAST = {
+    "path": str(host.EVIDENCE / NAMES["persistence_dev"] / "FORECAST.json"),
+    "sha256": "7b10086e10c3b1c071f45efabf5c7acf922601a6f6e02c778f8de150df788d0a",
+}
 PERSISTENCE_DEV_PARENT = {
     "path": str(host.EVIDENCE / NAMES["persistence"] / "TERMINAL.json"),
     "sha256": "214f78097037688f74d94c9d74d1a96b25b03fd0825dd304c847ca1f84038def",
@@ -112,15 +128,20 @@ def path(stage, suffix=""):
 
 def source_refs(stage="fit"):
     leaves = SOURCE_PATHS
-    if stage in ("persistence", "persistence_dev"):
+    if stage in ("persistence", "persistence_dev", "offset_fit", "offset_dev"):
         leaves += PERSISTENCE_SOURCE_PATHS
-    if stage == "persistence_dev":
+    if stage in ("persistence_dev", "offset_fit", "offset_dev"):
         leaves += PERSISTENCE_DEV_SOURCE_PATHS
+    if stage in ("offset_fit", "offset_dev"):
+        leaves += OFFSET_SOURCE_PATHS
     return [host.file_ref(host.REPO / leaf) for leaf in leaves]
 
 
 def qualification(stage="fit"):
-    dest = path(stage, "_SOURCE_QUALIFICATION.json") if stage in ("persistence", "persistence_dev") else BOOT.qual_path
+    if stage in ("offset_fit", "offset_dev"):
+        dest = OFFSET_BOOT.qual_path
+    else:
+        dest = path(stage, "_SOURCE_QUALIFICATION.json") if stage in ("persistence", "persistence_dev") else BOOT.qual_path
     ref = host.file_ref(dest)
     value = host.read(ref, dest)
     host.head_clear(value["source_commit"])
@@ -255,7 +276,107 @@ def persistence_dev_plan():
     }
 
 
+def offset_reference_chain():
+    """Read only the exact consumed sources needed for the one-factor offset contrast."""
+    dev_term = host.read(OFFSET_BOOT.previous_terminal)
+    archive.archive_verified(OFFSET_PARENT_FINAL, dev_term["plan"], "FINAL", name=NAMES["persistence_dev"])
+    dev_result = host.read(dev_term["result"])
+    dev_plan = host.read(dev_term["plan"])
+    forecast = host.read(OFFSET_FORECAST)
+    persist_term = host.read(PERSISTENCE_DEV_PARENT)
+    archive.archive_verified(PERSISTENCE_DEV_FINAL, persist_term["plan"], "FINAL", name=NAMES["persistence"])
+    persist_result = host.read(persist_term["result"])
+    persist_plan = host.read(persist_term["plan"])
+    old_fit = fit_parent()
+    old_fit_plan_ref = host.read(old_fit["terminal"])["plan"]
+    old_fit_plan = host.read(old_fit_plan_ref)
+    old_sources = {ref["path"]: ref for ref in old_fit_plan["sources"]}
+    for leaf in ("native_m5_five_tf_history_order_v1.py", "native_m5_five_tf_feature_residual_model_v1.py"):
+        solver = host.REPO / "gx1" / "audit" / leaf
+        require(host.file_ref(solver) == old_sources[str(solver)], "OFFSET_SAME_SOLVER_SOURCE")
+    old_reader = host.read(old_fit["frozen_fit"])["frozen"]
+    score_term = host.read(PERSISTENCE_SCORE_PARENT)
+    archive.archive_verified(PERSISTENCE_SCORE_FINAL, score_term["plan"], "FINAL", name=NAMES["score"])
+    score_plan = host.read(score_term["plan"])
+    require(dev_term["status"] == persist_term["status"] == score_term["status"] == "COMPLETE"
+            and dev_term["exit_code"] == persist_term["exit_code"] == score_term["exit_code"] == 0
+            and dev_term["test_data_used"] is persist_term["test_data_used"] is score_term["test_data_used"] is False
+            and dev_result["forecast"] == OFFSET_FORECAST and dev_result["plan"] == forecast["plan"] == dev_term["plan"]
+            and dev_result["claim"] == forecast["claim"] == dev_term["claim"]
+            and forecast["june_outcome_rows_read"] == persist_result["june_outcome_rows"] == 0
+            and dev_plan["previous_terminal"] == PERSISTENCE_DEV_PARENT
+            and persist_result["frozen"] == dev_plan["metadata"]["frozen_persistence"]
+            and forecast["TRAIN_persistence_sha256"] == persist_result["frozen"]["contract_sha256"]
+            and dev_plan["inputs"]["june_original"]["path"] in forecast["payload_paths_before_truth"]
+            and all(dev_plan["inputs"][key] == score_plan["inputs"][key] for key in ("june_original", "june_truth"))
+            and dev_plan["metadata"]["original_headers"] == score_plan["metadata"]["june_original_headers"]
+            and dev_plan["metadata"]["truth_headers"] == score_plan["metadata"]["june_truth_headers"]
+            and old_fit_plan["inputs"]["train_truth"] == persist_plan["inputs"]["train_truth"]
+            and score_plan["fit"] == old_fit, "OFFSET_IMMUTABLE_MATCHED_ARMS")
+    parents = [
+        OFFSET_BOOT.previous_terminal, OFFSET_PARENT_FINAL, dev_term["plan"], dev_term["result"], OFFSET_FORECAST,
+        PERSISTENCE_DEV_PARENT, persist_term["plan"], persist_term["result"],
+        PERSISTENCE_DEV_FINAL,
+        *old_fit.values(), old_fit_plan_ref, PERSISTENCE_SCORE_PARENT, PERSISTENCE_SCORE_FINAL, score_term["plan"],
+    ]
+    return parents, old_fit_plan, old_reader, persist_plan, dev_plan, score_plan
+
+
+def offset_fit_parent():
+    terminal_ref = host.file_ref(path("offset_fit") / "TERMINAL.json")
+    terminal = host.read(terminal_ref)
+    final = host.file_ref(archive.archive_paths("FINAL", name=NAMES["offset_fit"])[2])
+    archive.archive_verified(final, terminal["plan"], "FINAL", name=NAMES["offset_fit"])
+    fitted = host.read(terminal["result"], path("offset_fit") / "FROZEN_FIT.json")
+    require(terminal["status"] == "COMPLETE" and terminal["exit_code"] == 0 and terminal["test_data_used"] is False
+            and terminal["remaining_invocations"] == 0 and fitted["plan"] == terminal["plan"]
+            and fitted["claim"] == terminal["claim"] and fitted["fit_calls"] == 1 and fitted["june_outcome_rows"] == 0,
+            "OFFSET_COMPLETED_FIT")
+    return terminal_ref, terminal["result"], final
+
+
+def offset_plan(stage):
+    from gx1.audit import native_m5_price_fact_persistence_work_v1 as persistence
+
+    qualified, q = qualification(stage)
+    parents, old_fit, old_reader, persist_plan, dev_plan, score_plan = offset_reference_chain()
+    body = {"name": NAMES[stage], "stage": stage, "source_commit": q["source_commit"],
+            "qualification": qualified, "sources": q["sources"], "parents": parents,
+            "output_root": str(path(stage)), "output_names": [], "maximum_invocations": 1,
+            "native_training_authorized": False, "test_data_used": False,
+            "research_fit_calls": int(stage == "offset_fit")}
+    frozen_persistence = dev_plan["metadata"]["frozen_persistence"]
+    if stage == "offset_fit":
+        train_meta = persist_plan["metadata"]
+        persistence.prepare({"train_truth": old_fit["inputs"]["train_truth"]}, train_meta)
+        worker._prepare(old_fit["inputs"], old_fit["metadata"], worker.FIT_INPUTS, worker.TRAIN_ROWS)
+        require(train_meta["price_fact_fit_statistics"] == old_fit["metadata"]["fit_statistics"]
+                and train_meta["price_fact_target_certificate"]["array_headers"] == old_fit["metadata"]["train_truth_headers"],
+                "OFFSET_EXACT_TRAIN_METADATA")
+        boot = host.file_ref(OFFSET_BOOT.post_path)
+        boot_owner.require_current_boot(boot, source_commit=q["source_commit"], source_qualification=qualified,
+                                       context=OFFSET_BOOT)
+        parents.extend((*persist_plan["parents"], *boot_owner.boot_archive_refs(boot, context=OFFSET_BOOT)))
+        return {**body, "previous_terminal": OFFSET_BOOT.previous_terminal, "boot": boot,
+                "inputs": old_fit["inputs"],
+                "metadata": {**old_fit["metadata"], "persistence_TRAIN": train_meta, "original_reader": old_reader,
+                             "frozen_persistence": frozen_persistence}}
+    terminal_ref, frozen, final = offset_fit_parent()
+    fit_plan = host.read(host.read(terminal_ref)["plan"])
+    require(fit_plan["source_commit"] == q["source_commit"]
+            and fit_plan["metadata"]["fit_statistics"] == score_plan["metadata"]["fit_statistics"]
+            and fit_plan["metadata"]["frozen_persistence"] == frozen_persistence, "OFFSET_FIT_SCORE_LINEAGE")
+    worker._prepare(score_plan["inputs"], score_plan["metadata"], worker.SCORE_INPUTS, worker.JUNE_ROWS)
+    parents.extend((terminal_ref, frozen, final, host.read(terminal_ref)["plan"]))
+    return {**body, "previous_terminal": terminal_ref, "frozen_fit": frozen, "persistence_forecast": OFFSET_FORECAST,
+            "inputs": score_plan["inputs"],
+            "metadata": {**score_plan["metadata"], "frozen_persistence": frozen_persistence,
+                         "reference_readout": dev_plan["metadata"]["reference_readout"]}}
+
+
 def plan_document(stage):
+    if stage in ("offset_fit", "offset_dev"):
+        return offset_plan(stage)
     if stage == "persistence_dev":
         return persistence_dev_plan()
     if stage == "persistence":
@@ -320,7 +441,7 @@ def policy_binding(policy, binding, plan, *, active):
     require(lane == work[key] and lane["plan"] == binding and type(lane["remaining_invocations"]) is int
             and lane["remaining_invocations"] == 1 and lane["execution_authorized"] is active
             and lane["state"] == ("ACTIVE" if active else "PREPARED")
-            and lane["research_fit_authorized"] is (active and plan["stage"] == "fit")
+            and lane["research_fit_authorized"] is (active and plan["stage"] in FIT_BOOTS)
             and all(policy.get(flag) is False for flag in CLOSED_FLAGS)
             and lane["training_authorized"] is lane["TEST_authorized"] is work["TEST_authorized"] is False
             and current["latest_terminal"] == plan["previous_terminal"], "EXACT_ONE_USE_POLICY")
@@ -333,7 +454,7 @@ def policy_binding(policy, binding, plan, *, active):
 def bundle(stage, label, binding, refs):
     members = {host.typed(ref): ref for ref in refs}
     external = ()
-    if stage == "persistence":
+    if stage in ("persistence", "offset_fit"):
         external = (PERSISTENCE_MANIFEST, PERSISTENCE_NORMALIZATION)
     elif stage == "persistence_dev":
         external = (PERSISTENCE_MANIFEST,)
@@ -345,27 +466,21 @@ def bundle(stage, label, binding, refs):
                                           archive.archive_paths(label, name=NAMES[stage]))
 
 
-def _score_persistence_dev(root, plan, binding, claim, guard):
+def _freeze_forecast(root, plan, binding, claim, guard, forecast_paths, prediction, proof):
     from hashlib import sha256
 
     import numpy as np
 
-    from gx1.audit import native_m5_price_fact_persistence_dev_work_v1 as dev
     from gx1.audit import native_m5_price_fact_persistence_v1 as persistence
     from gx1.audit.native_m5_price_fact_order_scores_v1 import UP
 
-    inputs, metadata = plan["inputs"], plan["metadata"]
-    forecast_inputs = {key: inputs[key] for key in ("native_close", "june_original")}
-    forecast_paths = [ref["path"] for ref in forecast_inputs.values()]
-    guard["active_inputs"] = forecast_paths
-    projected, original, prediction, proof = dev.predict(forecast_inputs, metadata)
     require(set(guard["physical_payload_opens"]) == set(forecast_paths)
             and guard["denied_attempts"] == 0 and not FIREWALL["denied_attempts"], "DEV_FORECAST_INPUTS_BEFORE_TRUTH")
     selected = np.ascontiguousarray(prediction[UP][:, persistence.LEAD_COLUMNS])
     digest = sha256(selected.tobytes()).hexdigest()
     frozen_ref = host.publish(root / "FORECAST.json", {
         "plan": binding, "claim": claim, "observed_utc": host.stamp(), "lead_minutes": list(persistence.LEAD_MINUTES),
-        "TRAIN_persistence_sha256": metadata["frozen_persistence"]["contract_sha256"],
+        "TRAIN_persistence_sha256": plan["metadata"]["frozen_persistence"]["contract_sha256"],
         "axis_proof": proof, "payload_paths_before_truth": forecast_paths, "up_logit_sha256": digest,
         "up_logit_float32": selected.tolist(), "june_outcome_rows_read": 0,
     })
@@ -373,15 +488,68 @@ def _score_persistence_dev(root, plan, binding, claim, guard):
     persisted = np.asarray(frozen["up_logit_float32"], dtype=np.float32)
     require(frozen["up_logit_sha256"] == digest == sha256(persisted.tobytes()).hexdigest()
             and persisted.shape == selected.shape, "DEV_FORECAST_DURABLE_BITS")
-    # Score the published values. Only the truth input may now be opened.
     actual = prediction[UP].copy()
     actual[:, persistence.LEAD_COLUMNS] = persisted
+    return frozen_ref, {**prediction, UP: actual}
+
+
+def _score_persistence_dev(root, plan, binding, claim, guard):
+    from gx1.audit import native_m5_price_fact_persistence_dev_work_v1 as dev
+
+    inputs, metadata = plan["inputs"], plan["metadata"]
+    forecast_inputs = {key: inputs[key] for key in dev.FORECAST_INPUTS}
+    forecast_paths = [ref["path"] for ref in forecast_inputs.values()]
+    guard["active_inputs"] = forecast_paths
+    projected, original, prediction, proof = dev.predict(forecast_inputs, metadata)
+    frozen_ref, prediction = _freeze_forecast(root, plan, binding, claim, guard, forecast_paths, prediction, proof)
     truth_input = {"june_truth": inputs["june_truth"]}
     guard["active_inputs"] = [inputs["june_truth"]["path"]]
-    pooled, weeks = dev.score(truth_input, metadata, projected, original, {**prediction, UP: actual})
+    pooled, weeks = dev.score(truth_input, metadata, projected, original, prediction)
     return {"forecast": frozen_ref, "persistence": pooled, "weeks": weeks,
             "fit_calls": 0, "optimizer_updates": 0, "june_outcome_rows": 6024,
             "reused_development_only": True}
+
+
+def _fit_persistence_offset(plan):
+    from gx1.audit import native_m5_price_fact_persistence_offset_work_v1 as offset
+    from gx1.audit import native_m5_price_fact_persistence_work_v1 as persistence
+
+    inputs, metadata = plan["inputs"], plan["metadata"]
+    captured = worker.decode_selected(inputs["train_hidden"], metadata["train_hidden_headers"], worker.HIDDEN_KEYS)
+    truth, states, proof = persistence.project_train({"train_truth": inputs["train_truth"]}, metadata["persistence_TRAIN"])
+    fitted = offset.fit(captured, truth, metadata["fit_statistics"], metadata["frozen_persistence"], states)
+    old, new = metadata["original_reader"]["fit"], fitted["fit"]
+    require(new["prefix"] == old["prefix"] and new["fit"]["solver"] == old["fit"]["solver"]
+            and set(new["fit"]["heads"]) == set(old["fit"]["heads"])
+            and all(all(new["fit"]["heads"][lead][key] == old["fit"]["heads"][lead][key]
+                        for key in ("known", "UP", "DOWN")) for lead in old["fit"]["heads"]),
+            "OFFSET_EXACT_ORIGINAL_SCALER_SOLVER_AND_SUPPORT")
+    return {"frozen": fitted, "TRAIN_axis": proof, "same_scaler_solver_and_support": True,
+            "fit_calls": 1, "optimizer_updates": 0, "june_outcome_rows": 0}
+
+
+def _score_offset_dev(root, plan, binding, claim, guard):
+    from gx1.audit import native_m5_price_fact_persistence_dev_work_v1 as dev
+    from gx1.audit import native_m5_price_fact_persistence_offset_work_v1 as offset
+
+    inputs, metadata = plan["inputs"], plan["metadata"]
+    forecast_paths = [inputs[key]["path"] for key in ("june_hidden", "june_original")]
+    guard["active_inputs"] = forecast_paths
+    captured = worker.decode_selected(inputs["june_hidden"], metadata["june_hidden_headers"], worker.HIDDEN_KEYS)
+    original = worker.decode_selected(inputs["june_original"], metadata["june_original_headers"], worker.ORIGINAL_KEYS)
+    fitted = host.read(plan["frozen_fit"])["frozen"]
+    forecast = host.read(plan["persistence_forecast"])
+    prediction = offset.predict(fitted, captured, original, metadata["fit_statistics"],
+                                metadata["frozen_persistence"], forecast)
+    evidence = {"persistence_forecast": plan["persistence_forecast"], "frozen_fit_sha256": fitted["contract_sha256"],
+                "axes": {key: metadata["june_original_headers"][key] for key in worker.AXES}}
+    frozen_ref, prediction = _freeze_forecast(root, plan, binding, claim, guard, forecast_paths, prediction, evidence)
+    guard["active_inputs"] = [inputs["june_truth"]["path"]]
+    truth = worker.decode_selected(inputs["june_truth"], metadata["june_truth_headers"], worker.TRUTH_KEYS)
+    pooled, weeks = dev.paired_june_scores(truth, original, prediction, metadata["fit_statistics"],
+                                          metadata["reference_readout"], arm_name="offset_readout")
+    return {"forecast": frozen_ref, "offset_readout": pooled, "weeks": weeks, "fit_calls": 0,
+            "optimizer_updates": 0, "june_outcome_rows": 6024, "reused_development_only": True}
 
 
 def _execute(stage, binding, plan, policy_ref, cap, guard):
@@ -389,12 +557,13 @@ def _execute(stage, binding, plan, policy_ref, cap, guard):
     expected = {
         "fit": worker.FIT_INPUTS, "score": worker.SCORE_INPUTS, "persistence": ("train_truth",),
         "persistence_dev": ("native_close", "june_original", "june_truth"),
+        "offset_fit": worker.FIT_INPUTS, "offset_dev": worker.SCORE_INPUTS,
     }[stage]
     require(set(plan["inputs"]) == set(expected) and len({ref["path"] for ref in plan["inputs"].values()})
             == len(expected), "EXACT_STAGE_PAYLOAD_SET")
-    if stage == "fit":
+    if stage in FIT_BOOTS:
         boot_owner.require_current_boot(plan["boot"], source_commit=plan["source_commit"],
-                                        source_qualification=plan["qualification"], context=BOOT)
+                                        source_qualification=plan["qualification"], context=FIT_BOOTS[stage])
     root.mkdir()
     claim = host.publish(root / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
                                                "remaining_invocations": 0, "observed_utc": host.stamp()})
@@ -410,6 +579,10 @@ def _execute(stage, binding, plan, policy_ref, cap, guard):
                     "fit_calls": 0, "june_outcome_rows": 6024}
         elif stage == "persistence_dev":
             body = _score_persistence_dev(root, plan, binding, claim, guard)
+        elif stage == "offset_fit":
+            body = _fit_persistence_offset(plan)
+        elif stage == "offset_dev":
+            body = _score_offset_dev(root, plan, binding, claim, guard)
         else:
             from gx1.audit import native_m5_price_fact_persistence_work_v1 as persistence
 
@@ -421,7 +594,7 @@ def _execute(stage, binding, plan, policy_ref, cap, guard):
                 and set(guard["physical_payload_opens"]) == {ref["path"] for ref in plan["inputs"].values()}
                 and host.file_ref(host.POLICY) == policy_ref and plan == plan_document(stage),
                 "EXACT_STAGE_PAYLOAD_AND_SOURCE_BOOKENDS")
-        name = "FROZEN_FIT.json" if stage == "fit" else "RESULT.json"
+        name = "FROZEN_FIT.json" if stage in FIT_BOOTS else "RESULT.json"
         peak = int((Path(cap["cgroup_path"]) / "memory.peak").read_text())
         require(0 < peak <= cap["memory_max"], "MEASURED_CGROUP_PEAK")
         result = host.publish(root / name, {**body, "plan": binding, "claim": claim,
@@ -444,15 +617,18 @@ def main():
     p.add_argument("phase", choices=("scope", "inspect-pre", "dispatch", "inspect-post", "plan", "SOURCE", "preflight", "run", "FINAL"))
     args = p.parse_args()
     stage, phase = args.stage, args.phase
-    cap = require_capped_cpu_research_producer_execution() if phase == "run" and stage in ("fit", "score") else host.capped()
+    cap = require_capped_cpu_research_producer_execution() if phase == "run" and (
+        stage in FIT_BOOTS or stage == "score"
+    ) else host.capped()
     if phase in ("scope", "inspect-pre", "dispatch", "inspect-post"):
-        require(stage == "fit", "BOOT_ONLY_FOR_FIT")
+        require(stage in FIT_BOOTS, "BOOT_ONLY_FOR_FIT")
+        context = FIT_BOOTS[stage]
         binary_owner._price_fact_dev_payload_guard({"inputs": {}, "output_root": str(path(stage)), "output_names": []})
-        qref, q = qualification()
+        qref, q = qualification(stage)
         if phase == "scope":
-            result = host.publish(BOOT.scope_path, boot_owner.build_scope(q["source_commit"], qref, context=BOOT))
+            result = host.publish(context.scope_path, boot_owner.build_scope(q["source_commit"], qref, context=context))
         else:
-            result = boot_owner.boot_phase(phase, host.file_ref(BOOT.scope_path), q["source_commit"], cap, context=BOOT)
+            result = boot_owner.boot_phase(phase, host.file_ref(context.scope_path), q["source_commit"], cap, context=context)
     elif phase == "plan":
         binary_owner._price_fact_dev_payload_guard({"inputs": {}, "output_root": str(path(stage)), "output_names": []})
         result = host.publish(path(stage, "_PLAN.json"), plan_document(stage))
@@ -479,7 +655,7 @@ def main():
                     lane["SOURCE_backup"], host.file_ref(path(stage, "_RUN.log"))]
             if terminal["status"] == "COMPLETE":
                 refs.append(terminal["result"])
-            if stage == "persistence_dev":
+            if stage in ("persistence_dev", "offset_dev"):
                 forecast_path = path(stage) / "FORECAST.json"
                 if terminal["status"] == "COMPLETE" or forecast_path.exists():
                     forecast = host.file_ref(forecast_path)

@@ -156,8 +156,8 @@ def _verify_physical_axis(truth, proof):
     return rows
 
 
-def materialize(inputs, metadata):
-    """Use the admitted TRAIN price archive as a verified close-only source."""
+def project_train(inputs, metadata):
+    """Join the admitted TRAIN facts to their own complete native close history."""
     proof = prepare(inputs, metadata)
     cert = metadata["price_fact_target_certificate"]
     truth = decode_selected(inputs["train_truth"], cert["array_headers"], tuple(targets.PRICE_FACT_ARRAY_DTYPES))
@@ -166,5 +166,11 @@ def materialize(inputs, metadata):
         truth["issue_ns"], truth["source_rows"], truth["issue_close_price"], truth["issue_ns"],
         source_upper_ns=TRAIN_UPPER_NS,
     )
+    return truth, projected, {**proof, "complete_source_row_match": True}
+
+
+def materialize(inputs, metadata):
+    """Use the admitted TRAIN price archive as a verified close-only source."""
+    truth, projected, proof = project_train(inputs, metadata)
     frozen = persistence.fit_price_persistence(projected, truth, metadata["price_fact_fit_statistics"])
-    return frozen, {**proof, "complete_source_row_match": True}
+    return frozen, proof
