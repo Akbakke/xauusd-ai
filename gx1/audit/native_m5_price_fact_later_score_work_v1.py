@@ -157,6 +157,7 @@ def forecast(inputs, metadata):
         "full_prior_up_probability": prepared["up_prior"],
         "full_prior_nonzero_probability": prepared["nonzero_prior"],
     }
+    output = {key: np.ascontiguousarray(value) for key, value in output.items()}
     _verify_forecast(output, prepared)
     return output
 

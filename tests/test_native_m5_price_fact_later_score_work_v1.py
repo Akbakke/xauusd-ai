@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from gx1.audit import native_m5_h1_m5_later_dev_v1 as later
+from gx1.audit.native_m5_full_direction_study_v1 import _publish_direction_path_npz
 from gx1.audit import native_m5_price_fact_later_score_work_v1 as work
 from gx1.audit import native_m5_price_fact_order_scores_v1 as scores
 from gx1.audit import native_m5_price_fact_persistence_v1 as persistence
@@ -92,7 +93,7 @@ def _bindings(prices):
     return references, metadata, captured, packet
 
 
-def test_forecast_and_score_open_disjoint_roles_and_share_exact_outcome_support(prices, monkeypatch):
+def test_forecast_and_score_open_disjoint_roles_and_share_exact_outcome_support(prices, monkeypatch, tmp_path):
     refs, metadata, captured, packet = _bindings(prices)
     forecast_inputs = {key: refs[key] for key in work.FORECAST_INPUTS}
     score_inputs = {"native_close": refs["native_close"]}
@@ -134,8 +135,13 @@ def test_forecast_and_score_open_disjoint_roles_and_share_exact_outcome_support(
     assert calls == []
 
     forecast = work.forecast(forecast_inputs, metadata)
-    assert calls == ["capture", "causal"]
     nonzero = captured[scores.NONZERO][:, work.LEAD_COLUMNS]
+    assert nonzero.flags.f_contiguous and not nonzero.flags.c_contiguous
+    artifact = _publish_direction_path_npz(tmp_path, "FORECAST.npz", forecast)
+    assert artifact["array_headers"] == _headers(forecast)
+    with np.load(tmp_path / "FORECAST.npz", allow_pickle=False) as archive:
+        forecast = {key: archive[key] for key in archive.files}
+    assert calls == ["capture", "causal"]
     np.testing.assert_array_equal(forecast[scores.NONZERO].view(np.uint32), nonzero.view(np.uint32))
     unknown = packet["backward_side"] == persistence.UNKNOWN
     assert unknown.any()

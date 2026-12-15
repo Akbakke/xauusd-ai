@@ -55,7 +55,8 @@ class Stage:
 
 
 DATA = Stage("M5_PRICE_FACT_AUX0_LATER_PERSISTENCE_DATA_20261215_001", "CAUSAL_PACKET.npz")
-SCORE = Stage("M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001", "FORECAST.npz")
+SCORE = Stage("M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_002", "FORECAST.npz")
+FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
     "original_reader": ("fit", "f2474c2029039b9d434313276cd7bf12b059e280308ce05689c508e901af6d17",
@@ -160,9 +161,7 @@ def capture_inputs():
 
 
 def score_metadata(inputs, metadata, parents, q):
-    previous = q["previous_terminal"]
-    final_ref = q["previous_final"]
-    result, members, refs = source_receipts(DATA.name, previous, final_ref)
+    result, members, refs = source_receipts(DATA.name, q["data_terminal"], q["data_final"])
     packet = result["packet"]
     need(members.get(packet["arrays"]["path"]) == packet["arrays"]["sha256"]
          and result["fit_calls"] == result["optimizer_updates"] == result["forward_price_lookups"] == 0,
@@ -182,7 +181,22 @@ def score_metadata(inputs, metadata, parents, q):
         parents += fit_refs
     need(values["offset_reader"]["frozen_persistence_sha256"] == values["frozen_persistence"]["contract_sha256"],
          "MATCHED_FROZEN_PERSISTENCE_OFFSET")
-    return {**inputs, "causal_packet": packet["arrays"]}, values, (*parents, *refs, readout.PERSISTENCE_STATS), previous
+    inputs = {**inputs, "causal_packet": packet["arrays"]}
+    previous = ref(host.EVIDENCE / FAILED_SCORE_NAME / "TERMINAL.json",
+                   "58fbe475d3536459b05d3f9bd637823279916597a95ca7b20e4ecda484dc2ab3")
+    failed_final = ref(archive.archive_paths("FINAL", name=FAILED_SCORE_NAME)[2],
+                       "ead470df145f7383008b54ba385519e6f0bc8fe0db8026975fb4f6ea293641fe")
+    failed = host.read(previous)
+    failed_archive = host.read(failed_final)
+    failed_plan = host.read(failed["plan"])
+    need(failed["status"] == "FAILED_CONSUMED" and failed["remaining_invocations"] == 0
+         and failed["relaunch_allowed"] is failed["test_data_used"] is False
+         and failed["error"] == "FULL_DIRECTION_STUDY_DIRECTION_PATH_NPZ_FORTRAN_ONLY:net_price_nonzero_logit"
+         and set(failed["payload"]["physical_payload_opens"]) == {inputs[key]["path"] for key in ("later_capture", "causal_packet")}
+         and failed["payload"]["denied_attempts"] == 0 and failed_archive["plan"] == failed["plan"]
+         and failed_plan["inputs"] == inputs and failed_plan["metadata"] == values,
+         "FAILED_SERIALIZATION_WITH_IDENTICAL_SCIENTIFIC_BINDING")
+    return inputs, values, (*parents, *refs, readout.PERSISTENCE_STATS, previous, failed_final, failed["plan"]), previous
 
 
 def plan_document(stage):
