@@ -6,9 +6,42 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED`.
-Siste TERMINAL `ec4cfd68`. Ingen aktiv eller forberedt plan.
+Policy `AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED`.
+Siste TERMINAL `8bae754d`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
+
+### Frossen native kontroll av sentrert UP-gradient
+
+Kontrollen brukte AUX0 FINAL003694 på CUDA boot 66 under
+signert 200 W og ordinære 20 GiB/512 MiB-vakter. Første klarsjekk
+stoppet ved treg signert telemetri før claim. Klarsjekken besto
+etter gyldig svar fra broen, før modell eller TRAIN-fasit ble åpnet.
+
+På B96 nr. 2 og B22 nr. 3693 ble det kjørt to native forwards
+på totalt 118 TRAIN-rader og fire avledningsberegninger på de
+samme live tensorene. Alle fem tidsrammer besto den kausale
+inngangskontrollen. Logitter, native prediksjoner, full skala for
+AUX0s pristap, biasgradient og urørte UP-vekter var bitidentiske
+før klipping. Korreksjonen i UP-vekter, representasjon og
+backbone-projeksjon samsvarte med en uavhengig F64-formel.
+Største absolutte avvik i backbone-projeksjonen på B96 var
+2,20e−10. Modelltilstand og fravær av lagrede gradienter var
+uendret. Kun checkpoint, features og TRAIN-prisfasit ble åpnet.
+B96 øvde alle fem valgte horisonter. Halen øvde +5/+15/+60,
+med uendrede UP-rader for de ustøttede lange horisontene.
+
+RESULT `e2ded719`, FINAL `b13beeb1`, source `91e996098`.
+114,58 s under signert vakt og CUDA-toppen 8 870 952 960 byte.
+Fem syntetiske probetester og 17 tester av eksakt shell-rute
+besto. Null optimizerkonstruksjoner eller parameteroppdateringer.
+
+Neste native kontroll er én særskilt kvalifisert WARM/COLD-
+overgang på den opprinnelige fabrikken og de samme TRAIN-aksene.
+Gjenbruk eksakt INITIAL-forward og alle øvrige tapsledd. Bind en
+genuint tosidig B96 og halen, observer graden av klipping og krev
+FULL10-paritet ved cold restore. Enhver optimizeroppdatering
+krever eksakt ny admisjon og trygg, fersk fysisk oppstart.
+Læringsgevinst, urørt DEV og matchet QUIET gjenstår.
 
 ### Tosidig TRAIN-støtte og avgrenset UP-gradientkandidat
 
@@ -41,13 +74,9 @@ verifiserte disse egenskapene før global gradientklipping.
 Klipping kan endre optimizerens inngang ved endret samlet norm.
 Kandidaten er ikke integrert i et treningsløp.
 
-Neste frosne native vitne er bundet til original batch 2 og
-hale 3693. Batch 2 er den første fulle B96 med begge retninger
-på alle fem horisonter. Den har 1 NED og 95 OPP ved +1 440.
-Halen har null støtte ved +240 og +1 440 og er kontroll for
-ordinær rute uten slik støtte. Verifiser på frossen AUX0
-FINAL003694 med ikke-null UP-vekter før egen WARM/COLD-
-kvalifisering. Ingen optimizeroppdatering i dette vitnet.
+Batch 2 er den første fulle B96 med begge retninger på alle
+fem horisonter. Den har 1 NED og 95 OPP ved +1 440. Halen er
+kontroll for ordinær rute ved null støtte for +240 og +1 440.
 
 ### Frossen TRAIN-gradient for det betingede UP-hodet
 

@@ -1,4 +1,79 @@
 {
+  "aux0_centered_up_frozen_vjp": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_FINAL.receipt.json",
+      "sha256": "b13beeb1a245bdea57a7e8252631064829dc71f0d274a46e21c5147d627f1df0"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_SOURCE.receipt.json",
+      "sha256": "bd5b1d287d8579d40d0f86bde5cc3f43b4513d4515a1b9509bb28c497518d213"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "paired_frozen_native_proof": {
+      "NN_forwards": 2,
+      "TRAIN_rows": 118,
+      "VJP_calls": 4,
+      "actual_training_or_generalization_measured": false,
+      "cuda_peak_reserved_bytes": 8870952960,
+      "frozen_state_preserved": true,
+      "mixed_leads_by_batch": {
+        "2": [
+          5,
+          15,
+          60,
+          240,
+          1440
+        ],
+        "3693": [
+          5,
+          15,
+          60
+        ]
+      },
+      "optimizer_ran": false,
+      "original_scalar_and_bias_equal_before_clip": true,
+      "paired_backbone_projection_vjp_norm_by_batch": {
+        "2": 6.76220119450424e-05,
+        "3693": 4.168560254010676e-06
+      },
+      "paired_representation_vjp_norm_by_batch": {
+        "2": 7.806661921892611e-07,
+        "3693": 1.465545367014236e-07
+      },
+      "physical_windows_boot_id": 66,
+      "routing_id": "mixed_known_nonzero_B96_centered_up_weight_hidden_v1"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_PLAN.json",
+      "sha256": "24cd17750c801d1bfb4554cf87204d31af0ee974bf5e120f56af329fbf1afd50"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_PREFLIGHT.json",
+      "sha256": "022ded8286db44e30b4f7a7066ed8e53cc304d340b35ad2f36c983f1653d162f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/RESULT.json",
+      "sha256": "e2ded7192a983f2d74a6dbbf05f2128e2a47c95715a50dad0d85744c4970b0cf"
+    },
+    "runtime_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_RUNTIME.json",
+      "sha256": "c24d22d0d2169a7fe0045a650ee076d00b0fee278c8085ddfd00ff2e00e6b405"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_SOURCE_QUALIFICATION.json",
+      "sha256": "a92153a0564eb84365802ec95a4220247ed2be4b60010c427a341af70cd66f66"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/TERMINAL.json",
+      "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e"
+    },
+    "training_authorized": false
+  },
   "aux0_frozen_price_side_cuda_full_capture": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001_FINAL.receipt.json",
@@ -231,7 +306,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -240,6 +315,81 @@
       "TEST_authorized": false,
       "active_plan": null,
       "active_stage": null,
+      "aux0_centered_up_frozen_vjp": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_FINAL.receipt.json",
+          "sha256": "b13beeb1a245bdea57a7e8252631064829dc71f0d274a46e21c5147d627f1df0"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_SOURCE.receipt.json",
+          "sha256": "bd5b1d287d8579d40d0f86bde5cc3f43b4513d4515a1b9509bb28c497518d213"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "paired_frozen_native_proof": {
+          "NN_forwards": 2,
+          "TRAIN_rows": 118,
+          "VJP_calls": 4,
+          "actual_training_or_generalization_measured": false,
+          "cuda_peak_reserved_bytes": 8870952960,
+          "frozen_state_preserved": true,
+          "mixed_leads_by_batch": {
+            "2": [
+              5,
+              15,
+              60,
+              240,
+              1440
+            ],
+            "3693": [
+              5,
+              15,
+              60
+            ]
+          },
+          "optimizer_ran": false,
+          "original_scalar_and_bias_equal_before_clip": true,
+          "paired_backbone_projection_vjp_norm_by_batch": {
+            "2": 6.76220119450424e-05,
+            "3693": 4.168560254010676e-06
+          },
+          "paired_representation_vjp_norm_by_batch": {
+            "2": 7.806661921892611e-07,
+            "3693": 1.465545367014236e-07
+          },
+          "physical_windows_boot_id": 66,
+          "routing_id": "mixed_known_nonzero_B96_centered_up_weight_hidden_v1"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_PLAN.json",
+          "sha256": "24cd17750c801d1bfb4554cf87204d31af0ee974bf5e120f56af329fbf1afd50"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_PREFLIGHT.json",
+          "sha256": "022ded8286db44e30b4f7a7066ed8e53cc304d340b35ad2f36c983f1653d162f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/RESULT.json",
+          "sha256": "e2ded7192a983f2d74a6dbbf05f2128e2a47c95715a50dad0d85744c4970b0cf"
+        },
+        "runtime_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_RUNTIME.json",
+          "sha256": "c24d22d0d2169a7fe0045a650ee076d00b0fee278c8085ddfd00ff2e00e6b405"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001_SOURCE_QUALIFICATION.json",
+          "sha256": "a92153a0564eb84365802ec95a4220247ed2be4b60010c427a341af70cd66f66"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/TERMINAL.json",
+          "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e"
+        },
+        "training_authorized": false
+      },
       "aux0_frozen_price_side_cuda_full_capture": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001_FINAL.receipt.json",
@@ -460,7 +610,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3444,16 +3594,15 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/TERMINAL.json",
-        "sha256": "ec4cfd68d272b99c310f75811c94dff4cdaba71c8dd09231dcb7d5aec901347c"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/TERMINAL.json",
+        "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e"
       },
       "latest_terminal_evidence_gaps": [
-        "Only label coverage and synthetic native-loss kernel parity are measured.",
-        "The exact genuine B96/B22 VJP route and training effect still require their own proofs."
+        "No optimizer update or clipping measured; native WARM/COLD transition and generalization still need separate tests."
       ],
-      "latest_terminal_evidence_scope": "Label-only UP, DOWN, EXACT_ZERO and UNKNOWN census on the exact 3694 original TRAIN B96 batches including tail22 and fixed five leads.",
+      "latest_terminal_evidence_scope": "Signed frozen AUX0 VJPs on exact TRAIN B96 index 2 and B22 index 3693. Bit-identical forward/loss/bias and expected corrected hidden/backbone VJPs.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_train_up_batch_support_20261215_001",
+      "latest_terminal_role": "aux0_centered_up_frozen_vjp",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4385,7 +4534,12 @@
         "TEST_authorized": false,
         "centered_up_candidate": {
           "TEST_authorized": false,
+          "cuda_frozen_probe_verified": true,
           "execution_authorized": false,
+          "frozen_native_vjp_result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/RESULT.json",
+            "sha256": "e2ded7192a983f2d74a6dbbf05f2128e2a47c95715a50dad0d85744c4970b0cf"
+          },
           "kernel": {
             "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_price_fact_centered_up_gradient_v1.py",
             "sha256": "db30ca6c1f11d22f28ce887343e91c81bff80077adf8ccf4916c866bca379fe7"
@@ -4417,7 +4571,7 @@
           },
           "real_model_or_cuda_qualification": false,
           "selection": "earliest original full B96 mixed at all five registered leads and original final tail",
-          "state": "SYNTHETIC_CPU_KERNEL_VERIFIED_NATIVE_PROBE_UNADMITTED",
+          "state": "FROZEN_NATIVE_CUDA_VJP_VERIFIED_NO_TRAINING_ADMISSION",
           "synthetic_cases_passed": 5,
           "tail_control_batch": {
             "batch_index": 3693,
@@ -4660,7 +4814,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and unrelated head gradients before global clipping, with the intended hidden and backbone VJPs. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
+      "next_action": "Qualify one exact WARM/COLD optimizer mechanics route for the verified mixed-only five-lead UP VJP on the original factory and frozen TRAIN axes. Keep the original forward and frozen scale, AUX0 loss terms, canonical batches and bias, untouched head paths and all genuine TF. Use a prebound genuinely mixed B96 transition, with the known B22 tail as a separate unsupported-long control. Proof must bind a candidate trajectory, unchanged INITIAL forward, preclip gradients, measured clip factors and exact FULL10 cold parity. Any optimizer update needs separate exact authority and fresh safe physical Windows boot. No scientific run, untouched DEV, QUIET or TEST evidence has been produced by the frozen probe.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -4691,7 +4845,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T18:49:23.035891+00:00",
+      "observed_utc": "2026-12-15T19:06:21.238458+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -5150,7 +5304,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
+      "status": "AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -5298,18 +5452,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/TERMINAL.json",
-      "sha256": "ec4cfd68d272b99c310f75811c94dff4cdaba71c8dd09231dcb7d5aec901347c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/TERMINAL.json",
+      "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e"
     },
     "latest_terminal_evidence_gaps": [
-      "Only label coverage and synthetic native-loss kernel parity are measured.",
-      "The exact genuine B96/B22 VJP route and training effect still require their own proofs."
+      "No optimizer update or clipping measured; native WARM/COLD transition and generalization still need separate tests."
     ],
-    "latest_terminal_evidence_scope": "Label-only UP, DOWN, EXACT_ZERO and UNKNOWN census on the exact 3694 original TRAIN B96 batches including tail22 and fixed five leads.",
+    "latest_terminal_evidence_scope": "Signed frozen AUX0 VJPs on exact TRAIN B96 index 2 and B22 index 3693. Bit-identical forward/loss/bias and expected corrected hidden/backbone VJPs.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_train_up_batch_support_20261215_001",
-    "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and unrelated head gradients before global clipping, with the intended hidden and backbone VJPs. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
-    "observed_utc": "2026-12-15T18:49:23.035888+00:00",
+    "latest_terminal_role": "aux0_centered_up_frozen_vjp",
+    "next_action": "Qualify one exact WARM/COLD optimizer mechanics route for the verified mixed-only five-lead UP VJP on the original factory and frozen TRAIN axes. Keep the original forward and frozen scale, AUX0 loss terms, canonical batches and bias, untouched head paths and all genuine TF. Use a prebound genuinely mixed B96 transition, with the known B22 tail as a separate unsupported-long control. Proof must bind a candidate trajectory, unchanged INITIAL forward, preclip gradients, measured clip factors and exact FULL10 cold parity. Any optimizer update needs separate exact authority and fresh safe physical Windows boot. No scientific run, untouched DEV, QUIET or TEST evidence has been produced by the frozen probe.",
+    "observed_utc": "2026-12-15T19:06:21.238455+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -5437,7 +5590,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
+    "status": "AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -9150,7 +9303,12 @@
     "TEST_authorized": false,
     "centered_up_candidate": {
       "TEST_authorized": false,
+      "cuda_frozen_probe_verified": true,
       "execution_authorized": false,
+      "frozen_native_vjp_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001/RESULT.json",
+        "sha256": "e2ded7192a983f2d74a6dbbf05f2128e2a47c95715a50dad0d85744c4970b0cf"
+      },
       "kernel": {
         "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_price_fact_centered_up_gradient_v1.py",
         "sha256": "db30ca6c1f11d22f28ce887343e91c81bff80077adf8ccf4916c866bca379fe7"
@@ -9182,7 +9340,7 @@
       },
       "real_model_or_cuda_qualification": false,
       "selection": "earliest original full B96 mixed at all five registered leads and original final tail",
-      "state": "SYNTHETIC_CPU_KERNEL_VERIFIED_NATIVE_PROBE_UNADMITTED",
+      "state": "FROZEN_NATIVE_CUDA_VJP_VERIFIED_NO_TRAINING_ADMISSION",
       "synthetic_cases_passed": 5,
       "tail_control_batch": {
         "batch_index": 3693,
@@ -10143,14 +10301,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and unrelated head gradients before global clipping, with the intended hidden and backbone VJPs. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
-  "observed_utc": "2026-12-15T18:49:23.035870+00:00",
+  "next_action": "Qualify one exact WARM/COLD optimizer mechanics route for the verified mixed-only five-lead UP VJP on the original factory and frozen TRAIN axes. Keep the original forward and frozen scale, AUX0 loss terms, canonical batches and bias, untouched head paths and all genuine TF. Use a prebound genuinely mixed B96 transition, with the known B22 tail as a separate unsupported-long control. Proof must bind a candidate trajectory, unchanged INITIAL forward, preclip gradients, measured clip factors and exact FULL10 cold parity. Any optimizer update needs separate exact authority and fresh safe physical Windows boot. No scientific run, untouched DEV, QUIET or TEST evidence has been produced by the frozen probe.",
+  "observed_utc": "2026-12-15T19:06:21.238437+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
+  "status": "AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
