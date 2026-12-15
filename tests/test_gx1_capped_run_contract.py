@@ -1699,21 +1699,25 @@ def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout
     assert result.stdout == "previous_sample\n"
 
 
-@pytest.mark.parametrize("module_name,basename,other_module_name", [
+@pytest.mark.parametrize("module_name,basename,other_module_name,deadlines", [
     ("native_m5_frozen_sequence_cuda_probe_run_v1", "M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001",
-     "native_m5_frozen_turn_issue_parity_run_v1"),
+     "native_m5_frozen_turn_issue_parity_run_v1", (900, 870)),
     ("native_m5_frozen_turn_issue_parity_run_v1", "M5_FROZEN_TURN_ISSUE_PARITY_20261214_001",
-     "native_m5_frozen_sequence_cuda_probe_run_v1"),
+     "native_m5_frozen_sequence_cuda_probe_run_v1", (900, 870)),
     ("native_m5_price_fact_frozen_side_cuda_capture_run_v1", "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001",
-     "native_m5_frozen_sequence_cuda_probe_run_v1"),
+     "native_m5_frozen_sequence_cuda_probe_run_v1", (900, 870)),
+    ("native_m5_price_fact_frozen_side_cuda_capture_run_v1", "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001",
+     "native_m5_frozen_sequence_cuda_probe_run_v1", (2400, 2370)),
 ])
 @pytest.mark.parametrize("variant", [
     "run", "preflight", "cross_pair", "unknown_module", "unregistered_plan", "wrong_sha",
     "extra_flag", "symlink_plan", "existing_output", "wrong_class", "wrong_memory",
-    "producer_guard", "nested_wrong_digest", "nested_wrong_power",
+    "producer_guard", "nested_wrong_digest", "nested_wrong_power", "nested_wrong_plan",
+    "nested_wrong_wall_deadline", "nested_wrong_model_deadline",
 ])
 def test_frozen_sequence_cuda_probe_exact_matcher(
-    tmp_path: Path, module_name: str, basename: str, other_module_name: str, variant: str,
+    tmp_path: Path, module_name: str, basename: str, other_module_name: str,
+    deadlines: tuple[int, int], variant: str,
 ) -> None:
     """Exercise only actual shell dispatch, plan pairing and nested-guard checks."""
     evidence = tmp_path / "evidence"
@@ -1752,6 +1756,12 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
     matcher = section("MATCHER").replace(
         "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/", f"{evidence}/",
     )
+    wall, model_wall = deadlines
+    other_wall, other_model_wall = (2400, 2370) if deadlines == (900, 870) else (900, 870)
+    nested_plan = plan
+    if variant == "nested_wrong_plan":
+        other_role = "FULL" if deadlines == (900, 870) else "WITNESS"
+        nested_plan = evidence / f"M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_{other_role}_20261215_001_PLAN.json"
     shell = "\n".join([
         "set -eu",
         "REPO_ROOT=" + shlex.quote(str(tmp_path)),
@@ -1766,19 +1776,22 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
         "route() {", section("DISPATCH"), "return 66", "}",
         "route " + shlex.join(args),
         "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE=true",
-        "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_JSON=" + shlex.quote(str(plan)),
+        "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_JSON=" + shlex.quote(str(nested_plan)),
         "GX1_NATIVE_FROZEN_SEQUENCE_CUDA_PROBE_PLAN_SHA256=" + ("0" * 64 if variant == "nested_wrong_digest" else digest),
-        "GX1_TRAINER_EXECUTION_MODE=canonical GX1_TRAINER_MAX_WALL_SECONDS=900 GX1_TRAINER_MODEL_MAX_WALL_SECONDS=870",
+        "GX1_TRAINER_EXECUTION_MODE=canonical",
+        f"GX1_TRAINER_MAX_WALL_SECONDS={other_wall if variant == 'nested_wrong_wall_deadline' else wall}",
+        f"GX1_TRAINER_MODEL_MAX_WALL_SECONDS={other_model_wall if variant == 'nested_wrong_model_deadline' else model_wall}",
         "GX1_TRAINER_GPU_MAX_POWER_LIMIT_W=" + ("201" if variant == "nested_wrong_power" else "200"),
         "GX1_TRAINER_GPU_MAX_POWER_DRAW_W=210",
         section("NESTED"),
         'printf "%s\\n" "$TRAINER_OUT_BUNDLE_DIR" "$TRAINER_DEVICE" "$TRAINER_GPU_MAX_CORE_TEMP_C" '
-        '"$TRAINER_GPU_MAX_MEMORY_TEMP_C" "$TRAINER_GPU_MAX_MEMORY_USED_MIB"',
+        '"$TRAINER_GPU_MAX_MEMORY_TEMP_C" "$TRAINER_GPU_MAX_MEMORY_USED_MIB" '
+        '"$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS"',
     ])
     result = subprocess.run(["bash", "-c", shell], cwd=tmp_path, capture_output=True, text=True, timeout=10)
     if variant in {"run", "preflight"}:
         assert result.returncode == 0, result.stderr
-        assert result.stdout.splitlines() == [str(output), "cuda", "75", "80", "12288"]
+        assert result.stdout.splitlines() == [str(output), "cuda", "75", "80", "12288", str(wall), str(model_wall)]
     else:
         assert result.returncode == (66 if variant == "unknown_module" else 75), result.stderr
         assert result.stdout == ""

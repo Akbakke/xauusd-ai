@@ -2205,13 +2205,21 @@ configure_m5_low_adverse_frozen_eval() {
 # BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA PROBE MATCHER 20261214
 configure_frozen_sequence_cuda_probe() {
   local output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/
+  local max_wall_seconds=900 model_max_wall_seconds=870
   case "${3:-}" in
     gx1.audit.native_m5_frozen_sequence_cuda_probe_run_v1)
       output+=M5_FROZEN_NATIVE_SEQUENCE_CUDA_PROBE_20261214_001 ;;
     gx1.audit.native_m5_frozen_turn_issue_parity_run_v1)
       output+=M5_FROZEN_TURN_ISSUE_PARITY_20261214_001 ;;
     gx1.audit.native_m5_price_fact_frozen_side_cuda_capture_run_v1)
-      output+=M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001 ;;
+      local full_output="${output}M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001"
+      if [[ "${5:-}" == "${full_output}_PLAN.json" ]]; then
+        output="$full_output"
+        max_wall_seconds=2400
+        model_max_wall_seconds=2370
+      else
+        output+=M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001
+      fi ;;
     *)
       echo 'FATAL: exact frozen sequence CUDA probe module required' >&2; exit 75 ;;
   esac
@@ -2240,8 +2248,8 @@ configure_frozen_sequence_cuda_probe() {
   TRAINER_DEVICE=cuda
   TRAINER_EXECUTION_MODE=canonical
   TRAINER_OUT_BUNDLE_DIR="$output"
-  TRAINER_MAX_WALL_SECONDS=900
-  TRAINER_MODEL_MAX_WALL_SECONDS=870
+  TRAINER_MAX_WALL_SECONDS="$max_wall_seconds"
+  TRAINER_MODEL_MAX_WALL_SECONDS="$model_max_wall_seconds"
   TRAINER_GPU_INDEX=0
   TRAINER_GPU_MAX_POWER_LIMIT_W=200
   TRAINER_GPU_MAX_POWER_DRAW_W=210

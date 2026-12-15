@@ -6,27 +6,30 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Status i policy er `AUX0_FROZEN_SIDE_CAPTURE_WITNESS_COMPLETE`.
-CPU-vitnet er komplett og forbrukt. Kilde `a1d7c2018`, SOURCE
-`81498fd6`, PREFLIGHT `98587284`, RESULT `2699aea9`, TERMINAL
-`e9244973` og FINAL `8b471f1a` er verifisert. Opptak `73643af5`
-har 576 F32-rader à 128 verdier fra det autentiserte AUX0 FINAL.
-Alle seks B96 ga eksakt bitparitet mellom M5-representasjonen og
-prishodets faktiske input. Modelltilstand, ikke-persistente buffere,
-RNG og evalueringsmodus besto før og etter. På første juni-B96
-var maksimal CPU–CUDA-differanse 2,98e-7 for OPP og 9,54e-7 for
-nonzero, innen begge arkiverte grensene. Målt jobbtid 136,38 s,
-3,33 GiB topp og 55,58 s samlet forward. Null oppdateringer,
-juniutfall eller TEST-lesing.
+Status i policy er `AUX0_FROZEN_SIDE_CUDA_WITNESS_COMPLETE`.
+Signert CUDA-vitne er komplett og forbrukt. Kilde `d92d41a1`,
+SOURCE `13838c1c`, PREFLIGHT `fb0fff20`, RESULT `486ebe6a`,
+TERMINAL `ca0fd28a` og FINAL `67868867` er verifisert.
+576 F32-rader à 128 verdier på samme akse som CPU-vitnet. Eksakt
+UP-input i samme forward, kontrollert FULL10-restore og frossen
+modell/RNG. Begge juni-logittene gjenskapt bit for bit på første
+B96. Maksimal observert CPU–CUDA-differanse i h var 1,45e-5.
 
-Neste steg er å kvalifisere en signert CUDA-rute for samme AUX0 FINAL
-og måle varm B96-paritet og kapasitet. Offisiell metadataobservasjon
-14:25 UTC på boot 62 så null GPU- og CURRENT-modellprosesser, uten
-CUDA-init. Observer fersk runtime og alle vakter ved faktisk admisjon.
-Fullt B96-opptak av TRAIN og juni på CPU tilsvarer om lag 9,7 timer ved
-den målte korte forwardtakten. Bind det større opptakets faktiske
-kapasitet, eksakte rader og frys før juniutfall åpnes. Vitnet gir ingen
-skår av selve retningsleseren. Trenings- og handelsportene er lukket.
+Seks CUDA-forwards: første 1,231 s, varme 0,486–0,497 s, median
+0,491 s synkronisert per B96. Hele jobben tok 96,77 s. CUDA reserverte
+484 MiB, guard observerte maksimalt 1 304 MiB og 155,51 W, 50/52 °C,
+med 65 prøver og verifisert 200 W før og etter. Første preflight
+stanset på signert telemetri-timeout uten claim. Samme plan besto
+etter ny fersk runtime-kontroll. Null trening, juniutfall og TEST.
+CPU-vitne `e9244973` og FINAL `8b471f1a` beholdes.
+
+Neste steg er en separat signert, nulloppdaterings full capture av
+354 550 TRAIN- og 6 024 juni-rader med identiske B96 og haler. Bevar
+atskilte TRAIN-/juni-artefakter og eksakt paritet mot CUDA-vitnet.
+Estimert varm forwardtid ved målt maks er ca. 31,1 min for 3 757
+packets, pluss data, restore og arkivering. Bruk eksisterende guard
+og egen forhåndsbundet kapasitetskontroll. Frys TRAIN-leseren før
+juni-fasit åpnes. Ingen prognosegevinst er målt ennå.
 
 ### Parkert historisk 2019–2020-kontroll
 
