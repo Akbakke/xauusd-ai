@@ -134,14 +134,13 @@ horisont, samlet og per UTC-uke ble reprodusert på nøyaktig samme
 Null refit, optimizeroppdatering eller TEST.
 
 Leserens samlede AUC er 0,000196 høyere enn persistens over de
-38 651 794 samme blandede ukeparene. AUC innen uke og horisont er
+samme 38 651 794 parene innen horisont uten ukefilter. AUC innen uke og horisont er
 0,516776 for leseren og 0,517248 for persistens. Uten første uke
 er de 0,495697 og 0,505631. For +5/+15/+60 er tilsvarende
 innad-uke-AUC uten første uke 0,509841 og 0,512777. Persistens
 har bedre NLL og Brier samlet og i fire av fem uker, også mot
-begge frosne priorer samlet. Leserens samlede forseglingsmåling
-viser ingen stabil merverdi over enkel, kausal prishistorikk i
-gjenbrukt juni DEV. Samlet høyere AUC alene kvalifiserer ingen
+begge frosne priorer samlet. Den frosne leserens merverdi over
+kausal prishistorikk er ustabil i gjenbrukt juni DEV. Samlet høyere AUC alene kvalifiserer ingen
 handelsregel eller ny native oppskrift.
 
 En mulig avgrenset videre diagnose på gjenbrukt DEV er å endre
