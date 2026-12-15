@@ -2510,9 +2510,15 @@ Prioriter en
 [retrospektiv offlinebekreftelse](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#retrospektiv-offlinebekreftelse)
 på en urørt post-fit-periode, med samme OANDA-semantikk,
 eksakt TEST-eksklusjon, frosne armer og fem kausale vinduer.
-Ingen slik periode er kvalifisert eller innrømmet. Kravet
-om faktisk førstetilgjengelighet og samtidig publisering
-tilhører prospektiv utstedelse. OANDA-forespørselen er
+Ingen slik periode er kvalifisert eller innrømmet.
+Arkivkontrollen av 2017–2020 verifiserte at XAU-swing
+`50b135b8` allerede skåret h5/h20 i alle fire årene.
+Native `d2c300b6` dokumenterer også fem-TF-barfakta på
+samme periode. En tidligere frosset modell kan gi ny
+utviklingsevidens på årgangene. Den bekreftende prøven
+trenger en avsatt, urørt periode. Kravet om faktisk
+førstetilgjengelighet og samtidig publisering tilhører
+prospektiv utstedelse. OANDA-forespørselen er
 parkert. V2-kalender og kvitteringer for vending
 og side kan verifisere en eksplisitt mottaksfrist før
 første måned. Nominell M5-lukking forblir fasitanker.

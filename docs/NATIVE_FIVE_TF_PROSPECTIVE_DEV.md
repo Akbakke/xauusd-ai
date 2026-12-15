@@ -70,8 +70,18 @@ forseglede V4-kilden. Et separat OANDA-opptak fra 1. oktober til
 Manifest `994db12e` binder 6 888 M5-barer. Den forbrukte
 kildekontrollen `9539bd03` målte 25 D1-rader i ATR-flaten.
 Opptaket mangler en sammenhengende, kvalifisert D1-historikk på
-samme akse og egen skåringsadgang. Det er foreløpig ingen
-kvalifisert urørt blokk eller innrømmet ny skåring.
+samme akse og egen skåringsadgang.
+
+En eldre testblokk fra 2017–2020 ble også kontrollert. Den
+fullførte swing-studien `50b135b8` skåret XAU på +5 og +20
+handelsdager i alle fire år og klassifiserte perioden som
+gjenbrukt utviklingshistorikk. Den native barfaktakontrollen
+`d2c300b6` behandlet de samme årene på alle fem tidsrammer
+som fasitmaterialisering uten fit eller utvalg. En modell
+frosset til en tidligere historisk cutoff kunne dermed
+gi ny kronologisk utviklingsevidens med et annet mål.
+Urørt bekreftelse av GX1 krever en avsatt periode uten
+tidligere skåring. Ingen slik blokk er kvalifisert.
 
 ## Prospektiv kilde, oppvarming og første issue
 
