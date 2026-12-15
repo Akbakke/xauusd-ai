@@ -3346,8 +3346,8 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_PERSISTENCE_20261215_001/TERMINAL.json",
-        "sha256": "214f78097037688f74d94c9d74d1a96b25b03fd0825dd304c847ca1f84038def"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001/TERMINAL.json",
+        "sha256": "9817508233139cb749a40e0674ff95de06bf176c5d1ab2e023ff0189c01e52c8"
       },
       "latest_terminal_evidence_gaps": [
         "No genuine TRAIN reader fit or frozen June score."
@@ -3712,6 +3712,34 @@
         "state": "HOST_IDLE_BLOCKED",
         "training_authorized": false
       },
+      "m5_price_fact_aux0_persistence_june_dev_20261215_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_FINAL.receipt.json",
+          "sha256": "581d29e195baa8bf95fbb9e99b2f2ce190e249b9b0e0d607ee617e28d3d73665"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_SOURCE.receipt.json",
+          "sha256": "afcb1c6aed0e644f10f3ab5d6c7b2ec9786a69b2bb9416fe145cd661b524fb7e"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_PLAN.json",
+          "sha256": "314d67741d50f7cf38c5cb92a245e6ca3598a96f2e45b3938cce77fcda588254"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_PREFLIGHT.json",
+          "sha256": "251e9c67371aa860b686645fc3423be1211955cb2affcee2b518096a4647c5d8"
+        },
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001/TERMINAL.json",
+          "sha256": "9817508233139cb749a40e0674ff95de06bf176c5d1ab2e023ff0189c01e52c8"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_side_readout_fit_20261215_001": {
         "TEST_authorized": false,
         "execution_authorized": false,
@@ -3878,7 +3906,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The exact matched persistence probabilities are now frozen on the original complete TRAIN axis. Keep the AUX0 heads, priors, five leads and persistence fixed for a separately admitted score on an untouched native five-TF development block. The registered prospective source review still has no admissible source with sufficient continuous D1 history outside TEST. No native training or TEST access.",
+      "next_action": "Original AUX0, frozen reader, matched prior and causal persistence have paired scores on reused June DEV. Frozen reader has no stable rank advantage or proper-score advantage over persistence there. Keep TEST sealed and qualify untouched five-TF development with sufficient continuous D1 source history before a confirmation score. A further reused-DEV diagnostic may prebind one persistence-offset TRAIN-only reader contrast with identical rows, regularization, representation and later labels; it requires separate source, scope and admission. No fit or score is prepared or active.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3909,7 +3937,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T17:23:52.653354+00:00",
+      "observed_utc": "2026-12-15T17:33:55.263804+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -4368,7 +4396,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_COMPLETE",
+      "status": "AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_DEV_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -4516,8 +4544,8 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_PERSISTENCE_20261215_001/TERMINAL.json",
-      "sha256": "214f78097037688f74d94c9d74d1a96b25b03fd0825dd304c847ca1f84038def"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001/TERMINAL.json",
+      "sha256": "9817508233139cb749a40e0674ff95de06bf176c5d1ab2e023ff0189c01e52c8"
     },
     "latest_terminal_evidence_gaps": [
       "No genuine TRAIN reader fit or frozen June score."
@@ -4525,7 +4553,7 @@
     "latest_terminal_evidence_scope": "354550 TRAIN and 6024 June frozen AUX0 F32 hidden rows, exact paired CUDA parity and zero label reading.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "aux0_frozen_price_side_cuda_full_capture",
-    "observed_utc": "2026-12-15T17:23:52.653351+00:00",
+    "observed_utc": "2026-12-15T17:33:55.263800+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4653,7 +4681,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_COMPLETE",
+    "status": "AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_DEV_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7564,6 +7592,34 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_persistence_june_dev_20261215_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_FINAL.receipt.json",
+      "sha256": "581d29e195baa8bf95fbb9e99b2f2ce190e249b9b0e0d607ee617e28d3d73665"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_SOURCE.receipt.json",
+      "sha256": "afcb1c6aed0e644f10f3ab5d6c7b2ec9786a69b2bb9416fe145cd661b524fb7e"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_PLAN.json",
+      "sha256": "314d67741d50f7cf38c5cb92a245e6ca3598a96f2e45b3938cce77fcda588254"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_PREFLIGHT.json",
+      "sha256": "251e9c67371aa860b686645fc3423be1211955cb2affcee2b518096a4647c5d8"
+    },
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001/TERMINAL.json",
+      "sha256": "9817508233139cb749a40e0674ff95de06bf176c5d1ab2e023ff0189c01e52c8"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_pre2025_20261215_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_FINAL.receipt.json",
@@ -8676,14 +8732,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The exact matched persistence probabilities are now frozen on the original complete TRAIN axis. Keep the AUX0 heads, priors, five leads and persistence fixed for a separately admitted score on an untouched native five-TF development block. The registered prospective source review still has no admissible source with sufficient continuous D1 history outside TEST. No native training or TEST access.",
-  "observed_utc": "2026-12-15T17:23:52.653338+00:00",
+  "next_action": "Original AUX0, frozen reader, matched prior and causal persistence have paired scores on reused June DEV. Frozen reader has no stable rank advantage or proper-score advantage over persistence there. Keep TEST sealed and qualify untouched five-TF development with sufficient continuous D1 source history before a confirmation score. A further reused-DEV diagnostic may prebind one persistence-offset TRAIN-only reader contrast with identical rows, regularization, representation and later labels; it requires separate source, scope and admission. No fit or score is prepared or active.",
+  "observed_utc": "2026-12-15T17:33:55.263785+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_COMPLETE",
+  "status": "AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_DEV_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

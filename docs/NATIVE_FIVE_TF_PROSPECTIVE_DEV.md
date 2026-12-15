@@ -119,6 +119,15 @@ issue-/kildeindeks og lukkeprishash. Ingen modelloppdatering eller
 DEV-/TEST-lesing. Fryst persistens er klar som referanse når en
 separat, urørt utviklingskilde kvalifiserer.
 
+Den parede kontrollen på gjenbrukt juni DEV er arkivert i
+`M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001`. FORECAST
+`7b10086e` ble verifisert før fasitrollen åpnet. RESULT `14e552ff`
+og FINAL `581d29e1` binder alle opprinnelige 6 024 rader. Persistens
+ga samlet AUC 0,513023 mot leserens 0,513219. Persistens slo leseren
+på samme NLL/Brier samlet og i fire av fem uker. Innen uke og
+horisont var AUC 0,517248 mot 0,516776. Kontrollen var frossen og
+hadde ingen refit. Den uavhengige kildegrensen over er uendret.
+
 ## Prospektiv kilde, oppvarming og første issue
 
 Den eksisterende dataeieren må levere en hashbundet, uforanderlig

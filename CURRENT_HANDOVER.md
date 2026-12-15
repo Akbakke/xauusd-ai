@@ -6,12 +6,12 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy: `AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_COMPLETE`. FIT 003
-og juni SCORE 001 er forbrukt med kilde `7b9ad0e68`. Den matchede
-TRAIN-persistensen er også ferdig og forbrukt, kilde `01da059fd`.
-Hovedkjeden er opptak FINAL `00229850`, TRAIN FIT FINAL `505c9835`,
-juni SCORE FINAL `9a70b2a3` og persistens DATA FINAL `b867e697`.
-Siste TERMINAL `214f7809`. Ingen aktiv eller forberedt plan.
+Policy: `AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_DEV_COMPLETE`. FIT 003,
+juni SCORE 001, persistens DATA 001 og paret juni-persistens er
+ferdige og forbrukt. Hovedkjeden er opptak FINAL `00229850`, TRAIN
+FIT FINAL `505c9835`, juni SCORE FINAL `9a70b2a3`, persistens DATA
+FINAL `b867e697` og juni-persistens FINAL `581d29e1`.
+Siste TERMINAL `98175082`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
 
 ### Frossen AUX0-retningsleser
@@ -40,6 +40,7 @@ bevares. AUC vekter sammenlignbare OPP/NED-par innen horisont.
 |---|---:|---:|---:|---:|
 | Originalt AUX0-hode | 0,502149 | 0,710724 | 0,514745 | 53,52 % |
 | Frossen leser | 0,513219 | 0,703563 | 0,507643 | 52,28 % |
+| Frossen kausal persistens, samme nonzero | 0,513023 | 0,701171 | 0,505273 | 51,35 % |
 | Frossen sideprior, samme nonzero | 0,500000 | 0,701497 | 0,505598 | 51,31 % |
 | Full frossen TRAIN-prior | 0,500000 | 0,701685 | 0,505598 | 51,30 % |
 
@@ -120,15 +121,35 @@ ved +5/+15. Faste horisonter, priorsannsynligheter, leser og
 persistens beholdes ved en senere urørt skår. En slik skår
 venter fortsatt på kvalifisert fysisk TEST-disjunkt kilde.
 
-En egen paret juni-diagnose kan skåre den ferdig frosne
-persistensreferansen på de opprinnelige 6 024 utstedelsene. V3s
-2026-part `30c20d98` går til siste M5-barstart før 1. juli. Den
-siste lukken ved skillet ekskluderes. Prognosefasen låser de fem
-persistenslogittene før den separate lesingen av juniutfall.
-Original AUX0-logit, frosne priorer, leserskårer, horisonter og
-moden støtte er bundet. Ingen ny fit eller modellvalg i juni.
-48 fokuserte tester og arkivert metadata-preflight uten
-nyttelast besto. Dette er gjenbrukt DEV.
+Den parede juni-diagnosen brukte kilde `a133a189f`, plan
+`314d6774`, SOURCE `afcb1c6a` og PREFLIGHT `251e9c67`.
+48 fokuserte tester besto. V3s 2026-part `30c20d98` ble lest
+én gang med bare klokke og lukkepris. Den siste lukken ved
+TEST-skillet ble ekskludert (34 934 lukkepunkter). De fem
+persistenslogittene ble publisert og SHA-verifisert i FORECAST
+`7b10086e` før fasitrollen ble fysisk åpnet. Bare V3-parten og
+originalprognosen kunne åpnes i prognosefasen. Originalskår per
+horisont, samlet og per UTC-uke ble reprodusert på nøyaktig samme
+27 928 kjente og 2 192 UNKNOWN rad–horisont-par. RESULT `14e552ff`.
+Null refit, optimizeroppdatering eller TEST.
+
+Leserens samlede AUC er 0,000196 høyere enn persistens over de
+38 651 794 samme blandede ukeparene. AUC innen uke og horisont er
+0,516776 for leseren og 0,517248 for persistens. Uten første uke
+er de 0,495697 og 0,505631. For +5/+15/+60 er tilsvarende
+innad-uke-AUC uten første uke 0,509841 og 0,512777. Persistens
+har bedre NLL og Brier samlet og i fire av fem uker, også mot
+begge frosne priorer samlet. Leserens samlede forseglingsmåling
+viser ingen stabil merverdi over enkel, kausal prishistorikk i
+gjenbrukt juni DEV. Samlet høyere AUC alene kvalifiserer ingen
+handelsregel eller ny native oppskrift.
+
+En mulig avgrenset videre diagnose på gjenbrukt DEV er å endre
+bare leserens frosne logit-offset fra marginal TRAIN-prior til
+kausal TRAIN-persistens. Bevar representasjon, rader, straff,
+horisonter og maskerte utfall. Frys før senere skår. En slik
+kontroll trenger ny eksakt DATA-/FIT-/SCORE-admisjon og kan
+ikke erstatte urørt bekreftelse. Ingen ny kjøring er forberedt.
 
 ### Vertskjede og parkert historisk kontroll
 
