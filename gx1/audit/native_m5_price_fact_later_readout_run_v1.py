@@ -1,4 +1,4 @@
-"""One-use CPU stages for the frozen AUX0 January–May comparison."""
+"""One-use CPU diagnostics for frozen AUX0 TRAIN and development outputs."""
 
 import argparse
 from dataclasses import dataclass
@@ -57,7 +57,8 @@ class Stage:
 DATA = Stage("M5_PRICE_FACT_AUX0_LATER_PERSISTENCE_DATA_20261215_001", "CAUSAL_PACKET.npz")
 SCORE = Stage("M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_002", "FORECAST.npz")
 ATTRIBUTE = Stage("M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001", None)
-STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE}
+GRADIENT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001", None)
+STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -109,6 +110,11 @@ def need(ok, detail):
 
 def source_refs(stage):
     leaves = SOURCES_DATA + (SOURCES_SCORE if stage != DATA else ())
+    if stage == GRADIENT:
+        leaves += (
+            "gx1/audit/native_m5_price_fact_train_up_gradient_v1.py",
+            "tests/test_native_m5_price_fact_train_up_gradient_v1.py",
+        )
     if stage == ATTRIBUTE:
         leaves += (
             "gx1/audit/native_m5_price_fact_causal_state_attribution_v1.py",
@@ -227,6 +233,109 @@ def attribution_inputs():
         *parents, result["forecast"], readout.PERSISTENCE_MANIFEST), prior
 
 
+def train_gradient_inputs():
+    from gx1.audit import native_m5_price_fact_frozen_side_readout_work_v1 as train_reader
+    from gx1.audit.native_m5_price_fact_order_scores_v1 import AXES, UP
+
+    capture, capture_members, capture_refs = source_receipts(
+        readout.PARENT_NAME, readout.BOOT.previous_terminal, readout.PARENT_FINAL)
+    captured = capture["capture"]["train"]
+    cohort = capture["measured"]["cohorts"]["train"]
+    fit, _, fit_refs = source_receipts(readout.NAMES["fit"], ref(readout.path("fit") / "TERMINAL.json", FIT_REFS["original_reader"][1]),
+                                        ref(archive.archive_paths("FINAL", name=readout.NAMES["fit"])[2],
+                                            FIT_REFS["original_reader"][2]))
+    original_fit = host.read(fit["plan"])
+    stats, width = train_reader._prepare(original_fit["inputs"], original_fit["metadata"],
+                                         train_reader.FIT_INPUTS, train_reader.TRAIN_ROWS)
+    need(captured["arrays"] == original_fit["inputs"]["train_hidden"]
+         and captured["array_headers"] == original_fit["metadata"]["train_hidden_headers"]
+         and capture_members.get(captured["arrays"]["path"]) == captured["arrays"]["sha256"]
+         and cohort["rows"] == train_reader.TRAIN_ROWS and cohort["tail_rows"] == 22 and cohort["forwards"] == 3694
+         and all(cohort[key + "_sha256"] == captured["array_headers"][key]["sha256"] for key in AXES)
+         and capture["measured"]["exact_backbone_and_up_input_bytes"] is True
+         and capture["measured"]["updates"] == capture["measured"]["fit_calls"] == 0
+         and width == 128, "GRADIENT_TRAIN_HIDDEN_SOURCE")
+
+    case = "M5_PRICE_FACT_AUX0_SCI_20261212_005"
+    terminal_ref = ref(host.EVIDENCE / case / "TERMINAL.json",
+                       "748214d8fd0fe84b7d5fb5b51f2d9dd88b7c6732a286129e672c3517fe60ae0b")
+    terminal = host.read(terminal_ref)
+    scientific = host.read(terminal["result"])
+    final_ref = ref(host.EVIDENCE / (case + "_FINAL_RECEIPT.json"),
+                    "47fcfc79e55d5148abcbd1c95f4d828efdd49c5dc626b088ec30bfcd98db3927")
+    final = host.read(final_ref)
+    manifest_ref = ref(host.EVIDENCE / (case + "_FINAL_MANIFEST.json"), final["manifest_sha256"])
+    manifest = host.read(manifest_ref)
+    saved = scientific["TRAIN_FINAL"]
+    prediction = saved["prediction"]
+    members = {row["path"]: row["sha256"] for row in manifest["files"]}
+    need(terminal["status"] == "COMPLETE" and terminal["exit_code"] == 0 and terminal["source_unchanged"] is True
+         and terminal["test_data_used"] is scientific["test_data_used"] is False
+         and terminal["plan"] == scientific["plan"] and terminal["claim"] == scientific["claim"]
+         and scientific["complete"] is True and scientific["SCORE_rows"] == 0
+         and saved["all_TRAIN_issues_scored"] is True and saved["all_raw_published_arrays_finite"] is True
+         and scientific["checkpoints"]["FINAL003694"]["checkpoint"] == capture["measured"]["restore_proof"]["checkpoint"]
+         and scientific["trajectory"]["schedule"]["batch_rows"] == stats["nominal_batch_rows"] == 96
+         and capture["runtime"]["gpu"] == scientific["runtime"]["gpu"]
+         and saved["price_fact_metrics"]["fit_statistics_sha256"] == stats["contract_sha256"]
+         and final["storage_scope"] == "local_3090" and final["independent_member_readback"] is True
+         and final["run_id"] == manifest["run_id"] == case and final["label"] == manifest["label"] == "FINAL"
+         and all(members.get(binding["path"]) == binding["sha256"] for binding in
+                 (terminal_ref, terminal["result"], prediction["arrays"])), "GRADIENT_AUTHENTIC_TRAIN_LOGITS")
+
+    headers = original_fit["metadata"]["train_truth_headers"]
+    predicted = prediction["array_headers"]
+    need(all(predicted[key] == captured["array_headers"][key] == headers[key]
+             and headers[key]["sha256"] == stats[key + "_sha256"] for key in AXES)
+         and predicted[UP]["shape"] == [train_reader.TRAIN_ROWS, 288] and predicted[UP]["dtype"] == "<f4",
+         "GRADIENT_MATCHED_TRAIN_AXES")
+    prior = ref(ATTRIBUTE.root / "TERMINAL.json",
+                "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4")
+    attribution, _, attribution_refs = source_receipts(ATTRIBUTE.name, prior,
+        ref(archive.archive_paths("FINAL", name=ATTRIBUTE.name)[2],
+            "acf7b143096aa175c66e500187d079217b1b56d7d4dbf1cdc4742fcef01788d4"))
+    need(attribution["attribution"]["reproduced_consumed_score_per_lead"] is True, "GRADIENT_CURRENT_PREDECESSOR")
+    inputs = {**original_fit["inputs"], "train_prediction": prediction["arrays"]}
+    metadata = {**original_fit["metadata"], "train_prediction_headers": predicted,
+                "gradient_units": "mean_over_known_nonzero_conditional_UP_not_optimizer_step",
+                "checkpoint_lineage": scientific["checkpoints"]["FINAL003694"]["checkpoint"],
+                "shared_train_issue_axis": stats["issue_ns_sha256"]}
+    parents = (*capture_refs, *fit_refs, *attribution_refs, terminal_ref, terminal["result"], terminal["plan"],
+               final_ref, manifest_ref, readout.PERSISTENCE_STATS)
+    return inputs, metadata, parents, prior
+
+
+def measure_train_gradient(inputs, metadata):
+    import numpy as np
+    from gx1.audit import native_m5_price_fact_train_up_gradient_v1 as gradient
+    from gx1.audit.native_m5_low_adverse_data_v1 import decode_selected
+    from gx1.audit.native_m5_price_fact_order_scores_v1 import AXES, UP
+    from gx1.contracts.native_m5_price_fact_targets_v1 import PRICE_FACT_HORIZONS
+
+    leads = gradient.LEAD_MINUTES
+    indices = tuple(PRICE_FACT_HORIZONS.index(lead) for lead in leads)
+    captured = decode_selected(inputs["train_hidden"], metadata["train_hidden_headers"], (*AXES, "hidden"))
+    predicted = decode_selected(inputs["train_prediction"], metadata["train_prediction_headers"], (*AXES, UP))
+    need(all(np.array_equal(captured[key], predicted[key]) for key in AXES), "GRADIENT_ACTUAL_LOGIT_AXIS")
+    logits = np.ascontiguousarray(predicted[UP][:, indices])
+    del predicted
+    truth = decode_selected(inputs["train_truth"], metadata["train_truth_headers"], (*AXES, "net_change_bps", "net_price_known"))
+    need(all(np.array_equal(captured[key], truth[key]) for key in AXES), "GRADIENT_ACTUAL_TRUTH_AXIS")
+    net = np.ascontiguousarray(truth["net_change_bps"][:, indices])
+    known = np.ascontiguousarray(truth["net_price_known"][:, indices])
+    del truth
+
+    report = gradient.analyze(captured["hidden"], logits, net, known, captured["issue_ns"], leads)
+    stats = metadata["fit_statistics"]
+    need(report["rows"] == stats["rows"], "GRADIENT_FULL_TRAIN")
+    for lead, column in zip(leads, indices, strict=True):
+        panel = report["per_lead"][str(lead)]
+        need(panel["known"] == stats["known_counts"][column]
+             and [panel[key] for key in ("DOWN", "EXACT_ZERO", "UP")] == stats["class_counts_down_zero_up"][column]
+             and panel["UNKNOWN"] == report["rows"] - panel["known"], "GRADIENT_EXACT_TRAIN_TRUTH_SUPPORT")
+    return report
+
+
 def plan_document(stage):
     from gx1.audit import native_m5_price_fact_later_persistence_work_v1 as data
 
@@ -235,7 +344,9 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == ATTRIBUTE:
+    if stage == GRADIENT:
+        inputs, metadata, parents, predecessor = train_gradient_inputs()
+    elif stage == ATTRIBUTE:
         from gx1.audit import native_m5_price_fact_causal_state_attribution_v1 as attribution
 
         inputs, metadata, parents, predecessor = attribution_inputs()
@@ -254,7 +365,8 @@ def plan_document(stage):
             "sources": q["sources"], "previous_terminal": predecessor, "parents": list(parents),
             "inputs": inputs, "metadata": metadata, "output_root": str(stage.root), "output_names": [] if stage.output is None else [stage.output],
             "execution": {"class": "audit", "memory": "4G", "swap": "512M", "CUDA_VISIBLE_DEVICES": ""},
-            "rows": 28335, "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
+            "rows": metadata["fit_statistics"]["rows"] if stage == GRADIENT else 28335,
+            "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
 
 
 def lane_binding(policy, stage, binding, plan, *, active):
@@ -353,7 +465,7 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["axis_proof"] == metadata["capture_axis"]
                  and set(report["pooled"]) == set(compare.UP_ARMS) | {"full_prior"}, "EXACT_PAIRED_SCORE")
             body = {"forecast": seal, "prediction": output, "score": report}
-        else:
+        elif stage == ATTRIBUTE:
             from gx1.audit import native_m5_price_fact_causal_state_attribution_v1 as attribution
 
             guard["active_inputs"] = [inputs["forecast"]["path"]]
@@ -365,6 +477,9 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
             need(report["rows"] == plan["rows"] and report["fit_calls"] == report["optimizer_updates"] == 0
                  and report["test_data_used"] is False, "EXACT_STATE_ATTRIBUTION")
             body = {"attribution": report}
+        else:
+            body = {"gradient": measure_train_gradient(inputs, metadata), "TRAIN_only": True,
+                    "NN_forwards": 0, "model_or_checkpoint_opens": 0}
         guard["enabled"] = False
         expected = {ref["path"] for ref in plan["inputs"].values()}
         expected.update(str(stage.root / name) for name in plan["output_names"])
@@ -375,7 +490,7 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
         need(0 < peak <= cap["memory_max"], "VERIFIED_CGROUP_PEAK")
         result = host.publish(stage.root / "RESULT.json", {
             **body, "plan": binding, "claim": claim, "fit_calls": 0, "optimizer_updates": 0, "test_data_used": False,
-            "reused_development_only": True, "payload": guard, "peak_memory_bytes": peak,
+            "reused_development_only": stage != GRADIENT, "payload": guard, "peak_memory_bytes": peak,
             "elapsed_seconds": time.monotonic() - start,
         })
     except BaseException as exc:
