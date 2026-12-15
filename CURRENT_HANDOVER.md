@@ -6,9 +6,47 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED`.
-Siste TERMINAL `a774eebb`. Ingen aktiv eller forberedt plan.
+Policy `AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED`.
+Siste TERMINAL `9af29550`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
+
+### Frossen TRAIN-gradient for det betingede UP-hodet
+
+RESULT `39dcc184` og FINAL `c85e1e19` verifiserer 354 550
+identiske TRAIN-rader og fem horisonter, med egne tellere for NED,
+OPP, EXACT_ZERO og UNKNOWN. F64-residualen bruker bare kjente
+ikke-nullutfall. Hidden og de originale UP-logittene er separate
+arkiver bundet til samme AUX0 FINAL003694 og samme rader.
+Ingen felles TRAIN-forward er gjentatt. Null fit, checkpointåpninger
+og optimizeroppdateringer. To fokuserte tester besto. Tid 25,79 s,
+målt toppminne 4 292 993 024 byte under 4 GiB-cap.
+
+| Minutter | Residual RMS | Nivågradient, L2 | Sentrert gradient, L2 | Sentrert månedsforhold |
+|---|---:|---:|---:|---:|
+| 5 | 0,500028 | 0,076302 | 0,005554 | 0,446459 |
+| 15 | 0,500193 | 0,163671 | 0,007896 | 0,457074 |
+| 60 | 0,500460 | 0,245751 | 0,010157 | 0,341077 |
+| 240 | 0,500991 | 0,373921 | 0,012214 | 0,210286 |
+| 1440 | 0,500393 | 0,435358 | 0,010048 | 0,092685 |
+
+Det sentrerte månedsforholdet er lengden av vektorsummen delt på
+summen av månedslengdene. Lavt forhold viser motstridende bidrag.
+Ingen sannsynlighet traff metningsgrensene 0,001 eller 0,999.
+Ved +240 var snitt P(OPP gitt ikke-null) 55,27 % mot 51,70 %
+observert. Ved +1 440 var den 57,80 % mot 53,65 %.
+Rå årsbidrag ved +1 440 motsatte seg hele TRAIN-gradienten i 2024
+og 2025. Månedsforholdet for det sentrerte bidraget er 0,093
+ved +1 440, mot 0,446 ved +5. Dette viser kansellering ved den
+frosne sluttilstanden. Det sier ikke at alle optimizersteg hadde
+samme gradientretning eller at flere epoker vil bedre DEV.
+
+Neste avgrensede kontroll er å verifisere tosidig støtte per
+kanonisk TRAIN B96 før et forsøk på å la UP-bias ta nivågradienten
+og la den sentrerte delen drive UP-vekter og representasjon.
+Kandidaten skal beholde de samme fremoverlogitene og tapstallene,
+øvrige tap og de fem genuine tidsrammene. Ved svak tosidig støtte
+må beregningsgruppen kvalifiseres før kontrasten kan innrømmes.
+En ny native fit trenger egen startkontroll og eksakt admisjon.
 
 ### Betinget retning ved +240 og +1 440 minutter
 
@@ -50,12 +88,6 @@ B96-batch. Det beviser ingen sluttgradient. De fem gamle
 checkpoint-panelene mangler NED ved +1 440 og kan ikke rangere
 den horisonten.
 
-Neste kontroll er å beregne `sigmoid(u)−y` og den analytiske
-gradienten for det frosne UP-hodet på de allerede arkiverte
-TRAIN-radene. Skill nivåbidrag fra sentrert gradientbidrag, og
-behold begge retninger, alle fem horisonter og støtte per
-periode. Dette avgjør om neste native kontroll skal rette
-hodenivå, gradientkansellering eller undersøke representasjonen.
 QUIET krever sin egen matchede prognose og fasit.
 
 ### Paret prisretning januar–mai 2026

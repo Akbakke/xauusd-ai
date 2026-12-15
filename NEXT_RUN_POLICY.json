@@ -231,7 +231,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -460,7 +460,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3444,16 +3444,16 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/TERMINAL.json",
-        "sha256": "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/TERMINAL.json",
+        "sha256": "9af295509743625388b7ac8224e2e50457e70abacfd73796d4c02f0e200dad25"
       },
       "latest_terminal_evidence_gaps": [
-        "Same-state and between-state losses differ by lead and chronology; no common native long-head cause is proven.",
-        "Reused development data. A matched QUIET endpoint and untouched development confirmation are outstanding."
+        "Frozen readout derivative only; no native parameter update, post-update skill, or bit-identical joint TRAIN replay was measured.",
+        "A matched conditional-side gradient route and two-sided B96 support require qualification before a native fit."
       ],
-      "latest_terminal_evidence_scope": "The frozen Jan–May score was attributed within and across causal backward states on exact shared support.",
+      "latest_terminal_evidence_scope": "Frozen AUX0 conditional UP gradient on all 354550 TRAIN issues; five exact known nonzero side supports and mean/center/chronological split. Zero updates or new forwards.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_later_state_attribution_20261215_001",
+      "latest_terminal_role": "m5_price_fact_aux0_train_up_gradient_20261215_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4373,9 +4373,161 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_train_up_gradient_20261215_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_FINAL.receipt.json",
+          "sha256": "c85e1e19d078b7a318710fe6ae863030fa35f1110a69be335123ea102c241a33"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_SOURCE.receipt.json",
+          "sha256": "5d66f5241770c7230ac469c18922fcf0cd91667a6d5d17abde4febb5a81133d1"
+        },
+        "TEST_authorized": false,
+        "conditional_gradient_evidence": {
+          "TRAIN_joint_hidden_logit_replay_proven": false,
+          "headroom_to_memory_cap_bytes": 1974272,
+          "only_tensors_no_restore": true,
+          "peak_memory_bytes": 4292993024,
+          "per_lead": {
+            "1440": {
+              "EXACT_ZERO": 41,
+              "UNKNOWN": 73068,
+              "centered_gradient_l2": 0.01004783909838138,
+              "gradient_l2": 0.4398207331795776,
+              "known_nonzero": 281441,
+              "level_gradient_l2": 0.43535762064440237,
+              "mean_residual": 0.041535479686548346,
+              "monthly_cancellation": {
+                "centered_ratio": 0.09268506875587051,
+                "groups_with_support": 60,
+                "raw_ratio": 0.487911846051428
+              },
+              "residual_rms": 0.500393193812343,
+              "yearly_cancellation": {
+                "centered_ratio": 0.20386806732844018,
+                "groups_with_support": 5,
+                "raw_ratio": 0.8187140501615161
+              },
+              "years_opposite_raw": [
+                "2024",
+                "2025"
+              ]
+            },
+            "15": {
+              "EXACT_ZERO": 535,
+              "UNKNOWN": 3905,
+              "centered_gradient_l2": 0.007896165284786509,
+              "gradient_l2": 0.16773871927266365,
+              "known_nonzero": 350110,
+              "level_gradient_l2": 0.16367077719908094,
+              "mean_residual": 0.015615347956643707,
+              "monthly_cancellation": {
+                "centered_ratio": 0.45707395479890073,
+                "groups_with_support": 60,
+                "raw_ratio": 0.8859018065566646
+              },
+              "residual_rms": 0.5001928219279492,
+              "yearly_cancellation": {
+                "centered_ratio": 0.7567478467306746,
+                "groups_with_support": 5,
+                "raw_ratio": 0.9988864199584478
+              }
+            },
+            "240": {
+              "EXACT_ZERO": 125,
+              "UNKNOWN": 26067,
+              "centered_gradient_l2": 0.012214369099375672,
+              "gradient_l2": 0.3813303339679185,
+              "known_nonzero": 328358,
+              "level_gradient_l2": 0.37392132465277567,
+              "mean_residual": 0.03567511013287264,
+              "monthly_cancellation": {
+                "centered_ratio": 0.21028611448892798,
+                "groups_with_support": 60,
+                "raw_ratio": 0.7379874915306487
+              },
+              "residual_rms": 0.5009906233873189,
+              "yearly_cancellation": {
+                "centered_ratio": 0.5818707122976555,
+                "groups_with_support": 5,
+                "raw_ratio": 0.961327998287883
+              }
+            },
+            "5": {
+              "EXACT_ZERO": 1010,
+              "UNKNOWN": 1320,
+              "centered_gradient_l2": 0.005553532629996467,
+              "gradient_l2": 0.07864920532293018,
+              "known_nonzero": 352220,
+              "level_gradient_l2": 0.0763022239020885,
+              "mean_residual": 0.0072794534156069195,
+              "monthly_cancellation": {
+                "centered_ratio": 0.4464589648411498,
+                "groups_with_support": 60,
+                "raw_ratio": 0.7514069816976247
+              },
+              "residual_rms": 0.5000279306279816,
+              "yearly_cancellation": {
+                "centered_ratio": 0.773652797000179,
+                "groups_with_support": 5,
+                "raw_ratio": 0.9946364725920905
+              }
+            },
+            "60": {
+              "EXACT_ZERO": 262,
+              "UNKNOWN": 15513,
+              "centered_gradient_l2": 0.010156765632791269,
+              "gradient_l2": 0.25228889676687993,
+              "known_nonzero": 338775,
+              "level_gradient_l2": 0.24575081926807416,
+              "mean_residual": 0.023452369583309873,
+              "monthly_cancellation": {
+                "centered_ratio": 0.34107710482361314,
+                "groups_with_support": 60,
+                "raw_ratio": 0.8007493764000739
+              },
+              "residual_rms": 0.5004601168698984,
+              "yearly_cancellation": {
+                "centered_ratio": 0.7573944160038609,
+                "groups_with_support": 5,
+                "raw_ratio": 0.996891238508431
+              }
+            }
+          },
+          "rows": 354550,
+          "saturated_conditional_probabilities": 0,
+          "separate_forward_artifacts_bound_to_same_FINAL003694": true
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_PLAN.json",
+          "sha256": "fa12dfd4ab4df956431102ef44a4290ffb49178453fdf0104699e9ec25b55b0b"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_PREFLIGHT.json",
+          "sha256": "6321948f845867c4aafa69b66e059b937fb975da9373baded8518f6a6e17e4ab"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/RESULT.json",
+          "sha256": "39dcc184a4436d002128a0c475bcddab5054ed589409bdaf9b0cb5643e49da85"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_SOURCE_QUALIFICATION.json",
+          "sha256": "0c989fd653f62a603076b88810e4ffcafaaa9b813f5693df2359d96c5f0265e8"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/TERMINAL.json",
+          "sha256": "9af295509743625388b7ac8224e2e50457e70abacfd73796d4c02f0e200dad25"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Verify final native conditional-UP residual and head gradient on the already frozen matched TRAIN capture and exact truth before any new model fit. Keep all five fixed leads and separate known nonzero, EXACT_ZERO, UNKNOWN, and within chronological support. Use the mean and centered terms of H^T(sigmoid(u)-y) to distinguish small residual or saturation from offset and rank-gradient cancellation. Reuse exact TRAIN axes and preserve source/TEST seals.",
+      "next_action": "Use the observed level dominance and chronic centered-gradient cancellation to prebind one conditional-UP gradient-routing contrast. First qualify mixed UP/DOWN support on the already exact consecutive TRAIN B96 batches, especially +240 and +1440, with no candidate outputs or new fit. If supported, source-qualify a within-batch centered UP weight/backbone gradient with the original UP bias gradient and identical forward loss and predictions, preserving all other loss terms, rows, families and five TF. Native execution requires its own admission and startup proof. Untouched development, QUIET qualification and wider-year/epoch scaling remain open.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -4406,7 +4558,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T18:32:49.696684+00:00",
+      "observed_utc": "2026-12-15T18:41:42.615165+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -4865,7 +5017,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
+      "status": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -5013,18 +5165,18 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/TERMINAL.json",
-      "sha256": "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/TERMINAL.json",
+      "sha256": "9af295509743625388b7ac8224e2e50457e70abacfd73796d4c02f0e200dad25"
     },
     "latest_terminal_evidence_gaps": [
-      "Same-state and between-state losses differ by lead and chronology; no common native long-head cause is proven.",
-      "Reused development data. A matched QUIET endpoint and untouched development confirmation are outstanding."
+      "Frozen readout derivative only; no native parameter update, post-update skill, or bit-identical joint TRAIN replay was measured.",
+      "A matched conditional-side gradient route and two-sided B96 support require qualification before a native fit."
     ],
-    "latest_terminal_evidence_scope": "The frozen Jan–May score was attributed within and across causal backward states on exact shared support.",
+    "latest_terminal_evidence_scope": "Frozen AUX0 conditional UP gradient on all 354550 TRAIN issues; five exact known nonzero side supports and mean/center/chronological split. Zero updates or new forwards.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_later_state_attribution_20261215_001",
-    "next_action": "Verify final native conditional-UP residual and head gradient on the already frozen matched TRAIN capture and exact truth before any new model fit. Keep all five fixed leads and separate known nonzero, EXACT_ZERO, UNKNOWN, and within chronological support. Use the mean and centered terms of H^T(sigmoid(u)-y) to distinguish small residual or saturation from offset and rank-gradient cancellation. Reuse exact TRAIN axes and preserve source/TEST seals.",
-    "observed_utc": "2026-12-15T18:32:49.696680+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_train_up_gradient_20261215_001",
+    "next_action": "Use the observed level dominance and chronic centered-gradient cancellation to prebind one conditional-UP gradient-routing contrast. First qualify mixed UP/DOWN support on the already exact consecutive TRAIN B96 batches, especially +240 and +1440, with no candidate outputs or new fit. If supported, source-qualify a within-batch centered UP weight/backbone gradient with the original UP bias gradient and identical forward loss and predictions, preserving all other loss terms, rows, families and five TF. Native execution requires its own admission and startup proof. Untouched development, QUIET qualification and wider-year/epoch scaling remain open.",
+    "observed_utc": "2026-12-15T18:41:42.615160+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -5152,7 +5304,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
+    "status": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -8853,6 +9005,158 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_train_up_gradient_20261215_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_FINAL.receipt.json",
+      "sha256": "c85e1e19d078b7a318710fe6ae863030fa35f1110a69be335123ea102c241a33"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_SOURCE.receipt.json",
+      "sha256": "5d66f5241770c7230ac469c18922fcf0cd91667a6d5d17abde4febb5a81133d1"
+    },
+    "TEST_authorized": false,
+    "conditional_gradient_evidence": {
+      "TRAIN_joint_hidden_logit_replay_proven": false,
+      "headroom_to_memory_cap_bytes": 1974272,
+      "only_tensors_no_restore": true,
+      "peak_memory_bytes": 4292993024,
+      "per_lead": {
+        "1440": {
+          "EXACT_ZERO": 41,
+          "UNKNOWN": 73068,
+          "centered_gradient_l2": 0.01004783909838138,
+          "gradient_l2": 0.4398207331795776,
+          "known_nonzero": 281441,
+          "level_gradient_l2": 0.43535762064440237,
+          "mean_residual": 0.041535479686548346,
+          "monthly_cancellation": {
+            "centered_ratio": 0.09268506875587051,
+            "groups_with_support": 60,
+            "raw_ratio": 0.487911846051428
+          },
+          "residual_rms": 0.500393193812343,
+          "yearly_cancellation": {
+            "centered_ratio": 0.20386806732844018,
+            "groups_with_support": 5,
+            "raw_ratio": 0.8187140501615161
+          },
+          "years_opposite_raw": [
+            "2024",
+            "2025"
+          ]
+        },
+        "15": {
+          "EXACT_ZERO": 535,
+          "UNKNOWN": 3905,
+          "centered_gradient_l2": 0.007896165284786509,
+          "gradient_l2": 0.16773871927266365,
+          "known_nonzero": 350110,
+          "level_gradient_l2": 0.16367077719908094,
+          "mean_residual": 0.015615347956643707,
+          "monthly_cancellation": {
+            "centered_ratio": 0.45707395479890073,
+            "groups_with_support": 60,
+            "raw_ratio": 0.8859018065566646
+          },
+          "residual_rms": 0.5001928219279492,
+          "yearly_cancellation": {
+            "centered_ratio": 0.7567478467306746,
+            "groups_with_support": 5,
+            "raw_ratio": 0.9988864199584478
+          }
+        },
+        "240": {
+          "EXACT_ZERO": 125,
+          "UNKNOWN": 26067,
+          "centered_gradient_l2": 0.012214369099375672,
+          "gradient_l2": 0.3813303339679185,
+          "known_nonzero": 328358,
+          "level_gradient_l2": 0.37392132465277567,
+          "mean_residual": 0.03567511013287264,
+          "monthly_cancellation": {
+            "centered_ratio": 0.21028611448892798,
+            "groups_with_support": 60,
+            "raw_ratio": 0.7379874915306487
+          },
+          "residual_rms": 0.5009906233873189,
+          "yearly_cancellation": {
+            "centered_ratio": 0.5818707122976555,
+            "groups_with_support": 5,
+            "raw_ratio": 0.961327998287883
+          }
+        },
+        "5": {
+          "EXACT_ZERO": 1010,
+          "UNKNOWN": 1320,
+          "centered_gradient_l2": 0.005553532629996467,
+          "gradient_l2": 0.07864920532293018,
+          "known_nonzero": 352220,
+          "level_gradient_l2": 0.0763022239020885,
+          "mean_residual": 0.0072794534156069195,
+          "monthly_cancellation": {
+            "centered_ratio": 0.4464589648411498,
+            "groups_with_support": 60,
+            "raw_ratio": 0.7514069816976247
+          },
+          "residual_rms": 0.5000279306279816,
+          "yearly_cancellation": {
+            "centered_ratio": 0.773652797000179,
+            "groups_with_support": 5,
+            "raw_ratio": 0.9946364725920905
+          }
+        },
+        "60": {
+          "EXACT_ZERO": 262,
+          "UNKNOWN": 15513,
+          "centered_gradient_l2": 0.010156765632791269,
+          "gradient_l2": 0.25228889676687993,
+          "known_nonzero": 338775,
+          "level_gradient_l2": 0.24575081926807416,
+          "mean_residual": 0.023452369583309873,
+          "monthly_cancellation": {
+            "centered_ratio": 0.34107710482361314,
+            "groups_with_support": 60,
+            "raw_ratio": 0.8007493764000739
+          },
+          "residual_rms": 0.5004601168698984,
+          "yearly_cancellation": {
+            "centered_ratio": 0.7573944160038609,
+            "groups_with_support": 5,
+            "raw_ratio": 0.996891238508431
+          }
+        }
+      },
+      "rows": 354550,
+      "saturated_conditional_probabilities": 0,
+      "separate_forward_artifacts_bound_to_same_FINAL003694": true
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_PLAN.json",
+      "sha256": "fa12dfd4ab4df956431102ef44a4290ffb49178453fdf0104699e9ec25b55b0b"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_PREFLIGHT.json",
+      "sha256": "6321948f845867c4aafa69b66e059b937fb975da9373baded8518f6a6e17e4ab"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/RESULT.json",
+      "sha256": "39dcc184a4436d002128a0c475bcddab5054ed589409bdaf9b0cb5643e49da85"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_SOURCE_QUALIFICATION.json",
+      "sha256": "0c989fd653f62a603076b88810e4ffcafaaa9b813f5693df2359d96c5f0265e8"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/TERMINAL.json",
+      "sha256": "9af295509743625388b7ac8224e2e50457e70abacfd73796d4c02f0e200dad25"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_warm_20261212_001": {
     "FINAL_backup": {
       "manifest": {
@@ -9573,14 +9877,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Verify final native conditional-UP residual and head gradient on the already frozen matched TRAIN capture and exact truth before any new model fit. Keep all five fixed leads and separate known nonzero, EXACT_ZERO, UNKNOWN, and within chronological support. Use the mean and centered terms of H^T(sigmoid(u)-y) to distinguish small residual or saturation from offset and rank-gradient cancellation. Reuse exact TRAIN axes and preserve source/TEST seals.",
-  "observed_utc": "2026-12-15T18:32:49.696665+00:00",
+  "next_action": "Use the observed level dominance and chronic centered-gradient cancellation to prebind one conditional-UP gradient-routing contrast. First qualify mixed UP/DOWN support on the already exact consecutive TRAIN B96 batches, especially +240 and +1440, with no candidate outputs or new fit. If supported, source-qualify a within-batch centered UP weight/backbone gradient with the original UP bias gradient and identical forward loss and predictions, preserving all other loss terms, rows, families and five TF. Native execution requires its own admission and startup proof. Untouched development, QUIET qualification and wider-year/epoch scaling remain open.",
+  "observed_utc": "2026-12-15T18:41:42.615146+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
+  "status": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
