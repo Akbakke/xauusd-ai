@@ -6,9 +6,52 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_FROZEN_VJP_COMPLETE_CONSUMED`.
-Siste TERMINAL `8bae754d`. Ingen aktiv eller forberedt plan.
+Policy `AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED`.
+Siste TERMINAL `568721df`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
+
+### Native optimizerkontroll og bitidentisk gjenoppretting
+
+WARM002 på fysisk Windows-oppstart 68 gjenskapte INITIAL-
+utgangene bit for bit på 96 rader. Den kjørte tre oppdateringer
+i batchrekkefølge 0, 2 og 3693 og lagret checkpoint etter steg 1
+og 3. På B96 nr. 2 var L2 for korreksjonen inn i UP-hodets M5-
+representasjon 2.9e-10 ved +240 og 2.49e-08 ved +1440.
+Halen hadde null korreksjon ved begge horisontene.
+Global klippefaktor var 1,0 på alle tre stegene.
+
+COLD002 på fysisk Windows-oppstart 69 gjenopprettet CURSOR001
+i en fersk prosess og gjentok batch 2 og halen. FULL10, ytre
+modelltilstand og steghistorikk var bitidentiske med WARM.
+WARM brukte 4 forwards på 310 TRAIN-rader, COLD 2 på 118.
+Begge kjørte med signert 200 W og 20 GiB/512 MiB. Fire
+fokuserte optimizer- og seks shell-tester besto.
+
+| Kjøring | RESULT | TERMINAL | FINAL | Jobbtid |
+|---|---|---|---|---:|
+| WARM002 | `2cfdad87` | `b5c9b6cc` | `1cf7079f` | 117.0 s |
+| COLD002 | `3d2fd33f` | `568721df` | `5d29b4aa` | 67.7 s |
+
+WARM001 er forbrukt ved TERMINAL `1324f9ea`. Etter første
+oppdatering sammenlignet målekontrollen feilaktig UP-hodets
+egen M5-visning med summen fra tre separate hoder. Målingen
+ble rettet og regresjonstestet uten å endre gradientruten.
+WARM002 startet fra original INITIAL. Under COLD-klargjøringen
+ble samme stengte policyomfang flyttet mellom nøkkelen til
+omstartsvakten og nøkkelen til kjøreren. Begge klarsjekkene
+fikk gyldig signert telemetri før claim.
+
+Neste scope er én matchet, kronologisk AUX0-passering på de
+samme 354 550 TRAIN-radene, med original INITIAL, samme
+batchrekkefølge, masker, normalisering, øvrige tap og AdamW.
+Den eneste treningsendringen er den kvalifiserte UP-ruten
+ved fem horisonter i tosidige batcher. Bind tid og admisjon
+før start. Gjenbruk arkivert AUX0 SCI005 og frys kandidatens
+prognoser før skåring på samme gjenbrukte juni-DEV.
+Mål betinget rangering og sannsynlighet mot AUX0, frossen
+prior og persistens på samme kjente støtte. Teknisk paritet
+avgjør bare om native kontrast er gjennomførbar. Retningsgevinst,
+urørt DEV, matchet QUIET, flere år og flere epoker er uavklart.
 
 ### Frossen native kontroll av sentrert UP-gradient
 
@@ -34,14 +77,6 @@ RESULT `e2ded719`, FINAL `b13beeb1`, source `91e996098`.
 114,58 s under signert vakt og CUDA-toppen 8 870 952 960 byte.
 Fem syntetiske probetester og 17 tester av eksakt shell-rute
 besto. Null optimizerkonstruksjoner eller parameteroppdateringer.
-
-Neste native kontroll er én særskilt kvalifisert WARM/COLD-
-overgang på den opprinnelige fabrikken og de samme TRAIN-aksene.
-Gjenbruk eksakt INITIAL-forward og alle øvrige tapsledd. Bind en
-genuint tosidig B96 og halen, observer graden av klipping og krev
-FULL10-paritet ved cold restore. Enhver optimizeroppdatering
-krever eksakt ny admisjon og trygg, fersk fysisk oppstart.
-Læringsgevinst, urørt DEV og matchet QUIET gjenstår.
 
 ### Tosidig TRAIN-støtte og avgrenset UP-gradientkandidat
 
@@ -72,7 +107,7 @@ beregnet korreksjon til UP-vekter og representasjon ved de fem
 horisontene. Fem syntetiske tester med det native pristapet
 verifiserte disse egenskapene før global gradientklipping.
 Klipping kan endre optimizerens inngang ved endret samlet norm.
-Kandidaten er ikke integrert i et treningsløp.
+Ruten er prøvd i optimizerkontrollen ovenfor.
 
 Batch 2 er den første fulle B96 med begge retninger på alle
 fem horisonter. Den har 1 NED og 95 OPP ved +1 440. Halen er
