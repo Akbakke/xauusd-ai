@@ -6,133 +6,85 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Status i policy er `AUX0_FROZEN_SIDE_READOUT_HOST_DEFENDER_IDENTITY_BLOCKED`.
-Fullt frossent AUX0-opptak er komplett og forbrukt. Kilde `65108c16`,
-plan `5520953a`, SOURCE `0bfcaeee`, PREFLIGHT `b6e21187`, RESULT
-`0a207162`, TERMINAL `b0f65b4f` og FINAL `00229850` er verifisert.
-Separate F32-arkiver à 128 verdier per rad. TRAIN `3f27a11b` har
-354 550 rader, juni `5607a697` har 6 024. Totalt 3 757 forwards med
-original B96 og haler på 22 og 72 rader. Seks vitnepakker gjenskapt
-bit for bit. Begge originale CUDA-juni-logitter gjenskapt bit for bit
-på samtlige 6 024 rader. Null optimizer, fit, juniutfall og TEST.
+Policy: `AUX0_FROZEN_SIDE_READOUT_SCORE_COMPLETE`. FIT 003 og SCORE
+001 er arkivert og forbrukt. Begge brukte kilde `7b9ad0e68`.
+Hovedkjeden er frossent opptak FINAL `00229850` → TRAIN FIT FINAL
+`505c9835` → juni SCORE FINAL `9a70b2a3`. Siste TERMINAL `49085827`.
+Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
 
-Jobbtid 1 947,09 s, 1 829,84 s synkronisert forward, 480 MiB CUDA-
-reservasjon. Guard observerte 1 215 prøver, 182,52 W, GPU 62 °C og
-minne 68 °C som topp, innen de bundne grensene. Opptaket gir ennå
-ingen rangering av den nye leseren. FIT-ruten bindes til de to TRAIN-
-arkivene og en fersk fysisk boot. Den separate SCORE-ruten krever
-verifisert FIT/FINAL før juniutfall åpnes. Åtte fokuserte tester med
-syntetiske rader besto. En ekstra kontroll verifiserte begge aksejoinene
-mot arkivmetadata med erstattede vert-/fitkvitteringer og null åpne
-binærpayloads. Begge rutene venter på egen eksakt engangsadmisjon.
+### Frossen AUX0-retningsleser
 
-FIT 002 har kilde `cdd39fde5`, kvalifikasjon `9b12eb56` og
-host-scope `8bc65826`. Signert Codex Sandbox Service `26.1212.2500.0`
-er bundet i identitetskvittering `35cdc778`. Den eksakte samleren
-`98bb1f57` endrer kun egen sti og tjenestens bundne sti/hash.
-FIT 001 er erstattet før omstart eller claim. Bevar scope `84f68d08`
-og siste blokkering `7c851183`.
+Naturlig AUX0-forward av `entry_q_timeframe_hidden[:, 0]` ga 354 550
+TRAIN-rader og 6 024 juni-DEV-rader med 128 F32-verdier per rad.
+Originalt B96-oppsett og bitidentiske CUDA-juni-logitter er bevart.
+Opptaksterminal `b0f65b4f` binder begge radakser og null utfallslesing.
 
-Helvertkontroll kl. 15:40 UTC på Windows-boot 62 verifiserte
-tjenesten som inaktivt kjent vedlikehold, kvittering `bad4978f`.
-Da falt kun to oppføringer for samme tjenesterad bort. Kl. 15:42
-UTC var signatur og hash uendret. Målt CPU-aktivitet i tjenesten
-gjorde at begge oppføringene kom tilbake. De øvrige 84 oppføringene
-var identiske. Siste kvittering `3b20ef9b`. Ingen PRE_INSPECTION,
-omstart, fitplan eller claim.
+FIT 003 tilpasset én L2-logistisk leser på +5/+15/+60/+240/+1 440
+minutter. Bare de to TRAIN-arkivene ble fysisk åpnet. Alle fem
+konvergenssertifikater besto etter 14 iterasjoner. Betinget TRAIN-NLL
+bedret seg på alle fem punkter, fra 0,000270 ved 5 minutter til
+0,002813 ved 1 440. FROZEN_FIT `cddba52e`, segl `25807160`,
+TERMINAL `f2474c20`. Jobben tok 21,59 s, toppminne 3 077 267 456 B.
+Null juni-fasit, native optimizer eller TEST i FIT.
 
-Brukeren bestilte ordinær omstart av 3090. Windows-boot 62 → 63 og
-ny WSL-ID er verifisert i returkvittering `a708ea88`. FIT 002-tomgangs-
-kontrollen besto på boot 63, PRE_INSPECTION `c04fa544`. Den påkrevde
-ferske kontrollen ved dispatch fant deretter aktiv Windows Update
-via `MoUsoCoreWorker.exe`. Kvittering `5a044480` har sju
-blokkerende oppføringer. Ingen INTENT, DISPATCH, ny FIT-omstart,
-fitplan eller claim. Kl. 16:46 UTC var oppdateringen avsluttet.
-Ny plattform `4.18.26110.10-0` endret eksakte identitetsbindinger
-for fire allerede kjente Defender-prosesser og fire registrerte
-oppgaver. Kvittering `adf213fc`. Uavhengig elevert kontroll
-`9d838d2a` bekreftet for de fire oppgavene eksakt XML, køstatus,
-null registrerte instanser og null kjørende instanser inkludert
-skjulte. Kvalifiser bare identitetsendringene og bind nytt FIT 003-
-scope. Driftsvakter og TEST-segl består.
+SCORE åpnet de tre bundne juniarkivene etter verifisert FIT/FINAL.
+Den brukte samme frosne leser uten refit og byttet bare fem
+OPP-logitter i den parede armen. Nonzero-logitten er identisk.
+RESULT `89658c6e`. 27 928 kjente rad–horisont-par, med 15 474 NED,
+11 EXACT_ZERO og 12 443 OPP. De 2 192 UNKNOWN er uskorbare og
+bevares. AUC vekter sammenlignbare OPP/NED-par innen horisont.
 
-### Parkert historisk 2019–2020-kontroll
+| Juni DEV, fem punkter | AUC | NLL | Brier | Gj.sn. P(OPP) |
+|---|---:|---:|---:|---:|
+| Originalt AUX0-hode | 0,502149 | 0,710724 | 0,514745 | 53,52 % |
+| Frossen leser | 0,513219 | 0,703563 | 0,507643 | 52,28 % |
+| Frossen sideprior, samme nonzero | 0,500000 | 0,701497 | 0,505598 | 51,31 % |
+| Full frossen TRAIN-prior | 0,500000 | 0,701685 | 0,505598 | 51,30 % |
 
-2019-fitten er utsatt før plan og claim slik at den frosne CPU-diagnosen
-kan arbeide direkte med AUX0. Ny helvertkontroll 14:11 UTC bekreftet
-samme 86 blokkeringer på Windows-boot 62 som kl. 13:56 UTC.
-Kvittering `d7557fe0`. Ingen godkjent PRE_INSPECTION, omstart eller fit fulgte.
-DATA er komplett og forbrukt. Bevar kildecommit `94a8cae84`,
+Leseren rangerte bedre enn originalhodet ved alle fem punkter.
+Ved +240 minutter lå AUC fortsatt under 0,5 (0,474345), ved +1 440
+steg den til 0,581557. Faktisk OPP-andel var 44,55 %. Leseren valgte
+NED 860 ganger, mot null ganger for originalhodet. NLL og Brier
+tapte mot begge priorarmer samlet. Innad i UTC-ukene var parvektet
+AUC 0,516776 mot originalens 0,499056. Uten første uken var
+innad-uke-AUC 0,495697 mot originalens 0,490760 og priorens 0,5.
+Leseren slo samme-nonzero-prioren på begge sannsynlighetsskårene i
+én av fem uker. Dette støtter lineært tilgjengelig rangsignal i
+representasjonen i gjenbrukt juni DEV. Stabil gevinst mot prior og
+kausal persistens krever urørt utviklingsdata. QUIET må måles på sin
+egen støtte. Ingen endring av Entry eller native hode, og TEST er
+forseglet.
+
+Neste målbare steg er å kvalifisere fysisk uforseglet, urørt utviklingsdata
+for frossen sammenligning av originalhodet, leseren, samme nonzero-
+prior og kausal persistens på identisk støtte. Frys protokollen før
+utfallslesing. Juni brukes til diagnose. DATA-/SOURCE-gate og eksakt
+engangsadmisjon kommer før en eventuell kjøring. Mål bidraget fra flere
+TRAIN-år og flere epoker hver for seg etter oppskriftskvalifisering.
+
+Ingen registrert kilde er kvalifisert per 15.12. Kildesjekk `13f00ba9`
+og V3-manifest `ca0012e5` bekrefter grense 1. juli 2026. Januar–juni er
+gjenbrukt. Separat OANDA-opptak `994db12e` har 6 888 M5-barer fra 1.
+oktober til 5. november og ga 25 D1-rader i forrige ATR-kontroll.
+Bare å hente nyere barer gir ikke 252 sammenhengende D1-kildeindekser
+etter oppvarming med dagens TEST-grense. Selv alle kalenderdøgn fra
+1. juli til 15. desember gir høyst 168. Kilden må ha fysisk TEST-
+eksklusjon for oppvarming, inputs og utfall. V4 og TEST er forseglet.
+
+### Vertskjede og parkert historisk kontroll
+
+Operatørbestilt omstart 62 → 63 er verifisert i `a708ea88`. FIT 001
+og 002 ble erstattet før dispatch. Defender-identitet `534f0682`
+og elevert købevis `9d838d2a` binder den nøyaktige
+versjonsendringen til samler `36cc58da`, med uendrede driftsvakter.
+FIT 003-scope `b24e36ee`, PRE `c2e5a4f0`, dispatch `1fec5d1e`
+og postboot `210a4ffe` beviser fysisk boot 63 → 64 og ny WSL-boot.
+
+2019-fitten er parkert før plan og claim. Bevar kilde `94a8cae84`,
 kvalifikasjon `2314d984`, host-scope `2d8b656d` og DATA-terminal
-`b91b957e`. Ved eventuell senere fortsettelse skal aktiv kilde og eksakt
-2019-scope revalideres og helvertkontrollen bestås. Frossen 2020-skår
-trenger egen admisjon etter vellykket 2019-fit og verifisert FINAL.
-
-## Prioritert Transformer-diagnose 15.12.2026
-
-Spørsmålet er om AUX0 FINAL fortsatt har lineært tilgjengelig
-OPP/NED-signal i representasjonen som prishodet faktisk bruker.
-Session-gate- og cursor-kontrollene fanget signalet i minnet, mens
-TRAIN- og juni-arkivene lagret fasit, akser og opprinnelige prognoser.
-Den frosne 2021-encoderen har et annet checkpoint og en annen fasit.
-
-1. Gjenbruk AUX0 FINAL, eksakt feature-/normaliseringsbinding og den
-   naturlige forwarden fra session-gate-eieren. Verifiser F32-tensoren
-   `entry_q_timeframe_hidden[:, 0]` mot prishodets faktiske input i samme
-   forward. Bruk de eksisterende B96-vitnene til paritet. Nytt opptak
-   trenger bare h og radaksen. Først mål kapasitet på faktisk AUX0-form.
-2. Tilpass én L2-logistisk leser på den opprinnelige modne TRAIN-aksen,
-   med TRAIN-normalisering av h og frossen TRAIN-sideprior. Bruk
-   +5/+15/+60/+240/+1 440 minutter, de fem etablerte query-punktene.
-   Sidemasken er kjent netto M5-sluttendring med verdi ulik null.
-   Eksakt ZERO og UNKNOWN beholder sin opprinnelige betydning.
-   Tilpass og frys skalering og koeffisienter før juni-fasit åpnes.
-3. Bytt bare OPP-logiten på de fem punktene. Sammenlign på de samme
-   6 024 juni-DEV-utstedelsene med original AUX0 og frossen TRAIN-prior.
-   Mål AUC innen hver horisont på kjent ikke-nullside samt NLL, Brier
-   og P(OPP)/klassevalg på opprinnelige masker, med uendret nonzero-logit
-   i det matchede headbyttet. Bevar de øvrige 283 punktenes prognoser.
-   Bedre rangering enn både originalhodet og prioren er bevis for
-   lineært tilgjengelig sidesignal i denne kontrollen. Svak score
-   avgrenser den valgte leseren. Juni er gjenbrukt utvikling, og
-   fem punkter kvalifiserer ingen full 288-horisontmodell.
-
-Syntetisk capped kontroll på gjeldende HEAD besto alle fem fitsertifikater,
-maskeringsinvarians, uendret øvrig output, matchet skåringsstøtte og
-gjenvunnet konstruert rangering og sannsynlighetsgevinst. Maksimal
-F64-restgradient var `4,08e-7`. Ingen native nyttelast ble åpnet.
-Dette er en avgrenset komposisjonskontroll. Nytt opptak og ekte leserfit
-krever egen eksakt kilde-, vert- og planadmisjon.
-
-Kildepatch `8ef17f55` er lagt inn i CURRENT etter at 2019-sporet ble
-parkert før claim. Den fanger faktisk UP-input med passiv pre-hook og verifiserer
-bitparitet mot M5-representasjonen ved vitnet. Den erstatter bare fem
-OPP-logiter og skårer de fem punktene direkte, også mot samme nonzero-logit
-med frossen sideprior. 12 fokuserte tester besto med syntetiske inputs,
-inkludert feilakse, endret frys, bitforskjell, uendret gammel skåringsrute
-og korrekt skårnevner. CPU-vitnet er fullført med egen nøyaktig plan,
-frossen modell, bundet opptak og verifisert FINAL. Den større
-opptaks- og fitruten trenger egen kvalifisering.
-
-På de fem valgte juni-punktene hadde arkivert kronologisk AUX0
-AUC 0,502149 mot TRAIN-priorens 0,500000, vektet med 38 651 794
-sammenlignbare OPP/NED-par innen horisont. Per punkt var AUC
-0,50818 / 0,49916 / 0,50077 / 0,46792 / 0,55019. Tallene er en
-reduksjon av eksisterende skårer i RESULT `e8457198`. På samme fem
-punkter med 27 928 kjente rad–horisont-utfall (15 474 NED, 11 ZERO,
-12 443 OPP) fikk AUX0 NLL 0,710724 og Brier 0,514745. Full frossen
-TRAIN-prior fikk 0,701685 og 0,505598. AUX0 tapte begge mål ved alle
-fem punkter. Gjennomsnittlig P(OPP) var 53,52 %, prioren ga 51,30 %
-og observert andel var 44,55 %. Summert fra hashverifiserte sidefiler
-`8dc6dd86` og `ba3759fc`. SCORE må også sammenligne med frossen
-sideprior på uendret AUX0-nonzero. Eksakt persistens på denne støtten
-er uavklart. All-288-AUC 0,4880 har et annet domene.
-Første ekte opptak verifiserte full
-checkpoint-/hook-/akseparitet på de fem bundne B96 TRAIN-panelene og
-første B96 på den registrerte juni-aksen.
-Den tidligere CPU–CUDA-kontrollen målte maksimalt `4,17e-7` avvik i
-OPP-logit på juni, RESULT `a7c8c3ab`. Gjenta sammenligningen på den
-nye kjøreruten og bruk samme forward/runtime for de parede hodene.
+`b91b957e`. Eventuell fortsettelse krever revalidert kilde og scope.
+Frossen 2020-skår trenger egen admisjon etter vellykket 2019-fit og
+verifisert FINAL.
 
 ## Historisk OANDA-kontroll 15.12.2026
 
