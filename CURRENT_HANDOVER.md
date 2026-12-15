@@ -6,9 +6,59 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE`.
-Siste TERMINAL `12f878de`. Ingen aktiv eller forberedt plan.
+Policy `AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED`.
+Siste TERMINAL `4188f8e6`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
+
+### Paret prisretning januar–mai 2026
+
+DATA `59f17045` bygde kausalpakke `372715a2` fra eksakte V3-
+lukker ved t og t−h. Pakken bruker 28 335 modne rader. Datafasen
+dekodet aksene fra opptaket og stoppet ved siste utstedelse.
+Null fremoveroppslag og null fit. Fem horisonter på +5/+15/+60/
++240/+1 440 minutter har 104/312/1 239/2 120/6 072 manglende
+historiske endepunkter.
+
+SCORE 001 ble forbrukt med terminal `58fbe475` fordi NPZ-
+skriveren avviste minnelayouten til de valgte nonzero-kolonnene.
+Råprisutfall ble aldri åpnet i det forsøket. SCORE 002 beholdt
+identiske innganger og lesere, standardiserte bare minnelayouten
+og verifiserte seks prognosearmer bit for bit før rå V3 ble åpnet.
+FORECAST `e8b010cd`, RESULT `722c0426`, FINAL `a73e57c8`.
+Ingen refit, modelloppdatering eller TEST. Fem DATA-tester og tre
+SCORE-tester besto. SCORE-regresjonen verifiserer fysisk prognosearkiv.
+
+131 851 kjente rad–horisont-par har 64 949 NED, 37 EXACT_ZERO
+og 66 865 OPP. 9 824 UNKNOWN holdes utenfor skårene. AUC bruker
+sammenlignbare OPP/NED-par innen hver horisont.
+
+| Januar–mai, fem horisonter | OPP/NED-AUC | NLL | Brier |
+|---|---:|---:|---:|
+| Originalt AUX0-hode | 0,496615 | 0,697986 | 0,502520 |
+| Leser med fast TRAIN-prior | 0,506984 | 0,696015 | 0,500569 |
+| Leser med persistens som offset | 0,509418 | 0,695795 | 0,500349 |
+| Kausal persistens | 0,513023 | 0,695636 | 0,500192 |
+| TRAIN-sideprior med AUX0-nonzero | 0,500000 | 0,695994 | 0,500549 |
+| Full frossen TRAIN-prior | 0,500000 | 0,696220 | 0,500550 |
+
+Offset-leseren slo persistens på både NLL og Brier i mars–mai
+og tapte begge i januar og februar. Innad i 26 måned–uke-celler
+var parvektet AUC 0,533792 for offset-leseren og
+0,527064 for persistens. Samlet slo begge leserne original-
+hodet på alle tre skårer, mens kausal persistens slo begge leserne.
+Ved +240 minutter var offset-leserens AUC 0,488431. Originalhodet
+valgte OPP på alle 131 851 kjente par. Offset-leseren valgte
+NED på 29 677. QUIET har ingen matchet prognose i disse prisarmene.
+Dette er brukt DEV og dokumenterer ingen robust merverdi over
+persistens på tvers av perioder.
+
+Bruk arkiverte TRAIN-, checkpoint- og januar–juni-bevis til å
+isolere den native svikten i betinget prisretning, først ved
+mellomlange og lange horisonter mot den kausale referansen.
+Bind én modellendring først når en konkret mekanisme er målt.
+Alle fem horisonter beholdes. Kilde med nok kausal D1-oppvarming
+og fysisk TEST-eksklusjon er fortsatt nødvendig for urørt DEV.
+Ingen treningsserie er forberedt.
 
 ### Frossent AUX0-opptak januar–mai 2026
 
@@ -30,14 +80,6 @@ felles V3-featurearkiv. Ingen utfallsarkiv, null modelloppdateringer
 og ingen TEST-lesing. RESULT `d7b168a7`, FINAL `4bb4a7c2`,
 opptak `a1c82b55`. Kjøretid 244,52 s og signert 200 W-profil.
 Fem arbeidertester og 85 tester av den signerte shell-ruten besto.
-
-Neste målbare steg er å binde en egen kausal persistenspakke med
-`t` og `t−h` fra V3 på samme rader og de fem frosne horisontene.
-Frys originalhodets, de to lesernes og referansearmenes prognoser
-før et eget utfallssteg skårer eksakte `t+h`-lukker strengt før hvert
-månedsskille. Mål samlet, per horisont og innen måned og uke på
-samme støtte. Januar–mai er gjenbrukt DEV. Opptaket gir ennå ingen
-skår eller konklusjon om generalisering.
 
 ### Frossen AUX0-retningsleser
 
