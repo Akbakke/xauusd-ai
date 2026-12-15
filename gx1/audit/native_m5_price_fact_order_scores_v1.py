@@ -36,8 +36,11 @@ def _price_logits(output, shape):
              for key in PRICE_FACT_LOGIT_KEYS), "FINITE_F32_PRICE_LOGITS")
 
 
-def score_price_arm(truth, fit_statistics, output=None):
-    """Known ternary proper scores and the matched, within-lead binary AUC."""
+def score_price_arm(truth, fit_statistics, output=None, *, lead_minutes=PRICE_FACT_HORIZONS):
+    """Score the registered leads on the original ternary truth and price logits."""
+    lead_minutes = tuple(lead_minutes)
+    need(bool(lead_minutes) and all(type(lead) is int for lead in lead_minutes)
+         and lead_minutes == tuple(h for h in PRICE_FACT_HORIZONS if h in lead_minutes), "ORDERED_PRICE_LEADS")
     known, net = truth["net_price_known"], truth["net_change_bps"]
     if output is not None:
         _price_logits(output, known.shape)
@@ -45,7 +48,8 @@ def score_price_arm(truth, fit_statistics, output=None):
     choices = np.zeros(4, np.int64)
     nll, brier, p_up = [], [], []
     leads = {}
-    for index, lead in enumerate(PRICE_FACT_HORIZONS):
+    for lead in lead_minutes:
+        index = PRICE_FACT_HORIZONS.index(lead)
         selected = known[:, index]
         values = net[selected, index]
         labels = np.sign(values).astype(np.int64) + 1
@@ -73,7 +77,7 @@ def score_price_arm(truth, fit_statistics, output=None):
     pairs = sum(cell["pairs"] for cell in leads.values())
     return {
         "known": count,
-        "unknown": int(known.size - count),
+        "unknown": int(len(known) * len(lead_minutes) - count),
         "actual_DOWN_ZERO_UP": classes.tolist(),
         "actual_UP": int(classes[2]),
         "choices_DOWN_ZERO_UP_tie": choices.tolist(),
