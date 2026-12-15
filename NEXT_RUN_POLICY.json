@@ -4660,7 +4660,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and other parameter gradients before global clipping. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
+      "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and unrelated head gradients before global clipping, with the intended hidden and backbone VJPs. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5308,7 +5308,7 @@
     "latest_terminal_evidence_scope": "Label-only UP, DOWN, EXACT_ZERO and UNKNOWN census on the exact 3694 original TRAIN B96 batches including tail22 and fixed five leads.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "m5_price_fact_aux0_train_up_batch_support_20261215_001",
-    "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and other parameter gradients before global clipping. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
+    "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and unrelated head gradients before global clipping, with the intended hidden and backbone VJPs. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
     "observed_utc": "2026-12-15T18:49:23.035888+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
@@ -10143,7 +10143,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and other parameter gradients before global clipping. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
+  "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and unrelated head gradients before global clipping, with the intended hidden and backbone VJPs. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
   "observed_utc": "2026-12-15T18:49:23.035870+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

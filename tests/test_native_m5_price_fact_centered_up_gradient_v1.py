@@ -77,7 +77,7 @@ def _run(truth, monkeypatch, *, route):
 def _bit_equal(actual, expected):
     int_dtype = {torch.float32: torch.int32, torch.float64: torch.int64}[actual.dtype]
     assert actual.dtype == expected.dtype
-    assert torch.equal(actual.view(int_dtype), expected.view(int_dtype))
+    assert torch.equal(actual.contiguous().view(int_dtype), expected.contiguous().view(int_dtype))
 
 
 def test_only_centered_up_weight_and_hidden_gradients_change(truth, monkeypatch):
