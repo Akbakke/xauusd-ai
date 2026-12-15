@@ -6,13 +6,11 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy: `AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_DEV_COMPLETE`. FIT 003,
-juni SCORE 001, persistens DATA 001 og paret juni-persistens er
-ferdige og forbrukt. Hovedkjeden er opptak FINAL `00229850`, TRAIN
-FIT FINAL `505c9835`, juni SCORE FINAL `9a70b2a3`, persistens DATA
-FINAL `b867e697` og juni-persistens FINAL `581d29e1`.
-Siste TERMINAL `98175082`. Ingen aktiv eller forberedt plan.
-Native trening og TEST er stengt.
+Policy: `AUX0_FROZEN_SIDE_READOUT_OFFSET_DEV_COMPLETE`.
+Opprinnelig AUX0-leser, kausal pris-persistens og kontrollen med
+persistens som fast offset er ferdige og forbrukt. Siste TERMINAL
+`ca07f17d`. Ingen aktiv eller forberedt plan. Native trening og
+TEST er stengt.
 
 ### Frossen AUX0-retningsleser
 
@@ -143,17 +141,52 @@ begge frosne priorer samlet. Den frosne leserens merverdi over
 kausal prishistorikk er ustabil i gjenbrukt juni DEV. Samlet høyere AUC alene kvalifiserer ingen
 handelsregel eller ny native oppskrift.
 
-En avgrenset diagnostikk er kildekvalifisert for å endre bare
-leserens frosne logit-offset fra marginal TRAIN-prior til kausal
-TRAIN-persistens. Den binder samme native representasjon, 354 550
-rader, fem horisonter, støtte, ordnet TRAIN-scaler og L-BFGS-B
-med L2=1 og nullstart. Sammenlign side-log loss på samme kjente
-TRAIN-rader. Ved separat juni-skår skal de fem nye logittene
-fryses før fasiten åpnes. Sammenlign de samme 6 024 utstedelsene
-mot opprinnelig leser og frossen persistens uten refit eller nytt
-utvalg av horisonter, parametre eller terskler. Dette er
-gjenbrukt DEV. Kjøringen trenger eget eksakt scope, kvalifisert
-fysisk omstart og engangsadmisjon.
+### Samme AUX0-leser med persistens som fast offset
+
+Kilde `446c69a9f`. Kontrollens eneste endring før ny tilpasning er
+offset fra marginal TRAIN-sideprior til frossen kausal persistens.
+FIT verifiserte identisk H-representasjon, TRAIN-rader, standardisering,
+solver med L2=1 og nullstart, fem horisonter og utfallsstøtte.
+FIT åpnet bare de to originale TRAIN-arkivene. Alle fem
+konvergenssertifikater besto etter 14 iterasjoner. Plan `6b93b204`,
+FROZEN_FIT `4b5022e3`, TERMINAL `a8b3043d`, FINAL `4c3b3bb2`.
+Støttevektet side-NLL på 1 650 904 TRAIN-utfall gikk fra
+0,69163446 til 0,69155616. Bare kontrollens lineære leser ble tilpasset.
+
+Separat label-fri prognose `079bb011` ble frosset før juniutfall,
+med samme 6 024 utstedelser, samme fem logittkolonner og uendret
+nonzero-logit. Skår plan `ff9361aa`, RESULT `75b4f74e`, TERMINAL
+`ca07f17d`, FINAL `2517892e`. Null refit eller TEST.
+
+| Gjenbrukt juni-DEV | AUC | NLL | Brier |
+|---|---:|---:|---:|
+| Frossen kausal persistens | 0,513023 | 0,701171 | 0,505273 |
+| Frossen leser, marginal prior som offset | 0,513219 | 0,703563 | 0,507643 |
+| Frossen leser, persistens som offset | 0,516181 | 0,703037 | 0,507119 |
+
+AUC innen uke og horisont for disse armene er 0,517248, 0,516776
+og 0,520410. Uten første uke er de 0,505631, 0,495697 og 0,499488.
+Persistens-offseten bedret leserens samlede rangering og
+sannsynlighetsskårer. Ren persistens har fortsatt lavere NLL og
+Brier i fire av fem uker og bedre rangering uten første uke.
+Stabil, kalibrert merverdi over prishistorikk er uavklart.
+
+Hold alle armer og horisonter frosne. En faktisk kronologisk
+robusthetskontroll på januar–mai 2026 krever et separat innrømmet
+AUX0-opptak og matchet prisfasit. Arkivert V3-akse `7b6042d9`
+binder 28 335 av 28 910 utstedelser, issue-hash `80236709`
+og kildeindeks `c36da573`. Velg klokkemodning alene, med
+`issue + 1440 min` strengt før hvert eget månedsskille og
+siste cutoff 1. juni kl. 00.00 UTC. De arkiverte dynamiske
+målene har en annen fasit. Ingen eksakt AUX0-prislogit eller
+AUX0-representasjon for denne perioden er verifisert i arkivet.
+Kvalifiser et nytt labelfritt B96-opptak med samme frosne AUX0,
+M5-representasjon og prislogitter, og frys prognoser før
+separat skåring av de eksakte t±h-prisfakta. Behold alle armer
+og fem horisonter uten refit. Det tester kronologisk robusthet
+på gjenbrukt DEV. Uavhengig bekreftelse krever fortsatt
+kvalifisert fysisk TEST-disjunkt kilde med nok D1-historikk.
+Ingen ny plan er forberedt.
 
 ### Vertskjede og parkert historisk kontroll
 
