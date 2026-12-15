@@ -90,9 +90,12 @@ UP-logitskiftet +0,001947, direkte bias −0,000218 og
 gjenværende W·h etter clamp +0,096363. Ved steg 3 584
 var bidragene +0,001065, +0,001146 og +0,152286.
 Det meste av nivåøkningen mellom de to checkpointene
-lå dermed i sluttprojeksjonen. Kraftig gatevekt var
-målt med 366 steg igjen. Dette tidfester metningen,
-mens effekten av de enkelte 2025-batchene er uisolert.
+lå dermed i sluttprojeksjonen. Gatevekten var 98,88 % med 366 steg igjen.
+Ordensplanen `cd168502` og den kronologiske stegkvitteringen
+`ee1ca617` viser at 3 328 sluttet etter 373 av de 739 batchene
+med første issue i 2025. Steg 3 584 sluttet etter 629.
+Dette avgrenser når metningen var til stede. Effekten av
+enkeltbatcher og tidspunktet for første metning er uavklart.
 
 AUC innen panel bruker samme horisont og vekter hvert
 panel etter antall sammenlignbare OPP/NED-par. Fra 3 328
