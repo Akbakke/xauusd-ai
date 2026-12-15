@@ -1710,6 +1710,8 @@ def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout
      "native_m5_frozen_sequence_cuda_probe_run_v1", (2400, 2370)),
     ("native_m5_price_fact_frozen_side_cuda_capture_run_v1", "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001",
      "native_m5_frozen_sequence_cuda_probe_run_v1", (900, 870)),
+    ("native_m5_price_fact_centered_up_gradient_probe_run_v1", "M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001",
+     "native_m5_price_fact_frozen_side_cuda_capture_run_v1", (900, 870)),
 ])
 @pytest.mark.parametrize("variant", [
     "run", "preflight", "cross_pair", "unknown_module", "unregistered_plan", "wrong_sha",
