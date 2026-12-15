@@ -38,6 +38,14 @@ VJP_RECEIPT = {
     "sha256": "e2ded7192a983f2d74a6dbbf05f2128e2a47c95715a50dad0d85744c4970b0cf",
 }
 
+VJP_TERMINAL = {
+    "path": str(probe.PROBE.root / "TERMINAL.json"),
+    "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e",
+}
+ORACLE_REJECTION_ARCHIVE = {
+    "path": str(ARCHIVE.archive_paths("FINAL", name="M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001")[2]),
+    "sha256": "1f694f4e26a98e278998a9ce9d747a73e32eac53fb6713f36c02d86cde971308",
+}
 
 def need(condition, detail):
     if not condition:
@@ -123,7 +131,7 @@ def inputs_for(stage):
     support, _, support_refs = archived.source_receipts(
         archived.BATCH_SUPPORT.name, probe.PREDECESSOR["terminal"], probe.PREDECESSOR["final"])
     vjp, _, vjp_refs = archived.source_receipts(
-        probe.PROBE.name, boot.CENTERED_UP_WARM_BOOT.previous_terminal,
+        probe.PROBE.name, VJP_TERMINAL,
         archived.ref(ARCHIVE.archive_paths("FINAL", name=probe.PROBE.name)[2],
                      "b13beeb1a245bdea57a7e8252631064829dc71f0d274a46e21c5147d627f1df0"))
     need(vjp["measured"]["frozen_state_preserved"] is True and vjp["optimizer_updates"] == 0
@@ -132,12 +140,19 @@ def inputs_for(stage):
     vjp_plan = host.read(vjp["plan"], probe.PROBE.plan)
     inputs = {key: vjp_plan["inputs"][key] for key in (
         "aux0_plan", "aux0_result", "batch_support_result", "batch_support_terminal", "feature_archive", "train_truth")}
-    need(inputs["batch_support_result"] == BATCH_RECEIPT and host.read(boot.CENTERED_UP_WARM_BOOT.previous_terminal)["result"]
+    need(inputs["batch_support_result"] == BATCH_RECEIPT and host.read(VJP_TERMINAL)["result"]
          == VJP_RECEIPT, "EXACT_NATIVE_LINEAGE")
     aux0 = host.read(inputs["aux0_plan"])
     initial = aux0["inputs"]["initial_result"]
     initial_doc = host.read(initial)
     parents = [*support_refs, *vjp_refs, inputs["aux0_plan"], inputs["aux0_result"], initial]
+    failed = host.read(boot.CENTERED_UP_WARM_BOOT.previous_terminal)
+    consumed = host.read(ORACLE_REJECTION_ARCHIVE)
+    need(consumed["plan"] == failed["plan"] and failed["status"] == "FAILED_CONSUMED"
+         and failed["result"] is None and failed["remaining_invocations"] == 0
+         and failed["error"] == "PRICE_FACT_FROZEN_DEV_CENTERED_UP_MECHANICS_PRECLIP_ORACLE"
+         and failed["test_data_used"] is False, "PRESERVED_ORACLE_REJECTION")
+    parents.extend((boot.CENTERED_UP_WARM_BOOT.previous_terminal, ORACLE_REJECTION_ARCHIVE))
     if stage == WARM:
         inputs["initial_prediction"] = aux0["inputs"]["initial_prediction"]
         need(inputs["initial_prediction"] == initial_doc["readout"]["prediction"]["arrays"], "EXACT_INITIAL_PREDICTION")

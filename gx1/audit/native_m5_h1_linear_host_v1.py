@@ -361,21 +361,21 @@ AUX0_PERSISTENCE_OFFSET_FIT_BOOT = BootContext(
 
 
 CENTERED_UP_WARM_BOOT = BootContext(
-    "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001",
-    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001" / "TERMINAL.json"),
-     "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e"},
-    {"path": str(EVIDENCE / "GX1_OPERATOR_RESTART_20261215T175828Z" / "POSTBOOT.json"),
-     "sha256": "4ab028c77a77aa2b3cb59791c99b62b372e81214c4191ab59ad3efc67f96fa80"},
-    "aux0_centered_up_mechanics_warm",
+    "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002",
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001" / "TERMINAL.json"),
+     "sha256": "1324f9ea4936d37c5d2bdd5e044aa57148d6b12a1807d5bdb6ce85359bdce421"},
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001_PHYSICAL_REBOOT" / "POSTBOOT_PROOF.json"),
+     "sha256": "0e9e04f301b140b65adf8f3392d26d39ef7331b1042ba949e84e0ffda01fca3f"},
+    "aux0_centered_up_mechanics_warm_002",
 )
-CENTERED_UP_COLD_NAME = "M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_001"
+CENTERED_UP_COLD_NAME = "M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002"
 
 
 def centered_up_cold_boot():
     """Bind the completed WARM process and its physical boot before the COLD reboot."""
     warm = CENTERED_UP_WARM_BOOT
     return BootContext(CENTERED_UP_COLD_NAME, file_ref(EVIDENCE / warm.name / "TERMINAL.json"),
-                       file_ref(warm.post_path), "aux0_centered_up_mechanics_cold")
+                       file_ref(warm.post_path), "aux0_centered_up_mechanics_cold_002")
 
 
 def _centered_up_context(context):
@@ -412,13 +412,17 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
         and previous["exit_code"] == 1 and previous["error_type"] == "ValueError"
         and previous["error"] == "PROVIDER_D1_PROBABILITY_MATURE_BAR_BALANCED_SCALER"
     )
+    centered_up_observer_rejected = (
+        context == CENTERED_UP_WARM_BOOT and previous["status"] == "FAILED_CONSUMED"
+        and previous["exit_code"] == 1 and previous["error_type"] == "RuntimeError"
+        and previous["error"] == "PRICE_FACT_FROZEN_DEV_CENTERED_UP_MECHANICS_PRECLIP_ORACLE"
+    )
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and (previous_complete or provider_scaler_rejected)
+         and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected)
          and previous["test_data_used"] is False
-         and previous_boot["status"] == ("PASS_NEW_PHYSICAL_BOOT_AND_IDLE" if context == CENTERED_UP_WARM_BOOT
-                                               else "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"),
+         and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
     collector_ref, identity = collector_identity(context)
     return {"schema_version": SCHEMA + "_scope", "name": context.name, "source_commit": source_commit,

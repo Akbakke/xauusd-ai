@@ -37,6 +37,15 @@ class _TrainingSurrogate(_Surrogate):
     def trainable_parameters(self):
         return [parameter for _, parameter in self.trainable_named_parameters()]
 
+    def forward(self, projection_input):
+        projection_output = self.backbone.entry_q_joint_in(projection_input)
+        hidden = torch.nn.functional.gelu(projection_output)
+        heads = self.readout.price_fact_heads
+        inputs = {key: hidden[:, 0, :] for key in heads}
+        output = {key: head(inputs[key]) for key, head in heads.items()}
+        output["activity_logits"] = self.readout.auxiliary(hidden[:, 0, :])
+        return output, inputs[work.UP], projection_output
+
 
 def _factory(contract):
     torch.manual_seed(67)
@@ -170,6 +179,7 @@ def test_real_warm_steps_and_restored_tail_match_all_ten_checkpoint_proofs(warm,
     assert warm.counts["optimizer_updates"] == 3
     assert all(step["native_forward_bitexact"] and 0. < step["applied_clip_scale"] < 1. for step in warm.steps)
     factory, mixed, tail = (step["preclip"] for step in warm.steps)
+    assert all(step["preclip"]["live_hidden_vjp_oracle"] for step in warm.steps)
     assert factory["hidden_vjp_l2"] == factory["route_delta_l2"] == 0.
     assert all(value > 0. for value in mixed["long_hidden_correction_l2"].values())
     assert tail["long_hidden_correction_l2"] == {"240": 0., "1440": 0.}
@@ -243,3 +253,16 @@ def test_factory_initial_forward_reuses_exact_archive_and_rejects_one_ulp_differ
     with pytest.raises(RuntimeError, match="EXACT_NATIVE_INITIAL_LOGITS"):
         work._initial_forward(model, context, batch, reference, counts)
     assert counts["optimizer_updates"] == 0 and optimizer.state == {}
+
+
+def test_mixed_update_rejects_reusing_one_m5_view_across_price_heads(mechanics, monkeypatch):
+    model, optimizer = _factory({"price_fact_output_keys": list(work.PRICE_KEYS)})
+    counts = defaultdict(int)
+    _step(mechanics, model, optimizer, counts, logical=0, canonical=0)
+
+    before = training.core.state_sha((model.state_dict(), optimizer.state_dict()))
+    monkeypatch.setattr(model, "forward", lambda values: _Surrogate.forward(model, values))
+    with pytest.raises(RuntimeError, match="CENTERED_UP_MECHANICS_PRECLIP_UP_VIEW_ORACLE"):
+        _step(mechanics, model, optimizer, counts, logical=1, canonical=2)
+    assert counts["backward_calls"] == 2 and counts["optimizer_updates"] == 1
+    assert training.core.state_sha((model.state_dict(), optimizer.state_dict())) == before

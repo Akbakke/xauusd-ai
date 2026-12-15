@@ -166,14 +166,15 @@ def _preclip(model, output, hidden, truth, rms, scale):
     routed[UP] = original[UP] + delta
     h = hidden.detach().to(torch.float64)
     weights = {key: heads[key].weight.detach().to(torch.float64) for key in PRICE_KEYS}
-    expected_hidden = sum(routed[key] @ weights[key] for key in PRICE_KEYS)
-    hidden_magnitude = sum(original[key].abs() @ weights[key].abs() for key in PRICE_KEYS) + delta.abs() @ weights[UP].abs()
+    # Each native head takes its own M5 view. This retained gradient belongs to the UP input view.
+    expected_hidden = routed[UP] @ weights[UP]
+    hidden_magnitude = (original[UP].abs() + delta.abs()) @ weights[UP].abs()
     eps = torch.finfo(hidden.dtype).eps
 
-    def match(actual, expected, magnitude, terms):
+    def match(actual, expected, magnitude, terms, reason="CENTERED_UP_MECHANICS_PRECLIP_ORACLE"):
         frozen.need(actual is not None and bool(torch.isfinite(actual).all())
                     and bool(((actual.to(torch.float64) - expected).abs() <= (32 + 4 * terms) * eps * magnitude).all()),
-                    "CENTERED_UP_MECHANICS_PRECLIP_ORACLE")
+                    reason)
 
     for key in PRICE_KEYS:
         magnitude = original[key].abs()
@@ -181,7 +182,8 @@ def _preclip(model, output, hidden, truth, rms, scale):
             magnitude = magnitude + delta.abs()
         match(heads[key].weight.grad, routed[key].T @ h, magnitude.T @ h.abs(), len(hidden))
         match(heads[key].bias.grad, original[key].sum(dim=0), original[key].abs().sum(dim=0), len(hidden))
-    match(hidden.grad, expected_hidden, hidden_magnitude, len(targets.PRICE_FACT_HORIZONS))
+    match(hidden.grad, expected_hidden, hidden_magnitude, len(targets.PRICE_FACT_HORIZONS),
+          "CENTERED_UP_MECHANICS_PRECLIP_UP_VIEW_ORACLE")
     frozen.need(all(parameter.grad is None for name, parameter in model.named_parameters()
                     if name.startswith("readout.") and not name.startswith("readout.price_fact_heads.")),
                 "CENTERED_UP_MECHANICS_AUX0_AUXILIARY_GRADIENTS_ABSENT")

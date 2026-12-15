@@ -1939,8 +1939,8 @@ matches_bound_m5_first_hit_training() {
   local name="${5##*/}"
   name="${name%_PLAN.json}"
   if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
-    [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001 \
-      || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_001 ]] || return 1
+    [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
+      || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
   else
     [[ ( "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI)|M5_DIRECTION_PATH_(WARM|COLD|SCI)|M5_DIRECTION_FULL_DAY_(WARM|COLD|SCI)|M5_PRICE_FACT_FULL_DAY_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ \
       || "$name" =~ ^M5_PRICE_FACT_AUX0_(WARM|COLD|SCI)_20261212_001$ \

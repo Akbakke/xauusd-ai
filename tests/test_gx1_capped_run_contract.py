@@ -1806,7 +1806,7 @@ def test_centered_up_mechanics_exact_training_route(tmp_path: Path, variant: str
     evidence = tmp_path / "evidence"
     evidence.mkdir()
     role = "cold" if variant == "cold" else "warm"
-    name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_{role.upper()}_20261215_001"
+    name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_{role.upper()}_20261215_002"
     root = evidence / name
     plan = evidence / (name + "_PLAN.json")
     plan.write_text('{"test_only":true}\n')
