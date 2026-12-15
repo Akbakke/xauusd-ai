@@ -111,20 +111,13 @@ AUC på kjent, ikke-null side. Frys også uke- og horisontgrupper før
 utfall åpnes. Dette er en skåringskomponent. TRAIN-estimering og skår
 med historiske data krever separate, eksakte kilde- og planadmisjoner.
 
-TRAIN-referansen kan klargjøres uavhengig av senere utviklingskilde.
-V3-manifest `ca0012e5` teller 354 550 native M5-barer i 2021–2025.
-Prisoppgaven `477f23bc` binder like mange TRAIN-rader. Frosset
-normalisering `d9483e66` binder første og siste issue til henholdsvis
-3. januar 2021 kl. 23.05 og 31. desember 2025 kl. 22.00 UTC.
-Maksimal tilbakehorisont på 1 440 minutter ligger dermed innen
-TRAIN-kildeintervallet allerede ved første issue. En egen
-TRAIN-only admisjon kan prøve den opprinnelige prisfasitens
-`issue_ns`, `source_rows` og `issue_close_price` som lukket
-bakoverakse. Bekreft først fysisk hash, eksakte første/siste
-lukketid og full, sammenhengende kildeindeks mot den native
-TRAIN-aksen. Den metadata-baserte antallslikheten gir en
-preflight-kandidat. Den fysiske radpariteten må fortsatt bestå
-før betingede tellinger kan fryses.
+TRAIN-referansen er frosset i DATA `M5_PRICE_FACT_AUX0_TRAIN_PERSISTENCE_20261215_001`.
+RESULT `d1ec13c3`, forsegling `18034af7` og FINAL `b867e697`
+binder alle 354 550 verifiserte originale M5-rader i 2021–2025.
+Kjøringen leste bare den innrømmede TRAIN-prisfasiten med eksakt
+issue-/kildeindeks og lukkeprishash. Ingen modelloppdatering eller
+DEV-/TEST-lesing. Fryst persistens er klar som referanse når en
+separat, urørt utviklingskilde kvalifiserer.
 
 ## Prospektiv kilde, oppvarming og første issue
 

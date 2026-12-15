@@ -6,11 +6,13 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy: `AUX0_FROZEN_SIDE_READOUT_SCORE_COMPLETE`. FIT 003 og SCORE
-001 er arkivert og forbrukt. Begge brukte kilde `7b9ad0e68`.
-Hovedkjeden er frossent opptak FINAL `00229850` → TRAIN FIT FINAL
-`505c9835` → juni SCORE FINAL `9a70b2a3`. Siste TERMINAL `49085827`.
-Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+Policy: `AUX0_FROZEN_SIDE_READOUT_PERSISTENCE_COMPLETE`. FIT 003
+og juni SCORE 001 er forbrukt med kilde `7b9ad0e68`. Den matchede
+TRAIN-persistensen er også ferdig og forbrukt, kilde `01da059fd`.
+Hovedkjeden er opptak FINAL `00229850`, TRAIN FIT FINAL `505c9835`,
+juni SCORE FINAL `9a70b2a3` og persistens DATA FINAL `b867e697`.
+Siste TERMINAL `214f7809`. Ingen aktiv eller forberedt plan.
+Native trening og TEST er stengt.
 
 ### Frossen AUX0-retningsleser
 
@@ -86,23 +88,37 @@ gir ingen ren 2025-holdout. Et nytt historisk eksperiment med
 flere år eller epoker må matche oppdateringsbudsjett og frosne
 inputs separat.
 
-Den manglende matchende [pris-sidepersistensen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#matchet-persistens-for-aux0s-prisretning)
-er klargjort som ren komponent. Den bruker eksakt M5-bakoverfortegn
-ved de samme fem horisontene, TRAIN-betinget sideprior og uendret
-nonzero-logit. 35 avgrensede tester besto. Syntetisk kontroll dekker
-eksakte tidsendepunkter, UNKNOWN/EXACT_ZERO, uendret skåringsstøtte,
-prognose uten framtidsverdier og kontroll av frys.
-Manifest og normalisering viser samme 354 550-raders kandidat for
-pris-TRAIN, med hele bakovervinduet innen TRAIN allerede ved
-første issue. Neste uavhengig gjennomførbare steg er en eksakt
-TRAIN-only admisjon som verifiserer komplett native lukkeakse og
-fryser referansetellingene fra det eksisterende prisarkivet.
-DATA-ruten binder kun det opprinnelige TRAIN-prisarkivet. Offisielle
-V3-metadata, task, cert, normalisering og prisstatistikk bekrefter
-kildeindeks [826 029, 1 180 579) uten nyttelastlesing. 42 fokuserte
-tester besto. Den nye engangsplanen krever SOURCE, metadata-PREFLIGHT
-og fysisk akseparitet før referansen kan fryses.
-Retningsskår på urørte data krever fortsatt en egen egnet kilde.
+### Frossen kausal pris-sidepersistens
+
+[Referansen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#matchet-persistens-for-aux0s-prisretning)
+bruker eksakt M5-bakoverfortegn og betinget OPP-sannsynlighet på
+samme fem horisonter. DATA-plan `6c3936e9`, SOURCE `01f34b29`,
+PREFLIGHT `3cb3765b`, RESULT `d1ec13c3`, segl `18034af7`,
+TERMINAL `214f7809` og FINAL `b867e697` er verifisert.
+42 avgrensede tester og metadata-preflight med null payload besto.
+
+På den faktiske komplette TRAIN-aksen ble de 354 550 kildeindeksene
+[826 029, 1 180 579), klokke- og lukkeprishash matchet. Bare
+`PRICE_FACT_TARGETS.npz` ble åpnet. Kjøringen tok 11,00 s med
+2 649 051 136 B toppminne. Null nye optimizeroppdateringer,
+juniutfall eller TEST. UNKNOWN bakoverhistorikk bruker frossen
+TRAIN-sideprior. EXACT_ZERO er en egen prisstatus.
+
+| Minutter | Kjent ikke-null | Prior NLL | Persistens NLL | AUX0-leser NLL |
+|---:|---:|---:|---:|---:|
+| 5 | 352 220 | 0,69311144 | 0,69289274 | 0,69284109 |
+| 15 | 350 110 | 0,69306406 | 0,69273300 | 0,69268372 |
+| 60 | 338 775 | 0,69299060 | 0,69278877 | 0,69249527 |
+| 240 | 328 358 | 0,69256950 | 0,69256273 | 0,69173042 |
+| 1 440 | 281 441 | 0,69048348 | 0,69043477 | 0,68767097 |
+
+Betinget side-NLL på identisk TRAIN-støtte, utledet fra de frosne
+tellingene og leserens FIT-sertifikat. Støttevektet NLL over
+1 650 904 par er 0,69252080/0,69235286/0,69163446. Kort
+inkrementell TRAIN-gevinst over en enkel prisreferanse er liten
+ved +5/+15. Faste horisonter, priorsannsynligheter, leser og
+persistens beholdes ved en senere urørt skår. En slik skår
+venter fortsatt på kvalifisert fysisk TEST-disjunkt kilde.
 
 ### Vertskjede og parkert historisk kontroll
 
