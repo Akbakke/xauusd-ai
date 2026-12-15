@@ -97,6 +97,11 @@ pris-TRAIN, med hele bakovervinduet innen TRAIN allerede ved
 første issue. Neste uavhengig gjennomførbare steg er en eksakt
 TRAIN-only admisjon som verifiserer komplett native lukkeakse og
 fryser referansetellingene fra det eksisterende prisarkivet.
+DATA-ruten binder kun det opprinnelige TRAIN-prisarkivet. Offisielle
+V3-metadata, task, cert, normalisering og prisstatistikk bekrefter
+kildeindeks [826 029, 1 180 579) uten nyttelastlesing. 42 fokuserte
+tester besto. Den nye engangsplanen krever SOURCE, metadata-PREFLIGHT
+og fysisk akseparitet før referansen kan fryses.
 Retningsskår på urørte data krever fortsatt en egen egnet kilde.
 
 ### Vertskjede og parkert historisk kontroll
