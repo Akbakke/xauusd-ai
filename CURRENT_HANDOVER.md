@@ -76,6 +76,29 @@ kjente par). Siste 110 ga 0,68604 og 0,69029 (2 508 735 par).
 Det er lavere tap i den kronologiske treningsbanen. Armene
 så batchene på ulike steg, og målingen gjelder TRAIN.
 
+### AUX0 før første 2025-oppdatering
+
+Original FULL10-cursor 2 816 sluttet ved kanonisk batch 2 815.
+Første batch med start i 2025 var 2 955. Fem naturlige B96-forwards
+på de samme frosne TRAIN-panelene målte 97,59 % session/regime-masse,
+mot 24,19 % ved INITIAL og 98,88 % ved steg 3 328. Ved 2 816 var
+snitt P(OPP) 56,82 % og OPP-valget 100 % på 90 831 kjente par.
+AUC innen panel var 0,55138. Pooled AUC var 0,35868. Det femte
+panelet inneholder 2025-rader og inngår her som frossen diagnose.
+
+Metningen og OPP-kollapsen var til stede før optimizeroppdateringer
+på 2025-batcher. INITIAL og den frosne cursoren bruker fortsatt
+normalisering, priorer og tapsstatistikk tilpasset hele TRAIN, med
+2025 inkludert. De første 2 816 oppdateringenes årsaksbidrag er
+uavklart. Gateinngrepet ved senere cursorer lokaliserte det meste
+av det lærte OPP-skiftet i W·h etter gaten.
+
+127,51 s på capped CPU, topp 4,51 GiB. Fem fokuserte tester,
+480 forwardrader, tre innrømmede payloads, null optimizeroppdateringer,
+null DEV og null TEST. RESULT `e50e0427`, TERMINAL `8739beaa`,
+SOURCE `6ed10776` og FINAL `e978000f` er verifisert.
+Engangsadgangen er forbrukt.
+
 ### AUX0 før de siste 366 treningsstegene
 
 Frossen CPU-kontroll av de kronologiske AUX0-checkpointene

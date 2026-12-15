@@ -11,7 +11,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
+    "current_activity": "AUX0_PRE2025_FROZEN_TRAIN_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -3312,7 +3312,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the signed raw-prefix and archived-input parity diagnosis. Retrospective confirmation needs an admitted, untouched post-fit block with TEST-disjoint source membership and 252 usable D1 bars. Actual first-seen and publication evidence is required for prospective issuance. All fit, replay and trading gates are closed.",
+      "next_action": "Retain the completed AUX0 proof that session-gate saturation preceded 2025 optimizer batches and the signed raw-prefix parity. Retrospective confirmation needs an admitted, untouched post-fit block with TEST-disjoint membership and 252 usable D1 bars. Actual first-seen and publication evidence is required for prospective issuance. All fit, replay and trading gates are closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3343,7 +3343,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-14T16:01:00.338067+00:00",
+      "observed_utc": "2026-12-15T09:58:09.074874+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -3383,6 +3383,43 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/TERMINAL.json",
           "sha256": "52e4df3a457e45c3224b7aad89c5f6da89ab819a7b823e6aa8fec20e853e5469"
+        },
+        "training_authorized": false
+      },
+      "price_fact_aux0_pre2025_replay": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_FINAL.receipt.json",
+          "sha256": "e978000fc32bc1f32cf4115a491b415b3cda29046bf15c1744faeddd1ef2a7e3"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_SOURCE.receipt.json",
+          "sha256": "6ed1077620c6e1cf29ef7bc1036b5e1ad9c126422141300e6a9a10994cd8c74b"
+        },
+        "TEST_authorized": false,
+        "claimed_invocations": 1,
+        "completed_invocations": 1,
+        "execution_authorized": false,
+        "max_invocations": 1,
+        "observed_utc": "2026-12-15T09:58:09.074874+00:00",
+        "optimizer_updates": 0,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_PLAN.json",
+          "sha256": "073de730105a4461f643cc359cf53fdad866c0c95fb2c77576209ba5cacc0eb1"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_PREFLIGHT.json",
+          "sha256": "f29ad8970e5db1ed0293a326c53ba7473a5c273e5481f3d42d5fe28ba572300e"
+        },
+        "read_only_forwards": 5,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001/RESULT.json",
+          "sha256": "e50e042768d77b3e108757cde240974236f8acd7a4362eddf5469a3a9544ac58"
+        },
+        "status": "AUX0_PRE2025_FROZEN_TRAIN_COMPLETE",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001/TERMINAL.json",
+          "sha256": "8739beaa2af57a9f577b2869bf8864c6a86667e468a4c5114a72ae36fb9af489"
         },
         "training_authorized": false
       },
@@ -3764,7 +3801,7 @@
         },
         "training_authorized": false
       },
-      "status": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
+      "status": "AUX0_PRE2025_FROZEN_TRAIN_COMPLETE",
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -3911,16 +3948,16 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_RAW_INPUT_PREFIX_PARITY_20261214_003/TERMINAL.json",
-      "sha256": "799ae06e94b32b91e181aa35fa631956a55521f37581fe74dedf8ff03d8a3d99"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001/TERMINAL.json",
+      "sha256": "8739beaa2af57a9f577b2869bf8864c6a86667e468a4c5114a72ae36fb9af489"
     },
     "latest_terminal_evidence_gaps": [
-      "Independent prospective evidence and economic value remain unproven."
+      "Independent direction generalization and economic value remain unproven."
     ],
-    "latest_terminal_evidence_scope": "Exact raw V3 prefix rebuild through the final signed January 2026 B256 issue and comparison of the original five-timeframe and warm feature rows and contemporaneous state.",
+    "latest_terminal_evidence_scope": "Five natural read-only CPU forwards from the original chronological AUX0 TRAIN cursor 2816 before 2025 batches, on the fixed five TRAIN panels.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "frozen_raw_prefix_model_input_parity",
-    "observed_utc": "2026-12-14T16:01:00.338067+00:00",
+    "latest_terminal_role": "frozen_aux0_pre2025_train_gate",
+    "observed_utc": "2026-12-15T09:58:09.074874+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4048,7 +4085,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
+    "status": "AUX0_PRE2025_FROZEN_TRAIN_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -6910,6 +6947,43 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_pre2025_20261215_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_FINAL.receipt.json",
+      "sha256": "e978000fc32bc1f32cf4115a491b415b3cda29046bf15c1744faeddd1ef2a7e3"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_SOURCE.receipt.json",
+      "sha256": "6ed1077620c6e1cf29ef7bc1036b5e1ad9c126422141300e6a9a10994cd8c74b"
+    },
+    "TEST_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "max_invocations": 1,
+    "observed_utc": "2026-12-15T09:58:09.074874+00:00",
+    "optimizer_updates": 0,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_PLAN.json",
+      "sha256": "073de730105a4461f643cc359cf53fdad866c0c95fb2c77576209ba5cacc0eb1"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001_PREFLIGHT.json",
+      "sha256": "f29ad8970e5db1ed0293a326c53ba7473a5c273e5481f3d42d5fe28ba572300e"
+    },
+    "read_only_forwards": 5,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001/RESULT.json",
+      "sha256": "e50e042768d77b3e108757cde240974236f8acd7a4362eddf5469a3a9544ac58"
+    },
+    "status": "AUX0_PRE2025_FROZEN_TRAIN_COMPLETE",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PRE2025_20261215_001/TERMINAL.json",
+      "sha256": "8739beaa2af57a9f577b2869bf8864c6a86667e468a4c5114a72ae36fb9af489"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_sci_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -7821,14 +7895,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the signed raw-prefix and archived-input parity diagnosis. Retrospective confirmation needs an admitted, untouched post-fit block with TEST-disjoint source membership and 252 usable D1 bars. Actual first-seen and publication evidence is required for prospective issuance. All fit, replay and trading gates are closed.",
-  "observed_utc": "2026-12-14T16:01:00.338067+00:00",
+  "next_action": "Retain the completed AUX0 proof that session-gate saturation preceded 2025 optimizer batches and the signed raw-prefix parity. Retrospective confirmation needs an admitted, untouched post-fit block with TEST-disjoint membership and 252 usable D1 bars. Actual first-seen and publication evidence is required for prospective issuance. All fit, replay and trading gates are closed.",
+  "observed_utc": "2026-12-15T09:58:09.074874+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
+  "status": "AUX0_PRE2025_FROZEN_TRAIN_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
