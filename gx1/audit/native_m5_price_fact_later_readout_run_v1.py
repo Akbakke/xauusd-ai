@@ -1,4 +1,4 @@
-"""One-use CPU data and score stages for the frozen AUX0 January–May comparison."""
+"""One-use CPU stages for the frozen AUX0 January–May comparison."""
 
 import argparse
 from dataclasses import dataclass
@@ -24,7 +24,7 @@ from gx1.audit import native_m5_price_fact_order_host_v1 as host
 @dataclass(frozen=True)
 class Stage:
     name: str
-    output: str
+    output: str | None
 
     @property
     def key(self):
@@ -56,6 +56,8 @@ class Stage:
 
 DATA = Stage("M5_PRICE_FACT_AUX0_LATER_PERSISTENCE_DATA_20261215_001", "CAUSAL_PACKET.npz")
 SCORE = Stage("M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_002", "FORECAST.npz")
+ATTRIBUTE = Stage("M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001", None)
+STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -106,7 +108,12 @@ def need(ok, detail):
 
 
 def source_refs(stage):
-    leaves = SOURCES_DATA + (SOURCES_SCORE if stage == SCORE else ())
+    leaves = SOURCES_DATA + (SOURCES_SCORE if stage != DATA else ())
+    if stage == ATTRIBUTE:
+        leaves += (
+            "gx1/audit/native_m5_price_fact_causal_state_attribution_v1.py",
+            "tests/test_native_m5_price_fact_causal_state_attribution_v1.py",
+        )
     return [host.file_ref(host.REPO / leaf) for leaf in leaves]
 
 
@@ -199,6 +206,27 @@ def score_metadata(inputs, metadata, parents, q):
     return inputs, values, (*parents, *refs, readout.PERSISTENCE_STATS, previous, failed_final, failed["plan"]), previous
 
 
+def attribution_inputs():
+    prior = ref(SCORE.root / "TERMINAL.json",
+                "4188f8e65eb57b5948f12fc7fc32141db638fd4cb6eb3caf530f8e2758e56e36")
+    final = ref(archive.archive_paths("FINAL", name=SCORE.name)[2],
+                "a73e57c88e7ec5a1c9b7d4180dcdb2542d3e4d30fa155b6b93fae4dd0e554ebb")
+    result, members, parents = source_receipts(SCORE.name, prior, final)
+    sealed = host.read(result["forecast"], SCORE.root / "FORECAST.json")
+    score_plan = host.read(result["plan"], SCORE.plan)
+    prediction = sealed["prediction"]
+    native = score_plan["inputs"]["native_close"]
+    need(sealed["prediction"] == result["prediction"] and sealed["claim"] == result["claim"]
+         and sealed["plan"] == result["plan"] and sealed["rows"] == result["score"]["rows"] == 28335
+         and sealed["outcome_payload_opens"] == 0 and native["path"] not in sealed["paths_before_outcomes"]
+         and all(members.get(ref["path"]) == ref["sha256"] for ref in (result["forecast"], prediction["arrays"])),
+         "AUTHENTIC_PRIOR_FORECAST_BEFORE_OUTCOME")
+    metadata = {"score_metadata": score_plan["metadata"], "forecast_headers": prediction["array_headers"],
+                "reference": result["score"]}
+    return {"forecast": prediction["arrays"], "native_close": native}, metadata, (
+        *parents, result["forecast"], readout.PERSISTENCE_MANIFEST), prior
+
+
 def plan_document(stage):
     from gx1.audit import native_m5_price_fact_later_persistence_work_v1 as data
 
@@ -207,18 +235,24 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    inputs, metadata, parents, predecessor = capture_inputs()
+    if stage == ATTRIBUTE:
+        from gx1.audit import native_m5_price_fact_causal_state_attribution_v1 as attribution
+
+        inputs, metadata, parents, predecessor = attribution_inputs()
+        attribution.prepare(inputs, metadata)
+    else:
+        inputs, metadata, parents, predecessor = capture_inputs()
     if stage == SCORE:
         from gx1.audit import native_m5_price_fact_later_score_work_v1 as compare
 
         inputs, metadata, parents, predecessor = score_metadata(inputs, metadata, parents, q)
         compare.prepare(inputs, metadata)
-    else:
+    elif stage == DATA:
         data.prepare(inputs, metadata)
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
     return {"name": stage.name, "source_commit": q["source_commit"], "source_qualification": qualified,
             "sources": q["sources"], "previous_terminal": predecessor, "parents": list(parents),
-            "inputs": inputs, "metadata": metadata, "output_root": str(stage.root), "output_names": [stage.output],
+            "inputs": inputs, "metadata": metadata, "output_root": str(stage.root), "output_names": [] if stage.output is None else [stage.output],
             "execution": {"class": "audit", "memory": "4G", "swap": "512M", "CUDA_VISIBLE_DEVICES": ""},
             "rows": 28335, "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
 
@@ -308,7 +342,7 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and proof["capture_members_decoded"] == ["issue_ns", "source_rows"], "CAUSAL_PACKET_WITHOUT_OUTCOMES")
             output = npz._publish_direction_path_npz(stage.root, stage.output, packet)
             body = {"packet": output, "causal_proof": proof, "forward_price_lookups": proof["forward_endpoint_lookups"]}
-        else:
+        elif stage == SCORE:
             from gx1.audit import native_m5_price_fact_later_score_work_v1 as compare
 
             seal, output, packet = freeze_forecast(stage, binding, claim, guard, inputs, metadata)
@@ -319,8 +353,21 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["axis_proof"] == metadata["capture_axis"]
                  and set(report["pooled"]) == set(compare.UP_ARMS) | {"full_prior"}, "EXACT_PAIRED_SCORE")
             body = {"forecast": seal, "prediction": output, "score": report}
+        else:
+            from gx1.audit import native_m5_price_fact_causal_state_attribution_v1 as attribution
+
+            guard["active_inputs"] = [inputs["forecast"]["path"]]
+            forecasts = attribution.prepare_forecast(inputs["forecast"], metadata)
+            need(set(guard["physical_payload_opens"]) == {inputs["forecast"]["path"]}
+                 and not guard["denied_attempts"] and not FIREWALL["denied_attempts"], "CONSUMED_FORECAST_ONLY")
+            guard["active_inputs"] = [inputs["native_close"]["path"]]
+            report = attribution.attribute(inputs["native_close"], metadata, forecasts)
+            need(report["rows"] == plan["rows"] and report["fit_calls"] == report["optimizer_updates"] == 0
+                 and report["test_data_used"] is False, "EXACT_STATE_ATTRIBUTION")
+            body = {"attribution": report}
         guard["enabled"] = False
-        expected = {ref["path"] for ref in plan["inputs"].values()} | {str(stage.root / stage.output)}
+        expected = {ref["path"] for ref in plan["inputs"].values()}
+        expected.update(str(stage.root / name) for name in plan["output_names"])
         need(set(guard["physical_payload_opens"]) == expected and not guard["denied_attempts"]
              and not FIREWALL["denied_attempts"] and host.file_ref(host.POLICY) == policy_ref
              and plan == plan_document(stage), "EXACT_PAYLOAD_AND_SOURCE_BOOKENDS")
@@ -355,9 +402,10 @@ def finish(stage, binding, policy_ref, lane, guard):
     if terminal["status"] == "COMPLETE":
         result = host.read(terminal["result"])
         refs.append(terminal["result"])
-        output = result["packet" if stage == DATA else "prediction"]["arrays"]
-        need(output["path"] == str(stage.root / stage.output), "EXACT_FINAL_OUTPUT")
-        refs.append(output)
+        if stage.output is not None:
+            output = result["packet" if stage == DATA else "prediction"]["arrays"]
+            need(output["path"] == str(stage.root / stage.output), "EXACT_FINAL_OUTPUT")
+            refs.append(output)
     if stage == SCORE and (stage.root / "FORECAST.json").is_file():
         seal = host.file_ref(stage.root / "FORECAST.json")
         forecast = host.read(seal)
@@ -370,10 +418,10 @@ def finish(stage, binding, policy_ref, lane, guard):
 
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("stage", choices=("data", "score"))
+    parser.add_argument("stage", choices=tuple(STAGES))
     parser.add_argument("phase", choices=("plan", "SOURCE", "preflight", "run", "FINAL"))
     args = parser.parse_args()
-    stage, phase = (DATA if args.stage == "data" else SCORE), args.phase
+    stage, phase = STAGES[args.stage], args.phase
     need(Path(sys.executable).absolute() == host.REPO / ".venv/bin/python", "CANONICAL_PYTHON")
     cap = host.capped()
     if phase == "plan":
