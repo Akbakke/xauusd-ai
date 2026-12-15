@@ -2213,7 +2213,10 @@ configure_frozen_sequence_cuda_probe() {
       output+=M5_FROZEN_TURN_ISSUE_PARITY_20261214_001 ;;
     gx1.audit.native_m5_price_fact_frozen_side_cuda_capture_run_v1)
       local full_output="${output}M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001"
-      if [[ "${5:-}" == "${full_output}_PLAN.json" ]]; then
+      local later_output="${output}M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
+      if [[ "${5:-}" == "${later_output}_PLAN.json" ]]; then
+        output="$later_output"
+      elif [[ "${5:-}" == "${full_output}_PLAN.json" ]]; then
         output="$full_output"
         max_wall_seconds=2400
         model_max_wall_seconds=2370

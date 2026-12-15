@@ -1,4 +1,4 @@
-"""Signed, one-use CUDA parity and timing witness for the frozen AUX0 price input."""
+"""Signed, one-use CUDA captures of the frozen AUX0 direction representation."""
 
 import argparse
 from dataclasses import dataclass
@@ -32,6 +32,7 @@ CPU_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_WITNESS_20261215_001"
 B96 = frozen.contract.BATCH_ROWS
 TRAIN_ROWS = 354550
 JUNE_ROWS = frozen.contract.REGISTERED_ROWS
+LATER_ROWS = 28335
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ class Capture:
     key: str
     full: bool
     limits: dict
+    later: bool = False
 
     @property
     def root(self):
@@ -70,6 +72,8 @@ class Capture:
 
     @property
     def rows(self):
+        if self.later:
+            return {"later": LATER_ROWS}
         return {"train": TRAIN_ROWS, "june": JUNE_ROWS} if self.full else {"witness": 6 * B96}
 
     @property
@@ -78,10 +82,12 @@ class Capture:
 
     @property
     def outputs(self):
-        return {role: role.upper() + "_HIDDEN.npz" if self.full else "HIDDEN.npz" for role in self.rows}
+        return {role: role.upper() + "_HIDDEN.npz" if self.full or self.later else "HIDDEN.npz" for role in self.rows}
 
     @property
     def predecessor(self):
+        if self.later:
+            return LATER_PREDECESSOR
         return GPU_REFS if self.full else CPU_REFS
 
 
@@ -90,6 +96,9 @@ WITNESS = Capture("M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001",
 FULL = Capture("M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001",
                "aux0_frozen_price_side_cuda_full_capture", True,
                {**LIMITS, "MAX_WALL_SECONDS": 2400, "MODEL_MAX_WALL_SECONDS": 2370})
+
+LATER = Capture("M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001",
+                "aux0_frozen_price_side_cuda_later_capture", False, LIMITS, later=True)
 
 CPU_REFS = {
     "plan": {"path": str(host.EVIDENCE / (CPU_NAME + "_PLAN.json")),
@@ -111,12 +120,48 @@ GPU_REFS = {
 }
 
 
+LATER_PREDECESSOR = {
+    "plan": {"path": str(host.EVIDENCE / "M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001_PLAN.json"),
+             "sha256": "ff9361aa7113cac1c4b8bf5d7f9ebb9de67f38aa7eff8df3c1dac538eef248ce"},
+    "terminal": {"path": str(host.EVIDENCE / "M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001" / "TERMINAL.json"),
+                 "sha256": "ca07f17d79394a91231cdb60188a579bebbc8ad24a7d4bfa72b3d4911190fe67"},
+    "final": {"path": str(archives.archive_paths("FINAL", name="M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001")[2]),
+              "sha256": "2517892e248f88d62848abd270bcb44562e1aabc02db2af16f1a321ae43377e7"},
+}
+FULL_PARITY = {
+    "plan": {"path": str(FULL.plan), "sha256": "5520953ae0d1397d28fad06678cfd2d5e50881648624ecef21045d660a676e10"},
+    "terminal": {"path": str(FULL.root / "TERMINAL.json"),
+                 "sha256": "b0f65b4f991a138013f764bbf20d50a3dfebe404bd708a72c904591d43513906"},
+    "final": {"path": str(archives.archive_paths("FINAL", name=FULL.name)[2]),
+              "sha256": "002298505b3675d74ee5d8dd7107db609fe1dc672baf7d4928cb1c4ecd836b5a"},
+}
+LATER_AXIS = {
+    "later_axis_result": {
+        "path": str(host.EVIDENCE / "M5_FULL_DAY_LATER_TARGETS_20261214_001" / "RESULT.json"),
+        "sha256": "7b6042d95133bb7129b72818b42ee1b48326dd9c19b2297095645b2de4046281",
+    },
+    "later_axis_terminal": {
+        "path": str(host.EVIDENCE / "M5_FULL_DAY_LATER_TARGETS_20261214_001" / "TERMINAL.json"),
+        "sha256": "6f3ca338f248b5797e839fe9208595e7737059df3f4a3d7ba60c93a7594d15f3",
+    },
+}
+LATER_AUX0_RESULT = {
+    "path": str(host.EVIDENCE / "M5_PRICE_FACT_AUX0_SCI_20261212_005" / "RESULT.json"),
+    "sha256": "ee1ca61783b78f89709bbc8555c6188a6d1206a9ffa89db3d6c598fa17fc9be3",
+}
+
+LATER_POSTBOOT = {
+    "path": str(host.EVIDENCE / "GX1_OPERATOR_RESTART_20261215T175828Z" / "POSTBOOT.json"),
+    "sha256": "4ab028c77a77aa2b3cb59791c99b62b372e81214c4191ab59ad3efc67f96fa80",
+}
+
+
 def require(ok, detail):
     if not ok:
         raise ValueError("AUX0_SIDE_CUDA_" + detail)
 
 
-def source_refs(cpu):
+def source_refs(cpu, job=WITNESS):
     extra = (
         "gx1/audit/native_m5_price_fact_frozen_side_cuda_capture_run_v1.py",
         "gx1/audit/native_m5_price_fact_frozen_side_cuda_capture_v1.py",
@@ -128,6 +173,13 @@ def source_refs(cpu):
         "scripts/gx1_host_telemetry_bridge_query.sh",
         "tests/test_gx1_capped_run_contract.py",
     )
+    if job.later:
+        extra += (
+            "gx1/audit/native_m5_price_fact_aux0_later_capture_work_v1.py",
+            "gx1/audit/native_m5_frozen_sequence_cache_axes_v1.py",
+            "tests/test_native_m5_price_fact_aux0_later_capture_work_v1.py",
+            "scripts/gx1_capped_run.sh",
+        )
     refs = {ref["path"]: host.file_ref(Path(ref["path"])) for ref in cpu["sources"]}
     require(all(refs[ref["path"]] == ref for ref in cpu["sources"]
                 if Path(ref["path"]).is_relative_to(host.REPO / "gx1/models")
@@ -137,7 +189,50 @@ def source_refs(cpu):
     return list(refs.values())
 
 
+def later_plan_document(job):
+    commit = host.git("rev-parse", "HEAD")
+    host.head_clear(commit)
+    cpu = host.read(CPU_REFS["plan"])
+    terminal = host.read(FULL_PARITY["terminal"])
+    parity = host.read(terminal["result"])
+    predecessor = host.read(job.predecessor["terminal"])
+    require(predecessor["status"] == terminal["status"] == "COMPLETE"
+            and predecessor["plan"] == job.predecessor["plan"]
+            and terminal["plan"] == parity["plan"] == FULL_PARITY["plan"]
+            and all(row["test_data_used"] is False for row in (predecessor, terminal, parity))
+            and terminal["source_unchanged"] is True
+            and parity["measured"]["exact_archived_june_cuda_logits"] is True
+            and parity["measured"]["exact_backbone_and_up_input_bytes"] is True, "EXACT_LATER_PARENT_PARITY")
+    qref, runtime = host.file_ref(job.qualification), host.file_ref(job.runtime)
+    q, live = host.read(qref), host.read(runtime)
+    core.future_cuda_require_runtime(live)
+    boot = host.read(LATER_POSTBOOT)
+    require(boot["status"] == "PASS_NEW_PHYSICAL_BOOT_AND_IDLE" and host.advances(boot["before"], boot["after"])
+            and all(boot["after"][key] == live[key] for key in ("physical_windows_boot_id", "wsl_boot_id")),
+            "LATER_SAME_VERIFIED_BOOT")
+    sources = source_refs(cpu, job)
+    require(q["source_commit"] == live["source_commit"] == commit and q["real_payloads_opened"] is False
+            and q["focused_tests_passed"] > 0 and q["signed_shell_route_tests_passed"] is True
+            and q["sources"] == sources, "EXACT_CUDA_SOURCE_AND_RUNTIME")
+    inputs = {key: cpu["inputs"][key] for key in
+              ("aux0_plan", "aux0_checkpoint_receipt", "aux0_checkpoint", "feature_archive")}
+    inputs.update(LATER_AXIS, aux0_result=LATER_AUX0_RESULT)
+    scope = {"forwards": job.forwards, "rows": LATER_ROWS, "batch_rows": B96, "tail_rows": LATER_ROWS % B96,
+             "lower_inclusive": "2026-01-01T00:00:00Z", "upper_exclusive": "2026-06-01T00:00:00Z",
+             "month_maturity_minutes": 1440, "outcomes_allowed": False, "fit_authorized": False,
+             "TEST_authorized": False, "captures": job.outputs}
+    return {"name": job.name, "source_commit": commit, "source_qualification": qref, "sources": sources,
+            "runtime_proof": runtime, "metadata": {"runtime": live}, "predecessor": job.predecessor,
+            "reference_result": terminal["result"], "prior_parity": FULL_PARITY, "postboot": LATER_POSTBOOT,
+            "inputs": inputs,
+            "output_root": str(job.root), "output_names": list(job.outputs.values()), "scope": scope,
+            "execution": {"class": "trainer", "memory": "20G", "swap": "512M", "guard_limits": job.limits},
+            "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
+
+
 def plan_document(job=WITNESS):
+    if job.later:
+        return later_plan_document(job)
     commit = host.git("rev-parse", "HEAD")
     host.head_clear(commit)
     cpu = host.read(CPU_REFS["plan"])
@@ -248,6 +343,8 @@ def run(binding, preflight, job=WITNESS):
     import torch
 
     from gx1.audit import native_m5_price_fact_frozen_side_cuda_capture_v1 as worker
+    if job.later:
+        from gx1.audit import native_m5_price_fact_aux0_later_capture_work_v1 as worker
     from gx1.audit.native_m5_full_direction_study_v1 import _publish_direction_path_npz
 
     require(not FIREWALL["denied_attempts"] and sys.dont_write_bytecode
@@ -262,14 +359,20 @@ def run(binding, preflight, job=WITNESS):
     lane = policy_binding(host.read(policy_ref), binding, active=not preflight, job=job)
     archives.archive_verified(lane["SOURCE_backup"], binding, "SOURCE", name=job.name)
     reference = job.predecessor
-    archives.archive_verified(reference["final"], reference["plan"], "FINAL",
-                              name=WITNESS.name if job.full else CPU_NAME)
+    if job.later:
+        # Verify immutable receipt metadata only. The archived June and TRAIN binaries stay closed.
+        host.read(reference["final"])
+        host.read(FULL_PARITY["final"])
+    else:
+        archives.archive_verified(reference["final"], reference["plan"], "FINAL",
+                                  name=WITNESS.name if job.full else CPU_NAME)
     guard = frozen._price_fact_dev_payload_guard(plan)
     inputs = {key: value for key, value in plan["inputs"].items() if key != "reference_capture"}
     prepared = worker.prepare(inputs)
     live = core.collect_future_cuda_runtime_metadata()
     core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
-    archived_runtime = prepared["restore_plan"]["metadata"]["runtime"]
+    archived_runtime = (host.read(plan["reference_result"])["runtime"] if job.later
+                        else prepared["restore_plan"]["metadata"]["runtime"])
     require(all(live[key] == archived_runtime[key] for key in ("gpu", "library_versions")),
             "MATCHED_ARCHIVED_JUNE_NUMERICAL_RUNTIME")
     power_scope = {"plan_value": plan, "live_runtime": live}
@@ -298,36 +401,54 @@ def run(binding, preflight, job=WITNESS):
              patch.object(torch.autograd, "backward", _forbid_update), \
              patch.object(torch.autograd, "grad", _forbid_update), \
              patch.object(torch.Tensor, "backward", _forbid_update):
-            if job.full:
+            if job.later:
+                measured, arrays = worker.capture(inputs, runtime=live)
+                cohorts = {"later": arrays}
+            elif job.full:
                 measured, cohorts = worker.capture_full(inputs, runtime=live)
             else:
                 measured, arrays = worker.capture(inputs, runtime=live)
                 cohorts = {"witness": arrays}
-        counts = measured["counts"]
-        require(counts["NN_forwards"] == counts["provider_packet_gathers"] == job.forwards
-                and counts["forward_rows"] == sum(job.rows.values()) and measured["exact_backbone_and_up_input_bytes"] is True
-                and all(measured[key] == 0 for key in ("updates", "optimizer_constructions", "fit_calls",
-                                                       "june_outcome_arrays_decoded"))
-                and measured["exact_archived_june_cuda_logits"] is measured["cuda_initialized"] is True
-                and measured["test_data_used"] is False and set(cohorts) == set(job.rows)
-                and all(len(cohorts[key]["hidden"]) == n for key, n in job.rows.items()), "EXACT_CAPTURE_WORK")
-        if job.full:
-            require(measured["june_archive_logits_checked_rows"] == JUNE_ROWS
-                    and all(measured["cohorts"][role]["rows"] == rows
-                            and measured["cohorts"][role]["tail_rows"] == rows % B96
-                            for role, rows in job.rows.items()), "ALL_MATURE_AXES_AND_JUNE_PARITY")
-        reference_result = host.read(plan["reference_result"])
-        packets = comparable_packets(cohorts, plan["scope"]["train_panel_batches"]) if job.full else cohorts["witness"]
-        difference = compare_capture(packets, plan["inputs"]["reference_capture"],
-                                     reference_result["capture"]["array_headers"], exact=job.full)
+        if job.later:
+            counts = measured["counts"]
+            require(counts["NN_forwards"] == counts["provider_packet_gathers"] == job.forwards
+                    and counts["forward_rows"] == measured["rows"] == LATER_ROWS
+                    and measured["tail_rows"] == LATER_ROWS % B96 and measured["batch_rows"] == B96
+                    and measured["exact_backbone_and_up_input_bytes"] is measured["same_forward_original_price_logits"]
+                    is measured["cuda_initialized"] is True and measured["test_data_used"] is False
+                    and all(measured[key] == 0 for key in ("updates", "optimizer_constructions", "fit_calls",
+                                                           "target_arrays_decoded", "june_outcome_arrays_decoded"))
+                    and arrays["hidden"].shape == (LATER_ROWS, 128)
+                    and all(arrays[key].shape == (LATER_ROWS, len(worker.PRICE_FACT_HORIZONS))
+                            for key in worker.PRICE_LOGITS), "EXACT_LATER_CAPTURE_WORK")
+            difference = None
+        else:
+            counts = measured["counts"]
+            require(counts["NN_forwards"] == counts["provider_packet_gathers"] == job.forwards
+                    and counts["forward_rows"] == sum(job.rows.values()) and measured["exact_backbone_and_up_input_bytes"] is True
+                    and all(measured[key] == 0 for key in ("updates", "optimizer_constructions", "fit_calls",
+                                                           "june_outcome_arrays_decoded"))
+                    and measured["exact_archived_june_cuda_logits"] is measured["cuda_initialized"] is True
+                    and measured["test_data_used"] is False and set(cohorts) == set(job.rows)
+                    and all(len(cohorts[key]["hidden"]) == n for key, n in job.rows.items()), "EXACT_CAPTURE_WORK")
+            if job.full:
+                require(measured["june_archive_logits_checked_rows"] == JUNE_ROWS
+                        and all(measured["cohorts"][role]["rows"] == rows
+                                and measured["cohorts"][role]["tail_rows"] == rows % B96
+                                for role, rows in job.rows.items()), "ALL_MATURE_AXES_AND_JUNE_PARITY")
+            reference_result = host.read(plan["reference_result"])
+            packets = comparable_packets(cohorts, plan["scope"]["train_panel_batches"]) if job.full else cohorts["witness"]
+            difference = compare_capture(packets, plan["inputs"]["reference_capture"],
+                                         reference_result["capture"]["array_headers"], exact=job.full)
         published = {key: _publish_direction_path_npz(job.root, name, cohorts[key])
                      for key, name in job.outputs.items()}
-        capture = published if job.full else published["witness"]
+        capture = published if job.full else published["later" if job.later else "witness"]
         # Audit hooks stay installed through runtime exit. The binary set is closed after capture.
         guard["enabled"] = False
         end_power = guards._native_ta_accuracy_bias_evaluation_power_proof(power_scope)
         expected_opens = {plan["inputs"][key]["path"] for key in worker.PAYLOAD_KEYS}
-        expected_opens.add(plan["inputs"]["reference_capture"]["path"])
+        if not job.later:
+            expected_opens.add(plan["inputs"]["reference_capture"]["path"])
         expected_opens.update(str(job.root / name) for name in job.outputs.values())
         require(core.physical_windows_boot_id() == live["physical_windows_boot_id"]
                 and Path("/proc/sys/kernel/random/boot_id").read_text().strip() == live["wsl_boot_id"]
@@ -336,7 +457,8 @@ def run(binding, preflight, job=WITNESS):
                 and host.file_ref(job.plan) == binding and plan == plan_document(job), "SIGNED_SOURCE_PAYLOAD_RUNTIME_BOOKENDS")
         result = host.publish(job.root / "RESULT.json", {"plan": binding, "claim": claim, "capture": capture,
                               "measured": measured, "max_abs_reference_hidden_difference": difference,
-                              "reference": "CUDA_witness" if job.full else "CPU_witness",
+                              "reference": ("archived_CUDA_parity_metadata" if job.later
+                                            else "CUDA_witness" if job.full else "CPU_witness"),
                               "power_proof_before": initial_power, "power_proof_after": end_power,
                               "payload_guard": guard, "runtime": live, "test_data_used": False,
                               "job_seconds": time.monotonic() - start})
@@ -364,6 +486,8 @@ def archive_phase(binding, label, job=WITNESS):
     if label == "SOURCE":
         refs = [binding, plan["source_qualification"], plan["runtime_proof"], *plan["sources"],
                 *job.predecessor.values(), plan["reference_result"]]
+        if job.later:
+            refs.extend([*FULL_PARITY.values(), *LATER_AXIS.values(), LATER_AUX0_RESULT, LATER_POSTBOOT])
     else:
         require(label == "FINAL", "ARCHIVE_LABEL")
         term_ref = host.file_ref(job.root / "TERMINAL.json")
@@ -391,7 +515,7 @@ def main():
     parser.add_argument("--plan-sha256", required=True)
     parser.add_argument("--preflight", action="store_true")
     args = parser.parse_args()
-    jobs = {job.plan: job for job in (WITNESS, FULL)}
+    jobs = {job.plan: job for job in (WITNESS, FULL, LATER)}
     require(args.plan_json in jobs and re.fullmatch("[0-9a-f]{64}", args.plan_sha256), "EXACT_PLAN")
     job = jobs[args.plan_json]
     print(run({"path": str(job.plan), "sha256": args.plan_sha256}, args.preflight, job), flush=True)
