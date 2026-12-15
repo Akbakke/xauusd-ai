@@ -83,6 +83,49 @@ gi ny kronologisk utviklingsevidens med et annet mål.
 Urørt bekreftelse av GX1 krever en avsatt periode uten
 tidligere skåring. Ingen slik blokk er kvalifisert.
 
+### Matchet persistens for AUX0s prisretning
+
+AUX0s prisfakta har samme fem beregningshorisonter som SIDE-kjernen
+og egen råprisfasit. Persistens for den dynamiske retningsstaten
+bruker en annen fasit. Prisreferansen bruker fortegnet på
+`C(t) - C(t-h)` ved hver bundne horisont, med eksakt lukket native
+M5-pris ved begge endepunkter. Lik pris gir EXACT_ZERO. Manglende
+`t-h` gir UNKNOWN. Et indre gap endrer ikke verdien av et observert
+endepunkt. Referanseprognosen kan publiseres før skåringsfasiten
+åpnes.
+
+For hver horisont og bakovertilstand fryses sannsynligheten for
+OPP blant kjente, ikke-null prisutfall på den originale TRAIN-aksen.
+Bruk `(OPP + p) / (kjent_ikke_null + 1)`, der `p` er horisontens
+frosne Laplace-utjevnede TRAIN-sideprior. UNKNOWN får akkurat `p`.
+Registrer støtte og frys sannsynlighetene før senere skåring.
+Tilstanden ved utstedelse styrer prognosen. Kjent framtidsutfall
+styrer skåringsmasken for alle armer, inkludert utstedelser med
+ukjent bakovertilstand.
+
+[Den kausale prisreferansen](../gx1/audit/native_m5_price_fact_persistence_v1.py)
+lar AUX0s nonzero-logit stå og erstatter bare de fem valgte
+UP-logittene. Bruk samme støtte, FULL TRAIN-prior, matchet sideprior,
+AUX0-hode, frossen leser og persistens for ternær log loss/Brier og
+AUC på kjent, ikke-null side. Frys også uke- og horisontgrupper før
+utfall åpnes. Dette er en skåringskomponent. TRAIN-estimering og skår
+med historiske data krever separate, eksakte kilde- og planadmisjoner.
+
+TRAIN-referansen kan klargjøres uavhengig av senere utviklingskilde.
+V3-manifest `ca0012e5` teller 354 550 native M5-barer i 2021–2025.
+Prisoppgaven `477f23bc` binder like mange TRAIN-rader. Frosset
+normalisering `d9483e66` binder første og siste issue til henholdsvis
+3. januar 2021 kl. 23.05 og 31. desember 2025 kl. 22.00 UTC.
+Maksimal tilbakehorisont på 1 440 minutter ligger dermed innen
+TRAIN-kildeintervallet allerede ved første issue. En egen
+TRAIN-only admisjon kan prøve den opprinnelige prisfasitens
+`issue_ns`, `source_rows` og `issue_close_price` som lukket
+bakoverakse. Bekreft først fysisk hash, eksakte første/siste
+lukketid og full, sammenhengende kildeindeks mot den native
+TRAIN-aksen. Den metadata-baserte antallslikheten gir en
+preflight-kandidat. Den fysiske radpariteten må fortsatt bestå
+før betingede tellinger kan fryses.
+
 ## Prospektiv kilde, oppvarming og første issue
 
 Den eksisterende dataeieren må levere en hashbundet, uforanderlig

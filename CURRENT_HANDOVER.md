@@ -71,6 +71,34 @@ etter oppvarming med dagens TEST-grense. Selv alle kalenderdøgn fra
 1. juli til 15. desember gir høyst 168. Kilden må ha fysisk TEST-
 eksklusjon for oppvarming, inputs og utfall. V4 og TEST er forseglet.
 
+Etterkontroll av arkiverte AUC-par viser at +5/+15/+60 minutter
+fortsatt har AUC 0,509841 innad i uke og horisont uten første juniuke,
+mot 0,494099 for original og priorens 0,5 (4 221 479 par).
++240/+1 440 minutter får henholdsvis 0,451580 og 0,489982 på
+samme ukeutelatelse. Dette er en følsomhetsmåling på gjenbrukt DEV,
+og alle fem horisonter beholdes i neste forhåndsbundne kontroll.
+Arkivet har samlet proper score og ukeverdier, så denne
+rangreduksjonen måler ikke proper score på kortsettet.
+
+Cursor 2 816 har eldre optimizersteg, mens normalisering, priorer
+og tapsstatistikk fortsatt bruker hele TRAIN gjennom 2025. Den
+gir ingen ren 2025-holdout. Et nytt historisk eksperiment med
+flere år eller epoker må matche oppdateringsbudsjett og frosne
+inputs separat.
+
+Den manglende matchende [pris-sidepersistensen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md#matchet-persistens-for-aux0s-prisretning)
+er klargjort som ren komponent. Den bruker eksakt M5-bakoverfortegn
+ved de samme fem horisontene, TRAIN-betinget sideprior og uendret
+nonzero-logit. 35 avgrensede tester besto. Syntetisk kontroll dekker
+eksakte tidsendepunkter, UNKNOWN/EXACT_ZERO, uendret skåringsstøtte,
+prognose uten framtidsverdier og kontroll av frys.
+Manifest og normalisering viser samme 354 550-raders kandidat for
+pris-TRAIN, med hele bakovervinduet innen TRAIN allerede ved
+første issue. Neste uavhengig gjennomførbare steg er en eksakt
+TRAIN-only admisjon som verifiserer komplett native lukkeakse og
+fryser referansetellingene fra det eksisterende prisarkivet.
+Retningsskår på urørte data krever fortsatt en egen egnet kilde.
+
 ### Vertskjede og parkert historisk kontroll
 
 Operatørbestilt omstart 62 → 63 er verifisert i `a708ea88`. FIT 001
