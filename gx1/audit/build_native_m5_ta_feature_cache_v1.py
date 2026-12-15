@@ -315,13 +315,22 @@ def load_snapshot(snapshot_ref):
 
 
 
-def project_technical_only_snapshot(parent_snapshot_ref, *, native_m5, source_binding):
+def project_technical_only_snapshot(parent_snapshot_ref, *, native_m5, source_binding, allow_legacy_cot=False):
     """Project authenticated cached TA; recompute only the four native D1 fields.
 
     This helper owns no publication, policy, launch or model construction. The
     caller must use the canonical capped producer and bind all physical inputs.
     """
     parent = _decode_snapshot_surfaces(parent_snapshot_ref)
+    if allow_legacy_cot:
+        current = features.native_m5_feature_provider_contract()
+        legacy = cot_legacy_provider(current)
+        need(parent['provider_contract'] == legacy
+            and parent['macro_binding']['contract'] == legacy['macro_contract'],
+            'TECHNICAL_ONLY_EXACT_LEGACY_COT_PARENT')
+        # An exact COT-only metadata difference is immaterial after all macro
+        # data and masks are discarded by the technical projection.
+        parent = {**parent, 'provider_contract': current}
     projected = features.project_native_m5_technical_only_surfaces(parent,
         native_m5=native_m5, source_binding=source_binding)
     provider = features.NativeM5FeatureProvider(projected)
@@ -366,6 +375,12 @@ def project_technical_only_snapshot(parent_snapshot_ref, *, native_m5, source_bi
         'normalization_reused_without_requalification':False,
         'old_INITIAL_or_checkpoint_qualifies_new_function':False,
         'model_constructions':0,'optimizer_steps':0}
+    if allow_legacy_cot:
+        need('macro_binding' not in projected and 'macro_binding_sha256' not in projected['axes']
+            and projected['d1_technical_binding']['external_macro_sources_read'] is False
+            and all(not field.startswith('asof_macro:') for field in projected['field_lineage'].values()),
+            'TECHNICAL_ONLY_LEGACY_COT_REMOVED')
+        report['legacy_cot_provider_contract_sha256'] = legacy['contract_sha256']
     return provider,report
 
 
