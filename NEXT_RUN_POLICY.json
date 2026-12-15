@@ -231,7 +231,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -460,7 +460,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3444,16 +3444,16 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/TERMINAL.json",
-        "sha256": "9af295509743625388b7ac8224e2e50457e70abacfd73796d4c02f0e200dad25"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/TERMINAL.json",
+        "sha256": "ec4cfd68d272b99c310f75811c94dff4cdaba71c8dd09231dcb7d5aec901347c"
       },
       "latest_terminal_evidence_gaps": [
-        "Frozen readout derivative only; no native parameter update, post-update skill, or bit-identical joint TRAIN replay was measured.",
-        "A matched conditional-side gradient route and two-sided B96 support require qualification before a native fit."
+        "Only label coverage and synthetic native-loss kernel parity are measured.",
+        "The exact genuine B96/B22 VJP route and training effect still require their own proofs."
       ],
-      "latest_terminal_evidence_scope": "Frozen AUX0 conditional UP gradient on all 354550 TRAIN issues; five exact known nonzero side supports and mean/center/chronological split. Zero updates or new forwards.",
+      "latest_terminal_evidence_scope": "Label-only UP, DOWN, EXACT_ZERO and UNKNOWN census on the exact 3694 original TRAIN B96 batches including tail22 and fixed five leads.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_train_up_gradient_20261215_001",
+      "latest_terminal_role": "m5_price_fact_aux0_train_up_batch_support_20261215_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4373,6 +4373,139 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_train_up_batch_support_20261215_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_FINAL.receipt.json",
+          "sha256": "24b385538861debccc3c4abcd16fe49de0de775f65dfb82db738698bbd93294b"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_SOURCE.receipt.json",
+          "sha256": "bd81bfba6be302c1b8b495a4639007b8f7c5211a4cc31a1c9cc6802d44867fd3"
+        },
+        "TEST_authorized": false,
+        "centered_up_candidate": {
+          "TEST_authorized": false,
+          "execution_authorized": false,
+          "kernel": {
+            "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_price_fact_centered_up_gradient_v1.py",
+            "sha256": "db30ca6c1f11d22f28ce887343e91c81bff80077adf8ccf4916c866bca379fe7"
+          },
+          "label_support_result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/RESULT.json",
+            "sha256": "aa8cede1d7a9cca1e2e96087e7ed35ec60f2535bf91638eaca8ecb729b9d165d"
+          },
+          "lead_columns": [
+            0,
+            2,
+            11,
+            47,
+            287
+          ],
+          "lead_minutes": [
+            5,
+            15,
+            60,
+            240,
+            1440
+          ],
+          "method": "mixed_known_nonzero_B96_centered_up_weight_hidden_v1",
+          "mixed_probe_batch": {
+            "batch_index": 2,
+            "issue_ns_sha256": "a08219e6a491bc17efb0dbb05b87d51bda6b3002a1aca6817c9215a90c86a244",
+            "rows": 96,
+            "source_rows_sha256": "be8161a1a1a65692fd8a6b69c7e112eb427e74aff2149320291d9dbb15ab1b28"
+          },
+          "real_model_or_cuda_qualification": false,
+          "selection": "earliest original full B96 mixed at all five registered leads and original final tail",
+          "state": "SYNTHETIC_CPU_KERNEL_VERIFIED_NATIVE_PROBE_UNADMITTED",
+          "synthetic_cases_passed": 5,
+          "tail_control_batch": {
+            "batch_index": 3693,
+            "issue_ns_sha256": "3d36038850627c16c48d767c87291c60822d4db9b06230e8b83e0dd46d301200",
+            "rows": 22,
+            "source_rows_sha256": "b0e3fd30fd3c24cc6aa7a8d15d1b56b392d1fbe9f370f8964edcd11256e37887"
+          },
+          "tests": {
+            "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_price_fact_centered_up_gradient_v1.py",
+            "sha256": "b028bebf0abcaa5477fedb2b3b9d2f19f572174c705a616bb537203daff770cb"
+          },
+          "training_authorized": false
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_PLAN.json",
+          "sha256": "563362a6c062cacbc1a08d057e19bfdace59954fcc052665cad590bdb5d126a2"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_PREFLIGHT.json",
+          "sha256": "043725b4e1312fab5fdf4ee30386fb598019cea6107b4cc5a23a9b8ae96ad5a3"
+        },
+        "registered_support": {
+          "batch_rows": 96,
+          "batches": 3694,
+          "leads": {
+            "1440": {
+              "batches_mixed": 1459,
+              "batches_no_known_nonzero": 500,
+              "batches_single_class": 1735,
+              "known_nonzero": 281441,
+              "rows_known_nonzero_in_mixed": 135037,
+              "within_batch_pairs": 1851123
+            },
+            "15": {
+              "batches_mixed": 3694,
+              "batches_no_known_nonzero": 0,
+              "batches_single_class": 0,
+              "known_nonzero": 350110,
+              "rows_known_nonzero_in_mixed": 350110,
+              "within_batch_pairs": 8115566
+            },
+            "240": {
+              "batches_mixed": 3523,
+              "batches_no_known_nonzero": 1,
+              "batches_single_class": 170,
+              "known_nonzero": 328358,
+              "rows_known_nonzero_in_mixed": 314207,
+              "within_batch_pairs": 5205537
+            },
+            "5": {
+              "batches_mixed": 3694,
+              "batches_no_known_nonzero": 0,
+              "batches_single_class": 0,
+              "known_nonzero": 352220,
+              "rows_known_nonzero_in_mixed": 352220,
+              "within_batch_pairs": 8315390
+            },
+            "60": {
+              "batches_mixed": 3694,
+              "batches_no_known_nonzero": 0,
+              "batches_single_class": 0,
+              "known_nonzero": 338775,
+              "rows_known_nonzero_in_mixed": 338775,
+              "within_batch_pairs": 7123139
+            }
+          },
+          "rows": 354550,
+          "tail_rows": 22
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/RESULT.json",
+          "sha256": "aa8cede1d7a9cca1e2e96087e7ed35ec60f2535bf91638eaca8ecb729b9d165d"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_SOURCE_QUALIFICATION.json",
+          "sha256": "9008535dade99a6fd8d124ed7929ae104874be0c2749ba60387e1a9002ce2d55"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/TERMINAL.json",
+          "sha256": "ec4cfd68d272b99c310f75811c94dff4cdaba71c8dd09231dcb7d5aec901347c"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_train_up_gradient_20261215_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_FINAL.receipt.json",
@@ -4527,7 +4660,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use the observed level dominance and chronic centered-gradient cancellation to prebind one conditional-UP gradient-routing contrast. First qualify mixed UP/DOWN support on the already exact consecutive TRAIN B96 batches, especially +240 and +1440, with no candidate outputs or new fit. If supported, source-qualify a within-batch centered UP weight/backbone gradient with the original UP bias gradient and identical forward loss and predictions, preserving all other loss terms, rows, families and five TF. Native execution requires its own admission and startup proof. Untouched development, QUIET qualification and wider-year/epoch scaling remain open.",
+      "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and other parameter gradients before global clipping. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -4558,7 +4691,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T18:41:42.615165+00:00",
+      "observed_utc": "2026-12-15T18:49:23.035891+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -5017,7 +5150,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
+      "status": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -5165,18 +5298,18 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001/TERMINAL.json",
-      "sha256": "9af295509743625388b7ac8224e2e50457e70abacfd73796d4c02f0e200dad25"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/TERMINAL.json",
+      "sha256": "ec4cfd68d272b99c310f75811c94dff4cdaba71c8dd09231dcb7d5aec901347c"
     },
     "latest_terminal_evidence_gaps": [
-      "Frozen readout derivative only; no native parameter update, post-update skill, or bit-identical joint TRAIN replay was measured.",
-      "A matched conditional-side gradient route and two-sided B96 support require qualification before a native fit."
+      "Only label coverage and synthetic native-loss kernel parity are measured.",
+      "The exact genuine B96/B22 VJP route and training effect still require their own proofs."
     ],
-    "latest_terminal_evidence_scope": "Frozen AUX0 conditional UP gradient on all 354550 TRAIN issues; five exact known nonzero side supports and mean/center/chronological split. Zero updates or new forwards.",
+    "latest_terminal_evidence_scope": "Label-only UP, DOWN, EXACT_ZERO and UNKNOWN census on the exact 3694 original TRAIN B96 batches including tail22 and fixed five leads.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_train_up_gradient_20261215_001",
-    "next_action": "Use the observed level dominance and chronic centered-gradient cancellation to prebind one conditional-UP gradient-routing contrast. First qualify mixed UP/DOWN support on the already exact consecutive TRAIN B96 batches, especially +240 and +1440, with no candidate outputs or new fit. If supported, source-qualify a within-batch centered UP weight/backbone gradient with the original UP bias gradient and identical forward loss and predictions, preserving all other loss terms, rows, families and five TF. Native execution requires its own admission and startup proof. Untouched development, QUIET qualification and wider-year/epoch scaling remain open.",
-    "observed_utc": "2026-12-15T18:41:42.615160+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_train_up_batch_support_20261215_001",
+    "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and other parameter gradients before global clipping. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
+    "observed_utc": "2026-12-15T18:49:23.035888+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -5304,7 +5437,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
+    "status": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -9005,6 +9138,139 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_train_up_batch_support_20261215_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_FINAL.receipt.json",
+      "sha256": "24b385538861debccc3c4abcd16fe49de0de775f65dfb82db738698bbd93294b"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_SOURCE.receipt.json",
+      "sha256": "bd81bfba6be302c1b8b495a4639007b8f7c5211a4cc31a1c9cc6802d44867fd3"
+    },
+    "TEST_authorized": false,
+    "centered_up_candidate": {
+      "TEST_authorized": false,
+      "execution_authorized": false,
+      "kernel": {
+        "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_price_fact_centered_up_gradient_v1.py",
+        "sha256": "db30ca6c1f11d22f28ce887343e91c81bff80077adf8ccf4916c866bca379fe7"
+      },
+      "label_support_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/RESULT.json",
+        "sha256": "aa8cede1d7a9cca1e2e96087e7ed35ec60f2535bf91638eaca8ecb729b9d165d"
+      },
+      "lead_columns": [
+        0,
+        2,
+        11,
+        47,
+        287
+      ],
+      "lead_minutes": [
+        5,
+        15,
+        60,
+        240,
+        1440
+      ],
+      "method": "mixed_known_nonzero_B96_centered_up_weight_hidden_v1",
+      "mixed_probe_batch": {
+        "batch_index": 2,
+        "issue_ns_sha256": "a08219e6a491bc17efb0dbb05b87d51bda6b3002a1aca6817c9215a90c86a244",
+        "rows": 96,
+        "source_rows_sha256": "be8161a1a1a65692fd8a6b69c7e112eb427e74aff2149320291d9dbb15ab1b28"
+      },
+      "real_model_or_cuda_qualification": false,
+      "selection": "earliest original full B96 mixed at all five registered leads and original final tail",
+      "state": "SYNTHETIC_CPU_KERNEL_VERIFIED_NATIVE_PROBE_UNADMITTED",
+      "synthetic_cases_passed": 5,
+      "tail_control_batch": {
+        "batch_index": 3693,
+        "issue_ns_sha256": "3d36038850627c16c48d767c87291c60822d4db9b06230e8b83e0dd46d301200",
+        "rows": 22,
+        "source_rows_sha256": "b0e3fd30fd3c24cc6aa7a8d15d1b56b392d1fbe9f370f8964edcd11256e37887"
+      },
+      "tests": {
+        "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_price_fact_centered_up_gradient_v1.py",
+        "sha256": "b028bebf0abcaa5477fedb2b3b9d2f19f572174c705a616bb537203daff770cb"
+      },
+      "training_authorized": false
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_PLAN.json",
+      "sha256": "563362a6c062cacbc1a08d057e19bfdace59954fcc052665cad590bdb5d126a2"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_PREFLIGHT.json",
+      "sha256": "043725b4e1312fab5fdf4ee30386fb598019cea6107b4cc5a23a9b8ae96ad5a3"
+    },
+    "registered_support": {
+      "batch_rows": 96,
+      "batches": 3694,
+      "leads": {
+        "1440": {
+          "batches_mixed": 1459,
+          "batches_no_known_nonzero": 500,
+          "batches_single_class": 1735,
+          "known_nonzero": 281441,
+          "rows_known_nonzero_in_mixed": 135037,
+          "within_batch_pairs": 1851123
+        },
+        "15": {
+          "batches_mixed": 3694,
+          "batches_no_known_nonzero": 0,
+          "batches_single_class": 0,
+          "known_nonzero": 350110,
+          "rows_known_nonzero_in_mixed": 350110,
+          "within_batch_pairs": 8115566
+        },
+        "240": {
+          "batches_mixed": 3523,
+          "batches_no_known_nonzero": 1,
+          "batches_single_class": 170,
+          "known_nonzero": 328358,
+          "rows_known_nonzero_in_mixed": 314207,
+          "within_batch_pairs": 5205537
+        },
+        "5": {
+          "batches_mixed": 3694,
+          "batches_no_known_nonzero": 0,
+          "batches_single_class": 0,
+          "known_nonzero": 352220,
+          "rows_known_nonzero_in_mixed": 352220,
+          "within_batch_pairs": 8315390
+        },
+        "60": {
+          "batches_mixed": 3694,
+          "batches_no_known_nonzero": 0,
+          "batches_single_class": 0,
+          "known_nonzero": 338775,
+          "rows_known_nonzero_in_mixed": 338775,
+          "within_batch_pairs": 7123139
+        }
+      },
+      "rows": 354550,
+      "tail_rows": 22
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/RESULT.json",
+      "sha256": "aa8cede1d7a9cca1e2e96087e7ed35ec60f2535bf91638eaca8ecb729b9d165d"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001_SOURCE_QUALIFICATION.json",
+      "sha256": "9008535dade99a6fd8d124ed7929ae104874be0c2749ba60387e1a9002ce2d55"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001/TERMINAL.json",
+      "sha256": "ec4cfd68d272b99c310f75811c94dff4cdaba71c8dd09231dcb7d5aec901347c"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_train_up_gradient_20261215_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001_FINAL.receipt.json",
@@ -9877,14 +10143,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use the observed level dominance and chronic centered-gradient cancellation to prebind one conditional-UP gradient-routing contrast. First qualify mixed UP/DOWN support on the already exact consecutive TRAIN B96 batches, especially +240 and +1440, with no candidate outputs or new fit. If supported, source-qualify a within-batch centered UP weight/backbone gradient with the original UP bias gradient and identical forward loss and predictions, preserving all other loss terms, rows, families and five TF. Native execution requires its own admission and startup proof. Untouched development, QUIET qualification and wider-year/epoch scaling remain open.",
-  "observed_utc": "2026-12-15T18:41:42.615146+00:00",
+  "next_action": "Open a separately qualified frozen native GX1 VJP witness for the mixed-only five-lead UP route on pinned original B96 index 2 and B22 tail index 3693. Use the exact AUX0 FINAL003694 restored model to exercise a nonzero head weight, compare original and routed price loss/VJP on identical live tensors, and verify zero updates, frozen state, exact forward/scale/direct UP/bias and other parameter gradients before global clipping. Do not use the old B22 as proof for +240 or +1440. A later genuine WARM/COLD training admission, untouched development, QUIET and years/epoch scaling remain open.",
+  "observed_utc": "2026-12-15T18:49:23.035870+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED",
+  "status": "AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

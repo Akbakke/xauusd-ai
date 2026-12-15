@@ -6,9 +6,48 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_TRAIN_UP_GRADIENT_COMPLETE_CONSUMED`.
-Siste TERMINAL `9af29550`. Ingen aktiv eller forberedt plan.
+Policy `AUX0_TRAIN_B96_SIDE_SUPPORT_COMPLETE_CONSUMED`.
+Siste TERMINAL `ec4cfd68`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
+
+### Tosidig TRAIN-støtte og avgrenset UP-gradientkandidat
+
+RESULT `aa8cede1` og FINAL `24b38553` bekrefter begge aksehasher
+og kjent støtte for alle 3 694 originale B96-batcher på 354 550
+TRAIN-rader. Halen har 22 rader. Kun TRAIN-prisfasiten ble dekodet.
+OPP, NED, EXACT_ZERO og UNKNOWN beholder egne tellere.
+Åtte fokuserte tester besto. Null fit eller modellforward.
+
+| Minutter | Batcher med OPP og NED | Kjente ikke-nullrader i disse batchene |
+|---|---:|---:|
+| 5 | 3694 av 3694 | 100,00 % |
+| 15 | 3694 av 3694 | 100,00 % |
+| 60 | 3694 av 3694 | 100,00 % |
+| 240 | 3523 av 3694 | 95,69 % |
+| 1440 | 1459 av 3694 | 47,98 % |
+
+Ved +1 440 har 1 735 batcher bare én retning og 500 har ingen
+kjent ikke-nullretning. Andelen kjente ikke-nullrader i tosidige
+batcher er 45,66–51,08 % per TRAIN-år. Kandidaten sentrerer derfor
+kun når den aktuelle horisonten har kjent OPP og NED i batchen.
+Ensidige horisonter fortsetter i den ordinære gradientruten.
+
+Den isolerte kandidaten `mixed_known_nonzero_B96_centered_up_weight_hidden_v1`
+beholder native fremoverlogitter og skalartap. Den slipper den
+ordinære gradienten gjennom UP-bias og legger bare en F64-
+beregnet korreksjon til UP-vekter og representasjon ved de fem
+horisontene. Fem syntetiske tester med det native pristapet
+verifiserte disse egenskapene før global gradientklipping.
+Klipping kan endre optimizerens inngang ved endret samlet norm.
+Kandidaten er ikke integrert i et treningsløp.
+
+Neste frosne native vitne er bundet til original batch 2 og
+hale 3693. Batch 2 er den første fulle B96 med begge retninger
+på alle fem horisonter. Den har 1 NED og 95 OPP ved +1 440.
+Halen har null støtte ved +240 og +1 440 og er kontroll for
+ordinær rute uten slik støtte. Verifiser på frossen AUX0
+FINAL003694 med ikke-null UP-vekter før egen WARM/COLD-
+kvalifisering. Ingen optimizeroppdatering i dette vitnet.
 
 ### Frossen TRAIN-gradient for det betingede UP-hodet
 
@@ -39,14 +78,6 @@ og 2025. Månedsforholdet for det sentrerte bidraget er 0,093
 ved +1 440, mot 0,446 ved +5. Dette viser kansellering ved den
 frosne sluttilstanden. Det sier ikke at alle optimizersteg hadde
 samme gradientretning eller at flere epoker vil bedre DEV.
-
-Neste avgrensede kontroll er å verifisere tosidig støtte per
-kanonisk TRAIN B96 før et forsøk på å la UP-bias ta nivågradienten
-og la den sentrerte delen drive UP-vekter og representasjon.
-Kandidaten skal beholde de samme fremoverlogitene og tapstallene,
-øvrige tap og de fem genuine tidsrammene. Ved svak tosidig støtte
-må beregningsgruppen kvalifiseres før kontrasten kan innrømmes.
-En ny native fit trenger egen startkontroll og eksakt admisjon.
 
 ### Betinget retning ved +240 og +1 440 minutter
 
