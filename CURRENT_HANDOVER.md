@@ -6,11 +6,38 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy: `AUX0_FROZEN_SIDE_READOUT_OFFSET_DEV_COMPLETE`.
-Opprinnelig AUX0-leser, kausal pris-persistens og kontrollen med
-persistens som fast offset er ferdige og forbrukt. Siste TERMINAL
-`ca07f17d`. Ingen aktiv eller forberedt plan. Native trening og
-TEST er stengt.
+Policy `AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE`.
+Siste TERMINAL `12f878de`. Ingen aktiv eller forberedt plan.
+Native trening og TEST er stengt.
+
+### Frossent AUX0-opptak januar–mai 2026
+
+Windows startet ordinært fra boot 65 til 66 etter operatørens bestilling.
+Helvertkontroll, ny WSL-identitet, RTX 3090 og intakt kilde og siste
+resultat ble verifisert i POSTBOOT `4ab028c7`. Den første CUDA-
+klarsjekken ble avvist mens den signerte sensorbroen svarte for sent.
+Den samme kontrollen besto etter at broen svarte med gyldig telemetri,
+før engangsplanen ble claimet.
+
+På boot 66 fullførte frossen AUX0 `FINAL003694` 296 B96-forwards med
+hale 15 på alle 28 335 eksakte modne januar–mai-issues. Hvert +1 440-
+minutters endepunkt ligger strengt før sitt månedsskille. Alle fem
+tidsrammer besto kausale vindussjekker. Opptaket inneholder 128 F32-
+verdier fra UP-hodets input og begge originale 288-ledds prislogitene.
+Radaksen matcher `80236709` og kildeindeksen `c36da573`.
+To inngående binærfiler ble åpnet, frossent checkpoint og eksisterende
+felles V3-featurearkiv. Ingen utfallsarkiv, null modelloppdateringer
+og ingen TEST-lesing. RESULT `d7b168a7`, FINAL `4bb4a7c2`,
+opptak `a1c82b55`. Kjøretid 244,52 s og signert 200 W-profil.
+Fem arbeidertester og 85 tester av den signerte shell-ruten besto.
+
+Neste målbare steg er å binde en egen kausal persistenspakke med
+`t` og `t−h` fra V3 på samme rader og de fem frosne horisontene.
+Frys originalhodets, de to lesernes og referansearmenes prognoser
+før et eget utfallssteg skårer eksakte `t+h`-lukker strengt før hvert
+månedsskille. Mål samlet, per horisont og innen måned og uke på
+samme støtte. Januar–mai er gjenbrukt DEV. Opptaket gir ennå ingen
+skår eller konklusjon om generalisering.
 
 ### Frossen AUX0-retningsleser
 
@@ -56,12 +83,10 @@ kausal persistens krever urørt utviklingsdata. QUIET må måles på sin
 egen støtte. Ingen endring av Entry eller native hode, og TEST er
 forseglet.
 
-Neste målbare steg er å kvalifisere fysisk uforseglet, urørt utviklingsdata
-for frossen sammenligning av originalhodet, leseren, samme nonzero-
-prior og kausal persistens på identisk støtte. Frys protokollen før
-utfallslesing. Juni brukes til diagnose. DATA-/SOURCE-gate og eksakt
-engangsadmisjon kommer før en eventuell kjøring. Mål bidraget fra flere
-TRAIN-år og flere epoker hver for seg etter oppskriftskvalifisering.
+Uavhengig bekreftelse krever en fysisk TEST-disjunkt, urørt
+utviklingsperiode og alle frosne armer på samme støtte. Juni ble
+brukt til diagnose. Mål bidraget fra flere TRAIN-år og flere epoker
+hver for seg etter oppskriftskvalifisering.
 
 Ingen registrert kilde er kvalifisert per 15.12. Kildesjekk `13f00ba9`
 og V3-manifest `ca0012e5` bekrefter grense 1. juli 2026. Januar–juni er
@@ -171,22 +196,11 @@ sannsynlighetsskårer. Ren persistens har fortsatt lavere NLL og
 Brier i fire av fem uker og bedre rangering uten første uke.
 Stabil, kalibrert merverdi over prishistorikk er uavklart.
 
-Hold alle armer og horisonter frosne. En faktisk kronologisk
-robusthetskontroll på januar–mai 2026 krever et separat innrømmet
-AUX0-opptak og matchet prisfasit. Arkivert V3-akse `7b6042d9`
-binder 28 335 av 28 910 utstedelser, issue-hash `80236709`
-og kildeindeks `c36da573`. Velg klokkemodning alene, med
-`issue + 1440 min` strengt før hvert eget månedsskille og
-siste cutoff 1. juni kl. 00.00 UTC. De arkiverte dynamiske
-målene har en annen fasit. Ingen eksakt AUX0-prislogit eller
-AUX0-representasjon for denne perioden er verifisert i arkivet.
-Kvalifiser et nytt labelfritt B96-opptak med samme frosne AUX0,
-M5-representasjon og prislogitter, og frys prognoser før
-separat skåring av de eksakte t±h-prisfakta. Behold alle armer
-og fem horisonter uten refit. Det tester kronologisk robusthet
-på gjenbrukt DEV. Uavhengig bekreftelse krever fortsatt
-kvalifisert fysisk TEST-disjunkt kilde med nok D1-historikk.
-Ingen ny plan er forberedt.
+Den arkiverte V3-aksen `7b6042d9` valgte 28 335 av 28 910
+utstedelser med klokkemodning alene. Siste cutoff er 1. juni kl.
+00.00 UTC. De arkiverte dynamiske målene bruker en annen fasit.
+Den frosne januar–mai-capturen er nå verifisert på denne aksen.
+Behold alle armer og fem horisonter uten refit ved prisskåring.
 
 ### Vertskjede og parkert historisk kontroll
 

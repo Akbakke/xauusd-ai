@@ -50,6 +50,55 @@
     },
     "training_authorized": false
   },
+  "aux0_frozen_price_side_cuda_later_capture": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_FINAL.receipt.json",
+      "sha256": "4bb4a7c26b3cabba15feca0ae663d6e5f6ca72f2128fefcd563c1e832740da6b"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_SOURCE.receipt.json",
+      "sha256": "f2de9cb6cd7c0126af80c94012083e01404cfe18ebe29038f38cb5777cc335ab"
+    },
+    "TEST_authorized": false,
+    "capture": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/LATER_HIDDEN.npz",
+      "sha256": "a1c82b555f20767b5fcdc6a1e6b2024beddd34032dd9b6b6d9bf5327135f514e"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_PLAN.json",
+      "sha256": "1693e44c99bf5a4afb027b44f155492863ffc7935e1c9c8f3fb4f346b2f0451c"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_OPERATOR_RESTART_20261215T175828Z/POSTBOOT.json",
+      "sha256": "4ab028c77a77aa2b3cb59791c99b62b372e81214c4191ab59ad3efc67f96fa80"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_PREFLIGHT.json",
+      "sha256": "9aed6fb48819dd29b9a5e7e82a3b9582ae559595d33ea8676772284c7b2b9684"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/RESULT.json",
+      "sha256": "d7b168a76c291c3921823609ba6b2cc3a8868889ee890694915eb41659fd6c74"
+    },
+    "runtime_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_RUNTIME.json",
+      "sha256": "25cb8b79971376f761621fb960b1f0a10c90dc1a4b5f5467e817431a9b817e54"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_SOURCE_QUALIFICATION.json",
+      "sha256": "349c663defff1919cf31135c62b00bff2d875afc52841ffbb3d101eed2dc73e3"
+    },
+    "state": "LATER_CAPTURE_COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/TERMINAL.json",
+      "sha256": "12f878de0804c95fd8995a5ea63a4ddb3b7f635f398471e60976852719bcd104"
+    },
+    "training_authorized": false
+  },
   "aux0_frozen_price_side_cuda_witness": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_WITNESS_20261215_001_FINAL.receipt.json",
@@ -182,7 +231,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_FROZEN_SIDE_CUDA_FULL_CAPTURE_COMPLETE",
+    "current_activity": "AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -239,6 +288,55 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001/TERMINAL.json",
           "sha256": "b0f65b4f991a138013f764bbf20d50a3dfebe404bd708a72c904591d43513906"
+        },
+        "training_authorized": false
+      },
+      "aux0_frozen_price_side_cuda_later_capture": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_FINAL.receipt.json",
+          "sha256": "4bb4a7c26b3cabba15feca0ae663d6e5f6ca72f2128fefcd563c1e832740da6b"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_SOURCE.receipt.json",
+          "sha256": "f2de9cb6cd7c0126af80c94012083e01404cfe18ebe29038f38cb5777cc335ab"
+        },
+        "TEST_authorized": false,
+        "capture": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/LATER_HIDDEN.npz",
+          "sha256": "a1c82b555f20767b5fcdc6a1e6b2024beddd34032dd9b6b6d9bf5327135f514e"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_PLAN.json",
+          "sha256": "1693e44c99bf5a4afb027b44f155492863ffc7935e1c9c8f3fb4f346b2f0451c"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_OPERATOR_RESTART_20261215T175828Z/POSTBOOT.json",
+          "sha256": "4ab028c77a77aa2b3cb59791c99b62b372e81214c4191ab59ad3efc67f96fa80"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_PREFLIGHT.json",
+          "sha256": "9aed6fb48819dd29b9a5e7e82a3b9582ae559595d33ea8676772284c7b2b9684"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/RESULT.json",
+          "sha256": "d7b168a76c291c3921823609ba6b2cc3a8868889ee890694915eb41659fd6c74"
+        },
+        "runtime_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_RUNTIME.json",
+          "sha256": "25cb8b79971376f761621fb960b1f0a10c90dc1a4b5f5467e817431a9b817e54"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001_SOURCE_QUALIFICATION.json",
+          "sha256": "349c663defff1919cf31135c62b00bff2d875afc52841ffbb3d101eed2dc73e3"
+        },
+        "state": "LATER_CAPTURE_COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/TERMINAL.json",
+          "sha256": "12f878de0804c95fd8995a5ea63a4ddb3b7f635f398471e60976852719bcd104"
         },
         "training_authorized": false
       },
@@ -362,7 +460,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_FROZEN_SIDE_CUDA_FULL_CAPTURE_COMPLETE",
+      "current_activity": "AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -435,7 +533,7 @@
           "next_action": "Use original completed DATA/INITIAL/SCI evidence for prebound diagnosis; no old-plan relaunch or automatic new fit.",
           "old_DATA_INITIAL_remain_valid_only_for_ce31": true,
           "old_numeric_plans_relabelled": false,
-          "operator_clarification": "User10Dec explicitlychallenges detailed4\u201324h gap and UNKNOWN; currentfirstturnlaw+24hstateisnotcompletecontinuousdirection/quiet/repeatedturnoverview.",
+          "operator_clarification": "User10Dec explicitlychallenges detailed4–24h gap and UNKNOWN; currentfirstturnlaw+24hstateisnotcompletecontinuousdirection/quiet/repeatedturnoverview.",
           "reboot_dispatched": false,
           "status": "COMPLETE_FULL_DAY_DATA_INITIAL_AND_TRAIN_REVIEWED_NO_PRIMARY_PRICE_GAIN",
           "training_execution_authorized": false
@@ -998,7 +1096,7 @@
             },
             "completed_utc": "2026-12-11T10:30:00.216275+00:00",
             "execution_authorized_for_proven_inactive_targets": true,
-            "operator_request": "Slett ALT som ikke har noe med den aktive pipelinen \u00e5 gj\u00f8re; rydd gamle filer p\u00e53090ogMac",
+            "operator_request": "Slett ALT som ikke har noe med den aktive pipelinen å gjøre; rydd gamle filer på3090ogMac",
             "prebuilt_current_document_blocker": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_PREBUILT_CURRENT_DOCUMENT_REFERENCE_REVIEW_20261211_002_BLOCKED.json",
               "sha256": "cd48e1a379f05699170504ffb3a34c51e7fcb758daf25a5892914d2c40cd7028"
@@ -3346,15 +3444,16 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001/TERMINAL.json",
-        "sha256": "ca07f17d79394a91231cdb60188a579bebbc8ad24a7d4bfa72b3d4911190fe67"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/TERMINAL.json",
+        "sha256": "12f878de0804c95fd8995a5ea63a4ddb3b7f635f398471e60976852719bcd104"
       },
       "latest_terminal_evidence_gaps": [
-        "No genuine TRAIN reader fit or frozen June score."
+        "No January–May price score or independently untouched development confirmation.",
+        "A separately admitted causal price persistence packet is required before label-separated scoring."
       ],
-      "latest_terminal_evidence_scope": "354550 TRAIN and 6024 June frozen AUX0 F32 hidden rows, exact paired CUDA parity and zero label reading.",
+      "latest_terminal_evidence_scope": "28335 calendar-mature V3 Jan–May issues, 296 B96 forwards with tail 15, all five TF and two native 288-logit heads. Zero labels and updates.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "aux0_frozen_price_side_cuda_full_capture",
+      "latest_terminal_role": "aux0_frozen_price_side_cuda_later_capture",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -3980,7 +4079,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "No native training or TEST authority. With all arms and five leads frozen, qualify a single label-free AUX0 capture on the exact 28335 calendar-mature January-May V3 issues from archived axis metadata, followed by separately admitted raw-price scoring with forecasts sealed first. It can test chronological robustness on reused DEV; independently untouched confirmation still requires a qualified TEST-disjoint source with D1 history.",
+      "next_action": "Use the 28335 frozen Jan–May V3 captures on the exact mature clock. Separately qualify a causal-only V3 price persistence packet for five leads with no forward price reads. Then bind and seal the original, prior-offset and persistence-offset readers, prior, and pure persistence forecasts before genuine month-bounded V3 outcome scoring on shared support. No native fit or TEST. Jan–May has been reused for development.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -4011,11 +4110,11 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T17:50:01.945180+00:00",
+      "observed_utc": "2026-12-15T18:11:42.411752+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
-        "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
+        "verbatim": "Ja, fiks alt dette. Lag deg et mål"
       },
       "prepared_plan": null,
       "price_fact_aux0_cursor_replay": {
@@ -4470,7 +4569,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_FROZEN_SIDE_READOUT_OFFSET_DEV_COMPLETE",
+      "status": "AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -4618,16 +4717,18 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001/TERMINAL.json",
-      "sha256": "ca07f17d79394a91231cdb60188a579bebbc8ad24a7d4bfa72b3d4911190fe67"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001/TERMINAL.json",
+      "sha256": "12f878de0804c95fd8995a5ea63a4ddb3b7f635f398471e60976852719bcd104"
     },
     "latest_terminal_evidence_gaps": [
-      "No genuine TRAIN reader fit or frozen June score."
+      "No January–May price score or independently untouched development confirmation.",
+      "A separately admitted causal price persistence packet is required before label-separated scoring."
     ],
-    "latest_terminal_evidence_scope": "354550 TRAIN and 6024 June frozen AUX0 F32 hidden rows, exact paired CUDA parity and zero label reading.",
+    "latest_terminal_evidence_scope": "28335 calendar-mature V3 Jan–May issues, 296 B96 forwards with tail 15, all five TF and two native 288-logit heads. Zero labels and updates.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "aux0_frozen_price_side_cuda_full_capture",
-    "observed_utc": "2026-12-15T17:50:01.945176+00:00",
+    "latest_terminal_role": "aux0_frozen_price_side_cuda_later_capture",
+    "next_action": "Use the 28335 frozen Jan–May V3 captures on the exact mature clock. Separately qualify a causal-only V3 price persistence packet for five leads with no forward price reads. Then bind and seal the original, prior-offset and persistence-offset readers, prior, and pure persistence forecasts before genuine month-bounded V3 outcome scoring on shared support. No native fit or TEST. Jan–May has been reused for development.",
+    "observed_utc": "2026-12-15T18:11:42.411752+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4743,7 +4844,7 @@
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
-        "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
+        "verbatim": "Ja, fiks alt dette. Lag deg et mål"
       },
       "original_SCI_source_commit": "50c3f4241a7126b05b708f40392b26ca8088f6ea",
       "original_model_function": "native_m5_price_fact_full_day",
@@ -4755,7 +4856,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_FROZEN_SIDE_READOUT_OFFSET_DEV_COMPLETE",
+    "status": "AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -8880,14 +8981,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "No native training or TEST authority. With all arms and five leads frozen, qualify a single label-free AUX0 capture on the exact 28335 calendar-mature January-May V3 issues from archived axis metadata, followed by separately admitted raw-price scoring with forecasts sealed first. It can test chronological robustness on reused DEV; independently untouched confirmation still requires a qualified TEST-disjoint source with D1 history.",
-  "observed_utc": "2026-12-15T17:50:01.945162+00:00",
+  "next_action": "Use the 28335 frozen Jan–May V3 captures on the exact mature clock. Separately qualify a causal-only V3 price persistence packet for five leads with no forward price reads. Then bind and seal the original, prior-offset and persistence-offset readers, prior, and pure persistence forecasts before genuine month-bounded V3 outcome scoring on shared support. No native fit or TEST. Jan–May has been reused for development.",
+  "observed_utc": "2026-12-15T18:11:42.411752+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_FROZEN_SIDE_READOUT_OFFSET_DEV_COMPLETE",
+  "status": "AUX0_FROZEN_SIDE_CUDA_LATER_CAPTURE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
