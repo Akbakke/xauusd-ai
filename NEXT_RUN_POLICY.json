@@ -231,7 +231,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -460,7 +460,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3444,16 +3444,16 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_002/TERMINAL.json",
-        "sha256": "4188f8e65eb57b5948f12fc7fc32141db638fd4cb6eb3caf530f8e2758e56e36"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/TERMINAL.json",
+        "sha256": "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4"
       },
       "latest_terminal_evidence_gaps": [
-        "Neither frozen readout beat causal persistence on pooled AUC, NLL, and Brier.",
-        "Reused DEV only. No matched QUIET forecast score, untouched generalization, or trading economics."
+        "Same-state and between-state losses differ by lead and chronology; no common native long-head cause is proven.",
+        "Reused development data. A matched QUIET endpoint and untouched development confirmation are outstanding."
       ],
-      "latest_terminal_evidence_scope": "Six frozen arms scored after their forecast seal on exact month-mature Jan–May reused DEV prices.",
+      "latest_terminal_evidence_scope": "The frozen Jan–May score was attributed within and across causal backward states on exact shared support.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_later_readout_score_20261215_002",
+      "latest_terminal_role": "m5_price_fact_aux0_later_state_attribution_20261215_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -3984,6 +3984,129 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_later_state_attribution_20261215_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_FINAL.receipt.json",
+          "sha256": "acf7b143096aa175c66e500187d079217b1b56d7d4dbf1cdc4742fcef01788d4"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_SOURCE.receipt.json",
+          "sha256": "9eef5274168b2f22795298476e07bdc3fc425f4622aee4989fd67c3dc53d672c"
+        },
+        "TEST_authorized": false,
+        "conditional_direction_diagnosis": {
+          "forecast_source_unchanged": true,
+          "global_prior_bias_alone_explains_rank_failure": false,
+          "independent_generalization_proven": false,
+          "mid_long_leads": {
+            "1440": {
+              "arms": {
+                "offset_readout": {
+                  "across_states_within_week": 0.5882618717686355,
+                  "pooled": 0.5055145090778331,
+                  "same_state_pooled": 0.4901331234640209,
+                  "same_state_within_week": 0.5351995911223645,
+                  "same_state_within_week_pairs": 1747222
+                },
+                "original": {
+                  "across_states_within_week": 0.4662740904029985,
+                  "pooled": 0.46581894645979505,
+                  "same_state_pooled": 0.46456111833557767,
+                  "same_state_within_week": 0.4889458809470119,
+                  "same_state_within_week_pairs": 1747222
+                },
+                "persistence": {
+                  "across_states_within_week": 0.6261263135293781,
+                  "pooled": 0.5170205927607439,
+                  "same_state_pooled": 0.5,
+                  "same_state_within_week": 0.5,
+                  "same_state_within_week_pairs": 1747222
+                }
+              },
+              "forward_EXACT_ZERO": 1,
+              "forward_UNKNOWN": 6049,
+              "june_within_week": {
+                "offset_readout": 0.5967041334652127,
+                "original": 0.5237378447605745,
+                "persistence": 0.5714817635012384
+              },
+              "june_within_week_after_first_week": {
+                "offset_readout": 0.49886694723211394,
+                "original": 0.5582551584661201,
+                "persistence": 0.5015487642736576
+              },
+              "known": 22286
+            },
+            "240": {
+              "arms": {
+                "offset_readout": {
+                  "across_states_within_week": 0.5358255809334931,
+                  "pooled": 0.48843100478356966,
+                  "same_state_pooled": 0.4873443951097736,
+                  "same_state_within_week": 0.5321763019199305,
+                  "same_state_within_week_pairs": 3370695
+                },
+                "original": {
+                  "across_states_within_week": 0.5436598689528928,
+                  "pooled": 0.48851025056135533,
+                  "same_state_pooled": 0.48708910444474546,
+                  "same_state_within_week": 0.5361067969662043,
+                  "same_state_within_week_pairs": 3370695
+                },
+                "persistence": {
+                  "across_states_within_week": 0.5399745565008921,
+                  "pooled": 0.5057947193465693,
+                  "same_state_pooled": 0.5,
+                  "same_state_within_week": 0.5,
+                  "same_state_within_week_pairs": 3370695
+                }
+              },
+              "forward_EXACT_ZERO": 2,
+              "forward_UNKNOWN": 2120,
+              "june_within_week": {
+                "offset_readout": 0.4827344244573234,
+                "original": 0.46150873926704267,
+                "persistence": 0.4995029945954492
+              },
+              "june_within_week_after_first_week": {
+                "offset_readout": 0.45199254552611073,
+                "original": 0.43404758653375,
+                "persistence": 0.48414237402501425
+              },
+              "known": 26215
+            }
+          },
+          "price_heads_tested": 4,
+          "reproduced_all_five_leads": true,
+          "shared_long_head_failure_mechanism_proven": false
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_PLAN.json",
+          "sha256": "9b8e662eaf3a6ce89268a8364519ae21e862f137e47b3ecc0e31b2676237a20f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_PREFLIGHT.json",
+          "sha256": "fc157831d22bfaa17b0c5e3faeae7db1496a22944fdbf1c5a79da1806cc7cd0c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/RESULT.json",
+          "sha256": "a2b0dbdfb048a7cfa8a536f0c3f23e3c55b58a5e0afa111f63dab772b3535c60"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2beb4b4900b8960bf6b9e33bf281ff181acd599a038d85474486b68cec14e067"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/TERMINAL.json",
+          "sha256": "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_persistence_june_dev_20261215_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_FINAL.receipt.json",
@@ -4252,7 +4375,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use the already preserved five-lead TRAIN/checkpoint and matched Jan–Jun evidence to isolate the native conditional-side failure, starting with the medium/long price heads versus the causal reference. Prebind one minimal model-side contrast only after identifying a concrete mechanism and keep all five leads. A physically TEST-disjoint untouched development source with full D1 warmup is still required. No training series, TEST, or trading is authorized.",
+      "next_action": "Verify final native conditional-UP residual and head gradient on the already frozen matched TRAIN capture and exact truth before any new model fit. Keep all five fixed leads and separate known nonzero, EXACT_ZERO, UNKNOWN, and within chronological support. Use the mean and centered terms of H^T(sigmoid(u)-y) to distinguish small residual or saturation from offset and rank-gradient cancellation. Reuse exact TRAIN axes and preserve source/TEST seals.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -4283,7 +4406,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T18:24:23.038765+00:00",
+      "observed_utc": "2026-12-15T18:32:49.696684+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -4742,7 +4865,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED",
+      "status": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -4890,18 +5013,18 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_002/TERMINAL.json",
-      "sha256": "4188f8e65eb57b5948f12fc7fc32141db638fd4cb6eb3caf530f8e2758e56e36"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/TERMINAL.json",
+      "sha256": "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4"
     },
     "latest_terminal_evidence_gaps": [
-      "Neither frozen readout beat causal persistence on pooled AUC, NLL, and Brier.",
-      "Reused DEV only. No matched QUIET forecast score, untouched generalization, or trading economics."
+      "Same-state and between-state losses differ by lead and chronology; no common native long-head cause is proven.",
+      "Reused development data. A matched QUIET endpoint and untouched development confirmation are outstanding."
     ],
-    "latest_terminal_evidence_scope": "Six frozen arms scored after their forecast seal on exact month-mature Jan–May reused DEV prices.",
+    "latest_terminal_evidence_scope": "The frozen Jan–May score was attributed within and across causal backward states on exact shared support.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_later_readout_score_20261215_002",
-    "next_action": "Use the already preserved five-lead TRAIN/checkpoint and matched Jan–Jun evidence to isolate the native conditional-side failure, starting with the medium/long price heads versus the causal reference. Prebind one minimal model-side contrast only after identifying a concrete mechanism and keep all five leads. A physically TEST-disjoint untouched development source with full D1 warmup is still required. No training series, TEST, or trading is authorized.",
-    "observed_utc": "2026-12-15T18:24:23.038762+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_later_state_attribution_20261215_001",
+    "next_action": "Verify final native conditional-UP residual and head gradient on the already frozen matched TRAIN capture and exact truth before any new model fit. Keep all five fixed leads and separate known nonzero, EXACT_ZERO, UNKNOWN, and within chronological support. Use the mean and centered terms of H^T(sigmoid(u)-y) to distinguish small residual or saturation from offset and rank-gradient cancellation. Reuse exact TRAIN axes and preserve source/TEST seals.",
+    "observed_utc": "2026-12-15T18:32:49.696680+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -5029,7 +5152,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED",
+    "status": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7943,6 +8066,129 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_later_state_attribution_20261215_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_FINAL.receipt.json",
+      "sha256": "acf7b143096aa175c66e500187d079217b1b56d7d4dbf1cdc4742fcef01788d4"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_SOURCE.receipt.json",
+      "sha256": "9eef5274168b2f22795298476e07bdc3fc425f4622aee4989fd67c3dc53d672c"
+    },
+    "TEST_authorized": false,
+    "conditional_direction_diagnosis": {
+      "forecast_source_unchanged": true,
+      "global_prior_bias_alone_explains_rank_failure": false,
+      "independent_generalization_proven": false,
+      "mid_long_leads": {
+        "1440": {
+          "arms": {
+            "offset_readout": {
+              "across_states_within_week": 0.5882618717686355,
+              "pooled": 0.5055145090778331,
+              "same_state_pooled": 0.4901331234640209,
+              "same_state_within_week": 0.5351995911223645,
+              "same_state_within_week_pairs": 1747222
+            },
+            "original": {
+              "across_states_within_week": 0.4662740904029985,
+              "pooled": 0.46581894645979505,
+              "same_state_pooled": 0.46456111833557767,
+              "same_state_within_week": 0.4889458809470119,
+              "same_state_within_week_pairs": 1747222
+            },
+            "persistence": {
+              "across_states_within_week": 0.6261263135293781,
+              "pooled": 0.5170205927607439,
+              "same_state_pooled": 0.5,
+              "same_state_within_week": 0.5,
+              "same_state_within_week_pairs": 1747222
+            }
+          },
+          "forward_EXACT_ZERO": 1,
+          "forward_UNKNOWN": 6049,
+          "june_within_week": {
+            "offset_readout": 0.5967041334652127,
+            "original": 0.5237378447605745,
+            "persistence": 0.5714817635012384
+          },
+          "june_within_week_after_first_week": {
+            "offset_readout": 0.49886694723211394,
+            "original": 0.5582551584661201,
+            "persistence": 0.5015487642736576
+          },
+          "known": 22286
+        },
+        "240": {
+          "arms": {
+            "offset_readout": {
+              "across_states_within_week": 0.5358255809334931,
+              "pooled": 0.48843100478356966,
+              "same_state_pooled": 0.4873443951097736,
+              "same_state_within_week": 0.5321763019199305,
+              "same_state_within_week_pairs": 3370695
+            },
+            "original": {
+              "across_states_within_week": 0.5436598689528928,
+              "pooled": 0.48851025056135533,
+              "same_state_pooled": 0.48708910444474546,
+              "same_state_within_week": 0.5361067969662043,
+              "same_state_within_week_pairs": 3370695
+            },
+            "persistence": {
+              "across_states_within_week": 0.5399745565008921,
+              "pooled": 0.5057947193465693,
+              "same_state_pooled": 0.5,
+              "same_state_within_week": 0.5,
+              "same_state_within_week_pairs": 3370695
+            }
+          },
+          "forward_EXACT_ZERO": 2,
+          "forward_UNKNOWN": 2120,
+          "june_within_week": {
+            "offset_readout": 0.4827344244573234,
+            "original": 0.46150873926704267,
+            "persistence": 0.4995029945954492
+          },
+          "june_within_week_after_first_week": {
+            "offset_readout": 0.45199254552611073,
+            "original": 0.43404758653375,
+            "persistence": 0.48414237402501425
+          },
+          "known": 26215
+        }
+      },
+      "price_heads_tested": 4,
+      "reproduced_all_five_leads": true,
+      "shared_long_head_failure_mechanism_proven": false
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_PLAN.json",
+      "sha256": "9b8e662eaf3a6ce89268a8364519ae21e862f137e47b3ecc0e31b2676237a20f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_PREFLIGHT.json",
+      "sha256": "fc157831d22bfaa17b0c5e3faeae7db1496a22944fdbf1c5a79da1806cc7cd0c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/RESULT.json",
+      "sha256": "a2b0dbdfb048a7cfa8a536f0c3f23e3c55b58a5e0afa111f63dab772b3535c60"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2beb4b4900b8960bf6b9e33bf281ff181acd599a038d85474486b68cec14e067"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001/TERMINAL.json",
+      "sha256": "a774eebb94f96594bee98ca37e560f41ec6fb4c76b4a124495552c5d4164f0b4"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_matched_dev_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -9327,14 +9573,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use the already preserved five-lead TRAIN/checkpoint and matched Jan–Jun evidence to isolate the native conditional-side failure, starting with the medium/long price heads versus the causal reference. Prebind one minimal model-side contrast only after identifying a concrete mechanism and keep all five leads. A physically TEST-disjoint untouched development source with full D1 warmup is still required. No training series, TEST, or trading is authorized.",
-  "observed_utc": "2026-12-15T18:24:23.038746+00:00",
+  "next_action": "Verify final native conditional-UP residual and head gradient on the already frozen matched TRAIN capture and exact truth before any new model fit. Keep all five fixed leads and separate known nonzero, EXACT_ZERO, UNKNOWN, and within chronological support. Use the mean and centered terms of H^T(sigmoid(u)-y) to distinguish small residual or saturation from offset and rank-gradient cancellation. Reuse exact TRAIN axes and preserve source/TEST seals.",
+  "observed_utc": "2026-12-15T18:32:49.696665+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED",
+  "status": "AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

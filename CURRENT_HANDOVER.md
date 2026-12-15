@@ -6,9 +6,57 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_LATER_PAIRED_SCORE_COMPLETE_CONSUMED`.
-Siste TERMINAL `4188f8e6`. Ingen aktiv eller forberedt plan.
+Policy `AUX0_LATER_CAUSAL_STATE_ATTRIBUTION_COMPLETE_CONSUMED`.
+Siste TERMINAL `a774eebb`. Ingen aktiv eller forberedt plan.
 Native trening og TEST er stengt.
+
+### Betinget retning ved +240 og +1 440 minutter
+
+Attribusjonens RESULT `a2b0dbdf` og FINAL `acf7b143` gjenskapte
+de fire frosne armenes AUC og kjente støtte eksakt ved alle fem
+horisonter på 28 335 januar–mai-rader. De opprinnelig forseglede
+prognosene ble verifisert før V3 ble åpnet. Par med samme og ulik
+forutgående prisretning er telt separat, inkludert manglende
+bakoverendepunkt som egen tilstand. Fremover-UNKNOWN og EXACT_ZERO
+er registrert separat fra rangeringen. Tre fokuserte tester besto.
+
+| Horisont og arm | Samme tilstand, samlet | Samme tilstand, innen uke | Ulike tilstander, innen uke |
+|---|---:|---:|---:|
+| +240 AUX0 | 0,487089 | 0,536107 | 0,543660 |
+| +240 Offset-leser | 0,487344 | 0,532176 | 0,535826 |
+| +240 Persistens | 0,500000 | 0,500000 | 0,539975 |
+| +1 440 AUX0 | 0,464561 | 0,488946 | 0,466274 |
+| +1 440 Offset-leser | 0,490133 | 0,535200 | 0,588262 |
+| +1 440 Persistens | 0,500000 | 0,500000 | 0,626126 |
+
+Ved +240 rangerer AUX0 lokalt også når bakovertilstanden holdes
+lik. AUC på samme tilstand faller fra 0,536107 innen måned–uke
+til 0,487089 samlet. I juni er AUX0 innen uke 0,461509 mot 0,499503
+for persistens. En konstant global logitjustering endrer ingen av
+disse rangeringene.
+
+Ved +1 440 er AUX0 under 0,5 selv innen samme måned–uke og
+bakovertilstand. Offset-leseren løfter den delen av rangeringen
+til 0,535200, men taper mot persistens mellom tilstandene.
+Innen juniukene uten den første blir offset-leserens samlede
+AUC 0,498867 mot persistensens 0,501549. Ingen stabil felles
+sviktmekanisme for begge horisonter er identifisert.
+
+Den matchede januar–mai-skåren holdt nonzero-logitten fast.
+AUX0s NLL-tap på 0,002435 og 0,007558 ved +240 og +1 440 mot
+frossen sideprior kommer dermed fra betinget side. Tidligere
+WARM-bevis viser aktive gradienter ved begge horisonter på én
+B96-batch. Det beviser ingen sluttgradient. De fem gamle
+checkpoint-panelene mangler NED ved +1 440 og kan ikke rangere
+den horisonten.
+
+Neste kontroll er å beregne `sigmoid(u)−y` og den analytiske
+gradienten for det frosne UP-hodet på de allerede arkiverte
+TRAIN-radene. Skill nivåbidrag fra sentrert gradientbidrag, og
+behold begge retninger, alle fem horisonter og støtte per
+periode. Dette avgjør om neste native kontroll skal rette
+hodenivå, gradientkansellering eller undersøke representasjonen.
+QUIET krever sin egen matchede prognose og fasit.
 
 ### Paret prisretning januar–mai 2026
 
@@ -52,13 +100,8 @@ NED på 29 677. QUIET har ingen matchet prognose i disse prisarmene.
 Dette er brukt DEV og dokumenterer ingen robust merverdi over
 persistens på tvers av perioder.
 
-Bruk arkiverte TRAIN-, checkpoint- og januar–juni-bevis til å
-isolere den native svikten i betinget prisretning, først ved
-mellomlange og lange horisonter mot den kausale referansen.
-Bind én modellendring først når en konkret mekanisme er målt.
-Alle fem horisonter beholdes. Kilde med nok kausal D1-oppvarming
-og fysisk TEST-eksklusjon er fortsatt nødvendig for urørt DEV.
-Ingen treningsserie er forberedt.
+En kilde med nok kausal D1-oppvarming og fysisk TEST-eksklusjon
+er fortsatt nødvendig for urørt DEV. Ingen treningsserie er forberedt.
 
 ### Frossent AUX0-opptak januar–mai 2026
 
