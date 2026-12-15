@@ -1799,3 +1799,46 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
     else:
         assert result.returncode == (66 if variant == "unknown_module" else 75), result.stderr
         assert result.stdout == ""
+
+
+@pytest.mark.parametrize("variant", ["warm", "cold", "wrong_sha", "wrong_module", "wrong_class", "used_output"])
+def test_centered_up_mechanics_exact_training_route(tmp_path: Path, variant: str) -> None:
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    role = "cold" if variant == "cold" else "warm"
+    name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_{role.upper()}_20261215_001"
+    root = evidence / name
+    plan = evidence / (name + "_PLAN.json")
+    plan.write_text('{"test_only":true}\n')
+    digest = hashlib.sha256(plan.read_bytes()).hexdigest()
+    if variant == "used_output":
+        root.mkdir()
+    python = tmp_path / "synthetic-python"
+    python.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' '{role} 900 870'\n")
+    python.chmod(0o700)
+    module = "native_m5_price_fact_centered_up_mechanics_run_v1"
+    if variant == "wrong_module":
+        module = "native_m5_first_hit_opportunity_study_v1"
+    args = [str(python), "-m", "gx1.audit." + module, "--plan-json", str(plan), "--plan-sha256",
+            "0" * 64 if variant == "wrong_sha" else digest, "--preflight"]
+    marker = "GX1 FIRST HIT TRAINING ROUTE 20261207"
+    matcher = RUNNER.read_text().split(f"# BEGIN {marker}\n", 1)[1].split(f"# END {marker}\n", 1)[0]
+    matcher = matcher.replace("/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/", str(evidence) + "/")
+    script = "\n".join([
+        "set -eu",
+        "REPO_ROOT=" + shlex.quote(str(tmp_path)),
+        "CANONICAL_TRAINER_PYTHON=" + shlex.quote(str(python)),
+        "JOB_CLASS=" + ("producer" if variant == "wrong_class" else "trainer"),
+        "MEM=20G SWAP=512M ATTENDED_SMOKE=false CUDA_PRODUCER_GUARD=false",
+        "POWER_BENCHMARK_SCOPE_JSON= POWER_BENCHMARK_SCOPE_SHA256=",
+        matcher,
+        "configure_m5_first_hit_training " + shlex.join(args),
+        'printf "%s\\n" "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_OUT_BUNDLE_DIR" '
+        '"$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_LIMIT_W"',
+    ])
+    result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=10)
+    if variant in ("warm", "cold"):
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.splitlines() == [role, str(root), "900", "870", "200"]
+    else:
+        assert result.returncode == 75

@@ -360,8 +360,31 @@ AUX0_PERSISTENCE_OFFSET_FIT_BOOT = BootContext(
 )
 
 
+CENTERED_UP_WARM_BOOT = BootContext(
+    "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001",
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001" / "TERMINAL.json"),
+     "sha256": "8bae754d0d7d4120e7b4c776f6482ef28f2fe62227136bd483a4b0bbf653cc1e"},
+    {"path": str(EVIDENCE / "GX1_OPERATOR_RESTART_20261215T175828Z" / "POSTBOOT.json"),
+     "sha256": "4ab028c77a77aa2b3cb59791c99b62b372e81214c4191ab59ad3efc67f96fa80"},
+    "aux0_centered_up_mechanics_warm",
+)
+CENTERED_UP_COLD_NAME = "M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_001"
+
+
+def centered_up_cold_boot():
+    """Bind the completed WARM process and its physical boot before the COLD reboot."""
+    warm = CENTERED_UP_WARM_BOOT
+    return BootContext(CENTERED_UP_COLD_NAME, file_ref(EVIDENCE / warm.name / "TERMINAL.json"),
+                       file_ref(warm.post_path), "aux0_centered_up_mechanics_cold")
+
+
+def _centered_up_context(context):
+    return context == CENTERED_UP_WARM_BOOT or (
+        context.name == CENTERED_UP_COLD_NAME and context == centered_up_cold_boot())
+
+
 def collector_identity(context):
-    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT):
+    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT) or _centered_up_context(context):
         from gx1.audit import native_m5_aux0_defender_identity_261110_v1 as aux0_defender
 
         ref = host.file_ref(aux0_defender.RECEIPT_PATH)
@@ -378,7 +401,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT, M15_QUIET_BLEND_BOOT, M15_QUIET_LEAD_BLEND_BOOT, M15_TURN_HAZARD_LEVEL_BOOT, M15_TURN_CDF_LEVEL_BOOT,
                       M15_QUIET_FULL_LEAD_BOOT, M15_QUIET_NATIVE_LEAD_BOOT, M15_QUIET_NATIVE_AFFINE_BOOT,
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
-                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT),
+                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT) or _centered_up_context(context),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
@@ -394,7 +417,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or provider_scaler_rejected)
          and previous["test_data_used"] is False
-         and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
+         and previous_boot["status"] == ("PASS_NEW_PHYSICAL_BOOT_AND_IDLE" if context == CENTERED_UP_WARM_BOOT
+                                               else "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"),
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
     collector_ref, identity = collector_identity(context)
     return {"schema_version": SCHEMA + "_scope", "name": context.name, "source_commit": source_commit,
@@ -625,7 +649,7 @@ def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
     refs = [boot_ref, post["scope"], post["pre_inspection"], post["dispatch"], dispatch["intent"], collector_ref,
             scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
             context.previous_boot, context.previous_terminal]
-    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT):
+    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT) or _centered_up_context(context):
         refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"],
                      identity_record["queue_proof"]))
     return refs

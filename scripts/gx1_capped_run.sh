@@ -1933,19 +1933,25 @@ matches_bound_m5_first_hit_training() {
   fi
   [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
-    && "$3" == gx1.audit.native_m5_first_hit_opportunity_study_v1 \
+    && ( "$3" == gx1.audit.native_m5_first_hit_opportunity_study_v1 \
+         || "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ) \
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  [[ ( "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI)|M5_DIRECTION_PATH_(WARM|COLD|SCI)|M5_DIRECTION_FULL_DAY_(WARM|COLD|SCI)|M5_PRICE_FACT_FULL_DAY_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ \
+  if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
+    [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001 \
+      || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_001 ]] || return 1
+  else
+    [[ ( "$name" =~ ^((M5_FIRST_HIT_TASK|M5_FIRST_SIDE_CONDITIONAL)_(WARM|COLD|SCI)|M5_JOINT_STATE_PATH_(WARM|COLD)|M5_DYNAMIC_STATE_TRANSITION_(WARM|COLD|SCI)|M5_DIRECTION_PATH_(WARM|COLD|SCI)|M5_DIRECTION_FULL_DAY_(WARM|COLD|SCI)|M5_PRICE_FACT_FULL_DAY_(WARM|COLD|SCI))_[0-9]{8}_[0-9]{3}$ \
       || "$name" =~ ^M5_PRICE_FACT_AUX0_(WARM|COLD|SCI)_20261212_001$ \
       || "$name" == M5_PRICE_FACT_AUX0_COLD_20261212_002 \
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_002 \
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_003 \
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_004 \
       || "$name" == M5_PRICE_FACT_AUX0_SCI_20261212_005
-      || "$name" == M5_PRICE_FACT_AUX0_ORDER_20261213_001 ) && "$name" != *_000 \
-    && "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
+      || "$name" == M5_PRICE_FACT_AUX0_ORDER_20261213_001 ) && "$name" != *_000 ]] || return 1
+  fi
+  [[ "$5" == "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/${name}_PLAN.json" \
     && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]]
 }
@@ -1957,9 +1963,18 @@ configure_m5_first_hit_training() {
       echo 'FATAL: first-hit training requires unchanged canonical trainer resources' >&2; exit 75;
   }
   local fact role outer inner output="${5%_PLAN.json}"
-  fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_execution_v1 import training_launch_facts;v=training_launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
-    echo 'FATAL: first-hit training metadata/deadline binding failed' >&2; exit 75;
-  }
+  if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
+    [[ ! -e "$output" && ! -L "$output" ]] || {
+      echo 'FATAL: centered-UP optimizer mechanics output must be fresh' >&2; exit 75;
+    }
+    fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 import launch_facts;print(*launch_facts(sys.argv[1],sys.argv[2]))' "$5" "$7")" || {
+      echo 'FATAL: centered-UP optimizer mechanics plan/deadline binding failed' >&2; exit 75;
+    }
+  else
+    fact="$("$CANONICAL_TRAINER_PYTHON" -c 'import sys;from gx1.contracts.native_m5_first_hit_opportunity_execution_v1 import training_launch_facts;v=training_launch_facts(sys.argv[1],sys.argv[2]);print(v["role"],v["execution"]["outer_seconds"],v["execution"]["internal_seconds"])' "$5" "$7")" || {
+      echo 'FATAL: first-hit training metadata/deadline binding failed' >&2; exit 75;
+    }
+  fi
   read -r role outer inner <<< "$fact"
   [[ "$role" =~ ^(warm|cold|scientific)$ && "$outer" =~ ^[0-9]+$ && "$inner" =~ ^[0-9]+$ ]] || {
     echo 'FATAL: malformed first-hit training role/deadline facts' >&2; exit 75;
@@ -1976,6 +1991,10 @@ configure_m5_first_hit_training() {
   TRAINER_GPU_INDEX=0
   TRAINER_GPU_MAX_POWER_LIMIT_W=250
   TRAINER_GPU_MAX_POWER_DRAW_W=250
+  if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
+    TRAINER_GPU_MAX_POWER_LIMIT_W=200
+    TRAINER_GPU_MAX_POWER_DRAW_W=210
+  fi
   TRAINER_GPU_MAX_CORE_TEMP_C=75
   TRAINER_GPU_MAX_MEMORY_TEMP_C=80
   TRAINER_GPU_MAX_MEMORY_USED_MIB=12288
